@@ -1,0 +1,642 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 6a8dbc7da6..b19c66d9f1 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -1,13 +1,14 @@
+ {
+   "schema": "city-profiles.v1",
+   "provisional": true,
++  "_note": "暫定資料。洛陽、許昌以外 22 城（冀、兗、徐、荊、揚）取自企劃草案，priceOffset 為草案倍率、待統一訂定；特產只用市場現有商品 id。",
+   "cities": [
+     {
+       "cityId": "luoyang",
+       "name": "洛陽",
+       "region": "central_plains",
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xuchang"],
++      "adjacency": ["xuchang", "chenliu", "wan"],
+       "specialties": ["good_smithing", "good_jade_carving"],
+       "rareSpecialty": "good_calligraphy",
+       "priceOffset": { "arms": 0.9, "food": 1.05 },
+@@ -24,7 +25,7 @@
+       "name": "許昌",
+       "region": "central_plains",
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang"],
++      "adjacency": ["luoyang", "chenliu"],
+       "specialties": ["good_farming", "good_paper_making"],
+       "rareSpecialty": "good_stargazing",
+       "priceOffset": { "arms": 0.95, "food": 0.9 },
+@@ -34,6 +35,346 @@
+       ],
+       "governance": { "baseTaxRate": 0.12, "baseStability": 55 },
+       "provisional": true
++    },
++    {
++      "cityId": "ye",
++      "name": "鄴",
++      "region": "hebei_ji",
++      "terrainSkin": "loess_north",
++      "adjacency": ["nanpi", "julu", "puyang"],
++      "specialties": ["good_farming", "good_weaving"],
++      "priceOffset": { "arms": 0.9, "food": 0.85 },
++      "facilityOwnerSeeds": ["ye:craft_workshop", "ye:gov_stargazing"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 62 },
++      "provisional": true
++    },
++    {
++      "cityId": "nanpi",
++      "name": "南皮",
++      "region": "hebei_ji",
++      "terrainSkin": "coastal_plain",
++      "adjacency": ["ye", "julu"],
++      "specialties": ["good_farming"],
++      "priceOffset": { "arms": 1.0, "food": 0.9 },
++      "facilityOwnerSeeds": ["nanpi:mkt_guild", "nanpi:craft_workshop"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "zhongshan",
++      "name": "中山",
++      "region": "hebei_ji",
++      "terrainSkin": "loess_north",
++      "adjacency": ["julu"],
++      "specialties": ["good_smithing", "good_cooking_brew"],
++      "priceOffset": { "arms": 0.88, "food": 1.02 },
++      "facilityOwnerSeeds": ["zhongshan:craft_workshop", "zhongshan:mkt_smithy"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "julu",
++      "name": "巨鹿",
++      "region": "hebei_ji",
++      "terrainSkin": "loess_north",
++      "adjacency": ["ye", "nanpi", "zhongshan"],
++      "specialties": ["good_farming", "good_herbal"],
++      "priceOffset": { "arms": 1.05, "food": 0.92 },
++      "facilityOwnerSeeds": ["julu:mkt_clinic", "julu:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 50 },
++      "provisional": true
++    },
++    {
++      "cityId": "chenliu",
++      "name": "陳留",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["luoyang", "xuchang", "puyang"],
++      "specialties": ["good_farming", "good_paper_making"],
++      "rareSpecialty": "good_calligraphy",
++      "priceOffset": { "arms": 0.96, "food": 0.88 },
++      "facilityOwnerSeeds": ["chenliu:mkt_guild", "chenliu:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "puyang",
++      "name": "濮陽",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["chenliu", "dongping", "ye"],
++      "specialties": ["good_farming", "good_smithing"],
++      "priceOffset": { "arms": 0.92, "food": 0.94 },
++      "facilityOwnerSeeds": ["puyang:craft_workshop", "puyang:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 52 },
++      "provisional": true
++    },
++    {
++      "cityId": "dongping",
++      "name": "東平",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["puyang", "rencheng"],
++      "specialties": ["good_farming", "good_pottery"],
++      "rareSpecialty": "good_weaving",
++      "priceOffset": { "arms": 1.02, "food": 0.9 },
++      "facilityOwnerSeeds": ["dongping:mkt_carpenter", "dongping:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 55 },
++      "provisional": true
++    },
++    {
++      "cityId": "rencheng",
++      "name": "任城",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["dongping", "pengcheng"],
++      "specialties": ["good_woodcutting", "good_farming"],
++      "rareSpecialty": "good_jade_carving",
++      "priceOffset": { "arms": 1.04, "food": 0.93 },
++      "facilityOwnerSeeds": ["rencheng:mkt_carpenter", "rencheng:mkt_street"],
++      "roamingNpcs": [
++        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "xiapi",
++      "name": "下邳",
++      "region": "east_xu",
++      "terrainSkin": "river_plain",
++      "adjacency": ["pengcheng", "tan", "guangling"],
++      "specialties": ["good_farming", "good_weaving"],
++      "priceOffset": { "arms": 0.98, "food": 0.86 },
++      "facilityOwnerSeeds": ["xiapi:mkt_guild", "xiapi:mkt_street"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 57 },
++      "provisional": true
++    },
++    {
++      "cityId": "pengcheng",
++      "name": "彭城",
++      "region": "east_xu",
++      "terrainSkin": "river_plain",
++      "adjacency": ["xiapi", "rencheng", "tan"],
++      "specialties": ["good_smithing", "good_farming"],
++      "priceOffset": { "arms": 0.9, "food": 0.92 },
++      "facilityOwnerSeeds": ["pengcheng:mkt_smithy", "pengcheng:craft_workshop"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 54 },
++      "provisional": true
++    },
++    {
++      "cityId": "tan",
++      "name": "郯",
++      "region": "east_xu",
++      "terrainSkin": "river_plain",
++      "adjacency": ["xiapi", "pengcheng"],
++      "specialties": ["good_woodcutting"],
++      "rareSpecialty": "good_herbal",
++      "priceOffset": { "arms": 1.03, "food": 0.95 },
++      "facilityOwnerSeeds": ["tan:mkt_guild", "tan:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "guangling",
++      "name": "廣陵",
++      "region": "east_xu",
++      "terrainSkin": "river_delta",
++      "adjacency": ["xiapi", "jianye", "shouchun"],
++      "specialties": ["good_fishing"],
++      "priceOffset": { "arms": 1.06, "food": 0.88 },
++      "facilityOwnerSeeds": ["guangling:mkt_guild", "guangling:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.12, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "xiangyang",
++      "name": "襄陽",
++      "region": "jing_south",
++      "terrainSkin": "river_plain",
++      "adjacency": ["wan", "jiangling", "chaisang"],
++      "specialties": ["good_farming", "good_woodcutting"],
++      "priceOffset": { "arms": 0.94, "food": 0.85 },
++      "facilityOwnerSeeds": ["xiangyang:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 68 },
++      "provisional": true
++    },
++    {
++      "cityId": "jiangling",
++      "name": "江陵",
++      "region": "jing_south",
++      "terrainSkin": "river_delta",
++      "adjacency": ["xiangyang", "changsha", "chaisang"],
++      "specialties": ["good_fishing", "good_weaving"],
++      "priceOffset": { "arms": 0.96, "food": 0.87 },
++      "facilityOwnerSeeds": ["jiangling:mkt_guild", "jiangling:craft_workshop"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 62 },
++      "provisional": true
++    },
++    {
++      "cityId": "wan",
++      "name": "宛",
++      "region": "jing_south",
++      "terrainSkin": "loess_north",
++      "adjacency": ["xiangyang", "luoyang"],
++      "specialties": ["good_smithing"],
++      "priceOffset": { "arms": 0.86, "food": 0.98 },
++      "facilityOwnerSeeds": ["wan:mkt_smithy", "wan:craft_workshop"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "changsha",
++      "name": "長沙",
++      "region": "jing_south",
++      "terrainSkin": "southern_hills",
++      "adjacency": ["jiangling", "chaisang"],
++      "specialties": ["good_tea_roast", "good_pottery"],
++      "rareSpecialty": "good_herbal",
++      "priceOffset": { "arms": 1.05, "food": 0.9 },
++      "facilityOwnerSeeds": ["changsha:mkt_clinic", "changsha:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "chaisang",
++      "name": "柴桑",
++      "region": "jing_south",
++      "terrainSkin": "river_delta",
++      "adjacency": ["xiangyang", "jiangling", "changsha", "lujiang", "jianye"],
++      "specialties": ["good_fishing", "good_woodcutting"],
++      "priceOffset": { "arms": 0.97, "food": 0.91 },
++      "facilityOwnerSeeds": ["chaisang:mil_range", "chaisang:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "jianye",
++      "name": "建業",
++      "region": "jiangdong_yang",
++      "terrainSkin": "river_delta",
++      "adjacency": ["guangling", "shouchun", "shanyin", "lujiang", "chaisang"],
++      "specialties": ["good_weaving"],
++      "priceOffset": { "arms": 0.95, "food": 0.88 },
++      "facilityOwnerSeeds": ["jianye:mkt_teahouse", "jianye:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 65 },
++      "provisional": true
++    },
++    {
++      "cityId": "shouchun",
++      "name": "壽春",
++      "region": "jiangdong_yang",
++      "terrainSkin": "river_plain",
++      "adjacency": ["jianye", "guangling", "lujiang"],
++      "specialties": ["good_farming", "good_cooking_brew"],
++      "priceOffset": { "arms": 0.93, "food": 0.87 },
++      "facilityOwnerSeeds": ["shouchun:mil_range", "shouchun:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.12, "baseStability": 55 },
++      "provisional": true
++    },
++    {
++      "cityId": "shanyin",
++      "name": "山陰",
++      "region": "jiangdong_yang",
++      "terrainSkin": "southern_hills",
++      "adjacency": ["jianye", "shanyuezhai"],
++      "specialties": ["good_weaving", "good_tea_roast"],
++      "priceOffset": { "arms": 1.08, "food": 0.92 },
++      "facilityOwnerSeeds": ["shanyin:mkt_carpenter", "shanyin:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 64 },
++      "provisional": true
++    },
++    {
++      "cityId": "lujiang",
++      "name": "廬江",
++      "region": "jiangdong_yang",
++      "terrainSkin": "river_delta",
++      "adjacency": ["jianye", "shouchun", "chaisang"],
++      "specialties": ["good_woodcutting", "good_fishing"],
++      "priceOffset": { "arms": 0.96, "food": 0.91 },
++      "facilityOwnerSeeds": ["lujiang:mkt_smithy", "lujiang:mkt_carpenter"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "shanyuezhai",
++      "name": "山越寨",
++      "region": "jiangdong_yang",
++      "terrainSkin": "southern_hills",
++      "adjacency": ["shanyin"],
++      "specialties": ["good_woodcutting", "good_herbal"],
++      "priceOffset": { "arms": 1.15, "food": 1.1 },
++      "facilityOwnerSeeds": ["shanyuezhai:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.06, "baseStability": 45 },
++      "provisional": true
+     }
+   ]
+ }
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 582dd245a9..1847f7ce4f 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -285,10 +285,21 @@ export type CityHubTranslate = (key: string, fallback: string) => string;
+ const DEFAULT_TRANSLATE: CityHubTranslate = (_key, fallback) => fallback;
+ 
+ /** 地域圈與特產的預設中文（畫面用 i18n key 覆寫）；未知 id 不顯示原始代碼 */
+-const REGION_FALLBACK: Readonly<Record<string, string>> = { central_plains: '中原' };
++const REGION_FALLBACK: Readonly<Record<string, string>> = {
++    central_plains: '中原', hebei_ji: '河北', east_xu: '徐方', jing_south: '荊楚', jiangdong_yang: '江東',
++};
+ const SPECIALTY_FALLBACK: Readonly<Record<string, string>> = {
+     good_smithing: '打鐵', good_jade_carving: '琢玉', good_farming: '耕種', good_paper_making: '造紙',
++    good_weaving: '紡織', good_woodcutting: '伐木', good_herbal: '藥材', good_cooking_brew: '釀造',
++    good_fishing: '捕魚', good_tea_roast: '製茶', good_pottery: '製陶', good_hunting: '狩獵',
++};
++
++/** 畫面上同一個詞已有翻譯鍵的直接沿用，不另開鍵 */
++const SHARED_KEY: Readonly<Record<string, string>> = {
++    'ui.cityHub.region.jiangdong_yang': 'ui.outing.place.jiangdong',
++    'ui.cityHub.specialty.good_hunting': 'life.skill.hunting',
+ };
++const sharedKey = (key: string): string => SHARED_KEY[key] ?? key;
+ 
+ /** 物價倍率顯示：兩位小數 */
+ export function priceMultiplierText(value: number): string {
+@@ -305,13 +316,13 @@ export function buildCityHubCityTexts(
+     translate: CityHubTranslate = DEFAULT_TRANSLATE,
+     cityCount?: number,
+ ): Record<string, string> {
+-    const regionLabel = translate(`ui.cityHub.region.${city.region}`, REGION_FALLBACK[city.region] ?? '未知地域');
++    const regionLabel = translate(sharedKey(`ui.cityHub.region.${city.region}`), REGION_FALLBACK[city.region] ?? '未知地域');
+     const specialties = city.specialties
+-        .map(id => translate(`ui.cityHub.specialty.${id}`, SPECIALTY_FALLBACK[id] ?? ''))
++        .map(id => translate(sharedKey(`ui.cityHub.specialty.${id}`), SPECIALTY_FALLBACK[id] ?? ''))
+         .filter(name => name.length > 0);
+     const none = translate('ui.cityHub.none', '無');
+     return {
+-        cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
++        cityName: translate(`ui.cityHub.name.${city.cityId}`, translate(`world.city.${city.cityId}`, city.name)),
+         cityRegion: cityCount === undefined
+             ? `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`
+             : `${regionLabel}　${translate('ui.cityHub.city_count', '城')} ${cityCount}`,
+@@ -320,10 +331,17 @@ export function buildCityHubCityTexts(
+     };
+ }
+ 
+-/** 「換城」輪看的下一座：玩家的城（null）→ 其他有城市資料的城依序 → 回到玩家的城 */
++/** 「換城」能看的別城：只輪洛陽、許昌（城市資料有二十多座，全輪要按太多次才回得了自己的城） */
++const CITY_HUB_ROTATION: readonly string[] = ['luoyang', 'xuchang'];
++
++function otherHubCities(cities: readonly CityProfile[], home: string): CityProfile[] {
++    return cities.filter(c => c.cityId !== home && CITY_HUB_ROTATION.includes(c.cityId));
++}
++
++/** 「換城」輪看的下一座：玩家的城（null）→ 洛陽、許昌 → 回到玩家的城 */
+ export function nextCityHubView(cities: readonly CityProfile[], seat: string, viewedId: string | null): string | null {
+     const home = homeCityId(seat);
+-    const others = cities.map(c => c.cityId).filter(id => id !== home);
++    const others = otherHubCities(cities, home).map(c => c.cityId);
+     return others[others.indexOf(viewedId ?? home) + 1] ?? null;
+ }
+ 
+@@ -334,10 +352,11 @@ export function cityHubCityInput(
+     viewedId: string | null,
+ ): { readonly seat: string; readonly city: CityProfile | null; readonly switchable: boolean } {
+     const home = homeCityId(seat);
++    const others = otherHubCities(cities, home);
+     return {
+         seat,
+-        city: cities.find(c => c.cityId === viewedId && c.cityId !== home) ?? null,
+-        switchable: cities.some(c => c.cityId !== home),
++        city: others.find(c => c.cityId === viewedId) ?? null,
++        switchable: others.length > 0,
+     };
+ }
+ 
+diff --git a/i18n-requests/city-profiles-5provinces-1228b.json b/i18n-requests/city-profiles-5provinces-1228b.json
+new file mode 100644
+index 0000000000..67e6ed9cbd
+--- /dev/null
++++ b/i18n-requests/city-profiles-5provinces-1228b.json
+@@ -0,0 +1,75 @@
++{
++  "task": "city-profiles-5provinces-1228b",
++  "requests": [
++    {
++      "key": "ui.cityHub.region.hebei_ji",
++      "zhTW": "河北",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "冀州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.east_xu",
++      "zhTW": "徐方",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "徐州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.jing_south",
++      "zhTW": "荊楚",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "荊州城的地域圈；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_weaving",
++      "zhTW": "紡織",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_woodcutting",
++      "zhTW": "伐木",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_herbal",
++      "zhTW": "藥材",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_cooking_brew",
++      "zhTW": "釀造",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_fishing",
++      "zhTW": "捕魚",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_tea_roast",
++      "zhTW": "製茶",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_pottery",
++      "zhTW": "製陶",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名；目前換城只看得到洛陽、許昌，先備鍵"
++    }
++  ]
++}
+diff --git a/tests/CityProfile.test.ts b/tests/CityProfile.test.ts
+index 506922ab92..2b0f6af9b3 100644
+--- a/tests/CityProfile.test.ts
++++ b/tests/CityProfile.test.ts
+@@ -75,13 +75,14 @@ export function createCityProfileSuite(): TestSuite {
+         assert.isFalse(result.ok);
+     });
+ 
+-    suite.test('每座試驗城市都有稀有特產，且不與常見特產重複', () => {
++    // 五州草案城的稀有特產在商品表裡沒有對應品項（或單價不夠高）時不放，欄位本來就是選填
++    suite.test('每座試驗城市（洛陽、許昌）都有稀有特產；有稀有特產的城不與常見特產重複', () => {
+         const result = parseCityProfileFile(readCityFile());
+         assert.isTrue(result.ok, result.ok ? '' : result.errors.join('; '));
+         if (!result.ok) return;
+         for (const c of result.cities) {
+             const rare = getRareSpecialty(c);
+-            assert.isDefined(rare, `${c.cityId} 缺稀有特產`);
++            if (c.cityId === 'luoyang' || c.cityId === 'xuchang') assert.isTrue(rare !== null, `${c.cityId} 缺稀有特產`);
+             assert.isFalse(c.specialties.includes(rare as string), `${c.cityId} 稀有特產與常見特產重複`);
+         }
+     });
+@@ -92,7 +93,8 @@ export function createCityProfileSuite(): TestSuite {
+         const result = parseCityProfileFile(readCityFile());
+         if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+         for (const c of result.cities) {
+-            const rare = getRareSpecialty(c) as string;
++            const rare = getRareSpecialty(c);
++            if (rare === null) continue;
+             assert.isTrue(goodIds.has(rare), `${c.cityId} 稀有特產 ${rare} 不在商品資料檔`);
+         }
+     });
+@@ -103,7 +105,7 @@ export function createCityProfileSuite(): TestSuite {
+         const result = parseCityProfileFile(readCityFile());
+         if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+         for (const c of result.cities) {
+-            for (const id of [...c.specialties, getRareSpecialty(c) as string]) {
++            for (const id of [...c.specialties, ...(c.rareSpecialty ? [c.rareSpecialty] : [])]) {
+                 assert.isTrue(goodIds.has(id), `${c.cityId} 的特產 ${id} 不在商品資料檔`);
+             }
+         }
+@@ -115,7 +117,8 @@ export function createCityProfileSuite(): TestSuite {
+         const result = parseCityProfileFile(readCityFile());
+         if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+         for (const c of result.cities) {
+-            const rare = getRareSpecialty(c) as string;
++            const rare = getRareSpecialty(c);
++            if (rare === null) continue;
+             for (const common of c.specialties as string[]) {
+                 assert.isTrue((priceOf.get(rare) ?? 0) > (priceOf.get(common) ?? 0), `${c.cityId} 稀有 ${rare} 單價未高於常見 ${common}`);
+             }
+@@ -128,7 +131,7 @@ export function createCityProfileSuite(): TestSuite {
+         if (!result.ok) { assert.isTrue(false, result.errors.join('; ')); return; }
+         const used = new Set<string>();
+         for (const c of result.cities) {
+-            used.add(getRareSpecialty(c) as string);
++            if (c.rareSpecialty) used.add(c.rareSpecialty);
+             for (const id of c.specialties as string[]) used.add(id);
+         }
+         for (const g of goods.filter((x) => used.has(x.id))) {
+diff --git a/tests/PlayerHomeCity.test.ts b/tests/PlayerHomeCity.test.ts
+index c8ad17b052..4104b6cdce 100644
+--- a/tests/PlayerHomeCity.test.ts
++++ b/tests/PlayerHomeCity.test.ts
+@@ -8,6 +8,7 @@ import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { buildLobbyCityHubView, cityHubCityInput, nextCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
+ import cityProfiles from '../assets/resources/data/city-profiles.provisional.json';
++import marketGoods from '../assets/resources/data/market-goods-provisional.json';
+ 
+ const ROOT = join(__dirname, '..');
+ const read = (p: string): string => readFileSync(join(ROOT, 'assets/scripts', p), 'utf8');
+@@ -99,14 +100,32 @@ export function createPlayerHomeCitySuite(): TestSuite {
+ 
+     suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
+         const now = placeholderCityIds();
+-        assert.equals(11, now.length, '13 州只有洛陽、許昌有資料');
+-        assert.isTrue(now.includes('chengdu') && now.includes('xiangyang'));
+-        assert.isFalse(now.includes('luoyang') || now.includes('xuchang'));
++        assert.equals('chengdu,jicheng,jinyang,linzi,panyu,wuwei', [...now].sort().join(), '青幽并涼益交還沒資料');
+         const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
+         for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
+         const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
+         assert.equals(0, placeholderCityIds(filled).length);
+     });
+ 
++    suite.test('五州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
++        assert.isTrue(parsed.ok);
++        assert.equals(24, cities.length);
++        for (const seat of ['ji', 'yan', 'xu', 'jing', 'yang']) {
++            assert.equals(homeCityId(seat), cityProfileOrFirst(cities, homeCityId(seat))?.cityId);
++        }
++        const goods = new Set((marketGoods.goods as { id: string }[]).map((g) => g.id));
++        for (const c of cities) {
++            for (const id of [...c.specialties, ...(c.rareSpecialty ? [c.rareSpecialty] : [])]) assert.isTrue(goods.has(id), `${c.cityId} ${id}`);
++        }
++    });
++
++    suite.test('城市資料多了，換城仍只輪洛陽、許昌；自己的城有資料也一樣', () => {
++        const seen: (string | null)[] = [];
++        let viewed: string | null = null;
++        for (let i = 0; i < 3; i++) seen.push(viewed = nextCityHubView(cities, 'jing', viewed));
++        assert.equals('luoyang,xuchang,', seen.join());
++        assert.equals(null, cityHubCityInput(cities, 'jing', 'ye').city);
++    });
++
+     return suite;
+ }
