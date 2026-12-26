@@ -4,6 +4,10 @@ import { composeDistrict, districtAtlases, type DistrictCatalog, type DistrictLa
 import piecesJson from '../assets/resources/data/district/pieces.json';
 import military from '../assets/resources/data/district/luoyang-military.json';
 import residence from '../assets/resources/data/district/luoyang-residence.json';
+import { districtSceneOf } from '../assets/scripts/ui/life/DistrictScenes';
+import { districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
+import districtsJson from '../assets/resources/data/life-districts.json';
+import streetJson from '../assets/resources/data/life-market-street.json';
 import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
 
 const CATALOG = (piecesJson as unknown as { pieces: DistrictCatalog }).pieces;
@@ -30,5 +34,21 @@ export function createDistrictLayoutsSuite(): TestSuite {
             }
         });
     }
+    suite.test('市井區走同一套：兩張大圖當地面、每家有景點的店都可點', () => {
+        const scene = districtSceneOf('mkt')!;
+        const d = composeDistrict(scene.layout, scene.catalog, 'summer');
+        assert.equals(streetJson.art.join(), d.map((x) => x.art).join());
+        assert.equals(streetJson.shops.filter((s) => s.spot !== null).length, districtShops(scene.layout).length);
+        assert.equals('common', districtAtlases(scene.layout, scene.catalog).join());
+    });
+
+    suite.test('開放的區都有排列資料；人數不超過 12', () => {
+        for (const d of (districtsJson as unknown as { districts: { ready: boolean; zoneId?: string }[] }).districts.filter((x) => x.ready)) {
+            const scene = districtSceneOf(d.zoneId!);
+            assert.isTrue(!!scene, `${d.zoneId} 沒有排列資料`);
+            assert.isTrue(scene!.layout.roads.count <= 12);
+        }
+    });
+
     return suite;
 }

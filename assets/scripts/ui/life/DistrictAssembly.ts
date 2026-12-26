@@ -6,6 +6,8 @@
  * 這裡只決定「畫什麼、畫哪裡、先後順序」；實際繪圖由畫面端與預覽腳本各自照清單畫。
  * 座標：左下原點、地圖單位；積木的 (x, base) 是底邊中點。
  */
+import type { CityRoads } from './LifeCityQHeadModel';
+import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
 
 export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
 export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -51,7 +53,7 @@ export interface DistrictLayout {
     readonly ground: readonly DistrictGround[];
     readonly items: readonly DistrictItem[];
     readonly spots: readonly DistrictSpot[];
-    readonly roads: { readonly paths: readonly (readonly (readonly [number, number])[])[]; readonly headW: number; readonly count: number };
+    readonly roads: CityRoads;
 }
 
 export interface DistrictDraw {
@@ -122,4 +124,27 @@ export function districtAtlases(layout: DistrictLayout, catalog: DistrictCatalog
     const wrong = Array.from(used).filter((a) => a !== 'common' && a !== layout.culture);
     if (wrong.length > 0) throw new Error(`${layout.id} uses another culture atlas: ${wrong.join(',')}`);
     return Array.from(used).sort();
+}
+
+/** 一區要畫的東西：排列資料＋它用到的積木清單 */
+export interface DistrictScene { readonly layout: DistrictLayout; readonly catalog: DistrictCatalog }
+
+/** 可點的建築，轉成地圖鏡頭與點選判斷用的格式 */
+export function districtShops(layout: DistrictLayout): MarketShop[] {
+    return layout.spots.map((s) => ({ id: s.id, spot: s.spot, art: null, x: s.x, base: s.base, w: s.w, h: s.h, label: s.label }));
+}
+
+/**
+ * 建築畫死在長街大圖上的市井區：大圖當地面層，店家只是點擊範圍。
+ * 積木圖到齊、改成一般排列資料後，這個轉換與大圖一起刪。
+ */
+export function districtSceneOfStreet(id: string, map: MarketMapFile & { readonly art: readonly string[] }): DistrictScene {
+    const w = map.width / map.art.length;
+    const catalog: Record<string, DistrictPiece> = {};
+    const ground = map.art.map((art, i) => {
+        catalog[`street_${i}`] = { layer: 'ground', w, h: map.height, atlas: 'common', art };
+        return { piece: `street_${i}`, x: w * i, y: 0, w, h: map.height };
+    });
+    const spots = map.shops.filter((s) => s.spot !== null).map((s) => ({ id: s.id, spot: s.spot as string, x: s.x, base: s.base, w: s.w, h: s.h, label: s.label }));
+    return { layout: { id, culture: 'han', width: map.width, height: map.height, ground, items: [], spots, roads: map.roads }, catalog };
 }

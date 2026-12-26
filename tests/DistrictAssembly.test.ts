@@ -10,7 +10,7 @@ const CATALOG: DistrictCatalog = {
     yurt: { layer: 'shell', w: 100, h: 80, atlas: 'steppe' },
 };
 const LAYOUT: DistrictLayout = {
-    id: 't', culture: 'han', width: 1024, height: 768, spots: [], roads: { paths: [], headW: 40, count: 0 },
+    id: 't', culture: 'han', width: 1024, height: 768, spots: [], roads: { headW: 0.04, count: 0, nodes: {}, edges: [], buildings: [] },
     ground: [{ piece: 'dirt', x: 0, y: 0, w: 1024, h: 768 }],
     items: [
         { piece: 'sign', x: 300, base: 200, lift: 90 },

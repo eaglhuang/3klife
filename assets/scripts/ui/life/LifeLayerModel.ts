@@ -11,7 +11,7 @@ export const LIFE_GRAY_DISTRICTS = false;
 
 export interface LifeDistrict {
     readonly id: string;
-    readonly kind: 'market_map' | 'gray';
+    readonly kind: 'market_map' | 'assembled' | 'gray';
     readonly ready: boolean;
     readonly zoneId?: string;
     readonly titleKey: string;

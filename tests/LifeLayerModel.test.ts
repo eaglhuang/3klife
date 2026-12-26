@@ -13,13 +13,13 @@ export function createLifeLayerModelSuite(): TestSuite {
 
     suite.test('開關預設關：沒正式底圖的後山、河邊進不去；打開才進得去', () => {
         assert.isFalse(LIFE_GRAY_DISTRICTS);
-        assert.equals('market', enterableDistricts(DISTRICTS).map((d) => d.id).join());
-        assert.equals('market,back_hill,riverside', enterableDistricts(DISTRICTS, true).map((d) => d.id).join());
+        assert.equals('market,military,residence', enterableDistricts(DISTRICTS).map((d) => d.id).join());
+        assert.equals('market,military,residence,back_hill,riverside', enterableDistricts(DISTRICTS, true).map((d) => d.id).join());
     });
 
     suite.test('工坊算市井區；河邊景點只算河邊', () => {
         assert.isTrue(inDistrict(DISTRICTS[0], 'craft_loom'));
-        assert.isTrue(inDistrict(DISTRICTS[2], 'out_ferry'));
+        assert.isTrue(inDistrict(DISTRICTS[4], 'out_ferry'));
         assert.isFalse(inDistrict(DISTRICTS[0], 'out_ferry'));
     });
 
