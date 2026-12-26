@@ -24,6 +24,17 @@ html, body {
   padding: 0;
 }
 
+/* 橫拿背景鋪滿（預設關；網址加 ?fullbleed=1 試看，PROG-2-full-bleed）：左右不再內縮外框，
+   改由引擎的安全區告訴各畫面避開瀏海。上下（含直拿的模糊帶）照舊。 */
+html.full-bleed {
+  --safe-left: var(--sai-left);
+  --safe-right: var(--sai-right);
+}
+html.full-bleed #GameDiv {
+  left: 0;
+  width: 100%;
+}
+
 #Cocos3dGameContainer, #GameCanvas {
   display: block;
   width: 100%;

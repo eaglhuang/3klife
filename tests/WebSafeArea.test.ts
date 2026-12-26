@@ -53,5 +53,36 @@ export function createWebSafeAreaSuite(): TestSuite {
         }
     });
 
+    suite.test('橫拿背景鋪滿：預設關，?fullbleed=1 才讓引擎拿到整個寬度', () => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { applyFullBleedSwitch, readWindowSize } = require('../build-templates/web-desktop/responsive-frame');
+        const phone = (search: string): unknown => {
+            const classes = new Set<string>();
+            return {
+                innerWidth: 844, innerHeight: 390, location: { search }, navigator: {}, screen: {},
+                document: { documentElement: { classList: { add: (c: string) => classes.add(c), contains: (c: string) => classes.has(c) } } },
+                getComputedStyle: () => ({ getPropertyValue: (k: string) => ({ '--raw-sai-left': '47px', '--raw-sai-right': '47px', '--raw-sai-bottom': '21px' } as Record<string, string>)[k] ?? '0px' }),
+            };
+        };
+        const size = (search: string): string => {
+            const win = phone(search);
+            applyFullBleedSwitch(win);
+            const s = readWindowSize(win);
+            return `${s.width}x${s.height}`;
+        };
+        assert.equals('750x369', size(''));
+        assert.equals('750x369', size('?fullbleed=0'));
+        assert.equals('844x369', size('?v=2&fullbleed=1'));
+    });
+
+    suite.test('style.css：開關打開才把左右交給引擎安全區', () => {
+        const css = read('style.css');
+        const root = /html\.full-bleed\s*\{([^}]*)\}/.exec(css);
+        assert.isTrue(!!root && root[1].includes('--safe-left: var(--sai-left);') && root[1].includes('--safe-right: var(--sai-right);'), 'safe sides');
+        assert.isTrue(!!root && !root[1].includes('--safe-top') && !root[1].includes('--safe-bottom'), '上下不可扣兩次');
+        const div = /html\.full-bleed #GameDiv\s*\{([^}]*)\}/.exec(css);
+        assert.isTrue(!!div && div[1].includes('left: 0;') && div[1].includes('width: 100%;'), 'GameDiv');
+    });
+
     return suite;
 }

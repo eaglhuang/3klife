@@ -67,13 +67,27 @@
         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
     }
 
+    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；網址 ?fullbleed=1 打開。
+    function applyFullBleedSwitch(browserWindow) {
+        const root = browserWindow.document && browserWindow.document.documentElement;
+        const search = (browserWindow.location && browserWindow.location.search) || '';
+        if (root && root.classList && /[?&]fullbleed=1(&|$)/.test(search)) root.classList.add('full-bleed');
+    }
+
+    function isFullBleed(browserWindow) {
+        const root = browserWindow.document && browserWindow.document.documentElement;
+        return !!(root && root.classList && root.classList.contains('full-bleed'));
+    }
+
     function readWindowSize(browserWindow) {
         const source = readViewport(browserWindow);
         const insets = readFrameInsets(browserWindow);
-        return getFrameSize(source.width - insets.left - insets.right, source.height - insets.top - insets.bottom);
+        const width = isFullBleed(browserWindow) ? source.width : source.width - insets.left - insets.right;
+        return getFrameSize(width, source.height - insets.top - insets.bottom);
     }
 
     function installResponsiveFrame(engine, browserWindow) {
+        applyFullBleedSwitch(browserWindow);
         function resize() {
             const size = readWindowSize(browserWindow);
             if (size.width <= 0 || size.height <= 0) return;
@@ -98,8 +112,9 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, readWindowSize, installResponsiveFrame };
+        module.exports = { getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, applyFullBleedSwitch, readWindowSize, installResponsiveFrame };
     } else {
+        applyFullBleedSwitch(window); // 引擎起來前就定好外框，畫面不會先縮後放
         // Import the shared engine module; window.cc is absent in release builds.
         System.import('cc').then(function (engine) {
             engine.game.on(engine.Game.EVENT_GAME_INITED, function () {
