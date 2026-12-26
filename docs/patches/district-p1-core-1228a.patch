@@ -1,0 +1,250 @@
+diff --git a/assets/scripts/ui/life/DistrictAssembly.ts b/assets/scripts/ui/life/DistrictAssembly.ts
+new file mode 100644
+index 000000000..f1f4594c9
+--- /dev/null
++++ b/assets/scripts/ui/life/DistrictAssembly.ts
+@@ -0,0 +1,125 @@
++/**
++ * DistrictAssembly — 城市第二層「積木拼裝」的規則（純函式，不依賴 cc）。
++ * 規格：mailbox/specs/20261227-城市第二層分區圖規格v2.md。
++ *
++ * 一座城的一區＝一份排列資料：地面塊鋪底，其上是自然、外殼、招牌擺設、地標四層積木。
++ * 這裡只決定「畫什麼、畫哪裡、先後順序」；實際繪圖由畫面端與預覽腳本各自照清單畫。
++ * 座標：左下原點、地圖單位；積木的 (x, base) 是底邊中點。
++ */
++
++export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
++export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
++/** 圖還沒到時的素色幾何塊形狀 */
++export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate';
++
++export interface DistrictPiece {
++    readonly layer: DistrictLayer;
++    readonly w: number;
++    readonly h: number;
++    /** 放在哪張圖集：全國共用或文化包 */
++    readonly atlas: 'common' | string;
++    /** resources 下的圖（不含副檔名，{season} 換成季節）；沒給就畫幾何塊 */
++    readonly art?: string;
++    readonly shape?: DistrictShape;
++    readonly color?: string;
++    /** 樹葉、草地這類隨季節染色 */
++    readonly seasonal?: boolean;
++}
++
++export interface DistrictItem {
++    readonly piece: string;
++    readonly x: number;
++    readonly base: number;
++    readonly scale?: number;
++    readonly flip?: boolean;
++    /** 乘色（#rrggbb），例如換牆色、屋瓦色 */
++    readonly tint?: string;
++    /** 掛在牆上的招牌：畫面上往上抬，前後順序仍照 base */
++    readonly lift?: number;
++}
++
++export interface DistrictGround { readonly piece: string; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
++
++/** 可點進第三層的建築 */
++export interface DistrictSpot { readonly id: string; readonly spot: string; readonly x: number; readonly base: number; readonly w: number; readonly h: number; readonly label: readonly [number, number] }
++
++export interface DistrictLayout {
++    readonly id: string;
++    readonly culture: string;
++    readonly width: number;
++    readonly height: number;
++    readonly ground: readonly DistrictGround[];
++    readonly items: readonly DistrictItem[];
++    readonly spots: readonly DistrictSpot[];
++    readonly roads: { readonly paths: readonly (readonly (readonly [number, number])[])[]; readonly headW: number; readonly count: number };
++}
++
++export interface DistrictDraw {
++    readonly kind: 'ground' | 'shadow' | 'piece';
++    readonly piece: string;
++    /** 左下角與大小 */
++    readonly x: number;
++    readonly y: number;
++    readonly w: number;
++    readonly h: number;
++    readonly flip: boolean;
++    readonly tint: string | null;
++    readonly art: string | null;
++    readonly shape: DistrictShape;
++    readonly color: string;
++}
++
++export type DistrictCatalog = Readonly<Record<string, DistrictPiece>>;
++
++/** 同時在場上限（規格：最多 12 人，其餘進建築） */
++export const DISTRICT_PEOPLE_MAX = 12;
++export const DISTRICT_SHADOW_COLOR = '#3a5a6a';
++const SEASON_TINT: Readonly<Record<DistrictSeason, string | null>> = { spring: '#f4ffe8', summer: null, autumn: '#ffd9a0', winter: '#e4eefc' };
++const LAYER_ORDER: Readonly<Record<DistrictLayer, number>> = { ground: 0, nature: 1, shell: 2, deco: 3, landmark: 4 };
++
++/** 兩個顏色相乘；任一邊沒有就用另一邊 */
++export function multiplyTint(a: string | null, b: string | null): string | null {
++    if (!a) return b;
++    if (!b) return a;
++    const part = (s: string, i: number): number => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
++    return '#' + [0, 1, 2].map((i) => ((part(a, i) * part(b, i) / 255 + 0.5) | 0).toString(16).padStart(2, '0')).join('');
++}
++
++/** 照畫的先後排好：地面 → 影子 → 積木（遠的先畫；同一條底線依層次） */
++export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog, season: DistrictSeason): DistrictDraw[] {
++    const pieceOf = (id: string): DistrictPiece => {
++        const p = catalog[id];
++        if (!p) throw new Error(`unknown district piece: ${id}`);
++        return p;
++    };
++    const draw = (kind: DistrictDraw['kind'], id: string, p: DistrictPiece, x: number, y: number, w: number, h: number, flip: boolean, tint: string | null): DistrictDraw => ({
++        kind, piece: id, x, y, w, h, flip, tint: multiplyTint(tint, p.seasonal ? SEASON_TINT[season] : null),
++        art: p.art ? p.art.replace('{season}', season) : null, shape: p.shape ?? 'block', color: p.color ?? '#b8c9cc',
++    });
++    const ground = layout.ground.map((g) => draw('ground', g.piece, pieceOf(g.piece), g.x, g.y, g.w, g.h, false, null));
++    const sorted = layout.items
++        .map((item, order) => ({ item, order, p: pieceOf(item.piece) }))
++        .sort((a, b) => b.item.base - a.item.base || LAYER_ORDER[a.p.layer] - LAYER_ORDER[b.p.layer] || a.order - b.order);
++    const shadows: DistrictDraw[] = [];
++    const pieces: DistrictDraw[] = [];
++    for (const { item, p } of sorted) {
++        const k = item.scale ?? 1;
++        const w = p.w * k;
++        const h = p.h * k;
++        const lift = item.lift ?? 0;
++        // 掛牆的招牌不落地，不畫影子
++        const shade = Math.min(w * 0.2, 32);
++        if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, shape: 'block', color: DISTRICT_SHADOW_COLOR });
++        pieces.push(draw('piece', item.piece, p, item.x - w / 2, item.base + lift, w, h, item.flip === true, item.tint ?? null));
++    }
++    return [...ground, ...shadows, ...pieces];
++}
++
++/** 這一區要載哪些圖集（全國共用一張＋當地文化一張）；多於兩張或混到別的文化就丟錯 */
++export function districtAtlases(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
++    const used = new Set<string>();
++    for (const id of [...layout.ground.map((g) => g.piece), ...layout.items.map((i) => i.piece)]) used.add(catalog[id]?.atlas ?? 'common');
++    const wrong = Array.from(used).filter((a) => a !== 'common' && a !== layout.culture);
++    if (wrong.length > 0) throw new Error(`${layout.id} uses another culture atlas: ${wrong.join(',')}`);
++    return Array.from(used).sort();
++}
+diff --git a/tests/DistrictAssembly.test.ts b/tests/DistrictAssembly.test.ts
+new file mode 100644
+index 000000000..2dcfe0618
+--- /dev/null
++++ b/tests/DistrictAssembly.test.ts
+@@ -0,0 +1,48 @@
++// 第二層積木拼裝：順序、影子、翻面、染色、圖集上限
++import { TestSuite, assert } from './TestRunner';
++import { composeDistrict, districtAtlases, multiplyTint, type DistrictCatalog, type DistrictLayout } from '../assets/scripts/ui/life/DistrictAssembly';
++
++const CATALOG: DistrictCatalog = {
++    dirt: { layer: 'ground', w: 512, h: 512, atlas: 'common' },
++    tree: { layer: 'nature', w: 100, h: 140, atlas: 'common', seasonal: true },
++    house: { layer: 'shell', w: 200, h: 180, atlas: 'han' },
++    sign: { layer: 'deco', w: 40, h: 40, atlas: 'common' },
++    yurt: { layer: 'shell', w: 100, h: 80, atlas: 'steppe' },
++};
++const LAYOUT: DistrictLayout = {
++    id: 't', culture: 'han', width: 1024, height: 768, spots: [], roads: { paths: [], headW: 40, count: 0 },
++    ground: [{ piece: 'dirt', x: 0, y: 0, w: 1024, h: 768 }],
++    items: [
++        { piece: 'sign', x: 300, base: 200, lift: 90 },
++        { piece: 'house', x: 300, base: 200, flip: true },
++        { piece: 'tree', x: 100, base: 500 },
++    ],
++};
++
++export function createDistrictAssemblySuite(): TestSuite {
++    const suite = new TestSuite('DistrictAssembly');
++
++    suite.test('地面最先，影子次之，遠的先畫、招牌蓋在外殼上', () => {
++        const d = composeDistrict(LAYOUT, CATALOG, 'summer');
++        assert.equals('ground:dirt,shadow:tree,shadow:house,piece:tree,piece:house,piece:sign', d.map((x) => `${x.kind}:${x.piece}`).join());
++        const house = d.filter((x) => x.kind === 'piece' && x.piece === 'house')[0];
++        assert.equals('200,200,200,180,true', [house.x, house.y, house.w, house.h, house.flip].join());
++        assert.equals(290, d[d.length - 1].y);
++    });
++
++    suite.test('季節只染有標 seasonal 的；手動色調與季節色相乘', () => {
++        const d = composeDistrict(LAYOUT, CATALOG, 'autumn');
++        assert.equals('#ffd9a0', d.filter((x) => x.kind === 'piece' && x.piece === 'tree')[0].tint);
++        assert.equals(null, d.filter((x) => x.kind === 'piece' && x.piece === 'house')[0].tint);
++        assert.equals('#800000', multiplyTint('#808080', '#ff0000'));
++    });
++
++    suite.test('只載共用＋當地文化兩張；混到別的文化或沒這塊就擋下', () => {
++        assert.equals('common,han', districtAtlases(LAYOUT, CATALOG).join());
++        const bad = (item: string): DistrictLayout => ({ ...LAYOUT, items: [{ piece: item, x: 0, base: 0 }] });
++        assert.throws(() => districtAtlases(bad('yurt'), CATALOG));
++        assert.throws(() => composeDistrict(bad('nothing'), CATALOG, 'summer'));
++    });
++
++    return suite;
++}
+diff --git a/tools_node/district-preview.js b/tools_node/district-preview.js
+new file mode 100644
+index 000000000..f1209d241
+--- /dev/null
++++ b/tools_node/district-preview.js
+@@ -0,0 +1,59 @@
++#!/usr/bin/env node
++/**
++ * 排列資料 → 預覽圖（SVG，瀏覽器直接開）。
++ * 用法：node tools_node/district-preview.js <排列資料.json> [輸出.svg] [spring|summer|autumn|winter]
++ * 積木清單固定讀 assets/resources/data/district/pieces.json；畫的順序與遊戲同一套 composeDistrict。
++ */
++'use strict';
++const fs = require('fs');
++const path = require('path');
++require('ts-node').register({ transpileOnly: true, skipProject: true, compilerOptions: { module: 'commonjs', target: 'es2019' } });
++const { composeDistrict, districtAtlases } = require('../assets/scripts/ui/life/DistrictAssembly');
++
++const root = path.join(__dirname, '..');
++const [, , input, output, season = 'summer'] = process.argv;
++if (!input) { console.error('用法：node tools_node/district-preview.js <排列資料.json> [輸出.svg] [季節]'); process.exit(1); }
++const layout = JSON.parse(fs.readFileSync(input, 'utf8'));
++const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/district/pieces.json'), 'utf8')).pieces;
++const H = layout.height;
++// 店名：有同城的城市地圖就顯示中文名，沒有就顯示代號
++const cityMap = path.join(root, 'assets/resources/data/life-city-map.luoyang.json');
++const names = fs.existsSync(cityMap) ? new Map(JSON.parse(fs.readFileSync(cityMap, 'utf8')).spots.map((s) => [s.id, s.name])) : new Map();
++const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
++
++function art(d) {
++    if (!d.art) return null;
++    const file = path.join(root, 'assets/resources', `${d.art}.png`);
++    return fs.existsSync(file) ? `data:image/png;base64,${fs.readFileSync(file).toString('base64')}` : null;
++}
++
++/** 素色幾何塊（圖還沒到時用）：框內座標，左上原點 */
++function shape(d, x, y, w, h, fill) {
++    const poly = (pts, c) => `<polygon points="${pts.map(([a, b]) => `${x + a * w},${y + b * h}`).join(' ')}" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
++    const rect = (a, b, c, e, color) => `<rect x="${x + a * w}" y="${y + b * h}" width="${c * w}" height="${e * h}" rx="4" fill="${color}" stroke="#ffffff" stroke-width="2"/>`;
++    if (d.shape === 'house') return rect(0.08, 0.4, 0.84, 0.6, fill) + poly([[0, 0.42], [0.5, 0], [1, 0.42]], '#9a6a58') + rect(0.42, 0.68, 0.16, 0.32, '#8a7560');
++    if (d.shape === 'tree') return rect(0.43, 0.6, 0.14, 0.4, '#9a7a58') + `<ellipse cx="${x + w / 2}" cy="${y + h * 0.36}" rx="${w / 2}" ry="${h * 0.36}" fill="${fill}"/>`;
++    if (d.shape === 'rock') return poly([[0, 1], [0.15, 0.35], [0.5, 0], [0.85, 0.3], [1, 1]], fill);
++    if (d.shape === 'tower') return rect(0.25, 0.3, 0.5, 0.7, fill) + rect(0.05, 0.1, 0.9, 0.22, '#9a6a58');
++    if (d.shape === 'gate') return rect(0.06, 0.3, 0.18, 0.7, fill) + rect(0.76, 0.3, 0.18, 0.7, fill) + poly([[0, 0.34], [0.5, 0], [1, 0.34]], '#9a6a58');
++    if (d.shape === 'sign') return rect(0.44, 0.5, 0.12, 0.5, '#9a7a58') + rect(0, 0, 1, 0.55, fill);
++    return rect(0, 0, 1, 1, fill);
++}
++
++const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${H}" viewBox="0 0 ${layout.width} ${H}">`];
++for (const d of composeDistrict(layout, catalog, season)) {
++    const y = H - d.y - d.h;
++    if (d.kind === 'shadow') { out.push(`<ellipse cx="${d.x + d.w / 2}" cy="${H - d.y - d.h / 2}" rx="${d.w / 2}" ry="${d.h / 2}" fill="${d.color}" opacity="0.22"/>`); continue; }
++    const img = art(d);
++    const flip = d.flip ? ` transform="translate(${2 * d.x + d.w},0) scale(-1,1)"` : '';
++    if (d.kind === 'ground' && !img) out.push(`<rect x="${d.x}" y="${y}" width="${d.w}" height="${d.h}" fill="${d.tint || d.color}"/>`);
++    else if (img) out.push(`<image x="${d.x}" y="${y}" width="${d.w}" height="${d.h}" preserveAspectRatio="none" href="${img}"${flip}/>`);
++    else out.push(`<g${flip}>${shape(d, d.x, y, d.w, d.h, d.tint || d.color)}</g>`);
++}
++for (const s of layout.spots) {
++    out.push(`<text x="${s.label[0]}" y="${H - s.label[1]}" font-size="22" text-anchor="middle" fill="#14425a" stroke="#ffffff" stroke-width="5" paint-order="stroke">${esc(names.get(s.spot) || s.spot)}</text>`);
++}
++out.push('</svg>');
++const target = output || input.replace(/\.json$/, '.svg');
++fs.writeFileSync(target, out.join('\n'));
++console.log(`${target}　圖集：${districtAtlases(layout, catalog).join(' + ')}　季節：${season}`);

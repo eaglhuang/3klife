@@ -1,0 +1,137 @@
+diff --git a/assets/resources/data/district/luoyang-military.json b/assets/resources/data/district/luoyang-military.json
+new file mode 100644
+index 000000000..7efb0a555
+--- /dev/null
++++ b/assets/resources/data/district/luoyang-military.json
+@@ -0,0 +1 @@
++{"id":"military","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_dirt","x":0,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":0,"y":512,"w":512,"h":512},{"piece":"g_dirt","x":512,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":512,"y":512,"w":512,"h":512},{"piece":"g_dirt","x":1024,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1024,"y":512,"w":512,"h":512},{"piece":"g_dirt","x":1536,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1536,"y":512,"w":512,"h":512},{"piece":"g_road","x":0,"y":468,"w":512,"h":44},{"piece":"g_road","x":0,"y":248,"w":512,"h":44},{"piece":"g_road","x":0,"y":34,"w":512,"h":44},{"piece":"g_road","x":512,"y":468,"w":512,"h":44},{"piece":"g_road","x":512,"y":248,"w":512,"h":44},{"piece":"g_road","x":512,"y":34,"w":512,"h":44},{"piece":"g_road","x":1024,"y":468,"w":512,"h":44},{"piece":"g_road","x":1024,"y":248,"w":512,"h":44},{"piece":"g_road","x":1024,"y":34,"w":512,"h":44},{"piece":"g_road","x":1536,"y":468,"w":512,"h":44},{"piece":"g_road","x":1536,"y":248,"w":512,"h":44},{"piece":"g_road","x":1536,"y":34,"w":512,"h":44}],"items":[{"piece":"lm_beacon","x":130,"base":520},{"piece":"house_m","x":420,"base":520},{"piece":"flag","x":516.6,"base":516},{"piece":"lm_gate","x":1024,"base":520,"flip":true},{"piece":"flag","x":1150.0,"base":516},{"piece":"house_m","x":1500,"base":520},{"piece":"rack","x":1596.6,"base":516},{"piece":"lm_granary","x":1870,"base":520},{"piece":"crate","x":1945.6,"base":516},{"piece":"lm_field","x":330,"base":300,"flip":true},{"piece":"target","x":456.0,"base":296},{"piece":"lm_arena","x":1024,"base":300},{"piece":"flag","x":1150.0,"base":296},{"piece":"lm_stable","x":1700,"base":300},{"piece":"crate","x":1817.6,"base":296},{"piece":"lm_field","x":1024,"base":80,"flip":true},{"piece":"flag","x":1150.0,"base":76},{"piece":"pine","x":270,"base":560},{"piece":"pine","x":1700,"base":570},{"piece":"tree","x":700,"base":330},{"piece":"tree","x":1340,"base":320},{"piece":"rock","x":80,"base":300},{"piece":"bush","x":1960,"base":310},{"piece":"rack","x":640,"base":100},{"piece":"target","x":220,"base":300},{"piece":"target","x":460,"base":300},{"piece":"pine","x":80,"base":90},{"piece":"tree","x":1760,"base":90},{"piece":"rock","x":600,"base":40}],"spots":[{"id":"mil_beacon","spot":"mil_beacon","x":130,"base":520,"w":140,"h":220,"label":[130,534]},{"id":"mil_city","spot":"mil_city","x":420,"base":520,"w":230,"h":160,"label":[420,534]},{"id":"mil_barracks","spot":"mil_barracks","x":1024,"base":520,"w":300,"h":200,"label":[1024,534]},{"id":"mil_armory","spot":"mil_armory","x":1500,"base":520,"w":230,"h":160,"label":[1500,534]},{"id":"mil_granary","spot":"mil_granary","x":1870,"base":520,"w":180,"h":170,"label":[1870,534]},{"id":"mil_range","spot":"mil_range","x":330,"base":300,"w":300,"h":90,"label":[330,314]},{"id":"mil_arena","spot":"mil_arena","x":1024,"base":300,"w":300,"h":110,"label":[1024,314]},{"id":"mil_stable","spot":"mil_stable","x":1700,"base":300,"w":280,"h":110,"label":[1700,314]},{"id":"mil_ground","spot":"mil_ground","x":1024,"base":80,"w":300,"h":90,"label":[1024,94]}],"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.638],"a1":[0.205,0.638],"a2":[0.381,0.638],"a3":[0.5,0.638],"a4":[0.62,0.638],"a5":[0.796,0.638],"a6":[0.972,0.638],"b0":[0.029,0.352],"b1":[0.205,0.352],"b2":[0.381,0.352],"b3":[0.5,0.352],"b4":[0.62,0.352],"b5":[0.796,0.352],"b6":[0.972,0.352],"c0":[0.029,0.072],"c1":[0.205,0.072],"c2":[0.381,0.072],"c3":[0.5,0.072],"c4":[0.62,0.072],"c5":[0.796,0.072],"c6":[0.972,0.072]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a3","b3"],["b3","c3"]],"buildings":[{"id":"mil_beacon","rect":[0.029,0.677,0.098,0.964],"door":[0.063,0.677]},{"id":"mil_city","rect":[0.149,0.677,0.261,0.885],"door":[0.205,0.677]},{"id":"mil_barracks","rect":[0.427,0.677,0.573,0.938],"door":[0.5,0.677]},{"id":"mil_armory","rect":[0.676,0.677,0.789,0.885],"door":[0.732,0.677]},{"id":"mil_granary","rect":[0.869,0.677,0.957,0.898],"door":[0.913,0.677]},{"id":"mil_range","rect":[0.088,0.391,0.234,0.508],"door":[0.161,0.391]},{"id":"mil_arena","rect":[0.427,0.391,0.573,0.534],"door":[0.5,0.391]},{"id":"mil_stable","rect":[0.762,0.391,0.898,0.534],"door":[0.83,0.391]},{"id":"mil_ground","rect":[0.427,0.104,0.573,0.221],"door":[0.5,0.104]}]}}
+diff --git a/assets/resources/data/district/luoyang-residence.json b/assets/resources/data/district/luoyang-residence.json
+new file mode 100644
+index 000000000..2baac2d51
+--- /dev/null
++++ b/assets/resources/data/district/luoyang-residence.json
+@@ -0,0 +1 @@
++{"id":"residence","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_grass","x":0,"y":0,"w":512,"h":512},{"piece":"g_grass","x":0,"y":512,"w":512,"h":512},{"piece":"g_grass","x":512,"y":0,"w":512,"h":512},{"piece":"g_grass","x":512,"y":512,"w":512,"h":512},{"piece":"g_grass","x":1024,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1024,"y":512,"w":512,"h":512},{"piece":"g_grass","x":1536,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1536,"y":512,"w":512,"h":512},{"piece":"g_road","x":0,"y":468,"w":512,"h":44},{"piece":"g_road","x":0,"y":248,"w":512,"h":44},{"piece":"g_road","x":0,"y":34,"w":512,"h":44},{"piece":"g_road","x":512,"y":468,"w":512,"h":44},{"piece":"g_road","x":512,"y":248,"w":512,"h":44},{"piece":"g_road","x":512,"y":34,"w":512,"h":44},{"piece":"g_road","x":1024,"y":468,"w":512,"h":44},{"piece":"g_road","x":1024,"y":248,"w":512,"h":44},{"piece":"g_road","x":1024,"y":34,"w":512,"h":44},{"piece":"g_road","x":1536,"y":468,"w":512,"h":44},{"piece":"g_road","x":1536,"y":248,"w":512,"h":44},{"piece":"g_road","x":1536,"y":34,"w":512,"h":44}],"items":[{"piece":"house_m","x":330,"base":520},{"piece":"lantern","x":426.6,"base":516},{"piece":"house_l","x":1360,"base":520},{"piece":"lantern","x":1494.4,"base":516},{"piece":"house_m","x":620,"base":300,"flip":true},{"piece":"sign","x":716.6,"base":296},{"piece":"lm_field","x":1600,"base":300},{"piece":"well","x":1726.0,"base":296},{"piece":"house_s","x":700,"base":520},{"piece":"house_s","x":1780,"base":520},{"piece":"house_s","x":210,"base":300},{"piece":"house_s","x":940,"base":80},{"piece":"house_s","x":1250,"base":80},{"piece":"tree","x":90,"base":520},{"piece":"tree","x":1000,"base":540},{"piece":"tree","x":1960,"base":520},{"piece":"pine","x":850,"base":520},{"piece":"bush","x":1100,"base":310},{"piece":"bush","x":1850,"base":300},{"piece":"tree","x":420,"base":90},{"piece":"tree","x":1700,"base":90},{"piece":"rock","x":150,"base":60},{"piece":"well","x":1060,"base":300},{"piece":"bush","x":760,"base":90},{"piece":"pine","x":1960,"base":110}],"spots":[{"id":"home_general","spot":"home_general","x":330,"base":520,"w":230,"h":160,"label":[330,534]},{"id":"home_lord","spot":"home_lord","x":1360,"base":520,"w":320,"h":190,"label":[1360,534]},{"id":"home_nursery","spot":"home_nursery","x":620,"base":300,"w":230,"h":160,"label":[620,314]},{"id":"home_garden","spot":"home_garden","x":1600,"base":300,"w":300,"h":90,"label":[1600,314]}],"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.638],"a1":[0.205,0.638],"a2":[0.381,0.638],"a3":[0.5,0.638],"a4":[0.62,0.638],"a5":[0.796,0.638],"a6":[0.972,0.638],"b0":[0.029,0.352],"b1":[0.205,0.352],"b2":[0.381,0.352],"b3":[0.5,0.352],"b4":[0.62,0.352],"b5":[0.796,0.352],"b6":[0.972,0.352],"c0":[0.029,0.072],"c1":[0.205,0.072],"c2":[0.381,0.072],"c3":[0.5,0.072],"c4":[0.62,0.072],"c5":[0.796,0.072],"c6":[0.972,0.072]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a3","b3"],["b3","c3"]],"buildings":[{"id":"home_general","rect":[0.105,0.677,0.217,0.885],"door":[0.161,0.677]},{"id":"home_lord","rect":[0.586,0.677,0.742,0.924],"door":[0.664,0.677]},{"id":"home_nursery","rect":[0.247,0.391,0.359,0.599],"door":[0.303,0.391]},{"id":"home_garden","rect":[0.708,0.391,0.854,0.508],"door":[0.781,0.391]}]}}
+diff --git a/assets/resources/data/district/pieces.json b/assets/resources/data/district/pieces.json
+new file mode 100644
+index 000000000..334eed4bc
+--- /dev/null
++++ b/assets/resources/data/district/pieces.json
+@@ -0,0 +1 @@
++{"_note":"第二層積木清單。art 放圖後自動換掉幾何塊；{season} 會換成季節。","pieces":{"g_dirt":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#d9c7a6"},"g_stone":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#c4c9c6"},"g_grass":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#b9d99a","seasonal":true},"g_road":{"layer":"ground","w":512,"h":128,"atlas":"common","color":"#e7ddc4"},"tree":{"layer":"nature","w":150,"h":100,"atlas":"common","art":"life/mkt/mkt_L2_tree_01_{season}","shape":"tree","color":"#6fae6a"},"pine":{"layer":"nature","w":70,"h":110,"atlas":"common","shape":"tree","color":"#4f9474","seasonal":true},"bush":{"layer":"nature","w":60,"h":40,"atlas":"common","shape":"rock","color":"#8cc47a","seasonal":true},"rock":{"layer":"nature","w":70,"h":46,"atlas":"common","shape":"rock","color":"#aab4b4"},"house_s":{"layer":"shell","w":170,"h":130,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_m":{"layer":"shell","w":230,"h":160,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_l":{"layer":"shell","w":320,"h":190,"atlas":"han","shape":"house","color":"#f2e6cf"},"sign":{"layer":"deco","w":46,"h":46,"atlas":"common","shape":"sign","color":"#f7c948"},"lantern":{"layer":"deco","w":24,"h":36,"atlas":"common","shape":"block","color":"#e86a4f"},"rack":{"layer":"deco","w":80,"h":52,"atlas":"common","shape":"sign","color":"#9a7a58"},"target":{"layer":"deco","w":46,"h":60,"atlas":"common","shape":"sign","color":"#e86a4f"},"flag":{"layer":"deco","w":34,"h":96,"atlas":"common","shape":"sign","color":"#d9534f"},"well":{"layer":"deco","w":60,"h":44,"atlas":"common","shape":"block","color":"#9fb6bd"},"crate":{"layer":"deco","w":52,"h":40,"atlas":"common","shape":"block","color":"#c49a6c"},"lm_gate":{"layer":"landmark","w":300,"h":200,"atlas":"han","shape":"gate","color":"#c9b79a"},"lm_beacon":{"layer":"landmark","w":140,"h":220,"atlas":"han","shape":"tower","color":"#c9b79a"},"lm_arena":{"layer":"landmark","w":300,"h":110,"atlas":"han","shape":"block","color":"#d98f6a"},"lm_granary":{"layer":"landmark","w":180,"h":170,"atlas":"han","shape":"tower","color":"#e2cf8a"},"lm_stable":{"layer":"landmark","w":280,"h":110,"atlas":"han","shape":"house","color":"#c49a6c"},"lm_field":{"layer":"landmark","w":300,"h":90,"atlas":"common","shape":"block","color":"#e9dcb4"}}}
+diff --git a/tests/DistrictLayouts.test.ts b/tests/DistrictLayouts.test.ts
+new file mode 100644
+index 000000000..bbc7b86e9
+--- /dev/null
++++ b/tests/DistrictLayouts.test.ts
+@@ -0,0 +1,34 @@
++// 排列資料：積木都查得到、不超出畫面、店與城市地圖的景點一致、建築不互相蓋住、只用兩張圖集
++import { TestSuite, assert } from './TestRunner';
++import { composeDistrict, districtAtlases, type DistrictCatalog, type DistrictLayout } from '../assets/scripts/ui/life/DistrictAssembly';
++import piecesJson from '../assets/resources/data/district/pieces.json';
++import military from '../assets/resources/data/district/luoyang-military.json';
++import residence from '../assets/resources/data/district/luoyang-residence.json';
++import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
++
++const CATALOG = (piecesJson as unknown as { pieces: DistrictCatalog }).pieces;
++
++export function createDistrictLayoutsSuite(): TestSuite {
++    const suite = new TestSuite('DistrictLayouts');
++    for (const [layout, spots] of [[military, 9], [residence, 4]] as unknown as [DistrictLayout, number][]) {
++        suite.test(`${layout.id}：拼得起來、不出界、圖集兩張`, () => {
++            const d = composeDistrict(layout, CATALOG, 'winter');
++            for (const x of d.filter((i) => i.kind === 'piece')) {
++                assert.isTrue(x.x >= 0 && x.y >= 0 && x.x + x.w <= layout.width && x.y + x.h <= layout.height, `${x.piece} 超出畫面`);
++            }
++            assert.equals('common,han', districtAtlases(layout, CATALOG).join());
++        });
++        suite.test(`${layout.id}：可點的店都是城市地圖上的景點、彼此不重疊`, () => {
++            const ids = (cityMap as unknown as { spots: { id: string }[] }).spots.map((s) => s.id);
++            assert.equals(spots, layout.spots.length);
++            for (const a of layout.spots) {
++                assert.isTrue(ids.includes(a.spot), `沒有景點 ${a.spot}`);
++                for (const b of layout.spots) {
++                    const apart = a === b || Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || a.base >= b.base + b.h || b.base >= a.base + a.h;
++                    assert.isTrue(apart, `${a.spot} 與 ${b.spot} 重疊`);
++                }
++            }
++        });
++    }
++    return suite;
++}
+diff --git a/tools_node/district-seed.py b/tools_node/district-seed.py
+new file mode 100644
+index 000000000..341e1ac6d
+--- /dev/null
++++ b/tools_node/district-seed.py
+@@ -0,0 +1,70 @@
++# 產生積木清單與示範排列（軍營、住宅區）。改版面改這裡，或直接改 JSON。
++import json
++W, H = 2048, 768
++def P(layer, w, h, atlas='common', **kw): return dict(layer=layer, w=w, h=h, atlas=atlas, **kw)
++tree = 'life/mkt/mkt_L2_tree_01_{season}'
++pieces = {
++ 'g_dirt': P('ground', 512, 512, color='#d9c7a6'), 'g_stone': P('ground', 512, 512, color='#c4c9c6'),
++ 'g_grass': P('ground', 512, 512, color='#b9d99a', seasonal=True), 'g_road': P('ground', 512, 128, color='#e7ddc4'),
++ 'tree': P('nature', 150, 100, art=tree, shape='tree', color='#6fae6a'),
++ 'pine': P('nature', 70, 110, shape='tree', color='#4f9474', seasonal=True),
++ 'bush': P('nature', 60, 40, shape='rock', color='#8cc47a', seasonal=True),
++ 'rock': P('nature', 70, 46, shape='rock', color='#aab4b4'),
++ 'house_s': P('shell', 170, 130, 'han', shape='house', color='#f2e6cf'),
++ 'house_m': P('shell', 230, 160, 'han', shape='house', color='#f2e6cf'),
++ 'house_l': P('shell', 320, 190, 'han', shape='house', color='#f2e6cf'),
++ 'sign': P('deco', 46, 46, shape='sign', color='#f7c948'), 'lantern': P('deco', 24, 36, shape='block', color='#e86a4f'),
++ 'rack': P('deco', 80, 52, shape='sign', color='#9a7a58'), 'target': P('deco', 46, 60, shape='sign', color='#e86a4f'),
++ 'flag': P('deco', 34, 96, shape='sign', color='#d9534f'), 'well': P('deco', 60, 44, shape='block', color='#9fb6bd'),
++ 'crate': P('deco', 52, 40, shape='block', color='#c49a6c'),
++ 'lm_gate': P('landmark', 300, 200, 'han', shape='gate', color='#c9b79a'),
++ 'lm_beacon': P('landmark', 140, 220, 'han', shape='tower', color='#c9b79a'),
++ 'lm_arena': P('landmark', 300, 110, 'han', shape='block', color='#d98f6a'),
++ 'lm_granary': P('landmark', 180, 170, 'han', shape='tower', color='#e2cf8a'),
++ 'lm_stable': P('landmark', 280, 110, 'han', shape='house', color='#c49a6c'),
++ 'lm_field': P('landmark', 300, 90, 'common', shape='block', color='#e9dcb4'),
++}
++ROWS = [520, 300, 80]  # 由遠到近三排的底線
++def roads():
++    xs = [60, 420, 780, 1024, 1270, 1630, 1990]; ys = [490, 270, 55]
++    nodes, edges = {}, []
++    for r, y in zip('abc', ys):
++        for i, x in enumerate(xs):
++            nodes[f'{r}{i}'] = [round(x / W, 3), round(y / H, 3)]
++            if i: edges.append([f'{r}{i-1}', f'{r}{i}'])
++    edges += [['a3', 'b3'], ['b3', 'c3']]
++    return nodes, edges
++def build(ident, ground, plan, extra):
++    items, spots, buildings = [], [], []
++    for i, (sid, piece, x, row, sign) in enumerate(plan):
++        base = ROWS[row]; p = pieces[piece]
++        items.append(dict(piece=piece, x=x, base=base, **({'flip': True} if i % 3 == 2 else {})))
++        if sign: items.append(dict(piece=sign[0], x=x + p['w'] * 0.42, base=base - 4))
++        spots.append(dict(id=sid, spot=sid, x=x, base=base, w=p['w'], h=p['h'], label=[x, base + 14]))
++        r = [(x - p['w'] / 2) / W, base / H, (x + p['w'] / 2) / W, (base + p['h']) / H]
++        buildings.append(dict(id=sid, rect=[round(v, 3) for v in r], door=[round(x / W, 3), round(base / H, 3)]))
++    items += [dict(piece=a, x=b, base=c) for a, b, c in extra]
++    nodes, edges = roads()
++    return dict(id=ident, culture='han', width=W, height=H, ground=ground, items=items, spots=spots,
++                roads=dict(headW=0.036, count=12, nodes=nodes, edges=edges, buildings=buildings))
++def floor(kind):
++    g = [dict(piece=kind, x=x, y=y, w=512, h=512) for x in range(0, W, 512) for y in (0, 512)]
++    return g + [dict(piece='g_road', x=x, y=y, w=512, h=44) for x in range(0, W, 512) for y in (468, 248, 34)]
++military = build('military', floor('g_dirt'), [
++ ('mil_beacon', 'lm_beacon', 130, 0, None), ('mil_city', 'house_m', 420, 0, ('flag',)), ('mil_barracks', 'lm_gate', 1024, 0, ('flag',)),
++ ('mil_armory', 'house_m', 1500, 0, ('rack',)), ('mil_granary', 'lm_granary', 1870, 0, ('crate',)),
++ ('mil_range', 'lm_field', 330, 1, ('target',)), ('mil_arena', 'lm_arena', 1024, 1, ('flag',)), ('mil_stable', 'lm_stable', 1700, 1, ('crate',)),
++ ('mil_ground', 'lm_field', 1024, 2, ('flag',)),
++], [('pine', 270, 560), ('pine', 1700, 570), ('tree', 700, 330), ('tree', 1340, 320), ('rock', 80, 300), ('bush', 1960, 310),
++    ('rack', 640, 100), ('target', 220, 300), ('target', 460, 300), ('pine', 80, 90), ('tree', 1760, 90), ('rock', 600, 40)])
++residence = build('residence', floor('g_grass'), [
++ ('home_general', 'house_m', 330, 0, ('lantern',)), ('home_lord', 'house_l', 1360, 0, ('lantern',)),
++ ('home_nursery', 'house_m', 620, 1, ('sign',)), ('home_garden', 'lm_field', 1600, 1, ('well',)),
++], [('house_s', 700, 520), ('house_s', 1780, 520), ('house_s', 210, 300), ('house_s', 940, 80), ('house_s', 1250, 80),
++    ('tree', 90, 520), ('tree', 1000, 540), ('tree', 1960, 520), ('pine', 850, 520), ('bush', 1100, 310), ('bush', 1850, 300),
++    ('tree', 420, 90), ('tree', 1700, 90), ('rock', 150, 60), ('well', 1060, 300), ('bush', 760, 90), ('pine', 1960, 110)])
++def dump(path, obj):
++    with open(path, 'w') as f: json.dump(obj, f, ensure_ascii=False, separators=(',', ':')); f.write('\n')
++dump('assets/resources/data/district/pieces.json', dict(_note='第二層積木清單。art 放圖後自動換掉幾何塊；{season} 會換成季節。', pieces=pieces))
++dump('assets/resources/data/district/luoyang-military.json', military)
++dump('assets/resources/data/district/luoyang-residence.json', residence)
