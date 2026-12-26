@@ -9,7 +9,7 @@
 import type { AlbumCard, AlbumDim, AlbumFilter } from '../../core/gacha/InstructorAlbumModel';
 import { ALBUM_DIMS, ALBUM_DIM_ICON, ALBUM_MAX_STAR } from '../../core/gacha/InstructorAlbumModel';
 import type { InstructorRarity } from '../../core/gacha/InstructorCardCatalog';
-import { uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxBoxStyle, type UxButtonStyle, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxBackdrop, uxCssPerUnit, uxFitText, uxFrame, uxHeader, uxPager, uxTextWidth, UX_MIN, type UxBoxStyle, type UxButtonStyle, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import type { AlbumT } from './AlbumText';
 import type { UxScreen } from './BagLayout';
 
@@ -151,7 +151,7 @@ function cardTile(f: UxFrame, out: UxItem[], c: AlbumCardView, r: UxRect, key: s
     out.push({ k: 'text', text: main, size: fitSize(main, r.w - 6, p ? 14 : 30, font), bold: true, color: c.owned ? 'cream' : 'dim', align: 'center', x: r.x + 3, y: nameY, w: r.w - 6, h: nameH });
     // 「·」後的卡名：小字，固定留一行（沒有的卡也留白，各格對齊）
     // 小字的下限跟著畫面縮放走（與版面檢查的 12 像素同門檻），不然縮小的橫屏會讀不清；行高也跟著放大
-    const subMin = Math.ceil(12 / f.scale);
+    const subMin = Math.ceil(12 / uxCssPerUnit(f) - 1e-6);
     const subH = Math.max(p ? 13 : 24, subMin + 1);
     if (sub) out.push({ k: 'text', text: sub, size: fitSize(sub, r.w - 6, Math.max(subMin, p ? 13 : 24), subMin), color: c.owned ? 'hi' : 'dim', align: 'center', x: r.x + 3, y: nameY + nameH, w: r.w - 6, h: subH });
     const icon = p ? 20 : 34;

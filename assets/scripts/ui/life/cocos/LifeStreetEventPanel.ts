@@ -18,7 +18,7 @@ import {
 import { StreetEventPicker } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import type { StreetEventData, StreetEventOutcome, StreetEventState, StreetEventView } from '../LifeStreetEventModel';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import { STREET_CHOICE_COUNT, streetPanelCenter, streetPanelLayout, streetPanelSize } from '../LifeStreetEventLayout';
 import type { StreetPanelLayout, StreetRect } from '../LifeStreetEventLayout';
@@ -180,7 +180,7 @@ export class LifeStreetEventPanel extends Component {
 
         for (let i = 0; i < STREET_CHOICE_COUNT; i++) {
             const btn = makeBox(panel, `Choice${i}`, C_BTN);
-            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => { void this.pick(i); });
             this.choiceBtns.push(btn);
@@ -190,7 +190,7 @@ export class LifeStreetEventPanel extends Component {
 
         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
         this.closeBtn = closeBtn;
-        const closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
         closeLb.string = this.t('life.street_event.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.node.destroy());
     }

@@ -15,7 +15,7 @@ import {
     LifeEncounterModel, fillEncounterName, validateEncounterData,
 } from '../LifeEncounterModel';
 import type { EncounterData, EncounterOutcome, EncounterView } from '../LifeEncounterModel';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import type { EncounterSettleResult } from '../../../core/life/LifeEncounterSettlement';
 
@@ -86,7 +86,7 @@ export class LifeEncounterPanel extends Component {
             const btn = makeBox(panel, `Choice${i}`, C_BTN);
             const y = -100 - i * (BTN_H + BTN_GAP);
             placeBox(btn, 0, y, PANEL_W - 80, BTN_H);
-            const lb = makeLabel(btn, 'Text', 24, C_TEXT);
+            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
             fitLabel(lb, PANEL_W - 80, BTN_H, 16);
             btn.active = false;
             btn.on(Node.EventType.TOUCH_END, () => this.pick(i));
@@ -96,7 +96,7 @@ export class LifeEncounterPanel extends Component {
 
         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
         placeBox(closeBtn, 0, -PANEL_H / 2 + 44, 200, 56);
-        this.closeLb = makeLabel(closeBtn, 'Text', 24, C_TEXT);
+        this.closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
         fitLabel(this.closeLb, 200, 56, 12);
         this.closeLb.string = this.t('life.encounter.close');
         closeBtn.on(Node.EventType.TOUCH_END, () => this.onClose());

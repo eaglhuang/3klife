@@ -23,7 +23,7 @@ import { touchAreaRect } from '../LifeLayoutMetrics';
 import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
 import { MaterialPlate } from '../../components/MaterialPlate';
-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { openPlayerListNode } from './LifePlayerListPanel';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -65,14 +65,14 @@ export function makePager(parent: Node, x: number, y: number, w: number, h: numb
     const button = (name: string, bx: number, text: string, delta: number): void => {
         const btn = makeBox(root, name, C_ROW);
         placeBox(btn, bx, (h - hh) / 2, bw, hh);
-        const lb = makeLabel(btn, 'Label', 20, C_TEXT);
+        const lb = makeLabel(btn, 'Label', PHONE_MIN_FONT, C_TEXT);
         lb.string = text;
         tapButton(btn, () => onStep(delta));
         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
     };
     button('Prev', 0, '‹', -1);
     button('Next', w - bw, '›', 1);
-    const pageLb = makeLabel(root, 'Page', 16, C_TEXT, 'center');
+    const pageLb = makeLabel(root, 'Page', PHONE_MIN_FONT, C_TEXT, 'center');
     placeBox(pageLb.node, bw, 0, w - bw * 2, h);
     root.active = false;
     return {
@@ -259,7 +259,7 @@ export class LifeListingBoardPanel extends Component {
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         const titleY = ch * (1 - TITLE_H);
-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
+        this.titleLb = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.55, ch * TITLE_H);
         this.pager = makePager(card, cw * 0.65, titleY, cw * 0.32, ch * TITLE_H, (delta) => {
             this.page += delta;
@@ -268,10 +268,10 @@ export class LifeListingBoardPanel extends Component {
         });
 
         const summaryY = ch * (1 - TITLE_H - SUMMARY_H);
-        this.summaryLb = makeLabel(card, 'Summary', 16, C_GOLD, 'left');
+        this.summaryLb = makeLabel(card, 'Summary', PHONE_MIN_FONT, C_GOLD, 'left');
         placeBox(this.summaryLb.node, cw * 0.03, summaryY, cw * 0.94, ch * SUMMARY_H);
 
-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
+        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
 
         for (let i = 0; i < LISTING_VISIBLE_ROWS; i++) {
@@ -279,11 +279,11 @@ export class LifeListingBoardPanel extends Component {
             const rh = ch * ROW_H * 0.84;
             const root = makeBox(card, `Row${i}`, C_ROW);
             placeBox(root, cw * 0.02, y + ch * ROW_H * 0.08, cw * 0.96, rh);
-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
+            const lb = makeLabel(root, 'Text', PHONE_MIN_FONT, C_TEXT, 'left');
             placeBox(lb.node, cw * 0.01, 0, cw * 0.74, rh);
             const buyBtn = makeBox(root, 'Buy', C_BUY);
             placeBox(buyBtn, cw * 0.78, rh * 0.12, cw * 0.17, rh * 0.76);
-            const buyLb = makeLabel(buyBtn, 'Label', 16, C_TEXT);
+            const buyLb = makeLabel(buyBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
             buyLb.string = this.buyText();
             const idx = i;
             const hit = newUiNode('BuyHit', root);
@@ -296,18 +296,18 @@ export class LifeListingBoardPanel extends Component {
             this.buyLbs.push(buyLb);
         }
 
-        this.moreLb = makeLabel(card, 'More', 16, C_SUB, 'left');
+        this.moreLb = makeLabel(card, 'More', PHONE_MIN_FONT, C_SUB, 'left');
         placeBox(this.moreLb.node, cw * 0.03, ch * FOOT_H * 0.1, cw * 0.55, ch * FOOT_H * 0.9);
 
         const listBtn = makeBox(card, 'PlayerList', C_BUY);
         placeBox(listBtn, cw * 0.60, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
-        const listLb = makeLabel(listBtn, 'Label', 18, C_TEXT);
+        const listLb = makeLabel(listBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         listLb.string = this.t('life.listing_board.sell') === 'life.listing_board.sell' ? '上架' : this.t('life.listing_board.sell');
         tapButton(listBtn, () => { openPlayerListNode(this.node.parent ?? this.node, 'PlayerListPanel', () => void this.refresh(), this.t); });
 
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         closeLb.string = this.t('life.listing_board.close');
         tapButton(closeBtn, () => this.close());
         this.titleLb.string = this.t('life.listing_board.title');
