@@ -35,6 +35,10 @@ export interface HubEntrance {
     /** 掛牌第二行，例如「2 件完成」 */
     status?: { text: UiText; tone: 'normal' | 'ready' | 'busy' };
     badge?: HubBadge;
+    /** 掛牌下緣的進度格，例如本季第 2／4 週 */
+    pips?: { now: number; total: number };
+    /** 只擺著看、按了沒反應（敬請期待） */
+    inert?: boolean;
     /** 不給＝open */
     gate?: HubGate;
 }

@@ -6,16 +6,32 @@ import type { HubEntrance, HubGate, HubPoint, HubRect, HubSection } from './UiHu
 
 export type HubOrientation = 'portrait' | 'landscape';
 /** 停在哪：第幾段、該段捲過多少（0～1） */
+// 直拿往下捲、橫拿往右捲：top／height 是捲動方向上的起點與長度
 export interface HubAnchor { section: string; ratio: number }
 export interface HubSlot { id: string; top: number; height: number }
 
 const MIN_ASPECT = 0.3;
 
-/** 每段滿寬，高度依圖比例；top 從內容上緣往下算 */
-export function hubSlots(sections: readonly HubSection[], width: number, side: HubOrientation): HubSlot[] {
+/** 培育院據點頁的版面固定值（比例以場景圖左上角為原點；尺寸是 css px） */
+export const NURTURE_HUB_LAYOUT = {
+    portraitAspect: 375 / 340,
+    landscapeAspect: 1.05,
+    sign: { x: 0.5, y: 0.34 },
+    hit: { x: 0.1, y: 0.2, width: 0.8, height: 0.6 },
+    personHeight: 0.3,
+    /** 一人站左邊；兩人一左一右（腳底位置） */
+    solo: [{ x: 0.3, y: 0.96 }],
+    duo: [{ x: 0.24, y: 0.96 }, { x: 0.74, y: 0.96 }],
+    top: { height: 36, gap: 4, edge: 12, title: 76, resource: 72, menu: 44 },
+    dock: { height: 48, gap: 6, edge: 8, maxWidth: 440 },
+} as const;
+
+/** 直拿每段滿寬（cross＝寬）、橫拿每段滿高（cross＝高），另一邊依圖比例 */
+export function hubSlots(sections: readonly HubSection[], cross: number, side: HubOrientation): HubSlot[] {
     let top = 0;
     return sections.map((section) => {
-        const height = width / Math.max(MIN_ASPECT, section.art[side].aspect);
+        const aspect = Math.max(MIN_ASPECT, section.art[side].aspect);
+        const height = side === 'portrait' ? cross / aspect : cross * aspect;
         const slot = { id: section.id, top, height };
         top += height;
         return slot;
@@ -83,8 +99,10 @@ export function hubLock(section: HubSection, entrance?: HubEntrance): { conditio
 export const hubHasBadge = (section: HubSection): boolean => section.entrances.some((entrance) => !!entrance.badge);
 
 /** 補到 44 之後互相重疊的入口；測試與展示頁用來提醒擺位置的人 */
-export function hubOverlaps(section: HubSection, side: HubOrientation, width: number, touch: number): string[] {
-    const height = width / Math.max(MIN_ASPECT, section.art[side].aspect);
+export function hubOverlaps(section: HubSection, side: HubOrientation, cross: number, touch: number): string[] {
+    const length = hubSlots([section], cross, side)[0].height;
+    const width = side === 'portrait' ? cross : length;
+    const height = side === 'portrait' ? length : cross;
     const boxes = section.entrances.map((entrance) => ({ id: entrance.id, box: hubHitBox(entrance.hit[side], width, height, touch) }));
     return boxes.flatMap((a, i) => boxes.slice(i + 1)
         .filter((b) => Math.abs(a.box.x - b.box.x) * 2 < a.box.w + b.box.w && Math.abs(a.box.y - b.box.y) * 2 < a.box.h + b.box.h)

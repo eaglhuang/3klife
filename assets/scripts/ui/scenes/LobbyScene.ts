@@ -256,6 +256,8 @@ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
 import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
+import { countPendingFate } from '../core/NurtureHubModel';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
 import { MentorHoldingsController } from '../core/MentorHoldingsController';
@@ -2861,13 +2863,54 @@ export class LobbyScene extends Component {
         return true;
     }
 
-    /** 第一次送人上學：底列「培育」一下就到入學畫面 */
-    private _openCategoryShortcut(): void {
+    /** 底欄／分類鈕「培育」：第一次送人上學直接到入學畫面，其他開培育院整頁 */
+    private _openNurtureEntry(): void {
         const { session } = services();
+        this._collapseCityHubSubMenu();
         const tokens = session.itemCount(ADMISSION_TOKEN_ID);
-        if (categoryShortcut(this._cityHubCategory, this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+        if (categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
             this._openAcademyFlow();
+            return;
         }
+        this._openNurtureHub();
+    }
+
+    private _openNurtureHub(): void {
+        const parent = this._lobbyHallHost?.node.parent ?? this.node;
+        this._closeNurtureHub();
+        this._closeSecondaryOverlayHosts();
+        this._nurtureHub = mountNurtureHub(parent, {
+            read: () => {
+                const { session } = services();
+                const wallet = this._localGachaService.getWalletSnapshot();
+                const academy = session.academyRecord;
+                const tier = session.officerState.currentTier;
+                return {
+                    unveilCount: countPendingFate(session.roster),
+                    academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
+                    shrineReady: session.canClaimShrineOffering(Date.now()),
+                    lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
+                    gold: wallet.gold,
+                    gems: wallet.gems,
+                    food: session.military.food,
+                    missionCount: peekOrientation() === 'portrait' ? portraitMissionBadgeCount(this._portraitMissionSections()) : 0,
+                    menuDot: this._coreUxWire().hasDot(),
+                };
+            },
+            enter: (action) => { this._closeNurtureHub(); this._runCityHubAction(action); },
+            dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
+            menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
+            back: () => this._closeNurtureHub(),
+        });
+        this._holdBanners('nurture-hub', true);
+        this._bringNodeToFront(this._nurtureHub.node);
+    }
+
+    private _closeNurtureHub(): void {
+        if (!this._nurtureHub) return;
+        this._nurtureHub.destroy();
+        this._nurtureHub = null;
+        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -3104,9 +3147,9 @@ export class LobbyScene extends Component {
         this._cityHubHost = await this._mountPreviewScreenHost('CityHubHost', 'lobby-city-hub-screen', [
             { buttonId: 'btnCitySwitch', handler: () => this._onCitySwitchTap() },
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
+                if (c.id === 'nurture') { this._openNurtureEntry(); return; }
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
-                this._openCategoryShortcut();
             } })),
             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
                 const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
@@ -6573,10 +6616,11 @@ export class LobbyScene extends Component {
             this._lobbyHall?.hideBubble();
             // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務榜，不展開城池子選單
             if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+            if (dockCategory[id] === 'nurture') { this._openNurtureEntry(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
-            this._openCategoryShortcut();
         };
+        this._lobbyDock = dock;
         // 場景面板（UI-2-0152）：左牆軍務／外交、右牆內政／人脈、許願祭壇、世家總覽
         const panels: Record<LobbyHallPanelId, () => void> = {
             'wall-left': () => this._openHallBoard('Military'),
@@ -7085,6 +7129,9 @@ export class LobbyScene extends Component {
     /** 大廳 ☰「更多」整頁（橫直屏共用）：☰ 鈕與接線（PROG-2-12439） */
     private _moreButton: LobbyMoreButton | null = null;
     private _coreUx: LobbyCoreUxWire | null = null;
+    /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
+    private _nurtureHub: NurtureHubHandle | null = null;
+    private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
 
     /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {

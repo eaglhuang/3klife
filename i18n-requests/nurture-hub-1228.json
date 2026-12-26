@@ -1,0 +1,215 @@
+{
+  "task": "nurture-hub-1228",
+  "requests": [
+    {
+      "key": "ui.hub.nurture.unveil",
+      "zhTW": "開獎・培育",
+      "screen": "nurture-hub",
+      "maxWidth": 7,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.unveil_line",
+      "zhTW": "籤筒備好了，抽一支？",
+      "screen": "nurture-hub",
+      "maxWidth": 12,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.academy",
+      "zhTW": "學府",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.academy_line",
+      "zhTW": "今天講兵法！",
+      "screen": "nurture-hub",
+      "maxWidth": 8,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.shrine",
+      "zhTW": "祠堂",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.shrine_line",
+      "zhTW": "先祖在上……",
+      "screen": "nurture-hub",
+      "maxWidth": 8,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.relation",
+      "zhTW": "關係圖鑑",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.relation_line",
+      "zhTW": "來看看誰和誰有緣",
+      "screen": "nurture-hub",
+      "maxWidth": 10,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.support",
+      "zhTW": "支援卡",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.support_line",
+      "zhTW": "帶上好幫手吧",
+      "screen": "nurture-hub",
+      "maxWidth": 8,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.coming",
+      "zhTW": "敬請期待",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.coming_line",
+      "zhTW": "還在蓋，別催～",
+      "screen": "nurture-hub",
+      "maxWidth": 9,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.unveil_ready",
+      "zhTW": "可開獎 {0} 次",
+      "screen": "nurture-hub",
+      "maxWidth": 11,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.academy_busy",
+      "zhTW": "修業中 {0}／{1}",
+      "screen": "nurture-hub",
+      "maxWidth": 13,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.shrine_ready",
+      "zhTW": "今天可領供奉",
+      "screen": "nurture-hub",
+      "maxWidth": 8,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.coming_status",
+      "zhTW": "雲霧施工中",
+      "screen": "nurture-hub",
+      "maxWidth": 7,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.locked",
+      "zhTW": "官至「{0}」開放",
+      "screen": "nurture-hub",
+      "maxWidth": 11,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.locked_line",
+      "zhTW": "升了官再來找我",
+      "screen": "nurture-hub",
+      "maxWidth": 9,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.title",
+      "zhTW": "培育院",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.news",
+      "zhTW": "下面 {0} 有新事 ▼",
+      "screen": "nurture-hub",
+      "maxWidth": 14,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.gold",
+      "zhTW": "金 {0}",
+      "screen": "nurture-hub",
+      "maxWidth": 7,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.gems",
+      "zhTW": "玉 {0}",
+      "screen": "nurture-hub",
+      "maxWidth": 7,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.food",
+      "zhTW": "糧 {0}",
+      "screen": "nurture-hub",
+      "maxWidth": 7,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_sortie",
+      "zhTW": "出征",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_generals",
+      "zhTW": "武將",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_domestic",
+      "zhTW": "內政",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_nurture",
+      "zhTW": "培育",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_shop",
+      "zhTW": "商城",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.nurture.dock_mission",
+      "zhTW": "任務",
+      "screen": "nurture-hub",
+      "maxWidth": 6,
+      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
+    },
+    {
+      "key": "ui.hub.quick",
+      "zhTW": "速往",
+      "screen": "nurture-hub",
+      "maxWidth": 4,
+      "note": "快速前往清單鈕。"
+    }
+  ]
+}

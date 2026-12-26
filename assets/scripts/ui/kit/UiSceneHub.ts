@@ -1,6 +1,6 @@
 // @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
 /**
- * UiSceneHub — 可下滑據點：一段場景一個功能，往下接段。
+ * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
  * 左下返回、右下「速往」開清單；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
 import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
@@ -35,6 +35,9 @@ const FADE_STEPS = 8;
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
 const ALERT = new Color(179, 38, 30, 255);
+const PIP_ON = new Color(70, 160, 190, 255);
+const PIP_OFF = new Color(200, 208, 206, 255);
+const SIGN_FONT = 22;
 
 interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() => void) | null }
 
@@ -55,7 +58,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let side: HubOrientation = 'portrait';
     let current = -1;
     let announced: string | null = null;
-    let viewHeightDrawn = 0;
+    let viewLengthDrawn = 0;
     let back: UiButtonHandle | null = null;
     let quick: UiButtonHandle | null = null;
     let sheet: { node: Node; close: () => void } | null = null;
@@ -66,8 +69,16 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let jumpDone: ((ok: boolean) => void) | null = null;
 
     const emit = (event: HubEvent): void => { if (alive) onEvent(event); };
-    const viewHeight = (): number => uiHostSize(parent).height;
-    const offsetNow = (): number => Math.max(0, list.scroll.getScrollOffset?.().y ?? 0);
+    const viewLength = (): number => (side === 'landscape' ? uiHostSize(parent).width : uiHostSize(parent).height);
+    const offsetNow = (): number => {
+        const at = list.scroll.getScrollOffset?.();
+        return Math.max(0, side === 'landscape' ? -(at?.x ?? 0) : at?.y ?? 0);
+    };
+    const offsetVec = (offset: number): Vec2 => (side === 'landscape' ? new Vec2(offset, 0) : new Vec2(0, offset));
+    const lead = (): number => (side === 'landscape' ? uiHostInsets(parent).left : uiHostInsets(parent).top);
+    const sizeOf = (index: number): { width: number; height: number } => (side === 'landscape'
+        ? { width: slots[index].height, height: uiHostSize(parent).height }
+        : { width: uiHostSize(parent).width, height: slots[index].height });
     const artIdOf = (index: number): string => view.sections[index].art[side].id;
 
     const showArt = (index: number): void => {
@@ -77,8 +88,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         if (frame) nodes.art.spriteFrame = frame;
         else clearArt(nodes.art);
         // 圖的比例和這段不同時等比填滿、裁掉多的，不拉扁
-        const { width } = uiHostSize(parent);
-        const crop = coverCrop({ w: frame?.originalSize?.width ?? 0, h: frame?.originalSize?.height ?? 0 }, { w: width, h: slots[index].height });
+        const size = sizeOf(index);
+        const crop = coverCrop({ w: frame?.originalSize?.width ?? 0, h: frame?.originalSize?.height ?? 0 }, { w: size.width, h: size.height });
         uiPlace(nodes.art.node, { x: 0, y: 0, w: crop.w, h: crop.h });
         if (frame) {
             nodes.art.type = Sprite.Type.FILLED;
@@ -114,7 +125,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
 
     const follow = (): void => {
         if (!alive || slots.length === 0 || jumping) return;
-        const now = hubCurrent(slots, offsetNow(), viewHeight());
+        const now = hubCurrent(slots, offsetNow(), viewLength());
         const changed = now !== current;
         current = now;
         const held = new Set(view.sections.flatMap((_, i) => (frames.has(artIdOf(i)) ? [i] : [])));
@@ -159,7 +170,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         jumpDone = resolve;
         // 途中經過的段不載
         jumping = true;
-        list.scroll.scrollToOffset?.(new Vec2(0, offset), JUMP_SECONDS, true);
+        list.scroll.scrollToOffset?.(offsetVec(offset), JUMP_SECONDS, true);
         tween(jumpClock).delay(JUMP_SECONDS + 0.05).call(() => { finishJump(true); follow(); }).start();
     });
 
@@ -167,26 +178,30 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         if (sheet) { sheet.close(); return; }
         sheet = mountQuickSheet(root, view, current, (index) => {
             sheet?.close();
-            void jumpTo(hubJump(slots, index, viewHeight(), uiHostInsets(parent).top));
+            void jumpTo(hubJump(slots, index, viewLength(), lead()));
         }, () => { sheet = null; });
     };
 
     const draw = (): void => {
         const host = uiHostSize(parent);
         if (!alive || host.width <= 0 || host.height <= 0) return;
-        const anchor: HubAnchor | null = slots.length > 0 ? hubAnchorOf(slots, offsetNow(), viewHeightDrawn) : null;
+        const anchor: HubAnchor | null = slots.length > 0 ? hubAnchorOf(slots, offsetNow(), viewLengthDrawn) : null;
         finishJump(false);
         sheet?.close();
         uiPlace(root, { x: 0, y: 0, w: host.width, h: host.height });
-        viewHeightDrawn = host.height;
         side = host.width > host.height ? 'landscape' : 'portrait';
+        const across = side === 'landscape';
+        viewLengthDrawn = across ? host.width : host.height;
+        list.scroll.horizontal = across;
+        list.scroll.vertical = !across;
+        list.content.getComponent(UITransform)?.setAnchorPoint(across ? 0 : 0.5, across ? 0.5 : 1);
         const oldIds = ids;
-        slots = hubSlots(view.sections, host.width, side);
+        slots = hubSlots(view.sections, across ? host.height : host.width, side);
         ids = slots.map((slot) => slot.id);
 
         sections.forEach((nodes) => { nodes.loading?.(); nodes.root.destroy(); });
         uiScrollSize(list, { x: 0, y: 0, w: host.width, h: host.height }, hubLength(slots));
-        sections = view.sections.map((section, i) => buildSection(list, section, slots[i], host.width, side, ports, emit));
+        sections = view.sections.map((section, i) => buildSection(list, section, slots[i], sizeOf(i), side, ports, emit));
 
         const insets = uiHostInsets(parent);
         const px = uiPx;
@@ -202,8 +217,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
 
         if (slots.length === 0) { releaseUnused(new Set()); return; }
         const opening = Math.max(0, ids.indexOf(view.openAt ?? ids[0]));
-        const offset = anchor ? hubRestore(slots, host.height, anchor, oldIds) : hubJump(slots, opening, host.height, insets.top);
-        list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
+        const offset = anchor ? hubRestore(slots, viewLength(), anchor, oldIds) : hubJump(slots, opening, viewLength(), lead());
+        list.scroll.scrollToOffset?.(offsetVec(offset), 0);
         const before = anchor?.section;
         current = ids.indexOf(before ?? '');
         follow();
@@ -236,18 +251,21 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
                 ? section.id === target.section : section.entrances.some((entrance) => entrance.id === target.entrance)));
             if (!alive || index < 0) return Promise.resolve(false);
             const hit = 'entrance' in target ? view.sections[index].entrances.find((entrance) => entrance.id === target.entrance)?.hit[side] : undefined;
-            return jumpTo(hubJump(slots, index, viewHeight(), uiHostInsets(parent).top, hit ? hit.y + hit.height / 2 : undefined));
+            const focus = hit ? (side === 'landscape' ? hit.x + hit.width / 2 : hit.y + hit.height / 2) : undefined;
+            return jumpTo(hubJump(slots, index, viewLength(), lead(), focus));
         },
         setPaused: (next) => { paused = next; turnBubbles(); },
         destroy,
     };
 }
 
-function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, width: number, side: HubOrientation, ports: HubPorts, emit: (event: HubEvent) => void): SectionNodes {
+function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: { width: number; height: number }, side: HubOrientation, ports: HubPorts, emit: (event: HubEvent) => void): SectionNodes {
     const px = uiPx;
-    const { height } = slot;
+    const { width, height } = size;
     const root = uiNode(list.content, `HubSection:${section.id}`);
-    uiPlace(root, { x: 0, y: -slot.top - height / 2, w: width, h: height });
+    uiPlace(root, side === 'landscape'
+        ? { x: slot.top + width / 2, y: 0, w: width, h: height }
+        : { x: 0, y: -slot.top - height / 2, w: width, h: height });
     const base = uiNode(root, 'Base').addComponent(Graphics);
     base.fillColor = BASE;
     base.rect(-width / 2, -height / 2, width, height);
@@ -264,8 +282,13 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, width:
     const step = px(FADE_CSS) / FADE_STEPS;
     for (let i = 0; i < FADE_STEPS; i++) {
         over.fillColor = new Color(BASE.r, BASE.g, BASE.b, Math.round(255 * (1 - (i + 0.5) / FADE_STEPS)));
-        over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
-        over.rect(-width / 2, -height / 2 + step * i, width, step);
+        if (side === 'landscape') {
+            over.rect(width / 2 - step * (i + 1), -height / 2, step, height);
+            over.rect(-width / 2 + step * i, -height / 2, step, height);
+        } else {
+            over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
+            over.rect(-width / 2, -height / 2 + step * i, width, step);
+        }
         over.fill();
     }
     if (section.gate?.kind === 'locked') {
@@ -320,37 +343,58 @@ function buildEntrance(root: Node, section: HubSection, entrance: HubEntrance, w
     const tap = (): void => emit(lock
         ? { type: 'locked', section: section.id, entrance: entrance.id, condition: lock.condition }
         : { type: 'enter', section: section.id, entrance: entrance.id });
-    uiPress(node, { tap, longPress: () => undefined, wantsLongPress: () => false });
+    const press = (target: Node, stopPropagation = false): void => {
+        if (!entrance.inert) uiPress(target, { tap, longPress: () => undefined, wantsLongPress: () => false, stopPropagation });
+    };
+    press(node);
 
     const progress = lock?.progress ? `　${lock.progress.now}/${lock.progress.goal}` : '';
     const second: UiText | null = lock ? { literal: `${uiString(lock.condition)}${progress}` } : entrance.status?.text ?? null;
     const titleText = uiString(entrance.title);
     const secondText = second ? uiString(second) : '';
-    const chars = Math.max(Array.from(titleText).length * 16, Array.from(secondText).length * 12);
-    const w = Math.min(width - px(24), px(Math.max(88, Math.min(220, chars + 44))));
-    const h = px(second ? 52 : 40);
+    const w = Math.min(width - px(24), px(Math.max(160, Math.min(240, Array.from(titleText).length * 22 + 72))));
+    const h = px(entrance.pips ? 60 : 52);
     const wanted = entrance.sign ? hubPoint(entrance.sign[side], width, height) : { x: box.x, y: box.y - box.h / 2 + h / 2 };
     const fit = (value: number, limit: number): number => Math.max(-limit, Math.min(limit, value));
     const sign = uiNode(node, 'Sign');
     // 不能超出這一段
     uiPlace(sign, { x: fit(wanted.x, (width - w) / 2 - px(8)) - box.x, y: fit(wanted.y, (height - h) / 2 - px(8)) - box.y, w, h });
     // 掛牌可能掛在可按範圍外，自己也要接；不往上傳才不會發兩次
-    uiPress(sign, { tap, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
+    press(sign, true);
     const title = uiLabel(sign, 'Title');
-    const detail = uiLabel(sign, 'Detail');
     const mark = uiNode(sign, 'Lock').addComponent(Graphics);
-    const lead = lock ? px(18) : 0;
-    uiWrite(title, titleText, { x: lead / 2, y: second ? px(9) : 0, w: w - px(24) - lead, h: px(22) }, UI_KIT.bodyFont);
-    uiWrite(detail, secondText, { x: 0, y: px(-11), w: w - px(20), h: px(18) }, UI_KIT.tagFont);
-    if (lock) {
-        mark.node.setPosition(-w / 2 + px(20), px(9), 0);
+    const lead = lock && !entrance.inert ? px(18) : 0;
+    uiWrite(title, titleText, { x: lead / 2, y: entrance.pips ? px(5) : 0, w: w - px(24) - lead, h: px(30) }, SIGN_FONT);
+    if (lead) {
+        mark.node.setPosition(-w / 2 + px(20), 0, 0);
         uiDrawLock(mark, px(14));
     }
     const material = uiMaterial(node);
-    const ready = !lock && entrance.status?.tone === 'ready';
-    MaterialPlate.attach(sign, { kind: ready ? 'main' : 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge'] });
-    if (!lock && entrance.status?.tone === 'busy') detail.node.addComponent(UIOpacity).opacity = 170;
+    if (entrance.pips) drawPips(sign, entrance.pips, -h / 2 + px(14));
+    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips'] });
     if (entrance.badge) drawBadge(sign, entrance.badge, w / 2 - px(4), h / 2 - px(4));
+    if (!second) return;
+    // 狀態只給看：半透明小條，掛在掛牌下面
+    const tab = uiNode(node, 'Status');
+    const tabW = Math.min(width - px(24), px(Math.max(96, Array.from(secondText).length * 16 + 24)));
+    uiPlace(tab, { x: sign.position.x, y: sign.position.y - h / 2 - px(18), w: tabW, h: px(28) });
+    const detail = uiLabel(tab, 'Detail');
+    uiWrite(detail, secondText, { x: 0, y: 0, w: tabW - px(16), h: px(22) }, UI_KIT.bodyFont);
+    MaterialPlate.attach(tab, { kind: 'info', material });
+    uiInk(detail, material, false);
+    if (!lock && entrance.status?.tone === 'busy') detail.node.addComponent(UIOpacity).opacity = 190;
+}
+
+function drawPips(parent: Node, pips: { now: number; total: number }, y: number): void {
+    const bar = uiNode(parent, 'Pips').addComponent(Graphics);
+    const w = uiPx(20);
+    const gap = uiPx(4);
+    const left = -(pips.total * w + (pips.total - 1) * gap) / 2;
+    for (let i = 0; i < pips.total; i++) {
+        bar.fillColor = i < pips.now ? PIP_ON : PIP_OFF;
+        bar.roundRect(left + i * (w + gap), y - uiPx(3), w, uiPx(6), uiPx(3));
+        bar.fill();
+    }
 }
 
 function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
