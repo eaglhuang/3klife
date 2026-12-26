@@ -11,6 +11,27 @@ import { UxPainter } from '../coreux/UxPainter';
 import type { WorldReportView } from '../../core/world/WorldReportModel';
 import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
 import { worldReportScreen, type WorldReportT } from './WorldReportScreen';
+import { tr } from './anim/WorldMapI18n';
+
+/** 戰報畫面的字：先查 i18n，查不到用繁中備援；{0}… 依序代入。 */
+const REPORT_FALLBACK: Record<string, string> = {
+    'world.report.title': '諸侯戰報',
+    'world.report.close': '關閉',
+    'world.report.empty': '目前沒有戰報',
+    'world.report.battle': '第{0}季 {1} 攻 {2}（{3}）：{4}',
+    'world.report.losses': '折損：攻方 {0}、守方 {1}',
+    'world.report.transfer.heading': '城主轉移',
+    'world.report.transfer': '第{0}季 {1}：{2} → {3}',
+    'world.report.more': '另有 {0} 筆',
+};
+
+export function reportTextOf(): WorldReportT {
+    return (key, ...args) => {
+        let s = tr(key, REPORT_FALLBACK[key] ?? key);
+        args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
+        return s;
+    };
+}
 
 export class WorldReportOverlay {
     private readonly _root: Node;
