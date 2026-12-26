@@ -109,7 +109,7 @@ export function advanceSiege(world: SiegeWorld, previous: SiegeMarks, homeGroupM
 }
 
 /** 打下 cityId 之後的局面：出征開打當下就和原城主交戰（不再通商），所以原本中立的其他鄰城會變成敵城 */
-function afterCapture(world: SiegeWorld, cityId: string, attacker: string): SiegeWorld {
+export function afterCapture(world: SiegeWorld, cityId: string, attacker: string): SiegeWorld {
     const loser = world.owners[cityId] ?? NO_OWNER;
     const foes = (a: string, b: string): boolean => loser !== NO_OWNER && ((a === attacker && b === loser) || (a === loser && b === attacker));
     return {
@@ -142,4 +142,14 @@ export function siegeReliefs(world: SiegeWorld, cityId: string, homeGroupMax = H
         }))
         .map((n) => ({ kind: 'peace', nationId: n }));
     return [...captures, ...peaces];
+}
+
+/**
+ * 連續被圍幾季（含本季）：城 id → 季數；本季沒生效被圍的城不列（解圍、換城主都會歸零重算）。
+ * 給戰鬥端的 `defenderSiegeTurns` 用；記錄要跟著存檔。
+ */
+export function advanceSiegeTurns(previous: Readonly<Record<string, number>>, season: SiegeSeason): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const cityId of season.besieged) out[cityId] = (previous[cityId] ?? 0) + 1;
+    return out;
 }
