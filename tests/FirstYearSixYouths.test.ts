@@ -308,7 +308,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         const stages = encounterData();
         const stage = stages.find((e) => e.id === YELLOW)!;
         same([YELLOW], stages.filter((e) => e.firstYearStory).map((e) => e.id));
-        same(['field', 'bg_normal_day', 'SUNNY', 'zhang-liang-enemy', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
+        same(['field', 'bg_normal_day', 'SUNNY', 'zhang-ning', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
         same(stages.find((e) => e.id === 'theme-night-ruxu')!.terrain, stage.terrain);
         same([undefined, undefined, undefined], [stage.chainId, stage.extreme, stage.stageThemeId]);
         assert.equals(YELLOW, stages[stages.length - 1].id);

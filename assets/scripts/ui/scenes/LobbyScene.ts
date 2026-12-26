@@ -156,7 +156,7 @@ import { uiString } from '../kit/UiKitNodes';
 import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
-import { visibleStages } from '../../core/systems/FirstYearFlow';
+import { firstYearCurrentStages, visibleStages } from '../../core/systems/FirstYearFlow';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
@@ -12502,10 +12502,13 @@ export class LobbyScene extends Component {
         const cleared = new Set(services().session.clearedStageIds);
         const season = services().session.gameTime.currentSeason;
         // 一年六關按季開放（PROG-2-9421）：連環破前置與季節都要過；本季都打完時照舊回到清單第一關（可重打）
-        const pending = this._encounters.find((e) => !cleared.has(e.id)
-            && isStageUnlocked(e.id, this._encounters, cleared)
+        // 第一年新流程：黃巾關打贏前，秋季起只回這一關
+        const session = services().session;
+        const stages = firstYearCurrentStages(this._encounters, session.isReworkSave(), session.gameTime.currentYear, season, cleared);
+        const pending = stages.find((e) => !cleared.has(e.id)
+            && isStageUnlocked(e.id, stages, cleared)
             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
-        const current = pending ?? this._encounters[0];
+        const current = pending ?? stages[0];
         services().session.setStoryStage(current);
         return current;
     }
@@ -12516,7 +12519,8 @@ export class LobbyScene extends Component {
         if (!schedule) return null;
         const cleared = new Set(services().session.clearedStageIds);
         const season = services().session.gameTime.currentSeason;
-        const next = this._encounters.find((e) => !cleared.has(e.id) && isStageUnlocked(e.id, this._encounters, cleared));
+        const stages = firstYearCurrentStages(this._encounters, services().session.isReworkSave(), services().session.gameTime.currentYear, season, cleared);
+        const next = stages.find((e) => !cleared.has(e.id) && isStageUnlocked(e.id, stages, cleared));
         if (!next || isStageSeasonOpen(schedule, next.id, season)) return null;
         return seasonLockedHint(next.name, stageOpenSeason(schedule, next.id) ?? 5);
     }

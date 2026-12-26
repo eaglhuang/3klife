@@ -18,6 +18,9 @@ export interface FirstYearFlowConfig {
     martialLeadIds: readonly string[];
 }
 
+/** 四季 1～4 的秋 */
+const AUTUMN = 3;
+
 const SHIPPED = flowData as FirstYearFlowConfig;
 let active: FirstYearFlowConfig = SHIPPED;
 
@@ -60,6 +63,18 @@ export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null
 /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
 export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
+}
+
+/**
+ * 大廳挑「當前關卡」用的清單：新流程打贏劇情關之前，第一年春夏挑不到它，秋季起只剩它（敗北可重打；拖過第一年也一樣，才不會卡住）。
+ * 打贏後、舊存檔、開關關都原樣回傳。
+ */
+export function firstYearCurrentStages<T extends { id: string; firstYearStory?: boolean }>(
+    stages: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
+): readonly T[] {
+    const story = reworkSave ? stages.find((stage) => isFirstYearStoryStage(stage) && !cleared.has(stage.id)) : undefined;
+    if (!story) return stages;
+    return year === 1 && season < AUTUMN ? stages.filter((stage) => stage !== story) : [story];
 }
 
 /** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */
