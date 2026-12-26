@@ -285,7 +285,7 @@ import { appendAssignRecord, autoAssignHallTask, listAssignRecords, settleLatest
 import type { HallTaskIntelInput } from '../systems/HallTaskIntel';
 import { estimateSortiePower } from '../systems/SortiePrediction';
 import { withCareerEp } from '../systems/CareerEp';
-import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel } from '../systems/ResourceCap';
+import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
 import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
 import type { VictoryGrant } from '../systems/VictoryRewardGrant';
 import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
@@ -7573,6 +7573,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._pendingTerritoryLevel === null) return;
         this._territoryLevel = this._pendingTerritoryLevel;
         this._pendingTerritoryLevel = null;
+        // 兵源上限跟著等級走；現有兵不變
+        this._military = { ...this._military, cityTroopsCap: troopCapOfLevel(this._territoryLevel) };
     }
 
     /** 設定領地清單（含主城），供領地資料載入或測試使用（GOV-09）。 */
@@ -7988,7 +7990,8 @@ export class GameSession implements AcademyRecordPort {
                         if (e.amount > 0) { this.silverLedger.creditSilver(e.amount); mine.silver += e.amount; }
                         else if (e.amount < 0) { const lost = Math.min(-e.amount, this.silverLedger.silverBalance()); if (lost > 0 && this.silverLedger.spendSilver(lost)) mine.silver -= lost; }
                     } else {
-                        const next = Math.max(0, Math.min(caps.troops, this._military.cityTroops + e.amount));
+                        // 上限看太守府等級，不用任務配表的固定值（否則高等級入帳會把兵削回 3000）
+                        const next = Math.max(0, Math.min(this._military.cityTroopsCap, this._military.cityTroops + e.amount));
                         mine.troops += next - this._military.cityTroops;
                         this._military = { ...this._military, cityTroops: next };
                     }
@@ -11779,7 +11782,7 @@ export class GameSession implements AcademyRecordPort {
         this._gachaRevision += 1;
         this._femaleSystem = normalizeFemaleSystemState(snapshot.femaleSystem);
         this._gachaWallet = snapshot.gachaWallet ? normalizeGachaWalletSave(snapshot.gachaWallet) : null;
-        this._military = normalizeMilitaryReserve(snapshot.military);
+        this._military = normalizeMilitaryReserve(snapshot.military, normalizeTerritoryLevel(snapshot.territoryLevel));
         // 讀檔修復（PROG-2-10949）：巢狀欄位負數歸零、未知品項丟棄、掛單 id 去重；正常存檔讀回不變
         this._economy = snapshot.economy !== undefined ? guardEconomySlice(snapshot.economy) : null;
         this._marketListings = guardMarketListings(snapshot.marketListings, { knownItemIds: KNOWN_PRODUCT_ITEM_IDS });

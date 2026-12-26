@@ -1,0 +1,7 @@
+{
+  "task": "troop-cap-1226e",
+  "requests": [
+    { "key": "ui.governor.ux.troops_cap_gain", "zhTW": "兵源上限 +{0}", "screen": "governor_hall", "maxWidth": 10, "note": "太守府升級預覽：城市兵源上限增加量" },
+    { "key": "ui.governor.ux.troops_cap", "zhTW": "兵源上限", "screen": "governor_hall", "maxWidth": 8, "note": "太守府已滿級時的列名" }
+  ]
+}
