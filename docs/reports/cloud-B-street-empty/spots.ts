@@ -174,13 +174,15 @@ const topmost = (hits: any[], px: number, py: number) => {   // 原本：整張�
 };
 const G: any = {};
 import spotsJson from '../../../assets/resources/data/life-practice-hotspots.json';
-import { clearOfFigures } from '../../../assets/scripts/ui/life/LifeVenueCardLayout';
-import { rectsOverlap } from '../../../assets/scripts/ui/life/LifeFindButtonLayout';
+import { placeSpot, venueCardLeftOf } from '../../../assets/scripts/ui/life/LifeVenueCardLayout';
+import { layoutBottomRow, rectsOverlap } from '../../../assets/scripts/ui/life/LifeFindButtonLayout';
+import { workButtonRel } from '../../../assets/scripts/ui/life/LifeWorkButtonPlan';
+import { clearOfFigures as clearOld } from './_oldcard';
 const SPOTS = (spotsJson as any).hotspots;
 const SHOPS = ['mkt_bath', 'mkt_bookshop', 'mkt_grocery', 'mkt_guild', 'mkt_inn', 'mkt_tailor', 'mkt_tavern', 'mkt_teahouse'];
 const zh = JSON.parse(require('fs').readFileSync('assets/resources/i18n/zh-TW.json', 'utf8'));
 const T = (k: string): string => { const v = zh[k] ?? k.split('.').reduce((o: any, p) => o?.[p], zh); if (typeof v !== 'string') throw new Error('缺字串 ' + k); return v; };
-const R: any = {}; const FACES = JSON.parse(require('fs').readFileSync('docs/reports/_v/faces.json', 'utf8')); const DBG: any = {};
+const R: any = {}; const DBG: any = {};
 (async () => {
   for (const [label, w, h, css] of SCREENS) {
     const out = [0, 1].map(() => ({ n: 0, fail: 0, venues: new Set<string>() })); let nres = 0, above = 0, stolen = 0;
@@ -199,37 +201,45 @@ const R: any = {}; const FACES = JSON.parse(require('fs').readFileSync('docs/rep
       const spots = SPOTS.filter((p: any) => p.sceneId === g.venue);
       if (!SHOPS.includes(g.venue) || !spots.length) continue;
       const find = layoutFindButton(w, h, []);
-      const at = venueCardLayout(w, h, [{ x: find.x, y: find.y, w: find.w, h: find.h }]);
+      const row = layoutBottomRow(w, h, [h > w ? 0.36 : 0.17, h > w ? 0.3 : 0.105, workButtonRel(h > w)]);
+      const at = venueCardLayout(w, h, [row.find, ...row.others], w > h ? venueCardLeftOf(w, h, []) : null);
       const dy = venueLiftDy(rect.h, captured.map((c) => ({ footY: c.box.y, headY: figs.get(c.id)!.headY })), at.blockTop);
-      const u = Math.min(w, h) / 390, fontPx = Math.max(24, Math.ceil(12 * u)), pad = fontPx * 0.6;
+      const u = Math.min(w, h) / 390, fontPx = Math.max(24, Math.ceil(12 * u)), pad = fontPx * 0.6, side = 44 * u;
+      const faces0 = (layer as any).faceRects() as any[];
+      if (faces0.length !== captured.length) throw new Error(`臉 ${faces0.length} ≠ ${captured.length}`);
       [0, dy].forEach((lift, state) => {
         const rects = [...venueHitReserves(captured), ...captured].map((c: any) => ({ x: c.box.x, y: c.box.y + lift, w: c.box.w, h: c.box.h }));
-        if (captured.length && !rects.length) throw new Error('沒有框');
-        const faces = bodies.map((n, i) => { const key = shown[i].replace(/-/g, '_'); const f = FACES[key]; if (!f) { R.noFace = (R.noFace || 0) + 1; return { x: 0, y: 1e7, w: 0, h: 0 }; } return { x: n.box.x + n.box.w * f[0], y: n.box.y + n.box.h * f[2] + lift, w: n.box.w * (f[1] - f[0]), h: n.box.h * (f[3] - f[2]) }; });
+        const faces = faces0.map((f) => ({ ...f, y: f.y + lift }));
+        const d = at.radial.d;
+        const avoid = [...row.others, ...(state ? [at.card, ...at.radial.buttons.map((q) => ({ x: q.x - d / 2, y: q.y - d / 2, w: d, h: d }))] : [])];
         const placed: any[] = [], bases: any[] = [];
         for (const p of spots) {
           const sx = rect.x + p.x * rect.w, sy = rect.y + p.y * rect.h, sw = p.w * rect.w, sh = p.h * rect.h;
           const boxW = Math.min(w, Math.max(sw, fontPx * Array.from(T(p.labelKey)).length + pad * 2)), boxH = Math.max(sh, fontPx * 2.2);
           const cx = Math.min(w / 2 - boxW / 2, Math.max(-w / 2 + boxW / 2, sx + sw / 2));
-          const to = clearOfFigures({ x: cx - boxW / 2, y: sy + sh / 2 - boxH / 2, w: boxW, h: boxH }, rects, w, h);
-          const key = `${state ? '選中後' : '沒選人'} ${g.venue} ${p.id}`;
+          const base = { x: cx - boxW / 2, y: sy + sh / 2 - boxH / 2, w: boxW, h: boxH };
+          const placedSpot = placeSpot(base, rects, w, h, faces, [...avoid, ...placed], side), to = placedSpot.hit;
           const t = (R[label] = R[label] || {});
-          const e = (t[key] = t[key] || { n: 0, face: 0, body: 0, spot: 0 });
+          const key = `${state ? '選中後' : '沒選人'} ${g.venue} ${p.id}`;
+          const e = (t[key] = t[key] || { n: 0, face: 0, before: 0, body: 0, small: 0, button: 0, out: 0, tiny: 0 });
           e.n++;
+          bases.forEach((q, i) => { const now = rectsOverlap(to, placed[i]), was = rectsOverlap(base, q); if (now && !was) G.fresh = (G.fresh || 0) + 1; if (now) G.now = (G.now || 0) + 1; if (was) G.was = (G.was || 0) + 1; });
+          bases.push(base); placed.push(to);
           if (faces.some((f) => rectsOverlap(to, f))) e.face++;
-          const bx0 = { x: cx - boxW / 2, y: sy + sh / 2 - boxH / 2, w: boxW, h: boxH };
-          if (faces.some((f) => rectsOverlap(bx0, f))) e.before = (e.before || 0) + 1;
-          if (to.x === bx0.x && to.y === bx0.y && rects.some((f: any) => rectsOverlap(to, f))) e.stuck = (e.stuck || 0) + 1;
+          if (faces.some((f) => rectsOverlap(base, f))) e.before++;
+          if (faces.some((f) => rectsOverlap(clearOld(base, rects, w, h), f))) e.v3 = (e.v3 || 0) + 1;
           if (rects.some((f: any) => rectsOverlap(to, f))) e.body++;
-          if (placed.some((q) => rectsOverlap(to, q))) e.spot++;
-          placed.push(to);
-          if (bases.some((q) => rectsOverlap(bx0, q))) e.baseSpot = (e.baseSpot || 0) + 1;
-          bases.push(bx0);
+          if (placedSpot.node.w < base.w - 0.5 || placedSpot.node.h < base.h - 0.5) e.small++;
+          if (avoid.some((f) => rectsOverlap(to, f))) e.button++;
+          if (to.x < -w / 2 - 0.5 || to.x + to.w > w / 2 + 0.5 || to.y < -h / 2 - 0.5 || to.y + to.h > h / 2 + 0.5) e.out++;
+          if (to.w < side - 0.5 || to.h < side - 0.5) e.tiny++;
         }
       });
     }
+    console.log(`${label} 熱點對重疊：原位 ${G.was || 0}、讓開後 ${G.now || 0}、其中新增 ${G.fresh || 0}`); G.was = G.now = G.fresh = 0;
     const all = Object.entries(R[label] || {}) as [string, any][];
-    console.log(`${label}：熱點×名單 ${all.reduce((n, [, e]) => n + e.n, 0)}，蓋到臉 ${all.reduce((n, [, e]) => n + e.face, 0)}，仍壓人物點擊框 ${all.reduce((n, [, e]) => n + e.body, 0)}，熱點互疊 ${all.reduce((n, [, e]) => n + e.spot, 0)}，（對照）原位會蓋到臉 ${all.reduce((n, [, e]) => n + (e.before || 0), 0)}，原位就互疊 ${all.reduce((n, [, e]) => n + (e.baseSpot || 0), 0)}，挪不開留原位 ${all.reduce((n, [, e]) => n + (e.stuck || 0), 0)}`);
-    for (const [k, e] of all) if (e.face || e.spot) console.log(`  ${k}: 臉 ${e.face}/${e.n}、互疊 ${e.spot}/${e.n}`);
+    const sum = (k: string): number => all.reduce((n, [, e]) => n + e[k], 0);
+    console.log(`${label}：熱點×名單 ${sum('n')}，原位蓋臉 ${sum('before')}、第三版 ${all.reduce((n, [, e]) => n + (e.v3 || 0), 0)} → 讓開後 ${sum('face')}；仍壓人物點擊框 ${sum('body')}、壓鈕/卡 ${sum('button')}、出畫面 ${sum('out')}、縮小 ${sum('small')}、小於44 ${sum('tiny')}`);
+    for (const [k, e] of all) if (e.face || e.body || e.button) console.log(`  ${k}: 臉 ${e.face}、框 ${e.body}、鈕 ${e.button} /${e.n}`);
   }
 })();
