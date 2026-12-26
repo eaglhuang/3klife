@@ -7,6 +7,7 @@
  */
 import type { GeneralPersonalityType } from '../../models/GeneralUnit';
 import workJson from '../../../../resources/data/life-work-jobs.json';
+import { hasWorkSkill, WORK_SKILL_WAGE_BONUS } from './WorkSkills';
 
 export type LifeWorkGrade = 'great' | 'ok' | 'flop';
 type ByGrade = Readonly<Record<LifeWorkGrade, number>>;
@@ -130,7 +131,11 @@ export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => num
         const r = rng();
         return r < odds.flop ? 'flop' : r < odds.flop + odds.great ? 'great' : 'ok';
     };
-    const grade: LifeWorkGrade = forced ?? roll();
+    const rolled: LifeWorkGrade = forced ?? roll();
+    const steady = venueId === 'out_ferry' && hasWorkSkill('steady_ferry', worker.levelOf);
+    const grade: LifeWorkGrade = steady && rolled === 'flop' ? 'ok' : rolled;
+    const bonus = (venueId === 'mkt_smithy' && hasWorkSkill('good_steel', worker.levelOf))
+        || (venueId === 'mkt_grocery' && hasWorkSkill('abacus', worker.levelOf)) ? WORK_SKILL_WAGE_BONUS : 0;
     const quirk = quirkOf(file, venueId, worker.generalId);
     const hit = quirk && quirk.grade === grade ? quirk : null;
     const pick = (pool: string[]): string => pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
@@ -141,7 +146,7 @@ export function rollLifeWork(venueId: string, worker: LifeWorker, rng: () => num
         venueId,
         generalId: worker.generalId,
         grade,
-        gold: typeof job.gold === 'number' ? job.gold : file.gold[grade],
+        gold: (typeof job.gold === 'number' ? job.gold : file.gold[grade]) + bonus,
         exp: typeof job.exp === 'number' ? job.exp : file.exp[grade],
         skillId: bestSkill(job, worker).id,
         lineKey: hit ? `life.work.quirk.${hit.id}` : line,

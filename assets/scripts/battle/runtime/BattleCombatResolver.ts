@@ -397,6 +397,33 @@ export class BattleCombatResolver {
     return Math.abs(generalDepth - unit.depth) === 1;
   }
 
+  /**
+   * 槍兵攔截（使用者 12/26 改裁拿掉，現由 pikeInterceptRange 0 關閉，正式戰鬥不會走到）：騎兵停在槍兵攔截範圍內時挨一次普通攻擊，傷害、命中照一般規則。
+   * arrived＝這回合剛被攔下，才播演出和戰報；原地續挨打不重複播。
+   */
+  public resolvePikeIntercept(pike: TroopUnit, cavalry: TroopUnit, arrived: boolean, svc: ReturnType<typeof services>): void {
+    if (arrived) {
+      svc.event.emit(EVENT_NAMES.TroopCounterTriggered, { mechanic: 'PIKE_INTERCEPT', attackerId: cavalry.id, defenderId: pike.id });
+      svc.event.emit(EVENT_NAMES.TroopCounterLine, '【攔截】槍兵舉槍，騎兵被迫停下！');
+    }
+    this.resolveHit(pike, cavalry, svc);
+    // 不在戰鬥階段，沒有人代收陣亡：自己讓倒下的一方離場（主將不攔人也不被攔）
+    if (cavalry.isDead()) this.onUnitKilled(cavalry, pike, svc);
+    if (pike.isDead()) this.onUnitKilled(pike, cavalry, svc);
+  }
+
+  /** 奧義追加的普攻：規則同一般互打；不在戰鬥階段，沒有人代收陣亡，打完自己收尾（含主將判定） */
+  public resolveExtraAttack(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
+    this.resolveCombat(attacker, defender, svc);
+    for (const [unit, killer] of [[defender, attacker], [attacker, defender]] as const) {
+      // 反擊、濺射可能已經收過，離場的不再收一次
+      if (!unit.isDead() || !this.context.state.units.has(unit.id)) continue;
+      if (unit.id === this.context.getPlayerGeneralUnitId()) this.onGeneralUnitKilled(Faction.Player, svc);
+      else if (unit.id === this.context.getEnemyGeneralUnitId()) this.onGeneralUnitKilled(Faction.Enemy, svc);
+      this.onUnitKilled(unit, killer, svc);
+    }
+  }
+
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
     this.context.refreshKinAura?.();
     const tacticBehavior = resolveBattleTacticBehavior(this.context.state.battleTactic);
@@ -792,6 +819,7 @@ export class BattleCombatResolver {
     }
     // 生死相隨（PROG-2-10204）：致命傷害時相鄰戰友／義兄弟有機率介入，分攤一部分傷害
     if (!options.skipKinRescue) damage = this.resolveKinRescue(unit, damage, attackerFaction, options, svc);
+    if (attackerFaction !== null && attackerFaction !== unit.faction) damage -= this.shareWithGuardian(unit, damage, options.attackerId, svc);
     // 護盾吸收量（PROG-2-9437）：只給畫面決定跳字與格擋演出，不改結算
     const shieldBefore = (unit as { shield?: number }).shield ?? 0;
     unit.takeDamage(damage);
@@ -1010,6 +1038,20 @@ export class BattleCombatResolver {
     if (killer && !isSummon) {
       this.grantSp(killer.faction, SP_PER_KILL, svc);
     }
+  }
+
+  /** 常山之誓：主將替部隊分擔一部分傷害，回傳替掉的量；主將生命剩下 floorPct 就停，不會因此倒下 */
+  private shareWithGuardian(unit: TroopUnit, damage: number, attackerId: string | null, svc: ReturnType<typeof services>): number {
+    const guardian = this.context.state.ougi?.guardians.get(unit.faction);
+    const general = guardian ? this.context.state.getGeneral(unit.faction) : null;
+    if (!guardian || !general || general.isDead() || general.id === unit.id) return 0;
+    const spare = Math.max(0, general.currentHp - Math.ceil(general.maxHp * guardian.floorPct));
+    const shared = Math.min(Math.floor(damage * guardian.ratio), Math.floor(spare));
+    if (shared <= 0) return 0;
+    general.takeDamage(shared);
+    guardian.absorbed += shared;
+    svc.event.emit(EVENT_NAMES.GeneralDamaged, { faction: unit.faction, hp: general.currentHp, damage: shared, attackerId, wasDodged: false, isCrit: false });
+    return shared;
   }
 
   /** 主將獲得 SP：敵方乘難度表倍率（小數捨去）；玩家跨過滿格時在戰報說一次。base 為玩家拿到的量。 */

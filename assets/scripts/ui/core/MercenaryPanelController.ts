@@ -11,10 +11,11 @@
  * Unity 對照：Presenter。Button onClick 只呼叫 select() / bond()，畫面層拿 getFlowView() 一次刷新。
  */
 import type { BondRarity } from '../../core/systems/MercenaryBondPermanent';
+import type { BondPayPlan } from '../../core/systems/WineBanquet';
 import { MercenaryState } from '../../core/systems/MercenaryBond';
 import { buildMercenaryPanelView, MercenaryPanelView } from '../../core/systems/MercenaryPanelView';
 import { femalePoolHireLabel } from '../../core/systems/FemalePoolRefresh';
-import { oathText, type OathTextLookup } from '../../core/systems/MercenaryOath';
+import { oathText, oathWineText, type OathTextLookup } from '../../core/systems/MercenaryOath';
 import { buildMercenaryNameplateRows, MERC_PANEL_MAX_ROWS } from './MercenaryNameplateRows';
 
 export { MERC_PANEL_MAX_ROWS };
@@ -42,7 +43,11 @@ export interface MercenaryPanelDeps {
     info: (state: Readonly<MercenaryState>) => MercenaryDisplayInfo;
     bondPoints: () => number;
     /** 結義：回傳是否成功；失敗時由畫面提示。 */
-    bond: (uid: string) => Promise<boolean>;
+    bond: (uid: string, allowWine: boolean) => Promise<boolean>;
+    /** 付款方案與名酒顯示名；未提供時只看結義點數 */
+    payment?: (state: Readonly<MercenaryState>) => { plan: BondPayPlan | null; wineName: string };
+    /** 名酒付款前的確認窗：true＝確認 */
+    confirmWine?: (body: string) => Promise<boolean>;
     /** 背包試用券數量；未提供時不顯示招募（PROG-2-1152） */
     trialTickets?: () => number;
     /** 用 1 張試用券招募試用傭兵：成功回傳武將名，失敗回傳 null */
@@ -65,6 +70,10 @@ export class MercenaryPanelController {
 
     private _t(key: Parameters<typeof oathText>[1], ...args: Array<string | number>): string {
         return oathText(this._deps.lookup, key, ...args);
+    }
+
+    private _wine(key: Parameters<typeof oathWineText>[1], ...args: Array<string | number>): string {
+        return oathWineText(this._deps.lookup, key, ...args);
     }
 
     /** 傭兵列（最多 6 格）。 */
@@ -107,7 +116,10 @@ export class MercenaryPanelController {
         const state = this.selected();
         if (!state) return null;
         const info = this._deps.info(state);
+        const pay = this._deps.payment?.(state);
         return buildMercenaryPanelView(state, {
+            payment: pay?.plan,
+            wineName: pay?.wineName,
             originalOwnerName: info.originalOwnerName,
             generalName: info.generalName,
             bondPoints: this._deps.bondPoints(),
@@ -143,22 +155,29 @@ export class MercenaryPanelController {
         return true;
     }
 
-    /** 結義選中的傭兵；按鈕不可用或點數不足時只設提示，不呼叫 bond。 */
-    public async bondSelected(): Promise<boolean> {
+    private _bonding = false;
+
+    /** 結義選中的傭兵；按鈕不可用時只設提示，不呼叫 bond。回傳 null＝這一下什麼都沒做（上一次還沒做完、或確認窗按取消）。 */
+    public async bondSelected(): Promise<boolean | null> {
         const state = this.selected();
         const view = this.view();
         if (!state || !view) return false;
-        if (view.insufficientPoints) {
-            this._notice = this._t('noteNoPoints');
-            return false;
-        }
         if (!view.bondEnabled) {
-            this._notice = this._t('noteNotReady');
+            this._notice = view.wineShort ? this._wine('noteNoWine') : this._t(view.insufficientPoints ? 'noteNoPoints' : 'noteNotReady');
             return false;
         }
-        const ok = await this._deps.bond(state.uid);
-        this._notice = ok ? null : this._t('noteBondFailed');
-        return ok;
+        // 上一次還沒做完：這一下什麼都不做，免得跳「無法結義」
+        if (this._bonding) return null;
+        this._bonding = true;
+        try {
+            if (view.wine && !(await this._deps.confirmWine?.(view.wine.confirmText))) return null;
+            // 沒跳過確認就不准用酒：期間點數若變少，寧可失敗也不默默扣酒
+            const ok = await this._deps.bond(state.uid, view.wine !== null);
+            this._notice = ok ? null : this._t('noteBondFailed');
+            return ok;
+        } finally {
+            this._bonding = false;
+        }
     }
 
     /** 扁平 FlowView：key 與 mercenary-panel-main.json 的節點 id 對應。 */
@@ -179,8 +198,10 @@ export class MercenaryPanelController {
             mercSworn: view?.swornText ?? '',
             mercConfirm: view?.confirmText ?? '',
             mercFarewell: view?.farewellText ?? '',
-            mercNotice: this._notice ?? (view?.insufficientPoints ? this._t('noteNoPoints') : ''),
-            btnMercBondLabel: view ? this._t('bondButton', view.bondPointCost) : this._t('bondButtonIdle'),
+            mercNotice: this._notice ?? (view?.wine && view.insufficientPoints ? this._wine('noteUseWine')
+                : view?.wineShort ? this._wine('noteNoWine')
+                    : view?.insufficientPoints ? this._t('noteNoPoints') : ''),
+            btnMercBondLabel: view?.wine ? this._wine('bondButtonWine', view.wine.qty) : view ? this._t('bondButton', view.bondPointCost) : this._t('bondButtonIdle'),
             btnCloseLabel: this._t('close'),
             btnMercHireLabel: this._t('hireButton', this._deps.trialTickets?.() ?? 0),
             btnMercHireFemaleLabel: femalePool ? femalePoolHireLabel(femalePool.count, femalePool.remainingMs) : '',

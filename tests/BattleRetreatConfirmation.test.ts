@@ -75,6 +75,7 @@ export function createBattleRetreatConfirmationSuite(): TestSuite {
         try {
             retreat.emit(Button.EventType.CLICK); await flush();
             assert.equals(0, toasts.length);
+            clock += 900;
             retreat.emit(Button.EventType.CLICK); await flush();
             assert.isTrue(logs.includes('我軍鳴金收兵，撤出戰場'));
             assert.isTrue(toasts.includes('我軍鳴金收兵，撤出戰場'));

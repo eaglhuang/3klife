@@ -1,0 +1,15 @@
+{
+  "ui.year_report.calm": "这一年风平浪静",
+  "ui.year_report.confirm": "确认",
+  "ui.year_report.row_died": "{0} 辞世，享年 {1}",
+  "ui.year_report.row_retire": "{0} 已届 {1} 岁，可考虑退役",
+  "ui.year_report.row_unwed": "{0} 尚未结缘，媒人快登门啦",
+  "ui.year_report.row_died_total": "本年辞世的武将",
+  "ui.year_report.row_retire_total": "届龄可退役：{0} 人",
+  "ui.year_report.row_unwed_total": "适婚未结缘：{0} 人",
+  "ui.year_report.row_defense_victory": "年终守城守住城寨，民心",
+  "ui.year_report.row_defense_defeat": "年终守城城寨失守，民心",
+  "ui.year_report.row_defense_rout": "年终守城大败，民心",
+  "ui.year_report.row_defense_draw": "年终守城双方罢兵，民心",
+  "ui.year_report.row_population": "守城战后人口流失"
+}

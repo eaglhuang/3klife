@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
-import { landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome } from '../../core/systems/HallLandscapeChrome';
+import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
 import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
 import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
@@ -70,6 +70,8 @@ const MAP_SKIP_BTN_GAP = 20;
 
 /** 直屏牆面最多顯示的任務卡數 */
 const WALL_PORTRAIT_MAX_ROWS = 3;
+/** 橫屏牆面最多顯示的任務卡數：第 4 張會被底部「展開軍務牆／內政牆」鈕蓋住第二行，其餘走展開 */
+const WALL_LANDSCAPE_MAX_ROWS = 3;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -123,6 +125,8 @@ export interface LobbyHallScreenDeps {
     readonly fxConfig: HallSeasonFxConfig | null;
     /** 右下角「推進一季」鈕（PROG-2-9953，手機拇指位置）（PROG-2-9116：大廳不會關閉，原本的返回鈕沒有作用，改成換季入口） */
     readonly onAdvanceSeason: () => void;
+    /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
+    readonly onNameplate?: () => void;
     readonly onDock: (id: LobbyHallDockId) => void;
     /** 場景面板點擊；未提供時面板不接點擊 */
     readonly onPanel?: (id: LobbyHallPanelId) => void;
@@ -224,6 +228,7 @@ export class LobbyHallScreenBinder {
         this._applier = new LobbyHallThemeApplier(new LobbyHallThemeNodeView(_screenRoot));
         this._fitBackground();
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
+        this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
@@ -330,6 +335,7 @@ export class LobbyHallScreenBinder {
             if (transform && parent && spec.alignRight !== undefined) node.setPosition(parent.width / 2 - spec.alignRight - transform.width / 2, node.position.y, 0);
             const layout = node.getComponent(Layout);
             if (layout && spec.padLeft !== undefined) layout.paddingLeft = spec.padLeft;
+            if (layout && spec.padTop !== undefined) layout.paddingTop = spec.padTop;
             const label = node.getComponent(Label);
             if (label && spec.font !== undefined) {
                 label.fontSize = spec.font;
@@ -491,7 +497,8 @@ export class LobbyHallScreenBinder {
     /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
     private _syncLeadAvatar(): void {
         const leadId = services().session.leadGeneralId;
-        if (!leadId || leadId === this._leadAvatarId) return;
+        if (!leadId) { this._clearLeadAvatar(); return; }
+        if (leadId === this._leadAvatarId) return;
         const portrait = peekOrientation() === 'portrait';
         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
@@ -505,6 +512,17 @@ export class LobbyHallScreenBinder {
                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
             }
         });
+    }
+
+    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
+    private _clearLeadAvatar(): void {
+        if (this._leadAvatarId === null) return;
+        this._leadAvatarId = null;
+        const portrait = peekOrientation() === 'portrait';
+        const sprite = portrait
+            ? ensurePortraitAvatarSprite(this._screenRoot)
+            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+        if (sprite) sprite.spriteFrame = null;
     }
 
     /**
@@ -556,8 +574,8 @@ export class LobbyHallScreenBinder {
             countLabel.overflow = Label.Overflow.SHRINK;
             head.getComponent(Layout)?.updateLayout();
         }
-        // 直屏一面牆只放 3 張卡，其餘走「展開」頁尾（橫屏不限）
-        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : Infinity;
+        // 直屏一面牆只放 3 張卡，橫屏也是 3 張（第 4 張被頁尾鈕蓋住），其餘走「展開」頁尾
+        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : WALL_LANDSCAPE_MAX_ROWS;
         rowNodes.forEach((rowNode, i) => {
             const row = i < maxRows ? view.rows[i] : undefined;
             rowNode.active = !!row;
@@ -961,6 +979,14 @@ export class LobbyHallScreenBinder {
         }
     }
 
+    private _bindNameplate(): void {
+        const onNameplate = this._deps.onNameplate;
+        const box = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_5');
+        if (!onNameplate || !box) return;
+        box.off(Node.EventType.TOUCH_END);
+        box.on(Node.EventType.TOUCH_END, withTapSfx(onNameplate));
+    }
+
     private _bindTap(ucufId: string, handler: () => void): void {
         const node = findUcufNode(this._screenRoot, ucufId);
         if (!node) return;
@@ -1048,7 +1074,7 @@ export class LobbyHallScreenBinder {
         this._insertAfterSandbox(node);
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
-        crowd.configureWander(input.wander ?? null, input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {
@@ -1065,14 +1091,24 @@ export class LobbyHallScreenBinder {
 
     /** 橫屏：站位 y 與底圖同一換算並避開底部導覽（HallLandscapeChrome.landscapeStageFootY）；直屏與沒填資料檔時原樣回傳 */
     private _landscapeStageLayout(layout: HallStageLayout): HallStageLayout {
-        const cfg = this._deps.themeConfig?.landscape;
-        if (peekOrientation() === 'portrait' || !cfg?.chrome) return layout;
+        const opt = this._landscapeStageOptions(layout.canvas.height);
+        if (!opt) return layout;
         const size = view.getVisibleSize();
+        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+    }
+
+    private _landscapeStageOptions(designHeight: number): LandscapeStageOptions | null {
+        const cfg = this._deps.themeConfig?.landscape;
+        if (peekOrientation() === 'portrait' || !cfg?.chrome) return null;
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
         const chrome = resolveHallLandscapeChrome(cfg.chrome, cssPerDesignUnit(frame.width, frame.height, design.width, design.height));
-        const opt = { zoom: cfg.fit.zoom, designHeight: layout.canvas.height, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
-        return { ...layout, spots: layout.spots.map((spot) => ({ ...spot, footY: landscapeStageFootY(size.width, size.height, spot.footY, opt) })) };
+        return { zoom: cfg.fit.zoom, designHeight, dockTop: DOCK_BOTTOM + chrome.dockHeight + DOCK_ROW_PAD, clearance: cfg.chrome.stageDockClearance };
+    }
+
+    private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
+        const opt = this._landscapeStageOptions(designHeight);
+        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */

@@ -50,15 +50,16 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
 
     const ally = nation.allied ? [t('ui.rival.ux.lose_ally')] : [];
     const { frame: f, items } = board;
+    const mainButton = items.find((i) => i.k === 'button' && i.name === 'BtnRivalMain') as UxRect | undefined;
     if (pick === 'war') {
-        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') });
+        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') }, 0, mainButton);
         return board;
     }
     const heads = uxConfirm(f, items, {
         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
         lines: [t(land ? 'ui.rival.ux.sortie_win' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
         no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
-    }, f.portrait ? 116 : 200);
+    }, f.portrait ? 116 : 200, mainButton);
     drawSquad(f.portrait, items, heads, s.squad, true);
     return board;
 }

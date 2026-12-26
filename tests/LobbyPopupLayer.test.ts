@@ -65,6 +65,16 @@ export function createLobbyPopupLayerSuite(): TestSuite {
         same(planPopupsAboveHall([on('Background'), on('DaughterRouteHost'), on('MarriageProposalHost'), on('PrisonerPopupHost'), on('CityHubHost')]), ['DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']);
     });
 
+    suite.test('頓悟小卡在俘虜窗／換季事件窗之上 → 不抬（第一下點擊不能落到底下的窗）', () => {
+        same(planPopupsAboveHall([on('LobbyHallHost'), on('PrisonerPopupHost'), on('EpiphanyCardPage')]), []);
+        same(planPopupsAboveHall([on('LobbyHallHost'), on('SeasonEventHost'), on('EpiphanyCardPage'), on('ToastContainer')]), []);
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('EpiphanyCardPage')], 'PrisonerPopupHost'), '小卡底下的窗仍算被蓋住');
+    });
+
+    suite.test('底層蓋上小卡與俘虜窗 → 整批抬起，小卡仍在最上', () => {
+        same(planPopupsAboveHall([on('PrisonerPopupHost'), on('EpiphanyCardPage'), on('LobbyHallHost')]), ['PrisonerPopupHost', 'EpiphanyCardPage']);
+    });
+
     suite.test('isPopupCovered：被殿內壓住或沒開 → true（按鈕不能處理點擊）；在最上層或只有提示條在上 → false', () => {
         assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'));
         assert.isTrue(isPopupCovered([off('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'), '沒開不能處理');

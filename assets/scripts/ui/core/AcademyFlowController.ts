@@ -17,6 +17,7 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
 import { AcademyAntiSLManager } from '../../core/systems/nurture/AcademyAntiSLManager';
@@ -86,6 +87,7 @@ import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMent
 import { findDeckDuplicatePersons } from '../../core/systems/nurture/AcademyInstructorDeck';
 import {
     academyNameOf,
+    academyTacticNameText,
     academyTextOf,
     debatePickCount,
     enrollView,
@@ -100,7 +102,7 @@ import {
     academySummerSelectModel,
     type AcademySettleSummary,
     type EnrollViewModel,
-    type PrepUpcomingStudent,
+    type PrepUpcomingStudent, restEnergyOnly,
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
@@ -201,6 +203,8 @@ export interface AcademySessionReadout {
     /** 已選中的課程（修習要用的 targetStat）；沒選為 null */
     selected: AcademyStatKey | null;
     canRest: boolean;
+    /** 目前心情下休息只回體力（按鈕要寫明） */
+    restEnergyOnly: boolean;
     canTrain: boolean;
     /** 新頁完整內容（疲勞字、課程卡、商店、事件面板）；最近一次畫面刷新時算好 */
     extra: AcademySessionExtra;
@@ -225,6 +229,8 @@ export interface AcademyChildLike {
     status?: string;
     fatherId?: string;
     motherId?: string;
+    /** 名冊上已會的戰法（學府商店擋重複購買） */
+    learnedTactics?: readonly string[];
     str?: number;
     lea?: number;
     int?: number;
@@ -296,6 +302,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     api: AcademyApi;
     /** 有進行中（未結業）的修業 */
     isActive(): boolean;
+    /** 這位子嗣正任內政主事：卸下前不能入學 */
+    isGovernor?(childId: string): boolean;
     /** 狀態變動時通知宿主更新大廳入口（可選） */
     onChanged?(): void;
     /** PROG-2-9190 打斷點彈窗宿主（學府打斷宿主，見 academy-interrupt-screen）；沒有時用修業畫面的占位框 */
@@ -420,6 +428,24 @@ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademySt
         recovered,
         crashWarning: 0,
     };
+}
+
+/** 演勁敵比試結果頁；回 false＝頁面被收掉（呼叫端停在原地）。沒接頁面或演出出錯回 true */
+async function presentRivalPage(
+    deps: Pick<AcademyFlowDeps<AcademyHostLike>, 'roster' | 'showRivalResult'>, result: AcademyRivalResult, snap: Readonly<AcademyStateSnapshot>,
+): Promise<boolean> {
+    if (!deps.showRivalResult) return true;
+    try {
+        const child = deps.roster().find((g) => g.id === snap.childId);
+        const shown = deps.showRivalResult({
+            result, studentId: snap.childId, studentName: child?.name ?? snap.childId,
+            studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
+        });
+        return !shown || await shown;
+    } catch (err) {
+        console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程繼續', err);
+        return true;
+    }
 }
 
 export class AcademyFlowController<H extends AcademyHostLike> {
@@ -883,7 +909,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const tokens = this._deps.tokensLeft();
         const needToken = !!child && elig.yearsShort === 0 && tokens <= 0;
         const blockReason = child ? enrollBlockReason({ age: child.age ?? 0, tokens, mentorCount: chosen.length }) : null;
-        const blockNotice = blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
+        const governing = !!child && this._deps.isGovernor?.(child.id) === true;
+        const blockNotice = governing ? this._t('enroll.err.governor')
+            : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
             : blockReason === 'no_token' ? this._t('enroll.need_token_season')
             : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
@@ -911,7 +939,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             tokens,
             needToken,
             notice: this._notice || blockNotice,
-            canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive(),
+            canEnroll: !!child && elig.yearsShort === 0 && !elig.blocked && tokens > 0 && chosen.length > 0 && !this._deps.isActive() && !governing,
             prepUpcoming: list.length === 0 ? this.prepUpcomingStudents() : undefined,
         };
     }
@@ -955,6 +983,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._deps.isActive()) { this._failEnroll(this._t('enroll.err.active')); return false; }
         const elig = this.eligibility(child);
         if (elig.yearsShort > 0 && !opts.qa) { this._failEnroll(this._t('enroll.err.too_young', elig.yearsShort)); return false; }
+        if (this._deps.isGovernor?.(child.id)) { this._failEnroll(this._t('enroll.err.governor')); return false; }
         if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
         const cards = this._chosenMentors();
         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
@@ -1305,7 +1334,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!snap || !shop) return;
         let bought: KnowledgeShopBuyPayload | null = null;
         let upgraded: string | null = null;
-        dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page, this._ownedTactics(snap.childId)), {
             onBuy: (payload) => { bought = payload; },
             onUpgrade: (payload) => { upgraded = payload.facilityId; },
             onPendingReplace: (pending) => { this._openShopReplace(nodeId, pending); },
@@ -1316,6 +1345,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (bought) this._applyShopBuy(bought);
         if (upgraded !== null) this._applyShopUpgrade(upgraded);
         this._refreshSession();
+    }
+
+    private _ownedTactics(childId: string): readonly string[] {
+        return this._deps.roster().find((g) => g.id === childId)?.learnedTactics ?? [];
+    }
+
+    /** 商店畫面要的狀態：頁籤、頁碼，加上這位武將名冊已會的戰法 */
+    private _shopView(childId: string): { tab: KnowledgeShopTab; page: number; ownedIds: readonly string[] } | null {
+        return this._shop ? { ...this._shop, ownedIds: this._ownedTactics(childId) } : null;
     }
 
     /** 升學堂一級：扣學識點、facilityLevel +1（既有欄位）並落盤；點數不足或已滿級不動 */
@@ -1344,7 +1382,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         };
         this._store.replace({ ...record, committed: next });
         const tier = next.quickLearn?.tier ?? 'NONE';
-        const name = this._deps.tacticName?.(bought.tacticId) ?? bought.tacticId;
+        const name = this._deps.tacticName?.(bought.tacticId) ?? unnamedTacticName(bought.tacticId);
         this._deps.toast(this._t('shop.bought', name, bought.price));
         if (tier !== before && tier !== 'NONE') this._deps.toast(this._t('shop.quick_up', this._t(`shop.quick_tier.${tier}`)));
         void this._persistQuiet();
@@ -1592,7 +1630,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,
             summerSelectOpen: this._summerSelectOpen,
-            shop: this._shop,
+            shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
         if (this._declineArmed !== null && yingchuanStateOf(snap as AcademyStateSnapshot).pendingCard?.id === this._declineArmed) {
@@ -1630,6 +1668,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._busy = true;
         this._line = '';
         let trained: { fx: IAcademyTrainFx; after: AcademyStateSnapshot; names: Record<string, string> } | null = null;
+        // 外出、療養沒有結算卡：考試回合的比試頁在這一步做完後直接演
+        let rivalAfterStep: AcademyRivalResult | null = null;
         try {
             let next: AcademyStateSnapshot;
             let stepped: AcademyStepOutput;
@@ -1711,6 +1751,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                     ? ACADEMY_STAT_KEYS.map((stat) => ({ stat, amount: next.stats[stat] - before.committed.stats[stat] })).filter((d) => d.amount > 0)
                     : [];
             } else {
+                rivalAfterStep = rivalResultOf(before.committed, next);
                 this._manager.acknowledge();
                 await this._persistQuiet();
                 this._settle = null;
@@ -1731,6 +1772,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._deps.onChanged?.();
         } finally {
             this._busy = false;
+        }
+        const examSnap = this._snapshot();
+        if (rivalAfterStep && examSnap) {
+            this._rivalShowing = true;
+            try {
+                await presentRivalPage(this._deps, rivalAfterStep, examSnap);
+            } finally {
+                this._rivalShowing = false;
+            }
         }
         this._afterStep();
         if (trained && this._sessionHost) {
@@ -2174,14 +2224,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (settle?.rival && snap && this._deps.showRivalResult) {
             this._rivalShowing = true;
             try {
-                const child = this._deps.roster().find((g) => g.id === snap.childId);
-                const shown = this._deps.showRivalResult({
-                    result: settle.rival, studentId: snap.childId, studentName: child?.name ?? snap.childId,
-                    studentArtId: child?.portraitKey?.trim() || snap.childId, studentGender: child?.gender, studentAge: child?.age,
-                });
-                if (shown && !(await shown)) return;
-            } catch (err) {
-                console.warn('[AcademyFlow] 勁敵比試頁失敗，照原流程確認', err);
+                if (!(await presentRivalPage(this._deps, settle.rival, snap))) return;
             } finally {
                 this._rivalShowing = false;
             }
@@ -2585,7 +2628,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._replaceCurrent = pending.currentTactics;
         this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
-        const nameOf = (id: string): string => (kind === 'trait' ? academyTraitDisplayName(id, lookup) : this._deps.tacticName?.(id)) ?? id;
+        const nameOf = (id: string): string => kind === 'trait' ? academyTraitDisplayName(id, lookup) ?? id : academyTacticNameText(lookup, id, this._deps.tacticName);
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
             ? nameOf(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);
@@ -2635,7 +2678,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const learned = record.committed.learnedTactics ?? [];
         const kept = learned.filter((id) => id !== replaceId);
         let bought: KnowledgeShopBuyPayload | null = null;
-        dispatchKnowledgeShopTap(nodeId, academyShopViewModel({ ...record.committed, learnedTactics: kept }, tab, page), {
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel({ ...record.committed, learnedTactics: kept }, tab, page, this._ownedTactics(record.committed.childId)), {
             onBuy: (payload) => { bought = payload; },
             onUpgrade: () => undefined,
         });
@@ -2727,7 +2770,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         return pickAcademyGuideStep(ACADEMY_GUIDE_STEPS, readAcademyGuideProgress(snap.academyGuide), {
             turn: snap.currentTurn, interruptPending: snap.pendingInterrupt !== null, graduated: snap.graduated,
             lastDismissTurn: this._guideDismissTurn ?? undefined,
-            lowEnergy: snap.energy / ACADEMY_ENERGY_MAX <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
+            lowEnergy: snap.energy / (snap.energyMax ?? ACADEMY_ENERGY_MAX) <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio,
         });
     }
 
@@ -2743,7 +2786,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const fresh = this._store.peek() ?? record;
         const hint = pickOnboardingHint({
             turn: snap.currentTurn,
-            snapshot: { energy: snap.energy, maxEnergy: ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
+            snapshot: { energy: snap.energy, maxEnergy: snap.energyMax ?? ACADEMY_ENERGY_MAX, knowledgePoints: readSnapshotKnowledgeLedger(snap).balance },
             onboardingDone: fresh.onboardingDone as readonly string[],
             firstShownTurns: this._hintFirstTurn,
         });
@@ -2893,6 +2936,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             lineText: this._line,
             selected: this._selected,
             canRest: idle,
+            restEnergyOnly: restEnergyOnly(snap.mood),
             canTrain: idle && this._selected !== null,
             extra: this._sessionExtra ?? this._buildSessionExtraNow(snap),
             lastTrainFx: getAcademyLastTrainFx(snap as AcademyStateSnapshot),
@@ -2912,7 +2956,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageViewNow(snap) !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
-            lineText: this._line, shop: this._shop,
+            lineText: this._line, shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
         return academySessionExtraOf({

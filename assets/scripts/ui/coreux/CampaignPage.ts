@@ -26,6 +26,8 @@ export interface CampaignHost extends CampaignDeps {
     onClosed?: () => void;
 }
 
+export const CAMPAIGN_CONFIRM_DELAY_MS = 500;
+
 export class CampaignPage {
     public readonly node: Node;
     private readonly _page: UxPage;
@@ -37,6 +39,9 @@ export class CampaignPage {
     private _note = '';
     private _result: CampaignResult | null = null;
     private _busy = false;
+    /** 確認窗剛開的 0.5 秒不收「確定」 */
+    private _confirmOpenedAt = 0;
+    private readonly _now: () => number = Date.now;
 
     constructor(parent: Node, private readonly _host: CampaignHost, name = 'CampaignPage') {
         this._t = rivalText(_host.lookup);
@@ -92,6 +97,7 @@ export class CampaignPage {
         if (this._confirming) {
             // 確認窗開著時，後面的按鈕不算數
             if (kind !== 'yes' && kind !== 'no') return;
+            if (kind === 'yes' && this._now() - this._confirmOpenedAt < CAMPAIGN_CONFIRM_DELAY_MS) return;
             const pick = this._pick();
             this._confirming = false;
             if (kind === 'yes' && pick) {
@@ -115,6 +121,7 @@ export class CampaignPage {
             this._note = '';
         } else if (kind === 'main') {
             this._confirming = this._pick() !== null;
+            this._confirmOpenedAt = this._now();
         }
         this._page.render();
     }

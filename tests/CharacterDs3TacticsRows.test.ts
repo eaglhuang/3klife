@@ -31,7 +31,7 @@ export function createCharacterDs3TacticsRowsSuite(): TestSuite {
         assert.equals(0, empty.learned.length + empty.inspired.length + empty.locked.length);
     });
 
-    suite.test('已習得列以 tacticSlots 為準，經定義名稱轉換；無定義時退回 tacticId', () => {
+    suite.test('已習得列以 tacticSlots 為準，經定義名稱轉換；無定義時顯示無名戰法', () => {
         const cfg = {
             tacticSlots: [
                 { slotId: 'slot-1', tacticId: 'tactic-cavalry-shock', source: 'inborn' },
@@ -40,10 +40,10 @@ export function createCharacterDs3TacticsRowsSuite(): TestSuite {
         } as unknown as GeneralConfig;
         const names: Record<string, string> = { 'tactic-cavalry-shock': '騎軍衝鋒' };
         const named = buildDs3TacticRows(cfg, (id) => names[id]);
-        assert.equals('騎軍衝鋒,tactic-unknown', named.learned.map((r) => r.name).join(','));
+        assert.equals('騎軍衝鋒,無名戰法', named.learned.map((r) => r.name).join(','));
         assert.equals('騎', named.learned[0].glyph);
         const bare = buildDs3TacticRows(cfg);
-        assert.equals('tactic-cavalry-shock,tactic-unknown', bare.learned.map((r) => r.name).join(','));
+        assert.equals('無名戰法,無名戰法', bare.learned.map((r) => r.name).join(','));
     });
 
     suite.test('戰法（非奧義）來源含戰場效果數值，詳情產生效果列', () => {

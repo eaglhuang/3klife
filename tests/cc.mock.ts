@@ -317,6 +317,9 @@ export const js = {
 /** 遊戲主迴圈替身（totalTime：毫秒；PremiumSheen 的全域時鐘用） */
 export const game = { totalTime: 0, frameTime: 16 };
 
+/** 螢幕替身（OutingPanel 讀 devicePixelRatio） */
+export const screen = { devicePixelRatio: 1, windowSize: { width: 412, height: 892 } };
+
 export const sys = {
     isBrowser: false,
     isMobile: false,
@@ -416,6 +419,7 @@ export class EditBox {
 }
 export class Material { [key: string]: any; }
 export class EffectAsset { [key: string]: any; }
+export class SpriteAtlas { [key: string]: any; }
 export class MeshRenderer { [key: string]: any; }
 export class NodePool { [key: string]: any; }
 export class AssetManager { [key: string]: any; }
@@ -430,6 +434,7 @@ export declare namespace AssetManager {
 /* 單例或命名空間的佔位，mock 不提供實作（runtime 仍為 undefined，與舊行為一致） */
 export declare const director: { getScene(): Node | null; [key: string]: any };
 export declare const Director: any;
+export declare const Game: any;
 export declare const resources: {
     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;
     load(path: string, onComplete: (err: any, asset: any) => void): void;
@@ -532,3 +537,6 @@ export namespace sp {
         setToSetupPose(): void { /* mock */ }
     }
 }
+
+/** 測試替身：真引擎有此單例，測試裡沒有動畫系統 */
+export const TweenSystem: any = { instance: null };

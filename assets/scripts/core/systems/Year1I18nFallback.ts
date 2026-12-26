@@ -21,7 +21,7 @@ export const YEAR1_ZH_DEFAULTS: Readonly<Record<string, string>> = {
     'year1.goal.first_affairs.action': '完成第一次內政（先賺點買菜錢，才能養娃呀！）',
     'year1.goal.first_talk.action': '和孩子互動一次（聽聽這娃又想偷吃什麼）',
     'year1.goal.first_spouse.action': '迎娶第一位配偶（紅娘都來敲門了，別再單身啦！）',
-    'year1.goal.top3_sprint.action': '年終榜單衝進前三（衝一把！1,000 銀兩和 80 玉璧在招手！）',
+    'year1.goal.top3_sprint.action': '年終榜單衝進前三（衝一把！1,000 銀兩和 80 靈玉在招手！）',
 };
 
 const fill = (template: string, args: readonly string[]): string =>

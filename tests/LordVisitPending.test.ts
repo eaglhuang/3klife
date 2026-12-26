@@ -1,9 +1,13 @@
 /**
  * 諸侯來訪 pending 純邏輯（PROG-2-11877，review17 高 1、2、中 4）：
- * 被擋立刻 resolve、重入共用同一個 Promise、逾時 resolve、首年丟棄、存量上限。
+ * 被擋立刻 resolve、重入共用同一個 Promise、逾時 resolve、首年只存不顯示、宿主重建不丟。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { LordVisitPending, LORD_VISIT_MAX_PENDING, LORD_VISIT_WAIT_TIMEOUT_SECONDS } from '../assets/scripts/ui/core/LordVisitPending';
+import { LordVisitPending, LORD_VISIT_WAIT_TIMEOUT_SECONDS } from '../assets/scripts/ui/core/LordVisitPending';
+import { dropChosenLordEvent, dropSupersededLordReports, lordVisitStoreOf, toPendingLordReport } from '../assets/scripts/ui/core/LordVisitStore';
+import type { WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
 
 interface Harness {
     pending: LordVisitPending<string>;
@@ -112,23 +116,62 @@ export function createLordVisitPendingSuite(): TestSuite {
         assert.isFalse(h.pending.waiting);
     });
 
-    suite.test('新手首年：收到的報告丟棄，hasPending 為 false；第 2 年起正常存', async () => {
+    suite.test('新手首年：收到的報告留著、不顯示；第 2 年起才顯示', async () => {
         const h = make();
         h.state.firstYear = true;
         h.pending.push('a');
-        assert.equals(0, h.pending.count);
+        assert.equals(1, h.pending.count);
         assert.isFalse(h.pending.hasPending());
+        assert.isTrue(await resolvedSoon(h.pending.showPending()));
+        assert.equals(0, h.presented.length);
         h.state.firstYear = false;
-        h.pending.push('b');
         assert.isTrue(h.pending.hasPending());
+        h.pending.showPending();
+        assert.equals('a', h.presented[0].join());
     });
 
-    suite.test('存量有上限：超過丟最舊的', () => {
+    suite.test('存量沒有上限：六份都在、順序不變', () => {
         const h = make();
-        for (let i = 0; i < LORD_VISIT_MAX_PENDING + 3; i++) h.pending.push(`r${i}`);
-        assert.equals(LORD_VISIT_MAX_PENDING, h.pending.count);
+        for (let i = 0; i < 6; i++) h.pending.push(`r${i}`);
+        assert.equals(6, h.pending.count);
         h.pending.showPending();
-        assert.equals(`r3`, h.presented[0][0]);
+        assert.equals('r0,r1,r2,r3,r4,r5', h.presented[0].join());
+    });
+
+    suite.test('宿主重建：沒選完的再交一次，已選的不重播；不同局分開', () => {
+        const event = (id: string, involvesPlayer = true) => ({ id, involvesPlayer }) as unknown as WorldStageEvent;
+        const report = toPendingLordReport({ season: 3, events: [event('e1'), event('x', false), event('e2')] })!;
+        assert.equals('e1,e2', report.events.map((e) => e.id).join());
+        assert.isTrue(toPendingLordReport({ season: 3, events: [event('x', false)] }) === null);
+        const store = lordVisitStoreOf('clan-a');
+        const host = () => new LordVisitPending({ store: () => lordVisitStoreOf('clan-a'), isFirstYear: () => false, isBlocked: () => false, canPresent: () => true, present: () => 2, schedule: () => () => undefined });
+        const first = host();
+        first.push(report);
+        first.showPending();
+        assert.isFalse(first.hasPending());
+        dropChosenLordEvent(store, 'e1');
+        const rebuilt = host();
+        assert.isTrue(rebuilt.hasPending());
+        assert.equals('e2', store[0].events.map((e) => e.id).join());
+        assert.equals(0, lordVisitStoreOf('clan-b').length);
+        dropChosenLordEvent(store, 'e2');
+        assert.equals(0, store.length);
+        assert.isFalse(host().hasPending());
+    });
+
+    suite.test('退回舊進度重推：同季與之後的舊待抉擇作廢，之前的留著', () => {
+        const at = (season: number) => ({ season, events: [] as WorldStageEvent[] });
+        const store = [at(2), at(3), at(4)];
+        dropSupersededLordReports(store, 3);
+        assert.equals('2', store.map((r) => r.season).join());
+    });
+
+    suite.test('接線：大廳給模組層暫存，宿主收季報存進去、選完刪掉', () => {
+        const read = (file: string) => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui', file), 'utf8');
+        assert.isTrue(read('scenes/LobbyScene.ts').includes('pendingStore: () => lordVisitStoreOf(services().session.clanUuid)'));
+        const host = read('components/LordInteractionHost.ts');
+        assert.isTrue(host.includes('dropChosenLordEvent(store(), eventId)'));
+        assert.isTrue(host.includes('binding.pendingStore ??'));
     });
 
     return suite;

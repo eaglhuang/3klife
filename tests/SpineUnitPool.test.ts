@@ -3,7 +3,7 @@
  * 重點：被打過的單位回收後，下次取出必須是乾淨的（閃白歸零、顏色白、動作與造型還原）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { SPINE_UNIT_POOL_MAX_PER_PATH, SpineUnitOverlay } from '../assets/scripts/battle/views/SpineGeneralOverlay';
+import { SPINE_UNIT_POOL_MAX_PER_PATH, type SpineUnitOverlay as SpineUnitOverlayType } from '../assets/scripts/battle/views/SpineGeneralOverlay';
 import { battleTroopPreloadList, soldierSpineConfig } from '../assets/scripts/battle/shared/UnitPresentationConfig';
 import { SPINE_POOL_MAX_DESKTOP, SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax } from '../assets/scripts/battle/shared/SpineUnitPoolTuning';
 
@@ -11,6 +11,16 @@ import { SPINE_POOL_MAX_DESKTOP, SPINE_POOL_MAX_MOBILE, resolveSpineUnitPoolMax 
 type Any = any;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cc: Any = require('cc');
+
+// 受擊閃白材質是疊層模組裡的單例，別的測試先建過就會留著它的假材質；這裡另載一份乾淨的模組。
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const SpineUnitOverlay: typeof SpineUnitOverlayType = (() => {
+  const target = require.resolve('../assets/scripts/battle/views/SpineGeneralOverlay');
+  const cached = require.cache[target];
+  delete require.cache[target];
+  try { return require(target).SpineUnitOverlay; } finally { if (cached) require.cache[target] = cached; }
+})();
+type SpineUnitOverlay = SpineUnitOverlayType;
 
 let siblingCalls = 0; // PROG-2-10155：計算兄弟索引重排次數
 class FakeNode {

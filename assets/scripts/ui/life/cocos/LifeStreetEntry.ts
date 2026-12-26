@@ -27,7 +27,8 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
-import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { openBondCeremonyQaOnce } from './BondCeremonyView';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, streetEntryPlacement } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
@@ -44,6 +45,10 @@ const isPortrait = (): boolean => peekOrientation() === 'portrait';
 const btnW = (): number => (isPortrait() ? 430 : 264);
 const btnH = (): number => (isPortrait() ? 120 : 84);
 const POLL_SEC = 0.4;
+/** 直屏上鎖說明：深色字（白瓷停用底上要看得清），字級在 375 寬手機上約 12.5px */
+const LOCK_CAPTION_INK = new Color(58, 40, 24, 255);
+const PORTRAIT_CAPTION_FONT = 36;
+const PORTRAIT_CAPTION_H = 46;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
 
@@ -107,6 +112,7 @@ export class LifeStreetEntryButton extends Component {
     private acc = 0;
     private opened = false;
     private lastOpen: boolean | null = null;
+    private builtPortrait = false;
 
     /**
      * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
@@ -123,6 +129,7 @@ export class LifeStreetEntryButton extends Component {
 
     private build(canvas: Node): void {
         this.canvas = canvas;
+        this.builtPortrait = isPortrait();
         const root = this.node;
         root.layer = Layers.Enum.UI_2D;
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
@@ -150,8 +157,10 @@ export class LifeStreetEntryButton extends Component {
         placeBox(this.label.node, LABEL_X, 0, btnW() - LABEL_X - 8, btnH());
         this.label.string = services().i18n.t('life.street_entry.label');
         // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
-        this.caption = makeLabel(root, 'Caption', 24, GOLD_DIM);
-        placeBox(this.caption.node, LABEL_X, 2, btnW() - LABEL_X - 8, 34);
+        const tall = isPortrait();
+        this.caption = makeLabel(root, 'Caption', tall ? PORTRAIT_CAPTION_FONT : 24, tall ? LOCK_CAPTION_INK : GOLD_DIM);
+        if (tall) this.caption.isBold = true;
+        placeBox(this.caption.node, LABEL_X, tall ? 8 : 2, btnW() - LABEL_X - 8, tall ? PORTRAIT_CAPTION_H : 34);
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
@@ -165,7 +174,9 @@ export class LifeStreetEntryButton extends Component {
      * 數值由 LobbyHallScreenBinder 依視窗算好放進 HallLandscapeChrome，這裡只讀。
      */
     private applyLandscapeChrome(): void {
-        if (isPortrait()) return;
+        const placement = streetEntryPlacement(isPortrait(), this.builtPortrait);
+        if (placement === 'portrait') this.restorePortraitPlacement();
+        if (placement !== 'landscape') return;
         const s = getHallStreetScale();
         if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
         const w = this.node.getComponent(Widget);
@@ -188,6 +199,18 @@ export class LifeStreetEntryButton extends Component {
             w.right = right;
             w.updateAlignment();
         }
+    }
+
+    /** 就地轉回直拿：收掉橫拿套上的縮放與百分比邊距，回到建鈕時的位置 */
+    private restorePortraitPlacement(): void {
+        if (this.node.scale.x !== 1) this.node.setScale(1, 1, 1);
+        const w = this.node.getComponent(Widget);
+        if (!w || (w.isAbsoluteRight && w.right === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
+        w.isAbsoluteRight = true;
+        w.isAbsoluteBottom = true;
+        w.right = 20;
+        w.bottom = 166;
+        w.updateAlignment();
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
@@ -249,7 +272,8 @@ export class LifeStreetEntryButton extends Component {
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
         // Locked wears the disabled plate; the tap still explains when it opens.
-        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], disabled: !open });
+        // Portrait keeps its own dark caption; the disabled ink would wash it out.
+        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], keep: isPortrait() ? ['Caption'] : [], disabled: !open });
     }
 
     /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
@@ -262,8 +286,9 @@ export class LifeStreetEntryButton extends Component {
         this.caption.node.active = caption.length > 0;
         const off = new Vec3(-btnW() / 2, -btnH() / 2, 0);
         const w = btnW() - LABEL_X - 8;
-        const y = caption ? 34 : 0;
-        const h = caption ? btnH() - 40 : btnH();
+        const top = isPortrait() ? PORTRAIT_CAPTION_H + 8 : 34;
+        const y = caption ? top : 0;
+        const h = caption ? btnH() - top - 6 : btnH();
         this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
         this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }
@@ -274,6 +299,7 @@ export class LifeStreetEntryButton extends Component {
         this.acc = 0;
         this.applyLandscapeChrome();
         this.refresh();
+        if (this.node.active) openBondCeremonyQaOnce(this.canvas);
     }
 
     /** openStreetFindPerson 用：進大街（或沿用已開的大街）後開找人頁 */

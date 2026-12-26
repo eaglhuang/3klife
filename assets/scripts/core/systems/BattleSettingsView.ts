@@ -9,6 +9,7 @@
 
 import { JUICE_PREFS_KEY, parseJuicePrefs, type JuicePrefs } from '../../battle/shared/BattleJuice';
 import { readReduceMotionPref } from '../../battle/shared/KillSpFlyPlan';
+import { CONFIRM_MIN_GAP_MS } from './ConfirmGate';
 
 /** 音訊偏好（存在 localStorage，跨場景沿用） */
 export interface AudioPrefs {
@@ -51,12 +52,12 @@ export function audioToggleText(kind: 'bgm' | 'sfx', muted: boolean, t?: Setting
 }
 
 /**
- * 撤退按鈕點擊：第一次只待確認，第二次明確確認才生效。
+ * 撤退按鈕點擊：第一次只待確認，停手滿 CONFIRM_MIN_GAP_MS 再按才生效；太快的那一下重新起算。
  * 待確認狀態由設定面板關閉／重開時取消，不使用隱藏時間窗。
  * Web 載入／卡頓可能超過三秒；只要文字仍顯示「再按一次」就必須可以確認。
  */
 export function retreatClick(armedAt: number | null, now: number): { confirmed: boolean; armedAt: number | null } {
-    if (armedAt !== null) return { confirmed: true, armedAt: null };
+    if (armedAt !== null && now - armedAt >= CONFIRM_MIN_GAP_MS) return { confirmed: true, armedAt: null };
     return { confirmed: false, armedAt: now };
 }
 

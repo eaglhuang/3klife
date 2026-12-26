@@ -78,6 +78,9 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
       });
     }
   }
+  // 本階段扣血倒下的部隊：先記下，階段最後一起離場
+  const killed: TroopUnit[] = [];
+  const killedIds = new Set<string>();
   // 敵方全體減益（SYS-SKILL-ULT-0004）：被減益陣營自己的回合先吃 DOT 再倒數
   if (context.state.getMassDebuff) {
     const debuff = context.state.getMassDebuff(context.actingFaction);
@@ -87,6 +90,10 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
         context.applyUnitDamage(unit, massDebuffDotDamage(debuff, unit.maxHp), null, {
           attackerId: null, attackerLane: null, attackerDepth: null, damageSource: 'mass-debuff-dot', allowDamageLink: false,
         });
+        if (unit.isDead() && !killedIds.has(unit.id)) {
+          killedIds.add(unit.id);
+          killed.push(unit);
+        }
       }
     }
     const ticked = tickEnemyMassDebuff(debuff);
@@ -104,9 +111,6 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
     (unit) => unit.id === context.playerGeneralUnitId || unit.id === context.enemyGeneralUnitId,
     context.random ?? (() => svc.session.randomSource()),
   );
-  const killed: TroopUnit[] = [];
-  const killedIds = new Set<string>();
-
   plunderFireRaidTiles(context, svc);
   breakRockSlideTiles(context, svc);
   captureFloodgates(context, svc);
@@ -120,7 +124,7 @@ export function executeBattleTileEffectPhase(context: BattleTileEffectPhaseConte
       continue;
     }
     if (unit.faction !== context.actingFaction) continue;
-    context.applyUnitDamage(unit, burnDamageOf(unit.maxHp, burn.stacks), null, {
+    if (!context.state.ougi?.fireproof.has(unit.faction)) context.applyUnitDamage(unit, burnDamageOf(unit.maxHp, burn.stacks), null, {
       attackerId: null,
       attackerLane: null,
       attackerDepth: null,

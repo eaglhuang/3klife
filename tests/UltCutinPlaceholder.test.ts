@@ -17,12 +17,14 @@ import {
     buildPlaceholderCutinConfig,
     placeholderCutinRegistry,
 } from '../assets/scripts/shared/cutin/cutinSupport';
+import { fitCutinTitle } from '../assets/scripts/shared/cutin/cutinSupport';
 import { createCutinPlayer, validateConfig, type CutinConfig } from '../assets/scripts/shared/cutin/cutinCore';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { portraitCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
+import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
 const { UltCutinDirector, SILHOUETTE_FALLBACK_PATH } = require('../assets/scripts/battle/views/UltCutinDirector');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
@@ -86,26 +88,8 @@ const REAL_CONFIG = {
     outro: { duration: 0.4 },
 };
 
-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行（同 TurnFlowDuelStuck） */
-class FakeClock {
-    public now = 0;
-    private queue: Array<{ at: number; fn: () => void }> = [];
-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
-    public advance(seconds: number): void {
-        const end = this.now + seconds;
-        for (;;) {
-            this.queue.sort((a, b) => a.at - b.at);
-            const next = this.queue[0];
-            if (!next || next.at > end) break;
-            this.queue.shift();
-            this.now = next.at;
-            next.fn();
-        }
-        this.now = end;
-    }
-}
 
-function flowSetup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
+function flowSetup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
     services().initialize();
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -340,6 +324,17 @@ export function createUltCutinPlaceholderSuite(): TestSuite {
         assert.isFalse(loaded.includes(SILHOUETTE_FALLBACK_PATH), '有立繪就不該去載剪影資源');
         assert.isTrue(warnings.some((w) => w.includes('立繪')), '警告要說明用的是立繪');
         placeholderCutinRegistry.clear();
+    });
+
+    suite.test('奧義名大字放得進字框：直拿拆兩行、橫拿一行，外框不會被切', () => {
+        const tall = fitCutinTitle('當陽怒吼', 474, 397, true);
+        assert.equals('當陽\n怒吼', tall.text);
+        assert.isTrue(tall.size * 2.5 <= 474, `直拿 ${tall.size}`);
+        const wide = fitCutinTitle('過五關斬六將', 1029, 184, false);
+        assert.equals(1, wide.lines);
+        assert.isTrue(wide.size * 6.5 <= 1029);
+        assert.equals('過五關\n斬六將', fitCutinTitle('過五關斬六將', 474, 397, true).text);
+        assert.equals(1, fitCutinTitle('Roar of Dangyang', 474, 397, true).lines);
     });
 
     return suite;

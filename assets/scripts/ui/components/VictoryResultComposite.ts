@@ -352,7 +352,7 @@ export class VictoryResultComposite extends CompositePanel {
         if (buttons) {
             const k = plan.buttonRowH / Math.max(1, base(buttons).h);
             resize(buttons, base(buttons).w, plan.buttonRowH);
-            for (const id of ['buttonTopRow', 'btnReportToggle', 'btnAgain', 'btnHome']) {
+            for (const id of ['buttonTopRow', 'buttonBottomRow', 'btnReportToggle', 'btnAgain', 'btnHome']) {
                 const node = binder.getNode(id);
                 if (node) resize(node, base(node).w, base(node).h * k);
             }
@@ -536,6 +536,7 @@ export class VictoryResultComposite extends CompositePanel {
         if (!binder) return;
         binder.setTexts({ reportText: this._reportText ?? '' });
         this._setActive('btnReportToggle', this._reportText !== null);
+        this._setActive('buttonTopRow', this._reportText !== null);
         this._setActive('reportBody', false);
     }
 

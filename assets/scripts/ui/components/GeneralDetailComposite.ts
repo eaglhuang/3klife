@@ -11,6 +11,7 @@ import {
 } from './GeneralDetailOverviewMapper';
 import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
 import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
+import { syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
 import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
@@ -153,7 +154,7 @@ export class GeneralDetailComposite extends CompositePanel {
         this._currentConfig = config;
 
         if (this._isDs3Active()) {
-            const overview = buildGeneralDetailOverviewContentState(config, services().session.inventoryViews, services().session.inventoryRecords, services().session.military.cityTroops, null, services().session.inventory, services().session.femaleSources[config.id] ?? null);
+            const overview = this._overviewOf(config);
             const entryTab = this._chrome.resolveEntryTab(config);
             await this._switchToDs3Tab(entryTab, overview);
             this._applyDs3PortraitChrome(overview);
@@ -164,13 +165,12 @@ export class GeneralDetailComposite extends CompositePanel {
                 activeTab: this._activeTab,
                 screenId: 'character-ds3-main',
             });
-            // 直屏新畫面（橫屏時函式直接回 false）
             void openGeneralDetailPortraitScreen(this, config);
             return;
         }
 
         this._chrome.resetBackground();
-        const overview = buildGeneralDetailOverviewContentState(config);
+        const overview = this._overviewOf(config);
         await this._chrome.loadBackground(overview.backgroundResource);
         const entryTab = this._chrome.resolveEntryTab(config);
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] resolved entry tab', {
@@ -217,11 +217,17 @@ export class GeneralDetailComposite extends CompositePanel {
         void services().ui.closeCurrentUI();
     }
 
+    /** 每條重畫路徑都要帶玩家庫存；少帶就會把裝備、傳家寶、虎符欄畫成空的（1226-f） */
+    private _overviewOf(config: GeneralConfig): ReturnType<typeof buildGeneralDetailOverviewContentState> {
+        const session = services().session;
+        return buildGeneralDetailOverviewContentState(config, session.inventoryViews, session.inventoryRecords, session.military.cityTroops, null, session.inventory, session.femaleSources[config.id] ?? null);
+    }
+
     public override applyContentState(state: Record<string, unknown>): void {
         const config = state.config as GeneralConfig | undefined;
         if (config) {
             this._currentConfig = config;
-            const overview = buildGeneralDetailOverviewContentState(config);
+            const overview = this._overviewOf(config);
             if (this._isDs3Active()) {
                 super.applyContentState({ config, overview });
                 return;
@@ -273,7 +279,7 @@ export class GeneralDetailComposite extends CompositePanel {
             const nodeName = DS3_TAB_BUTTON_NODE[tab];
             if (!nodeName) continue;
             this._bindOptionalClickByNodeName(nodeName, () => {
-                const overview = this._currentConfig ? buildGeneralDetailOverviewContentState(this._currentConfig) : null;
+                const overview = this._currentConfig ? this._overviewOf(this._currentConfig) : null;
                 void this._switchToDs3Tab(tab, overview);
             });
         }
@@ -311,7 +317,7 @@ export class GeneralDetailComposite extends CompositePanel {
             if (this._currentConfig) {
                 super.applyContentState({
                     config: this._currentConfig,
-                    overview: overview ?? buildGeneralDetailOverviewContentState(this._currentConfig),
+                    overview: overview ?? this._overviewOf(this._currentConfig),
                 });
             }
         } catch (error) {
@@ -321,6 +327,8 @@ export class GeneralDetailComposite extends CompositePanel {
             });
         }
         this._syncDs3TabVisualState();
+        // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
+        syncGearPageSkin(this.node, tab);
         this.onDs3TabSwitched?.(tab);
     }
 
@@ -443,7 +451,7 @@ export class GeneralDetailComposite extends CompositePanel {
             return;
         }
 
-        const overview = buildGeneralDetailOverviewContentState(this._currentConfig);
+        const overview = this._overviewOf(this._currentConfig);
         this._applyOverviewChrome(overview);
         super.applyContentState({
             config: this._currentConfig,

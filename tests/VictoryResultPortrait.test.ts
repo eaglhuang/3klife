@@ -230,10 +230,11 @@ export function createVictoryResultPortraitSuite(): TestSuite {
         walk(portrait.root.children.find((c: any) => c.id === 'victoryCard'));
     });
 
-    suite.test('按鈕：再來一場在上排右邊、返回首頁在下排整排寬，都在 412x892 畫面內', () => {
+    suite.test('按鈕：戰報在上排、再來一場與返回首頁在下排同寬並排，都在 412x892 畫面內', () => {
         const home = byId.get('btnHome')!, again = byId.get('btnAgain')!, main = byId.get('mainRow')!;
         const report = byId.get('btnReportToggle')!;
-        assert.isTrue(report.x + report.w <= again.x, '戰報在左、再來一場在右，不可重疊');
+        assert.isTrue(report.y + report.h <= again.y, '戰報在上排，不可重疊');
+        assert.isTrue(Math.abs(again.y - home.y) < 0.5 && Math.abs(again.w - home.w) < 0.5, '再來一場與返回首頁同排同寬');
         assert.isTrue(again.y >= main.y + main.h && home.y >= main.y + main.h, '按鈕應在主內容下方');
         for (const b of [home, again]) {
             assert.isTrue(b.x >= 0 && b.x + b.w <= DESIGN_W, `${b.id} 橫向超出畫面`);
@@ -242,7 +243,7 @@ export function createVictoryResultPortraitSuite(): TestSuite {
             assert.isTrue(b.h * SCALE >= 44, `${b.id} 實際高 ${(b.h * SCALE).toFixed(0)}px 太小`);
             assert.isTrue(b.w * SCALE >= 120, `${b.id} 實際寬 ${(b.w * SCALE).toFixed(0)}px 太小`);
         }
-        assert.isTrue(again.y + again.h <= home.y, '兩排按鈕不可重疊');
+        assert.isTrue(again.x + again.w <= home.x, '並排兩顆不可重疊');
         assert.isTrue(home.y + home.h <= DESIGN_H - SAFE_BOTTOM + 0.5, '按鈕應在手勢列上方');
     });
 

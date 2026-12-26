@@ -24,7 +24,13 @@ export function shopRosterPlayIcon(venueId: string): string | null {
     return SHOP_ROSTER_PLAY_ICON[venueId] ?? null;
 }
 
+/** 上方空場景站的全身小人：path＝全身圖（沒有全身圖的人不放進來） */
+export interface ShopRosterFigure { path: string; action?: string }
+export const SHOP_ROSTER_FIGURE_MAX = 5;
+
 export interface ShopRosterView {
+    /** 目前在店裡的人全身小人（只畫前 5 位）；沒給或空＝版面與原本相同 */
+    figures?: ShopRosterFigure[];
     /** 這家店的場景圖（life/scenes 下的 path，含 /texture） */
     bg: string;
     shopName: string;
@@ -121,10 +127,31 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
     const rowsNeeded = view.rows.length > 0 ? view.rows.length : 1;
     const contentH = pad * 2 + rowsNeeded * rowH + (rowsNeeded - 1) * gap;
     // 人數多時框撐到最高（不超過標題帶下方），超出的列改成「還有 N 位」
-    const maxPanelH = panelBottom - (y + headH + gap);
+    const figures = (view.figures ?? []).slice(0, SHOP_ROSTER_FIGURE_MAX);
+    const stageTop = y + headH + gap;
+    let maxPanelH = panelBottom - stageTop;
+    // 直屏：有小人就在上方讓出一塊站位，但清單至少留兩列＋「還有 N 位」
+    if (p && figures.length > 0) {
+        const minPanel = pad * 2 + Math.min(rowsNeeded, 3) * (rowH + gap) - gap;
+        maxPanelH = Math.min(maxPanelH, Math.max(minPanel, maxPanelH - css(130) - gap));
+    }
     const panelH = Math.min(contentH, maxPanelH);
     const panelTop = panelBottom - panelH;
     out.push({ k: 'box', style: 'panel', x: col.x - 14, y: panelTop, w: col.w + 28, h: panelH });
+
+    // 小人站位：直屏在清單框上方，橫屏在左半；不蓋清單與按鈕，站不下就不畫
+    if (figures.length > 0) {
+        const left = x + 8;
+        const areaW = p ? w - 16 : col.x - 22 - left;
+        const floor = p ? panelTop - gap : bottom - css(8);
+        const stageH = floor - stageTop;
+        const slot = Math.min(areaW / figures.length, css(100));
+        if (stageH >= css(64)) {
+            const fh = Math.min(stageH, slot * 1.8);
+            const start = left + (areaW - slot * figures.length) / 2;
+            figures.forEach((d, i) => out.push({ k: 'image', path: d.path, bright: 1, fit: 'contain', action: d.action, x: start + i * slot, y: floor - fh, w: slot, h: fh }));
+        }
+    }
 
     const fitRows = Math.max(1, Math.floor((panelH - pad * 2 + gap) / (rowH + gap)));
     const hasMore = view.rows.length > fitRows;

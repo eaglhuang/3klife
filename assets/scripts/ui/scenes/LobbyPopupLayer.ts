@@ -18,6 +18,10 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'DaughterRouteHost',
     'MarriageProposalHost',
     'PrisonerPopupHost',
+    // 換季事件窗：季報信箱入口比它晚掛時會畫在窗上面
+    'SeasonEventHost',
+    // 頓悟小卡：漏列時會被當成底層節點，俘虜窗被抬到它上面，第一下點擊落到俘虜窗（放最後＝最上）
+    'EpiphanyCardPage',
 ];
 
 /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
@@ -82,4 +86,20 @@ export const LOBBY_DECISION_POPUP_HOSTS: readonly string[] = ['PrisonerPopupHost
 /** 現在有沒有決定型彈窗開著；有的話日報不要自己跳出來（玩家之後仍可從信箱或「更多」手動開） */
 export function isDecisionPopupOpen(children: readonly LobbyLayerChild[]): boolean {
     return children.some((c) => c.active && LOBBY_DECISION_POPUP_HOSTS.includes(c.name));
+}
+
+/** 大廳底層宿主：回大廳時會被抬到最上層，常駐入口要跟著回到它們上面。 */
+export const LOBBY_BASE_HOSTS: readonly string[] = ['LobbyMainHost', 'LobbyHallHost'];
+
+/**
+ * 常駐入口（季報信箱）被啟用中的底層宿主蓋住時，回傳它該移到的 sibling index（緊貼最上面那個底層宿主之上，
+ * 彈窗與整頁仍在它上面）；不用動回 -1。index 依 Cocos setSiblingIndex 語意（先移出再插入）。
+ */
+export function planEntryAboveBase(children: readonly LobbyLayerChild[], entryName: string): number {
+    const entry = children.findIndex((c) => c.name === entryName);
+    // 入口暫時隱藏也要移：整頁剛關掉那一幀它還沒恢復顯示，恢復時不會再重排
+    if (entry < 0) return -1;
+    let base = -1;
+    children.forEach((c, i) => { if (c.active && LOBBY_BASE_HOSTS.includes(c.name)) base = i; });
+    return base > entry ? base : -1;
 }

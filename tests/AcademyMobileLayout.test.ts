@@ -113,7 +113,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const screen = build(390, 844, extra('str', 3, { mobile: data }));
         const heads = [...screen.items, ...screen.fx.map((a) => a.head!)].filter((i) => i?.k === 'head') as UxHead[];
         assert.isTrue(heads.length > 0);
-        assert.isTrue(heads.every((x) => x.id !== 'm0' && x.hideIfMissing === true));
+        // 課程卡頭像走共用讀取器（shared），右側陪練欄缺圖仍不畫
+        assert.isTrue(heads.every((x) => x.id !== 'm0' && (x.shared === true || x.hideIfMissing === true)));
     });
 
     suite.test('學生位置（選課、事件、結算）：學員圖→剪影底圖，不合格立繪與武將頭像都不用', () => {

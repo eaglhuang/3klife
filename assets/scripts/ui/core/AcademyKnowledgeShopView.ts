@@ -68,6 +68,8 @@ export interface KnowledgeShopViewModel {
     readonly tactics: readonly KnowledgeShopTacticItem[];
     readonly learnedIds?: ReadonlySet<string> | readonly string[];
     readonly secretIds?: readonly string[];
+    /** 武將名冊上已會的戰法：不佔學府戰法格，只用來擋重複購買 */
+    readonly ownedIds?: readonly string[];
     readonly purchasesThisSeason: number;
     readonly spentThisSeason: number;
     readonly turn?: number;
@@ -221,7 +223,7 @@ function tacticNoteText(t: (key: string, ...args: (string | number)[]) => string
 function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, discountPct: number): KnowledgeShopRow {
     const hintLevel = item.hintLevel ?? 0;
     const base = { kind: 'tactic' as const, id: item.id, tier: item.tier, hintLevel, discountPct, shortBy: 0, canAct: false, needsReplace: false };
-    const blocked = tacticBlockReason(item.id, { learnedIds: vm.learnedIds, secretIds: vm.secretIds });
+    const blocked = tacticBlockReason(item.id, { learnedIds: [...learnedListOf(vm), ...(vm.ownedIds ?? [])], secretIds: vm.secretIds });
     if (blocked) {
         return { ...base, price: 0, originalPrice: 0, discountPct: 0, reason: blocked };
     }

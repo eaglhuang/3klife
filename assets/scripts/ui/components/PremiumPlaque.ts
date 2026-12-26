@@ -18,6 +18,10 @@ export interface PremiumPlaqueOptions {
     width?: number;
     /** Wear this material's plate instead of the marble art. */
     material?: string;
+    /** Caption size in css px before any node scale; omitted = the skin's size. */
+    fontCssPx?: number;
+    /** Side inset in texture px; omitted = the marble art's ornaments. */
+    sideInset?: number;
 }
 
 @ccclass('PremiumPlaque')
@@ -49,13 +53,15 @@ export class PremiumPlaque extends Component {
         const seq = ++this._renderSeq;
         const kit = await PremiumKit.load();
         if (!kit || !this.isValid || !this._opts) return;
-        const spec = kit.manifest.kit.plaque;
+        const base = kit.manifest.kit.plaque;
+        const side = this._opts.sideInset;
+        const spec = side === undefined ? base : { ...base, textInset: [side, base.textInset[1], side, base.textInset[3]] as typeof base.textInset };
         const frame = await kit.frame(spec.skin, spec.texture);
         if (!this.isValid || !this._opts || seq !== this._renderSeq) return;
 
         const cssScale = currentScreenCssScale();
         const text = premiumString(this._opts.text);
-        const fontCss = kit.resolver.getLabelStyle(spec.label)?.fontSize ?? spec.minFontCssPx;
+        const fontCss = this._opts.fontCssPx ?? kit.resolver.getLabelStyle(spec.label)?.fontSize ?? spec.minFontCssPx;
         const layout = layoutPremiumPlaque(spec, cssScale, text, fontCss, this._opts.width);
         (this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform))
             .setContentSize(layout.width, layout.height);

@@ -12,7 +12,7 @@
  */
 import { REST_POSE } from '../LifeMiniModel';
 import type { MiniStageActor } from './LifeMiniPlayer';
-import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
+import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
 import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
 import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -22,6 +22,10 @@ import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, typ
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { venueLiftDy } from '../LifeVenueCardLayout';
+import { unitsPerCss } from '../StreetPanelLayout';
+import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
+import { pickVenueHit, venueFaceRect, venueHitBox, venueHitReserves, type VenueFaceData, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
 import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { CityEmote } from '../LifeCityQHeadModel';
@@ -45,6 +49,10 @@ const HAND_PROP_FRAC = 0.36;
 const TABLE_PROP_FRAC = 0.46;
 /** 身前桌面高度（占身高比例）；坐著的人沿用座位的桌子 */
 const PROP_TABLE_FRAC = 0.24;
+/** 直拿頭頂泡泡與圖示的縮小比例 */
+const PORTRAIT_HEAD_SCALE = 0.6;
+/** 頭頂圖示離頭的距離（占身高比例），不壓到髮冠 */
+const ACT_ICON_LIFT = 0.1;
 
 export interface VenueFigureEntry {
     /** 場景內角色 id（點擊回呼用） */
@@ -57,6 +65,8 @@ export interface VenueFigureEntry {
     readonly walk?: WalkSheetConfig | null;
     /** path 是本人大頭（沒有全身圖）：畫在桌後，下半身遮住 */
     readonly seated?: boolean;
+    /** 當班工作圖（resources 路徑）；有值時取代頭上的動作圖示 */
+    readonly jobIcon?: string;
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
@@ -82,12 +92,28 @@ export class LifeVenueFigureLayer {
     private readonly figures = new Map<string, ShownFigure>();
     private bubbleRoot: Node | null = null;
     private bubble: Node | null = null;
+    /** 點擊框容器：一般人在下、當班武將在上；都蓋在人與背景泡泡之下、泡泡之上（見 raiseOverlay） */
+    private hitNormal: Node | null = null;
+    private hitDuty: Node | null = null;
+    private readonly hitOrder = new Map<Node, number>();
     private viewHalfW = 0;
+    /** 各人臉的矩形（層內座標），練習熱點要讓開 */
+    private readonly faces = new Map<string, VenueHitBox>();
+    /** 專屬區的點擊節點（可能伸出自己的框，需另放） */
+    private reserveNodes: Node[] = [];
+    private portrait = false;
+    /** 頭上的動作圖示（圓牌＋小圖），說話時藏起來，同一人頭上只留一樣 */
+    private readonly actIcons = new Map<string, Node[]>();
+    private quietIcons: Node[] = [];
+    /** 點擊框（層內座標）；當班武將排前面 */
+    private hits: VenueHitEntry[] = [];
     private doings: Readonly<Record<string, VenueDoing>> = {};
     private pair: { fx: Node; group: Node } | null = null;
 
     /** 點店內台詞泡泡（插手三選一） */
     public onBubbleTap: ((id: string) => void) | null = null;
+    /** 回 true 時不自動冒泡（狀態卡開著） */
+    public chatterBlocked: () => boolean = () => false;
     /** 小互動演出中：不冒台詞泡泡 */
     public quiet = false;
 
@@ -107,6 +133,7 @@ export class LifeVenueFigureLayer {
         this.root.active = true;
         const viewW = rect.viewW ?? rect.w;
         this.viewHalfW = viewW / 2;
+        this.portrait = portrait;
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
@@ -116,6 +143,8 @@ export class LifeVenueFigureLayer {
         const speaker = talks.length > 0 ? undefined : bySortKey.get(placed[0].id)?.id;
         // 先建：貼圖已快取時載入回呼可能立刻執行；下面每人依序插到它前面，所以泡泡永遠在最上層
         this.bubbleRoot = newUiNode('Bubbles', this.root);
+        this.hitNormal = newUiNode('HitsNormal', this.root);
+        this.hitDuty = newUiNode('HitsDuty', this.root);
         const shown: string[] = [];
         for (const p of placed) {
             const e = bySortKey.get(p.id);
@@ -130,8 +159,6 @@ export class LifeVenueFigureLayer {
             const cx = rect.x + p.x * rect.w;
             const footY = rect.y + (1 - p.y) * rect.h;
             group.setSiblingIndex(p.order);
-            node.on(Node.EventType.TOUCH_START, () => undefined);
-            node.on(Node.EventType.TOUCH_END, () => onTap(e.id));
             const loadFull = (): void => {
                 resources.load(`${e.path}/texture`, Texture2D, (err, tex) => {
                     if (err || !tex || token !== this.token || !node.isValid) return;
@@ -145,7 +172,11 @@ export class LifeVenueFigureLayer {
                     // 腳底與身體中線對齊站位點（節點原點在左下，所以只伸縮高度時腳不會動）；整張圖（含兵器）水平夾在可見畫面內
                     const left = venueFigureClampLeft(cx - fw * fit.centerX, fw, viewW);
                     const figX = left + fw * fit.centerX;
-                    placeBox(node, left, footY - fh * fit.footDrop, fw, fh);
+                    const bottomY = footY - fh * fit.footDrop;
+                    placeBox(node, left, bottomY, fw, fh);
+                    const faceData = { bodies: (bodyScaleJson as unknown as ChibiBodyFile).bodies, faces: (faceBoxJson as unknown as VenueFaceData).faces };
+                    this.faces.set(e.id, venueFaceRect(faceData, e.path, left, bottomY, fw, fh));
+                    this.addHit(e, p.order, venueHitBox(figX, bottomY, fw, fh), onTap);
                     shadow.setPosition(figX, footY, 0);
                     const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
                     const g = shadow.addComponent(Graphics);
@@ -156,7 +187,8 @@ export class LifeVenueFigureLayer {
                     this.bodies.push(node);
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
-                    this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token);
+                    this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -174,11 +206,14 @@ export class LifeVenueFigureLayer {
                     const mid = left + side / 2;
                     const tableTop = footY + fh * SEAT_TABLE_FRAC;
                     placeBox(node, left, tableTop - side * 0.12, side, side);
+                    this.faces.set(e.id, { x: left, y: tableTop - side * 0.12, w: side, h: side });
+                    this.addHit(e, p.order, venueHitBox(mid, tableTop - side * 0.12, side, side), onTap);
                     this.addTable(group, mid, footY, side, fh * SEAT_TABLE_FRAC);
                     group.active = true;
                     const headY = tableTop + side * 0.88;
                     this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
-                    this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token);
+                    this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -196,7 +231,9 @@ export class LifeVenueFigureLayer {
                 if (!wtex) { loadFull(); return; }
                 if (token !== this.token || !group.isValid || !node.isValid) return;
                 placeBox(node, left, footY - footOff, bw, bh);
+                this.faces.set(e.id, { x: bodyX - fh * 0.25, y: footY + fh * 0.55, w: fh * 0.5, h: fh * 0.45 });
                 node.getComponent(Sprite)!.enabled = false; // 只留點擊範圍，不畫白方塊
+                this.addHit(e, p.order, venueHitBox(bodyX, footY - footOff, bw, bh), onTap);
                 const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬
                 shadow.setPosition(bodyX, footY, 0);
                 const g = shadow.addComponent(Graphics);
@@ -208,12 +245,76 @@ export class LifeVenueFigureLayer {
                 this.walkViews.push(view);
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
-                this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token);
+                this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
         if (talks.length > 0) this.startTalk(talks[0], tr, token);
         return shown;
+    }
+
+    /**
+     * 加一個透明點擊節點（不畫）。當班武將放在 HitsDuty，一般人放在 HitsNormal，後者在下；
+     * 同層依 order 排（較靠前的人在上）。點擊回呼只在這個節點上接，圖本身不接。
+     */
+    private addHit(e: VenueFigureEntry, order: number, box: VenueHitBox, onTap: (id: string) => void): void {
+        const parent = e.jobIcon ? this.hitDuty : this.hitNormal;
+        if (!parent?.isValid) return;
+        const n = makeBox(parent, 'Hit', new Color(0, 0, 0, 0));
+        n.getComponent(Sprite)!.enabled = false;
+        placeBox(n, box.x, box.y, box.w, box.h);
+        const hit = { id: e.id, duty: !!e.jobIcon, box, order };
+        if (hit.duty) this.hits.unshift(hit); else this.hits.push(hit);
+        this.hitOrder.set(n, order);
+        const idx = parent.children.findIndex((c) => c !== n && (this.hitOrder.get(c) ?? 0) > order);
+        if (idx >= 0) n.setSiblingIndex(idx);
+        n.on(Node.EventType.TOUCH_START, () => undefined);
+        n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(e.id, ev)));
+        this.placeReserves(onTap);
+        this.raiseOverlay();
+    }
+
+    private placeReserves(onTap: (id: string) => void): void {
+        for (const n of this.reserveNodes) { this.hitOrder.delete(n); if (n.isValid) { n.removeFromParent?.(); n.destroy(); } }
+        this.reserveNodes = venueHitReserves(this.hits).map((r) => {
+            const n = makeBox(this.hitDuty!, 'HitOwn', new Color(0, 0, 0, 0));
+            n.getComponent(Sprite)!.enabled = false;
+            placeBox(n, r.box.x, r.box.y, r.box.w, r.box.h);
+            this.hitOrder.set(n, Number.MAX_SAFE_INTEGER);
+            n.on(Node.EventType.TOUCH_START, () => undefined);
+            n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(r.id, ev)));
+            return n;
+        });
+    }
+
+    /** 收到觸控的是最上層的框；實際點到誰依 pickVenueHit（框座標＝本層座標） */
+    private tapTarget(fallback: string, ev?: EventTouch): string {
+        const ui = this.root.getComponent(UITransform);
+        const at = ev?.getUILocation?.();
+        if (!ui || !at) return fallback;
+        const p = ui.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
+        return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
+    }
+
+    /** 臉的矩形（畫面座標，含鏡頭上移） */
+    public faceRects(): VenueHitBox[] {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return Array.from(this.faces.values(), (f) => ({ x: f.x, y: f.y + dy, w: f.w, h: f.h }));
+    }
+
+    /** 畫面座標（中心為原點、含鏡頭上移）點到誰；沒點到回 null */
+    public pickAt(x: number, y: number): string | null {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return pickVenueHit(this.hits, x, y - dy);
+    }
+
+    /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
+    private raiseOverlay(): void {
+        const top = (): number => this.root.children.length - 1;
+        if (this.hitNormal?.isValid) this.hitNormal.setSiblingIndex(top());
+        if (this.hitDuty?.isValid) this.hitDuty.setSiblingIndex(top());
+        if (this.bubbleRoot?.isValid) this.bubbleRoot.setSiblingIndex(top());
     }
 
     /** 座位前的小桌：遮住大頭圖以下的位置 */
@@ -237,8 +338,10 @@ export class LifeVenueFigureLayer {
      * 店內動作（程式動畫）：打鐵＝上下敲；練武＝左右出招；喝酒、吃東西＝舉杯搖晃；聊天、下棋＝點頭；端茶、買東西＝小步側移。
      * 動作掛在身體節點上（只動位置或角度，不碰呼吸的縮放）；頭上放一個動作圖示。
      */
-    private decorate(target: Node, group: Node, venueId: string, act: VenueDoing | undefined, at: { cx: number; headY: number; fh: number }, order: number, token: number): void {
-        if (!act || !target.isValid) return;
+    private decorate(target: Node, group: Node, venueId: string, act: VenueDoing | undefined, at: { cx: number; headY: number; fh: number }, order: number, token: number, jobIcon?: string): void {
+        if (!target.isValid) return;
+        if (jobIcon) this.addActIcon(group, jobIcon, at, token);
+        if (!act) return;
         const amp = at.fh * 0.03;
         const phase = order * 0.3;
         this.bodies.push(target); // hide() 會停掉這裡的 tween
@@ -254,7 +357,7 @@ export class LifeVenueFigureLayer {
             tween(target).delay(phase).by(0.7, { position: new Vec3(amp, 0, 0) }, { easing: 'sineInOut' }).by(0.7, { position: new Vec3(-amp, 0, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
         }
         const icon = venueDoingIcon(venueId, act);
-        if (icon) this.addActIcon(group, icon, at, token);
+        if (icon && !jobIcon) this.addActIcon(group, icon, at, token);
         const prop = venueDoingProp(venueId, act);
         if (prop) this.addProp(group, prop, at, amp, phase, token);
     }
@@ -462,6 +565,39 @@ export class LifeVenueFigureLayer {
         return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;
     }
 
+    /** 人物點擊框（畫面座標，含鏡頭上移）；當班武將排前面 */
+    public hitRects(): { id: string; x: number; y: number; w: number; h: number }[] {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return [...venueHitReserves(this.hits), ...this.hits].map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
+    }
+
+    /**
+     * 開卡時人物鏡頭上移讓位（傳 null 復位），回傳上移量；底下露出的空帶補暗色地面（被卡與鈕蓋住大半）。
+     */
+    public lift(blockTop: number | null): number {
+        if (!this.root.isValid) return 0;
+        this.root.getChildByName('LiftFloor')?.destroy();
+        const list: { footY: number; headY: number }[] = [];
+        let unit = 0;
+        this.figures.forEach((f, id) => {
+            const footY = this.root.getChildByName(`Fig_${id}`)?.getChildByName('Shadow')?.position.y;
+            if (footY === undefined) return;
+            unit = f.unit;
+            list.push({ footY, headY: f.headY });
+        });
+        const dy = blockTop === null ? 0 : venueLiftDy(unit, list, blockTop);
+        this.root.setPosition(0, dy, 0);
+        if (dy > 0) {
+            const floor = newUiNode('LiftFloor', this.root);
+            floor.setSiblingIndex(0);
+            const g = floor.addComponent(Graphics);
+            g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
+            g.rect(-this.viewHalfW, -unit / 2 - dy, this.viewHalfW * 2, dy);
+            g.fill();
+        }
+        return dy;
+    }
+
     /** 頭頂位置（畫面中心為原點）與身高基準；沒畫出來回 null */
     public anchorOf(id: string): { x: number; headY: number; unit: number } | null {
         const f = this.figures.get(id);
@@ -470,8 +606,8 @@ export class LifeVenueFigureLayer {
 
     /** 頭上的動作圖示（白底圓牌＋現有小圖） */
     private addActIcon(group: Node, icon: string, at: { cx: number; headY: number; fh: number }, token: number): void {
-        const s = at.fh * ACT_ICON_FRAC;
-        const y = at.headY + s * 0.1;
+        const s = at.fh * ACT_ICON_FRAC * (this.portrait ? PORTRAIT_HEAD_SCALE : 1);
+        const y = at.headY + at.fh * ACT_ICON_LIFT;
         const back = newUiNode('ActIconPlate', group);
         back.setPosition(at.cx, y + s / 2, 0);
         const g = back.addComponent(Graphics);
@@ -531,7 +667,9 @@ export class LifeVenueFigureLayer {
         const root = this.bubbleRoot;
         if (!f || !root?.isValid || !text || this.quiet) return false;
         this.clearBubble();
-        const font = Math.round(f.unit * 0.03);
+        const base = f.unit * 0.03;
+        // 直拿縮成六成，但不小於 12 css px
+        const font = Math.round(this.portrait ? Math.max(base * PORTRAIT_HEAD_SCALE, 12 * unitsPerCss(this.viewHalfW * 2, f.unit)) : base);
         const h = Math.round(font * 1.9);
         const w = Math.min(this.viewHalfW * 1.6, Math.max(font * 4, Array.from(text).length * font + font * 1.6));
         const box = newUiNode('Bubble', root);
@@ -555,6 +693,8 @@ export class LifeVenueFigureLayer {
         lb.string = text;
         fitLabel(lb, w, h, font * 0.5);
         this.bubble = box;
+        this.quietIcons = this.actIcons.get(id) ?? [];
+        for (const n of this.quietIcons) if (n.isValid) n.active = false;
         box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
         box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.onBubbleTap?.(id); });
         tween(box).delay(seconds).call(() => { if (this.bubble === box) this.clearBubble(); }).start();
@@ -562,10 +702,15 @@ export class LifeVenueFigureLayer {
     }
 
     /** 店內背景泡泡：說一次、停幾秒、再說；換店或離開（token 變了）就停 */
+    /** 收掉目前的泡泡 */
+    public hush(): void {
+        this.clearBubble();
+    }
+
     private chatter(id: string, text: string, token: number): void {
         const root = this.bubbleRoot;
         if (token !== this.token || !root?.isValid) return;
-        if (!this.bubble) this.say(id, text); // 有人正在說話就讓他說完
+        if (!this.bubble && !this.chatterBlocked()) this.say(id, text); // 有人正在說話就讓他說完
         tween(root).delay(BUBBLE_SEC + BUBBLE_GAP_SEC).call(() => this.chatter(id, text, token)).start();
     }
 
@@ -584,6 +729,8 @@ export class LifeVenueFigureLayer {
     private clearBubble(): void {
         const b = this.bubble;
         this.bubble = null;
+        for (const n of this.quietIcons) if (n.isValid) n.active = true;
+        this.quietIcons = [];
         if (!b) return;
         Tween.stopAllByTarget(b);
         if (b.isValid) b.destroy();
@@ -598,12 +745,20 @@ export class LifeVenueFigureLayer {
         this.clearBubble();
         if (this.bubbleRoot) Tween.stopAllByTarget(this.bubbleRoot);
         this.bubbleRoot = null;
+        this.hitNormal = null;
+        this.hitDuty = null;
+        this.hitOrder.clear();
         for (const b of this.bodies) Tween.stopAllByTarget(b);
         this.bodies.length = 0;
         const walks = this.walkViews;
         this.walkViews = [];
         for (const w of walks) w.destroy(); // 先拆格圖節點，再動根節點
         this.figures.clear();
+        this.actIcons.clear();
+        this.hits = [];
+        this.reserveNodes = [];
+        this.faces.clear();
+        if (alive) this.root.setPosition(0, 0, 0);
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;
         this.textures = [];

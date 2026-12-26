@@ -26,9 +26,12 @@ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import type { LobbyEventModals } from './LobbyEventModals';
+import { chronicleCarry, shouldOpenDailyChronicle } from './LobbyChronicleCarry';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
+    /** 有別的窗開著就排隊（回 true），之後補開 */
+    holdWindow?(id: string, open: () => void): boolean;
     /** Gold wallet accessors; the currency API calls stay in LobbyScene so the api-bypass ratchet counts do not move between files. */
     readonly goldWallet: { gold(): number; spendGold(amount: number): ReturnType<LocalGachaService['spendCurrency']> };
     readonly sessionEventUnsubscribers: Array<() => void>;
@@ -90,14 +93,15 @@ export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
  */
 export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): Promise<void> {
     const wallet = ctx.goldWallet;
-    const popup = new SeasonChroniclePopupController<UIScreenPreviewHost>({
+    const popup: SeasonChroniclePopupController<UIScreenPreviewHost> = new SeasonChroniclePopupController<UIScreenPreviewHost>({
         mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonChronicleHost', 'season-chronicle-screen', bindings),
+        // 自動開與稍後補開都走這裡：別的窗開著就排隊（已開著的季報不收掉）
         canOpen: () => canShowSeasonChronicle({
             openingUiReady: ctx.openingUiReady,
             openingInProgress: ctx.isOpeningInProgress(),
             onboarding: services().session.onboarding,
             openingLetter: services().session.openingLetter,
-        }),
+        }) && (popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); })),
         onOpened: (host) => ctx.bringNodeToFront(host.node),
         onClosed: () => { void ctx.childGrowthPopup?.refreshAvailability(); },
         apply: (host, view) => {
@@ -109,7 +113,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         archive: () => services().session.chronicleArchive,
         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
         stock: () => ({ gold: wallet.gold(), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
-        markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
+        markRead: () => { chronicleCarry.pending = false; void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
         resolve: async (optionIndex) => {
             const result = await services().session.resolveCityEncounter(optionIndex, {
                 gold: () => wallet.gold(),
@@ -123,7 +127,9 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
     await popup.mount();
     ctx.seasonChroniclePopup = popup;
     rebuildOnRotate(popup.host, () => { popup.rerender(); });
-    if (services().session.loginStartedNewDay && !ctx.skipEntryPopups) openSeasonChronicle(ctx, 'daily-first-login');
+    // 轉向重載不重播進場彈窗，但還沒打開過的季報要補開
+    const session = services().session;
+    if (shouldOpenDailyChronicle({ newDay: session.loginStartedNewDay, rotated: ctx.skipEntryPopups === true, carried: chronicleCarry.pending, unread: session.seasonChronicleUnread })) openSeasonChronicle(ctx, 'daily-first-login');
 }
 
 export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: ChronicleTrigger): void {
@@ -135,10 +141,12 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         return;
     }
     // 首年前 2 季不彈季報：改收進信箱（紅點），玩家想看再從信箱點「去看看」（PROG-2-10068）
-    if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
+    // 換季當下一律不自動開，改收進信箱
+    if (trigger === 'season-advance' || !planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle) {
         fileSeasonDigest(ctx, null);
         return;
     }
+    chronicleCarry.pending = true;
     popup.open();
 }
 

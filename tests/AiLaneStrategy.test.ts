@@ -190,7 +190,7 @@ export function createAiLaneStrategySuite(): TestSuite {
     });
 
     suite.test('教學戰敵軍來襲提示：路線由小到大、以 1 起算（PROG-2-9340）', () => {
-        assert.equals('敵軍從第 2 路、第 5 路來襲！部隊只打同一路正面的敵人，派剋制的兵種到同一路迎擊', tutorialEnemyLaneHintLine([4, 1]));
+        assert.equals('第 2 路、第 5 路有敵軍！派兵到同一路擋住他。', tutorialEnemyLaneHintLine([4, 1]));
     });
 
     return suite;

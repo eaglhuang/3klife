@@ -1172,6 +1172,44 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         return { h, replaceHost, picks, balance };
     };
 
+    const shopWithOwned = async (owned: readonly string[], academy: readonly string[] = []) => {
+        resetAcademyEnrollRules();
+        const replaceHost: FakeHost = { node: { active: false }, last: null };
+        const h = await harness({ roster: [child({ learnedTactics: owned })], extra: { mountTacticReplaceHost: async () => replaceHost } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const record = h.port.record!;
+        record.committed.learnedTactics = [...academy];
+        record.committed.academyHintCandidates = ['tactic-insp-lance-thrust'];
+        record.committed.knowledgeLedger = earnKnowledge(createKnowledgeLedger(), 'course', 500).ledger;
+        await h.ctrl.openFromMenu();
+        h.ctrl.openShop();
+        const balance = (): number => readSnapshotKnowledgeLedger(h.port.record!.committed).balance;
+        return { h, replaceHost, balance };
+    };
+
+    suite.test('商店：武將名冊已會的招（含另一個代號）顯示已學會、不能買、不扣點', async () => {
+        for (const owned of ['tactic-insp-lance-thrust', 'TAC_LANCE_THRUST']) {
+            const { h, balance } = await shopWithOwned([owned]);
+            assert.equals('已經學會了', h.session.last!.texts.shopRowReason0, owned);
+            assert.isFalse(h.session.last!.enabled.shopRowAct0 === true, owned);
+            h.ctrl.tapShop('shopRowAct0');
+            await flush();
+            assert.equals(500, balance(), owned);
+            assert.equals(0, h.port.record!.committed.learnedTactics.length, owned);
+        }
+    });
+
+    suite.test('商店：名冊沒有的招照常可買；名冊已會的招不佔學府戰法格', async () => {
+        const { h, replaceHost, balance } = await shopWithOwned(['OLD_A', 'OLD_B', 'OLD_C']);
+        assert.isTrue(h.session.last!.enabled.shopRowAct0 === true);
+        h.ctrl.tapShop('shopRowAct0');
+        await flush();
+        assert.isFalse(replaceHost.node.active, '不開換法視窗');
+        assert.isTrue(balance() < 500);
+        assert.equals('tactic-insp-lance-thrust', h.port.record!.committed.learnedTactics.join(','));
+    });
+
     suite.test('商店：戰法格滿時開換法視窗，選定才扣點，新戰法放在被換下的那一格', async () => {
         const { h, replaceHost, picks, balance } = await shopWithFullSlots();
         assert.isTrue(replaceHost.node.active, '開換法視窗');

@@ -136,6 +136,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     tally_mark: '虎',
     id_no: '編號',
     id_title: '官職',
+    id_no_office: '未任官',
     id_name: '姓名',
     id_faction: '陣營',
     faction_shu: '蜀',

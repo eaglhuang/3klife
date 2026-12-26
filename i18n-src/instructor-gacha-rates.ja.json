@@ -3,7 +3,7 @@
   "instructor.gacha.rates.row": "{0}　{1}",
   "instructor.gacha.pity.rule": "{0}連でSSR確定。排出後リセット",
   "instructor.gacha.tenpull.rule": "10連で{0}以上1枚",
-  "instructor.gacha.cost.rule": "券を優先、不足分は霊玉",
+  "instructor.gacha.cost.rule": "教官チケット優先、不足分は霊玉",
   "instructor.gacha.duplicate.rule": "重複は星+1、満星は欠片",
   "instructor.gacha.rates.entry": "確率",
   "instructor.gacha.rates.summary": "教官の確率と規則",

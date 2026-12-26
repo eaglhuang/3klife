@@ -87,18 +87,40 @@ function isIsoTimestamp(value: unknown): value is string {
 
 /** 寫入一筆日誌；任何欄位不合法或 ID 重複時拒絕，狀態不變。 */
 export function appendJournalEntry(state: JournalState, input: JournalEntryInput): JournalWriteResult {
-    const reject = (reason: JournalRejectReason): JournalWriteResult => ({ ok: false, reason, state: cloneJournal(state) });
-    if (typeof input.entryId !== 'string' || input.entryId.length === 0) return reject('invalid-entry-id');
-    if (state.entries.some(e => e.entryId === input.entryId)) return reject('duplicate-entry-id');
-    if (!isIsoTimestamp(input.timestamp)) return reject('invalid-timestamp');
-    if (!isCategory(input.category)) return reject('invalid-category');
-    if (!Number.isFinite(input.priority) || input.priority < JOURNAL_PRIORITY_MIN || input.priority > JOURNAL_PRIORITY_MAX) {
-        return reject('invalid-priority');
-    }
-    if (typeof input.summary !== 'string' || input.summary.trim().length === 0) return reject('empty-summary');
-    if (!isValidActionRange(input.sourceActionSeqRange)) return reject('invalid-action-range');
+    const reason = rejectReason(input, (id) => state.entries.some(e => e.entryId === id));
+    if (reason) return { ok: false, reason, state: cloneJournal(state) };
+    return { ok: true, state: { entries: [...cloneJournal(state).entries, buildEntry(input)] } };
+}
 
-    const entry: JournalEntry = {
+/**
+ * 整批寫入（讀檔校正用）：規則與逐筆 appendJournalEntry 相同，但只掃一次、不重拷貝已收的條目。
+ */
+export function collectJournalEntries(inputs: readonly JournalEntryInput[]): JournalEntry[] {
+    const ids = new Set<string>();
+    const entries: JournalEntry[] = [];
+    for (const input of inputs) {
+        if (rejectReason(input, (id) => ids.has(id))) continue;
+        ids.add(input.entryId);
+        entries.push(buildEntry(input));
+    }
+    return entries;
+}
+
+function rejectReason(input: JournalEntryInput, isDuplicate: (entryId: string) => boolean): JournalRejectReason | null {
+    if (typeof input.entryId !== 'string' || input.entryId.length === 0) return 'invalid-entry-id';
+    if (isDuplicate(input.entryId)) return 'duplicate-entry-id';
+    if (!isIsoTimestamp(input.timestamp)) return 'invalid-timestamp';
+    if (!isCategory(input.category)) return 'invalid-category';
+    if (!Number.isFinite(input.priority) || input.priority < JOURNAL_PRIORITY_MIN || input.priority > JOURNAL_PRIORITY_MAX) {
+        return 'invalid-priority';
+    }
+    if (typeof input.summary !== 'string' || input.summary.trim().length === 0) return 'empty-summary';
+    if (!isValidActionRange(input.sourceActionSeqRange)) return 'invalid-action-range';
+    return null;
+}
+
+function buildEntry(input: JournalEntryInput): JournalEntry {
+    return {
         ...stripSummaryKey(input),
         relatedGeneralUids: [...input.relatedGeneralUids],
         visibility: input.visibility ?? 'VISIBLE',
@@ -106,7 +128,6 @@ export function appendJournalEntry(state: JournalState, input: JournalEntryInput
         reaction: validReaction(input.reaction),
         ...validSummaryKey(input),
     };
-    return { ok: true, state: { entries: [...cloneJournal(state).entries, entry] } };
 }
 
 /** 依武將與類別篩選，時間新到舊；都不指定時回傳全部條目。 */

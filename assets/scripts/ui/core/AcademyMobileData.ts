@@ -34,9 +34,12 @@ export function mentorArtIdOf(id: string): string | null {
     return id;
 }
 
+/** 先祖教官的 id 前綴；去掉才是人物 id */
+const ANCESTOR_PREFIX = /^MENTOR_ANCESTOR_/;
+
 /** 有頭像對象就換成武將 id；沒有就保留原 id 並標記不畫頭像 */
 function headRef(id: string): { id: string; noHead?: boolean } {
-    const art = mentorArtIdOf(id);
+    const art = mentorArtIdOf(id.replace(ANCESTOR_PREFIX, ''));
     // 沒有 Q 頭或頭像檔的武將不列入陪練（條與圖示一併不畫）
     return art && MENTOR_HEAD_FILE_STEMS.has(art.replace(/-/g, '_')) ? { id: art } : { id, noHead: true };
 }

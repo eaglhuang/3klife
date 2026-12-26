@@ -158,7 +158,7 @@ export function createSortieRosterStripSuite(): TestSuite {
 
     suite.test('底列頭像為 Sprite 元件、不留文字頭像節點，性別框重用單一 Graphics（PROG-2-11947）', () => {
         const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/SortieRosterStrip.ts'), 'utf8');
-        assert.isTrue(src.includes('avatarNode.addComponent(Sprite)'));
+        assert.isTrue(src.includes('avatarNode.addComponent(GeneralArtView)'));
         assert.isTrue(src.includes('addComponent(Graphics)'));
         assert.isTrue(src.includes('generalGenderOf'));
     });
@@ -189,7 +189,7 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(body.includes('天崩：全軍突擊'));
         assert.isTrue(body.includes('地裂（2 轉解鎖）'));
         assert.isTrue(body.includes('火計：燒敵陣'));
-        assert.isTrue(body.includes('t2'));
+        assert.isTrue(body.includes('無名戰法') && !body.includes('t2'));
         assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
     });
 

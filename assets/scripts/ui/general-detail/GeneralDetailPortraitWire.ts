@@ -1,13 +1,12 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情直屏新畫面接點（PROG-2-12473）
 /**
- * GeneralDetailPortraitWire — 直屏時把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面。
+ * GeneralDetailPortraitWire — 把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面，直拿、橫拿都一樣。
  *
- * 開關 GENERAL_DETAIL_PORTRAIT_SWITCH 已打開；橫屏時什麼都不做，舊畫面照走。
  * 舊畫面仍負責載入武將與 DS3 版面；這裡只管新畫面的資料組裝、按鈕要去哪、裝備頁接舊內容。
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Button, Canvas, director, Node, view } from 'cc';
+import { Canvas, director, Node } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -17,8 +16,7 @@ import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
 import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
-import { GIFT_ENTRY_NODE_NAME } from '../scenes/lobby/LobbyConstants';
-import { GIFT_PICK_PANEL_NAME } from '../components/character-ds3/GiftPickPanel';
+import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
 import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
@@ -31,9 +29,6 @@ import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
-
-/** 直屏新畫面的開關：只在直屏生效，橫屏照走舊畫面。 */
-export const GENERAL_DETAIL_PORTRAIT_SWITCH = true;
 
 /** 舊畫面（GeneralDetailComposite）提供給新畫面用的公開介面 */
 export interface GeneralDetailPortraitHost {
@@ -57,19 +52,25 @@ interface Open {
 }
 
 let current: Open | null = null;
+/** 關掉的畫面留著下次用；每次重建會多一棵節點、一個尺寸監聽與一批貼圖引用 */
+let idle: { screen: GeneralDetailScreen; parent: Node } | null = null;
+
+function takeScreen(parent: Node): GeneralDetailScreen {
+    const spare = idle;
+    idle = null;
+    if (spare) {
+        if (spare.parent === parent && spare.screen.node.isValid !== false) return spare.screen;
+        spare.screen.destroy();
+    }
+    return new GeneralDetailScreen(parent);
+}
 let generation = 0;
+let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
 let unsubLocale: (() => void) | null = null;
 
-/** 直屏才開新畫面（寬比高矮）；橫屏回 false，舊畫面照走 */
-export function isPortraitScreen(): boolean {
-    const size = view.getVisibleSize();
-    return size.height > size.width;
-}
-
-/** 在舊畫面的 Canvas 上開新畫面；開關關著、橫屏、或沒有父節點就回 false */
+/** 在舊畫面的 Canvas 上開新畫面；沒有父節點就回 false */
 export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortraitHost, config: GeneralConfig): Promise<boolean> {
-    if (!GENERAL_DETAIL_PORTRAIT_SWITCH || !isPortraitScreen()) return false;
     const parent = host.node.parent;
     if (!parent) return false;
     const mine = ++generation;
@@ -82,7 +83,7 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     // 等資料載入的時間內又開了別的人，就不蓋這次的
     if (mine !== generation) return false;
 
-    const screen = current?.screen ?? new GeneralDetailScreen(parent);
+    const screen = current?.screen ?? takeScreen(parent);
     // 換人或重開前先把裝備頁接的舊節點還回去，免得舊畫面重切分頁時找不到
     screen.detachEmbed();
     current = { screen, host, config, tactics, ultimates };
@@ -98,10 +99,16 @@ export function closeGeneralDetailPortraitScreen(): void {
     generation++; // 資料還在載入時也要作廢，免得關掉後新畫面才跳出來
     unsubLocale?.();
     unsubLocale = null;
+    giftWindow?.close();
+    giftWindow = null;
     const open = current;
     if (!open) return;
     current = null;
+    // 停在「更多」時畫面是藏著的，先打開才收得乾淨（close 對沒開的畫面不做事）
+    if (open.screen.node.isValid !== false) open.screen.node.active = true;
     open.screen.close();
+    const parent = open.screen.node.parent;
+    if (parent) idle = { screen: open.screen, parent };
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }
 
@@ -197,14 +204,12 @@ function handlersOf(): GeneralDetailHandlers {
             });
         },
         onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
-        onGift: () => openGiftPanel(open),
+        onGift: (id) => openGiftPanel(open, id),
         onGacha: () => {
             closeGeneralDetailPortraitScreen();
             void services().ui.open(UIID.GachaMain);
             // 轉蛋開好後，提示訊息要抬到最上面
-            const parent = open.host.node.parent;
-            const toast = parent?.getChildByName('ToastContainer');
-            if (parent && toast) toast.setSiblingIndex(parent.children.length - 1);
+            raiseToast(open.host.node.parent);
         },
         onAwaken: (id) => services().session.awakenBloodlineUltimate(id),
     };
@@ -240,43 +245,26 @@ async function openLifeProfileFromDetail(open: Open, generalId: string): Promise
     screen.refresh();
 }
 
-/** 送禮：藏新畫面，點舊畫面的送禮鈕；送禮面板關掉後再叫回新畫面 */
-function openGiftPanel(open: Open): void {
+/** 送禮：共用送禮窗蓋在這個畫面上；送完重畫好感，把那句回應顯示在最上面 */
+function openGiftPanel(open: Open, generalId: string): void {
     const root = open.host.node.parent;
     if (!root) return;
-    const entry = findNodeDeep(root, GIFT_ENTRY_NODE_NAME)?.getComponent(Button) ?? null;
-    if (!entry) return;
-    const panel = findNodeDeep(root, GIFT_PICK_PANEL_NAME);
-    open.screen.detachEmbed();
-    open.screen.node.active = false;
-    entry.node.emit(Button.EventType.CLICK, entry);
-
-    // 面板沒有關閉事件可掛，用輪詢：看過它打開、又關掉，或等太久，就叫回新畫面
-    const scheduler = director.getScheduler();
-    let seen = false;
-    let elapsed = 0;
-    const check = (): void => {
-        elapsed += 0.2;
-        const showing = !!panel?.isValid && panel.active;
-        if (showing) seen = true;
-        if ((seen && !showing) || elapsed > 5) {
-            scheduler.unschedule(check, open.screen.node);
+    giftWindow?.close();
+    giftWindow = openLifeGiftWindow(root, {
+        generalId,
+        onResult: ({ line }) => {
+            services().event.emit('SHOW_TOAST', { message: line });
             if (current?.screen !== open.screen) return;
-            open.screen.node.active = true;
             open.screen.refresh();
-        }
-    };
-    scheduler.schedule(check, open.screen.node, 0.2);
+            raiseToast(root);
+        },
+    });
 }
 
-function findNodeDeep(root: Node, name: string): Node | null {
-    const direct = root.getChildByName(name);
-    if (direct) return direct;
-    for (const child of root.children) {
-        const found = findNodeDeep(child, name);
-        if (found) return found;
-    }
-    return null;
+/** 提示訊息抬到最上面，免得被整頁畫面蓋住 */
+function raiseToast(parent: Node | null): void {
+    const toast = parent?.getChildByName('ToastContainer');
+    if (parent && toast) toast.setSiblingIndex(parent.children.length - 1);
 }
 
 /** 生活技能列：和舊總覽同一份規則（六項經驗＋愛好） */

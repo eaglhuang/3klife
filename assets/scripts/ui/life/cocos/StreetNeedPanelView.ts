@@ -7,7 +7,7 @@ import { Color, Label, Node, UITransform } from 'cc';
 import { makeBox, makeLabel, placeBox, fitLabel, setBoxColor } from './LifeUiKit';
 import { needLabel } from './StreetNeedLabel';
 import { buildNeedRows } from '../StreetNeedPanelModel';
-import { computeNeedPanelLayout, placeNeedPanel, unitsPerCss } from '../StreetPanelLayout';
+import { computeNeedPanelLayout, placeNeedPanel, dockNeedPanel, unitsPerCss } from '../StreetPanelLayout';
 import type { NeedPanelLayout } from '../StreetPanelLayout';
 import type { NeedValues, StreetNeedConfig } from '../StreetNeedBook';
 
@@ -86,6 +86,20 @@ export class StreetNeedPanelView {
         const p = placeNeedPanel(viewW, viewH, { cx: 0, cy: 0, hw: popupHalfW, hh: popupHalfH }, {
             bottomReserve, gap, maxW: popupHalfW * 2,
         });
+        if (!p) {
+            this.node.active = false;
+            return false;
+        }
+        this.lay = p.layout;
+        this.applyLayout();
+        this.node.setPosition(p.x, p.y, 0);
+        this.node.active = true;
+        return true;
+    }
+
+    /** 依右下各鈕與事件列定位（見 dockNeedPanel）；回傳是否有顯示 */
+    public dock(viewW: number, viewH: number, bottomReserve: number, maxW: number, obstacles: ReadonlyArray<{ x: number; y: number; w: number; h: number }>): boolean {
+        const p = dockNeedPanel(viewW, viewH, { bottomReserve, maxW, obstacles });
         if (!p) {
             this.node.active = false;
             return false;

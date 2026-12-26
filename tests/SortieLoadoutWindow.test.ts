@@ -179,22 +179,64 @@ export function createSortieLoadoutWindowSuite(): TestSuite {
         assert.isFalse(await ctrl.recommend());
         assert.equals('目前沒有推薦資料', ctrl.getView().texts.sortieNotice);
         const none = new SortieSetupController({ session, lookup: zhTwLookup() }).getView();
-        assert.isFalse(none.enabled.btnBestLineup);
+        assert.isTrue(none.locked.btnBestLineup, '鎖定但仍可按，按了說原因');
     });
 
-    suite.test('卡組槽：沒有手動卡組時顯示預設並標註；手動卡組依序顯示；不足 4 張的槽位顯示空位', async () => {
+    suite.test('卡組槽：沒有手動卡組時顯示預設那幾張、不加註記；手動卡組依序顯示；不足 4 張的槽位顯示空位', async () => {
         const session = await sessionWith(roster(), 'cao-cao');
         const cards = cardInfos();
         const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle: { weights: weights(), encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
         const defaults = ctrl.getView().texts;
-        assert.isTrue(defaults.deckSlotLabel0.endsWith('（預設）'), defaults.deckSlotLabel0);
-        assert.equals('出戰卡組（手動 0/4）', defaults.deckTitleLabel);
+        assert.equals(cards[0].name, defaults.deckSlotLabel0);
+        assert.equals('出戰卡組 4/4', defaults.deckTitleLabel);
 
         await session.setDeck([cards[1].cardId], cards.map((c) => c.cardId));
         const manual = ctrl.getView().texts;
         assert.equals(cards[1].name, manual.deckSlotLabel0);
         assert.equals('空位', manual.deckSlotLabel1);
-        assert.equals('出戰卡組（手動 1/4）', manual.deckTitleLabel);
+        assert.equals('出戰卡組 1/4', manual.deckTitleLabel);
+    });
+
+    suite.test('選卡面板：預設卡組顯示為已選；點掉一張就變手動卡組，滿了再點別張回報滿；兵種可篩選', async () => {
+        const session = await sessionWith(roster(), 'cao-cao');
+        const cards = cardInfos();
+        const ctrl = new SortieSetupController({
+            session, lookup: zhTwLookup(), prebattle: { weights: weights(), encounters: () => [], currentEncounterId: () => null, cards: () => cards },
+            matchField: () => ({ enemyTroops: ['cavalry'], weather: null, terrain: null }),
+        });
+        const cells = ctrl.deckPickCells();
+        assert.isTrue(cells.length > 0 && cells.every((c) => c.selected));
+        assert.equals('unknown', await ctrl.toggleDeckPick('no-such-card'));
+        assert.equals('removed', await ctrl.toggleDeckPick(cells[0].cardId));
+        assert.isTrue(session.deck.indexOf(cells[0].cardId) < 0 && session.deck.length > 0);
+        const type = cells[0].unitType;
+        assert.isTrue(ctrl.deckPickCells(type).every((c) => c.unitType === type));
+        assert.isTrue(ctrl.deckPickCells('recommend').every((c) => c.verdict === 'recommend'));
+        assert.equals('recommend', ctrl.deckFilters(['cavalry']).join());
+    });
+
+    suite.test('選卡面板：持有 8 張只有推薦鈕，9 張才加全部與兵種', async () => {
+        const session = await sessionWith(roster(), 'cao-cao');
+        const base = cardInfos()[0];
+        const cards = Array.from({ length: 9 }, (_, i) => ({ ...base, cardId: `c${i}`, unitType: i === 0 ? 'navy' : 'cavalry' }));
+        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle: { weights: weights(), encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        const pool = ctrl as unknown as { _deckPool(): Set<string> };
+        pool._deckPool = () => new Set(cards.slice(0, 8).map((c) => c.cardId));
+        assert.equals('recommend', ctrl.deckFilters(['cavalry', 'archer', 'navy']).join());
+        pool._deckPool = () => new Set(cards.map((c) => c.cardId));
+        assert.equals('recommend,all,cavalry,navy', ctrl.deckFilters(['cavalry', 'archer', 'navy']).join(), '沒持有弓兵就沒有弓籤');
+        assert.equals('c0', ctrl.deckPickCells('navy').map((c) => c.cardId).join());
+    });
+
+    suite.test('教學戰：一鍵最佳上鎖，按下說原因；沒存過預設時套用預設也說原因', async () => {
+        const session = await sessionWith(roster(), 'cao-cao');
+        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), isTutorialBattle: () => true });
+        assert.isTrue(ctrl.getView().locked.btnBestLineup && ctrl.getView().enabled.btnBestLineup);
+        assert.isFalse(await ctrl.applyBestLineup());
+        assert.isTrue(ctrl.getView().texts.sortieNotice.length > 0);
+        assert.equals('返回', ctrl.getView().texts.closeSortieLabel);
+        const blocked = ctrl.menuItems().filter((i) => !i.enabled);
+        assert.isTrue(blocked.length > 0 && blocked.filter((i) => i.id === 'undo' || i.id === 'applyPreset').every((i) => !!i.reason));
     });
 
     suite.test('手動改動編制後清掉舊推薦理由與通知', async () => {

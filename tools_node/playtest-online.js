@@ -2095,23 +2095,15 @@ async function main() {
                     await shot(rec, 'first-battle-loadout');
                 }
                 // 極速決戰（opts.quick）：不進戰場，點完「極速決戰」就看結果
-                if (opts.quick && (await clickButton('^QuickSortieQuick$'))) { quickClicked = true; return true; }
+                if (opts.quick && (await clickButton('^(BtnScoutQuick|QuickSortieQuick)$'))) { quickClicked = true; return true; }
                 await clickButton(deployRe);
-                // 兵勢凶險時會再跳「強行出征」確認框
-                await clickByText('.*', '^\\s*強行出征\\s*$');
                 await delay(2000);
                 return false;
             }, 360000 + BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
             rec.detail.toBattleMs = Date.now() - battleT0;
             if (quickClicked) {
                 // 極速決戰：等結果文字出現，截圖、記錄畫面文字，再把結果面板收掉
-                // 極速決戰先跳「戰前偵查」確認框：按「出征」（BtnScoutSortie／文字）才會開打
                 const before = new Set(await rm.allTexts());
-                for (let i = 0; i < 5; i++) {
-                    const hit = (await clickByText('.*', '^\\s*強行出征\\s*$')) || (await clickButton('^(BtnScoutSortie|BtnSortie|BtnConfirmSortie)$')) || (await clickByText('.*', '^\\s*出征\\s*$'));
-                    if (!hit) break;
-                    await delay(1500);
-                }
                 await delay(4000);
                 rec.detail.quickTexts = (await rm.allTexts()).filter((t) => !before.has(t)).slice(0, 30);
                 rec.detail.result = (rec.detail.quickTexts.find((t) => /【極速決戰】/.test(t)) || 'quick').replace('【極速決戰】', '極速：');
@@ -2140,7 +2132,7 @@ async function main() {
         }, { skipIfFailed: true });
 
         // ── 6a-2. 戰前偵查面板（選用 --scout-panel，PROG-2-10073）：首戰通關後下一關必備對策缺口＝高風險，
-        //    直接開偵查面板，截面板、按「出征」截確認框、按「再想想」截回面板，最後「暫不出征」確認回 false ──
+        //    直接開偵查面板，截面板，最後「暫不出征」確認回 false（12/26 起不再有強行出征確認框）──
         if (args['scout-panel']) {
             await step('scout-panel', async (rec) => {
                 await requireLobby();
@@ -2167,13 +2159,6 @@ async function main() {
                     await shot(rec, 'scout-autofill');
                     if (await clickButton('^BtnScoutAutofill$')) { await delay(800); await shot(rec, 'scout-autofill-undo'); }
                 } else rec.detail.autofillTexts = ['no-button'];
-                if (!(await clickButton('^BtnScoutSortie$'))) throw new Error('點不到 BtnScoutSortie');
-                await delay(1000);
-                await shot(rec, 'scout-confirm');
-                rec.detail.confirmTexts = (await rm.allTexts()).filter((t) => /兵勢|強行|再想想/.test(t)).slice(0, 10);
-                if (!(await clickButton('^BtnScoutConfirmNo$'))) throw new Error('點不到「再想想」');
-                await delay(800);
-                await shot(rec, 'scout-back');
                 if (!(await clickButton('^BtnScoutCancel$'))) throw new Error('點不到「暫不出征」');
                 await delay(800);
                 rec.detail.result = await page.evaluate(() => window.__scoutResult);
@@ -2917,7 +2902,7 @@ async function main() {
                             fr.screenshots.push(rel);
                         };
                         // 出征編制畫面（出征選單：主將之外可選的參謀官／後勤官候選就是可出征名單）：由遊戲內同一個入口開啟，
-                        // 再用真滑鼠一位一位切換參謀官，記下每位候選名字；配偶在可出征名單才會被切到，哺乳中的母親不會出現
+                        // 再打開參謀官的換將頭像列，記下候選名字；配偶在可出征名單才會出現，哺乳中的母親不會出現
                         await requireLobby();
                         await backToLobbyBar();
                         sc.sortieOpened = await page.evaluate(() => {
@@ -2931,22 +2916,23 @@ async function main() {
                         });
                         await delay(2500);
                         sc.buttons.sortie = await listButtons();
-                        const seen = [];
-                        const readStrategist = async () => {
-                            const t = await rm.allTexts();
-                            const i = t.findIndex((x) => /^參謀官$/.test(x));
-                            return i >= 0 ? t[i + 1] : null;
-                        };
-                        // 新納入的配偶排在名冊最後：從「不派」往前切（上一位）幾下就會繞到名冊尾端；最多切 6 下，沒遇到她就是不在候選
-                        let spouseShot = false;
-                        seen.push(await readStrategist());
-                        for (let i = 0; i < 6 && !spouseShot; i++) {
-                            if (!(await clickButton('^btnPrevStrategist$'))) break;
-                            await delay(700);
-                            const nm = await readStrategist();
-                            seen.push(nm);
-                            if (nm && sc.state.name && nm === sc.state.name) { await shotTo('sortie-strategist'); spouseShot = true; }
-                        }
+                        // 換將頭像列：打開參謀官的頭像列，讀出候選名單（與畫面同一份資料）並截圖
+                        await clickButton('^btnPickStrategist$');
+                        await delay(1200);
+                        const seen = await page.evaluate(() => {
+                            const walk = (n, out) => { out.push(n); for (const c of (n.children || [])) walk(c, out); return out; };
+                            for (const n of walk(window.cc.director.getScene(), [])) {
+                                for (const comp of (n.components || [])) {
+                                    if (comp && comp._sortie && typeof comp._sortie.pickStripCells === 'function') {
+                                        return comp._sortie.pickStripCells('strategist').filter((cell) => cell.pickable || cell.selected).map((cell) => cell.name);
+                                    }
+                                }
+                            }
+                            return [];
+                        });
+                        await shotTo('sortie-strategist');
+                        await clickButton('^BtnPickDone$');
+                        await delay(500);
                         sc.sortieStrategistCandidates = seen;
                         sc.spouseInSortieCandidates = Boolean(sc.state.name && seen.includes(sc.state.name));
                         sc.texts.sortie = (await rm.allTexts()).slice(0, 80);

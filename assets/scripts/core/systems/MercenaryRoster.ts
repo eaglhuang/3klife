@@ -15,7 +15,7 @@ import { BondRarity, BondRejectReason, BondStats, bondToPermanent } from './Merc
 import { PoolCooldown, startCooldownAfterBond } from './MercenaryDeparture';
 import { applyGrowthSnapshot, freezeGrowthSnapshot } from './MercenaryGrowthSnapshot';
 
-export type RosterBondRejectReason = 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason;
+export type RosterBondRejectReason = 'not-found' | 'general-mismatch' | 'affection-not-full' | MercenaryRejectReason | BondRejectReason | 'busy';
 
 export interface RosterBondResult {
     ok: boolean;

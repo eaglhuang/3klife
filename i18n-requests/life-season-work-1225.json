@@ -1,0 +1,75 @@
+{
+  "task": "life-season-work-1225",
+  "requests": [
+    {
+      "key": "ui.payroll.work.title",
+      "zhTW": "【武將們這季的工作】",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.summary",
+      "zhTW": "{0} 人上班，一共賺了 {1} 金（工錢歸本人）",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.line",
+      "zhTW": "{0}（{1}）：{2}",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.1",
+      "zhTW": "午飯多吃了一碗，老闆裝作沒看見",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.2",
+      "zhTW": "下工前把工具排得整整齊齊",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.3",
+      "zhTW": "被街坊誇了一句，偷偷笑了半天",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.4",
+      "zhTW": "差點遲到，一路跑著去",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.5",
+      "zhTW": "教了新來的夥計一招",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.6",
+      "zhTW": "撿到一枚銅錢，物歸原主",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    },
+    {
+      "key": "ui.payroll.work.tale.quarrel",
+      "zhTW": "心裡還惦著那場吵架，做事慢了半拍",
+      "screen": "season-report",
+      "maxWidth": 37,
+      "note": "季報的武將打工段。"
+    }
+  ]
+}

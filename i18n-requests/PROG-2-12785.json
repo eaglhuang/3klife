@@ -1,0 +1,14 @@
+{
+  "task": "PROG-2-12785",
+  "requests": [
+    { "key": "ui.kit.back", "zhTW": "返回", "screen": "ui-kit", "maxWidth": 8, "note": "共用彈窗左下角的返回鈕" },
+    { "key": "ui.hub.quick", "zhTW": "速往", "screen": "scene-hub", "maxWidth": 6, "note": "據點右下角按鈕，按開各段清單" },
+    { "key": "ui.hub.loading", "zhTW": "場景載入中", "screen": "scene-hub", "maxWidth": 16, "note": "場景圖載入超過一秒才出現" },
+    { "key": "ui.tally.match.recommended", "zhTW": "推薦", "screen": "tally-card", "maxWidth": 6, "note": "虎符卡角標" },
+    { "key": "ui.tally.match.advantage", "zhTW": "優勢", "screen": "tally-card", "maxWidth": 6, "note": "虎符卡角標" },
+    { "key": "ui.tally.match.disadvantage", "zhTW": "劣勢", "screen": "tally-card", "maxWidth": 6, "note": "虎符卡角標" },
+    { "key": "ui.tally.kit.deployed", "zhTW": "出戰中", "screen": "tally-card", "maxWidth": 8, "note": "虎符卡標示" },
+    { "key": "ui.tally.kit.unowned", "zhTW": "未擁有", "screen": "tally-card", "maxWidth": 8, "note": "虎符卡標示" },
+    { "key": "ui.tally.kit.locked", "zhTW": "未解鎖", "screen": "tally-card", "maxWidth": 8, "note": "虎符卡標示" }
+  ]
+}

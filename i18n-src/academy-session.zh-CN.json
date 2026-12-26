@@ -26,5 +26,12 @@
   "ui.academy.mood_turn.DOWN_CALLED.line": "被先生当众点名答不出来，心情变差了",
   "ui.academy.mood_turn.DOWN_QUARREL.line": "和同窗为小事拌嘴，心情变差了",
   "ui.academy.mood_turn.DOWN_RAIN.line": "忽然下雨淋湿了衣裳，心情变差了",
-  "ui.academy.mood_turn.DOWN_PEN.line": "心爱的毛笔不见了，心情变差了"
+  "ui.academy.mood_turn.DOWN_PEN.line": "心爱的毛笔不见了，心情变差了",
+  "ui.academy.flow.sess.rest_energy_only": "心情普通时只回体力",
+  "ui.academy.mobile.wide_leave": "暂离",
+  "ui.academy.mobile.wide_leave_sub": "进度保留",
+  "ui.academy.mobile.hand_picked": "已选 {0}/{1}",
+  "ui.academy.mobile.card_sky": "天时",
+  "ui.academy.mobile.card_earth": "地利",
+  "ui.academy.mobile.card_people": "人和"
 }

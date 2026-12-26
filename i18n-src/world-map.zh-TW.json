@@ -19,5 +19,6 @@
   "world.citylist.stock": "兵糧 {wan}萬｜兵 {troops}",
   "world.map.card.garrisonValue": "{troops}（{tag}）",
   "world.map.card.grainValue": "{wan}萬（{tag}）",
-  "world.map.card.frontierOwner": "邊疆部族"
+  "world.map.card.frontierOwner": "邊疆部族",
+  "world.map.homeCity": "回我城"
 }

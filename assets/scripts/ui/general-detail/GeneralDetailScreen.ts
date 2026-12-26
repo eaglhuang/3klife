@@ -15,6 +15,7 @@ import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/Life
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
+import { BATTLE_CAP_DISPLAY } from '../../core/systems/StatLayers';
 import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { readableFontSize } from '../../shared/ReadableFontSize';
@@ -23,7 +24,7 @@ import { premiumChild, premiumLabel, premiumSprite } from '../components/Premium
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
-    APT, bondRects, CARDS_PER_PAGE, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
+    APT, bondRects, CARDS_PER_PAGE, clipText, WIDE_INFO, wideLineageRects, widePickerRects, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
     statsRects, storyRects, heroStatTexts, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
     type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
@@ -85,6 +86,8 @@ const TABS: ReadonlyArray<{ id: GeneralDetailTextId; page: GeneralDetailPage }> 
     { id: 'tab_bonds', page: 'bonds' },
     { id: 'tab_story', page: 'story' },
 ];
+/** 橫屏多一顆「資料」；直屏從右側圓鈕進 */
+const WIDE_TABS = [...TABS, { id: 'tab_info', page: 'info' }] as const satisfies typeof TABS;
 /** 皮的色票；換色只改 GeneralDetailSkin */
 const K = SKIN.color;
 const noop = (): void => undefined;
@@ -154,6 +157,8 @@ function spiritSlotStateOf(generalId: string): SpiritSlotState {
 /** 右側鈕圖示下的小字 */
 const SIDE_LABEL: Record<string, GeneralDetailTextId> = { info: 'tab_info', skills: 'tab_skills', bonds: 'tab_bonds', story: 'tab_story', giftSide: 'side_gift', hMore: 'more' };
 
+/** 舊裝備版型第一排格子上方的高度：留白 50＋標題列 36＋間距 14，留 6 */
+const EMBED_TOP_SKIP = 94;
 /** 裝備頁接進來的舊節點，離開時要還原到原位 */
 interface EmbedHome { node: Node; parent: Node; index: number; scale: Vec3; position: Vec3; anchor: { x: number; y: number } }
 
@@ -314,6 +319,10 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._watchFocus(false);
         this.detachEmbed();
         this._popup = null;
+        // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
+        this._panelShown = true;
+        this._spiritPick = null;
+        this.node.getChildByName('GeneralRelation')?.destroy();
         for (const face of this._faces.concat(this._popFaces)) face.clear();
         for (const icon of this._icons) icon.clear();
         this._releaseFigure();
@@ -340,8 +349,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         ui.setAnchorPoint(0.5, 1);
         node.setParent(this._embedContent, false);
         node.active = true;
-        // 直拿才換寶藍琉璃格；橫拿維持舊樣子
-        applyEquipCellLook(node, this._layout.portrait);
+        // 直拿、橫拿都換寶藍琉璃格（12/25 橫拿寶頁補上）
+        applyEquipCellLook(node);
         this._fitEmbed(this._layout);
         return true;
     }
@@ -418,8 +427,6 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (main) main.active = false;
         this._tools.forEach((node) => { node.active = false; });
 
-        // 資料頁只有直屏入口；橫屏時若正在看（例如中途轉向），退回能力頁，橫屏版面不變
-        if (!L.portrait && this._page === 'info') this._page = 'stats';
         const hero = L.portrait && this._page === 'stats';
         const tall = L.portrait && (this._page === 'skills' || this._page === 'life' || this._page === 'bonds' || this._page === 'gear' || this._page === 'story' || this._page === 'info');
         if (!tall) this._openBubble = '';
@@ -460,7 +467,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._button('prev', head.canCycle ? L.prev : null, { label: '‹', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(-1)) });
             this._button('next', head.canCycle ? L.next : null, { label: '›', size: 52, kind: 'dark', press: () => this._switchTo(() => this._handlers?.onCycle(1)) });
             this._renderTags(L, ctx, head.tags);
-            TABS.forEach((tab, i) => {
+            WIDE_TABS.forEach((tab, i) => {
                 const on = tab.page === this._page || (tab.page === 'skills' && this._page === 'life');
                 this._pick(`tab${i}`, L.tabs[i], t(tab.id), on, () => this._go(tab.page));
             });
@@ -469,6 +476,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             if (this._page === 'bonds') this._renderBonds(L, ctx, t);
             else if (this._page === 'story') this._renderStory(L, ctx, t);
             else if (this._page === 'gear') this._fitEmbed(L);
+            else if (this._page === 'stats') this._renderStats(L, ctx, t);
             else if (this._page === 'info') this._renderInfo(L, ctx, t);
             else {
                 skillSwitchRects(L).forEach((r, i) => {
@@ -790,9 +798,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._tool('hBack', R.back, 'ic_back', () => this._handlers?.onBack());
 
         if (info.troop) this._diamond('badge', info.troop, R.badge);
-        this._skinSprite(this._decorSprite('plate'), SKIN.gold.n, R.plate);
-        const plate = this._text('hPlate', info.title || head.tags[1], R.plateText, 34, K.ink, 'center', true);
-        this._brush(plate);
+        // 沒有真的稱號就不放金牌：將階下面已經寫了，不重複
+        if (info.title) {
+            this._skinSprite(this._decorSprite('plate'), SKIN.gold.n, R.plate);
+            this._brush(this._text('hPlate', info.title, R.plateText, 34, K.ink, 'center', true));
+        }
 
         R.stars.forEach((r, i) => { if (star) this._image(`star${i}`, i < star.stars ? 'star_on' : 'star_off', r); });
         this._outline(this._text('hRank', canStar ? `${head.tags[1]} ›` : head.tags[1], R.rank, 24, K.text, 'left', true), 3);
@@ -908,7 +918,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const sliced = [SKIN.frame, SKIN.gold.n, SKIN.gold.d, SKIN.jade.n, SKIN.jade.d, SKIN.seal.n, SKIN.seal.d,
             SKIN.barTrack, SKIN.barFill, SKIN.mainGlow];
         for (const image of sliced) load(image.path, image);
-        for (const stat of SKIN.stats) load(stat.icon);
+        for (const stat of [...SKIN.stats, SKIN.luck]) load(stat.icon);
         for (const art of SKIN.art) load(art.path);
         for (const path of new Set(Object.values(SKIN.badges))) load(path);
     }
@@ -1047,6 +1057,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             });
         });
         const body = R.body;
+        if (!L.portrait) {
+            this._renderWideInfo(body, ctx, t);
+            this._button('infoOld', null, { label: '', size: 36, kind: 'dark', press: noop });
+            return;
+        }
         if (this._infoSub === 'id') {
             const rows = buildIdentityRows(ctx.general, t);
             const each = body.h / rows.length;
@@ -1059,6 +1074,90 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._renderLineage(body, ctx, t);
         }
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+    }
+
+    /** 橫屏資料頁：同樣四份內容改成兩欄或三欄，一頁看完不用捲 */
+    private _renderWideInfo(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        const W = WIDE_INFO;
+        const col = (body.w - W.gap) / 2;
+        const right = body.x + col + W.gap;
+        const list = (name: string, rows: readonly KeyValue[], x: number, y: number, h: number, split = 0.42): void => {
+            const each = h / Math.max(1, rows.length);
+            rows.forEach((row, i) => this._fact(`${name}${i}`, row, { x, y: y + i * each, w: col, h: each - 8 }, W.label, W.value, split));
+        };
+        if (this._infoSub === 'id') {
+            const rows = buildIdentityRows(ctx.general, t);
+            const each = body.h / Math.max(1, Math.ceil(rows.length / 2));
+            rows.forEach((row, i) => this._fact(`id${i}`, row, { x: i % 2 ? right : body.x, y: body.y + Math.floor(i / 2) * each, w: col, h: each - 10 }, W.label, 40));
+        } else if (this._infoSub === 'apt') {
+            const view = buildAptitudeInfoView(ctx.general, t);
+            const blocks: Array<[string, string, InfoRow[]]> = [['troop', t('apt_head_troop'), view.troops], ['terrain', t('apt_head_terrain'), view.terrain], ['weather', t('apt_head_weather'), view.weather]];
+            const cw = (body.w - 72) / 3;
+            blocks.forEach(([name, title, rows], c) => {
+                const x = body.x + c * (cw + 36);
+                this._text(`${name}Head`, title, { x, y: body.y - 4, w: cw, h: W.headH }, 36, K.gold, 'left', true);
+                rows.forEach((row, i) => this._fact(`${name}${i}`, row, { x, y: body.y + W.headH + i * W.aptStep, w: cw, h: W.aptStep - 2 }, W.small, W.value, 0.6));
+            });
+            const line = { x: body.x, y: body.y + body.h - W.preferH, w: body.w, h: W.preferH };
+            this._panel(line, 12, K.card, K.dim);
+            this._text('prefer0L', `${view.preferred.label}　${view.preferred.value}`, { ...line, x: line.x + 20, w: line.w / 2 - 30 }, W.small, K.text, 'left', true);
+            this._text('prefer1L', `${view.preferredBonus.label}　${view.preferredBonus.value}`, { ...line, x: line.x + line.w / 2 + 10, w: line.w / 2 - 30 }, W.small, K.gold, 'right', true);
+        } else if (this._infoSub === 'career') {
+            const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t, ctx.currentSeasonId);
+            this._text('careerRate', view.winRateText, { x: body.x, y: body.y - 4, w: col, h: 64 }, 52, K.gold, 'left', true);
+            this._bar({ x: body.x, y: body.y + 66, w: col, h: 26 }, view.winRate / 100);
+            this._text('careerLine', view.careerLine, { x: body.x, y: body.y + 100, w: col, h: 50 }, 36, K.text, 'left', true);
+            const tail = [{ label: t('career_season'), value: view.seasonLine }, { label: t('career_milestones'), value: view.milestonesLine }, { label: t('career_retire'), value: view.retireLine }];
+            list('careerTail', tail, body.x, body.y + 160, body.h - 160, 0.34);
+            list('career', view.stats, right, body.y, body.h);
+        } else {
+            this._renderWideLineage(body, ctx, t);
+        }
+    }
+
+    private _renderWideLineage(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
+        const W = WIDE_INFO;
+        if (this._spiritPick && this._spiritPick.generalId === ctx.general.id) {
+            this._wideSpiritPicker(body, t);
+            return;
+        }
+        const view = buildLineageInfoView(ctx.general, t);
+        const R = wideLineageRects(body, view.facts.length, view.genes.length);
+        view.facts.forEach((row, i) => {
+            const value = this._fact(`blood${i}`, row, R.facts[i], W.label, W.value, 0.36);
+            // 父母常是一整句：放不下一行就排兩行，不縮到看不見
+            const long = row.value.length * W.value > R.facts[i].w * 0.64;
+            if (long) this._sized(value, 31, 1.12);
+            value.enableWrapText = long;
+        });
+        this._text('genesHead', t('bl_head_genes'), R.genesHead, 36, K.gold, 'left', true);
+        view.genes.forEach((row, i) => {
+            const empty = row.label === row.value; // 沒有基因資料時兩邊都是「未知」，寫一次就好
+            this._fact(`gene${i}`, empty ? { label: row.label, value: '' } : row, R.genes[i], W.small, W.small, 0.5);
+        });
+        const state = spiritSlotStateOf(ctx.general.id);
+        this._fact('spirit', { label: t('spirit_head'), value: this._spiritStateText(state, t) }, R.spirit, W.small, W.small, 0.5);
+        this._spiritButtons(R.buttons, 12, W.label, state, ctx.general.id, t);
+    }
+
+    private _wideSpiritPicker(body: PickerRect, t: Text): void {
+        const pick = this._spiritPick;
+        if (!pick) return;
+        const W = WIDE_INFO;
+        const view = spiritPickerPage(pick.rows, pick.page);
+        const R = widePickerRects(body, SPIRIT_PICKER_PAGE_SIZE);
+        if (view.rows.length === 0) this._text('spiritPickEmpty', t('spirit_pick_empty'), { ...body, h: W.buttonH }, W.value, K.sub, 'center');
+        view.rows.slice(0, SPIRIT_PICKER_PAGE_SIZE).forEach((row, i) => this._pick(`spiritRow${i}`, R.rows[i], row.label, pick.selected === row.spiritId, () => {
+            pick.selected = row.spiritId;
+            this.refresh();
+        }));
+        const turn = (page: number) => (): void => { pick.page = page; this.refresh(); };
+        const [prev, mid, next, cancel, confirm] = R.foot;
+        this._button('spiritPrev', prev, { label: '‹', size: 44, kind: view.page > 0 ? 'dark' : 'off', press: turn(Math.max(0, view.page - 1)) });
+        this._text('spiritPickPage', `${t(pick.mode === 'insert' ? 'spirit_insert' : 'spirit_replace')}　${view.page + 1} / ${view.pageCount}`, mid, W.small, K.gold, 'center', true);
+        this._button('spiritNext', next, { label: '›', size: 44, kind: view.page < view.pageCount - 1 ? 'dark' : 'off', press: turn(Math.min(view.pageCount - 1, view.page + 1)) });
+        this._button('spiritCancel', cancel, { label: t('spirit_cancel'), size: W.label, kind: 'dark', press: () => { this._spiritPick = null; this.refresh(); } });
+        this._button('spiritConfirm', confirm, { label: t('spirit_confirm'), size: W.label, kind: pick.selected ? 'gold' : 'off', press: () => this._commitSpiritPick(pick) });
     }
 
     /** 血統：EP、血統、父母、覺醒四列，再接五基因，最後是英靈卡槽（PROG-2-12783，節奏見 LINEAGE_PACE） */
@@ -1082,19 +1181,23 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     private _spiritSlots(x: number, y: number, w: number, ctx: GeneralDetailContext, t: Text): void {
         const P = LINEAGE_PACE;
         const state = spiritSlotStateOf(ctx.general.id);
-        const value = !state.occupied ? t('spirit_none') : state.isMain ? t('spirit_main') : t('spirit_on');
-        this._fact('spirit', { label: t('spirit_head'), value }, { x, y, w, h: P.spiritRowH });
-        const plan = spiritSlotActions(state);
-        const shown = plan.actions.filter(({ action }) => SPIRIT_VISIBLE_ACTIONS.includes(action));
-        const gap = 8;
-        const bw = (w - gap * (shown.length - 1)) / shown.length;
-        const by = y + P.spiritRowH + P.spiritRowGap;
+        this._fact('spirit', { label: t('spirit_head'), value: this._spiritStateText(state, t) }, { x, y, w, h: P.spiritRowH });
+        this._spiritButtons({ x, y: y + P.spiritRowH + P.spiritRowGap, w, h: P.buttonH }, 8, 28, state, ctx.general.id, t);
+    }
+
+    private _spiritStateText(state: SpiritSlotState, t: Text): string {
+        return !state.occupied ? t('spirit_none') : state.isMain ? t('spirit_main') : t('spirit_on');
+    }
+
+    private _spiritButtons(r: PickerRect, gap: number, size: number, state: SpiritSlotState, generalId: string, t: Text): void {
+        const shown = spiritSlotActions(state).actions.filter(({ action }) => SPIRIT_VISIBLE_ACTIONS.includes(action));
+        const bw = (r.w - gap * (shown.length - 1)) / shown.length;
         shown.forEach(({ action, enabled }, i) => {
-            this._button(`spirit_${action}`, { x: x + i * (bw + gap), y: by, w: bw, h: P.buttonH }, {
+            this._button(`spirit_${action}`, { ...r, x: r.x + i * (bw + gap), w: bw }, {
                 label: t(SPIRIT_BUTTON_TEXT[action]),
-                size: 28,
+                size,
                 kind: enabled ? 'dark' : 'off',
-                press: () => this._spiritAction(action, ctx.general.id),
+                press: () => this._spiritAction(action, generalId),
             });
         });
     }
@@ -1194,7 +1297,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (view.rumor) {
             this._text('rumorHead', t('rumor'), R.rumorHead, 38, K.gold, 'left', true);
             this._card(R.rumor);
-            this._paragraph('rumor', view.rumor, { x: R.rumor.x + 24, y: R.rumor.y + 12, w: R.rumor.w - 48, h: R.rumor.h - 24 }, 32, K.text, 'left');
+            this._paragraph('rumor', view.rumor, { x: R.rumor.x + 24, y: R.rumor.y + 12, w: R.rumor.w - 48, h: R.rumor.h - 24 }, 32, K.text, 'left', L.portrait ? 1.4 : 1.25);
         }
         this._text('bitsHead', t('bits'), R.bitsHead, 38, K.gold, 'left', true);
         if (view.progress) this._text('progress', view.progress, R.progress, 30, K.sub, 'right');
@@ -1208,7 +1311,12 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._card(r);
             this._text('bioHead', t('bio'), { x: r.x + 24, y: r.y + 8, w: r.w * 0.5, h: 40 }, 32, K.gold, 'left', true);
             this._text('bioMore', t('read'), { x: r.x + r.w - 200, y: r.y + 8, w: 176, h: 40 }, 28, K.gold, 'right');
-            this._paragraph('bio', view.bio, { x: r.x + 24, y: r.y + 50, w: r.w - 48, h: r.h - 60 }, 28, K.text, 'left');
+            // 全文很長，整段塞進來會縮到看不見：只放開頭幾行，點開看全文
+            const size = L.portrait ? 28 : 33;
+            const lead = L.portrait ? 1.4 : 1.3;
+            const box = { x: r.x + 24, y: r.y + 50, w: r.w - 48, h: r.h - 60 };
+            const lines = Math.max(1, Math.floor(box.h / (size * lead)));
+            this._paragraph('bio', clipText(view.bio.replace(/\s+/g, ' '), box.w, size, lines), box, size, K.text, 'left', lead);
             this._hot('bio', r, () => this._open({ kind: 'bio', text: view.bio }));
         } else {
             this._hot('bio', null, noop);
@@ -1281,6 +1389,31 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const empty = moves.length === 0;
         const only = list === 'ultimates' && moves.length === 1;
         if (empty || only) this._paragraph(`${list}Note`, note, R.cells[empty ? 0 : 1], 30, K.sub, 'left');
+    }
+
+    /** 橫拿的能力分頁：六項兩欄，底下一行兵種適性；直拿走 _renderHero */
+    private _renderStats(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: Text): void {
+        const view = buildStats(ctx);
+        const R = statsRects(L);
+        view.stats.forEach((row, i) => {
+            const r = R.stats[i];
+            this._card(r);
+            const { icon, fill } = SKIN.stats[i] ?? SKIN.luck;
+            const size = r.h - 28;
+            this._imagePath(`object${i}`, icon, { x: r.x + 12, y: r.y + 14, w: size, h: size });
+            const x = r.x + size + 28;
+            const w = r.w - size - 48;
+            this._text(`statL${i}`, row.label, { x, y: r.y + 8, w: w * 0.5, h: 60 }, 36, K.text, 'left', true);
+            this._text(`statV${i}`, row.value, { x: x + w * 0.5, y: r.y + 8, w: w * 0.5, h: 60 }, 46, K.gold, 'right', true);
+            const amount = parseFloat(row.value); // 可能帶 *
+            const full = i < STAT_ICONS.length ? BATTLE_CAP_DISPLAY : 100; // 運氣是百分制
+            this._bar({ x, y: r.y + r.h - 34, w, h: 20 }, Number.isFinite(amount) ? Math.min(1, amount / full) : 0, fill);
+            // 運氣沒有小卡
+            this._hot(`stat${i}`, i < STAT_ICONS.length ? r : null, () => this._open({ kind: 'stat', index: i }));
+        });
+        const half = { ...R.troops, w: R.troops.w / 2 - 12 };
+        this._text('troops', view.troopsText ? t('troops_line', view.troopsText) : '', view.capNote ? half : R.troops, 32, K.text, 'left');
+        this._text('statCapNote', view.capNote, { ...half, x: R.troops.x + half.w + 24 }, 30, K.sub, 'right');
     }
 
     private _renderLife(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
@@ -1417,9 +1550,11 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         if (home?.node.isValid) {
             const ui = home.node.getComponent(UITransform)!;
             const s = r.w / (ui.width || r.w);
+            // 橫拿矮：舊內容最上面的留白與「裝備」標題（和分頁鈕重複）捲掉，第一排六格才完整
+            const skip = L.portrait ? 0 : EMBED_TOP_SKIP * s;
             home.node.setScale(s, s, 1);
-            home.node.setPosition(0, 0, 0);
-            height = Math.max(r.h, (ui.height || r.h) * s);
+            home.node.setPosition(0, skip, 0);
+            height = Math.max(r.h, (ui.height || r.h) * s - skip);
         }
         this._embedContent.getComponent(UITransform)!.setContentSize(r.w, height);
         this._embedContent.setPosition(0, r.h / 2, 0);
@@ -1443,17 +1578,26 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 一行：左邊名稱、右邊內容、下面一條細線 */
-    private _fact(name: string, fact: KeyValue, r: PickerRect): void {
-        this._text(`${name}L`, fact.label, { ...r, w: r.w * 0.42 }, 32, K.sub, 'left');
-        this._text(`${name}V`, fact.value, { ...r, x: r.x + r.w * 0.42, w: r.w * 0.58 }, 32, K.text, 'right', true);
+    private _fact(name: string, fact: KeyValue, r: PickerRect, labelSize = 32, valueSize = 32, split = 0.42): Label {
+        // 直橫共用同一個字節點，轉向後字級要跟著換
+        this._sized(this._text(`${name}L`, fact.label, { ...r, w: r.w * split }, labelSize, K.sub, 'left'), labelSize);
+        const value = this._text(`${name}V`, fact.value, { ...r, x: r.x + r.w * split, w: r.w * (1 - split) }, valueSize, K.text, 'right', true);
+        this._sized(value, valueSize);
+        value.enableWrapText = false;
         this._panel({ x: r.x, y: r.y + r.h - 2, w: r.w, h: 2 }, 0, K.dim);
+        return value;
+    }
+
+    private _sized(label: Label, size: number, lead = 1.25): void {
+        label.fontSize = size;
+        label.lineHeight = Math.round(size * lead);
     }
 
     /** 會換行的文字；放不下才縮小 */
-    private _paragraph(name: string, text: string, r: PickerRect, size: number, color: string, align: 'left' | 'center'): void {
+    private _paragraph(name: string, text: string, r: PickerRect, size: number, color: string, align: 'left' | 'center', lead = 1.4): void {
         const label = this._text(name, text, r, size, color, align, false, Label.Overflow.SHRINK);
         label.enableWrapText = true;
-        label.lineHeight = Math.round(size * 1.4);
+        label.lineHeight = Math.round(size * lead);
     }
 
     private _bar(r: PickerRect, ratio: number, fill: string = K.barFill): void {

@@ -17,6 +17,7 @@ import { OutingResult, OutingSession, actorFromGeneral } from '../../core/outing
 import { regionOutcomeOf, type RegionOutcomeView } from '../../core/outing/OutingRegionEvents';
 import { buildOutingStory, harvestOf, type OutingStoryView } from '../../core/outing/OutingStory';
 import type { OutingRewardPlan } from '../../core/outing/OutingRewardPlan';
+import { OUTING_PLACE_KEY, outingPlaceAt } from '../../core/outing/OutingPlaces';
 import { LANE_CHOICES } from '../../core/outing/OutingFork';
 import { tr } from '../world/anim/WorldMapI18n';
 import { OUTING_ATTR_ICON, OUTING_ATTR_TEXT, OUTING_FAMILY_ART, powerAttrOf, routePoints, topAttrOf, type OutingAttrStats } from '../../core/outing/OutingPresentation';
@@ -46,8 +47,6 @@ export interface OutingRosterEntry {
 /** 出巡可得獎勵的圖示（統一領獎同款圖集）：民心、糧草、滿分盲盒；對應 RewardScreen 的 morale→fame、blindbox→chestMedium */
 const OUTING_REWARD_ICONS: readonly MissionIcon[] = ['fame', 'grain', 'chestMedium'];
 
-const PLACES = ['徐州', '洛陽', '成都', '江東', '許昌', '襄陽'];
-
 /** 天氣只換氣氛文字，不影響成功率與獎勵 */
 const WEATHERS = ['clear', 'breeze', 'drizzle', 'fog', 'snow'] as const;
 type Weather = typeof WEATHERS[number];
@@ -64,6 +63,10 @@ function t(key: string, fallback: string, ...args: Array<string | number>): stri
     let s = tr(key, fallback);
     args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
     return s;
+}
+
+function placeName(place: string): string {
+    return tr(OUTING_PLACE_KEY[place] ?? '', place);
 }
 
 function familyName(f: 'H' | 'M'): string {
@@ -249,12 +252,14 @@ export class OutingFlow {
                 (task.easy ? t('ui.outing.board.easy', '【輕鬆】') : '')
                     + (this._taskBoxClaimed(task) ? t('ui.outing.board.box_claimed', '【盲盒已領】') : ''),
                 familyName(task.family),
-                distanceName(task.distance)),
+                distanceName(task.distance),
+                // 翻譯有第 4 個佔位（自薦）；自薦名單已寫在第二行，這裡給空字串
+                ''),
             sub: t('ui.outing.board.route', '路程 {0} 點', routePoints(task.distance))
                 + (task.volunteers.length ? '　' + t('ui.outing.board.volunteers', '★ {0}', task.volunteers.join('、')) : ''),
             thumb: OUTING_FAMILY_ART[task.family],
             rewards: OUTING_REWARD_ICONS,
-            onClick: () => this._showPick(task, PLACES[i % PLACES.length]),
+            onClick: () => this._showPick(task, outingPlaceAt(i, this._seasonSeed)),
         })).concat([{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]));
     }
 
@@ -275,7 +280,7 @@ export class OutingFlow {
             return t('ui.outing.pick.reason', '{0}最高（{1}）', t(OUTING_ATTR_TEXT[top.key].key, OUTING_ATTR_TEXT[top.key].zh), top.value);
         })() : '';
         this._panel.show(t('ui.outing.pick.title', '{0}・派誰去？', familyName(task.family)),
-            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', place, rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : '')
+            t('ui.outing.pick.body', '目的地：{0}\n小米推薦：{1}（只是建議，派誰你決定）', placeName(place), rec) + (reason ? `\n${t('ui.outing.pick.reason_line', '推薦理由：{0}', reason)}` : '')
                 + (this._taskBoxClaimed(task) ? `\n${t('ui.outing.pick.box_claimed', '本季這趟任務的盲盒已經領過，這次出發不會再拿到。')}` : ''),
             ordered.map((n): OutingPanelButton => {
                 const r = this._roster.find(x => x.name === n);
@@ -345,9 +350,10 @@ export class OutingFlow {
         };
         const title = c.titleKey ? t(c.titleKey, c.title) : c.title;
         const shown = this._outcome
-            ? `${t('ui.outing.region.result', '結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason))}\n\n${body}`
+            // 上一段的結果要跟本段內容分開，標明「上一段」
+            ? `${t('ui.outing.region.prev_result', '上一段結果：{0}・{1}', t(this._outcome.dirKey, this._outcome.dir), t(this._outcome.reasonKey, this._outcome.reason))}\n──────────\n${body}`
             : body;
-        this._panel.show(t('ui.outing.card.title', '{0}・{1}', place, `${stage}・${title}`), shown, buttons, view);
+        this._panel.show(t('ui.outing.card.title', '{0}・{1}', placeName(place), `${stage}・${title}`), shown, buttons, view);
     }
 
     /** 最近一段的地區結果（一般卡回 null） */
@@ -360,7 +366,7 @@ export class OutingFlow {
     private _showLane(session: OutingSession, place: string): void {
         this._last = () => this._showLane(session, place);
         const body = t('ui.outing.lane.body', '第 {0}／共 {1} 段結束，下一段會遇上哪一類事件？只影響下一段。', session.stageIndex, session.totalStages);
-        this._panel.show(t('ui.outing.lane.title', '{0}・岔路', place), body, LANE_CHOICES.map(l => ({
+        this._panel.show(t('ui.outing.lane.title', '{0}・岔路', placeName(place)), body, LANE_CHOICES.map(l => ({
             label: l === 'steady'
                 ? t('ui.outing.lane.steady', '穩行：日常事件')
                 : t('ui.outing.lane.wild', '險行：伏筆事件'),

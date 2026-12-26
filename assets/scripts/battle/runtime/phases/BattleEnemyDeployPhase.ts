@@ -118,7 +118,7 @@ export function unguardedEnemyLanes(units: Iterable<{ faction: Faction; lane: nu
 /** 教學戰空路提示。路線以 1 起算。 */
 export function tutorialUnguardedLaneHintLine(lanes: readonly number[], tr: BattleLabelTranslate = identityTranslate): string {
   const names = laneNamesOf(lanes, tr);
-  return tr('battle.tutorial.unguarded', '{0}沒人守，敵軍正逼近主將！派兵到這一路攔截', names);
+  return tr('battle.tutorial.unguarded', '快派兵堵住{0}，主將要緊張了！', names);
 }
 
 /** 路線名單（1 起算，由小到大，以翻譯的分隔字串連接） */
@@ -129,7 +129,7 @@ function laneNamesOf(lanes: readonly number[], tr: BattleLabelTranslate): string
 /** 教學戰敵軍出兵提示。路線以 1 起算，由小到大列出。 */
 export function tutorialEnemyLaneHintLine(lanes: readonly number[], tr: BattleLabelTranslate = identityTranslate): string {
   const names = laneNamesOf(lanes, tr);
-  return tr('battle.tutorial.enemy_lane', '敵軍從{0}來襲！部隊只打同一路正面的敵人，派剋制的兵種到同一路迎擊', names);
+  return tr('battle.tutorial.enemy_lane', '{0}有敵軍！派兵到同一路擋住他。', names);
 }
 
 /**

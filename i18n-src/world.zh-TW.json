@@ -11,5 +11,18 @@
   "world.map.card.exiledLine": "流亡君主駐此：{0}",
   "world.map.card.hist.when": "{0}{1}",
   "world.map.card.hist.pair": "{0}→{1}",
-  "world.map.card.ev.line": "{0}：{1}"
+  "world.map.card.ev.line": "{0}：{1}",
+  "event_show.date": "第 {year} 年・{season}",
+  "event_show.title": "{city}・{kind}",
+  "event_show.hint": "點一下繼續",
+  "event_show.stamp.taken": "易主",
+  "event_show.stamp.win": "得勝",
+  "event_show.stamp.lose": "退兵",
+  "event_show.stamp.alliance": "結盟",
+  "event_show.stamp.truce": "議和",
+  "event_show.stamp.marriage": "結親",
+  "event_show.stamp.raided": "遭掠",
+  "event_show.stamp.repelled": "擊退",
+  "season_show.parade.price_surge": "{city}的{goods}漲價了",
+  "season_show.parade.price_surge_plain": "{city}物價上漲"
 }

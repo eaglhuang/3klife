@@ -16,11 +16,23 @@ export function createGeneralDetailInfoSuite(): TestSuite {
 
     suite.test('身分：查不到的項目整列不顯示，不露未知與內部代碼', () => {
         const rows = buildIdentityRows(cfg(), t);
-        assert.equals(1, rows.length);
+        assert.equals('姓名 官職', rows.map((r) => r.label).join(' '));
         assert.equals('姓名', rows[0].label);
         assert.equals('關羽', rows[0].value);
         assert.isTrue(!rows.some((r) => r.value === '未知' || r.value.includes('guan-yu')), '不可露未知或內部編號');
         assert.isTrue(!hasUndefined(rows.map((r) => r.value)), '不可有 undefined');
+    });
+
+    suite.test('身分：稱號只是自己的名字或沒填，官職寫未任官；真的稱號照舊', () => {
+        const office = (title?: string) => buildIdentityRows(cfg({ title }), t).find((r) => r.label === '官職')?.value;
+        assert.equals('未任官', office('【關羽】'));
+        assert.equals('未任官', office());
+        assert.equals('【美髯公】', office('【美髯公】'));
+    });
+
+    suite.test('生涯：沒打過仗不評退役等級，打過才有', () => {
+        assert.equals('未知', buildCareerView(null, t, 'S1').retireLine);
+        assert.equals('N', buildCareerView({ wins: 1, losses: 0 }, t, 'S1').retireLine);
     });
 
     suite.test('身分：陣營代碼顯示中文，模板與來源不列出', () => {

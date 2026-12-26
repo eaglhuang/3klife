@@ -1,0 +1,26 @@
+{
+  "task": "mirror-infusion-1226e",
+  "requests": [
+    {
+      "key": "ui.general.ultimate.result.infuse.badge",
+      "zhTW": "英靈強化",
+      "screen": "bloodline-mirror-ascension",
+      "maxWidth": 6,
+      "note": "重複名將灌注英靈卡後的結果頁，左上徽章。"
+    },
+    {
+      "key": "ui.general.ultimate.result.infuse.subtitle",
+      "zhTW": "重複取得的名將，已用來強化英靈卡",
+      "screen": "bloodline-mirror-ascension",
+      "maxWidth": 20,
+      "note": "同一頁的副標。"
+    },
+    {
+      "key": "ui.general.ultimate.result.infuse.reach",
+      "zhTW": "血脈、英靈、虎符的變化",
+      "screen": "bloodline-mirror-ascension",
+      "maxWidth": 14,
+      "note": "同一頁的說明列，下面三行是前後數值。"
+    }
+  ]
+}

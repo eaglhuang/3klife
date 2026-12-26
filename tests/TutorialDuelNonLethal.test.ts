@@ -16,6 +16,8 @@ function general(id: string, faction: Faction, hp: number, str: number): General
 
 function battle(tutorial: boolean, playerStr: number, enemyStr: number, enemyHp = 900): BattleController {
     services().initialize();
+    // 亂數來源留在 services 單例上，別的測試檔設過的值會讓單挑閃避／暴擊；每場固定回中間值
+    services().session.setRandomSource(() => 0.5);
     const ctrl = new BattleController();
     ctrl.initBattle(general('p', Faction.Player, 1500, playerStr), general('e', Faction.Enemy, enemyHp, enemyStr));
     ctrl.tutorialBattle = tutorial;

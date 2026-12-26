@@ -1,0 +1,113 @@
+{
+  "version": "2.0",
+  "note": "完整版 27 種工作共 81 個（每種 great/ok/flop 各 1），已修正樣本 3 則「普通」並加入逗號節奏與上班族共鳴。",
+  "items": [
+    { "id": "wk_smi_1", "job": "打鐵", "grade": "great", "title": "一錘定音", "summary": "主管剛巡到爐邊，剛好一錘打出漂亮火花，準時收工。", "props": ["鐵錘", "鐵錠"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_smi_2", "job": "打鐵", "grade": "ok", "title": "風箱拉到出神", "summary": "拉了一下午風箱順便發呆，幸好鐵條沒燒軟，剛剛好過關。", "props": ["風箱", "鐵鉗"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_smi_3", "job": "打鐵", "grade": "flop", "title": "差點敲到鞋", "summary": "偷懶打個呵欠一錘歪掉，把鐵砧震得嗡嗡響，當場嚇醒。", "props": ["鐵錘", "鐵砧"], "motion": "退後", "mood": "害羞" },
+
+    { "id": "wk_hrb_1", "job": "藥鋪抓藥", "grade": "great", "title": "一抓就準", "summary": "連稱五帖藥分毫不差，掌櫃瞄了一眼秤星，直接點頭誇好。", "props": ["藥秤", "藥包"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_hrb_2", "job": "藥鋪抓藥", "grade": "ok", "title": "甘草多放一片", "summary": "怕客人嫌苦多塞半片甘草，沒人發現，安穩包完今日藥單。", "props": ["藥斗", "紙包"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_hrb_3", "job": "藥鋪抓藥", "grade": "flop", "title": "打噴嚏吹飛", "summary": "剛稱好的藥粉一陣噴嚏全散，只好默默蹲在櫃台邊重掃。", "props": ["藥秤", "掃帚"], "motion": "壓低", "mood": "難過" },
+
+    { "id": "wk_cli_1", "job": "醫館坐診", "grade": "great", "title": "一針見效", "summary": "病人進門皺著眉，出來竟笑著道謝，旁邊學徒看得滿眼佩服。", "props": ["脈枕", "藥方"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_cli_2", "job": "醫館坐診", "grade": "ok", "title": "多喝溫水", "summary": "看了半天都是熬夜累出來的，寫完囑咐順手也勸自己早睡。", "props": ["毛筆", "藥方"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_cli_3", "job": "醫館坐診", "grade": "flop", "title": "看錯舌苔色", "summary": "差點把吃桑椹染紫的舌頭當急症，問清楚後自己先臉紅。", "props": ["脈枕", "竹簡"], "motion": "退後", "mood": "害羞" },
+
+    { "id": "wk_tav_1", "job": "酒樓", "grade": "great", "title": "連上六桌不灑", "summary": "晚市人擠人卻身手俐落，客人連連拍桌叫好，打賞也拿穩了。", "props": ["托盤", "酒壺"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_tav_2", "job": "酒樓", "grade": "ok", "title": "擦桌順便聽卦", "summary": "抹布來回擦同一張桌面，其實耳朵全在聽隔壁桌的八卦。", "props": ["布巾", "酒杯"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_tav_3", "job": "酒樓", "grade": "flop", "title": "收攤前來十桌", "summary": "剛想把板凳搬上桌歇息，門口忽然湧進一整隊口渴的商客。", "props": ["托盤", "帳簿"], "motion": "壓低", "mood": "生氣" },
+
+    { "id": "wk_tea2_1", "job": "茶館", "grade": "great", "title": "茶香滿堂", "summary": "水溫火候拿捏得剛剛好，老茶客啜了一口，直接包了整壺。", "props": ["茶壺", "茶杯"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_tea2_2", "job": "茶館", "grade": "ok", "title": "續水跑到腿軟", "summary": "茶葉沒怎麼添，倒是提著大水壺繞堂走了十幾圈。", "props": ["水壺", "茶盤"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_tea2_3", "job": "茶館", "grade": "flop", "title": "蓋子沒扣緊", "summary": "倒茶太帥氣手腕一甩，壺蓋滑進客人碗裡，濺起一圈水花。", "props": ["茶壺", "布巾"], "motion": "鞠躬", "mood": "害羞" },
+
+    { "id": "wk_gro_1", "job": "雜貨鋪", "grade": "great", "title": "清掉陳年貨", "summary": "順口幫客人湊出一套家用小物，連角落積灰的木梳都賣掉了。", "props": ["算盤", "布包"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_gro_2", "job": "雜貨鋪", "grade": "ok", "title": "對帳差一文", "summary": "撥算盤撥了兩遍都少一文錢，最後發現原來滾在桌縫裡。", "props": ["算盤", "銅錢"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_gro_3", "job": "雜貨鋪", "grade": "flop", "title": "被殺價到懷疑", "summary": "客人從進門喊價喊到天黑，嘴皮磨破還倒貼了一把細麻繩。", "props": ["帳簿", "麻繩"], "motion": "退後", "mood": "難過" },
+
+    { "id": "wk_fer_1", "job": "渡口撐船", "grade": "great", "title": "平穩靠岸", "summary": "逆風過江卻把船撐得像走平地，船上婦人連連稱讚穩當。", "props": ["竹篙", "木漿"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_fer_2", "job": "渡口撐船", "grade": "ok", "title": "等最後一位客", "summary": "剛解開纜繩準備離岸，遠處就傳來奔跑喊等等的聲音。", "props": ["竹篙", "草帽"], "motion": "轉身", "mood": "普通" },
+    { "id": "wk_fer_3", "job": "渡口撐船", "grade": "flop", "title": "篙卡河底泥", "summary": "使勁一撐結果竹篙黏在泥裡，差點人先飛出去，船還留原地。", "props": ["竹篙", "纜繩"], "motion": "左右晃", "mood": "害羞" },
+
+    { "id": "wk_tea_1", "job": "書院教書", "grade": "great", "title": "全班都點頭", "summary": "隨手舉個買菜例子，結果整堂學子瞬間聽懂，齊聲點頭。", "props": ["竹簡", "木尺"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_tea_2", "job": "書院教書", "grade": "ok", "title": "敲鐘剛說到這", "summary": "講到一半眼看下課鐘快響，趕緊加快語速順利壓線收尾。", "props": ["竹簡", "銅鐘"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_tea_3", "job": "書院教書", "grade": "flop", "title": "拿錯課卷", "summary": "翻開講義講得慷慨激昂，才發現拿到昨天已經教過的那卷。", "props": ["書簡", "毛筆"], "motion": "壓低", "mood": "害羞" },
+
+    { "id": "wk_cpy_1", "job": "書坊抄書", "grade": "great", "title": "字跡像雕版", "summary": "整整十頁抄得工整如印刷，掌櫃看了直點頭，還多給一份紙墨。", "props": ["毛筆", "宣紙"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_cpy_2", "job": "書坊抄書", "grade": "ok", "title": "吹墨吹到頭暈", "summary": "趕在下班前把最後一行寫完，對著紙面猛吹半天總算乾了。", "props": ["毛筆", "硯台"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_cpy_3", "job": "書坊抄書", "grade": "flop", "title": "漏抄一整行", "summary": "滿心歡喜收筆準備交差，一對原稿才發現中間跳了整整一行。", "props": ["宣紙", "墨條"], "motion": "壓低", "mood": "難過" },
+
+    { "id": "wk_yme_1", "job": "衙門文書", "grade": "great", "title": "卷宗一秒找到", "summary": "上頭臨時要三年前的舊檔，居然一眼抽中，全堂頓時安靜。", "props": ["卷宗", "印章"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_yme_2", "job": "衙門文書", "grade": "ok", "title": "蓋章蓋到手軟", "summary": "公文一疊疊遞過來，只顧著抬手落印，腦袋早已進入放空模式。", "props": ["印章", "印泥"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_yme_3", "job": "衙門文書", "grade": "flop", "title": "臨下班派急件", "summary": "硯台都洗乾淨準備回家了，上頭突然抱來一摞說今日要看完。", "props": ["卷宗", "毛筆"], "motion": "壓低", "mood": "生氣" },
+
+    { "id": "wk_mil_1", "job": "軍營教頭", "grade": "great", "title": "操練整齊劃一", "summary": "原本散漫的新兵竟踢出齊刷刷的步子，校場外頭連聲叫好。", "props": ["木槍", "號旗"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_mil_2", "job": "軍營教頭", "grade": "ok", "title": "喊到嗓子發啞", "summary": "口令喊了一上午，新兵是學會了，自己的喉嚨也快下班了。", "props": ["木棍", "水壺"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_mil_3", "job": "軍營教頭", "grade": "flop", "title": "示範踩到石子", "summary": "想擺個威風起手式壓壓場子，腳下一滑差點原地演一場劈叉。", "props": ["木槍", "木盾"], "motion": "退後", "mood": "害羞" },
+
+    { "id": "wk_esc_1", "job": "鏢局走鏢", "grade": "great", "title": "平安提前送到", "summary": "避開泥路搶在大雨前抵達，東家爽快點貨，滿臉都是放心。", "props": ["鏢旗", "木箱"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_esc_2", "job": "鏢局走鏢", "grade": "ok", "title": "一路吃風啃餅", "summary": "沒遇見半個毛賊算運氣好，倒是乾糧硬得差點跟石頭差不多。", "props": ["包袱", "水囊"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_esc_3", "job": "鏢局走鏢", "grade": "flop", "title": "馬車輪軸卡住", "summary": "還沒走出城郊就斷了輪銷，一群人頂著太陽在路邊滿頭找木楔。", "props": ["繩索", "木箱"], "motion": "壓低", "mood": "難過" },
+
+    { "id": "wk_stb_1", "job": "馬廄養馬", "grade": "great", "title": "烈馬乖乖低頭", "summary": "原本最愛甩尾的駿馬，被梳了幾下鬃毛後，竟安靜蹭了蹭肩。", "props": ["馬刷", "草料"], "motion": "靠近", "mood": "開心" },
+    { "id": "wk_stb_2", "job": "馬廄養馬", "grade": "ok", "title": "乾草鏟到忘我", "summary": "馬匹吃得香甜，自己衣服上也沾滿草屑，活像一隻移動草垛。", "props": ["草叉", "木桶"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_stb_3", "job": "馬廄養馬", "grade": "flop", "title": "被馬噴一臉沫", "summary": "剛想靠近誇牠今天毛色亮，牠一個響鼻直接回禮，滿臉清涼。", "props": ["馬刷", "布巾"], "motion": "退後", "mood": "生氣" },
+
+    { "id": "wk_frm_1", "job": "農田", "grade": "great", "title": "收成超乎預期", "summary": "穀穗沉甸甸壓彎了腰，趕在變天前收完，連老農都笑開了花。", "props": ["鐮刀", "穀筐"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_frm_2", "job": "農田", "grade": "ok", "title": "除草腰有點酸", "summary": "蹲在田埂拔了半天雜草，站起來那一刻，眼前冒出幾顆小金星。", "props": ["鋤頭", "草帽"], "motion": "壓低", "mood": "普通" },
+    { "id": "wk_frm_3", "job": "農田", "grade": "flop", "title": "誤拔兩棵菜苗", "summary": "太認真清理雜草一時眼花，回頭才發現把最壯的嫩苗也薅了。", "props": ["鋤頭", "竹籃"], "motion": "退後", "mood": "難過" },
+
+    { "id": "wk_tai_1", "job": "裁縫", "grade": "great", "title": "針腳密得像水", "summary": "新縫的長衫一試就合身，客人原地轉了兩圈，滿意得不想脫下。", "props": ["裁尺", "針線"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_tai_2", "job": "裁縫", "grade": "ok", "title": "穿線穿了十回", "summary": "手藝明明不差，偏偏那根細線跟針眼鬧脾氣，怎麼都不肯對準。", "props": ["繡針", "線軸"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_tai_3", "job": "裁縫", "grade": "flop", "title": "兩邊袖子不等", "summary": "趕著交件沒再量第二次，成品攤開才驚覺左袖活生生短了一截。", "props": ["剪刀", "布匹"], "motion": "壓低", "mood": "害羞" },
+
+    { "id": "wk_crp_1", "job": "木匠", "grade": "great", "title": "榫卯嚴絲合縫", "summary": "不用一顆釘子就扣得牢牢的，輕拍一下木面，聲音清脆又紮實。", "props": ["墨斗", "木刨"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_crp_2", "job": "木匠", "grade": "ok", "title": "刨花捲滿袖口", "summary": "板子磨平了，桌面也乾淨了，只有衣領裡偷偷藏著幾捲木屑。", "props": ["木刨", "木板"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_crp_3", "job": "木匠", "grade": "flop", "title": "凳子少一截平", "summary": "興沖沖放上地一坐，整張凳子左右搖晃，只好當成搖搖椅重修。", "props": ["木鋸", "木錘"], "motion": "退後", "mood": "難過" },
+
+    { "id": "wk_opr_1", "job": "戲班", "grade": "great", "title": "台下滿堂喝采", "summary": "一個乾淨俐落的轉身壓住全場，掌聲久久不停，連班主都在笑。", "props": ["摺扇", "木牌"], "motion": "轉身", "mood": "開心" },
+    { "id": "wk_opr_2", "job": "戲班", "grade": "ok", "title": "候場偷啃點心", "summary": "還沒輪到上場先墊墊肚子，就怕鑼鼓一響，嘴角還沾著芝麻粒。", "props": ["戲服", "布巾"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_opr_3", "job": "戲班", "grade": "flop", "title": "忘詞原地轉圈", "summary": "眼神剛瞄見台下熟人就一愣，愣是繞著舞台多走了兩圈才接上。", "props": ["摺扇", "醒木"], "motion": "左右晃", "mood": "害羞" },
+
+    { "id": "wk_sty_1", "job": "說書", "grade": "great", "title": "全館屏息等下", "summary": "醒木一拍卡在最精彩處，滿堂聽客瞪大眼睛，硬是不肯先起身。", "props": ["醒木", "摺扇"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_sty_2", "job": "說書", "grade": "ok", "title": "喝水拖延十息", "summary": "中間差點想不起來人名，趕緊端茶慢喝一口，裝作高深莫測。", "props": ["茶杯", "摺扇"], "motion": "轉身", "mood": "普通" },
+    { "id": "wk_sty_3", "job": "說書", "grade": "flop", "title": "提前劇透結局", "summary": "說得太投入嘴一快，開頭就把壓軸轉折全漏光，台下瞬間鴉雀。", "props": ["醒木", "手稿"], "motion": "壓低", "mood": "害羞" },
+
+    { "id": "wk_pwn_1", "job": "當鋪估價", "grade": "great", "title": "一眼識出真品", "summary": "從一堆灰撲撲的舊物裡挑出好玉，掌櫃默默豎起拇指，服氣了。", "props": ["放大鏡", "算盤"], "motion": "靠近", "mood": "開心" },
+    { "id": "wk_pwn_2", "job": "當鋪估價", "grade": "ok", "title": "跟客人拉鋸戰", "summary": "他嫌壓價太狠，我嫌貨色太舊，來回客氣了半小時才總算成交。", "props": ["當票", "毛筆"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_pwn_3", "job": "當鋪估價", "grade": "flop", "title": "看走眼收銅盆", "summary": "興高采烈收下一隻包金舊盆，擦了半天掉色，才發現是塗黃泥。", "props": ["銅盆", "布巾"], "motion": "退後", "mood": "難過" },
+
+    { "id": "wk_kit_1", "job": "客棧後廚", "grade": "great", "title": "準點出菜", "summary": "午市爆滿硬是一鍋接一鍋出菜，掌櫃在門口看著，不住點頭。", "props": ["鐵鍋", "湯勺"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_kit_2", "job": "客棧後廚", "grade": "ok", "title": "切菜切到節拍", "summary": "剁完三大盆配菜忽然覺得很療癒，差點忘了鍋裡還溫著高湯。", "props": ["菜刀", "木盆"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_kit_3", "job": "客棧後廚", "grade": "flop", "title": "鹽糖拿反了", "summary": "趕著上菜手忙腳亂抓錯罐子，整鍋熱湯喝起來竟有點甜滋滋。", "props": ["湯勺", "陶罐"], "motion": "轉身", "mood": "難過" },
+
+    { "id": "wk_grd_1", "job": "守城", "grade": "great", "title": "徹夜無懈可擊", "summary": "巡檢官半夜突擊查崗，看見旗明燈亮站姿筆挺，滿意記了一功。", "props": ["長槍", "燈籠"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_grd_2", "job": "守城", "grade": "ok", "title": "數星星熬天亮", "summary": "城樓風大蚊子又多，幸好同事還算健談，硬是撐到換班鐘響。", "props": ["長槍", "木盾"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_grd_3", "job": "守城", "grade": "flop", "title": "打盹盔歪半邊", "summary": "倚著垛口眯了一小會兒，被換班隊友拍醒時，頭盔還歪遮左眼。", "props": ["頭盔", "長槍"], "motion": "跳", "mood": "害羞" },
+
+    { "id": "wk_crt_1", "job": "上朝批公文", "grade": "great", "title": "條理分明獲讚", "summary": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑准奏。", "props": ["奏簡", "朱筆"], "motion": "鞠躬", "mood": "開心" },
+    { "id": "wk_crt_2", "job": "上朝批公文", "grade": "ok", "title": "字體越來越歪", "summary": "第一份寫得像碑帖，最後一份卻開始放飛，只求自己還認得。", "props": ["毛筆", "奏簡"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_crt_3", "job": "上朝批公文", "grade": "flop", "title": "同句寫了兩遍", "summary": "會議太長差點睡著，批註寫完重看，居然把准字重複畫了一對。", "props": ["朱筆", "硯台"], "motion": "壓低", "mood": "害羞" },
+
+    { "id": "wk_qin_1", "job": "府中教琴", "grade": "great", "title": "一曲流暢清越", "summary": "學子原本指法僵硬，照著點撥彈了一回，滿屋竟響起清亮琴音。", "props": ["古琴", "琴譜"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_qin_2", "job": "府中教琴", "grade": "ok", "title": "反覆叮嚀坐姿", "summary": "一整堂課沒教新曲子，光顧著微笑提醒別把肩膀聳到耳朵邊。", "props": ["琴譜", "木尺"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_qin_3", "job": "府中教琴", "grade": "flop", "title": "調音崩斷一弦", "summary": "想趁開課前露一手利落調弦，結果用力過頭，啪的一聲彈臉上。", "props": ["古琴", "琴軫"], "motion": "退後", "mood": "害羞" },
+
+    { "id": "wk_clt_1", "job": "布莊掌事", "grade": "great", "title": "配色大獲好評", "summary": "幫貴客搭出素雅又顯氣色的布料，回頭客連隔壁鄰居都帶上門。", "props": ["布匹", "裁尺"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_clt_2", "job": "布莊掌事", "grade": "ok", "title": "折布折出強迫", "summary": "原本只是理兩疊棉布，回過神時，整面貨架竟排成彩虹漸層。", "props": ["布匹", "帳簿"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_clt_3", "job": "布莊掌事", "grade": "flop", "title": "算錯呎數賠笑", "summary": "太自信沒復量就下剪刀，結果短了半尺，只好紅著臉賠禮換整匹。", "props": ["剪刀", "算盤"], "motion": "鞠躬", "mood": "難過" },
+
+    { "id": "wk_ast_1", "job": "觀星卜卦", "grade": "great", "title": "天候說得超準", "summary": "隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。", "props": ["星盤", "龜甲"], "motion": "點頭", "mood": "開心" },
+    { "id": "wk_ast_2", "job": "觀星卜卦", "grade": "ok", "title": "答案模稜兩可", "summary": "說好是謹慎吉、說壞是小心凶，客人聽完一臉若有所思離去。", "props": ["籤筒", "竹簡"], "motion": "左右晃", "mood": "普通" },
+    { "id": "wk_ast_3", "job": "觀星卜卦", "grade": "flop", "title": "滿天烏雲看不見", "summary": "架好儀器等了一整晚想看星象，抬頭只有厚厚雲層默默回瞪。", "props": ["星盤", "燈籠"], "motion": "壓低", "mood": "難過" },
+
+    { "id": "wk_lib_1", "job": "整理藏書", "grade": "great", "title": "翻出失傳舊本", "summary": "分類排書時摸到暗格裡的手抄冊，連館長看了都驚喜得合不攏嘴。", "props": ["竹簡", "雞毛撢"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_lib_2", "job": "整理藏書", "grade": "ok", "title": "整理順便看書", "summary": "本來打算一下午清完兩排，結果翻到一本有趣遊記，只排完半排。", "props": ["書卷", "木籤"], "motion": "靠近", "mood": "普通" },
+    { "id": "wk_lib_3", "job": "整理藏書", "grade": "flop", "title": "整疊竹簡骨牌", "summary": "抽出最底下一卷的瞬間，整排書架齊刷刷倒下，安靜裡震天響。", "props": ["竹簡", "木盒"], "motion": "退後", "mood": "難過" },
+
+    { "id": "wk_hnt_1", "job": "山林打獵", "grade": "great", "title": "一箭雙收滿載", "summary": "趁晨霧未散準確出手，帶回豐盛山貨，傍晚全營都在期待加菜。", "props": ["長弓", "箭壺"], "motion": "跳", "mood": "開心" },
+    { "id": "wk_hnt_2", "job": "山林打獵", "grade": "ok", "title": "採回滿滿蘑菇", "summary": "獵物沒遇上幾隻，倒是順路摘了一整籃鮮菇，也算沒空手而歸。", "props": ["竹籃", "短刀"], "motion": "點頭", "mood": "普通" },
+    { "id": "wk_hnt_3", "job": "山林打獵", "grade": "flop", "title": "踩斷枯枝嚇跑", "summary": "屏息潛行了足足半里地，最後一步清脆咔嚓，山雞飛得連影都沒。", "props": ["長弓", "草帽"], "motion": "壓低", "mood": "生氣" }
+  ]
+}

@@ -84,7 +84,7 @@ export class FakeMissionHost implements MissionHostPort {
     public visibleDifficulties(): MissionDifficulty[] { return ['EASY', 'NORMAL', 'ELITE', 'ADVANCED', 'HELL'].slice(0, Math.max(1, this.tier)) as MissionDifficulty[]; }
     public fame(): number { return this.fameNow; }
     public generals(): MissionGeneralFacts[] { return this.roster.map(g => ({ ...g, block: g.block.slice() })); }
-    public volunteerIdsFor(_def: MissionDef): ReadonlySet<string> { return this.volunteers; }
+    public eagerGeneralIds(): ReadonlySet<string> { return this.volunteers; }
     public stock(): MissionStock { return { ...this.stockNow }; }
     public spend(c: MissionStock): boolean {
         if (this.stockNow.grain < c.grain || this.stockNow.gold < c.gold || this.stockNow.silver < c.silver || this.stockNow.troops < c.troops) return false;

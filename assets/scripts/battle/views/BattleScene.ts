@@ -499,7 +499,7 @@ export class BattleScene extends Component {
       if (canvas) {
         BattlePhoneHud.mount(canvas, {
           featRows: () => this.battleUIBridge?.featRows ?? [],
-          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
           commander: () => {
@@ -508,7 +508,7 @@ export class BattleScene extends Component {
           },
           enemyCommander: () => {
             const general = this.ctrl?.state.enemyGeneral;
-            return general ? { generalId: general.id, name: general.name } : null;
+            return general ? { generalId: general.id, name: general.name, hpRatio: general.maxHp > 0 ? general.currentHp / general.maxHp : 0 } : null;
           },
           ultimateHelp: () => {
             const general = this.ctrl?.state.playerGeneral;
@@ -760,6 +760,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       this._releaseStartupGate();
+      this.battleUIBridge?.openDeputyAutoCast();
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
       await this._signalCaptureReadyIfNeeded();
@@ -1164,6 +1165,13 @@ export class BattleScene extends Component {
       background: () => this.sceneBackground,
       acting: () => c.isAdvancingTurn || c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
       dragging: () => this._deployPanelRuntime?.dragging === true,
+      field: () => {
+        const state = this.ctrl?.state;
+        if (!state) return null;
+        const units: Array<{ lane: number; depth: number; own: boolean }> = [];
+        state.units.forEach((u) => { if (u.currentHp > 0) units.push({ lane: u.lane, depth: u.depth, own: u.faction === Faction.Player }); });
+        return { turn: services().battle.getSnapshot().turn, units };
+      },
       cancelDrag: () => this._deployPanelRuntime?.cancelDrag?.(),
       hover: (x, y) => this.boardRenderer?.setDeployHoverCell(this._raycastBoardCell(x, y)),
       restore: () => applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground),

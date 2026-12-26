@@ -1418,7 +1418,7 @@
     "alias": [],
     "faction": "shu",
     "templateId": "GEN_SHU_ZHAO_YUN",
-    "title": "【常山趙子】",
+    "title": "【常山趙子龍】",
     "gender": "男",
     "age": 25,
     "hp": 1722,
@@ -4209,7 +4209,7 @@
     "awakeningTitle": "待覺醒",
     "genes": [],
     "historicalAnecdote": "于禁（—221年），字文則，泰山鉅平縣（今中國山東省泰安市寧陽縣磁窯鎮）人，東漢末曹魏左將軍，五子良將之一。以堅毅穩重著稱，但對待部下嚴厲，殺舊友昌豨以奉公。早年攻呂布、征黃巾、禦張繡、破袁術、拒袁紹，戰功赫赫。淯水之難，唯有于禁能安定局面，讓曹軍重整旗鼓，曹操稱贊「將軍在亂討暴，整兵堅壘，有不可動之節，雖古之名將，何以加之！」\n",
-    "bloodlineRumor": "舊營中總有人說，于家祖上修過河堤，所以於禁看水勢比看人心還準。可也因此最怕大水，因為他比誰都明白，一旦決口，紀律會先被沖散。",
+    "bloodlineRumor": "舊營中總有人說，于家祖上修過河堤，所以于禁看水勢比看人心還準。可也因此最怕大水，因為他比誰都明白，一旦決口，紀律會先被沖散。",
     "crestHint": "于禁命紋線索已建檔，仍待正式美術與世界觀校描。",
     "crestState": "rumored",
     "storyStripCells": [
@@ -16605,11 +16605,11 @@
   },
   {
     "id": "zhao-fan",
-    "name": "趙范",
+    "name": "趙範",
     "alias": [],
     "faction": "neutral",
     "templateId": "GEN_NEUTRAL_ZHAO_FAN",
-    "title": "【趙范】",
+    "title": "【趙範】",
     "gender": "男",
     "age": 30,
     "hp": 1356,
@@ -16653,14 +16653,14 @@
     "ancestorsSummary": "已建檔 14 位祖脈節點。",
     "awakeningTitle": "待覺醒",
     "genes": [],
-    "historicalAnecdote": "趙范，三國時期著名人物。（詳細資料待補）",
-    "bloodlineRumor": "趙范血脈：族譜顯示其家族世代習武，武藝之道代代相傳。",
-    "crestHint": "趙范命紋線索已建檔，仍待正式美術與世界觀校描。",
+    "historicalAnecdote": "趙範，三國時期著名人物。（詳細資料待補）",
+    "bloodlineRumor": "趙範血脈：族譜顯示其家族世代習武，武藝之道代代相傳。",
+    "crestHint": "趙範命紋線索已建檔，仍待正式美術與世界觀校描。",
     "crestState": "rumored",
     "storyStripCells": [
       {
         "slot": "origin",
-        "text": "趙范年少時便展現過人才華，鄉里無不稱奇。"
+        "text": "趙範年少時便展現過人才華，鄉里無不稱奇。"
       },
       {
         "slot": "faction",
@@ -22366,12 +22366,12 @@
     "tacticSlots": [
       {
         "slotId": "slot-1",
-        "tacticId": "tactic-tpl-tally-defense-pierce",
+        "tacticId": "tactic-tpl-liu-bei-rally",
         "source": "inborn"
       },
       {
         "slotId": "slot-2",
-        "tacticId": "tactic-insp-taunt",
+        "tacticId": "tactic-insp-inspire",
         "source": "inborn"
       }
     ],
@@ -36104,7 +36104,7 @@
   },
   {
     "id": "zhen-jiang",
-    "name": "甄薑",
+    "name": "甄姜",
     "alias": [
       "甄姜",
       "甄姊",
@@ -36113,7 +36113,7 @@
     ],
     "faction": "wei",
     "templateId": "GEN_WEI_ZHEN_JIANG",
-    "title": "【甄薑】",
+    "title": "【甄姜】",
     "gender": "女",
     "age": 30,
     "hp": 992,
@@ -36157,9 +36157,9 @@
     "ancestorsSummary": "中山無極甄氏名門；先以甄家姊妹之長處理，細節待補。",
     "awakeningTitle": "甄門長影",
     "genes": [],
-    "historicalAnecdote": "甄薑是中山甄氏的長姊，與日後名動天下的妹妹甄宓同門而出。亂世裡，甄家以謹慎與賑濟立足，她在家中學的不是爭鋒，而是如何在每一次易主之間替家門留一條退路；妹妹被送進袁家、再被迎入曹家，她始終是那個站在後院、替全家守住針線與糧倉的人。",
+    "historicalAnecdote": "甄姜是中山甄氏的長姊，與日後名動天下的妹妹甄宓同門而出。亂世裡，甄家以謹慎與賑濟立足，她在家中學的不是爭鋒，而是如何在每一次易主之間替家門留一條退路；妹妹被送進袁家、再被迎入曹家，她始終是那個站在後院、替全家守住針線與糧倉的人。",
     "bloodlineRumor": "無極老人說，甄家後院的桑樹每逢姊妹相聚便會多結一串果，唯獨最年長的那一株從不落葉。有人說那是長姊在替妹妹守著不願說出口的話。",
-    "crestHint": "甄薑命紋線索已建檔，仍待正式美術與世界觀校描。",
+    "crestHint": "甄姜命紋線索已建檔，仍待正式美術與世界觀校描。",
     "crestState": "rumored",
     "storyStripCells": [
       {

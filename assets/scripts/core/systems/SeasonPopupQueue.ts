@@ -136,16 +136,11 @@ export class SeasonPopupQueue {
 }
 
 /**
- * 換季前段要排進佇列的彈窗（接線決策）：任務回報疊只在本季有開才排，之後一定是季報、季末小報。
+ * 換季前段要排進佇列的彈窗：季度戰報與三國小報改進信箱、任務回報併進收入畫面，這裡只剩諸侯來訪（有選項）。
  * 決策事件、血統、典禮、吃醋、孩子成長仍由 LobbyScene 既有同步觸發，不在這裡排。
  */
-export function planSeasonFrontPopups(input: { readonly showMissionStack: boolean; readonly showLordVisit?: boolean }): SeasonPopupKind[] {
-    const plan: SeasonPopupKind[] = input.showMissionStack
-        ? ['mission-stack', 'season-report', 'season-news']
-        : ['season-report', 'season-news'];
-    // 諸侯來訪排在小報之後（PROG-2-11845）：有待處理的報告才排，避免面板疊在小報／季報上
-    if (input.showLordVisit) plan.push('lord-visit');
-    return plan;
+export function planSeasonFrontPopups(input: { readonly showLordVisit?: boolean }): SeasonPopupKind[] {
+    return input.showLordVisit ? ['lord-visit'] : [];
 }
 
 /** 「略過全部」要不要露出：佇列（含顯示中）裡純資訊彈窗至少 2 則 */
@@ -160,4 +155,60 @@ export function canOfferSkipAll(queue: SeasonPopupQueue): boolean {
  */
 export function skipButtonNeedsRaise(siblingIndex: number, siblingCount: number): boolean {
     return siblingCount > 0 && siblingIndex !== siblingCount - 1;
+}
+
+/** 換季自動跳窗上限（含收入畫面）：平常 2、換年 4 */
+export const AUTO_POPUP_CAP = 2;
+export const YEAR_CHANGE_POPUP_CAP = 4;
+
+export interface AutoPopupStep {
+    id: string;
+    /** 需要玩家決定 */
+    decision: boolean;
+    /** 錯過就沒了（優先跳） */
+    expires: boolean;
+    pending(): boolean;
+    open(): void;
+    isOpen(): boolean;
+}
+
+/** 一次只開一個的自動跳窗佇列；超過上限的不開，交給 onOverflow 收進信箱 */
+export class AutoPopupRun {
+    private readonly _steps: AutoPopupStep[];
+    private _current: AutoPopupStep | null = null;
+
+    constructor(
+        steps: readonly AutoPopupStep[],
+        private readonly _cap: number,
+        private _shown: number,
+        private readonly _onOverflow: (ids: string[]) => void,
+    ) {
+        const rank = (s: AutoPopupStep): number => (s.decision ? (s.expires ? 0 : 1) : 2);
+        this._steps = [...steps].sort((a, b) => rank(a) - rank(b));
+    }
+
+    /** 這個窗還在排隊：其他入口先別開它 */
+    public holds(id: string): boolean { return this._steps.some((s) => s.id === id); }
+
+    public get done(): boolean { return this._steps.length === 0 && !this._current?.isOpen(); }
+
+    public pump(blocked: boolean): void {
+        if (this._current?.isOpen()) return;
+        this._current = null;
+        if (blocked) return;
+        while (this._steps.length > 0) {
+            if (this._shown >= this._cap) {
+                const rest = this._steps.splice(0).filter((s) => s.pending()).map((s) => s.id);
+                if (rest.length > 0) this._onOverflow(rest);
+                return;
+            }
+            const step = this._steps.shift()!;
+            if (!step.pending()) continue;
+            step.open();
+            if (!step.isOpen()) continue;
+            this._current = step;
+            this._shown++;
+            return;
+        }
+    }
 }

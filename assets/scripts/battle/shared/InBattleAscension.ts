@@ -10,7 +10,7 @@
  *
  * Unity 對照：像戰鬥中的 OnKill 事件 → 等級系統 AddExp()，回傳 LevelUp 事件給 Timeline 播演出。
  */
-import { GENERAL_FAME_AWARD, gainGeneralFame, generalRankTitle, type GeneralFameHolder } from '../../core/systems/GeneralRankProgress';
+import { GENERAL_FAME_AWARD, gainGeneralFame, type GeneralFameHolder } from '../../core/systems/GeneralRankProgress';
 import { COMMAND_CAPACITY_RANK_BASE } from '../../core/systems/SortieDeploy';
 
 /** 局內名聲來源（§4.1）；數字取自 GENERAL_FAME_AWARD，避免兩份數值 */
@@ -66,7 +66,6 @@ export interface IBattleAscendEvent {
     generalName: string;
     oldRank: number;
     newRank: number;
-    newRankTitle: string;
     newTroopCap: number;
     fameDelta: number;
     currentTotalFame: number;
@@ -103,7 +102,6 @@ export function applyBattleFame<T extends BattleAscendCandidate>(general: T, sou
             generalName: general.name,
             oldRank,
             newRank,
-            newRankTitle: generalRankTitle(newRank),
             newTroopCap: troopCapForRank(newRank),
             fameDelta: gain,
             currentTotalFame: next.generalFame ?? 0,

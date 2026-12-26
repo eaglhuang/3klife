@@ -1,0 +1,12 @@
+{
+  "task": "life-next-1226-consign",
+  "requests": [
+    {
+      "key": "life.listing_board.season_left",
+      "zhTW": "本季還能賣 {0} 件",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "Consignment screen: how many more units can sell this season. {0} is a number."
+    }
+  ]
+}

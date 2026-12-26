@@ -40,7 +40,7 @@ export function executeBattleSpecialResolvePhase(context: BattleSpecialResolvePh
   const currentTurn = svc.battle.getSnapshot().turn;
 
   for (const [, unit] of context.state.units) {
-    if (unit.faction !== context.actingFaction) {
+    if (unit.faction !== context.actingFaction || unit.isDead()) {
       continue;
     }
     // 常山女騎（PROG-2-1526）沿用醫療兵治療
@@ -115,7 +115,7 @@ function resolveMedic(medic: TroopUnit, state: BattleState, svc: ReturnType<type
     if (!cell?.occupantId) continue;
 
     const ally = state.units.get(cell.occupantId);
-    if (!ally || ally.faction !== medic.faction || ally.currentHp >= ally.getEffectiveMaxHp()) continue;
+    if (!ally || ally.isDead() || ally.faction !== medic.faction || ally.currentHp >= ally.getEffectiveMaxHp()) continue;
 
     const amount = svc.formula.calculateHeal(ally.getEffectiveMaxHp());
     ally.heal(amount);

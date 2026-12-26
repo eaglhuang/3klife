@@ -1,0 +1,54 @@
+{
+  "task": "life-talk-gift-1226",
+  "requests": [
+    {
+      "key": "life.talk.back",
+      "zhTW": "返回",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "聊天頁與送禮窗左下返回鈕"
+    },
+    {
+      "key": "life.talk.gift_to",
+      "zhTW": "送禮給",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "送禮窗頂，後面接人名"
+    },
+    {
+      "key": "life.talk.gift_list",
+      "zhTW": "手上的作品",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "送禮窗作品清單標題"
+    },
+    {
+      "key": "life.talk.gift_none",
+      "zhTW": "還沒有作品",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "送禮窗沒有作品"
+    },
+    {
+      "key": "life.talk.gift_make",
+      "zhTW": "去做一件",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "沒有作品時的主鈕"
+    },
+    {
+      "key": "life.talk.gift_send",
+      "zhTW": "送出",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "送禮窗主鈕"
+    },
+    {
+      "key": "life.talk.gift_need",
+      "zhTW": "先選一件作品",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "沒選作品就按送出時的原因"
+    }
+  ]
+}

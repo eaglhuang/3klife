@@ -84,6 +84,21 @@ export function oathText(lookup: OathTextLookup | undefined, key: OathTextKey, .
     return found && found !== i18nKey ? fillOathArgs(found, args) : fillOathArgs(OATH_TEXTS[key], args);
 }
 
+/** 名酒結義新增文案：主翻譯檔由翻譯管理者維護，鍵在 i18n-requests/cloud-c-wine-bond-1226.json */
+export const OATH_WINE_TEXTS = {
+    confirmWine: '要用掉 {0} 瓶{1}，將 {2} 納為永久武將？',
+    noteUseWine: '結義點數不足，可改用名酒結義',
+    noteNoWine: '名酒不足，無法結義',
+    bondButtonWine: '名酒結義（{0} 瓶）',
+    condWine: '結義點數以名酒代替（{0} {1} 瓶）',
+} as const;
+
+export function oathWineText(lookup: OathTextLookup | undefined, key: keyof typeof OATH_WINE_TEXTS, ...args: Array<string | number>): string {
+    const i18nKey = `oath.${key}`;
+    const found = lookup ? lookup(i18nKey, ...args) : i18nKey;
+    return fillOathArgs(found && found !== i18nKey ? found : OATH_WINE_TEXTS[key], args);
+}
+
 export type OathConditionId = 'trial' | 'affection' | 'points';
 
 export interface OathCondition {

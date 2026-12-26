@@ -1,0 +1,18 @@
+{
+  "task": "PROG-2-outing-places-1225",
+  "note": "zh-CN/en/ja 翻譯，鍵與 PROG-2-outing-places-1225.json 對應；zhTW 留在請求檔。",
+  "translations": {
+    "zh-CN": {
+      "ui.outing.region.prev_result": "上一段结果：{0}・{1}",
+      "ui.outing.place.jiangdong": "江东"
+    },
+    "en": {
+      "ui.outing.region.prev_result": "Last stage: {0} · {1}",
+      "ui.outing.place.jiangdong": "Jiangdong"
+    },
+    "ja": {
+      "ui.outing.region.prev_result": "前の段の結果：{0}・{1}",
+      "ui.outing.place.jiangdong": "江東"
+    }
+  }
+}

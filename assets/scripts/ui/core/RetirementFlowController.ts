@@ -1,5 +1,6 @@
 // @spec-source → 武將壽命系統.md (doc_spec_0018)；PROG-2-1429 依建檔紀錄補標出處；武將系統.md (doc_spec_0016) §G 職能分流對話與退役語錄（PROG-2-1738）；血統傳承G2 §G、§H 榮退太傅文案（PROG-2-1798）
 import { gearInheritLine, retireGearReturnLine } from '../../core/systems/BackpackScripts';
+import { ConfirmGate } from '../../core/systems/ConfirmGate';
 import { isFemale } from '../../core/systems/BreedingSystem';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
@@ -26,6 +27,8 @@ export interface RetirementFlowDeps {
     retireGeneral(id: string, options?: { catalystChildId?: string; heirChildId?: string }): Promise<unknown>;
     /** 這位武將身上有沒有一般裝備；決定退役提示要不要帶裝備去向（背包 §G） */
     hasEquippedGear?(id: string): boolean;
+    /** 確認防穿過用的時鐘；只有測試需要換 */
+    now?(): number;
 }
 export type RetirementOutcome = 'confirmation-required' | 'retired' | 'unavailable' | 'busy' | 'failed';
 
@@ -34,11 +37,14 @@ export class RetirementFlowController {
     private _selectedId: string | null = null;
     private _catalystChildId: string | null = null;
     private _heirChildId: string | null = null;
-    private _confirmId: string | null = null;
     private _busy = false;
     private _notice = '';
 
-    constructor(private readonly _deps: RetirementFlowDeps) {}
+    private readonly _gate: ConfirmGate;
+
+    constructor(private readonly _deps: RetirementFlowDeps) {
+        this._gate = new ConfirmGate({ now: _deps.now ? () => _deps.now!() : undefined });
+    }
 
     candidates(): RetirementGeneral[] {
         return this._deps.roster().filter((g: RetirementGeneral) =>
@@ -93,7 +99,7 @@ export class RetirementFlowController {
     }
     get busy(): boolean { return this._busy; }
     get notice(): string { return this._notice; }
-    get confirming(): boolean { return !!this._confirmId && this._confirmId === this.selected?.id; }
+    get confirming(): boolean { const id = this.selected?.id; return !!id && this._gate.isArmed(id); }
 
     selectNext(): void {
         if (this._busy) return;
@@ -116,7 +122,7 @@ export class RetirementFlowController {
 
     cancel(): void {
         if (this._busy) return;
-        this._confirmId = null;
+        this._gate.cancel();
         this._notice = '';
     }
 
@@ -124,12 +130,13 @@ export class RetirementFlowController {
         if (this._busy) return 'busy';
         const target = this.selected;
         if (!target) {
-            this._confirmId = null;
+            this._gate.cancel();
             this._notice = '目前沒有可退役的武將';
             return 'unavailable';
         }
-        if (this._confirmId !== target.id) {
-            this._confirmId = target.id;
+        const press = this._gate.press(target.id);
+        if (press === 'ignored') return 'confirmation-required';
+        if (press === 'armed') {
             this._notice = `${RETIRE_ROLE_SPLIT_LINE}${RETIRE_TUTOR_LINE}${target.name} 將不能再出戰或結緣，再按一次確認退役。`;
             return 'confirmation-required';
         }
@@ -150,7 +157,6 @@ export class RetirementFlowController {
             return 'failed';
         } finally {
             this._busy = false;
-            this._confirmId = null;
         }
     }
 

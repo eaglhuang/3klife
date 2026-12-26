@@ -24,6 +24,8 @@ export interface DailyDispatchHost {
     dispatch: (jobId: string, generalId: string) => boolean;
     /** 復仇取回；做完 report() 的 btnRevenge 應為 false */
     claimRevenge: () => void;
+    /** 日報真的畫出來了：news＝這一頁的消息位置，night＝有晨報 */
+    seen?: (news: readonly number[], night: boolean) => void;
     /** 進派遣頁前結算到期的派遣 */
     settle?: () => void;
     now?: () => number;
@@ -43,6 +45,7 @@ export class DailyDispatchPage {
     private _people: DispatchCandidate[] = [];
     private _personId = '';
     private _peoplePage = 0;
+    private _newsPage = 0;
 
     constructor(parent: Node, private readonly _host: DailyDispatchHost, name = 'DailyDispatchPage') {
         this._t = dailyDispatchText(_host.lookup);
@@ -55,7 +58,14 @@ export class DailyDispatchPage {
     public openDaily(): void {
         this._direct = false;
         this._step = 'daily';
+        this._newsPage = 0;
         this._show();
+        this._markSeen();
+    }
+
+    private _markSeen(): void {
+        const view = dailyView(this._host.report(), this._newsPage);
+        this._host.seen?.(view.shown, view.night.length > 0);
     }
 
     public openDispatch(): void {
@@ -91,7 +101,7 @@ export class DailyDispatchPage {
 
     private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
         const t = this._t;
-        if (this._step === 'daily') return dailyScreen(width, height, dailyView(this._host.report()), t, insets);
+        if (this._step === 'daily') return dailyScreen(width, height, dailyView(this._host.report(), this._newsPage), t, insets);
         const who = this._people.find((c) => c.id === this._personId);
         return dispatchScreen(width, height, {
             back: this._direct ? t('life.panel.backToLobby') : t('ui.dispatch.back'),
@@ -111,6 +121,7 @@ export class DailyDispatchPage {
                 this._step = 'daily';
                 break;
             case 'jobs': this._enterDispatch(); break;
+            case 'news': this._newsPage = dailyView(this._host.report(), this._newsPage + Number(arg)).page; this._markSeen(); break;
             case 'revenge': this._host.claimRevenge(); break;
             case 'job': this._pickJob(arg); break;
             case 'who': this._personId = arg; break;

@@ -4,5 +4,6 @@
   "ui.epiphany.line2": "\"Learn\" spends Gold. You have {0}.",
   "ui.epiphany.no": "Not yet",
   "ui.epiphany.yes": "Learn",
-  "ui.epiphany.none": "No new insight. No charge."
+  "ui.epiphany.none": "No new insight. No charge.",
+  "ui.epiphany.line1_win": "Victory brings new insight."
 }

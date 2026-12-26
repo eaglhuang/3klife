@@ -8,6 +8,7 @@
  * Unity 對照：Presenter 的 ViewModel 組裝；View 只拿 sections 逐段寫進 Label。
  */
 
+import { generalRankTitle } from './GeneralRankProgress';
 export type SeasonReportSectionId = 'actions' | 'population' | 'voices';
 
 export interface SeasonReportSection {
@@ -29,7 +30,8 @@ export interface SeasonActivityLog {
     /** 本季新入帳的武將姓名 */
     recruits: string[];
     /** 本季武將將階晉升 */
-    rankUps: Array<{ name: string; title: string }>;
+    /** 新紀錄只帶將階代號 rank，顯示時才翻譯；title 是舊式中文封號，有就照原字顯示 */
+    rankUps: Array<{ name: string; rank?: number; title?: string }>;
     /** 本季玩家官職晉升後的官職名 */
     officerPromotions: string[];
 }
@@ -63,12 +65,18 @@ export interface MindVoiceCandidate extends SeasonReportMindMood {
 }
 
 export interface SeasonReportInput {
+    /** 翻譯鍵查詢；沒給就用中文備援 */
+    translate?: (key: string) => string;
     activity: SeasonActivityLog;
     domestic?: SeasonDomesticSummary | null;
     /** 本季到期結算的大廳任務件數；沒有時省略 */
     hallMissions?: { settled: number; succeeded: number } | null;
     /** 閒置武將季初提案的季末結算摘要，一句一則（QLIFE-04）；沒有時省略 */
     idleLines?: readonly string[];
+    /** 軍師本季回報的情報量（抓俘虜關閉時）；0 或沒有時省略 */
+    advisorIntel?: number;
+    /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
+    workLines?: readonly string[];
     population: { before: number; after: number };
     morale: { before: number; after: number };
     voices?: readonly MindVoiceCandidate[];
@@ -109,7 +117,7 @@ export function pickMindVoices(candidates: readonly MindVoiceCandidate[], max: n
     return picked;
 }
 
-export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines'>): string[] {
+export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines' | 'advisorIntel' | 'translate'>): string[] {
     const { activity } = input;
     const lines: string[] = [];
     const battles = activity.battlesWon + activity.battlesLost;
@@ -121,9 +129,11 @@ export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'do
         lines.push(`差事：完成 ${input.hallMissions.settled} 件，成功 ${input.hallMissions.succeeded} 件`);
     }
     if (activity.recruits.length > 0) lines.push(`新武將：${activity.recruits.join('、')}`);
-    for (const rankUp of activity.rankUps) lines.push(`升級：${rankUp.name} 晉升${rankUp.title}`);
+    for (const rankUp of activity.rankUps) lines.push(`升級：${rankUp.name} 晉升${rankUp.title ?? generalRankTitle(rankUp.rank ?? 0, input.translate)}`);
     for (const title of activity.officerPromotions) lines.push(`官職：晉升${title}`);
+    if (input.advisorIntel && input.advisorIntel > 0) lines.push(`軍師回報：情報 +${input.advisorIntel}`);
     for (const line of input.idleLines ?? []) lines.push(line);
+    for (const line of input.workLines ?? []) lines.push(line);
     return lines;
 }
 

@@ -9,7 +9,7 @@
  */
 import { buildPrisonCellRows, type PrisonCellRow } from '../../core/systems/PrisonCell';
 import type { PrisonEntry, PrisonState } from '../../core/systems/PrisonerOfWar';
-import type { ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
+import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
 
 export const PRISON_PAGE_SIZE = 6;
 
@@ -33,6 +33,7 @@ export const PRISON_TEXT = {
     factionLine: '勢力：{v}',
     seasonUnit: '季',
     noSnapshot: '{name}的資料不全，沒辦法談。',
+    needVisit: '先探望一次，再來勸降',
     joinFailed: '{name}想投誠，但名冊放不下，先放著。',
     notFound: '找不到這位俘虜。',
     ransomNoOffer: '{name}的原勢力已不在，沒有人來贖。',
@@ -122,9 +123,25 @@ export class PrisonCellController {
 
     /** 招降：成功離開監獄、改投玩家；失敗需再探望才能再勸。回傳畫面通知 */
     async recruit(targetUid: string): Promise<string> {
+        // 連按不可擲兩次骰
+        if (this._recruiting) return this._notice;
+        this._recruiting = true;
+        try {
+            return await this._recruitOnce(targetUid);
+        } finally {
+            this._recruiting = false;
+        }
+    }
+
+    private _recruiting = false;
+
+    public get recruiting(): boolean { return this._recruiting; }
+
+    private async _recruitOnce(targetUid: string): Promise<string> {
         const name = this._nameOf(targetUid);
         const res = await this._deps.session.persuadeImprisoned(targetUid);
         if (!res) this._notice = this._text('notFound');
+        else if (res.reason === 'NEEDS_VISIT') this._notice = this._text('needVisit');
         else if (res.reason === 'NO_SNAPSHOT') this._notice = fill(this._text('noSnapshot'), { name });
         else if (res.reason === 'JOIN_FAILED') this._notice = fill(this._text('joinFailed'), { name });
         else this._notice = res.line;
@@ -152,7 +169,7 @@ export class PrisonCellController {
 
     /** 招降可按：列存在且有武將快照（舊存檔沒有就不能談） */
     private _canRecruit(targetUid: string): boolean {
-        return this._entries.some((p) => p.targetUid === targetUid && p.target !== undefined);
+        return this._entries.some((p) => p.targetUid === targetUid && p.target !== undefined && !needsVisitBeforePersuade(p.visits));
     }
 
     /** 贖金可按：原勢力仍在名冊上才有報價 */

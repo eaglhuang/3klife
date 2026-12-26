@@ -4,5 +4,13 @@
   "ui.save_load_timeout.retry": "重試",
   "ui.eventModal.cost.gold": "花費黃金 {0}",
   "ui.eventModal.cost.food": "花費糧草 {0}",
-  "ui.eventModal.cost.none": "不花資源"
+  "ui.eventModal.cost.none": "不花資源",
+  "ui.domestic.governor_vacant": "{0} 退隱，太守出缺",
+  "battle.yearend.prepare": "{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳",
+  "sceneGambit.replace.title": "要帶任務戰法嗎？",
+  "sceneGambit.replace.body": "本關地利是【{0}】。任務戰法【{1}】發動成功會取代它。",
+  "sceneGambit.replace.use": "帶任務戰法",
+  "sceneGambit.replace.keep": "保留本關地利",
+  "ui.lobby.lead.replaced": "主將改由{0}擔任。",
+  "ui.lobby.lead.choose": "請選主將"
 }

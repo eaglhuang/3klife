@@ -6,7 +6,7 @@
  *   - 登入讀檔後擷取未讀日報（標題＋各則）與未讀晨報（開場＋各則），兩者都沒有時回 null
  *   - 輸出扁平 FlowView，key 與 daily-report-main 版面節點 id 一一對應
  *
- * 擷取後呼叫端即可標記已讀；面板內容不再隨會話狀態變動。
+ * 面板內容擷取後不再隨會話狀態變動；已讀由日報頁在真的畫出來時才標（各列帶 index 指回原本那一則）。
  * 暫定：分區標題、按鈕文案、空分區提示待企劃定版。
  * Unity 對照：Presenter。
  */
@@ -29,6 +29,8 @@ export interface DailyReportFlowView {
 
 /** 日報一列：說話者（武將或市民）、情緒表情、框色與句子（不再帶括號情緒詞） */
 export interface DailyNewsRowView {
+    /** 在 DailyNewsState.news 裡的位置，標已讀用 */
+    readonly index: number;
     readonly speaker: NewsSpeaker;
     readonly face: NewsFaceSpec;
     readonly frameColor: { r: number; g: number; b: number };
@@ -37,11 +39,11 @@ export interface DailyNewsRowView {
 
 /** 未讀日報各則（PROG-2-1501）：行為、結果各自查譯文，缺譯文退回 zh-TW；情緒改成表情，句子由 newsLineText 統一標點。 */
 function unreadNewsRows(news: Readonly<DailyNewsState>, lookup: DailyReportTextLookup | undefined, speakerLookup: NewsSpeakerLookup | undefined): DailyNewsRowView[] {
-    return news.news.filter((n) => !n.read).map((n) => {
+    return news.news.map((n, index) => ({ n, index })).filter(({ n }) => !n.read).map(({ n, index }) => {
         const action = journalSummaryText(lookup, { summary: n.action, summaryKey: n.actionKey, summaryArgs: n.actionArgs });
         const result = journalSummaryText(lookup, { summary: n.result, summaryKey: n.resultKey, summaryArgs: n.resultArgs });
         const speaker = resolveNewsSpeaker(n.character, speakerLookup);
-        return { speaker, face: newsFaceOf(n.emotion, n.type), frameColor: newsSpeakerFrameColor(speaker), text: newsLineText(n.character, action, result) };
+        return { index, speaker, face: newsFaceOf(n.emotion, n.type), frameColor: newsSpeakerFrameColor(speaker), text: newsLineText(n.character, action, result) };
     });
 }
 

@@ -120,7 +120,7 @@ export function crowdTurn(turn: number, memberCount: number, lineCount: number):
  * 台詞文字：台詞裡的 {0} 由共用聲線代入第一人稱（男「某」、女「妾身」…），台詞本身不寫死自稱。
  */
 export function resolveCrowdLine(t: (key: string, ...args: string[]) => string, key: string, gender: CrowdGender): string {
-    return t(key, selfOf({ gender: gender === 'F' ? '女' : '男' }));
+    return t(key, selfOf({ gender: gender === 'F' ? '女' : '男' }, k => t(k)));
 }
 
 /**
@@ -128,7 +128,7 @@ export function resolveCrowdLine(t: (key: string, ...args: string[]) => string, 
  * 同一句台詞由勇猛女將說是「本姑娘」、少年說是「我」、老將說是「老夫」。
  */
 export function resolveCrowdVoiceLine(t: (key: string, ...args: string[]) => string, key: string, member: CrowdMember, ...extra: string[]): string {
-    return t(key, selfOf({ gender: member.gender === 'F' ? '女' : '男', type: member.type, age: member.age }), ...extra);
+    return t(key, selfOf({ gender: member.gender === 'F' ? '女' : '男', type: member.type, age: member.age }, k => t(k)), ...extra);
 }
 
 const DEFAULT_NEAR_PODIUM_RANKS: readonly number[] = [4, 5];

@@ -68,7 +68,7 @@ const PREVIEW_H = 44;
  */
 function courseArea(
     out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], ex: AcademySessionExtra, mobile: AcademyMobileData,
-    area: UxRect, art: AcademyWideSessionOptions['art'], T: (key: string, fallback: string, ...args: (string | number)[]) => string,
+    area: UxRect, T: (key: string, fallback: string, ...args: (string | number)[]) => string,
 ): void {
     const n = Math.max(5, ex.courses.length);
     const cardW = (area.w - CARD_GAP * (n - 1)) / n;
@@ -80,7 +80,7 @@ function courseArea(
         const r = rectOf(area.x + i * (cardW + CARD_GAP), top, cardW, cardH);
         courseCard(out, fx, {
             index: i, name: mc?.name ?? c.label, stat, rect: r, selected: c.selected, enabled: c.enabled, action: c.action,
-            value: mobile.stats.find((s) => s.stat === stat)?.value ?? c.value ?? 0, course: mc, buttonName: `SessionCourse${i}`, art, T,
+            value: mobile.stats.find((s) => s.stat === stat)?.value ?? c.value ?? 0, course: mc, buttonName: `SessionCourse${i}`, T,
         });
         regions.push({ name: `course${i}`, rect: r });
     });
@@ -267,7 +267,7 @@ export function academyWideSessionScreen(
         reg('panel', boxR);
         drawEventChoices(out, panel.buttons, blocks, rx, btnTop, rw).forEach((r, i) => reg(`panelBtn${i}`, r));
     } else if (!sheet) {
-        courseArea(out, fx, regions, ex, mobile, rectOf(rx, areaY, rw, actionY - 2 - areaY), opts.art, T);
+        courseArea(out, fx, regions, ex, mobile, rectOf(rx, areaY, rw, actionY - 2 - areaY), T);
 
         // ── 選單、商店、休息、修習（主鈕在右下） ──
         const small = 82;

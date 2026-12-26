@@ -47,12 +47,12 @@ function cast(dispatcher: Dispatcher, ultimateId: string) {
 export function createEnemyMassDebuffBattleWiringSuite(): TestSuite {
     const suite = new TestSuite('EnemyMassDebuffBattleWiring (敵方全體減益接戰場 SYS-SKILL-ULT-0004)');
 
-    suite.test('周瑜赤壁炎策：敵方陣營掛 DOT 持續層，我方不受影響；非此家族不掛', () => {
+    suite.test('貂蟬傾國斷魂：敵方陣營掛 DOT 持續層，我方不受影響；非此家族不掛', () => {
         const { ctrl, dispatcher } = setup();
         cast(dispatcher, 'ult-cao-cao-1');
         assert.equals(null, ctrl.state.getMassDebuff(Faction.Enemy));
-        assert.isTrue(cast(dispatcher, 'ult-zhou-yu-1').applied);
-        assert.equals(0.04, ctrl.state.getMassDebuff(Faction.Enemy)?.dotPct);
+        assert.isTrue(cast(dispatcher, 'ult-diao-chan-5').applied);
+        assert.equals(0.12, ctrl.state.getMassDebuff(Faction.Enemy)?.dotPct);
         assert.equals(null, ctrl.state.getMassDebuff(Faction.Player));
     });
 

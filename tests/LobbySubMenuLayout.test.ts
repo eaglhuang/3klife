@@ -55,7 +55,7 @@ export function createLobbySubMenuLayoutSuite(): TestSuite {
 
     suite.test('直屏 1～7 個按鈕：用直屏按鈕寬計算，不互相疊、不超出面板與畫面', () => {
         const json = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/ui-spec/layouts/lobby-city-hub-main.portrait.json'), 'utf8'));
-        assert.isTrue(JSON.stringify(json).includes(`"width":${SUB_MENU_BTN_W_PORTRAIT},"height":96`), '常數要與直屏版面檔按鈕寬一致');
+        assert.isTrue(JSON.stringify(json).includes(`"width":${SUB_MENU_BTN_W_PORTRAIT},"height":128`), '常數要與直屏版面檔按鈕寬一致');
         for (let n = 1; n <= 7; n++) {
             const l = computeSubMenuLayout(n, SUB_MENU_MAX_W, SUB_MENU_BTN_W_PORTRAIT);
             const w = l.buttonWidth ?? SUB_MENU_BTN_W;

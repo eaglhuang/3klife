@@ -334,7 +334,7 @@ export function academyMobileScreen(
         const r = rectOf(sx + 8 + i * (cardW + CARD_GAP), cardsTop, cardW, cardsH);
         courseCard(out, fx, {
             index: i, name: mc?.name ?? c.label, stat, rect: r, selected: c.selected, enabled: c.enabled, action: c.action,
-            value: mobile.stats.find((s) => s.stat === stat)?.value ?? 0, course: mc, buttonName: `MobileCourse${i}`, art: opts.art, T,
+            value: mobile.stats.find((s) => s.stat === stat)?.value ?? 0, course: mc, buttonName: `MobileCourse${i}`, T,
         });
         reg(`course${i}`, r);
     });

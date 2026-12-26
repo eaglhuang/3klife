@@ -1,4 +1,14 @@
 {
   "ui.mailbox.kind.life": "武将の手紙",
-  "ui.mailbox.btn.find": "訪ねる"
+  "ui.mailbox.btn.find": "訪ねる",
+  "ui.season_digest.waiting.daughter": "娘が成人。進路の決定を",
+  "ui.season_digest.waiting.chronicle": "今季の町の出来事",
+  "ui.season_digest.waiting.childGrowth": "子の成長の出来事",
+  "ui.season_digest.waiting.marriage": "縁談が届いています",
+  "ui.season_digest.arrears_title": "給金未払",
+  "ui.season_digest.waiting_title": "未処理あり",
+  "ui.season_digest.waiting.lineage": "子の大事に決定を",
+  "ui.season_digest.btn_full": "全文",
+  "ui.season_digest.waiting.yearEnd": "年末の式",
+  "ui.season_digest.waiting.jealousy": "家で誰かがやきもち"
 }

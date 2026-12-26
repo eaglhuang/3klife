@@ -12,7 +12,8 @@
  */
 import { Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
-    isResourceRow, REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
+    isResourceRow, REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardGradeText, rewardItems, rewardSourceText, rewardStage, rewardSubtitle,
+    rewardTitle, rolledAmount,
     type RewardGoods, type RewardItem, type RewardNote, type RewardNotice, type RewardResource, type RewardText,
 } from '../../core/reward/RewardScreenLogic';
 import { services } from '../../core/managers/ServiceLoader';
@@ -33,7 +34,7 @@ export interface RewardScreenDeps {
     refreshBar?(): void;
 }
 
-const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'gems', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
 const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
 const GLOW = '#ffcf4d';
 const ART_AT = 0.6;
@@ -261,7 +262,9 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private _render(): void {
         const notice = this._flow.current!;
         const items = this._items();
-        const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length));
+        const grade = rewardGradeText(notice);
+        const subtitle = rewardSubtitle(notice);
+        const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length, { grade: !!grade, subtitle: !!subtitle }));
         this._shade.clear();
         this._shade.fillColor = hex(C.back, 215);
         const size = this.node.getComponent(UITransform)!.contentSize;
@@ -269,6 +272,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         this._shade.fill();
         this._panel(L.card, 30, C.panel, C.gold);
         this._title();
+        // Long text shrinks to the card width (the labels use SHRINK); without data nothing is shown
+        if (L.grade) this._text('grade', this._tr(grade!), L.grade, 46, notice.grade === 'fail' ? C.sub : C.title, 'center', true);
+        else this._text('grade', '', null, 46, C.sub, 'center', true);
+        this._text('subtitle', subtitle ?? '', L.subtitle, 28, C.sub, 'center');
         this._renderArt(notice);
         this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
         items.forEach((item, i) => {
@@ -346,6 +353,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const r = this._layout.art;
         const kind = notice.art.kind;
         const faces = notice.art.generalIds.slice(0, MAX_FACES);
+        this._scene.node.active = !notice.artName;
+        this._text('artName', notice.artName ?? '', notice.artName ? r : null, 46, C.title, 'center', true);
         this._place(this._scene.node, r);
         this._scene.render(SCENE[kind === 'yamen' ? 'yamen' : 'town'], r.w, r.h, 24, 0, faces.length > 0 ? 130 : 0);
         this._place(this._faceRoot, r);

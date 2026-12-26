@@ -9,7 +9,8 @@
 import { uxTextWidth, type UxItem, type UxRect, type UxHead } from './UxDraw';
 import { sessionClip, fitOneLineSize } from './AcademySessionLayout';
 import { BUTTON, SKIN, flat, glyph } from './AcademyMobileSkin';
-import { mentorHead, rectOf, statIcon, txt, type MobileArt, type MobileFxAnchor } from './AcademyMobileLayout';
+import { academyFestivalNameOf } from './AcademyFestivalLayout';
+import { rectOf, statIcon, txt, type MobileFxAnchor } from './AcademyMobileLayout';
 import type { AcademyStatKey, MobileCourse } from './AcademyMobileTypes';
 
 /** 卡高（邏輯）：上限照示意 174，矮畫面最少縮到這裡 */
@@ -45,7 +46,6 @@ export interface CourseCardInput {
     value: number;
     course?: MobileCourse;
     buttonName: string;
-    art: MobileArt;
     T: Translate;
 }
 
@@ -100,7 +100,7 @@ export function courseCard(out: UxItem[], fx: MobileFxAnchor[], input: CourseCar
     const gain = course?.gain ?? 0;
     fit(out, `+${gain}`, 24, inner(y, 30), color === SKIN.offFill ? SKIN.offText : color, SKIN.white);
     y += 30;
-    fit(out, `${input.value}→${input.value + gain}`, SMALL, inner(y, 18), off ? SKIN.offText : SKIN.dim);
+    fit(out, `${input.value}→${input.value + gain}`, SMALL, inner(y, 18), ink);
     y += 19;
     const fail = course?.failPct ?? 0;
     if (fail > 0 && !block) {
@@ -124,12 +124,21 @@ export function courseCard(out: UxItem[], fx: MobileFxAnchor[], input: CourseCar
             out.push(...glyph('lock', rectOf(mid - 10, iconR.y + icon / 2 - 10, 20, 20), SKIN.ink, 0.14));
         }
     } else {
-        const mentor = (course?.mentors ?? []).find((m) => !m.noHead);
-        if (mentor) {
-            const hr = rectOf(r.x + 3, by + 2, 26, 26);
-            const head: UxHead = { k: 'head', id: mentor.id, hideIfMissing: true, ...hr };
+        const mentors = course?.mentors ?? [];
+        const mentor = mentors.find((m) => !m.noHead) ?? mentors[0];
+        const hr = rectOf(r.x + 3, by + 2, 26, 26);
+        if (mentor && !mentor.noHead) {
+            const head: UxHead = { k: 'head', id: mentor.id, shared: true, ...hr };
             if (mentor.burst) fx.push({ key: `mini:${stat}:0:${mentor.id}`, kind: 'mini', ...hr, head });
-            else mentorHead(out, input.art, head);
+            else out.push(head);
+        } else if (mentor) {
+            // 沒有對應人物圖的教官直接寫名字；生代號換成人名或通用稱呼
+            const name = /_|^[a-z0-9]+(-[a-z0-9]+)+$/.test(mentor.name) ? academyFestivalNameOf(mentor.id) : mentor.name;
+            const room = r.w - 3 - (chosen ? 39 : 29) - 2;
+            const size = Math.min(SMALL * 2, room);
+            const box = rectOf(hr.x, hr.y, Math.max(SMALL, size), hr.h);
+            out.push({ k: 'box', style: 'paper', ...box });
+            txt(out, name.slice(0, size >= SMALL * 2 ? 2 : 1), SMALL, SKIN.ink, box, {});
         }
         if (chosen) {
             const go = rectOf(r.x + r.w - 39, by + 2, 37, 26);

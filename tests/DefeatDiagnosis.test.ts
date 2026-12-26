@@ -6,7 +6,6 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
     consumeBattleTip,
-    defeatAdviceLabel,
     defeatDiagnosisLines,
     diagnoseDefeat,
     listDefeatReasons,
@@ -50,7 +49,6 @@ export function createDefeatDiagnosisSuite(): TestSuite {
         const reasons = diagnoseDefeat(goodGame({ enemyGeneralStats: 400 }));
         assert.equals('outmatched', reasons[0].id);
         assert.equals('prepare', reasons[0].advice);
-        assert.equals('回去整備', defeatAdviceLabel(reasons[0].advice));
         assert.isTrue(reasons[0].text.includes('1.7 倍'), reasons[0].text);
     });
 
@@ -64,7 +62,6 @@ export function createDefeatDiagnosisSuite(): TestSuite {
         const fallback = diagnoseDefeat(goodGame());
         assert.equals(1, fallback.length);
         assert.equals('close-fight', fallback[0].id);
-        assert.equals('照建議再戰', defeatAdviceLabel(fallback[0].advice));
     });
 
     suite.test('診斷行歸到結算「戰況」區，欄名是軍師診斷', () => {
@@ -83,30 +80,24 @@ export function createDefeatDiagnosisSuite(): TestSuite {
         assert.equals(null, consumeBattleTip());
     });
 
-    suite.test('接線：戰敗結算放診斷與建議鈕；撤退與極速決戰不診斷；重打開場顯示提醒', () => {
+    suite.test('接線：戰敗結算放診斷、只有一顆再打；撤退與極速決戰不診斷；重打開場顯示提醒', () => {
         const bridge = read('assets/scripts/battle/views/BattleUIBridge.ts');
         assert.isTrue(bridge.includes('details.unshift(...defeatDiagnosisLines(diagnosis, hlTranslate));'));
-        assert.isTrue(bridge.includes("c.resultPopup?.setDefeatAdvice?.(this._defeatAdvice ? defeatAdviceLabel(this._defeatAdvice.advice, hlTranslate) : null);"));
         assert.isTrue(bridge.includes("if (data.result !== 'enemy-win' || data.cause === 'auto') return [];"));
         assert.isTrue(bridge.includes("if (data.retreated === true && data.cause !== 'time-up') return [];"));
-        assert.isTrue(bridge.includes("bindNodeEvent(c.resultPopup?.node, 'advice'"));
+        assert.isTrue(bridge.includes("if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);"), '再打帶著軍師提醒');
         const flow = read('assets/scripts/battle/views/BattleSceneFlow.ts');
         assert.isTrue(flow.includes('const tip = consumeBattleTip();'));
         const layout = JSON.parse(read('assets/resources/ui-spec/layouts/result-popup-main.json'));
         const json = JSON.stringify(layout);
-        assert.isTrue(json.includes('"name":"BtnAdvice"'));
-        for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
-            assert.isDefined(JSON.parse(read(`assets/resources/i18n/${lang}.json`))['ui.result.advice'], lang);
-        }
+        assert.isFalse(json.includes('"name":"BtnAdvice"'), '再打只留一顆');
     });
 
-    suite.test('文案走 tr 參數：傳入翻譯函式時敗因、建議鈕、診斷行、時限行都走鍵', () => {
+    suite.test('文案走 tr 參數：傳入翻譯函式時敗因、診斷行、時限行都走鍵', () => {
         const tr = (key: string, fallback: string, ...args: (string | number)[]): string => `${key}(${args.join(',')})`;
         const reasons = diagnoseDefeat(goodGame({ generalSortied: false, playerDeploys: 8 }), tr);
         assert.equals('battle.defeat.reason.no_sortie()', reasons[0].text);
         assert.equals('battle.defeat.reason.under_deploy(3,1)', reasons[1].text);
-        assert.equals('battle.defeat.advice.replay()', defeatAdviceLabel('replay', tr));
-        assert.equals('battle.defeat.advice.prepare()', defeatAdviceLabel('prepare', tr));
         assert.equals('battle.defeat.diagnosis_head()：battle.defeat.reason.no_sortie()', defeatDiagnosisLines([reasons[0]], tr)[0]);
         const line = timeUpVerdictLine({ winner: 'enemy-win', playerScore: 0.2, enemyScore: 0.5 }, DEFAULT_TIME_UP_JUDGEMENT, tr);
         assert.isTrue(line.startsWith('battle.timeup.head()：battle.timeup.verdict('), line);

@@ -6,7 +6,7 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     layoutMaterialSprite, materialForScreenHost, MaterialKind, MaterialScopeNode, MaterialTable, MaterialTreeNode,
-    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, detailWindowLayout, DETAIL_WINDOW
+    resolveMaterialScope, setMaterialScope, topScreenMaterial, battleButtonArt, battleButtonLook, DANGER_TINT, detailWindowLayout, DETAIL_WINDOW, materialRim
 } from '../assets/scripts/ui/core/MaterialPlateLogic';
 
 const KINDS: readonly MaterialKind[] = ['main', 'sub', 'square', 'capsule', 'plate', 'panel'];
@@ -101,6 +101,13 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         assert.isTrue(battleButtonArt('crimson', null, false) === null);
     });
 
+    suite.test('only light words on a main plate get a dark rim', () => {
+        const light = { color: '#FFFAF0', shadow: '#0F4256', shadowY: 2 };
+        assert.equals('#0F4256', materialRim(light, 'main'));
+        assert.isTrue(materialRim(light, 'capsule') === null);
+        assert.isTrue(materialRim({ color: '#3D2606', shadow: '#FFF3D6', shadowY: -2 }, 'main') === null);
+    });
+
     suite.test('titan toast plate is the sapphire gold-rim board, not marble', () => {
         const titan = materials().titan;
         assert.isTrue(titan.slots?.plate === undefined);
@@ -119,6 +126,16 @@ export function createMaterialPlateLogicSuite(): TestSuite {
         const long = detailWindowLayout(3000, 1920, 0.38);
         assert.equals(1800, long.height);
         assert.isTrue(long.bodyTop - long.bodyHeight >= -long.height / 2 + long.keep, 'body inside');
+    });
+
+    suite.test('danger wears the tinted porcelain plate, secondary can opt into white porcelain', () => {
+        const danger = battleButtonLook('danger', null, false);
+        assert.equals('porcelain/sub', `${danger?.material}/${danger?.art}`);
+        assert.equals(DANGER_TINT, danger?.tint);
+        assert.equals('titan', battleButtonLook('secondary', null, false)?.material);
+        assert.equals('porcelain', battleButtonLook('secondary', null, false, 'porcelain')?.material);
+        assert.equals('titan', battleButtonLook('secondary', null, true, 'porcelain')?.material, 'toggled-on stays gold');
+        assert.isTrue(battleButtonLook('crimson', null, false) === null);
     });
 
     return suite;

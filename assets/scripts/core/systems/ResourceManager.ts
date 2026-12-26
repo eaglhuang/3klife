@@ -2,6 +2,9 @@
 import { Asset, assetManager, AssetManager, Font, ImageAsset, JsonAsset, Prefab, Rect, resources, SpriteFrame, Texture2D } from "cc";
 import { MemoryManager } from "./MemoryManager";
 import { UCUFLogger, LogCategory } from "../utils/UCUFLogger";
+import { createResourceHub } from "./ResourceHubCore";
+import { createLegacyBackend } from "./ResourceLegacyBackend";
+import type { BorrowFilter, BorrowInfo, ResKind, ResLoadOpts, ResourceHub, ResourceHubStats, ResourceScope } from "./ResourceScope";
 
 export interface LoadOptions {
     tags?: string[];
@@ -377,26 +380,39 @@ export class ResourceManager {
     }
     spriteFrameCandidates.forEach(candidate => {
       const asset = this.singleSpriteFrameCache.get(candidate);
-      if (!asset) {
-        return;
-      }
-      // Other holders remain: decrement only (PROG-2-12481)
-      const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
-      if (holders > 0) {
-        this.singleSpriteFrameHolders.set(candidate, holders);
-        return;
-      }
-      this.singleSpriteFrameHolders.delete(candidate);
-      asset.decRef();
-      this.dropWrappedTexture(candidate);
-      this.singleSpriteFrameCache.delete(candidate);
-      this.memoryManager?.notifyReleased(candidate);
-      released = true;
+      if (asset && this.dropSpriteHolder(candidate, asset)) released = true;
     });
     
     if (released) {
       this.pathTags.delete(path);
       this.memoryManager?.notifyReleased(path);
+    }
+  }
+
+  /** -1 holder; true when the cache entry was destroyed */
+  private dropSpriteHolder(candidate: string, asset: SpriteFrame): boolean {
+    // Other holders remain: decrement only (PROG-2-12481)
+    const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
+    if (holders > 0) {
+      this.singleSpriteFrameHolders.set(candidate, holders);
+      return false;
+    }
+    this.singleSpriteFrameHolders.delete(candidate);
+    asset.decRef();
+    this.dropWrappedTexture(candidate);
+    this.singleSpriteFrameCache.delete(candidate);
+    this.memoryManager?.notifyReleased(candidate);
+    return true;
+  }
+
+  // Release only the frame the caller loaded; never whatever now sits at that path
+  public releaseSpriteFrame(path: string, frame: unknown): void {
+    for (const candidate of this.buildSpriteFrameCandidates(path)) {
+      const asset = this.singleSpriteFrameCache.get(candidate);
+      if (asset && asset === frame) {
+        this.dropSpriteHolder(candidate, asset);
+        return;
+      }
     }
   }
 
@@ -476,6 +492,34 @@ export class ResourceManager {
 
     this.pathTags.delete(path);
     this.memoryManager?.notifyReleased(path);
+  }
+
+  // Resource scopes (frozen interface, see ResourceScope.ts)
+
+  private _hub: ResourceHub | null = null;
+
+  private get hub(): ResourceHub {
+    return (this._hub ??= createResourceHub(createLegacyBackend(this)));
+  }
+
+  public scope(name: string): ResourceScope {
+    return this.hub.scope(name);
+  }
+
+  public pin(path: string, kind: ResKind, opts?: ResLoadOpts): Promise<boolean> {
+    return this.hub.pin(path, kind, opts);
+  }
+
+  public unpin(path: string, kind: ResKind, opts?: ResLoadOpts): void {
+    this.hub.unpin(path, kind, opts);
+  }
+
+  public borrows(filter?: BorrowFilter): BorrowInfo[] {
+    return this.hub.borrows(filter);
+  }
+
+  public scopeStats(): ResourceHubStats {
+    return this.hub.stats();
   }
 
   // ─── DC-2-0004: 分層分頁載入 API ──────────────────────────────────────────

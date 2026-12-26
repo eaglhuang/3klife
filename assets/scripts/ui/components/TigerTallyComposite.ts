@@ -21,6 +21,7 @@ import { TALLY_TEMPLATE_CARD_COUNT, extraTallyCardSlots, retargetTallySlotName }
 import { services } from '../../core/managers/ServiceLoader';
 import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame, type BattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { phoneTallyRects } from '../../core/systems/BattlePhoneLayout';
+import { applyTallyGlow, applyTallySliced, fitTallyFrame, loadTallyCardTheme, loadTallyThemeFrame, toTallyColor as toColor } from './TallyCardPainter';
 import { applyTallyPhoneFace, clearTallyPhoneFace } from './TallyPhoneFace';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -87,7 +88,6 @@ function useBitmapCacheForCardLabels(cardNode: Node): void {
         if (label.cacheMode === Label.CacheMode.NONE) label.cacheMode = Label.CacheMode.BITMAP;
     }
 }
-const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 費用章：夠付綠、缺紅（doc_spec_1341 §4） */
 const DEPLOY_OK_COLOR = new Color(120, 224, 130, 255);
 const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
@@ -113,39 +113,8 @@ const STATE_TAG_RARITY_INSET = 66;
 const STATE_TAG_MAX_SHOWN = 2;
 /** 卡圖當背景層的基礎暗化（乘色），讓前景文字讀得清楚 */
 const ART_BASE_SHADE = 150;
-/** 星階共鳴卡的描邊色（淺金） */
-const ENHANCED_RING_COLOR: Rgba = [255, 230, 140, 200];
-/** 外光暈比框圖大一圈的倍率 */
-const GLOW_SCALE = 1.06;
-
-let themePromise: Promise<TallyCardTheme | null> | null = null;
-/** 主題資料只載一次；載入失敗或欄位不全就回 null（呼叫端改用內建預設色，不讓卡面空白），且不快取失敗結果 */
-function loadTallyCardTheme(): Promise<TallyCardTheme | null> {
-    if (!themePromise) {
-        themePromise = services().resource.loadJson<TallyCardTheme>(TALLY_THEME_PATH).then((raw) => {
-            const problems = validateTallyCardTheme(raw);
-            if (problems.length > 0) {
-                UCUFLogger.warn(LogCategory.UI, `[TigerTallyComposite] 主題資料不合格：${problems.join('；')}`);
-                themePromise = null;
-                return null;
-            }
-            return raw;
-        }).catch(() => { themePromise = null; return null; });
-    }
-    return themePromise;
-}
-
 /** 卡面與快覽共用的文字查詢：語系表未載入時退 zh-TW 預設 */
 const tallyText = withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a));
-
-function toColor(c: Rgba, brightness = 1, alphaScale = 1): Color {
-    return new Color(
-        Math.round(c[0] * brightness),
-        Math.round(c[1] * brightness),
-        Math.round(c[2] * brightness),
-        Math.round(c[3] * alphaScale),
-    );
-}
 
 import { TallyCardData } from '../../shared/TallyCardContract';
 
@@ -1095,30 +1064,30 @@ export class TigerTallyComposite extends CompositePanel {
         const ft = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
         const bright = face.brightness;
 
-        const own = ft.frame ? await this._loadThemeFrame(ft.frame) : null;
-        const frame = own ?? await this._loadThemeFrame(theme.placeholderFrame);
+        const own = ft.frame ? await loadTallyThemeFrame(ft.frame) : null;
+        const frame = own ?? await loadTallyThemeFrame(theme.placeholderFrame);
         if (!this._isLoadSeqCurrent(slot, loadSeq)) return;
         const frameSprite = this._slotSprite(`FrameShell${slot}`);
         if (frame && frameSprite) {
-            this._applySliced(frameSprite, frame, theme);
+            applyTallySliced(frameSprite, frame, theme);
             // 正式框圖自帶色，不再染；共用框圖是白底，乘外框階色調
             frameSprite.color = own ? toColor([255, 255, 255, 255], bright) : toColor(ft.tint, bright);
-            this._fitToCard(cardNode, frameSprite.node, theme, true);
+            fitTallyFrame(cardNode, frameSprite.node, theme, true);
         }
         // 彩階：共用框圖＋光暈做色相漸層（正式框圖自帶色就不染）
         if (!own && frameSprite && tallyFrameTierOfCard(theme, face) === 'rainbow') this._rainbowSlots.set(slot, bright);
         else this._rainbowSlots.delete(slot);
         this._syncRainbowTimer();
-        this._applyGlow(cardNode, slot, frame, theme, ft, face);
+        applyTallyGlow(cardNode, `FrameGlow${slot}`, frame, theme, ft, face);
 
-        const brushed = await this._loadThemeFrame(theme.brushed);
+        const brushed = await loadTallyThemeFrame(theme.brushed);
         if (!this._isLoadSeqCurrent(slot, loadSeq)) return;
         const brushedSprite = this._slotSprite(`FrameBrushed${slot}`);
         if (brushed && brushedSprite) {
             brushedSprite.spriteFrame = brushed;
             brushedSprite.type = Sprite.Type.TILED;
             brushedSprite.color = new Color(255, 255, 255, Math.round(theme.brushedOpacity * bright));
-            this._fitToCard(cardNode, brushedSprite.node, theme, false);
+            fitTallyFrame(cardNode, brushedSprite.node, theme, false);
             brushedSprite.node.active = true;
         } else if (brushedSprite) {
             brushedSprite.node.active = false;
@@ -1161,50 +1130,6 @@ export class TigerTallyComposite extends CompositePanel {
         }
     };
 
-    /** 外光暈：框圖放大一圈墊在後面。紫／金／紅／彩階依主題有常駐光暈；其餘階只有星階共鳴時畫淺金描邊；節點只在需要時才建 */
-    private _applyGlow(cardNode: Node, slot: number, frame: SpriteFrame | null, theme: TallyCardTheme, ft: TallyFrameTierTheme, face: TallyCardFaceB): void {
-        const name = `FrameGlow${slot}`;
-        const color = ft.glow ?? (face.enhancedGlow ? ENHANCED_RING_COLOR : null);
-        let glow = cardNode.getChildByName(name);
-        if (!color || !frame) {
-            if (glow) glow.active = false;
-            return;
-        }
-        if (!glow) {
-            glow = new Node(name);
-            glow.layer = cardNode.layer;
-            glow.addComponent(UITransform);
-            glow.addComponent(Sprite);
-            cardNode.addChild(glow);
-            glow.setSiblingIndex(0);
-        }
-        const sprite = glow.getComponent(Sprite)!;
-        this._applySliced(sprite, frame, theme);
-        sprite.color = toColor(color, face.brightness);
-        this._fitToCard(cardNode, glow, theme, true, GLOW_SCALE);
-        glow.active = true;
-    }
-
-    private async _loadThemeFrame(path: string): Promise<SpriteFrame | null> {
-        return services().resource.loadSpriteFrame(path, { preferTextureFallback: true }).catch(() => null);
-    }
-
-    private _applySliced(sprite: Sprite, frame: SpriteFrame, theme: TallyCardTheme): void {
-        sprite.spriteFrame = frame;
-        sprite.type = Sprite.Type.SLICED;
-        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        const [left, top, right, bottom] = theme.sliceBorder;
-        frame.insetLeft = left;
-        frame.insetTop = top;
-        frame.insetRight = right;
-        frame.insetBottom = bottom;
-        sprite.node.active = true;
-    }
-
-    /**
-     * 把框圖類節點鋪滿整張卡。scaled=true：節點等比縮放（卡寬 / 設計寬），尺寸補回設計座標，
-     * 使九宮格切邊在 224 寬下維持 287 設計稿的比例；scaled=false：不縮放，直接用卡片尺寸（拉絲層用，平鋪格不跟著縮）。
-     */
     /** 觸控下限（PROG-2-10474）：窄視窗縮小時把虎符卡撐到邏輯 44px 以上；寬視窗不動，保留直式彈性 */
     private _enforceCardTouchMin(cardNode: Node): void {
         const ui = cardNode.getComponent(UITransform);
@@ -1237,23 +1162,6 @@ export class TigerTallyComposite extends CompositePanel {
         for (const childWidget of cardNode.getComponentsInChildren(Widget)) {
             if (childWidget.node !== cardNode) childWidget.updateAlignment();
         }
-    }
-
-    private _fitToCard(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {
-        const cardUi = cardNode.getComponent(UITransform);
-        const ui = node.getComponent(UITransform);
-        if (!cardUi || !ui) return;
-        const w = cardUi.width > 0 ? cardUi.width : theme.cardWidth;
-        const h = cardUi.height > 0 ? cardUi.height : theme.cardHeight;
-        node.setPosition(0, 0, 0);
-        if (!scaled) {
-            node.setScale(1, 1, 1);
-            ui.setContentSize(w, h);
-            return;
-        }
-        const base = w / theme.cardWidth;
-        node.setScale(base * extra, base * extra, 1);
-        ui.setContentSize(w / base, h / base);
     }
 
     private async _applyCardArt(slot: number, data: TallyCardData, face: TallyCardFaceB, loadSeq: number): Promise<void> {

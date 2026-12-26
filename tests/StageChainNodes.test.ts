@@ -54,7 +54,7 @@ export function createStageChainNodesSuite(): TestSuite {
     suite.test('真實資料：Theme 與 Required_Loadout 有值，節點表通過驗證', () => {
         const nodes = buildStageChainNodes(loadEncounters(), resolveName);
         assert.equals('攻城', nodes[0].theme);
-        assert.equals('夜襲', nodes[1].theme);
+        assert.equals('伏擊', nodes[1].theme);
         assert.equals('破城', nodes[0].requiredLoadout.join('、'));
         assert.equals(0, validateStageChainNodes(nodes).length);
     });

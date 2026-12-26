@@ -9,8 +9,12 @@ import { uxTextWidth, type UxFrame, type UxItem, type UxRect } from './UxDraw';
 
 export interface UxConfirmView { title: string; lines: readonly string[]; no: string; yes: string }
 
-/** extra 是標題下方要留給頭像的高度；回傳那塊位置 */
-export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra = 0): UxRect {
+/**
+ * extra 是標題下方要留給頭像的高度；回傳那塊位置。
+ * avoid 是後面那顆開窗用的鈕：小視窗往上移，讓兩顆確認鈕不疊在它上面（同一處按兩下不會直接確定）；
+ * 上面不夠高就縮 extra 那塊。
+ */
+export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra = 0, avoid?: UxRect): UxRect {
     const p = f.portrait;
     const { safe } = f;
     const pad = p ? 16 : 48;
@@ -21,8 +25,12 @@ export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra 
     const lineH = p ? 24 : 54;
     const buttonH = p ? 58 : 116;
     const w = p ? safe.w - 28 : 880;
-    const h = pad * 2 + titleH + extra + view.lines.length * lineH + gap * 2 + buttonH;
-    const box = { x: safe.x + (safe.w - w) / 2, y: safe.y + (safe.h - h) / 2, w, h };
+    const fixed = pad * 2 + titleH + view.lines.length * lineH + gap * 2 + buttonH;
+    // 視窗下緣最低能到哪：確認鈕下緣要停在 avoid 上緣之上
+    const floor = avoid ? avoid.y - gap + pad : Infinity;
+    extra = Math.max(0, Math.min(extra, floor - safe.y - fixed));
+    const h = fixed + extra;
+    const box = { x: safe.x + (safe.w - w) / 2, y: Math.min(safe.y + (safe.h - h) / 2, floor - h), w, h };
     const x = box.x + pad;
     const inner = w - pad * 2;
     const extraRect = { x, y: box.y + pad + titleH + gap / 2, w: inner, h: extra };

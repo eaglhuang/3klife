@@ -138,6 +138,12 @@ function titleBlock(f: UxFrame, out: UxItem[], view: BattleResultView, x: number
         const sx = p ? x + (w - total) / 2 : x + 6;
         view.stars.forEach((on, i) => out.push({ k: 'text', text: '★', size: star, bold: true, color: on ? 'hi' : 'dim', align: 'center', x: sx + i * star, y: y + h, w: star, h: Math.ceil(star * 1.2) }));
         used += Math.ceil(star * 1.2);
+        if (view.starHint) {
+            const hs = p ? 13 : 20;
+            const hh = paragraphHeight(view.starHint, w, hs);
+            out.push({ k: 'text', text: view.starHint, size: hs, color: 'dim', align, x, y: y + used, w, h: hh });
+            used += hh;
+        }
     }
     return used;
 }
@@ -159,7 +165,7 @@ function mainPortrait(f: UxFrame, out: UxItem[], view: BattleResultView, t: Batt
     let used = 0;
     const heroMin = 200;
     const top = y + 8;
-    const titleH = 38 * 1.25 + (view.stars.length ? 36 : 0);
+    const titleH = 38 * 1.25 + (view.stars.length ? 36 : 0) + (view.starHint ? paragraphHeight(view.starHint, inner, 13) : 0);
 
     // 面板高度（由下往上）
     const panels: { h: number; draw: (r: UxRect) => void }[] = [];

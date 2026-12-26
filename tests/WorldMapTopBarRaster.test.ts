@@ -2,7 +2,7 @@
  * WorldMapTopBarRaster.test.ts — 大地圖按鈕版面、指標追蹤、遮罩去雜點（PROG-2-12376）
  */
 import { assert, TestSuite } from './TestRunner';
-import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost, coverFit, containFit, homeZoom, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
+import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost, coverFit, containFit, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -33,6 +33,15 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         assert.equals(false, 'closeBottom' in l, '關閉只有一顆');
     });
 
+    suite.test('返回鈕離右緣至少 16 點（含安全區內縮時仍在安全區內）', () => {
+        const W = 2338, H = 1080, upp = H / 390;
+        const plain = layoutTopBar({ W, H, unitsPerPt: upp, safeTop: 0, safeRight: 0, safeBottom: 0, widths: [96, 120, 150], drawH: 38 });
+        assert.equals(true, W / 2 - (plain.close.x + plain.close.w / 2) >= 16 * upp - 1e-6, '無安全區：右緣留 16 點');
+        const notch = 60;
+        const safe = layoutTopBar({ W, H, unitsPerPt: upp, safeTop: 0, safeRight: notch, safeBottom: 0, widths: [96, 120, 150], drawH: 38 });
+        assert.equals(true, W / 2 - (safe.close.x + safe.close.w / 2) >= notch + 16 * upp - 1e-6, '有安全區：安全區內縮加 16 點');
+    });
+
     suite.test('地圖鋪滿標題列下方：手機橫式鋪滿寬、直式鋪滿高；演出中塞得下全圖', () => {
         const fit = coverFit(2338, 1080, 160, 1280, 960);
         assert.equals(true, Math.abs(1280 * fit - 2338) < 0.01, '橫式寬度剛好鋪滿');
@@ -43,13 +52,11 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         assert.equals(true, 1280 * all <= 2338 && 960 * all <= 1080 - 160 + 0.01, '全圖塞得下');
     });
 
-    suite.test('打開大地圖：直式看得到整張圖的寬（東側各州不被裁），橫式不變', () => {
+    suite.test('打開大地圖：直式一倍＝高度填滿（左右拖著看），不留黑邊', () => {
         for (const H of [1640, 2338]) {
             const cover = coverFit(1080, H, 160, 1280, 960);
-            assert.equals(true, Math.abs(1280 * cover * homeZoom(1080, H, cover, 1280) - 1080) < 0.01, `高 ${H}`);
+            assert.equals(true, Math.abs(960 * cover - (H - 160)) < 0.01 && 1280 * cover >= 1080, `高 ${H}`);
         }
-        assert.equals(1, homeZoom(2338, 1080, coverFit(2338, 1080, 160, 1280, 960), 1280));
-        assert.equals(1, homeZoom(1920, 1080, coverFit(1920, 1080, 100, 1280, 960), 1280));
     });
 
     suite.test('州牌：多數持有者；重疊的牌子往下讓開', () => {

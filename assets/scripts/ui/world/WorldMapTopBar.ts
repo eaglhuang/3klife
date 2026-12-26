@@ -43,7 +43,8 @@ export interface TopBarLayout {
 
 export const MIN_TAP_PT = 44;
 const TOP_GAP_PT = 10;
-const SIDE_GAP_PT = 12;
+/** 右緣至少留 16 點（12/25 實機：返回鈕貼到螢幕右緣，離邊太近） */
+export const SIDE_GAP_PT = 16;
 const BTN_GAP_PT = 4;
 
 export function layoutTopBar(i: TopBarInput): TopBarLayout {
@@ -85,14 +86,6 @@ export function coverFit(W: number, H: number, barH: number, mapW: number, mapH:
 export function containFit(W: number, H: number, barH: number, mapW: number, mapH: number): number {
     const fit = Math.min((W * 0.94) / mapW, (H - barH) / mapH);
     return fit > 0 ? fit : 1;
-}
-
-/**
- * 地圖一打開（也是最小）的縮放，相對 coverFit：橫式 1（鋪滿）；直式縮到整張圖的寬度都看得到，
- * 不然東西兩側各州都在畫面外（12/17 直拿回報：幽州、揚州被切）。
- */
-export function homeZoom(W: number, H: number, cover: number, mapW: number): number {
-    return W < H && cover > 0 ? Math.min(1, W / (mapW * cover)) : 1;
 }
 
 /** 指標表：記每根指標最後更新時間，太久沒動靜（掉了 END／CANCEL）的在新觸碰開始時清掉。 */
@@ -159,9 +152,9 @@ export function buttonMetrics(unitsPerPt: number, baseH: number, baseFont: numbe
     return { drawH, k: drawH / baseH, fontK };
 }
 
-/** 城市名字放大倍數：讓名字在畫面上至少約 PHONE_LABEL_PT 點；fit＝地圖適配縮放。電腦回 1。 */
-export function cityLabelBoost(unitsPerPt: number, fit: number, labelFont: number): number {
+/** 城市名字放大倍數：讓名字在畫面上至少約 targetPt 點；fit＝地圖適配縮放。電腦回 1。 */
+export function cityLabelBoost(unitsPerPt: number, fit: number, labelFont: number, targetPt = PHONE_LABEL_PT): number {
     const upp = unitsPerPt > 0 ? unitsPerPt : 1;
     if (!(fit > 0)) return 1;
-    return Math.min(3, Math.max(1, (PHONE_LABEL_PT * upp) / (labelFont * fit)));
+    return Math.min(3, Math.max(1, (targetPt * upp) / (labelFont * fit)));
 }

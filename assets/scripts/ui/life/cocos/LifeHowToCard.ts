@@ -8,6 +8,7 @@
 import { Color, Node, UITransform } from 'cc';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 import { uxFitText } from '../../coreux/UxDraw';
+import { nextFrameOnce } from '../../core/NextFrameOnce';
 
 export const HOWTO_CARD_NODE = 'LifeHowToCard';
 
@@ -33,13 +34,20 @@ export interface HowToCardOpts {
     centered?: boolean;
 }
 
+/** 每個父節點目前掛著的尺寸監聽；關卡片或重開時拆掉 */
+const resizeDetachers = new WeakMap<Node, () => void>();
+
 export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
+    resizeDetachers.get(parent)?.();
     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
+    const detach = (): void => { later.cancel(); parent.off(Node.EventType.SIZE_CHANGED, onResize); };
+    const onClose = opts.onClose;
+    opts = { ...opts, onClose: () => { detach(); onClose?.(); } };
     let cur = buildHowToCard(parent, w, h, opts);
     let W = w;
     let H = h;
     // 卡片開著時轉向：依父節點新尺寸重建（卡片只有文字，重建不影響局面，也不呼叫 onClose）
-    const onResize = (): void => {
+    const later = nextFrameOnce(() => {
         if (!cur.isValid) { parent.off(Node.EventType.SIZE_CHANGED, onResize); return; }
         const pui = parent.getComponent(UITransform);
         if (!pui || (pui.width === W && pui.height === H)) return;
@@ -47,8 +55,10 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
         H = pui.height;
         cur.destroy();
         cur = buildHowToCard(parent, W, H, opts);
-    };
+    });
+    const onResize = (): void => later.request();
     parent.on(Node.EventType.SIZE_CHANGED, onResize);
+    resizeDetachers.set(parent, detach);
     return cur;
 }
 
