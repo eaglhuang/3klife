@@ -1,14 +1,15 @@
 /**
- * DuelAcceptanceRules — 單挑接受判定與拒絕懲罰（WBS NUM-02，PROG-2-0922）
+ * DuelAcceptanceRules — 單挑接受判定與拒戰代價（WBS NUM-02，PROG-2-0922）
  *
  * 規格：score = 0.45 × 防守方主將血量（currentHP / maxHP）+ 0.35 × 防守方場上分隊現存兵力 / 上限 + 0.2 × 戰力優勢（E-7 字面），score ≥ 0.58 接受；
- * 拒絕則防守方全軍攻擊與最大 HP 減半、HP 減半。
+ * 拒絕則防守方場上部隊士氣下降（不分敵我），不再減半。
  */
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { autoDuelReply, duelPercent } from '../assets/scripts/core/systems/DuelChoice';
 import { TestSuite, assert } from './TestRunner';
 
 function general(id: string, faction: Faction): GeneralUnit {
@@ -77,21 +78,26 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         assert.isTrue(withTroop - noTroop >= 0.35, `with=${withTroop} no=${noTroop}`);
     });
 
-    suite.test('拒絕懲罰：防守方全軍攻擊與最大 HP 減半、主將 HP 減半', () => {
+    suite.test('敵方拒戰：只掉士氣 5，血量與主將不減，單挑機會用掉', () => {
         const ctrl = duelBattle(3, 2, 1, 1);
         const enemyTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Enemy)!;
-        const attackBefore = enemyTroop.getEffectiveAttack();
+        const playerTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
         const maxHpBefore = enemyTroop.getEffectiveMaxHp();
         const generalHpBefore = ctrl.state.enemyGeneral!.currentHp;
-        const playerTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
-        const playerAttackBefore = playerTroop.getEffectiveAttack();
 
         ctrl.resolveDuelChallenge(Faction.Player, false);
 
-        assert.equals(attackBefore - Math.floor(attackBefore / 2), enemyTroop.getEffectiveAttack(), '攻擊減半');
-        assert.equals(maxHpBefore - Math.floor(maxHpBefore / 2), enemyTroop.getEffectiveMaxHp(), '最大 HP 減半');
-        assert.equals(Math.floor(generalHpBefore / 2), ctrl.state.enemyGeneral!.currentHp, '主將 HP 減半');
-        assert.equals(playerAttackBefore, playerTroop.getEffectiveAttack(), '挑戰方不受懲罰');
+        assert.equals(-5, enemyTroop.morale);
+        assert.equals(0, playerTroop.morale);
+        assert.equals(maxHpBefore, enemyTroop.getEffectiveMaxHp());
+        assert.equals(generalHpBefore, ctrl.state.enemyGeneral!.currentHp);
+        assert.isTrue(ctrl.isDuelChallengeResolved());
+    });
+
+    suite.test('代打：勝算 40% 起才打', () => {
+        assert.equals('duel', autoDuelReply(duelPercent(0.395)));
+        assert.equals('decline', autoDuelReply(duelPercent(0.394)));
+        assert.equals('decline', autoDuelReply(duelPercent(Number.NaN)));
     });
 
     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {
@@ -105,6 +111,52 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
 
         assert.equals(attackBefore, enemyTroop.attackBonus);
         assert.equals(maxHpBefore, enemyTroop.getEffectiveMaxHp());
+    });
+
+    suite.test('避戰（敵將叫陣）：只掉士氣 5、不減半，之後我方仍可主動挑', () => {
+        const ctrl = duelBattle(3, 2, 1, 1);
+        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+        const hpBefore = mine.getEffectiveMaxHp();
+        const generalHpBefore = ctrl.state.playerGeneral!.currentHp;
+
+        ctrl.resolveDuelChallenge(Faction.Enemy, false);
+
+        assert.equals(-5, mine.morale);
+        assert.equals(hpBefore, mine.getEffectiveMaxHp());
+        assert.equals(generalHpBefore, ctrl.state.playerGeneral!.currentHp);
+        assert.isFalse(ctrl.isDuelChallengeResolved());
+    });
+
+    suite.test('我方主將走到敵陣前要先問：避戰不結算、同回合不再問、舊 id 無效、選擇有紀錄', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        const flow = ctrl['duelFlow'];
+        const request = flow.offerDuelChoice(true, () => false)!;
+        assert.equals('player', request.initiator);
+        assert.equals(0, request.declineMoraleCost);
+        assert.equals(request.id, flow.offerDuelChoice(true, () => false)!.id);
+        assert.equals(null, flow.takeDuelChoice(request.id + 1, 'duel'));
+        assert.equals('ongoing', ctrl.answerDuelChoice(request.id, 'decline'));
+        assert.equals(null, flow.offerDuelChoice(true, () => false));
+        assert.equals(1, ctrl.getDuelChoiceLog().length);
+        assert.isFalse(ctrl.isDuelChallengeResolved());
+    });
+
+    suite.test('敵將叫陣：第 3 回合起、一場一次', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        const flow = ctrl['duelFlow'];
+        assert.equals(null, flow.offerDuelChoice(false, () => true), '第 1 回合不叫陣');
+        const battle = services().battle;
+        const original = battle.getSnapshot;
+        battle.getSnapshot = () => ({ ...original.call(battle), turn: 3 });
+        try {
+            const request = flow.offerDuelChoice(false, () => true)!;
+            assert.equals('enemy', request.initiator);
+            assert.equals(5, request.declineMoraleCost);
+            ctrl.answerDuelChoice(request.id, 'decline');
+            assert.equals(null, flow.offerDuelChoice(false, () => true));
+        } finally {
+            battle.getSnapshot = original;
+        }
     });
 
     return suite;

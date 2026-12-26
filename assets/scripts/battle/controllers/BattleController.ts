@@ -59,6 +59,7 @@ import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type 
 import { detectRelationEvents, RelationEventLedger, type RelationEventHit } from '../../core/systems/RelationEvents';
 import { BattleCombatResolver } from '../runtime/BattleCombatResolver';
 import { BattleGeneralDuelFlow } from '../runtime/BattleGeneralDuelFlow';
+import type { DuelChoiceReply, DuelChoiceRequest, DuelInitiator, DuelResolution } from '../../core/systems/DuelChoice';
 import { BattleTileBuffLifecycleManager, DEFAULT_BATTLE_TILE_BUFF_CONFIG, type BattleTileBuffConfig } from '../runtime/BattleTileBuffLifecycleManager';
 import { announceBattleEnd, resolveBattleVictory, resolveCampCapture } from '../runtime/BattleVictoryResolver';
 import { refreshFloodAttackTerrain, resolveBattleTacticBehavior } from '../shared/BattleTacticBehavior';
@@ -219,7 +220,6 @@ export class BattleController {
   private readonly unitSpawner = new BattleUnitSpawner({
     getLeadGeneral: (faction) => (this.basicTroopRules.leadStats ? this.state.getGeneral(faction) : null),
     state: this.state,
-    getDuelRejectedFaction: () => this.duelRejectedFaction,
     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
     consumeTileBuff: (unit) => this.tileBuffLifecycleManager.consumeTileBuff(unit),
   });
@@ -350,13 +350,6 @@ export class BattleController {
     this.duelFlow.isWaitingDuelPlacement = value;
   }
   /** 拒絕單挑的一方（施加懲罰用） */
-  private get duelRejectedFaction(): Faction | null {
-    return this.duelFlow.duelRejectedFaction;
-  }
-  private set duelRejectedFaction(faction: Faction | null) {
-    this.duelFlow.duelRejectedFaction = faction;
-  }
-  /** 單挑挑戰是否已經結算過，避免每回合重複觸發 */
   private get duelChallengeResolved(): boolean {
     return this.duelFlow.duelChallengeResolved;
   }
@@ -3034,13 +3027,6 @@ export class BattleController {
     return this.commitBattleResult(this.checkVictory());
   }
 
-  /**
-   * 取得拒絕單挑的陣營（用於新部署小兵時自動施加懲罰減半）。
-   */
-  public getDuelRejectedFaction(): Faction | null {
-    return this.duelFlow.getDuelRejectedFaction();
-  }
-
   public isDuelChallengeResolved(): boolean {
     return this.duelFlow.isDuelChallengeResolved();
   }
@@ -3048,6 +3034,28 @@ export class BattleController {
   /** 上一場成立的單挑誰贏；沒分出勝負是 null（PROG-2-9335） */
   public getLastDuelWinner(): Faction | null {
     return this.duelFlow.lastDuelWinner;
+  }
+
+  public pendingDuelChoice(): DuelChoiceRequest | null {
+    return this.duelFlow.pendingDuelChoice();
+  }
+
+  public offerDuelChoice(): DuelChoiceRequest | null {
+    return this.duelFlow.offerDuelChoice(this.isGeneralFacingEnemyGeneral(Faction.Player), () => this.shouldEnemyInitiateDuel());
+  }
+
+  public takeDuelChoice(id: number, reply: DuelChoiceReply): DuelResolution<Faction> | null {
+    return this.duelFlow.takeDuelChoice(id, reply);
+  }
+
+  /** 不需要演出時（模擬、測試）一步回覆並結算 */
+  public answerDuelChoice(id: number, reply: DuelChoiceReply): BattleResult {
+    const res = this.takeDuelChoice(id, reply);
+    return res ? this.resolveDuelChallenge(res.challenger, res.accepted) : 'ongoing';
+  }
+
+  public getDuelChoiceLog(): ReadonlyArray<{ turn: number; initiator: DuelInitiator; reply: DuelChoiceReply }> {
+    return this.duelFlow.duelChoiceLog;
   }
 
   /**

@@ -54,8 +54,16 @@ export function screenPerDesign(): number {
 }
 
 /** 彈窗標題（純文字，方便單元測試） */
-export function formatDuelChallengeTitle(enemyName: string, playerName: string): string {
+export function formatDuelChallengeTitle(enemyName: string, playerName: string, initiator: 'player' | 'enemy' = 'enemy'): string {
+  if (initiator === 'player') return battleTr('battle.duel.challenge.title_ours', '{0} 要向 {1} 挑戰嗎？', playerName, enemyName);
   return battleTr('battle.duel.challenge.title', '敵將 {0} 向 {1} 發起單挑！', enemyName, playerName);
+}
+
+/** 提示一行：避戰的代價 */
+export function formatDuelHint(declineCost: number): string {
+  return declineCost > 0
+    ? battleTr('battle.duel.challenge.hint_call', '避戰會讓我軍士氣 -{0}。', declineCost)
+    : battleTr('battle.duel.challenge.hint_ours', '避戰沒有代價。');
 }
 
 /** 勝算一行文字；playerScore 為 0~1 的我方勝算，超出範圍夾住，NaN 視為 0 */
@@ -122,6 +130,7 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   public readonly node: Node;
   private readonly _titleLabel: Label;
   private readonly _rateLabel: Label;
+  private readonly _hintLabel: Label;
   private readonly _card: Node;
   private readonly _title: Node;
   private readonly _rate: Node;
@@ -155,13 +164,13 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
 
     this._titleLabel = createLabelNode(card, 'Title', PANEL_W - 40, 48, '', 30, Color.WHITE, 0, PANEL_H / 2 - 50);
     this._rateLabel = createLabelNode(card, 'Rate', PANEL_W - 40, 40, '', 26, new Color(255, 214, 120, 255), 0, 20);
-    createLabelNode(
-      card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻擊與生命減半。'), 22,
+    this._hintLabel = createLabelNode(
+      card, 'Hint', PANEL_W - 40, 40, '', 22,
       new Color(210, 210, 210, 255), 0, -20,
     );
     const btnY = duelCardLayout(0).buttonY;
-    const accept = createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.accept', '接受'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
-    const reject = createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.reject', '拒絕'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
+    const accept = createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.fight', '單挑'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
+    const reject = createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.avoid', '避戰'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
     this._card = card;
     this._title = card.getChildByName('Title')!;
     this._rate = card.getChildByName('Rate')!;
@@ -172,8 +181,9 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   }
 
   /** 顯示邀請；每次都更新文字並置於最上層，淡入 */
-  public show(enemyName: string, playerName: string, playerScore: number): void {
-    this._titleLabel.string = formatDuelChallengeTitle(enemyName, playerName);
+  public show(enemyName: string, playerName: string, playerScore: number, initiator: 'player' | 'enemy' = 'enemy', declineCost = 0): void {
+    this._titleLabel.string = formatDuelChallengeTitle(enemyName, playerName, initiator);
+    this._hintLabel.string = formatDuelHint(declineCost);
     this._rateLabel.string = formatDuelWinRateText(playerScore);
 
     this._applyLayout(duelCardLayout(screenPerDesign()));

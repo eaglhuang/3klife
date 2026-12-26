@@ -69,27 +69,16 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
         assert.isTrue(turn() > before, '特寫收掉後照常推進');
     });
 
-    suite.test('敵將發起單挑：自動代打照評估代為決定，不等玩家點選', async () => {
-        const { ctx, clock, flow } = setup();
-        let decided: boolean | null = null;
-        flow._onPlayerDuelDecision = async (accepted: boolean) => { decided = accepted; ctx.isDuelPanelActive = false; };
-        flow._showDuelChallengePanel();
-        assert.isTrue(ctx.isDuelPanelActive, '決定前仍擋住回合推進');
-        clock.advance(5);
-        assert.isTrue(decided !== null, '已代為接受或拒絕');
-        assert.isFalse(ctx.isDuelPanelActive);
-    });
-
-    suite.test('自動代打單挑只看畫面勝算：舊分數說接也會拒絕，勝算高才接（PROG-2-11132）', () => {
-        for (const [odds, expected] of [[0.5, false], [0.6, true]] as const) {
-            const { ctrl, clock, flow } = setup();
-            ctrl.estimateDuelOdds = () => odds;
-            ctrl.evaluateDuelAcceptance = () => ({ accepted: !expected, score: expected ? 0 : 1, defenderFaction: Faction.Player });
-            let decided: boolean | null = null;
-            flow._onPlayerDuelDecision = async (accepted: boolean) => { decided = accepted; };
-            flow._showDuelChallengePanel();
+    suite.test('單挑要決定時：自動代打照 autoReply 代答，不等玩家點選', () => {
+        for (const reply of ['duel', 'decline'] as const) {
+            const { ctx, clock, flow } = setup();
+            let decided: string | null = null;
+            flow._onDuelReply = async (_request: unknown, answered: string) => { decided = answered; ctx.isDuelPanelActive = false; };
+            flow._showDuelChallengePanel({ id: 1, initiator: 'enemy', enemyGeneralName: '敵', playerGeneralName: '我', winPercent: 50, declineMoraleCost: 5, autoReply: reply });
+            assert.isTrue(ctx.isDuelPanelActive, '決定前仍擋住回合推進');
             clock.advance(5);
-            assert.equals(expected, decided);
+            assert.equals(reply, decided);
+            assert.isFalse(ctx.isDuelPanelActive);
         }
     });
 

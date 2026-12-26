@@ -75,7 +75,8 @@ export interface IBattleLogLike {
 
 export interface IDuelChallengeLike {
     node: Node;
-    show(challengerName: string, defenderName: string, defenderWinRate: number): void;
+    /** initiator：'enemy' 敵將叫陣／'player' 我方要不要挑；declineCost：避戰扣的士氣（兩鈕：duelAccepted＝單挑、duelRejected＝避戰） */
+    show(enemyName: string, playerName: string, playerWinRate: number, initiator?: 'player' | 'enemy', declineCost?: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
 }
 

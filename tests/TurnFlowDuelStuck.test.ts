@@ -82,7 +82,7 @@ export function createTurnFlowDuelStuckSuite(): TestSuite {
         clock.advance(40);
         assert.isTrue(ctx.isAdvancingTurn, '等玩家決定時不可解鎖');
         ctx.deployRuntime = { showToast() {} };
-        await (flow as any)._onPlayerDuelDecision(true);
+        await (flow as any)._onDuelReply({ id: 1, initiator: 'enemy', enemyGeneralName: '敵', playerGeneralName: '我' }, 'duel');
         assert.isFalse(ctx.isDuelPanelActive);
         clock.advance(40);
         assert.isFalse(ctx.isAdvancingTurn);
