@@ -1,0 +1,132 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index e00f34f978..f74f9f0e68 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -613,6 +613,8 @@ export class LobbyScene extends Component {
+     private _seasonFlowPending = false;
+     /** 換年要等俘虜處置頁收起才接著跑（PROG-2-12475） */
+     private _rolloverWaitsForPrisoner = false;
++    /** 換年在等頓悟小卡回答（或排隊中的小卡），由巡檢接著跑 */
++    private _rolloverWaitsForEpiphany = false;
+     /** 首年目標進度條與領獎結算（PROG-2-10062）；Toast 排隊逐則播，避免一次完成多項互相蓋掉 */
+     private _year1Goals: Year1GoalsController | null = null;
+     private _year1Panel: Year1GoalsPanel | null = null;
+@@ -5468,7 +5470,7 @@ export class LobbyScene extends Component {
+ 
+     /** 進大廳自動開的季報與紅顏展示要先讓路：大廳未就緒、換季換年流程中、俘虜頁還在排隊 */
+     private _entryPopupsBusy(): boolean {
+-        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null
++        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null || this._rolloverWaitsForEpiphany
+             || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner');
+     }
+ 
+@@ -7107,6 +7109,7 @@ export class LobbyScene extends Component {
+         this._pumpAutoPopups();
+         this._yearReport?.flush();
+         this._windows.flush();
++        this._resumeRolloverAfterEpiphany();
+         this._retryLordVisit();
+         const children = this._overlayChildren();
+         const panelOpen = isLobbyPanelOpen(children);
+@@ -9011,11 +9014,24 @@ export class LobbyScene extends Component {
+         if (!this.node?.isValid || !isYearEndRolloverPending(session.gameTime, session.yearEndDefenseYear)) return;
+         // 俘虜處置頁還開著：換季彈窗（戰報、季報、威脅…）排到它收起之後，不疊在它上面（PROG-2-12475）
+         if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
++        // 頓悟小卡開著或還在排隊：回答完再換年
++        if (this._epiphanyPending()) { this._rolloverWaitsForEpiphany = true; return; }
+         await this._onClickAdvanceSeason();
+         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
+         this._openCeremonyIfMissed();
+     }
+ 
++    private _epiphanyPending(): boolean {
++        return this._epiphanyCard?.asking === true || this._windows?.isWaiting('epiphany') === true;
++    }
++
++    /** 小卡沒了（回答、作廢、沒出卡都算）就把等著的換年接著跑 */
++    private _resumeRolloverAfterEpiphany(): void {
++        if (!this._rolloverWaitsForEpiphany || this._epiphanyPending()) return;
++        this._rolloverWaitsForEpiphany = false;
++        void this._resumeYearEndRollover();
++    }
++
+     /** 有待播的典禮、沒在播、也沒有流程會接手時補開一次 */
+     private _openCeremonyIfMissed(): void {
+         if (shouldFallbackOpenCeremony({ pendingCeremonyYear: this._pendingCeremonyYear, ceremonyActive: Boolean(this._ceremonyHost?.node.active), seasonFlowPending: this._seasonFlowPending || Boolean(this._autoPopups?.holds('yearEnd')) })) this._openYearEndCeremony();
+@@ -9094,7 +9110,7 @@ export class LobbyScene extends Component {
+     private _pumpAutoPopups(): void {
+         const run = this._autoPopups;
+         if (!run || !this.isValid) return;
+-        run.pump(!this._eventModals.isIdle() || this._prisonerShowing() || !isHallIdle(this._activeCanvasHostNames()));
++        run.pump(!this._eventModals.isIdle() || this._prisonerShowing() || this._epiphanyCard?.asking === true || !isHallIdle(this._activeCanvasHostNames()));
+         if (run.done) this._autoPopups = null;
+     }
+ 
+diff --git a/tests/EpiphanyOverlap.test.ts b/tests/EpiphanyOverlap.test.ts
+new file mode 100644
+index 0000000000..d465898187
+--- /dev/null
++++ b/tests/EpiphanyOverlap.test.ts
+@@ -0,0 +1,62 @@
++/**
++ * 頓悟小卡不疊窗：換年等小卡回答完才跑；換年後的自動彈窗也等小卡。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++
++const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
++
++function rig(state: { asking: boolean; waiting: boolean }) {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const log: string[] = [];
++    const scene = Object.create(LobbyScene.prototype);
++    Object.defineProperty(scene, 'isValid', { value: true });
++    Object.defineProperty(scene, 'node', { value: { isValid: true } });
++    Object.assign(scene, {
++        _epiphanyCard: { get asking() { return state.asking; } },
++        _windows: { isWaiting: (id: string) => id === 'epiphany' && state.waiting },
++        _rolloverWaitsForEpiphany: false,
++        _eventModals: { isIdle: () => true },
++        _prisonerShowing: () => false,
++        _activeCanvasHostNames: () => [],
++        _onClickAdvanceSeason: async () => { log.push('advance'); },
++        _openCeremonyIfMissed: () => {},
++    });
++    return { scene, log };
++}
++
++export function createEpiphanyOverlapSuite(): TestSuite {
++    const suite = new TestSuite('EpiphanyOverlap (頓悟小卡不疊窗)');
++
++    suite.test('換年：小卡排隊或開著時等，回答後接著跑一次', async () => {
++        const original = ServiceLoader.getInstance;
++        ServiceLoader.getInstance = (() => ({ session: { gameTime: { currentYear: 1, currentSeason: 4 }, yearEndDefenseYear: 1 } })) as never;
++        try {
++            const state = { asking: false, waiting: true };
++            const { scene, log } = rig(state);
++            await scene._resumeYearEndRollover();
++            scene._resumeRolloverAfterEpiphany();
++            state.waiting = false; state.asking = true;
++            scene._resumeRolloverAfterEpiphany();
++            assert.equals('', log.join(','));
++            state.asking = false;
++            scene._resumeRolloverAfterEpiphany();
++            scene._resumeRolloverAfterEpiphany();
++            await tick();
++            assert.equals('advance', log.join(','));
++        } finally { ServiceLoader.getInstance = original; }
++    });
++
++    suite.test('換年後的自動彈窗：小卡開著（含延遲出現中）時擋住', () => {
++        const state = { asking: true, waiting: false };
++        const { scene } = rig(state);
++        const blocked: boolean[] = [];
++        scene._autoPopups = { pump: (b: boolean) => { blocked.push(b); }, done: false };
++        scene._pumpAutoPopups();
++        state.asking = false;
++        scene._pumpAutoPopups();
++        assert.equals('true,false', blocked.join(','));
++    });
++
++    return suite;
++}
