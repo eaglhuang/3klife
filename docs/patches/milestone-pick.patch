@@ -1,9 +1,9 @@
 diff --git a/assets/scripts/core/life/MilestonePick.ts b/assets/scripts/core/life/MilestonePick.ts
 new file mode 100644
-index 0000000000..2e9b7487ce
+index 0000000000..29e2c641fd
 --- /dev/null
 +++ b/assets/scripts/core/life/MilestonePick.ts
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,116 @@
 +/**
 + * MilestonePick — 大事紀「想見誰」挑人（1226-f，純邏輯）。
 + *
@@ -20,7 +20,7 @@ index 0000000000..2e9b7487ce
 +export const MILESTONE_WANTS = ['SELF', 'SPOUSE', 'CHILD', 'FAMILY', 'SWORN', 'FRIEND', 'COMRADE', 'COLLEAGUE', 'RIVAL', 'TOWNSFOLK'] as const;
 +export type MilestoneWant = typeof MILESTONE_WANTS[number];
 +
-+export type MilestonePerson = Pick<GeneralConfig, 'id' | 'status' | 'captivity'> & {
++export type MilestonePerson = Pick<GeneralConfig, 'id' | 'status' | 'captivity' | 'age'> & {
 +    readonly fatherId?: string | null;
 +    readonly motherId?: string | null;
 +    /** 他國武將填「現任」所屬國（rivals.officerRoster 的分組），不是範本原籍 */
@@ -45,6 +45,8 @@ index 0000000000..2e9b7487ce
 +    swornBrothers(id: string): readonly string[];
 +    /** nemesesOf(session.swornState(), id) */
 +    nemeses(id: string): readonly string[];
++    /** 知己結親的另一半：lifeSpouseOf(session.lifeBonds, id)；沒有（含喪偶）回 null */
++    lifeSpouseOf(id: string): string | null;
 +    /** 史實表：HistoricalPairTable.relationBetween(範本 a, 範本 b)?.type */
 +    historicalType(templateA: string, templateB: string): string | null;
 +    /** BloodlineGraph.commonAncestorDistance(a, b, 3) */
@@ -66,7 +68,12 @@ index 0000000000..2e9b7487ce
 +        && (!needActive || isDynamicBonusActive(r)));
 +}
 +
++/** 知己結親算配偶的年齡門檻（總PM 12/26）；沒有年齡視為不合格 */
++export const LIFE_SPOUSE_ADULT_AGE = 18;
++const isAdult = (p: MilestonePerson): boolean => (p.age ?? 0) >= LIFE_SPOUSE_ADULT_AGE;
++
 +const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
++    || (src.lifeSpouseOf(me.id) === x.id && isAdult(me) && isAdult(x))
 +    || (me.id === src.lordId && src.spouseIds().indexOf(x.id) >= 0)
 +    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0);
 +
@@ -148,10 +155,10 @@ index 14dae7559a..ddc2f6facc 100644
          return this._occupancy.registeredIds();
 diff --git a/tests/MilestonePick.test.ts b/tests/MilestonePick.test.ts
 new file mode 100644
-index 0000000000..428a95b429
+index 0000000000..6d87eb3da1
 --- /dev/null
 +++ b/tests/MilestonePick.test.ts
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,137 @@
 +// 大事紀「想見誰」挑人（1226-f）：固定值 10 種、共同過濾、多人取好感最高、沒人退回 SELF。
 +import { TestSuite, assert } from './TestRunner';
 +import { MILESTONE_WANTS, pickMilestoneCompanion, type MilestonePerson, type MilestonePickSources, type MilestoneWant } from '../assets/scripts/core/life/MilestonePick';
@@ -188,6 +195,7 @@ index 0000000000..428a95b429
 +        swornBrothers: () => [],
 +        nemeses: () => [],
 +        historicalType: () => null,
++        lifeSpouseOf: () => null,
 +        ancestorDistance: () => null,
 +        ...over,
 +    };
@@ -226,6 +234,20 @@ index 0000000000..428a95b429
 +        assert.equals('wife', pick('SPOUSE', sources({ lordId: 'me', spouseIds: () => ['wife'] })).personId);
 +        assert.equals('SELF', pick('SPOUSE', sources({ lordId: 'pal', spouseIds: () => ['wife'] })).want);
 +        assert.equals('pal', pick('SPOUSE', sources({ lordId: 'pal', spouseIds: () => ['me'] })).personId, '配偶也找得到家主');
++    });
++
++    suite.test('知己結親算配偶：兩人都滿 18 才算；缺年齡不算；FAMILY 也找得到', () => {
++        const run = (mine: number | undefined, theirs: number | undefined, want: MilestoneWant = 'SPOUSE') => {
++            const me: MilestonePerson = { id: 'me', age: mine };
++            const src = sources({ people: [me, { id: 'pal', age: theirs }], lifeSpouseOf: (id) => (id === 'me' ? 'pal' : null) });
++            return pick(want, src, me).personId;
++        };
++        assert.equals('pal', run(18, 18));
++        assert.equals('pal', run(30, 25, 'FAMILY'));
++        assert.equals(null, run(17, 30));
++        assert.equals(null, run(30, 17));
++        assert.equals(null, run(30, undefined));
++        assert.equals(null, run(undefined, 30));
 +    });
 +
 +    suite.test('SWORN、RIVAL 三個來源；FRIEND 門檻 40；COMRADE 親密度歸零不算', () => {
