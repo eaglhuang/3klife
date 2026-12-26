@@ -124,6 +124,11 @@ export function hasLifeBubble(anchor: Node): boolean {
     return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
 }
 
+/** 畫面上現在有沒有任何頭上泡泡 */
+export function anyLifeBubbleShown(): boolean {
+    return painted.some((p) => p.box.isValid && p.box.activeInHierarchy !== false);
+}
+
 /** 收掉掛在 anchor 上的頭上泡泡與劇情泡泡 */
 export function removeLifeBubbles(anchor: Node): void {
     for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
