@@ -1,0 +1,124 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeMapWeather.ts b/assets/scripts/ui/life/cocos/LifeMapWeather.ts
+index af1235be8..68c498895 100644
+--- a/assets/scripts/ui/life/cocos/LifeMapWeather.ts
++++ b/assets/scripts/ui/life/cocos/LifeMapWeather.ts
+@@ -1,13 +1,17 @@
+ /**
+  * LifeMapWeather — 天氣粒子掛到全城圖、市井街與戶外大街（畫面用 AmbientWeatherLayer，不收觸控）
+  *
+- * 天氣選用規則與大廳同一套：出身地州別＋遊戲季節＋當天日期；網址 ?weather= 可指定。
++ * 天氣讀全遊戲同一份（core/systems/WorldWeather）：出身地州別＋遊戲年、季＋共用的日；網址 ?weather= 可指定。
+  * 節點掛在呼叫端的內容層底下，換頁重畫時跟著整層拆掉。
+  */
+ import { Node } from 'cc';
+ import { parseForcedWeather, resolveAmbientPlan } from '../../../core/systems/AmbientWeatherFx';
+ import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
+-import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
++import { hallWeatherDateKey } from '../../../core/systems/HallWeather';
++import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable } from '../../../core/systems/WorldWeather';
++import type { WorldWeatherTable } from '../../../core/systems/WorldWeather';
++import { Weather } from '../../../shared/CommonEnums';
++import worldWeatherJson from '../../../../resources/data/world-weather.v1.json';
+ import { AmbientWeatherLayer } from '../../components/AmbientWeatherLayer';
+ import { FESTIVAL_WEATHER, lifeFestivalOf } from '../LifeFestival';
+ import { newUiNode } from './LifeUiKit';
+@@ -23,6 +27,8 @@ export interface MapWeatherState {
+     readonly slotSeq?: number;
+ }
+ 
++const WORLD_TABLE = validateWorldWeatherTable(worldWeatherJson as unknown as WorldWeatherTable);
++
+ export function mapWeatherEffects(state: MapWeatherState, now: Date, search: string | null): readonly AmbientKind[] {
+     const dateKey = hallWeatherDateKey(now);
+     const { seasonIndex, seatId } = state;
+@@ -30,8 +36,13 @@ export function mapWeatherEffects(state: MapWeatherState, now: Date, search: str
+     // 節慶天氣最高優先（網址 ?weather= 是測試用，仍可蓋過）
+     const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now, state.slotSeq ?? 0) : null;
+     if (festival) return FESTIVAL_WEATHER[festival];
+-    const weather = deriveHallWeather({ province: hallWeatherProvince(seatId), seasonIndex, dateKey });
+-    return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced }).effects;
++    if (forced !== null) return resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey, forced }).effects;
++    const { weather } = currentWorldWeather(WORLD_TABLE, { regionId: seatId ?? '', year: state.gameYear ?? 1, season: seasonIndex }, now.getTime());
++    if (isRainyWeather(weather)) return weather === Weather.Thunder ? ['rain', 'lightning'] : ['rain'];
++    if (weather === Weather.Snow) return ['snow'];
++    if (weather === Weather.Fog) return ['fog'];
++    // 晴、大風、風沙沒有自己的粒子：照季節放花瓣或楓葉
++    return resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey }).effects;
+ }
+ 
+ /** 大街此刻畫面上有沒有下雨；作息躲雨與畫面粒子同一份結果 */
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index ce9be261d..a0eee6e87 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -216,6 +216,7 @@ import type { StreetEventOutcome } from '../LifeStreetEventModel';
+ import { WalletHud } from './WalletHud';
+ import { GroceryShopController } from '../../../core/economy/GroceryShopController';
+ import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
++import { worldWeatherDay } from '../../../core/systems/WorldWeather';
+ import { festivalToday, grocerySeasonOf } from '../../../core/economy/GroceryStock';
+ import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
+ import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
+@@ -2702,7 +2703,7 @@ export class LifeProtoScene extends Component {
+         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
+         const now = new Date();
+         if (!show) this.streetWeatherFx = [];
+-        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
++        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${this.w}|${this.h}` : '';
+         const node = this.streetWeather.sync(show, key, () => {
+             // 粒子與街上行為用同一份結果
+             this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
+diff --git a/tests/LifeFestival.test.ts b/tests/LifeFestival.test.ts
+index 394cf7646..165b55e67 100644
+--- a/tests/LifeFestival.test.ts
++++ b/tests/LifeFestival.test.ts
+@@ -248,7 +248,7 @@ export function createLifeFestivalSuite(): TestSuite {
+         const state = { ...base, gameYear: 2 };
+         assert.equals('sakura', mapWeatherEffects({ ...state, slotSeq: 20 }, plain, null).join(','));
+         // 正常春天要照常下雨
+-        const rainy = Array.from({ length: 200 }, (_, i) => new Date(2027, 2, 1 + i)).find((d) => mapWeatherRains(base, d, null))!;
++        const rainy = Array.from({ length: 200 }, (_, i) => new Date(2027, 2, 1 + i)).find((d) => mapWeatherRains({ ...state, slotSeq: 21 }, d, null))!; // 天氣種子含遊戲年，找雨天要用同一年
+         assert.equals(false, mapWeatherRains({ ...state, slotSeq: 20 }, rainy, null));
+         assert.equals(true, mapWeatherRains({ ...state, slotSeq: 21 }, rainy, null));
+     });
+diff --git a/tests/LifeMapWeather.test.ts b/tests/LifeMapWeather.test.ts
+index 32e484098..d4e9c5c36 100644
+--- a/tests/LifeMapWeather.test.ts
++++ b/tests/LifeMapWeather.test.ts
+@@ -2,6 +2,10 @@
+  * LifeMapWeather — 城市圖與市井街的天氣層：跟大廳同一套選用；沒天氣不建節點
+  */
+ import { TestSuite, assert } from './TestRunner';
++import tableJson from '../assets/resources/data/world-weather.v1.json';
++import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
++
++const table = tableJson as unknown as WorldWeatherTable;
+ 
+ // 畫面檔用 require 載入，免得把 cc 替身拉進型別檢查
+ const { mapWeatherEffects, mountMapWeather, StreetWeather, pinToScreen } = require('../assets/scripts/ui/life/cocos/LifeMapWeather') as {
+@@ -26,6 +30,25 @@ export function createLifeMapWeatherSuite(): TestSuite {
+         assert.equals(mapWeatherEffects(state, day, null).join(','), mapWeatherEffects(state, day, null).join(','));
+     });
+ 
++    suite.test('沒有指定時讀全遊戲同一份天氣（雨、雷、雪、霧、晴各對到粒子）', () => {
++        const seen: Record<string, string> = {};
++        for (const seatId of ['yang', 'yi', 'liang', 'you']) {
++            for (let season = 1; season <= 4; season++) {
++                for (let d = 1; d <= 60; d += 3) {
++                    const now = new Date(Date.UTC(2027, 0, d, 4));
++                    const { weather } = currentWorldWeather(table, { regionId: seatId, year: 1, season }, now.getTime());
++                    const fx = mapWeatherEffects({ seasonIndex: season, seatId }, now, null).join('+');
++                    seen[weather] = weather === 'SUNNY' || weather === 'WINDY' || weather === 'SANDSTORM' ? (season === 1 ? 'sakura' : season === 3 ? 'maple' : '') : fx;
++                    assert.equals(seen[weather], fx);
++                }
++            }
++        }
++        assert.equals('rain', seen.RAINY);
++        assert.equals('rain+lightning', seen.THUNDER);
++        assert.equals('snow', seen.SNOW);
++        assert.equals('fog', seen.FOG);
++    });
++
+     suite.test('沒有天氣時不建節點', () => {
+         assert.equals(null, mountMapWeather(null, [], 100, 100));
+     });
