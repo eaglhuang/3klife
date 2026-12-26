@@ -114,7 +114,6 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
-import { confirmModalNodeName } from '../components/ConfirmModalLogic';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { installSavePausedHint } from '../components/SavePausedHint';
