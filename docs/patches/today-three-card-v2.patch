@@ -1,0 +1,550 @@
+diff --git a/assets/scripts/ui/components/TodayThreeTasksCard.ts b/assets/scripts/ui/components/TodayThreeTasksCard.ts
+index afb38e2ca..40580cdd6 100644
+--- a/assets/scripts/ui/components/TodayThreeTasksCard.ts
++++ b/assets/scripts/ui/components/TodayThreeTasksCard.ts
+@@ -1,7 +1,7 @@
+-import { _decorator, Color, Component, Graphics, Label, Node, sys, UITransform, view, Widget } from 'cc';
++import { _decorator, Color, Component, Graphics, input, Input, Label, Node, sys, UITransform, view, Widget } from 'cc';
+ import { peekOrientation } from '../core/OrientationManager';
+ import { currentScreenCssScale } from '../core/ReadableText';
+-import { todayThreeCardFit, todayThreeRowHeight, type TodayThreeFit, type TodayThreeFitInput } from '../core/TodayThreeCardFit';
++import { todayThreeCardFit, todayThreeDock, todayThreeHeaderHeight, todayThreeRowHeight, type TodayThreeDock, type TodayThreeFit, type TodayThreeFitInput, type TodayThreeTopRow } from '../core/TodayThreeCardFit';
+ import type { TodayThreeView } from '../../core/systems/TodayThreeTasks';
+ import type { PanelTranslate } from './BondingAndEpithetPanel';
+ import { MaterialPlate } from './MaterialPlate';
+@@ -15,6 +15,10 @@ export interface TodayThreeCardHandlers {
+     onItem: (target: string) => void;
+     /** 手動收起／展開 */
+     onToggle: (collapsed: boolean) => void;
++    /** 橫屏頂列空位；量不到回 null（收合條留在原位置） */
++    topRow?: () => TodayThreeTopRow | null;
++    /** 點卡外要不要收起：教學、開場、彈窗開著時回 false */
++    canDismiss?: () => boolean;
+ }
+ 
+ /**
+@@ -29,6 +33,8 @@ export interface TodayThreeCardHandlers {
+ export class TodayThreeTasksCard extends Component {
+     /** 橫屏預設收成一條標題列，玩家點開後這次遊戲期間記住（跨大廳重載；不寫存檔） */
+     public static openedInLandscape = false;
++    /** 點卡外收起：只記在這次遊戲期間，不寫存檔 */
++    public static dismissed = false;
+ 
+     private _t: PanelTranslate = (key) => key;
+     private _handlers: TodayThreeCardHandlers | null = null;
+@@ -38,6 +44,10 @@ export class TodayThreeTasksCard extends Component {
+     private _rowLabels: Label[] = [];
+     private _arrows: Label[] = [];
+     private _rowNodes: Node[] = [];
++    private _checks: Label[] = [];
++    private _ticks: Label[] = [];
++    private _dock: TodayThreeDock | null = null;
++    private _canvas: { width: number; height: number } | null = null;
+     private _bg: Graphics | null = null;
+     private _collapsed = false;
+     private _view: TodayThreeView | null = null;
+@@ -59,6 +69,7 @@ export class TodayThreeTasksCard extends Component {
+         for (const node of [this._title.node, this._toggle.node]) {
+             node.on(Node.EventType.TOUCH_END, () => {
+                 const collapsed = !this._collapsed;
++                if (!collapsed) TodayThreeTasksCard.dismissed = false;
+                 if (this._fit && !this._fit.portrait) TodayThreeTasksCard.openedInLandscape = !collapsed;
+                 this._handlers?.onToggle(collapsed);
+             });
+@@ -75,6 +86,15 @@ export class TodayThreeTasksCard extends Component {
+             // 文字與箭頭放在子節點：材質底圖是列的第一個子節點，字在列本身的話會被底圖蓋住
+             const label = this.makeRowLabel(row, 'text');
+             label.enableWrapText = true;
++            // 勾選框用既有字型的字元，不新增圖檔：框一直在，完成時疊一個勾
++            const check = this.makeRowLabel(row, 'check');
++            check.string = '□';
++            check.horizontalAlign = Label.HorizontalAlign.CENTER;
++            const tick = this.makeRowLabel(row, 'tick');
++            tick.string = '✓';
++            tick.horizontalAlign = Label.HorizontalAlign.CENTER;
++            this._checks.push(check);
++            this._ticks.push(tick);
+             const arrow = this.makeRowLabel(row, 'arrow');
+             arrow.string = '›';
+             arrow.horizontalAlign = Label.HorizontalAlign.CENTER;
+@@ -88,11 +108,42 @@ export class TodayThreeTasksCard extends Component {
+         }
+         this.applyLayer();
+         this.node.parent?.on(Node.EventType.SIZE_CHANGED, this.relayout, this);
++        // 點卡外收起：只監聽、不擋事件。大廳上的按鈕走父節點捕獲，空白處走全域輸入
++        this.node.parent?.on(Node.EventType.TOUCH_START, this._onOutside, this, true);
++        input.on(Input.EventType.TOUCH_START, this._onOutside, this);
+         this.relayout();
++        // 頂列可能比小卡晚排好、資源列也可能變寬：收合時每半秒重量一次，空位變了才重排
++        this.schedule?.(this.recheckDock, 0.5);
+     }
+ 
++    private readonly recheckDock = (): void => {
++        const fit = this._fit;
++        if (!fit || !this._view || !this._collapsed || !this.node.active) return;
++        const next = todayThreeDock(this._handlers?.topRow?.() ?? null, fit, this._cssScale);
++        if (JSON.stringify(next) !== JSON.stringify(this._dock)) this.refresh(this._view);
++    };
++
+     protected onDestroy(): void {
+         this.node.parent?.off(Node.EventType.SIZE_CHANGED, this.relayout, this);
++        this.node.parent?.off(Node.EventType.TOUCH_START, this._onOutside, this, true);
++        input.off(Input.EventType.TOUCH_START, this._onOutside, this);
++    }
++
++    private _onOutside(event: { getUILocation?: () => { x: number; y: number } }): void {
++        if (this._collapsed || !this.node.activeInHierarchy || this._handlers?.canDismiss?.() === false) return;
++        const loc = event.getUILocation?.();
++        const box = this.node.getComponent(UITransform)?.getBoundingBoxToWorld?.();
++        if (!loc || !box) return;
++        // getUILocation 是畫布座標，世界框要扣掉畫布原點才同一空間
++        const canvas = this.node.parent;
++        const ctf = canvas?.getComponent(UITransform);
++        const ox = canvas && ctf ? canvas.worldPosition.x - ctf.width * ctf.anchorX : 0;
++        const oy = canvas && ctf ? canvas.worldPosition.y - ctf.height * ctf.anchorY : 0;
++        const x = box.x - ox, y = box.y - oy;
++        if (loc.x >= x && loc.x <= x + box.width && loc.y >= y && loc.y <= y + box.height) return;
++        TodayThreeTasksCard.dismissed = true;
++        TodayThreeTasksCard.openedInLandscape = false;
++        if (this._view) this.refresh(this._view);
+     }
+ 
+     /** 依目前畫布大小與視窗縮放重排；測試可直接給尺寸 */
+@@ -100,15 +151,34 @@ export class TodayThreeTasksCard extends Component {
+         const env = input && typeof input.canvasWidth === 'number' ? input : this.currentFitInput();
+         const fit = todayThreeCardFit(env);
+         this._fit = fit;
+-        // 父節點（大廳）錨點在中央；本節點錨點在左上角
+-        this.node.setPosition(fit.left - env.canvasWidth / 2, env.canvasHeight / 2 - fit.top, 0);
+-        const { width, headerHeight, rowHeight, padding } = fit;
+-        const toggleWidth = fit.narrow ? 0 : fit.rowHeight * 2;
+-        this.place(this._title, padding, 0, width - padding * 2 - toggleWidth, headerHeight);
+-        this.place(this._toggle, width - padding - toggleWidth, 0, toggleWidth, headerHeight);
++        this._canvas = { width: env.canvasWidth, height: env.canvasHeight };
++        this._cssScale = env.cssScale;
+         if (this._view) this.refresh(this._view);
+     }
+ 
++    private _cssScale = 1;
++
++    /** 本節點位置與標題列；收合且頂列有空位時放頂列。回傳卡寬與標題列高 */
++    private placeHeader(fit: TodayThreeFit, title: string): { width: number; height: number } {
++        const canvas = this._canvas!;
++        this._dock = this._collapsed ? todayThreeDock(this._handlers?.topRow?.() ?? null, fit, this._cssScale) : null;
++        const left = this._dock?.left ?? fit.left;
++        const top = this._dock?.top ?? fit.top;
++        // 父節點（大廳）錨點在中央；本節點錨點在左上角
++        this.node.setPosition(left - canvas.width / 2, canvas.height / 2 - top, 0);
++        const width = this._dock?.width ?? fit.width;
++        const { padding } = fit;
++        const toggleWidth = fit.narrow || this._dock ? 0 : fit.rowHeight * 2;
++        if (this._title) this._title.string = `${title}${toggleWidth === 0 && this._collapsed ? ' ▼' : ''}`;
++        if (this._toggle) this._toggle.string = toggleWidth === 0 ? '' : this._collapsed ? this._t('todayThree.expand') : this._t('todayThree.collapse');
++        const titleWidth = width - padding * 2 - toggleWidth;
++        const height = todayThreeHeaderHeight(fit, this._title?.string ?? '', titleWidth);
++        if (this._title) this._title.enableWrapText = true;
++        this.place(this._title, padding, 0, titleWidth, height);
++        this.place(this._toggle, width - padding - toggleWidth, 0, toggleWidth, height);
++        return { width, height };
++    }
++
+     private currentFitInput(): TodayThreeFitInput {
+         const canvas = this.node.parent?.getComponent(UITransform);
+         const visible = view.getVisibleSize();
+@@ -139,10 +209,9 @@ export class TodayThreeTasksCard extends Component {
+         if (!view.visible || !this._bg || !fit) return;
+         this.applyLayer();
+         // 存檔的收起照舊；橫屏沒點開過也先收著（不蓋住大廳中央的人物）
+-        this._collapsed = view.collapsed || (!fit.portrait && !TodayThreeTasksCard.openedInLandscape);
++        this._collapsed = view.collapsed || TodayThreeTasksCard.dismissed || (!fit.portrait && !TodayThreeTasksCard.openedInLandscape);
+         const t = this._t;
+-        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}${fit.narrow && this._collapsed ? ' ▼' : ''}`;
+-        if (this._toggle) this._toggle.string = fit.narrow ? '' : this._collapsed ? t('todayThree.expand') : t('todayThree.collapse');
++        const header = this.placeHeader(fit, `${t('todayThree.title')}  ${view.doneCount}/${view.total}`);
+         const rows = this._collapsed ? 0 : view.items.length;
+         if (this._body) this._body.active = !this._collapsed;
+         view.items.forEach((item, index) => {
+@@ -150,14 +219,15 @@ export class TodayThreeTasksCard extends Component {
+             const label = this._rowLabels[index];
+             if (!row || !label) return;
+             row.active = !this._collapsed;
+-            label.string = `${t(item.done ? 'todayThree.mark.done' : 'todayThree.mark.todo')}  ${t(item.nameKey)}`;
++            label.string = t(item.nameKey);
++            this._ticks[index].node.active = item.done;
+         });
+-        this.redraw(fit, this.layoutRows(fit, rows));
++        this.redraw(fit, header, this.layoutRows(fit, rows, header.height));
+     }
+ 
+     /** 排三列（高度跟著文字行數），回傳列區總高 */
+-    private layoutRows(fit: TodayThreeFit, rows: number): number {
+-        const { headerHeight, padding, rowGap, arrowWidth } = fit;
++    private layoutRows(fit: TodayThreeFit, rows: number, headerHeight: number): number {
++        const { padding, rowGap, arrowWidth, checkWidth } = fit;
+         const rowWidth = fit.width - padding * 2;
+         let y = 0;
+         for (let i = 0; i < rows; i++) {
+@@ -167,7 +237,9 @@ export class TodayThreeTasksCard extends Component {
+             const height = todayThreeRowHeight(fit, label.string);
+             row.getComponent(UITransform)?.setContentSize(rowWidth, height);
+             row.setPosition(padding, -headerHeight - y, 0);
+-            this.place(label, padding, 0, rowWidth - padding - arrowWidth, height);
++            this.place(this._checks[i], 0, 0, checkWidth + padding, height);
++            this.place(this._ticks[i], 0, 0, checkWidth + padding, height);
++            this.place(label, checkWidth + padding, 0, rowWidth - checkWidth - padding - arrowWidth, height);
+             this.place(this._arrows[i], rowWidth - arrowWidth, 0, arrowWidth, height);
+             MaterialPlate.attach(row, { kind: 'sub', material: 'porcelain' });
+             y += height + rowGap;
+@@ -175,14 +247,14 @@ export class TodayThreeTasksCard extends Component {
+         return y > 0 ? y - rowGap : 0;
+     }
+ 
+-    private redraw(fit: TodayThreeFit, rowsHeight: number): void {
+-        const height = fit.headerHeight + (rowsHeight > 0 ? rowsHeight + fit.padding : 0);
+-        this.node.getComponent(UITransform)?.setContentSize(fit.width, height);
++    private redraw(fit: TodayThreeFit, header: { width: number; height: number }, rowsHeight: number): void {
++        const height = header.height + (rowsHeight > 0 ? rowsHeight + fit.padding : 0);
++        this.node.getComponent(UITransform)?.setContentSize(header.width, height);
+         const g = this._bg;
+         if (!g) return;
+         g.clear();
+         g.fillColor = new Color(255, 248, 230, 240);
+-        g.roundRect(0, -height, fit.width, height, RADIUS);
++        g.roundRect(0, -height, header.width, height, RADIUS);
+         g.fill();
+     }
+ 
+@@ -213,7 +285,8 @@ export class TodayThreeTasksCard extends Component {
+         const label = node.addComponent(Label);
+         label.overflow = Label.Overflow.SHRINK;
+         label.verticalAlign = Label.VerticalAlign.CENTER;
+-        label.color = new Color().fromHEX('#8A4B12');
++        // 標題深藍
++        label.color = new Color().fromHEX('#1F3A6E');
+         return label;
+     }
+ }
+diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts b/assets/scripts/ui/core/TodayThreeCardFit.ts
+index c251b193f..f5176e753 100644
+--- a/assets/scripts/ui/core/TodayThreeCardFit.ts
++++ b/assets/scripts/ui/core/TodayThreeCardFit.ts
+@@ -3,7 +3,8 @@
+  * TodayThreeCardFit — 小卡的位置、寬高與字級（純函式，不依賴 cc）。
+  * 橫屏：放在左右任務牆之間、首年目標列下方（矮螢幕任務牆會放大，中間只剩窄窄一條，所以做成直卡）。
+  * 直屏：首年目標列下方、左側圖示欄右邊、靠右。
+- * 可按的列高至少 44 css px、字至少 12 css px。座標為設計單位，left／top 從畫布左上角量起。
++ * 橫屏收合時，頂列「幕府大廳」牌與資源列之間放得下就把收合條放在那裡（todayThreeDock）。
++ * 可按的列高至少 44 css px、字至少 16 css px。座標為設計單位，left／top 從畫布左上角量起。
+  */
+ import themeData from '../../../resources/data/hall-map/hall-theme.json';
+ import { landscapeSideMargin, resolveHallLandscapeChrome, resolveHallLandscapeText, type HallLandscapeChromeConfig } from '../../core/systems/HallLandscapeChrome';
+@@ -32,13 +33,21 @@ export interface TodayThreeFit {
+     rowGap: number;
+     /** 列右端小箭頭的寬度 */
+     arrowWidth: number;
++    /** 列左端勾選框的寬度 */
++    checkWidth: number;
+     /** 寬度放不下「收起／展開」字樣時，整條標題列就是開關 */
+     narrow: boolean;
+     portrait: boolean;
+ }
+ 
+ const MIN_TAP_CSS = 44;
+-const MIN_FONT_CSS = 12;
++const MIN_FONT_CSS = 16;
++/** 橫屏展開時卡寬下限（任務牆之間更窄時，展開的卡可蓋到牆上，點卡外就收） */
++const MIN_OPEN_LANDSCAPE_CSS = 220;
++/** 頂列收合條的寬度下限與上限、與兩側的間距 */
++const DOCK_MIN_CSS = 130;
++const DOCK_MAX_CSS = 220;
++const DOCK_GAP_CSS = 3;
+ const ROW_GAP_CSS = 4;
+ /** 版面檔的原值：任務牆寬與左右邊距、首年目標牌上緣與高 */
+ const WALL_WIDTH = 400;
+@@ -64,9 +73,37 @@ export function todayThreeTextLines(text: string, width: number, font: number):
+     return lines;
+ }
+ 
+-/** 列內文字可用寬：列寬扣左內距與箭頭 */
++/** 列內文字可用寬：列寬扣勾選框、箭頭與右內距 */
+ export function todayThreeTextWidth(fit: TodayThreeFit): number {
+-    return fit.width - 3 * fit.padding - fit.arrowWidth;
++    return fit.width - 3 * fit.padding - fit.checkWidth - fit.arrowWidth;
++}
++
++/** 頂列可用的空位（設計單位，從畫布左上角量）：牌子右緣、資源列左緣、牌子中線 */
++export interface TodayThreeTopRow {
++    left: number;
++    right: number;
++    centerY: number;
++}
++
++export interface TodayThreeDock {
++    left: number;
++    top: number;
++    width: number;
++}
++
++/** 頂列空位夠寬（至少約 130 css）才把收合條放上去；不夠回 null（留在原位置，不疊、不藏牌子） */
++export function todayThreeDock(row: TodayThreeTopRow | null, fit: TodayThreeFit, cssScale: number): TodayThreeDock | null {
++    if (!row || fit.portrait) return null;
++    const scale = Math.max(0.01, cssScale);
++    const gap = Math.ceil(DOCK_GAP_CSS / scale);
++    const free = row.right - row.left - 2 * gap;
++    if (free < Math.ceil(DOCK_MIN_CSS / scale)) return null;
++    return { left: row.left + gap, top: Math.max(0, row.centerY - fit.headerHeight / 2), width: Math.min(free, Math.ceil(DOCK_MAX_CSS / scale)) };
++}
++
++/** 標題列高度：窄的時候換行，不縮字 */
++export function todayThreeHeaderHeight(fit: TodayThreeFit, text: string, width: number): number {
++    return Math.max(fit.headerHeight, todayThreeTextLines(text, width, fit.font) * fit.lineHeight + fit.padding);
+ }
+ 
+ /** 這一列的高度：至少 rowHeight，窄卡上長字串換行多了就長高，不靠縮字 */
+@@ -94,13 +131,15 @@ export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
+         const wallWidth = resolveHallLandscapeText(cfg, scale).find((s) => s.name === 'LobbyHallScreen_section_1')?.width ?? WALL_WIDTH;
+         const wallRight = landscapeSideMargin(WALL_MARGIN, resolveHallLandscapeChrome(cfg, scale)) + wallWidth;
+         const gap = input.canvasWidth - wallRight * 2;
+-        width = Math.min(gap - 4, Math.max(360, Math.ceil(150 / scale)));
++        width = Math.max(Math.min(gap - 4, Math.max(360, Math.ceil(150 / scale))), Math.ceil(MIN_OPEN_LANDSCAPE_CSS / scale));
+         padding = 6;
+-        left = (input.canvasWidth - width) / 2;
++        // 比任務牆之間寬時往左長（靠右牆邊），右下的季報信箱才不會被蓋到
++        left = width > gap - 4 ? (input.canvasWidth + gap) / 2 - 2 - width : (input.canvasWidth - width) / 2;
+         const year1 = year1CardFit(null, scale);
+         top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
+     }
+     const rowGap = Math.ceil(ROW_GAP_CSS / scale);
+-    const arrowWidth = font + padding * 2;
+-    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, rowGap, arrowWidth, narrow: width * scale < 190, portrait: input.portrait };
++    const arrowWidth = font + padding;
++    const checkWidth = font + padding;
++    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, rowGap, arrowWidth, checkWidth, narrow: width * scale < 190, portrait: input.portrait };
+ }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index abbfd9da4..50717cfdf 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -3,7 +3,7 @@
+  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
+  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+  */
+-import { assetManager, AudioClip, Label, Node, tween } from 'cc';
++import { assetManager, AudioClip, Label, Node, tween, UITransform } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
+ import type { GeneralConfig } from '../../../core/models/GeneralUnit';
+@@ -118,6 +118,8 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
+     card.mount(ctx.panelT, {
+         onItem: (target) => onTodayThreeItem(ctx, target),
+         onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); refreshTodayThree(ctx); },
++        topRow: () => measureTodayThreeTopRow(ctx.node),
++        canDismiss: () => !ctx.isOpeningInProgress() && services().session.openingPhase === null && !isTodayThreeCovered(ctx.node.children),
+     });
+     ctx.todayThreeCard = card;
+     ctx.sessionEventUnsubscribers.push(
+@@ -129,6 +131,34 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
+     refreshTodayThree(ctx);
+ }
+ 
++/** 頂列資源膠囊（大廳版面節點名） */
++const TOP_ROW_CHIPS = ['LobbyHallScreen_div_12', 'LobbyHallScreen_silver_chip', 'LobbyHallScreen_div_13', 'LobbyHallScreen_div_14', 'LobbyHallScreen_div_15'];
++
++/** 量「幕府大廳」牌右緣到目前看得到的資源膠囊左緣（從畫布左上角量）；量不到回 null */
++export function measureTodayThreeTopRow(root: Node): { left: number; right: number; centerY: number } | null {
++    const find = (node: Node, name: string): Node | null => {
++        if (node.name === name) return node;
++        for (const child of node.children) {
++            const hit = find(child, name);
++            if (hit) return hit;
++        }
++        return null;
++    };
++    const boxOf = (name: string) => {
++        const node = find(root, name);
++        return node?.activeInHierarchy ? node.getComponent(UITransform)?.getBoundingBoxToWorld?.() ?? null : null;
++    };
++    const canvas = root.getComponent(UITransform)?.getBoundingBoxToWorld?.();
++    const plate = boxOf('LobbyHallScreen_div_8');
++    const chips = TOP_ROW_CHIPS.map(boxOf).filter((b): b is NonNullable<typeof b> => b !== null && b.width > 0);
++    if (!canvas || !plate || chips.length === 0) return null;
++    return {
++        left: plate.x + plate.width - canvas.x,
++        right: Math.min(...chips.map((b) => b.x)) - canvas.x,
++        centerY: canvas.y + canvas.height - (plate.y + plate.height / 2),
++    };
++}
++
+ /** 依 session.todayThree 刷新小卡；開場期間（信、名將登場、宿命轉蛋）先不顯示 */
+ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
+     const card = ctx.todayThreeCard;
+diff --git a/tests/TodayThreeCardLayer.test.ts b/tests/TodayThreeCardLayer.test.ts
+index 0a5f4d517..68bc23668 100644
+--- a/tests/TodayThreeCardLayer.test.ts
++++ b/tests/TodayThreeCardLayer.test.ts
+@@ -2,8 +2,9 @@
+ import { Color, Graphics, Node, UITransform } from 'cc';
+ import { assert, TestSuite } from './TestRunner';
+ import { TodayThreeTasksCard } from '../assets/scripts/ui/components/TodayThreeTasksCard';
+-import { todayThreeCardFit, todayThreeRowHeight, todayThreeTextLines, todayThreeTextWidth, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
++import { todayThreeCardFit, todayThreeDock, todayThreeHeaderHeight, todayThreeRowHeight, todayThreeTextLines, todayThreeTextWidth, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
+ import { mailboxEntryAnchor, mailboxEntrySize } from '../assets/scripts/ui/core/LobbyOverlayRules';
++import { measureTodayThreeTopRow } from '../assets/scripts/ui/scenes/lobby/LobbySeasonPanels';
+ import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
+ import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
+ import themeData from '../assets/resources/data/hall-map/hall-theme.json';
+@@ -82,13 +83,24 @@ function obstacles(input: TodayThreeFitInput): Box[] {
+     return list;
+ }
+ 
++const titleText = (table: Record<string, string>): string => `${table['todayThree.title']}  1/3`;
++
+ /** 四語裡最高的展開高度 */
+-const cardHeight = (fit: ReturnType<typeof todayThreeCardFit>): number => fit.headerHeight + 2 * fit.rowGap + fit.padding
+-    + Math.max(...Object.values(LOCALES).map((t) => rowTexts(t).reduce((sum, text) => sum + todayThreeRowHeight(fit, text), 0)));
++const cardHeight = (fit: ReturnType<typeof todayThreeCardFit>): number => 2 * fit.rowGap + fit.padding
++    + Math.max(...Object.values(LOCALES).map((t) => todayThreeHeaderHeight(fit, titleText(t), fit.width - 2 * fit.padding - (fit.narrow ? 0 : fit.rowHeight * 2))
++        + rowTexts(t).reduce((sum, text) => sum + todayThreeRowHeight(fit, text), 0)));
++
++/** 橫拿頂列（設計單位）：牌子右緣照版面算（左右安全區、官職牌 640、大廳牌 360）；資源膠囊靠右排 */
++function topRow(input: TodayThreeFitInput, chips: number): { left: number; right: number; centerY: number } {
++    const side = Math.max(28, 44 / input.cssScale);
++    const free = input.canvasWidth - 2 * side - 640 - 360 - 1020;
++    const plateRight = side + 640 + Math.max(0, free / 2) + 360;
++    return { left: plateRight, right: input.canvasWidth - side - (chips * 196 + (chips - 1) * 10), centerY: 20 + 42 };
++}
+ 
+ const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+ 
+-function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean) => void = () => undefined, onItem: (target: string) => void = () => undefined): { hall: Node; host: Node; card: TodayThreeTasksCard } {
++function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean) => void = () => undefined, onItem: (target: string) => void = () => undefined, extra: Partial<Parameters<TodayThreeTasksCard['mount']>[1]> = {}): { hall: Node; host: Node; card: TodayThreeTasksCard } {
+     patchStub();
+     const hall = new Node('Canvas');
+     hall.layer = UI_2D;
+@@ -99,7 +111,7 @@ function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean
+     card.relayout = card.relayout.bind(card);
+     const env = card as unknown as { currentFitInput(): TodayThreeFitInput };
+     env.currentFitInput = () => view.input;
+-    card.mount((key) => key, { onItem, onToggle });
++    card.mount((key) => key, { onItem, onToggle, ...extra });
+     card.refresh({
+         visible: true, collapsed: saved, doneCount: 1, total: 3,
+         items: [0, 1, 2].map((i) => ({ nameKey: `n${i}`, done: i === 0, target: String(i) })),
+@@ -114,18 +126,23 @@ export function createTodayThreeCardLayerSuite(): TestSuite {
+         const all: Node[] = [];
+         const walk = (n: Node): void => { all.push(n); n.children.forEach(walk); };
+         walk(host);
+-        assert.equals(13, all.length, 'host、title、toggle、body、三列各帶文字與箭頭');
++        assert.equals(19, all.length, 'host、title、toggle、body、三列各帶勾選框、勾、文字與箭頭');
+         for (const n of all) assert.equals(hall.layer, n.layer, n.name);
+     });
+     for (const v of VIEWS) {
+-        suite.test(`${v.name}：不蓋主鈕、信箱、任務欄、目標列；不出畫面；按鈕至少 44px、字至少 12px`, () => {
++        suite.test(`${v.name}：不蓋主鈕、信箱、任務欄、目標列；不出畫面；按鈕至少 44px、字至少 16px`, () => {
+             const fit = todayThreeCardFit(v.input);
+             const box: Box = { name: '小卡', x: fit.left, y: fit.top, w: fit.width, h: cardHeight(fit) };
+             assert.isTrue(box.x >= 0 && box.y >= 0 && box.x + box.w <= v.input.canvasWidth && box.y + box.h <= v.input.canvasHeight, '出畫面');
+-            for (const other of obstacles(v.input)) assert.isFalse(overlaps(box, other), `蓋到${other.name}`);
++            // 667 寬的任務牆之間只有約 105 css：展開的卡（玩家點開、點卡外就收）允許蓋到牆上，其餘照舊不可蓋
++            const roomBetweenWalls = v.w > 700;
++            for (const other of obstacles(v.input)) {
++                if (!roomBetweenWalls && !v.portrait && /任務欄/.test(other.name)) continue;
++                assert.isFalse(overlaps(box, other), `蓋到${other.name}`);
++            }
+             const css = v.input.cssScale;
+             assert.isTrue(fit.rowHeight * css >= 44 && fit.headerHeight * css >= 44, '按鈕太小');
+-            assert.isTrue(fit.font * css >= 12, '字太小');
++            assert.isTrue(fit.font * css >= 16, '字太小');
+         });
+     }
+     for (const v of VIEWS) {
+@@ -176,5 +193,89 @@ export function createTodayThreeCardLayerSuite(): TestSuite {
+         assert.isFalse(bodyOf(mountCard(VIEWS[1], true).host), '存檔是收起就照收起');
+         TodayThreeTasksCard.openedInLandscape = false;
+     });
++    for (const v of VIEWS.filter((x) => !x.portrait)) {
++        for (const [label, chips] of [['只有黃金', 1], ['全部資源', 5]] as const) {
++            suite.test(`${v.name}／${label}：收合條放頂列時不疊牌子與資源列；放不下就留原位`, () => {
++                const fit = todayThreeCardFit(v.input);
++                const row = topRow(v.input, chips);
++                const dock = todayThreeDock(row, fit, v.input.cssScale);
++                assert.equals(chips === 1, dock !== null, '只有黃金放得下、全部資源放不下');
++                const collapsed = mountCard(v, false, () => undefined, () => undefined, { topRow: () => row });
++                const x = (collapsed.host as unknown as { position: { x: number; y: number } }).position.x + v.input.canvasWidth / 2;
++                const size = collapsed.host.getComponent(UITransform)!;
++                if (!dock) { assert.equals(Math.round(fit.left), Math.round(x)); return; }
++                assert.isTrue(x >= row.left && x + size.width <= row.right, '疊到牌子或資源列');
++                assert.isTrue(size.width * v.input.cssScale >= 130 && size.height * v.input.cssScale >= 44, '太小');
++                assert.isTrue(dock.top + size.height <= 140, '蓋到下面的勢力圖');
++                for (const table of Object.values(LOCALES)) {
++                    assert.isTrue(todayThreeTextLines(`${titleText(table)} ▼`, size.width - 2 * fit.padding, fit.font) * fit.lineHeight <= todayThreeHeaderHeight(fit, `${titleText(table)} ▼`, size.width - 2 * fit.padding));
++                }
++            });
++        }
++    }
++    suite.test('頂列晚一步排好或資源列變寬：重量後收合條跟著搬', () => {
++        TodayThreeTasksCard.openedInLandscape = false;
++        const view = VIEWS[1];
++        let row: ReturnType<typeof topRow> | null = null;
++        const { host, card } = mountCard(view, false, () => undefined, () => undefined, { topRow: () => row });
++        const x = (): number => Math.round((host as unknown as { position: { x: number } }).position.x + view.input.canvasWidth / 2);
++        const home = Math.round(todayThreeCardFit(view.input).left);
++        const recheck = (): void => (card as unknown as { recheckDock(): void }).recheckDock();
++        assert.equals(home, x());
++        row = topRow(view.input, 1);
++        recheck();
++        assert.isTrue(x() !== home, '排好後應搬上頂列');
++        row = topRow(view.input, 5);
++        recheck();
++        assert.equals(home, x(), '資源列變寬就退回原位');
++    });
++    suite.test('頂列空位從實際節點量：牌子右緣到看得到的資源膠囊左緣', () => {
++        const boxed = (name: string, x: number, y: number, width: number, height: number, active = true): Node => {
++            const n = new Node(name);
++            n.active = active;
++            (n as any).activeInHierarchy = active; // eslint-disable-line @typescript-eslint/no-explicit-any
++            (n.addComponent(UITransform) as any).getBoundingBoxToWorld = () => ({ x, y, width, height }); // eslint-disable-line @typescript-eslint/no-explicit-any
++            return n;
++        };
++        patchStub();
++        const root = boxed('Canvas', 0, 0, 2337, 1080);
++        (boxed('LobbyHallScreen_div_8', 798, 976, 360, 84) as any).setParent(root); // eslint-disable-line @typescript-eslint/no-explicit-any
++        (boxed('LobbyHallScreen_div_12', 2019, 988, 196, 60) as any).setParent(root); // eslint-disable-line @typescript-eslint/no-explicit-any
++        (boxed('LobbyHallScreen_div_13', 1600, 988, 196, 60, false) as any).setParent(root); // eslint-disable-line @typescript-eslint/no-explicit-any
++        const row = measureTodayThreeTopRow(root)!;
++        assert.equals('1158,2019,62', [row.left, row.right, row.centerY].join());
++        assert.equals(null, measureTodayThreeTopRow(boxed('Canvas', 0, 0, 100, 100)));
++    });
++    suite.test('點卡外收起：卡內不收、教學或彈窗開著不反應、不寫存檔；點標題再展開', () => {
++        TodayThreeTasksCard.dismissed = false;
++        let allowed = false;
++        const sent: boolean[] = [];
++        const { host, card } = mountCard(VIEWS[0], false, (c) => sent.push(c), () => undefined, { canDismiss: () => allowed });
++        (host.getComponent(UITransform) as any).getBoundingBoxToWorld = () => ({ x: 100, y: 100, width: 200, height: 200 }); // eslint-disable-line @typescript-eslint/no-explicit-any
++        const canvas = host.parent!;
++        (host as any).activeInHierarchy = true; // eslint-disable-line @typescript-eslint/no-explicit-any
++        (canvas as any).worldPosition = { x: 0, y: 0 }; // eslint-disable-line @typescript-eslint/no-explicit-any
++        Object.assign(canvas.getComponent(UITransform)!, { anchorX: 0, anchorY: 0 });
++        const tapAt = (x: number, y: number): void => (card as any)._onOutside({ getUILocation: () => ({ x, y }) }); // eslint-disable-line @typescript-eslint/no-explicit-any
++        const open = (): boolean => host.getChildByName('body')!.active;
++        tapAt(10, 10);
++        assert.isTrue(open(), '彈窗或教學開著：不反應');
++        allowed = true;
++        tapAt(150, 150);
++        assert.isTrue(open(), '點在卡內不收');
++        tapAt(10, 10);
++        assert.isFalse(open(), '點卡外收起');
++        assert.equals(0, sent.length, '點卡外不寫存檔');
++        (host.getChildByName('title') as any).emit(Node.EventType.TOUCH_END); // eslint-disable-line @typescript-eslint/no-explicit-any
++        assert.equals(false, sent[0]);
++        assert.isFalse(TodayThreeTasksCard.dismissed);
++        TodayThreeTasksCard.dismissed = false;
++    });
++    suite.test('勾選框：三列都有框，只有完成的那列有勾', () => {
++        const { host } = mountCard(VIEWS[0]);
++        const row = (i: number): Node => host.getChildByName('body')!.getChildByName(`row${i}`)!;
++        for (let i = 0; i < 3; i++) assert.isTrue(row(i).getChildByName('check') !== null);
++        assert.equals('true,false,false', [0, 1, 2].map((i) => row(i).getChildByName('tick')!.active).join());
++    });
+     return suite;
+ }
