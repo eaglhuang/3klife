@@ -11,8 +11,11 @@ import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
 
 export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
 export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
-/** 圖還沒到時的素色幾何塊形狀 */
-export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot' | 'range' | 'arena' | 'drill';
+/**
+ * 圖還沒到時的素色幾何塊：一塊積木＝幾個簡單圖形，座標是框內比例、原點在左下。
+ * ['r', 色, x, y, 寬, 高]　['p', 色, x1, y1, x2, y2, …]　['e', 色, 中心x, 中心y, 半徑x, 半徑y]；色給空字串＝用積木本色（會吃染色）。
+ */
+export type DistrictPart = readonly ['r' | 'p' | 'e', string, ...number[]];
 
 export interface DistrictPiece {
     readonly layer: DistrictLayer;
@@ -22,7 +25,7 @@ export interface DistrictPiece {
     readonly atlas: 'common' | string;
     /** resources 下的圖（不含副檔名，{season} 換成季節）；沒給就畫幾何塊 */
     readonly art?: string;
-    readonly shape?: DistrictShape;
+    readonly parts?: readonly DistrictPart[];
     readonly color?: string;
     /** 樹葉、草地這類隨季節染色 */
     readonly seasonal?: boolean;
@@ -71,7 +74,7 @@ export interface DistrictDraw {
     readonly flip: boolean;
     readonly tint: string | null;
     readonly art: string | null;
-    readonly shape: DistrictShape;
+    readonly parts: readonly DistrictPart[];
     readonly color: string;
 }
 
@@ -80,6 +83,8 @@ export type DistrictCatalog = Readonly<Record<string, DistrictPiece>>;
 /** 同時在場上限（規格：最多 12 人，其餘進建築） */
 export const DISTRICT_PEOPLE_MAX = 12;
 export const DISTRICT_SHADOW_COLOR = '#3a5a6a';
+/** 沒給圖形＝整框一塊 */
+const WHOLE: readonly DistrictPart[] = [['r', '', 0, 0, 1, 1]];
 const SEASON_TINT: Readonly<Record<DistrictSeason, string | null>> = { spring: '#f4ffe8', summer: null, autumn: '#ffd9a0', winter: '#e4eefc' };
 const LAYER_ORDER: Readonly<Record<DistrictLayer, number>> = { ground: 0, nature: 1, shell: 2, deco: 3, landmark: 4 };
 
@@ -100,7 +105,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
     };
     const draw = (kind: DistrictDraw['kind'], id: string, p: DistrictPiece, x: number, y: number, w: number, h: number, flip: boolean, tint: string | null): DistrictDraw => ({
         kind, piece: id, x, y, w, h, flip, tint: multiplyTint(tint, p.seasonal ? SEASON_TINT[season] : null),
-        art: p.art ? p.art.replace('{season}', season) : null, shape: p.shape ?? 'block', color: p.color ?? '#b8c9cc',
+        art: p.art ? p.art.replace('{season}', season) : null, parts: p.parts ?? WHOLE, color: p.color ?? '#b8c9cc',
     });
     const ground = layout.ground.map((g) => draw('ground', g.piece, pieceOf(g.piece), g.x, g.y, g.w, g.h, false, null));
     const sorted = layout.items
@@ -113,7 +118,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         const [bx, by] = layout.roads.nodes[b];
         return {
             kind: 'road', piece: `${a}-${b}`, x: ax * layout.width, y: ay * layout.height, w: (bx - ax) * layout.width, h: (by - ay) * layout.height,
-            thick: road.width, flip: false, tint: null, art: null, shape: 'block', color: road.color,
+            thick: road.width, flip: false, tint: null, art: null, parts: WHOLE, color: road.color,
         };
     });
     const pieces: DistrictDraw[] = [];
@@ -124,7 +129,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         const lift = item.lift ?? 0;
         // 掛牆的招牌不落地，不畫影子
         const shade = Math.min(w * 0.2, 32);
-        if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, shape: 'block', color: DISTRICT_SHADOW_COLOR });
+        if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, parts: WHOLE, color: DISTRICT_SHADOW_COLOR });
         pieces.push(draw('piece', item.piece, p, item.x - w / 2, item.base + lift, w, h, item.flip === true, item.tint ?? null));
     }
     return [...ground, ...roads, ...shadows, ...pieces];

@@ -1,10 +1,12 @@
 {
-  "_note": "生活圈第二層的區。加區＝在 districts 加一筆。kind：market_map＝有正式底圖（data/life-market-map.json）；assembled＝用積木排列資料拼（data/district/）；gray＝只有灰階暫代底。ready=false 的區只有開關 LIFE_GRAY_DISTRICTS 打開才進得去。scenes＝這一區的景點場景代號。",
+  "_note": "生活圈第二層的區。加區＝在 districts 加一筆。kind：market_map＝有正式底圖（data/life-market-map.json）；assembled＝用積木排列資料拼（data/district/）。ready=false 的區點了回全城圖。",
   "districts": [
     { "id": "market", "kind": "market_map", "ready": true, "zoneId": "mkt", "titleKey": "life.citymap.zone.mkt", "zh": "商店街", "scenes": [] },
+    { "id": "government", "kind": "assembled", "ready": true, "zoneId": "gov", "titleKey": "life.citymap.zone.gov", "zh": "官署區", "scenes": [] },
+    { "id": "culture", "kind": "assembled", "ready": true, "zoneId": "edu", "titleKey": "life.citymap.zone.edu", "zh": "文教廟宇", "scenes": [] },
     { "id": "military", "kind": "assembled", "ready": true, "zoneId": "mil", "titleKey": "life.citymap.zone.mil", "zh": "軍營", "scenes": [] },
     { "id": "residence", "kind": "assembled", "ready": true, "zoneId": "home", "titleKey": "life.citymap.zone.home", "zh": "住宅區", "scenes": [] },
-    { "id": "back_hill", "kind": "gray", "ready": false, "titleKey": "life.layers.district.back_hill", "zh": "後山", "scenes": ["mtn_deep", "out_peach", "mtn_fort", "mtn_cave", "out_ruins"] },
-    { "id": "riverside", "kind": "gray", "ready": false, "titleKey": "life.layers.district.riverside", "zh": "河邊", "scenes": ["out_river", "out_ferry", "out_spring"] }
+    { "id": "outskirts", "kind": "assembled", "ready": true, "zoneId": "out", "titleKey": "life.citymap.zone.out", "zh": "郊外", "scenes": [] },
+    { "id": "mountain", "kind": "assembled", "ready": true, "zoneId": "mtn", "titleKey": "life.citymap.zone.mtn", "zh": "深山秘境", "scenes": [] }
   ]
 }

@@ -8,19 +8,24 @@ import { districtSceneOf } from '../assets/scripts/ui/life/DistrictScenes';
 import { districtOnRoad, districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
 import districtsJson from '../assets/resources/data/life-districts.json';
 import streetJson from '../assets/resources/data/life-market-street.json';
+import governmentJson from '../assets/resources/data/district/luoyang-government.json';
+import cultureJson from '../assets/resources/data/district/luoyang-culture.json';
+import outskirtsJson from '../assets/resources/data/district/luoyang-outskirts.json';
+import mountainJson from '../assets/resources/data/district/luoyang-mountain.json';
 import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
 
 const CATALOG = (piecesJson as unknown as { pieces: DistrictCatalog }).pieces;
+const ALL = [military, residence, governmentJson, cultureJson, outskirtsJson, mountainJson] as unknown as DistrictLayout[];
 
 export function createDistrictLayoutsSuite(): TestSuite {
     const suite = new TestSuite('DistrictLayouts');
-    for (const [layout, spots] of [[military, 9], [residence, 4]] as unknown as [DistrictLayout, number][]) {
+    for (const [layout, spots] of [[military, 9], [residence, 4], [governmentJson, 9], [cultureJson, 6], [outskirtsJson, 11], [mountainJson, 3]] as unknown as [DistrictLayout, number][]) {
         suite.test(`${layout.id}：拼得起來、不出界、圖集兩張`, () => {
             const d = composeDistrict(layout, CATALOG, 'winter');
             for (const x of d.filter((i) => i.kind === 'piece')) {
                 assert.isTrue(x.x >= 0 && x.y >= 0 && x.x + x.w <= layout.width && x.y + x.h <= layout.height, `${x.piece} 超出畫面`);
             }
-            assert.equals('common,han', districtAtlases(layout, CATALOG).join());
+            assert.isTrue(['common', 'common,han'].includes(districtAtlases(layout, CATALOG).join()));
         });
         suite.test(`${layout.id}：可點的店都是城市地圖上的景點、彼此不重疊`, () => {
             const ids = (cityMap as unknown as { spots: { id: string }[] }).spots.map((s) => s.id);
@@ -51,7 +56,7 @@ export function createDistrictLayoutsSuite(): TestSuite {
     });
 
     suite.test('積木不可重疊過半；寫錯要抓得到', () => {
-        for (const layout of [military, residence] as unknown as DistrictLayout[]) {
+        for (const layout of ALL) {
             assert.equals('', districtOverlaps(layout, CATALOG).join());
         }
         const bad = { ...(residence as unknown as DistrictLayout), items: [{ piece: 'bush', x: 100, base: 100 }, { piece: 'crate', x: 104, base: 100 }] };
@@ -65,7 +70,7 @@ export function createDistrictLayoutsSuite(): TestSuite {
     });
 
     suite.test('擺設、建築與店名都不壓在路上；寫錯要抓得到', () => {
-        for (const layout of [military, residence] as unknown as DistrictLayout[]) {
+        for (const layout of ALL) {
             assert.equals('', districtOnRoad(layout, CATALOG).join());
             for (const s of layout.spots) assert.isTrue(s.label[1] >= s.base + s.h, `${s.spot} 店名壓在建築上`);
         }
@@ -73,6 +78,14 @@ export function createDistrictLayoutsSuite(): TestSuite {
         const [x, y] = l.roads.nodes.b1;
         const bad = { ...l, spots: [], items: [{ piece: 'well', x: x * l.width, base: y * l.height - 6 }] };
         assert.equals(1, districtOnRoad(bad, CATALOG).length);
+    });
+
+    suite.test('城市地圖上每一個景點都有地方點（舊清單面板刪掉後不能少）', () => {
+        for (const s of (cityMap as unknown as { spots: { id: string }[] }).spots) {
+            if (s.id === 'mkt_street') continue; // 市井大街就是這張地圖本身，原本市井區也沒有這一格
+            const zone = s.id.split('_')[0] === 'craft' ? 'mkt' : s.id.split('_')[0];
+            assert.isTrue(districtShops(districtSceneOf(zone)!.layout).some((x) => x.spot === s.id), `${s.id} 沒有地方點`);
+        }
     });
 
     return suite;

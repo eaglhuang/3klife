@@ -27,24 +27,16 @@ function art(d) {
     return fs.existsSync(file) ? `data:image/png;base64,${fs.readFileSync(file).toString('base64')}` : null;
 }
 
-/** 素色幾何塊（圖還沒到時用）：框內座標，左上原點 */
+/** 素色幾何塊（圖還沒到時用）：照積木的 parts 畫，parts 原點在左下 */
 function shape(d, x, y, w, h, fill) {
-    const poly = (pts, c) => `<polygon points="${pts.map(([a, b]) => `${x + a * w},${y + b * h}`).join(' ')}" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
-    const rect = (a, b, c, e, color) => `<rect x="${x + a * w}" y="${y + b * h}" width="${c * w}" height="${e * h}" rx="4" fill="${color}" stroke="#ffffff" stroke-width="2"/>`;
-    if (d.shape === 'fence') return rect(0, 0.45, 1, 0.16, fill) + [0.04, 0.27, 0.5, 0.73, 0.9].map((a) => rect(a, 0.15, 0.07, 0.85, fill)).join('');
-    if (d.shape === 'laundry') return rect(0, 0, 0.05, 1, '#9a7a58') + rect(0.95, 0, 0.05, 1, '#9a7a58') + rect(0, 0.08, 1, 0.05, '#9a7a58') + rect(0.12, 0.14, 0.22, 0.5, fill) + rect(0.42, 0.14, 0.18, 0.4, '#f2a0a0') + rect(0.68, 0.14, 0.2, 0.55, '#ffffff');
-    if (d.shape === 'plot') return rect(0, 0, 1, 1, '#b08a62') + [0.12, 0.42, 0.72].map((b) => rect(0.05, b, 0.9, 0.16, fill)).join('');
-    const ring = (cx, r, c) => `<circle cx="${x + cx * w}" cy="${y + h * 0.5}" r="${r * h}" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
-    if (d.shape === 'range') return rect(0, 0, 1, 1, fill) + [0.25, 0.75].map((c) => ring(c, 0.38, '#d9534f') + ring(c, 0.24, '#ffffff') + ring(c, 0.1, '#d9534f')).join('');
-    if (d.shape === 'arena') return rect(0, 0.55, 1, 0.45, fill) + [0.02, 0.93].map((a) => rect(a, 0, 0.05, 0.6, '#9a7a58')).join('') + [0.1, 0.32].map((b) => rect(0.02, b, 0.96, 0.06, '#d9534f')).join('');
-    if (d.shape === 'drill') return rect(0, 0, 1, 1, fill) + [0.2, 0.5, 0.8].map((a) => rect(a - 0.025, 0.2, 0.05, 0.7, '#9a7a58') + rect(a - 0.09, 0.36, 0.18, 0.1, '#9a7a58') + ring(a, 0, '#9a7a58') + `<circle cx="${x + a * w}" cy="${y + h * 0.18}" r="${h * 0.12}" fill="#c49a6c"/>`).join('');
-    if (d.shape === 'house') return rect(0.08, 0.4, 0.84, 0.6, fill) + poly([[0, 0.42], [0.5, 0], [1, 0.42]], '#9a6a58') + rect(0.42, 0.68, 0.16, 0.32, '#8a7560');
-    if (d.shape === 'tree') return rect(0.43, 0.6, 0.14, 0.4, '#9a7a58') + `<ellipse cx="${x + w / 2}" cy="${y + h * 0.36}" rx="${w / 2}" ry="${h * 0.36}" fill="${fill}"/>`;
-    if (d.shape === 'rock') return poly([[0, 1], [0.15, 0.35], [0.5, 0], [0.85, 0.3], [1, 1]], fill);
-    if (d.shape === 'tower') return rect(0.25, 0.3, 0.5, 0.7, fill) + rect(0.05, 0.1, 0.9, 0.22, '#9a6a58');
-    if (d.shape === 'gate') return rect(0.06, 0.3, 0.18, 0.7, fill) + rect(0.76, 0.3, 0.18, 0.7, fill) + poly([[0, 0.34], [0.5, 0], [1, 0.34]], '#9a6a58');
-    if (d.shape === 'sign') return rect(0.44, 0.5, 0.12, 0.5, '#9a7a58') + rect(0, 0, 1, 0.55, fill);
-    return rect(0, 0, 1, 1, fill);
+    return d.parts.map(([kind, color, ...n]) => {
+        const look = `fill="${color || fill}" stroke="#ffffff" stroke-width="2"`;
+        if (kind === 'r') return `<rect x="${x + n[0] * w}" y="${y + (1 - n[1] - n[3]) * h}" width="${n[2] * w}" height="${n[3] * h}" ${look}/>`;
+        if (kind === 'e') return `<ellipse cx="${x + n[0] * w}" cy="${y + (1 - n[1]) * h}" rx="${n[2] * w}" ry="${n[3] * h}" ${look}/>`;
+        const points = [];
+        for (let i = 0; i < n.length; i += 2) points.push(`${x + n[i] * w},${y + (1 - n[i + 1]) * h}`);
+        return `<polygon points="${points.join(' ')}" ${look}/>`;
+    }).join('');
 }
 
 const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${H}" viewBox="0 0 ${layout.width} ${H}">`];

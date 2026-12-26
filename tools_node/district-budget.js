@@ -27,9 +27,9 @@ function report(name, arts, dataFiles) {
 }
 
 report('市井', street.art, ['data/life-market-street.json']);
-for (const zone of ['military', 'residence']) {
+for (const [zone, name] of [['military', '軍營'], ['residence', '住宅'], ['government', '官署'], ['culture', '文教'], ['outskirts', '郊外'], ['mountain', '深山']]) {
     const layout = json(`data/district/luoyang-${zone}.json`);
     const ids = [...layout.ground, ...layout.items].map((i) => i.piece);
     const arts = ids.map((id) => pieces[id].art).filter(Boolean).map((a) => a.replace('{season}', 'summer'));
-    report(zone === 'military' ? '軍營' : '住宅', arts, [`data/district/luoyang-${zone}.json`, 'data/district/pieces.json']);
+    report(name, arts, [`data/district/luoyang-${zone}.json`, 'data/district/pieces.json']);
 }
