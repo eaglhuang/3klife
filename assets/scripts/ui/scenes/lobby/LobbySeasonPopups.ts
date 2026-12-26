@@ -26,6 +26,7 @@ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import type { LobbyEventModals } from './LobbyEventModals';
+import { chronicleCarry, shouldOpenDailyChronicle } from './LobbyChronicleCarry';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
@@ -49,14 +50,6 @@ export interface LobbySeasonPopupsContext {
     readonly eventModals: LobbyEventModals;
     seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null;
     seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null;
-}
-
-/** 轉向會重載場景：記住「季報還沒真的打開」，重載後補開（只在記憶體，不進存檔） */
-export const chronicleCarry = { pending: false };
-
-/** 進大廳要不要自動開季報：換日首登；轉向重載只補開上次沒打開且仍未讀的 */
-export function shouldOpenDailyChronicle(s: { newDay: boolean; rotated: boolean; carried: boolean; unread: boolean }): boolean {
-    return s.rotated ? s.carried && s.unread : s.newDay;
 }
 
 /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */

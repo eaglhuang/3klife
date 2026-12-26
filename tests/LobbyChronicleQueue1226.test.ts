@@ -6,7 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
 import type { SeasonChronicleState } from '../assets/scripts/core/systems/SeasonChronicle';
 import { SeasonChroniclePopupController } from '../assets/scripts/ui/core/SeasonChroniclePopupController';
-import { shouldOpenDailyChronicle } from '../assets/scripts/ui/scenes/lobby/LobbySeasonPopups';
+import { shouldOpenDailyChronicle } from '../assets/scripts/ui/scenes/lobby/LobbyChronicleCarry';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 
 /** 接法同 LobbySeasonPopups 的 canOpen 與 LobbyScene 的 holdWindow */
