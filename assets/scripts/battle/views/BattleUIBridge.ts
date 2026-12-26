@@ -467,7 +467,7 @@ export class BattleUIBridge {
         const task = () => this._enqueueCombatVisual(label, run);
         if (deferred) deferred.push(task); else task();
       },
-      t: (key, zh, ...args) => services().i18n.tr(key, zh, ...args),
+      t: (key, ...args) => services().i18n.t(key, ...args),
     });
   }
 

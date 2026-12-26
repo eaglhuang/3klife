@@ -55,7 +55,7 @@ import { EMPTY_AI_ADAPTIVE_STREAK, nextAiAdaptiveStreak, normalizeAiAdaptiveStre
 import { effectiveSandtableStage, normalizeUnlockHistory, recordSandtableUnlock, sandtableShortCodeOf, sandtableStageIdOf, type SandtableStageId } from '../systems/SandtableProgress';
 import { isSandtableTerritory } from '../systems/SandtableTerritories';
 import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/HallMissionSettlement';
-import { battleFameGain, gainGeneralFame, generalRankTitle, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
+import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
 import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
 import type { HallBoardKey, HallGateTask, HallPlayerState } from '../systems/HallMissionBoard';
 import { battleIntelligenceOf, outcomeOf } from '../systems/BattleRoster';
@@ -942,7 +942,6 @@ export interface GeneralRankPromotedPayload {
     generalId: string;
     /** 新將階 1~5；一次跨多階時每一階各發一次 */
     rank: number;
-    title: string;
 }
 
 export interface AddGeneralsResult {
@@ -8235,7 +8234,7 @@ export class GameSession implements AcademyRecordPort {
             season: this._clock.state.totalSeasonsElapsed,
             ...(loyalty ? { loyalty: loyalty.value, loyaltyLocked: loyalty.isLocked } : {}),
             ...(general ? { general: general as unknown as MindContext['general'] } : {}),
-            ...(general ? { fame: { rank, fame: general.generalFame ?? 0, nextFame: next, nextTitle: next === null ? undefined : generalRankTitle(rank + 1) } } : {}),
+            ...(general ? { fame: { rank, fame: general.generalFame ?? 0, nextFame: next } } : {}),
             nameOf: (id) => roster.find((g) => g.id === id)?.name ?? this._generalTemplates.find((g) => g.id === id)?.name,
             seasonLabel: (season) => this._mindSeasonLabel(season),
         };
@@ -9022,6 +9021,7 @@ export class GameSession implements AcademyRecordPort {
             });
         return buildSeasonReportSections({
             activity: this._seasonActivity,
+            translate: (key) => services().i18n.t(key),
             domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}), ...(autoDomestic ? { auto: { governorName: autoDomestic.governorName, raiserName: autoDomestic.raiserName } } : {}) } : null,
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
             idleLines,
@@ -10630,7 +10630,7 @@ export class GameSession implements AcademyRecordPort {
             roster = roster.map((g) => {
                 if (!settlement.entries.some((e) => e.generalId === g.id)) return g;
                 const gained = gainGeneralFame(g, fameGain);
-                gained.promotedRanks.forEach((rank) => rankPromotions.push({ generalId: g.id, rank, title: generalRankTitle(rank) }));
+                gained.promotedRanks.forEach((rank) => rankPromotions.push({ generalId: g.id, rank }));
                 return gained.general;
             });
         }
@@ -10667,7 +10667,7 @@ export class GameSession implements AcademyRecordPort {
         const duel = applyDuelAftermath(roster, duelPlan);
         roster = duel.roster;
         duel.promotions.forEach(({ generalId, rank }) => {
-            rankPromotions.push({ generalId, rank, title: generalRankTitle(rank) });
+            rankPromotions.push({ generalId, rank });
             this._noteLordBond(generalId, { kind: 'promoted', target: `rank-${rank}` });
         });
         this._tallyNotices.push(...duel.fameNotices);
@@ -10693,7 +10693,7 @@ export class GameSession implements AcademyRecordPort {
             this._emit(GAME_SESSION_EVENTS.FactorAwakened, event);
         }
         rankPromotions.forEach((payload) => {
-            this._seasonActivity.rankUps.push({ name: this._rosterRead().find((g) => g.id === payload.generalId)?.name ?? payload.generalId, title: payload.title });
+            this._seasonActivity.rankUps.push({ name: this._rosterRead().find((g) => g.id === payload.generalId)?.name ?? payload.generalId, rank: payload.rank });
             this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, payload);
         });
         return record;
@@ -10893,7 +10893,7 @@ export class GameSession implements AcademyRecordPort {
         const gained = gainGeneralFame(general, gain);
         this._roster.replaceAll(all.map((g) => (g.id === generalId ? gained.general : g)));
         for (const rank of gained.promotedRanks) {
-            this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, { generalId, rank, title: generalRankTitle(rank) });
+            this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, { generalId, rank });
         }
         return (gained.general.generalFame ?? 0) - Math.max(0, Math.floor(general.generalFame ?? 0));
     }

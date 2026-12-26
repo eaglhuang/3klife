@@ -45,6 +45,14 @@ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
 import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
 
+/** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
+function rankLevelLabel(rank: number, t: (key: string) => string): string {
+    const key = 'ui.rank.level';
+    const title = generalRankTitle(rank, t);
+    const value = t(key);
+    return value && value !== key ? value.replace('{0}', String(rank)).replace('{1}', title) : `將階 ${rank}・${title}`;
+}
+
 const { ccclass } = _decorator;
 
 // 欄位排序 key（對應 header col name → GeneralConfig 欄位）
@@ -502,7 +510,7 @@ export class GeneralListComposite extends CompositePanel {
             set('Age',     `${age} 歲`);
             // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
             set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
-            set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
+            set('Level', rankLevelLabel(g.generalRank ?? 0, key => services().i18n.t(key)));
             const plate = row.getChildByName('CardPlate');
             if (plate) MaterialPlate.attach(plate, { kind: 'panel' });
             set('Str',     powerStatDisplay(g, 'str', undefined, 'star') ?? 0);

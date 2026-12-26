@@ -77,7 +77,7 @@ export function createYearEndCeremonyCrowdSuite(): TestSuite {
     });
 
     suite.test('台詞自稱走共用聲線：男「某」、女「妾身」，與 SpeakerVoice 一致', () => {
-        const t = (key: string, ...args: string[]): string => `${key}|${args[0]}`;
+        const t = (key: string, ...args: string[]): string => (key.startsWith('ui.voice.self.') ? key : `${key}|${args[0]}`);
         equal(resolveCrowdLine(t, 'k', 'M'), `k|${selfOf({ gender: '男' })}`);
         equal(resolveCrowdLine(t, 'k', 'F'), `k|${selfOf({ gender: '女' })}`);
         ok(selfOf({ gender: '男' }) !== selfOf({ gender: '女' }));
@@ -150,7 +150,8 @@ export function createYearEndCeremonyCrowdSuite(): TestSuite {
     });
 
     suite.test('台詞聲線：同一句依性別、性格、年齡代入不同自稱（走 SpeakerVoice）', () => {
-        const t = (key: string, ...args: string[]): string => `${key}|${args[0]}`;
+        // 自稱鍵查無譯文時回傳鍵本身（同 i18n.t），SpeakerVoice 回退中文
+        const t = (key: string, ...args: string[]): string => (key.startsWith('ui.voice.self.') ? key : `${key}|${args[0]}`);
         const say = (m: { gender: 'M' | 'F'; type?: 'Brave' | 'Wise' | 'Loyal' | 'Playful'; age?: number }): string =>
             resolveCrowdVoiceLine(t, 'k', { generalId: 'x', name: 'X', ...m });
         equal(say({ gender: 'F', type: 'Brave' }), `k|${selfOf({ gender: '女', type: 'Brave' })}`);

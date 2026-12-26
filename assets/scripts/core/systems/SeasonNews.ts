@@ -506,5 +506,5 @@ export function seasonNewsRoastLine(
     const template = textOf(seasonNewsRoastKey(tone, type, variant), translate)
         || textOf(seasonNewsRoastKey(tone, type, 1), translate);
     if (!template) return '';
-    return fillSlots(template, voiceSlots(profile));
+    return fillSlots(template, voiceSlots(profile, translate));
 }
