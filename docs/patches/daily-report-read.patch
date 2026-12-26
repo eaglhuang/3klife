@@ -1,8 +1,18 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index b20ce52c01..10d4c45f49 100644
+index e42113f17e..76196307f1 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -7264,8 +7264,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -6925,7 +6925,8 @@ export class GameSession implements AcademyRecordPort {
+      * 登入窗以讀檔時的存檔時間識別，同窗同一對角色只排 1 則。回傳寫入的摘要，沒寫回 null。
+      */
+     public runOfflineInteraction(nowMs: number): string | null {
+-        if (!this.offlineInteractionDue(nowMs)) return null;
++        // 晨報改成看到才標已讀後，上一份沒看完不能因此擋掉互動：以前擷取即已讀，這個閘在這裡拿到的一直是 0
++        if (!this.offlineInteractionDue(nowMs, { unreadMorningReport: 0 })) return null;
+         const event = pickOfflineInteraction(this._offlineInteractionCandidates(), this._offlineInteractionLog, `W${this._loadedSavedAtMs}`,
+             this._random, this._journal.entries.length + 1, seasonJournalTimestamp(this._clock.state), this._npcInteractionLimiter);
+         if (!event || !this.recordJournal(event.entry).ok) return null;
+@@ -7263,8 +7264,8 @@ export class GameSession implements AcademyRecordPort {
          this._bumpLordDeed(key);
      }
  
@@ -13,6 +23,21 @@ index b20ce52c01..10d4c45f49 100644
      }
  
      /** 晨報（複本） */
+@@ -7321,6 +7322,14 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 「知道了」：紀要移出信箱。 */
+     public dismissSeasonDigest(id: string): void {
++        // 今天的日報紀要按「知道了」＝不看了：用日報原有的已讀欄記下，重開遊戲不再收一次
++        const note = this._seasonDigest.find((n) => n.id === id);
++        const d = new Date();
++        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
++        if (note?.kind === 'daily' && note.args[0] === today) {
++            this.markDailyNewsRead();
++            this.markMorningReportRead();
++        }
+         this._seasonDigest = this._seasonDigest.filter((n) => n.id !== id);
+     }
+ 
 diff --git a/assets/scripts/core/systems/DailyNewsEngine.ts b/assets/scripts/core/systems/DailyNewsEngine.ts
 index 40ea46b28a..c53a3b79e9 100644
 --- a/assets/scripts/core/systems/DailyNewsEngine.ts
@@ -67,33 +92,38 @@ index 194c2b42e0..adb06460c5 100644
  }
  
 diff --git a/assets/scripts/ui/coreux/DailyDispatchLayout.ts b/assets/scripts/ui/coreux/DailyDispatchLayout.ts
-index 35e4a41df7..c73d920b93 100644
+index 35e4a41df7..e654cc8acb 100644
 --- a/assets/scripts/ui/coreux/DailyDispatchLayout.ts
 +++ b/assets/scripts/ui/coreux/DailyDispatchLayout.ts
-@@ -49,8 +49,20 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
+@@ -49,8 +49,25 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
      const gap = p ? 11 : 24;
      const btnH = p ? 62 : 106;
      const btnY = y + h - (p ? 18 : 20) - btnH;
 -    const body = { x: x + pad, y: top, w: w - pad * 2, h: btnY - (p ? 14 : 16) - top };
 -
-+    // 消息超過一頁才有翻頁鈕。直屏自成一列；橫屏高度很緊，擠進底下那排按鈕，紙的高度不能少（不然字放不下）
++    // 消息超過一頁才有翻頁鈕。高度很緊（不然長句放不下）：直屏放在頁首右側、標題讓位，橫屏擠進底下那排按鈕
 +    const pager = view.pages > 1;
-+    const pagerH = pager && p ? UX_MIN.portrait.tap : 0;
 +    const bottom = btnY - (p ? 14 : 16);
-+    const body = { x: x + pad, y: top, w: w - pad * 2, h: bottom - top - (pagerH ? pagerH + gap : 0) };
-+    const arrowW = p ? UX_MIN.portrait.tap * 2 : btnH;
-+    const numW = p ? 70 : 110;
++    const body = { x: x + pad, y: top, w: w - pad * 2, h: bottom - top };
++    const arrowW = p ? UX_MIN.portrait.tap : btnH;
++    const numW = p ? 44 : 110;
 +    const pagerW = arrowW * 2 + numW;
 +    const drawPager = (px: number, py: number, ph: number): void => {
 +        out.push({ k: 'button', name: 'BtnDailyPrev', action: 'news:-1', style: 'dark', label: '‹', size: p ? 22 : 44, disabled: view.page <= 0, x: px, y: py, w: arrowW, h: ph });
 +        out.push({ k: 'text', text: `${view.page + 1}/${view.pages}`, size: p ? 16 : 34, color: 'cream', align: 'center', x: px + arrowW, y: py, w: numW, h: ph });
 +        out.push({ k: 'button', name: 'BtnDailyNext', action: 'news:1', style: 'dark', label: '›', size: p ? 22 : 44, disabled: view.page >= view.pages - 1, x: px + arrowW + numW, y: py, w: arrowW, h: ph });
 +    };
-+    if (pagerH) drawPager(x + (w - pagerW) / 2, bottom - pagerH, pagerH);
++    if (pager && p) {
++        const px = x + w - 8 - pagerW;
++        for (const item of out) {
++            if (item.k === 'text' && item.y < top && item.x + item.w > px - 8) item.w = px - 8 - item.x;
++        }
++        drawPager(px, y + (top - y - UX_MIN.portrait.tap) / 2, UX_MIN.portrait.tap);
++    }
      const papers: Array<{ title: string; lines: PaperLine[]; weight: number }> = [];
      if (view.news.length > 0) {
          papers.push({ title: t('ui.daily.news'), lines: view.news.map((n) => ({ head: n.generalId || null, name: n.name, text: n.text })), weight: p ? 1 + view.news.length : 1.5 });
-@@ -73,8 +85,10 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
+@@ -73,8 +90,10 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
          ...(view.revenge ? [{ name: 'btnRevenge', action: 'revenge', label: t('ui.daily.revenge'), grow: 1 }] : []),
          { name: 'btnOpenJournalHub', action: 'jobs', label: t('ui.daily.dispatch'), grow: 1.4 },
      ];
@@ -191,10 +221,10 @@ index ec7810dad0..c5773dc5c5 100644
              case 'job': this._pickJob(arg); break;
              case 'who': this._personId = arg; break;
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index f3820e9643..09bffaebaf 100644
+index 4a66153808..fae5a547b9 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -561,6 +561,9 @@ const { ccclass } = _decorator;
+@@ -566,6 +566,9 @@ const { ccclass } = _decorator;
  /** 結緣／祠堂彈窗的底部按鈕列高度（占彈窗高的比例）；找人鈕讓開這一列，落在它上方靠右 */
  const FIND_ABOVE_BOTTOM_ROW = 0.16;
  
@@ -204,7 +234,7 @@ index f3820e9643..09bffaebaf 100644
  @ccclass('LobbyScene')
  export class LobbyScene extends Component {
  
-@@ -1762,17 +1765,15 @@ export class LobbyScene extends Component {
+@@ -1770,17 +1773,15 @@ export class LobbyScene extends Component {
      }
  
      /**
@@ -225,7 +255,7 @@ index f3820e9643..09bffaebaf 100644
          void session.save().catch(() => undefined);
      }
  
-@@ -4040,6 +4041,9 @@ export class LobbyScene extends Component {
+@@ -4059,6 +4060,9 @@ export class LobbyScene extends Component {
          const session = services().session;
          const d = new Date();
          const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -266,10 +296,10 @@ index 4c563c2c9d..9577535195 100644
      };
 diff --git a/tests/DailyReportRead.test.ts b/tests/DailyReportRead.test.ts
 new file mode 100644
-index 0000000000..c77dceb99e
+index 0000000000..2ed640c789
 --- /dev/null
 +++ b/tests/DailyReportRead.test.ts
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,135 @@
 +// 日報：真的畫出來才標已讀；超過 3 則可翻頁，沒翻到的留著
 +import { assert, TestSuite } from './TestRunner';
 +import { GameSession } from '../assets/scripts/core/managers/GameSession';
@@ -282,6 +312,7 @@ index 0000000000..c77dceb99e
 +import { LobbyCoreUxWire } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxWire';
 +import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
 +import { readLobbySceneSources } from './helpers/readLobbySceneSources';
++import { buildDailyDigestNote } from '../assets/scripts/core/systems/SeasonDigest';
 +
 +const t = dailyDispatchText();
 +const DATE = new Date('2026-10-27T08:00:00+08:00');
@@ -291,7 +322,7 @@ index 0000000000..c77dceb99e
 +    const raw = session as unknown as { _dailyNews: unknown; _morningReport: unknown; save: () => Promise<void> };
 +    raw._dailyNews = {
 +        lastGeneratedDay: '2026-10-27', lastLoginMs: 0,
-+        news: Array.from({ length: count }, (_, i) => ({ type: 'WORLD', character: '張飛', emotion: '開心', action: `第${i}件事，趁著天色還沒亮就把整座營寨的糧車仔仔細細盤點了兩遍`, result: '回來還幫忙修好了一面破鼓', read: false })),
++        news: Array.from({ length: count }, (_, i) => ({ type: 'WORLD', character: '張飛', emotion: '開心', action: `第${i}件事，趁著天色還沒亮就把整座營寨的糧車仔仔細細盤點了兩遍`, result: '回來還幫忙修好了兩面被雨淋壞的破鼓和旗', read: false })),
 +    };
 +    raw._morningReport = { journalMark: 0, items: Array.from({ length: 3 }, (_, i) => ({ entryId: `e${i}`, summary: '甘寧帶著人把城北的水渠從頭到尾巡過一遍才回營' })), read: false };
 +    let saves = 0;
@@ -378,6 +409,28 @@ index 0000000000..c77dceb99e
 +        assert.equals('6', unread());
 +        page._act('news:-1');
 +        assert.equals('6', unread());
++    });
++
++    suite.test('上一份晨報沒看（3 則未讀）不擋離線互動', () => {
++        const { session } = setup(0);
++        const raw = session as unknown as { offlineInteractionDue: (n: number, c?: { unreadMorningReport?: number }) => boolean };
++        const seen: (number | undefined)[] = [];
++        raw.offlineInteractionDue = (_n, c) => { seen.push(c?.unreadMorningReport); return false; };
++        assert.equals(3, session.morningReport.items.length);
++        session.runOfflineInteraction(Date.now());
++        assert.equals('0', seen.join());
++    });
++
++    suite.test('日報紀要按知道了：今天的記成看過、下次不再收；舊日期的紀要不影響', () => {
++        const d = new Date();
++        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
++        const { session, capture, unread } = setup(2);
++        session.fileSeasonDigest([buildDailyDigestNote(1, '2000-01-01'), buildDailyDigestNote(1, today)]);
++        session.dismissSeasonDigest('daily-2000-01-01');
++        assert.equals('0,1', unread());
++        session.dismissSeasonDigest(`daily-${today}`);
++        assert.equals('', unread());
++        assert.isTrue(capture() === null);
 +    });
 +
 +    return suite;
