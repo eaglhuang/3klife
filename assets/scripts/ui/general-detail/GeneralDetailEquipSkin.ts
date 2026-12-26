@@ -22,43 +22,68 @@ const DARK_EDGE = '#4d4635';
 
 const cardsReskinned = new WeakSet<Node>();
 const glyphsWithIcon = new WeakSet<Node>();
+interface CellText { name: string; size: number; color: string; w: number; h: number; wrap?: boolean }
 /**
- * 格內兩行小字（部位、裝備名）原本 13，放進分頁後看不清；放大並換亮色。
+ * 舊裝備內容的小字原本 13，放進分頁後看不清；放大並換亮色。直拿 1 單位約 0.62 css，字 20 約 12 css。
  * 文字框也要跟著變大（字超出框會自動縮回去）；裝備名的框就是點擊區，高 52 在橫拿約 44 css。
+ * name 結尾是底線的比對開頭（六格各一個），其餘要完全相同。
  */
-const CELL_TEXT = [
-    { prefix: 'EquipTitle_', size: 18, color: '#cfe0ff', w: 60, h: 22 },
-    { prefix: EQUIP_GEAR_NODE_PREFIX, size: 20, color: '#fdf6e0', w: 151, h: 52 },
-] as const;
-const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number }>();
+export const EQUIP_TEXTS: readonly CellText[] = [
+    { name: 'EquipTitle_', size: 20, color: '#cfe0ff', w: 64, h: 24 },
+    { name: EQUIP_GEAR_NODE_PREFIX, size: 21, color: '#fdf6e0', w: 151, h: 52 },
+    { name: GLYPH_PREFIX, size: 20, color: '#cfe0ff', w: 64, h: 28 },
+    { name: 'CharacterDs3TabEquip_span_1', size: 24, color: '#f6dc8c', w: 80, h: 30 },
+    { name: 'CharacterDs3TabEquip_span_3', size: 24, color: '#f6dc8c', w: 90, h: 30 },
+    { name: 'CharacterDs3TabEquip_span_7', size: 24, color: '#f6dc8c', w: 110, h: 30 },
+    { name: 'EquipHeirloom_name', size: 22, color: '#fdf6e0', w: 260, h: 27 },
+    { name: 'EquipHeirloom_desc', size: 20, color: '#cfe0ff', w: 420, h: 25 },
+    { name: 'EquipItemSummary', size: 20, color: '#fdf6e0', w: 112, h: 46, wrap: true },
+];
+/** 三個小標後面的英文，和「傳家寶」標題下重複的小牌：放大會擠到，收起來 */
+const EQUIP_HIDDEN: readonly string[] = ['CharacterDs3TabEquip_span_2', 'CharacterDs3TabEquip_span_4', 'CharacterDs3TabEquip_span_8', 'EquipHeirloom_tag'];
+const hiddenByUs = new WeakSet<Node>();
+const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number; wrap: boolean; align: number }>();
 
-function enlargeText(card: Node): void {
-    for (const { prefix, size, color, w, h } of CELL_TEXT) {
-        for (const node of findAll(card, (n) => n.name.startsWith(prefix))) {
+function enlargeText(root: Node): void {
+    for (const { name, size, color, w, h, wrap } of EQUIP_TEXTS) {
+        const same = (n: Node): boolean => name.endsWith('_') ? n.name.startsWith(name) : n.name === name;
+        for (const node of findAll(root, same)) {
             const label = node.getComponent(Label);
             const box = node.getComponent(UITransform);
             if (!label || !box || textBefore.has(label)) continue;
-            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height });
+            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height, wrap: label.enableWrapText, align: label.horizontalAlign });
             box.setContentSize(w, h);
             label.fontSize = size;
-            label.lineHeight = Math.round(size * 1.2);
+            label.lineHeight = Math.round(size * 1.15);
             label.color = hex(color);
+            if (wrap) label.enableWrapText = true;
+            if (name === GLYPH_PREFIX) label.horizontalAlign = Label.HorizontalAlign.CENTER;
             label.updateRenderData(true);
             node.getComponent(Widget)?.updateAlignment();
         }
     }
+    for (const node of findAll(root, (n) => n.active && EQUIP_HIDDEN.includes(n.name))) {
+        node.active = false;
+        hiddenByUs.add(node);
+    }
 }
 
-function restoreText(card: Node): void {
-    for (const label of card.getComponentsInChildren(Label)) {
+function restoreText(root: Node): void {
+    for (const label of root.getComponentsInChildren(Label)) {
         const before = textBefore.get(label);
         if (!before) continue;
         textBefore.delete(label);
         label.fontSize = before.size;
         label.lineHeight = before.line;
         label.color = before.color;
+        label.enableWrapText = before.wrap;
+        label.horizontalAlign = before.align;
         label.node.getComponent(UITransform)?.setContentSize(before.w, before.h);
         label.node.getComponent(Widget)?.updateAlignment();
+    }
+    for (const node of findAll(root, (n) => hiddenByUs.has(n))) {
+        hiddenByUs.delete(node);
+        node.active = true;
     }
 }
 
@@ -93,6 +118,7 @@ function keepOneGearIcon(glyph: Node): void {
 export function applyEquipCellLook(root: Node): void {
     const look = equipCellLookOf();
     if (!look) return;
+    enlargeText(root);
     for (const card of findAll(root, (n) => n.name.startsWith(CARD_PREFIX))) {
         const gradient = card.getComponent(GradientBackground);
         if (!gradient) continue;
@@ -102,7 +128,6 @@ export function applyEquipCellLook(root: Node): void {
         ], { cornerRadius: look.radius, borderWidth: look.line, borderColor: hex(look.edge) });
         cardsReskinned.add(card);
         const slot = card.name.slice(CARD_PREFIX.length);
-        enlargeText(card);
         const nameNode = findAll(root, (n) => n.name === EQUIP_GEAR_NODE_PREFIX + slot)[0];
         const showIcon = equipCellShowsGearIcon(nameNode?.getComponent(Label)?.string ?? '');
         for (const glyph of findGlyphLabels(card)) {
@@ -122,10 +147,10 @@ export function applyEquipCellLook(root: Node): void {
 
 /** 離開分頁：只還原先前換過皮的格子；ic_gear 收起，字放回。 */
 export function restoreEquipCellLook(root: Node): void {
+    restoreText(root);
     for (const card of findAll(root, (n) => n.name.startsWith(CARD_PREFIX))) {
         if (!cardsReskinned.has(card)) continue;
         cardsReskinned.delete(card);
-        restoreText(card);
         card.getComponent(GradientBackground)?.setLinearGradient(180, [
             { color: hex(DARK_TOP), offset: 0 },
             { color: hex(DARK_BOTTOM), offset: 1 },

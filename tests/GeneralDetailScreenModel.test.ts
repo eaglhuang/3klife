@@ -15,7 +15,7 @@ import {
     aptitudeHeight, bondRects, generalDetailLayout, heroRects, heroStatTexts, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
-    buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
+    buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildHeroInfo, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
 } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
 import { statPowerOf } from '../assets/scripts/shared/StatPower';
 import { GENERAL_DETAIL_TEXT, generalDetailTextKey, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
@@ -203,6 +203,12 @@ export function createGeneralDetailModelSuite(): TestSuite {
             assert.isTrue(!!info.old && body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
             assert.isTrue(aptitudeHeight({ troops: 7, terrain: 5, weather: 6 }) <= body.h, `${w}×${h} 適性超出內容區`);
         }
+    });
+
+    suite.test('稱號等於名字就不再寫一次；真的稱號去掉括號', () => {
+        const name = ctx({}).general.name;
+        assert.equals('', buildHeroInfo(ctx({ title: `【${name}】` })).title);
+        assert.equals('美髯公', buildHeroInfo(ctx({ title: '【美髯公】' })).title);
     });
 
     suite.test('直屏送禮、更多兩顆圓鈕不壓到下方內容格，手指點得到', () => {
