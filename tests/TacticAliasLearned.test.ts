@@ -1,5 +1,6 @@
 /** 同一招有兩個代號（培育 TAC_HASTE／戰法庫 tactic-insp-haste）：學過其一，另一個不可再賣、再給、再學 */
 import { assert, TestSuite } from './TestRunner';
+import { INSPIRED_TACTIC_MAP } from '../assets/scripts/core/systems/InspiredTacticMap';
 import { learnTacticInto } from '../assets/scripts/core/systems/TacticLearning';
 import { applyAcademyGraduation } from '../assets/scripts/core/systems/nurture/AcademyGraduation';
 import { planGraduationTactics, tacticBlockReason } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
@@ -55,6 +56,28 @@ export function createTacticAliasLearnedSuite(): TestSuite {
     });
     suite.test('反向：學府學過的，培育不能再花 TP 學', () => {
         assert.equals('ALREADY_LEARNED', learnTacticInto(['tactic-insp-haste'], 'TAC_HASTE', 90, 999, 80).blocked);
+    });
+    suite.test('20 招、兩個方向都不會重複學', () => {
+        const codes = Object.keys(INSPIRED_TACTIC_MAP);
+        assert.equals(20, codes.length);
+        const stats = { str: 50, int: 50, lea: 50, pol: 50, cha: 50 };
+        for (const code of codes) {
+            const lib = INSPIRED_TACTIC_MAP[code].libraryId;
+            // 先兌換、後學府
+            const first = learnTacticInto([], code, 90, 999, 80).learned;
+            assert.equals('learned', tacticBlockReason(lib, { learnedIds: first }), code);
+            assert.equals(0, planGraduationTactics([lib], new Set(first)).purchasable.length, code);
+            const grad = applyAcademyGraduation(
+                { id: 'g1', learnedTactics: first } as never,
+                { graduated: true, childId: 'g1', stats, learnedTactics: [lib], learnedTraits: [], chronicle: [] } as never,
+            );
+            assert.equals(code, (grad.general.learnedTactics ?? []).join(), code);
+            assert.equals('', grad.newTactics.join(), code);
+            // 先學府、後兌換
+            const after = learnTacticInto([lib], code, 90, 999, 80);
+            assert.equals('ALREADY_LEARNED', after.blocked, code);
+            assert.equals(lib, after.learned.join(), code);
+        }
     });
     return suite;
 }
