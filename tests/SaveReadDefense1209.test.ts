@@ -36,11 +36,12 @@ function collectWarnings<T>(fn: () => T): { value: T; warnings: string[] } {
 export function createSaveReadDefense1209Suite(): TestSuite {
     const suite = new TestSuite('SaveReadDefense1209 (讀檔防呆：未知欄位與型別錯誤)');
 
-    suite.test('壞資料 1：未知頂層欄位（新版存檔）被丟棄，讀檔不失敗', () => {
+    suite.test('壞資料 1：未知頂層欄位（新版存檔）原樣保留，讀檔不失敗', () => {
         const raw = { ...validBase(), futureFeatureX: { anything: 1 }, serverExtra: [1, 2, 3] };
         const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot(raw));
-        assert.isFalse('futureFeatureX' in value, '未知欄位應被丟棄');
-        assert.isFalse('serverExtra' in value, '未知欄位應被丟棄');
+        const kept = value as unknown as Record<string, unknown>;
+        assert.equals(JSON.stringify({ anything: 1 }), JSON.stringify(kept.futureFeatureX), '未知欄位原樣保留');
+        assert.equals(JSON.stringify([1, 2, 3]), JSON.stringify(kept.serverExtra), '未知欄位原樣保留');
         assert.equals(warnings.length, 0, '未知欄位不屬型別錯誤，不應記警告');
     });
 

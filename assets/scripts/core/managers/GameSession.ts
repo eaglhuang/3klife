@@ -265,7 +265,7 @@ import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/it
 import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
 import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
-import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
+import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay, unknownSaveFields } from '../services/PlayerSaveService';
 import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
 import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
 import { VOLUNTEER_EAGER_MOOD } from '../systems/HallVolunteer';
@@ -5086,6 +5086,7 @@ export class GameSession implements AcademyRecordPort {
     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
         this._seeded = new SeededRandom(seed);
         this._preLifespanRoster = null;
+        this._unknownSaveFields = {};
         this._clock = new GameClock();
         this._deck = [];
         this._leadGeneralId = null;
@@ -11405,9 +11406,18 @@ export class GameSession implements AcademyRecordPort {
         return true;
     }
 
+    /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
+    private _unknownSaveFields: Record<string, unknown> = {};
+
+    /** 不認得的頂層欄位名：雲端同步時留在本機不上傳（伺服器白名單不收） */
+    public unknownSaveRoots(): string[] {
+        return Object.keys(this._unknownSaveFields);
+    }
+
     public createSnapshot(now?: Date): PlayerSaveSnapshot {
         const pending = this._pendingLifespanEvents.map((event) => ({ generalId: event.generalId, age: event.age }));
         return {
+            ...this._unknownSaveFields,
             ...this._createBaseSnapshot(now),
             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
             ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
@@ -11793,6 +11803,7 @@ export class GameSession implements AcademyRecordPort {
      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
      */
     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
+        this._unknownSaveFields = unknownSaveFields(snapshot);
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
         this._preLifespanRoster = null;

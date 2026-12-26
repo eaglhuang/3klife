@@ -438,7 +438,7 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
