@@ -1,0 +1,129 @@
+{
+  "schema": "life-week.v1",
+  "id": "opening_roommates_01",
+  "title": "新室友的第一週：床位、煮飯與闖禍",
+  "titleKey": "life.week.opening_roommates_01.title",
+  "castNote": "不綁定特定武將：以「少年夥伴 a、少年夥伴 b」動態代入玩家開局擁有的兩位少年夥伴，依性格呈現不同神情反應。",
+  "cast": {
+    "a": { "role": "少年夥伴 A（偏熱血／愛湊熱鬧）", "dynamic": true },
+    "b": { "role": "少年夥伴 B（偏謹慎／愛面子）", "dynamic": true }
+  },
+  "requires": { "minAge": 14, "maxAge": 17, "seasons": [1, 2, 3, 4] },
+  "tags": ["youth", "opening", "roommate", "comedy"],
+  "meter": { "name": "同住默契", "start": 2, "min": 0, "max": 5 },
+  "fallbackSceneId": "home_general",
+  "voiceLineSpec": "所有武將開口欄位皆留空（voiceSlot），由程式依 mood 與 occasion 從台詞庫挑選；此處僅提供劇情骨架、旁白 caption 與選項字。",
+  "days": [
+    {
+      "day": 1,
+      "theme": "搶床位風波",
+      "sceneId": "mil_barracks",
+      "time": "morning",
+      "caption": "剛分到同一間宿舍，靠窗吹風的好床位卻只有一張，兩人抱著被褥站在原地大眼瞪小眼。",
+      "voiceSlot": { "speaker": "a/b", "mood": "competitive", "occasion": "roommate_first_day_bed" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "投壺決定一起整理", "meter": 1, "note": "結果兩個人忙著搬床架，笑著約好輪流睡靠窗。" },
+          { "id": "solo", "label": "各睡各的誰也不讓", "meter": -1, "note": "各自把被褥鋪成界線，結果半夜雙雙滾到地上。" }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "theme": "誰先弄亂書案",
+      "sceneId": "mil_barracks",
+      "time": "noon",
+      "caption": "共用書案上多了一道墨漬與一根歪毛筆，雙方盯著對方的袖口看了整整三息。",
+      "variants": [
+        { "when": "pick.1.together", "caption": "雖然還在互相指認誰沾到墨，兩個人已經一起拿布把書案擦出光亮。" },
+        { "caption": "誰也不肯先認，結果各自賭氣把自己那半張桌子整理得比軍營還整齊。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "suspicious_funny", "occasion": "shared_desk_ink_spot" }
+    },
+    {
+      "day": 3,
+      "theme": "少年廚藝大挑戰",
+      "sceneId": "home_general",
+      "time": "dusk",
+      "caption": "兩人心血來潮想自己開火煮一鍋熱粥，結果米放太少、鹽差點撒成雪山。",
+      "voiceSlot": { "speaker": "a/b", "mood": "panicked_funny", "occasion": "cooking_disaster" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "合作補救熬成稠湯", "meter": 1, "note": "一個猛加水一個切嫩菜，煮出一鍋賣相怪異卻意外暖胃的湯。" },
+          { "id": "solo", "label": "各自重煮互不偷看", "meter": -1, "note": "一鍋太稀像清茶、一鍋太稠像糊漿，最後偷偷互換一口品評。" }
+        ]
+      }
+    },
+    {
+      "day": 4,
+      "theme": "腰帶不見大捜查",
+      "sceneId": "home_garden",
+      "time": "morning",
+      "caption": "準備出門操練時發現隨身布腰帶不見了，兩人翻遍床底與院牆懷疑對方亂收。",
+      "variants": [
+        { "when": "pick.3.together", "caption": "忙得滿頭大汗後，才發現腰帶正好好綁在其中一人當作包袱繩的木箱上。" },
+        { "caption": "嘴上互相數落，低頭一看腰帶竟然悄悄纏在曬衣竹竿上隨風飄揚。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "embarrassed_laugh", "occasion": "missing_belt_resolved" }
+    },
+    {
+      "day": 5,
+      "theme": "院外風箏闖小禍",
+      "sceneId": "home_garden",
+      "time": "dusk",
+      "caption": "趁教官沒注意在院裡試飛紙鳶，線一鬆竟然直直卡進隔壁屋簷的瓦片縫。",
+      "voiceSlot": { "speaker": "a/b", "mood": "nervous_conspirator", "occasion": "kite_stuck_on_roof" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "搭人梯一起取回來", "meter": 1, "note": "一人踩穩一人踮腳勾下紙鳶，卻被路過的管事抓個正著罰掃院子。" },
+          { "id": "solo", "label": "老實去跟管事說明", "meter": -1, "note": "管事忍笑派人拿長竿取下，還順手叫兩人隔天把廊簷落葉清乾淨。" }
+        ]
+      }
+    },
+    {
+      "day": 6,
+      "theme": "一起扛下小處罰",
+      "sceneId": "mil_arena",
+      "time": "morning",
+      "caption": "拿著長竹帚並排掃著庭院，原本安靜的晨光裡漸漸響起壓不住的憋笑聲。",
+      "variants": [
+        { "when": "pick.5.together", "caption": "兩人比賽誰掃得比較直線，掃完居然把落葉堆成一隻圓胖小龜。" },
+        { "caption": "雖然一開始各自悶頭掃地，轉角撞見彼此沾著灰的臉後瞬間笑開。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "cheerful_bond", "occasion": "sweeping_punishment_together" }
+    },
+    {
+      "day": 7,
+      "theme": "新室友的第一張合照記憶",
+      "sceneId": "mkt_teahouse",
+      "time": "dusk",
+      "caption": "忙完一整週回到熟悉的小桌前，這兩張原本陌生的臉似乎已經沒那麼陌生了。",
+      "voiceSlot": { "speaker": "a/b", "mood": "warm_relief", "occasion": "first_week_wrapup" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "chaotic_buddies",
+      "when": { "count.together": 3 },
+      "title": "默契十足的闖禍搭檔",
+      "short": "一起闖禍一起笑",
+      "caption": "才住在一起七天就默契滿分，連管事都記住「這兩個人最好別放太近」。",
+      "meterShow": 5
+    },
+    {
+      "id": "friendly_rivals",
+      "when": { "count.solo": 3 },
+      "title": "嘴硬心軟的好對手",
+      "short": "嘴硬卻很有默契",
+      "caption": "明明每天都在暗暗較勁，真遇上麻煩時卻又默契十足地替對方擋了一半。",
+      "meterShow": 1
+    },
+    {
+      "id": "balanced_roommates",
+      "title": "漸入佳境的新室友",
+      "short": "終於習慣彼此",
+      "caption": "吵過、笑過、也一起掃過地，兩人在這座府邸的第一週熱鬧又踏實。",
+      "meterShow": 3
+    }
+  ]
+}
