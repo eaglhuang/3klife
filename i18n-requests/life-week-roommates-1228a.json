@@ -1,0 +1,474 @@
+{
+  "task": "life-week-roommates-1228a",
+  "requests": [
+    {
+      "key": "life.week.opening_roommates_01.title",
+      "zhTW": "新室友的第一週：床位、煮飯與闖禍",
+      "screen": "street",
+      "maxWidth": 24,
+      "note": "標題"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d1",
+      "zhTW": "剛分到同一間宿舍，靠窗吹風的好床位卻只有一張，兩人抱著被褥站在原地大眼瞪小眼。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第1天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d1.together",
+      "zhTW": "投壺決定一起整理",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d1.together.note",
+      "zhTW": "結果兩個人忙著搬床架，笑著約好輪流睡靠窗。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d1.solo",
+      "zhTW": "各睡各的誰也不讓",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d1.solo.note",
+      "zhTW": "各自把被褥鋪成界線，結果半夜雙雙滾到地上。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d2.a",
+      "zhTW": "雖然還在互相指認誰沾到墨，兩個人已經一起拿布把書案擦出光亮。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第2天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d2.b",
+      "zhTW": "誰也不肯先認，結果各自賭氣把自己那半張桌子整理得比軍營還整齊。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第2天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d3",
+      "zhTW": "兩人心血來潮想自己開火煮一鍋熱粥，結果米放太少、鹽差點撒成雪山。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第3天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d3.together",
+      "zhTW": "合作補救熬成稠湯",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d3.together.note",
+      "zhTW": "一個猛加水一個切嫩菜，煮出一鍋賣相怪異卻意外暖胃的湯。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d3.solo",
+      "zhTW": "各自重煮互不偷看",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d3.solo.note",
+      "zhTW": "一鍋太稀像清茶、一鍋太稠像糊漿，最後偷偷互換一口品評。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d4.a",
+      "zhTW": "忙得滿頭大汗後，才發現腰帶正好好綁在其中一人當作包袱繩的木箱上。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第4天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d4.b",
+      "zhTW": "嘴上互相數落，低頭一看腰帶竟然悄悄纏在曬衣竹竿上隨風飄揚。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第4天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d5",
+      "zhTW": "趁教官沒注意在院裡試飛紙鳶，線一鬆竟然直直卡進隔壁屋簷的瓦片縫。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第5天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d5.together",
+      "zhTW": "搭人梯一起取回來",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d5.together.note",
+      "zhTW": "一人踩穩一人踮腳勾下紙鳶，卻被路過的管事抓個正著罰掃院子。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d5.solo",
+      "zhTW": "老實去跟管事說明",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d5.solo.note",
+      "zhTW": "管事忍笑派人拿長竿取下，還順手叫兩人隔天把廊簷落葉清乾淨。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d6.a",
+      "zhTW": "兩人比賽誰掃得比較直線，掃完居然把落葉堆成一隻圓胖小龜。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第6天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d6.b",
+      "zhTW": "雖然一開始各自悶頭掃地，轉角撞見彼此沾著灰的臉後瞬間笑開。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第6天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.d7",
+      "zhTW": "忙完一整週回到熟悉的小桌前，這兩張原本陌生的臉似乎已經沒那麼陌生了。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第7天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.chaotic_buddies",
+      "zhTW": "才住在一起七天就默契滿分，連管事都記住「這兩個人最好別放太近」。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.chaotic_buddies.short",
+      "zhTW": "一起闖禍一起笑",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.chaotic_buddies.title",
+      "zhTW": "默契十足的闖禍搭檔",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.friendly_rivals",
+      "zhTW": "明明每天都在暗暗較勁，真遇上麻煩時卻又默契十足地替對方擋了一半。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.friendly_rivals.short",
+      "zhTW": "嘴硬卻很有默契",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.friendly_rivals.title",
+      "zhTW": "嘴硬心軟的好對手",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.balanced_roommates",
+      "zhTW": "吵過、笑過、也一起掃過地，兩人在這座府邸的第一週熱鬧又踏實。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.balanced_roommates.short",
+      "zhTW": "終於習慣彼此",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_01.end.balanced_roommates.title",
+      "zhTW": "漸入佳境的新室友",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.opening_roommates_02.title",
+      "zhTW": "新室友的第二週：漏雨、偷菜與破燈籠",
+      "screen": "street",
+      "maxWidth": 24,
+      "note": "標題"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d1",
+      "zhTW": "夜裡突然下起驟雨，屋頂漏下兩串水滴，但整個廊下只找得到一隻大木盆。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第1天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d1.together",
+      "zhTW": "並排挪床共用一盆",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d1.together.note",
+      "zhTW": "兩人把兩處漏點引進同一隻盆，聽著咚咚水聲反而越笑越睡著。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d1.solo",
+      "zhTW": "各自翻找湯碗接水",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d1.solo.note",
+      "zhTW": "一人抱盆一人端著小陶碗每隔一陣倒一次，整晚忙成接力賽。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d2.a",
+      "zhTW": "兩人一齊把被褥抖成浪花，竹簡居然穩穩滾落在兩人床鋪正中間。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第2天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d2.b",
+      "zhTW": "各自板著臉翻找了半刻，結果在昨晚用來墊湯碗的木箱底下發現竹簡。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第2天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d3",
+      "zhTW": "院子角落的小菜圃被啃掉兩片嫩葉，土面上留下一串圓圓小小的奇怪腳印。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第3天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d3.together",
+      "zhTW": "合作蹲守捉小賊",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d3.together.note",
+      "zhTW": "躲在竹籬後屏息等了半晌，竟是一隻圓滾滾的白兔正專心嚼菜葉。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d3.solo",
+      "zhTW": "先紮起小竹籬護菜",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d3.solo.note",
+      "zhTW": "兩人比賽誰紮得最結實，轉頭看見白兔坐在籬外歪著頭看他們。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d4.a",
+      "zhTW": "兩人七嘴八舌爭著幫牠取威風名字，最後一致決定就叫「白團子」。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第4天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d4.b",
+      "zhTW": "嘴上說著要把牠趕走，手裡卻各自偷偷塞了半片軟嫩菜葉到門邊。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第4天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d5",
+      "zhTW": "在廊下試揮木棒練招式時，一個轉身竟然不小心在管事掛著的風燈上劃出小裂口。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第5天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d5.together",
+      "zhTW": "聯手貼紙補好它",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d5.together.note",
+      "zhTW": "一人拿漿糊一人拉素紙，順手還在補丁旁畫了隻歪嘴巴小虎。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d5.solo",
+      "zhTW": "主動去向管事坦白",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d5.solo.note",
+      "zhTW": "管事捧著破燈看半天沒生氣，笑著叫兩人學著自己重糊一盞新的。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "選完後下一天顯示的結果"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d6.a",
+      "zhTW": "路過的同僚駐足看了半天，紛紛誇讚這隻歪嘴小虎越看越有喜氣。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第6天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d6.b",
+      "zhTW": "兩個人並排蹲在廊下仰頭欣賞自己親手糊好的燈籠，得意得直點頭。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第6天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.d7",
+      "zhTW": "第二週眨眼就過去了，回頭看滿屋子的小痕跡，原本拘束的室友如今已像親手足一樣熟稔。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "第7天旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.handy_partners",
+      "zhTW": "從接漏雨、捉兔子到補燈籠樣樣合拍，連管事遇見小麻煩都想第一個找他們幫忙。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.handy_partners.short",
+      "zhTW": "連補燈籠都合拍",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.handy_partners.title",
+      "zhTW": "絕佳的手作小搭檔",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.bickering_duo",
+      "zhTW": "雖然每件事都各自堅持辦法，最後兜兜轉轉總會笑著湊成一塊兒把事做完。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.bickering_duo.short",
+      "zhTW": "鬥嘴中也變熟了",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.bickering_duo.title",
+      "zhTW": "越吵越熟的冤家室友",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.warm_roommates",
+      "zhTW": "漏雨也好、歪嘴小虎也好，這第二週的點點滴滴讓這間小屋子充滿了笑聲。",
+      "screen": "street",
+      "maxWidth": 60,
+      "note": "結局旁白"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.warm_roommates.short",
+      "zhTW": "宿舍變得好熱鬧",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "結局短句"
+    },
+    {
+      "key": "life.week.opening_roommates_02.end.warm_roommates.title",
+      "zhTW": "越來越像家人的夥伴",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "結局名稱"
+    },
+    {
+      "key": "life.week.common.drink_invite.she",
+      "zhTW": "找她喝酒",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "夥伴是女性時的選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.common.go_along.she",
+      "zhTW": "陪她去",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "夥伴是女性時的選項按鈕（可兩行）"
+    },
+    {
+      "key": "life.week.common.drink_pull.she",
+      "zhTW": "拉她喝",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "夥伴是女性時的選項按鈕（可兩行）"
+    }
+  ]
+}
