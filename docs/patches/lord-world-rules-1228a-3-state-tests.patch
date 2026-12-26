@@ -1,0 +1,522 @@
+diff --git a/assets/scripts/shared/lords/WorldState.ts b/assets/scripts/shared/lords/WorldState.ts
+new file mode 100644
+index 000000000..62f1bb979
+--- /dev/null
++++ b/assets/scripts/shared/lords/WorldState.ts
+@@ -0,0 +1,106 @@
++// @spec-source → 諸侯決策層規格 §一、§四
++/**
++ * WorldState — 執行層吃的天下快照與共用查詢（純函式，不接遊戲、不碰存檔）。
++ * 六組唯一資料（WorldTruth）＋他國兵糧金與名冊（接線時由 rivals 帶入）。
++ */
++import type { WorldPact, WorldTruth, WorldWar } from './WorldTruth';
++
++export const PLAYER_LORD_ID = 'player';
++
++export interface WorldLord {
++    readonly id: string;
++    /** 總兵；守軍、出征兵、盟軍出兵都算在裡面 */
++    readonly troops: number;
++    readonly gold: number;
++    readonly food: number;
++    /** 名冊，第一位起依序是繼承順位 */
++    readonly officerIds: readonly string[];
++    readonly fallen: boolean;
++    readonly playerRelation: number;
++    /** 個性各軸 0～100 */
++    readonly personality: Readonly<Record<string, number>>;
++}
++
++export interface WorldState extends WorldTruth {
++    readonly season: number;
++    readonly lords: Readonly<Record<string, WorldLord>>;
++}
++
++export interface WorldMapDef {
++    readonly roads: readonly { readonly from: string; readonly to: string }[];
++}
++
++export interface LordRules {
++    readonly gradeCuts: Readonly<Record<string, readonly number[]>>;
++    readonly maxOrders: number;
++    readonly war: {
++        readonly minFoodSeasons: number; readonly minTroopRatio: number; readonly maxFatigue: number;
++        readonly restSeasonsAfterWar: number; readonly needJustCause: boolean; readonly maxSimultaneousWars: number;
++    };
++    readonly pace: { readonly minSeasons: number };
++    readonly exec: {
++        readonly defenseBonus: number; readonly roundWinRatio: number; readonly loserLoss: number; readonly winnerLoss: number;
++        readonly captureShare: number; readonly minWarTroops: number; readonly maxWarSeasons: number; readonly besiegeBonus: number;
++        readonly foodPerTroop: number; readonly goldPerTroop: number; readonly foodPerGold: number; readonly workGoldCost: number;
++        readonly reclaimFood: number; readonly aidShare: number; readonly allyRelation: number; readonly allySeasons: number;
++        readonly truceSeasons: number; readonly borderFriction: number; readonly fatiguePerWar: number; readonly fatigueRecover: number;
++        readonly captiveChance: number; readonly deathChance: number;
++    };
++}
++
++/** 四捨五入（專案的決定性檢查不准用內建的那支） */
++export const roundHalfUp = (v: number): number => Math.floor(v + 0.5);
++
++export const isActiveWar = (w: WorldWar): boolean => w.outcome === undefined;
++
++export const citiesOf = (s: WorldState, lordId: string): string[] =>
++    Object.keys(s.worldCities).filter((c) => s.worldCities[c].ownerId === lordId).sort();
++
++/** 沒派去守城、出征、助戰的兵 */
++export function freeTroops(s: WorldState, lordId: string): number {
++    let used = 0;
++    for (const c of Object.values(s.worldCities)) if (c.ownerId === lordId) used += c.garrison;
++    for (const w of s.worldWars) {
++        if (!isActiveWar(w)) continue;
++        if (w.attackerId === lordId) used += w.attackerTroops;
++        for (const a of w.allies) if (a.lordId === lordId) used += a.troops;
++    }
++    return Math.max(0, (s.lords[lordId]?.troops ?? 0) - used);
++}
++
++export function pactOf(s: WorldState, x: string, y: string): WorldPact {
++    const [a, b] = x < y ? [x, y] : [y, x];
++    return s.worldPacts.find((p) => p.a === a && p.b === b)
++        ?? { a, b, relation: 0, alliedUntil: 0, truceUntil: 0, grudgeA: 0, grudgeB: 0 };
++}
++
++/** x 對 y 的舊仇 */
++export const grudgeOf = (s: WorldState, x: string, y: string): number => {
++    const p = pactOf(s, x, y);
++    return p.a === x ? p.grudgeA : p.grudgeB;
++};
++
++export function neighborCities(map: WorldMapDef, cityIds: readonly string[]): string[] {
++    const mine = new Set(cityIds);
++    const out = new Set<string>();
++    for (const r of map.roads) {
++        if (mine.has(r.from) && !mine.has(r.to)) out.add(r.to);
++        if (mine.has(r.to) && !mine.has(r.from)) out.add(r.from);
++    }
++    return Array.from(out).sort();
++}
++
++/** 武將現在能不能被派（在名冊、沒出使、沒出征、沒被俘、沒受傷或陣亡） */
++export const officerFree = (s: WorldState, officerId: string): boolean => s.worldOfficers[officerId] === undefined;
++
++/** 固定種子亂數（0 ≤ n < 1）：同樣的天下與命令，結果一樣，可重播 */
++export function seededRandom(seed: number): () => number {
++    let a = (seed >>> 0) || 1;
++    return () => {
++        a = (a + 0x6D2B79F5) >>> 0;
++        let t = a;
++        t = Math.imul(t ^ (t >>> 15), t | 1);
++        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
+diff --git a/assets/scripts/shared/lords/WorldState.ts.meta b/assets/scripts/shared/lords/WorldState.ts.meta
+new file mode 100644
+index 000000000..2d5a24305
+--- /dev/null
++++ b/assets/scripts/shared/lords/WorldState.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "1ec0302d-d1de-4ea5-ad26-a05e5c8db763",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/WorldTruth.ts b/assets/scripts/shared/lords/WorldTruth.ts
+new file mode 100644
+index 000000000..6509bd86d
+--- /dev/null
++++ b/assets/scripts/shared/lords/WorldTruth.ts
+@@ -0,0 +1,105 @@
++// @spec-source → 諸侯決策層規格（天下唯一真相）
++/**
++ * WorldTruth — 天下的唯一資料（純型別與常數）。六組，預定各是存檔的一個選填頂層欄位；
++ * 欄位要使用者同意才接進存檔，在那之前只給純函式與測試用。
++ * 不重複記：他國的金、糧、總兵、武將名冊與對玩家邦交仍在存檔的 rivals。
++ * Unity 對照：存檔用的可序列化 DTO。
++ */
++import type { LordPastOrder } from './LordSituation';
++import type { LordPolicy } from './LordOrders';
++
++export const WORLD_TRUTH_VERSION = 1;
++
++/** 一座城；ownerId 是勢力 id、'player' 或 ''（無主） */
++export interface WorldCity {
++    readonly ownerId: string;
++    /** 守軍；是該勢力總兵的一部分，不是另外多出來的 */
++    readonly garrison: number;
++}
++
++export type WorldWarOutcome = 'captured' | 'repelled' | 'withdrawn' | 'peace' | 'lordFell';
++
++export interface WorldWarRound {
++    readonly season: number;
++    readonly attackerLoss: number;
++    readonly defenderLoss: number;
++}
++
++export interface WorldWar {
++    readonly warId: string;
++    readonly attackerId: string;
++    readonly defenderId: string;
++    readonly cityId: string;
++    readonly startSeason: number;
++    /** 出征中的兵（仍算在攻方總兵裡） */
++    readonly attackerTroops: number;
++    readonly officerIds: readonly string[];
++    /** 兩邊的盟軍；兵仍算在盟軍自己的總兵裡 */
++    readonly allies: readonly { readonly lordId: string; readonly side: 'attacker' | 'defender'; readonly troops: number }[];
++    /** 每季經過，最多留 maxRounds 筆 */
++    readonly rounds: readonly WorldWarRound[];
++    /** 進行中沒有這兩項 */
++    readonly endSeason?: number;
++    readonly outcome?: WorldWarOutcome;
++}
++
++/** 兩家之間（a < b，含不到玩家：對玩家邦交在 rivals） */
++export interface WorldPact {
++    readonly a: string;
++    readonly b: string;
++    readonly relation: number;
++    /** 盟約、停戰到第幾季（0＝沒有） */
++    readonly alliedUntil: number;
++    readonly truceUntil: number;
++    /** 舊仇 0～100：a 對 b、b 對 a */
++    readonly grudgeA: number;
++    readonly grudgeB: number;
++}
++
++export interface WorldLordPlan {
++    readonly policy: LordPolicy;
++    readonly lastOrders: readonly LordPastOrder[];
++    /** 休養到第幾季 */
++    readonly restUntil: number;
++    /** 上次主動宣戰的季；沒打過是 -1 */
++    readonly lastWarSeason: number;
++    readonly fatigue: number;
++}
++
++/** 只記「不是在家待命」的他國武將 */
++export interface WorldOfficer {
++    readonly status: 'envoy' | 'marching' | 'captive' | 'wounded' | 'dead';
++    /** 出使對象、或關押他的勢力 */
++    readonly withLordId?: string;
++    /** 回來、痊癒的季；被俘、陣亡沒有 */
++    readonly untilSeason?: number;
++}
++
++export interface WorldRuler {
++    readonly rulerId: string;
++    readonly successions: number;
++}
++
++/** 六組唯一資料 */
++export interface WorldTruth {
++    readonly worldCities: Readonly<Record<string, WorldCity>>;
++    readonly worldWars: readonly WorldWar[];
++    readonly worldPacts: readonly WorldPact[];
++    readonly worldLordPlans: Readonly<Record<string, WorldLordPlan>>;
++    readonly worldOfficers: Readonly<Record<string, WorldOfficer>>;
++    readonly worldRulers: Readonly<Record<string, WorldRuler>>;
++}
++
++export const WORLD_LIMITS = {
++    cities: 61,
++    /** 進行中＋已結束；超過先丟最早結束的 */
++    wars: 60,
++    maxRounds: 8,
++    warAllies: 4,
++    warOfficers: 3,
++    /** 15 家兩兩 */
++    pacts: 105,
++    lordPlans: 16,
++    officers: 200,
++    rulers: 16,
++} as const;
+diff --git a/assets/scripts/shared/lords/WorldTruth.ts.meta b/assets/scripts/shared/lords/WorldTruth.ts.meta
+new file mode 100644
+index 000000000..f63eb15c7
+--- /dev/null
++++ b/assets/scripts/shared/lords/WorldTruth.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "8b6a71b6-6681-4b5d-86a0-efbf9652bcaa",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/LordWorld.test.ts b/tests/LordWorld.test.ts
+new file mode 100644
+index 000000000..56c303389
+--- /dev/null
++++ b/tests/LordWorld.test.ts
+@@ -0,0 +1,263 @@
++/**
++ * LordWorld.test.ts — 執行層、規則腦、測試假腦：跨季、退兵、僵持、城主轉移、戰果記雙方、君主繼承；十年連跑不壞帳
++ */
++import { assert, TestSuite } from './TestRunner';
++import rulesJson from '../assets/resources/data/lord-brain.v1.json';
++import personality from '../assets/resources/data/world-stage/lord-personality.json';
++import owners from '../assets/resources/data/world-city-start-owner.v1.json';
++import geo from '../assets/resources/data/world-geo.v1.json';
++import rosters from '../assets/resources/data/rival-rosters.json';
++import { buildLordSituation, lordOptions } from '../assets/scripts/shared/lords/LordOptions';
++import type { LordOrder, LordOrderSheet } from '../assets/scripts/shared/lords/LordOrders';
++import { decideLordOrders } from '../assets/scripts/shared/lords/RuleBrain';
++import { createTestBrain } from '../assets/scripts/shared/lords/TestBrain';
++import { applyRulerDeath, resolvePlayerAttack, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
++import { citiesOf, freeTroops, isActiveWar, pactOf, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
++import { WORLD_LIMITS } from '../assets/scripts/shared/lords/WorldTruth';
++
++const rules = rulesJson as unknown as LordRules;
++const MAP = { roads: geo.roads };
++const LINE = { roads: [{ from: 'a1', to: 'b1' }] };
++
++function lord(id: string, over: Partial<WorldLord> = {}): WorldLord {
++    return { id, troops: 10000, gold: 5000, food: 5000, officerIds: [`${id}-1`, `${id}-2`], fallen: false, playerRelation: 0, personality: {}, ...over };
++}
++
++/** 兩家各一城相鄰，a 對 b 有仇 */
++function duel(garrisonB: number, over: Partial<WorldState> = {}): WorldState {
++    return {
++        season: 8,
++        lords: { a: lord('a'), b: lord('b') },
++        worldCities: { a1: { ownerId: 'a', garrison: 0 }, b1: { ownerId: 'b', garrison: garrisonB } },
++        worldWars: [], worldPacts: [{ a: 'a', b: 'b', relation: -60, alliedUntil: 0, truceUntil: 0, grudgeA: 50, grudgeB: 0 }],
++        worldLordPlans: {}, worldOfficers: {},
++        worldRulers: { a: { rulerId: 'a-1', successions: 0 }, b: { rulerId: 'b-1', successions: 0 } },
++        ...over,
++    };
++}
++
++function sheet(s: WorldState, lordId: string, orders: LordOrder[]): LordOrderSheet {
++    return { version: 1, season: s.season, lordId, policy: 'expand', orders, source: { brain: 'test', version: 't' } };
++}
++
++function order(s: WorldState, lordId: string, kind: string, amount?: number): LordOrder {
++    const o = lordOptions(s, lordId, LINE, rules).find((x) => x.kind === kind);
++    assert.isTrue(!!o, `${lordId} 沒有 ${kind}`);
++    return { optionId: o!.optionId, kind: o!.kind as LordOrder['kind'], officerId: o!.officerIds[0], targetLordId: o!.targetLordId, targetCityId: o!.targetCityId, warId: o!.warId, amount, reason: 'opening' };
++}
++
++const declare = (s: WorldState, troops: number): WorldState => runLordSeason(s, [sheet(s, 'a', [order(s, 'a', 'declareWar', troops)])], LINE, rules, 1).state;
++
++/** 開局表當起點的十四家 */
++function opening(): WorldState {
++    const profiles = personality.nations as unknown as Record<string, { personality: Record<string, number> }>;
++    const roster = rosters.nations as unknown as Record<string, { generals: string[] }>;
++    const cities: Record<string, { ownerId: string; garrison: number }> = {};
++    for (const group of Object.values(owners.cities as Record<string, Record<string, string>>)) {
++        for (const [city, ownerId] of Object.entries(group)) cities[city] = { ownerId: roster[ownerId] ? ownerId : '', garrison: roster[ownerId] ? 1500 : 0 };
++    }
++    const lords: Record<string, WorldLord> = {};
++    const rulers: Record<string, { rulerId: string; successions: number }> = {};
++    for (const id of Object.keys(roster)) {
++        const owned = Object.values(cities).filter((c) => c.ownerId === id).length;
++        lords[id] = lord(id, { troops: 4000 + owned * 2000, gold: 3000, food: 2000, officerIds: roster[id].generals, personality: profiles[id]?.personality ?? {}, fallen: owned === 0 });
++        rulers[id] = { rulerId: roster[id].generals[0], successions: 0 };
++    }
++    return { season: 0, lords, worldCities: cities, worldWars: [], worldPacts: [], worldLordPlans: {}, worldOfficers: {}, worldRulers: rulers };
++}
++
++function checkBooks(s: WorldState, tag: string): void {
++    const marching = new Set<string>();
++    for (const l of Object.values(s.lords)) {
++        assert.isTrue(l.troops >= 0 && l.gold >= 0 && l.food >= 0, `${tag} ${l.id} 負數 ${l.troops}/${l.gold}/${l.food}`);
++        let used = 0;
++        for (const c of Object.values(s.worldCities)) if (c.ownerId === l.id) used += c.garrison;
++        for (const w of s.worldWars.filter(isActiveWar)) {
++            if (w.attackerId === l.id) used += w.attackerTroops;
++            for (const a of w.allies) if (a.lordId === l.id) used += a.troops;
++        }
++        assert.isTrue(used <= l.troops, `${tag} ${l.id} 派出 ${used} 超過總兵 ${l.troops}`);
++        if (l.fallen) assert.equals(0, citiesOf(s, l.id).length);
++    }
++    const contested = new Set<string>();
++    for (const w of s.worldWars.filter(isActiveWar)) {
++        assert.isTrue(!contested.has(w.cityId), `${tag} ${w.cityId} 兩場仗`);
++        contested.add(w.cityId);
++        for (const o of w.officerIds) { assert.isTrue(!marching.has(o), `${tag} ${o} 一人兩處`); marching.add(o); }
++    }
++    assert.isTrue(s.worldWars.length <= WORLD_LIMITS.wars && s.worldPacts.length <= WORLD_LIMITS.pacts, `${tag} 超過上限`);
++}
++
++export function createLordWorldSuite(): TestSuite {
++    const suite = new TestSuite('LordWorld（執行層與規則腦）');
++
++    suite.test('守軍薄：攻下城池，城主真的換人、雙方都折兵、失最後一城就滅國', () => {
++        const start = duel(600);
++        const next = declare(start, 8000);
++        assert.equals('a', next.worldCities.b1.ownerId);
++        assert.equals('captured', next.worldWars[0].outcome!);
++        assert.isTrue(next.lords.b.fallen);
++        assert.isTrue(next.lords.a.troops < 10000 && next.lords.b.troops === 0);
++        assert.equals('b', start.worldCities.b1.ownerId);
++        checkBooks(next, '攻下');
++    });
++
++    suite.test('勢均力敵：僵持跨季，四季打不下來就退兵並休養', () => {
++        let s = declare(duel(5000), 6500);
++        assert.isTrue(isActiveWar(s.worldWars[0]));
++        for (let i = 0; i < 4; i++) s = runLordSeason(s, [], LINE, rules, 1).state;
++        const w = s.worldWars[0];
++        assert.isTrue(!isActiveWar(w) && w.rounds.length >= 2, `${w.outcome} ${w.rounds.length}`);
++        assert.isTrue(s.worldLordPlans.a.restUntil > w.endSeason!);
++        assert.isTrue(lordOptions(s, 'a', LINE, rules).every((o) => o.kind !== 'declareWar'), '休養期不能再宣戰');
++        checkBooks(s, '僵持');
++    });
++
++    suite.test('攻方下令退兵：仗結束、兵回家、武將空出來', () => {
++        const s = declare(duel(5000), 6500);
++        const after = runLordSeason(s, [sheet(s, 'a', [order(s, 'a', 'retreat')])], LINE, rules, 1).state;
++        assert.equals('withdrawn', after.worldWars[0].outcome!);
++        assert.equals(undefined, after.worldOfficers['a-1']);
++        assert.equals(after.lords.a.troops, freeTroops(after, 'a'));
++    });
++
++    suite.test('宣戰條件由執行層擋：沒有理由、結盟中、兵不夠都沒有這個選項', () => {
++        const none = (s: WorldState): boolean => lordOptions(s, 'a', LINE, rules).every((o) => o.kind !== 'declareWar');
++        assert.isTrue(!none(duel(1000)));
++        assert.isTrue(none(duel(1000, { worldPacts: [] })));
++        assert.isTrue(none(duel(1000, { worldPacts: [{ a: 'a', b: 'b', relation: -60, alliedUntil: 99, truceUntil: 0, grudgeA: 50, grudgeB: 0 }] })));
++        assert.isTrue(none(duel(9000)));
++    });
++
++    suite.test('不在清單、超量、舊季的命令一律不執行', () => {
++        const s = duel(1000);
++        const good = order(s, 'a', 'declareWar', 3000);
++        const over = runLordSeason(s, [sheet(s, 'a', [{ ...good, amount: 999999 }, { ...good, optionId: 'x' }])], LINE, rules, 1);
++        assert.equals('rejected,rejected', over.results.map((r) => r.outcome).join());
++        assert.equals(0, over.state.worldWars.length);
++        const stale = runLordSeason(s, [{ ...sheet(s, 'a', [good]), season: 7 }], LINE, rules, 1);
++        assert.equals(0, stale.results.length);
++    });
++
++    suite.test('打到玩家城只記戰事，等玩家戰場交結果；玩家打贏敵城歸玩家', () => {
++        const s = duel(1000, { worldCities: { a1: { ownerId: 'a', garrison: 0 }, b1: { ownerId: 'player', garrison: 500 } }, lords: { a: lord('a', { playerRelation: -80 }), b: lord('b') } });
++        const war = declare(s, 6000);
++        assert.isTrue(isActiveWar(war.worldWars[0]));
++        assert.equals('player', war.worldCities.b1.ownerId);
++        assert.equals('a', resolvePlayerDefense(war, war.worldWars[0].warId, false, 1000, rules).state.worldCities.b1.ownerId);
++        assert.equals('repelled', resolvePlayerDefense(war, war.worldWars[0].warId, true, 2000, rules).state.worldWars[0].outcome!);
++        const took = resolvePlayerAttack(duel(1000), 'b1', true, 800, rules).state;
++        assert.equals('player', took.worldCities.b1.ownerId);
++        assert.equals(9200, resolvePlayerAttack(duel(1000), 'b1', false, 800, rules).state.lords.b.troops);
++    });
++
++    suite.test('君主陣亡由名冊下一位接；沒人接就滅國、城成無主', () => {
++        const first = applyRulerDeath(duel(1000), 'b', rules);
++        assert.equals('b-2', first.state.worldRulers.b.rulerId);
++        const second = applyRulerDeath(first.state, 'b', rules);
++        assert.isTrue(second.state.lords.b.fallen);
++        assert.equals('', second.state.worldCities.b1.ownerId);
++    });
++
++    suite.test('結盟後可求援，盟軍出兵也會折損', () => {
++        const base = duel(5000);
++        const s: WorldState = {
++            ...base,
++            lords: { ...base.lords, c: lord('c') },
++            worldPacts: [...base.worldPacts, { a: 'b', b: 'c', relation: 60, alliedUntil: 99, truceUntil: 0, grudgeA: 0, grudgeB: 0 }],
++        };
++        const war = declare(s, 7000);
++        assert.isTrue(isActiveWar(war.worldWars[0]), '前提：第一季沒打下');
++        const aided = runLordSeason(war, [sheet(war, 'b', [order(war, 'b', 'askAid')])], LINE, rules, 1);
++        assert.isTrue(aided.events.some((e) => e.kind === 'aid'));
++        assert.isTrue(aided.state.lords.c.troops < 10000, '盟軍要折兵');
++        assert.equals(pactOf(aided.state, 'c', 'b').a, 'b');
++    });
++
++    suite.test('帳目邊界：玩家攻城不扣出征中的兵、死掉的君主不會變俘虜、同一條命令不能下兩次', () => {
++        const away = duel(1000, { worldWars: [{ warId: 'w', attackerId: 'b', defenderId: 'a', cityId: 'a1', startSeason: 7, attackerTroops: 9000, officerIds: ['b-1'], allies: [], rounds: [] }], worldOfficers: { 'b-1': { status: 'marching' } } });
++        const hit = resolvePlayerAttack(away, 'b1', false, 3000, rules).state;
++        checkBooks(hit, '玩家攻城');
++        assert.equals(9000, hit.lords.b.troops);
++        for (let seed = 1; seed <= 30; seed++) {
++            const dead = applyRulerDeath(declare(duel(9000, { lords: { a: lord('a', { troops: 20000 }), b: lord('b') } }), 600), 'a', rules).state;
++            let s: WorldState = { ...dead, worldWars: dead.worldWars.map((w) => ({ ...w, officerIds: ['a-1'] })) };
++            s = runLordSeason(s, [], LINE, rules, seed).state;
++            assert.equals('dead', s.worldOfficers['a-1'].status);
++        }
++        const war = declare(duel(5000), 6500);
++        const twice = order(war, 'a', 'besiege');
++        assert.equals('done,rejected', runLordSeason(war, [sheet(war, 'a', [twice, twice])], LINE, rules, 1).results.map((r) => r.outcome).join());
++    });
++
++    suite.test('打玩家城：盟軍也折兵、雙方戰損有紀錄、沒有圍城選項', () => {
++        const s = duel(1000, {
++            lords: { a: lord('a', { playerRelation: -80 }), b: lord('b'), c: lord('c') },
++            worldCities: { a1: { ownerId: 'a', garrison: 0 }, b1: { ownerId: 'player', garrison: 500 } },
++        });
++        const war = declare(s, 6000);
++        assert.isTrue(lordOptions(war, 'a', LINE, rules).every((o) => o.kind !== 'besiege'));
++        const aided: WorldState = { ...war, worldWars: [{ ...war.worldWars[0], allies: [{ lordId: 'c', side: 'attacker', troops: 3000 }] }] };
++        assert.equals('player', buildLordSituation(aided, 'c', LINE, rules).wars[0].enemyLordId);
++        const out = resolvePlayerDefense(aided, aided.worldWars[0].warId, true, 4500, rules, 200);
++        assert.equals(7000, out.state.lords.a.troops);
++        assert.equals(8500, out.state.lords.c.troops);
++        assert.equals(200, out.state.worldWars[0].rounds[0].defenderLoss);
++    });
++
++    suite.test('被圍時規則腦增援不會超量被退；兵少也派得出合法的宣戰', () => {
++        const besieged = duel(3000, { worldWars: [{ warId: 'w', attackerId: 'a', defenderId: 'b', cityId: 'b1', startSeason: 7, attackerTroops: 4000, officerIds: [], allies: [], rounds: [] }] });
++        const reply = decideLordOrders(buildLordSituation(besieged, 'b', LINE, rules), rules);
++        const out = runLordSeason(besieged, [reply], LINE, rules, 1);
++        assert.isTrue(reply.orders.some((o) => o.kind === 'reinforce') && out.results.every((r) => r.outcome === 'done'), JSON.stringify(out.results.map((r) => [r.order.kind, r.outcome])));
++        const small = duel(0, { lords: { a: lord('a', { troops: 600, personality: { aggression: 90, ambition: 90, caution: 10 } }), b: lord('b') } });
++        const go = decideLordOrders(buildLordSituation(small, 'a', LINE, rules), rules).orders.find((o) => o.kind === 'declareWar');
++        assert.equals(500, go!.amount!);
++    });
++
++    suite.test('規則腦：同一張局勢單出同一張命令單，最多三條且全在清單上', () => {
++        const s = opening();
++        const situation = buildLordSituation(s, 'wei', MAP, rules);
++        const one = decideLordOrders(situation, rules);
++        assert.equals(JSON.stringify(one), JSON.stringify(decideLordOrders(situation, rules)));
++        assert.isTrue(one.orders.length > 0 && one.orders.length <= 3);
++        const result = runLordSeason(s, [one], MAP, rules, 1);
++        assert.isTrue(result.results.every((r) => r.outcome !== 'rejected'), JSON.stringify(result.results.map((r) => [r.order.kind, r.outcome])));
++    });
++
++    suite.test('規則腦與假腦各十局十年：帳不壞、真的有攻城', () => {
++        const stats = { rule: { wars: 0, captured: 0, fell: 0, refused: 0 }, test: { wars: 0, captured: 0, fell: 0, refused: 0 } };
++        for (const brain of ['rule', 'test'] as const) {
++            for (let seed = 1; seed <= 10; seed++) {
++                let s = opening();
++                const fake = createTestBrain(seed);
++                for (let season = 0; season < 40; season++) {
++                    // 收入與糧餉在遊戲裡由 rivals 經營算；這裡給固定收入
++                    const lords: Record<string, WorldLord> = {};
++                    for (const [id, l] of Object.entries(s.lords)) {
++                        const n = citiesOf(s, id).length;
++                        lords[id] = l.fallen ? l : { ...l, gold: l.gold + 200 * n, food: l.food + 150 * n };
++                    }
++                    s = { ...s, lords };
++                    const sheets = Object.values(s.lords).filter((l) => !l.fallen).map((l) => {
++                        const situation = buildLordSituation(s, l.id, MAP, rules);
++                        return brain === 'rule' ? decideLordOrders(situation, rules) : fake.decideNow(situation);
++                    });
++                    const out = runLordSeason(s, sheets, MAP, rules, seed);
++                    s = out.state;
++                    checkBooks(s, `${brain} 局${seed} 季${season}`);
++                    stats[brain].refused += out.results.filter((r) => r.outcome === 'rejected').length;
++                    for (const e of out.events) {
++                        if (e.kind === 'warDeclared') stats[brain].wars++;
++                        if (e.kind === 'cityCaptured') stats[brain].captured++;
++                        if (e.kind === 'lordFell') stats[brain].fell++;
++                    }
++                }
++            }
++        }
++        console.log(`      十局十年：${JSON.stringify(stats)}`);
++        assert.isTrue(stats.rule.wars > 0 && stats.rule.captured > 0, JSON.stringify(stats));
++    });
++
++    return suite;
++}
