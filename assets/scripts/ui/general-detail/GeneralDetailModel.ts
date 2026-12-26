@@ -141,7 +141,7 @@ const TROOPS = [
     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
 ] as const;
 
-/** 能力：六項；還沒看清的天賦不露數字，運氣未公開照運氣系統寫 ??? */
+/** 能力：六項；還沒看清的天賦與沒公開的運氣都寫「未知」，不露數字 */
 export function buildStats(ctx: GeneralDetailContext): StatsView {
     const general = ctx.general;
     const layers = general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
@@ -152,12 +152,11 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
         stats: STATS.map(({ id, zh }) => {
             const layer = layers?.[id];
             const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
-            const luckHidden = id === 'luk' && !lukVisible;
-            const hidden = luckHidden || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+            const hidden = (id === 'luk' && !lukVisible) || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
             // 窄欄只放「500*」，上限數字寫在下方說明行
             const shown = id === 'luk' ? String(value) : powerStatDisplay(general, id as LayeredStatKey, undefined, 'star') ?? String(value);
             if (!hidden && id !== 'luk' && isStatCapped(general, id as LayeredStatKey)) capped = true;
-            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : shown };
+            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? textOf(ctx)('id_unknown') : shown };
         }),
         troopsText: TROOPS
             .map(({ id, key, zh }) => ({ label: gameText(ctx, key) || zh, grade: aptitude?.[id] ?? '' }))
@@ -183,7 +182,7 @@ export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCar
     const luck = rows[STATS.length - 1];
     return {
         name: row.label,
-        born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
+        born: t('stat_born', hidden ? t('id_unknown') : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
         grown: grown === undefined ? '' : t('stat_grown', grouped(grown)),
         use: t(`stat_use_${id}` as GeneralDetailTextId),
         luck: `${luck.label}　${luck.value}`,

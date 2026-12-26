@@ -5,7 +5,7 @@
  *
  * Unity 對照：嵌入時換一組 Material，拿掉時還原原本那組。
  */
-import { Label, Node } from 'cc';
+import { Color, Label, Node, UITransform, Widget } from 'cc';
 import { GradientBackground } from '../components/GradientBackground';
 import { ds3Icon } from '../components/character-ds3/Ds3NodeLookup';
 import { hex } from '../mission/MissionScreenBase';
@@ -22,6 +22,45 @@ const DARK_EDGE = '#4d4635';
 
 const cardsReskinned = new WeakSet<Node>();
 const glyphsWithIcon = new WeakSet<Node>();
+/**
+ * 格內兩行小字（部位、裝備名）原本 13，放進分頁後看不清；放大並換亮色。
+ * 文字框也要跟著變大（字超出框會自動縮回去）；裝備名的框就是點擊區，高 52 在橫拿約 44 css。
+ */
+const CELL_TEXT = [
+    { prefix: 'EquipTitle_', size: 18, color: '#cfe0ff', w: 60, h: 22 },
+    { prefix: EQUIP_GEAR_NODE_PREFIX, size: 20, color: '#fdf6e0', w: 151, h: 52 },
+] as const;
+const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number }>();
+
+function enlargeText(card: Node): void {
+    for (const { prefix, size, color, w, h } of CELL_TEXT) {
+        for (const node of findAll(card, (n) => n.name.startsWith(prefix))) {
+            const label = node.getComponent(Label);
+            const box = node.getComponent(UITransform);
+            if (!label || !box || textBefore.has(label)) continue;
+            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height });
+            box.setContentSize(w, h);
+            label.fontSize = size;
+            label.lineHeight = Math.round(size * 1.2);
+            label.color = hex(color);
+            label.updateRenderData(true);
+            node.getComponent(Widget)?.updateAlignment();
+        }
+    }
+}
+
+function restoreText(card: Node): void {
+    for (const label of card.getComponentsInChildren(Label)) {
+        const before = textBefore.get(label);
+        if (!before) continue;
+        textBefore.delete(label);
+        label.fontSize = before.size;
+        label.lineHeight = before.line;
+        label.color = before.color;
+        label.node.getComponent(UITransform)?.setContentSize(before.w, before.h);
+        label.node.getComponent(Widget)?.updateAlignment();
+    }
+}
 
 function findAll(root: Node, pick: (node: Node) => boolean, out: Node[] = []): Node[] {
     for (const child of root.children) {
@@ -63,6 +102,7 @@ export function applyEquipCellLook(root: Node): void {
         ], { cornerRadius: look.radius, borderWidth: look.line, borderColor: hex(look.edge) });
         cardsReskinned.add(card);
         const slot = card.name.slice(CARD_PREFIX.length);
+        enlargeText(card);
         const nameNode = findAll(root, (n) => n.name === EQUIP_GEAR_NODE_PREFIX + slot)[0];
         const showIcon = equipCellShowsGearIcon(nameNode?.getComponent(Label)?.string ?? '');
         for (const glyph of findGlyphLabels(card)) {
@@ -85,6 +125,7 @@ export function restoreEquipCellLook(root: Node): void {
     for (const card of findAll(root, (n) => n.name.startsWith(CARD_PREFIX))) {
         if (!cardsReskinned.has(card)) continue;
         cardsReskinned.delete(card);
+        restoreText(card);
         card.getComponent(GradientBackground)?.setLinearGradient(180, [
             { color: hex(DARK_TOP), offset: 0 },
             { color: hex(DARK_BOTTOM), offset: 1 },
