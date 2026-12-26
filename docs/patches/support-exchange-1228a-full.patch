@@ -1,0 +1,1016 @@
+diff --git a/assets/resources/data/reward-config.json b/assets/resources/data/reward-config.json
+index ca738a1cb4..9bae794693 100644
+--- a/assets/resources/data/reward-config.json
++++ b/assets/resources/data/reward-config.json
+@@ -666,7 +666,14 @@
+       "effects": [{ "kind": "currency", "id": "silver", "amount": 15 }],
+       "sources": ["life_shop_game"],
+       "presentation": { "type": "instant", "args": {}, "skippable": true }
+-    }
++    },
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_SIMA_HUI", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_SIMA_HUI"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_ZHENG_XUAN", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_ZHENG_XUAN"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_HUA_TUO", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_HUA_TUO"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_SUN_WU", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_SUN_WU"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_GUAN_YU", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_GUAN_YU"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_ZHUGE_LIANG", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_ZHUGE_LIANG"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
++    {"id": "BUNDLE_SUPPORT_EXCHANGE_CAI_WENJI", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_CAI_WENJI"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}}
+   ],
+   "insight": {
+     "dailyCap": 3,
+diff --git a/assets/resources/ui-spec/layouts/support-exchange-main.json b/assets/resources/ui-spec/layouts/support-exchange-main.json
+new file mode 100644
+index 0000000000..b789b7b666
+--- /dev/null
++++ b/assets/resources/ui-spec/layouts/support-exchange-main.json
+@@ -0,0 +1,22 @@
++{
++  "id": "support-exchange-main",
++  "version": 1,
++  "canvas": { "fitWidth": true, "fitHeight": true, "safeArea": true, "safeAreaConstrained": true, "designWidth": 1080, "designHeight": 1920 },
++  "root": { "type": "container", "name": "SupportExchangeRoot", "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }, "children": [] },
++  "metrics": {
++    "gap": 8,
++    "totalHeight": 28,
++    "totalWidth": 160,
++    "cardPadding": 8,
++    "artSize": 64,
++    "nameHeight": 26,
++    "rarityHeight": 20,
++    "costHeight": 22,
++    "buttonHeight": 48,
++    "rowGap": 4,
++    "columnsPortrait": 2,
++    "columnsLandscape": 4,
++    "font": { "title": 24, "total": 16, "name": 18, "rarity": 14, "cost": 16 },
++    "cardMaterial": "panel"
++  }
++}
+diff --git a/assets/resources/ui-spec/layouts/support-exchange-main.json.meta b/assets/resources/ui-spec/layouts/support-exchange-main.json.meta
+new file mode 100644
+index 0000000000..6a8595908d
+--- /dev/null
++++ b/assets/resources/ui-spec/layouts/support-exchange-main.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "100cd7d1-8745-4c72-a59b-c29aba6701a8",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/gacha/GachaRateTable.ts b/assets/scripts/core/gacha/GachaRateTable.ts
+index 5f7ff19475..414415e282 100644
+--- a/assets/scripts/core/gacha/GachaRateTable.ts
++++ b/assets/scripts/core/gacha/GachaRateTable.ts
+@@ -23,12 +23,16 @@ function entryText(e: RewardPoolEntryView, nameOf: (nameKey: string | null, entr
+     return `${nameOf(e.nameKey, e.entryId)} ${formatRatePercent(e.rate)}`;
+ }
+ 
+-/** 公示要多寫「含保底約多少」的獎池；兌換規則與舊抽數但書跟兌換頁一起上（使用者 12/26 裁決：教官池） */
++/** 公示要多寫「含保底約多少」、兌換規則與舊抽數但書的獎池（使用者 12/26 裁決：教官池） */
+ export const RATE_EXTRA_POOL_ID = 'POOL_SUPPORT';
+ 
+ export const RATE_EXTRA_ZH_TEXT: Readonly<Record<string, string>> = {
+     'gacha.support.rates.combined.title': '含保底機率',
+     'gacha.support.rates.combined': 'SSR 含保底約 {0}%',
++    'gacha.support.rates.exchange.title': '累計兌換',
++    'gacha.support.rates.exchange.open': '每累計 200 抽可換一張自選 SSR，可重複',
++    'gacha.support.rates.oldpulls.title': '舊抽數',
++    'gacha.support.rates.oldpulls': '只計入早期紀錄的抽數；之後到本次改版前的不計',
+ };
+ 
+ export type RateTextLookup = (key: string, ...args: string[]) => string;
+@@ -72,6 +76,8 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
+         const t = (key: string, ...args: string[]): string => extraText(lookup, key, ...args);
+         const combined = (longRunTierRates(view).SSR ?? 0) * 100;
+         rows.push({ title: t('gacha.support.rates.combined.title'), detail: t('gacha.support.rates.combined', combined.toFixed(2)) });
++        rows.push({ title: t('gacha.support.rates.exchange.title'), detail: t('gacha.support.rates.exchange.open') });
++        rows.push({ title: t('gacha.support.rates.oldpulls.title'), detail: t('gacha.support.rates.oldpulls') });
+     }
+     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
+     return rows;
+diff --git a/assets/scripts/core/gacha/SupportExchange.ts b/assets/scripts/core/gacha/SupportExchange.ts
+new file mode 100644
+index 0000000000..ec3571709c
+--- /dev/null
++++ b/assets/scripts/core/gacha/SupportExchange.ts
+@@ -0,0 +1,175 @@
++/**
++ * SupportExchange — 教官兌換（1228-a，總PM 12/26 定案）：上線教官池 POOL_SUPPORT 每累計 200 抽，可任選一張 SSR 教官卡。
++ *
++ * 純資料層（不依賴 cc）。兌換資格就是 reward.pity 的累計計數（rewardMeta.pity，不加存檔欄位）；
++ * 發卡走 reward.claim 的兌換套件（reward-config.json，一張卡一套），同一張重複時由 supportCard 效果處理（傳承 +1／學分）。
++ *
++ * 不重複發、不吃資格：先發卡、後扣資格；兩步的冪等鍵都綁「第幾次兌換」。中途斷掉時資格還在，
++ * 下一次同一個鍵：選同一張＝重放（不再發），只補扣；選別張＝鍵衝突，一樣只補扣上次那次並告知。
++ */
++import type { RewardMeta } from '../../shared/reward/RewardRules';
++import type { IApiClient } from '../../shared/api/IApiClient';
++import { isApiFail } from '../../shared/api/ApiProtocol';
++import type { RewardGrantResult } from '../../shared/api/ApiCommands';
++import type { SupportCardV1 } from '../../shared/support/SupportCardConfig';
++import { planSupportDuplicate, type SupportDuplicatePlan, type SupportRulesV1 } from '../../shared/support/SupportRules';
++import { supportOutcomeLabel } from './SupportCardGachaView';
++
++export const SUPPORT_EXCHANGE_POOL = 'POOL_SUPPORT';
++export const SUPPORT_EXCHANGE_REF = 'support-exchange';
++export const supportExchangeBundleId = (cardId: string): string => `BUNDLE_SUPPORT_EXCHANGE_${cardId.replace(/^SUP_/, '')}`;
++
++export interface SupportExchangeText { key: string; zhTW: string; args?: string[] }
++
++export interface SupportExchangeProgress {
++    /** 還沒拿去換的累計抽數（右上「已累計 N 抽」、確認窗的 N） */
++    available: number;
++    every: number;
++    /** 下一次兌換還要再抽幾次；0＝可以換 */
++    need: number;
++}
++
++export interface SupportExchangeState {
++    progress: SupportExchangeProgress;
++    spent: number;
++    cards: ReadonlyArray<{ card: SupportCardV1; held: boolean; limitBreak: number }>;
++}
++
++export function supportExchangeProgress(count: number, spent: number, every: number): SupportExchangeProgress {
++    return { available: Math.max(0, count - spent * every), every, need: Math.max(0, (spent + 1) * every - count) };
++}
++
++/** 可換的卡：卡表裡的最高稀有度（SSR） */
++export function supportExchangeCards(cards: readonly SupportCardV1[]): SupportCardV1[] {
++    return cards.filter((c) => c.rarity === 'SSR');
++}
++
++export async function loadSupportExchange(api: IApiClient, cards: readonly SupportCardV1[]): Promise<SupportExchangeState | null> {
++    const pity = await api.query<{ tallies?: Array<{ count: number; spent: number; creditEvery: number }> }>('reward.pity', { poolId: SUPPORT_EXCHANGE_POOL });
++    if (isApiFail(pity)) return null;
++    const tally = pity.result.tallies?.[0];
++    if (!tally) return null;
++    const out: Array<{ card: SupportCardV1; held: boolean; limitBreak: number }> = [];
++    for (const card of supportExchangeCards(cards)) {
++        const count = await api.query<{ count: number }>('item.count', { itemId: card.itemId });
++        if (isApiFail(count)) return null;
++        const held = count.result.count > 0;
++        let limitBreak = 0;
++        if (held) {
++            const instance = await api.query<{ limitBreak: number }>('item.instance', { itemId: card.itemId });
++            if (isApiFail(instance)) return null;
++            limitBreak = instance.result.limitBreak;
++        }
++        out.push({ card, held, limitBreak });
++    }
++    return { progress: supportExchangeProgress(tally.count, tally.spent, tally.creditEvery), spent: tally.spent, cards: out };
++}
++
++export interface SupportExchangeCardModel {
++    cardId: string;
++    name: SupportExchangeText;
++    /** 教官圖：有投影本尊的用本尊頭像；null＝目前沒有圖，畫名字首字 */
++    portraitId: string | null;
++    rarity: string;
++    cost: SupportExchangeText;
++    button: SupportExchangeText;
++    enabled: boolean;
++    /** 按下回報的動作名稱 */
++    action: string;
++}
++
++export interface SupportExchangeModel {
++    title: SupportExchangeText;
++    total: SupportExchangeText;
++    cards: SupportExchangeCardModel[];
++}
++
++const nameOf = (card: SupportCardV1): SupportExchangeText => ({ key: card.nameKey, zhTW: card.name });
++
++export function supportExchangeModel(state: SupportExchangeState): SupportExchangeModel {
++    const { available, every, need } = state.progress;
++    return {
++        title: { key: 'ui.support_exchange.title', zhTW: '教官兌換' },
++        total: { key: 'ui.support_exchange.total', zhTW: '已累計 {0} 抽', args: [String(available)] },
++        cards: state.cards.map(({ card }) => ({
++            cardId: card.cardId,
++            name: nameOf(card),
++            portraitId: card.projectionOf ?? null,
++            rarity: card.rarity,
++            cost: { key: 'ui.support_exchange.cost', zhTW: '{0} 抽', args: [String(every)] },
++            button: need > 0
++                ? { key: 'ui.support_exchange.need', zhTW: '再抽 {0} 次', args: [String(need)] }
++                : { key: 'ui.support_exchange.redeem', zhTW: '兌換' },
++            enabled: need === 0,
++            action: `exchange:${card.cardId}`,
++        })),
++    };
++}
++
++export function supportExchangeOutcome(rules: SupportRulesV1, state: SupportExchangeState, cardId: string): SupportDuplicatePlan | null {
++    const found = state.cards.find((c) => c.card.cardId === cardId);
++    return found ? planSupportDuplicate(rules, found.card.rarity, found.held, found.limitBreak) : null;
++}
++
++export interface SupportExchangeConfirm {
++    title: SupportExchangeText;
++    /** 已有同一張時的結果寫在前面 */
++    lines: SupportExchangeText[];
++    confirm: SupportExchangeText;
++    cancel: SupportExchangeText;
++}
++
++export function supportExchangeConfirm(rules: SupportRulesV1, state: SupportExchangeState, cardId: string): SupportExchangeConfirm | null {
++    const found = state.cards.find((c) => c.card.cardId === cardId);
++    const plan = supportExchangeOutcome(rules, state, cardId);
++    if (!found || !plan || state.progress.need > 0) return null;
++    const lines: SupportExchangeText[] = [];
++    if (plan.action === 'limitBreak') lines.push({ key: 'ui.support_exchange.dup_break', zhTW: '已有這張：傳承 +1（變成傳承 {0}）', args: [String(plan.limitBreak)] });
++    if (plan.action === 'credit') lines.push({ key: 'ui.support_exchange.dup_credit', zhTW: '已有這張且傳承已滿：改得學分 +{0}', args: [String(plan.qty)] });
++    const { available, every } = state.progress;
++    lines.push({ key: 'ui.support_exchange.cost_change', zhTW: '累計抽數 {0} → {1}', args: [String(available), String(available - every)] });
++    return {
++        title: nameOf(found.card),
++        lines,
++        confirm: { key: 'ui.support_exchange.yes', zhTW: '✓ 兌換' },
++        cancel: { key: 'ui.support_exchange.no', zhTW: '✕ 取消' },
++    };
++}
++
++export type SupportExchangeResult =
++    | { ok: true; /** 傳承 +1／學分 +N；新卡為 null */ note: string | null }
++    | { ok: false; reason: 'no-credit' | 'settled-previous' | 'failed' };
++
++/** 兌換扣抵累計的欄位（rewardMeta.pity 內；與 gacha-reward-pools.json 的 spentKey 一致） */
++export const SUPPORT_EXCHANGE_SPENT_KEY = 'gacha.support.exchanged';
++
++/**
++ * 讀檔時補扣「卡已發、資格還沒扣」的那一筆。
++ * 必須在讀檔當下做：發放紀錄只留最近若干筆，之後別的領獎多了就查不到，同一資格會再發一張。
++ * 沒有未完成的就回傳原物件。
++ */
++export function settlePendingSupportExchange(meta: RewardMeta): RewardMeta {
++    const spent = meta.pity[SUPPORT_EXCHANGE_SPENT_KEY] ?? 0;
++    const pending = `${SUPPORT_EXCHANGE_REF}:${spent + 1}`;
++    if (!meta.grants.some((g) => g.key === pending)) return meta;
++    return { ...meta, pity: { ...meta.pity, [SUPPORT_EXCHANGE_SPENT_KEY]: spent + 1 } };
++}
++
++/** 兌換一次。呼叫端要自己擋連點（同一時間只跑一個）。 */
++export async function exchangeSupportCard(api: IApiClient, cardId: string): Promise<SupportExchangeResult> {
++    const pity = await api.query<{ tallies?: Array<{ credits: number; spent: number }> }>('reward.pity', { poolId: SUPPORT_EXCHANGE_POOL });
++    if (isApiFail(pity)) return { ok: false, reason: 'failed' };
++    const tally = pity.result.tallies?.[0];
++    if (!tally || tally.credits < 1) return { ok: false, reason: 'no-credit' };
++    const nth = tally.spent + 1;
++    const claim = await api.cmd<RewardGrantResult>('reward.claim', {
++        bundleId: supportExchangeBundleId(cardId), grantKey: `${SUPPORT_EXCHANGE_REF}:${nth}`, source: { kind: 'shop', ref: SUPPORT_EXCHANGE_REF },
++    });
++    const taken = isApiFail(claim) && claim.reason === 'GRANT_KEY_CONFLICT';
++    if (isApiFail(claim) && !taken) return { ok: false, reason: 'failed' };
++    const spent = await api.cmd('reward.pity.redeem', { poolId: SUPPORT_EXCHANGE_POOL, grantKey: `redeem:${SUPPORT_EXCHANGE_REF}:${nth}` });
++    if (isApiFail(spent)) return { ok: false, reason: 'failed' };
++    // replayed＝上次發過卡、這次只是補扣，不可當成又拿到一張
++    if (isApiFail(claim) || claim.result.replayed) return { ok: false, reason: 'settled-previous' };
++    return { ok: true, note: supportOutcomeLabel(claim.result.plan.reduce<string[]>((all, line) => all.concat(line.trace), [])) };
++}
+diff --git a/assets/scripts/core/gacha/SupportExchange.ts.meta b/assets/scripts/core/gacha/SupportExchange.ts.meta
+new file mode 100644
+index 0000000000..a0b823109c
+--- /dev/null
++++ b/assets/scripts/core/gacha/SupportExchange.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "792eb58d-76ef-4995-b001-e601ebbd27ea",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ecf2414b8f..3e80b8f3a6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { settlePendingSupportExchange } from '../gacha/SupportExchange';
+ import { InFlightLock } from '../systems/InFlightLock';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+@@ -11817,7 +11818,8 @@ export class GameSession implements AcademyRecordPort {
+         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
+         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
+         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
+-        this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
++        // 兌換到一半被中斷的教官卡，趁發放紀錄還在先補扣
++        this._rewardMeta = settlePendingSupportExchange(normalizeRewardMeta(snapshot.rewardMeta));
+         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
+         this._oracleCount = snapshot.oracleCount ?? 0;
+         this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index ffa84d5c5a..7eb5f01a60 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -387,6 +387,11 @@ export class ServiceLoader {
+         return this.supportCards;
+     }
+ 
++    /** 目前載入的支援卡成長規則（重複卡傳承／學分；唯讀） */
++    public supportRulesConfig(): SupportRulesV1 {
++        return this.supportRules;
++    }
++
+     /** 換入（或釋放，傳 null）轉蛋獎池；不改基礎設定檔 */
+     public setGachaRewardPools(pools: RewardPoolDef[] | null): void {
+         this.gachaRewardPools = pools;
+diff --git a/assets/scripts/core/reward/RewardScreenLogic.ts b/assets/scripts/core/reward/RewardScreenLogic.ts
+index 136d8cb5c4..35db5ea1e5 100644
+--- a/assets/scripts/core/reward/RewardScreenLogic.ts
++++ b/assets/scripts/core/reward/RewardScreenLogic.ts
+@@ -7,7 +7,7 @@
+ export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
+ export type RewardResource = typeof REWARD_RESOURCES[number];
+ export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
+-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work';
++    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work' | 'exchange';
+ /** Where a reward without a general comes from: territory income and supplies use the yamen */
+ export type RewardPlace = 'yamen' | 'town';
+ export type RewardAmounts = Partial<Record<RewardResource, number>>;
+@@ -122,6 +122,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
+     practice: { key: 'ui.reward.title.practice', zhTW: '練習成果' },
+     makeup: { key: 'ui.reward.title.makeup', zhTW: '補發登入獎勵' },
+     work: { key: 'ui.reward.title.work', zhTW: '打工所得' },
++    exchange: { key: 'ui.reward.title.exchange', zhTW: '兌換完成' },
+ };
+ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
+     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
+@@ -131,6 +132,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
+     dispatch: { key: 'ui.reward.source.dispatch', zhTW: '派出的武將完工回來了' },
+     daily_jade: { key: 'ui.reward.source.daily_jade', zhTW: '今日的靈玉送到了' },
+     promotion: { key: 'ui.reward.source.promotion', zhTW: '朝廷的晉升賞賜' },
++    exchange: { key: 'ui.reward.source.exchange', zhTW: '教官兌換到手' },
+     tournament: { key: 'ui.reward.source.tournament', zhTW: '名將挑戰賽的賽季賞金' },
+     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
+     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index d895726b93..6ad1434bc4 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -40,10 +40,10 @@ function percentText(value: number): string {
+ 
+ /**
+  * 名稱「名將召喚」→ 說明框標題「名將池說明」。
+- * 左上說明框同時是天命商店入口（紅顏池不累計天命值；教官池定案前先藏入口），要在框上寫明，玩家才知道可以點。
++ * 左上說明框同時是天命商店入口（紅顏池不累計天命值；教官池開的是教官兌換頁），要在框上寫明，玩家才知道可以點。
+  */
+-function briefTagOf(name: string, hasDestinyShop: boolean): string {
+-    return `▸ ${name.replace(/召喚$/, '池')}說明${hasDestinyShop ? ' ・ 點此開天命商店' : ''}`;
++function briefTagOf(name: string, entry: string): string {
++    return `▸ ${name.replace(/召喚$/, '池')}說明${entry ? ` ・ ${entry}` : ''}`;
+ }
+ 
+ /** 名字拆成兩字間留空（原稿「關　羽」的排法），三字以上照原樣 */
+@@ -112,7 +112,7 @@ export function gachaApiView(
+ 
+     const texts: Record<string, string> = {
+         [GACHA_NODES.poolNameStrip]: dto.name,
+-        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key !== 'legendary' && pool.key !== 'support'),
++        [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key === 'support' ? '點此兌換教官卡' : pool.key !== 'legendary' ? '點此開天命商店' : ''),
+         [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n本期 UP：${heroName}　機率提升` : dto.brief,
+         [GACHA_NODES.rpPoolName]: dto.name,
+         [GACHA_NODES.rpPoolSub]: dto.sub,
+diff --git a/assets/scripts/ui/core/SupportExchangeLayout.ts b/assets/scripts/ui/core/SupportExchangeLayout.ts
+new file mode 100644
+index 0000000000..5f3f3cc98c
+--- /dev/null
++++ b/assets/scripts/ui/core/SupportExchangeLayout.ts
+@@ -0,0 +1,61 @@
++/**
++ * SupportExchangeLayout — 教官兌換頁的版面（版面層，不依賴 cc）。數值在 ui-spec/layouts/support-exchange-main.json，單位 CSS px。
++ * 座標：total、scroll 以內容區中心為原點；卡片以捲動內容的上緣中央為原點（y 往下為負）；卡內元件以卡片中心為原點。
++ */
++import spec from '../../../resources/ui-spec/layouts/support-exchange-main.json';
++
++export interface ExchangeBox { x: number; y: number; w: number; h: number }
++
++export interface SupportExchangeCardLayout {
++    box: ExchangeBox;
++    art: ExchangeBox;
++    name: ExchangeBox;
++    rarity: ExchangeBox;
++    cost: ExchangeBox;
++    button: ExchangeBox;
++}
++
++export interface SupportExchangePageLayout {
++    total: ExchangeBox;
++    scroll: ExchangeBox;
++    contentHeight: number;
++    columns: number;
++    cards: SupportExchangeCardLayout[];
++    font: { title: number; total: number; name: number; rarity: number; cost: number };
++    cardMaterial: string;
++}
++
++/** width／height：內容區大小；landscape 由整個畫面決定（內容區在直版也可能偏寬） */
++export function supportExchangeLayout(width: number, height: number, count: number, landscape: boolean): SupportExchangePageLayout {
++    const m = spec.metrics;
++    const columns = landscape ? m.columnsLandscape : m.columnsPortrait;
++    const cardW = (width - m.gap * (columns - 1)) / columns;
++    const cardH = m.cardPadding * 2 + m.artSize + m.nameHeight + m.rarityHeight + m.costHeight + m.buttonHeight + m.rowGap * 4;
++    const scrollH = Math.max(0, height - m.totalHeight - m.gap);
++    const rows = Math.ceil(count / columns);
++    const inner = cardW - m.cardPadding * 2;
++    const top = cardH / 2 - m.cardPadding;
++    const art = { x: 0, y: top - m.artSize / 2, w: m.artSize, h: m.artSize };
++    const name = { x: 0, y: art.y - m.artSize / 2 - m.rowGap - m.nameHeight / 2, w: inner, h: m.nameHeight };
++    const rarity = { x: 0, y: name.y - m.nameHeight / 2 - m.rowGap - m.rarityHeight / 2, w: inner, h: m.rarityHeight };
++    const cost = { x: 0, y: rarity.y - m.rarityHeight / 2 - m.rowGap - m.costHeight / 2, w: inner, h: m.costHeight };
++    const button = { x: 0, y: -cardH / 2 + m.cardPadding + m.buttonHeight / 2, w: inner, h: m.buttonHeight };
++    const cards: SupportExchangeCardLayout[] = [];
++    for (let i = 0; i < count; i++) {
++        const col = i % columns;
++        const row = Math.floor(i / columns);
++        cards.push({
++            box: { x: -width / 2 + cardW / 2 + col * (cardW + m.gap), y: -(cardH / 2 + row * (cardH + m.gap)), w: cardW, h: cardH },
++            art, name, rarity, cost, button,
++        });
++    }
++    return {
++        total: { x: width / 2 - Math.min(width, m.totalWidth) / 2, y: height / 2 - m.totalHeight / 2, w: Math.min(width, m.totalWidth), h: m.totalHeight },
++        scroll: { x: 0, y: -height / 2 + scrollH / 2, w: width, h: scrollH },
++        contentHeight: rows > 0 ? rows * cardH + (rows - 1) * m.gap : 0,
++        columns,
++        cards,
++        font: m.font,
++        cardMaterial: m.cardMaterial,
++    };
++}
+diff --git a/assets/scripts/ui/core/SupportExchangeLayout.ts.meta b/assets/scripts/ui/core/SupportExchangeLayout.ts.meta
+new file mode 100644
+index 0000000000..7700604bb2
+--- /dev/null
++++ b/assets/scripts/ui/core/SupportExchangeLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "6e9cd604-0ac5-49dd-97f1-2953b288734f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/SupportExchangePage.ts b/assets/scripts/ui/coreux/SupportExchangePage.ts
+new file mode 100644
+index 0000000000..ccb78d1094
+--- /dev/null
++++ b/assets/scripts/ui/coreux/SupportExchangePage.ts
+@@ -0,0 +1,146 @@
++/**
++ * SupportExchangePage — 教官兌換頁（繪製層）：讀資料層與版面層畫出來，點擊回報。整頁彈窗（左下返回）＋確認框都用共用元件。
++ * 不寫兌換規則與座標；發卡與扣資格由呼叫端給的 deps 做。
++ */
++import { Label, Node } from 'cc';
++import { supportExchangeConfirm, supportExchangeModel, type SupportExchangeState } from '../../core/gacha/SupportExchange';
++import type { SupportRulesV1 } from '../../shared/support/SupportRules';
++import { supportExchangeLayout } from '../core/SupportExchangeLayout';
++import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
++import { MaterialPlate } from '../components/MaterialPlate';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
++import { uiHostSize, uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiString, uiWrite, type UiScroll } from '../kit/UiKitNodes';
++
++export interface SupportExchangePageDeps {
++    load(): Promise<SupportExchangeState | null>;
++    rules(): SupportRulesV1;
++    /** 玩家在確認框按了兌換；呼叫端做完（含領獎畫面）後回來 */
++    exchange(cardId: string): Promise<void>;
++    onClosed?(): void;
++}
++
++export class SupportExchangePage {
++    private _popup: UiPopupHandle | null = null;
++    private _total: Label | null = null;
++    private _scroll: UiScroll | null = null;
++    private _cards: Array<{ node: Node; button: UiButtonHandle; face: GeneralRingAvatar | null }> = [];
++    private _state: SupportExchangeState | null = null;
++    private _busy = false;
++
++    constructor(private readonly _host: Node, private readonly _deps: SupportExchangePageDeps) {}
++
++    get isOpen(): boolean {
++        return this._popup !== null;
++    }
++
++    async open(): Promise<boolean> {
++        // 宿主整頁重建時彈窗會跟著被銷毀
++        if (this._popup && !this._popup.node.isValid) this.close();
++        if (this._popup) return true;
++        const state = await this._deps.load();
++        if (!state || !this._host.isValid || this._popup) return this._popup !== null;
++        this._state = state;
++        const popup = mountUiPopup(this._host, {
++            key: 'support-exchange', size: 'full', title: supportExchangeModel(state).title, close: { corner: false, mask: false }, back: true,
++            titleFont: supportExchangeLayout(0, 0, 0, false).font.title,
++        }, (event) => {
++            if (event.type === 'close') this.close();
++            if (event.type === 'relayout') this._draw();
++        });
++        this._popup = popup;
++        this._total = uiLabel(popup.content, 'Total');
++        this._scroll = uiScroll(popup.content, 'Cards');
++        this._draw();
++        return true;
++    }
++
++    close(): void {
++        const popup = this._popup;
++        if (!popup) return;
++        this._popup = null;
++        for (const card of this._cards) card.button.destroy();
++        this._cards = [];
++        this._total = null;
++        this._scroll = null;
++        popup.destroy();
++        this._deps.onClosed?.();
++    }
++
++    private _draw(): void {
++        const popup = this._popup;
++        const state = this._state;
++        const scroll = this._scroll;
++        const total = this._total;
++        if (!popup || !state || !scroll || !total) return;
++        const size = popup.contentSize();
++        if (size.width <= 0 || size.height <= 0) return;
++        const unit = uiPx(1);
++        const screen = uiHostSize(this._host);
++        const model = supportExchangeModel(state);
++        const layout = supportExchangeLayout(size.width / unit, size.height / unit, model.cards.length, screen.width > screen.height);
++        const box = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x * unit, y: b.y * unit, w: b.w * unit, h: b.h * unit });
++        const material = uiMaterial(popup.node);
++        uiWrite(total, uiString(model.total), box(layout.total), layout.font.total);
++        uiInk(total, material);
++        uiScrollSize(scroll, box(layout.scroll), layout.contentHeight * unit);
++        model.cards.forEach((card, i) => {
++            const at = layout.cards[i];
++            let view = this._cards[i];
++            if (!view) {
++                const node = uiNode(scroll.content, `Card:${card.cardId}`);
++                for (const part of ['Initial', 'Name', 'Rarity', 'Cost']) uiLabel(node, part);
++                const face = card.portraitId ? new GeneralRingAvatar(node, at.art.w * unit, 'Face') : null;
++                const button = mountUiButton(node, { id: 'exchange.redeem', role: 'primary', text: card.button }, () => { void this._confirm(card.cardId); });
++                view = { node, button, face };
++                this._cards[i] = view;
++            }
++            uiPlace(view.node, box(at.box));
++            MaterialPlate.attach(view.node, { kind: 'panel', material });
++            const write = (part: string, text: string, place: typeof at.name, font: number, bold: boolean): void => {
++                const label = view.node.getChildByName(part)?.getComponent(Label);
++                if (!label) return;
++                uiWrite(label, text, box(place), font);
++                uiInk(label, material, bold);
++            };
++            const art = box(at.art);
++            if (view.face && card.portraitId) {
++                view.face.resize(art.w);
++                view.face.node.setPosition(art.x, art.y, 0);
++                view.face.render({ generalId: card.portraitId, tier: 1, gain: 0, gainText: '' });
++            }
++            write('Initial', view.face ? '' : Array.from(uiString(card.name))[0], at.art, layout.font.title, true);
++            write('Name', uiString(card.name), at.name, layout.font.name, true);
++            write('Rarity', card.rarity, at.rarity, layout.font.rarity, false);
++            write('Cost', uiString(card.cost), at.cost, layout.font.cost, false);
++            view.button.update({
++                id: 'exchange.redeem', role: 'primary', text: card.button,
++                ...(card.enabled ? {} : { state: { kind: 'disabled' as const } }),
++            });
++            const b = box(at.button);
++            view.button.place(b.x, b.y, b.w, b.h);
++        });
++    }
++
++    private async _confirm(cardId: string): Promise<void> {
++        const state = this._state;
++        if (!state || this._busy) return;
++        const ask = supportExchangeConfirm(this._deps.rules(), state, cardId);
++        if (!ask) return;
++        this._busy = true;
++        try {
++            const answer = await uiConfirm(this._host, {
++                key: 'support-exchange', title: ask.title, body: { literal: ask.lines.map(uiString).join('\n') }, confirm: ask.confirm, cancel: ask.cancel,
++            });
++            if (answer !== 'confirm' || !this._popup) return;
++            await this._deps.exchange(cardId);
++            const next = await this._deps.load();
++            if (next && this._popup) {
++                this._state = next;
++                this._draw();
++            }
++        } finally {
++            this._busy = false;
++        }
++    }
++}
+diff --git a/assets/scripts/ui/coreux/SupportExchangePage.ts.meta b/assets/scripts/ui/coreux/SupportExchangePage.ts.meta
+new file mode 100644
+index 0000000000..8b9a6d9a26
+--- /dev/null
++++ b/assets/scripts/ui/coreux/SupportExchangePage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "687ebee6-d01e-492f-972e-765bdac146da",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/kit/UiKitTypes.ts b/assets/scripts/ui/kit/UiKitTypes.ts
+index a91d0a4838..bf5ca7f574 100644
+--- a/assets/scripts/ui/kit/UiKitTypes.ts
++++ b/assets/scripts/ui/kit/UiKitTypes.ts
+@@ -63,6 +63,8 @@ export interface UiPopupView {
+     /** 同鍵只開一個 */
+     key: string;
+     size: UiPopupSize;
++    /** 標題字級（css px）；不給＝內文加 2 */
++    titleFont?: number;
+     title: UiText;
+     /** 最多 3 顆，primary 最多 1 顆 */
+     buttons?: UiButtonView[];
+diff --git a/assets/scripts/ui/kit/UiPopup.ts b/assets/scripts/ui/kit/UiPopup.ts
+index f570fb9bba..6108ca4faa 100644
+--- a/assets/scripts/ui/kit/UiPopup.ts
++++ b/assets/scripts/ui/kit/UiPopup.ts
+@@ -80,7 +80,7 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
+         mask.fill();
+         uiPlace(panel, l.panel);
+         MaterialPlate.attach(panel, { kind: 'panel', material });
+-        uiWrite(title, uiString(view.title), l.title, UI_KIT.bodyFont + 2);
++        uiWrite(title, uiString(view.title), l.title, view.titleFont ?? UI_KIT.bodyFont + 2);
+         uiInk(title, material);
+         uiPlace(content, l.content);
+         buttons.forEach((b, i) => b.place(l.buttons[i].x, l.buttons[i].y, l.buttons[i].w, l.buttons[i].h));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0ddca26ffd..4bb0094783 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -408,7 +408,9 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
+ import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
+ import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
+ import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+-import { DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
++import { DestinyShopController } from '../core/DestinyShopController';
++import { SupportExchangePage } from '../coreux/SupportExchangePage';
++import { exchangeSupportCard, loadSupportExchange } from '../../core/gacha/SupportExchange';
+ import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
+ import { ComboRosterPanel } from '../components/ComboRosterPanel';
+ import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
+@@ -8427,8 +8429,8 @@ export class LobbyScene extends Component {
+             this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
+             return;
+         }
+-        // 教官池的天命商店入口定案前先藏
+-        if (hidesDestinyValue(pool.poolId)) return;
++        // 教官池走自己的兌換頁（1228-a）：抽支援卡，不是天命商店的武將
++        if (pool.poolId === MENTOR_POOL_ID) { await this._openSupportExchange(); return; }
+         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
+         this._destinyPoolGenerals.set(pool.poolId, generals);
+         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
+@@ -8439,6 +8441,44 @@ export class LobbyScene extends Component {
+         this._refreshDestinyShop();
+     }
+ 
++    private _supportExchange: SupportExchangePage | null = null;
++
++    /** 教官兌換（總PM 12/26）：POOL_SUPPORT 每累計 200 抽任選一張 SSR 教官卡；規則在 core/gacha/SupportExchange */
++    private async _openSupportExchange(): Promise<void> {
++        await this._ensureGachaRewardPools();
++        const host = this._gachaHost?.node;
++        const loader = services();
++        const unavailable = (): void => this._showToast(loader.i18n.tr('ui.support_exchange.unavailable', '現在無法兌換，請稍後再試'));
++        if (!host || !this._gachaRewardPort) { unavailable(); return; }
++        this._supportExchange ??= new SupportExchangePage(host, {
++            load: () => loadSupportExchange(loader.api, loader.supportCardsConfig().cards),
++            rules: () => loader.supportRulesConfig(),
++            exchange: (cardId) => this._redeemSupportCard(cardId),
++        });
++        if (!(await this._supportExchange.open())) unavailable();
++    }
++
++    private async _redeemSupportCard(cardId: string): Promise<void> {
++        const loader = services();
++        const i18n = loader.i18n;
++        const card = findSupportCard(loader.supportCardsConfig(), cardId);
++        const out = await exchangeSupportCard(loader.api, cardId);
++        if (out.ok === false) {
++            this._showToast(out.reason === 'no-credit' ? i18n.tr('ui.support_exchange.no_credit', '累計抽數不足')
++                : out.reason === 'settled-previous' ? i18n.tr('ui.support_exchange.settled', '上一次兌換的卡已在卡冊，這次沒有另外兌換')
++                    : i18n.tr('ui.support_exchange.failed', '兌換沒有完成，請再試一次'));
++            return;
++        }
++        void loader.session.save().catch(() => undefined);
++        if (!card) return;
++        // 領獎畫面蓋在整頁之上：先收掉兌換頁，收下後再開
++        this._supportExchange?.close();
++        const name = i18n.tr(card.nameKey, card.name);
++        const notice = rewardNotice('exchange', {}, [], 'town', [], undefined, [{ kind: 'product', nameKey: card.nameKey, nameZh: card.name, count: 1 }]);
++        await this._rewards().show(notice && { ...notice, subtitle: out.note ? `${name}：${out.note}` : name });
++        if (this.isValid) await this._supportExchange?.open();
++    }
++
+     private _refreshDestinyShop(): void {
+         const binder = this._destinyShopHost?.binder;
+         if (binder && this._destinyShop) {
+diff --git a/tests/GachaSupportDestinyHidden.test.ts b/tests/GachaSupportDestinyHidden.test.ts
+index 0df414b0d8..4df0ee6e49 100644
+--- a/tests/GachaSupportDestinyHidden.test.ts
++++ b/tests/GachaSupportDestinyHidden.test.ts
+@@ -65,12 +65,14 @@ export function createGachaSupportDestinyHiddenSuite(): TestSuite {
+         assert.isFalse(shop.progress().hidden);
+     });
+     suite.test('轉蛋頁：教官池左上框不提天命商店，名將池照舊', () => {
+-        assert.equals('▸ 教官池說明', briefTag('support'));
++        // 1228-a：教官兌換頁上線，說明框改成兌換入口（仍不是天命商店）
++        assert.equals('▸ 教官池說明 ・ 點此兌換教官卡', briefTag('support'));
+         assert.contains(briefTag('general'), '點此開天命商店');
+     });
+     suite.test('大廳接線：教官池點左上框不開天命商店，提示不再叫玩家去教官池', () => {
+         const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+-        assert.contains(lobby, 'if (hidesDestinyValue(pool.poolId)) return;');
++        // 1228-a：改開教官兌換頁，仍不開天命商店
++        assert.contains(lobby, 'if (pool.poolId === MENTOR_POOL_ID) { await this._openSupportExchange(); return; }');
+         assert.isFalse(lobby.includes('名將池或教官池'));
+     });
+     return suite;
+diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
+new file mode 100644
+index 0000000000..cfffd4758a
+--- /dev/null
++++ b/tests/SupportExchange.test.ts
+@@ -0,0 +1,240 @@
++// 教官兌換（1228-a）：資格＝POOL_SUPPORT 累計計數；每 200 抽換一張 SSR、可重複；重複卡傳承／學分；中斷不重複發、不吃資格。
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import type { ItemAuthority, StockTable } from '../assets/scripts/core/api/localserver/ItemCommands';
++import type { RewardAuthority } from '../assets/scripts/core/api/localserver/RewardCommands';
++import { createSupportCardHandler, SUPPORT_CARD_EFFECT_KIND } from '../assets/scripts/core/api/localserver/SupportCardEffect';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import {
++    exchangeSupportCard, loadSupportExchange, supportExchangeBundleId, supportExchangeCards, supportExchangeConfirm,
++    supportExchangeModel, supportExchangeProgress, settlePendingSupportExchange, SUPPORT_EXCHANGE_SPENT_KEY, SUPPORT_EXCHANGE_POOL,
++} from '../assets/scripts/core/gacha/SupportExchange';
++import { buildRewardPools } from '../assets/scripts/shared/reward/RewardRoster';
++import { supportCardItemMembers } from '../assets/scripts/core/gacha/SupportCardGachaView';
++import { generalArtCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
++import { supportExchangeLayout } from '../assets/scripts/ui/core/SupportExchangeLayout';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { REWARD_GRANT_LIMIT } from '../assets/scripts/shared/reward/RewardRules';
++import { DEFAULT_ITEM_CONFIG, type HolderRef } from '../assets/scripts/shared/item/ItemConfig';
++import { emptyItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
++import { emptyRewardMeta, type RewardMeta } from '../assets/scripts/shared/reward/RewardRules';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { normalizeSupportCards } from '../assets/scripts/shared/support/SupportCardConfig';
++import { DEFAULT_SUPPORT_RULES, ITEM_SUP_CREDIT, withSupportItems } from '../assets/scripts/shared/support/SupportRules';
++
++const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
++const cards = normalizeSupportCards(read('assets/resources/data/academy-support-cards.json'));
++const rules = DEFAULT_SUPPORT_RULES;
++const SIMA = 'SUP_SIMA_HUI';
++const ZHENG = 'SUP_ZHENG_XUAN';
++const SIMA_ITEM = 'ITEM_SUPCARD_SIMA_HUI';
++
++class MemoryItems implements ItemAuthority {
++    public stock: Record<string, number> = {};
++    public itemMeta: ItemMeta = emptyItemMeta();
++    public read(holder: HolderRef, container: string): StockTable | null {
++        return holder.kind === 'household' && container === 'main' ? { ...this.stock } : null;
++    }
++    public write(_holder: HolderRef, _container: string, next: StockTable): void { this.stock = { ...next }; }
++    public meta(): ItemMeta { return this.itemMeta; }
++    public setMeta(meta: ItemMeta): void { this.itemMeta = meta; }
++}
++
++class MemoryReward implements RewardAuthority {
++    public rewardMeta: RewardMeta = emptyRewardMeta();
++    public meta(): RewardMeta { return this.rewardMeta; }
++    public setMeta(meta: RewardMeta): void { this.rewardMeta = meta; }
++}
++
++function rig(pity: Record<string, number>) {
++    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
++    const items = new MemoryItems();
++    const reward = new MemoryReward();
++    reward.rewardMeta = { ...emptyRewardMeta(), pity };
++    bundle.setItemAuthority(items);
++    bundle.setItemConfig(withSupportItems(DEFAULT_ITEM_CONFIG, cards, rules));
++    bundle.setRewardAuthority(reward);
++    const base = normalizeRewardConfig(read('assets/resources/data/reward-config.json'));
++    const pools = buildRewardPools(read('assets/resources/data/gacha-reward-pools.json'), [], supportCardItemMembers(cards.cards));
++    bundle.setRewardConfig({ ...base, pools: [...base.pools, ...pools] });
++    bundle.registerRewardEffect(SUPPORT_CARD_EFFECT_KIND, createSupportCardHandler(() => ({ cards, rules })));
++    const load = () => loadSupportExchange(bundle.api, cards.cards);
++    return { api: bundle.api, items, reward, load };
++}
++
++/** 真的 GameSession＋存檔閘道（與遊戲同一條命令佇列） */
++function gameRig(storage: MemoryStorageAdapter) {
++    const store = new PlayerSaveService(storage);
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    bundle.setItemConfig(withSupportItems(DEFAULT_ITEM_CONFIG, cards, rules));
++    bundle.setRewardAuthority(session.rewardAuthority());
++    const base = normalizeRewardConfig(read('assets/resources/data/reward-config.json'));
++    const pools = buildRewardPools(read('assets/resources/data/gacha-reward-pools.json'), [], supportCardItemMembers(cards.cards));
++    // filler＝拿來塞滿發放紀錄的「別的領獎」
++    const filler = { ...base.bundles.find((b) => b.id === supportExchangeBundleId(SIMA))!, id: 'BUNDLE_TEST_FILLER', effects: [] };
++    bundle.setRewardConfig({ ...base, bundles: [...base.bundles, filler], pools: [...base.pools, ...pools] });
++    bundle.registerRewardEffect(SUPPORT_CARD_EFFECT_KIND, createSupportCardHandler(() => ({ cards, rules })));
++    return { session, bundle, store };
++}
++
++export function createSupportExchangeSuite(): TestSuite {
++    const suite = new TestSuite('SupportExchange (教官兌換 1228-a)');
++
++    suite.test('可換的是 7 張 SSR，每張都有一個兌換套件', () => {
++        const ssr = supportExchangeCards(cards.cards);
++        assert.equals(7, ssr.length);
++        const bundles = normalizeRewardConfig(read('assets/resources/data/reward-config.json')).bundles;
++        const ids = bundles.map((b) => b.id).filter((id) => id.startsWith('BUNDLE_SUPPORT_EXCHANGE_'));
++        assert.equals(ssr.map((c) => supportExchangeBundleId(c.cardId)).sort().join(), ids.sort().join());
++    });
++
++    suite.test('累計與還差幾次：換掉的抽數扣掉；沒有次數上限', () => {
++        assert.equals('199|1', `${supportExchangeProgress(199, 0, 200).available}|${supportExchangeProgress(199, 0, 200).need}`);
++        assert.equals(0, supportExchangeProgress(450, 1, 200).need);
++        assert.equals(250, supportExchangeProgress(450, 1, 200).available);
++        assert.equals(150, supportExchangeProgress(450, 2, 200).need);
++        assert.equals(0, supportExchangeProgress(10_000, 40, 200).need);
++    });
++
++    suite.test('資格不足：鈕停用寫「再抽 N 次」，兌換被拒、什麼都不動', async () => {
++        const { api, items, reward, load } = rig({ 'gacha.support.pulls': 150 });
++        const model = supportExchangeModel((await load())!);
++        assert.equals('150', model.total.args![0]);
++        assert.isTrue(model.cards.every((c) => !c.enabled && c.button.args![0] === '50'));
++        assert.equals(null, supportExchangeConfirm(rules, (await load())!, SIMA));
++        const out = await exchangeSupportCard(api, SIMA);
++        assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
++        assert.equals(0, Object.keys(items.stock).length);
++        assert.equals(undefined, reward.rewardMeta.pity['gacha.support.exchanged']);
++    });
++
++    suite.test('兌換：入冊、扣 200、可以再換；重複卡傳承 +1，確認窗先說', async () => {
++        const { api, items, reward, load } = rig({ 'gacha.support.pulls': 450 });
++        const first = supportExchangeConfirm(rules, (await load())!, SIMA)!;
++        assert.equals(1, first.lines.length);
++        assert.equals('450,250', first.lines[0].args!.join());
++        const one = await exchangeSupportCard(api, SIMA);
++        assert.isTrue(one.ok && one.note === null);
++        assert.equals(1, items.stock[SIMA_ITEM]);
++        const second = supportExchangeConfirm(rules, (await load())!, SIMA)!;
++        assert.equals('ui.support_exchange.dup_break', second.lines[0].key);
++        assert.equals('250,50', second.lines[1].args!.join());
++        const two = await exchangeSupportCard(api, SIMA);
++        assert.equals('傳承 +1', two.ok ? two.note : 'fail');
++        assert.equals(2, reward.rewardMeta.pity['gacha.support.exchanged']);
++        assert.equals(450, reward.rewardMeta.pity['gacha.support.pulls'], '累計抽數不改寫');
++        assert.equals(false, (await exchangeSupportCard(api, ZHENG)).ok);
++    });
++
++    suite.test('傳承已滿：改得學分，確認窗寫數量', async () => {
++        const { api, items, load } = rig({ 'gacha.support.pulls': 2000 });
++        for (let i = 0; i < 5; i++) assert.isTrue((await exchangeSupportCard(api, SIMA)).ok);
++        const ask = supportExchangeConfirm(rules, (await load())!, SIMA)!;
++        assert.equals('ui.support_exchange.dup_credit|60', `${ask.lines[0].key}|${ask.lines[0].args![0]}`);
++        const out = await exchangeSupportCard(api, SIMA);
++        assert.equals('學分 +60', out.ok ? out.note : 'fail');
++        assert.equals(60, items.stock[ITEM_SUP_CREDIT]);
++    });
++
++    suite.test('發了卡但扣資格前中斷：同一張重按只補扣；改選別張也只補扣，不會一次資格拿兩張', async () => {
++        for (const retry of [SIMA, ZHENG]) {
++            const { api, items, reward } = rig({ 'gacha.support.pulls': 200 });
++            await api.cmd('reward.claim', { bundleId: supportExchangeBundleId(SIMA), grantKey: 'support-exchange:1', source: { kind: 'shop', ref: 'support-exchange' } });
++            const out = await exchangeSupportCard(api, retry);
++            assert.equals('settled-previous', out.ok === false ? out.reason : 'ok', retry);
++            assert.equals(1, items.stock[SIMA_ITEM]);
++            assert.equals(undefined, items.stock['ITEM_SUPCARD_ZHENG_XUAN']);
++            assert.equals(1, reward.rewardMeta.pity['gacha.support.exchanged']);
++        }
++    });
++
++    suite.test('讀檔補扣：只補「卡已發、還沒扣」的那一筆，做過的不重扣', () => {
++        const pool = (read('assets/resources/data/gacha-reward-pools.json') as { pools: Array<{ id: string; tallies: Array<{ spentKey: string }> }> })
++            .pools.find((p) => p.id === SUPPORT_EXCHANGE_POOL)!;
++        assert.equals(SUPPORT_EXCHANGE_SPENT_KEY, pool.tallies[0].spentKey);
++        const grant = (key: string) => ({ key, kind: 'bundle' as const, refId: 'x', result: {} });
++        const pending = { ...emptyRewardMeta(), grants: [grant('support-exchange:1')] };
++        const once = settlePendingSupportExchange(pending);
++        assert.equals(1, once.pity[SUPPORT_EXCHANGE_SPENT_KEY]);
++        assert.isTrue(settlePendingSupportExchange(once) === once);
++        const clean = emptyRewardMeta();
++        assert.isTrue(settlePendingSupportExchange(clean) === clean);
++    });
++
++    suite.test('中斷 → 塞滿 200 筆其他領獎 → 回來：同一資格不會再發一張', async () => {
++        const storage = new MemoryStorageAdapter();
++        const first = gameRig(storage);
++        await first.session.save();
++        const meta = first.session.rewardAuthority().meta();
++        first.session.rewardAuthority().setMeta({ ...meta, pity: { 'gacha.support.pulls': 200 } });
++        // 只發了卡就關掉遊戲
++        await first.bundle.api.cmd('reward.claim', { bundleId: supportExchangeBundleId(SIMA), grantKey: 'support-exchange:1', source: { kind: 'shop', ref: 'support-exchange' } });
++        await first.session.save();
++
++        const back = gameRig(storage);
++        assert.isTrue(await back.session.load());
++        assert.equals(1, back.session.rewardAuthority().meta().pity[SUPPORT_EXCHANGE_SPENT_KEY], '讀檔當下就補扣');
++        for (let i = 0; i < REWARD_GRANT_LIMIT; i++) {
++            await back.bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_TEST_FILLER', grantKey: `filler:${i}`, source: { kind: 'shop', ref: 'filler' } });
++        }
++        assert.isFalse(back.session.rewardAuthority().meta().grants.some((g) => g.key === 'support-exchange:1'), '原紀錄已被擠掉');
++        const out = await exchangeSupportCard(back.bundle.api, SIMA);
++        assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
++        const count = await back.bundle.api.query<{ count: number }>('item.count', { itemId: SIMA_ITEM });
++        assert.equals(1, count.ok ? count.result.count : -1);
++        // 重複發卡會變成傳承 +1、張數仍是 1，所以傳承也要驗
++        const held = await back.bundle.api.query<{ limitBreak: number }>('item.instance', { itemId: SIMA_ITEM });
++        assert.equals(0, held.ok ? held.result.limitBreak : -1);
++    });
++
++    suite.test('7 張卡逐張查頭像檔：缺的只有待畫名單，其他都有圖', async () => {
++        const hasFile = (id: string): boolean => generalArtCandidates(id, 'avatar')
++            .some((p) => fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${p}.png`)));
++        const { load } = rig({});
++        const list = supportExchangeModel((await load())!).cards;
++        assert.equals(7, list.length);
++        const missing = list.filter((c) => !c.portraitId || !hasFile(c.portraitId)).map((c) => c.cardId);
++        // 司馬徽、鄭玄、孫武由總PM 另排畫，畫面先用名字首字；畫好接上後從這裡移除
++        assert.equals(['SUP_SIMA_HUI', 'SUP_SUN_WU', 'SUP_ZHENG_XUAN'].join(), missing.sort().join());
++        assert.equals('cai-yan', list.find((c) => c.cardId === 'SUP_CAI_WENJI')!.portraitId);
++        assert.isTrue(hasFile('cai-wenji'), 'cai_wenji 代號靠別名對到 cai_yan');
++    });
++
++    suite.test('版面：直版 2 欄、橫版 4 欄；卡不重疊、不出界，鈕高 ≥44，字 ≥14', () => {
++        for (const [w, h, land] of [[320, 560, false], [700, 220, true]] as const) {
++            const layout = supportExchangeLayout(w, h, 7, land);
++            assert.equals(land ? 4 : 2, layout.columns);
++            for (const c of layout.cards) {
++                assert.isTrue(c.box.x - c.box.w / 2 >= -w / 2 - 1e-6 && c.box.x + c.box.w / 2 <= w / 2 + 1e-6);
++                assert.isTrue(c.button.h >= 44);
++                assert.isTrue(c.art.y - c.art.h / 2 >= c.name.y + c.name.h / 2 && c.art.y + c.art.h / 2 <= c.box.h / 2, '圖不壓名字、不出卡');
++                assert.isTrue(c.cost.y - c.cost.h / 2 >= c.button.y + c.button.h / 2, '價格列不壓到鈕');
++            }
++            for (let i = layout.columns; i < 7; i++) {
++                const up = layout.cards[i - layout.columns].box;
++                assert.isTrue(up.y - up.h / 2 >= layout.cards[i].box.y + layout.cards[i].box.h / 2);
++            }
++            const last = layout.cards[6].box;
++            assert.isTrue(-(last.y - last.h / 2) <= layout.contentHeight + 1e-6);
++            assert.equals(24, layout.font.title);
++            assert.isTrue(layout.font.name >= 16 && layout.font.rarity >= 14 && layout.font.cost >= 16);
++        }
++    });
++
++    suite.test('資料層與版面層不引用 cc', () => {
++        for (const rel of ['assets/scripts/core/gacha/SupportExchange.ts', 'assets/scripts/ui/core/SupportExchangeLayout.ts']) {
++            assert.isFalse(/from ['"]cc['"]/.test(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')), rel);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/SupportPoolRoll.test.ts b/tests/SupportPoolRoll.test.ts
+index f85c9047bc..451819367b 100644
+--- a/tests/SupportPoolRoll.test.ts
++++ b/tests/SupportPoolRoll.test.ts
+@@ -278,9 +278,10 @@ export function createSupportPoolRollSuite(): TestSuite {
+         assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-12-26')), '公開版本號隨機率調整更新');
+         const rowOf = (title: string): string => rows.find((r) => r.title === title)!.detail;
+         assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
+-        assert.isTrue(rows.every((r) => !/兌換|舊抽數/.test(r.title + r.detail)), '兌換說明跟兌換頁一起上（12/26 分兩步）');
++        assert.equals('每累計 200 抽可換一張自選 SSR，可重複', rowOf('累計兌換'));
++        assert.contains(rowOf('舊抽數'), '本次改版前的不計');
+         const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
+-        assert.isTrue(other.every((r) => r.title !== '含保底機率'), '其他池不加這一列');
++        assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
+         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
+     });
+ 
