@@ -1,0 +1,94 @@
+From 7e0def7e10ead50128cad6e02f07549a7ad6927e Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:02:28 +0000
+Subject: [PATCH] =?UTF-8?q?feat(lobby):=20=E5=A4=A7=E5=BB=B3=E5=B7=A6?=
+ =?UTF-8?q?=E4=B8=8A=E4=B8=BB=E5=B0=87=E9=A0=AD=E5=83=8F=E9=BB=9E=E4=BA=86?=
+ =?UTF-8?q?=E6=9C=83=E8=AA=AA=E8=A9=B1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/core/AvatarTalkBubble.ts      |  5 +++++
+ assets/scripts/ui/core/LobbyHallScreenBinder.ts |  3 +++
+ tests/LeadReplacement.test.ts                   | 15 +++++++++++++++
+ 3 files changed, 23 insertions(+)
+
+diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
+index d2c0b5853..037d896ce 100644
+--- a/assets/scripts/ui/core/AvatarTalkBubble.ts
++++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
+@@ -144,6 +144,11 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
+     });
+ }
+ 
++/** 頭像上暫時沒有人（例如主將空缺）：點了不說話；之後再 bindAvatarTalk 即恢復 */
++export function unbindAvatarTalk(node: Node | null | undefined): void {
++    if (node && _boundIds.has(node)) _boundIds.set(node, '');
++}
++
+ /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
+ export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
+     // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index d29f09f53..404a480e5 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -16,6 +16,7 @@ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { withTapSfx } from './UiTapSfx';
+ import { loadGeneralAvatar } from './GeneralAvatarLoader';
++import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
+ import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+ import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+ import { HallBubbleState } from '../../core/systems/HallBubbleState';
+@@ -519,6 +520,7 @@ export class LobbyHallScreenBinder {
+         const sprite = circle ?? node?.getComponent(Sprite);
+         if (!sprite) return;
+         this._leadAvatarId = leadId;
++        bindAvatarTalk(sprite.node, leadId);
+         void loadGeneralAvatar(leadId).then((frame) => {
+             if (frame && leadId === this._leadAvatarId && sprite.isValid) {
+                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
+@@ -535,6 +537,7 @@ export class LobbyHallScreenBinder {
+             ? ensurePortraitAvatarSprite(this._screenRoot)
+             : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+         if (sprite) sprite.spriteFrame = null;
++        unbindAvatarTalk(sprite?.node);
+     }
+ 
+     /**
+diff --git a/tests/LeadReplacement.test.ts b/tests/LeadReplacement.test.ts
+index d7b08b6da..c09b29bae 100644
+--- a/tests/LeadReplacement.test.ts
++++ b/tests/LeadReplacement.test.ts
+@@ -1,3 +1,4 @@
++import { bindAvatarTalk, unbindAvatarTalk } from '../assets/scripts/ui/core/AvatarTalkBubble';
+ /**
+  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
+  */
+@@ -132,6 +133,20 @@ export function createLeadReplacementSuite(): TestSuite {
+         assert.isTrue(sprite.spriteFrame === null);
+     });
+ 
++    suite.test('主將頭像點了會說話；主將空缺時解除', () => {
++        const src = fs.readFileSync('assets/scripts/ui/core/LobbyHallScreenBinder.ts', 'utf8');
++        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _clearLeadAvatar('));
++        assert.isTrue(sync.includes('bindAvatarTalk(sprite.node, leadId);'));
++        const node = new Node('face');
++        bindAvatarTalk(node, 'g-1');
++        unbindAvatarTalk(node);
++        let asked = 0;
++        const original = ServiceLoader.getInstance;
++        ServiceLoader.getInstance = (() => { asked += 1; throw new Error('不該說話'); }) as never;
++        try { node.emit(Node.EventType.TOUCH_END); } finally { ServiceLoader.getInstance = original; }
++        assert.equals(0, asked);
++    });
++
+     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
+         const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+         assert.equals(2, lobby.split("tr('ui.lobby.lead.choose', '請選主將')").length - 1);
+-- 
+2.43.0
+
