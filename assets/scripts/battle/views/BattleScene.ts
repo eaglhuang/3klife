@@ -508,7 +508,7 @@ export class BattleScene extends Component {
           },
           enemyCommander: () => {
             const general = this.ctrl?.state.enemyGeneral;
-            return general ? { generalId: general.id, name: general.name } : null;
+            return general ? { generalId: general.id, name: general.name, hpRatio: general.maxHp > 0 ? general.currentHp / general.maxHp : 0 } : null;
           },
           ultimateHelp: () => {
             const general = this.ctrl?.state.playerGeneral;
