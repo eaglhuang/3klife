@@ -1,7 +1,7 @@
 /** 小互動 100 演出：手勢腳本、姿勢、認識判定、兩顆按鈕版面、繁中備援 */
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
-import { duo100Facts, duo100PoseAt, duo100Script, layoutDuo100Choice } from '../assets/scripts/ui/life/LifeDuo100Stage';
+import { duo100Facts, duo100FigureRect, duo100PoseAt, duo100Script, layoutDuo100Choice } from '../assets/scripts/ui/life/LifeDuo100Stage';
 import { compileActs, type ActData } from '../assets/scripts/ui/life/LifeStreetAct';
 import { LIFE_DUO100_ZH } from '../assets/scripts/ui/life/cocos/LifeDuo100Zh';
 
@@ -56,6 +56,13 @@ export function createLifeDuo100StageSuite(): TestSuite {
             const block = { x: -w / 2, y: p.y, w, h: 20 };
             layoutDuo100Choice(w, h, 14, [block]).buttons.forEach((r) => assert.isFalse(r.y < block.y + block.h && block.y < r.y + r.h));
         });
+    });
+
+    suite.test('橫拿有左半立繪框且不壓旁白與按鈕；直拿沒有', () => {
+        const lay = layoutDuo100Choice(844, 390, 14);
+        const r = duo100FigureRect(844, 390, lay.caption)!;
+        assert.isTrue(r.x >= -422 && r.x + r.w <= 0 && r.y >= lay.caption.y + lay.caption.h && r.y + r.h <= 195);
+        assert.isTrue(duo100FigureRect(390, 844, layoutDuo100Choice(390, 844, 14).caption) === null);
     });
 
     suite.test('繁中備援與翻譯請求一致', () => {

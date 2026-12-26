@@ -6459,7 +6459,7 @@ export class LifeProtoScene extends Component {
         removeLifeHeadBubble(left.id);
         removeLifeHeadBubble(right.id);
         const player = new LifeDuo100Player({
-            a, b, facingA: 1, script, item: pick.item,
+            a, b, facingA: 1, script, item: pick.item, figureId: this.realIdOfActor(left.id),
             reduceMotion: loadReduceMotionPref(), panel: () => this.miniPanelHost(),
         });
         this.mini = { player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, duo: true, ambient: { pool: null, ids: [left.id, right.id], habit: true } };
