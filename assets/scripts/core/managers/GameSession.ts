@@ -5393,7 +5393,11 @@ export class GameSession implements AcademyRecordPort {
             }
         }
         this._roster.replaceAll(normalizeRosterRoles(initialRoster));
-        if (!await this.setLeadGeneral(coreId)) throw new Error('[GameSession] 無法設定初始核心主將');
+        if (!this.checkDeployable(coreId).eligible) throw new Error('[GameSession] 無法設定初始核心主將');
+        this._leadGeneralId = coreId;
+        // 1227-c：自動存檔照發但不等（本機儲存卡住時開局要能走完）；開局呼叫端接著會再存一次並處理失敗
+        if (this._autoSave && this._save) void this.save().catch(() => undefined);
+        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, coreId);
         this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
     }
 

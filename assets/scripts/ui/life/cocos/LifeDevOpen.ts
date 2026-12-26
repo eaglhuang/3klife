@@ -25,7 +25,7 @@ import { installBigImageProbe } from '../../../core/bigimage/BigImageProbe';
 const LAYER_NODE = 'LifeProtoLayer';
 const WAIT_SECONDS = 10;
 /** 日報、季報、提示類節點：帶旗標時每幀壓掉 */
-const QUIET_NAME = /Report|^Daily|Season(Event|Chronicle|Pass)Host|Ami[A-Z_]|^Ami|Guide|Tip|Hint|Toast|Bubble|OpeningLetter|OfferPopup/;
+const QUIET_NAME = /Report|^Daily|Season(Event|Chronicle|Pass)Host|Ami[A-Z_]|^Ami|Guide|Tip|Hint|Toast|Bubble|openingLetter|OfferPopup/;
 /** 不能被壓掉的節點（我們自己要開的面板、入口鈕） */
 const KEEP_NAME = /^(LifeSkillPractice|LifeProtoEntryButton|LifeProtoLayer)/;
 
