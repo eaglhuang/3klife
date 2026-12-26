@@ -1,0 +1,331 @@
+diff --git a/assets/scripts/ui/core/DestinyOpeningController.ts b/assets/scripts/ui/core/DestinyOpeningController.ts
+index 179d7e3dff..8b91faf716 100644
+--- a/assets/scripts/ui/core/DestinyOpeningController.ts
++++ b/assets/scripts/ui/core/DestinyOpeningController.ts
+@@ -126,6 +126,13 @@ export interface DestinyOpeningDeps {
+      * 開局出身禮物要放這裡：放在選出身那一步會被 startNewGame 洗掉。失敗只通知畫面，不影響開局。
+      */
+     onNewGame?: (coreId: StarterGeneralId) => Promise<void> | void;
++    /** onNewGame 超過等待上限才結束（成功或失敗）時呼叫：開局存檔可能拍在入帳前，要再存一次（1227-c） */
++    onGiftLate?: () => void;
++    /**
++     * rollRound 超過 rollWaitMs 時顯示重試提示，玩家按下才 resolve；之後續等同一筆，不另抽。
++     * 不可改本機抽：排隊中的 reward.roll 之後照樣執行（1227-c）。
++     */
++    askRollRetry?: () => Promise<void>;
+     /** 鎖定並開局後呼叫，通常是存檔。 */
+     onStarted: (coreId: StarterGeneralId) => Promise<void> | void;
+     /** 開局或存檔失敗時通知畫面（顯示給玩家），訊息已含原因；沒提供時只寫進 message。 */
+@@ -142,6 +149,8 @@ export class DestinyOpeningController {
+     private _youthId: string | null = null;
+     /** 新局已開但存檔失敗：不退回宿命池，重按確定只重試存檔 */
+     private _saveFailed = false;
++    /** 進行中的 API 抽取：同時多次呼叫共用，不重送命令 */
++    private _round: Promise<readonly string[] | null> | null = null;
+ 
+     constructor(private readonly _deps: DestinyOpeningDeps) {}
+ 
+@@ -185,10 +194,7 @@ export class DestinyOpeningController {
+     public async rollAsync(): Promise<boolean> {
+         if (this._busy) return false;
+         const rules = this._rules();
+-        // API 命令排隊執行：前面的存檔卡住時這裡也不會回，逾時改用本機抽法
+-        const ids = this._deps.rollRound
+-            ? await within(this._deps.rollRound(), SAVE_TIMING.rollWaitMs, null, () => undefined).catch(() => null)
+-            : null;
++        const ids = this._deps.rollRound ? await this._fetchRound() : null;
+         if (ids && ids.length === rules.pickCount && new Set(ids).size === ids.length
+             && ids.filter(isDestinyStar).length === Math.min(rules.guaranteedCount, rules.guaranteedIds.length)) {
+             return this._apply(rollDestinyGacha(this._state, ids, { ...rules, firstPickOnly: true }, this._deps.random));
+@@ -196,6 +202,21 @@ export class DestinyOpeningController {
+         return this.roll();
+     }
+ 
++    /** API 命令排隊執行、首次還要載獎池，可能很慢：逾時出重試提示續等同一筆；明確失敗才回 null（改本機抽） */
++    private _fetchRound(): Promise<readonly string[] | null> {
++        this._round ??= (async () => {
++            const task = new Promise<readonly string[] | null>(done => done(this._deps.rollRound!())).catch(() => null);
++            const late = Symbol('late');
++            for (;;) {
++                const ids = await within<readonly string[] | null | symbol>(task, SAVE_TIMING.rollWaitMs, late, () => undefined);
++                if (typeof ids !== 'symbol') return ids;
++                if (!this._deps.askRollRetry) return task;
++                await this._deps.askRollRetry();
++            }
++        })().finally(() => { this._round = null; });
++        return this._round;
++    }
++
+     /** 重轉（非同步版）：免費、不限次數 */
+     public async rerollAsync(): Promise<boolean> {
+         if (this._busy || this._state.phase !== 'rolled') return false;
+@@ -237,7 +258,11 @@ export class DestinyOpeningController {
+             if (this._deps.onNewGame) {
+                 const giftFailed = (error: unknown): void => this._reportError('開局禮物發放失敗', error);
+                 try {
+-                    await within(Promise.resolve(this._deps.onNewGame(coreId)), SAVE_TIMING.waitMs, undefined, giftFailed);
++                    const gift = Promise.resolve(this._deps.onNewGame(coreId));
++                    if (!await within(gift.then(() => true), SAVE_TIMING.waitMs, false, giftFailed)) {
++                        const settled = (): void => this._deps.onGiftLate?.();
++                        void gift.then(settled, settled);
++                    }
+                 } catch (error) { giftFailed(error); }
+             }
+             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 0430c38ad6..f6472df6d5 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -50,6 +50,8 @@ export interface LobbyOpeningPanelPorts {
+     pickStarterYouth?: (options: readonly StarterYouthOption[]) => Promise<string>;
+     /** 宿命池抽一輪走共通 API（reward.roll，draw.slots）：回傳十位武將 id；未提供或回 null 時用本機抽法 */
+     rollDestinyRound?: () => Promise<readonly string[] | null>;
++    /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
++    askDestinyRollRetry?: () => Promise<void>;
+     /** 確定開局後收掉宿命池畫面 */
+     closeDestinyPool?: () => void;
+     /**
+@@ -72,7 +74,7 @@ export interface LobbyOpeningPanelPorts {
+ }
+ 
+ /** 背景重試用完仍沒存到時的提示（鍵見 i18n-requests/save-retry-1227c.json） */
+-function saveRetryFailedText(): string {
++export function saveRetryFailedText(): string {
+     try { return services().i18n.tr('ui.save.retry_failed', SAVE_RETRY_FAILED_ZH); } catch { return SAVE_RETRY_FAILED_ZH; }
+ }
+ const SAVE_RETRY_FAILED_ZH = '存檔沒有成功，之後自動存檔時會再試一次';
+@@ -247,6 +249,15 @@ export class LobbyOpeningPanels {
+             onError: message => this._ports.showToast?.(message),
+             // 出身禮物：選出身那步只記 id，新局開好（被 startNewGame 洗過）之後才發，且每次開新局只發一次
+             onNewGame: () => grantPlayerOriginGift(session.playerOriginId),
++            // 禮物慢回：只再存檔、不重發
++            onGiftLate: () => {
++                if (!session.hasSaveService) return;
++                void saveOrMoveOn(() => session.save(), error => {
++                    this._ports.warn('[LobbyScene] 開局禮物入帳後存檔重試仍失敗', error);
++                    this._ports.showToast?.(saveRetryFailedText());
++                }, true);
++            },
++            askRollRetry: this._ports.askDestinyRollRetry ? () => this._ports.askDestinyRollRetry!() : undefined,
+             onStarted: async () => {
+                 // 期限內失敗照舊（提示、按確定重試）；卡住就往下，背景重試每次存當下進度
+                 if (session.hasSaveService) {
+diff --git a/assets/scripts/ui/coreux/OriginRegionOpening.ts b/assets/scripts/ui/coreux/OriginRegionOpening.ts
+index 47e9c6f03a..c34fa4d9cf 100644
+--- a/assets/scripts/ui/coreux/OriginRegionOpening.ts
++++ b/assets/scripts/ui/coreux/OriginRegionOpening.ts
+@@ -9,6 +9,7 @@
+ import type { Node } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { saveOrMoveOn } from '../core/DestinyOpeningController';
++import { saveRetryFailedText } from '../core/LobbyOpeningPanels';
+ import { OriginPickPage } from './OriginPickPage';
+ 
+ /** 這個存檔是否還沒選過出身（新局，或舊檔開場尚未播完）；已選過的不再問 */
+@@ -16,15 +17,17 @@ export function needsOriginPick(playerOriginId: string | null | undefined): bool
+     return !playerOriginId;
+ }
+ 
+-export function openOriginRegionPick(parent: Node, done: () => void): OriginPickPage {
++export function openOriginRegionPick(parent: Node, done: () => void, notify: (message: string) => void): OriginPickPage {
+     const session = services().session;
+     const page = new OriginPickPage(parent, (result) => {
+         session.setPlayerOriginId(result.playerOriginId);
+         session.setPlayerSeatId(result.seatId);
+         // 只記出身與根據地；禮物等新局開好才發（DestinyOpeningController.onNewGame），否則會被 startNewGame 洗掉
+         // 存檔卡住也往下（1227-c）；失敗或逾時在背景重試，出身與根據地仍在記憶體，之後任何一次存檔都會帶上
+-        void saveOrMoveOn(() => session.save(), error => console.warn('[OriginRegionOpening] 出身存檔重試仍失敗', error), true)
+-            .then(done);
++        void saveOrMoveOn(() => session.save(), error => {
++            console.warn('[OriginRegionOpening] 出身存檔重試仍失敗', error);
++            notify(saveRetryFailedText());
++        }, true).then(done);
+     }, (key, ...args) => { try { return services().i18n.t(key, ...args); } catch { return key; } });
+     page.open();
+     page.node.setSiblingIndex(parent.children.length - 1);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 41277ae7d9..2de9ef9329 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -115,6 +115,7 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
+ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
+ import { BattleTactic } from '../../core/config/Constants';
+ import { GeneralListComposite } from '../components/GeneralListComposite';
++import { confirmModalNodeName } from '../components/ConfirmModalLogic';
+ import { showConfirmModal } from '../components/ConfirmModal';
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { installSavePausedHint } from '../components/SavePausedHint';
+@@ -1675,6 +1676,19 @@ export class LobbyScene extends Component {
+         });
+     }
+ 
++    /** 抽宿命池太久：沿用讀檔逾時的重試視窗字，按「重試」才續等 */
++    private _askDestinyRollRetry(): Promise<void> {
++        return new Promise<void>((resolve) => {
++            showConfirmModal(this.node, {
++                touch: true,
++                key: 'lobby.destiny-roll-retry',
++                title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
++                body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
++                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve() }],
++            });
++        });
++    }
++
+     private _saveLoadFailures = 0;
+ 
+     /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
+@@ -4361,6 +4375,7 @@ export class LobbyScene extends Component {
+                 advanceOpening: event => { this._advanceOpening(event); },
+                 rollDestinyRound: () => this._rollDestinyRound(),
+                 presentDestinyPool: (view, actions) => this._presentDestinyPool(view, actions),
++                askDestinyRollRetry: () => this._askDestinyRollRetry(),
+                 closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
+                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
+                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
+@@ -5678,6 +5693,9 @@ export class LobbyScene extends Component {
+         for (const node of nodes) {
+             if (node?.active) this._bringNodeToFront(node);
+         }
++        // 抽宿命池的重試視窗要蓋在開場畫面上，否則按不到
++        const retry = this.node.getChildByName?.(confirmModalNodeName('lobby.destiny-roll-retry'));
++        if (retry) this._bringNodeToFront(retry);
+     }
+ 
+     /**
+@@ -5861,7 +5879,7 @@ export class LobbyScene extends Component {
+                 this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
+                     this._originPick = null;
+                     show();
+-                });
++                }, message => this._showToast(message));
+             };
+             if (resumed && needsOriginPick(services().session.playerOriginId)) pick();
+             else if (this._openingPanels) this._openingPanels.openLetterThen(pick);
+diff --git a/tests/LetterStuck1227c.test.ts b/tests/LetterStuck1227c.test.ts
+index d8ff4efaef..09367ec04f 100644
+--- a/tests/LetterStuck1227c.test.ts
++++ b/tests/LetterStuck1227c.test.ts
+@@ -6,8 +6,10 @@ import { BlockInputEvents, Node, UITransform } from 'cc';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+-import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { ServiceLoader, services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { UxPage } from '../assets/scripts/ui/coreux/UxPage';
++import { giftForPlayerOrigin } from '../assets/scripts/core/systems/PlayerOriginPick';
++import { isDestinyStar } from '../assets/scripts/core/systems/DestinyPool';
+ import { openOriginRegionPick } from '../assets/scripts/ui/coreux/OriginRegionOpening';
+ import { DestinyOpeningController, SAVE_TIMING, saveOrMoveOn } from '../assets/scripts/ui/core/DestinyOpeningController';
+ import { LobbyOpeningPanels, type LobbyOpeningPanelPorts } from '../assets/scripts/ui/core/LobbyOpeningPanels';
+@@ -200,7 +202,7 @@ export function createLetterStuck1227cSuite(): TestSuite {
+             UxPage.prototype.render = () => undefined;
+             const scene = new Node('Canvas');
+             let done = 0;
+-            const page = openOriginRegionPick(scene, () => { done++; });
++            const page = openOriginRegionPick(scene, () => { done++; }, () => undefined);
+             page.act('next'); page.act('next');
+             await sleep(80);
+             assert.equals(1, done);
+@@ -237,7 +239,85 @@ export function createLetterStuck1227cSuite(): TestSuite {
+         assert.equals(1, gaveUp);
+     }));
+ 
+-    suite.test('存檔卡住把 API 佇列堵住：抽宿命池改本機抽、開局禮物不等', () => quick(async () => {
++    suite.test('選出身：存檔一直失敗，給玩家看得到的提示', () => quick(async () => {
++        const session = makeSession(() => Promise.reject(new Error('quota')));
++        await withTree(() => withServices(session, async () => {
++            (require('cc') as { Widget: { prototype: Loose } }).Widget.prototype.updateAlignment = () => undefined;
++            const render = UxPage.prototype.render;
++            UxPage.prototype.render = () => undefined;
++            const toasts: string[] = [];
++            const scene = new Node('Canvas');
++            const page = openOriginRegionPick(scene, () => undefined, message => { toasts.push(message); });
++            page.act('next'); page.act('next');
++            await sleep(80);
++            scene.destroy();
++            UxPage.prototype.render = render;
++            assert.equals('存檔沒有成功，之後自動存檔時會再試一次', toasts.join());
++        }));
++    }));
++
++    suite.test('開局禮物超過上限才入帳：入帳後再存一次，最終存檔含禮物且只發一次', () => quick(async () => {
++        const loader = services();
++        loader.initialize();
++        let stored: { silver: number } = { silver: -1 };
++        let grants = 0;
++        const session = makeSession();
++        session.setSaveService({
++            save: async () => { stored = { silver: grants }; }, load: async () => null, lastLoadRecoveredFromBackup: () => false,
++        });
++        session.setPlayerOriginId('gentry');
++        const api = loader.api;
++        const cmd = api.cmd;
++        api.cmd = (async () => { await sleep(40); grants++; return { ok: true }; }) as never;
++        try {
++            const f = fixture(true, true, session);
++            await f.panels.mountDestiny();
++            f.panels.openDestiny();
++            await flush();
++            f.click('DestinyOpeningHost', 'btnDestinyConfirm');
++            await sleep(30); await flush();
++            assert.isTrue(f.events.includes('destiny-locked'), '不等禮物');
++            await sleep(250); await flush();
++            const expected = giftForPlayerOrigin('gentry')!;
++            const calls = (expected.silver > 0 ? 1 : 0) + expected.items.length + (expected.grain > 0 ? 1 : 0);
++            assert.equals(calls, grants, '每項禮物只發一次');
++            assert.equals(calls, stored.silver, '最後一次存檔在禮物全部入帳之後');
++        } finally { api.cmd = cmd; }
++    }));
++
++    suite.test('抽宿命池太久：不改本機抽、出重試提示，按了續等同一筆（不重送命令）', () => quick(async () => {
++        const session = makeSession();
++        const read = (file: string): any => JSON.parse(readFileSync(join(__dirname, '../assets/resources/data', file), 'utf8'));
++        const generals = read('generals.json');
++        let calls = 0;
++        let deliver: (ids: string[] | null) => void = () => undefined;
++        const prompts: Array<() => void> = [];
++        const c = new DestinyOpeningController({
++            config: () => read('gacha-config.json').find((p: { poolId: string }) => p.poolId === 'destiny-pool'),
++            generals: () => generals, session, random: () => 0.3, seed: () => 1,
++            rollRound: () => { calls++; return new Promise<string[] | null>(r => { deliver = r; }); },
++            askRollRetry: () => new Promise<void>(r => { prompts.push(r); }),
++            onStarted: () => undefined,
++        });
++        let done = false;
++        void c.rollAsync().then(ok => { done = ok; });
++        await sleep(60);
++        assert.equals(1, prompts.length);
++        assert.equals(0, c.getView().rolledIds.length, '沒有改本機抽');
++        prompts[0]();
++        await sleep(60);
++        assert.equals(2, prompts.length, '再逾時再提示');
++        const filler = generals.filter((g: { id: string; gender?: string }) => g.gender !== '女' && !isDestinyStar(g.id)).slice(-9).map((g: { id: string }) => g.id);
++        const ids = ['sun-ce', ...filler];
++        deliver(ids);
++        prompts[1]();
++        await sleep(30);
++        assert.isTrue(done);
++        assert.equals(1, calls);
++        assert.equals([...ids].sort().join(), [...c.getView().rolledIds].sort().join());
++    }));
++
++    suite.test('存檔卡住把 API 佇列堵住：開局禮物不等', () => quick(async () => {
+         const session = makeSession();
+         const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8'));
+         const pools = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/gacha-config.json'), 'utf8'));
+@@ -245,12 +325,9 @@ export function createLetterStuck1227cSuite(): TestSuite {
+         const c = new DestinyOpeningController({
+             config: () => pools.find((p: { poolId: string }) => p.poolId === 'destiny-pool'),
+             generals: () => generals, session, random: () => 0.3, seed: () => 1,
+-            rollRound: never, onNewGame: never, onStarted: () => { started++; },
++            onNewGame: never, onStarted: () => { started++; },
+         });
+-        let rolled = false;
+-        void c.rollAsync().then(ok => { rolled = ok; });
+-        await sleep(60);
+-        assert.isTrue(rolled);
++        assert.isTrue(await c.rollAsync());
+         void c.confirm();
+         await sleep(60);
+         assert.equals(1, started);
