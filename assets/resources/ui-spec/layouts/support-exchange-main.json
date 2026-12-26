@@ -1,7 +1,7 @@
 {
   "id": "support-exchange-main",
   "version": 1,
-  "canvas": { "fitWidth": true, "fitHeight": true, "safeArea": true, "safeAreaConstrained": true, "designWidth": 1080, "designHeight": 1920 },
+  "canvas": { "fitWidth": true, "fitHeight": true, "safeArea": true, "safeAreaConstrained": true, "designWidth": 1920, "designHeight": 1080 },
   "root": { "type": "container", "name": "SupportExchangeRoot", "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }, "children": [] },
   "metrics": {
     "gap": 8,

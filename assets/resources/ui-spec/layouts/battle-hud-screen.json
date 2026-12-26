@@ -96,16 +96,6 @@
                         "text": "第 7 回合",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_4",
                         "textKey": "auto.battle-hud-screen.battle-hud-screen-div-4"
-                      },
-                      {
-                        "type": "label",
-                        "name": "BattleHudScreen_div_5",
-                        "width": 232,
-                        "height": 15,
-                        "text": "BATTLE TURN · PLAYER PHASE",
-                        "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_5",
-                        "textKey": "auto.battle-hud-screen.battle-hud-screen-div-5",
-                        "active": false
                       }
                     ]
                   }
@@ -154,33 +144,6 @@
                   "spacingX": 10
                 },
                 "children": [
-                  {
-                    "type": "label",
-                    "name": "BattleHudScreen_div_10",
-                    "width": 48,
-                    "height": 48,
-                    "layout": {
-                      "type": "grid",
-                      "cellHeight": 48
-                    },
-                    "text": "×2",
-                    "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_10",
-                    "textKey": "auto.battle-hud-screen.battle-hud-screen-div-10",
-                    "active": false
-                  },
-                  {
-                    "type": "label",
-                    "name": "BattleHudScreen_div_11",
-                    "width": 48,
-                    "height": 48,
-                    "layout": {
-                      "type": "grid",
-                      "cellHeight": 48
-                    },
-                    "text": "自",
-                    "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_11",
-                    "active": false
-                  },
                   {
                     "type": "label",
                     "name": "BattleHudScreen_div_12",
