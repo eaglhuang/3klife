@@ -15,6 +15,9 @@ import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 
 export const LIFE_HEAD_BUBBLE_SEC = 2.5;
 
+/** 可選排版限制：maxLines 行數上限（超出加…）；maxWidthFrac 最寬占畫面寬的比例 */
+export interface BubbleOpts { maxLines?: number; maxWidthFrac?: number }
+
 const BUBBLE_NODE_NAME = 'LifeHeadBubble';
 const FILL = hexToColor('FFF8E7');
 const EDGE = hexToColor('C8B48A');
@@ -156,14 +159,19 @@ export function removeLifeHeadBubble(key: string): void {
  */
 export function showLifeHeadBubble(
     anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
-    seconds = LIFE_HEAD_BUBBLE_SEC,
+    seconds = LIFE_HEAD_BUBBLE_SEC, opts?: BubbleOpts,
 ): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
 
     const font = Math.max(FONT_SIZE, viewProvider?.().font ?? FONT_SIZE);
     const iconW = emote ? Math.round(font * 1.6) : 0;
-    const lay = layoutBubble(text, font, PAD_X, MIN_W, bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2)) - iconW);
+    let maxW = bubbleMaxWidth(Math.max(MAX_W, font * 9 + PAD_X * 2));
+    if (opts?.maxWidthFrac) {
+        const v: ScaledView = viewProvider?.() ?? NO_LIMIT;
+        maxW = Math.min(maxW, (v.r - v.l) * opts.maxWidthFrac * (v.zoom ?? 1));
+    }
+    const lay = layoutBubble(text, font, PAD_X, MIN_W, maxW - iconW, opts?.maxLines);
     const w = lay.w + iconW;
     const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE);
 

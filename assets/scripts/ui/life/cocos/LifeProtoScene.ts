@@ -118,7 +118,7 @@ import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
-import { anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -6304,7 +6304,7 @@ export class LifeProtoScene extends Component {
             this.chatHop[a.id] = 0.6;
             if (text && text !== key) {
                 const emote = (['music', 'question', 'exclaim'] as const)[e.turn % 3];
-                showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4, emote, () => this.peekStreetChat(e.speakerId, e.listenerId));
+                showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4, emote, () => this.peekStreetChat(e.speakerId, e.listenerId), LIFE_HEAD_BUBBLE_SEC, { maxLines: 2, maxWidthFrac: 0.45 });
             }
         } else if (e.kind === 'bye') {
             // 道別：不說台詞，兩人點點頭、冒個開心的符號
