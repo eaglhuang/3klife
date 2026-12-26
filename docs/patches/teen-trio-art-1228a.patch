@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/core/systems/GeneralArtPaths.ts b/assets/scripts/core/systems/GeneralArtPaths.ts
+index cacc53f0e..95f215a46 100644
+--- a/assets/scripts/core/systems/GeneralArtPaths.ts
++++ b/assets/scripts/core/systems/GeneralArtPaths.ts
+@@ -83,6 +83,18 @@ function fill(template: string, generalId: string): string {
+     return template.replace(/\{file\}/g, generalId.replace(/-/g, '_')).replace(/\{id\}/g, generalId);
+ }
+ 
++const YOUTH_ART_SUFFIX = '-young';
++
++/** 少年版立繪的美術 id（1228-a）：同一套路徑規則，檔名多 _young；名冊與存檔仍用原 id */
++export function youthArtId(idOrPortraitKey: string): string {
++    return `${generalIdFromKey(idOrPortraitKey)}${YOUTH_ART_SUFFIX}`;
++}
++
++/** 美術 id → 武將 id（查名字、性別用） */
++export function artOwnerId(artId: string): string {
++    return artId.endsWith(YOUTH_ART_SUFFIX) ? artId.slice(0, -YOUTH_ART_SUFFIX.length) : artId;
++}
++
+ /** 立繪候選路徑（依序嘗試）。可傳武將 id 或 portraitKey。 */
+ export function portraitCandidates(idOrPortraitKey: string): string[] {
+     const id = generalIdFromKey(idOrPortraitKey);
+diff --git a/assets/scripts/ui/core/GeneralAvatarLoader.ts b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+index e872ec8b1..666fb9d02 100644
+--- a/assets/scripts/ui/core/GeneralAvatarLoader.ts
++++ b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+@@ -8,6 +8,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+ import {
+     GENERAL_ART_PATHS_JSON,
++    artOwnerId,
+     avatarCandidates,
+     avatarPlaceholderPath,
+     bustCandidates,
+@@ -48,7 +49,8 @@ function indexRows(): Promise<Map<string, { name?: string; gender?: string }>> {
+ }
+ 
+ /** 未知頭像要分男女：名將查索引；後代不在索引裡，改查名冊與血統圖。 */
+-function genderOf(id: string): Promise<string | undefined> {
++function genderOf(artId: string): Promise<string | undefined> {
++    const id = artOwnerId(artId);
+     return indexRows().then((m) => firstKnownGender([
+         () => m.get(id)?.gender,
+         () => services().session.roster.find((general) => general.id === id)?.gender,
+@@ -65,7 +67,8 @@ export async function generalIdByName(name: string): Promise<string | undefined>
+ }
+ 
+ /** 武將原名（繁中；四語譯名由畫面層查 life.find.name）。查不到回 undefined。 */
+-export async function generalRawNameOf(id: string): Promise<string | undefined> {
++export async function generalRawNameOf(artId: string): Promise<string | undefined> {
++    const id = artOwnerId(artId);
+     const rows = await indexRows();
+     try {
+         return rows.get(id)?.name
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a21a8d39f..895a169ce 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -530,6 +530,7 @@ import { characterJournalPeekText } from '../core/CharacterJournalPeek';
+ import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
+ import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
+ import { lineageTreeViewModelFor } from '../components/lineage/LineagePagesView';
++import { youthArtId } from '../../core/systems/GeneralArtPaths';
+ import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
+ import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
+ import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
+@@ -4419,7 +4420,8 @@ export class LobbyScene extends Component {
+             const button = host.binder?.getNode(`btnYouthPick${i}`);
+             if (button) {
+                 button.active = !!option;
+-                if (option) showPopupSpeaker(button, `${YOUTH_ROW_SPEAKER_SLOT}${i}`, { generalId: option.id, line: '' }, YOUTH_ROW_SPEAKER_PLACEMENT);
++                // 少年版立繪是另一組圖；還沒放圖時共用讀取器自己退到暫代像
++                if (option) showPopupSpeaker(button, `${YOUTH_ROW_SPEAKER_SLOT}${i}`, { generalId: youthArtId(option.id), line: '' }, YOUTH_ROW_SPEAKER_PLACEMENT);
+             }
+         });
+         host.binder?.setTexts(texts);
+diff --git a/tests/YouthArt.test.ts b/tests/YouthArt.test.ts
+new file mode 100644
+index 000000000..8e5d3ad99
+--- /dev/null
++++ b/tests/YouthArt.test.ts
+@@ -0,0 +1,28 @@
++// 少年三人組立繪（1228-a）：另一組美術 id，路徑樣板與成年版共用
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { artOwnerId, avatarCandidates, bustCandidates, portraitCandidates, youthArtId } from '../assets/scripts/core/systems/GeneralArtPaths';
++import { DEFAULT_STARTER_YOUTH_CONFIG } from '../assets/scripts/core/services/StarterYouthService';
++
++export function createYouthArtSuite(): TestSuite {
++    const suite = new TestSuite('YouthArt');
++
++    suite.test('少年版路徑是 {檔名}_young，與成年版分開；查名字性別時還原成原 id', () => {
++        for (const { id } of DEFAULT_STARTER_YOUTH_CONFIG.candidates) {
++            const file = `${id.replace(/-/g, '_')}_young`;
++            assert.equals(`sprites/generals/${file}_portrait`, portraitCandidates(youthArtId(id))[0]);
++            assert.equals(`sprites/generals/bust/${file}_bust`, bustCandidates(youthArtId(id))[0]);
++            assert.equals(`sprites/generals/avatars/${file}_avatar`, avatarCandidates(youthArtId(id))[0]);
++            assert.equals(id, artOwnerId(youthArtId(id)));
++            assert.equals(id, artOwnerId(id));
++        }
++    });
++
++    suite.test('開場三選一的頭像用少年版', () => {
++        const lobby = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.isTrue(lobby.includes('generalId: youthArtId(option.id)'));
++    });
++
++    return suite;
++}
