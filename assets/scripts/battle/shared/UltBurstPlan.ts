@@ -9,11 +9,14 @@ export interface UltBurstPlan {
   count: number;
   /** 每組是同一目標的任務索引，組內依序、組間同時 */
   groups: number[][];
+  /** 被打到的小兵（受傷；打向敵方的奧義連只上狀態的也算），呼叫端再濾掉我方 */
+  units: string[];
 }
 
-export function planUltBurst(labels: ReadonlyArray<string>): UltBurstPlan {
+export function planUltBurst(labels: ReadonlyArray<string>, hostile = false): UltBurstPlan {
   const byTarget = new Map<string, number[]>();
   const groups: number[][] = [];
+  const units: string[] = [];
   let count = 0;
   let damaged = false;
   for (let i = 0; i < labels.length; i++) {
@@ -27,8 +30,10 @@ export function planUltBurst(labels: ReadonlyArray<string>): UltBurstPlan {
       groups.push(group);
     }
     group.push(i);
-    damaged = damaged || m[1] === 'unit-damage' || m[1] === 'general-damage';
+    const hit = m[1] === 'unit-damage' || m[1] === 'general-damage' || (hostile && m[1] === 'status-apply');
+    if (hit && m[1] !== 'general-damage' && units.indexOf(m[2]) < 0) units.push(m[2]);
+    damaged = damaged || hit;
     count++;
   }
-  return damaged ? { count, groups } : { count: 0, groups: [] };
+  return damaged ? { count, groups, units } : { count: 0, groups: [], units: [] };
 }
