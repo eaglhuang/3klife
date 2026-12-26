@@ -1,0 +1,9 @@
+diff --git a/assets/scripts/ui/outing/OutingFlow.ts b/assets/scripts/ui/outing/OutingFlow.ts
+index 778a24fb6..465c30f85 100644
+--- a/assets/scripts/ui/outing/OutingFlow.ts
++++ b/assets/scripts/ui/outing/OutingFlow.ts
+@@ -9,3 +9,3 @@
+ import { JsonAsset, Node, UITransform, resources } from 'cc';
+-import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
++import { OutingCardPool } from '../../core/outing/OutingCardPool';
+ import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
