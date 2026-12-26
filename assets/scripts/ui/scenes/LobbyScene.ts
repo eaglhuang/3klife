@@ -8936,6 +8936,8 @@ export class LobbyScene extends Component {
     /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
     private _reopenUnwatchedCeremony(): void {
         const session = services().session;
+        // 上一次入帳沒成功的話先補送（同一 grantKey 不重複發）
+        void seasonPanels.retryYearEndReward(this._seasonPanelsCtx).catch(() => undefined);
         const year = unwatchedCeremonyYear(session.clanUuid);
         if (year <= 0 || year > session.lastCeremonyYear) return;
         this._pendingCeremonyYear = year;

@@ -11,7 +11,7 @@ export type YearEndCredit = (result: YearEndRankingResult) => Promise<YearEndCla
 export interface YearEndSettlement {
     readonly year: number;
     readonly result: YearEndRankingResult;
-    readonly claim: Promise<YearEndClaimOutcome>;
+    claim: Promise<YearEndClaimOutcome>;
     /** 典禮已經播完（或跳過），重建畫面後不再重播 */
     watched: boolean;
 }
@@ -35,6 +35,34 @@ export function yearEndSettlementOf(gameId: string): YearEndSettlement | null {
 export function unwatchedCeremonyYear(gameId: string): number {
     const held = byGame.get(gameId);
     return held && !held.watched ? held.year : 0;
+}
+
+/** 重啟後已經補發成功（或確認領過）的年份，同一次執行不再重送 */
+const confirmed = new Set<string>();
+
+/**
+ * 歲末入帳失敗又沒按「收下」時，下次進大廳再試一次（grantKey 不會重發）。
+ * 同一次執行：拿手上的結果重送。關過遊戲：用存檔裡上一次典禮的年份與分數重算名次，只補前一年；
+ * 沒有典禮分數的舊存檔不補；發放紀錄已滿、無法確認有沒有發過時也不補。黑馬獎要比更早一年的分數，重啟後無從重算，不在補發範圍。
+ */
+export async function retryYearEndCredit(
+    gameId: string,
+    record: { readonly year: number; readonly score: number } | null,
+    currentYear: number,
+    rebuild: (year: number, score: number) => YearEndRankingResult,
+    credit: YearEndCredit,
+    mayResend: (year: number) => boolean = () => true,
+): Promise<void> {
+    const held = byGame.get(gameId);
+    if (held && held.year === record?.year) {
+        held.claim = collectYearEndOutcome(held, held.result, credit);
+        await held.claim;
+        return;
+    }
+    if (!record || record.year !== currentYear - 1) return;
+    const key = `${gameId}:${record.year}`;
+    if (confirmed.has(key) || !mayResend(record.year)) return;
+    if ((await credit(rebuild(record.year, record.score))).ok) confirmed.add(key);
 }
 
 /** 「收下賞賜」要顯示的結果：先用結算當下那次；那次沒全部入帳就再領一次（grantKey 不會重發），金額合併 */

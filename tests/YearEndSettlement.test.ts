@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { collectYearEndOutcome, settleYearEnd, unwatchedCeremonyYear, yearEndSettlementOf } from '../assets/scripts/core/systems/YearEndSettlement';
+import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, unwatchedCeremonyYear, yearEndSettlementOf } from '../assets/scripts/core/systems/YearEndSettlement';
 import type { YearEndClaimOutcome } from '../assets/scripts/core/systems/YearEndCeremonyReward';
 import type { YearEndRankingResult } from '../assets/scripts/core/systems/YearEndRankingService';
 
@@ -56,6 +56,36 @@ export function createYearEndSettlementSuite(): TestSuite {
         assert.isTrue(/_keepOpeningOnTop\(\);\s*this\._reopenUnwatchedCeremony\(\);/.test(scene), '背景面板掛好後要補開');
         assert.isTrue(/year > session\.lastCeremonyYear\) return;\s*this\._pendingCeremonyYear = year;\s*this\._openYearEndCeremony\(\);/.test(scene));
         assert.isTrue(read('lobby/LobbySeasonPanels.ts').includes('settlement.watched = true'));
+    });
+
+    suite.test('進大廳重試：手上那次失敗就重送；成功過不重複發', async () => {
+        let calls = 0;
+        const result = { year: 1 } as never;
+        const credit = async () => ({ ok: ++calls > 1, alreadyClaimed: false, silver: calls > 1 ? 100 : 0, gems: 0, silverBalance: null });
+        const entry = settleYearEnd('retry-a', 1, () => result, credit);
+        await retryYearEndCredit('retry-a', { year: 1, score: 10 }, 2, () => result, credit);
+        assert.equals(2, calls);
+        assert.isTrue((await entry.claim).ok);
+        await retryYearEndCredit('retry-a', { year: 1, score: 10 }, 2, () => result, credit);
+        assert.equals(2, calls);
+    });
+
+    suite.test('重開遊戲後：只補前一年；沒有典禮分數或更早的年份不補', async () => {
+        const rebuilt: number[] = [];
+        const credit = async () => ({ ok: true, alreadyClaimed: false, silver: 0, gems: 0, silverBalance: null });
+        const rebuild = (year: number) => { rebuilt.push(year); return { year } as never; };
+        await retryYearEndCredit('retry-b', null, 3, rebuild, credit);
+        await retryYearEndCredit('retry-b', { year: 1, score: 10 }, 3, rebuild, credit);
+        await retryYearEndCredit('retry-b', { year: 2, score: 10 }, 3, rebuild, credit);
+        await retryYearEndCredit('retry-b', { year: 2, score: 10 }, 3, rebuild, credit);
+        assert.equals('2', rebuilt.join());
+    });
+
+    suite.test('重開後：發過的、或紀錄滿了無法確認的，不重送', async () => {
+        let calls = 0;
+        const credit = async () => { calls++; return { ok: true, alreadyClaimed: false, silver: 0, gems: 0, silverBalance: null }; };
+        await retryYearEndCredit('retry-c', { year: 2, score: 10 }, 3, () => ({ year: 2 }) as never, credit, () => false);
+        assert.equals(0, calls);
     });
 
     return suite;

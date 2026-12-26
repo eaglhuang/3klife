@@ -254,7 +254,7 @@ import type { CollectionAuthority } from '../api/localserver/CollectionCommands'
 import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../shared/quest/QuestService';
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
-import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
+import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT } from '../../shared/reward/RewardRules';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -398,6 +398,7 @@ import { rankTitleOf } from '../systems/OfficerFeatureUnlocks';
 import { withLifeImprints } from '../systems/LifeImprint';
 import { clanMembersOf, clanStatsOf, clanTierOf, normalizeClanTier, type ClanTier } from '../systems/ClanTier';
 import { displayMilestoneStage, kinMilestoneLine, kinMilestoneStage, milestoneStageOfClan, milestoneUnlockLines, normalizeMilestoneStage, type MilestoneStage } from '../systems/FamilyMilestone';
+import { yearEndGrantKey } from '../systems/YearEndCeremonyReward';
 import { buildSuitorGeneral, normalizeMarriageProposal, rollMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
 import { emptyFamilySynergyLedger, finalizeAdultChildren, fullSynergyAlliesOf, normalizeFamilySynergy, type FamilySynergyLedger } from '../systems/FamilySynergy';
 import { forgeCustomGold, mergeCustomFactors, normalizeCustomFactors } from '../systems/CustomGoldFactor';
@@ -11045,6 +11046,19 @@ export class GameSession implements AcademyRecordPort {
         this._lastCeremonyScore = { year, score: Math.max(0, Math.round(score)) };
         this._yearSilverIncome = 0;
         if (this._autoSave && this._save) await this.save();
+    }
+
+    /**
+     * 重開遊戲後能不能安全重送這一年的歲末賞賜：發放紀錄只留最近 REWARD_GRANT_LIMIT 筆，
+     * 滿了之後「沒有鍵」不代表沒發過（重送會多發），所以只在紀錄沒滿時重送。
+     */
+    public canResendYearEndReward(year: number): boolean {
+        const grants = this._rewardMeta.grants;
+        return grants.length < REWARD_GRANT_LIMIT && !grants.some((g) => g.key === yearEndGrantKey(year, 'rank'));
+    }
+
+    public get lastCeremonyRecord(): LastCeremonyScore | null {
+        return this._lastCeremonyScore ? { ...this._lastCeremonyScore } : null;
     }
 
     /** 已記過典禮分數的最後一年；沒有回 0（讀回舊檔後不補開還沒發生的典禮） */
