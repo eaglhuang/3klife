@@ -62,6 +62,7 @@
       "guan_xing",
       "guan_yin_ping",
       "guan_yu",
+      "guan_yu_young",
       "guo_huai",
       "guo_jia",
       "guo_nu_wang",
@@ -224,6 +225,7 @@
       "zhao_e",
       "zhao_fan",
       "zhao_yun",
+      "zhao_yun_young",
       "zhen_ji",
       "zhong_hui",
       "zhou_tai",
@@ -239,6 +241,7 @@
       "zhuge_jin",
       "zhuge_ke",
       "zhuge_liang",
+      "zhuge_liang_young",
       "zuo_ci"
     ],
     "battle": [
@@ -267,6 +270,7 @@
       "gan_ning",
       "guan_yin_ping",
       "guan_yu",
+      "guan_yu_young",
       "hua_man",
       "huang_yue_ying",
       "huang_zhong",
@@ -289,9 +293,11 @@
       "zhang_liao",
       "zhang_xing_cai",
       "zhao_yun",
+      "zhao_yun_young",
       "zhen_ji",
       "zhu_rong_furen",
-      "zhuge_liang"
+      "zhuge_liang",
+      "zhuge_liang_young"
     ],
     "avatar": [
       "ahui_nan",
@@ -353,6 +359,7 @@
       "guan_xing",
       "guan_yin_ping",
       "guan_yu",
+      "guan_yu_young",
       "guo_huai",
       "guo_jia",
       "guo_nu_wang",
@@ -515,6 +522,7 @@
       "zhao_e",
       "zhao_fan",
       "zhao_yun",
+      "zhao_yun_young",
       "zhen_ji",
       "zhong_hui",
       "zhou_tai",
@@ -530,6 +538,7 @@
       "zhuge_jin",
       "zhuge_ke",
       "zhuge_liang",
+      "zhuge_liang_young",
       "zuo_ci"
     ],
     "chibi": [
