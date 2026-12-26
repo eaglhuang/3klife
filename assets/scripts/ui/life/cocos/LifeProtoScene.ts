@@ -116,6 +116,7 @@ import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
+import { bubbleLocalCenter } from './LifeBubbleSpace';
 import { anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
@@ -2829,7 +2830,7 @@ export class LifeProtoScene extends Component {
                 const box = a.view.root.getChildByName?.(name);
                 const size = box?.getComponent(UITransform)?.contentSize;
                 if (!box || !size) continue;
-                const at = space.convertToNodeSpaceAR(box.parent!.getComponent(UITransform)!.convertToWorldSpaceAR(box.position));
+                const at = bubbleLocalCenter(box, this.node);
                 const w = size.width * Math.abs(box.scale.x) * k, h = size.height * Math.abs(box.scale.y) * k;
                 out.push({ x: pivot.x + (at.x - pivot.x) * k - w / 2, y: pivot.y + (at.y - pivot.y) * k - h / 2, w, h });
             }
