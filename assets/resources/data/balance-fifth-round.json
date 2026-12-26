@@ -1,0 +1,13 @@
+{
+  "_note": "名將平衡第五輪定案（暫定）：採 Grok V11 (a)。來源：學府武將數值平衡規格書-草稿-1218.md 末尾「第五輪定案（暫定）」。上線與傳承卡價格待使用者核准；enabled 預設 false，未開啟時不影響現行數值。",
+  "enabled": false,
+  "hardCap": 1.165,
+  "aiHeirPerNth": 3,
+  "startBonus": 0,
+  "strongCardAccel": 1.25,
+  "aiCompensationCap": 1.14,
+  "lineageCard": {
+    "coefficient": 0.035,
+    "starBonusPerStar": 0.006
+  }
+}
