@@ -1,0 +1,757 @@
+diff --git a/assets/resources/data/story-config.json b/assets/resources/data/story-config.json
+index a602c433b4..f9f49fc2d9 100644
+--- a/assets/resources/data/story-config.json
++++ b/assets/resources/data/story-config.json
+@@ -93,6 +93,54 @@
+         "fx": { "type": "effects", "effects": [{ "kind": "flag", "set": "first_defeat_reinforcement_used", "value": true }], "next": "end" },
+         "end": { "type": "end" }
+       }
++    },
++    {
++      "id": "LIFE_WEEK_zf_zy_drunk",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drunk", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_zf_zy_alone",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.alone", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_zf_zy_drink",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drink", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_zf_zy_again",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.again", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
+     }
+   ]
+ }
+diff --git a/assets/scripts/core/life/LifeWeekPlay.ts b/assets/scripts/core/life/LifeWeekPlay.ts
+new file mode 100644
+index 0000000000..5196d74949
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWeekPlay.ts
+@@ -0,0 +1,56 @@
++// @spec-source → 一週劇情資料格式（1226-f）；spec-1228a
++/**
++ * LifeWeekPlay — 一週劇情的「一次看完」播放狀態（純 TS，不 import cc、不放中文）。
++ * 進度只留在記憶體：中途離開就從第 1 天重看；看完只記結局旗標（story.trigger 寫進既有 storyMeta）。
++ *
++ * Unity 對照：像劇情播放器的狀態機，畫面只問「現在這一幕是什麼」與「按了什麼」。
++ */
++import {
++    isLifeWeekOpen, lifeWeekDayView, lifeWeekEnding,
++    type LifeWeek, type LifeWeekDayView, type LifeWeekEndingView, type LifeWeekPicks, type LifeWeekRoster,
++} from './LifeWeek';
++
++export interface LifeWeekPlay {
++    readonly day: number;
++    readonly picks: LifeWeekPicks;
++}
++
++export type LifeWeekScene =
++    | { readonly kind: 'day'; readonly view: LifeWeekDayView }
++    | { readonly kind: 'ending'; readonly view: LifeWeekEndingView };
++
++export const LIFE_WEEK_PICK = 'pick:';
++export const LIFE_WEEK_NEXT = 'next';
++
++export const startLifeWeek = (): LifeWeekPlay => ({ day: 1, picks: {} });
++
++export function lifeWeekScene(week: LifeWeek, play: LifeWeekPlay): LifeWeekScene | null {
++    const view = lifeWeekDayView(week, play.picks, play.day);
++    if (view) return { kind: 'day', view };
++    const ending = lifeWeekEnding(week, play.picks);
++    return ending ? { kind: 'ending', view: ending } : null;
++}
++
++/** 按了一顆鈕之後的狀態；不合目前這一幕的動作回原狀態 */
++export function lifeWeekAct(week: LifeWeek, play: LifeWeekPlay, action: string): LifeWeekPlay {
++    const scene = lifeWeekScene(week, play);
++    if (scene?.kind !== 'day') return play;
++    const { options } = scene.view;
++    if (action === LIFE_WEEK_NEXT) return options.length ? play : { ...play, day: play.day + 1 };
++    if (action.indexOf(LIFE_WEEK_PICK) !== 0) return play;
++    const id = action.slice(LIFE_WEEK_PICK.length);
++    return options.some((o) => o.id === id) ? { day: play.day + 1, picks: { ...play.picks, [play.day]: id } } : play;
++}
++
++/** 結局紀錄劇本的 id（story-config.json 每個結局一筆） */
++export const lifeWeekStoryId = (weekId: string, endingId: string): string => `LIFE_WEEK_${weekId}_${endingId}`;
++export const lifeWeekEndFlag = (weekId: string, endingId: string): string => `life.week.${weekId}.end.${endingId}`;
++
++export function isLifeWeekSeen(week: LifeWeek, flags: Readonly<Record<string, unknown>>): boolean {
++    return week.endings.some((e) => !!flags[lifeWeekEndFlag(week.id, e.id)]);
++}
++
++/** 依清單順序挑第一則「條件合、還沒看過」的故事 */
++export function nextLifeWeek(weeks: readonly LifeWeek[], roster: LifeWeekRoster, flags: Readonly<Record<string, unknown>>): LifeWeek | null {
++    return weeks.find((w) => !isLifeWeekSeen(w, flags) && isLifeWeekOpen(w, roster)) ?? null;
++}
+diff --git a/assets/scripts/core/life/LifeWeekPlay.ts.meta b/assets/scripts/core/life/LifeWeekPlay.ts.meta
+new file mode 100644
+index 0000000000..fac0fe697f
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWeekPlay.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "07682597-f558-4136-9a36-14c06b41cb18",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/LifeWeekLayout.ts b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+new file mode 100644
+index 0000000000..ca3cbe776c
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+@@ -0,0 +1,83 @@
++// @spec-source → 一週劇情資料格式（1226-f）§2 畫面；spec-1228a
++/**
++ * LifeWeekLayout — 一週劇情整頁（純 TS，不 import cc）。
++ * 上：標題、第幾天、返回；中：場景底圖＋人物頭像（依資料的 x 百分比站位）＋道具；下：旁白與兩顆選項鈕或「下一天」。
++ * 第一版只畫位置與頭像；資料裡的姿勢、心情、特效沒有現成元件，暫不畫。
++ */
++import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
++
++export interface LifeWeekStageActor { readonly headId: string; readonly x: number }
++export interface LifeWeekStageProp { readonly path: string; readonly x: number; readonly h: number; readonly rot: number; readonly lift: number; readonly faded: boolean }
++
++export interface LifeWeekPageView {
++    readonly bg: string;
++    readonly title: string;
++    /** 第幾天（或「結局」） */
++    readonly dayLabel: string;
++    /** 上一次做的選擇；沒有就不畫 */
++    readonly previous: string;
++    readonly actors: readonly LifeWeekStageActor[];
++    readonly props: readonly LifeWeekStageProp[];
++    readonly caption: string;
++    /** 下方的鈕（選項最多兩顆；沒有選項時一顆「下一天」／「看完了」） */
++    readonly buttons: ReadonlyArray<{ readonly action: string; readonly label: string }>;
++    readonly leave: string;
++}
++
++export const LIFE_WEEK_LEAVE = 'leave';
++
++/** 道具高度是舞台高的百分比；圖示框取正方形 */
++const clampPct = (v: number): number => Math.max(0, Math.min(100, v));
++
++export function lifeWeekScreen(width: number, height: number, view: LifeWeekPageView, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
++    const f = uxFrame(width, height, insets);
++    const p = f.portrait;
++    const { x, y, w, h } = f.safe;
++    const pad = p ? 12 : 24;
++    const headH = p ? 60 : 110;
++    const backW = p ? 72 : 170;
++    const backH = p ? 48 : 106;
++    const btnH = p ? 56 : 120;
++    const capSize = p ? 16 : 32;
++    const captionH = view.caption ? uxFitText(view.caption, w - pad * 2, p ? 72 : 110, capSize, p ? 13 : 29).height : 0;
++    const panelH = pad * 2 + btnH + (captionH ? captionH + pad / 2 : 0);
++    const panel: UxRect = { x, y: y + h - panelH, w, h: panelH };
++    const stage: UxRect = { x, y: y + headH, w, h: panel.y - y - headH };
++    const size = Math.min(p ? 96 : 220, stage.h * 0.42);
++    const ground = stage.y + stage.h * 0.88;
++
++    const items: UxItem[] = [
++        { k: 'box', style: 'cover', x: 0, y: 0, w: f.w, h: f.h },
++        { k: 'image', path: view.bg, bright: 0.85, x: 0, y: 0, w: f.w, h: f.h },
++        { k: 'box', style: 'header', x: 0, y: 0, w: f.w, h: y + headH },
++        { k: 'text', text: view.title, size: p ? 20 : 40, bold: true, color: 'hi', x: x + pad, y: y + 6, w: w - backW - pad * 3, h: headH / 2 },
++        { k: 'text', text: view.dayLabel, size: p ? 14 : 30, color: 'cream', x: x + pad, y: y + 6 + headH / 2, w: w - backW - pad * 3, h: headH / 2 - 8 },
++        { k: 'button', name: 'BtnLifeWeekLeave', action: LIFE_WEEK_LEAVE, style: 'dark', label: view.leave, size: p ? 16 : 30, x: x + w - pad - backW, y: y + (headH - backH) / 2, w: backW, h: backH },
++    ];
++    if (view.previous) {
++        const th = p ? 24 : 48;
++        items.push({ k: 'box', style: 'tag', x: x + pad, y: stage.y + 8, w: w * (p ? 0.62 : 0.34), h: th });
++        items.push({ k: 'text', text: view.previous, size: p ? 14 : 30, color: 'hi', align: 'center', valign: 'middle', x: x + pad + 4, y: stage.y + 8, w: w * (p ? 0.62 : 0.34) - 8, h: th });
++    }
++    // 人物以中心點對齊資料的百分比，靠邊時收進舞台內
++    for (const a of view.actors) {
++        const left = Math.max(stage.x, Math.min(stage.x + stage.w - size, stage.x + stage.w * clampPct(a.x) / 100 - size / 2));
++        items.push({ k: 'head', id: a.headId, square: true, x: left, y: ground - size, w: size, h: size });
++    }
++    for (const prop of view.props) {
++        const side = stage.h * clampPct(prop.h) / 100;
++        const left = Math.max(stage.x, Math.min(stage.x + stage.w - side, stage.x + stage.w * clampPct(prop.x) / 100 - side / 2));
++        items.push({
++            k: 'image', path: prop.path, bright: 1, fit: 'contain', angle: -prop.rot, alpha: prop.faded ? 0.45 : 1,
++            x: left, y: ground - side - stage.h * prop.lift / 100, w: side, h: side,
++        });
++    }
++    items.push({ k: 'box', style: 'panel', x: panel.x, y: panel.y, w: panel.w, h: panel.h });
++    if (view.caption) items.push({ k: 'text', text: view.caption, size: capSize, color: 'cream', wrap: true, x: x + pad, y: panel.y + pad, w: w - pad * 2, h: captionH });
++    const n = view.buttons.length;
++    const bw = (w - pad * (n + 1)) / Math.max(1, n);
++    view.buttons.forEach((b, i) => {
++        items.push({ k: 'button', name: `BtnLifeWeek${i}`, action: b.action, style: 'gold', label: b.label, wrap: true, size: p ? 16 : 32, x: x + pad + i * (bw + pad), y: panel.y + panel.h - pad - btnH, w: bw, h: btnH });
++    });
++    return { frame: f, items };
++}
+diff --git a/assets/scripts/ui/coreux/LifeWeekLayout.ts.meta b/assets/scripts/ui/coreux/LifeWeekLayout.ts.meta
+new file mode 100644
+index 0000000000..948a89ed02
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LifeWeekLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d6a4f019-d925-4d8c-a060-fbbd886cdbee",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/LifeWeekView.ts b/assets/scripts/ui/coreux/LifeWeekView.ts
+new file mode 100644
+index 0000000000..f2fc98e8b7
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LifeWeekView.ts
+@@ -0,0 +1,68 @@
++// @spec-source → 一週劇情資料格式（1226-f）；spec-1228a
++/**
++ * LifeWeekView — 把目前這一幕翻成版面要的資料（純 TS，不 import cc）：查翻譯、道具圖、按鈕。
++ */
++import { LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekScene } from '../../core/life/LifeWeekPlay';
++import { lifeWeekLabelKey, type LifeWeek, type LifeWeekProp } from '../../core/life/LifeWeek';
++import { LIFE_WEEK_LEAVE, type LifeWeekPageView, type LifeWeekStageProp } from './LifeWeekLayout';
++
++/** data/life-weeks/art.json */
++export interface LifeWeekArt {
++    readonly icons: Readonly<Record<string, string | null>>;
++    readonly generals: Readonly<Record<string, { readonly weaponIcon?: string }>>;
++}
++
++export interface LifeWeekViewPorts {
++    /** 查不到回原鍵 */
++    t(key: string, ...args: string[]): string;
++    genderOf(generalId: string): 'male' | 'female';
++}
++
++export const LIFE_WEEK_ZH_TEXT: Readonly<Record<string, string>> = {
++    'ui.life_week.day': '第 {0} 天',
++    'ui.life_week.ending': '這一週的結局',
++    'ui.life_week.next': '下一天',
++    'ui.life_week.done': '看完了',
++    'ui.life_week.leave': '離開',
++    'ui.life_week.badge': '有故事',
++    'ui.life_week.yesterday': '昨天：{0}',
++    'ui.life_week.earlier': '前幾天：{0}',
++};
++
++export function lifeWeekText(ports: Pick<LifeWeekViewPorts, 't'>, key: string, ...args: string[]): string {
++    const text = ports.t(key, ...args);
++    return text && text !== key ? text : args.reduce((s, v, i) => s.replace(`{${i}}`, v), LIFE_WEEK_ZH_TEXT[key] ?? key);
++}
++
++function propOf(week: LifeWeek, art: LifeWeekArt, prop: LifeWeekProp): LifeWeekStageProp | null {
++    const [kind, who] = prop.icon.split(':');
++    const path = kind === 'weapon' ? art.generals[week.cast[who]?.generalId ?? '']?.weaponIcon : art.icons[kind];
++    return path ? { path, x: prop.x, h: prop.h, rot: prop.rot ?? 0, lift: prop.lift ?? 0, faded: !!prop.faded } : null;
++}
++
++export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: LifeWeekArt, ports: LifeWeekViewPorts): LifeWeekPageView {
++    const tr = (key: string, ...args: string[]): string => lifeWeekText(ports, key, ...args);
++    const labelOf = (day: number, optionId: string): string => {
++        const option = week.days.find((d) => d.day === day)?.choice?.options.find((o) => o.id === optionId);
++        return option ? tr(lifeWeekLabelKey(option, (who) => ports.genderOf(week.cast[who].generalId))) : '';
++    };
++    const screen = scene.view.screen;
++    const previous = scene.view.previous;
++    const buttons = scene.kind === 'ending'
++        ? [{ action: LIFE_WEEK_LEAVE, label: tr('ui.life_week.done') }]
++        : scene.view.options.length
++            ? scene.view.options.map((o) => ({ action: `${LIFE_WEEK_PICK}${o.id}`, label: labelOf(scene.view.day, o.id) }))
++            : [{ action: LIFE_WEEK_NEXT, label: tr('ui.life_week.next') }];
++    const captionKey = scene.kind === 'ending' ? scene.view.shortKey : screen?.captionKey;
++    return {
++        bg: `life/scenes/${screen?.sceneId ?? week.fallbackSceneId}`,
++        title: tr(week.titleKey),
++        dayLabel: scene.kind === 'ending' ? tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
++        previous: previous ? tr(previous.daysAgo === 1 ? 'ui.life_week.yesterday' : 'ui.life_week.earlier', labelOf(previous.day, previous.optionId)) : '',
++        actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
++        props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
++        caption: captionKey ? tr(captionKey) : '',
++        buttons,
++        leave: tr('ui.life_week.leave'),
++    };
++}
+diff --git a/assets/scripts/ui/coreux/LifeWeekView.ts.meta b/assets/scripts/ui/coreux/LifeWeekView.ts.meta
+new file mode 100644
+index 0000000000..546c5a3028
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LifeWeekView.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "8d20fba3-a7e3-4db6-9dfd-73156fff713f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/LifeFindButtonPages.ts b/assets/scripts/ui/life/LifeFindButtonPages.ts
+index 80c13dd33c..a309d28784 100644
+--- a/assets/scripts/ui/life/LifeFindButtonPages.ts
++++ b/assets/scripts/ui/life/LifeFindButtonPages.ts
+@@ -18,6 +18,7 @@ export const FIND_BUTTON_HIDE_PAGES: readonly string[] = [
+     'LifeShopPanel',
+     'ShopRoster',
+     'CookingShopPanel',
++    'LifeWeekStory',
+     // 蓋版的來信頁不浮找人鈕（仍列在下面的可關頁面裡）
+     'LifeLettersPage',
+ ];
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index f28fda0930..7c601ddf52 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -170,6 +170,8 @@ import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
+ import { LifeFindButton } from './LifeFindButton';
+ import type { LifeFindButtonHandle } from './LifeFindButton';
+ import { theaterBadge } from './LifeTheaterBadge';
++import { LIFE_WEEK_PAGE, LifeWeekEntry } from './LifeWeekEntry';
++import { LIFE_WEEK_ZH_TEXT } from '../../coreux/LifeWeekView';
+ import { LifeWorkSendPage } from './LifeWorkSendPage';
+ import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
+ import { workJobOf } from '../../../core/life/work/LifeWork';
+@@ -844,6 +846,11 @@ export class LifeProtoScene extends Component {
+     private findShown = false;
+     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
+     private pageClosers: Record<string, () => void> = {};
++    /** 一週劇情入口（大街上劇中人頭上掛「有故事」） */
++    private readonly lifeWeek = new LifeWeekEntry();
++    private lifeWeekBadge: Node | null = null;
++    private lifeWeekBadgeOn = '';
++    private lifeWeekWait = 0;
+     /** 開著的做菜面板（找人頁蓋上來時暫停；找人「帶我去」時收工） */
+     private cookingPanel: LifeCookingShopHandle | null = null;
+     /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
+@@ -1327,7 +1334,7 @@ export class LifeProtoScene extends Component {
+     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
+     private anyOverlayOpen(): boolean {
+         const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
++            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
+         return !!this.talk || !!this.workReward || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
+             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
+     }
+@@ -1760,6 +1767,30 @@ export class LifeProtoScene extends Component {
+         this.pendingShow = { sceneId: spot.sceneId, left: 4 };
+     }
+ 
++    /** 每半秒：有可看的一週劇情、劇中人在目前場景且沒有「有戲」泡泡時，掛「有故事」 */
++    private tickLifeWeek(dt: number): void {
++        this.lifeWeekWait -= dt;
++        if (this.lifeWeekWait > 0 || !this.built || !this.opts.visit) return;
++        this.lifeWeekWait = 0.5;
++        void this.lifeWeek.load();
++        const week = this.lifeWeek.isOpen || this.showBadge ? null : this.lifeWeek.available();
++        const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
++        const a = canWatchStory(this.slotSkipState())
++            ? this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && cast.indexOf(this.realIdOfActor(x.id)) >= 0)
++            : undefined;
++        const key = week && a ? `${week.id}|${a.id}|${this.practiceSceneId}` : '';
++        if (key === this.lifeWeekBadgeOn && (!key || this.lifeWeekBadge?.isValid)) return;
++        this.lifeWeekBadgeOn = key;
++        if (this.lifeWeekBadge?.isValid) this.lifeWeekBadge.destroy();
++        this.lifeWeekBadge = null;
++        if (!week || !a) return;
++        const u = unitOf(this.w, this.h);
++        this.lifeWeekBadge = theaterBadge(a.view.root, this.tOrZh('ui.life_week.badge', LIFE_WEEK_ZH_TEXT['ui.life_week.badge']), this.bodyH(a) + 27 * u, u, () => {
++            this.lifeWeek.open(this.node, week);
++            this.refreshFindButton();
++        });
++    }
++
+     /** 每幀：接手待演的戲；每半秒更新目前場景的「有戲」泡泡 */
+     private tickShowEntry(dt: number): void {
+         const story = this.story;
+@@ -3898,7 +3929,7 @@ export class LifeProtoScene extends Component {
+         const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
+         return {
+             ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
+-            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
++            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory') || has(LIFE_WEEK_PAGE),
+             performing: !!this.storyZoom || !!this.story?.isPerforming(),
+             shopGameOpen: has(SHOP_GAME_PANEL),
+             practiceOpen: has('LifeSkillPractice'),
+@@ -5840,7 +5871,7 @@ export class LifeProtoScene extends Component {
+ 
+         // 自動換時段（規格：生活層每時段 90 秒）
+         if (this.cfg.clock.autoAdvance) {
+-            const pt = this.pacer.tick(dt, this.slotSkipConfirmOpen());
++            const pt = this.pacer.tick(dt, this.slotSkipConfirmOpen() || this.lifeWeek.isOpen); // 看劇時不換時段
+             if (pt.advance) this.advanceSlot(false, false);
+             if (pt.market) this.tickMarket(); // 與舊版同序：先換段、再結算市集；不跳過時兩者同一幀滿
+         }
+@@ -5857,6 +5888,7 @@ export class LifeProtoScene extends Component {
+         this.tickHeroHabit(dt);
+         this.tickPasserbySkit(dt);
+         this.tickShowEntry(dt);
++        this.tickLifeWeek(dt);
+         this.tickWorkSend(dt);
+         this.stepStoryZoom(dt);
+         this.civilians?.tick(dt);
+@@ -6961,6 +6993,7 @@ export class LifeProtoScene extends Component {
+         };
+         step('bubbleView.clear', () => setBubbleView(null));
+         step('findBtn.destroy', () => this.findBtn?.destroy());
++        step('lifeWeek.close', () => this.lifeWeek.close());
+         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
+         step('workResult.hold', () => { if (this.unshownWork) holdUnshownWork(this.unshownWork); this.unshownWork = null; });
+         step('workAct.cancel', () => this.cancelWork());
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+new file mode 100644
+index 0000000000..de2528ccc0
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+@@ -0,0 +1,106 @@
++// @spec-source → 一週劇情資料格式（1226-f）§5、§6；spec-1228a
++/**
++ * LifeWeekEntry — 一週劇情在大街的入口與整頁播放（薄接線：規則在 core/life，版面在 ui/coreux）。
++ * 一次看完；中途離開從頭看。看到結局就記旗標（story.trigger → 既有 storyMeta），不加存檔欄位。
++ */
++import { Node } from 'cc';
++import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../../../core/life/LifeWeek';
++import {
++    lifeWeekAct, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek, type LifeWeekPlay,
++} from '../../../core/life/LifeWeekPlay';
++import { isCaptive } from '../../../core/systems/GeneralCaptivity';
++import { services } from '../../../core/managers/ServiceLoader';
++import { isApiFail } from '../../../shared/api/ApiProtocol';
++import { LIFE_WEEK_LEAVE, lifeWeekScreen } from '../../coreux/LifeWeekLayout';
++import { UxPage } from '../../coreux/UxPage';
++import { lifeWeekPageView, type LifeWeekArt } from '../../coreux/LifeWeekView';
++
++export const LIFE_WEEK_PAGE = 'LifeWeekStory';
++
++export class LifeWeekEntry {
++    private _weeks: LifeWeek[] = [];
++    private _art: LifeWeekArt = { icons: {}, generals: {} };
++    private _loading: Promise<void> | null = null;
++    private _ready = false;
++    private _page: UxPage | null = null;
++
++    /** 讀故事檔與紀錄用的劇本表；讀不到就當沒有故事 */
++    public load(): Promise<void> {
++        return (this._loading ??= (async () => {
++            const res = services().resource;
++            const index = await res.loadJson('data/life-weeks/index') as { weeks?: string[] };
++            const raws = await Promise.all((index.weeks ?? []).map((id) => res.loadJson(`data/life-weeks/${id}`)));
++            this._weeks = raws.map((raw) => normalizeLifeWeek(raw)).filter((w): w is LifeWeek => w !== null);
++            this._art = await res.loadJson('data/life-weeks/art') as LifeWeekArt;
++            await services().loadBloodlineRuleTables();
++            this._ready = true;
++        })().catch((error) => {
++            console.warn('[LifeWeek] load failed', error);
++            this._loading = null; // 下次再試
++        }));
++    }
++
++    /** 現在可以看的那一則；沒有回 null */
++    public available(): LifeWeek | null {
++        if (!this._ready) return null;
++        return nextLifeWeek(this._weeks, this._roster(), services().session.storyAuthority().meta().flags);
++    }
++
++    public get isOpen(): boolean { return !!this._page; }
++
++    public open(parent: Node, week: LifeWeek): void {
++        this.close();
++        let play: LifeWeekPlay = startLifeWeek();
++        let recorded = false;
++        const i18n = services().i18n;
++        const ports = { t: (key: string, ...args: string[]) => i18n.t(key, ...args), genderOf: (id: string) => this._roster().genderOf(id) };
++        const page = new UxPage(parent, LIFE_WEEK_PAGE, ({ width, height, insets }) => {
++            const scene = lifeWeekScene(week, play)!;
++            return lifeWeekScreen(width, height, lifeWeekPageView(week, scene, this._art, ports), insets);
++        }, (action) => {
++            if (action === LIFE_WEEK_LEAVE) { this.close(); return; }
++            play = lifeWeekAct(week, play, action);
++            page.render();
++            const scene = lifeWeekScene(week, play);
++            if (scene?.kind === 'ending' && !recorded) {
++                recorded = true;
++                void this._record(week.id, scene.view.id);
++            }
++        });
++        this._page = page;
++        page.show();
++        page.render();
++    }
++
++    public close(): void {
++        const page = this._page;
++        if (!page) return;
++        this._page = null;
++        page.hide();
++        if (page.node.isValid) page.node.destroy();
++    }
++
++    private async _record(weekId: string, endingId: string): Promise<void> {
++        const { api, session } = services();
++        const done = await api.cmd('story.trigger', { storyId: lifeWeekStoryId(weekId, endingId), refId: String(session.gameTime.totalSeasonsElapsed) });
++        if (isApiFail(done)) { console.warn('[LifeWeek] record failed', done.reason); return; }
++        // story.trigger 只改記憶體，接著存檔
++        if (session.hasSaveService) await session.save().catch((error) => console.warn('[LifeWeek] save failed', error));
++    }
++
++    private _roster(): LifeWeekRoster {
++        const { session, i18n } = services();
++        const find = (id: string) => session.roster.find((g) => g.id === id);
++        return {
++            season: session.gameTime.currentSeason,
++            available: (id) => {
++                const g = find(id);
++                return !!g && g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
++            },
++            ageOf: (id) => find(id)?.age,
++            genderOf: (id) => (find(id)?.gender === 'female' ? 'female' : 'male'),
++            flag: (key) => !!session.storyAuthority().meta().flags[key],
++            hasText: (key) => i18n.t(key) !== key,
++        };
++    }
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts.meta b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts.meta
+new file mode 100644
+index 0000000000..672cb95d98
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "320e4543-ce03-43be-aec6-853a8fda980b",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/life-week-ui-1228a.json b/i18n-requests/life-week-ui-1228a.json
+new file mode 100644
+index 0000000000..8579578c92
+--- /dev/null
++++ b/i18n-requests/life-week-ui-1228a.json
+@@ -0,0 +1,61 @@
++{
++  "task": "life-week-ui-1228a",
++  "requests": [
++    {
++      "key": "ui.life_week.day",
++      "zhTW": "第 {0} 天",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.ending",
++      "zhTW": "這一週的結局",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.next",
++      "zhTW": "下一天",
++      "screen": "street",
++      "maxWidth": 6,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.done",
++      "zhTW": "看完了",
++      "screen": "street",
++      "maxWidth": 6,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.leave",
++      "zhTW": "離開",
++      "screen": "street",
++      "maxWidth": 4,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.badge",
++      "zhTW": "有故事",
++      "screen": "street",
++      "maxWidth": 4,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.yesterday",
++      "zhTW": "昨天：{0}",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.earlier",
++      "zhTW": "前幾天：{0}",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "一週劇情整頁"
++    }
++  ]
++}
+diff --git a/tests/LifeWeekPlay.test.ts b/tests/LifeWeekPlay.test.ts
+new file mode 100644
+index 0000000000..142e93f65f
+--- /dev/null
++++ b/tests/LifeWeekPlay.test.ts
+@@ -0,0 +1,117 @@
++// 一週劇情接畫面（1228-a）：播放狀態、整頁版面、看完只記結局旗標、看過不再出現。
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
++import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
++import {
++    isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
++    LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
++} from '../assets/scripts/core/life/LifeWeekPlay';
++import { lifeWeekScreen } from '../assets/scripts/ui/coreux/LifeWeekLayout';
++import { lifeWeekPageView, type LifeWeekArt } from '../assets/scripts/ui/coreux/LifeWeekView';
++
++const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
++const week = normalizeLifeWeek(read('assets/resources/data/life-weeks/zf_zy.json')) as LifeWeek;
++const art = read('assets/resources/data/life-weeks/art.json') as LifeWeekArt;
++const ports = { t: (key: string) => key, genderOf: () => 'male' as const };
++
++const roster = (age: number): LifeWeekRoster => ({
++    season: 1, available: () => true, ageOf: () => age, genderOf: () => 'male', flag: () => false, hasText: () => true,
++});
++
++/** 全部路線：每個選擇日都走兩邊 */
++function routes(play: LifeWeekPlay = startLifeWeek(), seen: LifeWeekPlay[] = []): Array<{ path: LifeWeekPlay[]; end: string }> {
++    const scene = lifeWeekScene(week, play)!;
++    const trail = [...seen, play];
++    if (scene.kind === 'ending') return [{ path: trail, end: scene.view.id }];
++    const actions = scene.view.options.length ? scene.view.options.map((o) => `${LIFE_WEEK_PICK}${o.id}`) : [LIFE_WEEK_NEXT];
++    return actions.reduce<Array<{ path: LifeWeekPlay[]; end: string }>>((all, a) => all.concat(routes(lifeWeekAct(week, play, a), trail)), []);
++}
++
++export function createLifeWeekPlaySuite(): TestSuite {
++    const suite = new TestSuite('LifeWeekPlay (一週劇情接畫面 1228-a)');
++
++    suite.test('八條路線都走到結局，四個結局都到得了；每條 6 天加結局', () => {
++        const all = routes();
++        assert.equals(8, all.length);
++        assert.isTrue(all.every((r) => r.path.length === week.days.length + 1));
++        assert.equals(week.endings.map((e) => e.id).sort().join(), Array.from(new Set(all.map((r) => r.end))).sort().join());
++    });
++
++    suite.test('不合這一幕的動作不動狀態', () => {
++        const start = startLifeWeek();
++        assert.isTrue(lifeWeekAct(week, start, LIFE_WEEK_NEXT) === start, '選擇日不能按下一天跳過');
++        assert.isTrue(lifeWeekAct(week, start, `${LIFE_WEEK_PICK}nobody`) === start);
++    });
++
++    suite.test('整頁版面：直橫兩種，每一幕的鈕都在畫面內、夠大、不互疊', () => {
++        for (const route of routes()) {
++            for (const play of route.path) {
++                const view = lifeWeekPageView(week, lifeWeekScene(week, play)!, art, ports);
++                assert.isTrue(view.actors.every((a) => a.headId.length > 0));
++                for (const [w, h] of [[375, 812], [812, 375]]) {
++                    const { frame, items } = lifeWeekScreen(w, h, view);
++                    const buttons = items.filter((i) => i.k === 'button');
++                    for (const b of buttons) {
++                        assert.isTrue(b.x >= 0 && b.y >= 0 && b.x + b.w <= frame.w + 1e-6 && b.y + b.h <= frame.h + 1e-6);
++                        assert.isTrue(b.h * frame.scale >= 44 - 1e-6, `${w}x${h} ${(b.h * frame.scale).toFixed(1)}`);
++                    }
++                    const low = buttons.slice(1);
++                    for (let i = 1; i < low.length; i++) assert.isTrue(low[i - 1].x + low[i - 1].w <= low[i].x);
++                }
++            }
++        }
++    });
++
++    suite.test('道具圖都存在', () => {
++        for (const route of routes()) for (const play of route.path) {
++            for (const prop of lifeWeekPageView(week, lifeWeekScene(week, play)!, art, ports).props) {
++                assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${prop.path}.png`)), prop.path);
++            }
++        }
++    });
++
++    suite.test('條件不合不出現；看過任一結局就不再出現', () => {
++        assert.equals(null, nextLifeWeek([week], roster(15), {}));
++        assert.equals('zf_zy', nextLifeWeek([week], roster(18), {})?.id);
++        assert.isFalse(isLifeWeekSeen(week, {}));
++        assert.equals(null, nextLifeWeek([week], roster(18), { [lifeWeekEndFlag('zf_zy', 'drunk')]: true }));
++    });
++
++    suite.test('看完用 story.trigger 記旗標，存檔讀回仍在；不加存檔欄位', async () => {
++        const storage = new MemoryStorageAdapter();
++        const config = normalizeStoryConfig(read('assets/resources/data/story-config.json'));
++        const rig = () => {
++            const store = new PlayerSaveService(storage);
++            const bundle = createLocalApi(store, { now: () => 1_000 });
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([]));
++            session.setSaveService(store);
++            bundle.setStoryAuthority(session.storyAuthority());
++            bundle.setStoryConfig(config);
++            return { session, bundle };
++        };
++        const first = rig();
++        await first.session.save();
++        const before = Object.keys(first.session.createSnapshot()).sort().join();
++        for (const e of week.endings) {
++            const out = await first.bundle.api.cmd('story.trigger', { storyId: lifeWeekStoryId(week.id, e.id), refId: '0' });
++            assert.isTrue(out.ok, e.id);
++        }
++        await first.session.save();
++        const back = rig();
++        assert.isTrue(await back.session.load());
++        const flags = back.session.storyAuthority().meta().flags;
++        for (const e of week.endings) assert.isTrue(!!flags[lifeWeekEndFlag(week.id, e.id)], e.id);
++        const added = Object.keys(back.session.createSnapshot()).filter((k) => before.split(',').indexOf(k) < 0);
++        assert.isTrue(added.every((k) => k === 'storyMeta'), added.join());
++        assert.equals(0, back.session.storyAuthority().meta().queue.length, '紀錄劇本不留在打斷佇列');
++    });
++
++    return suite;
++}
