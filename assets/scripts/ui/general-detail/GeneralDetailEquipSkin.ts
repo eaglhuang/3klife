@@ -5,7 +5,7 @@
  *
  * Unity 對照：嵌入時換一組 Material，拿掉時還原原本那組。
  */
-import { Color, Label, Node, Size, UITransform, Widget } from 'cc';
+import { Color, Label, Node, UITransform, Widget } from 'cc';
 import { GradientBackground } from '../components/GradientBackground';
 import { ds3Icon } from '../components/character-ds3/Ds3NodeLookup';
 import { hex } from '../mission/MissionScreenBase';
@@ -30,7 +30,7 @@ const CELL_TEXT = [
     { prefix: 'EquipTitle_', size: 18, color: '#cfe0ff', w: 60, h: 22 },
     { prefix: EQUIP_GEAR_NODE_PREFIX, size: 20, color: '#fdf6e0', w: 151, h: 52 },
 ] as const;
-const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; box: Size }>();
+const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number }>();
 
 function enlargeText(card: Node): void {
     for (const { prefix, size, color, w, h } of CELL_TEXT) {
@@ -38,7 +38,7 @@ function enlargeText(card: Node): void {
             const label = node.getComponent(Label);
             const box = node.getComponent(UITransform);
             if (!label || !box || textBefore.has(label)) continue;
-            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), box: box.contentSize.clone() });
+            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height });
             box.setContentSize(w, h);
             label.fontSize = size;
             label.lineHeight = Math.round(size * 1.2);
@@ -57,7 +57,7 @@ function restoreText(card: Node): void {
         label.fontSize = before.size;
         label.lineHeight = before.line;
         label.color = before.color;
-        label.node.getComponent(UITransform)?.setContentSize(before.box);
+        label.node.getComponent(UITransform)?.setContentSize(before.w, before.h);
         label.node.getComponent(Widget)?.updateAlignment();
     }
 }
