@@ -83,6 +83,7 @@ export class LifeChatVoice {
                 pair: new PairDialogueService({
                     loader: { load: async (path) => unwrapPairFile(await loader.load(path)), release: (path) => loader.release(path) },
                     locale: () => locale,
+                    random: this.random,
                 }),
             };
         }
