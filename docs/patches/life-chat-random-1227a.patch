@@ -1,0 +1,32 @@
+From f021745a9c39099b16a17988c1453c2be7a2defa Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 10:22:18 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E6=90=AD=E8=A9=B1=E7=9A=84?=
+ =?UTF-8?q?=E6=88=90=E5=B0=8D=E5=8F=B0=E8=A9=9E=E4=B9=9F=E7=94=A8=E6=B3=A8?=
+ =?UTF-8?q?=E5=85=A5=E7=9A=84=E4=BA=82=E6=95=B8=EF=BC=8C=E6=B8=AC=E8=A9=A6?=
+ =?UTF-8?q?=E4=B8=8D=E5=86=8D=E6=99=82=E5=A5=BD=E6=99=82=E5=A3=9E=EF=BC=88?=
+ =?UTF-8?q?1227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/life/LifeChatLine.ts | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/assets/scripts/core/life/LifeChatLine.ts b/assets/scripts/core/life/LifeChatLine.ts
+index 29c2c61fa..c21089548 100644
+--- a/assets/scripts/core/life/LifeChatLine.ts
++++ b/assets/scripts/core/life/LifeChatLine.ts
+@@ -83,6 +83,7 @@ export class LifeChatVoice {
+                 pair: new PairDialogueService({
+                     loader: { load: async (path) => unwrapPairFile(await loader.load(path)), release: (path) => loader.release(path) },
+                     locale: () => locale,
++                    random: this.random,
+                 }),
+             };
+         }
+-- 
+2.43.0
+
