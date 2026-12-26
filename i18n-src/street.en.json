@@ -1,0 +1,10 @@
+{
+  "ui.life_week.day": "Day {0}",
+  "ui.life_week.ending": "This week's ending",
+  "ui.life_week.next": "Next day",
+  "ui.life_week.done": "Done",
+  "ui.life_week.leave": "Leave",
+  "ui.life_week.badge": "Story",
+  "ui.life_week.yesterday": "Yesterday: {0}",
+  "ui.life_week.earlier": "Earlier: {0}"
+}
