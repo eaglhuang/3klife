@@ -140,3 +140,27 @@ export function giftBarSlots(count: number, w: number, h: number, unit: number, 
     const panel = { x: 0, y: (top + 8 * unit + low) / 2, w: Math.min(w, inner + 16 * unit), h: top + 8 * unit - low };
     return { boxes, end, panel, height: top + 8 * unit + h / 2 };
 }
+
+/** 剪影手臂：手的落點（x 以兩人中點為 0、單位＝半身寬；y＝身高比例） */
+export interface RingHand { x: number; y: number }
+export interface RingShadePose { /** 站定時離中點多遠（半身寬倍數） */ half: number; hands: [RingHand, RingHand]; bow: number }
+
+/** side -1 左、1 右；第一隻是內側手、第二隻是外側手 */
+export function ringShadePose(action: RingActionId, side: -1 | 1): RingShadePose {
+    const make = (half: number, inner: [number, number] | null, outer: [number, number] | null, bow = 0): RingShadePose => {
+        // 沒指定就垂在身側
+        const hang = (dir: number): RingHand => ({ x: side * half + dir * 0.75, y: 0.28 });
+        return { half, bow, hands: [inner ? { x: inner[0], y: inner[1] } : hang(-side), outer ? { x: outer[0], y: outer[1] } : hang(side)] };
+    };
+    if (action === 'handshake') return make(1.25, [0, 0.4], null);
+    if (action === 'highfive') return make(1.2, [side * 0.08, 1.05], null);
+    // 環抱：兩手都伸到對方背後
+    if (action === 'hug') return make(0.55, [-side * 1.0, 0.5], [-side * 0.9, 0.34]);
+    if (action === 'pat') return make(1.0, side < 0 ? [1.0, 0.98] : null, null);
+    if (action === 'greet') return make(1.6, null, [side * 2.55, 0.95]);
+    if (action === 'apologize' || action === 'ask') {
+        const front = side * 1.5 - side * 0.65;
+        return make(1.5, [front, 0.45], [front, 0.42], side < 0 ? (action === 'ask' ? 14 : 30) : 0);
+    }
+    return make(action === 'glare' ? 1.8 : 1.3, null, null);
+}

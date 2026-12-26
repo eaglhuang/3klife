@@ -4,10 +4,13 @@
  */
 import { Color, Graphics, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import { uiLabel, uiNode, uiWrite } from '../../kit/UiKitNodes';
-import type { RingActionId } from '../LifeRingMenuModel';
+import { ringShadePose, type RingActionId, type RingShadePose } from '../LifeRingMenuModel';
 import { paintRingIcon } from './LifeRingIcons';
 
-const SHADE = new Color(60, 90, 110, 120);
+/** 淡色無臉；左右兩色加深色輪廓，重疊時仍分得出兩個人 */
+const SHADE_L = new Color(160, 196, 210, 235);
+const SHADE_R = new Color(222, 190, 170, 235);
+const LINE = new Color(52, 78, 94, 220);
 const GLAZE = new Color(248, 250, 248, 230);
 const GOLD = new Color(190, 154, 90, 255);
 const INK = new Color(23, 68, 90, 255);
@@ -16,36 +19,65 @@ const HEART = new Color(224, 82, 110, 255);
 const MEET_SEC = 0.5;
 const HOLD_SEC = 2.1;
 
-/** 兩人最後的間距（半身寬倍數）、手臂抬高（身高倍數）與伸出長度；bow＝彎腰角度 */
-interface Pose { gap: number; armY: number; reach: number; bow?: number }
-const POSES: Readonly<Partial<Record<RingActionId, Pose>>> = {
-    hug: { gap: 0.55, armY: 0.55, reach: 1.5 },
-    handshake: { gap: 1.25, armY: 0.42, reach: 1.25 },
-    highfive: { gap: 1.2, armY: 0.95, reach: 1.2 },
-    pat: { gap: 0.95, armY: 0.9, reach: 1.1 },
-    greet: { gap: 1.6, armY: 0.9, reach: 0.7 },
-    apologize: { gap: 1.5, armY: 0.45, reach: 0.6, bow: 30 },
-    ask: { gap: 1.5, armY: 0.5, reach: 0.6, bow: 14 },
-    glare: { gap: 1.8, armY: 0.35, reach: 0.3 },
-};
-const PLAIN: Pose = { gap: 1.4, armY: 0.4, reach: 0.5 };
+/** 身高＝半身寬 × 2.6 */
+const TALL = 2.6;
 
-/** s＝半身寬；side -1 左、1 右 */
-function silhouette(parent: Node, side: -1 | 1, s: number, pose: Pose): Node {
+/** 身體：兩腳、長袍、頭和髮髻 */
+function shadeBody(parent: Node, side: -1 | 1, s: number, unit: number): Node {
     const n = uiNode(parent, side < 0 ? 'ShadeL' : 'ShadeR');
     const g = n.addComponent(Graphics);
-    const h = s * 2.6;
-    g.fillColor = SHADE;
-    g.circle(0, h * 0.82, s * 0.45);
+    const h = s * TALL;
+    g.fillColor = side < 0 ? SHADE_L : SHADE_R;
+    g.strokeColor = LINE;
+    g.lineWidth = 1.5 * unit;
+    const shape = (points: ReadonlyArray<readonly [number, number]>): void => {
+        points.forEach(([x, y], i) => (i === 0 ? g.moveTo(x * s, y * h) : g.lineTo(x * s, y * h)));
+        g.close();
+        g.fill();
+        g.stroke();
+    };
+    shape([[-0.38, 0], [-0.1, 0], [-0.06, 0.22], [-0.3, 0.22]]);
+    shape([[0.1, 0], [0.38, 0], [0.3, 0.22], [0.06, 0.22]]);
+    shape([[-0.38, 0.64], [0.38, 0.64], [0.56, 0.16], [-0.56, 0.16]]);
+    g.circle(side * s * 0.12, h * 0.98, s * 0.17);
     g.fill();
-    g.ellipse(0, h * 0.32, s * 0.55, h * 0.34);
-    g.fill();
-    g.strokeColor = SHADE;
-    g.lineWidth = s * 0.26;
-    g.lineCap = Graphics.LineCap.ROUND;
-    g.moveTo(0, h * 0.5);
-    g.lineTo(-side * s * pose.reach, h * pose.armY);
     g.stroke();
+    g.circle(0, h * 0.8, s * 0.38);
+    g.fill();
+    g.stroke();
+    return n;
+}
+
+/** 手臂畫在兩個身體之上（擁抱時看得到繞到背後的手）；finalX＝站定位置 */
+function shadeArms(parent: Node, side: -1 | 1, s: number, unit: number, pose: RingShadePose, finalX: number): Node {
+    const n = uiNode(parent, side < 0 ? 'ArmsL' : 'ArmsR');
+    const g = n.addComponent(Graphics);
+    const h = s * TALL;
+    g.lineCap = Graphics.LineCap.ROUND;
+    g.lineJoin = Graphics.LineJoin.ROUND;
+    pose.hands.forEach((hand, i) => {
+        const sx = (i === 0 ? -side : side) * s * 0.32;
+        const hx = hand.x * s - finalX;
+        const hy = hand.y * h;
+        const trace = (): void => {
+            g.moveTo(sx, h * 0.58);
+            g.lineTo((sx + hx) / 2, (h * 0.58 + hy) / 2 - h * 0.08);
+            g.lineTo(hx, hy);
+            g.stroke();
+        };
+        g.strokeColor = LINE;
+        g.lineWidth = s * 0.24 + 3 * unit;
+        trace();
+        g.strokeColor = side < 0 ? SHADE_L : SHADE_R;
+        g.lineWidth = s * 0.24;
+        trace();
+        g.fillColor = side < 0 ? SHADE_L : SHADE_R;
+        g.strokeColor = LINE;
+        g.lineWidth = 1.5 * unit;
+        g.circle(hx, hy, s * 0.17);
+        g.fill();
+        g.stroke();
+    });
     return n;
 }
 
@@ -67,20 +99,25 @@ export interface RingActOptions {
 export function playRingAct(o: RingActOptions): RingActHandle {
     const root = uiNode(o.parent, 'LifeRingAct');
     root.setPosition(o.x, o.y, 0);
-    const pose = POSES[o.action] ?? PLAIN;
-    const s = 18 * o.unit;
-    ([-1, 1] as const).forEach((side) => {
-        const n = silhouette(root, side, s, pose);
-        n.setPosition(side * s * 3, 0, 0);
-        const at = new Vec3(side * s * pose.gap * 0.7, 0, 0);
-        const t = tween(n).to(MEET_SEC, { position: at }, { easing: 'sineOut' });
-        if (pose.bow && side < 0) t.to(0.35, { angle: -pose.bow }).to(0.35, { angle: 0 });
-        else t.to(0.18, { position: new Vec3(at.x, 5 * o.unit, 0) }).to(0.18, { position: at }).to(0.18, { position: new Vec3(at.x, 3 * o.unit, 0) }).to(0.18, { position: at });
-        t.start();
+    const s = 24 * o.unit;
+    const sides = [-1, 1] as const;
+    const poses = sides.map((side) => ringShadePose(o.action, side));
+    const finals = sides.map((side, i) => side * poses[i].half * s);
+    const bodies = sides.map((side) => shadeBody(root, side, s, o.unit));
+    const arms = sides.map((side, i) => shadeArms(root, side, s, o.unit, poses[i], finals[i]));
+    sides.forEach((side, i) => {
+        for (const n of [bodies[i], arms[i]]) {
+            n.setPosition(side * s * 3.2, 0, 0);
+            const at = new Vec3(finals[i], 0, 0);
+            const t = tween(n).to(MEET_SEC, { position: at }, { easing: 'sineOut' });
+            if (poses[i].bow) t.to(0.35, { angle: -poses[i].bow }).to(0.35, { angle: 0 });
+            else t.to(0.18, { position: new Vec3(at.x, 5 * o.unit, 0) }).to(0.18, { position: at }).to(0.18, { position: new Vec3(at.x, 3 * o.unit, 0) }).to(0.18, { position: at });
+            t.start();
+        }
     });
     if (o.delta) {
         const heart = uiNode(root, 'Heart');
-        heart.setPosition(s * 2.8, s * 2, 0);
+        heart.setPosition(s * 3, s * 2.2, 0);
         const g = heart.addComponent(Graphics);
         const r = 7 * o.unit;
         g.fillColor = HEART;

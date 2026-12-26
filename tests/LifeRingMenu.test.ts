@@ -1,6 +1,6 @@
 /** LifeRingMenu：依交情出動作、按鈕排位避讓、旁人讓位（純邏輯） */
 import { assert, TestSuite } from './TestRunner';
-import { circleHitsRect, circleInside, circlesHit, giftBarSlots, ringActions, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
+import { circleHitsRect, circleInside, circlesHit, giftBarSlots, ringActions, ringShadePose, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
 
 export function createLifeRingMenuSuite(): TestSuite {
     const suite = new TestSuite('LifeRingMenu (點人環形選單)');
@@ -62,6 +62,16 @@ export function createLifeRingMenuSuite(): TestSuite {
             const low = panel.y - panel.h / 2;
             assert.isTrue(low >= -h / 2 + floor && panel.y + panel.h / 2 <= h / 2 && panel.w <= w, `${w} 壓到下排或出界`);
             for (const b of [...boxes, end]) assert.isTrue(b.y - b.h / 2 >= low && Math.abs(b.x) + b.w / 2 <= panel.w / 2, `${w} 格子出板`);
+        }
+    });
+
+    suite.test('雙人剪影：握手兩手相接、擊掌舉過頭、擁抱手繞到對方背後', () => {
+        const [l, r] = [ringShadePose('handshake', -1), ringShadePose('handshake', 1)];
+        assert.equals(`${l.hands[0].x},${l.hands[0].y}`, `${r.hands[0].x},${r.hands[0].y}`);
+        assert.isTrue(ringShadePose('highfive', -1).hands[0].y > 1);
+        for (const side of [-1, 1] as const) {
+            const p = ringShadePose('hug', side);
+            for (const hand of p.hands) assert.isTrue(hand.x * -side > p.half, '手沒繞過對方身體中線');
         }
     });
 
