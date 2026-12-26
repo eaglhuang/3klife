@@ -1,6 +1,7 @@
 // @spec-source → 放走俘虜頓悟改成先問再扣（PROG-2-12450）
 /** EpiphanyCardPage — 放走俘虜後的頓悟小卡；ask() 回 true＝按「學」、false＝按「先不要」。 */
 import { Director, director, type Node } from 'cc';
+import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
 import { acceptEpiphanyYes, EPIPHANY_SHOW_DELAY_MS } from './EpiphanyCardGuard';
 import { epiphanyCardScreen, type EpiphanyCardView } from './EpiphanyCardLayout';
 import { epiphanyCardText } from './EpiphanyCardText';
@@ -15,6 +16,8 @@ export class EpiphanyCardPage {
     constructor(parent: Node, lookup?: UxLookup) {
         const t = epiphanyCardText(lookup);
         this._page = new UxPage(parent, 'EpiphanyCardPage', ({ width, height, insets }) => epiphanyCardScreen(width, height, this._view, t, insets), (action) => this.act(action));
+        // 尺寸一變自己重畫：卡開著時轉手機，大廳可以讓畫面跟著轉
+        markSelfRedrawing(this._page.node);
     }
 
     /** 小卡的節點，宿主用來把它拉到最前 */

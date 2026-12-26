@@ -78,6 +78,11 @@ export function createBlockedCaptureSuite(): TestSuite {
         assert.isTrue(drop >= 0 && drop < lobby.indexOf("this._windows.hold('epiphany'"));
     });
 
+    suite.test('頓悟卡登記為自己會換版面，轉手機時畫面跟著轉', () => {
+        const card = fs.readFileSync('assets/scripts/ui/coreux/EpiphanyCardPage.ts', 'utf8');
+        assert.isTrue(card.includes('markSelfRedrawing(this._page.node);'));
+    });
+
     suite.test('戰場接線：開關擋下時走替代路徑，且不進大牢', () => {
         const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
         assert.isTrue(bridge.includes('this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));\n          return null;'));
