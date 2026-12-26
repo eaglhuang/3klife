@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "pack": "店裡的二選一-100",
+    "title": "店裡的二選一 100 組（首批 12 組試稿）",
+    "batch": "1/9 (12/100)",
+    "rules": "不寫人物台詞、不寫遊戲數值、無誰對誰錯、好笑優先、不寫感情與肢體親密；選項各8字內、演出各20字內；地點來自 life-scenes.json"
+  },
+  "choices": [
+    {
+      "id": "sc_01",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "好奇",
+      "situation": "櫃檯最底層壓著一本無名殘卷，封皮畫著奇怪的三腳鳥。",
+      "optionA": "湊近研究鳥腳",
+      "outcomeA": "翻開發現竟是廚子畫錯的烤鴨插圖。",
+      "optionB": "問掌櫃來歷",
+      "outcomeB": "掌櫃推說是前朝秘籍，眼神飄向別處。"
+    },
+    {
+      "id": "sc_02",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "愛乾淨",
+      "situation": "最高層竹簡積了一層灰，隨手一抽差點打翻墨硯。",
+      "optionA": "踮腳輕抽竹簡",
+      "outcomeA": "灰塵飄成小雪花，掌櫃連忙掩鼻退開。",
+      "optionB": "搬矮凳慢慢擦",
+      "outcomeB": "擦出一整排乾淨書架，自己卻成了灰臉貓。"
+    },
+    {
+      "id": "sc_03",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "務實",
+      "situation": "行會佈告板貼滿奇特委託，其中一張寫著協尋走失的大白鵝。",
+      "optionA": "接下找鵝委託",
+      "outcomeA": "照著叫聲繞半圈，大鵝竟跟在後頭逛街。",
+      "optionB": "先看正常貨單",
+      "outcomeB": "低頭核對貨單時，窗外剛好飛過一根白鵝毛。"
+    },
+    {
+      "id": "sc_04",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "豪爽",
+      "situation": "兩個商隊夥計為了這車乾魚誰搬得快爭論不休。",
+      "optionA": "幫忙搬一筐試",
+      "outcomeA": "搬得飛快但衣袖沾滿魚味，引來街貓尾隨。",
+      "optionB": "當裁判喊口號",
+      "outcomeB": "嗓門太亮震飛簷下麻雀，兩人反倒停手發笑。"
+    },
+    {
+      "id": "sc_05",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "愛熱鬧",
+      "situation": "熱水池飄著淡淡艾草味，牆邊擺著兩疊一樣大的新舊木瓢。",
+      "optionA": "拿舊木瓢舀水",
+      "outcomeA": "舀起太滿濺出半瓢，順勢洗淨對面石階。",
+      "optionB": "試試新大木瓢",
+      "outcomeB": "木頭太浮一壓彈回，水花打成漂亮圓弧。"
+    },
+    {
+      "id": "sc_06",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "謹慎",
+      "situation": "剛推開門就看見地上有一顆滑溜溜的濕皂角。",
+      "optionA": "腳尖輕輕撥開",
+      "outcomeA": "皂角一路滑進角落木桶，清脆噹啷一聲。",
+      "optionB": "蹲下撿放高架",
+      "outcomeB": "放好才站起身，頭頂差點碰著乾毛巾竹竿。"
+    },
+    {
+      "id": "sc_07",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "文雅",
+      "situation": "鄰桌下棋下到一半卡住，兩人齊齊盯著一顆猶豫不決的棋子。",
+      "optionA": "端茶靜看棋局",
+      "outcomeA": "盯得太入神，茶壺涼透了才想起還沒倒水。",
+      "optionB": "點頭假裝懂了",
+      "outcomeB": "兩人竟立刻信心大增，雙雙拍桌落子。"
+    },
+    {
+      "id": "sc_08",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "貪吃",
+      "situation": "小二端出一盤熱騰騰芝麻餅，最中間那塊烤得特別圓鼓。",
+      "optionA": "先夾圓鼓那塊",
+      "outcomeA": "一咬下去空心酥響，熱氣飄出淡淡芝麻香。",
+      "optionB": "把大塊讓旁邊",
+      "outcomeB": "自己挑到邊角那塊，脆邊居然意外特別香。"
+    },
+    {
+      "id": "sc_09",
+      "placeId": "mkt_tavern",
+      "placeName": "酒樓",
+      "personality": "愛面子",
+      "situation": "桌上新開一壇果酒，酒味香甜卻配著一盤超級酸的漬梅。",
+      "optionA": "鎮定夾顆漬梅",
+      "outcomeA": "酸得眉頭瞬間打結，還硬是維持端正坐姿。",
+      "optionB": "先喝一口果酒",
+      "outcomeB": "香甜順口心情大好，轉頭好奇偷瞄旁邊漬梅。"
+    },
+    {
+      "id": "sc_10",
+      "placeId": "mkt_street",
+      "placeName": "市集",
+      "personality": "精明",
+      "situation": "攤子上的竹編蚱蜢活靈活現，旁邊還擺著一隻胖乎乎的泥老虎。",
+      "optionA": "選竹編大蚱蜢",
+      "outcomeA": "風一吹觸鬚晃個不停，路邊小孩看得直拍手。",
+      "optionB": "選胖泥小老虎",
+      "outcomeB": "搖起來肚子沙沙作響，威風又有點呆萌。"
+    },
+    {
+      "id": "sc_11",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "好勝",
+      "situation": "牆角靠著兩把剛磨好的菜刀與鐵鏟，在爐火映照下閃閃發亮。",
+      "optionA": "試揮大鐵鏟",
+      "outcomeA": "架勢十足像練長槍，鐵匠看得忍不住笑出聲。",
+      "optionB": "細看新磨菜刀",
+      "outcomeB": "鏡面反光映出自己鼻尖一抹黑灰，趕緊擦掉。"
+    },
+    {
+      "id": "sc_12",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "溫厚",
+      "situation": "拉風箱的學徒打個哈欠節奏亂了，爐火忽明忽暗。",
+      "optionA": "幫忙穩拉風箱",
+      "outcomeA": "節奏平穩火苗竄高，學徒精神一振直點頭。",
+      "optionB": "遞去一碗溫水",
+      "outcomeB": "學徒喝完道謝，順手把鐵鉗擺得更加整齊。"
+    }
+  ]
+}
