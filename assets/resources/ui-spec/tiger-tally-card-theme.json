@@ -38,7 +38,7 @@
   "frameTiers": {
     "white": {
       "name": "白",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_white",
       "framePortrait": null,
       "tint": [226, 226, 230, 255],
       "accent": [255, 255, 255, 255],
@@ -46,7 +46,7 @@
     },
     "green": {
       "name": "綠",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_green",
       "framePortrait": null,
       "tint": [84, 170, 96, 255],
       "accent": [214, 255, 216, 255],
@@ -54,7 +54,7 @@
     },
     "blue": {
       "name": "藍",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_blue",
       "framePortrait": null,
       "tint": [60, 128, 214, 255],
       "accent": [206, 230, 255, 255],
@@ -62,7 +62,7 @@
     },
     "purple": {
       "name": "紫",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_purple",
       "framePortrait": null,
       "tint": [142, 84, 206, 255],
       "accent": [236, 214, 255, 255],
@@ -70,7 +70,7 @@
     },
     "gold": {
       "name": "金",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_gold",
       "framePortrait": null,
       "tint": [200, 150, 30, 255],
       "accent": [255, 241, 168, 255],
@@ -78,7 +78,7 @@
     },
     "red": {
       "name": "紅",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_red",
       "framePortrait": null,
       "tint": [185, 64, 42, 255],
       "accent": [255, 210, 122, 255],
@@ -86,7 +86,7 @@
     },
     "rainbow": {
       "name": "彩",
-      "frame": null,
+      "frame": "ui/tiger-tally/theme/tally_frame_rainbow",
       "framePortrait": null,
       "tint": [236, 120, 190, 255],
       "accent": [255, 248, 214, 255],
