@@ -140,6 +140,7 @@ import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
 import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
 import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
+import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
@@ -1330,6 +1331,7 @@ export class LobbyScene extends Component {
 
         this._ready = true;
         this._startLobbyWire();
+        this._bindYearEndReward();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         SceneLoadProgress.complete();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
@@ -1400,6 +1402,7 @@ export class LobbyScene extends Component {
         if (scheduler.cancelled || !this.node?.isValid) return;
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
+        this._reopenUnwatchedCeremony();
         // 年終守城打完回到大廳（PROG-2-9426）：季報窗等背景面板掛好了才自動換年
         void this._resumeYearEndRollover();
     }
@@ -8856,6 +8859,23 @@ export class LobbyScene extends Component {
             UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 換年用面板補建失敗，仍嘗試自動換年', error);
         }
         await this._resumeYearEndRollover();
+    }
+
+    /** 賞賜在歲末結算當下入帳：掛在大廳就緒時，不等背景的年報面板 */
+    private _bindYearEndReward(): void {
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.YearEnded, (payload?: unknown) => {
+            const year = (payload as YearReport | undefined)?.year ?? 0;
+            if (year > 0) seasonPanels.settleYearEndReward(this._seasonPanelsCtx, year);
+        }));
+    }
+
+    /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
+    private _reopenUnwatchedCeremony(): void {
+        const session = services().session;
+        const year = unwatchedCeremonyYear(session.clanUuid);
+        if (year <= 0 || year > session.lastCeremonyYear) return;
+        this._pendingCeremonyYear = year;
+        this._openYearEndCeremony();
     }
 
     /** 年終守城打完回到大廳時還停在第 4 季：自動換到下一年（勝敗都換，PROG-2-9426） */

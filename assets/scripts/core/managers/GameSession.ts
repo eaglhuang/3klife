@@ -10995,6 +10995,11 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoSave && this._save) await this.save();
     }
 
+    /** 已記過典禮分數的最後一年；沒有回 0（讀回舊檔後不補開還沒發生的典禮） */
+    public get lastCeremonyYear(): number {
+        return this._lastCeremonyScore?.year ?? 0;
+    }
+
     /** 典禮賞賜入帳的銀兩不算明年的「年收入」：從本年計數扣回，避免獎金反過來墊高下年分數 */
     public excludeFromYearSilverIncome(amount: number): void {
         if (Number.isFinite(amount) && amount > 0) this._yearSilverIncome = Math.max(0, this._yearSilverIncome - amount);

@@ -14,6 +14,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
 import { openYearEndPages } from '../../coreux/YearEndPages';
 import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
+import { collectYearEndOutcome, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
@@ -230,6 +231,26 @@ export function ensureCeremonyClip(name: string): void {
     assetManager.loadBundle('audio', (err, bundle) => { if (!err && bundle) loadClip(bundle); });
 }
 
+/** 歲末結算當下就算榜、入帳；之後開典禮拿同一份結果 */
+export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number): YearEndSettlement {
+    const session = services().session;
+    return settleYearEnd(session.clanUuid, year, () => {
+        const { scoreInput, context } = session.yearEndScoreInputs();
+        const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
+        const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
+        void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
+        return result;
+    }, creditYearEndReward);
+}
+
+async function creditYearEndReward(result: YearEndRankingResult) {
+    const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+    services().session.excludeFromYearSilverIncome(outcome.silver);
+    // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
+    if (outcome.silver > 0) await services().session.save().catch(() => undefined);
+    return outcome;
+}
+
 /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
 export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     const host = ctx.ceremonyHost;
@@ -238,14 +259,13 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     if (!host || !panel || year <= 0) return false;
     ctx.pendingCeremonyYear = 0;
     const session = services().session;
-    const { scoreInput, context } = session.yearEndScoreInputs();
-    const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
+    const held = yearEndSettlementOf(session.clanUuid);
+    const settlement = held?.year === year ? held : settleYearEndReward(ctx, year);
+    const result = settlement.result;
     // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
     session.recordYear1Sprint(year, result.playerRank);
     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
     ctx.ceremonyResult = result;
-    const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
-    void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
     panel.setCrowd(
         pickCeremonyCrowd(session.roster, (id) => session.bondAffinityOf(id), ceremonyCrowdConfig),
@@ -265,6 +285,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     );
     const pages = yearEndPagesSource(year);
     panel.setOnFinished(() => {
+        settlement.watched = true;
         // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
         session.noteLifeAward(fameChampionIds(fameBoards));
         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
@@ -344,12 +365,11 @@ export async function claimYearEndCeremonyReward(ctx: LobbySeasonPanelsContext):
     if (!result || !panel || ctx.ceremonyClaiming) return;
     ctx.ceremonyClaiming = true;
     try {
-        const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+        const outcome = await collectYearEndOutcome(yearEndSettlementOf(services().session.clanUuid), result, creditYearEndReward);
         if (!outcome.ok) {
             panel.showClaimMessage(ctx.panelT('ui.ceremony.claim_failed'));
             return;
         }
-        services().session.excludeFromYearSilverIncome(outcome.silver);
         panel.showClaimMessage(outcome.alreadyClaimed
             ? ctx.panelT('ui.ceremony.claimed_again')
             : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));
