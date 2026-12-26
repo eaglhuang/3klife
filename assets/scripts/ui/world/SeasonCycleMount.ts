@@ -77,11 +77,12 @@ function aboutYouFirstOn(tuning: unknown): boolean {
     return /[?&]aboutYouFirst=1(&|$)/.test(search);
 }
 
-/** 功能旗標：season-show-tuning 的 worldDiplomacy（預設 false），驗收可用網址 ?worldDiplomacyShow=1 */
+/**
+ * 季末演出的真實事件佇列（交易／送禮／外交／會盟，取自 GameSession.peekWorldEvents）：預設開啟，
+ * 佇列沒有事件就不播。season-show-tuning 的 worldDiplomacy 設為 false 才關。
+ */
 function worldDiplomacyOn(tuning: unknown): boolean {
-    if ((tuning as { worldDiplomacy?: boolean }).worldDiplomacy === true) return true;
-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    return /[?&]worldDiplomacyShow=1(&|$)/.test(search);
+    return (tuning as { worldDiplomacy?: boolean }).worldDiplomacy !== false;
 }
 
 const SEASON_NAMES = ['春季', '夏季', '秋季', '冬季'];
