@@ -1,0 +1,277 @@
+From 5bf5e5c2fc44377b900bb2838135084c06ad7f86 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:58:29 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E8=BD=89=E5=90=91=E9=81=AE?=
+ =?UTF-8?q?=E7=BD=A9=E5=8F=AA=E5=9C=A8=E6=9C=83=E9=87=8D=E8=BC=89=E6=99=82?=
+ =?UTF-8?q?=E8=93=8B=E3=80=81=E5=A3=93=E8=91=97=E7=9A=84=E9=96=8B=E5=A0=B4?=
+ =?UTF-8?q?=E9=80=9A=E7=9F=A5=E8=B7=A8=E5=A0=B4=E6=99=AF=E4=BF=9D=E7=95=99?=
+ =?UTF-8?q?=E3=80=81=E4=BB=BB=E5=8B=99=E6=A2=9D=E8=AE=93=E9=96=8B=E5=81=B4?=
+ =?UTF-8?q?=E9=82=8A=E5=9C=96=E7=A4=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/core/HeldOpeningNotices.ts  | 10 ++++
+ .../ui/core/HeldOpeningNotices.ts.meta        |  9 ++++
+ assets/scripts/ui/core/LobbyOpeningPanels.ts  | 19 ++++---
+ assets/scripts/ui/kit/UiRunningBar.ts         | 11 +++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 21 ++++++--
+ tests/HallOneOnly1227c.test.ts                | 54 +++++++++++++++++++
+ 6 files changed, 109 insertions(+), 15 deletions(-)
+ create mode 100644 assets/scripts/ui/core/HeldOpeningNotices.ts
+ create mode 100644 assets/scripts/ui/core/HeldOpeningNotices.ts.meta
+
+diff --git a/assets/scripts/ui/core/HeldOpeningNotices.ts b/assets/scripts/ui/core/HeldOpeningNotices.ts
+new file mode 100644
+index 000000000..f93e82677
+--- /dev/null
++++ b/assets/scripts/ui/core/HeldOpeningNotices.ts
+@@ -0,0 +1,10 @@
++/**
++ * HeldOpeningNotices — 開場與教學期間壓著沒發的通知（紅顏、子嗣名字）。
++ * 放在模組裡（比照 chronicleCarry）：轉向重載大廳場景時不跟著丟；不是轉向進大廳就清掉。只在記憶體，不進存檔。
++ */
++export const heldOpeningNotices: { beauty: string | null; starterYouth: string | null } = { beauty: null, starterYouth: null };
++
++export function clearHeldOpeningNotices(): void {
++    heldOpeningNotices.beauty = null;
++    heldOpeningNotices.starterYouth = null;
++}
+diff --git a/assets/scripts/ui/core/HeldOpeningNotices.ts.meta b/assets/scripts/ui/core/HeldOpeningNotices.ts.meta
+new file mode 100644
+index 000000000..c155b66da
+--- /dev/null
++++ b/assets/scripts/ui/core/HeldOpeningNotices.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "72f0c50c-8f18-440a-b9c9-c592dbabc6c7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 0430c38ad..13bd8253c 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 新手開場規格書 OPEN-05 / PROG-2-9010
++import { heldOpeningNotices } from './HeldOpeningNotices';
+ import type { Node } from 'cc';
+ import type { GameSession } from '../../core/managers/GameSession';
+ import type { GachaConfig } from '../../core/models/GachaConfig';
+@@ -89,8 +90,6 @@ export class LobbyOpeningPanels {
+     private _destiny: DestinyOpeningController | null = null;
+     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
+     private _destinyNode: Node | null = null;
+-    private _pendingBeauty: string | null = null;
+-    private _pendingStarterYouth: string | null = null;
+     /** 宿命池開局後已推進開場；只推進一次 */
+     private _destinyAdvanced = false;
+ 
+@@ -133,14 +132,14 @@ export class LobbyOpeningPanels {
+     /** 與季報共用宿主的開場守衛；出場介紹或教學未結束時保留通知。 */
+     public flushPendingBeauty(): void {
+         if (this._ports.canNotifyBeauty?.() === false) return;
+-        if (this._pendingBeauty) {
+-            const name = this._pendingBeauty;
+-            this._pendingBeauty = null;
++        if (heldOpeningNotices.beauty) {
++            const name = heldOpeningNotices.beauty;
++            heldOpeningNotices.beauty = null;
+             this._ports.notifyBeauty(name);
+         }
+-        if (this._pendingStarterYouth) {
+-            const childName = this._pendingStarterYouth;
+-            this._pendingStarterYouth = null;
++        if (heldOpeningNotices.starterYouth) {
++            const childName = heldOpeningNotices.starterYouth;
++            heldOpeningNotices.starterYouth = null;
+             this._ports.notifyStarterYouth?.(childName);
+         }
+     }
+@@ -258,11 +257,11 @@ export class LobbyOpeningPanels {
+                 const beautyId = this._destiny?.beautyId;
+                 const beautyName = beautyId ? this._ports.generals().find(g => g.id === beautyId)?.name : null;
+                 if (beautyName) {
+-                    this._pendingBeauty = beautyName;
++                    heldOpeningNotices.beauty = beautyName;
+                 }
+                 const starterChild = session.roster.find(g => isYouthGeneral(g));
+                 if (starterChild) {
+-                    this._pendingStarterYouth = starterChild.name;
++                    heldOpeningNotices.starterYouth = starterChild.name;
+                 }
+                 this.flushPendingBeauty();
+                 this._ports.refreshSeasonHud();
+diff --git a/assets/scripts/ui/kit/UiRunningBar.ts b/assets/scripts/ui/kit/UiRunningBar.ts
+index 3333af22a..f8baf687a 100644
+--- a/assets/scripts/ui/kit/UiRunningBar.ts
++++ b/assets/scripts/ui/kit/UiRunningBar.ts
+@@ -5,6 +5,12 @@ import { runningBarRects, type BarRect } from '../../shared/RunningBarLayout';
+ import { mountUiButton, type UiButtonHandle } from './UiButton';
+ import { uiNode, uiPx } from './UiKitNodes';
+ 
++/** 橫拿時左側「祭／圖」圖示直排佔到 x=160（left 20＋寬 140），小條讓到它右邊；直拿在下方不重疊 */
++export function clearOfSideIcons(r: BarRect, canvasW: number, canvasH: number): BarRect {
++    const shift = canvasW > canvasH ? Math.max(0, 176 - r.x) : 0;
++    return { x: r.x + shift, y: r.y, w: r.w - shift, h: r.h };
++}
++
+ export interface RunningItem { id: string; name: string; seasonsLeft: number }
+ 
+ function t(key: string, fallback: string, ...args: (string | number)[]): string {
+@@ -57,7 +63,10 @@ export class UiRunningBar {
+         if (!this.node.active) return;
+         const size = this._root.getComponent(UITransform) ?? view.getVisibleSize();
+         const rects = runningBarRects(size.width, uiPx(1), this._open ? this._items.length : 0);
+-        const put = (handle: UiButtonHandle, r: BarRect): void => handle.place(r.x + r.w / 2 - size.width / 2, r.y + r.h / 2 - size.height / 2, r.w, r.h);
++        const put = (handle: UiButtonHandle, raw: BarRect): void => {
++            const r = clearOfSideIcons(raw, size.width, size.height);
++            handle.place(r.x + r.w / 2 - size.width / 2, r.y + r.h / 2 - size.height / 2, r.w, r.h);
++        };
+         const label = { literal: `${t('ui.hallMission.pinned.bar', '進行中的任務 {0} 件', this._items.length + this._more)} ${this._open ? '▼' : '▲'}` };
+         const barView = { id: 'hall.running' as const, role: 'secondary' as const, text: label };
+         if (!this._bar) this._bar = mountUiButton(this.node, barView, () => { this._open = !this._open; this._draw(); });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ce2a9ecb4..64a3165d2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -58,6 +58,7 @@ import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines
+ import { MindRequestPanel } from '../components/mind/MindRequestPanel';
+ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
+ import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from '../kit/UiRotationCover';
++import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
+ import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId } from '../core/LobbyHallScreenBinder';
+ import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
+ import { LobbyBackdrop } from '../core/LobbyBackdrop';
+@@ -1190,6 +1191,7 @@ export class LobbyScene extends Component {
+         this._mountNotice.begin();
+         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
+         this._fromRotate = consumeOrientationReload();
++        if (!this._fromRotate) clearHeldOpeningNotices();
+         const mounts: Array<() => Promise<void>> = [
+             () => this._mountCityLayer(),
+             () => this._mountLobbyBackdrop(),
+@@ -7146,7 +7148,7 @@ export class LobbyScene extends Component {
+     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
+      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
+     private _installReloadGate(): void {
+-        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
++        const decide = (to?: 'portrait' | 'landscape'): boolean => {
+             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
+             // otherwise the design size changes under an open card and the orientation is never redone on close
+             const names = this._hallHostNames();
+@@ -7170,8 +7172,6 @@ export class LobbyScene extends Component {
+                 flowBusy: this._isHallFlowBusy(),
+                 activeHostNames: names,
+             });
+-            // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住
+-            if (to && move === 'switch') this._coverForRotation(to);
+             if (move !== 'rules') return move === 'switch';
+             // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+             if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
+@@ -7179,9 +7179,19 @@ export class LobbyScene extends Component {
+             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
+             if (to && this._hallMountsDone && allRedraw) return true;
+             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
++        };
++        this._canReloadHall = () => decide();
++        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
++            const ok = decide(to);
++            // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住。蓋不蓋用跟能不能重載同一個判斷，
++            // 不會重載（例如開著確認窗、更新提示）就不蓋；關掉後由 flushPendingOrientationReload 補重載
++            if (to) this._coverForRotation(ok && decide() ? to : this._builtOrientation);
++            return ok;
+         }));
+     }
+ 
++    private _canReloadHall: () => boolean = () => false;
++
+     private _rotationCover: Node | null = null;
+     private _builtOrientation = peekOrientation();
+ 
+@@ -7271,7 +7281,10 @@ export class LobbyScene extends Component {
+         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+         if (!canvas?.isValid) return;
+         const names = this._activeCanvasHostNames();
+-        flushPendingOrientationReload();
++        // 蓋上之後才跳出確認窗、這次重載不成了：掀開，別蓋住它
++        if (this._rotationCover && !this._canReloadHall()) this._coverForRotation(this._builtOrientation);
++        // 確認窗剛關、這一拍補重載：一樣先蓋住，存檔到換場之間不露出放大的舊版面
++        if (flushPendingOrientationReload()) this._coverForRotation(peekOrientation());
+         // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
+         if (peekOrientation() === 'portrait') {
+             for (const c of canvas.children) {
+diff --git a/tests/HallOneOnly1227c.test.ts b/tests/HallOneOnly1227c.test.ts
+index a9be7f370..255392f04 100644
+--- a/tests/HallOneOnly1227c.test.ts
++++ b/tests/HallOneOnly1227c.test.ts
+@@ -57,6 +57,60 @@ export function createHallOneOnly1227cSuite(): TestSuite {
+         assert.isFalse(reloader.hasPending);
+     });
+ 
++    suite.test('開著確認窗轉手機：尺寸照換但不蓋遮罩；關掉後才蓋、才重載', () => {
++        const manager = require('../assets/scripts/ui/core/OrientationManager');
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const { confirmModalNodeName } = require('../assets/scripts/ui/components/ConfirmModalLogic');
++        let gate: (to?: 'portrait' | 'landscape') => boolean = () => false;
++        const original = manager.setOrientationReloadGate;
++        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
++        const covers: string[] = [];
++        let open = [confirmModalNodeName('x')];
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, {
++            _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
++            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false, _builtOrientation: 'landscape',
++            _activeCanvasHostNames: () => ['LobbyHallHost', ...open], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
++            _coverForRotation: (to: string) => covers.push(to),
++        });
++        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
++        assert.isTrue(gate('portrait'), '確認窗自己會重排，尺寸照換');
++        assert.isFalse(gate(), '開著確認窗不重載');
++        assert.equals('landscape', covers.join(), '不重載就不蓋（傳原方向＝掀開）');
++        open = [];
++        assert.isTrue(gate(), '關掉後可以補重載');
++        covers.length = 0;
++        gate('portrait');
++        assert.equals('portrait', covers.join());
++    });
++
++    suite.test('教學中壓著的紅顏／子嗣通知，換一份大廳後照樣發一次', () => {
++        const { LobbyOpeningPanels } = require('../assets/scripts/ui/core/LobbyOpeningPanels');
++        const { heldOpeningNotices, clearHeldOpeningNotices } = require('../assets/scripts/ui/core/HeldOpeningNotices');
++        heldOpeningNotices.beauty = '貂蟬';
++        heldOpeningNotices.starterYouth = '阿斗';
++        const got: string[] = [];
++        const ports = (ready: boolean) => ({ canNotifyBeauty: () => ready, notifyBeauty: (n: string) => got.push(n), notifyStarterYouth: (n: string) => got.push(n) });
++        new LobbyOpeningPanels(ports(false)).flushPendingBeauty();
++        assert.equals('', got.join());
++        const next = new LobbyOpeningPanels(ports(true));
++        next.flushPendingBeauty();
++        next.flushPendingBeauty();
++        assert.equals('貂蟬,阿斗', got.join());
++        heldOpeningNotices.beauty = '舊局';
++        clearHeldOpeningNotices();
++        next.flushPendingBeauty();
++        assert.equals('貂蟬,阿斗', got.join(), '清掉後不帶到下一局');
++    });
++
++    suite.test('短橫屏進行中任務條讓開左側圖示鈕；直拿不動', () => {
++        const { clearOfSideIcons } = require('../assets/scripts/ui/kit/UiRunningBar');
++        const bar = { x: 20, y: 302, w: 1900, h: 122 };
++        const wide = clearOfSideIcons(bar, 2337, 1080);
++        assert.isTrue(wide.x >= 160 && wide.x + wide.w === bar.x + bar.w);
++        assert.equals(20, clearOfSideIcons(bar, 1080, 2337).x);
++    });
++
+     suite.test('底圖：主題圖載好前藏著，載好（或載失敗）才亮', () => {
+         const root = new Node('root');
+         const bg = new Node('bg');
+-- 
+2.43.0
+
