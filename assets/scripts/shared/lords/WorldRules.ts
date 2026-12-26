@@ -1,0 +1,434 @@
+// @spec-source → 諸侯決策層規格 §四
+/**
+ * WorldRules — 執行層：照命令單改天下（純函式，不接遊戲、不碰存檔）。腦袋出主意，改數字的只有這裡。
+ * 收入與糧餉不在這裡算（接線時沿用 rivals 既有的經營），避免算兩次。
+ * 打到玩家城的仗只記下來，結果等玩家戰場用 resolvePlayerDefense 交回。
+ */
+import type { LordOrder, LordOrderSheet } from './LordOrders';
+import type { LordOption, LordPastOrder } from './LordSituation';
+import { lordOptions } from './LordOptions';
+import {
+    PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, isActiveWar, neighborCities, pactOf, seededRandom,
+    type LordRules, type WorldLord, type WorldMapDef, type WorldState,
+} from './WorldState';
+import { WORLD_LIMITS, type WorldPact, type WorldWar, type WorldWarOutcome } from './WorldTruth';
+
+export type WorldEventKind =
+    | 'warDeclared' | 'battle' | 'stalemate' | 'cityCaptured' | 'warEnded' | 'aid' | 'alliance' | 'allianceBroken'
+    | 'gift' | 'envoy' | 'work' | 'officerCaptured' | 'officerDied' | 'succession' | 'lordFell';
+
+/** 本季真的發生的事；演出、小報、傳聞都該讀這份 */
+export interface LordWorldEvent {
+    readonly season: number;
+    readonly kind: WorldEventKind;
+    readonly lordId: string;
+    readonly targetLordId?: string;
+    readonly cityId?: string;
+    readonly warId?: string;
+    readonly officerId?: string;
+    readonly outcome?: WorldWarOutcome;
+}
+
+export interface LordOrderResult {
+    readonly lordId: string;
+    readonly order: LordOrder;
+    readonly outcome: 'done' | 'failed' | 'rejected';
+}
+
+export interface LordSeasonResult {
+    readonly state: WorldState;
+    readonly events: readonly LordWorldEvent[];
+    readonly results: readonly LordOrderResult[];
+}
+
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+interface Draft {
+    season: number;
+    lords: Record<string, Mutable<WorldLord>>;
+    worldCities: Record<string, { ownerId: string; garrison: number }>;
+    worldWars: Mutable<WorldWar>[];
+    worldPacts: Mutable<WorldPact>[];
+    worldLordPlans: Record<string, Mutable<WorldState['worldLordPlans'][string]>>;
+    worldOfficers: Record<string, WorldState['worldOfficers'][string]>;
+    worldRulers: Record<string, { rulerId: string; successions: number }>;
+}
+
+/** 純資料，直接整份複製 */
+const draftOf = (s: WorldState): Draft => JSON.parse(JSON.stringify(s)) as Draft;
+const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, roundHalfUp(n)));
+
+function editPact(d: Draft, x: string, y: string, change: { relation?: number; grudge?: number; alliedUntil?: number; truceUntil?: number }): void {
+    const now = pactOf(d as WorldState, x, y);
+    let p = d.worldPacts.find((q) => q.a === now.a && q.b === now.b);
+    if (!p) { p = { ...now }; d.worldPacts.push(p); }
+    if (change.relation) p.relation = clamp(p.relation + change.relation, -100, 100);
+    // grudge 是 y 對 x 記的仇（x 做了壞事）
+    if (change.grudge) {
+        if (p.a === y) p.grudgeA = clamp(p.grudgeA + change.grudge, 0, 100);
+        else p.grudgeB = clamp(p.grudgeB + change.grudge, 0, 100);
+    }
+    if (change.alliedUntil !== undefined) p.alliedUntil = change.alliedUntil;
+    if (change.truceUntil !== undefined) p.truceUntil = change.truceUntil;
+}
+
+function planOf(d: Draft, lordId: string): Draft['worldLordPlans'][string] {
+    return d.worldLordPlans[lordId] ??= { policy: 'prepare', lastOrders: [], restUntil: 0, lastWarSeason: -1, fatigue: 0 };
+}
+
+/** 扣兵：總兵與所在位置一起扣 */
+function lose(d: Draft, lordId: string, amount: number): void {
+    const l = d.lords[lordId];
+    if (l) l.troops = Math.max(0, l.troops - amount);
+}
+
+function endWar(d: Draft, w: Mutable<WorldWar>, outcome: WorldWarOutcome, events: LordWorldEvent[], rules: LordRules): void {
+    w.outcome = outcome;
+    w.endSeason = d.season;
+    w.allies = [];
+    for (const o of w.officerIds) if (d.worldOfficers[o]?.status === 'marching') delete d.worldOfficers[o];
+    w.attackerTroops = 0;
+    if (w.attackerId !== PLAYER_LORD_ID && d.lords[w.attackerId]) planOf(d, w.attackerId).restUntil = d.season + rules.war.restSeasonsAfterWar;
+    events.push({ season: d.season, kind: 'warEnded', lordId: w.attackerId, targetLordId: w.defenderId, cityId: w.cityId, warId: w.warId, outcome });
+}
+
+function fall(d: Draft, lordId: string, events: LordWorldEvent[], rules: LordRules): void {
+    const l = d.lords[lordId];
+    if (!l || l.fallen) return;
+    l.fallen = true;
+    l.troops = 0;
+    for (const c of Object.values(d.worldCities)) if (c.ownerId === lordId) { c.ownerId = ''; c.garrison = 0; }
+    for (const w of d.worldWars) {
+        if (!isActiveWar(w)) continue;
+        if (w.attackerId === lordId || w.defenderId === lordId) endWar(d, w, 'lordFell', events, rules);
+        else w.allies = w.allies.filter((a) => a.lordId !== lordId);
+    }
+    events.push({ season: d.season, kind: 'lordFell', lordId });
+}
+
+/** 君主出缺：名冊下一位在世且沒被俘的接；沒人接就滅國 */
+function succeed(d: Draft, lordId: string, events: LordWorldEvent[], rules: LordRules): void {
+    const l = d.lords[lordId];
+    const ruler = d.worldRulers[lordId];
+    if (!l || l.fallen) return;
+    const next = l.officerIds.find((o) => o !== ruler?.rulerId && d.worldOfficers[o]?.status !== 'dead' && d.worldOfficers[o]?.status !== 'captive');
+    if (!next) { fall(d, lordId, events, rules); return; }
+    d.worldRulers[lordId] = { rulerId: next, successions: (ruler?.successions ?? 0) + 1 };
+    events.push({ season: d.season, kind: 'succession', lordId, officerId: next });
+}
+
+export function applyRulerDeath(s: WorldState, lordId: string, rules: LordRules): { state: WorldState; events: LordWorldEvent[] } {
+    const d = draftOf(s);
+    const events: LordWorldEvent[] = [];
+    const rulerId = d.worldRulers[lordId]?.rulerId;
+    if (rulerId) {
+        d.worldOfficers[rulerId] = { status: 'dead' };
+        events.push({ season: d.season, kind: 'officerDied', lordId, officerId: rulerId });
+        succeed(d, lordId, events, rules);
+    }
+    return { state: d as WorldState, events };
+}
+
+/** 出征武將兵敗：可能被俘或陣亡 */
+function officerCasualties(d: Draft, w: WorldWar, captorId: string, random: () => number, events: LordWorldEvent[], rules: LordRules): void {
+    for (const officerId of w.officerIds) {
+        // 先前已陣亡或被俘的不再擲
+        const status = d.worldOfficers[officerId]?.status;
+        if (status === 'dead' || status === 'captive') continue;
+        const roll = random();
+        const dead = roll < rules.exec.deathChance;
+        if (!dead && roll >= rules.exec.deathChance + rules.exec.captiveChance) continue;
+        d.worldOfficers[officerId] = dead ? { status: 'dead' } : { status: 'captive', withLordId: captorId };
+        events.push({ season: d.season, kind: dead ? 'officerDied' : 'officerCaptured', lordId: w.attackerId, targetLordId: captorId, officerId, warId: w.warId });
+        if (d.worldRulers[w.attackerId]?.rulerId === officerId) succeed(d, w.attackerId, events, rules);
+    }
+}
+
+function capture(d: Draft, w: Mutable<WorldWar>, events: LordWorldEvent[], rules: LordRules): void {
+    const city = d.worldCities[w.cityId];
+    const loser = city.ownerId;
+    city.ownerId = w.attackerId;
+    // 出征兵留下守城
+    city.garrison = w.attackerTroops;
+    events.push({ season: d.season, kind: 'cityCaptured', lordId: w.attackerId, targetLordId: loser, cityId: w.cityId, warId: w.warId });
+    w.attackerTroops = 0;
+    endWar(d, w, 'captured', events, rules);
+    if (loser !== PLAYER_LORD_ID) {
+        editPact(d, w.attackerId, loser, { relation: -30, grudge: 40 });
+        if (citiesOf(d as WorldState, loser).length === 0) fall(d, loser, events, rules);
+    }
+}
+
+function fight(d: Draft, w: Mutable<WorldWar>, besieging: boolean, random: () => number, events: LordWorldEvent[], rules: LordRules): void {
+    const x = rules.exec;
+    const city = d.worldCities[w.cityId];
+    const allied = (side: 'attacker' | 'defender'): number => w.allies.filter((a) => a.side === side).reduce((n, a) => n + a.troops, 0);
+    const attack = (w.attackerTroops + allied('attacker')) * (0.8 + random() * 0.4) * (besieging ? x.besiegeBonus : 1);
+    const defend = (city.garrison + allied('defender')) * (0.8 + random() * 0.4) * x.defenseBonus;
+    const attackerWins = attack > defend * x.roundWinRatio;
+    const defenderWins = defend > attack * x.roundWinRatio;
+    const aRate = defenderWins ? x.loserLoss : x.winnerLoss;
+    const dRate = attackerWins ? x.loserLoss : x.winnerLoss;
+
+    let attackerLoss = roundHalfUp(w.attackerTroops * aRate);
+    w.attackerTroops -= attackerLoss;
+    lose(d, w.attackerId, attackerLoss);
+    let defenderLoss = roundHalfUp(city.garrison * dRate);
+    city.garrison -= defenderLoss;
+    lose(d, w.defenderId, defenderLoss);
+    w.allies = w.allies.map((a) => {
+        const n = roundHalfUp(a.troops * (a.side === 'attacker' ? aRate : dRate));
+        lose(d, a.lordId, n);
+        if (a.side === 'attacker') attackerLoss += n; else defenderLoss += n;
+        return { ...a, troops: a.troops - n };
+    });
+    w.rounds = [...w.rounds, { season: d.season, attackerLoss, defenderLoss }].slice(-WORLD_LIMITS.maxRounds);
+    events.push({ season: d.season, kind: attackerWins || defenderWins ? 'battle' : 'stalemate', lordId: w.attackerId, targetLordId: w.defenderId, cityId: w.cityId, warId: w.warId });
+
+    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * x.captureShare) { capture(d, w, events, rules); return; }
+    if (w.attackerTroops < x.minWarTroops) {
+        officerCasualties(d, w, w.defenderId, random, events, rules);
+        if (isActiveWar(w)) endWar(d, w, 'repelled', events, rules);
+    }
+}
+
+/** 一條命令；回傳成敗。呼叫前已核對過可選清單與用量 */
+function apply(d: Draft, lordId: string, order: LordOrder, option: LordOption, amount: number, besieged: Set<string>, events: LordWorldEvent[], rules: LordRules): 'done' | 'failed' {
+    const x = rules.exec;
+    const lord = d.lords[lordId];
+    const war = order.warId ? d.worldWars.find((w) => w.warId === order.warId) : undefined;
+    const city = order.targetCityId ? d.worldCities[order.targetCityId] : undefined;
+    const target = order.targetLordId;
+    const event = (kind: WorldEventKind, extra: Partial<LordWorldEvent> = {}): void => {
+        events.push({ season: d.season, kind, lordId, targetLordId: target, cityId: order.targetCityId, warId: order.warId, officerId: order.officerId, ...extra });
+    };
+    switch (order.kind) {
+        case 'declareWar': {
+            const food = Math.ceil(amount * x.foodPerTroop);
+            if (amount < x.minWarTroops || lord.food < food || !city || !target) return 'failed';
+            lord.food -= food;
+            const warId = `war-${d.season}-${lordId}-${order.targetCityId}`;
+            d.worldWars.push({
+                warId, attackerId: lordId, defenderId: target, cityId: order.targetCityId!, startSeason: d.season,
+                attackerTroops: amount, officerIds: order.officerId ? [order.officerId] : [], allies: [], rounds: [],
+            });
+            if (order.officerId) d.worldOfficers[order.officerId] = { status: 'marching' };
+            const plan = planOf(d, lordId);
+            plan.lastWarSeason = d.season;
+            plan.fatigue = clamp(plan.fatigue + x.fatiguePerWar, 0, 100);
+            if (target !== PLAYER_LORD_ID) editPact(d, lordId, target, { relation: -30, grudge: 20 });
+            event('warDeclared', { warId });
+            return 'done';
+        }
+        case 'reinforce': {
+            const food = Math.ceil(amount * x.foodPerTroop);
+            if (!war || !isActiveWar(war) || lord.food < food) return 'failed';
+            lord.food -= food;
+            if (war.attackerId === lordId) war.attackerTroops += amount;
+            else d.worldCities[war.cityId].garrison += amount;
+            return 'done';
+        }
+        case 'besiege': {
+            const food = Math.ceil((war?.attackerTroops ?? 0) * x.foodPerTroop);
+            if (!war || !isActiveWar(war) || lord.food < food) return 'failed';
+            lord.food -= food;
+            besieged.add(war.warId);
+            return 'done';
+        }
+        case 'retreat':
+            if (!war || !isActiveWar(war)) return 'failed';
+            endWar(d, war, 'withdrawn', events, rules);
+            return 'done';
+        case 'peace': {
+            if (!war || !isActiveWar(war) || !target) return 'failed';
+            // 打僵了（兩季以上）或對方兵比我少才肯談
+            if (war.rounds.length < 2 && (d.lords[target]?.troops ?? 0) >= lord.troops) return 'failed';
+            endWar(d, war, 'peace', events, rules);
+            editPact(d, lordId, target, { relation: 20, truceUntil: d.season + x.truceSeasons });
+            return 'done';
+        }
+        case 'askAid': {
+            if (!war || !isActiveWar(war) || !target) return 'failed';
+            const troops = Math.floor(freeTroops(d as WorldState, target) * x.aidShare);
+            if (troops < x.minWarTroops || war.allies.length >= WORLD_LIMITS.warAllies) return 'failed';
+            war.allies = [...war.allies, { lordId: target, side: war.attackerId === lordId ? 'attacker' : 'defender', troops }];
+            event('aid');
+            return 'done';
+        }
+        case 'recruit':
+            lord.gold -= Math.ceil(amount * x.goldPerTroop);
+            lord.troops += amount;
+            return 'done';
+        case 'stockpile':
+            lord.gold -= amount;
+            lord.food += Math.floor(amount * x.foodPerGold);
+            return 'done';
+        case 'garrison':
+            if (!city || city.ownerId !== lordId) return 'failed';
+            city.garrison += amount;
+            return 'done';
+        case 'gift':
+            if (!target) return 'failed';
+            lord.gold -= amount;
+            d.lords[target].gold += amount;
+            editPact(d, lordId, target, { relation: Math.min(20, amount / 100) });
+            event('gift');
+            return 'done';
+        case 'alliance':
+            if (!target || pactOf(d as WorldState, lordId, target).relation < x.allyRelation) return 'failed';
+            editPact(d, lordId, target, { alliedUntil: d.season + x.allySeasons });
+            event('alliance');
+            return 'done';
+        case 'breakAlliance':
+            if (!target) return 'failed';
+            editPact(d, lordId, target, { alliedUntil: 0, relation: -30, grudge: 30 });
+            event('allianceBroken');
+            return 'done';
+        case 'secretEnvoy':
+            if (!target || !order.officerId) return 'failed';
+            d.worldOfficers[order.officerId] = { status: 'envoy', withLordId: target, untilSeason: d.season + 1 };
+            editPact(d, lordId, target, { relation: 8 });
+            event('envoy');
+            return 'done';
+        default: {
+            // 內政與求才：花錢、留下事件；練兵與安民另外消疲勞。招到誰由接線時的既有招募決定
+            lord.gold -= option.cost.gold ?? 0;
+            if (order.kind === 'reclaim') lord.food += x.reclaimFood;
+            if (order.kind === 'drill' || order.kind === 'pacify') {
+                const plan = planOf(d, lordId);
+                plan.fatigue = clamp(plan.fatigue - x.fatigueRecover, 0, 100);
+            }
+            event('work');
+            return 'done';
+        }
+    }
+}
+
+const AMOUNT_KINDS: readonly string[] = ['declareWar', 'reinforce', 'recruit', 'stockpile', 'garrison', 'gift'];
+
+/** 核對命令單：清單裡沒有、對不上、超量、同一條或同一人用兩次，一律退回 */
+function check(order: LordOrder, option: LordOption | undefined, used: Set<string>): option is LordOption {
+    if (!option || used.has(option.optionId) || option.kind !== order.kind || option.warId !== order.warId) return false;
+    if (option.targetCityId !== order.targetCityId || option.targetLordId !== order.targetLordId) return false;
+    if (order.officerId !== undefined && (!option.officerIds.includes(order.officerId) || used.has(order.officerId))) return false;
+    if (order.officerId === undefined && option.officerIds.length > 0) return false;
+    if (!AMOUNT_KINDS.includes(order.kind)) return true;
+    return order.amount !== undefined && Number.isInteger(order.amount) && order.amount > 0 && order.amount <= (option.maxAmount ?? 0);
+}
+
+export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet[], map: WorldMapDef, rules: LordRules, seed: number): LordSeasonResult {
+    const random = seededRandom(seed * 2654435761 + input.season);
+    const d = draftOf(input);
+    const state = d as WorldState;
+    const events: LordWorldEvent[] = [];
+    const results: LordOrderResult[] = [];
+    const besieged = new Set<string>();
+
+    for (const [officerId, o] of Object.entries(d.worldOfficers)) {
+        if (o.untilSeason !== undefined && o.untilSeason <= d.season) delete d.worldOfficers[officerId];
+    }
+
+    // 出手順序每季洗一次，同一座城不會永遠讓排前面的先搶
+    const queue = [...sheets];
+    for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    const seen = new Set<string>();
+    for (const sheet of queue) {
+        const lord = d.lords[sheet.lordId];
+        if (!lord || lord.fallen || sheet.season !== d.season || seen.has(sheet.lordId)) continue;
+        seen.add(sheet.lordId);
+        const used = new Set<string>();
+        const done: LordPastOrder[] = [];
+        sheet.orders.forEach((order, i) => {
+            // 前一條花掉的錢糧兵，下一條的可選清單會反映出來
+            const option = i < rules.maxOrders ? lordOptions(state, sheet.lordId, map, rules).find((o) => o.optionId === order.optionId) : undefined;
+            let outcome: LordOrderResult['outcome'] = 'rejected';
+            if (check(order, option, used)) {
+                used.add(order.optionId);
+                if (order.officerId) used.add(order.officerId);
+                outcome = apply(d, sheet.lordId, order, option, order.amount ?? 0, besieged, events, rules);
+            }
+            results.push({ lordId: sheet.lordId, order, outcome });
+            if (i < rules.maxOrders) done.push({ kind: order.kind, targetLordId: order.targetLordId, targetCityId: order.targetCityId, outcome });
+        });
+        const plan = planOf(d, sheet.lordId);
+        plan.policy = sheet.policy;
+        plan.lastOrders = done;
+    }
+
+    for (const w of d.worldWars) {
+        if (!isActiveWar(w)) continue;
+        if (d.season - w.startSeason >= rules.exec.maxWarSeasons) { endWar(d, w, 'withdrawn', events, rules); continue; }
+        if (w.defenderId === PLAYER_LORD_ID) continue;
+        // 城中途換了主人（別的仗或玩家打下）就收兵
+        if (d.worldCities[w.cityId]?.ownerId !== w.defenderId) { endWar(d, w, 'withdrawn', events, rules); continue; }
+        fight(d, w, besieged.has(w.warId), random, events, rules);
+    }
+
+    // 邊界摩擦：相鄰又沒結盟的兩家慢慢交惡，越好鬥掉得越快
+    for (const a of Object.values(d.lords)) {
+        if (a.fallen) continue;
+        const near = new Set(neighborCities(map, citiesOf(state, a.id)).map((c) => d.worldCities[c]?.ownerId));
+        for (const b of Object.values(d.lords)) {
+            if (b.id <= a.id || b.fallen || !near.has(b.id) || pactOf(state, a.id, b.id).alliedUntil > d.season) continue;
+            const heat = (a.personality.aggression ?? 50) + (b.personality.aggression ?? 50);
+            editPact(d, a.id, b.id, { relation: -Math.floor(heat / rules.exec.borderFriction) });
+        }
+        const plan = planOf(d, a.id);
+        if (!d.worldWars.some((w) => isActiveWar(w) && w.attackerId === a.id)) plan.fatigue = clamp(plan.fatigue - rules.exec.fatigueRecover, 0, 100);
+    }
+
+    const ended = d.worldWars.filter((w) => !isActiveWar(w)).sort((p, q) => (q.endSeason ?? 0) - (p.endSeason ?? 0));
+    d.worldWars = [...d.worldWars.filter(isActiveWar), ...ended].slice(0, WORLD_LIMITS.wars);
+    d.season += 1;
+    return { state, events, results };
+}
+
+/** 打到玩家城的仗：玩家戰場打完交回雙方戰損；攻方戰損按出兵比例分給盟軍 */
+export function resolvePlayerDefense(s: WorldState, warId: string, playerWon: boolean, attackerLoss: number, rules: LordRules, defenderLoss = 0): { state: WorldState; events: LordWorldEvent[] } {
+    const d = draftOf(s);
+    const events: LordWorldEvent[] = [];
+    const w = d.worldWars.find((q) => q.warId === warId);
+    if (w && isActiveWar(w) && w.defenderId === PLAYER_LORD_ID) {
+        const total = w.attackerTroops + w.allies.reduce((n, a) => n + a.troops, 0);
+        const rate = total > 0 ? Math.min(1, Math.max(0, attackerLoss) / total) : 0;
+        let lost = roundHalfUp(w.attackerTroops * rate);
+        w.attackerTroops -= lost;
+        lose(d, w.attackerId, lost);
+        w.allies = w.allies.map((a) => {
+            const n = roundHalfUp(a.troops * rate);
+            lose(d, a.lordId, n);
+            lost += n;
+            return { ...a, troops: a.troops - n };
+        });
+        w.rounds = [...w.rounds, { season: d.season, attackerLoss: lost, defenderLoss: Math.max(0, roundHalfUp(defenderLoss)) }].slice(-WORLD_LIMITS.maxRounds);
+        events.push({ season: d.season, kind: 'battle', lordId: w.attackerId, targetLordId: PLAYER_LORD_ID, cityId: w.cityId, warId });
+        if (playerWon) endWar(d, w, 'repelled', events, rules);
+        else capture(d, w, events, rules);
+    }
+    return { state: d as WorldState, events };
+}
+
+/** 玩家出征打一座城：打贏城歸玩家（雙方數值一起改） */
+export function resolvePlayerAttack(s: WorldState, cityId: string, playerWon: boolean, defenderLoss: number, rules: LordRules): { state: WorldState; events: LordWorldEvent[] } {
+    const d = draftOf(s);
+    const events: LordWorldEvent[] = [];
+    const city = d.worldCities[cityId];
+    const loser = city?.ownerId;
+    if (city && loser && loser !== PLAYER_LORD_ID) {
+        // 只折得到守軍和沒派出去的兵；出征中的不算在這場
+        const n = Math.min(city.garrison + freeTroops(d as WorldState, loser), Math.max(0, roundHalfUp(defenderLoss)));
+        const fromGarrison = Math.min(city.garrison, n);
+        city.garrison -= fromGarrison;
+        lose(d, loser, n);
+        if (playerWon) {
+            city.ownerId = PLAYER_LORD_ID;
+            city.garrison = 0;
+            events.push({ season: d.season, kind: 'cityCaptured', lordId: PLAYER_LORD_ID, targetLordId: loser, cityId });
+            for (const w of d.worldWars) if (isActiveWar(w) && w.cityId === cityId) endWar(d, w, 'withdrawn', events, rules);
+            if (citiesOf(d as WorldState, loser).length === 0) fall(d, loser, events, rules);
+        }
+    }
+    return { state: d as WorldState, events };
+}
