@@ -4,7 +4,7 @@
  * - 心情以 60 為中心收攏（只算偏離量的 35%）：同實力時心情 100 對 60 一對一約 70%、20 對 60 約 30%。
  * - 8 人：學員（index 0）、3 位同團（1–3）、4 位對手（4–7）；共 4 回合（沿用 AcademyAutumnFestival）。
  * - 每回合分數 = (70% × 五維分 + 30% × 心情) × (1 + 今日手感) × (1 + 回合運氣)。
- *   · 五維分（0–100）= 魅力40、智力20、統率15、政治15、武力10 的加權平均；呼叫端須先把五維換算到 0–100。
+ *   · 五維分（0–100）= 魅力、智力、統率、政治、武力各 20 的平均；呼叫端須先把五維換算到 0–100。
  *   · 運氣：每回合整數 -8%～+8%，由種子決定（同種子可重播）。
  *   · 心情：存檔值向 60 收攏（60 + (心情−60)×35%）後計入，整場不變。
  *   · 今日手感：每人每場抽一次整數 -14%～+14%，整場不變（使用者定案：同心情、實力高一成時一對一勝率 70%±2）。
@@ -30,11 +30,11 @@ export const ACADEMY_FESTIVAL_MOOD_NEUTRAL = 60;
 export const ACADEMY_FESTIVAL_MOOD_PULL_PCT = 35;
 /** 五維權重（%，合計 100） */
 export const ACADEMY_FESTIVAL_STAT_WEIGHT_PCT: Readonly<Record<AcademyStatKey, number>> = {
-    cha: 40,
+    cha: 20,
     int: 20,
-    lea: 15,
-    pol: 15,
-    str: 10,
+    lea: 20,
+    pol: 20,
+    str: 20,
 };
 /** 運氣每回合上下限（%，整數均勻） */
 export const ACADEMY_FESTIVAL_LUCK_PCT = 8;

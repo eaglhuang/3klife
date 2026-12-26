@@ -8,6 +8,8 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionClip } from './AcademySessionLayout';
+import { BUTTON, CARD, CONFIRM_RED, SKIN, flat } from './AcademyMobileSkin';
+import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames, type AcademyOutingScreen } from './AcademyOutingPageLayout';
 import { academyShopMobileItems } from './AcademyShopMobileLayout';
 import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
 import { sessionText } from './AcademySessionPageModel';
@@ -65,9 +67,75 @@ function backButton(out: UxItem[], regions: MobileRegion[], fr: ReturnType<typeo
 }
 
 /** 一顆全寬按鈕（高 ≥ 60）；label 左、sub 第二行 */
-function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action: string, style: 'row' | 'gold' | 'dark', label: string, disabled: boolean, x: number, y: number, w: number, sub?: string): void {
-    out.push({ k: 'button', name, action, style, label, size: 18, disabled, ...(sub ? { sub, subSize: FONT } : {}), x, y, w, h: TAP });
+function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action: string, style: 'row' | 'gold' | 'dark', label: string, disabled: boolean, x: number, y: number, w: number, sub?: string, confirming?: boolean): void {
+    out.push({ k: 'button', name, action, style, label, size: 18, disabled, ...(confirming ? { paint: CONFIRM_RED } : {}), ...(sub ? { sub, subSize: FONT } : {}), x, y, w, h: TAP });
     regions.push({ name, rect: rectOf(x, y, w, TAP) });
+}
+
+/** 清談手牌的字級：直拿邏輯單位約等於 css px，一律不小於 18 */
+const HAND_FONT = 18;
+/** 手牌一列最矮高度：放不下時縮列高，不丟牌 */
+const HAND_ROW_MIN = 48;
+
+/** 藍白風（同直拿入學頁）的按鈕 */
+function skinButton(
+    out: UxItem[], regions: MobileRegion[], name: string, action: string, paint: typeof BUTTON.white, label: string,
+    r: UxRect, o: { disabled?: boolean; sub?: string; icon?: 'left' } = {},
+): void {
+    out.push({
+        k: 'button', name, action, style: 'row', paint, offPaint: BUTTON.off, label, size: HAND_FONT, disabled: o.disabled, icon: o.icon,
+        ...(o.sub ? { sub: o.sub, subSize: HAND_FONT } : {}), x: r.x, y: r.y, w: r.w, h: r.h,
+    });
+    regions.push({ name, rect: r });
+}
+
+/** 清談大會／待收新牌的手牌頁：標題卡、（有內容才出的）說明卡、手牌、底部按鈕 */
+function handScreen(
+    fr: ReturnType<typeof frameOf>, art: MobileArt, mobile: AcademyMobileData, ex: AcademySessionExtra,
+    panel: NonNullable<AcademySessionExtra['panel']>, backLabel: string,
+): AcademyMobileScreen {
+    const out: UxItem[] = [];
+    const regions: MobileRegion[] = [];
+    const { f, sx, sw, top, bottom, titleW } = fr;
+    const x = sx + PAD;
+    const w = sw - PAD * 2;
+    const stat = (ex.courses.find((c) => c.selected)?.stat as AcademyStatKey | undefined) ?? mobile.courses[0]?.stat ?? 'str';
+    const scenes = art.sceneOf(stat);
+    out.push({ k: 'box', style: 'cover', paint: flat(SKIN.sky, 0), x: 0, y: 0, w: f.w, h: f.h });
+    if (scenes.length > 0) out.push({ k: 'image', path: scenes[0], alts: scenes.slice(1), bright: 1, x: 0, y: 0, w: f.w, h: f.h });
+    out.push({ k: 'box', style: 'paper', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
+
+    const skinText = (text: string, r: UxRect): void => {
+        out.push({ k: 'text', text, size: HAND_FONT, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'left', valign: 'middle', ...r });
+    };
+    out.push({ k: 'box', style: 'paper', paint: CARD, x, y: top, w: titleW - 4, h: TAP });
+    skinText(panel.title, rectOf(x + 10, top + 4, titleW - 24, TAP - 8));
+    // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
+    skinButton(out, regions, 'MobileBack', 'leave', BUTTON.blue, backLabel, rectOf(fr.backX, top, BACK_W, TAP), { icon: 'left' });
+
+    let cardsTop = top + TAP + GAP;
+    if (panel.body.trim()) {
+        const bodyH = 96;
+        out.push({ k: 'box', style: 'paper', paint: CARD, x, y: cardsTop, w, h: bodyH });
+        skinText(panel.body, rectOf(x + 12, cardsTop + 6, w - 24, bodyH - 12));
+        cardsTop += bodyH + GAP;
+    }
+    const cards = panel.cards ?? [];
+    const btnsH = panel.buttons.length * (TAP + GAP);
+    const step = Math.max(HAND_ROW_MIN + GAP, Math.min(TAP + GAP, Math.floor((bottom - btnsH - cardsTop) / Math.max(1, cards.length))));
+    cards.forEach((card: SessionPanelButton, i) => {
+        const rowH = step - GAP;
+        // 高度夠才放第二行（效果），矮畫面只留牌名那行
+        const sub = card.effect && rowH >= 56 ? sessionClip(card.effect, HAND_FONT, w - 24) : undefined;
+        skinButton(out, regions, `MobileCard${i}`, card.action, card.picked ? BUTTON.gold : BUTTON.white,
+            sessionClip(card.label.replace(/\n/g, '　'), HAND_FONT, w - 24), rectOf(x, cardsTop + i * step, w, rowH), { disabled: !card.enabled, sub });
+    });
+    panel.buttons.forEach((b, i) => {
+        const paint = b.confirming ? CONFIRM_RED : i === 0 ? BUTTON.green : BUTTON.white;
+        skinButton(out, regions, `MobilePanel${i}`, b.action, paint, sessionClip(b.label, HAND_FONT, w - 24),
+            rectOf(x, bottom - btnsH + i * (TAP + GAP), w, TAP), { disabled: !b.enabled, sub: b.effect });
+    });
+    return { frame: f, items: out, fx: [], regions };
 }
 
 /** 覆蓋面板；沒有任何覆蓋時回 null */
@@ -84,43 +152,12 @@ export function academyMobilePanelScreen(
     const w = sw - PAD * 2;
 
     // 優先序：外出結果 > 說明 > 商店 > 選單 > 清談手牌
-    if (ex.outingResult) {
-        const o = ex.outingResult;
-        backdrop(out, fr.f, opts.art, mobile, ex);
-        const cardY = top + TAP + GAP;
-        const cardH = bottom - cardY;
-        out.push({ k: 'box', style: 'paper', x, y: cardY, w, h: cardH });
-        const cx = x + 12;
-        const cw = w - 24;
-        txt(out, o.heading, 16, 'brown', rectOf(cx, cardY + 10, cw, 22), { align: 'left' });
-        txt(out, o.title, 22, 'ink', rectOf(cx, cardY + 34, cw, 30), { bold: true, align: 'left' });
-        txt(out, o.line, FONT + 2, 'ink', rectOf(cx, cardY + 68, cw, 44), { wrap: true, align: 'left', valign: 'top' });
-        let cy = cardY + 116;
-        out.push({ k: 'icon', group: 'outing', key: o.placeIconKey, x: cx, y: cy, w: 40, h: 40 });
-        cy += 48;
-        const chipW = Math.floor((cw - 6 * 2) / 3);
-        o.chips.forEach((c, i) => {
-            const col = i % 3;
-            const row = Math.floor(i / 3);
-            const chx = cx + col * (chipW + 6);
-            const chy = cy + row * 40;
-            if (c.group === 'stat' || c.group === 'mood') out.push({ k: 'icon', group: c.group, key: c.key, x: chx, y: chy + 4, w: 24, h: 24 });
-            txt(out, c.text, FONT + 1, 'ink', rectOf(chx + (c.group === 'text' ? 0 : 28), chy, chipW - (c.group === 'text' ? 0 : 28), 32), { bold: true, align: 'left' });
-        });
-        const chipRows = Math.ceil(o.chips.length / 3);
-        cy += chipRows * 40 + 6;
-        if (o.encounter) txt(out, o.encounter, FONT, 'ink', rectOf(cx, cy, cw, 40), { wrap: true, align: 'left', valign: 'top' });
-        const btnY = bottom - TAP * 2 - GAP;
-        fullButton(out, regions, 'MobileOutingHelp', 'outinghelp', 'row', '？', false, x, btnY, w);
-        fullButton(out, regions, 'MobileOutingClose', 'outingresult', 'gold', o.closeLabel, false, x, bottom - TAP, w);
-        if (o.helpOpen) {
-            out.push({ k: 'box', style: 'paper', x: cx, y: cardY + 40, w: cw, h: cardH - 80 });
-            txt(out, o.helpBody, FONT + 1, 'ink', rectOf(cx + 8, cardY + 48, cw - 16, cardH - 96), { wrap: true, align: 'left', valign: 'top' });
-        }
-        backButton(out, regions, fr, 'outingresult', T('back', '返回'));
-        void titleW;
-        return { frame: fr.f, items: out, fx: [], regions };
-    }
+    const names: AcademyOutingNames = { row: 'MobileMenuRow', close: 'MobileMenuClose', help: 'MobileOutingHelp', back: 'MobileBack', backLabel: T('back', '返回') };
+    /** 外出結果與選單走整頁白瓷釉版面（與橫拿同一套） */
+    const page = (p: AcademyOutingScreen): AcademyMobileScreen => ({
+        ...p, fx: [], regions: p.items.flatMap((i) => (i.k === 'button' ? [{ name: i.name, rect: rectOf(i.x, i.y, i.w, i.h) }] : [])),
+    });
+    if (ex.outingResult) return page(academyOutingResultPage(width, height, insets, ex.outingResult, { ...names, close: 'MobileOutingClose' }));
 
     if (opts.helpOpen) {
         backdrop(out, fr.f, opts.art, mobile, ex);
@@ -144,52 +181,10 @@ export function academyMobilePanelScreen(
         return { frame: fr.f, items: out, fx: [], regions };
     }
 
-    if (ex.menu) {
-        const m = ex.menu;
-        backdrop(out, fr.f, opts.art, mobile, ex);
-        txt(out, m.title, 20, 'cream', rectOf(x, top, titleW, TAP), { bold: true, align: 'left' });
-        let y = top + TAP + GAP;
-        const linesH = Math.min(120, m.lines.length * 22 + 8);
-        if (m.lines.length > 0) {
-            out.push({ k: 'box', style: 'paper', x, y, w, h: linesH });
-            txt(out, m.lines.join('\n'), FONT + 1, 'ink', rectOf(x + 12, y + 6, w - 24, linesH - 12), { wrap: true, align: 'left', valign: 'top' });
-            y += linesH + GAP;
-        }
-        const footY = bottom - TAP;
-        const rowH = TAP + GAP;
-        const maxRows = Math.max(0, Math.floor((footY - GAP - y) / rowH));
-        m.rows.slice(0, maxRows).forEach((r, i) => {
-            const sub = r.enabled ? `${r.desc}${r.effect ? `　${r.effect}` : ''}` : r.reason;
-            fullButton(out, regions, `MobileMenuRow${i}`, r.action, 'row', sessionClip(r.title, 18, w - 24), !r.enabled, x, y + i * rowH, w, sessionClip(sub, FONT, w - 24));
-        });
-        fullButton(out, regions, 'MobileMenuClose', m.close.action, 'gold', m.close.label, false, x, footY, w);
-        backButton(out, regions, fr, m.close.action, T('back', '返回'));
-        return { frame: fr.f, items: out, fx: [], regions };
-    }
+    if (ex.menu) return page(academyOutingMenuPage(width, height, insets, ex.menu, names));
 
     const panel = ex.panel;
-    if (panel && (panel.cards?.length ?? 0) > 0) {
-        backdrop(out, fr.f, opts.art, mobile, ex);
-        const cards = panel.cards ?? [];
-        txt(out, panel.title, 20, 'cream', rectOf(x, top, titleW, TAP), { bold: true, align: 'left' });
-        const bodyY = top + TAP + GAP;
-        const bodyH = 96;
-        out.push({ k: 'box', style: 'paper', x, y: bodyY, w, h: bodyH });
-        const fit = uxFitText(panel.body, w - 24, bodyH - 12, 16, FONT);
-        out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', wrap: true, valign: 'top', align: 'left', x: x + 12, y: bodyY + 6, w: w - 24, h: bodyH - 12 });
-        const cardRowH = TAP + GAP;
-        const btnsH = panel.buttons.length * cardRowH;
-        const cardsTop = bodyY + bodyH + GAP;
-        const cardsFit = Math.max(0, Math.floor((bottom - btnsH - cardsTop) / cardRowH));
-        cards.slice(0, cardsFit).forEach((c: SessionPanelButton, i) => {
-            fullButton(out, regions, `MobileCard${i}`, c.action, c.picked ? 'gold' : 'row', sessionClip(c.label, 18, w - 24), !c.enabled, x, cardsTop + i * cardRowH, w, c.effect);
-        });
-        panel.buttons.forEach((b, i) => {
-            fullButton(out, regions, `MobilePanel${i}`, b.action, i === 0 ? 'gold' : 'row', sessionClip(b.label, 18, w - 24), !b.enabled, x, bottom - btnsH + i * cardRowH, w, b.effect);
-        });
-        backButton(out, regions, fr, panel.buttons[panel.buttons.length - 1]?.action ?? 'noop', T('back', '返回'));
-        return { frame: fr.f, items: out, fx: [], regions };
-    }
+    if (panel && (panel.cards?.length ?? 0) > 0) return handScreen(fr, opts.art, mobile, ex, panel, T('back', '返回'));
 
     return null;
 }

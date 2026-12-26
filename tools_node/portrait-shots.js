@@ -52,7 +52,14 @@ async function walkIntro(page) {
         if (!wait) break;
         const vp = page.viewport(); await page.mouse.click(vp.width / 2, vp.height / 2); await sleep(1500);
       }
-      await sleep(3000); return;
+      await sleep(3000);
+      // 進大廳補出的一次性季事件小卡（TOUCH_END 節點）：逐張收起，免得蓋住要截的畫面
+      for (let k = 0; k < 4; k++) {
+        const hit = await page.evaluate(() => { const f = (n) => !n.activeInHierarchy ? null : n.name === 'btnStoryOptionA' ? n : n.children.map(f).find(Boolean); const b = f(cc.director.getScene()); if (b) b.emit(cc.Node.EventType.TOUCH_END); return !!b; }).catch(() => false);
+        if (!hit) break;
+        await sleep(1000);
+      }
+      return;
     }
     await sleep(st.startsWith('click') ? 1200 : 2500);
   }

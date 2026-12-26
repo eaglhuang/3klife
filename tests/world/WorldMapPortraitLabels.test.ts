@@ -3,8 +3,8 @@ import { assert, TestSuite } from '../TestRunner';
 import geoJson from '../../assets/resources/data/world-geo.v1.json';
 import han13 from '../../assets/resources/data/hall-map/han13-provinces.json';
 import { CITY_ZH } from '../../assets/scripts/core/world/CityZhNames';
-import { buttonMetrics, cityLabelBoost, coverFit, homeZoom, layoutTopBar } from '../../assets/scripts/ui/world/WorldMapTopBar';
-import { CITY_NAME_ZOOM, placeBoxes } from '../../assets/scripts/ui/world/WorldMapProvinceLabels';
+import { buttonMetrics, cityLabelBoost, coverFit, layoutTopBar } from '../../assets/scripts/ui/world/WorldMapTopBar';
+import { CITY_NAME_ZOOM, placeBoxes, placePlatesClear } from '../../assets/scripts/ui/world/WorldMapProvinceLabels';
 import {
     countPlateOverlaps, fitCityLabels, fitPlates, markRects, rectsOverlap, zoomLevel, zoomOfLevel,
     type CityLabelIn, type FitRect, type PlateBox,
@@ -40,7 +40,7 @@ function view(name: string, cssW: number, cssH: number): View {
     const m = buttonMetrics(upp, 38, 18);
     const lay = layoutTopBar({ W, H, unitsPerPt: upp, safeTop: 0, safeRight: 0, safeBottom: 0, widths: [m.drawH, 120 * m.k, 150 * m.k], drawH: m.drawH });
     const fit = coverFit(W, H, lay.barH, MAP_W, MAP_H);
-    return { name, W, H, upp, fit, home: homeZoom(W, H, fit, MAP_W) };
+    return { name, W, H, upp, fit, home: 1 };
 }
 const boostAt = (v: View, zoom: number): number => cityLabelBoost(v.upp, v.fit * Math.min(1, zoom), FONT);
 
@@ -113,6 +113,7 @@ function measure(v: View, zoom: number, mode: 'old' | 'new'): Metrics {
         let boxes: PlateBox[];
         let k = 1;
         if (mode === 'old') boxes = placeBoxes(base, 2, BOUNDS);
+        else if (v.H > v.W) boxes = placePlatesClear(base, 2, BOUNDS, []);
         else {
             const r = fitPlates(base, Math.min(1, zoom), 2, BOUNDS, [], placeBoxes);
             boxes = r.boxes;

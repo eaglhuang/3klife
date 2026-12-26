@@ -1,5 +1,6 @@
 
 // @spec-source → 見 docs/cross-reference-index.md
+import { zoomTiling, type ScreenZoom } from '../shared/DuelStaging';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import {
     _decorator, Component, Node, Camera, Color,
@@ -134,6 +135,14 @@ export class SceneBackground extends Component {
      * 用材質 tilingOffset 做、不動 BGCamera 與天氣粒子；露出的邊用鏡射重複貼圖填滿。
      * 恆等變換（且視窗不寬於 16:9）時還原成 tiling(1,1)/offset(0,0)，貼圖回到一般重複模式。
      */
+    private zoom: ScreenZoom | null = null;
+
+    /** 單挑推鏡：底圖跟棋盤套同一個畫面縮放；null＝還原 */
+    setZoom(zoom: ScreenZoom | null): void {
+        this.zoom = zoom;
+        this.syncBoardView();
+    }
+
     applyBoardView(t: BoardViewTransform): void {
         this.boardView = t.identity ? null : t;
         this.syncBoardView();
@@ -153,7 +162,8 @@ export class SceneBackground extends Component {
      */
     private syncBoardView(): void {
         const t = this.boardView;
-        const [tx, ty, ox, oy] = computeBackgroundTilingOffset(t, this.wideK);
+        const base = computeBackgroundTilingOffset(t, this.wideK);
+        const [tx, ty, ox, oy] = this.zoom ? zoomTiling(base as [number, number, number, number], this.zoom) : base;
         this.bgMaterial?.setProperty("tilingOffset", new Vec4(tx, ty, ox, oy));
         this.paintSideShade(tx, ox);
         if (this.bgTexture) {

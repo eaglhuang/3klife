@@ -44,7 +44,7 @@
         {
           "id": "CORE_PRISON",
           "name": "監獄",
-          "description": "看守與處置俘虜，抓到第一位俘虜後出現。",
+          "description": "看守與處置俘虜。",
           "lobbyAction": "prison"
         },
         {

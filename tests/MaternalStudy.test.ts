@@ -32,7 +32,7 @@ const card = (id: string, parentUids: [string, string]): MentorCard => ({
 
 function rig(genes: GeneralGeneConfig[], cards: MentorCard[], extra: Record<string, unknown> = {}) {
     const kid = unveilGeneral({
-        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'], genes, maternalLine: LINE, ...extra,
     } as unknown as UnveilingGeneral).general;

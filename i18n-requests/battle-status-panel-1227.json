@@ -1,0 +1,103 @@
+{
+  "task": "battle-status-panel-1227",
+  "requests": [
+    {
+      "key": "battle.status.win_camp",
+      "zhTW": "回合結束時站上敵營也算贏",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.win_hold",
+      "zhTW": "撐過第 {0} 回合也算贏",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.win_city",
+      "zhTW": "打下敵城就贏",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.lose_base",
+      "zhTW": "主將倒下或我城被破就輸",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.lose_at",
+      "zhTW": "第 {0} 回合打完還沒贏就輸",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.lose_last",
+      "zhTW": "最後一回合，沒打贏就輸",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.lose_left",
+      "zhTW": "剩 {0} 回合，沒打贏就輸",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.by_damage",
+      "zhTW": "第 {0} 回合打完未分勝負就比戰果",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 280,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.claimed",
+      "zhTW": "已領",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.goals",
+      "zhTW": "獎勵目標",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.int",
+      "zhTW": "智力 {0}",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.intel",
+      "zhTW": "情報 {0}",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.more",
+      "zhTW": "更多 ›",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    },
+    {
+      "key": "battle.status.back",
+      "zhTW": "‹ 返回",
+      "screen": "戰場手機「戰況」下拉",
+      "maxWidth": 64,
+      "note": "句子要短；{0} 是數字"
+    }
+  ]
+}

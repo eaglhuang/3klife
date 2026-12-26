@@ -40,7 +40,7 @@ export const DEFAULT_BATTLE_UI_FEEDBACK: BattleUiFeedbackConfig = {
     outlineColor: [20, 10, 20, 255], outlineWidth: 3, stackPrefix: '×', stackFloatSuffix: ' ×',
   },
   ultPlaceholder: {
-    skillFontRatio: 0.17, skillColor: [255, 236, 160, 255], skillOutlineColor: [60, 20, 90, 255],
+    skillFontRatio: 0.17, skillColor: [255, 244, 214, 255], skillOutlineColor: [128, 20, 10, 255],
     tagFontRatio: 0.035, tagColor: [214, 200, 240, 255],
   },
   poisonHit: {

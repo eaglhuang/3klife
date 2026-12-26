@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_note": "同窗勁敵（純資料）。每間學府一位虛構勁敵；五維＝基礎值＋每回合成長；分數＝五維總和（對照期中期末門檻）。數值為 PM 暫定，待校準。",
+  "_note": "同窗勁敵（純資料）。每間學府一位虛構勁敵；五維＝基礎值＋每回合成長；分數＝五維總和（對照期中期末門檻）。潁川曲線為 12/26 定案值（認真練期末約七成贏，見 cloud/A-sim 報告 26）；其他學府數值仍為暫定。",
   "drawMargin": 3,
   "statCap": 150,
   "exams": {
@@ -15,27 +15,28 @@
     "ACAD_YINGCHUAN": {
       "id": "RIVAL_YINGCHUAN",
       "nameKey": "ui.academy.rival.yingchuan.name",
+      "statCap": 450,
       "introKey": "ui.academy.rival.yingchuan.intro",
       "curve": {
         "str": {
-          "base": 40,
-          "perRound": 1
+          "base": 74.1,
+          "perRound": 3.37
         },
         "lea": {
-          "base": 45,
-          "perRound": 1.2
+          "base": 83.3,
+          "perRound": 4.04
         },
         "int": {
-          "base": 70,
-          "perRound": 2.6
+          "base": 129.6,
+          "perRound": 8.75
         },
         "pol": {
-          "base": 60,
-          "perRound": 2
+          "base": 111.1,
+          "perRound": 6.73
         },
         "cha": {
-          "base": 55,
-          "perRound": 1.6
+          "base": 101.9,
+          "perRound": 5.39
         }
       },
       "lineKeys": {

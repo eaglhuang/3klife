@@ -2,6 +2,8 @@
  * 釋放敵將頓悟接線（LVL-13，PROG-2-1996）：門檻 >= 10、優先學未學會的教官專屬戰法、學完改升既有戰法 1 級，
  * 並接進 GameSession.resolvePrisoner 的「放走」流程（軍資 = 傳入黃金，花費併入 goldSpent）。
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
 import {
     pickEpiphanyGain,
@@ -16,7 +18,7 @@ import { acceptEpiphanyYes, EPIPHANY_ARM_MS } from '../assets/scripts/ui/coreux/
 import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
 import { settleEpiphanyOffer } from '../assets/scripts/ui/core/PrisonerEpiphanyAsk';
 import { epiphanyCardScreen } from '../assets/scripts/ui/coreux/EpiphanyCardLayout';
-import { epiphanyCardText } from '../assets/scripts/ui/coreux/EpiphanyCardText';
+import { EPIPHANY_CARD_TEXT, epiphanyCardText } from '../assets/scripts/ui/coreux/EpiphanyCardText';
 
 const cand = (id: string, learned: string[] = [], exp: Record<string, number> = {}): EpiphanyCandidate => ({ id, learned, exp });
 const many = (n: number): EpiphanyCandidate[] => Array.from({ length: n }, (_, i) => cand(`g${i}`));
@@ -147,6 +149,24 @@ export function createReleaseEpiphanyWiringSuite(): TestSuite {
             assert.equals('no,yes', btn.map((b) => b.action).join(','));
             assert.isTrue(btn.every((b) => b.h >= 44), '按鈕高度夠點');
         }
+    });
+
+    suite.test('第一行照來路：放走俘虜維持原句，打贏用新句；沒翻譯的語系退回繁中、不露鍵名', () => {
+        const first = (from: 'win' | undefined, t = epiphanyCardText()): string =>
+            epiphanyCardScreen(390, 844, { cost: 500, gold: 800, from }, t).items.filter((i) => i.k === 'text').map((i) => (i as { text: string }).text).join('|');
+        assert.contains(first(undefined), '放走俘虜，你有了新領悟。');
+        assert.isFalse(first(undefined).includes('打贏這一仗'));
+        assert.contains(first('win'), '打贏這一仗，你有了新領悟。');
+        assert.isFalse(first('win').includes('俘虜'));
+        assert.contains(first('win', epiphanyCardText((key) => key)), '打贏這一仗，你有了新領悟。');
+    });
+
+    suite.test('大廳只有打贏那條路帶 from win；申請檔與備援表同字', () => {
+        const lobby = readFileSync(join(process.cwd(), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.equals(1, lobby.split("from: 'win'").length - 1);
+        assert.contains(lobby.slice(lobby.indexOf('private _askVictoryEpiphanyIfPending'), lobby.indexOf('private async _mountPrisonerPopup')), "from: 'win'");
+        const request = JSON.parse(readFileSync(join(process.cwd(), 'i18n-requests/epiphany-win-line-1226f.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
+        assert.equals(EPIPHANY_CARD_TEXT['ui.epiphany.line1_win'], request.requests.find((r) => r.key === 'ui.epiphany.line1_win')!.zhTW);
     });
 
     suite.test('放走後先出結果頁：詢問窗沒回答時 confirm 已完成、沒扣錢；回「學」才扣一次', async () => {

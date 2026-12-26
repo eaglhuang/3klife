@@ -1,0 +1,6 @@
+{
+  "task": "1228-a-rate-exchange-every",
+  "requests": [
+    { "key": "gacha.support.rates.exchange.every", "zhTW": "每累計 {0} 抽可換一張自選 SSR，可重複", "screen": "gacha", "maxWidth": 24, "note": "{0} 讀獎池設定；取代 gacha.support.rates.exchange 與 exchange.open（兩鍵可刪）" }
+  ]
+}

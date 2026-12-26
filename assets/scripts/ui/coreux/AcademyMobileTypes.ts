@@ -92,6 +92,8 @@ export interface MobileCourse {
     /** 本課有蓄勢爆發 */
     burst: boolean;
     mentors: MobileCourseMentor[];
+    /** 引擎現在實際擋住訓練的原因（清談／事件未完成、已結業）；沒擋住不給 */
+    blocked?: 'DEBATE' | 'EVENT' | 'GRADUATED';
 }
 
 /** 右側直排的陪練：全部這回合會來的人，每人一筆 */

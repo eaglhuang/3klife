@@ -7,7 +7,7 @@
 export const REWARD_RESOURCES = ['gold', 'grain', 'troops', 'silver', 'gems', 'morale', 'blindbox', 'knowledge'] as const;
 export type RewardResource = typeof REWARD_RESOURCES[number];
 export type RewardSource = 'daily_supply' | 'season_income' | 'mission' | 'outing'
-    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work';
+    | 'dispatch' | 'daily_jade' | 'promotion' | 'tournament' | 'domestic' | 'festival' | 'practice' | 'makeup' | 'work' | 'exchange';
 /** Where a reward without a general comes from: territory income and supplies use the yamen */
 export type RewardPlace = 'yamen' | 'town';
 export type RewardAmounts = Partial<Record<RewardResource, number>>;
@@ -51,11 +51,21 @@ export interface RewardNotice {
     grade?: RewardGrade;
     /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
     subtitle?: string;
+    /** 選填：單一數值版型（重大共鳴）。沒有資源列，只呈現一個跳動的數值 */
+    spotlight?: RewardSpotlight;
     /** 選填：還沒有插圖的藏品，插圖區改寫這行已翻好的名字（不畫場景） */
     artName?: string;
 }
 
 export type RewardGrade = 'great' | 'ok' | 'fail';
+
+export interface RewardSpotlight {
+    title: RewardText;
+    line: RewardText;
+    button: RewardText;
+    amount: number;
+    suffix: string;
+}
 
 const REWARD_GRADE: Readonly<Record<RewardGrade, RewardText>> = {
     great: { key: 'ui.reward.grade.great', zhTW: '大成功' },
@@ -122,6 +132,7 @@ export const REWARD_TITLE: Readonly<Record<RewardSource, RewardText>> = {
     practice: { key: 'ui.reward.title.practice', zhTW: '練習成果' },
     makeup: { key: 'ui.reward.title.makeup', zhTW: '補發登入獎勵' },
     work: { key: 'ui.reward.title.work', zhTW: '打工所得' },
+    exchange: { key: 'ui.reward.title.exchange', zhTW: '兌換完成' },
 };
 export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     daily_supply: { key: 'ui.reward.source.daily_supply', zhTW: '太守府今日撥給的補給' },
@@ -131,6 +142,7 @@ export const REWARD_SOURCE: Readonly<Record<RewardSource, RewardText>> = {
     dispatch: { key: 'ui.reward.source.dispatch', zhTW: '派出的武將完工回來了' },
     daily_jade: { key: 'ui.reward.source.daily_jade', zhTW: '今日的靈玉送到了' },
     promotion: { key: 'ui.reward.source.promotion', zhTW: '朝廷的晉升賞賜' },
+    exchange: { key: 'ui.reward.source.exchange', zhTW: '教官兌換到手' },
     tournament: { key: 'ui.reward.source.tournament', zhTW: '名將挑戰賽的賽季賞金' },
     domestic: { key: 'ui.reward.source.domestic', zhTW: '內政任務的收成' },
     festival: { key: 'ui.reward.source.festival', zhTW: '風華祭的收穫' },

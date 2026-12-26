@@ -67,9 +67,19 @@ export function landscapeSideMargin(layoutValue: number, chrome: Readonly<HallLa
 /** 目前橫屏的「出去逛逛」放大倍率與右側安全區（設計單位）；binder 寫、LifeStreetEntryButton 讀（直屏恆為 1／0） */
 let streetScaleNow = 1;
 let streetInsetNow = 0;
+/** 逛逛鈕位置的值變了要跟著重排的元件（季報信箱入口） */
+const streetListeners = new Set<() => void>();
+export function onHallStreetChromeChange(handler: () => void): () => void {
+    streetListeners.add(handler);
+    return () => { streetListeners.delete(handler); };
+}
+function streetChanged(): void {
+    for (const handler of Array.from(streetListeners)) handler();
+}
 export function setHallStreetChrome(scale: number, sideInset: number): void {
     streetScaleNow = scale >= 1 && Number.isFinite(scale) ? scale : 1;
     streetInsetNow = sideInset > 0 && Number.isFinite(sideInset) ? sideInset : 0;
+    streetChanged();
 }
 export function getHallStreetScale(): number {
     return streetScaleNow;
@@ -85,6 +95,7 @@ export function getHallStreetInset(): number {
 let streetBottomNow = 0;
 export function setHallStreetBottom(bottom: number): void {
     streetBottomNow = bottom > 0 && Number.isFinite(bottom) ? bottom : 0;
+    streetChanged();
 }
 export function getHallStreetBottom(): number {
     return streetBottomNow;
@@ -240,4 +251,13 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     const advance = Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale);
     specs.push(box('div_16', 200, advance, { bottom: HALL_ADVANCE_BOTTOM }), box('span_5', 200, advance, { font }));
     return specs;
+}
+
+/**
+ * 逛逛鈕轉向後要套哪一套位置：橫拿套橫拿留白；直拿且本來就以直拿建的要還原（就地轉向不重載大廳）；
+ * 以橫拿建、暫時轉直的維持原樣，等大廳重載。
+ */
+export function streetEntryPlacement(portraitNow: boolean, builtPortrait: boolean): 'landscape' | 'portrait' | 'keep' {
+    if (!portraitNow) return 'landscape';
+    return builtPortrait ? 'portrait' : 'keep';
 }

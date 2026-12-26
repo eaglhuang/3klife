@@ -44,7 +44,7 @@ export function applySpecialBuffTransfer(
             }
         }
         if (buff === 'shield') caster.shield = 0;
-        else { caster.morale = 0; caster.moraleTurns = 0; }
+        else { caster.morale = caster.moraleSiege ?? 0; caster.moraleTurns = 0; }
     }
     return moved.length > 0 ? { moved, receiverIds: receivers.map((u) => u.id) } : none;
 }

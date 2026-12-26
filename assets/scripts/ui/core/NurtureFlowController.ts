@@ -14,6 +14,8 @@
  * Unity 對照：像 MVP 裡的 Presenter。View（UCUF 組出來的節點）只負責顯示，
  * Presenter 讀 Model（名冊 / NurtureService）後吐出 ViewModel，按鈕 onClick 只轉呼叫 Presenter 的方法。
  */
+import { knowsTactic } from '../../core/systems/InspiredTacticMap';
+import { tacticLabelOrUnnamed, unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { factorLabelOf } from '../../core/systems/FactorDisplayName';
 import { RITE_CEREMONY_LINE, riteNoticeLines, type NurtureRiteResult } from '../../core/systems/EnrollmentRites';
 import { RESONANCE_TOAST_LINE, resonanceNoticeLine, type BloodlineResonanceResult } from '../../core/systems/BloodlineResonance';
@@ -81,6 +83,7 @@ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/Acad
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
+import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
 
 
 export const STAT_LABELS: Record<string, string> = {
@@ -154,7 +157,7 @@ const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
     'child-not-found': '名冊找不到這位子嗣',
     'child-dead': '已經離世',
     'child-captive': '被敵國關押中',
-    'child-underage': '未滿 5 歲',
+    'child-underage': '未滿 15 歲',
     'not-unveiled': '尚未開獎',
     'fate-pending': '請先選擇宿命',
     'already-graduated': '已經畢業',
@@ -284,6 +287,12 @@ export class NurtureFlowController {
 
     constructor(private readonly _deps: NurtureFlowDeps) {}
 
+    /** 新 key 併入主表前顯示 zhTW 原文 */
+    private _tr(key: string, zhTW: string): string {
+        const text = this._t(key);
+        return text === key ? zhTW : text;
+    }
+
     private _t(key: string, ...args: string[]): string {
         return (this._deps.text ?? fallbackBreedText)(key, ...args);
     }
@@ -343,20 +352,17 @@ export class NurtureFlowController {
         // 重修時排除自己那場已完成的舊會話，否則同一批教官選不到
         const locked = new Set(this._deps.nurture.lockedMentorIdsForRetake(this.selectedId));
         const owned = (await this._deps.loadMentorCards()).filter((card) => !locked.has(card.uid));
-        // 先祖教官置頂（PROG-2-2204）；及冠直通學府的子嗣在家中沒有可用教官時改由客卿名儒（水鏡先生）任教，入學不會卡死。
-        // 一般入口維持「至少帶 1 位教官」（PROG-2-1134）。
+        // 先祖教官置頂（PROG-2-2204）。家中沒有可用教官時由客卿名儒（水鏡先生）任教，任何入口都不卡在開場（PROG-2-2204 備援）；
+        // 「至少帶 1 位教官」（PROG-2-1134）照舊，客卿算 1 位。
         const childId = this.selectedId;
         this._deckCandidates = owned.length > 0
             ? ancestorMentorsFirst(owned, this._ancestorsOf(childId, owned))
-            : childId && childId === this._guestChildId ? [guestScholarMentorCard(childId)] : [];
+            : childId ? [guestScholarMentorCard(childId)] : [];
         const guide = this._deps.mentorGuide;
         if (guide && evaluateMentorGuidance({ ownedMentorCount: owned.length, hasBorrowed: false, guideDone: guide.isDone() }).markDone) guide.markDone();
         this._deck = this._deck === null ? defaultMentorDeck(this._deckCandidates) : sanitizeMentorDeck(this._deck, this._deckCandidates);
         if (this._deck.every((uid) => uid === null) && this._deckCandidates.length > 0) this._deck = defaultMentorDeck(this._deckCandidates);
     }
-
-    /** 經及冠通知送進學府的子嗣：只有這位可在缺教官時由客卿任教（PROG-2-2204） */
-    private _guestChildId: string | null = null;
 
     /** 子嗣的直系血親 id；查不到子嗣時為空 */
     private _ancestorsOf(childId: string | null, cards: readonly MentorCard[]): Set<string> {
@@ -376,7 +382,6 @@ export class NurtureFlowController {
      * 回傳排進去的先祖教官名字（沒有時為空陣列）。
      */
     async recommendAncestorDeck(childId: string): Promise<string[]> {
-        this._guestChildId = childId;
         this.select(childId);
         await this.loadDeck();
         const preferred = this._ancestorUids();
@@ -573,7 +578,7 @@ export class NurtureFlowController {
         const tacticId = this._currentTacticId();
         if (!tacticId || !this._deps.learnTactic) return null;
         const check = await this._deps.learnTactic(child.id, tacticId);
-        const name = this._deps.tacticName?.(tacticId) ?? tacticId;
+        const name = this._deps.tacticName?.(tacticId) ?? unnamedTacticName(tacticId);
         this._notice = check.ok ? `${child.name} 習得戰法「${name}」` : `無法學習「${name}」：${TACTIC_LEARN_BLOCK_TEXT[check.blocked!]}`;
         return check;
     }
@@ -607,9 +612,9 @@ export class NurtureFlowController {
         const count = this._tacticIds().length;
         enabled.btnPrevTactic = count > 1;
         enabled.btnNextTactic = count > 1;
-        enabled.btnLearnTactic = !learned.includes(tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
-        const name = this._deps.tacticName?.(tacticId) ?? tacticId;
-        texts.tacticName = learned.includes(tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
+        enabled.btnLearnTactic = !knowsTactic(learned, tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
+        const name = this._deps.tacticName?.(tacticId) ?? unnamedTacticName(tacticId);
+        texts.tacticName = knowsTactic(learned, tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
         texts.tacticCost = `需 TP ${cost}（門檻 ${tacticLearnThreshold(cost)}）`;
         texts.learnTacticLabel = `學習戰法（已學 ${learned.length} / ${capacity} 槽）`;
     }
@@ -675,10 +680,10 @@ export class NurtureFlowController {
         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
 
         const texts: Record<string, string> = {
-            flowTitle: '血脈命鏡 · 培育',
+            flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
             flowNotice: this._notice,
-            flowEmptyHint: '目前沒有需要處理的子嗣。子嗣滿 5 歲會自動開獎，請回大廳推進季度。',
+            flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
         };
         const actives: Record<string, boolean> = {
             fatePanel: false,
@@ -754,18 +759,25 @@ export class NurtureFlowController {
             enabled.btnStartNurture = check.eligible && hasMentor;
             enabled.btnStartBorrow = !!this._deps.commitFriendBorrow;
             const guide = this._deps.mentorGuide;
-            const showGuide = !!guide && evaluateMentorGuidance({ ownedMentorCount: this._deckCandidates.length, hasBorrowed: borrowed !== null, guideDone: guide.isDone() }).show;
+            const ownCount = this._deckCandidates.filter((card) => !isGuestMentorCard(card)).length;
+            const guestOnly = ownCount === 0 && this._deckCandidates.length > 0;
+            // 客卿不算自家教官：沒有自己的教官時仍引導去教官池
+            const showGuide = !!guide && evaluateMentorGuidance({ ownedMentorCount: ownCount, hasBorrowed: borrowed !== null, guideDone: guide.isDone() }).show;
             actives.btnMentorGuide = showGuide;
             enabled.btnMentorGuide = showGuide;
             texts.startBorrowLabel = borrowed ? `好友：${borrowed.name} ★${borrowed.stars ?? 0}（點擊取消）` : '＋ 好友借用';
+            const guestGuide = guestOnly && showGuide && guide!.tickets() > 0
+                ? `客卿名儒任教中，可直接入學；想用自家教官：教官券 ${guide!.tickets()} 張，點下方按鈕到「教官池」抽`
+                : null;
             texts.startHint = !check.eligible
                 ? check.reasons.map((r) => BLOCK_REASON_TEXT[r]).join('、')
-                : hasMentor
+                : guestGuide ?? (hasMentor
                     ? `入學將消耗 1 張入學令（本季剩 ${this._deps.nurture.admissionsLeft()} 張），帶上下方編成的教官（自有最多 ${MENTOR_DECK_SIZE} 位＋好友借用 1 位）`
-                    : showGuide ? mentorGuidanceHint(guide!.tickets()) : NO_MENTOR_HINT;
+                    : showGuide ? mentorGuidanceHint(guide!.tickets()) : NO_MENTOR_HINT);
             const lookup = this._deps.text ?? fallbackBreedText;
             Object.assign(texts, buildDeckTexts(this.deck, this._deckCandidates, lookup, this._ancestorUids()));
-            if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
+            if (guestOnly) texts.deckHint = `家中沒有教官，由客卿名儒（水鏡先生）任教${showGuide ? '；也可以點「去教官池抽教官」' : ''}`;
+            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
             for (let i = 0; i < MENTOR_DECK_SIZE; i++) enabled[`btnDeckSlot${i}`] = this._deckCandidates.length > 0;
             Object.assign(texts, buildSlotTexts(child, null, lookup));
             return { mode: 'start', childId: child.id, texts, actives, enabled };
@@ -1102,7 +1114,7 @@ export function describeMentorTriggers(
     }
     for (const entry of inspirations ?? []) {
         const mentor = mentors.find((m) => m.id === entry.mentorId)?.name ?? entry.mentorId;
-        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? entry.tacticId}」`);
+        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? tacticLabelOrUnnamed(entry.tacticId)}」`);
     }
     return parts.join('　');
 }

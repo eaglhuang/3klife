@@ -130,7 +130,7 @@ export function createMindRequestsSuite(): TestSuite {
             VIEWS[id] = { id, name: `猛將${g}`, personality: { type: 'Brave' } };
         }
         const fame: Record<string, Partial<MindContext>> = {};
-        for (const id of ids) fame[id] = { fame: { rank: 1, fame: 90, nextFame: 100, nextTitle: '偏將軍' } };
+        for (const id of ids) fame[id] = { fame: { rank: 1, fame: 90, nextFame: 100 } };
         let sawFull = false;
         for (let seed = 1; seed <= 40; seed++) {
             const out = planRequests(planInput(svc, 3, seed, ids, fame));
@@ -248,7 +248,7 @@ export function createMindRequestsSuite(): TestSuite {
         const duel = new OfflineGeneralMindService();
         task(duel, 'w', 4, 'SUCCESS', ['zhang-fei']);
         duel.record({ generalId: 'zhang-fei', season: 6, kind: 'DUEL', outcome: 'FAIL', tags: ['duel'], label: '單挑', partnerId: 'lu-bu' });
-        const fameCtx = { 'zhang-fei': { fame: { rank: 2, fame: 270, nextFame: 300, nextTitle: '雜號將軍', bottleneck: 'DUEL' as const } } };
+        const fameCtx = { 'zhang-fei': { fame: { rank: 2, fame: 270, nextFame: 300, bottleneck: 'DUEL' as const } } };
         const ask = seedFor(duel, 8, ['zhang-fei'], 'ASK_BATTLE', fameCtx).requests.find(r => r.kind === 'ASK_BATTLE') as MindRequest;
         assert.isTrue(ask.text.includes('呂布'), ask.text);
         assert.isTrue(ask.text.includes(seasonLabel(6)), ask.text);

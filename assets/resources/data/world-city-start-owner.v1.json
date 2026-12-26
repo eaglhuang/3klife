@@ -1,0 +1,22 @@
+{
+  "schema": "world-city-start-owner.v1",
+  "note": "天下征戰開局城主表。worldTableOn 開了大地圖、城卡、大廳小圖、諸侯榜城數都讀這張表；關著時完全照舊。預覽可用網址 ?worldTableOn=1。playerCities 第一座是主城。",
+  "worldTableOn": false,
+  "cities": {
+    "sili": {"luoyang": "dongzhuo", "changan": "dongzhuo", "hongnong": "dongzhuo", "henei": "dongzhuo", "tongguan": "dongzhuo", "hulao": "dongzhuo"},
+    "yu": {"xuchang": "sunjian", "runan": "sunjian", "chen": "sunjian", "qiao": "sunjian"},
+    "yan": {"chenliu": "wei", "puyang": "wei", "dongping": "wei", "rencheng": "wei"},
+    "xu": {"xiapi": "shu", "pengcheng": "taoqian", "tan": "taoqian", "guangling": "wu"},
+    "qing": {"linzi": "kongrong", "beihai": "kongrong", "donglai": "kongrong"},
+    "ji": {"ye": "yuan", "nanpi": "yuan", "zhongshan": "yuan", "julu": "yuan"},
+    "you": {"jicheng": "gongsunzan", "zhuo": "gongsunzan", "yangle": "gongsunzan", "xiangping": "gongsunzan", "liucheng": "gongsunzan"},
+    "bing": {"jinyang": "lvbu", "pingyang": "lvbu", "changzi": "lvbu", "yanmen": "lvbu", "meixi": "lvbu", "xianbeizhai": "lvbu"},
+    "liang": {"wuwei": "mateng", "tianshui": "mateng", "jincheng": "mateng", "anding": "mateng", "qiangying": "mateng"},
+    "yi": {"chengdu": "liuzhang", "hanzhong": "liuzhang", "jiangzhou": "liuzhang", "jianning": "liuzhang", "jianguan": "liuzhang", "nanzhai": "liuzhang"},
+    "jing": {"xiangyang": "liubiao", "jiangling": "liubiao", "wan": "liubiao", "changsha": "liubiao", "chaisang": "liubiao"},
+    "yang": {"jianye": "wu", "shouchun": "sunjian", "shanyin": "wu", "lujiang": "wu", "shanyuezhai": "wu"},
+    "jiao": {"panyu": "nanman", "longbian": "nanman", "hepu": "nanman", "cangwu": "nanman"}
+  },
+  "playerCities": {"sili": ["luoyang", "hulao", "henei"], "yu": ["xuchang", "runan"], "yan": ["chenliu", "puyang"], "xu": ["xiapi", "tan"], "qing": ["linzi", "beihai"], "ji": ["ye", "julu"], "you": ["jicheng", "zhuo"], "bing": ["jinyang", "pingyang", "changzi"], "liang": ["wuwei", "anding"], "yi": ["chengdu", "jianguan", "hanzhong"], "jing": ["xiangyang", "wan"], "yang": ["jianye", "lujiang"], "jiao": ["panyu", "hepu"]},
+  "seatChanges": { "xu": { "guangling": "shu" } }
+}

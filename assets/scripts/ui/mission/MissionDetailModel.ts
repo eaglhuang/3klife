@@ -144,7 +144,7 @@ export function buildMissionDetailScreen(missionId: string, wantedId: string | n
     const card: MissionCardView | undefined = board.ok ? findCard(board.value, missionId) : undefined;
     const found = service.getCandidates(missionId);
     const weights = d.keyStats ?? {};
-    const candidates = (found.ok ? found.value : []).map((c) => ({ ...c, blockText: c.block.map((b) => ctx.blockLabel(b)).join(T('mission.proj.sep')) }));
+    const candidates = (found.ok ? found.value : []).map((c) => ({ ...c, blockText: c.block.map((b) => ctx.blockLabel(b)).join(T('mission.proj.sep')) + (c.blockNote ? `（${c.blockNote}）` : '') }));
     const rows = buildMissionPickRows(candidates, (id) => ctx.statsOf(id), weights, ctx.ringThresholds, tr);
     const row = rows.find((r) => r.id === (active ? card?.executorId : wantedId)) ?? (active ? null : pickMissionBest(rows) ?? rows[0] ?? null);
 

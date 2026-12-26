@@ -1,0 +1,249 @@
+{
+ "schema": "life-week.v1",
+ "id": "zf_zy",
+ "titleKey": "life.week.zf_zy.title",
+ "cast": {"a": {"generalId": "zhang-fei"}, "b": {"generalId": "zhao-yun"}},
+ "requires": {"minAge": 18, "seasons": [1, 2, 3, 4]},
+ "tags": ["alcohol"],
+ "meter": {"start": 2, "min": -1, "max": 5},
+ "fallbackSceneId": "mkt_street",
+ "days": [
+  {
+   "day": 1,
+   "choice": {
+    "options": [
+     {"id": "together", "labelKey": "life.week.common.drink_invite", "icon": "wine", "meter": 1, "genderOf": "b"},
+     {"id": "solo", "labelKey": "life.week.common.train_alone", "icon": "wood", "meter": -1}
+    ]
+   },
+   "variants": [
+    {
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 36, "pose": ["down", "noWeapon"], "mood": "angry"}, {"who": "b", "x": 76, "mood": "happy"}],
+     "props": [{"icon": "weapon:a", "x": 62, "h": 30, "rot": -48, "lift": 20}]
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "variants": [
+    {
+     "when": {"kind": "flag", "key": "pick.1.together"},
+     "sceneId": "mil_barracks",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 22, "pose": ["slump", "noWeapon"], "mood": "drunk"}, {"who": "b", "x": 79, "pose": ["slump"], "mood": "drunk"}],
+     "props": [{"icon": "wine", "x": 50, "h": 19, "rot": -86, "lift": -7}]
+    },
+    {
+     "sceneId": "mil_barracks",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 32, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 86, "pose": ["far"]}],
+     "props": [{"icon": "wood", "x": 60, "h": 11}, {"icon": "wood", "x": 68, "h": 9, "lift": 4}]
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "choice": {
+    "options": [
+     {"id": "together", "labelKey": "life.week.common.go_along", "icon": "horse", "meter": 1, "genderOf": "b"},
+     {"id": "solo", "labelKey": "life.week.common.stay_train", "icon": "wood", "meter": -1}
+    ]
+   },
+   "variants": [
+    {
+     "when": {"kind": "flag", "key": "pick.1.together"},
+     "sceneId": "mil_city",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 24, "mood": "tender"}, {"who": "b", "x": 66, "pose": ["in"], "mood": "happy"}],
+     "props": [{"icon": "horse", "x": 88, "h": 16}, {"icon": "wine", "x": 46, "h": 13, "lift": -5}]
+    },
+    {
+     "sceneId": "mil_city",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 26, "mood": "fire"}, {"who": "b", "x": 72, "pose": ["far", "turned"], "mood": "glum"}],
+     "props": [{"icon": "horse", "x": 88, "h": 16}, {"icon": "wood", "x": 48, "h": 11}, {"icon": "wood", "x": 56, "h": 9, "lift": 4}]
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "variants": [
+    {
+     "when": {"all": [{"kind": "flag", "key": "pick.3.together"}, {"kind": "flag", "key": "pick.1.together"}]},
+     "sceneId": "mil_city",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 30, "pose": ["in", "lean"], "mood": "happy"}, {"who": "b", "x": 70, "pose": ["in", "lean"], "mood": "happy"}],
+     "props": [{"icon": "horse", "x": 88, "h": 13, "faded": true}]
+    },
+    {
+     "when": {"kind": "flag", "key": "pick.3.together"},
+     "sceneId": "mil_city",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 22, "pose": ["in"], "mood": "tender"}, {"who": "b", "x": 76, "pose": ["in"], "mood": "tender"}],
+     "props": [{"icon": "horse", "x": 50, "h": 13, "faded": true}]
+    },
+    {
+     "when": {"kind": "flag", "key": "pick.1.together"},
+     "sceneId": "mil_barracks",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 26, "pose": ["noWeapon"], "mood": "happy"}, {"who": "b", "x": 76, "pose": ["in"], "mood": "happy"}],
+     "props": [{"icon": "wood", "x": 50, "h": 11, "faded": true}, {"icon": "wood", "x": 58, "h": 9, "lift": 4, "faded": true}],
+     "fx": "toss_wine"
+    },
+    {
+     "sceneId": "mil_barracks",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 28, "mood": "glum"}, {"who": "b", "x": 68, "pose": ["walkOff"]}],
+     "props": [{"icon": "wood", "x": 50, "h": 11, "faded": true}, {"icon": "wood", "x": 58, "h": 9, "lift": 4, "faded": true}]
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "choice": {
+    "options": [
+     {"id": "together", "labelKey": "life.week.common.drink_pull", "icon": "wine", "meter": 1, "genderOf": "b"},
+     {"id": "solo", "labelKey": "life.week.common.train_late", "icon": "wood", "meter": -1}
+    ]
+   },
+   "variants": [
+    {
+     "sceneId": "mil_barracks",
+     "time": "night",
+     "actors": [
+      {"who": "a", "x": 28},
+      {"who": "b", "x": 70, "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 2}},
+      {"who": "b", "x": 84, "pose": ["far"], "when": {"kind": "compare", "fact": "meter", "op": "<", "value": 2}}
+     ],
+     "props": [
+      {"icon": "wine", "x": 50, "h": 9, "faded": true, "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 3}},
+      {"icon": "wood", "x": 10, "h": 11, "faded": true, "when": {"kind": "compare", "fact": "count.solo", "op": ">=", "value": 1}},
+      {"icon": "wood", "x": 18, "h": 9, "lift": 4, "faded": true, "when": {"kind": "compare", "fact": "count.solo", "op": ">=", "value": 2}}
+     ]
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "variants": [
+    {
+     "when": {"all": [{"kind": "flag", "key": "pick.5.together"}, {"kind": "compare", "fact": "meter", "op": ">=", "value": 2}]},
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 24, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 76, "pose": ["slump"], "mood": "sleepy"}],
+     "props": [
+      {"icon": "wine", "x": 40, "h": 8, "rot": -78},
+      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
+      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
+      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
+      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
+     ]
+    },
+    {
+     "when": {"kind": "flag", "key": "pick.5.together"},
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 21, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 80, "pose": ["slump", "far"], "mood": "sleepy"}],
+     "props": [
+      {"icon": "wine", "x": 40, "h": 8, "rot": -78},
+      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
+      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
+      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
+      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
+     ]
+    },
+    {
+     "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 2},
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 24, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 78, "pose": ["in"], "mood": "happy"}],
+     "props": [{"icon": "wood", "x": 45, "h": 13, "lift": -4}, {"icon": "wood", "x": 58, "h": 10, "lift": 4}]
+    },
+    {
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [{"who": "a", "x": 24, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 82, "pose": ["far", "turned"], "mood": "glum"}],
+     "props": [{"icon": "wood", "x": 45, "h": 13, "lift": -4}, {"icon": "wood", "x": 58, "h": 10, "lift": 4}]
+    }
+   ]
+  }
+ ],
+ "endings": [
+  {
+   "id": "drunk",
+   "when": {"kind": "compare", "fact": "count.together", "op": "==", "value": 3},
+   "shortKey": "life.week.zf_zy.end.drunk.short",
+   "meterShow": 5,
+   "variants": [
+    {
+     "sceneId": "mkt_inn",
+     "time": "night",
+     "actors": [
+      {"who": "b", "x": 62, "pose": ["down", "faceDown"], "mood": "sleepy", "moodX": 81},
+      {"who": "a", "x": 38, "pose": ["down", "noWeapon"], "mood": "sleepy", "moodX": 19}
+     ],
+     "props": [
+      {"icon": "wine", "x": 18, "h": 6, "rot": -80, "lift": -9},
+      {"icon": "wine", "x": 34, "h": 6, "rot": 10, "lift": -9},
+      {"icon": "wine", "x": 50, "h": 6, "rot": 86, "lift": -9},
+      {"icon": "wine", "x": 66, "h": 6, "rot": -15, "lift": -9},
+      {"icon": "wine", "x": 82, "h": 6, "rot": 72, "lift": -9}
+     ],
+     "fx": "snore",
+     "captionKey": "life.week.zf_zy.end.drunk"
+    }
+   ]
+  },
+  {
+   "id": "alone",
+   "when": {"kind": "compare", "fact": "count.together", "op": "==", "value": 0},
+   "shortKey": "life.week.zf_zy.end.alone.short",
+   "meterShow": "single",
+   "variants": [
+    {
+     "sceneId": "mil_arena",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 50, "mood": "glum"}],
+     "props": [{"icon": "weapon:a", "x": 82, "h": 7, "rot": 86, "lift": -2, "faded": true}],
+     "captionKey": "life.week.zf_zy.end.alone"
+    }
+   ]
+  },
+  {
+   "id": "drink",
+   "when": {"kind": "flag", "key": "pick.5.together"},
+   "shortKey": "life.week.zf_zy.end.drink.short",
+   "meterShow": 5,
+   "variants": [
+    {
+     "sceneId": "mkt_tavern",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 31, "pose": ["noWeapon"], "mood": "happy"}, {"who": "b", "x": 69, "mood": "happy"}],
+     "props": [
+      {"icon": "bowl", "x": 39, "h": 5, "lift": -6, "front": true},
+      {"icon": "wine", "x": 50, "h": 13, "lift": -6, "front": true},
+      {"icon": "bowl", "x": 61, "h": 5, "lift": -6, "front": true}
+     ],
+     "captionKey": "life.week.zf_zy.end.drink"
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "shortKey": "life.week.zf_zy.end.again.short",
+   "meterShow": 4,
+   "variants": [
+    {
+     "sceneId": "mil_arena",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 40, "pose": ["lean", "noWeapon"], "mood": "tender"}, {"who": "b", "x": 60, "pose": ["lean"], "mood": "tender"}],
+     "props": [{"icon": "weapon:a", "x": 14, "h": 24, "rot": 74, "lift": -7}, {"icon": "weapon:b", "x": 26, "h": 24, "rot": 96, "lift": -7}],
+     "fx": "walk_off",
+     "captionKey": "life.week.zf_zy.end.again"
+    }
+   ]
+  }
+ ]
+}

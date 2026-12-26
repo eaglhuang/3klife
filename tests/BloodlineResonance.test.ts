@@ -49,7 +49,7 @@ function makeGeneral(id: string, extra: Partial<LineageGeneralConfig> = {}): Lin
 function makeUnveiledChild(id: string, extra: Partial<UnveilingGeneral & LineageGeneralConfig> = {}): UnveilingGeneral & LineageGeneralConfig {
     return {
         ...makeGeneral(id),
-        age: 12,
+        age: 15,
         fate: { recommended: 'Warrior' as never, choice: 'accept' },
         stats: { str: 72, int: 60, lea: 68, pol: 55, cha: 60, luk: 50 },
         ...extra,

@@ -50,20 +50,21 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
 
     const ally = nation.allied ? [t('ui.rival.ux.lose_ally')] : [];
     const { frame: f, items } = board;
+    const mainButton = items.find((i) => i.k === 'button' && i.name === 'BtnRivalMain') as UxRect | undefined;
     if (pick === 'war') {
-        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') });
+        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') }, 0, mainButton);
         return board;
     }
     const heads = uxConfirm(f, items, {
         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
-        lines: [t(land ? 'ui.rival.ux.sortie_win' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
+        lines: [t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
         no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
-    }, f.portrait ? 116 : 200);
+    }, f.portrait ? 116 : 200, mainButton);
     drawSquad(f.portrait, items, heads, s.squad, true);
     return board;
 }
 
-export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets, hideLand = false): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
     const p = f.portrait;
     const { safe } = f;
@@ -74,7 +75,7 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
     const rows = [
         ...(v.gold > 0 ? [{ label: t('ui.domestic.res.gold'), value: `+${num(v.gold)}` }] : []),
         { label: t('ui.rival.ux.their_troops', leader.name), value: t('ui.rival.ux.change', num(v.troops.before), num(v.troops.after)) },
-        ...(v.land ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
+        ...(v.land && !hideLand ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
         { label: t('ui.rival.ux.their_relation', leader.name), value: change(v.relation) },
     ];
     const pad = p ? 18 : 48;
@@ -94,7 +95,7 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
     let y = box.y + pad / (p ? 1 : 2);
     drawSquad(p, out, { x, y, w: inner, h: headH }, v.squad, false);
     y += headH + gap;
-    const head = v.win ? (v.land ? 'ui.rival.ux.won_land' : 'ui.rival.ux.won_gold') : 'ui.rival.ux.lost_head';
+    const head = v.win ? (v.land ? 'ui.rival.ux.won_repel' : 'ui.rival.ux.won_gold') : 'ui.rival.ux.lost_head';
     out.push({ k: 'text', text: t(head), size: p ? 24 : 52, color: 'hi', bold: true, align: 'center', x, y, w: inner, h: titleH });
     y += titleH + gap / 2;
     rows.forEach((row) => {

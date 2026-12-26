@@ -387,7 +387,7 @@ export class TigerTallyComposite extends CompositePanel {
     private _applyGuardTicketBadge(cardNode: Node, slot: number, data: TallyCardData): void {
         const name = `GuardTicketBadge${slot}`;
         let badge = this._slotNode(name) ?? cardNode.getChildByName(name);
-        const show = guardTicketApplies(this._guardTicketType, data.unitType);
+        const show = !data.militia && guardTicketApplies(this._guardTicketType, data.unitType);
         if (!badge && !show) return;
         if (!badge) {
             badge = new Node(name);
@@ -425,6 +425,7 @@ export class TigerTallyComposite extends CompositePanel {
 
     /** 這張卡目前的出牌狀態：虎符卡讀自己品階那一格（含改派普通兵），一般兵種卡讀兵種格 */
     private _statusOf(data: TallyCardData): DeployShortfall | null {
+        if (data.militia) return this._deployStatus.militia ?? null;
         const tally = data.tacticId ? this._deployStatus[tallyStatusKey(data.unitType, resolveTallyTier(data))] : undefined;
         return tally ?? this._deployStatus[data.unitType] ?? null;
     }

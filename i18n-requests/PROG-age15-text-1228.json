@@ -1,0 +1,68 @@
+{
+  "task": "age15-text-1228",
+  "requests": [
+    {
+      "key": "sortie.block.needsAcademy",
+      "zhTW": "學府未結業",
+      "screen": "sortie",
+      "maxWidth": 8,
+      "note": "出戰不可原因（少年與子嗣共用）"
+    },
+    {
+      "key": "sortie.block.needsAcademy.fix",
+      "zhTW": "滿 15 歲、念完學府後可出戰",
+      "screen": "sortie",
+      "maxWidth": 18,
+      "note": "出戰不可原因的解法"
+    },
+    {
+      "key": "ui.opening.starter_academy_hint",
+      "zhTW": "少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。",
+      "screen": "lobby",
+      "maxWidth": 34,
+      "note": "開局少年投靠提示"
+    },
+    {
+      "key": "ui.nurture.flow_empty_hint",
+      "zhTW": "目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。",
+      "screen": "nurture",
+      "maxWidth": 38,
+      "note": "培育頁空狀態"
+    },
+    {
+      "key": "ui.nurture.unveil_toast",
+      "zhTW": "{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）",
+      "screen": "lobby",
+      "maxWidth": 36,
+      "note": "子嗣開獎提示"
+    },
+    {
+      "key": "ui.officer.promotion.mentor_hint",
+      "zhTW": "學府入學要帶教官，先去教官池抽教官",
+      "screen": "rank_unlock",
+      "maxWidth": 20,
+      "note": "晉升解鎖彈窗的教官提醒"
+    },
+    {
+      "key": "ui.academy.empty_guard.too_young_home_desc",
+      "zhTW": "少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！",
+      "screen": "lobby_guide",
+      "maxWidth": 60,
+      "note": "學府空狀態導流卡"
+    },
+    {
+      "key": "ui.academy.empty_guard.btn_go_family",
+      "zhTW": "回府陪孩子",
+      "screen": "lobby_guide",
+      "maxWidth": 8,
+      "note": "學府空狀態導流鈕（開祠堂）"
+    },
+    {
+      "key": "ui.lineage.academy_note",
+      "zhTW": "送入學府後可挑先祖教官指導。",
+      "screen": "lineage",
+      "maxWidth": 16,
+      "note": "及冠入學彈窗說明"
+    }
+  ]
+}

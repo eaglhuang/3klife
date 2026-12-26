@@ -5,6 +5,7 @@
  * Unity 對照：ViewModel；MindRequestPanel 只負責把它畫出來。
  */
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
+import { SEASON_WRAP_TEXT } from '../../../core/systems/SeasonWrapFill';
 
 /** 等同 services().i18n.t：查不到時回傳 key 本身 */
 export type DigestTextLookup = (key: string, ...args: string[]) => string;
@@ -29,13 +30,26 @@ export const SEASON_DIGEST_PENDING_TEXTS = Object.freeze({
     daily: { key: 'ui.season_digest.daily', fallback: '三國日報（{0}）已備好，點「去看看」翻開晨報。' },
     offer: { key: 'ui.season_digest.offer', fallback: '紅顏來信一封，點「去看看」拆開看看。' },
     report: { key: 'ui.season_digest.report', fallback: '【季度戰報】{0}\n{1}' },
-    news: { key: 'ui.season_digest.news', fallback: '【三國小報】{0}\n{1}' }
+    news: { key: 'ui.season_digest.news', fallback: '【三國小報】{0}\n{1}' },
+    wrap: { key: 'ui.season_digest.wrap', fallback: '【本季摘要】{0}\n{1}' }
 });
 
 export function digestText(lookup: DigestTextLookup | undefined, entry: DigestEntry, ...args: string[]): string {
     const localized = lookup ? lookup(entry.key, ...args) : entry.key;
     if (localized !== entry.key) return localized;
     return entry.fallback.replace(/\{(\d+)\}/g, (_match, index: string) => args[Number(index)] ?? '');
+}
+
+/** 本季摘要的每一行現在翻譯；資料壞掉就給空字串 */
+function wrapBody(lookup: DigestTextLookup | undefined, raw: string): string {
+    let lines: unknown;
+    try { lines = JSON.parse(raw); } catch { return ''; }
+    if (!Array.isArray(lines)) return '';
+    return lines.filter((l): l is string[] => Array.isArray(l) && l.every((v) => typeof v === 'string') && l.length > 0).map(([key, ...args]) => {
+        const text = digestText(lookup, { key, fallback: SEASON_WRAP_TEXT[key] ?? key }, ...args);
+        // 年度各項的數字寫在項目名後面
+        return key.startsWith('ui.season_wrap.annual.') && args.length ? `${text} ${args[0]}` : text;
+    }).join('\n');
 }
 
 export interface SeasonDigestRowView {
@@ -63,7 +77,9 @@ export function buildDigestRows(
         .sort((a, b) => Number(a.read) - Number(b.read) || b.season - a.season)
         .map((note) => {
             const [a = '', b = '', c = ''] = note.args;
-            const text = note.kind === 'mission'
+            const text = note.kind === 'wrap'
+                ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.wrap, a, wrapBody(lookup, b)).trimEnd()
+                : note.kind === 'mission'
                 ? digestText(lookup, SEASON_DIGEST_TEXTS.mission, a, b, c).trimEnd()
                 : note.kind === 'daily'
                     ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.daily, a)

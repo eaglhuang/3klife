@@ -426,9 +426,10 @@ export function dailyNewsToastLines(state: Readonly<DailyNewsState>, date: Date)
     return [dailyNewsTitle(date), ...unread.map((n) => newsLineText(n.character, n.action, n.result))];
 }
 
-export function markDailyNewsRead(state: Readonly<DailyNewsState>): DailyNewsState {
+/** indices：只標 news 裡這幾則（畫面上真的看到的）；省略＝全部 */
+export function markDailyNewsRead(state: Readonly<DailyNewsState>, indices?: readonly number[]): DailyNewsState {
     return {
-        lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: state.lastLoginMs, news: state.news.map((n) => ({ ...n, read: true })),
+        lastGeneratedDay: state.lastGeneratedDay, lastLoginMs: state.lastLoginMs, news: state.news.map((n, i) => ({ ...n, read: indices && !indices.includes(i) ? n.read : true })),
         ...(state.recentTemplateIds ? { recentTemplateIds: [...state.recentTemplateIds] } : {}),
         ...(state.worldNews ? { worldNews: state.worldNews } : {}),
         ...(state.seasonDeeds ? { seasonDeeds: state.seasonDeeds } : {}),

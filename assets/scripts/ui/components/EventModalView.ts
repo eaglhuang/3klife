@@ -5,7 +5,7 @@
  * Layout comes from EventModalLayout (css px). Buttons use the skin slot EVENT_MODAL_BUTTON_SKIN_SLOT
  * and fall back to a painted plate. No game logic: a tap only returns 0 or 1.
  */
-import { BlockInputEvents, Button, Color, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
+import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import { fitTextToBox } from '../../core/systems/EventModalQueue';
 import { loadGeneralAvatar, loadGeneralBust } from '../core/GeneralAvatarLoader';
 import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
@@ -20,6 +20,7 @@ const HEADING_PX = 20;
 const LINE_PX = 18;
 const TITLE_PX = 19;
 const BODY_PX = 16;
+const TEXT_BUTTON_H = 72;
 
 const PAPER = new Color(246, 236, 210, 255);
 const PAPER_EDGE = new Color(120, 86, 44, 255);
@@ -51,6 +52,7 @@ export class EventModalView {
     private _layout!: EventModalLayout;
     private _model: EventModalModel | null = null;
     private _resolve: ((index: 0 | 1 | null) => void) | null = null;
+    private _buildQueued = false;
 
     constructor(private readonly _hostOf: () => Node | null, private readonly _options: EventModalViewOptions) {}
 
@@ -66,16 +68,16 @@ export class EventModalView {
         this._host = host;
         this._model = model;
         this._build();
-        host.on(Node.EventType.SIZE_CHANGED, this._build, this);
+        host.on(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
         return pending;
     }
 
     /** New texts on an open modal (language switch or the next event) */
     refresh(model: EventModalModel): void {
-        const rebuild = this._model?.generalId !== model.generalId;
+        const rebuild = this._model?.generalId !== model.generalId || this._model?.textOnly !== model.textOnly;
         this._model = model;
         if (!this._resolve) return;
-        if (rebuild) this._build();
+        if (rebuild) this._queueBuild();
         else this._applyTexts(model);
     }
 
@@ -84,11 +86,34 @@ export class EventModalView {
     }
 
     private _close(index: 0 | 1 | null): void {
-        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._build, this);
+        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
+        this._cancelQueuedBuild();
         this._drop();
         const resolve = this._resolve;
         this._resolve = null;
         resolve?.(index);
+    }
+
+    /**
+     * Rebuild at most once, on the next frame. A rotation changes width and height separately (two SIZE_CHANGED
+     * in one frame); destroying a root built in the same frame makes the engine sort a destroyed node
+     * (_updateSiblingIndex on null) every frame and the screen freezes.
+     */
+    private _queueBuild(): void {
+        if (this._buildQueued) return;
+        this._buildQueued = true;
+        director.once(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
+    }
+
+    private _runQueuedBuild(): void {
+        this._buildQueued = false;
+        this._build();
+    }
+
+    private _cancelQueuedBuild(): void {
+        if (!this._buildQueued) return;
+        this._buildQueued = false;
+        director.off(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
     }
 
     private _drop(): void {
@@ -121,24 +146,35 @@ export class EventModalView {
         card.setScale(layout.scale, layout.scale, 1);
         this._plate(card, layout.card.w, layout.card.h, 20, PAPER, PAPER_EDGE);
 
-        this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
-            loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
+        if (model.generalId) {
+            this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
+                loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
+        }
         const heading = this._label(card, 'Heading', layout.heading, RED_INK, true);
-        const line = this._label(card, 'Line', layout.line, INK, false);
+        const textOnly = model.textOnly;
+        // 劇情小卡：按鈕矮一截放在底部，省下的高度給內文
+        const bottom = layout.buttons[0].y - layout.buttons[0].h / 2;
+        const lineTop = layout.line.y + layout.line.h / 2;
+        const lineBox = textOnly
+            ? { ...layout.line, y: (lineTop + bottom + TEXT_BUTTON_H + 8) / 2, h: lineTop - bottom - TEXT_BUTTON_H - 8 }
+            : layout.line;
+        const line = this._label(card, 'Line', lineBox, INK, false);
 
-        const options = ([0, 1] as const).map((index) => {
-            const r = layout.buttons[index];
+        const options = (textOnly === 1 ? [0] as const : [0, 1] as const).map((index) => {
+            const base = layout.buttons[index];
+            const r = textOnly ? { x: textOnly === 1 ? 0 : base.x, y: bottom + TEXT_BUTTON_H / 2, w: base.w, h: TEXT_BUTTON_H } : base;
             const node = this._node(card, this._options.optionNames[index], r);
             const plate = this._node(node, 'Plate', { x: 0, y: 0, w: r.w, h: r.h });
             this._plate(plate, r.w, r.h, 16, PLATE, PLATE_EDGE);
             const button = node.addComponent(Button);
             button.transition = Button.Transition.SCALE;
             button.zoomScale = 0.96;
-            node.on(Node.EventType.TOUCH_END, () => { this._close(index); });
+            // A queued rebuild means the card still shows the previous event: a tap now would answer the new one
+            node.on(Node.EventType.TOUCH_END, () => { if (!this._buildQueued) this._close(index); });
             void this._applySkin(node, plate, r);
-            this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
+            if (!textOnly) this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
             return {
-                title: this._label(node, 'Title', layout.title, INK, true),
+                title: this._label(node, 'Title', textOnly ? { ...layout.title, y: 0 } : layout.title, INK, true),
                 cost: this._label(node, 'Cost', layout.cost, RED_INK, true),
                 benefit: this._label(node, 'Benefit', layout.benefit, INK, false),
             };

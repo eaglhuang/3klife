@@ -7,28 +7,12 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { AUTO_END_TURN_HINT_KEY, TUTORIAL_AUTO_ADVANCE_KEY, pickAutoEndHint, duelButtonLabel, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
-class FakeClock {
-    public now = 0;
-    private queue: Array<{ at: number; fn: () => void }> = [];
-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
-    public advance(seconds: number): void {
-        const end = this.now + seconds;
-        for (;;) {
-            this.queue.sort((a, b) => a.at - b.at);
-            const next = this.queue[0];
-            if (!next || next.at > end) break;
-            this.queue.shift();
-            this.now = next.at;
-            next.fn();
-        }
-        this.now = end;
-    }
-}
 
-interface Rig { ctrl: any; ctx: any; clock: FakeClock; flow: any; toasts: Array<{ msg: string; opts: any }>; locks: boolean[]; turn: () => number }
+interface Rig { ctrl: any; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; toasts: Array<{ msg: string; opts: any }>; locks: boolean[]; turn: () => number }
 
 function setup(opts: { reached: boolean; delegate: boolean }): Rig {
     services().initialize();

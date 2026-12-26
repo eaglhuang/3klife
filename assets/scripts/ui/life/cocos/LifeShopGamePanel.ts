@@ -672,6 +672,12 @@ export class LifeShopGamePanel extends Component {
     private showSettled(r: ShopSettleResult | null): void {
         if (!r || r.refused) {
             const reason = r?.practice && !r.practice.ok ? r.practice.reason : undefined;
+            if (r?.quotaExhausted) {
+                // 沒有熟練度的店：講清楚沒拿到的是銀兩與物品
+                this.resultGainLb.string = this.tf('life.shop_game.result.casual', '純玩玩：沒有銀兩與物品');
+                this.resultNoteLb.string = this.tf('life.shop_game.result.casualNote', '本季次數已用完，這局只是玩玩；下一季再來。');
+                return;
+            }
             if (reason === 'quotaExhausted') {
                 // 次數用完＝純玩玩：與練習面板同一套說明（沒有熟練度、沒有獎勵），缺譯時顯示中文
                 this.resultGainLb.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');

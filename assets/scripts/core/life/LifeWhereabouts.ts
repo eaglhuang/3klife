@@ -56,7 +56,7 @@ const HOUR_MS = 3600000;
 
 const KIND_RULES: Record<WhereaboutsKind, KindRule> = {
     traveling: { away: true, placeKey: 'life.where.place.traveling', priority: 0, untilUnit: 'season' },
-    hallMission: { away: true, placeKey: 'life.where.place.mission', priority: 1, untilUnit: 'none' },
+    hallMission: { away: true, placeKey: 'life.where.place.mission', priority: 1, untilUnit: 'season' },
     dispatch: { away: true, placeKey: 'life.where.place.dispatch', priority: 2, untilUnit: 'ms' },
     mercenary: { away: true, placeKey: 'life.where.place.mercenary', priority: 3, untilUnit: 'none' },
     expedition: { away: true, placeKey: 'life.where.place.expedition', priority: 4, untilUnit: 'none' },

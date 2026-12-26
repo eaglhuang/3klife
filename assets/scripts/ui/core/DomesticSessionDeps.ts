@@ -22,7 +22,7 @@ export interface DomesticSessionHooks {
 
 export function domesticSessionDeps(session: GameSession, hooks: DomesticSessionHooks): DomesticMainDeps {
     const save = (): void => { void session.save().catch(() => undefined); };
-    const alive = () => session.roster.filter((general) => general.status !== 'dead');
+    const alive = () => session.roster.filter((general) => general.status !== 'dead' && !(general as { isMentorCard?: boolean }).isMentorCard);
     const find = (uid: string) => session.roster.find((general) => general.id === uid);
     return {
         ...hooks,

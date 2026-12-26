@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts）；董卓、孫堅、劉表、公孫瓚、陶謙、孔融已於 2026-12-09 由 extraLords 升格為正式勢力；extraLords 剩下勢力圖上出現、但不在 NATION_DEFS 的諸侯（袁術、張魯），只給演出與台詞用。7 軸 0～100。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
-  "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution"],
+  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts）；董卓、孫堅、劉表、公孫瓚、陶謙、孔融已於 2026-12-09 由 extraLords 升格為正式勢力；extraLords 剩下勢力圖上出現、但不在 NATION_DEFS 的諸侯（袁術、張魯），只給演出與台詞用。軸值 0～100；前 7 軸給台詞與互動，後 4 軸（仁德、重內政、重人才、記仇）給諸侯決策層，數值暫定。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
+  "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution", "benevolence", "domestic", "talent", "grudge"],
   "axisNames": {
     "aggression": "好戰",
     "ambition": "野心",
@@ -9,7 +9,11 @@
     "honor": "重信",
     "cunning": "詭計",
     "charm": "好排場／好美色",
-    "caution": "謹慎"
+    "caution": "謹慎",
+    "benevolence": "仁德",
+    "domestic": "重內政",
+    "talent": "重人才",
+    "grudge": "記仇"
   },
   "attitudeValues": ["friendly", "neutral", "wary", "hostile"],
   "archetypeMapping": [
@@ -32,7 +36,7 @@
     "wei": {
       "rulerName": "曹操",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 70, "ambition": 90, "greed": 40, "honor": 35, "cunning": 95, "charm": 45, "caution": 40 },
+      "personality": { "aggression": 70, "ambition": 90, "greed": 40, "honor": 35, "cunning": 95, "charm": 45, "caution": 40, "benevolence": 40, "domestic": 85, "talent": 95, "grudge": 70 },
       "favoriteActions": ["scheme", "intel", "domestic"],
       "dislikedActions": ["summit"],
       "attitudeToPlayer": "wary",
@@ -42,7 +46,7 @@
     "shu": {
       "rulerName": "劉備",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 35, "ambition": 55, "greed": 25, "honor": 95, "cunning": 40, "charm": 75, "caution": 55 },
+      "personality": { "aggression": 35, "ambition": 55, "greed": 25, "honor": 95, "cunning": 40, "charm": 75, "caution": 55, "benevolence": 95, "domestic": 70, "talent": 85, "grudge": 50 },
       "favoriteActions": ["summit", "diplomacy", "marriage"],
       "dislikedActions": ["assassination", "scheme"],
       "attitudeToPlayer": "friendly",
@@ -52,7 +56,7 @@
     "wu": {
       "rulerName": "孫權",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 45, "ambition": 60, "greed": 65, "honor": 80, "cunning": 25, "charm": 70, "caution": 40 },
+      "personality": { "aggression": 45, "ambition": 60, "greed": 65, "honor": 80, "cunning": 25, "charm": 70, "caution": 40, "benevolence": 65, "domestic": 70, "talent": 75, "grudge": 60 },
       "favoriteActions": ["trade", "diplomacy", "marriage"],
       "dislikedActions": ["war"],
       "attitudeToPlayer": "neutral",
@@ -62,7 +66,7 @@
     "yuan": {
       "rulerName": "袁紹",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 55, "ambition": 85, "greed": 50, "honor": 40, "cunning": 25, "charm": 90, "caution": 35 },
+      "personality": { "aggression": 55, "ambition": 85, "greed": 50, "honor": 40, "cunning": 25, "charm": 90, "caution": 35, "benevolence": 55, "domestic": 50, "talent": 45, "grudge": 60 },
       "favoriteActions": ["beauty_show", "gift", "summit"],
       "dislikedActions": ["trade", "intel"],
       "attitudeToPlayer": "neutral",
@@ -72,7 +76,7 @@
     "liuzhang": {
       "rulerName": "劉璋",
       "archetype": "PASSIVE",
-      "personality": { "aggression": 15, "ambition": 20, "greed": 45, "honor": 55, "cunning": 20, "charm": 35, "caution": 90 },
+      "personality": { "aggression": 15, "ambition": 20, "greed": 45, "honor": 55, "cunning": 20, "charm": 35, "caution": 90, "benevolence": 70, "domestic": 55, "talent": 30, "grudge": 30 },
       "favoriteActions": ["domestic", "trade"],
       "dislikedActions": ["war", "assassination"],
       "attitudeToPlayer": "neutral",
@@ -82,7 +86,7 @@
     "mateng": {
       "rulerName": "馬騰",
       "archetype": "PASSIVE",
-      "personality": { "aggression": 40, "ambition": 35, "greed": 30, "honor": 85, "cunning": 20, "charm": 50, "caution": 80 },
+      "personality": { "aggression": 40, "ambition": 35, "greed": 30, "honor": 85, "cunning": 20, "charm": 50, "caution": 80, "benevolence": 55, "domestic": 30, "talent": 45, "grudge": 65 },
       "favoriteActions": ["barbarian", "diplomacy"],
       "dislikedActions": ["intel"],
       "attitudeToPlayer": "friendly",
@@ -92,7 +96,7 @@
     "lvbu": {
       "rulerName": "呂布",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10 },
+      "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10, "benevolence": 20, "domestic": 15, "talent": 25, "grudge": 55 },
       "favoriteActions": ["war", "beauty_show", "trade"],
       "dislikedActions": ["diplomacy", "domestic"],
       "attitudeToPlayer": "hostile",
@@ -102,7 +106,7 @@
     "nanman": {
       "rulerName": "孟獲",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 92, "ambition": 30, "greed": 55, "honor": 60, "cunning": 15, "charm": 25, "caution": 10 },
+      "personality": { "aggression": 92, "ambition": 30, "greed": 55, "honor": 60, "cunning": 15, "charm": 25, "caution": 10, "benevolence": 40, "domestic": 25, "talent": 35, "grudge": 70 },
       "favoriteActions": ["barbarian", "unrest", "war"],
       "dislikedActions": ["domestic"],
       "attitudeToPlayer": "wary",
@@ -112,7 +116,7 @@
     "dongzhuo": {
       "rulerName": "董卓",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15 },
+      "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15, "benevolence": 5, "domestic": 20, "talent": 40, "grudge": 80 },
       "favoriteActions": ["beauty_show", "war", "gift"],
       "dislikedActions": ["summit", "diplomacy"],
       "attitudeToPlayer": "hostile",
@@ -122,7 +126,7 @@
     "sunjian": {
       "rulerName": "孫堅",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20 },
+      "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20, "benevolence": 55, "domestic": 40, "talent": 60, "grudge": 65 },
       "favoriteActions": ["war", "barbarian"],
       "dislikedActions": ["trade"],
       "attitudeToPlayer": "neutral",
@@ -132,7 +136,7 @@
     "liubiao": {
       "rulerName": "劉表",
       "archetype": "PASSIVE",
-      "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85 },
+      "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85, "benevolence": 65, "domestic": 75, "talent": 40, "grudge": 25 },
       "favoriteActions": ["domestic", "summit"],
       "dislikedActions": ["war"],
       "attitudeToPlayer": "neutral",
@@ -142,7 +146,7 @@
     "gongsunzan": {
       "rulerName": "公孫瓚",
       "archetype": "MILITARIST",
-      "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25 },
+      "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25, "benevolence": 25, "domestic": 25, "talent": 30, "grudge": 90 },
       "favoriteActions": ["war"],
       "dislikedActions": ["barbarian", "diplomacy"],
       "attitudeToPlayer": "wary",
@@ -152,7 +156,7 @@
     "taoqian": {
       "rulerName": "陶謙",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70 },
+      "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70, "benevolence": 80, "domestic": 60, "talent": 35, "grudge": 20 },
       "favoriteActions": ["gift", "summit", "domestic"],
       "dislikedActions": ["war"],
       "attitudeToPlayer": "friendly",
@@ -162,7 +166,7 @@
     "kongrong": {
       "rulerName": "孔融",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40 },
+      "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40, "benevolence": 75, "domestic": 45, "talent": 55, "grudge": 40 },
       "favoriteActions": ["summit", "gift", "diplomacy"],
       "dislikedActions": ["scheme", "assassination"],
       "attitudeToPlayer": "friendly",
@@ -174,7 +178,7 @@
     "yuan-shu": {
       "rulerName": "袁術",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 50, "ambition": 85, "greed": 95, "honor": 15, "cunning": 45, "charm": 55, "caution": 20 },
+      "personality": { "aggression": 50, "ambition": 85, "greed": 95, "honor": 15, "cunning": 45, "charm": 55, "caution": 20, "benevolence": 20, "domestic": 30, "talent": 30, "grudge": 75 },
       "favoriteActions": ["trade", "beauty_show"],
       "dislikedActions": ["domestic"],
       "attitudeToPlayer": "wary",
@@ -184,7 +188,7 @@
     "zhang-lu": {
       "rulerName": "張魯",
       "archetype": "DIPLOMAT",
-      "personality": { "aggression": 15, "ambition": 30, "greed": 35, "honor": 80, "cunning": 40, "charm": 55, "caution": 60 },
+      "personality": { "aggression": 15, "ambition": 30, "greed": 35, "honor": 80, "cunning": 40, "charm": 55, "caution": 60, "benevolence": 75, "domestic": 65, "talent": 40, "grudge": 30 },
       "favoriteActions": ["domestic", "gift", "summit"],
       "dislikedActions": ["war"],
       "attitudeToPlayer": "friendly",

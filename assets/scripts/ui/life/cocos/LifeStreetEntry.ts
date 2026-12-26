@@ -8,6 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
+import { captiveOrEnvoy, outsiderIds } from './LifeCityAbsent';
 import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
@@ -28,7 +29,7 @@ import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
 import { openBondCeremonyQaOnce } from './BondCeremonyView';
-import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, streetEntryPlacement } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
@@ -96,6 +97,12 @@ export async function openStreetLifeProfile(canvas: Node, generalId: string): Pr
     return button ? button.enterAndShowProfile(generalId) : false;
 }
 
+/** 別的畫面要「去生活圈」：走和大廳鈕完全相同的進街流程（真名冊、城外的人不上街） */
+export function openStreetEntry(canvas: Node): void {
+    LifeStreetEntryButton.install(canvas);
+    canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton)?.enter();
+}
+
 function toReal(g: GeneralConfig): RealGeneral {
     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
 }
@@ -112,6 +119,7 @@ export class LifeStreetEntryButton extends Component {
     private acc = 0;
     private opened = false;
     private lastOpen: boolean | null = null;
+    private builtPortrait = false;
 
     /**
      * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
@@ -128,6 +136,7 @@ export class LifeStreetEntryButton extends Component {
 
     private build(canvas: Node): void {
         this.canvas = canvas;
+        this.builtPortrait = isPortrait();
         const root = this.node;
         root.layer = Layers.Enum.UI_2D;
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
@@ -172,7 +181,9 @@ export class LifeStreetEntryButton extends Component {
      * 數值由 LobbyHallScreenBinder 依視窗算好放進 HallLandscapeChrome，這裡只讀。
      */
     private applyLandscapeChrome(): void {
-        if (isPortrait()) return;
+        const placement = streetEntryPlacement(isPortrait(), this.builtPortrait);
+        if (placement === 'portrait') this.restorePortraitPlacement();
+        if (placement !== 'landscape') return;
         const s = getHallStreetScale();
         if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
         const w = this.node.getComponent(Widget);
@@ -195,6 +206,18 @@ export class LifeStreetEntryButton extends Component {
             w.right = right;
             w.updateAlignment();
         }
+    }
+
+    /** 就地轉回直拿：收掉橫拿套上的縮放與百分比邊距，回到建鈕時的位置 */
+    private restorePortraitPlacement(): void {
+        if (this.node.scale.x !== 1) this.node.setScale(1, 1, 1);
+        const w = this.node.getComponent(Widget);
+        if (!w || (w.isAbsoluteRight && w.right === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
+        w.isAbsoluteRight = true;
+        w.isAbsoluteBottom = true;
+        w.right = 20;
+        w.bottom = 166;
+        w.updateAlignment();
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
@@ -303,6 +326,10 @@ export class LifeStreetEntryButton extends Component {
         return scene ? scene.openLifeProfile(generalId) : false;
     }
 
+    public enter(): void {
+        this.onTap();
+    }
+
     private onTap(): void {
         const state = currentStreetEntryState();
         const s = services();
@@ -322,14 +349,16 @@ export class LifeStreetEntryButton extends Component {
         try {
             const owned = ownedLivingGenerals(s.session.roster).map(toReal);
             // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
+            // 別國諸侯與麾下、大牢俘虜不在城裡：抽人前先拿掉，名額由在野與本地的人補上
+            const outsiders = outsiderIds();
             const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
-                owned.map((g) => g.id), s.session.gameTime.totalSeasonsElapsed);
+                owned.map((g) => g.id).concat(Array.from(outsiders)), s.session.gameTime.totalSeasonsElapsed);
             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
                 .filter((g) => g.kind === 'visitor').map((g) => g.id).concat(seasonPick.map((id) => toLifeId(id))));
             let visitors: RealGeneral[] = [];
             try {
                 const all = await s.resource.loadJson<GeneralConfig[]>('data/generals');
-                visitors = all.filter((g) => wanted.has(toLifeId(g.id))).map(toReal);
+                visitors = all.filter((g) => wanted.has(toLifeId(g.id)) && !outsiders.has(g.id)).map(toReal);
             } catch {
                 visitors = [];
             }
@@ -338,7 +367,7 @@ export class LifeStreetEntryButton extends Component {
             const budget = (budgetJson as unknown as { tiers: Record<string, { maxActors: number }> }).tiers[(streetJson as unknown as { tier: string }).tier];
             // 行蹤唯一來源：占用登記＋出征倒數（同一份判斷，街上名單與找人頁共用）
             const occupancy = s.session.occupancyHost.service;
-            const whereaboutsNow = (realId: string) => whereaboutsOf(realId, occupancy.query(realId),
+            const whereaboutsNow = (realId: string) => captiveOrEnvoy(realId) ?? whereaboutsOf(realId, occupancy.query(realId),
                 s.session.gameTime.totalSeasonsElapsed, Date.now(), s.session.travel);
             const roster = buildStreetRoster({
                 retainers: owned,

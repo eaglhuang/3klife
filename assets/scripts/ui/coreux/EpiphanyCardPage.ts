@@ -1,6 +1,7 @@
 // @spec-source → 放走俘虜頓悟改成先問再扣（PROG-2-12450）
 /** EpiphanyCardPage — 放走俘虜後的頓悟小卡；ask() 回 true＝按「學」、false＝按「先不要」。 */
 import { Director, director, type Node } from 'cc';
+import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
 import { acceptEpiphanyYes, EPIPHANY_SHOW_DELAY_MS } from './EpiphanyCardGuard';
 import { epiphanyCardScreen, type EpiphanyCardView } from './EpiphanyCardLayout';
 import { epiphanyCardText } from './EpiphanyCardText';
@@ -15,17 +16,30 @@ export class EpiphanyCardPage {
     constructor(parent: Node, lookup?: UxLookup) {
         const t = epiphanyCardText(lookup);
         this._page = new UxPage(parent, 'EpiphanyCardPage', ({ width, height, insets }) => epiphanyCardScreen(width, height, this._view, t, insets), (action) => this.act(action));
+        // 尺寸一變自己重畫：卡開著時轉手機，大廳可以讓畫面跟著轉
+        markSelfRedrawing(this._page.node);
     }
 
     /** 小卡的節點，宿主用來把它拉到最前 */
     public get node(): Node { return this._page.node; }
 
+    /** 正在等玩家回答（含小卡露出前的延遲） */
+    public get asking(): boolean { return this._resolve !== null; }
+
     private _timer: ReturnType<typeof setTimeout> | null = null;
     private _shownAt: number | null = null;
+    private _answered = false;
+
+    /** 這次詢問玩家有沒有按過「學」或「先不要」 */
+    public get answered(): boolean { return this._answered; }
+
+    /** 宿主要走了：不再等，當作沒回答 */
+    public cancel(): void { this._close(false); }
 
     public ask(view: EpiphanyCardView): Promise<boolean> {
         this._close(false);
         this._view = view;
+        this._answered = false;
         return new Promise((resolve) => {
             this._resolve = resolve;
             this._timer = setTimeout(() => this._open(), EPIPHANY_SHOW_DELAY_MS);
@@ -35,6 +49,7 @@ export class EpiphanyCardPage {
     public act(action: string): void {
         if (action !== 'yes' && action !== 'no') return;
         if (action === 'yes' && !acceptEpiphanyYes(this._shownAt, Date.now(), this._onTop())) return;
+        this._answered = this._resolve !== null;
         this._close(action === 'yes');
     }
 

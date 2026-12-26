@@ -31,6 +31,8 @@ export interface MaterialPlateOptions {
     tail?: BoardTail;
     /** Overrides the material of the screen scope. */
     material?: string;
+    /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
+    tint?: { plate: string; ink: string; shadow: string };
     /** Visual size in design units when it differs from the node (a bigger touch area). */
     width?: number;
     height?: number;
@@ -49,6 +51,7 @@ export class MaterialPlate extends Component {
     private _pressed = false;
     private _listening = false;
     private _seq = 0;
+    private _tinted = false;
 
     static attach(node: Node, options: MaterialPlateOptions): MaterialPlate | null {
         const plate = node.getComponent(MaterialPlate) ?? node.addComponent(MaterialPlate);
@@ -80,7 +83,7 @@ export class MaterialPlate extends Component {
         if (!id) return;
         const seq = ++this._seq;
         const kit = await PremiumKit.load();
-        const spec = kit?.material(id);
+        const spec = tonedMaterial(kit?.material(id), this._opts);
         if (!kit || !spec || !this.node?.isValid) return;
         const state = this.state;
         const kind = this._opts.kind;
@@ -99,6 +102,10 @@ export class MaterialPlate extends Component {
         sprite.node.setSiblingIndex(0);
         sprite.type = Sprite.Type.SLICED;
         sprite.spriteFrame = frame;
+        const tone = this._opts.tint;
+        // Pooled nodes are reused: put the colour back once the tint is gone.
+        if (tone || this._tinted) sprite.color = hexColor(tone?.plate ?? '#ffffff');
+        this._tinted = !!tone;
         this._layout();
 
         const ink = materialInk(spec, kind, state);
@@ -283,4 +290,11 @@ function tint(node: Node, color: Color): void {
 function hexColor(hex: string): Color {
     const channel = (at: number): number => parseInt(hex.slice(at, at + 2), 16);
     return new Color(channel(1), channel(3), channel(5), 255);
+}
+
+/** The material with the ink of the tinted plate; unchanged without a tint. */
+function tonedMaterial<T extends { inks: Record<string, { color: string; shadow: string }> } | null | undefined>(spec: T, opts: MaterialPlateOptions): T {
+    const tone = opts.tint;
+    if (!spec || !tone) return spec;
+    return { ...spec, inks: { ...spec.inks, [opts.kind]: { ...spec.inks[opts.kind], color: tone.ink, shadow: tone.shadow } } };
 }

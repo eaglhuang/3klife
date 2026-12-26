@@ -1,0 +1,151 @@
+{
+  "note": "地點優先、文字跟著地點：作息原句只在標的地點有開時用，否則換替代地點＋該地點通用句。",
+  "meet": {
+    "scene": "mkt_street",
+    "slots": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "heroes": {
+    "zhang-fei": {
+      "trait": "勇猛",
+      "routines": [
+        "rt_core_01",
+        "rt_core_02",
+        "rt_core_04"
+      ],
+      "ordinary": [
+        "od_01",
+        "od_02",
+        "od_03"
+      ],
+      "emote": "fire",
+      "clip": null
+    },
+    "sun-lu-ban": {
+      "trait": "愛熱鬧",
+      "routines": [
+        "rt_core_29",
+        "rt_core_30",
+        "rt_core_31"
+      ],
+      "ordinary": [
+        "od_22",
+        "od_23",
+        "od_24"
+      ],
+      "emote": "music",
+      "clip": "nod"
+    },
+    "cao-jie": {
+      "trait": "雅緻",
+      "routines": [
+        "rt_core_21",
+        "rt_core_23",
+        "rt_core_24"
+      ],
+      "ordinary": [
+        "od_16",
+        "od_17",
+        "od_18"
+      ],
+      "emote": "starry",
+      "clip": "sit"
+    }
+  },
+  "generic": {
+    "home_general": "回家歇著了",
+    "mkt_street": "在大街走走",
+    "mkt_inn": "在客棧歇腳",
+    "mkt_tavern": "在酒館小坐",
+    "mkt_theater": "在戲台看熱鬧",
+    "mkt_teahouse": "在茶館喝茶",
+    "mkt_tailor": "在裁縫鋪看布料",
+    "mkt_smithy": "在鐵匠鋪看打鐵",
+    "mkt_carpenter": "在木匠鋪看木料",
+    "mkt_grocery": "在雜貨鋪挑東西",
+    "mkt_pharmacy": "在藥鋪看藥材",
+    "mkt_clinic": "在醫館坐一坐",
+    "mkt_pawn": "在當鋪看舊物",
+    "mkt_bookshop": "在書坊翻書",
+    "mkt_guild": "在行會打聽消息",
+    "mkt_match": "在媒婆鋪閒聊",
+    "mkt_gamble": "在賭坊看熱鬧",
+    "mkt_bath": "在澡堂泡澡"
+  },
+  "substitute": {
+    "mil_arena": [
+      "mkt_smithy",
+      "mkt_street"
+    ],
+    "mil_range": [
+      "mkt_smithy",
+      "mkt_street"
+    ],
+    "mil_barracks": [
+      "mkt_smithy",
+      "mkt_street"
+    ],
+    "mil_city": [
+      "mkt_street"
+    ],
+    "gov_library": [
+      "mkt_bookshop",
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "gov_office": [
+      "mkt_guild",
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "gov_hall": [
+      "mkt_guild",
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "out_bamboo": [
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "out_river": [
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "home_general": [
+      "mkt_inn",
+      "mkt_street"
+    ],
+    "mkt_tavern": [
+      "mkt_teahouse",
+      "mkt_street"
+    ],
+    "mkt_teahouse": [
+      "mkt_tavern",
+      "mkt_street"
+    ],
+    "mkt_bookshop": [
+      "mkt_teahouse",
+      "mkt_inn"
+    ],
+    "mkt_pharmacy": [
+      "mkt_clinic",
+      "mkt_street"
+    ],
+    "mkt_grocery": [
+      "mkt_guild",
+      "mkt_street"
+    ]
+  },
+  "overflow": [
+    "mkt_teahouse",
+    "mkt_tavern",
+    "mkt_inn",
+    "mkt_grocery",
+    "mkt_guild"
+  ],
+  "textPlace": {}
+}

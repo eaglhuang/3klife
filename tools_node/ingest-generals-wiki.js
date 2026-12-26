@@ -162,7 +162,7 @@ const SEED_GENERALS = [
   { id: 'han-xuan', name: '韓玄', faction: 'neutral', role: 'Commander' },
   { id: 'jin-xuan', name: '金旋', faction: 'neutral', role: 'Commander' },
   { id: 'liu-du', name: '劉度', faction: 'neutral', role: 'Commander' },
-  { id: 'zhao-fan', name: '趙范', faction: 'neutral', role: 'Support' },
+  { id: 'zhao-fan', name: '趙範', faction: 'neutral', role: 'Support' },
   { id: 'wen-chou', name: '文醜', faction: 'enemy', role: 'Combat' },
   { id: 'yan-liang', name: '顏良', faction: 'enemy', role: 'Combat' },
   { id: 'zhang-bao-enemy', name: '張寶', faction: 'enemy', role: 'Combat' },

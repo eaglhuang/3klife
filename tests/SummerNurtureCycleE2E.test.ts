@@ -15,7 +15,7 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 function readyChild(id: string): GeneralConfig {
     const child = {
-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
     } as unknown as UnveilingGeneral;
     return chooseFate(unveilGeneral(child).general, 'accept') as unknown as GeneralConfig;

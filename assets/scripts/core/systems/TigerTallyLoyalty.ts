@@ -42,6 +42,8 @@ export const TALLY_CONSECUTIVE_PENALTY_MULT = 1.5;
  * 沒收虎符的忠誠固定降低量（規格：武將人物介面規格補遺 §2.2「沒收此虎符將導致忠誠度下降 30 點」）。
  * 規格與程式衝突時以規格為準，因此不再依品質計算。
  */
+/** 武將沒有忠誠紀錄時的初始值（規格未定，暫定） */
+export const TALLY_LOYALTY_INITIAL = 50;
 export const TALLY_CONFISCATE_LOYALTY_DROP = 30;
 
 export interface TallyLoyaltyState {

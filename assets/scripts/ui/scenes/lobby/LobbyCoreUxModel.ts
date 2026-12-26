@@ -10,6 +10,7 @@ import { lobbyActionLock, type LobbyActionLock } from '../../../core/systems/Off
 import type { LobbyActionId } from '../../core/LobbyCityHubController';
 import { dispatchGeneralFrom, rankDispatchCandidates, type DailyReportSource, type DispatchCandidate } from '../../coreux/DailyDispatchModel';
 import type { LordsBoardSource } from '../../coreux/LordsBoardModel';
+import { worldTableView } from '../../../core/world/CityStartOwners';
 import type { MoreMenuItemId, MoreMenuSource } from '../../coreux/MoreMenuModel';
 import { uxText, type UxLookup } from '../../coreux/UxText';
 
@@ -53,14 +54,16 @@ export interface LobbyCoreUxContext {
     holdBanners?(on: boolean): void;
 }
 
-type LordsSession = Pick<GameSession, 'rivals' | 'rivalRulerIds' | 'military' | 'territories' | 'roster' | 'resolveLeadGeneralId'>;
+type LordsSession = Pick<GameSession, 'rivals' | 'rivalRulerIds' | 'military' | 'territories' | 'roster' | 'resolveLeadGeneralId' | 'playerHallMapSeat'>;
 
 /** 我方的算法與外交畫面的 playerPower 相同：不算已故武將 */
 export function lordsSourceOf(session: LordsSession, nameOf: (id: string) => string | undefined): LordsBoardSource {
     const roster = session.roster;
     const id = session.resolveLeadGeneralId(roster[0]?.id ?? '');
     const find = (generalId: string): string | undefined => roster.find((g) => g.id === generalId)?.name ?? nameOf(generalId);
+    const table = worldTableView(session.playerHallMapSeat, new Set(session.rivals.nations.filter((n) => n.fallen).map((n) => n.id)));
     return {
+        ...(table ? { cityCounts: table.cityCount } : {}),
         world: session.rivals, rulerIds: session.rivalRulerIds, nameOf: find,
         me: {
             id, name: find(id) ?? '', troops: session.military.cityTroops,
@@ -69,7 +72,7 @@ export function lordsSourceOf(session: LordsSession, nameOf: (id: string) => str
     };
 }
 
-type DispatchSession = Pick<GameSession, 'dispatchState' | 'dispatchIdleGenerals' | 'queryJournal' | 'roster' | 'dispatchJobById' | 'settleDispatchJobs' | 'save'>;
+type DispatchSession = Pick<GameSession, 'dispatchState' | 'dispatchIdleGenerals' | 'queryJournal' | 'roster' | 'dispatchJobById' | 'settleDispatchJobs' | 'save' | 'dailyNews' | 'morningReport' | 'markDailyNewsRead' | 'markMorningReportRead'>;
 
 export function dailyDispatchHostOf(
     session: () => DispatchSession,
@@ -105,6 +108,15 @@ export function dailyDispatchHostOf(
             save();
         },
         claimRevenge: () => ctx.claimRevenge(),
+        seen: (news: readonly number[], night: boolean): void => {
+            const s = session();
+            const unread = news.filter((i) => s.dailyNews.news[i]?.read === false);
+            const morning = night && !s.morningReport.read;
+            if (unread.length === 0 && !morning) return;
+            if (unread.length > 0) s.markDailyNewsRead(unread);
+            if (morning) s.markMorningReportRead();
+            save();
+        },
         lookup: ctx.lookup,
         bringToFront: (node: Node) => ctx.bringToFront(node),
     };

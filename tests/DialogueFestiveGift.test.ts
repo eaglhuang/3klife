@@ -27,6 +27,7 @@ import {
 } from '../assets/scripts/core/dialogue/GiftReactionService';
 import type { LobbyLineLoader } from '../assets/scripts/core/dialogue/LobbyLineService';
 import { TestSuite, assert } from './TestRunner';
+import { asAdults } from './AdultFixture';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data', 'dialogue');
 const BAN = [/\bAI\b/i, /系統|系统|システム/, /\bgames?\b/i, /遊戲|游戏|ゲーム/, /玩家|プレイヤー/];
@@ -314,5 +315,76 @@ export function createFestiveGiftLineSuite(): TestSuite {
         assert.equals('舊', none.pick('a', 'tag_tea')?.text ?? '');
     });
 
-    return suite;
+    suite.test('送禮加量句讀取：依目前語系讀 gift-general/<lang>，有檔用該語系', async () => {
+        const loader = new FakeLoader({
+            [giftGeneralPath('a', 'en')]: { tag_tea: { liked: ['en-line'] } },
+            [giftGeneralPath('a', 'zh-TW')]: { tag_tea: { liked: ['zh-line'] } },
+            'data/dialogue/gift/en/tag_tea': {},
+        });
+        const svc = new GiftReactionService({ loader, locale: () => 'en', random: () => 0, receiver: () => 'a' });
+        await svc.ensureTag('tag_tea');
+        assert.isTrue(loader.loaded.includes(giftGeneralPath('a', 'en')));
+        assert.isFalse(loader.loaded.includes(giftGeneralPath('a', 'zh-TW')));
+        assert.equals('en-line', svc.pick('a', 'tag_tea', 'liked')?.text ?? '');
+        assert.equals('gift-general/en/a', giftGeneralPath('a', 'en').replace(/^.*data\/dialogue\//, ''));
+    });
+
+    suite.test('送禮加量句讀取：語系缺這位武將的檔退回繁中；沒有 zh-TW 也沒有的才不載入', async () => {
+        const loader = new FakeLoader({
+            [giftGeneralPath('a', 'zh-TW')]: { tag_tea: { liked: ['zh-line'] } },
+            'data/dialogue/gift/ja/tag_tea': {},
+        });
+        const svc = new GiftReactionService({ loader, locale: () => 'ja', random: () => 0, receiver: () => 'a' });
+        await svc.ensureTag('tag_tea');
+        assert.isTrue(loader.loaded.includes(giftGeneralPath('a', 'zh-TW')));
+        assert.equals('zh-line', svc.pick('a', 'tag_tea', 'liked')?.text ?? '');
+        const none = new FakeLoader({ 'data/dialogue/gift/ja/tag_tea': {} });
+        const svc2 = new GiftReactionService({ loader: none, locale: () => 'ja', random: () => 0, receiver: () => 'nobody' });
+        await svc2.ensureTag('tag_tea');
+        assert.equals(0, none.loaded.filter((p) => p.includes('gift-general')).length);
+        assert.equals(null, svc2.pick('nobody', 'tag_tea', 'liked'));
+    });
+
+    suite.test('送禮加量句：曹植的兩句引唐詩四語都不出現（讀取端濾掉，同組有別句就用別句）', async () => {
+        const locs = ['zh-TW', 'en', 'ja', 'zh-CN'];
+        await Promise.all(locs.map(async (loc) => {
+            const gen = readJson(`gift-general/${loc}/cao-zhi.json`) as Record<string, Record<string, string[]>>;
+            const banned = [gen.tag_horse.liked[1], gen.tag_wine.liked[0]];
+            const entry = { 'cao-zhi': { relation: 'liked', lines: { loved: [], liked: [], neutral: [], disliked: [] } } };
+            const files: Record<string, unknown> = {
+                [giftGeneralPath('cao-zhi', loc)]: gen,
+                [giftTagPath(loc, 'tag_horse')]: entry,
+                [giftTagPath(loc, 'tag_wine')]: entry,
+                [`data/dialogue/generic/${loc}`]: { season: {}, gift: { loved: ['g'], liked: ['通', '通二'], neutral: ['n'], disliked: ['d'] } },
+            };
+            const svc = new GiftReactionService({ loader: new FakeLoader(files), locale: () => loc, random: seqRandom([0, 0.4, 0.8, 0.99]), receiver: () => 'cao-zhi' });
+            // 標籤檔一次只留一類，所以馬、酒分開取句
+            assert.isTrue(await svc.ensureTag('tag_horse' as GiftTag));
+            const picks: string[] = [0, 1, 2, 3, 4, 5].map(() => svc.pick('cao-zhi', 'tag_horse', 'liked')?.text ?? '');
+            assert.isTrue(await svc.ensureTag('tag_wine' as GiftTag));
+            [0, 1, 2, 3, 4, 5].forEach(() => picks.push(svc.pick('cao-zhi', 'tag_wine', 'liked')?.text ?? ''));
+            picks.forEach((t) => assert.isFalse(banned.includes(t), `${loc} 不得出現引唐詩句：${t}`));
+            assert.isTrue(picks.every((t) => t !== ''), `${loc} 應仍有可挑句`);
+        }));
+    });
+
+    suite.test('送禮加量句：退場句濾掉後只剩別句就用別句；只剩退場句則退回通用句', async () => {
+        const mk = (liked: string[]) => new FakeLoader({
+            [giftGeneralPath('cao-zhi', 'en')]: { tag_wine: { liked }, tag_horse: { liked: ['h0', 'h1'] } },
+            'data/dialogue/gift/en/tag_wine': { 'cao-zhi': { relation: 'liked', lines: { loved: [], liked: [], neutral: [], disliked: [] } } },
+            'data/dialogue/gift/en/tag_horse': { 'cao-zhi': { relation: 'liked', lines: { loved: [], liked: [], neutral: [], disliked: [] } } },
+            'data/dialogue/generic/en': { season: {}, gift: { loved: ['g'], liked: ['generic-liked'], neutral: ['n'], disliked: ['d'] } },
+        });
+        const svc = new GiftReactionService({ loader: mk(['p0', 'p1']), locale: () => 'en', random: () => 0, receiver: () => 'cao-zhi' });
+        await svc.ensureTag('tag_wine' as GiftTag);
+        assert.equals('p1', svc.pick('cao-zhi', 'tag_wine', 'liked')?.text ?? '');
+        const onlyPoem = new GiftReactionService({ loader: mk(['p0']), locale: () => 'en', random: () => 0, receiver: () => 'cao-zhi' });
+        await onlyPoem.ensureTag('tag_wine' as GiftTag);
+        assert.equals('generic-liked', onlyPoem.pick('cao-zhi', 'tag_wine', 'liked')?.text ?? '');
+        const horse = new GiftReactionService({ loader: mk(['p0']), locale: () => 'en', random: () => 0, receiver: () => 'cao-zhi' });
+        await horse.ensureTag('tag_horse' as GiftTag);
+        assert.equals('h0', horse.pick('cao-zhi', 'tag_horse', 'liked')?.text ?? '');
+    });
+
+    return asAdults(suite); // 假武將沒有年齡；年齡另見 MinorLines.test
 }

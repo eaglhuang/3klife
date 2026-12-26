@@ -1,4 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { leadMoraleFloor, scaleByLead } from '../../core/systems/BasicTroopRules';
+import { BASIC_COST, BASIC_DEPLOY_PER_TURN, BASIC_TROOP_FLAGS, setMatchDeployCost, type BasicTroopRuleFlags } from '../../core/systems/BasicTroopRules';
 import { ascensionOf, awardBattleFame, type BattleAscendedEvent } from "../runtime/BattleAscensionRuntime";
 import { BattleFameSource } from "../shared/InBattleAscension";
 import { GENERAL_RANK_MAX, generalRankForFame } from "../../core/systems/GeneralRankProgress";
@@ -49,6 +51,7 @@ import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecia
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
 import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+import { siegeMoralePenalty } from '../shared/SiegeMorale';
 import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
 import { applyMoraleFloor } from '../shared/Morale';
 import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
@@ -130,7 +133,7 @@ import {
 } from '../../core/systems/DelegateAi';
 import {
   DEFAULT_DELEGATE_SORTIE, DELEGATE_SORTIE_CONFIG_PATH, parseDelegateSortieConfig, pickDelegateLaneSmart, pickDelegateSkillTarget,
-  shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
+  shouldDelegateGeneralSortie, shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
 } from '../../core/systems/DelegateTactics';
 import { FormulaSystem } from '../../core/systems/FormulaSystem';
 import { buildEnemyTacticCandidates } from '../shared/EnemyTacticCandidates';
@@ -214,6 +217,7 @@ export class BattleController {
     randomInt: (min, max) => this.randomInt(min, max),
   });
   private readonly unitSpawner = new BattleUnitSpawner({
+    getLeadGeneral: (faction) => (this.basicTroopRules.leadStats ? this.state.getGeneral(faction) : null),
     state: this.state,
     getDuelRejectedFaction: () => this.duelRejectedFaction,
     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
@@ -366,6 +370,31 @@ export class BattleController {
    * 開始新一局戰鬥。
    * 應在呼叫此方法之前完成 loadData()。
    */
+  /** 本場要套的基本兵種規則；initBattle 一律清成全關，正式開戰才由 applyBasicTroopRules 打開 */
+  private basicTroopFlags: BasicTroopRuleFlags = { deployCost: false, leadStats: false };
+  private basicTroopApplied = false;
+  private get basicTroopRules(): BasicTroopRuleFlags {
+    return this._tutorialBattle ? { deployCost: false, leadStats: false } : this.basicTroopFlags;
+  }
+
+  /** 正式對局開始時呼叫：要在 initBattle 之後、敵軍開場布陣與 configureSortie 之前 */
+  public applyBasicTroopRules(flags: BasicTroopRuleFlags = BASIC_TROOP_FLAGS): void {
+    this.basicTroopFlags = { ...flags };
+    this.basicTroopApplied = true;
+    this.applyTutorialRules();
+  }
+
+  /** 手牌要不要多一張鄉勇卡：本場用新成本、且有出征帳本 */
+  public get hasMilitiaCard(): boolean {
+    return this.sortie !== null && this.basicTroopRules.deployCost;
+  }
+
+  /** 主將給小兵的統率加成（百分比）與士氣下限；本場沒開回 null */
+  public get playerLeadBonus(): { percent: number; morale: number } | null {
+    const g = this.basicTroopRules.leadStats ? this.state.getGeneral(Faction.Player) : null;
+    return g ? { percent: (scaleByLead(1000, g.lea) - 1000) / 10, morale: leadMoraleFloor(g.str, g.int) } : null;
+  }
+
   public initBattle(
     playerGeneral: GeneralUnit,
     enemyGeneral: GeneralUnit,
@@ -377,6 +406,8 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 「再戰」沿用同一個 controller：上一場的小兵血量高點不可帶進來
+    this.delegateTroopPeak = {};
     // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
     this.allyAid = null;
     this.allyAidArrived = false;
@@ -412,6 +443,8 @@ export class BattleController {
     this.pendingEnemyTurnResult = null;
     services().event.emit(EVENT_NAMES.EnemyIntentChanged, null);
     this.sortie = null;
+    this.basicTroopFlags = { deployCost: false, leadStats: false };
+    this.basicTroopApplied = false;
     this.previewSortie = false;
     this.defenseGuardCharge = 0;
     this.defenseGuardGranted = false;
@@ -792,9 +825,22 @@ export class BattleController {
     this.runDelegateSupportSkills();
     const limit = this.turnManager.playerDeployLimit;
     for (let i = 0; i < limit && this.turnManager.canDeployPlayer(); i += 1) {
-      if (!this.tryDelegateDeployAuto()?.ok) break;
+      if (this.mustKeepGeneralLane() || !this.tryDelegateDeployAuto()?.ok) break;
     }
     this.tryDelegateGeneralSortie();
+  }
+
+  /** 新出兵成本下一回合能塞滿出兵口：主將還沒出陣時，代打留最後一個空的出兵口給主將 */
+  private mustKeepGeneralLane(): boolean {
+    const general = this.state.playerGeneral;
+    if (!this.basicTroopRules.deployCost || !general || general.isDead() || this.playerGeneralUnitId) return false;
+    // 血量不到出陣門檻的主將上不了場，不必替他留口
+    if (!shouldDelegateGeneralSortie({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp })) return false;
+    let open = 0;
+    for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane += 1) {
+      if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open += 1;
+    }
+    return open <= 1;
   }
 
   /** 委任自動部署一隊（PROG-2-9712）：兵種照委任保留策略挑（糧耗低優先），路線排除被堵住的出兵口 */
@@ -1075,7 +1121,8 @@ export class BattleController {
     if (!this.delegateQuality || !general || general.isDead()) return null;
     // 時機（PROG-2-10579，暫定）：小兵交戰過半或我方快輸才出陣，不是一開戰就衝
     const own = this.sampleTroopHp(Faction.Player), enemy = this.sampleTroopHp(Faction.Enemy);
-    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, this.delegateSortieConfig)) return null;
+    const cfg = this.basicTroopRules.deployCost ? { ...this.delegateSortieConfig, losingShareRate: BASIC_COST.losingShareRate, clashAttritionRate: BASIC_COST.clashAttritionRate } : this.delegateSortieConfig;
+    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, cfg)) return null;
     const lane = this.pickDelegateLane();
     if (lane < 0 || this.startGeneralDuel() !== 'ok') return null;
     return this.placeGeneralOnBoard(lane, 0);
@@ -1263,6 +1310,7 @@ export class BattleController {
     // 池子 = 玩家上限 + 保留線，開場滿點：扣掉保留的 20 後可用量與玩家上限相同
     const enemyTpMax = BASE_TACTIC_CAP + BattleController.ENEMY_TACTIC_TP_RESERVE;
     this.enemyTacticPoints = { current: enemyTpMax, max: enemyTpMax };
+    this.sortie = { ...this.sortie, basicCost: this.basicTroopRules.deployCost };
     services().battle.configureFood({ initial: this.sortie.food, max: this.sortie.maxFood, perTurn: 0 });
     return this.sortie;
   }
@@ -2595,6 +2643,15 @@ export class BattleController {
     this.state.siegeDefender = faction;
   }
 
+  /**
+   * 圍城守軍士氣：傳天下征戰已圍的回合數，回傳實際扣多少（旗標關或沒給＝0）。
+   * 需在 initBattle() 之前呼叫；每場都要叫，沒圍城傳 undefined。
+   */
+  public configureSiegeMorale(defenderSiegeTurns: number | undefined): number {
+    this.state.siegeMoralePenalty = siegeMoralePenalty(defenderSiegeTurns);
+    return this.state.siegeMoralePenalty;
+  }
+
   private applyStartOfBattleSceneGambit(): void {
     resolveBattleTacticBehavior(this.state.battleTactic).applyStartOfBattle(this.state, {
       // 施放者是場景的施放陣營（state.sceneCaster，預設敵方）；天命取其主將基因，沒有主將時為 0；亂數走戰場種子亂數源
@@ -2719,7 +2776,9 @@ export class BattleController {
 
   /** 開戰會把回合上限重設回預設值，所以開戰後與旗標變更時都要重新套用（含「再戰一次」） */
   private applyTutorialRules(): void {
-    this.turnManager.playerDeployLimit = this._tutorialBattle ? GAME_CONFIG.tutorialPlayerDeployPerTurn : GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN;
+    setMatchDeployCost(this.basicTroopApplied ? this.basicTroopRules.deployCost : null);
+    this.turnManager.playerDeployLimit = this._tutorialBattle ? GAME_CONFIG.tutorialPlayerDeployPerTurn
+      : this.basicTroopFlags.deployCost ? BASIC_DEPLOY_PER_TURN : GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN;
     if (!this._tutorialBattle) return;
     // 教學戰不強制判負（PROG-2-2215 方案 b）：回合用盡算敵軍退兵、玩家獲勝
     services().battle.configureTurnLimit(GAME_CONFIG.TUTORIAL_TURN_LIMIT, 'player-win');

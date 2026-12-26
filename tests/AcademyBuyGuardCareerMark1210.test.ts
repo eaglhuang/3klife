@@ -27,7 +27,7 @@ function fundedLedger(points: number): AcademyKnowledgeLedger {
     return r.ledger;
 }
 
-const CTX = { purchasesThisSeason: 0, spentThisSeason: 0 };
+const CTX = { purchasesThisSeason: 0};
 
 export function createAcademyBuyGuardCareerMark1210Suite(): TestSuite {
     const suite = new TestSuite('AcademyBuyGuardCareerMark1210 (買戰法身分檢查共用＋careerMark 去重)');

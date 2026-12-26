@@ -1,4 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
+import { DEV } from 'cc/env';
+import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
 import { Node, sys } from "cc";
 import { AudioSystem } from "../systems/AudioSystem";
@@ -227,6 +229,7 @@ export class ServiceLoader {
     public readonly audio = new AudioSystem();
     /** 多國語系系統：t(key) 字串查詢 + 語系字型懶載入 / 卸載 */
     public readonly i18n = new I18nSystem();
+    private readonly _tacticFallback = setTacticFallbackHost({ t: (key) => this.i18n.t(key), dev: DEV });
     /**
      * 動態飄字系統：傷害數字、狀態效果、提示文字統一入口。
      * 需在 UnitRenderer.initialize() 後呼叫 setup(uiRoot, camera, canvas) 才能運作。
@@ -269,6 +272,10 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        this.session.backHoursText = (hours) => {
+            const text = this.i18n.t('life.where.back_hours', String(hours));
+            return text === 'life.where.back_hours' ? `約 ${hours} 小時後回來` : text;
+        };
         // 放最前面：LoginScene 先不帶節點初始化過，之後的呼叫會提早返回。只有帶節點（遊戲場景）才接，且只接一次
         if (hostNode) wireResourceHub(this.resource);
         if (this.initialized) {
@@ -380,6 +387,11 @@ export class ServiceLoader {
         return this.supportCards;
     }
 
+    /** 目前載入的支援卡成長規則（重複卡傳承／學分；唯讀） */
+    public supportRulesConfig(): SupportRulesV1 {
+        return this.supportRules;
+    }
+
     /** 換入（或釋放，傳 null）轉蛋獎池；不改基礎設定檔 */
     public setGachaRewardPools(pools: RewardPoolDef[] | null): void {
         this.gachaRewardPools = pools;
@@ -431,7 +443,7 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });

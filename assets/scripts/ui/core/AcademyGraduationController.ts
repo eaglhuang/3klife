@@ -70,7 +70,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
     private _learned: string[] = [];
     private _facilityLevel: number | undefined;
     private _purchases = 0;
-    private _spent = 0;
     private _rowIds: string[] = [];
     private _buying = false;
     private _open = false;
@@ -182,7 +181,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         this._learned = Array.from(new Set([...(source.learnedTactics ?? []), ...(result.general.learnedTactics ?? []), ...result.newTactics]));
         this._facilityLevel = source.facilityLevel;
         this._purchases = 0;
-        this._spent = 0;
         this._refreshShop();
     }
 
@@ -197,12 +195,11 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const candidates = shop.candidates().filter((c) => tacticBlockReason(c.id, { learnedIds: learned }) === null);
         const rows = previewSeasonBuyFromSnapshot(this._snapshotNow(), null, () => null, {
             purchasesThisSeason: this._purchases,
-            spentThisSeason: this._spent,
             candidates,
             secretIds: [],
         });
         const model = {
-            balance: this._ledger.balance, seasonCap: 0, seasonSpent: this._spent, seasonRemaining: 0,
+            balance: this._ledger.balance,
             rows: rows.slice(0, ACADEMY_GRADUATION_SHOP_ROWS),
         };
         this._rowIds = model.rows.map((r) => r.id);
@@ -223,7 +220,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
         const lookup = this._deps.view().lookup;
         const quote = buySeasonTacticFromSnapshot(this._snapshotNow(), candidate, null, () => null, {
             purchasesThisSeason: this._purchases,
-            spentThisSeason: this._spent,
         });
         if (!quote.ok) {
             this._deps.toast(academyShopBuyFailedText(lookup));
@@ -244,7 +240,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
             this._ledger = quote.knowledgeLedger;
             this._learned = [...this._learned, id];
             this._purchases += 1;
-            this._spent += quote.price;
             await shop.saveLedger?.(this._generalId, this._ledger);
             this._refreshShop();
             return true;

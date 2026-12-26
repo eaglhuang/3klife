@@ -12,13 +12,14 @@
  */
 
 /** 全遊戲事件彈窗種類；順序即出場優先序（季報類先於成果，成果先於領獎，需要選擇的決策事件最後） */
-export type EventModalKind = 'season-popup' | 'domestic-outcome' | 'reward' | 'season-event';
+export type EventModalKind = 'season-popup' | 'domestic-outcome' | 'reward' | 'story-card' | 'season-event';
 
 /** 出場優先序（數字越小越先出） */
 export const EVENT_MODAL_KIND_ORDER: readonly EventModalKind[] = [
     'season-popup',
     'domestic-outcome',
     'reward',
+    'story-card',
     'season-event',
 ];
 

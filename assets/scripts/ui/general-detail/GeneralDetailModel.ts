@@ -8,10 +8,11 @@
  *
  * Unity 對照：像 MVP 的 Presenter，輸出 ViewModel，不碰 GameObject。
  */
-import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
+import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { isLukVisible } from '../../core/systems/LuckVisibility';
 import { HISTORICAL_STAR_UP_COST, templateCardStarUpProgress } from '../../core/systems/BloodlineFeatStages';
@@ -120,7 +121,7 @@ export function buildHead(ctx: GeneralDetailContext): HeadView {
         // 稀有度和抽將結果卡同一套算法；遊戲沒有武將等級，成長看將階
         tags: [
             `${textOf(ctx)('rarity')} ${pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }))}`,
-            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0)),
+            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0, key => ctx.lookup?.(key) ?? key)),
         ],
     };
 }
@@ -331,7 +332,7 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     return {
         tactics: ids.map((id) => {
             const def = ctx.tactics.get(id);
-            return move(def?.displayName ?? id, gameText(ctx, def?.descKey));
+            return move(def?.displayName ?? tacticLabelOrUnnamed(id), gameText(ctx, def?.descKey));
         }),
         ultimates: opened.map((slot) => {
             const def = ctx.ultimates.get(slot.ultimateId);
@@ -350,7 +351,7 @@ export function buildLife(ctx: GeneralDetailContext): LifeView {
     return {
         rows: ctx.lifeRows.map((row) => ({
             skillId: row.skillId,
-            name: gameText(ctx, row.nameKey) || row.skillId,
+            name: row.nameText ?? (gameText(ctx, row.nameKey) || row.skillId),
             level: gameText(ctx, row.levelNameKey),
             hobby: row.hobby,
             ratio: row.progress,

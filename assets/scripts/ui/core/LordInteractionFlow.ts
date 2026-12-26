@@ -85,6 +85,8 @@ export interface LordInteractionFlowDeps {
     /** 宣戰的「請盟友」：與玩家關係最好、且不是宣戰方（excludeNationId）的國家 id；沒有回 null。 */
     bestAllyOf?: (excludeNationId: string) => string | null;
     view: LordInteractionViewPort;
+    /** 玩家選完一件（效果已套用） */
+    onChosen?: (eventId: string) => void;
     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
     schedule: (fn: () => void, seconds: number) => void;
 }
@@ -127,10 +129,12 @@ export class LordInteractionFlow {
 
     /** 玩家點了某個選項。 */
     public choose(choiceId: string): boolean {
+        const chosen = this.controller.current;
         const result = this.controller.choose(choiceId);
         if (!result) return false;
         this.deps.applyPlayerDelta(result.playerDelta);
         for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
+        if (chosen) this.deps.onChosen?.(chosen.id);
         this.deps.view.showReaction(result.reaction);
         this.deps.view.showFloatLines(result.lines);
         this.deps.schedule(() => {

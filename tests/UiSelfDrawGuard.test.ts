@@ -1,11 +1,16 @@
 /**
  * UiSelfDrawGuard.test.ts — 自畫底、自建按鈕的偵測規則（PROG-2-12785）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 
 interface Change { file: string; id: string; was: number; now: number }
 interface Guard {
     scanSource(source: string): Record<string, number>;
+    checkProject(baseline: { allow?: Array<{ file: string; reason?: string }>; perFile: Record<string, Record<string, number>> }): { blocked: Change[] };
+    formatChange(change: Change): string;
+    FIX_HINT: string;
     compare(current: Record<string, Record<string, number>>, base: Record<string, Record<string, number>>): { added: Change[]; reduced: Change[] };
 }
 
@@ -38,6 +43,14 @@ export function createUiSelfDrawGuardSuite(): TestSuite {
         const { added, reduced } = guard.compare({ a: { K1: 2 }, b: { B1: 1 } }, { a: { K1: 1, K2: 3 } });
         assert.equals('a K1,b B1', added.map((x) => `${x.file} ${x.id}`).join());
         assert.equals('a K2', reduced.map((x) => `${x.file} ${x.id}`).join());
+    });
+
+    suite.test('全專案沒有新增自畫底或自建按鈕（和命令列同一套基準；B2 只警告不擋）', () => {
+        const baseline = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools_node/ui-selfdraw-baseline.json'), 'utf8'));
+        const noReason = (baseline.allow ?? []).filter((a: { reason?: string }) => !a.reason || !a.reason.trim()).map((a: { file: string }) => a.file);
+        assert.equals('', noReason.join(), '允許名單缺理由');
+        const lines = guard.checkProject(baseline).blocked.map(guard.formatChange);
+        assert.equals(0, lines.length, `新增了自畫底或自建按鈕（代號　原數 -> 現數）：\n${lines.join('\n')}\n${guard.FIX_HINT}`);
     });
 
     return suite;

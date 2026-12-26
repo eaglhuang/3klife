@@ -32,6 +32,8 @@ export function createSkillCastPresentationSuite(): TestSuite {
         assert.isTrue(skillBannerText({ side: 'player', caster: '孫策', names: ['甲', '乙', '丙'] }) === '孫策　甲・乙・丙');
         assert.isTrue(skillBannerText({ side: 'player', caster: '孫策', names: ['甲', '乙', '丙', '丁'] }) === '孫策　甲・乙 等 4 招');
         assert.isTrue(skillBannerText({ side: 'enemy', caster: '', names: ['火攻', ''] }) === '火攻');
+        assert.equals('張飛　戰法・甲・乙', skillBannerText({ side: 'player', caster: '張飛', names: ['戰法・甲', '戰法・乙'] }));
+        assert.equals('張飛　奧義・甲・戰法・乙', skillBannerText({ side: 'player', caster: '張飛', names: ['奧義・甲', '戰法・乙'] }));
     });
 
     suite.test('同一方在合併時間窗內連放：併進目前這條', () => {

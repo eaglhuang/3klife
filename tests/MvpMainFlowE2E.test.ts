@@ -118,6 +118,8 @@ export function createMvpMainFlowE2ESuite(): TestSuite {
         assert.equals(0, w.unveiling.getPendingFate().length);
 
         // ── 等到培育季，帶教官卡入學 ──
+        // 滿 15 歲才能培育
+        for (let i = 0; i < 40; i++) await session.advanceSeason();
         guard = 0;
         while (session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await session.advanceSeason();
         assert.equals(GameTimeMode.Nurture, session.gameTime.currentMode);

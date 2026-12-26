@@ -18,6 +18,7 @@ export interface RecruitLobbyDeps {
     heroPoolIds: () => readonly string[];
     generals: () => readonly GeneralConfig[];
     rosterIds: () => readonly string[];
+    heldIds?: () => ReadonlySet<string>;
     gold: () => number;
     spendGold: (amount: number) => boolean;
     addGenerals: (generals: GeneralConfig[]) => Promise<void>;
@@ -33,19 +34,11 @@ export interface RecruitLobbyDeps {
     toast: (message: string) => void;
 }
 
-/** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用 localStorage，api-bypass 棘輪；不用重新打包） */
-export function recruitLegacyFlag(): boolean {
-    try {
-        return typeof location !== 'undefined' && new URLSearchParams(location.search).get('recruitLegacy') === '1';
-    } catch {
-        return false;
-    }
-}
-
 export function createRecruitHost(d: RecruitLobbyDeps): RecruitFlowHost {
     return {
         candidates: () => d.heroPoolIds().map((id) => d.generals().find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
         ownedIds: () => new Set(d.rosterIds()),
+        heldIds: d.heldIds,
         gold: d.gold,
         spendGold: d.spendGold,
         recruit: async (general) => { await d.addGenerals([{ ...general }]); },

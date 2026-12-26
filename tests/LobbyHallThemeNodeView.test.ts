@@ -1,6 +1,8 @@
 /**
  * LobbyHallThemeNodeView.test.ts — 幕府大廳主題套用的 Cocos 節點實作（UI-2-0148，UI-2-0123 子項）
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { Node, Sprite, SpriteFrame, UIOpacity } from 'cc';
 import { LobbyHallThemeNodeView, parseHexRgb } from '../assets/scripts/ui/core/LobbyHallThemeNodeView';
@@ -55,6 +57,20 @@ export function createLobbyHallThemeNodeViewSuite(): TestSuite {
         assert.equals(`${c.r},${c.g},${c.b},${c.a}`, '10,16,40,140', '夜色顏色');
         view.setTint('lobby-hall-screen.season-tint', { color: '#78DC8C', alpha: 0.3 });
         assert.equals(tint.getComponent(UIOpacity)?.opacity, 77, '季節色調透明度');
+    });
+
+    suite.test('夜色層規格帶得出壓暗：外圈＝設定檔的夜色與透明度，中央不比外圈淡', () => {
+        const read = (p: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources', p), 'utf8'));
+        const tint = read('data/hall-map/hall-theme.json').nightTint;
+        const slot = read('ui-spec/skins/lobby-hall-screen.skin.json').slots['auto.lobby-hall-screen.lobbyhallscreen_div_2'];
+        const rgba = `rgba(${parseHexRgb(tint.color)!.join(',')},${String(tint.alpha).replace(/^0/, '')})`;
+        for (const gradient of [slot.gradient, slot.backgroundLayers[0].gradient]) {
+            const [center, ...rest] = gradient.stops as Array<{ color: string; opacity?: number }>;
+            // 色標的 opacity 會再乘上 rgba 的透明度，寫了就會變淡
+            assert.isTrue(gradient.stops.every((stop: { opacity?: number }) => (stop.opacity ?? 1) === 1));
+            assert.isTrue(rest.length > 0 && rest.every((stop) => stop.color === rgba), '外圈壓暗');
+            assert.isTrue(Number(/,([.\d]+)\)$/.exec(center.color)![1]) >= tint.alpha, '中央暖光也要壓暗');
+        }
     });
 
     suite.test('parseHexRgb 解析 #RRGGBB，格式錯誤回傳 null', () => {

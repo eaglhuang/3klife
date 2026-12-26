@@ -5,6 +5,7 @@
  * 征伐次數：sortiesLeft 回 campaignSortiesLeft(rivals, 季序)；走到結算才記一次（CampaignModel.sortie 內），
  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
  */
+import { worldTableCityCounts } from '../../../core/world/CityStartOwners';
 import type { Node } from 'cc';
 import type { GameSession } from '../../../core/managers/GameSession';
 import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
@@ -39,6 +40,7 @@ export interface DiplomacyHost extends DiplomacyDeps {
     leader: (nationId: string) => RivalLeader;
     openCampaign: (nationId: string) => void;
     lookup?: UxLookup;
+    cityCounts?: () => Readonly<Record<string, number>> | undefined;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
 }
@@ -46,6 +48,7 @@ export interface CampaignHost extends CampaignDeps {
     leader: (nationId: string) => RivalLeader;
     openDiplomacy: (nationId: string) => void;
     lookup?: UxLookup;
+    cityCounts?: () => Readonly<Record<string, number>> | undefined;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
 }
@@ -83,6 +86,7 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
     const s = (): GameSession => ctx.session();
     return {
         world: () => s().rivals,
+        cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
         setWorld: (world) => s().setRivals(world),
         gold: () => ctx.gold(),
         spendGold: (amount) => ctx.spendGold(amount),
@@ -104,6 +108,7 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
     const s = (): GameSession => ctx.session();
     return {
         world: () => s().rivals,
+        cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
         setWorld: (world) => s().setRivals(world),
         squad: () => s().rivalBattleSquadWithIds(),
         gold: () => ctx.gold(),

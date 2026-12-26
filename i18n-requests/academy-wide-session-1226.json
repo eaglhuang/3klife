@@ -1,0 +1,19 @@
+{
+  "task": "academy-wide-session-1226",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.wide_leave",
+      "zhTW": "暫離",
+      "screen": "academy-session",
+      "maxWidth": 6,
+      "note": "橫拿修業頁左下返回鈕第一行；前面程式會加「‹ 」。英日簡由翻譯管理員補。"
+    },
+    {
+      "key": "ui.academy.mobile.wide_leave_sub",
+      "zhTW": "進度保留",
+      "screen": "academy-session",
+      "maxWidth": 8,
+      "note": "橫拿修業頁左下返回鈕第二行小字，說明離開後進度還在。英日簡由翻譯管理員補。"
+    }
+  ]
+}

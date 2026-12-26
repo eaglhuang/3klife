@@ -96,7 +96,7 @@ export function candidateOptions(candidates: readonly CandidateView[], blockLabe
                 ...(c.memoryHint ? { memoryHint: c.memoryHint } : {}),
             });
         } else {
-            unavailable.push({ id: c.generalId, label: c.name, group: 'unavailable', blockedText: blockLabel ? c.block.map(blockLabel).join('、') : c.blockText });
+            unavailable.push({ id: c.generalId, label: c.name, group: 'unavailable', blockedText: blockLabel ? c.block.map((b) => blockLabel(b)).join('、') + (c.blockNote ? `（${c.blockNote}）` : '') : c.blockText });
         }
     }
     // 毛遂自薦者排最上方（穩定排序，其餘保持服務排序）

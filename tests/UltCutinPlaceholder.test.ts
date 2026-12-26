@@ -24,6 +24,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { portraitCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
+import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
 const { UltCutinDirector, SILHOUETTE_FALLBACK_PATH } = require('../assets/scripts/battle/views/UltCutinDirector');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
@@ -87,26 +88,8 @@ const REAL_CONFIG = {
     outro: { duration: 0.4 },
 };
 
-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行（同 TurnFlowDuelStuck） */
-class FakeClock {
-    public now = 0;
-    private queue: Array<{ at: number; fn: () => void }> = [];
-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
-    public advance(seconds: number): void {
-        const end = this.now + seconds;
-        for (;;) {
-            this.queue.sort((a, b) => a.at - b.at);
-            const next = this.queue[0];
-            if (!next || next.at > end) break;
-            this.queue.shift();
-            this.now = next.at;
-            next.fn();
-        }
-        this.now = end;
-    }
-}
 
-function flowSetup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
+function flowSetup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
     services().initialize();
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });

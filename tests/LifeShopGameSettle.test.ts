@@ -10,6 +10,8 @@ import { settleShopPlay, claimShopReward, SHOP_REWARD_SOURCE } from '../assets/s
 import { ShopStreak } from '../assets/scripts/ui/life/LifeShopGameLogic';
 import type { ShopBonusCfg, ShopSettlePorts, ShopSettleDef, ShopRewardOutcome } from '../assets/scripts/ui/life/LifeShopGameSettle';
 import type { ApplyPracticeOutcome } from '../assets/scripts/core/life/LifeSkillPracticeSave';
+import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { PROTAGONIST_PRACTICE_ID } from '../assets/scripts/core/life/LifeSkills';
 
 const DATA_DIR = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const shopsCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-shop-games.json'), 'utf8')) as {
@@ -40,6 +42,7 @@ function fakePorts(practice: ApplyPracticeOutcome | ((...a: unknown[]) => ApplyP
             calls.claim.push(a);
             return reward;
         },
+        quota: () => true,
     };
     return { ports, calls };
 }
@@ -86,6 +89,20 @@ export function createLifeShopGameSettleSuite(): TestSuite {
         assert.equals('life_shop:mkt_smithy:p1', calls.claim[0][1] as string);
         assert.isFalse(r.refused);
         assert.isTrue(!!r.reward && r.reward.ok);
+    });
+
+    suite.test('沒有技能的店（裁縫、雜貨鋪）也吃每季次數：扣不到就不領獎勵', async () => {
+        const { ports, calls } = fakePorts({ ok: true } as ApplyPracticeOutcome);
+        let used = 0;
+        const limited: ShopSettlePorts = { ...ports, quota: () => ++used <= 2 };
+        const def: ShopSettleDef = { ...DEF, sceneId: 'mkt_tailor', skill: null };
+        for (let i = 1; i <= 3; i++) {
+            const r = await settleShopPlay(limited, def, 'good', 'g1', `p${i}`, { bonus: null });
+            assert.equals(i === 3, r.refused);
+            assert.equals(i === 3, r.quotaExhausted === true);
+        }
+        assert.equals(2, calls.claim.length);
+        assert.equals(0, calls.practice.length);
     });
 
     suite.test('次數用完：不領獎勵、標示未入帳', async () => {
@@ -156,6 +173,7 @@ export function createLifeShopGameSettleSuite(): TestSuite {
         const ids: string[] = [];
         const ports: ShopSettlePorts = {
             practice: async () => practiceOk(0),
+            quota: () => true,
             claim: async (b) => { ids.push(b); return { ok: true, silver: b === 'DAILY' ? 15 : b === 'S2' ? 8 : b === 'S4' ? 20 : 30, items: [] }; },
         };
         return { ports, ids };
@@ -194,6 +212,7 @@ export function createLifeShopGameSettleSuite(): TestSuite {
         const ports: ShopSettlePorts = {
             practice: async () => practiceOk(0),
             claim: async (b, k) => { keys.push(`${b}|${k}`); return { ok: true, silver: 1, items: [] }; },
+            quota: () => true,
         };
         const streak = new ShopStreak(() => 'd1');
         const opts = { bonus: BONUS, streak };
@@ -212,9 +231,23 @@ export function createLifeShopGameSettleSuite(): TestSuite {
         const off = await settleShopPlay(ports, GROCERY, 'good', 'g', 'p2', { bonus: null });
         assert.equals(null, off.bonus);
         assert.equals(2, ids.length);
-        const failPorts: ShopSettlePorts = { practice: async () => practiceOk(0), claim: async () => ({ ok: false, silver: 0, items: [] }) };
+        const failPorts: ShopSettlePorts = { practice: async () => practiceOk(0), claim: async () => ({ ok: false, silver: 0, items: [] }), quota: () => true };
         const f = await settleShopPlay(failPorts, GROCERY, 'good', 'g', 'p3', { bonus: BONUS, streak: new ShopStreak(() => 'd1') });
         assert.equals(null, f.bonus);
+    });
+
+    return suite;
+}
+
+export function createLifeShopPlayQuotaSuite(): TestSuite {
+    const suite = new TestSuite('店面小玩法每季次數（GameSession）');
+
+    suite.test('主角每季 6 次、其他武將 3 次；和練習共用同一組次數', () => {
+        const session = new GameSession();
+        const times = (id: string): number => { let n = 0; while (n < 20 && session.consumeShopPlayQuota(id)) n++; return n; };
+        assert.equals(3, times('zhang-fei'));
+        assert.equals(6, times(PROTAGONIST_PRACTICE_ID));
+        assert.equals(0, session.practiceRemaining('zhang-fei'));
     });
 
     return suite;

@@ -36,10 +36,15 @@ html, body {
 }
 
 :root {
-  --sai-top: env(safe-area-inset-top, 0px);
-  --sai-right: env(safe-area-inset-right, 0px);
-  --sai-bottom: env(safe-area-inset-bottom, 0px);
-  --sai-left: env(safe-area-inset-left, 0px);
+  --raw-sai-top: env(safe-area-inset-top, 0px);
+  --raw-sai-right: env(safe-area-inset-right, 0px);
+  --raw-sai-bottom: env(safe-area-inset-bottom, 0px);
+  --raw-sai-left: env(safe-area-inset-left, 0px);
+  /* responsive-frame.js may override --sai-top / --sai-bottom on iPhone (see readFrameInsets). */
+  --sai-top: var(--raw-sai-top);
+  --sai-right: var(--raw-sai-right);
+  --sai-bottom: var(--raw-sai-bottom);
+  --sai-left: var(--raw-sai-left);
   /* The engine builds sys.getSafeAreaRect() from --safe-*. The canvas is already inset,
      so these stay 0 and screens that avoid the safe area themselves do not inset twice. */
   --safe-top: 0px;

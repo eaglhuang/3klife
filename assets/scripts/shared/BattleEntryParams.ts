@@ -26,6 +26,8 @@ export interface EncounterConfig {
   captiveGeneralIds?: string[];
   /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
   enemyStrategistId?: string;
+  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 完全沒影響，旗標 SIEGE_MORALE_FLAGS 關著時也沒影響 */
+  defenderSiegeTurns?: number;
   terrain?: TerrainGrid;
   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
   backgroundId?: string;
@@ -38,6 +40,8 @@ export interface EncounterConfig {
   allowQuickResolve?: 'always' | 'after-clear' | 'never';
   /** 極速決戰的敵方預備兵數（兵，PROG-2-9709）；沒填用 quick-resolve-config.json 的 defaultEnemyReserve，實際值再扣敵方已上場兵數 */
   enemyReserve?: number;
+  /** 本關不發動任務戰法：不判定、不用掉，留到下一關 */
+  holdSceneGambit?: boolean;
   /** 天氣條件（可選，預設 Clear） */
   weather?: Weather | string;
   /** 天氣排程（可選）；有值時每回合依排程切換天氣（PROG-2-0401） */
@@ -86,6 +90,9 @@ export interface EncounterConfig {
 export interface IBattleEntryParams {
   /** 入口來源：lobby = 大廳正式入口, preview = QA 工具 / preview target 5, replay = 再來一場, qa = 網頁 ?qaBattle=1 直進戰場（PROG-2-9127） */
   entrySource: 'lobby' | 'preview' | 'replay' | 'qa';
+
+  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
+  defenderSiegeTurns?: number;
 
   /** 遭遇戰 ID（對應 encounters.json） */
   encounterId: string;

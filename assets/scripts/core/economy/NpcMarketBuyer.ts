@@ -11,7 +11,7 @@
  * 約束：不依賴 cc，不接畫面；亂數不使用（同輸入同結果）。
  */
 import type { MarketListing } from '../shared-base/SharedBaseTypes';
-import { PLAYER_SELLER_ID } from './PlayerMarketListing';
+import { listingRootId, PLAYER_SELLER_ID } from './PlayerMarketListing';
 
 export interface NpcMarketBuyParams {
     schema: 'npc-market-buyer.v1';
@@ -51,6 +51,62 @@ export interface NpcPurchaseInput {
     priceFactor: number;
     /** 玩家寄售本季剩餘可成交件數（playerUnitsLeft）；省略＝不限。 */
     playerUnitsLeft?: number;
+    /** 本季件數上限中已被收藏家用掉的件數。 */
+    reservedUnits?: number;
+}
+
+/** 收藏家買家代號：成交掛單的 buyerId 記這個值，「本季買過沒」由掛單表判定（不加存檔欄位）。 */
+export const COLLECTOR_BUYER_ID = 'npc:collector';
+
+export interface CollectorPlan {
+    /** 掛單表（整批多於 1 件時已拆出 1 件）。 */
+    listings: MarketListing[];
+    purchase: NpcPurchase;
+}
+
+/**
+ * 收藏家每季最多買 1 件高價成品：品項基準價與標價都超過一般 NPC 單價上限、且標價不超過基準價（不改價）。
+ * 上架季早者先買、同季依 id。沒有可買的回 null。不修改輸入。
+ */
+export function planCollectorPurchase(
+    listings: readonly MarketListing[],
+    params: NpcMarketBuyParams,
+    input: { season: number; playerUnitsLeft: number; basePriceOf: (itemId: string) => number | undefined },
+): CollectorPlan | null {
+    if (listings.some((l) => l.buyerId === COLLECTOR_BUYER_ID && l.settledAt === input.season)) return null;
+    const above = (price: number): boolean => price * params.priceFactor > params.maxUnitPriceGold;
+    const target = listings
+        .filter((l) => {
+            const base = input.basePriceOf(l.itemId);
+            return l.settledAt === null && !l.sellerId.startsWith('npc:') && l.count > 0
+                && base !== undefined && above(base) && above(l.unitPriceGold) && l.unitPriceGold <= base
+                && (l.sellerId !== PLAYER_SELLER_ID || input.playerUnitsLeft >= 1);
+        })
+        .sort((a, b) => a.createdSeason - b.createdSeason || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
+    if (!target) return null;
+
+    const out = listings.map((l) => ({ ...l }));
+    let listingId = target.id;
+    if (target.count > 1) {
+        const used = new Set(listings.map((l) => l.id));
+        let n = 2;
+        while (used.has(`${listingRootId(target.id)}~${n}`)) n++;
+        listingId = `${listingRootId(target.id)}~${n}`;
+        const at = out.findIndex((l) => l.id === target.id);
+        out[at] = { ...target, count: target.count - 1 };
+        out.splice(at + 1, 0, { ...target, id: listingId, count: 1 });
+    }
+    return {
+        listings: out,
+        purchase: {
+            listingId,
+            sellerId: target.sellerId,
+            itemId: target.itemId,
+            count: 1,
+            unitPriceGold: target.unitPriceGold,
+            priceGold: target.unitPriceGold,
+        },
+    };
 }
 
 const POSITIVE_INT_FIELDS = [
@@ -147,6 +203,7 @@ export function planNpcMarketPurchases(
     input: NpcPurchaseInput,
 ): NpcPurchasePlan {
     const unitCap = marketSeasonUnitCap(params, input.citizenCount);
+    const openCap = unitCap - (input.reservedUnits ?? 0);
     let playerLeft = input.playerUnitsLeft ?? Number.POSITIVE_INFINITY;
 
     const candidates = listings
@@ -167,7 +224,7 @@ export function planNpcMarketPurchases(
     let spentGold = 0;
     for (const listing of candidates) {
         if (purchases.length >= params.maxPurchasesPerSeason) break;
-        if (units + listing.count > unitCap) continue;
+        if (units + listing.count > openCap) continue;
         const priceGold = listing.count * listing.unitPriceGold;
         if (spentGold + priceGold > params.budgetPerSeasonGold) continue;
         if (listing.sellerId === PLAYER_SELLER_ID) {

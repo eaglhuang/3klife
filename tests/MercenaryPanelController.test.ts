@@ -59,7 +59,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
             bondPoints: () => 10,
             bond: async () => { called = true; return true; },
         }));
-        assert.isFalse(await controller.bondSelected());
+        assert.equals(false, await controller.bondSelected());
         assert.isFalse(called);
         assert.equals('結義點數不足', controller.getFlowView().texts.mercNotice);
         assert.isTrue(controller.getFlowView().actives.mercNotice);
@@ -69,7 +69,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
         const controller = new MercenaryPanelController(makeDeps({
             mercenaries: () => [{ ...TRIAL, daysLeft: 2, bond: 4 }],
         }));
-        assert.isFalse(await controller.bondSelected());
+        assert.equals(false, await controller.bondSelected());
         assert.equals('尚未滿足結義條件，請看條件清單', controller.getFlowView().texts.mercNotice);
     });
 
@@ -78,7 +78,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
         const controller = new MercenaryPanelController(makeDeps({
             bond: async (uid) => { seen.push(uid); return true; },
         }));
-        assert.isTrue(await controller.bondSelected());
+        assert.equals(true, await controller.bondSelected());
         assert.equals('m1', seen[0]);
         assert.isFalse(controller.getFlowView().actives.mercNotice);
     });

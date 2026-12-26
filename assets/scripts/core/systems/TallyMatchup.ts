@@ -4,6 +4,7 @@
  * 只看戰場真的會用到的三件事：兵種相剋、天氣對遠程、虎符的地形適性；倍率沿用戰場那幾張表，不另訂數字。
  * 結果只給畫面「推薦／優勢／劣勢」與一行原因，不給分數。
  */
+import { TROOP_COUNTER_TUNING } from '../../battle/shared/TroopCounterTactics';
 import { TerrainType, TroopType, Weather } from '../../shared/CommonEnums';
 import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { APTITUDE_MODIFIERS, normalizeAptitudeGrade } from './BattleAptitude';
@@ -61,7 +62,7 @@ function score(card: TallyMatchCard, field: TallyMatchField): Scored {
         gains.set(foe, (gains.get(foe) ?? 0) + edge * share);
     }
     for (const [foe, gain] of gains) {
-        if (gain > 0 && own === TroopType.Pikeman && foe === TroopType.Cavalry) add(gain, 'sortie.match.intercept', '槍兵能攔住騎兵');
+        if (gain > 0 && TROOP_COUNTER_TUNING.pikeInterceptRange > 0 && own === TroopType.Pikeman && foe === TroopType.Cavalry) add(gain, 'sortie.match.intercept', '槍兵能攔住騎兵');
         else if (gain > 0) add(gain, 'sortie.match.counter', '剋敵方{0}', { troop: foe });
         else add(gain, 'sortie.match.countered', '被敵方{0}剋', { troop: foe });
     }

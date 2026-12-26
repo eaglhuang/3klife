@@ -20,6 +20,8 @@ import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentSha
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
+import { academyWideOverlayScreen, type AcademyShopSpend } from './AcademyWideOverlayLayout';
+import { academyWideSessionScreen } from './AcademyWideSessionLayout';
 import { academySessionPageView, sessionText, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
 import { AcademyTrainFlow, trainPressOf, type TrainDelta } from './AcademyTrainFlow';
@@ -29,6 +31,7 @@ import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
+import { markWidePage } from '../core/SelfRedrawingScreens';
 import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
 /** 總開關：預設關 */
@@ -52,6 +55,8 @@ export interface AcademySessionPageHost {
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
+    /** 提示條（橫拿心情只剩表情臉時，點臉寫出心情） */
+    toast?: (message: string) => void;
     bringToFront?: (node: Node) => void;
 }
 
@@ -81,6 +86,9 @@ interface MobileTrainPre {
     mood: { id: string; label: string } | null;
 }
 
+/** 連點保護時間（毫秒） */
+const TRAIN_REPEAT_MS = 1500;
+
 /** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
 function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
     const m = input.extra?.mobile;
@@ -98,7 +106,11 @@ function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
     };
 }
 
-export function openAcademySessionPage(parent: Node, host: AcademySessionPageHost, enabled: boolean = ACADEMY_SESSION_COREUX_ON): UxPage | null {
+export function openAcademySessionPage(
+    parent: Node, host: AcademySessionPageHost, enabled: boolean = ACADEMY_SESSION_COREUX_ON,
+    /** 只有測試會換（cc 替身畫不出 UxPage） */
+    createPage: (...args: ConstructorParameters<typeof UxPage>) => UxPage = (...args) => new UxPage(...args),
+): UxPage | null {
     if (!enabled) return null;
 
     const fx = new SessionTrainFx();
@@ -112,9 +124,37 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
 
     /** 手機版狀態：選單展開、這一刻是否走手機版、按下訓練時的快照、上課演出 */
     let menuOpen = false;
+    /** 上一次送出 train 的時間（連點只送一次） */
+    let trainSentAt = 0;
+    /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
+    let buyFrom: number | null = null;
+    let spend: AcademyShopSpend | undefined;
+    let spendClock: { t: number } | null = null;
+    const stopSpend = (): void => {
+        if (spendClock) Tween.stopAllByTarget(spendClock);
+        spendClock = null;
+        spend = undefined;
+        buyFrom = null;
+    };
+    const syncSpend = (knowledge: number): void => {
+        if (buyFrom === null || knowledge >= buyFrom) return;
+        const current: AcademyShopSpend = { amount: buyFrom - knowledge, t: 0 };
+        buyFrom = null;
+        spend = current;
+        const clk = spendClock = { t: 0 };
+        tween(clk).to(0.9, { t: 1 }, { onUpdate: () => {
+            if (spendClock !== clk) return;
+            current.t = clk.t;
+            if (clk.t >= 1) stopSpend();
+            page.render();
+        } }).start();
+    };
     let mobileNow = false;
     /** 手機版覆蓋面板（商店、選單、清談手牌、外出結果、說明）這一刻是否走手機版 */
     let overlayNow = false;
+    /** 這次重畫是不是直拿；上課演出照開演當下的方向排版，轉向就收掉 */
+    let portraitNow = true;
+    let lessonPortrait = true;
     let inDraw = false;
     /** 待處理的修習、上課演出（演出中顯示訓練前資料，播完才換新值）；狀態與順序見 AcademyTrainFlow */
     const flow = new AcademyTrainFlow<MobileTrainPre, AcademyMobileData>((msg, err) => console.warn(msg, err));
@@ -167,6 +207,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
+        lessonPortrait = portraitNow;
         flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { if (!inDraw) page.render(); });
     };
 
@@ -258,6 +299,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     };
 
     const drawPage = (width: number, height: number, insets: UxPageSize['insets'], input: AcademySessionInput): { frame: UxFrame; items: UxItem[] } => {
+        if (flow.lessonActive && lessonPortrait !== portraitNow) disposeLesson();
         syncTrainResult(input);
         if (overlayNow && input.extra?.mobile) {
             // 手機版覆蓋面板：沿用舊面板的動作與資料；畫不出來（沒有覆蓋）才退回舊版面
@@ -272,8 +314,19 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
                 return panelScreen;
             }
         }
+        if (!portraitNow && ACADEMY_MOBILE_UI_ON && input.extra?.mobile) {
+            // 橫拿的商店與清談手牌走新版整頁；沒有這兩種面板回 null
+            if (input.extra.shop) syncSpend(input.extra.mobile.knowledge);
+            const wide = academyWideOverlayScreen(width, height, insets, input.extra, input.extra.mobile, { art: MOBILE_ART, lookup: host.lookup, spend });
+            if (wide) {
+                if (flow.lessonActive) disposeLesson();
+                disposeMobileFx();
+                menuOpen = false;
+                return wide;
+            }
+        }
         if (!mobileNow) {
-            // 橫式、旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
+            // 旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
             if (flow.lessonActive) disposeLesson();
             disposeMobileFx();
             menuOpen = false;
@@ -281,11 +334,19 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         if (mobileNow && input.extra?.mobile) {
             const ex = input.extra;
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
-            const screen = academyMobileScreen(width, height, academySessionPageView(input, host.lookup), ex, shown, insets, {
-                art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom,
-            });
-            // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
-            setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
+            const view = academySessionPageView(input, host.lookup);
+            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom };
+            let screen;
+            if (portraitNow) {
+                screen = academyMobileScreen(width, height, view, ex, shown, insets, common);
+                // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
+                setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
+            } else {
+                const help = sessionHelpModel(flowLookup, helpOpen);
+                screen = academyWideSessionScreen(width, height, view, ex, shown, insets, {
+                    ...common, helpOpen, helpTitle: help.title, helpBody: help.body, helpClose: text('ui.academy.session.help_close'),
+                });
+            }
             // 蓄勢爆發的淡七彩氣流：只在動畫節點上動，不重畫整頁；失敗不影響主畫面
             try {
                 rainbowFx ??= new MobileRainbowFx(page.node);
@@ -307,10 +368,12 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         return screen;
     };
 
-    const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
+    const page: UxPage = createPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
-        mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
-        setAcademyMobileToastOn(mobileNow);
+        portraitNow = portrait;
+        // 橫拿的說明面板畫在新版面裡；直拿的說明走覆蓋面板
+        mobileNow = academyMobileEligible(true, input.extra, portrait && helpOpen, ACADEMY_MOBILE_UI_ON);
+        setAcademyMobileToastOn(portrait && mobileNow);
         const ex = input.extra;
         overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
         inDraw = true;
@@ -318,6 +381,12 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     }, (action) => {
         // 手機版的空操作（面板底下的擋點擊層）
         if (action === 'noop') return;
+        // 點心情臉：只出提示，不動修業狀態與進行中的動畫
+        if (action === 'mood') {
+            const mood = host.load().extra?.mood;
+            if (mood) host.toast?.(mood.label);
+            return;
+        }
         // 外出結果小視窗開著：只有「？」與關閉有反應，其他按鈕（含季事件面板）等關閉後才輪到
         if (host.load().extra?.outingResult) {
             if (action === 'outinghelp' || action === 'outingresult') { host.onAct(action); page.render(); }
@@ -350,16 +419,32 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             const enabledNow = action === 'rest' ? view.rest.enabled : view.train.enabled;
             if (!enabledNow) return;
         }
+        // 不能選的課：只彈原因（引擎擋住的那一個），不動修業狀態
+        if (action.startsWith('blocked:')) {
+            const block = host.load().extra?.mobile?.courses.find((c) => c.stat === action.slice(8))?.blocked;
+            if (block) host.toast?.(block === 'GRADUATED' ? sessionText(host.lookup, 'ui.academy.mobile.lock_graduated', '已結業') : sessionText(host.lookup, 'ui.academy.flow.sess.blocked', '請先完成清談或事件，才能訓練或休息'));
+            return;
+        }
+        // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
+        if (action === 'train') {
+            const now = Date.now();
+            if (flow.pending && now - trainSentAt < TRAIN_REPEAT_MS) return;
+            trainSentAt = now;
+        }
         // 任何會改狀態的動作都先取消進行中的結算動畫（連點、休息、換頁）
         cancelFx();
+        stopSpend();
+        if (action.startsWith('shopbuy:')) buyFrom = host.load().extra?.mobile?.knowledge ?? null;
         if (trainPressOf(action) === 'train') {
             flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load()) : null);
         }
         host.onAct(action);
         page.render();
     });
+    // 開著時轉手機，大廳要跟著換設計尺寸，本頁才換得了版面；頁面開著期間大廳不重載，進度不丟
+    markWidePage(page.node);
     // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
-    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); setAcademyMobileToastOn(false); });
+    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); stopSpend(); setAcademyMobileToastOn(false); });
     page.show();
     host.bringToFront?.(page.node);
     page.render();

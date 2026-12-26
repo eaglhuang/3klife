@@ -32,6 +32,7 @@ import { resolveRarityTier } from '../../core/utils/RarityResolver';
 import { resolveCommercialBand } from '../../core/utils/CommercialRarityBand';
 import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../../core/utils/PlayerFacingText';
 import { anyStatCapped, battleCapStarNote, innateStatOf, percentStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
+import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
 
 /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
 function ageWithPeakCurve(config: { age?: number }): string {
@@ -347,8 +348,8 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
             biographyBody: buildBiographyBody(config),
             biographyQuip: (config.historicalQuip ?? '').trim(),
             biographyQuipKey: `ui.general.quip.${config.id}`,
-            crestTitle: ovText(CREST_TITLE_DISPLAY[crestState]),
-            crestHint: buildCrestHint(config, crestState),
+            crestTitle: FATE_LORE_FLAGS.visible ? ovText(CREST_TITLE_DISPLAY[crestState]) : '',
+            crestHint: FATE_LORE_FLAGS.visible ? buildCrestHint(config, crestState) : '',
             crestState,
             storyCells: buildStoryCells(config),
         },
@@ -469,8 +470,8 @@ export function buildGeneralDetailOverviewContentState(
         crestHint: overview.cards.crestHint,
         crestState,
         crestFaceResource: 'sprites/ui_families/general_detail/formal/crest_face_formal',
-        crestGlyphPrimary: buildCrestGlyphPrimary(config),
-        crestGlyphSecondary: buildCrestGlyphSecondary(config),
+        crestGlyphPrimary: FATE_LORE_FLAGS.visible ? buildCrestGlyphPrimary(config) : '',
+        crestGlyphSecondary: FATE_LORE_FLAGS.visible ? buildCrestGlyphSecondary(config) : '',
         storyCells,
         dualLayerStats: buildDualLayerStats(config),
         profilePresentation: {

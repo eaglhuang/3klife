@@ -102,3 +102,14 @@ export interface TallyBattleInfo {
 export function tallyBattleInfoOf(card: TigerTallyCard, infusionLevel = 0): TallyBattleInfo {
     return { star: readCardStarState(card).star, templateId: card.templateId, sourceTemplateId: card.templateId, infusionLevel };
 }
+
+/** 戰場開場把虎符資訊來源接上控制器：星級與模板取自卡組實例，灌注層級取自玩家的灌注紀錄 */
+export function bindBattleTallyInfo(
+    ctrl: { tallyInfoOf: (tallyId: string) => { star: number; templateId: string; sourceTemplateId?: string | null; infusionLevel?: number } | null },
+    session: { tallyCards: Readonly<Record<string, TigerTallyCard>>; tallyInfusionLevelOf(templateId: string): number },
+): void {
+    ctrl.tallyInfoOf = (tallyId) => {
+        const card = session.tallyCards[tallyId];
+        return card ? tallyBattleInfoOf(card, session.tallyInfusionLevelOf(card.templateId)) : null;
+    };
+}

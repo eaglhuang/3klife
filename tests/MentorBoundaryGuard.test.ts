@@ -28,7 +28,7 @@ function seeded(seed: number): () => number {
 
 function childWithGenes(id: string): UnveilingGeneral {
     const general = unveilGeneral({
-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'],
         genes: [{ id: 'F1', type: 'Red', level: 1 }],
     } as unknown as UnveilingGeneral).general;

@@ -21,11 +21,10 @@ import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
-import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
-import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
-import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { openStreetEntry, openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -43,6 +42,8 @@ export interface GeneralDetailPortraitHost {
     show(config: GeneralConfig): Promise<void>;
     /** 切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     showEquipSlotForPortrait(): Promise<Node | null>;
+    /** 舊畫面收回總覽分頁 */
+    resetLegacyTab(): Promise<void>;
 }
 
 interface Open {
@@ -54,6 +55,18 @@ interface Open {
 }
 
 let current: Open | null = null;
+/** 關掉的畫面留著下次用；每次重建會多一棵節點、一個尺寸監聽與一批貼圖引用 */
+let idle: { screen: GeneralDetailScreen; parent: Node } | null = null;
+
+function takeScreen(parent: Node): GeneralDetailScreen {
+    const spare = idle;
+    idle = null;
+    if (spare) {
+        if (spare.parent === parent && spare.screen.node.isValid !== false) return spare.screen;
+        spare.screen.destroy();
+    }
+    return new GeneralDetailScreen(parent);
+}
 let generation = 0;
 let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
@@ -73,7 +86,7 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     // 等資料載入的時間內又開了別的人，就不蓋這次的
     if (mine !== generation) return false;
 
-    const screen = current?.screen ?? new GeneralDetailScreen(parent);
+    const screen = current?.screen ?? takeScreen(parent);
     // 換人或重開前先把裝備頁接的舊節點還回去，免得舊畫面重切分頁時找不到
     screen.detachEmbed();
     current = { screen, host, config, tactics, ultimates };
@@ -94,7 +107,11 @@ export function closeGeneralDetailPortraitScreen(): void {
     const open = current;
     if (!open) return;
     current = null;
+    // 停在「更多」時畫面是藏著的，先打開才收得乾淨（close 對沒開的畫面不做事）
+    if (open.screen.node.isValid !== false) open.screen.node.active = true;
     open.screen.close();
+    const parent = open.screen.node.parent;
+    if (parent) idle = { screen: open.screen, parent };
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }
 
@@ -148,7 +165,8 @@ function handlersOf(): GeneralDetailHandlers {
             if (page === 'gear') void attachEquip(open);
         },
         onMore: () => {
-            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
+            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來。裝備頁借走的內容要先還回去
+            screen.detachEmbed();
             screen.node.active = false;
             screen.setDwellVisible(false);
             open.host.onRequestCloseIntercept = () => {
@@ -156,13 +174,16 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.node.active = true;
                 screen.setDwellVisible(true);
                 screen.refresh();
+                // 裝備頁借的是舊畫面內容：在舊畫面換過分頁就要重接；其他頁把舊畫面收回總覽
+                if (screen.page === 'gear') void attachEquip(open);
+                else void open.host.resetLegacyTab();
                 return true;
             };
         },
         // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
         onGoLife: () => {
             const canvas = director.getScene()?.getChildByName('Canvas');
-            if (canvas) LifeProtoEntry.openStreet(canvas);
+            if (canvas) openStreetEntry(canvas);
         },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
@@ -265,7 +286,7 @@ function lifeRowsOf(general: GeneralConfig): LifeSkillRow[] {
     const stats = lifeStatsOf(general);
     const exps: Record<string, number> = {};
     for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(general.id, s.id, stats);
-    return buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id));
+    return brewlessRows(general.id, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id)));
 }
 
 function lifeStatsOf(general: GeneralConfig): Record<string, number> {

@@ -128,9 +128,6 @@
   "assets/scripts/shared/ReadableFontSize.ts": {
     "Math.round": 1
   },
-  "assets/scripts/shared/cutin/cutinBurstGlow.ts": {
-    "Math.round": 1
-  },
   "assets/scripts/shared/cutin/cutinCore.ts": {
     "Math.hypot": 2,
     "Math.round": 2,

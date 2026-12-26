@@ -18,7 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { LeadSubstitution, SortieSupport, SortieSupportSummary } from '../../core/managers/GameSession';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
 import type { PendingSceneGambit } from '../../core/systems/HallSceneGambit';
-import { sceneGambitToggleText } from './HallSceneGambitText';
+import { gambitHeldTexts, sceneGambitToggleText } from './HallSceneGambitText';
 import {
     computeSortiePoolMax,
     getDeputyFoodBonus,
@@ -140,6 +140,8 @@ export interface SortieSetupDeps {
      * 粗估勝率只比雙方主將數值，會顯示偏低的 45%，所以教學戰改顯示「穩贏」提示。未提供時一律走粗估勝率。
      */
     isTutorialBattle?: () => boolean;
+    /** 本場是否不發動任務戰法（博望坡）；是的話勾選列改顯示先留著，不能切換 */
+    holdSceneGambit?: () => boolean;
     /**
      * 首戰指定主將不在玩家名冊時（總PM 裁決 A，PROG-2-9913）：回傳該關指定的武將資料，讓他仍可被推薦、顯示為主將。
      * 戰場會以關卡資料上陣；lead 留空讓戰場 fallback 到關卡指定主將。名冊內或沒有指定主將時回傳 null。
@@ -243,6 +245,18 @@ export class SortieSetupController {
     private _tr(key: string, zhSource: string): string {
         const v = this._t(key);
         return v && v !== key ? v : zhSource;
+    }
+
+    /** 「未畢業」改用學府版文案（少年與子嗣共用）；新 key 併入主表前顯示 zhTW 原文 */
+    private _reasonText(key: string): string {
+        const academy: Record<string, [string, string]> = {
+            'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
+            'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
+        };
+        const next = academy[key];
+        if (!next) return this._t(key);
+        const text = this._t(next[0]);
+        return text === next[0] ? next[1] : text;
     }
 
     private _t(key: string, ...args: string[]): string {
@@ -358,7 +372,10 @@ export class SortieSetupController {
             { id: 'combo', label: '', enabled: commander !== null },
         ];
         const gambit = this._deps.session.pendingSceneGambit;
-        if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
+        if (gambit && this._deps.holdSceneGambit?.()) {
+            const held = gambitHeldTexts((key) => this._t(key), gambit.tactic);
+            items.push({ id: 'sceneGambit', label: held.toggle, enabled: false, reason: held.body });
+        } else if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
         return commander ? items : items.map((item) => ({ ...item, reason: this._tr('sortie.menu.needCommander', '先選主將才能用') }));
     }
 
@@ -661,7 +678,8 @@ export class SortieSetupController {
         const rec: PreBattleRecommendation = encounterId
             ? recommendForEncounter(encounterId, roster, prebattle.encounters(), prebattle.weights)
             : recommendPreBattleLoadout(roster, prebattle.weights);
-        const issueText = rec.issues.map((i) => t(`prebattle.issue.${i}`)).join('、');
+        // 年終守城等不在關卡表的對戰會標 UNKNOWN_ENCOUNTER：那是給程式看的，不寫給玩家
+        const issueText = rec.issues.filter((i) => i !== 'UNKNOWN_ENCOUNTER').map((i) => t(`prebattle.issue.${i}`)).join('、');
         if (!rec.commander) {
             this._notice = issueText || t('sortie.recommend.failed');
             return false;
@@ -718,8 +736,8 @@ export class SortieSetupController {
                 name: this.nameOf(entry.id),
                 isNew: entry.isNew,
                 eligible: entry.eligible,
-                reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
-                fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
+                reasonText: entry.primaryReasonKey ? this._reasonText(entry.primaryReasonKey) : null,
+                fixText: entry.primaryReasonKey ? this._reasonText(`${entry.primaryReasonKey}.fix`) : null,
                 tacticCount: hint.tacticIds.length,
                 ultimateCount: hint.ultimateIds.length || hint.choices.length,
             };

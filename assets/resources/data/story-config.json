@@ -93,6 +93,148 @@
         "fx": { "type": "effects", "effects": [{ "kind": "flag", "set": "first_defeat_reinforcement_used", "value": true }], "next": "end" },
         "end": { "type": "end" }
       }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_drunk",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drunk", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_alone",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.alone", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_drink",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drink", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_01_chaotic_buddies",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.chaotic_buddies", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_01_friendly_rivals",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.friendly_rivals", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_01_balanced_roommates",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.balanced_roommates", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_02_handy_partners",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.handy_partners", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_02_bickering_duo",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.bickering_duo", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_opening_roommates_02_warm_roommates",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.warm_roommates", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_again",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.again", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_story_cl03",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "SEASON_STORY_story_cl63",
+      "kind": "system",
+      "trigger": { "event": "season.story.seen", "when": null },
+      "priority": 0,
+      "repeatable": false,
+      "start": "end",
+      "nodes": {
+        "end": { "type": "end" }
+      }
     }
   ]
 }

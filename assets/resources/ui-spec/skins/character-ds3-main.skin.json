@@ -10110,11 +10110,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10127,20 +10127,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#ffc107"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_weapon": {
       "kind": "label-style",
@@ -10220,11 +10220,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10237,20 +10237,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#9c27b0"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_armor": {
       "kind": "label-style",
@@ -10330,11 +10330,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10347,20 +10347,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#2196f3"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_accessory": {
       "kind": "label-style",
@@ -10440,11 +10440,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10457,20 +10457,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#9c27b0"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_mount": {
       "kind": "label-style",
@@ -10550,11 +10550,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10567,20 +10567,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#4d4635"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_tome": {
       "kind": "label-style",
@@ -10633,11 +10633,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10650,20 +10650,20 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#4d4635"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_treasure": {
       "kind": "label-style",

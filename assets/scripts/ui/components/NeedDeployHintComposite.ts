@@ -40,8 +40,25 @@ export function setNeedDeployHintInfoCovered(covered: boolean): void {
 
 /** 手機教學卡下緣（版面 px）；null＝教學卡沒開。提示要排在卡片下面，不能疊在教學字上 */
 let guideCardBottom: number | null = null;
+let guideBottom: number | null = null;
+let timeLimitBottom: number | null = null;
 
 export function setNeedDeployHintGuideBottom(bottom: number | null): void {
+    guideBottom = bottom;
+    applyCardBottom();
+}
+
+/** 時限展開框下緣；null＝沒展開。提示條同樣讓到它下面 */
+export function setNeedDeployHintTimeLimitBottom(bottom: number | null): void {
+    timeLimitBottom = bottom;
+    applyCardBottom();
+}
+
+/** 教學卡是不是開著（時限展開框要等它收起） */
+export function isGuideCardOpen(): boolean { return guideBottom !== null; }
+
+function applyCardBottom(): void {
+    const bottom = guideBottom === null ? timeLimitBottom : timeLimitBottom === null ? guideBottom : Math.max(guideBottom, timeLimitBottom);
     if (guideCardBottom === bottom) return;
     guideCardBottom = bottom;
     for (const hint of Array.from(liveHints)) hint.replaceOnPhone();

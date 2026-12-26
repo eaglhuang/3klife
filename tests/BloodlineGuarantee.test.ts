@@ -35,7 +35,7 @@ function seeded(seed: number): () => number {
 
 function child(id: string, name: string): UnveilingGeneral {
     return chooseFate(unveilGeneral({
-        id, name, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'], genes: [],
     } as unknown as UnveilingGeneral).general, 'accept');

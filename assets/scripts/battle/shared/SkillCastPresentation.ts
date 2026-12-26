@@ -54,9 +54,14 @@ export interface SkillBannerItem {
   standalone?: boolean;
 }
 
-/** 橫幅文字：「孫策　疾風突進」；合併時「孫策　疾風突進・火攻」；超過上限寫「等 N 招」。 */
+/** 橫幅文字：「孫策　疾風突進」；合併時「孫策　疾風突進・火攻」；超過上限寫「等 N 招」。名稱帶「戰法・」這類標記時，連著同標記的只標第一個。 */
 export function skillBannerText(item: SkillBannerItem, maxNames: number = SKILL_CAST_TIMING.maxNamesShown): string {
-  const names = item.names.filter(n => n.length > 0);
+  const tagOf = (n: string): string => n.slice(0, n.indexOf('・') + 1);
+  const given = item.names.filter(n => n.length > 0);
+  const names = given.map((n, i) => {
+    const tag = tagOf(n);
+    return i > 0 && tag && tag === tagOf(given[i - 1]) ? n.slice(tag.length) : n;
+  });
   const shown = names.length > maxNames ? `${names.slice(0, maxNames - 1).join('・')} 等 ${names.length} 招` : names.join('・');
   return item.caster ? `${item.caster}　${shown}` : shown;
 }

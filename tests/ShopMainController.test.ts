@@ -20,7 +20,10 @@ function collect(node: SpecNode, out: SpecNode[] = []): SpecNode[] {
 
 function rig(startGems: number, grantError?: Error) {
     const state = { gems: startGems, spent: 0, items: {} as Record<string, number>, grants: 0 };
+    // 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
+    let clock = 0;
     const controller = new ShopMainController({
+        now: () => (clock += 1000),
         gems: () => state.gems,
         owned: (itemId) => state.items[itemId] ?? 0,
         spendGems: (amount) => {

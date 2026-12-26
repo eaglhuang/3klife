@@ -4,7 +4,7 @@
  */
 import { Color, Graphics, Node, resources, Texture2D } from 'cc';
 import {
-    buildThreads, chatWindowStart, layoutLifeChat, LETTER_GIFT_GOLD, letterReplyOf, sortThreads, textLines,
+    buildThreads, chatWindowStart, layoutLifeChat, LETTER_GIFT_SILVER, letterReplyOf, sortThreads, textLines,
     type LetterReply, type LetterReplyResult, type LifeChatBubble, type LifeChatLines, type LifeChatReadMemory, type LifeChatSource,
     type LifeChatThread, type LifeLetterReplies,
 } from '../LifeChatModel';
@@ -231,7 +231,7 @@ export class LifeLettersPage extends LifePageBase {
         const done = letterReplyOf(b, this.host.replies);
         if (done) {
             const msg = done === 'ack' ? this.zh('life.letters.reply.ack')
-                : done === 'gift' ? this.zh('life.letters.reply.gift', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId))
+                : done === 'gift' ? this.zh('life.letters.reply.gift_silver', String(LETTER_GIFT_SILVER), this.host.nameOf(b.speakerId))
                 : this.zh('life.letters.reply.recall');
             this.text(`Replied_${i}`, msg, x, y, w, lineH, font * 0.9, C_EDGE, 'left');
             return;
@@ -242,7 +242,7 @@ export class LifeLettersPage extends LifePageBase {
             this.notice = '';
             this.send(b, 'ack', () => this.render());
         });
-        this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift', String(LETTER_GIFT_GOLD)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
+        this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift_silver', String(LETTER_GIFT_SILVER)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
         this.button(`Reply_${i}_recall`, this.zh('life.letters.btn.recall'), x + (bw + gap) * 2, y, bw, btnH, false, () => {
             this.send(b, 'recall', () => {
                 this.close();
@@ -254,11 +254,11 @@ export class LifeLettersPage extends LifePageBase {
     private gift(b: LifeChatBubble): void {
         this.send(b, 'gift', (result) => {
             if (result && 'reason' in result) {
-                this.notice = result.reason === 'replied' ? '' : this.zh(`life.letters.gift_refuse.${result.reason.replace(/-/g, '_')}`, String(LETTER_GIFT_GOLD));
+                this.notice = result.reason === 'replied' ? '' : this.zh(`life.letters.gift_refuse.${result.reason.replace(/-/g, '_')}`, String(LETTER_GIFT_SILVER));
             } else {
                 this.notice = result
-                    ? this.zh('life.letters.reply.gift', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId))
-                    : this.zh('life.letters.gift_refuse.bad_amount', String(LETTER_GIFT_GOLD));
+                    ? this.zh('life.letters.reply.gift_silver', String(LETTER_GIFT_SILVER), this.host.nameOf(b.speakerId))
+                    : this.zh('life.letters.gift_refuse.bad_amount', String(LETTER_GIFT_SILVER));
             }
             this.render();
         });

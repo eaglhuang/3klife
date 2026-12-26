@@ -16,19 +16,19 @@ function dead(): unknown {
     return new Proxy({}, { get: (_t, k) => (k === 'isValid' ? false : boom()), set: boom });
 }
 
-function counted(): { tex: { decRef(): void }; frame: { destroy(): void }; count: { tex: number; frame: number } } {
+function counted(): { tex: { decRef(): void }; res: { dispose(): void }; frame: { destroy(): void }; count: { tex: number; frame: number } } {
     const count = { tex: 0, frame: 0 };
-    return { tex: { decRef: () => { count.tex++; } }, frame: { destroy: () => { count.frame++; } }, count };
+    return { tex: { decRef: () => { count.tex++; } }, res: { dispose: () => { count.tex++; } }, frame: { destroy: () => { count.frame++; } }, count };
 }
 
 export function createLifeMarketMapDisposeSuite(): TestSuite {
     const suite = new TestSuite('LifeMarketMapDispose（市集地圖離場時節點已銷毀）');
 
     suite.test('地圖層：圖片節點已銷毀時不碰它、不丟例外，貼圖只還一次', () => {
-        const { tex, frame, count } = counted();
+        const { res, frame, count } = counted();
         const live = { isValid: true, spriteFrame: {} as unknown };
         const view = Object.create(LifeMarketMapView.prototype) as { onDestroy(): void };
-        Object.assign(view, { node: dead(), world: dead(), people: dead(), sprites: [dead(), live], frames: [frame], textures: [tex] });
+        Object.assign(view, { node: dead(), world: dead(), people: dead(), sprites: [dead(), live], frames: [frame], res });
         view.onDestroy();
         assert.equals(null, live.spriteFrame, '還活著的圖要先拆');
         view.onDestroy();

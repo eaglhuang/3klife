@@ -104,8 +104,9 @@ export function dispatchSettleToast(
 }
 
 /** 點列派遣結果的提示文字（PROG-2-1181，暫定字串） */
-export function dispatchClickMessage(result: { ok: boolean; reason?: string; jobName?: string; generalName?: string }): string {
+export function dispatchClickMessage(result: { ok: boolean; reason?: string; jobName?: string; generalName?: string; backInSeasons?: number }): string {
     if (result.ok) return `${result.generalName ?? ''}出發執行「${result.jobName ?? ''}」。`;
+    if (result.reason === 'on-mission') return `${result.generalName ?? ''}正在出任務${result.backInSeasons ? `，${result.backInSeasons} 季後有空` : ''}。`;
     if (result.reason === 'job-active') return `「${result.jobName ?? ''}」由${result.generalName ?? ''}執行中。`;
     if (result.reason === 'general-busy' && result.generalName) return `${result.generalName}正在執行其他派遣。`;
     if (result.reason === 'general-cooldown' && result.generalName) return `${result.generalName}尚在休整，暫不能派遣。`;

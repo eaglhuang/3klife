@@ -1,0 +1,9 @@
+{
+  "task": "life-next-1226-delist",
+  "requests": [
+    { "key": "life.listing_board.delist", "zhTW": "下架", "screen": "life", "maxWidth": 4, "note": "Market board: button to withdraw the player's own unsold listing." },
+    { "key": "life.listing_board.delist_confirm", "zhTW": "再按一次下架，退回 {0} 件", "screen": "life", "maxWidth": 16, "note": "Second-tap confirm. {0} is a number." },
+    { "key": "life.listing_board.delisted", "zhTW": "已下架，退回 {0} 件", "screen": "life", "maxWidth": 14, "note": "{0} is a number." },
+    { "key": "life.listing_board.delist_fail", "zhTW": "下架失敗", "screen": "life", "maxWidth": 8, "note": "Withdraw failed." }
+  ]
+}

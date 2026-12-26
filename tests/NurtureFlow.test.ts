@@ -6,6 +6,7 @@
  *
  * Unity 對照：EditMode Test 測 Presenter，不實例化 Scene。
  */
+import { guestScholarMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
 import { TestSuite, assert } from './TestRunner';
 import { FlowView, NurtureFlowController, type NurtureFlowDeps } from '../assets/scripts/ui/core/NurtureFlowController';
 import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -41,7 +42,7 @@ function seeded(seed: number): () => number {
 
 function child(id: string, extra: Partial<UnveilingGeneral> = {}): UnveilingGeneral {
     return {
-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'], genes: [], ...extra,
     } as UnveilingGeneral;
@@ -513,16 +514,20 @@ export function createNurtureFlowSuite(): TestSuite {
         }
     });
 
-    suite.test('入學至少帶 1 位教官：沒有教官卡時入學鈕停用、硬按也不入學（PROG-2-1134）', async () => {
+    suite.test('入學至少帶 1 位教官：沒有教官卡時由客卿名儒備援，入學鈕亮、按了就入學', async () => {
         const rig = makeRig([unveiled('alpha')], { mode: GameTimeMode.Nurture, cards: [] });
         await rig.flow.chooseFate('accept');
         await rig.flow.loadDeck();
         const view = rig.flow.getView();
-        assert.isFalse(view.enabled.btnStartNurture);
-        assert.isTrue(view.texts.startHint.includes('至少需帶 1 位教官'));
+        assert.isTrue(view.enabled.btnStartNurture);
+        assert.isTrue(view.texts.deckHint.includes('客卿名儒'));
+        rig.flow.cycleDeckSlot(0);
+        assert.isFalse(rig.flow.getView().enabled.btnStartNurture, '編成清空時鈕仍停用');
+        assert.isTrue(rig.flow.getView().texts.startHint.includes('至少需帶 1 位教官'));
         await rig.flow.startNurture();
-        assert.isTrue(rig.nurture.getSession('alpha') === null);
-        assert.isTrue(rig.flow.getView().texts.flowNotice!.includes('至少需帶 1 位教官'));
+        const session = rig.nurture.getSession('alpha')!;
+        assert.equals(1, session.mentors.length);
+        assert.equals(guestScholarMentorCard('alpha').uid, session.mentors[0].id);
     });
 
     suite.test('好友借用在入學前選（§L-2，PROG-2-1138）：借用教官佔第 6 槽，入學成功後才寫借用紀錄', async () => {
@@ -559,10 +564,12 @@ export function createNurtureFlowSuite(): TestSuite {
         rig.flow.setBorrowedMentor('f', card('zhao'));
         assert.isTrue(rig.flow.getView().enabled.btnStartNurture);
         rig.flow.setBorrowedMentor(null);
+        assert.isTrue(rig.flow.getView().enabled.btnStartNurture, '取消借用後仍有客卿');
+        rig.flow.cycleDeckSlot(0);
         assert.isFalse(rig.flow.getView().enabled.btnStartNurture);
         rig.flow.setBorrowedMentor('f', card('zhao'));
         await rig.flow.startNurture();
-        assert.equals(1, rig.nurture.getSession('alpha')!.mentors.length);
+        assert.equals(`${guestScholarMentorCard('alpha').uid},${card('zhao').uid}`, rig.nurture.getSession('alpha')!.mentors.map((m) => m.id).join(','));
         assert.isTrue(rig.flow.getView().texts.flowNotice!.includes('今日已借過'));
 
         const bare = makeRig([unveiled('beta')], { mode: GameTimeMode.Nurture });

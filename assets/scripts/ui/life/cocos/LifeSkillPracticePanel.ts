@@ -29,6 +29,7 @@ import { computePracticeExp, parseLifeSkillPracticeConfig, resolvePractice } fro
 import type { LifeSkillPracticeConfig, PracticeGameId, PracticeResult } from '../../../core/life/LifeSkillPracticeEngine';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import { endCardKeyOf, RESULT_LEFT_COL_WIDTH, RESULT_QUIP_BOX, toNextExpText } from '../../../core/life/skillplay/EndCard';
+import { isBrewBarred, mentionsBrew } from '../../../core/systems/AdultGate';
 import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
 import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
@@ -169,6 +170,8 @@ const { ccclass } = _decorator;
 export class LifeSkillPracticePanel extends Component {
     private t: Translate = (k) => k;
     private onClose: () => void = () => undefined;
+    /** 這次開啟有沒有真的練成一次（有入帳） */
+    private practiced = false;
     /** 練習的武將（場景裡點到的那位，PROG-2-10555）；結算與次數都記在他身上 */
     private generalId = '';
     /** 本次練習的生活技能 id（存檔與台詞檔的鍵） */
@@ -278,7 +281,7 @@ export class LifeSkillPracticePanel extends Component {
      * 開啟練習面板：掛在 parent 底下、覆蓋整個 parent；關閉即銷毀根節點。
      * opts.game 有值＝從場景熱區進來，直接開始該項練習；無值＝停在選項頁。
      */
-    public static open(parent: Node, t: Translate, onClose: () => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
+    public static open(parent: Node, t: Translate, onClose: (practiced: boolean) => void, opts: PracticeOpenOptions): LifeSkillPracticePanel {
         const root = newUiNode('LifeSkillPractice', parent);
         const pui = parent.getComponent(UITransform);
         const w = pui ? pui.width : 1280;
@@ -287,7 +290,7 @@ export class LifeSkillPracticePanel extends Component {
         // 根節點錨點為左下角；父節點錨點若在中心（場景慣例），需位移到覆蓋父節點，否則面板會錯位
         root.setPosition(-w * (pui ? pui.anchorX : 0), -h * (pui ? pui.anchorY : 0), 0);
         const panel = root.addComponent(LifeSkillPracticePanel);
-        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(); }, opts);
+        panel.init(t, () => { if (root.isValid) root.destroy(); onClose(panel.practiced); }, opts);
         return panel;
     }
 
@@ -634,7 +637,8 @@ export class LifeSkillPracticePanel extends Component {
         const playKey = findSkillPlay(this.skillKey) ? `life.play.${this.skillKey}.line.${kind === 'good' ? 'success' : kind === 'start' ? 'start' : 'fail'}` : '';
         const drawKey = playKey && outcome === 'draw' ? `life.play.${this.skillKey}.line.draw` : '';
         const drawText = drawKey ? this.t(drawKey) : '';
-        const playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
+        let playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
+        if (isBrewBarred(this.generalId, this.skillKey) && mentionsBrew(playText)) playText = '';
         const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
@@ -687,6 +691,7 @@ export class LifeSkillPracticePanel extends Component {
 
     /** 技能名稱：有該技能的四語系名稱就用；沒有（通用練習的缺名技能）退回通用標題。 */
     private skillTitle(skillId: string): string {
+        if (isBrewBarred(this.generalId, skillId)) return this.tf('life.skill.cooking_kitchen', '做菜');
         const k = `life.skill.${skillId}`;
         const name = this.t(k);
         const missing = !name || name === k || name.includes('undefined');
@@ -757,7 +762,7 @@ export class LifeSkillPracticePanel extends Component {
         this.playEntry = entry;
         this.lastPlayEntry = entry;
         this.playElapsed = 0;
-        this.titleLb.string = this.t(entry.def.nameKey);
+        this.titleLb.string = isBrewBarred(this.generalId, this.skillKey) ? this.skillTitle(this.skillKey) : this.t(entry.def.nameKey);
         this.hintLb.string = this.t(entry.def.hintKey);
         // 長句提示不常駐，改由「？」說明卡呈現
         this.hintLb.node.active = false;
@@ -809,12 +814,14 @@ export class LifeSkillPracticePanel extends Component {
     /** 升級或成品：走統一領獎畫面（只顯示，發放已在 settleWith 完成）；畫面開著時不再開第二個 */
     private showPracticeReward(out: ApplyPracticeWithGrant, r: PlayResult): void {
         if (this.rewardScreen) return;
-        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter) : null;
+        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter, this.generalId) : null;
         const goods = practiceRewardGoods({
             leveledUp: out.leveledUp,
             levelBefore: out.levelBefore,
             levelAfter: out.levelAfter,
-            skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
+            ...(isBrewBarred(this.generalId, this.skillKey)
+                ? { skillNameKey: 'life.skill.cooking_kitchen', skillNameZh: '做菜' }
+                : { skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '' }),
             // 顯示名以實際入庫的品項為準（item.grant 的 goodId）：鍵用品項 id 的道具名鍵，翻譯缺鍵時退回成品表中文名；查不到成品才退回作品名
             product: out.productGrant ? productRewardName(this.skillKey, out.productGrant.count, prod?.nameKey ?? '') : null,
         });
@@ -1011,6 +1018,7 @@ export class LifeSkillPracticePanel extends Component {
             return null;
         }
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
+        if (out.ok) this.practiced = true;
         // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
         if (out.ok) void grantPracticeProductViaApi(services().api, out.productGrant, skillId);
         const workNote = out.ok ? this.collectPlayWork(skillId, out.levelAfter) : '';
@@ -1049,7 +1057,7 @@ export class LifeSkillPracticePanel extends Component {
     private collectPlayWork(skillId: string, level: number): string {
         const r = this.lastPlayResult;
         if (!r) return '';
-        const prod = playWorkOutput(skillId, r, level);
+        const prod = playWorkOutput(skillId, r, level, this.generalId);
         if (!prod) return '';
         const session = services().session;
         const gt = session.gameTime;
@@ -1154,7 +1162,8 @@ export class LifeSkillPracticePanel extends Component {
 
     /** 結算頁底部列出該技能目前等級的高等級好處（未達門檻只顯示解鎖提示；skillId 空字串＝全清）。 */
     private showPerks(skillId: string, level: number): void {
-        const rows = skillId ? buildHighPerkRows(skillId, level) : [];
+        // 未成年做菜不顯示傳承因子（因子叫「豪飲」）
+        const rows = (skillId ? buildHighPerkRows(skillId, level) : []).filter((r) => !(r.kind === 'inherit' && isBrewBarred(this.generalId, skillId)));
         for (let i = 0; i < this.perkLbs.length; i++) {
             const r = rows[i];
             this.perkLbs[i].string = r ? this.t(r.key, ...r.argKeys.map((k) => this.t(k)), ...r.args) : '';

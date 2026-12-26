@@ -6,6 +6,7 @@
  * 純邏輯：實際讀檔／釋放由注入的 loader 負責。用法：先 ensure(kind) 預載，之後 pick(武將, kind, 友誼值, 上一句) 同步取句。
  */
 import type { LobbyLineLoader } from './LobbyLineService';
+import { isLineBlockedFor } from '../systems/AdultGate';
 
 export type AffinityStage = 'stranger' | 'acquaint' | 'friend' | 'close';
 export type AffinityStagedKind = 'greet' | 'request' | 'thanks';
@@ -111,7 +112,7 @@ export class AffinityLineService {
         }
         if (!Array.isArray(lines)) return null;
         const usable = lines
-            .map((text, index) => ({ text: typeof text === 'string' ? text.trim() : '', index }))
+            .map((text, index) => ({ text: typeof text === 'string' && !isLineBlockedFor(generalId, text) ? text.trim() : '', index }))
             .filter((line) => line.text.length > 0);
         if (usable.length === 0) return null;
         const idOf = (index: number) => `affinity:${kind}:${bucket}:${index}`;
@@ -121,6 +122,13 @@ export class AffinityLineService {
         const pool = candidates.length > 0 ? candidates : usable;
         const chosen = pool[Math.min(pool.length - 1, Math.floor(this._random() * pool.length))];
         return { text: chosen.text, lineId: idOf(chosen.index) };
+    }
+
+    /** 目前交情段的全部句子（未載入或沒有回空陣列） */
+    public linesOf(generalId: string, kind: AffinityStagedKind, friendship: number): string[] {
+        const data = this._slots.get(kind)?.data as AffinityStagedFile | undefined;
+        const lines = data?.[generalId]?.[affinityStageOf(friendship, this._deps.stages)];
+        return Array.isArray(lines) ? lines.filter((l) => typeof l === 'string').map((l) => l.trim()).filter((l) => l.length > 0) : [];
     }
 
     /** 離開大廳或換語系時釋放已載入的情境檔（release 與 load 成功次數一一對應）。 */

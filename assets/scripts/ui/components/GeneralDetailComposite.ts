@@ -5,6 +5,7 @@ import type { ChildPanelBase } from '../core/ChildPanelBase';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { services } from '../../core/managers/ServiceLoader';
+import { syncLineageCompareEntry } from '../coreux/LineageCompareEntry';
 import {
     buildGeneralDetailOverviewContentState,
     type GeneralDetailOverviewContentState,
@@ -154,7 +155,7 @@ export class GeneralDetailComposite extends CompositePanel {
         this._currentConfig = config;
 
         if (this._isDs3Active()) {
-            const overview = buildGeneralDetailOverviewContentState(config, services().session.inventoryViews, services().session.inventoryRecords, services().session.military.cityTroops, null, services().session.inventory, services().session.femaleSources[config.id] ?? null);
+            const overview = this._overviewOf(config);
             const entryTab = this._chrome.resolveEntryTab(config);
             await this._switchToDs3Tab(entryTab, overview);
             this._applyDs3PortraitChrome(overview);
@@ -170,7 +171,7 @@ export class GeneralDetailComposite extends CompositePanel {
         }
 
         this._chrome.resetBackground();
-        const overview = buildGeneralDetailOverviewContentState(config);
+        const overview = this._overviewOf(config);
         await this._chrome.loadBackground(overview.backgroundResource);
         const entryTab = this._chrome.resolveEntryTab(config);
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] resolved entry tab', {
@@ -217,11 +218,17 @@ export class GeneralDetailComposite extends CompositePanel {
         void services().ui.closeCurrentUI();
     }
 
+    /** 每條重畫路徑都要帶玩家庫存；少帶就會把裝備、傳家寶、虎符欄畫成空的（1226-f） */
+    private _overviewOf(config: GeneralConfig): ReturnType<typeof buildGeneralDetailOverviewContentState> {
+        const session = services().session;
+        return buildGeneralDetailOverviewContentState(config, session.inventoryViews, session.inventoryRecords, session.military.cityTroops, null, session.inventory, session.femaleSources[config.id] ?? null);
+    }
+
     public override applyContentState(state: Record<string, unknown>): void {
         const config = state.config as GeneralConfig | undefined;
         if (config) {
             this._currentConfig = config;
-            const overview = buildGeneralDetailOverviewContentState(config);
+            const overview = this._overviewOf(config);
             if (this._isDs3Active()) {
                 super.applyContentState({ config, overview });
                 return;
@@ -273,7 +280,7 @@ export class GeneralDetailComposite extends CompositePanel {
             const nodeName = DS3_TAB_BUTTON_NODE[tab];
             if (!nodeName) continue;
             this._bindOptionalClickByNodeName(nodeName, () => {
-                const overview = this._currentConfig ? buildGeneralDetailOverviewContentState(this._currentConfig) : null;
+                const overview = this._currentConfig ? this._overviewOf(this._currentConfig) : null;
                 void this._switchToDs3Tab(tab, overview);
             });
         }
@@ -285,6 +292,11 @@ export class GeneralDetailComposite extends CompositePanel {
         closeGeneralDetailPortraitScreen();
         if (this._isDs3Active()) await this._switchToDs3Tab(tab, null);
         else await this.switchTab(tab);
+    }
+
+    /** 從「更多」回新畫面時把舊畫面收回總覽，下次再進不會停在上次那一頁（例如命） */
+    public async resetLegacyTab(): Promise<void> {
+        if (this._isDs3Active() && this._activeTab !== 'Overview') await this._switchToDs3Tab('Overview', null);
     }
 
     /** 直屏新畫面的裝備頁：切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
@@ -311,7 +323,7 @@ export class GeneralDetailComposite extends CompositePanel {
             if (this._currentConfig) {
                 super.applyContentState({
                     config: this._currentConfig,
-                    overview: overview ?? buildGeneralDetailOverviewContentState(this._currentConfig),
+                    overview: overview ?? this._overviewOf(this._currentConfig),
                 });
             }
         } catch (error) {
@@ -323,6 +335,7 @@ export class GeneralDetailComposite extends CompositePanel {
         this._syncDs3TabVisualState();
         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
         syncGearPageSkin(this.node, tab);
+        this._syncLineageEntry();
         this.onDs3TabSwitched?.(tab);
     }
 
@@ -440,18 +453,24 @@ export class GeneralDetailComposite extends CompositePanel {
         });
     }
 
+    /** 血統分頁的「和爸媽比一比」 */
+    private _syncLineageEntry(): void {
+        syncLineageCompareEntry(this.node, this._activeTab === 'Bloodline', this._currentConfig, () => services().session.roster);
+    }
+
     private _applyCurrentData(): void {
         if (!this._currentConfig) {
             return;
         }
 
-        const overview = buildGeneralDetailOverviewContentState(this._currentConfig);
+        const overview = this._overviewOf(this._currentConfig);
         this._applyOverviewChrome(overview);
         super.applyContentState({
             config: this._currentConfig,
             overview,
         });
         this._syncSpiritFamilyShortcut();
+        this._syncLineageEntry();
     }
 
     /** DS3 左欄：立繪與立繪下方稱號隨武將更換（PROG-2-1687） */

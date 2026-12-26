@@ -14,6 +14,8 @@
  * Unity 對照：像 NurtureManager（單例 service），UI 只呼叫 Start / Train / Graduate，
  * 並從 session 讀取目前回合、精力與教官站位來更新畫面。
  */
+import { NEEDS_ACADEMY_FLAG } from '../systems/BattleRoster';
+import { academyEnrollRules } from '../systems/nurture/AcademyEnrollRules';
 import { performNurtureRite, ritesDue, type NurtureRiteResult } from '../systems/EnrollmentRites';
 import { performBloodlineResonance, type BloodlineResonanceResult } from '../systems/BloodlineResonance';
 import type { MentorCard } from '../models/MentorCard';
@@ -174,6 +176,16 @@ export interface NurtureTrainResult {
     boundaryViolations?: MentorBoundaryViolation[];
 }
 
+/**
+ * 培育畢業不等於可出戰，之後還要念學府。
+ * 這次之前就能出戰的不收回：舊存檔已畢業（重修）或投靠少年，沒有旗標就不補。
+ */
+function markNeedsAcademy<T extends GeneralConfig>(before: GeneralConfig & { youth?: unknown; graduationRating?: string }, after: T): T {
+    const flags = before.hiddenFlags ?? [];
+    if (!flags.includes(NEEDS_ACADEMY_FLAG) && (before.graduationRating || before.youth)) return after;
+    return { ...after, hiddenFlags: Array.from(new Set([...(after.hiddenFlags ?? []), NEEDS_ACADEMY_FLAG])) };
+}
+
 /** 戰法靈感觸發紀錄（給畫面與之後的戰法授予用） */
 export interface NurtureInspiration {
     mentorId: string;
@@ -301,9 +313,14 @@ export class NurtureService {
             // 投靠少年名將（PROG-2-9194）：不走抓周開獎與宿命，只看年滿可入學年齡
             if (!youthCanEnroll(child)) reasons.push('child-underage');
         } else {
-            if ((child.age ?? 0) < UNVEILING_AGE) reasons.push('child-underage');
-            if (!child.fate) reasons.push('not-unveiled');
-            else if (!child.fate.choice) reasons.push('fate-pending');
+            // 滿入學年齡（15）才能培育
+            if ((child.age ?? 0) < academyEnrollRules().minEnrollAge) reasons.push('child-underage');
+            // 開局少主沒有開獎（沒有 status），不要求宿命
+            const starterSeedling = child.status === undefined && !!child.hiddenFlags?.includes('seedling');
+            if (!starterSeedling) {
+                if (!child.fate) reasons.push('not-unveiled');
+                else if (!child.fate.choice) reasons.push('fate-pending');
+            }
         }
         if ((child as { graduationRating?: string }).graduationRating) reasons.push('already-graduated');
         if (this.getSession(childId)) reasons.push('already-nurturing');
@@ -511,7 +528,7 @@ export class NurtureService {
         const index = roster.findIndex((g) => g.id === childId);
         if (index < 0) throw new NurtureError(`名冊中找不到 ${childId}`);
         const result = graduateSession(session, roster[index], this._season());
-        result.general = this._promoteIfYouth(roster[index], result.general);
+        result.general = markNeedsAcademy(roster[index], this._promoteIfYouth(roster[index], result.general));
         const next = [...roster];
         next[index] = result.general;
         this._roster.replaceAll(next);
@@ -530,6 +547,7 @@ export class NurtureService {
         const child = roster.find((g) => g.id === childId);
         if (!child) throw new NurtureError(`名冊中找不到 ${childId}`);
         const result = graduateSession(session, child, this._season());
+        result.general = markNeedsAcademy(child, result.general);
         const books = this._state.reportBooks ?? {};
         const book = books[childId] ?? emptyReportCardBook<GraduationResult>();
         this._state.reportBooks = { ...books, [childId]: keepReportCard(book, result) };

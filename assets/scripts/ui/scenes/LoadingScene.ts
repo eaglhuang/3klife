@@ -26,13 +26,16 @@ import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
-import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
-import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
-import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, hasMirrorArt, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
-import { applyMirrorTransitionLayout, applyMirrorUnownedStyle } from '../core/UIBloodlineMirrorTransitionLayout';
-import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
+import { sceneLoadingProgressText } from '../core/UIBloodlineMirrorLoading';
+import { loadGachaLines } from '../core/GachaLines';
+import { LoadingHeroPage } from '../loading/LoadingHeroPage';
+import { loadingHasText, loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
+import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, type LoadingTipsContent } from '../../core/systems/LoadingTips';
+import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
+import { battleTr } from '../../core/managers/BattleTr';
+import { MirrorArtHold, mirrorHeroKind, planMirrorHeroRotation } from '../core/UIBloodlineMirrorHeroFeed';
+import { MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
-import { GeneralListComposite } from '../components/GeneralListComposite';
 import { EliteTroopCodexComposite } from '../components/EliteTroopCodexComposite';
 import { LobbyMissionDetailDialogComposite } from '../components/LobbyMissionDetailDialogComposite';
 import { LobbyScene } from './LobbyScene';
@@ -94,7 +97,7 @@ export class LoadingScene extends Component {
     @property({ tooltip: '背景圖的 resources 路徑（不含副檔名）' })
     public bgTexturePath: string = 'textures/bg_normal_day';
 
-    @property({ tooltip: '開發用：啟用後停留在 LoadingScene.scene，改為載入指定 screen-driven preview，不執行正常場景切換。' })
+    @property({ tooltip: 'Dev only: load a preview screen instead of switching scenes.' })
     public previewMode = false;
 
     @property({
@@ -107,9 +110,13 @@ export class LoadingScene extends Component {
     public previewVariant = '';
 
     private _bgNode: Node | null = null;
-    private _mirrorLoadingHost: UIScreenPreviewHost | null = null;
-    /** Entry currently shown on the mirror loading page, re-applied after a rotation or resize */
+    private _loadingPage: LoadingHeroPage | null = null;
+    private _loadingText: ((generalId: string) => LoadingHeroText) | null = null;
+    private _loadingRatio = 0;
+    /** Entry currently shown on the loading page */
     private _mirrorLoadingShown: { id: string; owned: boolean } | null = null;
+    private readonly _mirrorArtHold = new MirrorArtHold();
+    private _mirrorTick: (() => void) | null = null;
     private _loadingProgressText = '載入中…';
     private _bgSpriteFrame: SpriteFrame | null = null;
     private _previewHost: UIScreenPreviewHost | null = null;
@@ -119,7 +126,6 @@ export class LoadingScene extends Component {
     private _formalScreenId = '';
     private readonly _previewGachaService = new LocalGachaService();
     private _previewGachaFlowCoordinator: GachaFlowCoordinator | null = null;
-    private _previewGeneralListPanel: GeneralListComposite | null = null;
     private _generalsCatalog: GeneralConfig[] = [];
 
     private _setCaptureState(status: 'loading' | 'ready' | 'error', screenId: string, error?: unknown): void {
@@ -134,7 +140,7 @@ export class LoadingScene extends Component {
         try {
             sys.localStorage.setItem('UI_CAPTURE_STATE', JSON.stringify(globalScope.__UI_CAPTURE_STATE__));
         } catch {
-            // localStorage 在部分環境可能不可用，不影響主流程
+            // localStorage may be unavailable.
         }
 
         if (status === 'ready' && this.previewMode) {
@@ -307,7 +313,7 @@ export class LoadingScene extends Component {
     private _resolvePreviewScreenId(): string {
         switch (this.previewTarget) {
         case LoadingPreviewTarget.LobbyMain:
-            return 'lobby-main-screen';
+            return 'lobby-hall-screen';
         case LoadingPreviewTarget.ShopMain:
             return 'shop-main-screen';
         case LoadingPreviewTarget.Gacha:
@@ -349,7 +355,7 @@ export class LoadingScene extends Component {
             return 'rival-diplomacy-screen';
         case LoadingPreviewTarget.Disabled:
         default:
-            return 'lobby-main-screen';
+            return 'lobby-hall-screen';
         }
     }
 
@@ -563,7 +569,8 @@ export class LoadingScene extends Component {
     }
 
     onDestroy() {
-        this._detachMirrorLoadingResize();
+        // Release if destroyed before loadScene (safe to repeat).
+        this._releaseMirrorArt();
         if (typeof window !== 'undefined' && this._previewViewportFitTimer !== null) {
             window.clearInterval(this._previewViewportFitTimer);
             this._previewViewportFitTimer = null;
@@ -635,7 +642,7 @@ export class LoadingScene extends Component {
         }
 
         if (this._formalScreenId) {
-            // Plan 4 formal gate 必須直掛本輪 screenId，避免走舊產品 route 造成錯畫面比對。
+            // Plan 4 formal gate: mount this screenId directly.
             const screenId = this._formalScreenId;
             this._setCaptureState('loading', screenId);
             try {
@@ -656,7 +663,7 @@ export class LoadingScene extends Component {
             switch (this.previewTarget) {
             case LoadingPreviewTarget.LobbyMain:
                 await this._previewLobbyMain();
-                this._setCaptureState('ready', 'lobby-main-screen');
+                this._setCaptureState('ready', 'lobby-hall-screen');
                 return;
             case LoadingPreviewTarget.ShopMain:
                 await this._previewShopMain();
@@ -731,9 +738,9 @@ export class LoadingScene extends Component {
                 return;
             case LoadingPreviewTarget.Disabled:
             default:
-                UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] previewMode=true 但 previewTarget 未指定，預設載入 lobby-main-screen');
+                UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] previewMode=true 但 previewTarget 未指定，預設載入 lobby-hall-screen');
                 await this._previewLobbyMain();
-                this._setCaptureState('ready', 'lobby-main-screen');
+                this._setCaptureState('ready', 'lobby-hall-screen');
                 return;
             }
         } catch (error) {
@@ -743,72 +750,8 @@ export class LoadingScene extends Component {
     }
 
     private async _previewLobbyMain(): Promise<void> {
-        UCUFLogger.info(LogCategory.LIFECYCLE, '[LoadingScene] Preview target -> lobby-main-screen');
-        await this._previewHost?.showScreen('lobby-main-screen');
-
-        const binder = this._previewHost?.binder;
-        const gachaButton = binder?.getButton('btnGacha');
-        if (!gachaButton) {
-            throw new Error('[LoadingScene] lobby-main-screen is missing btnGacha binding');
-        }
-
-        gachaButton.node.off(Button.EventType.CLICK, this._onPreviewLobbyGachaClick, this);
-        gachaButton.node.on(Button.EventType.CLICK, this._onPreviewLobbyGachaClick, this);
-
-        // Generals button: show the player roster stored in PlayerRosterService.
-        const generalsButton = binder?.getButton('btnGenerals');
-        if (generalsButton) {
-            generalsButton.node.off(Button.EventType.CLICK, this._onPreviewLobbyGeneralsClick, this);
-            generalsButton.node.on(Button.EventType.CLICK, this._onPreviewLobbyGeneralsClick, this);
-        }
-    }
-
-    private _onPreviewLobbyGeneralsClick(): void {
-        void this._showPreviewGeneralList();
-    }
-
-    private async _showPreviewGeneralList(): Promise<void> {
-        // Prefer the player roster; fall back to the full generals catalog when empty.
-        let roster = PlayerRosterService.getAll();
-        if (roster.length === 0) {
-            if (this._generalsCatalog.length === 0) {
-                try {
-                    const data = await services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['GeneralListPreview'] });
-                    this._generalsCatalog = Array.isArray(data) ? data : ((data as any)?.data ?? []);
-                } catch (err) {
-                    UCUFLogger.warn(LogCategory.DATA, '[LoadingScene] Failed to load generals catalog', err);
-                }
-            }
-            roster = this._generalsCatalog;
-        }
-
-        // Lazily create the GeneralListComposite panel.
-        if (!this._previewGeneralListPanel || !this._previewGeneralListPanel.node.isValid) {
-            const root = this._resolveRootNode();
-            const listNode = new Node('GeneralListPanel');
-            listNode.layer = root.layer;
-            root.addChild(listNode);
-
-            const tf = listNode.addComponent(UITransform);
-            tf.setContentSize(1920, 1080);
-            const w = listNode.addComponent(Widget);
-            w.isAlignTop = w.isAlignBottom = w.isAlignLeft = w.isAlignRight = true;
-            w.top = w.bottom = w.left = w.right = 0;
-
-            this._previewGeneralListPanel = listNode.addComponent(GeneralListComposite);
-            this._previewGeneralListPanel.onRequestClose = () => {
-                this._previewGeneralListPanel?.node && (this._previewGeneralListPanel.node.active = false);
-            };
-        }
-
-        this._previewGeneralListPanel.node.active = true;
-        // roster already contains the player roster or the full catalog fallback; always show in all mode.
-        await this._previewGeneralListPanel.show(roster, 'all');
-        UCUFLogger.info(LogCategory.DATA, `[LoadingScene] General list shown with ${roster.length} entries`);
-    }
-
-    private _onPreviewLobbyGachaClick(): void {
-        void this._previewGacha();
+        UCUFLogger.info(LogCategory.LIFECYCLE, '[LoadingScene] Preview target -> lobby-hall-screen');
+        await this._previewHost?.showScreen('lobby-hall-screen');
     }
 
     private async _previewShopMain(): Promise<void> {
@@ -1562,7 +1505,7 @@ export class LoadingScene extends Component {
 
     private _assertGeneralDetailOverviewVisualReady(detailPanel: GeneralDetailComposite): void {
         // DS3 cutover (2026-04-28)：DS3 layout 沒有 GeneralDetailRoot 等 unified-only 節點，
-        // 偵測到 DS3 layout 已掛載即視為「ready」（chrome wiring 仍待 ChildPanel 補齊）。
+        // DS3 layout mounted counts as ready.
         const ds3Root = detailPanel.node.getChildByName('CharacterDs3Main');
         if (ds3Root && ds3Root.activeInHierarchy) {
             return;
@@ -1788,89 +1731,86 @@ export class LoadingScene extends Component {
         });
     }
 
-    /** BML-05: bloodline mirror loading carousel; on failure keep the plain background. */
+    /** Loading page (1227-a); keeps the plain background on failure. */
     private async _mountBloodlineMirrorLoading(root: Node): Promise<void> {
-        let hostNode: Node | null = null;
         try {
-            hostNode = new Node('BloodlineMirrorLoadingHost');
-            hostNode.active = false;
-            hostNode.layer = root.layer;
-            root.addChild(hostNode);
-            hostNode.addComponent(UITransform).setContentSize(1920, 1080);
-            const widget = hostNode.addComponent(Widget);
-            widget.isAlignTop = widget.isAlignBottom = widget.isAlignLeft = widget.isAlignRight = true;
-            widget.top = widget.bottom = widget.left = widget.right = 0;
-
-            const host = hostNode.addComponent(UIScreenPreviewHost);
-            await host.showScreen(BLOODLINE_MIRROR_LOADING_SCREEN_ID);
-            if (!this.isValid || !host.binder) return;
-            startMirrorAmbientMotion(host);
-
-            const [content, all] = await Promise.all([
-                services().resource.loadJson<BloodlineMirrorStatesContent>(BLOODLINE_MIRROR_STATES_PATH, { tags: ['BloodlineMirrorLoading'] }),
-                services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['BloodlineMirrorLoading'] }),
+            const tags = { tags: ['BloodlineMirrorLoading'] };
+            const [all, lines, tips] = await Promise.all([
+                services().resource.loadJson<GeneralConfig[]>('data/generals', tags),
+                loadGachaLines(),
+                services().resource.loadJson<LoadingTipsContent>(BLOODLINE_MIRROR_LOADING_TIPS_PATH, tags).catch((): null => null),
             ]);
-            const withArt = (general: { id: string }): boolean => hasMirrorArt(general.id);
-            const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll().filter(withArt), (all ?? []).filter(withArt));
-            const carousel = await MirrorLoadingCarousel.create(() => host.binder, content, entries);
-            const first = carousel.next();
-            if (!this.isValid || !first) { hostNode.destroy(); return; }
-            this._mirrorLoadingHost = host;
-            this._mirrorLoadingShown = first;
-            this._refreshSceneLoadingProgress();
-            hostNode.active = true;
-            // rotation rebuilds the screen (new nodes, default state): re-apply everything on the new binder
-            host.onOrientationRebuilt = () => {
-                carousel.refresh();
-                this._refreshSceneLoadingProgress();
-                this._onMirrorLoadingResize();
+            const entries = planMirrorHeroRotation(PlayerRosterService.getAll(), all ?? []);
+            if (!this.isValid || !entries.length) return;
+            const page = new LoadingHeroPage(root, (path) => this._mirrorArtHold.load(path));
+            this._loadingPage = page;
+            this._loadingText = (id) => {
+                const general = (all ?? []).find((g) => g.id === id) ?? { id };
+                const text = loadingHeroText(general, lines);
+                const local = loadingHasText(services().i18n.currentLocale) ? text : { ...text, title: '', quote: '' };
+                return { ...local, name: battleGeneralDisplayName(id, text.name, battleTr) };
             };
-            view.on('canvas-resize', this._onMirrorLoadingResize, this);
-            // the page shows its own progress text; keep the shared web overlay as a corner bar
+            let index = 0;
+            const at = (i: number) => entries[i % entries.length];
+            this._mirrorLoadingShown = at(0);
+            page.setHint(loadingHasText(services().i18n.currentLocale) ? pickLoadingHint(tips) : '');
+            const prepare = (i: number): void => page.prepare(at(i).id, mirrorHeroKind(at(i).id) ?? 'avatar');
+            // Late art for the current general: swap in, then load the next.
+            page.onReady = (id) => {
+                if (id !== this._mirrorLoadingShown?.id || !page.commit(id)) return;
+                if (entries.length > 1) prepare(index + 1);
+            };
+            this._paintMirrorHero();
+            prepare(0);
+            this._refreshSceneLoadingProgress();
+            // the page shows its own progress; keep the shared web overlay as a corner bar
             SceneLoadProgress.minimize();
-            // layout and art (non-blocking) on the current binder
-            this._onMirrorLoadingResize();
-            host.schedule(() => {
-                const entry = carousel.next();
-                if (entry) {
-                    this._mirrorLoadingShown = entry;
-                    const binder = host.binder;
-                    if (binder) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
-                }
-                this._refreshSceneLoadingProgress();
-            }, MIRROR_LOADING_ROTATION.intervalSec);
+            this._mirrorTick = () => {
+                if (entries.length < 2) return;
+                // Swap only once the next art has arrived.
+                const upcoming = at(index + 1);
+                if (!page.commit(upcoming.id)) { prepare(index + 1); return; }
+                index += 1;
+                this._mirrorLoadingShown = upcoming;
+                this._paintMirrorHero();
+                prepare(index + 1);
+            };
+            this.schedule(this._mirrorTick, MIRROR_LOADING_ROTATION.intervalSec);
         } catch (error) {
-            hostNode?.destroy();
-            UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] bloodline mirror loading mount failed', error);
+            UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] loading hero page mount failed', error);
         }
     }
 
-    /** Rotation or orientation change: re-fit the page layout, background and hero; no-op once the page is gone */
-    private _onMirrorLoadingResize = (): void => {
-        const binder = this._mirrorLoadingHost?.binder;
-        if (!binder || !this.isValid) return;
-        applyMirrorTransitionLayout(binder);
-        void applyMirrorLoadingBackground(binder);
+    /** Text for the current general. */
+    private _paintMirrorHero(): void {
         const shown = this._mirrorLoadingShown;
-        if (shown) void applyMirrorLoadingPortrait(binder, shown.id, shown.owned);
-    };
+        if (!shown || !this._loadingText || !this.isValid) return;
+        this._loadingPage?.show(this._loadingText(shown.id));
+    }
 
-    private _detachMirrorLoadingResize(): void {
-        view.off('canvas-resize', this._onMirrorLoadingResize, this);
-        if (this._mirrorLoadingHost) this._mirrorLoadingHost.onOrientationRebuilt = null;
+    /** Detach from the view, then release the art. */
+    private _releaseMirrorArt(): void {
+        // Stop the carousel, or it borrows the art again.
+        if (this._mirrorTick) this.unschedule(this._mirrorTick);
+        this._loadingPage?.release();
+        this._mirrorArtHold.release();
+        services().resource.releaseByTag('BloodlineMirrorLoading');
+    }
+
+    /** Art was released but the scene stayed: borrow it again. */
+    private _restoreMirrorArt(): void {
+        const shown = this._mirrorLoadingShown;
+        if (!this._loadingPage || !shown || !this.isValid) return;
+        this._loadingPage.listen();
+        if (this._mirrorTick) this.schedule(this._mirrorTick, MIRROR_LOADING_ROTATION.intervalSec);
+        this._loadingPage.prepare(shown.id, mirrorHeroKind(shown.id) ?? 'avatar');
+        this._paintMirrorHero();
     }
 
     private _refreshSceneLoadingProgress(): void {
-        const binder = this._mirrorLoadingHost?.binder;
-        binder?.setTexts({ ProgressLabel: this._loadingProgressText });
-        if (binder) applyMirrorUnownedStyle(binder);
-        // 載入只顯示真進度，隱藏展示佔位。
-        // keep PublicHero (portrait) visible; hide veil and state icon
-        binder?.setActives({ PrimaryActionButton: false, SpiritHero: false,
-            SigilField: false, MirrorGate: false, VesselCore: false, CrestBadge: false,
-            StoryStrip: false, StoryRail: false, UnownedVeil: false, StateBadgeIcon: false });
+        this._loadingPage?.setProgress(this._loadingProgressText, this._loadingRatio);
         const hint = this._resolveRootNode().getChildByName('LoadingHintLabel')?.getComponent(Label);
-        if (hint) hint.string = this._loadingProgressText;
+        if (hint) hint.string = this._loadingPage ? '' : this._loadingProgressText;
     }
 
     private async _startTransition() {
@@ -1891,6 +1831,7 @@ export class LoadingScene extends Component {
         director.preloadScene(target.name, (completedCount, totalCount) => {
             SceneLoadProgress.report(completedCount, totalCount);
             this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount);
+            this._loadingRatio = totalCount > 0 ? completedCount / totalCount : 0;
             this._refreshSceneLoadingProgress();
         }, async (error) => {
             if (error) {
@@ -1915,14 +1856,14 @@ export class LoadingScene extends Component {
                 this._bgSpriteFrame = null;
             }
             // release mirror loading art (sync, before loadScene)
-            this._detachMirrorLoadingResize();
-            releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder);
+            this._releaseMirrorArt();
 
             // No await allowed between decRef and loadScene.
             director.loadScene(target.name, (error: Error | null) => {
                 if (!error) return;
                 SceneLoadProgress.fail();
                 // loadScene failed: bg already released, reload it so the screen is not blank.
+                this._restoreMirrorArt();
                 if (this.isValid) this._loadBackground();
             });
         });

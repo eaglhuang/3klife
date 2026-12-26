@@ -61,6 +61,8 @@ export interface LobbyOpeningPanelPorts {
     showToast?: (message: string) => void;
     /** 開場信件的標題與本文（已查好 i18n 的字串） */
     openingLetterText?: () => { title: string; body: string; button?: string };
+    /** 開場信整頁（字級固定、可捲）；沒給就用版型面板 */
+    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => { front(): void; destroy(): void };
     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
     onOverlayChanged?: () => void;
     warn: (message: string, error?: unknown) => void;
@@ -74,6 +76,7 @@ export class LobbyOpeningPanels {
     private _onboarding: OnboardingFlowController | null = null;
     private _onboardingHost: LobbyOpeningPanelHost | null = null;
     private _openingLetterHost: LobbyOpeningPanelHost | null = null;
+    private _letterPage: { front(): void; destroy(): void } | null = null;
     private _destiny: DestinyOpeningController | null = null;
     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
     private _destinyNode: Node | null = null;
@@ -174,18 +177,24 @@ export class LobbyOpeningPanels {
         const show = ready && shouldShowOpeningLetter(this._ports.session().openingLetter);
         host.node.active = show;
         this._ports.onOverlayChanged?.();
-        if (!show) return;
+        if (!show) { this._closeLetterPage(); return; }
         this._ports.bringToFront(host.node);
         if (host.binder) {
             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
             // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
             host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
         }
+        if (this._letterPage) this._letterPage.front();
+        else if (this._ports.openingLetterPage) {
+            const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
+            this._letterPage = this._ports.openingLetterPage(host.node, text, () => { void this.closeOpeningLetter(); });
+        }
     }
 
     public async closeOpeningLetter(): Promise<void> {
         const host = this._openingLetterHost;
         if (host) host.node.active = false;
+        this._closeLetterPage();
         try {
             await this._ports.session().markOpeningLetterSeen();
         } catch (error) {
@@ -195,6 +204,11 @@ export class LobbyOpeningPanels {
         this._afterLetter = null;
         this._ports.onOverlayChanged?.();
         next?.();
+    }
+
+    private _closeLetterPage(): void {
+        this._letterPage?.destroy();
+        this._letterPage = null;
     }
 
     public async mountDestiny(): Promise<void> {

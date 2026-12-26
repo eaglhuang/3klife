@@ -232,7 +232,8 @@ export function createMissionCoreLogicSuite(): TestSuite {
         const vol = computeFitness({ def: beacon, branch: null, general: mkGeneral({ volunteer: true }), intel: 50 }).rate;
         assert.isTrue(strong > none);
         assert.isTrue(tagged > none);
-        assert.equals(1, vol);
+        assert.equals(DEFAULT_MISSION_BALANCE.fitness.finalMaxVolunteer, vol); // 上限 0.95（總PM 裁定）
+        assert.isTrue(vol > none);
         const weak = computeFitness({ def: beacon, branch: null, general: mkGeneral({ power: 1, stats: { lea: 1, int: 1 } }), intel: 0 }).rate;
         assert.equals(DEFAULT_MISSION_BALANCE.fitness.finalMin, weak);
     });

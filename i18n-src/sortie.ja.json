@@ -180,5 +180,10 @@
   "sortie.deck.troop.shield": "盾",
   "sortie.deck.troop.archer": "弓",
   "sortie.match.intercept": "槍兵は騎兵を止められる",
-  "sortie.deck.troop.navy": "水"
+  "sortie.deck.troop.navy": "水",
+  "battle.explain.power.crit_hits": "{0}本の矢が全て会心",
+  "battle.explain.power.free_tactic": "戦法を追加で{0}回",
+  "battle.explain.power.volley": "追加の一斉射",
+  "battle.explain.power.heal_each": "毎ターン{0}%回復",
+  "battle.explain.power.lure": "{0}%で寝返り"
 }

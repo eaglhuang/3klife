@@ -64,6 +64,8 @@ export interface CandidateView {
     name: string;
     block: MissionBlock[];
     blockText: string;
+    /** 不可派原因的補充（例：何時有空） */
+    blockNote?: string;
     rate: Revealable;
     volunteer: boolean;
     /** 來自武將記憶的提示，例「曾三度勝任巡防」；記憶未接上時為空字串 */
@@ -130,6 +132,8 @@ export interface IMissionService {
     getBoard(q?: BoardQuery): MissionResult<MissionBoardView>;
     /** generalId：預覽用執行者（成功率依該武將算）；不給時用目前最適合的可派武將，沒有可派者用中性預估 */
     getDetail(missionId: string, opts?: { generalId?: string }): MissionResult<MissionDetailView>;
+    /** 本季自告奮勇名單：任務 id → 武將 id */
+    getVolunteers(): Record<string, string>;
     getCandidates(missionId: string): MissionResult<CandidateView[]>;
     getHistory(q?: { limit?: number }): MissionResult<MissionRecordView[]>;
 

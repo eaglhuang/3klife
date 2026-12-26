@@ -340,6 +340,8 @@ export interface SkinSpriteSlot {
     kind: 'sprite-frame';
     /** Bundle 內的 SpriteFrame 路徑 */
     path: string;
+    /** 有縮小版就讀縮小版（liteArtPath），沒有或讀不到退回 path */
+    preferLite?: boolean;
     /** 圖片模式 */
     spriteType: 'simple' | 'sliced' | 'tiled';
     /** 九宮格邊距 [上, 右, 下, 左]（像素，必須為整數） */

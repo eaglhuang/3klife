@@ -4,8 +4,8 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { captiveCandidateIds, captureFirstAvailable } from '../assets/scripts/core/systems/EncounterCaptive';
-import { pendingPrisonerBadgeView } from '../assets/scripts/ui/core/PendingPrisonerBadge';
+import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../assets/scripts/core/systems/EncounterCaptive';
+import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -36,6 +36,42 @@ async function captureFor(session: GameSession, ids: string[]) {
 export function createEncounterCaptiveSuite(): TestSuite {
     const suite = new TestSuite('EncounterCaptive');
     const hulao = byId('encounter-001');
+
+    suite.test('俘虜開關：資料檔只開大地圖戰役，讀不到時用同值預設', () => {
+        const raw = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/capture-rules.json'), 'utf8'));
+        assert.equals(JSON.stringify(DEFAULT_CAPTURE_RULES), JSON.stringify(parseCaptureRules(raw)));
+        assert.equals('worldCampaign', Object.entries(parseCaptureRules(null)).filter(([, on]) => on).map(([k]) => k).join(','));
+        assert.isTrue(parseCaptureRules({ enemyGeneralCapture: { field: true } }).field, '改資料就能開');
+        assert.equals('field', captureBattleKindOf(undefined, false));
+        assert.equals('siege', captureBattleKindOf({ battleKind: 'siege' }, false));
+        assert.equals('defense', captureBattleKindOf({ battleKind: 'defense' }, false));
+        assert.equals('extreme', captureBattleKindOf({ battleKind: 'siege' }, true));
+        assert.equals('worldCampaign', captureBattleKindOf({ battleKind: 'siege', worldCampaign: true }, false));
+    });
+
+    suite.test('戰後抓敵將照開關：關著不進大牢，打開才抓', async () => {
+        const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
+        const run = async (field: boolean): Promise<string[]> => {
+            const captured: string[] = [];
+            const original = ServiceLoader.getInstance;
+            ServiceLoader.getInstance = (() => ({
+                resource: { loadJson: async (path: string) => path === 'data/capture-rules'
+                    ? { enemyGeneralCapture: { field } }
+                    : path === 'data/encounters' ? { encounters: [{ id: 'e1', battleKind: 'field', enemyGeneralId: 'lu-bu' }] }
+                        : generals },
+                session: { capturePrisoner: async (g: { id: string }) => { captured.push(g.id); return null; } },
+            })) as never;
+            try {
+                const bridge = Object.create(BattleUIBridge.prototype);
+                bridge.ctx = { eg: { id: 'lu-bu' }, encounterId: 'e1' };
+                bridge._captureEnemyGeneral();
+                await new Promise<void>((resolve) => setTimeout(resolve, 20));
+            } finally { ServiceLoader.getInstance = original; }
+            return captured;
+        };
+        assert.equals('', (await run(false)).join(','));
+        assert.equals('lu-bu', (await run(true)).join(','));
+    });
 
     suite.test('虎牢關：敵方大將仍是呂布，但俘虜名單首選張遼、呂布不在名單', () => {
         assert.equals('lu-bu', hulao.enemyGeneralId);
@@ -107,36 +143,10 @@ export function createEncounterCaptiveSuite(): TestSuite {
         restored.setSaveService(new PlayerSaveService(adapter));
         assert.isTrue(await restored.load());
         assert.equals(1, restored.prison.pending.length);
-        assert.isTrue(pendingPrisonerBadgeView({ pending: restored.prison.pending, onboardingDone: true, popupOpen: false }).visible);
+        assert.isTrue(restored.prison.pending.length > 0);
         await restored.resolvePrisoner('zhang-liao', 'release');
         assert.equals(0, restored.prison.pending.length);
-        assert.isFalse(pendingPrisonerBadgeView({ pending: restored.prison.pending, onboardingDone: true, popupOpen: false }).visible, '處理完縮圖消失');
-    });
-
-    suite.test('縮圖：單人只有紅點、多人加人數；教學中或處置窗開著不顯示', async () => {
-        const { session } = await newSession(['lead']);
-        await session.capturePrisoner(general('a'));
-        const one = pendingPrisonerBadgeView({ pending: session.prison.pending, onboardingDone: true, popupOpen: false });
-        assert.equals('●', one.dotText);
-        assert.equals('a', one.leadTargetId ?? '');
-        await session.capturePrisoner(general('b'));
-        const two = pendingPrisonerBadgeView({ pending: session.prison.pending, onboardingDone: true, popupOpen: false });
-        assert.equals('●2', two.dotText);
-        assert.isFalse(pendingPrisonerBadgeView({ pending: session.prison.pending, onboardingDone: false, popupOpen: false }).visible, '教學中不蓋');
-        assert.isFalse(pendingPrisonerBadgeView({ pending: session.prison.pending, onboardingDone: true, popupOpen: true }).visible);
-        assert.isFalse(pendingPrisonerBadgeView({ pending: [], onboardingDone: true, popupOpen: false }).visible);
-    });
-
-    suite.test('縮圖版面：橫直兩版都有 btnPendingPrisoner，點擊區 ≥ 44', () => {
-        for (const f of ['lobby-main-screen.layout.json', 'lobby-main-screen.layout.portrait.json']) {
-            const layout = JSON.parse(readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts', f), 'utf8'));
-            let found: { width: number; height: number; widget?: unknown } | null = null;
-            const walk = (n: any): void => { if (n.id === 'btnPendingPrisoner') found = n; for (const c of n.children ?? []) walk(c); };
-            walk(layout.root);
-            assert.isTrue(found !== null, `${f} 缺縮圖鈕`);
-            assert.isTrue((found as any).width >= 44 && (found as any).height >= 44);
-            assert.isTrue(Boolean((found as any).widget), '要用錨點');
-        }
+        assert.equals(0, restored.prison.pending.length, '處理完清空');
     });
 
     return suite;

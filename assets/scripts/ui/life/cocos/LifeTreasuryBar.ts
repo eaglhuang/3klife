@@ -1,16 +1,15 @@
 /**
- * LifeTreasuryBar — 生活圈右上角府庫條（精簡版）：黃金、銀兩兩個數字；有欠薪時在左側同一列補小紅點與季數。
+ * LifeTreasuryBar — 生活圈右上角府庫條（精簡版）：只顯示銀兩（1228-a：生活圈只看到一種錢）；有欠薪時在左側同一列補小紅點與季數。
  *
- * - 數值來源與大廳府庫條相同：黃金讀 session.treasuryGold，銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
+ * - 數值來源與大廳府庫條相同：銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
  * - 版面：LifeLayoutMetrics.treasuryBarLayout 純函式；位置貼在時段徽章（ResolvedLifeLayout.slotBadge）正下方、右緣對齊，不蓋徽章。
  * - 數字變動：每幀比對上一次的值；變動時短暫放大並變色（增＝綠黃、減＝紅），不影響其他邏輯。
  * - 只顯示，不算數。讀取設定失敗（season-payroll／payroll-status-ui）就不掛，不靜默補值。
- * - 文字全走 i18n（沿用既有鍵 UI_SHOP_TAB_GOLD、ui.resource.silver、ui.payroll.badge.owed）。
+ * - 文字全走 i18n（沿用既有鍵 ui.resource.silver、ui.payroll.badge.owed）。
  */
 import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import { type ArrearsBadgeView, parsePayrollStatusUiParams, rosterArrearsBadgeView, type PayrollStatusUiParams } from '../../../core/economy/PayrollStatusView';
 import { parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../../core/economy/SeasonPayrollRule';
-import { silverGoldHint } from '../../../shared/economy/CurrencyExchange';
 import { services } from '../../../core/managers/ServiceLoader';
 import {
     treasuryBarLayout, treasuryChangeKind, treasuryPulseScale, type Rect,
@@ -42,7 +41,6 @@ export class LifeTreasuryBar extends Component {
     private config: SeasonPayrollConfig | null = null;
     private params: PayrollStatusUiParams | null = null;
 
-    private prevGold: number | null = null;
     private prevSilver: number | null = null;
     private pulseElapsed = PULSE_SECONDS;
     private pulseColor = NORMAL_COLOR;
@@ -97,18 +95,12 @@ export class LifeTreasuryBar extends Component {
         this.applyLayout();
     }
 
-    private barText(gold: number | null, silver: number): string {
-        const t = (key: string): string => services().i18n.t(key);
-        // 銀兩夠換 1 黃金以上才補「約合」：比率讀 CurrencyExchange 生效設定（企劃可改），存檔不存比率
-        const hint = silverGoldHint(silver);
-        const approx = hint ? `（≈ ${t('UI_SHOP_TAB_GOLD')} ${String(hint.gold)}）` : '';
-        return `${t('UI_SHOP_TAB_GOLD')} ${gold === null ? '—' : String(gold)}  ${t('ui.resource.silver')} ${String(silver)}${approx}`;
+    private barText(silver: number): string {
+        return `${services().i18n.t('ui.resource.silver')} ${String(silver)}`;
     }
 
-    private readValues(): { gold: number | null; silver: number } {
-        const session = services().session;
-        // 府庫未建（null）時回退到大廳同一來源：gacha 錢包黃金（LobbyScene 頂列 wallet.gold）
-        return { gold: session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0, silver: session.silverLedger.silverBalance() };
+    private readValues(): { silver: number } {
+        return { silver: services().session.silverLedger.silverBalance() };
     }
 
     /** 欠薪文字（沒有欠薪回傳 null）：沿用既有鍵 ui.payroll.badge.owed */
@@ -120,8 +112,8 @@ export class LifeTreasuryBar extends Component {
     private applyLayout(): void {
         if (!this.frame || !this.barBox || !this.barLabel || !this.arrearsBox || !this.arrearsDot || !this.arrearsLabel) return;
         const { viewW, viewH, badge } = this.frame;
-        const { gold, silver } = this.readValues();
-        const text = this.barText(gold, silver);
+        const { silver } = this.readValues();
+        const text = this.barText(silver);
         const owed = this.owedText();
         const L = treasuryBarLayout(badge, viewW, viewH, text, owed);
         this.laidOutRects = { bar: L.bar, arrears: owed !== null ? L.arrears : null };
@@ -177,15 +169,12 @@ export class LifeTreasuryBar extends Component {
             this.arrearsTimer = 0;
             this.refreshArrears();
         }
-        const { gold, silver } = this.readValues();
-        const goldKind = treasuryChangeKind(this.prevGold, gold);
-        const silverKind = treasuryChangeKind(this.prevSilver, silver);
-        if (goldKind !== 'none' || silverKind !== 'none') {
-            const kind = goldKind !== 'none' ? goldKind : silverKind;
+        const { silver } = this.readValues();
+        const kind = treasuryChangeKind(this.prevSilver, silver);
+        if (kind !== 'none') {
             this.pulseColor = kind === 'up' ? UP_COLOR : DOWN_COLOR;
             this.pulseElapsed = 0;
         }
-        this.prevGold = gold;
         this.prevSilver = silver;
 
         if (this.pulseElapsed < PULSE_SECONDS) {
@@ -198,7 +187,7 @@ export class LifeTreasuryBar extends Component {
             this.barLabel.color = NORMAL_COLOR;
         }
 
-        const text = this.barText(gold, silver);
+        const text = this.barText(silver);
         if (text !== this.laidOutText || this.owedText() !== this.laidOutOwed) this.applyLayout();
     }
 

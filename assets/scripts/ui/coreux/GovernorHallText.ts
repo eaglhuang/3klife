@@ -31,6 +31,8 @@ export const GOVERNOR_HALL_TEXT = {
     'ui.governor.ux.slots': '內政一次能做',
     'ui.governor.ux.slots_value': '{0} 件',
     'ui.governor.ux.population_cap': '人口最多',
+    'ui.governor.ux.troops_cap_gain': '兵源上限 +{0}',
+    'ui.governor.ux.troops_cap': '兵源上限',
     'ui.governor.ux.to': '變成',
     'ui.governor.ux.when': '這一季過完才會升級。',
     'ui.governor.ux.cost': '黃金 {0}、糧草 {1}',

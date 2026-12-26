@@ -77,9 +77,9 @@ export function createAcademyNewConfigContractSuite(): TestSuite {
         assert.isTrue(noteOf(opportunitySkill).includes(PM_NOTE_MARK), '_note 必須含「PM 暫定 12/07」');
     });
 
-    suite.test('academy-skill-points.json：cumulativeStepPct 與 perSeasonSpendCap 為正數', () => {
+    suite.test('academy-skill-points.json：cumulativeStepPct 為正數，且沒有每季花費上限', () => {
         assert.isTrue(isPositiveNumber(skillPoints.cumulativeStepPct), 'cumulativeStepPct 必須為正數');
-        assert.isTrue(isPositiveNumber(skillPoints.perSeasonSpendCap), 'perSeasonSpendCap 必須為正數');
+        assert.isFalse('perSeasonSpendCap' in skillPoints, '使用者裁定不設兌換上限');
     });
 
     suite.test('四個設定檔的 _note 都不是空字串', () => {

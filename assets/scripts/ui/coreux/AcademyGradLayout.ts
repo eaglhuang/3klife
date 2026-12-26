@@ -2,8 +2,7 @@
 /**
  * AcademyGradLayout — 學府「畢業成績」與「支援卡編組」兩頁的畫面清單（純 TS，不依賴 cc）。
  *
- * 畢業成績：一張羊皮紙式結業卡。上方是武將立繪與紅色印章式評級（B），中段評級分與五維條，
- * 下段「戰法」與「傳承因子」兩排小格，底部「收下」鈕。直屏三塊排滿，不留空白。
+ * 畢業成績：直拿走 AcademyGradMobileLayout、橫拿走 AcademyGradWideLayout。
  * 支援卡編組：六個師門席位（3×2）＋右側（橫）或下方（直）候選支援卡清單，底部「確定編組」。
  * 文字由呼叫端組好，本檔只排版。
  *
@@ -11,6 +10,7 @@
  */
 import { uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 import { academyGradMobileScreen } from './AcademyGradMobileLayout';
+import { academyGradWideScreen } from './AcademyGradWideLayout';
 import { academySupportMobileScreen } from './AcademySupportMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
@@ -108,13 +108,8 @@ const GAP_L = 14;
 const GAP_P = 8;
 
 export function academyGradScreen(width: number, height: number, view: AcademyGradView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
-    const f = uxFrame(width, height, insets);
-    // 直式且總旗標開：走手機版面（AcademyGradMobileLayout）；原直式版面保留給旗標關閉時
-    if (f.portrait && ACADEMY_MOBILE_UI_ON) return academyGradMobileScreen(width, height, view, insets);
-    const out: UxItem[] = uxBackdrop(f, ACADEMY_GRAD_BG, 0.42);
-    if (f.portrait) gradPortrait(f, view, out);
-    else gradLandscape(f, view, out);
-    return { frame: f, items: out };
+    // 直、橫各一套藍白風版面（高大於寬＝直拿）
+    return height > width ? academyGradMobileScreen(width, height, view, insets) : academyGradWideScreen(width, height, view, insets);
 }
 
 export function academySupportScreen(width: number, height: number, view: AcademySupportView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
@@ -125,105 +120,6 @@ export function academySupportScreen(width: number, height: number, view: Academ
     if (f.portrait) supportPortrait(f, view, out);
     else supportLandscape(f, view, out);
     return { frame: f, items: out };
-}
-
-// ── 06 畢業成績 ───────────────────────────────────────────
-
-function gradLandscape(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
-    const { x, y, w, h } = f.safe;
-    const cardW = Math.round(w * 0.36);
-    out.push({ k: 'box', style: 'paper', x, y, w: cardW, h });
-    out.push({ k: 'text', text: v.title, size: 30, color: 'ink', bold: true, x: x + 20, y: y + 14, w: cardW - 40, h: 40 });
-    out.push({ k: 'text', text: v.subtitle, size: 20, color: 'ink', x: x + 20, y: y + 52, w: cardW - 40, h: 28 });
-    out.push({ k: 'image', path: '', bright: 1, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55, portrait: { id: v.heroId, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55 } });
-    out.push({ k: 'text', text: v.grade, size: 120, color: 'red', bold: true, align: 'center', x: x + cardW - 160, y: y + 70, w: 140, h: 150 });
-    out.push({ k: 'text', text: v.heroName, size: 28, color: 'ink', bold: true, x: x + 20, y: y + 90 + h * 0.55 + 6, w: cardW - 40, h: 36 });
-    out.push({ k: 'text', text: v.scoreLabel, size: 22, color: 'ink', x: x + 20, y: y + 90 + h * 0.55 + 44, w: cardW - 40, h: 30 });
-    const rx = x + cardW + GAP_L;
-    const rw = w - cardW - GAP_L;
-    const statH = Math.round(h * 0.42);
-    out.push({ k: 'box', style: 'panel', x: rx, y, w: rw, h: statH });
-    const rowH = Math.floor((statH - 24) / v.stats.length);
-    v.stats.forEach((s, i) => {
-        const sy = y + 12 + i * rowH;
-        out.push({ k: 'text', text: s.label, size: 26, color: 'cream', x: rx + 24, y: sy + (rowH - 32) / 2, w: 110, h: 32 });
-        const bx = rx + 150;
-        const bw = rw - 150 - 100;
-        out.push({ k: 'box', style: 'bar', x: bx, y: sy + rowH / 2 - 8, w: bw, h: 16 });
-        out.push({ k: 'box', style: 'barFill', x: bx, y: sy + rowH / 2 - 8, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 16 });
-        out.push({ k: 'text', text: String(s.value), size: 26, color: 'cream', align: 'right', x: rx + rw - 90, y: sy + (rowH - 32) / 2, w: 66, h: 32 });
-    });
-    const cy = y + statH + GAP_L;
-    const half = (rw - GAP_L) / 2;
-    out.push({ k: 'text', text: v.tacticsLimit, size: 22, color: 'hi', bold: true, x: rx, y: cy, w: half, h: 30 });
-    v.tactics.forEach((t, i) => {
-        out.push({ k: 'box', style: 'tag', x: rx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
-        out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: rx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
-    });
-    const fx = rx + half + GAP_L;
-    out.push({ k: 'text', text: v.factorsLimit, size: 22, color: 'hi', bold: true, x: fx, y: cy, w: half, h: 30 });
-    v.factors.forEach((t, i) => {
-        out.push({ k: 'box', style: 'tag', x: fx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
-        out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: fx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
-    });
-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 28, x: rx + rw - 300, y: y + h - 64, w: 300, h: 64 });
-}
-
-function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
-    const { x, y, w, h } = f.safe;
-    const pad = 10;
-    const iw = w - pad * 2;
-    const btnH = 52;
-    const cardY = y + pad;
-    const availCardH = h - pad * 2 - btnH - GAP_P;
-    const imgH = Math.round(Math.min(170, availCardH * 0.34));
-    // 內容框依實際內容高度，不留大片空白：標題 62＋立繪＋6＋名字 30＋五維 22×n＋10＋戰法（標題 26＋格 46＋14）＋因子（標題 26＋格 46）＋底距 14
-    const contentH = 62 + imgH + 6 + 30 + 22 * v.stats.length + 10 + 26 + 60 + 26 + 46 + 14;
-    const cardH = Math.min(availCardH, contentH);
-    out.push({ k: 'box', style: 'paper', x: x + pad, y: cardY, w: iw, h: cardH });
-    out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: cardY + 10, w: iw - 24, h: 24 });
-    out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: cardY + 36, w: iw - 24, h: 18 });
-    // 立繪＋紅色印章評級
-    let cy = cardY + 62;
-    out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: cy, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: cy, w: iw - 16, h: imgH } });
-    const stampS = 74;
-    out.push({ k: 'box', style: 'stickHead', x: x + pad + iw - stampS - 16, y: cy + 10, w: stampS, h: stampS });
-    out.push({ k: 'text', text: v.grade, size: 48, color: 'cream', bold: true, align: 'center', x: x + pad + iw - stampS - 16, y: cy + 16, w: stampS, h: 60 });
-    cy += imgH + 6;
-    out.push({ k: 'text', text: v.heroName + '　' + v.scoreLabel, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
-    cy += 30;
-    // 五維條
-    const statRow = 22;
-    v.stats.forEach((s) => {
-        out.push({ k: 'text', text: s.label, size: 13, color: 'ink', x: x + pad + 12, y: cy, w: 44, h: 20 });
-        const bx = x + pad + 60;
-        const bw = iw - 60 - 44;
-        out.push({ k: 'box', style: 'bar', x: bx, y: cy + 6, w: bw, h: 9 });
-        out.push({ k: 'box', style: 'barFill', x: bx, y: cy + 6, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 9 });
-        out.push({ k: 'text', text: String(s.value), size: 13, color: 'ink', align: 'right', x: x + pad + iw - 44, y: cy, w: 32, h: 20 });
-        cy += statRow;
-    });
-    cy += 10;
-    // 戰法（三格）
-    out.push({ k: 'text', text: v.tacticsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
-    cy += 26;
-    const cellW = (iw - 24 - GAP_P * 2) / 3;
-    v.tactics.forEach((t, i) => {
-        const cx = x + pad + 12 + i * (cellW + GAP_P);
-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: cellW, h: 46 });
-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: cellW, h: 22 });
-    });
-    cy += 46 + 14;
-    // 傳承因子（兩格）
-    out.push({ k: 'text', text: v.factorsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
-    cy += 26;
-    const fw = (iw - 24 - GAP_P) / 2;
-    v.factors.forEach((t, i) => {
-        const cx = x + pad + 12 + i * (fw + GAP_P);
-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: fw, h: 46 });
-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: fw, h: 22 });
-    });
-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: cardY + cardH + GAP_P, w: iw, h: btnH });
 }
 
 // ── 07 支援卡編組 ─────────────────────────────────────────

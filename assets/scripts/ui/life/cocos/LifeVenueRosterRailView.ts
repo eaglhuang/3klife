@@ -35,6 +35,7 @@ export class LifeVenueRosterRailView {
     private slots: readonly RailRect[] = [];
     private portrait = false;
     private onTap: (id: string) => void = () => undefined;
+    private arrows: readonly RailRect[] = [];
     private dead = false;
 
     public constructor(parent: Node) {
@@ -65,8 +66,22 @@ export class LifeVenueRosterRailView {
         });
         this.placeArrow(this.prev, lay.prev);
         this.placeArrow(this.next, lay.next);
+        this.arrows = [lay.prev, lay.next].filter((r): r is RailRect => r !== null);
         this.root.active = true;
         this.refresh();
+    }
+
+    /** 這個位置是哪個人的頭像格（畫面中心為原點）；箭頭、空格、欄位收起時回 null */
+    public pickAt(x: number, y: number): string | null {
+        if (this.dead || !this.root.isValid || !this.root.active) return null;
+        const i = this.slots.findIndex((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+        return i < 0 ? null : this.items[this.scroll.offset + i]?.id ?? null;
+    }
+
+    /** 這個位置是捲動箭頭 */
+    public onArrow(x: number, y: number): boolean {
+        if (this.dead || !this.root.isValid || !this.root.active) return false;
+        return this.arrows.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
     }
 
     public hide(): void {

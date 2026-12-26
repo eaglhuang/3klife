@@ -1,0 +1,243 @@
+{
+  "task": "lineage-compare-1228a",
+  "requests": [
+    {
+      "key": "ui.lineage_compare.title",
+      "zhTW": "親子比一比",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.entry",
+      "zhTW": "和爸媽比一比",
+      "screen": "lineage-compare",
+      "maxWidth": 20,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.close",
+      "zhTW": "知道了",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.father",
+      "zhTW": "父",
+      "screen": "lineage-compare",
+      "maxWidth": 6,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.child",
+      "zhTW": "孩子",
+      "screen": "lineage-compare",
+      "maxWidth": 6,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.mother",
+      "zhTW": "母",
+      "screen": "lineage-compare",
+      "maxWidth": 6,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.age",
+      "zhTW": "{0}歲",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.like_father",
+      "zhTW": "比較像爹",
+      "screen": "lineage-compare",
+      "maxWidth": 20,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.like_mother",
+      "zhTW": "比較像娘",
+      "screen": "lineage-compare",
+      "maxWidth": 20,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.like_both",
+      "zhTW": "爹娘各像一半",
+      "screen": "lineage-compare",
+      "maxWidth": 24,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.surpass",
+      "zhTW": "超過父母：{0}",
+      "screen": "lineage-compare",
+      "maxWidth": 40,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.growing",
+      "zhTW": "還在長大，離爹娘最近的是{0}",
+      "screen": "lineage-compare",
+      "maxWidth": 60,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.mystery",
+      "zhTW": "開獎後才看得到",
+      "screen": "lineage-compare",
+      "maxWidth": 30,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_str",
+      "zhTW": "武力",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_int",
+      "zhTW": "智力",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_lea",
+      "zhTW": "統率",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_pol",
+      "zhTW": "政治",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_cha",
+      "zhTW": "魅力",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.stat_luk",
+      "zhTW": "運氣",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.troop_cavalry",
+      "zhTW": "騎兵",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.troop_archer",
+      "zhTW": "弓兵",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.troop_infantry",
+      "zhTW": "步兵",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.troop_siege",
+      "zhTW": "機械",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.head_stat",
+      "zhTW": "五維",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.head_troop",
+      "zhTW": "兵種",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.head_factor",
+      "zhTW": "因子",
+      "screen": "lineage-compare",
+      "maxWidth": 10,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.head_from",
+      "zhTW": "誰傳",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.head_from_guess",
+      "zhTW": "誰傳（推測）",
+      "screen": "lineage-compare",
+      "maxWidth": 16,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.from_father",
+      "zhTW": "爹傳",
+      "screen": "lineage-compare",
+      "maxWidth": 10,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.from_mother",
+      "zhTW": "娘傳",
+      "screen": "lineage-compare",
+      "maxWidth": 10,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.from_both",
+      "zhTW": "爹娘都有",
+      "screen": "lineage-compare",
+      "maxWidth": 12,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.from_other",
+      "zhTW": "隔代或突變",
+      "screen": "lineage-compare",
+      "maxWidth": 16,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.star_up",
+      "zhTW": "升星",
+      "screen": "lineage-compare",
+      "maxWidth": 8,
+      "note": "親子能力並排比較頁。"
+    },
+    {
+      "key": "ui.lineage_compare.trained",
+      "zhTW": "後天練的",
+      "screen": "lineage-compare",
+      "maxWidth": 12,
+      "note": "親子能力並排比較頁。"
+    }
+  ]
+}

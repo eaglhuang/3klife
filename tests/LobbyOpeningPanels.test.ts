@@ -4,12 +4,15 @@ import { assert, TestSuite } from './TestRunner';
 import { LobbyOpeningPanels, type LobbyOpeningPanelPorts, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
 import { topRarityGeneralId } from '../assets/scripts/core/dialogue/RecruitLineSpeech';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
+    // 開局禮物走 services().api：單跑時沒有別的套件先初始化，這裡自己做（可重複呼叫）
+    services().initialize();
     const session = loadedSession ?? new GameSession();
     if (!loadedSession) {
         session.setRosterStore(new InMemoryRosterStore([]));
@@ -127,12 +130,11 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         await f.panels.mountOnboarding();
         const host = f.hosts.get('OnboardingTutorialHost')!;
         assert.isTrue(host.node.active);
-        assert.equals('1 / 3', host.texts.tutorialStep);
-        await f.panels.nextTutorial();
-        assert.equals('2 / 3', host.texts.tutorialStep);
+        assert.equals('', host.texts.tutorialStep);
         f.session.acknowledgeOnboarding = async () => { throw new Error('save failed'); };
         await f.panels.nextTutorial();
-        assert.equals('2 / 3', host.texts.tutorialStep);
+        assert.isTrue(host.node.active);
+        assert.equals(0, f.session.onboarding.nextIndex);
         assert.isTrue(f.events.some(e => e.includes('新手引導存檔失敗')));
     });
     suite.test('等待開局存檔才關閉宿命面板；先更新 HUD 再送 locked 事件', async () => {
@@ -164,9 +166,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         assert.equals(13, f.session.roster.length);
         const tutorial = f.hosts.get('OnboardingTutorialHost')!;
         assert.isTrue(tutorial.node.active);
-        assert.equals('1 / 3', tutorial.texts.tutorialStep);
-        await f.panels.nextTutorial();
-        await f.panels.nextTutorial();
+        assert.equals('', tutorial.texts.tutorialStep);
         await f.panels.nextTutorial();
         assert.isFalse(tutorial.node.active);
     });
@@ -280,7 +280,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         assert.equals(13, f.session.roster.length);
         assert.isFalse(f.hosts.get('DestinyOpeningHost')!.node.active);
         assert.isTrue(f.hosts.get('OnboardingTutorialHost')!.node.active);
-        assert.equals('1 / 3', f.hosts.get('OnboardingTutorialHost')!.texts.tutorialStep);
+        assert.equals('', f.hosts.get('OnboardingTutorialHost')!.texts.tutorialStep);
         assert.equals('hud,destiny-locked', f.events.filter(e => e === 'hud' || e === 'destiny-locked').join(','));
     });
     for (const progress of ['missing', 1, 3] as const) {
@@ -319,9 +319,9 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
             assert.isTrue(!f.hosts.has('DestinyOpeningHost'));
             assert.equals(expected < 3, tutorial.node.active);
             if (expected < 3) {
-                assert.equals(`${expected + 1} / 3`, tutorial.texts.tutorialStep);
                 await f.panels.nextTutorial();
-                assert.equals(expected + 1, restored.onboarding.nextIndex);
+                assert.equals(3, restored.onboarding.nextIndex);
+                assert.isFalse(tutorial.node.active);
             } else {
                 await f.panels.nextTutorial();
                 assert.equals(3, restored.onboarding.nextIndex);

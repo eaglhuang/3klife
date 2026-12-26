@@ -109,7 +109,7 @@ export abstract class CompositePanel extends UIPreviewBuilder {
     private _screenId: string | null = null;
 
     /** M7: onLocaleChanged 取消訂閱函數 */
-    private _unsubLocale: (() => void) | null = null;
+    private _unsubBaseLocale: (() => void) | null = null;
 
     // ── 公開 API ─────────────────────────────────────────────────────────────
 
@@ -184,8 +184,8 @@ export abstract class CompositePanel extends UIPreviewBuilder {
         const i18n = services().i18n;
         if (i18n) {
             // 取消前一次訂閱（防止 remount 重複）
-            this._unsubLocale?.();
-            this._unsubLocale = i18n.onLocaleChanged(() => {
+            this._unsubBaseLocale?.();
+            this._unsubBaseLocale = i18n.onLocaleChanged(() => {
                 for (const [, panel] of this.childPanels) {
                     (panel as unknown as { _refreshLabels?: () => void })._refreshLabels?.();
                 }
@@ -408,8 +408,8 @@ export abstract class CompositePanel extends UIPreviewBuilder {
      */
     unmount(): void {
         // M7: 取消語系切換訂閱
-        this._unsubLocale?.();
-        this._unsubLocale = null;
+        this._unsubBaseLocale?.();
+        this._unsubBaseLocale = null;
 
         // 通知各 ChildPanel
         for (const [, panel] of this.childPanels) {

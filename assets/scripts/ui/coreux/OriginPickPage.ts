@@ -56,7 +56,11 @@ export class OriginPickPage {
         if (action.startsWith('region:step:')) s.stepRegion(Number(action.slice(12)));
         else if (action.startsWith('region:')) s.selectRegion(action.slice(7));
         else if (action.startsWith('origin:')) s.selectOrigin(action.slice(7));
-        else if (action === 'next') s.next();
+        else if (action === 'next') {
+            // 出身步按下一步就定案（12/26 開場減點擊）；改主意用左上「重選」回上一步
+            if (s.stage === 'origin') { this._act('yes'); return; }
+            s.next();
+        }
         else if (action === 'reselect' || action === 'no') s.back();
         else if (action === 'yes') {
             const result = s.result();

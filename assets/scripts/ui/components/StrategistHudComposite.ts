@@ -71,6 +71,7 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
     protected onDestroy(): void {
         this._unsubLocale?.();
         this._unsubLocale = null;
+        this.unmount(); // 基底 mount 另有一筆語系訂閱
     }
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {

@@ -29,8 +29,21 @@ export class GeneralArtView extends Component {
     });
     private _clip: Mask | null = null;
     private _art: Sprite | null = null;
-    private _name: Label | null = null;
+    private _nameLabel: Label | null = null;
     private _shownKey = '';
+    private _hint: BustHint | null = null;
+
+    /** 目前顯示中的原圖尺寸；沒有圖回 null（要自己決定框大小、例如腳貼底的版面用） */
+    get sourceSize(): { width: number; height: number } | null {
+        const size = this._art?.node.active ? this._art.spriteFrame?.originalSize : null;
+        return size ? { width: size.width, height: size.height } : null;
+    }
+
+    /** 節點尺寸改了之後重新置放（不重載） */
+    refit(): void {
+        if (this._art?.spriteFrame) this._fit(this._art, this._hint);
+        if (this._nameLabel) this._placeName(this._nameLabel);
+    }
 
     async show(id: string, kind: GeneralArtKind, opts?: GeneralArtOptions): Promise<void> {
         const key = `${id}|${kind}`;
@@ -45,9 +58,10 @@ export class GeneralArtView extends Component {
         const art = this._ensureArt();
         art.spriteFrame = result.frame;
         art.node.active = !!result.frame;
+        this._hint = hint;
         this._fit(art, hint);
         if (!result.isPlaceholder) {
-            if (this._name) this._name.node.active = false;
+            if (this._nameLabel) this._nameLabel.node.active = false;
             return;
         }
         const rawName = await GeneralArt.rawName(id);
@@ -74,7 +88,7 @@ export class GeneralArtView extends Component {
             this._art.spriteFrame = null;
             this._art.node.active = false;
         }
-        if (this._name) this._name.node.active = false;
+        if (this._nameLabel) this._nameLabel.node.active = false;
     }
 
     private _child(name: string): Node {
@@ -105,14 +119,8 @@ export class GeneralArtView extends Component {
     }
 
     private _ensureName(): Label {
-        if (!this._name) {
+        if (!this._nameLabel) {
             const label = this._child('GeneralArtName').addComponent(Label);
-            const box = this.node.getComponent(UITransform);
-            const width = box?.width ?? 100;
-            const height = box?.height ?? 100;
-            const size = Math.max(NAME_FONT_MIN, Math.min(NAME_FONT_MAX, Math.round(width * NAME_FONT_RATIO)));
-            label.fontSize = size;
-            label.lineHeight = size + 4;
             label.horizontalAlign = Label.HorizontalAlign.CENTER;
             label.verticalAlign = Label.VerticalAlign.CENTER;
             label.overflow = Label.Overflow.SHRINK;
@@ -120,11 +128,22 @@ export class GeneralArtView extends Component {
             label.enableOutline = true;
             label.outlineColor = new Color(30, 20, 10, 255);
             label.outlineWidth = 2;
-            label.node.getComponent(UITransform)!.setContentSize(width, size + 8);
-            label.node.setPosition((0.5 - (box?.anchorX ?? 0.5)) * width, (0.12 - (box?.anchorY ?? 0.5)) * height);
-            this._name = label;
+            this._placeName(label);
+            this._nameLabel = label;
         }
-        return this._name;
+        return this._nameLabel;
+    }
+
+    /** 名字的字級與位置跟著節點大小 */
+    private _placeName(label: Label): void {
+        const box = this.node.getComponent(UITransform);
+        const width = box?.width ?? 100;
+        const height = box?.height ?? 100;
+        const size = Math.max(NAME_FONT_MIN, Math.min(NAME_FONT_MAX, Math.round(width * NAME_FONT_RATIO)));
+        label.fontSize = size;
+        label.lineHeight = size + 4;
+        label.node.getComponent(UITransform)!.setContentSize(width, size + 8);
+        label.node.setPosition((0.5 - (box?.anchorX ?? 0.5)) * width, (0.12 - (box?.anchorY ?? 0.5)) * height);
     }
 
     /** 有 hint＝全身圖裁半身（開遮罩＋位移）；否則等比放進框內置中（關遮罩、位移復位）。 */
