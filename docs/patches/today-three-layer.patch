@@ -1,0 +1,474 @@
+diff --git a/assets/scripts/ui/components/TodayThreeTasksCard.ts b/assets/scripts/ui/components/TodayThreeTasksCard.ts
+index 79114f705..3b5a9847e 100644
+--- a/assets/scripts/ui/components/TodayThreeTasksCard.ts
++++ b/assets/scripts/ui/components/TodayThreeTasksCard.ts
+@@ -1,14 +1,12 @@
+-import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Widget } from 'cc';
++import { _decorator, Color, Component, Graphics, Label, Node, sys, UITransform, view, Widget } from 'cc';
++import { peekOrientation } from '../core/OrientationManager';
++import { currentScreenCssScale } from '../core/ReadableText';
++import { todayThreeCardFit, type TodayThreeFit, type TodayThreeFitInput } from '../core/TodayThreeCardFit';
+ import type { TodayThreeView } from '../../core/systems/TodayThreeTasks';
+ import type { PanelTranslate } from './BondingAndEpithetPanel';
+ 
+ const { ccclass } = _decorator;
+ 
+-/** 小卡寬度（px）；位置一律用 Widget 錨點，不寫死座標 */
+-const CARD_WIDTH = 280;
+-const HEADER_HEIGHT = 44;
+-const ROW_HEIGHT = 36;
+-const PADDING = 10;
+ const RADIUS = 12;
+ 
+ export interface TodayThreeCardHandlers {
+@@ -21,7 +19,8 @@ export interface TodayThreeCardHandlers {
+ /**
+  * 大廳「今天三件事」小卡（PROG-2-10752）
+  * - 節點在程式內建立（背景用 Graphics 畫圓角矩形，不需要圖檔），只建一次，之後只更新文字與顯示。
+- * - 版面用 Widget 錨點（左側、頂部比例），不寫死座標。
++ * - 位置與大小由 core/TodayThreeCardFit 依視窗換算（不蓋住任務牆、首年目標列、主鈕與季報信箱），畫布尺寸改變時重排。
++ * - 程式建的節點預設在 DEFAULT 層、UI 相機畫不到：整串沿用父節點（大廳）的 layer。
+  * - 狀態與規則全在 core/systems/TodayThreeTasks.ts；本元件只負責畫與轉送點擊。
+  */
+ @ccclass('TodayThreeTasksCard')
+@@ -35,30 +34,27 @@ export class TodayThreeTasksCard extends Component {
+     private _rowNodes: Node[] = [];
+     private _bg: Graphics | null = null;
+     private _collapsed = false;
++    private _view: TodayThreeView | null = null;
++    private _fit: TodayThreeFit | null = null;
+ 
+     /** 建立子節點（只做一次）；之後呼叫 refresh 更新 */
+     public mount(t: PanelTranslate, handlers: TodayThreeCardHandlers): void {
+         this._t = t;
+         this._handlers = handlers;
+         const transform = this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform);
+-        transform.setContentSize(CARD_WIDTH, HEADER_HEIGHT);
+         transform.setAnchorPoint(0, 1);
+-        const widget = this.node.getComponent(Widget) ?? this.node.addComponent(Widget);
+-        widget.isAlignLeft = true;
+-        widget.isAbsoluteLeft = false;
+-        widget.left = 0.03;
+-        widget.isAlignTop = true;
+-        widget.isAbsoluteTop = false;
+-        widget.top = 0.3;
++        const widget = this.node.getComponent(Widget);
++        if (widget) widget.enabled = false;
+         this._bg = this.node.getComponent(Graphics) ?? this.node.addComponent(Graphics);
+ 
+-        this._title = this.makeLabel(PADDING, -PADDING, 18, CARD_WIDTH - 110, 'title');
+-        this._toggle = this.makeLabel(CARD_WIDTH - 90, -PADDING, 16, 80, 'toggle');
+-        const toggleNode = this._toggle.node;
+-        toggleNode.getComponent(UITransform)?.setContentSize(80, 24);
+-        toggleNode.on(Node.EventType.TOUCH_END, () => {
+-            this._handlers?.onToggle(!this._collapsed);
+-        });
++        this._title = this.makeLabel('title');
++        this._toggle = this.makeLabel('toggle');
++        // 整條標題列都是開關（手指按得到）
++        for (const node of [this._title.node, this._toggle.node]) {
++            node.on(Node.EventType.TOUCH_END, () => {
++                this._handlers?.onToggle(!this._collapsed);
++            });
++        }
+ 
+         this._body = new Node('body');
+         this._body.setParent(this.node);
+@@ -67,28 +63,79 @@ export class TodayThreeTasksCard extends Component {
+             const row = new Node(`row${i}`);
+             row.setParent(this._body);
+             const rowTransform = row.addComponent(UITransform);
+-            rowTransform.setContentSize(CARD_WIDTH - PADDING * 2, ROW_HEIGHT - 4);
+             rowTransform.setAnchorPoint(0, 1);
+-            row.setPosition(PADDING, -HEADER_HEIGHT - i * ROW_HEIGHT, 0);
+             const label = row.addComponent(Label);
+-            label.fontSize = 16;
+-            label.lineHeight = 20;
+             label.overflow = Label.Overflow.SHRINK;
++            label.enableWrapText = true;
++            label.verticalAlign = Label.VerticalAlign.CENTER;
+             label.color = new Color().fromHEX('#3B2410');
+             this._rowLabels.push(label);
+             this._rowNodes.push(row);
+         }
++        this.applyLayer();
++        this.node.parent?.on(Node.EventType.SIZE_CHANGED, this.relayout, this);
++        this.relayout();
++    }
++
++    protected onDestroy(): void {
++        this.node.parent?.off(Node.EventType.SIZE_CHANGED, this.relayout, this);
++    }
++
++    /** 依目前畫布大小與視窗縮放重排；測試可直接給尺寸 */
++    public relayout(input?: TodayThreeFitInput): void {
++        const env = input && typeof input.canvasWidth === 'number' ? input : this.currentFitInput();
++        const fit = todayThreeCardFit(env);
++        this._fit = fit;
++        // 父節點（大廳）錨點在中央；本節點錨點在左上角
++        this.node.setPosition(fit.left - env.canvasWidth / 2, env.canvasHeight / 2 - fit.top, 0);
++        const { width, headerHeight, rowHeight, padding } = fit;
++        const toggleWidth = fit.narrow ? 0 : fit.rowHeight * 2;
++        this.place(this._title, padding, 0, width - padding * 2 - toggleWidth, headerHeight);
++        this.place(this._toggle, width - padding - toggleWidth, 0, toggleWidth, headerHeight);
++        this._rowNodes.forEach((row, i) => {
++            row.getComponent(UITransform)?.setContentSize(width - padding * 2, rowHeight);
++            row.setPosition(padding, -headerHeight - i * rowHeight, 0);
++            const label = this._rowLabels[i];
++            label.fontSize = fit.font;
++            label.lineHeight = fit.lineHeight;
++        });
++        if (this._view) this.refresh(this._view);
++    }
++
++    private currentFitInput(): TodayThreeFitInput {
++        const canvas = this.node.parent?.getComponent(UITransform);
++        const visible = view.getVisibleSize();
++        const safe = sys.getSafeAreaRect?.();
++        return {
++            canvasWidth: canvas?.width || visible.width,
++            canvasHeight: canvas?.height || visible.height,
++            cssScale: currentScreenCssScale(),
++            portrait: peekOrientation() === 'portrait',
++            safeTop: safe ? Math.max(0, visible.height - safe.y - safe.height) : 0,
++        };
++    }
++
++    private applyLayer(): void {
++        const layer = this.node.parent?.layer ?? this.node.layer;
++        const walk = (node: Node): void => {
++            node.layer = layer;
++            node.children.forEach(walk);
++        };
++        walk(this.node);
+     }
+ 
+     /** 依 view 更新文字、展開狀態與背景高度；不可見時整塊隱藏 */
+     public refresh(view: TodayThreeView): void {
++        this._view = view;
+         this.node.active = view.visible;
+-        if (!view.visible || !this._bg) return;
++        const fit = this._fit;
++        if (!view.visible || !this._bg || !fit) return;
++        this.applyLayer();
+         this._collapsed = view.collapsed;
+         const t = this._t;
+-        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}`;
+-        if (this._toggle) this._toggle.string = view.collapsed ? t('todayThree.expand') : t('todayThree.collapse');
+-        const bodyHeight = view.collapsed ? 0 : view.items.length * ROW_HEIGHT + PADDING;
++        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}${fit.narrow && view.collapsed ? ' ▸' : ''}`;
++        if (this._toggle) this._toggle.string = fit.narrow ? '' : view.collapsed ? t('todayThree.expand') : t('todayThree.collapse');
++        const rows = view.collapsed ? 0 : view.items.length;
+         if (this._body) this._body.active = !view.collapsed;
+         view.items.forEach((item, index) => {
+             const row = this._rowNodes[index];
+@@ -99,31 +146,36 @@ export class TodayThreeTasksCard extends Component {
+             row.off(Node.EventType.TOUCH_END);
+             row.on(Node.EventType.TOUCH_END, () => this._handlers?.onItem(item.target));
+         });
+-        this.redraw(HEADER_HEIGHT + bodyHeight);
++        this.redraw(fit, rows);
+     }
+ 
+-    private redraw(height: number): void {
+-        const transform = this.node.getComponent(UITransform);
+-        transform?.setContentSize(CARD_WIDTH, height);
++    private redraw(fit: TodayThreeFit, rows: number): void {
++        const height = fit.headerHeight + (rows > 0 ? rows * fit.rowHeight + fit.padding : 0);
++        this.node.getComponent(UITransform)?.setContentSize(fit.width, height);
+         const g = this._bg;
+         if (!g) return;
+         g.clear();
+-        g.fillColor = new Color(255, 248, 230, 235);
+-        g.roundRect(0, -height, CARD_WIDTH, height, RADIUS);
++        g.fillColor = new Color(255, 248, 230, 240);
++        g.roundRect(0, -height, fit.width, height, RADIUS);
+         g.fill();
+     }
+ 
+-    private makeLabel(x: number, y: number, fontSize: number, width: number, name: string): Label {
++    private place(label: Label | null, x: number, y: number, width: number, height: number): void {
++        if (!label || !this._fit) return;
++        label.node.getComponent(UITransform)?.setContentSize(width, height);
++        label.node.setPosition(x, y, 0);
++        label.fontSize = this._fit.font;
++        label.lineHeight = this._fit.lineHeight;
++    }
++
++    private makeLabel(name: string): Label {
+         const node = new Node(name);
+         node.setParent(this.node);
+         const transform = node.addComponent(UITransform);
+-        transform.setContentSize(width, 26);
+         transform.setAnchorPoint(0, 1);
+-        node.setPosition(x, y, 0);
+         const label = node.addComponent(Label);
+-        label.fontSize = fontSize;
+-        label.lineHeight = fontSize + 4;
+         label.overflow = Label.Overflow.SHRINK;
++        label.verticalAlign = Label.VerticalAlign.CENTER;
+         label.color = new Color().fromHEX('#8A4B12');
+         return label;
+     }
+diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts b/assets/scripts/ui/core/TodayThreeCardFit.ts
+new file mode 100644
+index 000000000..76264243e
+--- /dev/null
++++ b/assets/scripts/ui/core/TodayThreeCardFit.ts
+@@ -0,0 +1,74 @@
++// @spec-source → 大廳「今天三件事」小卡（PROG-2-10752）：位置與大小依視窗換算
++/**
++ * TodayThreeCardFit — 小卡的位置、寬高與字級（純函式，不依賴 cc）。
++ * 橫屏：放在左右任務牆之間、首年目標列下方（矮螢幕任務牆會放大，中間只剩窄窄一條，所以做成直卡）。
++ * 直屏：首年目標列下方、左側圖示欄右邊、靠右。
++ * 可按的列高至少 44 css px、字至少 12 css px。座標為設計單位，left／top 從畫布左上角量起。
++ */
++import themeData from '../../../resources/data/hall-map/hall-theme.json';
++import { landscapeSideMargin, resolveHallLandscapeChrome, resolveHallLandscapeText, type HallLandscapeChromeConfig } from '../../core/systems/HallLandscapeChrome';
++import { year1CardFit } from './Year1CardFit';
++
++export interface TodayThreeFitInput {
++    canvasWidth: number;
++    canvasHeight: number;
++    /** 1 設計單位＝幾個 css px */
++    cssScale: number;
++    portrait: boolean;
++    /** 瀏海等上方安全區（設計單位） */
++    safeTop?: number;
++}
++
++export interface TodayThreeFit {
++    left: number;
++    top: number;
++    width: number;
++    headerHeight: number;
++    rowHeight: number;
++    font: number;
++    lineHeight: number;
++    padding: number;
++    /** 寬度放不下「收起／展開」字樣時，整條標題列就是開關 */
++    narrow: boolean;
++}
++
++const MIN_TAP_CSS = 44;
++const MIN_FONT_CSS = 12;
++/** 版面檔的原值：任務牆寬與左右邊距、首年目標牌上緣與高 */
++const WALL_WIDTH = 400;
++const WALL_MARGIN = 24;
++const YEAR1_TOP = 130;
++const YEAR1_HEIGHT = 92;
++const YEAR1_PORTRAIT_BOTTOM = 254 + 122;
++/** 直屏左側圖示欄右緣（20 + 140）再留縫 */
++const PORTRAIT_LEFT_LIMIT = 176;
++const PORTRAIT_RIGHT = 20;
++
++export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
++    const scale = Math.max(0.01, input.cssScale);
++    const tap = Math.ceil(MIN_TAP_CSS / scale);
++    const font = Math.max(18, Math.ceil(MIN_FONT_CSS / scale));
++    const lineHeight = Math.ceil(font * 1.25);
++    const headerHeight = Math.max(56, tap);
++    const rowHeight = Math.max(56, tap);
++    let left: number;
++    let top: number;
++    let width: number;
++    let padding = 8;
++    if (input.portrait) {
++        width = Math.min(input.canvasWidth - PORTRAIT_LEFT_LIMIT - PORTRAIT_RIGHT, Math.max(360, Math.ceil(280 / scale)));
++        left = input.canvasWidth - PORTRAIT_RIGHT - width;
++        top = YEAR1_PORTRAIT_BOTTOM + 24 + (input.safeTop ?? 0);
++    } else {
++        const cfg = (themeData as unknown as { landscape: { chrome: HallLandscapeChromeConfig } }).landscape.chrome;
++        const wallWidth = resolveHallLandscapeText(cfg, scale).find((s) => s.name === 'LobbyHallScreen_section_1')?.width ?? WALL_WIDTH;
++        const wallRight = landscapeSideMargin(WALL_MARGIN, resolveHallLandscapeChrome(cfg, scale)) + wallWidth;
++        const gap = input.canvasWidth - wallRight * 2;
++        width = Math.min(gap - 4, Math.max(360, Math.ceil(150 / scale)));
++        padding = 6;
++        left = (input.canvasWidth - width) / 2;
++        const year1 = year1CardFit(null, scale);
++        top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
++    }
++    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, narrow: width * scale < 190 };
++}
+diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts.meta b/assets/scripts/ui/core/TodayThreeCardFit.ts.meta
+new file mode 100644
+index 000000000..ea6cc0e86
+--- /dev/null
++++ b/assets/scripts/ui/core/TodayThreeCardFit.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "98287197-84ce-4189-8286-eb1c9fb05076",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 85d9e8e27..072e02e2b 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -34,6 +34,10 @@ import type { ScreenButtonBinding } from './LobbyConstants';
+ import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+ import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
+ import { dressYear1Card } from '../../core/LobbyMaterialSkin';
++import { LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
++
++/** 彈窗宿主（首年目標牌是常駐牌子不算；諸侯來訪宿主常駐啟用，也不能拿來判斷） */
++const TODAY_THREE_POPUPS: readonly string[] = LOBBY_POPUP_HOST_ORDER.filter((name) => name !== 'Year1GoalsHost' && name !== 'LordInteractionHost');
+ 
+ /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
+ export interface LobbySeasonPanelsContext {
+@@ -103,6 +107,7 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
+     let host = ctx.node.getChildByName('TodayThreeHost');
+     if (!host) {
+         host = new Node('TodayThreeHost');
++        host.layer = ctx.node.layer; // 預設 DEFAULT 層，UI 相機畫不到
+         host.setParent(ctx.node);
+     }
+     const card = host.getComponent(TodayThreeTasksCard) ?? host.addComponent(TodayThreeTasksCard);
+@@ -130,13 +135,18 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
+     keepTodayThreeOnTop(ctx);
+ }
+ 
++/** 有面板或彈窗開著：小卡不可再拉到它們上面 */
++function isTodayThreeCovered(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
++    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && TODAY_THREE_POPUPS.includes(c.name));
++}
++
+ /**
+  * 小卡在大廳節點的排序要在後掛的面板（紅顏展示、開場面板、背景掛載的彈窗）之上，否則會被蓋住看不到（PROG-2-10752 實拍）。
+  * 只在小卡顯示時才拉到最上層。
+  */
+ export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
+     const card = ctx.todayThreeCard;
+-    if (card?.isValid && card.node.active) ctx.bringNodeToFront(card.node);
++    if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
+ }
+ 
+ /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
+diff --git a/tests/TodayThreeCardLayer.test.ts b/tests/TodayThreeCardLayer.test.ts
+new file mode 100644
+index 000000000..f7613251e
+--- /dev/null
++++ b/tests/TodayThreeCardLayer.test.ts
+@@ -0,0 +1,118 @@
++/** 「今天三件事」小卡：節點要在大廳的 layer（否則鏡頭不畫）、不蓋住大廳主要元件、按鈕按得到 */
++import { Color, Graphics, Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { TodayThreeTasksCard } from '../assets/scripts/ui/components/TodayThreeTasksCard';
++import { todayThreeCardFit, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
++import { mailboxEntryAnchor, mailboxEntrySize } from '../assets/scripts/ui/core/LobbyOverlayRules';
++import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
++import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
++import themeData from '../assets/resources/data/hall-map/hall-theme.json';
++
++const UI_2D = 1 << 25;
++
++/** cc 測試替身缺的幾個方法（只補缺的，不改共用替身） */
++function patchStub(): void {
++    /* eslint-disable @typescript-eslint/no-explicit-any */
++    const node = (Node as any).prototype;
++    node.setParent ??= function (this: any, parent: any) { this.parent = parent; parent.children.push(this); };
++    node.setPosition ??= function (this: any, x: number, y: number) { this.position = { x, y }; };
++    (UITransform as any).prototype.setAnchorPoint ??= function () { /* 版面不看 */ };
++    (Graphics as any).prototype.clear ??= function () { /* 不畫 */ };
++    (Graphics as any).prototype.roundRect ??= function () { /* 不畫 */ };
++    (Color as any).prototype.fromHEX ??= function (this: any) { return this; };
++}
++
++/** 三個視窗：畫布尺寸是 Cocos 依設計解析度（橫 1920x1080、直 1080x1920）貼滿後的大小 */
++const VIEWS = [
++    { name: '直拿 390x844', w: 390, h: 844, portrait: true },
++    { name: '橫拿 844x390', w: 844, h: 390, portrait: false },
++    { name: '橫拿 667x375', w: 667, h: 375, portrait: false },
++].map((v) => {
++    const [dw, dh] = v.portrait ? [1080, 1920] : [1920, 1080];
++    const cssScale = Math.min(v.w / dw, v.h / dh);
++    const input: TodayThreeFitInput = { canvasWidth: v.w / cssScale, canvasHeight: v.h / cssScale, cssScale, portrait: v.portrait };
++    return { ...v, input };
++});
++
++interface Box { name: string; x: number; y: number; w: number; h: number }
++
++/** 左上角為原點（設計單位）：主鈕、季報信箱、側邊任務欄、首年目標列 */
++function obstacles(input: TodayThreeFitInput): Box[] {
++    const { canvasWidth: W, canvasHeight: H, cssScale, portrait } = input;
++    const cfg = (themeData as any).landscape.chrome; // eslint-disable-line @typescript-eslint/no-explicit-any
++    const list: Box[] = [];
++    if (portrait) {
++        const mail = mailboxEntryAnchor(true, W, H);
++        const size = mailboxEntrySize(true);
++        list.push({ name: '推進一季', x: 20, y: H - 166 - 120, w: 470, h: 120 });
++        list.push({ name: '季報信箱', x: W - mail.right - size.width, y: H - mail.bottom - size.height, w: size.width, h: size.height });
++        list.push({ name: '左側圖示欄', x: 20, y: 430, w: 140, h: 292 });
++        list.push({ name: '首年目標列', x: (W - 1040) / 2, y: 254, w: 1040, h: 122 });
++        return list;
++    }
++    const chrome = resolveHallLandscapeChrome(cfg, cssScale);
++    const specs = resolveHallLandscapeText(cfg, cssScale);
++    const spec = (name: string) => specs.find((s) => s.name === `LobbyHallScreen_${name}`);
++    const side = landscapeSideMargin(24, chrome);
++    const wallW = spec('section_1')?.width ?? 400;
++    const wallH = spec('section_1')?.height ?? 640;
++    list.push({ name: '左任務欄', x: side, y: 122, w: wallW, h: wallH });
++    list.push({ name: '右任務欄', x: W - side - wallW, y: 122, w: wallW, h: wallH });
++    const advance = spec('div_16')?.height ?? 84;
++    const advanceBottom = spec('div_16')?.bottom ?? 24;
++    list.push({ name: '推進一季', x: W - side - 200, y: H - advanceBottom - advance, w: 200, h: advance });
++    const streetBottom = resolveHallStreetBottom(cfg, cssScale, chrome.streetScale, 0.115 * 1080);
++    const mail = mailboxEntryAnchor(false, W, H, chrome.streetScale, chrome.sideInset, streetBottom);
++    const size = mailboxEntrySize(false);
++    list.push({ name: '季報信箱', x: W - mail.right - size.width, y: H - mail.bottom - size.height, w: size.width, h: size.height });
++    const year1 = year1CardFit(W - 2 * (side + wallW), cssScale);
++    const year1H = year1.compact ? year1.height : 92;
++    list.push({ name: '首年目標列', x: (W - year1.width) / 2, y: 130, w: year1.width, h: year1H });
++    list.push({ name: '底部導覽', x: 440, y: H - 24 - chrome.dockHeight, w: W - 880, h: chrome.dockHeight });
++    return list;
++}
++
++const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++function mountCard(): { hall: Node; host: Node; card: TodayThreeTasksCard } {
++    patchStub();
++    const hall = new Node('Canvas');
++    hall.layer = UI_2D;
++    hall.addComponent(UITransform).setContentSize(1920, 1080);
++    const host = new Node('TodayThreeHost');
++    (host as any).setParent(hall); // eslint-disable-line @typescript-eslint/no-explicit-any
++    const card = host.addComponent(TodayThreeTasksCard);
++    card.relayout = card.relayout.bind(card);
++    const env = card as unknown as { currentFitInput(): TodayThreeFitInput };
++    env.currentFitInput = () => VIEWS[1].input;
++    card.mount((key) => key, { onItem: () => undefined, onToggle: () => undefined });
++    card.refresh({
++        visible: true, collapsed: false, doneCount: 1, total: 3,
++        items: [0, 1, 2].map((i) => ({ nameKey: `n${i}`, done: i === 0, target: 'season' })),
++    } as unknown as Parameters<TodayThreeTasksCard['refresh']>[0]);
++    return { hall, host, card };
++}
++
++export function createTodayThreeCardLayerSuite(): TestSuite {
++    const suite = new TestSuite('TodayThreeCardLayer（今天三件事看得到、按得到、不擋人）');
++    suite.test('掛上後每個子節點的 layer 都等於大廳 layer', () => {
++        const { hall, host } = mountCard();
++        const all: Node[] = [];
++        const walk = (n: Node): void => { all.push(n); n.children.forEach(walk); };
++        walk(host);
++        assert.equals(7, all.length, 'host、title、toggle、body、三列');
++        for (const n of all) assert.equals(hall.layer, n.layer, n.name);
++    });
++    for (const v of VIEWS) {
++        suite.test(`${v.name}：不蓋主鈕、信箱、任務欄、目標列；不出畫面；按鈕至少 44px、字至少 12px`, () => {
++            const fit = todayThreeCardFit(v.input);
++            const box: Box = { name: '小卡', x: fit.left, y: fit.top, w: fit.width, h: fit.headerHeight + 3 * fit.rowHeight + fit.padding };
++            assert.isTrue(box.x >= 0 && box.y >= 0 && box.x + box.w <= v.input.canvasWidth && box.y + box.h <= v.input.canvasHeight, '出畫面');
++            for (const other of obstacles(v.input)) assert.isFalse(overlaps(box, other), `蓋到${other.name}`);
++            const css = v.input.cssScale;
++            assert.isTrue(fit.rowHeight * css >= 44 && fit.headerHeight * css >= 44, '按鈕太小');
++            assert.isTrue(fit.font * css >= 12, '字太小');
++        });
++    }
++    return suite;
++}
