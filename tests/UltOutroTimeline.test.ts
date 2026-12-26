@@ -37,6 +37,8 @@ export function createUltOutroTimelineSuite(): TestSuite {
             const l = sampleLanding(t, true);
             assert.equals(0, l.rockAlpha);
             assert.equals(0, l.dustAlpha);
+            assert.equals(0, l.core);
+            assert.equals(0, l.scorch);
             assert.equals(1, l.ring);
         }
     });

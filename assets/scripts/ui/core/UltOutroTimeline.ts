@@ -69,8 +69,8 @@ export function sampleLanding(t: number, reduceMotion: boolean): LandingSample {
   const u = clamp01(t / LANDING_SECONDS);
   const fade = clamp01((1 - u) / 0.45);
   return {
-    core: Math.pow(1 - u, 2.4),
-    scorch: 0.7 * clamp01(u / 0.08) * fade,
+    core: reduceMotion ? 0 : Math.pow(1 - u, 2.4),
+    scorch: reduceMotion ? 0 : 0.7 * clamp01(u / 0.08) * fade,
     ring: reduceMotion ? 1 : 0.25 + 1.55 * easeOut(u),
     ringAlpha: (reduceMotion ? 0.35 : 0.9) * Math.pow(1 - u, 1.2),
     dust: easeOut(u),
