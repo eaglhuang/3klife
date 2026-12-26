@@ -1,0 +1,112 @@
+From b9859fe4afa1883dd1ca56072475d438c497c6af Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:04:42 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20=E5=A4=A7=E5=BB=B3=E5=A4=9C=E9=96=93?=
+ =?UTF-8?q?=E7=AA=97=E6=99=AF=E8=B7=9F=E8=91=97=E5=A3=93=E6=9A=97=EF=BC=88?=
+ =?UTF-8?q?1228-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui-spec/skins/lobby-hall-screen.skin.json    | 12 ++++++------
+ assets/scripts/ui/core/LobbyHallThemeNodeView.ts |  3 +++
+ tests/LobbyHallThemeNodeView.test.ts             | 16 ++++++++++++++++
+ 3 files changed, 25 insertions(+), 6 deletions(-)
+
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index cb912f6ec..f5f6d6a5e 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -29,11 +29,11 @@
+             "repeatSpanRatio": 0.55,
+             "stops": [
+               {
+-                "color": "rgba(255,170,80,.18)",
++                "color": "rgba(80,60,51,.63)",
+                 "offset": 0
+               },
+               {
+-                "color": "transparent",
++                "color": "rgba(10,16,40,.55)",
+                 "offset": 0.55
+               }
+             ]
+@@ -56,14 +56,14 @@
+         },
+         "stops": [
+           {
+-            "color": "rgba(255,170,80,.18)",
++            "color": "rgba(80,60,51,.63)",
+             "offset": 0,
+-            "opacity": 0.18
++            "opacity": 1
+           },
+           {
+-            "color": "#000000",
++            "color": "rgba(10,16,40,.55)",
+             "offset": 0.55,
+-            "opacity": 0
++            "opacity": 1
+           }
+         ]
+       }
+diff --git a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+index 4517472c8..7303374e1 100644
+--- a/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
++++ b/assets/scripts/ui/core/LobbyHallThemeNodeView.ts
+@@ -7,6 +7,7 @@
+  * SpriteFrame 載入函式可注入，預設走 resources.load；同一節點連續換圖時只採用最後一次的結果。
+  * Unity 對照：像一個持有 Transform 根節點的 ThemeBinder，用 tag 找 Image 後換 sprite 與 color。
+  */
++import { GradientBackground } from '../components/GradientBackground';
+ import { setSpriteFillColor } from '../components/SolidBackground';
+ import { Color, Node, resources, Sprite, SpriteFrame, UIOpacity } from 'cc';
+ import type { HallTint } from '../../core/systems/HallTheme';
+@@ -71,6 +72,8 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
+         const node = findUcufNode(this._root, nodeId);
+         const rgb = parseHexRgb(tint.color);
+         if (!node || !rgb) return;
++        // 夜色的顏色與透明度烘在漸層規格裡：漸層重畫會蓋掉 sprite.color，這裡再上色反而壓淡
++        if (nodeId === LOBBY_HALL_THEME_NODE_IDS.nightTint && node.getComponent(GradientBackground)) return;
+         const alpha = Math.round(Math.min(1, Math.max(0, tint.alpha)) * 255);
+         const sprite = node.getComponent(Sprite);
+         if (sprite) {
+diff --git a/tests/LobbyHallThemeNodeView.test.ts b/tests/LobbyHallThemeNodeView.test.ts
+index 27c7a1a2d..525f176c5 100644
+--- a/tests/LobbyHallThemeNodeView.test.ts
++++ b/tests/LobbyHallThemeNodeView.test.ts
+@@ -1,6 +1,8 @@
+ /**
+  * LobbyHallThemeNodeView.test.ts — 幕府大廳主題套用的 Cocos 節點實作（UI-2-0148，UI-2-0123 子項）
+  */
++import * as fs from 'fs';
++import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { Node, Sprite, SpriteFrame, UIOpacity } from 'cc';
+ import { LobbyHallThemeNodeView, parseHexRgb } from '../assets/scripts/ui/core/LobbyHallThemeNodeView';
+@@ -57,6 +59,20 @@ export function createLobbyHallThemeNodeViewSuite(): TestSuite {
+         assert.equals(tint.getComponent(UIOpacity)?.opacity, 77, '季節色調透明度');
+     });
+ 
++    suite.test('夜色層規格帶得出壓暗：外圈＝設定檔的夜色與透明度，中央不比外圈淡', () => {
++        const read = (p: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources', p), 'utf8'));
++        const tint = read('data/hall-map/hall-theme.json').nightTint;
++        const slot = read('ui-spec/skins/lobby-hall-screen.skin.json').slots['auto.lobby-hall-screen.lobbyhallscreen_div_2'];
++        const rgba = `rgba(${parseHexRgb(tint.color)!.join(',')},${String(tint.alpha).replace(/^0/, '')})`;
++        for (const gradient of [slot.gradient, slot.backgroundLayers[0].gradient]) {
++            const [center, ...rest] = gradient.stops as Array<{ color: string; opacity?: number }>;
++            // 色標的 opacity 會再乘上 rgba 的透明度，寫了就會變淡
++            assert.isTrue(gradient.stops.every((stop: { opacity?: number }) => (stop.opacity ?? 1) === 1));
++            assert.isTrue(rest.length > 0 && rest.every((stop) => stop.color === rgba), '外圈壓暗');
++            assert.isTrue(Number(/,([.\d]+)\)$/.exec(center.color)![1]) >= tint.alpha, '中央暖光也要壓暗');
++        }
++    });
++
+     suite.test('parseHexRgb 解析 #RRGGBB，格式錯誤回傳 null', () => {
+         assert.equals(parseHexRgb('#FFAA50')?.join(','), '255,170,80', '有井號');
+         assert.equals(parseHexRgb('0a1028')?.join(','), '10,16,40', '無井號');
+-- 
+2.43.0
+
