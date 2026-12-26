@@ -241,7 +241,7 @@ import type { ShopTier } from '../LifeShopGameLogic';
 import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
 import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
-import { portraitSpotLayout } from '../LifeVenueSpotLayout';
+import { venueListButtonRect } from '../LifeVenueSpotLayout';
 import { LIFE_VENUE_HOTSPOT_ZH } from './LifeVenueHotspotZh';
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import { figureStoryPlan } from './LifeFigureStoryPlan';
@@ -773,7 +773,7 @@ export class LifeProtoScene extends Component {
     private practiceSpots: { node: Node; label: Label; spot: PracticeSpot; hit: Node; base?: FindRect }[] = [];
     /** 目前場景切換到的 sceneId，決定哪些熱區可見 */
     private practiceSceneId = '';
-    /** 直拿店內收放不下的熱點：「這裡能做什麼」圓鈕與它清單裡的項目 */
+    /** 直拿店內的熱點全收進這裡：「這裡能做什麼」圓鈕與它清單裡的項目 */
     private spotListBtn: Node | null = null;
     private spotListLabel: Label | null = null;
     private spotListRest: PracticeSpot[] = [];
@@ -4208,7 +4208,7 @@ export class LifeProtoScene extends Component {
     }
 
     /**
-     * 直拿店內：最多直接擺兩個熱點（小牌、地面或家具高度、不疊、不壓人、不進上方三分之一），其餘收進圓鈕清單。
+     * 直拿店內：不直接擺熱點，全部收進「這裡能做什麼」圓鈕清單。
      * 鈕的矩形用「不讓位」的預設位置算，避免與找人鈕、信封互相讓來讓去。
      */
     private keepSpotsPortrait(): void {
@@ -4221,30 +4221,16 @@ export class LifeProtoScene extends Component {
             const lay = rosterRailLayout(unshown, this.avatarRailView(true));
             buttons.push(...lay.slots, ...(lay.prev ? [lay.prev] : []), ...(lay.next ? [lay.next] : []));
         }
-        const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId && !!p.base);
+        const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId);
+        for (const ps of spots) ps.node.active = false;
         const key = JSON.stringify([this.practiceSceneId, this.w, this.h, rects, buttons]);
         if (key === this.spotKey) return;
         this.spotKey = key;
+        this.spotListRest = spots.map((p) => p.spot);
         const u = unitOf(this.w, this.h);
-        const side = 44 * u;
         // 頭上還有動作圖示與泡泡：人的範圍往上多留三成
         const people = rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h * 1.3 }));
-        const wants = spots.map(({ base, label }) => {
-            const w = Math.max(side * 1.5, label.fontSize * (Array.from(label.string).length + 1));
-            return { x: base!.x + base!.w / 2 - w / 2, y: base!.y, w, h: side };
-        });
-        const out = portraitSpotLayout(this.w, this.h, wants, buttons, people, 68 * u, 6 * u);
-        this.spotListRest = [];
-        spots.forEach((ps, i) => {
-            const r = out.spots[i];
-            ps.node.active = !!r;
-            if (!r) { this.spotListRest.push(ps.spot); return; }
-            ps.label.overflow = Label.Overflow.NONE;
-            placeBox(ps.node, r.x - this.panX, r.y, r.w, r.h);
-            fitLabel(ps.label, r.w, r.h, 0);
-            placeBox(ps.hit, 0, 0, r.w, r.h);
-        });
-        this.placeSpotListButton(this.spotListRest.length > 0 ? out.button : null);
+        this.placeSpotListButton(spots.length > 0 ? venueListButtonRect(this.w, this.h, buttons, people, 68 * u, 6 * u) : null);
     }
 
     /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */
@@ -5685,6 +5671,8 @@ export class LifeProtoScene extends Component {
 
     private refreshPracticeSpots(): void {
         this.layoutPracticeSpots(this.worldW, this.h); // 每家店的底圖對位不同，換店要重算
+        // 直拿進出工作店不一定重排版面：底列（含打工鈕）在這裡排，打工鈕才不會停在畫面中央
+        if (this.opts.visit && this.h > this.w) this.layoutPlayerButtons(this.w, this.h);
         this.refreshWorkButton();
         // 玩家的大街不擺練習方塊（出城逛逛 UX：練習在店內做）
         const hideOnStreet = !!this.opts.visit && this.practiceSceneId === STREET_SCENE_ID;
