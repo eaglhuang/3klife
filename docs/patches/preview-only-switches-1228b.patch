@@ -1,0 +1,131 @@
+diff --git a/assets/scripts/core/systems/BattleSharedWeather.ts b/assets/scripts/core/systems/BattleSharedWeather.ts
+index 55c35dc74..250a47e7d 100644
+--- a/assets/scripts/core/systems/BattleSharedWeather.ts
++++ b/assets/scripts/core/systems/BattleSharedWeather.ts
+@@ -3,3 +3,3 @@
+  *
+- * 開關預設關（data/world-weather.v1.json 的 battleUsesSharedWeather，或網址 ?battleWeatherShared=1）：
++ * 開關預設關（data/world-weather.v1.json 的 battleUsesSharedWeather，或網址 ?battleWeatherShared=1（僅預覽模式））：
+  * 關著時回 null，呼叫端照原本的季節抽取，一個位元都不差。
+@@ -13,6 +13,16 @@ import { currentWorldWeather, type WorldWeatherTable } from './WorldWeather';
+ 
++/** 網址參數 ?battleWeatherShared=1 只給預覽模式；公開版一律忽略。PREVIEW 由 ui/scenes/FirstYearEntry 傳入 */
++export function resolveBattleWeatherPreview(isPreview: boolean, search: string | null | undefined): boolean {
++    if (isPreview !== true || !search) return false;
++    return new URLSearchParams(search).get('battleWeatherShared') === '1';
++}
++
++let previewOn = false;
++
++export function setBattleWeatherPreview(on: boolean): void {
++    previewOn = on;
++}
++
+ export function sharedBattleWeatherOn(table: WorldWeatherTable): boolean {
+-    if (table.battleUsesSharedWeather === true) return true;
+-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+-    return /[?&]battleWeatherShared=1(&|$)/.test(search);
++    return table.battleUsesSharedWeather === true || previewOn;
+ }
+diff --git a/assets/scripts/ui/scenes/FirstYearEntry.ts b/assets/scripts/ui/scenes/FirstYearEntry.ts
+index dccfe5bc7..43252dbec 100644
+--- a/assets/scripts/ui/scenes/FirstYearEntry.ts
++++ b/assets/scripts/ui/scenes/FirstYearEntry.ts
+@@ -1,5 +1,6 @@
+ /**
+- * FirstYearEntry — ?firstYear=1 驗收入口：僅預覽模式有效（比照 QaSaveEntry）；判斷在 core/systems/FirstYearFlow。
++ * FirstYearEntry — ?firstYear=1、?battleWeatherShared=1 驗收入口：僅預覽模式有效（比照 QaSaveEntry）；判斷在 core。
+  */
+ import { PREVIEW } from 'cc/env';
++import { resolveBattleWeatherPreview, setBattleWeatherPreview } from '../../core/systems/BattleSharedWeather';
+ import { resolveFirstYearPreview, setFirstYearPreview } from '../../core/systems/FirstYearFlow';
+@@ -9,2 +10,3 @@ export function applyFirstYearEntry(search: string = typeof location !== 'undefi
+     setFirstYearPreview(resolveFirstYearPreview(PREVIEW, search));
++    setBattleWeatherPreview(resolveBattleWeatherPreview(PREVIEW, search));
+ }
+diff --git a/build-templates/web-desktop/responsive-frame.js b/build-templates/web-desktop/responsive-frame.js
+index 283a44a55..7af585d65 100644
+--- a/build-templates/web-desktop/responsive-frame.js
++++ b/build-templates/web-desktop/responsive-frame.js
+@@ -69,3 +69,8 @@
+ 
+-    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；網址 ?fullbleed=1 打開。
++    // 本機或區網網址（開發、驗收用的伺服器）；公開版網域一律不算。
++    function isDevHost(hostname) {
++        return /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(hostname || '');
++    }
++
++    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；本機或區網網址加 ?fullbleed=1 打開，公開版忽略。
+     function applyFullBleedSwitch(browserWindow) {
+@@ -73,2 +78,3 @@
+         const search = (browserWindow.location && browserWindow.location.search) || '';
++        if (!isDevHost(browserWindow.location && browserWindow.location.hostname)) return;
+         if (root && root.classList && /[?&]fullbleed=1(&|$)/.test(search)) root.classList.add('full-bleed');
+diff --git a/build-templates/web-desktop/style.css b/build-templates/web-desktop/style.css
+index a1302032b..f04a87afd 100644
+--- a/build-templates/web-desktop/style.css
++++ b/build-templates/web-desktop/style.css
+@@ -26,3 +26,3 @@ html, body {
+ 
+-/* 橫拿背景鋪滿（預設關；網址加 ?fullbleed=1 試看，PROG-2-full-bleed）：左右不再內縮外框，
++/* 橫拿背景鋪滿（預設關；本機或區網網址加 ?fullbleed=1 試看，PROG-2-full-bleed）：左右不再內縮外框，
+    改由引擎的安全區告訴各畫面避開瀏海。上下（含直拿的模糊帶）照舊。 */
+diff --git a/tests/BattleSharedWeather.test.ts b/tests/BattleSharedWeather.test.ts
+index f2c774416..ec509155d 100644
+--- a/tests/BattleSharedWeather.test.ts
++++ b/tests/BattleSharedWeather.test.ts
+@@ -11,3 +11,4 @@ import { Weather } from '../assets/scripts/shared/CommonEnums';
+ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, type BattleWeatherSeasonTable, type WeatherRollEncounter } from '../assets/scripts/core/systems/BattleWeatherRoll';
+-import { battleSharedWeather, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
++import { battleSharedWeather, resolveBattleWeatherPreview, setBattleWeatherPreview, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
++import { applyFirstYearEntry } from '../assets/scripts/ui/scenes/FirstYearEntry';
+ import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+@@ -30,5 +31,7 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+ 
+-    suite.test('資料檔預設關；網址參數可開', () => {
++    suite.test('資料檔預設關；網址參數只給預覽版', () => {
+         assert.isFalse(T.battleUsesSharedWeather === true);
+-        assert.isFalse(sharedBattleWeatherOn(T));
++        assert.isTrue(resolveBattleWeatherPreview(true, '?battleWeatherShared=1'));
++        assert.isFalse(resolveBattleWeatherPreview(false, '?battleWeatherShared=1'), '公開版帶參數＝無效');
++        assert.isFalse(resolveBattleWeatherPreview(true, ''));
+         const g = globalThis as { location?: unknown };
+@@ -36,3 +39,7 @@ export function createBattleSharedWeatherSuite(): TestSuite {
+         g.location = { search: '?battleWeatherShared=1' };
+-        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { g.location = before; }
++        // 測試環境的 PREVIEW 是 false，等同公開版
++        try { applyFirstYearEntry(); assert.isFalse(sharedBattleWeatherOn(T)); } finally { g.location = before; }
++        setBattleWeatherPreview(true);
++        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { setBattleWeatherPreview(false); }
++        assert.isTrue(sharedBattleWeatherOn(ON), '資料檔開關照舊');
+     });
+diff --git a/tests/WebSafeArea.test.ts b/tests/WebSafeArea.test.ts
+index 05af19e46..91b59e10d 100644
+--- a/tests/WebSafeArea.test.ts
++++ b/tests/WebSafeArea.test.ts
+@@ -55,9 +55,9 @@ export function createWebSafeAreaSuite(): TestSuite {
+ 
+-    suite.test('橫拿背景鋪滿：預設關，?fullbleed=1 才讓引擎拿到整個寬度', () => {
++    suite.test('橫拿背景鋪滿：預設關，本機網址 ?fullbleed=1 才讓引擎拿到整個寬度', () => {
+         // eslint-disable-next-line @typescript-eslint/no-var-requires
+         const { applyFullBleedSwitch, readWindowSize } = require('../build-templates/web-desktop/responsive-frame');
+-        const phone = (search: string): unknown => {
++        const phone = (search: string, hostname = 'localhost'): unknown => {
+             const classes = new Set<string>();
+             return {
+-                innerWidth: 844, innerHeight: 390, location: { search }, navigator: {}, screen: {},
++                innerWidth: 844, innerHeight: 390, location: { search, hostname }, navigator: {}, screen: {},
+                 document: { documentElement: { classList: { add: (c: string) => classes.add(c), contains: (c: string) => classes.has(c) } } },
+@@ -66,4 +66,4 @@ export function createWebSafeAreaSuite(): TestSuite {
+         };
+-        const size = (search: string): string => {
+-            const win = phone(search);
++        const size = (search: string, hostname?: string): string => {
++            const win = phone(search, hostname);
+             applyFullBleedSwitch(win);
+@@ -75,2 +75,5 @@ export function createWebSafeAreaSuite(): TestSuite {
+         assert.equals('844x369', size('?v=2&fullbleed=1'));
++        assert.equals('844x369', size('?fullbleed=1', '192.168.1.20'));
++        // 公開版網域帶參數＝無效
++        for (const host of ['example.github.io', 'localhost.example.com', '8.8.8.8', '']) assert.equals('750x369', size('?fullbleed=1', host));
+     });
