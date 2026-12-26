@@ -1,8 +1,9 @@
 // @spec-source → 見 docs/cross-reference-index.md
 /** YearReportPage — 「第 N 年總結」白瓷釉整頁（View）。在宿主節點上重畫；轉向時跟著重排。 */
-import { Color, Graphics, Label, Mask, Node, ScrollView, sys, tween, UITransform, Vec3 } from 'cc';
+import { Color, director, Director, Graphics, Label, Mask, Node, ScrollView, sys, tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
+import { DeferredRebuild } from '../core/DeferredRebuild';
 import { currentScreenCssScale } from '../core/ReadableText';
 import type { YearReportPageModel } from '../core/YearReportController';
 import { YEAR_REPORT_CSS as CSS, yearReportLayout, type YearReportBox } from '../core/YearReportLayout';
@@ -64,11 +65,17 @@ function icon(parent: Node, kind: 'people' | 'shield', x: number, size: number):
     g.fill();
 }
 
+/** 每個宿主目前這次畫面的重建排隊與尺寸監聽 */
+const _live = new WeakMap<Node, { rebuild: DeferredRebuild; onSize: () => void }>();
+
 export function renderYearReportPage(
     host: Node, model: YearReportPageModel, onConfirm: () => void,
     personOf: (generalId: string) => YearReportPagePerson | undefined,
 ): void {
+    const prev = _live.get(host);
+    if (prev) { prev.rebuild.cancel(); host.off(Node.EventType.SIZE_CHANGED, prev.onSize); }
     const draw = (): void => {
+        if (!host.isValid) return;
         const old = host.getChildByName(ROOT);
         if (old) { old.removeFromParent(); old.destroy(); }
         const size = host.getComponent(UITransform)!;
@@ -134,10 +141,12 @@ export function renderYearReportPage(
 
         const button = child(root, 'btnCloseYearReport', layout.button);
         text(button, 'Label', model.confirmText, { x: 0, y: 0, w: layout.button.w, h: layout.button.h }, CSS.buttonFont * px, INK, Label.HorizontalAlign.CENTER);
-        button.on(Node.EventType.TOUCH_END, onConfirm);
+        button.on(Node.EventType.TOUCH_END, () => { rebuild.confirm(onConfirm); });
         MaterialPlate.attach(button, { kind: 'main', material: 'porcelain' });
     };
-    host.off(Node.EventType.SIZE_CHANGED);
-    host.on(Node.EventType.SIZE_CHANGED, draw);
+    const rebuild = new DeferredRebuild((run) => { director.once(Director.EVENT_BEFORE_UPDATE, run); }, draw);
+    const onSize = (): void => { rebuild.request(); };
+    _live.set(host, { rebuild, onSize });
+    host.on(Node.EventType.SIZE_CHANGED, onSize);
     draw();
 }
