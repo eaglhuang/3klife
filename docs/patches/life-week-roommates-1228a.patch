@@ -1,0 +1,1768 @@
+diff --git a/assets/resources/data/life-weeks/index.json b/assets/resources/data/life-weeks/index.json
+index 77ecb27629..528a8303c6 100644
+--- a/assets/resources/data/life-weeks/index.json
++++ b/assets/resources/data/life-weeks/index.json
+@@ -1 +1 @@
+-{"weeks": ["zf_zy"]}
++{"weeks": ["opening_roommates_01", "opening_roommates_02", "zf_zy"]}
+diff --git a/assets/resources/data/life-weeks/opening_roommates_01.json b/assets/resources/data/life-weeks/opening_roommates_01.json
+new file mode 100644
+index 0000000000..0e0bdca1c4
+--- /dev/null
++++ b/assets/resources/data/life-weeks/opening_roommates_01.json
+@@ -0,0 +1,435 @@
++{
++ "schema": "life-week.v1",
++ "id": "opening_roommates_01",
++ "titleKey": "life.week.opening_roommates_01.title",
++ "cast": {
++  "a": {
++   "generalId": "@youth"
++  },
++  "b": {
++   "generalId": "@peer"
++  }
++ },
++ "requires": {
++  "minAge": 14,
++  "maxAge": 17,
++  "seasons": [
++   1,
++   2,
++   3,
++   4
++  ]
++ },
++ "tags": [
++  "youth",
++  "comedy"
++ ],
++ "meter": {
++  "start": 2,
++  "min": 0,
++  "max": 5
++ },
++ "fallbackSceneId": "home_general",
++ "days": [
++  {
++   "day": 1,
++   "variants": [
++    {
++     "sceneId": "mil_barracks",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d1",
++     "says": [
++      {
++       "who": "a",
++       "lib": "skill",
++       "skill": "carpentry",
++       "part": "start"
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_01.d1.together",
++      "noteKey": "life.week.opening_roommates_01.d1.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_01.d1.solo",
++      "noteKey": "life.week.opening_roommates_01.d1.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 2,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.1.together"
++     },
++     "sceneId": "mil_barracks",
++     "time": "noon",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d2.a",
++     "says": [
++      {
++       "who": "b",
++       "lib": "skill",
++       "skill": "calligraphy",
++       "part": "fail_or_idle"
++      }
++     ]
++    },
++    {
++     "sceneId": "mil_barracks",
++     "time": "noon",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d2.b",
++     "says": [
++      {
++       "who": "b",
++       "lib": "skill",
++       "skill": "calligraphy",
++       "part": "fail_or_idle"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "day": 3,
++   "variants": [
++    {
++     "sceneId": "home_general",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d3",
++     "says": [
++      {
++       "who": "a",
++       "lib": "mission_fail",
++       "index": 0
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_01.d3.together",
++      "noteKey": "life.week.opening_roommates_01.d3.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_01.d3.solo",
++      "noteKey": "life.week.opening_roommates_01.d3.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 4,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.3.together"
++     },
++     "sceneId": "home_garden",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d4.a",
++     "says": [
++      {
++       "who": "b",
++       "lib": "mission_done",
++       "index": 0
++      }
++     ]
++    },
++    {
++     "sceneId": "home_garden",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d4.b",
++     "says": [
++      {
++       "who": "b",
++       "lib": "mission_done",
++       "index": 0
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "day": 5,
++   "variants": [
++    {
++     "sceneId": "home_garden",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d5",
++     "says": [
++      {
++       "who": "a",
++       "lib": "mission_fail",
++       "index": 1
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_01.d5.together",
++      "noteKey": "life.week.opening_roommates_01.d5.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_01.d5.solo",
++      "noteKey": "life.week.opening_roommates_01.d5.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 6,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.5.together"
++     },
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d6.a"
++    },
++    {
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d6.b"
++    }
++   ]
++  },
++  {
++   "day": 7,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.d7",
++     "says": [
++      {
++       "who": "a",
++       "lib": "thanks",
++       "stage": "friend",
++       "index": 1
++      },
++      {
++       "who": "b",
++       "lib": "thanks",
++       "stage": "friend",
++       "index": 1
++      }
++     ]
++    }
++   ]
++  }
++ ],
++ "endings": [
++  {
++   "id": "chaotic_buddies",
++   "when": {
++    "kind": "compare",
++    "fact": "count.together",
++    "op": "==",
++    "value": 3
++   },
++   "titleKey": "life.week.opening_roommates_01.end.chaotic_buddies.title",
++   "shortKey": "life.week.opening_roommates_01.end.chaotic_buddies.short",
++   "meterShow": 5,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.end.chaotic_buddies"
++    }
++   ]
++  },
++  {
++   "id": "friendly_rivals",
++   "when": {
++    "kind": "compare",
++    "fact": "count.solo",
++    "op": "==",
++    "value": 3
++   },
++   "titleKey": "life.week.opening_roommates_01.end.friendly_rivals.title",
++   "shortKey": "life.week.opening_roommates_01.end.friendly_rivals.short",
++   "meterShow": 1,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.end.friendly_rivals"
++    }
++   ]
++  },
++  {
++   "id": "balanced_roommates",
++   "titleKey": "life.week.opening_roommates_01.end.balanced_roommates.title",
++   "shortKey": "life.week.opening_roommates_01.end.balanced_roommates.short",
++   "meterShow": 3,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_01.end.balanced_roommates"
++    }
++   ]
++  }
++ ]
++}
+diff --git a/assets/resources/data/life-weeks/opening_roommates_02.json b/assets/resources/data/life-weeks/opening_roommates_02.json
+new file mode 100644
+index 0000000000..ed85b9fbdd
+--- /dev/null
++++ b/assets/resources/data/life-weeks/opening_roommates_02.json
+@@ -0,0 +1,421 @@
++{
++ "schema": "life-week.v1",
++ "id": "opening_roommates_02",
++ "titleKey": "life.week.opening_roommates_02.title",
++ "cast": {
++  "a": {
++   "generalId": "@youth"
++  },
++  "b": {
++   "generalId": "@peer"
++  }
++ },
++ "requires": {
++  "minAge": 14,
++  "maxAge": 17,
++  "seasons": [
++   1,
++   2,
++   3,
++   4
++  ],
++  "when": {
++   "any": [
++    {
++     "kind": "flag",
++     "key": "life.week.opening_roommates_01.end.chaotic_buddies"
++    },
++    {
++     "kind": "flag",
++     "key": "life.week.opening_roommates_01.end.friendly_rivals"
++    },
++    {
++     "kind": "flag",
++     "key": "life.week.opening_roommates_01.end.balanced_roommates"
++    }
++   ]
++  }
++ },
++ "tags": [
++  "youth",
++  "comedy"
++ ],
++ "meter": {
++  "start": 2,
++  "min": 0,
++  "max": 5
++ },
++ "fallbackSceneId": "home_general",
++ "days": [
++  {
++   "day": 1,
++   "variants": [
++    {
++     "sceneId": "mil_barracks",
++     "time": "night",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d1",
++     "says": [
++      {
++       "who": "a",
++       "lib": "mission_fail",
++       "index": 1
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_02.d1.together",
++      "noteKey": "life.week.opening_roommates_02.d1.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_02.d1.solo",
++      "noteKey": "life.week.opening_roommates_02.d1.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 2,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.1.together"
++     },
++     "sceneId": "mil_barracks",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d2.a"
++    },
++    {
++     "sceneId": "mil_barracks",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d2.b"
++    }
++   ]
++  },
++  {
++   "day": 3,
++   "variants": [
++    {
++     "sceneId": "home_garden",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d3",
++     "says": [
++      {
++       "who": "a",
++       "lib": "skill",
++       "skill": "foraging",
++       "part": "start"
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_02.d3.together",
++      "noteKey": "life.week.opening_roommates_02.d3.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_02.d3.solo",
++      "noteKey": "life.week.opening_roommates_02.d3.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 4,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.3.together"
++     },
++     "sceneId": "home_garden",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d4.a"
++    },
++    {
++     "sceneId": "home_garden",
++     "time": "morning",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d4.b"
++    }
++   ]
++  },
++  {
++   "day": 5,
++   "variants": [
++    {
++     "sceneId": "home_general",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d5",
++     "says": [
++      {
++       "who": "b",
++       "lib": "mission_fail",
++       "index": 0
++      }
++     ]
++    }
++   ],
++   "choice": {
++    "options": [
++     {
++      "id": "together",
++      "labelKey": "life.week.opening_roommates_02.d5.together",
++      "noteKey": "life.week.opening_roommates_02.d5.together.note",
++      "icon": "wood",
++      "meter": 1
++     },
++     {
++      "id": "solo",
++      "labelKey": "life.week.opening_roommates_02.d5.solo",
++      "noteKey": "life.week.opening_roommates_02.d5.solo.note",
++      "icon": "wood",
++      "meter": -1
++     }
++    ]
++   }
++  },
++  {
++   "day": 6,
++   "variants": [
++    {
++     "when": {
++      "kind": "flag",
++      "key": "pick.5.together"
++     },
++     "sceneId": "home_general",
++     "time": "night",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d6.a"
++    },
++    {
++     "sceneId": "home_general",
++     "time": "night",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d6.b"
++    }
++   ]
++  },
++  {
++   "day": 7,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.d7",
++     "says": [
++      {
++       "who": "a",
++       "lib": "thanks",
++       "stage": "friend",
++       "index": 1
++      },
++      {
++       "who": "b",
++       "lib": "thanks",
++       "stage": "friend",
++       "index": 1
++      }
++     ]
++    }
++   ]
++  }
++ ],
++ "endings": [
++  {
++   "id": "handy_partners",
++   "when": {
++    "kind": "compare",
++    "fact": "count.together",
++    "op": "==",
++    "value": 3
++   },
++   "titleKey": "life.week.opening_roommates_02.end.handy_partners.title",
++   "shortKey": "life.week.opening_roommates_02.end.handy_partners.short",
++   "meterShow": 5,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.end.handy_partners"
++    }
++   ]
++  },
++  {
++   "id": "bickering_duo",
++   "when": {
++    "kind": "compare",
++    "fact": "count.solo",
++    "op": "==",
++    "value": 3
++   },
++   "titleKey": "life.week.opening_roommates_02.end.bickering_duo.title",
++   "shortKey": "life.week.opening_roommates_02.end.bickering_duo.short",
++   "meterShow": 1,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.end.bickering_duo"
++    }
++   ]
++  },
++  {
++   "id": "warm_roommates",
++   "titleKey": "life.week.opening_roommates_02.end.warm_roommates.title",
++   "shortKey": "life.week.opening_roommates_02.end.warm_roommates.short",
++   "meterShow": 3,
++   "variants": [
++    {
++     "sceneId": "mkt_teahouse",
++     "time": "dusk",
++     "actors": [
++      {
++       "who": "a",
++       "x": 30
++      },
++      {
++       "who": "b",
++       "x": 70
++      }
++     ],
++     "captionKey": "life.week.opening_roommates_02.end.warm_roommates"
++    }
++   ]
++  }
++ ]
++}
+diff --git a/assets/resources/data/story-config.json b/assets/resources/data/story-config.json
+index f9f49fc2d9..36fdcd5308 100644
+--- a/assets/resources/data/story-config.json
++++ b/assets/resources/data/story-config.json
+@@ -130,6 +130,78 @@
+         "end": { "type": "end" }
+       }
+     },
++    {
++      "id": "LIFE_WEEK_opening_roommates_01_chaotic_buddies",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.chaotic_buddies", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_opening_roommates_01_friendly_rivals",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.friendly_rivals", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_opening_roommates_01_balanced_roommates",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_01.end.balanced_roommates", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_opening_roommates_02_handy_partners",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.handy_partners", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_opening_roommates_02_bickering_duo",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.bickering_duo", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
++    {
++      "id": "LIFE_WEEK_opening_roommates_02_warm_roommates",
++      "kind": "bond",
++      "trigger": { "event": "life.week.end", "when": null },
++      "priority": 0,
++      "repeatable": true,
++      "start": "n1",
++      "nodes": {
++        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.opening_roommates_02.end.warm_roommates", "value": true }], "next": "end" },
++        "end": { "type": "end" }
++      }
++    },
+     {
+       "id": "LIFE_WEEK_zf_zy_again",
+       "kind": "bond",
+diff --git a/assets/scripts/core/life/LifeWeek.ts b/assets/scripts/core/life/LifeWeek.ts
+index ace756627e..6a503e9b4e 100644
+--- a/assets/scripts/core/life/LifeWeek.ts
++++ b/assets/scripts/core/life/LifeWeek.ts
+@@ -60,6 +60,8 @@ export interface LifeWeekOption {
+     readonly meter: number;
+     /** 有寫＝依這個角色的性別在 labelKey 後接 .he／.she */
+     readonly genderOf?: string;
++    /** 選完後，下一天畫面先顯示這句結果 */
++    readonly noteKey?: string;
+ }
+ 
+ export interface LifeWeekDay {
+@@ -72,6 +74,7 @@ export interface LifeWeekEnding {
+     readonly id: string;
+     readonly when?: Condition;
+     readonly shortKey: string;
++    readonly titleKey?: string;
+     readonly meterShow: number | 'single';
+     readonly variants: readonly LifeWeekVariant[];
+ }
+@@ -81,7 +84,7 @@ export interface LifeWeek {
+     readonly id: string;
+     readonly titleKey: string;
+     readonly cast: Readonly<Record<string, { readonly generalId: string }>>;
+-    readonly requires: { readonly minAge: number; readonly seasons: readonly number[]; readonly when?: Condition };
++    readonly requires: { readonly minAge: number; readonly maxAge?: number; readonly seasons: readonly number[]; readonly when?: Condition };
+     readonly tags?: readonly string[];
+     readonly meter: { readonly start: number; readonly min: number; readonly max: number };
+     readonly fallbackSceneId: string;
+@@ -231,6 +234,7 @@ export function isLifeWeekComplete(week: LifeWeek, picks: LifeWeekPicks): boolea
+ export interface LifeWeekEndingView {
+     readonly id: string;
+     readonly shortKey: string;
++    readonly titleKey?: string;
+     readonly meterShow: number | 'single';
+     readonly screen: LifeWeekVariant | null;
+     /** 結局畫面（第 days.length＋1 天）的「昨天／前天」小牌 */
+@@ -243,7 +247,7 @@ export function lifeWeekEnding(week: LifeWeek, picks: LifeWeekPicks): LifeWeekEn
+     const day = week.days.length + 1;
+     const facts = lifeWeekFacts(week, picks, day);
+     const e = week.endings.find((x) => lifeWeekWhen(x.when, facts));
+-    return e ? { id: e.id, shortKey: e.shortKey, meterShow: e.meterShow, screen: screenOf(e.variants, facts), previous: previousPick(week, picks, day) } : null;
++    return e ? { id: e.id, shortKey: e.shortKey, titleKey: e.titleKey, meterShow: e.meterShow, screen: screenOf(e.variants, facts), previous: previousPick(week, picks, day) } : null;
+ }
+ 
+ export function lifeWeekLabelKey(option: LifeWeekOption, genderOfWho: (who: string) => 'male' | 'female'): string {
+@@ -254,11 +258,15 @@ export function lifeWeekLabelKey(option: LifeWeekOption, genderOfWho: (who: stri
+ export function lifeWeekTextKeys(week: LifeWeek, genderOfWho: (who: string) => 'male' | 'female'): string[] {
+     const keys = [week.titleKey];
+     for (const d of week.days) {
+-        for (const o of d.choice?.options ?? []) keys.push(lifeWeekLabelKey(o, genderOfWho));
++        for (const o of d.choice?.options ?? []) {
++            keys.push(lifeWeekLabelKey(o, genderOfWho));
++            if (o.noteKey) keys.push(o.noteKey);
++        }
+         for (const v of d.variants) if (v.captionKey) keys.push(v.captionKey);
+     }
+     for (const e of week.endings) {
+         keys.push(e.shortKey);
++        if (e.titleKey) keys.push(e.titleKey);
+         for (const v of e.variants) if (v.captionKey) keys.push(v.captionKey);
+     }
+     return keys.filter((k, i) => keys.indexOf(k) === i);
+@@ -289,6 +297,41 @@ export function lifeWeekSays(week: LifeWeek): Array<{ say: LifeWeekSay; generalI
+         (all, v) => all.concat((v.says ?? []).map((say) => ({ say, generalId: week.cast[say.who].generalId }))), []);
+ }
+ 
++/** 角色代號「開局少年」與「同齡夥伴」：故事不綁定武將時用 */
++export const LIFE_WEEK_YOUTH = '@youth';
++export const LIFE_WEEK_PEER = '@peer';
++
++export const isLifeWeekDynamic = (week: LifeWeek): boolean =>
++    Object.keys(week.cast).some((k) => week.cast[k].generalId.charAt(0) === '@');
++
++/** 把代號換成實際武將 id */
++export function resolveLifeWeekCast(week: LifeWeek, youthId: string, peerId: string): LifeWeek {
++    const cast: Record<string, { generalId: string }> = {};
++    for (const k of Object.keys(week.cast)) {
++        const id = week.cast[k].generalId;
++        cast[k] = { generalId: id === LIFE_WEEK_YOUTH ? youthId : id === LIFE_WEEK_PEER ? peerId : id };
++    }
++    return { ...week, cast };
++}
++
++/**
++ * 開局少年＝名冊裡屬於少年候選、年齡仍在範圍內的那位；同齡夥伴＝候選清單的下一位（只在劇情裡出現，不改名冊）。
++ * 沒有少年（已長大或舊檔沒選過）回 null。
++ */
++export function lifeWeekYouthPair(candidates: readonly string[], ageOf: (id: string) => number | undefined,
++    maxAge: number, usable: (id: string) => boolean = () => true): { youthId: string; peerId: string; age: number } | null {
++    for (let i = 0; i < candidates.length; i++) {
++        const age = ageOf(candidates[i]);
++        if (age === undefined || age > maxAge) continue;
++        // 夥伴依序往下找還能出場的那位
++        for (let j = 1; j < candidates.length; j++) {
++            const peerId = candidates[(i + j) % candidates.length];
++            if (usable(peerId)) return { youthId: candidates[i], peerId, age };
++        }
++    }
++    return null;
++}
++
+ export interface LifeWeekRoster {
+     /** 是否在自己名冊；有給時，故事至少要有一位是自己的（其餘可以是街上訪客） */
+     owned?(generalId: string): boolean;
+@@ -309,7 +352,10 @@ export interface LifeWeekRoster {
+ export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean {
+     if (week.requires.seasons.indexOf(roster.season) < 0) return false;
+     const ids = Object.keys(week.cast).map((k) => week.cast[k].generalId);
+-    if (!ids.every((id) => roster.available(id) && (roster.ageOf(id) ?? 0) >= week.requires.minAge)) return false;
++    if (!ids.every((id) => {
++        const age = roster.ageOf(id) ?? 0;
++        return roster.available(id) && age >= week.requires.minAge && age <= (week.requires.maxAge ?? Infinity);
++    })) return false;
+     const owned = roster.owned;
+     if (owned && !ids.some((id) => owned(id))) return false;
+     const hasSay = roster.hasSay;
+diff --git a/assets/scripts/ui/coreux/LifeWeekView.ts b/assets/scripts/ui/coreux/LifeWeekView.ts
+index 3214962582..855102ae45 100644
+--- a/assets/scripts/ui/coreux/LifeWeekView.ts
++++ b/assets/scripts/ui/coreux/LifeWeekView.ts
+@@ -57,19 +57,24 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
+         : scene.view.options.length
+             ? scene.view.options.map((o) => ({ action: `${LIFE_WEEK_PICK}${o.id}`, label: labelOf(scene.view.day, o.id) }))
+             : [{ action: LIFE_WEEK_NEXT, label: tr('ui.life_week.next') }];
+-    const captionKey = scene.kind === 'ending' ? scene.view.shortKey : screen?.captionKey;
++    // 結局優先用那一幕自己的旁白，沒寫才用短句
++    const captionKey = scene.kind === 'ending' ? screen?.captionKey ?? scene.view.shortKey : screen?.captionKey;
++    const noteKey = previous && previous.daysAgo === 1
++        ? week.days.find((d) => d.day === previous.day)?.choice?.options.find((o) => o.id === previous.optionId)?.noteKey
++        : undefined;
++    const endingTitle = scene.kind === 'ending' && scene.view.titleKey ? tr(scene.view.titleKey) : '';
+     return {
+         bg: `life/scenes/${screen?.sceneId ?? week.fallbackSceneId}`,
+         title: tr(week.titleKey),
+-        dayLabel: scene.kind === 'ending' ? tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
++        dayLabel: scene.kind === 'ending' ? endingTitle || tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
+         previous: previous ? tr(previous.daysAgo === 1 ? 'ui.life_week.yesterday' : 'ui.life_week.earlier', labelOf(previous.day, previous.optionId)) : '',
+         actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
+         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
+         caption: captionKey ? tr(captionKey) : '',
+-        lines: (screen?.says ?? []).map((say) => {
++        lines: (noteKey ? [tr(noteKey)] : []).concat((screen?.says ?? []).map((say) => {
+             const id = week.cast[say.who].generalId;
+             return tr('ui.life_week.says', ports.nameOf(id), ports.sayText(id, say));
+-        }),
++        })),
+         buttons,
+         leave: tr('ui.life_week.leave'),
+     };
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index d3afdfa00e..a994e27460 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1775,7 +1775,8 @@ export class LifeProtoScene extends Component {
+         void this.lifeWeek.load();
+         const week = this.lifeWeek.isOpen || this.showBadge
+             ? null : this.lifeWeek.available(this.actors.map((x) => this.realIdOfActor(x.id)));
+-        const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
++        const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId)
++            .filter((id) => id !== this.lifeWeek.storyPeerId) : [];
+         const a = canWatchStory(this.slotSkipState())
+             ? this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && cast.indexOf(this.realIdOfActor(x.id)) >= 0)
+             : undefined;
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+index e876cd41f6..9c2840a6bb 100644
+--- a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+@@ -5,7 +5,7 @@
+  */
+ import { Node } from 'cc';
+ import {
+-    lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek,
++    isLifeWeekDynamic, lifeWeekSayFile, lifeWeekSays, lifeWeekYouthPair, resolveLifeWeekCast, lifeWeekSayText, normalizeLifeWeek,
+     type LifeWeek, type LifeWeekRoster, type LifeWeekSay,
+ } from '../../../core/life/LifeWeek';
+ import {
+@@ -28,6 +28,10 @@ export class LifeWeekEntry {
+     private _page: UxPage | null = null;
+     /** 武將表：訪客的年齡、性別、名字從這裡查 */
+     private _catalog = new Map<string, { age?: number; gender?: string; name?: string }>();
++    /** 開局少年候選（starter-youth-config） */
++    private _youths: string[] = [];
++    /** 目前代入的同齡夥伴與年齡（只影響劇情） */
++    private _peer: { id: string; age: number } | null = null;
+     /** 台詞庫檔（目前語系，缺檔退 zh-TW），鍵＝dir/name */
+     private _lines = new Map<string, unknown>();
+ 
+@@ -42,6 +46,8 @@ export class LifeWeekEntry {
+             await services().loadBloodlineRuleTables();
+             const all = await res.loadJson('data/generals') as Array<{ id: string; age?: number; gender?: string; name?: string }>;
+             this._catalog = new Map(all.map((g) => [g.id, g]));
++            const youth = await res.loadJson('data/starter-youth-config') as { candidates?: Array<{ id: string }> };
++            this._youths = (youth.candidates ?? []).map((c) => c.id);
+             const locale = services().i18n.currentLocale;
+             for (const week of this._weeks) {
+                 for (const { say } of lifeWeekSays(week)) {
+@@ -58,10 +64,34 @@ export class LifeWeekEntry {
+         }));
+     }
+ 
++    /** 只在劇情裡出現的同齡夥伴：徽章不掛在他身上（街上那位是大人版） */
++    public get storyPeerId(): string | null { return this._peer?.id ?? null; }
++
+     /** 現在可以看的那一則；沒有回 null。onStreet＝目前街上的人（訪客可以當配角） */
+     public available(onStreet: readonly string[]): LifeWeek | null {
+         if (!this._ready) return null;
+-        return nextLifeWeek(this._weeks, this._roster(onStreet), services().session.storyAuthority().meta().flags);
++        this._peer = null;
++        const roster = services().session.roster;
++        const pair = lifeWeekYouthPair(this._youths, (id) => roster.find((g) => g.id === id)?.age, 17, (id) => {
++            const g = roster.find((x) => x.id === id);
++            if (!g) return !services().session.heldPrisonerIds().has(id);
++            return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
++        });
++        const weeks: LifeWeek[] = [];
++        for (const week of this._weeks) {
++            if (!isLifeWeekDynamic(week)) weeks.push(week);
++            else if (pair) weeks.push(resolveLifeWeekCast(week, pair.youthId, pair.peerId));
++        }
++        if (pair) this._peer = { id: pair.peerId, age: pair.age };
++        const flags = services().session.storyAuthority().meta().flags;
++        // 只挑現場掛得上徽章的故事，免得看不到的那則擋住看得到的
++        const here = (w: LifeWeek): boolean => Object.keys(w.cast).some((k) => {
++            const id = w.cast[k].generalId;
++            return id !== this._peer?.id && onStreet.indexOf(id) >= 0;
++        });
++        const next = nextLifeWeek(weeks.filter((w) => w.requires.maxAge === undefined && here(w)), this._roster(onStreet), flags);
++        // 少年故事優先；夥伴在劇情裡視為同齡
++        return nextLifeWeek(weeks.filter((w) => w.requires.maxAge !== undefined && here(w)), this._roster(onStreet, this._peer), flags) ?? next;
+     }
+ 
+     public get isOpen(): boolean { return !!this._page; }
+@@ -116,7 +146,7 @@ export class LifeWeekEntry {
+         return lifeWeekSayText(this._lines.get(`${dir}/${name}`), generalId, say);
+     }
+ 
+-    private _roster(onStreet: readonly string[]): LifeWeekRoster {
++    private _roster(onStreet: readonly string[], peer: { id: string; age: number } | null = null): LifeWeekRoster {
+         const { session, i18n } = services();
+         const find = (id: string) => session.roster.find((g) => g.id === id);
+         return {
+@@ -124,12 +154,13 @@ export class LifeWeekEntry {
+             owned: (id) => !!find(id),
+             available: (id) => {
+                 const g = find(id);
++                if (!g && id === peer?.id) return !session.heldPrisonerIds().has(id);
+                 // 牢裡的俘虜不能當街上的友人
+                 if (!g) return onStreet.indexOf(id) >= 0 && !session.heldPrisonerIds().has(id);
+                 return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
+             },
+             hasSay: (id, say) => this._sayText(id, say) !== '',
+-            ageOf: (id) => find(id)?.age ?? this._catalog.get(id)?.age,
++            ageOf: (id) => (id === peer?.id ? peer.age : find(id)?.age ?? this._catalog.get(id)?.age),
+             // 武將資料的性別寫「男／女」
+             genderOf: (id) => (['女', 'female'].indexOf((find(id) ?? this._catalog.get(id))?.gender ?? '') >= 0 ? 'female' : 'male'),
+             flag: (key) => !!session.storyAuthority().meta().flags[key],
+diff --git a/i18n-requests/life-week-roommates-1228a.json b/i18n-requests/life-week-roommates-1228a.json
+new file mode 100644
+index 0000000000..3137e55fc1
+--- /dev/null
++++ b/i18n-requests/life-week-roommates-1228a.json
+@@ -0,0 +1,474 @@
++{
++  "task": "life-week-roommates-1228a",
++  "requests": [
++    {
++      "key": "life.week.opening_roommates_01.title",
++      "zhTW": "新室友的第一週：床位、煮飯與闖禍",
++      "screen": "street",
++      "maxWidth": 24,
++      "note": "標題"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d1",
++      "zhTW": "剛分到同一間宿舍，靠窗吹風的好床位卻只有一張，兩人抱著被褥站在原地大眼瞪小眼。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第1天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d1.together",
++      "zhTW": "投壺決定一起整理",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d1.together.note",
++      "zhTW": "結果兩個人忙著搬床架，笑著約好輪流睡靠窗。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d1.solo",
++      "zhTW": "各睡各的誰也不讓",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d1.solo.note",
++      "zhTW": "各自把被褥鋪成界線，結果半夜雙雙滾到地上。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d2.a",
++      "zhTW": "共用書案上多了一道墨漬與一根歪毛筆，雙方盯著對方的袖口看了整整三息。雖然還在互相指認誰沾到墨，兩個人已經一起拿布把書案擦出光亮。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第2天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d2.b",
++      "zhTW": "共用書案上多了一道墨漬與一根歪毛筆，雙方盯著對方的袖口看了整整三息。誰也不肯先認，結果各自賭氣把自己那半張桌子整理得比軍營還整齊。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第2天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d3",
++      "zhTW": "兩人心血來潮想自己開火煮一鍋熱粥，結果米放太少、鹽差點撒成雪山。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第3天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d3.together",
++      "zhTW": "合作補救熬成稠湯",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d3.together.note",
++      "zhTW": "一個猛加水一個切嫩菜，煮出一鍋賣相怪異卻意外暖胃的湯。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d3.solo",
++      "zhTW": "各自重煮互不偷看",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d3.solo.note",
++      "zhTW": "一鍋太稀像清茶、一鍋太稠像糊漿，最後偷偷互換一口品評。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d4.a",
++      "zhTW": "準備出門操練時發現隨身布腰帶不見了，兩人翻遍床底與院牆懷疑對方亂收。忙得滿頭大汗後，才發現腰帶正好好綁在其中一人當作包袱繩的木箱上。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第4天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d4.b",
++      "zhTW": "準備出門操練時發現隨身布腰帶不見了，兩人翻遍床底與院牆懷疑對方亂收。嘴上互相數落，低頭一看腰帶竟然悄悄纏在曬衣竹竿上隨風飄揚。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第4天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d5",
++      "zhTW": "趁教官沒注意在院裡試飛紙鳶，線一鬆竟然直直卡進隔壁屋簷的瓦片縫。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第5天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d5.together",
++      "zhTW": "搭人梯一起取回來",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d5.together.note",
++      "zhTW": "一人踩穩一人踮腳勾下紙鳶，卻被路過的管事抓個正著罰掃院子。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d5.solo",
++      "zhTW": "老實去跟管事說明",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d5.solo.note",
++      "zhTW": "管事忍笑派人拿長竿取下，還順手叫兩人隔天把廊簷落葉清乾淨。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d6.a",
++      "zhTW": "拿著長竹帚並排掃著庭院，原本安靜的晨光裡漸漸響起壓不住的憋笑聲。兩人比賽誰掃得比較直線，掃完居然把落葉堆成一隻圓胖小龜。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第6天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d6.b",
++      "zhTW": "拿著長竹帚並排掃著庭院，原本安靜的晨光裡漸漸響起壓不住的憋笑聲。雖然一開始各自悶頭掃地，轉角撞見彼此沾著灰的臉後瞬間笑開。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第6天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.d7",
++      "zhTW": "忙完一整週回到熟悉的小桌前，這兩張原本陌生的臉似乎已經沒那麼陌生了。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第7天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.chaotic_buddies",
++      "zhTW": "才住在一起七天就默契滿分，連管事都記住「這兩個人最好別放太近」。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.chaotic_buddies.short",
++      "zhTW": "一起闖禍一起笑",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.chaotic_buddies.title",
++      "zhTW": "默契十足的闖禍搭檔",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.friendly_rivals",
++      "zhTW": "明明每天都在暗暗較勁，真遇上麻煩時卻又默契十足地替對方擋了一半。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.friendly_rivals.short",
++      "zhTW": "嘴硬卻很有默契",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.friendly_rivals.title",
++      "zhTW": "嘴硬心軟的好對手",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.balanced_roommates",
++      "zhTW": "吵過、笑過、也一起掃過地，兩人在這座府邸的第一週熱鬧又踏實。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.balanced_roommates.short",
++      "zhTW": "終於習慣彼此",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_01.end.balanced_roommates.title",
++      "zhTW": "漸入佳境的新室友",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.opening_roommates_02.title",
++      "zhTW": "新室友的第二週：漏雨、偷菜與破燈籠",
++      "screen": "street",
++      "maxWidth": 24,
++      "note": "標題"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d1",
++      "zhTW": "夜裡突然下起驟雨，屋頂漏下兩串水滴，但整個廊下只找得到一隻大木盆。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第1天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d1.together",
++      "zhTW": "並排挪床共用一盆",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d1.together.note",
++      "zhTW": "兩人把兩處漏點引進同一隻盆，聽著咚咚水聲反而越笑越睡著。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d1.solo",
++      "zhTW": "各自翻找湯碗接水",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d1.solo.note",
++      "zhTW": "一人抱盆一人端著小陶碗每隔一陣倒一次，整晚忙成接力賽。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d2.a",
++      "zhTW": "一早準備上課卻找不到昨天剛借來的兵法竹簡，兩人皺眉互相打量對方的書袋。兩人一齊把被褥抖成浪花，竹簡居然穩穩滾落在兩人床鋪正中間。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第2天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d2.b",
++      "zhTW": "一早準備上課卻找不到昨天剛借來的兵法竹簡，兩人皺眉互相打量對方的書袋。各自板著臉翻找了半刻，結果在昨晚用來墊湯碗的木箱底下發現竹簡。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第2天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d3",
++      "zhTW": "院子角落的小菜圃被啃掉兩片嫩葉，土面上留下一串圓圓小小的奇怪腳印。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第3天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d3.together",
++      "zhTW": "合作蹲守捉小賊",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d3.together.note",
++      "zhTW": "躲在竹籬後屏息等了半晌，竟是一隻圓滾滾的白兔正專心嚼菜葉。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d3.solo",
++      "zhTW": "先紮起小竹籬護菜",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d3.solo.note",
++      "zhTW": "兩人比賽誰紮得最結實，轉頭看見白兔坐在籬外歪著頭看他們。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d4.a",
++      "zhTW": "隔天一早打開院門，發現那隻偷菜的小白兔竟乖乖坐在門檻曬日頭，一點也不怕生。兩人七嘴八舌爭著幫牠取威風名字，最後一致決定就叫「白團子」。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第4天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d4.b",
++      "zhTW": "隔天一早打開院門，發現那隻偷菜的小白兔竟乖乖坐在門檻曬日頭，一點也不怕生。嘴上說著要把牠趕走，手裡卻各自偷偷塞了半片軟嫩菜葉到門邊。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第4天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d5",
++      "zhTW": "在廊下試揮木棒練招式時，一個轉身竟然不小心在管事掛著的風燈上劃出小裂口。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第5天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d5.together",
++      "zhTW": "聯手貼紙補好它",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d5.together.note",
++      "zhTW": "一人拿漿糊一人拉素紙，順手還在補丁旁畫了隻歪嘴巴小虎。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d5.solo",
++      "zhTW": "主動去向管事坦白",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d5.solo.note",
++      "zhTW": "管事捧著破燈看半天沒生氣，笑著叫兩人學著自己重糊一盞新的。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "選完後下一天顯示的結果"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d6.a",
++      "zhTW": "入夜後新掛起來的風燈透出暖黃微光，影壁上剛好映出一個圓乎乎的奇怪影子。路過的同僚駐足看了半天，紛紛誇讚這隻歪嘴小虎越看越有喜氣。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第6天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d6.b",
++      "zhTW": "入夜後新掛起來的風燈透出暖黃微光，影壁上剛好映出一個圓乎乎的奇怪影子。兩個人並排蹲在廊下仰頭欣賞自己親手糊好的燈籠，得意得直點頭。",
++      "screen": "street",
++      "maxWidth": 100,
++      "note": "第6天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.d7",
++      "zhTW": "第二週眨眼就過去了，回頭看滿屋子的小痕跡，原本拘束的室友如今已像親手足一樣熟稔。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "第7天旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.handy_partners",
++      "zhTW": "從接漏雨、捉兔子到補燈籠樣樣合拍，連管事遇見小麻煩都想第一個找他們幫忙。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.handy_partners.short",
++      "zhTW": "連補燈籠都合拍",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.handy_partners.title",
++      "zhTW": "絕佳的手作小搭檔",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.bickering_duo",
++      "zhTW": "雖然每件事都各自堅持辦法，最後兜兜轉轉總會笑著湊成一塊兒把事做完。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.bickering_duo.short",
++      "zhTW": "鬥嘴中也變熟了",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.bickering_duo.title",
++      "zhTW": "越吵越熟的冤家室友",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.warm_roommates",
++      "zhTW": "漏雨也好、歪嘴小虎也好，這第二週的點點滴滴讓這間小屋子充滿了笑聲。",
++      "screen": "street",
++      "maxWidth": 60,
++      "note": "結局旁白"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.warm_roommates.short",
++      "zhTW": "宿舍變得好熱鬧",
++      "screen": "street",
++      "maxWidth": 12,
++      "note": "結局短句"
++    },
++    {
++      "key": "life.week.opening_roommates_02.end.warm_roommates.title",
++      "zhTW": "越來越像家人的夥伴",
++      "screen": "street",
++      "maxWidth": 16,
++      "note": "結局名稱"
++    },
++    {
++      "key": "life.week.common.drink_invite.she",
++      "zhTW": "找她喝酒",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "夥伴是女性時的選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.common.go_along.she",
++      "zhTW": "陪她去",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "夥伴是女性時的選項按鈕（可兩行）"
++    },
++    {
++      "key": "life.week.common.drink_pull.she",
++      "zhTW": "拉她喝",
++      "screen": "street",
++      "maxWidth": 10,
++      "note": "夥伴是女性時的選項按鈕（可兩行）"
++    }
++  ]
++}
+diff --git a/tests/LifeWeekCheck.ts b/tests/LifeWeekCheck.ts
+index 16b5ec390e..9cf06e1ff9 100644
+--- a/tests/LifeWeekCheck.ts
++++ b/tests/LifeWeekCheck.ts
+@@ -64,7 +64,7 @@ export function checkLifeWeek(raw: unknown, ctx: LifeWeekCheckContext): LifeWeek
+ 
+     // 斷鏈
+     const castKeys = Object.keys(week.cast);
+-    for (const who of castKeys) if (!ctx.generals[week.cast[who].generalId]) bad('斷鏈', `cast.${who} 沒有這位武將`);
++    for (const who of castKeys) if (week.cast[who].generalId.charAt(0) !== '@' && !ctx.generals[week.cast[who].generalId]) bad('斷鏈', `cast.${who} 沒有這位武將`);
+     const scene = (id: string): void => {
+         if (ctx.sceneIds.indexOf(id) < 0) bad('斷鏈', `沒有場景 ${id}`);
+         else if (!ctx.hasImage(`life/scenes/${id}`)) warnings.push(`素材：場景 ${id} 沒圖（走 fallbackSceneId）`);
+diff --git a/tests/LifeWeekPlay.test.ts b/tests/LifeWeekPlay.test.ts
+index 9bee3b6360..72406980e4 100644
+--- a/tests/LifeWeekPlay.test.ts
++++ b/tests/LifeWeekPlay.test.ts
+@@ -7,7 +7,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
+-import { isLifeWeekOpen, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
++import { isLifeWeekOpen, lifeWeekYouthPair, resolveLifeWeekCast, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
+ import {
+     isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
+     LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
+@@ -111,6 +111,45 @@ export function createLifeWeekPlaySuite(): TestSuite {
+         assert.equals(null, normalizeLifeWeek(raw));
+     });
+ 
++    suite.test('室友兩則：代入開局少年與同齡夥伴；第二則要看過第一則；台詞三位少年都查得到', () => {
++        const youths = (read('assets/resources/data/starter-youth-config.json') as { candidates: Array<{ id: string }> }).candidates.map((c) => c.id);
++        assert.equals(null, lifeWeekYouthPair(youths, () => 30, 17));
++        assert.equals(youths[2], lifeWeekYouthPair(youths, (id) => (id === youths[0] ? 15 : undefined), 17, (id) => id !== youths[1])!.peerId);
++        for (const chosen of youths) {
++            const pair = lifeWeekYouthPair(youths, (id) => (id === chosen ? 15 : undefined), 17)!;
++            assert.equals(chosen, pair.youthId);
++            assert.isTrue(pair.peerId !== chosen);
++            for (const id of ['opening_roommates_01', 'opening_roommates_02']) {
++                const raw = normalizeLifeWeek(read(`assets/resources/data/life-weeks/${id}.json`))!;
++                const story = resolveLifeWeekCast(raw, pair.youthId, pair.peerId);
++                for (const { say, generalId } of lifeWeekSays(story)) {
++                    const { dir, name } = lifeWeekSayFile(say);
++                    for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
++                        const text = lifeWeekSayText(read(`assets/resources/data/${dir}/${lang}/${name}.json`), generalId, say);
++                        assert.isTrue(text.length > 0 && text.indexOf('酒') < 0, `${lang} ${generalId} ${name}`);
++                    }
++                }
++                const seen = id === 'opening_roommates_02';
++                assert.equals(!seen, isLifeWeekOpen(story, roster(15)));
++                assert.isTrue(isLifeWeekOpen(story, { ...roster(15), flag: () => true }));
++                assert.isFalse(isLifeWeekOpen(story, { ...roster(18), flag: () => true }));
++            }
++        }
++        const story = resolveLifeWeekCast(normalizeLifeWeek(read('assets/resources/data/life-weeks/opening_roommates_01.json'))!, 'zhao-yun', 'guan-yu');
++        let play = lifeWeekAct(story, startLifeWeek(), 'pick:together');
++        const second = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
++        assert.equals('life.week.opening_roommates_01.d1.together.note', second.lines[0]);
++        for (const action of ['next', 'pick:together', 'next', 'pick:together', 'next']) play = lifeWeekAct(story, play, action);
++        play = lifeWeekAct(story, play, 'next');
++        const end = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
++        assert.equals('life.week.opening_roommates_01.end.chaotic_buddies.title', end.dayLabel);
++        assert.equals('life.week.opening_roommates_01.end.chaotic_buddies', end.caption);
++        for (const [w, h] of [[375, 812], [812, 375]]) {
++            const { frame, items } = lifeWeekScreen(w, h, second);
++            assert.isTrue(items.every((i) => i.y >= 0 && i.y + i.h <= frame.h + 1e-6), `${w}x${h}`);
++        }
++    });
++
+     suite.test('訪客可當配角，但至少一位要在自己名冊', () => {
+         assert.isTrue(isLifeWeekOpen(week, { ...roster(18), owned: (id) => id === 'zhao-yun' }));
+         assert.isFalse(isLifeWeekOpen(week, { ...roster(18), owned: () => false }));

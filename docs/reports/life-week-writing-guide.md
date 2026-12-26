@@ -107,3 +107,9 @@
  ]
 }
 ```
+
+## 12/26 追加（套 life-week-roommates-1228a.patch 後可用）
+
+- 不綁定武將的故事：`cast` 寫 `"@youth"`（開局三選一那位少年）與 `"@peer"`（另一位少年候選，劇中當同齡、不改存檔）；`requires` 加 `"maxAge":17`。
+- 選項可寫 `noteKey`：選完後下一天先顯示這句結果。
+- 結局可寫 `titleKey`（結局名稱）；結局那一幕的 `captionKey` 優先於 `shortKey`。
