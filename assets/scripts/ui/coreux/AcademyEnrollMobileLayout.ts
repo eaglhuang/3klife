@@ -55,6 +55,9 @@ const FONT = 16;
 const ACADEMY_H = 108;
 const MENTOR_H = 110;
 const BAR_H = 72;
+/** 缺入學令提示列 */
+const NOTE_H = 60;
+const NOTE_FONT = 21;
 const STATS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
 const LOCK: number[][] = [[0.2, 0.46, 0.8, 0.46, 0.8, 0.9, 0.2, 0.9]];
 const SHACKLE: number[][] = [[0.32, 0.46, 0.32, 0.26, 0.42, 0.12, 0.58, 0.12, 0.68, 0.26, 0.68, 0.46]];
@@ -189,7 +192,10 @@ export function academyEnrollMobileScreen(
     const academyH = cardRows * cardH + (cardRows - 1) * GAP;
 
     const barY = y + h - PAD - BAR_H;
-    const modeY = barY - GAP - 4 - TAP;
+    /** 缺入學令：原因放大、緊貼在入學鈕上方 */
+    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
+    const noteH = tokenNote ? NOTE_H + GAP : 0;
+    const modeY = barY - GAP - 4 - TAP - noteH;
     const mentorY = modeY - GAP - mentorH;
     const academyY = mentorY - GAP - academyH;
     const heroY = top + TAP + GAP;
@@ -200,7 +206,7 @@ export function academyEnrollMobileScreen(
     const plateY = heroY + heroH - plateH;
     const target = { gender: data.student.gender, age: data.student.age };
     const paths = studentHeroOf(data.student.artId, target);
-    const hint = t.acEnrollNotice || (compact ? '' : (t.acEnrollHint ?? '').split('\n')[0]);
+    const hint = tokenNote ? '' : t.acEnrollNotice || (compact ? '' : (t.acEnrollHint ?? '').split('\n')[0]);
     // 提示泡泡在立繪上方，不蓋住臉
     const artY = heroY + (hint ? 46 : 0);
     out.push({ k: 'image', path: paths[0], alts: paths.slice(1), shadowPath: studentShadowOf(target), bright: 1, fit: 'hero', x: left + 56, y: artY, w: iw - 112, h: plateY + 14 - artY });
@@ -306,6 +312,12 @@ export function academyEnrollMobileScreen(
         const stat = data.vm.courseBias?.stat;
         const label = stat ? T('bias_short', lookupStat(lookup, stat)) : T('bias_none_short');
         button(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: FONT, wrap: true, x: left + modeW + GAP, y: modeY, w: iw - modeW - GAP, h: TAP });
+    }
+
+    if (tokenNote) {
+        const nr = rect(left, barY - GAP - NOTE_H, iw, NOTE_H);
+        card(out, nr, { fill: SKIN.goldPale, edge: SKIN.gold, line: 6, radius: 32 });
+        txt(out, tokenNote, NOTE_FONT, SKIN.goldDeep, rect(nr.x + 10, nr.y + 3, nr.w - 20, nr.h - 6), { wrap: true });
     }
 
     // ── 底列：說明、商城、入學 ──
