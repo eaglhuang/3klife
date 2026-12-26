@@ -6,7 +6,8 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
-export interface LifeWeekStageActor { readonly headId: string; readonly x: number }
+/** shared＝走共用讀取器（少年圖） */
+export interface LifeWeekStageActor { readonly headId: string; readonly x: number; readonly shared?: boolean }
 export interface LifeWeekStageProp { readonly path: string; readonly x: number; readonly h: number; readonly rot: number; readonly lift: number; readonly faded: boolean }
 
 export interface LifeWeekPageView {
@@ -66,7 +67,7 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
     // 人物以中心點對齊資料的百分比，靠邊時收進舞台內
     for (const a of view.actors) {
         const left = Math.max(stage.x, Math.min(stage.x + stage.w - size, stage.x + stage.w * clampPct(a.x) / 100 - size / 2));
-        items.push({ k: 'head', id: a.headId, square: true, x: left, y: ground - size, w: size, h: size });
+        items.push({ k: 'head', id: a.headId, square: true, shared: a.shared, x: left, y: ground - size, w: size, h: size });
     }
     for (const prop of view.props) {
         const side = stage.h * clampPct(prop.h) / 100;

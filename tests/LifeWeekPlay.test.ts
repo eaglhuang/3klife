@@ -139,6 +139,10 @@ export function createLifeWeekPlaySuite(): TestSuite {
         let play = lifeWeekAct(story, startLifeWeek(), 'pick:together');
         const second = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
         assert.equals('life.week.opening_roommates_01.d1.together.note', second.lines[0]);
+        const young = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, { ...ports, youngArtOf: (id) => (id === 'zhao-yun' ? `${id}-young` : null) });
+        assert.equals('zhao-yun-young,guan-yu', young.actors.map((a) => a.headId).join(), '有少年圖才換，沒圖用原本的像');
+        const adult = lifeWeekPageView(week, lifeWeekScene(week, startLifeWeek())!, art, { ...ports, youngArtOf: () => 'x-young' });
+        assert.isTrue(adult.actors.every((a) => a.headId !== 'x-young'));
         for (const action of ['next', 'pick:together', 'next', 'pick:together', 'next']) play = lifeWeekAct(story, play, action);
         play = lifeWeekAct(story, play, 'next');
         const end = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);

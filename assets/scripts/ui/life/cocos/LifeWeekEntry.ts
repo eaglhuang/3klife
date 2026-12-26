@@ -14,6 +14,7 @@ import {
 import { isCaptive } from '../../../core/systems/GeneralCaptivity';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
+import { GENERAL_ART_MANIFEST_JSON, manifestHasArt, type GeneralArtManifest } from '../../../core/systems/GeneralArtPaths';
 import { LIFE_WEEK_LEAVE, lifeWeekScreen } from '../../coreux/LifeWeekLayout';
 import { UxPage } from '../../coreux/UxPage';
 import { lifeWeekPageView, type LifeWeekArt } from '../../coreux/LifeWeekView';
@@ -30,6 +31,8 @@ export class LifeWeekEntry {
     private _catalog = new Map<string, { age?: number; gender?: string; name?: string }>();
     /** 開局少年候選（starter-youth-config） */
     private _youths: string[] = [];
+    /** 已經有少年圖的候選（美術 id＝<武將id>-young） */
+    private _young = new Set<string>();
     /** 目前代入的同齡夥伴與年齡（只影響劇情） */
     private _peer: { id: string; age: number } | null = null;
     /** 台詞庫檔（目前語系，缺檔退 zh-TW），鍵＝dir/name */
@@ -48,6 +51,9 @@ export class LifeWeekEntry {
             this._catalog = new Map(all.map((g) => [g.id, g]));
             const youth = await res.loadJson('data/starter-youth-config') as { candidates?: Array<{ id: string }> };
             this._youths = (youth.candidates ?? []).map((c) => c.id);
+            // 清單裡有少年頭像才換（沒放圖或清單讀不到就用原本的像）
+            const manifest = await res.loadJson(GENERAL_ART_MANIFEST_JSON).catch(() => null) as GeneralArtManifest | null;
+            this._young = new Set(manifest ? this._youths.filter((id) => manifestHasArt(manifest, `${id}-young`, 'avatar')) : []);
             const locale = services().i18n.currentLocale;
             for (const week of this._weeks) {
                 for (const { say } of lifeWeekSays(week)) {
@@ -106,6 +112,7 @@ export class LifeWeekEntry {
             genderOf: (id: string) => this._roster([]).genderOf(id),
             nameOf: (id: string) => services().session.roster.find((g) => g.id === id)?.name ?? this._catalog.get(id)?.name ?? id,
             sayText: (id: string, say: LifeWeekSay) => this._sayText(id, say),
+            youngArtOf: (id: string) => (this._young.has(id) ? `${id}-young` : null),
         };
         const page = new UxPage(parent, LIFE_WEEK_PAGE, ({ width, height, insets }) => {
             const scene = lifeWeekScene(week, play)!;

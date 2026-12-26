@@ -17,6 +17,8 @@ export interface LifeWeekViewPorts {
     t(key: string, ...args: string[]): string;
     genderOf(generalId: string): 'male' | 'female';
     nameOf(generalId: string): string;
+    /** 劇情裡這位改用的美術 id（少年圖）；沒有就回 null 用原本的像 */
+    youngArtOf?(generalId: string): string | null;
     /** 台詞庫那一句 */
     sayText(generalId: string, say: LifeWeekSay): string;
 }
@@ -68,7 +70,12 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
         title: tr(week.titleKey),
         dayLabel: scene.kind === 'ending' ? endingTitle || tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
         previous: previous ? tr(previous.daysAgo === 1 ? 'ui.life_week.yesterday' : 'ui.life_week.earlier', labelOf(previous.day, previous.optionId)) : '',
-        actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
+        actors: (screen?.actors ?? []).map((a) => {
+            const id = week.cast[a.who]?.generalId ?? '';
+            // 只有少年故事（有年齡上限）才換少年圖
+            const young = week.requires.maxAge === undefined ? null : ports.youngArtOf?.(id) ?? null;
+            return young ? { headId: young, x: a.x, shared: true } : { headId: id, x: a.x };
+        }),
         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
         caption: captionKey ? tr(captionKey) : '',
         lines: (noteKey ? [tr(noteKey)] : []).concat((screen?.says ?? []).map((say) => {
