@@ -16,7 +16,7 @@ import houseZhTW from '../assets/resources/i18n/parts/HOUSEUI.zh-TW.json';
 import houseZhCN from '../assets/resources/i18n/parts/HOUSEUI.zh-CN.json';
 import houseEn from '../assets/resources/i18n/parts/HOUSEUI.en.json';
 import houseJa from '../assets/resources/i18n/parts/HOUSEUI.ja.json';
-import { ACADEMY_GRADUATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademyGraduationView';
+import { ACADEMY_GRADUATION_FALLBACK_ZH_TW, academyShopBuyFailedText } from '../assets/scripts/ui/core/AcademyGraduationView';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
 import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
 import { previewSeasonBuyFromSnapshot } from '../assets/scripts/core/systems/nurture/AcademySkillBuyEntry';
@@ -251,6 +251,10 @@ export function createAcademyGraduationUiSuite(): TestSuite {
         await ctrl.show('g1', shopSnapshot(100));
         assert.isTrue(texts.academyGradShopBalance.includes('7'));
         assert.isFalse(texts.academyGradShopBalance.includes('100'));
+    });
+
+    suite.test('購買失敗提示不再提季上限；主表未併入時用繁中備援', () => {
+        assert.equals('學識點不足，沒有買成', academyShopBuyFailedText((k) => k));
     });
 
     suite.test('四語系：結業買戰法與結算文案鍵齊全', () => {

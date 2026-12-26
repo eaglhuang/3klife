@@ -34,7 +34,6 @@ export interface AcademySkillPointConfig {
     ceilingRatio: number;
     /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
     cumulativeStepPct: number;
-    /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
     maxSkillLevel: number;
 }
 

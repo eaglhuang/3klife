@@ -1,6 +1,6 @@
 /**
  * AcademyGraduationPurchase 單元測試：結業規劃（tier1 自動學、奧義排除、無檔位暫不提供）與學識點購買
- * （累計計價、提示折扣、單季上限、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
+ * （累計計價、提示折扣、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -108,7 +108,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
 
     suite.test('購買：累計計價，同季第二次更貴（small 第 2 次 17）', () => {
         const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1});
-        assert.isTrue(r.ok, '單季花 15、上限 40，第 2 次 17 應可買');
+        assert.isTrue(r.ok, '第 2 次 17 應可買');
         assert.equals(17, r.price, '第 2 次價格 17');
     });
 

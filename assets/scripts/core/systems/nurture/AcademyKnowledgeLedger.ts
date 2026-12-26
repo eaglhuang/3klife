@@ -62,7 +62,7 @@ export type FacilityUpgradeResult =
     | { ok: true; ledger: AcademyKnowledgeLedger; level: number; price: number }
     | { ok: false; ledger: AcademyKnowledgeLedger; level: number; price: number; reason: 'invalid-level' | 'max-level' | 'insufficient' };
 
-/** 買戰法結果（沿用 purchaseTactic 的計價與上限判定，成功時同步記入統一明細）。 */
+/** 買戰法結果（沿用 purchaseTactic 的計價，成功時同步記入統一明細）。 */
 export type KnowledgeTacticPurchaseResult =
     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
     | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'invalid-amount' | 'secret' | 'learned' };
@@ -213,7 +213,7 @@ export function upgradeFacilityWithKnowledge(
 }
 
 /**
- * 買戰法（Lv1）：價格與上限判定與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
+ * 買戰法（Lv1）：價格與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
  * 扣點走 spendKnowledge（用途 tactic），成功時同步記入統一明細。
  * AcademyGraduationPurchase.purchaseTacticFromKnowledge 轉呼叫本函式。
  */

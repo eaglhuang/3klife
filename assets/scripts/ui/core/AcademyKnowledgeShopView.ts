@@ -29,7 +29,7 @@ import {
     type KnowledgeShopState,
     type KnowledgeSpendRow,
 } from '../../core/systems/nurture/AcademyKnowledgeShop';
-import { ACADEMY_SKILL_POINT_CONFIG, hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+import { hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
 import { quickLearnDiscountPct, type AcademyQuickLearnTraitState } from '../../core/systems/nurture/AcademyQuickLearnTrait';
 import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
 import {

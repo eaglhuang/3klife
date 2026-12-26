@@ -13,7 +13,6 @@ import { knowsTactic } from '../InspiredTacticMap';
 import { purchaseTacticFromKnowledge } from './AcademyGraduationPurchase';
 import { readKnowledgeLedger } from './AcademyKnowledgeLedger';
 import {
-    ACADEMY_SKILL_POINT_CONFIG,
     type AcademySkillPointLedger,
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
