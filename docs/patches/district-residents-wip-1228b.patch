@@ -1,0 +1,686 @@
+From ac21981ad690f060b61306840750bbbfadce1e18 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:26:46 +0000
+Subject: [PATCH] =?UTF-8?q?wip(life):=20=E5=88=86=E5=8D=80=E5=9C=B0?=
+ =?UTF-8?q?=E5=9C=96=E6=9C=AC=E5=9C=B0=E5=B1=85=E6=B0=91=EF=BC=88=E6=9C=AA?=
+ =?UTF-8?q?=E5=8F=A6=E5=AF=A9=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/resources/data/life-city-qheads.json   |  33 ---
+ .../data/life-district-residents.json         | 241 ++++++++++++++++++
+ .../data/life-district-residents.json.meta    |  11 +
+ .../scripts/ui/life/LifeDistrictResidents.ts  |  51 ++++
+ .../ui/life/LifeDistrictResidents.ts.meta     |   9 +
+ .../scripts/ui/life/cocos/LifeCityMapPanel.ts |   1 +
+ .../ui/life/cocos/LifeCityQHeadLayer.ts       |  14 +-
+ docs/reports/missing-resident-heads.md        |  18 ++
+ i18n-requests/1228-b-district-residents.json  | 131 ++++++++++
+ tests/LifeDistrictResidents.test.ts           |  39 +++
+ 10 files changed, 509 insertions(+), 39 deletions(-)
+ create mode 100644 assets/resources/data/life-district-residents.json
+ create mode 100644 assets/resources/data/life-district-residents.json.meta
+ create mode 100644 assets/scripts/ui/life/LifeDistrictResidents.ts
+ create mode 100644 assets/scripts/ui/life/LifeDistrictResidents.ts.meta
+ create mode 100644 docs/reports/missing-resident-heads.md
+ create mode 100644 i18n-requests/1228-b-district-residents.json
+ create mode 100644 tests/LifeDistrictResidents.test.ts
+
+diff --git a/assets/resources/data/life-city-qheads.json b/assets/resources/data/life-city-qheads.json
+index 1b82d2f79..3093e257d 100644
+--- a/assets/resources/data/life-city-qheads.json
++++ b/assets/resources/data/life-city-qheads.json
+@@ -225,39 +225,6 @@
+         {"emote": "anger", "line": {"key": "life.cityq.hero.yuan_shao.2", "zh": "名門體面何在？快縮手！"}},
+         {"emote": "anger", "line": {"key": "life.cityq.hero.yuan_shao.3", "zh": "哼，看你誠心就寬恕你吧。"}}
+       ]
+-    },
+-    {
+-      "id": "drunkard",
+-      "name": {"key": "life.cityq.name.drunkard", "zh": "醉漢"},
+-      "female": false,
+-      "speed": 0.4,
+-      "pause": 0.6,
+-      "path": "life/street/npc_qheads/drunkard",
+-      "box": [0, 8, 241, 248],
+-      "h": 1.15,
+-      "poke": []
+-    },
+-    {
+-      "id": "scholar",
+-      "name": {"key": "life.cityq.name.scholar", "zh": "書生"},
+-      "female": false,
+-      "speed": 0.5,
+-      "pause": 0.45,
+-      "path": "life/street/npc_qheads/scholar",
+-      "box": [28, 0, 220, 250],
+-      "h": 1.25,
+-      "poke": []
+-    },
+-    {
+-      "id": "blacksmith",
+-      "name": {"key": "life.cityq.name.blacksmith", "zh": "鐵匠"},
+-      "female": false,
+-      "speed": 0.6,
+-      "pause": 0.2,
+-      "path": "life/street/npc_qheads/blacksmith",
+-      "box": [10, 13, 234, 243],
+-      "h": 1.15,
+-      "poke": []
+     }
+   ],
+   "poke": [
+diff --git a/assets/resources/data/life-district-residents.json b/assets/resources/data/life-district-residents.json
+new file mode 100644
+index 000000000..f2212c29a
+--- /dev/null
++++ b/assets/resources/data/life-district-residents.json
+@@ -0,0 +1,241 @@
++{
++ "schema": "life-district-residents.v1",
++ "note": "分區地圖的本地居民：依區與日夜上場；同一區同一時段每張臉只出現一次。職業名稱取自 life-civilian-pool.json，這裡只補該池沒有的兩個。",
++ "nightSlots": [
++  1,
++  6,
++  7
++ ],
++ "extraNames": {
++  "drunkard": "醉漢",
++  "patrol_soldier": "巡兵"
++ },
++ "faces": {
++  "apothecary": {
++   "path": "life/street/npc_qheads/apothecary_apprentice",
++   "box": [
++    20,
++    14,
++    198,
++    230
++   ],
++   "h": 1.15,
++   "female": false
++  },
++  "blacksmith": {
++   "path": "life/street/npc_qheads/blacksmith",
++   "box": [
++    10,
++    13,
++    234,
++    243
++   ],
++   "h": 1.15,
++   "female": false
++  },
++  "drunkard": {
++   "path": "life/street/npc_qheads/drunkard",
++   "box": [
++    0,
++    8,
++    241,
++    248
++   ],
++   "h": 1.15,
++   "female": false
++  },
++  "scholar": {
++   "path": "life/street/npc_qheads/scholar",
++   "box": [
++    28,
++    0,
++    220,
++    250
++   ],
++   "h": 1.25,
++   "female": false
++  },
++  "peddler": {
++   "path": "life/street/npc_qheads/street_peddler",
++   "box": [
++    15,
++    14,
++    240,
++    231
++   ],
++   "h": 1.2,
++   "female": false
++  },
++  "teahouse": {
++   "path": "life/street/npc_qheads/teahouse_owner",
++   "box": [
++    19,
++    23,
++    201,
++    227
++   ],
++   "h": 1.15,
++   "female": false
++  },
++  "constable": {
++   "path": "life/street/npc_qheads/yamen_constable",
++   "box": [
++    16,
++    3,
++    186,
++    246
++   ],
++   "h": 1.3,
++   "female": false
++  },
++  "young_woman": {
++   "path": "life/wedding/guest_qheads/guest_young_woman",
++   "box": [
++    40,
++    56,
++    176,
++    182
++   ],
++   "h": 1.1,
++   "female": true
++  },
++  "young_man": {
++   "path": "life/wedding/guest_qheads/guest_young_man",
++   "box": [
++    40,
++    46,
++    176,
++    192
++   ],
++   "h": 1.1,
++   "female": false
++  },
++  "older_woman": {
++   "path": "life/wedding/guest_qheads/guest_older_woman",
++   "box": [
++    40,
++    67,
++    176,
++    171
++   ],
++   "h": 1.1,
++   "female": true
++  },
++  "older_man": {
++   "path": "life/wedding/guest_qheads/guest_older_man",
++   "box": [
++    40,
++    46,
++    176,
++    192
++   ],
++   "h": 1.1,
++   "female": false
++  }
++ },
++ "occupationFace": {
++  "peddler": "peddler",
++  "teahouse_waiter": "teahouse",
++  "blacksmith": "blacksmith",
++  "drunkard": "drunkard",
++  "scholar": "scholar",
++  "tutor": "older_man",
++  "herb_boy": "apothecary",
++  "constable": "constable",
++  "courier": "young_man",
++  "money_clerk": "older_man",
++  "patrol_soldier": "constable",
++  "horse_dealer": "older_man",
++  "knife_grinder": "young_man",
++  "night_watchman": "older_man",
++  "cook": "older_woman",
++  "embroiderer": "young_woman",
++  "retired_elder": "older_man",
++  "woodcutter": "older_man",
++  "hunter": "young_man",
++  "village_girl": "young_woman",
++  "herbal_merchant": "apothecary"
++ },
++ "zones": {
++  "mkt": {
++   "day": [
++    "peddler",
++    "teahouse_waiter",
++    "blacksmith",
++    "embroiderer"
++   ],
++   "night": [
++    "drunkard",
++    "teahouse_waiter",
++    "night_watchman"
++   ]
++  },
++  "gov": {
++   "day": [
++    "constable",
++    "courier",
++    "money_clerk"
++   ],
++   "night": [
++    "constable",
++    "night_watchman"
++   ]
++  },
++  "edu": {
++   "day": [
++    "scholar",
++    "tutor",
++    "herb_boy",
++    "embroiderer"
++   ],
++   "night": [
++    "scholar",
++    "night_watchman"
++   ]
++  },
++  "mil": {
++   "day": [
++    "patrol_soldier",
++    "blacksmith",
++    "knife_grinder",
++    "horse_dealer"
++   ],
++   "night": [
++    "patrol_soldier",
++    "night_watchman"
++   ]
++  },
++  "home": {
++   "day": [
++    "cook",
++    "embroiderer",
++    "retired_elder",
++    "peddler"
++   ],
++   "night": [
++    "night_watchman",
++    "cook"
++   ]
++  },
++  "out": {
++   "day": [
++    "woodcutter",
++    "hunter",
++    "village_girl"
++   ],
++   "night": [
++    "hunter"
++   ]
++  },
++  "mtn": {
++   "day": [
++    "herbal_merchant",
++    "hunter",
++    "woodcutter"
++   ],
++   "night": [
++    "hunter"
++   ]
++  }
++ }
++}
+diff --git a/assets/resources/data/life-district-residents.json.meta b/assets/resources/data/life-district-residents.json.meta
+new file mode 100644
+index 000000000..1b9b263df
+--- /dev/null
++++ b/assets/resources/data/life-district-residents.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "ffcd12d7-6ea7-43b0-b214-3dcc7c87d1ae",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/LifeDistrictResidents.ts b/assets/scripts/ui/life/LifeDistrictResidents.ts
+new file mode 100644
+index 000000000..538670b65
+--- /dev/null
++++ b/assets/scripts/ui/life/LifeDistrictResidents.ts
+@@ -0,0 +1,51 @@
++/**
++ * LifeDistrictResidents — 分區地圖的本地居民（純函式，不依賴 cc）
++ * 資料：life-district-residents.json（誰在哪區、用哪張臉）＋ life-civilian-pool.json（職業名稱）。
++ */
++import residentsJson from '../../../resources/data/life-district-residents.json';
++import civilianJson from '../../../resources/data/life-civilian-pool.json';
++
++export interface ResidentHead {
++    readonly id: string;
++    readonly path: string;
++    readonly box: readonly [number, number, number, number];
++    readonly h: number;
++    readonly female: boolean;
++    readonly name: { readonly key: string; readonly zh: string };
++}
++
++interface ResidentsFile {
++    nightSlots: number[];
++    extraNames: Record<string, string>;
++    faces: Record<string, { path: string; box: [number, number, number, number]; h: number; female: boolean }>;
++    occupationFace: Record<string, string>;
++    zones: Record<string, { day: string[]; night: string[] }>;
++}
++
++const FILE = residentsJson as unknown as ResidentsFile;
++const OCCUPATIONS = (civilianJson as unknown as { occupations: Array<{ id: string; name: Record<string, string> }> }).occupations;
++const ID_PREFIX = 'res_';
++
++function headOf(occupation: string): ResidentHead | null {
++    const face = FILE.faces[FILE.occupationFace[occupation]];
++    const zh = OCCUPATIONS.find((o) => o.id === occupation)?.name['zh-TW'] ?? FILE.extraNames[occupation];
++    if (!face || !zh) return null;
++    return { id: ID_PREFIX + occupation, path: face.path, box: face.box, h: face.h, female: face.female, name: { key: `life.cityq.name.${occupation}`, zh } };
++}
++
++/** 這一區這個時段的居民；不認得的區當商店街。同一張臉只留第一位 */
++export function districtResidents(zoneId: string, slot: number): ResidentHead[] {
++    const zone = FILE.zones[zoneId] ?? FILE.zones.mkt;
++    const list = FILE.nightSlots.indexOf(slot) >= 0 ? zone.night : zone.day;
++    const out: ResidentHead[] = [];
++    for (const occupation of list) {
++        const head = headOf(occupation);
++        if (head && out.every((h) => h.path !== head.path)) out.push(head);
++    }
++    return out;
++}
++
++/** 狀態卡用：依居民 id 找回名字與頭像 */
++export function residentById(id: string): ResidentHead | null {
++    return id.indexOf(ID_PREFIX) === 0 ? headOf(id.slice(ID_PREFIX.length)) : null;
++}
+diff --git a/assets/scripts/ui/life/LifeDistrictResidents.ts.meta b/assets/scripts/ui/life/LifeDistrictResidents.ts.meta
+new file mode 100644
+index 000000000..453ef33a5
+--- /dev/null
++++ b/assets/scripts/ui/life/LifeDistrictResidents.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "2ce3eb16-bd1b-46c5-9782-612c92b5bffc",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index 76d08d701..f155bc989 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -478,6 +478,7 @@ export class LifeCityMapPanel extends Component {
+                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
+                 elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
+                 slot: layer.slot(),
++                zone: district.zoneId,
+             } : undefined,
+             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,
+         });
+diff --git a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+index 51d7724ab..0c4cd0929 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+@@ -8,6 +8,7 @@
+  *  - 兩位宿敵鬥嘴時，兩人中間出現「勸和」鈕。
+  *  - 換頁時會整層重建，貼圖在 onDestroy 歸還。
+  */
++import { districtResidents, residentById } from '../LifeDistrictResidents';
+ import { _decorator, Component, EventMouse, EventTouch, Graphics, input, Input, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+ import dataJson from '../../../../resources/data/life-city-qheads.json';
+ import { DAILY_ACT_THOUGHTS, dailyActOf, planDailyActs } from '../LifeDailyActs';
+@@ -29,6 +30,8 @@ export interface CityMapRect { readonly x: number; readonly y: number; readonly
+ /** 第二層（區）用的設定：大頭、指定先上街的人、點人回呼、日常小事件 */
+ export interface CityQHeadOptions {
+     readonly sizeScale?: number;
++    /** 這是哪一區（決定上場的本地居民） */
++    readonly zone?: string;
+     /** 一定上街的人（真的在這一區的武將） */
+     readonly people?: readonly CastEntry[];
+     /** 人在別處的武將（realId，底線或連字號皆可），不拿來湊熱鬧 */
+@@ -40,8 +43,6 @@ export interface CityQHeadOptions {
+     readonly bounce?: boolean;
+ }
+ 
+-/** 本地平民：沒有全身圖，平常不抽；名人不夠補位時才用他們的頭像補上 */
+-const CIVILIANS = ['drunkard', 'scholar', 'blacksmith'];
+ const ACT_TICK_SEC = 1.5;
+ const norm = (id: string): string => id.replace(/_/g, '-');
+ 
+@@ -62,7 +63,7 @@ const { ccclass } = _decorator;
+ 
+ /** 街上路人裡的某一位（名字、頭像），給狀態卡用 */
+ export function qheadCast(id: string): CastEntry | null {
+-    return (dataJson as unknown as { cast: CastEntry[] }).cast.find((c) => c.id === id) ?? null;
++    return (dataJson as unknown as { cast: CastEntry[] }).cast.find((c) => c.id === id) ?? residentById(id);
+ }
+ 
+ @ccclass('LifeCityQHeadLayer')
+@@ -130,10 +131,11 @@ export class LifeCityQHeadLayer extends Component {
+         // 每次進來抽幾位上街，太多人會擠
+         const mine = this.opts.people ?? [];
+         const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
+-        const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
++        const pool = all.filter((c) => taken.indexOf(norm(c.id)) < 0);
+         const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
+-        const locals = all.filter((c) => CIVILIANS.indexOf(c.id) >= 0 && taken.indexOf(norm(c.id)) < 0);
+-        const cast = mine.concat(extra, locals).slice(0, roads.count);
++        // 本區居民依日夜上場，排在隨機名人前面
++        const locals = districtResidents(this.opts.zone ?? '', this.opts.slot ?? 2);
++        const cast = mine.concat(locals, extra).slice(0, roads.count);
+         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
+         const crowd = newUiNode('Crowd', this.node);
+         this.signNode = newUiNode('Signs', this.node);
+diff --git a/docs/reports/missing-resident-heads.md b/docs/reports/missing-resident-heads.md
+new file mode 100644
+index 000000000..41bd295c1
+--- /dev/null
++++ b/docs/reports/missing-resident-heads.md
+@@ -0,0 +1,18 @@
++# 本地居民缺專屬頭像（1228-b）
++
++現有路人臉只有 11 張（npc_qheads 7 張＋婚禮賓客 4 張），下列職業先借通用臉，請總PM決定是否補圖。
++
++| 職業 | 出現區域 | 目前借用 |
++|---|---|---|
++| 樵夫 | 郊外、深山 | 年長男賓客 |
++| 獵戶 | 郊外、深山 | 年輕男賓客 |
++| 村姑 | 郊外 | 年輕女賓客 |
++| 巡兵（士兵） | 軍營 | 衙役 |
++| 磨刀匠、郵差 | 軍營、官署 | 年輕男賓客 |
++| 私塾先生、更夫、錢莊夥計、馬販、隱居老人 | 各區 | 年長男賓客 |
++| 廚娘 | 住宅區 | 年長女賓客 |
++| 繡娘 | 住宅區、文教、商店街 | 年輕女賓客 |
++| 藥材商 | 深山 | 藥童 |
++| 茶館小二 | 商店街 | 茶館老闆 |
++
++店內（室內場景）目前只放有全身圖的人，路人沒有全身圖，所以店內冷清這一項本次沒有補。
+diff --git a/i18n-requests/1228-b-district-residents.json b/i18n-requests/1228-b-district-residents.json
+new file mode 100644
+index 000000000..39925dd15
+--- /dev/null
++++ b/i18n-requests/1228-b-district-residents.json
+@@ -0,0 +1,131 @@
++{
++ "task": "1228-b-district-residents",
++ "requests": [
++  {
++   "key": "life.cityq.name.peddler",
++   "zhTW": "貨郎",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.teahouse_waiter",
++   "zhTW": "茶館小二",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.herb_boy",
++   "zhTW": "藥童",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.hunter",
++   "zhTW": "獵戶",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.cook",
++   "zhTW": "廚娘",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.horse_dealer",
++   "zhTW": "馬販",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.tutor",
++   "zhTW": "私塾先生",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.constable",
++   "zhTW": "衙役",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.night_watchman",
++   "zhTW": "更夫",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.embroiderer",
++   "zhTW": "繡娘",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.woodcutter",
++   "zhTW": "樵夫",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.courier",
++   "zhTW": "郵差",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.herbal_merchant",
++   "zhTW": "藥材商",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.knife_grinder",
++   "zhTW": "磨刀匠",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.money_clerk",
++   "zhTW": "錢莊夥計",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.village_girl",
++   "zhTW": "村姑",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.retired_elder",
++   "zhTW": "隱居老人",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  },
++  {
++   "key": "life.cityq.name.patrol_soldier",
++   "zhTW": "巡兵",
++   "screen": "分區地圖",
++   "maxWidth": 120,
++   "note": "本地居民名牌；四語見 life-civilian-pool.json"
++  }
++ ]
++}
+diff --git a/tests/LifeDistrictResidents.test.ts b/tests/LifeDistrictResidents.test.ts
+new file mode 100644
+index 000000000..0bc00309d
+--- /dev/null
++++ b/tests/LifeDistrictResidents.test.ts
+@@ -0,0 +1,39 @@
++// @spec-source → 1228-b 分區地圖本地居民
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { districtResidents, residentById } from '../assets/scripts/ui/life/LifeDistrictResidents';
++
++const DATA = path.join(__dirname, '..', 'assets/resources/data');
++const read = (f: string): any => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
++
++export function createLifeDistrictResidentsSuite(): TestSuite {
++    const suite = new TestSuite('LifeDistrictResidents（分區本地居民）');
++    const file = read('life-district-residents.json');
++    const zones = read('life-districts.json').districts.map((d: { zoneId: string }) => d.zoneId) as string[];
++
++    suite.test('每一區日夜都有人、同一張臉不重複、名單上的職業都上得了場', () => {
++        for (const zone of zones) {
++            for (const [slot, key] of [[3, 'day'], [6, 'night']] as const) {
++                const list = districtResidents(zone, slot);
++                assert.equals(file.zones[zone][key].length, list.length, `${zone} ${key}`);
++                assert.equals(list.length, new Set(list.map((h) => h.path)).size, `${zone} ${key} 臉重複`);
++            }
++        }
++    });
++
++    suite.test('軍營有士兵、文教有學子、郊外有樵夫獵戶；頭像檔都在', () => {
++        const names = (zone: string): string => districtResidents(zone, 3).map((h) => h.name.zh).join();
++        assert.contains(names('mil'), '巡兵');
++        assert.contains(names('edu'), '書生');
++        assert.contains(names('out'), '樵夫');
++        assert.contains(names('out'), '獵戶');
++        for (const face of Object.values(file.faces) as { path: string }[]) {
++            assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${face.path}.png`)), face.path);
++        }
++        assert.equals('樵夫', residentById('res_woodcutter')!.name.zh);
++        assert.isTrue(residentById('cao_cao') === null);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
