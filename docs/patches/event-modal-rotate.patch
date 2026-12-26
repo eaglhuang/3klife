@@ -1,0 +1,205 @@
+From 8deabec941c9081e13ced66a8fe4f2fc06ddf045 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:29:27 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E4=BA=8B=E4=BB=B6=E7=AA=97?=
+ =?UTF-8?q?=E8=BD=89=E5=90=91=E6=99=82=E5=90=88=E4=BD=B5=E5=88=B0=E4=B8=8B?=
+ =?UTF-8?q?=E4=B8=80=E5=B9=80=E5=8F=AA=E9=87=8D=E5=BB=BA=E4=B8=80=E6=AC=A1?=
+ =?UTF-8?q?=EF=BC=8C=E9=81=BF=E5=85=8D=E6=8E=92=E5=BA=8F=E5=88=B0=E5=B7=B2?=
+ =?UTF-8?q?=E9=8A=B7=E6=AF=80=E7=AF=80=E9=BB=9E=E8=80=8C=E5=81=9C=E4=BD=8F?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/components/EventModalView.ts   | 35 ++++++--
+ tests/EventModalRotate.test.ts                | 90 +++++++++++++++++++
+ 2 files changed, 120 insertions(+), 5 deletions(-)
+ create mode 100644 tests/EventModalRotate.test.ts
+
+diff --git a/assets/scripts/ui/components/EventModalView.ts b/assets/scripts/ui/components/EventModalView.ts
+index dcbf4ee0c..ad129462d 100644
+--- a/assets/scripts/ui/components/EventModalView.ts
++++ b/assets/scripts/ui/components/EventModalView.ts
+@@ -5,7 +5,7 @@
+  * Layout comes from EventModalLayout (css px). Buttons use the skin slot EVENT_MODAL_BUTTON_SKIN_SLOT
+  * and fall back to a painted plate. No game logic: a tap only returns 0 or 1.
+  */
+-import { BlockInputEvents, Button, Color, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
++import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
+ import { fitTextToBox } from '../../core/systems/EventModalQueue';
+ import { loadGeneralAvatar, loadGeneralBust } from '../core/GeneralAvatarLoader';
+ import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
+@@ -51,6 +51,7 @@ export class EventModalView {
+     private _layout!: EventModalLayout;
+     private _model: EventModalModel | null = null;
+     private _resolve: ((index: 0 | 1 | null) => void) | null = null;
++    private _buildQueued = false;
+ 
+     constructor(private readonly _hostOf: () => Node | null, private readonly _options: EventModalViewOptions) {}
+ 
+@@ -66,7 +67,7 @@ export class EventModalView {
+         this._host = host;
+         this._model = model;
+         this._build();
+-        host.on(Node.EventType.SIZE_CHANGED, this._build, this);
++        host.on(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
+         return pending;
+     }
+ 
+@@ -75,7 +76,7 @@ export class EventModalView {
+         const rebuild = this._model?.generalId !== model.generalId;
+         this._model = model;
+         if (!this._resolve) return;
+-        if (rebuild) this._build();
++        if (rebuild) this._queueBuild();
+         else this._applyTexts(model);
+     }
+ 
+@@ -84,13 +85,36 @@ export class EventModalView {
+     }
+ 
+     private _close(index: 0 | 1 | null): void {
+-        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._build, this);
++        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._queueBuild, this);
++        this._cancelQueuedBuild();
+         this._drop();
+         const resolve = this._resolve;
+         this._resolve = null;
+         resolve?.(index);
+     }
+ 
++    /**
++     * Rebuild at most once, on the next frame. A rotation changes width and height separately (two SIZE_CHANGED
++     * in one frame); destroying a root built in the same frame makes the engine sort a destroyed node
++     * (_updateSiblingIndex on null) every frame and the screen freezes.
++     */
++    private _queueBuild(): void {
++        if (this._buildQueued) return;
++        this._buildQueued = true;
++        director.once(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
++    }
++
++    private _runQueuedBuild(): void {
++        this._buildQueued = false;
++        this._build();
++    }
++
++    private _cancelQueuedBuild(): void {
++        if (!this._buildQueued) return;
++        this._buildQueued = false;
++        director.off(Director.EVENT_BEFORE_UPDATE, this._runQueuedBuild, this);
++    }
++
+     private _drop(): void {
+         if (this._root?.isValid) {
+             this._root.active = false;
+@@ -134,7 +158,8 @@ export class EventModalView {
+             const button = node.addComponent(Button);
+             button.transition = Button.Transition.SCALE;
+             button.zoomScale = 0.96;
+-            node.on(Node.EventType.TOUCH_END, () => { this._close(index); });
++            // A queued rebuild means the card still shows the previous event: a tap now would answer the new one
++            node.on(Node.EventType.TOUCH_END, () => { if (!this._buildQueued) this._close(index); });
+             void this._applySkin(node, plate, r);
+             this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
+             return {
+diff --git a/tests/EventModalRotate.test.ts b/tests/EventModalRotate.test.ts
+new file mode 100644
+index 000000000..72ae3d842
+--- /dev/null
++++ b/tests/EventModalRotate.test.ts
+@@ -0,0 +1,90 @@
++/**
++ * EventModalRotate.test.ts — 事件窗開著時轉向：尺寸改變合併到下一幀只重建一次（否則引擎排序到已銷毀節點、畫面停住）。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++const cc = require('cc');
++const { EventModalView } = require('../assets/scripts/ui/components/EventModalView');
++
++interface Queued { event: string; fn: () => void; target: unknown }
++
++/** 假 director（下一幀＝frame()）與會帶 target 呼叫的假容器 */
++function rig() {
++    const queue: Queued[] = [];
++    const saved = { director: cc.director, Director: cc.Director };
++    cc.Director = { EVENT_BEFORE_UPDATE: 'director_before_update' };
++    cc.director = {
++        once: (event: string, fn: () => void, target: unknown) => { queue.push({ event, fn, target }); },
++        off: (event: string, fn: () => void, target: unknown) => {
++            const i = queue.findIndex((q) => q.event === event && q.fn === fn && q.target === target);
++            if (i >= 0) queue.splice(i, 1);
++        },
++    };
++    const host: any = { isValid: true };
++    let listeners: Array<{ fn: () => void; target: unknown }> = [];
++    host.on = (_event: string, fn: () => void, target: unknown) => { listeners.push({ fn, target }); };
++    host.off = (_event: string, fn: () => void) => { listeners = listeners.filter((l) => l.fn !== fn); };
++    let builds = 0;
++    const view = new EventModalView(() => host, {
++        rootName: 'SeasonEventHost',
++        optionNames: ['a', 'b'],
++        skins: { getButtonSkin: async () => null },
++        raise: () => undefined,
++    });
++    // 只驗「什麼時候重建」：畫面內容換成計次（真引擎的節點排序假引擎做不出來）
++    (view as any)._build = () => { builds += 1; };
++    const option = { title: '收下', cost: '無', benefit: '聲望', icon: 'gold' };
++    return {
++        view,
++        model: (generalId: string) => ({ generalId, heading: '事件', line: '稟報', options: [option, option] }),
++        builds: () => builds,
++        listeners: () => listeners.length,
++        queued: () => queue.length,
++        resize: () => { listeners.forEach((l) => l.fn.call(l.target)); },
++        frame: () => { queue.splice(0).forEach((q) => q.fn.call(q.target)); },
++        restore: () => { cc.director = saved.director; cc.Director = saved.Director; },
++    };
++}
++
++function run(body: (r: ReturnType<typeof rig>) => void): void {
++    const r = rig();
++    try { body(r); } finally { r.view.dismiss(); r.restore(); }
++}
++
++export function createEventModalRotateSuite(): TestSuite {
++    const suite = new TestSuite('EventModalRotate');
++
++    suite.test('同一幀兩次尺寸改變：當幀不重建，下一幀只重建一次', () => run((r) => {
++        void r.view.show(r.model('zhao-yun'));
++        assert.equals(1, r.builds());
++        r.resize();
++        r.resize();
++        assert.equals(1, r.builds(), '同一幀不可銷毀重建');
++        r.frame();
++        assert.equals(2, r.builds());
++        r.resize();
++        r.frame();
++        assert.equals(3, r.builds(), '下一次轉向照常重建');
++    }));
++
++    suite.test('換武將的 refresh 與尺寸改變走同一個排隊，只重建一次', () => run((r) => {
++        void r.view.show(r.model('zhao-yun'));
++        r.view.refresh(r.model('guan-yu'));
++        r.resize();
++        assert.equals(1, r.builds());
++        r.frame();
++        assert.equals(2, r.builds());
++    }));
++
++    suite.test('排隊中關窗：取消，之後不再重建，也不再聽尺寸改變', () => run((r) => {
++        void r.view.show(r.model('zhao-yun'));
++        r.resize();
++        r.view.dismiss();
++        assert.equals(0, r.queued());
++        assert.equals(0, r.listeners());
++        r.frame();
++        assert.equals(1, r.builds());
++    }));
++
++    return suite;
++}
+-- 
+2.43.0
+
