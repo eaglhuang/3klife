@@ -30,7 +30,7 @@ import {
 import { claimYear1GoalReward, year1GoalGrantKey } from '../assets/scripts/core/systems/Year1GoalsReward';
 import { buildYearEndCeremonyResult, ceremonyActDialogue } from '../assets/scripts/core/systems/YearEndCeremonyRuntime';
 import { Year1GoalsController, year1BarFillWidth } from '../assets/scripts/ui/core/Year1GoalsController';
-import { LOBBY_CATEGORIES, actionAt } from '../assets/scripts/ui/core/LobbyCityHubController';
+import { LOBBY_CATEGORIES, NURTURE_HUB_ACTIONS, actionAt } from '../assets/scripts/ui/core/LobbyCityHubController';
 
 const ROOT = path.resolve(__dirname, '..');
 const readJson = <T = any>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
@@ -272,6 +272,8 @@ export function createYear1GoalsSuite(): TestSuite {
                 if (action) known.add(action);
             }
         }
+        // 培育沒有子選單，「前往」培育走培育院整頁（NURTURE_HUB_ACTIONS 裡的功能）
+        for (const hubAction of NURTURE_HUB_ACTIONS) known.add(hubAction.id);
         for (const goal of table.goals) {
             if (goal.nextAction) assert.isTrue(known.has(goal.nextAction), `${goal.id} 的 nextAction ${goal.nextAction} 不在大廳選單`);
         }

@@ -19,7 +19,7 @@ import {
     RANK_UNLOCK_POPUP_ROWS,
     resetOfficerFeatureUnlocks,
 } from '../assets/scripts/core/systems/OfficerFeatureUnlocks';
-import { buildLobbyCityHubView, LOBBY_CATEGORIES } from '../assets/scripts/ui/core/LobbyCityHubController';
+import { buildLobbyCityHubView, LOBBY_CATEGORIES, NURTURE_HUB_ACTIONS } from '../assets/scripts/ui/core/LobbyCityHubController';
 import { buildSeasonReportPanelTexts } from '../assets/scripts/core/systems/SeasonReportPanel';
 
 const DATA = path.resolve(__dirname, '../assets/resources/data/officer-feature-unlocks.json');
@@ -44,7 +44,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
 
     suite.test('資料檔通過驗證；選單上每個功能 id 都有登記，且 lobbyAction 都是真的選單項目', () => {
         load();
-        const actions = LOBBY_CATEGORIES.flatMap((c) => c.items.map((i) => i.id as string));
+        const actions = [...LOBBY_CATEGORIES.flatMap((c) => c.items), ...NURTURE_HUB_ACTIONS].map((i) => i.id as string);
         for (const action of actions) assert.isTrue(lobbyActionLock(action, 1).locked || isLobbyActionUnlocked(action, 1), action);
         const parsed = parseOfficerFeatureUnlocks(readJson(DATA));
         assert.isTrue(parsed.ok);
@@ -65,9 +65,6 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
         assert.equals('縣府佐官', supportLock.requiredTitle);
         assert.isFalse(lobbyActionLock('shrine', 1).locked, '祠堂有親子談話，開局就能進');
         assert.equals('支援卡\n縣府佐官\n🔒開放', lockedActionLabel('支援卡', lobbyActionLock('supportCard', 1)));
-        // 大廳底欄「培育」分類的選單項目：開獎・培育不帶鎖
-        const nurtureCategory = LOBBY_CATEGORIES.find((c) => c.id === 'nurture');
-        assert.isTrue(!!nurtureCategory && nurtureCategory.items.some((i) => i.id === 'nurture'));
     });
 
     suite.test('核心功能（任務、轉蛋、武將名冊、出戰、結緣）開局階位 1 就開放', () => {

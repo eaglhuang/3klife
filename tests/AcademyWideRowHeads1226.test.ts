@@ -1,4 +1,4 @@
-/** 課程卡教官頭像：用人物 id 走共用讀取器（先祖去前綴、缺圖寫名字不露代號），卡上字夠大、對比夠。 */
+/** 訓練圓鈕的教官頭像：用人物 id 走共用讀取器（先祖去前綴、缺圖寫名字不露代號），鈕上字夠大、對比夠。 */
 import { assert, TestSuite } from './TestRunner';
 import { academySessionPageView, type AcademySessionExtra, type AcademySessionInput } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { academyWideSessionScreen } from '../assets/scripts/ui/coreux/AcademyWideSessionLayout';
@@ -72,20 +72,19 @@ export function createSuite(): TestSuite {
         }
     });
 
-    suite.test('缺圖寫名字：字 ≥12 css px、不壓到右下箭頭或「開始」、不露內部代號', () => {
+    suite.test('缺圖寫名字：字 ≥12 css px、寫在自己那顆圓鈕上緣、不露內部代號', () => {
         for (const [w, h] of [[812, 375], [718, 354]]) {
             for (const selected of [-1, 0]) {
                 const s = screen(w, h, [NO_ART[0], NO_ART[1], NO_ART[2], HUA, HUA], selected);
                 const cards = cardsOf(s.items);
                 assert.isFalse(s.items.some((i) => (i.k === 'head' && i.id !== 'hua-tuo') || (i.k === 'text' && /MENTOR|SUP_|no-one/.test(i.text))), '不可露代號');
                 for (let n = 0; n < 3; n++) {
-                    const names = s.items.filter((i): i is UxText => i.k === 'text' && /^(司馬|司|教官|教)$/.test(i.text) && inside(i, cards[n]));
-                    assert.equals(1, names.length, `${w} 卡 ${n} 名字`);
+                    const names = s.items.filter((i): i is UxText => i.k === 'text' && /^(司馬|教官)$/.test(i.text) && i.x + i.w / 2 > cards[n].x && i.x + i.w / 2 < cards[n].x + cards[n].w);
+                    assert.equals(1, names.length, `${w} 鈕 ${n} 名字`);
                     const name = names[0];
-                    assert.isTrue(name.text[0] === (n === 0 ? '司' : '教'), name.text);
+                    assert.isTrue(name.text === (n === 0 ? '司馬' : '教官'), name.text);
                     assert.isTrue(Math.min(name.size, name.h / 1.25) * s.frame.scale >= 12, `${w} ${name.size} ${s.frame.scale}`);
-                    const goLeft = cards[n].x + cards[n].w - (selected === n ? 39 : 29);
-                    assert.isTrue(name.x + name.w <= goLeft, `${w} 卡 ${n} 名字壓到右下鈕 ${name.x + name.w} > ${goLeft}`);
+                    assert.isTrue(name.y < cards[n].y + 16 && name.x >= cards[n].x - 0.5 && name.x + name.w <= cards[n].x + cards[n].w + 0.5, `${w} 鈕 ${n} 名字位置`);
                 }
             }
         }
@@ -102,7 +101,7 @@ export function createSuite(): TestSuite {
         assert.isFalse(!!mentor.noHead);
     });
 
-    suite.test('卡上的字對底色對比 ≥4.5（含金底選中卡；大號成長值有白描邊，不列）', () => {
+    suite.test('圓鈕上的字對底色對比 ≥4.5（含選中那顆）', () => {
         for (const selected of [-1, 0, 2]) {
             const items = screen(812, 375, [HUA, NO_ART[0], HUA, NO_ART[0], HUA], selected).items;
             let checked = 0;
@@ -141,7 +140,7 @@ export function createSuite(): TestSuite {
             (painter as unknown as { _drawDisc: () => void })._drawDisc = () => undefined;
             (painter as unknown as { _drawRing: () => void })._drawRing = () => undefined;
             const g = Graphics.prototype as unknown as Record<string, unknown>;
-            for (const k of ['clear', 'circle', 'fill', 'stroke', 'arc', 'rect', 'roundRect', 'moveTo', 'lineTo', 'close']) g[k] ??= () => undefined;
+            for (const k of ['clear', 'circle', 'fill', 'stroke', 'arc', 'rect', 'roundRect', 'moveTo', 'lineTo', 'close', 'quadraticCurveTo', 'bezierCurveTo', 'ellipse']) g[k] ??= () => undefined;
             const s = screen(812, 375);
             painter.render(s.frame, s.items.filter((i) => i.k === 'head'));
             assert.equals(5, calls.filter((c) => c === 'show:hua-tuo:avatar').length, calls.join(' '));

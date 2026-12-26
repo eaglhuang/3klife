@@ -1,6 +1,10 @@
 /** 學府視窗開著時轉向的重建判斷、事件長選項換行（實玩回報 v57） */
 import { assert, TestSuite } from './TestRunner';
-import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../assets/scripts/ui/core/AcademyRotateRedraw';
+import { fitLandscapeHost } from '../assets/scripts/ui/core/PortraitScaleFit';
+import { tierOf } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { anyAcademyHostOpen, hostNeedsScaleFit, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../assets/scripts/ui/core/AcademyRotateRedraw';
 import { eventChoiceBlocks, drawEventChoices, splitChoiceLabel } from '../assets/scripts/ui/coreux/AcademyMobileEventChoices';
 import { uxLineCount, UX_LINE, type UxItem, type UxText, type UxButton } from '../assets/scripts/ui/coreux/UxDraw';
 import { PHONES, phoneCanvas } from './helpers/PortraitPhoneScale';
@@ -31,6 +35,43 @@ export function createAcademyRotatePopup1224Suite(): TestSuite {
         (host.node as { active: boolean }).active = true;
         redrawAcademyHost(host, flow);
         assert.equals(calls.length, 1);
+    });
+
+    suite.test('沒有直版版面的學府宿主：橫拿掛載也要套整頁縮放', () => {
+        for (const name of ['AcademyTacticReplaceHost', 'AcademySummerEventHost', 'AcademyEventHost']) {
+            assert.isTrue(hostNeedsScaleFit(name, false, tierOf(name), false), name);
+            assert.isTrue(hostNeedsScaleFit(name, true, tierOf(name), false), name);
+            assert.isFalse(hostNeedsScaleFit(name, false, tierOf(name), true), name);
+        }
+        // 其他宿主照舊只在直拿掛載時套
+        assert.isFalse(hostNeedsScaleFit('WarehouseHost', false, 'scalable', false));
+        assert.isTrue(hostNeedsScaleFit('WarehouseHost', true, 'scalable', false));
+        assert.isFalse(hostNeedsScaleFit('MarriageProposalHost', true, 'scalable', false));
+        assert.isFalse(hostNeedsScaleFit('AcademyInterruptHost', true, tierOf('AcademyInterruptHost'), false));
+        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(lobby, 'if (hostNeedsScaleFit(hostName, portraitAtMount, tierOf(hostName), host.hasPortraitVariant)) fitLandscapeHost(hostNode);');
+    });
+
+    suite.test('橫拿套過縮放的宿主：轉直拿整頁縮進畫布、轉回橫拿還原', () => {
+        const canvas = { width: 2337, height: 1080 };
+        let resize: () => void = () => undefined;
+        const parent = { isValid: true, getComponent: () => canvas, on: (_: string, fn: () => void) => { resize = fn; }, off: () => undefined };
+        const backdrop = { getComponent: () => ({ setContentSize: () => undefined }), setPosition: () => undefined, destroy: () => undefined };
+        let scale = 1;
+        const transform = { anchorX: 0.5, anchorY: 0.5, setContentSize: () => undefined };
+        const host = {
+            parent, children: [], getChildByName: () => backdrop, once: () => undefined, setPosition: () => undefined,
+            setScale: (x: number) => { scale = x; },
+            getComponent: (type: { name?: string }) => (type?.name === 'Widget' ? null : transform),
+        };
+        fitLandscapeHost(host as never);
+        assert.equals(scale, 1);
+        Object.assign(canvas, { width: 1080, height: 2337 });
+        resize();
+        assert.equals(scale, 1080 / 1920);
+        Object.assign(canvas, { width: 2337, height: 1080 });
+        resize();
+        assert.equals(scale, 1);
     });
 
     suite.test('長選項完整保留、字框裝得下全部行數、按鈕手機上至少 60px', () => {

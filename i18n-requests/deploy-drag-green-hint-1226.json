@@ -1,0 +1,13 @@
+{
+  "task": "deploy-drag-green-hint-1226",
+  "note": "結束回合前的部署提示：改成請玩家把兵卡拖到綠色格子。四語見同名 .translations.json。",
+  "requests": [
+    {
+      "key": "battle.deploy.hint.drag_to_green",
+      "zhTW": "把兵卡拖到綠色格子",
+      "screen": "need-deploy-hint",
+      "maxWidth": 24,
+      "note": "常駐提示（尚未部署部隊時顯示）；結束回合被擋的戰報仍用舊句 ui.battle.end_turn.need_deploy"
+    }
+  ]
+}
