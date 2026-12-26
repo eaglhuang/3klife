@@ -1,0 +1,1003 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 14dae7559..e336de0a0 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -300,6 +300,7 @@ import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
+ import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
+ import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
+ import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
++import type { TallyChangeResult } from '../systems/TallySlotController';
+ import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
+ import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
+ import { sweepExpiredRecords } from '../systems/ItemExpiry';
+@@ -3722,6 +3723,40 @@ export class GameSession implements AcademyRecordPort {
+         return { cardUid, loyalty: next.loyalty };
+     }
+ 
++    /**
++     * 虎符裝上／更換（cardUid）或卸下（null）一次完成、只存一次檔：
++     * 先檢查虎符歸屬與本季次數，都過了才動忠誠與持有，中途不會停在「忠誠扣了、虎符沒換」。
++     * 規則同舊流程：更換只算舊虎符的卸下分。
++     */
++    public async commitTallyChange(generalId: string, cardUid: string | null): Promise<TallyChangeResult> {
++        const invalid: TallyChangeResult = { ok: false, reason: 'INVALID' };
++        if (!this._rosterRead().some((g) => g.id === generalId)) return invalid;
++        const oldUid = tallyOfGeneral(this._tallyHoldings, generalId);
++        const next = cardUid === null ? null : this._tallyCards[cardUid];
++        if (cardUid === null ? oldUid === null : !next) return invalid;
++        let holdings = this._tallyHoldings;
++        if (oldUid !== null) holdings = unequipTally(holdings, oldUid).state;
++        if (cardUid !== null) {
++            const equipped = equipTally(holdings, cardUid, generalId);
++            if (!equipped.ok || cardUid === oldUid) return invalid;
++            holdings = equipped.state;
++        }
++        const action = oldUid !== null ? 'unequip' : 'equip';
++        const quality = oldUid !== null ? this._tallyCards[oldUid]?.quality ?? 'R' : next!.quality;
++        const current = this._tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL, false);
++        const loyalty = applyTallyLoyaltyChange(current, action, quality, this._clock.state.totalSeasonsElapsed);
++        if (!loyalty.ok) return { ok: false, reason: 'SEASON_LIMIT' };
++        this._tallyLoyalty = { ...this._tallyLoyalty, [generalId]: loyalty.state };
++        if (loyalty.state.loyalty < current.loyalty) this.recordPlayerLog('LOYALTY_DROP');
++        this._tallyHoldings = holdings;
++        this._syncInventoryRecords();
++        await this._autoSaveAfterTallyChange();
++        if (cardUid !== null && next) {
++            services().event.emit(EVENT_NAMES.TallySpiritInserted, { cardUid, generalId, sigilPatternId: next.templateId });
++        }
++        return { ok: true, before: current.loyalty, after: loyalty.state.loyalty };
++    }
++
+     /** 把虎符從武將身上拔回君主 */
+     public async unequipTally(cardUid: string): Promise<TallyHoldingsResult> {
+         return this._commitTallyResult(unequipTally(this._tallyHoldings, cardUid));
+diff --git a/assets/scripts/core/systems/TallySlotController.ts b/assets/scripts/core/systems/TallySlotController.ts
+new file mode 100644
+index 000000000..7686a0d63
+--- /dev/null
++++ b/assets/scripts/core/systems/TallySlotController.ts
+@@ -0,0 +1,137 @@
++// @spec-source → docs/ui-ux/tally-equip-spec.md；spec-1227b.md 第三節
++/**
++ * TallySlotController — 武將詳情「裝備」分頁的虎符裝上／更換／卸下／沒收（純邏輯，不依賴 cc）。
++ *
++ * 規則照舊版「適性」頁：每季一次、更換只算舊虎符的卸下分、本季換過只能強行沒收。
++ * 忠誠前後值一律用 TigerTallyLoyalty 的規則函式試算，不先改資料。
++ */
++import type { TigerTallyCard, TigerTallyQuality } from '../models/TigerTallyCard';
++import {
++    applyTallyConfiscation,
++    applyTallyLoyaltyChange,
++    createTallyLoyaltyState,
++    type TallyLoyaltyState,
++} from './TigerTallyLoyalty';
++
++/** 與 GameSession 的初始忠誠一致 */
++export const TALLY_SLOT_INITIAL_LOYALTY = 50;
++
++export interface TallySlotRosterEntry { readonly id: string; readonly templateId?: string; readonly name?: string }
++
++/** GameSession 提供的資料與動作（只取用得到的部分） */
++export interface TallySlotSession {
++    readonly roster: readonly TallySlotRosterEntry[];
++    readonly tallyCards: Readonly<Record<string, TigerTallyCard>>;
++    readonly tallyHoldings: Readonly<Record<string, string | null>>;
++    readonly tallyLoyalty: Readonly<Record<string, TallyLoyaltyState>>;
++    readonly gameTime: { readonly totalSeasonsElapsed: number };
++    tallyOf(generalId: string): string | null;
++    commitTallyChange(generalId: string, cardUid: string | null): Promise<TallyChangeResult>;
++    confiscateTally(generalId: string): Promise<{ cardUid: string; loyalty: number } | null>;
++}
++
++export type TallyChangeResult =
++    | { ok: true; before: number; after: number }
++    | { ok: false; reason: 'SEASON_LIMIT' | 'INVALID' };
++
++/** 挑選清單的一張卡；holderName 有值代表在別人身上、不能選 */
++export interface TallySlotCandidate { readonly card: TigerTallyCard; readonly holderName: string | null }
++
++export interface TallySlotState {
++    /** 名冊上的武將 id（人物頁可能傳模板 id 進來） */
++    readonly generalId: string;
++    readonly generalName: string;
++    readonly current: TigerTallyCard | null;
++    /** 不含自己身上那張；可選的排前面 */
++    readonly candidates: readonly TallySlotCandidate[];
++}
++
++export type TallyPreview =
++    | { kind: 'change'; before: number; after: number }
++    /** 轉蛋名將：忠誠鎖定 */
++    | { kind: 'locked' }
++    | { kind: 'season_limit' };
++
++export function rosterEntryOf(session: TallySlotSession, detailId: string): TallySlotRosterEntry | null {
++    return session.roster.find((g) => g.id === detailId) ?? session.roster.find((g) => g.templateId === detailId) ?? null;
++}
++
++/** 不在名冊回 null（畫面整區不顯示） */
++export function buildTallySlotState(session: TallySlotSession, detailId: string): TallySlotState | null {
++    const owner = rosterEntryOf(session, detailId);
++    if (!owner) return null;
++    const currentUid = session.tallyOf(owner.id);
++    const candidates = Object.keys(session.tallyCards).sort()
++        .filter((uid) => uid !== currentUid)
++        .map((uid): TallySlotCandidate => {
++            const holder = session.tallyHoldings[uid] ?? null;
++            const holderName = holder === null ? null : session.roster.find((g) => g.id === holder)?.name ?? holder;
++            return { card: session.tallyCards[uid], holderName };
++        })
++        .sort((a, b) => Number(a.holderName !== null) - Number(b.holderName !== null));
++    return {
++        generalId: owner.id,
++        generalName: owner.name ?? owner.id,
++        current: currentUid ? session.tallyCards[currentUid] ?? null : null,
++        candidates,
++    };
++}
++
++function loyaltyOf(session: TallySlotSession, generalId: string): TallyLoyaltyState {
++    return session.tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_SLOT_INITIAL_LOYALTY);
++}
++
++function preview(session: TallySlotSession, generalId: string, action: 'equip' | 'unequip', quality: TigerTallyQuality): TallyPreview {
++    const state = loyaltyOf(session, generalId);
++    const result = applyTallyLoyaltyChange(state, action, quality, session.gameTime.totalSeasonsElapsed);
++    if (!result.ok) return { kind: 'season_limit' };
++    return state.isGachaHero ? { kind: 'locked' } : { kind: 'change', before: state.loyalty, after: result.state.loyalty };
++}
++
++/** 空槽裝上看新虎符品階；更換只算舊虎符的卸下 */
++export function previewTallyEquip(session: TallySlotSession, state: TallySlotState, next: TigerTallyCard): TallyPreview {
++    return state.current
++        ? preview(session, state.generalId, 'unequip', state.current.quality)
++        : preview(session, state.generalId, 'equip', next.quality);
++}
++
++export function previewTallyUnequip(session: TallySlotSession, state: TallySlotState): TallyPreview | null {
++    return state.current ? preview(session, state.generalId, 'unequip', state.current.quality) : null;
++}
++
++export function previewTallyConfiscate(session: TallySlotSession, generalId: string): TallyPreview {
++    const state = loyaltyOf(session, generalId);
++    return state.isGachaHero ? { kind: 'locked' } : { kind: 'change', before: state.loyalty, after: applyTallyConfiscation(state).loyalty };
++}
++
++/** 三個動作共用一把鎖：處理中的連點直接忽略（回 null） */
++export class TallySlotActions {
++    private _busy = false;
++
++    constructor(private readonly _session: TallySlotSession) {}
++
++    public get busy(): boolean { return this._busy; }
++
++    public equip(generalId: string, cardUid: string): Promise<TallyChangeResult | null> {
++        return this._once(() => this._session.commitTallyChange(generalId, cardUid));
++    }
++
++    public unequip(generalId: string): Promise<TallyChangeResult | null> {
++        return this._once(() => this._session.commitTallyChange(generalId, null));
++    }
++
++    /** true＝已沒收 */
++    public confiscate(generalId: string): Promise<boolean | null> {
++        return this._once(async () => (await this._session.confiscateTally(generalId)) !== null);
++    }
++
++    private async _once<T>(run: () => Promise<T>): Promise<T | null> {
++        if (this._busy) return null;
++        this._busy = true;
++        try {
++            return await run();
++        } finally {
++            this._busy = false;
++        }
++    }
++}
+diff --git a/assets/scripts/core/systems/TallySlotController.ts.meta b/assets/scripts/core/systems/TallySlotController.ts.meta
+new file mode 100644
+index 000000000..0d99abd8e
+--- /dev/null
++++ b/assets/scripts/core/systems/TallySlotController.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "c6eb8dfc-f310-4d10-84d3-2ac07415a2e4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+index 3918db719..b5830a9ac 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
+@@ -392,17 +392,13 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+         const generalId = this._ownedGeneralId();
+         if (!next || !generalId) return;
+         const current = this._currentCard();
+-        // 更換算一次變更，只扣舊虎符的拔除懲罰（暫定，規格沒寫更換怎麼算）；從空槽裝上才有加成
+-        const loyalty = current
+-            ? await session.changeTallyLoyalty(generalId, 'unequip', current.quality)
+-            : await session.changeTallyLoyalty(generalId, 'equip', next.quality);
+-        if (!loyalty?.ok) {
+-            this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
+-            return;
+-        }
+-        if (current) await session.unequipTally(current.uid);
+-        const result = await session.equipTally(uid, generalId);
+-        if (!result?.ok) {
++        // 與新版裝備頁共用同一個單次存檔流程；更換只扣舊虎符的卸下分
++        const result = await session.commitTallyChange(generalId, uid);
++        if (!result.ok) {
++            if (result.reason === 'SEASON_LIMIT') {
++                this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
++                return;
++            }
+             UCUFLogger.warn(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] 插卡失敗', { uid, generalId });
+             this._setMode('view', '');
+             return;
+@@ -424,20 +420,19 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
+             this._setMode('view', '');
+             return;
+         }
+-        const loyalty = await session.changeTallyLoyalty(generalId, 'unequip', card.quality);
+-        if (!loyalty) {
+-            this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
+-            return;
+-        }
+-        if (!loyalty.ok) {
++        const result = await session.commitTallyChange(generalId, null);
++        if (!result.ok) {
++            if (result.reason !== 'SEASON_LIMIT') {
++                this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
++                return;
++            }
+             // 本季已變更過：只剩強行沒收（HUM-05），懲罰較重，要再確認一次
+             const warn = this.t('ui.general.tally.confiscate_warn', this._generalName, String(TALLY_CONFISCATE_LOYALTY_DROP));
+             this._setMode('confirm-confiscate', `${TALLY_SLOT_SEASON_LIMIT}\n${warn}`);
+             return;
+         }
+-        await session.unequipTally(card.uid);
+         const lines = [this._tallyLine(tallyUnequipSpec(this._generalName, this._tallyNameOf(card)))];
+-        if (loyalty.delta < 0) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
++        if (result.after < result.before) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
+         this._setMode('view', lines.join('\n'));
+     }
+ 
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index 8404cb2fe..615ef3c8b 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -37,6 +37,9 @@ import {
+ import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
+ import { SKIN, type SkinImage } from './GeneralDetailSkin';
+ import { applyEquipCellLook, restoreEquipCellLook } from './GeneralDetailEquipSkin';
++import { TallySlotPanel } from './TallySlotPanel';
++import { TALLY_SLOT_SIDE_RATIO, TALLY_SLOT_STACK_CSS } from './TallySlotText';
++import { uiPx } from '../kit/UiKitNodes';
+ import { LINEAGE_PACE, SPIRIT_VISIBLE_ACTIONS } from './GeneralDetailLayout';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+@@ -196,6 +199,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+     private readonly _embedView: Node;
+     private readonly _embedContent: Node;
+     private _embedded: EmbedHome | null = null;
++    /** 裝備頁的虎符區塊（直拿在最上面、橫拿在左欄） */
++    private _tallyHost: Node | null = null;
++    private _tallyPanel: TallySlotPanel | null = null;
+     private _context: (() => GeneralDetailContext | null) | null = null;
+     private _handlers: GeneralDetailHandlers | null = null;
+     private _page: GeneralDetailPage = 'stats';
+@@ -320,6 +326,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._dwell.stop();
+         this._watchFocus(false);
+         this.detachEmbed();
++        this._hideTallySlot();
+         this._popup = null;
+         // 畫面會留著重用：停在「更多」的暫停、虎符選卡、蓋在上面的關係頁都要收掉
+         this._panelShown = true;
+@@ -353,7 +360,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         node.active = true;
+         // 直拿、橫拿都換寶藍琉璃格（12/25 橫拿寶頁補上）
+         applyEquipCellLook(node);
+-        this._fitEmbed(this._layout);
++        const L = this._layout;
++        // 直拿的裝備內容在中間格子（lifePanel），和 _renderTall 同一個位置
++        this._fitEmbed(L.portrait ? { ...L, panel: tallRects(L).lifePanel } : L);
+         return true;
+     }
+ 
+@@ -383,6 +392,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         this._openBubble = '';
+         this._pages.tactics = this._pages.ultimates = this._pages.life = this._pages.bonds = 0;
+         if (prev === 'gear' && page !== 'gear') this.detachEmbed();
++        // 換人或換頁：挑到一半的清單收掉
++        this._tallyPanel?.closeOverlays();
+         this.refresh();
+         if (prev !== page) this._handlers?.onPageChange(page, prev);
+     }
+@@ -422,6 +433,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         for (const face of this._faces) face.node.active = false;
+         for (const icon of this._icons) icon.sprite.node.active = false;
+         this._embedScroll.active = this._page === 'gear';
++        if (this._tallyHost) this._tallyHost.active = false;
+         this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
+         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
+         this._images.forEach((sprite) => { sprite.node.active = false; });
+@@ -1090,7 +1102,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         } else {
+             this._renderLineage(body, ctx, t);
+         }
+-        this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
++        this._button('infoOld', R.old, { label: t('more'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+     }
+ 
+     private _identityFact(i: number, row: InfoRow, r: PickerRect, labelSize = 32, valueSize = 32): void {
+@@ -1567,8 +1579,40 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+     }
+ 
+     /** 裝備頁的容器：寬度撐滿、高度不夠就捲；接進來的內容等比放大 */
++    /** 虎符區塊佔掉的位置讓出來，回傳古書、秘寶等舊格子可用的範圍 */
++    private _placeTallySlot(area: PickerRect, portrait: boolean): PickerRect {
++        const id = this._context?.()?.general.id;
++        if (!id) return area;
++        // 放在不縮放的畫面節點上，虎符區塊內的 css px 換算才準；之後開的彈窗排在它上面
++        const host = this._tallyHost ??= this._child('TallyHost', this.node);
++        const gap = 8;
++        const { scale, w, h } = this._layout;
++        const taken = portrait ? Math.min(area.h, Math.ceil(uiPx(TALLY_SLOT_STACK_CSS) / scale)) : Math.floor(area.w * TALLY_SLOT_SIDE_RATIO);
++        const slot = portrait ? { ...area, h: taken } : { ...area, w: taken };
++        host.active = true;
++        host.getComponent(UITransform)!.setContentSize(slot.w * scale, slot.h * scale);
++        host.setPosition((slot.x + slot.w / 2 - w / 2) * scale, (h / 2 - slot.y - slot.h / 2) * scale, 0);
++        this._tallyPanel ??= new TallySlotPanel(host, {
++            detailId: () => this._context?.()?.general.id ?? '',
++            overlay: this.node,
++            onChanged: () => { this.refresh(); },
++        });
++        if (!this._tallyPanel.render(host)) {
++            host.active = false;
++            return area;
++        }
++        return portrait
++            ? { ...area, y: area.y + taken + gap, h: area.h - taken - gap }
++            : { ...area, x: area.x + taken + gap, w: area.w - taken - gap };
++    }
++
++    private _hideTallySlot(): void {
++        this._tallyPanel?.closeOverlays();
++        if (this._tallyHost) this._tallyHost.active = false;
++    }
++
+     private _fitEmbed(L: GeneralDetailLayout): void {
+-        const r = embedRect(L);
++        const r = this._placeTallySlot(embedRect(L), L.portrait);
+         this._embedScroll.active = true;
+         this._place(this._embedScroll, r);
+         this._embedView.setPosition(0, 0, 0);
+diff --git a/assets/scripts/ui/general-detail/TallySlotPanel.ts b/assets/scripts/ui/general-detail/TallySlotPanel.ts
+new file mode 100644
+index 000000000..a2b3b2e91
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/TallySlotPanel.ts
+@@ -0,0 +1,248 @@
++// @spec-source → docs/ui-ux/tally-equip-spec.md；spec-1227b.md 第三節
++/** TallySlotPanel — 武將詳情「裝備」分頁的虎符區塊、挑選清單與確認窗。規則在 TallySlotController。 */
++import { Node } from 'cc';
++import { EVENT_NAMES } from '../../core/config/Constants';
++import { services } from '../../core/managers/ServiceLoader';
++import type { TigerTallyCard } from '../../core/models/TigerTallyCard';
++import {
++    buildTallySlotState, previewTallyConfiscate, previewTallyEquip, previewTallyUnequip,
++    TallySlotActions, type TallyPreview, type TallySlotSession, type TallySlotState,
++} from '../../core/systems/TallySlotController';
++import { buildSpiritInsertPlan, type SpiritInsertStageId } from '../../core/systems/SpiritInsertSequence';
++import { resolveTallyName, troopNameOf } from '../../core/systems/TallySlotView';
++import { readCardStarState } from '../../core/systems/TigerTallyStar';
++import { MaterialPlate } from '../components/MaterialPlate';
++import { setMaterialScope } from '../core/MaterialPlateLogic';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { uiHostSize, uiInk, uiLabel, uiNode, uiPlace, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
++import { mountTallyCard } from '../kit/UiTallyCard';
++import { mountTallyCardList } from '../kit/UiTallyList';
++import type { TallyCardView } from '../kit/UiTallyTypes';
++import { loyaltyText, TALLY_SLOT_UI } from './TallySlotText';
++
++export interface TallySlotPanelOptions {
++    /** 目前畫面上的武將（名冊 id 或模板 id） */
++    detailId(): string;
++    /** 彈窗掛載處（整個畫面大小的節點） */
++    overlay: Node;
++    /** 資料變了，外層重畫 */
++    onChanged(): void;
++}
++
++type Role = 'primary' | 'secondary';
++
++/** 插卡演出各段（語系鍵與舊版共用） */
++const INSERT_STAGE: Readonly<Record<SpiritInsertStageId, UiText>> = {
++    'sigil-ignite': { key: 'ui.battle.tally.stage_sigil_ignite', zhTW: '祖紋亮起' },
++    'beast-shadow': { key: 'ui.battle.tally.stage_beast_shadow', zhTW: '靈獸虛影' },
++    'spirit-face': { key: 'ui.battle.tally.stage_spirit_face', zhTW: '英靈面' },
++    'army-enter': { key: 'ui.battle.tally.stage_army_enter', zhTW: '軍勢進場' },
++};
++
++export class TallySlotPanel {
++    private readonly _root: Node;
++    private _body: Node | null = null;
++    private _picker: UiPopupHandle | null = null;
++    private readonly _actions: TallySlotActions;
++
++    constructor(host: Node, private readonly _options: TallySlotPanelOptions) {
++        this._root = uiNode(host, 'TallySlotPanel');
++        setMaterialScope(this._root, 'titan');
++        this._actions = new TallySlotActions(this._session());
++    }
++
++    public get node(): Node { return this._root; }
++
++    /** 依 host 目前大小重畫；回傳 false 代表這位武將不在名冊（整區不顯示） */
++    public render(host: Node): boolean {
++        this._body?.destroy();
++        this._body = null;
++        const state = buildTallySlotState(this._session(), this._options.detailId());
++        this._root.active = !!state;
++        if (!state) return false;
++        const { width, height } = uiHostSize(host);
++        uiPlace(this._root, { x: 0, y: 0, w: width, h: height });
++        const body = this._body = uiNode(this._root, 'Body');
++        uiPlace(body, { x: 0, y: 0, w: width, h: height });
++        MaterialPlate.attach(body, { kind: 'panel', material: 'titan' });
++
++        const pad = uiPx(8);
++        const cardW = uiPx(80);
++        const cardX = -width / 2 + pad + cardW / 2;
++        const left = -width / 2 + pad * 2 + cardW;
++        const room = width / 2 - pad - left;
++        const line = (name: string, value: UiText, y: number, h: number, font: number, bold: boolean): void => {
++            const label = uiLabel(body, name);
++            uiWrite(label, uiString(value), { x: left + room / 2, y, w: room, h }, font, true);
++            uiInk(label, 'titan', bold);
++        };
++        const buttons = (list: Array<{ id: `${string}.${string}`; role: Role; text: UiText; press: () => void }>): void => {
++            const gap = uiPx(8);
++            const w = Math.min(uiPx(132), (room - gap * (list.length - 1)) / list.length);
++            list.forEach((item, i) => {
++                const button = this._button(body, item.id, item.role, item.text, item.press);
++                button.place(left + w / 2 + i * (w + gap), -height / 2 + pad + uiPx(22), w, uiPx(44));
++            });
++        };
++        const top = height / 2 - pad;
++        /** 名稱品階和下面按鈕之間的提示 */
++        const note = (name: string, value: UiText, below: number): void => {
++            const h = Math.max(uiPx(20), height - pad * 2 - uiPx(below + 46));
++            line(name, value, top - uiPx(below) - h / 2, h, 13, false);
++        };
++
++        if (!state.current) {
++            const empty = uiNode(body, 'EmptyCard');
++            uiPlace(empty, { x: cardX, y: 0, w: cardW, h: uiPx(112) });
++            MaterialPlate.attach(empty, { kind: 'square', material: 'titan' });
++            const mark = uiLabel(empty, 'Mark');
++            uiWrite(mark, '＋', { x: 0, y: 0, w: cardW, h: uiPx(44) }, 28);
++            uiInk(mark, 'titan');
++            line('Empty', TALLY_SLOT_UI.empty, top - uiPx(14), uiPx(28), 16, true);
++            const season = state.candidates.length > 0 && previewTallyEquip(this._session(), state, state.candidates[0].card).kind === 'season_limit';
++            if (season) note('Season', TALLY_SLOT_UI.seasonUsed, 30);
++            else buttons([{ id: 'tallySlot.equip', role: 'primary', text: TALLY_SLOT_UI.equip, press: () => this._openPicker(state) }]);
++            return true;
++        }
++
++        const current = state.current;
++        const card = mountTallyCard(body, this._view(current), { size: 'slot' }, (event) => {
++            if (event.type === 'press' || event.type === 'longPress') this._openDetail(current);
++        });
++        card.place(cardX, 0, cardW);
++        const view = this._view(current);
++        line('Name', view.name, top - uiPx(13), uiPx(26), 16, true);
++        line('Rank', TALLY_SLOT_UI.rank(current.quality, troopNameOf(current)), top - uiPx(36), uiPx(20), 13, false);
++        const unequip = previewTallyUnequip(this._session(), state);
++        if (unequip?.kind === 'season_limit') {
++            note('Season', TALLY_SLOT_UI.seasonUsed, 48);
++            buttons([{ id: 'tallySlot.confiscate', role: 'secondary', text: TALLY_SLOT_UI.confiscate, press: () => void this._confiscate(state) }]);
++            return true;
++        }
++        if (unequip?.kind === 'locked') note('Locked', TALLY_SLOT_UI.locked, 48);
++        buttons([
++            { id: 'tallySlot.change', role: 'primary', text: TALLY_SLOT_UI.change, press: () => this._openPicker(state) },
++            { id: 'tallySlot.unequip', role: 'secondary', text: TALLY_SLOT_UI.unequip, press: () => void this._unequip(state) },
++        ]);
++        return true;
++    }
++
++    /** 關掉挑選清單與詳情（換人、離開分頁、關畫面） */
++    public closeOverlays(): void {
++        const picker = this._picker;
++        this._picker = null;
++        picker?.destroy();
++    }
++
++    public destroy(): void {
++        this.closeOverlays();
++        this._root.destroy();
++    }
++
++    private _session(): TallySlotSession {
++        return services().session;
++    }
++
++    private _button(parent: Node, id: `${string}.${string}`, role: Role, text: UiText, press: () => void): UiButtonHandle {
++        return mountUiButton(parent, { id, role, text }, (event) => { if (event.type === 'press') press(); });
++    }
++
++    private _view(card: TigerTallyCard, holderName: string | null = null): TallyCardView {
++        const nameOf = (id: string): string | undefined => this._session().roster.find((g) => g.id === id || g.templateId === id)?.name;
++        const held: Pick<TallyCardView, 'state' | 'ownerName'> = holderName === null ? {} : {
++            state: { kind: 'unavailable', short: TALLY_SLOT_UI.heldShort, reason: TALLY_SLOT_UI.heldBy(holderName) },
++            ownerName: { literal: holderName },
++        };
++        return {
++            id: card.uid,
++            name: { literal: resolveTallyName(card, nameOf) },
++            troopType: card.troopType ?? '',
++            rarity: card.quality,
++            stars: readCardStarState(card).star,
++            ownership: { kind: 'owned', count: 1 },
++            ...held,
++        };
++    }
++
++    private _popup(key: string, title: UiText): Node | null {
++        this.closeOverlays();
++        const popup = mountUiPopup(this._options.overlay, { key, size: 'full', title, close: { corner: true, mask: true }, back: true }, (event) => {
++            if (event.type === 'close') this.closeOverlays();
++        });
++        this._picker = popup;
++        return popup.content;
++    }
++
++    private _openDetail(card: TigerTallyCard): void {
++        const popup = this._popup('tallySlot.detail', { literal: uiString(this._view(card).name) });
++        if (!popup) return;
++        const size = uiHostSize(popup);
++        const width = Math.min(uiPx(200), size.width, size.height * 0.6);
++        mountTallyCard(popup, this._view(card), { size: 'large' }, () => undefined).place(0, 0, width);
++    }
++
++    private _openPicker(state: TallySlotState): void {
++        if (this._actions.busy) return;
++        const popup = this._popup('tallySlot.pick', TALLY_SLOT_UI.pickTitle);
++        if (!popup) return;
++        mountTallyCardList(popup, {
++            key: `tallySlot:${state.generalId}`,
++            size: 'cell',
++            cards: state.candidates.map((c) => this._view(c.card, c.holderName)),
++            empty: { text: TALLY_SLOT_UI.noneText, howTo: TALLY_SLOT_UI.noneHow },
++        }, (event) => {
++            if (event.type !== 'press') return;
++            const picked = state.candidates.find((c) => c.card.uid === event.id && c.holderName === null);
++            if (picked) void this._equip(state, picked.card);
++        });
++    }
++
++    private async _ask(title: UiText, preview: TallyPreview): Promise<boolean> {
++        const answer = await uiConfirm(this._options.overlay, {
++            key: 'tallySlot', title, body: loyaltyText(preview), confirm: TALLY_SLOT_UI.yes, cancel: TALLY_SLOT_UI.no,
++        });
++        return answer === 'confirm' && this._root.isValid !== false;
++    }
++
++    private async _equip(state: TallySlotState, next: TigerTallyCard): Promise<void> {
++        const title = state.current ? TALLY_SLOT_UI.changeTitle : TALLY_SLOT_UI.equipTitle;
++        if (!await this._ask(title, previewTallyEquip(this._session(), state, next))) return;
++        // 裝上成功時 GameSession 會發插卡事件，逐段用提示訊息演出
++        const off = services().event.on(EVENT_NAMES.TallySpiritInserted, (data?: { sigilPatternId?: string }) => this._playInsert(data?.sigilPatternId ?? ''));
++        let result;
++        try {
++            result = await this._actions.equip(state.generalId, next.uid);
++        } finally {
++            off();
++        }
++        if (result === null) return;
++        this.closeOverlays();
++        this._done(result.ok);
++    }
++
++    private async _unequip(state: TallySlotState): Promise<void> {
++        const preview = previewTallyUnequip(this._session(), state);
++        if (!preview || !await this._ask(TALLY_SLOT_UI.unequipTitle, preview)) return;
++        const result = await this._actions.unequip(state.generalId);
++        if (result !== null) this._done(result.ok);
++    }
++
++    private async _confiscate(state: TallySlotState): Promise<void> {
++        if (!await this._ask(TALLY_SLOT_UI.confiscateTitle, previewTallyConfiscate(this._session(), state.generalId))) return;
++        const done = await this._actions.confiscate(state.generalId);
++        if (done !== null) this._done(done);
++    }
++
++    private _playInsert(sigilPatternId: string): void {
++        for (const stage of buildSpiritInsertPlan(sigilPatternId)?.stages ?? []) {
++            setTimeout(() => services().event.emit('SHOW_TOAST', { message: uiString(INSERT_STAGE[stage.id]) }), stage.startMs);
++        }
++    }
++
++    private _done(ok: boolean): void {
++        if (!ok) services().event.emit('SHOW_TOAST', { message: uiString(TALLY_SLOT_UI.failed) });
++        this._options.onChanged();
++    }
++}
+diff --git a/assets/scripts/ui/general-detail/TallySlotPanel.ts.meta b/assets/scripts/ui/general-detail/TallySlotPanel.ts.meta
+new file mode 100644
+index 000000000..aa4f003d3
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/TallySlotPanel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "2a18c159-5d3d-4ed4-bbf2-1b8603478e82",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/general-detail/TallySlotText.ts b/assets/scripts/ui/general-detail/TallySlotText.ts
+new file mode 100644
+index 000000000..834cd23b9
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/TallySlotText.ts
+@@ -0,0 +1,41 @@
++// @spec-source → docs/ui-ux/tally-equip-spec.md
++/** 虎符裝卸區塊的文字與版面尺寸（不依賴 cc）。 */
++import type { TallyPreview } from '../../core/systems/TallySlotController';
++import type { UiText } from '../kit/UiKitTypes';
++
++const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.tally.slot.${key}`, zhTW, args });
++
++export const TALLY_SLOT_UI = {
++    empty: text('empty', '尚未裝備虎符'),
++    equip: text('equip', '裝備虎符'),
++    change: text('change', '更換'),
++    unequip: text('unequip', '卸下'),
++    confiscate: text('confiscate', '強行沒收'),
++    seasonUsed: text('season_used', '本季已換過，下季才能再換'),
++    locked: text('locked', '忠誠不受影響'),
++    pickTitle: text('pick_title', '挑選虎符'),
++    noneText: text('none', '沒有可用的虎符'),
++    noneHow: text('none_how', '打勝仗或部將解甲時會取得虎符'),
++    heldShort: text('held_short', '他人使用'),
++    heldBy: (name: string): UiText => text('held_by', '裝在{0}', name),
++    rank: (quality: string, troop: string): UiText => text('rank', '{0}・{1}', quality, troop),
++    equipTitle: text('confirm_equip', '裝備虎符'),
++    changeTitle: text('confirm_change', '更換虎符'),
++    unequipTitle: text('confirm_unequip', '卸下虎符'),
++    confiscateTitle: text('confirm_confiscate', '強行沒收虎符'),
++    yes: text('yes', '✓ 確認'),
++    no: text('no', '✕ 取消'),
++    failed: text('failed', '沒有變更，請再試一次'),
++} as const;
++
++/** 確認窗與區塊上的忠誠提示 */
++export function loyaltyText(preview: TallyPreview): UiText {
++    if (preview.kind === 'locked') return TALLY_SLOT_UI.locked;
++    if (preview.kind === 'season_limit') return TALLY_SLOT_UI.seasonUsed;
++    return text('loyalty', '忠誠 {0} → {1}', String(preview.before), String(preview.after));
++}
++
++/** 區塊高度（css px）：直拿放分頁最上面 */
++export const TALLY_SLOT_STACK_CSS = 136;
++/** 橫拿左欄佔分頁寬度的比例 */
++export const TALLY_SLOT_SIDE_RATIO = 0.46;
+diff --git a/assets/scripts/ui/general-detail/TallySlotText.ts.meta b/assets/scripts/ui/general-detail/TallySlotText.ts.meta
+new file mode 100644
+index 000000000..f092ac1bd
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/TallySlotText.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9f94556b-0df0-4943-9e3b-a0b3b050469d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/tally-equip.json b/i18n-requests/tally-equip.json
+new file mode 100644
+index 000000000..2c4a65908
+--- /dev/null
++++ b/i18n-requests/tally-equip.json
+@@ -0,0 +1,152 @@
++{
++  "task": "tally-equip",
++  "requests": [
++    {
++      "key": "ui.tally.slot.empty",
++      "zhTW": "尚未裝備虎符",
++      "screen": "general",
++      "maxWidth": 14,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.equip",
++      "zhTW": "裝備虎符",
++      "screen": "general",
++      "maxWidth": 8,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.change",
++      "zhTW": "更換",
++      "screen": "general",
++      "maxWidth": 6,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.unequip",
++      "zhTW": "卸下",
++      "screen": "general",
++      "maxWidth": 6,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.confiscate",
++      "zhTW": "強行沒收",
++      "screen": "general",
++      "maxWidth": 8,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.season_used",
++      "zhTW": "本季已換過，下季才能再換",
++      "screen": "general",
++      "maxWidth": 30,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.locked",
++      "zhTW": "忠誠不受影響",
++      "screen": "general",
++      "maxWidth": 14,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.pick_title",
++      "zhTW": "挑選虎符",
++      "screen": "general",
++      "maxWidth": 10,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.none",
++      "zhTW": "沒有可用的虎符",
++      "screen": "general",
++      "maxWidth": 20,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.none_how",
++      "zhTW": "打勝仗或部將解甲時會取得虎符",
++      "screen": "general",
++      "maxWidth": 32,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.held_short",
++      "zhTW": "他人使用",
++      "screen": "general",
++      "maxWidth": 8,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.held_by",
++      "zhTW": "裝在{0}",
++      "screen": "general",
++      "maxWidth": 16,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.rank",
++      "zhTW": "{0}・{1}",
++      "screen": "general",
++      "maxWidth": 14,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.confirm_equip",
++      "zhTW": "裝備虎符",
++      "screen": "general",
++      "maxWidth": 10,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.confirm_change",
++      "zhTW": "更換虎符",
++      "screen": "general",
++      "maxWidth": 10,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.confirm_unequip",
++      "zhTW": "卸下虎符",
++      "screen": "general",
++      "maxWidth": 10,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.confirm_confiscate",
++      "zhTW": "強行沒收虎符",
++      "screen": "general",
++      "maxWidth": 14,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.yes",
++      "zhTW": "✓ 確認",
++      "screen": "general",
++      "maxWidth": 8,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.no",
++      "zhTW": "✕ 取消",
++      "screen": "general",
++      "maxWidth": 8,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.failed",
++      "zhTW": "沒有變更，請再試一次",
++      "screen": "general",
++      "maxWidth": 24,
++      "note": "虎符裝卸"
++    },
++    {
++      "key": "ui.tally.slot.loyalty",
++      "zhTW": "忠誠 {0} → {1}",
++      "screen": "general",
++      "maxWidth": 20,
++      "note": "虎符裝卸"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/TallySlotController.test.ts b/tests/TallySlotController.test.ts
+new file mode 100644
+index 000000000..11477fc26
+--- /dev/null
++++ b/tests/TallySlotController.test.ts
+@@ -0,0 +1,128 @@
++/**
++ * TallySlotController.test.ts — 武將詳情虎符裝上／更換／卸下／沒收（tally-equip-spec）
++ */
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { TigerTallyCard } from '../assets/scripts/core/models/TigerTallyCard';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import {
++    buildTallySlotState, previewTallyConfiscate, previewTallyEquip, previewTallyUnequip, TallySlotActions,
++} from '../assets/scripts/core/systems/TallySlotController';
++import { generalDetailLayout, heroRects } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
++import { loyaltyText } from '../assets/scripts/ui/general-detail/TallySlotText';
++import { TestSuite, assert } from './TestRunner';
++
++function card(uid: string, quality: 'R' | 'SSR'): TigerTallyCard {
++    return { uid, templateId: 'tiger-tally-bai-ma', sourceGeneralUid: 'src', quality, score: 0, source: 'reward', producedSeason: 1, troopType: 'cavalry' };
++}
++
++async function build(cards: TigerTallyCard[]): Promise<{ session: GameSession; saves: () => number }> {
++    const s = new GameSession(7);
++    s.setRosterStore(new InMemoryRosterStore(['g-a', 'g-b'].map((id) => ({ id, name: `名-${id}`, templateId: `tpl-${id}`, status: 'alive' }) as unknown as GeneralConfig)));
++    s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++    s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    s.setAutoSave(false);
++    s.startNewGame(5);
++    await s.registerTallyCards(cards);
++    let count = 0;
++    const save = s.save.bind(s);
++    s.save = async () => { count++; return save(); };
++    s.setAutoSave(true);
++    return { session: s, saves: () => count };
++}
++
++function loyalty(s: GameSession, id: string): number | undefined {
++    return s.tallyLoyalty[id]?.loyalty;
++}
++
++export function createTallySlotControllerSuite(): TestSuite {
++    const suite = new TestSuite('TallySlotController (虎符裝卸)');
++
++    suite.test('空槽裝上：預覽等於實際、只存一次檔', async () => {
++        const { session, saves } = await build([card('t1', 'R')]);
++        const state = buildTallySlotState(session, 'g-a')!;
++        const preview = previewTallyEquip(session, state, state.candidates[0].card);
++        const result = await new TallySlotActions(session).equip('g-a', 't1');
++        assert.isTrue(result?.ok === true);
++        assert.equals('t1', session.tallyOf('g-a') ?? '');
++        assert.equals(1, saves());
++        assert.isTrue(preview.kind === 'change' && preview.before === 50 && preview.after === loyalty(session, 'g-a'));
++    });
++
++    suite.test('更換只扣一次舊虎符的卸下分，舊卡回君主、只存一次檔', async () => {
++        const { session, saves } = await build([card('t1', 'SSR'), card('t2', 'R')]);
++        await session.equipTally('t1', 'g-a');
++        const before = saves();
++        const state = buildTallySlotState(session, 'g-a')!;
++        const preview = previewTallyEquip(session, state, state.candidates[0].card);
++        const unequip = previewTallyUnequip(session, state)!;
++        assert.equals(JSON.stringify(unequip), JSON.stringify(preview));
++        await new TallySlotActions(session).equip('g-a', 't2');
++        assert.equals('t2', session.tallyOf('g-a') ?? '');
++        assert.isTrue(session.tallyHoldings['t1'] === null);
++        assert.equals(before + 1, saves());
++        assert.isTrue(preview.kind === 'change' && preview.after === loyalty(session, 'g-a'));
++    });
++
++    suite.test('卸下後本季再卸：預覽是季限，改走強行沒收，預覽等於實際', async () => {
++        const { session } = await build([card('t1', 'SSR')]);
++        const actions = new TallySlotActions(session);
++        await actions.equip('g-a', 't1');
++        const state = buildTallySlotState(session, 'g-a')!;
++        assert.equals('season_limit', previewTallyUnequip(session, state)!.kind);
++        const blocked = await actions.unequip('g-a');
++        assert.isTrue(blocked?.ok === false && blocked.reason === 'SEASON_LIMIT');
++        assert.equals('t1', session.tallyOf('g-a') ?? '');
++        const preview = previewTallyConfiscate(session, 'g-a');
++        assert.equals(true, await actions.confiscate('g-a'));
++        assert.isTrue(session.tallyOf('g-a') === null);
++        assert.isTrue(preview.kind === 'change' && preview.after === loyalty(session, 'g-a'));
++    });
++
++    suite.test('連點只生效一次', async () => {
++        const { session, saves } = await build([card('t1', 'R'), card('t2', 'R')]);
++        const actions = new TallySlotActions(session);
++        const [first, second] = await Promise.all([actions.equip('g-a', 't1'), actions.equip('g-a', 't2')]);
++        assert.isTrue(first?.ok === true && second === null);
++        assert.equals(1, saves());
++    });
++
++    suite.test('別人身上的列出但不能選；沒有虎符時清單為空；不在名冊不顯示', async () => {
++        const { session } = await build([card('t1', 'R'), card('t2', 'R')]);
++        await session.equipTally('t1', 'g-b');
++        const state = buildTallySlotState(session, 'g-a')!;
++        assert.equals('t2,t1', state.candidates.map((c) => c.card.uid).join());
++        assert.equals('名-g-b', state.candidates[1].holderName ?? '');
++        const stolen = await new TallySlotActions(session).equip('g-a', 't1');
++        assert.isTrue(stolen?.ok === false);
++        assert.isTrue(loyalty(session, 'g-a') === undefined, '失敗不能動忠誠');
++        assert.equals('g-a', buildTallySlotState(session, 'tpl-g-a')!.generalId);
++        assert.isTrue(buildTallySlotState(session, 'nobody') === null);
++        const empty = await build([]);
++        assert.equals(0, buildTallySlotState(empty.session, 'g-a')!.candidates.length);
++    });
++
++    suite.test('確認窗文字：忠誠前後值與鎖定', () => {
++        const change = loyaltyText({ kind: 'change', before: 50, after: 30 });
++        assert.isTrue('key' in change && change.args?.join() === '50,30');
++        const locked = loyaltyText({ kind: 'locked' });
++        assert.isTrue('key' in locked && locked.zhTW === '忠誠不受影響');
++    });
++
++    suite.test('忠誠小籤點擊區：至少 44 css，不壓到左右換人箭頭', () => {
++        for (const [sw, sh, css] of [[780, 1688, 375 / 780], [1920, 886, 812 / 1920]]) {
++            const L = generalDetailLayout(sw, sh);
++            const scale = L.scale * css;
++            const tag = L.portrait ? heroRects(L).loyaltyTag : L.loyaltyTag;
++            const prev = L.portrait ? heroRects(L).prev : L.prev;
++            const pad = Math.max(0, (105 - tag.h) / 2);
++            const hit = { ...tag, y: tag.y - pad, h: tag.h + pad * 2 };
++            assert.isTrue(hit.w * scale >= 44 && hit.h * scale >= 44, `點擊區 ${hit.w * scale}x${hit.h * scale}`);
++            assert.isTrue(hit.y + hit.h <= prev.y || prev.y + prev.h <= hit.y || hit.x + hit.w <= prev.x || prev.x + prev.w <= hit.x, '壓到箭頭');
++        }
++    });
++
++    return suite;
++}
