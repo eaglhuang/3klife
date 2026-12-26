@@ -112,6 +112,9 @@ async function run() {
     const summary = async () => ({
         topBar: (await labels()).filter((l) => /^(第 \d+ 年|首年目標|金 |銀兩 |玉 |糧草 |兵 )/.test(l.text) || /^[\d,]{3,}$/.test(l.text)).map((l) => l.text),
         goal: (await find(/^首年目標/))?.text ?? null,
+        // 要玩家選的事件窗（蓋住首年目標時 goal 會是 null）
+        eventPopup: !!(await find(/^嚴詞拒絕$/)),
+        street: (await find(/^第 \d+ 年 [春夏秋冬] 季/))?.text ?? null,
         storage: await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k).length]))),
     });
 
@@ -185,6 +188,8 @@ async function run() {
         await tap('chat', /^閒聊$/);
         await record('chat-after', { bond: (await find(/^交情/))?.text ?? null });
         await tap('chat-leave', /^離開$/);
+        const streetDate = (await find(/^第 \d+ 年 [春夏秋冬] 季/))?.text ?? null;
+        result.streetDate = streetDate;
         await tap('street-back', /^‹ 回大廳$/);
         await settleLobby();
         // ── 存檔與重新整理 ──
@@ -195,7 +200,9 @@ async function run() {
         await settleLobby();
         const after = await summary();
         await record('after-reload', {});
-        result.reopen = { kept: before.goal === after.goal && before.topBar.join() === after.topBar.join(), before, after };
+        // 只比季別與資源；首年目標兩邊都看得到才比
+        const bar = (s) => [...new Set(s.topBar.filter((t) => !t.startsWith('首年目標')))].sort().join();
+        result.reopen = { kept: bar(before) === bar(after) && (!before.goal || !after.goal || before.goal === after.goal), eventPopupLost: before.eventPopup && !after.eventPopup, before, after };
         result.completed = true;
     } catch (e) {
         result.failedAt = { step: stepName, message: e.message };

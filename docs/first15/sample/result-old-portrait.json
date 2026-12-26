@@ -1,0 +1,182 @@
+{
+  "orient": "portrait",
+  "save": "old",
+  "build": "{\"id\":\"4950c9dd1\"}",
+  "startedAt": "2026-12-26T02:44:25.179Z",
+  "steps": [
+    {
+      "index": 1,
+      "name": "open",
+      "file": "steps/01-open.png",
+      "atSec": 6
+    },
+    {
+      "index": 2,
+      "name": "title",
+      "file": "steps/02-title.png",
+      "atSec": 11,
+      "tapped": "開始遊戲",
+      "changedRatio": 0.698,
+      "noChange": false
+    },
+    {
+      "index": 3,
+      "name": "popup",
+      "file": "steps/03-popup.png",
+      "atSec": 35,
+      "tapped": "婉拒",
+      "changedRatio": 0.999,
+      "noChange": false
+    },
+    {
+      "index": 4,
+      "name": "lobby",
+      "file": "steps/04-lobby.png",
+      "atSec": 49
+    },
+    {
+      "index": 5,
+      "name": "street",
+      "file": "steps/05-street.png",
+      "atSec": 56,
+      "tapped": "出去逛逛",
+      "changedRatio": 0.948,
+      "noChange": false
+    },
+    {
+      "index": 6,
+      "name": "street-person",
+      "file": "steps/06-street-person.png",
+      "atSec": 72,
+      "tapped": "曹華 頭像",
+      "changedRatio": 0.936,
+      "noChange": false
+    },
+    {
+      "index": 7,
+      "name": "chat",
+      "file": "steps/07-chat.png",
+      "atSec": 82,
+      "tapped": "閒聊",
+      "changedRatio": 0.005,
+      "noChange": false
+    },
+    {
+      "index": 8,
+      "name": "chat-after",
+      "file": "steps/08-chat-after.png",
+      "atSec": 84,
+      "bond": "交情 0"
+    },
+    {
+      "index": 9,
+      "name": "chat-leave",
+      "file": "steps/09-chat-leave.png",
+      "atSec": 93,
+      "tapped": "離開",
+      "changedRatio": 0.937,
+      "noChange": false
+    },
+    {
+      "index": 10,
+      "name": "street-back",
+      "file": "steps/10-street-back.png",
+      "atSec": 101,
+      "tapped": "‹ 回大廳",
+      "changedRatio": 0.964,
+      "noChange": false
+    },
+    {
+      "index": 11,
+      "name": "before-reload",
+      "file": "steps/11-before-reload.png",
+      "atSec": 115
+    },
+    {
+      "index": 12,
+      "name": "reload",
+      "file": "steps/12-reload.png",
+      "atSec": 120
+    },
+    {
+      "index": 13,
+      "name": "title-again",
+      "file": "steps/13-title-again.png",
+      "atSec": 126,
+      "tapped": "開始遊戲",
+      "changedRatio": 0.697,
+      "noChange": false
+    },
+    {
+      "index": 14,
+      "name": "after-reload",
+      "file": "steps/14-after-reload.png",
+      "atSec": 149
+    }
+  ],
+  "stuck": [],
+  "consoleErrors": {
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED": {
+      "count": 4,
+      "firstStep": "title"
+    }
+  },
+  "unexpectedReloads": [],
+  "reopen": {
+    "kept": true,
+    "eventPopupLost": true,
+    "before": {
+      "topBar": [
+        "第 1 年 2 季",
+        "金 1,000",
+        "銀兩 900",
+        "玉 1,500",
+        "糧草 780",
+        "兵 3,000",
+        "第 1 年 2 季 · 夜",
+        "1,000",
+        "1,500",
+        "780"
+      ],
+      "goal": null,
+      "eventPopup": true,
+      "street": null,
+      "storage": {
+        "CLIENT_DEVICE_ID": 21,
+        "server.deviceId": 36,
+        "3klife.battleControlPrefs": 17,
+        "server.seedPool": 20,
+        "ucuf.player-roster": 29869
+      }
+    },
+    "after": {
+      "topBar": [
+        "第 1 年 2 季",
+        "金 1,000",
+        "銀兩 900",
+        "玉 1,500",
+        "糧草 780",
+        "兵 3,000",
+        "第 1 年 2 季 · 夜",
+        "1,000",
+        "1,500",
+        "780",
+        "首年目標　第 2 步／共 6 步"
+      ],
+      "goal": "首年目標　第 2 步／共 6 步",
+      "eventPopup": false,
+      "street": null,
+      "storage": {
+        "CLIENT_DEVICE_ID": 21,
+        "server.deviceId": 36,
+        "3klife.battleControlPrefs": 17,
+        "server.seedPool": 20,
+        "ucuf.player-roster": 29869
+      }
+    }
+  },
+  "completed": true,
+  "failedAt": null,
+  "streetDate": "第 1 年 春 季　午",
+  "seconds": 149
+}
