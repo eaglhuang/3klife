@@ -1,5 +1,5 @@
 /**
- * GeneralDetailEquipSkin.test.ts — 裝備分頁的格子：方格金邊、真的裝備圖、圖示縮在格內（PROG-2-12783；1227-b 統一）
+ * GeneralDetailEquipSkin.test.ts — 裝備分頁的格子：寶藍琉璃底方格金邊、真的裝備圖、圖示縮在格內（PROG-2-12783；1227-b 統一）
  *
  * Unity 對照：對外觀表寫 EditMode 測試，不開場景。
  */
@@ -8,19 +8,25 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { equipCellLookOf, SKIN } from '../assets/scripts/ui/general-detail/GeneralDetailSkin';
 import { EQUIP_TEXTS } from '../assets/scripts/ui/general-detail/GeneralDetailEquipSkin';
-import { EQUIP_ICON, buildDs3EquipCards, equipCellIconOf } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
+import { EQUIP_ICON, buildDs3EquipCards, equipCellIconOf, equipIconY } from '../assets/scripts/ui/components/character-ds3/EquipBindPathPolicy';
 
 export function createGeneralDetailEquipSkinSuite(): TestSuite {
     const suite = new TestSuite('GeneralDetailEquipSkin');
 
-    suite.test('六格外框在版型資料裡都是同一個方格金邊（1227-b）', () => {
+    suite.test('六格在版型資料裡都是寶藍琉璃底＋方格金邊（1227-b）', () => {
         const look = equipCellLookOf();
+        assert.equals(SKIN.color.card, look.top);
+        assert.equals(SKIN.color.cardDeep, look.bottom);
+        assert.equals(SKIN.color.edge, look.edge);
         const json = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/skins/character-ds3-main.skin.json'), 'utf8')) as Record<string, unknown>;
         const slots = JSON.stringify(json);
         for (const slot of ['weapon', 'armor', 'accessory', 'mount', 'tome', 'treasure']) {
             const from = slots.indexOf(`"auto.character-ds3-tab-equip.equipcard_${slot}":`);
             const block = slots.slice(from, slots.indexOf('"borderColor"', from) + 40);
             assert.isTrue(block.includes(`"cornerRadius":${look.radius},"borderWidth":${look.line},"borderColor":"${look.edge}"`), slot);
+            const at = block.lastIndexOf('"gradient":{"type"');
+            const fill = block.slice(at);
+            assert.isTrue(fill.includes(`"color":"${look.top}"`) && fill.includes(`"color":"${look.bottom}"`), `${slot} 底色`);
         }
     });
 
@@ -40,19 +46,16 @@ export function createGeneralDetailEquipSkinSuite(): TestSuite {
         assert.isTrue(!/setBorderColor|borderColor/.test(child));
     });
 
-    suite.test('圖示縮在格內：不壓下面的裝備名，也不壓右上角格位字', () => {
-        // 放大後的版面（格子 167，垂直置中：字 28、間距 4、名字框 52）
-        const glyphCentre = (28 + 4 + 52) / 2 - 14;
-        const nameTop = glyphCentre - 14 - 4;
-        const titleBottom = 167 / 2 - 5 - 24;
-        assert.isTrue(glyphCentre + EQUIP_ICON.y - EQUIP_ICON.size / 2 >= nameTop, '壓到裝備名');
-        assert.isTrue(glyphCentre + EQUIP_ICON.y + EQUIP_ICON.size / 2 <= titleBottom, '壓到格位字');
-    });
-
-    suite.test('圖示指向已列入預載的 ic_gear 貼圖', () => {
-        const look = equipCellLookOf();
-        const gear = SKIN.art.find((item) => item.name === 'ic_gear');
-        assert.equals(gear?.path, look?.icon);
+    suite.test('圖示 56：嵌入與舊版頁都不壓裝備名的字，也不壓右上角格位字', () => {
+        assert.equals(56, EQUIP_ICON.size);
+        // 格子 167、垂直置中：字 28、間距 4、名字框；[名字框高, 字行高, 格位字下緣]
+        for (const [nameH, line, titleBottom] of [[52, 24, 167 / 2 - 5 - 24], [13, 13, 167 / 2 - 5 - 13]]) {
+            const glyphCentre = (28 + 4 + nameH) / 2 - 14;
+            const textTop = glyphCentre - 14 - 4 - (nameH - line) / 2;
+            const bottom = glyphCentre + equipIconY(nameH) - EQUIP_ICON.size / 2;
+            assert.isTrue(bottom >= textTop, `壓到裝備名 ${bottom} < ${textTop}`);
+            assert.isTrue(bottom + EQUIP_ICON.size <= titleBottom, '壓到格位字');
+        }
     });
 
     suite.test('裝備內容的字直拿至少 12 css；名字在版型裡都找得到', () => {

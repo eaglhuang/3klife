@@ -46,11 +46,16 @@ export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undef
     });
 }
 
+/** 格內圖示的唯一邊長；直拿、橫拿、首次開、切回、換人都用這一個 */
+export const EQUIP_ICON = { size: 56 } as const;
+
 /**
- * 格內圖示的唯一規格：邊長 44，夾在裝備名（上緣）與右上角格位字（下緣）之間，兩邊都不壓。
- * y 相對於圖示字節點中心。直拿、橫拿、首次開、切回、換人都用這一組。
+ * 圖示相對於圖示字節點中心的 y：下緣貼著裝備名的「字」上緣（名字框放大後上下有留白，字是置中的）。
+ * 版面是垂直排列：字高 28、間距 4、名字框 nameHeight。
  */
-export const EQUIP_ICON = { size: 44, y: 4 } as const;
+export function equipIconY(nameHeight: number): number {
+    return EQUIP_ICON.size / 2 - (14 + 4) - Math.max(0, (nameHeight - 24) / 2);
+}
 
 /** 這格要畫什麼：有裝備圖畫真圖，沒有圖畫通用齒輪；未解鎖格什麼都不畫 */
 export function equipCellIconOf(card: Pick<Ds3EquipCard, 'name' | 'icon'>, fallback: string): { path: string | null; glyph: boolean } {
