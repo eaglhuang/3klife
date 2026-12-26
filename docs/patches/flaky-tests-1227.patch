@@ -1,0 +1,299 @@
+From 7cde34ba36cdb7359d2d96f11d9dc3bad8b015d7 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:22:15 +0000
+Subject: [PATCH] =?UTF-8?q?test:=20=E6=99=82=E9=96=93=E5=81=9C=E4=BD=8F?=
+ =?UTF-8?q?=E8=88=87=E9=82=84=E5=8E=9F=E5=81=87=E5=BC=95=E6=93=8E=E6=88=90?=
+ =?UTF-8?q?=E5=93=A1=EF=BC=8C=E4=BF=AE=E6=8E=89=E6=9C=83=E6=99=82=E5=A5=BD?=
+ =?UTF-8?q?=E6=99=82=E5=A3=9E=E7=9A=84=E6=B8=AC=E8=A9=A6=EF=BC=881227-a?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ tests/AcademyCourseCard1226.test.ts     | 26 +++++----
+ tests/BattleUltimateTap.test.ts         | 36 +++++++------
+ tests/CrossSystemIntegration.test.ts    | 42 ++++++++-------
+ tests/CrossSystemSeasonChainE2E.test.ts | 72 +++++++++++++------------
+ tests/LifeHowToCardListener.test.ts     |  6 ++-
+ tests/SfxGate.test.ts                   | 16 ++++--
+ 6 files changed, 115 insertions(+), 83 deletions(-)
+
+diff --git a/tests/AcademyCourseCard1226.test.ts b/tests/AcademyCourseCard1226.test.ts
+index af02ee8a1..ce972aa7b 100644
+--- a/tests/AcademyCourseCard1226.test.ts
++++ b/tests/AcademyCourseCard1226.test.ts
+@@ -138,16 +138,22 @@ export function createSuite(): TestSuite {
+     });
+ 
+     suite.test('「開始」與「修習」連點只送一次', () => {
+-        const page = open(extra(0));
+-        for (const [w, h] of [[375, 812], [812, 375]]) {
+-            page.screen(w, h);
+-            const before = page.acts.length;
+-            page.press('train');
+-            page.press('train');
+-            page.press('train');
+-            assert.isTrue(page.acts.length - before <= 1, `${w} 送了 ${page.acts.length - before} 次`);
+-        }
+-        assert.equals('train', page.acts.join(','));
++        // 連點防護看真實時間：時間停住，慢機器也不會超過間隔
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            const page = open(extra(0));
++            for (const [w, h] of [[375, 812], [812, 375]]) {
++                page.screen(w, h);
++                const before = page.acts.length;
++                page.press('train');
++                page.press('train');
++                page.press('train');
++                assert.isTrue(page.acts.length - before <= 1, `${w} 送了 ${page.acts.length - before} 次`);
++            }
++            assert.equals('train', page.acts.join(','));
++        } finally { Date.now = realNow; }
+     });
+ 
+     suite.test('橫拿：教官頭像用人物 id、目標列與教官名不截斷', () => {
+diff --git a/tests/BattleUltimateTap.test.ts b/tests/BattleUltimateTap.test.ts
+index 6f7db9253..20e9e5c14 100644
+--- a/tests/BattleUltimateTap.test.ts
++++ b/tests/BattleUltimateTap.test.ts
+@@ -67,21 +67,27 @@ export function createBattleUltimateTapSuite(): TestSuite {
+     });
+ 
+     suite.test('剛換招或正在拖動時不施放', () => {
+-        let fired = 0;
+-        const off = services().event.on(EVENT_NAMES.UltimateSkillSelected, () => { fired += 1; });
+-        const tap = (extra: Record<string, unknown>): void => {
+-            const c = Object.assign(Object.create(ActionCommandComposite.prototype) as object, {
+-                _maxSp: 100, _currentSp: 100, _ultimateSkills: [{ skillId: 'a', label: 'a', costSp: 100 }, { skillId: 'b', label: 'b', costSp: 100 }],
+-                _usedUltimateSkillIds: new Set<string>(), _ultimateHelpHeld: () => false, ...extra,
+-            });
+-            (c as unknown as { _onUltimateClick(): void })._onUltimateClick();
+-        };
+-        tap({ _ultimateDragged: true });
+-        tap({ _ultimateSwitchedAt: Date.now() });
+-        assert.equals(0, fired);
+-        tap({ _ultimateSwitchedAt: Date.now() - 1000 });
+-        assert.equals(1, fired);
+-        off();
++        // 「剛換招」看真實時間：時間停住
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            let fired = 0;
++            const off = services().event.on(EVENT_NAMES.UltimateSkillSelected, () => { fired += 1; });
++            const tap = (extra: Record<string, unknown>): void => {
++                const c = Object.assign(Object.create(ActionCommandComposite.prototype) as object, {
++                    _maxSp: 100, _currentSp: 100, _ultimateSkills: [{ skillId: 'a', label: 'a', costSp: 100 }, { skillId: 'b', label: 'b', costSp: 100 }],
++                    _usedUltimateSkillIds: new Set<string>(), _ultimateHelpHeld: () => false, ...extra,
++                });
++                (c as unknown as { _onUltimateClick(): void })._onUltimateClick();
++            };
++            tap({ _ultimateDragged: true });
++            tap({ _ultimateSwitchedAt: Date.now() });
++            assert.equals(0, fired);
++            tap({ _ultimateSwitchedAt: Date.now() - 1000 });
++            assert.equals(1, fired);
++            off();
++        } finally { Date.now = realNow; }
+     });
+ 
+     return suite;
+diff --git a/tests/CrossSystemIntegration.test.ts b/tests/CrossSystemIntegration.test.ts
+index 9386ea013..9cdd1daf1 100644
+--- a/tests/CrossSystemIntegration.test.ts
++++ b/tests/CrossSystemIntegration.test.ts
+@@ -98,24 +98,30 @@ export function createCrossSystemIntegrationSuite(): TestSuite {
+     });
+ 
+     suite.test('續玩後亂數游標延續：原 Session 與讀檔 Session 再推進一季，名冊結果相同', async () => {
+-        const adapter = new MemoryStorageAdapter();
+-        const a = createSession(adapter, makeRoster());
+-        await a.recordBattle(['hero-a'], 'player-win', { stageId: 'stage-1' });
+-        for (let i = 0; i < 3; i++) await a.advanceSeason();
+-
+-        const b = new GameSession();
+-        b.setRosterStore(new InMemoryRosterStore([]));
+-        b.setSaveService(new PlayerSaveService(adapter));
+-        b.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
+-        await b.load();
+-
+-        await a.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
+-        await b.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
+-        for (let i = 0; i < 4; i++) { await a.advanceSeason(); await b.advanceSeason(); }
+-
+-        assert.equals(canonical(a.roster), canonical(b.roster), '同一亂數游標下名冊應相同');
+-        assert.equals(canonical(a.clearedStageIds), canonical(b.clearedStageIds));
+-        assert.equals(canonical(snapshotOf(a)), canonical(snapshotOf(b)), '續玩幾季後整份快照仍一致');
++        // 互動紀錄會存牆上秒數：原本與讀檔兩邊要看到同一個時間
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            const adapter = new MemoryStorageAdapter();
++            const a = createSession(adapter, makeRoster());
++            await a.recordBattle(['hero-a'], 'player-win', { stageId: 'stage-1' });
++            for (let i = 0; i < 3; i++) await a.advanceSeason();
++
++            const b = new GameSession();
++            b.setRosterStore(new InMemoryRosterStore([]));
++            b.setSaveService(new PlayerSaveService(adapter));
++            b.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++            await b.load();
++
++            await a.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
++            await b.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
++            for (let i = 0; i < 4; i++) { await a.advanceSeason(); await b.advanceSeason(); }
++
++            assert.equals(canonical(a.roster), canonical(b.roster), '同一亂數游標下名冊應相同');
++            assert.equals(canonical(a.clearedStageIds), canonical(b.clearedStageIds));
++            assert.equals(canonical(snapshotOf(a)), canonical(snapshotOf(b)), '續玩幾季後整份快照仍一致');
++        } finally { Date.now = realNow; }
+     });
+ 
+     suite.test('老死（真實 LegacyService 季結）：持有的虎符退回君主，名將產出陣亡虎符，存檔往返不遺失', async () => {
+diff --git a/tests/CrossSystemSeasonChainE2E.test.ts b/tests/CrossSystemSeasonChainE2E.test.ts
+index 1b15dc416..4cf26d457 100644
+--- a/tests/CrossSystemSeasonChainE2E.test.ts
++++ b/tests/CrossSystemSeasonChainE2E.test.ts
+@@ -103,42 +103,48 @@ export function createCrossSystemSeasonChainE2ESuite(): TestSuite {
+     });
+ 
+     suite.test('中途存檔重開再續玩，結果與一路玩到底的快照完全一致（沒有系統漏存狀態或亂數）', async () => {
+-        services().initialize();
+-        sys.localStorage.removeItem('CLIENT_DEVICE_ID');
+-        const make = (): GeneralConfig[] => [
+-            gen('liu', 69.75, { templateId: 'liu-bei-1', isHistorical: true, bloodlineId: 'bl-1', totalTp: 500 }),
+-            gen('cao', 66, { templateId: 'cao-cao-1', isHistorical: true, bloodlineId: 'bl-2' }),
+-            gen('zhang', 30, { templateId: 'zhang-fei-1', bloodlineId: 'bl-1', totalTp: 10 }),
+-            gen('zhao', 28, { templateId: 'zhao-yun-1', bloodlineId: 'bl-3' }),
+-            gen('ma', 27, { templateId: 'ma-chao-1', bloodlineId: 'bl-4' }),
+-        ];
+-        const setupRun = async (adapter: MemoryStorageAdapter): Promise<GameSession> => {
+-            const session = build(adapter, make());
+-            session.setAutoSave(false);
+-            session.startNewGame(11);
+-            session.assignGovernor('farming', 'zhao');
+-            await session.autoAssignHallMission({ taskId: 'T1', AI_Assign_Enabled: true, Difficulty: 'EASY', board: 'Military' } as never, 'y1');
+-            await session.retireGeneral('cao');
+-            session.spendLifespan('liu', 'breeding');
+-            return session;
+-        };
++        // 互動紀錄會存牆上秒數：兩條路線要看到同一個時間，跨秒才不會不一致
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            services().initialize();
++            sys.localStorage.removeItem('CLIENT_DEVICE_ID');
++            const make = (): GeneralConfig[] => [
++                gen('liu', 69.75, { templateId: 'liu-bei-1', isHistorical: true, bloodlineId: 'bl-1', totalTp: 500 }),
++                gen('cao', 66, { templateId: 'cao-cao-1', isHistorical: true, bloodlineId: 'bl-2' }),
++                gen('zhang', 30, { templateId: 'zhang-fei-1', bloodlineId: 'bl-1', totalTp: 10 }),
++                gen('zhao', 28, { templateId: 'zhao-yun-1', bloodlineId: 'bl-3' }),
++                gen('ma', 27, { templateId: 'ma-chao-1', bloodlineId: 'bl-4' }),
++            ];
++            const setupRun = async (adapter: MemoryStorageAdapter): Promise<GameSession> => {
++                const session = build(adapter, make());
++                session.setAutoSave(false);
++                session.startNewGame(11);
++                session.assignGovernor('farming', 'zhao');
++                await session.autoAssignHallMission({ taskId: 'T1', AI_Assign_Enabled: true, Difficulty: 'EASY', board: 'Military' } as never, 'y1');
++                await session.retireGeneral('cao');
++                session.spendLifespan('liu', 'breeding');
++                return session;
++            };
+ 
+-        const straight = await setupRun(new MemoryStorageAdapter());
+-        for (let i = 0; i < 6; i++) await straight.advanceSeason();
++            const straight = await setupRun(new MemoryStorageAdapter());
++            for (let i = 0; i < 6; i++) await straight.advanceSeason();
+ 
+-        const adapter = new MemoryStorageAdapter();
+-        const first = await setupRun(adapter);
+-        for (let i = 0; i < 3; i++) await first.advanceSeason();
+-        await first.save();
+-        const resumed = build(adapter, []);
+-        resumed.setAutoSave(false);
+-        assert.isTrue(await resumed.load());
+-        for (let i = 0; i < 3; i++) await resumed.advanceSeason();
++            const adapter = new MemoryStorageAdapter();
++            const first = await setupRun(adapter);
++            for (let i = 0; i < 3; i++) await first.advanceSeason();
++            await first.save();
++            const resumed = build(adapter, []);
++            resumed.setAutoSave(false);
++            assert.isTrue(await resumed.load());
++            for (let i = 0; i < 3; i++) await resumed.advanceSeason();
+ 
+-        const a = JSON.parse(JSON.stringify(straight.createSnapshot(new Date(0)))) as Record<string, unknown>;
+-        const b = JSON.parse(JSON.stringify(resumed.createSnapshot(new Date(0)))) as Record<string, unknown>;
+-        const differing = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => canonical(a[k]) !== canonical(b[k]));
+-        assert.isTrue(differing.length === 0, `續玩後與一路玩到底不一致的欄位：${differing.join(",")}` + differing.map((k) => ` [${k}] ${canonical(a[k])} ≠ ${canonical(b[k])}`).join(""));
++            const a = JSON.parse(JSON.stringify(straight.createSnapshot(new Date(0)))) as Record<string, unknown>;
++            const b = JSON.parse(JSON.stringify(resumed.createSnapshot(new Date(0)))) as Record<string, unknown>;
++            const differing = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => canonical(a[k]) !== canonical(b[k]));
++            assert.isTrue(differing.length === 0, `續玩後與一路玩到底不一致的欄位：${differing.join(",")}` + differing.map((k) => ` [${k}] ${canonical(a[k])} ≠ ${canonical(b[k])}`).join(""));
++        } finally { Date.now = realNow; }
+     });
+ 
+     return suite;
+diff --git a/tests/LifeHowToCardListener.test.ts b/tests/LifeHowToCardListener.test.ts
+index b3efe316b..a784cf197 100644
+--- a/tests/LifeHowToCardListener.test.ts
++++ b/tests/LifeHowToCardListener.test.ts
+@@ -9,7 +9,8 @@ export function createLifeHowToCardListenerSuite(): TestSuite {
+     const run = (closeEach: boolean): number => {
+         const { Node } = require('cc');
+         const proto = Node.prototype as any;
+-        const saved = { destroy: proto.destroy, isValid: Object.getOwnPropertyDescriptor(proto, 'isValid') };
++        // 原本沒有的屬性要刪掉、不是設成 undefined，否則後面的測試補不上假引擎成員
++        const saved = { destroy: Object.getOwnPropertyDescriptor(proto, 'destroy'), isValid: Object.getOwnPropertyDescriptor(proto, 'isValid') };
+         proto.destroy = function (this: any): void {
+             this._dead = true;
+             if (this.parent) this.parent.children = this.parent.children.filter((c: any) => c !== this);
+@@ -41,7 +42,8 @@ export function createLifeHowToCardListenerSuite(): TestSuite {
+             return parent._events.get(Node.EventType.SIZE_CHANGED)?.length ?? 0;
+         } finally {
+             Object.assign(kit, original);
+-            proto.destroy = saved.destroy;
++            if (saved.destroy) Object.defineProperty(proto, 'destroy', saved.destroy);
++            else delete proto.destroy;
+             if (saved.isValid) Object.defineProperty(proto, 'isValid', saved.isValid);
+             else delete proto.isValid;
+         }
+diff --git a/tests/SfxGate.test.ts b/tests/SfxGate.test.ts
+index 39de4ab2b..055db07c8 100644
+--- a/tests/SfxGate.test.ts
++++ b/tests/SfxGate.test.ts
+@@ -74,11 +74,17 @@ export function createSfxGateSuite(): TestSuite {
+     });
+ 
+     suite.test('沒裝閘門：同名 50ms 內不重複（內建保護不變）', () => {
+-        const { audio, played } = makeAudio();
+-        audio.playSfx('boom');
+-        audio.playSfx('boom');
+-        assert.equals(1, played.length);
+-        assert.equals(null, audio.getSfxGate());
++        // 50ms 看真實時間：時間停住
++        const realNow = Date.now;
++        const frozen = realNow();
++        Date.now = () => frozen;
++        try {
++            const { audio, played } = makeAudio();
++            audio.playSfx('boom');
++            audio.playSfx('boom');
++            assert.equals(1, played.length);
++            assert.equals(null, audio.getSfxGate());
++        } finally { Date.now = realNow; }
+     });
+ 
+     suite.test('戰場閘門：特效同一毫秒兩聲 boom 只播一聲，不同音效照播', () => {
+-- 
+2.43.0
+
