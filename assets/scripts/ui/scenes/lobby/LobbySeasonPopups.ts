@@ -51,6 +51,14 @@ export interface LobbySeasonPopupsContext {
     seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null;
 }
 
+/** 轉向會重載場景：記住「季報還沒真的打開」，重載後補開（只在記憶體，不進存檔） */
+export const chronicleCarry = { pending: false };
+
+/** 進大廳要不要自動開季報：換日首登；轉向重載只補開上次沒打開且仍未讀的 */
+export function shouldOpenDailyChronicle(s: { newDay: boolean; rotated: boolean; carried: boolean; unread: boolean }): boolean {
+    return s.rotated ? s.carried && s.unread : s.newDay;
+}
+
 /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
 export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Promise<void> {
     const wallet = ctx.goldWallet;
@@ -112,7 +120,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         archive: () => services().session.chronicleArchive,
         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
         stock: () => ({ gold: wallet.gold(), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
-        markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
+        markRead: () => { chronicleCarry.pending = false; void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
         resolve: async (optionIndex) => {
             const result = await services().session.resolveCityEncounter(optionIndex, {
                 gold: () => wallet.gold(),
@@ -126,7 +134,9 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
     await popup.mount();
     ctx.seasonChroniclePopup = popup;
     rebuildOnRotate(popup.host, () => { popup.rerender(); });
-    if (services().session.loginStartedNewDay && !ctx.skipEntryPopups) openSeasonChronicle(ctx, 'daily-first-login');
+    // 轉向重載不重播進場彈窗，但還沒打開過的季報要補開
+    const session = services().session;
+    if (shouldOpenDailyChronicle({ newDay: session.loginStartedNewDay, rotated: ctx.skipEntryPopups === true, carried: chronicleCarry.pending, unread: session.seasonChronicleUnread })) openSeasonChronicle(ctx, 'daily-first-login');
 }
 
 export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: ChronicleTrigger): void {
@@ -143,6 +153,7 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         fileSeasonDigest(ctx, null);
         return;
     }
+    chronicleCarry.pending = true;
     popup.open();
 }
 
