@@ -1,8 +1,11 @@
 /** 天下征戰 S0：開局城主表接顯示。開關關著時各畫面和沒有這個功能一樣；開著時大地圖、大廳小圖、諸侯榜對得起來 */
+import { campaignBoard, campaignResultScreen } from '../assets/scripts/ui/coreux/CampaignLayout';
+import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+import { buildCityHubCityTexts, buildLobbyCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableOn, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
+import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
 import { resolveCityOwners } from '../assets/scripts/ui/world/anim/WorldMapCityOwners';
 import { lordsBoardView, type LordsBoardSource } from '../assets/scripts/ui/coreux/LordsBoardModel';
 import { lordsSourceOf } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxModel';
@@ -156,6 +159,66 @@ export function createWorldTableS0Suite(): TestSuite {
                 publishWorldTable(null);
             }
         });
+    });
+
+    suite.test('外交／征伐面板：有城數寫城數，沒有照舊寫領地', () => {
+        const t = rivalText();
+        const nations = [{ id: 'wei', troops: 500, territories: 1, relation: 0, atWar: false, allied: false, fallen: false }];
+        const textsOf = (cityCounts?: Record<string, number>) => campaignBoard(1920, 1080, {
+            nations: nations as never, cityCounts, leader: () => ({ id: 'cao-cao', name: '曹操' }), selected: 'wei', scroll: 0,
+            gold: 0, squad: [], left: null, wanted: null, confirming: false, note: '',
+        }, t).items.map((i) => (i.k === 'text' ? i.text : '')).join('|');
+        assert.isTrue(textsOf().includes('領地 1 塊'), '關著照舊');
+        assert.isTrue(textsOf({ wei: 6 }).includes('城 6 座'), '開著寫城數');
+        assert.isTrue(!textsOf({ wei: 6 }).includes('領地 1 塊'), '開著不出現舊數字');
+    });
+
+    suite.test('征伐結果：開著時不列舊的領地前後數', () => {
+        const t = rivalText();
+        const result = { nationId: 'wei', win: true, land: true, squad: [], gold: 10, troops: { before: 500, after: 350 }, territories: { before: 1, after: 0 }, relation: { before: 0, after: -20 } };
+        const has = (hide: boolean) => campaignResultScreen(1920, 1080, result, { id: 'cao-cao', name: '曹操' }, t, undefined, hide)
+            .items.some((i) => i.k === 'text' && i.text === t('ui.rival.ux.their_land', '曹操'));
+        assert.isTrue(has(false), '關著照舊');
+        assert.isTrue(!has(true), '開著不列');
+    });
+
+    suite.test('城池卡：有城數寫城數，沒有照舊寫領地', () => {
+        const city = { cityId: 'x', name: '城', region: 'central_plains', specialties: [], priceOffset: { arms: 1, food: 1 } } as never;
+        assert.isTrue(buildCityHubCityTexts(city, 1).cityRegion.endsWith('領地 1'), '關著照舊');
+        assert.isTrue(buildCityHubCityTexts(city, 1, undefined, 6).cityRegion.endsWith('城 6'), '開著寫城數');
+    });
+
+    suite.test('接線：外交、征伐、城池卡都把城數交給畫面', () => {
+        const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui', file), 'utf8');
+        const model = read('scenes/lobby/LobbyRivalModel.ts');
+        assert.equals(2, model.split('cityCounts: () => worldTableCityCounts(').length - 1);
+        for (const page of ['coreux/DiplomacyPage.ts', 'coreux/CampaignPage.ts']) assert.isTrue(read(page).includes('cityCounts: host.cityCounts?.()'), page);
+        assert.isTrue(read('coreux/CampaignPage.ts').includes('insets, !!host.cityCounts?.())'), '結果頁');
+        assert.isTrue(read('scenes/LobbyScene.ts').includes('cityCount: worldTableCityCounts('), '城池卡');
+    });
+
+    suite.test('worldTableCityCounts：關著回 undefined，開著含玩家、滅亡勢力不列', () => {
+        assert.isTrue(worldTableCityCounts('jing', []) === undefined, '關著');
+        withFlag(() => {
+            const all = worldTableCityCounts('jing', [])!;
+            assert.equals(buildWorldTableView('jing').cityCount.player, all.player);
+            assert.isTrue(all.player > 0 && all.wei > 0, '有城');
+            const without = worldTableCityCounts('jing', [{ id: 'wei', fallen: true }])!;
+            assert.isTrue(without.wei === undefined, '滅亡不列');
+        });
+    });
+
+    suite.test('城池卡整張：主城與選城兩條路都寫城數', () => {
+        const city = { cityId: 'x', name: '城', region: 'central_plains', specialties: [], priceOffset: { arms: 1, food: 1 } } as never;
+        const base = {
+            leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0,
+            fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: null,
+        };
+        const region = (extra: object) => buildLobbyCityHubView({ ...base, ...extra }).texts.cityRegion;
+        assert.isTrue(region({}).endsWith('領地 1'), '主城關著');
+        assert.isTrue(region({ cityCount: 6 }).endsWith('城 6'), '主城開著');
+        assert.isTrue(region({ city }).endsWith('領地 1'), '選城關著');
+        assert.isTrue(region({ city, cityCount: 6 }).endsWith('城 6'), '選城開著');
     });
 
     return suite;

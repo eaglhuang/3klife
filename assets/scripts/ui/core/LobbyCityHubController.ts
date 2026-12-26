@@ -124,6 +124,8 @@ export interface LobbyCityHubInput {
     readonly population?: number;
     readonly morale?: number;
     readonly territoryCount: number;
+    /** 天下征戰開局表開著時的城數；有給就寫城數、不寫領地數 */
+    readonly cityCount?: number;
     readonly rivals: RivalWorld;
     readonly openCategory: LobbyCategoryId | null;
     /** 子功能的動態文字（例如天下沙盤的開放狀態），沒給就用預設名稱 */
@@ -234,14 +236,14 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
         resFood: `糧草 ${num(input.food)}`,
         resTroops: `兵 ${num(input.cityTroops)}`,
         cityName: PLAYER_HOME_CITY.name,
-        cityRegion: `${PLAYER_HOME_CITY.region}・主城　領地 ${input.territoryCount}`,
+        cityRegion: `${PLAYER_HOME_CITY.region}・主城　${input.cityCount === undefined ? `領地 ${input.territoryCount}` : `城 ${input.cityCount}`}`,
         cityPopulation: `人口 ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
         cityMorale: `民心 ${input.morale ?? cityMorale(input.fame)}`,
         cityGarrison: `守軍 ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　傷兵營 ${num(input.woundedCamp ?? 0)}` : ''}`,
         cityFaction: `陣營　${PLAYER_HOME_CITY.faction}`,
         cityRivals: rivalSummaryText(input.rivals),
     };
-    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate));
+    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate, input.cityCount));
     texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
     const actives: Record<string, boolean> = { subMenu: input.openCategory !== null };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
@@ -287,6 +289,7 @@ export function buildCityHubCityTexts(
     city: CityProfile,
     territoryCount: number,
     translate: CityHubTranslate = DEFAULT_TRANSLATE,
+    cityCount?: number,
 ): Record<string, string> {
     const regionLabel = translate(`ui.cityHub.region.${city.region}`, REGION_FALLBACK[city.region] ?? '未知地域');
     const specialties = city.specialties
@@ -295,7 +298,9 @@ export function buildCityHubCityTexts(
     const none = translate('ui.cityHub.none', '無');
     return {
         cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
-        cityRegion: `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`,
+        cityRegion: cityCount === undefined
+            ? `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`
+            : `${regionLabel}　${translate('ui.cityHub.city_count', '城')} ${cityCount}`,
         citySpecialty: `${translate('ui.cityHub.specialtyLabel', '特產')}　${specialties.length > 0 ? specialties.join('・') : none}`,
         cityPrice: `${translate('ui.cityHub.arms', '兵器')} ${priceMultiplierText(city.priceOffset.arms)}　${translate('ui.cityHub.food', '糧食')} ${priceMultiplierText(city.priceOffset.food)}`,
     };

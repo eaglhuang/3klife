@@ -60,6 +60,11 @@ export function worldTableView(seat: string, fallen?: ReadonlySet<string>): Worl
     return worldTableOn() ? buildWorldTableView(seat, fallen) : null;
 }
 
+/** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */
+export function worldTableCityCounts(seat: string, nations: readonly { id: string; fallen?: boolean }[]): Readonly<Record<string, number>> | undefined {
+    return worldTableView(seat, new Set(nations.filter((n) => n.fallen).map((n) => n.id)))?.cityCount;
+}
+
 let published: WorldTableView | null = null;
 
 /** 大廳更新勢力圖時交出目前的歸屬，大地圖讀同一份；回傳原值方便接著用 */

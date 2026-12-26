@@ -64,7 +64,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
     return board;
 }
 
-export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets, hideLand = false): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
     const p = f.portrait;
     const { safe } = f;
@@ -75,7 +75,7 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
     const rows = [
         ...(v.gold > 0 ? [{ label: t('ui.domestic.res.gold'), value: `+${num(v.gold)}` }] : []),
         { label: t('ui.rival.ux.their_troops', leader.name), value: t('ui.rival.ux.change', num(v.troops.before), num(v.troops.after)) },
-        ...(v.land ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
+        ...(v.land && !hideLand ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
         { label: t('ui.rival.ux.their_relation', leader.name), value: change(v.relation) },
     ];
     const pad = p ? 18 : 48;

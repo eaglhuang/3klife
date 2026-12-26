@@ -240,7 +240,7 @@ import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/Di
 /** 倉庫擴容費用：規格（doc_spec_0017）只寫「付費或任務解鎖」，暫定每次 5000 黃金 */
 import type { SeasonAdvancedPayload } from '../../core/managers/GameSession';
 import { peekSeasonWorldNews } from '../../core/world/SeasonWorldNews';
-import { publishWorldTable, worldTableView } from '../../core/world/CityStartOwners';
+import { publishWorldTable, worldTableCityCounts, worldTableView } from '../../core/world/CityStartOwners';
 import { bloodlineBirthLines } from '../../core/systems/BloodlineBirthLines';
 import type { DiscoveryGain } from '../../core/systems/DiscoveryProgress';
 import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress';
@@ -3202,6 +3202,7 @@ export class LobbyScene extends Component {
             population: session.cityPopulation,
             morale: session.cityMorale,
             territoryCount: session.territories.length,
+            cityCount: worldTableCityCounts(session.playerHallMapSeat, session.rivals.nations)?.player,
             rivals: session.rivals,
             city: this._cityHubCityId ? this._cityHubCityProfiles().find((c) => c.cityId === this._cityHubCityId) ?? null : null,
             translate: (key, fallback) => this._academyText(key, fallback),

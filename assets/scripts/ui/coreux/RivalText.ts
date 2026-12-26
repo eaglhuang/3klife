@@ -10,6 +10,7 @@ export const RIVAL_TEXT = {
     'ui.rival.ux.campaign': '征伐',
     'ui.rival.ux.diplomacy_sub': '上下滑，選要找誰',
     'ui.rival.ux.info': '兵 {0}　領地 {1} 塊',
+    'ui.rival.ux.info_cities': '兵 {0}　城 {1} 座',
     'ui.rival.ux.relation': '交情',
     'ui.rival.ux.tier.ally': '盟友',
     'ui.rival.ux.tier.friendly': '友好',

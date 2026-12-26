@@ -21,6 +21,8 @@ export interface RivalLeader { id: string; name: string }
 export type RivalTab = 'diplomacy' | 'campaign';
 
 export interface RivalBoardState {
+    /** 勢力 id → 城數；開局表開著才給 */
+    cityCounts?: Readonly<Record<string, number>>;
     nations: readonly NationState[];
     leader: (nationId: string) => RivalLeader;
     selected: string;
@@ -146,7 +148,10 @@ export function rivalBoard(width: number, height: number, tab: RivalTab, sub: Ri
     });
     const nameY = tabY + tabH + (p ? 4 : 8);
     const nameH = p ? 34 : 58;
-    const info = t('ui.rival.ux.info', num(nation.troops), num(nation.territories));
+    // 天下征戰開局表開著時寫城數，和地圖一致
+    const info = s.cityCounts
+        ? t('ui.rival.ux.info_cities', num(nation.troops), num(s.cityCounts[nation.id] ?? 0))
+        : t('ui.rival.ux.info', num(nation.troops), num(nation.territories));
     const infoW = Math.ceil(uxTextWidth(info, p ? 14 : 30) + 6);
     out.push(
         { k: 'text', text: leader.name, size: p ? 22 : 46, color: 'hi', bold: true, x, y: nameY, w: w - infoW, h: nameH },
