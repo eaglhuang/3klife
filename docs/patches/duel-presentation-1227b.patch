@@ -1,0 +1,1368 @@
+From 533cd1f624778242ee5933d755eacb2e1c609b45 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:08:14 +0000
+Subject: [PATCH] =?UTF-8?q?=E5=96=AE=E6=8C=91=E6=BC=94=E5=87=BA=201227-b?=
+ =?UTF-8?q?=EF=BC=9A=E6=94=B6=E4=BB=8B=E9=9D=A2=E3=80=81=E6=8E=A8=E9=8F=A1?=
+ =?UTF-8?q?=E3=80=81=E5=96=8A=E8=A9=B1=E3=80=81=E8=A1=80=E6=A2=9D=E8=B7=9F?=
+ =?UTF-8?q?=E6=8B=9B=E3=80=81=E6=8F=AD=E6=9B=89=E8=88=87=E9=82=84=E5=8E=9F?=
+ =?UTF-8?q?=EF=BC=88=E5=8F=AA=E6=94=B9=E7=95=AB=E9=9D=A2=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/duel-taunts.json        | 151 +++++++++
+ assets/resources/data/duel-taunts.json.meta   |  11 +
+ .../battle/shared/DuelPresentationCore.ts     |  28 +-
+ assets/scripts/battle/shared/DuelStaging.ts   |  82 +++++
+ .../scripts/battle/shared/DuelStaging.ts.meta |   9 +
+ assets/scripts/battle/views/BattleHudVeil.ts  |   2 +-
+ assets/scripts/battle/views/BattleUIBridge.ts | 160 +++++++---
+ assets/scripts/battle/views/DuelStage.ts      | 300 ++++++++++++++++++
+ assets/scripts/battle/views/DuelStage.ts.meta |   9 +
+ assets/scripts/battle/views/DuelZoomRig.ts    |  48 +++
+ .../scripts/battle/views/DuelZoomRig.ts.meta  |   9 +
+ .../scripts/battle/views/SceneBackground.ts   |  12 +-
+ .../battle/views/SpineGeneralOverlay.ts       |  46 ++-
+ assets/scripts/battle/views/UnitRenderer.ts   |  32 +-
+ tests/DuelStaging.test.ts                     | 162 ++++++++++
+ 15 files changed, 1006 insertions(+), 55 deletions(-)
+ create mode 100644 assets/resources/data/duel-taunts.json
+ create mode 100644 assets/resources/data/duel-taunts.json.meta
+ create mode 100644 assets/scripts/battle/shared/DuelStaging.ts
+ create mode 100644 assets/scripts/battle/shared/DuelStaging.ts.meta
+ create mode 100644 assets/scripts/battle/views/DuelStage.ts
+ create mode 100644 assets/scripts/battle/views/DuelStage.ts.meta
+ create mode 100644 assets/scripts/battle/views/DuelZoomRig.ts
+ create mode 100644 assets/scripts/battle/views/DuelZoomRig.ts.meta
+ create mode 100644 tests/DuelStaging.test.ts
+
+diff --git a/assets/resources/data/duel-taunts.json b/assets/resources/data/duel-taunts.json
+new file mode 100644
+index 000000000..4ccbec5f4
+--- /dev/null
++++ b/assets/resources/data/duel-taunts.json
+@@ -0,0 +1,151 @@
++{
++  "version": 1,
++  "generals": {
++    "zhang-fei": {
++      "challenge": [
++        {
++          "id": "zhang_fei.challenge",
++          "text": {
++            "zh-TW": "燕人張飛在此！誰敢來戰！"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "zhang_fei.reply",
++          "text": {
++            "zh-TW": "來得好！俺手正癢！"
++          }
++        }
++      ]
++    },
++    "lu-bu": {
++      "challenge": [
++        {
++          "id": "lu_bu.challenge",
++          "text": {
++            "zh-TW": "擋我者，一個不留。"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "lu_bu.reply",
++          "text": {
++            "zh-TW": "憑你，也配擋我？"
++          }
++        }
++      ]
++    },
++    "guan-yu": {
++      "challenge": [
++        {
++          "id": "guan_yu.challenge",
++          "text": {
++            "zh-TW": "關某刀下，不斬無名。"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "guan_yu.reply",
++          "text": {
++            "zh-TW": "插標賣首之徒，也敢放言。"
++          }
++        }
++      ]
++    },
++    "cao-cao": {
++      "challenge": [
++        {
++          "id": "cao_cao.challenge",
++          "text": {
++            "zh-TW": "天下英雄，敢與我一較否？"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "cao_cao.reply",
++          "text": {
++            "zh-TW": "有膽色。可惜，選錯了對手。"
++          }
++        }
++      ]
++    }
++  },
++  "generic": {
++    "Loyal": {
++      "challenge": [
++        {
++          "id": "loyal.challenge",
++          "text": {
++            "zh-TW": "為主公而戰，請！"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "loyal.reply",
++          "text": {
++            "zh-TW": "我身後有要守的人，不退。"
++          }
++        }
++      ]
++    },
++    "Brave": {
++      "challenge": [
++        {
++          "id": "brave.challenge",
++          "text": {
++            "zh-TW": "來！痛快打一場！"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "brave.reply",
++          "text": {
++            "zh-TW": "正等你呢！"
++          }
++        }
++      ]
++    },
++    "Wise": {
++      "challenge": [
++        {
++          "id": "wise.challenge",
++          "text": {
++            "zh-TW": "此戰勝負，我已算定。"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "wise.reply",
++          "text": {
++            "zh-TW": "話別說得太早。"
++          }
++        }
++      ]
++    },
++    "Playful": {
++      "challenge": [
++        {
++          "id": "playful.challenge",
++          "text": {
++            "zh-TW": "打輸了可別哭鼻子！"
++          }
++        }
++      ],
++      "reply": [
++        {
++          "id": "playful.reply",
++          "text": {
++            "zh-TW": "哎呀，好大的口氣。"
++          }
++        }
++      ]
++    }
++  }
++}
+diff --git a/assets/resources/data/duel-taunts.json.meta b/assets/resources/data/duel-taunts.json.meta
+new file mode 100644
+index 000000000..5abb2f69c
+--- /dev/null
++++ b/assets/resources/data/duel-taunts.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "9d5a5000-a0f3-4946-9581-4528774d0b2f",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/shared/DuelPresentationCore.ts b/assets/scripts/battle/shared/DuelPresentationCore.ts
+index 3844494fb..b78d336bb 100644
+--- a/assets/scripts/battle/shared/DuelPresentationCore.ts
++++ b/assets/scripts/battle/shared/DuelPresentationCore.ts
+@@ -1,12 +1,22 @@
++import { DUEL_OUTCOME_SECONDS, DUEL_SPEECH_SECONDS } from './DuelStaging';
+ import { FootPoint, UnitPresentationCore, UnitPresentationState } from './UnitPresentationCore';
+ 
+-export type DuelPhase = 'approach' | 'faceoff' | 'exchange' | 'outcome' | 'return' | 'done';
++export type DuelPhase = 'approach' | 'faceoff' | 'challenge' | 'reply' | 'exchange' | 'outcome' | 'return' | 'done';
+ export interface DuelParticipant {
+   unit: UnitPresentationCore;
+   sideline: FootPoint;
+   arena: FootPoint;
+ }
+-export interface DuelExchange { attacker: 0 | 1; dodged: boolean; crit?: boolean }
++export interface DuelExchange {
++  attacker: 0 | 1; dodged: boolean; crit?: boolean;
++  /** 這一招打完，被打的一方剩多少生命（血條跟著掉用） */
++  hp?: number;
++}
++export interface DuelStaging {
++  /** 開打前雙方各喊一句（取代原本 0.6 秒的對峙） */
++  speeches?: boolean;
++  onPhase?: (phase: DuelPhase) => void;
++}
+ 
+ /** 長回合單挑保留開頭、第一次閃避及最後一擊，避免演出超過回合安全逾時。 */
+ export function selectDuelExchanges(events: readonly DuelExchange[]): DuelExchange[] {
+@@ -18,7 +28,7 @@ export function selectDuelExchanges(events: readonly DuelExchange[]): DuelExchan
+ }
+ 
+ /** 整段單挑演出的硬上限（秒）；超過就直接收尾，演出出任何狀況都不能卡住回合（PROG-2-9355）。 */
+-export const DUEL_PRESENTATION_HARD_LIMIT_SECONDS = 15;
++export const DUEL_PRESENTATION_HARD_LIMIT_SECONDS = 19.5;
+ 
+ /** 單挑只控制演出，勝負由既有戰鬥結算提供。 */
+ export class DuelPresentationCore {
+@@ -30,7 +40,8 @@ export class DuelPresentationCore {
+   constructor(a: DuelParticipant, b: DuelParticipant, private readonly winner: 0 | 1 | null, private readonly fallen: boolean,
+     private readonly exchanges: readonly DuelExchange[] = [{ attacker: 0, dodged: false }],
+     /** 每一招開始時通知（配音效用，PROG-2-11123） */
+-    private readonly onExchange?: (event: DuelExchange) => void) {
++    private readonly onExchange?: (event: DuelExchange) => void,
++    private readonly staging: DuelStaging = {}) {
+     this.actors = [a, b];
+     for (const actor of this.actors) actor.unit.moveToWithin(actor.arena, 2);
+   }
+@@ -40,15 +51,16 @@ export class DuelPresentationCore {
+     this.elapsed += dt;
+     this.total += dt;
+     if (this.phase !== 'done' && this.total >= DUEL_PRESENTATION_HARD_LIMIT_SECONDS) this.enter('done');
+-    else if (this.phase === 'approach' && units.every(u => u.action === 'idle')) this.enter('faceoff');
+-    else if (this.phase === 'faceoff' && this.elapsed >= 0.6) {
++    else if (this.phase === 'approach' && units.every(u => u.action === 'idle')) this.enter(this.staging.speeches ? 'challenge' : 'faceoff');
++    else if (this.phase === 'challenge' && this.elapsed >= DUEL_SPEECH_SECONDS) this.enter('reply');
++    else if ((this.phase === 'faceoff' && this.elapsed >= 0.6) || (this.phase === 'reply' && this.elapsed >= DUEL_SPEECH_SECONDS)) {
+       if (this.startExchange()) this.enter('exchange');
+       else this.finishExchange();
+     } else if (this.phase === 'exchange' && this.elapsed >= 1.6) {
+       this.exchangeIndex++;
+       if (this.startExchange()) this.enter('exchange');
+       else this.finishExchange();
+-    } else if (this.phase === 'outcome' && this.elapsed >= 1.8) {
++    } else if (this.phase === 'outcome' && this.elapsed >= DUEL_OUTCOME_SECONDS) {
+       this.actors.forEach((actor, i) => { if (!(this.fallen && this.winner !== null && i !== this.winner)) actor.unit.moveToWithin(actor.sideline, 2, true); });
+       this.enter('return');
+     } else if (this.phase === 'return' && units.every(u => u.action === 'idle' || u.action === 'fall')) this.enter('done');
+@@ -67,5 +79,5 @@ export class DuelPresentationCore {
+     if (this.winner !== null && this.fallen) this.actors[1 - this.winner].unit.play('fall');
+     this.enter('outcome');
+   }
+-  private enter(phase: DuelPhase): void { this.phase = phase; this.elapsed = 0; }
++  private enter(phase: DuelPhase): void { this.phase = phase; this.elapsed = 0; this.staging.onPhase?.(phase); }
+ }
+diff --git a/assets/scripts/battle/shared/DuelStaging.ts b/assets/scripts/battle/shared/DuelStaging.ts
+new file mode 100644
+index 000000000..56c5117cc
+--- /dev/null
++++ b/assets/scripts/battle/shared/DuelStaging.ts
+@@ -0,0 +1,82 @@
++// @spec-source → 單挑鏡頭與台詞規格（1227-b）
++/** DuelStaging — 單挑演出的取句、鏡頭換算與每招手感（純 TS，只影響畫面，不碰戰鬥亂數與結算）。 */
++
++export const DUEL_ZOOM_IN_SECONDS = 0.35;
++export const DUEL_ZOOM_OUT_SECONDS = 0.25;
++export const DUEL_SPEECH_SECONDS = 1.5;
++export const DUEL_OUTCOME_SECONDS = 1.8;
++export const DUEL_TAUNTS_JSON = 'data/duel-taunts';
++export const DUEL_DIM_FACTOR = 0.55;
++export const DUEL_HP_TRAIL_SECONDS = 0.3;
++export const DUEL_FINAL_FLASH = { sec: 0.08, alpha: 0.5 } as const;
++
++/** 直橫版的推鏡倍率，與兩將中點允許落在的高度（從畫面上緣量的比例） */
++export const DUEL_ZOOM = {
++    portrait: { scale: 1.25, top: 0.55, bottom: 0.8 },
++    landscape: { scale: 1.35, top: 0.6, bottom: 0.95 },
++} as const;
++/** 中點左右最多偏離到這裡，免得推近後兩將出畫面 */
++const DUEL_FOCUS_X = { min: 0.35, max: 0.65 } as const;
++
++/** 畫面比例座標的相似變換 p' = s·p + t（x 向右、y 向上，整個畫面是 0～1） */
++export interface ScreenZoom { s: number; tx: number; ty: number }
++export const NO_ZOOM: ScreenZoom = { s: 1, tx: 0, ty: 0 };
++
++const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
++
++/** 以兩將中點（畫面比例座標，y 向上）推近；中點超出允許範圍時往內夾 */
++export function duelZoomPlan(focusX: number, focusY: number, portrait: boolean): ScreenZoom {
++    const rule = portrait ? DUEL_ZOOM.portrait : DUEL_ZOOM.landscape;
++    const x = clamp(focusX, DUEL_FOCUS_X.min, DUEL_FOCUS_X.max);
++    const y = clamp(focusY, 1 - rule.bottom, 1 - rule.top);
++    return { s: rule.scale, tx: x - rule.scale * focusX, ty: y - rule.scale * focusY };
++}
++
++/** 推鏡進度 k（0＝原畫面、1＝定位），ease-out */
++export function duelZoomAt(plan: ScreenZoom, k: number): ScreenZoom {
++    const e = 1 - (1 - clamp(k, 0, 1)) ** 3;
++    return { s: 1 + (plan.s - 1) * e, tx: plan.tx * e, ty: plan.ty * e };
++}
++
++export interface ViewRect { x: number; y: number; width: number; height: number }
++
++export function zoomRect(rect: ViewRect, z: ScreenZoom): ViewRect {
++    return { x: z.s * rect.x + z.tx, y: z.s * rect.y + z.ty, width: z.s * rect.width, height: z.s * rect.height };
++}
++
++/** 底圖取樣 uv = scale·p + offset（p 的 y 向下）套上同一個推鏡，回傳新的 [sx, sy, ox, oy] */
++export function zoomTiling(tiling: readonly [number, number, number, number], z: ScreenZoom): [number, number, number, number] {
++    const [sx, sy, ox, oy] = tiling;
++    // y 向下的平移：p'下 = s·p下 + (1 - s - ty)
++    const tyDown = 1 - z.s - z.ty;
++    return [sx / z.s, sy / z.s, ox - (sx * z.tx) / z.s, oy - (sy * tyDown) / z.s];
++}
++
++/** 畫布中央為原點的節點套同一個推鏡：回傳節點位置與縮放 */
++export function zoomNode(z: ScreenZoom, width: number, height: number): { x: number; y: number; scale: number } {
++    return { x: width * (z.tx + (z.s - 1) / 2), y: height * (z.ty + (z.s - 1) / 2), scale: z.s };
++}
++
++export interface DuelLine { id: string; text: Partial<Record<string, string>>; gender?: string }
++type DuelLineSet = Partial<Record<string, DuelLine[]>>;
++export interface DuelLineBook { generals: Record<string, DuelLineSet>; generic: Partial<Record<string, DuelLineSet>> }
++
++/** 有本人用本人，沒有就用性格通用；turn 只用來輪替同一組的幾句 */
++export function pickDuelLine(book: DuelLineBook, generalId: string, personality: string | undefined, gender: string | undefined,
++    kind: 'challenge' | 'reply' | 'victory' | 'defeat', turn: number): DuelLine | null {
++    const tag = gender === '女' || gender === 'female' ? 'female' : gender === '男' || gender === 'male' ? 'male' : 'any';
++    const named = book.generals[generalId]?.[kind] ?? [];
++    const generic = (book.generic[personality ?? 'Brave']?.[kind] ?? book.generic.Brave?.[kind] ?? [])
++        .filter((line) => !line.gender || line.gender === 'any' || line.gender === tag);
++    const pool = named.length > 0 ? named : generic;
++    return pool.length > 0 ? pool[Math.abs(turn) % pool.length] : null;
++}
++
++export interface DuelImpact { word: 'crit' | 'dodge' | null; hitStopSec: number; shake: 'light' | 'medium' | 'heavy' | null; flash: boolean }
++
++export function duelImpact(exchange: { dodged: boolean; crit?: boolean }, final: boolean): DuelImpact {
++    const word = exchange.dodged ? 'dodge' : exchange.crit ? 'crit' : null;
++    if (exchange.dodged) return { word, hitStopSec: 0, shake: null, flash: false };
++    if (final) return { word, hitStopSec: 0.2, shake: 'heavy', flash: true };
++    return exchange.crit ? { word, hitStopSec: 0.08, shake: 'medium', flash: false } : { word, hitStopSec: 0.05, shake: 'light', flash: false };
++}
+diff --git a/assets/scripts/battle/shared/DuelStaging.ts.meta b/assets/scripts/battle/shared/DuelStaging.ts.meta
+new file mode 100644
+index 000000000..43173d7ac
+--- /dev/null
++++ b/assets/scripts/battle/shared/DuelStaging.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "915eb8d6-63fb-4bed-ae0a-c605f023e2d0",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/views/BattleHudVeil.ts b/assets/scripts/battle/views/BattleHudVeil.ts
+index d2562554b..f18b58452 100644
+--- a/assets/scripts/battle/views/BattleHudVeil.ts
++++ b/assets/scripts/battle/views/BattleHudVeil.ts
+@@ -10,7 +10,7 @@ import { activeBattlePhoneFrame, moveToPhoneRect } from '../../ui/core/BattlePho
+ import { makeFxSprite, ultFxFrame, type FxSprite } from '../../ui/core/UltFxFrames';
+ 
+ /** 演出中仍要看得到的節點（單位、傷害字、奧義演出、相機與底圖） */
+-const KEEP = /^(UnitOverlayRoot|UltCutinOverlay|UltLandingFx|BattleHudVeilShade|.*Camera.*|.*Background.*|.*Bg)$/;
++const KEEP = /^(UnitOverlayRoot|UltCutinOverlay|UltLandingFx|DuelStageOverlay|DuelSkipButton|BattleHudVeilShade|.*Camera.*|.*Background.*|.*Bg)$/;
+ export const HUD_FADE_BACK_SECONDS = 0.15;
+ /** 直拿時操作區底下是上下顛倒的地面倒影，介面藏起來就會露出來：用約六成黑壓住 */
+ const SHADE_ALPHA = Math.round(255 * 0.6);
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 48cf8c7e2..689253f01 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -26,6 +26,8 @@ import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
+ import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
+ import { UltCutinDirector } from './UltCutinDirector';
+ import { DuelSkipButton, duelPlaybackPlan } from './DuelSkipButton';
++import { DuelStage, type DuelSide, type DuelStageOptions } from './DuelStage';
++import { DUEL_OUTCOME_SECONDS, DUEL_SPEECH_SECONDS, DUEL_TAUNTS_JSON, type DuelLineBook } from '../shared/DuelStaging';
+ import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
+ import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
+ import { attachEnemyTurnNotices } from './EnemyTurnNotices';
+@@ -145,7 +147,7 @@ import { planSkillCast } from '../shared/SkillCastPresentation';
+ import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
+ import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
+ import { SkillNameBanner } from './SkillNameBanner';
+-import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
++import { selectDuelExchanges, type DuelExchange, type DuelPhase } from '../shared/DuelPresentationCore';
+ import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
+ import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
+ import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
+@@ -438,6 +440,8 @@ export class BattleUIBridge {
+   private _pendingSettle: { result: string; cause?: string; relieved?: boolean } | null = null;
+   /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
+   private _battleEpoch = 0;
++  private duelStage: DuelStage | null = null;
++  private duelCount = 0;
+   private _pendingResultShow: (() => void) | null = null;
+   /** 敵方回合分勝負後等最後一擊演出播完（@spec A3）：待結算的結束資料、輪詢計時器、等待起點（Date.now） */
+   private _finalBlowPending: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict } | null = null;
+@@ -482,6 +486,8 @@ export class BattleUIBridge {
+       deaths: [] as NonNullable<BattleUIBridge['duelCapture']>['deaths'], ended: null as { result: string; retreated?: boolean } | null,
+       notices: [] as string[], highlights: [] as Array<() => void> };
+     this.duelCapture = capture;
++    // 結算前先記下兩將生命：血條要從開打前開始掉
++    const duelSides = this.duelSides(ctrl);
+     let result: string;
+     try { result = ctrl.resolveDuelChallenge(challenger, true); }
+     finally { this.duelCapture = null; }
+@@ -491,51 +497,92 @@ export class BattleUIBridge {
+     const duelWinner = ctrl.getLastDuelWinner?.() ?? null;
+     const winner: 0 | 1 | null = playerDead !== enemyDead ? (playerDead ? 1 : 0)
+       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
+-    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit })));
++    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit, hp: hit.hp })));
+     // 預設「沒播」：演出缺席或丟錯時也要走逐招跳傷害，不能一幀全寫（played 為 undefined 會漏掉停頓與音效）
+     let played: unknown = false;
+     let skipped = false;
+     let skipButton: DuelSkipButton | null = null;
+-    // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
+-    // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
+-    // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
++    let stage: DuelStage | null = null;
++    const closeStage = (): void => {
++      if (this.duelStage === stage) this.duelStage = null;
++      stage?.dispose();
++      skipButton?.destroy();
++      skipButton = null;
++    };
+     try {
+-      if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
+-        // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
+-        try {
+-          skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; this.ctx.unitRenderer?.abortDuelPresentation?.(); });
+-        } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
+-        played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
+-          (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)),
+-          BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
+-          { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
++      // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
++      // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
++      // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
++      try {
++        if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
++          // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
++          try {
++            skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; closeStage(); this.ctx.unitRenderer?.abortDuelPresentation?.(); });
++          } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
++          stage = this.mountDuelStage(duelSides);
++          let index = 0;
++          played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
++            (exchange: DuelExchange) => {
++              playDuelSfx(duelHitSfxKind(exchange), true);
++              stage?.exchange(exchange, ++index === exchanges.length);
++            },
++            stage ? {
++              speeches: true,
++              onPhase: (phase: DuelPhase) => {
++                stage?.onPhase(phase);
++                if (phase === 'outcome') stage?.outcome(winner, this.duelFinalHp(ctrl));
++              },
++            } : undefined),
++            BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
++            { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
++        }
+       }
+-    }
+-    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
+-    finally { skipButton?.destroy(); }
+-    if (!this.scene.isValid) return result;
+-    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
+-    const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
+-    const gap = plan.gapSeconds;
+-    for (let i = 0; i < capture.hits.length; i++) {
+-      if (gap > 0 && i > 0) {
+-        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
++      catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
++      if (!this.scene.isValid) return result;
++      // 動畫播完就沒有東西可跳了
++      if (played === true) { skipButton?.destroy(); skipButton = null; }
++      // 動畫缺席（素材沒載好）：介面照收、兩句喊話照講，再逐招跳傷害
++      if (stage && !stage.started && played !== true && !skipped) {
++        for (const phase of ['challenge', 'reply'] as const) {
++          stage.onPhase(phase);
++          await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_SPEECH_SECONDS));
++          if (!this.scene.isValid || skipped) break;
++        }
+         if (!this.scene.isValid) return result;
++        stage.onPhase('exchange');
+       }
+-      this.commitDuelDamage(capture.hits[i]);
+-      // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
+-      if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
+-    }
+-    if (gap > 0) {
+-      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
+-      if (!this.scene.isValid) return result;
+-    }
+-    // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
+-    const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
+-    if (resultBeat > 0) {
+-      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
+-      if (!this.scene.isValid) return result;
+-    }
++      // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
++      const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
++      const gap = plan.gapSeconds;
++      for (let i = 0; i < capture.hits.length; i++) {
++        if (gap > 0 && i > 0 && !skipped) {
++          await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
++          if (!this.scene.isValid) return result;
++        }
++        this.commitDuelDamage(capture.hits[i]);
++        if (plan.perHitSfx) {
++          stage?.exchange({ attacker: capture.hits[i].faction === Faction.Player ? 1 : 0, dodged: !!capture.hits[i].wasDodged, crit: !!capture.hits[i].isCrit, hp: capture.hits[i].hp }, i === capture.hits.length - 1);
++        }
++        // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
++        if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
++      }
++      if (gap > 0 && !skipped) {
++        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
++        if (!this.scene.isValid) return result;
++      }
++      // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
++      const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
++      if (resultBeat > 0) {
++        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
++        if (!this.scene.isValid) return result;
++      }
++      // 備援路徑在這裡揭曉（動畫路徑已在演出裡講過勝敗句）
++      if (stage && played !== true && !skipped) {
++        stage.outcome(winner, this.duelFinalHp(ctrl));
++        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_OUTCOME_SECONDS));
++        if (!this.scene.isValid) return result;
++      }
++    } finally { closeStage(); }
+     // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
+     if (winner !== null && !capture.ended) playDuelSfx(winner === 0 ? 'win' : 'lose');
+     for (const line of capture.notices) this.appendLog(line);
+@@ -553,6 +600,41 @@ export class BattleUIBridge {
+     return this.scene.node;
+   }
+ 
++  private duelSides(ctrl: NonNullable<BattleSceneContext['ctrl']>): [DuelSide, DuelSide] | null {
++    const of = (faction: Faction): DuelSide | null => {
++      const g = ctrl.state.getGeneral(faction) as GeneralUnit | null | undefined;
++      if (!g?.id) return null;
++      return { id: g.id, name: battleGeneralDisplayName(g.id, g.name, hlTranslate), gender: g.gender, hp: g.currentHp, maxHp: g.maxHp,
++        personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]) };
++    };
++    const player = of(Faction.Player), enemy = of(Faction.Enemy);
++    return player && enemy ? [player, enemy] : null;
++  }
++
++  private duelFinalHp(ctrl: NonNullable<BattleSceneContext['ctrl']>): [number, number] {
++    return [ctrl.state.getGeneral(Faction.Player)?.currentHp ?? 0, ctrl.state.getGeneral(Faction.Enemy)?.currentHp ?? 0];
++  }
++
++  /** 建單挑演出畫面；任何一步缺東西就不建（演出照舊播），不讓畫面問題卡住單挑 */
++  private mountDuelStage(sides: [DuelSide, DuelSide] | null): DuelStage | null {
++    try {
++      const ports = sides && this.ctx.unitRenderer?.duelStagePorts?.();
++      if (!sides || !ports) return null;
++      const canvas = this.duelUiHost();
++      const load = async (): Promise<{ taunts: DuelLineBook; results: DuelLineBook }> => ({
++        taunts: await services().resource.loadJson(DUEL_TAUNTS_JSON) as DuelLineBook,
++        results: await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as DuelLineBook,
++      });
++      this.duelStage = new DuelStage({ canvas, ports, sides, books: load(), turn: this.duelCount++,
++        // 用類別名取元件：不把底圖元件整支拉進結算橋
++        background: (canvas.scene?.getComponentInChildren('SceneBackground') ?? null) as unknown as DuelStageOptions['background'] });
++      return this.duelStage;
++    } catch (error) {
++      UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出畫面建立失敗', error);
++      return null;
++    }
++  }
++
+   private commitDuelDamage(data: NonNullable<BattleUIBridge['duelCapture']>['hits'][number]): void {
+     const target = generalSideLabelOf(data.faction);
+     const maxHp = this.ctx.ctrl?.state.getGeneral(data.faction)?.maxHp ?? 0;
+@@ -801,6 +883,8 @@ export class BattleUIBridge {
+     this.unsubs.forEach(fn => fn());
+     this.unsubs.length = 0;
+     this._disposeStoryOverlays();
++    this.duelStage?.dispose();
++    this.duelStage = null;
+     // 離場洩漏修正：自動代打、奧義 cut-in、敵方奧義預告只停止／重置，不動玩家的自動代打偏好（不存檔）
+     this.autoPlay.stop();
+     this.ultCutin.resetBattle();
+diff --git a/assets/scripts/battle/views/DuelStage.ts b/assets/scripts/battle/views/DuelStage.ts
+new file mode 100644
+index 000000000..48b5efd8a
+--- /dev/null
++++ b/assets/scripts/battle/views/DuelStage.ts
+@@ -0,0 +1,300 @@
++// @spec-source → 單挑鏡頭與台詞規格（1227-b）
++/**
++ * DuelStage — 單挑演出期間的畫面：收介面、推鏡、兩將血條、喊話框、招式字樣、加速鈕。
++ * 只改畫面；dispose() 可重複呼叫，一次還原介面、鏡頭、底圖與壓暗。
++ */
++import { _decorator, Color, Component, Graphics, Label, Node, UIOpacity, UITransform } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { enemyLastWordsText } from '../../core/systems/EnemyLastWords';
++import { MaterialPlate } from '../../ui/components/MaterialPlate';
++import { GeneralArtView } from '../../ui/components/GeneralArtView';
++import { mountUiButton, type UiButtonHandle } from '../../ui/kit/UiButton';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiWrite } from '../../ui/kit/UiKitNodes';
++import { BattleHudVeil } from './BattleHudVeil';
++import { DuelZoomRig, type DuelCamera, type DuelZoomBackground } from './DuelZoomRig';
++import type { DuelExchange, DuelPhase } from '../shared/DuelPresentationCore';
++import {
++  DUEL_HP_TRAIL_SECONDS, DUEL_ZOOM_IN_SECONDS, DUEL_ZOOM_OUT_SECONDS, NO_ZOOM, duelImpact, duelZoomAt, duelZoomPlan,
++  pickDuelLine, type DuelImpact, type DuelLineBook, type ScreenZoom,
++} from '../shared/DuelStaging';
++
++const { ccclass } = _decorator;
++
++export interface DuelStagePorts {
++  camera: DuelCamera;
++  /** 部隊與將領的 2D 層；跟鏡頭套同一個推鏡 */
++  overlayRoot: Node;
++  focus: { x: number; y: number };
++  dim(side: 0 | 1 | null): void;
++  setSpeed(speed: number): void;
++  impact(impact: DuelImpact): void;
++}
++
++export interface DuelSide { id: string; name: string; personality?: string; gender?: string; hp: number; maxHp: number }
++
++export interface DuelStageOptions {
++  canvas: Node;
++  ports: DuelStagePorts;
++  background: DuelZoomBackground | null;
++  /** 0＝我方、1＝敵方 */
++  sides: [DuelSide, DuelSide];
++  books: Promise<{ taunts: DuelLineBook; results: DuelLineBook } | null>;
++  turn: number;
++}
++
++/** 揭曉時勝句講多久後換敗句 */
++const LOSER_LINE_DELAY = 0.9;
++const HP_FILL = [new Color(72, 160, 96, 255), new Color(196, 74, 60, 255)];
++const HP_BACK = new Color(20, 20, 24, 200);
++const HP_LOST = new Color(240, 210, 70, 255);
++const DIM_SPEECH = new Color(20, 24, 32, 232);
++
++@ccclass('DuelStageTicker')
++export class DuelStageTicker extends Component {
++  public step: ((dt: number) => void) | null = null;
++  protected update(dt: number): void { this.step?.(dt); }
++}
++
++export class DuelStage {
++  public readonly node: Node;
++  private readonly veil = new BattleHudVeil();
++  private readonly bars: Array<{ g: Graphics; name: Label; hp: number; trail: number; trailAt: number }> = [];
++  private readonly word: Label;
++  private speech: Node | null = null;
++  private speedButton: UiButtonHandle | null = null;
++  private speed = 1;
++  private books: { taunts: DuelLineBook; results: DuelLineBook } | null = null;
++  private pendingSpeech: (() => void) | null = null;
++  private plan: ScreenZoom = NO_ZOOM;
++  private zoomK = 0;
++  private zoomDir: 1 | -1 = 1;
++  private readonly rig: DuelZoomRig;
++  private wordLeft = 0;
++  private loserIn = 0;
++  private winner: 0 | 1 | null = null;
++  private disposed = false;
++  private exchangeIndex = 0;
++  private readonly width: number;
++  private readonly height: number;
++  /** 演出有沒有走到任何階段（沒有＝動畫缺席，呼叫端改走備援喊話） */
++  public started = false;
++
++  constructor(private readonly options: DuelStageOptions) {
++    const size = options.canvas.getComponent(UITransform)!.contentSize;
++    this.width = size.width;
++    this.height = size.height;
++    this.rig = new DuelZoomRig(options.ports.camera, options.ports.overlayRoot, options.background, this.width, this.height);
++    this.node = uiNode(options.canvas, 'DuelStageOverlay');
++    this.node.addComponent(UIOpacity);
++    this.word = uiLabel(this.node, 'Word');
++    for (const side of [0, 1] as const) {
++      const bar = uiNode(this.node, `Hp${side}`);
++      const g = bar.addComponent(Graphics);
++      const name = uiLabel(bar, 'Name');
++      const hp = options.sides[side].hp;
++      this.bars.push({ g, name, hp, trail: hp, trailAt: 0 });
++    }
++    try {
++      this.plan = duelZoomPlan(options.ports.focus.x, options.ports.focus.y, this.height > this.width);
++      this.veil.hide(options.canvas);
++      this.drawBars();
++      this.mountSpeed();
++      this.node.addComponent(DuelStageTicker).step = (dt) => this.tick(dt);
++    } catch (error) {
++      this.dispose();
++      throw error;
++    }
++    void options.books.then((books) => {
++      if (this.disposed) return;
++      this.books = books;
++      this.pendingSpeech?.();
++    }).catch(() => undefined);
++  }
++
++  public onPhase(phase: DuelPhase): void {
++    if (this.disposed) return;
++    this.started = true;
++    if (phase === 'challenge') this.say(0, 'challenge');
++    else if (phase === 'reply') this.say(1, 'reply');
++    else if (phase === 'exchange' || phase === 'return') { this.clearSpeech(); this.options.ports.dim(null); }
++    if (phase === 'return') {
++      this.zoomDir = -1;
++      this.veil.show(DUEL_ZOOM_OUT_SECONDS);
++    }
++  }
++
++  public exchange(exchange: DuelExchange, final: boolean): void {
++    if (this.disposed) return;
++    const impact = duelImpact(exchange, final);
++    const hit = this.bars[1 - exchange.attacker];
++    if (exchange.hp !== undefined && exchange.hp !== hit.hp) {
++      hit.trail = hit.hp;
++      hit.hp = exchange.hp;
++      hit.trailAt = DUEL_HP_TRAIL_SECONDS;
++      this.drawBars();
++    }
++    if (impact.word) {
++      const text = impact.word === 'crit' ? services().i18n.tr('POPUP_CRIT', '暴擊！') : services().i18n.tr('battle.duel.stage.dodge', '閃避！');
++      this.showWord(text, 0.6);
++    }
++    this.options.ports.impact(impact);
++    this.exchangeIndex += 1;
++  }
++
++  /** 揭曉：勝者名＋勝句，接著敗者的敗句 */
++  public outcome(winner: 0 | 1 | null, finalHp: readonly [number, number]): void {
++    if (this.disposed) return;
++    this.started = true;
++    this.winner = winner;
++    this.bars.forEach((bar, i) => { bar.hp = finalHp[i]; bar.trail = finalHp[i]; });
++    this.drawBars();
++    if (winner === null) return;
++    this.showWord(services().i18n.tr('battle.duel.stage.winner', '{0} 勝', this.options.sides[winner].name), 99);
++    this.say(winner, 'victory');
++    this.loserIn = LOSER_LINE_DELAY;
++  }
++
++  public tick(dt: number): void {
++    if (this.disposed) return;
++    const seconds = this.zoomDir > 0 ? DUEL_ZOOM_IN_SECONDS : DUEL_ZOOM_OUT_SECONDS;
++    this.zoomK = Math.min(1, Math.max(0, this.zoomK + (this.zoomDir * dt) / seconds));
++    this.rig.apply(duelZoomAt(this.plan, this.zoomK));
++    if (this.zoomDir < 0) {
++      const opacity = this.node.getComponent(UIOpacity);
++      if (opacity) opacity.opacity = Math.round(255 * this.zoomK);
++    }
++    for (const bar of this.bars) {
++      if (bar.trailAt <= 0) continue;
++      bar.trailAt -= dt * this.speed;
++      if (bar.trailAt <= 0) { bar.trail = bar.hp; this.drawBars(); }
++    }
++    if (this.wordLeft > 0 && (this.wordLeft -= dt * this.speed) <= 0) this.word.string = '';
++    if (this.loserIn > 0 && (this.loserIn -= dt * this.speed) <= 0 && this.winner !== null) this.say((1 - this.winner) as 0 | 1, 'defeat');
++  }
++
++  public dispose(): void {
++    if (this.disposed) return;
++    this.disposed = true;
++    const { ports } = this.options;
++    const steps: Array<() => void> = [
++      () => this.rig.apply(NO_ZOOM),
++      () => ports.dim(null),
++      () => ports.setSpeed(1),
++      () => this.veil.show(0),
++      () => this.speedButton?.destroy(),
++      () => { if (this.node.isValid) { this.node.removeFromParent(); this.node.destroy(); } },
++    ];
++    // 一項還原失敗不能連累其他項
++    for (const step of steps) {
++      try { step(); } catch (error) { console.warn('[DuelStage] 還原略過', error); }
++    }
++  }
++
++  private barWidth(): number { return Math.min(uiPx(220), this.width * 0.4); }
++
++  private drawBars(): void {
++    const w = this.barWidth();
++    const h = uiPx(14);
++    this.bars.forEach((bar, i) => {
++      const side = this.options.sides[i];
++      const x = (i === 0 ? -1 : 1) * (this.width / 2 - w / 2 - uiPx(16));
++      uiPlace(bar.g.node, { x, y: this.height * 0.4, w, h });
++      const share = (hp: number): number => w * Math.min(1, Math.max(0, hp / Math.max(1, side.maxHp)));
++      bar.g.clear();
++      const paint = (width: number, color: Color): void => {
++        if (width <= 0) return;
++        bar.g.fillColor = color;
++        bar.g.rect(-w / 2, -h / 2, width, h);
++        bar.g.fill();
++      };
++      paint(w, HP_BACK);
++      paint(share(bar.trail), HP_LOST);
++      paint(share(bar.hp), HP_FILL[i]);
++      uiWrite(bar.name, `${side.name} ${Math.max(0, Math.round(bar.hp))}`, { x: 0, y: h / 2 + uiPx(12), w, h: uiPx(22) }, 16);
++      bar.name.color = Color.WHITE;
++      bar.name.enableOutline = true;
++    });
++  }
++
++  private showWord(text: string, seconds: number): void {
++    uiWrite(this.word, text, { x: 0, y: this.height * 0.3, w: this.width * 0.8, h: uiPx(44) }, 30);
++    this.word.color = HP_LOST;
++    this.word.enableOutline = true;
++    this.wordLeft = seconds;
++  }
++
++  private mountSpeed(): void {
++    const button = mountUiButton(this.node, {
++      id: 'duel.speed', role: 'secondary', text: { key: 'battle.hud.fn.speed', zhTW: '加速' },
++    } as Parameters<typeof mountUiButton>[1], () => {
++      this.speed = this.speed === 1 ? 2 : 1;
++      this.options.ports.setSpeed(this.speed);
++    });
++    this.speedButton = button;
++    button.place(-this.width / 2 + uiPx(64), -this.height / 2 + uiPx(64), uiPx(96), uiPx(44));
++  }
++
++  private line(side: 0 | 1, kind: 'challenge' | 'reply' | 'victory' | 'defeat'): string {
++    const books = this.books;
++    if (!books) return '';
++    const who = this.options.sides[side];
++    const taunt = kind === 'challenge' || kind === 'reply';
++    const picked = pickDuelLine(taunt ? books.taunts : books.results, who.id, who.personality, who.gender, kind, this.options.turn);
++    if (!picked) return '';
++    const i18n = services().i18n;
++    return (taunt ? i18n.tr(`battle.duel.taunt.${picked.id}`, picked.text['zh-TW'] ?? '')
++      : enemyLastWordsText(picked as Parameters<typeof enemyLastWordsText>[0], i18n.currentLocale)) ?? '';
++  }
++
++  private clearSpeech(): void {
++    this.pendingSpeech = null;
++    this.loserIn = 0;
++    this.speech?.removeFromParent();
++    this.speech?.destroy();
++    this.speech = null;
++  }
++
++  /** 一次只有一個框：直拿在血條下方，橫拿我方靠左、敵方靠右；尖角指向說話者 */
++  private say(side: 0 | 1, kind: 'challenge' | 'reply' | 'victory' | 'defeat'): void {
++    this.clearSpeech();
++    this.options.ports.dim((1 - side) as 0 | 1);
++    if (!this.books) { this.pendingSpeech = () => this.say(side, kind); return; }
++    const text = this.line(side, kind);
++    if (!text) return;
++    const who = this.options.sides[side];
++    const portrait = this.height > this.width;
++    const dir = side === 0 ? -1 : 1;
++    const w = portrait ? Math.min(this.width - uiPx(24), uiPx(360)) : Math.min(this.width * 0.3, uiPx(300));
++    const h = uiPx(96);
++    const x = portrait ? 0 : dir * (this.width / 2 - w / 2 - uiPx(12));
++    const y = portrait ? this.height * 0.25 : this.height * 0.14;
++    const box = uiNode(this.node, 'Speech');
++    this.speech = box;
++    uiPlace(box, { x, y, w, h });
++    const tail = uiNode(box, 'Tail').addComponent(Graphics);
++    tail.fillColor = DIM_SPEECH;
++    const t = uiPx(12);
++    if (portrait) {
++      const tx = dir * w * 0.25;
++      tail.moveTo(tx - t, -h / 2); tail.lineTo(tx + t, -h / 2); tail.lineTo(tx + dir * t, -h / 2 - t * 1.5);
++    } else {
++      const ex = -dir * w / 2;
++      tail.moveTo(ex, t); tail.lineTo(ex, -t); tail.lineTo(ex - dir * t * 1.5, -t * 1.5);
++    }
++    tail.close();
++    tail.fill();
++    MaterialPlate.attach(box, { kind: 'info', material: uiMaterial(this.node) });
++    const face = uiPx(56);
++    const avatar = uiNode(box, 'Avatar');
++    uiPlace(avatar, { x: -w / 2 + uiPx(8) + face / 2, y: 0, w: face, h: face });
++    void avatar.addComponent(GeneralArtView).show(who.id, 'avatar').catch(() => undefined);
++    const textW = w - face - uiPx(28);
++    const textX = w / 2 - uiPx(10) - textW / 2;
++    const name = uiLabel(box, 'Name');
++    uiWrite(name, who.name, { x: textX, y: h / 2 - uiPx(18), w: textW, h: uiPx(24) }, 16);
++    uiInk(name, uiMaterial(this.node));
++    const body = uiLabel(box, 'Text');
++    uiWrite(body, text, { x: textX, y: -uiPx(12), w: textW, h: h - uiPx(40) }, 18, true);
++    uiInk(body, uiMaterial(this.node), false);
++  }
++}
+diff --git a/assets/scripts/battle/views/DuelStage.ts.meta b/assets/scripts/battle/views/DuelStage.ts.meta
+new file mode 100644
+index 000000000..d2eac1dea
+--- /dev/null
++++ b/assets/scripts/battle/views/DuelStage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "74663402-60c5-470a-a3c5-169c2bd53de7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/views/DuelZoomRig.ts b/assets/scripts/battle/views/DuelZoomRig.ts
+new file mode 100644
+index 000000000..ae3b3155c
+--- /dev/null
++++ b/assets/scripts/battle/views/DuelZoomRig.ts
+@@ -0,0 +1,48 @@
++// @spec-source → 單挑鏡頭與台詞規格（1227-b）「鏡頭」
++/** DuelZoomRig — 單挑推鏡：相機視口、單位層、底圖套同一個縮放；apply(NO_ZOOM) 還原成原樣。 */
++import { Node, Rect } from 'cc';
++import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom, type ViewRect } from '../shared/DuelStaging';
++
++/** 主相機只用到視口 */
++export interface DuelCamera { isValid: boolean; rect: Rect; camera?: { update(force: boolean): void } | null }
++export interface DuelZoomBackground { setZoom(zoom: ScreenZoom | null): void }
++
++export class DuelZoomRig {
++  private baseRect: ViewRect = { x: 0, y: 0, width: 1, height: 1 };
++  private lastRect: ViewRect | null = null;
++  private readonly overlayBase: { x: number; y: number; scale: number };
++
++  constructor(
++    private readonly camera: DuelCamera,
++    private readonly overlayRoot: Node,
++    private readonly background: DuelZoomBackground | null,
++    private readonly width: number,
++    private readonly height: number,
++  ) {
++    this.overlayBase = { x: overlayRoot.position.x, y: overlayRoot.position.y, scale: overlayRoot.scale.x };
++  }
++
++  public apply(zoom: ScreenZoom): void {
++    const identity = zoom.s === 1 && zoom.tx === 0 && zoom.ty === 0;
++    const camera = this.camera;
++    if (camera?.isValid) {
++      const rect = camera.rect;
++      const last = this.lastRect;
++      // 轉向或直拿鏡頭自己改過視口：以新的為底
++      if (!last || rect.x !== last.x || rect.y !== last.y || rect.width !== last.width || rect.height !== last.height) {
++        this.baseRect = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
++      }
++      const next = zoomRect(this.baseRect, zoom);
++      camera.rect = new Rect(next.x, next.y, next.width, next.height);
++      this.lastRect = identity ? null : next;
++      camera.camera?.update(true);
++    }
++    if (this.overlayRoot.isValid) {
++      const at = zoomNode(identity ? NO_ZOOM : zoom, this.width, this.height);
++      const base = this.overlayBase;
++      this.overlayRoot.setPosition(at.x + at.scale * base.x, at.y + at.scale * base.y, 0);
++      this.overlayRoot.setScale(at.scale * base.scale, at.scale * base.scale, 1);
++    }
++    this.background?.setZoom(identity ? null : zoom);
++  }
++}
+diff --git a/assets/scripts/battle/views/DuelZoomRig.ts.meta b/assets/scripts/battle/views/DuelZoomRig.ts.meta
+new file mode 100644
+index 000000000..047da4d36
+--- /dev/null
++++ b/assets/scripts/battle/views/DuelZoomRig.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "f7a77cb2-31b9-448e-815a-3a1abeb09fb5",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/views/SceneBackground.ts b/assets/scripts/battle/views/SceneBackground.ts
+index dd2268d63..f9fbece43 100644
+--- a/assets/scripts/battle/views/SceneBackground.ts
++++ b/assets/scripts/battle/views/SceneBackground.ts
+@@ -1,5 +1,6 @@
+ 
+ // @spec-source → 見 docs/cross-reference-index.md
++import { zoomTiling, type ScreenZoom } from '../shared/DuelStaging';
+ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+ import {
+     _decorator, Component, Node, Camera, Color,
+@@ -134,6 +135,14 @@ export class SceneBackground extends Component {
+      * 用材質 tilingOffset 做、不動 BGCamera 與天氣粒子；露出的邊用鏡射重複貼圖填滿。
+      * 恆等變換（且視窗不寬於 16:9）時還原成 tiling(1,1)/offset(0,0)，貼圖回到一般重複模式。
+      */
++    private zoom: ScreenZoom | null = null;
++
++    /** 單挑推鏡：底圖跟棋盤套同一個畫面縮放；null＝還原 */
++    setZoom(zoom: ScreenZoom | null): void {
++        this.zoom = zoom;
++        this.syncBoardView();
++    }
++
+     applyBoardView(t: BoardViewTransform): void {
+         this.boardView = t.identity ? null : t;
+         this.syncBoardView();
+@@ -153,7 +162,8 @@ export class SceneBackground extends Component {
+      */
+     private syncBoardView(): void {
+         const t = this.boardView;
+-        const [tx, ty, ox, oy] = computeBackgroundTilingOffset(t, this.wideK);
++        const base = computeBackgroundTilingOffset(t, this.wideK);
++        const [tx, ty, ox, oy] = this.zoom ? zoomTiling(base as [number, number, number, number], this.zoom) : base;
+         this.bgMaterial?.setProperty("tilingOffset", new Vec4(tx, ty, ox, oy));
+         this.paintSideShade(tx, ox);
+         if (this.bgTexture) {
+diff --git a/assets/scripts/battle/views/SpineGeneralOverlay.ts b/assets/scripts/battle/views/SpineGeneralOverlay.ts
+index c70576687..c72764ad5 100644
+--- a/assets/scripts/battle/views/SpineGeneralOverlay.ts
++++ b/assets/scripts/battle/views/SpineGeneralOverlay.ts
+@@ -1,4 +1,6 @@
+ import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
++import type { DuelStaging } from '../shared/DuelPresentationCore';
++import { DUEL_DIM_FACTOR } from '../shared/DuelStaging';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { ActionClip, UnitAction, UnitPresentationCore, UnitPresentationState } from '../shared/UnitPresentationCore';
+ import { MissingClipLogger, VolleyReplay, createVolleyReplay, isSoldierSpinePath, resolveUnitClipName, stepVolleyReplay } from '../shared/SoldierClipFallback';
+@@ -88,6 +90,8 @@ interface Entry {
+   fade: { t: number; hold: number; dur: number; base: Color } | null;
+   /** 減益持續視覺的身上濾鏡（PROG-2-10253，乘色）；null＝不染。疊在 config.tint 之上取代它，閃白仍照舊疊在這個基礎色上。 */
+   persistTint: Color | null;
++  /** 單挑壓暗倍率（沒設＝1） */
++  dim?: number;
+   /** 連弩連發（PROG-2-11202）：首發之後依偏移秒數重播攻擊骨架動作；revision 對不上（被受擊、倒地等換掉）就取消。 */
+   volley: (VolleyReplay & { clip: ActionClip | undefined; speed: number; revision: number }) | null;
+ }
+@@ -110,8 +114,10 @@ function baseColorOf(config: UnitSpineConfig): Color {
+ }
+ 
+ /** 單位目前的基礎色：減益濾鏡（有就用它，再乘上 config.tint）→ config.tint → 白 */
+-function entryBaseColor(entry: { config: UnitSpineConfig; persistTint: Color | null }): Color {
+-  const base = baseColorOf(entry.config);
++function entryBaseColor(entry: { config: UnitSpineConfig; persistTint: Color | null; dim?: number }): Color {
++  const lit = baseColorOf(entry.config);
++  const k = entry.dim ?? 1;
++  const base = k === 1 ? lit : new Color(Math.round(lit.r * k), Math.round(lit.g * k), Math.round(lit.b * k), lit.a);
+   const p = entry.persistTint;
+   if (!p) return base;
+   return new Color(Math.round(base.r * p.r / 255), Math.round(base.g * p.g / 255), Math.round(base.b * p.b / 255), 255);
+@@ -352,7 +358,7 @@ export class SpineUnitOverlay {
+       // 演出出錯也要收尾：這裡丟例外會每一格都丟，單挑永遠不結束、回合整個卡死（PROG-2-9355）
+       let phase: string = 'done';
+       try {
+-        const result = duel.core.step(dt);
++        const result = duel.core.step(dt * this.duelSpeed);
+         duel.ids.forEach((id, i) => { const e = this.entries.get(id); if (e) this.apply(e, result.units[i]); });
+         phase = result.phase;
+       } catch (error) { console.error('[SpineUnitOverlay] 單挑演出出錯，直接收尾', error); }
+@@ -580,6 +586,32 @@ export class SpineUnitOverlay {
+    * arenaCenter：有給就到這個點（場邊）對站，左方 a、右方 b；沒給沿用雙方腳點中點（PROG-2-9719 Q1=B）。
+    * 演完雙方各自走回出發時的腳點（主將回格子、場邊待命者回待命點）。
+    */
++  /** 單挑中壓暗某一方（0／1）；null＝兩邊都亮 */
++  public dimDuel(side: 0 | 1 | null, factor = DUEL_DIM_FACTOR): void {
++    this.duel?.ids.forEach((id, i) => this.setDim(id, side === i ? factor : 1));
++  }
++
++  private setDim(id: string, factor: number): void {
++    const entry = this.entries.get(id);
++    if (!entry || (entry.dim ?? 1) === factor) return;
++    entry.dim = factor;
++    const base = entryBaseColor(entry);
++    for (const n of [entry.node, ...entry.followers]) {
++      const skel = n?.isValid ? n.getComponent(sp.Skeleton) : null;
++      if (skel) skel.color = base;
++    }
++    entry.flashPainted = -1;
++  }
++
++  /** 單挑加速：只放大單挑核心吃到的時間 */
++  public setDuelSpeed(speed: number): void { this.duelSpeed = speed > 0 ? speed : 1; }
++  private duelSpeed = 1;
++  private duelStaging: DuelStaging | undefined;
++  /** 下一場單挑要不要喊話、階段通知給誰 */
++  public setDuelStaging(staging: DuelStaging | undefined): void { this.duelStaging = staging; }
++
++  public duelUnitIds(): readonly string[] { return this.duel?.ids ?? []; }
++
+   public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], arenaCenter?: { x: number; y: number } | null, onExchange?: (event: DuelExchange) => void): Promise<boolean> {
+     if (this.duel) return false;
+     const loaded = await Promise.all([this.waitForEntry(a), this.waitForEntry(b)]);
+@@ -594,9 +626,13 @@ export class SpineUnitOverlay {
+     const gap = arenaCenter ? DUEL_SIDELINE_GAP : Math.min(90, Math.max(40, distance / 4));
+     const core = new DuelPresentationCore(
+       { unit: first.core, sideline: left, arena: { x: midpoint.x - direction.x * gap, y: midpoint.y - direction.y * gap } },
+-      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges, onExchange,
++      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges, onExchange, this.duelStaging,
+     );
+-    return new Promise<boolean>(resolve => { this.duel = { core, ids: [a, b], resolve }; });
++    return new Promise<boolean>(resolve => {
++      const ids: [string, string] = [a, b];
++      this.duelSpeed = 1;
++      this.duel = { core, ids, resolve: (played: boolean) => { ids.forEach(id => this.setDim(id, 1)); resolve(played); } };
++    });
+   }
+ 
+   /** 強制收掉進行中的單挑演出（逾時保底，PROG-2-9404）：以「沒播完」回報，呼叫端會補逐招跳傷害 */
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 85f93290a..58c767c0b 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -92,7 +92,9 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
+ import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
+ import { headroomAdjust, infoBarLimitY, InfoBarRect } from '../shared/GeneralHeadroom';
+ import { GENERAL_HEADROOM_TUNING, GENERAL_INFOBAR_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
+-import { DuelExchange } from '../shared/DuelPresentationCore';
++import { DuelExchange, DuelStaging } from '../shared/DuelPresentationCore';
++import { DUEL_FINAL_FLASH } from '../shared/DuelStaging';
++import type { DuelStagePorts } from './DuelStage';
+ import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
+ import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
+ import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+@@ -2451,10 +2453,36 @@ export class UnitRenderer extends Component {
+     return id;
+   }
+ 
+-  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void): Promise<boolean> {
++  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void, staging?: DuelStaging): Promise<boolean> {
++    this.spineUnits.setDuelStaging(staging);
+     return this.spineUnits.playDuel(this.ensureGeneralSpineId(Faction.Player), this.ensureGeneralSpineId(Faction.Enemy), winner, fallen, exchanges, this.duelSidelineArena(), onExchange);
+   }
+ 
++  /** 單挑演出的壓暗、加速、頓格與震動出口；兩將中點用推鏡前的畫面比例座標（y 向上） */
++  public duelStagePorts(): DuelStagePorts | null {
++    this.ensureRoots();
++    const uiRoot = this.uiRoot;
++    const size = uiRoot?.getComponent(UITransform)?.contentSize;
++    if (!uiRoot || !this.worldCamera || !size || !(size.width > 0) || !(size.height > 0)) return null;
++    const arena = this.duelSidelineArena();
++    return {
++      camera: this.worldCamera as unknown as DuelStagePorts['camera'],
++      overlayRoot: uiRoot,
++      focus: arena ? { x: arena.x / size.width + 0.5, y: arena.y / size.height + 0.5 } : { x: 0.5, y: 0.35 },
++      dim: (side) => this.spineUnits.dimDuel(side),
++      setSpeed: (speed) => this.spineUnits.setDuelSpeed(speed),
++      impact: (impact) => {
++        const cfg = getBattleJuice();
++        const stop = Math.min(cfg.hitStop.maxSec, impact.hitStopSec);
++        if (cfg.hitStop.enabled && stop > 0) this.spineUnits.duelUnitIds().forEach(id => this.spineUnits.hitStop(id, stop));
++        try {
++          if (impact.flash) this.castJuice.playReleaseFlash(DUEL_FINAL_FLASH.sec, DUEL_FINAL_FLASH.alpha);
++          if (impact.shake && cfg.cameraShake.enabled) services().effect.playHitCameraShake(impact.shake);
++        } catch (error) { console.warn('[UnitRenderer] 單挑打擊特效略過', error); }
++      },
++    };
++  }
++
+   /**
+    * 單挑站位（PROG-2-10578）：站在棋盤格內，預設棋盤正中央（data/battle-duel-arena.json）。
+    * 原 PROG-2-9719 場邊站位在棋盤上移（PROG-2-10567）後落在 HUD 血條後面、也在格子外，雙方被蓋住。
+diff --git a/tests/DuelStaging.test.ts b/tests/DuelStaging.test.ts
+new file mode 100644
+index 000000000..bcec29649
+--- /dev/null
++++ b/tests/DuelStaging.test.ts
+@@ -0,0 +1,162 @@
++/**
++ * DuelStaging.test.ts — 單挑鏡頭與台詞（1227-b）：喊話階段與上限、取句、推鏡換算與還原、跳過／失敗／離場收畫面
++ */
++import { DUEL_PRESENTATION_HARD_LIMIT_SECONDS, DuelExchange, DuelPresentationCore } from '../assets/scripts/battle/shared/DuelPresentationCore';
++import { DUEL_ZOOM, NO_ZOOM, duelImpact, duelZoomPlan, pickDuelLine, zoomRect, zoomTiling, DuelLineBook } from '../assets/scripts/battle/shared/DuelStaging';
++import { ActionClip, UnitAction, UnitPresentationCore } from '../assets/scripts/battle/shared/UnitPresentationCore';
++import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
++import { DuelZoomRig } from '../assets/scripts/battle/views/DuelZoomRig';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { TestSuite, assert } from './TestRunner';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++
++function makeDuel(exchanges: DuelExchange[], phases: string[]) {
++  const clip = (name: string, loop: boolean, duration: number): ActionClip => ({ name, loop, duration });
++  const clips: Record<UnitAction, ActionClip> = {
++    idle: clip('idle', true, 2), move: clip('walk', true, 1.2), attack: clip('attack', false, 1), hit: clip('hit', false, 0.5),
++    dodge: clip('dodge', false, 0.5), fall: clip('fall', false, 1), retreat: clip('walk', true, 1.2),
++  };
++  const config = { clips, walkGroundSpeed: 100, displayScale: 1, speedMultiplier: 1 };
++  return new DuelPresentationCore(
++    { unit: new UnitPresentationCore(config, { x: 0, y: 0 }), sideline: { x: 0, y: 0 }, arena: { x: 40, y: 0 } },
++    { unit: new UnitPresentationCore(config, { x: 100, y: 0 }, -1), sideline: { x: 100, y: 0 }, arena: { x: 60, y: 0 } },
++    0, false, exchanges, undefined, { speeches: true, onPhase: phase => phases.push(phase) });
++}
++
++/** 只覆寫演出畫面的建立，結算與接線走真的橋 */
++function makeBridge(renderer: unknown) {
++  const ctx = createBattleSceneContext();
++  const scene = { isValid: true, scheduleOnce: (cb: () => void) => { void Promise.resolve().then(cb); } } as any;
++  const bridge = new BattleUIBridge(ctx, scene);
++  ctx.unitRenderer = renderer as any;
++  const log: string[] = [];
++  const stage = {
++    started: false,
++    onPhase(phase: string) { this.started = true; log.push(phase); },
++    exchange() { log.push('hit'); },
++    outcome() { log.push('outcome'); },
++    dispose() { log.push('dispose'); },
++  };
++  const internal = bridge as any;
++  internal.mountDuelStage = () => { internal.duelStage = stage; return stage; };
++  ctx.ctrl = {
++    state: { getGeneral: () => ({ id: 'zhang-fei', name: '張飛', currentHp: 10, maxHp: 100 }) },
++    resolveDuelChallenge: () => {
++      internal._onGeneralDamaged({ faction: Faction.Enemy, hp: 60, damage: 40, wasDodged: false });
++      return 'ongoing';
++    },
++  } as any;
++  return { bridge, log, scene, stage };
++}
++
++export function createDuelStagingSuite(): TestSuite {
++  const suite = new TestSuite('單挑鏡頭與台詞');
++
++  suite.test('喊話取代對峙：我方 1.5 秒、敵將 1.5 秒才交鋒，整段不超過 20 秒', () => {
++    const phases: string[] = [];
++    const duel = makeDuel(Array.from({ length: 4 }, (_, i) => ({ attacker: (i % 2) as 0 | 1, dodged: false })), phases);
++    let seconds = 0;
++    let exchangeAt = 0;
++    for (; seconds < 40; seconds += 1 / 30) {
++      const phase = duel.step(1 / 30).phase;
++      if (phase === 'exchange' && !exchangeAt) exchangeAt = seconds;
++      if (phase === 'done') break;
++    }
++    // 每一招都會再進一次 exchange
++    assert.equals('challenge,reply,exchange,outcome,return,done', phases.filter((p, i) => p !== phases[i - 1]).join(','));
++    assert.equals(true, exchangeAt >= 3);
++    assert.equals(true, seconds < DUEL_PRESENTATION_HARD_LIMIT_SECONDS);
++    assert.equals(true, DUEL_PRESENTATION_HARD_LIMIT_SECONDS > 15 && DUEL_PRESENTATION_HARD_LIMIT_SECONDS < 20);
++  });
++
++  suite.test('叫陣句：有本人用本人、沒有用性格通用；四個指名與四種性格都有兩句', () => {
++    const book = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/duel-taunts.json'), 'utf8')) as DuelLineBook;
++    assert.equals('燕人張飛在此！誰敢來戰！', pickDuelLine(book, 'zhang-fei', 'Loyal', '男', 'challenge', 0)!.text['zh-TW']);
++    assert.equals('正等你呢！', pickDuelLine(book, 'nobody', 'Brave', '男', 'reply', 3)!.text['zh-TW']);
++    assert.equals('brave.challenge', pickDuelLine(book, 'nobody', undefined, undefined, 'challenge', 0)!.id);
++    for (const set of [...Object.values(book.generals), ...Object.values(book.generic)]) {
++      assert.equals(1, set!.challenge!.length);
++      assert.equals(1, set!.reply!.length);
++    }
++  });
++
++  suite.test('叫陣句的鍵名合翻譯申請規則（不含連字號）', () => {
++    const book = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/duel-taunts.json'), 'utf8')) as DuelLineBook;
++    for (const set of [...Object.values(book.generals), ...Object.values(book.generic)]) {
++      for (const line of [...set!.challenge!, ...set!.reply!]) assert.equals(true, /^[a-z_]+\.(challenge|reply)$/.test(line.id), line.id);
++    }
++  });
++
++  suite.test('推鏡：直拿 1.25、橫拿 1.35，中點夾在規定高度，視口與底圖同一個變換', () => {
++    for (const [portrait, rule] of [[true, DUEL_ZOOM.portrait], [false, DUEL_ZOOM.landscape]] as const) {
++      for (const focusY of [0.05, 0.3, 0.9]) {
++        const z = duelZoomPlan(0.5, focusY, portrait);
++        assert.equals(rule.scale, z.s);
++        const fromTop = 1 - (z.s * focusY + z.ty);
++        assert.equals(true, fromTop >= rule.top - 1e-9 && fromTop <= rule.bottom + 1e-9);
++      }
++    }
++    const z = duelZoomPlan(0.4, 0.3, true);
++    const full = zoomRect({ x: 0, y: 0, width: 1, height: 1 }, z);
++    // 螢幕上同一點取樣到的底圖位置要跟縮放前相同
++    const [sx, sy, ox, oy] = zoomTiling([1, 1, 0, 0], z);
++    const p = { x: 0.2, y: 0.7 };
++    const moved = { x: z.s * p.x + z.tx, down: 1 - (z.s * (1 - p.y) + z.ty) };
++    assert.equals(true, Math.abs(sx * moved.x + ox - p.x) < 1e-9 && Math.abs(sy * moved.down + oy - p.y) < 1e-9);
++    assert.equals(z.s, full.width);
++  });
++
++  suite.test('推鏡還原：相機視口、單位層、底圖回到原樣；中途別人改過視口以新的為底', () => {
++    const at = { x: 0, y: 0, scale: 1 };
++    const zoomed: unknown[] = [];
++    const camera = { isValid: true, rect: { x: 0, y: 0, width: 1, height: 1 } } as any;
++    const root = { isValid: true, position: { x: 0, y: 0 }, scale: { x: 1 },
++      setPosition(x: number, y: number) { at.x = x; at.y = y; }, setScale(s: number) { at.scale = s; } } as any;
++    const rig = new DuelZoomRig(camera, root, { setZoom: z => zoomed.push(z) }, 1000, 500);
++    rig.apply(duelZoomPlan(0.5, 0.3, false));
++    assert.equals(1.35, camera.rect.width);
++    assert.equals(1.35, at.scale);
++    rig.apply(NO_ZOOM);
++    assert.equals('0,0,1,1', [camera.rect.x, camera.rect.y, camera.rect.width, camera.rect.height].join(','));
++    assert.equals('0,0,1', [at.x, at.y, at.scale].join(','));
++    assert.equals(null, zoomed[zoomed.length - 1]);
++    rig.apply(duelZoomPlan(0.5, 0.3, false));
++    camera.rect = { x: -0.5, y: 0.1, width: 2, height: 0.6 };
++    rig.apply(duelZoomPlan(0.5, 0.3, false));
++    rig.apply(NO_ZOOM);
++    assert.equals('-0.5,0.1,2,0.6', [camera.rect.x, camera.rect.y, camera.rect.width, camera.rect.height].join(','));
++  });
++
++  suite.test('手感：一般輕震 0.05、暴擊中震 0.08、閃避不震、最後一擊重震加閃白', () => {
++    assert.equals('light,0.05', [duelImpact({ dodged: false }, false).shake, duelImpact({ dodged: false }, false).hitStopSec].join(','));
++    assert.equals('medium,0.08,crit', (({ shake, hitStopSec, word }) => [shake, hitStopSec, word].join(','))(duelImpact({ dodged: false, crit: true }, false)));
++    assert.equals(null, duelImpact({ dodged: true }, true).shake);
++    assert.equals('heavy,0.2,true', (({ shake, hitStopSec, flash }) => [shake, hitStopSec, flash].join(','))(duelImpact({ dodged: false }, true)));
++  });
++
++  suite.test('演出丟錯：備援路徑照講兩句、揭曉後收畫面', async () => {
++    const { bridge, log } = makeBridge({ playDuelPresentation: () => Promise.reject(new Error('spine missing')) });
++    assert.equals('ongoing', await bridge.resolveDuelPresentation(Faction.Player, true));
++    assert.equals('challenge,reply,exchange,hit,outcome,dispose', log.join(','));
++  });
++
++  suite.test('演出中離開戰場：畫面照樣收掉', async () => {
++    let release: () => void = () => undefined;
++    const { bridge, log, scene } = makeBridge({ playDuelPresentation: () => new Promise<boolean>(resolve => { release = () => resolve(false); }) });
++    const pending = bridge.resolveDuelPresentation(Faction.Player, true);
++    scene.isValid = false;
++    release();
++    await pending;
++    assert.equals('dispose', log.join(','));
++  });
++
++  suite.test('離場解除事件時收掉還開著的單挑畫面', () => {
++    const { bridge, log, stage } = makeBridge({});
++    (bridge as any).duelStage = stage;
++    bridge.unsubscribeEvents();
++    assert.equals('dispose', log.join(','));
++  });
++  return suite;
++}
+-- 
+2.43.0
+
