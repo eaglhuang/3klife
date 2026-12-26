@@ -1,0 +1,113 @@
+diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
+index db0e471de..cca7cbc9b 100644
+--- a/assets/resources/data/lord-brain.v1.json
++++ b/assets/resources/data/lord-brain.v1.json
+@@ -62,14 +62,14 @@
+   "war": {
+-    "minFoodSeasons": 1,
++    "minFoodSeasons": 2,
+     "minTroopRatio": 1,
+     "maxFatigue": 60,
+-    "restSeasonsAfterWar": 2,
++    "restSeasonsAfterWar": 6,
+     "needJustCause": true,
+-    "maxSimultaneousWars": 5
++    "maxSimultaneousWars": 4
+   },
+   "pace": {
+-    "minSeasons": 3,
++    "minSeasons": 6,
+     "boldMinSeasons": 2,
+-    "boldAggression": 80,
+-    "boldCities": 7,
++    "boldAggression": 90,
++    "boldCities": 99,
+     "maxSeasons": 8,
+@@ -78,9 +78,9 @@
+   "exec": {
+-    "defenseBonus": 1.6,
+-    "roundWinRatio": 1.3,
++    "defenseBonus": 1.2,
++    "roundWinRatio": 1.5,
+     "loserLoss": 0.3,
+     "winnerLoss": 0.15,
+-    "captureShare": 0.7,
++    "captureShare": 0.5,
+     "minWarTroops": 500,
+-    "maxWarSeasons": 3,
++    "maxWarSeasons": 4,
+     "besiegeBonus": 1.1,
+@@ -95,3 +95,3 @@
+     "truceSeasons": 2,
+-    "borderFriction": 35,
++    "borderFriction": 50,
+     "fatiguePerWar": 10,
+@@ -107,5 +107,8 @@
+     "desertCap": 0.2,
+-    "garrisonShare": 0.65,
+-    "cityTroops": 300,
+-    "cityFood": 150,
++    "surrenderShare": 0.25,
++    "dominoRatio": 1.2,
++    "siegeEase": 0,
++    "garrisonShare": 0.35,
++    "cityTroops": 500,
++    "cityFood": 250,
+     "cityGold": 0
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index 130e2ed6e..2c6b714df 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -146,3 +146,17 @@ function officerCasualties(d: Draft, w: WorldWar, captorId: string, random: () =
+ 
+-function capture(d: Draft, w: Mutable<WorldWar>, events: LordWorldEvent[], rules: LordRules): void {
++/** 連帶投降：和剛打下的城相鄰、同一家、守軍遠少於攻方的一座城跟著歸降 */
++function domino(d: Draft, w: Mutable<WorldWar>, loser: string, map: WorldMapDef, events: LordWorldEvent[], rules: LordRules): void {
++    const limit = d.worldCities[w.cityId].garrison * rules.exec.dominoRatio;
++    const next = neighborCities(map, [w.cityId])
++        .filter((c) => d.worldCities[c]?.ownerId === loser && d.worldCities[c].garrison <= limit && !d.worldWars.some((o) => isActiveWar(o) && o.cityId === c))
++        .sort((a, b) => d.worldCities[a].garrison - d.worldCities[b].garrison || (a < b ? -1 : 1))[0];
++    if (!next) return;
++    const city = d.worldCities[next];
++    lose(d, loser, city.garrison);
++    d.lords[w.attackerId].troops += city.garrison;
++    city.ownerId = w.attackerId;
++    events.push({ season: d.season, kind: 'cityCaptured', lordId: w.attackerId, targetLordId: loser, cityId: next, warId: w.warId });
++}
++
++function capture(d: Draft, w: Mutable<WorldWar>, events: LordWorldEvent[], rules: LordRules, map?: WorldMapDef): void {
+     const city = d.worldCities[w.cityId];
+@@ -150,4 +164,8 @@ function capture(d: Draft, w: Mutable<WorldWar>, events: LordWorldEvent[], rules
+     city.ownerId = w.attackerId;
++    // 守軍部分歸降
++    const joined = loser === PLAYER_LORD_ID ? 0 : Math.floor(city.garrison * rules.exec.surrenderShare);
++    if (joined > 0) { lose(d, loser, joined); d.lords[w.attackerId].troops += joined; }
+     // 出征兵留下守城
+-    city.garrison = w.attackerTroops;
++    city.garrison = w.attackerTroops + joined;
++    if (loser !== PLAYER_LORD_ID && map) domino(d, w, loser, map, events, rules);
+     events.push({ season: d.season, kind: 'cityCaptured', lordId: w.attackerId, targetLordId: loser, cityId: w.cityId, warId: w.warId });
+@@ -161,3 +179,3 @@ function capture(d: Draft, w: Mutable<WorldWar>, events: LordWorldEvent[], rules
+ 
+-function fight(d: Draft, w: Mutable<WorldWar>, besieging: boolean, random: () => number, events: LordWorldEvent[], rules: LordRules): void {
++function fight(d: Draft, w: Mutable<WorldWar>, besieging: boolean, random: () => number, events: LordWorldEvent[], rules: LordRules, map: WorldMapDef): void {
+     const x = rules.exec;
+@@ -187,3 +205,3 @@ function fight(d: Draft, w: Mutable<WorldWar>, besieging: boolean, random: () =>
+ 
+-    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * x.captureShare) { capture(d, w, events, rules); return; }
++    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * (x.captureShare + x.siegeEase * (w.rounds.length - 1))) { capture(d, w, events, rules, map); return; }
+     if (w.attackerTroops < x.minWarTroops) {
+@@ -343,3 +361,3 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
+         if (d.worldCities[w.cityId]?.ownerId !== w.defenderId) { endWar(d, w, 'withdrawn', events, rules); continue; }
+-        fight(d, w, besieged.has(w.warId), random, events, rules);
++        fight(d, w, besieged.has(w.warId), random, events, rules, map);
+     }
+diff --git a/assets/scripts/shared/lords/WorldState.ts b/assets/scripts/shared/lords/WorldState.ts
+index 1c1b01c92..687ea24a0 100644
+--- a/assets/scripts/shared/lords/WorldState.ts
++++ b/assets/scripts/shared/lords/WorldState.ts
+@@ -50,3 +50,3 @@ export interface LordRules {
+         readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number; readonly envoyCooldown: number;
+-        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
++        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly surrenderShare: number; readonly dominoRatio: number; readonly siegeEase: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
+     };
