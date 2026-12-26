@@ -1,6 +1,7 @@
 // 副將依個性自動施放時機（PROG-2-12597）
 import * as fs from 'fs';
 import * as path from 'path';
+import { CastJuiceFx } from '../assets/scripts/battle/views/CastJuiceFx';
 import { BattleUIBridge } from '../assets/scripts/battle/views/BattleUIBridge';
 import { TestSuite, assert } from './TestRunner';
 import { ultimateCutinGeneralId, stepDeputyAutoCast, deputyShouldFire, playfulFireTurn, DEPUTY_PLAYFUL_MIN_TURN, DEPUTY_PLAYFUL_MAX_TURN } from '../assets/scripts/battle/shared/DeputyAutoCast';
@@ -169,6 +170,17 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.isTrue(/hudVeil\.show\(0\);\s+this\._deputyCastOpen = false;/.test(src), '離場要關上');
         const scene = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
         assert.isTrue(scene.indexOf('subscribeEvents({') < scene.indexOf('openDeputyAutoCast()'), '要排在訂閱事件之後');
+    });
+
+    suite.test('連放：下一招特寫開始前先收掉上一招的大字與壓暗', () => {
+        const fx = new CastJuiceFx(() => null, () => 0) as any;
+        const node = () => ({ active: true, isValid: true });
+        fx.slamNode = node(); fx.dimNode = node(); fx.slamT = 0.1; fx.dimT = 0.1;
+        fx.clearUlt();
+        assert.isFalse(fx.active, '兩段演出都停');
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+        const at = src.indexOf('clearCastWords?.()');
+        assert.isTrue(at > 0 && at < src.indexOf('this.ultCutin.play(generalId'), '要在播特寫之前收');
     });
 
     return suite;

@@ -1706,6 +1706,7 @@ export class BattleUIBridge {
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           // 特寫到落地震波之間藏起整排介面，震波結束後淡回；中途丟錯也一定還原
           this.hudVeil.hide(parent);
+          this.ctx.unitRenderer?.clearCastWords?.();
           try {
             const outcome = await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
             // 玩家點掉特寫就直接看傷害，不再播落地
