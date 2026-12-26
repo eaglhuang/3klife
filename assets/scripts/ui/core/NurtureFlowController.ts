@@ -14,7 +14,7 @@
  * Unity 對照：像 MVP 裡的 Presenter。View（UCUF 組出來的節點）只負責顯示，
  * Presenter 讀 Model（名冊 / NurtureService）後吐出 ViewModel，按鈕 onClick 只轉呼叫 Presenter 的方法。
  */
-import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+import { tacticLabelOrUnnamed, unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { factorLabelOf } from '../../core/systems/FactorDisplayName';
 import { RITE_CEREMONY_LINE, riteNoticeLines, type NurtureRiteResult } from '../../core/systems/EnrollmentRites';
 import { RESONANCE_TOAST_LINE, resonanceNoticeLine, type BloodlineResonanceResult } from '../../core/systems/BloodlineResonance';
@@ -1103,7 +1103,7 @@ export function describeMentorTriggers(
     }
     for (const entry of inspirations ?? []) {
         const mentor = mentors.find((m) => m.id === entry.mentorId)?.name ?? entry.mentorId;
-        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? entry.tacticId}」`);
+        parts.push(`【靈感】${mentor}傳授戰法「${tacticName?.(entry.tacticId) ?? tacticLabelOrUnnamed(entry.tacticId)}」`);
     }
     return parts.join('　');
 }
