@@ -6,5 +6,22 @@
   "gacha.support.rates.exchange.title": "累計交換",
   "gacha.support.rates.exchange": "200回ごとに選んだSSR1枚と交換可（何度でも）。画面は未開放",
   "gacha.support.rates.oldpulls.title": "過去の回数",
-  "gacha.support.rates.oldpulls": "初期記録分のみ加算。以後、今回の更新前の分は対象外"
+  "gacha.support.rates.oldpulls": "初期記録分のみ加算。以後、今回の更新前の分は対象外",
+  "ui.support_exchange.title": "教官交換",
+  "ui.support_exchange.total": "累計{0}回",
+  "ui.support_exchange.cost": "{0}回",
+  "ui.support_exchange.need": "あと{0}回",
+  "ui.support_exchange.redeem": "交換",
+  "ui.support_exchange.dup_break": "所持済み：伝承+1（伝承{0}に）",
+  "ui.support_exchange.dup_credit": "所持済みで伝承最大：代わりに単位+{0}",
+  "ui.support_exchange.cost_change": "累計回数 {0}→{1}",
+  "ui.support_exchange.yes": "✓ 交換",
+  "ui.support_exchange.no": "✕ やめる",
+  "ui.support_exchange.no_credit": "累計回数が不足",
+  "ui.support_exchange.settled": "前回交換したカードは図鑑にあります。今回は交換していません",
+  "ui.support_exchange.failed": "交換できませんでした。もう一度",
+  "ui.reward.title.exchange": "交換完了",
+  "ui.reward.source.exchange": "教官交換で獲得",
+  "gacha.support.rates.exchange.open": "200回ごとに選んだSSR1枚と交換可（何度でも）",
+  "ui.support_exchange.unavailable": "今は交換できません。後でもう一度"
 }

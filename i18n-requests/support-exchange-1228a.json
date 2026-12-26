@@ -1,0 +1,124 @@
+{
+  "task": "support-exchange-1228a",
+  "requests": [
+    {
+      "key": "ui.support_exchange.title",
+      "zhTW": "教官兌換",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.total",
+      "zhTW": "已累計 {0} 抽",
+      "screen": "gacha",
+      "maxWidth": 16,
+      "note": "右上角"
+    },
+    {
+      "key": "ui.support_exchange.cost",
+      "zhTW": "{0} 抽",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "卡上的兌換價"
+    },
+    {
+      "key": "ui.support_exchange.need",
+      "zhTW": "再抽 {0} 次",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "停用鈕"
+    },
+    {
+      "key": "ui.support_exchange.redeem",
+      "zhTW": "兌換",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "鈕"
+    },
+    {
+      "key": "ui.support_exchange.dup_break",
+      "zhTW": "已有這張：傳承 +1（變成傳承 {0}）",
+      "screen": "gacha",
+      "maxWidth": 32,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.dup_credit",
+      "zhTW": "已有這張且傳承已滿：改得學分 +{0}",
+      "screen": "gacha",
+      "maxWidth": 32,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.cost_change",
+      "zhTW": "累計抽數 {0} → {1}",
+      "screen": "gacha",
+      "maxWidth": 24,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.yes",
+      "zhTW": "✓ 兌換",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.no",
+      "zhTW": "✕ 取消",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.support_exchange.no_credit",
+      "zhTW": "累計抽數不足",
+      "screen": "gacha",
+      "maxWidth": 16,
+      "note": "提示"
+    },
+    {
+      "key": "ui.support_exchange.settled",
+      "zhTW": "上一次兌換的卡已在卡冊，這次沒有另外兌換",
+      "screen": "gacha",
+      "maxWidth": 40,
+      "note": "中斷後補扣的提示"
+    },
+    {
+      "key": "ui.support_exchange.failed",
+      "zhTW": "兌換沒有完成，請再試一次",
+      "screen": "gacha",
+      "maxWidth": 28,
+      "note": "教官兌換頁（1228-a）"
+    },
+    {
+      "key": "ui.reward.title.exchange",
+      "zhTW": "兌換完成",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "領獎畫面標題"
+    },
+    {
+      "key": "ui.reward.source.exchange",
+      "zhTW": "教官兌換到手",
+      "screen": "gacha",
+      "maxWidth": 16,
+      "note": "領獎畫面來源"
+    },
+    {
+      "key": "gacha.support.rates.exchange.open",
+      "zhTW": "每累計 200 抽可換一張自選 SSR，可重複",
+      "screen": "gacha",
+      "maxWidth": 30,
+      "note": "機率公示內文（兌換頁已開放）"
+    },
+    {
+      "key": "ui.support_exchange.unavailable",
+      "zhTW": "現在無法兌換，請稍後再試",
+      "screen": "gacha",
+      "maxWidth": 28,
+      "note": "教官兌換頁打不開時的提示"
+    }
+  ]
+}
