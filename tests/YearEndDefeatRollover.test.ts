@@ -8,8 +8,7 @@
  * - 沒打完就離開（沒有結算）：守城仍是待打，可重打。
  * - 大敗（主將倒下）：第 1 年只扣民心，之後另扣人口；一樣能跨年。
  * - 換年遇到俘虜頁或頓悟卡：先等，收掉後接著換（頓悟卡單獨的情形在 EpiphanyOverlap）。
- * - 【待修】可出戰武將全部去出大廳任務時，出戰鈕停用、任務要換季才回來，而大廳要先守城才給換季：
- *   跨不了年，除非花資源另外招到新武將（招募、轉蛋等；這條出路沒有測）。
+ * - 沒有任何武將能出戰：換季前提醒「城裡沒人留守」，確定就直接算失守（民心 -3、不扣人口）、照樣跨年。
  * 畫面版面與實際點擊不在這條測試範圍內。
  */
 import { Faction } from '../assets/scripts/core/config/Constants';
@@ -184,7 +183,7 @@ export function createYearEndDefeatRolloverSuite(): TestSuite {
     });
 
     // 待修：修好（任一條出路成立）後這條仍會通過，並可改成硬性斷言
-    suite.test('可出戰武將全在大廳任務中：冬天守城出不了戰（待修案例）', () => withFreshGame(async (s) => {
+    suite.test('可出戰武將全在大廳任務中：直接算失守、扣民心、照樣跨年', () => withFreshGame(async (s) => {
         const loaded = await loadMissionDataBundle(async (p: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources', `${p}.json`), 'utf8')));
         assert.isTrue(loaded.ok, '任務資料載不進來');
         if (!loaded.ok) return;
@@ -198,13 +197,33 @@ export function createYearEndDefeatRolloverSuite(): TestSuite {
             await service.dispatch({ missionId: mission.id, generalIds: 'delegate', requestId: s.session.nextMissionRequestId() } as any);
         }
         const view = new SortieSetupController({ session: s.session, lookup: (key: string) => key } as any).getView();
-        if (s.session.getDeployableGenerals().length > 0 || view.enabled.btnConfirmSortie) return;
-        console.log('      ⚠ 待修：可出戰武將全在任務中，年終守城的出戰鈕停用，任務又要換季才回來');
-        const spring = s.session.gameTime.totalSeasonsElapsed + 1;
-        const back = Object.values((s.session.missionService as unknown as { returnSeasons(): Record<string, number> }).returnSeasons());
-        assert.isTrue(back.length > 0 && back.every((season) => season >= spring), '有人不用換季就回得來：現況變了，請更新這條');
-        assert.isTrue(due(s), '守城不再是待打：現況變了，請更新這條');
+        assert.equals(0, s.session.getDeployableGenerals().length);
+        assert.isTrue(!view.enabled.btnConfirmSortie, '出戰鈕應該是停用的');
+        const morale = s.session.cityMorale;
+        const population = s.session.cityPopulation;
+        assert.equals(-3, s.session.forfeitUndefendedYearEnd()!.moraleDelta);
+        assert.isTrue(s.session.forfeitUndefendedYearEnd() === null, '第二次不能再扣');
+        assert.equals(morale - 3, s.session.cityMorale);
+        assert.equals(population, s.session.cityPopulation);
+        assert.isTrue(!due(s), '今年不用再守');
     }));
+
+    suite.test('有人能出戰不能直接算輸；沒人時算輸之後下一次換季進新年', () => withFreshGame(async (s) => {
+        await toWinter(s);
+        assert.isTrue(s.session.forfeitUndefendedYearEnd() === null);
+        assert.isTrue(due(s));
+        (s.session as unknown as { getDeployableGenerals: () => GeneralConfig[] }).getDeployableGenerals = () => [];
+        const year = s.session.gameTime.currentYear;
+        assert.equals('defeat', s.session.forfeitUndefendedYearEnd() ? 'defeat' : 'none');
+        await s.session.advanceSeason(9_000);
+        assert.equals(year + 1, s.session.gameTime.currentYear);
+    }));
+
+    suite.test('大廳兩個換季入口都先問沒人留守，再開守城', () => {
+        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const guarded = scene.split('if (this._askUndefendedYearEnd()) return;\n            await this._startYearEndDefense();').length - 1;
+        assert.equals(2, guarded);
+    });
 
     return suite;
 }
