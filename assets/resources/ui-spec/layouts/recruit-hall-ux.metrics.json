@@ -1,0 +1,32 @@
+{
+  "id": "recruit-hall.metrics",
+  "version": 1,
+  "$note": "招賢館版面固定值（邏輯尺寸，原點左上）。排版計算在 assets/scripts/ui/coreux/RecruitLayout.ts。不沿用 UCUF 節點樹：高度、字級、格子要依內容與安全區計算（舊頁的 recruit-hall-main.json 只有橫式）。headH 須等於共用標題列 uxHeader 的高度（測試會擋）。.meta 為雲端手寫，請本機用 Cocos 開啟確認。",
+  "shared": {
+    "heroBright": 0.75, "lockedBright": 0.4, "visitBright": 0.9, "textSlack": 4, "cellTextInset": 2, "cellBottomInset": 2, "statTextInset": 3,
+    "statValueTrim": 6, "visitTitleRoom": 24, "lockPanelPadFactor": 1.5, "lockTopFactor": 0.75, "lockPanelBias": 0.4, "lockBarTop": 0.22,
+    "lockBarHeight": 0.56
+  },
+  "landscape": {
+    "headH": 122, "gap": 10, "cols": 6, "cellH": 156, "cellGap": 14, "statH": 102, "footH": 118, "padX": 26, "padY": 14, "visitSize": 32,
+    "visitPadW": 60, "factionSize": 32, "factionNameGap": 20, "factionSide": 26, "factionY": 6, "nameSize": 56, "emptySize": 36, "emptyH": 120,
+    "statGap": 12, "statLabelH": 42, "statLabelSize": 29, "statValueSize": 42, "head": 106, "nameY": 6, "personSize": 30, "headY": 6, "tagSize": 29,
+    "tagPadW": 12, "tagH": 38, "pagerBtnW": 124, "pagerTextW": 220, "pagerSize": 32, "goSize": 40, "goInset": 60, "visitBtnH": 116,
+    "visitBtnMargin": 40, "visitBtnW": 720, "visitPaperMaxW": 1320, "visitPaperSide": 120, "visitPadX": 52, "visitPadY": 34,
+    "visitLineSize": 38, "visitPaperGap": 40, "visitDoneSize": 42, "lockW": 900, "lockPadX": 52, "lockGap": 26, "lockTitleH": 70,
+    "lockBarH": 50, "lockBtnH": 116, "lockNoteH": 150, "lockNoteSize": 34, "lockTitleSize": 46, "lockLabelSize": 34, "lockBarSide": 20,
+    "lockBarLine": 4, "lockGoSize": 42, "panelLeft": 0.443, "panelWidth": 0.557, "panelRight": 28, "panelTopGap": 12, "panelBottomGap": 28,
+    "heroTopGap": 16, "heroMinH": 1000, "heroScale": 1.36, "heroShiftX": 20,
+    "rumorSlip": {"x": 24, "bottom": 24, "h": 110, "panelGap": 24, "pad": 22, "size": 36}
+  },
+  "portrait": {
+    "headH": 58, "gap": 10, "cols": 3, "cellH": 82, "cellGap": 8, "statH": 52, "footH": 58, "padX": 12, "padY": 12, "visitSize": 14, "visitPadW": 24,
+    "factionSize": 14, "factionNameGap": 8, "factionSide": 10, "factionY": 3, "nameSize": 24, "emptySize": 16, "emptyH": 60, "statGap": 6,
+    "statLabelH": 20, "statLabelSize": 13, "statValueSize": 21, "head": 56, "nameY": 3, "personSize": 14, "headY": 3, "tagSize": 13, "tagPadW": 8,
+    "tagH": 19, "pagerBtnW": 60, "pagerTextW": 110, "pagerSize": 14, "goSize": 20, "goInset": 20, "visitBtnH": 58, "visitBtnMargin": 20,
+    "visitSideMargin": 28, "visitPadX": 18, "visitPadY": 18, "visitLineSize": 17, "visitPaperGap": 22, "visitDoneSize": 20,
+    "lockSideMargin": 28, "lockPadX": 18, "lockGap": 16, "lockTitleH": 34, "lockBarH": 24, "lockBtnH": 58, "lockNoteH": 70,
+    "lockNoteSize": 15, "lockTitleSize": 21, "lockLabelSize": 15, "lockBarSide": 10, "lockBarLine": 2, "lockGoSize": 20, "panelRatio": 0.6,
+    "heroTopGap": 12, "heroScale": 1.75, "rumorH": 38, "rumorSize": 15
+  }
+}

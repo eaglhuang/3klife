@@ -7,7 +7,7 @@
 import { RECRUIT_GOLD_COST, RecruitHallController, type RecruitHallDeps } from '../core/RecruitHallController';
 import { recruitHallScreen, recruitLockedScreen, recruitVisitScreen, type UxScreen } from './RecruitLayout';
 import { recruitHallView, recruitLockedView, visitLines, waitText, type RecruitVisit } from './RecruitModel';
-import { recruitText, type RecruitT } from './RecruitText';
+import { recruitMsg, recruitText, type RecruitT } from './RecruitText';
 import type { UxInsets } from './UxDraw';
 import { LineRotator, passerbyLine, passerbyNoAreaLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
@@ -50,12 +50,12 @@ export class RecruitFlow {
         const t = this._t;
         const host = this._host;
         const officer = host.officer();
-        const locked = recruitLockedView(officer.tier, officer.exp, t);
+        const locked = recruitLockedView(officer.tier, officer.exp);
         if (locked) return recruitLockedScreen(width, height, locked, t, insets);
         const wait = host.visitWaitMs();
         if (this._visit) {
-            const sub = wait > 0 ? t('ui.recruit.visitSub', waitText(wait, t)) : '';
-            return recruitVisitScreen(width, height, { sub, lines: visitLines(this._visit, t) }, t, insets);
+            const sub = wait > 0 ? recruitMsg('ui.recruit.visitSub', waitText(wait)) : null;
+            return recruitVisitScreen(width, height, { sub, lines: visitLines(this._visit) }, t, insets);
         }
         const hall = this._hall;
         const picked = hall.selectedGeneral();
@@ -68,7 +68,7 @@ export class RecruitFlow {
         return recruitHallScreen(width, height, recruitHallView({
             all: host.candidates(), page: hall.pageGenerals(), pageIndex: hall.page, pageCount: hall.pageCount, picked: hall.selectedGeneral(),
             owned: host.ownedIds(), gold: host.gold(), cost: RECRUIT_GOLD_COST, visitWaitMs: wait, joinedId: this._joinedId, rumor: picked ? this._rumor : '',
-        }, t), t, insets);
+        }), t, insets);
     }
 
     public async act(action: string): Promise<RecruitNext> {
