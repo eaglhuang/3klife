@@ -1,9 +1,10 @@
 import { _decorator, Color, Component, Graphics, Label, Node, sys, UITransform, view, Widget } from 'cc';
 import { peekOrientation } from '../core/OrientationManager';
 import { currentScreenCssScale } from '../core/ReadableText';
-import { todayThreeCardFit, type TodayThreeFit, type TodayThreeFitInput } from '../core/TodayThreeCardFit';
+import { todayThreeCardFit, todayThreeRowHeight, type TodayThreeFit, type TodayThreeFitInput } from '../core/TodayThreeCardFit';
 import type { TodayThreeView } from '../../core/systems/TodayThreeTasks';
 import type { PanelTranslate } from './BondingAndEpithetPanel';
+import { MaterialPlate } from './MaterialPlate';
 
 const { ccclass } = _decorator;
 
@@ -19,6 +20,7 @@ export interface TodayThreeCardHandlers {
 /**
  * 大廳「今天三件事」小卡（PROG-2-10752）
  * - 節點在程式內建立（背景用 Graphics 畫圓角矩形，不需要圖檔），只建一次，之後只更新文字與顯示。
+ * - 三列是白瓷次鈕（MaterialPlate），整列可按，右端一個小箭頭；材質圖載不到時只剩文字，照樣可按。
  * - 位置與大小由 core/TodayThreeCardFit 依視窗換算（不蓋住任務牆、首年目標列、主鈕與季報信箱），畫布尺寸改變時重排。
  * - 程式建的節點預設在 DEFAULT 層、UI 相機畫不到：整串沿用父節點（大廳）的 layer。
  * - 狀態與規則全在 core/systems/TodayThreeTasks.ts；本元件只負責畫與轉送點擊。
@@ -34,6 +36,7 @@ export class TodayThreeTasksCard extends Component {
     private _toggle: Label | null = null;
     private _body: Node | null = null;
     private _rowLabels: Label[] = [];
+    private _arrows: Label[] = [];
     private _rowNodes: Node[] = [];
     private _bg: Graphics | null = null;
     private _collapsed = false;
@@ -69,12 +72,18 @@ export class TodayThreeTasksCard extends Component {
             row.setParent(this._body);
             const rowTransform = row.addComponent(UITransform);
             rowTransform.setAnchorPoint(0, 1);
-            const label = row.addComponent(Label);
-            label.overflow = Label.Overflow.SHRINK;
+            // 文字與箭頭放在子節點：材質底圖是列的第一個子節點，字在列本身的話會被底圖蓋住
+            const label = this.makeRowLabel(row, 'text');
             label.enableWrapText = true;
-            label.verticalAlign = Label.VerticalAlign.CENTER;
-            label.color = new Color().fromHEX('#3B2410');
+            const arrow = this.makeRowLabel(row, 'arrow');
+            arrow.string = '›';
+            arrow.horizontalAlign = Label.HorizontalAlign.CENTER;
+            row.on(Node.EventType.TOUCH_END, () => {
+                const item = this._view?.items[i];
+                if (item) this._handlers?.onItem(item.target);
+            });
             this._rowLabels.push(label);
+            this._arrows.push(arrow);
             this._rowNodes.push(row);
         }
         this.applyLayer();
@@ -97,13 +106,6 @@ export class TodayThreeTasksCard extends Component {
         const toggleWidth = fit.narrow ? 0 : fit.rowHeight * 2;
         this.place(this._title, padding, 0, width - padding * 2 - toggleWidth, headerHeight);
         this.place(this._toggle, width - padding - toggleWidth, 0, toggleWidth, headerHeight);
-        this._rowNodes.forEach((row, i) => {
-            row.getComponent(UITransform)?.setContentSize(width - padding * 2, rowHeight);
-            row.setPosition(padding, -headerHeight - i * rowHeight, 0);
-            const label = this._rowLabels[i];
-            label.fontSize = fit.font;
-            label.lineHeight = fit.lineHeight;
-        });
         if (this._view) this.refresh(this._view);
     }
 
@@ -149,14 +151,32 @@ export class TodayThreeTasksCard extends Component {
             if (!row || !label) return;
             row.active = !this._collapsed;
             label.string = `${t(item.done ? 'todayThree.mark.done' : 'todayThree.mark.todo')}  ${t(item.nameKey)}`;
-            row.off(Node.EventType.TOUCH_END);
-            row.on(Node.EventType.TOUCH_END, () => this._handlers?.onItem(item.target));
         });
-        this.redraw(fit, rows);
+        this.redraw(fit, this.layoutRows(fit, rows));
     }
 
-    private redraw(fit: TodayThreeFit, rows: number): void {
-        const height = fit.headerHeight + (rows > 0 ? rows * fit.rowHeight + fit.padding : 0);
+    /** 排三列（高度跟著文字行數），回傳列區總高 */
+    private layoutRows(fit: TodayThreeFit, rows: number): number {
+        const { headerHeight, padding, rowGap, arrowWidth } = fit;
+        const rowWidth = fit.width - padding * 2;
+        let y = 0;
+        for (let i = 0; i < rows; i++) {
+            const row = this._rowNodes[i];
+            if (!row) break;
+            const label = this._rowLabels[i];
+            const height = todayThreeRowHeight(fit, label.string);
+            row.getComponent(UITransform)?.setContentSize(rowWidth, height);
+            row.setPosition(padding, -headerHeight - y, 0);
+            this.place(label, padding, 0, rowWidth - padding - arrowWidth, height);
+            this.place(this._arrows[i], rowWidth - arrowWidth, 0, arrowWidth, height);
+            MaterialPlate.attach(row, { kind: 'sub', material: 'porcelain' });
+            y += height + rowGap;
+        }
+        return y > 0 ? y - rowGap : 0;
+    }
+
+    private redraw(fit: TodayThreeFit, rowsHeight: number): void {
+        const height = fit.headerHeight + (rowsHeight > 0 ? rowsHeight + fit.padding : 0);
         this.node.getComponent(UITransform)?.setContentSize(fit.width, height);
         const g = this._bg;
         if (!g) return;
@@ -172,6 +192,17 @@ export class TodayThreeTasksCard extends Component {
         label.node.setPosition(x, y, 0);
         label.fontSize = this._fit.font;
         label.lineHeight = this._fit.lineHeight;
+    }
+
+    private makeRowLabel(row: Node, name: string): Label {
+        const node = new Node(name);
+        node.setParent(row);
+        node.addComponent(UITransform).setAnchorPoint(0, 1);
+        const label = node.addComponent(Label);
+        label.overflow = Label.Overflow.SHRINK;
+        label.verticalAlign = Label.VerticalAlign.CENTER;
+        label.color = new Color().fromHEX('#3B2410');
+        return label;
     }
 
     private makeLabel(name: string): Label {

@@ -28,6 +28,10 @@ export interface TodayThreeFit {
     font: number;
     lineHeight: number;
     padding: number;
+    /** 兩列按鈕之間的空隙 */
+    rowGap: number;
+    /** 列右端小箭頭的寬度 */
+    arrowWidth: number;
     /** 寬度放不下「收起／展開」字樣時，整條標題列就是開關 */
     narrow: boolean;
     portrait: boolean;
@@ -35,6 +39,7 @@ export interface TodayThreeFit {
 
 const MIN_TAP_CSS = 44;
 const MIN_FONT_CSS = 12;
+const ROW_GAP_CSS = 4;
 /** 版面檔的原值：任務牆寬與左右邊距、首年目標牌上緣與高 */
 const WALL_WIDTH = 400;
 const WALL_MARGIN = 24;
@@ -44,6 +49,30 @@ const YEAR1_PORTRAIT_BOTTOM = 254 + 122;
 /** 直屏左側圖示欄右緣（20 + 140）再留縫 */
 const PORTRAIT_LEFT_LIMIT = 176;
 const PORTRAIT_RIGHT = 20;
+
+/** 估算換行數：全形字算 1 個字寬、其餘 0.6；英文不拆單字 */
+export function todayThreeTextLines(text: string, width: number, font: number): number {
+    const size = (s: string): number => Array.from(s).reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2e7f ? 1 : 0.6) * font, 0);
+    const units = text.match(/[\u2e80-\uffff]|[^\s\u2e80-\uffff]+\s*|\s+/g) ?? [];
+    let lines = 1;
+    let used = 0;
+    for (const unit of units) {
+        const w = size(unit);
+        if (used > 0 && used + size(unit.trimEnd()) > width) { lines += 1; used = 0; }
+        used += w;
+    }
+    return lines;
+}
+
+/** 列內文字可用寬：列寬扣左內距與箭頭 */
+export function todayThreeTextWidth(fit: TodayThreeFit): number {
+    return fit.width - 3 * fit.padding - fit.arrowWidth;
+}
+
+/** 這一列的高度：至少 rowHeight，窄卡上長字串換行多了就長高，不靠縮字 */
+export function todayThreeRowHeight(fit: TodayThreeFit, text: string): number {
+    return Math.max(fit.rowHeight, todayThreeTextLines(text, todayThreeTextWidth(fit), fit.font) * fit.lineHeight + fit.padding);
+}
 
 export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
     const scale = Math.max(0.01, input.cssScale);
@@ -71,5 +100,7 @@ export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
         const year1 = year1CardFit(null, scale);
         top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
     }
-    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, narrow: width * scale < 190, portrait: input.portrait };
+    const rowGap = Math.ceil(ROW_GAP_CSS / scale);
+    const arrowWidth = font + padding * 2;
+    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, rowGap, arrowWidth, narrow: width * scale < 190, portrait: input.portrait };
 }

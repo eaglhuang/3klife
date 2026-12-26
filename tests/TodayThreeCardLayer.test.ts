@@ -2,11 +2,21 @@
 import { Color, Graphics, Node, UITransform } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { TodayThreeTasksCard } from '../assets/scripts/ui/components/TodayThreeTasksCard';
-import { todayThreeCardFit, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
+import { todayThreeCardFit, todayThreeRowHeight, todayThreeTextLines, todayThreeTextWidth, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
 import { mailboxEntryAnchor, mailboxEntrySize } from '../assets/scripts/ui/core/LobbyOverlayRules';
 import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
 import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import themeData from '../assets/resources/data/hall-map/hall-theme.json';
+import en from '../assets/resources/i18n/en.json';
+import ja from '../assets/resources/i18n/ja.json';
+import zhCN from '../assets/resources/i18n/zh-CN.json';
+import zhTW from '../assets/resources/i18n/zh-TW.json';
+
+const LOCALES = { 'zh-TW': zhTW, 'zh-CN': zhCN, ja, en } as unknown as Record<string, Record<string, string>>;
+
+/** 某語言最壞情況的三列文字（完成標記比未完成長） */
+const rowTexts = (table: Record<string, string>): string[] => ['advance_season', 'dispatch_general', 'view_roster']
+    .map((task) => `${table['todayThree.mark.done']}  ${table[`todayThree.task.${task}`]}`);
 
 const UI_2D = 1 << 25;
 
@@ -72,9 +82,13 @@ function obstacles(input: TodayThreeFitInput): Box[] {
     return list;
 }
 
+/** 四語裡最高的展開高度 */
+const cardHeight = (fit: ReturnType<typeof todayThreeCardFit>): number => fit.headerHeight + 2 * fit.rowGap + fit.padding
+    + Math.max(...Object.values(LOCALES).map((t) => rowTexts(t).reduce((sum, text) => sum + todayThreeRowHeight(fit, text), 0)));
+
 const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean) => void = () => undefined): { hall: Node; host: Node; card: TodayThreeTasksCard } {
+function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean) => void = () => undefined, onItem: (target: string) => void = () => undefined): { hall: Node; host: Node; card: TodayThreeTasksCard } {
     patchStub();
     const hall = new Node('Canvas');
     hall.layer = UI_2D;
@@ -85,10 +99,10 @@ function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean
     card.relayout = card.relayout.bind(card);
     const env = card as unknown as { currentFitInput(): TodayThreeFitInput };
     env.currentFitInput = () => view.input;
-    card.mount((key) => key, { onItem: () => undefined, onToggle });
+    card.mount((key) => key, { onItem, onToggle });
     card.refresh({
         visible: true, collapsed: saved, doneCount: 1, total: 3,
-        items: [0, 1, 2].map((i) => ({ nameKey: `n${i}`, done: i === 0, target: 'season' })),
+        items: [0, 1, 2].map((i) => ({ nameKey: `n${i}`, done: i === 0, target: String(i) })),
     } as unknown as Parameters<TodayThreeTasksCard['refresh']>[0]);
     return { hall, host, card };
 }
@@ -100,18 +114,52 @@ export function createTodayThreeCardLayerSuite(): TestSuite {
         const all: Node[] = [];
         const walk = (n: Node): void => { all.push(n); n.children.forEach(walk); };
         walk(host);
-        assert.equals(7, all.length, 'host、title、toggle、body、三列');
+        assert.equals(13, all.length, 'host、title、toggle、body、三列各帶文字與箭頭');
         for (const n of all) assert.equals(hall.layer, n.layer, n.name);
     });
     for (const v of VIEWS) {
         suite.test(`${v.name}：不蓋主鈕、信箱、任務欄、目標列；不出畫面；按鈕至少 44px、字至少 12px`, () => {
             const fit = todayThreeCardFit(v.input);
-            const box: Box = { name: '小卡', x: fit.left, y: fit.top, w: fit.width, h: fit.headerHeight + 3 * fit.rowHeight + fit.padding };
+            const box: Box = { name: '小卡', x: fit.left, y: fit.top, w: fit.width, h: cardHeight(fit) };
             assert.isTrue(box.x >= 0 && box.y >= 0 && box.x + box.w <= v.input.canvasWidth && box.y + box.h <= v.input.canvasHeight, '出畫面');
             for (const other of obstacles(v.input)) assert.isFalse(overlaps(box, other), `蓋到${other.name}`);
             const css = v.input.cssScale;
             assert.isTrue(fit.rowHeight * css >= 44 && fit.headerHeight * css >= 44, '按鈕太小');
             assert.isTrue(fit.font * css >= 12, '字太小');
+        });
+    }
+    for (const v of VIEWS) {
+        suite.test(`${v.name}：三列高至少 44px 且互不重疊、整列可按、含瀏海與底部橫條仍在安全區內`, () => {
+            TodayThreeTasksCard.openedInLandscape = true;
+            const tapped: number[] = [];
+            const inset = v.portrait ? { top: 47, bottom: 34 } : { top: 0, bottom: 21 };
+            const view = { ...v, input: { ...v.input, safeTop: inset.top / v.input.cssScale } };
+            const { host } = mountCard(view, false, () => undefined, (target) => tapped.push(Number(target)));
+            const fit = todayThreeCardFit(view.input);
+            const rows = [0, 1, 2].map((i) => host.getChildByName('body')!.getChildByName(`row${i}`)!);
+            const sizes = rows.map((r) => r.getComponent(UITransform)!);
+            const tops = rows.map((r) => -(r as unknown as { position: { y: number } }).position.y);
+            rows.forEach((row, i) => {
+                assert.isTrue(sizes[i].height * v.input.cssScale >= 44, `第 ${i + 1} 列太矮`);
+                assert.equals(fit.width - 2 * fit.padding, sizes[i].width, '整列（小卡扣左右留白）');
+                if (i > 0) assert.isTrue(tops[i] >= tops[i - 1] + sizes[i - 1].height, '列與列重疊');
+                (row as unknown as { emit(type: string): void }).emit(Node.EventType.TOUCH_END);
+            });
+            assert.equals('0,1,2', tapped.join(), '每列的點擊掛在列節點本身');
+            assert.isTrue(fit.top + cardHeight(fit) <= v.input.canvasHeight - inset.bottom / v.input.cssScale, '超出底部安全區');
+            assert.isTrue(fit.top >= view.input.safeTop, '超出上方安全區');
+            TodayThreeTasksCard.openedInLandscape = false;
+        });
+        suite.test(`${v.name}：四語的三列文字都不用縮字（列高跟著行數長）`, () => {
+            const fit = todayThreeCardFit(v.input);
+            for (const [locale, table] of Object.entries(LOCALES)) {
+                for (const text of rowTexts(table)) {
+                    const lines = todayThreeTextLines(text, todayThreeTextWidth(fit), fit.font);
+                    assert.isTrue(lines * fit.lineHeight <= todayThreeRowHeight(fit, text), `${locale} 放不下：${text}`);
+                    const longest = Math.max(...text.split(/\s+/).filter((w) => /^[\x21-\x7e]+$/.test(w)).map((w) => w.length), 0);
+                    assert.isTrue(longest * 0.6 * fit.font <= todayThreeTextWidth(fit), `${locale} 有單字比按鈕寬：${text}`);
+                }
+            }
         });
     }
     suite.test('橫拿預設只剩標題列，點了才展開；直拿維持展開；不寫新的存檔欄位', () => {
