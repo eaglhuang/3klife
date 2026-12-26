@@ -17,6 +17,8 @@ export const LOADING_TIP_CATEGORIES: readonly LoadingTipCategory[] = ['system', 
 /** 資料檔路徑（resources 相對路徑，不含副檔名） */
 export const BLOODLINE_MIRROR_LOADING_TIPS_PATH = 'ui-spec/content/bloodline-mirror-loading-tips-v1';
 
+import { visibleFateLines } from '../config/FateLoreVisibility';
+
 export const LOADING_TIP_MIN_COUNT = 1;
 export const LOADING_TIP_MAX_COUNT = 2;
 
@@ -54,10 +56,10 @@ function unit(random: () => number): number {
 export function pickLoadingTips(content: LoadingTipsContent, options: PickLoadingTipsOptions): string[] {
     const weights = options.owned ? content.weights.owned : content.weights.unowned;
     const remaining: Record<LoadingTipCategory, string[]> = {
-        system: [...content.categories.system],
-        history: [...content.categories.history],
-        bloodline: [...content.categories.bloodline],
-        tease: [...content.categories.tease],
+        system: visibleFateLines(content.categories.system),
+        history: visibleFateLines(content.categories.history),
+        bloodline: visibleFateLines(content.categories.bloodline),
+        tease: visibleFateLines(content.categories.tease),
     };
     const picked: string[] = [];
 
