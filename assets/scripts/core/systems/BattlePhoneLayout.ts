@@ -216,6 +216,13 @@ export function phoneUnitInfoRect(layout: BattlePhoneLayout): PhoneRect {
     return rect(spBar.x + spBar.w - 300, tutorial.y, 300, spBar.y - tutorial.y - 6);
 }
 
+/** 捲動區放不下全文時的高度：上方留白＋整數行＋半行，不超過 max；行高不明或連一行半都放不下就用 max */
+export function halfLineViewport(max: number, topPadding: number, lineHeight: number): number {
+    if (!(lineHeight > 0)) return max;
+    const lines = Math.floor((max - topPadding) / lineHeight - 0.5);
+    return lines >= 1 ? Math.round(topPadding + (lines + 0.5) * lineHeight) : max;
+}
+
 /** 戰場上方提示條（戰場提示、尚未部署）的字級與行高，手機 px */
 export const PHONE_NOTICE_FONT = 14;
 export const PHONE_NOTICE_LINE = 18;
