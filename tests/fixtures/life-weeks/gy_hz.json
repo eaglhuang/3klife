@@ -1,0 +1,45 @@
+{
+ "schema": "life-week.v1",
+ "id": "gy_hz",
+ "titleKey": "life.week.zf_zy.title",
+ "cast": {"a": {"generalId": "guan-yu"}, "b": {"generalId": "huang-zhong"}},
+ "requires": {"minAge": 18, "seasons": [1, 2, 3, 4]},
+ "tags": ["alcohol"],
+ "meter": {"start": 2, "min": -1, "max": 5},
+ "fallbackSceneId": "mkt_street",
+ "days": [
+  {
+   "day": 1,
+   "choice": {
+    "options": [
+     {"id": "together", "labelKey": "life.week.common.drink_invite", "icon": "wine", "meter": 1, "genderOf": "b"},
+     {"id": "solo", "labelKey": "life.week.common.train_alone", "icon": "wood", "meter": -1}
+    ]
+   },
+   "variants": [{"sceneId": "mil_arena", "time": "morning", "actors": [{"who": "a", "x": 36}, {"who": "b", "x": 76}]}]
+  }
+ ],
+ "endings": [
+  {
+   "id": "drink",
+   "when": {"kind": "flag", "key": "pick.1.together"},
+   "shortKey": "life.week.zf_zy.end.drink.short",
+   "meterShow": 5,
+   "variants": [
+    {
+     "sceneId": "mkt_tavern",
+     "time": "dusk",
+     "actors": [{"who": "a", "x": 31, "mood": "happy"}, {"who": "b", "x": 69, "mood": "happy"}],
+     "props": [{"icon": "wine", "x": 50, "h": 13, "lift": -6}],
+     "captionKey": "life.week.zf_zy.end.drink"
+    }
+   ]
+  },
+  {
+   "id": "alone",
+   "shortKey": "life.week.zf_zy.end.alone.short",
+   "meterShow": "single",
+   "variants": [{"sceneId": "mil_arena", "time": "dusk", "actors": [{"who": "a", "x": 50, "mood": "glum"}], "captionKey": "life.week.zf_zy.end.alone"}]
+  }
+ ]
+}
