@@ -189,6 +189,10 @@ export function academyWideSessionScreen(
         if (barR.x + barR.w - 6 - (cx + moodW + 4 + knowW + 4) >= 90) {
             line(out, ex.mood.label, SMALL, rectOf(cx, barR.y + 15, moodW, 20), SKIN.ink, 'left');
             cx += moodW + 4;
+        } else {
+            // 只剩表情臉：臉上鋪一塊透明點擊區，點了用提示條寫出心情
+            out.push({ k: 'image', path: '', bright: 1, action: 'mood', ...rectOf(face.x + face.w / 2 - TAP / 2, barR.y, TAP, TAP) });
+            reg('moodTap', rectOf(face.x + face.w / 2 - TAP / 2, barR.y, TAP, TAP));
         }
     }
     const knowR = rectOf(cx, barR.y + 12, knowW, 26);

@@ -54,6 +54,8 @@ export interface AcademySessionPageHost {
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
+    /** 提示條（橫拿心情只剩表情臉時，點臉寫出心情） */
+    toast?: (message: string) => void;
     bringToFront?: (node: Node) => void;
 }
 
@@ -339,6 +341,12 @@ export function openAcademySessionPage(
     }, (action) => {
         // 手機版的空操作（面板底下的擋點擊層）
         if (action === 'noop') return;
+        // 點心情臉：只出提示，不動修業狀態與進行中的動畫
+        if (action === 'mood') {
+            const mood = host.load().extra?.mood;
+            if (mood) host.toast?.(mood.label);
+            return;
+        }
         // 外出結果小視窗開著：只有「？」與關閉有反應，其他按鈕（含季事件面板）等關閉後才輪到
         if (host.load().extra?.outingResult) {
             if (action === 'outinghelp' || action === 'outingresult') { host.onAct(action); page.render(); }

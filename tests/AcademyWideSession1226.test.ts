@@ -4,6 +4,8 @@
  * 含打包版扣掉瀏海安全區後的尺寸（812×375→718×354、892×412→798×391）。
  */
 import { assert, TestSuite } from './TestRunner';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { ResolutionPolicy } from 'cc';
 import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
 import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../assets/scripts/core/systems/ToastPlacement';
@@ -62,17 +64,20 @@ function open(ex: AcademySessionExtra) {
     let draw!: (size: object) => Screen;
     let press!: (action: string) => void;
     const acts: string[] = [];
+    const toasts: string[] = [];
     let left = 0;
     const node = { isValid: true, on: () => undefined, destroy: () => undefined, getChildByName: () => null, addChild: () => undefined };
     openAcademySessionPage({} as never, {
         load: () => ({ seasonNo: 2, currentWeek: 1, mentorName: '水鏡先生', dialogue: '胸口熱烘烘的，手腳也輕得像要飛起來，主公，讓我先從槍法開始吧。', canTrain: true, canRest: true, extra: ex }),
-        lookup: () => undefined, onAct: (a) => { acts.push(a); }, onLeave: () => { left++; },
-    }, true, ((_p: unknown, _n: string, d: typeof draw, on: typeof press) => {
+        lookup: () => undefined, onAct: (a: string) => { acts.push(a); }, onLeave: () => { left++; },
+        toast: (m: string) => { toasts.push(m); },
+    } as never, true, ((_p: unknown, _n: string, d: typeof draw, on: typeof press) => {
         draw = d; press = on;
         return { node, show: () => undefined, render: () => undefined, hide: () => undefined };
     }) as never);
     return {
         acts,
+        toasts,
         left: () => left,
         press: (action: string) => press(action),
         screen: (width: number, height: number, insets = NO_INSET): Screen => draw({ width, height, insets, portrait: height > width }),
@@ -238,6 +243,39 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         // 直拿頁會改全域快訊位置，還原免得影響同一程序裡後面的測試
         setAcademyMobileToastTopRatio(ACADEMY_MOBILE_PORTRAIT_TOP_RATIO);
         setAcademyMobileToastOn(false);
+    });
+
+    suite.test('心情只剩表情臉時：臉上有 ≥44 的點擊區，點了用提示條寫出心情；字寫得下就不放點擊區', () => {
+        // 三字名會把精力條擠窄，心情字收掉只留臉
+        const base = extra(0);
+        const page = open({ ...base, mobile: { ...base.mobile!, studentName: '夏侯淵' } });
+        const c = canvas(812, 375);
+        const u = 1 / c.css;
+        const tight = page.screen(c.width, c.height, { left: NOTCH.left * u, right: NOTCH.right * u, top: 0, bottom: NOTCH.bottom * u });
+        assert.isFalse(tight.items.some((i) => i.k === 'text' && i.text === '良好'), '窄畫布只剩臉');
+        const taps = tight.items.filter((i): i is UxImage => i.k === 'image' && i.action === 'mood');
+        assert.equals(1, taps.length, '臉上要有點擊區');
+        const k = tight.frame.scale * c.css;
+        assert.isTrue(taps[0].w * k >= 44 && taps[0].h * k >= 44, `點擊區 ${taps[0].w * k}×${taps[0].h * k}`);
+        const face = tight.items.find((i) => i.k === 'dot' && i.w === 24 && i.h === 24)!;
+        assert.isTrue(taps[0].x <= face.x && taps[0].x + taps[0].w >= face.x + face.w, '點擊區蓋住臉');
+        for (const b of buttons(tight)) {
+            const t = taps[0];
+            assert.isFalse(t.x < b.x + b.w - 0.5 && b.x < t.x + t.w - 0.5 && t.y < b.y + b.h - 0.5 && b.y < t.y + t.h - 0.5, `點擊區疊到 ${b.name}`);
+        }
+        page.press('mood');
+        assert.equals('良好', page.toasts.join(','));
+        assert.equals('', page.acts.join(','), '看心情不是修業動作');
+
+        const roomy = page.screen(canvas(718, 354).width, canvas(718, 354).height);
+        assert.isTrue(roomy.items.some((i) => i.k === 'text' && i.text === '良好'), '寬畫布寫得下');
+        assert.isFalse(actions(roomy).includes('mood'));
+        // 選單開著時底下點不到
+        page.press('menu');
+        assert.isFalse(actions(page.screen(c.width, c.height, { left: NOTCH.left * u, right: NOTCH.right * u, top: 0, bottom: NOTCH.bottom * u })).includes('mood'));
+        // 正式大廳有接提示條
+        const lobby = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(/toast: \(message\) => \{ services\(\)\.event\.emit\('SHOW_TOAST', \{ message,/.test(lobby), 'LobbyScene 沒接 toast');
     });
 
     suite.test('上課演出橫拿：人物在左、成果卡與按鈕在右，課名卡下不重疊、不出界；直拿數值不變', () => {
