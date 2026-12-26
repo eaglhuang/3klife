@@ -262,6 +262,7 @@ import { AcademyRivalPage } from '../coreux/AcademyRivalPage';
 import { AcademyFestivalPage } from '../coreux/AcademyFestivalPage';
 import { AcademyEventPage } from '../coreux/AcademyEventPage';
 import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
+import { AcademyResonanceReward } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
 import { OutingFlow } from '../outing/OutingFlow';
@@ -665,6 +666,7 @@ export class LobbyScene extends Component {
     private readonly _academyReplacePage = new AcademyReplacePage();
     private readonly _academyReviewPage = new AcademyProgressReviewPage();
     private readonly _academyFestivalReward = new AcademyFestivalReward();
+    private readonly _academyResonance = new AcademyResonanceReward();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
@@ -2491,7 +2493,7 @@ export class LobbyScene extends Component {
             isActive: () => session.isAcademyActive,
             isGovernor: (childId) => session.governanceAssignments.some((a) => a.generalUid === childId),
             onChanged: () => { this._refreshCityHub(); },
-            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
+            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyResonance.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
             eventPage: {
                 // 校內／季事件專用頁開著時，「阿米：…」等提示條先收著排隊（不蓋人物臉），頁面收掉後依序補播，內容不丟
                 render: (view, onAction) => {
@@ -2503,6 +2505,14 @@ export class LobbyScene extends Component {
                     this._holdBanners('academyEventPage', false);
                     this._academyEventPage.hide();
                 },
+            },
+            // 重大共鳴：共用領獎畫面（只呈現）
+            resonancePage: {
+                show: (input) => this._academyResonance.show(this.node, input, {
+                    tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+                    onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
+                }),
+                close: () => { this._academyResonance.close(); },
             },
             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {

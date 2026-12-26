@@ -117,6 +117,7 @@ import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestival
 import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
 import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
 import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
+import type { AcademyResonanceInput } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
 import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
 import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
@@ -320,6 +321,11 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
+    /** 重大共鳴用共用領獎畫面：回 null＝顯示不了（退回打斷彈窗）；resolve true＝玩家收起，false＝被系統關掉 */
+    resonancePage?: {
+        show(input: AcademyResonanceInput): Promise<boolean> | null;
+        close(): void;
+    };
     /** 風華祭排名賽頁：第 31 回合按確認時演，看完才發獎；回 null＝顯示不了（保留，之後補演），false＝中途收掉 */
     festival?: {
         show(input: AcademyFestivalPageInput): Promise<boolean> | null;
@@ -403,6 +409,19 @@ export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thank
 /** 勁敵比分：PROG-2-12700 搬進純規則（AcademyRival），這裡保留轉出口給既有呼叫端 */
 export { rivalResultOf };
 
+/** 共鳴畫面的內容：有亮彩圈的名師用他的加成；否則用本回合課程加成，再沒有就用實際增加量 */
+export function academyResonanceInput(snap: Readonly<AcademyStateSnapshot>, portraitKey?: string): AcademyResonanceInput {
+    const mentor = snap.lastTrainMentorEffect ?? null;
+    const fx = snap.lastTrainFx ?? null;
+    const extra = mentor?.resonance ? mentor.bonusPct - 100 : fx?.bonusPct ?? 0;
+    return {
+        studentArtId: portraitKey?.trim() || snap.childId,
+        mentorId: mentor?.generalId ?? fx?.mentorIds[0] ?? null,
+        amount: extra > 0 ? extra : fx?.gain ?? 0,
+        percent: extra > 0,
+    };
+}
+
 /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
 function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
     const glow = resolveMentorResonanceGlow(next.lastTrainMentorEffect);
@@ -483,6 +502,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _soonPicked: number | null = null;
     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
     private _interruptHost: H | null = null;
+    private _resonanceKey: string | null = null;
+    private _resonanceFailed = false;
     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
     private _interruptPick: string | null = null;
     /** PROG-2-12595：季事件彈窗／期中畫面宿主（沒掛就為 null） */
@@ -697,6 +718,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._sessionOpen = false;
         this._outingResult = null;
         this._deps.onSessionClosed?.();
+        this._closeResonance();
         this._resetPrayer();
         this._line = '';
         this._ledgerOpen = false;
@@ -1475,6 +1497,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             if (this._interruptHost) this._interruptHost.node.active = false;
             return;
         }
+        if (this._mode === 'interrupt' && snap?.pendingInterrupt === 'RESONANCE' && this._presentResonance(snap)) {
+            if (this._interruptHost) this._interruptHost.node.active = false;
+            return;
+        }
         const host = this._interruptHost;
         if (!host) return;
         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
@@ -1498,6 +1524,40 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._deps.bringToFront(host);
         // 換特質窗開著時打斷彈窗若重畫，換特質窗仍要蓋在上面
         if (this._replace && this._replaceHost?.node.active) this._raiseReplace();
+    }
+
+    /** 開共鳴畫面；收起後照原流程送出「見證」。已經開著回 true，開不了回 false */
+    private _presentResonance(snap: Readonly<AcademyStateSnapshot>): boolean {
+        const page = this._deps.resonancePage;
+        if (!page || this._resonanceFailed) return false;
+        const key = `${snap.childId}:${snap.currentTurn}`;
+        if (this._resonanceKey === key) return true;
+        const shown = page.show(academyResonanceInput(snap, this._deps.roster().find((g) => g.id === snap.childId)?.portraitKey));
+        if (!shown) return false;
+        this._resonanceKey = key;
+        void shown.then(async (dismissed) => {
+            if (this._resonanceKey !== key) return;
+            if (dismissed) await this.confirmInterrupt();
+            this._resonanceKey = null;
+            // 送出沒成功：改用原本的打斷彈窗，玩家一定按得到「見證」
+            if (dismissed && this._snapshot()?.pendingInterrupt === 'RESONANCE') {
+                this._resonanceFailed = true;
+                this._refreshInterrupt();
+            }
+        }).catch((error) => {
+            console.error('[AcademyFlow] 共鳴畫面失敗', error);
+            this._resonanceKey = null;
+            this._resonanceFailed = true;
+            this._refreshInterrupt();
+        });
+        return true;
+    }
+
+    private _closeResonance(): void {
+        this._resonanceFailed = false;
+        if (this._resonanceKey === null) return;
+        this._resonanceKey = null;
+        this._deps.resonancePage?.close();
     }
 
     /**
