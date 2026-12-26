@@ -241,7 +241,7 @@ import type { ShopTier } from '../LifeShopGameLogic';
 import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
 import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
-import { venueListButtonRect } from '../LifeVenueSpotLayout';
+import { venueListButtonRect, venueListSheet } from '../LifeVenueSpotLayout';
 import { LIFE_VENUE_HOTSPOT_ZH } from './LifeVenueHotspotZh';
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import { figureStoryPlan } from './LifeFigureStoryPlan';
@@ -4169,13 +4169,36 @@ export class LifeProtoScene extends Component {
 
     private openSpotList(): void {
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
-        const buttons: { label: string; onTap?: () => void }[] = this.spotListRest.map((sp) => ({ label: this.t(sp.labelKey), onTap: () => this.openSpot(sp) }));
-        buttons.push({ label: this.t('life.street_shop.close') });
-        this.openInfoPanel(SHOP_PANEL, {
-            title: this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']),
-            body: this.t(`life.scene.${this.practiceSceneId}`),
-            buttons,
-        });
+        const w = this.w;
+        const h = this.h;
+        const L = venueListSheet(w, h, this.spotListRest.length);
+        const font = Math.round(18 * unitOf(w, h));
+        const panel = newUiNode(SHOP_PANEL, this.node);
+        const close = (): void => { if (panel.isValid) panel.destroy(); };
+        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 120));
+        placeBox(scrim, -w / 2, -h / 2, w, h);
+        onTapButton(scrim, close);
+        const card = makeBox(panel, 'Card', new Color(244, 238, 228, 235));
+        placeBox(card, L.panel.x, L.panel.y, L.panel.w, L.panel.h);
+        onTapButton(card, () => undefined);
+        const text = (parent: Node, r: FindRect, value: string, color: Color): void => {
+            const lb = makeLabel(parent, 'Text', font, color);
+            fitLabel(lb, r.w, r.h, 6);
+            lb.string = value;
+        };
+        text(card, L.title, this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']), new Color(18, 34, 60, 255));
+        // 標題放在底板上緣（文字是底板的子節點，跟著底板的字色）
+        card.getChildByName('Text')!.setPosition(L.title.x - L.panel.x, L.title.y - L.panel.y, 0);
+        MaterialPlate.attach(card, { material: 'porcelain', kind: 'info' });
+        const button = (name: string, r: FindRect, value: string, kind: 'main' | 'sub', onTap: () => void): void => {
+            const box = makeBox(panel, name, new Color(70, 110, 170, 235));
+            placeBox(box, r.x, r.y, r.w, r.h);
+            text(box, r, value, new Color(255, 255, 255, 255));
+            onTapButton(box, () => { close(); onTap(); });
+            MaterialPlate.attach(box, { material: 'porcelain', kind });
+        };
+        this.spotListRest.forEach((sp, i) => button('Btn' + i, L.items[i], this.t(sp.labelKey), 'sub', () => this.openSpot(sp)));
+        button('Close', L.close, this.t('life.street_shop.close'), 'main', () => undefined);
     }
 
     private hideSpotList(): void {
@@ -4212,10 +4235,10 @@ export class LifeProtoScene extends Component {
      * 鈕的矩形用「不讓位」的預設位置算，避免與找人鈕、信封互相讓來讓去。
      */
     private keepSpotsPortrait(): void {
-        const rects = this.venueFigures?.hitRects() ?? [];
         const find = layoutFindButton(this.w, this.h);
         const bar = this.streetEncounter?.barRect() ?? null;
-        const buttons = [...this.practiceSpotObstacles(), find, layoutMailEnvelope(this.w, this.h, find, bar ? [bar] : [])];
+        const mail = layoutMailEnvelope(this.w, this.h, find, bar ? [bar] : []);
+        const buttons = [...this.practiceSpotObstacles(), find, mail];
         const unshown = this.opts.visit ? this.actors.filter((a) => a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id)).length : 0;
         if (unshown > 0) {
             const lay = rosterRailLayout(unshown, this.avatarRailView(true));
@@ -4223,14 +4246,12 @@ export class LifeProtoScene extends Component {
         }
         const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId);
         for (const ps of spots) ps.node.active = false;
-        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, rects, buttons]);
+        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons]);
         if (key === this.spotKey) return;
         this.spotKey = key;
         this.spotListRest = spots.map((p) => p.spot);
         const u = unitOf(this.w, this.h);
-        // 頭上還有動作圖示與泡泡：人的範圍往上多留三成
-        const people = rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h * 1.3 }));
-        this.placeSpotListButton(spots.length > 0 ? venueListButtonRect(this.w, this.h, buttons, people, 68 * u, 6 * u) : null);
+        this.placeSpotListButton(spots.length > 0 ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u) : null);
     }
 
     /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */
