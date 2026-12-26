@@ -1,0 +1,107 @@
+From 63cfffe12d31aa9159295bba855046d8a5dbe06a Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:32:54 +0000
+Subject: [PATCH] =?UTF-8?q?fix(gacha):=20=E6=95=99=E5=AE=98=E6=B1=A0?=
+ =?UTF-8?q?=E6=A9=9F=E7=8E=87=E8=A1=A8=E7=9A=84=E5=85=8C=E6=8F=9B=E6=8A=BD?=
+ =?UTF-8?q?=E6=95=B8=E8=AE=80=E7=8D=8E=E6=B1=A0=E8=A8=AD=E5=AE=9A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/gacha/GachaRateTable.ts   | 7 ++++---
+ assets/scripts/ui/scenes/LobbyScene.ts        | 4 +++-
+ i18n-requests/1228-a-rate-exchange-every.json | 6 ++++++
+ tests/SupportPoolRoll.test.ts                 | 8 +++++++-
+ 4 files changed, 20 insertions(+), 5 deletions(-)
+ create mode 100644 i18n-requests/1228-a-rate-exchange-every.json
+
+diff --git a/assets/scripts/core/gacha/GachaRateTable.ts b/assets/scripts/core/gacha/GachaRateTable.ts
+index 414415e28..18a99e93f 100644
+--- a/assets/scripts/core/gacha/GachaRateTable.ts
++++ b/assets/scripts/core/gacha/GachaRateTable.ts
+@@ -30,7 +30,7 @@ export const RATE_EXTRA_ZH_TEXT: Readonly<Record<string, string>> = {
+     'gacha.support.rates.combined.title': '含保底機率',
+     'gacha.support.rates.combined': 'SSR 含保底約 {0}%',
+     'gacha.support.rates.exchange.title': '累計兌換',
+-    'gacha.support.rates.exchange.open': '每累計 200 抽可換一張自選 SSR，可重複',
++    'gacha.support.rates.exchange.every': '每累計 {0} 抽可換一張自選 SSR，可重複',
+     'gacha.support.rates.oldpulls.title': '舊抽數',
+     'gacha.support.rates.oldpulls': '只計入早期紀錄的抽數；之後到本次改版前的不計',
+ };
+@@ -47,7 +47,7 @@ function extraText(lookup: RateTextLookup | undefined, key: string, ...args: str
+ export const RATE_ROW_CARDS = 4;
+ 
+ /** 完整機率表：每個稀有度的 UP 與一般各自成列（一列最多 RATE_ROW_CARDS 張，逐張機率），再加保底與版本列 */
+-export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string, lookup?: RateTextLookup): GachaRateRow[] {
++export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string, lookup?: RateTextLookup, exchangeEvery?: number): GachaRateRow[] {
+     const rows: GachaRateRow[] = [];
+     const rank = (t: string): number => { const i = TIER_ORDER.indexOf(t); return i < 0 ? TIER_ORDER.length : i; };
+     const ordered = [...view.tiers].sort((a, b) => rank(a.tier) - rank(b.tier));
+@@ -76,7 +76,8 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
+         const t = (key: string, ...args: string[]): string => extraText(lookup, key, ...args);
+         const combined = (longRunTierRates(view).SSR ?? 0) * 100;
+         rows.push({ title: t('gacha.support.rates.combined.title'), detail: t('gacha.support.rates.combined', combined.toFixed(2)) });
+-        rows.push({ title: t('gacha.support.rates.exchange.title'), detail: t('gacha.support.rates.exchange.open') });
++        // 兌換抽數由呼叫端讀獎池的累計設定傳入；本池沒有兌換就不寫
++        if (exchangeEvery) rows.push({ title: t('gacha.support.rates.exchange.title'), detail: t('gacha.support.rates.exchange.every', String(exchangeEvery)) });
+         rows.push({ title: t('gacha.support.rates.oldpulls.title'), detail: t('gacha.support.rates.oldpulls') });
+     }
+     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4088d0b90..6a16f3d0e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -10857,7 +10857,9 @@ export class LobbyScene extends Component {
+         const rows = buildPoolDetailRows(dto, wallet);
+         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
+         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
+-        if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args)));
++        const tally = view ? await services().api.query<{ tallies?: Array<{ creditEvery: number }> }>('reward.pity', { poolId: pool.poolId }) : null;
++        const every = tally && tally.ok === true ? tally.result.tallies?.[0]?.creditEvery : undefined;
++        if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args), every));
+         showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
+     }
+ 
+diff --git a/i18n-requests/1228-a-rate-exchange-every.json b/i18n-requests/1228-a-rate-exchange-every.json
+new file mode 100644
+index 000000000..d15436ae0
+--- /dev/null
++++ b/i18n-requests/1228-a-rate-exchange-every.json
+@@ -0,0 +1,6 @@
++{
++  "task": "1228-a-rate-exchange-every",
++  "requests": [
++    { "key": "gacha.support.rates.exchange.every", "zhTW": "每累計 {0} 抽可換一張自選 SSR，可重複", "screen": "gacha", "maxWidth": 24, "note": "{0} 讀獎池設定；取代 gacha.support.rates.exchange 與 exchange.open（兩鍵可刪）" }
++  ]
++}
+diff --git a/tests/SupportPoolRoll.test.ts b/tests/SupportPoolRoll.test.ts
+index 451819367..8de77d3bd 100644
+--- a/tests/SupportPoolRoll.test.ts
++++ b/tests/SupportPoolRoll.test.ts
+@@ -263,7 +263,7 @@ export function createSupportPoolRollSuite(): TestSuite {
+         const view = await port.disclosure(LEGACY);
+         assert.isTrue(!!view && view.public);
+         const nameOf = (nameKey: string | null, id: string): string => cards.cards.find((c) => c.nameKey === nameKey)?.name ?? id;
+-        const rows = buildRateTableRows(view!, nameOf);
++        const rows = buildRateTableRows(view!, nameOf, undefined, tallyViewsOf(support, {})[0].creditEvery);
+         const detailOf = (prefix: string): string => rows.filter((r) => r.title.startsWith(prefix)).map((r) => r.detail).join('　');
+         assert.isTrue(rows.some((r) => r.title === 'SSR 共 5%　UP（1 張）'));
+         assert.isTrue(detailOf('SSR 共').includes('華佗 2.5%') && detailOf('SSR 共').includes('司馬徽 0.417%'));
+@@ -280,6 +280,12 @@ export function createSupportPoolRollSuite(): TestSuite {
+         assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
+         assert.equals('每累計 200 抽可換一張自選 SSR，可重複', rowOf('累計兌換'));
+         assert.contains(rowOf('舊抽數'), '本次改版前的不計');
++        const every = tallyViewsOf(support, {})[0].creditEvery;
++        assert.equals(200, every);
++        const of = (n?: number) => buildRateTableRows(view!, nameOf, undefined, n).find((r) => r.title === '累計兌換');
++        assert.equals('每累計 200 抽可換一張自選 SSR，可重複', of(every)!.detail);
++        assert.equals('每累計 120 抽可換一張自選 SSR，可重複', of(120)!.detail, '抽數讀傳入的設定');
++        assert.isTrue(of() === undefined, '沒有兌換就不寫');
+         const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
+         assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
+         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
+-- 
+2.43.0
+
