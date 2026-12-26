@@ -1,0 +1,382 @@
+diff --git a/assets/scripts/ui/components/LordInteractionHost.ts b/assets/scripts/ui/components/LordInteractionHost.ts
+index baeacef549..3ba623f157 100644
+--- a/assets/scripts/ui/components/LordInteractionHost.ts
++++ b/assets/scripts/ui/components/LordInteractionHost.ts
+@@ -6,12 +6,15 @@ import type { FactionStatTable, FloatLine, InteractionView, LordProfile, PlayerD
+ import { LordInteractionFlow, type LordInteractionViewPort } from '../core/LordInteractionFlow';
+ import { hasBlockingPopup, LordInteractionGate } from '../core/LordInteractionGate';
+ import { LordVisitPending } from '../core/LordVisitPending';
++import { dropChosenLordEvent, dropSupersededLordReports, toPendingLordReport, type PendingLordReport } from '../core/LordVisitStore';
+ import { LordInteractionPanel, mountLordInteractionPanelRuntime } from './LordInteractionPanel';
+ 
+ const { ccclass, property } = _decorator;
+ 
+ /** 宿主綁定：由場景提供台詞服務、玩家資源套用、名稱與個性查詢。 */
+ export interface LordInteractionHostBinding {
++    /** 還沒抉擇的來訪放哪裡（畫面元件外面，重建不丟） */
++    pendingStore?: () => PendingLordReport[];
+     lines: LordLineService;
+     table: FactionStatTable;
+     nameOf: (factionId: string) => string;
+@@ -49,7 +52,7 @@ export class LordInteractionHost extends Component {
+     private _bound = false;
+     private _gate: LordInteractionGate | null = null;
+     /** 還沒顯示的季報：收到先存起來，輪到佇列的 lord-visit 才交給流程（PROG-2-11845） */
+-    private _visits: LordVisitPending<SeasonWorldReport> | null = null;
++    private _visits: LordVisitPending<PendingLordReport> | null = null;
+ 
+     /** 綁定並開始監聽季報。只會生效一次，重複呼叫忽略。沒有編輯器接的面板時改用程式建立。 */
+     public bind(binding: LordInteractionHostBinding): void {
+@@ -83,7 +86,10 @@ export class LordInteractionHost extends Component {
+                 this._visits?.settle();
+             },
+         };
++        const own: PendingLordReport[] = [];
++        const store = binding.pendingStore ?? (() => own);
+         this._flow = new LordInteractionFlow({
++            onChosen: (eventId) => { dropChosenLordEvent(store(), eventId); },
+             table: binding.table,
+             nameOf: binding.nameOf,
+             profileOf: binding.profileOf,
+@@ -95,7 +101,8 @@ export class LordInteractionHost extends Component {
+             view: port,
+             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
+         });
+-        this._visits = new LordVisitPending<SeasonWorldReport>({
++        this._visits = new LordVisitPending<PendingLordReport>({
++            store,
+             isFirstYear: () => binding.isFirstYearTutorial?.() ?? false,
+             isBlocked,
+             canPresent: () => this._flow !== null && this.panel !== null,
+@@ -110,7 +117,9 @@ export class LordInteractionHost extends Component {
+             },
+         });
+         this._unsubscribe = services().event.on(EVENT_WORLD_SEASON_REPORT, (report: SeasonWorldReport) => {
+-            this._visits?.push(report);
++            const pending = toPendingLordReport(report);
++            dropSupersededLordReports(store(), report.season);
++            if (pending) this._visits?.push(pending);
+         });
+         // 宿主常駐啟用：flow 的延遲排程與 update() 都掛在這裡，不會因面板收起被暫停
+         this.node.active = true;
+diff --git a/assets/scripts/ui/core/LordInteractionFlow.ts b/assets/scripts/ui/core/LordInteractionFlow.ts
+index 03887aa7a6..061f137fe1 100644
+--- a/assets/scripts/ui/core/LordInteractionFlow.ts
++++ b/assets/scripts/ui/core/LordInteractionFlow.ts
+@@ -85,6 +85,8 @@ export interface LordInteractionFlowDeps {
+     /** 宣戰的「請盟友」：與玩家關係最好、且不是宣戰方（excludeNationId）的國家 id；沒有回 null。 */
+     bestAllyOf?: (excludeNationId: string) => string | null;
+     view: LordInteractionViewPort;
++    /** 玩家選完一件（效果已套用） */
++    onChosen?: (eventId: string) => void;
+     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
+     schedule: (fn: () => void, seconds: number) => void;
+ }
+@@ -127,10 +129,12 @@ export class LordInteractionFlow {
+ 
+     /** 玩家點了某個選項。 */
+     public choose(choiceId: string): boolean {
++        const chosen = this.controller.current;
+         const result = this.controller.choose(choiceId);
+         if (!result) return false;
+         this.deps.applyPlayerDelta(result.playerDelta);
+         for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
++        if (chosen) this.deps.onChosen?.(chosen.id);
+         this.deps.view.showReaction(result.reaction);
+         this.deps.view.showFloatLines(result.lines);
+         this.deps.schedule(() => {
+diff --git a/assets/scripts/ui/core/LordVisitPending.ts b/assets/scripts/ui/core/LordVisitPending.ts
+index 5ad8ffb2c5..accde73392 100644
+--- a/assets/scripts/ui/core/LordVisitPending.ts
++++ b/assets/scripts/ui/core/LordVisitPending.ts
+@@ -1,16 +1,17 @@
+ // 諸侯來訪「先存起來、輪到才顯示」的純邏輯（不碰 cc，可單元測試）；PROG-2-11877（review17 高 1、2、中 4、低 6）
+ // 規則：
+-// - 報告先存起來；新手首年期間收到的報告直接丟棄（過期的宣戰／選項等進第 2 年再倒出來沒意義）。
+-// - 存量有上限，超過時丟掉最舊的。
++// - 報告先存起來、不設上限；新手首年期間收到的也留著，第 2 年起才顯示（選擇不可消失）。
++// - 存放處可由外面給（LordVisitStore），畫面元件重建也還在；顯示過的留在裡面，選完由宿主逐件刪。
+ // - showPending 重入時共用同一個 Promise，不覆蓋前一個等待者。
+ // - 面板被別的彈窗擋住、沒有面板可顯示、或沒有事件牽涉玩家時，立刻 resolve，報告留到下一輪（被擋時放回去）。
+ // - 等玩家處理的期間有安全逾時，逾時就 resolve，不讓換季佇列卡死。
+ 
+-export const LORD_VISIT_MAX_PENDING = 4;
+ export const LORD_VISIT_WAIT_TIMEOUT_SECONDS = 180;
+ 
+ export interface LordVisitPendingDeps<R> {
+-    /** 新手首年（期間收到的報告丟棄、hasPending 視為沒有） */
++    /** 存放處；每次用到才取（讀檔前後可能是不同的局）。沒給就自己存 */
++    readonly store?: () => R[];
++    /** 新手首年（期間只存不顯示，hasPending 視為沒有） */
+     readonly isFirstYear: () => boolean;
+     /** 面板現在被其他彈窗擋住 */
+     readonly isBlocked: () => boolean;
+@@ -23,18 +24,21 @@ export interface LordVisitPendingDeps<R> {
+ }
+ 
+ export class LordVisitPending<R> {
+-    private _reports: R[] = [];
++    private readonly _own: R[] = [];
++    /** 這個宿主已經交給流程的；重建後的宿主是空的，沒選完的會再交一次 */
++    private readonly _presented = new Set<R>();
+     private _waiting: Promise<void> | null = null;
+     private _resolve: (() => void) | null = null;
+     private _cancelTimer: (() => void) | null = null;
+ 
+     constructor(private readonly _deps: LordVisitPendingDeps<R>) {}
+ 
+-    /** 收到季報：首年丟棄；否則存起來，超過上限丟最舊的 */
++    private get _reports(): R[] {
++        return this._deps.store?.() ?? this._own;
++    }
++
+     public push(report: R): void {
+-        if (this._deps.isFirstYear()) return;
+         this._reports.push(report);
+-        while (this._reports.length > LORD_VISIT_MAX_PENDING) this._reports.shift();
+     }
+ 
+     public get count(): number {
+@@ -43,7 +47,7 @@ export class LordVisitPending<R> {
+ 
+     /** 是否有還沒顯示的報告（首年視為沒有） */
+     public hasPending(): boolean {
+-        return !this._deps.isFirstYear() && this._reports.length > 0;
++        return !this._deps.isFirstYear() && this._reports.some((report) => !this._presented.has(report));
+     }
+ 
+     /** 是否正在等玩家處理 */
+@@ -56,12 +60,15 @@ export class LordVisitPending<R> {
+         if (!this._deps.canPresent() || !this.hasPending()) return Promise.resolve();
+         // 被別的彈窗擋住：立刻結束這一步，報告留著下一輪再顯示
+         if (this._deps.isBlocked()) return Promise.resolve();
+-        const reports = this._reports;
+-        this._reports = [];
++        const reports = this._reports.filter((report) => !this._presented.has(report));
++        for (const report of reports) this._presented.add(report);
+         const promise = new Promise<void>((resolve) => { this._resolve = resolve; });
+         this._waiting = promise;
+         const added = this._deps.present(reports);
+         if (added === 0) {
++            // 沒有一件牽涉玩家：沒有要選的，不用留
++            const store = this._reports;
++            for (const report of reports) { const at = store.indexOf(report); if (at >= 0) store.splice(at, 1); }
+             this.settle();
+             return promise;
+         }
+diff --git a/assets/scripts/ui/core/LordVisitStore.ts b/assets/scripts/ui/core/LordVisitStore.ts
+new file mode 100644
+index 0000000000..f0c54c848c
+--- /dev/null
++++ b/assets/scripts/ui/core/LordVisitStore.ts
+@@ -0,0 +1,40 @@
++/**
++ * LordVisitStore — 還沒抉擇的諸侯來訪，放在模組層：轉向、進出戰場、大廳重建都不丟。
++ * 以家族識別分開，開新局不會串到上一局。不進存檔，所以關掉遊戲仍會丟。
++ */
++import type { SeasonWorldReport, WorldStageEvent } from '../../core/systems/WorldStageTypes';
++
++export interface PendingLordReport {
++    readonly season: number;
++    readonly events: WorldStageEvent[];
++}
++
++const byGame = new Map<string, PendingLordReport[]>();
++
++export function lordVisitStoreOf(gameId: string): PendingLordReport[] {
++    let store = byGame.get(gameId);
++    if (!store) byGame.set(gameId, store = []);
++    return store;
++}
++
++/** 只留牽涉玩家的事件（另存一份，之後會逐件刪）；一件都沒有回 null */
++export function toPendingLordReport(report: SeasonWorldReport): PendingLordReport | null {
++    const events = report.events.filter((event) => event.involvesPlayer);
++    return events.length > 0 ? { season: report.season, events } : null;
++}
++
++/** 同一局退回舊進度再重推時，這一季與之後的舊待抉擇作廢，免得同一件事套兩次效果 */
++export function dropSupersededLordReports(store: PendingLordReport[], season: number): void {
++    for (let i = store.length - 1; i >= 0; i--) if (store[i].season >= season) store.splice(i, 1);
++}
++
++/** 選完一件刪一件；整份都選完就拿掉 */
++export function dropChosenLordEvent(store: PendingLordReport[], eventId: string): void {
++    for (let i = 0; i < store.length; i++) {
++        const at = store[i].events.findIndex((event) => event.id === eventId);
++        if (at < 0) continue;
++        store[i].events.splice(at, 1);
++        if (store[i].events.length === 0) store.splice(i, 1);
++        return;
++    }
++}
+diff --git a/assets/scripts/ui/core/LordVisitStore.ts.meta b/assets/scripts/ui/core/LordVisitStore.ts.meta
+new file mode 100644
+index 0000000000..d6a06946f2
+--- /dev/null
++++ b/assets/scripts/ui/core/LordVisitStore.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "a0d55ed7-7dbc-4e0b-a276-b9e25d532e7a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f3820e9643..5b84b9d26d 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -465,6 +465,7 @@ import { effectiveLayerChildren, isPopupCovered, planEntryAboveBase, planPopupsA
+ import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
+ import { LobbyScreenRetention } from './LobbyScreenRetention';
+ import { LordInteractionHost } from '../components/LordInteractionHost';
++import { lordVisitStoreOf } from '../core/LordVisitStore';
+ import { LordLineService } from '../../core/dialogue/LordLineService';
+ import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
+ import { lordProfileOf } from '../core/LordPersonality';
+@@ -4011,6 +4012,7 @@ export class LobbyScene extends Component {
+                 }
+                 return best?.id ?? null;
+             },
++            pendingStore: () => lordVisitStoreOf(services().session.clanUuid),
+             // PROG-2-11844：季報開著、或新手首年期間，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
+             isManagedPopupOpen: () => services().ui.isOpen(UIID.SeasonReport),
+             isFirstYearTutorial: () => isLobbyFirstYearTutorial(services().session),
+diff --git a/tests/LordInteractionFlow.test.ts b/tests/LordInteractionFlow.test.ts
+index 31f15458ca..c57635783c 100644
+--- a/tests/LordInteractionFlow.test.ts
++++ b/tests/LordInteractionFlow.test.ts
+@@ -72,6 +72,7 @@ function harness() {
+     const reactions: (string | null)[] = [];
+     const floats: number[] = [];
+     let hidden = 0;
++    const chosen: string[] = [];
+     const deltas: Record<string, number>[] = [];
+     const nationCalls: { factionId: string; stat: string; delta: number }[] = [];
+     const scheduled: (() => void)[] = [];
+@@ -92,13 +93,14 @@ function harness() {
+         applyNationDelta: (factionId, stat, delta) => { nationCalls.push({ factionId, stat, delta }); },
+         view: port,
+         schedule: (fn) => { scheduled.push(fn); },
++        onChosen: (id) => { chosen.push(id); },
+     });
+     const runScheduled = (): void => {
+         const fn = scheduled.shift();
+         if (fn) fn();
+     };
+     return {
+-        flow, views, reactions, floats, deltas, nationCalls, scheduled, runScheduled,
++        flow, chosen, views, reactions, floats, deltas, nationCalls, scheduled, runScheduled,
+         hiddenCount: () => hidden,
+         choose: (id: string) => { if (onChoose) onChoose(id); },
+     };
+@@ -177,6 +179,16 @@ export function createLordInteractionFlowSuite(): TestSuite {
+         assert.equals(2, h.deltas.length);
+     });
+ 
++    suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
++        const h = harness();
++        h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });
++        h.choose('no-such');
++        h.choose('decline');
++        h.runScheduled();
++        h.choose('accept');
++        assert.equals('ws-1-0-trade,ws-1-2-gift', h.chosen.join());
++    });
++
+     suite.test('進行中再收到季報：只加入佇列，不另外開一個面板', () => {
+         const h = harness();
+         h.flow.onSeasonReport({ season: 1, events: [tradeEvent()] });
+diff --git a/tests/LordVisitPending.test.ts b/tests/LordVisitPending.test.ts
+index 56adc1924f..6e93b97b45 100644
+--- a/tests/LordVisitPending.test.ts
++++ b/tests/LordVisitPending.test.ts
+@@ -1,9 +1,13 @@
+ /**
+  * 諸侯來訪 pending 純邏輯（PROG-2-11877，review17 高 1、2、中 4）：
+- * 被擋立刻 resolve、重入共用同一個 Promise、逾時 resolve、首年丟棄、存量上限。
++ * 被擋立刻 resolve、重入共用同一個 Promise、逾時 resolve、首年只存不顯示、宿主重建不丟。
+  */
++import * as fs from 'fs';
++import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+-import { LordVisitPending, LORD_VISIT_MAX_PENDING, LORD_VISIT_WAIT_TIMEOUT_SECONDS } from '../assets/scripts/ui/core/LordVisitPending';
++import { LordVisitPending, LORD_VISIT_WAIT_TIMEOUT_SECONDS } from '../assets/scripts/ui/core/LordVisitPending';
++import { dropChosenLordEvent, dropSupersededLordReports, lordVisitStoreOf, toPendingLordReport } from '../assets/scripts/ui/core/LordVisitStore';
++import type { WorldStageEvent } from '../assets/scripts/core/systems/WorldStageTypes';
+ 
+ interface Harness {
+     pending: LordVisitPending<string>;
+@@ -112,23 +116,62 @@ export function createLordVisitPendingSuite(): TestSuite {
+         assert.isFalse(h.pending.waiting);
+     });
+ 
+-    suite.test('新手首年：收到的報告丟棄，hasPending 為 false；第 2 年起正常存', async () => {
++    suite.test('新手首年：收到的報告留著、不顯示；第 2 年起才顯示', async () => {
+         const h = make();
+         h.state.firstYear = true;
+         h.pending.push('a');
+-        assert.equals(0, h.pending.count);
++        assert.equals(1, h.pending.count);
+         assert.isFalse(h.pending.hasPending());
++        assert.isTrue(await resolvedSoon(h.pending.showPending()));
++        assert.equals(0, h.presented.length);
+         h.state.firstYear = false;
+-        h.pending.push('b');
+         assert.isTrue(h.pending.hasPending());
++        h.pending.showPending();
++        assert.equals('a', h.presented[0].join());
+     });
+ 
+-    suite.test('存量有上限：超過丟最舊的', () => {
++    suite.test('存量沒有上限：六份都在、順序不變', () => {
+         const h = make();
+-        for (let i = 0; i < LORD_VISIT_MAX_PENDING + 3; i++) h.pending.push(`r${i}`);
+-        assert.equals(LORD_VISIT_MAX_PENDING, h.pending.count);
++        for (let i = 0; i < 6; i++) h.pending.push(`r${i}`);
++        assert.equals(6, h.pending.count);
+         h.pending.showPending();
+-        assert.equals(`r3`, h.presented[0][0]);
++        assert.equals('r0,r1,r2,r3,r4,r5', h.presented[0].join());
++    });
++
++    suite.test('宿主重建：沒選完的再交一次，已選的不重播；不同局分開', () => {
++        const event = (id: string, involvesPlayer = true) => ({ id, involvesPlayer }) as unknown as WorldStageEvent;
++        const report = toPendingLordReport({ season: 3, events: [event('e1'), event('x', false), event('e2')] })!;
++        assert.equals('e1,e2', report.events.map((e) => e.id).join());
++        assert.isTrue(toPendingLordReport({ season: 3, events: [event('x', false)] }) === null);
++        const store = lordVisitStoreOf('clan-a');
++        const host = () => new LordVisitPending({ store: () => lordVisitStoreOf('clan-a'), isFirstYear: () => false, isBlocked: () => false, canPresent: () => true, present: () => 2, schedule: () => () => undefined });
++        const first = host();
++        first.push(report);
++        first.showPending();
++        assert.isFalse(first.hasPending());
++        dropChosenLordEvent(store, 'e1');
++        const rebuilt = host();
++        assert.isTrue(rebuilt.hasPending());
++        assert.equals('e2', store[0].events.map((e) => e.id).join());
++        assert.equals(0, lordVisitStoreOf('clan-b').length);
++        dropChosenLordEvent(store, 'e2');
++        assert.equals(0, store.length);
++        assert.isFalse(host().hasPending());
++    });
++
++    suite.test('退回舊進度重推：同季與之後的舊待抉擇作廢，之前的留著', () => {
++        const at = (season: number) => ({ season, events: [] as WorldStageEvent[] });
++        const store = [at(2), at(3), at(4)];
++        dropSupersededLordReports(store, 3);
++        assert.equals('2', store.map((r) => r.season).join());
++    });
++
++    suite.test('接線：大廳給模組層暫存，宿主收季報存進去、選完刪掉', () => {
++        const read = (file: string) => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui', file), 'utf8');
++        assert.isTrue(read('scenes/LobbyScene.ts').includes('pendingStore: () => lordVisitStoreOf(services().session.clanUuid)'));
++        const host = read('components/LordInteractionHost.ts');
++        assert.isTrue(host.includes('dropChosenLordEvent(store(), eventId)'));
++        assert.isTrue(host.includes('binding.pendingStore ??'));
+     });
+ 
+     return suite;
