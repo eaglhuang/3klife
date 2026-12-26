@@ -17,6 +17,7 @@ import { pickHomeCity, portraitLabelMinZoom } from './WorldMapPortrait';
 import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 import { tr } from './anim/WorldMapI18n';
+import { RoundedRectBackground } from '../components/RoundedRectBackground';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -111,7 +112,7 @@ export class WorldMapCityLayer {
     private _exiled: ReadonlySet<string> = new Set();
     /** 流亡標記：原城 id → 流亡君主勢力 id（小頭像用）；畫在原城上 */
     private _exileHeads = new Map<string, string>();
-    private _exileNodes: { node: Node; plate: Graphics; face: Sprite; label: Label; cityId: string }[] = [];
+    private _exileNodes: { node: Node; plate: RoundedRectBackground; face: Sprite; label: Label; cityId: string }[] = [];
     /** 本次畫出的流亡標記方框（點擊判定用） */
     private _exileRects: ExileSpot[] = [];
     private _events: ReadonlySet<string> = new Set();
@@ -684,7 +685,12 @@ export class WorldMapCityLayer {
             if (!slot) {
                 const node = new Node(`world_exile_head_${i}`);
                 node.layer = this._host.layer;
-                const plate = node.addComponent(Graphics);
+                node.addComponent(UITransform).setContentSize(EXILE_PLATE_W, EXILE_PLATE_H);
+                const plate = node.addComponent(RoundedRectBackground);
+                plate.fillColor = EXILE_PORCELAIN;
+                plate.borderColor = INK;
+                plate.borderWidth = 1.5;
+                plate.cornerRadius = 8;
                 const faceNode = new Node('face');
                 faceNode.layer = this._host.layer;
                 faceNode.addComponent(UITransform).setContentSize(FACE_SIZE, FACE_SIZE);
@@ -711,13 +717,6 @@ export class WorldMapCityLayer {
             placed.push(at);
             slot.node.setPosition(at.x, at.y, 0);
             slot.node.setScale(s, s, 1);
-            slot.plate.clear();
-            slot.plate.lineWidth = 1.5;
-            slot.plate.strokeColor = INK;
-            slot.plate.fillColor = EXILE_PORCELAIN;
-            slot.plate.roundRect(-EXILE_PLATE_W / 2, -EXILE_PLATE_H / 2, EXILE_PLATE_W, EXILE_PLATE_H, 8);
-            slot.plate.fill();
-            slot.plate.stroke();
             slot.face.spriteFrame = this._faceSource && nationId ? this._faceSource(nationId, slot.face) : null;
         }
         for (let i = todo.length; i < this._exileNodes.length; i++) this._exileNodes[i].node.active = false;
