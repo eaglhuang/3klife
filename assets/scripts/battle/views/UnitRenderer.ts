@@ -125,6 +125,7 @@ import { unitValueFloatType } from "../shared/DamageFloatType";
 import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { groundShadowAlphaByte, groundShadowPose } from "./UnitGroundShadowModel";
+import { unitDisplayMagnifyFor } from "../shared/UnitDisplayMagnify";
 
 /** 單位接地陰影登記（表現層）：依 root 離地高度縮放／淡化 shadows；general 另有自有材質以便淡化 */
 interface GroundShadowRig {
@@ -1811,6 +1812,8 @@ export class UnitRenderer extends Component {
     this.updatePlateVisibility();
     this.avoidGeneralPlates(dt);
     perfEnd('avoidPlates', t); t = perfBegin();
+    // 直拿手機戰場小兵與主將顯示放大（只動骨架節點，步行速度不變）；橫拿／非戰場為 1
+    this.spineUnits.setDisplayMagnify(unitDisplayMagnifyFor(activeBattlePhoneFrame()?.layout.orientation));
     this.spineUnits.update(dt);
     perfEnd('spineUnits', t); t = perfBegin();
     this.stepHpChips(dt);

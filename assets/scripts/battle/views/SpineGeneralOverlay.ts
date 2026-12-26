@@ -212,6 +212,8 @@ export class SpineUnitOverlay {
   private lastSortedNodes: Node[] = [];
   private sortFrames = 0;
   private readonly failed = new Set<string>();
+  /** 顯示放大倍率（UnitRenderer 每幀依版面方向設定）；預設 1。 */
+  private displayMagnify = 1;
   private readonly pendingRemovals = new Set<string>();
   /** 已要求落地但疊層還沒建立的單位（playDeploy 可能早於第一次 sync） */
   private readonly pendingDeploys = new Set<string>();
@@ -239,6 +241,9 @@ export class SpineUnitOverlay {
 
   /** 額外的整體縮放（頭頂被資訊列蓋住時由 UnitRenderer 設，1 = 不縮；只動顯示）。 */
   public setExtraScale(id: string, scale: number): void { const e = this.entries.get(id); if (e) e.extraScale = scale; }
+
+  /** 顯示放大倍率（直拿手機戰場 1.25，見 UnitDisplayMagnify）；只乘在骨架節點的 scale 與腳點位移，不進步行速度。 */
+  public setDisplayMagnify(magnify: number): void { this.displayMagnify = Number.isFinite(magnify) && magnify > 0 ? magnify : 1; }
 
   public sync(id: string, config: UnitSpineConfig, x: number, y: number, facing: 1 | -1, moving: boolean, dt: number, visible = true, members = 1, crowd = 0): boolean {
     this.pendingRemovals.delete(id);
@@ -802,13 +807,14 @@ export class SpineUnitOverlay {
     // 部署落地：往上的位移與壓扁縮放（腳點為骨架原點，縮放不會讓腳離地）
     const landing = this.landingSample(entry, 0);
     const drift = entry.drift ? floodDriftSample(entry.drift.t) : null;
-    node.setPosition(state.foot.x - offset.x * entry.config.displayScale * state.facing + shakeX + recoilX + lungeX,
-      state.foot.y - offset.y * entry.config.displayScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0) - this.deathSink(entry), this.flashZ(skeleton, flash));
+    const shownScale = entry.config.displayScale * this.displayMagnify;
+    node.setPosition(state.foot.x - offset.x * shownScale * state.facing + shakeX + recoilX + lungeX,
+      state.foot.y - offset.y * shownScale + leaderBob + landing.dy + (drift?.dy ?? 0) + (pulse?.dyPx ?? 0) - this.deathSink(entry), this.flashZ(skeleton, flash));
     const tilt = drift?.angle ?? 0;
     setTilt(node, tilt);
     const pulseX = pulse?.scaleX ?? 1;
     const pulseY = pulse?.scaleY ?? 1;
-    const baseScale = entry.config.displayScale * (entry.extraScale ?? 1);
+    const baseScale = shownScale * (entry.extraScale ?? 1);
     node.setScale(baseScale * state.facing * landing.scaleX * chargePose.scale * pulseX * punch, baseScale * landing.scaleY * chargePose.scale * pulseY * punch, 1);
     const skinChanged = entry.facing !== state.facing || entry.revision < 0;
     const clipChanged = entry.revision !== state.revision;
@@ -843,7 +849,7 @@ export class SpineUnitOverlay {
       const memberTilt = memberDrift?.angle ?? 0;
       setTilt(follower, memberTilt);
       if (flashChanged) this.setSkeletonFlash(followerSkel, flash, entryBaseColor(entry));
-      follower.setScale(entry.config.displayScale * state.facing * memberLanding.scaleX, entry.config.displayScale * memberLanding.scaleY, 1);
+      follower.setScale(shownScale * state.facing * memberLanding.scaleX, shownScale * memberLanding.scaleY, 1);
       if (skinChanged) followerSkel.setSkin(skin);
       if (clipChanged && hasClip) {
         // PROG-2-9412：帶頭者一次性動作播完回待機時，隊員因為晚開始還沒播完；接在後面播待機，不要硬切斷
