@@ -1,0 +1,72 @@
+From c6a423b6edaffdf98a257c5ab00ef5ba265acc9a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:18:21 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E8=B7=A8=E5=B9=B4=E6=9F=A5?=
+ =?UTF-8?q?=E8=A9=A2=E4=B8=AD=E8=88=87=E6=8F=9B=E5=AD=A3=E5=BD=88=E7=AA=97?=
+ =?UTF-8?q?=E5=85=A9=E6=AD=A5=E4=B9=8B=E9=96=93=E8=BD=89=E6=89=8B=E6=A9=9F?=
+ =?UTF-8?q?=E4=B8=8D=E9=87=8D=E8=BC=89=E5=A4=A7=E5=BB=B3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyScene.ts |  4 +++-
+ tests/HallRotateGate1226.test.ts       | 24 +++++++++++++++++++++++-
+ 2 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f9cab8132..fbebdd169 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6998,7 +6998,9 @@ export class LobbyScene extends Component {
+             const move = decideHallRotation({
+                 hallShown: this._ready,
+                 openingInProgress: this._isOpeningInProgress(),
+-                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null,
++                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
++                    // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
++                    || this._seasonFlowPending || this._autoPopups !== null,
+                 activeHostNames: names,
+             });
+             if (move !== 'rules') return move === 'switch';
+diff --git a/tests/HallRotateGate1226.test.ts b/tests/HallRotateGate1226.test.ts
+index b9e0b8fa3..4f27079bd 100644
+--- a/tests/HallRotateGate1226.test.ts
++++ b/tests/HallRotateGate1226.test.ts
+@@ -44,8 +44,30 @@ export function createHallRotateGate1226Suite(): TestSuite {
+     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
+         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+         assert.contains(scene, "if (move !== 'rules') return move === 'switch';");
+-        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null,');
++        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
+         assert.contains(scene, 'hallShown: this._ready,');
+     });
++    suite.test('跨年查詢中、兩步彈窗之間轉手機：不重載；走完後補轉放行', () => {
++        const manager = require('../assets/scripts/ui/core/OrientationManager');
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        let gate: (to?: 'portrait' | 'landscape') => boolean = () => true;
++        const original = manager.setOrientationReloadGate;
++        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, {
++            _ready: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
++            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
++            _activeCanvasHostNames: () => ['LobbyHallHost'], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
++        });
++        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
++        scene._seasonFlowPending = true;
++        assert.isFalse(gate(), '成長小事查詢中不可重載');
++        scene._seasonFlowPending = false;
++        scene._autoPopups = {};
++        assert.isFalse(gate('portrait'), '換季彈窗兩步之間不可重載');
++        assert.isFalse(gate());
++        scene._autoPopups = null;
++        assert.isTrue(gate(), '走完後按住的那次轉向要放行');
++    });
+     return suite;
+ }
+-- 
+2.43.0
+
