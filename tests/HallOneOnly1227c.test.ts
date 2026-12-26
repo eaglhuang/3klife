@@ -34,6 +34,7 @@ export function createHallOneOnly1227cSuite(): TestSuite {
             _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
             _activeCanvasHostNames: () => ['LobbyHallHost', 'OnboardingTutorialHost', 'RotationCover'], _overlayChildren: () => [],
             _hostRebuildsOnRotate: (n: string) => n === 'OnboardingTutorialHost',
+            _coverForRotation: () => undefined, _dropRotationCover: () => undefined,
         });
         try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
 
@@ -71,12 +72,12 @@ export function createHallOneOnly1227cSuite(): TestSuite {
             _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
             _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false, _builtOrientation: 'landscape',
             _activeCanvasHostNames: () => ['LobbyHallHost', ...open], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
-            _coverForRotation: (to: string) => covers.push(to),
+            _coverForRotation: (to: string) => covers.push(to), _dropRotationCover: () => covers.push('drop'),
         });
         try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
         assert.isTrue(gate('portrait'), '確認窗自己會重排，尺寸照換');
         assert.isFalse(gate(), '開著確認窗不重載');
-        assert.equals('landscape', covers.join(), '不重載就不蓋（傳原方向＝掀開）');
+        assert.equals('drop', covers.join(), '不重載就不蓋');
         open = [];
         assert.isTrue(gate(), '關掉後可以補重載');
         covers.length = 0;
