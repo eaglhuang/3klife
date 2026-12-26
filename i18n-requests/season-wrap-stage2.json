@@ -3,7 +3,7 @@
   "requests": [
     {
       "key": "ui.season_wrap.title",
-      "zhTW": "{0}・本季結算",
+      "zhTW": "{0}",
       "screen": "lobby",
       "maxWidth": 16,
       "note": "換季合一頁"

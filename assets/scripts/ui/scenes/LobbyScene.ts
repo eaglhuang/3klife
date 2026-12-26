@@ -753,9 +753,9 @@ export class LobbyScene extends Component {
         mount: (view) => mountSeasonWrapPage(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, {
             seasonLabel: seasonText(services().session.gameTime),
             items: seasonWrapOf(services().session).current?.items ?? [],
+            pending: this._pendingDecisionCount(),
             ...view,
         }, uiString),
-        openDecision: (decision) => { if (decision === 'redFace') this.openRedFaceShowcase(); },
     });
     private _seasonNewsView: SeasonNewsView | null = null;
     /** 本季信箱戰報摘要的句子（合一頁共用） */
@@ -8926,15 +8926,38 @@ export class LobbyScene extends Component {
     }
 
     /** 本季結果交件進換季清單；快轉沒有戰報與小報，news 傳 null */
-    private _collectSeasonWrap(payload: SeasonWrapAdvanceResult, news: SeasonNewsView | null): void {
+    private _collectSeasonWrap(
+        payload: SeasonWrapAdvanceResult, news: SeasonNewsView | null,
+        before?: { tier: number; roster: readonly GeneralConfig[] },
+    ): void {
         if (!this._seasonWrap.enabled) return;
         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
         this._seasonWrap.collect(seasonWrapSettleOf(payload, {
             arrears: [...this._seasonArrears],
             sheet: news ? this._seasonSheetLines : [],
             headlines: news?.headlines.map((h) => formatSeasonNewsHeadline(h, t)) ?? [],
-            redFacePending: services().session.shouldShowOpeningRedFace,
+            highlights: before ? this._seasonHighlights(before) : [],
         }));
+    }
+
+    /** 本季新加入的成年武將與官階晉升 */
+    private _seasonHighlights(before: { tier: number; roster: readonly GeneralConfig[] }): Array<{ kind: 'recruit' | 'promotion'; generalId?: string; name: string }> {
+        const session = services().session;
+        const had = new Set(before.roster.map((g) => g.id));
+        const recruits = session.roster
+            .filter((g) => !had.has(g.id) && g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
+            .map((g) => ({ kind: 'recruit' as const, generalId: g.id, name: g.name }));
+        const rank = session.officerState.currentTier > before.tier ? officerDisplayOf(session.officerState).rankName : '';
+        return rank ? [{ kind: 'promotion', generalId: session.leadGeneralId ?? undefined, name: rank }, ...recruits] : recruits;
+    }
+
+    /** 合一頁底下「收下後還有幾件事要決定」 */
+    private _pendingDecisionCount(): number {
+        const session = services().session;
+        return [
+            this._lordInteractionHost?.hasPending() === true, !!session.pendingSeasonEvent, this._daughterRoute?.hasPending() === true,
+            this._marriageProposal?.hasPending() === true, !!session.pendingLineageMilestone, session.shouldShowOpeningRedFace,
+        ].filter(Boolean).length;
     }
 
     /** 讀取季末發薪參數（PROG-2-10651）；缺欄位或讀取失敗回傳 null，本季略過發薪並提示 */
@@ -9277,7 +9300,7 @@ export class LobbyScene extends Component {
                 bondRowLimit: flow.bondRowLimit,
                 onRequestClose: () => undefined,
             }, this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
-            this._collectSeasonWrap({ advance, seasonIncome, hallMissionReport, quarterlyReports, yearReport: this._pendingYearReport ?? undefined }, this._seasonNewsView);
+            this._collectSeasonWrap({ advance, seasonIncome, hallMissionReport, quarterlyReports, yearReport: this._pendingYearReport ?? undefined }, this._seasonNewsView, newsBefore);
             // 收入畫面（或合一頁）、諸侯來訪、性格事件也算進自動跳窗上限
             const frontShown = (wrapOn ? Number(this._seasonWrap.hasPage) : incomeNotice || missionNotice ? 1 : 0) + (this._lordInteractionHost?.hasPending() === true ? 1 : 0) + (services().session.pendingSeasonEvent ? 1 : 0);
             const afterNews = (): void => {

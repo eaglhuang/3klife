@@ -3,8 +3,9 @@
  * LobbySeasonWrap — 大廳的換季合一頁：收件、排隊開頁、收下。
  * 開關關著時 enabled=false，所有方法什麼都不做，大廳照舊出原本的窗。
  */
-import { SEASON_WRAP_PAGE_ENABLED, type SeasonWrapDecision } from '../../../core/systems/SeasonWrap';
+import { SEASON_WRAP_PAGE_ENABLED } from '../../../core/systems/SeasonWrap';
 import { fillSeasonWrap, seasonWrapOf, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
+import type { SeasonWrapUiState } from '../../season-wrap/SeasonWrapPage';
 
 export type SeasonWrapDomesticCue = NonNullable<SeasonWrapSettle['domestic']>[number];
 
@@ -19,7 +20,7 @@ export interface SeasonWrapAdvanceResult {
 
 export function seasonWrapSettleOf(
     payload: SeasonWrapAdvanceResult,
-    extra: Pick<SeasonWrapSettle, 'arrears' | 'sheet' | 'headlines' | 'redFacePending'>,
+    extra: Pick<SeasonWrapSettle, 'arrears' | 'sheet' | 'headlines' | 'highlights'>,
 ): SeasonWrapSettle {
     const { previous, current } = payload.advance;
     const income = payload.seasonIncome;
@@ -43,8 +44,15 @@ export interface LobbySeasonWrapPorts {
     /** 回傳 true 代表現在不能開、已記下稍後再開 */
     hold(open: () => void): boolean;
     seasonLabel(): string;
-    mount(view: { onAccept(): void; onDecision(decision: SeasonWrapDecision): void }): SeasonWrapPageHandle;
-    openDecision(decision: SeasonWrapDecision): void;
+    mount(view: { state: SeasonWrapUiState; onAccept(): void }): SeasonWrapPageHandle;
+}
+
+/** 展開、捲動位置跟著 session：大廳重載補開時接得回來 */
+const uiStates = new WeakMap<object, SeasonWrapUiState>();
+function uiStateOf(session: object): SeasonWrapUiState {
+    let found = uiStates.get(session);
+    if (!found) uiStates.set(session, found = { toggled: new Set(), scroll: { left: 0, right: 0 }, counted: false });
+    return found;
 }
 
 export class LobbySeasonWrap {
@@ -104,13 +112,7 @@ export class LobbySeasonWrap {
         if (this._page) return;
         this._waiting = this._ports.hold(() => this._open());
         if (this._waiting || !seasonWrapOf(this._ports.session()).canOpen) return;
-        this._page = this._ports.mount({
-            onAccept: () => this._accept(),
-            onDecision: (decision) => {
-                this._accept();
-                this._ports.openDecision(decision);
-            },
-        });
+        this._page = this._ports.mount({ state: uiStateOf(this._ports.session()), onAccept: () => this._accept() });
     }
 
     private _accept(): void {
@@ -119,6 +121,7 @@ export class LobbySeasonWrap {
         this._page = null;
         page.destroy();
         seasonWrapOf(this._ports.session()).accept();
+        uiStates.delete(this._ports.session());
         const after = this._after;
         this._after = null;
         after?.();

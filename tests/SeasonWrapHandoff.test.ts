@@ -2,7 +2,7 @@
  * SeasonWrapHandoff.test.ts — 換季合一頁第二段：各系統交件、頁面列、大廳排隊與收下
  */
 import { seasonWrapOf, seasonWrapEntries, type SeasonWrapSettle } from '../assets/scripts/core/systems/SeasonWrapFill';
-import { buildSeasonWrapRows } from '../assets/scripts/core/systems/SeasonWrapPageModel';
+import { buildSeasonWrapSheet, seasonWrapBoxes } from '../assets/scripts/core/systems/SeasonWrapPageModel';
 import { LobbySeasonWrap, seasonWrapSettleOf, type LobbySeasonWrapPorts } from '../assets/scripts/ui/scenes/lobby/LobbySeasonWrap';
 import { TestSuite, assert } from './TestRunner';
 
@@ -20,12 +20,11 @@ function harness(enabled: boolean) {
         hold: (open) => { if (busy) retry = open; return busy; },
         seasonLabel: () => '第1年春',
         mount: (next) => { view = next; log.push('mount'); return { destroy: () => log.push('destroy') }; },
-        openDecision: (d) => log.push(`decision:${d}`),
     }, enabled);
     return {
         wrap, session, log,
         press: () => view!.onAccept(),
-        decide: () => view!.onDecision('redFace'),
+        state: () => view!.state,
         setBusy: (on: boolean) => { busy = on; },
         flush: () => retry?.(),
     };
@@ -49,16 +48,39 @@ export function createSeasonWrapHandoffSuite(): TestSuite {
         }, { arrears: ['欠薪 甲'] });
         assert.isTrue(got.yearChanged && got.chronicle === true && got.income?.grain === 6);
         const sources = seasonWrapEntries(got).map((e) => e.source).join();
-        assert.equals('income,salary,chronicle,yearReport', sources);
+        assert.equals('income,salary,chronicle,yearReport,yearReport,yearReport', sources);
     });
 
-    suite.test('頁面列：合計在最上、區段照順序、展開才有細節', () => {
-        const items = seasonWrapEntries(settle(1, { headlines: ['大事'], arrears: ['欠薪'] })).map((e) => ({ ...e, id: `1:${e.source}:${e.key}` }));
-        const closed = buildSeasonWrapRows(items, new Set());
-        assert.equals('黃金 +{0}', closed[0].text.zhTW);
-        assert.equals('money,people,world', closed.map((r) => r.kind === 'header' ? r.section : '').filter(Boolean).join());
-        const open = buildSeasonWrapRows(items, new Set(['1:news:news']));
-        assert.equals(closed.length + 1, open.length);
+    suite.test('頁面：數字牌、亮點、年度 ± 列、欠薪預設展開且排最前', () => {
+        const items = seasonWrapEntries(settle(1, {
+            headlines: ['大事'], arrears: ['欠薪甲', '欠薪乙'], sheet: ['民心'],
+            highlights: [{ kind: 'recruit', generalId: 'g1', name: '甲' }],
+            hall: { succeeded: 1, settled: 1, cards: [{ missionId: 'm', generalId: 'g1', generalName: '甲', title: '巡邏', gains: { gold: 3, grain: 0, silver: 0 } }] },
+            annual: { deaths: 1, retirementCandidates: 0, defense: { outcome: 'victory', moraleDelta: 5, populationLost: 2 } },
+        })).map((e) => ({ ...e, id: `1:${e.source}:${e.key}` }));
+        const sheet = buildSeasonWrapSheet(items, new Set());
+        assert.equals('gold,silver,grain,troops', sheet.tiles.map((t) => t.name).join());
+        assert.equals(103, sheet.tiles[0].value);
+        assert.equals('g1', sheet.highlights[0].generalId ?? '');
+        assert.equals(',+5,-2,-1', sheet.annual.map((r) => r.value).join());
+        assert.equals('people,battle,world', sheet.groups.map((g) => g.id).join());
+        assert.equals('true,false,false', sheet.groups.map((g) => g.expanded).join());
+        assert.equals('3', sheet.groups[0].title.args[0]);
+        const toggled = buildSeasonWrapSheet(items, new Set(['people', 'world']));
+        assert.equals('false,false,true', toggled.groups.map((g) => g.expanded).join());
+    });
+
+    suite.test('直版按鈕滿寬在底；橫版兩欄、按鈕右下；都在內容區內', () => {
+        for (const [w, h] of [[720, 1300], [1400, 560]]) {
+            const b = seasonWrapBoxes(w, h, 2);
+            for (const box of [b.left, b.right, b.button]) {
+                if (!box) continue;
+                assert.isTrue(Math.abs(box.x) + box.w / 2 <= w / 2 + 0.01 && Math.abs(box.y) + box.h / 2 <= h / 2 + 0.01);
+            }
+            assert.equals(112, b.button.h);
+            if (h > w) assert.isTrue(b.right === null && b.button.w === w);
+            else assert.isTrue(b.right !== null && b.button.x > 0 && b.button.y < 0);
+        }
     });
 
     suite.test('開關關著：不收件、不開頁、內政卡照舊', () => {
@@ -95,16 +117,17 @@ export function createSeasonWrapHandoffSuite(): TestSuite {
         assert.isTrue(h.wrap.isOpen);
     });
 
-    suite.test('場景離開只收畫面，清單留著，下次補開；待決列先收下再開原窗', () => {
+    suite.test('場景離開只收畫面，清單與展開狀態留著，下次補開；收下後清掉', () => {
         const h = harness(true);
-        h.wrap.collect(settle(1, { redFacePending: true }));
+        h.wrap.collect(settle(1));
         h.wrap.show();
+        h.state().toggled.add('world');
         h.wrap.dispose();
         assert.isTrue(seasonWrapOf(h.session).canOpen);
         assert.isTrue(h.wrap.show());
-        h.decide();
+        assert.isTrue(h.state().toggled.has('world'));
+        h.press();
         assert.isTrue(!seasonWrapOf(h.session).canOpen);
-        assert.equals('decision:redFace', h.log[h.log.length - 1]);
     });
 
     return suite;
