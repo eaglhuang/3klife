@@ -56,6 +56,19 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
         assert.isTrue(turn() > before, '解鎖後自動代打仍在排程並推進');
     });
 
+    suite.test('奧義特寫播放中，自動代打不按結束回合；播完才接著推進', () => {
+        const { ctx, clock, flow, turn } = setup();
+        const before = turn();
+        ctx.isUltCutinActive = true;
+        flow.scheduleAutoPlayEndTurn();
+        clock.advance(10);
+        assert.isFalse(ctx.isAdvancingTurn, '特寫中不按結束回合');
+        assert.equals(before, turn(), '特寫中不推進');
+        ctx.isUltCutinActive = false;
+        clock.advance(10);
+        assert.isTrue(turn() > before, '特寫收掉後照常推進');
+    });
+
     suite.test('敵將發起單挑：自動代打照評估代為決定，不等玩家點選', async () => {
         const { ctx, clock, flow } = setup();
         let decided: boolean | null = null;

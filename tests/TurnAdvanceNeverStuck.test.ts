@@ -5,6 +5,7 @@
  * 涵蓋：共用逾時工具、戰鬥動畫佇列單一任務卡死、單挑演出卡死、奧義 cut-in 旗標卡死、階段執行丟錯、
  * 回合收尾丟錯。時間以 FakeClock（scheduleOnce）與縮短後的真實時間上限驅動。
  */
+import { SkillSourceType } from '../assets/scripts/shared/SkillRuntimeContract';
 import { TestSuite, assert } from './TestRunner';
 import { awaitWithTimeout } from '../assets/scripts/core/utils/AwaitGuard';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
@@ -75,6 +76,25 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
             assert.isFalse(ctx.isDrainingCombatVisual, '佇列排空後不可停在播放中');
             assert.isFalse(ctx.isUltCutinActive, '佇列排空後奧義旗標必須放掉');
         });
+    });
+
+    suite.test('奧義連放兩招：第一張特寫收掉後旗標仍亮著，第二張播完才放', async () => {
+        const ctx = createBattleSceneContext();
+        ctx.hud = { node: { isValid: true, parent: { isValid: true } } } as any;
+        const bridge = new BattleUIBridge(ctx, { isValid: true, scheduleOnce() {} } as any) as any;
+        const seen: boolean[] = [];
+        Object.assign(bridge, {
+            ultCutin: { mayPlay: () => true, play: async () => { seen.push(ctx.isUltCutinActive === true); return 'skipped'; } },
+            hudVeil: { hide() {}, show() {} }, highlights: { observePlayerSkill() {} }, _hideTileBuffInfo() {},
+            _castNameOf: (id: string) => id, _ultLandingSide: () => Faction.Enemy,
+            _playUltReleaseBeat: async () => {}, _presentGeneralSkillUsed() {}, _enqueueEnemyUltTelegraph() {},
+        });
+        const cast = (skillId: string) => bridge._onGeneralSkillUsed({ faction: Faction.Player, sourceType: SkillSourceType.Ultimate, skillId, casterGeneralId: 'g' });
+        cast('a'); cast('b');
+        for (let i = 0; i < 20 && seen.length < 2; i++) await sleep(5);
+        await sleep(20);
+        assert.equals('true,true', seen.join(), '兩張特寫播放時旗標都要亮著');
+        assert.isFalse(ctx.isUltCutinActive === true, '全部播完要放掉');
     });
 
     suite.test('戰鬥動畫佇列：任務丟錯不影響後面的任務', async () => {

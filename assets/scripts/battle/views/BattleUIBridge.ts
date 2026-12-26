@@ -1801,7 +1801,8 @@ export class BattleUIBridge {
             // 玩家點掉特寫就直接看傷害，不再播落地
             if (outcome === 'played') await this._playUltLanding(parent, data.faction, skillId);
           } finally {
-            this.ctx.isUltCutinActive = false;
+            // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
+            this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
             this.hudVeil.show();
           }
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）

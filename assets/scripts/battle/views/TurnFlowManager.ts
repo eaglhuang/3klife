@@ -275,7 +275,8 @@ export class TurnFlowManager {
         battleEnded: c.ctrl.state.battleEndAnnounced,
         isAdvancingTurn: c.isAdvancingTurn,
         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
-        duelPanelActive: c.isDuelPanelActive,
+        // 奧義特寫和單挑面板一樣：播完才代按結束回合
+        duelPanelActive: c.isDuelPanelActive || !!c.isUltCutinActive,
       })) { this.scheduleAutoPlayEndTurn(); return; }
       if (this._pauseForKeyMoment()) return;
       this._autoPlayEndTurnNow();
