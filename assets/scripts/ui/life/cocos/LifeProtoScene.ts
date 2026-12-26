@@ -1380,18 +1380,26 @@ export class LifeProtoScene extends Component {
         };
         const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
         // 武將在店裡先說，店主隔 2.5 秒後對他說（12/17 店主檔有這家店的句就用，沒有退回路人池）
-        const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
-        if (present) {
+        const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
+        const greetWith = (present: Actor): void => {
             show(this.nextChatLine(present));
-            const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
             const sayToGeneral = (): void => {
+                if (epoch !== this.shopGreetEpoch) return;
                 void generalLines.line(this.realIdOfActor(present.id), venueId)
                     .then((text) => (text ? show(text) : speak()));
             };
             this.scheduleOnce(sayToGeneral, 2.5);
-        } else {
+        };
+        // 武將還在走進店裡：等他到位再用武將專屬句（不先出通用句）；最多等 6 秒，等不到才退回通用句
+        const watch = (left: number): void => {
+            if (epoch !== this.shopGreetEpoch) return;
+            const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
+            if (present) { greetWith(present); return; }
+            const coming = this.actors.some((a) => !a.arrived && a.sceneId === venueId);
+            if (coming && left > 0) { this.scheduleOnce(() => watch(left - 1), 0.5); return; }
             speak();
-        }
+        };
+        watch(12);
     }
 
     /** 換場景（離店或進別的店）：作廢還在等的店主台詞；離開大街時才釋放台詞檔 */
