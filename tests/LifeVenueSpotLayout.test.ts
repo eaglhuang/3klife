@@ -82,6 +82,14 @@ export function createLifeVenueSpotLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('橫拿清單也在畫面內、字 18 放得下；橫拿店內走同一套清單', () => {
+        for (const n of [1, 3, 5, 6]) {
+            const L = venueListSheet(844, 390, n);
+            assert.isTrue(L.panel.y + L.panel.h <= 195 && L.items.every((r) => r.h >= 48 && r.w > 18 * 8), '橫拿出畫面');
+        }
+        assert.isTrue(/if \(this\.isShopInterior\(\)\) this\.keepSpotsInList\(\);/.test(SRC));
+    });
+
     suite.test('打工鈕在底列、不與任何鈕相疊；直拿進店會重排', () => {
         const all = [ROW.find, ...ROW.others];
         all.forEach((r, i) => assert.isTrue(!all.some((o, j) => j !== i && rectsOverlap(r, o)), '底列互疊'));

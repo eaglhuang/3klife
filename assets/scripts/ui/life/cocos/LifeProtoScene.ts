@@ -179,7 +179,7 @@ import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
-import { placeSpot, venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
+import { venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { rosterRailLayout } from '../LifeVenueRosterRail';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
@@ -4308,19 +4308,21 @@ export class LifeProtoScene extends Component {
         g.stroke();
         label.string = this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']);
         // 中文六字分兩行
-        label.fontSize = Math.floor(r.w * 0.24);
+        // 橫拿字至少 18
+        const wide = this.w > this.h;
+        label.fontSize = Math.floor(r.w * (wide ? 0.27 : 0.24));
         label.lineHeight = Math.ceil(label.fontSize * 1.2);
         label.overflow = Label.Overflow.SHRINK;
-        label.node.getComponent(UITransform)!.setContentSize(r.w * 0.74, label.lineHeight * 2);
+        label.node.getComponent(UITransform)!.setContentSize(r.w * (wide ? 0.86 : 0.74), label.lineHeight * 2);
         label.node.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         label.node.setPosition(r.w / 2, r.h / 2, 0);
     }
 
     /**
-     * 直拿店內：不直接擺熱點，全部收進「這裡能做什麼」圓鈕清單。
+     * 店內：不直接擺熱點，全部收進「這裡能做什麼」圓鈕清單。
      * 鈕的矩形用「不讓位」的預設位置算，避免與找人鈕、信封互相讓來讓去。
      */
-    private keepSpotsPortrait(): void {
+    private keepSpotsInList(): void {
         const find = layoutFindButton(this.w, this.h);
         const bar = this.streetEncounter?.barRect() ?? null;
         const mail = layoutMailEnvelope(this.w, this.h, find, bar ? [bar] : []);
@@ -4341,33 +4343,10 @@ export class LifeProtoScene extends Component {
         this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u, figures) : null);
     }
 
-    /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */
+    /** 店內直橫都不在場景上擺熱點字牌（會蓋到道具和小人），全收進清單 */
     private keepSpotsOffFigures(): void {
-        if (!this.isShopInterior()) { this.hideSpotList(); return; }
-        if (this.h > this.w) { this.keepSpotsPortrait(); return; }
-        this.hideSpotList();
-        // 直拿轉橫拿：收掉過的熱點放回來
-        for (const ps of this.practiceSpots) ps.node.active = ps.spot.sceneId === this.practiceSceneId;
-        const rects = this.venueFigures?.hitRects() ?? [];
-        const faces = this.venueFigures?.faceRects() ?? [];
-        const avoid = this.practiceSpotObstacles();
-        const key = JSON.stringify([rects, faces, avoid]);
-        if (key === this.spotKey) return;
-        this.spotKey = key;
-        // 放好一個就讓下一個避開它，熱點之間不互疊
-        const placed: FindRect[] = [];
-        for (const ps of this.practiceSpots) {
-            const base = ps.base;
-            if (!base || !ps.node.active) continue;
-            const side = 44 * unitOf(this.w, this.h);
-            const to = placeSpot({ ...base, x: base.x + this.panX }, rects, this.w, this.h, faces, [...avoid, ...placed], side);
-            placed.push(to.hit);
-            // 縮小過的木牌讓字跟著縮，不凸出牌外
-            ps.label.overflow = to.node.w < base.w || to.node.h < base.h ? Label.Overflow.SHRINK : Label.Overflow.NONE;
-            placeBox(ps.node, to.node.x - this.panX, to.node.y, to.node.w, to.node.h);
-            fitLabel(ps.label, to.node.w, to.node.h, 0);
-            placeBox(ps.hit, to.hit.x - to.node.x, to.hit.y - to.node.y, to.hit.w, to.hit.h);
-        }
+        if (this.isShopInterior()) this.keepSpotsInList();
+        else this.hideSpotList();
     }
 
     /**
@@ -5282,9 +5261,9 @@ export class LifeProtoScene extends Component {
         if (btn.active !== (show && !listed)) btn.active = show && !listed;
     }
 
-    /** 直拿店內：打工鈕不排在底列（字會太小），收進「這裡能做什麼」清單 */
+    /** 店內：打工鈕不排在底列（字會太小），收進「這裡能做什麼」清單 */
     private workInSpotList(): boolean {
-        return this.h > this.w && this.isShopInterior();
+        return this.isShopInterior();
     }
 
     /** 按「來打工」：先過 LifeWorkDesk（擋下就說原因），過了就發工錢、記次數與經驗，再演出 */
