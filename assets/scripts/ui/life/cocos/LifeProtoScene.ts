@@ -434,6 +434,8 @@ const LIFE_NEW_WEDDING_GUEST = false;
 /** 劇情站位：目的地、面向、剩餘走路秒數、反應動作、原位 */
 /** 小劇場鏡頭放大倍率 */
 const STORY_ZOOM = 1.3;
+/** 點人時鏡頭推近的比例 */
+const RING_ZOOM = 0.06;
 
 interface StoryHold {
     x: number; y: number; dir: number; left: number;
@@ -613,6 +615,8 @@ export class LifeProtoScene extends Component {
     private ringAct: RingActHandle | null = null;
     /** 選完到演完（含回話、送禮）被點的人停在原地 */
     private actHold: string | null = null;
+    /** 鏡頭輕推近：整個世界層（背景、人、招牌熱區都在裡面）以被點的人頭部為不動點放大 */
+    private readonly ringZoom = { x: 0, y: 0, t: 0 };
     private ringReply: Node | null = null;
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
@@ -1114,7 +1118,8 @@ export class LifeProtoScene extends Component {
         const ui = this.node.getComponent(UITransform)!;
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
-        if (this.grab.phase !== 'idle' || this.actorAt(local.x - this.panX, local.y)) { this.onStreetTap(e); return; }
+        const at = this.toStreetPoint(local);
+        if (this.grab.phase !== 'idle' || this.actorAt(at.x, at.y)) { this.onStreetTap(e); return; }
         if (this.streetGift || this.marriagePage || this.streetEncounter?.busy || this.panMoved > PAN_TAP_SLOP) return;
         if (this.social?.isPanelOpen()) { this.social.dismiss(); return; }
         if (this.cfg.venues.indexOf(spot) >= 0) this.onBuildingTap(spot);
@@ -2752,14 +2757,15 @@ export class LifeProtoScene extends Component {
         if (this.social?.isPanelOpen()) { this.social.dismiss(); return; } // 人際選單／結親面板開著：點空白處只關面板
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
-        const hit = this.actorAt(local.x - this.panX, local.y);
+        const at = this.toStreetPoint(local);
+        const hit = this.actorAt(at.x, at.y);
         if (this.ringAct) { this.ringAct.skip(); return; }
         this.closeReply();
         const open = this.ring?.id;
         this.closeRing();
         if (hit && hit.id === open) return;
-        if (!hit) { if (open === undefined) this.passerbyTalk?.tap(local.x - this.panX, local.y); return; }
-        this.onPersonTapped(hit, local.x - this.panX);
+        if (!hit) { if (open === undefined) this.passerbyTalk?.tap(at.x, at.y); return; }
+        this.onPersonTapped(hit, at.x);
     }
 
     /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
@@ -2817,6 +2823,7 @@ export class LifeProtoScene extends Component {
 
     private openRing(a: Actor): boolean {
         this.closeRing();
+        this.resetRingZoom();
         if (this.ringBlocked(a)) return false;
         const realId = this.realIdOfActor(a.id);
         const actions = this.ringDialogue().actionsFor({
@@ -2846,6 +2853,8 @@ export class LifeProtoScene extends Component {
                 moved[id] = { x: dx, y: dy };
             },
         });
+        this.ringZoom.x = a.walker.x;
+        this.ringZoom.y = a.walker.y + this.ringFigure(a).headY;
         this.ring = { menu, id: a.id, size: `${this.w}x${this.h}`, pan: this.panX, moved };
         for (const x of others) this.dimActor(x, 150);
         return true;
@@ -3158,6 +3167,8 @@ export class LifeProtoScene extends Component {
     private closeTalk(): void {
         this.closeRing();
         this.stopAct();
+        this.actHold = null;
+        this.resetRingZoom();
         this.closeStreetGift();
         this.social?.hideNeeds();
     }
@@ -3564,7 +3575,36 @@ export class LifeProtoScene extends Component {
         const ui = this.node.getComponent(UITransform);
         const loc = e.getUILocation();
         const local = ui ? ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0)) : new Vec3(loc.x, loc.y, 0);
-        return { x: local.x - this.panX, y: local.y };
+        return this.toStreetPoint(local);
+    }
+
+    /** 本節點座標 → 街的座標（扣平移與推近） */
+    private toStreetPoint(local: { x: number; y: number }): { x: number; y: number } {
+        const z = this.ringZoom;
+        const k = 1 + RING_ZOOM * z.t;
+        return { x: (local.x - this.panX - (1 - k) * z.x) / k, y: (local.y - (1 - k) * z.y) / k };
+    }
+
+    private tickRingZoom(dt: number): void {
+        const z = this.ringZoom;
+        if (this.storyZoom) { z.t = 0; return; } // 劇情鏡頭優先
+        const on = !!this.ring || !!this.actHold;
+        if (!on && z.t === 0) return;
+        z.t = Math.max(0, Math.min(1, z.t + (on ? dt : -dt) / 0.18));
+        this.applyRingZoom();
+    }
+
+    private applyRingZoom(): void {
+        const z = this.ringZoom;
+        const k = 1 + RING_ZOOM * z.t;
+        this.worldNode.setScale(k, k, 1);
+        this.worldNode.setPosition(this.panX + (1 - k) * z.x, (1 - k) * z.y, 0);
+    }
+
+    private resetRingZoom(): void {
+        if (this.ringZoom.t === 0) return;
+        this.ringZoom.t = 0;
+        this.applyRingZoom();
     }
 
     private onGrabPress(e: EventTouch): void {
@@ -3653,6 +3693,8 @@ export class LifeProtoScene extends Component {
     private beginGrab(a: Actor): void {
         this.closeRing();
         this.stopAct();
+        this.actHold = null;
+        this.resetRingZoom();
         this.loadGrabFile(this.realIdOfActor(a.id));
         this.streetActs.stopActor(a.id);
         this.grabbedActor = a;
@@ -5905,6 +5947,7 @@ export class LifeProtoScene extends Component {
         this.stepGestures(dt);
         this.stepPilotMoods(dt);
         this.tickRing();
+        this.tickRingZoom(dt);
         if (this.sceneLineLeft > 0) {
             const free = !this.firstGuide?.visible;
             this.sceneLineLabel.node.active = free;
