@@ -287,7 +287,7 @@ import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
-import { StreetResidentCrowd } from './StreetResidentCrowd';
+import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -2648,6 +2648,7 @@ export class LifeProtoScene extends Component {
         this.streetEncounter?.setHidden(busy || !!this.ring);
         if (busy) {
             this.passerbyTalk?.hideAll();
+            this.residents?.hideAll();
             for (const a of this.actors) removeLifeBubbles(a.view.root);
             if (!this.festivalQuiet) {
                 this.playHabit(cancelHabit(this.habits));
@@ -2793,7 +2794,7 @@ export class LifeProtoScene extends Component {
         const open = this.ring?.id;
         this.closeRing();
         if (hit && hit.id === open) return;
-        if (!hit) { if (open === undefined) this.passerbyTalk?.tap(at.x, at.y); return; }
+        if (!hit) { if (open === undefined && !this.residents?.tap(at.x, at.y)) this.passerbyTalk?.tap(at.x, at.y); return; }
         this.onPersonTapped(hit, at.x);
     }
 
@@ -2882,10 +2883,12 @@ export class LifeProtoScene extends Component {
     private hideRingBubbles(target: Actor, unit: number): void {
         const head = this.headPointOf(target);
         const reach = (RING_MAX_R_CSS + 60) * unit;
-        this.passerbyTalk?.setMuted(true, (node) => {
+        const nearRing = (node: Node): boolean => {
             const at = bubbleLocalCenter(node, this.node);
             return Math.hypot(at.x - head.x, at.y - head.y) <= reach;
-        });
+        };
+        this.passerbyTalk?.setMuted(true, nearRing);
+        this.residents?.setMuted(true, nearRing);
         for (const a of this.actors) {
             if (!a.view.root.active) continue;
             for (const name of ['LifeHeadBubble', 'LifeStoryBubble']) {
@@ -2903,6 +2906,7 @@ export class LifeProtoScene extends Component {
         for (const box of this.ringHidden) if (box.isValid) box.active = true;
         this.ringHidden = [];
         this.passerbyTalk?.setMuted(false);
+        this.residents?.setMuted(false);
     }
 
     private ringDialogue(): RingDialogue {
@@ -3503,7 +3507,7 @@ export class LifeProtoScene extends Component {
         const key = list.map((r) => r.id).join() + '|' + locale + '|' + Math.round(d);
         if (key === this.residents?.key) return false;
         this.residents?.destroy();
-        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'));
+        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'), this.residentTalk());
         const minor = hasMinorResident(list);
         this.civilians.blocked = (i) => minor && passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i));
         return true;
@@ -4031,6 +4035,24 @@ export class LifeProtoScene extends Component {
         }, config));
     }
 
+    /** 街坊說話：同路人台詞庫與避讓；不自己冒話（paused 恆真，點了才說） */
+    private residentTalk(): ResidentTalkSetup | null {
+        if (!this.opts.visit) return null;
+        return {
+            lines: services().dialogue.passerbyLineSource(() => services().i18n.currentLocale,
+                { maxLoaded: PASSERBY_TALK.maxLoadedFiles, recentLimit: PASSERBY_TALK.recentLimit }),
+            cfg: PASSERBY_TALK,
+            host: {
+                view: () => ({ x: -this.w / 2 - this.panX + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }),
+                avoid: () => this.passerbyAvoidRects(),
+                portrait: () => this.isStreetPortrait(),
+                paused: () => true,
+                clock: () => ({ slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq) }),
+            },
+            onStreet: this.isPlayerStreet(),
+        };
+    }
+
     /** 路人說話（玩家的大街才有）：泡泡排在武將層底下，避開武將、招牌與按鈕 */
     private buildPasserbyTalk(): void {
         if (!this.opts.visit || !this.civilians) return;
@@ -4211,6 +4233,7 @@ export class LifeProtoScene extends Component {
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
+        this.residents?.setOnStreet(this.isPlayerStreet());
         if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; this.shopGeneralLines = null; }
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
@@ -4818,6 +4841,7 @@ export class LifeProtoScene extends Component {
         placeBox(this.groundBox, L.ground.x, L.ground.y, L.ground.w, L.ground.h);
         this.placePasserby();
         this.passerbyTalk?.hideAll();
+        this.residents?.hideAll();
         L.cells.forEach((c, i) => {
             placeBox(this.yardBoxes[i], c.yard.x, c.yard.y, c.yard.w, c.yard.h);
             const b = c.building;
@@ -7194,6 +7218,8 @@ export class LifeProtoScene extends Component {
         step('streetEncounter.close', () => this.streetEncounter?.close());
         step('passerbyTalk.dispose', () => this.passerbyTalk?.dispose());
         this.passerbyTalk = null;
+        step('residents.destroy', () => this.residents?.destroy());
+        this.residents = null;
         step('releaseSceneArt', () => this.releaseSceneArt());
         step('festivalGame.stop', () => this.festivalGame.stop());
         step('festivalArt.release', () => this.festivalArt.release());
