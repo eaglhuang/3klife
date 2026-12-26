@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/life/LifeVenueFigureHit.ts b/assets/scripts/ui/life/LifeVenueFigureHit.ts
-index 71a962fb3..084bdd4d3 100644
+index 71a962fb34..084bdd4d38 100644
 --- a/assets/scripts/ui/life/LifeVenueFigureHit.ts
 +++ b/assets/scripts/ui/life/LifeVenueFigureHit.ts
 @@ -3,12 +3,13 @@
@@ -36,8 +36,31 @@ index 71a962fb3..084bdd4d3 100644
      }
      return best ? best.id : null;
  }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 3e60234fec..1a30096380 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -4149,15 +4149,15 @@ export class LifeProtoScene extends Component {
+         }
+     }
+ 
+-    /** 熱點和人物重疊（實在挪不開）時，點擊算點人（當班武將優先） */
++    /** 熱點和人物重疊（實在挪不開）時，點擊算點人（離手指近的人） */
+     private tapFigureUnder(e?: EventTouch): boolean {
+         const at = e?.getUILocation?.();
+         if (!at || !this.isShopInterior()) return false;
+         const x = at.x - this.w / 2;
+         const y = at.y - this.h / 2;
+-        const hit = this.venueFigures?.hitRects().find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
++        const hit = this.venueFigures?.pickAt(x, y);
+         if (!hit) return false;
+-        this.onVenueFigureTap(hit.id);
++        this.onVenueFigureTap(hit);
+         return true;
+     }
+ 
 diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
-index 99fd318a8..968166be8 100644
+index e5d419cfcb..07698bc5e8 100644
 --- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 +++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 @@ -12,7 +12,7 @@
@@ -49,28 +72,32 @@ index 99fd318a8..968166be8 100644
  import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
  import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
  import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-@@ -22,7 +22,7 @@ import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, typ
- import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
- import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
+@@ -24,7 +24,7 @@ import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
  import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+ import { venueLiftDy } from '../LifeVenueCardLayout';
+ import { unitsPerCss } from '../StreetPanelLayout';
 -import { venueHitBox, type VenueHitBox } from '../LifeVenueFigureHit';
 +import { pickVenueHit, venueHitBox, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
  import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
  import { paintCityEmote } from './LifeCityEmoteArt';
  import type { CityEmote } from '../LifeCityQHeadModel';
-@@ -89,6 +89,7 @@ export class LifeVenueFigureLayer {
-     private hitNormal: Node | null = null;
-     private hitDuty: Node | null = null;
-     private readonly hitOrder = new Map<Node, number>();
-+    private readonly hits: VenueHitEntry[] = [];
-     private viewHalfW = 0;
+@@ -101,7 +101,7 @@ export class LifeVenueFigureLayer {
+     private readonly actIcons = new Map<string, Node[]>();
+     private quietIcons: Node[] = [];
+     /** 點擊框（層內座標）；當班武將排前面 */
+-    private hits: { id: string; duty: boolean; box: VenueHitBox }[] = [];
++    private hits: VenueHitEntry[] = [];
      private doings: Readonly<Record<string, VenueDoing>> = {};
      private pair: { fx: Node; group: Node } | null = null;
-@@ -240,13 +241,23 @@ export class LifeVenueFigureLayer {
+ 
+@@ -255,16 +255,31 @@ export class LifeVenueFigureLayer {
+         const n = makeBox(parent, 'Hit', new Color(0, 0, 0, 0));
          n.getComponent(Sprite)!.enabled = false;
          placeBox(n, box.x, box.y, box.w, box.h);
+-        const hit = { id: e.id, duty: !!e.jobIcon, box };
++        const hit = { id: e.id, duty: !!e.jobIcon, box, order };
+         if (hit.duty) this.hits.unshift(hit); else this.hits.push(hit);
          this.hitOrder.set(n, order);
-+        this.hits.push({ id: e.id, box, duty: !!e.jobIcon, order });
          const idx = parent.children.findIndex((c) => c !== n && (this.hitOrder.get(c) ?? 0) > order);
          if (idx >= 0) n.setSiblingIndex(idx);
          n.on(Node.EventType.TOUCH_START, () => undefined);
@@ -88,19 +115,17 @@ index 99fd318a8..968166be8 100644
 +        return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
 +    }
 +
++    /** 畫面座標（中心為原點、含鏡頭上移）點到誰；沒點到回 null */
++    public pickAt(x: number, y: number): string | null {
++        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
++        return pickVenueHit(this.hits, x, y - dy);
++    }
++
      /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
      private raiseOverlay(): void {
          const top = (): number => this.root.children.length - 1;
-@@ -647,6 +658,7 @@ export class LifeVenueFigureLayer {
-         this.hitNormal = null;
-         this.hitDuty = null;
-         this.hitOrder.clear();
-+        this.hits.length = 0;
-         for (const b of this.bodies) Tween.stopAllByTarget(b);
-         this.bodies.length = 0;
-         const walks = this.walkViews;
 diff --git a/tests/LifeVenueFigureHit.test.ts b/tests/LifeVenueFigureHit.test.ts
-index 88a98a288..235907e73 100644
+index 88a98a2886..7a8dac7b58 100644
 --- a/tests/LifeVenueFigureHit.test.ts
 +++ b/tests/LifeVenueFigureHit.test.ts
 @@ -3,26 +3,27 @@
@@ -136,7 +161,7 @@ index 88a98a288..235907e73 100644
      });
  
      suite.test('相鄰兩人：各自中心點只落在自己的框內，不被對方吃掉', () => {
-@@ -35,10 +36,34 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
+@@ -35,10 +36,48 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
          assert.isFalse(venueHitContains(a, 340, 200), 'B 中心不該點到 A');
      });
  
@@ -163,6 +188,20 @@ index 88a98a288..235907e73 100644
 +        const tap = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string>).tapTarget;
 +        assert.equals('A', tap.call(self, 'B', { getUILocation: () => ({ x: 270, y: 200 }) }));
 +        assert.equals('B', tap.call(self, 'B'));
++    });
++
++    suite.test('開卡鏡頭上移後，畫面座標仍點得到同一個人', () => {
++        const hits: VenueHitEntry[] = [
++            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 1 },
++            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 2 },
++        ];
++        const pickAt = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string | null>).pickAt;
++        for (const dy of [0, 500]) {
++            const self = { hits, root: { isValid: true, position: { y: dy } } };
++            assert.equals('A', pickAt.call(self, 270, dy + 200));
++            assert.equals('B', pickAt.call(self, 330, dy + 200));
++        }
++        assert.equals(null, pickAt.call({ hits, root: { isValid: true, position: { y: 500 } } }, 270, 200));
 +    });
 +
 +    suite.test('一樣近時：當班武將優先；同為一般則靠前（order 大）者優先', () => {

@@ -162,6 +162,8 @@ for (const k of [1, 6, 12]) for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) run(k, 
   }
 });
 
+import { venueCardLayout, venueLiftDy } from '../../../assets/scripts/ui/life/LifeVenueCardLayout';
+import { layoutFindButton } from '../../../assets/scripts/ui/life/LifeFindButtonLayout';
 import { pickVenueHit as pickOld, venueHitBox as boxOld } from './_old-hit';
 // [名稱, 設計寬, 設計高, 手機 CSS 寬]；直式 FIXED_WIDTH 1080、橫式 FIXED_HEIGHT 1080
 const SCREENS: [string, number, number, number][] = [['直式 390×844', 1080, 2340, 390 / 1080], ['直式 360×780', 1080, 2340, 360 / 1080], ['直式 390×693', 1080, 1920, 390 / 1080], ['橫式 844×390', 2340, 1080, 390 / 1080]];
@@ -172,7 +174,7 @@ const topmost = (hits: any[], px: number, py: number) => {   // 原本：整張�
 };
 (async () => {
   for (const [label, w, h, css] of SCREENS) {
-    const cols = ['原本', 'f0f75', '修正'].map((name) => ({ name, n: 0, thin: 0, bad: 0, centre: 0, minRun: 1e9, minFrac: 1, venues: new Set<string>() }));
+    const cols = ['原本', 'f0f75', '修正', '修正·選中後'].map((name) => ({ name, n: 0, thin: 0, bad: 0, centre: 0, minRun: 1e9, minFrac: 1, venues: new Set<string>() }));
     let worseThanOrig = 0;
     for (const g of groups.values()) {
       captured = []; bodies = [];
@@ -209,6 +211,32 @@ const topmost = (hits: any[], px: number, py: number) => {   // 原本：整張�
           if (set.pick(set.hits as any, mid.x + mid.w / 2, mid.y + mid.h / 2) !== c.id) col.centre++;
         }
       });
+      // 選中後：開卡鏡頭上移、狀態卡與找人鈕擋住觸控（選單點空白已關）
+      {
+        const find = layoutFindButton(w, h, []);
+        const block = [{ x: find.x, y: find.y, w: find.w, h: find.h }];
+        const at = venueCardLayout(w, h, block);
+        const figs = (layer as any).figures as Map<string, { headY: number; unit: number }>;
+        const list = captured.map((c) => ({ footY: c.box.y, headY: figs.get(c.id)!.headY }));
+        const dy = venueLiftDy(rect.h, list, at.blockTop);
+        const covers = [at.card, ...block];
+        const col = cols[3];
+        for (const c of captured) {
+          const b = c.box, NX = 120, NY = 48; let mine = 0, best = 0;
+          for (let j = 0; j < NY; j++) {
+            let run = 0;
+            for (let i = 0; i < NX; i++) {
+              const px = b.x + (i + 0.5) * b.w / NX, py = b.y + (j + 0.5) * b.h / NY, sy = py + dy;
+              const open = px >= -w / 2 && px <= w / 2 && sy >= -h / 2 && sy <= h / 2 && !covers.some((r) => px >= r.x && px <= r.x + r.w && sy >= r.y && sy <= r.y + r.h);
+              if (open && pickVenueHit(captured, px, py) === c.id) { mine++; run++; best = Math.max(best, run); } else run = 0;
+            }
+          }
+          const runCss = best * b.w / NX * css, frac = mine / (NX * NY);
+          col.n++; col.minRun = Math.min(col.minRun, runCss); col.minFrac = Math.min(col.minFrac, frac);
+          if (runCss < 44) col.thin++;
+          if (runCss < 44 && frac < 0.5) { col.bad++; col.venues.add(g.venue); }
+        }
+      }
       for (const r of Object.values(runs)) if (r[1] < 44 && r[1] < r[0] - 1) worseThanOrig++;
     }
     console.log(`\n== ${label}（名單 ${groups.size}、人次 ${cols[0].n}）`);
