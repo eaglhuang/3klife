@@ -113,6 +113,9 @@ import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
+import { battleSharedWeather } from '../../core/systems/BattleSharedWeather';
+import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
+import worldWeatherJson from '../../../resources/data/world-weather.v1.json';
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
@@ -8351,6 +8354,10 @@ export class LobbyScene extends Component {
      */
     private _resolveEncounterWeather(encounter: EncounterConfig): Weather {
         const time = services().session.gameTime;
+        const shared = battleSharedWeather(worldWeatherJson as unknown as WorldWeatherTable, {
+            encounter, regionId: services().session.playerHallMapSeat, year: time.currentYear, season: time.currentSeason,
+        });
+        if (shared !== null) return shared;
         return rollBattleWeather({
             season: time.currentSeason,
             encounter,

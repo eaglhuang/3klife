@@ -1,0 +1,71 @@
+/**
+ * BattleSharedWeather.test.ts — 戰場改讀共用天氣：開關關著一個位元都不差；開著時劇本照舊、雪轉霧、與大街同一份
+ */
+import { assert, TestSuite } from './TestRunner';
+import * as fs from 'fs';
+import * as path from 'path';
+import weatherJson from '../assets/resources/data/world-weather.v1.json';
+import seasonJson from '../assets/resources/data/battle-weather-season.json';
+import encountersJson from '../assets/resources/data/encounters.json';
+import { Weather } from '../assets/scripts/shared/CommonEnums';
+import { createSeededRng, rollBattleWeather, seasonWeatherSeed, type BattleWeatherSeasonTable, type WeatherRollEncounter } from '../assets/scripts/core/systems/BattleWeatherRoll';
+import { battleSharedWeather, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
+import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+
+const T = weatherJson as unknown as WorldWeatherTable;
+const ON: WorldWeatherTable = { ...T, battleUsesSharedWeather: true };
+const DAY = 86400000;
+const raw = encountersJson as unknown as { encounters?: unknown };
+const encounters = Object.values((raw.encounters ?? raw) as Record<string, WeatherRollEncounter & { id: string }>);
+const regions = Object.values(T.zones).reduce<string[]>((all, z) => all.concat(z.provinces), []);
+
+/** 大廳 _resolveEncounterWeather 的同一套算式 */
+function resolve(table: WorldWeatherTable, e: WeatherRollEncounter & { id: string }, regionId: string, year: number, season: number, nowMs: number): Weather {
+    return battleSharedWeather(table, { encounter: e, regionId, year, season, nowMs })
+        ?? rollBattleWeather({ season, encounter: e, table: seasonJson as unknown as BattleWeatherSeasonTable, rng: createSeededRng(seasonWeatherSeed(year, season, e.id)) }).weather;
+}
+
+export function createBattleSharedWeatherSuite(): TestSuite {
+    const suite = new TestSuite('BattleSharedWeather（戰場改讀共用天氣，預設關）');
+
+    suite.test('資料檔預設關；網址參數可開', () => {
+        assert.isFalse(T.battleUsesSharedWeather === true);
+        assert.isFalse(sharedBattleWeatherOn(T));
+        const g = globalThis as { location?: unknown };
+        const before = g.location;
+        g.location = { search: '?battleWeatherShared=1' };
+        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { g.location = before; }
+    });
+
+    suite.test('開關關著：每一關、每個州、每季每天都和原本抽的完全一樣', () => {
+        const table = seasonJson as unknown as BattleWeatherSeasonTable;
+        let checked = 0;
+        for (const e of encounters) for (let year = 1; year <= 5; year++) for (let season = 1; season <= 4; season++) {
+            const old = rollBattleWeather({ season, encounter: e, table, rng: createSeededRng(seasonWeatherSeed(year, season, e.id)) }).weather;
+            for (const regionId of regions) assert.equals(old, resolve(T, e, regionId, year, season, DAY * 40000));
+            checked++;
+        }
+        assert.equals(encounters.length * 20, checked);
+    });
+
+    suite.test('開著：劇本照舊；其他等於大街那份天氣，雪轉霧', () => {
+        let snow = 0;
+        for (const e of encounters) for (const regionId of regions) for (let d = 0; d < 90; d += 3) {
+            const nowMs = DAY * (40000 + d);
+            const got = resolve(ON, e, regionId, 2, 4, nowMs);
+            if (e.weather) { assert.equals(resolve(T, e, regionId, 2, 4, nowMs), got); continue; }
+            const street = currentWorldWeather(ON, { regionId, year: 2, season: 4 }, nowMs).weather;
+            if (street === Weather.Snow) snow++;
+            assert.equals(street === Weather.Snow ? Weather.Fog : street, got);
+            assert.isTrue(got !== Weather.Snow);
+        }
+        assert.isTrue(snow > 0, '樣本裡要真的遇到雪');
+    });
+
+    suite.test('大廳取天氣先問共用天氣，回 null 才走原本抽取', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.isTrue(src.includes('if (shared !== null) return shared;\n        return rollBattleWeather({'));
+    });
+
+    return suite;
+}

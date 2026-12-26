@@ -22,6 +22,8 @@ export interface WorldWeatherZone {
 export interface WorldWeatherTable {
     readonly version: number;
     readonly spellDays: number;
+    /** 戰場改讀這份天氣的開關，預設關（BattleSharedWeather） */
+    readonly battleUsesSharedWeather?: boolean;
     /** 查不到州時用的氣候區 */
     readonly defaultZone: string;
     readonly zones: Readonly<Record<string, WorldWeatherZone>>;
