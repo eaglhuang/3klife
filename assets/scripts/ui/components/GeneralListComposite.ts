@@ -1526,6 +1526,7 @@ export class GeneralListComposite extends CompositePanel {
         let iconNode = host.getChildByName(STAT_ICON_NODE_NAME);
         if (!iconNode) {
             iconNode = new Node(STAT_ICON_NODE_NAME);
+            iconNode.layer = host.layer; // 不設圖層的話畫面相機看不到
             iconNode.addComponent(UITransform).setContentSize(size, size);
             host.addChild(iconNode);
         }
