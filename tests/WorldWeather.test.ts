@@ -5,7 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import table from '../assets/resources/data/world-weather.v1.json';
 import geo from '../assets/resources/data/world-geo.v1.json';
 import { Weather } from '../assets/scripts/shared/CommonEnums';
-import { validateWorldWeatherTable, weatherZoneOf, worldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable, weatherRegionOfCity, weatherZoneOf, worldWeather, worldWeatherDay, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
 
 const T = table as unknown as WorldWeatherTable;
 
@@ -65,6 +65,18 @@ export function createWorldWeatherSuite(): TestSuite {
         assert.isTrue((share('liang', 1)[Weather.Sandstorm] ?? 0) > 0.2);
         assert.isTrue(share('jiao', 4)[Weather.Snow] === undefined);
         for (const p of geo.provinces) for (const season of [1, 2, 3]) assert.isTrue(!(T.zones[weatherZoneOf(T, p.id)].seasons[String(season)] as Record<string, number>).SNOW, p.id);
+    });
+
+    suite.test('共用的日：台灣時間換日；現在的天氣等於用這個日去查；城查得到州', () => {
+        const midnight = Date.UTC(2026, 11, 26, 16, 0, 0); // UTC+8 的 12/27 00:00
+        assert.equals(worldWeatherDay(midnight - 1) + 1, worldWeatherDay(midnight));
+        assert.equals(worldWeatherDay(midnight), worldWeatherDay(midnight + 86400000 - 1));
+        assert.equals(1, worldWeatherDay(0));
+        const at = { regionId: weatherRegionOfCity(geo.cities, 'jianye'), year: 2, season: 2 };
+        assert.equals('yang', at.regionId);
+        assert.equals('', weatherRegionOfCity(geo.cities, 'nowhere'));
+        assert.equals(JSON.stringify(worldWeather(T, { ...at, day: worldWeatherDay(midnight) })), JSON.stringify(currentWorldWeather(T, at, midnight)));
+        assert.isTrue(isRainyWeather(Weather.Thunder) && isRainyWeather(Weather.Rain) && !isRainyWeather(Weather.Fog));
     });
 
     suite.test('壞資料與壞日期拋錯', () => {

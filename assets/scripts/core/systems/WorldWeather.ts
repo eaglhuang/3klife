@@ -4,7 +4,8 @@
  * 同樣的（地區、年、季、日）永遠得到同樣的天氣與強度：不存檔、不留亂數狀態。
  * 大街、大地圖、模擬市民、戰場都該問這裡，畫面各自接。
  *   - 地區用州 id（world-geo 的 province）；同一氣候區的州同一天天氣相同。
- *   - 日由呼叫端給（從 1 起算）；同一種天氣持續 spellDays 天，強度逐日變。
+ *   - 「日」一律用 worldWeatherDay()（現實日期，固定 UTC+8 換日），各畫面不准自己算；
+ *     要「現在的天氣」直接呼叫 currentWorldWeather()。同一種天氣持續 spellDays 天，強度逐日變。
  *   - 權重在 data/world-weather.v1.json。
  *
  * Unity 對照：像 ScriptableObject 氣候表加一個以座標與日期當種子的查詢函式。
@@ -32,7 +33,7 @@ export interface WorldWeatherQuery {
     readonly year: number;
     /** 1 春～4 冬 */
     readonly season: number;
-    /** 本季第幾天，從 1 起算 */
+    /** 用 worldWeatherDay() 取得 */
     readonly day: number;
 }
 
@@ -93,4 +94,28 @@ export function worldWeather(table: WorldWeatherTable, query: WorldWeatherQuery)
     if (weather === Weather.Clear) return { weather, intensity: 0, zone };
     const roll = createSeededRng(hashWeatherSeed(`wxi|${zone}|${year}|${season}|${day}`))();
     return { weather, intensity: roll < 0.5 ? 1 : roll < 0.85 ? 2 : 3, zone };
+}
+
+/** 換日時區固定 UTC+8：不看裝置時區，同一瞬間所有人、伺服器拿到同一個日 */
+const DAY_OFFSET_MS = 8 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 天氣用的「日」（全遊戲唯一算法）：1970-01-01（UTC+8）起第幾天，從 1 起算。不加存檔欄位 */
+export function worldWeatherDay(nowMs: number = Date.now()): number {
+    return Math.floor((nowMs + DAY_OFFSET_MS) / DAY_MS) + 1;
+}
+
+/** 此刻某州的天氣；year、season 用 GameClock 的 currentYear、currentSeason（1～4） */
+export function currentWorldWeather(table: WorldWeatherTable, at: Omit<WorldWeatherQuery, 'day'>, nowMs: number = Date.now()): WorldWeatherResult {
+    return worldWeather(table, { ...at, day: worldWeatherDay(nowMs) });
+}
+
+/** 城 → 州（world-geo 的 cities）；查不到回空字串，查詢時歸 defaultZone */
+export function weatherRegionOfCity(cities: readonly { readonly id: string; readonly province: string }[], cityId: string): string {
+    return cities.find((c) => c.id === cityId)?.province ?? '';
+}
+
+/** 畫面要不要下雨（雨、雷都算） */
+export function isRainyWeather(weather: Weather): boolean {
+    return weather === Weather.Rain || weather === Weather.Thunder;
 }
