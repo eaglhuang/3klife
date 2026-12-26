@@ -1,0 +1,204 @@
+{
+  "id": "life-duo100",
+  "source": "origin/planning/antigravity life-mini-duo-100.json (v2)",
+  "items": [
+    {
+      "id": "du_001",
+      "introKey": "life.duo100.du_001.intro",
+      "place": "mkt_street",
+      "period": null,
+      "rel": "stranger",
+      "romance": false,
+      "gestureA": "yield",
+      "gestureB": "yield",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_001.choice_good",
+          "resultKey": "life.duo100.du_001.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_001.choice_funny",
+          "resultKey": "life.duo100.du_001.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_006",
+      "introKey": "life.duo100.du_006.intro",
+      "place": "mkt_street",
+      "period": null,
+      "rel": "rival",
+      "romance": false,
+      "gestureA": "cold_avoid",
+      "gestureB": "cold_avoid",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_006.choice_good",
+          "resultKey": "life.duo100.du_006.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_006.choice_funny",
+          "resultKey": "life.duo100.du_006.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_022",
+      "introKey": "life.duo100.du_022.intro",
+      "place": "mkt_teahouse",
+      "period": null,
+      "rel": "rival",
+      "romance": false,
+      "gestureA": "stare",
+      "gestureB": "cold_avoid",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_022.choice_good",
+          "resultKey": "life.duo100.du_022.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_022.choice_funny",
+          "resultKey": "life.duo100.du_022.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_031",
+      "introKey": "life.duo100.du_031.intro",
+      "place": "mkt_tavern",
+      "period": null,
+      "rel": "acquaintance",
+      "romance": false,
+      "gestureA": "toast",
+      "gestureB": "nod",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_031.choice_good",
+          "resultKey": "life.duo100.du_031.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_031.choice_funny",
+          "resultKey": "life.duo100.du_031.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_033",
+      "introKey": "life.duo100.du_033.intro",
+      "place": "mkt_bookshop",
+      "period": null,
+      "rel": "rival",
+      "romance": false,
+      "gestureA": "cold_avoid",
+      "gestureB": "hand_over",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_033.choice_good",
+          "resultKey": "life.duo100.du_033.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_033.choice_funny",
+          "resultKey": "life.duo100.du_033.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_057",
+      "introKey": "life.duo100.du_057.intro",
+      "place": "mkt_street",
+      "period": null,
+      "rel": "rival",
+      "romance": false,
+      "gestureA": "stare",
+      "gestureB": "stare",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_057.choice_good",
+          "resultKey": "life.duo100.du_057.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_057.choice_funny",
+          "resultKey": "life.duo100.du_057.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_062",
+      "introKey": "life.duo100.du_062.intro",
+      "place": "mkt_teahouse",
+      "period": null,
+      "rel": "acquaintance",
+      "romance": false,
+      "gestureA": "yield",
+      "gestureB": "toast",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_062.choice_good",
+          "resultKey": "life.duo100.du_062.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_062.choice_funny",
+          "resultKey": "life.duo100.du_062.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_066",
+      "introKey": "life.duo100.du_066.intro",
+      "place": "mkt_street",
+      "period": null,
+      "rel": "stranger",
+      "romance": false,
+      "gestureA": "bow",
+      "gestureB": "yield",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_066.choice_good",
+          "resultKey": "life.duo100.du_066.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_066.choice_funny",
+          "resultKey": "life.duo100.du_066.result_funny",
+          "affinity": 0
+        }
+      ]
+    },
+    {
+      "id": "du_095",
+      "introKey": "life.duo100.du_095.intro",
+      "place": "mkt_tavern",
+      "period": null,
+      "rel": "rival",
+      "romance": false,
+      "gestureA": "cold_avoid",
+      "gestureB": "toast",
+      "choices": [
+        {
+          "textKey": "life.duo100.du_095.choice_good",
+          "resultKey": "life.duo100.du_095.result_good",
+          "affinity": 1
+        },
+        {
+          "textKey": "life.duo100.du_095.choice_funny",
+          "resultKey": "life.duo100.du_095.result_funny",
+          "affinity": 0
+        }
+      ]
+    }
+  ]
+}
