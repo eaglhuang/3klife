@@ -364,6 +364,7 @@ export class LifeVenueFigureLayer {
 
     /** 持物／桌上道具：蓋在身體前面；站著的人身前補一張小桌，手上的東西跟著上下晃 */
     private addProp(group: Node, prop: VenueDoingProp, at: { cx: number; headY: number; fh: number }, amp: number, phase: number, token: number): void {
+        if (!prop.icon) return; // 吃東西：不畫桌子與白碗
         const seated = !!group.getChildByName('Table');
         const footY = group.getChildByName('Shadow')?.position.y ?? at.headY - at.fh;
         const onTable = prop.on === 'table';
@@ -373,7 +374,7 @@ export class LifeVenueFigureLayer {
         const half = this.viewHalfW - s / 2;
         const x = Math.max(-half, Math.min(half, onTable ? at.cx : at.cx + at.fh * 0.2));
         const y = onTable ? tableTop - s * 0.18 : footY + at.fh * 0.22;
-        const n = prop.icon ? this.addImage(group, 'Prop', prop.icon, x - s / 2, y, s, token) : this.addBowl(group, x, tableTop, s);
+        const n = this.addImage(group, 'Prop', prop.icon, x - s / 2, y, s, token);
         if (!onTable) {
             this.bodies.push(n);
             tween(n).delay(phase).by(0.3, { position: new Vec3(0, amp * 1.6, 0) }, { easing: 'sineInOut' }).by(0.3, { position: new Vec3(0, -amp * 1.6, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();

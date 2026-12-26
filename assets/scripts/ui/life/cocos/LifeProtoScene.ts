@@ -823,6 +823,8 @@ export class LifeProtoScene extends Component {
     private workBtn: Node | null = null;
     private workLabel: Label | null = null;
     /** 上次算好的按鈕文字狀態；沒變就不重設文字 */
+    /** 打工目前收在「這裡能做什麼」清單裡 */
+    private workListed = false;
     private workBtnKey = '';
     /** 打工演出中的武將（演出時站定，不能重按，找人鈕隱藏）；null＝沒在演 */
     private workActing: Actor | null = null;
@@ -2041,7 +2043,7 @@ export class LifeProtoScene extends Component {
     private layoutPlayerButtons(w: number, h: number): void {
         const p = isPortrait(w, h); // 直式：按鈕加寬，高度跟找人鈕一致
         // 工作店裡多一顆「來打工」：排在城市地圖、我的作品的左邊，同一列（有無家臣都先留位，免得一進店就跳動）
-        const workOn = this.workSlotOn();
+        const workOn = this.workSlotOn() && !this.workInSpotList();
         const rels = [p ? 0.36 : 0.17, p ? 0.3 : 0.105];
         if (workOn) rels.push(workButtonRel(p));
         const row = layoutBottomRow(w, h, rels);
@@ -2342,13 +2344,16 @@ export class LifeProtoScene extends Component {
         if (!btn || !btn.isValid || !this.built || !this.mindPanel) return;
         const find = layoutFindButton(this.w, this.h, this.findAvoid);
         const bar = this.streetEncounter?.barRect() ?? null;
-        const box = this.venueCardAt ? { ...this.venueCardEnvelope(this.venueCardAt), fits: true }
+        const shop = this.isShopInterior();
+        const box = shop ? { ...this.venueEnvelope(), fits: true }
             : layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
         const show = this.findShown && box.fits && !this.mindPanelOpen() && !this.festivalGame.busy;
-        const key = `${box.x}|${box.y}|${box.w}`;
+        const key = `${box.x}|${box.y}|${box.w}|${shop}`;
         if (key !== this.mailKey) {
             this.mailKey = key;
             placeBox(btn, box.x, box.y, box.w, box.h);
+            // 店內不要大棕框，只留小信封
+            btn.getComponent(Sprite)!.color = new Color(120, 70, 30, shop ? 0 : 245);
             this.drawMailIcon(box.w, box.h);
         }
         const toggled = btn.active !== show;
@@ -2365,9 +2370,9 @@ export class LifeProtoScene extends Component {
         const dotGfx = this.mailDotGfx;
         if (!icon || !iconGfx || !dot || !dotGfx) return;
         const pad = w * 0.16;
-        placeBox(icon, pad, pad, w - pad * 2, h - pad * 2);
         const iw = w - pad * 2;
-        const ih = h - pad * 2;
+        const ih = iw * 0.72;
+        placeBox(icon, pad, (h - ih) / 2, iw, ih);
         iconGfx.clear();
         iconGfx.fillColor = new Color(255, 240, 200, 255);
         iconGfx.rect(0, 0, iw, ih);
@@ -3920,11 +3925,14 @@ export class LifeProtoScene extends Component {
         this.slotSkipRect = rect;
         this.slotSkipShown = !!rect;
         view.layoutButton(this.w, this.h, rect);
+        // 店內信封掛在跳過鈕下方，跟著重排
+        if (this.isShopInterior()) this.syncMailEntry();
     }
 
     /** 右下角的信封、節慶入口、路上事件橫條與「往右滑」提示：時段跳過鈕不疊上去（換成左下原點） */
     private cornerSkipBlocked(): FindRect[] {
-        return [this.mailRect, this.festivalGame.entryRect(), this.swipeHintRect, this.streetEncounter?.barRect() ?? null]
+        // 店內信封跟著跳過鈕走，不能反過來擋它
+        return [this.isShopInterior() ? null : this.mailRect, this.festivalGame.entryRect(), this.swipeHintRect, this.streetEncounter?.barRect() ?? null]
             .filter((r): r is FindRect => !!r)
             .map((r) => ({ x: r.x + this.w / 2, y: r.y + this.h / 2, w: r.w, h: r.h }));
     }
@@ -4188,7 +4196,7 @@ export class LifeProtoScene extends Component {
         const label = makeLabel(btn, 'Text', 24, new Color(255, 240, 190, 255));
         label.enableWrapText = true;
         btn.active = false;
-        onTapButton(btn, () => this.openSpotList());
+        onTapButton(btn, (e?: EventTouch) => { if (!this.tapFigureUnder(e)) this.openSpotList(); });
         this.spotListBtn = btn;
         this.spotListLabel = label;
     }
@@ -4197,7 +4205,9 @@ export class LifeProtoScene extends Component {
         if (this.node.getChildByName(SHOP_PANEL) || this.node.getChildByName('LifeSkillPractice')) return;
         const w = this.w;
         const h = this.h;
-        const L = venueListSheet(w, h, this.spotListRest.length);
+        this.refreshWorkButton();
+        const work = this.workListed ? this.workLabel?.string.replace('\n', '　') ?? '' : '';
+        const L = venueListSheet(w, h, this.spotListRest.length + (work ? 1 : 0));
         const font = Math.round(18 * unitOf(w, h));
         const panel = newUiNode(SHOP_PANEL, this.node);
         const close = (): void => { if (panel.isValid) panel.destroy(); };
@@ -4224,6 +4234,7 @@ export class LifeProtoScene extends Component {
             MaterialPlate.attach(box, { material: 'porcelain', kind });
         };
         this.spotListRest.forEach((sp, i) => button('Btn' + i, L.items[i], this.t(sp.labelKey), 'sub', () => this.openSpot(sp)));
+        if (work) button('Work', L.items[this.spotListRest.length], work, 'sub', () => this.onWorkTap());
         button('Close', L.close, this.t('life.street_shop.close'), 'main', () => undefined);
     }
 
@@ -4272,12 +4283,12 @@ export class LifeProtoScene extends Component {
         }
         const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId);
         for (const ps of spots) ps.node.active = false;
-        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons]);
+        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons, this.workListed]);
         if (key === this.spotKey) return;
         this.spotKey = key;
         this.spotListRest = spots.map((p) => p.spot);
         const u = unitOf(this.w, this.h);
-        this.placeSpotListButton(spots.length > 0 ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u) : null);
+        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u) : null);
     }
 
     /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */
@@ -4321,6 +4332,7 @@ export class LifeProtoScene extends Component {
         }
         const bar = this.streetEncounter?.barRect() ?? null;
         if (bar) out.push(bar);
+        if (this.mailRect && this.isShopInterior()) out.push(this.mailRect);
         const at = this.venueCardAt;
         if (at) {
             const d = at.radial.d;
@@ -4385,13 +4397,17 @@ export class LifeProtoScene extends Component {
         return venueCardLeftFor(this.w, this.h, [...lay.slots, ...(lay.prev ? [lay.prev] : []), ...(lay.next ? [lay.next] : [])]);
     }
 
-    /** 卡開著時信封的位置：頁首列（時段徽章、府庫條、跳時段鈕）下方右側 */
-    private venueCardEnvelope(at: VenueCardLayout): FindRect {
+    /** 店內信封的位置：右上「跳過」鈕正下方；開卡時讓開圓形互動鈕 */
+    private venueEnvelope(): FindRect {
         const rects = this.treasuryBar?.rects;
-        const header = [resolveLifeUiLayout(this.w, this.h).slotBadge, rects?.bar, rects?.arrears, this.slotSkipRect];
+        const skip = this.slotSkipRect;
+        const header = [resolveLifeUiLayout(this.w, this.h).slotBadge, rects?.bar, rects?.arrears, skip];
         const bottom = Math.min(...header.map((r) => (r ? r.y - this.h / 2 : this.h / 2)));
-        const d = at.radial.d;
-        return venueEnvelopeRect(this.w, this.h, bottom, at.radial.buttons.map((b) => ({ x: b.x - d / 2, y: b.y - d / 2, w: d, h: d })));
+        const at = this.venueCardAt;
+        const d = at?.radial.d ?? 0;
+        const avoid: FindRect[] = at ? at.radial.buttons.map((b) => ({ x: b.x - d / 2, y: b.y - d / 2, w: d, h: d })) : [];
+        for (const r of [this.festivalGame.entryRect(), this.streetEncounter?.barRect() ?? null]) if (r) avoid.push(r);
+        return venueEnvelopeRect(this.w, this.h, bottom, avoid, skip ? { x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h } : null);
     }
 
     /** 目前真的站在店裡的人（其餘列在左側頭像欄） */
@@ -5204,7 +5220,14 @@ export class LifeProtoScene extends Component {
             if (key !== this.workBtnKey) label.string = `${text.title}\n${text.sub}`;
         }
         if (key !== this.workBtnKey) this.workBtnKey = key;
-        if (btn.active !== show) btn.active = show;
+        const listed = show && this.workInSpotList();
+        this.workListed = listed;
+        if (btn.active !== (show && !listed)) btn.active = show && !listed;
+    }
+
+    /** 直拿店內：打工鈕不排在底列（字會太小），收進「這裡能做什麼」清單 */
+    private workInSpotList(): boolean {
+        return this.h > this.w && this.isShopInterior();
     }
 
     /** 按「來打工」：先過 LifeWorkDesk（擋下就說原因），過了就發工錢、記次數與經驗，再演出 */
