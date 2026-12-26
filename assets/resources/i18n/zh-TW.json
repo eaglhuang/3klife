@@ -15279,5 +15279,9 @@
   "ui.marriage.spouse_full": "配偶名額已滿，只能婉拒。",
   "ui.governor.ux.troops_cap_gain": "兵源上限 +{0}",
   "ui.governor.ux.troops_cap": "兵源上限",
-  "battle.log.defeat_tally": "擊敗敵將，繳得虎符「{0}」"
+  "battle.log.defeat_tally": "擊敗敵將，繳得虎符「{0}」",
+  "sceneGambit.held.title": "任務戰法先留著",
+  "sceneGambit.held.body": "這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。",
+  "sceneGambit.held.ok": "知道了",
+  "sceneGambit.held.toggle": "任務戰法：這一關先留著"
 }
