@@ -10,6 +10,7 @@
  */
 import type { LobbyLineLoader } from './LobbyLineService';
 import festivalCalendarRaw from '../../../resources/data/dialogue/festival-calendar.json';
+import { isLineBlockedFor } from '../systems/AdultGate';
 
 export type FestiveKey = 'spring' | 'summer' | 'autumn' | 'winter' | 'new_year' | 'lantern' | 'dragon_boat' | 'mid_autumn' | 'double_ninth';
 export type FestiveLocale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
@@ -141,7 +142,8 @@ export class FestiveLineService {
         if (!file) return null;
         const own = file.data[generalId];
         if (Array.isArray(own)) {
-            const hit = pickAvoiding(own, lastLineId, (i) => `festive:${key}:${generalId}:${i}`, this._random);
+            const allowed = own.map((text) => (isLineBlockedFor(generalId, text) ? '' : text));
+            const hit = pickAvoiding(allowed, lastLineId, (i) => `festive:${key}:${generalId}:${i}`, this._random);
             if (hit) return { text: hit.text, lineId: `festive:${key}:${generalId}:${hit.index}` };
         }
         const generic = this._generic?.data.season?.[key];

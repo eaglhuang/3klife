@@ -6,6 +6,8 @@
  * 純邏輯，不依賴 Cocos；讀檔由場景負責（resources.load），讀完呼叫 setFile。
  */
 
+import { isLineBlockedFor } from '../systems/AdultGate';
+
 export interface GeneralLineServiceDeps {
     locale: () => string;
     random?: () => number;
@@ -52,8 +54,8 @@ export class GeneralLineService {
         if (this._deps.locale() !== 'zh-TW') return null;
         const file = this._files.get(generalLinePath(dir, generalId));
         if (file === undefined || file === null) return null;
-        const pool = pickNested(file, keys);
-        if (!pool) return null;
+        const pool = pickNested(file, keys)?.filter((text) => !isLineBlockedFor(generalId, text));
+        if (!pool || pool.length === 0) return null;
         return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
     }
 

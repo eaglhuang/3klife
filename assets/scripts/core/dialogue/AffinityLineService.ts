@@ -6,6 +6,7 @@
  * 純邏輯：實際讀檔／釋放由注入的 loader 負責。用法：先 ensure(kind) 預載，之後 pick(武將, kind, 友誼值, 上一句) 同步取句。
  */
 import type { LobbyLineLoader } from './LobbyLineService';
+import { isLineBlockedFor } from '../systems/AdultGate';
 
 export type AffinityStage = 'stranger' | 'acquaint' | 'friend' | 'close';
 export type AffinityStagedKind = 'greet' | 'request' | 'thanks';
@@ -111,7 +112,7 @@ export class AffinityLineService {
         }
         if (!Array.isArray(lines)) return null;
         const usable = lines
-            .map((text, index) => ({ text: typeof text === 'string' ? text.trim() : '', index }))
+            .map((text, index) => ({ text: typeof text === 'string' && !isLineBlockedFor(generalId, text) ? text.trim() : '', index }))
             .filter((line) => line.text.length > 0);
         if (usable.length === 0) return null;
         const idOf = (index: number) => `affinity:${kind}:${bucket}:${index}`;

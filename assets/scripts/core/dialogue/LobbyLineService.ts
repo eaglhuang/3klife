@@ -7,6 +7,8 @@
  * 退回順序：目前語系缺檔 → zh-TW 同情境檔；武將沒有句子 → pick 回 null，由呼叫端退回既有底稿（AvatarTalk 的 book 層）。
  * 用法：先 ensure(情境) 預載（非同步），之後 pick(武將, 情境, 上一句) 同步取句。
  */
+import { isLineBlockedFor } from '../systems/AdultGate';
+
 export type LobbyLineSituation = 'greet' | 'idle' | 'happy' | 'tired' | 'gift_thanks';
 export type LobbyLineLocale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
 
@@ -79,7 +81,7 @@ export class LobbyLineService {
         const lines = slot?.data[generalId];
         if (!slot || !Array.isArray(lines)) return null;
         const usable = lines
-            .map((text, index) => ({ text: typeof text === 'string' ? text.trim() : '', index }))
+            .map((text, index) => ({ text: typeof text === 'string' && !isLineBlockedFor(generalId, text) ? text.trim() : '', index }))
             .filter((line) => line.text.length > 0);
         if (usable.length === 0) return null;
         const candidates = usable.length > 1 && lastLineId

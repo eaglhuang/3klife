@@ -3754,7 +3754,7 @@ export class LifeProtoScene extends Component {
             const occupant = this.actors.find((o) => o.arrived && o.sceneId === venueId && o !== a);
             cands.push({ kind: 'venue', id: venueId, dist: Math.hypot(box.x - x, box.y - y), occupantId: occupant?.id ?? null });
         });
-        const source = { id: a.id, busy: false, venuePref: {}, itemPref: {} };
+        const source = { id: a.id, busy: false, venuePref: {}, itemPref: {}, minor: !isAdultId(this.realIdOfActor(a.id)) };
         const cool = (targetId: string) => this.grabCooldowns.get(pairKey(a.id, targetId)) ?? 0;
         const outcome = classifyGrabDrop(source, cands, this.grabCfg(), cool);
         this.applyGrabOutcome(a, outcome, x, y);

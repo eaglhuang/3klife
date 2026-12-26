@@ -23,3 +23,85 @@ export function setActualAgeSource(source: ((generalId: string) => number | unde
 export function isAdultId(generalId: string): boolean {
     return isAdultAge(actualAgeSource?.(generalId));
 }
+
+/**
+ * 未滿 18 的角色不能「自己講出口」的喝酒／請酒／討酒句（總PM：喝酒只給成年人）。
+ * 只標記、不改台詞；勸戒酒、怕誤事的句子不列。比對整句原文，台詞改字時這裡要跟著改（tests/MinorLines.test.ts 會抓）。
+ * 成年人照常講同一句。
+ */
+export const MINOR_BLOCKED_LINES: ReadonlySet<string> = new Set([
+    // 大廳 lobby-lines 關羽（四語）
+    '有酒有友，夫復何求，哈哈哈！',
+    '今天這酒香得很，連刀都想喝一口。',
+    '哈，禮輕情義重，謝啦，改日我請你喝酒。',
+    '有酒有友，夫复何求，哈哈哈！',
+    '今天这酒香得很，连刀都想喝一口。',
+    '哈，礼轻情义重，谢啦，改日我请你喝酒。',
+    'Good wine, good friends, what more could I want? Ha ha!',
+    'This wine smells so good today, even my blade wants a sip.',
+    'Ha, small gift, big heart. Thanks, I\'ll buy you a drink sometime.',
+    '酒があり、友がいる。これ以上何を望もうか、はっはっは！',
+    '今日の酒はやけに香りがいい。刀まで一口飲みたがってるぞ。',
+    'はは、贈り物は軽くとも心は重い。ありがとう、いつか酒をおごらせてくれ。',
+    // 沒有「酒」字的邀酒句：大廳 happy、好感 greet／thanks（四語）
+    '難得高興，要不要陪我喝一杯？',
+    '难得高兴，要不要陪我喝一杯？',
+    'Feeling good! Care to share a drink?',
+    '気分がいいな！一杯付き合わないか？',
+    '來得正好，陪我喝一杯如何？',
+    '来得正好，陪我喝一杯如何？',
+    'Good timing. Want to grab a drink?',
+    'ちょうど良いところに。一杯どうだ？',
+    '哈，你來啦！今天有空喝一杯？',
+    '哈，你来啦！今天有空喝一杯？',
+    'Ha, you\'re here! Free for a drink today?',
+    'おい、来たか！今日は一杯付き合わないか？',
+    '哈哈，夠義氣！這杯我請你。',
+    '哈哈，够义气！这杯我请你。',
+    'Ha! That\'s what I like about you. Drinks are on me!',
+    'はは、さすがだ！今日の酒は俺のおごりだ。',
+    // 抽卡 general-gacha-lines
+    '關某在此，主公且溫一杯酒，待某去去就回。',
+    // 節令 season/autumn 關羽（四語）
+    '這季節的螃蟹最肥，等會兒讓廚房弄一盤來下酒。',
+    '这季节的螃蟹最肥，等会儿让厨房弄一盘来下酒。',
+    'Crabs are at their best this season. Have the kitchen cook a plate for our drinks.',
+    'この季節のカニは一番うまい。台所に頼んで、酒の肴に一皿用意させよう。',
+    // 抓放 grabdrop（酒館、遞酒）
+    '酒館我愛去，溫一壺熱酒，聽人聊聊外頭的消息，舒服。',
+    '進了酒館，腰桿自然就鬆了，這裡的酒氣讓人踏實。',
+    '掌櫃的，來壺熱酒，我先把鬍子理好，再慢慢喝。',
+    '茶館太安靜，坐久了我渾身不自在，還是酒館熱鬧些。',
+    '好酒！先別開封，等我寫封信給大哥，再慢慢品。',
+    '這酒香得很，可惜酒溫要剛好，我最講究這個。',
+    '放著就行，酒涼了我可不喝，等熱一熱再說。',
+    '喝一小口行，多了可就誤事了。',
+    // 通用句：鬥嘴「輸了你請酒」
+    '比就比，誰怕誰，輸了你請酒。',
+    '比就比，谁怕谁，输了你请酒。',
+    'You\'re on! Loser buys drinks.',
+    '望むところだ。負けたら酒おごれ。',
+    // 通用句：市集小人「我要喝酒」
+    '茶水淡出鳥了，我要喝酒！',
+    '茶水淡出鸟了，我要喝酒！',
+    'This tea\'s so bland. Wine!',
+    '茶は味気ない、酒をくれ！',
+    // 通用句：店內與想法泡泡的討酒、分酒
+    '來碗酒，今天的事先放下。',
+    '酒香飄出來，聞著就想坐下。',
+    '你是我的好兄弟，這口酒我分你一半。',
+    '来碗酒，今天的事先放下。',
+    '酒香飘出来，闻着就想坐下。',
+    '你是我的好兄弟，这口酒我分你一半。',
+    'A bowl of wine. Today\'s troubles can wait.',
+    'The smell of wine drifts out, and I just want to sit down.',
+    'You\'re my brother. Have half my drink.',
+    '酒を一杯くれ。今日のことは一旦置いておこう。',
+    '酒の香りに誘われて、つい腰を下ろしたくなる。',
+    'お前は兄弟同然だ。この酒、半分やるよ。',
+]);
+
+/** 這句台詞能不能讓這位角色講；年齡不明一律當未成年 */
+export function isLineBlockedFor(generalId: string, text: string | null | undefined): boolean {
+    return !!text && MINOR_BLOCKED_LINES.has(text.trim()) && !isAdultId(generalId);
+}
