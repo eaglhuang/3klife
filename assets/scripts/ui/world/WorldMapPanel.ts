@@ -81,6 +81,7 @@ import { citiesOfProvince, frontierCardInput, frontierCardOn, nearestFrontier, t
 import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
 import { garrisonCardStats, garrisonIndex, grainText } from './CityGarrison';
+import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 
 const { ccclass } = _decorator;
 
@@ -199,6 +200,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _autoBtn: Node | null = null;
     /** 戰報入口鈕：只在 WORLD_REPORT_ENABLED 開時建立（關著時不建、版面不變） */
     private _reportBtn: Node | null = null;
+    private _reportHandle: UiButtonHandle | null = null;
     private _reportView: WorldReportView | null = null;
     private _reportOverlay: WorldReportOverlay | null = null;
     private _pReport: Node | null = null;
@@ -389,12 +391,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
         // 「戰報」入口鈕：開關關著時不建立，頂列版面與現在完全相同
         if (WORLD_REPORT_ENABLED) {
-            this._reportBtn = child(root, 'worldReportBtn', REPORT_BTN_W, CLOSE_H);
-            this._reportBtn.addComponent(Graphics);
-            const reportLabel = this._labelChild(this._reportBtn, 'label', 18, 0, 0);
-            reportLabel.string = tr('world.map.report.btn', '戰報');
-            reportLabel.color = new Color(255, 240, 210, 255);
-            this._reportBtn.on(Node.EventType.TOUCH_END, () => this._openReport());
+            // 走共用按鈕（ui/kit），點擊由 press 事件進來
+            this._reportHandle = mountUiButton(root, {
+                id: 'worldMap.report', role: 'tertiary', text: { key: 'world.map.report.btn', zhTW: '戰報' },
+            }, (event) => { if (event.type === 'press') this._openReport(); });
+            this._reportBtn = this._reportHandle.node;
         }
 
         root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
@@ -880,7 +881,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._showBtn, lay.show, SHOW_BTN_W, 18);
         put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
         if (this._reportBtn) {
-            if (lay.report) put(this._reportBtn, lay.report, REPORT_BTN_W, 18);
+            if (lay.report) this._reportHandle?.place(lay.report.x, lay.report.y, lay.report.w, lay.report.h);
             this._reportBtn.active = !!lay.report && !this._showing;
         }
         // 直式寬度放不下三顆加標題：收起「自動演」開關
