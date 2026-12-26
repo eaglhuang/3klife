@@ -12,7 +12,7 @@ import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -90,12 +90,12 @@ export class GroceryShopPanel extends Component {
         placeBox(title.node, 0, ph * 0.42, pw * 0.9, 56);
         title.string = t('life.grocery.title');
 
-        this.silverLabel = makeLabel(panel, 'Silver', 26, C_SUB, 'right');
+        this.silverLabel = makeLabel(panel, 'Silver', PHONE_MIN_FONT, C_SUB, 'right');
         placeBox(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
 
         TABS.forEach((id, i) => {
             const btn = makeBox(panel, `Tab_${id}`, C_TAB);
-            const lb = makeLabel(btn, 'Text', 28, C_TEXT);
+            const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
             lb.string = t(`life.grocery.tab.${id}`);
             const x = -pw * 0.3 + i * pw * 0.3;
             placeBox(btn, x, ph * 0.32, pw * 0.27, 60);
@@ -110,21 +110,21 @@ export class GroceryShopPanel extends Component {
 
         this.practiceRoot = newUiNode('Practice', panel);
         placeBox(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
-        const hint = makeLabel(this.practiceRoot, 'Hint', 28, C_SUB);
+        const hint = makeLabel(this.practiceRoot, 'Hint', PHONE_MIN_FONT, C_SUB);
         placeBox(hint.node, 0, ph * 0.12, pw * 0.8, 60);
         hint.string = t('life.grocery.practice_hint');
         const pbtn = makeBox(this.practiceRoot, 'PracticeBtn', C_BTN);
-        const plb = makeLabel(pbtn, 'Text', 30, C_TEXT);
+        const plb = makeLabel(pbtn, 'Text', PHONE_MIN_FONT, C_TEXT);
         plb.string = t('life.grocery.practice_btn');
         placeBox(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
         placeBox(plb.node, 0, 0, pw * 0.4, 68);
         pbtn.on(Node.EventType.TOUCH_END, () => this.deps.onPractice());
 
-        this.msg = makeLabel(panel, 'Msg', 26, C_SUB);
+        this.msg = makeLabel(panel, 'Msg', PHONE_MIN_FONT, C_SUB);
         placeBox(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
 
         const close = makeBox(panel, 'Close', C_CLOSE);
-        const cl = makeLabel(close, 'Text', 28, C_TEXT);
+        const cl = makeLabel(close, 'Text', PHONE_MIN_FONT, C_TEXT);
         cl.string = t('life.grocery.close');
         placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
         placeBox(cl.node, 0, 0, pw * 0.25, 60);
@@ -221,12 +221,12 @@ export class GroceryShopPanel extends Component {
         placeBox(root, 0, y, W, rh);
         const bg = makeBox(root, 'Bg', C_ROW);
         placeBox(bg, 0, 0, W, rh);
-        const name = makeLabel(root, 'Name', 28, C_TEXT, 'left');
+        const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
         placeBox(name.node, -W * 0.3, 0, W * 0.4, rh);
-        const info = makeLabel(root, 'Info', 26, C_SUB, 'right');
+        const info = makeLabel(root, 'Info', PHONE_MIN_FONT, C_SUB, 'right');
         placeBox(info.node, W * 0.12, 0, W * 0.3, rh);
         const btn = makeBox(root, 'Btn', C_BTN);
-        const btnLabel = makeLabel(btn, 'Text', 26, C_TEXT);
+        const btnLabel = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
         placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
         return { root, name, info, btn, btnLabel };

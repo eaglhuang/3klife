@@ -15,7 +15,7 @@ import {
     sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
 } from '../LifeShopGameLogic';
 import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { centeredPanel } from '../LifePortraitLayout';
 import { ShopGameExit } from '../LifeShopGameExit';
 import type { Translate } from './LifePanelView';
@@ -191,7 +191,7 @@ export class LifeShopGamePanel extends Component {
     private button(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, color: Color, onTap: () => void): { box: Node; lb: Label } {
         const box = makeBox(parent, name, color);
         this.place(box, fx, fy, fw, fh);
-        const lb = makeLabel(box, 'Text', 28, C_TEXT);
+        const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
         const ui = box.getComponent(UITransform)!;
         fitLabel(lb, ui.width, ui.height);
         box.on(Node.EventType.TOUCH_END, onTap);
@@ -264,7 +264,7 @@ export class LifeShopGamePanel extends Component {
     private buildTiles(): void {
         for (let i = 0; i < TILE_POOL; i++) {
             const box = makeBox(this.area, `Tile${i}`, C_TILE);
-            const lb = makeLabel(box, 'Text', 26, C_TEXT);
+            const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
             this.tiles.push(box);
             this.tileLbs.push(lb);
             this.tileOn.push(false);
