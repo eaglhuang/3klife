@@ -51,3 +51,10 @@ tsc -p tsconfig.test.json 0 錯。22972 過／2 紅／4 略過：
 
 - 刪（32 檔，+34／-1535）：小地圖播放元件與跳過列、州色層、特效層、鏡頭序列與姿態換算、演出佇列、hall-map-layout.json、season-tint 主題欄、泡泡避讓沙盤、只測這些的測試；budget／skin 清單移除 lite 圖。大地圖州色、城旁標記、換季全螢幕演出保留。不含二進位。
 - 留：WORLD_STAGE_FX／isWorldStageFx（測試把關大地圖 fx 資料）、HallMapFocusPlanner 的事件型別與 readProvinceCentroids（後者現僅測試用）、主翻譯檔的 UI_HALL_SANDBOX 與 ui.hall.map.title。
+
+## 補記：驗收期間分支頭移到 1f0fa74d8（黃巾戰改秋季起出現）
+
+- 黃巾關出現時機以新頭為準；第一年補丁已改到 1f0fa74d8 上，只保留「打不了的關不開打」與「特許跟著實際關卡」。上文 docs/patches/first-year-1228b.patch 的「首戰改排黃巾關」已不在補丁裡；「春天就打黃巾關」那條裁定不用了。
+- 在 1f0fa74d8 上：新檔春季按出戰，六少年不能打一般關，原本會以成年趙雲頂替，疊上補丁後改為提示、不進戰場（要推進到秋季才有關可打，請確認這是設計）。
+- 兩筆補丁依序 git am 可疊；tsc 0 錯；全套 22954 過、0 紅、4 略過。
+- 1f0fa74d8 本身的新功能（代打模擬等）只跑了測試，沒有做獨立驗收。

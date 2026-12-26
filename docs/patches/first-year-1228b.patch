@@ -1,26 +1,26 @@
-From 8e6318d24dd24fec938ba12601e4a0533924a9dd Mon Sep 17 00:00:00 2001
+From d8f56601ef37340ca085f61b9cf11dc5e336c5c6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 22:47:22 +0000
-Subject: [PATCH] =?UTF-8?q?fix(first-year):=20=E9=A6=96=E6=88=B0=E6=94=B9?=
- =?UTF-8?q?=E6=8E=92=E9=BB=83=E5=B7=BE=E9=97=9C=EF=BC=8C=E5=85=AD=E5=B0=91?=
- =?UTF-8?q?=E5=B9=B4=E6=89=93=E4=B8=8D=E4=BA=86=E7=9A=84=E9=97=9C=E4=B8=8D?=
- =?UTF-8?q?=E9=96=8B=E6=89=93?=
+Subject: [PATCH] =?UTF-8?q?fix(first-year):=20=E6=89=93=E4=B8=8D=E4=BA=86?=
+ =?UTF-8?q?=E7=9A=84=E9=97=9C=E4=B8=8D=E9=96=8B=E6=89=93=EF=BC=8C=E5=87=BA?=
+ =?UTF-8?q?=E6=88=B0=E7=89=B9=E8=A8=B1=E8=B7=9F=E8=91=97=E5=AF=A6=E9=9A=9B?=
+ =?UTF-8?q?=E9=97=9C=E5=8D=A1?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-- 新流程存檔原本第一戰是 encounter-001，六少年不能出戰時戰場退回 generals.json 的成年趙雲
-- 出戰特許改跟著實際開打的關卡（BOSS 不再沿用大廳停著的黃巾關）
+- 春季六少年不能打一般關時，按出戰不進戰場（原本退回 generals.json 的成年版）
+- BOSS 不再沿用大廳停著的黃巾關特許
 - 開關關或舊存檔行為不變
 
 Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
 ---
  assets/scripts/core/managers/GameSession.ts |  5 ++
- assets/scripts/ui/scenes/LobbyScene.ts      | 23 ++++++-
+ assets/scripts/ui/scenes/LobbyScene.ts      | 19 +++++
  i18n-requests/PROG-first-year-6a-1228b.json |  7 ++
- tests/FirstYearSixYouths.test.ts            | 71 +++++++++++++++++++++
- 4 files changed, 105 insertions(+), 1 deletion(-)
+ tests/FirstYearSixYouths.test.ts            | 78 +++++++++++++++++++++
+ 4 files changed, 109 insertions(+)
 
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
 index 78cba3e1a..fab6d6700 100644
@@ -39,7 +39,7 @@ index 78cba3e1a..fab6d6700 100644
      public isNonMartialStoryLead(generalId: string): boolean {
          return this._storyExemptIds().includes(generalId) && !firstYearFlowConfig().martialLeadIds.includes(generalId);
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 1ab98f5d7..872408d36 100644
+index bd075a2c3..e3eb513c6 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -4643,6 +4643,8 @@ export class LobbyScene extends Component {
@@ -80,18 +80,7 @@ index 1ab98f5d7..872408d36 100644
      /**
       * 大廳目前的開戰關卡（連環破，PROG-2-0215）：取主鏈上第一個已解鎖且未通關的關卡；
       * 全部通關或沒有可用關卡時回到清單第一關。獨立關卡（沒有 chainId）永遠視為已解鎖。
-@@ -12505,7 +12522,9 @@ export class LobbyScene extends Component {
-         const pending = this._encounters.find((e) => !cleared.has(e.id)
-             && isStageUnlocked(e.id, this._encounters, cleared)
-             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
--        const current = pending ?? this._encounters[0];
-+        // 第一年新流程：首戰是劇情關（只有新流程存檔的清單裡有），打贏前先打它
-+        const story = this._encounters.find((e) => e.firstYearStory && !cleared.has(e.id));
-+        const current = story ?? pending ?? this._encounters[0];
-         services().session.setStoryStage(current);
-         return current;
-     }
-@@ -12574,6 +12593,8 @@ export class LobbyScene extends Component {
+@@ -12578,6 +12595,8 @@ export class LobbyScene extends Component {
      }
  
      private _buildBattleEntryParams(battleTactic?: BattleTactic, encounter: EncounterConfig | undefined = this._currentEncounter()): IBattleEntryParams {
@@ -119,7 +108,7 @@ index ebd7cea32..6aafbf027 100644
    ]
  }
 diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
-index e242e1082..3a5e78f19 100644
+index ca0d57284..70b7e87c8 100644
 --- a/tests/FirstYearSixYouths.test.ts
 +++ b/tests/FirstYearSixYouths.test.ts
 @@ -1,3 +1,4 @@
@@ -135,7 +124,19 @@ index e242e1082..3a5e78f19 100644
  import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview, visibleStages } from '../assets/scripts/core/systems/FirstYearFlow';
  
  const readJson = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
-@@ -357,5 +359,74 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+@@ -47,6 +49,11 @@ const same = (expected: unknown, actual: unknown): void => assert.equals(JSON.st
+ const YELLOW = 'yellow-turban-outskirts';
+ const encounterData = (): EncounterConfig[] => (readJson('encounters') as { encounters: EncounterConfig[] }).encounters;
+ 
++const toSeason = async (session: any, season: number): Promise<void> => {
++    const snap = session.createSnapshot();
++    await session.applySnapshot({ ...snap, gameTime: { ...snap.gameTime, currentSeason: season } });
++};
++
+ export function createFirstYearSixYouthsSuite(): TestSuite {
+     const suite = new TestSuite('FirstYearSixYouths');
+ 
+@@ -357,5 +364,76 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
          assert.equals(3, lobby.split('_lobbyEncounters').length - 1, '原始清單只給宣告、指派與過濾用');
      });
  
@@ -173,9 +174,11 @@ index e242e1082..3a5e78f19 100644
 +        }
 +    };
 +
-+    suite.test('新流程存檔第一戰是黃巾關；打贏後不再排它；舊存檔第一戰照舊', () => withFlag(true, async () => {
++    suite.test('打贏黃巾關前：春季照一般關、秋季起只回黃巾關；舊存檔照舊', () => withFlag(true, async () => {
 +        const session = await newSix();
 +        await withLobby(session, async (scene) => {
++            assert.equals(scene._currentEncounter().id, 'encounter-001');
++            await toSeason(session, 3);
 +            assert.equals(scene._currentEncounter().id, YELLOW);
 +            await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW] });
 +            assert.equals(scene._currentEncounter().id, 'encounter-001');
@@ -200,11 +203,11 @@ index e242e1082..3a5e78f19 100644
 +        const session = await newSix();
 +        await withLobby(session, async (scene, launched, toasts) => {
 +            await scene._startBattle();
-+            assert.equals(launched.join(), YELLOW);
-+            await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW] });
++            assert.equals(launched.join(), '');
++            assert.equals(toasts.length, 1);
++            await toSeason(session, 3);
 +            await scene._startBattle();
 +            assert.equals(launched.join(), YELLOW);
-+            assert.equals(toasts.length, 1);
 +        });
 +    }));
 +
