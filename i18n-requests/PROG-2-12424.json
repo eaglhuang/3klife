@@ -742,6 +742,146 @@
       "screen": "rival",
       "maxWidth": 21,
       "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won_repel",
+      "zhTW": "擊退敵軍",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "征伐勝利標題；取代「拿下 1 塊領地」（玩家未取得領地）；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_win_repel",
+      "zhTW": "打贏：擊退敵軍，還有黃金。",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "征伐出發前預覽；取代「拿 1 塊領地」；白話"
+    },
+    {
+      "key": "world.map.exile.tag",
+      "zhTW": "流亡",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "大地圖流亡君主小頭像旁的標記字（白瓷淡底、深色字）。"
+    },
+    {
+      "key": "world.map.exile.origin",
+      "zhTW": "原城：{0}",
+      "screen": "world-map",
+      "maxWidth": 14,
+      "note": "城資訊說明：流亡君主的原城（所在州的州城）；{0} 是城名。"
+    },
+    {
+      "key": "world.map.exile.pledge",
+      "zhTW": "投靠：{0}",
+      "screen": "world-map",
+      "maxWidth": 14,
+      "note": "城資訊說明：流亡君主現在投靠的勢力；{0} 是勢力名。只有真實投靠紀錄才顯示。"
+    },
+    {
+      "key": "world.report.title",
+      "zhTW": "諸侯戰報",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；大地圖戰報面板標題"
+    },
+    {
+      "key": "world.report.close",
+      "zhTW": "關閉",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報面板的關閉鈕"
+    },
+    {
+      "key": "world.report.empty",
+      "zhTW": "本季還沒有戰事或換城",
+      "screen": "world-map",
+      "maxWidth": 24,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報沒有任何列時的說明"
+    },
+    {
+      "key": "world.report.battle",
+      "zhTW": "第{0}季：{1} 攻 {2}（{3}）→ {4}",
+      "screen": "world-map",
+      "maxWidth": 40,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報列；{0} 季數，{1} 攻方，{2} 守方，{3} 城名，{4} 結果"
+    },
+    {
+      "key": "world.report.result.captured",
+      "zhTW": "攻下",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報結果：城被攻下"
+    },
+    {
+      "key": "world.report.result.repelled",
+      "zhTW": "守住",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報結果：守城成功"
+    },
+    {
+      "key": "world.report.result.withdrawn",
+      "zhTW": "撤兵",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報結果：撤兵"
+    },
+    {
+      "key": "world.report.result.peace",
+      "zhTW": "議和",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報結果：議和"
+    },
+    {
+      "key": "world.report.result.lordFell",
+      "zhTW": "君主出缺",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報結果：君主出缺"
+    },
+    {
+      "key": "world.report.losses",
+      "zhTW": "折損：攻方 {0}、守方 {1}",
+      "screen": "world-map",
+      "maxWidth": 24,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；戰報列下方的折損數字；大括號是數字"
+    },
+    {
+      "key": "world.report.transfer.heading",
+      "zhTW": "城主轉移",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；城主轉移區塊標題"
+    },
+    {
+      "key": "world.report.transfer",
+      "zhTW": "第{0}季 {1}：{2} → {3}",
+      "screen": "world-map",
+      "maxWidth": 36,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；城主轉移列；{0} 季數，{1} 城名，{2} 舊主，{3} 新主"
+    },
+    {
+      "key": "world.report.more",
+      "zhTW": "另有 {0} 則",
+      "screen": "world-map",
+      "maxWidth": 12,
+      "note": "諸侯戰報與城主轉移畫面（假資料、開關預設關）；白話；畫面放不下時的提示；{0} 是數字"
+    },
+    {
+      "key": "world.map.report.btn",
+      "zhTW": "戰報",
+      "screen": "world-map",
+      "maxWidth": 4,
+      "note": "天下大地圖頂列的戰報入口鈕（開關 WORLD_REPORT_ENABLED 開時才出現）。"
+    },
+    {
+      "key": "world.report.transfer.line",
+      "zhTW": "{0} → {1}",
+      "screen": "world-map",
+      "maxWidth": 24,
+      "note": "城資訊卡一行：舊主 → 新主（{0} 舊主名、{1} 新主名）。查不到名字時整行不顯示。"
     }
   ]
 }
