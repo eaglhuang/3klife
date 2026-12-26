@@ -1,0 +1,209 @@
+From afd2a34f5a2537ae6f28d758a3aefb5054fdb81b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 13:58:03 +0000
+Subject: [PATCH] =?UTF-8?q?fix(nurture):=20=E6=B2=92=E6=9C=89=E6=95=99?=
+ =?UTF-8?q?=E5=AE=98=E5=8D=A1=E6=99=82=E7=94=B1=E5=AE=A2=E5=8D=BF=E5=90=8D?=
+ =?UTF-8?q?=E5=84=92=E5=82=99=E6=8F=B4=EF=BC=8C=E5=85=A5=E5=AD=B8=E9=88=95?=
+ =?UTF-8?q?=E5=8F=AF=E6=8C=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/ui/core/NurtureFlowController.ts  | 25 +++++++++++--------
+ tests/LineageMilestones.test.ts               |  3 ++-
+ tests/NextGenerationE2E.test.ts               | 13 +++++++---
+ tests/NurtureFlow.test.ts                     | 19 +++++++++-----
+ 4 files changed, 39 insertions(+), 21 deletions(-)
+
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 10fc98ee4..94b318af2 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -346,21 +346,18 @@ export class NurtureFlowController {
+         // 重修時排除自己那場已完成的舊會話，否則同一批教官選不到
+         const locked = new Set(this._deps.nurture.lockedMentorIdsForRetake(this.selectedId));
+         const owned = (await this._deps.loadMentorCards()).filter((card) => !locked.has(card.uid));
+-        // 先祖教官置頂（PROG-2-2204）；及冠直通學府的子嗣在家中沒有可用教官時改由客卿名儒（水鏡先生）任教，入學不會卡死。
+-        // 一般入口維持「至少帶 1 位教官」（PROG-2-1134）。
++        // 先祖教官置頂（PROG-2-2204）。家中沒有可用教官時由客卿名儒（水鏡先生）任教，任何入口都不卡在開場（PROG-2-2204 備援）；
++        // 「至少帶 1 位教官」（PROG-2-1134）照舊，客卿算 1 位。
+         const childId = this.selectedId;
+         this._deckCandidates = owned.length > 0
+             ? ancestorMentorsFirst(owned, this._ancestorsOf(childId, owned))
+-            : childId && childId === this._guestChildId ? [guestScholarMentorCard(childId)] : [];
++            : childId ? [guestScholarMentorCard(childId)] : [];
+         const guide = this._deps.mentorGuide;
+         if (guide && evaluateMentorGuidance({ ownedMentorCount: owned.length, hasBorrowed: false, guideDone: guide.isDone() }).markDone) guide.markDone();
+         this._deck = this._deck === null ? defaultMentorDeck(this._deckCandidates) : sanitizeMentorDeck(this._deck, this._deckCandidates);
+         if (this._deck.every((uid) => uid === null) && this._deckCandidates.length > 0) this._deck = defaultMentorDeck(this._deckCandidates);
+     }
+ 
+-    /** 經及冠通知送進學府的子嗣：只有這位可在缺教官時由客卿任教（PROG-2-2204） */
+-    private _guestChildId: string | null = null;
+-
+     /** 子嗣的直系血親 id；查不到子嗣時為空 */
+     private _ancestorsOf(childId: string | null, cards: readonly MentorCard[]): Set<string> {
+         const roster = this._deps.roster.getAll() as unknown as LineageGeneral[];
+@@ -379,7 +376,6 @@ export class NurtureFlowController {
+      * 回傳排進去的先祖教官名字（沒有時為空陣列）。
+      */
+     async recommendAncestorDeck(childId: string): Promise<string[]> {
+-        this._guestChildId = childId;
+         this.select(childId);
+         await this.loadDeck();
+         const preferred = this._ancestorUids();
+@@ -757,18 +753,25 @@ export class NurtureFlowController {
+             enabled.btnStartNurture = check.eligible && hasMentor;
+             enabled.btnStartBorrow = !!this._deps.commitFriendBorrow;
+             const guide = this._deps.mentorGuide;
+-            const showGuide = !!guide && evaluateMentorGuidance({ ownedMentorCount: this._deckCandidates.length, hasBorrowed: borrowed !== null, guideDone: guide.isDone() }).show;
++            const ownCount = this._deckCandidates.filter((card) => !isGuestMentorCard(card)).length;
++            const guestOnly = ownCount === 0 && this._deckCandidates.length > 0;
++            // 客卿不算自家教官：沒有自己的教官時仍引導去教官池
++            const showGuide = !!guide && evaluateMentorGuidance({ ownedMentorCount: ownCount, hasBorrowed: borrowed !== null, guideDone: guide.isDone() }).show;
+             actives.btnMentorGuide = showGuide;
+             enabled.btnMentorGuide = showGuide;
+             texts.startBorrowLabel = borrowed ? `好友：${borrowed.name} ★${borrowed.stars ?? 0}（點擊取消）` : '＋ 好友借用';
++            const guestGuide = guestOnly && showGuide && guide!.tickets() > 0
++                ? `客卿名儒任教中，可直接入學；想用自家教官：教官券 ${guide!.tickets()} 張，點下方按鈕到「教官池」抽`
++                : null;
+             texts.startHint = !check.eligible
+                 ? check.reasons.map((r) => BLOCK_REASON_TEXT[r]).join('、')
+-                : hasMentor
++                : guestGuide ?? (hasMentor
+                     ? `入學將消耗 1 張入學令（本季剩 ${this._deps.nurture.admissionsLeft()} 張），帶上下方編成的教官（自有最多 ${MENTOR_DECK_SIZE} 位＋好友借用 1 位）`
+-                    : showGuide ? mentorGuidanceHint(guide!.tickets()) : NO_MENTOR_HINT;
++                    : showGuide ? mentorGuidanceHint(guide!.tickets()) : NO_MENTOR_HINT);
+             const lookup = this._deps.text ?? fallbackBreedText;
+             Object.assign(texts, buildDeckTexts(this.deck, this._deckCandidates, lookup, this._ancestorUids()));
+-            if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
++            if (guestOnly) texts.deckHint = `家中沒有教官，由客卿名儒（水鏡先生）任教${showGuide ? '；也可以點「去教官池抽教官」' : ''}`;
++            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
+             for (let i = 0; i < MENTOR_DECK_SIZE; i++) enabled[`btnDeckSlot${i}`] = this._deckCandidates.length > 0;
+             Object.assign(texts, buildSlotTexts(child, null, lookup));
+             return { mode: 'start', childId: child.id, texts, actives, enabled };
+diff --git a/tests/LineageMilestones.test.ts b/tests/LineageMilestones.test.ts
+index e43c7d74a..01d1f66cf 100644
+--- a/tests/LineageMilestones.test.ts
++++ b/tests/LineageMilestones.test.ts
+@@ -216,7 +216,8 @@ export function createLineageMilestonesSuite(): TestSuite {
+         const flow = new NurtureFlowController({ roster, unveiling, nurture, loadMentorCards: async () => [], persist: async () => undefined });
+         flow.select('kid');
+         await flow.loadDeck();
+-        assert.isTrue(flow.deck.every((uid) => uid === null), '一般入口不給客卿（維持 PROG-2-1134 至少 1 位教官）');
++        assert.equals(guestScholarMentorCard('kid').uid, flow.deck[0], '一般入口也由客卿備援');
++        assert.equals(1, flow.deck.filter(Boolean).length, '只帶客卿 1 位');
+         await flow.recommendAncestorDeck('kid');
+         assert.equals(guestScholarMentorCard('kid').uid, flow.deck[0]);
+         assert.isTrue(flow.getView().texts.flowNotice?.includes('水鏡先生') === true);
+diff --git a/tests/NextGenerationE2E.test.ts b/tests/NextGenerationE2E.test.ts
+index 1ed978ebf..09263c21c 100644
+--- a/tests/NextGenerationE2E.test.ts
++++ b/tests/NextGenerationE2E.test.ts
+@@ -9,6 +9,7 @@ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
+ import { LocalGachaService } from '../assets/scripts/core/services/LocalGachaService';
+ import { STARTER_CORE_GENERAL_ID } from '../assets/scripts/core/services/StarterRosterService';
+ import { getStarterSeedlingConfig } from '../assets/scripts/core/services/StarterSeedlingService';
++import { isGuestMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
+ import { MENTOR_POOL_ID, parseSupportCatalog } from '../assets/scripts/core/systems/MentorSupportCatalog';
+ import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+@@ -56,7 +57,7 @@ const find = (s: ReturnType<typeof services>, id: string): any => s.session.rost
+ export function createNextGenerationE2ESuite(): TestSuite {
+     const suite = new TestSuite('NextGenerationE2E (下一代走到戰場)');
+ 
+-    suite.test('親生子：新檔到打完一場', () => withFreshGame(async (s, generals) => {
++    const chain = (drawMentors: boolean) => () => withFreshGame(async (s, generals) => {
+         const childId = await step('1 結緣', () => {
+             const check = s.breeding.checkEligibility(STARTER_CORE_GENERAL_ID, MOTHER);
+             assert.isTrue(check.ok, `不能結緣：${check.reasons.join(',')}`);
+@@ -92,7 +93,7 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             assert.equals('accept', find(s, childId).fate.choice);
+         });
+ 
+-        await step('5 取得教官（開局教官券抽支援卡）', async () => {
++        if (drawMentors) await step('5 取得教官（開局教官券抽支援卡）', async () => {
+             const catalog = parseSupportCatalog(data('mentor-support-cards.json'));
+             // 轉蛋存讀與入冊照大廳的接法（LobbyScene._localGachaService／_applyGachaMentorJournal）
+             const gacha = new LocalGachaService({
+@@ -121,7 +122,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             const check = s.nurture.checkStart(childId);
+             assert.isTrue(check.eligible, `不能入學：${check.reasons.join(',')}`);
+             flow.select(childId);
++            await flow.loadDeck();
++            assert.isTrue(flow.getView().enabled.btnStartNurture, '入學鈕不亮');
+             await flow.startNurture();
++            if (!drawMentors) assert.isTrue(isGuestMentorCard({ uid: flow.deck[0] ?? '' }), '沒有教官卡時不是客卿任教');
+             assert.isTrue(!!s.nurture.getSession(childId), `按入學後沒有開始：${flow.getView().texts.flowNotice}`);
+         });
+ 
+@@ -167,7 +171,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             assert.isTrue(!!find(s, childId), '戰後孩子不見了');
+             console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
+         });
+-    }));
++    });
++
++    suite.test('親生子：新檔到打完一場', chain(true));
++    suite.test('親生子：沒有任何教官卡也走得通（客卿名儒任教）', chain(false));
+ 
+     // 待修（B 線備 status 補丁中）：開局 7 歲少主帶 mystery-phase 但沒有 status: 'Mystery'，永遠不開獎、不能培育出戰。
+     // 補丁進來前這條記錄現況並通過；補丁進來後自動改走「要開得了獎」的斷言。
+diff --git a/tests/NurtureFlow.test.ts b/tests/NurtureFlow.test.ts
+index a575db18f..7db24af23 100644
+--- a/tests/NurtureFlow.test.ts
++++ b/tests/NurtureFlow.test.ts
+@@ -6,6 +6,7 @@
+  *
+  * Unity 對照：EditMode Test 測 Presenter，不實例化 Scene。
+  */
++import { guestScholarMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
+ import { TestSuite, assert } from './TestRunner';
+ import { FlowView, NurtureFlowController, type NurtureFlowDeps } from '../assets/scripts/ui/core/NurtureFlowController';
+ import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -513,16 +514,20 @@ export function createNurtureFlowSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('入學至少帶 1 位教官：沒有教官卡時入學鈕停用、硬按也不入學（PROG-2-1134）', async () => {
++    suite.test('入學至少帶 1 位教官：沒有教官卡時由客卿名儒備援，入學鈕亮、按了就入學', async () => {
+         const rig = makeRig([unveiled('alpha')], { mode: GameTimeMode.Nurture, cards: [] });
+         await rig.flow.chooseFate('accept');
+         await rig.flow.loadDeck();
+         const view = rig.flow.getView();
+-        assert.isFalse(view.enabled.btnStartNurture);
+-        assert.isTrue(view.texts.startHint.includes('至少需帶 1 位教官'));
++        assert.isTrue(view.enabled.btnStartNurture);
++        assert.isTrue(view.texts.deckHint.includes('客卿名儒'));
++        rig.flow.cycleDeckSlot(0);
++        assert.isFalse(rig.flow.getView().enabled.btnStartNurture, '編成清空時鈕仍停用');
++        assert.isTrue(rig.flow.getView().texts.startHint.includes('至少需帶 1 位教官'));
+         await rig.flow.startNurture();
+-        assert.isTrue(rig.nurture.getSession('alpha') === null);
+-        assert.isTrue(rig.flow.getView().texts.flowNotice!.includes('至少需帶 1 位教官'));
++        const session = rig.nurture.getSession('alpha')!;
++        assert.equals(1, session.mentors.length);
++        assert.equals(guestScholarMentorCard('alpha').uid, session.mentors[0].id);
+     });
+ 
+     suite.test('好友借用在入學前選（§L-2，PROG-2-1138）：借用教官佔第 6 槽，入學成功後才寫借用紀錄', async () => {
+@@ -559,10 +564,12 @@ export function createNurtureFlowSuite(): TestSuite {
+         rig.flow.setBorrowedMentor('f', card('zhao'));
+         assert.isTrue(rig.flow.getView().enabled.btnStartNurture);
+         rig.flow.setBorrowedMentor(null);
++        assert.isTrue(rig.flow.getView().enabled.btnStartNurture, '取消借用後仍有客卿');
++        rig.flow.cycleDeckSlot(0);
+         assert.isFalse(rig.flow.getView().enabled.btnStartNurture);
+         rig.flow.setBorrowedMentor('f', card('zhao'));
+         await rig.flow.startNurture();
+-        assert.equals(1, rig.nurture.getSession('alpha')!.mentors.length);
++        assert.equals(`${guestScholarMentorCard('alpha').uid},${card('zhao').uid}`, rig.nurture.getSession('alpha')!.mentors.map((m) => m.id).join(','));
+         assert.isTrue(rig.flow.getView().texts.flowNotice!.includes('今日已借過'));
+ 
+         const bare = makeRig([unveiled('beta')], { mode: GameTimeMode.Nurture });
+-- 
+2.43.0
+
