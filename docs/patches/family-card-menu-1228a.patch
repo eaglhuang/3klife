@@ -1,0 +1,696 @@
+From eaace04f9ed6b07fdd35e67a836696f301ff4a8e Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:58:59 +0000
+Subject: [PATCH] =?UTF-8?q?feat(lobby):=20=E4=B8=96=E5=AE=B6=E5=8D=A1?=
+ =?UTF-8?q?=E6=94=B6=E9=80=B2=E2=98=B0=E9=81=B8=E5=96=AE=E3=80=81=E4=BB=BB?=
+ =?UTF-8?q?=E5=8B=99=E6=A6=9C=E6=A8=99=E9=80=A3=E7=BA=8C=E4=BB=BB=E5=8B=99?=
+ =?UTF-8?q?=E7=AC=AC=E5=B9=BE=E6=AE=B5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui-spec/layouts/lobby-hall-screen.json    | 61 --------------
+ .../layouts/lobby-hall-screen.layout.json     | 61 --------------
+ .../lobby-hall-screen.layout.portrait.json    | 65 ---------------
+ .../ui-spec/skins/lobby-hall-screen.skin.json | 82 -------------------
+ .../core/systems/FamilyOverviewHotspot.ts     |  5 --
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  | 24 +-----
+ .../ui/core/SpiritFamilyOverviewSummary.ts    | 15 ----
+ .../ui/mission/MissionBoardPresenter.ts       | 10 ++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 16 +---
+ tests/DojoTitleRename.test.ts                 |  3 +-
+ tests/FamilyOverviewHotspot.test.ts           |  6 --
+ tests/LobbyHallLayout.test.ts                 |  6 +-
+ tests/PlayerFacingText.test.ts                |  9 --
+ tests/ThemeSystem.test.ts                     |  2 +-
+ 14 files changed, 17 insertions(+), 348 deletions(-)
+
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+index 87b24ae75..c36629cd6 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+@@ -1009,67 +1009,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "panel",
+-            "name": "LobbyHallScreen_div_67",
+-            "widget": {
+-              "top": 782,
+-              "right": 24
+-            },
+-            "_ucufId": "lobby-hall-screen.clan",
+-            "width": 400,
+-            "height": 150,
+-            "layout": {
+-              "type": "vertical",
+-              "alignItems": "start",
+-              "paddingTop": 14,
+-              "paddingRight": 18,
+-              "paddingBottom": 14,
+-              "paddingLeft": 18
+-            },
+-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_67",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "LobbyHallScreen_div_68",
+-                "width": 360,
+-                "height": 35,
+-                "text": "道場總覽",
+-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_68",
+-                "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-68"
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_69",
+-                "width": 360,
+-                "height": 48,
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_70",
+-                    "width": 360,
+-                    "height": 24,
+-                    "text": "管理麾下世家與英靈 · 已成家族 1",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_70",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-70"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_71",
+-                    "width": 360,
+-                    "height": 24,
+-                    "text": "張氏一門 · 主卡 張飛 · 深度 2 · 名聲 340",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_71",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-71"
+-                  }
+-                ]
+-              }
+-            ]
+-          },
+           {
+             "type": "container",
+             "name": "LobbyHallScreen_nav_1",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+index 87b24ae75..c36629cd6 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+@@ -1009,67 +1009,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "panel",
+-            "name": "LobbyHallScreen_div_67",
+-            "widget": {
+-              "top": 782,
+-              "right": 24
+-            },
+-            "_ucufId": "lobby-hall-screen.clan",
+-            "width": 400,
+-            "height": 150,
+-            "layout": {
+-              "type": "vertical",
+-              "alignItems": "start",
+-              "paddingTop": 14,
+-              "paddingRight": 18,
+-              "paddingBottom": 14,
+-              "paddingLeft": 18
+-            },
+-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_67",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "LobbyHallScreen_div_68",
+-                "width": 360,
+-                "height": 35,
+-                "text": "道場總覽",
+-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_68",
+-                "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-68"
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_69",
+-                "width": 360,
+-                "height": 48,
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_70",
+-                    "width": 360,
+-                    "height": 24,
+-                    "text": "管理麾下世家與英靈 · 已成家族 1",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_70",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-70"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_71",
+-                    "width": 360,
+-                    "height": 24,
+-                    "text": "張氏一門 · 主卡 張飛 · 深度 2 · 名聲 340",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_71",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-71"
+-                  }
+-                ]
+-              }
+-            ]
+-          },
+           {
+             "type": "container",
+             "name": "LobbyHallScreen_nav_1",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index 62f0966e8..5167259b9 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -1092,71 +1092,6 @@
+               "left": 20
+             }
+           },
+-          {
+-            "type": "panel",
+-            "name": "LobbyHallScreen_div_67",
+-            "widget": {
+-              "top": 1536,
+-              "right": 24
+-            },
+-            "_ucufId": "lobby-hall-screen.clan",
+-            "width": 522,
+-            "height": 164,
+-            "layout": {
+-              "type": "vertical",
+-              "alignItems": "start",
+-              "paddingTop": 14,
+-              "paddingRight": 18,
+-              "paddingBottom": 14,
+-              "paddingLeft": 18
+-            },
+-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_67",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "LobbyHallScreen_div_68",
+-                "width": 486,
+-                "height": 35,
+-                "text": "道場總覽",
+-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_68",
+-                "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-68",
+-                "fontSize": 28
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_69",
+-                "width": 486,
+-                "height": 70,
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_70",
+-                    "width": 486,
+-                    "height": 35,
+-                    "text": "管理麾下世家與英靈 · 已成家族 1",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_70",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-70",
+-                    "fontSize": 28
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_div_71",
+-                    "width": 486,
+-                    "height": 35,
+-                    "text": "張氏一門 · 主卡 張飛 · 深度 2 · 名聲 340",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_71",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-71",
+-                    "fontSize": 28
+-                  }
+-                ]
+-              }
+-            ],
+-            "active": false
+-          },
+           {
+             "type": "container",
+             "name": "LobbyHallScreen_nav_1",
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index 97681c49e..a1d644185 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -1423,88 +1423,6 @@
+       "horizontalAlign": "CENTER",
+       "verticalAlign": "CENTER"
+     },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_67": {
+-      "kind": "gradient-rect",
+-      "backgroundLayers": [
+-        {
+-          "kind": "gradient",
+-          "gradient": {
+-            "type": "linear",
+-            "repeating": false,
+-            "angle": 180,
+-            "shape": null,
+-            "center": null,
+-            "radius": null,
+-            "stops": [
+-              {
+-                "color": "rgba(32, 32, 31, 0.92)",
+-                "offset": 0
+-              },
+-              {
+-                "color": "rgba(15, 15, 15, 0.95)",
+-                "offset": 1
+-              }
+-            ]
+-          }
+-        }
+-      ],
+-      "gradient": {
+-        "type": "linear",
+-        "repeating": false,
+-        "angle": 180,
+-        "stops": [
+-          {
+-            "color": "surfaceContainer",
+-            "offset": 0,
+-            "opacity": 0.92
+-          },
+-          {
+-            "color": "background",
+-            "offset": 1,
+-            "opacity": 0.95
+-          }
+-        ]
+-      },
+-      "cornerRadius": 12,
+-      "borderWidth": 2,
+-      "borderColor": "#4d4635"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_68": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 24,
+-      "lineHeight": 34,
+-      "letterSpacing": 0,
+-      "color": "secondaryLight",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "START",
+-      "verticalAlign": "CENTER"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_70": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 16,
+-      "lineHeight": 24,
+-      "letterSpacing": 0,
+-      "color": "textSecondary",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "START",
+-      "verticalAlign": "CENTER"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_71": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 16,
+-      "lineHeight": 24,
+-      "letterSpacing": 0,
+-      "color": "textSecondary",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "START",
+-      "verticalAlign": "CENTER"
+-    },
+     "auto.lobby-hall-screen.lobbyhallscreen_div_73": {
+       "kind": "gradient-rect",
+       "backgroundLayers": [
+diff --git a/assets/scripts/core/systems/FamilyOverviewHotspot.ts b/assets/scripts/core/systems/FamilyOverviewHotspot.ts
+index ef7f3bfb1..9daa73d9a 100644
+--- a/assets/scripts/core/systems/FamilyOverviewHotspot.ts
++++ b/assets/scripts/core/systems/FamilyOverviewHotspot.ts
+@@ -26,11 +26,6 @@ export interface FamilyOverviewGroup {
+     fame: number;
+ }
+ 
+-/** 世家系統未解鎖時整個熱點隱藏；解鎖後顯示，即使沒有家族也顯示空狀態。 */
+-export function familyOverviewHotspotVisible(familySystemUnlocked: boolean): boolean {
+-    return familySystemUnlocked;
+-}
+-
+ /** 武將的世家入口捷徑：只在該武將已形成世家分支時顯示。 */
+ export function branchShortcutVisible(branchFormed: boolean): boolean {
+     return branchFormed;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index f8ab71bd5..f3f51e66c 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -2,7 +2,7 @@
+ /**
+  * LobbyHallScreenBinder — 把 lobby-hall-screen 的 runtime 行為接到已建好的畫面上。
+  *
+- * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與場景面板（世家，UI-2-0152），點擊轉成注入的動作
++ * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與名牌等點擊區，點擊轉成注入的動作
+  *   （畫面轉出的是 panel，不是 Button，所以直接聽 TOUCH_END）。
+  * - 依季節序號與當地小時解析主題（HallTheme），交給 LobbyHallThemeApplier／LobbyHallThemeNodeView 套到節點。
+  * - 在畫面根節點下加一層季節粒子（HallSeasonFxLayer），換季時重撒。
+@@ -76,11 +76,6 @@ export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' |
+ 
+ export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
+ 
+-/** 場景面板：設計稿 data-ucuf-id 的後綴 */
+-export type LobbyHallPanelId = 'clan';
+-
+-export const LOBBY_HALL_PANEL_IDS: readonly LobbyHallPanelId[] = ['clan'];
+-
+ /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
+ export const STAGE_TICK_SEC = 5;
+ 
+@@ -118,8 +113,6 @@ export interface LobbyHallScreenDeps {
+     /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
+     readonly onNameplate?: () => void;
+     readonly onDock: (id: LobbyHallDockId) => void;
+-    /** 場景面板點擊；未提供時面板不接點擊 */
+-    readonly onPanel?: (id: LobbyHallPanelId) => void;
+     /** 點進行中任務條裡的一件（PROG-2-9966）：開該任務詳情 */
+     readonly onRunningMission?: (missionId: string) => void;
+     /** 人群設定；設定檔沒載到時為 null，不建人群層 */
+@@ -145,9 +138,6 @@ export interface LobbyHallTopbarView {
+     /** 橫屏名牌上行：玩家勢力名 */
+     factionName?: string;
+     timeLabel?: string;
+-    /** 世家總覽卡片兩行字（取代設計稿示意文字） */
+-    clanSubtitle?: string;
+-    clanLine?: string;
+ }
+ 
+ /** 節點本身或第一個子節點上的 Label 套字；找不到 Label 時不動 */
+@@ -216,8 +206,6 @@ export class LobbyHallScreenBinder {
+         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
+         this._bindNameplate();
+         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
+-        const onPanel = _deps.onPanel;
+-        if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
+         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
+         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
+         try {
+@@ -279,7 +267,7 @@ export class LobbyHallScreenBinder {
+     }
+ 
+     /** 橫屏版面：左右兩側的版面名稱（用節點名找；這些節點的左右邊距要不小於安全區） */
+-    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_div_67', 'LobbyHallScreen_div_16'];
++    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_div_16'];
+     /** 節點名 → 版面原始左右邊距（避免重複套用時越加越大） */
+     private readonly _sideBase = new Map<string, { left: number; right: number }>();
+     private readonly _fontBase = new Map<Node, number>();
+@@ -370,12 +358,6 @@ export class LobbyHallScreenBinder {
+         dock.getComponent(Widget)?.updateAlignment();
+     }
+ 
+-    /** 顯示或隱藏場景面板（例如家族系統未解鎖時隱藏世家） */
+-    setPanelVisible(id: LobbyHallPanelId, visible: boolean): void {
+-        const node = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
+-        if (node) node.active = visible;
+-    }
+-
+     /** 依節點名稱深度優先尋找子孫節點 */
+     /** 直屏名牌：主將名在上（大字、粗體、單行截斷）、官職行在下（小字），兩行互不重疊 */
+     private _stackPortraitNameplate(): void {
+@@ -460,8 +442,6 @@ export class LobbyHallScreenBinder {
+             }
+             this._syncLeadAvatar();
+         }
+-        if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);
+-        if (view.clanLine !== undefined) applyField('LobbyHallScreen_div_71', view.clanLine);
+         if (view.timeLabel !== undefined) {
+             applyField('LobbyHallScreen_div_10', view.timeLabel, 'lobby-hall-screen.hall-time');
+         }
+diff --git a/assets/scripts/ui/core/SpiritFamilyOverviewSummary.ts b/assets/scripts/ui/core/SpiritFamilyOverviewSummary.ts
+index 5b23a2977..8c14ec51e 100644
+--- a/assets/scripts/ui/core/SpiritFamilyOverviewSummary.ts
++++ b/assets/scripts/ui/core/SpiritFamilyOverviewSummary.ts
+@@ -58,21 +58,6 @@ export function buildSpiritFamilyOverviewRows(
+     });
+ }
+ 
+-/**
+- * 大廳主頁「世家總覽」卡片的兩行字（取代設計稿的示意文字「張氏一門・名聲 340」）。
+- * 家族名聲與深度目前沒有存檔資料，不顯示數字，避免和祠堂的家族聲望對不上。
+- */
+-export function lobbyClanCardTexts(rows: readonly SpiritFamilyOverviewRow[]): { subtitle: string; line: string } {
+-    const t = SPIRIT_FAMILY_SUMMARY_TEXTS;
+-    const head = rows[0];
+-    return {
+-        subtitle: `管理麾下世家與英靈 · 已成家族 ${rows.length}`,
+-        line: head
+-            ? t.row.replace('{family}', head.familyName).replace('{main}', head.mainName ?? t.noMain).replace('{destiny}', String(head.destinyCount)).replace('{relic}', String(head.relicCount))
+-            : t.empty,
+-    };
+-}
+-
+ /** 大廳版世家總覽要覆寫的文字（節點 id → 文字） */
+ export function spiritFamilyOverviewSummaryTexts(rows: readonly SpiritFamilyOverviewRow[]): Record<string, string> {
+     const t = SPIRIT_FAMILY_SUMMARY_TEXTS;
+diff --git a/assets/scripts/ui/mission/MissionBoardPresenter.ts b/assets/scripts/ui/mission/MissionBoardPresenter.ts
+index 45291decf..e133c302a 100644
+--- a/assets/scripts/ui/mission/MissionBoardPresenter.ts
++++ b/assets/scripts/ui/mission/MissionBoardPresenter.ts
+@@ -6,6 +6,7 @@
+  *  - 耗費是明牌，逐張向服務查。
+  * 詳情視窗另走 MissionDetailPresenter，不經過這裡。
+  */
++import { chainTagText } from '../../core/mission/MissionChain';
+ import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
+ import { HALL_DIFFICULTY_MIN_RANK } from '../../core/systems/HallMissionBoard';
+ import type { HallTask, LobbyHub } from '../../core/systems/LobbyHubSchema';
+@@ -24,10 +25,11 @@ export function missionRowStatusText(card: Readonly<MissionCardView>, season: nu
+ }
+ 
+ /** 一張任務卡 → 牆面使用的 HallTask（耗費由 detail 提供；情報度用服務的情報度） */
+-export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain: number; troops: number; gold: number; silver: number }, durationSeasons: number, volunteerId?: string): HallTask {
++export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain: number; troops: number; gold: number; silver: number }, durationSeasons: number, volunteerId?: string, t?: Parameters<typeof chainTagText>[2]): HallTask {
+     return {
+         Task_ID: card.id,
+-        Task_Title: card.title,
++        // 連鎖任務在榜上標第幾段
++        Task_Title: card.chain ? `${card.title}（${chainTagText(card.chain.depth, card.chain.total, t)}）` : card.title,
+         Task_Brief: '',
+         Task_Detail: '',
+         Difficulty: card.difficulty as HallTask['Difficulty'],
+@@ -45,7 +47,7 @@ export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain
+ }
+ 
+ /** 把 hub 的任務牆換成服務目前的任務 */
+-export function boardToHub(base: Readonly<LobbyHub>, service: IMissionService, wallOfTheme: WallOfTheme): LobbyHub {
++export function boardToHub(base: Readonly<LobbyHub>, service: IMissionService, wallOfTheme: WallOfTheme, t?: Parameters<typeof chainTagText>[2]): LobbyHub {
+     const board = service.getBoard();
+     const boards: Record<string, { Tasks: HallTask[]; Last_Refresh_At: string }> = {};
+     for (const wall of BOARD_KEYS) boards[wall] = { Tasks: [], Last_Refresh_At: '' };
+@@ -55,7 +57,7 @@ export function boardToHub(base: Readonly<LobbyHub>, service: IMissionService, w
+             const detail = service.getDetail(card.id);
+             const cost = detail.ok ? detail.value.cost : { grain: 0, troops: 0, gold: 0, silver: 0 };
+             const duration = detail.ok ? detail.value.durationSeasons : 1;
+-            boards[wallOfTheme(card.theme)].Tasks.push(missionCardToTask(card, cost, duration, volunteers[card.id]));
++            boards[wallOfTheme(card.theme)].Tasks.push(missionCardToTask(card, cost, duration, volunteers[card.id], t));
+         }
+     }
+     return { ...base, Mission_Boards: boards as unknown as LobbyHub['Mission_Boards'] };
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 47b1c2546..fd938bb48 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -59,7 +59,7 @@ import { MindRequestPanel } from '../components/mind/MindRequestPanel';
+ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
+ import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from '../kit/UiRotationCover';
+ import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
+-import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId } from '../core/LobbyHallScreenBinder';
++import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
+ import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
+ import { LobbyBackdrop } from '../core/LobbyBackdrop';
+ import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
+@@ -494,9 +494,8 @@ import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
+ import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
+ import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
+ import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
+-import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
++import { buildSpiritFamilyOverviewRows, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
+ import { buildMirrorFateStrip } from '../../core/systems/MirrorFateStrip';
+-import { familyOverviewHotspotVisible } from '../../core/systems/FamilyOverviewHotspot';
+ import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, LoadingTipsContent, pickLoadingTips } from '../../core/systems/LoadingTips';
+ import { provisionalTeachingSpirit } from '../../core/systems/TeachingSpiritProvisional';
+ import { UITemplateBinder } from '../core/UITemplateBinder';
+@@ -6281,7 +6280,7 @@ export class LobbyScene extends Component {
+     /** 目前任務牆用的 hub：任務牆換成任務服務的真實任務（PROG-2-9148）；還沒就緒時三面牆都是空的，不顯示任何設計稿任務 */
+     private _hallMissionHub(base: LobbyHub): LobbyHub {
+         const service = services().session.missionService;
+-        if (service) return boardToHub(base, service, this._wallOfTheme());
++        if (service) return boardToHub(base, service, this._wallOfTheme(), (key, ...args) => services().i18n.t(key, ...args));
+         const empty = { Tasks: [], Last_Refresh_At: '' };
+         return { ...base, Mission_Boards: { Military: empty, Domestic: empty, Expedition: empty } };
+     }
+@@ -6577,17 +6576,12 @@ export class LobbyScene extends Component {
+             this._refreshCityHub();
+             this._openCategoryShortcut();
+         };
+-        // 場景面板（UI-2-0152）：世家總覽
+-        const panels: Record<LobbyHallPanelId, () => void> = {
+-            clan: () => this.onClickSpiritFamilyOverview(),
+-        };
+         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
+             themeConfig,
+             fxConfig,
+             // 大廳不會關閉，右上角原本的「返回」沒有作用；改成換季入口（PROG-2-9116）
+             onAdvanceSeason: () => { void this._onClickAdvanceSeason(); },
+             onDock: dock,
+-            onPanel: (id) => panels[id](),
+             // 名牌顯示「請選主將」時點它直接開出征編組，在那裡指定主帥就是主將
+             onNameplate: () => {
+                 const session = services().session;
+@@ -6885,7 +6879,6 @@ export class LobbyScene extends Component {
+         this._refreshLobbyHallSeason();
+         this._refreshLobbyHallTopbar();
+         this._refreshLobbyHallMissions();
+-        this._lobbyHall?.setPanelVisible('clan', familyOverviewHotspotVisible(services().session.familySystemUnlocked));
+         this._lobbyHall?.openStage();
+         if (this._pendingHallMapTurn) {
+             this._lobbyHall?.playMapTurn(this._pendingHallMapTurn);
+@@ -7026,7 +7019,6 @@ export class LobbyScene extends Component {
+         const isNight = this._hallThemeConfig
+             ? resolveHallSceneTheme({ seasonIndex: session.gameTime.currentSeason, hour }, this._hallThemeConfig).daypart === 'night'
+             : (hour >= 18 || hour < 6);
+-        const clanCard = lobbyClanCardTexts(buildSpiritFamilyOverviewRows(Object.values(session.inventoryViews.spiritCards), (templateId) => this._generals.find((g) => g.id === templateId)?.name));
+         // Rewards still on screen are not counted yet; their numbers roll in when collected
+         const hold = this._rewardScreen?.hold;
+         const shown = (res: RewardResource, actual: number): number => hold?.shown(res, actual) ?? actual;
+@@ -7040,8 +7032,6 @@ export class LobbyScene extends Component {
+             portraitLeadName: leadName,
+             portraitOfficerLine: `官職 ${rankName} · ${this._academyText('world.nation.player', '我軍')}`,
+             factionName: this._academyText('world.nation.player', '我軍'),
+-            clanSubtitle: clanCard.subtitle,
+-            clanLine: clanCard.line,
+             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
+         });
+         this._moreButton?.refresh();
+diff --git a/tests/DojoTitleRename.test.ts b/tests/DojoTitleRename.test.ts
+index 1c40dd9cc..003e493c2 100644
+--- a/tests/DojoTitleRename.test.ts
++++ b/tests/DojoTitleRename.test.ts
+@@ -20,7 +20,8 @@ export function createDojoTitleRenameSuite(): TestSuite {
+         for (const rel of FILES) {
+             const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+             assert.isFalse(text.includes(OLD), `${rel} 還有「${OLD}」`);
+-            assert.isTrue(text.includes(NEW), `${rel} 缺「${NEW}」`);
++            // 大廳的道場卡已收進 ☰：版面只要求不出現舊字樣
++            if (rel === FILES[0]) assert.isTrue(text.includes(NEW), `${rel} 缺「${NEW}」`);
+         }
+     });
+ 
+diff --git a/tests/FamilyOverviewHotspot.test.ts b/tests/FamilyOverviewHotspot.test.ts
+index e00417cc2..2332dc30a 100644
+--- a/tests/FamilyOverviewHotspot.test.ts
++++ b/tests/FamilyOverviewHotspot.test.ts
+@@ -5,7 +5,6 @@ import { assert, TestSuite } from './TestRunner';
+ import {
+     branchShortcutVisible,
+     buildFamilyOverviewGroups,
+-    familyOverviewHotspotVisible,
+     type SpiritFamilyStateRow,
+ } from '../assets/scripts/core/systems/FamilyOverviewHotspot';
+ 
+@@ -16,11 +15,6 @@ function row(key: string, depth: number, fame: number, main: string | null = nul
+ export function createFamilyOverviewHotspotSuite(): TestSuite {
+     const suite = new TestSuite('FamilyOverviewHotspot (PROG-2-1202 世家總覽熱點)');
+ 
+-    suite.test('世家系統未解鎖時熱點隱藏，解鎖後顯示', () => {
+-        assert.isFalse(familyOverviewHotspotVisible(false));
+-        assert.isTrue(familyOverviewHotspotVisible(true));
+-    });
+-
+     suite.test('世家入口捷徑只在武將已形成分支時顯示', () => {
+         assert.isFalse(branchShortcutVisible(false));
+         assert.isTrue(branchShortcutVisible(true));
+diff --git a/tests/LobbyHallLayout.test.ts b/tests/LobbyHallLayout.test.ts
+index e0e88b10e..549cf9b02 100644
+--- a/tests/LobbyHallLayout.test.ts
++++ b/tests/LobbyHallLayout.test.ts
+@@ -67,7 +67,7 @@ export function createLobbyHallLayoutSuite(): TestSuite {
+         assert.equals('item', resolveHallTheme({ ...input, festivalId: 'cny', itemBackgroundPath: 'item' }, config).backgroundPath);
+     });
+ 
+-    suite.test('推進一季鈕在右下角（PROG-2-9953），不與底欄、世家面板、信箱入口重疊', () => {
++    suite.test('推進一季鈕在右下角（PROG-2-9953），不與底欄、信箱入口重疊', () => {
+         const W = 1920, H = 1080;
+         const rect = (n: SpecNode) => {
+             const w = n.widget!;
+@@ -82,11 +82,11 @@ export function createLobbyHallLayoutSuite(): TestSuite {
+         assert.isTrue(back.widget!.right! <= 40 && back.widget!.bottom! <= 40);
+         assert.isTrue(back.width! >= 160 && back.height! >= 64);
+         const br = rect(back);
+-        for (const id of ['dock', 'clan']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
++        for (const id of ['dock']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+         // 信箱入口（MindRequestPanel）：右 250、底 38、150x56，要貼在推進鈕左側
+         const mail = { l: W - 250 - 150, r: W - 250, t: H - 38 - 56, b: H - 38 };
+         assert.isFalse(overlap(br, mail));
+-        for (const id of ['dock', 'clan']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
++        for (const id of ['dock']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+     });
+ 
+     suite.test('.json 與 .layout.json 內容一致', () => {
+diff --git a/tests/PlayerFacingText.test.ts b/tests/PlayerFacingText.test.ts
+index 4d3aeef96..ef744dff1 100644
+--- a/tests/PlayerFacingText.test.ts
++++ b/tests/PlayerFacingText.test.ts
+@@ -7,7 +7,6 @@ import {
+ import { buildMercenaryPoolRows, mercenaryDisplayName } from '../assets/scripts/core/systems/MercenaryPoolPresenter';
+ import { buildBreedingPreviewLines, tagDisplay } from '../assets/scripts/ui/core/BreedingPreviewPresenter';
+ import { spiritCodexDetailButtonStates } from '../assets/scripts/ui/core/SpiritCodexController';
+-import { lobbyClanCardTexts } from '../assets/scripts/ui/core/SpiritFamilyOverviewSummary';
+ import { buildGeneralDetailOverview } from '../assets/scripts/ui/components/GeneralDetailOverviewMapper';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import type { EpBreakdown } from '../assets/scripts/core/systems/BreedingSystem';
+@@ -84,14 +83,6 @@ export function createPlayerFacingTextSuite(): TestSuite {
+         assert.isTrue(two.actives.btnSpiritDetail1 === true && two.actives.btnSpiritDetail2 === false);
+     });
+ 
+-    suite.test('大廳世家卡：沒有英靈世家時不顯示示意名聲數字', () => {
+-        const empty = lobbyClanCardTexts([]);
+-        assert.equals('管理麾下世家與英靈 · 已成家族 0', empty.subtitle);
+-        assert.isTrue(!/\d{3}/.test(empty.line));
+-        const one = lobbyClanCardTexts([{ familyKey: 'k', familyName: '張氏', mainName: '張飛', destinyCount: 1, relicCount: 2 }]);
+-        assert.equals('張氏｜主卡：張飛｜命槽 1・陳列 2', one.line);
+-    });
+-
+     suite.test('武將詳情：沒有稱號不借用燕人猛將，命紋 TODO 備註改用通用句，血脈不露 ID', () => {
+         const cfg = { id: 'peng-yang-nv', name: '彭羕之女', bloodlineId: 'BL_WU_DA_QIAO', crestHint: '大喬命紋線索已建檔，仍待正式美術與世界觀校描。' } as unknown as GeneralConfig;
+         const overview = buildGeneralDetailOverview(cfg);
+diff --git a/tests/ThemeSystem.test.ts b/tests/ThemeSystem.test.ts
+index b0d358f95..b1c0d3d9c 100644
+--- a/tests/ThemeSystem.test.ts
++++ b/tests/ThemeSystem.test.ts
+@@ -88,7 +88,7 @@ export function createThemeSystemSuite(): TestSuite {
+     });
+ 
+     suite.test('金框 gradient 面板換成深色玻璃，漸層層被拿掉', () => {
+-        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_67'];
++        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_73'];
+         assert.equals('color-rect', slot.kind);
+         assert.equals(tokens.roles.glassPanel.color, slot.color);
+         assert.equals(tokens.roles.glassPanel.borderColor, slot.borderColor);
+-- 
+2.43.0
+
