@@ -17,10 +17,6 @@ export interface HallTint {
     alpha: number;
 }
 
-export interface HallSeasonTint extends HallTint {
-    blend: 'soft-light' | 'screen' | 'normal';
-}
-
 export interface HallFestivalTheme {
     /** 覆寫背景圖路徑（可含 {season}）；未填沿用季節背景。 */
     backgroundPath?: string;
@@ -69,7 +65,6 @@ export interface HallThemeConfig {
     night: { startHour: number; endHour: number };
     nightTint: HallTint & { glowColor: string; glowAlpha: number };
     sunraySeasons: readonly HallSeason[];
-    seasonTint: Record<HallSeason, HallSeasonTint>;
     festivals: Record<string, HallFestivalTheme>;
     /** 主大廳沿用季節背景時的壓暗層（UI-2-0159）；未填不壓暗。 */
     mainLobbyShade?: HallTint;
@@ -97,7 +92,6 @@ export interface HallTheme {
     backgroundPath: string;
     nightTint: (HallTint & { glowColor: string; glowAlpha: number }) | null;
     sunrays: boolean;
-    seasonTint: HallSeasonTint;
     fxSeason: HallSeason;
     festivalId: string | null;
     decorPath: string | null;
@@ -144,7 +138,6 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
         // 光束是日光：夜間不開
         sunrays: daypart === 'day' && config.sunraySeasons.includes(season),
-        seasonTint: { ...config.seasonTint[season] },
         fxSeason: festival?.fxSeason ?? season,
         festivalId,
         decorPath: festival?.decorPath ?? null,
