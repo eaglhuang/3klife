@@ -155,6 +155,8 @@ export interface GachaSaveStore {
     enroll?(results: readonly LocalGachaResultEntry[]): void;
     /** 選填：把 fn 內的寫入併成一次存檔（扣款、保底、入冊要嘛全寫、要嘛全不寫）；沒有時逐筆寫入 */
     batch?<T>(fn: () => T): T;
+    /** 選填：還沒被伺服器核對、先扣留不能花的張數（PROG-2-12707 甲級待入帳；開關關著時回 0） */
+    held?(currencyKey: GachaCurrencyKey): number;
 }
 
 export class LocalGachaService {
@@ -641,6 +643,11 @@ export class LocalGachaService {
     private _assertSufficientCurrency(currencyKey: GachaCurrencyKey, cost: number): void {
         if (cost <= 0) {
             return;
+        }
+        const held = Math.max(0, Math.floor(this._saveStore?.held?.(currencyKey) ?? 0));
+        if (held > 0) {
+            const available = Math.max(0, (this._walletOf()[currencyKey] ?? 0) - held);
+            if (available < cost) throw new Error(formatInsufficientMessage(currencyKey, cost - available));
         }
 
         const check = checkWalletBalance(

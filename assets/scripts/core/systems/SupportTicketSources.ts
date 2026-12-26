@@ -29,7 +29,16 @@ export interface SupportTicketClaim {
     grantKey: string;
     /** reward.claim 的來源種類（要在套件 sources 內） */
     source: { kind: string; ref?: string };
+    /**
+     * 兩層領取紀錄（PROG-2-12705，離線防弊規格書第 6 章）：系統類型（共用清單）＋來源ID；reward.claim 入帳時一起記。
+     * 獎勵ID＝bundleId，所以 S 與一般結業同一個來源ID、靠獎勵ID 區分（二擇一）。
+     */
+    ledger?: { systemType: string; sourceId: string; tableVer: number };
 }
+
+/** 連線券來源表的表格版本（張數改了要加 1，舊紀錄才能用當時的版本重算） */
+export const SUPPORT_TICKET_TABLE_VER = 1;
+const ledgerOf = (systemType: string, sourceId: string): NonNullable<SupportTicketClaim['ledger']> => ({ systemType, sourceId, tableVer: SUPPORT_TICKET_TABLE_VER });
 
 /** 結業連線券：S 評級領 S 套件，其餘領一般套件 */
 export function graduationTicketClaim(childId: string, grade: string): SupportTicketClaim {
@@ -37,6 +46,7 @@ export function graduationTicketClaim(childId: string, grade: string): SupportTi
         bundleId: grade === 'S' ? SUPPORT_TICKET_BUNDLES.graduationS : SUPPORT_TICKET_BUNDLES.graduation,
         grantKey: `support-ticket:graduation:${childId}`,
         source: { kind: 'academy', ref: childId },
+        ledger: ledgerOf('academy', `graduation:${childId}`),
     };
 }
 
@@ -46,13 +56,14 @@ export function termTicketClaims(childId: string, currentTurn: number): SupportT
         bundleId: SUPPORT_TICKET_BUNDLES.academyTerm,
         grantKey: `support-ticket:term:${childId}:${turn}`,
         source: { kind: 'academy', ref: `${childId}:${turn}` },
+        ledger: ledgerOf('academy', `term:${childId}:${turn}`),
     }));
 }
 
 /** 簽到連線券：連續登入第 7、14、21…天各領一次；今天不是整週回 null */
 export function loginTicketClaim(consecutiveDays: number, day: string): SupportTicketClaim | null {
     if (consecutiveDays <= 0 || consecutiveDays % SUPPORT_TICKET_LOGIN_PERIOD !== 0) return null;
-    return { bundleId: SUPPORT_TICKET_BUNDLES.loginWeek, grantKey: `support-ticket:login:${day}`, source: { kind: 'login', ref: day } };
+    return { bundleId: SUPPORT_TICKET_BUNDLES.loginWeek, grantKey: `support-ticket:login:${day}`, source: { kind: 'login', ref: day }, ledger: ledgerOf('login', `week:${day}`) };
 }
 
 /** 第一次完成戰鬥送的連線券張數（顯示用；實際入帳張數以 reward-config 套件為準，兩邊要一致，測試鎖住） */
@@ -62,5 +73,5 @@ export const MENTOR_TEN_PULL_TICKETS = 10;
 
 /** 第一場仗連線券（不分勝負、全存檔只一次）；冪等鍵固定，重送或補發都只入帳一次 */
 export function firstBattleTicketClaim(): SupportTicketClaim {
-    return { bundleId: SUPPORT_TICKET_BUNDLES.firstBattle, grantKey: 'support-ticket:first-battle', source: { kind: 'battle', ref: 'first-battle' } };
+    return { bundleId: SUPPORT_TICKET_BUNDLES.firstBattle, grantKey: 'support-ticket:first-battle', source: { kind: 'battle', ref: 'first-battle' }, ledger: ledgerOf('battle', 'first-battle') };
 }

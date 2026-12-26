@@ -17,7 +17,7 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     quests: ['questState'],
     inventory: ['inventory', 'itemMeta', 'inventoryRecords'],
     collection: ['collectionState'],
-    reward_meta: ['rewardMeta'],
+    reward_meta: ['rewardMeta', 'rewardLedger'],
     story: ['storyMeta'],
     family: ['familyState'],
     economy: ['economy', 'military'],

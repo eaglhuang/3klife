@@ -247,6 +247,7 @@ import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../s
 import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
 import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
+import { emptyRewardLedger, isEmptyRewardLedger, normalizeRewardLedger, recordLedgerClaim, withStartEntry, type RewardLedger, applyLedgerVerify } from '../../shared/reward/RewardLedger';
 import type { StoryAuthority } from '../api/localserver/StoryCommands';
 import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
 import type { IApiClient } from '../../shared/api/IApiClient';
@@ -1104,6 +1105,11 @@ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_
 
 type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
 
+/** reward.claim 的參數：來源帶兩層領取紀錄（ledger）時一起送（PROG-2-12705）；沒帶就跟以前一樣 */
+function claimArgsOf(claim: { bundleId: string; grantKey: string; source: unknown; ledger?: unknown }): Record<string, unknown> {
+    return { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source, ...(claim.ledger ? { ledger: claim.ledger } : {}) };
+}
+
 export class GameSession implements AcademyRecordPort {
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -1267,6 +1273,8 @@ export class GameSession implements AcademyRecordPort {
     private _itemApi: IApiClient | null = null;
     /** 獎勵 base 的持久化狀態（亂數會話、保底計數、發放紀錄，PROG-2-9205）；舊檔缺值為空 */
     private _rewardMeta: RewardMeta = emptyRewardMeta();
+    /** 兩層領取紀錄（PROG-2-12703）：只經 reward.claim（rewardAuthority.recordLedger）寫入 */
+    private _rewardLedger: RewardLedger = emptyRewardLedger();
     /** 歷年榮譽牆存檔切片（honorWallRecords／currentYearSnapshot）；舊檔缺值為空 */
     private _honorWall: HonorWallSaveSlice = migrateHonorWallSaveSlice(null);
     /** 任務 base 狀態（PROG-2-9209）：實例、步驟、閘門、暫離、結算紀錄隨存檔 questState 保存 */
@@ -1684,7 +1692,7 @@ export class GameSession implements AcademyRecordPort {
         this._pendingPartingClaims = [];
         for (const claim of claims) {
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) console.warn('[GameSession] 離隊留念領取失敗 ' + claim.grantKey + ' ' + res.errorCode + ' ' + res.message);
             } catch (error) {
                 console.warn('[GameSession] 離隊留念領取例外', error);
@@ -4499,7 +4507,7 @@ export class GameSession implements AcademyRecordPort {
         const claim = firstBattleTicketClaim();
         await this._awaitRewardReady();
         try {
-            const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+            const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
             if (isApiFail(res)) {
                 console.warn(`[GameSession] 第一場連線券領取失敗 ${res.errorCode} ${res.message}`);
                 return 0;
@@ -4552,7 +4560,7 @@ export class GameSession implements AcademyRecordPort {
         await this._awaitRewardReady();
         for (const claim of claims) {
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) { ok = false; console.warn(`[GameSession] 每日靈玉領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const replayed = res.replayed === true || (res.result as { replayed?: boolean } | undefined)?.replayed === true;
                 if (replayed) continue;
@@ -4581,7 +4589,7 @@ export class GameSession implements AcademyRecordPort {
         const got: Record<string, number> = { gems: 0, mentorTickets: 0 };
         for (const claim of claims) {
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) { console.warn(`[GameSession] 登入獎勵補發失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`); continue; }
                 const result = res.result as { replayed?: boolean; plan?: Array<{ applied: { id?: unknown; amount?: unknown } }> } | undefined;
                 if (res.replayed === true || result?.replayed === true) continue;
@@ -4640,12 +4648,12 @@ export class GameSession implements AcademyRecordPort {
         for (const claim of claims) {
             if (io) {
                 // 命令處理器裡：直呼 reward.claim 處理器；領取失敗不擋結業（與排佇列版同）
-                try { await io.invoke('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source }); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
+                try { await io.invoke('reward.claim', claimArgsOf(claim)); } catch (error) { console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey}`, error); }
                 continue;
             }
             await this._awaitRewardReady();
             try {
-                const res = await this._rewardApi.cmd('reward.claim', { bundleId: claim.bundleId, grantKey: claim.grantKey, source: claim.source });
+                const res = await this._rewardApi.cmd('reward.claim', claimArgsOf(claim));
                 if (isApiFail(res)) console.warn(`[GameSession] 連線券領取失敗 ${claim.grantKey} ${res.errorCode} ${res.message}`);
             } catch (error) {
                 console.warn('[GameSession] 連線券領取例外', error);
@@ -4752,11 +4760,23 @@ export class GameSession implements AcademyRecordPort {
             meta: () => this._rewardMeta,
             // Claim keys are committed after the wallet/item writes saved, so save once more
             // (not awaited: this runs inside a queued command).
+            // 兩層領取紀錄（PROG-2-12703）由 RewardCommands 在 setMeta 之前記，這次補存才會帶到它
             setMeta: (meta) => {
                 this._rewardMeta = meta;
                 if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] reward save failed', error));
             },
+            recordLedger: (claim, nowMs) => { this._rewardLedger = recordLedgerClaim(this._rewardLedger, claim, nowMs); },
         };
+    }
+
+    /** 兩層領取紀錄（唯讀副本；PROG-2-12703） */
+    public get rewardLedger(): RewardLedger {
+        return normalizeRewardLedger(this._rewardLedger);
+    }
+
+    /** 套用伺服器核對結果（PROG-2-12706）：只把承認的次數標成已同步；錢包不動，下次存檔一起寫 */
+    public applyLedgerVerify(verified: Readonly<Record<string, number>>, serverNowMs: number): void {
+        this._rewardLedger = applyLedgerVerify(this._rewardLedger, verified, serverNowMs);
     }
 
     /** 劇情 base 的權威狀態 port（PROG-2-9208）：旗標、已看紀錄、打斷佇列隨存檔 storyMeta 保存 */
@@ -4995,6 +5015,8 @@ export class GameSession implements AcademyRecordPort {
         this._honorWall = migrateHonorWallSaveSlice(null);
         this._itemMeta = emptyItemMeta();
         this._rewardMeta = emptyRewardMeta();
+        // 開新檔的 10 張教官券記一筆「開局」來源（讀檔時由存檔內容覆蓋）；不帶時間，存檔內容才確定
+        this._rewardLedger = withStartEntry(emptyRewardLedger(), Number.NaN);
         this._questState = emptyQuestState();
         this._collectionState = EMPTY_COLLECTION_STATE;
         this._family.reset();
@@ -10875,6 +10897,7 @@ export class GameSession implements AcademyRecordPort {
                 ? { honorWall: migrateHonorWallSaveSlice(this._honorWall) }
                 : {}),
             ...(isEmptyRewardMeta(this._rewardMeta) ? {} : { rewardMeta: normalizeRewardMeta(this._rewardMeta) }),
+            ...(isEmptyRewardLedger(this._rewardLedger) ? {} : { rewardLedger: normalizeRewardLedger(this._rewardLedger) }),
             ...(isEmptyQuestState(this._questState) ? {} : { questState: normalizeQuestState(this._questState) }),
             ...(isEmptyCollectionState(this._collectionState) ? {} : { collectionState: normalizeCollectionState(this._collectionState) }),
             ...(isEmptyFamilyState(this._family.snapshot()) ? {} : { familyState: this._family.snapshot() }),
@@ -11313,6 +11336,7 @@ export class GameSession implements AcademyRecordPort {
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
         this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
+        this._rewardLedger = normalizeRewardLedger(snapshot.rewardLedger);
         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
         this._oracleCount = snapshot.oracleCount ?? 0;
         this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);

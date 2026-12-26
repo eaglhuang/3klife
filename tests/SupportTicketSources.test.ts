@@ -15,8 +15,9 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import {
-    graduationTicketClaim, loginTicketClaim, SUPPORT_TICKET_BUNDLES, termTicketClaims,
+    firstBattleTicketClaim, graduationTicketClaim, loginTicketClaim, SUPPORT_TICKET_BUNDLES, termTicketClaims,
 } from '../assets/scripts/core/systems/SupportTicketSources';
+import { REWARD_SYSTEM_TYPES } from '../assets/scripts/shared/reward/RewardLedger';
 import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 
@@ -118,6 +119,31 @@ export function createSupportTicketSourcesSuite(): TestSuite {
         session.recordLoginAt(DAY_ONE + 8 * DAY_MS); await settle();
         for (let i = 9; i < 14; i++) { session.recordLoginAt(DAY_ONE + i * DAY_MS); await settle(); }
         assert.equals(1, wallet.balance('mentorTickets'), '斷一天後連續天數歸 1，第 14 天不是整週');
+    });
+
+    suite.test('兩層領取紀錄（PROG-2-12705）：五個來源都帶 ledger，系統類型在共用清單、來源ID 與冪等鍵一一對應', () => {
+        const claims = [graduationTicketClaim('kid', 'S'), graduationTicketClaim('kid', 'A'), ...termTicketClaims('kid', 99), loginTicketClaim(7, '2026-12-23')!, firstBattleTicketClaim()];
+        for (const c of claims) {
+            assert.isTrue(!!c.ledger, `${c.grantKey} 要帶 ledger`);
+            assert.isTrue((REWARD_SYSTEM_TYPES as readonly string[]).indexOf(c.ledger!.systemType) >= 0, c.ledger!.systemType);
+            assert.equals(1, c.ledger!.tableVer);
+        }
+        assert.equals('academy', graduationTicketClaim('kid', 'S').ledger!.systemType);
+        assert.equals('login', loginTicketClaim(7, '2026-12-23')!.ledger!.systemType);
+        assert.equals('battle', firstBattleTicketClaim().ledger!.systemType);
+        // S 與一般結業是同一個來源（二擇一），來源ID 相同；獎勵ID 由 bundleId 區分
+        assert.equals(graduationTicketClaim('kid', 'S').ledger!.sourceId, graduationTicketClaim('kid', 'A').ledger!.sourceId);
+    });
+
+    suite.test('兩層領取紀錄：結業入帳時記一筆，重送不重記；張數不變', async () => {
+        const { session, wallet } = await rig();
+        await session.graduateFromAcademy('child-a', snapshot(1200));
+        await session.graduateFromAcademy('child-a', snapshot(1200));
+        await settle();
+        const keys = Object.keys(session.rewardLedger.entries).filter((k) => k.startsWith('academy|'));
+        assert.equals(1, keys.length);
+        assert.equals(1, session.rewardLedger.entries[keys[0]].count);
+        assert.isTrue((wallet.bag.mentorTickets ?? 0) > 0, '照常入帳');
     });
 
     return suite;
