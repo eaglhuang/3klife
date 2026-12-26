@@ -434,7 +434,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         for (const icon of this._icons) icon.sprite.node.active = false;
         this._embedScroll.active = this._page === 'gear';
         if (this._tallyHost) this._tallyHost.active = false;
-        this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
+        this._art(this._sky, 'bg', { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
         this._images.forEach((sprite) => { sprite.node.active = false; });
         const main = this._layer.getChildByName('Btn_main');

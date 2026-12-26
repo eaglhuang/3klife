@@ -206,10 +206,10 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout> 
         this._ink = this._confirmInk;
         this._ink.clear();
         this._ink.fillColor = hex('#000000', 166);
-        this._ink.rect(-L.w / 2, -L.h / 2, L.w, L.h);
+        this._ink.rect(-L.w / 2 - this._bleed, -L.h / 2, L.w + this._bleed * 2, L.h);
         this._ink.fill();
         // 下緣多畫一截藏在畫面外，只留上面兩個圓角
-        this._panel({ x: -4, y: R.sheet.y, w: L.w + 8, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
+        this._panel({ x: -4 - this._bleed, y: R.sheet.y, w: L.w + 8 + this._bleed * 2, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
         this._place(this._confirmAvatar.node, R.avatar);
         this._confirmAvatar.resize(R.avatar.w);
         this._confirmAvatar.render({ generalId: v.who?.id ?? null, tier: v.who?.tier ?? 0, gain: 0, gainText: '', raising: v.who?.raising });

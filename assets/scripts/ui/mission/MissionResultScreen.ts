@@ -189,8 +189,8 @@ export class MissionResultScreen extends MissionScreenBase<MissionResultLayout> 
         const lines = v.story ? Math.max(1, Math.min(4, Math.ceil(textUnits(v.story) / 21))) : 0;
         const L = this._beginPage((w, h) => missionResultLayout(w, h, v.gains.length, lines, v.all !== ''));
         const page = { x: 0, y: 0, w: L.w, h: L.h };
-        this._place(this._scene.node, page);
-        this._scene.render(v.scene, L.w, L.h, 0, 0, 190);
+        this._place(this._scene.node, { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
+        this._scene.render(v.scene, L.w + this._bleed * 2, L.h, 0, 0, 190);
         this._place(this._tap, page);
         this._header(L, v, null, () => this.close());
 

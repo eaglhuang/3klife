@@ -12,6 +12,7 @@
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
+import { fullBleedSideCss } from './FullBleedInsets';
 import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
@@ -276,7 +277,7 @@ export class LobbyHallScreenBinder {
         const frame = view.getFrameSize();
         const design = view.getDesignResolutionSize();
         const scale = cssPerDesignUnit(frame.width, frame.height, design.width, design.height);
-        const chrome = resolveHallLandscapeChrome(cfg, scale);
+        const chrome = resolveHallLandscapeChrome(cfg, scale, fullBleedSideCss());
         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
         setHallHonorGap(cfg.honorWallGap);
         // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）

@@ -42,7 +42,8 @@ export const HALL_DOCK_BASE = { width: 196, height: 76 };
 /** 放大倍率上限，避免極小視窗把按鈕撐爆 */
 const MAX_BOOST = 3;
 
-export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): HallLandscapeChrome {
+/** safeCss：背景鋪滿時的左右安全區（CSS px），邊距至少要再寬 8；沒有瀏海或開關沒開傳 0 */
+export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, safeCss = 0): HallLandscapeChrome {
     const base: HallLandscapeChrome = { streetScale: 1, dockWidth: HALL_DOCK_BASE.width, dockHeight: HALL_DOCK_BASE.height, dockFontScale: 1, sideInset: 0 };
     if (!(scale > 0) || !Number.isFinite(scale)) return base;
     const streetScale = Math.min(MAX_BOOST, Math.max(1,
@@ -55,7 +56,7 @@ export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConf
         dockWidth: Math.min(dockWidth, HALL_DOCK_BASE.width * MAX_BOOST),
         dockHeight: Math.min(dockHeight, HALL_DOCK_BASE.height * MAX_BOOST),
         dockFontScale: Math.min(MAX_BOOST, Math.max(1, dockHeight / HALL_DOCK_BASE.height)),
-        sideInset: cfg.sideInset / scale,
+        sideInset: (safeCss > 0 ? Math.max(cfg.sideInset, safeCss + 8) : cfg.sideInset) / scale,
     };
 }
 
