@@ -181,18 +181,10 @@ index 47e9c6f03a..c34fa4d9cf 100644
      page.open();
      page.node.setSiblingIndex(parent.children.length - 1);
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 41277ae7d9..6d1f55c25c 100644
+index 41277ae7d9..b57faee412 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -115,6 +115,7 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
- import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
- import { BattleTactic } from '../../core/config/Constants';
- import { GeneralListComposite } from '../components/GeneralListComposite';
-+import { confirmModalNodeName } from '../components/ConfirmModalLogic';
- import { showConfirmModal } from '../components/ConfirmModal';
- import { reloadApp } from '../../core/services/SaveRestartRunner';
- import { installSavePausedHint } from '../components/SavePausedHint';
-@@ -1675,6 +1676,34 @@ export class LobbyScene extends Component {
+@@ -1675,6 +1675,34 @@ export class LobbyScene extends Component {
          });
      }
  
@@ -227,7 +219,7 @@ index 41277ae7d9..6d1f55c25c 100644
      private _saveLoadFailures = 0;
  
      /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
-@@ -4361,6 +4390,7 @@ export class LobbyScene extends Component {
+@@ -4361,6 +4389,7 @@ export class LobbyScene extends Component {
                  advanceOpening: event => { this._advanceOpening(event); },
                  rollDestinyRound: () => this._rollDestinyRound(),
                  presentDestinyPool: (view, actions) => this._presentDestinyPool(view, actions),
@@ -235,7 +227,7 @@ index 41277ae7d9..6d1f55c25c 100644
                  closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
                  onOverlayChanged: () => { this._refreshPopupAvailability(); },
                  onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
-@@ -5678,6 +5708,9 @@ export class LobbyScene extends Component {
+@@ -5678,6 +5707,9 @@ export class LobbyScene extends Component {
          for (const node of nodes) {
              if (node?.active) this._bringNodeToFront(node);
          }
@@ -245,7 +237,7 @@ index 41277ae7d9..6d1f55c25c 100644
      }
  
      /**
-@@ -5861,7 +5894,7 @@ export class LobbyScene extends Component {
+@@ -5861,7 +5893,7 @@ export class LobbyScene extends Component {
                  this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
                      this._originPick = null;
                      show();
