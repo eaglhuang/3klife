@@ -471,6 +471,7 @@ import { canCyclePool, cycleNavPool } from '../../core/systems/GeneralPoolCycle'
 import { SolidBackground } from '../components/SolidBackground';
 import { ToastMessage } from '../components/ToastMessage';
 import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
+import { MaterialPlate } from '../components/MaterialPlate';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
@@ -7695,9 +7696,23 @@ export class LobbyScene extends Component {
             return;
         }
         this._marriageProposal.open();
+        this._dressMarriageProposalPopup();
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshMarriageProposalPopup();
+    }
+
+    /** 名門求親小窗白瓷釉（PROG-2-1811）：只給此小窗的卡與按鈕套 MaterialPlate，不動其他畫面 */
+    private _dressMarriageProposalPopup(): void {
+        const binder = this._marriageProposalHost?.binder;
+        if (!binder) return;
+        const plates: ReadonlyArray<readonly [string, 'panel' | 'main' | 'sub']> = [
+            ['mpCard', 'panel'], ['btnCloseMp', 'sub'], ['btnCycleMpStat', 'sub'], ['btnProbeMpStat', 'sub'], ['btnAcceptMp', 'main'], ['btnDeclineMp', 'sub'],
+        ];
+        for (const [id, kind] of plates) {
+            const node = binder.getNode(id);
+            if (node) MaterialPlate.attach(node, { kind, material: 'porcelain' });
+        }
     }
 
     private _refreshMarriageProposalPopup(): void {
