@@ -1,0 +1,37 @@
+diff --git a/i18n-requests/cooking-kitchen-1227b.json b/i18n-requests/cooking-kitchen-1227b.json
+new file mode 100644
+--- /dev/null
++++ b/i18n-requests/cooking-kitchen-1227b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "cooking-kitchen-1227b",
++  "requests": [
++    {
++      "key": "life.skill.cooking_kitchen",
++      "zhTW": "做菜",
++      "screen": "life-skill",
++      "maxWidth": 8,
++      "note": "未成年武將的烹飪技能名稱（不叫釀酒）。"
++    }
++  ]
++}
+diff --git a/i18n-requests/cooking-kitchen-1227b.translations.json b/i18n-requests/cooking-kitchen-1227b.translations.json
+new file mode 100644
+--- /dev/null
++++ b/i18n-requests/cooking-kitchen-1227b.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "cooking-kitchen-1227b",
++  "note": "Translator-ready zh-CN/en/ja texts for the request in cooking-kitchen-1227b.json.",
++  "translations": {
++    "en": {
++      "life.skill.cooking_kitchen": "Cooking"
++    },
++    "zh-CN": {
++      "life.skill.cooking_kitchen": "做菜"
++    },
++    "ja": {
++      "life.skill.cooking_kitchen": "料理"
++    }
++  }
++}
