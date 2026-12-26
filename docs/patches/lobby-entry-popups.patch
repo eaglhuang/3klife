@@ -1,0 +1,398 @@
+diff --git a/assets/scripts/ui/core/SeasonChroniclePopupController.ts b/assets/scripts/ui/core/SeasonChroniclePopupController.ts
+index f53cb7918..656df46c0 100644
+--- a/assets/scripts/ui/core/SeasonChroniclePopupController.ts
++++ b/assets/scripts/ui/core/SeasonChroniclePopupController.ts
+@@ -180,6 +180,11 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
+         return this._host;
+     }
+ 
++    /** 有一筆被擋下、還沒真的打開的請求（沒有標已讀） */
++    public get isPending(): boolean {
++        return this._pendingOpen;
++    }
++
+     public get isOpen(): boolean {
+         return this._host?.node.active === true;
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4a6615380..9a3d92b7a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -447,6 +447,7 @@ import { buildTodayThreeView } from '../../core/systems/TodayThreeTasks';
+ import { Year1GoalsController, type Year1GoalsSessionPort } from '../core/Year1GoalsController';
+ import * as seasonPanels from './lobby/LobbySeasonPanels';
+ import * as seasonPopups from './lobby/LobbySeasonPopups';
++import { chronicleHeld, redFaceMayOpen, tickEntryPopups } from './lobby/LobbyEntryPopups';
+ import * as seasonHud from './lobby/LobbySeasonHud';
+ import * as sortieSetup from './lobby/LobbySortieSetup';
+ import type { LobbySeasonPopupsContext } from './lobby/LobbySeasonPopups';
+@@ -1246,11 +1247,11 @@ export class LobbyScene extends Component {
+         this._lobbyLoadingHint = null;
+         this._openingPanels?.refreshOnboarding();
+         this._refreshPendingPrisonerBadge();
++        // 一次只出一個：俘虜先開，季報、提議排在後面；紅顏池由巡檢在最後開
++        this._openPrisonerPopupIfPending();
+         this._refreshPopupAvailability();
+-        // 首勝紅顏展示開著時先不彈俘虜窗，等紅顏關閉再彈（PROG-2-1129）
+         if (!this._redFaceHost?.node.active) {
+             this._openDaughterRoutePopupIfPending();
+-            this._openPrisonerPopupIfPending();
+             this._openMarriageProposalPopupIfPending();
+         }
+         this._bindSaveRecoveryToast();
+@@ -4658,6 +4659,8 @@ export class LobbyScene extends Component {
+             get skipEntryPopups() { return scene._fromRotate; },
+             get mindPanel() { return scene._mindPanel; },
+             get openingUiReady() { return scene._openingUiReady; },
++            prisonerShowing: () => scene._prisonerShowing(),
++            chronicleHeld: () => scene._chronicleHeld(),
+             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
+             refreshDomestic: () => scene._refreshDomestic(),
+             refreshLobbyHallTopbar: () => scene._refreshLobbyHallTopbar(),
+@@ -5419,14 +5422,50 @@ export class LobbyScene extends Component {
+         // 遮罩下的大廳按鈕不能點
+         this._redFaceHost.node.addComponent(BlockInputEvents);
+         this._redFaceHost.node.active = false;
+-        // 新手開場第四幕：首戰通過後第一次回大廳自動展示紅顏；展示時就記下，不重複彈
++        // 新手開場第四幕：首戰通過後第一次回大廳自動展示紅顏；排在其他窗後面，真的打開才記下
+         if (services().session.shouldShowOpeningRedFace) {
+             // 戰後首次回大廳靜默閘：紅顏池展示不自動彈（記成已展示，不會之後補彈；大廳入口仍可手動開）
+-            if (!isReturnFromBattle()) this.openRedFaceShowcase();
+-            void services().session.markOpeningRedFaceShown();
++            if (isReturnFromBattle()) void services().session.markOpeningRedFaceShown();
++            else this._redFaceDue = true;
+         }
+     }
+ 
++    private _redFaceDue = false;
++
++    private _openRedFaceIfDue(): void {
++        if (!this._redFaceDue || !this._redFaceHost) return;
++        const chronicle = this._seasonChroniclePopup;
++        const ready = redFaceMayOpen({
++            uiReady: this._openingUiReady,
++            openingInProgress: this._isOpeningInProgress(),
++            panelOpen: isLobbyPanelOpen(this._overlayChildren()),
++            prisonerShowing: this._prisonerShowing(),
++            rolloverWaits: this._rolloverWaitsForPrisoner,
++            seasonFlow: this._seasonFlowBusy(),
++            chronicleAhead: chronicle?.isOpen === true || chronicle?.isPending === true,
++            windowBlocked: this._windows.blocked('redFace'),
++            decisionWaiting: ['prisoner', 'daughter', 'marriage'].some((id) => this._windows.isWaiting(id)),
++        });
++        if (!ready) return;
++        this.openRedFaceShowcase();
++        // 新手引導與開場信件要壓在展示之上
++        this._openingPanels?.refreshOnboarding();
++        this._openingPanels?.refreshOpeningLetter();
++    }
++
++    private _seasonFlowBusy(): boolean {
++        return this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null;
++    }
++
++    private _chronicleHeld(): boolean {
++        return chronicleHeld({
++            prisonerWaiting: this._windows.isWaiting('prisoner'),
++            rolloverWaits: this._rolloverWaitsForPrisoner,
++            seasonFlow: this._seasonFlowBusy(),
++            windowBlocked: this._windows.blocked('chronicle'),
++        });
++    }
++
+     public openRedFaceShowcase(): void {
+         const host = this._redFaceHost;
+         if (!host) {
+@@ -5435,6 +5474,9 @@ export class LobbyScene extends Component {
+         host.node.active = true;
+         this._bringNodeToFront(host.node);
+         this._refreshRedFaceShowcase();
++        // 真的打開才記「已展示」（手動開也算看過）
++        this._redFaceDue = false;
++        if (services().session.shouldShowOpeningRedFace) void services().session.markOpeningRedFaceShown();
+     }
+ 
+     private _closeRedFaceShowcase(): void {
+@@ -7027,7 +7069,7 @@ export class LobbyScene extends Component {
+     private readonly _tickOverlayRules = (): void => {
+         this._pumpAutoPopups();
+         this._yearReport?.flush();
+-        this._windows.flush();
++        tickEntryPopups({ chronicle: this._seasonChroniclePopup, flushWindows: () => this._windows.flush(), openRedFaceIfDue: () => this._openRedFaceIfDue() });
+         const children = this._overlayChildren();
+         const panelOpen = isLobbyPanelOpen(children);
+         const panel = this._year1Panel;
+@@ -8138,6 +8180,7 @@ export class LobbyScene extends Component {
+             void this._resumeYearEndRollover();
+             return;
+         }
++        this._refreshPopupAvailability(); // 被俘虜頁擋下的季報在這裡補開，提議排在它後面
+         this._openMarriageProposalPopupIfPending();
+     }
+ 
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts b/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts
+new file mode 100644
+index 000000000..33a480f9c
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts
+@@ -0,0 +1,60 @@
++/**
++ * LobbyEntryPopups — 進大廳自動開的窗一次只出一個（不依賴 cc，方便測試）。
++ * 順序：俘虜 → 換年待續 → 季報 → 提親 → 紅顏池。
++ */
++
++/** 轉向會重載場景：記住「季報還沒真的打開」，重載後補開（不進存檔） */
++export const chronicleCarry = { pending: false };
++
++export interface ChronicleHoldState {
++    /** 俘虜頁排隊中（被別的窗擋著） */
++    prisonerWaiting: boolean;
++    rolloverWaits: boolean;
++    /** 換季結算或換季彈窗流程進行中 */
++    seasonFlow: boolean;
++    /** 有別的窗開著 */
++    windowBlocked: boolean;
++}
++
++/** 季報現在是否要讓路（俘虜頁開著另外由 canOpen 擋） */
++export function chronicleHeld(s: ChronicleHoldState): boolean {
++    return s.prisonerWaiting || s.rolloverWaits || s.seasonFlow || s.windowBlocked;
++}
++
++export interface RedFaceGate {
++    uiReady: boolean;
++    openingInProgress: boolean;
++    panelOpen: boolean;
++    prisonerShowing: boolean;
++    rolloverWaits: boolean;
++    seasonFlow: boolean;
++    /** 季報開著，或正等著開 */
++    chronicleAhead: boolean;
++    windowBlocked: boolean;
++    /** 俘虜／紅顏來訪／提親在排隊 */
++    decisionWaiting: boolean;
++}
++
++export function redFaceMayOpen(g: RedFaceGate): boolean {
++    return g.uiReady && !g.openingInProgress && !g.panelOpen && !g.prisonerShowing && !g.rolloverWaits
++        && !g.seasonFlow && !g.chronicleAhead && !g.windowBlocked && !g.decisionWaiting;
++}
++
++export interface EntryPopupSteps {
++    chronicle: { readonly isPending: boolean; readonly isOpen: boolean; refreshAvailability(): boolean } | null | undefined;
++    flushWindows(): void;
++    openRedFaceIfDue(): void;
++}
++
++/** 巡檢一次：待開的季報 → 排隊中的窗 → 紅顏池 */
++export function tickEntryPopups(steps: EntryPopupSteps): void {
++    const chronicle = steps.chronicle;
++    if (chronicle?.isPending && !chronicle.isOpen) chronicle.refreshAvailability();
++    steps.flushWindows();
++    steps.openRedFaceIfDue();
++}
++
++/** 進大廳要不要自動開季報：換日首登；轉向重載只補開「上次還沒真的打開」且仍未讀的 */
++export function shouldOpenDailyChronicle(s: { newDay: boolean; rotated: boolean; carried: boolean; unread: boolean }): boolean {
++    return s.rotated ? s.carried && s.unread : s.newDay;
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts.meta b/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts.meta
+new file mode 100644
+index 000000000..46fe4ff7f
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbyEntryPopups.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "deccb4b7-5fc1-4d06-a3e5-6081c8a2c8b3",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index 1090f24ba..12a1099ac 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -26,6 +26,7 @@ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { seasonClockOf, seasonText } from './LobbySceneHelpers';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ import type { LobbyEventModals } from './LobbyEventModals';
++import { chronicleCarry, shouldOpenDailyChronicle } from './LobbyEntryPopups';
+ 
+ /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
+ export interface LobbySeasonPopupsContext {
+@@ -39,6 +40,10 @@ export interface LobbySeasonPopupsContext {
+     readonly childGrowthPopup: { refreshAvailability(): unknown } | null;
+     readonly mindPanel: MindRequestPanel | null;
+     readonly openingUiReady: boolean;
++    /** 俘虜頁開著時季報不開 */
++    prisonerShowing(): boolean;
++    /** 別的窗或換年流程排在季報前面（已經開著的季報不受影響） */
++    chronicleHeld(): boolean;
+     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
+     refreshDomestic(): void;
+     refreshLobbyHallTopbar(): void;
+@@ -92,14 +97,14 @@ export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
+  */
+ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): Promise<void> {
+     const wallet = ctx.goldWallet;
+-    const popup = new SeasonChroniclePopupController<UIScreenPreviewHost>({
++    const popup: SeasonChroniclePopupController<UIScreenPreviewHost> = new SeasonChroniclePopupController<UIScreenPreviewHost>({
+         mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonChronicleHost', 'season-chronicle-screen', bindings),
+         canOpen: () => canShowSeasonChronicle({
+             openingUiReady: ctx.openingUiReady,
+             openingInProgress: ctx.isOpeningInProgress(),
+             onboarding: services().session.onboarding,
+             openingLetter: services().session.openingLetter,
+-        }),
++        }) && !ctx.prisonerShowing() && (popup.isOpen || !ctx.chronicleHeld()),
+         onOpened: (host) => ctx.bringNodeToFront(host.node),
+         onClosed: () => { void ctx.childGrowthPopup?.refreshAvailability(); },
+         apply: (host, view) => {
+@@ -111,7 +116,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext):
+         archive: () => services().session.chronicleArchive,
+         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
+         stock: () => ({ gold: wallet.gold(), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
+-        markRead: () => { void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
++        markRead: () => { chronicleCarry.pending = false; void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
+         resolve: async (optionIndex) => {
+             const result = await services().session.resolveCityEncounter(optionIndex, {
+                 gold: () => wallet.gold(),
+@@ -125,7 +130,9 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext):
+     await popup.mount();
+     ctx.seasonChroniclePopup = popup;
+     rebuildOnRotate(popup.host, () => { popup.rerender(); });
+-    if (services().session.loginStartedNewDay && !ctx.skipEntryPopups) openSeasonChronicle(ctx, 'daily-first-login');
++    // 轉向重載不重播進場彈窗，但還沒打開過的季報要補開
++    const session = services().session;
++    if (shouldOpenDailyChronicle({ newDay: session.loginStartedNewDay, rotated: ctx.skipEntryPopups === true, carried: chronicleCarry.pending, unread: session.seasonChronicleUnread })) openSeasonChronicle(ctx, 'daily-first-login');
+ }
+ 
+ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: ChronicleTrigger): void {
+@@ -142,6 +149,7 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
+         fileSeasonDigest(ctx, null);
+         return;
+     }
++    chronicleCarry.pending = true;
+     if (ctx.holdWindow?.('chronicle', () => openSeasonChronicle(ctx, trigger))) return;
+     popup.open();
+ }
+diff --git a/tests/LobbyEntryPopups.test.ts b/tests/LobbyEntryPopups.test.ts
+new file mode 100644
+index 000000000..e0152e935
+--- /dev/null
++++ b/tests/LobbyEntryPopups.test.ts
+@@ -0,0 +1,111 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
++import { SeasonChroniclePopupController } from '../assets/scripts/ui/core/SeasonChroniclePopupController';
++import { chronicleHeld, redFaceMayOpen, shouldOpenDailyChronicle, tickEntryPopups } from '../assets/scripts/ui/scenes/lobby/LobbyEntryPopups';
++
++const ID = ['prisoner', 'chronicle', 'marriage', 'redFace'] as const;
++
++/** 用真的排隊佇列與季報控制器，照 LobbyScene 的接法搭一個大廳 */
++async function lobby() {
++    const open: Record<string, boolean> = {};
++    const pending = { prisoner: true, marriage: true, redFace: true };
++    let reads = 0;
++    const windows = new LobbyWindowQueue(() => ID.filter((id) => open[id]));
++    const node = { get active() { return open.chronicle === true; }, set active(v: boolean) { open.chronicle = v; }, getChildByName: () => null, on: () => undefined };
++    const chronicle: SeasonChroniclePopupController<any> = new SeasonChroniclePopupController<any>({ // eslint-disable-line @typescript-eslint/no-explicit-any
++        mountHost: async () => ({ node }),
++        apply: () => undefined,
++        state: () => ({ season: 3, trend: '', gossip: [], encounterId: null, encounterChoice: null, read: false }),
++        archive: () => [],
++        seasonLabel: () => '',
++        markRead: () => { reads++; },
++        resolve: async () => ({ ok: false, reason: 'none' }),
++        toast: () => undefined,
++        canOpen: () => !open.prisoner && (chronicle.isOpen || !chronicleHeld({
++            prisonerWaiting: windows.isWaiting('prisoner'), rolloverWaits: false, seasonFlow: false, windowBlocked: windows.blocked('chronicle'),
++        })),
++    });
++    await chronicle.mount();
++    const show = (id: 'prisoner' | 'marriage', again: () => void): void => {
++        if (!pending[id] || windows.hold(id, again)) return;
++        open[id] = true;
++    };
++    const prisoner = (): void => show('prisoner', prisoner);
++    const marriage = (): void => { if (!open.prisoner) show('marriage', marriage); };
++    const redFace = (): void => {
++        if (!pending.redFace || !redFaceMayOpen({
++            uiReady: true, openingInProgress: false, panelOpen: false, prisonerShowing: open.prisoner === true, rolloverWaits: false, seasonFlow: false,
++            chronicleAhead: chronicle.isOpen || chronicle.isPending, windowBlocked: windows.blocked('redFace'),
++            decisionWaiting: windows.isWaiting('prisoner') || windows.isWaiting('marriage'),
++        })) return;
++        open.redFace = true; pending.redFace = false;
++    };
++    const tick = (): void => tickEntryPopups({ chronicle, flushWindows: () => windows.flush(), openRedFaceIfDue: redFace });
++    const showing = (): string[] => ID.filter((id) => open[id]);
++    /** 俘虜頁按「回大廳」：收起後先補季報，再叫提議（_afterPrisonerClosed） */
++    const close = (id: string): void => {
++        open[id] = false;
++        if (id === 'prisoner' || id === 'marriage') pending[id] = false;
++        if (id === 'prisoner') { chronicle.refreshAvailability(); marriage(); }
++    };
++    return { chronicle, prisoner, marriage, tick, showing, close, reads: () => reads };
++}
++
++export function createLobbyEntryPopupsSuite(): TestSuite {
++    const suite = new TestSuite('LobbyEntryPopups（進大廳一次只出一個窗）');
++    const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes', rel), 'utf8');
++
++    suite.test('俘虜、季報、紅顏池（加提親）同時要開：依序一次一個，不漏不重複；季報真的打開才標已讀', async () => {
++        const fresh = await lobby();
++        fresh.prisoner();
++        fresh.chronicle.open();
++        fresh.marriage();
++        const seen: string[] = [];
++        for (let i = 0; i < 20; i++) {
++            fresh.tick();
++            const now = fresh.showing();
++            assert.isTrue(now.length <= 1, `同時開了 ${now.join('、')}`);
++            if (now.length === 0) continue;
++            if (now[0] === 'prisoner') assert.equals(0, fresh.reads());
++            seen.push(now[0]);
++            fresh.close(now[0]);
++        }
++        assert.equals('prisoner,chronicle,marriage,redFace', seen.join(','));
++        assert.equals(1, fresh.reads());
++    });
++
++    suite.test('俘虜頁按「回大廳」就算收起：季報接著開，提親排在後面', async () => {
++        const hall = await lobby();
++        hall.prisoner();
++        assert.isFalse(hall.chronicle.open());
++        assert.isTrue(hall.chronicle.isPending);
++        assert.equals(0, hall.reads());
++        hall.close('prisoner');
++        assert.equals('chronicle', hall.showing().join(','));
++        assert.equals(1, hall.reads());
++    });
++
++    suite.test('轉手機重載：還沒打開的季報補開，已讀或沒排到的不重播', () => {
++        assert.isTrue(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: true, unread: true }));
++        assert.isFalse(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: false, unread: true }));
++        assert.isFalse(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: true, unread: false }));
++        assert.isTrue(shouldOpenDailyChronicle({ newDay: true, rotated: false, carried: false, unread: true }));
++        assert.isFalse(shouldOpenDailyChronicle({ newDay: false, rotated: false, carried: false, unread: true }));
++    });
++
++    suite.test('大廳接線：俘虜先開、關俘虜後補季報、紅顏池真的打開才記已展示、巡檢走同一順序', () => {
++        const scene = read('LobbyScene.ts').replace(/\r\n/g, '\n');
++        const start = scene.indexOf('this._openPrisonerPopupIfPending();\n        this._refreshPopupAvailability();');
++        assert.isTrue(start > 0, 'start() 先俘虜再季報');
++        assert.contains(scene, 'this._refreshPopupAvailability(); // 被俘虜頁擋下的季報在這裡補開');
++        assert.contains(scene, 'tickEntryPopups({ chronicle: this._seasonChroniclePopup');
++        const mount = scene.slice(scene.indexOf('private async _mountRedFaceShowcase'), scene.indexOf('private _openRedFaceIfDue'));
++        assert.isFalse(mount.includes('this.openRedFaceShowcase()'), '掛載時不直接開');
++        const opener = scene.slice(scene.indexOf('public openRedFaceShowcase'), scene.indexOf('private _closeRedFaceShowcase'));
++        assert.contains(opener, 'markOpeningRedFaceShown');
++        assert.contains(read('lobby/LobbySeasonPopups.ts'), '!ctx.prisonerShowing()');
++    });
++    return suite;
++}
