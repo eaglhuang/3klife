@@ -1,0 +1,341 @@
+From 4a6981a7f5337ec2aab373ef8b1bea2899bf349e Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 20:35:39 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E5=AD=98=E6=AA=94=E5=AF=AB?=
+ =?UTF-8?q?=E4=B8=8D=E9=80=B2=E5=8E=BB=E6=99=82=E8=BD=89=E5=90=91=E4=B8=8D?=
+ =?UTF-8?q?=E5=86=8D=E6=B0=B8=E4=B9=85=E9=BB=91=E7=95=AB=E9=9D=A2=EF=BC=9A?=
+ =?UTF-8?q?=E9=81=AE=E7=BD=A9=E7=A1=AC=E4=B8=8A=E9=99=90=E3=80=81=E5=AD=98?=
+ =?UTF-8?q?=E6=AA=94=E9=87=8D=E8=A9=A6=E6=9C=89=E4=B8=8A=E9=99=90=E4=B8=A6?=
+ =?UTF-8?q?=E6=8F=90=E7=A4=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/core/OrientationManager.ts  |  3 ++
+ .../scripts/ui/core/OrientationSceneReload.ts | 47 ++++++++++++++++++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 47 ++++++++++++++-----
+ tests/HallOneOnly1227c.test.ts                |  5 +-
+ tests/HallRotate1227cFix.test.ts              | 41 +++++++++++++++-
+ tests/OrientationSceneReload.test.ts          |  2 +
+ 6 files changed, 128 insertions(+), 17 deletions(-)
+
+diff --git a/assets/scripts/ui/core/OrientationManager.ts b/assets/scripts/ui/core/OrientationManager.ts
+index 1b731e26f..8f6b6d14b 100644
+--- a/assets/scripts/ui/core/OrientationManager.ts
++++ b/assets/scripts/ui/core/OrientationManager.ts
+@@ -138,6 +138,9 @@ export function getOrientationManager(): OrientationController {
+             const session = services().session;
+             try { await session.save(); return true; } catch { return false; }
+         },
++        onSaveGiveUp: () => {
++            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.save.retry_failed', '存檔沒有成功，之後自動存檔時會再試一次'), duration: 3 });
++        },
+         setTimer: (fn, ms) => setTimeout(fn, ms),
+         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+     });
+diff --git a/assets/scripts/ui/core/OrientationSceneReload.ts b/assets/scripts/ui/core/OrientationSceneReload.ts
+index 489f73205..70e73456b 100644
+--- a/assets/scripts/ui/core/OrientationSceneReload.ts
++++ b/assets/scripts/ui/core/OrientationSceneReload.ts
+@@ -19,6 +19,8 @@ export interface SceneReloadEnv {
+     /** 此刻重載會不會丟掉玩家看著的東西（開著子畫面／彈窗、大廳還在掛載）；回 false 就先記「待重載」，等 flushPending 再做。沒給＝永遠可重載 */
+     canReloadNow?(): boolean;
+     /** 重載前先把存檔寫完（重載會從存檔重讀）；回 false＝寫失敗，不重載、記待重載 */
++    /** 重試用完仍存不了：讓玩家看到提示 */
++    onSaveGiveUp?: () => void;
+     beforeReload?(): Promise<boolean>;
+ }
+ 
+@@ -69,6 +71,9 @@ export type SwitchGuard = () => string | null;
+ /** 同一方向連續穩定這麼久才動作；期間來回轉只算最後一次 */
+ export const SCENE_RELOAD_DEBOUNCE_MS = 300;
+ 
++/** 轉向前存檔失敗：隔這些時間各再試一次，都失敗就不為這次轉向重載（總次數＝長度＋1） */
++export const SAVE_RETRY_DELAYS_MS: readonly number[] = [1000, 3000];
++
+ /** 哪些場景用重載處理方向改變（目前只有大廳；戰場／地圖強制橫屏不會觸發） */
+ const RELOAD_SCENES: readonly string[] = ['LobbyScene'];
+ 
+@@ -95,6 +100,10 @@ export class OrientationSceneReloader {
+     /** 最新一次收到的方向（存檔期間方向又變了，存完不照舊方向重載） */
+     private _latest: Orientation | null = null;
+     private _reloading = false;
++    /** 這次轉向已經存檔失敗幾次；等下一次重試的計時器（非 null＝還在等，不補重載） */
++    private _saveFails = 0;
++    private _retryTimer: unknown = null;
++    private _gaveUp = false;
+ 
+     constructor(private readonly _env: SceneReloadEnv) {}
+ 
+@@ -133,6 +142,7 @@ export class OrientationSceneReloader {
+             off();
+             this._attached = false;
+             if (this._timer !== null) { this._env.clearTimer(this._timer); this._timer = null; }
++            this._resetSaveRetry();
+         };
+     }
+ 
+@@ -141,11 +151,21 @@ export class OrientationSceneReloader {
+         this._built = orientation;
+         this._latest = orientation;
+         this._pendingOrientation = null;
++        this._resetSaveRetry();
++    }
++
++    /** 這次轉向因為一直存不了檔而放棄重載（大廳據此掀開遮罩） */
++    get gaveUp(): boolean { return this._gaveUp; }
++
++    private _resetSaveRetry(): void {
++        if (this._retryTimer !== null) { this._env.clearTimer(this._retryTimer); this._retryTimer = null; }
++        this._saveFails = 0;
++        this._gaveUp = false;
+     }
+ 
+     /** 有延後的重載且現在可重載了就補做；大廳殿回到最上層、背景掛載完成時呼叫 */
+     flushPending(): boolean {
+-        if (this._pendingOrientation === null) return false;
++        if (this._pendingOrientation === null || this._retryTimer !== null) return false;
+         if (this._pendingOrientation === this._built) { this._pendingOrientation = null; return false; }
+         if (this._env.canReloadNow && !this._env.canReloadNow()) return false;
+         const scene = this._env.currentScene();
+@@ -171,7 +191,11 @@ export class OrientationSceneReloader {
+         this._reloading = true;
+         void prep.call(this._env).catch(() => false).then((ok) => {
+             this._reloading = false;
+-            if (!ok || (this._latest !== null && this._latest !== target)) {
++            if (!ok) {
++                this._onSaveFailed(target);
++                return;
++            }
++            if (this._latest !== null && this._latest !== target) {
+                 this._pendingOrientation = this._latest ?? target;
+                 return;
+             }
+@@ -185,8 +209,24 @@ export class OrientationSceneReloader {
+         });
+     }
+ 
++    private _onSaveFailed(target: Orientation): void {
++        // 存檔期間又轉了向：這次失敗算在舊的那次轉向，不扣新的次數
++        if (this._latest !== null && this._latest !== target) { this._pendingOrientation = this._latest; return; }
++        const delay = SAVE_RETRY_DELAYS_MS[this._saveFails++];
++        if (delay === undefined) {
++            this._pendingOrientation = null;
++            this._gaveUp = true;
++            this._env.onSaveGiveUp?.();
++            return;
++        }
++        this._pendingOrientation = target;
++        if (this._retryTimer !== null) this._env.clearTimer(this._retryTimer);
++        this._retryTimer = this._env.setTimer(() => { this._retryTimer = null; }, delay);
++    }
++
+     private _onChanged(orientation: Orientation): void {
+         this._latest = orientation;
++        this._resetSaveRetry();
+         if (!sceneReloadsOnOrientation(this._env.currentScene())) return;
+         // 防抖：短時間多次 changed（視窗縮放抖動）只重載一次
+         if (this._timer !== null) this._env.clearTimer(this._timer);
+@@ -212,6 +252,9 @@ export function orientationReloadHandlesCurrentScene(): boolean { return active?
+ /** 玩家主動切換方向前先問：回字串＝被擋的原因 */
+ export function checkOrientationSwitchAllowed(): string | null { return active?.checkSwitchAllowed() ?? null; }
+ 
++/** 目前這次轉向是否已因存不了檔而放棄重載 */
++export function orientationReloadGaveUp(): boolean { return active?.gaveUp ?? false; }
++
+ /** Called when the hall starts building its layout. */
+ export function markOrientationBuilt(orientation: Orientation): void { active?.markBuilt(orientation); }
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 87ce2a02f..2acb92c8e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4,7 +4,7 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+ import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
+-import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
++import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
+ import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+ import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
+ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
+@@ -7217,7 +7217,10 @@ export class LobbyScene extends Component {
+             const ok = decide(to);
+             // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住。蓋不蓋用跟能不能重載同一個判斷，
+             // 不會重載（例如開著確認窗、更新提示）就不蓋；關掉後由 flushPendingOrientationReload 補重載
+-            if (to) this._coverForRotation(ok && decide() ? to : this._builtOrientation);
++            if (to) {
++                if (to === this._builtOrientation || (ok && decide())) this._coverForRotation(to);
++                else this._dropRotationCover();
++            }
+             return ok;
+         }));
+     }
+@@ -7227,17 +7230,39 @@ export class LobbyScene extends Component {
+     private _rotationCover: Node | null = null;
+     private _builtOrientation = peekOrientation();
+ 
+-    /** 轉到跟這份大廳不同的方向：整面蓋住直到重載換掉場景；又轉回來就掀開 */
++    /** 這次轉向（目標方向）與它的硬上限是否已到；轉回原方向才算下一次 */
++    private _coverTarget: 'portrait' | 'landscape' | null = null;
++    private _coverDeadline: { expired: boolean } | null = null;
++
++    /**
++     * 轉到跟這份大廳不同的方向：整面蓋住直到重載換掉場景；又轉回來就掀開。
++     * 上限從這次轉向第一次蓋上起算，掀開再蓋不會重新計時，超過就不再為這次轉向蓋。
++     */
+     private _coverForRotation(to: 'portrait' | 'landscape'): void {
+-        this._rotationCover?.destroy();
+-        this._rotationCover = null;
+-        if (to === this._builtOrientation) return;
++        if (to === this._builtOrientation) {
++            this._coverTarget = null;
++            this._dropRotationCover();
++            return;
++        }
++        if (this._coverTarget !== to) {
++            this._dropRotationCover();
++            this._coverTarget = to;
++            const deadline: { expired: boolean } = { expired: false };
++            this._coverDeadline = deadline;
++            this.scheduleOnce(() => {
++                deadline.expired = true;
++                if (this._coverDeadline === deadline) this._dropRotationCover();
++            }, ROTATION_COVER_MAX_SEC);
++        }
++        if (this._coverDeadline?.expired || this._rotationCover) return;
+         const parent = this.node?.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+         if (!parent?.isValid) return;
+-        const cover = createRotationCover(parent);
+-        this._rotationCover = cover;
+-        // 存檔失敗等原因沒重載成功時不能一直黑著
+-        this.scheduleOnce(() => { if (this._rotationCover === cover) { cover.destroy(); this._rotationCover = null; } }, ROTATION_COVER_MAX_SEC);
++        this._rotationCover = createRotationCover(parent);
++    }
++
++    private _dropRotationCover(): void {
++        this._rotationCover?.destroy();
++        this._rotationCover = null;
+     }
+ 
+     /** 轉向重載與新版重整共用：成長小事查詢中、換季彈窗兩步之間畫面看似閒置，重載會丟掉記憶體裡的年報與典禮 */
+@@ -7314,7 +7339,7 @@ export class LobbyScene extends Component {
+         if (!canvas?.isValid) return;
+         const names = this._activeCanvasHostNames();
+         // 蓋上之後才跳出確認窗、這次重載不成了：掀開，別蓋住它
+-        if (this._rotationCover && !this._canReloadHall()) this._coverForRotation(this._builtOrientation);
++        if (this._rotationCover && (!this._canReloadHall() || orientationReloadGaveUp())) this._dropRotationCover();
+         // 確認窗剛關、這一拍補重載：一樣先蓋住，存檔到換場之間不露出放大的舊版面
+         if (flushPendingOrientationReload()) this._coverForRotation(peekOrientation());
+         // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
+diff --git a/tests/HallOneOnly1227c.test.ts b/tests/HallOneOnly1227c.test.ts
+index 255392f04..5707dfdd3 100644
+--- a/tests/HallOneOnly1227c.test.ts
++++ b/tests/HallOneOnly1227c.test.ts
+@@ -34,6 +34,7 @@ export function createHallOneOnly1227cSuite(): TestSuite {
+             _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
+             _activeCanvasHostNames: () => ['LobbyHallHost', 'OnboardingTutorialHost', 'RotationCover'], _overlayChildren: () => [],
+             _hostRebuildsOnRotate: (n: string) => n === 'OnboardingTutorialHost',
++            _coverForRotation: () => undefined, _dropRotationCover: () => undefined,
+         });
+         try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
+ 
+@@ -71,12 +72,12 @@ export function createHallOneOnly1227cSuite(): TestSuite {
+             _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
+             _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false, _builtOrientation: 'landscape',
+             _activeCanvasHostNames: () => ['LobbyHallHost', ...open], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
+-            _coverForRotation: (to: string) => covers.push(to),
++            _coverForRotation: (to: string) => covers.push(to), _dropRotationCover: () => covers.push('drop'),
+         });
+         try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
+         assert.isTrue(gate('portrait'), '確認窗自己會重排，尺寸照換');
+         assert.isFalse(gate(), '開著確認窗不重載');
+-        assert.equals('landscape', covers.join(), '不重載就不蓋（傳原方向＝掀開）');
++        assert.equals('drop', covers.join(), '不重載就不蓋');
+         open = [];
+         assert.isTrue(gate(), '關掉後可以補重載');
+         covers.length = 0;
+diff --git a/tests/HallRotate1227cFix.test.ts b/tests/HallRotate1227cFix.test.ts
+index 7224dac76..61cdae1fc 100644
+--- a/tests/HallRotate1227cFix.test.ts
++++ b/tests/HallRotate1227cFix.test.ts
+@@ -34,7 +34,7 @@ function patchCc(): () => void {
+ }
+ 
+ /** 真的方向控制器、場景重載器與大廳閘門；引擎（時鐘、畫布、換場）是替身 */
+-function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefined) {
++function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefined, beforeReload?: () => Promise<boolean>, onSaveGiveUp?: () => void) {
+     const manager = require('../assets/scripts/ui/core/OrientationManager');
+     const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+     let now = 0, seq = 0, reloads = 0;
+@@ -81,7 +81,7 @@ function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefin
+         if (!first) reloads++;
+     };
+     const reloader = new OrientationSceneReloader({
+-        currentScene: () => 'LobbyScene', notify: () => undefined,
++        currentScene: () => 'LobbyScene', notify: () => undefined, beforeReload, onSaveGiveUp,
+         canReloadNow: () => !gate || gate(),
+         reload: () => { later(() => build(false), 100); },
+         setTimer: (fn, ms) => later(fn, ms),
+@@ -141,6 +141,43 @@ export function createHallRotate1227cFixSuite(): TestSuite {
+         });
+     }
+ 
++    for (const turns of [1, 5]) {
++        suite.test(`存檔恆失敗、轉 ${turns} 次：9 秒後沒有遮罩、存檔重試有上限、玩家看得到提示`, async () => {
++            const restore = patchCc();
++            try {
++                let saves = 0, notices = 0;
++                const hall = createHall('portrait', () => undefined, async () => { saves++; return false; }, () => { notices++; });
++                for (let i = 0; i < turns; i++) { hall.rotate(); await hall.advance(i < turns - 1 ? 2000 : 0); }
++                await hall.advance(9000);
++                assert.isFalse(hall.covered(), '9 秒後仍蓋著');
++                const stable = saves;
++                await hall.advance(20000);
++                assert.isFalse(hall.covered());
++                assert.equals(stable, saves, '放棄後不再為轉向存檔');
++                assert.isTrue(saves <= 3 * turns, `存了 ${saves} 次`);
++                assert.equals(0, hall.reloads());
++                assert.isTrue(notices >= 1, '沒有提示');
++            } finally { restore(); }
++        });
++    }
++
++    suite.test('遮罩上限從第一次蓋上起算：掀開再蓋不重新計時', async () => {
++        const restore = patchCc();
++        try {
++            // 存檔一直不回來：重載停在存檔，只剩硬上限能掀開
++            const hall = createHall('portrait', () => undefined, () => new Promise<boolean>(() => undefined));
++            hall.rotate();
++            assert.isTrue(hall.covered());
++            await hall.advance(6000);
++            hall.scene()._dropRotationCover();
++            hall.scene()._coverForRotation(hall.device());
++            await hall.advance(2500);
++            assert.isFalse(hall.covered(), '重蓋不得延長上限');
++            hall.scene()._coverForRotation(hall.device());
++            assert.isFalse(hall.covered(), '超過上限不再為同一次轉向蓋');
++        } finally { restore(); }
++    });
++
+     suite.test('新手教學中轉向，看完教學後紅顏與子嗣通知都發得出來', async () => {
+         const restore = patchCc();
+         const loader = services() as Fake;
+diff --git a/tests/OrientationSceneReload.test.ts b/tests/OrientationSceneReload.test.ts
+index cd856bf4a..4056cf975 100644
+--- a/tests/OrientationSceneReload.test.ts
++++ b/tests/OrientationSceneReload.test.ts
+@@ -224,6 +224,8 @@ export function createOrientationSceneReloadSuite(): TestSuite {
+         await Promise.resolve(); await Promise.resolve();
+         assert.equals('save', order.join(','));
+         assert.isTrue(r.hasPending);
++        assert.isFalse(r.flushPending(), '重試間隔未到');
++        env.fire();
+         ok = true;
+         assert.isTrue(r.flushPending());
+         await Promise.resolve(); await Promise.resolve();
+-- 
+2.43.0
+
