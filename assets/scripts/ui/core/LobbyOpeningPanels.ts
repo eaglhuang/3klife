@@ -50,6 +50,8 @@ export interface LobbyOpeningPanelPorts {
     pickStarterYouth?: (options: readonly StarterYouthOption[]) => Promise<string>;
     /** 宿命池抽一輪走共通 API（reward.roll，draw.slots）：回傳十位武將 id；未提供或回 null 時用本機抽法 */
     rollDestinyRound?: () => Promise<readonly string[] | null>;
+    /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
+    askDestinyRollRetry?: (retried: boolean) => Promise<void>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
     /**
@@ -72,7 +74,7 @@ export interface LobbyOpeningPanelPorts {
 }
 
 /** 背景重試用完仍沒存到時的提示（鍵見 i18n-requests/save-retry-1227c.json） */
-function saveRetryFailedText(): string {
+export function saveRetryFailedText(): string {
     try { return services().i18n.tr('ui.save.retry_failed', SAVE_RETRY_FAILED_ZH); } catch { return SAVE_RETRY_FAILED_ZH; }
 }
 const SAVE_RETRY_FAILED_ZH = '存檔沒有成功，之後自動存檔時會再試一次';
@@ -247,6 +249,15 @@ export class LobbyOpeningPanels {
             onError: message => this._ports.showToast?.(message),
             // 出身禮物：選出身那步只記 id，新局開好（被 startNewGame 洗過）之後才發，且每次開新局只發一次
             onNewGame: () => grantPlayerOriginGift(session.playerOriginId),
+            // 禮物慢回：只再存檔、不重發
+            onGiftLate: () => {
+                if (!session.hasSaveService) return;
+                void saveOrMoveOn(() => session.save(), error => {
+                    this._ports.warn('[LobbyScene] 開局禮物入帳後存檔重試仍失敗', error);
+                    this._ports.showToast?.(saveRetryFailedText());
+                }, true);
+            },
+            askRollRetry: this._ports.askDestinyRollRetry ? retried => this._ports.askDestinyRollRetry!(retried) : undefined,
             onStarted: async () => {
                 // 期限內失敗照舊（提示、按確定重試）；卡住就往下，背景重試每次存當下進度
                 if (session.hasSaveService) {
@@ -313,15 +324,26 @@ export class LobbyOpeningPanels {
         try {
             this._destinyNode = await present(destiny.getView(), {
                 reroll: () => {
+                    if (destiny.waitingRoll) { this._showRollWaiting(); return; }
                     if (!this._ports.rollDestinyRound) { if (destiny.reroll()) void this._presentDestiny(); return; }
                     void destiny.rerollAsync().then((ok) => { if (ok) void this._presentDestiny(); });
                 },
-                confirm: () => { void destiny.confirm().then(() => this.afterDestinyAction()); },
+                confirm: () => {
+                    if (destiny.waitingRoll) { this._showRollWaiting(); return; }
+                    void destiny.confirm().then(() => this.afterDestinyAction());
+                },
             });
             if (this._destinyNode) this._ports.bringToFront(this._destinyNode);
         } catch (error) {
             this._ports.warn('[LobbyScene] 宿命池畫面顯示失敗', error);
         }
+    }
+
+    /** 重轉的結果還沒回來，舊畫面上的鈕按了要有回應 */
+    private _showRollWaiting(): void {
+        let text = '載入中...';
+        try { text = services().i18n.tr('ui.loading', text); } catch { /* 用後備字 */ }
+        this._ports.showToast?.(text);
     }
 
     private afterDestinyAction(): void {
