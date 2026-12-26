@@ -280,7 +280,7 @@ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
-import { CivilianStreetLayer, passerbyDiameter } from '../../civilian/CivilianStreetLayer';
+import { CivilianStreetLayer, passerbyDiameter, passerbyMaxVisible } from '../../civilian/CivilianStreetLayer';
 import { lifeColor } from './LifeLayerUi';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
@@ -3447,6 +3447,7 @@ export class LifeProtoScene extends Component {
         const worldW = this.streetWorldW();
         const f = this.feetBand(worldW);
         const d = passerbyDiameter(this.w, this.h);
+        this.civilians.setMaxVisible(passerbyMaxVisible(this.w, this.h));
         const avoid = this.passerbyAvoidRects();
         if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true, d, avoid);
         else this.civilians.place(this.layout.ground, false, d, avoid);

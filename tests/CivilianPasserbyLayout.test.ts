@@ -3,11 +3,11 @@
  *
  * 鎖住：
  *  - 路人大頭不大於武將大頭（直拿、橫拿皆然），且仍不超過 48 CSS px；
- *  - 同畫面路人最多 8 位（8 職業各一）；
+ *  - 同畫面路人直拿最多 6 位、橫拿最多 8 位；
  *  - 落點不與武將、店名等避讓框重疊，且不走出地面帶。
  */
 import { assert, TestSuite } from './TestRunner';
-import { CIVILIAN_STREET, passerbyCrowdCap, passerbyDiameter, passerbySeatX } from '../assets/scripts/ui/civilian/CivilianStreetLayer';
+import { CIVILIAN_STREET, passerbyCrowdCap, passerbyDiameter, passerbyMaxVisible, passerbySeatX } from '../assets/scripts/ui/civilian/CivilianStreetLayer';
 import { rectsOverlap } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
 import type { TalkRect } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
 import { bigHeadSize } from '../assets/scripts/ui/life/LifeStreetStyle';
@@ -36,13 +36,18 @@ export function createCivilianPasserbyLayoutSuite(): TestSuite {
         }
     });
 
-    suite.test('數量：同畫面最多 8 位，且 8 種職業各一', () => {
-        assert.equals(8, CIVILIAN_STREET.maxVisible);
-        assert.equals(8, passerbyCrowdCap(20));
-        assert.equals(8, passerbyCrowdCap(8));
-        assert.equals(5, passerbyCrowdCap(5.9));
-        assert.equals(0, passerbyCrowdCap(-3));
-        assert.equals(0, passerbyCrowdCap(Number.NaN));
+    suite.test('數量：直拿最多 6 位、橫拿最多 8 位', () => {
+        assert.equals(6, CIVILIAN_STREET.maxVisiblePortrait);
+        assert.equals(8, CIVILIAN_STREET.maxVisibleLandscape);
+        assert.equals(6, passerbyMaxVisible(390, 844));
+        assert.equals(6, passerbyMaxVisible(1080, 1920));
+        assert.equals(8, passerbyMaxVisible(844, 390));
+        assert.equals(8, passerbyMaxVisible(2340, 1080));
+        assert.equals(6, passerbyCrowdCap(20, passerbyMaxVisible(390, 844)));
+        assert.equals(8, passerbyCrowdCap(20, passerbyMaxVisible(844, 390)));
+        assert.equals(5, passerbyCrowdCap(5.9, 8));
+        assert.equals(0, passerbyCrowdCap(-3, 8));
+        assert.equals(0, passerbyCrowdCap(Number.NaN, 8));
     });
 
     suite.test('落點：沒有避讓框時站在原位', () => {
@@ -64,12 +69,12 @@ export function createCivilianPasserbyLayoutSuite(): TestSuite {
         assert.isTrue(x - d / 2 >= band.x && x + d / 2 <= band.x + band.w, `x=${x} 走出地面帶`);
     });
 
-    suite.test('落點：8 位路人依序落點，彼此不重疊（同一排）', () => {
+    suite.test('落點：橫拿 8 位路人依序落點，彼此不重疊（同一排）', () => {
         const band = { x: -500, y: 0, w: 1000, h: 200 };
         const d = 40;
         const avoid: TalkRect[] = [{ x: -40, y: 20, w: 80, h: 90 }];
         const placed: TalkRect[] = [];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < CIVILIAN_STREET.maxVisibleLandscape; i++) {
             const home = -400 + i * 100;
             const x = passerbySeatX(home, d, 30, band, [...avoid, ...placed]);
             const r: TalkRect = { x: x - d / 2, y: 30, w: d, h: d };

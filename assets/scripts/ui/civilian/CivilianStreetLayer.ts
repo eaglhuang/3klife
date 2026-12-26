@@ -18,8 +18,9 @@ import type { MiniStageActor } from '../life/cocos/LifeMiniPlayer';
 /** 路人層參數（provisional） */
 export const CIVILIAN_STREET = {
     count: 6,
-    /** 同一畫面最多顯示幾位路人（8 種職業各一；多了會壓住武將與店名） */
-    maxVisible: 8,
+    /** 同一畫面路人上限（直拿 6、橫拿 8；多了會壓住武將與店名） */
+    maxVisiblePortrait: 6,
+    maxVisibleLandscape: 8,
     /** 路人大頭不得大於武將大頭：上限為武將大頭（bigHeadSize）的這個比例（略小） */
     underGeneralRel: 0.9,
     /** 步速：每秒走地面帶寬度的比例 */
@@ -38,10 +39,15 @@ export function passerbyDiameter(viewW: number, viewH: number): number {
     return Math.min(byCss, CIVILIAN_STREET.underGeneralRel * bigHeadSize(viewH));
 }
 
-/** 同畫面路人上限（純函式）：目標人數取整、不為負、不超過 maxVisible */
-export function passerbyCrowdCap(target: number): number {
+/** 依畫面方向的路人上限（純函式）：橫拿（寬 > 高）8 位，直拿 6 位 */
+export function passerbyMaxVisible(viewW: number, viewH: number): number {
+    return viewW > viewH ? CIVILIAN_STREET.maxVisibleLandscape : CIVILIAN_STREET.maxVisiblePortrait;
+}
+
+/** 同畫面路人人數（純函式）：目標人數取整、不為負、不超過 cap */
+export function passerbyCrowdCap(target: number, cap: number): number {
     if (!Number.isFinite(target)) return 0;
-    return Math.max(0, Math.min(CIVILIAN_STREET.maxVisible, Math.floor(target)));
+    return Math.max(0, Math.min(cap, Math.floor(target)));
 }
 
 /**
@@ -127,6 +133,9 @@ export class CivilianStreetLayer {
     private laneStep = 0;
     /** 落點要避開的框（武將、店名等；與 band 同一座標） */
     private avoid: TalkRect[] = [];
+    /** 目前方向的人數上限，與最近一次設定的目標人數 */
+    private cap = CIVILIAN_STREET.maxVisibleLandscape;
+    private lastTarget = 0;
 
     private constructor(
         private readonly node: Node,
@@ -173,6 +182,13 @@ export class CivilianStreetLayer {
         this.footY = inside ? band.y : band.y + this.diameter * CIVILIAN_STREET.footRel;
         this.laneStep = inside ? band.h / 2 : this.diameter * CIVILIAN_STREET.laneRel;
         for (const w of this.walkers) this.seat(w);
+        // 直橫切換或重排後，人數仍依最近一次的目標與上限
+        this.setCrowd(this.lastTarget);
+    }
+
+    /** 畫面方向變了：換人數上限（直拿 6、橫拿 8） */
+    public setMaxVisible(cap: number): void {
+        this.cap = cap;
     }
 
     private seat(w: Walker): void {
@@ -242,7 +258,8 @@ export class CivilianStreetLayer {
 
     /** 依時段人潮設定路人數（只算有圖的）：不足就補建，多的隱藏（節點重用，不銷毀）；回傳輪到的人數 */
     public setCrowd(target: number): number {
-        const want = passerbyCrowdCap(target);
+        this.lastTarget = target;
+        const want = passerbyCrowdCap(target, this.cap);
         let n = 0;
         // 有些位置沒有圖，往後多補幾位；上限避免全都沒圖時一直補
         for (let i = 0; i < this.walkers.length || (n < want && i < want * 3 + 6); i++) {
