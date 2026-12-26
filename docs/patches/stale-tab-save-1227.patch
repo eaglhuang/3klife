@@ -1,0 +1,174 @@
+From 04bb2b725d9092d1250cc13b2331713ac648a834 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:50:40 +0000
+Subject: [PATCH] =?UTF-8?q?fix(save):=20=E9=87=8D=E8=AE=80=E6=99=82?=
+ =?UTF-8?q?=E7=99=BC=E7=8F=BE=E5=88=A5=E7=9A=84=E5=88=86=E9=A0=81=E5=AF=AB?=
+ =?UTF-8?q?=E9=81=8E=E5=B0=B1=E5=81=9C=E5=AD=98=EF=BC=8C=E8=88=8A=E5=88=86?=
+ =?UTF-8?q?=E9=A0=81=E5=9B=9E=E5=A4=A7=E5=BB=B3=E4=B8=8D=E5=86=8D=E8=93=8B?=
+ =?UTF-8?q?=E6=8E=89=E6=96=B0=E9=80=B2=E5=BA=A6=EF=BC=881226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../core/services/PlayerSaveService.ts        | 25 +++--
+ tests/SaveStaleOnReload.test.ts               | 97 +++++++++++++++++++
+ 2 files changed, 115 insertions(+), 7 deletions(-)
+ create mode 100644 tests/SaveStaleOnReload.test.ts
+
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 38c8e9902..801faa80b 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -1229,17 +1229,27 @@ export class PlayerSaveService {
+         if (this.saveBlocked) return false;
+         try {
+             await this._ensureReady();
+-            const job = this._writing.then(async () => {
+-                if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
+-            });
+-            this._writing = job.catch(() => undefined);
+-            await job;
++            await this._compareRev();
+         } catch {
+             return false;
+         }
+         return !this.saveBlocked;
+     }
+ 
++    /**
++     * 讀版本戳並和本分頁記得的那份比對，不同就停止存檔。回傳讀到的版本戳。
++     * 排在存檔佇列後面，自己正在寫的那筆不會被誤認成別的分頁。
++     */
++    private _compareRev(): Promise<number> {
++        const job = this._writing.then(async () => {
++            const rev = revOf(await this._adapter.get<unknown>(this._revKey));
++            if (this._seenRev !== null && rev !== this._seenRev) this._staleTab = true;
++            return rev;
++        });
++        this._writing = job.catch(() => undefined);
++        return job;
++    }
++
+     /** 名冊快取（localStorage，同步寫入）是否不可覆寫；放棄舊檔、重新開始之後清快取要放行 */
+     public get rosterBlocked(): boolean {
+         if (this._halfCleared) return true;
+@@ -1328,8 +1338,9 @@ export class PlayerSaveService {
+     public async load(): Promise<PlayerSaveSnapshot | null> {
+         await this._ensureReady();
+         if (this._halfCleared) throw new Error('[PlayerSaveService] 舊檔只清掉一部分，請重新放棄或重新開啟遊戲');
+-        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
+-        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
++        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的。
++        // 重讀時版本戳變了代表別的分頁寫過：照樣讀出給畫面用，但本分頁停存（舊版程式重讀新版存檔會削掉它不認得的數值）
++        const rev = await this._compareRev();
+         const snapshot = await this._readMain();
+         this._readRev = rev;
+         if (this._seenRev === null) this._seenRev = rev;
+diff --git a/tests/SaveStaleOnReload.test.ts b/tests/SaveStaleOnReload.test.ts
+new file mode 100644
+index 000000000..3bfd1e90a
+--- /dev/null
++++ b/tests/SaveStaleOnReload.test.ts
+@@ -0,0 +1,97 @@
++/** 舊分頁在存檔前先重讀（回大廳）也要停存；自己的寫入、匯入、重新開始、還原、轉向重載、戰後回大廳不可誤判。 */
++import { assert, TestSuite } from './TestRunner';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { createApiSaveExportPort, exportSave, importSave } from '../assets/scripts/core/services/PlayerSaveExport';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { DataStorageAdapter } from '../assets/scripts/core/storage/DataStorageAdapter';
++
++function openTab(db: DataStorageAdapter) {
++    const service = new PlayerSaveService(db);
++    const session = new GameSession(5);
++    const api = createLocalApi(service).api;
++    session.setSaveService(new ApiSaveGateway(api, service));
++    session.setAutoSave(false);
++    return { service, session, api };
++}
++
++async function startedTab() {
++    const db = new MemoryStorageAdapter();
++    const tab = openTab(db);
++    await tab.session.load();
++    await tab.session.save();
++    return { db, tab };
++}
++
++const rejects = async (job: () => Promise<unknown>): Promise<boolean> => {
++    try { await job(); return false; } catch { return true; }
++};
++
++/** 同一分頁：重讀、再存，全程不可被當成舊分頁 */
++async function assertStillLive(tab: ReturnType<typeof openTab>): Promise<void> {
++    await tab.session.load();
++    assert.isFalse(tab.service.staleTab);
++    await tab.session.save();
++    await tab.session.load();
++    assert.isTrue(await tab.service.writable());
++}
++
++export function createSaveStaleOnReloadSuite(): TestSuite {
++    const suite = new TestSuite('SaveStaleOnReload');
++
++    suite.test('別的分頁寫過後，舊分頁重讀就停存，磁碟不被蓋掉', async () => {
++        const { db, tab: old } = await startedTab();
++        const fresh = openTab(db);
++        await fresh.session.load();
++        await fresh.session.save();
++        const disk = JSON.stringify(await db.get('player.save'));
++        await old.session.load();
++        assert.isTrue(old.service.staleTab);
++        assert.isTrue(await rejects(() => old.session.save()));
++        assert.equals(disk, JSON.stringify(await db.get('player.save')));
++        await assertStillLive(fresh);
++    });
++
++    suite.test('戰後回大廳／轉向重載（存完立刻重讀，含存檔還沒寫完就讀）不誤判', async () => {
++        const { tab } = await startedTab();
++        for (let i = 0; i < 3; i++) await assertStillLive(tab);
++        const writing = tab.session.save();
++        const reading = tab.session.load();
++        await Promise.all([writing, reading]);
++        assert.isFalse(tab.service.staleTab);
++        await assertStillLive(tab);
++    });
++
++    suite.test('匯入存檔後重讀不誤判', async () => {
++        const { tab } = await startedTab();
++        const port = createApiSaveExportPort(tab.api);
++        const text = await exportSave(port);
++        assert.isTrue((await importSave(port, text)).ok);
++        await assertStillLive(tab);
++    });
++
++    suite.test('重新開始、還原上一局後重讀不誤判', async () => {
++        const { tab } = await startedTab();
++        assert.isTrue((await tab.service.restartWithBackup(1)).ok);
++        await assertStillLive(tab);
++        assert.isTrue((await tab.service.restoreFromRestartBackup(2)).ok);
++        await assertStillLive(tab);
++    });
++
++    suite.test('重新整理後的新分頁（含還原當下沒讀過檔）不誤判', async () => {
++        const { db, tab } = await startedTab();
++        assert.isTrue((await tab.service.restartWithBackup(1)).ok);
++        assert.isTrue((await openTab(db).service.restoreFromRestartBackup(2)).ok);
++        await assertStillLive(openTab(db));
++    });
++
++    suite.test('清檔後同一分頁重讀不誤判', async () => {
++        const { tab } = await startedTab();
++        await tab.service.clear();
++        await assertStillLive(tab);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+

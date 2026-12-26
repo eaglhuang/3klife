@@ -1,0 +1,619 @@
+From 5721784c0fed2e5f327041ddbd786459d065fce0 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:01:08 +0000
+Subject: [PATCH] =?UTF-8?q?feat(update):=20=E9=80=B2=E5=A4=A7=E5=BB=B3?=
+ =?UTF-8?q?=E8=88=87=E5=88=87=E5=9B=9E=E5=88=86=E9=A0=81=E6=AF=94=E5=B0=8D?=
+ =?UTF-8?q?=20version.json=EF=BC=8C=E6=9C=89=E6=96=B0=E7=89=88=E6=8F=90?=
+ =?UTF-8?q?=E7=A4=BA=E9=87=8D=E6=96=B0=E6=95=B4=E7=90=86=E4=B8=80=E6=AC=A1?=
+ =?UTF-8?q?=EF=BC=881226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/core/services/BuildUpdateCheck.ts | 54 +++++++++++
+ .../core/services/BuildUpdateCheck.ts.meta    |  9 ++
+ .../core/services/BuildUpdatePromptFlow.ts    | 55 ++++++++++++
+ .../services/BuildUpdatePromptFlow.ts.meta    |  9 ++
+ .../ui/components/BuildUpdatePrompt.ts        | 62 +++++++++++++
+ .../ui/components/BuildUpdatePrompt.ts.meta   |  9 ++
+ assets/scripts/ui/scenes/LobbyScene.ts        | 42 +++++++--
+ i18n-requests/build-update-1226f.json         |  9 ++
+ tests/BuildUpdateCheck.test.ts                | 56 ++++++++++++
+ tests/BuildUpdatePromptFlow.test.ts           | 90 +++++++++++++++++++
+ tests/BuildUpdatePromptModal.test.ts          | 43 +++++++++
+ tests/HallRotateGate1226.test.ts              |  3 +-
+ tools_node/stamp-web-build.js                 |  1 +
+ 13 files changed, 434 insertions(+), 8 deletions(-)
+ create mode 100644 assets/scripts/core/services/BuildUpdateCheck.ts
+ create mode 100644 assets/scripts/core/services/BuildUpdateCheck.ts.meta
+ create mode 100644 assets/scripts/core/services/BuildUpdatePromptFlow.ts
+ create mode 100644 assets/scripts/core/services/BuildUpdatePromptFlow.ts.meta
+ create mode 100644 assets/scripts/ui/components/BuildUpdatePrompt.ts
+ create mode 100644 assets/scripts/ui/components/BuildUpdatePrompt.ts.meta
+ create mode 100644 i18n-requests/build-update-1226f.json
+ create mode 100644 tests/BuildUpdateCheck.test.ts
+ create mode 100644 tests/BuildUpdatePromptFlow.test.ts
+ create mode 100644 tests/BuildUpdatePromptModal.test.ts
+
+diff --git a/assets/scripts/core/services/BuildUpdateCheck.ts b/assets/scripts/core/services/BuildUpdateCheck.ts
+new file mode 100644
+index 000000000..c2dbf4cf0
+--- /dev/null
++++ b/assets/scripts/core/services/BuildUpdateCheck.ts
+@@ -0,0 +1,54 @@
++// @spec-source → PROG-2-9153 網頁版建置編號（stamp-web-build.js）；1226-f
++/**
++ * BuildUpdateCheck — 遊戲開著時發現網站已換新版，請玩家重新整理。不依賴 cc，不寫任何存檔。
++ * 只在蓋過章的網頁版啟用：開發版／預覽／原生沒有建置編號，什麼都不做。
++ */
++export const BUILD_ID_GLOBAL = '__3KLIFE_BUILD_ID__';
++
++export interface BuildUpdateEnv {
++    currentId(): string | null;
++    fetchLatestId(): Promise<string | null>;
++}
++
++export const webBuildUpdateEnv: BuildUpdateEnv = {
++    currentId: () => {
++        const id = (globalThis as unknown as Record<string, unknown>)[BUILD_ID_GLOBAL];
++        return typeof id === 'string' && id ? id : null;
++    },
++    fetchLatestId: async () => {
++        // 網址每次不同，不吃 GitHub Pages 的 10 分鐘快取
++        const res = await fetch(`version.json?_=${Date.now()}`, { cache: 'no-store' });
++        if (!res.ok) return null;
++        const id = ((await res.json()) as { id?: unknown } | null)?.id;
++        return typeof id === 'string' && id ? id : null;
++    },
++};
++
++export class BuildUpdateCheck {
++    private _dismissed: string | null = null;
++    private _asking: Promise<string | null> | null = null;
++
++    public constructor(private readonly _env: BuildUpdateEnv = webBuildUpdateEnv) {}
++
++    /** 有還沒被玩家關掉的新版就回它的編號；抓不到、同版、開發版回 null */
++    public async pendingId(): Promise<string | null> {
++        const current = this._env.currentId();
++        if (!current) return null;
++        if (!this._asking) {
++            this._asking = this._env.fetchLatestId().catch(() => null).then((id) => {
++                this._asking = null;
++                return id;
++            });
++        }
++        const latest = await this._asking;
++        return latest && latest !== current && latest !== this._dismissed ? latest : null;
++    }
++
++    /** 玩家按了「稍後」：同一個新版不再提示 */
++    public dismiss(id: string): void {
++        this._dismissed = id;
++    }
++}
++
++/** 整個執行期間共用一份，離開再進大廳不重複提示 */
++export const buildUpdateCheck = new BuildUpdateCheck();
+diff --git a/assets/scripts/core/services/BuildUpdateCheck.ts.meta b/assets/scripts/core/services/BuildUpdateCheck.ts.meta
+new file mode 100644
+index 000000000..8b511ea9f
+--- /dev/null
++++ b/assets/scripts/core/services/BuildUpdateCheck.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "3ddbfcc5-3a9c-4cd7-95ae-e2d700fa3707",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/services/BuildUpdatePromptFlow.ts b/assets/scripts/core/services/BuildUpdatePromptFlow.ts
+new file mode 100644
+index 000000000..304b2ced4
+--- /dev/null
++++ b/assets/scripts/core/services/BuildUpdatePromptFlow.ts
+@@ -0,0 +1,55 @@
++// @spec-source → 1226-f 新版提示
++/**
++ * 新版提示的時機與順序（不依賴 cc）：大廳忙（典禮、換季彈窗、開著別的畫面）時不跳、之後再試；
++ * 按重新整理時再確認一次、先存檔，存檔失敗就不重整。
++ */
++
++/** 大廳忙的時候隔多久再看一次 */
++export const BUILD_UPDATE_RETRY_MS = 5000;
++
++export interface BuildUpdatePromptPorts {
++    pendingId(): Promise<string | null>;
++    dismiss(id: string): void;
++    canShow(): boolean;
++    /** 畫出確認窗 */
++    show(onReload: () => void, onLater: () => void): void;
++    /** 重整前存檔；false＝沒存成 */
++    save(): Promise<boolean>;
++    reload(): void;
++    setTimer(fn: () => void, ms: number): unknown;
++    clearTimer(handle: unknown): void;
++}
++
++export function createBuildUpdatePromptFlow(ports: BuildUpdatePromptPorts): { check(): Promise<void>; dispose(): void } {
++    let active = true;
++    let showing = false;
++    let timer: unknown = null;
++    const retry = (): void => {
++        if (!active || timer !== null) return;
++        timer = ports.setTimer(() => { timer = null; void check(); }, BUILD_UPDATE_RETRY_MS);
++    };
++    const onReload = async (): Promise<void> => {
++        // 窗開著的期間可能跳出典禮或換季彈窗
++        if (ports.canShow() && await ports.save() && active && ports.canShow()) {
++            ports.reload();
++            return;
++        }
++        showing = false;
++        retry();
++    };
++    const check = async (): Promise<void> => {
++        const id = await ports.pendingId();
++        if (!id || !active || showing) return;
++        if (!ports.canShow()) { retry(); return; }
++        showing = true;
++        ports.show(() => { void onReload(); }, () => { showing = false; ports.dismiss(id); });
++    };
++    return {
++        check,
++        dispose(): void {
++            active = false;
++            if (timer !== null) ports.clearTimer(timer);
++            timer = null;
++        },
++    };
++}
+diff --git a/assets/scripts/core/services/BuildUpdatePromptFlow.ts.meta b/assets/scripts/core/services/BuildUpdatePromptFlow.ts.meta
+new file mode 100644
+index 000000000..cebfc2cef
+--- /dev/null
++++ b/assets/scripts/core/services/BuildUpdatePromptFlow.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d6929b9c-2ffa-4547-b9f6-93db223b627f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/BuildUpdatePrompt.ts b/assets/scripts/ui/components/BuildUpdatePrompt.ts
+new file mode 100644
+index 000000000..861112378
+--- /dev/null
++++ b/assets/scripts/ui/components/BuildUpdatePrompt.ts
+@@ -0,0 +1,62 @@
++// @spec-source → 1226-f 新版提示
++/** 進大廳與切回分頁時比對版本，有新版跳一次確認窗。 */
++import { Game, game, Node } from 'cc';
++import { buildUpdateCheck } from '../../core/services/BuildUpdateCheck';
++import { createBuildUpdatePromptFlow } from '../../core/services/BuildUpdatePromptFlow';
++import { reloadApp } from '../../core/services/SaveRestartRunner';
++import { showConfirmModal } from './ConfirmModal';
++
++/** 翻譯申請中（i18n-requests/build-update-1226f.json）：併入語系檔前先用中文 */
++const BUILD_UPDATE_PENDING_ZH = {
++    'ui.build_update.title': '有新版本了',
++    'ui.build_update.body': '重新整理就能換成最新版。',
++    'ui.build_update.reload': '重新整理',
++    'ui.build_update.later': '稍後',
++} as const;
++
++export interface BuildUpdatePromptOptions {
++    t: (key: string) => string;
++    /** 現在適不適合跳窗與重整（典禮、換季彈窗、別的畫面開著就不行） */
++    canShow: () => boolean;
++    /** 重整前存檔；false＝沒存成 */
++    save: () => Promise<boolean>;
++}
++
++/** 確認窗按下後到節點真的銷毀要到那一幀結束；晚一點再判斷大廳忙不忙，不然會把自己這個窗算成忙 */
++export const BUILD_UPDATE_AFTER_CLOSE_MS = 100;
++
++/** 立刻檢查一次，之後每次切回分頁再檢查；回傳解除函式（場景銷毀時呼叫） */
++export function installBuildUpdatePrompt(host: Node, options: BuildUpdatePromptOptions): () => void {
++    const text = (key: keyof typeof BUILD_UPDATE_PENDING_ZH): string => {
++        const found = options.t(key);
++        return found === key ? BUILD_UPDATE_PENDING_ZH[key] : found;
++    };
++    const flow = createBuildUpdatePromptFlow({
++        pendingId: () => buildUpdateCheck.pendingId(),
++        dismiss: (id) => buildUpdateCheck.dismiss(id),
++        canShow: () => host.isValid && options.canShow(),
++        show: (onReload, onLater) => {
++            showConfirmModal(host, {
++                touch: true,
++                key: 'build-update',
++                title: text('ui.build_update.title'),
++                body: text('ui.build_update.body'),
++                buttons: [
++                    { label: text('ui.build_update.later'), onClick: onLater },
++                    { label: text('ui.build_update.reload'), primary: true, onClick: () => { setTimeout(onReload, BUILD_UPDATE_AFTER_CLOSE_MS); } },
++                ],
++            });
++        },
++        save: options.save,
++        reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
++        setTimer: (fn, ms) => setTimeout(fn, ms),
++        clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
++    });
++    const check = (): void => { void flow.check(); };
++    game.on(Game.EVENT_SHOW, check);
++    check();
++    return () => {
++        flow.dispose();
++        game.off(Game.EVENT_SHOW, check);
++    };
++}
+diff --git a/assets/scripts/ui/components/BuildUpdatePrompt.ts.meta b/assets/scripts/ui/components/BuildUpdatePrompt.ts.meta
+new file mode 100644
+index 000000000..2f656e4c6
+--- /dev/null
++++ b/assets/scripts/ui/components/BuildUpdatePrompt.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9d2d8a57-12fa-4d2a-8f3b-f83ef0af3584",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0ddca26ff..c48003436 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2,6 +2,7 @@ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
++import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
+ import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
+ import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+ import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
+@@ -1369,6 +1370,12 @@ export class LobbyScene extends Component {
+ 
+         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
+         if (!this._isOpeningInProgress()) this._openLobbyHall();
++        // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
++        this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
++            t: (key) => services().i18n.t(key),
++            canShow: () => !services().saveStaleTab && this._isHallSafeToReload(),
++            save: async () => { try { await services().session.save(); return true; } catch { return false; } },
++        });
+         // QA 快進（PROG-2-9582）：只靠共通 API 與已載入的存檔，不等背景面板，所以在背景掛載之前就啟動
+         this._installQaSortieHook();
+         void this._startQaFamily();
+@@ -1547,6 +1554,8 @@ export class LobbyScene extends Component {
+         this._offBeforeSwitch = null;
+         this._funDirectorStop?.();
+         this._funDirectorStop = null;
++        this._offBuildUpdate?.();
++        this._offBuildUpdate = null;
+         this._unwatchLobbyPanels();
+         input.off(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
+         for (const unbind of this._offLobbyBridges) unbind();
+@@ -1561,6 +1570,8 @@ export class LobbyScene extends Component {
+         detachRosterClearButton();
+     }
+ 
++    private _offBuildUpdate: (() => void) | null = null;
++
+     /** 同一時間只保留一個未完成的讀檔請求，逾時重試時不疊加新的 IndexedDB 讀取（PROG-2-12295） */
+     private _saveLoadInFlight: Promise<boolean> | null = null;
+ 
+@@ -7061,8 +7072,7 @@ export class LobbyScene extends Component {
+         setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
+             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
+             // otherwise the design size changes under an open card and the orientation is never redone on close
+-            const names = this._activeCanvasHostNames();
+-            if (this._rewardScreen?.isOpen) names.push('RewardScreen');
++            const names = this._hallHostNames();
+             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
+             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
+             const redrawing = new Set<string>();
+@@ -7080,11 +7090,7 @@ export class LobbyScene extends Component {
+             const move = decideHallRotation({
+                 hallShown: this._ready,
+                 openingInProgress: this._isOpeningInProgress(),
+-                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
+-                    // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
+-                    || this._seasonFlowPending || this._autoPopups !== null
+-                    // 頓悟小卡延遲出現中重載會把這次提議洗掉
+-                    || this._epiphanyCard?.asking === true,
++                flowBusy: this._isHallFlowBusy(),
+                 activeHostNames: names,
+             });
+             if (move !== 'rules') return move === 'switch';
+@@ -7097,6 +7103,28 @@ export class LobbyScene extends Component {
+         }));
+     }
+ 
++    /** 轉向重載與新版重整共用：成長小事查詢中、換季彈窗兩步之間畫面看似閒置，重載會丟掉記憶體裡的年報與典禮 */
++    private _isHallFlowBusy(): boolean {
++        return !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
++            || this._seasonFlowPending || this._autoPopups !== null
++            // 頓悟小卡延遲出現中重載會把這次提議洗掉
++            || this._epiphanyCard?.asking === true;
++    }
++
++    /** 開賞畫面掛在大廳節點下不在畫布下，要另外算進來 */
++    private _hallHostNames(): string[] {
++        const names = this._activeCanvasHostNames();
++        if (this._rewardScreen?.isOpen) names.push('RewardScreen');
++        return names;
++    }
++
++    private _isHallSafeToReload(): boolean {
++        return this._ready && !this._isOpeningInProgress() && !this._isHallFlowBusy() && isHallIdle(this._hallHostNames())
++            // 與主公互動面板不是整頁，名單看不到
++            && !this._lordInteractionHost?.panelVisible
++            && !this._overlayChildren().some((child) => child.activeInHierarchy && redrawsOnResize(child));
++    }
++
+     private _activeCanvasHostNames(): string[] {
+         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+         const names: string[] = [];
+diff --git a/i18n-requests/build-update-1226f.json b/i18n-requests/build-update-1226f.json
+new file mode 100644
+index 000000000..b5d959245
+--- /dev/null
++++ b/i18n-requests/build-update-1226f.json
+@@ -0,0 +1,9 @@
++{
++  "task": "build-update-1226f",
++  "requests": [
++    { "key": "ui.build_update.title", "zhTW": "有新版本了", "screen": "lobby", "maxWidth": 12, "note": "遊戲開著時網站換版的提示標題" },
++    { "key": "ui.build_update.body", "zhTW": "重新整理就能換成最新版。", "screen": "lobby", "maxWidth": 24, "note": "提示內文" },
++    { "key": "ui.build_update.reload", "zhTW": "重新整理", "screen": "lobby", "maxWidth": 8, "note": "按鈕：重新載入網頁" },
++    { "key": "ui.build_update.later", "zhTW": "稍後", "screen": "lobby", "maxWidth": 6, "note": "按鈕：先不更新" }
++  ]
++}
+diff --git a/tests/BuildUpdateCheck.test.ts b/tests/BuildUpdateCheck.test.ts
+new file mode 100644
+index 000000000..77e048cc2
+--- /dev/null
++++ b/tests/BuildUpdateCheck.test.ts
+@@ -0,0 +1,56 @@
++/** 新版提示：同版／抓不到／開發版不提示，關掉後同一版不再提示；蓋章的啟動段會寫入實際啟動的編號。 */
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
++import { tmpdir } from 'os';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { BUILD_ID_GLOBAL, BuildUpdateCheck } from '../assets/scripts/core/services/BuildUpdateCheck';
++
++export function createBuildUpdateCheckSuite(): TestSuite {
++    const suite = new TestSuite('BuildUpdateCheck');
++    const check = (current: string | null, latest: () => Promise<string | null>) =>
++        new BuildUpdateCheck({ currentId: () => current, fetchLatestId: latest });
++
++    suite.test('只有編號不同才提示', async () => {
++        assert.equals('b', await check('a', async () => 'b').pendingId());
++        assert.equals(null, await check('a', async () => 'a').pendingId());
++        assert.equals(null, await check('a', async () => null).pendingId());
++        assert.equals(null, await check('a', async () => { throw new Error('offline'); }).pendingId());
++    });
++
++    suite.test('開發版沒有編號：不連網', async () => {
++        let calls = 0;
++        assert.equals(null, await check(null, async () => { calls++; return 'b'; }).pendingId());
++        assert.equals(0, calls);
++    });
++
++    suite.test('沒按掉之前再問仍提示；按稍後同一版不再提示，更新的版本再提示', async () => {
++        let latest = 'b';
++        const c = check('a', async () => latest);
++        assert.equals('b', await c.pendingId());
++        assert.equals('b', await c.pendingId());
++        c.dismiss('b');
++        assert.equals(null, await c.pendingId());
++        latest = 'c';
++        assert.equals('c', await c.pendingId());
++    });
++
++    suite.test('蓋章後的 index.html 會寫入建置編號，名稱與遊戲讀的一致', () => {
++        const { stampWebBuild } = require(join(process.cwd(), 'tools_node/stamp-web-build.js'));
++        const dir = mkdtempSync(join(tmpdir(), 'stamp-'));
++        try {
++            mkdirSync(join(dir, 'assets', 'main'), { recursive: true });
++            mkdirSync(join(dir, 'src'));
++            writeFileSync(join(dir, 'assets', 'main', 'config.json'), '{}');
++            writeFileSync(join(dir, 'src', 'settings.json'), '{"assets":{}}');
++            writeFileSync(join(dir, 'application.js'), "x = 'src/settings.json';");
++            writeFileSync(join(dir, 'index.js'), 'import("./application.js")');
++            writeFileSync(join(dir, 'index.html'), "<script>System.import('./index.js')</script>");
++            stampWebBuild(dir, 'abc123');
++            assert.isTrue(readFileSync(join(dir, 'index.html'), 'utf8').includes(`window.${BUILD_ID_GLOBAL} = id;`));
++        } finally {
++            rmSync(dir, { recursive: true, force: true });
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/BuildUpdatePromptFlow.test.ts b/tests/BuildUpdatePromptFlow.test.ts
+new file mode 100644
+index 000000000..b23959036
+--- /dev/null
++++ b/tests/BuildUpdatePromptFlow.test.ts
+@@ -0,0 +1,90 @@
++/**
++ * BuildUpdatePromptFlow.test.ts — 新版提示：忙的時候不跳、晚點再跳；重整前先存檔（1226-f）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { createBuildUpdatePromptFlow } from '../assets/scripts/core/services/BuildUpdatePromptFlow';
++
++const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
++
++function rig() {
++    const state = { busy: false, saveOk: true, shown: 0, log: [] as string[], timers: [] as Array<() => void>, reload: () => {}, later: () => {} };
++    const flow = createBuildUpdatePromptFlow({
++        pendingId: async () => 'v2',
++        dismiss: () => { state.log.push('dismiss'); },
++        canShow: () => !state.busy,
++        show: (onReload, onLater) => { state.shown++; state.reload = onReload; state.later = onLater; },
++        save: async () => { state.log.push('save'); return state.saveOk; },
++        reload: () => { state.log.push('reload'); },
++        setTimer: (fn) => { state.timers.push(fn); return fn; },
++        clearTimer: (h) => { state.timers = state.timers.filter((t) => t !== h); },
++    });
++    const runTimer = async (): Promise<void> => { state.timers.shift()?.(); await tick(); };
++    return { state, flow, runTimer };
++}
++
++export function createBuildUpdatePromptFlowSuite(): TestSuite {
++    const suite = new TestSuite('新版提示時機');
++
++    suite.test('典禮中不跳；只排一個重試，結束後才跳', async () => {
++        const { state, flow, runTimer } = rig();
++        state.busy = true;
++        await flow.check();
++        await flow.check();
++        assert.equals(0, state.shown);
++        assert.equals(1, state.timers.length);
++        state.busy = false;
++        await runTimer();
++        assert.equals(1, state.shown);
++    });
++
++    suite.test('按重新整理：先存檔再重整', async () => {
++        const { state, flow } = rig();
++        await flow.check();
++        state.reload();
++        await tick();
++        assert.equals('save,reload', state.log.join(','));
++    });
++
++    suite.test('窗開著時跳出典禮：按了不重整，之後再問', async () => {
++        const { state, flow, runTimer } = rig();
++        await flow.check();
++        state.busy = true;
++        state.reload();
++        await tick();
++        assert.equals('', state.log.join(','));
++        state.busy = false;
++        await runTimer();
++        assert.equals(2, state.shown);
++    });
++
++    suite.test('存檔失敗不重整', async () => {
++        const { state, flow } = rig();
++        state.saveOk = false;
++        await flow.check();
++        state.reload();
++        await tick();
++        assert.equals('save', state.log.join(','));
++    });
++
++    suite.test('稍後：記下不再問；關掉後不留計時器', async () => {
++        const { state, flow } = rig();
++        await flow.check();
++        state.later();
++        assert.equals('dismiss', state.log.join(','));
++        state.busy = true;
++        await flow.check();
++        flow.dispose();
++        assert.equals(0, state.timers.length);
++    });
++
++    suite.test('大廳接線：共用轉向重載的忙碌判斷、重整前走 session.save、開大堂後就安裝', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.isTrue(src.includes('this._isHallSafeToReload()'));
++        assert.isTrue(src.includes('flowBusy: this._isHallFlowBusy()'));
++        assert.isTrue(src.indexOf('installBuildUpdatePrompt(this.node') < src.indexOf('void this._runDeferredMounts();'));
++    });
++
++    return suite;
++}
+diff --git a/tests/BuildUpdatePromptModal.test.ts b/tests/BuildUpdatePromptModal.test.ts
+new file mode 100644
+index 000000000..9a39a26f2
+--- /dev/null
++++ b/tests/BuildUpdatePromptModal.test.ts
+@@ -0,0 +1,43 @@
++/** 按「重新整理」的當下確認窗還掛在畫布上：要等它銷毀後才判斷忙不忙（1227-b）。替身，不是真 Cocos。 */
++import { assert, TestSuite } from './TestRunner';
++
++type Loose = Record<string, any>;
++
++export function createBuildUpdatePromptModalSuite(): TestSuite {
++    const suite = new TestSuite('BuildUpdatePromptModal (新版提示按下重整)');
++
++    suite.test('窗還在時不判斷；窗收掉後照常存檔重整', async () => {
++        const modal = require('../assets/scripts/ui/components/ConfirmModal') as Loose;
++        const check = (require('../assets/scripts/core/services/BuildUpdateCheck') as Loose).buildUpdateCheck as Loose;
++        const runner = require('../assets/scripts/core/services/SaveRestartRunner') as Loose;
++        const { installBuildUpdatePrompt, BUILD_UPDATE_AFTER_CLOSE_MS } = require('../assets/scripts/ui/components/BuildUpdatePrompt');
++        const game = require('cc').game as Loose;
++        const saved = { show: modal.showConfirmModal, pending: check.pendingId, reload: runner.reloadApp, on: game.on, off: game.off };
++        let modalOpen = false;
++        let reloaded = 0;
++        let press: (() => void) | undefined;
++        modal.showConfirmModal = (_host: unknown, spec: Loose) => { modalOpen = true; press = spec.buttons[1].onClick; };
++        check.pendingId = async () => 'b2';
++        runner.reloadApp = () => { reloaded++; };
++        game.on = () => {};
++        game.off = () => {};
++        try {
++            const dispose = installBuildUpdatePrompt({ isValid: true }, { t: (k: string) => k, canShow: () => !modalOpen, save: async () => true });
++            await new Promise((r) => setTimeout(r, 0));
++            press!();
++            assert.equals(0, reloaded);
++            modalOpen = false; // 幀末銷毀
++            await new Promise((r) => setTimeout(r, BUILD_UPDATE_AFTER_CLOSE_MS + 30));
++            assert.equals(1, reloaded);
++            dispose();
++        } finally {
++            modal.showConfirmModal = saved.show;
++            check.pendingId = saved.pending;
++            runner.reloadApp = saved.reload;
++            game.on = saved.on;
++            game.off = saved.off;
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/HallRotateGate1226.test.ts b/tests/HallRotateGate1226.test.ts
+index b5dd4d14a..1e3820722 100644
+--- a/tests/HallRotateGate1226.test.ts
++++ b/tests/HallRotateGate1226.test.ts
+@@ -44,7 +44,8 @@ export function createHallRotateGate1226Suite(): TestSuite {
+     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
+         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+         assert.contains(scene, "if (move !== 'rules') return move === 'switch';");
+-        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
++        assert.contains(scene, 'flowBusy: this._isHallFlowBusy(),');
++        assert.contains(scene, 'return !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
+         assert.contains(scene, 'hallShown: this._ready,');
+     });
+     suite.test('跨年查詢中、兩步彈窗之間轉手機：不重載；走完後補轉放行', () => {
+diff --git a/tools_node/stamp-web-build.js b/tools_node/stamp-web-build.js
+index 2e56090f0..4db61da32 100644
+--- a/tools_node/stamp-web-build.js
++++ b/tools_node/stamp-web-build.js
+@@ -91,6 +91,7 @@ function stampWebBuild(dir, id) {
+         function start(id) {
+             if (started) return;
+             started = true;
++            window.__3KLIFE_BUILD_ID__ = id; // 遊戲內比對 version.json 用（1226-f）
+             System.import('./index.' + id + '.js').catch(function (err) { console.error(err); });
+         }
+         var timer = setTimeout(function () { start(baked); }, 3000);
+-- 
+2.43.0
+
