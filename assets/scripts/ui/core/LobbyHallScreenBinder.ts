@@ -451,8 +451,9 @@ export class LobbyHallScreenBinder {
 
     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
     /** Top bar value label of a resource; reward numbers fly to it */
-    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
-        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
+    resourceNode(res: string): Node | null {
+        const name = ({ gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' } as Partial<Record<string, string>>)[res];
+        if (!name) return null; // 頂欄沒有的資源（士氣、盲盒、知識）不飛
         const node = this._findDescendantByName(this._screenRoot, name);
         return node?.activeInHierarchy ? node : null;
     }

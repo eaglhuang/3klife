@@ -78,6 +78,8 @@ export function publishedWorldTable(): WorldTableView | null {
 }
 
 /** 開關開著時，推演出來的「攻下／倒戈」和開局表對不上，不顯示；關著時原樣交回同一個陣列 */
-export function withoutSimulatedCaptures<T extends { kind: string }>(events: T[]): T[] {
-    return worldTableOn() ? events.filter((e) => e.kind !== 'city_captured' && e.kind !== 'defection') : events;
+export function withoutSimulatedCaptures<T extends { kind: string } | { event: { kind: string } }>(events: T[]): T[] {
+    // 換季分級後的事件種類在 event.kind，原始事件在 kind
+    const kindOf = (e: T): string => { const x = e as { kind?: string; event?: { kind: string } }; return x.event?.kind ?? x.kind ?? ''; };
+    return worldTableOn() ? events.filter((e) => kindOf(e) !== 'city_captured' && kindOf(e) !== 'defection') : events;
 }

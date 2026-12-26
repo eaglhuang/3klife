@@ -91,6 +91,9 @@ export interface IBattleEntryParams {
   /** 入口來源：lobby = 大廳正式入口, preview = QA 工具 / preview target 5, replay = 再來一場, qa = 網頁 ?qaBattle=1 直進戰場（PROG-2-9127） */
   entrySource: 'lobby' | 'preview' | 'replay' | 'qa';
 
+  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
+  defenderSiegeTurns?: number;
+
   /** 遭遇戰 ID（對應 encounters.json） */
   encounterId: string;
 

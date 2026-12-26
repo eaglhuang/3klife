@@ -154,6 +154,7 @@ export function createWorldTableS0Suite(): TestSuite {
                 const rows = lordsBoardView({ ...lords(), cityCounts: view.cityCount }, (k) => k).rows;
                 assert.equals(view.cityCount.lvbu, rows.find((r) => r.cities === 6 && !r.me)?.cities);
                 assert.equals(2, rows.find((r) => r.me)?.cities);
+                assert.equals('alliance', withoutSimulatedCaptures([{ event: { kind: 'city_captured' } }, { event: { kind: 'alliance' } }, { event: { kind: 'defection' } }]).map((e) => e.event.kind).join());
                 assert.equals('alliance', withoutSimulatedCaptures([{ kind: 'city_captured' }, { kind: 'alliance' }, { kind: 'defection' }]).map((e) => e.kind).join());
             } finally {
                 publishWorldTable(null);

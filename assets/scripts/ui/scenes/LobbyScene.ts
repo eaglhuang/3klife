@@ -2880,7 +2880,7 @@ export class LobbyScene extends Component {
     /** 沒結業過任何人（舊存檔沒有 lastAcademyGraduate，改看名冊上的結業評等） */
     private _neverGraduated(): boolean {
         const { session } = services();
-        return !session.lastAcademyGraduate && !session.roster.some((g) => !!g.graduationRating);
+        return !session.lastAcademyGraduate && !session.roster.some((g) => !!(g as { graduationRating?: string }).graduationRating);
     }
 
     private _openAcademyFlow(): void {
