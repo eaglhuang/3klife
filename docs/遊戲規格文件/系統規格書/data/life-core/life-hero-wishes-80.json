@@ -1,8 +1,8 @@
 {
   "meta": {
-    "pack": "武將的小願望-batch1-v2",
-    "title": "武將的小願望 80 個（首批 20 個 v2：補具體武將、personality、placeId、slot、去代詞他）",
-    "batch": "1/4 (20/80)",
+    "pack": "武將的小願望-80-full",
+    "title": "武將的小願望 80 個（全滿：65 單人＋15 雙人衝突）",
+    "batch": "4/4 (80/80)",
     "rules": "零台詞、不寫遊戲數值、至少一半非送禮、placeId 全來自 life-scenes.json、無簡體字"
   },
   "wishes": [
@@ -325,6 +325,981 @@
       "type": "帶去某地",
       "afterGood": "隔天家裡滿是笑聲，連氣氛都亮起來。",
       "afterMissed": "只好留在家中多講一段溫馨舊故事。"
+    },
+    {
+      "id": "ws_21",
+      "personality": "勇猛",
+      "heroes": [
+        "張飛",
+        "馬超",
+        "夏侯惇"
+      ],
+      "placeId": "mil_range",
+      "slot": "morning",
+      "clue": "看見新掛的箭靶一直盯著遠處比距離",
+      "howToHelp": "帶去靶場練一輪長弓射靶",
+      "type": "帶去某地",
+      "afterGood": "隔天在營中走路都挺直背脊。",
+      "afterMissed": "默默收好弓袋回營歇腳。"
+    },
+    {
+      "id": "ws_22",
+      "personality": "沉穩",
+      "heroes": [
+        "諸葛亮",
+        "荀攸",
+        "顧雍"
+      ],
+      "placeId": "gov_library",
+      "slot": "noon",
+      "clue": "翻完案頭舊卷後仍輕敲桌面若有所思",
+      "howToHelp": "撮合與擅長曆法的同僚討論",
+      "type": "撮合某人",
+      "afterGood": "隔天心情朗潤，條理更加清澈。",
+      "afterMissed": "安靜合上卷冊留待改日再想。"
+    },
+    {
+      "id": "ws_23",
+      "personality": "雅緻",
+      "heroes": [
+        "甄宓",
+        "大喬",
+        "步練師"
+      ],
+      "placeId": "home_garden",
+      "slot": "morning",
+      "clue": "總愛站在空花盆前歪頭比劃大小",
+      "howToHelp": "送一株淡雅的素色盆花",
+      "type": "送禮",
+      "afterGood": "隔天晨起第一件事就是輕輕澆水。",
+      "afterMissed": "把空花盆挪到角落先放著。"
+    },
+    {
+      "id": "ws_24",
+      "personality": "貪吃",
+      "heroes": [
+        "許褚",
+        "張飛",
+        "黃蓋"
+      ],
+      "placeId": "out_orchard",
+      "slot": "morning",
+      "clue": "路過果樹籬笆邊忍不住連咽兩口水",
+      "howToHelp": "帶去城郊果園親手摘籃熟果",
+      "type": "帶去某地",
+      "afterGood": "隔天逢人就笑說這季果子真甜。",
+      "afterMissed": "只好回家多喝一碗白粥墊肚。"
+    },
+    {
+      "id": "ws_25",
+      "personality": "愛乾淨",
+      "heroes": [
+        "王元姬",
+        "曹節",
+        "徐晃"
+      ],
+      "placeId": "mkt_bath",
+      "slot": "evening",
+      "clue": "忙完一整天總皺著眉頭拍打衣袖灰塵",
+      "howToHelp": "安排傍晚去澡堂好好泡洗舒緩",
+      "type": "帶去某地",
+      "afterGood": "隔天整個人神清氣爽神采奕奕。",
+      "afterMissed": "只好在家多打一桶溫水仔細擦洗。"
+    },
+    {
+      "id": "ws_26",
+      "personality": "節儉",
+      "heroes": [
+        "孫乾",
+        "簡雍",
+        "鍾繇"
+      ],
+      "placeId": "mkt_pawn",
+      "slot": "noon",
+      "clue": "對著舊器物的裂紋端詳許久捨不得丟",
+      "howToHelp": "帶去當鋪或修坊請老師傅修妥",
+      "type": "帶去某地",
+      "afterGood": "隔天愛惜擦亮重新擺回案角。",
+      "afterMissed": "只好自己先用麻繩小心綁牢。"
+    },
+    {
+      "id": "ws_27",
+      "personality": "好學",
+      "heroes": [
+        "陸遜",
+        "姜維",
+        "鄧艾"
+      ],
+      "placeId": "edu_academy",
+      "slot": "noon",
+      "clue": "聽完同僚談論陣勢仍意猶未盡追問",
+      "howToHelp": "撮合與學府教官對談半個時辰",
+      "type": "撮合某人",
+      "afterGood": "隔天筆記本整整多寫了兩頁心得。",
+      "afterMissed": "獨自畫著草圖反覆思考許久。"
+    },
+    {
+      "id": "ws_28",
+      "personality": "愛熱鬧",
+      "heroes": [
+        "孫尚香",
+        "凌統",
+        "甘寧"
+      ],
+      "placeId": "mkt_street",
+      "slot": "evening",
+      "clue": "聽到遠處市集人聲就忍不住探頭張望",
+      "howToHelp": "帶去傍晚大街熱鬧人潮裡逛一圈",
+      "type": "帶去某地",
+      "afterGood": "隔天笑著分享昨晚遇見的趣事。",
+      "afterMissed": "在自家廊下晃著腳發了會呆。"
+    },
+    {
+      "id": "ws_29",
+      "personality": "重情",
+      "heroes": [
+        "關羽",
+        "張遼",
+        "趙雲"
+      ],
+      "placeId": "mkt_inn",
+      "slot": "evening",
+      "clue": "收到遠方舊友來信後翻來覆去看了三遍",
+      "howToHelp": "撮合在客棧安排一場重聚敘舊",
+      "type": "撮合某人",
+      "afterGood": "隔天眼裡帶著難得的柔和笑意。",
+      "afterMissed": "認真摺好信紙放回貼身布袋。"
+    },
+    {
+      "id": "ws_30",
+      "personality": "謹慎",
+      "heroes": [
+        "司馬懿",
+        "滿寵",
+        "高順"
+      ],
+      "placeId": "mil_granary",
+      "slot": "noon",
+      "clue": "盯著陰沉雲層不斷惦記糧袋有沒有受潮",
+      "howToHelp": "帶去糧倉一起逐排檢視窗栓",
+      "type": "帶去某地",
+      "afterGood": "隔天終於放下心來安穩喝杯茶。",
+      "afterMissed": "連夜在房裡寫滿防潮提醒字條。"
+    },
+    {
+      "id": "ws_31",
+      "personality": "勇猛",
+      "heroes": [
+        "典韋",
+        "龐德",
+        "黃忠"
+      ],
+      "placeId": "mil_barracks",
+      "slot": "noon",
+      "clue": "總在軍營門口比劃舊護具鬆掉的繩帶",
+      "howToHelp": "送一條結實耐拉的新護腕帶",
+      "type": "送禮",
+      "afterGood": "隔天綁得俐落精神，操練格外起勁。",
+      "afterMissed": "只好找舊布條暫時再纏一圈。"
+    },
+    {
+      "id": "ws_32",
+      "personality": "沉穩",
+      "heroes": [
+        "荀彧",
+        "魯肅",
+        "陳宮"
+      ],
+      "placeId": "out_river",
+      "slot": "morning",
+      "clue": "清晨望著遠方水流發呆顯得有點疲憊",
+      "howToHelp": "帶去河畔靜看晨光緩步放鬆",
+      "type": "帶去某地",
+      "afterGood": "隔天處理公事平穩又迅速。",
+      "afterMissed": "靜坐屋內閉目養神半刻鐘。"
+    },
+    {
+      "id": "ws_33",
+      "personality": "雅緻",
+      "heroes": [
+        "蔡琰",
+        "小喬",
+        "張春華"
+      ],
+      "placeId": "mkt_bookshop",
+      "slot": "noon",
+      "clue": "拿著缺角的舊抄本輕輕撫平紙邊",
+      "howToHelp": "帶去書坊挑一卷乾淨平整的素紙",
+      "type": "帶去某地",
+      "afterGood": "隔天端正抄完一段喜愛的舊詞。",
+      "afterMissed": "繼續小心使用原本微皺的舊紙。"
+    },
+    {
+      "id": "ws_34",
+      "personality": "貪吃",
+      "heroes": [
+        "孫權",
+        "甘寧",
+        "張飛"
+      ],
+      "placeId": "mkt_tavern",
+      "slot": "evening",
+      "clue": "經過酒肆窗口總忍不住放慢腳步聞香",
+      "howToHelp": "撮合兩位好友同行酒肆吃頓熱菜",
+      "type": "撮合某人",
+      "afterGood": "隔天笑稱昨晚那道熱湯太難忘了。",
+      "afterMissed": "回家隨意拌了碗清湯麵湊合。"
+    },
+    {
+      "id": "ws_35",
+      "personality": "愛乾淨",
+      "heroes": [
+        "諸葛亮",
+        "王元姬",
+        "曹節"
+      ],
+      "placeId": "home_garden",
+      "slot": "morning",
+      "clue": "看著庭院落葉皺眉卻忙得沒時間掃",
+      "howToHelp": "幫忙把院子石階掃得乾乾淨淨",
+      "type": "帶去某地",
+      "afterGood": "隔天走在院裡臉上滿是舒心微笑。",
+      "afterMissed": "晚間點起小燈自己默默掃完。"
+    },
+    {
+      "id": "ws_36",
+      "personality": "節儉",
+      "heroes": [
+        "劉備",
+        "陳群",
+        "張昭"
+      ],
+      "placeId": "mkt_carpenter",
+      "slot": "noon",
+      "clue": "看著搖晃的矮凳心想修一修還能用很久",
+      "howToHelp": "帶去木匠鋪請匠人重新鎖緊木榫",
+      "type": "帶去某地",
+      "afterGood": "隔天得意拍拍穩如磐石的新舊凳。",
+      "afterMissed": "暫時墊一塊折厚的舊布勉強坐。"
+    },
+    {
+      "id": "ws_37",
+      "personality": "好學",
+      "heroes": [
+        "馬鈞",
+        "黃月英",
+        "劉曄"
+      ],
+      "placeId": "mkt_smithy",
+      "slot": "noon",
+      "clue": "蹲在工具架旁盯著新鍛零件出神",
+      "howToHelp": "撮合與手藝精良的鐵匠交流",
+      "type": "撮合某人",
+      "afterGood": "隔天興奮畫出好幾張改良草圖。",
+      "afterMissed": "只好回家繼續慢慢試做小木樣。"
+    },
+    {
+      "id": "ws_38",
+      "personality": "愛熱鬧",
+      "heroes": [
+        "魏延",
+        "孫尚香",
+        "呂蒙"
+      ],
+      "placeId": "mil_arena",
+      "slot": "evening",
+      "clue": "傍晚收操時總是興致勃勃想再比一局",
+      "howToHelp": "撮合兩位同袍來場輕鬆投壺賽",
+      "type": "撮合某人",
+      "afterGood": "隔天一整營的氣氛都被帶得很活潑。",
+      "afterMissed": "只好獨自對著空壺連投幾箭。"
+    },
+    {
+      "id": "ws_39",
+      "personality": "重情",
+      "heroes": [
+        "趙雲",
+        "劉備",
+        "周瑜"
+      ],
+      "placeId": "home_nursery",
+      "slot": "noon",
+      "clue": "路過育幼房總忍不住微笑看一會兒",
+      "howToHelp": "送一隻圓潤光滑的木雕小馬",
+      "type": "送禮",
+      "afterGood": "隔天聽著孩子笑聲心頭暖烘烘。",
+      "afterMissed": "溫柔擺擺手改日再過來陪玩。"
+    },
+    {
+      "id": "ws_40",
+      "personality": "謹慎",
+      "heroes": [
+        "賈詡",
+        "程昱",
+        "司馬懿"
+      ],
+      "placeId": "gov_office",
+      "slot": "morning",
+      "clue": "反覆核對好幾遍鑰匙串依然略顯不安",
+      "howToHelp": "送一塊清晰刻字的專屬木名牌",
+      "type": "送禮",
+      "afterGood": "隔天一眼就能抽中對的鑰匙微笑。",
+      "afterMissed": "只好默默用細繩再多打幾個記號。"
+    },
+    {
+      "id": "ws_41",
+      "personality": "勇猛",
+      "heroes": [
+        "夏侯淵",
+        "張遼",
+        "太史慈"
+      ],
+      "placeId": "out_forest",
+      "slot": "morning",
+      "clue": "擦拭長弓時總愛朝城外山林方向看",
+      "howToHelp": "帶去林間巡走一圈活動筋骨",
+      "type": "帶去某地",
+      "afterGood": "隔天回來神清氣爽還哼起輕快歌。",
+      "afterMissed": "留在家中多做了幾組靜態伸展。"
+    },
+    {
+      "id": "ws_42",
+      "personality": "沉穩",
+      "heroes": [
+        "陸抗",
+        "鍾會",
+        "法正"
+      ],
+      "placeId": "mkt_teahouse",
+      "slot": "morning",
+      "clue": "清早似乎想找一個安靜角落整理思緒",
+      "howToHelp": "帶去剛開門的茶館靠窗安靜坐一會",
+      "type": "帶去某地",
+      "afterGood": "隔天辦事節奏沉穩俐落讓人放心。",
+      "afterMissed": "關緊書齋木窗獨自思索半日。"
+    },
+    {
+      "id": "ws_43",
+      "personality": "雅緻",
+      "heroes": [
+        "大喬",
+        "蔡琰",
+        "甄宓"
+      ],
+      "placeId": "out_bamboo",
+      "slot": "noon",
+      "clue": "午後望著窗外微風輕聲嘆了口氣",
+      "howToHelp": "撮合雅緻友人同去竹林靜坐聽風",
+      "type": "撮合某人",
+      "afterGood": "隔天眉眼舒展，連說話都更輕快。",
+      "afterMissed": "安靜坐在廊下翻完半卷舊書。"
+    },
+    {
+      "id": "ws_44",
+      "personality": "貪吃",
+      "heroes": [
+        "許褚",
+        "孫魯班",
+        "甘寧"
+      ],
+      "placeId": "mkt_grocery",
+      "slot": "morning",
+      "clue": "經過乾貨鋪總忍不住瞄一眼蜜棗罐",
+      "howToHelp": "送一小包酸甜適中的紅棗乾",
+      "type": "送禮",
+      "afterGood": "隔天開心分給身邊熟人每人兩顆。",
+      "afterMissed": "吞吞口水乖乖繼續辦手邊差事。"
+    },
+    {
+      "id": "ws_45",
+      "personality": "愛乾淨",
+      "heroes": [
+        "徐庶",
+        "王元姬",
+        "張昭"
+      ],
+      "placeId": "mkt_tailor",
+      "slot": "noon",
+      "clue": "不斷低頭察看袍袖磨起的小線頭",
+      "howToHelp": "帶去裁縫鋪順手修剪補整",
+      "type": "帶去某地",
+      "afterGood": "隔天穿得整整齊齊心情愉悅。",
+      "afterMissed": "自己拿小剪刀謹慎修了一遍。"
+    },
+    {
+      "id": "ws_46",
+      "personality": "節儉",
+      "heroes": [
+        "諸葛瑾",
+        "鄧艾",
+        "陳群"
+      ],
+      "placeId": "out_farm",
+      "slot": "morning",
+      "clue": "早起看著田埂蔬菜長勢露出滿意微笑",
+      "howToHelp": "撮合與老農交流省力灌溉的小法子",
+      "type": "撮合某人",
+      "afterGood": "隔天興致勃勃記下好幾條實用經驗。",
+      "afterMissed": "獨自繞著田邊慢慢檢查了一圈。"
+    },
+    {
+      "id": "ws_47",
+      "personality": "好學",
+      "heroes": [
+        "郭嘉",
+        "龐統",
+        "姜維"
+      ],
+      "placeId": "mil_beacon",
+      "slot": "morning",
+      "clue": "好奇遠方烽台白天視野到底有多寬",
+      "howToHelp": "帶去烽台登高看清四周山川脈絡",
+      "type": "帶去某地",
+      "afterGood": "隔天在輿圖角落補畫了三處標記。",
+      "afterMissed": "只好繼續對著平面舊圖想像地形。"
+    },
+    {
+      "id": "ws_48",
+      "personality": "愛熱鬧",
+      "heroes": [
+        "凌統",
+        "魏延",
+        "孫魯班"
+      ],
+      "placeId": "mkt_street",
+      "slot": "morning",
+      "clue": "早就約好想看早市新到的各種小玩意",
+      "howToHelp": "撮合好友結伴一起去早市湊熱鬧",
+      "type": "撮合某人",
+      "afterGood": "隔天帶回一堆有趣話題聊個不停。",
+      "afterMissed": "一個人走完一圈覺得少了點笑聲。"
+    },
+    {
+      "id": "ws_49",
+      "personality": "重情",
+      "heroes": [
+        "關羽",
+        "黃忠",
+        "典韋"
+      ],
+      "placeId": "edu_temple",
+      "slot": "noon",
+      "clue": "偶爾停下腳步望著遠山靜靜想念故人",
+      "howToHelp": "帶去靜寺點一炷平安香靜坐片刻",
+      "type": "帶去某地",
+      "afterGood": "隔天神情變得格外溫和而篤定。",
+      "afterMissed": "站在自家院裡靜望雲影一陣子。"
+    },
+    {
+      "id": "ws_50",
+      "personality": "謹慎",
+      "heroes": [
+        "滿寵",
+        "高順",
+        "程昱"
+      ],
+      "placeId": "mil_city",
+      "slot": "morning",
+      "clue": "巡看城門時總是擔心某顆門栓不夠緊",
+      "howToHelp": "撮合木匠同僚一起檢查加固門栓",
+      "type": "撮合某人",
+      "afterGood": "隔天笑稱這下睡得比以往都安穩。",
+      "afterMissed": "多派一班巡檢反覆確認了兩遍。"
+    },
+    {
+      "id": "ws_51",
+      "personality": "勇猛",
+      "heroes": [
+        "馬超",
+        "張飛",
+        "龐德"
+      ],
+      "placeId": "mkt_smithy",
+      "slot": "noon",
+      "clue": "盯著磨損的舊馬鞍鐵環連連搖頭",
+      "howToHelp": "帶去鐵匠鋪換一副結實新鐵環",
+      "type": "帶去某地",
+      "afterGood": "隔天騎馬巡視時步伐更加俐落。",
+      "afterMissed": "暫時用舊皮條多綁了兩道固定。"
+    },
+    {
+      "id": "ws_52",
+      "personality": "沉穩",
+      "heroes": [
+        "顧雍",
+        "魯肅",
+        "荀攸"
+      ],
+      "placeId": "gov_hall",
+      "slot": "noon",
+      "clue": "議事前似乎想找一位信任夥伴對對重點",
+      "howToHelp": "撮合與沉穩同僚先在廳堂核對一次",
+      "type": "撮合某人",
+      "afterGood": "隔天發言井井有條贏得眾人點頭。",
+      "afterMissed": "獨自反覆默背準備好的條理。"
+    },
+    {
+      "id": "ws_53",
+      "personality": "雅緻",
+      "heroes": [
+        "小喬",
+        "周瑜",
+        "蔡琰"
+      ],
+      "placeId": "mkt_teahouse",
+      "slot": "noon",
+      "clue": "聽聞茶館新到一批清香春茶眼神發亮",
+      "howToHelp": "帶去茶館細品新茶兩盞",
+      "type": "帶去某地",
+      "afterGood": "隔天笑談那股茶香真是清雅難得。",
+      "afterMissed": "只好回家繼續泡原本的陳茶。"
+    },
+    {
+      "id": "ws_54",
+      "personality": "貪吃",
+      "heroes": [
+        "黃蓋",
+        "許褚",
+        "孫權"
+      ],
+      "placeId": "mkt_inn",
+      "slot": "noon",
+      "clue": "午後總想找一碗熱呼呼的鮮湯暖胃",
+      "howToHelp": "帶去客棧喝一碗剛燉好的清湯",
+      "type": "帶去某地",
+      "afterGood": "隔天整個人精神飽滿幹勁十足。",
+      "afterMissed": "只能先灌兩杯溫水暫時解饞。"
+    },
+    {
+      "id": "ws_55",
+      "personality": "愛乾淨",
+      "heroes": [
+        "曹節",
+        "陸遜",
+        "荀彧"
+      ],
+      "placeId": "gov_library",
+      "slot": "noon",
+      "clue": "看著堆滿灰塵的書簡架忍不住想整理",
+      "howToHelp": "撮合兩位細心同僚一起擦淨歸架",
+      "type": "撮合某人",
+      "afterGood": "隔天走進書庫看著整齊書列笑開懷。",
+      "afterMissed": "自己拿起撢子默默清完一排。"
+    },
+    {
+      "id": "ws_56",
+      "personality": "節儉",
+      "heroes": [
+        "張昭",
+        "孫乾",
+        "劉曄"
+      ],
+      "placeId": "mkt_grocery",
+      "slot": "morning",
+      "clue": "一直算著哪家的燈油與麻繩更耐用",
+      "howToHelp": "撮合精明掌事一起比價挑選",
+      "type": "撮合某人",
+      "afterGood": "隔天開心炫耀替府裡省下不少力。",
+      "afterMissed": "只好先少買一半回家慢慢用。"
+    },
+    {
+      "id": "ws_57",
+      "personality": "好學",
+      "heroes": [
+        "鄧艾",
+        "陸抗",
+        "法正"
+      ],
+      "placeId": "out_river",
+      "slot": "noon",
+      "clue": "想實地確認河岸泥土與水線高低差",
+      "howToHelp": "帶去河畔一起觀察地形並做記號",
+      "type": "帶去某地",
+      "afterGood": "隔天提出更務實的新方案。",
+      "afterMissed": "繼續在紙上圈圈畫畫推估。"
+    },
+    {
+      "id": "ws_58",
+      "personality": "愛熱鬧",
+      "heroes": [
+        "甘寧",
+        "夏侯淵",
+        "孫尚香"
+      ],
+      "placeId": "mkt_theater",
+      "slot": "noon",
+      "clue": "聽說今日午後戲台有新編有趣段落",
+      "howToHelp": "撮合三兩好友一起去聽熱鬧",
+      "type": "撮合某人",
+      "afterGood": "隔天笑聲從早響到傍晚。",
+      "afterMissed": "只好自己靠在廊邊敲木節奏解悶。"
+    },
+    {
+      "id": "ws_59",
+      "personality": "重情",
+      "heroes": [
+        "張遼",
+        "趙雲",
+        "劉備"
+      ],
+      "placeId": "home_general",
+      "slot": "evening",
+      "clue": "傍晚整理舊物時翻到一張褪色短箋",
+      "howToHelp": "幫忙準備素紙好寫一封問候回信",
+      "type": "送禮",
+      "afterGood": "隔天順利託人寄出，心頭無比舒坦。",
+      "afterMissed": "把短箋夾回原處改天再寫。"
+    },
+    {
+      "id": "ws_60",
+      "personality": "謹慎",
+      "heroes": [
+        "高順",
+        "司馬懿",
+        "張機"
+      ],
+      "placeId": "mkt_clinic",
+      "slot": "noon",
+      "clue": "換季時一直惦記著該幫家人備點常備藥",
+      "howToHelp": "帶去醫館諮詢並備齊小藥包",
+      "type": "帶去某地",
+      "afterGood": "隔天看著藥箱擺齊整終於安心。",
+      "afterMissed": "特別多叮嚀幾句早晚添衣。"
+    },
+    {
+      "id": "ws_61",
+      "personality": "勇猛",
+      "heroes": [
+        "黃忠",
+        "典韋",
+        "夏侯惇"
+      ],
+      "placeId": "mil_arena",
+      "slot": "evening",
+      "clue": "結束操練後仍精力充沛想教新人幾招",
+      "howToHelp": "撮合年輕同袍來校場討教",
+      "type": "撮合某人",
+      "afterGood": "隔天笑容特別爽朗又滿意。",
+      "afterMissed": "一個人收拾好木槍早早回房。"
+    },
+    {
+      "id": "ws_62",
+      "personality": "沉穩",
+      "heroes": [
+        "陳宮",
+        "荀彧",
+        "周瑜"
+      ],
+      "placeId": "edu_temple",
+      "slot": "morning",
+      "clue": "連日議事後想找一片靜地安靜聽鐘",
+      "howToHelp": "帶去靜寺晨間散步片刻",
+      "type": "帶去某地",
+      "afterGood": "隔天神態從容，語氣更加平和。",
+      "afterMissed": "在房裡多點了一截淡草香靜心。"
+    },
+    {
+      "id": "ws_63",
+      "personality": "雅緻",
+      "heroes": [
+        "甄宓",
+        "小喬",
+        "王元姬"
+      ],
+      "placeId": "mkt_street",
+      "slot": "noon",
+      "clue": "在市集停步看著繪花紙傘似乎很喜歡",
+      "howToHelp": "送一柄素淨竹葉花紋的新傘",
+      "type": "送禮",
+      "afterGood": "隔天就算沒下雨也拿出來擦拭欣賞。",
+      "afterMissed": "微笑搖頭轉身繼續看別的攤位。"
+    },
+    {
+      "id": "ws_64",
+      "personality": "貪吃",
+      "heroes": [
+        "孫魯班",
+        "張飛",
+        "許褚"
+      ],
+      "placeId": "mkt_street",
+      "slot": "lateNight",
+      "clue": "夜裡總覺得少一碗熱湯才睡得香甜",
+      "howToHelp": "帶去大街深夜熱食攤喝碗暖湯",
+      "type": "帶去某地",
+      "afterGood": "隔天醒來神清氣爽直說睡超好。",
+      "afterMissed": "抱著肚子早早鑽進被窩睡覺。"
+    },
+    {
+      "id": "ws_65",
+      "personality": "好學",
+      "heroes": [
+        "諸葛亮",
+        "姜維",
+        "劉曄"
+      ],
+      "placeId": "gov_office",
+      "slot": "noon",
+      "clue": "盯著舊帳冊裡的一處算式眉頭微皺",
+      "howToHelp": "撮合擅長算學的同僚一起核對",
+      "type": "撮合某人",
+      "afterGood": "隔天立刻理清整本帳面笑得輕鬆。",
+      "afterMissed": "獨自撥著算盤又重算了一整晚。"
+    },
+    {
+      "id": "ws_66",
+      "personality": "衝突",
+      "heroes": [
+        "張飛",
+        "諸葛亮"
+      ],
+      "placeId": "mkt_tavern",
+      "slot": "evening",
+      "type": "雙人衝突",
+      "clue": "張飛拉著想去酒肆暢飲，諸葛亮卻想留在書庫安靜理帳。",
+      "howToHelp": "二選一：先陪其中一人完成願望",
+      "chooseA": "陪張飛去酒肆",
+      "outcomeA": "張飛大笑盡興；諸葛亮無奈搖頭等明日再理。",
+      "chooseB": "陪諸葛亮理帳",
+      "outcomeB": "諸葛亮點頭安心；張飛嘟囔一句先去買鹽豆。"
+    },
+    {
+      "id": "ws_67",
+      "personality": "衝突",
+      "heroes": [
+        "甘寧",
+        "周瑜"
+      ],
+      "placeId": "mkt_theater",
+      "slot": "evening",
+      "type": "雙人衝突",
+      "clue": "甘寧想去戲台聽熱鬧鑼鼓，周瑜卻想在竹林靜聽風聲。",
+      "howToHelp": "二選一：先決定今晚去哪一邊",
+      "chooseA": "陪甘寧看熱鬧",
+      "outcomeA": "甘寧拍手叫好；周瑜微笑決定改日再去竹林。",
+      "chooseB": "陪周瑜去竹林",
+      "outcomeB": "周瑜神色舒展；甘寧晃著扇子說下回一定補我。"
+    },
+    {
+      "id": "ws_68",
+      "personality": "衝突",
+      "heroes": [
+        "許褚",
+        "司馬懿"
+      ],
+      "placeId": "mkt_street",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "許褚吵著逛大街買點心，司馬懿卻堅持先巡視城門。",
+      "howToHelp": "二選一：先照誰的計畫走",
+      "chooseA": "先帶許褚買餅",
+      "outcomeA": "許褚開心捧著熱餅；司馬懿輕嘆提醒待會別遲到。",
+      "chooseB": "先陪司馬懿巡門",
+      "outcomeB": "司馬懿安心點頭；許褚邊走邊摸肚子咽口水。"
+    },
+    {
+      "id": "ws_69",
+      "personality": "衝突",
+      "heroes": [
+        "孫尚香",
+        "大喬"
+      ],
+      "placeId": "mil_arena",
+      "slot": "morning",
+      "type": "雙人衝突",
+      "clue": "孫尚香想去校場比試射藝，大喬卻想邀去桃林緩步賞花。",
+      "howToHelp": "二選一：今天上午先陪哪一位",
+      "chooseA": "陪孫尚香射藝",
+      "outcomeA": "孫尚香連中幾箭好不痛快；大喬溫柔微笑說不急。",
+      "chooseB": "陪大喬去桃林",
+      "outcomeB": "大喬滿眼欣喜；孫尚香轉轉弓箭說下午再練。"
+    },
+    {
+      "id": "ws_70",
+      "personality": "衝突",
+      "heroes": [
+        "關羽",
+        "曹操"
+      ],
+      "placeId": "gov_library",
+      "slot": "morning",
+      "type": "雙人衝突",
+      "clue": "一方想獨自在書庫靜讀舊卷，另一方卻想立刻到廳堂議事。",
+      "howToHelp": "二選一：決定這上午先怎麼安排",
+      "chooseA": "先去書庫靜讀",
+      "outcomeA": "思緒沉靜透亮；議事只好順延至午後。",
+      "chooseB": "先回廳堂議事",
+      "outcomeB": "要事迅速敲定；舊卷留待晚間慢慢再看。"
+    },
+    {
+      "id": "ws_71",
+      "personality": "衝突",
+      "heroes": [
+        "小喬",
+        "張飛"
+      ],
+      "placeId": "mkt_teahouse",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "小喬想在安靜茶館品新茶，張飛卻想把大家揪去大聲猜拳。",
+      "howToHelp": "二選一：決定午後氣氛走向",
+      "chooseA": "陪小喬靜品茶",
+      "outcomeA": "清茶淡香十分舒心；張飛只好先去街邊找人比力氣。",
+      "chooseB": "陪張飛去玩鬧",
+      "outcomeB": "笑聲掀翻屋簷；小喬含笑決定改日再品。"
+    },
+    {
+      "id": "ws_72",
+      "personality": "衝突",
+      "heroes": [
+        "趙雲",
+        "魏延"
+      ],
+      "placeId": "mil_city",
+      "slot": "evening",
+      "type": "雙人衝突",
+      "clue": "趙雲主張傍晚先安穩補強守城，魏延卻想趁興去校場加練。",
+      "howToHelp": "二選一：先執行哪個安排",
+      "chooseA": "先補強城防",
+      "outcomeA": "全城更覺踏實安心；魏延略感掃興收好木槍。",
+      "chooseB": "先去校場加練",
+      "outcomeB": "魏延熱血沸騰；城防巡檢只好交由晚班補位。"
+    },
+    {
+      "id": "ws_73",
+      "personality": "衝突",
+      "heroes": [
+        "黃月英",
+        "孫魯班"
+      ],
+      "placeId": "mkt_carpenter",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "黃月英想去木匠鋪琢磨新機關，孫魯班卻想拉人去逛布莊。",
+      "howToHelp": "二選一：午後先跟誰出發",
+      "chooseA": "去木匠鋪研究",
+      "outcomeA": "黃月英收穫新靈感；孫魯班嘟嘴約好明天陪逛。",
+      "chooseB": "先陪逛布莊",
+      "outcomeB": "孫魯班挑到愛布大笑；黃月英笑說回家先畫草圖。"
+    },
+    {
+      "id": "ws_74",
+      "personality": "衝突",
+      "heroes": [
+        "荀彧",
+        "夏侯淵"
+      ],
+      "placeId": "out_river",
+      "slot": "morning",
+      "type": "雙人衝突",
+      "clue": "荀彧想在衙門逐條理順新政，夏侯淵卻想搶早去河畔騎馬。",
+      "howToHelp": "二選一：今天清晨先聽誰的",
+      "chooseA": "先留衙門理政",
+      "outcomeA": "事務進展極為順利；夏侯淵只好在廊下原地熱身。",
+      "chooseB": "先去河畔騎馬",
+      "outcomeB": "夏侯淵暢快淋漓；新政文書留到午間趕工。"
+    },
+    {
+      "id": "ws_75",
+      "personality": "衝突",
+      "heroes": [
+        "王元姬",
+        "凌統"
+      ],
+      "placeId": "home_general",
+      "slot": "morning",
+      "type": "雙人衝突",
+      "clue": "王元姬想把家中徹底大掃除，凌統卻想邀大家出門去看早市。",
+      "howToHelp": "二選一：先做整潔還是先出門",
+      "chooseA": "留在家大掃除",
+      "outcomeA": "屋內亮晶晶讓人心情大好；凌統笑說下午再逛。",
+      "chooseB": "先去逛早市",
+      "outcomeB": "凌統玩得超盡興；掃帚只好先乖乖靠在牆邊。"
+    },
+    {
+      "id": "ws_76",
+      "personality": "衝突",
+      "heroes": [
+        "魯肅",
+        "張昭"
+      ],
+      "placeId": "mkt_grocery",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "魯肅想慷慨多備一份禮送盟友，張昭卻堅持精打細算先省下來。",
+      "howToHelp": "二選一：先支持哪一種做法",
+      "chooseA": "照魯肅多備禮",
+      "outcomeA": "外交氛圍倍感溫暖；張昭輕輕搖頭記下一筆。",
+      "chooseB": "照張昭先節省",
+      "outcomeB": "家底更加穩妥踏實；魯肅微笑決定另外捎信問候。"
+    },
+    {
+      "id": "ws_77",
+      "personality": "衝突",
+      "heroes": [
+        "蔡琰",
+        "典韋"
+      ],
+      "placeId": "out_bamboo",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "蔡琰想安靜臨帖聽竹風，典韋卻想拉著大家去搬石鎖比力氣。",
+      "howToHelp": "二選一：午後保持安靜還是熱鬧",
+      "chooseA": "陪蔡琰靜臨帖",
+      "outcomeA": "字跡清雅心境平靜；典韋只好自己去院外練手勁。",
+      "chooseB": "陪典韋練石鎖",
+      "outcomeB": "典韋豪邁大笑；蔡琰笑著說傍晚再回來寫。"
+    },
+    {
+      "id": "ws_78",
+      "personality": "衝突",
+      "heroes": [
+        "曹節",
+        "許褚"
+      ],
+      "placeId": "home_garden",
+      "slot": "evening",
+      "type": "雙人衝突",
+      "clue": "曹節想早早熄燈維持規律作息，許褚卻想拉人去夜市吃宵夜。",
+      "howToHelp": "二選一：今晚要早睡還是去覓食",
+      "chooseA": "照曹節早早歇",
+      "outcomeA": "隔天精神極佳；許褚遺憾地摸著肚子回房。",
+      "chooseB": "陪許褚吃宵夜",
+      "outcomeB": "許褚心滿意足大讚夠義氣；曹節提醒明天別賴床。"
+    },
+    {
+      "id": "ws_79",
+      "personality": "衝突",
+      "heroes": [
+        "陸遜",
+        "姜維"
+      ],
+      "placeId": "edu_academy",
+      "slot": "noon",
+      "type": "雙人衝突",
+      "clue": "陸遜主張保守復盤舊案例，姜維卻迫不及待想直接上沙盤試新陣。",
+      "howToHelp": "二選一：今天先走哪條路",
+      "chooseA": "先穩健復盤",
+      "outcomeA": "基礎補得極為紮實；姜維笑著點頭記下新點子。",
+      "chooseB": "先試新陣推演",
+      "outcomeB": "姜維眼裡閃著光芒；陸遜默默在旁補上風險提醒。"
+    },
+    {
+      "id": "ws_80",
+      "personality": "衝突",
+      "heroes": [
+        "劉備",
+        "賈詡"
+      ],
+      "placeId": "edu_temple",
+      "slot": "morning",
+      "type": "雙人衝突",
+      "clue": "劉備想去靜寺探望祈求合城平安，賈詡卻建議先待府內細看情報。",
+      "howToHelp": "二選一：先安民心還是先看情報",
+      "chooseA": "先去靜寺祈福",
+      "outcomeA": "沿途百姓倍感溫暖；賈詡低聲說回來記得看簡。",
+      "chooseB": "先留府看情報",
+      "outcomeB": "提前掌握關鍵動態；祈福延到午後再出發。"
     }
   ]
 }
