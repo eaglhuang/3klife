@@ -1,0 +1,268 @@
+From 58c98ef1e6ecaf164c74e7240507c1471b94f187 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 12:35:42 +0000
+Subject: [PATCH] =?UTF-8?q?feat(save):=20=E4=B8=8D=E8=AA=8D=E5=BE=97?=
+ =?UTF-8?q?=E7=9A=84=E9=A0=82=E5=B1=A4=E5=8D=80=E5=A1=8A=E8=AE=80=E6=AA=94?=
+ =?UTF-8?q?=E5=BE=8C=E5=8E=9F=E6=A8=A3=E4=BF=9D=E7=95=99=E3=80=81=E5=AD=98?=
+ =?UTF-8?q?=E6=AA=94=E5=B8=B6=E5=9B=9E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts   | 13 +++-
+ assets/scripts/core/managers/ServiceLoader.ts |  2 +-
+ .../core/services/PlayerSaveService.ts        | 40 ++++++++++
+ tests/LifeEconomySaveRoundtrip.test.ts        |  5 +-
+ tests/SaveKeepUnknown.test.ts                 | 74 +++++++++++++++++++
+ tests/SaveReadDefense1209.test.ts             |  7 +-
+ 6 files changed, 134 insertions(+), 7 deletions(-)
+ create mode 100644 tests/SaveKeepUnknown.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ecf2414b8..2b9e0933b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -264,7 +264,7 @@ import { emptyItemMeta, normalizeItemMeta, type ItemMeta } from '../../shared/it
+ import { EMPTY_AMI_TUTOR_SAVE, isAmiTutorSaveEmpty, normalizeAmiTutorSave, type AmiTutorSave } from '../systems/AmiDefeatTutor';
+ import type { SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+ import { normalizeDojoVisitCounts } from '../api/dojo/DojoSnapshotPort';
+-import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay } from '../services/PlayerSaveService';
++import { createPlayerSaveSnapshot, normalizeInfusionRecords, normalizeGachaMentorJournal, normalizeHallAssignLog, type GachaMentorJournalEntry, normalizeSandtableMarkerTerritories, normalizeSortiePresets, normalizeGachaWalletSave, type GachaWalletSave, normalizeDailySubsidyRecord, type DailySubsidyRecord, normalizeClearedStageIds, normalizeFavoriteGeneralIds, normalizeFirstMeetGeneralIds, normalizeHallAssignments, normalizeFame, normalizeScorePoints, normalizeAutoNurtureTickets, normalizeFlag, normalizeYearEndDefenseYear, normalizeTallyCardsMap, normalizeTallyHoldingsMap, normalizeTallyLoyaltyMap, PlayerSaveSnapshot, normalizeClanPrestige, normalizeShrineOfferingDay, unknownSaveFields } from '../services/PlayerSaveService';
+ import { HALL_MISSION_DIFFICULTIES } from '../systems/HallMissionData';
+ import { HALL_DIFFICULTY_MIN_RANK } from '../systems/HallMissionBoard';
+ import { VOLUNTEER_EAGER_MOOD } from '../systems/HallVolunteer';
+@@ -5034,6 +5034,7 @@ export class GameSession implements AcademyRecordPort {
+     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
+         this._seeded = new SeededRandom(seed);
+         this._preLifespanRoster = null;
++        this._unknownSaveFields = {};
+         this._clock = new GameClock();
+         this._deck = [];
+         this._leadGeneralId = null;
+@@ -11353,9 +11354,18 @@ export class GameSession implements AcademyRecordPort {
+         return true;
+     }
+ 
++    /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
++    private _unknownSaveFields: Record<string, unknown> = {};
++
++    /** 不認得的頂層欄位名：雲端同步時留在本機不上傳（伺服器白名單不收） */
++    public unknownSaveRoots(): string[] {
++        return Object.keys(this._unknownSaveFields);
++    }
++
+     public createSnapshot(now?: Date): PlayerSaveSnapshot {
+         const pending = this._pendingLifespanEvents.map((event) => ({ generalId: event.generalId, age: event.age }));
+         return {
++            ...this._unknownSaveFields,
+             ...this._createBaseSnapshot(now),
+             ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
+             ...(this._firstMeetGeneralIds.length > 0 ? { firstMeetGeneralIds: [...this._firstMeetGeneralIds] } : {}),
+@@ -11741,6 +11751,7 @@ export class GameSession implements AcademyRecordPort {
+      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+      */
+     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
++        this._unknownSaveFields = unknownSaveFields(snapshot);
+         const savedAtMs = Date.parse(snapshot.savedAt);
+         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;
+         this._preLifespanRoster = null;
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index ffa84d5c5..ef31f030a 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -438,7 +438,7 @@ export class ServiceLoader {
+      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
+      */
+     private wireCloudSave(): void {
+-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots());
++        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {
+             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 38c8e9902..d6369c73d 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -801,6 +801,45 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
+     return isEmpty ? undefined : slice;
+ }
+ 
++/** 本版認得的頂層欄位。型別要求和 PlayerSaveSnapshot 一一對應，新增欄位忘了列會編譯失敗 */
++const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
++    schemaVersion: true, saveVersion: true, randomState: true, savedAt: true, gameTime: true, roster: true, nurture: true, deck: true, leadGeneralId: true,
++    discoveryLevel: true, discoveryExp: true, inventory: true, oracleCount: true, military: true, economy: true, marketListings: true,
++    generalProductStock: true, generalSeasonProductSeason: true, prison: true, clearedStageIds: true, favoriteGeneralIds: true, hallAssignments: true,
++    dynamicRelations: true, relationEventKeys: true, npcPlayerId: true, npcMemory: true, lifeEncounter: true, lifePractice: true, streetEncounter: true,
++    generalMind: true, legacyCount: true, legendaryMentoringUsedIds: true, firstMeetGeneralIds: true, itemMeta: true, rewardMeta: true, questState: true,
++    collectionState: true, storyMeta: true, occupancy: true, lifeSkills: true, groceryMarket: true, allyAid: true, familyState: true, officerState: true,
++    sandtableMarkersPlaced: true, sandtableMarkerTerritories: true, governanceAssignments: true, autoGovernance: true, magistrateUid: true,
++    territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, territoryUpgradePending: true, farewellLetters: true,
++    loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
++    playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
++    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, familySystemUnlocked: true,
++    matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
++    clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
++    idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
++    lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
++    hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
++    inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
++    domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
++    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, playerOriginId: true, playerSeatId: true,
++    hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
++    year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
++    milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
++    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true,
++    breedingBirthRecords: true, bloodlineChildLedger: true, findInquiries: true, funState: true, swornPacts: true, commandOutbox: true,
++    bloodlineGrowthEvents: true, annualRanking: true, honorWall: true, friendships: true, friendshipPairs: true, friendshipActionLog: true,
++    payrollGiftLog: true,
++};
++
++/**
++ * 不認得的頂層區塊（較新版本寫的）：只原樣保留、不解讀，讓舊版存檔時帶回去。
++ * 存檔是純 JSON；危險鍵名一律不帶。大小不另設限，算在整份存檔裡。
++ */
++export function unknownSaveFields(raw: object): Record<string, unknown> {
++    return Object.fromEntries(Object.entries(raw).filter(([key]) => !Object.prototype.hasOwnProperty.call(KNOWN_SAVE_ROOTS, key)
++        && key !== '__proto__' && key !== 'constructor' && key !== 'prototype'));
++}
++
+ /** 驗證讀回的資料；格式不符時拋錯，避免壞檔被當成新遊戲默默覆蓋 */
+ /** NPC 記憶欄位（NPC-09）：沒有合法擁有者 id 就都不寫；記憶與擁有者不符時只保留 id，記憶由讀檔端重建 */
+ function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSnapshot, 'npcPlayerId' | 'npcMemory'> {
+@@ -860,6 +899,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
+     }
+     return {
++        ...unknownSaveFields(snapshot),
+         schemaVersion: snapshot.schemaVersion,
+         saveVersion: saveVersionOf(snapshot),
+         ...(snapshot.randomState !== undefined ? { randomState: validateRandomState(snapshot.randomState) } : {}),
+diff --git a/tests/LifeEconomySaveRoundtrip.test.ts b/tests/LifeEconomySaveRoundtrip.test.ts
+index 46ef3898a..5ab707db9 100644
+--- a/tests/LifeEconomySaveRoundtrip.test.ts
++++ b/tests/LifeEconomySaveRoundtrip.test.ts
+@@ -183,7 +183,7 @@ export function createLifeEconomySaveRoundtripSuite(): TestSuite {
+         assert.isFalse(third.salaryWarnedOf(GEN_A.id), '未警告者不在名單');
+     });
+ 
+-    suite.test('存檔驗證器：舊檔缺三欄可讀、型別錯誤拒收、未知欄位丟棄、壞掛單逐筆丟棄', async () => {
++    suite.test('存檔驗證器：舊檔缺三欄可讀、型別錯誤拒收、未知欄位原樣保留、壞掛單逐筆丟棄', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const first = makeSession(adapter);
+         await first.save();
+@@ -199,7 +199,8 @@ export function createLifeEconomySaveRoundtripSuite(): TestSuite {
+         assert.isTrue(legacyOut.generalSeasonProductSeason === undefined, '舊檔缺入庫季欄 → 不寫出');
+ 
+         const withUnknown = validatePlayerSaveSnapshot({ ...base, notARealField: 'x', marketListings: [listingFixture('ok-1'), { id: 'no-seller' }] });
+-        assert.isFalse('notARealField' in withUnknown, '未知欄位仍丟棄');
++        // 使用者新要求：不認得的頂層區塊原樣保留（見 SaveKeepUnknown）
++        assert.equals('x', (withUnknown as unknown as Record<string, unknown>).notARealField as string, '未知欄位原樣保留');
+         assert.equals(1, withUnknown.marketListings?.length ?? 0, '缺賣家的掛單逐筆丟棄，其餘保留');
+ 
+         assert.throws(() => validatePlayerSaveSnapshot({ ...base, marketListings: 'not-array' }), '掛單非陣列應拒收');
+diff --git a/tests/SaveKeepUnknown.test.ts b/tests/SaveKeepUnknown.test.ts
+new file mode 100644
+index 000000000..65d63b372
+--- /dev/null
++++ b/tests/SaveKeepUnknown.test.ts
+@@ -0,0 +1,74 @@
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, PLAYER_SAVE_KEY, validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { decodeSaveExport, encodeSaveExport } from '../assets/scripts/core/services/PlayerSaveExport';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++const FUTURE = { fromNewerVersion: { a: [1, { b: '甲' }], n: 0 }, futureFlag: false };
++
++function build(adapter: MemoryStorageAdapter): GameSession {
++    const s = new GameSession(7);
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setSaveService(new PlayerSaveService(adapter));
++    s.setAutoSave(false);
++    return s;
++}
++
++/** 先存一份正常檔，再直接在儲存層塞進不認得的頂層區塊（模擬較新版本寫的檔） */
++async function seeded(): Promise<MemoryStorageAdapter> {
++    services().initialize();
++    const adapter = new MemoryStorageAdapter();
++    const s = build(adapter);
++    s.startNewGame(5);
++    await s.save();
++    const raw = await adapter.get<Record<string, unknown>>(PLAYER_SAVE_KEY);
++    await adapter.set(PLAYER_SAVE_KEY, { ...raw, ...FUTURE });
++    return adapter;
++}
++
++const futureOf = (o: any): string => JSON.stringify({ fromNewerVersion: o?.fromNewerVersion, futureFlag: o?.futureFlag });
++
++export function createSaveKeepUnknownSuite(): TestSuite {
++    const suite = new TestSuite('SaveKeepUnknown');
++
++    suite.test('讀檔再存檔：不認得的頂層區塊原樣帶回', async () => {
++        const adapter = await seeded();
++        const s = build(adapter);
++        assert.isTrue(await s.load());
++        assert.equals('fromNewerVersion,futureFlag', s.unknownSaveRoots().sort().join(','));
++        await s.save();
++        assert.equals(futureOf(FUTURE), futureOf(await adapter.get(PLAYER_SAVE_KEY)));
++        assert.equals(futureOf(FUTURE), futureOf(await new PlayerSaveService(adapter).load()));
++    });
++
++    suite.test('匯出再匯入不掉', async () => {
++        const adapter = await seeded();
++        const snapshot = (await new PlayerSaveService(adapter).load())!;
++        const decoded = decodeSaveExport(encodeSaveExport(snapshot));
++        assert.isTrue(decoded.ok);
++        if (decoded.ok) assert.equals(futureOf(FUTURE), futureOf(decoded.snapshot));
++    });
++
++    suite.test('開新局不帶舊局的未知區塊', async () => {
++        const s = build(await seeded());
++        await s.load();
++        s.startNewGame(6);
++        assert.equals(0, s.unknownSaveRoots().length);
++        assert.equals(undefined, (s.createSnapshot() as any).fromNewerVersion);
++    });
++
++    suite.test('認得的欄位不受影響；危險鍵名不帶', async () => {
++        const adapter = await seeded();
++        const raw = JSON.parse(JSON.stringify(await adapter.get(PLAYER_SAVE_KEY)));
++        const hostile = JSON.parse(JSON.stringify(raw).replace(/^\{/, '{"__proto__":{"polluted":1},"constructor":2,'));
++        const out = validatePlayerSaveSnapshot(hostile) as any;
++        assert.equals(undefined, out.polluted);
++        assert.isFalse(Object.prototype.hasOwnProperty.call(out, 'constructor'));
++        const plain = { ...raw }; delete plain.fromNewerVersion; delete plain.futureFlag;
++        const known = { ...out }; delete known.fromNewerVersion; delete known.futureFlag;
++        assert.equals(JSON.stringify(validatePlayerSaveSnapshot(plain)), JSON.stringify(known));
++    });
++
++    return suite;
++}
+diff --git a/tests/SaveReadDefense1209.test.ts b/tests/SaveReadDefense1209.test.ts
+index f658518d6..eef75b8a1 100644
+--- a/tests/SaveReadDefense1209.test.ts
++++ b/tests/SaveReadDefense1209.test.ts
+@@ -36,11 +36,12 @@ function collectWarnings<T>(fn: () => T): { value: T; warnings: string[] } {
+ export function createSaveReadDefense1209Suite(): TestSuite {
+     const suite = new TestSuite('SaveReadDefense1209 (讀檔防呆：未知欄位與型別錯誤)');
+ 
+-    suite.test('壞資料 1：未知頂層欄位（新版存檔）被丟棄，讀檔不失敗', () => {
++    suite.test('壞資料 1：未知頂層欄位（新版存檔）原樣保留，讀檔不失敗', () => {
+         const raw = { ...validBase(), futureFeatureX: { anything: 1 }, serverExtra: [1, 2, 3] };
+         const { value, warnings } = collectWarnings(() => validatePlayerSaveSnapshot(raw));
+-        assert.isFalse('futureFeatureX' in value, '未知欄位應被丟棄');
+-        assert.isFalse('serverExtra' in value, '未知欄位應被丟棄');
++        const kept = value as unknown as Record<string, unknown>;
++        assert.equals(JSON.stringify({ anything: 1 }), JSON.stringify(kept.futureFeatureX), '未知欄位原樣保留');
++        assert.equals(JSON.stringify([1, 2, 3]), JSON.stringify(kept.serverExtra), '未知欄位原樣保留');
+         assert.equals(warnings.length, 0, '未知欄位不屬型別錯誤，不應記警告');
+     });
+ 
+-- 
+2.43.0
+
