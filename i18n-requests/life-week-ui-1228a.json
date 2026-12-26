@@ -1,0 +1,61 @@
+{
+  "task": "life-week-ui-1228a",
+  "requests": [
+    {
+      "key": "ui.life_week.day",
+      "zhTW": "第 {0} 天",
+      "screen": "street",
+      "maxWidth": 10,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.ending",
+      "zhTW": "這一週的結局",
+      "screen": "street",
+      "maxWidth": 12,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.next",
+      "zhTW": "下一天",
+      "screen": "street",
+      "maxWidth": 6,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.done",
+      "zhTW": "看完了",
+      "screen": "street",
+      "maxWidth": 6,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.leave",
+      "zhTW": "離開",
+      "screen": "street",
+      "maxWidth": 4,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.badge",
+      "zhTW": "有故事",
+      "screen": "street",
+      "maxWidth": 4,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.yesterday",
+      "zhTW": "昨天：{0}",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "一週劇情整頁"
+    },
+    {
+      "key": "ui.life_week.earlier",
+      "zhTW": "前幾天：{0}",
+      "screen": "street",
+      "maxWidth": 16,
+      "note": "一週劇情整頁"
+    }
+  ]
+}

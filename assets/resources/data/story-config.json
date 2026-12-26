@@ -93,6 +93,54 @@
         "fx": { "type": "effects", "effects": [{ "kind": "flag", "set": "first_defeat_reinforcement_used", "value": true }], "next": "end" },
         "end": { "type": "end" }
       }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_drunk",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drunk", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_alone",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.alone", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_drink",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.drink", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
+    },
+    {
+      "id": "LIFE_WEEK_zf_zy_again",
+      "kind": "bond",
+      "trigger": { "event": "life.week.end", "when": null },
+      "priority": 0,
+      "repeatable": true,
+      "start": "n1",
+      "nodes": {
+        "n1": { "type": "effects", "effects": [{ "kind": "flag", "set": "life.week.zf_zy.end.again", "value": true }], "next": "end" },
+        "end": { "type": "end" }
+      }
     }
   ]
 }

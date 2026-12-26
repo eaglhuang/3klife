@@ -1,0 +1,117 @@
+// 一週劇情接畫面（1228-a）：播放狀態、整頁版面、看完只記結局旗標、看過不再出現。
+import * as fs from 'fs';
+import * as path from 'path';
+import { assert, TestSuite } from './TestRunner';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
+import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
+import {
+    isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
+    LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
+} from '../assets/scripts/core/life/LifeWeekPlay';
+import { lifeWeekScreen } from '../assets/scripts/ui/coreux/LifeWeekLayout';
+import { lifeWeekPageView, type LifeWeekArt } from '../assets/scripts/ui/coreux/LifeWeekView';
+
+const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+const week = normalizeLifeWeek(read('assets/resources/data/life-weeks/zf_zy.json')) as LifeWeek;
+const art = read('assets/resources/data/life-weeks/art.json') as LifeWeekArt;
+const ports = { t: (key: string) => key, genderOf: () => 'male' as const };
+
+const roster = (age: number): LifeWeekRoster => ({
+    season: 1, available: () => true, ageOf: () => age, genderOf: () => 'male', flag: () => false, hasText: () => true,
+});
+
+/** 全部路線：每個選擇日都走兩邊 */
+function routes(play: LifeWeekPlay = startLifeWeek(), seen: LifeWeekPlay[] = []): Array<{ path: LifeWeekPlay[]; end: string }> {
+    const scene = lifeWeekScene(week, play)!;
+    const trail = [...seen, play];
+    if (scene.kind === 'ending') return [{ path: trail, end: scene.view.id }];
+    const actions = scene.view.options.length ? scene.view.options.map((o) => `${LIFE_WEEK_PICK}${o.id}`) : [LIFE_WEEK_NEXT];
+    return actions.reduce<Array<{ path: LifeWeekPlay[]; end: string }>>((all, a) => all.concat(routes(lifeWeekAct(week, play, a), trail)), []);
+}
+
+export function createLifeWeekPlaySuite(): TestSuite {
+    const suite = new TestSuite('LifeWeekPlay (一週劇情接畫面 1228-a)');
+
+    suite.test('八條路線都走到結局，四個結局都到得了；每條 6 天加結局', () => {
+        const all = routes();
+        assert.equals(8, all.length);
+        assert.isTrue(all.every((r) => r.path.length === week.days.length + 1));
+        assert.equals(week.endings.map((e) => e.id).sort().join(), Array.from(new Set(all.map((r) => r.end))).sort().join());
+    });
+
+    suite.test('不合這一幕的動作不動狀態', () => {
+        const start = startLifeWeek();
+        assert.isTrue(lifeWeekAct(week, start, LIFE_WEEK_NEXT) === start, '選擇日不能按下一天跳過');
+        assert.isTrue(lifeWeekAct(week, start, `${LIFE_WEEK_PICK}nobody`) === start);
+    });
+
+    suite.test('整頁版面：直橫兩種，每一幕的鈕都在畫面內、夠大、不互疊', () => {
+        for (const route of routes()) {
+            for (const play of route.path) {
+                const view = lifeWeekPageView(week, lifeWeekScene(week, play)!, art, ports);
+                assert.isTrue(view.actors.every((a) => a.headId.length > 0));
+                for (const [w, h] of [[375, 812], [812, 375]]) {
+                    const { frame, items } = lifeWeekScreen(w, h, view);
+                    const buttons = items.filter((i) => i.k === 'button');
+                    for (const b of buttons) {
+                        assert.isTrue(b.x >= 0 && b.y >= 0 && b.x + b.w <= frame.w + 1e-6 && b.y + b.h <= frame.h + 1e-6);
+                        assert.isTrue(b.h * frame.scale >= 44 - 1e-6, `${w}x${h} ${(b.h * frame.scale).toFixed(1)}`);
+                    }
+                    const low = buttons.slice(1);
+                    for (let i = 1; i < low.length; i++) assert.isTrue(low[i - 1].x + low[i - 1].w <= low[i].x);
+                }
+            }
+        }
+    });
+
+    suite.test('道具圖都存在', () => {
+        for (const route of routes()) for (const play of route.path) {
+            for (const prop of lifeWeekPageView(week, lifeWeekScene(week, play)!, art, ports).props) {
+                assert.isTrue(fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${prop.path}.png`)), prop.path);
+            }
+        }
+    });
+
+    suite.test('條件不合不出現；看過任一結局就不再出現', () => {
+        assert.equals(null, nextLifeWeek([week], roster(15), {}));
+        assert.equals('zf_zy', nextLifeWeek([week], roster(18), {})?.id);
+        assert.isFalse(isLifeWeekSeen(week, {}));
+        assert.equals(null, nextLifeWeek([week], roster(18), { [lifeWeekEndFlag('zf_zy', 'drunk')]: true }));
+    });
+
+    suite.test('看完用 story.trigger 記旗標，存檔讀回仍在；不加存檔欄位', async () => {
+        const storage = new MemoryStorageAdapter();
+        const config = normalizeStoryConfig(read('assets/resources/data/story-config.json'));
+        const rig = () => {
+            const store = new PlayerSaveService(storage);
+            const bundle = createLocalApi(store, { now: () => 1_000 });
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([]));
+            session.setSaveService(store);
+            bundle.setStoryAuthority(session.storyAuthority());
+            bundle.setStoryConfig(config);
+            return { session, bundle };
+        };
+        const first = rig();
+        await first.session.save();
+        const before = Object.keys(first.session.createSnapshot()).sort().join();
+        for (const e of week.endings) {
+            const out = await first.bundle.api.cmd('story.trigger', { storyId: lifeWeekStoryId(week.id, e.id), refId: '0' });
+            assert.isTrue(out.ok, e.id);
+        }
+        await first.session.save();
+        const back = rig();
+        assert.isTrue(await back.session.load());
+        const flags = back.session.storyAuthority().meta().flags;
+        for (const e of week.endings) assert.isTrue(!!flags[lifeWeekEndFlag(week.id, e.id)], e.id);
+        const added = Object.keys(back.session.createSnapshot()).filter((k) => before.split(',').indexOf(k) < 0);
+        assert.isTrue(added.every((k) => k === 'storyMeta'), added.join());
+        assert.equals(0, back.session.storyAuthority().meta().queue.length, '紀錄劇本不留在打斷佇列');
+    });
+
+    return suite;
+}

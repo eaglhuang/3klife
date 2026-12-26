@@ -174,6 +174,8 @@ import { buildAwayFindRoster, buildFindRoster } from '../FindPersonFacts';
 import { LifeFindButton } from './LifeFindButton';
 import type { LifeFindButtonHandle } from './LifeFindButton';
 import { theaterBadge } from './LifeTheaterBadge';
+import { LIFE_WEEK_PAGE, LifeWeekEntry } from './LifeWeekEntry';
+import { LIFE_WEEK_ZH_TEXT } from '../../coreux/LifeWeekView';
 import { LifeWorkSendPage } from './LifeWorkSendPage';
 import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
@@ -854,6 +856,11 @@ export class LifeProtoScene extends Component {
     private findShown = false;
     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
     private pageClosers: Record<string, () => void> = {};
+    /** 一週劇情入口（大街上劇中人頭上掛「有故事」） */
+    private readonly lifeWeek = new LifeWeekEntry();
+    private lifeWeekBadge: Node | null = null;
+    private lifeWeekBadgeOn = '';
+    private lifeWeekWait = 0;
     /** 開著的做菜面板（找人頁蓋上來時暫停；找人「帶我去」時收工） */
     private cookingPanel: LifeCookingShopHandle | null = null;
     /** 目前找人鈕避讓的矩形（疊著要放的頁面時，頁面按鈕的位置） */
@@ -1337,7 +1344,7 @@ export class LifeProtoScene extends Component {
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
         const panels = ['LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
+            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
         return !!this.talk || !!this.workReward || !!this.marriagePage || !!this.streetChat || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
     }
@@ -1782,6 +1789,30 @@ export class LifeProtoScene extends Component {
         // 看戲過去時不開奇遇面板，不然面板蓋住、戲演不起來
         if (spot.sceneId !== this.practiceSceneId && !this.visitLife(spot.leadLifeId, true, spot.sceneId)) return;
         this.pendingShow = { sceneId: spot.sceneId, left: 4 };
+    }
+
+    /** 每半秒：有可看的一週劇情、劇中人在目前場景且沒有「有戲」泡泡時，掛「有故事」 */
+    private tickLifeWeek(dt: number): void {
+        this.lifeWeekWait -= dt;
+        if (this.lifeWeekWait > 0 || !this.built || !this.opts.visit) return;
+        this.lifeWeekWait = 0.5;
+        void this.lifeWeek.load();
+        const week = this.lifeWeek.isOpen || this.showBadge ? null : this.lifeWeek.available();
+        const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
+        const a = canWatchStory(this.slotSkipState())
+            ? this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && cast.indexOf(this.realIdOfActor(x.id)) >= 0)
+            : undefined;
+        const key = week && a ? `${week.id}|${a.id}|${this.practiceSceneId}` : '';
+        if (key === this.lifeWeekBadgeOn && (!key || this.lifeWeekBadge?.isValid)) return;
+        this.lifeWeekBadgeOn = key;
+        if (this.lifeWeekBadge?.isValid) this.lifeWeekBadge.destroy();
+        this.lifeWeekBadge = null;
+        if (!week || !a) return;
+        const u = unitOf(this.w, this.h);
+        this.lifeWeekBadge = theaterBadge(a.view.root, this.tOrZh('ui.life_week.badge', LIFE_WEEK_ZH_TEXT['ui.life_week.badge']), this.bodyH(a) + 27 * u, u, () => {
+            this.lifeWeek.open(this.node, week);
+            this.refreshFindButton();
+        });
     }
 
     /** 每幀：接手待演的戲；每半秒更新目前場景的「有戲」泡泡 */
@@ -3937,7 +3968,7 @@ export class LifeProtoScene extends Component {
         const has = (n: string): boolean => this.node.getChildByName(n)?.active === true;
         return {
             ready: this.built && !!visit && this.cfg.clock.autoAdvance && !!this.slotSkip,
-            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory'),
+            storyOpen: !!(this.talk || this.marriagePage || this.streetChat || this.weddingGuest) || has('FigureStory') || has(LIFE_WEEK_PAGE),
             performing: !!this.storyZoom || !!this.story?.isPerforming(),
             shopGameOpen: has(SHOP_GAME_PANEL),
             practiceOpen: has('LifeSkillPractice'),
@@ -5880,7 +5911,7 @@ export class LifeProtoScene extends Component {
 
         // 自動換時段（規格：生活層每時段 90 秒）
         if (this.cfg.clock.autoAdvance) {
-            const pt = this.pacer.tick(dt, this.slotSkipConfirmOpen());
+            const pt = this.pacer.tick(dt, this.slotSkipConfirmOpen() || this.lifeWeek.isOpen); // 看劇時不換時段
             if (pt.advance) this.advanceSlot(false, false);
             if (pt.market) this.tickMarket(); // 與舊版同序：先換段、再結算市集；不跳過時兩者同一幀滿
         }
@@ -5897,6 +5928,7 @@ export class LifeProtoScene extends Component {
         this.tickHeroHabit(dt);
         this.tickPasserbySkit(dt);
         this.tickShowEntry(dt);
+        this.tickLifeWeek(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
         this.civilians?.tick(dt);
@@ -7003,6 +7035,7 @@ export class LifeProtoScene extends Component {
         };
         step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
+        step('lifeWeek.close', () => this.lifeWeek.close());
         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
         step('workResult.hold', () => { if (this.unshownWork) holdUnshownWork(this.unshownWork); this.unshownWork = null; });
         step('workAct.cancel', () => this.cancelWork());
