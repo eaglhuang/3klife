@@ -16,6 +16,7 @@ import { publishedWorldTable } from '../../core/world/CityStartOwners';
 import { pickHomeCity, portraitLabelMinZoom } from './WorldMapPortrait';
 import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
+import { tr } from './anim/WorldMapI18n';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -48,8 +49,12 @@ const LABEL_PAD = 2;
 /** 沒有持有者的城（無主或資料缺）用中立灰褐。 */
 export const NEUTRAL_OWNER_HEX = '#9a8f7a';
 const STONE = new Color(232, 220, 192, 255);
-/** 流亡旗的破布色（暗紅褐，與勢力旗區分） */
-const EXILE_CLOTH = new Color(120, 52, 40, 255);
+/** 流亡小頭像的標記底（白瓷淡底、深色字） */
+const EXILE_PORCELAIN = new Color(250, 246, 234, 245);
+const EXILE_INK_TEXT = new Color(42, 31, 20, 255);
+const EXILE_PLATE_W = 70;
+const EXILE_PLATE_H = 30;
+const EXILE_FONT = 15;
 const INK = new Color(42, 31, 20, 255);
 const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
@@ -95,6 +100,9 @@ export class WorldMapCityLayer {
     private readonly _labels: { node: Node; label: Label; tier: CityTier; city: WorldCity; x: number; y: number }[] = [];
     private _owners: ReadonlyMap<string, CityOwnerMark> = new Map();
     private _exiled: ReadonlySet<string> = new Set();
+    /** 流亡標記：原城 id → 流亡君主勢力 id（小頭像用）；畫在原城上 */
+    private _exileHeads = new Map<string, string>();
+    private _exileNodes: { node: Node; plate: Graphics; face: Sprite; label: Label; cityId: string }[] = [];
     private _events: ReadonlySet<string> = new Set();
     private _geo: WorldGeo | null = null;
     private _mapW = 1280;
@@ -216,9 +224,10 @@ export class WorldMapCityLayer {
         this._buildProvinces();
     }
 
-    /** 換流亡標記（城 id 清單，由 exiledMarksOf 算出）；只重畫。 */
-    public setExiledCities(cityIds: readonly string[]): void {
-        this._exiled = new Set(cityIds);
+    /** 換流亡標記（原城 id ＋流亡君主勢力 id，由 exileNotesOf 算出）；只重畫。 */
+    public setExiledCities(marks: readonly { cityId: string; nationId: string }[]): void {
+        this._exiled = new Set(marks.map((m) => m.cityId));
+        this._exileHeads = new Map(marks.map((m) => [m.cityId, m.nationId] as [string, string]));
         this._layoutLabels();
         this._layoutProvinces();
         this._rebuild();
@@ -633,24 +642,6 @@ export class WorldMapCityLayer {
             }
             g.fill();
             g.stroke();
-            if (this._exiled.has(p.city.id)) {
-                // 流亡標記：城的左上立杆，破布下垂（與右上的勢力旗分開）
-                const px = p.x - r - 1;
-                const py = p.y + r;
-                g.strokeColor = INK;
-                g.lineWidth = 1.2;
-                g.moveTo(px, py);
-                g.lineTo(px, py + 12);
-                g.stroke();
-                g.fillColor = EXILE_CLOTH;
-                g.moveTo(px, py + 12);
-                g.lineTo(px - 8, py + 8);
-                g.lineTo(px - 5, py + 6);
-                g.lineTo(px - 8, py + 4);
-                g.lineTo(px, py + 6);
-                g.close();
-                g.fill();
-            }
             if (this._events.has(p.city.id)) {
                 // 事件標記：城的左下小菱形（金色），與右上旗、左上流亡杆分開
                 const ex = p.x - r - 4;
@@ -667,5 +658,54 @@ export class WorldMapCityLayer {
                 g.stroke();
             }
         }
+        this._syncExileHeads();
+    }
+
+    /** 流亡小頭像＋「流亡」二字：畫在原城上方；頭像貼圖走既有君主頭像來源。只有 exileHeads 的城才畫。 */
+    private _syncExileHeads(): void {
+        const s = this._boost / zoomOfLevel(this._level);
+        const todo = this._points.filter((p) => this._exileHeads.has(p.city.id));
+        for (let i = 0; i < todo.length; i++) {
+            const p = todo[i];
+            const nationId = this._exileHeads.get(p.city.id) ?? '';
+            let slot = this._exileNodes[i];
+            if (!slot) {
+                const node = new Node(`world_exile_head_${i}`);
+                node.layer = this._host.layer;
+                const plate = node.addComponent(Graphics);
+                const faceNode = new Node('face');
+                faceNode.layer = this._host.layer;
+                faceNode.addComponent(UITransform).setContentSize(FACE_SIZE, FACE_SIZE);
+                const face = faceNode.addComponent(Sprite);
+                face.sizeMode = Sprite.SizeMode.CUSTOM;
+                faceNode.setPosition(-EXILE_PLATE_W / 2 + FACE_SIZE / 2 + 4, 0, 0);
+                node.addChild(faceNode);
+                const textNode = new Node('text');
+                textNode.layer = this._host.layer;
+                const label = textNode.addComponent(Label);
+                label.string = tr('world.map.exile.tag', '流亡');
+                label.fontSize = EXILE_FONT;
+                label.lineHeight = EXILE_FONT + 2;
+                label.color = EXILE_INK_TEXT;
+                textNode.setPosition(EXILE_PLATE_W / 2 - 18, 0, 0);
+                node.addChild(textNode);
+                this._host.addChild(node);
+                slot = { node, plate, face, label, cityId: '' };
+                this._exileNodes.push(slot);
+            }
+            slot.cityId = p.city.id;
+            slot.node.active = true;
+            slot.node.setPosition(p.x, p.y + TIER_R[p.city.tier] + 4 + (EXILE_PLATE_H / 2) * s, 0);
+            slot.node.setScale(s, s, 1);
+            slot.plate.clear();
+            slot.plate.lineWidth = 1.5;
+            slot.plate.strokeColor = INK;
+            slot.plate.fillColor = EXILE_PORCELAIN;
+            slot.plate.roundRect(-EXILE_PLATE_W / 2, -EXILE_PLATE_H / 2, EXILE_PLATE_W, EXILE_PLATE_H, 8);
+            slot.plate.fill();
+            slot.plate.stroke();
+            slot.face.spriteFrame = this._faceSource && nationId ? this._faceSource(nationId, slot.face) : null;
+        }
+        for (let i = todo.length; i < this._exileNodes.length; i++) this._exileNodes[i].node.active = false;
     }
 }
