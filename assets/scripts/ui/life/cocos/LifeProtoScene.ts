@@ -3439,8 +3439,9 @@ export class LifeProtoScene extends Component {
         const worldW = this.streetWorldW();
         const f = this.feetBand(worldW);
         const d = passerbyDiameter(this.w, this.h);
-        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true, d);
-        else this.civilians.place(this.layout.ground, false, d);
+        const avoid = this.passerbyAvoidRects();
+        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true, d, avoid);
+        else this.civilians.place(this.layout.ground, false, d, avoid);
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */

@@ -1,0 +1,98 @@
+/**
+ * CivilianPasserbyLayout.test.ts — 路人大頭尺寸、同畫面人數上限、落點避讓（純函式）
+ *
+ * 鎖住：
+ *  - 路人大頭不大於武將大頭（直拿、橫拿皆然），且仍不超過 48 CSS px；
+ *  - 同畫面路人最多 8 位（8 職業各一）；
+ *  - 落點不與武將、店名等避讓框重疊，且不走出地面帶。
+ */
+import { assert, TestSuite } from './TestRunner';
+import { CIVILIAN_STREET, passerbyCrowdCap, passerbyDiameter, passerbySeatX } from '../assets/scripts/ui/civilian/CivilianStreetLayer';
+import { rectsOverlap } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
+import type { TalkRect } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
+import { bigHeadSize } from '../assets/scripts/ui/life/LifeStreetStyle';
+
+/** 直拿、橫拿各取幾組常見視窗（w, h） */
+const SIZES: ReadonlyArray<readonly [number, number]> = [
+    [390, 844], [412, 915], [1080, 1920],
+    [844, 390], [915, 412], [1920, 1080], [2340, 1080],
+];
+
+export function createCivilianPasserbyLayoutSuite(): TestSuite {
+    const suite = new TestSuite('CivilianPasserbyLayout (路人尺寸／人數上限／落點)');
+
+    suite.test('尺寸：路人大頭不大於武將大頭（直拿、橫拿皆然）', () => {
+        for (const [w, h] of SIZES) {
+            const d = passerbyDiameter(w, h);
+            assert.isTrue(d <= bigHeadSize(h), `${w}x${h} 路人 ${d} 不得大於武將 ${bigHeadSize(h)}`);
+            assert.isTrue(d > 0, `${w}x${h} 直徑應為正數`);
+        }
+    });
+
+    suite.test('尺寸：仍不超過 48 CSS px（短邊 390 為準）', () => {
+        for (const [w, h] of SIZES) {
+            const cap = (48 * Math.min(w, h)) / 390;
+            assert.isTrue(passerbyDiameter(w, h) <= cap + 1e-9, `${w}x${h} 超過 48px`);
+        }
+    });
+
+    suite.test('數量：同畫面最多 8 位，且 8 種職業各一', () => {
+        assert.equals(8, CIVILIAN_STREET.maxVisible);
+        assert.equals(8, passerbyCrowdCap(20));
+        assert.equals(8, passerbyCrowdCap(8));
+        assert.equals(5, passerbyCrowdCap(5.9));
+        assert.equals(0, passerbyCrowdCap(-3));
+        assert.equals(0, passerbyCrowdCap(Number.NaN));
+    });
+
+    suite.test('落點：沒有避讓框時站在原位', () => {
+        const band = { x: -500, y: 0, w: 1000, h: 200 };
+        assert.equals(120, passerbySeatX(120, 40, 30, band, []));
+    });
+
+    suite.test('落點：與武將、店名不重疊，且留在地面帶內', () => {
+        const band = { x: -500, y: 0, w: 1000, h: 200 };
+        const d = 40;
+        const footY = 30;
+        const avoid: TalkRect[] = [
+            { x: 80, y: 20, w: 60, h: 90 },   // 武將
+            { x: 150, y: 20, w: 80, h: 30 },  // 店名
+        ];
+        const x = passerbySeatX(110, d, footY, band, avoid);
+        const me: TalkRect = { x: x - d / 2, y: footY, w: d, h: d };
+        for (const r of avoid) assert.isFalse(rectsOverlap(me, r), `落點 x=${x} 壓到避讓框`);
+        assert.isTrue(x - d / 2 >= band.x && x + d / 2 <= band.x + band.w, `x=${x} 走出地面帶`);
+    });
+
+    suite.test('落點：8 位路人依序落點，彼此不重疊（同一排）', () => {
+        const band = { x: -500, y: 0, w: 1000, h: 200 };
+        const d = 40;
+        const avoid: TalkRect[] = [{ x: -40, y: 20, w: 80, h: 90 }];
+        const placed: TalkRect[] = [];
+        for (let i = 0; i < 8; i++) {
+            const home = -400 + i * 100;
+            const x = passerbySeatX(home, d, 30, band, [...avoid, ...placed]);
+            const r: TalkRect = { x: x - d / 2, y: 30, w: d, h: d };
+            for (const p of placed) assert.isFalse(rectsOverlap(r, p), `第 ${i} 位與前一位重疊`);
+            placed.push(r);
+        }
+    });
+
+    return suite;
+}
+
+// 獨立執行入口：印出每案結果，全部通過 exit 0
+if (require.main === module) {
+    createCivilianPasserbyLayoutSuite()
+        .run()
+        .then((results) => {
+            let failed = 0;
+            for (const r of results) {
+                const mark = r.passed ? 'PASS' : 'FAIL';
+                console.log(`[${mark}] ${r.caseName}${r.passed ? '' : ' -> ' + r.error}`);
+                if (!r.passed) failed++;
+            }
+            console.log(`\n${results.length - failed}/${results.length} passed`);
+            process.exit(failed === 0 ? 0 : 1);
+        });
+}

@@ -10,13 +10,18 @@
  */
 import { Color, Layers, Node, resources, SpriteFrame, Texture2D } from 'cc';
 import { CivilianNpcView } from './CivilianNpcView';
-import { passerbyHome01 } from './PasserbyTalkModel';
+import { passerbyHome01, rectsOverlap } from './PasserbyTalkModel';
 import type { TalkRect } from './PasserbyTalkModel';
+import { bigHeadSize } from '../life/LifeStreetStyle';
 import type { MiniStageActor } from '../life/cocos/LifeMiniPlayer';
 
 /** 路人層參數（provisional） */
 export const CIVILIAN_STREET = {
     count: 6,
+    /** 同一畫面最多顯示幾位路人（8 種職業各一；多了會壓住武將與店名） */
+    maxVisible: 8,
+    /** 路人大頭不得大於武將大頭：上限為武將大頭（bigHeadSize）的這個比例（略小） */
+    underGeneralRel: 0.9,
     /** 步速：每秒走地面帶寬度的比例 */
     speedRel: 0.035,
     /** 路人中心離地面底緣的高度占直徑的倍數 */
@@ -27,9 +32,33 @@ export const CIVILIAN_STREET = {
     laneRel: 0.55,
 } as const;
 
-/** 路人頭像直徑：48 CSS px（畫面短邊 / 390） */
+/** 路人頭像直徑：48 CSS px（畫面短邊 / 390），且不大於武將大頭（直拿、橫拿皆然） */
 export function passerbyDiameter(viewW: number, viewH: number): number {
-    return (48 * Math.max(1, Math.min(viewW, viewH))) / 390;
+    const byCss = (48 * Math.max(1, Math.min(viewW, viewH))) / 390;
+    return Math.min(byCss, CIVILIAN_STREET.underGeneralRel * bigHeadSize(viewH));
+}
+
+/** 同畫面路人上限（純函式）：目標人數取整、不為負、不超過 maxVisible */
+export function passerbyCrowdCap(target: number): number {
+    if (!Number.isFinite(target)) return 0;
+    return Math.max(0, Math.min(CIVILIAN_STREET.maxVisible, Math.floor(target)));
+}
+
+/**
+ * 路人落點（純函式）：從 homeX 起，若與任一避讓框（武將、店名等）重疊，就往左右找最近的不重疊位置。
+ * 找不到就回 homeX（不硬擠到帶外）。x 永遠落在 band 內。
+ */
+export function passerbySeatX(homeX: number, d: number, footY: number, band: CivilianBand, avoid: readonly TalkRect[]): number {
+    const freeAt = (x: number): boolean => !avoid.some((r) => rectsOverlap({ x: x - d / 2, y: footY, w: d, h: d }, r));
+    const inBand = (x: number): boolean => x - d / 2 >= band.x && x + d / 2 <= band.x + band.w;
+    if (freeAt(homeX) || avoid.length === 0) return homeX;
+    for (let k = 1; k <= 40; k++) {
+        const right = homeX + k * d * 0.5;
+        const left = homeX - k * d * 0.5;
+        if (inBand(right) && freeAt(right)) return right;
+        if (inBand(left) && freeAt(left)) return left;
+    }
+    return homeX;
 }
 
 export interface CivilianBand {
@@ -96,6 +125,8 @@ export class CivilianStreetLayer {
     private band: CivilianBand = { x: 0, y: 0, w: 0, h: 0 };
     private footY = 0;
     private laneStep = 0;
+    /** 落點要避開的框（武將、店名等；與 band 同一座標） */
+    private avoid: TalkRect[] = [];
 
     private constructor(
         private readonly node: Node,
@@ -135,16 +166,17 @@ export class CivilianStreetLayer {
      * 依地面矩形重新排站位（視窗尺寸變動時呼叫；直徑維持 create 時的值）。
      * inside＝band 是腳能站的帶，三排都排在帶內（長街用）。
      */
-    public place(band: CivilianBand, inside = false, diameter = this.diameter): void {
+    public place(band: CivilianBand, inside = false, diameter = this.diameter, avoid: TalkRect[] = []): void {
         this.resize(diameter);
         this.band = band;
+        this.avoid = avoid;
         this.footY = inside ? band.y : band.y + this.diameter * CIVILIAN_STREET.footRel;
         this.laneStep = inside ? band.h / 2 : this.diameter * CIVILIAN_STREET.laneRel;
         for (const w of this.walkers) this.seat(w);
     }
 
     private seat(w: Walker): void {
-        w.x = this.band.x + this.band.w * w.home;
+        w.x = passerbySeatX(this.band.x + this.band.w * w.home, this.diameter, this.footOf(w), this.band, this.avoid);
         w.view.root.setPosition(w.x, this.footOf(w) + this.diameter / 2, 0);
     }
 
@@ -210,7 +242,7 @@ export class CivilianStreetLayer {
 
     /** 依時段人潮設定路人數（只算有圖的）：不足就補建，多的隱藏（節點重用，不銷毀）；回傳輪到的人數 */
     public setCrowd(target: number): number {
-        const want = Math.max(0, Math.floor(target));
+        const want = passerbyCrowdCap(target);
         let n = 0;
         // 有些位置沒有圖，往後多補幾位；上限避免全都沒圖時一直補
         for (let i = 0; i < this.walkers.length || (n < want && i < want * 3 + 6); i++) {
