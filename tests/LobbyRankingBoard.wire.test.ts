@@ -189,13 +189,12 @@ export function createLobbyRankingBoardControllerSuite(): TestSuite {
         }
     });
 
-    suite.test('大廳入口鈕：落在許願祭壇下方、底欄左邊，不壓任何一塊（v55 壓到祭壇第一格）', () => {
+    suite.test('大廳入口鈕：落在底欄左邊，不壓底欄', () => {
         const nodes: Record<string, any> = {};
         const walk = (n: any): void => { if (n._ucufId) nodes[n._ucufId] = n; (n.children ?? []).forEach(walk); };
         walk(readJson('assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json').root);
-        const altar = nodes['lobby-hall-screen.altar']; const dock = nodes['lobby-hall-screen.dock'];
+        const dock = nodes['lobby-hall-screen.dock'];
         const L = LOBBY_RANKING_ENTRY_LAYOUT;
-        assert.isTrue(L.marginBottom + L.height <= 1080 - altar.widget.top - altar.height, '壓到祭壇');
         assert.isTrue(L.marginLeft + L.width <= dock.widget.left, '壓到底欄');
     });
 

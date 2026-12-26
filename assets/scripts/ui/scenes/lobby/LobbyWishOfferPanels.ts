@@ -28,7 +28,6 @@ export interface LobbyWishOfferContext {
     canRetainFlowHosts(): boolean;
     closeJournalHubChild(child: UIScreenPreviewHost | null): void;
     hideHallBubble(): void;
-    refreshLobbyHallAltar(): void;
     isReady(): boolean;
     /** 別的視窗（俘虜處置、必要通知…）開著時紅顏來信先讓路（第 12 版修錯 7） */
     isOtherPanelOpen(): boolean;
@@ -101,7 +100,6 @@ export class LobbyWishOfferPanels {
             return;
         }
         applyFlowView(binder, this._wishAltar.getFlowView());
-        this.ctx.refreshLobbyHallAltar();
     }
 
     /** 戰後靜默閘：有紅顏來信就收進信箱（同一季只一則，點「去看看」才拆信） */

@@ -30,6 +30,8 @@ export class LobbyMoreButton {
 
     public mount(): void {
         if (this._root?.isValid) return;
+        // 大廳畫面跨場景保留：舊場景留下的同名鈕先摘掉，不疊兩顆
+        for (const stale of this._parent.children.filter((c) => c.name === MORE_BUTTON_NAME)) { stale.removeFromParent(); stale.destroy(); }
         const root = newUiNode(MORE_BUTTON_NAME, this._parent);
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
         root.getComponent(UITransform)!.setContentSize(W, H);

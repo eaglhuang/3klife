@@ -6,8 +6,6 @@
  * 橫屏收合時，頂列「幕府大廳」牌與資源列之間放得下就把收合條放在那裡（todayThreeDock）。
  * 可按的列高至少 44 css px、字至少 16 css px。座標為設計單位，left／top 從畫布左上角量起。
  */
-import themeData from '../../../resources/data/hall-map/hall-theme.json';
-import { landscapeSideMargin, resolveHallLandscapeChrome, resolveHallLandscapeText, type HallLandscapeChromeConfig } from '../../core/systems/HallLandscapeChrome';
 import { year1CardFit } from './Year1CardFit';
 
 export interface TodayThreeFitInput {
@@ -42,16 +40,18 @@ export interface TodayThreeFit {
 
 const MIN_TAP_CSS = 44;
 const MIN_FONT_CSS = 16;
-/** 橫屏展開時卡寬下限（任務牆之間更窄時，展開的卡可蓋到牆上，點卡外就收） */
+/** 橫屏展開時卡寬下限 */
 const MIN_OPEN_LANDSCAPE_CSS = 220;
 /** 頂列收合條的寬度下限與上限、與兩側的間距 */
 const DOCK_MIN_CSS = 130;
 const DOCK_MAX_CSS = 220;
 const DOCK_GAP_CSS = 3;
 const ROW_GAP_CSS = 4;
-/** 版面檔的原值：任務牆寬與左右邊距、首年目標牌上緣與高 */
-const WALL_WIDTH = 400;
-const WALL_MARGIN = 24;
+/** 橫屏左右各留給小圖示鈕的寬度 */
+const LANDSCAPE_SIDE = 180;
+/** 橫屏右下（季報信箱、出去逛逛）要讓開的寬度 */
+const LANDSCAPE_RIGHT_ZONE = 790;
+/** 版面檔的原值：首年目標牌上緣與高 */
 const YEAR1_TOP = 130;
 const YEAR1_HEIGHT = 92;
 const YEAR1_PORTRAIT_BOTTOM = 254 + 122;
@@ -127,14 +127,11 @@ export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
         left = input.canvasWidth - PORTRAIT_RIGHT - width;
         top = YEAR1_PORTRAIT_BOTTOM + 24 + (input.safeTop ?? 0);
     } else {
-        const cfg = (themeData as unknown as { landscape: { chrome: HallLandscapeChromeConfig } }).landscape.chrome;
-        const wallWidth = resolveHallLandscapeText(cfg, scale).find((s) => s.name === 'LobbyHallScreen_section_1')?.width ?? WALL_WIDTH;
-        const wallRight = landscapeSideMargin(WALL_MARGIN, resolveHallLandscapeChrome(cfg, scale)) + wallWidth;
-        const gap = input.canvasWidth - wallRight * 2;
-        width = Math.max(Math.min(gap - 4, Math.max(360, Math.ceil(150 / scale))), Math.ceil(MIN_OPEN_LANDSCAPE_CSS / scale));
+        // 置中，寬度隨畫面縮放；不超過畫布左右各留一條
+        width = Math.min(input.canvasWidth - 2 * LANDSCAPE_SIDE, Math.max(360, Math.ceil(150 / scale), Math.ceil(MIN_OPEN_LANDSCAPE_CSS / scale)));
         padding = 6;
-        // 比任務牆之間寬時往左長（靠右牆邊），右下的季報信箱才不會被蓋到
-        left = width > gap - 4 ? (input.canvasWidth + gap) / 2 - 2 - width : (input.canvasWidth - width) / 2;
+        // 置中；窄畫面往左讓開右下的信箱
+        left = Math.max(LANDSCAPE_SIDE, Math.min((input.canvasWidth - width) / 2, input.canvasWidth - width - LANDSCAPE_RIGHT_ZONE));
         const year1 = year1CardFit(null, scale);
         top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
     }

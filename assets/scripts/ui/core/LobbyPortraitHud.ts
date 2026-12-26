@@ -6,6 +6,7 @@
  *  3. 底欄「任務」件數紅點
  * 節點全部重用（有就更新、沒有才建），不每次重建，省手機記憶體。
  */
+import { peekOrientation } from './OrientationManager';
 import { Color, Graphics, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
 import { findUcufNode } from './UcufNodeLookup';
@@ -88,13 +89,11 @@ const zhOr = (t: (k: string) => string, key: string, zh: string): string => {
     return !v || v === key ? zh : v;
 };
 
-/** 左側直排兩顆小圖示鈕；放在頂列下方、資源列之下 */
+/** 左側直排兩顆小圖示鈕（許願、勢力圖）；放在頂列下方、資源列之下 */
 export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDeps): Node | null {
-    // 設計稿的天下地圖縮圖與祭壇面板直式不放，換成這兩顆小鈕
-    for (const id of ['lobby-hall-screen.sandbox-group', 'lobby-hall-screen.altar']) {
-        const n = findUcufNode(screenRoot, id);
-        if (n) n.active = false;
-    }
+    // 設計稿的天下地圖縮圖直式不放，用「圖」鈕開
+    const sandbox = peekOrientation() === 'portrait' ? findUcufNode(screenRoot, 'lobby-hall-screen.sandbox-group') : null;
+    if (sandbox) sandbox.active = false;
     const existing = screenRoot.getChildByName(ICON_COLUMN);
     if (existing) { existing.destroy(); }
     const col = newUiNode(ICON_COLUMN, screenRoot);

@@ -2,7 +2,7 @@
 /**
  * LobbyHallScreenBinder — 把 lobby-hall-screen 的 runtime 行為接到已建好的畫面上。
  *
- * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與場景面板（任務牆、祭壇、世家，UI-2-0152），點擊轉成注入的動作
+ * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與場景面板（世家，UI-2-0152），點擊轉成注入的動作
  *   （畫面轉出的是 panel，不是 Button，所以直接聽 TOUCH_END）。
  * - 依季節序號與當地小時解析主題（HallTheme），交給 LobbyHallThemeApplier／LobbyHallThemeNodeView 套到節點。
  * - 在畫面根節點下加一層季節粒子（HallSeasonFxLayer），換季時重撒。
@@ -26,11 +26,8 @@ import { cssPerDesignUnit } from './ShortLandscapeText';
 import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
 import type { HallSeason, HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageCast } from '../../core/systems/HallStageDirector';
-import { LOBBY_HALL_WALL_PIN_TEXT, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
-import type { LobbyHallAltarView } from './LobbyHallAltarView';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
-import { HallActiveMissionStrip } from '../components/HallActiveMissionStrip';
 import type { PinnedMissionView } from '../../core/mission/MissionReactionCards';
 import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
 import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
@@ -68,8 +65,6 @@ const DOCK_ROW_PAD = 8;
 /** 底部導覽距畫面底（版面 lobby-hall-screen.dock 的 widget.bottom） */
 const DOCK_BOTTOM = 24;
 
-/** 任務牆牆頭計數字樣的最小寬度（容得下「未接取 4・進行中 2 件」） */
-const WALL_COUNT_MIN_WIDTH = 170;
 /** 勢力圖演出的跳過列：設計座標，頂端距離與寬高待整合建置截圖確認 */
 const MAP_SKIP_BAR_TOP = 150;
 const MAP_SKIP_BAR_WIDTH = 340;
@@ -77,30 +72,14 @@ const MAP_SKIP_BAR_HEIGHT = 48;
 const MAP_SKIP_BTN_WIDTH = 150;
 const MAP_SKIP_BTN_GAP = 20;
 
-/** 直屏牆面最多顯示的任務卡數 */
-const WALL_PORTRAIT_MAX_ROWS = 3;
-/** 橫屏牆面最多顯示的任務卡數：第 4 張會被底部「展開軍務牆／內政牆」鈕蓋住第二行，其餘走展開 */
-const WALL_LANDSCAPE_MAX_ROWS = 3;
-
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
 export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
 
 /** 場景面板：設計稿 data-ucuf-id 的後綴 */
-export type LobbyHallPanelId = 'wall-left' | 'wall-right' | 'altar' | 'clan';
+export type LobbyHallPanelId = 'clan';
 
-export const LOBBY_HALL_PANEL_IDS: readonly LobbyHallPanelId[] = ['wall-left', 'wall-right', 'altar', 'clan'];
-
-/** 左右任務牆 */
-export type LobbyHallWallId = 'wall-left' | 'wall-right';
-export const LOBBY_HALL_WALL_IDS: readonly LobbyHallWallId[] = ['wall-left', 'wall-right'];
-
-/** 牆面節點結構（設計稿順序）：牆頭、任務列…、頁尾（「展開軍務牆」）；牆頭與頁尾不算任務列 */
-export function splitWallNodes(wall: Node): { head: Node | null; rows: Node[]; footer: Node | null } {
-    const [head, ...rest] = wall.children;
-    if (!head || rest.length === 0) return { head: head ?? null, rows: [], footer: null };
-    return { head, rows: rest.slice(0, rest.length - 1), footer: rest[rest.length - 1] };
-}
+export const LOBBY_HALL_PANEL_IDS: readonly LobbyHallPanelId[] = ['clan'];
 
 /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
 export const STAGE_TICK_SEC = 5;
@@ -141,12 +120,8 @@ export interface LobbyHallScreenDeps {
     readonly onDock: (id: LobbyHallDockId) => void;
     /** 場景面板點擊；未提供時面板不接點擊 */
     readonly onPanel?: (id: LobbyHallPanelId) => void;
-    /** 點牆上第 rowIndex 張任務卡（與 setWall 的列順序一致）；未提供時只有整面牆可點（PROG-2-9123） */
-    readonly onWallRow?: (wall: LobbyHallWallId, rowIndex: number) => void;
-    /** 點牆底的「展開軍務牆／內政牆」 */
-    readonly onWallExpand?: (wall: LobbyHallWallId) => void;
-    /** 點牆下緣置頂的進行中任務晶片（PROG-2-9966）：開該任務詳情 */
-    readonly onWallActive?: (missionId: string) => void;
+    /** 點進行中任務條裡的一件（PROG-2-9966）：開該任務詳情 */
+    readonly onRunningMission?: (missionId: string) => void;
     /** 人群設定；設定檔沒載到時為 null，不建人群層 */
     readonly stage?: LobbyHallStageDepsInput | null;
     /** 勢力圖三態版面；沒載到時為 null，不掛地圖播放 */
@@ -187,9 +162,6 @@ function setText(node: Node | null | undefined, text: string): void {
     }
     label.string = text;
 }
-
-/** 任務資料還沒就緒時牆頭計數處顯示的字樣 */
-export const HALL_WALL_LOADING_TEXT = '整理軍情中…';
 
 /** 綁定器自建、緊接在沙盤後面的圖層節點名稱 */
 const LAYER_NAMES: readonly string[] = ['HallStageCrowd', 'HallSeasonFx'];
@@ -246,7 +218,6 @@ export class LobbyHallScreenBinder {
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
-        this._bindWallTargets();
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
@@ -262,8 +233,6 @@ export class LobbyHallScreenBinder {
         if (WorldMapEntry.demoFlagged()) setTimeout(() => this._worldMap.runDemoIfFlagged(), 1500);
         // QA 掛鉤（?qaWorldMap=1，僅預覽模式）：進大廳後自動開天下大地圖
         if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
-        // 設計稿牆上寫死的範例任務不可被玩家看到或點到：真任務資料到之前先收成載入狀態（PROG-2-9130）
-        this.setWallsLoading();
         this._bindBubbleChoices();
         if (_deps.mapLayout) this._map = this._createMapPlayer(_deps.mapLayout);
         if (this._map && _deps.mapSkipLabels) this._createMapSkipBar(this._map, _deps.mapSkipLabels);
@@ -310,7 +279,7 @@ export class LobbyHallScreenBinder {
     }
 
     /** 橫屏版面：左右兩側的版面名稱（用節點名找；這些節點的左右邊距要不小於安全區） */
-    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_section_1', 'LobbyHallScreen_section_2', 'LobbyHallScreen_div_61', 'LobbyHallScreen_div_67', 'LobbyHallScreen_div_16'];
+    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_div_67', 'LobbyHallScreen_div_16'];
     /** 節點名 → 版面原始左右邊距（避免重複套用時越加越大） */
     private readonly _sideBase = new Map<string, { left: number; right: number }>();
     private readonly _fontBase = new Map<Node, number>();
@@ -500,7 +469,7 @@ export class LobbyHallScreenBinder {
 
     /** 直屏：左側直排小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
     mountPortraitIcons(deps: Omit<PortraitHudIconDeps, 'onMap'>): void {
-        placePortraitHallTime(this._screenRoot);
+        if (peekOrientation() === 'portrait') placePortraitHallTime(this._screenRoot);
         mountPortraitHudIcons(this._screenRoot, { ...deps, onMap: () => this._worldMap.open() });
         dressLobbyHall(this._screenRoot);
     }
@@ -545,114 +514,17 @@ export class LobbyHallScreenBinder {
         unbindAvatarTalk(sprite?.node);
     }
 
-    /**
-     * 祭壇面板套字（UI-2-0154）。依設計稿節點順序：第 1 個子節點是面板頭（巡次、下一巡），
-     * 第 2 個是插槽列，每格依序為品名與狀態。
-     */
-    setAltar(view: LobbyHallAltarView): void {
-        const altar = findUcufNode(this._screenRoot, 'lobby-hall-screen.altar');
-        const [head, slotRow] = altar?.children ?? [];
-        if (!head || !slotRow) return;
-        setText(head.children[0], view.headText);
-        setText(head.children[1], view.nextRoundText);
-        slotRow.children.forEach((slotNode, i) => {
-            const slot = view.slots[i];
-            slotNode.active = !!slot;
-            if (!slot) return;
-            setText(slotNode.children[0], slot.title);
-            setText(slotNode.children[1], slot.status);
-        });
-    }
-
-    /**
-     * 任務牆套字（UI-2-0153）。依設計稿節點順序：第 1 個子節點是牆頭（標題、計數），
-     * 接著是任務列（標題、獎勵、難度徽章、可選的置頂標記），最後是頁尾；多的列隱藏。
-     */
-    setWall(id: 'wall-left' | 'wall-right', view: LobbyHallWallView): void {
-        const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
-        if (!wall || wall.children.length < 2) return;
-        const { head, rows: rowNodes } = splitWallNodes(wall);
-        if (!head) return;
-        setText(head.children[1], view.countText);
-        // 設計稿的計數框只有 33 寬，「未接取 N・進行中 M 件」會被縮成約 9px：放寬到牆頭放得下的寬度，
-        // 字級改用卡片副標的字級（牆頭總寬 360，標題 173，計數框不能再寬，否則牆頭會被撐出面板）
-        const countNode = head.children[1];
-        const countTransform = countNode?.getComponent(UITransform);
-        const countLabel = countNode?.getComponent(Label);
-        if (countTransform && countLabel && countTransform.width < WALL_COUNT_MIN_WIDTH) {
-            const metaLabel = rowNodes[0]?.children[1]?.getComponent(Label);
-            if (metaLabel) {
-                countLabel.fontSize = metaLabel.fontSize;
-                countLabel.lineHeight = metaLabel.lineHeight;
-            }
-            // 計數框沒有 Layout 排版，加寬會以中心向兩側長：把右緣釘回原位，只往左長，才不會凸出牆面板
-            const grow = WALL_COUNT_MIN_WIDTH - countTransform.width;
-            countTransform.width = WALL_COUNT_MIN_WIDTH;
-            const pos = countNode.position;
-            countNode.setPosition(pos.x - grow * (1 - countTransform.anchorX), pos.y, pos.z);
-            countLabel.horizontalAlign = Label.HorizontalAlign.RIGHT;
-            countLabel.overflow = Label.Overflow.SHRINK;
-            head.getComponent(Layout)?.updateLayout();
-        }
-        // 直屏一面牆只放 3 張卡，橫屏也是 3 張（第 4 張被頁尾鈕蓋住），其餘走「展開」頁尾
-        const maxRows = peekOrientation() === 'portrait' ? WALL_PORTRAIT_MAX_ROWS : WALL_LANDSCAPE_MAX_ROWS;
-        rowNodes.forEach((rowNode, i) => {
-            const row = i < maxRows ? view.rows[i] : undefined;
-            rowNode.active = !!row;
-            if (!row) return;
-            const pin = rowNode.children[3] ?? null;
-            setText(rowNode.children[0], row.title);
-            // 沒有置頂標記節點的列，把已接取併進獎勵那行
-            setText(rowNode.children[1], row.pinned && !pin ? `${row.meta}（已接取）` : row.meta);
-            setText(rowNode.children[2], row.difficulty);
-            if (pin) {
-                pin.active = row.pinned;
-                if (row.pinned) setText(pin, LOBBY_HALL_WALL_PIN_TEXT);
-            }
-        });
-    }
-
-    private readonly _strips = new Map<LobbyHallWallId, HallActiveMissionStrip>();
-    /** 直拿牆面藏著，兩面牆的進行中任務合成一條可點開的小條（使用者實機回報 1226） */
     private _runningBar: UiRunningBar | null = null;
-    private readonly _pinned = new Map<LobbyHallWallId, PinnedMissionView>();
 
-    /** 牆下緣置頂進行中任務（小頭像＋剩餘季數，最多 3 個，其餘「+N」；PROG-2-9966） */
-    setActiveMissions(id: LobbyHallWallId, view: PinnedMissionView): void {
-        this._pinned.set(id, view);
-        if (peekOrientation() === 'portrait') {
-            for (const strip of this._strips.values()) strip.node.active = false;
-            this._runningBar ??= new UiRunningBar(this._screenRoot, (missionId) => this._deps.onWallActive?.(missionId));
-            const all = Array.from(this._pinned.values()).flatMap((v) => v.items);
-            const more = Array.from(this._pinned.values()).reduce((n, v) => n + v.more, 0);
-            this._runningBar.set(all.map((item) => ({ id: item.missionId, name: item.generalName, seasonsLeft: item.seasonsLeft })), more);
-            return;
-        }
-        this._runningBar?.set([]);
-        let strip = this._strips.get(id);
-        if (!strip) {
-            const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
-            if (!wall) return;
-            strip = new HallActiveMissionStrip(wall, (missionId) => this._deps.onWallActive?.(missionId));
-            this._strips.set(id, strip);
-        }
-        strip.set(view);
+    /** 進行中任務合成一條可點開的小條（直橫同一套） */
+    setActiveMissions(view: PinnedMissionView): void {
+        this._runningBar ??= new UiRunningBar(this._screenRoot, (missionId) => this._deps.onRunningMission?.(missionId));
+        this._runningBar.set(view.items.map((item) => ({ id: item.missionId, name: item.generalName, seasonsLeft: item.seasonsLeft })), view.more);
     }
 
-    /** 某任務在牆上置頂的晶片節點（派出泡泡定位用）；沒有回 null */
+    /** 某任務在進行中任務條的節點（派出泡泡定位用）；沒有回 null */
     activeChipOf(missionId: string): Node | null {
-        const inBar = this._runningBar?.nodeOf(missionId);
-        if (inBar) return inBar;
-        for (const strip of this._strips.values()) {
-            const node = strip.chipNodeOf(missionId);
-            if (node) return node;
-        }
-        return null;
-    }
-
-    /** 任務資料就緒前的牆面：隱藏所有任務列（含設計稿的範例列），計數處顯示載入字樣 */
-    setWallsLoading(): void {
-        for (const id of ['wall-left', 'wall-right'] as const) this.setWall(id, { countText: HALL_WALL_LOADING_TEXT, rows: [] });
+        return this._runningBar?.nodeOf(missionId) ?? null;
     }
 
     /** 派遣任務後呼叫：高難任務讓在場武將集體反應（大廳 §E-5，PROG-2-1740）；其他難度或沒有人群時不動 */
@@ -1049,26 +921,6 @@ export class LobbyHallScreenBinder {
      * 牆面任務卡與頁尾各自接點擊：卡片開對應任務，頁尾開整面牆。
      * 整面牆本身也有點擊（開牆），子節點要擋掉冒泡，不然點卡片會同時觸發兩次。
      */
-    private _bindWallTargets(): void {
-        const { onWallRow, onWallExpand } = this._deps;
-        if (!onWallRow && !onWallExpand) return;
-        for (const id of LOBBY_HALL_WALL_IDS) {
-            const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
-            if (!wall) continue;
-            const { rows, footer } = splitWallNodes(wall);
-            const bindChild = (node: Node, handler: () => void): void => {
-                node.off(Node.EventType.TOUCH_END);
-                const sfxHandler = withTapSfx(handler);
-                node.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
-                    if (event) event.propagationStopped = true;
-                    sfxHandler(event);
-                });
-            };
-            if (onWallRow) rows.forEach((rowNode, index) => bindChild(rowNode, () => onWallRow(id, index)));
-            if (onWallExpand && footer) bindChild(footer, () => onWallExpand(id));
-        }
-    }
-
     private _bindNameplate(): void {
         const onNameplate = this._deps.onNameplate;
         const box = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_5');
