@@ -144,13 +144,13 @@ async function run() {
             await waitFor(/第 \d+ 回合/, 90);
             await record('battle-start', {});
             await sleep(20000); // 進場演出中按「自動」不會生效
-            await tap('battle-auto', /^自動$/);
+            await tap('battle-auto', /^(自動|代打)$/);
             for (let i = 0; i < 2; i += 1) {
                 let moved = false;
                 for (let j = 0; j < 45 && !moved; j += 1) { await sleep(1000); moved = !(await find(/^第 1 回合$/)); }
                 if (moved) break;
                 result.stuck.push({ step: 'battle-auto', tapped: '自動', file: result.steps.at(-1).file, note: '45 秒後仍在第 1 回合' });
-                await tap('battle-auto-again', /^自動$/);
+                await tap('battle-auto-again', /^(自動|代打)$/);
             }
             await waitFor(/^(返回首頁|再來一場|重新挑戰)$/, 420);
             await record('battle-result', { victory: !!(await find(/^再打一場|勝利/)) });
@@ -199,7 +199,7 @@ async function run() {
         if (!talked) throw new Error(`大街上點不到可以閒聊的人（試了 ${names.map((n) => n.text).join('、')}）`);
         await tap('chat', /^閒聊$/);
         await record('chat-after', { bond: (await find(/^交情/))?.text ?? null });
-        await tap('chat-leave', /^離開$/);
+        await tap('chat-leave', /^(離開|返回)$/); // v61 起改叫「返回」
         const streetDate = (await find(/^第 \d+ 年 [春夏秋冬] 季/))?.text ?? null;
         result.streetDate = streetDate;
         await tap('street-back', /^‹ 回大廳$/);
