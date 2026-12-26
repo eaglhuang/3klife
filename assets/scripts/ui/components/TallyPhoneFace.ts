@@ -5,10 +5,11 @@
  * 原卡面的字縮到手機上只剩 6～8 px，所以手機上把那些字收起來，另外畫一層大字；
  * 框圖與卡圖沿用（框色仍表示品階），星數與共鳴改由長按快覽看。
  */
-import { Color, Graphics, Label, Node, UITransform, Vec3 } from 'cc';
+import { Color, Graphics, Label, Node, UITransform, Vec3, Sprite } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
+import { loadTallyThemeFrame } from './TallyCardPainter';
 
 export interface TallyPhoneFaceData {
     unitType: string;
@@ -72,6 +73,22 @@ function put(label: Label, text: string, px: number, u: number, x: number, y: nu
 }
 
 /** u＝每個手機 px 的設計單位；卡片尺寸以節點內容尺寸為準 */
+/** 左上菱形印璽（鑄金印璽框的一部分）：墊在兵種徽章後面，跟品階框同色 */
+export async function setTallyPhoneSeal(card: Node, path: string): Promise<void> {
+    const frame = await loadTallyThemeFrame(path);
+    const face = card.isValid ? card.getChildByName(FACE) : null;
+    const icon = face?.getChildByName('Icon');
+    if (!frame || !face || !icon) return;
+    const seal = childOf(face, 'Seal');
+    seal.setSiblingIndex(Math.max(0, icon.getSiblingIndex() - 1));
+    const sprite = seal.getComponent(Sprite) ?? seal.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    sprite.spriteFrame = frame;
+    const side = ICON_BASE * icon.scale.x * 1.75;
+    seal.getComponent(UITransform)!.setContentSize(side, side);
+    seal.setPosition(icon.position);
+}
+
 export function applyTallyPhoneFace(card: Node, u: number, data: TallyPhoneFaceData): void {
     const size = card.getComponent(UITransform);
     if (!size) return;

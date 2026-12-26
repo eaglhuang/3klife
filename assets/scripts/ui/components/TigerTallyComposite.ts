@@ -22,7 +22,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame, type BattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { phoneTallyRects } from '../../core/systems/BattlePhoneLayout';
 import { applyTallyGlow, applyTallySliced, fitTallyFrame, loadTallyCardTheme, loadTallyThemeFrame, toTallyColor as toColor } from './TallyCardPainter';
-import { applyTallyPhoneFace, clearTallyPhoneFace } from './TallyPhoneFace';
+import { applyTallyPhoneFace, clearTallyPhoneFace, setTallyPhoneSeal } from './TallyPhoneFace';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UI_EVENTS } from '../core/UIEvents';
@@ -321,6 +321,11 @@ export class TigerTallyComposite extends CompositePanel {
             food: status ? { need: status.food.need, gap: status.food.gap } : null,
             badge: tallyShortBadgeOf(status, tallyText)?.text ?? null,
             blocked: !!data.isDisabled || !!data.deployLock || (status !== null && status.kind !== 'ok'),
+        });
+        const face = buildTallyCardFaceB({ ...localizeTallyCard(data, battleTr), pendingEffect: isTallyCardPendingEffect(data) }, tallyText);
+        void loadTallyCardTheme().then((theme) => {
+            const frame = theme?.frameTiers[tallyFrameTierOfCard(theme, face)].frame;
+            if (frame) void setTallyPhoneSeal(cardNode, frame.replace('tally_frame_', 'tally_seal_'));
         });
     }
 
