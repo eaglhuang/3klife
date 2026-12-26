@@ -1680,13 +1680,13 @@ export class LobbyScene extends Component {
     private _destinyRollPrompt = '';
     private _destinyRollPrompts = 0;
 
-    /** 抽宿命池太久：沿用讀檔逾時的重試視窗字；重試過仍逾時多給「重新整理」（存檔佇列卡死時只有重載丟得掉） */
+    /** 抽宿命池太久：提示連線慢、可再等；等過一次仍逾時多給「重新整理」（存檔佇列卡死時只有重載丟得掉） */
     private _askDestinyRollRetry(retried: boolean): Promise<void> {
         // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
         const key = `lobby.destiny-roll-retry.${++this._destinyRollPrompts}`;
         this._destinyRollPrompt = confirmModalNodeName(key);
         return new Promise<void>((resolve) => {
-            const retry = { label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve() };
+            const retry = { label: this._saveLoadText('ui.destiny_roll_slow.wait', '再等等'), primary: true, onClick: () => resolve() };
             const reload = {
                 label: this._saveLoadText('ui.save_paused.reload', '重新整理'),
                 onClick: () => {
@@ -1697,8 +1697,8 @@ export class LobbyScene extends Component {
             showConfirmModal(this.node, {
                 touch: true,
                 key,
-                title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
-                body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
+                title: this._saveLoadText('ui.destiny_roll_slow.title', '連線較慢'),
+                body: this._saveLoadText('ui.destiny_roll_slow.body', '連線有點慢，正在等結果…'),
                 buttons: retried ? [reload, retry] : [retry],
             });
         });
