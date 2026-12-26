@@ -1,0 +1,589 @@
+diff --git a/assets/scripts/core/reward/RewardScreenLogic.ts b/assets/scripts/core/reward/RewardScreenLogic.ts
+index 136d8cb5c..e88b00064 100644
+--- a/assets/scripts/core/reward/RewardScreenLogic.ts
++++ b/assets/scripts/core/reward/RewardScreenLogic.ts
+@@ -51,12 +51,22 @@ export interface RewardNotice {
+     grade?: RewardGrade;
+     /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
+     subtitle?: string;
++    /** 選填：單一數值版型（重大共鳴）。沒有資源列，只呈現一個跳動的數值 */
++    spotlight?: RewardSpotlight;
+     /** 選填：還沒有插圖的藏品，插圖區改寫這行已翻好的名字（不畫場景） */
+     artName?: string;
+ }
+ 
+ export type RewardGrade = 'great' | 'ok' | 'fail';
+ 
++export interface RewardSpotlight {
++    title: RewardText;
++    line: RewardText;
++    button: RewardText;
++    amount: number;
++    suffix: string;
++}
++
+ const REWARD_GRADE: Readonly<Record<RewardGrade, RewardText>> = {
+     great: { key: 'ui.reward.grade.great', zhTW: '大成功' },
+     ok: { key: 'ui.reward.grade.ok', zhTW: '還行' },
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index cd40bd5f9..8a45b047b 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -117,6 +117,7 @@ import { festivalRewardOfRank } from '../../core/systems/nurture/AcademyFestival
+ import { autumnFestivalEndTurn } from '../../core/systems/nurture/AcademyAutumnFestival';
+ import { academyCourseRoster } from '../../core/systems/nurture/AcademyCourseStation';
+ import type { AcademySessionExtra, SessionOutingResult } from '../coreux/AcademySessionPageModel';
++import type { AcademyResonanceInput } from '../coreux/AcademyResonanceReward';
+ import { ACADEMY_INTERRUPT_OPTION_SLOTS, academyInterruptView, isChoiceInterrupt } from './AcademyInterruptView';
+ import { ACADEMY_EVENT_BUTTONS, ACADEMY_EVENT_HELP_BUTTON_ID } from './AcademyEventView';
+ import { academyOutingResultSessionView } from '../coreux/AcademyOutingResultLayout';
+@@ -320,6 +321,11 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
+     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
++    /** 重大共鳴用共用領獎畫面：回 null＝顯示不了（退回打斷彈窗）；resolve true＝玩家收起，false＝被系統關掉 */
++    resonancePage?: {
++        show(input: AcademyResonanceInput): Promise<boolean> | null;
++        close(): void;
++    };
+     /** 風華祭排名賽頁：第 31 回合按確認時演，看完才發獎；回 null＝顯示不了（保留，之後補演），false＝中途收掉 */
+     festival?: {
+         show(input: AcademyFestivalPageInput): Promise<boolean> | null;
+@@ -403,6 +409,19 @@ export type AcademyNoticeLineKind = 'buy_skill' | 'hall_upgrade' | 'mentor_thank
+ /** 勁敵比分：PROG-2-12700 搬進純規則（AcademyRival），這裡保留轉出口給既有呼叫端 */
+ export { rivalResultOf };
+ 
++/** 共鳴畫面的內容：有亮彩圈的名師用他的加成；否則用本回合課程加成，再沒有就用實際增加量 */
++export function academyResonanceInput(snap: Readonly<AcademyStateSnapshot>, portraitKey?: string): AcademyResonanceInput {
++    const mentor = snap.lastTrainMentorEffect ?? null;
++    const fx = snap.lastTrainFx ?? null;
++    const extra = mentor?.resonance ? mentor.bonusPct - 100 : fx?.bonusPct ?? 0;
++    return {
++        studentArtId: portraitKey?.trim() || snap.childId,
++        mentorId: mentor?.generalId ?? fx?.mentorIds[0] ?? null,
++        amount: extra > 0 ? extra : fx?.gain ?? 0,
++        percent: extra > 0,
++    };
++}
++
+ /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
+ function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
+     const glow = resolveMentorResonanceGlow(next.lastTrainMentorEffect);
+@@ -483,6 +502,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     private _soonPicked: number | null = null;
+     /** 打斷彈窗宿主（沒掛宿主時為 null，改用修業畫面占位框） */
+     private _interruptHost: H | null = null;
++    private _resonanceKey: string | null = null;
++    private _resonanceFailed = false;
+     /** 打斷彈窗中玩家點選、尚未確認的選項（選擇型才會用到） */
+     private _interruptPick: string | null = null;
+     /** PROG-2-12595：季事件彈窗／期中畫面宿主（沒掛就為 null） */
+@@ -697,6 +718,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         this._sessionOpen = false;
+         this._outingResult = null;
+         this._deps.onSessionClosed?.();
++        this._closeResonance();
+         this._resetPrayer();
+         this._line = '';
+         this._ledgerOpen = false;
+@@ -1475,6 +1497,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             if (this._interruptHost) this._interruptHost.node.active = false;
+             return;
+         }
++        if (this._mode === 'interrupt' && snap?.pendingInterrupt === 'RESONANCE' && this._presentResonance(snap)) {
++            if (this._interruptHost) this._interruptHost.node.active = false;
++            return;
++        }
+         const host = this._interruptHost;
+         if (!host) return;
+         // 校內事件的選擇由修業畫面的 A／B 按鈕處理（acGimmickBox），不走彈窗宿主；季事件彈窗現已帶兩個選項（PROG-2-11287），照常顯示
+@@ -1500,6 +1526,40 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         if (this._replace && this._replaceHost?.node.active) this._raiseReplace();
+     }
+ 
++    /** 開共鳴畫面；收起後照原流程送出「見證」。已經開著回 true，開不了回 false */
++    private _presentResonance(snap: Readonly<AcademyStateSnapshot>): boolean {
++        const page = this._deps.resonancePage;
++        if (!page || this._resonanceFailed) return false;
++        const key = `${snap.childId}:${snap.currentTurn}`;
++        if (this._resonanceKey === key) return true;
++        const shown = page.show(academyResonanceInput(snap, this._deps.roster().find((g) => g.id === snap.childId)?.portraitKey));
++        if (!shown) return false;
++        this._resonanceKey = key;
++        void shown.then(async (dismissed) => {
++            if (this._resonanceKey !== key) return;
++            if (dismissed) await this.confirmInterrupt();
++            this._resonanceKey = null;
++            // 送出沒成功：改用原本的打斷彈窗，玩家一定按得到「見證」
++            if (dismissed && this._snapshot()?.pendingInterrupt === 'RESONANCE') {
++                this._resonanceFailed = true;
++                this._refreshInterrupt();
++            }
++        }).catch((error) => {
++            console.error('[AcademyFlow] 共鳴畫面失敗', error);
++            this._resonanceKey = null;
++            this._resonanceFailed = true;
++            this._refreshInterrupt();
++        });
++        return true;
++    }
++
++    private _closeResonance(): void {
++        this._resonanceFailed = false;
++        if (this._resonanceKey === null) return;
++        this._resonanceKey = null;
++        this._deps.resonancePage?.close();
++    }
++
+     /**
+      * 校內事件（點了就結算）與季事件（先點選再確認）的專用畫面：有接 eventPage 且這次打斷是這兩種才接手。
+      * 季事件只在打斷模式出現；校內事件在非結算中都可能出現（同修業畫面的 A／B 鈕）。
+diff --git a/assets/scripts/ui/core/RewardScreen.ts b/assets/scripts/ui/core/RewardScreen.ts
+index 86998b616..b83642f33 100644
+--- a/assets/scripts/ui/core/RewardScreen.ts
++++ b/assets/scripts/ui/core/RewardScreen.ts
+@@ -23,6 +23,8 @@ import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../missio
+ import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from './RewardMotion';
+ import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from './RewardGoodsView';
+ import { rewardScreenLayout, type RewardScreenLayout } from './RewardScreenLayout';
++import { SPOTLIGHT_CSS, spotlightLayout } from './RewardSpotlightLayout';
++import { currentScreenCssScale } from './ReadableText';
+ 
+ export interface RewardScreenDeps {
+     /** Translation with a zh-TW fallback (I18nSystem.tr) */
+@@ -32,6 +34,8 @@ export interface RewardScreenDeps {
+     flyTarget?(res: RewardResource): Node | null;
+     /** Redraw the top bar, which reads its values through `hold` */
+     refreshBar?(): void;
++    /** 設計 px → CSS px；省略時讀目前畫面 */
++    cssScale?(): number;
+ }
+ 
+ const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'gems', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
+@@ -60,6 +64,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+     private readonly _rowArt: string[] = [];
+     /** Timers of the reveal and of the collect phase */
+     private readonly _clock = { t: 0 };
++    /** 單一數值版型的跳動進度 */
++    private readonly _spot = { p: 0 };
+     private readonly _raiser = { t: 0 };
+     private readonly _unsubscribe: () => void;
+     private _waiters: Array<() => void> = [];
+@@ -191,10 +197,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+ 
+     private _stop(): void {
+         Tween.stopAllByTarget(this._clock);
++        Tween.stopAllByTarget(this._spot);
+         for (const node of [this._flash, this._faceRoot, this._scene.node, ...this._cells.map((c) => c.node)]) Tween.stopAllByTarget(node);
+     }
+ 
+     private _play(): void {
++        if (this._flow.current?.spotlight) { this._playSpotlight(); return; }
+         const items = this._items();
+         const title = this._title();
+         this._flash.active = false;
+@@ -221,6 +229,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+ 
+     private _showAll(): void {
+         this._stop();
++        if (this._flow.current?.spotlight) {
++            this._spotValue(1);
++            return;
++        }
+         this._flash.active = false;
+         this._faceRoot.setScale(1, 1, 1);
+         this._items().forEach((_, i) => {
+@@ -261,15 +273,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+     /** Draws texts and art only; which rewards are visible belongs to the reveal */
+     private _render(): void {
+         const notice = this._flow.current!;
++        if (notice.spotlight) { this._renderSpotlight(); return; }
+         const items = this._items();
+         const grade = rewardGradeText(notice);
+         const subtitle = rewardSubtitle(notice);
+         const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length, { grade: !!grade, subtitle: !!subtitle }));
+-        this._shade.clear();
+-        this._shade.fillColor = hex(C.back, 215);
+-        const size = this.node.getComponent(UITransform)!.contentSize;
+-        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
+-        this._shade.fill();
++        this._dimShade();
+         this._panel(L.card, 30, C.panel, C.gold);
+         this._title();
+         // Long text shrinks to the card width (the labels use SHRINK); without data nothing is shown
+@@ -285,6 +294,60 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+         this._renderHint();
+     }
+ 
++    /** 半透明遮罩底 */
++    private _dimShade(): void {
++        this._shade.clear();
++        this._shade.fillColor = hex(C.back, 215);
++        const size = this.node.getComponent(UITransform)!.contentSize;
++        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
++        this._shade.fill();
++    }
++
++    /** 數值由 0 跳到定值 */
++    private _playSpotlight(): void {
++        this._spot.p = 0;
++        this._spotValue(0);
++        popNode(this._faceRoot, 0.3, 1.14);
++        const spot = this._spot;
++        tween(spot).to(ROLL_SECONDS, { p: 1 }, { onUpdate: () => { if (this.alive()) this._spotValue(spot.p); } })
++            .call(() => { if (!this.alive()) return; this._spotValue(1); this._flow.animationDone(); }).start();
++    }
++
++    private _spotValue(p: number): void {
++        const spot = this._flow.current!.spotlight!;
++        this._spot.p = p;
++        const layout = this._layout as ReturnType<typeof spotlightLayout>;
++        this._text('spotValue', this._tr(REWARD_TEXT.amount, `${rolledAmount(spot.amount, p)}${spot.suffix}`), layout.gains[0], SPOTLIGHT_CSS.value * layout.unit, C.title, 'center', true);
++    }
++
++    private _renderSpotlight(): void {
++        const notice = this._flow.current!;
++        const spot = notice.spotlight!;
++        const cssScale = this._deps.cssScale?.() ?? currentScreenCssScale();
++        const L = this._beginPage((w, h) => spotlightLayout(w, h, cssScale)) as ReturnType<typeof spotlightLayout>;
++        const font = (css: number): number => Math.round(css * L.unit);
++        this._dimShade();
++        this._panel(L.card, 30, C.panel, C.gold);
++        this._text('title', this._tr(spot.title), L.title, font(SPOTLIGHT_CSS.title), C.title, 'center', true);
++        const line = this._text('spotLine', this._tr(spot.line), L.source, font(SPOTLIGHT_CSS.line), C.sub, 'center');
++        line.enableWrapText = true;
++        line.lineHeight = Math.round(font(SPOTLIGHT_CSS.line) * 1.3);
++        this._scene.node.active = false;
++        this._place(this._faceRoot, L.art);
++        const ids = notice.art.generalIds.slice(0, 2);
++        const face = Math.min(L.art.h, L.art.w / 2.3);
++        ids.forEach((id, i) => {
++            this._faces[i] ??= new GeneralRingAvatar(this._faceRoot, face, `Face${i}`);
++            this._faces[i].node.active = true;
++            this._faces[i].resize(face);
++            this._faces[i].node.setPosition((i - (ids.length - 1) / 2) * face * 1.15, 0, 0);
++            this._faces[i].render({ generalId: id, tier: 1, gain: 0, gainText: '' });
++        });
++        // 主鈕只是提示：點任何地方都算（點擊由整個畫面處理，按鈕不另外接一次）
++        this._button('continue', L.hint, { label: this._tr(spot.button), size: font(SPOTLIGHT_CSS.button), kind: 'gold', press: () => undefined });
++        this._spotValue(this._spot.p);
++    }
++
+     /** Affinity rows show the general's face where other rows show the resource icon */
+     private _renderRow(i: number, item: RewardItem, note?: RewardNote): void {
+         const cell = this._cells[i];
+diff --git a/assets/scripts/ui/core/RewardSpotlightLayout.ts b/assets/scripts/ui/core/RewardSpotlightLayout.ts
+new file mode 100644
+index 000000000..d28da722e
+--- /dev/null
++++ b/assets/scripts/ui/core/RewardSpotlightLayout.ts
+@@ -0,0 +1,40 @@
++// @spec-source → docs/ui-ux/spec-1226f-resonance.md 重大共鳴彈窗
++/**
++ * RewardSpotlightLayout — 領獎畫面的「單一數值」版型（不依賴 cc）。
++ * 直版由上而下：標題、頭像並排、說明、數值、主鈕；橫版頭像在左半，其餘在右半。
++ * 尺寸以 CSS px 指定，再換回任務頁的版面單位，各種螢幕看起來一樣大。
++ */
++import type { PickerRect } from './GeneralPickerLayout';
++import { missionPageLayout } from '../mission/MissionBoardLayout';
++import type { RewardScreenLayout } from './RewardScreenLayout';
++
++/** 規格指定的尺寸（CSS px） */
++export const SPOTLIGHT_CSS = { title: 24, line: 16, value: 28, button: 18, face: 80, buttonH: 56, lineBox: 44, pad: 16, gap: 12, cardW: 620 } as const;
++
++export interface SpotlightLayout extends RewardScreenLayout {
++    /** 版面單位／CSS px */
++    unit: number;
++}
++
++export function spotlightLayout(screenW: number, screenH: number, cssScale: number): SpotlightLayout {
++    const page = missionPageLayout(screenW, screenH);
++    const unit = 1 / (page.scale * (cssScale > 0 ? cssScale : 0.5));
++    const u = (css: number): number => css * unit;
++    const S = SPOTLIGHT_CSS;
++    const pad = u(S.pad), gap = u(S.gap);
++    const titleH = u(34), lineH = u(S.lineBox), valueH = u(40), buttonH = u(S.buttonH), faceH = u(S.face);
++    const cardW = Math.min(page.w - u(16), u(page.portrait ? 360 : S.cardW));
++    const textH = titleH + lineH + valueH + buttonH + 3 * gap;
++    const cardH = pad * 2 + (page.portrait ? textH + faceH + gap : Math.max(textH, faceH));
++    const card: PickerRect = { x: (page.w - cardW) / 2, y: (page.h - cardH) / 2, w: cardW, h: cardH };
++    const colW = page.portrait ? cardW - pad * 2 : cardW / 2 - pad * 1.5;
++    const colX = page.portrait ? card.x + pad : card.x + cardW / 2 + pad / 2;
++    let y = card.y + pad;
++    const row = (h: number): PickerRect => { const r = { x: colX, y, w: colW, h }; y += h + gap; return r; };
++    const title = row(titleH);
++    const art = page.portrait ? row(faceH) : { x: card.x + pad, y: card.y + (cardH - faceH) / 2, w: colW, h: faceH };
++    const source = row(lineH);
++    const value = row(valueH);
++    const hint = row(buttonH);
++    return { ...page, unit, card, title, grade: null, subtitle: null, art, source, gains: [value], hint };
++}
+diff --git a/assets/scripts/ui/core/RewardSpotlightLayout.ts.meta b/assets/scripts/ui/core/RewardSpotlightLayout.ts.meta
+new file mode 100644
+index 000000000..eb295eea0
+--- /dev/null
++++ b/assets/scripts/ui/core/RewardSpotlightLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "73ad9f16-441b-4d69-afc8-61241553f641",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/AcademyResonanceReward.ts b/assets/scripts/ui/coreux/AcademyResonanceReward.ts
+new file mode 100644
+index 000000000..94702ac98
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AcademyResonanceReward.ts
+@@ -0,0 +1,46 @@
++// @spec-source → docs/ui-ux/spec-1226f-resonance.md 重大共鳴彈窗
++/**
++ * AcademyResonanceReward — 修業中的重大共鳴，用共用領獎畫面呈現。
++ * 只呈現、不發任何東西；收起後由呼叫端照原流程結算打斷點。
++ */
++import type { Node } from 'cc';
++import { RewardScreen, type RewardScreenDeps } from '../core/RewardScreen';
++
++export interface AcademyResonanceInput {
++    studentArtId: string;
++    /** 名師；這次共鳴沒有代表名師時為 null，只放學員頭像 */
++    mentorId: string | null;
++    /** 加成數值，由 0 跳到這個值 */
++    amount: number;
++    /** true：訓練加成百分比；false：本回合能力增加量 */
++    percent: boolean;
++}
++
++export class AcademyResonanceReward {
++    private _screen: RewardScreen | null = null;
++
++    /** true＝玩家收起；false＝畫面被系統關掉（離開修業、切場景） */
++    public async show(parent: Node, input: AcademyResonanceInput, deps: RewardScreenDeps): Promise<boolean> {
++        this.close();
++        const screen = this._screen = new RewardScreen(parent, deps);
++        await screen.show({
++            sources: ['practice'], amounts: {},
++            art: { kind: 'group', generalIds: [input.studentArtId, ...(input.mentorId ? [input.mentorId] : [])] },
++            spotlight: {
++                title: { key: 'ui.academy.flow.int.kind.RESONANCE', zhTW: '重大共鳴' },
++                line: { key: 'ui.academy.int.resonance.body', zhTW: '武將與您心意相通，請見證這一刻' },
++                button: { key: 'ui.academy.festivalpage.continue', zhTW: '繼續' },
++                amount: input.amount, suffix: input.percent ? '%' : '',
++            },
++        });
++        const dismissed = this._screen === screen && screen.alive();
++        if (this._screen === screen) this.close();
++        return dismissed;
++    }
++
++    public close(): void {
++        const screen = this._screen;
++        this._screen = null;
++        if (screen?.node.isValid) screen.destroy();
++    }
++}
+diff --git a/assets/scripts/ui/coreux/AcademyResonanceReward.ts.meta b/assets/scripts/ui/coreux/AcademyResonanceReward.ts.meta
+new file mode 100644
+index 000000000..0dbce543e
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AcademyResonanceReward.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "ac04f2f2-9933-464f-b27c-4ac81dbffdfd",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 416846c73..ed5e11b20 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -262,6 +262,7 @@ import { AcademyRivalPage } from '../coreux/AcademyRivalPage';
+ import { AcademyFestivalPage } from '../coreux/AcademyFestivalPage';
+ import { AcademyEventPage } from '../coreux/AcademyEventPage';
+ import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
++import { AcademyResonanceReward } from '../coreux/AcademyResonanceReward';
+ import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
+ import { AcademyFlowController } from '../core/AcademyFlowController';
+ import { OutingFlow } from '../outing/OutingFlow';
+@@ -665,6 +666,7 @@ export class LobbyScene extends Component {
+     private readonly _academyReplacePage = new AcademyReplacePage();
+     private readonly _academyReviewPage = new AcademyProgressReviewPage();
+     private readonly _academyFestivalReward = new AcademyFestivalReward();
++    private readonly _academyResonance = new AcademyResonanceReward();
+     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
+     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
+     /** 學府入學的「前往商城」開著商城中（關閉時回入學畫面） */
+@@ -2491,7 +2493,7 @@ export class LobbyScene extends Component {
+             isActive: () => session.isAcademyActive,
+             isGovernor: (childId) => session.governanceAssignments.some((a) => a.generalUid === childId),
+             onChanged: () => { this._refreshCityHub(); },
+-            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
++            onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyResonance.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
+             eventPage: {
+                 // 校內／季事件專用頁開著時，「阿米：…」等提示條先收著排隊（不蓋人物臉），頁面收掉後依序補播，內容不丟
+                 render: (view, onAction) => {
+@@ -2504,6 +2506,14 @@ export class LobbyScene extends Component {
+                     this._academyEventPage.hide();
+                 },
+             },
++            // 重大共鳴：共用領獎畫面（只呈現）
++            resonancePage: {
++                show: (input) => this._academyResonance.show(this.node, input, {
++                    tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
++                    onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler),
++                }),
++                close: () => { this._academyResonance.close(); },
++            },
+             // 期中／期末結算按確認時，直式先演勁敵比試結果頁
+             showRivalResult: (input) => this._academyRivalPage.show(this.node, input, {
+                 lookup: (key: string): string => services().i18n.t(key),
+diff --git a/tests/AcademyResonanceScreen.test.ts b/tests/AcademyResonanceScreen.test.ts
+new file mode 100644
+index 000000000..9f09be680
+--- /dev/null
++++ b/tests/AcademyResonanceScreen.test.ts
+@@ -0,0 +1,137 @@
++// @spec-source → docs/ui-ux/spec-1226f-resonance.md 重大共鳴彈窗
++import { Node } from 'cc';
++import { spotlightLayout, SPOTLIGHT_CSS } from '../assets/scripts/ui/core/RewardSpotlightLayout';
++import { AcademyFlowController, academyResonanceInput, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
++import type { AcademyResonanceInput } from '../assets/scripts/ui/coreux/AcademyResonanceReward';
++import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { TestSuite, assert } from './TestRunner';
++
++/** 畫面要用到、cc 替身沒有的節點操作；回傳復原函式 */
++function fakeEngine(): () => void {
++    const proto = Node.prototype;
++    const added: Record<string, PropertyDescriptor> = {
++        addChild: { value(this: Node, child: Node) { Reflect.set(child, 'parent', this); Reflect.set(child, 'isValid', true); this.children.push(child); } },
++        once: { value(this: Node, event: string, handler: () => void, target: unknown) { this.on(event, handler, target); } },
++        setSiblingIndex: { value() { /* 順序與本測試無關 */ } },
++        setPosition: { value() { /* 版面另外測 */ } },
++        setScale: { value() { /* 同上 */ } },
++        destroyAllChildren: { value(this: Node) { this.children.length = 0; } },
++    };
++    const saved = Object.keys(added).map((key) => ({ key, old: Object.getOwnPropertyDescriptor(proto, key) }));
++    for (const key of Object.keys(added)) Object.defineProperty(proto, key, { ...added[key], configurable: true, writable: true });
++    const ui = require('cc').UITransform.prototype;
++    const oldSize = Object.getOwnPropertyDescriptor(ui, 'contentSize');
++    Object.defineProperty(ui, 'contentSize', { configurable: true, get(this: { width: number; height: number }) { return { width: this.width, height: this.height }; } });
++    const ink = require('cc').Graphics.prototype;
++    const drawn = ['clear', 'rect', 'roundRect', 'circle', 'arc', 'ellipse', 'fill', 'stroke', 'moveTo', 'lineTo', 'close', 'quadraticCurveTo', 'bezierCurveTo'].filter((k) => !ink[k]);
++    for (const key of drawn) ink[key] = () => undefined;
++    const color = require('cc').Color;
++    const hadFromHex = !!color.prototype.fromHEX;
++    if (!hadFromHex) color.prototype.fromHEX = function (this: Record<string, unknown>) { this.multiply = () => this; return this; };
++    // 補間一律不跑：數值停在起點，由點擊直接跳到定值
++    const cc = require('cc');
++    const oldTween = cc.tween;
++    cc.tween = () => { const chain: Record<string, () => unknown> = {}; for (const k of ['to', 'delay', 'call', 'union', 'repeatForever', 'start']) chain[k] = () => chain; return chain; };
++    return () => {
++        cc.tween = oldTween;
++        if (!hadFromHex) delete color.prototype.fromHEX;
++        for (const key of drawn) delete ink[key];
++        if (oldSize) Object.defineProperty(ui, 'contentSize', oldSize);
++        else Reflect.deleteProperty(ui, 'contentSize');
++        for (const { key, old } of saved) {
++            if (old) Object.defineProperty(proto, key, old);
++            else Reflect.deleteProperty(proto, key);
++        }
++    };
++}
++
++const VIEWS = [['直拿 390x844', 390, 844, 1080, 1920], ['橫拿 844x390', 844, 390, 1920, 1080], ['橫拿 667x375', 667, 375, 1920, 1080]] as const;
++
++export function createAcademyResonanceScreenSuite(): TestSuite {
++    const suite = new TestSuite('AcademyResonanceScreen (重大共鳴)');
++
++    for (const [name, w, h, dw, dh] of VIEWS) {
++        suite.test(`${name}：頭像≥64、主鈕高 56、不出畫面、橫版頭像在左半`, () => {
++            const css = Math.min(w / dw, h / dh);
++            const L = spotlightLayout(w / css, h / css, css);
++            const px = (n: number): number => Math.round(n * L.scale * css);
++            assert.isTrue(px(L.art.h) >= 64, '頭像太小');
++            assert.equals(SPOTLIGHT_CSS.buttonH, px(L.hint.h));
++            const c = L.card;
++            assert.isTrue(c.x >= 0 && c.y >= 0 && c.x + c.w <= L.w && c.y + c.h <= L.h, '卡片出畫面');
++            const rects = [L.title, L.art, L.source, L.gains[0], L.hint];
++            for (const r of rects) assert.isTrue(r.x >= c.x && r.y >= c.y && r.x + r.w <= c.x + c.w + 0.01 && r.y + r.h <= c.y + c.h + 0.01, '超出卡片');
++            for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
++                const a = rects[i], b = rects[j];
++                assert.isFalse(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, `第 ${i}、${j} 塊重疊`);
++            }
++            if (L.portrait) assert.isTrue(L.title.y < L.art.y && L.art.y < L.source.y && L.source.y < L.gains[0].y && L.gains[0].y < L.hint.y);
++            else assert.isTrue(L.art.x + L.art.w <= c.x + c.w / 2 && L.title.x >= c.x + c.w / 2);
++        });
++    }
++
++    suite.test('加成數值：有亮彩圈的名師用他的加成；沒有時用課程加成，再沒有用實際增加量', () => {
++        const snap = (mentor: object | null, fx: object | null): AcademyStateSnapshot =>
++            ({ childId: 'kid', lastTrainMentorEffect: mentor, lastTrainFx: fx }) as unknown as AcademyStateSnapshot;
++        const fx = { mentorIds: ['m2'], bonusPct: 40, gain: 12 };
++        const lit = academyResonanceInput(snap({ generalId: 'm1', resonance: true, bonusPct: 186 }, fx), 'art');
++        assert.equals('art,m1,86,true', [lit.studentArtId, lit.mentorId, lit.amount, lit.percent].join());
++        const course = academyResonanceInput(snap(null, fx));
++        assert.equals('kid,m2,40,true', [course.studentArtId, course.mentorId, course.amount, course.percent].join());
++        const gain = academyResonanceInput(snap(null, { mentorIds: [], bonusPct: 0, gain: 12 }));
++        assert.equals(',12,false', [gain.mentorId ?? '', gain.amount, gain.percent].join());
++    });
++
++    suite.test('收起才送出一次見證；被系統關掉不送；開不了退回原彈窗', async () => {
++        for (const dismissed of [true, false]) {
++            const shows: AcademyResonanceInput[] = [];
++            let done: (v: boolean) => void = () => undefined;
++            const page = { show: (input: AcademyResonanceInput) => { shows.push(input); return new Promise<boolean>((r) => { done = r; }); }, close: () => undefined };
++            const ctrl = new AcademyFlowController({ resonancePage: page, roster: () => [] } as unknown as AcademyFlowDeps<{ node: { active: boolean } }>);
++            let confirmed = 0;
++            const inner = ctrl as unknown as { _presentResonance(s: unknown): boolean; confirmInterrupt(): Promise<void>; _snapshot(): unknown };
++            inner.confirmInterrupt = async () => { confirmed++; };
++            inner._snapshot = () => null;
++            const snap = { childId: 'kid', currentTurn: 7, pendingInterrupt: 'RESONANCE' };
++            assert.isTrue(inner._presentResonance(snap));
++            assert.isTrue(inner._presentResonance(snap), '重畫時不再開第二個');
++            assert.equals(1, shows.length);
++            done(dismissed);
++            await new Promise((r) => setTimeout(r, 0));
++            assert.equals(dismissed ? 1 : 0, confirmed);
++        }
++        const none = new AcademyFlowController({ resonancePage: { show: () => null, close: () => undefined }, roster: () => [] } as unknown as AcademyFlowDeps<{ node: { active: boolean } }>);
++        assert.isFalse((none as unknown as { _presentResonance(s: unknown): boolean })._presentResonance({ childId: 'k', currentTurn: 1 }));
++    });
++
++    suite.test('共用領獎畫面實跑：數值由 0 起，點一下到定值，再點一下收起並放掉舞台', async () => {
++        const cc = require('cc');
++        cc.Mask.Type = cc.Mask.Type ?? { GRAPHICS_STENCIL: 0 };
++        const { RewardScreen } = require('../assets/scripts/ui/core/RewardScreen');
++        const restore = fakeEngine();
++        try {
++            const parent = new Node('Lobby');
++            Reflect.set(parent, 'isValid', true);
++            parent.addComponent(cc.UITransform).setContentSize(1080, 1920);
++            const screen = new RewardScreen(parent, { tr: (_k: string, zh: string, ...args: string[]) => zh.replace('{0}', args[0] ?? ''), onLocaleChanged: () => () => undefined, cssScale: () => 0.361 });
++            let closed = false;
++            const shown = screen.show({ sources: ['practice'], amounts: {}, art: { kind: 'group', generalIds: ['a', 'b'] },
++                spotlight: { title: { key: 't', zhTW: '重大共鳴' }, line: { key: 'l', zhTW: '一句話' }, button: { key: 'b', zhTW: '繼續' }, amount: 86, suffix: '%' } }).then(() => { closed = true; });
++            const texts = (n: Node): string[] => [n.getComponent(cc.Label)?.string ?? '', ...n.children.flatMap(texts)];
++            const value = (): string => texts(screen.node).filter((t) => t.startsWith('+')).join();
++            assert.equals('+0%', value());
++            assert.isTrue(['重大共鳴', '一句話', '繼續'].every((t) => texts(screen.node).includes(t)));
++            screen.node.emit(Node.EventType.TOUCH_END);
++            assert.equals('+86%', value());
++            assert.isFalse(closed);
++            screen.node.emit(Node.EventType.TOUCH_END);
++            await shown;
++            assert.isTrue(closed);
++            assert.isFalse(screen.isBusy);
++        } finally {
++            restore();
++        }
++    });
++
++    return suite;
++}
