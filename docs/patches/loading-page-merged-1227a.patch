@@ -1,0 +1,1199 @@
+From 4150e2d5463034b8392be7ee89b09bfa789d05b5 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 12:44:55 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20=E8=BC=89=E5=85=A5=E9=A0=81=E9=87=8D?=
+ =?UTF-8?q?=E5=81=9A=E6=8E=A5=E4=B8=8A=E6=8C=91=E5=9C=96=E9=82=8F=E8=BC=AF?=
+ =?UTF-8?q?=EF=BC=8C=E4=B8=8B=E4=B8=80=E4=BD=8D=E8=BC=89=E5=A5=BD=E6=89=8D?=
+ =?UTF-8?q?=E6=8F=9B=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/components/GeneralArtView.ts   |  35 +++-
+ .../scripts/ui/core/UIBloodlineMirrorArt.ts   |  48 ++---
+ .../ui/core/UIBloodlineMirrorHeroFeed.ts      |  87 ++++++++
+ .../ui/core/UIBloodlineMirrorHeroFeed.ts.meta |   9 +
+ .../ui/core/UIBloodlineMirrorLoading.ts       |   7 +
+ assets/scripts/ui/loading.meta                |   9 +
+ assets/scripts/ui/loading/LoadingHeroModel.ts |  95 +++++++++
+ .../ui/loading/LoadingHeroModel.ts.meta       |   9 +
+ assets/scripts/ui/loading/LoadingHeroPage.ts  | 191 ++++++++++++++++++
+ .../ui/loading/LoadingHeroPage.ts.meta        |   9 +
+ assets/scripts/ui/loading/LoadingHeroSwap.ts  |  58 ++++++
+ .../ui/loading/LoadingHeroSwap.ts.meta        |   9 +
+ assets/scripts/ui/scenes/LoadingScene.ts      | 162 ++++++++-------
+ tests/LoadingHeroArt1227a.test.ts             | 117 +++++++++++
+ tests/LoadingHeroPage.test.ts                 |  45 +++++
+ tests/NewcomerUiRegression.test.ts            |   5 +-
+ 16 files changed, 771 insertions(+), 124 deletions(-)
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+ create mode 100644 assets/scripts/ui/loading.meta
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroModel.ts
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroModel.ts.meta
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroPage.ts
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroPage.ts.meta
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroSwap.ts
+ create mode 100644 assets/scripts/ui/loading/LoadingHeroSwap.ts.meta
+ create mode 100644 tests/LoadingHeroArt1227a.test.ts
+ create mode 100644 tests/LoadingHeroPage.test.ts
+
+diff --git a/assets/scripts/ui/components/GeneralArtView.ts b/assets/scripts/ui/components/GeneralArtView.ts
+index 89c2e16ca..85cc370df 100644
+--- a/assets/scripts/ui/components/GeneralArtView.ts
++++ b/assets/scripts/ui/components/GeneralArtView.ts
+@@ -31,6 +31,19 @@ export class GeneralArtView extends Component {
+     private _art: Sprite | null = null;
+     private _nameLabel: Label | null = null;
+     private _shownKey = '';
++    private _hint: BustHint | null = null;
++
++    /** 目前顯示中的原圖尺寸；沒有圖回 null（要自己決定框大小、例如腳貼底的版面用） */
++    get sourceSize(): { width: number; height: number } | null {
++        const size = this._art?.node.active ? this._art.spriteFrame?.originalSize : null;
++        return size ? { width: size.width, height: size.height } : null;
++    }
++
++    /** 節點尺寸改了之後重新置放（不重載） */
++    refit(): void {
++        if (this._art?.spriteFrame) this._fit(this._art, this._hint);
++        if (this._nameLabel) this._placeName(this._nameLabel);
++    }
+ 
+     async show(id: string, kind: GeneralArtKind, opts?: GeneralArtOptions): Promise<void> {
+         const key = `${id}|${kind}`;
+@@ -45,6 +58,7 @@ export class GeneralArtView extends Component {
+         const art = this._ensureArt();
+         art.spriteFrame = result.frame;
+         art.node.active = !!result.frame;
++        this._hint = hint;
+         this._fit(art, hint);
+         if (!result.isPlaceholder) {
+             if (this._nameLabel) this._nameLabel.node.active = false;
+@@ -107,12 +121,6 @@ export class GeneralArtView extends Component {
+     private _ensureName(): Label {
+         if (!this._nameLabel) {
+             const label = this._child('GeneralArtName').addComponent(Label);
+-            const box = this.node.getComponent(UITransform);
+-            const width = box?.width ?? 100;
+-            const height = box?.height ?? 100;
+-            const size = Math.max(NAME_FONT_MIN, Math.min(NAME_FONT_MAX, Math.round(width * NAME_FONT_RATIO)));
+-            label.fontSize = size;
+-            label.lineHeight = size + 4;
+             label.horizontalAlign = Label.HorizontalAlign.CENTER;
+             label.verticalAlign = Label.VerticalAlign.CENTER;
+             label.overflow = Label.Overflow.SHRINK;
+@@ -120,13 +128,24 @@ export class GeneralArtView extends Component {
+             label.enableOutline = true;
+             label.outlineColor = new Color(30, 20, 10, 255);
+             label.outlineWidth = 2;
+-            label.node.getComponent(UITransform)!.setContentSize(width, size + 8);
+-            label.node.setPosition((0.5 - (box?.anchorX ?? 0.5)) * width, (0.12 - (box?.anchorY ?? 0.5)) * height);
++            this._placeName(label);
+             this._nameLabel = label;
+         }
+         return this._nameLabel;
+     }
+ 
++    /** 名字的字級與位置跟著節點大小 */
++    private _placeName(label: Label): void {
++        const box = this.node.getComponent(UITransform);
++        const width = box?.width ?? 100;
++        const height = box?.height ?? 100;
++        const size = Math.max(NAME_FONT_MIN, Math.min(NAME_FONT_MAX, Math.round(width * NAME_FONT_RATIO)));
++        label.fontSize = size;
++        label.lineHeight = size + 4;
++        label.node.getComponent(UITransform)!.setContentSize(width, size + 8);
++        label.node.setPosition((0.5 - (box?.anchorX ?? 0.5)) * width, (0.12 - (box?.anchorY ?? 0.5)) * height);
++    }
++
+     /** 有 hint＝全身圖裁半身（開遮罩＋位移）；否則等比放進框內置中（關遮罩、位移復位）。 */
+     private _fit(sprite: Sprite, hint: BustHint | null): void {
+         const box = this.node.getComponent(UITransform);
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorArt.ts b/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
+index 49f9294fe..f0a29ebc1 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorArt.ts
+@@ -2,13 +2,14 @@
+  * UIBloodlineMirrorArt — 命鏡轉場載入的正式圖（背景、武將立繪）。
+  *
+  * 圖都是非阻塞載入：畫面先用 layout 既有的背景與文字，圖到了才換上去，不擋進度。
+- * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將退到半身像或頭像。
+- * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並 releaseByTag 釋放資源。
++ * 未持有武將：圖壓成暗色剪影，外圍加一圈淡金邊。武將圖的挑選在 UIBloodlineMirrorHeroFeed。
++ * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並歸還資源。
+  */
+ import { Color, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget, resources, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+-import { avatarCandidates, bustCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
++import { avatarCandidates, bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
+ import { coverFitSize } from './LoadingBackgroundFit';
++import type { MirrorArtHold } from './UIBloodlineMirrorHeroFeed';
+ import type { UITemplateBinder } from './UITemplateBinder';
+ 
+ export const MIRROR_LOADING_ART_TAG = 'BloodlineMirrorLoading';
+@@ -36,7 +37,6 @@ const VIGNETTE_COLOR = new Color(12, 10, 8, 18);
+ const VIGNETTE_RINGS = 10;
+ const VIGNETTE_RING_STEP = 0.03;
+ 
+-const seqByBinder = new WeakMap<object, number>();
+ const bgSeqByBinder = new WeakMap<object, number>();
+ 
+ /** Art used on this page, best first: full body, bust, avatar */
+@@ -55,14 +55,6 @@ export function hasMirrorArt(generalId: string, exists: (path: string) => boolea
+     return mirrorArtCandidates(generalId).some(exists);
+ }
+ 
+-async function loadArt(path: string): Promise<SpriteFrame | null> {
+-    try {
+-        return await services().resource.loadSpriteFrame(path, { tags: [MIRROR_LOADING_ART_TAG] });
+-    } catch {
+-        return null;
+-    }
+-}
+-
+ function isPortraitView(): boolean {
+     const size = view.getVisibleSize();
+     return size.height > size.width;
+@@ -102,14 +94,14 @@ function ensureVignette(bg: Node): void {
+ }
+ 
+ /** 依直拿／橫拿換背景，cover 填滿畫面並壓暗 */
+-export async function applyMirrorLoadingBackground(binder: UITemplateBinder): Promise<void> {
++export async function applyMirrorLoadingBackground(binder: UITemplateBinder, hold: MirrorArtHold): Promise<void> {
+     const node = binder.getNode(BG_NODE);
+     if (!node) return;
+     // a newer call (after a rotation) wins; an older one must not overwrite its background
+     const seq = (bgSeqByBinder.get(binder) ?? 0) + 1;
+     bgSeqByBinder.set(binder, seq);
+     ensureVignette(node);
+-    const frame = await loadArt(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
++    const frame = await hold.load(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
+     if (!frame || !node.isValid || bgSeqByBinder.get(binder) !== seq) return;
+     const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+     sprite.spriteFrame = frame;
+@@ -136,22 +128,10 @@ function childOf(parent: Node, name: string): Node {
+     return child;
+ }
+ 
+-/** 套上一位武將的立繪；已持有用原色，未持有用剪影加淡金邊。立繪缺就用半身像或頭像；都沒有就不顯示。 */
+-export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, generalId: string, owned: boolean): Promise<void> {
++/** 套上一位武將的圖；已持有用原色，未持有用剪影加淡金邊。還沒有任何圖時維持畫面現狀。 */
++export function showMirrorLoadingHero(binder: UITemplateBinder, frame: SpriteFrame | null, owned: boolean): void {
+     const hero = binder.getNode(HERO_NODE);
+-    if (!hero) return;
+-    const seq = (seqByBinder.get(binder) ?? 0) + 1;
+-    seqByBinder.set(binder, seq);
+-    const frame = await loadFirstAvailableArtCandidate(mirrorArtCandidates(generalId), loadArt);
+-    if (!hero.isValid || seqByBinder.get(binder) !== seq) return;
+-    if (!frame) {
+-        // no placeholder rectangle: hide the previous hero instead
+-        for (const name of [PORTRAIT_NODE, RIM_NODE]) {
+-            const child = hero.getChildByName(name);
+-            if (child) child.active = false;
+-        }
+-        return;
+-    }
++    if (!hero?.isValid || !frame) return;
+ 
+     const portrait = childOf(hero, PORTRAIT_NODE);
+     const rim = childOf(hero, RIM_NODE);
+@@ -181,16 +161,14 @@ export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, gener
+     rim.setPosition(0, 0, 0);
+ }
+ 
+-/** 離開場景前：先把 sprite 脫鉤，再 releaseByTag（同步，不能 await 在中間） */
+-export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined): void {
++/** 離開場景前：先把 sprite 脫鉤，再歸還借的圖（同步，不能 await 在中間） */
++export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined, hold?: MirrorArtHold | null): void {
+     const hero = binder?.getNode(HERO_NODE);
+     for (const node of [binder?.getNode(BG_NODE), hero?.getChildByName(PORTRAIT_NODE), hero?.getChildByName(RIM_NODE)]) {
+         const sprite = node?.isValid ? node.getComponent(Sprite) : null;
+         if (sprite) sprite.spriteFrame = null;
+     }
+-    if (binder) {
+-        seqByBinder.delete(binder);
+-        bgSeqByBinder.delete(binder);
+-    }
++    if (binder) bgSeqByBinder.delete(binder);
++    hold?.release();
+     services().resource.releaseByTag(MIRROR_LOADING_ART_TAG);
+ }
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+new file mode 100644
+index 000000000..6c76021cc
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts
+@@ -0,0 +1,87 @@
++/**
++ * UIBloodlineMirrorHeroFeed — 載入頁挑哪幾位、用哪一種圖（1227-a）。
++ *
++ * - 記憶體裡已有立繪或半身像（例如標題畫面用過）就直接用；其餘只用半身像或頭像，最多另外下載 2 位。
++ * - 顯示與歸還走共用的 GeneralArtView；背景圖用 MirrorArtHold。
++ */
++import { SpriteFrame, Texture2D, resources } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
++import type { GeneralArtKind } from './GeneralArt';
++import { avatarCandidates, bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
++import { MIRROR_LOADING_ROTATION, buildMirrorLoadingRotation, type MirrorLoadingCandidate, type MirrorLoadingEntry } from '../../core/systems/MirrorLoadingRotation';
++
++/** 載入畫面最多另外下載幾位武將的圖 */
++export const MIRROR_HERO_MAX_DOWNLOADS = 2;
++
++/** 載入畫面的背景圖走資源範圍；release 一次還清，晚到的由範圍代還 */
++export class MirrorArtHold {
++    private _scope: ResourceScope | null = null;
++
++    async load(path: string): Promise<SpriteFrame | null> {
++        const scope = this._scope ??= services().resource.scope('LoadingMirrorArt');
++        try {
++            const lease = await scope.load<SpriteFrame>(path, 'sprite');
++            return lease?.asset ?? null;
++        } catch {
++            return null;
++        }
++    }
++
++    /** 呼叫前要先把畫面上的 sprite 脫鉤；之後仍可再借 */
++    release(): void {
++        this._scope?.dispose();
++        this._scope = null;
++    }
++}
++
++function isInMemory(path: string): boolean {
++    if (typeof resources?.get !== 'function') return false;
++    return !!resources.get(`${path}/spriteFrame`, SpriteFrame) || !!resources.get(`${path}/texture`, Texture2D);
++}
++
++function isBundledArt(path: string): boolean {
++    if (typeof resources?.getInfoWithPath !== 'function') return true;
++    return !!resources.getInfoWithPath(`${path}/spriteFrame`, SpriteFrame) || !!resources.getInfoWithPath(`${path}/texture`, Texture2D);
++}
++
++export interface MirrorArtProbe {
++    inMemory(path: string): boolean;
++    bundled(path: string): boolean;
++}
++
++const PROBE: MirrorArtProbe = { inMemory: isInMemory, bundled: isBundledArt };
++
++/** 這位要借哪一種圖：記憶體有立繪或半身像就用它；否則半身像、頭像（不為載入畫面下載整張立繪）；都沒有回 null */
++export function mirrorHeroKind(generalId: string, probe: MirrorArtProbe = PROBE): GeneralArtKind | null {
++    if (portraitCandidates(generalId).some((p) => probe.inMemory(p))) return 'full';
++    const busts = bustCandidates(generalId);
++    if (busts.some((p) => probe.inMemory(p)) || busts.some((p) => probe.bundled(p))) return 'bust';
++    return avatarCandidates(generalId).some((p) => probe.bundled(p)) ? 'avatar' : null;
++}
++
++/** 排輪播名單：手上有圖的排第一；另外下載最多 2 位，優先有半身像的 */
++export function planMirrorHeroRotation(
++    owned: readonly MirrorLoadingCandidate[],
++    all: readonly MirrorLoadingCandidate[],
++    random: () => number = Math.random,
++    probe: MirrorArtProbe = PROBE,
++): MirrorLoadingEntry[] {
++    const free = (g: MirrorLoadingCandidate): boolean => [...portraitCandidates(g.id), ...bustCandidates(g.id)].some((p) => probe.inMemory(p));
++    const good = (g: MirrorLoadingCandidate): boolean => free(g) || bustCandidates(g.id).some((p) => probe.bundled(p));
++    const any = (g: MirrorLoadingCandidate): boolean => mirrorHeroKind(g.id, probe) !== null;
++    const pool = all.some(good) || owned.some(good) ? good : any;
++    let rotation = buildMirrorLoadingRotation(owned.filter(pool), all.filter(pool), random);
++    let first = rotation.find(free);
++    if (!first) {
++        const ownedReady = owned.find(free);
++        const ready = ownedReady ?? all.find(free);
++        if (ready) first = { id: ready.id, name: ready.name, owned: !!ownedReady, stateId: ownedReady ? 'loading' : 'unowned-preview' };
++    }
++    if (first) {
++        const head = first;
++        rotation = [head, ...rotation.filter((e) => e.id !== head.id)];
++    }
++    let downloads = 0;
++    return rotation.filter((e) => free(e) || ++downloads <= MIRROR_HERO_MAX_DOWNLOADS).slice(0, MIRROR_LOADING_ROTATION.length);
++}
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+new file mode 100644
+index 000000000..f767762c8
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorHeroFeed.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e8201432-e644-46e6-a677-401e2c7775b4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts b/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
+index 29277ed40..be4d091a6 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorLoading.ts
+@@ -73,6 +73,13 @@ export class MirrorLoadingCarousel {
+         return entry;
+     }
+ 
++    /** 下一位是誰（不換畫面）；名單只有一位或沒有時回傳 null */
++    peek(): MirrorLoadingEntry | null {
++        if (this._entries.length < 2) return null;
++        const entry = this._entries[(this._index + 1) % this._entries.length];
++        return this._content.states?.[entry.stateId] ? entry : null;
++    }
++
+     /** Re-apply the current entry, e.g. after the screen was rebuilt; skipped while there is no binder */
+     refresh(): void {
+         const entry = this._entries[this._index];
+diff --git a/assets/scripts/ui/loading.meta b/assets/scripts/ui/loading.meta
+new file mode 100644
+index 000000000..4021556de
+--- /dev/null
++++ b/assets/scripts/ui/loading.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "52e384d6-31f1-48c2-a853-46ced6207ea5",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/loading/LoadingHeroModel.ts b/assets/scripts/ui/loading/LoadingHeroModel.ts
+new file mode 100644
+index 000000000..0b3332b7f
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroModel.ts
+@@ -0,0 +1,95 @@
++// @spec-source → 1227-a 載入頁整頁重做（mailbox/to-cloud/20261226-2155 第二節）
++/**
++ * LoadingHeroModel — 載入頁的內容與版面算式（純 TS，不依賴 cc）。
++ * 只有四樣：名字與稱號、一句台詞、一條遊戲小提示、進度條加百分比。挑哪一位由呼叫端決定。
++ * 尺寸單位 css px。
++ */
++
++export const LOADING_HERO = { name: 28, text: 18, line: 26, pad: 14, gap: 8, bar: 10 } as const;
++
++/** 還沒定案、先藏起來的詞：小提示與生平含有任何一個就不用 */
++const HIDDEN_WORDS = /命鏡|命紋|命格|命相|英靈|未持有|稀有度|階段/;
++
++export interface LoadingHeroText {
++    readonly name: string;
++    readonly title: string;
++    /** 含引號的台詞，或一小段生平；沒有就空字串 */
++    readonly quote: string;
++}
++
++export function loadingHeroText(
++    general: { id: string; name?: string; title?: string; historicalQuip?: string }, lines: Readonly<Record<string, string>>,
++): LoadingHeroText {
++    const line = lines[general.id];
++    const bio = general.historicalQuip?.trim() ?? '';
++    return {
++        name: general.name ?? general.id,
++        title: (general.title ?? '').replace(/[【】]/g, '').trim(),
++        quote: line ? `「${line}」` : HIDDEN_WORDS.test(bio) ? '' : bio,
++    };
++}
++
++/** 一次載入只挑一條；系統與歷史兩池，含藏起來的詞就跳過 */
++export function pickLoadingHint(
++    content: { categories?: Partial<Record<string, readonly string[]>> } | null | undefined, random: () => number = Math.random,
++): string {
++    const pool = [...(content?.categories?.system ?? []), ...(content?.categories?.history ?? [])].filter((t) => !HIDDEN_WORDS.test(t));
++    return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))] ?? '';
++}
++
++export interface LoadingBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
++export interface LoadingHeroLayout {
++    /** 立繪框：和字的面板不重疊 */
++    readonly hero: LoadingBox;
++    readonly panel: LoadingBox;
++    readonly name: LoadingBox;
++    readonly title: LoadingBox;
++    readonly quote: LoadingBox;
++    readonly hint: LoadingBox;
++    readonly bar: LoadingBox;
++    readonly percent: LoadingBox;
++    readonly textLines: number;
++}
++
++/** width、height＝安全區內可用大小；回傳以它的中心為原點、y 向上 */
++export function loadingHeroLayout(width: number, height: number): LoadingHeroLayout {
++    const { line, pad, gap, bar } = LOADING_HERO;
++    const portrait = height >= width;
++    // 台詞與提示各最多三行；矮畫面退成兩行
++    const textLines = height >= 340 ? 3 : 2;
++    const nameH = 36;
++    const panelH = pad * 2 + nameH + line + gap + textLines * line + gap + textLines * line + gap + bar + 4 + line;
++    const panelW = portrait ? width - gap * 2 : Math.round(width * 0.56);
++    const h = portrait ? panelH : Math.min(panelH, height);
++    const panel = {
++        x: portrait ? 0 : width / 2 - panelW / 2,
++        y: portrait ? -height / 2 + h / 2 : 0,
++        w: panelW, h,
++    };
++    const hero = portrait
++        ? { x: 0, y: (h + gap) / 2, w: width, h: Math.max(0, height - h - gap) }
++        : { x: -width / 2 + (width - panelW - gap) / 2, y: 0, w: width - panelW - gap, h: height };
++    let top = panel.y + panel.h / 2 - pad;
++    const w = panel.w - pad * 2;
++    const take = (size: number, after: number = 0): LoadingBox => {
++        const box = { x: panel.x, y: top - size / 2, w, h: size };
++        top -= size + after;
++        return box;
++    };
++    const name = take(nameH);
++    const title = take(line, gap);
++    const quote = take(textLines * line, gap);
++    const hint = take(textLines * line, gap);
++    const barBox = take(bar, 4);
++    const percent = take(line);
++    return { hero, panel, name, title, quote, hint, bar: barBox, percent, textLines };
++}
++
++/** 放不下的尾端換成「…」，字級不縮 */
++export function loadingClamp(text: string, width: number, lines: number, textWidth: (t: string, font: number) => number): string {
++    const room = width * lines * 0.94;
++    if (textWidth(text, LOADING_HERO.text) <= room) return text;
++    const chars = Array.from(text);
++    while (chars.length && textWidth(`${chars.join('')}…`, LOADING_HERO.text) > room) chars.pop();
++    return `${chars.join('')}…`;
++}
+diff --git a/assets/scripts/ui/loading/LoadingHeroModel.ts.meta b/assets/scripts/ui/loading/LoadingHeroModel.ts.meta
+new file mode 100644
+index 000000000..724e41b40
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "502297cf-e6fb-42fb-a6a4-00c9f211fa9e",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/loading/LoadingHeroPage.ts b/assets/scripts/ui/loading/LoadingHeroPage.ts
+new file mode 100644
+index 000000000..27cff3c38
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroPage.ts
+@@ -0,0 +1,191 @@
++// @spec-source → 1227-a 載入頁整頁重做
++/**
++ * LoadingHeroPage — 載入頁的畫面：背景、全彩立繪、名字稱號、台詞、小提示、進度。
++ * 只負責畫；挑哪一位武將、拿哪些圖路徑由呼叫端決定。
++ */
++import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
++import { GeneralArtView } from '../components/GeneralArtView';
++import { MaterialPlate } from '../components/MaterialPlate';
++import type { GeneralArtKind } from '../core/GeneralArt';
++import { coverFitSize } from '../core/LoadingBackgroundFit';
++import { estimateTextWidth } from '../core/PremiumKitLogic';
++import { uiHostInsets, uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import { LOADING_HERO, loadingClamp, loadingHeroLayout, type LoadingBox, type LoadingHeroText } from './LoadingHeroModel';
++import { LoadingHeroSwap } from './LoadingHeroSwap';
++
++const BG_PORTRAIT = 'sprites/ui_bg/lobby_hall_autumn_bg_portrait';
++const BG_LANDSCAPE = 'sprites/ui_bg/lobby_hall_autumn_bg';
++const BAR_BACK = new Color(23, 68, 90, 70);
++const BAR_FILL = new Color(36, 122, 150, 255);
++
++export type LoadingHeroView = LoadingHeroText;
++
++export class LoadingHeroPage {
++    public readonly node: Node;
++    private readonly _bg: Node;
++    private readonly _swap: LoadingHeroSwap<GeneralArtView>;
++    private _heroBox: LoadingBox | null = null;
++    private readonly _panel: Node;
++    private readonly _text: Node;
++    private readonly _bar: Graphics;
++    private readonly _percent: Label;
++    private _view: LoadingHeroView | null = null;
++    private _hint = '';
++    private _progress = { label: '', ratio: 0 };
++    private _bgSeq = 0;
++
++    /** loadBackground：背景圖由呼叫端借、呼叫端還 */
++    constructor(parent: Node, private readonly _loadBackground: (path: string) => Promise<SpriteFrame | null>) {
++        this.node = uiNode(parent, 'LoadingHeroPage');
++        this._bg = uiNode(this.node, 'Background');
++        const layer = (name: string): GeneralArtView => {
++            const node = uiNode(this.node, name);
++            const view = node.addComponent(GeneralArtView);
++            node.active = false;
++            return view;
++        };
++        this._swap = new LoadingHeroSwap(layer('HeroA'), layer('HeroB'));
++        this._panel = uiNode(this.node, 'Panel');
++        this._text = uiNode(this.node, 'Text');
++        this._bar = uiNode(this.node, 'Bar').addComponent(Graphics);
++        this._percent = uiLabel(this.node, 'Percent');
++        this.listen();
++    }
++
++    public listen(): void {
++        view.off('canvas-resize', this.layout, this);
++        view.on('canvas-resize', this.layout, this);
++    }
++
++    public show(next: LoadingHeroView): void {
++        this._view = next;
++        this.layout();
++    }
++
++    /** 背後那層先載這位；載好時叫 onReady（畫面不變） */
++    public prepare(id: string, kind: GeneralArtKind): void {
++        void this._swap.prepare(id, kind);
++    }
++
++    public set onReady(listener: (id: string) => void) {
++        this._swap.onReady = listener;
++    }
++
++    /** 這位載好了就換上來 */
++    public commit(id: string): boolean {
++        if (!this._swap.commit(id)) return false;
++        this._swap.back.node.active = false;
++        this._placeHero();
++        return true;
++    }
++
++    public setHint(hint: string): void {
++        this._hint = hint;
++        this.layout();
++    }
++
++    public setProgress(label: string, ratio: number): void {
++        this._progress = { label, ratio: Math.min(1, Math.max(0, ratio || 0)) };
++        this._drawProgress();
++    }
++
++    /** 離開場景前呼叫：先把 sprite 脫鉤，之後呼叫端才歸還圖（同步） */
++    public release(): void {
++        view.off('canvas-resize', this.layout, this);
++        this._bgSeq += 1;
++        const sprite = this.node.isValid ? this._bg.getComponent(Sprite) : null;
++        if (sprite) sprite.spriteFrame = null;
++        // 場景銷毀時子節點先被拆掉，兩層元件自己的 onDestroy 會還圖，這裡不可再碰它們
++        if (this.node.isValid) this._swap.reset();
++    }
++
++    /** 畫面中心為原點的版面（設計單位） */
++    private _boxes(): { full: { w: number; h: number }; at: (box: LoadingBox) => LoadingBox; css: ReturnType<typeof loadingHeroLayout> } {
++        const size = view.getVisibleSize();
++        const host = this.node.parent!;
++        const inset = uiHostInsets(host);
++        const px = uiPx(1);
++        const css = loadingHeroLayout((size.width - inset.left - inset.right) / px, (size.height - inset.top - inset.bottom) / px);
++        const cx = (inset.left - inset.right) / 2;
++        const cy = (inset.bottom - inset.top) / 2;
++        return { full: { w: size.width, h: size.height }, css, at: (b) => ({ x: cx + b.x * px, y: cy + b.y * px, w: b.w * px, h: b.h * px }) };
++    }
++
++    public layout(): void {
++        if (!this.node.isValid) return;
++        const { full, at, css } = this._boxes();
++        uiPlace(this.node, { x: 0, y: 0, w: full.w, h: full.h });
++        void this._drawBackground(full.w, full.h);
++        uiPlace(this._panel, at(css.panel));
++        MaterialPlate.attach(this._panel, { kind: 'panel', material: uiMaterial(this._panel) });
++        this._text.destroyAllChildren();
++        const material = uiMaterial(this._text);
++        const write = (name: string, value: string, box: LoadingBox, font: number, bold: boolean, wrap: boolean): void => {
++            const label = uiLabel(this._text, name);
++            uiWrite(label, value, at(box), font, wrap);
++            if (wrap) label.horizontalAlign = 0;
++            uiInk(label, material, bold);
++        };
++        const shown = this._view;
++        if (shown) {
++            write('Name', shown.name, css.name, LOADING_HERO.name, true, false);
++            write('Title', shown.title, css.title, LOADING_HERO.text, false, false);
++            write('Quote', loadingClamp(shown.quote, css.quote.w, css.textLines, estimateTextWidth), css.quote, LOADING_HERO.text, true, true);
++        }
++        if (this._hint) {
++            const hint = `${uiString({ key: 'ui.mingjing.loading.tip_label', zhTW: '小提示' })}：${this._hint}`;
++            write('Hint', loadingClamp(hint, css.hint.w, css.textLines, estimateTextWidth), css.hint, LOADING_HERO.text, false, true);
++        }
++        this._drawProgress();
++        this._heroBox = at(css.hero);
++        this._placeHero();
++    }
++
++    private _drawProgress(): void {
++        if (!this.node.isValid || !this.node.parent) return;
++        const { at, css } = this._boxes();
++        const bar = at(css.bar);
++        this._bar.clear();
++        this._bar.fillColor = BAR_BACK;
++        this._bar.rect(bar.x - bar.w / 2, bar.y - bar.h / 2, bar.w, bar.h);
++        this._bar.fill();
++        this._bar.fillColor = BAR_FILL;
++        this._bar.rect(bar.x - bar.w / 2, bar.y - bar.h / 2, bar.w * this._progress.ratio, bar.h);
++        this._bar.fill();
++        // 有真百分比時用現有四語鍵；總數未知時照呼叫端的字
++        const label = this._progress.label.includes('%')
++            ? uiString({ key: 'ui.mingjing.loading.progress', zhTW: '載入中 {0}%', args: [String(Math.floor(this._progress.ratio * 100))] })
++            : this._progress.label;
++        uiWrite(this._percent, label, at(css.percent), LOADING_HERO.text);
++        uiInk(this._percent, uiMaterial(this._percent.node), true);
++    }
++
++    private async _drawBackground(width: number, height: number): Promise<void> {
++        const seq = ++this._bgSeq;
++        const frame = await this._loadBackground(height >= width ? BG_PORTRAIT : BG_LANDSCAPE);
++        if (!frame || !this._bg.isValid || seq !== this._bgSeq) return;
++        this._fill(this._bg, frame, coverFitSize(frame.originalSize.width, frame.originalSize.height, width, height));
++    }
++
++    /** 全彩、等比放進框裡、腳貼框底 */
++    private _placeHero(): void {
++        const view = this._swap.front;
++        const box = this._heroBox;
++        const img = view.sourceSize;
++        if (!box || !view.node.isValid) return;
++        view.node.active = !!img;
++        if (!img) return;
++        const k = Math.min(box.w / Math.max(1, img.width), box.h / Math.max(1, img.height));
++        const size = { width: img.width * k, height: img.height * k };
++        view.node.getComponent(UITransform)?.setContentSize(size.width, size.height);
++        view.node.setPosition(box.x, box.y - box.h / 2 + size.height / 2, 0);
++        view.refit();
++    }
++
++    private _fill(node: Node, frame: SpriteFrame, size: { width: number; height: number }): void {
++        const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
++        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        sprite.spriteFrame = frame;
++        node.getComponent(UITransform)?.setContentSize(size.width, size.height);
++    }
++}
+diff --git a/assets/scripts/ui/loading/LoadingHeroPage.ts.meta b/assets/scripts/ui/loading/LoadingHeroPage.ts.meta
+new file mode 100644
+index 000000000..76b7028f8
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroPage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "7885d9e7-97c9-418e-a3bc-fed87824fe0d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/loading/LoadingHeroSwap.ts b/assets/scripts/ui/loading/LoadingHeroSwap.ts
+new file mode 100644
+index 000000000..707ca6ad9
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroSwap.ts
+@@ -0,0 +1,58 @@
++// @spec-source → 1227-a 載入頁：下一位載好才換
++/**
++ * LoadingHeroSwap — 兩層立繪輪流用：下一位先載在背後那層，載好才換到前面。
++ * 同時只載一位；reset() 之後晚到的結果作廢（圖由各層的 clear() 歸還）。純 TS，不依賴 cc。
++ */
++import type { GeneralArtKind } from '../core/GeneralArt';
++
++export interface HeroLayer {
++    show(id: string, kind: GeneralArtKind): Promise<void>;
++    clear(): void;
++}
++
++export class LoadingHeroSwap<L extends HeroLayer> {
++    private _front: L;
++    private _back: L;
++    private _pending: string | null = null;
++    private _ready: string | null = null;
++    private _generation = 0;
++    public onReady: ((id: string) => void) | null = null;
++
++    constructor(a: L, b: L) {
++        this._front = a;
++        this._back = b;
++    }
++
++    get front(): L { return this._front; }
++    get back(): L { return this._back; }
++
++    /** 在背後那層載這位；正在載別位時不理 */
++    async prepare(id: string, kind: GeneralArtKind): Promise<void> {
++        if (this._pending !== null || this._ready === id) return;
++        this._pending = id;
++        this._ready = null;
++        const generation = this._generation;
++        await this._back.show(id, kind).catch(() => undefined);
++        if (generation !== this._generation) return;
++        this._pending = null;
++        this._ready = id;
++        this.onReady?.(id);
++    }
++
++    /** 這位載好了就換到前面並回 true；否則什麼都不動 */
++    commit(id: string): boolean {
++        if (this._ready !== id) return false;
++        this._ready = null;
++        [this._front, this._back] = [this._back, this._front];
++        return true;
++    }
++
++    /** 兩層都歸還 */
++    reset(): void {
++        this._generation += 1;
++        this._pending = null;
++        this._ready = null;
++        this._front.clear();
++        this._back.clear();
++    }
++}
+diff --git a/assets/scripts/ui/loading/LoadingHeroSwap.ts.meta b/assets/scripts/ui/loading/LoadingHeroSwap.ts.meta
+new file mode 100644
+index 000000000..de5d29554
+--- /dev/null
++++ b/assets/scripts/ui/loading/LoadingHeroSwap.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "8f0fc8a6-08d0-4e94-a2c3-af27f8d1223f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/scenes/LoadingScene.ts b/assets/scripts/ui/scenes/LoadingScene.ts
+index cceb234a9..6502c8604 100644
+--- a/assets/scripts/ui/scenes/LoadingScene.ts
++++ b/assets/scripts/ui/scenes/LoadingScene.ts
+@@ -26,11 +26,15 @@ import { coverFitSize } from '../core/LoadingBackgroundFit';
+ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
+-import { BLOODLINE_MIRROR_LOADING_SCREEN_ID, BLOODLINE_MIRROR_STATES_PATH, MirrorLoadingCarousel, sceneLoadingProgressText, type BloodlineMirrorStatesContent } from '../core/UIBloodlineMirrorLoading';
+-import { startMirrorAmbientMotion } from '../core/UIMirrorAmbientMotion';
+-import { applyMirrorLoadingBackground, applyMirrorLoadingPortrait, hasMirrorArt, releaseMirrorLoadingArt } from '../core/UIBloodlineMirrorArt';
+-import { applyMirrorTransitionLayout, applyMirrorUnownedStyle } from '../core/UIBloodlineMirrorTransitionLayout';
+-import { buildMirrorLoadingRotation, MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
++import { sceneLoadingProgressText } from '../core/UIBloodlineMirrorLoading';
++import { loadGachaLines } from '../core/GachaLines';
++import { LoadingHeroPage } from '../loading/LoadingHeroPage';
++import { loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
++import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, type LoadingTipsContent } from '../../core/systems/LoadingTips';
++import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
++import { battleTr } from '../../core/managers/BattleTr';
++import { MirrorArtHold, mirrorHeroKind, planMirrorHeroRotation } from '../core/UIBloodlineMirrorHeroFeed';
++import { MIRROR_LOADING_ROTATION } from '../../core/systems/MirrorLoadingRotation';
+ import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
+ import { GeneralListComposite } from '../components/GeneralListComposite';
+ import { EliteTroopCodexComposite } from '../components/EliteTroopCodexComposite';
+@@ -107,9 +111,13 @@ export class LoadingScene extends Component {
+     public previewVariant = '';
+ 
+     private _bgNode: Node | null = null;
+-    private _mirrorLoadingHost: UIScreenPreviewHost | null = null;
+-    /** Entry currently shown on the mirror loading page, re-applied after a rotation or resize */
++    private _loadingPage: LoadingHeroPage | null = null;
++    private _loadingText: ((generalId: string) => LoadingHeroText) | null = null;
++    private _loadingRatio = 0;
++    /** Entry currently shown on the loading page */
+     private _mirrorLoadingShown: { id: string; owned: boolean } | null = null;
++    private readonly _mirrorArtHold = new MirrorArtHold();
++    private _mirrorTick: (() => void) | null = null;
+     private _loadingProgressText = '載入中…';
+     private _bgSpriteFrame: SpriteFrame | null = null;
+     private _previewHost: UIScreenPreviewHost | null = null;
+@@ -563,7 +571,8 @@ export class LoadingScene extends Component {
+     }
+ 
+     onDestroy() {
+-        this._detachMirrorLoadingResize();
++        // 沒走到 loadScene 就被銷毀時也要歸還（重複呼叫無害）
++        this._releaseMirrorArt();
+         if (typeof window !== 'undefined' && this._previewViewportFitTimer !== null) {
+             window.clearInterval(this._previewViewportFitTimer);
+             this._previewViewportFitTimer = null;
+@@ -1788,89 +1797,85 @@ export class LoadingScene extends Component {
+         });
+     }
+ 
+-    /** BML-05: bloodline mirror loading carousel; on failure keep the plain background. */
++    /** 載入頁（1227-a）：全彩武將、名字稱號、一句台詞、小提示、進度；失敗就留原本背景 */
+     private async _mountBloodlineMirrorLoading(root: Node): Promise<void> {
+-        let hostNode: Node | null = null;
+         try {
+-            hostNode = new Node('BloodlineMirrorLoadingHost');
+-            hostNode.active = false;
+-            hostNode.layer = root.layer;
+-            root.addChild(hostNode);
+-            hostNode.addComponent(UITransform).setContentSize(1920, 1080);
+-            const widget = hostNode.addComponent(Widget);
+-            widget.isAlignTop = widget.isAlignBottom = widget.isAlignLeft = widget.isAlignRight = true;
+-            widget.top = widget.bottom = widget.left = widget.right = 0;
+-
+-            const host = hostNode.addComponent(UIScreenPreviewHost);
+-            await host.showScreen(BLOODLINE_MIRROR_LOADING_SCREEN_ID);
+-            if (!this.isValid || !host.binder) return;
+-            startMirrorAmbientMotion(host);
+-
+-            const [content, all] = await Promise.all([
+-                services().resource.loadJson<BloodlineMirrorStatesContent>(BLOODLINE_MIRROR_STATES_PATH, { tags: ['BloodlineMirrorLoading'] }),
+-                services().resource.loadJson<GeneralConfig[]>('data/generals', { tags: ['BloodlineMirrorLoading'] }),
++            const tags = { tags: ['BloodlineMirrorLoading'] };
++            const [all, lines, tips] = await Promise.all([
++                services().resource.loadJson<GeneralConfig[]>('data/generals', tags),
++                loadGachaLines(),
++                services().resource.loadJson<LoadingTipsContent>(BLOODLINE_MIRROR_LOADING_TIPS_PATH, tags).catch((): null => null),
+             ]);
+-            const withArt = (general: { id: string }): boolean => hasMirrorArt(general.id);
+-            const entries = buildMirrorLoadingRotation(PlayerRosterService.getAll().filter(withArt), (all ?? []).filter(withArt));
+-            const carousel = await MirrorLoadingCarousel.create(() => host.binder, content, entries);
+-            const first = carousel.next();
+-            if (!this.isValid || !first) { hostNode.destroy(); return; }
+-            this._mirrorLoadingHost = host;
+-            this._mirrorLoadingShown = first;
+-            this._refreshSceneLoadingProgress();
+-            hostNode.active = true;
+-            // rotation rebuilds the screen (new nodes, default state): re-apply everything on the new binder
+-            host.onOrientationRebuilt = () => {
+-                carousel.refresh();
+-                this._refreshSceneLoadingProgress();
+-                this._onMirrorLoadingResize();
++            const entries = planMirrorHeroRotation(PlayerRosterService.getAll(), all ?? []);
++            if (!this.isValid || !entries.length) return;
++            const page = new LoadingHeroPage(root, (path) => this._mirrorArtHold.load(path));
++            this._loadingPage = page;
++            this._loadingText = (id) => {
++                const general = (all ?? []).find((g) => g.id === id) ?? { id };
++                const text = loadingHeroText(general, lines);
++                return { ...text, name: battleGeneralDisplayName(id, text.name, battleTr) };
++            };
++            let index = 0;
++            const at = (i: number) => entries[i % entries.length];
++            this._mirrorLoadingShown = at(0);
++            page.setHint(pickLoadingHint(tips));
++            const prepare = (i: number): void => page.prepare(at(i).id, mirrorHeroKind(at(i).id) ?? 'avatar');
++            // 目前這位的圖晚到：換上來，再去載下一位
++            page.onReady = (id) => {
++                if (id !== this._mirrorLoadingShown?.id || !page.commit(id)) return;
++                if (entries.length > 1) prepare(index + 1);
+             };
+-            view.on('canvas-resize', this._onMirrorLoadingResize, this);
+-            // the page shows its own progress text; keep the shared web overlay as a corner bar
++            this._paintMirrorHero();
++            prepare(0);
++            this._refreshSceneLoadingProgress();
++            // the page shows its own progress; keep the shared web overlay as a corner bar
+             SceneLoadProgress.minimize();
+-            // layout and art (non-blocking) on the current binder
+-            this._onMirrorLoadingResize();
+-            host.schedule(() => {
+-                const entry = carousel.next();
+-                if (entry) {
+-                    this._mirrorLoadingShown = entry;
+-                    const binder = host.binder;
+-                    if (binder) void applyMirrorLoadingPortrait(binder, entry.id, entry.owned);
+-                }
+-                this._refreshSceneLoadingProgress();
+-            }, MIRROR_LOADING_ROTATION.intervalSec);
++            this._mirrorTick = () => {
++                if (entries.length < 2) return;
++                // 下一位的圖到了才換；沒到就停在目前這位
++                const upcoming = at(index + 1);
++                if (!page.commit(upcoming.id)) { prepare(index + 1); return; }
++                index += 1;
++                this._mirrorLoadingShown = upcoming;
++                this._paintMirrorHero();
++                prepare(index + 1);
++            };
++            this.schedule(this._mirrorTick, MIRROR_LOADING_ROTATION.intervalSec);
+         } catch (error) {
+-            hostNode?.destroy();
+-            UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] bloodline mirror loading mount failed', error);
++            UCUFLogger.warn(LogCategory.LIFECYCLE, '[LoadingScene] loading hero page mount failed', error);
+         }
+     }
+ 
+-    /** Rotation or orientation change: re-fit the page layout, background and hero; no-op once the page is gone */
+-    private _onMirrorLoadingResize = (): void => {
+-        const binder = this._mirrorLoadingHost?.binder;
+-        if (!binder || !this.isValid) return;
+-        applyMirrorTransitionLayout(binder);
+-        void applyMirrorLoadingBackground(binder);
++    /** 目前這位的文字（圖由頁面自己換） */
++    private _paintMirrorHero(): void {
+         const shown = this._mirrorLoadingShown;
+-        if (shown) void applyMirrorLoadingPortrait(binder, shown.id, shown.owned);
+-    };
++        if (!shown || !this._loadingText || !this.isValid) return;
++        this._loadingPage?.show(this._loadingText(shown.id));
++    }
++
++    /** 先脫鉤畫面，再歸還借的圖（同步） */
++    private _releaseMirrorArt(): void {
++        // 歸還後輪播要停，否則下一拍又把圖借回來
++        if (this._mirrorTick) this.unschedule(this._mirrorTick);
++        this._loadingPage?.release();
++        this._mirrorArtHold.release();
++        services().resource.releaseByTag('BloodlineMirrorLoading');
++    }
+ 
+-    private _detachMirrorLoadingResize(): void {
+-        view.off('canvas-resize', this._onMirrorLoadingResize, this);
+-        if (this._mirrorLoadingHost) this._mirrorLoadingHost.onOrientationRebuilt = null;
++    /** 圖已歸還卻沒切走場景：重新借回背景與目前這位 */
++    private _restoreMirrorArt(): void {
++        const shown = this._mirrorLoadingShown;
++        if (!this._loadingPage || !shown || !this.isValid) return;
++        this._loadingPage.listen();
++        if (this._mirrorTick) this.schedule(this._mirrorTick, MIRROR_LOADING_ROTATION.intervalSec);
++        this._loadingPage.prepare(shown.id, mirrorHeroKind(shown.id) ?? 'avatar');
++        this._paintMirrorHero();
+     }
+ 
+     private _refreshSceneLoadingProgress(): void {
+-        const binder = this._mirrorLoadingHost?.binder;
+-        binder?.setTexts({ ProgressLabel: this._loadingProgressText });
+-        if (binder) applyMirrorUnownedStyle(binder);
+-        // 載入只顯示真進度，隱藏展示佔位。
+-        // keep PublicHero (portrait) visible; hide veil and state icon
+-        binder?.setActives({ PrimaryActionButton: false, SpiritHero: false,
+-            SigilField: false, MirrorGate: false, VesselCore: false, CrestBadge: false,
+-            StoryStrip: false, StoryRail: false, UnownedVeil: false, StateBadgeIcon: false });
++        this._loadingPage?.setProgress(this._loadingProgressText, this._loadingRatio);
+         const hint = this._resolveRootNode().getChildByName('LoadingHintLabel')?.getComponent(Label);
+-        if (hint) hint.string = this._loadingProgressText;
++        if (hint) hint.string = this._loadingPage ? '' : this._loadingProgressText;
+     }
+ 
+     private async _startTransition() {
+@@ -1891,6 +1896,7 @@ export class LoadingScene extends Component {
+         director.preloadScene(target.name, (completedCount, totalCount) => {
+             SceneLoadProgress.report(completedCount, totalCount);
+             this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount);
++            this._loadingRatio = totalCount > 0 ? completedCount / totalCount : 0;
+             this._refreshSceneLoadingProgress();
+         }, async (error) => {
+             if (error) {
+@@ -1915,14 +1921,14 @@ export class LoadingScene extends Component {
+                 this._bgSpriteFrame = null;
+             }
+             // release mirror loading art (sync, before loadScene)
+-            this._detachMirrorLoadingResize();
+-            releaseMirrorLoadingArt(this._mirrorLoadingHost?.binder);
++            this._releaseMirrorArt();
+ 
+             // No await allowed between decRef and loadScene.
+             director.loadScene(target.name, (error: Error | null) => {
+                 if (!error) return;
+                 SceneLoadProgress.fail();
+                 // loadScene failed: bg already released, reload it so the screen is not blank.
++                this._restoreMirrorArt();
+                 if (this.isValid) this._loadBackground();
+             });
+         });
+diff --git a/tests/LoadingHeroArt1227a.test.ts b/tests/LoadingHeroArt1227a.test.ts
+new file mode 100644
+index 000000000..3b0013c80
+--- /dev/null
++++ b/tests/LoadingHeroArt1227a.test.ts
+@@ -0,0 +1,117 @@
++/**
++ * 載入畫面武將圖（1227-a）：手上的圖先用、最多另外下載 2 位、晚到不丟、沒圖用暫代像、借幾次還幾次。
++ */
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { LoadingHeroSwap } from '../assets/scripts/ui/loading/LoadingHeroSwap';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { MirrorArtHold, mirrorHeroKind, planMirrorHeroRotation, type MirrorArtProbe } from '../assets/scripts/ui/core/UIBloodlineMirrorHeroFeed';
++
++const flush = () => new Promise((r) => setTimeout(r, 0));
++const people = (...ids: string[]) => ids.map((id) => ({ id, name: id }));
++const probe = (memory: string[], bundled: (p: string) => boolean): MirrorArtProbe => ({
++    inMemory: (p) => memory.some((id) => p.endsWith(`/${id}_portrait`)),
++    bundled,
++});
++
++function fakeLayer(log: string[], name: string) {
++    let done: () => void = () => undefined;
++    return {
++        show: (id: string) => { log.push(`${name}:show:${id}`); return new Promise<void>((r) => { done = r; }); },
++        clear: () => { log.push(`${name}:clear`); },
++        arrive: async () => { done(); await flush(); },
++    };
++}
++
++export function createLoadingHeroArt1227aSuite(): TestSuite {
++    const suite = new TestSuite('LoadingHeroArt 載入畫面武將圖（1227-a）');
++    suite.test('手上有立繪的排第一，另外下載最多 2 位且都有半身像', () => {
++        const p = probe(['liu-bei'.replace(/-/g, '_')], (x) => !x.includes('/bust/') || /\/(cao_cao|guan_yu|lu_bu|dian_wei)_bust$/.test(x));
++        const all = people('liu-bei', 'cao-cao', 'guan-yu', 'lu-bu', 'dian-wei', 'a', 'b', 'c');
++        for (const roll of [0, 0.3, 0.999999]) {
++            const plan = planMirrorHeroRotation(people('a', 'b'), all, () => roll, p);
++            assert.equals('liu-bei', plan[0].id);
++            assert.equals(3, plan.length);
++            assert.isTrue(plan.slice(1).every((e) => ['cao-cao', 'guan-yu', 'lu-bu', 'dian-wei'].includes(e.id)), plan.map((e) => e.id).join(','));
++        }
++    });
++
++    suite.test('手上沒圖、沒有任何半身像：用頭像，仍最多 2 位；不下載整張立繪', () => {
++        const p = probe([], (x) => !x.includes('/bust/'));
++        const plan = planMirrorHeroRotation([], people('a', 'b', 'c', 'd'), () => 0, p);
++        assert.equals(2, plan.length);
++        assert.equals('avatar', mirrorHeroKind('a', p));
++    });
++
++    suite.test('下一位載好才換；正在載時不插隊', async () => {
++        const log: string[] = [];
++        const a = fakeLayer(log, 'a');
++        const b = fakeLayer(log, 'b');
++        const swap = new LoadingHeroSwap(a, b);
++        const ready: string[] = [];
++        swap.onReady = (id) => ready.push(id);
++        void swap.prepare('x', 'bust');
++        void swap.prepare('y', 'bust');
++        assert.isFalse(swap.commit('x'));
++        assert.equals('b:show:x', log.join(','));
++        await b.arrive();
++        assert.equals('x', ready.join(','));
++        assert.isTrue(swap.commit('x'));
++        assert.isTrue(swap.front === b && swap.back === a);
++        void swap.prepare('y', 'bust');
++        assert.isFalse(swap.commit('y'), '沒到就停在目前這位');
++        await a.arrive();
++        assert.isTrue(swap.commit('y'));
++    });
++
++    suite.test('歸還：兩層都 clear；晚到的不再通知；之後可再用', async () => {
++        const log: string[] = [];
++        const a = fakeLayer(log, 'a');
++        const b = fakeLayer(log, 'b');
++        const swap = new LoadingHeroSwap(a, b);
++        const ready: string[] = [];
++        swap.onReady = (id) => ready.push(id);
++        void swap.prepare('x', 'bust');
++        swap.reset();
++        await b.arrive();
++        assert.equals(0, ready.length);
++        assert.equals('b:show:x,a:clear,b:clear', log.join(','));
++        void swap.prepare('z', 'avatar');
++        await b.arrive();
++        assert.equals('z', ready.join(','));
++    });
++
++    suite.test('背景：release 走資源範圍 dispose，之後可再借', async () => {
++        const resource = services().resource as any;
++        const saved = resource.scope;
++        let opened = 0; let disposed = 0;
++        resource.scope = () => { opened += 1; return { load: async () => ({ asset: {} }), dispose: () => { disposed += 1; } }; };
++        try {
++            const hold = new MirrorArtHold();
++            await hold.load('bg'); await hold.load('bg');
++            hold.release(); hold.release();
++            await hold.load('bg');
++            hold.release();
++            assert.equals(2, opened);
++            assert.equals(2, disposed);
++        } finally { resource.scope = saved; }
++    });
++
++    suite.test('記憶體裡只有半身像的也排第一、不佔下載名額', () => {
++        const p: MirrorArtProbe = { inMemory: (x) => x.endsWith('/c_bust'), bundled: () => true };
++        const plan = planMirrorHeroRotation([], people('a', 'b', 'c', 'd'), () => 0.999999, p);
++        assert.equals('c', plan[0].id);
++        assert.equals(3, plan.length);
++    });
++
++    suite.test('接線：下一位載好才換、離場與銷毀都歸還', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LoadingScene.ts'), 'utf8');
++        assert.isTrue(src.indexOf('if (!page.commit(upcoming.id))') > 0 && src.indexOf('if (!page.commit(upcoming.id))') < src.indexOf('this._mirrorLoadingShown = upcoming;'));
++        assert.contains(src, 'if (this._mirrorTick) this.unschedule(this._mirrorTick);');
++        assert.contains(src, 'this._loadingPage?.release();\n        this._mirrorArtHold.release();');
++        assert.contains(src.slice(src.indexOf('onDestroy()')), 'this._releaseMirrorArt();');
++    });
++
++    return suite;
++}
+diff --git a/tests/LoadingHeroPage.test.ts b/tests/LoadingHeroPage.test.ts
+new file mode 100644
+index 000000000..6f0c44856
+--- /dev/null
++++ b/tests/LoadingHeroPage.test.ts
+@@ -0,0 +1,45 @@
++// 載入頁（1227-a）：只留四樣、藏起未定案的詞、直橫字不蓋武將
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { LOADING_HERO, loadingClamp, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
++import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
++
++export function createLoadingHeroPageSuite(): TestSuite {
++    const suite = new TestSuite('LoadingHeroPage');
++    const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++    const overlap = (a: LoadingBox, b: LoadingBox): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w - 0.01 && Math.abs(a.y - b.y) * 2 < a.h + b.h - 0.01;
++
++    suite.test('直橫：立繪和字板不重疊、都在安全區內、字至少 18', () => {
++        assert.isTrue(LOADING_HERO.text >= 18);
++        for (const [w, h] of [[375, 731], [360, 560], [718, 354], [640, 320]]) {
++            const l = loadingHeroLayout(w, h);
++            assert.isFalse(overlap(l.hero, l.panel), `${w}x${h}`);
++            assert.isTrue(l.hero.w >= 150 && l.hero.h >= 150, `${w}x${h} 立繪太小 ${l.hero.w}x${l.hero.h}`);
++            for (const b of [l.hero, l.panel]) assert.isTrue(Math.abs(b.x) + b.w / 2 <= w / 2 + 0.01 && Math.abs(b.y) + b.h / 2 <= h / 2 + 0.01, `${w}x${h} 出界`);
++            for (const b of [l.name, l.title, l.quote, l.hint, l.bar, l.percent]) assert.isTrue(Math.abs(b.y - l.panel.y) + b.h / 2 <= l.panel.h / 2 + 0.01, `${w}x${h} 字出板`);
++        }
++    });
++
++    suite.test('每位武將都有台詞；沒有台詞才用生平一小段', () => {
++        const lines = (JSON.parse(read('assets/resources/data/general-gacha-lines.json')) as { lines: Record<string, string> }).lines;
++        const raw = JSON.parse(read('assets/resources/data/generals.json')) as unknown;
++        const all = (Array.isArray(raw) ? raw : (raw as { data: unknown[] }).data) as Array<{ id: string; title?: string; historicalQuip?: string }>;
++        assert.equals('', all.filter((g) => !loadingHeroText(g, lines).quote).map((g) => g.id).join());
++        assert.equals('生平', loadingHeroText({ id: 'x', historicalQuip: '生平' }, lines).quote);
++        assert.equals('常山趙子龍', loadingHeroText({ id: 'zhao-yun', title: '【常山趙子龍】' }, lines).title);
++    });
++
++    suite.test('小提示不出現命鏡、命紋等詞；長字用刪節號不縮字', () => {
++        const tips = JSON.parse(read('assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json'));
++        for (let i = 0; i < 40; i++) {
++            const tip = pickLoadingHint(tips, () => i / 40);
++            assert.isTrue(!!tip && !/命鏡|命紋|命格|命相|英靈|未持有/.test(tip), tip);
++        }
++        assert.equals('短', loadingClamp('短', 300, 2, estimateTextWidth));
++        const long = loadingClamp('長'.repeat(100), 300, 2, estimateTextWidth);
++        assert.isTrue(long.endsWith('…') && estimateTextWidth(long, 18) <= 600);
++    });
++
++    return suite;
++}
+diff --git a/tests/NewcomerUiRegression.test.ts b/tests/NewcomerUiRegression.test.ts
+index 73e971ce3..df869773d 100644
+--- a/tests/NewcomerUiRegression.test.ts
++++ b/tests/NewcomerUiRegression.test.ts
+@@ -52,10 +52,9 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
+     suite.test('真載入不使用範例 42% 與繼續觀測，輪播後也要重套進度', () => {
+         const src = read('assets/scripts/ui/scenes/LoadingScene.ts');
+         assert.contains(src, 'sceneLoadingProgressText(completedCount, totalCount)');
+-        assert.contains(src, 'PrimaryActionButton: false');
+-        assert.contains(src, 'const entry = carousel.next();');
+         assert.contains(src, 'this._refreshSceneLoadingProgress();');
+-        assert.contains(src, 'hostNode.active = false');
++        assert.contains(src, 'this.schedule(');
++        assert.isFalse(src.includes('BLOODLINE_MIRROR_LOADING_SCREEN_ID'), '載入頁不再借命鏡版型');
+     });
+     suite.test('宿命台詞不壓住第二排卡片，稱號字級不縮回 22', () => {
+         const layout = JSON.parse(read('assets/resources/ui-spec/layouts/destiny-opening-main.json'));
+-- 
+2.43.0
+
