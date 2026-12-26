@@ -11,7 +11,8 @@
 import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
-import { CITY_NAME_ZOOM, placeBoxes, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
+import { CITY_NAME_ZOOM, placeBoxes, placePlatesClear, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
+import { pickHomeCity, portraitLabelMinZoom } from './WorldMapPortrait';
 import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 
@@ -32,7 +33,7 @@ const TIER_R: Record<CityTier, number> = { famous: 7, mid: 5, small: 3.6, pass: 
 const LABEL_MIN_ZOOM: Record<CityTier, number> = { famous: CITY_NAME_ZOOM, mid: CITY_NAME_ZOOM, small: 1.6, pass: 2, port: 2 };
 /** 州牌尺寸與字級（畫面固定大小，再乘 boost） */
 const PROV_FONT = 17;
-const OWNER_FONT = 14;
+export const OWNER_FONT = 14;
 const PROV_PLATE_H = 21;
 const OWNER_PLATE_H = 18;
 const PROV_PAD = 5;
@@ -52,6 +53,9 @@ const INK = new Color(42, 31, 20, 255);
 const EVENT_GOLD = new Color(214, 170, 74, 255);
 const LABEL_INK = new Color(60, 42, 26, 255);
 const OWNER_LIGHT = new Color(255, 246, 224, 255);
+/** 直式：我軍州牌與玩家城的金框、亮底 */
+const MINE_GOLD = new Color(240, 184, 40, 255);
+const MINE_BRIGHT = new Color(255, 250, 226, 255);
 
 function hexColor(hex: string, alpha = 255): Color {
     const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
@@ -106,6 +110,8 @@ export class WorldMapCityLayer {
     private _shownKey = '';
     /** 目前排版用的縮放級距（0.02 一級）；只有級距變了才重排，平移不重算 */
     private _level = zoomLevel(1);
+    /** 直拿版面：城點全畫、玩家城加亮、州牌避開城名 */
+    private _portrait = false;
 
     constructor(host: Node) {
         this._host = host;
@@ -120,6 +126,25 @@ export class WorldMapCityLayer {
         this._mapW = w;
         this._mapH = h;
         this._rebuild();
+    }
+
+    /** 直拿／橫拿切換；橫拿維持原樣。 */
+    public setPortrait(portrait: boolean): void {
+        if (portrait === this._portrait) return;
+        this._portrait = portrait;
+        this._layoutLabels();
+        this._buildProvinces();
+        this._rebuild();
+    }
+
+    /** 開圖與「回我城」對準的玩家城位置（地圖內容座標）；沒有回 null。 */
+    public homeCityPosition(): { x: number; y: number } | null {
+        const c = pickHomeCity(this._points.map((p) => p.city), this._owners);
+        return c ? this.positionOf(c.id) : null;
+    }
+
+    private _isMine(cityId: string): boolean {
+        return this._owners.get(cityId)?.nationId === 'player';
     }
 
     /** 換一份地理資料（null 時清空）。 */
@@ -152,6 +177,7 @@ export class WorldMapCityLayer {
     public refreshNames(): void {
         for (const slot of this._labels) slot.label.string = cityName(slot.city);
         this._layoutLabels();
+        if (this._portrait) this._layoutProvinces();
     }
 
     public setProvinces(seeds: readonly ProvinceSeed[]): void {
@@ -210,6 +236,7 @@ export class WorldMapCityLayer {
     public setEventCities(cityIds: readonly string[]): void {
         this._events = new Set(cityIds);
         this._layoutLabels();
+        if (this._portrait) this._layoutProvinces();
         this._rebuild();
     }
 
@@ -288,7 +315,7 @@ export class WorldMapCityLayer {
         let bestD = maxDist;
         for (let i = 0; i < this._points.length; i++) {
             const p = this._points[i];
-            if (!this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
+            if (!this._portrait && !this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
             const d = Math.hypot(p.x - x, p.y - y);
             if (d <= bestD) {
                 bestD = d;
@@ -355,7 +382,9 @@ export class WorldMapCityLayer {
                 cls: top ? 0 : owner ? 1 : 2,
                 tierRank: LABEL_PRIORITY[p.city.tier],
                 // 最高優先的城放大到出城名時就顯示，不等小城等級的門檻
-                minZoom: top ? Math.min(LABEL_MIN_ZOOM[p.city.tier], CITY_NAME_ZOOM) : LABEL_MIN_ZOOM[p.city.tier],
+                minZoom: this._portrait
+                    ? portraitLabelMinZoom(p.city.tier, owner?.nationId === 'player')
+                    : top ? Math.min(LABEL_MIN_ZOOM[p.city.tier], CITY_NAME_ZOOM) : LABEL_MIN_ZOOM[p.city.tier],
             };
         });
     }
@@ -378,8 +407,10 @@ export class WorldMapCityLayer {
             l.node.setScale(r.s, r.s, 1);
             l.node.active = true;
         }
+        for (const l of this._labels) l.label.isBold = this._portrait && this._isMine(l.city.id);
         const key = this._labels.map((l) => (l.node.active ? '1' : '0')).join('');
-        if (key !== this._shownKey) {
+        // 直式的玩家城名底板跟著名字位置與大小走，每次重排都要重畫
+        if (key !== this._shownKey || this._portrait) {
             this._shownKey = key;
             this._rebuild();
         }
@@ -439,21 +470,33 @@ export class WorldMapCityLayer {
                 slot.nationId = nationId;
                 slot.face.spriteFrame = null;
             }
-            this._drawProvince(slot, owner?.colorHex ?? null);
+            this._drawProvince(slot, owner?.colorHex ?? null, this._portrait && owner?.nationId === 'player');
             this._applyFace(slot);
         }
         this._layoutProvinces();
     }
 
     /** 牌子：上排州名（紙色底），下排諸侯旗號（勢力色底）。原點在兩排正中。 */
-    private _drawProvince(slot: ProvinceSlot, ownerHex: string | null): void {
+    private _drawProvince(slot: ProvinceSlot, ownerHex: string | null, mine: boolean): void {
         const g = slot.gfx;
         g.clear();
         g.lineWidth = 1;
         g.strokeColor = INK;
         const nameW = slot.name.string.length * PROV_FONT + PROV_PAD * 2;
         const nameY = ownerHex ? OWNER_PLATE_H / 2 : 0;
-        g.fillColor = new Color(246, 234, 204, 235);
+        if (mine) {
+            const w = Math.max(nameW, ownerHex ? this._ownerWidth(slot) : 0) + 8;
+            const h = PROV_PLATE_H + (ownerHex ? OWNER_PLATE_H : 0) + 8;
+            g.fillColor = MINE_BRIGHT;
+            g.strokeColor = MINE_GOLD;
+            g.lineWidth = 4;
+            g.rect(-w / 2, -h / 2, w, h);
+            g.fill();
+            g.stroke();
+            g.lineWidth = 1;
+            g.strokeColor = INK;
+        }
+        g.fillColor = mine ? MINE_BRIGHT : new Color(246, 234, 204, 235);
         g.rect(-nameW / 2, nameY - PROV_PLATE_H / 2, nameW, PROV_PLATE_H);
         g.fill();
         g.stroke();
@@ -495,6 +538,11 @@ export class WorldMapCityLayer {
         }));
         // 州牌不出地圖框：超出就改往上／橫向讓（見 placeBoxes）
         const bounds = { minX: -this._mapW / 2, maxX: this._mapW / 2, minY: -this._mapH / 2, maxY: this._mapH / 2 };
+        if (this._portrait) {
+            if (show) this._layoutProvincesPortrait(base, s, bounds);
+            for (const slot of this._provinces) slot.node.active = show && !!this._geo;
+            return;
+        }
         // 流亡旗一直畫著，牌子盡量不蓋住
         const obstacles: FitRect[] = [];
         for (const p of this._points) if (this._exiled.has(p.city.id)) obstacles.push(...markRects({ x: p.x, y: p.y, r: TIER_R[p.city.tier], flag: false, exile: true, event: false }));
@@ -509,15 +557,70 @@ export class WorldMapCityLayer {
         });
     }
 
+    /** 直式州牌：我軍先放（留在本州）並壓在最上層；所有牌避開彼此、已顯示的城名與城標。 */
+    private _layoutProvincesPortrait(base: readonly { x: number; y: number; w: number; h: number }[], s: number, bounds: { minX: number; maxX: number; minY: number; maxY: number }): void {
+        if (this._provinces.length === 0) return;
+        const obstacles: FitRect[] = [];
+        this._points.forEach((p, i) => {
+            const named = !!this._labels[i]?.node.active;
+            const mine = this._isMine(p.city.id);
+            const exile = this._exiled.has(p.city.id);
+            if (named) obstacles.push(this._nameRect(i));
+            if (named || mine || exile) obstacles.push(...markRects({ x: p.x, y: p.y, r: TIER_R[p.city.tier] + (mine ? 4 : 0), flag: named, exile, event: named && this._events.has(p.city.id) }));
+        });
+        const mine = this._provinces.map((slot) => {
+            const ids = (this._geo?.cities ?? []).filter((c) => c.province === slot.id).map((c) => c.id);
+            return provinceOwner(ids, this._owners)?.nationId === 'player';
+        });
+        const order = this._provinces.map((_, i) => i).sort((a, b) => Number(mine[b]) - Number(mine[a]) || a - b);
+        const sized = order.map((i) => ({ ...base[i], w: base[i].w + (mine[i] ? 8 * s : 0), h: base[i].h + (mine[i] ? 8 * s : 0) }));
+        const placed = placePlatesClear(sized, 2, bounds, obstacles);
+        order.forEach((i, k) => {
+            const node = this._provinces[i].node;
+            node.setPosition(placed[k].x, placed[k].y, 0);
+            node.setScale(s, s, 1);
+        });
+        const top = Math.max(...this._provinces.map((p) => p.node.getSiblingIndex()));
+        order.filter((i) => mine[i]).forEach((i) => this._provinces[i].node.setSiblingIndex(top));
+    }
+
+    /** 第 i 個城名目前佔的框（地圖內容座標）。 */
+    private _nameRect(i: number): FitRect {
+        const l = this._labels[i];
+        const s = l.node.getScale().x;
+        const p = l.node.position;
+        const w = (cityName(l.city).length * LABEL_FONT + LABEL_PAD * 2) * s;
+        const h = (LABEL_LINE + LABEL_PAD * 2) * s;
+        return { x0: p.x - w / 2, y0: p.y - h / 2, x1: p.x + w / 2, y1: p.y + h / 2 };
+    }
+
     private _rebuild(): void {
         const g = this._gfx;
         g.clear();
-        for (let i = 0; i < this._points.length; i++) {
+        const order = this._points.map((_, i) => i);
+        // 直式：玩家城最後畫，壓在鄰城上面
+        if (this._portrait) order.sort((a, b) => Number(this._isMine(this._points[a].city.id)) - Number(this._isMine(this._points[b].city.id)) || a - b);
+        for (const i of order) {
             const p = this._points[i];
-            // 名字沒顯示的城先不畫城點與旗（流亡標記的城照畫）
-            if (!this._labels[i]?.node.active && !this._exiled.has(p.city.id)) continue;
+            const named = !!this._labels[i]?.node.active;
+            // 橫式：名字沒顯示的城先不畫城點與旗（流亡標記的城照畫）；直式城點一律畫
+            if (!this._portrait && !named && !this._exiled.has(p.city.id)) continue;
             const r = TIER_R[p.city.tier];
             const owner = this._owners.get(p.city.id);
+            if (this._portrait && this._isMine(p.city.id)) {
+                g.strokeColor = MINE_GOLD;
+                g.fillColor = MINE_BRIGHT;
+                g.lineWidth = 3;
+                g.circle(p.x, p.y, r + 4);
+                g.fill();
+                g.stroke();
+                if (named) {
+                    const box = this._nameRect(i);
+                    g.rect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
+                    g.fill();
+                    g.stroke();
+                }
+            }
             g.lineWidth = 1.5;
             g.strokeColor = INK;
             // 城標本體填持有者色（無主用中立色）；關隘維持石色方塊
@@ -529,7 +632,7 @@ export class WorldMapCityLayer {
             }
             g.fill();
             g.stroke();
-            if (owner) {
+            if (owner && (!this._portrait || named)) {
                 // 持有者旗：旗杆＋旗面，立在城的右上
                 const bx = p.x + r + 1;
                 const by = p.y + r;
