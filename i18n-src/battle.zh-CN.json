@@ -173,5 +173,12 @@
   "battle.intent.compact.none": "猜：不增兵",
   "battle.intent.compact.lanes": "猜：第{0}路",
   "battle.guide.step.deploy_landscape": "① 从左侧选张兵卡，拖上中路绿格！",
-  "battle.hud.reserve_spent": "援军已派完"
+  "battle.hud.reserve_spent": "援军已派完",
+  "battle.timelimit.left": "剩 {0} 回合",
+  "battle.timelimit.last": "最后一回合",
+  "battle.timelimit.lose": "时间到就算输",
+  "battle.timelimit.goal": "打下任一个就赢",
+  "battle.timelimit.goal_last": "这回合打下任一个才赢",
+  "battle.timelimit.foe_city": "敌城",
+  "battle.timelimit.foe_general": "敌将"
 }

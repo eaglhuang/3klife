@@ -848,6 +848,7 @@
     "tactic.name.tactic_morale_rally",
     "ui.year_report.confirm",
     "ui.governor.ux.troops_cap_gain",
-    "ui.governor.ux.troops_cap"
+    "ui.governor.ux.troops_cap",
+    "battle.timelimit.foe_city"
   ]
 }
