@@ -81,3 +81,14 @@ export function latestTransferOf(view: WorldReportView, cityId: string): WorldRe
     for (const t of view.transfers) if (t.cityId === cityId) found = t;
     return found;
 }
+
+/**
+ * 城資訊卡「舊主 → 新主」一行：開關關、沒有 view、沒有轉移紀錄、或任一名字查不到時回 null（不顯示）。
+ * template 用 {0}（舊主）、{1}（新主）。
+ */
+export function transferCardLine(enabled: boolean, view: WorldReportView | null, cityId: string, template: string): string | null {
+    if (!enabled || !view) return null;
+    const t = latestTransferOf(view, cityId);
+    if (!t || !t.fromName || !t.toName) return null;
+    return template.replace('{0}', t.fromName).replace('{1}', t.toName);
+}
