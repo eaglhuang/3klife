@@ -1,0 +1,583 @@
+From af98c4813445f6c5de2d9089f3cdfef604436ad0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:50:25 +0000
+Subject: [PATCH] =?UTF-8?q?feat(ui):=20=E5=91=BD=E7=B4=8B=E3=80=81?=
+ =?UTF-8?q?=E5=91=BD=E9=8F=A1=E3=80=81=E5=91=BD=E6=A0=BC=E3=80=81=E5=91=BD?=
+ =?UTF-8?q?=E7=9B=B8=E5=9C=A8=E7=95=AB=E9=9D=A2=E4=B8=8A=E5=85=88=E8=97=8F?=
+ =?UTF-8?q?=E8=B5=B7=E4=BE=86=EF=BC=88=E9=9B=86=E4=B8=AD=E9=96=8B=E9=97=9C?=
+ =?UTF-8?q?=EF=BC=8C=E9=A0=90=E8=A8=AD=E9=97=9C=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/core/config/FateLoreVisibility.ts | 23 ++++++
+ .../core/dialogue/LifeSkillLineService.ts     |  6 +-
+ assets/scripts/core/systems/LoadingTips.ts    | 10 ++-
+ .../core/systems/SageRemarkTemplates.ts       |  3 +-
+ .../components/GeneralDetailOverviewMapper.ts |  9 +-
+ .../CharacterDs3BloodlineChild.ts             |  8 +-
+ .../GeneralDetailOverviewVisuals.ts           | 17 +++-
+ .../scripts/ui/core/BloodlineVignetteText.ts  |  5 +-
+ .../scripts/ui/core/NurtureFlowController.ts  |  3 +-
+ .../ui/core/UIBloodlineMirrorPlaceholders.ts  |  3 +
+ .../ui/core/UIBloodlineMirrorStageResult.ts   | 12 +--
+ .../core/UIBloodlineMirrorTransitionLayout.ts | 14 ++++
+ assets/scripts/ui/fun/FunLobbyDirector.ts     |  3 +-
+ tests/BloodlineMirrorStageResult.test.ts      | 13 ++-
+ tests/BloodlineVignetteText.test.ts           | 23 ++++--
+ tests/FateLoreHidden.test.ts                  | 82 +++++++++++++++++++
+ 16 files changed, 199 insertions(+), 35 deletions(-)
+ create mode 100644 assets/scripts/core/config/FateLoreVisibility.ts
+ create mode 100644 tests/FateLoreHidden.test.ts
+
+diff --git a/assets/scripts/core/config/FateLoreVisibility.ts b/assets/scripts/core/config/FateLoreVisibility.ts
+new file mode 100644
+index 000000000..1c4787a58
+--- /dev/null
++++ b/assets/scripts/core/config/FateLoreVisibility.ts
+@@ -0,0 +1,23 @@
++/**
++ * FateLoreVisibility — 命紋、命鏡、命格、命相（含英靈命相）的顯示總開關（使用者 12/26 定案：改成長線彩蛋，暫不揭露）。
++ * 只藏不刪：程式、資料、存檔欄位都照舊；要揭露時把 visible 改成 true。
++ */
++export const FATE_LORE_FLAGS = { visible: false };
++
++const HIDDEN_FATE_TERMS = /命紋|命鏡|命格|命相/;
++
++/** 開關關著、而且這段字提到命紋類詞：不可上畫面 */
++export function fateLoreBlocked(text: string | null | undefined): boolean {
++    return !FATE_LORE_FLAGS.visible && !!text && HIDDEN_FATE_TERMS.test(text);
++}
++
++/** 台詞／提示池用：拿掉不可上畫面的句子 */
++export function visibleFateLines<T extends string>(lines: readonly T[]): T[] {
++    return lines.filter((line) => !fateLoreBlocked(line));
++}
++
++/** 只有一句、抽不掉時改口：命格／命相改說資質，「命鏡」「命紋」字樣拿掉 */
++export function rewordFateLore(text: string): string {
++    if (!fateLoreBlocked(text)) return text;
++    return text.replace(/命格|命相/g, '資質').replace(/命紋|命鏡(：)?/g, '');
++}
+diff --git a/assets/scripts/core/dialogue/LifeSkillLineService.ts b/assets/scripts/core/dialogue/LifeSkillLineService.ts
+index 4176132b8..baf5785d0 100644
+--- a/assets/scripts/core/dialogue/LifeSkillLineService.ts
++++ b/assets/scripts/core/dialogue/LifeSkillLineService.ts
+@@ -1,4 +1,6 @@
+ // @spec-source → 武將台詞系統（PROG-2-9964）；生活技能台詞接遊戲（PROG-2-11199）
++import { fateLoreBlocked, visibleFateLines } from '../config/FateLoreVisibility';
++
+ /**
+  * LifeSkillLineService — 生活技能練習台詞（每武將 × 50 技能 × start／good／fail_or_idle）
+  *
+@@ -193,7 +195,7 @@ export class LifeSkillLineService {
+         const slot = this._slots.get(skillId);
+         const personal = slot?.personal[generalId];
+         if (Array.isArray(personal)) {
+-            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0);
++            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0 && !fateLoreBlocked(l));
+             if (usable.length > 0) {
+                 const idx = Math.min(usable.length - 1, Math.max(0, Math.floor(this._random() * usable.length)));
+                 return usable[idx];
+@@ -202,7 +204,7 @@ export class LifeSkillLineService {
+         const own = slot?.data[generalId]?.[kind];
+         // 中台完整版的句子是加句池：與既有句一起隨機取，不覆蓋舊句
+         const extra = slot ? fullSliceOf(slot.full[generalId] ?? [], kind) : [];
+-        const pool = [...(typeof own === 'string' && own.trim() ? [own] : []), ...extra];
++        const pool = visibleFateLines([...(typeof own === 'string' && own.trim() ? [own] : []), ...extra]);
+         if (pool.length > 0) return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
+         return this._genericLine(kind);
+     }
+diff --git a/assets/scripts/core/systems/LoadingTips.ts b/assets/scripts/core/systems/LoadingTips.ts
+index 33f2fa554..02e67d3a4 100644
+--- a/assets/scripts/core/systems/LoadingTips.ts
++++ b/assets/scripts/core/systems/LoadingTips.ts
+@@ -17,6 +17,8 @@ export const LOADING_TIP_CATEGORIES: readonly LoadingTipCategory[] = ['system',
+ /** 資料檔路徑（resources 相對路徑，不含副檔名） */
+ export const BLOODLINE_MIRROR_LOADING_TIPS_PATH = 'ui-spec/content/bloodline-mirror-loading-tips-v1';
+ 
++import { visibleFateLines } from '../config/FateLoreVisibility';
++
+ export const LOADING_TIP_MIN_COUNT = 1;
+ export const LOADING_TIP_MAX_COUNT = 2;
+ 
+@@ -54,10 +56,10 @@ function unit(random: () => number): number {
+ export function pickLoadingTips(content: LoadingTipsContent, options: PickLoadingTipsOptions): string[] {
+     const weights = options.owned ? content.weights.owned : content.weights.unowned;
+     const remaining: Record<LoadingTipCategory, string[]> = {
+-        system: [...content.categories.system],
+-        history: [...content.categories.history],
+-        bloodline: [...content.categories.bloodline],
+-        tease: [...content.categories.tease],
++        system: visibleFateLines(content.categories.system),
++        history: visibleFateLines(content.categories.history),
++        bloodline: visibleFateLines(content.categories.bloodline),
++        tease: visibleFateLines(content.categories.tease),
+     };
+     const picked: string[] = [];
+ 
+diff --git a/assets/scripts/core/systems/SageRemarkTemplates.ts b/assets/scripts/core/systems/SageRemarkTemplates.ts
+index 4e48013bc..76fae4e32 100644
+--- a/assets/scripts/core/systems/SageRemarkTemplates.ts
++++ b/assets/scripts/core/systems/SageRemarkTemplates.ts
+@@ -11,6 +11,7 @@
+  */
+ import type { FactorColor } from './FactorInheritance';
+ import type { SageId } from './SageDivination';
++import { rewordFateLore } from '../config/FateLoreVisibility';
+ 
+ type ColorLines = Readonly<Record<FactorColor, string>>;
+ 
+@@ -137,5 +138,5 @@ export function renderSageRemarkText(sageId: string, color: FactorColor, keyword
+     const set = SAGE_REMARK_TEMPLATES[sageId as SageId];
+     if (!set) return null;
+     const kw = keyword?.trim();
+-    return kw ? set.withKeyword[color].split('{keyword}').join(kw) : set.plain[color];
++    return rewordFateLore(kw ? set.withKeyword[color].split('{keyword}').join(kw) : set.plain[color]);
+ }
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index 44c744a3f..52a0b392b 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -32,6 +32,7 @@ import { resolveRarityTier } from '../../core/utils/RarityResolver';
+ import { resolveCommercialBand } from '../../core/utils/CommercialRarityBand';
+ import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../../core/utils/PlayerFacingText';
+ import { anyStatCapped, battleCapStarNote, innateStatOf, percentStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
++import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
+ 
+ /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
+ function ageWithPeakCurve(config: { age?: number }): string {
+@@ -347,8 +348,8 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource:
+             biographyBody: buildBiographyBody(config),
+             biographyQuip: (config.historicalQuip ?? '').trim(),
+             biographyQuipKey: `ui.general.quip.${config.id}`,
+-            crestTitle: ovText(CREST_TITLE_DISPLAY[crestState]),
+-            crestHint: buildCrestHint(config, crestState),
++            crestTitle: FATE_LORE_FLAGS.visible ? ovText(CREST_TITLE_DISPLAY[crestState]) : '',
++            crestHint: FATE_LORE_FLAGS.visible ? buildCrestHint(config, crestState) : '',
+             crestState,
+             storyCells: buildStoryCells(config),
+         },
+@@ -469,8 +470,8 @@ export function buildGeneralDetailOverviewContentState(
+         crestHint: overview.cards.crestHint,
+         crestState,
+         crestFaceResource: 'sprites/ui_families/general_detail/formal/crest_face_formal',
+-        crestGlyphPrimary: buildCrestGlyphPrimary(config),
+-        crestGlyphSecondary: buildCrestGlyphSecondary(config),
++        crestGlyphPrimary: FATE_LORE_FLAGS.visible ? buildCrestGlyphPrimary(config) : '',
++        crestGlyphSecondary: FATE_LORE_FLAGS.visible ? buildCrestGlyphSecondary(config) : '',
+         storyCells,
+         dualLayerStats: buildDualLayerStats(config),
+         profilePresentation: {
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts
+index f6d09be72..c7bd98320 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts
+@@ -17,6 +17,7 @@ import { parseHexRgb } from '../../../core/systems/FactorTagTokens';
+ import { FactorMaskPresenter, factorLabelTint } from '../../../core/systems/FactorMaskState';
+ import { buildGeneralDetailOverview, formatBloodlineDisplayName } from '../GeneralDetailOverviewMapper';
+ import { UNNAMED_BLOODLINE, factorDisplayName, geneColorName } from '../../../core/utils/PlayerFacingText';
++import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
+ 
+ export interface Ds3FactorRow {
+     icon: string;
+@@ -58,6 +59,8 @@ const CREST_STATE_TEXT: Record<string, string> = { revealed: '命紋已顯', hid
+ /** 覺醒軌道、英靈卡與展開按鈕目前只有設計稿範例，資料接好前不顯示 */
+ const BLOODLINE_DEMO_NODES = ['BloodlineTrack', 'BloodlineUltimateCond', 'BloodlineSpirit_title', 'BloodlineSpirit_card', 'BloodlineExpand'];
+ 
++/** 靈獸卡標題節點（版面檔的自動命名） */
++const BEAST_TITLE_NODE = 'CharacterDs3TabBloodline_div_17';
+ const FACTOR_ICON: Record<string, string> = { 戰鬥: '⚔', 體魄: '🛡', 特質: '🛡', 戰法: '📖' };
+ const LOCKED_ICON = '✨';
+ const MASKED_ICON = '🔒';
+@@ -116,7 +119,7 @@ export function buildDs3BloodlineView(cfg: GeneralConfig, stage: MilestoneStage
+         awakeningProgress: clampPercent(cards.awakeningProgress),
+         factors,
+         serial: cfg.bloodlineId ? formatBloodlineDisplayName(cfg.bloodlineId, UNNAMED_BLOODLINE) : '—',
+-        stateText: CREST_STATE_TEXT[String((cfg as { crestState?: string }).crestState)] ?? '—',
++        stateText: FATE_LORE_FLAGS.visible ? CREST_STATE_TEXT[String((cfg as { crestState?: string }).crestState)] ?? '—' : '',
+         ultimateName: (cfg as { awakeningTitle?: string }).awakeningTitle ?? '—',
+         ultimateDesc: cards.crestHint,
+         father: parents[0] ?? '父：—',
+@@ -154,6 +157,8 @@ export class CharacterDs3BloodlineChild extends ChildPanelBase {
+         this._setText('BloodlineFamily', view.bloodlineName);
+         this._setText('BloodlineSerial', view.serial);
+         this._setText('BloodlineState', view.stateText);
++        this._setActive('BloodlineState', view.stateText !== '');
++        this._setText(BEAST_TITLE_NODE, FATE_LORE_FLAGS.visible ? '命紋靈獸' : '靈獸');
+         this._setText('BeastGlyph', view.beast.glyph);
+         this._setText('BeastName', view.beast.name);
+         this._setText('BeastType', view.beast.type);
+@@ -164,6 +169,7 @@ export class CharacterDs3BloodlineChild extends ChildPanelBase {
+         this._setText('BeastHint', view.beast.hint);
+         this._setText('BloodlineUltimateName', view.ultimateName);
+         this._setText('BloodlineUltimateDesc', view.ultimateDesc);
++        this._setActive('BloodlineUltimateDesc', view.ultimateDesc !== '');
+ 
+         this._setText('BloodlineEp', String(view.ep));
+         this._setText('BloodlineEpLabel', view.epLabel);
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
+index f92f608b7..420e2096b 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts
+@@ -7,7 +7,7 @@
+  * 目前 production Overview 仍走 legacy shell-host 路徑，但第二階段 UCUF 收斂需要
+  * 讓 shell 與 unified child 共用同一份 content visual pass，避免兩條路各自漂移。
+  */
+-import { Color, Label, Sprite, UIOpacity, UITransform } from 'cc';
++import { Color, Label, Sprite, UIOpacity, UITransform, Widget } from 'cc';
+ import type { Node } from 'cc';
+ import type { GeneralDetailCrestState } from '../../../core/models/GeneralUnit';
+ import type { GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
+@@ -15,6 +15,7 @@ import type { SpriteFrame } from 'cc';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import { applyUIRarityMarkToNodes } from '../../core/UIRarityMarkVisual';
+ import { getSpriteFillColor, setSpriteFillColor } from '../SolidBackground';
++import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
+ 
+ type OverviewVisualPassPaths = {
+     coreStatsCard: string;
+@@ -490,6 +491,19 @@ function _setLabelText(root: Node, path: string, text: string): void {
+     _refreshRenderable(label);
+ }
+ 
++/** 命紋卡與分隔線收起，血脈摘要卡往右補滿（右緣改與卡片內距 28 對齊） */
++function _hideCrestCard(root: Node, paths: OverviewVisualPassPaths): void {
++    const cardPath = paths.crestHint?.slice(0, paths.crestHint.lastIndexOf('/'));
++    if (!cardPath?.endsWith('BloodlineCrestCard')) return;
++    const unified = cardPath.slice(0, cardPath.lastIndexOf('/'));
++    _setNodeActive(root, cardPath, false);
++    _setNodeActive(root, `${unified}/BloodlineDivider`, false);
++    const widget = root.getChildByPath(`${unified}/BloodlineSummaryCard`)?.getComponent(Widget);
++    if (!widget) return;
++    widget.right = 28;
++    widget.updateAlignment();
++}
++
+ function _setNodeActive(root: Node, path: string, active: boolean): void {
+     const node = root.getChildByPath(path);
+     if (!node) return;
+@@ -511,6 +525,7 @@ function _applyAwakeningProgressToRoot(root: Node, progress: number, fillPath: s
+ 
+ function _applyCrestStateToRoot(root: Node, state: GeneralDetailCrestState, paths: OverviewVisualPassPaths): void {
+     const visual = CREST_VISUAL_STATE[state] ?? CREST_VISUAL_STATE.placeholder;
++    if (!FATE_LORE_FLAGS.visible) _hideCrestCard(root, paths);
+ 
+     if (paths.crestStateLabel) {
+         _setLabelText(root, paths.crestStateLabel, visual.label);
+diff --git a/assets/scripts/ui/core/BloodlineVignetteText.ts b/assets/scripts/ui/core/BloodlineVignetteText.ts
+index 721202abd..ca1d86a38 100644
+--- a/assets/scripts/ui/core/BloodlineVignetteText.ts
++++ b/assets/scripts/ui/core/BloodlineVignetteText.ts
+@@ -13,6 +13,7 @@
+  */
+ import type { GeneralConfig, GeneralDetailStorySlot } from '../../core/models/GeneralUnit';
+ import { fillBreedText, type BreedTextLookup } from './BreedingTexts';
++import { FATE_LORE_FLAGS, visibleFateLines } from '../../core/config/FateLoreVisibility';
+ 
+ /** 開窗固定格數，對應 layout 的 vignetteCell0~vignetteCell5 */
+ export const BLOODLINE_VIGNETTE_CELL_COUNT = 6;
+@@ -82,10 +83,10 @@ export function bloodlineVignetteViewOf(source: VignetteSource, lookup: BreedTex
+     const cells = ordered.map((cell, index): BloodlineVignetteCell => {
+         const unlocked = index < unlockedCount;
+         const label = vignetteText(lookup, `ui.bloodline.vignette.slot.${cell.slot}`);
+-        const body = unlocked ? cell.text.trim() : vignetteText(lookup, 'ui.bloodline.vignette.locked', String(index + 1));
++        const body = unlocked ? cell.text.trim() : vignetteText(lookup, 'ui.bloodline.vignette.locked', String(index + 1)).replace(FATE_LORE_FLAGS.visible ? '' : '或命紋覺醒', '');
+         return { slot: cell.slot, unlocked, line: vignetteText(lookup, 'ui.bloodline.vignette.cell', String(index + 1), label, body) };
+     });
+-    const rumor = source.bloodlineRumor?.trim();
++    const rumor = visibleFateLines([source.bloodlineRumor?.trim() ?? ''])[0];
+     return {
+         title: vignetteText(lookup, 'ui.bloodline.vignette.title', source.name ?? ''),
+         rumor: rumor || vignetteText(lookup, 'ui.bloodline.vignette.no_rumor'),
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 824bcd271..10fc98ee4 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -83,6 +83,7 @@ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/Acad
+ import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
+ import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
+ import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
++import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
+ 
+ 
+ export const STAT_LABELS: Record<string, string> = {
+@@ -677,7 +678,7 @@ export class NurtureFlowController {
+         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
+ 
+         const texts: Record<string, string> = {
+-            flowTitle: '血脈命鏡 · 培育',
++            flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
+             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
+             flowNotice: this._notice,
+             flowEmptyHint: '目前沒有需要處理的子嗣。子嗣滿 5 歲會自動開獎，請回大廳推進季度。',
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
+index a6c7752db..bd81e8bc3 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
+@@ -7,6 +7,7 @@
+ import { Label, Node, Sprite } from 'cc';
+ import { SolidBackground } from '../components/SolidBackground';
+ import type { UITemplateBinder } from './UITemplateBinder';
++import { fillMirrorRow } from './UIBloodlineMirrorTransitionLayout';
+ 
+ /** 只在有正式圖時顯示 */
+ export const MIRROR_ART_SLOTS: readonly string[] = [
+@@ -42,4 +43,6 @@ export function hideEmptyMirrorPlaceholders(binder: UITemplateBinder): void {
+     }
+     const rail = binder.getNode('StoryRail');
+     if (rail) rail.active = anyCell || hasArt(rail);
++    const crest = binder.getNode('CrestLabel')?.getComponent(Label);
++    if (crest) fillMirrorRow(binder, crest.string);
+ }
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorStageResult.ts b/assets/scripts/ui/core/UIBloodlineMirrorStageResult.ts
+index 4c5b011ca..49380f9ea 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorStageResult.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorStageResult.ts
+@@ -1,4 +1,6 @@
+ // @spec-source → 武將人物介面規格書.md §6.7（升星、覺醒、名聲的分工）；WBS BML-06（PROG-2-2126）
++import { FATE_LORE_FLAGS, rewordFateLore } from '../../core/config/FateLoreVisibility';
++
+ /**
+  * UIBloodlineMirrorStageResult — 五階奧義升星／覺醒成功時，命鏡結果頁要顯示的文字（純邏輯，不依賴 cc）。
+  *
+@@ -27,8 +29,8 @@ export function buildStageAwakenedTexts(t: MirrorTextLookup, name: string, stage
+         HeaderSubtitle: t('ui.general.ultimate.result.awaken.subtitle'),
+         PhaseLabel: t('ui.general.ultimate.result.awaken.phase', n),
+         RarityLabel: t('ui.general.ultimate.result.awaken.progress', n),
+-        MirrorLabel: t('ui.general.ultimate.result.awaken.mirror'),
+-        CrestLabel: t('ui.general.ultimate.result.awaken.crest'),
++        MirrorLabel: rewordFateLore(t('ui.general.ultimate.result.awaken.mirror')),
++        CrestLabel: FATE_LORE_FLAGS.visible ? t('ui.general.ultimate.result.awaken.crest') : '',
+         ProgressLabel: t('ui.general.ultimate.result.awaken.done'),
+         PrimaryActionLabel: t(CONTINUE_KEY),
+     };
+@@ -38,13 +40,13 @@ export function buildStageAwakenedTexts(t: MirrorTextLookup, name: string, stage
+ export function buildStageCapRaisedTexts(t: MirrorTextLookup, name: string, capBefore: number, cap: number): MirrorStageResultTexts {
+     const after = String(cap);
+     return {
+-        StateBadgeLabel: t('ui.general.ultimate.result.raise.badge'),
++        StateBadgeLabel: rewordFateLore(t('ui.general.ultimate.result.raise.badge')),
+         HeaderTitle: t('ui.general.ultimate.result.raise.title', name),
+         HeaderSubtitle: t('ui.general.ultimate.result.raise.subtitle'),
+         PhaseLabel: t('ui.general.ultimate.result.raise.phase', String(capBefore), after),
+         RarityLabel: t('ui.general.ultimate.result.raise.reach', after),
+-        MirrorLabel: t('ui.general.ultimate.result.raise.mirror'),
+-        CrestLabel: t('ui.general.ultimate.result.raise.crest'),
++        MirrorLabel: rewordFateLore(t('ui.general.ultimate.result.raise.mirror')),
++        CrestLabel: FATE_LORE_FLAGS.visible ? t('ui.general.ultimate.result.raise.crest') : '',
+         ProgressLabel: t('ui.general.ultimate.result.raise.done'),
+         PrimaryActionLabel: t(CONTINUE_KEY),
+     };
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorTransitionLayout.ts b/assets/scripts/ui/core/UIBloodlineMirrorTransitionLayout.ts
+index 5559010eb..421c20328 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorTransitionLayout.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorTransitionLayout.ts
+@@ -158,6 +158,20 @@ export function applyMirrorTransitionLayout(binder: UITemplateBinder): void {
+     if (plate) plate.enabled = false;
+ }
+ 
++/** 直版的命鏡、命紋兩欄並排；命紋欄沒字時把命鏡欄拉成整排置中，不留半邊空白 */
++export function fillMirrorRow(binder: UITemplateBinder, crestText: string): void {
++    const size = view.getVisibleSize();
++    if (size.height <= size.width) return;
++    const frames = mirrorTransitionFrames(size.width, size.height);
++    const node = binder.getNode('MirrorLabel');
++    if (!node) return;
++    const { x, w } = frames.MirrorLabel;
++    // 同一頁會重複使用（覺醒後接灌注）：命紋欄又有字時要還原成半寬
++    const right = crestText === '' ? frames.CrestLabel.x + frames.CrestLabel.w : x + w;
++    node.getComponent(UITransform)?.setContentSize(right - x, frames.MirrorLabel.h);
++    node.setPosition((x + right) / 2 - size.width / 2, node.position.y, 0);
++}
++
+ /** Page-only: the beige lock plate is hidden; unowned texts become pale gold with a dark outline */
+ export const MIRROR_UNOWNED_TEXT_COLOR = new Color(244, 228, 178, 255);
+ export const MIRROR_UNOWNED_OUTLINE_COLOR = new Color(10, 8, 6, 255);
+diff --git a/assets/scripts/ui/fun/FunLobbyDirector.ts b/assets/scripts/ui/fun/FunLobbyDirector.ts
+index d5489851c..6404d657e 100644
+--- a/assets/scripts/ui/fun/FunLobbyDirector.ts
++++ b/assets/scripts/ui/fun/FunLobbyDirector.ts
+@@ -23,6 +23,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { tryToddlerBarkTap } from './FunToddlerBarkView';
+ import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
++import { rewordFateLore } from '../../core/config/FateLoreVisibility';
+ 
+ /** 還沒播的新招募武將（記憶體；大廳沒開時先排著，回大廳補播） */
+ const _recruitQueue: StageGeneral[] = [];
+@@ -113,7 +114,7 @@ async function runMoonParty(lines: FunStageLines): Promise<boolean> {
+         const outcome = await claimFunReward(s.api, { bundleId: beat.bundleId, grantKey: beat.grantKey, sourceKind: 'fun02', sourceRef: id });
+         const note = outcome.ok && outcome.applied > 0 && beat.giftName ? env.translate('fun.fun02.gift.line', beat.giftName, String(outcome.applied)) : beat.giftName;
+         slots.push({ generalId: id, name: guest.name ?? id });
+-        beats.push({ slot: slots.length - 1, speakerName: guest.name ?? id, text: beat.toastText, osText: beat.osText, noteText: note });
++        beats.push({ slot: slots.length - 1, speakerName: guest.name ?? id, text: rewordFateLore(beat.toastText), osText: beat.osText, noteText: note });
+     }
+     if (slots.length === 0) return false;
+     beats.push({ text: env.translate('fun.fun02.close') });
+diff --git a/tests/BloodlineMirrorStageResult.test.ts b/tests/BloodlineMirrorStageResult.test.ts
+index 01a40a775..fffcc4cf0 100644
+--- a/tests/BloodlineMirrorStageResult.test.ts
++++ b/tests/BloodlineMirrorStageResult.test.ts
+@@ -1,6 +1,7 @@
+ /**
+  * BloodlineMirrorStageResult — 升星／覺醒成功的命鏡結果頁（BML-06，PROG-2-2126）
+  */
++import { FATE_LORE_FLAGS } from '../assets/scripts/core/config/FateLoreVisibility';
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { LayerType, UIConfig, UIID } from '../assets/scripts/core/config/UIConfig';
+@@ -27,10 +28,14 @@ export function createBloodlineMirrorStageResultSuite(): TestSuite {
+     const suite = new TestSuite('BloodlineMirrorStageResult (命鏡升星覺醒結果頁 BML-06 PROG-2-2126)');
+ 
+     suite.test('覺醒結果：顯示武將與點亮的階段，所有節點都有文字', () => {
+-        const texts = buildStageAwakenedTexts(lookupOf('zh-TW').t, '曹操', 3);
+-        for (const node of MIRROR_STAGE_RESULT_NODES) assert.isTrue(texts[node].length > 0, node);
+-        assert.isTrue(texts.HeaderTitle.includes('曹操'));
+-        assert.isTrue(texts.PhaseLabel.includes('3'));
++        // 原斷言針對揭露狀態；命紋類詞現由總開關預設藏起（見 FateLoreHidden）
++        FATE_LORE_FLAGS.visible = true;
++        try {
++            const texts = buildStageAwakenedTexts(lookupOf('zh-TW').t, '曹操', 3);
++            for (const node of MIRROR_STAGE_RESULT_NODES) assert.isTrue(texts[node].length > 0, node);
++            assert.isTrue(texts.HeaderTitle.includes('曹操'));
++            assert.isTrue(texts.PhaseLabel.includes('3'));
++        } finally { FATE_LORE_FLAGS.visible = false; }
+     });
+ 
+     suite.test('升星結果：顯示上限變化，不殘留模板的確認升星與進度百分比', () => {
+diff --git a/tests/BloodlineVignetteText.test.ts b/tests/BloodlineVignetteText.test.ts
+index aa31c9480..0859725c2 100644
+--- a/tests/BloodlineVignetteText.test.ts
++++ b/tests/BloodlineVignetteText.test.ts
+@@ -4,6 +4,7 @@
+  * 鎖住：六格依 origin→future 排序；取得開 1 格、每多 1 轉多開 1 格、命紋覺醒全開；
+  * 傳聞缺時顯示備援；沒有故事時顯示未記載；語系表查到時採用語系表；四語系都有開窗字串。
+  */
++import { FATE_LORE_FLAGS } from '../assets/scripts/core/config/FateLoreVisibility';
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -37,15 +38,19 @@ export function createBloodlineVignetteTextSuite(): TestSuite {
+     const suite = new TestSuite('BloodlineVignetteText (血統小傳開窗 PROG-2-1428)');
+ 
+     suite.test('1 轉：只開第一格，其餘顯示解鎖條件，依出身到未來排序', () => {
+-        const view = bloodlineVignetteViewOf(general());
+-        assert.equals(6, view.cells.length);
+-        assert.equals('origin,faction,role,awakening,bloodline,future', view.cells.map((cell) => cell.slot).join(','));
+-        assert.equals('1．出身　橋畔機鋒識人', view.cells[0].line);
+-        assert.equals('2．陣營　（2 轉或命紋覺醒後解鎖）', view.cells[1].line);
+-        assert.equals('已解鎖 1/6', view.progress);
+-        assert.equals('血統小傳　曹操', view.title);
+-        assert.equals('祖祠地底埋著一枚黑羽虎符。', view.rumor);
+-        assert.equals('關閉', view.closeLabel);
++        // 原斷言針對揭露狀態；命紋類詞現由總開關預設藏起（見 FateLoreHidden）
++        FATE_LORE_FLAGS.visible = true;
++        try {
++            const view = bloodlineVignetteViewOf(general());
++            assert.equals(6, view.cells.length);
++            assert.equals('origin,faction,role,awakening,bloodline,future', view.cells.map((cell) => cell.slot).join(','));
++            assert.equals('1．出身　橋畔機鋒識人', view.cells[0].line);
++            assert.equals('2．陣營　（2 轉或命紋覺醒後解鎖）', view.cells[1].line);
++            assert.equals('已解鎖 1/6', view.progress);
++            assert.equals('血統小傳　曹操', view.title);
++            assert.equals('祖祠地底埋著一枚黑羽虎符。', view.rumor);
++            assert.equals('關閉', view.closeLabel);
++        } finally { FATE_LORE_FLAGS.visible = false; }
+     });
+ 
+     suite.test('轉數多開格數；命紋覺醒六格全開', () => {
+diff --git a/tests/FateLoreHidden.test.ts b/tests/FateLoreHidden.test.ts
+new file mode 100644
+index 000000000..c4cf906cc
+--- /dev/null
++++ b/tests/FateLoreHidden.test.ts
+@@ -0,0 +1,82 @@
++import { TestSuite, assert } from './TestRunner';
++import { FATE_LORE_FLAGS, fateLoreBlocked, rewordFateLore } from '../assets/scripts/core/config/FateLoreVisibility';
++import { pickLoadingTips } from '../assets/scripts/core/systems/LoadingTips';
++import { renderSageRemarkText, SAGE_REMARK_TEMPLATES } from '../assets/scripts/core/systems/SageRemarkTemplates';
++import { buildStageAwakenedTexts, buildStageCapRaisedTexts } from '../assets/scripts/ui/core/UIBloodlineMirrorStageResult';
++import { bloodlineVignetteViewOf } from '../assets/scripts/ui/core/BloodlineVignetteText';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const read = (rel: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
++const zh = read('assets/resources/i18n/zh-TW.json');
++const tr = (key: string, ...args: string[]): string => {
++    const raw = zh[key] ?? key.split('.').reduce((o: any, k) => o?.[k], zh) ?? key;
++    return args.reduce((s: string, a, i) => s.split(`{${i}}`).join(a), String(raw));
++};
++
++/** 畫面用字不可出現命紋類詞 */
++const clean = (texts: unknown, where: string): void => {
++    const found = JSON.stringify(texts).match(/命紋|命鏡|命格|命相/);
++    assert.isTrue(!found, `${where} 出現 ${found?.[0]}`);
++};
++
++export function createFateLoreHiddenSuite(): TestSuite {
++    const suite = new TestSuite('FateLoreHidden');
++
++    suite.test('開關預設關閉', () => {
++        assert.isFalse(FATE_LORE_FLAGS.visible);
++        assert.isTrue(fateLoreBlocked('命紋已顯'));
++        assert.equals('此子資質奇特', rewordFateLore('此子命格奇特'));
++    });
++
++    suite.test('突破與覺醒結果頁', () => {
++        const awakened = buildStageAwakenedTexts(tr, '趙雲', 2);
++        const raised = buildStageCapRaisedTexts(tr, '趙雲', 1, 2);
++        clean([awakened, raised], '結果頁');
++        assert.equals('', awakened.CrestLabel);
++        assert.isTrue(awakened.MirrorLabel.length > 0 && raised.StateBadgeLabel.length > 0);
++    });
++
++    suite.test('載入提示與大廳過場提示', () => {
++        const content = read('assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json');
++        for (const owned of [true, false]) {
++            for (let i = 0; i < 200; i++) {
++                let seed = i + 1;
++                const random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
++                const tips = pickLoadingTips(content, { owned, count: 2, random });
++                assert.isTrue(tips.length > 0);
++                clean(tips, '提示');
++            }
++        }
++    });
++
++    suite.test('賢者評語每一句', () => {
++        for (const sageId of Object.keys(SAGE_REMARK_TEMPLATES)) {
++            for (const color of ['blue', 'pink', 'green', 'purple', 'white', 'red'] as const) {
++                clean([renderSageRemarkText(sageId, color, null), renderSageRemarkText(sageId, color, '勇')], sageId);
++            }
++        }
++    });
++
++    suite.test('血脈故事格：未解鎖說明與傳聞', () => {
++        const view = bloodlineVignetteViewOf({ name: '趙雲', bloodlineRumor: '夢見命紋', storyStripCells: [{ slot: 'origin', text: '出身' }, { slot: 'faith', text: '信念' }] } as any, tr);
++        clean(view, '故事格');
++    });
++
++    suite.test('新寫的畫面用字不可直接帶命紋類詞（要先接總開關）', () => {
++        // 已接開關，或由載入頁（E 線重做中）自行過濾的字串鍵
++        const handled = /^(ui\.general\.ultimate\.result\.(awaken|raise)\.(mirror|crest|badge)|ui\.bloodline\.vignette\.locked|fun\.fun02\.zhuge_liang\.toast|bloodline\.mirror\.tip\.|ui\.mingjing\.loading\.title)/;
++        const keys: string[] = [];
++        const walk = (o: any, prefix: string): void => {
++            for (const [k, v] of Object.entries(o)) {
++                const key = prefix ? `${prefix}.${k}` : k;
++                if (v && typeof v === 'object') walk(v, key);
++                else if (/命紋|命鏡|命格|命相/.test(String(v)) && !handled.test(key)) keys.push(key);
++            }
++        };
++        walk(zh, '');
++        assert.equals('', keys.join(','));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
