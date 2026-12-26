@@ -11,7 +11,8 @@
 import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, Node, Rect, UITransform, Vec3 } from 'cc';
 import { battleTimeScale, isEnemyTurnPlaybackActive } from '../../core/systems/BattleTimeScale';
 import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom } from '../shared/DuelStaging';
-import { isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, touchDistance } from '../shared/BattlePinchZoom';
+import { atPinchZoomMin, centeredZoom, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
+import { loadBattleControlPrefs, onWholeBoardChanged } from '../../core/systems/BattleSettingsView';
 import {
   clampPhonePan, PHONE_CAMERA_MOVE_SEC, PHONE_EDGE_DELAY_SEC, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform,
   findClashCells, phoneCameraEase, phoneEdgeScrollSpeed, phonePanToShow, phonePanToShowAll, type ClashUnit, type PhoneBoardExtent, type PhoneBoardGeometry,
@@ -70,8 +71,11 @@ export class PhonePortraitBoard extends Component {
   private readonly screenPoint = new Vec3();
   /** 雙指縮放：相對於直拿鏡頭的螢幕比例變換（NO_ZOOM＝預設大小） */
   private zoom: ScreenZoom = NO_ZOOM;
-  /** 部署格寬佔底圖寬的比例（量測時記下，算縮放下限用） */
-  private deployFrac = 0;
+  /** 全棋盤外框的左右、中心高度（底圖比例座標，量測時記下）：整盤下限與置中用 */
+  private fullL = 0;
+  private fullR = 0;
+  private midNy = 0;
+  private unwhole: (() => void) | null = null;
   private readonly touches = new Map<number, { x: number; y: number }>();
   private pinch: { dist: number; scale: number } | null = null;
   /** 覆蓋層（單位血條、飄字）的預設位置與倍率，縮放時以此為底 */
@@ -85,6 +89,7 @@ export class PhonePortraitBoard extends Component {
     setBoardFocusSink((lane, depth) => view.focus(lane, depth));
     // 點選兵卡就是要部署：鏡頭回到我方部署格
     view.unselect = services().event.on(UI_EVENTS.CardSelected, () => { if (!view.atHome) view.goHome(); });
+    view.unwhole = onWholeBoardChanged((on) => view.setWholeBoard(on));
     for (const [type, fn] of view.listeners) input.on(type as typeof Input.EventType.TOUCH_START, fn, view);
     view.enter();
     return view;
@@ -95,6 +100,8 @@ export class PhonePortraitBoard extends Component {
     this.unwatch = null;
     this.unselect?.();
     this.unselect = null;
+    this.unwhole?.();
+    this.unwhole = null;
     if (this.host) {
       setBoardFocusSink(null);
       setBoardPanning(false);
@@ -164,10 +171,19 @@ export class PhonePortraitBoard extends Component {
     const h = frame.height / frame.unitsPerPx;
     const extent = this.measure(w, h);
     this.frame = frame;
-    this.deployFrac = extent ? extent.deployRight - extent.deployLeft : 0;
+    this.midNy = extent ? (extent.top + extent.bottom) / 2 : 0;
     this.geo = extent ? phoneBoardGeometry(extent, w, h, frame.layout.board) : null;
     if (!this.geo) return;
     this.pan = this.geo.home;
+    // 看整盤開著：一進來就縮到整盤下限
+    if (loadBattleControlPrefs().wholeBoard) this.zoom = { s: pinchZoomMin(this.boardFrac()), tx: 0, ty: 0 };
+    this.apply();
+  }
+
+  /** 看整盤開關：開＝縮到下限；關＝回到預設大小 */
+  private setWholeBoard(on: boolean): void {
+    if (!this.geo) return;
+    this.zoom = on ? { s: pinchZoomMin(this.boardFrac()), tx: 0, ty: 0 } : NO_ZOOM;
     this.apply();
   }
 
@@ -184,6 +200,8 @@ export class PhonePortraitBoard extends Component {
     if (!(winW > 0) || !(winH > 0)) return null;
     const half = board.cellSize / 2;
     const e: PhoneBoardExtent = { top: Infinity, bottom: -Infinity, deployLeft: Infinity, deployRight: -Infinity };
+    let fullL = Infinity;
+    let fullR = -Infinity;
     const corner = new Vec3();
     for (const lane of [0, board.cols - 1]) {
       for (const depth of [0, board.rows - 1]) {
@@ -196,6 +214,8 @@ export class PhonePortraitBoard extends Component {
             const ny = 1 - this.screenPoint.y / winH;
             e.top = Math.min(e.top, ny);
             e.bottom = Math.max(e.bottom, ny);
+            fullL = Math.min(fullL, nx);
+            fullR = Math.max(fullR, nx);
             if (depth !== 0) continue;
             e.deployLeft = Math.min(e.deployLeft, nx);
             e.deployRight = Math.max(e.deployRight, nx);
@@ -203,13 +223,22 @@ export class PhonePortraitBoard extends Component {
         }
       }
     }
-    return [e.top, e.bottom, e.deployLeft, e.deployRight].every((n) => Number.isFinite(n)) ? e : null;
+    this.fullL = fullL;
+    this.fullR = fullR;
+    return [e.top, e.bottom, e.deployLeft, e.deployRight, fullL, fullR].every((n) => Number.isFinite(n)) ? e : null;
   }
 
   private apply(): void {
     const cam = this.host?.camera();
-    if (!cam || !this.geo) return;
-    const t = phoneBoardTransform(this.geo, this.pan);
+    const geo = this.geo;
+    if (!cam || !geo) return;
+    const t = phoneBoardTransform(geo, this.pan);
+    // 縮到整盤下限：棋盤中心固定在畫面正中，左右與上下不露空白（底圖重複／鏡射補滿）
+    if (this.zoom.s < 1 - 1e-6 && atPinchZoomMin(this.zoom.s, this.boardFrac())) {
+      const cx = (this.pan + ((this.fullL + this.fullR) / 2) * geo.imageW) / geo.screenW;
+      const cy = 1 - (geo.imageTop + this.midNy * geo.imageH) / geo.screenH;
+      this.zoom = centeredZoom(this.zoom.s, cx, cy);
+    }
     const z = this.zoom;
     const zoomed = !isNoZoom(z);
     // 雙指縮放套在直拿視口上：單位、特效、格子都在同一台主相機裡，視口一起縮就一起變大小
@@ -239,10 +268,10 @@ export class PhonePortraitBoard extends Component {
     node.setScale(at.scale * base.scale, at.scale * base.scale, 1);
   }
 
-  /** 棋盤寬佔螢幕寬的比例（倍率 1 時），算雙指縮放下限用 */
+  /** 全棋盤寬佔螢幕寬的比例（倍率 1 時），算雙指縮放與整盤下限用 */
   private boardFrac(): number {
     const geo = this.geo;
-    return geo && geo.screenW > 0 ? this.deployFrac * geo.imageW / geo.screenW : 0;
+    return geo && geo.screenW > 0 ? (this.fullR - this.fullL) * geo.imageW / geo.screenW : 0;
   }
 
   private setPan(pan: number): boolean {

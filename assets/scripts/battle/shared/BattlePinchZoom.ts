@@ -8,13 +8,29 @@ import { NO_ZOOM, type ScreenZoom } from './DuelStaging';
 /** 雙指縮放上限：現在大小的 1.6 倍 */
 export const PINCH_ZOOM_MAX = 1.6;
 
+/** 整盤進畫面時留的邊：全棋盤寬只用螢幕寬的這個比例，兩邊各留一點白 */
+export const PINCH_FIT_RATIO = 0.96;
+
 /**
- * 最小倍率：整個棋盤寬度進得了畫面。boardFrac＝棋盤寬佔螢幕寬的比例（倍率 1 時）。
- * 上限不超過 1，預設大小永遠是可選的範圍內。
+ * 最小倍率：整個棋盤（全部格子的外框）連兩邊少量留白都進得了畫面寬。
+ * boardFrac＝全棋盤寬佔螢幕寬的比例（倍率 1 時）。上限不超過 1，預設大小永遠是可選的範圍內。
  */
 export function pinchZoomMin(boardFrac: number): number {
     if (!(boardFrac > 0) || !Number.isFinite(boardFrac)) return 1;
-    return Math.min(1, 1 / boardFrac);
+    return Math.min(1, PINCH_FIT_RATIO / boardFrac);
+}
+
+/** 是否已到最小（整盤置中的狀態） */
+export function atPinchZoomMin(scale: number, boardFrac: number): boolean {
+    return scale <= pinchZoomMin(boardFrac) + 1e-6;
+}
+
+/**
+ * 整盤置中的變換：cx、cy＝棋盤中心在未縮放畫面上的螢幕比例座標（y 向上）。
+ * 縮放後中心落在 (0.5, 0.5)，左右各多出的部分由底圖重複或鏡射補滿。
+ */
+export function centeredZoom(scale: number, cx: number, cy: number): ScreenZoom {
+    return { s: scale, tx: 0.5 - scale * cx, ty: 0.5 - scale * cy };
 }
 
 /** 把倍率夾在 [最小, PINCH_ZOOM_MAX]；非有限數視為預設 1 */

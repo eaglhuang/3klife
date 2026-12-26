@@ -8,7 +8,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { NO_ZOOM, type ScreenZoom } from '../assets/scripts/battle/shared/DuelStaging';
 import {
-    PINCH_ZOOM_MAX, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance,
+    PINCH_ZOOM_MAX, atPinchZoomMin, centeredZoom, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance,
 } from '../assets/scripts/battle/shared/BattlePinchZoom';
 
 const r6 = (n: number): number => Math.round(n * 1e6) / 1e6;
@@ -22,7 +22,7 @@ export function createBattlePinchZoomSuite(): TestSuite {
 
     suite.test('最小倍率：棋盤寬進得了畫面；不超過預設 1', () => {
         assert.equals(1, pinchZoomMin(0.5));
-        assert.equals(0.8, r6(pinchZoomMin(1.25)));
+        assert.equals(0.768, r6(pinchZoomMin(1.25)));
         assert.equals(1, pinchZoomMin(0));
         assert.equals(1, pinchZoomMin(Number.NaN));
     });
@@ -30,7 +30,7 @@ export function createBattlePinchZoomSuite(): TestSuite {
     suite.test('倍率夾限：上限 1.6，下限為最小倍率，非有限數回 1', () => {
         assert.equals(PINCH_ZOOM_MAX, clampPinchZoom(3, 0.5));
         assert.equals(1, clampPinchZoom(0.1, 0.5));
-        assert.equals(0.8, r6(clampPinchZoom(0.1, 1.25)));
+        assert.equals(0.768, r6(clampPinchZoom(0.1, 1.25)));
         assert.equals(1, clampPinchZoom(Number.POSITIVE_INFINITY, 0.5));
         assert.equals(1.2, r6(clampPinchZoom(1.2, 0.5)));
     });
@@ -66,6 +66,29 @@ export function createBattlePinchZoomSuite(): TestSuite {
         assert.equals(0.5, m?.y ?? -1);
         assert.equals(null, midpointFraction({ x: 0, y: 0 }, { x: 1, y: 1 }, 0, 400));
         assert.equals(5, touchDistance({ x: 0, y: 0 }, { x: 3, y: 4 }));
+    });
+
+    suite.test('整盤下限：375 寬、全棋盤 420 寬時下限小於 1，整盤四角都在畫面內', () => {
+        const w = 420 / 375;
+        const s = pinchZoomMin(w);
+        assert.isTrue(s < 1);
+        assert.isTrue(atPinchZoomMin(s, w));
+        const cx = 0.6;
+        const cy = 0.4;
+        const z = centeredZoom(s, cx, cy);
+        const left = screenX(z, cx - w / 2);
+        const right = screenX(z, cx + w / 2);
+        assert.isTrue(left >= 0 && right <= 1);
+        assert.equals(0.5, r6((left + right) / 2));
+        const bottom = screenY(z, cy - 0.3);
+        const top = screenY(z, cy + 0.3);
+        assert.isTrue(bottom >= 0 && top <= 1);
+        assert.equals(0.5, r6(screenY(z, cy)));
+    });
+
+    suite.test('整盤下限：未到下限時不算到最小', () => {
+        assert.isTrue(!atPinchZoomMin(1, 1.12));
+        assert.isTrue(atPinchZoomMin(1, 0.5));
     });
 
     return suite;
