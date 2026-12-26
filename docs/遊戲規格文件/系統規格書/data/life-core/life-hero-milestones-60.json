@@ -16,13 +16,13 @@
       "prelude": "舊職的最後一份印冊剛剛封存，官署同僚便悄悄擦亮了堂前那張新案。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "提早跨進官署",
           "desc": "隔天提早跨進官署，照著新印冊核對頭一日差事。",
           "nextPlace": "gov_office",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "帶著剛領的印信回家",
           "desc": "傍晚帶著剛領的印信回家，穩妥放進案頭木匣。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -38,13 +38,13 @@
       "prelude": "連著幾回議事時，這座城的倉儲、水渠與街市圖冊都被擺在正中央。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "先繞去糧倉清點實數",
           "desc": "隔天先繞去糧倉清點實數，確認城內底氣。",
           "nextPlace": "mil_granary",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "午後走進大街看市井",
           "desc": "午後走進大街看市井氣色，聽聽百姓最近缺什麼。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
@@ -60,13 +60,13 @@
       "prelude": "堂前點名那份實績被連唸兩遍，連平時最嚴格的同僚也忍不住微笑點頭。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "清晨到校場多揮了一",
           "desc": "隔日清晨到校場多揮了一輪木槍，把喜悅化成幹勁。",
           "nextPlace": "mil_arena",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "上最要好的舊友去酒",
           "desc": "約上最要好的舊友去酒肆碰一碗，低調慶賀這份肯定。",
           "nextPlace": "mkt_tavern",
           "wantMeet": "朋友"
@@ -82,13 +82,13 @@
       "prelude": "最後一捲舊檔繫妥紅繩歸架，接手的新人翻開封面便輕輕嘆了口氣說真整齊。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "難得不去衙門",
           "desc": "隔天難得不去衙門，到茶館慢慢喝完一整壺早茶。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "順著河畔緩步散心",
           "desc": "順著河畔緩步散心，把先前緊繃的步調徹底放慢。",
           "nextPlace": "out_river",
           "wantMeet": "獨自"
@@ -104,13 +104,13 @@
       "prelude": "厚毛披風與關隘舊圖早早備妥，連馬鞍上的皮帶都重新檢查得緊實。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "登上邊城垛口",
           "desc": "隔天登上邊城垛口，親自記熟四面視野與風口。",
           "nextPlace": "mil_city",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "回家寫下一封報平安",
           "desc": "回家寫下一封報平安短箋，託商隊捎回舊居。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -126,14 +126,14 @@
       "prelude": "近來遇到瑣事請示時，總笑著推給年輕人先拿主意，自己在旁端茶微笑。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "走到學府廊下",
           "desc": "隔天走到學府廊下，陪年輕後輩聊聊當年遇過的關卡。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
-          "desc": "約幾位老友到茶館敘舊，終於不必盯著沙漏趕議事。",
+          "choice": "幾位老友到茶館敘舊",
+          "desc": "約幾位老友到茶館敘舊，終於不必盯著更漏趕議事。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         }
@@ -148,13 +148,13 @@
       "prelude": "出使前幾夜都在核對國書禮節與沿途州界，包袱裡塞滿對方偏好的禮單。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "先回廳堂將此行對方",
           "desc": "隔天先回廳堂將此行對方口風與態度逐一稟報。",
           "nextPlace": "gov_hall",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把沿途見聞補進",
           "desc": "晚間回家把沿途見聞補進隨身筆記，免得日後忘記細節。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -170,13 +170,13 @@
       "prelude": "街坊最近遇見糾紛總會說先問問那位公道人，口碑悄悄在巷弄間傳開。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "上街巡看",
           "desc": "隔天上街巡看，收穫比平常多了好幾聲熱情的問候。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "寺廟靜坐片刻",
           "desc": "去寺廟靜坐片刻，提醒自己愈得好評愈要守住分寸。",
           "nextPlace": "edu_temple",
           "wantMeet": "獨自"
@@ -187,18 +187,18 @@
       "id": "hm_09",
       "category": "仕途",
       "trigger": "自願接下冷門差事",
-      "chronicle": "別人嫌繁瑣的工作被默默扛起，半年後反而成了好口碑。",
+      "chronicle": "別人嫌繁瑣的工作被默默扛起，案頭積塵終於迎來動手的一天。",
       "routineChange": "固定每早先巡視容易被忽略的角落。",
       "prelude": "那件沒人願意碰的陳年瑣事在案頭擱了好幾日，最終被默默抱回自己桌邊。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "先啃最難的那捆",
           "desc": "隔天早早進衙門拆開第一捆積塵卷宗，從最難的先做。",
           "nextPlace": "gov_office",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "先查前人怎麼做",
           "desc": "去書庫查閱多年前的舊章法，看看前人怎麼處理這樁事。",
           "nextPlace": "gov_library",
           "wantMeet": "獨自"
@@ -214,13 +214,13 @@
       "prelude": "連軸忙了好些時日，身邊熟人都看不下去，直接把人推出門去吹吹風。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "走到河畔坐著看水波",
           "desc": "隔天走到河畔坐著看水波，半件公事都不許擠進腦袋。",
           "nextPlace": "out_river",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "睡到日上三竿",
           "desc": "睡到日上三竿，再慢悠悠去茶館點一碟茶點發呆。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "路人"
@@ -236,13 +236,13 @@
       "prelude": "那天在大街幫忙扶穩一輛歪輪子的木車，彼此抬頭一愣便記住了對方的名字。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "經過那條街",
           "desc": "隔天經過那條街，忍不住多往人群裡望了一眼。",
           "nextPlace": "mkt_street",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "去茶館歇腳",
           "desc": "順道去茶館歇腳，心想若再碰上或許能聊聊。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -258,13 +258,13 @@
       "prelude": "兩個人剛比完一場酣暢切磋，擦著額頭汗水同時指著巷口那間酒肆。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "傍晚果然順路又去酒",
           "desc": "隔日傍晚果然順路又去酒肆坐了一下，笑談昨日糗事。",
           "nextPlace": "mkt_tavern",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "雜貨鋪挑一碟鹹香鹽豆",
           "desc": "去雜貨鋪挑一碟鹹香鹽豆，備著下回對飲時佐酒。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
@@ -280,13 +280,13 @@
       "prelude": "一盞油燈照著兩人把難辦的差事拆解清楚，從此心底多了個能講實話的人。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去茶館靠窗找張安靜",
           "desc": "隔天去茶館靠窗找張安靜桌子，續上昨夜還沒說完的想法。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把對方提點的關",
           "desc": "回家把對方提點的關鍵寫在竹簡側邊，留著隨時查看。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -302,15 +302,15 @@
       "prelude": "出陣前兩人反覆檢查彼此護具，沒有多餘客套，卻把擔心全藏在手勢裡。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "一起去校場複檢甲冑",
           "desc": "隔天一起去校場複檢甲冑裂痕，確認雙雙安然無恙。",
           "nextPlace": "mil_arena",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
-          "desc": "傍晚各自去藥鋪換完新布條，再並肩慢慢走回府。",
-          "nextPlace": "mkt_pharmacy",
+          "choice": "各自去醫館換完新布條",
+          "desc": "傍晚各自去醫館換完新布條，再並肩慢慢走回府。",
+          "nextPlace": "mkt_clinic",
           "wantMeet": "朋友"
         }
       ]
@@ -319,18 +319,18 @@
       "id": "hm_15",
       "category": "羈絆",
       "trigger": "完成正式結義",
-      "chronicle": "紅紙金蘭譜寫下姓名，往後風雨不再是一個人的事。",
+      "chronicle": "盟書寫下姓名，往後風雨不再是一個人的事。",
       "routineChange": "每逢節慶優先與手足相聚。",
       "prelude": "香燭早早擺上長案，傳世名酒開封那刻，連堂外的微風都安靜了下來。",
       "aftermaths": [
         {
-          "choice": "選項一",
-          "desc": "隔天帶著那份紅紙金蘭譜回家，鄭重收進最要緊的木匣。",
+          "choice": "帶著那份盟書回家",
+          "desc": "隔天帶著那份盟書回家，鄭重收進最要緊的木匣。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "結義手足去河畔吹風",
           "desc": "約結義手足去河畔吹風，笑說從此再大風浪都不怕。",
           "nextPlace": "out_river",
           "wantMeet": "朋友"
@@ -346,13 +346,13 @@
       "prelude": "這陣子兩人在街角碰面的次數變多，每次揮手都比上回多留了兩步。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "順路去茶館看看對方",
           "desc": "隔天順路去茶館看看對方在不在。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "特地去市集挑一件合",
           "desc": "特地去市集挑一件合對方口味的小物。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
@@ -368,13 +368,13 @@
       "prelude": "這些日子常託人打聽對方家中的喜好，聘禮單子改了一遍又一遍。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去布莊挑選喜氣素雅",
           "desc": "隔天去布莊挑選喜氣素雅的錦布準備裁製新衣。",
           "nextPlace": "mkt_tailor",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "回家與長輩商量吉日",
           "desc": "回家與長輩商量吉日與宴客名單。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -390,13 +390,13 @@
       "prelude": "彼此各自遇上小難題時，腦海裡第一個浮現的都是對方的名字。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "一起上早市挑些家用",
           "desc": "隔天一起上早市挑些家用。",
           "nextPlace": "mkt_street",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "把新添的物件一一歸位",
           "desc": "在家把新添的物件一一歸位。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -412,13 +412,13 @@
       "prelude": "最近幾次較勁之後，兩人誰也沒再放狠話，反倒點了點頭。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "順路去茶館看看對方",
           "desc": "隔天順路去茶館看看對方在不在。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "特地去市集挑一件合",
           "desc": "特地去市集挑一件合對方口味的小物。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
@@ -434,13 +434,13 @@
       "prelude": "這幾日舊友收拾行囊的身影越來越常見，話也比平常多了幾句。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "到城門邊多站一會兒",
           "desc": "隔天到城門邊多站一會兒，望著舊友離去的方向。",
           "nextPlace": "mil_city",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "回家寫封短信",
           "desc": "回家寫封短信，打算託人捎給遠行的舊友。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -456,13 +456,13 @@
       "prelude": "這幾天把雜事一件件提前收尾，就是想替家裡騰出更安心的空間。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去雜貨鋪添幾樣碗盞",
           "desc": "隔天去雜貨鋪添幾樣碗盞家什。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "在家裡好好打量新買",
           "desc": "傍晚在家裡好好打量新買的小院。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -478,13 +478,13 @@
       "prelude": "前陣子開始留意街上布莊與木匠鋪的新貨，回家總會多看院子兩眼。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去木匠鋪與雜貨鋪置",
           "desc": "隔天去木匠鋪與雜貨鋪置辦家用品。",
           "nextPlace": "mkt_carpenter",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "提早回家在院子整理",
           "desc": "傍晚提早回家在院子整理擺設。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -500,13 +500,13 @@
       "prelude": "府裡早早備好乾淨溫水與厚實襁褓，屋裡屋外的人都放輕了腳步。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "託人到早市多買些新",
           "desc": "隔日託人到早市多買些新鮮菜蔬補身子。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "守在搖籃旁聽著孩子",
           "desc": "傍晚守在搖籃旁聽著孩子安穩的呼吸聲。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -522,13 +522,13 @@
       "prelude": "前一夜仔細削好筆尖、把開蒙竹簡整齊塞進小小書袋裡。",
       "aftermaths": [
         {
-          "choice": "選項一",
-          "desc": "隔天傍晚準時站在學府門口，等著聽孩子講第一天的趣事。",
+          "choice": "午後準時站在學府門口",
+          "desc": "隔天午後準時站在學府門口，等著聽孩子講第一天的趣事。",
           "nextPlace": "edu_academy",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "書坊多買兩卷空白習",
           "desc": "去書坊多買兩卷空白習字紙備著回家練字。",
           "nextPlace": "mkt_bookshop",
           "wantMeet": "路人"
@@ -544,13 +544,13 @@
       "prelude": "前陣子開始留意街上布莊與木匠鋪的新貨，回家總會多看院子兩眼。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去木匠鋪與雜貨鋪置",
           "desc": "隔天去木匠鋪與雜貨鋪置辦家用品。",
           "nextPlace": "mkt_carpenter",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "提早回家在院子整理",
           "desc": "傍晚提早回家在院子整理擺設。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -566,13 +566,13 @@
       "prelude": "屋裡長輩與鄰里最近聊起家務總帶著笑意，隱約醞釀著溫馨變化。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "早市多買些新鮮菜蔬",
           "desc": "隔日早市多買些新鮮菜蔬準備開伙。",
           "nextPlace": "mkt_street",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "帶孩子或親友到河邊",
           "desc": "傍晚帶孩子或親友到河邊散散心。",
           "nextPlace": "out_river",
           "wantMeet": "家人"
@@ -588,13 +588,13 @@
       "prelude": "這幾天把雜事一件件提前收尾，就是想替家裡騰出更安心的空間。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "陪剛到的家眷認認城",
           "desc": "隔天陪剛到的家眷認認城裡的街。",
           "nextPlace": "mkt_street",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "一整天待在家中好好",
           "desc": "一整天待在家中好好陪著家人。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -610,13 +610,13 @@
       "prelude": "在街角遇見那隻黏人又圓眼睛的小傢伙，連走了三條巷子都捨不得分開。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去雜貨鋪挑一隻結實",
           "desc": "隔天去雜貨鋪挑一隻結實竹籃當作牠的專屬小窩。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "在自家院子拿草穗逗",
           "desc": "傍晚在自家院子拿草穗逗著新夥伴玩了許久。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -632,13 +632,13 @@
       "prelude": "舊家具或老琴的接榫鬆了好陣子，好不容易找到手藝細緻的老匠人。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去木匠鋪再取一小塊",
           "desc": "隔天去木匠鋪再取一小塊保養用的乾布與木蠟。",
           "nextPlace": "mkt_carpenter",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "裡替修妥的舊物挑個",
           "desc": "在家裡替修妥的舊物挑個乾爽又亮眼的新角落。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -654,13 +654,13 @@
       "prelude": "這幾天把雜事一件件提前收尾，就是想替家裡騰出更安心的空間。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去雜貨鋪添幾樣碗盞",
           "desc": "隔天去雜貨鋪添幾樣碗盞家什。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "在家整理團圓飯後的",
           "desc": "傍晚在家整理團圓飯後的杯盤。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -676,13 +676,13 @@
       "prelude": "出陣前就有人提醒，最近衝得太前面了些。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "乖乖去藥鋪或醫館檢",
           "desc": "隔天乖乖去藥鋪或醫館檢視調理。",
           "nextPlace": "mkt_pharmacy",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "待在家中院落靜養曬",
           "desc": "選擇待在家中院落靜養曬太陽。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -698,13 +698,13 @@
       "prelude": "這兩日胃口漸開，已能自己下床走幾步。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "改去竹林緩步散心呼",
           "desc": "隔日改去竹林緩步散心呼吸清風。",
           "nextPlace": "out_bamboo",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "熟識友人安靜泡茶聊",
           "desc": "約熟識友人安靜泡茶聊點輕鬆事。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -720,13 +720,13 @@
       "prelude": "身體發出的小小訊號其實早有跡象，只是之前總想著忙完再歇。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "把重活先放一旁去書",
           "desc": "隔天把重活先放一旁去書庫靜讀。",
           "nextPlace": "gov_library",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "早早回府睡足覺養回",
           "desc": "早早回府睡足覺養回滿滿精神。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -742,13 +742,13 @@
       "prelude": "前兩日呵欠打個不停，夜裡又受了點風。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "乖乖去藥鋪或醫館檢",
           "desc": "隔天乖乖去藥鋪或醫館檢視調理。",
           "nextPlace": "mkt_pharmacy",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "待在家中院落靜養曬",
           "desc": "選擇待在家中院落靜養曬太陽。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -764,13 +764,13 @@
       "prelude": "傷口還得靜養不能隨便跑跳，閒得發慌時無意間翻出了角落那盒舊棋罐。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "乖乖坐在家中廊下擺",
           "desc": "隔天乖乖坐在家中廊下擺開殘局，獨自研究兩種走法。",
           "nextPlace": "home_garden",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "請好友到家裡坐坐",
           "desc": "請好友到家裡坐坐，兩人隔著棋盤安靜消磨一下午。",
           "nextPlace": "home_general",
           "wantMeet": "朋友"
@@ -786,13 +786,13 @@
       "prelude": "這幾天換藥時傷口已經不疼，手腳也越來越靈活。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "回校場活動筋骨",
           "desc": "隔天回校場活動筋骨。",
           "nextPlace": "mil_arena",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "朋友到酒肆慶祝身子",
           "desc": "約朋友到酒肆慶祝身子大好。",
           "nextPlace": "mkt_tavern",
           "wantMeet": "朋友"
@@ -808,13 +808,13 @@
       "prelude": "前兩日打完呵欠頻率明顯變高，連平時俐落的步子也慢了半拍。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "早起到河邊走走",
           "desc": "隔天早起到河邊走走。",
           "nextPlace": "out_river",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "天一黑就熄燈歇下",
           "desc": "天一黑就熄燈歇下。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -830,13 +830,13 @@
       "prelude": "抄寫久了肩頸僵硬，同僚教了幾個舒展的法子。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "改去竹林緩步散心呼",
           "desc": "隔日改去竹林緩步散心呼吸清風。",
           "nextPlace": "out_bamboo",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "熟識友人安靜泡茶聊",
           "desc": "約熟識友人安靜泡茶聊點輕鬆事。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -852,13 +852,13 @@
       "prelude": "身體發出的小小訊號其實早有跡象，只是之前總想著忙完再歇。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "把重活先放一旁去書",
           "desc": "隔天把重活先放一旁去書庫靜讀。",
           "nextPlace": "gov_library",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "早早回府睡足覺養回",
           "desc": "早早回府睡足覺養回滿滿精神。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -874,13 +874,13 @@
       "prelude": "近來步子慢了些，看竹簡也得拿遠一點。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "乖乖去藥鋪或醫館檢",
           "desc": "隔天乖乖去藥鋪或醫館檢視調理。",
           "nextPlace": "mkt_pharmacy",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "待在家中院落靜養曬",
           "desc": "選擇待在家中院落靜養曬太陽。",
           "nextPlace": "home_garden",
           "wantMeet": "家人"
@@ -896,13 +896,13 @@
       "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "主動找同僚或師長推",
           "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "去茶攤放鬆換個腦袋",
           "desc": "傍晚去茶攤放鬆換個腦袋。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -918,13 +918,13 @@
       "prelude": "連路過的老師傅都忍不住多瞄兩眼，覺得最近大有進步。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "去店鋪或校場大方試",
           "desc": "隔天去店鋪或校場大方試一次新手法。",
           "nextPlace": "mkt_smithy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把筆記整理成清",
           "desc": "回家把筆記整理成清楚條列留給後人。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -940,13 +940,13 @@
       "prelude": "徒弟近來遇事不再先來問，做完了才回報。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "到城門口送徒弟一程",
           "desc": "隔天到城門口送徒弟一程。",
           "nextPlace": "mil_city",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "回家收好徒弟留下的",
           "desc": "回家收好徒弟留下的舊課業。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -962,13 +962,13 @@
       "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "主動找同僚或師長推",
           "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "茶館與同袍復想今日",
           "desc": "去茶館與同袍復想今日的細節。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -984,13 +984,13 @@
       "prelude": "這回佈置得急，出發前沒有再多看一眼風向。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "到學府找人討教哪裡",
           "desc": "隔天到學府找人討教哪裡出了差錯。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把這回的疏漏一",
           "desc": "回家把這回的疏漏一條條記下來。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1006,13 +1006,13 @@
       "prelude": "連續許多天對著同一個細節反覆琢磨，直到昨日終於隱約開竅。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "再到市集打聽行情",
           "desc": "隔天再到市集打聽行情。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "朋友到茶館聊聊這次",
           "desc": "約朋友到茶館聊聊這次的眼光。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -1028,13 +1028,13 @@
       "prelude": "先前遇上的小挫折讓人沉默了兩天，反倒激起了沉下心重來的決心。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "主動找同僚或師長推",
           "desc": "隔日主動找同僚或師長推演檢討。",
           "nextPlace": "edu_academy",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "回家在燈下整理新一",
           "desc": "回家在燈下整理新一冊筆記。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1050,13 +1050,13 @@
       "prelude": "連路過的老師傅都忍不住多瞄兩眼，覺得最近大有進步。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "到茶館試著和眾人多",
           "desc": "隔天到茶館試著和眾人多聊幾句。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把心得一條條寫",
           "desc": "回家把心得一條條寫在簡冊上。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1072,13 +1072,13 @@
       "prelude": "最近城裡談起這位角色時，不再只叫原名，總愛順口加上一句親切稱號。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "上街走過東市",
           "desc": "隔天上街走過東市，聽見熟人用新稱號招呼便微笑點頭。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "回家和家人輕鬆說起",
           "desc": "回家和家人輕鬆說起這個有趣稱號的來由。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -1094,13 +1094,13 @@
       "prelude": "行囊裡裝滿沿途記下的河灣、民情與笑話，靴底沾著好幾處不同的黃土。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "進廳堂向主公呈上這",
           "desc": "隔天進廳堂向主公呈上這一路整理好的簡明見聞。",
           "nextPlace": "gov_hall",
           "wantMeet": "同僚"
         },
         {
-          "choice": "選項二",
+          "choice": "朋友去茶館坐坐",
           "desc": "約朋友去茶館坐坐，一口氣講完五站裡最精彩的小轉折。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -1116,13 +1116,13 @@
       "prelude": "誰也沒料到隨手幫的小忙或隨意轉的彎，竟藏著一段意外驚喜。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "帶著舊冊到藏書處請",
           "desc": "隔天帶著舊冊到藏書處請教來歷。",
           "nextPlace": "gov_library",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "回家靜坐臨摹其中一頁",
           "desc": "回家靜坐臨摹其中一頁。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1138,13 +1138,13 @@
       "prelude": "那天出門前右眼皮跳了一下，原本以為只是沒睡飽沒太放在心上。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "忍不住再去同一條路",
           "desc": "隔天忍不住再去同一條路看看還有沒有下文。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "茶館將這件趣事說給",
           "desc": "去茶館將這件趣事說給友人聽。",
           "nextPlace": "mkt_teahouse",
           "wantMeet": "朋友"
@@ -1160,13 +1160,13 @@
       "prelude": "紅紙謎條在夜風裡晃得人眼睛發花，心想今夜一定要把那盞小兔燈贏回來。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "把贏來的小兔紙燈掛",
           "desc": "隔天把贏來的小兔紙燈掛在自家窗邊最顯眼處。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
         },
         {
-          "choice": "選項二",
+          "choice": "書坊翻幾本舊典故冊",
           "desc": "去書坊翻幾本舊典故冊，悄悄幫明年的燈謎暖身。",
           "nextPlace": "mkt_bookshop",
           "wantMeet": "獨自"
@@ -1182,13 +1182,13 @@
       "prelude": "誰也沒料到隨手幫的小忙或隨意轉的彎，竟藏著一段意外驚喜。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "特地帶上謝意去拜訪",
           "desc": "隔天特地帶上謝意去拜訪那位有緣人。",
           "nextPlace": "mkt_inn",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "寺廟靜坐片刻感謝一",
           "desc": "去寺廟靜坐片刻感謝一路平安順遂。",
           "nextPlace": "edu_temple",
           "wantMeet": "獨自"
@@ -1204,13 +1204,13 @@
       "prelude": "那天出門前右眼皮跳了一下，原本以為只是沒睡飽沒太放在心上。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "忍不住再去同一條路",
           "desc": "隔天忍不住再去同一條路看看還有沒有下文。",
           "nextPlace": "mkt_street",
           "wantMeet": "路人"
         },
         {
-          "choice": "選項二",
+          "choice": "驛館打聽遠方商路消息",
           "desc": "去驛館打聽遠方商路消息。",
           "nextPlace": "mkt_inn",
           "wantMeet": "朋友"
@@ -1226,13 +1226,13 @@
       "prelude": "微風裡彷彿帶著不一樣的氣息，連平常安靜的街角也顯得特別有趣。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "約舊友到客棧再敘",
           "desc": "隔日約舊友到客棧再敘。",
           "nextPlace": "mkt_inn",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把重逢的喜悅寫",
           "desc": "回家把重逢的喜悅寫進隨手札記。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1248,13 +1248,13 @@
       "prelude": "誰也沒料到隨手幫的小忙或隨意轉的彎，竟藏著一段意外驚喜。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "約朋友一起走一趟那",
           "desc": "隔天約朋友一起走一趟那條小徑。",
           "nextPlace": "out_bamboo",
           "wantMeet": "朋友"
         },
         {
-          "choice": "選項二",
+          "choice": "回家在舊圖上補畫這",
           "desc": "回家在舊圖上補畫這條清靜小路。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"
@@ -1270,13 +1270,13 @@
       "prelude": "那天出門前右眼皮跳了一下，原本以為只是沒睡飽沒太放在心上。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "刻意從後巷繞過茶館",
           "desc": "隔天刻意從後巷繞過茶館。",
           "nextPlace": "mkt_street",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "回家向家人說明當年",
           "desc": "回家向家人說明當年實情。",
           "nextPlace": "home_general",
           "wantMeet": "家人"
@@ -1292,13 +1292,13 @@
       "prelude": "連續幾天耐心梳理鬃毛、蹲在槽邊遞嫩草，那匹烈馬終於不再甩尾後退。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "一早便去靶場外圍試",
           "desc": "隔天一早便去靶場外圍試騎慢跑兩圈，人馬默契極佳。",
           "nextPlace": "mil_range",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "去市集買一把更順手",
           "desc": "順道去市集買一把更順手的新馬刷，準備天天伺候好牠。",
           "nextPlace": "mkt_grocery",
           "wantMeet": "路人"
@@ -1314,13 +1314,13 @@
       "prelude": "誰也沒料到隨手幫的小忙或隨意轉的彎，竟藏著一段意外驚喜。",
       "aftermaths": [
         {
-          "choice": "選項一",
+          "choice": "到河畔看看天色",
           "desc": "隔天到河畔看看天色，盼著再見一次。",
           "nextPlace": "out_river",
           "wantMeet": "獨自"
         },
         {
-          "choice": "選項二",
+          "choice": "回家把雙虹的顏色記",
           "desc": "回家把雙虹的顏色記在畫紙角落。",
           "nextPlace": "home_general",
           "wantMeet": "獨自"

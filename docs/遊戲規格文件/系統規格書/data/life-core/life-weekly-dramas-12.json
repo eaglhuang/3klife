@@ -10,11 +10,35 @@
       "id": "wd_01",
       "title": "失蹤的鹽豆盤",
       "tone": "搞笑",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "home_general", "slot": "noon", "text": "A 剛買回的蜜鹽豆放在廳堂桌上，轉身倒茶就少了一半，桌邊只留下一撮香灰。" },
-        { "day": 2, "place": "mkt_teahouse", "slot": "noon", "text": "B 明顯比平常多喝了幾碗茶，眼神一直避開 A，袖口還沾著一點相同的香灰。" },
-        { "day": 3, "place": "home_general", "slot": "evening", "text": "A 故意換上拌了薑汁與茱萸的鹽豆，B 剛偷偷抓一顆就嗆得眼角泛淚，兩人當場對望。" }
+        {
+          "day": 1,
+          "place": "home_general",
+          "slot": "noon",
+          "text": "A 剛買回的蜜鹽豆放在廳堂桌上，轉身倒茶就少了一半，桌邊只留下一撮香灰。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "B 明顯比平常多喝了幾碗茶，眼神一直避開 A，袖口還沾著一點相同的香灰。"
+        },
+        {
+          "day": 3,
+          "place": "home_general",
+          "slot": "evening",
+          "text": "A 故意換上拌了薑汁與茱萸的鹽豆，B 剛偷偷抓一顆就嗆得眼角泛淚，兩人當場對望。"
+        }
       ],
       "endings": {
         "helped": "玩家遞上涼水打圓場，B 尷尬認錯，兩人笑約下回一起買一整袋。",
@@ -25,11 +49,36 @@
       "id": "wd_02",
       "title": "借錢不還的帳簡",
       "tone": "狗血",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true, "excludeKinAndMarried": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true,
+        "excludeKinAndMarried": true
+      },
       "days": [
-        { "day": 1, "place": "home_general", "slot": "evening", "text": "A 核對舊帳簡，發現先前借給 B 的小筆銀錢還沒著落，B 卻剛換了一把新羽扇。" },
-        { "day": 2, "place": "mkt_street", "slot": "noon", "text": "兩人在大街迎面碰上，B 盯著別處快步走過，A 心裡更覺得蹊蹺。" },
-        { "day": 3, "place": "mkt_pawn", "slot": "noon", "text": "原來 B 悄悄進當鋪贖回 A 遺失的舊信物，這才花掉了還沒還的那筆錢。" }
+        {
+          "day": 1,
+          "place": "home_general",
+          "slot": "evening",
+          "text": "A 核對舊帳簡，發現先前借給 B 的小筆銀錢還沒著落，B 卻剛換了一把新羽扇。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_street",
+          "slot": "noon",
+          "text": "兩人在大街迎面碰上，B 盯著別處快步走過，A 心裡更覺得蹊蹺。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_pawn",
+          "slot": "noon",
+          "text": "原來 B 悄悄進當鋪贖回 A 遺失的舊信物，這才花掉了還沒還的那筆錢。"
+        }
       ],
       "endings": {
         "helped": "玩家幫忙把話說開，A 驚喜收下失而復得的舊物，當場把舊帳一筆勾銷。",
@@ -40,11 +89,35 @@
       "id": "wd_03",
       "title": "偷偷練琴驚喜曲",
       "tone": "溫馨搞笑",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "home_garden", "slot": "noon", "text": "A 每天午後溜進自家後院，偶爾飄出幾個走音的琴聲，B 懷疑是不是來了野貓。" },
-        { "day": 2, "place": "home_garden", "slot": "noon", "text": "A 緊張把琴譜藏在袖袋裡，被 B 問起只顧著臉紅，讓 B 以為在籌備神秘計畫。" },
-        { "day": 3, "place": "home_garden", "slot": "evening", "text": "A 總算彈順一整段曲子準備獻給 B，偏偏琴弦就在開頭繃斷了一聲。" }
+        {
+          "day": 1,
+          "place": "home_garden",
+          "slot": "noon",
+          "text": "A 每天午後溜進自家後院，偶爾飄出幾個走音的琴聲，B 懷疑是不是來了野貓。"
+        },
+        {
+          "day": 2,
+          "place": "home_garden",
+          "slot": "noon",
+          "text": "A 緊張把琴譜藏在袖袋裡，被 B 問起只顧著臉紅，讓 B 以為在籌備神秘計畫。"
+        },
+        {
+          "day": 3,
+          "place": "home_garden",
+          "slot": "evening",
+          "text": "A 總算彈順一整段曲子準備獻給 B，偏偏琴弦就在開頭繃斷了一聲。"
+        }
       ],
       "endings": {
         "helped": "玩家遞上備用琴弦穩住場面，曲子順利奏完，B 感動得當場鼓掌。",
@@ -55,11 +128,37 @@
       "id": "wd_04",
       "title": "誤會吃醋的玉簪",
       "tone": "狗血",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true, "excludeKinAndMarried": true, "requiresAliveElderOfB": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true,
+        "excludeKinAndMarried": true,
+        "requiresAliveElderOfB": true
+      },
       "days": [
-        { "day": 1, "place": "mkt_street", "slot": "noon", "text": "B 遠遠看見 A 在攤前細心挑選一支素雅玉簪，樣式卻不像自己平常戴的風格。" },
-        { "day": 2, "place": "mkt_teahouse", "slot": "noon", "text": "B 一整天刻意把語氣放得很淡，A 摸不著頭腦，懷疑自己哪句話得罪了人。" },
-        { "day": 3, "place": "mkt_street", "slot": "evening", "text": "原來玉簪是 A 替 B 家中長輩挑的賀禮，正準備包妥送出，卻差點被冷淡氣氛勸退。" }
+        {
+          "day": 1,
+          "place": "mkt_street",
+          "slot": "noon",
+          "text": "B 遠遠看見 A 在攤前細心挑選一支素雅玉簪，樣式卻不像自己平常戴的風格。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "B 一整天刻意把語氣放得很淡，A 摸不著頭腦，懷疑自己哪句話得罪了人。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_street",
+          "slot": "evening",
+          "text": "原來玉簪是 A 替 B 家中長輩挑的賀禮，正準備包妥送出，卻差點被冷淡氣氛勸退。"
+        }
       ],
       "endings": {
         "helped": "玩家輕聲點破真相，B 瞬間耳根發熱，兩人相視微笑化解這場誤會。",
@@ -70,11 +169,37 @@
       "id": "wd_05",
       "title": "誰把石鎖搬歪了",
       "tone": "搞笑",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true, "traitA": "勇猛", "traitB": "文靜" },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true,
+        "traitA": "勇猛",
+        "traitB": "文靜"
+      },
       "days": [
-        { "day": 1, "place": "mil_arena", "slot": "morning", "text": "校場角落的大石鎖竟被挪到樹蔭底下，勇猛的 A 以為有人暗中挑釁自己的力氣。" },
-        { "day": 2, "place": "mil_arena", "slot": "noon", "text": "A 先把石鎖搬回空地中央並蹲守一旁，終於看見文靜的 B 小心翼翼走過來。" },
-        { "day": 3, "place": "mil_arena", "slot": "evening", "text": "原來 B 只是怕石鎖曬太燙傷到路過小貓，天天費力把它挪到陰涼處。" }
+        {
+          "day": 1,
+          "place": "mil_arena",
+          "slot": "morning",
+          "text": "校場角落的大石鎖竟被挪到樹蔭底下，勇猛的 A 以為有人暗中挑釁自己的力氣。"
+        },
+        {
+          "day": 2,
+          "place": "mil_arena",
+          "slot": "noon",
+          "text": "A 先把石鎖搬回空地中央並蹲守一旁，終於看見文靜的 B 小心翼翼走過來。"
+        },
+        {
+          "day": 3,
+          "place": "mil_arena",
+          "slot": "evening",
+          "text": "原來 B 只是怕石鎖曬太燙傷到路過小貓，天天費力把它挪到陰涼處。"
+        }
       ],
       "endings": {
         "helped": "玩家提議一起替小貓鋪塊軟布墊，一剛一柔兩人立刻成了餵貓的搭檔。",
@@ -85,26 +210,74 @@
       "id": "wd_06",
       "title": "無名打氣短簡",
       "tone": "溫馨",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "home_general", "slot": "morning", "text": "B 最近差事吃力，清晨案上竟多了一卷字跡歪扭的打氣短簡，角落畫著小太陽。" },
-        { "day": 2, "place": "home_general", "slot": "morning", "text": "B 暗中比對每個熟人的字跡，覺得身邊的人最近似乎都笑得特別可疑。" },
-        { "day": 3, "place": "home_general", "slot": "morning", "text": "A 剛要往窗縫塞第二張短簡，就撞上早早等在門邊的 B。" }
+        {
+          "day": 1,
+          "place": "home_general",
+          "slot": "morning",
+          "text": "B 最近差事吃力，清晨案上竟多了一卷字跡歪扭的打氣短簡，角落畫著小太陽。"
+        },
+        {
+          "day": 2,
+          "place": "home_general",
+          "slot": "morning",
+          "text": "B 暗中比對每個熟人的字跡，覺得身邊的人最近似乎都笑得特別可疑。"
+        },
+        {
+          "day": 3,
+          "place": "home_general",
+          "slot": "morning",
+          "text": "A 剛要往窗縫塞第二張短簡，就撞上早早等在門邊的 B。"
+        }
       ],
       "endings": {
         "helped": "玩家笑著幫忙留住這份暖意，B 鄭重把短簡收進書信木匣當面道謝。",
-        "ignored": "B 其實認出了背影，但兩人默契裝作沒看見，這件小事就悄悄沒了下文。"
+        "ignored": "兩人一愣，A 塞了短簡就走，之後誰也不提。"
       }
     },
     {
       "id": "wd_07",
       "title": "雨傘交換大誤會",
       "tone": "搞笑",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "mkt_street", "slot": "evening", "text": "雨天散場後 A 與 B 拿錯了彼此的油紙傘，傘骨上綁著紅繩、傘柄還刻了記號。" },
-        { "day": 2, "place": "mkt_teahouse", "slot": "noon", "text": "兩人在街上繞半天找不到對方，最後竟同時走進同一家茶館避雨。" },
-        { "day": 3, "place": "mkt_teahouse", "slot": "evening", "text": "兩把傘並排打開一對照，才發現紅繩和記號原本都是同一家傘鋪的買贈標記。" }
+        {
+          "day": 1,
+          "place": "mkt_street",
+          "slot": "evening",
+          "text": "雨天散場後 A 與 B 拿錯了彼此的油紙傘，傘骨上綁著紅繩、傘柄還刻了記號。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "兩人在街上繞半天找不到對方，最後竟同時走進同一家茶館避雨。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_teahouse",
+          "slot": "evening",
+          "text": "兩把傘並排打開一對照，才發現紅繩和記號原本都是同一家傘鋪的買贈標記。"
+        }
       ],
       "endings": {
         "helped": "玩家提議兩人乾脆各自留下對方的傘作紀念，往後雨天見面總先笑一回。",
@@ -115,11 +288,36 @@
       "id": "wd_08",
       "title": "廚房深夜秘密客",
       "tone": "搞笑",
-      "casting": { "roles": ["A", "B", "C_COOK"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B",
+          "C_COOK"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "home_general", "slot": "morning", "text": "掌勺人 C 發現鹽罐總少了一撮，灶邊麵粉台還留下兩個方向不同的鞋印。" },
-        { "day": 2, "place": "home_general", "slot": "lateNight", "text": "半夜燈火一閃，A 與 B 在灶邊撞成一團，一個想煮熱湯、一個正想摸甜糕。" },
-        { "day": 3, "place": "home_general", "slot": "lateNight", "text": "掌勺人 C 提著燈籠站在門口，兩位偷吃搭檔一臉乖巧罰站，鍋裡湯卻香得過分。" }
+        {
+          "day": 1,
+          "place": "home_general",
+          "slot": "morning",
+          "text": "掌勺人 C 發現鹽罐總少了一撮，灶邊麵粉台還留下兩個方向不同的鞋印。"
+        },
+        {
+          "day": 2,
+          "place": "home_general",
+          "slot": "lateNight",
+          "text": "半夜燈火一閃，A 與 B 在灶邊撞成一團，一個想煮熱湯、一個正想摸甜糕。"
+        },
+        {
+          "day": 3,
+          "place": "home_general",
+          "slot": "lateNight",
+          "text": "掌勺人 C 提著燈籠站在門口，兩位偷吃搭檔一臉乖巧罰站，鍋裡湯卻香得過分。"
+        }
       ],
       "endings": {
         "helped": "玩家幫忙講情乾脆一起盛湯吃宵夜，三人邊喝邊笑和平收場。",
@@ -130,11 +328,35 @@
       "id": "wd_09",
       "title": "傳說中的神秘棋手",
       "tone": "狗血",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "mkt_teahouse", "slot": "noon", "text": "茶館棋盤上留著一局無人認領的殘局，步步走得險又妙，A 發誓要找出高手。" },
-        { "day": 2, "place": "mkt_teahouse", "slot": "noon", "text": "隔天這局棋竟被反吃一大片，現場仍舊沒留半張名刺，A 興奮得茶都忘了喝。" },
-        { "day": 3, "place": "mkt_teahouse", "slot": "noon", "text": "A 提早躲在屏風後盯人，終於看見落子那隻手竟然屬於平時總說不會下棋的 B。" }
+        {
+          "day": 1,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "茶館棋盤上留著一局無人認領的殘局，步步走得險又妙，A 發誓要找出高手。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "隔天這局棋竟被反吃一大片，現場仍舊沒留半張名刺，A 興奮得茶都忘了喝。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "A 提早躲在屏風後盯人，終於看見落子那隻手竟然屬於平時總說不會下棋的 B。"
+        }
       ],
       "endings": {
         "helped": "玩家替兩人添上兩杯好茶正式對弈，茶館從此多了一對常客棋友。",
@@ -145,11 +367,35 @@
       "id": "wd_10",
       "title": "誰先低頭認錯",
       "tone": "狗血",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "mkt_street", "slot": "noon", "text": "A 與 B 為了小事各頂了一句嘴，轉身氣呼呼分開，其實沒走幾步都已後悔。" },
-        { "day": 2, "place": "mkt_street", "slot": "noon", "text": "街角遠遠看見彼此，硬是同時低頭裝作在撿地上不存在的銅錢。" },
-        { "day": 3, "place": "mkt_street", "slot": "evening", "text": "驟雨把兩人擠進同一片屋簷底下，沉默越拉越長，氣氛變得格外微妙。" }
+        {
+          "day": 1,
+          "place": "mkt_street",
+          "slot": "noon",
+          "text": "A 與 B 為了小事各頂了一句嘴，轉身氣呼呼分開，其實沒走幾步都已後悔。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_street",
+          "slot": "noon",
+          "text": "街角遠遠看見彼此，硬是同時低頭裝作在撿地上不存在的銅錢。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_street",
+          "slot": "evening",
+          "text": "驟雨把兩人擠進同一片屋簷底下，沉默越拉越長，氣氛變得格外微妙。"
+        }
       ],
       "endings": {
         "helped": "玩家遞去一塊乾布巾打破僵局，兩人同時拱手賠禮，頓時笑成一片。",
@@ -160,11 +406,35 @@
       "id": "wd_11",
       "title": "俳優編的壯士段子",
       "tone": "搞笑",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true
+      },
       "days": [
-        { "day": 1, "place": "mkt_teahouse", "slot": "noon", "text": "茶館俳優新編一段壯士故事，細節卻像極了 A 某次的糗事，A 越聽脊背越直。" },
-        { "day": 2, "place": "mkt_street", "slot": "noon", "text": "故事大受歡迎，連街邊孩童都在模仿那個誇張動作，A 誓要找出洩密元兇。" },
-        { "day": 3, "place": "mkt_teahouse", "slot": "evening", "text": "線索直指愛熱鬧的 B，A 在茶館後門將人攔下，B 雙手合十卻忍不住笑出聲。" }
+        {
+          "day": 1,
+          "place": "mkt_teahouse",
+          "slot": "noon",
+          "text": "茶館俳優新編一段壯士故事，細節卻像極了 A 某次的糗事，A 越聽脊背越直。"
+        },
+        {
+          "day": 2,
+          "place": "mkt_street",
+          "slot": "noon",
+          "text": "故事大受歡迎，連街邊孩童都在模仿那個誇張動作，A 誓要找出洩密元兇。"
+        },
+        {
+          "day": 3,
+          "place": "mkt_teahouse",
+          "slot": "evening",
+          "text": "線索直指愛熱鬧的 B，A 在茶館後門將人攔下，B 雙手合十卻忍不住笑出聲。"
+        }
       ],
       "endings": {
         "helped": "玩家建議請俳優把結尾改得威風些，A 瞬間滿意並爽快原諒了 B。",
@@ -175,11 +445,37 @@
       "id": "wd_12",
       "title": "遺落的舊護腕",
       "tone": "溫馨狗血",
-      "casting": { "roles": ["A", "B"], "sameFaction": true, "adultOnly": true, "aliveOnly": true, "nonHostile": true, "excludeKinAndMarried": true, "requiresLongAcquaintance": true },
+      "casting": {
+        "roles": [
+          "A",
+          "B"
+        ],
+        "sameFaction": true,
+        "adultOnly": true,
+        "aliveOnly": true,
+        "nonHostile": true,
+        "excludeKinAndMarried": true,
+        "requiresLongAcquaintance": true
+      },
       "days": [
-        { "day": 1, "place": "mil_armory", "slot": "noon", "text": "A 在武庫角落翻出一條縫得極細密的舊護腕，樣式眼熟卻一時想不起主人。" },
-        { "day": 2, "place": "mil_barracks", "slot": "noon", "text": "A 拿著護腕問遍幾位同袍都沒結果，唯獨 B 瞄了一眼後神情明顯頓住。" },
-        { "day": 3, "place": "mil_barracks", "slot": "evening", "text": "原來這是多年前 B 連夜悄悄替 A 補好卻不好意思明說的貼身舊物。" }
+        {
+          "day": 1,
+          "place": "mil_armory",
+          "slot": "noon",
+          "text": "A 在武庫角落翻出一條縫得極細密的舊護腕，樣式眼熟卻一時想不起主人。"
+        },
+        {
+          "day": 2,
+          "place": "mil_barracks",
+          "slot": "noon",
+          "text": "A 拿著護腕問遍幾位同袍都沒結果，唯獨 B 瞄了一眼後神情明顯頓住。"
+        },
+        {
+          "day": 3,
+          "place": "mil_barracks",
+          "slot": "evening",
+          "text": "原來這是多年前 B 連夜悄悄替 A 補好卻不好意思明說的貼身舊物。"
+        }
       ],
       "endings": {
         "helped": "玩家提醒 A 把這份心意大方說出口，兩人重溫舊誼約定長長久久。",
