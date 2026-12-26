@@ -35,8 +35,8 @@ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
-import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
-import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+import { skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
+import type { MapWeatherState } from '../life/LifeSkyWeather';
 import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 import { uiPx } from '../kit/UiKitNodes';
@@ -624,21 +624,18 @@ export class LobbyHallScreenBinder {
         dressLobbyHall(this._screenRoot);
     }
 
-    /** Screen-only weather for the home-city province: sunbeams on clear days, plus particles. */
+    /** Shared weather of the home-city province: sunbeams on clear days, plus particles. */
     private _refreshWeather(seasonIndex: number, daypart: 'day' | 'night'): void {
         // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
         const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
         if (designRays) designRays.active = false;
-        let seat: string | null = null;
+        let state: MapWeatherState = { seasonIndex, seatId: null };
         try {
-            seat = services().session.playerHallMapSeat;
+            state = { ...skyStateOfSession(services().session), seasonIndex };
         } catch {
-            /* session not ready: use the default province */
+            /* session not ready: default region */
         }
-        const dateKey = hallWeatherDateKey(new Date());
-        const weather = deriveHallWeather({ province: hallWeatherProvince(seat), seasonIndex, dateKey });
-        const forced = parseForcedWeather(typeof location === 'undefined' ? null : location.search);
-        const plan = resolveAmbientPlan({ weather, seasonIndex, dateKey, forced });
+        const plan = skyWeather(state, new Date(), typeof location === 'undefined' ? null : location.search);
         const size = view.getVisibleSize();
         this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
         this._weatherFx.show(plan.effects, size.width, size.height, daypart === 'day');
