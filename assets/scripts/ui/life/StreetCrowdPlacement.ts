@@ -72,6 +72,11 @@ export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
     return out;
 }
 
+/** 頭的方框轉成圓（環形選單避讓用） */
+export function rectHeadCircles(rects: readonly TalkRect[]): { x: number; y: number; r: number }[] {
+    return rects.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, r: Math.max(r.w, r.h) / 2 }));
+}
+
 /** 武將站位＋走動範圍佔的框：頭（至少點擊熱區寬）加名牌 */
 export function generalYardRect(spot: { yard: TalkRect }, size: number, tagH: number, tap: number): TalkRect {
     const w = Math.max(size, tap);

@@ -292,7 +292,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, rectHeadCircles } from '../StreetCrowdPlacement';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -2916,10 +2916,8 @@ export class LifeProtoScene extends Component {
         return out;
     }
 
-    /** 選單附近（頭周圍一圈內）的旁人與路人的頭（本節點座標，圓）：按鈕不壓到人 */
-    private ringKeepOutHeads(target: Actor, unit: number): { x: number; y: number; r: number }[] {
-        const head = this.headPointOf(target);
-        const reach = (RING_MAX_R_CSS + 60) * unit;
+    /** 旁人、街坊、路人、大黃犬的頭（本節點座標，圓）：按鈕不壓到。全部都列，選單擠到遠處時也不蓋人 */
+    private ringKeepOutHeads(target: Actor): { x: number; y: number; r: number }[] {
         const heads: { x: number; y: number; r: number }[] = [];
         for (const a of this.actors) {
             if (a === target || !a.view.root.active) continue;
@@ -2928,12 +2926,15 @@ export class LifeProtoScene extends Component {
             heads.push({ x: p.x, y: p.y, r: f.headR });
         }
         const civ = this.civilians;
-        if (civ) for (const i of civ.shownIndexes()) {
-            const r = civ.rectOf(i);
-            const p = this.toRingSpace(this.worldNode, r.x + r.w / 2, r.y + r.h / 2);
-            heads.push({ x: p.x, y: p.y, r: r.w / 2 });
+        const rects: TalkRect[] = civ ? civ.shownIndexes().map((i) => civ.rectOf(i)) : [];
+        rects.push(...(this.residents?.rects() ?? []));
+        const dog = this.residents?.dogRect();
+        if (dog) rects.push(dog);
+        for (const c of rectHeadCircles(rects)) {
+            const p = this.toRingSpace(this.worldNode, c.x, c.y);
+            heads.push({ x: p.x, y: p.y, r: c.r });
         }
-        return heads.filter((h) => Math.hypot(h.x - head.x, h.y - head.y) <= reach + h.r);
+        return heads;
     }
 
     /** 選單範圍內（頭周圍一圈）的泡泡先收起：被點的人一定收，旁人的泡泡只收落在範圍內的；路人的泡泡同樣規則 */
@@ -2998,7 +2999,7 @@ export class LifeProtoScene extends Component {
             unit,
             actions,
             keepOut: this.ringKeepOut(),
-            keepOutCircles: this.ringKeepOutHeads(a, unit),
+            keepOutCircles: this.ringKeepOutHeads(a),
             maxR: RING_MAX_R_CSS * unit,
             label: (id) => this.tr(`life.ring.${id}`, RING_ZH[`life.ring.${id}`]),
             onPick: (id) => this.pickRing(a.id, id),

@@ -4,7 +4,8 @@ import { passerbyDiameter, passerbyMaxVisible } from '../assets/scripts/ui/civil
 import { rectsOverlap, type TalkRect } from '../assets/scripts/ui/civilian/PasserbyTalkModel';
 import { bigHeadSize, bigHeadTagPx, longStreetFeetBand, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
 import { landscapeHeadBand, spreadLandscapeHeads, spreadPortraitHeads } from '../assets/scripts/ui/life/LifeStreetSpread';
-import { crowdBox, generalYardRect, placeStreetCrowd } from '../assets/scripts/ui/life/StreetCrowdPlacement';
+import { crowdBox, generalYardRect, placeStreetCrowd, rectHeadCircles } from '../assets/scripts/ui/life/StreetCrowdPlacement';
+import { circleHitsRect, circlesHit, ringLayout } from '../assets/scripts/ui/life/LifeRingMenuModel';
 
 const GENERALS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -44,6 +45,25 @@ export function createStreetCrowdPlacementSuite(): TestSuite {
         const seen = s.boxes.filter((b) => b.x >= s.view.x && b.x + b.w <= s.view.x + s.view.w).length;
         assert.isTrue(seen >= 4, `只看得到 ${seen} 位`);
     });
+
+    for (const [w, h] of [[390, 844], [844, 390]]) {
+        suite.test(`${w}x${h}：環形選單不壓街坊／路人／狗的頭，也不蓋跳過鈕`, () => {
+            const d = passerbyDiameter(w, h);
+            const rects = scene(w, h).out.map((s) => ({ x: s.x - d / 2, y: s.y, w: d, h: d }))
+                // 只留畫面內的
+                .filter((r) => r.x + r.w > -w / 2 && r.x < w / 2);
+            const heads = rectHeadCircles(rects);
+            const skip = { x: w / 2 - 92, y: -h * 0.2, w: 80, h: 46 };
+            const head = { x: 0, y: -h * 0.2, r: bigHeadSize(h) * 0.56 };
+            const ring = ringLayout({ head, area: { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 }, keepOut: [skip], keepOutCircles: heads, count: 6, unit: 1, maxR: 100 });
+            assert.equals(6, ring.buttons.length);
+            for (const b of ring.buttons) {
+                const c = { x: b.x, y: b.y, r: ring.d / 2 };
+                assert.isTrue(!heads.some((k) => circlesHit(c, k)), '壓到頭');
+                assert.isTrue(!circleHitsRect(c, skip), '蓋到跳過鈕');
+            }
+        });
+    }
 
     return suite;
 }
