@@ -11,7 +11,7 @@ export function jobs(n: number, seed: number): Job[] {
         const m = name.includes('博望') && name !== '博望府5' ? Number(process.env.BIG ?? 1000) : n;
         for (const v of VS) for (let k = 0; k < m; k += 1) {
             const on = v !== 'off';
-            res.push({ cell: `${name}|${v}`, spec: { seed: seed + k, player: process.env.LEAD ?? e.playerGeneralId, enemy: e.enemyGeneralId, difficulty: 'normal', encounter: id, cityTroops: cap, hard, real: { deployCost: on && !v.startsWith('ls'), leadStats: on && !v.startsWith('dc') }, share: v.length > 2 ? Number(v.slice(2)) / 100 : undefined, troops: TROOPS['混編'], tune: process.env.TUNE } as BattleSpec });
+            res.push({ cell: `${name}|${v}`, spec: { seed: seed + k, player: process.env.LEAD ?? e.playerGeneralId, enemy: e.enemyGeneralId, difficulty: 'normal', encounter: id, cityTroops: cap, hard, real: { deployCost: on && !v.startsWith('ls'), leadStats: on && !v.startsWith('dc') }, share: v.length > 2 ? Number(v.slice(2)) / 100 : undefined, clash: process.env.CL ? Number(process.env.CL) / 100 : undefined, troops: TROOPS['混編'], tune: process.env.TUNE } as BattleSpec });
         }
     }
     return res;
