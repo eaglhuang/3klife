@@ -377,6 +377,8 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 「再戰」沿用同一個 controller：上一場的小兵血量高點不可帶進來
+    this.delegateTroopPeak = {};
     // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
     this.allyAid = null;
     this.allyAidArrived = false;
