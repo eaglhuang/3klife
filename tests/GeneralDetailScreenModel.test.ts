@@ -12,7 +12,7 @@ import { HistoricalPairTable } from '../assets/scripts/core/systems/HistoricalPa
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../assets/scripts/shared/SkillRuntimeContract';
 import type { PickerRect } from '../assets/scripts/ui/core/GeneralPickerLayout';
 import {
-    aptitudeHeight, bondRects, generalDetailLayout, heroRects, heroStatTexts, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
+    aptitudeHeight, bondRects, careerRects, generalDetailLayout, heroRects, heroStatTexts, infoRects, lifeRects, moveColumns, popupRects, skillSwitchRects, stageRects, starUpRects, statsRects, storyRects, tallRects,
 } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 import {
     buildBonds, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildHeroInfo, buildStats, buildStory, pageOf, starSummary, type GeneralDetailContext,
@@ -60,7 +60,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
             const L = generalDetailLayout(w, h);
             const all = { x: 0, y: 0, w: L.w, h: L.h };
             tidy('整頁', [L.back, L.title, L.sub, L.nth, L.prev, L.next, ...L.tabs, L.panel, L.more, L.main], all);
-            tidy('頭部小牌', L.tags, all);
+            tidy('頭部小牌', [...L.tags, L.loyaltyTag], all);
             tidy('內頁', [L.tall, L.wide], all);
             if (L.portrait) {
                 const v = heroRects(L);
@@ -72,6 +72,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
                 const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
                 tidy('資料頁', [...info.subs, info.body, ...(info.old ? [info.old] : [])], tallRects(L).lifePanel);
                 tidy('兵種適性', v.aptitudes, v.frame);
+                tidy('忠誠小籤', [v.loyaltyTag, ...v.aptitudes, v.prev, v.next], all);
+                const career = careerRects(info.body);
+                tidy('生涯頁', [career.line, career.rate, career.bar, ...career.stats, ...career.tail, career.board], info.body);
+                if (w !== 768) assert.isTrue(career.board.h * L.scale >= 44, `排行榜鈕太矮 ${w}×${h}`);
                 assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
             const st = statsRects(L);
