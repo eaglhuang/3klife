@@ -293,6 +293,11 @@ export class GeneralDetailComposite extends CompositePanel {
         else await this.switchTab(tab);
     }
 
+    /** 從「更多」回新畫面時把舊畫面收回總覽，下次再進不會停在上次那一頁（例如命） */
+    public async resetLegacyTab(): Promise<void> {
+        if (this._isDs3Active() && this._activeTab !== 'Overview') await this._switchToDs3Tab('Overview', null);
+    }
+
     /** 直屏新畫面的裝備頁：切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     public async showEquipSlotForPortrait(): Promise<Node | null> {
         if (!this._isDs3Active()) {
