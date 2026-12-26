@@ -3,7 +3,7 @@
  * AcademyGradSeqPage — 直式時在原結業頁上面依序演結業典禮、成績單，演完或跳過就收起露出原結業頁。
  *
  * 只開串接器的 ceremony、reportCard 兩段：其餘段落（因子、覺醒、傳承）沒啟用；本頁不發獎、不寫存檔。
- * 橫屏或旗標關時不開演；開演後轉橫屏仍在原段落，改排在中間一欄。
+ * 橫屏或旗標關時不開演；開演後轉橫屏仍在原段落，改用橫拿版面。
  *
  * Unity 對照：蓋在結算 Panel 上的過場 Panel，看完 Destroy。
  */
@@ -16,7 +16,6 @@ import { createGraduationSequenceFromResult, type AcademyGraduationSequence } fr
 import { academyGradSeqScreen } from './AcademyGradSeqLayout';
 import { academyGradUseMobile } from './AcademyGradMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
-import { uxPortraitColumn } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 
 export interface AcademyGradSeqDeps {
@@ -66,9 +65,9 @@ export class AcademyGradSeqPage {
         const page = this._factory(parent, (s) => {
             const stage = sequence.stage === 'reportCard' ? 'reportCard' : 'ceremony';
             const flow = sequence.view()!;
-            return uxPortraitColumn(s.width, s.height, s.insets, (width, height, insets) => academyGradSeqScreen(width, height, {
+            return academyGradSeqScreen(s.width, s.height, {
                 stage, view: flow, heroId: result.general.id, heroName: result.general.name, grade: result.grade,
-            }, deps.lookup, insets));
+            }, deps.lookup, s.insets);
         }, (action) => {
             if (action === 'next') sequence.tap(sequence.stage === 'reportCard' ? 'reportNext' : 'ceremonyNext');
             if (action === 'skip' || sequence.finished) this.close();

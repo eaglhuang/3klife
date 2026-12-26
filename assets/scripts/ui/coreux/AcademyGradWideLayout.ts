@@ -87,7 +87,7 @@ export function academyGradWideScreen(width: number, height: number, view: Acade
     wideText(out, view.grade, 38, SKIN.white, rect(lx + 4, top + 11, 62, 48));
     wideCard(out, rect(lx, plateY, leftW, plateH), { ...CARD, radius: 24 });
     wideText(out, view.heroName, 22, SKIN.ink, rect(lx + 8, plateY + 4, leftW - 16, 28));
-    wideText(out, view.scoreLabel, WIDE_FONT, SKIN.tealDeep, rect(lx + 8, plateY + 33, leftW - 16, 24), { wrap: true });
+    wideText(out, view.scoreLabel, WIDE_FONT, SKIN.tealDeep, rect(lx + 8, plateY + 32, leftW - 16, 28), { wrap: true });
 
     // ── 五維 ──
     wideCard(out, rect(rx, bodyY, rw, STAT_H), { ...CARD, fill: '#ffffff', radius: 24 });
@@ -111,12 +111,12 @@ export function academyGradWideScreen(width: number, height: number, view: Acade
         const moreW = 120;
         wideText(out, r.gainsLabel ?? '本年收穫', 20, SKIN.tealDeep, rect(rx + 16, gy + 6, rw - 32 - moreW, 26), { align: 'left' });
         const cw = rw - 32;
-        const textH = gh - 46;
+        const textH = gh - 56;
         const all = r.lines.join('\n');
         const fits = uxFitText(all, cw, textH, WIDE_FONT, WIDE_FONT).fits;
         const shown = fits ? all : academyGradPages([all], cw, textH, WIDE_FONT)[0];
-        wideText(out, shown, WIDE_FONT, SKIN.ink, rect(rx + 16, gy + 38, cw, textH), { wrap: true, top: true, align: 'left' });
-        if (!fits) wideButton(out, { name: 'GradMore', action: 'open:detail', paint: BUTTON.white, label: r.moreLabel ?? '看全部', size: WIDE_FONT, x: rx + rw - moreW - 8, y: gy + 2, w: moreW, h: 36 });
+        wideText(out, shown, WIDE_FONT, SKIN.ink, rect(rx + 16, gy + 48, cw, textH), { wrap: true, top: true, align: 'left' });
+        if (!fits) wideButton(out, { name: 'GradMore', action: 'open:detail', paint: BUTTON.white, label: r.moreLabel ?? '看全部', size: WIDE_FONT, x: rx + rw - moreW - 8, y: gy + 2, w: moreW, h: 44 });
     }
 
     // ── 底列：回顧、買戰法、收下 ──
