@@ -11,7 +11,7 @@ const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
 type Sink = ((ctx: { seasonIndex: number }) => void) | null;
 /** 不直接 import 型別：會把整個地圖面板拉進測試型別檢查，cc 測試替身沒有那些成員 */
 interface Mount {
-    mountSeasonAutoShow(session: FakeSession, entry: FakeMap, onWorldReport?: undefined, canShow?: () => boolean): void;
+    mountSeasonAutoShow(session: FakeSession, entry: FakeMap, onWorldReport?: undefined, canShow?: () => boolean, randomEvents?: boolean): void;
 }
 
 /** 重新載入模組＝重開遊戲（模組內的狀態全部歸零） */
@@ -65,13 +65,18 @@ class FakeSession {
     }
 }
 
+/** 這個檔測的是亂數事件的換色／紀錄機制，掛載時明確開啟亂數（正式預設見 SEASON_RANDOM_EVENTS_SHOW） */
+function mountLive(mod: Mount, session: FakeSession, entry: FakeMap, onWorldReport?: undefined, canShow?: () => boolean): void {
+    mod.mountSeasonAutoShow(session, entry, onWorldReport, canShow, true);
+}
+
 const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 async function play(seasons: number, uuid = 'clan-a', canShow = (): boolean => true): Promise<{ mod: Mount; map: FakeMap; session: FakeSession }> {
     const mod = boot();
     const map = new FakeMap();
     const session = new FakeSession(uuid);
-    mod.mountSeasonAutoShow(session, map, undefined, canShow);
+    mountLive(mod, session, map, undefined, canShow);
     await settle();
     for (let i = 0; i < seasons; i++) session.advance();
     return { mod, map, session };
@@ -104,6 +109,16 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         }
     }); };
 
+    it('正式預設（不傳亂數旗標）：四季下來大地圖不換色，城池歸屬不變', async () => {
+        const mod = boot();
+        const map = new FakeMap();
+        const session = new FakeSession('clan-default-off');
+        mod.mountSeasonAutoShow(session, map);
+        await settle();
+        for (let i = 0; i < 4; i++) session.advance();
+        assert.equals('', map.changed(), '正式路徑預設只演真實紀錄，不換城旗');
+    });
+
     it('直式沒播演出：每季大事寫進小報，最多 3 則、句子完整；橫式播了演出就不重複寫', async () => {
         for (const uuid of ['clan-a', 'clan-b', 'clan-c']) {
             const { session } = await play(0, uuid, () => false);
@@ -128,13 +143,13 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         assert.isTrue(settled.length > 0, '測試資料要真的有城換主');
         map.forced = {};
         map.isSeasonShowRunning = true;
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         assert.equals('', map.changed(), '演出中不該整份換色');
         const other = new FakeMap();
-        mod.mountSeasonAutoShow(session, other);
+        mountLive(mod, session, other);
         assert.equals(settled, other.changed(), '換了新地圖就要同步');
         map.isSeasonShowRunning = false;
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         assert.equals(settled, map.changed(), '演完後照常同步');
     });
 
@@ -144,7 +159,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             const mod = boot();
             const map = new FakeMap();
             const session = new FakeSession('clan-a', n);
-            mod.mountSeasonAutoShow(session, map);
+            mountLive(mod, session, map);
             await settle();
             assert.isTrue(n < 8 || live.map.changed().length > 0, '測試資料要真的有城換主');
             assert.equals(live.map.changed(), map.changed(), `第 ${n} 季重開`);
@@ -158,7 +173,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
     it('重進大廳換了新的地圖入口：歸屬還在，之後的演出開在新入口', async () => {
         const { mod, map, session } = await play(20);
         const next = new FakeMap();
-        mod.mountSeasonAutoShow(session, next);
+        mountLive(mod, session, next);
         await settle();
         assert.equals(map.changed(), next.changed());
         const before = map.shows;
@@ -188,18 +203,18 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         const { mod, session } = await play(20);
         const map = new FakeMap();
         session.clanUuid = 'clan-b';
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         await settle();
         assert.equals(other.map.changed(), map.changed());
         session.clanUuid = 'clan-a';
         session.seasonsElapsed = 8;
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         await settle();
         assert.equals(early.map.changed(), map.changed());
         // 直接讀到較晚的檔：不等下一次換季就要補到位
         const late = await play(20);
         session.seasonsElapsed = 20;
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         await settle();
         assert.equals(late.map.changed(), map.changed());
     });
@@ -207,7 +222,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
     it('季數對得上時重進大廳不重建世界', async () => {
         const { mod, session } = await play(5);
         const sink = session.sink;
-        mod.mountSeasonAutoShow(session, new FakeMap());
+        mountLive(mod, session, new FakeMap());
         await settle();
         assert.isTrue(session.sink === sink);
     });
@@ -221,13 +236,13 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         try {
             broken.syncCityOwners = () => { throw new Error('節點已銷毀'); };
             broken.openSeasonShow = () => { broken.shows++; return {}; };
-            mod.mountSeasonAutoShow(session, broken);
+            mountLive(mod, session, broken);
             for (let i = 0; i < 12; i++) session.advance();
         } finally {
             console.warn = warn;
         }
         assert.isTrue(broken.shows > 0, '同步失敗時演出仍要開');
-        mod.mountSeasonAutoShow(session, map);
+        mountLive(mod, session, map);
         await settle();
         assert.equals(good.map.changed(), map.changed());
     });
@@ -237,7 +252,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
         const mod = boot();
         const map = new FakeMap();
         const session = new FakeSession('clan-a', 20);
-        mod.mountSeasonAutoShow(session, map, undefined, () => false);
+        mountLive(mod, session, map, undefined, () => false);
         await settle();
         for (let i = 0; i < 4; i++) session.advance();
         assert.equals(0, Object.keys(map.forced).length);
@@ -260,7 +275,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             const mod = boot();
             const map = new FakeMap();
             const session = new FakeSession('clan-a', 20);
-            mod.mountSeasonAutoShow(session, map, undefined, () => false);
+            mountLive(mod, session, map, undefined, () => false);
             await settle();
             for (let i = 0; i < 3; i++) session.advance();
             return map;
@@ -283,7 +298,7 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
                 const map = new FakeMap();
                 const session = new FakeSession(uuid);
                 session.playerHallMapSeat = seat;
-                mod.mountSeasonAutoShow(session, map, undefined, () => true);
+                mountLive(mod, session, map, undefined, () => true);
                 await settle();
                 for (let i = 0; i < 40; i++) {
                     session.advance();

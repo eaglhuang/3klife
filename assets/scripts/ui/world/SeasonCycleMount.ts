@@ -18,7 +18,7 @@ import { JsonAsset, resources } from 'cc';
 import { normalizeGenParams } from '../../core/world/SeasonEventGenerator';
 import { buildSeasonCycleWorld, seasonSeedOf, swornNationIdsOf, type SwornPactLike, type WorldGeoLike } from '../../core/world/SeasonCycleWorld';
 import { normalizeRaidParams } from '../../core/world/FrontierRaidEvents';
-import { changedOwners, createSeasonCycle, createSeasonCycleSink, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
+import { changedOwners, createSeasonCycle, createSeasonCycleSink, SEASON_RANDOM_EVENTS_SHOW, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
 import type { SeasonShowStageTuning } from '../../core/world/SeasonShowStage';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import { deriveEarsPlanB, hopsFromWorldGeo, parseCredibilityParams, type CredibilityParams, type HopsFinder } from '../../core/world/SeasonShowCredibility';
@@ -110,7 +110,7 @@ interface SeasonWorldLink {
 }
 
 /** 目前掛著的季末世界：同一份存檔只建一次，重進大廳時只換地圖入口 */
-let live: { session: SeasonSinkSession; clanUuid: string; entry: WorldMapEntry; canShow: () => boolean; link: SeasonWorldLink | null } | null = null;
+let live: { session: SeasonSinkSession; clanUuid: string; entry: WorldMapEntry; canShow: () => boolean; link: SeasonWorldLink | null; randomEvents: boolean } | null = null;
 /** 開發驗收（__seasonCycleDemo）時強制演出，不看使用者的自動演開關。 */
 let forceShow = false;
 
@@ -120,9 +120,10 @@ let forceShow = false;
  */
 export function mountSeasonAutoShow(
     session: SeasonSinkSession, entry: WorldMapEntry, onWorldReport?: WorldReportSubscriber, canShow: () => boolean = () => true,
+    randomEvents: boolean = SEASON_RANDOM_EVENTS_SHOW,
 ): void {
     registerCycleDemoHook(session, entry);
-    if (live && live.session === session && live.clanUuid === session.clanUuid
+    if (live && live.session === session && live.clanUuid === session.clanUuid && live.randomEvents === randomEvents
         && (!live.link || live.link.seasons() === (session.seasonsElapsed ?? live.link.seasons()))) {
         const sameMap = live.entry === entry;
         live.entry = entry;
@@ -131,11 +132,11 @@ export function mountSeasonAutoShow(
         if (!(sameMap && entry.isSeasonShowRunning)) live.link?.sync();
         return;
     }
-    const mine: NonNullable<typeof live> = { session, clanUuid: session.clanUuid, entry, canShow, link: null };
+    const mine: NonNullable<typeof live> = { session, clanUuid: session.clanUuid, entry, canShow, link: null, randomEvents };
     live = mine;
     // 舊世界先卸下，載入期間換季不會推進到別份存檔的世界
     session.setSeasonWorldSink(null);
-    buildSeasonSink(session, () => mine.entry, onWorldReport, () => mine.canShow()).then((link) => {
+    buildSeasonSink(session, () => mine.entry, onWorldReport, () => mine.canShow(), randomEvents).then((link) => {
         if (live !== mine) return;
         mine.link = link;
         session.setSeasonWorldSink(link.sink);
@@ -157,7 +158,8 @@ function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry)
             playerHallMapSeat: session.playerHallMapSeat,
             swornState: () => session.swornState(),
         };
-        buildSeasonSink(demoSession, () => entry).then(({ sink }) => {
+        // 開發驗收用：這裡明確開啟亂數事件，不受正式路徑預設影響
+        buildSeasonSink(demoSession, () => entry, undefined, () => true, true).then(({ sink }) => {
             const total = typeof n === 'number' && n > 0 ? Math.floor(n) : 4;
             forceShow = true;
             for (let i = 0; i < total; i++) {
@@ -170,6 +172,7 @@ function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry)
 
 function buildSeasonSink(
     session: SeasonSinkSession, entryOf: () => WorldMapEntry, onWorldReport?: WorldReportSubscriber, canShow: () => boolean = () => true,
+    randomEvents: boolean = SEASON_RANDOM_EVENTS_SHOW,
 ): Promise<SeasonWorldLink> {
     return Promise.all([
         loadJson('data/world-geo.v1'),
@@ -194,6 +197,8 @@ function buildSeasonSink(
             frontier: normalizeRaidParams(raidRaw),
             // 玩家根據地州的城不演被攻下或倒戈（PROG-2-12767），演出、小報、資訊卡同一份來源
             shieldedCityIds: homeCityIds,
+            // 亂數易主／攻城等事件預設不產生（SEASON_RANDOM_EVENTS_SHOW），正式路徑只演真實紀錄
+            randomEvents,
         });
         // 補算到上一季（不播演出）；結果由玩家 id 與季數決定，和一路玩下來相同
         const elapsed = session.seasonsElapsed ?? 0;
