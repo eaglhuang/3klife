@@ -60,10 +60,10 @@ export function createLifeVenueCardLayoutSuite(): TestSuite {
         const dy = venueLiftDy(844, [{ footY: -320, headY: -70 }], -100);
         assert.isTrue(dy > 0 && dy <= 844 * 0.2);
         const figure = { x: -40, y: -100, w: 80, h: 200 };
-        const moved = clearOfFigures({ x: -30, y: 40, w: 60, h: 44 }, [figure], 390, 844);
+        const moved = clearOfFigures({ x: -30, y: 40, w: 60, h: 44 }, [figure], 390, 844, [figure]);
         assert.isFalse(rectsOverlap(moved, figure));
         const free = { x: 100, y: 0, w: 60, h: 44 };
-        assert.equals(free, clearOfFigures(free, [figure], 390, 844));
+        assert.equals(free, clearOfFigures(free, [figure], 390, 844, [figure]));
     });
 
     return suite;

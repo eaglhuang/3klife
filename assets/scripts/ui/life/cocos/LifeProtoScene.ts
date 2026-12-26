@@ -164,7 +164,7 @@ import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
-import { clearOfFigures, venueCardLeftOf, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
+import { placeSpot, venueCardLeftOf, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { rosterRailLayout } from '../LifeVenueRosterRail';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
@@ -4139,15 +4139,45 @@ export class LifeProtoScene extends Component {
     private keepSpotsOffFigures(): void {
         if (!this.isShopInterior()) return;
         const rects = this.venueFigures?.hitRects() ?? [];
-        const key = JSON.stringify(rects);
+        const faces = this.venueFigures?.faceRects() ?? [];
+        const avoid = this.practiceSpotObstacles();
+        const key = JSON.stringify([rects, faces, avoid]);
         if (key === this.spotKey) return;
         this.spotKey = key;
+        // 放好一個就讓下一個避開它，熱點之間不互疊
+        const placed: FindRect[] = [];
         for (const ps of this.practiceSpots) {
             const base = ps.base;
             if (!base || !ps.node.active) continue;
-            const to = clearOfFigures({ ...base, x: base.x + this.panX }, rects, this.w, this.h);
-            ps.node.setPosition(to.x - this.panX, to.y, 0);
+            const side = 44 * unitOf(this.w, this.h);
+            const to = placeSpot({ ...base, x: base.x + this.panX }, rects, this.w, this.h, faces, [...avoid, ...placed], side);
+            placed.push(to.hit);
+            // 縮小過的木牌讓字跟著縮，不凸出牌外
+            ps.label.overflow = to.node.w < base.w || to.node.h < base.h ? Label.Overflow.SHRINK : Label.Overflow.NONE;
+            placeBox(ps.node, to.node.x - this.panX, to.node.y, to.node.w, to.node.h);
+            fitLabel(ps.label, to.node.w, to.node.h, 0);
+            placeBox(ps.hit, to.hit.x - to.node.x, to.hit.y - to.node.y, to.hit.w, to.hit.h);
         }
+    }
+
+    /**
+     * 熱點不可壓的東西：底部鈕與求助條，開卡時再加卡和六顆互動鈕。
+     * 找人鈕不算（它本來就會讓開熱點，兩邊互讓會來回跳）。
+     */
+    private practiceSpotObstacles(): FindRect[] {
+        const out: FindRect[] = [];
+        for (const n of [this.btnCityMap, this.btnWorks, this.workBtn]) {
+            const ut = n?.isValid && n.active ? n.getComponent(UITransform) : null;
+            if (n && ut) out.push({ x: n.position.x, y: n.position.y, w: ut.contentSize.width, h: ut.contentSize.height });
+        }
+        const bar = this.streetEncounter?.barRect() ?? null;
+        if (bar) out.push(bar);
+        const at = this.venueCardAt;
+        if (at) {
+            const d = at.radial.d;
+            out.push(at.card, ...at.radial.buttons.map((b) => ({ x: b.x - d / 2, y: b.y - d / 2, w: d, h: d })));
+        }
+        return out;
     }
 
     /** 熱點和人物重疊（實在挪不開）時，點擊算點人（離手指近的人） */

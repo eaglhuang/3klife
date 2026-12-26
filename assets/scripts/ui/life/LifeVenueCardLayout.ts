@@ -93,30 +93,63 @@ export function venueLiftDy(h: number, figures: readonly { footY: number; headY:
     return Math.round(Math.max(0, Math.min(need, room)));
 }
 
-/** 臉的範圍：人物框上緣往下這個比例 */
-const FACE_FRAC = 0.35;
-
-/** 練習熱點讓開人物：原位沒壓到就不動，否則挑最近、在畫面內、誰也不壓的位置；整個人避不開時至少避開臉 */
-export function clearOfFigures(r: Rect, figures: readonly Rect[], w: number, h: number): Rect {
-    const whole = nearestClear(r, figures, w, h);
-    if (whole) return whole;
-    return nearestClear(r, figures.map((f) => ({ x: f.x, y: f.y + f.h * (1 - FACE_FRAC), w: f.w, h: f.h * FACE_FRAC })), w, h) ?? r;
+/**
+ * 練習熱點讓位，依序：整個人都不壓（放不下先縮到 minSide 見方再找）→ 只避臉 → 縮小只避臉 → 臉壓最少的位置。
+ * 壓到人身上的熱點點下去算點人，所以寧可縮小也不壓身體。
+ * 任一步都不壓 avoid（鈕與卡）、不出畫面；原位合格就不動。
+ */
+export function clearOfFigures(r: Rect, figures: readonly Rect[], w: number, h: number, faces: readonly Rect[], avoid: readonly Rect[] = [], minSide = 0): Rect {
+    const small = minSide > 0 ? { x: r.x + (r.w - Math.min(r.w, minSide)) / 2, y: r.y + (r.h - Math.min(r.h, minSide)) / 2, w: Math.min(r.w, minSide), h: Math.min(r.h, minSide) } : r;
+    return nearestClear(r, [...figures, ...faces, ...avoid], w, h)
+        ?? nearestClear(small, [...figures, ...faces, ...avoid], w, h)
+        ?? nearestClear(r, [...faces, ...avoid], w, h)
+        ?? nearestClear(small, [...faces, ...avoid], w, h)
+        ?? leastCovered(small, faces, avoid, w, h);
 }
 
-function nearestClear(r: Rect, figures: readonly Rect[], w: number, h: number): Rect | null {
-    const free = (c: Rect): boolean => c.x >= -w / 2 && c.x + c.w <= w / 2 && c.y >= -h / 2 && c.y + c.h <= h / 2
-        && !figures.some((f) => rectsOverlap(c, f));
-    if (!figures.some((f) => rectsOverlap(r, f))) return r;
-    const xs = [r.x, ...figures.flatMap((f) => [f.x - r.w, f.x + f.w])];
-    const ys = [r.y, ...figures.flatMap((f) => [f.y - r.h, f.y + f.h])];
+/**
+ * 木牌（看得見）與點擊區一起讓位：點擊區寬高至少 side（44 CSS px），用點擊區去避，木牌置中。
+ * 回傳的 hit 是畫面座標。
+ */
+export function placeSpot(base: Rect, figures: readonly Rect[], w: number, h: number, faces: readonly Rect[], avoid: readonly Rect[], side: number): { node: Rect; hit: Rect } {
+    const hw = Math.max(base.w, side);
+    const hh = Math.max(base.h, side);
+    const hit = clearOfFigures({ x: base.x - (hw - base.w) / 2, y: base.y - (hh - base.h) / 2, w: hw, h: hh }, figures, w, h, faces, avoid, side);
+    const nw = Math.min(base.w, hit.w);
+    const nh = Math.min(base.h, hit.h);
+    return { node: { x: hit.x + (hit.w - nw) / 2, y: hit.y + (hit.h - nh) / 2, w: nw, h: nh }, hit };
+}
+
+/** 貼著各矩形邊與畫面邊的候選位置（軸對齊矩形只要有空位，一定有一個貼邊的空位） */
+function spotCandidates(r: Rect, blockers: readonly Rect[], w: number, h: number): Rect[] {
+    const inX = (x: number): number => Math.max(-w / 2, Math.min(w / 2 - r.w, x));
+    const inY = (y: number): number => Math.max(-h / 2, Math.min(h / 2 - r.h, y));
+    const xs = [r.x, -w / 2, w / 2 - r.w, ...blockers.flatMap((f) => [f.x - r.w, f.x + f.w])].map(inX);
+    const ys = [r.y, -h / 2, h / 2 - r.h, ...blockers.flatMap((f) => [f.y - r.h, f.y + f.h])].map(inY);
+    const out: Rect[] = [];
+    for (const x of xs) for (const y of ys) out.push({ x, y, w: r.w, h: r.h });
+    return out;
+}
+
+function nearestClear(r: Rect, blockers: readonly Rect[], w: number, h: number): Rect | null {
+    const free = (c: Rect): boolean => c.x >= -w / 2 && c.x + c.w <= w / 2 && c.y >= -h / 2 && c.y + c.h <= h / 2 && !blockers.some((f) => rectsOverlap(c, f));
+    if (free(r)) return r;
     let best: Rect | null = null;
     let dist = Infinity;
-    for (const x of xs) {
-        for (const y of ys) {
-            const c = { x, y, w: r.w, h: r.h };
-            const d = Math.hypot(x - r.x, y - r.y);
-            if (d < dist && free(c)) { best = c; dist = d; }
-        }
+    for (const c of spotCandidates(r, blockers, w, h)) {
+        const d = Math.hypot(c.x - r.x, c.y - r.y);
+        if (d < dist && free(c)) { best = c; dist = d; }
+    }
+    return best;
+}
+
+function leastCovered(r: Rect, faces: readonly Rect[], avoid: readonly Rect[], w: number, h: number): Rect {
+    const area = (c: Rect, o: Rect): number => Math.max(0, Math.min(c.x + c.w, o.x + o.w) - Math.max(c.x, o.x)) * Math.max(0, Math.min(c.y + c.h, o.y + o.h) - Math.max(c.y, o.y));
+    let best = r;
+    let cost = Infinity;
+    for (const c of spotCandidates(r, [...faces, ...avoid], w, h)) {
+        const v = faces.reduce((sum, f) => sum + area(c, f), 0) * 10 + avoid.reduce((sum, f) => sum + area(c, f), 0);
+        if (v < cost) { best = c; cost = v; }
     }
     return best;
 }

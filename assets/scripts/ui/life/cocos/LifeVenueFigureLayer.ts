@@ -24,7 +24,8 @@ import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 import { venueLiftDy } from '../LifeVenueCardLayout';
 import { unitsPerCss } from '../StreetPanelLayout';
-import { pickVenueHit, venueHitBox, venueHitReserves, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
+import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
+import { pickVenueHit, venueFaceRect, venueHitBox, venueHitReserves, type VenueFaceData, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
 import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { CityEmote } from '../LifeCityQHeadModel';
@@ -96,6 +97,8 @@ export class LifeVenueFigureLayer {
     private hitDuty: Node | null = null;
     private readonly hitOrder = new Map<Node, number>();
     private viewHalfW = 0;
+    /** 各人臉的矩形（層內座標），練習熱點要讓開 */
+    private readonly faces = new Map<string, VenueHitBox>();
     /** 專屬區的點擊節點（可能伸出自己的框，需另放） */
     private reserveNodes: Node[] = [];
     private portrait = false;
@@ -171,6 +174,8 @@ export class LifeVenueFigureLayer {
                     const figX = left + fw * fit.centerX;
                     const bottomY = footY - fh * fit.footDrop;
                     placeBox(node, left, bottomY, fw, fh);
+                    const faceData = { bodies: (bodyScaleJson as unknown as ChibiBodyFile).bodies, faces: (faceBoxJson as unknown as VenueFaceData).faces };
+                    this.faces.set(e.id, venueFaceRect(faceData, e.path, left, bottomY, fw, fh));
                     this.addHit(e, p.order, venueHitBox(figX, bottomY, fw, fh), onTap);
                     shadow.setPosition(figX, footY, 0);
                     const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬：長兵器不會把影子撐大
@@ -201,6 +206,7 @@ export class LifeVenueFigureLayer {
                     const mid = left + side / 2;
                     const tableTop = footY + fh * SEAT_TABLE_FRAC;
                     placeBox(node, left, tableTop - side * 0.12, side, side);
+                    this.faces.set(e.id, { x: left, y: tableTop - side * 0.12, w: side, h: side });
                     this.addHit(e, p.order, venueHitBox(mid, tableTop - side * 0.12, side, side), onTap);
                     this.addTable(group, mid, footY, side, fh * SEAT_TABLE_FRAC);
                     group.active = true;
@@ -225,6 +231,7 @@ export class LifeVenueFigureLayer {
                 if (!wtex) { loadFull(); return; }
                 if (token !== this.token || !group.isValid || !node.isValid) return;
                 placeBox(node, left, footY - footOff, bw, bh);
+                this.faces.set(e.id, { x: bodyX - fh * 0.25, y: footY + fh * 0.55, w: fh * 0.5, h: fh * 0.45 });
                 node.getComponent(Sprite)!.enabled = false; // 只留點擊範圍，不畫白方塊
                 this.addHit(e, p.order, venueHitBox(bodyX, footY - footOff, bw, bh), onTap);
                 const shadowR = p.heightFrac * rect.h * 0.2; // 依身高，不依圖寬
@@ -288,6 +295,12 @@ export class LifeVenueFigureLayer {
         if (!ui || !at) return fallback;
         const p = ui.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
         return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
+    }
+
+    /** 臉的矩形（畫面座標，含鏡頭上移） */
+    public faceRects(): VenueHitBox[] {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return Array.from(this.faces.values(), (f) => ({ x: f.x, y: f.y + dy, w: f.w, h: f.h }));
     }
 
     /** 畫面座標（中心為原點、含鏡頭上移）點到誰；沒點到回 null */
@@ -744,6 +757,7 @@ export class LifeVenueFigureLayer {
         this.actIcons.clear();
         this.hits = [];
         this.reserveNodes = [];
+        this.faces.clear();
         if (alive) this.root.setPosition(0, 0, 0);
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;
