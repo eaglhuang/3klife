@@ -41,14 +41,14 @@ export function homeCityId(seat: string): string {
 }
 
 /**
- * 各州主城裡還沒有自己城市資料（city-profiles）的城：這些城的市場物價暫用第一座城（洛陽）的資料。
+ * 開局城主表裡還沒有自己城市資料（city-profiles）的城：讀到這些城的市場資料時暫用第一座城（洛陽）的。
  * 企劃把資料補進 city-profiles 後會自動從清單消失；清單空了就能拿掉暫代。
  */
 export function placeholderCityIds(
     profiles: readonly { readonly cityId: string }[] = cityProfiles.cities,
 ): string[] {
     const known = new Set(profiles.map((c) => c.cityId));
-    return Object.keys(TABLE.playerCities).map(homeCityId).filter((id) => !known.has(id));
+    return Object.values(TABLE.cities).flatMap((seat) => Object.keys(seat)).filter((id) => !known.has(id));
 }
 
 /** t 找不到鍵時回傳鍵本身或空字串，這裡一律退回中文 */

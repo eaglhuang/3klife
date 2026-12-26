@@ -113,6 +113,9 @@ export class I18nSystem {
     }
     private _ensuring: Promise<void> | null = null;
 
+    /** 目前語系自己的字串表有沒有這個鍵（不算 zh-TW／zh-CN 回退） */
+    hasOwn(key: string): boolean { return !!this.cache.get(this._locale)?.strings[key]; }
+
     /**
      * 翻譯字串，支援 {0}{1} 佔位符。
      * 若 key 不存在，回傳 key 本身（便於除錯，不會白畫面）。

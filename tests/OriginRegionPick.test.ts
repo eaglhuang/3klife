@@ -11,7 +11,7 @@ import {
 import { PLAYER_ORIGIN_DEFS } from '../assets/scripts/core/systems/PlayerOriginPick';
 import { ORIGIN_REGION_COPY, originPickText } from '../assets/scripts/ui/coreux/OriginPickText';
 import { originPickScreen, spreadRegions } from '../assets/scripts/ui/coreux/OriginPickLayout';
-import { UX_MIN, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+import { UX_MIN, uxFitText, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
 
 const SIZES: readonly [string, number, number][] = [['橫屏 1920×1080', 1920, 1080], ['橫屏 844×390', 844, 390], ['直屏 1080×1920', 1080, 1920], ['直屏 390×844', 390, 844]];
 
@@ -119,6 +119,54 @@ export function createOriginRegionPickSuite(): TestSuite {
         assert.equals(ORIGIN_REGION_COPY.origins.gentry.line, t('ui.origin.gentry.line', '豫州'));
         assert.equals('老家僕', t('ui.origin.gentry.picker'));
         assert.isTrue(t('ui.origin.region.yu.intro').length > 0);
+    });
+
+    const LANDSCAPE: readonly [number, number][] = [[1920, 1080], [1280, 720], [1024, 768], [932, 430], [844, 390], [800, 360], [667, 375]];
+    const draw = (w: number, h: number, regionId: string, text = t) =>
+        originPickScreen(w, h, { stage: 'region', regionId, originId: originsForRegion(regionId)[0].id }, text, PLAYER_ORIGIN_DEFS);
+    const noBirth = originPickText(undefined, () => false);
+    const birthOf = (items: UxItem[]) => items.find((i): i is Extract<UxItem, { k: 'text' }> => i.k === 'text' && i.text.includes('特別在哪：'));
+    const cardImage = (items: UxItem[]) => items.filter((i) => i.k === 'image' && i.framed);
+
+    suite.test('橫屏：13 州卡片圖都在且大小同原本；出生城三行在地圖下方，放得下、不重疊', () => {
+        for (const [w, h] of LANDSCAPE) for (const r of ORIGIN_REGIONS) {
+            const label = `${w}×${h}/${r.id}`;
+            const { frame, items } = draw(w, h, r.id);
+            const image = cardImage(items);
+            assert.equals(1, image.length, `${label} 卡片圖`);
+            assert.equals(JSON.stringify(cardImage(draw(w, h, r.id, noBirth).items)), JSON.stringify(image), `${label} 卡片圖被改`);
+            const body = birthOf(items)!;
+            assert.isTrue(!!body && body.text.includes('先遇到的麻煩：') && body.text.includes('適合玩法：'), `${label} 缺介紹`);
+            assert.isTrue(uxFitText(body.text, body.w, body.h, body.size, UX_MIN.landscape.font).fits, `${label} 放不下`);
+            assert.isTrue(body.y + body.h <= frame.safe.y + frame.safe.h, `${label} 超出畫面`);
+            // 介紹與地圖按鈕、卡片圖、文字、按鈕互不重疊
+            for (const i of items) {
+                if (i === body || !(i.k === 'button' || i.k === 'text' || (i.k === 'image' && i.framed))) continue;
+                assert.isFalse(overlap(body, i), `${label} 介紹壓到 ${i.k === 'button' ? i.name : i.k}`);
+            }
+            const spots = items.filter((i) => i.k === 'button' && i.name.startsWith('BtnRegion_'));
+            spots.forEach((a, n) => spots.slice(n + 1).forEach((b) => assert.isFalse(overlap(a, b), `${label} 州按鈕重疊`)));
+        }
+    });
+
+    suite.test('直屏照舊：不加三行，畫面和沒有介紹時完全相同', () => {
+        for (const [w, h] of [[1080, 1920], [390, 844]]) for (const r of ORIGIN_REGIONS) {
+            const { items } = draw(w, h, r.id);
+            assert.isFalse(!!birthOf(items), `${r.id} 直屏不該有三行`);
+            assert.equals(JSON.stringify(draw(w, h, r.id, noBirth).items), JSON.stringify(items));
+            assert.equals(1, cardImage(items).length);
+        }
+    });
+
+    suite.test('非繁中未翻譯：三行不顯示繁中；翻到了才顯示譯文', () => {
+        const { items } = draw(844, 390, 'yu', noBirth);
+        assert.isFalse(!!birthOf(items));
+        const en = originPickText((k) => (k.endsWith('.special') ? 'Granary of the plains' : k), (k) => k.endsWith('.special'));
+        const texts = draw(844, 390, 'yu', en).items.map((i) => (i.k === 'text' ? i.text : ''));
+        assert.isTrue(texts.includes('Granary of the plains'));
+        assert.isFalse(texts.some((x) => x.includes('適合玩法')));
+        const opening = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/coreux/OriginRegionOpening.ts'), 'utf8');
+        assert.isTrue(opening.includes("i18n.locale === 'zh-TW' || i18n.hasOwn(key)") && opening.includes('undefined, birthIntroReady)'));
     });
 
     suite.test('州按鈕在地圖上不重疊、都在範圍內（橫直屏）', () => {

@@ -59,10 +59,11 @@ export function createPlayerHomeCitySuite(): TestSuite {
         assert.equals('豫州・主城　領地 1', hub(session, { city: xuchang }).texts.cityRegion);
         assert.equals('洛陽', hub(session, { city: luoyang }).texts.cityName);
         assert.equals('xuchang', cityProfileOrFirst(cities, homeCityId(session.playerHallMapSeat))?.cityId);
-        assert.equals('luoyang', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId, '沒資料仍退回第一座');
+        assert.equals('chengdu', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId);
+        assert.equals('luoyang', cityProfileOrFirst(cities, 'changan')?.cityId, '沒資料仍退回第一座');
     });
 
-    suite.test('沒城市資料的州：換城輪看洛陽、許昌再回自己的城', () => {
+    suite.test('自己的城不在輪看清單：換城輪看洛陽、許昌再回自己的城', () => {
         const session = sessionAt('yi');
         let viewed: string | null = null;
         const seen: string[] = [];
@@ -98,23 +99,25 @@ export function createPlayerHomeCitySuite(): TestSuite {
         assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes("applyField('LobbyHallScreen_div_6', view.factionName)"), '橫屏名牌');
     });
 
-    suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
-        const now = placeholderCityIds();
-        assert.equals('chengdu,jicheng,jinyang,linzi,panyu,wuwei', [...now].sort().join(), '青幽并涼益交還沒資料');
+    suite.test('暫代城清單：涵蓋開局表全部城，缺資料的 8 城要列出，資料補上就消失', () => {
+        const missing = 'changan,chen,henei,hongnong,hulao,qiao,runan,tongguan';
+        assert.equals(missing, placeholderCityIds().sort().join());
         const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
-        for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
-        const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
-        assert.equals(0, placeholderCityIds(filled).length);
+        for (const id of placeholderCityIds()) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
+        const without = placeholderCityIds(cities.filter((c) => c.cityId !== 'chengdu'));
+        assert.isTrue(without.includes('chengdu'), '主城缺資料也列');
+        assert.equals(0, placeholderCityIds([...cities, ...missing.split(',').map((cityId) => ({ cityId }))]).length);
     });
 
-    suite.test('五州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
+    suite.test('十一州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
         assert.isTrue(parsed.ok);
-        assert.equals(24, cities.length);
-        for (const seat of ['ji', 'yan', 'xu', 'jing', 'yang']) {
+        assert.equals(53, cities.length, '開局城主表 61 城,司隸 5 城與豫州 3 城草案未提供');
+        for (const seat of ['sili', 'yu', 'qing', 'ji', 'you', 'bing', 'liang', 'yi', 'yan', 'xu', 'jing', 'yang', 'jiao']) {
             assert.equals(homeCityId(seat), cityProfileOrFirst(cities, homeCityId(seat))?.cityId);
         }
         const goods = new Set((marketGoods.goods as { id: string }[]).map((g) => g.id));
         for (const c of cities) {
+            assert.isTrue(c.specialties.length > 0, `${c.cityId} 沒有特產`);
             for (const id of [...c.specialties, ...(c.rareSpecialty ? [c.rareSpecialty] : [])]) assert.isTrue(goods.has(id), `${c.cityId} ${id}`);
         }
     });
