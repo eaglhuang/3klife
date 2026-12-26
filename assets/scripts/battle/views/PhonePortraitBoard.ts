@@ -11,7 +11,7 @@
 import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, Node, Rect, UITransform, Vec3, view } from 'cc';
 import { battleTimeScale, isEnemyTurnPlaybackActive } from '../../core/systems/BattleTimeScale';
 import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom } from '../shared/DuelStaging';
-import { atPinchZoomMin, centeredZoom, clampZoomToBoard, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
+import { PINCH_ZOOM_ENABLED, atPinchZoomMin, centeredZoom, clampZoomToBoard, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
 import { loadBattleControlPrefs, onWholeBoardChanged } from '../../core/systems/BattleSettingsView';
 import {
   clampPhonePan, PHONE_CAMERA_MOVE_SEC, PHONE_EDGE_DELAY_SEC, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform,
@@ -176,13 +176,13 @@ export class PhonePortraitBoard extends Component {
     if (!this.geo) return;
     this.pan = this.geo.home;
     // 看整盤開著：一進來就縮到整盤下限
-    if (loadBattleControlPrefs().wholeBoard) this.zoom = { s: pinchZoomMin(this.boardFrac()), tx: 0, ty: 0 };
+    if (PINCH_ZOOM_ENABLED && loadBattleControlPrefs().wholeBoard) this.zoom = { s: pinchZoomMin(this.boardFrac()), tx: 0, ty: 0 };
     this.apply();
   }
 
   /** 看整盤開關：開＝縮到下限；關＝回到預設大小 */
   private setWholeBoard(on: boolean): void {
-    if (!this.geo) return;
+    if (!PINCH_ZOOM_ENABLED || !this.geo) return;
     this.zoom = on ? { s: pinchZoomMin(this.boardFrac()), tx: 0, ty: 0 } : NO_ZOOM;
     this.apply();
   }
@@ -391,12 +391,14 @@ export class PhonePortraitBoard extends Component {
 
   /** 觸控：第二指按下就改成雙指縮放；單指照舊走拖曳 */
   private onTouchStart(ev: EventTouch): void {
+    if (!PINCH_ZOOM_ENABLED) { this.onStart(ev); return; }
     this.touches.set(ev.getID(), this.touchPoint(ev));
     if (this.touches.size >= 2) { this.beginPinch(); return; }
     this.onStart(ev);
   }
 
   private onTouchMove(ev: EventTouch): void {
+    if (!PINCH_ZOOM_ENABLED) { this.onMove(ev); return; }
     const id = ev.getID();
     if (this.touches.has(id)) this.touches.set(id, this.touchPoint(ev));
     if (this.pinch) { this.stepPinch(); return; }
@@ -404,6 +406,7 @@ export class PhonePortraitBoard extends Component {
   }
 
   private onTouchEnd(ev: EventTouch): void {
+    if (!PINCH_ZOOM_ENABLED) { this.onEnd(); return; }
     this.touches.delete(ev.getID());
     if (this.pinch) {
       // 雙指放開一指後剩下的那指不接續拖曳，要等下一次按下

@@ -14,6 +14,7 @@ import { styleBattleDialogButton } from './BattleDialogStyle';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { PINCH_ZOOM_ENABLED } from '../../battle/shared/BattlePinchZoom';
 import { audioToggleText, autoPauseToggleKey, loadBattleControlPrefs, toggleWholeBoardPref, wholeBoardToggleKey, computeSettingsPanelLayout, loadAutoPausePref, toggleAutoPausePref, hitStopToggleKey, loadJuicePrefs, loadReduceMotionPref, reduceMotionToggleKey, retreatButtonText, retreatClick, saveJuicePrefs, toggleHitStopPref, toggleReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { applyJuicePrefs, parseBattleJuice, setBattleJuice } from '../../battle/shared/BattleJuice';
 import { currentRealPerDesign, readablePanelScale } from '../core/BattleReadableScale';
@@ -88,7 +89,9 @@ export class BattleSettingsComposite extends CompositePanel {
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         if (!this.node.getComponent(BlockInputEvents)) this.node.addComponent(BlockInputEvents);
         this._cardNode = binder.getNode('Card');
-        this._btnNodes = SETTINGS_BTN_NAMES.map(name => binder.getNode(name)).filter((n): n is Node => !!n);
+        // 雙指縮放關閉時整個「看整盤」鈕不顯示也不排版
+        if (!PINCH_ZOOM_ENABLED) { const wb = binder.getNode('BtnWholeBoard'); if (wb) wb.active = false; }
+        this._btnNodes = SETTINGS_BTN_NAMES.filter(name => PINCH_ZOOM_ENABLED || name !== 'BtnWholeBoard').map(name => binder.getNode(name)).filter((n): n is Node => !!n);
         this._applyReadableScale();
         this._bgmLabel = binder.getNode('BtnBgm')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._sfxLabel = binder.getNode('BtnSfx')?.getChildByName('Label')?.getComponent(Label) ?? null;

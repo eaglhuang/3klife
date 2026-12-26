@@ -5,6 +5,9 @@
  */
 import { NO_ZOOM, type ScreenZoom } from './DuelStaging';
 
+/** 雙指縮放總開關：false 時手勢不作用、「看整盤」鈕不顯示，畫面與加縮放前相同 */
+export const PINCH_ZOOM_ENABLED = true;
+
 /** 雙指縮放上限：現在大小的 1.6 倍 */
 export const PINCH_ZOOM_MAX = 1.6;
 
