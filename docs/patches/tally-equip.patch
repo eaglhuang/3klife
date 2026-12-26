@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 14dae7559..e336de0a0 100644
+index 99dadad0a..06d18b385 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -300,6 +300,7 @@ import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
@@ -210,7 +210,7 @@ index 000000000..0d99abd8e
 +  "userData": {}
 +}
 diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
-index 3918db719..b5830a9ac 100644
+index 3918db719..8589e831a 100644
 --- a/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
 +++ b/assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts
 @@ -392,17 +392,13 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
@@ -231,7 +231,7 @@ index 3918db719..b5830a9ac 100644
 +        // 與新版裝備頁共用同一個單次存檔流程；更換只扣舊虎符的卸下分
 +        const result = await session.commitTallyChange(generalId, uid);
 +        if (!result.ok) {
-+            if (result.reason === 'SEASON_LIMIT') {
++            if ('reason' in result && result.reason === 'SEASON_LIMIT') {
 +                this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
 +                return;
 +            }
@@ -250,7 +250,7 @@ index 3918db719..b5830a9ac 100644
 -        if (!loyalty.ok) {
 +        const result = await session.commitTallyChange(generalId, null);
 +        if (!result.ok) {
-+            if (result.reason !== 'SEASON_LIMIT') {
++            if ('reason' in result && result.reason !== 'SEASON_LIMIT') {
 +                this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
 +                return;
 +            }

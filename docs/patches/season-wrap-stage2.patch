@@ -1,0 +1,961 @@
+diff --git a/assets/scripts/core/systems/SeasonWrapFill.ts b/assets/scripts/core/systems/SeasonWrapFill.ts
+new file mode 100644
+index 000000000..6458d86e1
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonWrapFill.ts
+@@ -0,0 +1,123 @@
++// @spec-source → docs/prototypes/cloud/換季合一頁-接口設計.md §2～§3
++/**
++ * SeasonWrapFill — 各系統本季結果交件進換季清單（純邏輯，不依賴 cc）。
++ * 缺了就不交；金額只記已入帳的量，這裡不動任何資源。
++ */
++import { SeasonWrapCollector, type SeasonWrapEntry, type SeasonWrapRow, type SeasonWrapSink } from './SeasonWrap';
++
++/** 文字鍵與繁中保底 */
++export const SEASON_WRAP_TEXT: Readonly<Record<string, string>> = {
++    'ui.season_wrap.title': '{0}・本季結算',
++    'ui.season_wrap.accept': '收下',
++    'ui.season_wrap.line': '{0}',
++    'ui.season_wrap.pair': '{0}：{1}',
++    'ui.season_wrap.section.money': '入帳',
++    'ui.season_wrap.section.highlight': '亮點',
++    'ui.season_wrap.section.annual': '年度',
++    'ui.season_wrap.section.battle': '戰報與政務',
++    'ui.season_wrap.section.people': '人事',
++    'ui.season_wrap.section.world': '天下',
++    'ui.season_wrap.section.pending': '待決',
++    'ui.season_wrap.res.gold': '黃金 +{0}',
++    'ui.season_wrap.res.silver': '銀兩 +{0}',
++    'ui.season_wrap.res.grain': '糧草 +{0}',
++    'ui.season_wrap.res.troops': '兵力 +{0}',
++    'ui.season_wrap.res.gems': '寶玉 +{0}',
++    'ui.season_wrap.income': '季收入',
++    'ui.season_wrap.mission': '大廳任務：成 {0}、敗 {1}',
++    'ui.season_wrap.domestic': '內政成果',
++    'ui.season_wrap.arrears': '欠薪提醒',
++    'ui.season_wrap.sheet': '人口與民心',
++    'ui.season_wrap.news': '季末小報',
++    'ui.season_wrap.chronicle': '三國季報已收進信箱',
++    'ui.season_wrap.annual': '年度總結：離世 {0}、可退隱 {1}、未婚 {2}',
++    'ui.season_wrap.red_face': '紅顏來訪',
++    'ui.season_wrap.go': '去看看',
++};
++
++export interface SeasonWrapMissionCard {
++    readonly missionId: string;
++    readonly generalId: string;
++    readonly generalName: string;
++    readonly title: string;
++    readonly gains: { readonly gold: number; readonly grain: number; readonly silver: number };
++}
++
++/** 一季結算完手上已有的資料；每一項都可缺 */
++export interface SeasonWrapSettle {
++    readonly season: number;
++    readonly year: number;
++    readonly yearChanged: boolean;
++    readonly income?: { readonly gold: number; readonly grain: number; readonly troops: number } | null;
++    readonly hall?: { readonly succeeded: number; readonly settled: number; readonly cards: readonly SeasonWrapMissionCard[] } | null;
++    readonly domestic?: readonly { readonly label: string; readonly resourceLabel: string; readonly amount: number }[];
++    /** 以下三項是現有戰報、小報已組好的句子 */
++    readonly arrears?: readonly string[];
++    readonly sheet?: readonly string[];
++    readonly headlines?: readonly string[];
++    readonly chronicle?: boolean;
++    readonly annual?: { readonly deaths: number; readonly retirementCandidates: number; readonly unwedNames?: readonly string[] } | null;
++    readonly redFacePending?: boolean;
++}
++
++const line = (text: string): SeasonWrapRow => ({ labelKey: 'ui.season_wrap.line', labelArgs: [text] });
++const positive = (values: Record<string, number>): Record<string, number> =>
++    Object.fromEntries(Object.entries(values).filter(([, v]) => v > 0));
++
++export function seasonWrapEntries(settle: SeasonWrapSettle): SeasonWrapEntry[] {
++    const out: SeasonWrapEntry[] = [];
++    const income = settle.income ? positive({ gold: settle.income.gold, grain: settle.income.grain, troops: settle.income.troops }) : {};
++    if (Object.keys(income).length) {
++        out.push({ key: 'season', source: 'income', section: 'money', order: 0, titleKey: 'ui.season_wrap.income', money: income });
++    }
++    const hall = settle.hall;
++    if (hall && hall.settled > 0) {
++        const sum = (pick: (c: SeasonWrapMissionCard) => number): number => hall.cards.reduce((t, c) => t + Math.max(0, pick(c)), 0);
++        out.push({
++            key: 'hall', source: 'mission', section: 'money', order: 1,
++            titleKey: 'ui.season_wrap.mission', args: [String(hall.succeeded), String(hall.settled - hall.succeeded)],
++            money: positive({ gold: sum((c) => c.gains.gold), grain: sum((c) => c.gains.grain), silver: sum((c) => c.gains.silver) }),
++            rows: hall.cards.map((c) => ({ labelKey: 'ui.season_wrap.pair', labelArgs: [c.generalName, c.title] })),
++        });
++    }
++    if (settle.domestic?.length) {
++        out.push({
++            key: 'domestic', source: 'domestic', section: 'battle', order: 0, titleKey: 'ui.season_wrap.domestic',
++            rows: settle.domestic.map((c) => line(`${c.label}：${c.resourceLabel} +${c.amount}`)),
++        });
++    }
++    const sentences = (key: string, source: SeasonWrapEntry['source'], section: SeasonWrapEntry['section'], order: number, titleKey: string, list?: readonly string[]): void => {
++        const rows = (list ?? []).filter((s) => s.trim().length > 0).map(line);
++        if (rows.length) out.push({ key, source, section, order, titleKey, rows });
++    };
++    // 欠薪排人事最前
++    sentences('arrears', 'salary', 'people', 0, 'ui.season_wrap.arrears', settle.arrears);
++    sentences('sheet', 'population', 'people', 1, 'ui.season_wrap.sheet', settle.sheet);
++    sentences('news', 'news', 'world', 0, 'ui.season_wrap.news', settle.headlines);
++    if (settle.chronicle) out.push({ key: 'chronicle', source: 'chronicle', section: 'world', order: 1, titleKey: 'ui.season_wrap.chronicle' });
++    const annual = settle.annual;
++    if (annual) {
++        const unwed = annual.unwedNames ?? [];
++        out.push({
++            key: 'year', source: 'yearReport', section: 'annual', order: 0, titleKey: 'ui.season_wrap.annual',
++            args: [String(annual.deaths), String(annual.retirementCandidates), String(unwed.length)],
++            rows: unwed.map(line),
++        });
++    }
++    if (settle.redFacePending) out.push({ key: 'redFace', source: 'decision', section: 'pending', order: 0, titleKey: 'ui.season_wrap.red_face', decision: 'redFace' });
++    return out;
++}
++
++/** 交一季；呼叫端在全部季數交完後呼叫 sink.ready() */
++export function fillSeasonWrap(sink: SeasonWrapSink, settle: SeasonWrapSettle): void {
++    sink.begin({ season: settle.season, year: settle.year, yearChanged: settle.yearChanged });
++    for (const entry of seasonWrapEntries(settle)) sink.add(entry);
++}
++
++/** 清單掛在 session 上（只在記憶體）；換存檔物件自然是新的一份 */
++const collectors = new WeakMap<object, SeasonWrapCollector>();
++export function seasonWrapOf(session: object): SeasonWrapCollector {
++    let found = collectors.get(session);
++    if (!found) collectors.set(session, found = new SeasonWrapCollector());
++    return found;
++}
+diff --git a/assets/scripts/core/systems/SeasonWrapFill.ts.meta b/assets/scripts/core/systems/SeasonWrapFill.ts.meta
+new file mode 100644
+index 000000000..8782b89a4
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonWrapFill.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "f5c2338b-7a19-4197-83dc-058487390ded",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/SeasonWrapPageModel.ts b/assets/scripts/core/systems/SeasonWrapPageModel.ts
+new file mode 100644
+index 000000000..c0e3eaef0
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonWrapPageModel.ts
+@@ -0,0 +1,57 @@
++// @spec-source → docs/prototypes/cloud/換季合一頁-接口設計.md §1～§3
++/** SeasonWrapPageModel — 清單 → 頁面要畫的列（純邏輯，不依賴 cc）。展開、收合不改清單。 */
++import {
++    SEASON_WRAP_SECTIONS, sortSeasonWrapItems, totalSeasonWrapMoney,
++    type SeasonWrapDecision, type SeasonWrapItem, type SeasonWrapMoney, type SeasonWrapSection,
++} from './SeasonWrap';
++import { SEASON_WRAP_TEXT } from './SeasonWrapFill';
++
++export interface SeasonWrapLine {
++    readonly key: string;
++    readonly zhTW: string;
++    readonly args: readonly string[];
++}
++
++export type SeasonWrapPageRow =
++    | { readonly kind: 'header'; readonly section: SeasonWrapSection; readonly text: SeasonWrapLine }
++    | { readonly kind: 'item'; readonly id: string; readonly text: SeasonWrapLine; readonly expandable: boolean; readonly expanded: boolean; readonly decision?: SeasonWrapDecision }
++    | { readonly kind: 'detail'; readonly id: string; readonly text: SeasonWrapLine };
++
++export function seasonWrapLine(key: string, ...args: string[]): SeasonWrapLine {
++    return { key, zhTW: SEASON_WRAP_TEXT[key] ?? key, args };
++}
++
++/** 資源由多到少固定順序 */
++const RESOURCES = ['gold', 'silver', 'grain', 'troops', 'gems'] as const;
++export function seasonWrapMoneyLines(money: SeasonWrapMoney): SeasonWrapLine[] {
++    return RESOURCES.filter((name) => (money[name] ?? 0) !== 0).map((name) => seasonWrapLine(`ui.season_wrap.res.${name}`, String(money[name])));
++}
++
++function itemDetails(item: SeasonWrapItem): SeasonWrapLine[] {
++    return [
++        ...seasonWrapMoneyLines(item.money ?? {}),
++        ...(item.rows ?? []).map((row) => seasonWrapLine(row.labelKey, ...(row.labelArgs ?? []))),
++    ];
++}
++
++/** 合計一列在最上面，之後按區段；沒東西的區段不出標題 */
++export function buildSeasonWrapRows(items: readonly SeasonWrapItem[], expanded: ReadonlySet<string>): SeasonWrapPageRow[] {
++    const out: SeasonWrapPageRow[] = [];
++    seasonWrapMoneyLines(totalSeasonWrapMoney(items)).forEach((text, i) => out.push({ kind: 'detail', id: `total:${i}`, text }));
++    const sorted = sortSeasonWrapItems(items);
++    for (const section of SEASON_WRAP_SECTIONS) {
++        const list = sorted.filter((item) => item.section === section);
++        if (!list.length) continue;
++        out.push({ kind: 'header', section, text: seasonWrapLine(`ui.season_wrap.section.${section}`) });
++        for (const item of list) {
++            const details = itemDetails(item);
++            const open = details.length > 0 && expanded.has(item.id);
++            out.push({
++                kind: 'item', id: item.id, text: seasonWrapLine(item.titleKey ?? 'ui.season_wrap.line', ...(item.args ?? [])),
++                expandable: details.length > 0, expanded: open, decision: item.decision,
++            });
++            if (open) details.forEach((text, i) => out.push({ kind: 'detail', id: `${item.id}:${i}`, text }));
++        }
++    }
++    return out;
++}
+diff --git a/assets/scripts/core/systems/SeasonWrapPageModel.ts.meta b/assets/scripts/core/systems/SeasonWrapPageModel.ts.meta
+new file mode 100644
+index 000000000..feb3ee791
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonWrapPageModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "92487257-c9ef-4e06-b518-6d3abf31e0d6",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ee98077c6..75d666fab 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -142,6 +142,10 @@ import type { YearReport } from '../../core/systems/YearReport';
+ import { YearReportController } from '../core/YearReportController';
+ import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
+ import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
++import { seasonWrapOf } from '../../core/systems/SeasonWrapFill';
++import { LobbySeasonWrap, seasonWrapSettleOf, type SeasonWrapAdvanceResult } from './lobby/LobbySeasonWrap';
++import { mountSeasonWrapPage } from '../season-wrap/SeasonWrapPage';
++import { uiString } from '../kit/UiKitNodes';
+ import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+@@ -739,6 +743,21 @@ export class LobbyScene extends Component {
+     private _dailyReportDeferred = false;
+     /** 自動開的窗排隊：有別的窗開著就等 _tickOverlayRules 補開 */
+     private readonly _windows = new LobbyWindowQueue(() => this._openWindowIds());
++    /** 換季合一頁（開關關著時全部不動作） */
++    private readonly _seasonWrap = new LobbySeasonWrap({
++        session: () => services().session,
++        hold: (open) => this._windows.hold('seasonWrap', open),
++        seasonLabel: () => seasonText(services().session.gameTime),
++        mount: (view) => mountSeasonWrapPage(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, {
++            seasonLabel: seasonText(services().session.gameTime),
++            items: seasonWrapOf(services().session).current?.items ?? [],
++            ...view,
++        }, uiString),
++        openDecision: (decision) => { if (decision === 'redFace') this.openRedFaceShowcase(); },
++    });
++    private _seasonNewsView: SeasonNewsView | null = null;
++    /** 本季信箱戰報摘要的句子（合一頁共用） */
++    private _seasonSheetLines: string[] = [];
+     /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
+     private _subsidySettled = false;
+     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
+@@ -1258,6 +1277,8 @@ export class LobbyScene extends Component {
+         this._openingPanels?.refreshOnboarding();
+         this._refreshPendingPrisonerBadge();
+         this._refreshPopupAvailability();
++        // 轉手機重載大廳：還沒收下的換季頁補開
++        this._seasonWrap.show();
+         // 首勝紅顏展示開著時先不彈俘虜窗，等紅顏關閉再彈（PROG-2-1129）
+         if (!this._redFaceHost?.node.active) {
+             this._openDaughterRoutePopupIfPending();
+@@ -1523,6 +1544,7 @@ export class LobbyScene extends Component {
+     }
+ 
+     protected onDestroy(): void {
++        this._seasonWrap.dispose();
+         this._cancelMountScheduler();
+         this._outingFlow?.dispose();
+         clearReturnFromBattle();
+@@ -5476,7 +5498,8 @@ export class LobbyScene extends Component {
+     /** 進大廳自動開的季報與紅顏展示要先讓路：大廳未就緒、換季換年流程中、俘虜頁還在排隊 */
+     private _entryPopupsBusy(): boolean {
+         return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null || this._rolloverWaitsForEpiphany
+-            || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner');
++            || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner')
++            || this._seasonWrap.showing;
+     }
+ 
+     /** 開場自動展示：排在其他窗之後、人在大廳本頁才開（手動按鈕不經這裡） */
+@@ -6897,6 +6920,7 @@ export class LobbyScene extends Component {
+         }
+         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
+         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
++        if (this._seasonWrap.isOpen) ids.push('seasonWrap');
+         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
+         if (this._coreUx?.openDailyNode()) ids.push('daily');
+         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
+@@ -7482,7 +7506,8 @@ export class LobbyScene extends Component {
+                 if (payload?.autoDomestic) services().event.emit('SHOW_TOAST', { message: autoDomesticLine((key, ...args) => services().i18n.t(key, ...args.map(String)), payload.autoDomestic), duration: 4 });
+                 if (payload?.governanceReport) services().event.emit('SHOW_TOAST', { message: payload.governanceReport, duration: 3 });
+                 const outcomeCues = seasonOutcomeCues(payload);
+-                if (outcomeCues.length) this._playDomesticSeasonCues(outcomeCues);
++                const inWrap = (this._advancingSeason || this._fastForwarding) && this._seasonWrap.takeDomestic(outcomeCues);
++                if (outcomeCues.length && !inWrap) this._playDomesticSeasonCues(outcomeCues);
+                 if (payload?.governanceEventLine) services().event.emit('SHOW_TOAST', { message: payload.governanceEventLine, duration: 3 });
+                 // 年度月旦評放榜（血統傳承 G4 §G，PROG-2-1803）
+                 for (const message of payload?.yuedanLines ?? []) services().event.emit('SHOW_TOAST', { message, duration: 4 });
+@@ -8748,6 +8773,7 @@ export class LobbyScene extends Component {
+                     hallCards.push(...report.cards);
+                     hall.grain += report.gains.grain; hall.gold += report.gains.gold; hall.silver += report.gains.silver; hall.generalExp += report.gains.generalExp;
+                 }
++                this._collectSeasonWrap(payload, null);
+                 return payload;
+             }, () => {
+                 const now = adultIds();
+@@ -8770,11 +8796,12 @@ export class LobbyScene extends Component {
+                     duration: 3.5,
+                 });
+             }
+-            void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
++            const wrapOn = this._seasonWrap.enabled;
++            if (!wrapOn) void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
+             this._refreshLobbyHallTopbar();
+             this._refreshHallBoard();
+-            // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）
+-            await this._showMissionReportStack(hallCards);
++            // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）；合一頁開啟時回報列在頁面裡
++            if (wrapOn) this._seasonWrap.show(); else await this._showMissionReportStack(hallCards);
+         } finally {
+             this._fastForwarding = false;
+             this._refreshDomestic();
+@@ -8866,6 +8893,7 @@ export class LobbyScene extends Component {
+         // 只存前幾行：欠薪提醒最前、接著人口與民心
+         const arrears = this._seasonArrears;
+         const body = [texts[SEASON_REPORT_POPULATION_LABEL_PATH], texts[SEASON_REPORT_ACTIONS_LABEL_PATH], texts[SEASON_REPORT_HALL_LABEL_PATH]];
++        this._seasonSheetLines = [texts[SEASON_REPORT_POPULATION_LABEL_PATH]];
+         const notes = [buildSheetDigestNote('report', season, report.seasonLabel, [...arrears, ...body])];
+         // 欠薪另外一則未讀，紅點不會跟著戰報看過就消失
+         if (arrears.length > 0) notes.push({ ...buildSheetDigestNote('report', season, report.seasonLabel, arrears), id: `arrears-${season}` });
+@@ -8878,6 +8906,18 @@ export class LobbyScene extends Component {
+         this._mindPanel?.refresh();
+     }
+ 
++    /** 本季結果交件進換季清單；快轉沒有戰報與小報，news 傳 null */
++    private _collectSeasonWrap(payload: SeasonWrapAdvanceResult, news: SeasonNewsView | null): void {
++        if (!this._seasonWrap.enabled) return;
++        const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
++        this._seasonWrap.collect(seasonWrapSettleOf(payload, {
++            arrears: [...this._seasonArrears],
++            sheet: news ? this._seasonSheetLines : [],
++            headlines: news?.headlines.map((h) => formatSeasonNewsHeadline(h, t)) ?? [],
++            redFacePending: services().session.shouldShowOpeningRedFace,
++        }));
++    }
++
+     /** 讀取季末發薪參數（PROG-2-10651）；缺欄位或讀取失敗回傳 null，本季略過發薪並提示 */
+     private async _loadSeasonPayrollConfig(): Promise<SeasonPayrollConfig | null> {
+         try {
+@@ -9195,7 +9235,8 @@ export class LobbyScene extends Component {
+             // gains would otherwise arrive silently, so they join this screen.
+             const incomeNotice = seasonIncome ? rewardNotice('season_income', { gold: seasonIncome.gold, grain: seasonIncome.food, troops: seasonIncome.troops }, [], 'yamen') : null;
+             const missionNotice = this._missionRewardNotice(hallMissionReport?.cards ?? []);
+-            void this._eventModals.reward(incomeNotice, missionNotice);
++            const wrapOn = this._seasonWrap.enabled;
++            if (!wrapOn) void this._eventModals.reward(incomeNotice, missionNotice);
+             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
+             this._refreshLobbyHallTopbar();
+             this._refreshHallBoard();
+@@ -9214,17 +9255,22 @@ export class LobbyScene extends Component {
+                 rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
+                 bondRowLimit: flow.bondRowLimit,
+                 onRequestClose: () => undefined,
+-            }, this._buildSeasonNewsView(advance, newsBefore));
+-            // 收入畫面、諸侯來訪、性格事件也算進自動跳窗上限
+-            const frontShown = (incomeNotice || missionNotice ? 1 : 0) + (this._lordInteractionHost?.hasPending() === true ? 1 : 0) + (services().session.pendingSeasonEvent ? 1 : 0);
++            }, this._seasonNewsView = this._buildSeasonNewsView(advance, newsBefore));
++            this._collectSeasonWrap({ advance, seasonIncome, hallMissionReport, quarterlyReports, yearReport: this._pendingYearReport ?? undefined }, this._seasonNewsView);
++            // 收入畫面（或合一頁）、諸侯來訪、性格事件也算進自動跳窗上限
++            const frontShown = (wrapOn ? Number(this._seasonWrap.hasPage) : incomeNotice || missionNotice ? 1 : 0) + (this._lordInteractionHost?.hasPending() === true ? 1 : 0) + (services().session.pendingSeasonEvent ? 1 : 0);
+             const afterNews = (): void => {
+                 // 彈窗佇列收完時大廳可能已經離場（切場景），之後的彈窗與 session 都不能再碰
+                 if (!this.isValid) return;
+                 try {
+                     this._endSeasonPopupQueue();
+                     this._collapseCityHubSubMenu();
+-                    this._syncSeasonEventPopup();
+-                    this._startAutoPopups(frontShown, flow.openChronicle);
++                    const rest = (): void => {
++                        this._syncSeasonEventPopup();
++                        this._startAutoPopups(frontShown, flow.openChronicle);
++                    };
++                    // 諸侯來訪之後是合一頁，收下才接後面的窗
++                    if (!this._seasonWrap.show(rest)) rest();
+                 } catch (error) {
+                     this._abortSeasonFlow(error);
+                 }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts
+new file mode 100644
+index 000000000..4ae18350a
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts
+@@ -0,0 +1,126 @@
++// @spec-source → docs/prototypes/cloud/換季合一頁-接口設計.md §4、§6
++/**
++ * LobbySeasonWrap — 大廳的換季合一頁：收件、排隊開頁、收下。
++ * 開關關著時 enabled=false，所有方法什麼都不做，大廳照舊出原本的窗。
++ */
++import { SEASON_WRAP_PAGE_ENABLED, type SeasonWrapDecision } from '../../../core/systems/SeasonWrap';
++import { fillSeasonWrap, seasonWrapOf, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
++
++export type SeasonWrapDomesticCue = NonNullable<SeasonWrapSettle['domestic']>[number];
++
++/** 換季結算結果裡本頁用得到的欄位 */
++export interface SeasonWrapAdvanceResult {
++    readonly advance: { readonly previous: { readonly currentYear: number }; readonly current: { readonly totalSeasonsElapsed: number; readonly currentYear: number } };
++    readonly seasonIncome?: { readonly gold: number; readonly food: number; readonly troops: number };
++    readonly hallMissionReport?: { readonly settled: number; readonly succeeded: number; readonly cards: NonNullable<SeasonWrapSettle['hall']>['cards'] };
++    readonly quarterlyReports?: readonly unknown[];
++    readonly yearReport?: SeasonWrapSettle['annual'];
++}
++
++export function seasonWrapSettleOf(
++    payload: SeasonWrapAdvanceResult,
++    extra: Pick<SeasonWrapSettle, 'arrears' | 'sheet' | 'headlines' | 'redFacePending'>,
++): SeasonWrapSettle {
++    const { previous, current } = payload.advance;
++    const income = payload.seasonIncome;
++    return {
++        ...extra,
++        season: current.totalSeasonsElapsed,
++        year: current.currentYear,
++        yearChanged: current.currentYear !== previous.currentYear,
++        income: income ? { gold: income.gold, grain: income.food, troops: income.troops } : null,
++        hall: payload.hallMissionReport ?? null,
++        chronicle: (payload.quarterlyReports?.length ?? 0) > 0,
++        annual: payload.yearReport ?? null,
++    };
++}
++
++export interface SeasonWrapPageHandle { destroy(): void }
++
++export interface LobbySeasonWrapPorts {
++    /** 清單掛在這個物件上 */
++    session(): object;
++    /** 回傳 true 代表現在不能開、已記下稍後再開 */
++    hold(open: () => void): boolean;
++    seasonLabel(): string;
++    mount(view: { onAccept(): void; onDecision(decision: SeasonWrapDecision): void }): SeasonWrapPageHandle;
++    openDecision(decision: SeasonWrapDecision): void;
++}
++
++export class LobbySeasonWrap {
++    private _page: SeasonWrapPageHandle | null = null;
++    private _waiting = false;
++    private _domestic: SeasonWrapDomesticCue[] = [];
++    private _after: (() => void) | null = null;
++
++    constructor(private readonly _ports: LobbySeasonWrapPorts, public readonly enabled: boolean = SEASON_WRAP_PAGE_ENABLED) {}
++
++    /** 有還沒收下的內容（會開一頁） */
++    public get hasPage(): boolean { return this.enabled && seasonWrapOf(this._ports.session()).canOpen; }
++
++    public get isOpen(): boolean { return this._page !== null; }
++
++    /** 開著或排隊中：其他自動窗要讓路 */
++    public get showing(): boolean { return this._page !== null || this._waiting; }
++
++    /** 換季當下的內政成果；回傳 true 代表收進清單，不必另外跳卡 */
++    public takeDomestic(cues: readonly SeasonWrapDomesticCue[]): boolean {
++        if (!this.enabled) return false;
++        this._domestic.push(...cues);
++        return true;
++    }
++
++    /** 一季結算完交件（快轉逐季呼叫） */
++    public collect(settle: SeasonWrapSettle): void {
++        if (!this.enabled) return;
++        const wrap = seasonWrapOf(this._ports.session());
++        fillSeasonWrap(wrap, { ...settle, domestic: [...this._domestic, ...(settle.domestic ?? [])] });
++        this._domestic = [];
++        wrap.ready();
++    }
++
++    /**
++     * 有東西就開頁（或排隊）並回傳 true，收下後呼叫 after；沒東西回傳 false，呼叫端自己往下走。
++     * 轉手機重載大廳後再呼叫一次即可補開。
++     */
++    public show(after: () => void = () => undefined): boolean {
++        if (!this.enabled) return false;
++        const wrap = seasonWrapOf(this._ports.session());
++        if (!wrap.canOpen) return false;
++        this._after = after;
++        this._open();
++        return true;
++    }
++
++    /** 場景要離開：只收畫面，清單留著下次補開 */
++    public dispose(): void {
++        this._after = null;
++        this._waiting = false;
++        this._page?.destroy();
++        this._page = null;
++    }
++
++    private _open(): void {
++        if (this._page) return;
++        this._waiting = this._ports.hold(() => this._open());
++        if (this._waiting || !seasonWrapOf(this._ports.session()).canOpen) return;
++        this._page = this._ports.mount({
++            onAccept: () => this._accept(),
++            onDecision: (decision) => {
++                this._accept();
++                this._ports.openDecision(decision);
++            },
++        });
++    }
++
++    private _accept(): void {
++        const page = this._page;
++        if (!page) return;
++        this._page = null;
++        page.destroy();
++        seasonWrapOf(this._ports.session()).accept();
++        const after = this._after;
++        this._after = null;
++        after?.();
++    }
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts.meta b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts.meta
+new file mode 100644
+index 000000000..7cc6158e9
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "b3f6ea42-b305-484c-bbf7-3150628867fc",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/season-wrap.meta b/assets/scripts/ui/season-wrap.meta
+new file mode 100644
+index 000000000..a3f28fda1
+--- /dev/null
++++ b/assets/scripts/ui/season-wrap.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "8e54887a-3434-4901-9a6a-dbe5b7d26dd4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/season-wrap/SeasonWrapPage.ts b/assets/scripts/ui/season-wrap/SeasonWrapPage.ts
+new file mode 100644
+index 000000000..49938ae87
+--- /dev/null
++++ b/assets/scripts/ui/season-wrap/SeasonWrapPage.ts
+@@ -0,0 +1,74 @@
++// @spec-source → docs/prototypes/cloud/換季合一頁-接口設計.md（一頁收下、細節就地展開）
++/** SeasonWrapPage — 換季合一頁的畫面：共用全頁彈窗＋可捲清單＋一顆「收下」。 */
++import { Node, Vec2 } from 'cc';
++import { buildSeasonWrapRows, seasonWrapLine, type SeasonWrapLine, type SeasonWrapPageRow } from '../../core/systems/SeasonWrapPageModel';
++import type { SeasonWrapDecision, SeasonWrapItem } from '../../core/systems/SeasonWrap';
++import { mountUiButton } from '../kit/UiButton';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++
++export interface SeasonWrapPageView {
++    seasonLabel: string;
++    items: readonly SeasonWrapItem[];
++    onAccept(): void;
++    /** 按待決列的「去看看」 */
++    onDecision(decision: SeasonWrapDecision): void;
++}
++
++const asText = (line: SeasonWrapLine): UiText => ({ key: line.key, zhTW: line.zhTW, args: [...line.args] });
++
++export function mountSeasonWrapPage(parent: Node, view: SeasonWrapPageView, render: (text: UiText) => string): UiPopupHandle {
++    const expanded = new Set<string>();
++    let list: ReturnType<typeof uiScroll> | null = null;
++    let holder: Node | null = null;
++    let width = 0;
++    let height = 0;
++
++    const draw = (): void => {
++        if (!list || width <= 0) return;
++        const keep = list.scroll.getScrollOffset?.().y ?? 0;
++        holder?.destroy();
++        holder = uiNode(list.content, 'Rows');
++        const gap = uiPx(6);
++        let used = 0;
++        const rows = buildSeasonWrapRows(view.items, expanded);
++        const heightOf = (row: SeasonWrapPageRow): number => uiPx(row.kind === 'item' ? 44 : row.kind === 'header' ? 30 : 26);
++        for (const row of rows) {
++            const h = heightOf(row);
++            const y = -used - h / 2;
++            used += h + gap;
++            if (row.kind === 'item') {
++                const decision = row.decision;
++                const mark = decision ? `　${render(asText(seasonWrapLine('ui.season_wrap.go')))} ›` : row.expandable ? (row.expanded ? '　▲' : '　▼') : '';
++                const button = mountUiButton(holder, { id: `seasonWrap.row.${row.id}`, role: 'secondary', text: { literal: render(asText(row.text)) + mark } }, (event) => {
++                    if (event.type !== 'press') return;
++                    if (decision) { view.onDecision(decision); return; }
++                    if (!row.expandable) return;
++                    if (expanded.has(row.id)) expanded.delete(row.id); else expanded.add(row.id);
++                    draw();
++                });
++                button.place(0, y, width, h);
++                continue;
++            }
++            const label = uiLabel(holder, row.kind === 'header' ? 'Header' : 'Detail');
++            uiWrite(label, render(asText(row.text)), { x: 0, y, w: width, h }, row.kind === 'header' ? 17 : 15, row.kind === 'detail');
++            uiInk(label, uiMaterial(holder), row.kind === 'header');
++        }
++        uiScrollSize(list, { x: 0, y: 0, w: width, h: height }, used);
++        if (keep > 0) list.scroll.scrollToOffset?.(new Vec2(0, Math.min(keep, Math.max(0, used - height))), 0);
++    };
++
++    const popup = mountUiPopup(parent, {
++        key: 'seasonWrap', size: 'full', title: asText(seasonWrapLine('ui.season_wrap.title', view.seasonLabel)),
++        buttons: [{ id: 'seasonWrap.accept', role: 'primary', text: asText(seasonWrapLine('ui.season_wrap.accept')) }],
++        close: { corner: false, mask: false }, back: false,
++    }, (event) => {
++        if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
++        if (event.type === 'press' && event.id === 'seasonWrap.accept') view.onAccept();
++    });
++    list = uiScroll(popup.content, 'List');
++    ({ width, height } = popup.contentSize());
++    draw();
++    return popup;
++}
+diff --git a/assets/scripts/ui/season-wrap/SeasonWrapPage.ts.meta b/assets/scripts/ui/season-wrap/SeasonWrapPage.ts.meta
+new file mode 100644
+index 000000000..a29c78944
+--- /dev/null
++++ b/assets/scripts/ui/season-wrap/SeasonWrapPage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "1fd009bc-a22c-41ee-9818-4d112f706423",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/season-wrap-stage2.json b/i18n-requests/season-wrap-stage2.json
+new file mode 100644
+index 000000000..b9978d84e
+--- /dev/null
++++ b/i18n-requests/season-wrap-stage2.json
+@@ -0,0 +1,187 @@
++{
++  "task": "season-wrap-stage2",
++  "requests": [
++    {
++      "key": "ui.season_wrap.title",
++      "zhTW": "{0}・本季結算",
++      "screen": "lobby",
++      "maxWidth": 16,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.accept",
++      "zhTW": "收下",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.line",
++      "zhTW": "{0}",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.pair",
++      "zhTW": "{0}：{1}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.money",
++      "zhTW": "入帳",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.highlight",
++      "zhTW": "亮點",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.annual",
++      "zhTW": "年度",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.battle",
++      "zhTW": "戰報與政務",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.people",
++      "zhTW": "人事",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.world",
++      "zhTW": "天下",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.section.pending",
++      "zhTW": "待決",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.res.gold",
++      "zhTW": "黃金 +{0}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.res.silver",
++      "zhTW": "銀兩 +{0}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.res.grain",
++      "zhTW": "糧草 +{0}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.res.troops",
++      "zhTW": "兵力 +{0}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.res.gems",
++      "zhTW": "寶玉 +{0}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.income",
++      "zhTW": "季收入",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.mission",
++      "zhTW": "大廳任務：成 {0}、敗 {1}",
++      "screen": "lobby",
++      "maxWidth": 32,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.domestic",
++      "zhTW": "內政成果",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.arrears",
++      "zhTW": "欠薪提醒",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.sheet",
++      "zhTW": "人口與民心",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.news",
++      "zhTW": "季末小報",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.chronicle",
++      "zhTW": "三國季報已收進信箱",
++      "screen": "lobby",
++      "maxWidth": 18,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.annual",
++      "zhTW": "年度總結：離世 {0}、可退隱 {1}、未婚 {2}",
++      "screen": "lobby",
++      "maxWidth": 52,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.red_face",
++      "zhTW": "紅顏來訪",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    },
++    {
++      "key": "ui.season_wrap.go",
++      "zhTW": "去看看",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "換季合一頁"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/SeasonWrapHandoff.test.ts b/tests/SeasonWrapHandoff.test.ts
+new file mode 100644
+index 000000000..2d279365d
+--- /dev/null
++++ b/tests/SeasonWrapHandoff.test.ts
+@@ -0,0 +1,111 @@
++/**
++ * SeasonWrapHandoff.test.ts — 換季合一頁第二段：各系統交件、頁面列、大廳排隊與收下
++ */
++import { seasonWrapOf, seasonWrapEntries, type SeasonWrapSettle } from '../assets/scripts/core/systems/SeasonWrapFill';
++import { buildSeasonWrapRows } from '../assets/scripts/core/systems/SeasonWrapPageModel';
++import { LobbySeasonWrap, seasonWrapSettleOf, type LobbySeasonWrapPorts } from '../assets/scripts/ui/scenes/lobby/LobbySeasonWrap';
++import { TestSuite, assert } from './TestRunner';
++
++const settle = (season: number, extra: Partial<SeasonWrapSettle> = {}): SeasonWrapSettle =>
++    ({ season, year: 1, yearChanged: false, income: { gold: 100, grain: 50, troops: 0 }, ...extra });
++
++function harness(enabled: boolean) {
++    const session = {};
++    const log: string[] = [];
++    let view: Parameters<LobbySeasonWrapPorts['mount']>[0] | null = null;
++    let busy = false;
++    let retry: (() => void) | null = null;
++    const wrap = new LobbySeasonWrap({
++        session: () => session,
++        hold: (open) => { if (busy) retry = open; return busy; },
++        seasonLabel: () => '第1年春',
++        mount: (next) => { view = next; log.push('mount'); return { destroy: () => log.push('destroy') }; },
++        openDecision: (d) => log.push(`decision:${d}`),
++    }, enabled);
++    return {
++        wrap, session, log,
++        press: () => view!.onAccept(),
++        decide: () => view!.onDecision('redFace'),
++        setBusy: (on: boolean) => { busy = on; },
++        flush: () => retry?.(),
++    };
++}
++
++export function createSeasonWrapHandoffSuite(): TestSuite {
++    const suite = new TestSuite('SeasonWrapHandoff (換季合一頁交件)');
++
++    suite.test('缺的系統不交件，金額只列大於 0 的', () => {
++        assert.equals(0, seasonWrapEntries({ season: 1, year: 1, yearChanged: false }).length);
++        const [income] = seasonWrapEntries(settle(1));
++        assert.equals('{"gold":100,"grain":50}', JSON.stringify(income.money));
++    });
++
++    suite.test('換季結果轉成交件資料：換年、糧草、季報、年度', () => {
++        const got = seasonWrapSettleOf({
++            advance: { previous: { currentYear: 1 }, current: { totalSeasonsElapsed: 4, currentYear: 2 } },
++            seasonIncome: { gold: 5, food: 6, troops: 7 },
++            quarterlyReports: [{}],
++            yearReport: { deaths: 1, retirementCandidates: 2, unwedNames: ['甲'] },
++        }, { arrears: ['欠薪 甲'] });
++        assert.isTrue(got.yearChanged && got.chronicle === true && got.income?.grain === 6);
++        const sources = seasonWrapEntries(got).map((e) => e.source).join();
++        assert.equals('income,salary,chronicle,yearReport', sources);
++    });
++
++    suite.test('頁面列：合計在最上、區段照順序、展開才有細節', () => {
++        const items = seasonWrapEntries(settle(1, { headlines: ['大事'], arrears: ['欠薪'] })).map((e) => ({ ...e, id: `1:${e.source}:${e.key}` }));
++        const closed = buildSeasonWrapRows(items, new Set());
++        assert.equals('黃金 +{0}', closed[0].text.zhTW);
++        assert.equals('money,people,world', closed.map((r) => r.kind === 'header' ? r.section : '').filter(Boolean).join());
++        const open = buildSeasonWrapRows(items, new Set(['1:news:news']));
++        assert.equals(closed.length + 1, open.length);
++    });
++
++    suite.test('開關關著：不收件、不開頁、內政卡照舊', () => {
++        const h = harness(false);
++        assert.isTrue(!h.wrap.takeDomestic([{ label: '農', resourceLabel: '糧', amount: 1 }]));
++        h.wrap.collect(settle(1));
++        assert.isTrue(!h.wrap.show());
++        assert.isTrue(seasonWrapOf(h.session).current === null && h.log.length === 0);
++    });
++
++    suite.test('收下後才接後面的窗，重載再呼叫不重開', () => {
++        const h = harness(true);
++        h.wrap.takeDomestic([{ label: '農', resourceLabel: '糧', amount: 1 }]);
++        h.wrap.collect(settle(1));
++        assert.isTrue(seasonWrapOf(h.session).current!.items.some((i) => i.source === 'domestic'));
++        let after = 0;
++        assert.isTrue(h.wrap.show(() => { after++; }));
++        assert.isTrue(h.wrap.isOpen && after === 0);
++        h.press();
++        assert.equals(1, after);
++        assert.isTrue(!h.wrap.showing && !h.wrap.show());
++        assert.equals('mount,destroy', h.log.join());
++    });
++
++    suite.test('有別的窗時排隊，輪到才開；快轉兩季併成一頁', () => {
++        const h = harness(true);
++        h.wrap.collect(settle(1));
++        h.wrap.collect(settle(2));
++        assert.equals(2, seasonWrapOf(h.session).current!.items.length);
++        h.setBusy(true);
++        assert.isTrue(h.wrap.show() && h.wrap.showing && !h.wrap.isOpen);
++        h.setBusy(false);
++        h.flush();
++        assert.isTrue(h.wrap.isOpen);
++    });
++
++    suite.test('場景離開只收畫面，清單留著，下次補開；待決列先收下再開原窗', () => {
++        const h = harness(true);
++        h.wrap.collect(settle(1, { redFacePending: true }));
++        h.wrap.show();
++        h.wrap.dispose();
++        assert.isTrue(seasonWrapOf(h.session).canOpen);
++        assert.isTrue(h.wrap.show());
++        h.decide();
++        assert.isTrue(!seasonWrapOf(h.session).canOpen);
++        assert.equals('decision:redFace', h.log[h.log.length - 1]);
++    });
++
++    return suite;
++}
