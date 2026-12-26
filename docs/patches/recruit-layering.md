@@ -27,7 +27,7 @@
 ## 沒做到／注意
 
 - 沒開 Cocos，沒看實畫面；JSON 匯入沿用 UxPainter 旁既有寫法（AcademyMobileSkin 匯入 ui-palette.json），打包沒實測。
-- `tests/CoreUxRecruit.test.ts`、`RecruitLobbyWire.test.ts` 目前沒有任何測試入口會自動跑到（改動前就是如此），我用倉庫外的暫時執行器跑。
+- `tests/CoreUxRecruit.test.ts`、`RecruitLobbyWire.test.ts` 由 `npm run test:unit` 自動找到並執行（本頁先前寫「沒有入口會跑到」是錯的，已更正）。套上補丁後跑完整套件：22 個紅、和未套補丁時名稱相同。
 - 共用標題列 `uxHeader`、`UX_MIN` 照指示不抽；設定檔的 `headH` 與標題列高度是兩份，有測試鎖住。
 - 版面層仍直接寫固定標籤的翻譯鍵（返回、空名單、已招、未開放說明等）與換頁／返回這類畫面動作名；經驗條比例也在版面層算。資料層只管會隨遊戲狀態變的內容。要更嚴格可再搬。
 - 排版算式裡的結構倍數（兩排 `* 2`、`gap * 4`）與背景圖路徑留在程式。
