@@ -15197,5 +15197,7 @@
   "ui.year_report.row_population": "守城後の人口流出",
   "ui.general.ultimate.result.infuse.badge": "英霊強化",
   "ui.general.ultimate.result.infuse.subtitle": "重複入手の名将は英霊カード強化に使用",
-  "ui.general.ultimate.result.infuse.reach": "血統・英霊・虎符の変化"
+  "ui.general.ultimate.result.infuse.reach": "血統・英霊・虎符の変化",
+  "ui.marriage.voided": "{0}は縁談の対象外に。この話は流れました。",
+  "ui.marriage.spouse_full": "配偶者枠が満杯。お断りのみです。"
 }
