@@ -105,5 +105,7 @@
   "ui.rival.ux.line.gongsunzan": "My White Horses can aid you anytime!",
   "ui.rival.ux.line.taoqian": "Then please look after us.",
   "ui.rival.ux.line.kongrong": "Fine wine for friends, big pears too.",
-  "ui.rival.campaign.limit": "{0} battles done. Return next season."
+  "ui.rival.campaign.limit": "{0} battles done. Return next season.",
+  "ui.rival.ux.won_repel": "Repelled!",
+  "ui.rival.ux.sortie_win_repel": "Win: repel them, plus Gold."
 }

@@ -105,5 +105,7 @@
   "ui.rival.ux.line.gongsunzan": "我が白馬の隊、いつでも助けに行くぞ！",
   "ui.rival.ux.line.taoqian": "では、よろしくお頼み申す。",
   "ui.rival.ux.line.kongrong": "友には美酒を。梨も大きいのを残しておこう。",
-  "ui.rival.campaign.limit": "今季は{0}戦済み。また来季に。"
+  "ui.rival.campaign.limit": "今季は{0}戦済み。また来季に。",
+  "ui.rival.ux.won_repel": "敵軍撃退",
+  "ui.rival.ux.sortie_win_repel": "勝利：敵を撃退し金を獲得。"
 }

@@ -852,6 +852,7 @@
     "battle.timelimit.foe_city",
     "ui.academy.mobile.start",
     "ui.academy.mobile.preview_mentor",
-    "ui.tally.slot.rank"
+    "ui.tally.slot.rank",
+    "world.report.result.withdrawn"
   ]
 }
