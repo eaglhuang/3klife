@@ -5,23 +5,11 @@
   "version": 1,
   "description": "DeployComposite content contract — 兵種部署面板的資料繫結欄位。",
   "fields": {
-    "currentDp": {
-      "type": "number",
-      "required": true,
-      "bindPath": "InfoRow/CostLabel",
-      "description": "玩家當前可用糧草（Deploy Point）"
-    },
     "selectedTroopType": {
       "type": "string",
       "required": true,
       "bindPath": "SlotRow",
       "description": "目前選中的兵種 TroopType 列舉值"
-    },
-    "selectedLane": {
-      "type": "number",
-      "required": true,
-      "bindPath": "InfoRow/HintLabel",
-      "description": "目前選中的部署路線索引（0-based）"
     },
     "deploySlots": {
       "type": "array",
@@ -40,9 +28,7 @@
     }
   },
   "requiredFields": [
-    "currentDp",
     "selectedTroopType",
-    "selectedLane",
     "deploySlots"
   ]
 }

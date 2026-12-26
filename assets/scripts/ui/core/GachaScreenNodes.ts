@@ -38,7 +38,6 @@ export const GACHA_NODES = {
     /** 十連原價（刪除線，與現價相同時藏起來） */
     pullTenOriginalCost: 'PullTenOriginalCost',
     /** 橫幅上方「當前卡池」名稱 */
-    poolNameStrip: 'PoolNameStripValue',
     /** 右側內容（各池片段同名，PROG-2-9025） */
     rpPoolName: 'RpPoolName',
     rpPoolSub: 'RpPoolSub',

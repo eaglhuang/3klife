@@ -166,21 +166,6 @@
             "styleSlot": "action.util.label"
           }
         ]
-      },
-      {
-        "type": "container",
-        "name": "UltimatePopup",
-        "id": "ultimatePopup",
-        "widget": {
-          "left": 8,
-          "bottom": 146
-        },
-        "width": 220,
-        "height": 0,
-        "skinSlot": "action.popup.bg",
-        "active": false,
-        "_doc": "奧義技能選擇彈窗。SP滿時點擊大圓觸發 → active:true + Tween高度展開(技能數×56+16)。點擊外部關閉。",
-        "children": []
       }
     ]
   },
@@ -190,6 +175,6 @@
     "onTacticsClick": "ActionCommandPanel.ts 監聽 TacticsBtn.click → emit tactics 事件",
     "onDuelClick": "ActionCommandPanel.ts 監聽 DuelBtn.click → emit GeneralDuelChallenge 全域事件",
     "spUpdate": "BattleManager 廣播 SP_CHANGED → ActionCommandPanel 更新 spRing 填充值、ultLabel 文字",
-    "onUltimateClick": "SP>=100% → 開啟 UltimatePopup（由TS動態填充技能項目）；SP<100% → toast '奧義蓄力中'"
+    "onUltimateClick": "SP>=100% → 由 UltimateSelectPopup 選擇奧義；SP<100% → toast '奧義蓄力中'"
   }
 }

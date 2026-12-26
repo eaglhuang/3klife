@@ -33,6 +33,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools_node/release-web-build
 
 ## 驗檢
 
-建置後檢查 `build\web-desktop` 下的 `index.html`、`favicon.ico`、`manifest.webmanifest`、`responsive-frame.js`、`boot-bg.jpg`，缺任一即失敗。蓋章由 `tools_node/stamp-web-build.js` 完成，重跑會被拒絕。
+建置後檢查 `build\web-desktop` 下的 `index.html`、`favicon.ico`、`manifest.webmanifest`、`responsive-frame.js`，缺任一即失敗。蓋章由 `tools_node/stamp-web-build.js` 完成，重跑會被拒絕。
 
 記錄檔放在 `C:\Users\User\3KLife-builds\release-logs\<Tag>-<時間>\`。

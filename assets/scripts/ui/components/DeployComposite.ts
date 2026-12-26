@@ -37,7 +37,6 @@ import {
 import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
 import {
   checkDeploy,
-  getFieldDeployFoodCost,
   DEPLOY_SUGGESTION_CANDIDATES,
   deploySuggestionCopy,
   nextRedirectStep,
@@ -98,9 +97,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private redirectPrompt: RedirectPrompt | null = null;
   private currentFood = GAME_CONFIG.INITIAL_FOOD;
 
-  private infoRow: Node | null = null;
-  private costLabel: Label | null = null;
-  private hintLabel: Label | null = null;
   private toast: ToastMessageLike | null = null;
   private turnBanner: TurnBannerComposite | null = null;
   private bannerSlot: BattleBannerSlot<Color> | null = null;
@@ -155,7 +151,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
 
   public updateFood(food: number): void {
     this.currentFood = food;
-    this.updateSelectionLabels();
     this.refreshResources();
   }
 
@@ -462,13 +457,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   protected override _onAfterBuildReady(binder: UITemplateBinder): void {
     tapGuard.markRapid(this.node); // battle unit placement stays unthrottled
     emitDeployDragDebug('DeployComposite', 'on-after-build-ready');
-    this.infoRow = binder.getNode('InfoRow') ?? binder.getNodeByPath('InfoRow');
-    if (this.infoRow) {
-      this.infoRow.active = false;
-    }
-    this.costLabel = binder.getLabel('costLabel');
-    this.hintLabel = binder.getLabel('hintLabel');
-
     const toastNode = binder.getNode('toastContainer') ?? this.node.getChildByName('Toast');
     if (toastNode) {
       this.toast = ((
@@ -491,7 +479,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
         this.selectedMilitia = payload.data.militia === true;
-        this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
         // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
@@ -520,7 +507,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
         this.selectedMilitia = payload.data.militia === true;
-        this.updateSelectionLabels();
         this.setSelectionPreview(this.selectedType);
         // 本回合已達部署上限就不開始拖曳，直接提示（與 tryDeployTroop 的 limit 同一判斷）
         if (this.ctrl?.getPlayerDeployProgress?.().reached) {
@@ -531,7 +517,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       },
     );
 
-    this.updateSelectionLabels();
     this.refreshResources();
   }
 
@@ -686,19 +671,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       });
       this.showToast('請拖曳到最前排（第一列）部署');
       this.endDrag();
-    }
-  }
-
-  private updateSelectionLabels(): void {
-    if (this.infoRow && !this.infoRow.active) {
-      return;
-    }
-    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally || this._deploysPlain());
-    if (this.costLabel) {
-      this.costLabel.string = `費用：${cost} 糧草`;
-    }
-    if (this.hintLabel) {
-      this.hintLabel.string = `兵種：${this.toTroopDisplayName(this.selectedType)} / 路線：${this.selectedLane + 1}`;
     }
   }
 

@@ -163,10 +163,8 @@ interface UnitView {
   faction: Faction;
   worldNode: Node;   // 世界空間根節點，負責移動 tween（Unity: Root Transform）
   visualNode: Node;  // 本地空間效果層，負責 bump / recoil / charge（Unity: Visual Child Transform）
-  bodyNode: Node;
   ringNode?: Node;
   raftNode: Node;
-  accentNode: Node;
   labelNode: Node;
   /** 名牌的 UITransform（快取，避免每幀 getComponent；PROG-2-10155） */
   labelTransform?: UITransform | null;
@@ -214,7 +212,6 @@ interface UnitShapeProfile {
 
 interface GeneralView {
   worldNode: Node;
-  bodyNode: Node;
   labelNode: Node;
   attackLabel: Label;
   typeLabel: Label;
@@ -1006,17 +1003,10 @@ export class UnitRenderer extends Component {
     // PROG-2-12222：記下本次死亡的 tween 目標，單位回收（離場、重建）時一併停止，避免回收後 call 仍去碰已銷毀節點
     this.deathTweenTargets.set(unitId, [dissolveObj, labelOpacity]);
     tween(dissolveObj)
-      .to(BATTLE_VISUAL_TIMING.deathDissolveSec, { val: 1.0 }, {
-        onUpdate: (target: any) => {
-          services().material.setDissolve(`${unitId}_body`, "unit-base", target.val);
-          services().material.setDissolve(`${unitId}_accent`, "unit-base", target.val);
-        }
-      })
+      .to(BATTLE_VISUAL_TIMING.deathDissolveSec, { val: 1.0 })
       .call(() => {
         this.deathTweenTargets.delete(unitId);
         if (!view.worldNode.isValid) return;
-        services().material.releaseUnit(`${unitId}_body`);
-        services().material.releaseUnit(`${unitId}_accent`);
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
         this.releaseGroundShadow(unitId);
         view.worldNode.destroy();
@@ -1252,24 +1242,12 @@ export class UnitRenderer extends Component {
     const troop = resolveTroopHit(_attackerId ? this.findUnitById(_attackerId)?.type : null, defenderUnit.type, hitKind, opts?.heavy === true);
     const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * (troop?.knockbackMul ?? knockbackMul(hitKind));
     const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
-    const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
+    this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
     this.applyHitStop(defenderId, _attackerId, hitKind, troop?.hitStopSec);
     this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction), troop?.extra);
 
     this.recoilNode(defenderNode, defenderUnit.faction);
 
-    // 閃白：3D 後備用白色邊緣光（Tier 2 Instancing）；Spine 疊層已在 hit() 內處理
-    if (plan.flash && !spineHit) {
-      services().material.setRim(`${defenderId}_body`, "unit-base", new Color(255, 255, 255, 255));
-      services().material.setRim(`${defenderId}_accent`, "unit-base", new Color(255, 255, 255, 255));
-      this.scheduler.schedule(BATTLE_VISUAL_TIMING.hitRimFlashMs, () => {
-        // 確保仍存在才清空（可能已經死亡被銷毀）
-        if (this.unitViews.has(defenderId)) {
-          services().material.clearRim(`${defenderId}_body`, "unit-base");
-          services().material.clearRim(`${defenderId}_accent`, "unit-base");
-        }
-      });
-    }
     if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true, troop?.shake);
   }
 
@@ -2167,7 +2145,6 @@ export class UnitRenderer extends Component {
 
 
     view.worldNode.setScale(Vec3.ONE);
-    view.bodyNode.active = false;
 
     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
@@ -2648,19 +2625,6 @@ export class UnitRenderer extends Component {
     shadowMr.setSharedMaterial(generalShadowMaterial, 0);
     this.registerGroundShadow(`general:${faction}`, worldNode, [shadowNode], generalShadowMaterial);
 
-    const bodyNode = new Node("Body");
-    bodyNode.layer = Layers.Enum.DEFAULT;
-    worldNode.addChild(bodyNode);
-    const mr = bodyNode.addComponent(MeshRenderer);
-    mr.mesh = this.cubeMesh;
-    
-    // 使用 MaterialSystem 取代 createSolidMaterial
-    const generalId = `General_${faction}`;
-    services().material.bindUnit(generalId, "unit-base", mr);
-    const outfitConfig = services().material.captureOutfit(generalId, "unit-base");
-    outfitConfig.primaryColor = faction === Faction.Player ? [0.18, 0.82, 0.47, 1] : [0.92, 0.43, 0.43, 1];
-    services().material.applyOutfit(generalId, "unit-base", outfitConfig);
-
     const labelNode = new Node(`GeneralLabel_${faction}`);
     labelNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
     this.uiRoot?.addChild(labelNode);
@@ -2672,7 +2636,6 @@ export class UnitRenderer extends Component {
 
     const view: GeneralView = {
       worldNode,
-      bodyNode,
       labelNode,
       attackLabel: badge.attackLabel,
       typeLabel: badge.typeLabel,
@@ -2684,15 +2647,12 @@ export class UnitRenderer extends Component {
       faction,
     };
 
-    bodyNode.active = false;
-
     return view;
   }
 
   private removeGeneralView(faction: Faction): void {
     const view = this.generalViews.get(faction);
     if (!view) return;
-    services().material.releaseUnit(`General_${faction}`);
     this.spineUnits.remove(`general:${faction}`);
     this.silhouettes.remove(`general:${faction}`);
     this.placeholders.hide(`general:${faction}`);
@@ -2897,22 +2857,6 @@ export class UnitRenderer extends Component {
     // 陰影（blob shadow）：不再建立於整體 WorldNode，改為掛載在每個士兵腳下或將軍腳下，以避免位置偏差
     // -- 此段移除 --
 
-    // 主體
-    const bodyNode = new Node("Body");
-    bodyNode.layer = Layers.Enum.DEFAULT;
-    visualNode.addChild(bodyNode);
-    const mr = bodyNode.addComponent(MeshRenderer);
-    mr.mesh = this.cubeMesh;
-    services().material.bindUnit(`${unit.id}_body`, "unit-base", mr);
-
-    // 配件 (Accent)
-    const accentNode = new Node("Accent");
-    accentNode.layer = Layers.Enum.DEFAULT;
-    visualNode.addChild(accentNode);
-    const accentMr = accentNode.addComponent(MeshRenderer);
-    accentMr.mesh = this.cubeMesh;
-    services().material.bindUnit(`${unit.id}_accent`, "unit-base", accentMr);
-
     // 陣營外發光環 Faction Ring
     const ringNode = new Node("FactionRing");
     ringNode.layer = Layers.Enum.DEFAULT;
@@ -2931,22 +2875,6 @@ export class UnitRenderer extends Component {
     raftMr.mesh = this.cubeMesh ?? this.discMesh;
     raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
     raftNode.active = false;
-
-    // 套用陣營配色 (Tier 1)
-    const outfitConfig = services().material.captureOutfit(`${unit.id}_body`, "unit-base");
-    if (unit.faction === Faction.Player) {
-      outfitConfig.primaryColor = [0.15, 0.45, 1.0, 1]; // 我軍藍 bottom pad
-      services().material.applyOutfit(`${unit.id}_body`, "unit-base", outfitConfig);
-      
-      outfitConfig.primaryColor = [0.8, 0.3, 0.3, 1]; // 配件對比色
-      services().material.applyOutfit(`${unit.id}_accent`, "unit-base", outfitConfig);
-    } else {
-      outfitConfig.primaryColor = [0.8, 0.3, 0.3, 1]; // 敵軍紅
-      services().material.applyOutfit(`${unit.id}_body`, "unit-base", outfitConfig);
-
-      outfitConfig.primaryColor = [0.2, 0.7, 0.4, 1]; // 配件對比色
-      services().material.applyOutfit(`${unit.id}_accent`, "unit-base", outfitConfig);
-    }
 
     // 合批圖層要排在徽章節點之前建立：武將名牌以「最上層部隊徽章節點」為基準往上排，才會蓋在圖層之上
     const badgeLayers = this.ensureBadgeLayers();
@@ -2969,10 +2897,8 @@ export class UnitRenderer extends Component {
       faction: unit.faction,
       worldNode,
       visualNode,
-      bodyNode,
       ringNode,
       raftNode,
-      accentNode,
       labelNode,
       attackLabel: badge.attackLabel,
       typeLabel: badge.typeLabel,
@@ -3001,9 +2927,7 @@ export class UnitRenderer extends Component {
       view.worldNode.setWorldPosition(worldPos);
     }
 
-    // 單位本體一律是 2D（Spine 或 Q 版替身）；3D 方塊與模型不再顯示
-    view.accentNode.active = false;
-    view.bodyNode.active = false;
+    // 單位本體一律是 2D（Spine 或 Q 版替身）
     view.worldNode.setScale(Vec3.ONE);
     this.applyPlayerVision(view, unit);
 

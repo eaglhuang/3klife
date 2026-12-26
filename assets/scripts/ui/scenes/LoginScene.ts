@@ -22,8 +22,8 @@ import { LOBBY_WARMUP_DELAY_SEC, startLobbyWarmup } from '../../core/systems/Lob
 
 const { ccclass } = _decorator;
 
-/** 場景裡的舊版標題節點；標題畫面掛上後隱藏，掛載失敗時留著當備援 */
-const LEGACY_TITLE_NODES: readonly string[] = ['Button', 'TitleLabel', 'SubtitleLabel', 'BtnStart'];
+/** 場景裡唯一的備援節點：平常藏著，標題畫面掛載失敗時拿出來讓玩家能進遊戲 */
+const FALLBACK_TITLE_NODE = 'BtnStart';
 
 @ccclass('LoginScene')
 export class LoginScene extends Component {
@@ -31,8 +31,8 @@ export class LoginScene extends Component {
     private _title: TitleScreenBinder | null = null;
 
     onLoad(): void {
-        // 舊版標題一開始就藏起來（PROG-2-2240）：標題載入期間只看到啟動底圖，不露出灰底舊標題；載入失敗才拿出來備援。
-        this._setLegacyTitleActive(this.node, false);
+        // 備援開始鈕一開始就藏起來（PROG-2-2240）：標題載入期間只看到啟動底圖；載入失敗才拿出來。
+        this._setFallbackActive(this.node, false);
     }
 
     start(): void {
@@ -125,10 +125,8 @@ export class LoginScene extends Component {
         } catch (error) {
             // 載入途中玩家已進大廳：場景已銷毀，不再動任何節點（PROG-2-9102）
             if (!this.node?.isValid) { this._finishWebBoot(); return; }
-            console.warn('[LoginScene] title-screen 載入失敗，改用場景內舊標題', error);
-            // 備援：拿出舊標題，但預設 Button 沒有遊戲用途，只留 BtnStart 等節點
-            this._setLegacyTitleActive(this.node, true);
-            this._hideNamed(this.node, 'Button');
+            console.warn('[LoginScene] title-screen 載入失敗，改用場景內備援開始鈕', error);
+            this._setFallbackActive(this.node, true);
             hostNode.destroy();
             this._finishWebBoot();
             return;
@@ -180,18 +178,11 @@ export class LoginScene extends Component {
         if (typeof window !== 'undefined') window.dispatchEvent(new Event('3klife-boot-ready'));
     }
 
-    private _setLegacyTitleActive(root: Node, active: boolean): void {
+    private _setFallbackActive(root: Node, active: boolean): void {
         for (const child of root.children) {
             if (child.name === 'TitleScreenHost') continue;
-            if (LEGACY_TITLE_NODES.includes(child.name)) child.active = active;
-            else this._setLegacyTitleActive(child, active);
-        }
-    }
-
-    private _hideNamed(root: Node, name: string): void {
-        for (const child of root.children) {
-            if (child.name === name) child.active = false;
-            else this._hideNamed(child, name);
+            if (child.name === FALLBACK_TITLE_NODE) child.active = active;
+            else this._setFallbackActive(child, active);
         }
     }
 
