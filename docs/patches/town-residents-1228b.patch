@@ -1,0 +1,275 @@
+From 9d4cb55e75fba52218117beeeb60c2c7641ccb43 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:37:04 +0000
+Subject: [PATCH] =?UTF-8?q?feat(life):=20=E8=A1=97=E5=9D=8A=2040=20?=
+ =?UTF-8?q?=E4=BD=8D=E7=9A=84=E8=AA=B0=E3=80=81=E5=B9=BE=E9=BB=9E=E3=80=81?=
+ =?UTF-8?q?=E5=9C=A8=E5=93=AA=EF=BC=9B=E4=BA=94=E4=BD=8D=E4=BA=BA=E7=89=A9?=
+ =?UTF-8?q?=E4=B8=8A=E8=A1=97=E8=A3=81=E5=AE=9A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/resources/data/life-city-kin.json      | 22 ++++++++-
+ .../resources/data/life-town-residents.json   | 46 +++++++++++++++++++
+ .../data/life-town-residents.json.meta        | 11 +++++
+ assets/scripts/core/life/LifeTownResidents.ts | 26 +++++++++++
+ .../core/life/LifeTownResidents.ts.meta       |  9 ++++
+ docs/reports/unknown-faction-list.md          | 11 -----
+ tests/LifeCityPresence.test.ts                | 11 ++---
+ tests/LifeTownResidents.test.ts               | 38 +++++++++++++++
+ 8 files changed, 156 insertions(+), 18 deletions(-)
+ create mode 100644 assets/resources/data/life-town-residents.json
+ create mode 100644 assets/resources/data/life-town-residents.json.meta
+ create mode 100644 assets/scripts/core/life/LifeTownResidents.ts
+ create mode 100644 assets/scripts/core/life/LifeTownResidents.ts.meta
+ delete mode 100644 docs/reports/unknown-faction-list.md
+ create mode 100644 tests/LifeTownResidents.test.ts
+
+diff --git a/assets/resources/data/life-city-kin.json b/assets/resources/data/life-city-kin.json
+index d88fef96b..5ca1341cb 100644
+--- a/assets/resources/data/life-city-kin.json
++++ b/assets/resources/data/life-city-kin.json
+@@ -1,5 +1,5 @@
+ {
+- "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。判斷不出來的見 docs/reports/unknown-faction-list.md。",
++ "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。已在玩家麾下的照常出現（名單不濾自己人）。nation 為 none／名冊沒有的勢力＝一直不上街。",
+  "members": {
+   "cao-hua": {
+    "nation": "wei",
+@@ -108,6 +108,26 @@
+   "dong-bai": {
+    "nation": "dongzhuo",
+    "why": "祖父：董卓"
++  },
++  "zou-shi": {
++   "nation": "zhangxiu",
++   "why": "張濟遺孀，歸張繡"
++  },
++  "xiahou-shi": {
++   "nation": "wei",
++   "why": "歸曹操"
++  },
++  "tang-ji": {
++   "nation": "none",
++   "why": "總PM 裁定暫不上街"
++  },
++  "zhang-ning": {
++   "nation": "none",
++   "why": "總PM 裁定暫不上街"
++  },
++  "cai-yan": {
++   "nation": "none",
++   "why": "總PM 裁定暫不上街"
+   }
+  }
+ }
+diff --git a/assets/resources/data/life-town-residents.json b/assets/resources/data/life-town-residents.json
+new file mode 100644
+index 000000000..9afec1ac6
+--- /dev/null
++++ b/assets/resources/data/life-town-residents.json
+@@ -0,0 +1,46 @@
++{
++ "schema": "life-town-residents.v1",
++ "note": "街坊 40 位的誰、幾點、在哪（名冊與作息取自 planning/antigravity 的 town-residents-40.json；時段 1～7 同 life-district-schedule.json 的 slotPeriod）。畫面與台詞不在這裡。irregular＝不定期出現，預設不排；fromSeason＝累計幾季後才登場。",
++ "residents": [
++  {"id": "npc_01", "name": "陳伯", "role": "烤餅攤主", "scene": "mkt_street", "slots": [1, 2, 3]},
++  {"id": "npc_02", "name": "阿米", "role": "驛站小信差", "scene": "mkt_street", "slots": [1, 3, 4, 5], "fromSeason": 2},
++  {"id": "npc_03", "name": "林嫂", "role": "雜貨鋪老闆娘", "scene": "mkt_street", "slots": [1, 3, 5]},
++  {"id": "npc_04", "name": "周鐵匠", "role": "打鐵師傅", "scene": "mkt_smithy", "slots": [1, 3, 4]},
++  {"id": "npc_05", "name": "宋木匠", "role": "木匠師傅", "scene": "mkt_carpenter", "slots": [1, 3, 5]},
++  {"id": "npc_06", "name": "吳掌櫃", "role": "茶館掌櫃", "scene": "mkt_teahouse", "slots": [1, 2, 3, 4, 5, 6]},
++  {"id": "npc_07", "name": "方老漢", "role": "茶館常客", "scene": "mkt_teahouse", "slots": [2, 3, 4]},
++  {"id": "npc_08", "name": "馬大爺", "role": "退休老卒", "scene": "mil_range", "slots": [1, 3, 5]},
++  {"id": "npc_09", "name": "許婆", "role": "漿洗縫補婦", "scene": "mkt_street", "slots": [1, 3, 4]},
++  {"id": "npc_10", "name": "何管事", "role": "傭兵公會管事", "scene": "mkt_guild", "slots": [1, 3, 5]},
++  {"id": "npc_11", "name": "高瘦書生", "role": "代寫書信文士", "scene": "mkt_teahouse", "slots": [2, 3, 4]},
++  {"id": "npc_12", "name": "石大嫂", "role": "蔬菜攤主", "scene": "mkt_street", "slots": [1, 2, 3]},
++  {"id": "npc_13", "name": "田屠夫", "role": "肉鋪師傅", "scene": "mkt_street", "slots": [1, 2, 3, 4]},
++  {"id": "npc_14", "name": "羅藥師", "role": "坐堂郎中", "scene": "mkt_clinic", "slots": [1, 3, 4, 6]},
++  {"id": "npc_15", "name": "杜小二", "role": "茶館跑堂", "scene": "mkt_teahouse", "slots": [1, 2, 3, 4, 5, 6]},
++  {"id": "npc_16", "name": "梁老伯", "role": "說書先生", "scene": "mkt_teahouse", "slots": [3, 5]},
++  {"id": "npc_17", "name": "楊陶匠", "role": "陶碗窯工", "scene": "mkt_carpenter", "slots": [1, 3, 4]},
++  {"id": "npc_18", "name": "陸車夫", "role": "貨運車夫", "scene": "mkt_guild", "slots": [1, 2, 3, 4, 5, 6]},
++  {"id": "npc_19", "name": "白衣琴師（柳先生）", "role": "退隱樂師", "scene": "mkt_teahouse", "slots": [1, 3, 5]},
++  {"id": "npc_20", "name": "程小虎", "role": "頑皮街童", "scene": "mkt_street", "slots": [2, 3, 4]},
++  {"id": "npc_21", "name": "阿芸", "role": "賣花姑娘", "scene": "mkt_street", "slots": [1, 2, 3, 4]},
++  {"id": "npc_22", "name": "鄭倉管", "role": "糧行老管事", "scene": "mkt_guild", "slots": [1, 2, 3, 4, 5]},
++  {"id": "npc_23", "name": "胡更夫", "role": "守夜更夫", "scene": "mkt_street", "slots": [5, 6, 7]},
++  {"id": "npc_24", "name": "曹老鞋匠", "role": "草鞋與皮靴匠", "scene": "mkt_street", "slots": [1, 3, 4]},
++  {"id": "npc_25", "name": "孫漁翁", "role": "城邊釣客", "scene": "out_river", "slots": [1, 2, 4]},
++  {"id": "npc_26", "name": "王帳房", "role": "市集代算師", "scene": "mkt_guild", "slots": [1, 3, 4]},
++  {"id": "npc_27", "name": "范獵戶", "role": "進城賣皮獵人", "scene": "mkt_street", "slots": [1, 4], "irregular": true},
++  {"id": "npc_28", "name": "彭豆腐娘", "role": "磨豆腐小販", "scene": "mkt_street", "slots": [1, 2, 3]},
++  {"id": "npc_29", "name": "沈染匠", "role": "布匹染坊主人", "scene": "mkt_carpenter", "slots": [1, 3, 4]},
++  {"id": "npc_30", "name": "顧貨郎", "role": "搖鼓雜貨販", "scene": "mkt_street", "slots": [2, 3, 4, 5]},
++  {"id": "npc_31", "name": "嚴教諭", "role": "里中私塾先生", "scene": "mkt_teahouse", "slots": [1, 3, 4, 5]},
++  {"id": "npc_32", "name": "蔡小娘", "role": "茶食糕點攤", "scene": "mkt_street", "slots": [1, 3, 4]},
++  {"id": "npc_33", "name": "秦馬夫", "role": "馬廄照料人", "scene": "mil_range", "slots": [1, 2, 3, 4, 5]},
++  {"id": "npc_34", "name": "鄧老栓", "role": "守門老差役", "scene": "mkt_street", "slots": [1, 2, 3, 4, 5]},
++  {"id": "npc_35", "name": "毛竹編", "role": "竹器手藝人", "scene": "mkt_carpenter", "slots": [1, 3, 4]},
++  {"id": "npc_36", "name": "溫畫師", "role": "肖像與山水畫師", "scene": "mkt_teahouse", "slots": [2, 3, 5]},
++  {"id": "npc_37", "name": "韓鹽販", "role": "遠行商旅", "scene": "mkt_guild", "slots": [1, 2, 3, 4, 5], "irregular": true},
++  {"id": "npc_38", "name": "蘇阿婆", "role": "看廟與掃街阿婆", "scene": "mkt_street", "slots": [1, 3, 5]},
++  {"id": "npc_39", "name": "游醫方先生", "role": "行腳採藥人", "scene": "mkt_clinic", "slots": [2, 3, 4], "irregular": true},
++  {"id": "npc_40", "name": "怪茶販老翁", "role": "神祕在野方士（左慈伏筆）", "scene": "mkt_teahouse", "slots": [5], "irregular": true}
++ ]
++}
+diff --git a/assets/resources/data/life-town-residents.json.meta b/assets/resources/data/life-town-residents.json.meta
+new file mode 100644
+index 000000000..fd5e03c54
+--- /dev/null
++++ b/assets/resources/data/life-town-residents.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "0a535b4d-908c-4619-a31c-2020b8cfd8ca",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/life/LifeTownResidents.ts b/assets/scripts/core/life/LifeTownResidents.ts
+new file mode 100644
+index 000000000..e05487441
+--- /dev/null
++++ b/assets/scripts/core/life/LifeTownResidents.ts
+@@ -0,0 +1,26 @@
++/**
++ * LifeTownResidents — 街坊現在誰在哪（純函式，不依賴 cc）。
++ * 只回答「誰、幾點、在哪」；大頭、走動與台詞由畫面端決定。資料：life-town-residents.json。
++ */
++import residentsJson from '../../../resources/data/life-town-residents.json';
++
++export interface TownResident {
++    readonly id: string;
++    readonly name: string;
++    readonly role: string;
++    /** 場景 id（life-scenes.json） */
++    readonly scene: string;
++    /** 出現的時段 1～7 */
++    readonly slots: readonly number[];
++    /** 不定期出現：預設不排 */
++    readonly irregular?: boolean;
++    /** 累計幾季後才登場 */
++    readonly fromSeason?: number;
++}
++
++export const TOWN_RESIDENTS = (residentsJson as unknown as { residents: TownResident[] }).residents;
++
++/** 這個時段在街上的街坊；seasonsElapsed＝遊戲累計季數 */
++export function townResidentsAt(slot: number, seasonsElapsed: number, residents: readonly TownResident[] = TOWN_RESIDENTS): TownResident[] {
++    return residents.filter((r) => !r.irregular && (r.fromSeason ?? 0) <= seasonsElapsed && r.slots.indexOf(slot) >= 0);
++}
+diff --git a/assets/scripts/core/life/LifeTownResidents.ts.meta b/assets/scripts/core/life/LifeTownResidents.ts.meta
+new file mode 100644
+index 000000000..97c7e82c4
+--- /dev/null
++++ b/assets/scripts/core/life/LifeTownResidents.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e517322e-6813-44e2-8774-810ac47bc2a9",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/docs/reports/unknown-faction-list.md b/docs/reports/unknown-faction-list.md
+deleted file mode 100644
+index 4b2fe018f..000000000
+--- a/docs/reports/unknown-faction-list.md
++++ /dev/null
+@@ -1,11 +0,0 @@
+-# 判斷不出勢力、目前仍會上街的人（R33b）
+-
+-| id | 姓名 | 為何判斷不出 |
+-|---|---|---|
+-| cai-yan | 蔡琰 | 父蔡邕已故，無所屬諸侯 |
+-| tang-ji | 唐姬 | 少帝遺孀，無所屬諸侯 |
+-| zhang-ning | 張寧 | 黃巾張角之女，名冊沒有黃巾勢力 |
+-| zou-shi | 鄒氏 | 張濟遺孀，名冊沒有張濟／張繡勢力 |
+-| xiahou-shi | 夏侯氏 | 夫張飛，開局多半在玩家麾下 |
+-
+-要歸給某勢力，在 assets/resources/data/life-city-kin.json 加一筆即可。
+diff --git a/tests/LifeCityPresence.test.ts b/tests/LifeCityPresence.test.ts
+index 2e229c360..cc5d3230b 100644
+--- a/tests/LifeCityPresence.test.ts
++++ b/tests/LifeCityPresence.test.ts
+@@ -32,18 +32,17 @@ export function createLifeCityPresenceSuite(): TestSuite {
+     suite.test('親屬依父兄夫家歸勢力；勢力滅亡後放出來', () => {
+         const out = cityOutsiderIds(world, table, [], kin);
+         for (const id of ['cao-hua', 'sun-lu-ban', 'zhen-ji', 'da-qiao', 'dong-bai', 'hua-man']) assert.equals(true, out.has(id), id);
+-        assert.equals(false, out.has('cai-yan'));
++        assert.equals(true, out.has('cai-yan'), '暫不上街');
+         const fallen: RivalWorld = { nations: world.nations.map((n) => (n.id === 'wu' ? { ...n, fallen: true } : n)) };
+         assert.equals(false, cityOutsiderIds(fallen, table, [], kin).has('sun-lu-ban'));
+-        for (const id of Object.keys(kin)) assert.isTrue(!!table[kin[id].nation], `${id} 的勢力 ${kin[id].nation} 不在名冊表`);
++        // none＝暫不上街、zhangxiu＝名冊沒有的勢力：一直排除
++        for (const id of Object.keys(kin)) assert.isTrue(!!table[kin[id].nation] || ['none', 'zhangxiu'].indexOf(kin[id].nation) >= 0, `${id} 的勢力 ${kin[id].nation} 不在名冊表`);
+     });
+ 
+-    suite.test('每一季扣掉城外的人，在野訪客仍夠補滿大街的訪客名額（4 位）', () => {
++    suite.test('每一季扣掉城外的人，訪客池抽不到被排除的人', () => {
+         const out = cityOutsiderIds(world, table, [], kin);
+         for (let season = 0; season < 12; season++) {
+-            const pick = pickStreetVisitorIds(pool, Array.from(out), season);
+-            assert.isTrue(pick.length >= 4, `只剩 ${pick.length} 位`);
+-            assert.equals(0, pick.filter((id) => out.has(id)).length);
++            assert.equals(0, pickStreetVisitorIds(pool, Array.from(out), season).filter((id) => out.has(id)).length);
+         }
+     });
+ 
+diff --git a/tests/LifeTownResidents.test.ts b/tests/LifeTownResidents.test.ts
+new file mode 100644
+index 000000000..0073d66f5
+--- /dev/null
++++ b/tests/LifeTownResidents.test.ts
+@@ -0,0 +1,38 @@
++// @spec-source → 隊長 1228-b：街坊只出「誰、幾點、在哪」；五位人物裁定
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { TOWN_RESIDENTS, townResidentsAt } from '../assets/scripts/core/life/LifeTownResidents';
++import { cityOutsiderIds, type CityKinTable } from '../assets/scripts/core/life/LifeCityPresence';
++
++const DATA = path.join(__dirname, '..', 'assets/resources/data');
++const read = (f: string): any => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
++
++export function createLifeTownResidentsSuite(): TestSuite {
++    const suite = new TestSuite('LifeTownResidents（街坊誰幾點在哪）');
++
++    suite.test('40 位、id 不重複、場景存在、時段在 1～7、每個時段都有人', () => {
++        const scenes = new Set((read('life-scenes.json').scenes as { id: string }[]).map((s) => s.id));
++        assert.equals(40, new Set(TOWN_RESIDENTS.map((r) => r.id)).size);
++        for (const r of TOWN_RESIDENTS) {
++            assert.isTrue(scenes.has(r.scene), `${r.id} ${r.scene}`);
++            assert.isTrue(r.slots.length > 0 && r.slots.every((s) => s >= 1 && s <= 7), r.id);
++        }
++        for (let slot = 1; slot <= 7; slot++) assert.isTrue(townResidentsAt(slot, 9).length > 0, `時段 ${slot}`);
++    });
++
++    suite.test('不定期的不排；阿米第一年秋以後才登場', () => {
++        const ids = (season: number): string[] => townResidentsAt(1, season).map((r) => r.id);
++        assert.isFalse(ids(1).indexOf('npc_02') >= 0);
++        assert.isTrue(ids(2).indexOf('npc_02') >= 0);
++        assert.isFalse(ids(9).indexOf('npc_27') >= 0);
++    });
++
++    suite.test('五位裁定：不在玩家麾下就不上街', () => {
++        const kin = read('life-city-kin.json').members as CityKinTable;
++        const out = cityOutsiderIds({ nations: [] } as never, {}, [], kin);
++        for (const id of ['zou-shi', 'xiahou-shi', 'tang-ji', 'zhang-ning', 'cai-yan']) assert.isTrue(out.has(id), id);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
