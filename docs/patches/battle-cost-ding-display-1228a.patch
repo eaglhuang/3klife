@@ -1,0 +1,26 @@
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index 4dd985792..b4a45e57f 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -693,7 +693,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     if (this.infoRow && !this.infoRow.active) {
+       return;
+     }
+-    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally);
++    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally || this._deploysPlain());
+     if (this.costLabel) {
+       this.costLabel.string = `費用：${cost} 糧草`;
+     }
+diff --git a/assets/scripts/ui/components/DeployPanel.ts b/assets/scripts/ui/components/DeployPanel.ts
+index 443683e99..e57874f0f 100644
+--- a/assets/scripts/ui/components/DeployPanel.ts
++++ b/assets/scripts/ui/components/DeployPanel.ts
+@@ -686,7 +686,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike
+   }
+ 
+   private updateSelectionLabel(): void {
+-    const cost = getFieldDeployFoodCost(this.selectedType);
++    const cost = getFieldDeployFoodCost(this.selectedType, false, !this.selectedTally || this._deploysPlain());
+     if (!this.selectionLabel) return;
+ 
+     this.selectionLabel.string = [
