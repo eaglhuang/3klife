@@ -5,22 +5,68 @@
         return { width: width, height: height };
     }
 
-    // Safe-area insets in CSS pixels, from the --sai-* variables that style.css uses to inset #GameDiv.
+    // iOS 26 blurs the strip right below the status bar when no address bar is shown.
+    const IPHONE_TOP_BLUR = 50;
+    // Taller than this means Safari is not showing its address bar (home-screen launch or collapsed bar).
+    const IPHONE_BAR_ALLOWANCE = 140;
+
+    // Safe-area insets in CSS pixels, as reported by the browser (style.css copies env() into --raw-sai-*).
     function readSafeInsets(browserWindow) {
         const doc = browserWindow.document;
         const style = doc && browserWindow.getComputedStyle ? browserWindow.getComputedStyle(doc.documentElement) : null;
-        function read(name) {
-            return style ? Math.max(0, parseFloat(style.getPropertyValue(name)) || 0) : 0;
+        function read(side) {
+            return style ? Math.max(0, parseFloat(style.getPropertyValue('--raw-sai-' + side)) || 0) : 0;
         }
-        return { top: read('--sai-top'), right: read('--sai-right'), bottom: read('--sai-bottom'), left: read('--sai-left') };
+        return { top: read('top'), right: read('right'), bottom: read('bottom'), left: read('left') };
+    }
+
+    // Insets actually used for the game. On a portrait iPhone without an address bar:
+    // the blurred strip is added to the top, and height the viewport already lost is not subtracted again at the bottom.
+    function adjustInsets(insets, env) {
+        if (!env.isIPhone || env.width >= env.height) return insets;
+        const screenHeight = Math.max(env.screenWidth, env.screenHeight);
+        if (!env.standalone && env.height <= screenHeight - IPHONE_BAR_ALLOWANCE) return insets;
+        const missing = Math.max(0, screenHeight - env.height);
+        return {
+            top: insets.top + IPHONE_TOP_BLUR,
+            right: insets.right,
+            bottom: Math.max(0, insets.bottom - missing),
+            left: insets.left,
+        };
+    }
+
+    function readViewport(browserWindow) {
+        const viewport = browserWindow.visualViewport;
+        return viewport && viewport.width > 0 && viewport.height > 0
+            ? { width: viewport.width, height: viewport.height }
+            : { width: browserWindow.innerWidth, height: browserWindow.innerHeight };
+    }
+
+    function readFrameInsets(browserWindow) {
+        const size = readViewport(browserWindow);
+        const nav = browserWindow.navigator || {};
+        const screen = browserWindow.screen || {};
+        return adjustInsets(readSafeInsets(browserWindow), {
+            isIPhone: /iPhone/.test(nav.userAgent || ''),
+            standalone: nav.standalone === true,
+            width: size.width,
+            height: size.height,
+            screenWidth: screen.width || 0,
+            screenHeight: screen.height || 0,
+        });
+    }
+
+    // Keeps #GameDiv (style.css) on the same insets as the size given to the engine.
+    function applyFrameInsets(browserWindow, insets) {
+        const root = browserWindow.document && browserWindow.document.documentElement;
+        if (!root || !root.style || !root.style.setProperty) return;
+        root.style.setProperty('--sai-top', insets.top + 'px');
+        root.style.setProperty('--sai-bottom', insets.bottom + 'px');
     }
 
     function readWindowSize(browserWindow) {
-        const viewport = browserWindow.visualViewport;
-        const source = viewport && viewport.width > 0 && viewport.height > 0
-            ? viewport
-            : { width: browserWindow.innerWidth, height: browserWindow.innerHeight };
-        const insets = readSafeInsets(browserWindow);
+        const source = readViewport(browserWindow);
+        const insets = readFrameInsets(browserWindow);
         return getFrameSize(source.width - insets.left - insets.right, source.height - insets.top - insets.bottom);
     }
 
@@ -28,6 +74,7 @@
         function resize() {
             const size = readWindowSize(browserWindow);
             if (size.width <= 0 || size.height <= 0) return;
+            applyFrameInsets(browserWindow, readFrameInsets(browserWindow));
             // SubFrame caches inline dimensions; CSS-only changes do not update the render buffer.
             engine.view.setFrameSize(size.width, size.height);
         }
@@ -48,7 +95,7 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { getFrameSize, readSafeInsets, readWindowSize, installResponsiveFrame };
+        module.exports = { getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, readWindowSize, installResponsiveFrame };
     } else {
         // Import the shared engine module; window.cc is absent in release builds.
         System.import('cc').then(function (engine) {
