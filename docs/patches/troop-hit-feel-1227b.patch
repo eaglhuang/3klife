@@ -1,0 +1,366 @@
+From 67fec1d91e322ba680dddcf5716106f2e2774739 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:18:42 +0000
+Subject: [PATCH] =?UTF-8?q?=E5=85=B5=E7=A8=AE=E5=8F=97=E6=93=8A=E6=89=8B?=
+ =?UTF-8?q?=E6=84=9F=201227-b=EF=BC=9A=E6=93=8A=E9=80=80=E3=80=81=E9=9C=87?=
+ =?UTF-8?q?=E5=8B=95=E3=80=81=E9=A0=93=E6=A0=BC=E8=88=87=E9=99=84=E5=8A=A0?=
+ =?UTF-8?q?=E6=95=88=E6=9E=9C=E4=BE=9D=E5=85=B5=E7=A8=AE=EF=BC=88=E5=8F=AA?=
+ =?UTF-8?q?=E6=94=B9=E7=95=AB=E9=9D=A2=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/battle-juice.json      | 14 +++
+ assets/scripts/battle/shared/BattleJuice.ts  | 93 ++++++++++++++++++++
+ assets/scripts/battle/shared/MoveFeedback.ts |  1 +
+ assets/scripts/battle/views/BattleJuiceFx.ts |  8 +-
+ assets/scripts/battle/views/UnitRenderer.ts  | 36 +++++---
+ tests/TroopHitFeel.test.ts                   | 53 +++++++++++
+ 6 files changed, 189 insertions(+), 16 deletions(-)
+ create mode 100644 tests/TroopHitFeel.test.ts
+
+diff --git a/assets/resources/data/battle-juice.json b/assets/resources/data/battle-juice.json
+index 3468872fa..32273023b 100644
+--- a/assets/resources/data/battle-juice.json
++++ b/assets/resources/data/battle-juice.json
+@@ -12,6 +12,20 @@
+     "heavySec": 0.065,
+     "guardSec": 0.035
+   },
++  "troop": {
++    "enabled": true,
++    "maxKnockbackMul": 2.2,
++    "shakeMinGapSec": 0.2,
++    "coldColor": [190, 220, 255],
++    "table": {
++      "shield": { "knockbackMul": 0.2, "shake": null, "hitStopSec": 0.035, "extra": "coldSparks" },
++      "cavalry": { "knockbackMul": 1.8, "shake": "medium", "hitStopSec": 0.065, "extra": "dust" },
++      "archer": { "knockbackMul": 0.5, "shake": null, "hitStopSec": 0.04, "extra": "sparksOnly" },
++      "infantry": { "knockbackMul": 1, "shake": null, "hitStopSec": 0.05, "extra": "none" },
++      "pikeman": { "knockbackMul": 1.2, "shake": null, "hitStopSec": 0.05, "extra": "none" },
++      "engineer": { "knockbackMul": 0.6, "shake": "medium", "hitStopSec": 0.065, "extra": "rocks" }
++    }
++  },
+   "cameraShake": {
+     "enabled": true,
+     "decayPower": 2,
+diff --git a/assets/scripts/battle/shared/BattleJuice.ts b/assets/scripts/battle/shared/BattleJuice.ts
+index 26b0c4ae3..0ec590a4f 100644
+--- a/assets/scripts/battle/shared/BattleJuice.ts
++++ b/assets/scripts/battle/shared/BattleJuice.ts
+@@ -75,7 +75,27 @@ export interface AttackEase {
+ /** 奧義 cut-in 結束後的「出手頓幀」（PROG-2-11xxx）：頓幀秒數夾在 min～max 之間，震動用 cameraShake 的 tier，閃白是全場白色淡出。 */
+ export interface UltReleaseSpec { hitStopSec: number; minHitStopSec: number; maxHitStopSec: number; shake: ShakeTierName | null; flashSec: number; flashAlpha: number }
+ 
++/** 兵種受擊手感（1227-b）的一項；shield 看受擊方，其餘看出手方 */
++export interface TroopHitSpec {
++  knockbackMul: number;
++  /** 一般攻擊也要震的等級；null 沿用原本（不另外震） */
++  shake: ShakeTierName | null;
++  hitStopSec: number;
++  extra: 'none' | 'dust' | 'rocks' | 'coldSparks' | 'sparksOnly';
++}
++export type TroopHitKey = 'shield' | 'cavalry' | 'archer' | 'infantry' | 'pikeman' | 'engineer';
++export interface TroopHitConfig {
++  enabled: boolean;
++  /** 兵種倍率與爆擊／重擊相乘後的上限 */
++  maxKnockbackMul: number;
++  /** 多格同時命中，這段時間內畫面只震一次 */
++  shakeMinGapSec: number;
++  coldColor: Rgb;
++  table: Record<TroopHitKey, TroopHitSpec>;
++}
++
+ export interface BattleJuiceConfig {
++  troop: TroopHitConfig;
+   /** 走路起伏的窄螢幕放大（PROG-2-11073） */
+   walkBob: { narrowMaxFrameWidthPx: number; narrowScale: number };
+   hitStop: {
+@@ -220,6 +240,17 @@ export const DEFAULT_BATTLE_JUICE: BattleJuiceConfig = {
+     aim: { enabled: true, coneDeg: 62, liftDeg: 18, streakLenPx: 60, streakSec: 0.24, streakHold: 0.4 },
+     unitWidthPx: 90, diameterUnitMul: 0.6,
+   },
++  troop: {
++    enabled: true, maxKnockbackMul: 2.2, shakeMinGapSec: 0.2, coldColor: [190, 220, 255],
++    table: {
++      shield: { knockbackMul: 0.2, shake: null, hitStopSec: 0.035, extra: 'coldSparks' },
++      cavalry: { knockbackMul: 1.8, shake: 'medium', hitStopSec: 0.065, extra: 'dust' },
++      archer: { knockbackMul: 0.5, shake: null, hitStopSec: 0.04, extra: 'sparksOnly' },
++      infantry: { knockbackMul: 1, shake: null, hitStopSec: 0.05, extra: 'none' },
++      pikeman: { knockbackMul: 1.2, shake: null, hitStopSec: 0.05, extra: 'none' },
++      engineer: { knockbackMul: 0.6, shake: 'medium', hitStopSec: 0.065, extra: 'rocks' },
++    },
++  },
+   deathFx: {
+     enabled: true, maxActive: 6, holdSec: 0.9, fadeSec: 0.55, color: [255, 236, 190],
+     troop: { count: 7, riseSpeedPx: 70, spreadPx: 26, sec: 0.7, sizePx: 5, alpha: 0.9 },
+@@ -332,6 +363,67 @@ const ultCastSpec = (v: unknown, fb: UltCastSpec): UltCastSpec => {
+ };
+ 
+ /** 讀 data/battle-juice.json；缺漏或格式錯誤的欄位逐項用預設值，不丟例外。 */
++const TROOP_EXTRAS: readonly TroopHitSpec['extra'][] = ['none', 'dust', 'rocks', 'coldSparks', 'sparksOnly'];
++function troopHitConfig(raw: unknown, d: TroopHitConfig): TroopHitConfig {
++  const r = isRec(raw) ? raw : {};
++  const t = isRec(r.table) ? r.table : {};
++  const spec = (key: TroopHitKey): TroopHitSpec => {
++    const v = isRec(t[key]) ? t[key] as Rec : {};
++    const f = d.table[key];
++    return {
++      knockbackMul: num(v.knockbackMul, 0, 3, f.knockbackMul),
++      shake: v.shake === null || v.shake === 'light' || v.shake === 'medium' || v.shake === 'heavy' ? v.shake : f.shake,
++      hitStopSec: num(v.hitStopSec, 0, 0.2, f.hitStopSec),
++      extra: TROOP_EXTRAS.find(x => x === v.extra) ?? f.extra,
++    };
++  };
++  return {
++    enabled: bool(r.enabled, d.enabled),
++    maxKnockbackMul: num(r.maxKnockbackMul, 0.5, 3, d.maxKnockbackMul),
++    shakeMinGapSec: num(r.shakeMinGapSec, 0, 1, d.shakeMinGapSec),
++    coldColor: rgb(r.coldColor, d.coldColor),
++    table: { shield: spec('shield'), cavalry: spec('cavalry'), archer: spec('archer'), infantry: spec('infantry'), pikeman: spec('pikeman'), engineer: spec('engineer') },
++  };
++}
++
++const SHAKE_RANK: Record<ShakeTierName, number> = { light: 1, medium: 2, heavy: 3 };
++export function strongerShake(a: ShakeTierName | null, b: ShakeTierName | null): ShakeTierName | null {
++  if (!a || !b) return a ?? b;
++  return SHAKE_RANK[a] >= SHAKE_RANK[b] ? a : b;
++}
++
++/** 這一下的兵種手感；醫兵、水軍、主將出手（查不到兵種）回 null，照原本 */
++export function resolveTroopHit(attackerType: string | null | undefined, defenderType: string | null | undefined,
++  kind: HitKind, heavy: boolean, cfg: BattleJuiceConfig = activeJuice):
++  { knockbackMul: number; shake: ShakeTierName | null; hitStopSec: number; extra: TroopHitSpec['extra'] } | null {
++  const t = cfg.troop;
++  if (!t.enabled) return null;
++  const key = defenderType === 'shield' ? 'shield' : attackerType as TroopHitKey;
++  // 盾兵打人沒有專屬手感：盾的那一項只給受擊方
++  const spec = key === 'shield' && defenderType !== 'shield' ? undefined : t.table[key];
++  if (!spec) return null;
++  const plain = kind === 'normal' || kind === 'guard';
++  const stop = plain && !heavy ? spec.hitStopSec : Math.max(spec.hitStopSec, hitStopSecFor(kind, cfg));
++  return {
++    knockbackMul: Math.min(t.maxKnockbackMul, knockbackMul(kind, cfg) * spec.knockbackMul),
++    shake: cfg.cameraShake.enabled ? strongerShake(shakeTierFor(kind, heavy, cfg), spec.shake) : shakeTierFor(kind, heavy, cfg),
++    hitStopSec: cfg.hitStop.enabled ? Math.min(stop, cfg.hitStop.maxSec) : hitStopSecFor(kind, cfg),
++    extra: spec.extra,
++  };
++}
++
++/** 同一時間多格命中只震一次；期間內只有更強的一下能再震 */
++export class HitShakeGate {
++  private at = -Infinity;
++  private rank = 0;
++  allow(nowSec: number, tier: ShakeTierName, gapSec: number): boolean {
++    if (nowSec - this.at < gapSec && SHAKE_RANK[tier] <= this.rank) return false;
++    this.at = nowSec;
++    this.rank = SHAKE_RANK[tier];
++    return true;
++  }
++}
++
+ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
+   const d = DEFAULT_BATTLE_JUICE;
+   const src = isRec(raw) ? raw : {};
+@@ -409,6 +501,7 @@ export function parseBattleJuice(raw: unknown): BattleJuiceConfig {
+     sparks: { enabled: bool(sp.enabled, d.sparks.enabled), maxActive: Math.round(num(sp.maxActive, 1, 16, d.sparks.maxActive)), normal: sparkSpec(sp.normal, d.sparks.normal), crit: sparkSpec(sp.crit, d.sparks.crit), ultimate: sparkSpec(sp.ultimate, d.sparks.ultimate), heavy: sparkSpec(sp.heavy, d.sparks.heavy), guard: sparkSpec(sp.guard, d.sparks.guard),
+       aim: { enabled: bool(sa.enabled, d.sparks.aim.enabled), coneDeg: num(sa.coneDeg, 5, 180, d.sparks.aim.coneDeg), liftDeg: num(sa.liftDeg, -45, 80, d.sparks.aim.liftDeg), streakLenPx: num(sa.streakLenPx, 0, 120, d.sparks.aim.streakLenPx), streakSec: num(sa.streakSec, 0.05, 0.6, d.sparks.aim.streakSec), streakHold: num(sa.streakHold, 0, 0.9, d.sparks.aim.streakHold) },
+       unitWidthPx: num(sp.unitWidthPx, 20, 400, d.sparks.unitWidthPx), diameterUnitMul: num(sp.diameterUnitMul, 0.1, 3, d.sparks.diameterUnitMul) },
++    troop: troopHitConfig(src.troop, d.troop),
+     deathFx: {
+       enabled: bool(dx.enabled, d.deathFx.enabled), maxActive: Math.round(num(dx.maxActive, 1, 16, d.deathFx.maxActive)),
+       holdSec: num(dx.holdSec, 0, 3, d.deathFx.holdSec), fadeSec: num(dx.fadeSec, 0.05, 3, d.deathFx.fadeSec), color: rgb(dx.color, d.deathFx.color),
+diff --git a/assets/scripts/battle/shared/MoveFeedback.ts b/assets/scripts/battle/shared/MoveFeedback.ts
+index 612cefddf..916f1f8c5 100644
+--- a/assets/scripts/battle/shared/MoveFeedback.ts
++++ b/assets/scripts/battle/shared/MoveFeedback.ts
+@@ -99,6 +99,7 @@ export function moveDustFor(troopType: TroopType | string | null | undefined, te
+ /** 水淹水花（PROG-2-10100）：被洪流沖走或卡在水流格時，腳點濺起的濁浪；共用揚塵粒子池，只換顏色與飄散。 */
+ export const FLOOD_SPLASH_SPEC: MoveDustSpec = { kind: 'splash', scale: 1.15, particleMin: 5, particleMax: 8 };
+ /** 水花顏色（濁黃綠到泛白的浪頭），兩端之間隨機取。 */
++export const TROOP_HIT_DUST: MoveDustSpec = { kind: 'dust', scale: 1.3, particleMin: 4, particleMax: 7 };
+ export const SPLASH_COLOR_MUD = { r: 96, g: 128, b: 166 } as const;
+ export const SPLASH_COLOR_FOAM = { r: 200, g: 225, b: 255 } as const;
+ /** 漂流中每隔幾秒濺一次水花。 */
+diff --git a/assets/scripts/battle/views/BattleJuiceFx.ts b/assets/scripts/battle/views/BattleJuiceFx.ts
+index b44fdb163..2a7fd442c 100644
+--- a/assets/scripts/battle/views/BattleJuiceFx.ts
++++ b/assets/scripts/battle/views/BattleJuiceFx.ts
+@@ -127,10 +127,10 @@ export class BattleJuiceFx {
+   }
+ 
+   /** 飛濺火花：一次爆出 N 顆帶重力的小碎光（單一槽位，不逐顆配置物件）。dir 為被打飛的方向（+1 往右、-1 往左），火花往那邊噴成扇形。 */
+-  public playSparks(x: number, y: number, kind: HitKind, dir = 1): boolean {
++  public playSparks(x: number, y: number, kind: HitKind, dir = 1, cold = false): boolean {
+     const c = getBattleJuice().sparks;
+     if (!c.enabled) return false;
+-    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive)) return false;
++    if (!this.spawn(FxKind.Sparks, x, y, dir >= 0 ? 1 : -1, Math.max(sparkSpecFor(kind).sec, c.aim.enabled ? c.aim.streakSec : 0), kind, c.maxActive, cold)) return false;
+     juiceFxStats.sparks++;
+     return true;
+   }
+@@ -512,7 +512,9 @@ export class BattleJuiceFx {
+   private drawSparks(g: Graphics, s: Slot, u: number): void {
+     const spec = sparkSpecFor(s.hit);
+     const t = s.t;
+-    const rc = burstColor(u, getBattleJuice().burstPalette, this.rgbTmp);
++    // 打在盾上的火花偏藍白（big 旗標在火花槽代表冷色）
++    let rc = burstColor(u, getBattleJuice().burstPalette, this.rgbTmp);
++    if (s.big) { const cold = getBattleJuice().troop.coldColor; rc = this.rgbTmp; rc[0] = cold[0]; rc[1] = cold[1]; rc[2] = cold[2]; }
+     const alpha = 255 * spec.alpha * Math.pow(1 - u, 0.8);
+     this.color.set(rc[0], rc[1], rc[2], alpha);
+     g.fillColor = this.color;
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 58c767c0b..39de9ce01 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -98,6 +98,8 @@ import type { DuelStagePorts } from './DuelStage';
+ import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
+ import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
+ import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
++import { HitShakeGate, resolveTroopHit, type ShakeTierName, type TroopHitSpec } from '../shared/BattleJuice';
++import { TROOP_HIT_DUST } from '../shared/MoveFeedback';
+ import { BattleJuiceFx } from "./BattleJuiceFx";
+ import { KillSpFlyIn } from "./KillSpFlyIn";
+ import { killSpTarget } from "../shared/KillSpTargetRegistry";
+@@ -465,6 +467,7 @@ export class UnitRenderer extends Component {
+   private readonly killSpFly = new KillSpFlyIn(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+   private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
+   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
++  private readonly hitShakeGate = new HitShakeGate();
+   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+   /** 戰法分組特效（PROG-2-10138）：火／水／風／回復／加速／鼓舞／控制，單一加色 Graphics、預算見 TacticVfxGroups */
+   private readonly tacticVfx = new TacticVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+@@ -1240,11 +1243,13 @@ export class UnitRenderer extends Component {
+     // PROG-2-10317：重擊（heavy）與護盾擋下（blocked）各有自己的頓格、閃白、擊退與火花，不再和普通擊長一樣
+     const hitKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true);
+     // 致命一擊不抖，但要被打退一截再倒下（以前原地站著就倒，少了力道）；退距取受擊的一半
+-    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(hitKind);
++    // 兵種手感（1227-b）：盾兵看受擊方，其餘看出手方
++    const troop = resolveTroopHit(_attackerId ? this.findUnitById(_attackerId)?.type : null, defenderUnit.type, hitKind, opts?.heavy === true);
++    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * (troop?.knockbackMul ?? knockbackMul(hitKind));
+     const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
+     const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
+-    this.applyHitStop(defenderId, _attackerId, hitKind);
+-    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction));
++    this.applyHitStop(defenderId, _attackerId, hitKind, troop?.hitStopSec);
++    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction), troop?.extra);
+ 
+     this.recoilNode(defenderNode, defenderUnit.faction);
+ 
+@@ -1260,25 +1265,30 @@ export class UnitRenderer extends Component {
+         }
+       });
+     }
+-    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
++    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true, troop?.shake);
+   }
+ 
+   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
+-  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number): void {
++  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number, extra?: TroopHitSpec['extra']): void {
+     try {
+       const p = this.overlayPoint(defenderNode.worldPosition);
+       if (!p) return;
+       const y = p.y + HIT_BODY_Y;
+-      this.juiceFx.playGlow(p.x, y, kind);
+-      this.juiceFx.playRing(p.x, y, kind);
+-      this.juiceFx.playSparks(p.x, y, kind, sparkDir);
++      // 打盾用擋下那組的小藍圈與藍白火花；箭只留小火花，不放衝擊環
++      const look: HitKind = extra === 'coldSparks' && kind === 'normal' ? 'guard' : kind;
++      this.juiceFx.playGlow(p.x, y, look);
++      if (extra !== 'sparksOnly' || kind !== 'normal') this.juiceFx.playRing(p.x, y, look);
++      this.juiceFx.playSparks(p.x, y, extra === 'sparksOnly' && kind === 'normal' ? 'guard' : look, sparkDir, extra === 'coldSparks');
++      // 腳下的塵土與落石（減少動態時發射器自己不生成碎屑與圈）
++      if (extra === 'dust' && !loadReduceMotionPref()) for (const puff of DEPLOY_LANDING_PUFFS) this.moveDust.emit(p.x + puff.dx, p.y, puff.driftFacing, TROOP_HIT_DUST, true);
++      if (extra === 'rocks') { this.moveDust.emitDebris(p.x, p.y, 'stone'); this.moveDust.emitImpactRing(p.x, p.y); }
+     } catch (error) { console.warn('[UnitRenderer] 命中衝擊特效略過', error); }
+   }
+ 
+   /** 命中頓格（PROG-2-10239）：scope=pair 只停攻守雙方；scope=all 停全場骨架動畫（minGapSec 限流）。 */
+-  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind): void {
++  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind, troopSec?: number): void {
+     const cfg = getBattleJuice();
+-    const sec = hitStopSecFor(kind, cfg);
++    const sec = troopSec ?? hitStopSecFor(kind, cfg);
+     if (!(sec > 0)) return;
+     if (cfg.hitStop.enabled && cfg.hitStop.scope === 'all' && battleHitStopGate.allow(juiceNowSec(), cfg.hitStop.minGapSec)) {
+       this.spineUnits.hitStopAll(sec);
+@@ -1307,9 +1317,9 @@ export class UnitRenderer extends Component {
+   }
+ 
+   /** 重擊／爆擊／奧義的畫面震動（輕中重三級，PROG-2-10239）；EffectSystem 內有重疊保護，連續重擊不會讓鏡頭漂移。 */
+-  private playHitScreenShake(kind: HitKind, heavy: boolean): void {
+-    const tier = shakeTierFor(kind, heavy);
+-    if (!tier) return;
++  private playHitScreenShake(kind: HitKind, heavy: boolean, troopTier?: ShakeTierName | null): void {
++    const tier = troopTier === undefined ? shakeTierFor(kind, heavy) : troopTier;
++    if (!tier || !this.hitShakeGate.allow(juiceNowSec(), tier, getBattleJuice().troop.shakeMinGapSec)) return;
+     try {
+       services().effect.playHitCameraShake(tier);
+     } catch (error) { console.warn('[UnitRenderer] 畫面震動略過', error); }
+diff --git a/tests/TroopHitFeel.test.ts b/tests/TroopHitFeel.test.ts
+new file mode 100644
+index 000000000..18fa29f3c
+--- /dev/null
++++ b/tests/TroopHitFeel.test.ts
+@@ -0,0 +1,53 @@
++/**
++ * TroopHitFeel.test.ts — 兵種受擊手感（1227-b）：各兵種數值、盾兵優先、與爆擊疊加的上限、震動節流
++ */
++import { DEFAULT_BATTLE_JUICE, HitShakeGate, parseBattleJuice, resolveTroopHit } from '../assets/scripts/battle/shared/BattleJuice';
++import { TestSuite, assert } from './TestRunner';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++
++export function createTroopHitFeelSuite(): TestSuite {
++  const suite = new TestSuite('兵種受擊手感');
++  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/battle-juice.json'), 'utf8'));
++  const cfg = parseBattleJuice(raw);
++  const of = (attacker: string | null, defender: string, kind: 'normal' | 'crit' | 'ultimate' = 'normal', heavy = false) =>
++    resolveTroopHit(attacker, defender, kind, heavy, cfg)!;
++  const row = (r: ReturnType<typeof of>) => [r.knockbackMul, r.shake, r.hitStopSec, r.extra].map(String).join(',');
++
++  suite.test('資料檔與程式預設一致', () => {
++    assert.equals(JSON.stringify(DEFAULT_BATTLE_JUICE.troop), JSON.stringify(cfg.troop));
++  });
++  suite.test('出手兵種各自的擊退、震動、頓格與附加效果', () => {
++    const base = cfg.knockback.ratioMul;
++    assert.equals(row({ knockbackMul: 1.8 * base, shake: 'medium', hitStopSec: 0.065, extra: 'dust' }), row(of('cavalry', 'infantry')));
++    assert.equals(row({ knockbackMul: 0.5 * base, shake: null, hitStopSec: 0.04, extra: 'sparksOnly' }), row(of('archer', 'infantry')));
++    assert.equals(row({ knockbackMul: base, shake: null, hitStopSec: 0.05, extra: 'none' }), row(of('infantry', 'cavalry')));
++    assert.equals(row({ knockbackMul: 1.2 * base, shake: null, hitStopSec: 0.05, extra: 'none' }), row(of('pikeman', 'infantry')));
++    assert.equals(row({ knockbackMul: 0.6 * base, shake: 'medium', hitStopSec: 0.065, extra: 'rocks' }), row(of('engineer', 'infantry')));
++  });
++  suite.test('打盾兵優先於出手兵種；盾兵出手、醫兵、水軍、主將照原本', () => {
++    assert.equals(row({ knockbackMul: 0.2 * cfg.knockback.ratioMul, shake: null, hitStopSec: 0.035, extra: 'coldSparks' }), row(of('cavalry', 'shield')));
++    for (const attacker of ['shield', 'medic', 'navy', null]) assert.equals(null, resolveTroopHit(attacker, 'infantry', 'normal', false, cfg));
++  });
++  suite.test('爆擊疊加：震動取較強、擊退相乘不超過 2.2、頓格取較長不超過 0.2', () => {
++    const crit = of('cavalry', 'infantry', 'crit');
++    assert.equals(2.2, crit.knockbackMul);
++    assert.equals('medium', crit.shake);
++    assert.equals(cfg.hitStop.critSec, crit.hitStopSec);
++    assert.equals('heavy', of('archer', 'infantry', 'ultimate').shake);
++    assert.equals(true, of('cavalry', 'infantry', 'ultimate').hitStopSec <= 0.2);
++  });
++  suite.test('關掉鏡頭震動時，兵種不會另外加震', () => {
++    const off = parseBattleJuice({ ...raw, cameraShake: { ...raw.cameraShake, enabled: false } });
++    assert.equals(null, resolveTroopHit('cavalry', 'infantry', 'normal', false, off)!.shake);
++  });
++  suite.test('0.2 秒內多格命中只震一次，更強的一下仍可震', () => {
++    const gate = new HitShakeGate();
++    assert.equals(true, gate.allow(10, 'medium', 0.2));
++    assert.equals(false, gate.allow(10.05, 'medium', 0.2));
++    assert.equals(true, gate.allow(10.1, 'heavy', 0.2));
++    assert.equals(true, gate.allow(10.35, 'light', 0.2));
++  });
++  return suite;
++}
+-- 
+2.43.0
+
