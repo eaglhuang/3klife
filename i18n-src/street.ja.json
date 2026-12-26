@@ -1,0 +1,10 @@
+{
+  "ui.life_week.day": "{0}日目",
+  "ui.life_week.ending": "今週の結末",
+  "ui.life_week.next": "次の日",
+  "ui.life_week.done": "見終えた",
+  "ui.life_week.leave": "出る",
+  "ui.life_week.badge": "物語有り",
+  "ui.life_week.yesterday": "昨日：{0}",
+  "ui.life_week.earlier": "数日前：{0}"
+}

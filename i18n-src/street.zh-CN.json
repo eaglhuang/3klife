@@ -1,0 +1,10 @@
+{
+  "ui.life_week.day": "第 {0} 天",
+  "ui.life_week.ending": "这一周的结局",
+  "ui.life_week.next": "下一天",
+  "ui.life_week.done": "看完了",
+  "ui.life_week.leave": "离开",
+  "ui.life_week.badge": "有故事",
+  "ui.life_week.yesterday": "昨天：{0}",
+  "ui.life_week.earlier": "前几天：{0}"
+}
