@@ -21,6 +21,9 @@ export const CIVILIAN_STREET = {
     /** 同一畫面路人上限（直拿 6、橫拿 8；多了會壓住武將與店名） */
     maxVisiblePortrait: 6,
     maxVisibleLandscape: 8,
+    /** 無名路人保留名額（直 2、橫 3）：街坊不可把這幾位占滿，路面點不夠時也先留 */
+    reservePortrait: 2,
+    reserveLandscape: 3,
     /**
      * 路人大頭直徑＝bigHeadSize 的這個比例。武將畫面上的圓框約為 bigHeadSize × 1.06～1.12
      * （描邊與節點縮放，實拍直 70、橫 32），所以這樣是武將的 0.87～0.93 倍。
@@ -44,6 +47,16 @@ export function passerbyDiameter(_viewW: number, viewH: number): number {
 /** 依畫面方向的路人上限（純函式）：橫拿（寬 > 高）8 位，直拿 6 位 */
 export function passerbyMaxVisible(viewW: number, viewH: number): number {
     return viewW > viewH ? CIVILIAN_STREET.maxVisibleLandscape : CIVILIAN_STREET.maxVisiblePortrait;
+}
+
+/** 無名路人保留名額（純函式）：橫拿 3、直拿 2 */
+export function passerbyReserve(viewW: number, viewH: number): number {
+    return viewW > viewH ? CIVILIAN_STREET.reserveLandscape : CIVILIAN_STREET.reservePortrait;
+}
+
+/** 街坊人數上限（純函式）：同畫面上限扣掉路人保留名額（直 4、橫 5） */
+export function residentCrowdCap(viewW: number, viewH: number): number {
+    return Math.max(0, passerbyMaxVisible(viewW, viewH) - passerbyReserve(viewW, viewH));
 }
 
 /** 同畫面路人人數（純函式）：目標人數取整、不為負、不超過 cap */

@@ -62,6 +62,16 @@ export const OWNER_BRONZE_RGB: UIRgb = [176, 132, 78];
 /** 路人素色（provisional） */
 export const PASSERBY_RGB: UIRgb = [158, 158, 158];
 export const PASSERBY_ALPHA = 128;
+/** 街坊與路人大頭的底：白底圓（同武將大頭的白底），框色淡灰藍，和武將的框色區分（provisional） */
+export const PASSERBY_DISC_RGB: UIRgb = [255, 255, 255];
+export const PASSERBY_FRAME_RGB: UIRgb = [150, 168, 186];
+/** 框線粗細占直徑的比例（與武將圓框 6／100 同比例） */
+export const PASSERBY_FRAME_REL = 0.06;
+
+/** 街坊、路人共用的框色（Color，給 CivilianStreetLayer／StreetResidentCrowd 用） */
+export function passerbyFrameColor(): Color {
+    return new Color(PASSERBY_FRAME_RGB[0], PASSERBY_FRAME_RGB[1], PASSERBY_FRAME_RGB[2], 255);
+}
 
 /**
  * 依身分回傳底盤樣式（純函式）。
@@ -175,8 +185,8 @@ export class CivilianNpcView {
         const g = this.plate;
         const r = this.diameter / 2;
         g.clear();
-        // 路人只用現成 Q 圖：不畫灰圓、不加字
-        if (identity.kind === 'passerby') this.drawRing(g, r);
+        // 路人只用現成 Q 圖：白底圓＋淡灰藍框，不加字
+        if (identity.kind === 'passerby') this.drawPasserbyDisc(g, r);
         if (identity.kind === 'passerby') { this.glyph.string = ''; return; }
         g.fillColor = toColor(style.fill, style.alpha);
         g.circle(0, 0, r);
@@ -198,10 +208,13 @@ export class CivilianNpcView {
         this.glyph.string = style.glyph;
     }
 
-    /** 路人頭像的細圓框（只描邊、不填色） */
-    private drawRing(g: Graphics, r: number): void {
+    /** 路人大頭：白底圓墊在頭像後面，外圈畫淡灰藍框（和武將大頭同一種白底圓框做法） */
+    private drawPasserbyDisc(g: Graphics, r: number): void {
+        g.fillColor = toColor(PASSERBY_DISC_RGB, 255);
+        g.circle(0, 0, r);
+        g.fill();
         if (!this.ring) return;
-        const line = Math.max(1, this.diameter * 0.04);
+        const line = Math.max(2, this.diameter * PASSERBY_FRAME_REL);
         g.strokeColor = this.ring;
         g.lineWidth = line;
         g.circle(0, 0, r - line / 2);

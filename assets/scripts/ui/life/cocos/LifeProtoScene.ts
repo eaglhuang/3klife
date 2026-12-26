@@ -284,7 +284,8 @@ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
 import { saveStreetFirstVisit } from '../StreetEntry';
 import type { StreetRewardOutcome, StreetRoster } from '../StreetEntry';
 import type { StreetOpenFacts } from '../StreetOpenGate';
-import { CivilianStreetLayer, passerbyDiameter, passerbyMaxVisible } from '../../civilian/CivilianStreetLayer';
+import { CivilianStreetLayer, passerbyDiameter, passerbyMaxVisible, passerbyReserve, residentCrowdCap } from '../../civilian/CivilianStreetLayer';
+import { passerbyFrameColor } from '../../civilian/CivilianNpcView';
 import { lifeColor } from './LifeLayerUi';
 import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '../../civilian/StreetPasserbyBackfill';
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
@@ -292,7 +293,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles, splitCrowdSpots } from '../StreetCrowdPlacement';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -1075,7 +1076,7 @@ export class LifeProtoScene extends Component {
             const locale = services().i18n.currentLocale;
             this.civilians = CivilianStreetLayer.create(this.worldNode, passerbyDiameter(this.w, this.h), undefined, this.actorLayer,
                 (i) => { const occ = passerbyOccupation(PASSERBY_TALK, i); return passerbyShownIn(occ, locale) ? PASSERBY_TALK.glyph[occ] ?? '' : ''; },
-                (i) => { const occ = passerbyOccupation(PASSERBY_TALK, i); return passerbyShownIn(occ, locale) ? passerbyQHeadPath(occ) : null; }, lifeColor('lifeTealDeep'));
+                (i) => { const occ = passerbyOccupation(PASSERBY_TALK, i); return passerbyShownIn(occ, locale) ? passerbyQHeadPath(occ) : null; }, passerbyFrameColor());
             this.placePasserby();
             this.buildPasserbyTalk();
             this.backfillPasserby();
@@ -3575,25 +3576,26 @@ export class LifeProtoScene extends Component {
             this.longArt?.plateRects() ?? []);
         const fontSize = Math.max(18, Math.round(d * 0.3));
         const spots = placeStreetCrowd({
-            count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid, baseY,
+            count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid,
             view: { x: -this.w / 2 - pan, w: this.w }, points: roadSpots(portrait, worldW, this.h),
         });
         const roam = d * CROWD_ROAM_REL;
-        // 順序：街坊、狗、路人
-        this.residents?.placeAt(spots.slice(0, residents), d, roam, spots[residents] ?? null);
-        this.civilians?.placeAt(spots.slice(residents + 1), d, roam);
+        // 順序：街坊、狗、路人；路人保留名額先扣下，街坊與狗不可占走
+        const part = splitCrowdSpots(spots, residents, passerbyReserve(this.w, this.h));
+        this.residents?.placeAt(part.residents, d, roam, part.dog);
+        this.civilians?.placeAt(part.passerby, d, roam);
     }
 
     /** 依時段與季數換街坊（名單、直徑、語系沒變就不動）；回傳有沒有換 */
     private syncResidents(): boolean {
         if (!this.civilians) return false;
-        const list = pickStreetResidents(slotOfSeq(this.slotSeq), this.absSeason(), passerbyMaxVisible(this.w, this.h));
+        const list = pickStreetResidents(slotOfSeq(this.slotSeq), this.absSeason(), residentCrowdCap(this.w, this.h));
         const locale = services().i18n.currentLocale;
         const d = passerbyDiameter(this.w, this.h);
         const key = list.map((r) => r.id).join() + '|' + locale + '|' + Math.round(d);
         if (key === this.residents?.key) return false;
         this.residents?.destroy();
-        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'), this.residentTalk(),
+        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, passerbyFrameColor(), this.residentTalk(),
             (key) => services().i18n.t(key));
         const minor = hasMinorResident(list);
         this.civilians.blocked = (i) => minor && passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i));

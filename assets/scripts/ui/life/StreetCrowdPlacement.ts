@@ -77,6 +77,23 @@ export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
     return out;
 }
 
+/**
+ * 路面點分配（純函式）：先留下無名路人的保留名額，街坊最多占到「點數－保留」，狗排在街坊之後，剩下的才給路人。
+ * 路面點不夠時也先留路人名額；點數連保留都不夠，狗就不上場、路人拿剩下的。
+ */
+export function splitCrowdSpots(spots: readonly CrowdSpot[], residents: number, reserve: number): { residents: CrowdSpot[]; dog: CrowdSpot | null; passerby: CrowdSpot[] } {
+    const free = Math.max(0, spots.length - reserve);
+    const rCount = Math.max(0, Math.min(residents, free - 1));
+    const hasDog = free - rCount >= 1;
+    const dogAt = rCount;
+    const from = hasDog ? rCount + 1 : rCount;
+    return {
+        residents: spots.slice(0, rCount),
+        dog: hasDog ? spots[dogAt] : null,
+        passerby: spots.slice(from),
+    };
+}
+
 /** 頭的方框轉成圓（環形選單避讓用） */
 export function rectHeadCircles(rects: readonly TalkRect[]): { x: number; y: number; r: number }[] {
     return rects.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, r: Math.max(r.w, r.h) / 2 }));
