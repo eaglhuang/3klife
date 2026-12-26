@@ -1,0 +1,342 @@
+diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
+index 0d5030601..db0e471de 100644
+--- a/assets/resources/data/lord-brain.v1.json
++++ b/assets/resources/data/lord-brain.v1.json
+@@ -62,11 +62,14 @@
+   "war": {
+-    "minFoodSeasons": 3,
+-    "minTroopRatio": 1.3,
++    "minFoodSeasons": 1,
++    "minTroopRatio": 1,
+     "maxFatigue": 60,
+-    "restSeasonsAfterWar": 3,
++    "restSeasonsAfterWar": 2,
+     "needJustCause": true,
+-    "maxSimultaneousWars": 3
++    "maxSimultaneousWars": 5
+   },
+   "pace": {
+-    "minSeasons": 4,
++    "minSeasons": 3,
++    "boldMinSeasons": 2,
++    "boldAggression": 80,
++    "boldCities": 7,
+     "maxSeasons": 8,
+@@ -75,12 +78,12 @@
+   "exec": {
+-    "defenseBonus": 1.2,
+-    "roundWinRatio": 1.15,
++    "defenseBonus": 1.6,
++    "roundWinRatio": 1.3,
+     "loserLoss": 0.3,
+-    "winnerLoss": 0.1,
+-    "captureShare": 0.5,
++    "winnerLoss": 0.15,
++    "captureShare": 0.7,
+     "minWarTroops": 500,
+-    "maxWarSeasons": 4,
++    "maxWarSeasons": 3,
+     "besiegeBonus": 1.1,
+     "foodPerTroop": 0.05,
+-    "goldPerTroop": 0.5,
++    "goldPerTroop": 1,
+     "foodPerGold": 0.5,
+@@ -89,7 +92,7 @@
+     "aidShare": 0.3,
+-    "allyRelation": 30,
++    "allyRelation": 14,
+     "allySeasons": 8,
+-    "truceSeasons": 4,
+-    "borderFriction": 50,
+-    "fatiguePerWar": 20,
++    "truceSeasons": 2,
++    "borderFriction": 35,
++    "fatiguePerWar": 10,
+     "fatigueRecover": 10,
+@@ -97,7 +100,13 @@
+     "deathChance": 0.05,
+-    "envoyRelation": 1,
++    "envoyRelation": 4,
++    "envoyCooldown": 4,
+     "envoyMinRelation": -30,
+     "envoyMaxGrudge": 40,
+-    "upkeepFood": 0.06,
+-    "desertShare": 0.5
++    "upkeepFood": 0.02,
++    "desertShare": 3,
++    "desertCap": 0.2,
++    "garrisonShare": 0.65,
++    "cityTroops": 300,
++    "cityFood": 150,
++    "cityGold": 0
+   }
+diff --git a/assets/resources/data/world-stage/lord-personality.json b/assets/resources/data/world-stage/lord-personality.json
+index 5d91cc9ea..c719565d9 100644
+--- a/assets/resources/data/world-stage/lord-personality.json
++++ b/assets/resources/data/world-stage/lord-personality.json
+@@ -98,2 +98,3 @@
+       "archetype": "MILITARIST",
++      "warAnyway": true,
+       "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10, "benevolence": 20, "domestic": 15, "talent": 25, "grudge": 55 },
+@@ -118,2 +119,3 @@
+       "archetype": "MILITARIST",
++      "warAnyway": true,
+       "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15, "benevolence": 5, "domestic": 20, "talent": 40, "grudge": 80 },
+diff --git a/assets/scripts/shared/lords/LordOptions.ts b/assets/scripts/shared/lords/LordOptions.ts
+index d8dab729f..80f20cc95 100644
+--- a/assets/scripts/shared/lords/LordOptions.ts
++++ b/assets/scripts/shared/lords/LordOptions.ts
+@@ -74,6 +74,5 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
+         if (lord.gold >= 200) push({ kind: 'gift', targetLordId: other.id, maxAmount: Math.floor(lord.gold / 2), cost: { gold: Math.floor(lord.gold / 2) } });
+-        // 世仇不收密使；兩家之間剛派過（不論哪一邊）就先停，免得你來我往把摩擦抵光
++        // 世仇不收密使；同一對象（不論哪一邊派）要隔 envoyCooldown 季
+         const hostile = pact.relation <= x.envoyMinRelation || grudgeOf(s, lordId, other.id) >= x.envoyMaxGrudge || grudgeOf(s, other.id, lordId) >= x.envoyMaxGrudge;
+-        const envoyedTo = (from: string, to: string): boolean => s.worldLordPlans[from]?.lastOrders.some((o) => o.kind === 'secretEnvoy' && o.targetLordId === to) ?? false;
+-        const justSent = envoyedTo(lordId, other.id) || envoyedTo(other.id, lordId);
++        const justSent = pact.envoySeason !== undefined && s.season - pact.envoySeason < x.envoyCooldown;
+         if (officers.length > 0 && !hostile && !justSent) push({ kind: 'secretEnvoy', targetLordId: other.id, officerIds: officers, cost: {} });
+@@ -84,4 +83,6 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
+     const war = rules.war;
+-    const rested = s.season >= (plan?.restUntil ?? 0)
+-        && (plan === undefined || plan.lastWarSeason < 0 || s.season - plan.lastWarSeason >= rules.pace.minSeasons);
++    // 好戰、不看交情或已經坐大的：只看距上次宣戰幾季（資料值要比一般人短），不吃打完的休養期
++    const bold = lord.warAnyway === true || (lord.personality.aggression ?? 0) >= rules.pace.boldAggression || cities.length >= rules.pace.boldCities;
++    const sinceWar = plan === undefined || plan.lastWarSeason < 0 ? Infinity : s.season - plan.lastWarSeason;
++    const rested = bold ? sinceWar >= rules.pace.boldMinSeasons : s.season >= (plan?.restUntil ?? 0) && sinceWar >= rules.pace.minSeasons;
+     const foodNeed = Math.ceil(free * x.foodPerTroop);
+@@ -98,3 +99,4 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
+             }
+-            const cause = isPlayer ? lord.playerRelation <= -30 : pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
++            // warAnyway 只對諸侯：和玩家的盟約、停戰這層看不到
++            const cause = isPlayer ? lord.playerRelation <= -30 : lord.warAnyway === true || pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
+             if (war.needJustCause && !cause) continue;
+diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
+index 49054efb0..130e2ed6e 100644
+--- a/assets/scripts/shared/lords/WorldRules.ts
++++ b/assets/scripts/shared/lords/WorldRules.ts
+@@ -3,3 +3,3 @@
+  * WorldRules — 執行層：照命令單改天下（純函式，不接遊戲、不碰存檔）。腦袋出主意，改數字的只有這裡。
+- * 收入與糧餉不在這裡算（接線時沿用 rivals 既有的經營），避免算兩次。
++ * 基本經營收入沿用 rivals（接線時不要重算）；這裡只加「每座城的」糧、金、兵（exec.city*）並扣糧餉。
+  * 打到玩家城的仗只記下來，結果等玩家戰場用 resolvePlayerDefense 交回。
+@@ -59,3 +59,3 @@ const clamp = (n: number, lo: number, hi: number): number => Math.max(lo, Math.m
+ 
+-function editPact(d: Draft, x: string, y: string, change: { relation?: number; grudge?: number; alliedUntil?: number; truceUntil?: number }): void {
++function editPact(d: Draft, x: string, y: string, change: { relation?: number; grudge?: number; alliedUntil?: number; truceUntil?: number; envoy?: boolean }): void {
+     const now = pactOf(d as WorldState, x, y);
+@@ -71,2 +71,3 @@ function editPact(d: Draft, x: string, y: string, change: { relation?: number; g
+     if (change.truceUntil !== undefined) p.truceUntil = change.truceUntil;
++    if (change.envoy) { p.envoySeason = d.season; p.envoyCount = Math.min(99, (p.envoyCount ?? 0) + 1); }
+ }
+@@ -288,3 +289,4 @@ function apply(d: Draft, lordId: string, order: LordOrder, option: LordOption, a
+             d.worldOfficers[order.officerId] = { status: 'envoy', withLordId: target, untilSeason: d.season + 1 };
+-            editPact(d, lordId, target, { relation: x.envoyRelation });
++            // 越常派越不稀罕
++            editPact(d, lordId, target, { relation: Math.max(1, Math.floor(x.envoyRelation / ((pactOf(d as WorldState, lordId, target).envoyCount ?? 0) + 1))), envoy: true });
+             event('envoy');
+@@ -359,3 +361,5 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
+     d.worldWars = [...d.worldWars.filter(isActiveWar), ...ended].slice(0, WORLD_LIMITS.wars);
++    collectCities(d, rules);
+     payUpkeep(d, events, rules);
++    recallGarrisons(d, rules);
+     d.season += 1;
+@@ -415,2 +419,16 @@ export function planLordSeason(input: WorldState, decide: (s: WorldState, lordId
+ 
++/** 每座城每季出糧、金、兵：地盤大的養得起更多兵 */
++function collectCities(d: Draft, rules: LordRules): void {
++    const x = rules.exec;
++    for (const l of Object.values(d.lords)) {
++        if (l.fallen) continue;
++        const n = citiesOf(d as WorldState, l.id).length;
++        l.food += n * x.cityFood;
++        l.gold += n * x.cityGold;
++        // 養得起才徵得到：徵到本季糧夠吃的兵數為止
++        const fed = x.upkeepFood > 0 ? Math.floor(l.food / x.upkeepFood) : Infinity;
++        l.troops += Math.max(0, Math.min(n * x.cityTroops, fed - l.troops));
++    }
++}
++
+ /** 每季吃糧；不夠的部分有人逃散：先走閒兵，再走守軍（出征中的不散） */
+@@ -424,3 +442,4 @@ function payUpkeep(d: Draft, events: LordWorldEvent[], rules: LordRules): void {
+         l.food = 0;
+-        let left = Math.floor((short / x.upkeepFood) * x.desertShare);
++        // 一季最多走掉 desertCap 成，缺一點糧不會整軍散掉
++        let left = Math.min(Math.floor((short / x.upkeepFood) * x.desertShare), Math.floor(l.troops * x.desertCap));
+         const idle = Math.min(left, freeTroops(d as WorldState, l.id));
+@@ -438,2 +457,15 @@ function payUpkeep(d: Draft, events: LordWorldEvent[], rules: LordRules): void {
+ 
++/** 沒在打仗的城，守軍最多佔總兵的 garrisonShare（平均分到各城），多的歸隊，免得兵只進不出 */
++function recallGarrisons(d: Draft, rules: LordRules): void {
++    for (const l of Object.values(d.lords)) {
++        const cities = citiesOf(d as WorldState, l.id);
++        if (l.fallen || cities.length === 0) continue;
++        const cap = Math.floor((l.troops * rules.exec.garrisonShare) / cities.length);
++        for (const cityId of cities) {
++            if (d.worldWars.some((w) => isActiveWar(w) && w.cityId === cityId)) continue;
++            d.worldCities[cityId].garrison = Math.min(d.worldCities[cityId].garrison, cap);
++        }
++    }
++}
++
+ /** 打到玩家城的仗：玩家戰場打完交回雙方戰損；攻方戰損按出兵比例分給盟軍 */
+diff --git a/assets/scripts/shared/lords/WorldState.ts b/assets/scripts/shared/lords/WorldState.ts
+index 3ebca1d68..1c1b01c92 100644
+--- a/assets/scripts/shared/lords/WorldState.ts
++++ b/assets/scripts/shared/lords/WorldState.ts
+@@ -21,2 +21,4 @@ export interface WorldLord {
+     readonly personality: Readonly<Record<string, number>>;
++    /** 不看交情也會動手（個性資料檔的 warAnyway） */
++    readonly warAnyway?: boolean;
+ }
+@@ -39,3 +41,3 @@ export interface LordRules {
+     };
+-    readonly pace: { readonly minSeasons: number };
++    readonly pace: { readonly minSeasons: number; readonly boldMinSeasons: number; readonly boldAggression: number; readonly boldCities: number };
+     readonly exec: {
+@@ -47,4 +49,4 @@ export interface LordRules {
+         readonly captiveChance: number; readonly deathChance: number;
+-        readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number;
+-        readonly upkeepFood: number; readonly desertShare: number;
++        readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number; readonly envoyCooldown: number;
++        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
+     };
+diff --git a/assets/scripts/shared/lords/WorldTruth.ts b/assets/scripts/shared/lords/WorldTruth.ts
+index 6509bd86d..b3e232148 100644
+--- a/assets/scripts/shared/lords/WorldTruth.ts
++++ b/assets/scripts/shared/lords/WorldTruth.ts
+@@ -56,2 +56,5 @@ export interface WorldPact {
+     readonly grudgeB: number;
++    /** 上次派密使的季、累計次數；沒派過沒有這兩項 */
++    readonly envoySeason?: number;
++    readonly envoyCount?: number;
+ }
+diff --git a/tests/LordWorld.test.ts b/tests/LordWorld.test.ts
+index bb0cf770c..4801b45d5 100644
+--- a/tests/LordWorld.test.ts
++++ b/tests/LordWorld.test.ts
+@@ -17,3 +17,10 @@ import { WORLD_LIMITS } from '../assets/scripts/shared/lords/WorldTruth';
+ 
+-const rules = rulesJson as unknown as LordRules;
++const DATA = rulesJson as unknown as LordRules;
++/** 行為測試用固定數值，調資料檔不會弄紅；長跑測試吃正式資料（DATA） */
++const rules: LordRules = {
++    ...DATA,
++    war: { ...DATA.war, minFoodSeasons: 3, minTroopRatio: 1.3, restSeasonsAfterWar: 3, maxSimultaneousWars: 3 },
++    pace: { ...DATA.pace, minSeasons: 4, boldMinSeasons: 2 },
++    exec: { ...DATA.exec, defenseBonus: 1.2, roundWinRatio: 1.15, winnerLoss: 0.1, captureShare: 0.5, maxWarSeasons: 4, goldPerTroop: 0.5, allyRelation: 30, truceSeasons: 4, borderFriction: 50, fatiguePerWar: 20, upkeepFood: 0.06, desertShare: 0.5, desertCap: 1, cityTroops: 0, cityFood: 0, cityGold: 0, garrisonShare: 1 },
++};
+ const MAP = { roads: geo.roads };
+@@ -52,3 +59,3 @@ const declare = (s: WorldState, troops: number): WorldState => runLordSeason(s,
+ function opening(): WorldState {
+-    const profiles = personality.nations as unknown as Record<string, { personality: Record<string, number> }>;
++    const profiles = personality.nations as unknown as Record<string, { personality: Record<string, number>; warAnyway?: boolean }>;
+     const roster = rosters.nations as unknown as Record<string, { generals: string[] }>;
+@@ -62,3 +69,3 @@ function opening(): WorldState {
+         const owned = Object.values(cities).filter((c) => c.ownerId === id).length;
+-        lords[id] = lord(id, { troops: 4000 + owned * 2000, gold: 3000, food: 2000, officerIds: roster[id].generals, personality: profiles[id]?.personality ?? {}, fallen: owned === 0 });
++        lords[id] = lord(id, { troops: 4000 + owned * 2000, gold: 3000, food: 2000, officerIds: roster[id].generals, personality: profiles[id]?.personality ?? {}, warAnyway: profiles[id]?.warAnyway === true, fallen: owned === 0 });
+         rulers[id] = { rulerId: roster[id].generals[0], successions: 0 };
+@@ -249,4 +256,4 @@ export function createLordWorldSuite(): TestSuite {
+             for (let season = 0; season < 40; season++) {
+-                const sheets = planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, rules), rules), MAP, rules, game);
+-                const out = runLordSeason(s, sheets, MAP, rules, game);
++                const sheets = planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, DATA), DATA), MAP, DATA, game);
++                const out = runLordSeason(s, sheets, MAP, DATA, game);
+                 const bad = out.results.filter((r) => r.outcome === 'rejected');
+@@ -270,2 +277,77 @@ export function createLordWorldSuite(): TestSuite {
+ 
++    suite.test('密使：同一對象不論誰派都要隔四季，越常派好感加越少', () => {
++        const base = duel(1000, { worldPacts: [] });
++        const first = runLordSeason(base, [sheet(base, 'a', [order(base, 'a', 'secretEnvoy')])], LINE, rules, 1).state;
++        const p1 = pactOf(first, 'a', 'b');
++        assert.equals(8, p1.envoySeason!);
++        assert.equals(1, p1.envoyCount!);
++        const gain1 = p1.relation - pactOf(base, 'a', 'b').relation;
++        const at = (season: number): WorldState => ({ ...first, season });
++        for (const id of ['a', 'b']) assert.isTrue(!lordOptions(at(8 + rules.exec.envoyCooldown - 1), id, LINE, rules).some((o) => o.kind === 'secretEnvoy'), id);
++        const later = at(8 + rules.exec.envoyCooldown);
++        const second = runLordSeason(later, [sheet(later, 'b', [order(later, 'b', 'secretEnvoy')])], LINE, rules, 1).state;
++        assert.equals(2, pactOf(second, 'a', 'b').envoyCount!);
++        assert.isTrue(pactOf(second, 'a', 'b').relation - pactOf(later, 'a', 'b').relation < gain1);
++    });
++
++    suite.test('不看交情的諸侯沒有理由也能宣戰', () => {
++        const calm = duel(1000, { worldPacts: [] });
++        const has = (s: WorldState): boolean => lordOptions(s, 'a', LINE, rules).some((o) => o.kind === 'declareWar');
++        assert.isTrue(!has(calm));
++        assert.isTrue(has({ ...calm, lords: { ...calm.lords, a: lord('a', { warAnyway: true }) } }));
++    });
++
++    suite.test('打完仗的間隔：好戰的照 boldMinSeasons，其他人照冷卻期', () => {
++        const paced: LordRules = { ...rules, pace: { ...rules.pace, minSeasons: 3, boldMinSeasons: 2, boldAggression: 80 } };
++        const has = (aggression: number): boolean => {
++            const s = duel(1000, { worldLordPlans: { a: { restUntil: 12, lastWarSeason: 6, fatigue: 0 } } as never });
++            const t = { ...s, lords: { ...s.lords, a: lord('a', { personality: { aggression } }) } };
++            return lordOptions(t, 'a', LINE, paced).some((o) => o.kind === 'declareWar');
++        };
++        assert.isTrue(has(90));
++        assert.isTrue(!has(20));
++    });
++
++    suite.test('每座城每季出兵糧金；守軍超過上限的歸隊', () => {
++        const withGold: LordRules = { ...rules, exec: { ...rules.exec, cityTroops: 300, cityGold: 10, garrisonShare: 0.5 } };
++        const s = duel(8000, { worldPacts: [] });
++        const next = runLordSeason(s, [], LINE, withGold, 1).state;
++        assert.equals(10300, next.lords.b.troops);
++        assert.equals(5010, next.lords.b.gold);
++        assert.equals(Math.floor(next.lords.b.troops * 0.5), next.worldCities.b1.garrison);
++    });
++
++    suite.test('缺糧一季最多走掉 desertCap 成，不會整軍散掉', () => {
++        const s = duel(1000, { worldPacts: [], lords: { a: lord('a'), b: lord('b', { food: 0 }) } });
++        const next = runLordSeason(s, [], LINE, { ...DATA, exec: { ...DATA.exec, cityTroops: 0, cityFood: 0 } }, 1).state;
++        assert.equals(10000 - Math.floor(10000 * DATA.exec.desertCap), next.lords.b.troops);
++        checkBooks(next, '缺糧');
++    });
++
++    suite.test('糧養不起就不徵兵；正在打的城守軍不歸隊', () => {
++        const poor = duel(1000, { worldPacts: [], lords: { a: lord('a'), b: lord('b', { troops: 10000, food: 0 }) } });
++        const fed: LordRules = { ...rules, exec: { ...rules.exec, cityTroops: 5000, cityFood: 100, upkeepFood: 0.06 } };
++        assert.isTrue(runLordSeason(poor, [], LINE, fed, 1).state.lords.b.troops <= 10000);
++        const war = duel(9000, { worldWars: [{ warId: 'w', attackerId: 'a', defenderId: 'b', cityId: 'b1', startSeason: 8, attackerTroops: 1000, officerIds: [], allies: [], rounds: [] }] });
++        const after = runLordSeason(war, [], LINE, { ...rules, exec: { ...rules.exec, garrisonShare: 0.1 } }, 1).state;
++        assert.isTrue(after.worldCities.b1.garrison > 1000, String(after.worldCities.b1.garrison));
++    });
++
++    suite.test('正式數值：好戰的、城多的確實比一般人早出兵；warAnyway 不打無仇的玩家', () => {
++        assert.isTrue(DATA.pace.boldMinSeasons < DATA.pace.minSeasons);
++        const has = (over: Partial<WorldLord>): boolean => {
++            const s = duel(1000, { season: 8, worldLordPlans: { a: { restUntil: 9, lastWarSeason: 8 - DATA.pace.boldMinSeasons, fatigue: 0 } } as never });
++            return lordOptions({ ...s, lords: { ...s.lords, a: lord('a', over) } }, 'a', LINE, DATA).some((o) => o.kind === 'declareWar');
++        };
++        assert.isTrue(!has({}));
++        assert.isTrue(has({ warAnyway: true }));
++        assert.isTrue(has({ personality: { aggression: DATA.pace.boldAggression } }));
++        const many = duel(1000, { worldLordPlans: { a: { restUntil: 9, lastWarSeason: 8 - DATA.pace.boldMinSeasons, fatigue: 0 } } as never });
++        const cities = { ...many.worldCities };
++        for (let i = 2; i <= DATA.pace.boldCities; i++) cities[`x${i}`] = { ownerId: 'a', garrison: 0 };
++        assert.isTrue(lordOptions({ ...many, worldCities: cities }, 'a', LINE, DATA).some((o) => o.kind === 'declareWar'));
++        const player = duel(0, { worldPacts: [], lords: { a: lord('a', { warAnyway: true, playerRelation: 100 }) }, worldCities: { a1: { ownerId: 'a', garrison: 0 }, b1: { ownerId: 'player', garrison: 0 } } });
++        assert.isTrue(lordOptions(player, 'a', LINE, DATA).every((o) => o.kind !== 'declareWar'));
++    });
++
+     suite.test('規則腦與假腦各十局十年：帳不壞、真的有攻城', () => {
+@@ -277,3 +359,3 @@ export function createLordWorldSuite(): TestSuite {
+                 for (let season = 0; season < 40; season++) {
+-                    // 收入與糧餉在遊戲裡由 rivals 經營算；這裡給固定收入
++                    // 基本經營收入在遊戲裡由 rivals 算，這裡用固定金、糧代替；每城出產由 runLordSeason 自己加
+                     const lords: Record<string, WorldLord> = {};
+@@ -281,3 +363,3 @@ export function createLordWorldSuite(): TestSuite {
+                         const n = citiesOf(s, id).length;
+-                        lords[id] = l.fallen ? l : { ...l, gold: l.gold + 200 * n, food: l.food + 150 * n };
++                        lords[id] = l.fallen ? l : { ...l, gold: l.gold + 200 * n, food: l.food + 200 };
+                     }
+@@ -285,5 +367,5 @@ export function createLordWorldSuite(): TestSuite {
+                     const sheets = brain === 'rule'
+-                        ? planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, rules), rules), MAP, rules, seed)
+-                        : Object.values(s.lords).filter((l) => !l.fallen).map((l) => fake.decideNow(buildLordSituation(s, l.id, MAP, rules)));
+-                    const out = runLordSeason(s, sheets, MAP, rules, seed);
++                        ? planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, DATA), DATA), MAP, DATA, seed)
++                        : Object.values(s.lords).filter((l) => !l.fallen).map((l) => fake.decideNow(buildLordSituation(s, l.id, MAP, DATA)));
++                    const out = runLordSeason(s, sheets, MAP, DATA, seed);
+                     s = out.state;
