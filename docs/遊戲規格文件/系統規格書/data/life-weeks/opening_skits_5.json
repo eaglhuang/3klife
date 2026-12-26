@@ -1,0 +1,71 @@
+{
+  "schema": "life-week-skit.v1",
+  "title": "第一週小劇場 5 齣（大街＋四間店，不綁特定武將）",
+  "count": 5,
+  "rules": "每齣 4～6 句旁白骨架、不綁特定武將（動態代入少年夥伴 A/B）、所有武將開口留空 voiceSlot、無戀愛/結親/喝酒、無數值、符合漢末時代",
+  "skits": [
+    {
+      "id": "skit_street_01",
+      "sceneId": "mkt_street",
+      "placeName": "街坊大街",
+      "title": "剛出爐的芝麻餅排隊記",
+      "beats": [
+        { "step": 1, "caption": "兩人剛領了第一份零用錢走到街口，鼻子就被剛掀蓋的烤餅爐子勾住。", "voiceSlot": { "speaker": "a", "mood": "hungry_excited", "occasion": "smell_hot_flatbread" } },
+        { "step": 2, "caption": "排隊的人彎過半條巷子，前面正好剩最後三塊焦黃酥脆的烤餅。", "voiceSlot": { "speaker": "b", "mood": "urgent_whisper", "occasion": "counting_leftover_buns" } },
+        { "step": 3, "caption": "兩人眼神對上一瞬，同時挺直腰桿把動作放慢裝作只是剛好經過。", "voiceSlot": { "speaker": "a", "mood": "pretend_calm", "occasion": "queue_poker_face" } },
+        { "step": 4, "caption": "攤主笑著掀開底下新烤好的第二籠，香味撲面讓兩個人當場破功笑出聲。", "voiceSlot": { "speaker": "b", "mood": "relieved_laugh", "occasion": "second_basket_surprise" } },
+        { "step": 5, "caption": "最後一人抱著兩塊溫餅並肩邊走邊吹氣，連路邊的麻雀都追著掉渣跳。" }
+      ]
+    },
+    {
+      "id": "skit_bookshop_01",
+      "sceneId": "mkt_bookshop",
+      "placeName": "書肆",
+      "title": "挑一本看起來最厲害的簡冊",
+      "beats": [
+        { "step": 1, "caption": "兩人約好各挑一卷書帶回去讀，一進門卻直奔最高那排竹簡架。", "voiceSlot": { "speaker": "a", "mood": "show_off", "occasion": "picking_big_scroll" } },
+        { "step": 2, "caption": "一人選了捆最厚重的兵法舊簡，另一人盯著卷綁著藍繩的精裝策論。", "voiceSlot": { "speaker": "b", "mood": "competitive_calm", "occasion": "comparing_scrolls" } },
+        { "step": 3, "caption": "坐在窗邊各自翻開第一段，兩個人的眉頭幾乎在同一息悄悄皺起來。", "voiceSlot": { "speaker": "a", "mood": "confused_funny", "occasion": "too_hard_text" } },
+        { "step": 4, "caption": "互相偷瞄兩眼後同時把厚簡放回架上，改拿旁邊那卷圖畫豐富的山川帛圖。", "voiceSlot": { "speaker": "b", "mood": "sheepish_smile", "occasion": "swap_for_easy_map" } }
+      ]
+    },
+    {
+      "id": "skit_teahouse_01",
+      "sceneId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "title": "誰先喊出燙嘴誰就輸",
+      "beats": [
+        { "step": 1, "caption": "跑堂剛端來兩碗冒著白煙的熱煮茶，茶館裡正響著說書人清脆的拍板聲。", "voiceSlot": { "speaker": "a", "mood": "confident_tease", "occasion": "hot_tea_challenge" } },
+        { "step": 2, "caption": "兩人都不肯先吹氣，雙雙挺直背脊端起茶碗表現出一副高人模樣。", "voiceSlot": { "speaker": "b", "mood": "stiff_dignified", "occasion": "pretending_tea_not_hot" } },
+        { "step": 3, "caption": "輕輕抿下第一口後，兩人的臉頰瞬間憋得微紅、眼角同時亮出淚光。", "voiceSlot": { "speaker": "a", "mood": "holding_breath", "occasion": "trying_not_to_yelp" } },
+        { "step": 4, "caption": "直到說書人講到激昂處一拍木案，兩人順勢借著鼓掌聲一起拚命呼氣散熱。", "voiceSlot": { "speaker": "b", "mood": "laughing_relief", "occasion": "blowing_hot_tea_together" } },
+        { "step": 5, "caption": "旁桌老翁看得直樂，主動遞過一碟炒豆笑他們還得再練幾年。" }
+      ]
+    },
+    {
+      "id": "skit_tavern_01",
+      "sceneId": "mkt_tavern",
+      "placeName": "酒樓",
+      "title": "今天只點熱湯餅的男子漢約定",
+      "beats": [
+        { "step": 1, "caption": "未滿成年不沾半滴酒，兩人進酒樓便氣勢十足地拍案各點一大碗熱湯餅。", "voiceSlot": { "speaker": "a", "mood": "proud_boyish", "occasion": "ordering_soup_noodles" } },
+        { "step": 2, "caption": "端上來後一人猛加一把蔥花，一人小心翼翼撈起薑絲排到碗沿。", "voiceSlot": { "speaker": "b", "mood": "picky_serious", "occasion": "sorting_ginger_slices" } },
+        { "step": 3, "caption": "剛吹完熱氣準備開動，兩人同時伸長脖子偷看對方碗裡的筍片是不是更多。", "voiceSlot": { "speaker": "a", "mood": "playful_suspicious", "occasion": "comparing_noodle_bowls" } },
+        { "step": 4, "caption": "互相交換了一塊自己多餘的豆乾與嫩筍後，兩個大碗立刻見底亮晶晶。" }
+      ]
+    },
+    {
+      "id": "skit_smithy_01",
+      "sceneId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "title": "想幫忙拉風箱卻變成搶拍子",
+      "beats": [
+        { "step": 1, "caption": "路過紅光透亮的鐵匠鋪，兩人好奇得停下腳步盯著規律起伏的木風箱。", "voiceSlot": { "speaker": "a", "mood": "curious_admire", "occasion": "watching_bellows" } },
+        { "step": 2, "caption": "鐵匠學徒剛好去倒水，熱心示意兩人幫忙穩穩推拉十下維持爐火。", "voiceSlot": { "speaker": "b", "mood": "eager_volunteer", "occasion": "taking_over_bellows" } },
+        { "step": 3, "caption": "結果一人想快一人想慢，爐火跟著呼大呼小像在對兩人眨眼睛。", "voiceSlot": { "speaker": "a", "mood": "panicked_giggle", "occasion": "bellows_out_of_sync" } },
+        { "step": 4, "caption": "兩人乾脆喊著一二一二配合節奏，爐火瞬間竄起均勻暖橘光彩。", "voiceSlot": { "speaker": "b", "mood": "triumphant_smile", "occasion": "synced_fire_success" } },
+        { "step": 5, "caption": "學徒回來滿意點頭，臨走時送了兩人兩顆爐邊剛煨好的甜栗子。" }
+      ]
+    }
+  ]
+}
