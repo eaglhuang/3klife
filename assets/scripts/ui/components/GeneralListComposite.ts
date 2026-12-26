@@ -11,13 +11,14 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
+import { computeSafeInsets } from '../core/OrientationRegions';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
 import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
@@ -286,8 +287,28 @@ export class GeneralListComposite extends CompositePanel {
         // 沒登記的話，大廳會按住設計方向，名冊開著轉橫就不會換版
         markWidePage(this.node);
         await this.mount('general-list-screen');
+        if (!this._portrait) this._fillLandscape();
         this._isMounted = true;
         this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
+    }
+
+    /** 橫版預設只有 1920 寬、置中，寬螢幕手機兩側會露出大廳（還點得到）：撐滿畫面，只讓開瀏海 */
+    private _fillLandscape(): void {
+        const safe = this.node.getChildByName('__safeArea');
+        const ui = safe?.getComponent(UITransform);
+        const screen = this.node.parent?.getComponent(UITransform);
+        if (!safe || !ui || !screen || screen.width <= screen.height) return;
+        const size = { width: screen.width, height: screen.height };
+        const { left, right } = computeSafeInsets(size, sys?.getSafeAreaRect?.() ?? null);
+        ui.setContentSize(size.width - left - right, size.height);
+        safe.setPosition((left - right) / 2, 0, 0);
+        const backdrop = safe.getChildByPath(`${LIST_ROOT_NAME}/Backdrop`)?.getComponent(Widget);
+        if (backdrop) { backdrop.left = -left; backdrop.right = -right; }
+        const align = (node: Node): void => {
+            node.getComponent(Widget)?.updateAlignment();
+            for (const child of node.children) align(child);
+        };
+        align(safe);
     }
 
     private _listScroll(): ScrollView | null {
@@ -411,7 +432,9 @@ export class GeneralListComposite extends CompositePanel {
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
-        binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this.requestClose, this);
+        const back = binder.getButton('BtnBack')?.node;
+        back?.on(Button.EventType.CLICK, this.requestClose, this);
+        if (back) MaterialPlate.attach(back, { kind: 'sub' });
         this._bindSortHandlers();
         this._ensureDialogueModeToggle();
     }
@@ -580,7 +603,8 @@ export class GeneralListComposite extends CompositePanel {
 
     /** 能力格依卡片寬度平均分 */
     private _placeStat(node: Node, index: number, cardW: number): void {
-        const cell = rosterStatCell(index, cardW);
+        // 沒有圖示的那格（運氣）連圖示的位置一起用
+        const cell = rosterStatCell(index, cardW, !ROW_STAT_ICON_ID[ROW_STATS[index]]);
         const ui = node.getComponent(UITransform);
         const widget = node.getComponent(Widget);
         if (!ui || !widget || cell.width <= 0) return;
@@ -1506,7 +1530,7 @@ export class GeneralListComposite extends CompositePanel {
         iconNode.setPosition(x, y, 0);
         const sprite = iconNode.getComponent(Sprite) ?? iconNode.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        void services().resource.loadSpriteFrame(iconPath, { preferTextureFallback: true }).then((frame) => {
+        void services().resource.loadSpriteFrame(iconPath.replace(/\/texture$/, ''), { preferTextureFallback: true }).then((frame) => {
             if (frame && sprite.isValid) sprite.spriteFrame = frame;
         }).catch(() => undefined);
     }
