@@ -1,0 +1,207 @@
+From 97ef82574396a1720f84f9614c1fa29996cb5015 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:47:37 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E7=A2=BA=E8=AA=8D=E7=AA=97=E8=88=87?=
+ =?UTF-8?q?=E8=AA=AA=E6=98=8E=E5=8D=A1=E8=BD=89=E5=90=91=E6=99=82=E5=90=88?=
+ =?UTF-8?q?=E4=BD=B5=E5=88=B0=E4=B8=8B=E4=B8=80=E5=B9=80=E5=8F=AA=E9=87=8D?=
+ =?UTF-8?q?=E5=BB=BA=E4=B8=80=E6=AC=A1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/components/ConfirmModal.ts  |  8 ++-
+ assets/scripts/ui/core/NextFrameOnce.ts       | 27 +++++++++
+ assets/scripts/ui/core/NextFrameOnce.ts.meta  |  9 +++
+ assets/scripts/ui/life/cocos/LifeHowToCard.ts |  8 ++-
+ tests/RebuildNextFrame.test.ts                | 56 +++++++++++++++++++
+ 5 files changed, 102 insertions(+), 6 deletions(-)
+ create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts
+ create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts.meta
+ create mode 100644 tests/RebuildNextFrame.test.ts
+
+diff --git a/assets/scripts/ui/components/ConfirmModal.ts b/assets/scripts/ui/components/ConfirmModal.ts
+index d2aa8c213..4b6430fb1 100644
+--- a/assets/scripts/ui/components/ConfirmModal.ts
++++ b/assets/scripts/ui/components/ConfirmModal.ts
+@@ -10,6 +10,7 @@
+  */
+ import { BlockInputEvents, Button, Color, Label, Node, UITransform, view } from 'cc';
+ import { SolidBackground } from './SolidBackground';
++import { nextFrameOnce } from '../core/NextFrameOnce';
+ import {
+     ConfirmOnce,
+     confirmButtonLayout,
+@@ -74,15 +75,16 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
+ /** 轉向或視窗尺寸改變後，換算倍率跟著變：拆掉重建 */
+ function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): void {
+     const screen = view as unknown as { on?: (type: string, fn: () => void) => void; off?: (type: string, fn: () => void) => void };
+-    const rebuild = (): void => {
++    const later = nextFrameOnce(() => {
+         screen.off?.('canvas-resize', rebuild);
+         if (!root.isValid || !parent.isValid) return;
+         root.removeFromParent();
+         root.destroy();
+         showConfirmModal(parent, options);
+-    };
++    });
++    const rebuild = (): void => later.request();
+     screen.on?.('canvas-resize', rebuild);
+-    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => screen.off?.('canvas-resize', rebuild));
++    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => { later.cancel(); screen.off?.('canvas-resize', rebuild); });
+ }
+ 
+ /** 在 parent 上開確認視窗；同 key 已存在時回傳既有節點 */
+diff --git a/assets/scripts/ui/core/NextFrameOnce.ts b/assets/scripts/ui/core/NextFrameOnce.ts
+new file mode 100644
+index 000000000..8540fe207
+--- /dev/null
++++ b/assets/scripts/ui/core/NextFrameOnce.ts
+@@ -0,0 +1,27 @@
++/**
++ * NextFrameOnce — 把「尺寸改變就拆掉重建」合併到下一幀只做一次。
++ * 轉向時寬、高分兩次設定，同一幀會收到兩次通知；同一幀內建好又銷毀節點，引擎幀末排序會碰到已銷毀節點、畫面停住。
++ */
++import { director, Director } from 'cc';
++
++export interface NextFrameOnce {
++    request(): void;
++    cancel(): void;
++}
++
++export function nextFrameOnce(run: () => void): NextFrameOnce {
++    let queued = false;
++    const fire = (): void => { queued = false; run(); };
++    return {
++        request(): void {
++            if (queued) return;
++            queued = true;
++            director.once(Director.EVENT_BEFORE_UPDATE, fire);
++        },
++        cancel(): void {
++            if (!queued) return;
++            queued = false;
++            director.off(Director.EVENT_BEFORE_UPDATE, fire);
++        },
++    };
++}
+diff --git a/assets/scripts/ui/core/NextFrameOnce.ts.meta b/assets/scripts/ui/core/NextFrameOnce.ts.meta
+new file mode 100644
+index 000000000..a15624bed
+--- /dev/null
++++ b/assets/scripts/ui/core/NextFrameOnce.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d479d91a-cf99-4df9-95a7-441b28e3564a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeHowToCard.ts b/assets/scripts/ui/life/cocos/LifeHowToCard.ts
+index be2775661..1a66177c2 100644
+--- a/assets/scripts/ui/life/cocos/LifeHowToCard.ts
++++ b/assets/scripts/ui/life/cocos/LifeHowToCard.ts
+@@ -8,6 +8,7 @@
+ import { Color, Node, UITransform } from 'cc';
+ import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
+ import { uxFitText } from '../../coreux/UxDraw';
++import { nextFrameOnce } from '../../core/NextFrameOnce';
+ 
+ export const HOWTO_CARD_NODE = 'LifeHowToCard';
+ 
+@@ -39,14 +40,14 @@ const resizeDetachers = new WeakMap<Node, () => void>();
+ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts): Node {
+     resizeDetachers.get(parent)?.();
+     parent.getChildByName(HOWTO_CARD_NODE)?.destroy();
+-    const detach = (): void => { parent.off(Node.EventType.SIZE_CHANGED, onResize); };
++    const detach = (): void => { later.cancel(); parent.off(Node.EventType.SIZE_CHANGED, onResize); };
+     const onClose = opts.onClose;
+     opts = { ...opts, onClose: () => { detach(); onClose?.(); } };
+     let cur = buildHowToCard(parent, w, h, opts);
+     let W = w;
+     let H = h;
+     // 卡片開著時轉向：依父節點新尺寸重建（卡片只有文字，重建不影響局面，也不呼叫 onClose）
+-    const onResize = (): void => {
++    const later = nextFrameOnce(() => {
+         if (!cur.isValid) { parent.off(Node.EventType.SIZE_CHANGED, onResize); return; }
+         const pui = parent.getComponent(UITransform);
+         if (!pui || (pui.width === W && pui.height === H)) return;
+@@ -54,7 +55,8 @@ export function openHowToCard(parent: Node, w: number, h: number, opts: HowToCar
+         H = pui.height;
+         cur.destroy();
+         cur = buildHowToCard(parent, W, H, opts);
+-    };
++    });
++    const onResize = (): void => later.request();
+     parent.on(Node.EventType.SIZE_CHANGED, onResize);
+     resizeDetachers.set(parent, detach);
+     return cur;
+diff --git a/tests/RebuildNextFrame.test.ts b/tests/RebuildNextFrame.test.ts
+new file mode 100644
+index 000000000..787bc845c
+--- /dev/null
++++ b/tests/RebuildNextFrame.test.ts
+@@ -0,0 +1,56 @@
++/**
++ * RebuildNextFrame.test.ts — 轉向時確認窗與說明卡合併到下一幀只重建一次（假 director，不等於真 Cocos）。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++const fs = require('fs');
++const path = require('path');
++const cc = require('cc');
++
++function withDirector(body: (frame: () => void, queued: () => number) => void): void {
++    const queue: Array<() => void> = [];
++    const saved = { director: cc.director, Director: cc.Director };
++    cc.Director = { EVENT_BEFORE_UPDATE: 'director_before_update' };
++    cc.director = {
++        once: (_event: string, fn: () => void) => { queue.push(fn); },
++        off: (_event: string, fn: () => void) => { const i = queue.indexOf(fn); if (i >= 0) queue.splice(i, 1); },
++    };
++    try {
++        body(() => { queue.splice(0).forEach((fn) => fn()); }, () => queue.length);
++    } finally {
++        cc.director = saved.director;
++        cc.Director = saved.Director;
++    }
++}
++
++export function createRebuildNextFrameSuite(): TestSuite {
++    const suite = new TestSuite('RebuildNextFrame');
++
++    suite.test('同一幀要求兩次只做一次；取消後不做；做完可再排', () => withDirector((frame, queued) => {
++        const { nextFrameOnce } = require('../assets/scripts/ui/core/NextFrameOnce');
++        let runs = 0;
++        const later = nextFrameOnce(() => { runs += 1; });
++        later.request();
++        later.request();
++        assert.equals(0, runs);
++        frame();
++        assert.equals(1, runs);
++        later.request();
++        later.cancel();
++        assert.equals(0, queued());
++        frame();
++        assert.equals(1, runs);
++        later.request();
++        frame();
++        assert.equals(2, runs);
++    }));
++
++    suite.test('確認窗與說明卡的尺寸通知都走下一幀重建', () => {
++        for (const rel of ['ui/components/ConfirmModal.ts', 'ui/life/cocos/LifeHowToCard.ts']) {
++            const source: string = fs.readFileSync(path.resolve(__dirname, '../assets/scripts', rel), 'utf8');
++            assert.isTrue(/nextFrameOnce\(/.test(source) && /later\.request\(\)/.test(source) && /later\.cancel\(\)/.test(source), rel);
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
