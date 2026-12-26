@@ -278,7 +278,7 @@ export function tween(_target: any) {
         by: (_duration?: number, _props?: Record<string, unknown>, _opts?: Record<string, unknown>) => tween(_target),
         delay: (_duration?: number) => tween(_target),
         union: () => tween(_target),
-        repeatForever: () => tween(_target),
+        repeatForever: (_t?: unknown) => tween(_target),
         call: (_fn?: () => void) => tween(_target),
         start: (): any => {},
     };
