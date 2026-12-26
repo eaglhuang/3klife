@@ -846,6 +846,8 @@
     "tactic.name.TAC_JIUPIN_ZHONGZHENG",
     "tactic.name.TAC_TUQI_POZHEN",
     "tactic.name.tactic_morale_rally",
-    "ui.year_report.confirm"
+    "ui.year_report.confirm",
+    "ui.governor.ux.troops_cap_gain",
+    "ui.governor.ux.troops_cap"
   ]
 }
