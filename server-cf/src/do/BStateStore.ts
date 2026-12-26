@@ -8,7 +8,7 @@
  *
  * Unity 對照：像伺服器端的 PlayerPrefs 分檔——每個領域一個小檔、各自有雜湊，不必整份存取。
  */
-import { bSliceHash, bSliceOwnership, mergeBSave, splitBSave, type BSlice } from '../../../assets/scripts/shared/api/BSaveSlicer';
+import { B_FIXED_SLICES, bSliceHash, bSliceOwnership, mergeBSave, splitBSave, type BSlice } from '../../../assets/scripts/shared/api/BSaveSlicer';
 import type { BSliceState } from '../commands/BReplayRunner';
 import type { SaveFullBStateResult } from '../../../assets/scripts/shared/api/ServerProtocol';
 
@@ -36,6 +36,14 @@ export interface BStateApplyResult extends SaveFullBStateResult {
 
 const byteLength = (text: string): number => new TextEncoder().encode(text).length;
 
+/**
+ * 存檔裡缺席時要保留伺服器那份的固定分片（PROG-2-12712；總PM 12/26 15:20）。
+ * 用在「新版才有」的整塊資料（例如之後的天下征戰城池區塊）：舊版客戶端不認得、存檔時會整塊漏掉，
+ * 伺服器若照舊刪掉，玩家打下的城就沒了。前提：新版客戶端一定會寫出這一塊（沒資料也寫空的），
+ * 所以「缺席」只代表舊版。目前是空的，那一塊定案、加進 B_FIXED_SLICES 時一起加進這裡。
+ */
+export const KEEP_WHEN_ABSENT: readonly string[] = Object.freeze([]);
+
 export class SqlBStateStore {
     constructor(private readonly sql: SqlLike) {}
 
@@ -60,7 +68,7 @@ export class SqlBStateStore {
     /**
      * 套用一份 save.full（搬家或檢查點）。呼叫端須先用 isStale 擋掉落後的檢查點，並在交易內呼叫。
      */
-    apply(snapshot: Record<string, unknown>, ackSeq: number, ruleVer: number, now: number): BStateApplyResult {
+    apply(snapshot: Record<string, unknown>, ackSeq: number, ruleVer: number, now: number, keep: readonly string[] = KEEP_WHEN_ABSENT): BStateApplyResult {
         const existing = new Map(this.rows().map((r) => [r.slice, r]));
         const migrated = existing.size === 0;
         const { slices } = splitBSave(snapshot);
@@ -96,8 +104,14 @@ export class SqlBStateStore {
             stored += 1;
         }
         // 客戶端已經沒有的 mirror 分片（例如名冊移除的武將）一併刪掉；owned 分片由伺服器決定，不因檢查點刪除
+        // 保留清單裡的固定分片例外：缺席代表舊版客戶端不認得那一塊，保留伺服器那份並記異常（PROG-2-12712）
         for (const row of existing.values()) {
-            if (!seen.has(row.slice) && row.ownership === 'mirror') this.sql.exec('DELETE FROM b_state WHERE slice = ?', row.slice);
+            if (seen.has(row.slice) || row.ownership !== 'mirror') continue;
+            if (keep.indexOf(row.slice) >= 0) {
+                anomalies.push({ code: 'BSTATE_SLICE_KEPT', detail: { slice: row.slice, ackSeq } });
+                continue;
+            }
+            this.sql.exec('DELETE FROM b_state WHERE slice = ?', row.slice);
         }
         this.sql.exec(
             "INSERT INTO meta (key, value) VALUES ('bstate_base_seq', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -141,6 +155,16 @@ export class SqlBStateStore {
     }
 
     /** owned 分片以伺服器內容蓋回快照（第 5.6 節）；mirror 分片以快照為準 */
+    /** 下載存檔時把保留清單裡、存檔缺席的分片合回去（PROG-2-12712）；存檔有帶的就不動 */
+    mergeKept(snapshot: Record<string, unknown>, keep: readonly string[] = KEEP_WHEN_ABSENT): Record<string, unknown> {
+        if (keep.length === 0) return snapshot;
+        const absent = (slice: string): boolean => (B_FIXED_SLICES[slice] ?? []).every((f) => snapshot[f] === undefined);
+        const kept: BSlice[] = this.rows()
+            .filter((r) => keep.indexOf(r.slice) >= 0 && absent(r.slice))
+            .map((r) => ({ key: r.slice, data: JSON.parse(r.body) as unknown, hash: r.body_hash }));
+        return kept.length > 0 ? mergeBSave(snapshot, kept) : snapshot;
+    }
+
     mergeOwned(snapshot: Record<string, unknown>): Record<string, unknown> {
         const owned: BSlice[] = this.rows()
             .filter((r) => r.ownership === 'owned')
