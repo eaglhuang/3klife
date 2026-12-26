@@ -1,0 +1,487 @@
+diff --git a/assets/resources/data/advisor-intel.json b/assets/resources/data/advisor-intel.json
+new file mode 100644
+index 0000000000..ac6ff49f29
+--- /dev/null
++++ b/assets/resources/data/advisor-intel.json
+@@ -0,0 +1,4 @@
++{
++  "$note": "抓俘虜關閉時，軍師每季回報的情報＝floor(名冊中最高智力 × ratio)",
++  "ratio": 0.2
++}
+diff --git a/assets/resources/data/advisor-intel.json.meta b/assets/resources/data/advisor-intel.json.meta
+new file mode 100644
+index 0000000000..ed204c6cad
+--- /dev/null
++++ b/assets/resources/data/advisor-intel.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "d1b28e7f-be89-4e89-8ed4-2dccb75e50f0",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/resources/data/officer-feature-unlocks.json b/assets/resources/data/officer-feature-unlocks.json
+index 11c2f8dc47..191896391e 100644
+--- a/assets/resources/data/officer-feature-unlocks.json
++++ b/assets/resources/data/officer-feature-unlocks.json
+@@ -44,7 +44,7 @@
+         {
+           "id": "CORE_PRISON",
+           "name": "監獄",
+-          "description": "看守與處置俘虜，抓到第一位俘虜後出現。",
++          "description": "看守與處置俘虜。",
+           "lobbyAction": "prison"
+         },
+         {
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index a92d07277e..92a4af8700 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -2817,7 +2817,11 @@ export class BattleUIBridge {
+       .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
+     void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
+       .then(([encounter, captureRules]) => {
+-        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) return null;
++        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
++          // 抓不到的戰鬥：原本會抓到人的話，改給替代獎勵（虎符、回大廳問頓悟）
++          this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));
++          return null;
++        }
+         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+           const config = await loadGeneralConfig(id);
+           return config ? services().session.capturePrisoner(config) : null;
+@@ -2841,6 +2845,20 @@ export class BattleUIBridge {
+       });
+   }
+ 
++  private _settleBlockedCapture(candidateIds: readonly string[]): void {
++    void captureFirstAvailable(candidateIds, async (id) => {
++      const config = await loadGeneralConfig(id);
++      return config ? services().session.onBlockedCapture(config) : null;
++    })
++      .then((blocked) => {
++        const tallyName = blocked?.result.tallyName;
++        if (tallyName) this.appendLog(hlTranslate('battle.log.defeat_tally', '擊敗敵將，繳得虎符「{0}」', tallyName));
++      })
++      .catch((error) => {
++        UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 俘虜替代獎勵失敗', error);
++      });
++  }
++
+   /** 長按計謀鈕／奧義列（PROG-2-11160）：只估算與顯示，不施放、不扣資源 */
+   private _onSkillPreviewRequested(data: { sourceType: 'tactic' | 'ultimate'; skillId?: string | null; ultimateId?: string | null }): void {
+     const ctrl = this.ctx.ctrl;
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 4a8d287053..bba45b5308 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -471,6 +471,10 @@ const SALE_WALLET_PARAMS: EconomyWalletParams = {
+ };
+ import { parsePoorShareParams, resolvePoorShare, type PoorShareEffect } from '../economy/PoorShareEffect';
+ import poorShareData from '../../../resources/data/poor-share.provisional.json';
++import captureRulesData from '../../../resources/data/capture-rules.json';
++import { captureClosed, parseCaptureRules } from '../systems/EncounterCaptive';
++import advisorIntelData from '../../../resources/data/advisor-intel.json';
++import { advisorIntelOf } from '../systems/AdvisorIntel';
+ import { parseAutoListingParams, planSeasonEndAutoListing } from '../economy/GeneralAutoListing';
+ import { COLLECTOR_BUYER_ID, planCollectorPurchase, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../economy/NpcMarketBuyer';
+ import { settleNpcMarketPurchases } from '../economy/NpcMarketSettlement';
+@@ -5338,6 +5342,54 @@ export class GameSession implements AcademyRecordPort {
+         return true;
+     }
+ 
++    /**
++     * 抓不到俘虜的戰鬥裡，「原本會抓到這個人」的勝仗走這裡（不建俘虜、不動友誼）。
++     * 已在名冊或大牢的人、本來就抓不到的人回 null；回物件代表替代獎勵已處理。
++     */
++    public async onBlockedCapture(target: GeneralConfig): Promise<{ targetId: string; tallyName: string | null } | null> {
++        if (this._roster.getAll().some((g) => g.id === target.id) || this.heldPrisonerIds().has(target.id)) return null;
++        const record = createPowRecord(
++            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as Parameters<typeof createPowRecord>[0],
++            { cha: 0, luk: 0 },
++        );
++        if (record === null) return null;
++        // 放走頓悟改在這裡提議：回大廳後問一次（只記在記憶體，以家族識別分局）
++        this._victoryEpiphanyClan = this.clanUuid;
++        const tallyName = this._grantDefeatTally(target.id);
++        if (tallyName !== null && this._autoSave && this._save) await this.save();
++        return { targetId: target.id, tallyName };
++    }
++
++    private _victoryEpiphanyClan: string | null = null;
++
++    public get victoryEpiphanyDue(): boolean {
++        return this._victoryEpiphanyClan === this.clanUuid;
++    }
++
++    /** 取走這次勝仗的頓悟提議（問過就沒了）；名冊或黃金不夠回 null。按「學」走 acceptReleaseEpiphany */
++    public takeVictoryEpiphany(gold: number): { cost: number } | null {
++        if (!this.victoryEpiphanyDue) return null;
++        this._victoryEpiphanyClan = null;
++        return this.releaseEpiphanyAvailable(gold) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
++    }
++
++    /** 首次擊敗帶天生虎符的敵將就給那張虎符（不掛在任何人身上）；虎符庫已有同張不再給 */
++    private _grantDefeatTally(generalId: string): string | null {
++        const tacticId = this.nativeTallyToTransfer(generalId);
++        const card = tacticId ? buildTallyCardCatalog().get(tacticId) : undefined;
++        if (!tacticId || !card) return null;
++        const uid = `native-tally:${tacticId}`;
++        const quality = TIGER_TALLY_SPEC_TACTICS.find((spec) => spec.tacticId === tacticId)?.quality ?? 'R';
++        this._tallyCards = {
++            ...this._tallyCards,
++            [uid]: { uid, templateId: tacticId, sourceGeneralUid: '', quality, score: 0, source: 'reward', producedSeason: this._clock.state.totalSeasonsElapsed, troopType: card.unitType, stars: 1, battleExp: 0 },
++        };
++        // 虎符庫要登記「君主持有」，否則裝備時會回找不到虎符
++        this._tallyHoldings = { holders: { ...this._tallyHoldings.holders, [uid]: null } };
++        this._syncInventoryRecords();
++        return card.unitName;
++    }
++
+     public async capturePrisoner(target: GeneralConfig, tallyId?: string): Promise<PowRecord | null> {
+         const taken = new Set([
+             ...this._roster.getAll().map((g) => g.id),
+@@ -9044,7 +9096,7 @@ export class GameSession implements AcademyRecordPort {
+      * 季報區段（PROG-2-9155，使用者裁決 69）：本季行動來自季內累計與內政紀錄，人口民心取季前後值，
+      * 武將心聲取心智離線台詞（優先強烈心情或本季剛發生事件的武將，最多 3 則）。結果由純函式組出。
+      */
+-    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[], autoDomestic?: AutoDomesticReport): SeasonReportSection[] {
++    private _buildSeasonReportSections(season: number, economyBase: CityEconomyState, hallMissionReport: HallMissionSeasonReport | undefined, idleLines: readonly string[], autoDomestic?: AutoDomesticReport, advisorIntel = 0): SeasonReportSection[] {
+         const previous = season - 1;
+         const domesticLog = this._domesticLog;
+         const task = domesticLog.lastSeason === previous ? domesticLog.lastTask : null;
+@@ -9063,6 +9115,7 @@ export class GameSession implements AcademyRecordPort {
+             domestic: task ? { taskName: TASK_LABEL[task], ...(grant ? { gainText: `${RESOURCE_LABEL[grant.resource]} +${grant.amount}` } : {}), ...(autoDomestic ? { auto: { governorName: autoDomestic.governorName, raiserName: autoDomestic.raiserName } } : {}) } : null,
+             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
+             idleLines,
++            advisorIntel,
+             workLines: seasonWorkStoryLines(this._seasonWorkers(), previous),
+             population: { before: economyBase.population, after: this._cityEconomy.population },
+             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
+@@ -9283,6 +9336,14 @@ export class GameSession implements AcademyRecordPort {
+         // 監獄產出：情報累積；資源暫定折成糧草（不超過糧草上限）
+         const prisonYield = prisonYieldOneSeason(this._prison.prisoners);
+         this._prison = { ...this._prison, intel: this._prison.intel + prisonYield.intel };
++        // 開關關掉抓俘虜時，情報改由軍師回報（舊檔大牢裡的人照舊另外產出）
++        const advisorIntel = !captureClosed(parseCaptureRules(captureRulesData)) ? 0 : advisorIntelOf(
++            this._roster.getAll()
++                .filter((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
++                .map((g) => this._percentGeneral(g.id)?.int ?? this._percentGeneral(g.id)?.stats?.int ?? 0),
++            advisorIntelData.ratio,
++        );
++        if (advisorIntel > 0) this._prison = { ...this._prison, intel: this._prison.intel + advisorIntel };
+         this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + prisonYield.resource) };
+         const governanceReport = this._buildGovernanceReport(reserveBeforeSettle, advance.previous.totalSeasonsElapsed);
+         const domesticOutcomeCues = buildDomesticSeasonCues({ food: Math.max(0, this._military.food - reserveBeforeSettle.food), cityTroops: Math.max(0, this._military.cityTroops - reserveBeforeSettle.cityTroops), gold: goldBonus });
+@@ -9382,7 +9443,7 @@ export class GameSession implements AcademyRecordPort {
+                 candidates: offer.candidates,
+             };
+         }
+-        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic);
++        const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic, advisorIntel);
+         this._seasonActivity = emptySeasonActivity();
+         this._seasonEconomyBase = { ...this._cityEconomy };
+         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+diff --git a/assets/scripts/core/systems/AdvisorIntel.ts b/assets/scripts/core/systems/AdvisorIntel.ts
+new file mode 100644
+index 0000000000..ad6ff32f38
+--- /dev/null
++++ b/assets/scripts/core/systems/AdvisorIntel.ts
+@@ -0,0 +1,7 @@
++/**
++ * AdvisorIntel — 抓俘虜關閉時的情報來源：軍師每季回報（資料 resources/data/advisor-intel.json）。
++ */
++export function advisorIntelOf(ints: readonly number[], ratio: number): number {
++    const best = ints.reduce((max, v) => (Number.isFinite(v) && v > max ? v : max), 0);
++    return Number.isFinite(ratio) && ratio > 0 ? Math.floor(best * ratio) : 0;
++}
+diff --git a/assets/scripts/core/systems/AdvisorIntel.ts.meta b/assets/scripts/core/systems/AdvisorIntel.ts.meta
+new file mode 100644
+index 0000000000..f380a0265d
+--- /dev/null
++++ b/assets/scripts/core/systems/AdvisorIntel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "5c71956e-2bed-49d5-ac6c-03beab4a72d1",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/core/systems/EncounterCaptive.ts b/assets/scripts/core/systems/EncounterCaptive.ts
+index 51d1ed0a53..fdbb060857 100644
+--- a/assets/scripts/core/systems/EncounterCaptive.ts
++++ b/assets/scripts/core/systems/EncounterCaptive.ts
+@@ -33,6 +33,11 @@ export function parseCaptureRules(raw: unknown): CaptureRules {
+     return out;
+ }
+ 
++/** 現有入口的戰鬥（大地圖戰役還沒有入口，不算）全部抓不到時為 true */
++export function captureClosed(rules: CaptureRules): boolean {
++    return !(rules.field || rules.siege || rules.defense || rules.extreme);
++}
++
+ /** 這一場算哪一種戰鬥；查不到遭遇當一般野戰 */
+ export function captureBattleKindOf(encounter: CaptiveEncounterShape | null | undefined, extreme: boolean): CaptureBattleKind {
+     if (extreme) return 'extreme';
+diff --git a/assets/scripts/core/systems/SeasonReportSections.ts b/assets/scripts/core/systems/SeasonReportSections.ts
+index 4c4bd13668..a5633e80e6 100644
+--- a/assets/scripts/core/systems/SeasonReportSections.ts
++++ b/assets/scripts/core/systems/SeasonReportSections.ts
+@@ -73,6 +73,8 @@ export interface SeasonReportInput {
+     hallMissions?: { settled: number; succeeded: number } | null;
+     /** 閒置武將季初提案的季末結算摘要，一句一則（QLIFE-04）；沒有時省略 */
+     idleLines?: readonly string[];
++    /** 軍師本季回報的情報量（抓俘虜關閉時）；0 或沒有時省略 */
++    advisorIntel?: number;
+     /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
+     workLines?: readonly string[];
+     population: { before: number; after: number };
+@@ -115,7 +117,7 @@ export function pickMindVoices(candidates: readonly MindVoiceCandidate[], max: n
+     return picked;
+ }
+ 
+-export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines' | 'translate'>): string[] {
++export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'domestic' | 'hallMissions' | 'idleLines' | 'workLines' | 'advisorIntel' | 'translate'>): string[] {
+     const { activity } = input;
+     const lines: string[] = [];
+     const battles = activity.battlesWon + activity.battlesLost;
+@@ -129,6 +131,7 @@ export function buildActionLines(input: Pick<SeasonReportInput, 'activity' | 'do
+     if (activity.recruits.length > 0) lines.push(`新武將：${activity.recruits.join('、')}`);
+     for (const rankUp of activity.rankUps) lines.push(`升級：${rankUp.name} 晉升${rankUp.title ?? generalRankTitle(rankUp.rank ?? 0, input.translate)}`);
+     for (const title of activity.officerPromotions) lines.push(`官職：晉升${title}`);
++    if (input.advisorIntel && input.advisorIntel > 0) lines.push(`軍師回報：情報 +${input.advisorIntel}`);
+     for (const line of input.idleLines ?? []) lines.push(line);
+     for (const line of input.workLines ?? []) lines.push(line);
+     return lines;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ebb19454be..d5843d6588 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -469,6 +469,7 @@ import bondingConfig from '../../../resources/data/master/bonding-config.json';
+ import { effectiveLayerChildren, isPopupCovered, planEntryAboveBase, planPopupsAboveHall } from './LobbyPopupLayer';
+ import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
+ import { LobbyScreenRetention } from './LobbyScreenRetention';
++import { settleEpiphanyOffer } from '../core/PrisonerEpiphanyAsk';
+ import { LordInteractionHost } from '../components/LordInteractionHost';
+ import { lordVisitStoreOf } from '../core/LordVisitStore';
+ import { LordLineService } from '../../core/dialogue/LordLineService';
+@@ -744,6 +745,7 @@ export class LobbyScene extends Component {
+     private _storageWire: LobbyStorageWire | null = null;
+     private _originPick: OriginPickPage | null = null;
+     private _epiphanyCard: EpiphanyCardPage | null = null;
++    private _epiphanyAsking = false;
+     /** 幕府大廳（UI-2-0149）：另開入口，與主大廳並存 */
+     private _lobbyHallHost: UIScreenPreviewHost | null = null;
+     private _lobbyHall: LobbyHallScreenBinder | null = null;
+@@ -1259,6 +1261,7 @@ export class LobbyScene extends Component {
+             this._openPrisonerPopupIfPending();
+             this._openMarriageProposalPopupIfPending();
+         }
++        this._askVictoryEpiphanyIfPending();
+         this._bindSaveRecoveryToast();
+         void this._applyGachaMentorJournal();
+         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）
+@@ -6866,6 +6869,7 @@ export class LobbyScene extends Component {
+         }
+         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
+         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
++        if (this._epiphanyAsking) ids.push('epiphany');
+         if (this._coreUx?.openDailyNode()) ids.push('daily');
+         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
+         if (!this._eventModals.isIdle()) ids.push('modals');
+@@ -7996,6 +8000,31 @@ export class LobbyScene extends Component {
+         this._refreshCityHub();
+     }
+ 
++    private _askEpiphanyCard(offer: { cost: number; gold: number }): Promise<boolean> {
++        const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
++        if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
++        this._bringNodeToFront(this._epiphanyCard.node);
++        // 小卡延遲才出現；從問的那一刻到回答完都算開著，別的窗要排隊
++        this._epiphanyAsking = true;
++        return this._epiphanyCard.ask(offer).finally(() => { this._epiphanyAsking = false; });
++    }
++
++    /** 抓俘虜關閉時的頓悟提議：走大廳的窗排隊，不疊在別的窗上 */
++    private _askVictoryEpiphanyIfPending(): void {
++        const session = services().session;
++        if (!this.node?.isValid || !session.victoryEpiphanyDue) return;
++        if (this._windows.hold('epiphany', () => this._askVictoryEpiphanyIfPending())) return;
++        const gacha = this._localGachaService;
++        const offer = session.takeVictoryEpiphany(gacha.getCurrencyAmount('gold'));
++        if (!offer) return;
++        void settleEpiphanyOffer({
++            session,
++            wallet: { gold: () => gacha.getCurrencyAmount('gold'), spendGold: (amount) => gacha.spendCurrency('gold', amount) },
++            askEpiphany: (card) => this._askEpiphanyCard(card),
++            onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
++        }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
++    }
++
+     private async _mountPrisonerPopup(): Promise<void> {
+         const gacha = this._localGachaService;
+         const prisoner = new PrisonerDisposalController({
+@@ -8007,12 +8036,7 @@ export class LobbyScene extends Component {
+             translate: (key, fallback, ...args) => battleTr(key, fallback, ...args),
+             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
+             // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
+-            askEpiphany: (offer) => {
+-                const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+-                if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
+-                this._bringNodeToFront(this._epiphanyCard.node);
+-                return this._epiphanyCard.ask(offer);
+-            },
++            askEpiphany: (offer) => this._askEpiphanyCard(offer),
+         });
+         this._prisoner = prisoner;
+ 
+diff --git a/i18n-requests/capture-tally-1226.json b/i18n-requests/capture-tally-1226.json
+new file mode 100644
+index 0000000000..aa338c2fd9
+--- /dev/null
++++ b/i18n-requests/capture-tally-1226.json
+@@ -0,0 +1,6 @@
++{
++  "task": "capture-tally-1226",
++  "requests": [
++    { "key": "battle.log.defeat_tally", "zhTW": "擊敗敵將，繳得虎符「{0}」", "screen": "battle-log", "maxWidth": 24, "note": "抓俘虜關閉時，首次擊敗敵將得到其天生虎符；{0}＝虎符名" }
++  ]
++}
+diff --git a/tests/AdvisorIntel.test.ts b/tests/AdvisorIntel.test.ts
+new file mode 100644
+index 0000000000..86873e0a42
+--- /dev/null
++++ b/tests/AdvisorIntel.test.ts
+@@ -0,0 +1,39 @@
++/**
++ * 軍師每季回報情報：抓俘虜關閉時的來源；開著時不給（不會兩邊都拿）。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { advisorIntelOf } from '../assets/scripts/core/systems/AdvisorIntel';
++import { buildSeasonReportSections, emptySeasonActivity, sectionText } from '../assets/scripts/core/systems/SeasonReportSections';
++import { captureClosed, parseCaptureRules } from '../assets/scripts/core/systems/EncounterCaptive';
++import data from '../assets/resources/data/advisor-intel.json';
++
++export function createAdvisorIntelSuite(): TestSuite {
++    const suite = new TestSuite('AdvisorIntel (軍師回報情報)');
++
++    suite.test('取名冊最高智力乘係數、無人為 0', () => {
++        assert.equals(16, advisorIntelOf([50, 80, 61], data.ratio));
++        assert.equals(20, advisorIntelOf([100], data.ratio));
++        assert.equals(0, advisorIntelOf([], data.ratio));
++    });
++
++    suite.test('季報多一行；0 時沒有', () => {
++        const base = { activity: emptySeasonActivity(), population: { before: 1, after: 1 }, morale: { before: 1, after: 1 } };
++        assert.isTrue(sectionText(buildSeasonReportSections({ ...base, advisorIntel: 16 }), 'actions').includes('軍師回報：情報 +16'));
++        assert.equals('', sectionText(buildSeasonReportSections({ ...base, advisorIntel: 0 }), 'actions'));
++    });
++
++    suite.test('任一現有戰鬥開回抓俘虜就停給', () => {
++        assert.isTrue(captureClosed(parseCaptureRules(null)));
++        for (const kind of ['field', 'siege', 'defense', 'extreme']) {
++            assert.isFalse(captureClosed(parseCaptureRules({ enemyGeneralCapture: { [kind]: true } })));
++        }
++    });
++
++    suite.test('接線：只在開關關閉時給', () => {
++        const session = fs.readFileSync('assets/scripts/core/managers/GameSession.ts', 'utf8');
++        assert.isTrue(session.includes('const advisorIntel = !captureClosed(parseCaptureRules(captureRulesData)) ? 0 : advisorIntelOf('));
++    });
++
++    return suite;
++}
+diff --git a/tests/BlockedCapture.test.ts b/tests/BlockedCapture.test.ts
+new file mode 100644
+index 0000000000..016d74e3dc
+--- /dev/null
++++ b/tests/BlockedCapture.test.ts
+@@ -0,0 +1,54 @@
++/**
++ * 抓不到俘虜的戰鬥：不建俘虜，改給虎符與一次頓悟提議。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const foe = { id: 'foe-1', name: '敵將', cha: 50, luk: 50, int: 60, pol: 40 } as unknown as GeneralConfig;
++
++export function createBlockedCaptureSuite(): TestSuite {
++    const suite = new TestSuite('BlockedCapture (抓不到時的替代獎勵)');
++
++    suite.test('擋下時：沒抓過的人回報、不進大牢；大牢裡的人不回報', async () => {
++        const session = new GameSession();
++        assert.equals('foe-1', (await session.onBlockedCapture(foe))?.targetId);
++        assert.equals(0, session.prison.pending.length);
++        await session.capturePrisoner(foe);
++        assert.equals(null, await session.onBlockedCapture(foe));
++    });
++
++    suite.test('首次擊敗帶天生虎符的敵將給一張；再打不重給；開關開著時不走這條', async () => {
++        const session = new GameSession();
++        const zhao = { ...foe, id: 'zhao-yun', name: '趙雲' } as GeneralConfig;
++        assert.isTrue(!!(await session.onBlockedCapture(zhao))?.tallyName);
++        assert.equals(null, (await session.onBlockedCapture(zhao))?.tallyName);
++        const cards = (session as unknown as { _tallyCards: Record<string, { templateId: string }> })._tallyCards;
++        assert.equals(1, Object.values(cards).filter((c) => c.templateId === 'tiger-tally-long-dan').length);
++        session.enrollGenerals([{ id: 'liege-1', name: '主公', int: 50 } as unknown as GeneralConfig]);
++        assert.isTrue((await session.equipTally('native-tally:tiger-tally-long-dan', 'liege-1'))?.ok === true);
++    });
++
++    suite.test('擋下勝仗後提議一次頓悟；取走就沒了；名冊不夠不提議', async () => {
++        const session = new GameSession();
++        assert.isFalse(session.victoryEpiphanyDue);
++        await session.onBlockedCapture(foe);
++        assert.isTrue(session.victoryEpiphanyDue);
++        assert.equals(null, session.takeVictoryEpiphany(9999));
++        assert.isFalse(session.victoryEpiphanyDue);
++    });
++
++    suite.test('頓悟走大廳窗排隊，卡片開著時別的窗要等', () => {
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.isTrue(lobby.includes("this._windows.hold('epiphany'"));
++        assert.isTrue(lobby.includes("ids.push('epiphany')"));
++    });
++
++    suite.test('戰場接線：開關擋下時走替代路徑，且不進大牢', () => {
++        const bridge = fs.readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
++        assert.isTrue(bridge.includes('this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));\n          return null;'));
++    });
++
++    return suite;
++}
+diff --git a/tests/PrisonerOfWar.test.ts b/tests/PrisonerOfWar.test.ts
+index 87ba41eb83..852278887f 100644
+--- a/tests/PrisonerOfWar.test.ts
++++ b/tests/PrisonerOfWar.test.ts
+@@ -3,6 +3,7 @@
+  *
+  * Unity 對照：EditMode Test，驗證戰後 DialogChoice 的結算結果與 SaveData 寫回。
+  */
++import { advisorIntelOf } from '../assets/scripts/core/systems/AdvisorIntel';
+ import { TestSuite, assert } from './TestRunner';
+ import {
+     createPowRecord,
+@@ -148,7 +149,9 @@ export function createPrisonerOfWarSuite(): TestSuite {
+         assert.equals('chen-gong', restored.prison.prisoners.map((p) => p.targetUid).join(','));
+         assert.equals(100, restored.prison.fame);
+         await restored.advanceSeason();
+-        assert.equals(9, restored.prison.intel, '陳宮 INT 90 → 每季情報 9');
++        // 抓俘虜關閉期間另外加軍師回報（舊檔俘虜的產出照舊）
++        const advisor = advisorIntelOf(restored.roster.map((g) => g.int ?? g.stats?.int ?? 0), 0.2);
++        assert.equals(9 + advisor, restored.prison.intel, '陳宮 INT 90 → 每季情報 9，再加軍師回報');
+     });
+ 
+     suite.test('女俘虜帶 CAPTIVE 來源：SSR 封頂 SR、R 保留 R；男俘虜與試用傭兵不帶來源', () => {
