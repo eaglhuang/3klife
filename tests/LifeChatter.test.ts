@@ -113,7 +113,7 @@ export function createLifeChatterSuite(): TestSuite {
         const file = path.join(__dirname, '..', 'assets', 'resources', 'data', 'pair-dialogues', 'zh-TW.json');
         const data = unwrapPairFile(JSON.parse(fs.readFileSync(file, 'utf8'))) as Record<string, unknown>;
         assert.isTrue(!!data['cao-cao__cao-pi'], '取到內層');
-        const svc = new PairDialogueService({ loader: { load: async () => data, release: () => undefined }, locale: () => 'zh-TW', random: () => 0 });
+        const svc = new PairDialogueService({ isAdult: () => true, loader: { load: async () => data, release: () => undefined }, locale: () => 'zh-TW', random: () => 0 });
         const people = [{ actorId: 'pi', realId: 'cao-pi' }, { actorId: 'cao', realId: 'cao-cao' }, { actorId: 'x', realId: 'nobody' }];
         return svc.ensure().then(() => {
             const got = pickPairLines(people, svc, () => 0, null)!;

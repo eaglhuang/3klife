@@ -23,6 +23,7 @@
  */
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import { offlinePersonalityOf, type OfflineBehaviorGeneral } from './OfflinePersonalityBehavior';
+import { isAdultAge } from './AdultGate';
 
 export type SeasonPersonalityEventId = 'FEAST_REQUEST' | 'LEVEE_REPAIR' | 'DRILL_TRAINING' | 'ORPHAN_RELIEF'
     | 'NEW_S01' | 'NEW_S02' | 'NEW_S03' | 'NEW_S04' | 'NEW_S05' | 'NEW_S06'
@@ -269,6 +270,9 @@ function pickCandidateIndex(ids: readonly string[], random: () => number, weight
 }
 
 /** 同一性格可用的事件：季節閘門須符合、本季未被其他武將抽走 */
+/** 內容有酒的季節事件：只給滿 18 */
+export const DRINKING_EVENTS: readonly SeasonPersonalityEventId[] = ['FEAST_REQUEST', 'NEW_S01'];
+
 function eligibleDefs(archetype: SeasonEventArchetype, seasonOfYear: SeasonEventSeason, taken: readonly SeasonPersonalityEventId[]): SeasonPersonalityEventDef[] {
     return SEASON_PERSONALITY_EVENTS.filter((d) => d.archetype === archetype && (!d.season || d.season === seasonOfYear) && !taken.includes(d.id));
 }
@@ -295,7 +299,7 @@ export function rollSeasonPersonalityEvents(
     const pickedIds: SeasonPersonalityEventId[] = [];
     while (pending.length < wanted) {
         const options = candidates
-            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, pickedIds) }))
+            .map((general) => ({ general, defs: eligibleDefs(seasonEventArchetypeOf(general) as SeasonEventArchetype, seasonOfYear, pickedIds).filter((d) => isAdultAge(general.age) || !DRINKING_EVENTS.includes(d.id)) }))
             .filter((option) => option.defs.length > 0);
         if (options.length === 0) break;
         const chosen = options[pickCandidateIndex(options.map((option) => option.general.id), random, experienceWeights)];

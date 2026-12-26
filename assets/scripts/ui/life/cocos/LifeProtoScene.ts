@@ -11,6 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { isAdultId } from '../../../core/systems/AdultGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -1500,7 +1501,7 @@ export class LifeProtoScene extends Component {
                 } else if (spots[a.id] && !this.streetBandOn) {
                     setWalkTarget(a.walker, p.x, p.y); // 有人來去後重新散開，免得疊在一起
                 }
-                const act = activityOf(this.cfg, sid, slot);
+                const act = activityOf(this.cfg, sid, slot, this.adultActor(a.id));
                 if (a.arrived) this.setActivity(a, act);
                 else this.setActivity(a, null);
                 syncCommandMarker(a.view.root, venueCommands.venueOf(a.id) !== null, this.layout.headH, this.bodyH(a) * 0.9);
@@ -1542,6 +1543,18 @@ export class LifeProtoScene extends Component {
         }
     }
 
+    /** 每幀會問，記起來；年齡只在換季時變，大街換季會重開 */
+    private readonly adultCache = new Map<string, boolean>();
+
+    private adultActor(lifeId: string): boolean {
+        let adult = this.adultCache.get(lifeId);
+        if (adult === undefined) {
+            adult = isAdultId(this.realIdOfActor(lifeId));
+            this.adultCache.set(lifeId, adult);
+        }
+        return adult;
+    }
+
     /** 作息範本要看的現況；讀不到的項目留空（不觸發改道） */
     private routineFactsOf(lifeId: string): RoutineFacts {
         const realId = this.realIdOfActor(lifeId);
@@ -1552,6 +1565,7 @@ export class LifeProtoScene extends Component {
         };
         try {
             const session = services().session;
+            facts.age = session.actualAgeOf(realId) ?? facts.age; // 少年版、子女用名冊年齡，不是成年模板
             facts.rain = mapWeatherRains(this.weatherState(), new Date(), typeof location === 'undefined' ? null : location.search);
             facts.lowMood = facts.lowMood || session.mindMoodOf(realId) === 'LOW';
             const season = this.absSeason();
@@ -1993,7 +2007,7 @@ export class LifeProtoScene extends Component {
         const counts = countByScene(scenes);
         for (const sid of Object.keys(counts)) {
             if (counts[sid] < 2 || this.pairIds.length >= this.maxPairs) continue;
-            if (activityOf(this.cfg, sid, slot) !== this.cfg.defaultActivity) continue;
+            if (activityOf(this.cfg, sid, slot, true) !== this.cfg.defaultActivity) continue; // 這裡只問場景有沒有事做
             const group = this.actors.filter((a) => a.arrived && a.view.root.active && a.sceneId === sid);
             const id = this.symbols.system.addPair(this.cfg.pairKind, 0, 0, this.layout.headH);
             this.pairIds.push({ id, a: group[0], b: group[1] });
@@ -2014,7 +2028,7 @@ export class LifeProtoScene extends Component {
             faction: this.lifeData.roster.generals.find((g) => g.id === a.id)?.faction
                 ?? this.opts.roster?.lifeRoster.find((g) => g.id === a.id)?.faction ?? '',
             sceneId: this.venueChoiceOf(a.id, snap) ?? a.sceneId,
-            activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq))),
+            activityId: symbolOf(activityOf(this.cfg, a.sceneId, slotOfSeq(this.slotSeq), this.adultActor(a.id))),
             nextSceneId: this.scheduleProvider.sceneOf(next, a.id),
         })), this.opts.find);
         if (withItinerary) {
@@ -2694,7 +2708,7 @@ export class LifeProtoScene extends Component {
                 id: a.id, realId: this.realIdOfActor(a.id), name: this.nameOf(a.id),
                 female: this.candidateOf(a.id)?.gender === 'f',
                 sceneId, place: nameKey ? this.t(nameKey) : '',
-                activity: activityOf(this.cfg, sceneId, slot), avatar: hp.path,
+                activity: activityOf(this.cfg, sceneId, slot, this.adultActor(a.id)), avatar: hp.path,
                 mood: this.greetMoodFor(this.realIdOfActor(a.id)),
             };
         });
@@ -3033,6 +3047,7 @@ export class LifeProtoScene extends Component {
     /** 提親頁：送出後照結緣公式擲一次；答應就接喜酒頁，沒答應扣交情 */
     private openProposal(a: Actor, realId: string): void {
         const session = services().session;
+        if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
         const name = this.nameOf(a.id);
         const file = realId.replace(/-/g, '_');
         this.closeTalk();
@@ -4477,7 +4492,7 @@ export class LifeProtoScene extends Component {
             const art = a.figure ?? (own && !own.borrowed ? own.path : null);
             if (!art) continue;
             entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId) });
-            people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow), working: this.workedHere.has(a.id) });
+            people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow, this.adultActor(a.id)), working: this.workedHere.has(a.id) });
         }
         const duoLines = (duoLinesJson as unknown as { lines: DuoLine[] }).lines;
         const plan = planShopScene(this.practiceSceneId, people, duoLines, (k) => LIFE_SHOP_SCENE_ZH[k] ?? k);
@@ -5971,7 +5986,7 @@ export class LifeProtoScene extends Component {
                 continue;
             }
             const cell = L.cells[a.cellIndex];
-            const stationary = isStationary(activityOf(cfg, a.sceneId, slot)) && a.arrived;
+            const stationary = isStationary(activityOf(cfg, a.sceneId, slot, true)) && a.arrived;
             const before = a.walker.phase;
             const directed = motion.directed[a.id] === true; // 目標由 LifeStreetMotion 派，不自己閒晃
             stepWalker(a.walker, dt, {
@@ -5987,7 +6002,7 @@ export class LifeProtoScene extends Component {
             if (!a.arrived && before === 'walk' && a.walker.phase === 'idle') {
                 a.arrived = true;
                 arrivedAny = true;
-                this.setActivity(a, activityOf(cfg, a.sceneId, slot));
+                this.setActivity(a, activityOf(cfg, a.sceneId, slot, this.adultActor(a.id)));
             }
             const wantClip = a.walker.phase === 'walk' ? (a.arrived ? 'walk' : 'run') : (this.gestures[a.id]?.clip ?? (stationary ? 'sit' : 'idle'));
             if (wantClip !== a.clip) {

@@ -23,12 +23,12 @@ export function createLifeLayers34Suite(): TestSuite {
         assert.equals(pickLifeLine(RULES, {}, only, null)?.text, '好');
     });
     suite.test('店內閒著的人各做不同事，行程動作保留，下棋成對', () => {
-        const d = assignVenueDoings('mkt_teahouse', ['a', 'b', 'c', 'd'], { a: 'chat' });
+        const d = assignVenueDoings('mkt_teahouse', ['a', 'b', 'c', 'd'], { a: 'chat' }, () => true);
         assert.equals(d.a, 'chat');
         assert.equals(d.b, 'chess');
         assert.equals(d.c, 'chess');
         assert.equals(d.d, 'eat');
-        const solo = assignVenueDoings('mkt_teahouse', ['a', 'b'], { a: 'chat' });
+        const solo = assignVenueDoings('mkt_teahouse', ['a', 'b'], { a: 'chat' }, () => true);
         assert.equals(solo.b, 'eat');
         for (const k of Object.keys(d)) assert.isTrue(!!venueDoingIcon('mkt_teahouse', d[k]));
     });

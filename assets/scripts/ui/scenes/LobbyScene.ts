@@ -4643,6 +4643,7 @@ export class LobbyScene extends Component {
             },
             affinity: (a, b) => session().pairAffinity(a, b),
             sworn: () => session().swornState(),
+            isAdult: (id) => session().isAdultGeneral(id),
             config: () => session().oathConfig,
             itemCount: (itemId) => session().itemCount(itemId),
             formPact: (ids) => session().formSwornPact(ids),
@@ -4894,6 +4895,7 @@ export class LobbyScene extends Component {
         }
         const clock = session.gameTime;
         const roll = Math.floor(Math.random() * 100);
+        if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
         let text: string;

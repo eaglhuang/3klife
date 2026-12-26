@@ -19,6 +19,7 @@ function rig(affinity = 0, sworn = false) {
             state.cuts.push(victim);
             return { ok: true, lockedAffinity: -100 } as never;
         },
+        isAdult: () => true,
         banquet: async (wine, _host, guest) => {
             state.drinks.push(`${wine}:${guest}`);
             return { ok: true, wineId: wine, itemId: 'x', affinityGain: 1, affinityAfter: state.affinity + 1 };
