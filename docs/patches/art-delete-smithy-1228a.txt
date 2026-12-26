@@ -1,0 +1,3 @@
+assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png
+assets/resources/life/mkt/blacksmith/mkt_smithy_sample_0001.png.meta
+assets/resources/life/mkt/blacksmith.meta
