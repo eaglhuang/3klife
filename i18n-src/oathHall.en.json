@@ -1,5 +1,10 @@
 {
   "oathHall.noteBanquetFull": "Affinity full. Save this wine.",
   "oathHall.noteBanquetConfirm": "Tap again to share {1} with {0}",
-  "oathHall.noteSeverConfirm": "No going back. Tap again to sever {0}"
+  "oathHall.noteSeverConfirm": "No going back. Tap again to sever {0}",
+  "oath.noteUseWine": "Low points. Use wine.",
+  "oath.noteNoWine": "Not enough wine",
+  "oath.bondButtonWine": "Wine Oath ({0})",
+  "oath.confirmWine": "Use {0}× {1} to recruit {2} for good?",
+  "oath.condWine": "Wine replaces points ({1}× {0})"
 }

@@ -834,6 +834,17 @@
     "sortie.deck.troop.archer",
     "sortie.deck.troop.navy",
     "ui.academy.ux.deck_filter_mentor",
-    "ui.academy.deck.kind.mentor"
+    "ui.academy.deck.kind.mentor",
+    "ui.academy.trait.TRT_YINGSHUI_QINGLIU.name",
+    "ui.academy.trait.valor.name",
+    "ui.academy.trait.righteousness.name",
+    "trait.name.TRT_YINGSHUI_QINGLIU",
+    "tactic.name.TAC_SHISHENG_SHIBAI",
+    "tactic.name.TAC_JIUPIN_GUANREN",
+    "tactic.name.TAC_LIANHUAN_SHENHUO",
+    "tactic.name.TAC_SHENJI_LIANNU",
+    "tactic.name.TAC_JIUPIN_ZHONGZHENG",
+    "tactic.name.TAC_TUQI_POZHEN",
+    "tactic.name.tactic_morale_rally"
   ]
 }

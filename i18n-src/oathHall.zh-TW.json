@@ -1,5 +1,10 @@
 {
   "oathHall.noteBanquetFull": "好感已滿，這瓶酒先留著",
   "oathHall.noteBanquetConfirm": "再按一次，與 {0} 共飲{1}",
-  "oathHall.noteSeverConfirm": "斷了就無法挽回，再按一次與 {0} 割袍"
+  "oathHall.noteSeverConfirm": "斷了就無法挽回，再按一次與 {0} 割袍",
+  "oath.confirmWine": "要用掉 {0} 瓶{1}，將 {2} 納為永久武將？",
+  "oath.noteUseWine": "結義點數不足，可改用名酒結義",
+  "oath.noteNoWine": "名酒不足，無法結義",
+  "oath.bondButtonWine": "名酒結義（{0} 瓶）",
+  "oath.condWine": "結義點數以名酒代替（{0} {1} 瓶）"
 }
