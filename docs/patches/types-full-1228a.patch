@@ -1,0 +1,94 @@
+From a9eb5fc4c19466d87127f6f0cdae2a54e56e8e3c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:33:08 +0000
+Subject: [PATCH] =?UTF-8?q?fix(types):=20=E5=AE=8C=E6=95=B4=E5=9E=8B?=
+ =?UTF-8?q?=E5=88=A5=E6=AA=A2=E6=9F=A5=E4=BA=94=E8=99=95=E9=8C=AF=EF=BC=8C?=
+ =?UTF-8?q?=E5=90=AB=E6=8F=9B=E5=AD=A3=E5=88=86=E7=B4=9A=E4=BA=8B=E4=BB=B6?=
+ =?UTF-8?q?=E6=9C=AA=E6=BF=BE=E6=8E=89=E6=A8=A1=E6=93=AC=E6=94=BB=E5=9F=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/world/CityStartOwners.ts    | 6 ++++--
+ assets/scripts/shared/BattleEntryParams.ts      | 3 +++
+ assets/scripts/ui/core/LobbyHallScreenBinder.ts | 5 +++--
+ assets/scripts/ui/scenes/LobbyScene.ts          | 2 +-
+ tests/WorldTableS0.test.ts                      | 1 +
+ 5 files changed, 12 insertions(+), 5 deletions(-)
+
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index fb96f97cd..019698cc3 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -78,6 +78,8 @@ export function publishedWorldTable(): WorldTableView | null {
+ }
+ 
+ /** 開關開著時，推演出來的「攻下／倒戈」和開局表對不上，不顯示；關著時原樣交回同一個陣列 */
+-export function withoutSimulatedCaptures<T extends { kind: string }>(events: T[]): T[] {
+-    return worldTableOn() ? events.filter((e) => e.kind !== 'city_captured' && e.kind !== 'defection') : events;
++export function withoutSimulatedCaptures<T extends { kind: string } | { event: { kind: string } }>(events: T[]): T[] {
++    // 換季分級後的事件種類在 event.kind，原始事件在 kind
++    const kindOf = (e: T): string => { const x = e as { kind?: string; event?: { kind: string } }; return x.event?.kind ?? x.kind ?? ''; };
++    return worldTableOn() ? events.filter((e) => kindOf(e) !== 'city_captured' && kindOf(e) !== 'defection') : events;
+ }
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index 682c0653b..98082f466 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -91,6 +91,9 @@ export interface IBattleEntryParams {
+   /** 入口來源：lobby = 大廳正式入口, preview = QA 工具 / preview target 5, replay = 再來一場, qa = 網頁 ?qaBattle=1 直進戰場（PROG-2-9127） */
+   entrySource: 'lobby' | 'preview' | 'replay' | 'qa';
+ 
++  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 沒影響 */
++  defenderSiegeTurns?: number;
++
+   /** 遭遇戰 ID（對應 encounters.json） */
+   encounterId: string;
+ 
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 94de231bc..d29f09f53 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -451,8 +451,9 @@ export class LobbyHallScreenBinder {
+ 
+     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
+     /** Top bar value label of a resource; reward numbers fly to it */
+-    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
+-        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
++    resourceNode(res: string): Node | null {
++        const name = ({ gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' } as Partial<Record<string, string>>)[res];
++        if (!name) return null; // 頂欄沒有的資源（士氣、盲盒、知識）不飛
+         const node = this._findDescendantByName(this._screenRoot, name);
+         return node?.activeInHierarchy ? node : null;
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 437fb779a..e30abc9ea 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2870,7 +2870,7 @@ export class LobbyScene extends Component {
+     /** 沒結業過任何人（舊存檔沒有 lastAcademyGraduate，改看名冊上的結業評等） */
+     private _neverGraduated(): boolean {
+         const { session } = services();
+-        return !session.lastAcademyGraduate && !session.roster.some((g) => !!g.graduationRating);
++        return !session.lastAcademyGraduate && !session.roster.some((g) => !!(g as { graduationRating?: string }).graduationRating);
+     }
+ 
+     private _openAcademyFlow(): void {
+diff --git a/tests/WorldTableS0.test.ts b/tests/WorldTableS0.test.ts
+index 3397f883e..988221bf0 100644
+--- a/tests/WorldTableS0.test.ts
++++ b/tests/WorldTableS0.test.ts
+@@ -154,6 +154,7 @@ export function createWorldTableS0Suite(): TestSuite {
+                 const rows = lordsBoardView({ ...lords(), cityCounts: view.cityCount }, (k) => k).rows;
+                 assert.equals(view.cityCount.lvbu, rows.find((r) => r.cities === 6 && !r.me)?.cities);
+                 assert.equals(2, rows.find((r) => r.me)?.cities);
++                assert.equals('alliance', withoutSimulatedCaptures([{ event: { kind: 'city_captured' } }, { event: { kind: 'alliance' } }, { event: { kind: 'defection' } }]).map((e) => e.event.kind).join());
+                 assert.equals('alliance', withoutSimulatedCaptures([{ kind: 'city_captured' }, { kind: 'alliance' }, { kind: 'defection' }]).map((e) => e.kind).join());
+             } finally {
+                 publishWorldTable(null);
+-- 
+2.43.0
+
