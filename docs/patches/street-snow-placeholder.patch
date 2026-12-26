@@ -1,0 +1,58 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 60c97c4321..506b13cfa3 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -732,7 +732,6 @@ export class LifeProtoScene extends Component {
+     private readonly buildBoxes: Node[] = [];
+     private readonly roofBoxes: Node[] = [];
+     private readonly glowBoxes: Node[] = [];
+-    private readonly snowBoxes: Node[] = [];
+     private readonly nameLabels: Label[] = [];
+     private signs: BuildingSignsPanel | null = null;
+     private readonly nameBgs: Node[] = [];
+@@ -1105,7 +1104,6 @@ export class LifeProtoScene extends Component {
+             this.tint.add(roof, roofColor);
+             roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
+             this.roofBoxes.push(roof);
+-            this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
+             if (GLOW_DOTS) this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
+         }
+         // 建築名稱標籤放在所有建築與屋頂之後的獨立層，鄰棟色塊不會蓋住字；位置在 relayout 依版面算
+@@ -4585,7 +4583,6 @@ export class LifeProtoScene extends Component {
+             this.nameLabels[i].node.setPosition(tag.x, tag.y, 0);
+             const roofH = b.h * 0.22;
+             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
+-            placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
+             const g = Math.min(b.w, b.h) * 0.28;
+             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
+         });
+diff --git a/tests/LifeStreetSnow.test.ts b/tests/LifeStreetSnow.test.ts
+new file mode 100644
+index 0000000000..8db3702261
+--- /dev/null
++++ b/tests/LifeStreetSnow.test.ts
+@@ -0,0 +1,24 @@
++// 冬季大街不畫屋頂白色佔位塊（1226：畫面上是一條條白橫槓）；飄雪與色調照舊。
++import { TestSuite, assert } from './TestRunner';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++export function createLifeStreetSnowSuite(): TestSuite {
++    const suite = new TestSuite('LifeStreetSnow (冬季大街不產生佔位塊)');
++    const root = path.join(__dirname, '..');
++
++    suite.test('雪層不塞任何色塊（原始碼守衛）；雪層本身與冬季疊層、飄雪、色調仍在', () => {
++        const src = fs.readFileSync(path.join(root, 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        assert.isFalse(/snowBoxes/.test(src));
++        assert.isFalse(/makeBox\(\s*this\.snowLayer/.test(src), '冬季不可再產生佔位塊');
++        assert.isTrue(src.includes('overlay_winter_snow: this.snowLayer'), '之後有雪景圖仍掛得上');
++        const table = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/data/life-lighting.json'), 'utf8'));
++        const winter = JSON.stringify(table);
++        assert.isTrue(winter.includes('particles_winter') && winter.includes('overlay_winter_snow'));
++    });
++
++    return suite;
++}
