@@ -1,0 +1,215 @@
+From 8e6318d24dd24fec938ba12601e4a0533924a9dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:47:22 +0000
+Subject: [PATCH] =?UTF-8?q?fix(first-year):=20=E9=A6=96=E6=88=B0=E6=94=B9?=
+ =?UTF-8?q?=E6=8E=92=E9=BB=83=E5=B7=BE=E9=97=9C=EF=BC=8C=E5=85=AD=E5=B0=91?=
+ =?UTF-8?q?=E5=B9=B4=E6=89=93=E4=B8=8D=E4=BA=86=E7=9A=84=E9=97=9C=E4=B8=8D?=
+ =?UTF-8?q?=E9=96=8B=E6=89=93?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 新流程存檔原本第一戰是 encounter-001，六少年不能出戰時戰場退回 generals.json 的成年趙雲
+- 出戰特許改跟著實際開打的關卡（BOSS 不再沿用大廳停著的黃巾關）
+- 開關關或舊存檔行為不變
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts |  5 ++
+ assets/scripts/ui/scenes/LobbyScene.ts      | 23 ++++++-
+ i18n-requests/PROG-first-year-6a-1228b.json |  7 ++
+ tests/FirstYearSixYouths.test.ts            | 71 +++++++++++++++++++++
+ 4 files changed, 105 insertions(+), 1 deletion(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 78cba3e1a..fab6d6700 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10873,6 +10873,11 @@ export class GameSession implements AcademyRecordPort {
+         this._storyStage = stage ?? null;
+     }
+ 
++    /** 新流程存檔：帶隊者過不了出戰資格就不能開打（否則戰場退回 data/generals 的成年版）。其他存檔一律 false */
++    public isReworkSortieBarred(leadId: string): boolean {
++        return this.isReworkSave() && !this.checkSortieDeployable(leadId).eligible;
++    }
++
+     /** 劇情關只有武力型少年能帶隊 */
+     public isNonMartialStoryLead(generalId: string): boolean {
+         return this._storyExemptIds().includes(generalId) && !firstYearFlowConfig().martialLeadIds.includes(generalId);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1ab98f5d7..872408d36 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4643,6 +4643,8 @@ export class LobbyScene extends Component {
+             this._refreshExtremeTask();
+             return;
+         }
++        // 先擋再計次
++        if (this._blockReworkSortie(encounter)) return;
+         const started = await session.startExtremeTask(Date.now());
+         if (!started.ok) {
+             this._extremeTaskMessage = '本週次數已用完，也沒有極限挑戰令';
+@@ -12473,6 +12475,7 @@ export class LobbyScene extends Component {
+         }
+         const quick = this._quickOffer;
+         this._quickOffer = null;
++        if (this._blockReworkSortie(this._currentEncounter())) return;
+         await this._ensureWeatherSeasonTable();
+         if (!(await this._askScoutBeforeSortie(quick))) return;
+         const popup = this._quickSortiePopup;
+@@ -12490,6 +12493,20 @@ export class LobbyScene extends Component {
+         services().scene.switchScene(SceneName.Battle, params);
+     }
+ 
++    /** 第一年新流程：這一關沒有人能出戰就不開打，提示原因並回 true；其他存檔一律 false */
++    private _blockReworkSortie(encounter: EncounterConfig | undefined): boolean {
++        const session = services().session;
++        session.setStoryStage(encounter);
++        if (!session.isReworkSave()) return false;
++        const leadId = session.resolveLeadGeneralId(encounter?.playerGeneralId ?? '');
++        if (!session.isReworkSortieBarred(leadId)) return false;
++        const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
++            ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
++            : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
++        services().event.emit('SHOW_TOAST', { message, duration: 3 });
++        return true;
++    }
++
+     /**
+      * 大廳目前的開戰關卡（連環破，PROG-2-0215）：取主鏈上第一個已解鎖且未通關的關卡；
+      * 全部通關或沒有可用關卡時回到清單第一關。獨立關卡（沒有 chainId）永遠視為已解鎖。
+@@ -12505,7 +12522,9 @@ export class LobbyScene extends Component {
+         const pending = this._encounters.find((e) => !cleared.has(e.id)
+             && isStageUnlocked(e.id, this._encounters, cleared)
+             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
+-        const current = pending ?? this._encounters[0];
++        // 第一年新流程：首戰是劇情關（只有新流程存檔的清單裡有），打贏前先打它
++        const story = this._encounters.find((e) => e.firstYearStory && !cleared.has(e.id));
++        const current = story ?? pending ?? this._encounters[0];
+         services().session.setStoryStage(current);
+         return current;
+     }
+@@ -12574,6 +12593,8 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _buildBattleEntryParams(battleTactic?: BattleTactic, encounter: EncounterConfig | undefined = this._currentEncounter()): IBattleEntryParams {
++        // 出戰特許跟著實際開打的這一關走（BOSS、守城帶入自己的關，不沿用大廳目前關卡）
++        services().session.setStoryStage(encounter);
+         if (!encounter) {
+             return {
+                 ...DEFAULT_BATTLE_ENTRY_PARAMS,
+diff --git a/i18n-requests/PROG-first-year-6a-1228b.json b/i18n-requests/PROG-first-year-6a-1228b.json
+index ebd7cea32..6aafbf027 100644
+--- a/i18n-requests/PROG-first-year-6a-1228b.json
++++ b/i18n-requests/PROG-first-year-6a-1228b.json
+@@ -7,6 +7,13 @@
+       "screen": "黃巾劇情戰的編制與選主將畫面",
+       "maxWidth": 360,
+       "note": "四語草稿供翻譯組參考。en: Only a warrior youth can lead this battle／ja: この戦いは武勇に長けた少年だけが率いられます／zh-CN: 这一战只能由武力型少年带队"
++    },
++    {
++      "key": "sortie.firstYear.noOne",
++      "zhTW": "目前沒有人能出戰",
++      "screen": "大廳按出戰時的提示（第一年新流程）",
++      "maxWidth": 360,
++      "note": "四語草稿供翻譯組參考。en: No one can march right now／ja: 今は出陣できる者がいません／zh-CN: 目前没有人能出战"
+     }
+   ]
+ }
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index e242e1082..3a5e78f19 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -1,3 +1,4 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
+ /**
+  * FirstYearSixYouths.test.ts — 第一年改造工項 1＋2（開關、六少年開局）
+  * 鎖住：開關開＝只有六少年、趙雲帶隊、不登記義子、存讀檔後仍成立且不靠新存檔欄位；開關關＝原本的開局。
+@@ -18,6 +19,7 @@ import { STARTER_GENERAL_IDS } from '../assets/scripts/core/services/StarterRost
+ import { fixture } from './LobbyOpeningPanels.test';
+ import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+ import { LeadSelectController } from '../assets/scripts/ui/core/LeadSelectController';
++import { parseStageSeasonSchedule } from '../assets/scripts/core/systems/StageSeasonSchedule';
+ import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview, visibleStages } from '../assets/scripts/core/systems/FirstYearFlow';
+ 
+ const readJson = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
+@@ -357,5 +359,74 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+         assert.equals(3, lobby.split('_lobbyEncounters').length - 1, '原始清單只給宣告、指派與過濾用');
+     });
+ 
++    /** 用真的大廳方法跑出征流程；services 的 session／scene／event 暫時換掉 */
++    const withLobby = async (session: GameSession, run: (scene: any, launched: string[], toasts: string[]) => Promise<void>): Promise<void> => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++        const real = services() as any;
++        const launched: string[] = [];
++        const toasts: string[] = [];
++        const fakes: Record<string, unknown> = {
++            session,
++            scene: { switchScene: (_name: string, params: { encounterId: string }) => { launched.push(params.encounterId); } },
++            event: { emit: (name: string, data: { message: string }) => { if (name === 'SHOW_TOAST') toasts.push(data.message); } },
++        };
++        const before = new Map(Object.keys(fakes).map((k) => [k, Object.getOwnPropertyDescriptor(real, k)]));
++        for (const [key, value] of Object.entries(fakes)) Object.defineProperty(real, key, { configurable: true, value });
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, {
++            _lobbyEncounters: encounterData().filter((e) => !e.extreme && e.battleKind !== 'defense'),
++            _yearEndPrep: null, _quickOffer: null, _quickSortiePopup: null, _sortieHint: null, _scoutPanel: {},
++            _stageSeasonSchedule: parseStageSeasonSchedule(readJson('stage-season-schedule')),
++            _ensureWeatherSeasonTable: async () => undefined,
++            _askScoutBeforeSortie: async () => true,
++            _resolveEncounterWeather: () => 'SUNNY',
++            _resolveSceneGambit: async () => undefined,
++        });
++        try {
++            await run(scene, launched, toasts);
++        } finally {
++            for (const [key, descriptor] of before) {
++                if (descriptor) Object.defineProperty(real, key, descriptor);
++                else delete real[key];
++            }
++        }
++    };
++
++    suite.test('新流程存檔第一戰是黃巾關；打贏後不再排它；舊存檔第一戰照舊', () => withFlag(true, async () => {
++        const session = await newSix();
++        await withLobby(session, async (scene) => {
++            assert.equals(scene._currentEncounter().id, YELLOW);
++            await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW] });
++            assert.equals(scene._currentEncounter().id, 'encounter-001');
++        });
++        const old = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
++        await withFlag(false, async () => { await old.startNewGameWithStarters(5, generals); });
++        await withLobby(old, async (scene) => { assert.equals(scene._currentEncounter().id, 'encounter-001'); });
++    }));
++
++    suite.test('停在黃巾關時去打別關（BOSS）：特許跟著實際開打的關走', () => withFlag(true, async () => {
++        const session = await newSix();
++        await withLobby(session, async (scene) => {
++            session.setStoryStage(STORY);
++            const boss = encounterData().find((e) => e.id === 'extreme-lu-bu')!;
++            const params = scene._buildBattleEntryParams(undefined, boss);
++            assert.isTrue(session.getBattleConfig(params.playerGeneralId, 'player' as GeneralConfig['faction']) === null);
++            assert.equals(session.getSortieGenerals().length, 0);
++        });
++    }));
++
++    suite.test('六少年不能打一般關：按出戰不進戰場（否則戰場會拿成年版頂替）', () => withFlag(true, async () => {
++        const session = await newSix();
++        await withLobby(session, async (scene, launched, toasts) => {
++            await scene._startBattle();
++            assert.equals(launched.join(), YELLOW);
++            await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW] });
++            await scene._startBattle();
++            assert.equals(launched.join(), YELLOW);
++            assert.equals(toasts.length, 1);
++        });
++    }));
++
+     return suite;
+ }
+-- 
+2.43.0
+

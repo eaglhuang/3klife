@@ -1,0 +1,2197 @@
+From a97302c93f10cfeca3b0471a782024ec65fc7cb4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:50:14 +0000
+Subject: [PATCH] =?UTF-8?q?chore(hall):=20=E5=88=AA=E9=99=A4=E5=A4=A7?=
+ =?UTF-8?q?=E5=BB=B3=E4=B8=AD=E9=96=93=E5=B0=8F=E5=9C=B0=E5=9C=96=E7=9A=84?=
+ =?UTF-8?q?=E6=AD=BB=E7=A2=BC?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+版面節點 be44efd00 已移除，下列程式走不到：聚焦播放元件（含跳過列、
+州色圖層、特效層）、鏡頭序列與姿態換算、演出佇列、hall-map-layout.json、
+season-tint 主題欄、泡泡避讓沙盤；清單移除 lobby_hall_map_preview_lite。
+大地圖州色、城旁標記、換季全螢幕演出不動。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../data/hall-map/hall-map-layout.json        |  15 --
+ .../data/hall-map/hall-map-layout.json.meta   |  11 -
+ .../resources/data/hall-map/hall-theme.json   |   6 -
+ .../ui-spec/skins/lobby-hall-screen.skin.json |   9 +-
+ .../core/systems/HallMapFocusPlanner.ts       | 134 +-----------
+ .../scripts/core/systems/HallMapSeasonTurn.ts |  26 +--
+ .../scripts/core/systems/HallMapStagePose.ts  |  63 ------
+ .../core/systems/HallMapStagePose.ts.meta     |   9 -
+ assets/scripts/core/systems/HallTheme.ts      |   7 -
+ .../core/systems/WorldStageController.ts      | 157 --------------
+ .../core/systems/WorldStageController.ts.meta |   9 -
+ .../core/systems/WorldStageKindStyle.ts       |  12 +-
+ .../scripts/ui/components/HallMapFxLayer.ts   | 196 ------------------
+ .../ui/components/HallMapFxLayer.ts.meta      |   9 -
+ .../ui/components/HallMapOwnerLayer.ts        |  78 -------
+ .../ui/components/HallMapOwnerLayer.ts.meta   |   9 -
+ .../ui/components/HallMapTurnPlayer.ts        | 183 ----------------
+ .../ui/components/HallMapTurnPlayer.ts.meta   |   9 -
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  | 154 +-------------
+ .../scripts/ui/core/LobbyHallThemeApplier.ts  |   2 -
+ assets/scripts/ui/scenes/LobbyScene.ts        |  25 +--
+ tests/HallLandscapeFit.test.ts                |   6 -
+ tests/HallMapFocusPlanner.test.ts             |  93 ---------
+ tests/HallMapSeasonFx.test.ts                 |  62 +-----
+ tests/HallMapSeasonTurn.test.ts               |  21 +-
+ tests/HallMapSeasonWiring.test.ts             |  13 +-
+ tests/HallMapStagePose.test.ts                |  77 -------
+ tests/Issue2159BattleHudRetreatFixes.test.ts  |  20 +-
+ tests/LobbyBackdrop.test.ts                   |   6 -
+ tests/LobbyHallThemeApplier.test.ts           |   1 -
+ tests/WorldStageController.test.ts            | 146 -------------
+ tools_node/startup-budget.json                |   1 -
+ 32 files changed, 34 insertions(+), 1535 deletions(-)
+ delete mode 100644 assets/resources/data/hall-map/hall-map-layout.json
+ delete mode 100644 assets/resources/data/hall-map/hall-map-layout.json.meta
+ delete mode 100644 assets/scripts/core/systems/HallMapStagePose.ts
+ delete mode 100644 assets/scripts/core/systems/HallMapStagePose.ts.meta
+ delete mode 100644 assets/scripts/core/systems/WorldStageController.ts
+ delete mode 100644 assets/scripts/core/systems/WorldStageController.ts.meta
+ delete mode 100644 assets/scripts/ui/components/HallMapFxLayer.ts
+ delete mode 100644 assets/scripts/ui/components/HallMapFxLayer.ts.meta
+ delete mode 100644 assets/scripts/ui/components/HallMapOwnerLayer.ts
+ delete mode 100644 assets/scripts/ui/components/HallMapOwnerLayer.ts.meta
+ delete mode 100644 assets/scripts/ui/components/HallMapTurnPlayer.ts
+ delete mode 100644 assets/scripts/ui/components/HallMapTurnPlayer.ts.meta
+ delete mode 100644 tests/HallMapFocusPlanner.test.ts
+ delete mode 100644 tests/HallMapStagePose.test.ts
+ delete mode 100644 tests/WorldStageController.test.ts
+
+diff --git a/assets/resources/data/hall-map/hall-map-layout.json b/assets/resources/data/hall-map/hall-map-layout.json
+deleted file mode 100644
+index d42bbb635..000000000
+--- a/assets/resources/data/hall-map/hall-map-layout.json
++++ /dev/null
+@@ -1,15 +0,0 @@
+-{
+-  "version": 1,
+-  "$note": "大廳勢力圖三態版面（設計解析度 1920×1080，原點左上，單位 px）。mini 平時縮小；focus 事件時放大並移到事發州；hidden 開其他 UI 時關閉。來源：UI-2-0126 設計稿 Design System/design_handoff/lobby-hall。",
+-  "modes": {
+-    "mini": { "x": 730, "y": 190, "width": 460, "height": 330, "zoom": 1, "visible": true },
+-    "focus": { "x": 560, "y": 140, "width": 800, "height": 560, "zoom": 1.7, "visible": true },
+-    "hidden": { "x": 730, "y": 190, "width": 460, "height": 330, "zoom": 1, "visible": false }
+-  },
+-  "transitionSec": 0.6,
+-  "seasonTurn": {
+-    "dwellSec": 2.6,
+-    "maxEvents": 4
+-  },
+-  "labelSideSplit": 0.45
+-}
+diff --git a/assets/resources/data/hall-map/hall-map-layout.json.meta b/assets/resources/data/hall-map/hall-map-layout.json.meta
+deleted file mode 100644
+index c7d029e3a..000000000
+--- a/assets/resources/data/hall-map/hall-map-layout.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "95451c61-5195-4600-9566-bb3c8fbe8f30",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/data/hall-map/hall-theme.json b/assets/resources/data/hall-map/hall-theme.json
+index fd862f8e8..b2740d3d7 100644
+--- a/assets/resources/data/hall-map/hall-theme.json
++++ b/assets/resources/data/hall-map/hall-theme.json
+@@ -24,12 +24,6 @@
+   "night": { "startHour": 18, "endHour": 6 },
+   "nightTint": { "color": "#0A1028", "alpha": 0.55, "glowColor": "#FFAA50", "glowAlpha": 0.18 },
+   "sunraySeasons": ["summer"],
+-  "seasonTint": {
+-    "spring": { "color": "#FFAAC8", "alpha": 0.35, "blend": "soft-light" },
+-    "summer": { "color": "#78DC8C", "alpha": 0.30, "blend": "soft-light" },
+-    "autumn": { "color": "#FF8C28", "alpha": 0.45, "blend": "soft-light" },
+-    "winter": { "color": "#DCEBFF", "alpha": 0.29, "blend": "screen" }
+-  },
+   "festivals": {},
+   "mainLobbyShade": { "color": "#000000", "alpha": 0.4, "$note": "主大廳（lobby-main-screen）沿用季節背景時的壓暗層，取自 Design System/design_handoff/lobby 的 body::after 漸層平均（UI-2-0159）" }
+ }
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index 8e714a7e4..74668ad93 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -2575,15 +2575,10 @@
+         {
+           "atlasId": "generals/avatars",
+           "slotCount": 1
+-        },
+-        {
+-          "atlasId": "ui_bg/lobby_hall_map_preview_lite",
+-          "slotCount": 1
+         }
+       ],
+-      "atlasCount": 4,
+-      "limit": 4,
+-      "_warning": "atlas-batch-limit-near: at R24 ceiling"
++      "atlasCount": 3,
++      "limit": 4
+     }
+   }
+ }
+diff --git a/assets/scripts/core/systems/HallMapFocusPlanner.ts b/assets/scripts/core/systems/HallMapFocusPlanner.ts
+index 2df4536e1..076073ae4 100644
+--- a/assets/scripts/core/systems/HallMapFocusPlanner.ts
++++ b/assets/scripts/core/systems/HallMapFocusPlanner.ts
+@@ -1,56 +1,20 @@
+-// @spec-source → UI-2-0123／UI-2-0126（幕府大廳勢力圖：平時縮小、事件聚焦、開 UI 時關閉）
++// @spec-source → UI-2-0123／UI-2-0126（勢力圖季事件）
+ /**
+- * HallMapFocusPlanner — 大廳勢力圖的縮放聚焦規劃（純邏輯，不依賴 cc）。
++ * HallMapFocusPlanner — 勢力圖地圖事件的型別與州中心讀取（純邏輯，不依賴 cc）。
+  *
+- * - 版面三態（mini／focus／hidden）、放大倍率、停留秒數全部來自 hall-map-layout.json，程式不寫死數字。
+- * - 州的中心點來自 han13-provinces.json 的 centroid（0~1，原點左上）。
+- * - 輸出是與引擎無關的座標：地圖圖層相對視窗左上的位移與事件標記位置，Cocos／Unity 各自換算到自己的座標系。
+- * - 換季時把事件排成聚焦序列；查不到的州直接略過，不丟錯，播完回到 mini。
+- *
+- * Unity 對照：像 Cinemachine 的鏡頭序列。這裡只算出每一站的 Follow 目標與停留時間，
+- * 實際的 tween 交給場景元件去播。
++ * 州的中心點來自 han13-provinces.json 的 centroid（0~1，原點左上）。
+  */
+ 
+-export type HallMapMode = 'mini' | 'focus' | 'hidden';
+-
+-export interface HallMapModeRect {
+-    x: number;
+-    y: number;
+-    width: number;
+-    height: number;
+-    zoom: number;
+-    visible: boolean;
+-}
+-
+-export interface HallMapLayout {
+-    modes: Record<HallMapMode, HallMapModeRect>;
+-    transitionSec: number;
+-    seasonTurn: { dwellSec: number; maxEvents: number };
+-    /** 事件標記在視窗左側這個比例以內時，標籤改放右邊，避免超出地圖。 */
+-    labelSideSplit: number;
+-}
+-
+ /** 州 id → 中心點（0~1，原點左上）。 */
+ export type HallProvinceCentroids = Record<string, readonly [number, number]>;
+ 
+-export interface HallMapFocusFrame {
+-    provinceId: string;
+-    /** 地圖圖層（放大後）左上角相對視窗左上的位移，≤ 0。 */
+-    contentOffsetX: number;
+-    contentOffsetY: number;
+-    /** 事件標記在設計解析度中的位置（含視窗本身的 x／y）。 */
+-    pingX: number;
+-    pingY: number;
+-    labelSide: 'left' | 'right';
+-}
+-
+ export interface HallMapEvent {
+     provinceId: string;
+     label: string;
+     glyph: string;
+     /** 季度演出效果種類（WORLD_STAGE_FX），未設定則只顯示字章。 */
+     fx?: string;
+-    /** 演出顏色（#RRGGBB）：取自行動方勢力的顏色；未設定用 HallMapTurnPlayer 的預設色。 */
++    /** 演出顏色（#RRGGBB）：取自行動方勢力的顏色；未設定用大地圖的預設色。 */
+     fxColor?: string;
+     /** 兩端根據地（州 id）：行動方（攻方、來使）與對象方。兩端都有時演出畫兩地之間的線。 */
+     fromProvinceId?: string;
+@@ -74,25 +38,6 @@ export interface HallMapEvent {
+     attackPower?: number;
+ }
+ 
+-/** 兩地演出線的端點，相對事件標記（事件州中心）的位移，單位同 ping 節點本地像素。 */
+-export interface HallMapFxLine {
+-    from: { x: number; y: number };
+-    to: { x: number; y: number };
+-}
+-
+-export interface HallMapTurnStep {
+-    mode: HallMapMode;
+-    startSec: number;
+-    event: HallMapEvent | null;
+-    focus: HallMapFocusFrame | null;
+-    /** 兩地實線端點；事件沒有兩端根據地或州中心查不到時為 null（效果退回標記原點）。 */
+-    line?: HallMapFxLine | null;
+-}
+-
+-function clamp01(v: number): number {
+-    return Math.max(0, Math.min(1, v));
+-}
+-
+ /** 把 han13-provinces.json 的 provinces[] 轉成 id → centroid 對照；缺 centroid 的州不收。 */
+ export function readProvinceCentroids(
+     provinces: ReadonlyArray<{ id: string; centroid?: readonly number[] }>,
+@@ -103,74 +48,3 @@ export function readProvinceCentroids(
+     }
+     return out;
+ }
+-
+-/**
+- * 算出聚焦某州時地圖圖層的位移與事件標記位置。
+- * 放大後盡量讓州中心落在視窗正中；靠邊的州會被夾住，不露出圖外空白，標記跟著偏離中心。
+- */
+-export function computeHallMapFocus(
+-    provinceId: string,
+-    centroids: HallProvinceCentroids,
+-    layout: HallMapLayout,
+-): HallMapFocusFrame | null {
+-    const c = centroids[provinceId];
+-    if (!c) return null;
+-    const rect = layout.modes.focus;
+-    const zoom = Math.max(1, rect.zoom);
+-    const contentW = rect.width * zoom;
+-    const contentH = rect.height * zoom;
+-    // 與 CSS background-position 同一公式：p = (c·Z − 0.5)/(Z − 1)，夾在 0~1。
+-    const px = zoom > 1 ? clamp01((c[0] * zoom - 0.5) / (zoom - 1)) : 0.5;
+-    const py = zoom > 1 ? clamp01((c[1] * zoom - 0.5) / (zoom - 1)) : 0.5;
+-    const contentOffsetX = px * (rect.width - contentW);
+-    const contentOffsetY = py * (rect.height - contentH);
+-    const pingX = rect.x + contentOffsetX + c[0] * contentW;
+-    const pingY = rect.y + contentOffsetY + c[1] * contentH;
+-    const labelSide = pingX < rect.x + rect.width * layout.labelSideSplit ? 'right' : 'left';
+-    return { provinceId, contentOffsetX, contentOffsetY, pingX, pingY, labelSide };
+-}
+-
+-/**
+- * 兩地演出線：以事件州為原點，算出兩端根據地相對原點的位移（與聚焦時的地圖縮放一致）。
+- * 任一端缺根據地座標就回 null。
+- */
+-export function computeHallMapFxLine(
+-    event: HallMapEvent,
+-    centroids: HallProvinceCentroids,
+-    layout: HallMapLayout,
+-): HallMapFxLine | null {
+-    if (!event.fromProvinceId || !event.toProvinceId) return null;
+-    const origin = centroids[event.provinceId];
+-    const from = centroids[event.fromProvinceId];
+-    const to = centroids[event.toProvinceId];
+-    if (!origin || !from || !to) return null;
+-    const rect = layout.modes.focus;
+-    const zoom = Math.max(1, rect.zoom);
+-    const contentW = rect.width * zoom;
+-    const contentH = rect.height * zoom;
+-    const offset = (c: readonly [number, number]) => ({ x: (c[0] - origin[0]) * contentW, y: (c[1] - origin[1]) * contentH });
+-    return { from: offset(from), to: offset(to) };
+-}
+-
+-/**
+- * 換季（或下勢力指令）時的聚焦序列：每個事件一站 focus，最後一站回到 mini。
+- * 查不到的州略過；超過 maxEvents 的事件不播（留給事件列表顯示）。沒有可播事件時只回一站 mini。
+- */
+-export function planHallMapTurn(
+-    events: ReadonlyArray<HallMapEvent>,
+-    centroids: HallProvinceCentroids,
+-    layout: HallMapLayout,
+-): HallMapTurnStep[] {
+-    const steps: HallMapTurnStep[] = [];
+-    const { dwellSec, maxEvents } = layout.seasonTurn;
+-    let t = 0;
+-    for (const event of events) {
+-        if (steps.length >= maxEvents) break;
+-        const focus = computeHallMapFocus(event.provinceId, centroids, layout);
+-        if (!focus) continue;
+-        steps.push({ mode: 'focus', startSec: t, event, focus, line: computeHallMapFxLine(event, centroids, layout) });
+-        t += dwellSec;
+-    }
+-    steps.push({ mode: 'mini', startSec: t, event: null, focus: null, line: null });
+-    return steps;
+-}
+diff --git a/assets/scripts/core/systems/HallMapSeasonTurn.ts b/assets/scripts/core/systems/HallMapSeasonTurn.ts
+index fc108143f..e47c9fa9f 100644
+--- a/assets/scripts/core/systems/HallMapSeasonTurn.ts
++++ b/assets/scripts/core/systems/HallMapSeasonTurn.ts
+@@ -1,14 +1,11 @@
+-// @spec-source → UI-2-0123／UI-2-0126（換季時勢力圖逐州聚焦事件）；UI-2-0151
++// @spec-source → UI-2-0123／UI-2-0126（勢力圖季事件）；UI-2-0151
+ /**
+- * HallMapSeasonTurn — 他國季事件一路轉成大廳勢力圖的聚焦序列（純邏輯，不依賴 cc）。
++ * HallMapSeasonTurn — 他國季事件轉成大地圖事件（純邏輯，不依賴 cc）。
+  *
+- * 串起 HallMapEventMapper（勢力事件 → 地圖事件）與 HallMapFocusPlanner（地圖事件 → 鏡頭序列）；
+- * 勢力名、州名由呼叫端給，州中心取自 han13-provinces.json。
+- *
+- * Unity 對照：像把 GameEvent 交給 Timeline 產生器，回傳一段可直接播放的 PlayableAsset。
++ * 包住 HallMapEventMapper（勢力事件 → 地圖事件）；勢力名、州名由呼叫端給。
+  */
+ import { HallMapEventCatalog, HallMapSourceEvent, mapSeasonEventsToHallMap } from './HallMapEventMapper';
+-import { HallMapEvent, HallMapLayout, HallMapTurnStep, planHallMapTurn, readProvinceCentroids } from './HallMapFocusPlanner';
++import type { HallMapEvent } from './HallMapFocusPlanner';
+ 
+ export interface HallMapProvinceSource {
+     readonly id: string;
+@@ -17,13 +14,12 @@ export interface HallMapProvinceSource {
+ }
+ 
+ export interface HallMapSeasonTurnConfig {
+-    readonly layout: HallMapLayout;
+     readonly catalog: HallMapEventCatalog;
+     readonly provinces: readonly HallMapProvinceSource[];
+     readonly nationName: (id: string) => string | undefined;
+ }
+ 
+-/** 他國季事件 → 大廳地圖事件（聚焦序列與大地圖城旁標記共用同一份） */
++/** 他國季事件 → 大廳地圖事件（大地圖城旁標記用） */
+ export function hallMapEventsOf(
+     events: ReadonlyArray<HallMapSourceEvent>,
+     config: HallMapSeasonTurnConfig,
+@@ -34,15 +30,3 @@ export function hallMapEventsOf(
+         provinceName: (id) => names.get(id),
+     });
+ }
+-
+-export function buildHallMapTurnSteps(
+-    events: ReadonlyArray<HallMapSourceEvent>,
+-    config: HallMapSeasonTurnConfig,
+-): HallMapTurnStep[] {
+-    return planHallMapTurn(hallMapEventsOf(events, config), readProvinceCentroids(config.provinces), config.layout);
+-}
+-
+-/** 序列裡有沒有要聚焦的事件（只有一站 mini 時不必播） */
+-export function hasHallMapFocus(steps: readonly HallMapTurnStep[]): boolean {
+-    return steps.some((s) => s.mode === 'focus');
+-}
+diff --git a/assets/scripts/core/systems/HallMapStagePose.ts b/assets/scripts/core/systems/HallMapStagePose.ts
+deleted file mode 100644
+index 2c71d189a..000000000
+--- a/assets/scripts/core/systems/HallMapStagePose.ts
++++ /dev/null
+@@ -1,63 +0,0 @@
+-// @spec-source → UI-2-0123／UI-2-0126（幕府大廳勢力圖：每一站聚焦的畫面姿態）
+-/**
+- * HallMapStagePose — 把勢力圖的模式與聚焦站換算成畫面姿態（純邏輯，不依賴 cc）。
+- *
+- * - 輸入是 HallMapFocusPlanner 的設計座標（1920×1080，原點左上、y 向下）。
+- * - 輸出是「畫布中心為原點、y 向上」的座標，Cocos 節點可直接拿來設 position；
+- *   Unity 的 RectTransform 以中心錨點擺放時也是同一套數字。
+- * - 三個節點：viewport（遮罩視窗）、content（地圖圖層，掛在 viewport 底下）、ping（事件標記，掛在畫布底下）。
+- *
+- * Unity 對照：像 ScrollRect 的 viewport／content 結構，content 的 localPosition 與 scale 決定看到地圖哪一塊。
+- */
+-import type { HallMapFocusFrame, HallMapLayout, HallMapMode } from './HallMapFocusPlanner';
+-
+-export interface HallMapCanvasSize {
+-    width: number;
+-    height: number;
+-}
+-
+-export interface HallMapStagePose {
+-    viewport: { x: number; y: number; width: number; height: number; visible: boolean };
+-    /** content 以中心錨點、掛在 viewport 底下；width／height 為放大後尺寸。 */
+-    content: { x: number; y: number; width: number; height: number };
+-    ping: { x: number; y: number; visible: boolean; labelSide: 'left' | 'right' };
+-}
+-
+-export function hallMapStagePose(
+-    mode: HallMapMode,
+-    focus: HallMapFocusFrame | null,
+-    layout: HallMapLayout,
+-    canvas: HallMapCanvasSize,
+-): HallMapStagePose {
+-    const rect = layout.modes[mode];
+-    const zoom = Math.max(1, rect.zoom);
+-    const halfW = canvas.width / 2;
+-    const halfH = canvas.height / 2;
+-    const contentW = rect.width * zoom;
+-    const contentH = rect.height * zoom;
+-    const useFocus = mode === 'focus' && focus !== null;
+-    // 沒有聚焦目標時置中（放大時看地圖正中央）。
+-    const offsetX = useFocus ? focus.contentOffsetX : (rect.width - contentW) / 2;
+-    const offsetY = useFocus ? focus.contentOffsetY : (rect.height - contentH) / 2;
+-    return {
+-        viewport: {
+-            x: rect.x + rect.width / 2 - halfW,
+-            y: halfH - (rect.y + rect.height / 2),
+-            width: rect.width,
+-            height: rect.height,
+-            visible: rect.visible,
+-        },
+-        content: {
+-            x: offsetX + contentW / 2 - rect.width / 2,
+-            y: -(offsetY + contentH / 2 - rect.height / 2),
+-            width: contentW,
+-            height: contentH,
+-        },
+-        ping: {
+-            x: useFocus ? focus.pingX - halfW : 0,
+-            y: useFocus ? halfH - focus.pingY : 0,
+-            visible: useFocus && rect.visible,
+-            labelSide: useFocus ? focus.labelSide : 'left',
+-        },
+-    };
+-}
+diff --git a/assets/scripts/core/systems/HallMapStagePose.ts.meta b/assets/scripts/core/systems/HallMapStagePose.ts.meta
+deleted file mode 100644
+index d71946080..000000000
+--- a/assets/scripts/core/systems/HallMapStagePose.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "8089fc14-64ca-4f88-9f6f-8abdd489d36d",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/core/systems/HallTheme.ts b/assets/scripts/core/systems/HallTheme.ts
+index bb4fa1148..b590b0880 100644
+--- a/assets/scripts/core/systems/HallTheme.ts
++++ b/assets/scripts/core/systems/HallTheme.ts
+@@ -17,10 +17,6 @@ export interface HallTint {
+     alpha: number;
+ }
+ 
+-export interface HallSeasonTint extends HallTint {
+-    blend: 'soft-light' | 'screen' | 'normal';
+-}
+-
+ export interface HallFestivalTheme {
+     /** 覆寫背景圖路徑（可含 {season}）；未填沿用季節背景。 */
+     backgroundPath?: string;
+@@ -69,7 +65,6 @@ export interface HallThemeConfig {
+     night: { startHour: number; endHour: number };
+     nightTint: HallTint & { glowColor: string; glowAlpha: number };
+     sunraySeasons: readonly HallSeason[];
+-    seasonTint: Record<HallSeason, HallSeasonTint>;
+     festivals: Record<string, HallFestivalTheme>;
+     /** 主大廳沿用季節背景時的壓暗層（UI-2-0159）；未填不壓暗。 */
+     mainLobbyShade?: HallTint;
+@@ -97,7 +92,6 @@ export interface HallTheme {
+     backgroundPath: string;
+     nightTint: (HallTint & { glowColor: string; glowAlpha: number }) | null;
+     sunrays: boolean;
+-    seasonTint: HallSeasonTint;
+     fxSeason: HallSeason;
+     festivalId: string | null;
+     decorPath: string | null;
+@@ -144,7 +138,6 @@ export function resolveHallTheme(input: Readonly<HallThemeInput>, config: Readon
+         nightTint: daypart === 'night' ? { ...config.nightTint } : null,
+         // 光束是日光：夜間不開
+         sunrays: daypart === 'day' && config.sunraySeasons.includes(season),
+-        seasonTint: { ...config.seasonTint[season] },
+         fxSeason: festival?.fxSeason ?? season,
+         festivalId,
+         decorPath: festival?.decorPath ?? null,
+diff --git a/assets/scripts/core/systems/WorldStageController.ts b/assets/scripts/core/systems/WorldStageController.ts
+deleted file mode 100644
+index 4fb5ae6f4..000000000
+--- a/assets/scripts/core/systems/WorldStageController.ts
++++ /dev/null
+@@ -1,157 +0,0 @@
+-// @spec-source → 天下大勢季度演出（world-stage-1208 contract）；勢力圖換季演出，接 HallMapSeasonTurn 之後的畫面層
+-/**
+- * WorldStageController — 季度演出的事件佇列（純邏輯，不依賴 cc）。
+- *
+- * - 事件依序播放，每件停留 1.5～2.5 秒（由 id 決定，同一件事每次時長一致）。
+- * - skip()：跳過目前這件，立刻接下一件；skipAll()：整段結束，不再發任何事件。
+- * - 時間由外部 update(dtMs) 推進，控制器本身不用 setTimeout，方便單元測試。
+- *
+- * 型別只取需要的欄位（結構型別相容 WorldStageTypes.ts 的 WorldStageEvent），
+- * 等 A 的引擎合併後直接用同一份事件即可。
+- *
+- * Unity 對照：像一支只管排隊與計時的 Sequencer，演出內容由 Presenter 決定。
+- */
+-
+-/** 演出只需要的事件欄位（WorldStageEvent 的子集）。 */
+-export interface WorldStageShowEvent {
+-    readonly id: string;
+-    readonly kind: string;
+-    readonly actorFactionId: string;
+-    readonly targetFactionId?: string;
+-    readonly regionId?: string;
+-    readonly headlineKey: string;
+-}
+-
+-export const WORLD_STAGE_MIN_EVENT_MS = 1500;
+-export const WORLD_STAGE_MAX_EVENT_MS = 2500;
+-
+-/** 同一個 id 永遠得到同一個時長（1500～2500 毫秒），不靠亂數，方便重播與測試。 */
+-export function worldStageEventDurationMs(eventId: string): number {
+-    let h = 0;
+-    for (let i = 0; i < eventId.length; i++) h = (h * 31 + eventId.charCodeAt(i)) >>> 0;
+-    const span = WORLD_STAGE_MAX_EVENT_MS - WORLD_STAGE_MIN_EVENT_MS;
+-    return WORLD_STAGE_MIN_EVENT_MS + (h % (span + 1));
+-}
+-
+-export interface WorldStageListener<E extends { readonly id: string }> {
+-    /** 一件事開始播放（index 從 0 起算）。 */
+-    onEventStart?(event: E, index: number, total: number): void;
+-    /** 一件事結束（自然結束或被跳過）。 */
+-    onEventEnd?(event: E, index: number): void;
+-    /** 整段演出結束（播完、或 skipAll）。只會呼叫一次。 */
+-    onFinish?(skipped: boolean): void;
+-}
+-
+-export type WorldStageStatus = 'idle' | 'playing' | 'done';
+-
+-export interface WorldStageControllerOptions<E extends { readonly id: string }> {
+-    /** 每件事停留毫秒數；預設 worldStageEventDurationMs（1500～2500）。 */
+-    readonly durationMs?: (event: E, index: number) => number;
+-}
+-
+-export class WorldStageController<E extends { readonly id: string } = WorldStageShowEvent> {
+-    private _queue: E[] = [];
+-    private readonly _durationMs: (event: E, index: number) => number;
+-    private _index = 0;
+-    private _elapsedMs = 0;
+-    private _status: WorldStageStatus = 'idle';
+-    private readonly _listeners: WorldStageListener<E>[] = [];
+-
+-    constructor(options: WorldStageControllerOptions<E> = {}) {
+-        this._durationMs = options.durationMs ?? ((ev) => worldStageEventDurationMs(ev.id));
+-    }
+-
+-    /** 載入一季的事件並開始播放；空佇列直接結束。重複呼叫會先結束前一段（不發 onFinish）。 */
+-    public load(events: readonly E[]): void {
+-        this._queue = events.slice();
+-        this._index = 0;
+-        this._elapsedMs = 0;
+-        if (this._queue.length === 0) {
+-            this._status = 'done';
+-            this._emitFinish(false);
+-            return;
+-        }
+-        this._status = 'playing';
+-        this._emitStart();
+-    }
+-
+-    public subscribe(listener: WorldStageListener<E>): () => void {
+-        this._listeners.push(listener);
+-        return () => {
+-            const i = this._listeners.indexOf(listener);
+-            if (i >= 0) this._listeners.splice(i, 1);
+-        };
+-    }
+-
+-    /** 推進時間；一次可能跨過多件事（例如掉幀時 dt 很大）。 */
+-    public update(dtMs: number): void {
+-        if (this._status !== 'playing' || dtMs <= 0) return;
+-        this._elapsedMs += dtMs;
+-        while (this._status === 'playing') {
+-            const cur = this._queue[this._index];
+-            const dur = this._durationMs(cur, this._index);
+-            if (this._elapsedMs < dur) break;
+-            this._elapsedMs -= dur;
+-            this._finishCurrent();
+-        }
+-    }
+-
+-    /** 跳過目前這件，立刻接下一件；最後一件跳過等於結束。 */
+-    public skip(): void {
+-        if (this._status !== 'playing') return;
+-        this._elapsedMs = 0; // 跳過後新的一件要重新計時
+-        this._finishCurrent();
+-    }
+-
+-    /** 全部略過：目前這件與之後的都不播，直接結束。 */
+-    public skipAll(): void {
+-        if (this._status !== 'playing') return;
+-        const cur = this._queue[this._index];
+-        this._status = 'done';
+-        this._listeners.forEach((l) => l.onEventEnd?.(cur, this._index));
+-        this._emitFinish(true);
+-    }
+-
+-    public get status(): WorldStageStatus {
+-        return this._status;
+-    }
+-
+-    public get index(): number {
+-        return this._index;
+-    }
+-
+-    public get total(): number {
+-        return this._queue.length;
+-    }
+-
+-    /** 目前播放中的事件；不在播放時回 null。 */
+-    public current(): E | null {
+-        return this._status === 'playing' ? this._queue[this._index] : null;
+-    }
+-
+-    /** 還沒播的事件數（不含目前這件）。 */
+-    public remaining(): number {
+-        return this._status === 'playing' ? this._queue.length - this._index - 1 : 0;
+-    }
+-
+-    private _finishCurrent(): void {
+-        const cur = this._queue[this._index];
+-        this._listeners.forEach((l) => l.onEventEnd?.(cur, this._index));
+-        this._index++;
+-        if (this._index >= this._queue.length) {
+-            this._status = 'done';
+-            this._emitFinish(false);
+-            return;
+-        }
+-        this._emitStart();
+-    }
+-
+-    private _emitStart(): void {
+-        const cur = this._queue[this._index];
+-        this._listeners.forEach((l) => l.onEventStart?.(cur, this._index, this._queue.length));
+-    }
+-
+-    private _emitFinish(skipped: boolean): void {
+-        this._listeners.forEach((l) => l.onFinish?.(skipped));
+-    }
+-}
+diff --git a/assets/scripts/core/systems/WorldStageController.ts.meta b/assets/scripts/core/systems/WorldStageController.ts.meta
+deleted file mode 100644
+index 58e8f35e1..000000000
+--- a/assets/scripts/core/systems/WorldStageController.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "4d1c45e9-bf1e-4bab-a4f6-4a449f8c7b4f",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/core/systems/WorldStageKindStyle.ts b/assets/scripts/core/systems/WorldStageKindStyle.ts
+index c3ab91cc9..650267155 100644
+--- a/assets/scripts/core/systems/WorldStageKindStyle.ts
++++ b/assets/scripts/core/systems/WorldStageKindStyle.ts
+@@ -1,9 +1,9 @@
+ // @spec-source → UI-2-0123／UI-2-0126（勢力圖換季聚焦）；效果種類由 hall-map-events.json 的 fx 欄位指定
+ /**
+- * WorldStageKindStyle — 勢力圖季度演出的效果種類與顏色工具（純邏輯，不依賴 cc）。
++ * WorldStageKindStyle — 勢力圖季度演出的效果種類（純邏輯，不依賴 cc）。
+  *
+  * 每種事件用哪個效果，寫在 assets/resources/data/hall-map/hall-map-events.json 的 eventKinds.fx；
+- * 這裡只定義可用的效果名稱，以及 #RRGGBB 轉 RGB 的小工具。
++ * 這裡只定義可用的效果名稱。
+  */
+ export const WORLD_STAGE_FX = [
+     'clash',     // 征戰：箭頭衝擊＋色塊吞併
+@@ -22,11 +22,3 @@ export type WorldStageFx = (typeof WORLD_STAGE_FX)[number];
+ export function isWorldStageFx(value: unknown): value is WorldStageFx {
+     return typeof value === 'string' && (WORLD_STAGE_FX as readonly string[]).includes(value);
+ }
+-
+-/** #RRGGBB → 0～255 的 RGB（HallMapFxLayer 用來組 cc.Color，本檔不依賴 cc）。 */
+-export function worldStageHexRgb(hex: string): { r: number; g: number; b: number } {
+-    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+-    if (!m) return { r: 255, g: 255, b: 255 };
+-    const v = parseInt(m[1], 16);
+-    return { r: (v >> 16) & 0xff, g: (v >> 8) & 0xff, b: v & 0xff };
+-}
+diff --git a/assets/scripts/ui/components/HallMapFxLayer.ts b/assets/scripts/ui/components/HallMapFxLayer.ts
+deleted file mode 100644
+index 7d922bef0..000000000
+--- a/assets/scripts/ui/components/HallMapFxLayer.ts
++++ /dev/null
+@@ -1,196 +0,0 @@
+-// @spec-source → UI-2-0151（換季勢力圖聚焦）；季度演出效果（天下大勢）
+-/**
+- * HallMapFxLayer — 勢力圖事件標記上的季度演出效果（非 Component，由 HallMapTurnPlayer 持有）。
+- *
+- * 畫在 ping 標記節點的本地座標上（原點＝事件州），不另建地圖層，所以跟著地圖一起移動縮放。
+- * 線型效果（征戰、經商、外交、姻親）：有兩地端點（planner 算好的 line）就畫在兩地之間，征戰箭頭由攻方指向守方；
+- * 沒有端點時退回舊的示意：從州的西側邊界進來，來源 (-70, 0) 到原點。
+- * 圍城、天災等以事件州為中心的效果不受端點影響。
+- *
+- * 節點重用：一顆 Graphics 子節點，建立一次，之後只 clear 重畫。
+- */
+-import { Color, Graphics, Node, Tween, tween } from 'cc';
+-import { WorldStageFx, worldStageHexRgb } from '../../core/systems/WorldStageKindStyle';
+-
+-const SRC = { x: -70, y: 0 };
+-const DST = { x: 0, y: 0 };
+-
+-/** 線型效果的兩端；沒有 planner 給的兩地端點時退回示意位置。 */
+-export interface HallMapFxEndpoints {
+-    from: { x: number; y: number };
+-    to: { x: number; y: number };
+-}
+-
+-export class HallMapFxLayer {
+-    private _gfx: Graphics | null = null;
+-    private readonly _progress: { t: number } = { t: 0 };
+-    private _a = SRC;
+-    private _b = DST;
+-
+-    constructor(private readonly _host: Node) {}
+-
+-    /** 播一件效果；sec 為整段時長（與字幕停留一致）；line 為兩地端點（沒有就退回示意位置）。 */
+-    public play(fx: WorldStageFx, colorHex: string, sec: number, line?: HallMapFxEndpoints | null): void {
+-        const g = this._ensure();
+-        if (!g) return;
+-        this.stop();
+-        this._a = line ? line.from : SRC;
+-        this._b = line ? line.to : DST;
+-        const c = worldStageHexRgb(colorHex);
+-        const col = new Color(c.r, c.g, c.b, 230);
+-        tween(this._progress)
+-            .to(Math.max(0.1, sec), { t: 1 }, {
+-                easing: 'sineInOut',
+-                onUpdate: () => this._draw(fx, col, this._progress.t),
+-                onComplete: () => this._clear(),
+-            })
+-            .start();
+-    }
+-
+-    /** 立即停止並清掉效果（跳過或全部略過時用）。 */
+-    public stop(): void {
+-        Tween.stopAllByTarget(this._progress);
+-        this._progress.t = 0;
+-        this._clear();
+-    }
+-
+-    private _ensure(): Graphics | null {
+-        if (this._gfx) return this._gfx;
+-        const node = new Node('fx_gfx');
+-        this._host.addChild(node);
+-        this._gfx = node.addComponent(Graphics);
+-        return this._gfx;
+-    }
+-
+-    private _clear(): void {
+-        this._gfx?.clear();
+-    }
+-
+-    /** 箭頭尖端（三角形）畫在 to 端，沿 from→to 方向。 */
+-    private _arrowHead(g: Graphics, from: { x: number; y: number }, to: { x: number; y: number }): void {
+-        const dx = to.x - from.x;
+-        const dy = to.y - from.y;
+-        const len = Math.hypot(dx, dy);
+-        if (len < 1) return;
+-        const ux = dx / len;
+-        const uy = dy / len;
+-        const size = 10;
+-        const bx = to.x - ux * size;
+-        const by = to.y - uy * size;
+-        g.moveTo(to.x, to.y);
+-        g.lineTo(bx - uy * size * 0.6, by + ux * size * 0.6);
+-        g.lineTo(bx + uy * size * 0.6, by - ux * size * 0.6);
+-        g.close();
+-        g.fill();
+-    }
+-
+-    private _draw(fx: WorldStageFx, col: Color, t: number): void {
+-        const g = this._gfx;
+-        if (!g) return;
+-        g.clear();
+-        g.lineWidth = 3;
+-        g.strokeColor = col;
+-        g.fillColor = col;
+-        switch (fx) {
+-            case 'clash': {
+-                // 箭頭從攻方衝向守方；過半後守方處色塊擴散吞併，箭頭尖端畫在守方那一端
+-                const a = this._a;
+-                const b = this._b;
+-                const k = Math.min(1, t / 0.6);
+-                g.moveTo(a.x, a.y);
+-                g.lineTo(b.x, b.y);
+-                g.stroke();
+-                g.circle(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 7);
+-                g.fill();
+-                this._arrowHead(g, a, b);
+-                if (t > 0.6) {
+-                    g.circle(b.x, b.y, 12 + 34 * ((t - 0.6) / 0.4));
+-                    g.stroke();
+-                }
+-                break;
+-            }
+-            case 'caravan': {
+-                // 金幣或車隊錯開，沿線移到目標
+-                const a = this._a;
+-                const b = this._b;
+-                for (let i = 0; i < 3; i++) {
+-                    const k = Math.max(0, Math.min(1, (t - i * 0.15) / 0.7));
+-                    g.circle(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k + (i - 1) * 8, 5);
+-                    g.fill();
+-                }
+-                break;
+-            }
+-            case 'link': {
+-                // 連線慢慢拉開，兩端圓點呼應
+-                const a = this._a;
+-                const b = this._b;
+-                g.moveTo(a.x, a.y);
+-                g.lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+-                g.stroke();
+-                g.circle(a.x, a.y, 6);
+-                g.circle(b.x, b.y, 6);
+-                g.fill();
+-                break;
+-            }
+-            case 'redline': {
+-                const a = this._a;
+-                const b = this._b;
+-                g.moveTo(a.x, a.y);
+-                g.lineTo(b.x, b.y);
+-                g.stroke();
+-                g.circle(b.x, b.y, 20 + 6 * Math.sin(t * Math.PI * 2));
+-                g.stroke();
+-                break;
+-            }
+-            case 'shadow': {
+-                // 暗色虛線圍住目標
+-                for (let i = 0; i < 12; i += 2) {
+-                    const a0 = (i / 12) * Math.PI * 2;
+-                    const a1 = ((i + 1) / 12) * Math.PI * 2;
+-                    g.moveTo(DST.x + Math.cos(a0) * 40, DST.y + Math.sin(a0) * 40);
+-                    g.lineTo(DST.x + Math.cos(a1) * 40, DST.y + Math.sin(a1) * 40);
+-                }
+-                g.stroke();
+-                break;
+-            }
+-            case 'festival': {
+-                // 光點從目標向外散開
+-                for (let i = 0; i < 8; i++) {
+-                    const ang = (i / 8) * Math.PI * 2;
+-                    const r = 10 + 60 * t;
+-                    g.circle(DST.x + Math.cos(ang) * r, DST.y + Math.sin(ang) * r, 4);
+-                    g.fill();
+-                }
+-                break;
+-            }
+-            case 'quake': {
+-                // 地區閃爍，雨絲下落
+-                const blink = 0.5 + 0.5 * Math.sin(t * Math.PI * 6);
+-                g.fillColor = new Color(col.r, col.g, col.b, Math.round(120 * blink));
+-                g.circle(DST.x, DST.y, 38);
+-                g.fill();
+-                g.fillColor = col;
+-                for (let i = -2; i <= 2; i++) {
+-                    g.moveTo(DST.x + i * 14, DST.y - 10 + t * 20);
+-                    g.lineTo(DST.x + i * 14 - 4, DST.y - 26 + t * 20);
+-                }
+-                g.stroke();
+-                break;
+-            }
+-            case 'fire': {
+-                // 邊境火光：幾個圓閃動
+-                for (let i = 0; i < 3; i++) {
+-                    const flick = 0.6 + 0.4 * Math.sin(t * Math.PI * 8 + i * 2);
+-                    g.circle(DST.x + (i - 1) * 16, DST.y + 4 * flick, 10 * flick);
+-                    g.fill();
+-                }
+-                break;
+-            }
+-            case 'domestic': {
+-                g.circle(DST.x, DST.y, 12 + 30 * t);
+-                g.stroke();
+-                break;
+-            }
+-        }
+-    }
+-}
+diff --git a/assets/scripts/ui/components/HallMapFxLayer.ts.meta b/assets/scripts/ui/components/HallMapFxLayer.ts.meta
+deleted file mode 100644
+index 80a5b175c..000000000
+--- a/assets/scripts/ui/components/HallMapFxLayer.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "5bb000c3-b543-481c-8bc7-653ff4b7c418",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/components/HallMapOwnerLayer.ts b/assets/scripts/ui/components/HallMapOwnerLayer.ts
+deleted file mode 100644
+index d6b8fb8c0..000000000
+--- a/assets/scripts/ui/components/HallMapOwnerLayer.ts
++++ /dev/null
+@@ -1,78 +0,0 @@
+-// @spec-source → PROG-2-10479（天下勢力圖州色圖層，provisional）
+-/**
+- * HallMapOwnerLayer — 大廳勢力圖的州色圖層（最小可見版）。
+- *
+- * 掛在地圖 content 節點上；內容以 1000×1000 參考座標繪製（州中心＋半透明勢力圓＋細線），
+- * 再依 content 實際尺寸縮放子節點，所以視窗放大、聚焦移動時色點跟著地圖走。
+- * 只用一張 Graphics、不新增貼圖，重用節點；收到新標記才重畫。
+- *
+- * 限制：沒有州的多邊形幾何，因此以州中心畫圓標示勢力，不是實際州界（PR 已註明）。
+- *
+- * Unity 對照：像 Gizmos 畫在 ScrollRect 的 content 底下，資料改了才重畫。
+- */
+-import { _decorator, Color, Component, Graphics, Node, UITransform } from 'cc';
+-import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
+-
+-const { ccclass } = _decorator;
+-
+-const REF = 1000;
+-const MARK_RADIUS = 0.085;
+-const FILL_ALPHA = 110;
+-const LINE_ALPHA = 230;
+-
+-function hexToColor(hex: string, alpha: number): Color {
+-    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
+-    if (!m) return new Color(255, 255, 255, alpha);
+-    const n = parseInt(m[1], 16);
+-    return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255, alpha);
+-}
+-
+-@ccclass('HallMapOwnerLayer')
+-export class HallMapOwnerLayer extends Component {
+-    private _paint: Node | null = null;
+-    private _graphics: Graphics | null = null;
+-    private _marks: readonly HallMapOwnerMark[] = [];
+-    private _lastW = -1;
+-    private _lastH = -1;
+-
+-    protected onLoad(): void {
+-        const paint = new Node('hall-map-owner-paint');
+-        paint.layer = this.node.layer;
+-        paint.addComponent(UITransform).setContentSize(REF, REF);
+-        this.node.addChild(paint);
+-        this._paint = paint;
+-        this._graphics = paint.addComponent(Graphics);
+-    }
+-
+-    /** 換一批標記並重畫；標記為空時清空。 */
+-    public render(marks: readonly HallMapOwnerMark[]): void {
+-        this._marks = marks.slice();
+-        this._draw();
+-    }
+-
+-    protected lateUpdate(): void {
+-        const ui = this.node.getComponent(UITransform);
+-        if (!ui || !this._paint) return;
+-        if (ui.width === this._lastW && ui.height === this._lastH) return;
+-        this._lastW = ui.width;
+-        this._lastH = ui.height;
+-        this._paint.setScale(ui.width / REF, ui.height / REF, 1);
+-    }
+-
+-    private _draw(): void {
+-        const g = this._graphics;
+-        if (!g) return;
+-        g.clear();
+-        const r = REF * MARK_RADIUS;
+-        for (const m of this._marks) {
+-            const x = (m.x - 0.5) * REF;
+-            const y = (0.5 - m.y) * REF;
+-            g.fillColor = hexToColor(m.color, FILL_ALPHA);
+-            g.strokeColor = hexToColor(m.color, LINE_ALPHA);
+-            g.lineWidth = 4;
+-            g.circle(x, y, r);
+-            g.fill();
+-            g.stroke();
+-        }
+-    }
+-}
+diff --git a/assets/scripts/ui/components/HallMapOwnerLayer.ts.meta b/assets/scripts/ui/components/HallMapOwnerLayer.ts.meta
+deleted file mode 100644
+index 104a39acd..000000000
+--- a/assets/scripts/ui/components/HallMapOwnerLayer.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "1ee50143-6cec-4af4-9d01-9577e4cc4839",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/components/HallMapTurnPlayer.ts b/assets/scripts/ui/components/HallMapTurnPlayer.ts
+deleted file mode 100644
+index 791d00775..000000000
+--- a/assets/scripts/ui/components/HallMapTurnPlayer.ts
++++ /dev/null
+@@ -1,183 +0,0 @@
+-// @spec-source → UI-2-0123／UI-2-0126（幕府大廳勢力圖：平時縮小、事件聚焦、開 UI 時關閉）
+-/**
+- * HallMapTurnPlayer — 大廳勢力圖的播放元件（薄殼）。
+- *
+- * 只負責把 HallMapStagePose 算好的姿態 tween 到節點上；要播哪幾站、停多久、放多大，
+- * 全部由 planHallMapTurn 與 hall-map-layout.json 決定，這裡不做任何判斷。
+- *
+- * 節點結構（由大廳 screen 建好後指定）：
+- *   viewport（UITransform＋Mask，掛在畫布下）→ content（地圖圖層，中心錨點）
+- *   ping（事件標記，掛在畫布下）→ pingGlyph（字章 Label）、pingLabel（標籤 Label）
+- *
+- * Unity 對照：像一個只播 Timeline 的 PlayableDirector，劇本（steps）由外部系統產生。
+- */
+-import { _decorator, Component, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
+-import type { HallMapLayout, HallMapMode, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+-import { hallMapStagePose, HallMapCanvasSize, HallMapStagePose } from '../../core/systems/HallMapStagePose';
+-import { WorldStageController } from '../../core/systems/WorldStageController';
+-import { isWorldStageFx } from '../../core/systems/WorldStageKindStyle';
+-import { HallMapFxLayer } from './HallMapFxLayer';
+-
+-const { ccclass, property } = _decorator;
+-
+-/** 每一站包一層 id，讓 WorldStageController 排隊、計時、跳過。 */
+-interface HallMapQueueItem {
+-    readonly id: string;
+-    readonly step: HallMapTurnStep;
+-}
+-
+-@ccclass('HallMapTurnPlayer')
+-export class HallMapTurnPlayer extends Component {
+-    @property(Node) viewport: Node | null = null;
+-    @property(Node) content: Node | null = null;
+-    @property(Node) ping: Node | null = null;
+-    @property(Label) pingGlyph: Label | null = null;
+-    @property(Label) pingLabel: Label | null = null;
+-    /** 季節色層：蓋在勢力圖上，位置大小跟著視窗 */
+-    public tint: Node | null = null;
+-    /** 只在放大聚焦時顯示的節點（設計稿 mini 模式不顯示階段標籤） */
+-    public focusOnly: Node[] = [];
+-
+-    /** 事件效果的預設色（事件本身有 fxColor 時優先；未設定用淡米色）。 */
+-    public fxColor = '#F2E8C9';
+-    /** 演出開始／結束時通知（binder 用來顯示或隱藏「跳過」「全部略過」）。 */
+-    public onPlayingChanged: ((playing: boolean) => void) | null = null;
+-
+-    private _layout: HallMapLayout | null = null;
+-    private _canvas: HallMapCanvasSize = { width: 1920, height: 1080 };
+-    private _queue = new WorldStageController<HallMapQueueItem>({
+-        durationMs: (item, index) => this._stepDurationMs(item.step, index),
+-    });
+-    private _steps: readonly HallMapTurnStep[] = [];
+-    private _fx: HallMapFxLayer | null = null;
+-    private _unsubscribe: (() => void) | null = null;
+-
+-    public configure(layout: HallMapLayout, canvas: HallMapCanvasSize): void {
+-        this._layout = layout;
+-        this._canvas = canvas;
+-    }
+-
+-    protected onLoad(): void {
+-        this._unsubscribe = this._queue.subscribe({
+-            onEventStart: (item, index) => this._onStepStart(item.step, index),
+-            onEventEnd: () => this._fx?.stop(),
+-            onFinish: () => {
+-                // 不論自然播完或全部略過，最後都停在最後一站的姿態。
+-                const last = this._steps[this._steps.length - 1];
+-                if (last) this._apply(last.mode, last, true);
+-                this.onPlayingChanged?.(false);
+-            },
+-        });
+-    }
+-
+-    /** 直接切換模式（例如開其他 UI 時 hidden、關掉後 mini），會中斷正在播的序列。 */
+-    public setMode(mode: HallMapMode, instant = false): void {
+-        this._queue.skipAll();
+-        this._apply(mode, null, instant);
+-    }
+-
+-    /** 播放換季聚焦序列；每一站依 startSec 順序播放，每站停留 1.5～2.5 秒（時長由 _stepDurationMs 決定）。 */
+-    public playTurn(steps: readonly HallMapTurnStep[]): void {
+-        this._queue.skipAll();
+-        this._steps = steps.slice();
+-        this._queue.load(steps.map((step, i) => ({ id: String(i), step })));
+-        this.onPlayingChanged?.(this.isPlaying);
+-    }
+-
+-    /** 點「跳過」：跳過目前這一站，接下一站。 */
+-    public skip(): void {
+-        this._queue.skip();
+-    }
+-
+-    /** 點「全部略過」：直接停在最後一站。 */
+-    public skipAll(): void {
+-        this._queue.skipAll();
+-    }
+-
+-    public get isPlaying(): boolean {
+-        return this._queue.status === 'playing';
+-    }
+-
+-    protected onDestroy(): void {
+-        this._unsubscribe?.();
+-        this._fx?.stop();
+-    }
+-
+-    protected update(dt: number): void {
+-        if (this._queue.status === 'playing') this._queue.update(dt * 1000);
+-    }
+-
+-    private _stepDurationMs(step: HallMapTurnStep, index: number): number {
+-        // 每站停 1.5～2.5 秒；取「到下一站的間隔」再夾在範圍內，最後一站用 2 秒。
+-        const next = this._steps[index + 1];
+-        const gap = next ? (next.startSec - step.startSec) * 1000 : 2000;
+-        return Math.min(2500, Math.max(1500, gap));
+-    }
+-
+-    private _onStepStart(step: HallMapTurnStep, index: number): void {
+-        this._apply(step.mode, step, false);
+-        const fx = step.event?.fx;
+-        if (fx && isWorldStageFx(fx)) {
+-            this._fxLayer().play(fx, step.event?.fxColor ?? this.fxColor, this._stepDurationMs(step, index) / 1000, step.line ?? null);
+-        }
+-    }
+-
+-    private _fxLayer(): HallMapFxLayer {
+-        if (!this._fx) this._fx = new HallMapFxLayer(this.ping ?? this.node);
+-        return this._fx;
+-    }
+-
+-    private _apply(mode: HallMapMode, step: HallMapTurnStep | null, instant: boolean): void {
+-        if (!this._layout) return;
+-        const pose = hallMapStagePose(mode, step?.focus ?? null, this._layout, this._canvas);
+-        const sec = instant ? 0 : this._layout.transitionSec;
+-        this._tweenRect(this.viewport, pose.viewport, sec);
+-        this._tweenRect(this.tint, pose.viewport, sec);
+-        this._tweenRect(this.content, pose.content, sec);
+-        if (this.viewport) this.viewport.active = pose.viewport.visible;
+-        if (this.tint) this.tint.active = pose.viewport.visible;
+-        for (const node of this.focusOnly) node.active = mode === 'focus';
+-        this._applyPing(pose, step);
+-    }
+-
+-    private _tweenRect(node: Node | null, r: { x: number; y: number; width: number; height: number }, sec: number): void {
+-        if (!node) return;
+-        const ui = node.getComponent(UITransform);
+-        Tween.stopAllByTarget(node);
+-        if (sec <= 0) {
+-            node.setPosition(r.x, r.y, 0);
+-            ui?.setContentSize(r.width, r.height);
+-            return;
+-        }
+-        tween(node).to(sec, { position: new Vec3(r.x, r.y, 0) }, { easing: 'sineInOut' }).start();
+-        if (ui) {
+-            Tween.stopAllByTarget(ui);
+-            tween(ui).to(sec, { width: r.width, height: r.height }, { easing: 'sineInOut' }).start();
+-        }
+-    }
+-
+-    private _applyPing(pose: HallMapStagePose, step: HallMapTurnStep | null): void {
+-        if (!this.ping) return;
+-        this.ping.active = pose.ping.visible;
+-        if (!pose.ping.visible) return;
+-        this.ping.setPosition(pose.ping.x, pose.ping.y, 0);
+-        if (this.pingGlyph) this.pingGlyph.string = step?.event?.glyph ?? '';
+-        if (this.pingLabel) {
+-            this.pingLabel.string = step?.event?.label ?? '';
+-            // 標籤放在標記左邊或右邊，避免超出地圖。
+-            const x = Math.abs(this.pingLabel.node.position.x);
+-            this.pingLabel.node.setPosition(pose.ping.labelSide === 'left' ? -x : x, this.pingLabel.node.position.y, 0);
+-        }
+-        // 事件章落下：從上方縮小落入，再回原位。
+-        const glyphNode = this.pingGlyph?.node;
+-        if (glyphNode) {
+-            Tween.stopAllByTarget(glyphNode);
+-            const base = glyphNode.position.clone();
+-            glyphNode.setPosition(base.x, base.y + 60, 0);
+-            glyphNode.setScale(0.3, 0.3, 1);
+-            tween(glyphNode)
+-                .to(0.5, { position: base, scale: new Vec3(1, 1, 1) }, { easing: 'backOut' })
+-                .start();
+-        }
+-    }
+-}
+diff --git a/assets/scripts/ui/components/HallMapTurnPlayer.ts.meta b/assets/scripts/ui/components/HallMapTurnPlayer.ts.meta
+deleted file mode 100644
+index 1f1745465..000000000
+--- a/assets/scripts/ui/components/HallMapTurnPlayer.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "3b073dcc-0219-42d4-96b7-3b7336db59db",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index c15694b26..2fe9438a4 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -6,9 +6,8 @@
+  *   （畫面轉出的是 panel，不是 Button，所以直接聽 TOUCH_END）。
+  * - 依季節序號與當地小時解析主題（HallTheme），交給 LobbyHallThemeApplier／LobbyHallThemeNodeView 套到節點。
+  * - 在畫面根節點下加一層季節粒子（HallSeasonFxLayer），換季時重撒。
+- * - 沙盤群組之後、粒子之下加一層 Q 版武將人群（HallStageCrowd＋LobbyHallStageController，UI-2-0150），
++ * - 泡泡之後、粒子之下加一層 Q 版武將人群（HallStageCrowd＋LobbyHallStageController，UI-2-0150），
+  *   開啟期間每隔 STAGE_TICK_SEC 秒 tick 一次（點位本身 60 秒才輪換）。
+- * - 以 sandbox 為勢力圖視窗、map-ping 為事件標記掛 HallMapTurnPlayer，換季時播聚焦序列（UI-2-0151）。
+  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
+  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
+  */
+@@ -17,7 +16,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { withTapSfx } from './UiTapSfx';
+ import { loadGeneralAvatar } from './GeneralAvatarLoader';
+ import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
+-import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
++import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
+ import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+ import { HallBubbleState } from '../../core/systems/HallBubbleState';
+ import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
+@@ -29,8 +28,6 @@ import type { HallStageCast } from '../../core/systems/HallStageDirector';
+ import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
+ import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
+ import type { PinnedMissionView } from '../../core/mission/MissionReactionCards';
+-import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
+-import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
+ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
+ import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
+ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+@@ -65,12 +62,6 @@ const DOCK_ROW_PAD = 8;
+ /** 底部導覽距畫面底（版面 lobby-hall-screen.dock 的 widget.bottom） */
+ const DOCK_BOTTOM = 24;
+ 
+-/** 勢力圖演出的跳過列：設計座標，頂端距離與寬高待整合建置截圖確認 */
+-const MAP_SKIP_BAR_TOP = 150;
+-const MAP_SKIP_BAR_WIDTH = 340;
+-const MAP_SKIP_BAR_HEIGHT = 48;
+-const MAP_SKIP_BTN_WIDTH = 150;
+-const MAP_SKIP_BTN_GAP = 20;
+ 
+ export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
+ 
+@@ -117,10 +108,6 @@ export interface LobbyHallScreenDeps {
+     readonly onRunningMission?: (missionId: string) => void;
+     /** 人群設定；設定檔沒載到時為 null，不建人群層 */
+     readonly stage?: LobbyHallStageDepsInput | null;
+-    /** 勢力圖三態版面；沒載到時為 null，不掛地圖播放 */
+-    readonly mapLayout?: HallMapLayout | null;
+-    /** 勢力圖演出的跳過鈕文字（由場景用 i18n 給）；沒給就不建跳過列 */
+-    readonly mapSkipLabels?: { readonly skip: string; readonly skipAll: string } | null;
+ }
+ 
+ export interface LobbyHallTopbarView {
+@@ -153,12 +140,9 @@ function setText(node: Node | null | undefined, text: string): void {
+     label.string = text;
+ }
+ 
+-/** 綁定器自建、緊接在沙盤後面的圖層節點名稱 */
++/** 綁定器自建、緊接在泡泡後面的圖層節點名稱 */
+ const LAYER_NAMES: readonly string[] = ['HallStageCrowd', 'HallSeasonFx'];
+ 
+-/** 版面裡沙盤群組（sandbox-group）的固定尺寸 */
+-const HALL_SANDBOX_WIDTH = 1920;
+-const HALL_SANDBOX_HEIGHT = 1080;
+ 
+ /** 計算大廳底欄子選單的水平置中偏移，使選單對齊觸發按鈕且不超出大廳左右邊界。 */
+ export function computeSubMenuCenterX(
+@@ -190,9 +174,6 @@ export class LobbyHallScreenBinder {
+     private _bubbleAccept: (() => void) | null = null;
+     private _bubbleDecline: (() => void) | null = null;
+     private _talkButtons: UiButtonHandle[] = [];
+-    private _map: HallMapTurnPlayer | null = null;
+-    /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
+-    private _mapOwners: HallMapOwnerLayer | null = null;
+     /** 點迷你勢力圖開天下大地圖疊層（PROG-2-12206） */
+     private readonly _worldMap = new WorldMapEntry(this._screenRoot);
+     private readonly _tickStage = (): void => {
+@@ -221,8 +202,6 @@ export class LobbyHallScreenBinder {
+         // QA 掛鉤（?qaWorldMap=1，僅預覽模式）：進大廳後自動開天下大地圖
+         if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
+         this._bindBubbleChoices();
+-        if (_deps.mapLayout) this._map = this._createMapPlayer(_deps.mapLayout);
+-        if (this._map && _deps.mapSkipLabels) this._createMapSkipBar(this._map, _deps.mapSkipLabels);
+         if (_deps.stage) this._createStage(_deps.stage);
+         if (_deps.fxConfig) this._fx = this._createFxLayer(_deps.fxConfig);
+     }
+@@ -557,14 +536,8 @@ export class LobbyHallScreenBinder {
+         return node.position.x + (node.parent?.position.x ?? 0);
+     }
+ 
+-    /** 播放換季聚焦序列；沒有地圖播放器時不動 */
+-    playMapTurn(steps: readonly HallMapTurnStep[]): void {
+-        this._map?.playTurn(steps);
+-    }
+-
+-    /** 州色圖層換一批標記（換季、事件、勢力變動後呼叫） */
++    /** 大地圖州色換一批標記（換季、事件、勢力變動後呼叫） */
+     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
+-        this._mapOwners?.render(marks);
+         this._worldMap.setMarks(marks);
+     }
+ 
+@@ -846,7 +819,7 @@ export class LobbyHallScreenBinder {
+         widget.updateAlignment();
+     }
+ 
+-    /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內並避開啟用中的天下勢力圖 */
++    /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內 */
+     private _placeBubbleAbove(bubble: Node, generalId: string): void {
+         const widget = bubble.getComponent(Widget);
+         const head = this._crowd?.headPositionOf(generalId);
+@@ -856,51 +829,10 @@ export class LobbyHallScreenBinder {
+         const margin = 12;
+         const halfW = size.width / 2;
+         const maxH = parentSize.width / 2 - halfW - margin;
+-        let hCenter = Math.max(-maxH, Math.min(maxH, head.x));
++        const hCenter = Math.max(-maxH, Math.min(maxH, head.x));
+         // 泡泡下緣在全場最高那顆頭之上（不蓋到旁邊的人與名牌）；上緣離畫面頂至少留一個邊距
+         const clear = this._crowd?.topHeadY?.() ?? null;
+-        let top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
+-
+-        const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
+-        const sandboxTrans = sandbox?.active ? sandbox.getComponent(UITransform) : null;
+-        if (sandbox && sandbox.active && sandboxTrans) {
+-            sandbox.getComponent(Widget)?.updateAlignment();
+-            let sbCenterX = sandbox.position.x;
+-            let sbCenterY = sandbox.position.y;
+-            let cur: Node | null = sandbox.parent;
+-            let depth = 0;
+-            while (cur && cur !== bubble.parent && depth++ < 4) {
+-                sbCenterX += cur.position?.x ?? 0;
+-                sbCenterY += cur.position?.y ?? 0;
+-                cur = cur.parent;
+-            }
+-            const sbScaleX = Math.abs(sandbox.scale?.x ?? 1);
+-            const sbScaleY = Math.abs(sandbox.scale?.y ?? 1);
+-            const sbHalfW = (sandboxTrans.width * sbScaleX) / 2;
+-            const sbHalfH = (sandboxTrans.height * sbScaleY) / 2;
+-            const sbTop = parentSize.height / 2 - (sbCenterY + sbHalfH) - 28;
+-            const sbBottom = parentSize.height / 2 - (sbCenterY - sbHalfH);
+-            const overlapX = Math.abs(hCenter - sbCenterX) < (halfW + sbHalfW + margin);
+-            const overlapY = top < (sbBottom + margin) && (top + size.height) > (sbTop - margin);
+-            if (overlapX && overlapY) {
+-                const maxTop = Math.max(margin, parentSize.height - size.height - 120);
+-                const pushDownTop = sbBottom + margin;
+-                if (pushDownTop <= maxTop) {
+-                    // 優先維持在說話武將同欄正下方，避免橫移太遠失去指向性（Issue #2159）
+-                    top = Math.max(top, pushDownTop);
+-                } else {
+-                    const leftCandidate = sbCenterX - sbHalfW - halfW - margin;
+-                    const rightCandidate = sbCenterX + sbHalfW + halfW + margin;
+-                    if (head.x <= sbCenterX && leftCandidate >= -maxH) {
+-                        hCenter = leftCandidate;
+-                    } else if (rightCandidate <= maxH) {
+-                        hCenter = rightCandidate;
+-                    } else {
+-                        top = maxTop;
+-                    }
+-                }
+-            }
+-        }
++        const top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
+ 
+         widget.isAbsoluteHorizontalCenter = true;
+         widget.isAbsoluteTop = true;
+@@ -928,78 +860,6 @@ export class LobbyHallScreenBinder {
+         node.on(Node.EventType.TOUCH_END, withTapSfx(handler));
+     }
+ 
+-    private _createMapPlayer(layout: HallMapLayout): HallMapTurnPlayer | null {
+-        const viewport = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
+-        if (!viewport) return null;
+-        const ping = findUcufNode(this._screenRoot, 'lobby-hall-screen.map-ping');
+-        const labels = ping ? ping.children.map((c) => c.getComponent(Label)).filter((l): l is Label => !!l) : [];
+-        // 掛在沙盤的父節點：hidden 模式會關掉視窗節點，元件不能跟著停
+-        const playerHost = viewport.parent ?? this._screenRoot;
+-        // 同上：保留下來的畫面上已有舊場景的播放元件，先移除再加，避免換季動畫重複播
+-        const stalePlayer = playerHost.getComponent(HallMapTurnPlayer);
+-        if (stalePlayer) stalePlayer.destroy();
+-        const player = playerHost.addComponent(HallMapTurnPlayer);
+-        player.viewport = viewport;
+-        // 州色圖層當作地圖 content（PROG-2-10479）：跟著視窗縮放與聚焦移動；舊的先移除避免重複
+-        const staleLayer = viewport.getChildByName('hall-map-owners');
+-        if (staleLayer) staleLayer.destroy();
+-        const layerNode = new Node('hall-map-owners');
+-        layerNode.layer = viewport.layer;
+-        layerNode.addComponent(UITransform).setContentSize(HALL_SANDBOX_WIDTH, HALL_SANDBOX_HEIGHT);
+-        viewport.addChild(layerNode);
+-        this._mapOwners = layerNode.addComponent(HallMapOwnerLayer);
+-        player.content = layerNode;
+-        player.ping = ping;
+-        player.pingGlyph = labels[0] ?? null;
+-        player.pingLabel = labels[1] ?? null;
+-        player.tint = findUcufNode(this._screenRoot, 'lobby-hall-screen.season-tint');
+-        player.focusOnly = ['stage-s1', 'stage-s2', 'stage-s3']
+-            .map((id) => findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`))
+-            .filter((n): n is Node => !!n);
+-        // 沙盤群組固定 1920×1080 置中，座標要用群組尺寸；用實際畫面寬度會在寬螢幕把地圖往左推
+-        player.configure(layout, { width: HALL_SANDBOX_WIDTH, height: HALL_SANDBOX_HEIGHT });
+-        player.setMode('mini', true);
+-        return player;
+-    }
+-
+-    /** 演出期間顯示「跳過」「全部略過」，演出結束後隱藏（PROG-2-11256）。 */
+-    private _createMapSkipBar(player: HallMapTurnPlayer, labels: { readonly skip: string; readonly skipAll: string }): void {
+-        const stale = this._screenRoot.getChildByName('hall-map-skip-bar');
+-        if (stale) stale.destroy();
+-        const bar = new Node('hall-map-skip-bar');
+-        bar.layer = this._screenRoot.layer;
+-        bar.addComponent(UITransform).setContentSize(MAP_SKIP_BAR_WIDTH, MAP_SKIP_BAR_HEIGHT);
+-        const widget = bar.addComponent(Widget);
+-        widget.isAbsoluteHorizontalCenter = true;
+-        widget.isAbsoluteTop = true;
+-        widget.horizontalCenter = 0;
+-        widget.top = MAP_SKIP_BAR_TOP;
+-        widget.updateAlignment();
+-        this._screenRoot.addChild(bar);
+-        const half = (MAP_SKIP_BTN_WIDTH + MAP_SKIP_BTN_GAP) / 2;
+-        const addButton = (name: string, x: number, text: string, handler: () => void): void => {
+-            const btn = new Node(name);
+-            btn.layer = bar.layer;
+-            btn.addComponent(UITransform).setContentSize(MAP_SKIP_BTN_WIDTH, MAP_SKIP_BAR_HEIGHT);
+-            const label = btn.addComponent(Label);
+-            label.string = text;
+-            label.fontSize = 24;
+-            label.lineHeight = 28;
+-            btn.setPosition(x, 0, 0);
+-            bar.addChild(btn);
+-            btn.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
+-                if (event) event.propagationStopped = true;
+-                handler();
+-            });
+-        };
+-        addButton('btn-map-skip', -half, labels.skip, () => player.skip());
+-        addButton('btn-map-skip-all', half, labels.skipAll, () => player.skipAll());
+-        bar.active = false;
+-        player.onPlayingChanged = (playing: boolean): void => {
+-            bar.active = playing;
+-        };
+-    }
+-
+     private _createStage(input: LobbyHallStageDepsInput): void {
+         const node = new Node('HallStageCrowd');
+         node.layer = this._screenRoot.layer;
+diff --git a/assets/scripts/ui/core/LobbyHallThemeApplier.ts b/assets/scripts/ui/core/LobbyHallThemeApplier.ts
+index bc553cefa..639aee117 100644
+--- a/assets/scripts/ui/core/LobbyHallThemeApplier.ts
++++ b/assets/scripts/ui/core/LobbyHallThemeApplier.ts
+@@ -12,7 +12,6 @@ import type { HallTheme, HallTint } from '../../core/systems/HallTheme';
+ export const LOBBY_HALL_THEME_NODE_IDS = {
+     background: 'lobby-hall-screen.hall-bg',
+     nightTint: 'lobby-hall-screen.night-tint',
+-    seasonTint: 'lobby-hall-screen.season-tint',
+     sunrays: 'lobby-hall-screen.sunrays',
+     festivalDecor: 'lobby-hall-screen.festival-slot',
+ } as const;
+@@ -42,7 +41,6 @@ export class LobbyHallThemeApplier {
+         view.setActive(ids.nightTint, theme.nightTint !== null);
+         if (theme.nightTint) view.setTint(ids.nightTint, theme.nightTint);
+ 
+-        view.setTint(ids.seasonTint, theme.seasonTint);
+         view.setActive(ids.sunrays, theme.sunrays);
+ 
+         // 節慶裝飾槽平時隱藏；有節慶裝飾才開（E-6：節慶槽位平時為空，由配置開啟）
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1ab98f5d7..f6adb23cf 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -67,13 +67,12 @@ import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambit
+ import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
+ import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
+ import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
+-import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+ import { boardToHub, findCard, missionRowStatusText, type WallOfTheme } from '../mission/MissionBoardPresenter';
+ import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/MissionTypes';
+ import { missionContextOf } from '../mission/MissionContext';
+ import { MissionHallScreens } from '../mission/MissionHallScreens';
+ import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
+-import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
++import { hallMapEventsOf, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+ import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
+ import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
+ import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
+@@ -809,8 +808,6 @@ export class LobbyScene extends Component {
+     private _hallThemeConfig: HallThemeConfig | null = null;
+     private _lobbyBackdrop: LobbyBackdrop | null = null;
+     private _lobbyBackdropConfig: HallThemeConfig | null = null;
+-    /** 大廳沒開時收到的換季聚焦序列，下次開大廳播一次 */
+-    private _pendingHallMapTurn: HallMapTurnStep[] | null = null;
+     /** 勢力圖州色重畫（PROG-2-10479）；大廳資料載入後注入 */
+     private _refreshHallMapOwners: (() => void) | null = null;
+     private _hallBoard: HallBoardPanelController | null = null;
+@@ -6572,14 +6569,13 @@ export class LobbyScene extends Component {
+     }
+ 
+     private async _mountLobbyHall(): Promise<void> {
+-        const [themeConfig, fxConfig, stageLayout, stageDecor, wanderRaw, chatRaw, mapLayout, mapCatalog, provinceFile] = await Promise.all([
++        const [themeConfig, fxConfig, stageLayout, stageDecor, wanderRaw, chatRaw, mapCatalog, provinceFile] = await Promise.all([
+             this._loadDataJson<HallThemeConfig>('data/hall-map/hall-theme'),
+             this._loadDataJson<HallSeasonFxConfig>('data/hall-map/hall-season-fx'),
+             this._loadDataJson<HallStageLayout>('data/hall-map/hall-stage-spots'),
+             this._loadDataJson<HallStageDecor>('data/hall-map/hall-stage-decor'),
+             this._loadDataJson<unknown>('data/hall-map/hall-wander'),
+             this._loadDataJson<unknown>('data/hall-map/hall-chat-lines'),
+-            this._loadDataJson<HallMapLayout>('data/hall-map/hall-map-layout'),
+             this._loadDataJson<HallMapEventCatalog>('data/hall-map/hall-map-events'),
+             this._loadDataJson<{ provinces: HallMapProvinceSource[] }>('data/hall-map/han13-provinces'),
+         ]);
+@@ -6639,9 +6635,6 @@ export class LobbyScene extends Component {
+                     canPairTalk: () => this._canLobbyTalk(),
+                 }
+                 : null,
+-            mapLayout,
+-            // 勢力圖演出的跳過鈕（PROG-2-11256）：沿用既有 i18n 鍵
+-            mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
+         });
+         host.node.active = false;
+         this._mountMoreMenu(host.node);
+@@ -6650,9 +6643,9 @@ export class LobbyScene extends Component {
+         this._sortieHint = this._createSortieHint(host.node);
+         // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
+         this._refreshLobbyHallTopbar();
+-        // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
+-        if (mapLayout && mapCatalog && provinceFile?.provinces) {
+-            const config = { layout: mapLayout, catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
++        // 天下大地圖的州色與季事件城旁標記（UI-2-0151）
++        if (mapCatalog && provinceFile?.provinces) {
++            const config = { catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+             // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
+             const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
+             services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
+@@ -6671,11 +6664,7 @@ export class LobbyScene extends Component {
+                     const drained = services().session.drainWorldEvents();
+                     const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
+                     this._refreshHallMapOwners?.();
+-                    const steps = buildHallMapTurnSteps(events, config);
+                     this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
+-                    if (!hasHallMapFocus(steps)) return;
+-                    if (host.node.active) this._lobbyHall?.playMapTurn(steps);
+-                    else this._pendingHallMapTurn = steps;
+                 }),
+             );
+         }
+@@ -6917,10 +6906,6 @@ export class LobbyScene extends Component {
+         this._refreshLobbyHallTopbar();
+         this._refreshLobbyHallMissions();
+         this._lobbyHall?.openStage();
+-        if (this._pendingHallMapTurn) {
+-            this._lobbyHall?.playMapTurn(this._pendingHallMapTurn);
+-            this._pendingHallMapTurn = null;
+-        }
+         // 新手引導未看完時維持在大堂之上（PROG-2-2222：大堂改在開場結束才開，不能蓋住引導）
+         this._openingPanels?.refreshOnboarding();
+         // 大堂剛啟用的這一幀 Widget 尚未對齊，下一幀再定位一次聚焦框（PROG-2-2226）
+diff --git a/tests/HallLandscapeFit.test.ts b/tests/HallLandscapeFit.test.ts
+index fe909201b..0b8cefa78 100644
+--- a/tests/HallLandscapeFit.test.ts
++++ b/tests/HallLandscapeFit.test.ts
+@@ -22,12 +22,6 @@ const CONFIG: HallThemeConfig = {
+     night: { startHour: 18, endHour: 6 },
+     nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
+     sunraySeasons: ['summer'],
+-    seasonTint: {
+-        spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
+-        summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
+-        autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
+-        winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
+-    },
+     festivals: {},
+ };
+ 
+diff --git a/tests/HallMapFocusPlanner.test.ts b/tests/HallMapFocusPlanner.test.ts
+deleted file mode 100644
+index 498e5354d..000000000
+--- a/tests/HallMapFocusPlanner.test.ts
++++ /dev/null
+@@ -1,93 +0,0 @@
+-/**
+- * HallMapFocusPlanner.test.ts — 大廳勢力圖縮放聚焦規劃（UI-2-0128，UI-2-0123 子項）
+- */
+-import { assert, TestSuite } from './TestRunner';
+-import {
+-    computeHallMapFocus,
+-    HallMapLayout,
+-    planHallMapTurn,
+-    readProvinceCentroids,
+-} from '../assets/scripts/core/systems/HallMapFocusPlanner';
+-
+-function loadJson<T>(rel: string): T {
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const fs = require('fs') as typeof import('fs');
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const path = require('path') as typeof import('path');
+-    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')) as T;
+-}
+-
+-export function createHallMapFocusPlannerSuite(): TestSuite {
+-    const suite = new TestSuite('HallMapFocusPlanner');
+-    const layout = loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json');
+-    const provinces = loadJson<{ provinces: { id: string; centroid?: number[] }[] }>(
+-        'assets/resources/data/hall-map/han13-provinces.json',
+-    ).provinces;
+-    const centroids = readProvinceCentroids(provinces);
+-    const focusRect = layout.modes.focus;
+-
+-    suite.test('十三州都有落在 0~1 內的中心點', () => {
+-        assert.equals(13, Object.keys(centroids).length);
+-        for (const id of Object.keys(centroids)) {
+-            assert.inRange(centroids[id][0], 0, 1, `${id} x`);
+-            assert.inRange(centroids[id][1], 0, 1, `${id} y`);
+-        }
+-    });
+-
+-    suite.test('聚焦兗州：與設計稿相同，標記落在視窗中央、圖層不露空白', () => {
+-        const f = computeHallMapFocus('yan', centroids, layout)!;
+-        assert.inRange(f.pingX, focusRect.x + focusRect.width / 2 - 1, focusRect.x + focusRect.width / 2 + 1);
+-        assert.inRange(f.contentOffsetX, focusRect.width * (1 - focusRect.zoom), 0);
+-        // 兗州偏北，垂直方向被夾在頂端：位移為 0，標記高於視窗中線。
+-        assert.equals(0, f.contentOffsetY);
+-        assert.isTrue(f.pingY < focusRect.y + focusRect.height / 2);
+-    });
+-
+-    suite.test('每一州的事件標記都留在聚焦視窗內', () => {
+-        for (const id of Object.keys(centroids)) {
+-            const f = computeHallMapFocus(id, centroids, layout)!;
+-            assert.inRange(f.pingX, focusRect.x, focusRect.x + focusRect.width, `${id} pingX`);
+-            assert.inRange(f.pingY, focusRect.y, focusRect.y + focusRect.height, `${id} pingY`);
+-        }
+-    });
+-
+-    suite.test('偏西的州標籤放右邊，偏東的放左邊', () => {
+-        const edges = { west: [0.02, 0.5], east: [0.98, 0.5] } as const;
+-        assert.equals('right', computeHallMapFocus('west', edges, layout)!.labelSide);
+-        assert.equals('left', computeHallMapFocus('east', edges, layout)!.labelSide);
+-        assert.equals('left', computeHallMapFocus('xu', centroids, layout)!.labelSide);
+-    });
+-
+-    suite.test('查不到的州回傳 null', () => {
+-        assert.equals(null, computeHallMapFocus('nowhere', centroids, layout));
+-    });
+-
+-    suite.test('換季序列：逐州聚焦、依停留秒數排時間、最後回到 mini', () => {
+-        const steps = planHallMapTurn([
+-            { provinceId: 'yan', label: '烏巢告急 · 兗州', glyph: '戰' },
+-            { provinceId: 'jing', label: '劉表屯兵 · 荊州', glyph: '兵' },
+-        ], centroids, layout);
+-        assert.lengthEquals(3, steps);
+-        assert.equals('focus', steps[0].mode);
+-        assert.equals(0, steps[0].startSec);
+-        assert.equals('jing', steps[1].focus!.provinceId);
+-        assert.equals(layout.seasonTurn.dwellSec, steps[1].startSec);
+-        assert.equals('mini', steps[2].mode);
+-        assert.equals(layout.seasonTurn.dwellSec * 2, steps[2].startSec);
+-    });
+-
+-    suite.test('換季序列略過未知州並遵守事件上限', () => {
+-        const many = ['nowhere', 'yan', 'jing', 'yang', 'yi', 'xu', 'qing'].map(id => ({ provinceId: id, label: id, glyph: '事' }));
+-        const steps = planHallMapTurn(many, centroids, layout);
+-        assert.lengthEquals(layout.seasonTurn.maxEvents + 1, steps);
+-        assert.equals('yan', steps[0].event!.provinceId);
+-    });
+-
+-    suite.test('沒有事件時只回一站 mini', () => {
+-        const steps = planHallMapTurn([], centroids, layout);
+-        assert.lengthEquals(1, steps);
+-        assert.equals('mini', steps[0].mode);
+-    });
+-
+-    return suite;
+-}
+diff --git a/tests/HallMapSeasonFx.test.ts b/tests/HallMapSeasonFx.test.ts
+index ee5544559..9122695b4 100644
+--- a/tests/HallMapSeasonFx.test.ts
++++ b/tests/HallMapSeasonFx.test.ts
+@@ -1,12 +1,11 @@
+ /**
+- * HallMapSeasonFx.test.ts — 季度演出：事件總線每一種 kind 都有字章與效果；顏色工具
++ * HallMapSeasonFx.test.ts — 季度演出：事件總線每一種 kind 都有字章與效果
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { WORLD_EVENT_KINDS } from '../assets/scripts/core/systems/RivalWorldEvents';
+-import { isWorldStageFx, worldStageHexRgb } from '../assets/scripts/core/systems/WorldStageKindStyle';
++import { isWorldStageFx } from '../assets/scripts/core/systems/WorldStageKindStyle';
+ import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
+ import { mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
+-import { computeHallMapFxLine, HallMapLayout, planHallMapTurn, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
+ 
+ function loadCatalog(): HallMapEventCatalog {
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+@@ -21,22 +20,6 @@ const NAMES = {
+     provinceName: (id: string) => id,
+ };
+ 
+-function loadCatalogLayout(): HallMapLayout {
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const fs = require('fs') as typeof import('fs');
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const path = require('path') as typeof import('path');
+-    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/hall-map-layout.json'), 'utf8')) as HallMapLayout;
+-}
+-
+-function loadCatalogProvinces(): { id: string; centroid?: number[] }[] {
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const fs = require('fs') as typeof import('fs');
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const path = require('path') as typeof import('path');
+-    return (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string; centroid?: number[] }[] }).provinces;
+-}
+-
+ export function createHallMapSeasonFxSuite(): TestSuite {
+     const suite = new TestSuite('HallMapSeasonFx');
+ 
+@@ -125,39 +108,6 @@ export function createHallMapSeasonFxSuite(): TestSuite {
+         assert.equals('jing', ev[0].provinceId);
+     });
+ 
+-    suite.test('兩地實線：端點相對事件州的位移，與根據地座標差成正比；缺端點回 null', () => {
+-        const layout = loadCatalogLayout();
+-        const centroids = { yan: [0.5, 0.5] as const, jing: [0.7, 0.9] as const };
+-        const line = computeHallMapFxLine(
+-            { provinceId: 'yan', label: '', glyph: '', fromProvinceId: 'yan', toProvinceId: 'jing' },
+-            centroids,
+-            layout,
+-        );
+-        assert.isTrue(!!line);
+-        assert.equals(0, line!.from.x);
+-        assert.equals(0, line!.from.y);
+-        const zoom = Math.max(1, layout.modes.focus.zoom);
+-        const contentW = layout.modes.focus.width * zoom;
+-        const contentH = layout.modes.focus.height * zoom;
+-        assert.isTrue(Math.abs(line!.to.x - 0.2 * contentW) < 1e-6);
+-        assert.isTrue(Math.abs(line!.to.y - 0.4 * contentH) < 1e-6);
+-        assert.equals(null, computeHallMapFxLine({ provinceId: 'yan', label: '', glyph: '', toProvinceId: 'jing' }, centroids, layout));
+-    });
+-
+-    suite.test('planHallMapTurn 每個聚焦站帶上 line；mini 站為 null', () => {
+-        const layout = loadCatalogLayout();
+-        const centroids = readProvinceCentroids(loadCatalogProvinces());
+-        const steps = planHallMapTurn(
+-            [{ provinceId: 'yan', label: '', glyph: '', fx: 'link', fromProvinceId: 'yan', toProvinceId: 'jing' }],
+-            centroids,
+-            layout,
+-        );
+-        assert.equals('focus', steps[0].mode);
+-        assert.isTrue(!!steps[0].line);
+-        assert.equals('mini', steps[steps.length - 1].mode);
+-        assert.equals(null, steps[steps.length - 1].line!);
+-    });
+-
+     suite.test('每一種 kind 經 mapper 都對應到自己的字章與效果，不掉到預設（天下大勢 12 種）', () => {
+         const catalog = loadCatalog();
+         const cat = { ...catalog, nationSeats: { wei: 'yan' } };
+@@ -184,13 +134,5 @@ export function createHallMapSeasonFxSuite(): TestSuite {
+         assert.equals('jing', toPlayer.toProvinceId!);
+     });
+ 
+-    suite.test('hex 顏色解析：#RRGGBB 正確，格式錯誤退回白色', () => {
+-        const c = worldStageHexRgb('#C0392B');
+-        assert.equals(0xc0, c.r);
+-        assert.equals(0x39, c.g);
+-        assert.equals(0x2b, c.b);
+-        assert.equals(255, worldStageHexRgb('oops').r);
+-    });
+-
+     return suite;
+ }
+diff --git a/tests/HallMapSeasonTurn.test.ts b/tests/HallMapSeasonTurn.test.ts
+index eccf14c60..8e731f63a 100644
+--- a/tests/HallMapSeasonTurn.test.ts
++++ b/tests/HallMapSeasonTurn.test.ts
+@@ -1,11 +1,10 @@
+ /**
+- * HallMapSeasonTurn.test.ts — 他國季事件轉成大廳勢力圖聚焦序列（UI-2-0151）
++ * HallMapSeasonTurn.test.ts — 他國季事件轉成大地圖事件（UI-2-0151）
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { nationDef } from '../assets/scripts/core/systems/RivalNations';
+ import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
+-import type { HallMapLayout } from '../assets/scripts/core/systems/HallMapFocusPlanner';
+-import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
++import { hallMapEventsOf, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
+ import { battleWorldEvents, createWorldEventQueue, drainWorldEvents, enqueueWorldEvents } from '../assets/scripts/core/systems/RivalWorldEvents';
+ import { cityEventIdsOf } from '../assets/scripts/core/world/CityEventMarks';
+ import type { AutoBattleResult } from '../assets/scripts/core/systems/RivalNations';
+@@ -19,7 +18,6 @@ function loadJson<T>(rel: string): T {
+ }
+ 
+ const CONFIG = {
+-    layout: loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json'),
+     catalog: loadJson<HallMapEventCatalog>('assets/resources/data/hall-map/hall-map-events.json'),
+     provinces: loadJson<{ provinces: HallMapProvinceSource[] }>('assets/resources/data/hall-map/han13-provinces.json').provinces,
+     nationName: (id: string) => nationDef(id)?.name,
+@@ -28,21 +26,6 @@ const CONFIG = {
+ export function createHallMapSeasonTurnSuite(): TestSuite {
+     const suite = new TestSuite('HallMapSeasonTurn');
+ 
+-    suite.test('魏國來犯：聚焦魏國根據地，標籤帶勢力名，最後回到 mini', () => {
+-        const steps = buildHallMapTurnSteps([{ nationId: 'wei', kind: 'attack' }], CONFIG);
+-        assert.isTrue(hasHallMapFocus(steps));
+-        const focus = steps.find((s) => s.mode === 'focus');
+-        assert.equals(focus!.focus!.provinceId, CONFIG.catalog.nationSeats.wei);
+-        assert.contains(focus!.event!.label, nationDef('wei')!.name);
+-        assert.equals(steps[steps.length - 1].mode, 'mini');
+-    });
+-
+-    suite.test('沒有可播事件時只有 mini，不需要播', () => {
+-        const steps = buildHallMapTurnSteps([{ nationId: 'nobody', kind: 'attack' }], CONFIG);
+-        assert.isFalse(hasHallMapFocus(steps));
+-        assert.isFalse(hasHallMapFocus(buildHallMapTurnSteps([], CONFIG)));
+-    });
+-
+     // PROG-2-12560：真實戰鬥事件 → 季事件總線 → 大地圖城旁標記（不注入）
+     const PLAYER_CATALOG = { ...CONFIG.catalog, playerSeat: 'player-seat-province' };
+     const capitalOf = (p: string): string | null => `CAP_${p}`;
+diff --git a/tests/HallMapSeasonWiring.test.ts b/tests/HallMapSeasonWiring.test.ts
+index 8e407559f..e4e74bb3c 100644
+--- a/tests/HallMapSeasonWiring.test.ts
++++ b/tests/HallMapSeasonWiring.test.ts
+@@ -1,13 +1,12 @@
+ /**
+- * HallMapSeasonWiring.test.ts — 季度推進發出他國事件，接到大廳勢力圖聚焦序列（UI-2-0130，UI-2-0123 子項）
++ * HallMapSeasonWiring.test.ts — 季度推進發出他國事件，接到勢力圖地圖事件（UI-2-0130，UI-2-0123 子項）
+  *
+- * Unity 對照：PlayMode 前的 EditMode 接線測試，只驗證事件從 GameSession 一路流到鏡頭序列，不碰畫面。
++ * Unity 對照：PlayMode 前的 EditMode 接線測試，只驗證事件從 GameSession 一路流到地圖事件，不碰畫面。
+  */
+ import { TestSuite, assert } from './TestRunner';
+ import { GameSession, GAME_SESSION_EVENTS, RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
+ import { createRivalWorld, nationDef } from '../assets/scripts/core/systems/RivalNations';
+ import { HallMapEventCatalog, mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
+-import { HallMapLayout, planHallMapTurn, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
+ 
+ function loadJson<T>(rel: string): T {
+     // eslint-disable-next-line @typescript-eslint/no-require-imports
+@@ -59,11 +58,10 @@ export function createHallMapSeasonWiringSuite(): TestSuite {
+         assert.equals(0, count);
+     });
+ 
+-    suite.test('事件一路轉成勢力圖聚焦序列：先聚焦魏國根據地，最後回到 mini', async () => {
++    suite.test('事件一路轉成地圖事件：落在魏國根據地', async () => {
+         const { session, payloads } = await sessionWithHostileWei();
+         await session.advanceSeason();
+         const catalog = loadJson<HallMapEventCatalog>('assets/resources/data/hall-map/hall-map-events.json');
+-        const layout = loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json');
+         const provinces = loadJson<{ provinces: { id: string; name: string; centroid?: number[] }[] }>(
+             'assets/resources/data/hall-map/han13-provinces.json',
+         ).provinces;
+@@ -71,10 +69,7 @@ export function createHallMapSeasonWiringSuite(): TestSuite {
+             nationName: (id) => nationDef(id)?.name,
+             provinceName: (id) => provinces.find((p) => p.id === id)?.name,
+         });
+-        const steps = planHallMapTurn(mapEvents, readProvinceCentroids(provinces), layout);
+-        const weiStep = steps.find((s) => s.focus?.provinceId === catalog.nationSeats.wei);
+-        assert.isTrue(!!weiStep, '序列中沒有聚焦魏國根據地');
+-        assert.equals('mini', steps[steps.length - 1].mode);
++        assert.isTrue(mapEvents.some((e) => e.provinceId === catalog.nationSeats.wei), '沒有落在魏國根據地的事件');
+     });
+ 
+     return suite;
+diff --git a/tests/HallMapStagePose.test.ts b/tests/HallMapStagePose.test.ts
+deleted file mode 100644
+index 65dcc0b0a..000000000
+--- a/tests/HallMapStagePose.test.ts
++++ /dev/null
+@@ -1,77 +0,0 @@
+-/**
+- * HallMapStagePose.test.ts — 勢力圖每一站的畫面姿態換算（UI-2-0131，UI-2-0123 子項）
+- */
+-import { assert, TestSuite } from './TestRunner';
+-import { computeHallMapFocus, HallMapLayout, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
+-import { hallMapStagePose } from '../assets/scripts/core/systems/HallMapStagePose';
+-
+-function loadJson<T>(rel: string): T {
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const fs = require('fs') as typeof import('fs');
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const path = require('path') as typeof import('path');
+-    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8')) as T;
+-}
+-
+-const CANVAS = { width: 1920, height: 1080 };
+-
+-function near(expected: number, actual: number, msg: string): void {
+-    assert.inRange(actual, expected - 0.01, expected + 0.01, `${msg}: 期望 ${expected}，得到 ${actual}`);
+-}
+-
+-export function createHallMapStagePoseSuite(): TestSuite {
+-    const suite = new TestSuite('HallMapStagePose');
+-    const layout = loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json');
+-    const centroids = readProvinceCentroids(loadJson<{ provinces: { id: string; centroid?: number[] }[] }>(
+-        'assets/resources/data/hall-map/han13-provinces.json',
+-    ).provinces);
+-
+-    suite.test('mini：視窗換成中心原點、y 向上，地圖不放大且與視窗重合', () => {
+-        const r = layout.modes.mini;
+-        const pose = hallMapStagePose('mini', null, layout, CANVAS);
+-        near(r.x + r.width / 2 - 960, pose.viewport.x, 'viewport.x');
+-        near(540 - (r.y + r.height / 2), pose.viewport.y, 'viewport.y');
+-        near(0, pose.content.x, 'content.x');
+-        near(0, pose.content.y, 'content.y');
+-        near(r.width, pose.content.width, 'content.width');
+-        assert.isTrue(pose.viewport.visible);
+-        assert.isFalse(pose.ping.visible);
+-    });
+-
+-    suite.test('focus：事件標記換算後回到設計座標，與規劃結果一致', () => {
+-        for (const id of Object.keys(centroids)) {
+-            const focus = computeHallMapFocus(id, centroids, layout)!;
+-            const pose = hallMapStagePose('focus', focus, layout, CANVAS);
+-            near(focus.pingX, pose.ping.x + 960, `${id} ping.x`);
+-            near(focus.pingY, 540 - pose.ping.y, `${id} ping.y`);
+-            assert.isTrue(pose.ping.visible);
+-        }
+-    });
+-
+-    suite.test('focus：放大後的地圖永遠蓋滿視窗，不露出空白', () => {
+-        for (const id of Object.keys(centroids)) {
+-            const pose = hallMapStagePose('focus', computeHallMapFocus(id, centroids, layout), layout, CANVAS);
+-            const halfVW = pose.viewport.width / 2;
+-            const halfVH = pose.viewport.height / 2;
+-            assert.isTrue(pose.content.x - pose.content.width / 2 <= -halfVW + 0.01, `${id} 左緣`);
+-            assert.isTrue(pose.content.x + pose.content.width / 2 >= halfVW - 0.01, `${id} 右緣`);
+-            assert.isTrue(pose.content.y + pose.content.height / 2 >= halfVH - 0.01, `${id} 上緣`);
+-            assert.isTrue(pose.content.y - pose.content.height / 2 <= -halfVH + 0.01, `${id} 下緣`);
+-        }
+-    });
+-
+-    suite.test('focus 沒有目標時置中放大，不顯示標記', () => {
+-        const pose = hallMapStagePose('focus', null, layout, CANVAS);
+-        near(0, pose.content.x, 'content.x');
+-        near(0, pose.content.y, 'content.y');
+-        assert.isFalse(pose.ping.visible);
+-    });
+-
+-    suite.test('hidden：視窗與標記都不顯示', () => {
+-        const pose = hallMapStagePose('hidden', null, layout, CANVAS);
+-        assert.isFalse(pose.viewport.visible);
+-        assert.isFalse(pose.ping.visible);
+-    });
+-
+-    return suite;
+-}
+diff --git a/tests/Issue2159BattleHudRetreatFixes.test.ts b/tests/Issue2159BattleHudRetreatFixes.test.ts
+index 32899b8e1..9ef3fe44e 100644
+--- a/tests/Issue2159BattleHudRetreatFixes.test.ts
++++ b/tests/Issue2159BattleHudRetreatFixes.test.ts
+@@ -336,24 +336,11 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
+         assert.isTrue(openCallIdx - completeIdx < 300);
+     });
+ 
+-    suite.test('LobbyHallScreenBinder.bubble 避讓天下勢力圖且 setCrowdTagsVisible(false) 一併收起泡泡', () => {
++    suite.test('LobbyHallScreenBinder.bubble 跟著武將頭頂且 setCrowdTagsVisible(false) 一併收起泡泡', () => {
+         const root = makeRichNode('LobbyHallScreen');
+         const rootTf = root.addComponent(UITransform);
+         rootTf.setContentSize(1920, 1080);
+ 
+-        const sandboxGroup = makeRichNode('SandboxGroup', root);
+-        root.addChild(sandboxGroup);
+-        sandboxGroup.position = { x: 0, y: 0, z: 0 };
+-
+-        const sandbox = makeRichNode('Sandbox', sandboxGroup);
+-        sandboxGroup.addChild(sandbox);
+-        sandbox._ucufId = 'lobby-hall-screen.sandbox';
+-        sandbox.active = true;
+-        sandbox.position = { x: 0, y: 185, z: 0 }; // top = 190, bottom = 520 (height = 330)
+-        sandbox.scale = { x: 1, y: 1, z: 1 };
+-        const sandboxTf = sandbox.addComponent(UITransform);
+-        sandboxTf.setContentSize(460, 330);
+-
+         const bubble = makeRichNode('Bubble', root);
+         root.addChild(bubble);
+         bubble._ucufId = 'lobby-hall-screen.bubble';
+@@ -378,11 +365,6 @@ export function createIssue2159BattleHudRetreatFixesSuite(): TestSuite {
+             setTagsVisible: (v: boolean) => tagVisibility.push(v),
+         };
+ 
+-        // 中央區武將（x=20, y=20）原本 top=398 會撞到 sandbox（top 190..520），應下推至 >= 532
+-        binder['_placeBubbleAbove'](bubble, 'g-center');
+-        assert.isTrue(bubbleWidget.top >= 532, `bubbleWidget.top 應避開勢力圖下緣 (>=532)，實際 ${bubbleWidget.top}`);
+-
+-        // 右側不重疊區武將（x=520, y=20）應保持在頭頂（398）
+         binder['_placeBubbleAbove'](bubble, 'g-right');
+         assert.equals(398, bubbleWidget.top);
+ 
+diff --git a/tests/LobbyBackdrop.test.ts b/tests/LobbyBackdrop.test.ts
+index adfb1d0b6..bd1d075e0 100644
+--- a/tests/LobbyBackdrop.test.ts
++++ b/tests/LobbyBackdrop.test.ts
+@@ -16,12 +16,6 @@ function config(withShade = true): HallThemeConfig {
+         night: { startHour: 18, endHour: 6 },
+         nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
+         sunraySeasons: ['summer'],
+-        seasonTint: {
+-            spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
+-            summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
+-            autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
+-            winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
+-        },
+         festivals: { LANTERN: { backgroundPath: 'sprites/ui_bg/lantern_bg' } },
+         ...(withShade ? { mainLobbyShade: { color: '#000000', alpha: 0.4 } } : {}),
+     };
+diff --git a/tests/LobbyHallThemeApplier.test.ts b/tests/LobbyHallThemeApplier.test.ts
+index 0c8e909c6..5f3a36f34 100644
+--- a/tests/LobbyHallThemeApplier.test.ts
++++ b/tests/LobbyHallThemeApplier.test.ts
+@@ -35,7 +35,6 @@ export function createLobbyHallThemeApplierSuite(): TestSuite {
+         assert.isTrue(view.active.get(IDS.sunrays) === true, '光束');
+         assert.isTrue(view.active.get(IDS.nightTint) === false, '夜色關');
+         assert.isTrue(view.active.get(IDS.festivalDecor) === false, '節慶槽');
+-        assert.equals(view.tint.get(IDS.seasonTint), '#78DC8C@0.3', '季節色調');
+     });
+ 
+     suite.test('冬天夜晚：開夜色並套色，關光束', () => {
+diff --git a/tests/WorldStageController.test.ts b/tests/WorldStageController.test.ts
+deleted file mode 100644
+index a3e576965..000000000
+--- a/tests/WorldStageController.test.ts
++++ /dev/null
+@@ -1,146 +0,0 @@
+-/**
+- * WorldStageController.test.ts — 季度演出事件佇列：順序、計時、跳過、全部略過
+- */
+-import { assert, TestSuite } from './TestRunner';
+-import {
+-    WORLD_STAGE_MAX_EVENT_MS,
+-    WORLD_STAGE_MIN_EVENT_MS,
+-    WorldStageController,
+-    worldStageEventDurationMs,
+-} from '../assets/scripts/core/systems/WorldStageController';
+-
+-interface Item {
+-    readonly id: string;
+-}
+-
+-function items(...ids: string[]): Item[] {
+-    return ids.map((id) => ({ id }));
+-}
+-
+-/** 固定時長 1000ms 的控制器，方便算數。 */
+-function fixedController(): WorldStageController<Item> {
+-    return new WorldStageController<Item>({ durationMs: () => 1000 });
+-}
+-
+-export function createWorldStageControllerSuite(): TestSuite {
+-    const suite = new TestSuite('WorldStageController');
+-
+-    suite.test('事件依序播放：先開始第一件，時間到才換下一件', () => {
+-        const c = fixedController();
+-        const started: string[] = [];
+-        c.subscribe({ onEventStart: (e) => started.push(e.id) });
+-        c.load(items('a', 'b', 'c'));
+-        assert.equals(c.status, 'playing');
+-        assert.equals(c.current()!.id, 'a');
+-        c.update(999);
+-        assert.equals(c.current()!.id, 'a');
+-        c.update(1);
+-        assert.equals(c.current()!.id, 'b');
+-        c.update(1000);
+-        assert.equals(c.current()!.id, 'c');
+-        assert.lengthEquals(3, started);
+-    });
+-
+-    suite.test('一次大 dt 可以跨過多件事，且不漏件', () => {
+-        const c = fixedController();
+-        const ended: string[] = [];
+-        c.subscribe({ onEventEnd: (e) => ended.push(e.id) });
+-        c.load(items('a', 'b', 'c'));
+-        c.update(2500);
+-        assert.lengthEquals(2, ended);
+-        assert.equals(c.current()!.id, 'c');
+-        assert.equals(c.remaining(), 0);
+-    });
+-
+-    suite.test('播完最後一件：狀態 done，onFinish 只呼叫一次且 skipped=false', () => {
+-        const c = fixedController();
+-        const finishes: boolean[] = [];
+-        c.subscribe({ onFinish: (skipped) => finishes.push(skipped) });
+-        c.load(items('a'));
+-        c.update(1000);
+-        assert.equals(c.status, 'done');
+-        assert.equals<unknown>(null, c.current());
+-        c.update(5000);
+-        assert.lengthEquals(1, finishes);
+-        assert.isFalse(finishes[0]);
+-    });
+-
+-    suite.test('跳過：目前這件結束，立刻開始下一件，不等計時', () => {
+-        const c = fixedController();
+-        c.load(items('a', 'b'));
+-        c.update(100);
+-        c.skip();
+-        assert.equals(c.current()!.id, 'b');
+-        // 跳過後計時歸零，要重新等滿時長
+-        c.update(999);
+-        assert.equals(c.current()!.id, 'b');
+-    });
+-
+-    suite.test('跳過最後一件等於播完：done 且 onFinish 為 false（自然結束）', () => {
+-        const c = fixedController();
+-        const finishes: boolean[] = [];
+-        c.subscribe({ onFinish: (s) => finishes.push(s) });
+-        c.load(items('a'));
+-        c.skip();
+-        assert.equals(c.status, 'done');
+-        assert.isFalse(finishes[0]);
+-    });
+-
+-    suite.test('全部略過：立刻結束，之後不再開始任何事件，onFinish 帶 skipped=true', () => {
+-        const c = fixedController();
+-        const starts: string[] = [];
+-        const finishes: boolean[] = [];
+-        c.subscribe({
+-            onEventStart: (e) => starts.push(e.id),
+-            onFinish: (s) => finishes.push(s),
+-        });
+-        c.load(items('a', 'b', 'c'));
+-        c.skipAll();
+-        assert.equals(c.status, 'done');
+-        c.update(10000);
+-        c.skip();
+-        assert.lengthEquals(1, starts);
+-        assert.lengthEquals(1, finishes);
+-        assert.isTrue(finishes[0]);
+-    });
+-
+-    suite.test('空佇列：load 後直接 done，不發 onEventStart', () => {
+-        const c = fixedController();
+-        let started = 0;
+-        let finished = 0;
+-        c.subscribe({ onEventStart: () => started++, onFinish: () => finished++ });
+-        c.load([]);
+-        assert.equals(c.status, 'done');
+-        assert.equals(started, 0);
+-        assert.equals(finished, 1);
+-    });
+-
+-    suite.test('取消訂閱後不再收到通知', () => {
+-        const c = fixedController();
+-        let n = 0;
+-        const off = c.subscribe({ onEventStart: () => n++ });
+-        c.load(items('a', 'b'));
+-        off();
+-        c.update(1000);
+-        assert.equals(n, 1);
+-    });
+-
+-    suite.test('預設時長落在 1.5～2.5 秒，且同一個 id 永遠一樣', () => {
+-        for (const id of ['wei-attack-1', 'shu-marriage-2', 'nanman-raid', '', 'x']) {
+-            const d = worldStageEventDurationMs(id);
+-            assert.inRange(d, WORLD_STAGE_MIN_EVENT_MS, WORLD_STAGE_MAX_EVENT_MS);
+-            assert.equals(d, worldStageEventDurationMs(id));
+-        }
+-    });
+-
+-    suite.test('沒有注入時長時，控制器依預設公式計時', () => {
+-        const c = new WorldStageController<Item>();
+-        c.load(items('evt-1'));
+-        c.update(worldStageEventDurationMs('evt-1') - 1);
+-        assert.equals(c.status, 'playing');
+-        c.update(1);
+-        assert.equals(c.status, 'done');
+-    });
+-
+-    return suite;
+-}
+diff --git a/tools_node/startup-budget.json b/tools_node/startup-budget.json
+index 3db2a8d0b..a037792c0 100644
+--- a/tools_node/startup-budget.json
++++ b/tools_node/startup-budget.json
+@@ -32,7 +32,6 @@
+     "fonts/notosans_tc/notosans_tc-bold.ttf",
+     "fonts/notoserif_tc/notoserif_tc.ttf",
+     "textures/bg_normal_night.png",
+-    "sprites/ui_bg/lobby_hall_map_preview_lite.png",
+     "sprites/ui_bg/lobby_hall_autumn_bg.jpg",
+     "sprites/ui_bg/lobby_hall_autumn_bg_portrait.jpg",
+     "sprites/ui_bg/lobby_hall_spring_bg.jpg",
+-- 
+2.43.0
+
