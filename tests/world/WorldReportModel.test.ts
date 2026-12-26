@@ -2,7 +2,8 @@
  * 諸侯戰報與城主轉移（開關預設關，假資料只在開發示範參數下取用）。
  */
 import { assert, TestSuite } from '../TestRunner';
-import { buildWorldReportView, latestTransferOf, type WorldReportNames } from '../../assets/scripts/core/world/WorldReportModel';
+import { buildWorldReportView, latestTransferOf, transferCardLine, type WorldReportNames, type WorldReportView } from '../../assets/scripts/core/world/WorldReportModel';
+import { layoutTopBar } from '../../assets/scripts/ui/world/WorldMapTopBar';
 import type { LordWorldEvent, WorldWar } from '../../assets/scripts/core/world/WorldEventContract';
 import { WORLD_REPORT_DEMO_ALLOWED, WORLD_REPORT_ENABLED, worldReportInputOf } from '../../assets/scripts/core/world/WorldReportFlags';
 import { DEMO_WORLD_REPORT_EVENTS, DEMO_WORLD_REPORT_NAMES, DEMO_WORLD_REPORT_WARS } from '../../assets/scripts/core/world/WorldReportDemoData';
@@ -82,6 +83,34 @@ export function createWorldReportModelSuite(): TestSuite {
         assert.isTrue(rows.some((r) => r.text.startsWith('world.report.transfer.heading')), '有轉移才有轉移標題');
         const laid = worldReportScreen(667, 375, { battles: [], transfers: [] }, t);
         assert.isTrue(laid.items.some((i) => i.k === 'box' && i.style === 'paper'), '白瓷底');
+    });
+
+    suite.test('城資訊卡舊主→新主：開關關或無紀錄或缺名字都回 null', () => {
+        const v: WorldReportView = {
+            battles: [],
+            transfers: [
+                { season: 1, cityId: 'c1', cityName: '甲城', fromName: '紅家', toName: '藍家' },
+                { season: 2, cityId: 'c2', cityName: '乙城', fromName: '', toName: '藍家' },
+            ],
+        };
+        assert.equals('紅家 → 藍家', transferCardLine(true, v, 'c1', '{0} → {1}') ?? '');
+        assert.isTrue(transferCardLine(false, v, 'c1', '{0} → {1}') === null, '開關關不顯示');
+        assert.isTrue(transferCardLine(true, null, 'c1', '{0} → {1}') === null, '沒 view 不顯示');
+        assert.isTrue(transferCardLine(true, v, 'c9', '{0} → {1}') === null, '沒轉移紀錄不顯示');
+        assert.isTrue(transferCardLine(true, v, 'c2', '{0} → {1}') === null, '查不到舊主名不顯示');
+    });
+
+    suite.test('頂列戰報鈕：沒給第 4 寬度時版面不變；給了就排在自動演鈕左邊且不重疊', () => {
+        const base = { W: 1600, H: 900, unitsPerPt: 1, safeTop: 0, safeRight: 0, safeBottom: 0, drawH: 38 };
+        const off = layoutTopBar({ ...base, widths: [96, 120, 150] });
+        assert.isTrue(off.report === null, '關著時沒有戰報鈕');
+        const on = layoutTopBar({ ...base, widths: [96, 120, 150, 96] });
+        const r = on.report;
+        assert.isTrue(r !== null, '開著時有戰報鈕');
+        if (r) {
+            assert.isTrue(r.x + r.w / 2 <= on.auto.x - on.auto.w / 2, '戰報鈕不壓到自動演鈕');
+            assert.equals(off.auto.x, on.auto.x, '加戰報鈕不移動既有按鈕');
+        }
     });
 
     return suite;
