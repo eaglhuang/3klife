@@ -514,7 +514,7 @@ import { attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearBu
 import { DailyReportController } from '../core/DailyReportController';
 import { dailySubsidyText } from '../core/DailySubsidyNotice';
 import type { TabKey } from '../components/character-ds3/GeneralDetailChromePresenter';
-import { ds3SideActionPosition, ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
+import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from '../components/character-ds3/Ds3SideActions';
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
 import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
@@ -531,7 +531,7 @@ import { delegateSchedule } from '../../core/systems/AutoNurture';
 import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRankingManager';
 import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
 
-import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, expertViewSlotIndex, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, EXPERT_VIEW_NODE_NAME, EXPERT_VIEW_ON_LINE, EXPERT_VIEW_OFF_LINE, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
+import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
 import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
 import { LobbyShopPanels } from './lobby/LobbyShopPanels';
 import { LobbyWishOfferPanels } from './lobby/LobbyWishOfferPanels';
@@ -10053,19 +10053,16 @@ export class LobbyScene extends Component {
         const general = this._characterDs3General;
         if (!hostNode || !general) return;
         const stage = services().session.displayStage;
-        this._refreshCharacterDs3ExpertView(hostNode); // 先建好，下面排版時直拿才收得掉
         const panel = ensureDs3BloodlineTree(hostNode, general.name, clanTitleText(CLAN_TIER_NAMES[services().session.clanTier], services().session.clanTradition, services().session.clanHall, clanPerkVisible(stage)), stage, {
             onBack: () => this._detailPanel?.requestClose(),
             onFindPerson: () => {
                 this._detailPanel?.hide();
                 void openStreetFindPerson(this.node);
             },
-            // 直拿左區蓋滿畫面：原本疊在上面的六角圖與專家鈕只屬於右欄，一起收起來
+            // 直拿左區蓋滿畫面：原本疊在上面的六角圖只屬於右欄，一起收起來
             onLayout: (portrait) => {
-                for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
-                    const node = hostNode.getChildByName(name);
-                    if (node) node.active = !portrait && this._characterDs3ActiveTab === 'Bloodline';
-                }
+                const hex = hostNode.getChildByName(FACTOR_HEX_NODE_NAME);
+                if (hex) hex.active = !portrait && this._characterDs3ActiveTab === 'Bloodline';
             },
         });
         // 命分頁預設改畫傳承 7 格（取代舊 14 人樹；PROG-2-10688）
@@ -10077,7 +10074,7 @@ export class LobbyScene extends Component {
             generalId: general.id,
             line: popupSpeakerLine('bloodline-tree', popupVoiceOf(general), key => services().i18n.t(key)),
         }, BLOODLINE_SPEAKER_PLACEMENT);
-        for (const name of [FACTOR_HEX_NODE_NAME, 'btnGeneralJournal', 'btnSoulInject', JOB_CHANGE_ENTRY_NODE_NAME, GALLERY_ENTRY_NODE_NAME, TOTAL_TP_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
+        for (const name of [FACTOR_HEX_NODE_NAME, 'btnGeneralJournal', 'btnSoulInject', JOB_CHANGE_ENTRY_NODE_NAME, GALLERY_ENTRY_NODE_NAME, TOTAL_TP_NODE_NAME]) {
             hostNode.getChildByName(name)?.setSiblingIndex(hostNode.children.length - 1);
         }
         void panel.loadForGeneral(general.id);
@@ -10085,29 +10082,6 @@ export class LobbyScene extends Component {
             this._bloodlineTreeLineShown = true;
             services().event.emit('SHOW_TOAST', { message: BLOODLINE_TREE_OPEN_LINE, duration: 4 });
         }
-    }
-
-    private _refreshCharacterDs3ExpertView(hostNode: Node): void {
-        const isNew = !hostNode.getChildByName(EXPERT_VIEW_NODE_NAME);
-        const button = ensureDs3SideAction(hostNode, EXPERT_VIEW_NODE_NAME, '', CHARACTER_DS3_SIDE_ACTION_INDEX.expertView);
-        if (isNew) button.node.on(Button.EventType.CLICK, () => { void this._toggleExpertView(); }, this);
-        button.node.getChildByName('Label')!.getComponent(Label)!.string = services().session.expertView ? '專家：開' : '專家：關';
-        this._placeExpertViewButton(hostNode, this._characterDs3ActiveTab === 'Bloodline');
-    }
-
-    /** 專家鈕的格位：傳承頁用最下格，其他分頁維持原本第 4 格 */
-    private _placeExpertViewButton(hostNode: Node, onBloodline: boolean): void {
-        const node = hostNode.getChildByName(EXPERT_VIEW_NODE_NAME);
-        if (!node) return;
-        const slot = ds3SideActionPosition(expertViewSlotIndex(onBloodline));
-        node.setPosition(slot.x, slot.y, 0);
-    }
-
-    private async _toggleExpertView(): Promise<void> {
-        const session = services().session;
-        await session.setExpertView(!session.expertView);
-        this._showToast(session.expertView ? EXPERT_VIEW_ON_LINE : EXPERT_VIEW_OFF_LINE);
-        await this._detailPanel?.refreshDs3CurrentTab();
     }
 
     /** 子選單項目的畫面還沒就緒時，至少讓玩家知道不是壞掉（PROG-2-9121） */
@@ -10139,12 +10113,9 @@ export class LobbyScene extends Component {
         const onBloodline = this._characterDs3ActiveTab === 'Bloodline';
         const tree = hostNode?.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
         if (tree) tree.active = onBloodline;
-        for (const name of [FACTOR_HEX_NODE_NAME, EXPERT_VIEW_NODE_NAME]) {
-            const node = hostNode?.getChildByName(name);
-            if (node) node.active = onBloodline;
-        }
-        if (hostNode) this._placeExpertViewButton(hostNode, onBloodline);
-        // 左區排版時會依直橫再收放上面兩個節點，所以放在它們之後
+        const hex = hostNode?.getChildByName(FACTOR_HEX_NODE_NAME);
+        if (hex) hex.active = onBloodline;
+        // 左區排版時會依直橫再收放上面的六角圖，所以放在它之後
         if (onBloodline) this._refreshCharacterDs3BloodlineTree();
         // 能力頁的左側側欄（武將日誌、版本圖鑑、禮物、調職、志願、總 TP…）在命分頁不屬於這一頁，收起來讓傳承／道場左欄撐滿
         if (onBloodline !== this._ds3StatsSideHidden) {

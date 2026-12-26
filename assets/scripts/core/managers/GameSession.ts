@@ -11776,7 +11776,8 @@ export class GameSession implements AcademyRecordPort {
         this._soulFragments = normalizeSoulFragmentLedger(snapshot.soulFragments);
         this._clanTier = normalizeClanTier(snapshot.clanTier);
         this._milestoneStage = normalizeMilestoneStage(snapshot.milestoneStage);
-        this._expertView = snapshot.expertView === true;
+        // 專家鈕已拿掉（1227-a）：存檔裡開過的人一律當作關閉；欄位與存檔版本不動
+        this._expertView = false;
         this._marriageProposal = normalizeMarriageProposal(snapshot.marriageProposal);
         this._familySynergy = normalizeFamilySynergy(snapshot.familySynergy);
         this._pedigreeProbes = normalizePedigreeProbes(snapshot.pedigreeProbes);
