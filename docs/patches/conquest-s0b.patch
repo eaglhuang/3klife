@@ -1,0 +1,356 @@
+diff --git a/assets/resources/i18n/parts/CONQUEST.en.json b/assets/resources/i18n/parts/CONQUEST.en.json
+new file mode 100644
+index 000000000..5606c5cc2
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.en.json
+@@ -0,0 +1,4 @@
++{
++  "ui.rival.ux.info_cities": "Troops {0}  Cities {1}",
++  "ui.cityHub.city_count": "Cities"
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.en.json.meta b/assets/resources/i18n/parts/CONQUEST.en.json.meta
+new file mode 100644
+index 000000000..b70caca80
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.en.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "778bd3c8-4dc8-43a9-b179-1ab01f3eacb4",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.ja.json b/assets/resources/i18n/parts/CONQUEST.ja.json
+new file mode 100644
+index 000000000..ca2156cfd
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.ja.json
+@@ -0,0 +1,4 @@
++{
++  "ui.rival.ux.info_cities": "兵{0}　城{1}",
++  "ui.cityHub.city_count": "城"
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.ja.json.meta b/assets/resources/i18n/parts/CONQUEST.ja.json.meta
+new file mode 100644
+index 000000000..2e9604984
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.ja.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "863d3d25-6b78-40fb-875d-c4ddc33dbb1c",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.zh-CN.json b/assets/resources/i18n/parts/CONQUEST.zh-CN.json
+new file mode 100644
+index 000000000..2515e72a5
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.zh-CN.json
+@@ -0,0 +1,4 @@
++{
++  "ui.rival.ux.info_cities": "兵 {0}　城 {1} 座",
++  "ui.cityHub.city_count": "城"
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.zh-CN.json.meta b/assets/resources/i18n/parts/CONQUEST.zh-CN.json.meta
+new file mode 100644
+index 000000000..5a63e28c1
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.zh-CN.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "c74b926d-fcd1-467a-a782-f18d8b484f7f",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.zh-TW.json b/assets/resources/i18n/parts/CONQUEST.zh-TW.json
+new file mode 100644
+index 000000000..2515e72a5
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.zh-TW.json
+@@ -0,0 +1,4 @@
++{
++  "ui.rival.ux.info_cities": "兵 {0}　城 {1} 座",
++  "ui.cityHub.city_count": "城"
++}
+diff --git a/assets/resources/i18n/parts/CONQUEST.zh-TW.json.meta b/assets/resources/i18n/parts/CONQUEST.zh-TW.json.meta
+new file mode 100644
+index 000000000..0853c0c75
+--- /dev/null
++++ b/assets/resources/i18n/parts/CONQUEST.zh-TW.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "04dfa439-28c5-4362-a1c8-3aa19ef77357",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/i18n/parts/index.json b/assets/resources/i18n/parts/index.json
+index f6d38c553..cd33db26b 100644
+--- a/assets/resources/i18n/parts/index.json
++++ b/assets/resources/i18n/parts/index.json
+@@ -80,3 +80,4 @@
+     "ACADFINALALLOC",
+-    "ACADFINALWIRE"
++    "ACADFINALWIRE",
++    "CONQUEST"
+   ]
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index a9c5e8d8e..fb96f97cd 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -62,2 +62,7 @@ export function worldTableView(seat: string, fallen?: ReadonlySet<string>): Worl
+ 
++/** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */
++export function worldTableCityCounts(seat: string, nations: readonly { id: string; fallen?: boolean }[]): Readonly<Record<string, number>> | undefined {
++    return worldTableView(seat, new Set(nations.filter((n) => n.fallen).map((n) => n.id)))?.cityCount;
++}
++
+ let published: WorldTableView | null = null;
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 18c1dc7e0..e2abf4e9f 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -126,2 +126,4 @@ export interface LobbyCityHubInput {
+     readonly territoryCount: number;
++    /** 天下征戰開局表開著時的城數；有給就寫城數、不寫領地數 */
++    readonly cityCount?: number;
+     readonly rivals: RivalWorld;
+@@ -236,3 +238,3 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
+         cityName: PLAYER_HOME_CITY.name,
+-        cityRegion: `${PLAYER_HOME_CITY.region}・主城　領地 ${input.territoryCount}`,
++        cityRegion: `${PLAYER_HOME_CITY.region}・主城　${input.cityCount === undefined ? `領地 ${input.territoryCount}` : `城 ${input.cityCount}`}`,
+         cityPopulation: `人口 ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
+@@ -243,3 +245,3 @@ export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlo
+     };
+-    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate));
++    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate, input.cityCount));
+     texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
+@@ -289,2 +291,3 @@ export function buildCityHubCityTexts(
+     translate: CityHubTranslate = DEFAULT_TRANSLATE,
++    cityCount?: number,
+ ): Record<string, string> {
+@@ -297,3 +300,5 @@ export function buildCityHubCityTexts(
+         cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
+-        cityRegion: `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`,
++        cityRegion: cityCount === undefined
++            ? `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`
++            : `${regionLabel}　${translate('ui.cityHub.city_count', '城')} ${cityCount}`,
+         citySpecialty: `${translate('ui.cityHub.specialtyLabel', '特產')}　${specialties.length > 0 ? specialties.join('・') : none}`,
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 76ec992c9..03a289169 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -66,3 +66,3 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+ 
+-export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
++export function campaignResultScreen(width: number, height: number, v: CampaignResult, leader: RivalLeader, t: RivalT, insets?: UxInsets, hideLand = false): { frame: UxFrame; items: UxItem[] } {
+     const f = uxFrame(width, height, insets);
+@@ -77,3 +77,3 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
+         { label: t('ui.rival.ux.their_troops', leader.name), value: t('ui.rival.ux.change', num(v.troops.before), num(v.troops.after)) },
+-        ...(v.land ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
++        ...(v.land && !hideLand ? [{ label: t('ui.rival.ux.their_land', leader.name), value: t('ui.rival.ux.land_value', String(v.territories.before), String(v.territories.after)) }] : []),
+         { label: t('ui.rival.ux.their_relation', leader.name), value: change(v.relation) },
+diff --git a/assets/scripts/ui/coreux/CampaignPage.ts b/assets/scripts/ui/coreux/CampaignPage.ts
+index 73ff8cb08..06c3f16b4 100644
+--- a/assets/scripts/ui/coreux/CampaignPage.ts
++++ b/assets/scripts/ui/coreux/CampaignPage.ts
+@@ -24,2 +24,4 @@ export interface CampaignHost extends CampaignDeps {
+     lookup?: UxLookup;
++    /** 天下征戰開局表開著時的各勢力城數 */
++    cityCounts?: () => Readonly<Record<string, number>> | undefined;
+     bringToFront?: (node: Node) => void;
+@@ -76,6 +78,6 @@ export class CampaignPage {
+             this._drag.setArea(null, 1);
+-            return campaignResultScreen(width, height, this._result, host.leader(this._result.nationId), t, insets);
++            return campaignResultScreen(width, height, this._result, host.leader(this._result.nationId), t, insets, !!host.cityCounts?.());
+         }
+         const board = campaignBoard(width, height, {
+-            nations: host.world().nations, leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
++            nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
+             squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note,
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index b66c03d9f..00a8ea56f 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -25,2 +25,4 @@ export interface DiplomacyHost extends DiplomacyDeps {
+     lookup?: UxLookup;
++    /** 天下征戰開局表開著時的各勢力城數 */
++    cityCounts?: () => Readonly<Record<string, number>> | undefined;
+     bringToFront?: (node: Node) => void;
+@@ -80,3 +82,3 @@ export class DiplomacyPage {
+         const board = diplomacyBoard(width, height, {
+-            nations: host.world().nations, leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
++            nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
+             gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note,
+diff --git a/assets/scripts/ui/coreux/RivalBoard.ts b/assets/scripts/ui/coreux/RivalBoard.ts
+index b8ffcaf1d..d2b6de344 100644
+--- a/assets/scripts/ui/coreux/RivalBoard.ts
++++ b/assets/scripts/ui/coreux/RivalBoard.ts
+@@ -23,2 +23,4 @@ export type RivalTab = 'diplomacy' | 'campaign';
+ export interface RivalBoardState {
++    /** 勢力 id → 城數；開局表開著才給 */
++    cityCounts?: Readonly<Record<string, number>>;
+     nations: readonly NationState[];
+@@ -148,3 +150,6 @@ export function rivalBoard(width: number, height: number, tab: RivalTab, sub: Ri
+     const nameH = p ? 34 : 58;
+-    const info = t('ui.rival.ux.info', num(nation.troops), num(nation.territories));
++    // 天下征戰開局表開著時寫城數，和地圖一致
++    const info = s.cityCounts
++        ? t('ui.rival.ux.info_cities', num(nation.troops), num(s.cityCounts[nation.id] ?? 0))
++        : t('ui.rival.ux.info', num(nation.troops), num(nation.territories));
+     const infoW = Math.ceil(uxTextWidth(info, p ? 14 : 30) + 6);
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index d851f93a6..39236eee5 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -12,2 +12,3 @@ export const RIVAL_TEXT = {
+     'ui.rival.ux.info': '兵 {0}　領地 {1} 塊',
++    'ui.rival.ux.info_cities': '兵 {0}　城 {1} 座',
+     'ui.rival.ux.relation': '交情',
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c3027c9be..e5feddde0 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -235,3 +235,3 @@ import type { SeasonAdvancedPayload } from '../../core/managers/GameSession';
+ import { peekSeasonWorldNews } from '../../core/world/SeasonWorldNews';
+-import { publishWorldTable, worldTableView } from '../../core/world/CityStartOwners';
++import { publishWorldTable, worldTableCityCounts, worldTableView } from '../../core/world/CityStartOwners';
+ import { bloodlineBirthLines } from '../../core/systems/BloodlineBirthLines';
+@@ -3121,2 +3121,3 @@ export class LobbyScene extends Component {
+             territoryCount: session.territories.length,
++            cityCount: worldTableCityCounts(session.playerHallMapSeat, session.rivals.nations)?.player,
+             rivals: session.rivals,
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 2339b3b9d..6bdc52710 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -7,2 +7,3 @@
+  */
++import { worldTableCityCounts } from '../../../core/world/CityStartOwners';
+ import type { Node } from 'cc';
+@@ -41,2 +42,3 @@ export interface DiplomacyHost extends DiplomacyDeps {
+     lookup?: UxLookup;
++    cityCounts?: () => Readonly<Record<string, number>> | undefined;
+     bringToFront?: (node: Node) => void;
+@@ -48,2 +50,3 @@ export interface CampaignHost extends CampaignDeps {
+     lookup?: UxLookup;
++    cityCounts?: () => Readonly<Record<string, number>> | undefined;
+     bringToFront?: (node: Node) => void;
+@@ -85,2 +88,3 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+         world: () => s().rivals,
++        cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
+         setWorld: (world) => s().setRivals(world),
+@@ -106,2 +110,3 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
+         world: () => s().rivals,
++        cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
+         setWorld: (world) => s().setRivals(world),
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index a6063356e..e5290cf35 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -151,3 +151,4 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+         const asked = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/PROG-2-12424.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+-        const known = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n/zh-TW.json'), 'utf8')) as Record<string, string>;
++        // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
++        const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
+         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
+diff --git a/tests/WorldTableS0.test.ts b/tests/WorldTableS0.test.ts
+index d700cbe77..3397f883e 100644
+--- a/tests/WorldTableS0.test.ts
++++ b/tests/WorldTableS0.test.ts
+@@ -1,2 +1,5 @@
+ /** 天下征戰 S0：開局城主表接顯示。開關關著時各畫面和沒有這個功能一樣；開著時大地圖、大廳小圖、諸侯榜對得起來 */
++import { campaignBoard, campaignResultScreen } from '../assets/scripts/ui/coreux/CampaignLayout';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { buildCityHubCityTexts, buildLobbyCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
+ import * as fs from 'fs';
+@@ -4,3 +7,3 @@ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+-import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableOn, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
++import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
+ import { resolveCityOwners } from '../assets/scripts/ui/world/anim/WorldMapCityOwners';
+@@ -160,2 +163,62 @@ export function createWorldTableS0Suite(): TestSuite {
+ 
++    suite.test('外交／征伐面板：有城數寫城數，沒有照舊寫領地', () => {
++        const t = rivalText();
++        const nations = [{ id: 'wei', troops: 500, territories: 1, relation: 0, atWar: false, allied: false, fallen: false }];
++        const textsOf = (cityCounts?: Record<string, number>) => campaignBoard(1920, 1080, {
++            nations: nations as never, cityCounts, leader: () => ({ id: 'cao-cao', name: '曹操' }), selected: 'wei', scroll: 0,
++            gold: 0, squad: [], left: null, wanted: null, confirming: false, note: '',
++        }, t).items.map((i) => (i.k === 'text' ? i.text : '')).join('|');
++        assert.isTrue(textsOf().includes('領地 1 塊'), '關著照舊');
++        assert.isTrue(textsOf({ wei: 6 }).includes('城 6 座'), '開著寫城數');
++        assert.isTrue(!textsOf({ wei: 6 }).includes('領地 1 塊'), '開著不出現舊數字');
++    });
++
++    suite.test('征伐結果：開著時不列舊的領地前後數', () => {
++        const t = rivalText();
++        const result = { nationId: 'wei', win: true, land: true, squad: [], gold: 10, troops: { before: 500, after: 350 }, territories: { before: 1, after: 0 }, relation: { before: 0, after: -20 } };
++        const has = (hide: boolean) => campaignResultScreen(1920, 1080, result, { id: 'cao-cao', name: '曹操' }, t, undefined, hide)
++            .items.some((i) => i.k === 'text' && i.text === t('ui.rival.ux.their_land', '曹操'));
++        assert.isTrue(has(false), '關著照舊');
++        assert.isTrue(!has(true), '開著不列');
++    });
++
++    suite.test('城池卡：有城數寫城數，沒有照舊寫領地', () => {
++        const city = { cityId: 'x', name: '城', region: 'central_plains', specialties: [], priceOffset: { arms: 1, food: 1 } } as never;
++        assert.isTrue(buildCityHubCityTexts(city, 1).cityRegion.endsWith('領地 1'), '關著照舊');
++        assert.isTrue(buildCityHubCityTexts(city, 1, undefined, 6).cityRegion.endsWith('城 6'), '開著寫城數');
++    });
++
++    suite.test('接線：外交、征伐、城池卡都把城數交給畫面', () => {
++        const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui', file), 'utf8');
++        const model = read('scenes/lobby/LobbyRivalModel.ts');
++        assert.equals(2, model.split('cityCounts: () => worldTableCityCounts(').length - 1);
++        for (const page of ['coreux/DiplomacyPage.ts', 'coreux/CampaignPage.ts']) assert.isTrue(read(page).includes('cityCounts: host.cityCounts?.()'), page);
++        assert.isTrue(read('coreux/CampaignPage.ts').includes('insets, !!host.cityCounts?.())'), '結果頁');
++        assert.isTrue(read('scenes/LobbyScene.ts').includes('cityCount: worldTableCityCounts('), '城池卡');
++    });
++
++    suite.test('worldTableCityCounts：關著回 undefined，開著含玩家、滅亡勢力不列', () => {
++        assert.isTrue(worldTableCityCounts('jing', []) === undefined, '關著');
++        withFlag(() => {
++            const all = worldTableCityCounts('jing', [])!;
++            assert.equals(buildWorldTableView('jing').cityCount.player, all.player);
++            assert.isTrue(all.player > 0 && all.wei > 0, '有城');
++            const without = worldTableCityCounts('jing', [{ id: 'wei', fallen: true }])!;
++            assert.isTrue(without.wei === undefined, '滅亡不列');
++        });
++    });
++
++    suite.test('城池卡整張：主城與選城兩條路都寫城數', () => {
++        const city = { cityId: 'x', name: '城', region: 'central_plains', specialties: [], priceOffset: { arms: 1, food: 1 } } as never;
++        const base = {
++            leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0,
++            fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: null,
++        };
++        const region = (extra: object) => buildLobbyCityHubView({ ...base, ...extra }).texts.cityRegion;
++        assert.isTrue(region({}).endsWith('領地 1'), '主城關著');
++        assert.isTrue(region({ cityCount: 6 }).endsWith('城 6'), '主城開著');
++        assert.isTrue(region({ city }).endsWith('領地 1'), '選城關著');
++        assert.isTrue(region({ city, cityCount: 6 }).endsWith('城 6'), '選城開著');
++    });
++
+     return suite;
