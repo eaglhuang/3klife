@@ -15197,5 +15197,7 @@
   "ui.year_report.row_population": "People lost after siege",
   "ui.general.ultimate.result.infuse.badge": "Upgrade",
   "ui.general.ultimate.result.infuse.subtitle": "Duplicate hero used to boost Spirit Card",
-  "ui.general.ultimate.result.infuse.reach": "Bloodline/Spirit/Tally News"
+  "ui.general.ultimate.result.infuse.reach": "Bloodline/Spirit/Tally News",
+  "ui.marriage.voided": "{0} is unavailable now. Proposal off.",
+  "ui.marriage.spouse_full": "No spouse slots. Decline only."
 }

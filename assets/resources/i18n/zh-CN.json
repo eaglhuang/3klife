@@ -15197,5 +15197,7 @@
   "ui.year_report.row_population": "守城战后人口流失",
   "ui.general.ultimate.result.infuse.badge": "英灵强化",
   "ui.general.ultimate.result.infuse.subtitle": "重复取得的名将，已用来强化英灵卡",
-  "ui.general.ultimate.result.infuse.reach": "血脉、英灵、虎符的变化"
+  "ui.general.ultimate.result.infuse.reach": "血脉、英灵、虎符的变化",
+  "ui.marriage.voided": "{0}已不在议亲之列，这门提亲作罢。",
+  "ui.marriage.spouse_full": "配偶名额已满，只能婉拒。"
 }
