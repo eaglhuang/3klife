@@ -45,8 +45,8 @@ export const AVATAR_FRAME_TABLE = Object.freeze({
         copper: { kind: 'copper', ringHex: '#b87333', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
         silver: { kind: 'silver', ringHex: '#c0c6cc', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
         gold: { kind: 'gold', ringHex: '#d4a017', rainbowHex: [], glow: false, haloHex: '#000000', haloWidthRatio: 0 },
-        gold_glow: { kind: 'gold_glow', ringHex: '#ffc83d', rainbowHex: [], glow: true, haloHex: '#fff6b0', haloWidthRatio: 0.14 },
-        rainbow: { kind: 'rainbow', ringHex: '#ffffff', rainbowHex: ['#ff5e5e', '#ffb347', '#ffe066', '#7dff8a', '#5ec8ff', '#c08bff'], glow: true, haloHex: '#ffffff', haloWidthRatio: 0.12 },
+        gold_glow: { kind: 'gold_glow', ringHex: '#ffc83d', rainbowHex: [], glow: true, haloHex: '#fff6b0', haloWidthRatio: 0.07 },
+        rainbow: { kind: 'rainbow', ringHex: '#ffffff', rainbowHex: ['#ff5e5e', '#ffb347', '#ffe066', '#7dff8a', '#5ec8ff', '#c08bff'], glow: true, haloHex: '#ffffff', haloWidthRatio: 0.06 },
     }) as Readonly<Record<AvatarFrameKind, AvatarFrameStyle>>,
     /** 框幾何：主框寬、臉的比例、性別內框寬、彩光分段數 */
     ringRatio: 0.07,
