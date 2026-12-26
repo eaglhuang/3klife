@@ -39,6 +39,12 @@ export function createStreetCrowdPlacementSuite(): TestSuite {
         });
     }
 
+    suite.test('直版：進街畫面內至少 4 位', () => {
+        const s = scene(390, 844);
+        const seen = s.boxes.filter((b) => b.x >= s.view.x && b.x + b.w <= s.view.x + s.view.w).length;
+        assert.isTrue(seen >= 4, `只看得到 ${seen} 位`);
+    });
+
     return suite;
 }
 if (require.main === module) {

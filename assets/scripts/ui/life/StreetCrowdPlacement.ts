@@ -2,7 +2,7 @@
  * StreetCrowdPlacement — 大街上街坊／路人／狗的落點（純函式，不依賴 cc）
  *
  *  - 每人佔一格（頭＋名字牌＋左右走動量），彼此不疊，也不壓避讓框（武將、店名、按鈕）；
- *  - 靠近腳站帶的地方先排；
+ *  - 先排進街時看得到的範圍、靠近腳站帶的地方；排不下才往畫面外；
  *  - 座標：世界中心為原點、y 向上；回傳的 y 是腳底。
  */
 import type { TalkRect } from '../civilian/PasserbyTalkModel';
@@ -54,7 +54,9 @@ export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
     const stepY = Math.max(4, probe.h / 6);
     for (let y = i.minY; y + i.d * (1 + HOP_REL) <= i.maxTop; y += stepY) {
         for (let x = i.world.x + half; x <= i.world.x + i.world.w - half; x += stepX) {
-            cands.push({ x, y, score: Math.abs(y - i.baseY) * 2 + Math.abs(x - cx) });
+            const seen = x - half >= i.view.x && x + half <= i.view.x + i.view.w;
+            // 畫面外的一律排在畫面內之後
+            cands.push({ x, y, score: (seen ? 0 : 1e6) + Math.abs(y - i.baseY) * 2 + Math.abs(x - cx) });
         }
     }
     cands.sort((a, b) => (a.score - b.score) || (a.y - b.y) || (a.x - b.x));
