@@ -40,6 +40,8 @@ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
 import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
 import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
+import { talkSeconds } from '../../shared/TalkDialogLayout';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -867,9 +869,10 @@ export class LobbyHallScreenBinder {
         const content = input.onActorTap?.(generalId) ?? null;
         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
         if (!content || !bubble) return undefined;
-        const [nameLabel, textLabel] = bubble.children;
-        const choiceRow = bubble.children.filter(child => child.children.length >= 2).pop();
-        setText(nameLabel, `${content.name}：`);
+        const parts = bubble.children.filter(child => child.name !== UI_TALK_BACK);
+        const [nameLabel, textLabel] = parts;
+        const choiceRow = parts.filter(child => child.children.length >= 2).pop();
+        setText(nameLabel, content.name);
         setText(textLabel, content.text);
         if (choiceRow) {
             choiceRow.active = !!content.volunteer;
@@ -885,11 +888,14 @@ export class LobbyHallScreenBinder {
         if (opened.previous && opened.previous !== generalId) this._crowd?.releaseActor(opened.previous);
         this._bubbleAccept = content.volunteer?.onAccept ?? null;
         this._bubbleDecline = content.volunteer?.onDecline ?? null;
-        const seconds = content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2);
+        const seconds = Math.max(content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2), talkSeconds(content.text));
         bubble.active = true;
         // 設計稿的泡泡夾在勢力圖等元件之間，跟著頭頂移動後會被蓋住，開啟時拉到最上層並同步陰影
         bubble.setSiblingIndex(bubble.parent ? bubble.parent.children.length - 1 : 0);
-        this._syncBubbleShadow(bubble, true);
+        // 原設計稿的影子是舊尺寸的，穿了新版面就不顯示
+        this._syncBubbleShadow(bubble, false);
+        dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, bubble.parent?.getComponent(UITransform)?.width ?? 0,
+            content.text, generalId, () => loadGeneralAvatar(generalId));
         this._placeBubbleAbove(bubble, generalId);
         if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
         this._bubbleTimer = setTimeout(() => this._expireBubble(opened.token), seconds * 1000);
@@ -907,8 +913,9 @@ export class LobbyHallScreenBinder {
         const halfW = size.width / 2;
         const maxH = parentSize.width / 2 - halfW - margin;
         let hCenter = Math.max(-maxH, Math.min(maxH, head.x));
-        // 泡泡下緣貼在頭頂標記上方；上緣離畫面頂至少留一個邊距
-        let top = Math.max(margin, parentSize.height / 2 - (head.y + size.height));
+        // 泡泡下緣在全場最高那顆頭之上（不蓋到旁邊的人與名牌）；上緣離畫面頂至少留一個邊距
+        const clear = this._crowd?.topHeadY?.() ?? null;
+        let top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
 
         const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
         const sandboxTrans = sandbox?.active ? sandbox.getComponent(UITransform) : null;
