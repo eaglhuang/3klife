@@ -333,7 +333,7 @@ import { EMPTY_DUTY, offDutyScene, planDuty, shiftIconPath, type DutyBoard } fro
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
-import { VENUE_CAMERA_REST, VENUE_PAN_SEC, venueArtPointX, venueArtTransform } from '../LifeVenueCamera';
+import { VENUE_CAMERA_REST, VENUE_PAN_SEC, venueArtTransform, venueCameraRect } from '../LifeVenueCamera';
 import { FriendshipService, friendshipTierOf } from '../../../core/services/FriendshipService';
 import { createVenueFillCache, isShopOpenAt, pickBackfill, VENUE_FILL_MIN, venueFillOnEnter, type VenueFillCandidate, type VenueFillInput } from '../LifeVenueFill';
 import { BloodlineGraph } from '../../../core/services/BloodlineGraph';
@@ -4134,12 +4134,10 @@ export class LifeProtoScene extends Component {
             this.artNode.setPosition(to.x, to.y, 0);
             return;
         }
-        this.artNode.setPosition(this.artNode.position.x, this.artNode.position.y + cam.dy - this.artCamDy, 0);
         tween(this.artNode).to(VENUE_PAN_SEC, { position: new Vec3(to.x, to.y, 0), scale: new Vec3(to.scale, to.scale, 1) }, { easing: 'sineOut' }).start();
     }
 
     private artBase = { x: 0, y: 0, w: 1 };
-    private artCamDy = 0;
     /** 最後點的店內小人（狀態卡的對象） */
     private venueCardId: string | null = null;
     /** 開著的店內狀態卡版面；null＝沒開 */
@@ -4147,14 +4145,11 @@ export class LifeProtoScene extends Component {
     private slotSkipRect: FindRect | null = null;
     private spotKey = '';
 
-    /** 開卡：底圖和小人一起上移讓位（橫拿靠右的人再左移），信封改到右上；收卡復位 */
+    /** 開卡：底圖和小人套同一個鏡頭讓選中的人露出，信封改到右上；收卡復位 */
     private onVenueCard(at: VenueCardLayout | null): void {
         this.venueCardAt = at;
-        const prevDx = this.venueFigures?.camera.dx ?? 0;
-        const prevDy = this.venueFigures?.camera.dy ?? 0;
-        const cam = this.venueFigures?.lift(at?.blockTop ?? null, this.venueCardId) ?? VENUE_CAMERA_REST;
-        this.artCamDy = prevDy;
-        this.applyVenueArtCamera(cam.dx !== 0 || prevDx !== 0);
+        this.venueFigures?.lift(at?.blockTop ?? null, this.venueCardId);
+        this.applyVenueArtCamera(true);
         this.syncMailEntry();
     }
 
@@ -4164,10 +4159,10 @@ export class LifeProtoScene extends Component {
         const rects = this.venueFigures?.hitRects() ?? [];
         const faces = this.venueFigures?.faceRects() ?? [];
         const avoid = this.practiceSpotObstacles();
-        // 熱點是畫在底圖上的東西，跟著底圖的平移與放大走
-        const artX = this.artNode.position.x;
-        const artScale = this.artNode.scale.x;
-        const key = JSON.stringify([rects, faces, avoid, artX, artScale]);
+        // 熱點是畫在底圖上的東西，和底圖套同一個縮放＋平移（由底圖目前的值反推，動畫中也一致）
+        const scale = this.artNode.scale.x;
+        const cam = { scale, dx: this.artNode.position.x - scale * this.artBase.x, dy: this.artNode.position.y - scale * this.artBase.y };
+        const key = JSON.stringify([rects, faces, avoid, cam]);
         if (key === this.spotKey) return;
         this.spotKey = key;
         // 放好一個就讓下一個避開它，熱點之間不互疊
@@ -4175,12 +4170,12 @@ export class LifeProtoScene extends Component {
         for (const ps of this.practiceSpots) {
             const base = ps.base;
             if (!base || !ps.node.active) continue;
-            const x = venueArtPointX(base.x + this.panX + base.w / 2, this.artBase.x, artX, artScale) - base.w / 2;
+            const at = venueCameraRect(cam, { x: base.x + this.panX, y: base.y, w: base.w, h: base.h });
             const side = 44 * unitOf(this.w, this.h);
-            const to = placeSpot({ ...base, x }, rects, this.w, this.h, faces, [...avoid, ...placed], side);
+            const to = placeSpot(at, rects, this.w, this.h, faces, [...avoid, ...placed], side);
             placed.push(to.hit);
             // 縮小過的木牌讓字跟著縮，不凸出牌外
-            ps.label.overflow = to.node.w < base.w || to.node.h < base.h ? Label.Overflow.SHRINK : Label.Overflow.NONE;
+            ps.label.overflow = to.node.w < at.w || to.node.h < at.h ? Label.Overflow.SHRINK : Label.Overflow.NONE;
             placeBox(ps.node, to.node.x - this.panX, to.node.y, to.node.w, to.node.h);
             fitLabel(ps.label, to.node.w, to.node.h, 0);
             placeBox(ps.hit, to.hit.x - to.node.x, to.hit.y - to.node.y, to.hit.w, to.hit.h);

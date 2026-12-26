@@ -22,8 +22,7 @@ import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, typ
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
-import { venueLiftDy } from '../LifeVenueCardLayout';
-import { VENUE_CAMERA_REST, VENUE_PAN_SEC, venuePanDx, type VenueCamera } from '../LifeVenueCamera';
+import { VENUE_CAMERA_REST, VENUE_PAN_SEC, venueCamera, venueCameraInverse, venueCameraRect, type VenueCamera } from '../LifeVenueCamera';
 import { unitsPerCss } from '../StreetPanelLayout';
 import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
 import { pickVenueHit, venueFaceRect, venueHitBox, venueHitReserves, type VenueFaceData, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
@@ -83,6 +82,12 @@ const PAIR_BEATS = 4;
 const SEAT_HEAD_FRAC = 0.66;
 const SEAT_TABLE_FRAC = 0.34;
 
+/** 根節點目前的鏡頭（動畫中取當下值） */
+function camOf(root: Node): VenueCamera {
+    if (!root.isValid) return VENUE_CAMERA_REST;
+    return { scale: root.scale?.x ?? 1, dx: root.position?.x ?? 0, dy: root.position?.y ?? 0 };
+}
+
 export class LifeVenueFigureLayer {
     private readonly root: Node;
     private token = 0;
@@ -101,6 +106,8 @@ export class LifeVenueFigureLayer {
     /** 各人臉的矩形（層內座標），練習熱點要讓開 */
     private readonly faces = new Map<string, VenueHitBox>();
     private viewH = 0;
+    /** 底圖原本的矩形（鏡頭夾邊用） */
+    private art: VenueFigureRect = { x: 0, y: 0, w: 0, h: 0 };
     private cam: VenueCamera = VENUE_CAMERA_REST;
     /** 專屬區的點擊節點（可能伸出自己的框，需另放） */
     private reserveNodes: Node[] = [];
@@ -137,6 +144,7 @@ export class LifeVenueFigureLayer {
         const viewW = rect.viewW ?? rect.w;
         this.viewHalfW = viewW / 2;
         this.viewH = rect.h;
+        this.art = rect;
         this.portrait = portrait;
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
@@ -301,18 +309,16 @@ export class LifeVenueFigureLayer {
         return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
     }
 
-    /** 臉的矩形（畫面座標，含鏡頭移動） */
+    /** 臉的矩形（畫面座標，含鏡頭） */
     public faceRects(): VenueHitBox[] {
-        const at = this.root.isValid ? this.root.position : null;
-        const dx = at?.x ?? 0;
-        const dy = at?.y ?? 0;
-        return Array.from(this.faces.values(), (f) => ({ x: f.x + dx, y: f.y + dy, w: f.w, h: f.h }));
+        const cam = camOf(this.root);
+        return Array.from(this.faces.values(), (f) => venueCameraRect(cam, f));
     }
 
-    /** 畫面座標（中心為原點、含鏡頭移動）點到誰；沒點到回 null */
+    /** 畫面座標（中心為原點）反算鏡頭後點到誰；沒點到回 null */
     public pickAt(x: number, y: number): string | null {
-        const at = this.root.isValid ? this.root.position : null;
-        return pickVenueHit(this.hits, x - (at?.x ?? 0), y - (at?.y ?? 0));
+        const p = venueCameraInverse(camOf(this.root), x, y);
+        return pickVenueHit(this.hits, p.x, p.y);
     }
 
     /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
@@ -571,51 +577,28 @@ export class LifeVenueFigureLayer {
         return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;
     }
 
-    /** 人物點擊框（畫面座標，含鏡頭移動）；當班武將排前面 */
+    /** 人物點擊框（畫面座標，含鏡頭）；當班武將排前面 */
     public hitRects(): { id: string; x: number; y: number; w: number; h: number }[] {
-        const at = this.root.isValid ? this.root.position : null;
-        const dx = at?.x ?? 0;
-        const dy = at?.y ?? 0;
-        return [...venueHitReserves(this.hits), ...this.hits].map((t) => ({ id: t.id, x: t.box.x + dx, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
+        const cam = camOf(this.root);
+        return [...venueHitReserves(this.hits), ...this.hits].map((t) => ({ id: t.id, ...venueCameraRect(cam, t.box) }));
     }
 
     /**
-     * 開卡時人物鏡頭上移讓位（傳 null 復位）；橫拿且選中人 selected 靠右時再向左平移（短動畫）。回傳鏡頭目標。
-     * 底下露出的空帶補暗色地面（被卡與鈕蓋住大半）。
+     * 開卡時鏡頭對準選中的人讓他露出（傳 null 或沒畫出來＝復位）：整層與底圖套同一個縮放＋平移。回傳鏡頭目標。
      */
     public lift(blockTop: number | null, selected: string | null = null): VenueCamera {
         if (!this.root.isValid) return VENUE_CAMERA_REST;
-        this.root.getChildByName('LiftFloor')?.destroy();
-        const list: { footY: number; headY: number }[] = [];
-        let unit = 0;
-        this.figures.forEach((f, id) => {
-            const footY = this.root.getChildByName(`Fig_${id}`)?.getChildByName('Shadow')?.position.y;
-            if (footY === undefined) return;
-            unit = f.unit;
-            list.push({ footY, headY: f.headY });
-        });
-        const dy = blockTop === null ? 0 : venueLiftDy(unit, list, blockTop);
         const body = blockTop === null ? undefined : this.hits.find((t) => t.id === selected)?.box;
-        const dx = body ? venuePanDx(this.viewHalfW * 2, this.viewH, body) : 0;
-        const footY = (dx !== 0 && this.root.getChildByName(`Fig_${selected}`)?.getChildByName('Shadow')?.position.y) || 0;
-        const prevDx = this.cam.dx;
-        this.cam = { dx, dy, footY };
+        const figure = selected === null ? undefined : this.figures.get(selected);
+        let cam = VENUE_CAMERA_REST;
+        if (blockTop !== null && body && figure) {
+            const footY = this.root.getChildByName(`Fig_${selected}`)?.getChildByName('Shadow')?.position.y || body.y;
+            cam = venueCamera(this.viewHalfW * 2, this.viewH, this.art, { x: body.x, w: body.w, footY, headY: figure.headY }, blockTop);
+        }
+        this.cam = cam;
         Tween.stopAllByTarget(this.root);
-        if (dx === 0 && prevDx === 0) this.root.setPosition(0, dy, 0);
-        else {
-            this.root.setPosition(this.root.position.x, dy, 0);
-            tween(this.root).to(VENUE_PAN_SEC, { position: new Vec3(dx, dy, 0) }, { easing: 'sineOut' }).start();
-        }
-        if (dy > 0) {
-            const floor = newUiNode('LiftFloor', this.root);
-            floor.setSiblingIndex(0);
-            const g = floor.addComponent(Graphics);
-            g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
-            // 平移動畫中層的 x 在前後兩個值之間，地面右側多鋪那麼寬
-            g.rect(-this.viewHalfW, -unit / 2 - dy, this.viewHalfW * 2 - Math.min(dx, prevDx), dy);
-            g.fill();
-        }
-        return this.cam;
+        tween(this.root).to(VENUE_PAN_SEC, { position: new Vec3(cam.dx, cam.dy, 0), scale: new Vec3(cam.scale, cam.scale, 1) }, { easing: 'sineOut' }).start();
+        return cam;
     }
 
     /** 目前的鏡頭目標（底圖重擺時照著套） */
@@ -694,11 +677,12 @@ export class LifeVenueFigureLayer {
         // 直拿縮成六成，但不小於 12 css px
         const font = Math.round(this.portrait ? Math.max(base * PORTRAIT_HEAD_SCALE, 12 * unitsPerCss(this.viewHalfW * 2, f.unit)) : base);
         const h = Math.round(font * 1.9);
-        const w = Math.min(this.viewHalfW * 1.6, Math.max(font * 4, Array.from(text).length * font + font * 1.6));
+        const w = Math.min(this.viewHalfW * 1.6 / this.cam.scale, Math.max(font * 4, Array.from(text).length * font + font * 1.6));
         const box = newUiNode('Bubble', root);
-        // 鏡頭平移中：依畫面上看得到的範圍夾
-        const pan = this.cam.dx;
-        const x = Math.max(-this.viewHalfW + 8, Math.min(this.viewHalfW - w - 8, f.cx + pan - w / 2)) - pan;
+        // 鏡頭中：依畫面上看得到的範圍夾（反算回層內座標）
+        const lo = venueCameraInverse(this.cam, -this.viewHalfW + 8, 0).x;
+        const hi = venueCameraInverse(this.cam, this.viewHalfW - 8, 0).x - w;
+        const x = Math.max(lo, Math.min(hi, f.cx - w / 2));
         const tail = Math.round(font * 0.45);
         placeBox(box, x, f.headY + tail + 4, w, h);
         const g = box.addComponent(Graphics);
@@ -786,6 +770,7 @@ export class LifeVenueFigureLayer {
         this.cam = VENUE_CAMERA_REST;
         if (alive) Tween.stopAllByTarget(this.root);
         if (alive) this.root.setPosition(0, 0, 0);
+        if (alive) this.root.setScale?.(1, 1, 1);
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;
         this.textures = [];
