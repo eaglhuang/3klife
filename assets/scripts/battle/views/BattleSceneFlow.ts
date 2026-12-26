@@ -91,6 +91,7 @@ export class BattleSceneFlow {
 
     // 守城戰（PROG-2-9425）：再戰一次也要把守方設回玩家
     ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
+    if (ctrl.configureSiegeMorale(battleParams?.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams?.defenderSiegeTurns!), duration: 3 });
     ctrl.initBattle(
       pg,
       eg,

@@ -1,0 +1,14 @@
+{
+  "task": "siege-morale-1228a",
+  "translations": {
+    "zh-CN": {
+      "battle.siege.morale_banner": "守军被围 {0} 回合，人心惶惶"
+    },
+    "en": {
+      "battle.siege.morale_banner": "The defenders have been besieged for {0} turns and are losing heart"
+    },
+    "ja": {
+      "battle.siege.morale_banner": "守備軍は{0}ターン包囲され、動揺している"
+    }
+  }
+}

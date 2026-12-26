@@ -49,6 +49,7 @@ import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecia
 import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
 import { desertVitalityDrain } from '../../core/systems/DesertVitality';
 import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+import { siegeMoralePenalty } from '../shared/SiegeMorale';
 import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
 import { applyMoraleFloor } from '../shared/Morale';
 import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
@@ -2595,6 +2596,15 @@ export class BattleController {
    */
   public configureSiegeDefender(faction: Faction): void {
     this.state.siegeDefender = faction;
+  }
+
+  /**
+   * 圍城守軍士氣：傳天下征戰已圍的回合數，回傳實際扣多少（旗標關或沒給＝0）。
+   * 需在 initBattle() 之前呼叫；每場都要叫，沒圍城傳 undefined。
+   */
+  public configureSiegeMorale(defenderSiegeTurns: number | undefined): number {
+    this.state.siegeMoralePenalty = siegeMoralePenalty(defenderSiegeTurns);
+    return this.state.siegeMoralePenalty;
   }
 
   private applyStartOfBattleSceneGambit(): void {

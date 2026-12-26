@@ -26,6 +26,8 @@ export interface EncounterConfig {
   captiveGeneralIds?: string[];
   /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
   enemyStrategistId?: string;
+  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 完全沒影響，旗標 SIEGE_MORALE_FLAGS 關著時也沒影響 */
+  defenderSiegeTurns?: number;
   terrain?: TerrainGrid;
   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
   backgroundId?: string;
