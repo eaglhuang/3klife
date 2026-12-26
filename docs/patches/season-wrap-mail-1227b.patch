@@ -1,0 +1,396 @@
+diff --git a/assets/scripts/core/systems/SeasonDigest.ts b/assets/scripts/core/systems/SeasonDigest.ts
+index 2ed943f94..ac7726356 100644
+--- a/assets/scripts/core/systems/SeasonDigest.ts
++++ b/assets/scripts/core/systems/SeasonDigest.ts
+@@ -19,7 +19,7 @@ export const EARLY_QUIET_BOND_ROWS = 3;
+ /** 信箱紀要最多保留幾則，超過丟最舊的 */
+ export const SEASON_DIGEST_LIMIT = 12;
+ 
+-export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news';
++export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news' | 'wrap';
+ 
+ export interface SeasonDigestNote {
+     /** `<kind>-<season>`：同一季同一種只會有一則 */
+@@ -69,6 +69,11 @@ export function buildSheetDigestNote(kind: 'report' | 'news', season: number, se
+     return { id: `${kind}-${season}`, season, kind, args: [seasonLabel, body.join('\n')], read: false };
+ }
+ 
++/** 換季合一頁的本季摘要：args = [季別文字, JSON 的 [文字鍵, ...參數][]]；顯示時才翻譯，換語言跟著換 */
++export function buildWrapDigestNote(season: number, seasonLabel: string, lines: readonly (readonly string[])[]): SeasonDigestNote {
++    return { id: `wrap-${season}`, season, kind: 'wrap', args: [seasonLabel, JSON.stringify(lines)], read: false };
++}
++
+ /**
+  * 換季時內政成果卡要不要演：成果卡的數字與「本季收入」畫面是同一批入帳，
+  * 有本季收入就併進那一個畫面，不再另跳成果卡。
+@@ -148,7 +153,7 @@ export function normalizeSeasonDigest(raw: unknown): SeasonDigestNote[] {
+         if (!item || typeof item !== 'object') continue;
+         const v = item as Partial<SeasonDigestNote>;
+         if (typeof v.id !== 'string' || v.id.length === 0) continue;
+-        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer' && v.kind !== 'report' && v.kind !== 'news') continue;
++        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer' && v.kind !== 'report' && v.kind !== 'news' && v.kind !== 'wrap') continue;
+         if (!Number.isInteger(v.season) || (v.season as number) < 0) continue;
+         const args = Array.isArray(v.args) ? v.args.filter((a): a is string => typeof a === 'string') : [];
+         if (out.some((existing) => existing.id === v.id)) continue;
+diff --git a/assets/scripts/core/systems/SeasonWrap.ts b/assets/scripts/core/systems/SeasonWrap.ts
+index 5810527b6..12bb0ab18 100644
+--- a/assets/scripts/core/systems/SeasonWrap.ts
++++ b/assets/scripts/core/systems/SeasonWrap.ts
+@@ -31,6 +31,8 @@ export interface SeasonWrapRow {
+     readonly labelArgs?: readonly string[];
+     readonly valueKey?: string;
+     readonly valueArgs?: readonly string[];
++    /** 整句由別的系統組好時帶組句函式，畫面每次畫都重組，換語言跟著換（清單只放記憶體，不進存檔） */
++    readonly compose?: () => string;
+ }
+ 
+ /** 交件內容：一律存文字鍵＋參數，不存組好的句子（換語言、轉向都能重畫） */
+diff --git a/assets/scripts/core/systems/SeasonWrapFill.ts b/assets/scripts/core/systems/SeasonWrapFill.ts
+index 8b4cbf218..fc7bb07e1 100644
+--- a/assets/scripts/core/systems/SeasonWrapFill.ts
++++ b/assets/scripts/core/systems/SeasonWrapFill.ts
+@@ -3,7 +3,7 @@
+  * SeasonWrapFill — 各系統本季結果交件進換季清單（純邏輯，不依賴 cc）。
+  * 缺了就不交；金額只記已入帳的量，這裡不動任何資源。
+  */
+-import { SeasonWrapCollector, type SeasonWrapEntry, type SeasonWrapRow, type SeasonWrapSink } from './SeasonWrap';
++import { SeasonWrapCollector, totalSeasonWrapMoney, type SeasonWrapEntry, type SeasonWrapItem, type SeasonWrapRow, type SeasonWrapSink } from './SeasonWrap';
+ 
+ /** 文字鍵與繁中保底 */
+ export const SEASON_WRAP_TEXT: Readonly<Record<string, string>> = {
+@@ -60,6 +60,8 @@ export interface SeasonWrapMissionCard {
+     readonly gains: { readonly gold: number; readonly grain: number; readonly silver: number };
+ }
+ 
++export type SeasonWrapSentence = string | (() => string);
++
+ /** 一季結算完手上已有的資料；每一項都可缺 */
+ export interface SeasonWrapSettle {
+     readonly season: number;
+@@ -68,10 +70,10 @@ export interface SeasonWrapSettle {
+     readonly income?: { readonly gold: number; readonly grain: number; readonly troops: number } | null;
+     readonly hall?: { readonly succeeded: number; readonly settled: number; readonly cards: readonly SeasonWrapMissionCard[] } | null;
+     readonly domestic?: readonly { readonly label: string; readonly resourceLabel: string; readonly amount: number }[];
+-    /** 以下三項是現有戰報、小報已組好的句子 */
+-    readonly arrears?: readonly string[];
+-    readonly sheet?: readonly string[];
+-    readonly headlines?: readonly string[];
++    /** 以下三項是現有戰報、小報的句子；給組句函式的話，換語言時會重組 */
++    readonly arrears?: readonly SeasonWrapSentence[];
++    readonly sheet?: readonly SeasonWrapSentence[];
++    readonly headlines?: readonly SeasonWrapSentence[];
+     readonly chronicle?: boolean;
+     readonly annual?: {
+         readonly deaths: number;
+@@ -109,8 +111,9 @@ export function seasonWrapEntries(settle: SeasonWrapSettle): SeasonWrapEntry[] {
+             rows: settle.domestic.map((c) => line(`${c.label}：${c.resourceLabel} +${c.amount}`)),
+         });
+     }
+-    const sentences = (key: string, source: SeasonWrapEntry['source'], section: SeasonWrapEntry['section'], order: number, titleKey: string, list?: readonly string[]): void => {
+-        const rows = (list ?? []).filter((s) => s.trim().length > 0).map(line);
++    const sentences = (key: string, source: SeasonWrapEntry['source'], section: SeasonWrapEntry['section'], order: number, titleKey: string, list?: readonly SeasonWrapSentence[]): void => {
++        const rows = (list ?? []).map((s): SeasonWrapRow => (typeof s === 'string' ? line(s) : { ...line(s()), compose: s }))
++            .filter((r) => (r.labelArgs?.[0] ?? '').trim().length > 0);
+         if (rows.length) out.push({ key, source, section, order, titleKey, rows });
+     };
+     // 欠薪排人事最前
+@@ -147,6 +150,20 @@ export function fillSeasonWrap(sink: SeasonWrapSink, settle: SeasonWrapSettle):
+     for (const entry of seasonWrapEntries(settle)) sink.add(entry);
+ }
+ 
++/** 寄信箱的本季摘要：只放別處沒有收進信箱的（小報、戰報、季報各自已收）；每行＝[文字鍵, ...參數] */
++export function seasonWrapSummaryLines(settle: SeasonWrapSettle): string[][] {
++    const kept = seasonWrapEntries(settle).filter((e) => e.source !== 'news' && e.source !== 'population' && e.source !== 'chronicle'
++        || e.section === 'highlight');
++    const money = totalSeasonWrapMoney(kept as SeasonWrapItem[]) as Record<string, number>;
++    const out = Object.keys(money).map((name) => [`ui.season_wrap.res.${name}`, String(money[name])]);
++    for (const entry of kept) {
++        if (entry.source === 'salary') { out.push([entry.titleKey!]); continue; }
++        if (entry.key === 'domestic') { out.push(...(entry.rows ?? []).map((r) => [r.labelKey, ...(r.labelArgs ?? [])])); continue; }
++        if (entry.source !== 'income') out.push([entry.titleKey!, ...(entry.args ?? [])]);
++    }
++    return out;
++}
++
+ /** 清單掛在 session 上（只在記憶體）；換存檔物件自然是新的一份 */
+ const collectors = new WeakMap<object, SeasonWrapCollector>();
+ export function seasonWrapOf(session: object): SeasonWrapCollector {
+diff --git a/assets/scripts/core/systems/SeasonWrapPageModel.ts b/assets/scripts/core/systems/SeasonWrapPageModel.ts
+index 747a94e89..a157396e3 100644
+--- a/assets/scripts/core/systems/SeasonWrapPageModel.ts
++++ b/assets/scripts/core/systems/SeasonWrapPageModel.ts
+@@ -57,7 +57,7 @@ export function buildSeasonWrapSheet(items: readonly SeasonWrapItem[], toggled:
+             { text: title(item), head: true },
+             ...seasonWrapTiles(item.money ?? {}).filter((t) => t.value !== 0)
+                 .map((t) => ({ text: seasonWrapLine(`ui.season_wrap.res.${t.name}`, String(t.value)), head: false })),
+-            ...(item.rows ?? []).map((row) => ({ text: seasonWrapLine(row.labelKey, ...(row.labelArgs ?? [])), head: false })),
++            ...(item.rows ?? []).map((row) => ({ text: seasonWrapLine(row.labelKey, ...(row.compose ? [row.compose()] : row.labelArgs ?? [])), head: false })),
+         ]);
+         return {
+             urgent, count,
+diff --git a/assets/scripts/ui/components/mind/SeasonDigestView.ts b/assets/scripts/ui/components/mind/SeasonDigestView.ts
+index 439c294cb..d52e0f32d 100644
+--- a/assets/scripts/ui/components/mind/SeasonDigestView.ts
++++ b/assets/scripts/ui/components/mind/SeasonDigestView.ts
+@@ -5,6 +5,7 @@
+  * Unity 對照：ViewModel；MindRequestPanel 只負責把它畫出來。
+  */
+ import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
++import { SEASON_WRAP_TEXT } from '../../../core/systems/SeasonWrapFill';
+ 
+ /** 等同 services().i18n.t：查不到時回傳 key 本身 */
+ export type DigestTextLookup = (key: string, ...args: string[]) => string;
+@@ -29,7 +30,8 @@ export const SEASON_DIGEST_PENDING_TEXTS = Object.freeze({
+     daily: { key: 'ui.season_digest.daily', fallback: '三國日報（{0}）已備好，點「去看看」翻開晨報。' },
+     offer: { key: 'ui.season_digest.offer', fallback: '紅顏來信一封，點「去看看」拆開看看。' },
+     report: { key: 'ui.season_digest.report', fallback: '【季度戰報】{0}\n{1}' },
+-    news: { key: 'ui.season_digest.news', fallback: '【三國小報】{0}\n{1}' }
++    news: { key: 'ui.season_digest.news', fallback: '【三國小報】{0}\n{1}' },
++    wrap: { key: 'ui.season_digest.wrap', fallback: '【本季摘要】{0}\n{1}' }
+ });
+ 
+ export function digestText(lookup: DigestTextLookup | undefined, entry: DigestEntry, ...args: string[]): string {
+@@ -38,6 +40,18 @@ export function digestText(lookup: DigestTextLookup | undefined, entry: DigestEn
+     return entry.fallback.replace(/\{(\d+)\}/g, (_match, index: string) => args[Number(index)] ?? '');
+ }
+ 
++/** 本季摘要的每一行現在翻譯；資料壞掉就給空字串 */
++function wrapBody(lookup: DigestTextLookup | undefined, raw: string): string {
++    let lines: unknown;
++    try { lines = JSON.parse(raw); } catch { return ''; }
++    if (!Array.isArray(lines)) return '';
++    return lines.filter((l): l is string[] => Array.isArray(l) && l.every((v) => typeof v === 'string') && l.length > 0).map(([key, ...args]) => {
++        const text = digestText(lookup, { key, fallback: SEASON_WRAP_TEXT[key] ?? key }, ...args);
++        // 年度各項的數字寫在項目名後面
++        return key.startsWith('ui.season_wrap.annual.') && args.length ? `${text} ${args[0]}` : text;
++    }).join('\n');
++}
++
+ export interface SeasonDigestRowView {
+     id: string;
+     kindLabel: string;
+@@ -63,7 +77,9 @@ export function buildDigestRows(
+         .sort((a, b) => Number(a.read) - Number(b.read) || b.season - a.season)
+         .map((note) => {
+             const [a = '', b = '', c = ''] = note.args;
+-            const text = note.kind === 'mission'
++            const text = note.kind === 'wrap'
++                ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.wrap, a, wrapBody(lookup, b)).trimEnd()
++                : note.kind === 'mission'
+                 ? digestText(lookup, SEASON_DIGEST_TEXTS.mission, a, b, c).trimEnd()
+                 : note.kind === 'daily'
+                     ? digestText(lookup, SEASON_DIGEST_PENDING_TEXTS.daily, a)
+diff --git a/assets/scripts/ui/coreux/MailboxModel.ts b/assets/scripts/ui/coreux/MailboxModel.ts
+index 2c67c1414..ff284b4e2 100644
+--- a/assets/scripts/ui/coreux/MailboxModel.ts
++++ b/assets/scripts/ui/coreux/MailboxModel.ts
+@@ -27,14 +27,14 @@ const ACTS: Readonly<Record<MindRequestKind, { yes?: Act; no: Act }>> = {
+ const NOTE_TITLE: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
+     mission: 'ui.hallMission.report.title', chronicle: 'ui.mailbox.note.chronicle',
+     daily: 'UI_DAILY_REPORT_NEWS_HEADER', offer: 'ui.mailbox.note.offer',
+-    report: 'ui.chronicle.report.title', news: 'ui.seasonNews.title',
++    report: 'ui.chronicle.report.title', news: 'ui.seasonNews.title', wrap: 'ui.season_digest.kind',
+ };
+ 
+ /** 列表第二行；戰報與小報沿用「季報紀要」 */
+ const NOTE_SUB: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
+     mission: 'ui.mailbox.note.missionSub', chronicle: 'ui.mailbox.note.chronicleSub',
+     daily: 'ui.mailbox.note.dailySub', offer: 'ui.mailbox.note.offerSub',
+-    report: 'ui.season_digest.kind', news: 'ui.season_digest.kind',
++    report: 'ui.season_digest.kind', news: 'ui.season_digest.kind', wrap: 'ui.season_digest.kind',
+ };
+ 
+ export interface MailButton { accept: boolean; label: string }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 94f48d9db..1bb219af4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -313,7 +313,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
+ import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
+ import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
+ import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
+-import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
++import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
+ import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
+ import { SeasonPassController } from '../core/SeasonPassController';
+ import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
+@@ -616,6 +616,8 @@ export class LobbyScene extends Component {
+     /** 換季結算中收到的年度總結：併進年終流程，不搶先跳 */
+     private _pendingYearReport: YearReport | null = null;
+     private _seasonArrears: string[] = [];
++    /** 同一份欠薪提醒用現在的語言重組（換季合一頁用） */
++    private _seasonArrearsAgain: () => string[] = () => [];
+     private _ceremonyResult: YearEndRankingResult | null = null;
+     private _ceremonyClaiming = false;
+     /** 換季彈窗流程（季報 → 小報 → 典禮）進行中；走完前換年補開典禮不可搶先（PROG-2-10356） */
+@@ -752,6 +754,12 @@ export class LobbyScene extends Component {
+         session: () => services().session,
+         hold: (open) => this._windows.hold('seasonWrap', open),
+         seasonLabel: () => seasonText(services().session.gameTime),
++        file: (season, lines) => {
++            const session = services().session;
++            if (session.fileSeasonDigest([buildWrapDigestNote(season, seasonText(session.gameTime), lines)]) === 0) return;
++            void session.save().catch(() => undefined);
++            this._mindPanel?.refresh();
++        },
+         mount: (view) => mountSeasonWrapPage(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, {
+             seasonLabel: seasonText(services().session.gameTime),
+             items: seasonWrapOf(services().session).current?.items ?? [],
+@@ -8990,10 +8998,11 @@ export class LobbyScene extends Component {
+     ): void {
+         if (!this._seasonWrap.enabled) return;
+         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
++        const again = this._seasonArrearsAgain;
+         this._seasonWrap.collect(seasonWrapSettleOf(payload, {
+-            arrears: [...this._seasonArrears],
++            arrears: this._seasonArrears.map((text, i) => () => again()[i] ?? text),
+             sheet: news ? this._seasonSheetLines : [],
+-            headlines: news?.headlines.map((h) => formatSeasonNewsHeadline(h, t)) ?? [],
++            headlines: news?.headlines.map((h) => () => formatSeasonNewsHeadline(h, t)) ?? [],
+             highlights: before ? this._seasonHighlights(before) : [],
+         }));
+     }
+@@ -9080,9 +9089,10 @@ export class LobbyScene extends Component {
+         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
+         const delisted = session.applySeasonEndGrainDelist(config);
+         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
+-        this._seasonArrears = report && config
++        this._seasonArrearsAgain = () => (report && config
+             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
+-            : [];
++            : []);
++        this._seasonArrears = this._seasonArrearsAgain();
+         return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+     }
+ 
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts
+index f64f16e87..dc6928bba 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonWrap.ts
+@@ -4,7 +4,7 @@
+  * 開關關著時 enabled=false，所有方法什麼都不做，大廳照舊出原本的窗。
+  */
+ import { SEASON_WRAP_PAGE_ENABLED } from '../../../core/systems/SeasonWrap';
+-import { fillSeasonWrap, seasonWrapOf, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
++import { fillSeasonWrap, seasonWrapOf, seasonWrapSummaryLines, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
+ import type { SeasonWrapUiState } from '../../season-wrap/SeasonWrapPage';
+ 
+ export type SeasonWrapDomesticCue = NonNullable<SeasonWrapSettle['domestic']>[number];
+@@ -44,6 +44,8 @@ export interface LobbySeasonWrapPorts {
+     /** 回傳 true 代表現在不能開、已記下稍後再開 */
+     hold(open: () => void): boolean;
+     seasonLabel(): string;
++    /** 本季摘要寄信箱（同季同 id，不會重複）；重開網頁後清單沒了，從信箱看 */
++    file(season: number, lines: readonly (readonly string[])[]): void;
+     mount(view: { state: SeasonWrapUiState; onAccept(): void }): SeasonWrapPageHandle;
+ }
+ 
+@@ -82,9 +84,12 @@ export class LobbySeasonWrap {
+     public collect(settle: SeasonWrapSettle): void {
+         if (!this.enabled) return;
+         const wrap = seasonWrapOf(this._ports.session());
+-        fillSeasonWrap(wrap, { ...settle, domestic: [...this._domestic, ...(settle.domestic ?? [])] });
++        const full = { ...settle, domestic: [...this._domestic, ...(settle.domestic ?? [])] };
++        fillSeasonWrap(wrap, full);
+         this._domestic = [];
+         wrap.ready();
++        const lines = seasonWrapSummaryLines(full);
++        if (lines.length) this._ports.file(settle.season, lines);
+     }
+ 
+     /**
+diff --git a/i18n-requests/season-wrap-mail.json b/i18n-requests/season-wrap-mail.json
+new file mode 100644
+index 000000000..c76ed4d36
+--- /dev/null
++++ b/i18n-requests/season-wrap-mail.json
+@@ -0,0 +1,12 @@
++{
++  "task": "season-wrap-mail",
++  "requests": [
++    {
++      "key": "ui.season_digest.wrap",
++      "zhTW": "【本季摘要】{0}\n{1}",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "換季合一頁寄信箱的本季摘要標題，{0} 季別、{1} 內文"
++    }
++  ]
++}
+diff --git a/tests/SeasonDigest.test.ts b/tests/SeasonDigest.test.ts
+index b802b3dda..b36cc6362 100644
+--- a/tests/SeasonDigest.test.ts
++++ b/tests/SeasonDigest.test.ts
+@@ -196,7 +196,7 @@ export function createSeasonDigestSuite(): TestSuite {
+         assert.isTrue(body.includes('this._fileSeasonSheets('), '戰報與小報進信箱');
+         // 紀要的種類只有純資訊報表
+         const kindLine = /export type SeasonDigestKind = ([^;]+);/.exec(readSource('assets/scripts/core/systems/SeasonDigest.ts'));
+-        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news'", kindLine?.[1]);
++        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news' | 'wrap'", kindLine?.[1]);
+     });
+ 
+     suite.test('換季自動跳窗最多 2 個：成果卡併進本季收入，戰報／小報／任務回報／季報都不自動跳', () => {
+diff --git a/tests/SeasonWrapHandoff.test.ts b/tests/SeasonWrapHandoff.test.ts
+index 1721725ba..0660580e2 100644
+--- a/tests/SeasonWrapHandoff.test.ts
++++ b/tests/SeasonWrapHandoff.test.ts
+@@ -19,6 +19,7 @@ function harness(enabled: boolean) {
+         session: () => session,
+         hold: (open) => { if (busy) retry = open; return busy; },
+         seasonLabel: () => '第1年春',
++        file: () => undefined,
+         mount: (next) => { view = next; log.push('mount'); return { destroy: () => log.push('destroy') }; },
+     }, enabled);
+     return {
+diff --git a/tests/SeasonWrapMail.test.ts b/tests/SeasonWrapMail.test.ts
+new file mode 100644
+index 000000000..3090fa67c
+--- /dev/null
++++ b/tests/SeasonWrapMail.test.ts
+@@ -0,0 +1,46 @@
++// 換季合一頁：本季摘要寄信箱、換語言重組
++import { TestSuite, assert } from './TestRunner';
++import { appendSeasonDigest, buildWrapDigestNote, normalizeSeasonDigest } from '../assets/scripts/core/systems/SeasonDigest';
++import { fillSeasonWrap, seasonWrapOf, seasonWrapSummaryLines, type SeasonWrapSettle } from '../assets/scripts/core/systems/SeasonWrapFill';
++import { buildSeasonWrapSheet } from '../assets/scripts/core/systems/SeasonWrapPageModel';
++import { buildDigestRows } from '../assets/scripts/ui/components/mind/SeasonDigestView';
++
++export function createSeasonWrapMailSuite(): TestSuite {
++    const suite = new TestSuite('SeasonWrapMail');
++    const settle: SeasonWrapSettle = {
++        season: 5, year: 2, yearChanged: true,
++        income: { gold: 120, grain: 30, troops: 0 }, headlines: ['小報標題'], sheet: ['民心 +1'],
++        annual: { deaths: 1, retirementCandidates: 0 },
++    };
++
++    suite.test('摘要只放別處沒收的；同季只收一則；存檔讀得回', () => {
++        const note = buildWrapDigestNote(5, '二年春', seasonWrapSummaryLines(settle));
++        assert.isFalse(note.args[1].includes('小報') || note.args[1].includes('民心'));
++        const list = appendSeasonDigest(appendSeasonDigest([], note), note);
++        assert.equals(1, list.length);
++        assert.equals(1, normalizeSeasonDigest(JSON.parse(JSON.stringify(list))).length);
++    });
++
++    suite.test('信箱顯示時才翻譯', () => {
++        const note = buildWrapDigestNote(5, '二年春', seasonWrapSummaryLines(settle));
++        const zh = buildDigestRows([note])[0].text;
++        assert.contains(zh, '【本季摘要】二年春');
++        assert.contains(zh, '黃金 +120');
++        assert.contains(zh, '武將離世 -1');
++        const en = buildDigestRows([note], (key, ...args) => (key === 'ui.season_wrap.res.gold' ? `Gold +${args[0]}` : key))[0].text;
++        assert.contains(en, 'Gold +120');
++        assert.equals('【本季摘要】x', buildDigestRows([{ ...note, args: ['x', '{壞掉'] }])[0].text);
++    });
++
++    suite.test('合一頁的整句每次畫都重組', () => {
++        const session = {};
++        let lang = '欠薪';
++        fillSeasonWrap(seasonWrapOf(session), { season: 5, year: 2, yearChanged: false, arrears: [() => lang] });
++        const read = (): string => buildSeasonWrapSheet(seasonWrapOf(session).current!.items, new Set()).groups[0].lines[1].text.args[0];
++        assert.equals('欠薪', read());
++        lang = 'Unpaid';
++        assert.equals('Unpaid', read());
++    });
++
++    return suite;
++}
