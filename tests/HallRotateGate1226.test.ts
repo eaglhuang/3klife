@@ -44,8 +44,30 @@ export function createHallRotateGate1226Suite(): TestSuite {
     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.contains(scene, "if (move !== 'rules') return move === 'switch';");
-        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null,');
+        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
         assert.contains(scene, 'hallShown: this._ready,');
+    });
+    suite.test('跨年查詢中、兩步彈窗之間轉手機：不重載；走完後補轉放行', () => {
+        const manager = require('../assets/scripts/ui/core/OrientationManager');
+        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+        let gate: (to?: 'portrait' | 'landscape') => boolean = () => true;
+        const original = manager.setOrientationReloadGate;
+        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
+        const scene = Object.create(LobbyScene.prototype);
+        Object.assign(scene, {
+            _ready: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
+            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
+            _activeCanvasHostNames: () => ['LobbyHallHost'], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
+        });
+        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
+        scene._seasonFlowPending = true;
+        assert.isFalse(gate(), '成長小事查詢中不可重載');
+        scene._seasonFlowPending = false;
+        scene._autoPopups = {};
+        assert.isFalse(gate('portrait'), '換季彈窗兩步之間不可重載');
+        assert.isFalse(gate());
+        scene._autoPopups = null;
+        assert.isTrue(gate(), '走完後按住的那次轉向要放行');
     });
     return suite;
 }

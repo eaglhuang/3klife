@@ -7010,7 +7010,9 @@ export class LobbyScene extends Component {
             const move = decideHallRotation({
                 hallShown: this._ready,
                 openingInProgress: this._isOpeningInProgress(),
-                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null,
+                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
+                    // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
+                    || this._seasonFlowPending || this._autoPopups !== null,
                 activeHostNames: names,
             });
             if (move !== 'rules') return move === 'switch';
