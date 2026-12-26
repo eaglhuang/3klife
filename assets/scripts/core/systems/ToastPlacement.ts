@@ -142,8 +142,6 @@ function nearestGap(rows: readonly ToastObstacle[], height: number, area: ToastA
     return best;
 }
 
-/** 橫拿大廳兩側的任務列；提示條要排在它們中間，不可蓋住（可以點） */
-export const TOAST_HALL_COLUMNS: readonly [string, string] = ['LobbyHallScreen_section_1', 'LobbyHallScreen_section_2'];
 export const TOAST_MAX_LINES = 3;
 
 /** 由大到小試字級，回傳第一個排得進 maxLines 行的；都排不下就用最小字級，超出的收成「…」 */

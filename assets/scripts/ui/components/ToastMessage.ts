@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Button, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
-import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastClauseBreak, fitToastLines, TOAST_HALL_COLUMNS, TOAST_MAX_LINES, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastClauseBreak, fitToastLines, TOAST_MAX_LINES, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
@@ -36,7 +36,6 @@ export interface ToastOptions {
 const TOAST_FONT_CSS = 16;
 const TOAST_FONT_MIN_CSS = 14;
 /** 窄版提示條離兩側任務列各留多少（含底板外框） */
-const TOAST_LANE_GAP_CSS = 10;
 const TOAST_WIDTH_CSS = 340;
 const TOAST_PAD = 40;
 const TOAST_BOARD_GAP = 20;
@@ -78,9 +77,7 @@ export class ToastMessage extends UIPreviewBuilder {
   private _pinnedTo: Node | null = null;
   /** 停留結束、開始淡出後就不再挪 */
   private _followUntilMs = 0;
-  private _message = '';
   /** 目前排版用的大廳中間寬度；0 是一般寬度 */
-  private _lane = 0;
   /** 重要提示的全螢幕暗幕（點擊可提前收掉）；第一次用到才建立，之後重用 */
   private _dim: Node | null = null;
   /** 每個底色元件原本的透明度（中央提示會暫時改成不透明，之後要還原） */
@@ -292,8 +289,6 @@ export class ToastMessage extends UIPreviewBuilder {
     const root = this.node.getChildByName('ToastRoot');
     if (!root || !this._rootBasePos || Date.now() >= this._followUntilMs) return;
     const before = this._rootBasePos;
-    const lane = this._hallLane();
-    if (Math.abs(lane - this._lane) > 1 && !isAcademyMobileToastOn()) this._fitMessage(root, this._message);
     this._placeRoot(root, this._spot.level, this._spot.center);
     // 整頁關掉後目標條會晚一點才回來，所以每次都重算；差一點點就不動，免得抖
     if (Math.abs(before.x - this._rootBasePos.x) + Math.abs(before.y - this._rootBasePos.y) < PAGE_MOVE_MIN) {
@@ -364,18 +359,6 @@ export class ToastMessage extends UIPreviewBuilder {
     root.setScale(scale, scale, 1);
   }
 
-  /** 橫拿大廳沒開整頁時，兩側任務列中間能放多寬；其他情況 0 */
-  private _hallLane(): number {
-    const own = this.node.getComponent(UITransform);
-    const canvas = this.node.parent;
-    if (!own || !canvas || own.height > own.width || this._spot.level === 'important' || this._topPage()) return 0;
-    const [left, right] = TOAST_HALL_COLUMNS.map((name) => findShown(canvas, name)?.getComponent(UITransform)?.getBoundingBoxToWorld());
-    if (!left || !right) return 0;
-    const from = own.convertToNodeSpaceAR(new Vec3(left.x + left.width, 0, 0)).x;
-    const to = own.convertToNodeSpaceAR(new Vec3(right.x, 0, 0)).x;
-    return Math.max(0, to - from);
-  }
-
   /** Phone-readable text; the bar grows with the lines. The academy phone page keeps its own narrow lane */
   private _fitMessage(root: Node, message: string): void {
     const label = root.getChildByName('Message')?.getComponent(Label);
@@ -393,10 +376,8 @@ export class ToastMessage extends UIPreviewBuilder {
       return;
     }
     const css = Math.max(0.01, currentScreenCssScale());
-    this._message = message;
-    this._lane = this._hallLane();
     const full = Math.min(host.width - 48, Math.max(800, Math.ceil(TOAST_WIDTH_CSS / css)));
-    const width = this._lane > 0 ? Math.min(full, this._lane - (TOAST_LANE_GAP_CSS * 2) / css) : full;
+    const width = full;
     const inner = width - TOAST_PAD * 2;
     const fonts = [TOAST_FONT_CSS, TOAST_FONT_MIN_CSS].map((size) => Math.max(24, Math.ceil(size / css)));
     const { font, lines } = fitToastLines(fonts, TOAST_MAX_LINES, (size) => toastClauseBreak(message, Math.floor(inner / size) - 1) ?? balancedLines(message, inner, size));

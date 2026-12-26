@@ -65,10 +65,7 @@ function obstacles(input: TodayThreeFitInput): Box[] {
     const specs = resolveHallLandscapeText(cfg, cssScale);
     const spec = (name: string) => specs.find((s) => s.name === `LobbyHallScreen_${name}`);
     const side = landscapeSideMargin(24, chrome);
-    const wallW = spec('section_1')?.width ?? 400;
-    const wallH = spec('section_1')?.height ?? 640;
-    list.push({ name: '左任務欄', x: side, y: 122, w: wallW, h: wallH });
-    list.push({ name: '右任務欄', x: W - side - wallW, y: 122, w: wallW, h: wallH });
+    list.push({ name: '左側圖示欄', x: 20, y: 430, w: 140, h: 292 });
     const advance = spec('div_16')?.height ?? 84;
     const advanceBottom = spec('div_16')?.bottom ?? 24;
     list.push({ name: '推進一季', x: W - side - 200, y: H - advanceBottom - advance, w: 200, h: advance });
@@ -76,7 +73,7 @@ function obstacles(input: TodayThreeFitInput): Box[] {
     const mail = mailboxEntryAnchor(false, W, H, chrome.streetScale, chrome.sideInset, streetBottom);
     const size = mailboxEntrySize(false);
     list.push({ name: '季報信箱', x: W - mail.right - size.width, y: H - mail.bottom - size.height, w: size.width, h: size.height });
-    const year1 = year1CardFit(W - 2 * (side + wallW), cssScale);
+    const year1 = year1CardFit(null, cssScale);
     const year1H = year1.compact ? year1.height : 92;
     list.push({ name: '首年目標列', x: (W - year1.width) / 2, y: 130, w: year1.width, h: year1H });
     list.push({ name: '底部導覽', x: 440, y: H - 24 - chrome.dockHeight, w: W - 880, h: chrome.dockHeight });
@@ -130,14 +127,11 @@ export function createTodayThreeCardLayerSuite(): TestSuite {
         for (const n of all) assert.equals(hall.layer, n.layer, n.name);
     });
     for (const v of VIEWS) {
-        suite.test(`${v.name}：不蓋主鈕、信箱、任務欄、目標列；不出畫面；按鈕至少 44px、字至少 16px`, () => {
+        suite.test(`${v.name}：不蓋主鈕、信箱、圖示欄、目標列；不出畫面；按鈕至少 44px、字至少 16px`, () => {
             const fit = todayThreeCardFit(v.input);
             const box: Box = { name: '小卡', x: fit.left, y: fit.top, w: fit.width, h: cardHeight(fit) };
             assert.isTrue(box.x >= 0 && box.y >= 0 && box.x + box.w <= v.input.canvasWidth && box.y + box.h <= v.input.canvasHeight, '出畫面');
-            // 667 寬的任務牆之間只有約 105 css：展開的卡（玩家點開、點卡外就收）允許蓋到牆上，其餘照舊不可蓋
-            const roomBetweenWalls = v.w > 700;
             for (const other of obstacles(v.input)) {
-                if (!roomBetweenWalls && !v.portrait && /任務欄/.test(other.name)) continue;
                 assert.isFalse(overlaps(box, other), `蓋到${other.name}`);
             }
             const css = v.input.cssScale;

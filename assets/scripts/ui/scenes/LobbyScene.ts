@@ -57,7 +57,8 @@ import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
-import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId, type LobbyHallWallId } from '../core/LobbyHallScreenBinder';
+import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from '../kit/UiRotationCover';
+import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId } from '../core/LobbyHallScreenBinder';
 import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
 import { LobbyBackdrop } from '../core/LobbyBackdrop';
 import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
@@ -65,13 +66,11 @@ import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
 import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
-import { buildLobbyHallWallView, type LobbyHallWallView } from '../../core/systems/LobbyHallWallView';
 import { boardToHub, findCard, missionRowStatusText, type WallOfTheme } from '../mission/MissionBoardPresenter';
 import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/MissionTypes';
 import { missionContextOf } from '../mission/MissionContext';
 import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
-import { buildLobbyHallAltarView } from '../core/LobbyHallAltarView';
 import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
@@ -223,7 +222,6 @@ import {
     buildPinnedMissions, fallbackLineKey, missionContextKey, resolveCardLines, MISSION_LINE_TIMEOUT_MS,
     type HallMissionReportCard, type HallMissionReportCardWithLine,
 } from '../../core/mission/MissionReactionCards';
-import { chainTagText } from '../../core/mission/MissionChain';
 import { setPlaceholderBackdropVisible } from '../core/PlaceholderBackdrop';
 import { RELATION_GRAPH_SLOTS, RelationGraphController } from '../core/RelationGraphController';
 import { RelationGraphRenderer } from '../core/RelationGraphRenderer';
@@ -250,7 +248,7 @@ import { rescueRefreshLine, rescueResultLines } from '../../core/systems/Dungeon
 import { daughterComingOfAgeToast, type DaughterRoute } from '../../core/systems/DaughterComingOfAge';
 import { DaughterRoutePopupController } from '../core/DaughterRoutePopupController';
 import { MarriageProposalPopupController } from '../core/MarriageProposalPopupController';
-import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoardPanelController';
+import { HallBoardPanelController } from '../core/HallBoardPanelController';
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
@@ -880,7 +878,6 @@ export class LobbyScene extends Component {
         canRetainFlowHosts: () => this._canRetainFlowHosts(),
         closeJournalHubChild: (child) => this._closeJournalHubChild(child),
         hideHallBubble: () => { this._lobbyHall?.hideBubble(); },
-        refreshLobbyHallAltar: () => this._refreshLobbyHallAltar(),
         isReady: () => this._ready,
         isOtherPanelOpen: () => this._overlayChildren().some((c) => c.name !== 'OpeningOfferHost' && c.activeInHierarchy && isLobbyPanelNode(c.name)),
         refreshMindPanel: () => { this._mindPanel?.refresh(); },
@@ -4248,10 +4245,6 @@ export class LobbyScene extends Component {
         this._wishOffer.refreshWishAltar();
     }
 
-    /** 幕府大廳祭壇面板（UI-2-0154）：顯示許願池即時狀態；開大廳與許願祭壇操作後刷新 */
-    private _refreshLobbyHallAltar(): void {
-        this._lobbyHall?.setAltar(buildLobbyHallAltarView(services().session.wishPool, Date.now()));
-    }
 
     private _openTournament(): void {
         const host = this._tournamentHost;
@@ -4542,7 +4535,7 @@ export class LobbyScene extends Component {
             displayName: (generalId) => services().session.roster.find((g) => g.id === generalId)?.name ?? generalId,
         });
         // 任務資料是大廳出現後才補掛載的：牆面要在這裡補套真實任務，否則一直顯示設計稿文字（PROG-2-9123）
-        this._refreshLobbyHallWalls();
+        this._refreshLobbyHallMissions();
     }
 
     /** 天下征鋒彈窗（PROG-2-2101）：入口在任務牆；戰後回大廳時順便發放待領獎勵 */
@@ -5127,11 +5120,6 @@ export class LobbyScene extends Component {
         }
         services().session.syncYear1Goals();
         this._raiseYear1Host();
-        panel.walls ??= () => {
-            const hall = this._lobbyHallHost?.node;
-            const find = (name: string): Node | null => (hall?.isValid ? byName(hall, name) : null);
-            return [find('LobbyHallScreen_section_1'), find('LobbyHallScreen_section_2')];
-        };
         panel.refresh(goals.getView());
         await goals.settle();
         // 領獎途中可能已打開面板：不把卡片叫回來，關掉後同步流程會再刷新
@@ -6255,27 +6243,9 @@ export class LobbyScene extends Component {
 
     private _refreshHallBoard(): void {
         this._missionScreensRef?.refresh();
-        this._refreshLobbyHallWalls();
+        this._refreshLobbyHallMissions();
     }
 
-    private _hallBoardOfWall(wall: LobbyHallWallId): HallBoardKey {
-        return wall === 'wall-left' ? 'Military' : 'Domestic';
-    }
-
-    /**
-     * 大廳牆面第 rowIndex 張任務卡：直接開出同一個任務的詳情（PROG-2-9123、PROG-2-9965）。
-     * 不再先開全螢幕任務牆面板：牆上已列出任務，多一層只是重複；要看總覽按「展開軍務牆／內政牆」。
-     */
-    private _onClickLobbyWallRow(wall: LobbyHallWallId, rowIndex: number): void {
-        if (!this._hallBoard) { this._showNotOpenYet(); return; }
-        this._hallBoard.switchBoard(this._hallBoardOfWall(wall));
-        // 牆上只列未接取任務，列號和任務板的列號不同：用牆上記下的任務代號開詳情
-        const missionId = this._lobbyWallOpenIds[wall]?.[rowIndex];
-        if (missionId) this._openHallDetailById(missionId); else this._onClickHallDetail(rowIndex);
-    }
-
-    /** 牆上每一列對應的任務代號（_refreshLobbyHallWalls 更新） */
-    private _lobbyWallOpenIds: Partial<Record<LobbyHallWallId, string[]>> = {};
 
     /** 目前任務牆用的 hub：任務牆換成任務服務的真實任務（PROG-2-9148）；還沒就緒時三面牆都是空的，不顯示任何設計稿任務 */
     private _hallMissionHub(base: LobbyHub): LobbyHub {
@@ -6360,7 +6330,7 @@ export class LobbyScene extends Component {
         });
         this._lobbyHall?.reactToDispatch((card?.difficulty ?? 'EASY') as Parameters<NonNullable<typeof this._lobbyHall>['reactToDispatch']>[0]);
         this._refreshLobbyHallTopbar();
-        this._refreshLobbyHallWalls();
+        this._refreshLobbyHallMissions();
         void this._showDispatchBubble(missionId, v.generalIds[0]);
         return true;
     }
@@ -6623,17 +6593,14 @@ export class LobbyScene extends Component {
         const dock = (id: LobbyHallDockId): void => {
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
-            // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務榜，不展開城池子選單
-            if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+            // 底欄第三格是「任務」（內政收進 ☰），直橫同一套：直接開任務榜，不展開城池子選單
+            if (id === 'domestic') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
             this._openCategoryShortcut();
         };
-        // 場景面板（UI-2-0152）：左牆軍務／外交、右牆內政／人脈、許願祭壇、世家總覽
+        // 場景面板（UI-2-0152）：世家總覽
         const panels: Record<LobbyHallPanelId, () => void> = {
-            'wall-left': () => this._openHallBoard('Military'),
-            'wall-right': () => this._openHallBoard('Domestic'),
-            altar: () => this._openWishAltar(),
             clan: () => this.onClickSpiritFamilyOverview(),
         };
         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
@@ -6648,11 +6615,8 @@ export class LobbyScene extends Component {
                 const session = services().session;
                 if (!session.roster.some((g) => g.id === session.leadGeneralId)) this._openSortieSetupFromLobby();
             },
-            // 牆上每張任務卡開對應任務、頁尾開整面牆（PROG-2-9123）
-            onWallRow: (wall, rowIndex) => this._onClickLobbyWallRow(wall, rowIndex),
-            onWallExpand: (wall) => this._openHallBoard(this._hallBoardOfWall(wall)),
-            // 牆下緣置頂的進行中任務：點晶片開該任務詳情（PROG-2-9966）
-            onWallActive: (missionId) => this._openHallDetailById(missionId),
+            // 進行中任務條：點一件開該任務詳情（PROG-2-9966）
+            onRunningMission: (missionId) => this._openHallDetailById(missionId),
             // Q 版武將人群（UI-2-0150）：只有毛遂自薦者與輪替的 2~3 位我方武將會在場（Issue #2135）
             stage: stageLayout && stageDecor
                 ? {
@@ -6939,8 +6903,7 @@ export class LobbyScene extends Component {
         this._bringNodeToFront(host.node);
         this._refreshLobbyHallSeason();
         this._refreshLobbyHallTopbar();
-        this._refreshLobbyHallWalls();
-        this._refreshLobbyHallAltar();
+        this._refreshLobbyHallMissions();
         this._lobbyHall?.setPanelVisible('clan', familyOverviewHotspotVisible(services().session.familySystemUnlocked));
         this._lobbyHall?.openStage();
         if (this._pendingHallMapTurn) {
@@ -6974,36 +6937,15 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 幕府大廳左右牆（UI-2-0153）：左軍務、右內政，資料同任務板；任務資料沒載到時維持設計稿文字 */
-    private _refreshLobbyHallWalls(): void {
-        const board = this._hallBoard;
-        if (!board || !this._lobbyHall) return;
+    /** 大廳上的任務資訊：底欄「任務」件數與進行中任務條；任務資料沒載到時不動 */
+    private _refreshLobbyHallMissions(): void {
+        if (!this._hallBoard || !this._lobbyHall) return;
         const session = services().session;
-        if (!session.hallMissionsReady) {
-            // 資料沒載到：寧可顯示失敗字樣，也不讓設計稿的假任務出現在牆上
-            for (const id of ['wall-left', 'wall-right'] as const) this._lobbyHall.setWall(id, { countText: '任務資料載入失敗', rows: [] });
-            return;
-        }
-        // 牆只有 4 列：未接取任務一定都要看得到，所以只列未接取的；進行中的收成牆頭的「進行中 N 件」，
-        // 逐件的「進行中，還有 N 季・武將名」在展開後的任務牆上看（PROG-2-9130）
-        const view = (key: HallBoardKey): LobbyHallWallView => {
-            const rows = board.rowsFor(key);
-            const open = rows.filter((row) => this._hallRowStatus(row.taskId).length === 0);
-            const activeCount = rows.length - open.length;
-            this._lobbyWallOpenIds[key === 'Military' ? 'wall-left' : 'wall-right'] = open.map((row) => row.taskId);
-            const wall = buildLobbyHallWallView(open, HALL_BOARD_MAX_ROWS, (row) => this._chainTagOf(row.taskId), (row) => this._rewardHintOf(row.taskId));
-            return { ...wall, countText: activeCount > 0 ? `未接取 ${open.length}・進行中 ${activeCount} 件` : `未接取 ${open.length}` };
-        };
-        this._lobbyHall.setWall('wall-left', view('Military'));
-        this._lobbyHall.setWall('wall-right', view('Domestic'));
-        // 進行中的任務置頂在牆下緣：小頭像＋還有 N 季，最多 3 個、其餘「+N」（doc_spec_1178 §7.3(5)，PROG-2-9966）
+        if (!session.hallMissionsReady) return;
         const boardView = session.missionService?.getBoard();
         const cards = boardView && boardView.ok ? boardView.value.missions : [];
-        const wallOf = this._wallOfTheme();
-        const season = this._hallSeason();
-        this._lobbyHall.setActiveMissions('wall-left', buildPinnedMissions(cards.filter((c) => wallOf(c.theme) === 'Military'), season));
-        this._lobbyHall.setActiveMissions('wall-right', buildPinnedMissions(cards.filter((c) => wallOf(c.theme) !== 'Military'), season));
-        this._refreshPortraitMissionBadge();
+        this._lobbyHall.setActiveMissions(buildPinnedMissions(cards, this._hallSeason()));
+        this._refreshMissionBadge();
     }
 
     /** 牆上列的獎勵提示：任務卡目前看得到的獎勵字（情報不足為「糧草／武將經驗？」），查不到回空字串改走官階字 */
@@ -7013,12 +6955,6 @@ export class LobbyScene extends Component {
         return card?.reward?.text ?? '';
     }
 
-    /** 任務若是連鎖生出的，回「連續任務 2/3」，否則空字串（牆上列、詳情共用） */
-    private _chainTagOf(missionId: string): string {
-        const board = services().session.missionService?.getBoard();
-        const card = board && board.ok ? findCard(board.value, missionId) : undefined;
-        return card?.chain ? chainTagText(card.chain.depth, card.chain.total, (key, ...args) => services().i18n.t(key, ...args)) : '';
-    }
 
     /** 季末小報（PROG-2-10150）：節點只建一次、之後重用；規則來自 data/season-news-rules */
     private readonly _seasonNewsPopup = new SeasonNewsPopup();
@@ -7127,7 +7063,7 @@ export class LobbyScene extends Component {
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
         this._moreButton?.refresh();
-        this._refreshPortraitMissionBadge();
+        this._refreshMissionBadge();
     }
 
     /** 大廳 ☰「更多」整頁（橫直屏共用）：☰ 鈕與接線（PROG-2-12439） */
@@ -7158,14 +7094,14 @@ export class LobbyScene extends Component {
         if (before !== after) services().event.emit('TOAST_SUPPRESS', { on: after });
     }
 
-    private _refreshPortraitMissionBadge(): void {
-        if (peekOrientation() !== 'portrait' || !this._lobbyHall) return;
+    private _refreshMissionBadge(): void {
+        if (!this._lobbyHall) return;
         this._lobbyHall.setDockBadge('domestic', portraitMissionBadgeCount(this._portraitMissionSections()));
     }
 
-    /** 直屏左側小圖示鈕（許願、勢力圖），取代天下地圖縮圖與祭壇面板 */
+    /** 左側小圖示鈕（許願、勢力圖），直橫都掛 */
     private _mountPortraitIcons(): void {
-        if (peekOrientation() !== 'portrait' || !this._lobbyHall) return;
+        if (!this._lobbyHall) return;
         this._lobbyHall.mountPortraitIcons({
             t: (key) => services().i18n.t(key),
             onWish: () => this._openWishAltar(),
@@ -7234,6 +7170,8 @@ export class LobbyScene extends Component {
                 flowBusy: this._isHallFlowBusy(),
                 activeHostNames: names,
             });
+            // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住
+            if (to && move === 'switch') this._coverForRotation(to);
             if (move !== 'rules') return move === 'switch';
             // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
             if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
@@ -7242,6 +7180,22 @@ export class LobbyScene extends Component {
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
         }));
+    }
+
+    private _rotationCover: Node | null = null;
+    private _builtOrientation = peekOrientation();
+
+    /** 轉到跟這份大廳不同的方向：整面蓋住直到重載換掉場景；又轉回來就掀開 */
+    private _coverForRotation(to: 'portrait' | 'landscape'): void {
+        this._rotationCover?.destroy();
+        this._rotationCover = null;
+        if (to === this._builtOrientation) return;
+        const parent = this.node?.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        if (!parent?.isValid) return;
+        const cover = createRotationCover(parent);
+        this._rotationCover = cover;
+        // 存檔失敗等原因沒重載成功時不能一直黑著
+        this.scheduleOnce(() => { if (this._rotationCover === cover) { cover.destroy(); this._rotationCover = null; } }, ROTATION_COVER_MAX_SEC);
     }
 
     /** 轉向重載與新版重整共用：成長小事查詢中、換季彈窗兩步之間畫面看似閒置，重載會丟掉記憶體裡的年報與典禮 */
@@ -7254,7 +7208,9 @@ export class LobbyScene extends Component {
 
     /** 開賞畫面掛在大廳節點下不在畫布下，要另外算進來 */
     private _hallHostNames(): string[] {
-        const names = this._activeCanvasHostNames();
+        // 教學框不算擋住大廳：步驟記在存檔，轉向時整個大廳照常重載、框在新大廳接回（否則只有框換版面，大廳停在舊方向）
+        // 轉向遮罩也不算：不然它會擋住自己在等的那次重載
+        const names = this._activeCanvasHostNames().filter((n) => n !== 'OnboardingTutorialHost' && n !== ROTATION_COVER_NAME);
         if (this._rewardScreen?.isOpen) names.push('RewardScreen');
         return names;
     }

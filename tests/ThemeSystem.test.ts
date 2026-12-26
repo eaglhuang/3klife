@@ -88,20 +88,11 @@ export function createThemeSystemSuite(): TestSuite {
     });
 
     suite.test('金框 gradient 面板換成深色玻璃，漸層層被拿掉', () => {
-        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_section_1'];
+        const slot = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_67'];
         assert.equals('color-rect', slot.kind);
         assert.equals(tokens.roles.glassPanel.color, slot.color);
         assert.equals(tokens.roles.glassPanel.borderColor, slot.borderColor);
         assert.isTrue(slot.backgroundLayers === undefined);
-    });
-
-    suite.test('次要按鈕（fill=secondary）換成淡金框；主按鈕（stdButtonPrimary）換成深紅', () => {
-        const secondary = restyled['auto.lobby-hall-screen.lobbyhallscreen_div_18'];
-        assert.equals(tokens.roles.buttonSecondary.color, secondary.color);
-        assert.equals(tokens.roles.buttonSecondary.borderColor, secondary.borderColor);
-        const accent = restyled['auto.lobby-hall-screen.lobbyhallscreen_span_13'];
-        assert.equals(tokens.roles.buttonAccent.color, accent.color);
-        assert.equals(tokens.roles.buttonAccent.alpha, accent.alpha);
     });
 
     suite.test('沒有描邊的純色／漸層背景不動', () => {

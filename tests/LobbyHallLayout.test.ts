@@ -36,26 +36,6 @@ export function createLobbyHallLayoutSuite(): TestSuite {
     const suite = new TestSuite('LobbyHallLayout');
     const root = load('lobby-hall-screen.json');
 
-    for (const id of ['wall-left', 'wall-right']) {
-        suite.test(`${id} 的牆頭、任務列與列內文字都有定位，不會疊在同一點`, () => {
-            const wall = findById(root, `lobby-hall-screen.${id}`)!;
-            const kids = wall.children!;
-            const tops = kids.slice(0, -1).map((k) => k.widget?.top);
-            assert.equals(new Set(tops).size, tops.length);
-            for (const k of kids) assert.isTrue(k.widget !== undefined || k.layout !== undefined);
-            for (const row of kids.slice(1, -1)) {
-                for (const cell of row.children!) assert.isTrue(cell.widget !== undefined);
-                assert.isTrue(row.widget!.top! + row.height! <= wall.height! - kids[kids.length - 1].height!);
-            }
-        });
-
-        suite.test(`${id} 維持節點順序（setWall 依序取牆頭、列、頁尾）`, () => {
-            const kids = findById(root, `lobby-hall-screen.${id}`)!.children!;
-            assert.equals(6, kids.length);
-            assert.isTrue(kids[5].widget!.bottom !== undefined);
-        });
-    }
-
     suite.test('底圖置中；16:9 不放大，較寬的視窗放大到蓋滿', () => {
         const bg = findById(root, 'lobby-hall-screen.hall-bg')!;
         assert.isTrue(bg.widget!.hCenter !== undefined && bg.widget!.vCenter !== undefined);
@@ -102,11 +82,11 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         assert.isTrue(back.widget!.right! <= 40 && back.widget!.bottom! <= 40);
         assert.isTrue(back.width! >= 160 && back.height! >= 64);
         const br = rect(back);
-        for (const id of ['dock', 'clan', 'altar', 'wall-right']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+        for (const id of ['dock', 'clan']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
         // 信箱入口（MindRequestPanel）：右 250、底 38、150x56，要貼在推進鈕左側
         const mail = { l: W - 250 - 150, r: W - 250, t: H - 38 - 56, b: H - 38 };
         assert.isFalse(overlap(br, mail));
-        for (const id of ['dock', 'clan', 'altar']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+        for (const id of ['dock', 'clan']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
     });
 
     suite.test('.json 與 .layout.json 內容一致', () => {
