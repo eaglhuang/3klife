@@ -1,13 +1,44 @@
+diff --git a/assets/scripts/ui/life/LifeVenueCardLayout.ts b/assets/scripts/ui/life/LifeVenueCardLayout.ts
+index 2f6e2b68fd..a17a130bf5 100644
+--- a/assets/scripts/ui/life/LifeVenueCardLayout.ts
++++ b/assets/scripts/ui/life/LifeVenueCardLayout.ts
+@@ -86,14 +86,23 @@ export function venueLiftDy(h: number, figures: readonly { footY: number; headY:
+     return Math.round(Math.max(0, Math.min(need, room)));
+ }
+ 
+-/** 練習熱點讓開人物：原位沒壓到就不動，否則挑最近、在畫面內、誰也不壓的位置；找不到回原位 */
++/** 臉的範圍：人物框上緣往下這個比例 */
++const FACE_FRAC = 0.35;
++
++/** 練習熱點讓開人物：原位沒壓到就不動，否則挑最近、在畫面內、誰也不壓的位置；整個人避不開時至少避開臉 */
+ export function clearOfFigures(r: Rect, figures: readonly Rect[], w: number, h: number): Rect {
++    const whole = nearestClear(r, figures, w, h);
++    if (whole) return whole;
++    return nearestClear(r, figures.map((f) => ({ x: f.x, y: f.y + f.h * (1 - FACE_FRAC), w: f.w, h: f.h * FACE_FRAC })), w, h) ?? r;
++}
++
++function nearestClear(r: Rect, figures: readonly Rect[], w: number, h: number): Rect | null {
+     const free = (c: Rect): boolean => c.x >= -w / 2 && c.x + c.w <= w / 2 && c.y >= -h / 2 && c.y + c.h <= h / 2
+         && !figures.some((f) => rectsOverlap(c, f));
+     if (!figures.some((f) => rectsOverlap(r, f))) return r;
+     const xs = [r.x, ...figures.flatMap((f) => [f.x - r.w, f.x + f.w])];
+     const ys = [r.y, ...figures.flatMap((f) => [f.y - r.h, f.y + f.h])];
+-    let best = r;
++    let best: Rect | null = null;
+     let dist = Infinity;
+     for (const x of xs) {
+         for (const y of ys) {
 diff --git a/assets/scripts/ui/life/LifeVenueFigureHit.ts b/assets/scripts/ui/life/LifeVenueFigureHit.ts
-index 71a962fb34..084bdd4d38 100644
+index 71a962fb34..aa21040fdd 100644
 --- a/assets/scripts/ui/life/LifeVenueFigureHit.ts
 +++ b/assets/scripts/ui/life/LifeVenueFigureHit.ts
-@@ -3,12 +3,13 @@
+@@ -3,12 +3,14 @@
   *
   *  - 點擊框只取身體中間的 6 成寬（透明邊不算），但寬高都不小於 44 px（手指可點的最小熱區）。
   *  - 圖的顯示大小不變；這裡只算點擊框。
 - *  - 框重疊時：當班武將（有 jobIcon）優先；同為當班或同為一般，依 y 順序，靠前（order 大）的人優先。
-+ *  - 框重疊時：手指離誰的框中心近就是誰（不看上下層）；一樣近才看當班（有 jobIcon）、再看靠前（order 大）。
++ *  - 框重疊時：前排（order 大）優先。
++ *  - 每人保證一塊 VENUE_HIT_MIN_PX 見方、只屬於自己的區域：被前排蓋到沒有時，在自己框內或頭頂上方另劃一塊（venueHitReserves）。
   */
  
  export interface VenueHitBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
@@ -18,22 +49,71 @@ index 71a962fb34..084bdd4d38 100644
  export const VENUE_HIT_WIDTH_FRAC = 0.6;
  
  /**
-@@ -27,12 +28,15 @@ export function venueHitContains(b: VenueHitBox, px: number, py: number): boolea
+@@ -27,12 +29,60 @@ export function venueHitContains(b: VenueHitBox, px: number, py: number): boolea
  
  export interface VenueHitEntry { readonly id: string; readonly box: VenueHitBox; readonly duty: boolean; readonly order: number }
  
 -/** 點到的人：先看當班（duty），再看 order 較大（較靠前）；都沒點到回 null */
-+/** 點到的人：框內有誰就比「手指到框中心」的距離，近者得；一樣近才看當班、再看靠前。都沒點到回 null */
- export function pickVenueHit(hits: readonly VenueHitEntry[], px: number, py: number): string | null {
-     let best: VenueHitEntry | null = null;
-+    let bestDist = Infinity;
-     for (const h of hits) {
-         if (!venueHitContains(h.box, px, py)) continue;
+-export function pickVenueHit(hits: readonly VenueHitEntry[], px: number, py: number): string | null {
+-    let best: VenueHitEntry | null = null;
+-    for (const h of hits) {
+-        if (!venueHitContains(h.box, px, py)) continue;
 -        if (!best || (h.duty && !best.duty) || (h.duty === best.duty && h.order > best.order)) best = h;
-+        const dist = Math.hypot(px - (h.box.x + h.box.w / 2), py - (h.box.y + h.box.h / 2));
-+        const tie = !!best && Math.abs(dist - bestDist) < 1e-6 && (h.duty !== best.duty ? h.duty : h.order > best.order);
-+        if (!best || tie || dist < bestDist - 1e-6) { best = h; bestDist = dist; }
++const overlaps = (a: VenueHitBox, b: VenueHitBox): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++const overlapArea = (a: VenueHitBox, b: VenueHitBox): number =>
++    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
++
++/**
++ * 由前排往後排看：自己框內扣掉更前排的框與已劃走的專屬區後，若放不下一塊最小熱區，就另劃一塊。
++ * 位置在自己框的左右範圍內、框內或頭頂上方；取被別人蓋最少、其次最靠近自己框頂的位置。
++ */
++export function venueHitReserves(hits: readonly VenueHitEntry[]): { id: string; box: VenueHitBox }[] {
++    const size = VENUE_HIT_MIN_PX;
++    const reserves: { id: string; box: VenueHitBox }[] = [];
++    const taken: VenueHitBox[] = [];
++    for (const h of hits.slice().sort((a, b) => b.order - a.order)) {
++        const b = h.box;
++        const blocked = [...taken, ...reserves.map((r) => r.box)];
++        const xs = [b.x, b.x + b.w - size, b.x + (b.w - size) / 2];
++        const ys = [b.y, b.y + b.h - size, b.y + b.h];
++        for (const o of blocked) {
++            xs.push(o.x - size, o.x + o.w);
++            ys.push(o.y - size, o.y + o.h);
++        }
++        let inside = false;
++        let best: VenueHitBox | null = null;
++        let cost = Infinity;
++        for (const x of xs) {
++            if (x < b.x - 1e-6 || x + size > b.x + b.w + 1e-6) continue;
++            for (const y of ys) {
++                if (y < b.y - 1e-6 || y > b.y + b.h + 1e-6) continue;
++                const c = { x, y, w: size, h: size };
++                const covered = blocked.reduce((sum, o) => sum + overlapArea(c, o), 0);
++                const within = y + size <= b.y + b.h + 1e-6;
++                if (covered === 0 && within) inside = true;
++                // 盡量別切到前排的頭與腳中線
++                const core = hits.filter((o) => o.order > h.order).reduce((sum, o) => {
++                    const cx = o.box.x + o.box.w / 2 - size / 4;
++                    const band = o.box.h / 4;
++                    return sum + overlapArea(c, { x: cx, y: o.box.y, w: size / 2, h: band }) + overlapArea(c, { x: cx, y: o.box.y + o.box.h - band, w: size / 2, h: band });
++                }, 0);
++                const value = core * 1e12 + covered * 1e6 + Math.abs(b.y + b.h - size - y);
++                if (value < cost && !reserves.some((r) => overlaps(r.box, c))) { cost = value; best = c; }
++            }
++        }
++        if (!inside && best) reserves.push({ id: h.id, box: best });
++        taken.push(b);
      }
++    return reserves;
++}
++
++/** 點到的人：先看專屬區，其次框內最前排的人；都沒點到回 null */
++export function pickVenueHit(hits: readonly VenueHitEntry[], px: number, py: number, reserves = venueHitReserves(hits)): string | null {
++    const own = reserves.find((r) => venueHitContains(r.box, px, py));
++    if (own) return own.id;
++    let best: VenueHitEntry | null = null;
++    for (const h of hits) if (venueHitContains(h.box, px, py) && (!best || h.order > best.order)) best = h;
      return best ? best.id : null;
  }
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
@@ -60,7 +140,7 @@ index 3e60234fec..1a30096380 100644
      }
  
 diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
-index e5d419cfcb..07698bc5e8 100644
+index e5d419cfcb..2dcbf40ab3 100644
 --- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 +++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 @@ -12,7 +12,7 @@
@@ -77,11 +157,18 @@ index e5d419cfcb..07698bc5e8 100644
  import { venueLiftDy } from '../LifeVenueCardLayout';
  import { unitsPerCss } from '../StreetPanelLayout';
 -import { venueHitBox, type VenueHitBox } from '../LifeVenueFigureHit';
-+import { pickVenueHit, venueHitBox, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
++import { pickVenueHit, venueHitBox, venueHitReserves, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
  import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
  import { paintCityEmote } from './LifeCityEmoteArt';
  import type { CityEmote } from '../LifeCityQHeadModel';
-@@ -101,7 +101,7 @@ export class LifeVenueFigureLayer {
+@@ -96,12 +96,14 @@ export class LifeVenueFigureLayer {
+     private hitDuty: Node | null = null;
+     private readonly hitOrder = new Map<Node, number>();
+     private viewHalfW = 0;
++    /** 專屬區的點擊節點（可能伸出自己的框，需另放） */
++    private reserveNodes: Node[] = [];
+     private portrait = false;
+     /** 頭上的動作圖示（圓牌＋小圖），說話時藏起來，同一人頭上只留一樣 */
      private readonly actIcons = new Map<string, Node[]>();
      private quietIcons: Node[] = [];
      /** 點擊框（層內座標）；當班武將排前面 */
@@ -90,7 +177,7 @@ index e5d419cfcb..07698bc5e8 100644
      private doings: Readonly<Record<string, VenueDoing>> = {};
      private pair: { fx: Node; group: Node } | null = null;
  
-@@ -255,16 +255,31 @@ export class LifeVenueFigureLayer {
+@@ -255,16 +257,45 @@ export class LifeVenueFigureLayer {
          const n = makeBox(parent, 'Hit', new Color(0, 0, 0, 0));
          n.getComponent(Sprite)!.enabled = false;
          placeBox(n, box.x, box.y, box.w, box.h);
@@ -103,10 +190,24 @@ index e5d419cfcb..07698bc5e8 100644
          n.on(Node.EventType.TOUCH_START, () => undefined);
 -        n.on(Node.EventType.TOUCH_END, () => onTap(e.id));
 +        n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(e.id, ev)));
++        this.placeReserves(onTap);
          this.raiseOverlay();
      }
  
-+    /** 收到觸控的是最上層的框；重疊處改給中心離手指最近的人（框座標＝本層座標） */
++    private placeReserves(onTap: (id: string) => void): void {
++        for (const n of this.reserveNodes) { this.hitOrder.delete(n); if (n.isValid) { n.removeFromParent?.(); n.destroy(); } }
++        this.reserveNodes = venueHitReserves(this.hits).map((r) => {
++            const n = makeBox(this.hitDuty!, 'HitOwn', new Color(0, 0, 0, 0));
++            n.getComponent(Sprite)!.enabled = false;
++            placeBox(n, r.box.x, r.box.y, r.box.w, r.box.h);
++            this.hitOrder.set(n, Number.MAX_SAFE_INTEGER);
++            n.on(Node.EventType.TOUCH_START, () => undefined);
++            n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(r.id, ev)));
++            return n;
++        });
++    }
++
++    /** 收到觸控的是最上層的框；實際點到誰依 pickVenueHit（框座標＝本層座標） */
 +    private tapTarget(fallback: string, ev?: EventTouch): string {
 +        const ui = this.root.getComponent(UITransform);
 +        const at = ev?.getUILocation?.();
@@ -124,16 +225,35 @@ index e5d419cfcb..07698bc5e8 100644
      /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
      private raiseOverlay(): void {
          const top = (): number => this.root.children.length - 1;
+@@ -524,7 +555,7 @@ export class LifeVenueFigureLayer {
+     /** 人物點擊框（畫面座標，含鏡頭上移）；當班武將排前面 */
+     public hitRects(): { id: string; x: number; y: number; w: number; h: number }[] {
+         const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+-        return this.hits.map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
++        return [...venueHitReserves(this.hits), ...this.hits].map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
+     }
+ 
+     /**
+@@ -712,6 +743,7 @@ export class LifeVenueFigureLayer {
+         this.figures.clear();
+         this.actIcons.clear();
+         this.hits = [];
++        this.reserveNodes = [];
+         if (alive) this.root.setPosition(0, 0, 0);
+         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
+         const texs = this.textures;
 diff --git a/tests/LifeVenueFigureHit.test.ts b/tests/LifeVenueFigureHit.test.ts
-index 88a98a2886..7a8dac7b58 100644
+index 88a98a2886..cc5a9c5430 100644
 --- a/tests/LifeVenueFigureHit.test.ts
 +++ b/tests/LifeVenueFigureHit.test.ts
-@@ -3,26 +3,27 @@
+@@ -3,26 +3,28 @@
   * 由 run-cli.ts 自動蒐集 create*Suite()。
   */
  import { assert, TestSuite } from './TestRunner';
+-import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
++import { clearOfFigures } from '../assets/scripts/ui/life/LifeVenueCardLayout';
 +import { LifeVenueFigureLayer } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
- import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
++import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
  
  export function createLifeVenueFigureHitSuite(): TestSuite {
      const suite = new TestSuite('LifeVenueFigureHit (店內小人點擊範圍)');
@@ -161,28 +281,72 @@ index 88a98a2886..7a8dac7b58 100644
      });
  
      suite.test('相鄰兩人：各自中心點只落在自己的框內，不被對方吃掉', () => {
-@@ -35,10 +36,48 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
+@@ -35,21 +37,76 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
          assert.isFalse(venueHitContains(a, 340, 200), 'B 中心不該點到 A');
      });
  
 -    suite.test('框重疊時：當班武將優先；同為一般則 y 靠前（order 大）者優先', () => {
-+    suite.test('框重疊時：離框中心近的人得，不看當班與上下層', () => {
-+        const a = venueHitBox(260, 0, 400, 400);
-+        const b = venueHitBox(340, 0, 400, 400);
+-        const a = venueHitBox(260, 0, 200, 400);
+-        const b = venueHitBox(340, 0, 200, 400);
+-        const overlapX = 300; // 兩框都蓋到
+-        const dutyA: VenueHitEntry[] = [
+-            { id: 'A', box: a, duty: true, order: 1 },
+-            { id: 'B', box: b, duty: false, order: 2 },
++    suite.test('前後站：點前排的頭與腳都選前排（前排優先）', () => {
 +        const hits: VenueHitEntry[] = [
-+            { id: 'A', box: a, duty: true, order: 1 },
-+            { id: 'B', box: b, duty: false, order: 2 },
++            { id: 'back', box: venueHitBox(300, 120, 400, 400), duty: true, order: 1 },
++            { id: 'front', box: venueHitBox(360, 0, 500, 520), duty: false, order: 2 },
 +        ];
-+        assert.equals('A', pickVenueHit(hits, 280, 200));
-+        assert.equals('B', pickVenueHit(hits, 320, 200));
-+        assert.equals('A', pickVenueHit(hits, 260, 200));
-+        assert.equals('B', pickVenueHit(hits, 340, 200));
++        assert.equals('front', pickVenueHit(hits, 360, 500));
++        assert.equals('front', pickVenueHit(hits, 360, 10));
++        assert.equals('front', pickVenueHit(hits, 300, 300));
 +    });
 +
-+    suite.test('收到觸控的是上層框，仍交給離手指近的人', () => {
++    suite.test('每人至少有一塊 44×44 CSS px（寬高都要）：後排整個被前排蓋住時另劃專屬區', () => {
 +        const hits: VenueHitEntry[] = [
-+            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 1 },
-+            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 2 },
++            { id: 'back', box: venueHitBox(300, 100, 200, 300), duty: false, order: 1 },
++            { id: 'front', box: venueHitBox(300, 0, 500, 600), duty: false, order: 2 },
++        ];
++        const own = venueHitReserves(hits).find((r) => r.id === 'back');
++        assert.isTrue(!!own, '沒有專屬區');
++        const b = own!.box;
++        assert.isTrue(b.w * 360 / 1080 >= 44 && b.h * 360 / 1080 >= 44, '專屬區不足 44×44');
++        for (const [fx, fy] of [[0.05, 0.05], [0.5, 0.5], [0.95, 0.95]]) assert.equals('back', pickVenueHit(hits, b.x + b.w * fx, b.y + b.h * fy));
++        assert.equals('front', pickVenueHit(hits, 300, 10));
++        assert.equals('front', pickVenueHit(hits, 300, 590));
++    });
++
++    suite.test('別人頭頂的專屬區也算占位：三人交疊時每人仍有 132 見方', () => {
++        const at = (x: number, y: number, h: number) => ({ x, y, w: 132, h });
++        const hits: VenueHitEntry[] = [
++            { id: 'p1', box: at(245, 45, 326), duty: false, order: 3 },
++            { id: 'p0', box: at(224, 152, 328), duty: false, order: 2 },
++            { id: 'p2', box: at(316, 233, 390), duty: false, order: 1 },
+         ];
+-        assert.equals('A', pickVenueHit(dutyA, overlapX, 200));
+-        const plain: VenueHitEntry[] = [
+-            { id: 'A', box: a, duty: false, order: 1 },
+-            { id: 'B', box: b, duty: false, order: 2 },
++        for (const h of hits) {
++            let found = false;
++            for (let y = h.box.y; y <= h.box.y + h.box.h && !found; y += 1) {
++                found = [0, 0.5, 1].every((fx) => [0, 0.5, 1].every((fy) => pickVenueHit(hits, h.box.x + 1 + 130 * fx, y + 1 + 130 * fy) === h.id));
++            }
++            assert.isTrue(found, `${h.id} 沒有 132 見方`);
++        }
++    });
++
++    suite.test('練習熱點不蓋住人臉：整個人避不開時退而只避開臉', () => {
++        const figures = [{ x: -540, y: -960, w: 1080, h: 1920 }];
++        const to = clearOfFigures({ x: -100, y: 600, w: 200, h: 100 }, figures, 1080, 1920);
++        const faceBottom = figures[0].y + figures[0].h * 0.65;
++        assert.isTrue(to.y + to.h <= faceBottom, '熱點還蓋在臉上');
++    });
++
++    suite.test('收到觸控的是上層框，仍依 pickVenueHit 決定是誰', () => {
++        const hits: VenueHitEntry[] = [
++            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 2 },
++            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 1 },
 +        ];
 +        const self = { hits, root: { getComponent: () => ({ convertToNodeSpaceAR: (v: { x: number; y: number }) => v }) } };
 +        const tap = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string>).tapTarget;
@@ -194,21 +358,16 @@ index 88a98a2886..7a8dac7b58 100644
 +        const hits: VenueHitEntry[] = [
 +            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 1 },
 +            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 2 },
-+        ];
+         ];
+-        assert.equals('B', pickVenueHit(plain, overlapX, 200));
+-        assert.equals(null, pickVenueHit(plain, 10, 10));
 +        const pickAt = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string | null>).pickAt;
 +        for (const dy of [0, 500]) {
 +            const self = { hits, root: { isValid: true, position: { y: dy } } };
-+            assert.equals('A', pickAt.call(self, 270, dy + 200));
-+            assert.equals('B', pickAt.call(self, 330, dy + 200));
++            assert.equals('A', pickAt.call(self, 150, dy + 200));
++            assert.equals('B', pickAt.call(self, 450, dy + 200));
 +        }
-+        assert.equals(null, pickAt.call({ hits, root: { isValid: true, position: { y: 500 } } }, 270, 200));
-+    });
-+
-+    suite.test('一樣近時：當班武將優先；同為一般則靠前（order 大）者優先', () => {
-         const a = venueHitBox(260, 0, 200, 400);
-         const b = venueHitBox(340, 0, 200, 400);
--        const overlapX = 300; // 兩框都蓋到
-+        const overlapX = 300; // 兩框都蓋到、離兩邊中心一樣近
-         const dutyA: VenueHitEntry[] = [
-             { id: 'A', box: a, duty: true, order: 1 },
-             { id: 'B', box: b, duty: false, order: 2 },
++        assert.equals(null, pickAt.call({ hits, root: { isValid: true, position: { y: 500 } } }, 150, 200));
+     });
+ 
+     return suite;
