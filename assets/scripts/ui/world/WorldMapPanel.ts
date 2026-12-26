@@ -409,8 +409,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const parent = this.node.parent;
         if (!parent) return;
         const toast = parent.getChildByName('ToastContainer');
-        const top = parent.children.length - (toast && toast !== this.node ? 2 : 1);
-        if (top >= 0 && this.node.getSiblingIndex() !== top) this.node.setSiblingIndex(top);
+        const last = parent.children.length - 1;
+        if (toast && toast !== this.node) {
+            if (toast.getSiblingIndex() === last && this.node.getSiblingIndex() === last - 1) return;
+            this.node.setSiblingIndex(last);
+            toast.setSiblingIndex(last);
+        } else if (this.node.getSiblingIndex() !== last) {
+            this.node.setSiblingIndex(last);
+        }
     }
 
     /** 開啟面板；第一次開啟時載入底圖與遮罩。 */
@@ -1430,11 +1436,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._applyTransform();
     }
 
-    /** 換季彈窗（季度戰報等）會在演出開始後才掛上並拉到最前：演出與清單期間大地圖一直壓在上面 */
-    private _keepOnTop(): void {
-        const parent = this.node.parent;
-        if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) this.node.setSiblingIndex(parent.children.length - 1);
-    }
 
     /** 這次演出是自己把大地圖打開的：按「完成」就收掉地圖，讓底下的戰報出來 */
     public closeWhenShowDone(): void {

@@ -3969,7 +3969,10 @@ export class LobbyScene extends Component {
             return;
         }
         for (const name of this._suppressedOverlayNames) {
-            if (name !== 'Year1GoalsHost' && name !== 'TodayThreeHost') this.node.getChildByName(name)?.setActive?.(true);
+            if (name !== 'Year1GoalsHost' && name !== 'TodayThreeHost') {
+                const overlay = this.node.getChildByName(name);
+                if (overlay) overlay.active = true;
+            }
         }
         this._suppressedOverlayNames.clear();
     }
@@ -7418,7 +7421,7 @@ export class LobbyScene extends Component {
                 return res;
             },
             onGotoCommerce: () => {
-                this._runCityHubAction('hall');
+                this._runCityHubAction('hallBoard');
             },
         });
         this._activeMatchmakerPresenter = presenter;
