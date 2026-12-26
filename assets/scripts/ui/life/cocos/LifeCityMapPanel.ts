@@ -17,6 +17,7 @@ import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
+import { districtSeasonOfIndex } from '../DistrictAssembly';
 import { districtSceneOf } from '../DistrictScenes';
 import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
 import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
@@ -66,7 +67,6 @@ const C_CLEAR = lifeColor('lifeWhite', 0);
 /** 第一、二層重要武將多久看一次有沒有換地點 */
 const PEOPLE_CHECK_SEC = 1;
 /** 城市圖季節序（0 春起）→ 積木染色 */
-const DISTRICT_SEASONS: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
 
 const DISTRICTS = (districtsJson as unknown as { districts: LifeDistrict[] }).districts;
 
@@ -492,8 +492,7 @@ export class LifeCityMapPanel extends Component {
     }
 
     private districtSeason(): DistrictSeason {
-        const i = this.host.weather?.().seasonIndex ?? 1;
-        return DISTRICT_SEASONS[((i % 4) + 4) % 4];
+        return districtSeasonOfIndex(this.host.weather?.().seasonIndex ?? 1);
     }
 
     private openPerson(id: string, at: { x: number; y: number; r: number; root: Node }, person: LayerPerson | null, barH: number): void {
