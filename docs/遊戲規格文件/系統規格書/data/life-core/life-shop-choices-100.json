@@ -1,8 +1,8 @@
 {
   "meta": {
     "pack": "店裡的二選一-100",
-    "title": "店裡的二選一 100 組（首批 12 組試稿）",
-    "batch": "1/9 (12/100)",
+    "title": "店裡的二選一 100 組（前 42 組：已過審 12 + 新增 30）",
+    "batch": "2/4 (42/100)",
     "rules": "不寫人物台詞、不寫遊戲數值、無誰對誰錯、好笑優先、不寫感情與肢體親密；選項各8字內、演出各20字內；地點來自 life-scenes.json"
   },
   "choices": [
@@ -44,7 +44,7 @@
       "placeId": "gov_office",
       "placeName": "行會",
       "personality": "豪爽",
-      "situation": "兩個商隊夥計為了這車乾魚誰搬得快爭論不休。",
+      "situation": "兩個夥計為了誰搬乾魚比較快，吵個不停。",
       "optionA": "幫忙搬一筐試",
       "outcomeA": "搬得飛快但衣袖沾滿魚味，引來街貓尾隨。",
       "optionB": "當裁判喊口號",
@@ -137,6 +137,336 @@
       "outcomeA": "節奏平穩火苗竄高，學徒精神一振直點頭。",
       "optionB": "遞去一碗溫水",
       "outcomeB": "學徒喝完道謝，順手把鐵鉗擺得更加整齊。"
+    },
+    {
+      "id": "sc_13",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "膽小",
+      "situation": "書架暗影裡傳來奇怪的沙沙聲，翻書的手當場僵住。",
+      "optionA": "拿竹尺輕撥書縫",
+      "outcomeA": "竄出一隻肥蟋蟀，沿著桌腳一路跳出門外。",
+      "optionB": "退半步呼喚掌櫃",
+      "outcomeB": "掌櫃打開木窗，原是舊窗紙被風吹得發響。"
+    },
+    {
+      "id": "sc_14",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "節儉",
+      "situation": "一本缺了封面的舊棋譜賣得極便宜，但最後三頁被蟲蛀掉。",
+      "optionA": "買下補寫殘局",
+      "outcomeA": "自己亂補的收官步數竟比原譜還要刁鑽。",
+      "optionB": "先背下前半部",
+      "outcomeB": "站在櫃前瞪太久，掌櫃貼心地遞來張矮凳。"
+    },
+    {
+      "id": "sc_15",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "愛炫耀",
+      "situation": "櫃檯擺著一卷厚實兵法，旁人全在圍觀誰先看懂陣圖。",
+      "optionA": "倒背一段開篇",
+      "outcomeA": "順口背錯一句，圍觀書生齊齊幫忙接下去。",
+      "optionB": "指點陣圖細節",
+      "outcomeB": "指到一半發現圖紙其實上下拿反了。"
+    },
+    {
+      "id": "sc_16",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "愛睡",
+      "situation": "午後陽光斜照竹榻，翻開厚重地方志不到兩行眼皮發沉。",
+      "optionA": "墊著書冊瞇一下",
+      "outcomeA": "醒來臉頰壓出兩道整齊的竹簡編繩印。",
+      "optionB": "改看插圖山水冊",
+      "outcomeB": "看著看著開始數畫裡幾座橋，反而睡更香。"
+    },
+    {
+      "id": "sc_17",
+      "placeId": "mkt_bookshop",
+      "placeName": "書肆",
+      "personality": "愛碎念",
+      "situation": "門口新貼的書單把兩個同音字寫顛倒，越看越不順眼。",
+      "optionA": "借筆當場改字",
+      "outcomeA": "墨跡暈開像隻小蝌蚪，引來路人湊近圍觀。",
+      "optionB": "小聲嘀咕整一排",
+      "outcomeB": "掌櫃聽完默默把錯字撕掉，順手換上新紙。"
+    },
+    {
+      "id": "sc_18",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "老實",
+      "situation": "領賞箱裡多混進一枚亮晶晶的銅錢，帳冊上完全沒記。",
+      "optionA": "原封不動交櫃",
+      "outcomeA": "管事拍桌誇讚厚道，轉頭又錯發多一張謝票。",
+      "optionB": "攤開帳本重對一遍",
+      "outcomeB": "對完發現其實是另一張舊單漏算的尾款。"
+    },
+    {
+      "id": "sc_19",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "愛炫耀",
+      "situation": "佈告欄貼著一張搬運大石的急單，眾人都搖頭不敢接。",
+      "optionA": "捲袖試抬一角",
+      "outcomeA": "抬起半寸才發現底下還綁著兩袋鐵沙。",
+      "optionB": "提議拆成兩趟",
+      "outcomeB": "眾人眼睛一亮，當場把繩結借來分裝。"
+    },
+    {
+      "id": "sc_20",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "節儉",
+      "situation": "行會正在清理舊木匣，有一批邊角缺口但還挺結實的算盤。",
+      "optionA": "挑把珠子齊的修",
+      "outcomeA": "串上新麻線後撥起來脆響，比新的還順手。",
+      "optionB": "拿去換捆新草紙",
+      "outcomeB": "管事爽快答應，還多送兩根磨短的舊毛筆。"
+    },
+    {
+      "id": "sc_21",
+      "placeId": "gov_office",
+      "placeName": "行會",
+      "personality": "膽小",
+      "situation": "一匹脾氣倔強的商隊老騾子堵在門檻，耳朵往後豎得直直。",
+      "optionA": "拿把乾草慢慢引",
+      "outcomeA": "老騾子乖乖後退兩步，順便啃掉半把衣袖邊。",
+      "optionB": "繞從後門側廊走",
+      "outcomeB": "剛繞出來就撞見另一隻正在偷喝水的騾子。"
+    },
+    {
+      "id": "sc_22",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "愛睡",
+      "situation": "溫熱木桶蒸得人發軟，靠在池邊石階差點打起小呼嚕。",
+      "optionA": "用涼巾敷臉提神",
+      "outcomeA": "手滑拿成剛烘熱的乾巾，當場舒服到更想睡。",
+      "optionB": "起身走去院子吹風",
+      "outcomeB": "吹得精神一振，順便把忘記拿的腰帶撿回來。"
+    },
+    {
+      "id": "sc_23",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "老實",
+      "situation": "木架上的兩雙木屐長得一模一樣，剛出來分不清哪雙是自己的。",
+      "optionA": "翻開鞋底認磨痕",
+      "outcomeA": "兩雙底紋幾乎對稱，蹲在原地數了半天紋路。",
+      "optionB": "等別人都穿完再拿",
+      "outcomeB": "最後只剩一雙偏大的，走起路來踢踢踏踏響。"
+    },
+    {
+      "id": "sc_24",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "愛碎念",
+      "situation": "木桶邊放著一塊切得大小不一的香草皂角，氣味有點沖鼻。",
+      "optionA": "自己切平分成兩半",
+      "outcomeA": "越切越歪，最後切出三個圓滾滾的皂角球。",
+      "optionB": "掛回通風竹籃晾",
+      "outcomeB": "微風一吹滿屋清香，鄰座客人紛紛轉頭張望。"
+    },
+    {
+      "id": "sc_25",
+      "placeId": "mkt_bath",
+      "placeName": "澡堂",
+      "personality": "好勝",
+      "situation": "熱池與溫池並排開著，旁邊兩個壯漢正比誰在熱池待得久。",
+      "optionA": "坐進熱池比氣定",
+      "outcomeA": "十息後臉紅得像熟蝦，還端正維持抱臂姿勢。",
+      "optionB": "先泡溫池觀戰局",
+      "outcomeB": "看對方撐到喘氣，自己悠哉把腳抬起來踢拍。"
+    },
+    {
+      "id": "sc_26",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "愛碎念",
+      "situation": "說書人剛講完一段前朝戰役，不小心把兩座城池的名字說反。",
+      "optionA": "輕咳提醒地名",
+      "outcomeA": "說書人順勢圓場，全場客人拍案叫絕。",
+      "optionB": "寫字條遞上",
+      "outcomeB": "說書人眼神一亮，笑說下回把你編進段裡。"
+    },
+    {
+      "id": "sc_27",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "節儉",
+      "situation": "桌上擺著兩款茶單，貴的一壺聞著淡雅，便宜的一壺附碟炒豆。",
+      "optionA": "點便宜款順便剝豆",
+      "outcomeA": "炒豆脆香停不下來，喝掉整壺茶還沒剝完。",
+      "optionB": "只點白開水配自餅",
+      "outcomeB": "小二乾脆送來一瓣陳皮，水瞬間變得清香。"
+    },
+    {
+      "id": "sc_28",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "膽小",
+      "situation": "竹簾後方突然響起一聲清脆折扇拍桌，嚇得端杯的手一抖。",
+      "optionA": "鎮定改換雙手捧杯",
+      "outcomeA": "動作穩得像行大禮，對桌客人跟著拱手回禮。",
+      "optionB": "探頭看簾後誰坐",
+      "outcomeB": "原是個練繞口令的學徒，正對著茶壺猛點頭。"
+    },
+    {
+      "id": "sc_29",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "老實",
+      "situation": "茶壺嘴裡卡了一片展開的大茶葉，倒出來只有細細一條線。",
+      "optionA": "用竹籤小心挑出來",
+      "outcomeA": "剛挑通就傾太猛，一口氣把三個空杯全斟滿。",
+      "optionB": "直接端去換一把新",
+      "outcomeB": "掌櫃連忙致歉，順手多送了一盤蜜漬青梅。"
+    },
+    {
+      "id": "sc_30",
+      "placeId": "mkt_teahouse",
+      "placeName": "論道茶館",
+      "personality": "愛睡",
+      "situation": "評書講到一半聲音起伏催眠，靠著木柱不知不覺點起頭來。",
+      "optionA": "挺直背脊硬撐著",
+      "outcomeA": "瞪太久眼睛乾澀，反而連眨眼都跟上鼓點。",
+      "optionB": "索性叫醒旁人聊",
+      "outcomeB": "旁人剛也快睡著，兩人對看一眼當場笑醒。"
+    },
+    {
+      "id": "sc_31",
+      "placeId": "mkt_tavern",
+      "placeName": "酒樓",
+      "personality": "貪吃",
+      "situation": "跑堂端來兩大碗熱麵，一碗鋪滿蔥花薑絲，一碗湯紅油亮。",
+      "optionA": "先嘗蔥花薑絲碗",
+      "outcomeA": "薑香直衝鼻尖，爽快打了個響亮的小噴嚏。",
+      "optionB": "先挑戰紅亮辣碗",
+      "outcomeB": "一口下去額頭冒汗，急著舉起茶壺狂倒清茶。"
+    },
+    {
+      "id": "sc_32",
+      "placeId": "mkt_tavern",
+      "placeName": "酒樓",
+      "personality": "節儉",
+      "situation": "桌角貼著木牌寫「今日留飯不浪費，贈送酸菜一碟」。",
+      "optionA": "把米飯吃乾淨",
+      "outcomeA": "碗亮得像新洗過，小二瞪眼多送雙倍酸菜。",
+      "optionB": "剩菜荷葉包走",
+      "outcomeB": "回程香味太濃，連門衛都探頭問在哪買。"
+    },
+    {
+      "id": "sc_33",
+      "placeId": "mkt_tavern",
+      "placeName": "酒樓",
+      "personality": "愛炫耀",
+      "situation": "鄰桌幾個年輕漢子正比賽單手用筷子夾起滾圓的嫩豆腐。",
+      "optionA": "穩健夾起完整一塊",
+      "outcomeA": "晃了一晃落進碗裡，四周立刻響起一陣鼓掌。",
+      "optionB": "改拿湯匙優雅舀起",
+      "outcomeB": "穩如泰山滴湯不漏，眾人哄笑後跟著學起來。"
+    },
+    {
+      "id": "sc_34",
+      "placeId": "mkt_tavern",
+      "placeName": "酒樓",
+      "personality": "老實",
+      "situation": "結帳時掌櫃算盤打得飛快，卻不小心少算了兩碟小菜錢。",
+      "optionA": "提醒補清小菜",
+      "outcomeA": "掌櫃豎起大拇指，塞來一小包飯後薄荷糖。",
+      "optionB": "自己再算一遍",
+      "outcomeB": "算完發現茶費多算一次，兩下正好抵平。"
+    },
+    {
+      "id": "sc_35",
+      "placeId": "mkt_street",
+      "placeName": "市集",
+      "personality": "好奇",
+      "situation": "草編攤位掛滿奇形怪狀的竹哨，有一支彎得像條捲尾巴魚。",
+      "optionA": "試吹魚形竹哨",
+      "outcomeA": "響出鴨叫嘟嘟聲，引來附近孩童齊聲回學。",
+      "optionB": "問怎麼削出來",
+      "outcomeB": "攤主演示三下，結果把竹條當場削斷一半。"
+    },
+    {
+      "id": "sc_36",
+      "placeId": "mkt_street",
+      "placeName": "市集",
+      "personality": "膽小",
+      "situation": "賣糖人的老伯手腳飛快，剛轉眼竟吹出一隻栩栩如生的大蜈蚣。",
+      "optionA": "禮貌換隻圓滾小兔",
+      "outcomeA": "老伯笑得眉眼彎彎，給兔子多捏了對長耳朵。",
+      "optionB": "硬著頭皮捧走蜈蚣",
+      "outcomeB": "走兩步就被自己嚇到，決定先從尾巴咬掉。"
+    },
+    {
+      "id": "sc_37",
+      "placeId": "mkt_street",
+      "placeName": "市集",
+      "personality": "節儉",
+      "situation": "布攤正在清倉零頭碎布，每塊顏色不同但都很厚實耐磨。",
+      "optionA": "湊布縫補丁袋",
+      "outcomeA": "配色大膽醒目，走在街上人人都多看兩眼。",
+      "optionB": "挑素色當巾帕",
+      "outcomeB": "厚實吸水又耐用，順手包起剛買的梨子。"
+    },
+    {
+      "id": "sc_38",
+      "placeId": "mkt_street",
+      "placeName": "市集",
+      "personality": "愛碎念",
+      "situation": "街口兩車菜籃差點卡死在窄巷裡，誰都不肯先退半步。",
+      "optionA": "叫左車先挪",
+      "outcomeA": "窄巷立刻通暢，兩人反倒停下來互換蘿蔔。",
+      "optionB": "幫兩邊抬菜筐",
+      "outcomeB": "筐底鬆掉滾出白菜，眾人笑著蹲下追。"
+    },
+    {
+      "id": "sc_39",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "愛炫耀",
+      "situation": "案台上放著一把新打好的大鐵槌，學徒雙手都差點拎不動。",
+      "optionA": "單手穩穩提起半尺",
+      "outcomeA": "胳膊繃得發抖但表情淡定，鐵匠忍笑直點頭。",
+      "optionB": "順手教起發力姿勢",
+      "outcomeB": "學徒照做真的拎起來，激動得差點敲到木凳。"
+    },
+    {
+      "id": "sc_40",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "膽小",
+      "situation": "燒紅的鐵條淬進冷水桶時滋啦猛響，白煙瞬間騰起一人高。",
+      "optionA": "後退裝作觀火",
+      "outcomeA": "退一步踩木屑，順勢打了個優雅轉身。",
+      "optionB": "舉木板擋熱氣",
+      "outcomeB": "擋得嚴實，被鐵匠誤以為來幫忙搧爐火。"
+    },
+    {
+      "id": "sc_41",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "老實",
+      "situation": "角落裡散落一堆大小不等的鐵釘，剛被忙亂的學徒踢翻。",
+      "optionA": "依長短排成排",
+      "outcomeA": "排完強迫感全消，鐵匠誇讚好眼力。",
+      "optionB": "用磁鐵吸成團",
+      "outcomeB": "撈起一大串釘球，兩人研究怎麼拆開。"
+    },
+    {
+      "id": "sc_42",
+      "placeId": "mkt_smithy",
+      "placeName": "鐵匠鋪",
+      "personality": "愛睡",
+      "situation": "鋪子裡暖烘烘又有規律的叮噹打鐵聲，聽得人差點想靠牆坐。",
+      "optionA": "幫忙遞鐵鉗",
+      "outcomeA": "遞成烤火鉗，鐵匠笑著順手夾起烤芋頭。",
+      "optionB": "蹲門檻吹冷風",
+      "outcomeB": "吹得清醒不少，順手幫鄰居撿回草鞋。"
     }
   ]
 }
