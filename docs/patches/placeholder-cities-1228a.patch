@@ -1,0 +1,60 @@
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index e42223e139..f3a29ab4e1 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -7,6 +7,7 @@
+ import provinces from '../../../resources/data/hall-map/han13-provinces.json';
+ import { cityZhFallback } from './CityZhNames';
+ import table from '../../../resources/data/world-city-start-owner.v1.json';
++import cityProfiles from '../../../resources/data/city-profiles.provisional.json';
+ import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
+ 
+ export interface WorldTableView {
+@@ -39,6 +40,17 @@ export function homeCityId(seat: string): string {
+     return TABLE.playerCities[seat]?.[0] ?? 'xiangyang';
+ }
+ 
++/**
++ * 各州主城裡還沒有自己城市資料（city-profiles）的城：這些城的市場物價暫用第一座城（洛陽）的資料。
++ * 企劃把資料補進 city-profiles 後會自動從清單消失；清單空了就能拿掉暫代。
++ */
++export function placeholderCityIds(
++    profiles: readonly { readonly cityId: string }[] = cityProfiles.cities,
++): string[] {
++    const known = new Set(profiles.map((c) => c.cityId));
++    return Object.keys(TABLE.playerCities).map(homeCityId).filter((id) => !known.has(id));
++}
++
+ /** t 找不到鍵時回傳鍵本身或空字串，這裡一律退回中文 */
+ function named(t: (key: string) => string, key: string, zh: string): string {
+     const s = t(key);
+diff --git a/tests/PlayerHomeCity.test.ts b/tests/PlayerHomeCity.test.ts
+index 2812f7e6fc..c8ad17b052 100644
+--- a/tests/PlayerHomeCity.test.ts
++++ b/tests/PlayerHomeCity.test.ts
+@@ -4,7 +4,7 @@ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { cityProfileOrFirst, parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
+-import { homeCityId, homeCityName } from '../assets/scripts/core/world/CityStartOwners';
++import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/core/world/CityStartOwners';
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { buildLobbyCityHubView, cityHubCityInput, nextCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
+ import cityProfiles from '../assets/resources/data/city-profiles.provisional.json';
+@@ -97,5 +97,16 @@ export function createPlayerHomeCitySuite(): TestSuite {
+         assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes("applyField('LobbyHallScreen_div_6', view.factionName)"), '橫屏名牌');
+     });
+ 
++    suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
++        const now = placeholderCityIds();
++        assert.equals(11, now.length, '13 州只有洛陽、許昌有資料');
++        assert.isTrue(now.includes('chengdu') && now.includes('xiangyang'));
++        assert.isFalse(now.includes('luoyang') || now.includes('xuchang'));
++        const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
++        for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
++        const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
++        assert.equals(0, placeholderCityIds(filled).length);
++    });
++
+     return suite;
+ }
