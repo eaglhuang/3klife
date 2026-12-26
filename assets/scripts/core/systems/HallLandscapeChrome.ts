@@ -116,6 +116,20 @@ export function resolveHallStreetBottom(cfg: Readonly<HallLandscapeChromeConfig>
     return bottom > defaultBottom ? bottom : 0;
 }
 
+/** 橫拿 ☰ 鈕邊長（設計單位）：手機上至少 44 css px；寬高下限是原本的 110×90 */
+export function hallMoreButtonSize(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): { width: number; height: number } {
+    const t = cfg.text;
+    const tap = t && scale > 0 && scale < t.maxScale ? Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale) : 0;
+    return { width: Math.max(110, tap), height: Math.max(90, tap) };
+}
+
+/** 「出去逛逛」（與排在它左邊的季報信箱）右側要讓出的寬：手機橫拿讓開 ☰（右緣 24）並留 streetGapCss */
+export function hallStreetRightInset(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, sideInset: number): number {
+    const t = cfg.text;
+    if (!t || !(scale > 0) || scale >= t.maxScale) return sideInset;
+    return Math.max(sideInset, 24 + hallMoreButtonSize(cfg, scale).width + Math.ceil((t.streetGapCss ?? 8) / scale));
+}
+
 /** 目前橫屏的榮譽牆與逛逛鈕間距（設計單位）；binder 寫、LobbyEntryButtons 讀 */
 let honorGapNow = 12;
 export function setHallHonorGap(gap: number): void {
