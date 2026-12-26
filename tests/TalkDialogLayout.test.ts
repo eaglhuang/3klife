@@ -34,6 +34,15 @@ export function createTalkDialogLayoutSuite(): TestSuite {
         assert.isTrue(talkSeconds(LONG) > talkSeconds(LONG.slice(0, 20)));
     });
 
+    suite.test('R12 對白框底色不透明：填底用的顏色 alpha＝255，且沒有整框調透明', () => {
+        const kit = read('ui/kit/UiTalkDialog.ts');
+        const alpha = /const PAPER = new Color\(\d+, \d+, \d+, (\d+)\)/.exec(kit);
+        assert.equals('255', alpha?.[1] ?? '');
+        assert.isTrue(/g\.fillColor = PAPER;[\s\S]*?g\.fill\(\)/.test(kit));
+        assert.equals(1, kit.split('.fillColor').length - 1);
+        assert.isFalse(/UIOpacity|\.opacity\b/.test(kit));
+    });
+
     suite.test('大廳接線：點武將穿新版面、帶頭像、放在全場頭頂之上', () => {
         const binder = read('ui/core/LobbyHallScreenBinder.ts');
         assert.isTrue(binder.includes('dressTalkDialog(bubble, nameLabel, textLabel'));
