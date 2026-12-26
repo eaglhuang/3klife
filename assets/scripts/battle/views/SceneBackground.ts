@@ -176,7 +176,8 @@ export class SceneBackground extends Component {
             const mode = backgroundNeedsMirror(t, this.wideK)
                 ? Texture2D.WrapMode.MIRRORED_REPEAT
                 : Texture2D.WrapMode.REPEAT;
-            this.bgTexture.setWrapMode(mode, mode);
+            // V 軸夾到邊緣：棋盤上移露出的下緣延伸最底列，不再重複貼上緣的樹與山
+            this.bgTexture.setWrapMode(mode, Texture2D.WrapMode.CLAMP_TO_EDGE);
             // 材質綁定的是舊取樣器：只改貼圖的 wrap 不會生效，必須重新綁定貼圖
             this.bgMaterial?.setProperty("mainTexture", this.bgTexture);
         }
