@@ -14,6 +14,7 @@ export interface LoadOptions {
 export class ResourceManager {
   // 將 Cache 改為儲存原本的 Asset 物件，並將快取鍵值對應 Asset
   private jsonCache = new Map<string, JsonAsset>();
+  private jsonInflight = new Map<string, Promise<unknown>>();
   private prefabCache = new Map<string, Prefab>();
   private spriteFrameCache = new Map<string, SpriteFrame[]>();
   private singleSpriteFrameCache = new Map<string, SpriteFrame>();
@@ -125,8 +126,12 @@ export class ResourceManager {
       return Promise.resolve(cached.json as T);
     }
 
-    return new Promise((resolve, reject) => {
+    const inflight = this.jsonInflight.get(path);
+    if (inflight) return inflight as Promise<T>;
+
+    const job = new Promise<T>((resolve, reject) => {
       resources.load(path, JsonAsset, (error, asset) => {
+        this.jsonInflight.delete(path);
         if (error || !asset) {
           reject(error || new Error(`load json failed: ${path}`));
           return;
@@ -138,6 +143,8 @@ export class ResourceManager {
         resolve(asset.json as T);
       });
     });
+    if (!this.jsonCache.has(path)) this.jsonInflight.set(path, job);
+    return job;
   }
 
   public loadPrefab(path: string, options?: LoadOptions): Promise<Prefab> {

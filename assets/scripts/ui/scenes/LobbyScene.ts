@@ -1,4 +1,5 @@
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
@@ -581,6 +582,17 @@ const FIND_ABOVE_BOTTOM_ROW = 0.16;
 
 /** 這次執行裡已經收過信箱的日報日期（大廳重載也要記得） */
 let quietDailyFiled = '';
+
+/** 阻擋掛載一定會建的畫面（順序無關）；少列只是少省一趟，不影響掛載。條件式彈窗與點開才建的不列 */
+function lobbyBlockingScreens(orientation: string): string[] {
+    return [
+        'lobby-main-screen', orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
+        'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
+        'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
+        'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
+        'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
+    ];
+}
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -1264,6 +1276,8 @@ export class LobbyScene extends Component {
         ];
         // 條件項目事後插到最前面（在陣列裡展開條件陣列，完整型別檢查會推不出型別）
         if (!services().session.shouldShowOpeningRedFace) this._deferredMounts.unshift({ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() });
+        await prefetchScreenSpecs(services().specLoader, lobbyBlockingScreens(peekOrientation()), peekOrientation());
+        if (!this.node?.isValid) return;
         for (let index = 0; index < mounts.length; index++) {
             const mount = mounts[index];
             // 單一面板掛載失敗（舊存檔資料、畫面規格載入錯誤）只記錄並跳過，
