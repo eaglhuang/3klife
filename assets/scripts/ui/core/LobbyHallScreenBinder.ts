@@ -497,7 +497,8 @@ export class LobbyHallScreenBinder {
     /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
     private _syncLeadAvatar(): void {
         const leadId = services().session.leadGeneralId;
-        if (!leadId || leadId === this._leadAvatarId) return;
+        if (!leadId) { this._clearLeadAvatar(); return; }
+        if (leadId === this._leadAvatarId) return;
         const portrait = peekOrientation() === 'portrait';
         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
@@ -511,6 +512,17 @@ export class LobbyHallScreenBinder {
                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
             }
         });
+    }
+
+    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
+    private _clearLeadAvatar(): void {
+        if (this._leadAvatarId === null) return;
+        this._leadAvatarId = null;
+        const portrait = peekOrientation() === 'portrait';
+        const sprite = portrait
+            ? ensurePortraitAvatarSprite(this._screenRoot)
+            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+        if (sprite) sprite.spriteFrame = null;
     }
 
     /**

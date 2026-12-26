@@ -6,6 +6,7 @@ import { consumeOrientationReload, flushPendingOrientationReload, markOrientatio
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
+import { formatTallyLine } from '../../core/systems/TallyLineSpec';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
@@ -1337,6 +1338,7 @@ export class LobbyScene extends Component {
         this._ready = true;
         this._startLobbyWire();
         this._bindYearEndReward();
+        void this._fillVacantLead();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         SceneLoadProgress.complete();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
@@ -1778,6 +1780,19 @@ export class LobbyScene extends Component {
      * 三國日報（PROG-2-1173）與晨報（PROG-2-1174）：讀檔時擷取未讀內容，由日報頁顯示（PROG-2-12399）；
      * 擷取後只存檔（剛生成的日報要留住），已讀等日報頁真的畫出來才標
      */
+    /** 舊存檔主將空著：進大廳補一次並告知；開場還沒走完（含新玩家）不動，主將由開場指定 */
+    private async _fillVacantLead(): Promise<void> {
+        if (this._isNewPlayer || this._isOpeningInProgress()) return;
+        try {
+            const line = await services().session.fillVacantLead();
+            if (!line || !this.isValid) return;
+            const message = formatTallyLine(line, (key, ...args) => services().i18n.t(key, ...args));
+            services().event.emit('SHOW_TOAST', { message, duration: 3 });
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 補主將失敗', error);
+        }
+    }
+
     private _showDailyNews(): void {
         const session = services().session;
         // 復仇取回（RET-05）：日報有帶百分比的復仇且有可取回的缺糧才顯示按鈕；面板內容在此定下

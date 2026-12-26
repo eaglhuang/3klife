@@ -10138,14 +10138,38 @@ export class GameSession implements AcademyRecordPort {
     private _clearLeadIfGone(): boolean {
         const leadId = this._leadGeneralId;
         if (!leadId) return false;
-        const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
-        if (lead && !lead.isMentorCard && !isGeneralDead(lead) && !isCaptive(lead)) return false;
+        if (!this._isLeadGone(leadId)) return false;
         const next = this._pickReplacementLead(leadId);
         this._leadGeneralId = next?.id ?? null;
         // 只在記憶體：跟其他戰報提示一起由戰後結算／換季提示顯示
         if (next) this._tallyNotices.push({ key: 'ui.lobby.lead.replaced', args: [next.name ?? next.id] });
         this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, this._leadGeneralId);
         return true;
+    }
+
+    /** 名冊找不到、已轉教官、亡故或被關押 */
+    private _isLeadGone(leadId: string): boolean {
+        const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
+        return !lead || !!lead.isMentorCard || isGeneralDead(lead) || isCaptive(lead);
+    }
+
+    private _vacantLeadChecked = false;
+
+    /**
+     * 舊存檔主將空著（或指向已離場的人）：進大廳時補一次，回傳要顯示的提示。
+     * 每個工作階段只看一次（不另存欄位），之後玩家自己取消主將不會馬上被補回。
+     */
+    public async fillVacantLead(): Promise<TallyLine | null> {
+        if (this._vacantLeadChecked) return null;
+        this._vacantLeadChecked = true;
+        const current = this._leadGeneralId;
+        if (current && !this._isLeadGone(current)) return null;
+        const next = this._pickReplacementLead(current ?? '');
+        if (!next) return null;
+        this._leadGeneralId = next.id;
+        if (this._autoSave && this._save) await this.save();
+        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, next.id);
+        return { key: 'ui.lobby.lead.replaced', args: [next.name ?? next.id] };
     }
 
     /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */

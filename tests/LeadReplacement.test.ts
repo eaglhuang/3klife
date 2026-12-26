@@ -2,7 +2,8 @@
  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
  */
 import * as fs from 'fs';
-import { Node } from 'cc';
+import { Node, Sprite } from 'cc';
+import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
 import { assert, TestSuite } from './TestRunner';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -73,6 +74,32 @@ export function createLeadReplacementSuite(): TestSuite {
         assert.equals(0, notices(none).length);
     });
 
+    suite.test('舊存檔主將空著：進大廳補一次；之後自己取消不再補', async () => {
+        const session = new GameSession(5);
+        session.setRosterStore(new InMemoryRosterStore([person('g-2', { lea: 60 }), person('g-3', { lea: 90 })]));
+        assert.isTrue(session.leadGeneralId === null);
+        const line = await session.fillVacantLead();
+        assert.equals('g-3', session.leadGeneralId);
+        assert.equals('g-3', String(line?.args?.[0]));
+        await session.setLeadGeneral(null);
+        assert.isTrue(await session.fillVacantLead() === null);
+        assert.isTrue(session.leadGeneralId === null);
+    });
+
+    suite.test('補主將：原本有主將不動；沒人可接不提示；大廳進場有接線', async () => {
+        const held = new GameSession(5);
+        held.setRosterStore(new InMemoryRosterStore([person('g-2'), person('g-3', { lea: 90 })]));
+        await held.setLeadGeneral('g-2');
+        assert.isTrue(await held.fillVacantLead() === null);
+        assert.equals('g-2', held.leadGeneralId);
+        const empty = new GameSession(5);
+        empty.setRosterStore(new InMemoryRosterStore([]));
+        assert.isTrue(await empty.fillVacantLead() === null);
+        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        assert.isTrue(lobby.includes('void this._fillVacantLead();'));
+        assert.isTrue(/_isNewPlayer \|\| this\._isOpeningInProgress\(\)\) return;\s+try \{\s+const line = await services\(\)\.session\.fillVacantLead/.test(lobby));
+    });
+
     suite.test('點名牌：大廳畫面把點擊交給宿主', () => {
         const root = new Node('LobbyHallScreen');
         const box = new Node('LobbyHallScreen_div_5');
@@ -87,6 +114,22 @@ export function createLeadReplacementSuite(): TestSuite {
         assert.equals(1, taps);
         const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
         assert.isTrue(/onNameplate: \(\) => \{[\s\S]{0,200}_openSortieSetupFromLobby\(\)/.test(lobby));
+    });
+
+    suite.test('沒有主將時，名牌旁不留上一位主將的頭像', () => {
+        const root = new Node('LobbyHallScreen');
+        const node = new Node('skinLayer_LobbyHallScreen_img_1');
+        const sprite = node.addComponent(Sprite);
+        sprite.spriteFrame = {} as never;
+        root.children.push(node);
+        const binder = new LobbyHallScreenBinder(root, {
+            themeConfig: null, fxConfig: null, onAdvanceSeason: () => undefined, onDock: () => undefined,
+        });
+        binder._leadAvatarId = 'g-1';
+        const original = ServiceLoader.getInstance;
+        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: null } })) as never;
+        try { binder._syncLeadAvatar(); } finally { ServiceLoader.getInstance = original; }
+        assert.isTrue(sprite.spriteFrame === null);
     });
 
     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
