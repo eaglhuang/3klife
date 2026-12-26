@@ -1,0 +1,129 @@
+{
+  "schema": "life-week.v1",
+  "id": "opening_roommates_02",
+  "title": "新室友的第二週：漏雨、偷菜與破燈籠",
+  "titleKey": "life.week.opening_roommates_02.title",
+  "castNote": "不綁定特定武將：以「少年夥伴 a、少年夥伴 b」動態代入玩家開局擁有的兩位少年夥伴，依性格呈現不同神情反應。",
+  "cast": {
+    "a": { "role": "少年夥伴 A（偏熱血／愛動手）", "dynamic": true },
+    "b": { "role": "少年夥伴 B（偏細心／愛面子）", "dynamic": true }
+  },
+  "requires": { "minAge": 14, "maxAge": 17, "seasons": [1, 2, 3, 4] },
+  "tags": ["youth", "opening", "roommate", "comedy"],
+  "meter": { "name": "同住默契", "start": 2, "min": 0, "max": 5 },
+  "fallbackSceneId": "home_general",
+  "voiceLineSpec": "所有武將開口欄位皆留空（voiceSlot），由程式依 mood 與 occasion 從台詞庫挑選；此處僅提供劇情骨架、旁白 caption 與選項字。",
+  "days": [
+    {
+      "day": 1,
+      "theme": "暴雨屋漏搶木盆",
+      "sceneId": "mil_barracks",
+      "time": "night",
+      "caption": "夜裡突然下起驟雨，屋頂漏下兩串水滴，但整個廊下只找得到一隻大木盆。",
+      "voiceSlot": { "speaker": "a/b", "mood": "panicked_funny", "occasion": "dorm_roof_leak_rain" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "並排挪床共用一盆", "meter": 1, "note": "兩人把兩處漏點引進同一隻盆，聽著咚咚水聲反而越笑越睡著。" },
+          { "id": "solo", "label": "各自翻找湯碗接水", "meter": -1, "note": "一人抱盆一人端著小陶碗每隔一陣倒一次，整晚忙成接力賽。" }
+        ]
+      }
+    },
+    {
+      "day": 2,
+      "theme": "借來的竹簡不見了",
+      "sceneId": "mil_barracks",
+      "time": "morning",
+      "caption": "一早準備上課卻找不到昨天剛借來的兵法竹簡，兩人皺眉互相打量對方的書袋。",
+      "variants": [
+        { "when": "pick.1.together", "caption": "兩人一齊把被褥抖成浪花，竹簡居然穩穩滾落在兩人床鋪正中間。" },
+        { "caption": "各自板著臉翻找了半刻，結果在昨晚用來墊湯碗的木箱底下發現竹簡。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "embarrassed_laugh", "occasion": "missing_bamboo_scroll" }
+    },
+    {
+      "day": 3,
+      "theme": "誰偷啃了菜園白菜",
+      "sceneId": "home_garden",
+      "time": "dusk",
+      "caption": "院子角落的小菜圃被啃掉兩片嫩葉，土面上留下一串圓圓小小的奇怪腳印。",
+      "voiceSlot": { "speaker": "a/b", "mood": "curious_detective", "occasion": "garden_mystery_tracks" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "合作蹲守捉小賊", "meter": 1, "note": "躲在竹籬後屏息等了半晌，竟是一隻圓滾滾的白兔正專心嚼菜葉。" },
+          { "id": "solo", "label": "先紮起小竹籬護菜", "meter": -1, "note": "兩人比賽誰紮得最結實，轉頭看見白兔坐在籬外歪著頭看他們。" }
+        ]
+      }
+    },
+    {
+      "day": 4,
+      "theme": "給小訪客取名字",
+      "sceneId": "home_garden",
+      "time": "morning",
+      "caption": "隔天一早打開院門，發現那隻偷菜的小白兔竟乖乖坐在門檻曬日頭，一點也不怕生。",
+      "variants": [
+        { "when": "pick.3.together", "caption": "兩人七嘴八舌爭著幫牠取威風名字，最後一致決定就叫「白團子」。" },
+        { "caption": "嘴上說著要把牠趕走，手裡卻各自偷偷塞了半片軟嫩菜葉到門邊。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "gentle_funny", "occasion": "naming_garden_rabbit" }
+    },
+    {
+      "day": 5,
+      "theme": "不小心踢破舊燈籠",
+      "sceneId": "home_general",
+      "time": "dusk",
+      "caption": "在廊下試揮木棒練招式時，一個轉身竟然不小心在管事掛著的風燈上劃出小裂口。",
+      "voiceSlot": { "speaker": "a/b", "mood": "nervous_conspirator", "occasion": "torn_lantern_trouble" },
+      "choice": {
+        "options": [
+          { "id": "together", "label": "聯手貼紙補好它", "meter": 1, "note": "一人拿漿糊一人拉素紙，順手還在補丁旁畫了隻歪嘴巴小虎。" },
+          { "id": "solo", "label": "主動去向管事坦白", "meter": -1, "note": "管事捧著破燈看半天沒生氣，笑著叫兩人學著自己重糊一盞新的。" }
+        ]
+      }
+    },
+    {
+      "day": 6,
+      "theme": "全府最特別的燈籠",
+      "sceneId": "home_general",
+      "time": "night",
+      "caption": "入夜後新掛起來的風燈透出暖黃微光，影壁上剛好映出一個圓乎乎的奇怪影子。",
+      "variants": [
+        { "when": "pick.5.together", "caption": "路過的同僚駐足看了半天，紛紛誇讚這隻歪嘴小虎越看越有喜氣。" },
+        { "caption": "兩個人並排蹲在廊下仰頭欣賞自己親手糊好的燈籠，得意得直點頭。" }
+      ],
+      "voiceSlot": { "speaker": "a/b", "mood": "cheerful_bond", "occasion": "funny_lantern_hanging" }
+    },
+    {
+      "day": 7,
+      "theme": "這間屋子終於像家了",
+      "sceneId": "mkt_teahouse",
+      "time": "dusk",
+      "caption": "第二週眨眼就過去了，回頭看滿屋子的小痕跡，原本拘束的室友如今已像親手足一樣熟稔。",
+      "voiceSlot": { "speaker": "a/b", "mood": "warm_relief", "occasion": "second_week_wrapup" }
+    }
+  ],
+  "endings": [
+    {
+      "id": "handy_partners",
+      "when": { "count.together": 3 },
+      "title": "絕佳的手作小搭檔",
+      "short": "連補燈籠都合拍",
+      "caption": "從接漏雨、捉兔子到補燈籠樣樣合拍，連管事遇見小麻煩都想第一個找他們幫忙。",
+      "meterShow": 5
+    },
+    {
+      "id": "bickering_duo",
+      "when": { "count.solo": 3 },
+      "title": "越吵越熟的冤家室友",
+      "short": "鬥嘴中也變熟了",
+      "caption": "雖然每件事都各自堅持辦法，最後兜兜轉轉總會笑著湊成一塊兒把事做完。",
+      "meterShow": 1
+    },
+    {
+      "id": "warm_roommates",
+      "title": "越來越像家人的夥伴",
+      "short": "宿舍變得好熱鬧",
+      "caption": "漏雨也好、歪嘴小虎也好，這第二週的點點滴滴讓這間小屋子充滿了笑聲。",
+      "meterShow": 3
+    }
+  ]
+}
