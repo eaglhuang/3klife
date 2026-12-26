@@ -2,56 +2,56 @@
   "task": "duel-presentation-1227b",
   "requests": [
     {
-      "key": "battle.duel.taunt.zhang-fei.challenge",
+      "key": "battle.duel.taunt.zhang_fei.challenge",
       "zhTW": "燕人張飛在此！誰敢來戰！",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.zhang-fei.reply",
+      "key": "battle.duel.taunt.zhang_fei.reply",
       "zhTW": "來得好！俺手正癢！",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.lu-bu.challenge",
+      "key": "battle.duel.taunt.lu_bu.challenge",
       "zhTW": "擋我者，一個不留。",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.lu-bu.reply",
+      "key": "battle.duel.taunt.lu_bu.reply",
       "zhTW": "憑你，也配擋我？",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.guan-yu.challenge",
+      "key": "battle.duel.taunt.guan_yu.challenge",
       "zhTW": "關某刀下，不斬無名。",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.guan-yu.reply",
+      "key": "battle.duel.taunt.guan_yu.reply",
       "zhTW": "插標賣首之徒，也敢放言。",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.cao-cao.challenge",
+      "key": "battle.duel.taunt.cao_cao.challenge",
       "zhTW": "天下英雄，敢與我一較否？",
       "screen": "battle",
       "maxWidth": 30,
       "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
     },
     {
-      "key": "battle.duel.taunt.cao-cao.reply",
+      "key": "battle.duel.taunt.cao_cao.reply",
       "zhTW": "有膽色。可惜，選錯了對手。",
       "screen": "battle",
       "maxWidth": 30,
