@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/components/TodayThreeTasksCard.ts b/assets/scripts/ui/components/TodayThreeTasksCard.ts
-index 79114f705..3b5a9847e 100644
+index 79114f705..94cee5fe0 100644
 --- a/assets/scripts/ui/components/TodayThreeTasksCard.ts
 +++ b/assets/scripts/ui/components/TodayThreeTasksCard.ts
 @@ -1,14 +1,12 @@
@@ -21,7 +21,7 @@ index 79114f705..3b5a9847e 100644
  const RADIUS = 12;
  
  export interface TodayThreeCardHandlers {
-@@ -21,7 +19,8 @@ export interface TodayThreeCardHandlers {
+@@ -21,11 +19,15 @@ export interface TodayThreeCardHandlers {
  /**
   * 大廳「今天三件事」小卡（PROG-2-10752）
   * - 節點在程式內建立（背景用 Graphics 畫圓角矩形，不需要圖檔），只建一次，之後只更新文字與顯示。
@@ -31,7 +31,14 @@ index 79114f705..3b5a9847e 100644
   * - 狀態與規則全在 core/systems/TodayThreeTasks.ts；本元件只負責畫與轉送點擊。
   */
  @ccclass('TodayThreeTasksCard')
-@@ -35,30 +34,27 @@ export class TodayThreeTasksCard extends Component {
+ export class TodayThreeTasksCard extends Component {
++    /** 橫屏預設收成一條標題列，玩家點開後這次遊戲期間記住（跨大廳重載；不寫存檔） */
++    public static openedInLandscape = false;
++
+     private _t: PanelTranslate = (key) => key;
+     private _handlers: TodayThreeCardHandlers | null = null;
+     private _title: Label | null = null;
+@@ -35,30 +37,29 @@ export class TodayThreeTasksCard extends Component {
      private _rowNodes: Node[] = [];
      private _bg: Graphics | null = null;
      private _collapsed = false;
@@ -68,13 +75,15 @@ index 79114f705..3b5a9847e 100644
 +        // 整條標題列都是開關（手指按得到）
 +        for (const node of [this._title.node, this._toggle.node]) {
 +            node.on(Node.EventType.TOUCH_END, () => {
-+                this._handlers?.onToggle(!this._collapsed);
++                const collapsed = !this._collapsed;
++                if (this._fit && !this._fit.portrait) TodayThreeTasksCard.openedInLandscape = !collapsed;
++                this._handlers?.onToggle(collapsed);
 +            });
 +        }
  
          this._body = new Node('body');
          this._body.setParent(this.node);
-@@ -67,28 +63,79 @@ export class TodayThreeTasksCard extends Component {
+@@ -67,63 +68,120 @@ export class TodayThreeTasksCard extends Component {
              const row = new Node(`row${i}`);
              row.setParent(this._body);
              const rowTransform = row.addComponent(UITransform);
@@ -148,21 +157,28 @@ index 79114f705..3b5a9847e 100644
 +        this._view = view;
          this.node.active = view.visible;
 -        if (!view.visible || !this._bg) return;
+-        this._collapsed = view.collapsed;
 +        const fit = this._fit;
 +        if (!view.visible || !this._bg || !fit) return;
 +        this.applyLayer();
-         this._collapsed = view.collapsed;
++        // 存檔的收起照舊；橫屏沒點開過也先收著（不蓋住大廳中央的人物）
++        this._collapsed = view.collapsed || (!fit.portrait && !TodayThreeTasksCard.openedInLandscape);
          const t = this._t;
 -        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}`;
 -        if (this._toggle) this._toggle.string = view.collapsed ? t('todayThree.expand') : t('todayThree.collapse');
 -        const bodyHeight = view.collapsed ? 0 : view.items.length * ROW_HEIGHT + PADDING;
-+        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}${fit.narrow && view.collapsed ? ' ▸' : ''}`;
-+        if (this._toggle) this._toggle.string = fit.narrow ? '' : view.collapsed ? t('todayThree.expand') : t('todayThree.collapse');
-+        const rows = view.collapsed ? 0 : view.items.length;
-         if (this._body) this._body.active = !view.collapsed;
+-        if (this._body) this._body.active = !view.collapsed;
++        if (this._title) this._title.string = `${t('todayThree.title')}  ${view.doneCount}/${view.total}${fit.narrow && this._collapsed ? ' ▼' : ''}`;
++        if (this._toggle) this._toggle.string = fit.narrow ? '' : this._collapsed ? t('todayThree.expand') : t('todayThree.collapse');
++        const rows = this._collapsed ? 0 : view.items.length;
++        if (this._body) this._body.active = !this._collapsed;
          view.items.forEach((item, index) => {
              const row = this._rowNodes[index];
-@@ -99,31 +146,36 @@ export class TodayThreeTasksCard extends Component {
+             const label = this._rowLabels[index];
+             if (!row || !label) return;
+-            row.active = !view.collapsed;
++            row.active = !this._collapsed;
+             label.string = `${t(item.done ? 'todayThree.mark.done' : 'todayThree.mark.todo')}  ${t(item.nameKey)}`;
              row.off(Node.EventType.TOUCH_END);
              row.on(Node.EventType.TOUCH_END, () => this._handlers?.onItem(item.target));
          });
@@ -212,10 +228,10 @@ index 79114f705..3b5a9847e 100644
      }
 diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts b/assets/scripts/ui/core/TodayThreeCardFit.ts
 new file mode 100644
-index 000000000..76264243e
+index 000000000..9ed6f1e28
 --- /dev/null
 +++ b/assets/scripts/ui/core/TodayThreeCardFit.ts
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,75 @@
 +// @spec-source → 大廳「今天三件事」小卡（PROG-2-10752）：位置與大小依視窗換算
 +/**
 + * TodayThreeCardFit — 小卡的位置、寬高與字級（純函式，不依賴 cc）。
@@ -248,6 +264,7 @@ index 000000000..76264243e
 +    padding: number;
 +    /** 寬度放不下「收起／展開」字樣時，整條標題列就是開關 */
 +    narrow: boolean;
++    portrait: boolean;
 +}
 +
 +const MIN_TAP_CSS = 44;
@@ -288,7 +305,7 @@ index 000000000..76264243e
 +        const year1 = year1CardFit(null, scale);
 +        top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
 +    }
-+    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, narrow: width * scale < 190 };
++    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, narrow: width * scale < 190, portrait: input.portrait };
 +}
 diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts.meta b/assets/scripts/ui/core/TodayThreeCardFit.ts.meta
 new file mode 100644
@@ -350,10 +367,10 @@ index 85d9e8e27..072e02e2b 100644
  /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
 diff --git a/tests/TodayThreeCardLayer.test.ts b/tests/TodayThreeCardLayer.test.ts
 new file mode 100644
-index 000000000..f7613251e
+index 000000000..4937ee0e9
 --- /dev/null
 +++ b/tests/TodayThreeCardLayer.test.ts
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,132 @@
 +/** 「今天三件事」小卡：節點要在大廳的 layer（否則鏡頭不畫）、不蓋住大廳主要元件、按鈕按得到 */
 +import { Color, Graphics, Node, UITransform } from 'cc';
 +import { assert, TestSuite } from './TestRunner';
@@ -430,7 +447,7 @@ index 000000000..f7613251e
 +
 +const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 +
-+function mountCard(): { hall: Node; host: Node; card: TodayThreeTasksCard } {
++function mountCard(view = VIEWS[1], saved = false, onToggle: (collapsed: boolean) => void = () => undefined): { hall: Node; host: Node; card: TodayThreeTasksCard } {
 +    patchStub();
 +    const hall = new Node('Canvas');
 +    hall.layer = UI_2D;
@@ -440,10 +457,10 @@ index 000000000..f7613251e
 +    const card = host.addComponent(TodayThreeTasksCard);
 +    card.relayout = card.relayout.bind(card);
 +    const env = card as unknown as { currentFitInput(): TodayThreeFitInput };
-+    env.currentFitInput = () => VIEWS[1].input;
-+    card.mount((key) => key, { onItem: () => undefined, onToggle: () => undefined });
++    env.currentFitInput = () => view.input;
++    card.mount((key) => key, { onItem: () => undefined, onToggle });
 +    card.refresh({
-+        visible: true, collapsed: false, doneCount: 1, total: 3,
++        visible: true, collapsed: saved, doneCount: 1, total: 3,
 +        items: [0, 1, 2].map((i) => ({ nameKey: `n${i}`, done: i === 0, target: 'season' })),
 +    } as unknown as Parameters<TodayThreeTasksCard['refresh']>[0]);
 +    return { hall, host, card };
@@ -470,5 +487,19 @@ index 000000000..f7613251e
 +            assert.isTrue(fit.font * css >= 12, '字太小');
 +        });
 +    }
++    suite.test('橫拿預設只剩標題列，點了才展開；直拿維持展開；不寫新的存檔欄位', () => {
++        TodayThreeTasksCard.openedInLandscape = false;
++        const bodyOf = (host: Node): boolean => host.getChildByName('body')!.active;
++        const tap = (host: Node): void => (host.getChildByName('title') as any).emit(Node.EventType.TOUCH_END); // eslint-disable-line @typescript-eslint/no-explicit-any
++        const sent: boolean[] = [];
++        assert.isTrue(bodyOf(mountCard(VIEWS[0]).host), '直拿預設展開');
++        const first = mountCard(VIEWS[1], false, (c) => sent.push(c));
++        assert.isFalse(bodyOf(first.host), '橫拿預設收合');
++        tap(first.host);
++        assert.equals(false, sent[0], '點一下＝展開（走原本的收合狀態）');
++        assert.isTrue(bodyOf(mountCard(VIEWS[2]).host), '點開過：大廳重載後仍展開');
++        assert.isFalse(bodyOf(mountCard(VIEWS[1], true).host), '存檔是收起就照收起');
++        TodayThreeTasksCard.openedInLandscape = false;
++    });
 +    return suite;
 +}
