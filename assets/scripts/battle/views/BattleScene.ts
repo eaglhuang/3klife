@@ -1,4 +1,5 @@
 import { appendLogTr } from './BattleLogAppend';
+import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
@@ -498,7 +499,14 @@ export class BattleScene extends Component {
       // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
       if (canvas) {
         BattlePhoneHud.mount(canvas, {
-          featRows: () => this.battleUIBridge?.featRows ?? [],
+          featGoals: () => this.battleUIBridge?.featGoals() ?? [],
+          campCapture: () => Array.from(this.ctrl?.state.tileEffects.values() ?? []).some((effect) => effect.state === 'scene-camp'),
+          strategist: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            const staff = general ? services().session.getSortieSupportSummary(general.id).strategist : null;
+            return staff ? { generalId: staff.id, name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
+          },
+          intel: () => services().session.intel,
           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),

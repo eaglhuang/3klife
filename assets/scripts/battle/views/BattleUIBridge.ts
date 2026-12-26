@@ -57,6 +57,7 @@ import { describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStat
 import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
 import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
 import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE, VITALITY_EXHAUSTED_LINE } from '../runtime/BattleSkillDispatcher';
+import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
 import { strategistHudInputOf } from '../shared/StrategistHudSource';
 import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
 import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
@@ -996,8 +997,12 @@ export class BattleUIBridge {
     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
   }
 
-  /** 戰功清單文字（手機版「戰況」用） */
-  public get featRows(): readonly string[] { return this._feats?.rows ?? []; }
+  /** 戰功目標（手機版「戰況」用） */
+  public featGoals(): BattleStatusGoal[] {
+    const general = this.ctx.ctrl?.state.playerGeneral;
+    const ratio = general && general.maxHp > 0 ? general.currentHp / general.maxHp : 0;
+    return this._feats?.goals(services().battle.getSnapshot().turn, ratio) ?? [];
+  }
 
   /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
   public qaSetFeatsOpen(open: boolean): boolean {
