@@ -89,6 +89,29 @@ export function portraitCandidates(idOrPortraitKey: string): string[] {
     return _config.portrait.map((t) => fill(t, id));
 }
 
+/**
+ * 立繪的縮小版路徑（標題與載入畫面用；tools_node/build-lite-art.js 產生）。不是立繪路徑就回 null。
+ * 縮小版可能不存在：呼叫端要先查有沒有，沒有就用原圖。
+ */
+export function liteArtPath(path: string): string | null {
+    const slash = path.lastIndexOf('/');
+    if (slash < 0 || !path.endsWith('_portrait')) return null;
+    return `${path.slice(0, slash)}/lite/${path.slice(slash + 1)}_lite`;
+}
+
+/**
+ * 縮小版在包裡才讀（不在就不發請求）；不在、讀不到或丟例外回 null，由呼叫端讀原圖。
+ */
+export async function loadLiteArt<T>(path: string, exists: (lite: string) => boolean, load: (lite: string) => Promise<T | null>): Promise<T | null> {
+    const lite = liteArtPath(path);
+    if (!lite) return null;
+    try {
+        return exists(lite) ? await load(lite) : null;
+    } catch {
+        return null;
+    }
+}
+
 /** 主要立繪路徑（同步場合用，例如 view model）。 */
 /** 戰鬥中載入的大圖（立繪、半身像）用的資源標籤；BattleScene 離場時 releaseByTag 一次還掉自己借的。 */
 export const BATTLE_ART_TAG = 'battle-art';

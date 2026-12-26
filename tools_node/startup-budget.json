@@ -1,0 +1,42 @@
+{
+  "$note": "大廳啟動必載清單（靜態近似，不是實測下載量）。超過上限代表按開始後要抓的東西變多了：先想能不能移到大廳出現後再載；真的要加，改上限並在提交說明原因。上限＝2026-12-26 現值加一成。不含場景相依的引擎匯入檔（打包後才有）。",
+  "limitBytes": 18814816,
+  "limitFiles": 221,
+  "limitBlockingMounts": 23,
+  "skins": [
+    "ui-spec/skins/lobby-main-screen.skin.json",
+    "ui-spec/skins/lobby-hall-screen.skin.json"
+  ],
+  "files": [
+    "data/missions/**/*.json",
+    "data/generals.json",
+    "data/skills.json",
+    "data/vfx-effects.json",
+    "data/season-modifiers.json",
+    "data/starter-youth-config.json",
+    "data/starter-seedling-config.json",
+    "data/encounters.json",
+    "data/year-end-defense.json",
+    "data/season-news-rules.json",
+    "data/season-gazette-pool.json",
+    "data/stage-season-schedule.json",
+    "data/person-registry.json",
+    "data/hall-map/*.json",
+    "data/mission-*.json",
+    "data/rival-rosters.json",
+    "data/troops.json",
+    "data/ai-difficulty.json",
+    "data/annual-ranking-config.json",
+    "i18n/zh-TW.json",
+    "i18n/parts/*.zh-TW.json",
+    "fonts/notosans_tc/notosans_tc.ttf",
+    "fonts/notosans_tc/notosans_tc-bold.ttf",
+    "fonts/notoserif_tc/notoserif_tc.ttf",
+    "textures/bg_normal_night.png",
+    "sprites/ui_bg/lobby_hall_map_preview.png",
+    "sprites/ui_bg/lobby_hall_autumn_bg.jpg",
+    "sprites/ui_bg/lobby_hall_autumn_bg_portrait.jpg",
+    "sprites/ui_bg/lobby_hall_spring_bg.jpg",
+    "ui/porcelain/porcelain_atlas.png"
+  ]
+}

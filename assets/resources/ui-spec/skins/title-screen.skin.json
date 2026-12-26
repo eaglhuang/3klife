@@ -208,12 +208,14 @@
     "auto.title-screen.titlescreen_img_1": {
       "kind": "sprite-frame",
       "path": "sprites/generals/sun_quan_portrait",
+      "preferLite": true,
       "expectedWidth": 560,
       "expectedHeight": 840
     },
     "auto.title-screen.titlescreen_img_2": {
       "kind": "sprite-frame",
       "path": "sprites/generals/liu_bei_portrait",
+      "preferLite": true,
       "expectedWidth": 560,
       "expectedHeight": 840
     },

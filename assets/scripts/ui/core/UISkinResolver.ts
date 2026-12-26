@@ -11,8 +11,9 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  *
  * Unity 對照：SpriteAtlas.GetSprite + Theme.Resolve
  */
-import { _decorator, SpriteFrame, Color } from 'cc';
+import { _decorator, SpriteFrame, Color, resources } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import { loadLiteArt } from '../../core/systems/GeneralArtPaths';
 import type { UISkinManifest, SkinSlot, SkinLabelSlot, SkinButtonSlot } from './UISpecTypes';
 
 const { ccclass } = _decorator;
@@ -57,6 +58,18 @@ export interface ResolvedButtonSkin {
     border?: [number, number, number, number];
 }
 
+/** 包裡有縮小版就回它；沒有、讀不到或貼圖無效回 null */
+function loadLiteFrame(path: string): Promise<SpriteFrame | null> {
+    return loadLiteArt(
+        path,
+        (lite) => !!resources.getInfoWithPath?.(`${lite}/spriteFrame`, SpriteFrame),
+        async (lite) => {
+            const frame = await services().resource.loadSpriteFrame(lite);
+            return frame?.texture ? frame : null;
+        },
+    );
+}
+
 @ccclass('UISkinResolver')
 export class UISkinResolver {
 
@@ -99,6 +112,14 @@ export class UISkinResolver {
 
         const path = slot.kind === 'sprite-frame' ? slot.path : (slot as SkinButtonSlot).normal;
         if (!path) return null;
+
+        if (slot.kind === 'sprite-frame' && slot.preferLite) {
+            const lite = await loadLiteFrame(path);
+            if (lite) {
+                this._spriteCache.set(slotId, lite);
+                return lite;
+            }
+        }
 
         try {
             const frame = await services().resource.loadSpriteFrame(path);
