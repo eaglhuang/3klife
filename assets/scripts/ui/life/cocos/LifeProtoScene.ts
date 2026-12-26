@@ -3241,6 +3241,8 @@ export class LifeProtoScene extends Component {
             generalId: realId,
             w: this.w, h: this.h, unit: cssUnit(this.w, this.h),
             target: { x: head.x, y: head.y },
+            // 讓開最下排的找人／城市地圖鈕與事件條
+            floor: Math.max(0, ...[layoutFindButton(this.w, this.h, this.findAvoid), this.streetEncounter?.barRect()].map((r) => (r ? r.y + r.h + this.h / 2 : 0))),
             t: this.t,
             onMake: () => this.openGiftPractice(realId),
             onBack: () => this.closeStreetGift(),

@@ -56,6 +56,15 @@ export function createLifeRingMenuSuite(): TestSuite {
         }
     });
 
+    suite.test('禮物列底板整塊在讓開高度之上、包住所有格子', () => {
+        for (const [w, h, floor] of [[390, 844, 150], [844, 390, 80]]) {
+            const { boxes, end, panel } = giftBarSlots(8, w, h, 1, floor);
+            const low = panel.y - panel.h / 2;
+            assert.isTrue(low >= -h / 2 + floor && panel.y + panel.h / 2 <= h / 2 && panel.w <= w, `${w} 壓到下排或出界`);
+            for (const b of [...boxes, end]) assert.isTrue(b.y - b.h / 2 >= low && Math.abs(b.x) + b.w / 2 <= panel.w / 2, `${w} 格子出板`);
+        }
+    });
+
     suite.test('避開台詞泡泡與跳過鈕', () => {
         for (const [w, h] of [[390, 844], [844, 390]]) {
             const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };

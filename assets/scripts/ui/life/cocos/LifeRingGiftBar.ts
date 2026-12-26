@@ -2,11 +2,12 @@
  * LifeRingGiftBar — 街上送禮：下方滑出禮物列（最多 8 格），選了圖示飛向對方。
  * 結算與反應沿用 onceGiftSender＋GameSession.giftLifeWork（傳家寶不列）；不改價格、不加存檔欄位。
  */
-import { Graphics, Node, Tween, tween, Vec3 } from 'cc';
+import { Graphics, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { workDisplayName } from '../../../core/life/LifeWorks';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { mountUiButton } from '../../kit/UiButton';
-import { uiNode } from '../../kit/UiKitNodes';
+import { uiNode, uiPlace, uiPress } from '../../kit/UiKitNodes';
 import { onceGiftSender, type LifeGiftResult } from '../LifeGiftSettle';
 import { giftBarSlots } from '../LifeRingMenuModel';
 import { RING_ZH } from './LifeRingData';
@@ -19,6 +20,8 @@ export interface LifeRingGiftBarOptions {
     w: number;
     h: number;
     unit: number;
+    /** 底下的鈕與事件條佔掉的高度（從畫面底算） */
+    floor?: number;
     /** 禮物飛向的點（parent 座標） */
     target: { x: number; y: number };
     t: (key: string, ...args: string[]) => string;
@@ -44,7 +47,13 @@ export function openLifeRingGiftBar(o: LifeRingGiftBarOptions): { readonly node:
     const bar = uiNode(root, 'Bar');
     // 最後一格固定是離開（沒有作品時前面放「去做一件」）
     const count = Math.min(works.length, 8);
-    const slots = giftBarSlots(count || 1, o.w, o.h, o.unit);
+    const slots = giftBarSlots(count || 1, o.w, o.h, o.unit, o.floor ?? 0);
+    // 白瓷底板（先建，墊在格子下面）；吃掉點擊，點到板子不會收列
+    const panel = uiNode(bar, 'Panel');
+    panel.getComponent(UITransform)!.setContentSize(slots.panel.w, slots.panel.h);
+    uiPlace(panel, slots.panel);
+    uiPress(panel, { tap: () => undefined, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
+    MaterialPlate.attach(panel, { material: 'porcelain', kind: 'panel' });
     let picked = false;
     const fly = (from: Vec3, uid: string): void => {
         if (picked) return;
