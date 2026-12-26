@@ -40,9 +40,17 @@ function nearestFree(want: Rect, blockers: readonly Rect[], w: number, h: number
 /**
  * 圓鈕固定在右下角：信封左邊、底列正上方（各店同一位置，不隨人跑）。只讓開鈕、卡、頭像欄（buttons，含信封與底列）。
  * mail＝信封預設位置；d：圓鈕直徑；gap：間距。
+ * figures＝人物點擊框（點圓鈕時人物優先）：先找整顆不壓人的位置，再退而求中心那半塊不壓人，都沒有就照舊不管人物。
  */
-export function venueListButtonRect(w: number, h: number, mail: Rect, buttons: readonly Rect[], d: number, gap: number): Rect | null {
+export function venueListButtonRect(w: number, h: number, mail: Rect, buttons: readonly Rect[], d: number, gap: number, figures: readonly Rect[] = []): Rect | null {
     const want: Rect = { x: mail.x - d - gap, y: mail.y, w: d, h: d };
+    if (figures.length > 0) {
+        // 中心半塊不壓人＝整顆不壓「四邊各內縮 d/4 的人物框」
+        const k = d / 4;
+        const cores = figures.map((f) => ({ x: f.x + k, y: f.y + k, w: Math.max(0, f.w - 2 * k), h: Math.max(0, f.h - 2 * k) }));
+        const clear = nearestFree(want, [...buttons, ...figures], w, h, gap) ?? nearestFree(want, [...buttons, ...cores], w, h, gap);
+        if (clear) return clear;
+    }
     return nearestFree(want, buttons, w, h, gap);
 }
 

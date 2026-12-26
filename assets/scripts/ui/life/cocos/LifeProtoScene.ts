@@ -4293,12 +4293,13 @@ export class LifeProtoScene extends Component {
         }
         const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId);
         for (const ps of spots) ps.node.active = false;
-        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons, this.workListed]);
+        const figures = this.venueFigures?.hitRects() ?? [];
+        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons, this.workListed, figures]);
         if (key === this.spotKey) return;
         this.spotKey = key;
         this.spotListRest = spots.map((p) => p.spot);
         const u = unitOf(this.w, this.h);
-        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u) : null);
+        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u, figures) : null);
     }
 
     /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */

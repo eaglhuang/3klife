@@ -9,6 +9,7 @@ import { venueListButtonRect, venueListSheet, venueSpotCeiling } from '../assets
 import { layoutBottomRow, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
 import { workButtonRel } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
+import { pickVenueHit, venueHitBox, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
 
 const W = 780;
 const H = 1688;
@@ -25,6 +26,37 @@ export function createLifeVenueSpotLayoutSuite(): TestSuite {
         assert.isTrue(r.x + r.w / 2 > 0 && r.y + r.h / 2 < -H / 4, '不在右下');
         assert.isTrue(r.x + r.w <= MAIL.x && r.y + r.h <= venueSpotCeiling(H), '沒在信封左邊');
         assert.isTrue(!BUTTONS.some((b) => rectsOverlap(r, b)), '壓到鈕');
+    });
+
+    suite.test('直橫、1～4 位武將：圓鈕中心點不在任何人物框內（照實際點擊判定）', () => {
+        const SLOTS = [[0.3, 0.8], [0.78, 0.87], [0.52, 0.72], [0.16, 0.62]];
+        for (const [w, h] of [[780, 1688], [1080, 1920], [1080, 2340], [1920, 1080], [2340, 1080]]) {
+            const row = layoutBottomRow(w, h, [0.36, 0.3, workButtonRel(true)]);
+            const mail = layoutMailEnvelope(w, h, row.find, []);
+            const buttons = [row.find, ...row.others, mail];
+            const d = 68 * Math.min(w, h) / 390;
+            for (let n = 1; n <= 4; n++) {
+                const figures: VenueHitEntry[] = SLOTS.slice(0, n).map(([fx, fy], i) => ({ id: `g${i}`, duty: false, order: i, box: venueHitBox(-w / 2 + w * fx, h / 2 - h * fy, Math.min(w, h) * 0.45, Math.min(w, h) * 0.75) }));
+                const reserves = venueHitReserves(figures);
+                const rects = [...reserves, ...figures].map((f) => f.box);
+                const r = venueListButtonRect(w, h, mail, buttons, d, 6, rects)!;
+                assert.equals(null, pickVenueHit(figures, r.x + r.w / 2, r.y + r.h / 2, reserves), `${w}x${h} ${n} 位：中心點到人`);
+                assert.isTrue(!buttons.some((b) => rectsOverlap(r, b)), `${w}x${h} ${n} 位：壓到鈕`);
+                assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2 && r.y + r.h <= venueSpotCeiling(h), `${w}x${h} ${n} 位：出範圍`);
+            }
+        }
+    });
+
+    suite.test('人物佔滿、沒有空位：退回原本的位置；沒有人物時位置不變', () => {
+        const plain = venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12)!;
+        const full: Rect = { x: -W / 2 - 200, y: -H / 2 - 200, w: W + 400, h: H + 400 };
+        assert.equals(JSON.stringify(plain), JSON.stringify(venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12, [full])));
+        assert.equals(JSON.stringify(plain), JSON.stringify(venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12, [])));
+    });
+
+    suite.test('直拿場景把人物框交給圓鈕版面，框變了會重排', () => {
+        assert.isTrue(SRC.includes('68 * u, 6 * u, figures)'));
+        assert.isTrue(/this\.workListed, figures\]\)/.test(SRC));
     });
 
     suite.test('狀態卡開著也不壓卡', () => {
