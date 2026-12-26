@@ -58,7 +58,7 @@ const UNDER_DEPLOY_RATE = 0.6;
 /** 奧義滿了閒置幾回合以上才算敗因 */
 const IDLE_ULTIMATE_TURNS = 2;
 /** 敵方兵力或主將三圍是我方幾倍以上算「實力差距」 */
-const OUTMATCHED_RATIO = 1.3;
+export const OUTMATCHED_RATIO = 1.3;
 
 /** 列出所有成立的敗因，依主要程度排序 */
 export function listDefeatReasons(s: DefeatStats, tr: DefeatTr = defaultTr): DefeatReason[] {
@@ -132,13 +132,6 @@ export function diagnoseDefeat(s: DefeatStats, tr: DefeatTr = defaultTr): Defeat
 export function defeatDiagnosisLines(reasons: readonly DefeatReason[], tr: DefeatTr = defaultTr): string[] {
     const head = tr('battle.defeat.diagnosis_head', '軍師診斷');
     return reasons.map((reason) => `${head}：${reason.text}`);
-}
-
-/** 「下一步建議」按鈕文字 */
-export function defeatAdviceLabel(advice: DefeatAdvice, tr: DefeatTr = defaultTr): string {
-    return advice === 'prepare'
-        ? tr('battle.defeat.advice.prepare', '回去整備')
-        : tr('battle.defeat.advice.replay', '照建議再戰');
 }
 
 /** 照建議再戰時，下一場開場要顯示的提醒（重打流程取用一次即清空） */

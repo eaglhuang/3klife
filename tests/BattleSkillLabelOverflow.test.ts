@@ -42,9 +42,10 @@ export function createBattleSkillLabelOverflowSuite(): TestSuite {
         assert.isTrue(SHRINK_ASSIGN.test(block), 'SkillNameBanner 文字 Label 應設 Overflow.SHRINK');
     });
 
-    suite.test('奧義 cut-in：暫代演出的奧義名大字 Label 為 SHRINK（與 label.string = skillName 同段）', () => {
+    suite.test('奧義 cut-in：暫代演出的奧義名大字 Label 為 SHRINK（文字先經 fitCutinTitle 分行，再交給 Label）', () => {
         const src = readSource('assets/scripts/ui/core/UltCutinOverlay.ts');
-        const m = /label\.string = config\.skillName \|\| battleSkillSourceLabel\(SkillSourceType\.Ultimate\);([\s\S]{0,400})/.exec(src);
+        assert.isTrue(/const title = fitCutinTitle\(config\.skillName \|\| battleSkillSourceLabel\(SkillSourceType\.Ultimate\),/.test(src), '大字內容應是奧義名，沒有就用來源名');
+        const m = /label\.string = title\.text;([\s\S]{0,400})/.exec(src);
         assert.isTrue(m !== null, 'UltCutinOverlay 應有奧義名大字的 Label 設定');
         assert.isTrue(SHRINK_ASSIGN.test(m![1]), '奧義名大字 Label 應設 Overflow.SHRINK，避免長譯名爆出 cut-in 框');
     });

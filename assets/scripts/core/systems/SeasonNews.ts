@@ -44,7 +44,7 @@ export interface SeasonNewsRules {
 export const DEFAULT_SEASON_NEWS_RULES: Readonly<SeasonNewsRules> = Object.freeze({
     headlineCount: 3,
     maxNames: 3,
-    fillerCount: 3,
+    fillerCount: 6,
     kinds: Object.freeze({
         marriage: Object.freeze({ priority: 90, tone: 'good' as const }),
         birth: Object.freeze({ priority: 85, tone: 'good' as const }),
@@ -209,6 +209,39 @@ export function collectSeasonNewsFacts(input: Readonly<SeasonNewsInput>, rules: 
 
 // ── 組稿 ─────────────────────────────────────────────────────────────────
 
+/**
+ * 新增句的繁中後備：翻譯表還沒有這些鍵時用（鍵的申請見 i18n-requests/season-news-variants-1226.json）。
+ * filler.4～6 與吐槽變體 `.2`（四種語氣×四種性格）。
+ */
+export const SEASON_NEWS_FALLBACK_ZH_TW: Readonly<Record<string, string>> = Object.freeze({
+    'ui.seasonNews.filler.4': '醫館門可羅雀，大夫閒到開始數藥材',
+    'ui.seasonNews.filler.5': '城門口的野狗今天特別安靜，大概也在放假',
+    'ui.seasonNews.filler.6': '市井都在等大事，結果等來的是一鍋豆花',
+    'ui.seasonNews.roast.good.Brave.2': '勝了！{self}的刀還沒入鞘，主公再給點活兒！',
+    'ui.seasonNews.roast.good.Wise.2': '{self}的算盤打得精，這一季果然沒白忙。',
+    'ui.seasonNews.roast.good.Loyal.2': '託主公的福，{self}才能把差事辦漂亮。',
+    'ui.seasonNews.roast.good.Playful.2': '贏啦贏啦！{self}請大家吃糖，這期算我的！',
+    'ui.seasonNews.roast.bad.Brave.2': '輸了就輸了，{self}今晚把槍擦亮，下回再來！',
+    'ui.seasonNews.roast.bad.Wise.2': '{self}已把失策寫進冊子，往後不再犯同樣的錯。',
+    'ui.seasonNews.roast.bad.Loyal.2': '這回是{self}疏忽，罰俸一季，絕無怨言。',
+    'ui.seasonNews.roast.bad.Playful.2': '哎呀，{self}這回跌了個大跤，大家別笑太大聲～',
+    'ui.seasonNews.roast.quiet.Brave.2': '刀都磨三遍了，{self}真的好想出去砍人！',
+    'ui.seasonNews.roast.quiet.Wise.2': '平安無事，{self}正好把舊帳重新算過一遍。',
+    'ui.seasonNews.roast.quiet.Loyal.2': '城裡清淨，{self}每天巡三趟，主公放心。',
+    'ui.seasonNews.roast.quiet.Playful.2': '這季沒人鬧事，{self}只好去逗城門口的狗了。',
+    'ui.seasonNews.roast.world.Brave.2': '天下英雄都動起來了，{self}的槍不能再閒著！',
+    'ui.seasonNews.roast.world.Wise.2': '外頭風雲變色，{self}先替主公盤算三種應對。',
+    'ui.seasonNews.roast.world.Loyal.2': '外面的刀光不擾城裡，{self}守著主公的家業。',
+    'ui.seasonNews.roast.world.Playful.2': '天下大事一籮筐，{self}的瓜子都嗑完了！',
+});
+
+/** 先問翻譯表；鍵不存在（或回傳鍵名本身）時用繁中後備，都沒有回空字串。 */
+function textOf(key: string, translate: (key: string) => string): string {
+    const value = translate(key);
+    if (value && value !== key) return value;
+    return SEASON_NEWS_FALLBACK_ZH_TW[key] ?? '';
+}
+
 export interface SeasonNewsHeadline {
     /** null＝filler（沒事可報的補行） */
     kind: string | null;
@@ -257,10 +290,12 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
     }));
     const world = (ctx.worldNews ?? []).filter((line) => line !== '').slice(0, rules.headlineCount);
     for (const text of world) headlines.push({ kind: WORLD_NEWS_KIND, key: '', names: [], more: 0, text });
+    // 補行的起點每期前進一個頭條行數，相鄰兩期不會挑到同一批句子（沒有任何亂數，同一季重算結果不變）
+    const fillerStart = (Math.max(0, ctx.seasonIndex) * rules.headlineCount) % rules.fillerCount;
     for (let i = 0; world.length === 0 && headlines.length < rules.headlineCount; i += 1) {
         headlines.push({
             kind: null,
-            key: `ui.seasonNews.filler.${((Math.max(0, ctx.seasonIndex) + i) % rules.fillerCount) + 1}`,
+            key: `ui.seasonNews.filler.${((fillerStart + i) % rules.fillerCount) + 1}`,
             names: [],
             more: 0,
         });
@@ -275,25 +310,32 @@ export function buildSeasonNews(facts: readonly SeasonNewsFact[], rules: Readonl
 /** 一行頭條的最終文字：名字以「、」串接，超出人數接 ui.seasonNews.etc */
 export function formatSeasonNewsHeadline(headline: Readonly<SeasonNewsHeadline>, t: (key: string, ...args: string[]) => string): string {
     if (headline.text) return headline.text;
-    if (headline.kind === null) return t(headline.key);
+    if (headline.kind === null) return textOf(headline.key, t);
     const joined = headline.names.join('、') + (headline.more > 0 ? t('ui.seasonNews.etc', String(headline.more)) : '');
     return t(headline.key, joined, String(headline.names.length + headline.more));
 }
 
 export const SEASON_NEWS_TYPES: readonly GeneralPersonalityType[] = ['Brave', 'Wise', 'Loyal', 'Playful'];
 
-export function seasonNewsRoastKey(tone: SeasonNewsTone, type: GeneralPersonalityType): string {
-    return `ui.seasonNews.roast.${tone}.${type}`;
+/** variant 1＝原本的吐槽句（鍵不帶後綴）；2 起為同一語氣×性格的另一句 */
+export function seasonNewsRoastKey(tone: SeasonNewsTone, type: GeneralPersonalityType, variant = 1): string {
+    return variant <= 1 ? `ui.seasonNews.roast.${tone}.${type}` : `ui.seasonNews.roast.${tone}.${type}.${variant}`;
 }
 
-/** 吐槽台詞：{self} 走 SpeakerVoice（性別、性格、年齡）；取不到句子回空字串，呼叫端就不畫對話框 */
+/**
+ * 吐槽台詞：{self} 走 SpeakerVoice（性別、性格、年齡）；取不到句子回空字串，呼叫端就不畫對話框。
+ * 同一語氣×性格有兩句，依季序交替（相鄰兩期不會一字不差）；另一句缺時退回原句。
+ */
 export function seasonNewsRoastLine(
     tone: SeasonNewsTone,
     profile: Readonly<VoiceProfile>,
     translate: (key: string) => string,
+    seasonIndex = 0,
 ): string {
-    const key = seasonNewsRoastKey(tone, profile.type ?? 'Loyal');
-    const template = translate(key);
-    if (!template || template === key) return '';
+    const type = profile.type ?? 'Loyal';
+    const variant = (Math.max(0, seasonIndex) % 2) + 1;
+    const template = textOf(seasonNewsRoastKey(tone, type, variant), translate)
+        || textOf(seasonNewsRoastKey(tone, type, 1), translate);
+    if (!template) return '';
     return fillSlots(template, voiceSlots(profile, translate));
 }

@@ -11,7 +11,7 @@
   "ui.academy.flow.canteen.effect_energy": "Energy +{0}",
   "ui.academy.flow.canteen.effect_mood": "Mood +{0}",
   "ui.academy.help.session.title": "Academy Guide",
-  "ui.academy.help.session.body": "Training raises the matching stat and its bar. Mood changes the gain %; if low, rest first. Friendship: a same-school Mentor at Rainbow bond ({0}) on their specialty course multiplies its gain by {1}. Bond rings: Single ({2}, thin silver), Double ({3}, twin gold), Rainbow ({0}, five colors). Single/Double training bonus: {4}.",
+  "ui.academy.help.session.body": "Training raises the matching stat and its bar. Mood changes the gain %; if low, rest first. Friendship: a same-school Instructor at Rainbow bond ({0}) on their specialty course multiplies its gain by {1}. Bond rings: Single ({2}, thin silver), Double ({3}, twin gold), Rainbow ({0}, five colors). Single/Double training bonus: {4}.",
   "ui.academy.help.session.ring_on": "Active, per settings",
   "ui.academy.help.session.ring_off": "Not open yet; no bonus",
   "ui.academy.session.train_failed": "Training failed: no gain",

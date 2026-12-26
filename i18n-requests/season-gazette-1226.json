@@ -1,0 +1,846 @@
+{
+  "task": "season-gazette-1226",
+  "note": "三國小報 60 則頭條＋60 則吐槽（繁中後備已在 assets/resources/data/season-gazette-pool.json 的 zhTW）。翻譯完成後由翻譯管理員寫入四語系。",
+  "requests": [
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h01",
+      "zhTW": "春風吹開城外柳絲，紙鳶飛得比城頭戰旗還高。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h02",
+      "zhTW": "早春細雨剛歇，東市茶攤的新芽已賣到只剩罐底。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h03",
+      "zhTW": "農夫趁暖開犁，田埂邊一排麻雀跟著翻土搶點心。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h04",
+      "zhTW": "城郊渡口春水漲起，撐船老伯今早多添了兩根長篙。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h05",
+      "zhTW": "學府前廊掛起開蒙新簡，幾位小娃娃正認真對著墨池發愣。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h06",
+      "zhTW": "桃花開滿西巷矮牆，連路過趕路的信使都放慢了馬蹄。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h07",
+      "zhTW": "布莊掛出淡青新布，微風一吹整條街像波浪一樣翻動。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h08",
+      "zhTW": "春燕準時回到舊屋簷下，忙著把去年老巢再補厚一圈。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h09",
+      "zhTW": "河堤巡檢順利收工，鄉親說今年春水溫順得讓人放心。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h10",
+      "zhTW": "市集賣油紙傘的小哥笑開懷，一場春雨抵得上平日三天。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），春季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h11",
+      "zhTW": "午後暑氣逼人，老槐樹下賣涼粉的粗碗瞬間被搶空。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h12",
+      "zhTW": "一陣雷雨快去快回，青石板洗得發亮連影子都映得清。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h13",
+      "zhTW": "巷口荷葉包飯清香飄半街，午市還沒敲鐘就排起長龍。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h14",
+      "zhTW": "江邊彩繪長舟晾在陰涼處，孩子們排隊偷摸龍頭塗漆。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h15",
+      "zhTW": "竹廊底下涼風穿堂，下棋的老先生們一把扇子搖一下午。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h16",
+      "zhTW": "夜市茶棚燈火亮到後半夜，說書醒木一拍滿堂靜得像水。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h17",
+      "zhTW": "草帽攤主提醒今夏日頭毒辣，連黃狗都學會挑屋簷走。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h18",
+      "zhTW": "遠方商隊拉回整車瓜果，挑得慢的鄉親只剩聞香氣份。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h19",
+      "zhTW": "軍營操練改到清晨早涼，校場外的雞鳴比往年更準時。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h20",
+      "zhTW": "河面傍晚浮起一片薄煙，渡口乘涼的百姓都不肯早歸。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），夏季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h21",
+      "zhTW": "穀倉掌櫃看著滿地金黃稻穗，嘴角笑得比秋陽還要亮。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h22",
+      "zhTW": "城內門廊擺滿素雅秋菊，整條長街瞬間多了幾分清氣。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h23",
+      "zhTW": "柑橘堆滿碼頭竹筐，路過馬車連輪子都沾上甜酸果香。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h24",
+      "zhTW": "秋風把學府庭院鋪成金毯，值日學子邊掃邊堆葉子山。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h25",
+      "zhTW": "山民背著乾菌與栗子進城，早市攤位一下熱鬧了三倍。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h26",
+      "zhTW": "茶商圍坐小桌評比新茶湯色，表情專注得像在審軍情。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h27",
+      "zhTW": "中秋前夕餅模叮叮咚咚響個不停，整條街都是酥油香。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h28",
+      "zhTW": "秋高氣爽視野極佳，斥候說連遠方山脊旗影都看得清楚。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h29",
+      "zhTW": "家家屋簷掛起紅彤彤的乾棗串，路人經過總要多仰頭看。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h30",
+      "zhTW": "裁縫鋪提前趕製厚實夾襖，針線忙得連喝茶都得小跑。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），秋季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h31",
+      "zhTW": "清晨薄雪覆上青瓦，街坊紛紛拿木鏟清出門前乾淨小徑。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h32",
+      "zhTW": "北風吹過轉角，熱湯鍋一掀蓋白氣立刻把燈籠罩成霧。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h33",
+      "zhTW": "海邊白霧鎖住石巷，熟人擦肩前兩步才突然認出對方。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h34",
+      "zhTW": "石獅子頭上不知被誰扣了一頂雪帽，看起來憨厚又喜氣。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h35",
+      "zhTW": "烤餅攤的爐壁劈啪作響，剛出爐熱餅讓排隊的人直倒手。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h36",
+      "zhTW": "鄰里互相幫忙糊上新窗紙，屋裡暖意頓時穩穩鎖住。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h37",
+      "zhTW": "冬日航運稍緩，船匠趁乾冷天氣翻修舊板木刨聲清脆。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h38",
+      "zhTW": "臘八粥香順著巷風鑽進每一扇窗，早起人都變得溫柔。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h39",
+      "zhTW": "學府歲末溫書夜燈火通明，沙沙翻書聲伴著窗外安靜雪。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h40",
+      "zhTW": "橘貓謹慎伸爪點了點雪地，立刻縮回去一臉不可置信。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），冬季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h41",
+      "zhTW": "前線捷報隨快馬入城，城門守兵把旗幟又抬高了半尺。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h42",
+      "zhTW": "我軍全師平安返營，沿途鄉親紛紛端出溫水夾道迎候。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h43",
+      "zhTW": "一場漂亮合擊傳遍軍中，連新兵操練都踢得特別整齊。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h44",
+      "zhTW": "守城將士徹夜穩守垛口，城內百姓一覺睡到天色大亮。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h45",
+      "zhTW": "低兵力硬撐逆轉取勝，說書先生已經連夜在寫新段子。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h46",
+      "zhTW": "前鋒識破敵方小聰明，將士收兵時個個臉上藏不住得意。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h47",
+      "zhTW": "借著順風漂亮破陣，軍營鐵匠笑稱這回省了不少補甲。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h48",
+      "zhTW": "戰後清點糧車毫無缺漏，後勤總管終於能安穩喝杯熱茶。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h49",
+      "zhTW": "友軍危急時刻及時趕到救援，兩營弟兄當晚多碰了一碗。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h50",
+      "zhTW": "大勝之後軍營並未鬆懈，主將依舊準時帶領大家巡檢營門。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），戰績季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h51",
+      "zhTW": "東市新擺了標準公秤，買菜的大娘直誇這回公道又放心。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h52",
+      "zhTW": "兩村多年水渠爭端順利化解，田埂上終於響起久違笑聲。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h53",
+      "zhTW": "城西石橋完成修繕，挑擔商販過橋時再也不用小心翼翼。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h54",
+      "zhTW": "鐵匠鋪推出順手新農具，鄰近鄉鎮都派人來打聽訂貨。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h55",
+      "zhTW": "茶館說書場連場客滿，掌櫃趕忙從後院多搬出六條長凳。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h56",
+      "zhTW": "遊學名士開講引來滿堂聽眾，連窗台邊都擠滿愛學青年。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h57",
+      "zhTW": "巷口走失的小羊被熱心巡兵抱回，牧童笑得連眼淚都乾了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h58",
+      "zhTW": "書坊新印出一批平整字帖，學子們排著隊小心挑選墨本。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h59",
+      "zhTW": "酒樓掌堂手腳俐落創下佳績，整條街都誇這家菜色穩當。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.h.gz_h60",
+      "zhTW": "夜裡巡更燈籠排成暖色直線，街坊說如今晚歸特別踏實。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報頭條（補行用），城市事件季。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q01",
+      "zhTW": "風箏飛再高，也別纏到我家晾的戰袍上。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q02",
+      "zhTW": "春天一到，連戰馬都開始對著花瓣發呆。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q03",
+      "zhTW": "我以為春困是藉口，結果今天差點靠著槍桿睡著。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q04",
+      "zhTW": "剛換的新靴還沒踩髒，就被春泥熱烈歡迎了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q05",
+      "zhTW": "學府那群小傢伙寫字用力得像在刻石碑。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q06",
+      "zhTW": "早知道今早有細雨，我就多買兩把油紙傘了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q07",
+      "zhTW": "柳絮飄進茶碗那刻，我決定假裝它是新茶葉。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q08",
+      "zhTW": "燕子補巢比我們修城牆還勤快。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q09",
+      "zhTW": "新布掛滿街，害我差點挑花眼忘了要去買米。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q10",
+      "zhTW": "春風這麼舒服，誰還想在這時候算帳本。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，春季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q11",
+      "zhTW": "涼粉剛排到我面前就賣光，這比打敗仗還心痛。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q12",
+      "zhTW": "盔甲曬得能煎餅，難怪大家最近都愛躲樹蔭。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q13",
+      "zhTW": "這陣雷雨來得比騎兵衝鋒還急。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q14",
+      "zhTW": "荷葉飯太香，害我巡街時肚子跟著響了三回。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q15",
+      "zhTW": "說書先生每次都卡在最關鍵處，真是太壞了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q16",
+      "zhTW": "大黃狗都知道挑涼快的地方趴，比我有智慧。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q17",
+      "zhTW": "清晨操練確實涼快，就是眼皮偶爾不太配合。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q18",
+      "zhTW": "竹廊裡那盤棋下了兩個時辰，居然還在開局。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q19",
+      "zhTW": "瓜果車還沒停穩，我就已經在咽口水了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q20",
+      "zhTW": "今晚河邊的風，舒服得差點忘了回營門禁。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，夏季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q21",
+      "zhTW": "滿倉糧食看著就安心，比聽十句誇獎還管用。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q22",
+      "zhTW": "柑橘香氣太犯規，整個軍帳都像果園了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q23",
+      "zhTW": "看著他們堆落葉堆得像小山，我都想跳下去。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q24",
+      "zhTW": "秋天的月餅模一敲，就知道體重又要長進了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q25",
+      "zhTW": "山菌乾湯鮮得讓人想把鍋底都舔乾淨。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q26",
+      "zhTW": "茶商看湯色的表情，簡直比我排陣還認真。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q27",
+      "zhTW": "紅棗掛在屋簷下，每次經過我都得忍住別摘。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q28",
+      "zhTW": "菊花清雅歸清雅，就是別讓我負責澆水。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q29",
+      "zhTW": "天氣一涼，連平時嫌厚的外袍都突然變得可愛。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q30",
+      "zhTW": "今年收成這麼好，慶功酒應該能多斟半碗吧。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，秋季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q31",
+      "zhTW": "那頂雪帽扣在石獅子頭上，威嚴度直接歸零。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q32",
+      "zhTW": "熱餅太燙，我左右手倒換得像在練雜耍。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q33",
+      "zhTW": "大霧裡差點對著自家馬兒拱手打招呼。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q34",
+      "zhTW": "橘貓摸完雪那個表情，我能笑一整天。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q35",
+      "zhTW": "喝下這碗臘八粥，感覺又可以再扛兩輪巡夜。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q36",
+      "zhTW": "北風這麼透，我決定把被子多折兩層當堡壘。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q37",
+      "zhTW": "早起掃雪運動量夠大，順便免了上午操練。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q38",
+      "zhTW": "糊窗紙時漿糊沾到袖子，結果衣服都變硬挺了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q39",
+      "zhTW": "溫書夜的暖燈太好睡，差點把筆記當枕頭。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q40",
+      "zhTW": "修船匠的木刨聲聽久了，意外很催眠。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，冬季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q41",
+      "zhTW": "贏仗當然開心，不過我更惦記今晚的加菜。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q42",
+      "zhTW": "說書先生把我的招式誇得像神仙，害我有點害羞。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q43",
+      "zhTW": "全師平安回來，比多奪兩面旗子還痛快。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q44",
+      "zhTW": "幸好事前瞄了一眼風向，不然燻的就是自己。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q45",
+      "zhTW": "對手想跟我玩心眼，可惜我們早就有防備。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q46",
+      "zhTW": "守夜守到天亮沒出事，值得自己給自己倒碗茶。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q47",
+      "zhTW": "這一波合擊配合得太順，差點忘了對方在挨打。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q48",
+      "zhTW": "後勤沒出差錯，戰場上的底氣果然不一樣。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q49",
+      "zhTW": "能把危機撐成勝局，全靠大家沒一個先退。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q50",
+      "zhTW": "旗幟升更高了，希望我的功績也能跟著長高。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，戰績季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q51",
+      "zhTW": "換上公秤之後，連我買兩斤棗子都覺得變香了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q52",
+      "zhTW": "兩村握手言和，以後總算不用再去聽他們吵水。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q53",
+      "zhTW": "石橋修穩了，我走過去時步子都特別有風。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q54",
+      "zhTW": "新農具這麼好用，我都想借一把去翻自家花圃。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q55",
+      "zhTW": "為了聽下半段故事，我居然搶到了最後一張矮凳。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q56",
+      "zhTW": "名士講課很有趣，就是我筆記記得像鬼畫符。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q57",
+      "zhTW": "抱回小羊那一刻，牠還差點咬掉我的衣角。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q58",
+      "zhTW": "新字帖印得真好，可惜我的字暫時還配不上它。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q59",
+      "zhTW": "酒樓上菜這麼快，我剛坐下茶還沒涼菜就到了。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    },
+    {
+      "key": "ui.seasonNews.gazette.q.gz_q60",
+      "zhTW": "夜裡燈籠一排排亮起來，連巡街都像在散步。",
+      "screen": "seasonNews",
+      "maxWidth": 40,
+      "note": "季末小報吐槽句，城市事件季；無 {self}，直接顯示。"
+    }
+  ]
+}

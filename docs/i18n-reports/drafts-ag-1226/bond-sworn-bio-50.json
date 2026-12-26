@@ -1,0 +1,445 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "1": {
+   "stageName": {
+    "zhTW": "點頭之交",
+    "zh-CN": "点头之交",
+    "en": "Nodding Acquaintances",
+    "ja": "顔見知り"
+   }
+  },
+  "sw1_01": {
+   "text": {
+    "zhTW": "{a}與{b}在{place}頭一回打了照面。原本各忙各的，卻同時伸手去扶一輛歪了輪子的推車，抬起頭彼此一愣，拱了拱手便記住了對方的名字。",
+    "zh-CN": "{a}与{b}在{place}头一回打了照面。原本各忙各的，却同时伸手去扶一辆歪了轮子的推车，抬起头彼此一愣，拱了拱手便记住了对方的名字。",
+    "en": "{a} and {b} first met at {place}. Busy with their own errands, both reached to steady a lopsided handcart, blinked at each other, bowed, and remembered the name.",
+    "ja": "{a}と{b}が初めて顔を合わせたのは{place}。それぞれ忙しい中、車輪の傾いた手押し車を同時に支え、顔を見合わせてきょとんとし、拱手して互いの名を覚えた。"
+   }
+  },
+  "sw1_02": {
+   "text": {
+    "zhTW": "一場驟雨把街角擠得水洩不通，{a}和{b}剛好並肩躲在同一片屋簷下。兩人誰也沒有多話，只是互相挪了半步讓對方少淋些雨。",
+    "zh-CN": "一场骤雨把街角挤得水泄不通，{a}和{b}刚好并肩躲在同一片屋檐下。两人谁也没有多话，只是互相挪了半步让对方少淋些雨。",
+    "en": "A sudden downpour packed the street corner, leaving {a} and {b} side by side under one eave. Neither said much; each just shifted over to keep the other drier.",
+    "ja": "にわか雨で街角はごった返し、{a}と{b}はたまたま同じ軒下に並んだ。どちらも多くは語らず、相手が濡れぬようにと半歩ずつ譲り合った。"
+   }
+  },
+  "sw1_03": {
+   "text": {
+    "zhTW": "{season}的風有些涼，{a}在{place}拾起一枚掉落的腰牌，追了幾步還給正滿頭大汗的{b}。簡單道謝之後，這份臉熟便算結下了。",
+    "zh-CN": "{season}的风有些凉，{a}在{place}拾起一枚掉落的腰牌，追了几步还给正满头大汗的{b}。简单道谢之后，这份脸熟便算结下了。",
+    "en": "The {season} wind was cool when {a} found a fallen waist tag at {place} and ran it back to a sweating {b}. A quick thank-you, and each had a familiar face.",
+    "ja": "{season}の風が少し冷たい日、{a}は{place}で落ちた腰牌を拾い、汗だくの{b}を追いかけて返した。短い礼を交わし、二人は顔見知りになった。"
+   }
+  },
+  "sw1_04": {
+   "text": {
+    "zhTW": "校場收兵的鼓聲剛落，{a}與{b}恰好同時走到水井邊。一勺涼水你推我讓，最後各飲半勺，相視一笑各自歸營。",
+    "zh-CN": "校场收兵的鼓声刚落，{a}与{b}恰好同时走到水井边。一勺凉水你推我让，最后各饮半勺，相视一笑各自归营。",
+    "en": "As the drill drums fell silent, {a} and {b} reached the well together. Each pressed the ladle on the other, then drank half, smiled and went back to camp.",
+    "ja": "調練終了の太鼓がやむと、{a}と{b}は同時に井戸端へ。一杓の水を譲り合い、結局半分ずつ飲んで、笑い合ってそれぞれの陣へ戻った。"
+   }
+  },
+  "sw1_05": {
+   "text": {
+    "zhTW": "在{place}的人潮裡，{a}差點踩到散落的竹簡，是眼疾手快的{b}側身扶了一把。匆忙中兩人互換姓名，沒有耽擱各自的差事。",
+    "zh-CN": "在{place}的人潮里，{a}差点踩到散落的竹简，是眼疾手快的{b}侧身扶了一把。匆忙中两人互换姓名，没有耽搁各自的差事。",
+    "en": "In the crowds at {place}, {a} nearly stepped on some scattered bamboo slips, but quick-eyed {b} caught an elbow. They traded names and hurried on their errands.",
+    "ja": "{place}の人混みで、散らばった竹簡を踏みそうになった{a}を、目ざとい{b}がさっと支えた。慌ただしく名を交わし、それぞれの用事へと急いだ。"
+   }
+  },
+  "sw1_06": {
+   "text": {
+    "zhTW": "{b}在{place}替路邊攤主搬動沉重的木箱，路過的{a}沒說二話就接過另一頭。箱子穩穩落地，兩人拍了拍手上的灰，彼此多了幾分好感。",
+    "zh-CN": "{b}在{place}替路边摊主搬动沉重的木箱，路过的{a}没说二话就接过另一头。箱子稳稳落地，两人拍了拍手上的灰，彼此多了几分好感。",
+    "en": "{b} was hauling a heavy crate for a stallkeeper at {place} when {a}, passing by, took the other end without a word. Down it went; they dusted off, warmer to each other.",
+    "ja": "{place}で{b}が露店の重い木箱を運んでいると、通りかかった{a}が何も言わず反対側を持った。箱を無事に下ろし、手の埃を払う二人には好感が芽生えていた。"
+   }
+  },
+  "sw1_07": {
+   "text": {
+    "zhTW": "營帳外的火堆劈啪作響，{a}與{b}初次被派到同一班巡夜。繞城走了大半圈，兩人默契地沒有發出多餘的聲響，只覺得對方是個可靠的人。",
+    "zh-CN": "营帐外的火堆噼啪作响，{a}与{b}初次被派到同一班巡夜。绕城走了大半圈，两人默契地没有发出多余的声响，只觉得对方是个可靠的人。",
+    "en": "Campfires crackled as {a} and {b} drew their first night watch together. Halfway round the walls, neither had made a needless sound, and each thought: this one is reliable.",
+    "ja": "陣幕の外で焚き火がはぜる中、{a}と{b}は初めて同じ夜回りになった。城を半周以上、申し合わせたように余計な音は立てず、互いに頼れる相手だと感じた。"
+   }
+  },
+  "sw1_08": {
+   "text": {
+    "zhTW": "茶攤只剩最後一張空桌，{a}與{b}同時邁步上前。彼此客氣地謙讓了一回，乾脆並排坐下，安安靜靜各自喝完一碗粗茶。",
+    "zh-CN": "茶摊只剩最后一张空桌，{a}与{b}同时迈步上前。彼此客气地谦让了一回，干脆并排坐下，安安静静各自喝完一碗粗茶。",
+    "en": "One table was left at the tea stall, and {a} and {b} stepped up at once. After some polite yielding, they sat side by side and quietly drank their plain tea.",
+    "ja": "茶店の空き卓はあと一つ。{a}と{b}は同時に歩み寄り、ひとしきり譲り合った末に並んで座り、静かに一碗の番茶を飲み干した。"
+   }
+  },
+  "sw1_09": {
+   "text": {
+    "zhTW": "馬匹在{place}受了驚，{a}與{b}一左一右同時拉住韁繩。馬兒平靜下來後，兩人才發現對方也是個不慌不忙的角色。",
+    "zh-CN": "马匹在{place}受了惊，{a}与{b}一左一右同时拉住缰绳。马儿平静下来后，两人才发现对方也是个不慌不忙的角色。",
+    "en": "A horse spooked at {place}, and {a} and {b} seized the reins from either side. Once it calmed, each saw that the other was not one to panic.",
+    "ja": "{place}で馬が暴れ出し、{a}と{b}は左右から同時に手綱を取った。馬が落ち着いて初めて、相手も物に動じない人物だと気づいた。"
+   }
+  },
+  "sw1_10": {
+   "text": {
+    "zhTW": "同隊出征的第一個早晨，{a}注意到{b}的綁腿鬆了半截，順手遞去一根多備的布條。{b}點頭接過，這段交情便從這件小事起了頭。",
+    "zh-CN": "同队出征的第一个早晨，{a}注意到{b}的绑腿松了半截，顺手递去一根多备的布条。{b}点头接过，这段交情便从这件小事起了头。",
+    "en": "On their first morning marching in one unit, {a} saw {b}'s leg wrap coming loose and offered a spare strip of cloth. {b} took it with a nod. So it began.",
+    "ja": "同じ隊で出陣した最初の朝、{a}は{b}の脚絆が緩んでいるのに気づき、予備の布紐を差し出した。{b}はうなずいて受け取り、この小事から付き合いが始まった。"
+   }
+  },
+  "2": {
+   "stageName": {
+    "zhTW": "酒友",
+    "zh-CN": "酒友",
+    "en": "Drinking Companions",
+    "ja": "飲み仲間"
+   }
+  },
+  "sw2_01": {
+   "text": {
+    "zhTW": "兩只粗陶酒盞在{place}輕輕一碰，{a}與{b}從白日操練聊到家鄉小菜，不知不覺桌面已擺滿了空碗與花生殼。",
+    "zh-CN": "两只粗陶酒盏在{place}轻轻一碰，{a}与{b}从白日操练聊到家乡小菜，不知不觉桌面已摆满了空碗与花生壳。",
+    "en": "Two clay cups clinked at {place}. {a} and {b} talked from drill to dishes from home until the table was lost under empty bowls and peanut shells.",
+    "ja": "{place}で素焼きの杯がかちりと鳴る。{a}と{b}の話は昼の調練から故郷の惣菜へ。気づけば卓は空の椀と落花生の殻だらけだった。"
+   }
+  },
+  "sw2_02": {
+   "text": {
+    "zhTW": "切磋過後兩人各喘著氣坐在台階上，{a}從懷裡摸出一小壺溫好的米酒。你一口我一口輪著喝，比剛才比試還要暢快。",
+    "zh-CN": "切磋过后两人各喘着气坐在台阶上，{a}从怀里摸出一小壶温好的米酒。你一口我一口轮着喝，比刚才比试还要畅快。",
+    "en": "After sparring, the two sat panting on the steps until {a} drew out a small flask of warm rice wine. Passing it back and forth beat the bout itself.",
+    "ja": "手合わせの後、二人は石段で息を切らしていた。{a}が懐から燗をした米酒の小瓶を出し、代わる代わる飲めば、試合より爽快だった。"
+   }
+  },
+  "sw2_03": {
+   "text": {
+    "zhTW": "{season}的夜晚最宜對飲，{a}與{b}躲進巷尾的小酒肆避風。原本只打算沾一沾唇，結果越談越投機，差點錯過回營的門禁。",
+    "zh-CN": "{season}的夜晚最宜对饮，{a}与{b}躲进巷尾的小酒肆避风。原本只打算沾一沾唇，结果越谈越投机，差点错过回营的门禁。",
+    "en": "{season} nights are made for drinking. {a} and {b} ducked into a back-lane tavern for just a sip, hit it off so well they nearly missed camp curfew.",
+    "ja": "{season}の夜は差し向かいの酒に限る。{a}と{b}は路地裏の小さな酒屋へ。一口だけのつもりが話が弾み、危うく陣の門限に遅れるところだった。"
+   }
+  },
+  "sw2_04": {
+   "text": {
+    "zhTW": "這回比試打了個平手，{b}輸了半招面子卻贏了半壺好酒。兩人拿筷子在桌上畫起陣勢，邊喝邊爭論下回誰會先露破綻。",
+    "zh-CN": "这回比试打了个平手，{b}输了半招面子却赢了半壶好酒。两人拿筷子在桌上画起阵势，边喝边争论下回谁会先露破绽。",
+    "en": "The bout was a draw: {b} lost half a move of face but won half a jug of good wine. With chopsticks they drew formations, arguing who would slip first next time.",
+    "ja": "今回の勝負は引き分け。{b}は半手分の面目を失い、良い酒を半壺せしめた。箸で卓に陣形を描き、次に隙を見せるのはどちらかと飲みながら言い合った。"
+   }
+  },
+  "sw2_05": {
+   "text": {
+    "zhTW": "一碟鹽豆、兩碗濁酒，足以讓{a}與{b}忘記整日的煩惱。{a}講起年輕時迷路的糗事，把素來拘謹的{b}逗得嗆了一口酒。",
+    "zh-CN": "一碟盐豆、两碗浊酒，足以让{a}与{b}忘记整日的烦恼。{a}讲起年轻时迷路的糗事，把素来拘谨的{b}逗得呛了一口酒。",
+    "en": "Salted beans and cloudy wine let {a} and {b} forget the day's cares. {a}'s tale of once getting lost as a youngster made the stiff, proper {b} choke on a sip.",
+    "ja": "塩豆一皿と濁り酒二杯で、{a}と{b}は一日の憂さを忘れた。{a}が若い頃に道に迷った失敗談を始めると、堅物の{b}も酒にむせるほど笑った。"
+   }
+  },
+  "sw2_06": {
+   "text": {
+    "zhTW": "{place}的夜市燈火搖曳，{a}和{b}贏完雙人小遊戲後拎著酒罈邊走邊笑。路人側目回望，只當這兩人早已相識多年。",
+    "zh-CN": "{place}的夜市灯火摇曳，{a}和{b}赢完双人小游戏后拎着酒坛边走边笑。路人侧目回望，只当这两人早已相识多年。",
+    "en": "Under the night-market lamps of {place}, {a} and {b} won a game for two, then strolled off laughing with a wine jar. Passersby took them for friends of many years.",
+    "ja": "灯の揺れる{place}の夜市で、二人組の遊戯に勝った{a}と{b}は、酒甕を提げて笑いながら歩く。振り返る人々は、長年の友と思ったことだろう。"
+   }
+  },
+  "sw2_07": {
+   "text": {
+    "zhTW": "酒過三巡，{b}忽然認真替{a}理了理歪掉的衣襟，又隨手幫對方添滿了酒。沒有太多講究，卻讓人心裡暖烘烘的。",
+    "zh-CN": "酒过三巡，{b}忽然认真替{a}理了理歪掉的衣襟，又随手帮对方添满了酒。没有太多讲究，却让人心里暖烘烘的。",
+    "en": "Three rounds in, {b} gravely straightened {a}'s crooked collar, then topped up the cup. Nothing fancy, yet it warmed the heart.",
+    "ja": "酒が三巡した頃、{b}はふいに真顔で{a}の曲がった襟を直し、ついでに酒を注ぎ足した。気取りはないが、胸がぽかぽかする仕草だった。"
+   }
+  },
+  "sw2_08": {
+   "text": {
+    "zhTW": "為了試出哪家的陳釀更順口，{a}拉著{b}連跑了兩條街的攤子。最後誰也沒分出高下，倒是先把肚皮喝得滾圓。",
+    "zh-CN": "为了试出哪家的陈酿更顺口，{a}拉着{b}连跑了两条街的摊子。最后谁也没分出高下，倒是先把肚皮喝得滚圆。",
+    "en": "To find whose aged wine went down best, {a} dragged {b} to stalls down two whole streets. No winner emerged, only two very round bellies.",
+    "ja": "どの店の古酒が一番うまいか確かめようと、{a}は{b}を連れて二筋分の露店を回った。優劣はつかず、先に腹がまん丸になった。"
+   }
+  },
+  "sw2_09": {
+   "text": {
+    "zhTW": "打完一場痛快的切磋，{a}的虎口還有些發麻，{b}便主動替他斟滿第一杯。這份直來直往的爽氣，讓兩人的話匣子徹底打開。",
+    "zh-CN": "打完一场痛快的切磋，{a}的虎口还有些发麻，{b}便主动替对方斟满第一杯。这份直来直往的爽气，让两人的话匣子彻底打开。",
+    "en": "After a rousing spar left {a}'s hand tingling, {b} offered to fill that cup first. Such frank good cheer set them both talking freely.",
+    "ja": "痛快な手合わせの後、{a}の手がまだ痺れているうちに、{b}は進んで最初の一杯を注いだ。その裏表のない気っ風に、二人の話は止まらなくなった。"
+   }
+  },
+  "sw2_10": {
+   "text": {
+    "zhTW": "店小二收攤時，{a}與{b}仍意猶未盡地倚在門邊。彼此約定等下回發了差遣或得空時，還要再把那壺沒喝完的酒續上。",
+    "zh-CN": "店小二收摊时，{a}与{b}仍意犹未尽地倚在门边。彼此约定等下回发了差遣或得空时，还要再把那壶没喝完的酒续上。",
+    "en": "As the waiter closed up, {a} and {b} still lingered by the door, promising to finish that jug the next time duty or leisure allowed.",
+    "ja": "店じまいの時間になっても、{a}と{b}は名残惜しげに戸口にもたれていた。次の役目の折か暇ができたら、あの飲み残しの続きをしようと約束した。"
+   }
+  },
+  "3": {
+   "stageName": {
+    "zhTW": "知己",
+    "zh-CN": "知己",
+    "en": "Kindred Spirits",
+    "ja": "知己"
+   }
+  },
+  "sw3_01": {
+   "text": {
+    "zhTW": "一盞昏黃的油燈照著案頭兩道影子，{a}把藏了許久的難處攤開來說，{b}沒有急著勸慰，只靜靜聽完便幫著想出了拆解的法子。",
+    "zh-CN": "一盏昏黄的油灯照着案头两道影子，{a}把藏了许久的难处摊开来说，{b}没有急着劝慰，只静静听完便帮着想出了拆解的法子。",
+    "en": "By a dim oil lamp, {a} laid out a long-hidden trouble. {b} did not rush to console, but heard it all out quietly, then helped find a way to untangle it.",
+    "ja": "薄暗い油灯が卓上に二つの影を落とす。{a}が長く抱えた悩みを打ち明けると、{b}は慰めを急がず黙って聞き、解きほぐす策を一緒に考えた。"
+   }
+  },
+  "sw3_02": {
+   "text": {
+    "zhTW": "這樁棘手的差事原本讓{a}焦頭爛額，{b}默默捲起袖子陪著熬了半宿。天亮前事情終於妥當，兩人看著彼此黑眼圈，一句重話也沒多說。",
+    "zh-CN": "这桩棘手的差事原本让{a}焦头烂额，{b}默默卷起袖子陪着熬了半宿。天亮前事情终于妥当，两人看着彼此黑眼圈，一句重话也没多说。",
+    "en": "A thorny task had {a} at wits' end, so {b} silently rolled up both sleeves and stayed half the night. By dawn it was done; they eyed each other's dark circles in peace.",
+    "ja": "厄介な仕事に{a}が頭を抱えていると、{b}は黙って袖をまくり、夜半まで付き合った。夜明け前に片がつき、互いの目の隈を見ても恨み言一つなかった。"
+   }
+  },
+  "sw3_03": {
+   "text": {
+    "zhTW": "戰後清點人馬時，{a}不用回頭就知道{b}已經替自己補穩了側翼。這種不用開口的默契，是在兩場硬仗裡一點一滴磨出來的。",
+    "zh-CN": "战后清点人马时，{a}不用回头就知道{b}已经替自己补稳了侧翼。这种不用开口的默契，是在两场硬仗里一点一滴磨出来的。",
+    "en": "Counting troops after battle, {a} knew without looking that {b} had already secured the flank. Two hard fights had honed that wordless trust bit by bit.",
+    "ja": "戦後の点呼の時、{a}は振り返らずとも{b}が側面を固めてくれたとわかる。言葉のいらぬ呼吸は、二度の激戦で少しずつ磨かれたものだ。"
+   }
+  },
+  "sw3_04": {
+   "text": {
+    "zhTW": "{b}遇上家事紛擾心神不寧，{a}悄然替他頂下了白日的巡防，晚上還提著熱粥上門坐了許久。患難見真情，莫過於此。",
+    "zh-CN": "{b}遇上家事纷扰心神不宁，{a}悄然替对方顶下了白日的巡防，晚上还提着热粥上门坐了许久。患难见真情，莫过于此。",
+    "en": "When family troubles shook {b}, {a} quietly took over the day patrol, then called that night with hot porridge and stayed a long while. That is a true friend.",
+    "ja": "家の揉め事で{b}が落ち着かぬ折、{a}はそっと昼の巡回を引き受け、夜には熱い粥を提げて訪ね、長く寄り添った。まさに苦しい時の真心だ。"
+   }
+  },
+  "sw3_05": {
+   "text": {
+    "zhTW": "眾人都誇讚那場勝仗漂亮，唯有{a}與{b}在夜燈下復盤時，坦率地指出彼此哪一處走得太險。能聽進對方刺耳的實話，才算真正的知己。",
+    "zh-CN": "众人都夸赞那场胜仗漂亮，唯有{a}与{b}在夜灯下复盘时，坦率地指出彼此哪一处走得太险。能听进对方刺耳的实话，才算真正的知己。",
+    "en": "All praised the victory. Only {a} and {b}, reviewing it by lamplight, frankly named each other's reckless moves. To heed hard truths is to be true kindred spirits.",
+    "ja": "誰もが見事な勝ち戦と称える中、{a}と{b}だけは灯の下で振り返り、互いの危うい手を率直に指摘した。耳の痛い本音を聞き入れてこそ、真の知己だ。"
+   }
+  },
+  "sw3_06": {
+   "text": {
+    "zhTW": "{season}多變，人心亦然。{a}因誤會受了委屈，滿堂寂靜之際，只有{b}站出來替他把前因後果理得清清楚楚。",
+    "zh-CN": "{season}多变，人心亦然。{a}因误会受了委屈，满堂寂静之际，只有{b}站出来替对方把前因后果理得清清楚楚。",
+    "en": "Hearts are as fickle as {season} weather. When {a} was wronged by a misunderstanding and the hall fell silent, only {b} stood up and set the facts straight.",
+    "ja": "{season}の空も人の心も移ろいやすい。{a}が誤解から濡れ衣を着せられ、場が静まり返る中、{b}だけが立って事の次第を明らかにした。"
+   }
+  },
+  "sw3_07": {
+   "text": {
+    "zhTW": "兩場同隊勝仗打完，{a}與{b}對彼此的脾氣早已摸得一清二楚。一個皺眉、一個抬眼，就知道對方下一步要往哪裡走。",
+    "zh-CN": "两场同队胜仗打完，{a}与{b}对彼此的脾气早已摸得一清二楚。一个皱眉、一个抬眼，就知道对方下一步要往哪里走。",
+    "en": "Two victories in the same unit taught {a} and {b} each other's ways. A frown or a glance now tells either one where the other will move next.",
+    "ja": "同じ隊で二度の勝ち戦を経て、{a}と{b}は互いの気性を知り尽くした。眉をひそめ、目を上げるだけで、相手の次の一手がわかる。"
+   }
+  },
+  "sw3_08": {
+   "text": {
+    "zhTW": "原本無人看好的方案，{a}硬著頭皮接了下來，{b}二話不說跟著擔起另一半責任。事成之後，兩人只在燈下輕輕碰了一杯清茶。",
+    "zh-CN": "原本无人看好的方案，{a}硬着头皮接了下来，{b}二话不说跟着担起另一半责任。事成之后，两人只在灯下轻轻碰了一杯清茶。",
+    "en": "{a} gamely took on a plan no one believed in, and {b} shouldered the other half without a word. When it succeeded, they simply clinked teacups by lamplight.",
+    "ja": "誰も期待しない案を{a}が腹をくくって引き受けると、{b}は何も言わず残り半分の責を担った。事が成り、二人は灯の下で茶碗を軽く合わせた。"
+   }
+  },
+  "sw3_09": {
+   "text": {
+    "zhTW": "深夜的帳篷裡，{b}替{a}細心補好了磨損的護腕邊線，順帶提醒他最近太容易心急。這樣不講客套的關心，最讓人記在心上。",
+    "zh-CN": "深夜的帐篷里，{b}替{a}细心补好了磨损的护腕边线，顺带提醒对方最近太容易心急。这样不讲客套的关心，最让人记在心上。",
+    "en": "Late at night in the tent, {b} mended the worn edge of {a}'s bracer and gently noted a recent streak of haste. Such plain-spoken care is never forgotten.",
+    "ja": "深夜の天幕で、{b}は{a}の擦り切れた腕当ての縁を丁寧に繕い、近頃は気が急きすぎだと言い添えた。遠慮のない気遣いほど、心に残るものだ。"
+   }
+  },
+  "sw3_10": {
+   "text": {
+    "zhTW": "外頭風聲鶴唳，{a}與{b}卻在{place}的小窗邊難得平靜。他們發現彼此不必刻意討好，哪怕沉默坐著也十分自在。",
+    "zh-CN": "外头风声鹤唳，{a}与{b}却在{place}的小窗边难得平静。他们发现彼此不必刻意讨好，哪怕沉默坐着也十分自在。",
+    "en": "Outside, every rustle raised alarm, yet by a little window at {place}, {a} and {b} found rare calm. No need to please each other; even silence felt easy.",
+    "ja": "外は風の音にも怯える緊張の中、{place}の小窓のそばで{a}と{b}は珍しく穏やかだった。無理に機嫌を取らずとも、黙って座るだけで心地よい。"
+   }
+  },
+  "4": {
+   "stageName": {
+    "zhTW": "生死之交",
+    "zh-CN": "生死之交",
+    "en": "Bonds of Life and Death",
+    "ja": "生死の交わり"
+   }
+  },
+  "sw4_01": {
+   "text": {
+    "zhTW": "{battle}的煙塵遮蔽了半邊天空，{a}的防線已搖搖欲墜，{b}硬是從側翼撕開一道口子衝入陣中，把對方連人帶馬護回了安全地帶。",
+    "zh-CN": "{battle}的烟尘遮蔽了半边天空，{a}的防线已摇摇欲坠，{b}硬是从侧翼撕开一道口子冲入阵中，把对方连人带马护回了安全地带。",
+    "en": "Dust from {battle} blotted out half the sky as {a}'s line buckled. {b} tore in through the flank and escorted horse and rider alike back to safety.",
+    "ja": "{battle}の土煙が空の半ばを覆い、{a}の守りは崩れかけていた。{b}は側面をこじ開けて敵陣に突入し、相手を馬ごと安全な場所まで守り抜いた。"
+   }
+  },
+  "sw4_02": {
+   "text": {
+    "zhTW": "一面裂開的木盾擋在了最前頭。危急關頭{b}沒有半步退縮，替{a}扛下了撲面而來的銳勢，收兵後盾牌碎成了兩半，兩人卻都活著站著。",
+    "zh-CN": "一面裂开的木盾挡在了最前头。危急关头{b}没有半步退缩，替{a}扛下了扑面而来的锐势，收兵后盾牌碎成了两半，两人却都活着站着。",
+    "en": "A cracked wooden shield held the front. {b} gave not an inch, taking the brunt meant for {a}. Afterward the shield fell in two, but both still stood, alive.",
+    "ja": "ひび割れた木の盾が最前に立った。{b}は半歩も退かず、{a}に迫る猛攻を受け止めた。戦が終わると盾は真っ二つ、それでも二人は生きて立っていた。"
+   }
+  },
+  "sw4_03": {
+   "text": {
+    "zhTW": "{battle}陷入膠著之際，{a}見{b}被重重圍住，不顧自身疲憊反身殺回。背靠著背突圍出來的那一刻，兩人的呼吸早已合在同一個節奏上。",
+    "zh-CN": "{battle}陷入胶着之际，{a}见{b}被重重围住，不顾自身疲惫反身杀回。背靠着背突围出来的那一刻，两人的呼吸早已合在同一个节奏上。",
+    "en": "As {battle} ground to a deadlock, {a} saw {b} hemmed in and, weary as could be, charged back. Breaking out back to back, they breathed as one.",
+    "ja": "{battle}が膠着する中、幾重にも囲まれた{b}を見た{a}は、疲れも顧みず引き返して斬り込んだ。背中合わせで突破した時、二人の呼吸は一つになっていた。"
+   }
+  },
+  "sw4_04": {
+   "text": {
+    "zhTW": "矢石如雨落下，{a}與{b}在亂軍中靠著彼此的呼應穩住陣腳。等夕陽照亮戰場時，他們互相攙扶著清點傷口，慶幸還能一起回去。",
+    "zh-CN": "矢石如雨落下，{a}与{b}在乱军中靠着彼此的呼应稳住阵脚。等夕阳照亮战场时，他们互相搀扶着清点伤口，庆幸还能一起回去。",
+    "en": "Arrows and stones rained down, yet by answering each other {a} and {b} held firm in the chaos. At sunset they propped each other up, glad to go home together.",
+    "ja": "矢と石が雨と降る乱戦で、{a}と{b}は呼応し合って踏みとどまった。夕日が戦場を照らす頃、支え合って傷を数え、揃って帰れることを喜んだ。"
+   }
+  },
+  "sw4_05": {
+   "text": {
+    "zhTW": "沒有多餘的算計，{b}在最險峻的那一刻選擇相信{a}的判斷，帶著人馬全速合攻。兩股力量撞破敵陣，硬是把敗局扭轉過來。",
+    "zh-CN": "没有多余的算计，{b}在最险峻的那一刻选择相信{a}的判断，带着人马全速合攻。两股力量撞破敌阵，硬是把败局扭转过来。",
+    "en": "At the direst moment, with no second-guessing, {b} trusted {a}'s call and drove in at full speed. Their joint blow broke the enemy and turned defeat around.",
+    "ja": "打算など一切なく、{b}は最も危うい瞬間に{a}の判断を信じ、全速で兵を率いて呼応した。二つの力は敵陣を突き破り、敗勢を覆した。"
+   }
+  },
+  "sw4_06": {
+   "text": {
+    "zhTW": "並肩走過數場硬仗之後，{a}與{b}身上都添了幾道舊疤。回望每一次化險為夷，身側總有那個絕不會率先丟下自己的身影。",
+    "zh-CN": "并肩走过数场硬仗之后，{a}与{b}身上都添了几道旧疤。回望每一次化险为夷，身侧总有那个绝不会率先丢下自己的身影。",
+    "en": "After many hard battles side by side, {a} and {b} both bear old scars. Behind every narrow escape was someone who would never be first to leave the other.",
+    "ja": "幾多の激戦を並んで越え、{a}と{b}の体には古傷が増えた。窮地を脱した時を振り返れば、決して先に自分を見捨てぬ影がいつも傍らにあった。"
+   }
+  },
+  "sw4_07": {
+   "text": {
+    "zhTW": "撤退的號角吹響時，{a}發現{b}的戰馬受驚失控，當即策馬折返將人拉上鞍側。塵土飛揚裡，這條命算是交給彼此保管了。",
+    "zh-CN": "撤退的号角吹响时，{a}发现{b}的战马受惊失控，当即策马折返将人拉上鞍侧。尘土飞扬里，这条命算是交给彼此保管了。",
+    "en": "As the retreat sounded, {a} saw {b}'s horse bolt out of control, wheeled back and hauled the rider up to the saddle. Each life was now in the other's keeping.",
+    "ja": "退却の角笛が鳴る中、{b}の軍馬が怯えて暴れるのを見た{a}は、すぐ馬を返して鞍の脇へ引き上げた。舞う土埃の中、互いに命を預け合う仲となった。"
+   }
+  },
+  "sw4_08": {
+   "text": {
+    "zhTW": "{battle}終究落幕，兩人各自卸下染塵的甲冑。{a}看著{b}肩上纏著的新布條，暗自下定決心，今後再難的關口也要一起扛。",
+    "zh-CN": "{battle}终究落幕，两人各自卸下染尘的甲胄。{a}看着{b}肩上缠着的新布条，暗自下定决心，今后再难的关口也要一起扛。",
+    "en": "{battle} ended at last, and both shed their dusty armor. Seeing the fresh bandage on {b}'s shoulder, {a} vowed to face every future ordeal together.",
+    "ja": "{battle}もついに終わり、二人は土埃にまみれた甲冑を脱いだ。{b}の肩に巻かれた真新しい布を見て、{a}はどんな難関も共に背負おうと心に決めた。"
+   }
+  },
+  "sw4_09": {
+   "text": {
+    "zhTW": "連番出征皆全數生還，這份穩當並不是運氣。{a}和{b}在無數次互相補位之間，早把後背交給了對方，比自己的眼睛還要放心。",
+    "zh-CN": "连番出征皆全数生还，这份稳当并不是运气。{a}和{b}在无数次互相补位之间，早把后背交给了对方，比自己的眼睛还要放心。",
+    "en": "Coming home whole from campaign after campaign is no luck. Covering each other countless times, {a} and {b} trust the other at their back more than their own eyes.",
+    "ja": "出陣のたびに全員生還できたのは運ではない。幾度となく互いの穴を埋めるうち、{a}と{b}は自分の目よりも安心して背中を預けるようになった。"
+   }
+  },
+  "sw4_10": {
+   "text": {
+    "zhTW": "軍帳裡藥味濃烈，{a}守著包紮好的{b}熬了一夜。天邊泛白時，兩人望著彼此狼狽卻精神的模樣，從此便是能共患難的過命交情。",
+    "zh-CN": "军帐里药味浓烈，{a}守着包扎好的{b}熬了一夜。天边泛白时，两人望着彼此狼狈却精神的模样，从此便是能共患难的过命交情。",
+    "en": "In the herb-scented tent, {a} sat up all night by a bandaged {b}. At first light they took in each other, ragged but bright-eyed: friends for life and death.",
+    "ja": "薬の匂いが濃い天幕で、{a}は手当てを終えた{b}を夜通し見守った。空が白む頃、ぼろぼろでも元気な互いの姿を見て、二人は生死を共にする仲となった。"
+   }
+  },
+  "5": {
+   "stageName": {
+    "zhTW": "結義",
+    "zh-CN": "结义",
+    "en": "Sworn Kinship",
+    "ja": "義の契り"
+   }
+  },
+  "sw5_01": {
+   "text": {
+    "zhTW": "一炷清香緩緩升起，{a}與{b}在{place}並肩而立。沒有喧鬧的排場，兩人把酒傾地再一飲而盡，從此以手足相稱，風雨同舟。",
+    "zh-CN": "一炷清香缓缓升起，{a}与{b}在{place}并肩而立。没有喧闹的排场，两人把酒倾地再一饮而尽，从此以手足相称，风雨同舟。",
+    "en": "Incense rose as {a} and {b} stood side by side at {place}. Without fanfare they poured wine to the earth, drained their cups, and became family through any storm.",
+    "ja": "一筋の香がゆるやかに立ちのぼり、{a}と{b}は{place}に並び立つ。派手な儀式はなく、酒を地に注いで飲み干し、以後は肉親同然に苦楽を共にする。"
+   }
+  },
+  "sw5_02": {
+   "text": {
+    "zhTW": "{season}的微風拂過結義堂的門廊，{a}與{b}捧起斟滿的酒碗。回想初次見面至今的種種，這份情義早已不需要華麗的誓詞來修飾。",
+    "zh-CN": "{season}的微风拂过结义堂的门廊，{a}与{b}捧起斟满的酒碗。回想初次见面至今的种种，这份情义早已不需要华丽的誓词来修饰。",
+    "en": "A {season} breeze crossed the porch of the Oath Hall as {a} and {b} raised brimming bowls. After all since that first meeting, the bond needed no flowery vows.",
+    "ja": "{season}のそよ風が結義堂の回廊を抜け、{a}と{b}は満ちた酒碗を捧げ持つ。出会いから今日までを思えば、この情義に華やかな誓いの言葉はもう要らない。"
+   }
+  },
+  "sw5_03": {
+   "text": {
+    "zhTW": "名酒入喉，烈中帶甘。{a}與{b}在長案前鄭重叩首，將彼此的姓名刻進了同一冊金蘭譜，往後榮辱與共，絕不輕易相負。",
+    "zh-CN": "名酒入喉，烈中带甘。{a}与{b}在长案前郑重叩首，将彼此的姓名刻进了同一册金兰谱，往后荣辱与共，绝不轻易相负。",
+    "en": "Fine wine, fierce yet sweet. {a} and {b} bowed low before the long table and entered both names in one register, to share honor and shame and never lightly fail.",
+    "ja": "名酒は強くも甘い。{a}と{b}は長机の前で恭しく額ずき、互いの名を一冊の金蘭の譜に刻んだ。以後は栄辱を共にし、決して背かぬと。"
+   }
+  },
+  "sw5_04": {
+   "text": {
+    "zhTW": "案上的香燭靜靜燃燒，{place}裡外都安靜下來。{a}和{b}依次飲下結義酒，把前半生的孤軍奮戰，從這一日改寫成彼此的倚靠。",
+    "zh-CN": "案上的香烛静静燃烧，{place}里外都安静下来。{a}和{b}依次饮下结义酒，把前半生的孤军奋战，从这一日改写成彼此的倚靠。",
+    "en": "Candles burned quietly and {place} grew still. {a} and {b} drank the oath wine in turn, and from that day, lonely struggles became someone to lean on.",
+    "ja": "卓の香と蝋燭が静かに燃え、{place}は内も外も静まった。{a}と{b}は順に誓いの酒を飲み、孤軍奮闘の半生は、この日から互いを支えとする日々に変わった。"
+   }
+  },
+  "sw5_05": {
+   "text": {
+    "zhTW": "原本只是茫茫亂世裡兩名過客，歷經患難與信任後，{a}與{b}終於在{season}立下盟約。無論前路去往何處，總有一盞燈替對方留著。",
+    "zh-CN": "原本只是茫茫乱世里两名过客，历经患难与信任后，{a}与{b}终于在{season}立下盟约。无论前路去往何处，总有一盏灯替对方留着。",
+    "en": "Once two strangers adrift in chaos, {a} and {b}, tried by hardship and trust, swore their pact in {season}. Wherever roads lead, one keeps a lamp lit for the other.",
+    "ja": "果てなき乱世の行きずりにすぎなかった{a}と{b}は、苦難と信頼を経て、{season}についに盟約を結んだ。行く手がどこであれ、相手のための灯は消さない。"
+   }
+  },
+  "sw5_06": {
+   "text": {
+    "zhTW": "紅紙金字的金蘭譜攤開在桌面上，{a}與{b}各自落筆為憑。筆尖收勢的那一刻，堂外正好有飛鳥掠過晴空，彷彿也在見證這樁美事。",
+    "zh-CN": "红纸金字的金兰谱摊开在桌面上，{a}与{b}各自落笔为凭。笔尖收势的那一刻，堂外正好有飞鸟掠过晴空，仿佛也在见证这桩美事。",
+    "en": "The red, gold-lettered register lay open as {a} and {b} each signed. As the last stroke ended, a bird swept across the clear sky, as if to bear witness.",
+    "ja": "紅紙に金字の金蘭の譜が卓に広げられ、{a}と{b}はそれぞれ筆を執った。筆を収めた瞬間、晴れ空を鳥がよぎり、この慶事を見届けるかのようだった。"
+   }
+  },
+  "sw5_07": {
+   "text": {
+    "zhTW": "這碗酒敬過往的並肩，也敬往後的長路。{a}與{b}在{place}交換了信物，自此不問出身高低，只論一場到底的手足情分。",
+    "zh-CN": "这碗酒敬过往的并肩，也敬往后的长路。{a}与{b}在{place}交换了信物，自此不问出身高低，只论一场到底的手足情分。",
+    "en": "To the road shared and the long road ahead. {a} and {b} traded tokens at {place}; rank of birth no longer mattered, only a kinship kept to the end.",
+    "ja": "この一杯は、共に歩んだ日々とこれからの長い道に。{a}と{b}は{place}で証の品を交わした。以後は生まれの貴賤を問わず、最後まで肉親の情を貫くのみ。"
+   }
+  },
+  "sw5_08": {
+   "text": {
+    "zhTW": "香煙繚繞間，兩人不再像昔日那般拘泥禮數，反而在敬完誓酒後忍不住相視大笑。這份既莊重又自在的默契，正是他們一路走來的證明。",
+    "zh-CN": "香烟缭绕间，两人不再像昔日那般拘泥礼数，反而在敬完誓酒后忍不住相视大笑。这份既庄重又自在的默契，正是他们一路走来的证明。",
+    "en": "Amid curling incense the old formality fell away, and after the oath toast the two burst out laughing. That ease within solemnity proves how far they have come.",
+    "ja": "香煙の漂う中、二人は以前ほど礼儀にこだわらず、誓いの酒を捧げた後、思わず顔を見合わせて大笑いした。厳かで自然体なこの呼吸こそ、歩んできた道の証だ。"
+   }
+  },
+  "sw5_09": {
+   "text": {
+    "zhTW": "{a}與{b}將傳世佳釀分注入碗，酒香很快瀰漫了整間堂屋。兩人齊齊舉碗，許下的不只是當下的忠義，更是餘生彼此守望的承諾。",
+    "zh-CN": "{a}与{b}将传世佳酿分注入碗，酒香很快弥漫了整间堂屋。两人齐齐举碗，许下的不只是当下的忠义，更是余生彼此守望的承诺。",
+    "en": "{a} and {b} poured an heirloom vintage, and its scent filled the hall. Raising their bowls as one, they pledged not just loyalty now but a lifetime of watching over each other.",
+    "ja": "{a}と{b}が秘蔵の銘酒を碗に注ぐと、香りはたちまち堂内に満ちた。揃って碗を掲げ、今の忠義だけでなく、生涯互いを見守ることを誓った。"
+   }
+  },
+  "sw5_10": {
+   "text": {
+    "zhTW": "禮成之時，陽光斜斜落在酒碗的邊緣。{a}與{b}並肩走出結義堂，步伐比先前更加穩健，因為知道往後再大的風浪都不是獨自面對。",
+    "zh-CN": "礼成之时，阳光斜斜落在酒碗的边缘。{a}与{b}并肩走出结义堂，步伐比先前更加稳健，因为知道往后再大的风浪都不是独自面对。",
+    "en": "As the rite closed, slanting sunlight caught the rim of the bowls. {a} and {b} left the Oath Hall with surer steps, knowing no storm would be faced alone again.",
+    "ja": "儀式が終わる頃、斜めの陽が酒碗の縁を照らした。{a}と{b}は肩を並べて結義堂を出る。どんな大波ももう独りではないと知り、足取りは一段と確かだった。"
+   }
+  }
+ }
+}

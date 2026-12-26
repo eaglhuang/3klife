@@ -9,7 +9,7 @@ export type DefenseGuideLookup = (key: string, ...args: string[]) => string;
 /** 守城引導的 zh-TW 預設；與 resources/i18n/zh-TW.json 同步（測試會比對） */
 export const DEFENSE_GUIDE_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     'ui.battle.defense.entry': '這是守城戰！先部署部隊再開戰，撐滿 {0} 回合即勝',
-    'ui.battle.defense.banner_deploy': '守城備戰：從左側兵種卡拖到我方底線的格子部署部隊；部署後按「結束回合」開戰',
+    'ui.battle.defense.banner_deploy': '把兵卡拖上綠格，放好就開打！',
     'ui.battle.defense.banner_ready': '部隊已就位：按「結束回合」開戰，守住城寨',
     'ui.battle.defense.blocked_end_turn': '尚未部署部隊，不能開戰！先把兵種卡拖到我方底線格子',
     'ui.battle.defense.guard_granted': '保底券：只能用在{0}卡（不扣糧草），拖到底線格子就能部署',

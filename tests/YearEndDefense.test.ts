@@ -144,6 +144,16 @@ export function createYearEndDefenseSuite(): TestSuite {
         assert.isTrue(bridge.includes('setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player)'));
     });
 
+    suite.test('年終守城先停在編制頁：確認才開打、開打前關自動代打、取消會清掉', () => {
+        const lobby = readLobbySceneSources();
+        const start = lobby.slice(lobby.indexOf('private async _startYearEndDefense()'), lobby.indexOf('private async _launchYearEndDefense('));
+        assert.isTrue(start.includes('await this._openFirstBattleLoadout();'));
+        assert.isFalse(start.includes('switchScene('), '準備頁之前不能直接切戰場');
+        const launch = lobby.slice(lobby.indexOf('private async _launchYearEndDefense('), lobby.indexOf('private async _resumeYearEndRolloverEarly('));
+        assert.isTrue(launch.includes('saveBattleControlPrefs({ autoPlay: false })'));
+        assert.isTrue(lobby.includes('onSortieCancelled: () => { scene._yearEndPrep = null; }'));
+    });
+
     suite.test('守城回大廳換年不等全部背景面板：換年用面板 id 都在掛載清單、且先補建再換年（PROG-2-10163）', () => {
         const lobby = readLobbySceneSources();
         for (const id of YEAR_END_RESUME_MOUNT_IDS) {

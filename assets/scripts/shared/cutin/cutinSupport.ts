@@ -222,6 +222,22 @@ export const CUTIN_LOAD_TIMEOUT_MS = 3000;
  */
 export const CUTIN_HARD_TIMEOUT_MS = 12000;
 
+/**
+ * 暫代特寫的奧義名大字：依字框寬度決定字級，外框不會被切；字框很窄（直拿）時拆成兩行。
+ * boxW／maxSize 與回傳的 size 都是設計單位。
+ */
+export function fitCutinTitle(text: string, boxW: number, maxSize: number, tall: boolean): { text: string; size: number; lines: number } {
+  const chars = Array.from(text.replace(/\s+/g, ''));
+  const plain = chars.length > 0 && chars.every((c) => c.charCodeAt(0) > 0x2e7f);
+  // 不是全形字（英文名）：不拆行，照半形寬估
+  const units = plain ? chars.length : Math.max(1, Math.ceil(text.length * 0.6));
+  const lines = tall && plain && chars.length >= 4 ? 2 : 1;
+  const perLine = Math.ceil(units / lines);
+  const size = Math.max(12, Math.min(maxSize, Math.floor(boxW / (perLine + 0.5))));
+  if (lines === 1) return { text, size, lines };
+  return { text: `${chars.slice(0, perLine).join('')}\n${chars.slice(perLine).join('')}`, size, lines };
+}
+
 /** 組出暫代圖的 cut-in 設定：單格、約 1.7 秒（完整版），重播縮成 0.8 秒；格式與專屬設定完全相同 */
 export function buildPlaceholderCutinConfig(generalId: string, generalName: string, skillName = battleSkillSourceLabel(SkillSourceType.Ultimate)): CutinConfig {
   return {

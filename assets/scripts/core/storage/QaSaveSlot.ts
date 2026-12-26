@@ -53,11 +53,16 @@ export class PrefixedStorageAdapter extends DataStorageAdapter {
         if (this._fresh) return;
         this._fresh = true;
         await this._inner.delete(qaSaveKey(MAIN_SAVE_KEY, this._prefix));
+        // 主檔不見時會讀備份，備份也要清掉才是新手局
+        await this._inner.delete(qaSaveKey(`${MAIN_SAVE_KEY}.bak`, this._prefix));
     }
 
     get<T>(key: string): Promise<T | null> { return this._inner.get<T>(qaSaveKey(key, this._prefix)); }
     set<T>(key: string, value: T): Promise<void> { return this._inner.set(qaSaveKey(key, this._prefix), value); }
     delete(key: string): Promise<void> { return this._inner.delete(qaSaveKey(key, this._prefix)); }
+    override setIfMatches(guardKey: string, matches: (current: unknown) => boolean, entries: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+        return this._inner.setIfMatches(qaSaveKey(guardKey, this._prefix), matches, entries.map(([key, value]) => [qaSaveKey(key, this._prefix), value] as const));
+    }
     async clear(): Promise<void> { /* 隔離槽不清整個後端，避免連正式存檔一起清掉 */ }
     query<T>(storeName: string, filters: StorageQueryFilter[], limit?: number, offset?: number): Promise<T[]> {
         return this._inner.query<T>(storeName, filters, limit, offset);

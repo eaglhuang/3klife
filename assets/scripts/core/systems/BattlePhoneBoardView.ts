@@ -96,6 +96,38 @@ export function phonePanToShow(g: PhoneBoardGeometry, pan: number, nx: number, m
     return Math.abs(next - pan) < 1 ? null : next;
 }
 
+export interface ClashUnit { lane: number; depth: number; own: boolean }
+
+/**
+ * 交戰處：同一路上離得最近的一對敵我（同距離取較靠我方的）；沒有同路的就取最前面的敵軍與我軍。
+ * 場上沒有敵軍時回 null（不用帶鏡頭）。depth 0 是我方底線。
+ */
+export function findClashCells(units: ReadonlyArray<ClashUnit>): ClashUnit[] | null {
+    let best: { gap: number; cells: ClashUnit[] } | null = null;
+    let foeFront: ClashUnit | null = null;
+    let ownFront: ClashUnit | null = null;
+    for (const u of units) {
+        if (u.own) { if (!ownFront || u.depth > ownFront.depth) ownFront = u; continue; }
+        if (!foeFront || u.depth < foeFront.depth) foeFront = u;
+        for (const o of units) {
+            if (!o.own || o.lane !== u.lane) continue;
+            const gap = Math.abs(u.depth - o.depth);
+            if (!best || gap < best.gap || (gap === best.gap && o.depth < best.cells[0].depth)) best = { gap, cells: [o, u] };
+        }
+    }
+    if (best) return best.cells;
+    return foeFront ? (ownFront ? [ownFront, foeFront] : [foeFront]) : null;
+}
+
+/** 讓這幾個位置（nx）都看得到的 pan；都已在畫面內回 null。放不下時以最後一個（敵軍）為準 */
+export function phonePanToShowAll(g: PhoneBoardGeometry, pan: number, nxs: ReadonlyArray<number>, margin = 40): number | null {
+    if (nxs.length === 0 || nxs.every((nx) => phonePanToShow(g, pan, nx, margin) === null)) return null;
+    const left = Math.min(...nxs.slice());
+    const right = Math.max(...nxs.slice());
+    if ((right - left) * g.imageW > g.screenW - margin * 2) return phonePanToShow(g, pan, nxs[nxs.length - 1], margin);
+    return phonePanToShow(g, pan, (left + right) / 2, g.screenW / 2 - 0.5);
+}
+
 /**
  * 拖兵卡到戰場左右邊緣的捲動速度（px／秒，正值＝畫面往右移、看左邊）。
  * 不在戰場範圍或不在邊緣回 0；越靠邊越快。
@@ -126,16 +158,16 @@ export class PhoneCameraFollow {
     private saved: number | null = null;
     private acting = false;
 
-    /** 每幀回報目前是不是行動中、哪一方的段落；回傳要拉回的位置（沒有就 null） */
-    public phase(acting: boolean, segmentChanged: boolean): number | null {
+    /** 每幀回報目前是不是行動中、哪一方的段落；行動剛結束且玩家沒自己拖過才回傳，back 是移鏡頭前的位置（沒移過就 null） */
+    public phase(acting: boolean, segmentChanged: boolean): { back: number | null } | null {
         if (acting !== this.acting || segmentChanged) this.lanes.clear();
         const ended = this.acting && !acting;
         this.acting = acting;
         if (!ended) return null;
-        const back = this.touched ? null : this.saved;
+        const result = this.touched ? null : { back: this.saved };
         this.saved = null;
         this.touched = false;
-        return back;
+        return result;
     }
 
     public userMoved(): void {

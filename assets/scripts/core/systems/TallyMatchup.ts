@@ -61,7 +61,8 @@ function score(card: TallyMatchCard, field: TallyMatchField): Scored {
         gains.set(foe, (gains.get(foe) ?? 0) + edge * share);
     }
     for (const [foe, gain] of gains) {
-        if (gain > 0) add(gain, 'sortie.match.counter', '剋敵方{0}', { troop: foe });
+        if (gain > 0 && own === TroopType.Pikeman && foe === TroopType.Cavalry) add(gain, 'sortie.match.intercept', '槍兵能攔住騎兵');
+        else if (gain > 0) add(gain, 'sortie.match.counter', '剋敵方{0}', { troop: foe });
         else add(gain, 'sortie.match.countered', '被敵方{0}剋', { troop: foe });
     }
     if (own === TroopType.Archer && field.weather) {

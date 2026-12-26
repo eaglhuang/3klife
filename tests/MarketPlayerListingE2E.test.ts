@@ -14,6 +14,11 @@ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLoc
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
 import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { marketSeasonUnitCap, parseNpcMarketBuyParams, planNpcMarketPurchases, playerUnitsLeft, splitPlayerLots } from '../assets/scripts/core/economy/NpcMarketBuyer';
+import { runMarketTradeSlot } from '../assets/scripts/core/economy/MarketTradeTick';
+import { parseTradeDecisionParams } from '../assets/scripts/core/economy/GeneralTradeDecision';
+import rawNpcBuy from '../assets/resources/data/npc-market-buyer.provisional.json';
+import rawTrade from '../assets/resources/data/general-trade-decision.provisional.json';
 import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 
 const GOOD_ID = 'good_smithing';
@@ -61,6 +66,49 @@ const OTHER: MarketListing = { id: 'npc:1', sellerId: 'gen_x', itemId: ITEM_ID, 
 
 export function createMarketPlayerListingE2ESuite(): TestSuite {
     const suite = new TestSuite('MarketPlayerListingE2E (玩家上架／買進真實背包 PROG-2-12510)');
+
+    suite.test('寄售每季上限：武將與 NPC 合計不超過市集需求件數（9），下一季重算', async () => {
+        const params = parseNpcMarketBuyParams(rawNpcBuy);
+        const cap = marketSeasonUnitCap(params);
+        assert.equals(9, cap);
+        const lot = (i: number, settledAt: number | null = null): MarketListing => ({ id: `player:0:${i}`, sellerId: PLAYER_SELLER_ID, itemId: ITEM_ID, count: 1, unitPriceGold: 30, buyerId: settledAt === null ? null : 'gen_x', createdSeason: 0, settledAt });
+        const listings = Array.from({ length: 20 }, (_, i) => lot(i, i < 7 ? 0 : null));
+        assert.equals(2, playerUnitsLeft(listings, 0, params));
+        assert.equals(cap, playerUnitsLeft(listings, 1, params));
+        const npcPlan = planNpcMarketPurchases(listings, params, { citizenCount: params.defaultCitizenCount, priceFactor: 1, playerUnitsLeft: 2 });
+        assert.equals(2, npcPlan.units);
+        const generals = ['a', 'b', 'c', 'd'].map((generalId) => ({ generalId, personality: 'Brave' as const, personalGold: 1000, products: [] }));
+        const out = runMarketTradeSlot({
+            season: 0, timestamp: 1, economy: { treasury: { gold: 0, grain: 999 }, personalGold: { a: 1000, b: 1000, c: 1000, d: 1000 } },
+            listings, records: [], generals, city: { cityId: 'home', specialties: [], priceOffset: {} }, goods: [], treasuryGrain: 999,
+            params: parseTradeDecisionParams(rawTrade), treasuryShare: 0.8, playerUnitsLeft: 2, rng: () => 0,
+        });
+        assert.equals(2, out.report.bought);
+    });
+
+    suite.test('超過每季上限的舊掛單拆筆後跨季全部賣完（含超出 NPC 預算的單）', async () => {
+        const params = parseNpcMarketBuyParams(rawNpcBuy);
+        const old = (id: string, count: number, unitPriceGold: number): MarketListing => ({ id, sellerId: PLAYER_SELLER_ID, itemId: ITEM_ID, count, unitPriceGold, buyerId: null, createdSeason: 0, settledAt: null });
+        let board = [old('player:0:1', 25, 30), old('player:0:2', 9, 40), OTHER];
+        for (let season = 1; season <= 10; season++) {
+            board = splitPlayerLots(board, params);
+            const plan = planNpcMarketPurchases(board, params, { citizenCount: params.defaultCitizenCount, priceFactor: 1, playerUnitsLeft: playerUnitsLeft(board, season, params) });
+            assert.isTrue(plan.purchases.filter((p) => p.sellerId === PLAYER_SELLER_ID).reduce((n, p) => n + p.count, 0) <= 9);
+            const bought = new Set(plan.purchases.map((p) => p.listingId));
+            board = board.map((l) => (bought.has(l.id) ? { ...l, buyerId: params.buyerId, settledAt: season } : l));
+        }
+        const mine = board.filter((l) => l.sellerId === PLAYER_SELLER_ID);
+        assert.equals(34, mine.reduce((n, l) => n + l.count, 0));
+        assert.equals(0, mine.filter((l) => l.settledAt === null).length);
+        assert.equals(mine.length, new Set(mine.map((l) => l.id)).size);
+    });
+
+    suite.test('playerSeasonSellLeft：本季還能賣的件數扣掉本季已成交的玩家掛單', async () => {
+        const rig = makeRig();
+        assert.equals(9, rig.session.playerSeasonSellLeft);
+        inject(rig.session, null, [{ ...OTHER, id: 'player:0:1', sellerId: PLAYER_SELLER_ID, count: 4, buyerId: 'gen_x', settledAt: 0 }]);
+        assert.equals(5, rig.session.playerSeasonSellLeft);
+    });
 
     suite.test('playerStockedGoods：無庫存不列、有庫存才列', async () => {
         const rig = makeRig();

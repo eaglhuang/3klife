@@ -17,10 +17,16 @@ const BANNER_NODE = 'SkillNameBanner';
 const OVERLAY_LAYER = 'skillBanner';
 const BANNER_WIDTH = 560; // PROG-2-10459：中央短橫幅（原 760 為貼頂全寬）
 const BANNER_HEIGHT = 96;
+const PORTRAIT_WIDTH_RATIO = 0.8;
 const SIDE_COLORS: Record<SkillBannerItem['side'], { text: Color; edge: Color }> = {
   player: { text: new Color(255, 226, 140, 255), edge: new Color(90, 160, 255, 255) },
   enemy: { text: new Color(255, 170, 150, 255), edge: new Color(230, 70, 60, 255) },
 };
+
+/** 直拿時畫面很窄，照設計寬度畫字只剩 9px 左右：放大到佔畫面寬的 PORTRAIT_WIDTH_RATIO；橫拿維持原寸 */
+export function skillBannerScale(visibleW: number, visibleH: number): number {
+  return visibleH > visibleW ? Math.max(1, (visibleW * PORTRAIT_WIDTH_RATIO) / BANNER_WIDTH) : 1;
+}
 
 export class SkillNameBanner {
   private node: Node | null = null;
@@ -130,7 +136,9 @@ export class SkillNameBanner {
   /** 依規則重算位置（每次顯示都算，畫面尺寸變了也跟著動） */
   private place(node: Node): void {
     const size = view.getVisibleSize();
-    const o = bannerCenterOffset(BATTLE_BANNER_LAYOUT.skillBanner, size.width, size.height, BANNER_HEIGHT);
+    const k = skillBannerScale(size.width, size.height);
+    node.setScale(k, k, 1);
+    const o = bannerCenterOffset(BATTLE_BANNER_LAYOUT.skillBanner, size.width, size.height, BANNER_HEIGHT * k);
     node.setPosition(o.x, o.y, 0);
   }
 

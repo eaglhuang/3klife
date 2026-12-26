@@ -397,6 +397,33 @@ export class BattleCombatResolver {
     return Math.abs(generalDepth - unit.depth) === 1;
   }
 
+  /**
+   * 槍兵攔截（使用者 12/26 裁決）：騎兵停在槍兵攔截範圍內時挨一次普通攻擊，傷害、命中照一般規則。
+   * arrived＝這回合剛被攔下，才播演出和戰報；原地續挨打不重複播。
+   */
+  public resolvePikeIntercept(pike: TroopUnit, cavalry: TroopUnit, arrived: boolean, svc: ReturnType<typeof services>): void {
+    if (arrived) {
+      svc.event.emit(EVENT_NAMES.TroopCounterTriggered, { mechanic: 'PIKE_INTERCEPT', attackerId: cavalry.id, defenderId: pike.id });
+      svc.event.emit(EVENT_NAMES.TroopCounterLine, '【攔截】槍兵舉槍，騎兵被迫停下！');
+    }
+    this.resolveHit(pike, cavalry, svc);
+    // 不在戰鬥階段，沒有人代收陣亡：自己讓倒下的一方離場（主將不攔人也不被攔）
+    if (cavalry.isDead()) this.onUnitKilled(cavalry, pike, svc);
+    if (pike.isDead()) this.onUnitKilled(pike, cavalry, svc);
+  }
+
+  /** 奧義追加的普攻：規則同一般互打；不在戰鬥階段，沒有人代收陣亡，打完自己收尾（含主將判定） */
+  public resolveExtraAttack(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
+    this.resolveCombat(attacker, defender, svc);
+    for (const [unit, killer] of [[defender, attacker], [attacker, defender]] as const) {
+      // 反擊、濺射可能已經收過，離場的不再收一次
+      if (!unit.isDead() || !this.context.state.units.has(unit.id)) continue;
+      if (unit.id === this.context.getPlayerGeneralUnitId()) this.onGeneralUnitKilled(Faction.Player, svc);
+      else if (unit.id === this.context.getEnemyGeneralUnitId()) this.onGeneralUnitKilled(Faction.Enemy, svc);
+      this.onUnitKilled(unit, killer, svc);
+    }
+  }
+
   private resolveHit(attacker: TroopUnit, defender: TroopUnit, svc: ReturnType<typeof services>): void {
     this.context.refreshKinAura?.();
     const tacticBehavior = resolveBattleTacticBehavior(this.context.state.battleTactic);

@@ -9,7 +9,7 @@ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening } from '../core/ScreenOrientationTier';
-import { redrawsOnResize } from '../core/SelfRedrawingScreens';
+import { redrawsOnResize, withWidePageReturn } from '../core/SelfRedrawingScreens';
 import { fitLandscapeHost } from '../core/PortraitScaleFit';
 import { buildPortraitMissionSections, portraitMissionBadgeCount, type PortraitMissionSection } from '../core/LobbyPortraitMissionListData';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -20,6 +20,7 @@ import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunR
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+import { academyTraitName } from '../core/AcademyTraitName';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
@@ -46,7 +47,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -110,6 +111,9 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
+import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { installSavePausedHint } from '../components/SavePausedHint';
+import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
 import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
@@ -134,6 +138,7 @@ import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
 import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
 import { buildBattlefieldReconForEncounter } from '../../core/systems/BattlefieldRecon';
@@ -290,7 +295,7 @@ import { FactorInheritFeedbackPopupController } from '../core/FactorInheritFeedb
 import { AcademyLineBank } from '../../core/dialogue/AcademyLineBank';
 import { createResourcesLifeSkillLineLoader } from '../../core/dialogue/LifeSkillLineLoader';
 import { ACADEMY_LINES_PATH } from '../../core/dialogue/AcademyLineBank';
-import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieResolution } from '../core/QuickSortieController';
+import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest, type QuickSortieResolution } from '../core/QuickSortieController';
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
@@ -347,6 +352,7 @@ import { gachaCostFor, parseGachaMainPools, pickPullCurrency, type GachaApi, typ
 import { gachaApiView, gachaAutoSizeNodes, gachaHeroIdOf, gachaLoadingView, gachaWalletLabelTexts } from '../core/GachaApiTexts';
 import { gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPoolGuide';
 import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+import { GachaSpendConfirmGate } from '../../core/gacha/GachaSpendConfirmGate';
 import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
 import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
 import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
@@ -389,13 +395,13 @@ import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCel
 import { PRISON_PAGE_SIZE } from '../core/PrisonCellController';
 import { dressPortraitPopup } from '../core/PortraitPopupSkin';
 import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
-import { buildLobbyScout, ScoutPanelController, type LobbyScout } from '../core/ScoutPanelController';
+import { buildLobbyScout, ScoutPanelController, type LobbyScout, scoutTroopsOf } from '../core/ScoutPanelController';
 import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { createTapGuard, DestinyShopController } from '../core/DestinyShopController';
+import { createTapGuard, DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
 import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
@@ -1025,8 +1031,7 @@ export class LobbyScene extends Component {
     /** 按鈕同時聽 click 與 touch-end，同一次點擊會進來兩次；短時間內只算一次（PROG-2-9117） */
     private _lastGachaTapMs = 0;
     /** 抽卡確認（名將池、紅顏池）：第一次按只顯示扣款內容，短時間內再按同一顆才真的抽 */
-    private _gachaConfirmKey: string | null = null;
-    private _gachaConfirmAt = 0;
+    private readonly _gachaConfirmGate = new GachaSpendConfirmGate();
     private _ready = false;
     /** 大廳出現後才背景掛載的面板（PROG-2-9040） */
     private _deferredMounts: LobbyMountEntry[] = [];
@@ -1069,6 +1074,7 @@ export class LobbyScene extends Component {
         this._offLobbyBridges = [
             bindLobbyShowToast(services().event),
             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._showSaveApplyRetry(); }),
         ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
@@ -1094,6 +1100,11 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
+        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
+            stale: () => services().saveStaleTab,
+            copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.retry', '重試') }),
+            reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+        });
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
@@ -1530,6 +1541,7 @@ export class LobbyScene extends Component {
     private _waitSaveLoadRetry(): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
+                touch: true,
                 key: 'lobby.save-load-timeout',
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
@@ -1538,19 +1550,97 @@ export class LobbyScene extends Component {
         });
     }
 
-    /** 開場讀檔：沒有存檔就維持新局；壞檔只警告，不覆蓋也不中斷大廳啟動；逾時則提示並等玩家重試 */
+    private _saveLoadFailures = 0;
+
+    /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
+    private _savePausedText(): string {
+        return this._saveLoadText('ui.save_paused.hint', '進度暫停儲存，回大廳重試');
+    }
+
+    /** 讀檔出錯（非逾時）：重試（主要）或重新開始 */
+    private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
+        // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+        const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                touch: true,
+                key,
+                title: this._saveLoadText('ui.save_load_failed.title', '存檔讀取失敗'),
+                body: this._saveLoadText('ui.save_load_failed.body', '舊進度還在，這次沒有讀出來。\n請按重試；一直失敗請重新開啟遊戲。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.restart', '重新開始'), onClick: () => resolve('restart') },
+                    { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
+                ],
+            });
+        });
+    }
+
+    /** 重新開始的二次確認 */
+    private _confirmAbandonSave(): Promise<boolean> {
+        const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                touch: true,
+                key,
+                title: this._saveLoadText('ui.save_load_failed.confirm_title', '確定要重新開始？'),
+                body: this._saveLoadText('ui.save_load_failed.confirm_body', '舊進度讀不出來，遊戲裡將無法還原。\n原始資料會另存一份。'),
+                buttons: [
+                    { label: this._saveLoadText('ui.save_load_failed.confirm_ok', '確定重新開始'), onClick: () => resolve(true) },
+                    { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
+                ],
+            });
+        });
+    }
+
+    /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
+    private async _abandonSaveAndReload(): Promise<boolean> {
+        if (!(await services().abandonUnreadableSave())) return false;
+        PlayerRosterService.clear();
+        services().session.setAutoSave(false);
+        if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
+            showConfirmModal(this.node, {
+                touch: true,
+                key: 'lobby.save-load-reload-fail',
+                title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
+                body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
+                buttons: [],
+            });
+        }
+        return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 同步衝突套用失敗：存檔已停，請玩家重試；仍失敗就再問一次 */
+    private _showSaveApplyRetry(): void {
+        if (!this.node?.isValid) return;
+        showConfirmModal(this.node, {
+            touch: true,
+            key: `lobby.save-apply-failed.${++this._saveLoadFailures}`,
+            title: this._saveLoadText('ui.save_apply_failed.title', '同步存檔失敗'),
+            body: this._saveLoadText('ui.save_apply_failed.body', '新進度沒有套用成功，已暫停存檔。\n請按重試；一直失敗請重新開啟遊戲。'),
+            buttons: [{
+                label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true,
+                onClick: () => { void services().cloudSave?.retryApply(); },
+            }],
+        });
+    }
+
+    /** 開場讀檔：只有確實沒有存檔才是新局；逾時或任何讀檔錯誤都停在提示，不往下走 */
     private async _loadPlayerSave(): Promise<boolean> {
         for (;;) {
             try {
                 const loaded = await withTimeout(this._startSaveLoad(), SESSION_LOAD_TIMEOUT_MS, 'session.load');
                 return this._applyLoadedSave(loaded);
             } catch (error) {
-                if (!isLoadTimeoutError(error)) {
-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，從新局開始', error);
-                    return false;
+                if (!this.node?.isValid) return false;
+                if (isLoadTimeoutError(error)) {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
+                    await this._waitSaveLoadRetry();
+                } else {
+                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔失敗，等待玩家處理', error);
+                    if (await this._askSaveLoadFailed() === 'restart' && await this._confirmAbandonSave()) {
+                        await this._abandonSaveAndReload();
+                    }
                 }
-                UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 讀取玩家存檔逾時，等待玩家重試', error);
-                await this._waitSaveLoadRetry();
                 if (!this.node?.isValid) return false;
             }
         }
@@ -1938,9 +2028,19 @@ export class LobbyScene extends Component {
     private _loadoutGate = new SortieLoadoutGate();
     /** 目前開著的編制視窗是否由戰前入口開啟（確認鈕才會進戰場） */
     private _sortieFromBattleEntry = false;
+    /** 正在準備年終守城：編制頁顯示的對手就是這一場；確認後開打，取消清掉 */
+    private _yearEndPrep: EncounterConfig | null = null;
 
-    /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；沒有關卡資料時照舊直接進戰場，其餘先彈出模式選擇 */
+    /** 這次出征可不可以極速決戰；只有從「出戰」進來才給，進戰場流程讀一次就清掉 */
+    private _quickOffer: QuickSortieRequest | null = null;
+
+    /** 出戰：新手首戰先開戰前編成視窗（PROG-2-9912）；接著只看一頁戰前偵查（親自出征或極速決戰都在那一頁按） */
     private _chooseSortieMode(): void {
+        const yearEnd = this._yearEndPrep;
+        if (yearEnd) {
+            void tapGuard.runExclusive(() => this._launchYearEndDefense(yearEnd));
+            return;
+        }
         const encounter = this._currentEncounter();
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
@@ -1956,25 +2056,20 @@ export class LobbyScene extends Component {
         if (substitution) {
             services().event.emit('SHOW_TOAST', { message: services().i18n.t(LEAD_BUSY_NOTICE_KEY, substitution.lead.name, substitution.substitute.name), duration: 3 });
         }
-        const popup = this._quickSortiePopup;
-        if (!encounter || !popup?.host || isTutorialBattle(services().session.clearedStageIds)) {
+        if (!encounter || !this._quickSortiePopup?.host || isTutorialBattle(services().session.clearedStageIds)) {
             void this._enterBattle();
             return;
         }
         const enemyName = this._generals.find((g) => g.id === encounter.enemyGeneralId)?.name ?? encounter.enemyGeneralId;
-        const opened = popup.open({
+        this._quickOffer = {
             stageName: encounter.name,
             enemyName,
             // 極速決戰可用條件（PROG-2-9709）：首次挑戰劇情關／守城／單挑／次數用完沒軍令狀 → 按鈕灰掉並顯示原因
             gate: services().session.checkQuickResolve(encounter),
             command: () => { void this._enterBattle(); },
             quick: () => this._runQuickSortie(encounter),
-        });
-        if (!opened) {
-            void this._enterBattle();
-            return;
-        }
-        this._bringNodeToFront(popup.host.node);
+        };
+        void this._enterBattle();
     }
 
     /**
@@ -1982,7 +2077,6 @@ export class LobbyScene extends Component {
      * 戰後照戰場流程寫 AUTO_RESOLVE 快照與 recordBattle（通關、戰績、官職、虎符、覺醒）。
      */
     private async _runQuickSortie(encounter: EncounterConfig): Promise<{ resolution: QuickSortieResolution; details: string[] } | null> {
-        if (!(await this._askScoutBeforeSortie())) return null;
         const session = services().session;
         const pgId = session.resolveLeadGeneralId(encounter.playerGeneralId);
         // 先計次（免費次數或軍令狀）：偵查詢問按了返回的取消不計次；條件不符（換日、道具被用掉）直接不結算
@@ -2125,6 +2219,7 @@ export class LobbyScene extends Component {
             view: () => ({
                 lookup: (key: string): string => services().i18n.t(key),
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+                traitName: (id) => academyTraitName(id, (key) => services().i18n.t(key)),
             }),
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             // 結業後用剩餘學識點買戰法（PROG-2-11575）：候選取自檔位表（奧義、已學會由控制器擋），授予走 skill.grant
@@ -4448,6 +4543,7 @@ export class LobbyScene extends Component {
             enterBattle: () => scene._enterBattle(),
             onClickEnterBattle: () => scene.onClickEnterBattle(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
+            onSortieCancelled: () => { scene._yearEndPrep = null; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
             get sortie() { return scene._sortie; }, set sortie(v) { scene._sortie = v; },
             get comboRoster() { return scene._comboRoster; }, set comboRoster(v) { scene._comboRoster = v; },
@@ -5632,6 +5728,7 @@ export class LobbyScene extends Component {
         this._refreshLobbyBackdrop();
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyBackdrop()),
+            services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._refreshLobbyHallSeason()),
         );
     }
 
@@ -6498,13 +6595,8 @@ export class LobbyScene extends Component {
         return this._hallChatStore ? this._hallChatStore.sync(fetcher) : Promise.resolve(false);
     }
 
-    private _openLobbyHall(): void {
-        const host = this._lobbyHallHost;
-        if (!host) {
-            return;
-        }
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
+    /** 大廳的季節（窗外背景、天氣、粒子）：開大廳與換季時都要刷新，否則停在大廳裡換季會慢一季。 */
+    private _refreshLobbyHallSeason(): void {
         // 晝夜依裝置當地時間，季節依遊戲時鐘（1 春～4 冬）
         // 節慶跟隨 lobby-hub 目前主題（UI-2-0155），hall-theme.json 查不到該節慶時維持平常畫面
         this._lobbyHall?.refresh(
@@ -6512,6 +6604,16 @@ export class LobbyScene extends Component {
             new Date().getHours(),
             hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
         );
+    }
+
+    private _openLobbyHall(): void {
+        const host = this._lobbyHallHost;
+        if (!host) {
+            return;
+        }
+        host.node.active = true;
+        this._bringNodeToFront(host.node);
+        this._refreshLobbyHallSeason();
         this._refreshLobbyHallTopbar();
         this._refreshLobbyHallWalls();
         this._refreshLobbyHallAltar();
@@ -6749,13 +6851,11 @@ export class LobbyScene extends Component {
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
-        setOrientationReloadGate((to) => {
+        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._activeCanvasHostNames();
             if (this._rewardScreen?.isOpen) names.push('RewardScreen');
-            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
-            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, (name) => this._hostRebuildsOnRotate(name));
             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
             const redrawing = new Set<string>();
@@ -6765,11 +6865,13 @@ export class LobbyScene extends Component {
                 names.push(child.name);
             }
             const rebuilds = (name: string): boolean => redrawing.has(name) || this._hostRebuildsOnRotate(name);
+            // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
+            if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
             // Every open blocker re-lays itself out: apply in place. Otherwise fall back to the topmost-screen rule.
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
-        });
+        }));
     }
 
     private _activeCanvasHostNames(): string[] {
@@ -7721,7 +7823,7 @@ export class LobbyScene extends Component {
         return this._bag.askDuplicatePullRoutes(entries);
     }
 
-    /** LVL-03: pre-battle scout panel (four intel blocks, high-risk confirm). Rules live in ScoutPanelController. */
+    /** LVL-03: pre-battle scout panel (four intel blocks, sortie or quick resolve). Rules live in ScoutPanelController. */
     private async _mountScoutPanel(): Promise<void> {
         const close = (): void => { if (this._scoutPanelHost) this._scoutPanelHost.node.active = false; };
         const refresh = (): void => {
@@ -7731,17 +7833,16 @@ export class LobbyScene extends Component {
             dressBattlePopup(binder, SCOUT_PLATES);
         };
         this._scoutPanelHost = await this._mountPreviewScreenHost('ScoutPanelHost', 'scout-panel-screen', [
-            { buttonId: 'btnScoutSortie', handler: () => { if (this._scoutPanel.sortie()) close(); else refresh(); } },
+            { buttonId: 'btnScoutSortie', handler: () => { this._scoutPanel.sortie(); close(); } },
+            { buttonId: 'btnScoutQuick', handler: () => { if (this._scoutPanel.quickSortie()) close(); } },
             { buttonId: 'btnScoutAutofill', handler: () => { this._scoutPanel.autofill(); refresh(); } },
             { buttonId: 'btnScoutCancel', handler: () => { this._scoutPanel.cancel(); close(); } },
-            { buttonId: 'btnScoutConfirmYes', handler: () => { this._scoutPanel.confirm(); close(); } },
-            { buttonId: 'btnScoutConfirmNo', handler: () => { this._scoutPanel.back(); refresh(); } },
         ]);
         rebuildOnRotate(this._scoutPanelHost, refresh);
     }
 
     /** LVL-03: show the scout panel before sortie; false when the player backs out. No host or encounter never blocks. */
-    private async _askScoutBeforeSortie(): Promise<boolean> {
+    private async _askScoutBeforeSortie(quick: QuickSortieRequest | null = null): Promise<boolean> {
         const encounter = this._currentEncounter();
         const host = this._scoutPanelHost;
         if (!encounter || !host) return true;
@@ -7776,7 +7877,7 @@ export class LobbyScene extends Component {
             writeSlots: (generalId, slots) => services().session.setGeneralTacticSlots(generalId, slots),
             rebuild,
         });
-        const result = this._scoutPanel.ask(rebuild(), hooks);
+        const result = this._scoutPanel.ask(rebuild(), hooks, quick?.gate ?? null, scoutTroopsOf(leadId ? services().session.getSortieInput(leadId) : null, encounter));
         host.node.active = true;
         this._bringNodeToFront(host.node);
         if (host.binder) {
@@ -8017,9 +8118,11 @@ export class LobbyScene extends Component {
         const pool = this._destinyPoolOf(this._gachaPoolIndex);
         if (!host || !this._destinyShop) return;
         if (!pool) {
-            this._showToast('紅顏池不累計天命值，請切到名將池或教官池。');
+            this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
             return;
         }
+        // 教官池的天命商店入口定案前先藏
+        if (hidesDestinyValue(pool.poolId)) return;
         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
         this._destinyPoolGenerals.set(pool.poolId, generals);
         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
@@ -8414,7 +8517,7 @@ export class LobbyScene extends Component {
                 issueNo: advance.current.totalSeasonsElapsed,
                 seasonLabel: seasonText(advance.previous),
                 roasterId: roaster ? roaster.id : null,
-                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t) : '',
+                roastLine: roaster ? seasonNewsRoastLine(issue.tone, popupVoiceOf(roaster), t, advance.current.totalSeasonsElapsed) : '',
             };
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報組稿失敗，略過', error);
@@ -8545,16 +8648,27 @@ export class LobbyScene extends Component {
         if (!encounter) return;
         const invader = strongestInvader(session.rivals, session.rivalRulerIds);
         const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
+        // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
+        this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
+        this._sortieFromBattleEntry = true;
         services().event.emit('SHOW_TOAST', {
-            message: `年終將至，${knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'}壓境！全城備戰守城`,
-            duration: 3,
+            message: services().i18n.tr('battle.yearend.prepare', '{0}壓境！先編好隊伍再出戰；要補兵可按取消回大廳', knownInvader ? `${knownInvader.nationName}大軍` : '敵軍'),
+            duration: 4,
         });
+        await this._openFirstBattleLoadout();
+    }
+
+    /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
+    private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
+        this._yearEndPrep = null;
+        this._loadoutGate.reset();
+        saveBattleControlPrefs({ autoPlay: false });
         await this._ensureWeatherSeasonTable();
         const params = this._buildBattleEntryParams(undefined, encounter);
         void this._sortieHint?.complete();
         services().scene.switchScene(SceneName.Battle, {
             ...params,
-            ...(knownInvader ? { enemyGeneralId: knownInvader.generalId } : {}),
+            enemyGeneralId: encounter.enemyGeneralId,
             tutorial: false,
             teachingSpirit: null,
         });
@@ -10199,15 +10313,9 @@ export class LobbyScene extends Component {
             // 名將池、紅顏池抽前確認：先顯示扣款內容，再按一次才抽（describeGachaSpend／describeRedFacePayment）
             const spendText = plan.run === 'pool' ? this._gachaSpendText(poolIndex, plan.count, config, wallet) : null;
             if (spendText) {
-                const key = `${poolIndex}:${plan.count}`;
-                const confirmed = this._gachaConfirmKey === key && nowMs - this._gachaConfirmAt < 5000;
-                if (!confirmed) {
-                    this._gachaConfirmKey = key;
-                    this._gachaConfirmAt = nowMs;
-                    services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
-                    return;
-                }
-                this._gachaConfirmKey = null;
+                const tap = this._gachaConfirmGate.tap(`${poolIndex}:${plan.count}`, plan.count === 10 ? undefined : 0);
+                if (tap === 'prompt') services().event.emit('SHOW_TOAST', { message: `${spendText}，確定？再按一次確定`, duration: 5 });
+                if (tap !== 'confirm') return;
             }
             // One paid pull at a time (tap guard)
             await tapGuard.runExclusive(async () => {
@@ -10614,6 +10722,7 @@ export class LobbyScene extends Component {
                 this._closeSageOracle();
                 this._closeRetireReview();
                 this._closeSortieSetup();
+                this._yearEndPrep = null;
                 const deckSelectHost = this._deckSelect?.host;
                 if (deckSelectHost) {
                     deckSelectHost.node.active = false;
@@ -10719,7 +10828,10 @@ export class LobbyScene extends Component {
             throw new Error('[LobbyScene] GeneralDetailComposite 尚未初始化，無法開啟人物頁');
         }
         (globalThis as { __UCUF_GENERAL_DETAIL_VARIANT?: string }).__UCUF_GENERAL_DETAIL_VARIANT = 'ds3';
-        if (services().ui.isOpen(UIID.GeneralList)) {
+        // 返回要回到進來的地方：名冊進來的重開名冊（排序由名冊自己留著，捲動列在這裡記），其他入口照舊只收詳情
+        const fromList = services().ui.isOpen(UIID.GeneralList);
+        const listRow = fromList ? this._listPanel?.scrollRow() ?? 0 : 0;
+        if (fromList) {
             await services().ui.closeCurrentUI();
         } else {
             this._listPanel?.hide();
@@ -10727,7 +10839,22 @@ export class LobbyScene extends Component {
         if (this._characterDs3Host) {
             this._characterDs3Host.node.active = false;
         }
-        panel.onRequestClose = () => panel.hide();
+        // 名冊在詳情底下透明建好才收詳情，否則建列那段時間會露出大廳
+        let returning = false;
+        panel.onRequestClose = async () => {
+            if (!fromList) { panel.hide(); return; }
+            if (returning) return;
+            returning = true;
+            try {
+                this._listPanel?.conceal();
+                await services().ui.open(UIID.GeneralList);
+                this._listPanel?.scrollToRow(listRow);
+            } finally {
+                this._listPanel?.revealNow();
+                panel.hide();
+                returning = false;
+            }
+        };
         this._characterNavPool = navPool;
         panel.onRequestCycle = (step: number) => {
             const next = cycleNavPool(this._characterNavPool, this._characterDs3General?.id, step);
@@ -11906,8 +12033,20 @@ export class LobbyScene extends Component {
     }
 
     private async _startBattle(battleTactic?: BattleTactic): Promise<void> {
+        if (this._yearEndPrep) {
+            await this._launchYearEndDefense(this._yearEndPrep);
+            return;
+        }
+        const quick = this._quickOffer;
+        this._quickOffer = null;
         await this._ensureWeatherSeasonTable();
-        if (!(await this._askScoutBeforeSortie())) return;
+        if (!(await this._askScoutBeforeSortie(quick))) return;
+        const popup = this._quickSortiePopup;
+        if (quick && this._scoutPanel.choseQuick && popup?.host) {
+            this._bringNodeToFront(popup.host.node);
+            await popup.runQuick(quick);
+            return;
+        }
         const params = this._buildBattleEntryParams(battleTactic ?? await this._resolveSceneGambit());
         const siege = lifespanCommandForBattleKind(this._currentEncounter()?.battleKind);
         if (siege && params.playerGeneralId) {
@@ -11922,6 +12061,7 @@ export class LobbyScene extends Component {
      * 全部通關或沒有可用關卡時回到清單第一關。獨立關卡（沒有 chainId）永遠視為已解鎖。
      */
     private _currentEncounter(): EncounterConfig | undefined {
+        if (this._yearEndPrep) return this._yearEndPrep;
         const cleared = new Set(services().session.clearedStageIds);
         const season = services().session.gameTime.currentSeason;
         // 一年六關按季開放（PROG-2-9421）：連環破前置與季節都要過；本季都打完時照舊回到清單第一關（可重打）

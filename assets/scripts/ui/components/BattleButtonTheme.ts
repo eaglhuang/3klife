@@ -7,6 +7,20 @@
  * 層級只有三級：primary（墨綠＝結束回合、金漆＝出陣；紅色留給「敵方」與危險操作，不拿來當主要鈕）、secondary（深漆木＋銅邊）、danger（次要＋偏紅邊）。
  */
 
+/** 說明字大約多寬：全形字算一格、半形算 0.58 格；只用來把圖示與字當成一組置中，寧可略寬 */
+export function captionWidth(text: string, fontSize: number): number {
+    let units = 0;
+    for (const ch of Array.from(text)) units += ch.charCodeAt(0) > 0x2e7f ? 1 : 0.58;
+    return Math.ceil(units * fontSize * 1.04);
+}
+
+/** 圖示在左、字在右時，兩者合起來置中（x 以按鈕中心為 0）；放不下就把字框縮到剩餘寬度 */
+export function centeredIconRow(width: number, iconSize: number, textWidth: number, gap = 8, pad = 12): { iconX: number; textX: number; textW: number } {
+    const textW = Math.max(8, Math.min(textWidth, width - pad * 2 - iconSize - gap));
+    const left = -(iconSize + gap + textW) / 2;
+    return { iconX: left + iconSize / 2, textX: left + iconSize + gap + textW / 2, textW };
+}
+
 /** 按鈕色系 */
 export type BattleButtonVariant = 'secondary' | 'crimson' | 'jade' | 'gold' | 'danger';
 /** 四種狀態（所有按鈕共用，不另做貼圖） */

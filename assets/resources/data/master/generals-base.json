@@ -11527,12 +11527,12 @@
       "tacticSlots": [
         {
           "slotId": "slot-1",
-          "tacticId": "tactic-tpl-tally-defense-pierce",
+          "tacticId": "tactic-tpl-liu-bei-rally",
           "source": "inborn"
         },
         {
           "slotId": "slot-2",
-          "tacticId": "tactic-insp-taunt",
+          "tacticId": "tactic-insp-inspire",
           "source": "inborn"
         }
       ],

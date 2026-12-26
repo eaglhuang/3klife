@@ -28,8 +28,8 @@ const ICON_SIZE = 44;
 /** Space kept between the capsule rim and its content. */
 const CHIP_PAD = 18;
 const CHIP_GAP = 6;
-/** 44 css px on a 412 wide phone, in design units. */
-const MIN_TOUCH = 116;
+/** 44 css px on a 375 wide phone, in design units. */
+const MIN_TOUCH = 128;
 const visualHeights = new WeakMap<Node, number>();
 
 /** Dresses one lobby node (the host of the screen decides the material). */

@@ -4,5 +4,7 @@
   "ui.save_load_timeout.retry": "重试",
   "ui.eventModal.cost.gold": "花费黄金 {0}",
   "ui.eventModal.cost.food": "花费粮草 {0}",
-  "ui.eventModal.cost.none": "不花资源"
+  "ui.eventModal.cost.none": "不花资源",
+  "ui.domestic.governor_vacant": "{0} 退隐，太守出缺",
+  "battle.yearend.prepare": "{0}压境！先编好队伍再出战；要补兵可按取消回大厅"
 }

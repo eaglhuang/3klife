@@ -11,6 +11,7 @@
  * 約束：不依賴 cc，不接畫面；亂數不使用（同輸入同結果）。
  */
 import type { MarketListing } from '../shared-base/SharedBaseTypes';
+import { PLAYER_SELLER_ID } from './PlayerMarketListing';
 
 export interface NpcMarketBuyParams {
     schema: 'npc-market-buyer.v1';
@@ -48,6 +49,8 @@ export interface NpcPurchasePlan {
 export interface NpcPurchaseInput {
     citizenCount: number;
     priceFactor: number;
+    /** 玩家寄售本季剩餘可成交件數（playerUnitsLeft）；省略＝不限。 */
+    playerUnitsLeft?: number;
 }
 
 const POSITIVE_INT_FIELDS = [
@@ -92,14 +95,59 @@ export function parseNpcMarketBuyParams(raw: unknown): NpcMarketBuyParams {
     };
 }
 
+/** 本季市集需求件數：min(maxUnitsPerSeason, baseUnits + unitsPerCitizen × 市民數)。 */
+export function marketSeasonUnitCap(params: NpcMarketBuyParams, citizenCount: number = params.defaultCitizenCount): number {
+    const citizens = Math.max(0, Math.trunc(citizenCount));
+    return Math.min(params.maxUnitsPerSeason, params.baseUnitsPerSeason + params.unitsPerCitizen * citizens);
+}
+
+/** 玩家寄售本季剩餘可成交件數：需求件數減掉本季已賣出的玩家掛單件數（NPC 與武將買家共用）。 */
+export function playerUnitsLeft(
+    listings: readonly MarketListing[],
+    season: number,
+    params: NpcMarketBuyParams,
+    citizenCount: number = params.defaultCitizenCount,
+): number {
+    const sold = listings
+        .filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === season)
+        .reduce((sum, l) => sum + l.count, 0);
+    return Math.max(0, marketSeasonUnitCap(params, citizenCount) - sold);
+}
+
+/**
+ * 超過單季可成交量的未成交玩家掛單拆成多筆（原 id 保留第一筆，其餘加 ~n），才能分季賣完；總件數與單價不變。
+ * 每筆上限＝min(每季需求件數, 預算買得起的件數)；單價高於預算時只看需求件數。不需拆時回傳原內容。
+ */
+export function splitPlayerLots(listings: readonly MarketListing[], params: NpcMarketBuyParams): MarketListing[] {
+    const cap = marketSeasonUnitCap(params);
+    const used = new Set(listings.map((l) => l.id));
+    const out: MarketListing[] = [];
+    for (const l of listings) {
+        const size = Math.max(1, Math.min(cap, Math.floor(params.budgetPerSeasonGold / l.unitPriceGold) || cap));
+        if (l.sellerId !== PLAYER_SELLER_ID || l.settledAt !== null || l.count <= size) {
+            out.push(l);
+            continue;
+        }
+        out.push({ ...l, count: size });
+        let n = 2;
+        for (let rest = l.count - size; rest > 0; rest -= size) {
+            while (used.has(`${l.id}~${n}`)) n++;
+            const id = `${l.id}~${n}`;
+            used.add(id);
+            out.push({ ...l, id, count: Math.min(size, rest) });
+        }
+    }
+    return out;
+}
+
 /** 規劃本季 NPC 採購。不修改輸入掛單表。 */
 export function planNpcMarketPurchases(
     listings: readonly MarketListing[],
     params: NpcMarketBuyParams,
     input: NpcPurchaseInput,
 ): NpcPurchasePlan {
-    const citizens = Math.max(0, Math.trunc(input.citizenCount));
-    const unitCap = Math.min(params.maxUnitsPerSeason, params.baseUnitsPerSeason + params.unitsPerCitizen * citizens);
+    const unitCap = marketSeasonUnitCap(params, input.citizenCount);
+    let playerLeft = input.playerUnitsLeft ?? Number.POSITIVE_INFINITY;
 
     const candidates = listings
         .filter((listing) => listing.settledAt === null)
@@ -122,6 +170,10 @@ export function planNpcMarketPurchases(
         if (units + listing.count > unitCap) continue;
         const priceGold = listing.count * listing.unitPriceGold;
         if (spentGold + priceGold > params.budgetPerSeasonGold) continue;
+        if (listing.sellerId === PLAYER_SELLER_ID) {
+            if (listing.count > playerLeft) continue;
+            playerLeft -= listing.count;
+        }
         purchases.push({
             listingId: listing.id,
             sellerId: listing.sellerId,

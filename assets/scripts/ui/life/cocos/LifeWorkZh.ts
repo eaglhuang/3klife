@@ -42,13 +42,7 @@ export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
 };
 
 /** 打工小事件資料用的工作中文名（鍵＝life-general-work.json 的工作代號） */
-export const WORK_JOB_ZH: Readonly<Record<string, string>> = {
-    smith: '打鐵', herb: '藥鋪抓藥', clinic: '醫館坐診', tavern: '酒樓', tea: '茶館', grocery: '雜貨鋪',
-    ferry: '渡口撐船', teach: '書院教書', copy: '書坊抄書', clerk: '衙門文書', drill: '軍營教頭', escort: '鏢局走鏢',
-    stable: '馬廄養馬', farm: '農田', tailor: '裁縫', wood: '木匠', troupe: '戲班', story: '說書',
-    ledger: '當鋪估價', kitchen: '客棧後廚', guard: '守城', govern: '上朝批公文', qin: '府中教琴', silk: '布莊掌事',
-    star: '觀星卜卦', library: '整理藏書', wild: '山林打獵',
-};
+export const WORK_JOB_ZH: Readonly<Record<string, string>> = GENERAL_WORK.jobNames;
 
 const WORK_EVENTS = parseWorkEvents(WORK_EVENTS_RAW, new Set(Object.values(WORK_JOB_ZH))).events;
 const WORK_EVENT_ZH: Record<string, string> = { 'ui.payroll.work.event': '「{0}」{1}' };
@@ -67,6 +61,14 @@ export function workEventSubtitle(r: LifeWorkResult, text: (key: string) => stri
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (Math.imul(h, 31) + seed.charCodeAt(i)) >>> 0;
     const event = pool[h % pool.length];
+    return text('ui.payroll.work.event')
+        .replace('{0}', text(`life.workevent.${event.id}.title`))
+        .replace('{1}', text(`life.workevent.${event.id}.summary`));
+}
+
+/** 點當班武將時的一句（格式同打工副標）；那份工作沒有事件資料回 null */
+export function dutyEventSpeech(event: { readonly id: string } | null, text: (key: string) => string): string | null {
+    if (!event) return null;
     return text('ui.payroll.work.event')
         .replace('{0}', text(`life.workevent.${event.id}.title`))
         .replace('{1}', text(`life.workevent.${event.id}.summary`));

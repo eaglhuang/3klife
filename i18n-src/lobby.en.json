@@ -4,5 +4,7 @@
   "ui.save_load_timeout.retry": "Retry",
   "ui.eventModal.cost.gold": "Cost {0} Gold",
   "ui.eventModal.cost.food": "Cost {0} Grain",
-  "ui.eventModal.cost.none": "No Cost"
+  "ui.eventModal.cost.none": "No Cost",
+  "ui.domestic.governor_vacant": "{0} retired; post vacant",
+  "battle.yearend.prepare": "{0} nears! Form up first; Cancel to get troops in the lobby"
 }

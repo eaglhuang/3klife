@@ -193,7 +193,7 @@ import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
-import { festivalToday } from '../../../core/economy/GroceryStock';
+import { festivalToday, grocerySeasonOf } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
 import groceryShopJson from '../../../../resources/data/grocery-shop.json';
@@ -4011,6 +4011,7 @@ export class LifeProtoScene extends Component {
         this.stopMini();
         this.shopMiniIn = 0;
         layer.onBubbleTap = (id) => this.startShopMini(id);
+        layer.chatterBlocked = () => !!this.venueCard?.cardShown;
         layer.hide();
         this.venueCard?.close();
         this.figureShown = new Set<string>();
@@ -4046,7 +4047,10 @@ export class LifeProtoScene extends Component {
     /** 點店內小人：進劇情畫面（PROG-2-12533）：店景當底、武將名與一句話、做事／搭話／離開 */
     private onVenueFigureTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
-        if (a) this.venueCardHost().open(id);
+        if (!a) return;
+        // 一次一焦點：狀態卡出來就不冒泡
+        this.venueFigures?.hush();
+        this.venueCardHost().open(id);
     }
 
     /** 建築內的圓形選單、狀態卡與挑句（LifeVenueCardHost） */
@@ -4068,7 +4072,7 @@ export class LifeProtoScene extends Component {
             season: () => String(seasonOfQuarter(this.quarter)),
             doingOf: (id) => this.venueFigures?.doingOf(id),
             anchorOf: (id) => this.venueFigures?.anchorOf(id) ?? null,
-            say: (id, text) => { this.venueFigures?.say(id, text); },
+            say: (id, text) => { this.venueCard?.hideCard(); this.venueFigures?.say(id, text); },
             perform: (id, act) => { this.venueFigures?.playPair(id, act); },
             openStory: (id, line) => {
                 const who = this.actors.find((x) => x.id === id);
@@ -4403,7 +4407,7 @@ export class LifeProtoScene extends Component {
             cfg: parseGroceryShopConfig(groceryShopJson),
             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
             wallet: port,
-            season: () => svc.session.gameTime.currentSeason,
+            season: () => grocerySeasonOf(svc.session.gameTime),
             getSave: () => svc.session.groceryMarket,
             setSave: (save) => svc.session.setGroceryMarket(save),
             // 入庫失敗（回 fail 或拋錯）時控制器會退回銀兩

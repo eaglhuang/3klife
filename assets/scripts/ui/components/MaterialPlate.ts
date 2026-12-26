@@ -102,6 +102,11 @@ export class MaterialPlate extends Component {
         this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY);
     }
 
+    /** A skin component on a node that was never active adds its Graphics only now: hide it again. */
+    protected onEnable(): void {
+        if (this._seq > 0) void this.refresh();
+    }
+
     protected onDestroy(): void {
         this._seq++;
     }

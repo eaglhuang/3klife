@@ -1,15 +1,16 @@
 /**
  * BondCeremonyView — 羈絆儀式演出（資料在 ui/life/BondCeremonyModel.ts）。
  * 一鏡一個焦點、可隨時略過；末鏡藏品走共用領獎畫面。只演出：不寫存檔、不發任何東西。
- * QA 預覽：網址帶 ?bondCeremonyQa=1（武將）或 =2（男女剪影）。
+ * QA 預覽：網址帶 ?bondCeremonyQa=1（武將）或 =2（男女剪影）；
+ * 另加 &bondCeremonyShot=1~4 停在指定鏡（4＝藏品）、&bondCeremonySeen=1 看短版（結義第 5 階重播一律完整版）。
  */
-import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { rewardNotice } from '../../../core/reward/RewardScreenLogic';
 import { GeneralRingAvatar } from '../../components/GeneralRingAvatar';
 import { RewardScreen } from '../../core/RewardScreen';
-import { CEREMONY_LEAVE_HOLD_SEC, ceremonyLayout, ceremonyQaCast, SWORN5_CEREMONY } from '../BondCeremonyModel';
-import type { CeremonyCast, CeremonyFocus, CeremonyLayout, CeremonyRect, CeremonyScript } from '../BondCeremonyModel';
+import { CEREMONY_LEAVE_HOLD_SEC, ceremonyLayout, ceremonyQaCast, ceremonyQaOptions, ceremonyShots, SWORN5_CEREMONY } from '../BondCeremonyModel';
+import type { CeremonyCast, CeremonyFocus, CeremonyLayout, CeremonyPlayOptions, CeremonyRect, CeremonyScript, CeremonyShot } from '../BondCeremonyModel';
 import { BOND_CEREMONY_ZH } from './BondCeremonyZh';
 import { makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
 
@@ -28,49 +29,59 @@ function tr(key: string, zhTW = BOND_CEREMONY_ZH[key] ?? key, ...args: string[])
 }
 
 let qaPlayed = false;
+/** 這次開遊戲看過的儀式（不寫存檔，重開就再演完整版） */
+const seenScripts = new Set<string>();
 
 /** 大廳出現後開一次 QA 預覽；正式玩家沒有網址旗標就什麼都不做 */
 export function openBondCeremonyQaOnce(canvas: Node): void {
     if (qaPlayed) return;
-    const cast = ceremonyQaCast(typeof location !== 'undefined' ? location.search : undefined);
+    const search = typeof location !== 'undefined' ? location.search : undefined;
+    const cast = ceremonyQaCast(search);
     if (!cast) return;
     qaPlayed = true;
-    BondCeremonyView.play(canvas, SWORN5_CEREMONY, cast);
+    BondCeremonyView.play(canvas, SWORN5_CEREMONY, cast, undefined, ceremonyQaOptions(search));
 }
 
 @ccclass('BondCeremonyView')
 export class BondCeremonyView extends Component {
     private script!: CeremonyScript;
+    private shots: readonly CeremonyShot[] = [];
+    private held = false;
     private cast: readonly CeremonyCast[] = [];
     private onDone: (() => void) | null = null;
     private index = 0;
     private content: Node | null = null;
     private faces: GeneralRingAvatar[] = [];
-    private frames: SpriteFrame[] = [];
+    private readonly res = services().resource.scope('BondCeremony');
     private drawnW = 0;
     private drawnH = 0;
     private reward: RewardScreen | null = null;
     private ended = false;
 
     /** onDone：藏品收下後呼叫（喜宴收尾接在這裡） */
-    public static play(parent: Node, script: CeremonyScript, cast: readonly CeremonyCast[], onDone?: () => void): BondCeremonyView {
+    public static play(parent: Node, script: CeremonyScript, cast: readonly CeremonyCast[], onDone?: () => void, options?: CeremonyPlayOptions): BondCeremonyView {
         const node = newUiNode(ROOT_NAME, parent);
         node.addComponent(BlockInputEvents);
         const view = node.addComponent(BondCeremonyView);
         view.script = script;
         view.cast = cast;
         view.onDone = onDone ?? null;
+        view.shots = ceremonyShots(script, !!options?.seen || seenScripts.has(script.id));
+        seenScripts.add(script.id);
+        const hold = options?.holdShot ?? null;
+        view.held = hold !== null;
+        if (hold !== null && hold > view.shots.length) { view.showKeepsake(); return view; }
+        view.index = hold !== null ? hold - 1 : 0;
         view.render();
-        view.schedule(view.next, script.shots[0].sec);
+        if (!view.held) view.scheduleOnce(view.next, view.shots[0].sec);
         return view;
     }
 
     private next = (): void => {
-        this.unschedule(this.next);
         this.index += 1;
-        if (this.index >= this.script.shots.length) { this.showKeepsake(); return; }
+        if (this.index >= this.shots.length) { this.showKeepsake(); return; }
         this.render();
-        this.scheduleOnce(this.next, this.script.shots[this.index].sec);
+        this.scheduleOnce(this.next, this.shots[this.index].sec);
     };
 
     public update(): void {
@@ -82,6 +93,7 @@ export class BondCeremonyView extends Component {
 
     public onDestroy(): void {
         this.clearContent();
+        this.res.dispose();
         this.reward?.destroy();
         this.reward = null;
     }
@@ -91,8 +103,6 @@ export class BondCeremonyView extends Component {
         this.faces = [];
         this.content?.destroy();
         this.content = null;
-        this.frames.forEach((f) => f.decRef());
-        this.frames = [];
     }
 
     private render(): void {
@@ -104,7 +114,7 @@ export class BondCeremonyView extends Component {
         const root = this.content = newUiNode('Content', this.node);
         placeBox(makeBox(root, 'Back', C_BACK), 0, 0, w, h);
         if (this.ended) return;
-        const shot = this.script.shots[this.index];
+        const shot = this.shots[this.index];
         const L = ceremonyLayout(w, h);
         this.renderFocus(root, shot.focus, L);
         const panel = makeBox(root, 'CaptionPanel', C_PANEL);
@@ -134,12 +144,9 @@ export class BondCeremonyView extends Component {
             const sprite = box.addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             placeBox(box, art.x, art.y, art.w, art.h);
-            resources.load(`${focus.path}/spriteFrame`, SpriteFrame, (err, frame) => {
-                if (err || !frame || !box.isValid) return;
-                frame.addRef();
-                this.frames.push(frame);
-                sprite.spriteFrame = frame;
-            });
+            void this.res.load<SpriteFrame>(focus.path, 'sprite').then((lease) => {
+                if (lease && box.isValid) sprite.spriteFrame = lease.asset;
+            }).catch((): void => {});
         } else {
             const g = newUiNode('Incense', root).addComponent(Graphics);
             const cx = art.x + art.w / 2;
@@ -167,6 +174,9 @@ export class BondCeremonyView extends Component {
                 this.faces.push(face);
             } else {
                 this.silhouette(root, who.silhouette, cx, cy, size);
+                // 剪影沒有臉，一定掛名字
+                this.text(root, who.name ?? tr(`life.bond.ceremony.name.${who.silhouette}`), fontPx, C_TEXT,
+                    { x: cx - cell / 2, y: cy + size * 0.5, w: cell, h: fontPx * 1.8 });
             }
             // 舉碗（示意）
             const bowl = newUiNode('Bowl', root).addComponent(Graphics);
@@ -212,7 +222,9 @@ export class BondCeremonyView extends Component {
             tr: (key, zhTW, ...args) => (swap[key] ? tr(swap[key]) : i18n.tr(key, zhTW, ...args)),
             onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
         });
-        void screen.show(notice).then(() => this.finish());
+        // 藏品還沒有圖：用寫名字的暫代圖，不用街景
+        const artName = tr('life.bond.keepsake.placeholder', undefined, tr(this.script.keepsakeKey));
+        void screen.show({ ...notice, artName }).then(() => this.finish());
         // 防誤觸：先停一下才收點擊
         screen.node.pauseSystemEvents(true);
         this.scheduleOnce(() => { if (screen.node.isValid) screen.node.resumeSystemEvents(true); }, CEREMONY_LEAVE_HOLD_SEC);

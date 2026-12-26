@@ -615,7 +615,8 @@ export class HallStageCrowd extends Component {
     // ─────────────────────────── 小工具 ───────────────────────────
 
     private _tagText(placement: HallStagePlacement): string {
-        return placement.title ? `${placement.title}・${placement.name}` : placement.name;
+        // 只寫姓名：加上稱號會蓋到旁邊的人
+        return placement.name;
     }
 
     private _makeLabel(name: string, text: string, fontSize: number, color: Color): Node {

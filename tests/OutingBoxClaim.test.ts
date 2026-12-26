@@ -79,12 +79,20 @@ export function createOutingBoxClaimSuite(): TestSuite {
         }
     });
 
+    suite.test('同季重跑同一趟（同種子）：沒有入帳就不能回報領到東西', async () => {
+        const { session, wallet } = await rig();
+        assert.equals(120, await session.claimOutingBox('gold', 120, 'm1#season3'));
+        const again = await session.claimOutingBox('gold', 120, 'm1#season3');
+        assert.equals(-1, again, '回「本季已領過」，不是又領到 120');
+        assert.equals(120, wallet.balance('gold'));
+    });
+
     suite.test('開盒黃金：入帳量＝顯示量；同種子連點只入帳一次；換種子再入帳', async () => {
         const { session, wallet } = await rig();
         assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
         assert.equals(120, wallet.balance('gold'));
-        assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
-        assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
+        assert.equals(-1, await session.claimOutingBox('gold', 120, 'season1-1save'));
+        assert.equals(-1, await session.claimOutingBox('gold', 120, 'season1-1save'));
         assert.equals(120, wallet.balance('gold'), '連點不重複入帳');
         assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-2save'));
         assert.equals(240, wallet.balance('gold'));
@@ -105,7 +113,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         const before = session.fame;
         assert.equals(6, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
         assert.equals(before + 6, session.fame);
-        assert.equals(6, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
         assert.equals(before + 6, session.fame, '連點不重複');
         session.creditFame(1e9);
         assert.equals(0, session.creditFame(5), '滿額再加回 0');
@@ -119,7 +127,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         session.creditCityTroops(-1e9);
         assert.equals(0, troops());
         assert.equals(150, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
-        assert.equals(150, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
         assert.equals(150, troops(), '連點不重複');
         session.creditCityTroops(cap - 100 - troops());
         assert.equals(100, await session.claimOutingBox('troops', 250, 't2', 'child-a'), '只剩 100 空位：入帳 100，顯示 100');
@@ -142,7 +150,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         assert.equals(10, ep());
         assert.equals(3, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
         assert.equals(13, ep());
-        assert.equals(3, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
         assert.equals(13, ep(), '連點不重複');
         session.creditGeneralEp('child-a', 1000);
         assert.equals(100, ep());

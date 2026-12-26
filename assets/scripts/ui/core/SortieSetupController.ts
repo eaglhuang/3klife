@@ -536,9 +536,12 @@ export class SortieSetupController {
         return new Set([...cards.slice(0, PLAYER_DECK_MAX_SIZE), ...this._ownedTallies()].map((c) => c.cardId));
     }
 
-    /** 選卡面板要出現的篩選鈕：「推薦」一定有；持有超過 8 張才加「全部」與各兵種 */
+    /** 選卡面板要出現的篩選鈕：「推薦」一定有；持有超過 8 張才加「全部」與手上有的兵種 */
     deckFilters(types: readonly string[]): string[] {
-        return this._deckPool().size > DECK_FILTER_OVER ? [DECK_FILTER_RECOMMEND, DECK_FILTER_ALL, ...types] : [DECK_FILTER_RECOMMEND];
+        const pool = this._deckPool();
+        if (pool.size <= DECK_FILTER_OVER) return [DECK_FILTER_RECOMMEND];
+        const cards = this._deps.prebattle?.cards() ?? [];
+        return [DECK_FILTER_RECOMMEND, DECK_FILTER_ALL, ...types.filter((t) => cards.some((c) => pool.has(c.cardId) && c.unitType === t))];
     }
 
     /** 選卡面板的格子：推薦的排前面；filter 可為「全部」「推薦」或某個兵種 */
@@ -658,7 +661,8 @@ export class SortieSetupController {
         const rec: PreBattleRecommendation = encounterId
             ? recommendForEncounter(encounterId, roster, prebattle.encounters(), prebattle.weights)
             : recommendPreBattleLoadout(roster, prebattle.weights);
-        const issueText = rec.issues.map((i) => t(`prebattle.issue.${i}`)).join('、');
+        // 年終守城等不在關卡表的對戰會標 UNKNOWN_ENCOUNTER：那是給程式看的，不寫給玩家
+        const issueText = rec.issues.filter((i) => i !== 'UNKNOWN_ENCOUNTER').map((i) => t(`prebattle.issue.${i}`)).join('、');
         if (!rec.commander) {
             this._notice = issueText || t('sortie.recommend.failed');
             return false;

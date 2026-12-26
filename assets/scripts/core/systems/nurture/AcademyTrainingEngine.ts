@@ -1603,6 +1603,29 @@ function applyAncestralInheritAtTurn(state: AcademyStateSnapshot, turn: number, 
     });
 }
 
+/**
+ * 弱冠禮選定戰法：有空格直接領悟；戰法格滿時掛到既有的換法待決（opportunityPending），
+ * 由玩家選換掉哪一招或保留原招（resolveOpportunityReplace 依紀事認出是弱冠禮），紀事照實寫。
+ */
+function takeRiteTactic(state: AcademyStateSnapshot, tacticId: string): void {
+    const full = state.learnedTactics.length >= ACADEMY_TACTIC_SLOTS && state.learnedTactics.indexOf(tacticId) < 0;
+    const entry = (desc: 'coming_of_age_tactic' | 'coming_of_age_tactic_full', highlightScore: number): void => {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(desc), descArgs: [tacticId], highlightScore });
+    };
+    if (!full) {
+        if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(tacticId);
+        entry('coming_of_age_tactic', 2);
+        return;
+    }
+    // 待決欄位只放得下一筆：更早的季初機緣還沒回答時，以這次親手選的為準，舊的照實記為放棄
+    const older = state.opportunityPending;
+    if (older) {
+        state.chronicles.push({ turn: state.currentTurn, kind: 'OPPORTUNITY_MISSED', title: academyChronicleTitleKey('OPPORTUNITY_MISSED'), description: academyChronicleDescKey('opportunity_missed'), descArgs: [older.candidateId], highlightScore: 0 });
+    }
+    state.opportunityPending = { candidateId: tacticId, currentTactics: [...state.learnedTactics] };
+    entry('coming_of_age_tactic_full', 0);
+}
+
 function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefined, rng: IDeterministicRng, gimmick?: IAcademyGimmickHandler): void {
     const kind = state.pendingInterrupt;
     if (!kind) throw new AcademyActionError('目前沒有待處理的打斷點');
@@ -1615,13 +1638,15 @@ function resolveInterrupt(state: AcademyStateSnapshot, optionId: string | undefi
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.midtermPoints, 'midterm');
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.turn, rng);
     } else if (kind === 'COMING_OF_AGE' && isLegacyTraitSeed(state, optionId)) {
-        if (state.learnedTraits.length < ACADEMY_TRAIT_SLOTS && state.learnedTraits.indexOf(optionId) < 0) state.learnedTraits.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_trait'), descArgs: [optionId], highlightScore: 2 });
+        const owned = state.learnedTraits.indexOf(optionId) >= 0;
+        // 目前沒有換特質的介面：格滿就照實記未承襲
+        const full = !owned && state.learnedTraits.length >= ACADEMY_TRAIT_SLOTS;
+        if (!owned && !full) state.learnedTraits.push(optionId);
+        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey(full ? 'coming_of_age_trait_full' : 'coming_of_age_trait'), descArgs: [optionId], highlightScore: full ? 0 : 2 });
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'COMING_OF_AGE') {
-        if (state.learnedTactics.length < ACADEMY_TACTIC_SLOTS) state.learnedTactics.push(optionId);
-        state.chronicles.push({ turn: state.currentTurn, kind: 'COMING_OF_AGE', title: academyChronicleTitleKey('COMING_OF_AGE'), description: academyChronicleDescKey('coming_of_age_tactic'), descArgs: [optionId], highlightScore: 2 });
+        takeRiteTactic(state, optionId);
         grantPoints(state, ACADEMY_SKILL_POINT_CONFIG.comingOfAgePoints);
         applyAncestralInheritAtTurn(state, ACADEMY_GROWTH_RULES.midtermGoal.comingOfAgeTurn, rng);
     } else if (kind === 'GRADUATION') {

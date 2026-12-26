@@ -1,7 +1,7 @@
 {
   "sortie.title": "出陣編成",
   "sortie.close": "完了",
-  "sortie.emptyHint": "先に大広間で出陣主将を選んでから、参謀官と兵站官を編成してください。",
+  "sortie.emptyHint": "先にロビーで出陣主将を選んでから、参謀官と兵站官を編成してください。",
   "sortie.commander.none": "主将：－",
   "sortie.commander": "主将：{0}（統率 {1}）",
   "sortie.commander.pick": "主将を変更",
@@ -44,7 +44,7 @@
   "sortie.best.undo": "元に戻す",
   "sortie.best.done": "ベスト編成を組みました",
   "sortie.best.failed": "使える編成を組めませんでした。現在の編成を残します",
-  "sortie.best.disabled.tutorial": "チュートリアル戦は編成不要です。そのまま出征してください",
+  "sortie.best.disabled.tutorial": "チュートリアル戦は編成不要です。そのまま出陣してください",
   "sortie.best.undone": "元の編成に戻しました",
   "sortie.best.noUndo": "戻せる編成がありません",
   "sortie.best.newNotPicked": "新しい武将 {0} は未選出：{1}",
@@ -178,5 +178,7 @@
   "sortie.deck.troop.infantry": "歩",
   "sortie.deck.troop.pikeman": "槍",
   "sortie.deck.troop.shield": "盾",
-  "sortie.deck.troop.archer": "弓"
+  "sortie.deck.troop.archer": "弓",
+  "sortie.match.intercept": "槍兵は騎兵を止められる",
+  "sortie.deck.troop.navy": "水"
 }

@@ -16,7 +16,9 @@
     ]] },
     { "stage": 4, "minFriendship": 0, "routes": [
       [{ "key": "rescue", "anyOf": ["rescue"], "count": 1 }],
-      [{ "key": "team_battle_survived", "anyOf": ["team_battle_survived"], "count": 8 }]
+      [{ "key": "team_battle_survived", "anyOf": ["team_battle_survived"], "count": 8 }],
+      [{ "key": "crisis_solved", "anyOf": ["crisis_solved_together"], "count": 2 }],
+      [{ "key": "civil_duty", "anyOf": ["civil_duty_together"], "count": 8 }]
     ] },
     { "stage": 5, "minFriendship": 60, "routes": [[
       { "key": "sworn_hall", "anyOf": ["sworn_hall"], "count": 1 },
