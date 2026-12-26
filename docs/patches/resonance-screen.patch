@@ -139,19 +139,20 @@ index cd40bd5f9..8a45b047b 100644
       * 校內事件（點了就結算）與季事件（先點選再確認）的專用畫面：有接 eventPage 且這次打斷是這兩種才接手。
       * 季事件只在打斷模式出現；校內事件在非結算中都可能出現（同修業畫面的 A／B 鈕）。
 diff --git a/assets/scripts/ui/core/RewardScreen.ts b/assets/scripts/ui/core/RewardScreen.ts
-index 86998b616..b83642f33 100644
+index 86998b616..9c2bb266f 100644
 --- a/assets/scripts/ui/core/RewardScreen.ts
 +++ b/assets/scripts/ui/core/RewardScreen.ts
-@@ -23,6 +23,8 @@ import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../missio
+@@ -23,6 +23,9 @@ import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../missio
  import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from './RewardMotion';
  import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from './RewardGoodsView';
  import { rewardScreenLayout, type RewardScreenLayout } from './RewardScreenLayout';
 +import { SPOTLIGHT_CSS, spotlightLayout } from './RewardSpotlightLayout';
++import { MaterialPlate } from '../components/MaterialPlate';
 +import { currentScreenCssScale } from './ReadableText';
  
  export interface RewardScreenDeps {
      /** Translation with a zh-TW fallback (I18nSystem.tr) */
-@@ -32,6 +34,8 @@ export interface RewardScreenDeps {
+@@ -32,11 +35,15 @@ export interface RewardScreenDeps {
      flyTarget?(res: RewardResource): Node | null;
      /** Redraw the top bar, which reads its values through `hold` */
      refreshBar?(): void;
@@ -160,16 +161,24 @@ index 86998b616..b83642f33 100644
  }
  
  const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'gems', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
-@@ -60,6 +64,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+ const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
+ const GLOW = '#ffcf4d';
++/** 白瓷材質載入前的淺底色 */
++const SPOT_PAPER = '#fbf6ea';
+ const ART_AT = 0.6;
+ const MAX_FACES = 5;
+ const ROW_FACE = 60;
+@@ -60,6 +67,9 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
      private readonly _rowArt: string[] = [];
      /** Timers of the reveal and of the collect phase */
      private readonly _clock = { t: 0 };
 +    /** 單一數值版型的跳動進度 */
 +    private readonly _spot = { p: 0 };
++    private readonly _plates = new Map<string, Node>();
      private readonly _raiser = { t: 0 };
      private readonly _unsubscribe: () => void;
      private _waiters: Array<() => void> = [];
-@@ -191,10 +197,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+@@ -191,10 +201,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
  
      private _stop(): void {
          Tween.stopAllByTarget(this._clock);
@@ -182,7 +191,7 @@ index 86998b616..b83642f33 100644
          const items = this._items();
          const title = this._title();
          this._flash.active = false;
-@@ -221,6 +229,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+@@ -221,6 +233,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
  
      private _showAll(): void {
          this._stop();
@@ -193,7 +202,7 @@ index 86998b616..b83642f33 100644
          this._flash.active = false;
          this._faceRoot.setScale(1, 1, 1);
          this._items().forEach((_, i) => {
-@@ -261,15 +273,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+@@ -261,15 +277,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
      /** Draws texts and art only; which rewards are visible belongs to the reveal */
      private _render(): void {
          const notice = this._flow.current!;
@@ -211,10 +220,21 @@ index 86998b616..b83642f33 100644
          this._panel(L.card, 30, C.panel, C.gold);
          this._title();
          // Long text shrinks to the card width (the labels use SHRINK); without data nothing is shown
-@@ -285,6 +294,60 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
+@@ -285,6 +298,75 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
          this._renderHint();
      }
  
++    /** 共用白瓷材質板（不自畫）；節點同名重用 */
++    private _plate(name: string, r: RewardScreenLayout['card'], kind: 'panel' | 'main', cssScale: number): void {
++        let node = this._plates.get(name);
++        if (!node) {
++            node = this._child(name, this._layer);
++            this._plates.set(name, node);
++        }
++        this._place(node, r);
++        MaterialPlate.attach(node, { material: 'porcelain', kind, cssScale });
++    }
++
 +    /** 半透明遮罩底 */
 +    private _dimShade(): void {
 +        this._shade.clear();
@@ -238,7 +258,7 @@ index 86998b616..b83642f33 100644
 +        const spot = this._flow.current!.spotlight!;
 +        this._spot.p = p;
 +        const layout = this._layout as ReturnType<typeof spotlightLayout>;
-+        this._text('spotValue', this._tr(REWARD_TEXT.amount, `${rolledAmount(spot.amount, p)}${spot.suffix}`), layout.gains[0], SPOTLIGHT_CSS.value * layout.unit, C.title, 'center', true);
++        this._text('spotValue', this._tr(REWARD_TEXT.amount, `${rolledAmount(spot.amount, p)}${spot.suffix}`), layout.gains[0], SPOTLIGHT_CSS.value * layout.unit, C.ink, 'center', true);
 +    }
 +
 +    private _renderSpotlight(): void {
@@ -248,9 +268,11 @@ index 86998b616..b83642f33 100644
 +        const L = this._beginPage((w, h) => spotlightLayout(w, h, cssScale)) as ReturnType<typeof spotlightLayout>;
 +        const font = (css: number): number => Math.round(css * L.unit);
 +        this._dimShade();
-+        this._panel(L.card, 30, C.panel, C.gold);
-+        this._text('title', this._tr(spot.title), L.title, font(SPOTLIGHT_CSS.title), C.title, 'center', true);
-+        const line = this._text('spotLine', this._tr(spot.line), L.source, font(SPOTLIGHT_CSS.line), C.sub, 'center');
++        // 淺色白瓷（spec-1227b 通用）：材質圖載好前先用淺底墊著
++        this._panel(L.card, 30, SPOT_PAPER, C.gold);
++        this._plate('SpotCard', L.card, 'panel', L.scale * cssScale);
++        this._text('title', this._tr(spot.title), L.title, font(SPOTLIGHT_CSS.title), C.ink, 'center', true);
++        const line = this._text('spotLine', this._tr(spot.line), L.source, font(SPOTLIGHT_CSS.line), C.ink, 'center');
 +        line.enableWrapText = true;
 +        line.lineHeight = Math.round(font(SPOTLIGHT_CSS.line) * 1.3);
 +        this._scene.node.active = false;
@@ -265,7 +287,9 @@ index 86998b616..b83642f33 100644
 +            this._faces[i].render({ generalId: id, tier: 1, gain: 0, gainText: '' });
 +        });
 +        // 主鈕只是提示：點任何地方都算（點擊由整個畫面處理，按鈕不另外接一次）
-+        this._button('continue', L.hint, { label: this._tr(spot.button), size: font(SPOTLIGHT_CSS.button), kind: 'gold', press: () => undefined });
++        this._panel(L.hint, L.hint.h / 2, SPOT_PAPER, C.gold);
++        this._plate('SpotButton', L.hint, 'main', L.scale * cssScale);
++        this._text('spotButton', this._tr(spot.button), L.hint, font(SPOTLIGHT_CSS.button), C.ink, 'center', true);
 +        this._spotValue(this._spot.p);
 +    }
 +
@@ -446,10 +470,10 @@ index 416846c73..ed5e11b20 100644
                  lookup: (key: string): string => services().i18n.t(key),
 diff --git a/tests/AcademyResonanceScreen.test.ts b/tests/AcademyResonanceScreen.test.ts
 new file mode 100644
-index 000000000..9f09be680
+index 000000000..85a853a92
 --- /dev/null
 +++ b/tests/AcademyResonanceScreen.test.ts
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,139 @@
 +// @spec-source → docs/ui-ux/spec-1226f-resonance.md 重大共鳴彈窗
 +import { Node } from 'cc';
 +import { spotlightLayout, SPOTLIGHT_CSS } from '../assets/scripts/ui/core/RewardSpotlightLayout';
@@ -497,7 +521,7 @@ index 000000000..9f09be680
 +    };
 +}
 +
-+const VIEWS = [['直拿 390x844', 390, 844, 1080, 1920], ['橫拿 844x390', 844, 390, 1920, 1080], ['橫拿 667x375', 667, 375, 1920, 1080]] as const;
++const VIEWS = [['直拿 390x844', 390, 844, 1080, 1920], ['橫拿 844x390', 844, 390, 1920, 1080], ['橫拿 667x375', 667, 375, 1920, 1080], ['直拿 375x812', 375, 812, 1080, 1920], ['橫拿 812x375', 812, 375, 1920, 1080]] as const;
 +
 +export function createAcademyResonanceScreenSuite(): TestSuite {
 +    const suite = new TestSuite('AcademyResonanceScreen (重大共鳴)');
@@ -572,6 +596,8 @@ index 000000000..9f09be680
 +            const texts = (n: Node): string[] => [n.getComponent(cc.Label)?.string ?? '', ...n.children.flatMap(texts)];
 +            const value = (): string => texts(screen.node).filter((t) => t.startsWith('+')).join();
 +            assert.equals('+0%', value());
++            const names = (n: Node): string[] => [n.name, ...n.children.flatMap(names)];
++            assert.isTrue(['SpotCard', 'SpotButton'].every((x) => names(screen.node).includes(x)), '白瓷板沒掛上');
 +            assert.isTrue(['重大共鳴', '一句話', '繼續'].every((t) => texts(screen.node).includes(t)));
 +            screen.node.emit(Node.EventType.TOUCH_END);
 +            assert.equals('+86%', value());
