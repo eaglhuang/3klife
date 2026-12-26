@@ -83,7 +83,7 @@ export interface BattleSpec {
     /** 主將帶哪一招奧義：指定 id；null＝不放奧義；undefined＝照武將資料 */
     playerUlt?: string | null;
     /** 時間到看戰果（事後可換算成算輸）；late＝軍糧上限＋升階補兵；patch＝套用哪一招的改法 */
-    judge?: boolean; late?: boolean; patch?: string;
+    judge?: boolean; late?: boolean; patch?: string; fire?: boolean;
     /** 主線關卡 id：地形、天氣、戰法場景、開場敵陣、時限、敵方戰力匹配照正式開戰流程 */
     encounter?: string;
     enemyUlt?: string | null;
@@ -203,6 +203,10 @@ import { playerPowerOfGeneral, loadEnemyScale, createGeneral } from '../../asset
 import { siegeDefenderOf, resolveDefenseTurnLimit } from '../../assets/scripts/core/systems/DefenseBattle';
 import { computeSortiePoolMax, getFieldDeployTroopCost, scenePresetIdOf, getTacticTpCost } from '../../assets/scripts/core/systems/SortieDeploy';
 
+/** 模擬敵計發作次數（檢查用） */
+export const fireHits = { n: 0 };
+import { igniteUnit } from '../../assets/scripts/battle/runtime/BurnIgnite';
+
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const svc = services();
     svc.session.setRandomSource(rng(spec.seed));
@@ -255,6 +259,19 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
+        // spec.fire：敵方「火攻」（沒識破才發作）。第一次接戰時點燃我方場上部隊並掛 3 回合減益；
+        // 數值照 cloud-B 的 fixed-tactic-sim（強度 0.85），遊戲本身還沒有敵計，這是模擬覆寫。
+        if (spec.fire) {
+            const resolver = (ctrl as any).combatResolver; const orig = resolver.resolveCombat.bind(resolver); let lit = false;
+            resolver.resolveCombat = (a: any, d: any, sv: any): void => {
+                if (!lit) {
+                    lit = true; fireHits.n += 1; const k = 0.85;
+                    for (const u of Array.from(ctrl.state.units.values() as Iterable<any>)) if (u.faction === Faction.Player && !u.isDead()) igniteUnit(ctrl.state, u);
+                    ctrl.state.setMassDebuff(Faction.Player, { turnsLeft: 3, accuracyPenalty: 0, critPenalty: 0, attackMultiplier: 1, damageTakenMultiplier: Math.min(1.7, 1 + 0.15 * k), dotPct: Math.min(0.15, 0.1 * k) });
+                }
+                orig(a, d, sv);
+            };
+        }
         if (spec.enemyTroops) ctrl.overrideEnemyDeployTroops(spec.enemyTroops);
         ctrl.configureSortie({
             commandCapacity: computeCommandCapacity({ lea: pg.lea, generalRank: 0 }),
