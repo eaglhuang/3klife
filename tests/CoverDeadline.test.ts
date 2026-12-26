@@ -92,9 +92,17 @@ export function createCoverDeadlineSuite(): TestSuite {
 
     suite.test('換場／戰場永不回應：以第一次上膛起算，再上膛不延長', () => withGame((p) => {
         coverDeadline.arm();
-        p.advance(40_000);
+        p.advance(19_999);
+        assert.equals(0, p.body.length);
+        p.advance(1);
+        // 20 秒：下方問一句、只有重試鈕
+        assert.equals('cover-deadline-ask', p.body[0].id);
+        assert.equals('還在載入，要重試嗎？,重試', p.body[0].children.map((c) => c.textContent).join(','));
+        p.advance(20_000);
         coverDeadline.arm();
         p.advance(20_000);
+        assert.equals(1, p.body.length);
+        assert.equals('cover-deadline', p.body[0].id);
         assert.equals(2, p.buttons().length);
         coverDeadline.done();
         assert.equals(0, p.body.length);
@@ -105,12 +113,20 @@ export function createCoverDeadlineSuite(): TestSuite {
         p.advance(30_000);
         coverDeadline.hold();
         p.advance(600_000);
-        assert.equals(0, p.body.length);
+        assert.equals('cover-deadline-ask', p.body[0].id);
         coverDeadline.resume();
         p.advance(29_999);
-        assert.equals(0, p.body.length);
+        assert.equals('cover-deadline-ask', p.body[0].id);
         p.advance(1);
         assert.equals(2, p.buttons().length);
+    }));
+
+    suite.test('20 秒後載好：詢問條自己收掉，之後也不出面板', () => withGame((p) => {
+        coverDeadline.arm();
+        p.advance(25_000);
+        coverDeadline.done();
+        p.advance(120_000);
+        assert.equals(0, p.body.length);
     }));
 
     suite.test('沒有範本腳本的環境呼叫無事；重試回 false 讓呼叫端退回原做法', () => {
