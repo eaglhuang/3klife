@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { LOADING_HERO, loadingClamp, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
+import { LOADING_HERO, loadingClamp, loadingHasText, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
 import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 
 export function createLoadingHeroPageSuite(): TestSuite {
@@ -39,6 +39,17 @@ export function createLoadingHeroPageSuite(): TestSuite {
         assert.equals('短', loadingClamp('短', 300, 2, estimateTextWidth));
         const long = loadingClamp('長'.repeat(100), 300, 2, estimateTextWidth);
         assert.isTrue(long.endsWith('…') && estimateTextWidth(long, 18) <= 600);
+    });
+
+    suite.test('其他語系沒有台詞稱號提示：那幾塊不佔位，名字與進度照舊', () => {
+        assert.isTrue(loadingHasText('zh-TW'));
+        assert.isFalse(loadingHasText('en') || loadingHasText('ja') || loadingHasText('zh-CN'));
+        const none = { title: false, quote: false, hint: false };
+        for (const [w, h] of [[375, 731], [718, 354]]) {
+            const l = loadingHeroLayout(w, h, none);
+            assert.isTrue(l.panel.h < loadingHeroLayout(w, h).panel.h / 2 && l.quote.h === 0 && l.hint.h === 0);
+            for (const b of [l.name, l.bar, l.percent]) assert.isTrue(Math.abs(b.y - l.panel.y) + b.h / 2 <= l.panel.h / 2 + 0.01, `${w}x${h}`);
+        }
     });
 
     return suite;

@@ -29,6 +29,14 @@ export function loadingHeroText(
     };
 }
 
+/** 台詞、稱號、小提示只有繁中；其他語系整塊不顯示，不混中文 */
+export function loadingHasText(locale: string): boolean {
+    return locale === 'zh-TW';
+}
+
+/** 哪幾塊有字；沒有的塊不佔高度 */
+export interface LoadingHeroParts { readonly title: boolean; readonly quote: boolean; readonly hint: boolean }
+
 /** 一次載入只挑一條；系統與歷史兩池，含藏起來的詞就跳過 */
 export function pickLoadingHint(
     content: { categories?: Partial<Record<string, readonly string[]>> } | null | undefined, random: () => number = Math.random,
@@ -52,13 +60,19 @@ export interface LoadingHeroLayout {
 }
 
 /** width、height＝安全區內可用大小；回傳以它的中心為原點、y 向上 */
-export function loadingHeroLayout(width: number, height: number): LoadingHeroLayout {
+export function loadingHeroLayout(
+    width: number, height: number, parts: LoadingHeroParts = { title: true, quote: true, hint: true },
+): LoadingHeroLayout {
     const { line, pad, gap, bar } = LOADING_HERO;
     const portrait = height >= width;
     // 台詞與提示各最多三行；矮畫面退成兩行
     const textLines = height >= 340 ? 3 : 2;
     const nameH = 36;
-    const panelH = pad * 2 + nameH + line + gap + textLines * line + gap + textLines * line + gap + bar + 4 + line;
+    const titleH = parts.title ? line : 0;
+    const quoteH = parts.quote ? textLines * line : 0;
+    const hintH = parts.hint ? textLines * line : 0;
+    const after = (size: number): number => (size ? size + gap : 0);
+    const panelH = pad * 2 + nameH + titleH + gap + after(quoteH) + after(hintH) + bar + 4 + line;
     const panelW = portrait ? width - gap * 2 : Math.round(width * 0.56);
     const h = portrait ? panelH : Math.min(panelH, height);
     const panel = {
@@ -77,9 +91,9 @@ export function loadingHeroLayout(width: number, height: number): LoadingHeroLay
         return box;
     };
     const name = take(nameH);
-    const title = take(line, gap);
-    const quote = take(textLines * line, gap);
-    const hint = take(textLines * line, gap);
+    const title = take(titleH, gap);
+    const quote = take(quoteH, quoteH ? gap : 0);
+    const hint = take(hintH, hintH ? gap : 0);
     const barBox = take(bar, 4);
     const percent = take(line);
     return { hero, panel, name, title, quote, hint, bar: barBox, percent, textLines };

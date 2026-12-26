@@ -105,7 +105,8 @@ export class LoadingHeroPage {
         const host = this.node.parent!;
         const inset = uiHostInsets(host);
         const px = uiPx(1);
-        const css = loadingHeroLayout((size.width - inset.left - inset.right) / px, (size.height - inset.top - inset.bottom) / px);
+        const parts = { title: !!this._view?.title, quote: !!this._view?.quote, hint: !!this._hint };
+        const css = loadingHeroLayout((size.width - inset.left - inset.right) / px, (size.height - inset.top - inset.bottom) / px, parts);
         const cx = (inset.left - inset.right) / 2;
         const cy = (inset.bottom - inset.top) / 2;
         return { full: { w: size.width, h: size.height }, css, at: (b) => ({ x: cx + b.x * px, y: cy + b.y * px, w: b.w * px, h: b.h * px }) };
@@ -129,8 +130,8 @@ export class LoadingHeroPage {
         const shown = this._view;
         if (shown) {
             write('Name', shown.name, css.name, LOADING_HERO.name, true, false);
-            write('Title', shown.title, css.title, LOADING_HERO.text, false, false);
-            write('Quote', loadingClamp(shown.quote, css.quote.w, css.textLines, estimateTextWidth), css.quote, LOADING_HERO.text, true, true);
+            if (shown.title) write('Title', shown.title, css.title, LOADING_HERO.text, false, false);
+            if (shown.quote) write('Quote', loadingClamp(shown.quote, css.quote.w, css.textLines, estimateTextWidth), css.quote, LOADING_HERO.text, true, true);
         }
         if (this._hint) {
             const hint = `${uiString({ key: 'ui.mingjing.loading.tip_label', zhTW: '小提示' })}：${this._hint}`;

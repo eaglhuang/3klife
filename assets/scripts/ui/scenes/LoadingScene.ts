@@ -29,7 +29,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { sceneLoadingProgressText } from '../core/UIBloodlineMirrorLoading';
 import { loadGachaLines } from '../core/GachaLines';
 import { LoadingHeroPage } from '../loading/LoadingHeroPage';
-import { loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
+import { loadingHasText, loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
 import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, type LoadingTipsContent } from '../../core/systems/LoadingTips';
 import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
 import { battleTr } from '../../core/managers/BattleTr';
@@ -1813,12 +1813,13 @@ export class LoadingScene extends Component {
             this._loadingText = (id) => {
                 const general = (all ?? []).find((g) => g.id === id) ?? { id };
                 const text = loadingHeroText(general, lines);
-                return { ...text, name: battleGeneralDisplayName(id, text.name, battleTr) };
+                const local = loadingHasText(services().i18n.currentLocale) ? text : { ...text, title: '', quote: '' };
+                return { ...local, name: battleGeneralDisplayName(id, text.name, battleTr) };
             };
             let index = 0;
             const at = (i: number) => entries[i % entries.length];
             this._mirrorLoadingShown = at(0);
-            page.setHint(pickLoadingHint(tips));
+            page.setHint(loadingHasText(services().i18n.currentLocale) ? pickLoadingHint(tips) : '');
             const prepare = (i: number): void => page.prepare(at(i).id, mirrorHeroKind(at(i).id) ?? 'avatar');
             // 目前這位的圖晚到：換上來，再去載下一位
             page.onReady = (id) => {
