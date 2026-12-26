@@ -34,7 +34,7 @@ function patchCc(): () => void {
 }
 
 /** 真的方向控制器、場景重載器與大廳閘門；引擎（時鐘、畫布、換場）是替身 */
-function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefined) {
+function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefined, beforeReload?: () => Promise<boolean>, onSaveGiveUp?: () => void) {
     const manager = require('../assets/scripts/ui/core/OrientationManager');
     const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
     let now = 0, seq = 0, reloads = 0;
@@ -81,7 +81,7 @@ function createHall(start: O, sceneFields: (scene: Fake) => void = () => undefin
         if (!first) reloads++;
     };
     const reloader = new OrientationSceneReloader({
-        currentScene: () => 'LobbyScene', notify: () => undefined,
+        currentScene: () => 'LobbyScene', notify: () => undefined, beforeReload, onSaveGiveUp,
         canReloadNow: () => !gate || gate(),
         reload: () => { later(() => build(false), 100); },
         setTimer: (fn, ms) => later(fn, ms),
@@ -140,6 +140,43 @@ export function createHallRotate1227cFixSuite(): TestSuite {
             } finally { restore(); }
         });
     }
+
+    for (const turns of [1, 5]) {
+        suite.test(`存檔恆失敗、轉 ${turns} 次：9 秒後沒有遮罩、存檔重試有上限、玩家看得到提示`, async () => {
+            const restore = patchCc();
+            try {
+                let saves = 0, notices = 0;
+                const hall = createHall('portrait', () => undefined, async () => { saves++; return false; }, () => { notices++; });
+                for (let i = 0; i < turns; i++) { hall.rotate(); await hall.advance(i < turns - 1 ? 2000 : 0); }
+                await hall.advance(9000);
+                assert.isFalse(hall.covered(), '9 秒後仍蓋著');
+                const stable = saves;
+                await hall.advance(20000);
+                assert.isFalse(hall.covered());
+                assert.equals(stable, saves, '放棄後不再為轉向存檔');
+                assert.isTrue(saves <= 3 * turns, `存了 ${saves} 次`);
+                assert.equals(0, hall.reloads());
+                assert.isTrue(notices >= 1, '沒有提示');
+            } finally { restore(); }
+        });
+    }
+
+    suite.test('遮罩上限從第一次蓋上起算：掀開再蓋不重新計時', async () => {
+        const restore = patchCc();
+        try {
+            // 存檔一直不回來：重載停在存檔，只剩硬上限能掀開
+            const hall = createHall('portrait', () => undefined, () => new Promise<boolean>(() => undefined));
+            hall.rotate();
+            assert.isTrue(hall.covered());
+            await hall.advance(6000);
+            hall.scene()._dropRotationCover();
+            hall.scene()._coverForRotation(hall.device());
+            await hall.advance(2500);
+            assert.isFalse(hall.covered(), '重蓋不得延長上限');
+            hall.scene()._coverForRotation(hall.device());
+            assert.isFalse(hall.covered(), '超過上限不再為同一次轉向蓋');
+        } finally { restore(); }
+    });
 
     suite.test('新手教學中轉向，看完教學後紅顏與子嗣通知都發得出來', async () => {
         const restore = patchCc();

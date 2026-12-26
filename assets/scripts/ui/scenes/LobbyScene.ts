@@ -4,7 +4,7 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
 import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
-import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
+import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
@@ -7166,7 +7166,10 @@ export class LobbyScene extends Component {
             const ok = decide(to);
             // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住。蓋不蓋用跟能不能重載同一個判斷，
             // 不會重載（例如開著確認窗、更新提示）就不蓋；關掉後由 flushPendingOrientationReload 補重載
-            if (to) this._coverForRotation(ok && decide() ? to : this._builtOrientation);
+            if (to) {
+                if (to === this._builtOrientation || (ok && decide())) this._coverForRotation(to);
+                else this._dropRotationCover();
+            }
             return ok;
         }));
     }
@@ -7176,17 +7179,39 @@ export class LobbyScene extends Component {
     private _rotationCover: Node | null = null;
     private _builtOrientation = peekOrientation();
 
-    /** 轉到跟這份大廳不同的方向：整面蓋住直到重載換掉場景；又轉回來就掀開 */
+    /** 這次轉向（目標方向）與它的硬上限是否已到；轉回原方向才算下一次 */
+    private _coverTarget: 'portrait' | 'landscape' | null = null;
+    private _coverDeadline: { expired: boolean } | null = null;
+
+    /**
+     * 轉到跟這份大廳不同的方向：整面蓋住直到重載換掉場景；又轉回來就掀開。
+     * 上限從這次轉向第一次蓋上起算，掀開再蓋不會重新計時，超過就不再為這次轉向蓋。
+     */
     private _coverForRotation(to: 'portrait' | 'landscape'): void {
-        this._rotationCover?.destroy();
-        this._rotationCover = null;
-        if (to === this._builtOrientation) return;
+        if (to === this._builtOrientation) {
+            this._coverTarget = null;
+            this._dropRotationCover();
+            return;
+        }
+        if (this._coverTarget !== to) {
+            this._dropRotationCover();
+            this._coverTarget = to;
+            const deadline: { expired: boolean } = { expired: false };
+            this._coverDeadline = deadline;
+            this.scheduleOnce(() => {
+                deadline.expired = true;
+                if (this._coverDeadline === deadline) this._dropRotationCover();
+            }, ROTATION_COVER_MAX_SEC);
+        }
+        if (this._coverDeadline?.expired || this._rotationCover) return;
         const parent = this.node?.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         if (!parent?.isValid) return;
-        const cover = createRotationCover(parent);
-        this._rotationCover = cover;
-        // 存檔失敗等原因沒重載成功時不能一直黑著
-        this.scheduleOnce(() => { if (this._rotationCover === cover) { cover.destroy(); this._rotationCover = null; } }, ROTATION_COVER_MAX_SEC);
+        this._rotationCover = createRotationCover(parent);
+    }
+
+    private _dropRotationCover(): void {
+        this._rotationCover?.destroy();
+        this._rotationCover = null;
     }
 
     /** 轉向重載與新版重整共用：成長小事查詢中、換季彈窗兩步之間畫面看似閒置，重載會丟掉記憶體裡的年報與典禮 */
@@ -7263,7 +7288,7 @@ export class LobbyScene extends Component {
         if (!canvas?.isValid) return;
         const names = this._activeCanvasHostNames();
         // 蓋上之後才跳出確認窗、這次重載不成了：掀開，別蓋住它
-        if (this._rotationCover && !this._canReloadHall()) this._coverForRotation(this._builtOrientation);
+        if (this._rotationCover && (!this._canReloadHall() || orientationReloadGaveUp())) this._dropRotationCover();
         // 確認窗剛關、這一拍補重載：一樣先蓋住，存檔到換場之間不露出放大的舊版面
         if (flushPendingOrientationReload()) this._coverForRotation(peekOrientation());
         // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
