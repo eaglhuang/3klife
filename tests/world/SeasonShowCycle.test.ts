@@ -4,7 +4,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
-import { createSeasonCycle, createSeasonCycleSink, toShowScriptInput, type SeasonCycleStep } from '../../assets/scripts/core/world/SeasonShowCycle';
+import { createSeasonCycle, createSeasonCycleSink, SEASON_RANDOM_EVENTS_SHOW, toShowScriptInput, type SeasonCycleStep } from '../../assets/scripts/core/world/SeasonShowCycle';
+import { normalizeRaidParams } from '../../assets/scripts/core/world/FrontierRaidEvents';
 import { normalizeGenParams } from '../../assets/scripts/core/world/SeasonEventGenerator';
 import { buildShowScript, type ShowScriptInput } from '../../assets/scripts/core/world/SeasonShowStage';
 import { GameSession, InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
@@ -71,6 +72,33 @@ export function createSeasonShowCycleSuite(): TestSuite {
         assert.equals(run(), run());
         const sink = createSeasonCycleSink(createSeasonCycle({ world: realWorld(), params, seed: 1 }), () => { throw new Error('boom'); });
         sink({ seasonIndex: 0 });
+    });
+
+    suite.test('正式路徑預設關閉亂數事件：開關為 false，關閉時季序照推進、事件為空、城池狀態不變', () => {
+        assert.equals(false, SEASON_RANDOM_EVENTS_SHOW, '正式路徑預設只演真實紀錄');
+        const w = realWorld();
+        const cycle = createSeasonCycle({ world: w, params, seed: 7, randomEvents: false });
+        const before = JSON.stringify(cycle.state.cityNation);
+        for (let s = 0; s < 4; s++) {
+            const st = cycle.step(s);
+            assert.equals(0, st.graded.length, `季 ${s} 不應有亂數事件`);
+            assert.equals(0, st.exiled.length, `季 ${s} 不應有流亡`);
+        }
+        assert.equals(4, cycle.nextSeason);
+        assert.equals(before, JSON.stringify(cycle.state.cityNation), '城旗（城池歸屬）不應被改');
+        assert.equals(JSON.stringify(w.startOwners), JSON.stringify(cycle.state.cityNation), '與開局歸屬相同');
+    });
+
+    suite.test('關閉亂數時邊疆部族劫掠也不產生；預設 randomEvents 不給仍照舊產生事件', () => {
+        const raids = normalizeRaidParams(readJson('frontier-raids.provisional.json'));
+        const off = createSeasonCycle({ world: realWorld(), params, seed: 5, randomEvents: false, frontier: raids });
+        for (let s = 0; s < 4; s++) assert.equals(0, off.step(s).graded.length, `季 ${s}`);
+        const on = createSeasonCycle({ world: realWorld(), params, seed: 7 });
+        const onRaids = createSeasonCycle({ world: realWorld(), params, seed: 5, frontier: raids });
+        let raidOn = 0;
+        for (let s = 0; s < 4; s++) raidOn += onRaids.step(s).graded.filter((g) => g.event.id.startsWith('frontier:')).length;
+        assert.isTrue(raidOn > 0, '對照組：開啟時一年內應有部族事件');
+        assert.isTrue(on.step(0).graded.length + on.step(1).graded.length > 0, '預設（未指定）仍產生事件');
     });
 
     suite.test('GameSession 接線：每次 advanceSeason 呼叫 sink，季序依序 0～3；不掛 sink 時照常換季', async () => {
