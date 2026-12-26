@@ -72,19 +72,21 @@ function groups(owners) {
 /**
  * 敵我共用的唯一判定。同勢力相連的城是一群；群外鄰城只要有願意通商的勢力（結盟或邦交友好）就不算圍。
  * 一般城：這群走不到主城＝被圍。
- * 主城（總PM 12/26 定案）：鄰城沒有一座是自己的、沒有通商對象，而且至少 2 座（只有 1 座鄰城時就是那 1 座）在交戰中的敵人手上＝被圍。
+ * 主城（總PM 12/26 定案「看整群」）：主城這一群含主城不超過 HOME_GROUP_MAX 座、沒有通商對象、
+ * 群外每一座鄰城都在交戰中的敵人手上＝被圍。和遊戲端 core/world/SiegeRules.ts 同一套規則。
  * trades(a, b)＝b 願不願意跟 a 通商；war(a, b)＝兩家是否交戰中。
  */
+const HOME_GROUP_MAX = 3;
 function besiegedCities(owners, homeOf, trades, war) {
     const out = new Set();
     for (const g of groups(owners)) {
         const hasHome = g.cities.includes(homeOf[g.owner]);
-        if (hasHome && g.cities.length > 1) continue; // 主城身邊有自己的城
+        if (hasHome && g.cities.length > HOME_GROUP_MAX) continue;
         const open = g.cities.some((c) => [...ADJ[c]].some((y) => owners[y] !== g.owner && trades(g.owner, owners[y])));
         if (open) continue;
         if (hasHome) {
-            const around = [...ADJ[g.cities[0]]];
-            if (around.filter((y) => war(g.owner, owners[y])).length < Math.min(2, around.length)) continue;
+            const outer = g.cities.flatMap((c) => [...ADJ[c]]).filter((y) => owners[y] !== g.owner);
+            if (!outer.length || !outer.every((y) => war(g.owner, owners[y]))) continue;
         }
         out.add(g);
     }
@@ -112,6 +114,7 @@ function run(seat, seed, o) {
     const besiegedNow = () => besiegedCities(owners, homeOf, trades, war);
     let pending = null; // 12 城後：上一季預警、本季開戰的那一家
     let homeStreak = 0;
+    let marks = new Set(); // 上季末就符合被圍條件的「城:城主」；下一季才生效
     const state = Object.fromEntries(IDS.map((i) => [i, { morale: 100, food: TIER_FOOD[city[i].tier] }]));
     const takenAt = {};
     let threats = [];
@@ -181,7 +184,9 @@ function run(seat, seed, o) {
             }
         }
         // 4. 季末包圍結算（敵我同一支函式、同一套數字；同一受圍群存糧平均）
-        const sieges = besiegedNow();
+        const now = [...besiegedNow()];
+        const sieges = new Set(now.map((g) => ({ owner: g.owner, cities: g.cities.filter((c) => marks.has(c + ':' + g.owner)) })).filter((g) => g.cities.length));
+        marks = new Set(now.flatMap((g) => g.cities.map((c) => c + ':' + g.owner)));
         const hit = citiesOf(sieges);
         if (hit.has(homeOf.player)) { stat.homeSieged++; homeStreak++; stat.homeLongest = Math.max(stat.homeLongest, homeStreak); } else homeStreak = 0;
         stat.aiHomeSieged += Object.entries(homeOf).filter(([n, c]) => n !== 'player' && c && owners[c] === n && hit.has(c)).length;
