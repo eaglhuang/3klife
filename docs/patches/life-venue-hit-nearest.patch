@@ -1,0 +1,175 @@
+diff --git a/assets/scripts/ui/life/LifeVenueFigureHit.ts b/assets/scripts/ui/life/LifeVenueFigureHit.ts
+index 71a962fb3..084bdd4d3 100644
+--- a/assets/scripts/ui/life/LifeVenueFigureHit.ts
++++ b/assets/scripts/ui/life/LifeVenueFigureHit.ts
+@@ -3,12 +3,13 @@
+  *
+  *  - 點擊框只取身體中間的 6 成寬（透明邊不算），但寬高都不小於 44 px（手指可點的最小熱區）。
+  *  - 圖的顯示大小不變；這裡只算點擊框。
+- *  - 框重疊時：當班武將（有 jobIcon）優先；同為當班或同為一般，依 y 順序，靠前（order 大）的人優先。
++ *  - 框重疊時：手指離誰的框中心近就是誰（不看上下層）；一樣近才看當班（有 jobIcon）、再看靠前（order 大）。
+  */
+ 
+ export interface VenueHitBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+ 
+-export const VENUE_HIT_MIN_PX = 44;
++/** 最小熱區（設計單位）：手機寬 360 CSS px 對 1080 設計寬，132 ＝ 44 CSS px */
++export const VENUE_HIT_MIN_PX = 132;
+ export const VENUE_HIT_WIDTH_FRAC = 0.6;
+ 
+ /**
+@@ -27,12 +28,15 @@ export function venueHitContains(b: VenueHitBox, px: number, py: number): boolea
+ 
+ export interface VenueHitEntry { readonly id: string; readonly box: VenueHitBox; readonly duty: boolean; readonly order: number }
+ 
+-/** 點到的人：先看當班（duty），再看 order 較大（較靠前）；都沒點到回 null */
++/** 點到的人：框內有誰就比「手指到框中心」的距離，近者得；一樣近才看當班、再看靠前。都沒點到回 null */
+ export function pickVenueHit(hits: readonly VenueHitEntry[], px: number, py: number): string | null {
+     let best: VenueHitEntry | null = null;
++    let bestDist = Infinity;
+     for (const h of hits) {
+         if (!venueHitContains(h.box, px, py)) continue;
+-        if (!best || (h.duty && !best.duty) || (h.duty === best.duty && h.order > best.order)) best = h;
++        const dist = Math.hypot(px - (h.box.x + h.box.w / 2), py - (h.box.y + h.box.h / 2));
++        const tie = !!best && Math.abs(dist - bestDist) < 1e-6 && (h.duty !== best.duty ? h.duty : h.order > best.order);
++        if (!best || tie || dist < bestDist - 1e-6) { best = h; bestDist = dist; }
+     }
+     return best ? best.id : null;
+ }
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+index 99fd318a8..968166be8 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+@@ -12,7 +12,7 @@
+  */
+ import { REST_POSE } from '../LifeMiniModel';
+ import type { MiniStageActor } from './LifeMiniPlayer';
+-import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
++import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
+ import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
+ import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
+ import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+@@ -22,7 +22,7 @@ import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, typ
+ import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
+ import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
+ import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+-import { venueHitBox, type VenueHitBox } from '../LifeVenueFigureHit';
++import { pickVenueHit, venueHitBox, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
+ import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
+ import { paintCityEmote } from './LifeCityEmoteArt';
+ import type { CityEmote } from '../LifeCityQHeadModel';
+@@ -89,6 +89,7 @@ export class LifeVenueFigureLayer {
+     private hitNormal: Node | null = null;
+     private hitDuty: Node | null = null;
+     private readonly hitOrder = new Map<Node, number>();
++    private readonly hits: VenueHitEntry[] = [];
+     private viewHalfW = 0;
+     private doings: Readonly<Record<string, VenueDoing>> = {};
+     private pair: { fx: Node; group: Node } | null = null;
+@@ -240,13 +241,23 @@ export class LifeVenueFigureLayer {
+         n.getComponent(Sprite)!.enabled = false;
+         placeBox(n, box.x, box.y, box.w, box.h);
+         this.hitOrder.set(n, order);
++        this.hits.push({ id: e.id, box, duty: !!e.jobIcon, order });
+         const idx = parent.children.findIndex((c) => c !== n && (this.hitOrder.get(c) ?? 0) > order);
+         if (idx >= 0) n.setSiblingIndex(idx);
+         n.on(Node.EventType.TOUCH_START, () => undefined);
+-        n.on(Node.EventType.TOUCH_END, () => onTap(e.id));
++        n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(e.id, ev)));
+         this.raiseOverlay();
+     }
+ 
++    /** 收到觸控的是最上層的框；重疊處改給中心離手指最近的人（框座標＝本層座標） */
++    private tapTarget(fallback: string, ev?: EventTouch): string {
++        const ui = this.root.getComponent(UITransform);
++        const at = ev?.getUILocation?.();
++        if (!ui || !at) return fallback;
++        const p = ui.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
++        return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
++    }
++
+     /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
+     private raiseOverlay(): void {
+         const top = (): number => this.root.children.length - 1;
+@@ -647,6 +658,7 @@ export class LifeVenueFigureLayer {
+         this.hitNormal = null;
+         this.hitDuty = null;
+         this.hitOrder.clear();
++        this.hits.length = 0;
+         for (const b of this.bodies) Tween.stopAllByTarget(b);
+         this.bodies.length = 0;
+         const walks = this.walkViews;
+diff --git a/tests/LifeVenueFigureHit.test.ts b/tests/LifeVenueFigureHit.test.ts
+index 88a98a288..235907e73 100644
+--- a/tests/LifeVenueFigureHit.test.ts
++++ b/tests/LifeVenueFigureHit.test.ts
+@@ -3,26 +3,27 @@
+  * 由 run-cli.ts 自動蒐集 create*Suite()。
+  */
+ import { assert, TestSuite } from './TestRunner';
++import { LifeVenueFigureLayer } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
+ import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
+ 
+ export function createLifeVenueFigureHitSuite(): TestSuite {
+     const suite = new TestSuite('LifeVenueFigureHit (店內小人點擊範圍)');
+ 
+     suite.test('點擊框取身體中間 6 成寬、水平置中，高度為整張圖高', () => {
+-        const b = venueHitBox(300, 10, 200, 400);
+-        assert.equals(120, b.w);
++        const b = venueHitBox(300, 10, 400, 400);
++        assert.equals(240, b.w);
+         assert.equals(400, b.h);
+-        assert.equals(240, b.x);
++        assert.equals(180, b.x);
+         assert.equals(10, b.y);
+     });
+ 
+-    suite.test('熱區最小 44 px：窄的小人與矮的小人都補到 44', () => {
++    suite.test('熱區最小值（手機 44 CSS px）：窄的小人與矮的小人都補到最小值', () => {
+         const narrow = venueHitBox(100, 0, 30, 200);
+         assert.equals(VENUE_HIT_MIN_PX, narrow.w);
+         const flat = venueHitBox(100, 0, 200, 20);
+         assert.equals(VENUE_HIT_MIN_PX, flat.h);
+         const tiny = venueHitBox(0, 0, 5, 5);
+-        assert.isTrue(tiny.w >= 44 && tiny.h >= 44, '熱區不足 44');
++        assert.isTrue(tiny.w * 360 / 1080 >= 44 && tiny.h * 360 / 1080 >= 44, '360 寬手機上熱區不足 44 CSS px');
+     });
+ 
+     suite.test('相鄰兩人：各自中心點只落在自己的框內，不被對方吃掉', () => {
+@@ -35,10 +36,34 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
+         assert.isFalse(venueHitContains(a, 340, 200), 'B 中心不該點到 A');
+     });
+ 
+-    suite.test('框重疊時：當班武將優先；同為一般則 y 靠前（order 大）者優先', () => {
++    suite.test('框重疊時：離框中心近的人得，不看當班與上下層', () => {
++        const a = venueHitBox(260, 0, 400, 400);
++        const b = venueHitBox(340, 0, 400, 400);
++        const hits: VenueHitEntry[] = [
++            { id: 'A', box: a, duty: true, order: 1 },
++            { id: 'B', box: b, duty: false, order: 2 },
++        ];
++        assert.equals('A', pickVenueHit(hits, 280, 200));
++        assert.equals('B', pickVenueHit(hits, 320, 200));
++        assert.equals('A', pickVenueHit(hits, 260, 200));
++        assert.equals('B', pickVenueHit(hits, 340, 200));
++    });
++
++    suite.test('收到觸控的是上層框，仍交給離手指近的人', () => {
++        const hits: VenueHitEntry[] = [
++            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 1 },
++            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 2 },
++        ];
++        const self = { hits, root: { getComponent: () => ({ convertToNodeSpaceAR: (v: { x: number; y: number }) => v }) } };
++        const tap = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string>).tapTarget;
++        assert.equals('A', tap.call(self, 'B', { getUILocation: () => ({ x: 270, y: 200 }) }));
++        assert.equals('B', tap.call(self, 'B'));
++    });
++
++    suite.test('一樣近時：當班武將優先；同為一般則靠前（order 大）者優先', () => {
+         const a = venueHitBox(260, 0, 200, 400);
+         const b = venueHitBox(340, 0, 200, 400);
+-        const overlapX = 300; // 兩框都蓋到
++        const overlapX = 300; // 兩框都蓋到、離兩邊中心一樣近
+         const dutyA: VenueHitEntry[] = [
+             { id: 'A', box: a, duty: true, order: 1 },
+             { id: 'B', box: b, duty: false, order: 2 },
