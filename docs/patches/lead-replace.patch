@@ -1,0 +1,275 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 7958c5f50..095705172 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10095,16 +10095,30 @@ export class GameSession implements AcademyRecordPort {
+         return { generalId: general.id, gain, prestige: this._clanPrestige, tier, tierUp: tier > before };
+     }
+ 
++    /** 主將永久離場（亡故、退隱、被擒、投敵）就改由別人接任；沒人可換才清空。不用亂數、不另存欄位 */
+     private _clearLeadIfGone(): boolean {
+         const leadId = this._leadGeneralId;
+         if (!leadId) return false;
+         const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
+         if (lead && !lead.isMentorCard && !isGeneralDead(lead) && !isCaptive(lead)) return false;
+-        this._leadGeneralId = null;
+-        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, null);
++        const next = this._pickReplacementLead(leadId);
++        this._leadGeneralId = next?.id ?? null;
++        // 只在記憶體：跟其他戰報提示一起由戰後結算／換季提示顯示
++        if (next) this._tallyNotices.push({ key: 'ui.lobby.lead.replaced', args: [next.name ?? next.id] });
++        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, this._leadGeneralId);
+         return true;
+     }
+ 
++    /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
++    private _pickReplacementLead(goneId: string): GeneralConfig | null {
++        const gone = ['dead', 'captive', 'retired-mentor', 'not-graduated'];
++        const mercenaries = new Set(this._mercenaries.mercenaries.map((m) => m.uid));
++        const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
++            && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary
++            && !this.checkDeployable(g.id).reasons.some((reason) => gone.includes(reason)));
++        return pickStartingLead(around.filter((g) => this.checkDeployable(g.id).eligible)) ?? pickStartingLead(around);
++    }
++
+     /**
+      * 退役雙軌的系統強制線（SPI-01，PROG-2-1994）：存活、尚未退役、年齡 >= 65 的武將轉教官卡。
+      * 沿用 retireGeneral（不帶因子媒介與傳家裝備對象）；單一武將退役失敗不影響其他人。回傳實際退役的 id。
+diff --git a/assets/scripts/core/systems/TallyLineSpec.ts b/assets/scripts/core/systems/TallyLineSpec.ts
+index 4330dbe31..038b47a64 100644
+--- a/assets/scripts/core/systems/TallyLineSpec.ts
++++ b/assets/scripts/core/systems/TallyLineSpec.ts
+@@ -36,6 +36,7 @@ const ZH_TW_FALLBACK: Readonly<Record<string, string>> = {
+     SCRIPT_CAPTURE_SURRENDERED: '{0}被{1}擒獲，歸降敵軍。',
+     SCRIPT_CAPTURE_IMPRISONED: '{0}被{1}擒獲，遭關押。',
+     SCRIPT_CAPTURE_RELEASED: '{0}被{1}擒獲，隨後獲釋。',
++    'ui.lobby.lead.replaced': '主將改由{0}擔任。',
+     SCRIPT_CAPTIVE_SERVED: '{0}在{1}關滿四季，獲釋歸隊。',
+     SCRIPT_CAPTIVE_RANSOMED: '{0}經{1}同意索回，獲釋歸隊。',
+ };
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 3df292a69..78ff9aa18 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -188,7 +188,18 @@ export class GeneralListComposite extends CompositePanel {
+     private _allGenerals: GeneralConfig[] = [];
+     private readonly _retirementFlow = new RetirementFlowController({
+         roster: () => services().session.roster,
+-        retireGeneral: (id, options) => services().session.retireGeneral(id, options),
++        retireGeneral: async (id, options) => {
++            const session = services().session;
++            const lead = session.leadGeneralId;
++            const result = await session.retireGeneral(id, options);
++            // 退的是主將：當場告知換誰接任，不等到下次換季
++            if (session.leadGeneralId !== lead) {
++                for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
++                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
++                }
++            }
++            return result;
++        },
+         hasEquippedGear: (id) => services().session.inventoryRecords.some((record) => record.Item_Type === 'OTHER' && record.equippedBy === id),
+     });
+     private _filterMode: GeneralFilterMode = 'all';
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index d5e9d1ed4..1df95070f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3075,7 +3075,7 @@ export class LobbyScene extends Component {
+         // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
+         const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
+         const view = buildLobbyCityHubView({
+-            leadName: session.roster.find((g) => g.id === leadId)?.name ?? null,
++            leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
+             officerRank: officerDisplayOf(session.officerState).rankName,
+             gold: wallet.gold,
+             gems: wallet.gems,
+@@ -6873,7 +6873,7 @@ export class LobbyScene extends Component {
+         this._refreshHallMapOwners?.();
+         const session = services().session;
+         const wallet = this._localGachaService.getWalletSnapshot();
+-        const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? '未定';
++        const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將');
+         const rankName = officerDisplayOf(session.officerState).rankName || '鄉里義士';
+         const hour = new Date().getHours();
+         const isNight = this._hallThemeConfig
+diff --git a/i18n-requests/cloud-d-lead-replace.json b/i18n-requests/cloud-d-lead-replace.json
+new file mode 100644
+index 000000000..eae9e4974
+--- /dev/null
++++ b/i18n-requests/cloud-d-lead-replace.json
+@@ -0,0 +1,7 @@
++{
++  "task": "cloud-d-lead-replace",
++  "requests": [
++    { "key": "ui.lobby.lead.replaced", "zhTW": "主將改由{0}擔任。", "screen": "lobby", "maxWidth": 16, "note": "主將亡故、退隱或被擒後自動換人的提示，{0} 是新主將姓名。" },
++    { "key": "ui.lobby.lead.choose", "zhTW": "請選主將", "screen": "lobby", "maxWidth": 4, "note": "沒有主將可自動接任時，大廳主將欄顯示的字。" }
++  ]
++}
+diff --git a/tests/FailurePathsE2E.test.ts b/tests/FailurePathsE2E.test.ts
+index 7aff7d95a..094aeebc1 100644
+--- a/tests/FailurePathsE2E.test.ts
++++ b/tests/FailurePathsE2E.test.ts
+@@ -41,7 +41,7 @@ async function rejects(task: () => Promise<unknown>): Promise<boolean> {
+ export function createFailurePathsE2ESuite(): TestSuite {
+     const suite = new TestSuite('FailurePathsE2E (超齡死亡／戰敗／精力不足／存檔損毀)');
+ 
+-    suite.test('超齡死亡：年底老死的武將離開名冊，主將指派被清掉，年報死亡數 1，存讀檔後仍不在', async () => {
++    suite.test('超齡死亡：年底老死的武將離開名冊，主將改由在世的人接任，年報死亡數 1，存讀檔後仍不在', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const emitted: string[] = [];
+         const { session, store } = build(adapter, [person('old', '男', 95, { maxLifespan: 70 }), person('young', '男', 20)], emitted);
+@@ -51,13 +51,14 @@ export function createFailurePathsE2ESuite(): TestSuite {
+         assert.equals(1, report.deaths);
+         assert.isFalse(store.getAll().some((g) => g.id === 'old'), '老死者離開名冊');
+         assert.isTrue(store.getAll().some((g) => g.id === 'young'), '其他武將不受影響');
+-        assert.equals(null, session.leadGeneralId, '主將老死後指派清掉');
++        assert.equals('young', session.leadGeneralId, '主將老死後改由在世武將接任');
++        assert.equals(1, session.consumeTallyNotices().filter((line) => line.includes('主將改由')).length, '告知換了誰');
+         assert.isTrue(emitted.includes(GAME_SESSION_EVENTS.YearEnded));
+ 
+         const reloaded = build(adapter, []);
+         assert.isTrue(await reloaded.session.load());
+         assert.isFalse(reloaded.store.getAll().some((g) => g.id === 'old'), '讀檔後老死者仍不在');
+-        assert.equals(null, reloaded.session.leadGeneralId);
++        assert.equals('young', reloaded.session.leadGeneralId);
+     });
+ 
+     suite.test('戰敗：不記通關、不算首次通關，戰績記一敗；之後勝利才通關', async () => {
+diff --git a/tests/LeadReplacement.test.ts b/tests/LeadReplacement.test.ts
+new file mode 100644
+index 000000000..0918e290f
+--- /dev/null
++++ b/tests/LeadReplacement.test.ts
+@@ -0,0 +1,80 @@
++/**
++ * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { GeneralCaptureRecord } from '../assets/scripts/core/systems/GeneralCaptivity';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { formatTallyLine } from '../assets/scripts/core/systems/TallyLineSpec';
++
++function person(id: string, over: Record<string, unknown> = {}): GeneralConfig {
++    return {
++        id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100,
++        str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40, generalFame: 0, generalRank: 0, ...over,
++    } as unknown as GeneralConfig;
++}
++
++const CAPTURE: GeneralCaptureRecord = {
++    capturedFaction: Faction.Player, capturedGeneralId: 'g-1', capturedTemplateId: null,
++    captorGeneralId: null, captorTemplateId: 'lu-bu', cause: 'troop', tutorial: false, turn: 3,
++};
++
++/** 主將 g-1 戰敗被呂布擒；rolls 決定君主怎麼處置 */
++async function captureLead(others: GeneralConfig[], rolls: number[]): Promise<GameSession> {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore([person('g-1'), ...others]));
++    session.setGeneralTemplates([person('lu-bu', { cha: 90, luk: 80 })]);
++    const world = createRivalWorld();
++    await session.setRivals({ nations: world.nations.map((n) => (n.id === 'lvbu' ? { ...n, relation: -30 } : n)) });
++    assert.isTrue(await session.setLeadGeneral('g-1'));
++    let i = 0;
++    session.setRandomSource(() => (i < rolls.length ? rolls[i++] : 0.99));
++    await session.recordBattle(['g-1'], 'enemy-win', { stageId: 's1', generalCaptures: [CAPTURE] });
++    return session;
++}
++
++const IMPRISON = [0.5, 0.9, 0.9];
++const notices = (session: GameSession): string[] => session.consumeTallyNotices().filter((line) => line.includes('主將改由'));
++
++export function createLeadReplacementSuite(): TestSuite {
++    const suite = new TestSuite('LeadReplacement (主將沒了自動換人)');
++
++    suite.test('被關押：改由統率最高且能出戰的人接任，告知一次', async () => {
++        const session = await captureLead([person('low', { lea: 40 }), person('high', { lea: 90 }), person('tired', { lea: 99, vitality: 0 })], IMPRISON);
++        assert.equals('high', session.leadGeneralId);
++        assert.equals('主將改由high擔任。', notices(session).join());
++    });
++
++    suite.test('斬首、投敵：一樣換人', async () => {
++        assert.equals('b', (await captureLead([person('b')], [0.01])).leadGeneralId);
++        assert.equals('b', (await captureLead([person('b')], [0.5, 0.01])).leadGeneralId);
++    });
++
++    suite.test('原主將索回後不搶回主將位置，仍可出戰', async () => {
++        const session = await captureLead([person('b')], IMPRISON);
++        const world = createRivalWorld();
++        await session.setRivals({ nations: world.nations.map((n) => (n.id === 'lvbu' ? { ...n, relation: 80 } : n)) });
++        assert.isTrue((await session.ransomCaptive('g-1')).ok);
++        assert.equals('b', session.leadGeneralId);
++        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === 'g-1'));
++    });
++
++    suite.test('只剩暫時走不開的人：仍接任；傭兵、未結業不接任；沒人就清空且不告知', async () => {
++        assert.equals('tired', (await captureLead([person('tired', { vitality: 0 })], IMPRISON)).leadGeneralId);
++        const none = await captureLead([person('hired', { isMercenary: true }), person('mentor', { isMentorCard: true })], IMPRISON);
++        assert.isTrue(none.leadGeneralId === null);
++        assert.equals(0, notices(none).length);
++    });
++
++    suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.equals(2, lobby.split("tr('ui.lobby.lead.choose', '請選主將')").length - 1);
++        const requests = fs.readFileSync('i18n-requests/cloud-d-lead-replace.json', 'utf8');
++        assert.isTrue(requests.includes('ui.lobby.lead.replaced') && requests.includes('ui.lobby.lead.choose'));
++    });
++
++    return suite;
++}
+diff --git a/tests/MvpLoopE2E.test.ts b/tests/MvpLoopE2E.test.ts
+index 689d085f1..0e6468c02 100644
+--- a/tests/MvpLoopE2E.test.ts
++++ b/tests/MvpLoopE2E.test.ts
+@@ -172,7 +172,7 @@ export function createMvpLoopE2ESuite(): TestSuite {
+         assert.isTrue(b.leadGeneralId !== locked, '讀檔後主將也不指向退役教官');
+     });
+ 
+-    suite.test('主將壽終（扣壽命致死）：換季結算後出戰主將指派被清掉，不指向已故武將；存讀往返一致', async () => {
++    suite.test('主將壽終（扣壽命致死）：換季結算後出戰主將改由在世的人接任，不指向已故武將；存讀往返一致', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const session = new GameSession();
+         const elder = { id: 'elder', name: 'elder', faction: 'shu', gender: '男', age: 59.75, maxLifespan: 60, hp: 1000, vitality: 100, maxVitality: 100, str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40 } as unknown as GeneralConfig;
+@@ -187,8 +187,8 @@ export function createMvpLoopE2ESuite(): TestSuite {
+         await session.advanceSeason();
+         const stillThere = session.roster.find((g) => g.id === 'elder') as { status?: string } | undefined;
+         assert.isTrue(!stillThere || stillThere.status === 'dead', '老將應已壽終');
+-        assert.equals(null, session.leadGeneralId, '主將已故，指派應清掉');
+-        // 清掉後可改指派在世的武將
++        assert.equals('young', session.leadGeneralId, '主將已故，應改由在世的武將接任');
++        // 之後仍可手動指派
+         assert.isTrue(await session.setLeadGeneral('young'));
+         assert.equals('young', session.leadGeneralId);
+     });
+diff --git a/tests/RetireLegacyFlowE2E.test.ts b/tests/RetireLegacyFlowE2E.test.ts
+index 7dd2c9804..33a06395f 100644
+--- a/tests/RetireLegacyFlowE2E.test.ts
++++ b/tests/RetireLegacyFlowE2E.test.ts
+@@ -55,7 +55,7 @@ export function createRetireLegacyFlowE2ESuite(): TestSuite {
+         assert.equals(1, cards.length);
+     });
+ 
+-    suite.test('退役者不能出戰也不能再結緣；退役的主將會被取消指定並存檔', async () => {
++    suite.test('退役者不能出戰也不能再結緣；退役的主將改由別人接任並存檔', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const emitted: string[] = [];
+         const a = build(adapter, [ELDER(), person('lady', 28, { gender: '女' }), BABY()], emitted);
+@@ -63,11 +63,11 @@ export function createRetireLegacyFlowE2ESuite(): TestSuite {
+         await a.retireGeneral('elder');
+         assert.isTrue(emitted.includes(GAME_SESSION_EVENTS.GeneralRetired));
+         assert.isFalse(a.getDeployableGenerals().some((g) => g.id === 'elder'), '退役者不可出戰');
+-        assert.equals(null, a.leadGeneralId, '主將指定已清除');
++        assert.equals('lady', a.leadGeneralId, '主將改由在家的成年武將接任');
+         await a.save();
+         const b = build(adapter, []);
+         await b.load();
+-        assert.equals(null, b.leadGeneralId, '讀檔後仍沒有主將指定');
++        assert.equals('lady', b.leadGeneralId, '讀檔後仍是接任者');
+     });
+ 
+     suite.test('退役者過世離開名冊後，教官卡仍可讀回，並能轉成培育教官', async () => {
