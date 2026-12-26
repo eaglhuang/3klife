@@ -1,0 +1,46 @@
+{
+  "1-portrait-card": {
+    "canvas": [
+      1080,
+      2337
+    ],
+    "canvasLayer": 33554432,
+    "cardActive": true,
+    "cardNodeLayers": {
+      "1073741824": 7
+    }
+  },
+  "2-landscape-card": {
+    "canvas": [
+      1080,
+      1920
+    ],
+    "canvasLayer": 33554432,
+    "cardActive": true,
+    "cardNodeLayers": {
+      "1073741824": 7
+    }
+  },
+  "3-back-portrait-card": {
+    "canvas": [
+      1080,
+      2337
+    ],
+    "canvasLayer": 33554432,
+    "cardActive": true,
+    "cardNodeLayers": {
+      "1073741824": 7
+    }
+  },
+  "4-landscape-card-off": {
+    "canvas": [
+      2337,
+      1080
+    ],
+    "canvasLayer": 33554432,
+    "cardActive": true,
+    "cardNodeLayers": {
+      "1073741824": 7
+    }
+  }
+}
