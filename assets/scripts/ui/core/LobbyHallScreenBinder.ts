@@ -16,6 +16,7 @@ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
 import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
@@ -519,6 +520,7 @@ export class LobbyHallScreenBinder {
         const sprite = circle ?? node?.getComponent(Sprite);
         if (!sprite) return;
         this._leadAvatarId = leadId;
+        bindAvatarTalk(sprite.node, leadId);
         void loadGeneralAvatar(leadId).then((frame) => {
             if (frame && leadId === this._leadAvatarId && sprite.isValid) {
                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
@@ -535,6 +537,7 @@ export class LobbyHallScreenBinder {
             ? ensurePortraitAvatarSprite(this._screenRoot)
             : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
         if (sprite) sprite.spriteFrame = null;
+        unbindAvatarTalk(sprite?.node);
     }
 
     /**
