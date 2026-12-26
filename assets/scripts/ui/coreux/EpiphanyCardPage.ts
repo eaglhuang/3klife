@@ -28,10 +28,18 @@ export class EpiphanyCardPage {
 
     private _timer: ReturnType<typeof setTimeout> | null = null;
     private _shownAt: number | null = null;
+    private _wasShown = false;
+
+    /** 這次詢問的小卡有沒有真的露出過 */
+    public get wasShown(): boolean { return this._wasShown; }
+
+    /** 宿主要走了：不再等，當作沒回答 */
+    public cancel(): void { this._close(false); }
 
     public ask(view: EpiphanyCardView): Promise<boolean> {
         this._close(false);
         this._view = view;
+        this._wasShown = false;
         return new Promise((resolve) => {
             this._resolve = resolve;
             this._timer = setTimeout(() => this._open(), EPIPHANY_SHOW_DELAY_MS);
@@ -51,6 +59,7 @@ export class EpiphanyCardPage {
         this._page.show();
         this._page.render();
         this._shownAt = Date.now();
+        this._wasShown = true;
         this._raise();
         // 俘虜頁、典禮、提親等窗會自己往上抬；開著時每幀壓回最上層
         director.on(Director.EVENT_BEFORE_DRAW, this._raise, this);

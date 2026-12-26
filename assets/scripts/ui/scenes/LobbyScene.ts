@@ -1526,6 +1526,8 @@ export class LobbyScene extends Component {
         this._cancelMountScheduler();
         this._outingFlow?.dispose();
         clearReturnFromBattle();
+        // 小卡還沒露出就離開大廳：立刻收掉，提議放回去
+        this._epiphanyCard?.cancel();
         this.unschedule(this._tickRotateGate);
         this.unschedule(this._tickOverlayRules);
         setOrientationReloadGate(null);
@@ -8055,7 +8057,13 @@ export class LobbyScene extends Component {
         void settleEpiphanyOffer({
             session,
             wallet: { gold: () => gacha.getCurrencyAmount('gold'), spendGold: (amount) => gacha.spendCurrency('gold', amount) },
-            askEpiphany: (card) => this._askEpiphanyCard({ ...card, from: 'win' }),
+            askEpiphany: async (card) => {
+                const answer = this._askEpiphanyCard({ ...card, from: 'win' });
+                const page = this._epiphanyCard;
+                const learn = await answer;
+                if (page && !page.wasShown) session.returnVictoryEpiphany();
+                return learn;
+            },
             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
         }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
     }
@@ -8721,6 +8729,7 @@ export class LobbyScene extends Component {
      */
     private async _onClickFastForward(): Promise<void> {
         if (this._fastForwarding || this._advancingSeason) return;
+        if (this._epiphanyCard?.asking === true) return;
         if (this._blockedByAcademy()) return;
         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
         if (this._isYearEndDefenseDue()) {
@@ -9174,6 +9183,8 @@ export class LobbyScene extends Component {
     private async _onClickAdvanceSeason(): Promise<void> {
         // 換季結算是非同步的，連點不重入（PROG-2-9116：大廳右上角也接這個入口）
         if (this._advancingSeason || this._fastForwarding) return;
+        // 頓悟小卡延遲露出中：先換季的話小卡會蓋在換季畫面上
+        if (this._epiphanyCard?.asking === true) return;
         if (this._blockedByAcademy()) return;
         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
         if (this._isYearEndDefenseDue()) {
