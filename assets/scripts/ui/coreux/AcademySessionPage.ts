@@ -13,7 +13,7 @@
  */
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
-import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, type MobileArt } from './AcademyMobileLayout';
+import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
@@ -201,6 +201,7 @@ export function openAcademySessionPage(
             studentAge: post.studentAge,
             stat: pre.stat,
             title: pre.name,
+            plaque: lessonPlaque(host.lookup, pre.stat, pre.name, pre.mobile.facilityLevel ?? 0),
             failed,
             split,
             extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),

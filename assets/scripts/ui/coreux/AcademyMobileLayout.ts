@@ -69,6 +69,12 @@ const CARD_GAP = 4;
 /** 課程場地名（語系鍵 ui.academy.mobile.place_<stat>）；場景圖對照見 AcademyMobileArt */
 const PLACE_NAME: Readonly<Record<AcademyStatKey, string>> = { str: '練武場', lea: '校場', int: '書齋', pol: '議事堂', cha: '樂坊' };
 
+/** 上課頂牌：「課名 Lv・場地」 */
+export function lessonPlaque(lookup: SessionTextLookup, stat: AcademyStatKey, name: string, level: number): string {
+    const place = sessionText(lookup, `ui.academy.mobile.place_${stat}`, PLACE_NAME[stat]);
+    return sessionText(lookup, 'ui.academy.mobile.lesson.plaque', '{0} Lv{1}・{2}', name, level, place);
+}
+
 /** 本次預覽：total＝引擎預估增加；bonus＝其中陪練帶來的部分（與上課演出同一套拆法） */
 export function coursePreview(course: MobileCourse): { total: number; bonus: number } {
     const base = Math.round((course.gain * 100) / (100 + Math.max(0, course.bonusPct)));

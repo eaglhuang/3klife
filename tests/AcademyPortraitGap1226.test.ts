@@ -2,7 +2,7 @@
  * AcademyPortraitGap1226.test.ts — 學府直屏分鏡缺口：陪練大頭排法、本次預覽、課名帶與 Lv、結算細條、事件選項效果與實際結算一致。
  */
 import { assert, TestSuite } from './TestRunner';
-import { academyMobileScreen, academyMobileToastTopRatio, coursePreview, mentorColumns, type MobileArt } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
+import { academyMobileScreen, academyMobileToastTopRatio, coursePreview, lessonPlaque, mentorColumns, type MobileArt } from '../assets/scripts/ui/coreux/AcademyMobileLayout';
 import { academySessionPageView, type AcademySessionExtra, type AcademySessionInput } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import { academyEventPageViewOf, schoolOptionEffect, type AcademyEventPageSnapshot } from '../assets/scripts/ui/core/AcademyEventPageModel';
 import { academyEventPageLayout } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
@@ -43,6 +43,10 @@ export function createAcademyPortraitGap1226Suite(): TestSuite {
         assert.isTrue(all.includes('武力 Lv3'));
         assert.isTrue(all.includes('練武場'));
         assert.equals(5, all.filter((t) => t === 'Lv3').length);
+    });
+
+    suite.test('上課頂牌：課名 Lv・場地', () => {
+        assert.equals('武力 Lv3・練武場', lessonPlaque(NO_I18N, 'str', '武力', 3));
     });
 
     suite.test('五維格上方預覽：總增加量＋其中陪練帶來的部分', () => {

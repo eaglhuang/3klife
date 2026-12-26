@@ -41,6 +41,8 @@ export interface LessonSceneInput {
     stat: AcademyStatKey;
     /** 已查好語系的課程標題 */
     title: string;
+    /** 頂牌文字「課名 Lv・場地」（已查語系）；沒給就用 title */
+    plaque?: string;
     failed: boolean;
     split: LessonGainSplit;
     /** 本課以外也有增加的能力 */
