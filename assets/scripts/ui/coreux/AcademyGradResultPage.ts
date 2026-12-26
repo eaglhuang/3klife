@@ -7,7 +7,6 @@
  */
 import { Node } from 'cc';
 import { academyGradScreen, type AcademyGradView } from './AcademyGradLayout';
-import { academyGradWideScreen } from './AcademyGradWideLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { UxPage, type UxPageSize } from './UxPage';
 
@@ -39,8 +38,7 @@ export class AcademyGradResultPage {
         if (!this._page || !this._page.node.isValid || this._page.node.parent !== parent) {
             this._page = this._factory(parent, (s) => {
                 const v = this._view!;
-                const build = s.width > s.height ? academyGradWideScreen : academyGradScreen;
-                return build(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
+                return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
             }, (action) => this.onAction(action));
             // 轉向：換版面重畫；面板與頁碼保留，不重置
             this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._page?.render(); });

@@ -142,10 +142,10 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
         }
     });
 
-    suite.test('橫屏版面不受結算資料影響', async () => {
+    suite.test('橫屏版面也帶結算資料：回顧、買戰法、收下', async () => {
         const v = (await openController()).page()!;
         const names = buttonsOf(v, 1600, 816).map((b) => b.name);
-        assert.equals('GradClose', names.join(','));
+        assert.equals('GradBack,GradRecap,GradShop,GradClose', names.join(','));
     });
 
     return suite;

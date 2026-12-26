@@ -159,22 +159,32 @@ export function academyEnrollWideScreen(width: number, height: number, data: Aca
     // ── 控制模式／課程偏向 ──
     const modeY = mentorY + MENTOR_H + GAP;
     const bias = !!actives.btnAcEnrollBias;
-    const modeW = bias ? (rw - GAP) * 0.6 : rw;
-    wideButton(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: t.acEnrollModeLabel ?? '', size: WIDE_FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: rx, y: modeY, w: modeW, h: MODE_H });
+    /** 缺入學令：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
+    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
+    const helpW = 56;
+    const modeX = tokenNote ? rx + helpW + GAP : rx;
+    const rowW = rx + rw - modeX;
+    const modeW = bias ? (rowW - GAP) * 0.6 : rowW;
+    wideButton(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: t.acEnrollModeLabel ?? '', size: WIDE_FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: modeX, y: modeY, w: modeW, h: MODE_H });
     if (bias) {
         const stat = data.vm.courseBias?.stat;
         const found = stat ? lookup(`ui.stat.${stat}`) : '';
         const label = stat ? T('bias_short', found === `ui.stat.${stat}` ? STAT_NAME[stat] ?? stat : found) : T('bias_none_short');
-        wideButton(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: WIDE_FONT, wrap: true, x: rx + modeW + GAP, y: modeY, w: rw - modeW - GAP, h: MODE_H });
+        wideButton(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: WIDE_FONT, wrap: true, x: modeX + modeW + GAP, y: modeY, w: rowW - modeW - GAP, h: MODE_H });
     }
 
-    // ── 底列：說明、商城、入學 ──
-    wideButton(out, { name: 'EnrollHelp', action: 'help', paint: BUTTON.white, label: '？', size: 24, x: rx, y: barY, w: 56, h: BAR_H });
-    let cx = rx + 56 + GAP;
-    if (enabled.btnAcEnrollShop) {
-        wideButton(out, { name: 'EnrollShop', action: 'btnAcEnrollShop', paint: BUTTON.gold, label: t.acEnrollShopLabel ?? '', size: WIDE_FONT, wrap: true, x: cx, y: barY, w: 120, h: BAR_H });
-        cx += 120 + GAP;
+    // ── 底列：說明、商城、入學（缺入學令時：原因、商城、入學） ──
+    wideButton(out, { name: 'EnrollHelp', action: 'help', paint: BUTTON.white, label: '？', size: 24, x: rx, y: tokenNote ? modeY : barY, w: helpW, h: tokenNote ? MODE_H : BAR_H });
+    const shopW = enabled.btnAcEnrollShop ? (tokenNote ? 96 : 120) : 0;
+    const confirmW = tokenNote ? 100 : rw - helpW - GAP - (shopW ? shopW + GAP : 0);
+    const confirmX = rx + rw - confirmW;
+    const shopX = tokenNote ? confirmX - GAP - shopW : rx + helpW + GAP;
+    if (shopW) wideButton(out, { name: 'EnrollShop', action: 'btnAcEnrollShop', paint: BUTTON.gold, label: t.acEnrollShopLabel ?? '', size: WIDE_FONT, wrap: true, x: shopX, y: barY, w: shopW, h: BAR_H });
+    if (tokenNote) {
+        const nr = rect(rx, barY, (shopW ? shopX : confirmX) - GAP - rx, BAR_H);
+        wideCard(out, nr, { fill: SKIN.goldPale, edge: SKIN.gold, line: 6, radius: 24 });
+        wideText(out, tokenNote, 20, SKIN.goldDeep, rect(nr.x + 8, nr.y + 2, nr.w - 16, nr.h - 4), { wrap: true });
     }
-    wideButton(out, { name: 'EnrollConfirm', action: 'btnAcEnrollConfirm', paint: BUTTON.green, label: t.acEnrollConfirmLabel ?? '', size: 24, mark: 'check', disabled: !enabled.btnAcEnrollConfirm, x: cx, y: barY, w: rx + rw - cx, h: BAR_H });
+    wideButton(out, { name: 'EnrollConfirm', action: 'btnAcEnrollConfirm', paint: BUTTON.green, label: t.acEnrollConfirmLabel ?? '', size: 24, mark: tokenNote ? undefined : 'check', disabled: !enabled.btnAcEnrollConfirm, x: confirmX, y: barY, w: confirmW, h: BAR_H });
     return done();
 }
