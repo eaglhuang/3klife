@@ -1,0 +1,115 @@
+From e2620e15b902253e8d59811c7f9e2267bc646dc1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:41:36 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E5=A5=A7=E7=BE=A9=E9=80=A3?=
+ =?UTF-8?q?=E6=94=BE=E6=99=82=E6=97=97=E6=A8=99=E6=92=90=E5=88=B0=E6=9C=80?=
+ =?UTF-8?q?=E5=BE=8C=E4=B8=80=E5=BC=B5=E7=89=B9=E5=AF=AB=E6=92=AD=E5=AE=8C?=
+ =?UTF-8?q?=EF=BC=8C=E4=BB=A3=E6=89=93=E5=9C=A8=E7=89=B9=E5=AF=AB=E4=B8=AD?=
+ =?UTF-8?q?=E4=B8=8D=E6=8C=89=E7=B5=90=E6=9D=9F=E5=9B=9E=E5=90=88=EF=BC=88?=
+ =?UTF-8?q?=E8=AB=8B=E6=88=B0=E5=A0=B4=E5=B0=88=E5=AE=B6=E5=AF=A9=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/battle/views/BattleUIBridge.ts |  3 ++-
+ .../scripts/battle/views/TurnFlowManager.ts   |  3 ++-
+ tests/TurnAdvanceNeverStuck.test.ts           | 20 +++++++++++++++++++
+ tests/TurnFlowAutoPlay.test.ts                | 13 ++++++++++++
+ 4 files changed, 37 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 48cf8c7e2..c76371122 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -1717,7 +1717,8 @@ export class BattleUIBridge {
+             // 玩家點掉特寫就直接看傷害，不再播落地
+             if (outcome === 'played') await this._playUltLanding(parent, data.faction, skillId);
+           } finally {
+-            this.ctx.isUltCutinActive = false;
++            // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
++            this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
+             this.hudVeil.show();
+           }
+           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index 20abc5c29..9e066221b 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -274,7 +274,8 @@ export class TurnFlowManager {
+         battleEnded: c.ctrl.state.battleEndAnnounced,
+         isAdvancingTurn: c.isAdvancingTurn,
+         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
+-        duelPanelActive: c.isDuelPanelActive,
++        // 奧義特寫和單挑面板一樣：播完才代按結束回合
++        duelPanelActive: c.isDuelPanelActive || !!c.isUltCutinActive,
+       })) { this.scheduleAutoPlayEndTurn(); return; }
+       if (this._pauseForKeyMoment()) return;
+       this._autoPlayEndTurnNow();
+diff --git a/tests/TurnAdvanceNeverStuck.test.ts b/tests/TurnAdvanceNeverStuck.test.ts
+index 8514b124d..5961ae013 100644
+--- a/tests/TurnAdvanceNeverStuck.test.ts
++++ b/tests/TurnAdvanceNeverStuck.test.ts
+@@ -5,6 +5,7 @@
+  * 涵蓋：共用逾時工具、戰鬥動畫佇列單一任務卡死、單挑演出卡死、奧義 cut-in 旗標卡死、階段執行丟錯、
+  * 回合收尾丟錯。時間以 FakeClock（scheduleOnce）與縮短後的真實時間上限驅動。
+  */
++import { SkillSourceType } from '../assets/scripts/shared/SkillRuntimeContract';
+ import { TestSuite, assert } from './TestRunner';
+ import { awaitWithTimeout } from '../assets/scripts/core/utils/AwaitGuard';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+@@ -94,6 +95,25 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('奧義連放兩招：第一張特寫收掉後旗標仍亮著，第二張播完才放', async () => {
++        const ctx = createBattleSceneContext();
++        ctx.hud = { node: { isValid: true, parent: { isValid: true } } } as any;
++        const bridge = new BattleUIBridge(ctx, { isValid: true, scheduleOnce() {} } as any) as any;
++        const seen: boolean[] = [];
++        Object.assign(bridge, {
++            ultCutin: { mayPlay: () => true, play: async () => { seen.push(ctx.isUltCutinActive === true); return 'skipped'; } },
++            hudVeil: { hide() {}, show() {} }, highlights: { observePlayerSkill() {} }, _hideTileBuffInfo() {},
++            _castNameOf: (id: string) => id, _ultLandingSide: () => Faction.Enemy,
++            _playUltReleaseBeat: async () => {}, _presentGeneralSkillUsed() {}, _enqueueEnemyUltTelegraph() {},
++        });
++        const cast = (skillId: string) => bridge._onGeneralSkillUsed({ faction: Faction.Player, sourceType: SkillSourceType.Ultimate, skillId, casterGeneralId: 'g' });
++        cast('a'); cast('b');
++        for (let i = 0; i < 20 && seen.length < 2; i++) await sleep(5);
++        await sleep(20);
++        assert.equals('true,true', seen.join(), '兩張特寫播放時旗標都要亮著');
++        assert.isFalse(ctx.isUltCutinActive === true, '全部播完要放掉');
++    });
++
+     suite.test('戰鬥動畫佇列：任務丟錯不影響後面的任務', async () => {
+         const ctx = createBattleSceneContext();
+         const bridge = new BattleUIBridge(ctx, { isValid: true } as any) as any;
+diff --git a/tests/TurnFlowAutoPlay.test.ts b/tests/TurnFlowAutoPlay.test.ts
+index e76d82f9c..32576e38a 100644
+--- a/tests/TurnFlowAutoPlay.test.ts
++++ b/tests/TurnFlowAutoPlay.test.ts
+@@ -73,6 +73,19 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
+         assert.isTrue(turn() > before, '解鎖後自動代打仍在排程並推進');
+     });
+ 
++    suite.test('奧義特寫播放中，自動代打不按結束回合；播完才接著推進', () => {
++        const { ctx, clock, flow, turn } = setup();
++        const before = turn();
++        ctx.isUltCutinActive = true;
++        flow.scheduleAutoPlayEndTurn();
++        clock.advance(10);
++        assert.isFalse(ctx.isAdvancingTurn, '特寫中不按結束回合');
++        assert.equals(before, turn(), '特寫中不推進');
++        ctx.isUltCutinActive = false;
++        clock.advance(10);
++        assert.isTrue(turn() > before, '特寫收掉後照常推進');
++    });
++
+     suite.test('敵將發起單挑：自動代打照評估代為決定，不等玩家點選', async () => {
+         const { ctx, clock, flow } = setup();
+         let decided: boolean | null = null;
+-- 
+2.43.0
+
