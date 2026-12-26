@@ -35,6 +35,10 @@ import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 import { dressYear1Card } from '../../core/LobbyMaterialSkin';
+import { LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
+
+/** 彈窗宿主（首年目標牌是常駐牌子不算；諸侯來訪宿主常駐啟用，也不能拿來判斷） */
+const TODAY_THREE_POPUPS: readonly string[] = LOBBY_POPUP_HOST_ORDER.filter((name) => name !== 'Year1GoalsHost' && name !== 'LordInteractionHost');
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -104,6 +108,7 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
     let host = ctx.node.getChildByName('TodayThreeHost');
     if (!host) {
         host = new Node('TodayThreeHost');
+        host.layer = ctx.node.layer; // 預設 DEFAULT 層，UI 相機畫不到
         host.setParent(ctx.node);
     }
     const card = host.getComponent(TodayThreeTasksCard) ?? host.addComponent(TodayThreeTasksCard);
@@ -131,13 +136,18 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
     keepTodayThreeOnTop(ctx);
 }
 
+/** 有面板或彈窗開著：小卡不可再拉到它們上面 */
+function isTodayThreeCovered(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
+    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && TODAY_THREE_POPUPS.includes(c.name));
+}
+
 /**
  * 小卡在大廳節點的排序要在後掛的面板（紅顏展示、開場面板、背景掛載的彈窗）之上，否則會被蓋住看不到（PROG-2-10752 實拍）。
  * 只在小卡顯示時才拉到最上層。
  */
 export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
     const card = ctx.todayThreeCard;
-    if (card?.isValid && card.node.active) ctx.bringNodeToFront(card.node);
+    if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
 }
 
 /** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
