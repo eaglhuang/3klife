@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -309,6 +309,8 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
+        // real：用遊戲自己的基本兵種規則（不覆寫）
+        if (spec.real) (ctrl as any).applyBasicTroopRules(spec.real);
         // spec.fire：敵方「火攻」（沒識破才發作）。第一次接戰時點燃我方場上部隊並掛 3 回合減益；
         // 數值照 cloud-B 的 fixed-tactic-sim（強度 0.85），遊戲本身還沒有敵計，這是模擬覆寫。
         if (spec.fire) {
@@ -353,6 +355,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         ctrl.configureDeputyAutoCast({ staff, logistics });
         let n = 0; let t = 0;
         const c = ctrl as any;
+        // real：數代打實際放成功的主將奧義，並記下判斷次數
+        if (spec.real) { const tr = c.triggerPlayerBattleSkill.bind(ctrl); c.triggerPlayerBattleSkill = (...x: any[]): any => { const r = tr(...x); if (x[1] === SkillSourceType.Ultimate) { if (process.env.ULTLOG === '1') process.stdout.write(`ult try T${turn} ${r}\n`); if (r) { ults += 1; if (!playerUltTurn) playerUltTurn = turn; } } return r; };
+          if (process.env.ULTLOG === '1') { const sc = c.shouldFactionCastUltimate.bind(ctrl); c.shouldFactionCastUltimate = (...x: any[]): any => { const r = sc(...x); process.stdout.write(`ult judge T${turn} int${pg.int} iq${x[2]} -> ${r}\n`); return r; }; } }
         // 指定 null 的副將完全不放奧義（否則遊戲會退回主技能）
         for (const role of ['staff', 'logistics'] as const) { const e = c.deputyAuto.get(role); if (e && spec[role]?.ult === null) e.ultimateDone = true; }
         if (spec.deputyTiming) for (const e of c.deputyAuto.values()) e.personality = spec.deputyTiming === 'early' ? 'Brave' : 'Wise';
@@ -364,6 +369,21 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (!spec.late && !stage && !(spec.cityTroops! > 3000)) assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
             ctrl.runDeputyAutoCast();
+            if (spec.real) {
+                // 整個代打回合都走遊戲的 runPlayerDelegateDeployPhase（放招、派兵、留出兵口、出陣）
+                ctrl.enableDelegateFromGeneral();
+                if (spec.share) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: spec.share };
+                if (process.env.ULTLOG === '1') fs.appendFileSync('../o2/ult.log', `T${turn} q=${c.delegateQuality} sp=${pg.currentSp}/${pg.maxSp} can=${pg.canUseSkill()} skills=${c.canUsePlayerSkills()} enemies=${c.livingUnitsOf(Faction.Enemy).length}\n`);
+                ctrl.runPlayerDelegateDeployPhase();
+                if (c.playerGeneralUnitId && !sortieTurn) sortieTurn = turn;
+                ctrl.disableDelegate();
+                if (ctrl.resolvePlayerTurn() !== 'ongoing') break;
+                duel(ctrl); if (ended) break;
+                ctrl.resolveEnemyTurn();
+                duel(ctrl); if (ended) break;
+                if (ctrl.finalizeEnemyTurn() !== 'ongoing') break;
+                continue;
+            }
             // 主將奧義：精力滿且場上有敵軍就放（玩家手動放招的同一入口）
             if (spec.playerUlt !== null && pg.canUseSkill()) {
                 const target = nearestEnemy(ctrl);
