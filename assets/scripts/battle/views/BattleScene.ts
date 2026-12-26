@@ -760,6 +760,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       this._releaseStartupGate();
+      this.battleUIBridge?.openDeputyAutoCast();
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
       await this._signalCaptureReadyIfNeeded();
