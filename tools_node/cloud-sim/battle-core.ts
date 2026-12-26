@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; dlim?: number; noGen?: boolean; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; dlim?: number; tune?: string; noGen?: boolean; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -258,6 +258,8 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     // 主線關卡的敵將直接走正式建將（難度×章節×年齡、AI 路線與出兵偏好）
     const official = stage ? await loadEnemyScale(spec.encounter!, (spec.difficulty ?? 'normal') as any, undefined, playerPowerOfGeneral(pg), spec.enemy) : undefined;
     if (stage && !official) throw new Error('loadEnemyScale 失敗');
+        // tune：關卡數值試算（只改模擬）。dN＝拿掉第 N 支開場伏兵；hNN＝敵主將血量 NN%；sNN＝敵方整體強度 NN%
+        if (official && spec.tune) { const m = /s(\d+)/.exec(spec.tune); if (m) (official as any).difficulty = { ...official.difficulty, statScale: official.difficulty.statScale * Number(m[1]) / 100 }; }
     const eg = official ? await createGeneral(spec.enemy, Faction.Enemy, official) : new GeneralUnit({ ...eCfg, str: k(eCfg.str), int: k(eCfg.int), lea: spec.keepEnemyLea ? eCfg.lea : k(eCfg.lea), luk: k(eCfg.luk), faction: Faction.Enemy });
     let ended = ''; let cause = '';
     const restore = spec.patch ? PATCHES[spec.patch]() : null;
@@ -335,7 +337,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         });
         if (spec.judge) svc.battle.configureTurnLimit(30, 'by-damage', { judgement: parseTimeUpJudgementConfig(readJson('data/time-up-judgement')) ?? DEFAULT_TIME_UP_JUDGEMENT, showLimit: true });
         if (stage) {
-            const first = ctrl.applyEnemyInitialDeployment(stage.enemyInitialDeployment);
+            const hp = /h(\d+)/.exec(spec.tune ?? ''); if (hp) { const v = Math.round(eg.maxHp * Number(hp[1]) / 100); (eg as any).maxHp = v; eg.currentHp = v; }
+            const drop = [...(spec.tune ?? '').matchAll(/d(\d+)/g)].flatMap((x) => [...x[1]].map(Number));
+            const first = ctrl.applyEnemyInitialDeployment(stage.enemyInitialDeployment.filter((_: unknown, i: number) => !drop.includes(i)));
             deployed.init = first.length; deployed.e -= first.length;
             for (const u of first) { initIds.add(u.id); if (einit) left -= getFieldDeployTroopCost(u.type); }
             await ctrl.loadTimeUpJudgement();
