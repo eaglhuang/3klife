@@ -1,0 +1,9 @@
+{
+  "task": "sortie-cast-hint-1227",
+  "note": "Translator-ready texts for sortie-cast-hint-1227.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": { "sortie.castHint.ultimate": "Ultimate: {0}", "sortie.castHint.tactic": "Tactic: {0}", "sortie.castHint.none": "No usable skill" },
+    "zh-CN": { "sortie.castHint.ultimate": "奥义：{0}", "sortie.castHint.tactic": "战法：{0}", "sortie.castHint.none": "无可施放招式" },
+    "ja": { "sortie.castHint.ultimate": "奥義：{0}", "sortie.castHint.tactic": "戦法：{0}", "sortie.castHint.none": "使える技がありません" }
+  }
+}
