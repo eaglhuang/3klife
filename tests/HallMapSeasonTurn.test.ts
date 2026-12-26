@@ -1,11 +1,10 @@
 /**
- * HallMapSeasonTurn.test.ts — 他國季事件轉成大廳勢力圖聚焦序列（UI-2-0151）
+ * HallMapSeasonTurn.test.ts — 他國季事件轉成地圖事件與城旁標記（UI-2-0151）
  */
 import { assert, TestSuite } from './TestRunner';
 import { nationDef } from '../assets/scripts/core/systems/RivalNations';
 import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
-import type { HallMapLayout } from '../assets/scripts/core/systems/HallMapFocusPlanner';
-import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
+import { hallMapEventsOf, type HallMapProvinceSource } from '../assets/scripts/core/systems/HallMapSeasonTurn';
 import { battleWorldEvents, createWorldEventQueue, drainWorldEvents, enqueueWorldEvents } from '../assets/scripts/core/systems/RivalWorldEvents';
 import { cityEventIdsOf } from '../assets/scripts/core/world/CityEventMarks';
 import type { AutoBattleResult } from '../assets/scripts/core/systems/RivalNations';
@@ -19,7 +18,6 @@ function loadJson<T>(rel: string): T {
 }
 
 const CONFIG = {
-    layout: loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json'),
     catalog: loadJson<HallMapEventCatalog>('assets/resources/data/hall-map/hall-map-events.json'),
     provinces: loadJson<{ provinces: HallMapProvinceSource[] }>('assets/resources/data/hall-map/han13-provinces.json').provinces,
     nationName: (id: string) => nationDef(id)?.name,
@@ -27,21 +25,6 @@ const CONFIG = {
 
 export function createHallMapSeasonTurnSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonTurn');
-
-    suite.test('魏國來犯：聚焦魏國根據地，標籤帶勢力名，最後回到 mini', () => {
-        const steps = buildHallMapTurnSteps([{ nationId: 'wei', kind: 'attack' }], CONFIG);
-        assert.isTrue(hasHallMapFocus(steps));
-        const focus = steps.find((s) => s.mode === 'focus');
-        assert.equals(focus!.focus!.provinceId, CONFIG.catalog.nationSeats.wei);
-        assert.contains(focus!.event!.label, nationDef('wei')!.name);
-        assert.equals(steps[steps.length - 1].mode, 'mini');
-    });
-
-    suite.test('沒有可播事件時只有 mini，不需要播', () => {
-        const steps = buildHallMapTurnSteps([{ nationId: 'nobody', kind: 'attack' }], CONFIG);
-        assert.isFalse(hasHallMapFocus(steps));
-        assert.isFalse(hasHallMapFocus(buildHallMapTurnSteps([], CONFIG)));
-    });
 
     // PROG-2-12560：真實戰鬥事件 → 季事件總線 → 大地圖城旁標記（不注入）
     const PLAYER_CATALOG = { ...CONFIG.catalog, playerSeat: 'player-seat-province' };

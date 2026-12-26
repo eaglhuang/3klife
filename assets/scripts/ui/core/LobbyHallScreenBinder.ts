@@ -8,7 +8,6 @@
  * - 在畫面根節點下加一層季節粒子（HallSeasonFxLayer），換季時重撒。
  * - 沙盤群組之後、粒子之下加一層 Q 版武將人群（HallStageCrowd＋LobbyHallStageController，UI-2-0150），
  *   開啟期間每隔 STAGE_TICK_SEC 秒 tick 一次（點位本身 60 秒才輪換）。
- * - 以 sandbox 為勢力圖視窗、map-ping 為事件標記掛 HallMapTurnPlayer，換季時播聚焦序列（UI-2-0151）。
  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
  */
@@ -18,7 +17,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { loadGeneralAvatar } from './GeneralAvatarLoader';
 import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
-import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
 import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
@@ -30,8 +29,6 @@ import type { HallStageCast } from '../../core/systems/HallStageDirector';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import type { PinnedMissionView } from '../../core/mission/MissionReactionCards';
-import { HallMapTurnPlayer } from '../components/HallMapTurnPlayer';
-import { HallMapOwnerLayer } from '../components/HallMapOwnerLayer';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
@@ -65,13 +62,6 @@ import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, 
 const DOCK_ROW_PAD = 8;
 /** 底部導覽距畫面底（版面 lobby-hall-screen.dock 的 widget.bottom） */
 const DOCK_BOTTOM = 24;
-
-/** 勢力圖演出的跳過列：設計座標，頂端距離與寬高待整合建置截圖確認 */
-const MAP_SKIP_BAR_TOP = 150;
-const MAP_SKIP_BAR_WIDTH = 340;
-const MAP_SKIP_BAR_HEIGHT = 48;
-const MAP_SKIP_BTN_WIDTH = 150;
-const MAP_SKIP_BTN_GAP = 20;
 
 export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 'shop';
 
@@ -118,10 +108,6 @@ export interface LobbyHallScreenDeps {
     readonly onRunningMission?: (missionId: string) => void;
     /** 人群設定；設定檔沒載到時為 null，不建人群層 */
     readonly stage?: LobbyHallStageDepsInput | null;
-    /** 勢力圖三態版面；沒載到時為 null，不掛地圖播放 */
-    readonly mapLayout?: HallMapLayout | null;
-    /** 勢力圖演出的跳過鈕文字（由場景用 i18n 給）；沒給就不建跳過列 */
-    readonly mapSkipLabels?: { readonly skip: string; readonly skipAll: string } | null;
 }
 
 export interface LobbyHallTopbarView {
@@ -154,12 +140,8 @@ function setText(node: Node | null | undefined, text: string): void {
     label.string = text;
 }
 
-/** 綁定器自建、緊接在沙盤後面的圖層節點名稱 */
+/** 綁定器自建、緊接在泡泡後面的圖層節點名稱 */
 const LAYER_NAMES: readonly string[] = ['HallStageCrowd', 'HallSeasonFx'];
-
-/** 版面裡沙盤群組（sandbox-group）的固定尺寸 */
-const HALL_SANDBOX_WIDTH = 1920;
-const HALL_SANDBOX_HEIGHT = 1080;
 
 /** 計算大廳底欄子選單的水平置中偏移，使選單對齊觸發按鈕且不超出大廳左右邊界。 */
 export function computeSubMenuCenterX(
@@ -191,10 +173,7 @@ export class LobbyHallScreenBinder {
     private _bubbleAccept: (() => void) | null = null;
     private _bubbleDecline: (() => void) | null = null;
     private _talkButtons: UiButtonHandle[] = [];
-    private _map: HallMapTurnPlayer | null = null;
-    /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
-    private _mapOwners: HallMapOwnerLayer | null = null;
-    /** 點迷你勢力圖開天下大地圖疊層（PROG-2-12206） */
+    /** 天下大地圖疊層（左側「圖」鈕打開；PROG-2-12206） */
     private readonly _worldMap = new WorldMapEntry(this._screenRoot);
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
@@ -207,7 +186,7 @@ export class LobbyHallScreenBinder {
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
         this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
-        // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
+        // 換季自動演季末天下（PROG-2-12294）
         try {
             // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開，所以歸屬照樣要更新
             mountSeasonAutoShow(
@@ -222,8 +201,6 @@ export class LobbyHallScreenBinder {
         // QA 掛鉤（?qaWorldMap=1，僅預覽模式）：進大廳後自動開天下大地圖
         if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
         this._bindBubbleChoices();
-        if (_deps.mapLayout) this._map = this._createMapPlayer(_deps.mapLayout);
-        if (this._map && _deps.mapSkipLabels) this._createMapSkipBar(this._map, _deps.mapSkipLabels);
         if (_deps.stage) this._createStage(_deps.stage);
         if (_deps.fxConfig) this._fx = this._createFxLayer(_deps.fxConfig);
     }
@@ -558,14 +535,8 @@ export class LobbyHallScreenBinder {
         return node.position.x + (node.parent?.position.x ?? 0);
     }
 
-    /** 播放換季聚焦序列；沒有地圖播放器時不動 */
-    playMapTurn(steps: readonly HallMapTurnStep[]): void {
-        this._map?.playTurn(steps);
-    }
-
-    /** 州色圖層換一批標記（換季、事件、勢力變動後呼叫） */
+    /** 天下大地圖的州色換一批（換季、事件、勢力變動後呼叫） */
     refreshMapOwners(marks: readonly HallMapOwnerMark[]): void {
-        this._mapOwners?.render(marks);
         this._worldMap.setMarks(marks);
     }
 
@@ -844,7 +815,7 @@ export class LobbyHallScreenBinder {
         widget.updateAlignment();
     }
 
-    /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內並避開啟用中的天下勢力圖 */
+    /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內。 */
     private _placeBubbleAbove(bubble: Node, generalId: string): void {
         const widget = bubble.getComponent(Widget);
         const head = this._crowd?.headPositionOf(generalId);
@@ -857,48 +828,7 @@ export class LobbyHallScreenBinder {
         let hCenter = Math.max(-maxH, Math.min(maxH, head.x));
         // 泡泡下緣在全場最高那顆頭之上（不蓋到旁邊的人與名牌）；上緣離畫面頂至少留一個邊距
         const clear = this._crowd?.topHeadY?.() ?? null;
-        let top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
-
-        const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
-        const sandboxTrans = sandbox?.active ? sandbox.getComponent(UITransform) : null;
-        if (sandbox && sandbox.active && sandboxTrans) {
-            sandbox.getComponent(Widget)?.updateAlignment();
-            let sbCenterX = sandbox.position.x;
-            let sbCenterY = sandbox.position.y;
-            let cur: Node | null = sandbox.parent;
-            let depth = 0;
-            while (cur && cur !== bubble.parent && depth++ < 4) {
-                sbCenterX += cur.position?.x ?? 0;
-                sbCenterY += cur.position?.y ?? 0;
-                cur = cur.parent;
-            }
-            const sbScaleX = Math.abs(sandbox.scale?.x ?? 1);
-            const sbScaleY = Math.abs(sandbox.scale?.y ?? 1);
-            const sbHalfW = (sandboxTrans.width * sbScaleX) / 2;
-            const sbHalfH = (sandboxTrans.height * sbScaleY) / 2;
-            const sbTop = parentSize.height / 2 - (sbCenterY + sbHalfH) - 28;
-            const sbBottom = parentSize.height / 2 - (sbCenterY - sbHalfH);
-            const overlapX = Math.abs(hCenter - sbCenterX) < (halfW + sbHalfW + margin);
-            const overlapY = top < (sbBottom + margin) && (top + size.height) > (sbTop - margin);
-            if (overlapX && overlapY) {
-                const maxTop = Math.max(margin, parentSize.height - size.height - 120);
-                const pushDownTop = sbBottom + margin;
-                if (pushDownTop <= maxTop) {
-                    // 優先維持在說話武將同欄正下方，避免橫移太遠失去指向性（Issue #2159）
-                    top = Math.max(top, pushDownTop);
-                } else {
-                    const leftCandidate = sbCenterX - sbHalfW - halfW - margin;
-                    const rightCandidate = sbCenterX + sbHalfW + halfW + margin;
-                    if (head.x <= sbCenterX && leftCandidate >= -maxH) {
-                        hCenter = leftCandidate;
-                    } else if (rightCandidate <= maxH) {
-                        hCenter = rightCandidate;
-                    } else {
-                        top = maxTop;
-                    }
-                }
-            }
-        }
+        const top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
 
         widget.isAbsoluteHorizontalCenter = true;
         widget.isAbsoluteTop = true;
@@ -924,78 +854,6 @@ export class LobbyHallScreenBinder {
         if (!node) return;
         node.off(Node.EventType.TOUCH_END);
         node.on(Node.EventType.TOUCH_END, withTapSfx(handler));
-    }
-
-    private _createMapPlayer(layout: HallMapLayout): HallMapTurnPlayer | null {
-        const viewport = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
-        if (!viewport) return null;
-        const ping = findUcufNode(this._screenRoot, 'lobby-hall-screen.map-ping');
-        const labels = ping ? ping.children.map((c) => c.getComponent(Label)).filter((l): l is Label => !!l) : [];
-        // 掛在沙盤的父節點：hidden 模式會關掉視窗節點，元件不能跟著停
-        const playerHost = viewport.parent ?? this._screenRoot;
-        // 同上：保留下來的畫面上已有舊場景的播放元件，先移除再加，避免換季動畫重複播
-        const stalePlayer = playerHost.getComponent(HallMapTurnPlayer);
-        if (stalePlayer) stalePlayer.destroy();
-        const player = playerHost.addComponent(HallMapTurnPlayer);
-        player.viewport = viewport;
-        // 州色圖層當作地圖 content（PROG-2-10479）：跟著視窗縮放與聚焦移動；舊的先移除避免重複
-        const staleLayer = viewport.getChildByName('hall-map-owners');
-        if (staleLayer) staleLayer.destroy();
-        const layerNode = new Node('hall-map-owners');
-        layerNode.layer = viewport.layer;
-        layerNode.addComponent(UITransform).setContentSize(HALL_SANDBOX_WIDTH, HALL_SANDBOX_HEIGHT);
-        viewport.addChild(layerNode);
-        this._mapOwners = layerNode.addComponent(HallMapOwnerLayer);
-        player.content = layerNode;
-        player.ping = ping;
-        player.pingGlyph = labels[0] ?? null;
-        player.pingLabel = labels[1] ?? null;
-        player.tint = findUcufNode(this._screenRoot, 'lobby-hall-screen.season-tint');
-        player.focusOnly = ['stage-s1', 'stage-s2', 'stage-s3']
-            .map((id) => findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`))
-            .filter((n): n is Node => !!n);
-        // 沙盤群組固定 1920×1080 置中，座標要用群組尺寸；用實際畫面寬度會在寬螢幕把地圖往左推
-        player.configure(layout, { width: HALL_SANDBOX_WIDTH, height: HALL_SANDBOX_HEIGHT });
-        player.setMode('mini', true);
-        return player;
-    }
-
-    /** 演出期間顯示「跳過」「全部略過」，演出結束後隱藏（PROG-2-11256）。 */
-    private _createMapSkipBar(player: HallMapTurnPlayer, labels: { readonly skip: string; readonly skipAll: string }): void {
-        const stale = this._screenRoot.getChildByName('hall-map-skip-bar');
-        if (stale) stale.destroy();
-        const bar = new Node('hall-map-skip-bar');
-        bar.layer = this._screenRoot.layer;
-        bar.addComponent(UITransform).setContentSize(MAP_SKIP_BAR_WIDTH, MAP_SKIP_BAR_HEIGHT);
-        const widget = bar.addComponent(Widget);
-        widget.isAbsoluteHorizontalCenter = true;
-        widget.isAbsoluteTop = true;
-        widget.horizontalCenter = 0;
-        widget.top = MAP_SKIP_BAR_TOP;
-        widget.updateAlignment();
-        this._screenRoot.addChild(bar);
-        const half = (MAP_SKIP_BTN_WIDTH + MAP_SKIP_BTN_GAP) / 2;
-        const addButton = (name: string, x: number, text: string, handler: () => void): void => {
-            const btn = new Node(name);
-            btn.layer = bar.layer;
-            btn.addComponent(UITransform).setContentSize(MAP_SKIP_BTN_WIDTH, MAP_SKIP_BAR_HEIGHT);
-            const label = btn.addComponent(Label);
-            label.string = text;
-            label.fontSize = 24;
-            label.lineHeight = 28;
-            btn.setPosition(x, 0, 0);
-            bar.addChild(btn);
-            btn.on(Node.EventType.TOUCH_END, (event?: { propagationStopped?: boolean }) => {
-                if (event) event.propagationStopped = true;
-                handler();
-            });
-        };
-        addButton('btn-map-skip', -half, labels.skip, () => player.skip());
-        addButton('btn-map-skip-all', half, labels.skipAll, () => player.skipAll());
-        bar.active = false;
-        player.onPlayingChanged = (playing: boolean): void => {
-            bar.active = playing;
-        };
     }
 
     private _createStage(input: LobbyHallStageDepsInput): void {

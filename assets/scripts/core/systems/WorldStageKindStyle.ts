@@ -22,11 +22,3 @@ export type WorldStageFx = (typeof WORLD_STAGE_FX)[number];
 export function isWorldStageFx(value: unknown): value is WorldStageFx {
     return typeof value === 'string' && (WORLD_STAGE_FX as readonly string[]).includes(value);
 }
-
-/** #RRGGBB → 0～255 的 RGB（HallMapFxLayer 用來組 cc.Color，本檔不依賴 cc）。 */
-export function worldStageHexRgb(hex: string): { r: number; g: number; b: number } {
-    const m = /^#?([0-9a-fA-F]{6})$/.exec(hex);
-    if (!m) return { r: 255, g: 255, b: 255 };
-    const v = parseInt(m[1], 16);
-    return { r: (v >> 16) & 0xff, g: (v >> 8) & 0xff, b: v & 0xff };
-}

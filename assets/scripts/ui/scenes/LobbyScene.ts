@@ -67,13 +67,12 @@ import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambit
 import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
 import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
 import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
-import type { HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
 import { boardToHub, findCard, missionRowStatusText, type WallOfTheme } from '../mission/MissionBoardPresenter';
 import { MISSION_BLOCK_TEXT, type MissionBlock } from '../../core/mission/MissionTypes';
 import { missionContextOf } from '../mission/MissionContext';
 import { MissionHallScreens } from '../mission/MissionHallScreens';
 import { buildMissionDialogState, candidateOptions, intelGainFloatText, type MissionDialogState } from '../mission/MissionDetailPresenter';
-import { buildHallMapTurnSteps, hallMapEventsOf, hasHallMapFocus, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
+import { hallMapEventsOf, type HallMapProvinceSource } from '../../core/systems/HallMapSeasonTurn';
 import { buildHallMapOwnerMarks } from '../../core/systems/HallMapOwnership';
 import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
 import { parseHallWanderData, spinePathFor, type HallWanderData } from '../../shared/lobby/wanderSupport';
@@ -809,8 +808,6 @@ export class LobbyScene extends Component {
     private _hallThemeConfig: HallThemeConfig | null = null;
     private _lobbyBackdrop: LobbyBackdrop | null = null;
     private _lobbyBackdropConfig: HallThemeConfig | null = null;
-    /** 大廳沒開時收到的換季聚焦序列，下次開大廳播一次 */
-    private _pendingHallMapTurn: HallMapTurnStep[] | null = null;
     /** 勢力圖州色重畫（PROG-2-10479）；大廳資料載入後注入 */
     private _refreshHallMapOwners: (() => void) | null = null;
     private _hallBoard: HallBoardPanelController | null = null;
@@ -6572,14 +6569,13 @@ export class LobbyScene extends Component {
     }
 
     private async _mountLobbyHall(): Promise<void> {
-        const [themeConfig, fxConfig, stageLayout, stageDecor, wanderRaw, chatRaw, mapLayout, mapCatalog, provinceFile] = await Promise.all([
+        const [themeConfig, fxConfig, stageLayout, stageDecor, wanderRaw, chatRaw, mapCatalog, provinceFile] = await Promise.all([
             this._loadDataJson<HallThemeConfig>('data/hall-map/hall-theme'),
             this._loadDataJson<HallSeasonFxConfig>('data/hall-map/hall-season-fx'),
             this._loadDataJson<HallStageLayout>('data/hall-map/hall-stage-spots'),
             this._loadDataJson<HallStageDecor>('data/hall-map/hall-stage-decor'),
             this._loadDataJson<unknown>('data/hall-map/hall-wander'),
             this._loadDataJson<unknown>('data/hall-map/hall-chat-lines'),
-            this._loadDataJson<HallMapLayout>('data/hall-map/hall-map-layout'),
             this._loadDataJson<HallMapEventCatalog>('data/hall-map/hall-map-events'),
             this._loadDataJson<{ provinces: HallMapProvinceSource[] }>('data/hall-map/han13-provinces'),
         ]);
@@ -6639,9 +6635,6 @@ export class LobbyScene extends Component {
                     canPairTalk: () => this._canLobbyTalk(),
                 }
                 : null,
-            mapLayout,
-            // 勢力圖演出的跳過鈕（PROG-2-11256）：沿用既有 i18n 鍵
-            mapSkipLabels: { skip: services().i18n.t('fun.stage.skip'), skipAll: services().i18n.t('ui.hallMission.report.skipAll') },
         });
         host.node.active = false;
         this._mountMoreMenu(host.node);
@@ -6650,9 +6643,9 @@ export class LobbyScene extends Component {
         this._sortieHint = this._createSortieHint(host.node);
         // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
         this._refreshLobbyHallTopbar();
-        // 換季勢力圖聚焦（UI-2-0151）：大廳開著就播，沒開就留到下次開大廳播一次
-        if (mapLayout && mapCatalog && provinceFile?.provinces) {
-            const config = { layout: mapLayout, catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
+        // 天下大地圖的州色與城旁標記（UI-2-0151、PROG-2-10479）
+        if (mapCatalog && provinceFile?.provinces) {
+            const config = { catalog: { ...mapCatalog, playerSeat: services().session.playerHallMapSeat }, provinces: provinceFile.provinces, nationName: (id: string) => nationDef(id)?.name };
             // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
             const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
             services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
@@ -6671,11 +6664,7 @@ export class LobbyScene extends Component {
                     const drained = services().session.drainWorldEvents();
                     const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                     this._refreshHallMapOwners?.();
-                    const steps = buildHallMapTurnSteps(events, config);
                     this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
-                    if (!hasHallMapFocus(steps)) return;
-                    if (host.node.active) this._lobbyHall?.playMapTurn(steps);
-                    else this._pendingHallMapTurn = steps;
                 }),
             );
         }
@@ -6917,10 +6906,6 @@ export class LobbyScene extends Component {
         this._refreshLobbyHallTopbar();
         this._refreshLobbyHallMissions();
         this._lobbyHall?.openStage();
-        if (this._pendingHallMapTurn) {
-            this._lobbyHall?.playMapTurn(this._pendingHallMapTurn);
-            this._pendingHallMapTurn = null;
-        }
         // 新手引導未看完時維持在大堂之上（PROG-2-2222：大堂改在開場結束才開，不能蓋住引導）
         this._openingPanels?.refreshOnboarding();
         // 大堂剛啟用的這一幀 Widget 尚未對齊，下一幀再定位一次聚焦框（PROG-2-2226）

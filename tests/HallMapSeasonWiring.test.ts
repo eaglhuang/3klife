@@ -7,7 +7,6 @@ import { TestSuite, assert } from './TestRunner';
 import { GameSession, GAME_SESSION_EVENTS, RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld, nationDef } from '../assets/scripts/core/systems/RivalNations';
 import { HallMapEventCatalog, mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
-import { HallMapLayout, planHallMapTurn, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
 
 function loadJson<T>(rel: string): T {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -57,24 +56,6 @@ export function createHallMapSeasonWiringSuite(): TestSuite {
         session.setEventEmitter({ emit: (name: string) => { if (name === GAME_SESSION_EVENTS.RivalSeasonEvents) count++; } });
         await session.advanceSeason();
         assert.equals(0, count);
-    });
-
-    suite.test('事件一路轉成勢力圖聚焦序列：先聚焦魏國根據地，最後回到 mini', async () => {
-        const { session, payloads } = await sessionWithHostileWei();
-        await session.advanceSeason();
-        const catalog = loadJson<HallMapEventCatalog>('assets/resources/data/hall-map/hall-map-events.json');
-        const layout = loadJson<HallMapLayout>('assets/resources/data/hall-map/hall-map-layout.json');
-        const provinces = loadJson<{ provinces: { id: string; name: string; centroid?: number[] }[] }>(
-            'assets/resources/data/hall-map/han13-provinces.json',
-        ).provinces;
-        const mapEvents = mapSeasonEventsToHallMap(payloads[0].events, catalog, {
-            nationName: (id) => nationDef(id)?.name,
-            provinceName: (id) => provinces.find((p) => p.id === id)?.name,
-        });
-        const steps = planHallMapTurn(mapEvents, readProvinceCentroids(provinces), layout);
-        const weiStep = steps.find((s) => s.focus?.provinceId === catalog.nationSeats.wei);
-        assert.isTrue(!!weiStep, '序列中沒有聚焦魏國根據地');
-        assert.equals('mini', steps[steps.length - 1].mode);
     });
 
     return suite;

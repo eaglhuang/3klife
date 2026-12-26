@@ -1,12 +1,11 @@
 /**
- * HallMapSeasonFx.test.ts — 季度演出：事件總線每一種 kind 都有字章與效果；顏色工具
+ * HallMapSeasonFx.test.ts — 季度演出：事件總線每一種 kind 都有字章與效果
  */
 import { assert, TestSuite } from './TestRunner';
 import { WORLD_EVENT_KINDS } from '../assets/scripts/core/systems/RivalWorldEvents';
-import { isWorldStageFx, worldStageHexRgb } from '../assets/scripts/core/systems/WorldStageKindStyle';
+import { isWorldStageFx } from '../assets/scripts/core/systems/WorldStageKindStyle';
 import type { HallMapEventCatalog } from '../assets/scripts/core/systems/HallMapEventMapper';
 import { mapSeasonEventsToHallMap } from '../assets/scripts/core/systems/HallMapEventMapper';
-import { computeHallMapFxLine, HallMapLayout, planHallMapTurn, readProvinceCentroids } from '../assets/scripts/core/systems/HallMapFocusPlanner';
 
 function loadCatalog(): HallMapEventCatalog {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -20,22 +19,6 @@ const NAMES = {
     nationName: (id: string) => id,
     provinceName: (id: string) => id,
 };
-
-function loadCatalogLayout(): HallMapLayout {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require('fs') as typeof import('fs');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const path = require('path') as typeof import('path');
-    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/hall-map-layout.json'), 'utf8')) as HallMapLayout;
-}
-
-function loadCatalogProvinces(): { id: string; centroid?: number[] }[] {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require('fs') as typeof import('fs');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const path = require('path') as typeof import('path');
-    return (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/hall-map/han13-provinces.json'), 'utf8')) as { provinces: { id: string; centroid?: number[] }[] }).provinces;
-}
 
 export function createHallMapSeasonFxSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonFx');
@@ -125,39 +108,6 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         assert.equals('jing', ev[0].provinceId);
     });
 
-    suite.test('兩地實線：端點相對事件州的位移，與根據地座標差成正比；缺端點回 null', () => {
-        const layout = loadCatalogLayout();
-        const centroids = { yan: [0.5, 0.5] as const, jing: [0.7, 0.9] as const };
-        const line = computeHallMapFxLine(
-            { provinceId: 'yan', label: '', glyph: '', fromProvinceId: 'yan', toProvinceId: 'jing' },
-            centroids,
-            layout,
-        );
-        assert.isTrue(!!line);
-        assert.equals(0, line!.from.x);
-        assert.equals(0, line!.from.y);
-        const zoom = Math.max(1, layout.modes.focus.zoom);
-        const contentW = layout.modes.focus.width * zoom;
-        const contentH = layout.modes.focus.height * zoom;
-        assert.isTrue(Math.abs(line!.to.x - 0.2 * contentW) < 1e-6);
-        assert.isTrue(Math.abs(line!.to.y - 0.4 * contentH) < 1e-6);
-        assert.equals(null, computeHallMapFxLine({ provinceId: 'yan', label: '', glyph: '', toProvinceId: 'jing' }, centroids, layout));
-    });
-
-    suite.test('planHallMapTurn 每個聚焦站帶上 line；mini 站為 null', () => {
-        const layout = loadCatalogLayout();
-        const centroids = readProvinceCentroids(loadCatalogProvinces());
-        const steps = planHallMapTurn(
-            [{ provinceId: 'yan', label: '', glyph: '', fx: 'link', fromProvinceId: 'yan', toProvinceId: 'jing' }],
-            centroids,
-            layout,
-        );
-        assert.equals('focus', steps[0].mode);
-        assert.isTrue(!!steps[0].line);
-        assert.equals('mini', steps[steps.length - 1].mode);
-        assert.equals(null, steps[steps.length - 1].line!);
-    });
-
     suite.test('每一種 kind 經 mapper 都對應到自己的字章與效果，不掉到預設（天下大勢 12 種）', () => {
         const catalog = loadCatalog();
         const cat = { ...catalog, nationSeats: { wei: 'yan' } };
@@ -182,14 +132,6 @@ export function createHallMapSeasonFxSuite(): TestSuite {
         assert.equals('yang', toWu.toProvinceId!);
         const [toPlayer] = mapSeasonEventsToHallMap([{ nationId: 'nanman', kind: 'barbarian', targetNationId: 'player' }], { ...cat, nationSeats: { nanman: 'jiao' } }, NAMES);
         assert.equals('jing', toPlayer.toProvinceId!);
-    });
-
-    suite.test('hex 顏色解析：#RRGGBB 正確，格式錯誤退回白色', () => {
-        const c = worldStageHexRgb('#C0392B');
-        assert.equals(0xc0, c.r);
-        assert.equals(0x39, c.g);
-        assert.equals(0x2b, c.b);
-        assert.equals(255, worldStageHexRgb('oops').r);
     });
 
     return suite;
