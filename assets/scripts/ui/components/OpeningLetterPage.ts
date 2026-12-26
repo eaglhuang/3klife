@@ -10,6 +10,8 @@ import { mountUiPopup } from '../kit/UiPopup';
 export interface OpeningLetterPageText { title: string; body: string; button: string }
 
 export interface OpeningLetterPageHandle {
+    /** 整頁節點：宿主重排開場層序時要排在開信宿主之上 */
+    readonly node: Node;
     /** 蓋回同層最上面（舊面板被提到前面之後用） */
     front(): void;
     destroy(): void;
@@ -57,6 +59,7 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
     ({ width, height } = popup.contentSize());
     draw();
     return {
+        node: popup.node,
         front: () => { if (popup.node.isValid) popup.node.setSiblingIndex(parent.children.length - 1); },
         destroy: () => popup.destroy(),
     };

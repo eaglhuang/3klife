@@ -62,7 +62,7 @@ export interface LobbyOpeningPanelPorts {
     /** 開場信件的標題與本文（已查好 i18n 的字串） */
     openingLetterText?: () => { title: string; body: string; button?: string };
     /** 開場信整頁（字級固定、可捲）；沒給就用版型面板 */
-    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => { front(): void; destroy(): void };
+    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => LetterPage;
     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
     onOverlayChanged?: () => void;
     warn: (message: string, error?: unknown) => void;
@@ -71,12 +71,14 @@ export interface LobbyOpeningPanelPorts {
     onOnboardingRefreshed?: () => void;
 }
 
+type LetterPage = { readonly node?: Node; front(): void; destroy(): void };
+
 /** 大廳開場面板接線；Scene 保留 Cocos 掛載與公開入口。 */
 export class LobbyOpeningPanels {
     private _onboarding: OnboardingFlowController | null = null;
     private _onboardingHost: LobbyOpeningPanelHost | null = null;
     private _openingLetterHost: LobbyOpeningPanelHost | null = null;
-    private _letterPage: { front(): void; destroy(): void } | null = null;
+    private _letterPage: LetterPage | null = null;
     private _destiny: DestinyOpeningController | null = null;
     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
     private _destinyNode: Node | null = null;
@@ -92,6 +94,9 @@ export class LobbyOpeningPanels {
         const nodes = [this._openingLetterHost, this._onboardingHost]
             .filter((host): host is LobbyOpeningPanelHost => host !== null && host.node.active)
             .map(host => host.node);
+        // 整頁信與開信宿主同層：宿主全空卻擋點擊，重排層序時整頁要緊跟著蓋回它上面（1227-c）
+        const page = this._letterPage?.node;
+        if (page && this._openingLetterHost?.node.active) nodes.splice(1, 0, page);
         if (this._destinyNode?.active && !this._destinyAdvanced) nodes.splice(1, 0, this._destinyNode);
         return nodes;
     }
@@ -150,6 +155,8 @@ export class LobbyOpeningPanels {
 
     public async nextTutorial(): Promise<void> {
         if (!this._onboarding) return;
+        // 先收卡片再存檔：本機儲存卡住時按了也要有反應；沒存成功時 refresh 會再端出來
+        if (this._onboardingHost) this._onboardingHost.node.active = false;
         try {
             await this._onboarding.next();
         } catch (error) {
@@ -184,7 +191,11 @@ export class LobbyOpeningPanels {
             // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
             host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
         }
-        if (this._letterPage) this._letterPage.front();
+        if (this._letterPage) {
+            // 轉向重建會把版型面板的子節點長回來：再藏一次
+            for (const child of host.node.children ?? []) child.active = false;
+            this._letterPage.front();
+        }
         else if (this._ports.openingLetterPage) {
             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
             this._letterPage = this._ports.openingLetterPage(host.node, text, () => { void this.closeOpeningLetter(); });
@@ -195,10 +206,12 @@ export class LobbyOpeningPanels {
         const host = this._openingLetterHost;
         if (host) host.node.active = false;
         this._closeLetterPage();
+        // 已讀旗標在呼叫當下就改好；不等存檔寫完，本機儲存卡住時按了也要往下走
+        const failed = (error: unknown): void => this._ports.warn('[LobbyScene] 開場信件已讀存檔失敗', error);
         try {
-            await this._ports.session().markOpeningLetterSeen();
+            void this._ports.session().markOpeningLetterSeen().catch(failed);
         } catch (error) {
-            this._ports.warn('[LobbyScene] 開場信件已讀存檔失敗', error);
+            failed(error);
         }
         const next = this._afterLetter;
         this._afterLetter = null;
