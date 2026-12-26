@@ -38,6 +38,11 @@ export function venueCardLeftOf(w: number, h: number, rail: readonly Rect[]): nu
     return Math.max(-w / 2 + MARGIN * u, ...rail.map((r) => r.x + r.w)) + GAP * u;
 }
 
+/** 卡的左緣讓開頭像欄：直拿回 null（直拿不用讓欄）；橫拿回 venueCardLeftOf 的結果 */
+export function venueCardLeftFor(w: number, h: number, rail: readonly Rect[]): number | null {
+    return h > w ? null : venueCardLeftOf(w, h, rail);
+}
+
 /** cardX：橫拿卡的左緣（呼叫端依頭像欄傳入，見 venueCardLeftOf）；不給從畫面左邊留邊距起算 */
 export function venueCardLayout(w: number, h: number, obstacles: readonly Rect[] = [], cardX: number | null = null): VenueCardLayout {
     const u = unitOf(w, h);
