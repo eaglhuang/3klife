@@ -1,0 +1,369 @@
+diff --git a/assets/scripts/ui/core/SelfRedrawingScreens.ts b/assets/scripts/ui/core/SelfRedrawingScreens.ts
+index 9571059be..9247163ce 100644
+--- a/assets/scripts/ui/core/SelfRedrawingScreens.ts
++++ b/assets/scripts/ui/core/SelfRedrawingScreens.ts
+@@ -6,16 +6,16 @@
+  */
+ 
+ /** Anything with identity can be registered; the lobby gate only asks by node. */
+-const selfRedrawingRoots = new WeakSet<object>();
++const selfRedrawingRoots = new WeakMap<object, () => boolean>();
+ 
+ /** Registers a screen root that redraws itself on a size change */
+-export function markSelfRedrawing(root: object): void {
+-    selfRedrawingRoots.add(root);
++export function markSelfRedrawing(root: object, ready: () => boolean = () => true): void {
++    selfRedrawingRoots.set(root, ready);
+ }
+ 
+ /** True for a root registered with markSelfRedrawing */
+ export function redrawsOnResize(root: object): boolean {
+-    return selfRedrawingRoots.has(root);
++    return selfRedrawingRoots.get(root)?.() ?? false;
+ }
+ 
+ /** Self-redrawing pages that also have a landscape layout of their own (academy event / final allocation pages) */
+diff --git a/assets/scripts/ui/life/StreetPanelsRotate.ts b/assets/scripts/ui/life/StreetPanelsRotate.ts
+new file mode 100644
+index 000000000..d170b49a5
+--- /dev/null
++++ b/assets/scripts/ui/life/StreetPanelsRotate.ts
+@@ -0,0 +1,42 @@
++/** 大街子頁遇到轉向的共用處理（不碰 cc）。 */
++
++/** 開著時有進度或次數在身上的面板：重開會白扣或重擲，所以畫面先不轉，關掉後才轉 */
++export const STREET_PROGRESS_PANELS: readonly string[] = ['LifeShopGame', 'CookingShopPanel', 'LifeEncounter', 'LifeHorseEvent', 'LifeMarriagePage'];
++
++export interface StreetPageNode {
++    readonly name: string;
++    readonly active: boolean;
++    readonly isValid: boolean;
++    removeFromParent(): void;
++    destroy(): unknown;
++}
++
++export function streetHoldsRotation(children: readonly StreetPageNode[]): boolean {
++    return children.some((c) => c.active && STREET_PROGRESS_PANELS.indexOf(c.name) >= 0);
++}
++
++/**
++ * 尺寸換了之後呼叫：開著且登記過重開方法的頁面，關掉再用新尺寸開一份（維持上下順序）；
++ * 收起來沒銷毀的進度面板尺寸是舊的，丟掉，下次開會重建。
++ */
++export function rotateStreetPages(
++    children: readonly StreetPageNode[],
++    closers: Record<string, () => void>,
++    reopeners: Readonly<Record<string, () => void>>,
++): void {
++    const drop = (node: StreetPageNode): void => {
++        if (!node.isValid) return;
++        node.removeFromParent(); // destroy 要到幀尾才生效；先摘掉，重開時的同名檢查才不會擋
++        node.destroy();
++    };
++    const snapshot = children.slice();
++    const open = snapshot.filter((c) => c.active && !!reopeners[c.name]);
++    for (const node of snapshot) if (!node.active && STREET_PROGRESS_PANELS.indexOf(node.name) >= 0) drop(node);
++    for (const node of open) {
++        const close = closers[node.name];
++        delete closers[node.name];
++        close?.();
++        drop(node);
++    }
++    for (const node of open) reopeners[node.name]();
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 92805577e..ce9be261d 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -20,6 +20,7 @@ import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
+ import { HOWTO_CARD_NODE } from './LifeHowToCard';
+ import { LifeTreasuryBar } from './LifeTreasuryBar';
+ import { LifeStreetTopBar } from './LifeStreetTopBar';
++import { rotateStreetPages, streetHoldsRotation } from '../StreetPanelsRotate';
+ import { markSelfRedrawing } from '../../core/SelfRedrawingScreens';
+ import { applyPracticeSpotIcon } from './PracticeSpotIcon';
+ import { LifeMarriagePage } from './LifeMarriagePage';
+@@ -853,6 +854,8 @@ export class LifeProtoScene extends Component {
+     private findShown = false;
+     /** 疊層頁面的關閉方法（節點名 → close），「帶我去」時照這裡關，不直接 destroy */
+     private pageClosers: Record<string, () => void> = {};
++    /** 轉向時用同樣的參數重開子頁（rotateStreetPages） */
++    private pageReopeners: Record<string, () => void> = {};
+     /** 一週劇情入口（大街上劇中人頭上掛「有故事」） */
+     private readonly lifeWeek = new LifeWeekEntry();
+     private lifeWeekBadge: Node | null = null;
+@@ -904,7 +907,8 @@ export class LifeProtoScene extends Component {
+         const cfg = this.cfg;
+         const root = this.node;
+         // The street re-lays itself out from the new size (update tick -> relayout), so the lobby may apply a rotation while it is open
+-        markSelfRedrawing(root);
++        // Held while a panel with progress is open: the old design size stays (letterboxed) until it is closed
++        markSelfRedrawing(root, () => !streetHoldsRotation(this.node.children));
+         const ui = root.getComponent(UITransform) ?? root.addComponent(UITransform);
+         ui.setAnchorPoint(0.5, 0.5);
+         const widget = root.getComponent(Widget) ?? root.addComponent(Widget);
+@@ -2192,6 +2196,7 @@ export class LifeProtoScene extends Component {
+             onClose: () => { delete this.pageClosers[LIFE_PROFILE_PAGE]; this.refreshFindButton(); },
+         });
+         this.pageClosers[LIFE_PROFILE_PAGE] = close;
++        this.pageReopeners[LIFE_PROFILE_PAGE] = () => this.openProfile(lifeId);
+         this.refreshFindButton();
+     }
+ 
+@@ -2256,6 +2261,7 @@ export class LifeProtoScene extends Component {
+ 
+     private openFind(): void {
+         if (this.node.getChildByName('LifeFindPage')) return;
++        this.pageReopeners['LifeFindPage'] = () => this.openFind();
+         const resolver = new FindPersonResolver(this.registry);
+         // 行程只在開頁時算一次；搜尋每打一字都用這一份
+         const roster = this.findRoster(true);
+@@ -2546,6 +2552,7 @@ export class LifeProtoScene extends Component {
+ 
+     private openWorks(): void {
+         if (this.node.getChildByName('LifeWorksPanel')) return;
++        this.pageReopeners['LifeWorksPanel'] = () => this.openWorks();
+         const panel = LifeWorksPanel.open(this.node, this.w, this.h, {
+             t: this.t,
+             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
+@@ -2576,45 +2583,48 @@ export class LifeProtoScene extends Component {
+         const label = makeLabel(btn, 'Text', 26, player ? new Color(52, 32, 12, 255) : new Color(255, 255, 255, 255));
+         const key = this.t('life.citymap.title');
+         label.string = key && key !== 'life.citymap.title' ? key : '城市地圖';
+-        btn.on(Node.EventType.TOUCH_END, () => {
+-            if (this.node.getChildByName('LifeCityMapPanel')) return;
+-            const map = LifeCityMapPanel.open(this.node, this.t, {
+-                layer: {
+-                    people: () => this.layerPeople(),
+-                    slot: () => slotOfSeq(this.slotSeq),
+-                    seasonSeq: () => this.absSeason(),
+-                    t: (key, ...args) => this.t(key, ...args),
+-                    realIdOf: (id) => this.realIdOfActor(id),
+-                    showLeads: () => this.showSpots().map((s) => s.leadLifeId),
+-                    watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
+-                    openFile: (id) => this.openProfile(id),
+-                    chat: (id) => {
+-                        const who = this.actors.find((a) => a.id === id);
+-                        if (!who) return false;
+-                        this.closeFindStack();
+-                        this.chatWith(who);
+-                        return true;
+-                    },
+-                },
+-                canEnter: (id) => !!this.registry.getScene(id),
+-                weather: () => this.weatherState(),
+-                cityName: () => homeCityName(services().session.playerHallMapSeat, (key) => this.t(key)),
+-                // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
+-                onEnter: (id) => { this.enterScene(id); },
+-                money: () => {
+-                    const session = services().session;
+-                    return `${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+-                },
+-            }, () => this.topBar?.setVisible(true));
+-            this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
+-            this.pageClosers['LifeCityMapPanel'] = () => map.close();
+-        });
++        btn.on(Node.EventType.TOUCH_END, () => this.openCityMap());
+         this.btnCityMap = btn;
+         this.btnCityMapLabel = label;
+         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'main' });
+         this.relayout();
+     }
+ 
++    private openCityMap(): void {
++        if (this.node.getChildByName('LifeCityMapPanel')) return;
++        this.pageReopeners['LifeCityMapPanel'] = () => this.openCityMap();
++        const map = LifeCityMapPanel.open(this.node, this.t, {
++            layer: {
++                people: () => this.layerPeople(),
++                slot: () => slotOfSeq(this.slotSeq),
++                seasonSeq: () => this.absSeason(),
++                t: (key, ...args) => this.t(key, ...args),
++                realIdOf: (id) => this.realIdOfActor(id),
++                showLeads: () => this.showSpots().map((s) => s.leadLifeId),
++                watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
++                openFile: (id) => this.openProfile(id),
++                chat: (id) => {
++                    const who = this.actors.find((a) => a.id === id);
++                    if (!who) return false;
++                    this.closeFindStack();
++                    this.chatWith(who);
++                    return true;
++                },
++            },
++            canEnter: (id) => !!this.registry.getScene(id),
++            weather: () => this.weatherState(),
++            cityName: () => homeCityName(services().session.playerHallMapSeat, (key) => this.t(key)),
++            // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
++            onEnter: (id) => { this.enterScene(id); },
++            money: () => {
++                const session = services().session;
++                return `${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
++            },
++        }, () => this.topBar?.setVisible(true));
++        this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
++        this.pageClosers['LifeCityMapPanel'] = () => map.close();
++    }
++
+     private weatherState(): MapWeatherState {
+         return {
+             seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.viewQuarter())) + 1,
+@@ -4850,6 +4860,7 @@ export class LifeProtoScene extends Component {
+         const port = this.groceryWalletPort();
+         const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
+         this.pageClosers['GroceryShopPanel'] = close;
++        this.pageReopeners['GroceryShopPanel'] = () => this.openGroceryShop(tofuSpot, buyFilter);
+         const controller = new GroceryShopController({
+             cfg: parseGroceryShopConfig(groceryShopJson),
+             seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
+@@ -5359,6 +5370,7 @@ export class LifeProtoScene extends Component {
+             go: this.workText('life.work.send.go'), rows,
+         }, (id) => { close(); this.sendToWork(id, venueId); }, close);
+         this.pageClosers['LifeWorkSendPage'] = close;
++        this.pageReopeners['LifeWorkSendPage'] = () => this.openWorkSend();
+     }
+ 
+     /** 出任務中的家臣：「正在出任務」＋何時回來；不在任務中回 null */
+@@ -5566,6 +5578,7 @@ export class LifeProtoScene extends Component {
+     /** 馬廄小面板：唯讀列出已收服的名駒（存檔欄位 stable） */
+     private openStable(): void {
+         if (this.node.getChildByName(STABLE_PANEL)) return;
++        this.pageReopeners[STABLE_PANEL] = () => this.openStable();
+         const root = newUiNode(STABLE_PANEL, this.node);
+         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+         root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
+@@ -5577,6 +5590,7 @@ export class LifeProtoScene extends Component {
+     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
+     private openMarketSell(): void {
+         if (this.node.getChildByName(MARKET_SELL_PANEL)) return;
++        this.pageReopeners[MARKET_SELL_PANEL] = () => this.openMarketSell();
+         const root = newUiNode(MARKET_SELL_PANEL, this.node);
+         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+         const panel = root.addComponent(LifeMarketSellPanel);
+@@ -5595,6 +5609,7 @@ export class LifeProtoScene extends Component {
+     /** 市集掛單看板（唯讀）：節點現建，資料由面板重讀 market.list.query */
+     private openListingBoard(): void {
+         if (this.node.getChildByName(LISTING_BOARD_PANEL)) return;
++        this.pageReopeners[LISTING_BOARD_PANEL] = () => this.openListingBoard();
+         const root = openListingBoardNode(this.node, LISTING_BOARD_PANEL, this.t);
+         this.pageClosers[LISTING_BOARD_PANEL] = () => root.getComponent(LifeListingBoardPanel)?.close();
+     }
+@@ -5826,6 +5841,8 @@ export class LifeProtoScene extends Component {
+             this.panel.setSize(this.w, this.h);
+             this.syncClockUi();
+             this.slotSkip?.relayout();
++            rotateStreetPages(this.node.children, this.pageClosers, this.pageReopeners);
++            this.refreshFindButton();
+         }
+ 
+         // 自動換時段（規格：生活層每時段 90 秒）
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRecordsPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyRecordsPanels.ts
+index 4f454beb8..4f258784a 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRecordsPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRecordsPanels.ts
+@@ -51,6 +51,7 @@ export class LobbyRecordsPanels {
+         if (this.galleryHost) {
+             this.galleryHost.node.active = false;
+         }
++        rebuildOnRotate(this.galleryHost, () => this.refreshGeneralVersionGallery());
+     }
+ 
+     /** 開啟圖鑑。版本表與已擁有集合由呼叫端傳入（正式版本資料由企劃提供後接來源）。 */
+diff --git a/tests/DialogRotateGate.test.ts b/tests/DialogRotateGate.test.ts
+index b1c3b4a76..93abed25a 100644
+--- a/tests/DialogRotateGate.test.ts
++++ b/tests/DialogRotateGate.test.ts
+@@ -48,7 +48,7 @@ export function createDialogRotateGateSuite(): TestSuite {
+     });
+     suite.test('大街（生活圈）根節點登記為可就地重排：直進大街後轉橫，不被延後', () => {
+         const life = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+-        assert.contains(life, 'markSelfRedrawing(root);');
++        assert.contains(life, 'markSelfRedrawing(root, () => !streetHoldsRotation(this.node.children));');
+         assert.contains(life, 'this.h = cs.height;');
+     });
+     suite.test('新手引導框：在大廳開著時可就地重建；未開著或未設定就不重建', () => {
+diff --git a/tests/StreetPanelsRotate.test.ts b/tests/StreetPanelsRotate.test.ts
+new file mode 100644
+index 000000000..2df837165
+--- /dev/null
++++ b/tests/StreetPanelsRotate.test.ts
+@@ -0,0 +1,79 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { rotateStreetPages, STREET_PROGRESS_PANELS, streetHoldsRotation, StreetPageNode } from '../assets/scripts/ui/life/StreetPanelsRotate';
++import { markSelfRedrawing, redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
++
++const PAGES = ['LifeWorksPanel', 'LifeFindPage', 'LifeProfilePage', 'GroceryShopPanel', 'LifeWorkSendPage', 'LifeStable', 'LifeMarketSell', 'LifeListingBoard', 'LifeCityMapPanel'];
++
++interface Fake extends StreetPageNode { active: boolean; isValid: boolean; size: string }
++
++function street(): { children: Fake[]; add(name: string, size: string, active?: boolean): Fake } {
++    const children: Fake[] = [];
++    const add = (name: string, size: string, active = true): Fake => {
++        const node: Fake = {
++            name, size, active, isValid: true,
++            removeFromParent: () => { const i = children.indexOf(node); if (i >= 0) children.splice(i, 1); },
++            destroy: () => true,
++        };
++        children.push(node);
++        return node;
++    };
++    return { children, add };
++}
++
++export function createStreetPanelsRotateSuite(): TestSuite {
++    const suite = new TestSuite('大街子頁轉向');
++
++    for (const name of PAGES) {
++        suite.test(`${name} 開著轉五次：只有一份、尺寸跟著方向`, () => {
++            const s = street();
++            let size = '橫';
++            const closers: Record<string, () => void> = {};
++            const open = (): void => {
++                if (s.children.some((c) => c.name === name)) return;
++                s.add(name, size);
++                closers[name] = () => undefined;
++            };
++            open();
++            for (let i = 0; i < 5; i++) {
++                size = size === '橫' ? '直' : '橫';
++                rotateStreetPages(s.children, closers, { [name]: open });
++                assert.equals(1, s.children.length);
++                assert.equals(size, s.children[0].size);
++            }
++        });
++    }
++
++    suite.test('疊著兩頁：重開後上下順序不變', () => {
++        const s = street();
++        s.add('LifeWorksPanel', '橫');
++        s.add('LifeMarketSell', '橫');
++        const re = (n: string) => () => { s.add(n, '直'); };
++        rotateStreetPages(s.children, {}, { LifeWorksPanel: re('LifeWorksPanel'), LifeMarketSell: re('LifeMarketSell') });
++        assert.equals('LifeWorksPanel:直,LifeMarketSell:直', s.children.map((c) => `${c.name}:${c.size}`).join(','));
++    });
++
++    suite.test('有進度的面板開著時不放行轉向，關掉就放行，收起的舊尺寸節點丟掉', () => {
++        for (const name of STREET_PROGRESS_PANELS) {
++            const s = street();
++            const root = {};
++            markSelfRedrawing(root, () => !streetHoldsRotation(s.children));
++            const node = s.add(name, '橫');
++            assert.isFalse(redrawsOnResize(root), name);
++            node.active = false;
++            assert.isTrue(redrawsOnResize(root), name);
++            rotateStreetPages(s.children, {}, {});
++            assert.equals(0, s.children.length, name);
++        }
++    });
++
++    suite.test('大街每個可重開的子頁都有登記重開方法', () => {
++        const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        for (const key of ['\'LifeWorksPanel\'', '\'LifeFindPage\'', 'LIFE_PROFILE_PAGE', '\'GroceryShopPanel\'', '\'LifeWorkSendPage\'', 'STABLE_PANEL', 'MARKET_SELL_PANEL', 'LISTING_BOARD_PANEL', '\'LifeCityMapPanel\'']) {
++            assert.contains(src, `this.pageReopeners[${key}] = `, key);
++        }
++    });
++
++    return suite;
++}
