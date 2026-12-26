@@ -9222,10 +9222,10 @@ export class GameSession implements AcademyRecordPort {
         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
-        // 新提親取代去年沒回覆的；同樣不消耗主亂數
+        // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
         if (advance.yearEnded) {
             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
-            this._marriageProposal = rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
+            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
         }
         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;

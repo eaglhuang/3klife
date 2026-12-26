@@ -112,6 +112,15 @@ export function createMarriageProposalSuite(): TestSuite {
         assert.equals('false,false,false,true', seasons.join());
     });
 
+    suite.test('舊的提親沒回覆，下個年末不擲新的也不清掉', async () => {
+        const roster = [person('a', '男', 30, 50)];
+        const { session } = build(roster, 2);
+        const old = proposalOf(roster) as MarriageProposal;
+        setProposal(session, old);
+        for (let i = 0; i < 4; i++) await session.advanceSeason();
+        assert.equals(old, session.marriageProposal);
+    });
+
     suite.test('門第不足時年末也不提親', async () => {
         const { session } = build([person('a', '男', 30, 50)], 1);
         for (let i = 0; i < 4; i++) await session.advanceSeason();
