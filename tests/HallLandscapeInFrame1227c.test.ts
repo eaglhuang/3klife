@@ -8,7 +8,7 @@ import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResoluti
 import { LANDSCAPE_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
 import { cssPerDesignUnit } from '../assets/scripts/ui/core/ShortLandscapeText';
 import { computeSafeInsets } from '../assets/scripts/shared/cutin/cutinSupport';
-import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
+import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, hallMoreButtonSize, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import { STREET_ENTRY_LAYOUT } from '../assets/scripts/ui/core/LobbyEntryLayout';
 import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
 import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
@@ -22,6 +22,7 @@ import projectJson from '../settings/v2/packages/project.json';
 
 // require：靜態 import 會把整個大廳型別拉進測試型別檢查
 const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
+import { guideSpeechTop } from '../assets/scripts/ui/core/LobbyGuideSpeech';
 const VIEWS = [[844, 390], [932, 430]] as const;
 const SIDE_INSETS = [0, 47] as const;
 const DESIGN = projectJson.general.designResolution;
@@ -86,9 +87,11 @@ function layout(vw: number, vh: number, inset: number, web: boolean): { W: numbe
     const adv = hall('div_16'), advS = spec('div_16');
     up('推進一季', { x: W - landscapeSideMargin(adv.widget.right, chrome) - advS.width, y: advS.bottom, w: advS.width, h: advS.height });
 
-    const right = landscapeRightRects(W, H, chrome.streetScale, chrome.sideInset, cfg.honorWallGap, lift);
+    const right = landscapeRightRects(W, H, chrome.streetScale, hallStreetRightInset(cfg, scale, chrome.sideInset), cfg.honorWallGap, lift);
     up('出去逛逛', right.street); up('榮譽牆', right.honor); up('季報信箱', right.mailbox);
     buttons.push(...sideIcons(H));
+    const more = hallMoreButtonSize(cfg, scale);
+    up('☰', { x: W - 24 - more.width, y: 140, w: more.width, h: more.height });
 
     const card = find((year1Json as any).root, 'Year1GoalsCard');
     const fit = year1CardFit(null, scale);
@@ -186,6 +189,31 @@ export function createHallLandscapeInFrame1227cSuite(): TestSuite {
         }
         const binder = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/core/LobbyHallScreenBinder.ts'), 'utf8');
         assert.contains(binder, "findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble')");
+    });
+
+    suite.test('☰ 與「出去逛逛」錯開至少 8 css px，兩顆都 ≥44（844、932 × 安全區 0／47）', () => {
+        for (const [vw, vh] of VIEWS) for (const inset of [0, 47]) {
+            const got = layout(vw, vh, inset, true);
+            const css = vh / got.H;
+            const pick = (n: string): R => got.buttons.find((b) => b.name === n)!;
+            const more = pick('☰'), street = pick('出去逛逛');
+            assert.isTrue((more.x - (street.x + street.w)) * css >= 8 - 0.01, `${vw}x${vh}/${inset} 間距 ${(more.x - street.x - street.w) * css}`);
+            for (const b of [more, street]) assert.isTrue(b.w * css >= 44 - 0.01 && b.h * css >= 44 - 0.01, `${b.name} ${b.w * css}x${b.h * css}`);
+        }
+    });
+
+    suite.test('傳令排在目標牌與今日三事較低者下方 8 css px；壓到底欄就先不出（844、932 × 安全區 0／47）', () => {
+        for (const [vw, vh] of VIEWS) for (const inset of [0, 47]) {
+            const H = DESIGN.height, css = cssPerDesignUnit(runShell(vw, vh, inset).engineW, vh, DESIGN.width, H);
+            const gap = 8 / css, floor = -H / 2 + 60 / css, height = 64 / css;
+            const goal = H / 2 - 130 - year1CardFit(null, css).height;
+            const card = todayThreeCardFit({ canvasWidth: vw * H / vh, canvasHeight: H, cssScale: css, portrait: false });
+            const collapsed = H / 2 - card.top - card.headerHeight;
+            const top = guideSpeechTop([goal, collapsed], 0, height, gap, floor);
+            if (top !== null) assert.isTrue(top <= Math.min(goal, collapsed) - gap + 0.01);
+            assert.isTrue(guideSpeechTop([goal, floor + height], 0, height, gap, floor) === null, '三事展開到底時要等收起');
+            assert.equals(goal - gap, guideSpeechTop([goal, null], 0, height, gap, floor));
+        }
     });
 
     suite.test('網頁外框：env 安全區 0／47 時，#GameDiv 左偏與引擎寬度一致', () => {
