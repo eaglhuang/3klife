@@ -8,8 +8,9 @@
  *
  * 純邏輯（寬度、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
  */
-import { BlockInputEvents, Button, Color, Label, Node, UITransform, view } from 'cc';
+import { BlockInputEvents, Button, Color, Label, Node, UITransform, view, isValid } from 'cc';
 import { SolidBackground } from './SolidBackground';
+import { nextFrameOnce } from '../core/NextFrameOnce';
 import {
     ConfirmOnce,
     confirmButtonLayout,
@@ -72,17 +73,21 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
 }
 
 /** 轉向或視窗尺寸改變後，換算倍率跟著變：拆掉重建 */
-function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): void {
+function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): () => void {
     const screen = view as unknown as { on?: (type: string, fn: () => void) => void; off?: (type: string, fn: () => void) => void };
-    const rebuild = (): void => {
+    const later = nextFrameOnce(() => {
         screen.off?.('canvas-resize', rebuild);
-        if (!root.isValid || !parent.isValid) return;
+        // destroy() 到幀末才生效：這裡要連「已排定銷毀」一起擋，否則剛按過的窗會再開一次
+        if (!isValid(root, true) || !parent.isValid) return;
         root.removeFromParent();
         root.destroy();
         showConfirmModal(parent, options);
-    };
+    });
+    const rebuild = (): void => later.request();
     screen.on?.('canvas-resize', rebuild);
-    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => screen.off?.('canvas-resize', rebuild));
+    const cancel = (): void => { later.cancel(); screen.off?.('canvas-resize', rebuild); };
+    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', cancel);
+    return cancel;
 }
 
 /** 在 parent 上開確認視窗；同 key 已存在時回傳既有節點 */
@@ -114,6 +119,8 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
 
     // 連點保護：整個視窗的鈕共用一個 ConfirmOnce，第一下生效後其餘點擊全部忽略
     const once = new ConfirmOnce();
+    // 按下任何一顆鈕就取消轉向排定的重建
+    let cancelRebuild: () => void = () => undefined;
     const rowY = -panelH / 2 + 50;
     options.buttons.forEach((spec, i) => {
         const rect = touch?.buttons[i];
@@ -127,6 +134,7 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
         btn.addComponent(Button).transition = Button.Transition.NONE;
         btn.on(Button.EventType.CLICK, () => {
             once.run(() => {
+                cancelRebuild();
                 if (root.isValid) root.destroy();
                 spec.onClick?.();
             });
@@ -134,6 +142,6 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     });
 
     root.setSiblingIndex(parent.children.length - 1);
-    if (options.touch) rebuildOnResize(parent, root, options);
+    if (options.touch) cancelRebuild = rebuildOnResize(parent, root, options);
     return root;
 }
