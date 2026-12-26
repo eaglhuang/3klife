@@ -29,7 +29,7 @@ import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
 import { phoneUnitInfoRect, PHONE_UNIT_INFO_FONT, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
-import { activeBattlePhoneFrame } from '../core/BattlePhoneFrame';
+import { activeBattlePhoneFrame, canvasCenterOf, canvasNodeOf } from '../core/BattlePhoneFrame';
 import { setNeedDeployHintInfoCovered } from './NeedDeployHintComposite';
 
 const { ccclass } = _decorator;
@@ -333,15 +333,18 @@ export class UnitInfoComposite extends CompositePanel {
     private _phoneRect(): { rect: PhoneRect; u: number } | null {
         const frame = activeBattlePhoneFrame();
         const parentTf = this._rootNode?.parent?.getComponent(UITransform);
-        if (!frame || !parentTf) return null;
+        const canvas = canvasNodeOf(parentTf?.node ?? null);
+        if (!frame || !parentTf || !canvas) return null;
         const u = frame.unitsPerPx;
         const r = phoneUnitInfoRect(frame.layout);
         // 版面座標以整個畫面左上為原點，換成面板父節點左上為原點（父節點可能已縮進安全區）
         const parent = parentTf.node;
         const sx = parent.worldScale.x || 1;
         const sy = parent.worldScale.y || 1;
-        const left = (parent.worldPosition.x - parentTf.width * parentTf.anchorX * sx) / u;
-        const top = (frame.height - (parent.worldPosition.y + parentTf.height * (1 - parentTf.anchorY) * sy)) / u;
+        // 畫面左上角由畫布中心推回去：畫布中心的世界座標不固定，不能當成 (寬/2, 高/2)
+        const center = canvasCenterOf(canvas);
+        const left = (parent.worldPosition.x - parentTf.width * parentTf.anchorX * sx - (center.x - frame.width / 2)) / u;
+        const top = (center.y + frame.height / 2 - (parent.worldPosition.y + parentTf.height * (1 - parentTf.anchorY) * sy)) / u;
         return { rect: { ...r, x: r.x - left, y: r.y - top }, u };
     }
 
