@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; manual?: 'plain' | 'tally'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -244,7 +244,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     const svc = services();
     svc.session.setRandomSource(rng(spec.seed));
     const ctrl = new BattleController();
-    const infoByUid = new Map((spec.tallies ?? []).map((t, i) => [`sim-${i}`, { star: t.star, templateId: t.templateId, sourceTemplateId: null, infusionLevel: t.infusion }]));
+    const infoByUid = new Map((spec.tallies ?? []).map((t, i) => [`sim-${i}`, { star: t.star, templateId: t.templateId, sourceTemplateId: t.templateId, infusionLevel: t.infusion }]));
     ctrl.tallyInfoOf = (uid) => infoByUid.get(uid) ?? null;
     await ctrl.loadData();
     const entry = aiDifficultyEntryOf(diffTable, spec.difficulty ?? 'normal') as any;
@@ -420,7 +420,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 for (const lane of [first, 0, 1, 2, 3, 4].filter((v, i, a) => a.indexOf(v) === i)) {
                     if (done >= lim) break;
                     let ok = false;
-                    if (spec.manual === 'tally' && spec.tallies?.length && t < Number(process.env.TMAX ?? 99)) {
+                    if (((spec.manual === 'tally' && t < Number(process.env.TMAX ?? 99)) || (spec.manual === 'late' && turn >= 3 && t < 1 && done === 0)) && spec.tallies?.length) {
                         const idx = t % spec.tallies.length; const card = spec.tallies[idx];
                         const r = ctrl.tryDeployTroop(card.type, lane, undefined, { tally: { cardUid: `sim-${idx}`, templateId: card.templateId, quality: card.quality } });
                         if (r.ok) { ok = true; t += 1; const u: any = r.unit;
@@ -432,7 +432,9 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                             if (b?.[1] === 'xhit') { u.simExtraHits = 1; const k = Number(b[2]) / 100; u.tallyStarMultiplier *= k; u.maxHp = Math.round(u.maxHp * k); u.currentHp = u.maxHp; }
                         }
                     }
-                    if (!ok) { const r = ctrl.tryDeployTroop(spec.troops[n % spec.troops.length], lane); if (r.ok) { ok = true; n += 1; } else if (r.reasons?.length) n += 1; }
+                    // late：虎符還沒出之前，普通兵要留下那張虎符的軍勢
+                    const keepPool = spec.manual === 'late' && t < 1 && spec.tallies?.length ? Sortie.TALLY_TROOP_COST[spec.tallies[0].quality] : 0;
+                    if (!ok && (!keepPool || c.sortie.poolCurrent - getFieldDeployTroopCost(spec.troops[n % spec.troops.length]) >= keepPool)) { const r = ctrl.tryDeployTroop(spec.troops[n % spec.troops.length], lane); if (r.ok) { ok = true; n += 1; } else if (r.reasons?.length) n += 1; }
                     if (ok) done += 1;
                 }
             } else
