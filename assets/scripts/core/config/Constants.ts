@@ -296,6 +296,8 @@ export const EVENT_NAMES = {
   GeneralDuelChallenge: "general-duel-challenge",
   GeneralDuelAccepted:  "general-duel-accepted",
   GeneralDuelRejected:  "general-duel-rejected",
+  /** 要玩家決定單挑或避戰（payload＝core/systems/DuelChoice 的 DuelChoiceRequest） */
+  DuelChoiceRequested:  "duel-choice-requested",
   DuelPenaltyApplied:   "duel-penalty-applied",
   DuelOutcomeApplied:   "duel-outcome-applied",  // payload: DuelOutcomeAppliedEvent（單挑勝負效果，PROG-2-9369）
   GeneralCaptured:      "general-captured",      // payload: GeneralCaptureRecord（主將被擒，PROG-2-9393）
