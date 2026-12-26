@@ -128,6 +128,8 @@ export interface AcademyMobileData {
     knowledge: number;
     /** 屬性上限（演出結算條用） */
     statCap: number;
+    /** 學堂等級 0～5（存檔的 facilityLevel，五堂課共用）；缺值視為 0 */
+    facilityLevel?: number;
     courses: MobileCourse[];
     mentors: MobileMentor[];
 }

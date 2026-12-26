@@ -161,6 +161,8 @@ export function openAcademySessionPage(
     let rainbowFx: MobileRainbowFx | null = null;
     /** 上課前的五圍（結算卡算增加量） */
     let settleFrom: MobileTrainPre['mobile']['stats'] | undefined;
+    /** 剛結算那堂課裡陪練帶來的增加量（結算細條用） */
+    let settleBonus = 0;
 
     const flowLookup = (key: string): string => host.lookup(key) ?? key;
     const text = sessionTextLookup(flowLookup);
@@ -189,6 +191,8 @@ export function openAcademySessionPage(
         settleFrom = pre.mobile.stats;
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
+        const split = splitLessonGain(pre.stat, total, pre.base, pre.mentors);
+        settleBonus = Math.max(0, split.total - split.base);
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
             studentArtId: post.studentArtId,
@@ -198,7 +202,7 @@ export function openAcademySessionPage(
             stat: pre.stat,
             title: pre.name,
             failed,
-            split: splitLessonGain(pre.stat, total, pre.base, pre.mentors),
+            split,
             extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),
             before: pre.before,
             after,
@@ -335,7 +339,7 @@ export function openAcademySessionPage(
             const ex = input.extra;
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
             const view = academySessionPageView(input, host.lookup);
-            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom };
+            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom, settleBonus };
             let screen;
             if (portraitNow) {
                 screen = academyMobileScreen(width, height, view, ex, shown, insets, common);

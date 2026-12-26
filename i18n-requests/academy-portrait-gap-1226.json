@@ -1,0 +1,18 @@
+{
+  "task": "academy-portrait-gap-1226",
+  "requests": [
+    { "key": "ui.academy.mobile.lv", "zhTW": "Lv{0}", "screen": "academy", "maxWidth": 5, "note": "學堂等級 0～5；課名帶與五張課程卡左上角。" },
+    { "key": "ui.academy.mobile.place_str", "zhTW": "練武場", "screen": "academy", "maxWidth": 8, "note": "選課頁課名帶下方的場地名（武力課）。" },
+    { "key": "ui.academy.mobile.place_lea", "zhTW": "校場", "screen": "academy", "maxWidth": 8, "note": "場地名（統率課）。" },
+    { "key": "ui.academy.mobile.place_int", "zhTW": "書齋", "screen": "academy", "maxWidth": 8, "note": "場地名（智力課）。" },
+    { "key": "ui.academy.mobile.place_pol", "zhTW": "議事堂", "screen": "academy", "maxWidth": 8, "note": "場地名（政治課）。" },
+    { "key": "ui.academy.mobile.place_cha", "zhTW": "樂坊", "screen": "academy", "maxWidth": 8, "note": "場地名（魅力課）。" },
+    { "key": "ui.academy.mobile.settle_bonus", "zhTW": "（友情加成 +{0}）", "screen": "academy", "maxWidth": 20, "note": "結算細條上，增加量後面註明其中陪練帶來的部分。" },
+    { "key": "ui.academy.event_page.effect.success", "zhTW": "{0}成功：{1}", "screen": "academy", "maxWidth": 24, "note": "事件選項效果：成敗看哪一項能力（{0}）、成功時的變化（{1}）。" },
+    { "key": "ui.academy.event_page.effect.fail", "zhTW": "{0}失敗：{1}", "screen": "academy", "maxWidth": 24, "note": "事件選項效果：判定失敗時的變化。" },
+    { "key": "ui.academy.event_page.effect.mood", "zhTW": "心情 {0}", "screen": "academy", "maxWidth": 12, "note": "事件選項效果；{0} 帶正負號。" },
+    { "key": "ui.academy.event_page.effect.knowledge", "zhTW": "學識點 {0}", "screen": "academy", "maxWidth": 14, "note": "事件選項效果。" },
+    { "key": "ui.academy.event_page.effect.bond", "zhTW": "{0}好感 {1}", "screen": "academy", "maxWidth": 18, "note": "事件選項效果：教官名（{0}）好感變化（{1}）。" },
+    { "key": "ui.academy.event_page.effect.none", "zhTW": "無變化", "screen": "academy", "maxWidth": 10, "note": "事件選項沒有任何數值變化。" }
+  ]
+}
