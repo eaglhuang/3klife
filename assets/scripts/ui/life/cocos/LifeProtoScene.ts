@@ -164,7 +164,7 @@ import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
-import { placeSpot, venueCardLeftOf, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
+import { placeSpot, venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { rosterRailLayout } from '../LifeVenueRosterRail';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
@@ -4231,11 +4231,11 @@ export class LifeProtoScene extends Component {
 
     /** 橫拿店內：左側頭像欄（與 refreshAvatarColumn 同一份人與排版）右緣之後才放卡；其餘回 null */
     private venueCardLeftX(): number | null {
-        if (!this.isShopInterior() || !this.opts.visit || this.h <= this.w) return null;
+        if (!this.isShopInterior() || !this.opts.visit) return null;
         const n = this.actors.filter((a) => a.sceneId === this.practiceSceneId && !this.figureShown.has(a.id)).length;
         if (n === 0) return null;
         const lay = rosterRailLayout(n, this.avatarRailView(true));
-        return venueCardLeftOf(this.w, this.h, [...lay.slots, ...(lay.prev ? [lay.prev] : []), ...(lay.next ? [lay.next] : [])]);
+        return venueCardLeftFor(this.w, this.h, [...lay.slots, ...(lay.prev ? [lay.prev] : []), ...(lay.next ? [lay.next] : [])]);
     }
 
     /** 卡開著時信封的位置：頁首列（時段徽章、府庫條、跳時段鈕）下方右側 */

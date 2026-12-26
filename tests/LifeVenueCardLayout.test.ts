@@ -1,7 +1,7 @@
 /** LifeVenueCardLayout：店內選中武將時，卡、互動鈕、底部鈕、信封互不重疊且在畫面內 */
 import { assert, TestSuite } from './TestRunner';
 import { layoutBottomRow, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
-import { clearOfFigures, venueCardLayout, venueCardLeftOf, venueEnvelopeRect, venueLiftDy } from '../assets/scripts/ui/life/LifeVenueCardLayout';
+import { clearOfFigures, venueCardLayout, venueCardLeftFor, venueCardLeftOf, venueEnvelopeRect, venueLiftDy } from '../assets/scripts/ui/life/LifeVenueCardLayout';
 import { rosterRailLayout } from '../assets/scripts/ui/life/LifeVenueRosterRail';
 
 export function createLifeVenueCardLayoutSuite(): TestSuite {
@@ -32,14 +32,28 @@ export function createLifeVenueCardLayoutSuite(): TestSuite {
         });
     }
 
+    // 呼叫端實際用的判斷：直拿回 null、橫拿才讓開頭像欄
+    suite.test('venueCardLeftFor：直拿回 null（不讓欄）', () => {
+        const rail: Rect[] = [{ x: -190, y: -100, w: 60, h: 60 }];
+        assert.equals(null, venueCardLeftFor(390, 844, rail));
+        assert.equals(null, venueCardLeftFor(1080, 1920, rail));
+    });
+
+    suite.test('venueCardLeftFor：橫拿回 venueCardLeftOf 的結果（讓開欄）', () => {
+        const rail: Rect[] = [{ x: -400, y: -100, w: 60, h: 60 }];
+        assert.equals(venueCardLeftOf(844, 390, rail), venueCardLeftFor(844, 390, rail));
+        assert.isTrue((venueCardLeftFor(844, 390, rail) ?? -Infinity) >= -400 + 60);
+    });
+
     // 橫拿店內：左側頭像欄（rail）在前，卡的左緣要讓開欄；卡與六鈕、底部鈕、欄都不重疊、不出畫面
     for (const [w, h] of [[844, 390], [1200, 555], [2340, 1080]] as const) {
         for (const count of [1, 3, 6, 8]) {
             suite.test(`橫拿 ${w}×${h} 頭像欄 ${count} 人：卡避開欄、不壓鈕`, () => {
                 const lay = rosterRailLayout(count, { w, h, portrait: false });
                 const rail: Rect[] = [...lay.slots, ...(lay.prev ? [lay.prev] : []), ...(lay.next ? [lay.next] : [])];
-                const cardX = venueCardLeftOf(w, h, rail);
-                assert.isTrue(cardX >= Math.max(...rail.map((r) => r.x + r.w)), '卡左緣要在欄右緣之後');
+                const cardX = venueCardLeftFor(w, h, rail);
+                assert.isTrue(cardX !== null, '橫拿要有 cardX');
+                assert.isTrue((cardX ?? -Infinity) >= Math.max(...rail.map((r) => r.x + r.w)), '卡左緣要在欄右緣之後');
                 const row = layoutBottomRow(w, h, [0.17, 0.105, 0.12]);
                 const bottom: Rect[] = [row.find, ...row.others];
                 const at = venueCardLayout(w, h, [...bottom, ...rail], cardX);
