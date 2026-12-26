@@ -91,5 +91,16 @@ export function createLifeStreetTapStorySuite(): TestSuite {
         assert.equals('ring:t1', calls.join(','));
     });
 
+    suite.test('點人打招呼不搬動他（實拍：點在右緣，人跳走、選單留在原處）', () => {
+        const self: Fake = Object.create(LifeProtoScene.prototype);
+        self.greeting = Object.create(null);
+        self.anim = { setFacing: () => undefined, play: () => undefined };
+        self.sayGreet = () => undefined;
+        self.settleActor = (x: { walker: { x: number } }) => { x.walker.x = 524; }; // 太擠時舊流程會挪人
+        const a = { id: 'a', walker: { x: 754, y: 0 }, dir: 1, clip: 'idle' };
+        (LifeProtoScene.prototype as unknown as Fake).greetActor.call(self, a, 700);
+        assert.equals(754, a.walker.x);
+    });
+
     return suite;
 }

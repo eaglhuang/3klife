@@ -2828,6 +2828,7 @@ export class LifeProtoScene extends Component {
         this.closeRing();
         this.resetRingZoom();
         if (this.ringBlocked(a)) return false;
+        a.view.root.setPosition(a.walker.x, a.walker.y, 0); // 選單照節點位置排，先和走位同步
         const realId = this.realIdOfActor(a.id);
         const actions = this.ringDialogue().actionsFor({
             id: a.id, bond: FriendshipService.getInstance().get(realId), family: services().session.isSpouse(realId),
@@ -2977,8 +2978,7 @@ export class LifeProtoScene extends Component {
     private greetActor(a: Actor, tapX?: number): void {
         if (this.greeting[a.id]) { this.greeting[a.id].t = 0; return; }
         const dir: -1 | 1 | 0 = tapX === undefined ? 0 : (tapX < a.walker.x ? -1 : 1);
-        this.greeting[a.id] = { dir, t: 0 };
-        this.settleActor(a);
+        this.greeting[a.id] = { dir, t: 0 }; // 站在原地：挪人會讓環形選單和人分家
         if (dir !== 0 && a.dir !== dir) { a.dir = dir as typeof a.dir; this.anim.setFacing(a.handle, a.dir); }
         if (a.clip !== 'idle') { a.clip = 'idle'; this.anim.play(a.handle, 'idle'); }
         this.sayGreet(a);
