@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { toastBelowHeader, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { toastBelowHeader, toastClauseBreak, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -112,6 +112,12 @@ export function createToastPlacementSuite(): TestSuite {
     suite.test('整頁都塞滿時貼著頁首列；沒有內容時沿用一般位置', () => {
         assert.equals(200 + 12 + 50, toastBelowHeader([wide(140, 200), wide(205, 1920)], { width: 980, height: 100 }, phone)!.y);
         assert.equals(null, toastBelowHeader([], { width: 980, height: 100 }, phone));
+    });
+
+    suite.test('兩行的提示在標點後斷行，不拆詞；一行放得下或標點太偏就不管', () => {
+        assert.equals('外出散心：心情變好了，\n體力也恢復了一些', toastClauseBreak('外出散心：心情變好了，體力也恢復了一些', 16));
+        assert.equals(null, toastClauseBreak('已存檔', 16));
+        assert.equals(null, toastClauseBreak('好，體力也恢復了一些而且心情也變得非常好了', 16));
     });
 
     return suite;

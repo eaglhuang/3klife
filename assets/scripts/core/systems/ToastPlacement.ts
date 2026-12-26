@@ -83,7 +83,7 @@ export function toastOffsetFromCenter(
 }
 
 /** Boards a normal toast must not cover: when one is on screen the toast sits right below it */
-export const TOAST_KEEP_CLEAR: readonly string[] = ['Year1GoalsCard'];
+export const TOAST_KEEP_CLEAR: readonly string[] = ['Year1GoalsCard', 'PortraitHudIcons'];
 
 /** Toast centre (y up, from the container centre) that clears a board whose bottom edge is at `boardBottom` */
 export function toastBelowBoard(preferredY: number, toastHeight: number, boardTop: number, boardBottom: number, gap: number): number {
@@ -138,6 +138,19 @@ function nearestGap(rows: readonly ToastObstacle[], height: number, area: ToastA
             if (best === null || Math.abs(at - wanted) < Math.abs(best - wanted)) best = at;
         }
         from = Math.max(from, to.bottom);
+    }
+    return best;
+}
+
+/** 一行放不下、兩行放得下的中文提示：在標點後斷行，不把詞拆開；沒有合適的標點回傳 null */
+export function toastClauseBreak(text: string, room: number): string | null {
+    if (text.length <= room || text.includes('\n')) return null;
+    let best: string | null = null;
+    let bestLongest = room + 1;
+    for (const { index } of text.matchAll(/[，。；！？～：]/g)) {
+        const cut = (index ?? 0) + 1;
+        const longest = Math.max(cut, text.length - cut);
+        if (longest < bestLongest && cut < text.length) { best = `${text.slice(0, cut)}\n${text.slice(cut)}`; bestLongest = longest; }
     }
     return best;
 }

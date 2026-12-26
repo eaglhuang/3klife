@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Button, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
-import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastClauseBreak, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
@@ -34,7 +34,7 @@ export interface ToastOptions {
 }
 
 const TOAST_FONT_CSS = 16;
-const TOAST_WIDTH_CSS = { portrait: 340, landscape: 460 } as const;
+const TOAST_WIDTH_CSS = 340;
 const TOAST_PAD = 40;
 const TOAST_BOARD_GAP = 20;
 
@@ -375,8 +375,9 @@ export class ToastMessage extends UIPreviewBuilder {
     const css = Math.max(0.01, currentScreenCssScale());
     const font = Math.max(24, Math.ceil(TOAST_FONT_CSS / css));
     const lineHeight = Math.ceil(font * 1.4);
-    const width = Math.min(host.width - 48, Math.max(800, Math.ceil((host.height > host.width ? TOAST_WIDTH_CSS.portrait : TOAST_WIDTH_CSS.landscape) / css)));
-    const lines = balancedLines(message, width - TOAST_PAD * 2, font);
+    const width = Math.min(host.width - 48, Math.max(800, Math.ceil(TOAST_WIDTH_CSS / css)));
+    const inner = width - TOAST_PAD * 2;
+    const lines = toastClauseBreak(message, Math.floor(inner / font) - 1) ?? balancedLines(message, inner, font);
     const height = Math.max(112, lines.split('\n').length * lineHeight + TOAST_PAD);
     bar.setContentSize(width, height);
     text.setContentSize(width - TOAST_PAD * 2, height);
