@@ -1,0 +1,26 @@
+{
+  "task": "child-concern-1227b",
+  "requests": [
+    {
+      "key": "life.child_concern.waiting",
+      "zhTW": "府上還沒聽見娃兒哭聲呢，我都替您惦記著。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "候選A：街坊大娘的關心；已有配偶、尚無子嗣的前期；手機直版氣泡；三國口吻白話；譯文不得加入年數或期限。"
+    },
+    {
+      "key": "life.child_concern.early",
+      "zhTW": "孩子要趁早生養，大了才趕得上替您分憂。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "候選B：族中長輩的關心；已有配偶、尚無子嗣的後期；手機直版氣泡；三國口吻白話；譯文不得加入年數或期限。"
+    },
+    {
+      "key": "life.child_concern.unwed",
+      "zhTW": "早些成個家、添個丁，往後也好有人幫襯。",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "候選C：鄰家老翁的關心；尚無配偶也無子嗣；手機直版氣泡；三國口吻白話；譯文不得加入年數或期限。"
+    }
+  ]
+}
