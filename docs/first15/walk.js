@@ -33,7 +33,7 @@ async function run() {
     const profile = path.join(out, 'profile');
     // 舊存檔：把先前走查留下的瀏覽器資料夾複製過來沿用（原資料夾不動）
     if (opt('profile', '')) fs.cpSync(opt('profile'), profile, { recursive: true, filter: (f) => !/Singleton(Lock|Cookie|Socket)$/.test(f) });
-    const result = { orient, save, build: version(root), startedAt: new Date().toISOString(), steps: [], stuck: [], consoleErrors: {}, unexpectedReloads: [], reopen: null, completed: false, failedAt: null };
+    const result = { orient, save, build: version(root), startedAt: new Date().toISOString(), steps: [], stuck: [], offers: [], checks: {}, consoleErrors: {}, unexpectedReloads: [], reopen: null, completed: false, failedAt: null };
 
     let server = await lib.serve(root, PORT);
     const session = await lib.openPage(profile, orient);
@@ -90,6 +90,8 @@ async function run() {
         for (let i = 0; i < 4; i += 1) {
             let hit; for (const p of POPUPS) { hit = await find(p); if (hit) break; }
             if (!hit) return;
+            const price = await find(/^售價 /);
+            if (price) result.offers.push({ atSec: Math.round((Date.now() - t0) / 1000), price: price.text, season: (await find(/^第 \d+ 年 ?\d+ 季/))?.text ?? null, afterReloads: Math.max(0, expectedLoads - 1) });
             if (await tapAt('popup', hit.x, hit.y, hit.text.slice(0, 20))) return; // 點了沒反應（被別的畫面蓋住）就不再重點
         }
     };
@@ -158,7 +160,17 @@ async function run() {
             if (await find(/^戰後俘虜$/)) {
                 await tap('captive-release', /^放走$/);
                 const still = await tap('captive-confirm', /^就放走$/);
-                await sleep(8000); await record('captive-confirm-8s', {});
+                // 固定檢查點：「花 N 黃金學這招？」要自己留在最上層（等 15 秒），按「先不要」關得掉、不扣錢
+                const title = () => find(/黃金學這招/);
+                const gold = async () => (await find(/^黃金 [\d,]+$/))?.text ?? null;
+                const check = { shown: !!(await title()), goldBefore: await gold() };
+                await sleep(15000); await record('epiphany-15s', {});
+                const no = await find(/^先不要$/);
+                if (no) await tapAt('epiphany-no', no.x, no.y, '先不要');
+                check.closedByNo = check.shown && !(await title());
+                check.goldAfter = await gold();
+                check.pass = check.closedByNo && check.goldBefore === check.goldAfter;
+                result.checks.epiphany = check;
                 if (still && await find(/^‹ 回大廳$/)) await tap('captive-back', /^‹ 回大廳$/);
                 await clearPopups();
                 if (await find(/^戰後俘虜$/) && !(await inLobby())) await tap('captive-back', /^‹ 回大廳$/);
