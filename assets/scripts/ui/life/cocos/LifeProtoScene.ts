@@ -132,6 +132,7 @@ import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHE
 import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { LifeDuo100Player } from './LifeDuo100Player';
+import { LifeChatter, sceneLineText, type LifeChatterHost } from '../../../core/life/LifeChatter';
 import duo100Json from '../../../../resources/data/life-duo100.json';
 import streetActsJson from '../../../../resources/data/street-acts.json';
 import { duo100PersonOf, duo100QuotaAllows, duo100QuotaUse, pickDuo100, type Duo100Item, type Duo100Person, type Duo100Quota } from '../../../core/life/LifeDuo100';
@@ -3198,7 +3199,7 @@ export class LifeProtoScene extends Component {
         const game: PracticeGameId = spots.find((sp) => sp.skillId === skillId)?.game ?? 'timing';
         const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
         const levelBefore = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, skillId, levelBefore), { generalId, game, skillId, storage: lifeHintStorage() });
+        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, skillId, levelBefore, practiced), { generalId, game, skillId, storage: lifeHintStorage() });
     }
 
     private closeStreetGift(): void {
@@ -4010,6 +4011,7 @@ export class LifeProtoScene extends Component {
 
     private onSwitched(r: SceneSwitchResult): void {
         this.leaveShop();
+        this.chatter.stop();
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
@@ -4877,7 +4879,7 @@ export class LifeProtoScene extends Component {
         // 沒有武將在場時，提示條說清楚這次是誰在練、經驗記給誰
         if (!present) this.showHintLine(stand ? this.t('life.practice.standIn', stand.name ?? stand.id) : this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
+        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, spot.skillId, levelBefore, practiced), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
     }
 
     /** 場景無人時代練的武將：名冊中第一位「沒死、沒被出征／傳承／學府等占用」的；都不行回 null（交給主角） */
@@ -4889,11 +4891,13 @@ export class LifeProtoScene extends Component {
     }
 
     /** 練習面板關閉：技能升階時路人可能稱讚一句 */
-    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
+    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number, practiced: boolean): void {
+        if (!practiced) return; // 沒實際練就關掉：不說話
         const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
-        if (lv <= levelBefore) return;
-        const text = runLifeSkillUpPraise(generalId, skillId, lv, this.absSeason());
+        const text = lv > levelBefore ? runLifeSkillUpPraise(generalId, skillId, lv, this.absSeason()) : null;
+        // 有稱讚就只出稱讚；否則本人頭上說一句場景台詞
         if (text) this.showHintLine(text);
+        else this.chatter.queue(generalId, this.practiceSceneId);
     }
 
     /** 店家入口清單（舊對話框與店門頁共用，順序與內容同舊版）。kind：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉；不屬於這個分支回傳 null */
@@ -5278,6 +5282,7 @@ export class LifeProtoScene extends Component {
             onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
         });
         this.workReward = screen;
+        this.chatter.queue(work.generalId, this.practiceSceneId); // 領獎畫面關掉後才會說
         this.refreshFindButton();
         void screen.show(notice).then(() => {
             screen.destroy();
@@ -5810,6 +5815,7 @@ export class LifeProtoScene extends Component {
         this.story?.tickStory(dt);
         this.tickMini(dt);
         this.tickDuo100(dt);
+        this.chatter.tick(dt);
         this.tickAmbientMini(dt);
         this.tickHeroHabit(dt);
         this.tickPasserbySkit(dt);
@@ -6256,7 +6262,40 @@ export class LifeProtoScene extends Component {
         if (speaker && !player.ask()) this.stopMini();
     }
 
-    /** 出演出前：除了演出共同條件，卡片、小互動、打工小遊戲、新手提示都要沒有 */
+    /** 打工／練習後冒一句：畫面端（節奏在 core/life/LifeChatter） */
+    private readonly chatter = new LifeChatter(this.chatterHost());
+    private chatterQuiet = false;
+
+    private chatterHost(): LifeChatterHost {
+        const actorOf = (id: string): Actor | undefined => this.actors.find((x) => x.id === id);
+        return {
+            sceneId: () => this.practiceSceneId,
+            clear: () => this.chatterClear(),
+            speakerOf: (generalId) => this.actors.find((a) => a.arrived && a.sceneId === this.practiceSceneId && this.realIdOfActor(a.id) === generalId
+                && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
+            lineOf: (actorId, generalId) => sceneLineText({
+                sceneId: this.practiceSceneId,
+                personality: personalityFrom(this.rosterPersonalityOf(actorId)),
+                skillLevels: services().session.lifeSkills.levels(generalId),
+            }, (k) => this.t(k), Math.random),
+            say: (actorId, text, seconds, onTap) => {
+                const a = actorOf(actorId);
+                const inFigure = this.figureShown.has(actorId);
+                const anchor = inFigure ? this.venueFigures?.speechAnchor(actorId) : a?.view.root;
+                if (!anchor?.isValid || (!inFigure && !a)) return false;
+                if (this.venueFigures) { this.venueFigures.hush(); this.venueFigures.quiet = true; this.chatterQuiet = true; }
+                showLifeHeadBubble(anchor, 'life-chatter', text, inFigure || !a ? 4 : this.bodyH(a) + 4, undefined, onTap, seconds);
+                return true;
+            },
+            hush: () => {
+                removeLifeHeadBubble('life-chatter');
+                if (this.chatterQuiet && this.venueFigures && !this.mini) this.venueFigures.quiet = false;
+                this.chatterQuiet = false;
+            },
+        };
+    }
+
+    /** 冒台詞前：除了演出共同條件，卡片、小互動、打工小遊戲、新手提示都要沒有 */
     private chatterClear(): boolean {
         return !this.mini && !this.venueCard?.cardShown && !this.workActing && this.grab.phase === 'idle' && !this.grabbedActor
             && !this.firstHint?.visible && !this.firstGuide?.visible && !this.node.getChildByName('WorkMiniGame') && this.stageFree();
@@ -6281,7 +6320,7 @@ export class LifeProtoScene extends Component {
         if (!duo100QuotaAllows(duo100Quota, day, this.practiceSceneId)) return false;
         // 玩家在操作、有人在說話、卡片選單或其他窗開著：都不出
         if (this.touchIdle < DUO100_IDLE_SEC || this.panQuiet > 0 || this.sceneLineLeft > 0 || anyLifeBubbleShown() || !!this.venueFigures?.talking
-            || !this.chatterClear() || !this.ambientStageClear()) return false;
+            || this.chatter.queued || !this.chatterClear() || !this.ambientStageClear()) return false;
         const inShop = this.isShopInterior();
         const layer = this.venueFigures;
         const ids = inShop ? layer?.shownIds() ?? []
@@ -6409,6 +6448,10 @@ export class LifeProtoScene extends Component {
 
     /** 大街或店裡現在可以演天氣行為／日常片段嗎（拖曳、長按、彈窗、劇情中都不行） */
     private ambientStageClear(): boolean {
+        return !this.chatter.busy && this.stageFree();
+    }
+
+    private stageFree(): boolean {
         return !this.festivalGame.busy && (this.isPlayerStreet() || this.isShopInterior()) && !this.anyOverlayOpen() && canWatchStory(this.slotSkipState())
             && !this.story?.isPerforming() && !this.storyZoom && !this.radial?.isOpen && Object.keys(this.storyHold).length === 0;
     }
@@ -6869,6 +6912,7 @@ export class LifeProtoScene extends Component {
         step('festivalGame.stop', () => this.festivalGame.stop());
         step('festivalArt.release', () => this.festivalArt.release());
         step('mini.stop', () => this.stopMini());
+        step('chatter.stop', () => this.chatter.stop());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('streetActs.stopAll', () => this.streetActs.stopAll());
