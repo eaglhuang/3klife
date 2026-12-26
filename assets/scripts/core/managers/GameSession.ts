@@ -6925,7 +6925,8 @@ export class GameSession implements AcademyRecordPort {
      * 登入窗以讀檔時的存檔時間識別，同窗同一對角色只排 1 則。回傳寫入的摘要，沒寫回 null。
      */
     public runOfflineInteraction(nowMs: number): string | null {
-        if (!this.offlineInteractionDue(nowMs)) return null;
+        // 晨報改成看到才標已讀後，上一份沒看完不能因此擋掉互動：以前擷取即已讀，這個閘在這裡拿到的一直是 0
+        if (!this.offlineInteractionDue(nowMs, { unreadMorningReport: 0 })) return null;
         const event = pickOfflineInteraction(this._offlineInteractionCandidates(), this._offlineInteractionLog, `W${this._loadedSavedAtMs}`,
             this._random, this._journal.entries.length + 1, seasonJournalTimestamp(this._clock.state), this._npcInteractionLimiter);
         if (!event || !this.recordJournal(event.entry).ok) return null;
@@ -7263,8 +7264,8 @@ export class GameSession implements AcademyRecordPort {
         this._bumpLordDeed(key);
     }
 
-    public markDailyNewsRead(): void {
-        this._dailyNews = markDailyNewsRead(this._dailyNews);
+    public markDailyNewsRead(indices?: readonly number[]): void {
+        this._dailyNews = markDailyNewsRead(this._dailyNews, indices);
     }
 
     /** 晨報（複本） */
@@ -7321,6 +7322,14 @@ export class GameSession implements AcademyRecordPort {
 
     /** 「知道了」：紀要移出信箱。 */
     public dismissSeasonDigest(id: string): void {
+        // 今天的日報紀要按「知道了」＝不看了：用日報原有的已讀欄記下，重開遊戲不再收一次
+        const note = this._seasonDigest.find((n) => n.id === id);
+        const d = new Date();
+        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (note?.kind === 'daily' && note.args[0] === today) {
+            this.markDailyNewsRead();
+            this.markMorningReportRead();
+        }
         this._seasonDigest = this._seasonDigest.filter((n) => n.id !== id);
     }
 

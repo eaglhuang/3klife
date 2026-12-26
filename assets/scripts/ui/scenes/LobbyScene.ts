@@ -566,6 +566,9 @@ const { ccclass } = _decorator;
 /** 結緣／祠堂彈窗的底部按鈕列高度（占彈窗高的比例）；找人鈕讓開這一列，落在它上方靠右 */
 const FIND_ABOVE_BOTTOM_ROW = 0.16;
 
+/** 這次執行裡已經收過信箱的日報日期（大廳重載也要記得） */
+let quietDailyFiled = '';
+
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
 
@@ -1770,17 +1773,15 @@ export class LobbyScene extends Component {
     }
 
     /**
-     * 三國日報（PROG-2-1173）與晨報（PROG-2-1174）：讀檔時擷取未讀內容，改由 UCUF 面板顯示（PROG-2-1192）；
-     * 擷取後兩者都標記已讀並存檔，面板在 _mountDailyReport 掛好後開啟
+     * 三國日報（PROG-2-1173）與晨報（PROG-2-1174）：讀檔時擷取未讀內容，由日報頁顯示（PROG-2-12399）；
+     * 擷取後只存檔（剛生成的日報要留住），已讀等日報頁真的畫出來才標
      */
     private _showDailyNews(): void {
         const session = services().session;
-        // 復仇取回（RET-05）：日報有帶百分比的復仇且有可取回的缺糧才顯示按鈕；需在標記已讀前擷取
+        // 復仇取回（RET-05）：日報有帶百分比的復仇且有可取回的缺糧才顯示按鈕；面板內容在此定下
         const revengeAvailable = session.revengeRecoverable > 0 && session.dailyNews.news.some((item) => item.type === 'REVENGE' && item.pct !== undefined);
         this._dailyReport = DailyReportController.capture(session.dailyNews, session.morningReport, new Date(), revengeAvailable, (key, ...args) => services().i18n.t(key, ...args), (name) => { const general = session.roster.find((g) => g.name === name); return general ? { id: general.id, gender: general.gender } : null; });
         if (!this._dailyReport) return;
-        session.markDailyNewsRead();
-        session.markMorningReportRead();
         void session.save().catch(() => undefined);
     }
 
@@ -4059,6 +4060,9 @@ export class LobbyScene extends Component {
         const session = services().session;
         const d = new Date();
         const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        // 沒看完的日報每次戰後回大廳都還在：同一天只收一次信箱，玩家把紀要清掉後不再冒出來（只記在這次執行，不進存檔）
+        if (quietDailyFiled === dateKey) return;
+        quietDailyFiled = dateKey;
         if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
         void session.save().catch(() => undefined);
         this._mindPanel?.refresh();
