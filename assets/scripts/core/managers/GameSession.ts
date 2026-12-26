@@ -10753,7 +10753,9 @@ export class GameSession implements AcademyRecordPort {
             this._tallyNotices.push(duelFallenSpec(dead.name ?? dead.id));
             this._recordEpitaph(dead, 'battle');
         }
-        const captured = this._applyGeneralCaptures(roster, options);
+        // 首年年終守城沒打贏：我方主將不扣押、不斬首、不被招降（使用者 12/26 裁決）；其餘懲罰照舊
+        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
+        const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
         roster = captured.roster;
 
         const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
@@ -10862,7 +10864,7 @@ export class GameSession implements AcademyRecordPort {
      * 關押＝寫 captivity、卸下內政指派；釋放＝只出提示。無君主、教學戰、試用傭兵整筆忽略。
      * 只回傳新名冊與提示列，存檔由呼叫端（recordBattle）負責。
      */
-    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions): { roster: GeneralConfig[]; notices: TallyLine[]; outcomes: CaptureOutcome[] } {
+    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions, spareOwnLead = false): { roster: GeneralConfig[]; notices: TallyLine[]; outcomes: CaptureOutcome[] } {
         const records = options.generalCaptures ?? [];
         if (records.length === 0) return { roster, notices: [], outcomes: [] };
         const season = this._clock.state.totalSeasonsElapsed;
@@ -10881,7 +10883,11 @@ export class GameSession implements AcademyRecordPort {
         const ownCapturedIds = new Set(records.filter((r) => r.capturedFaction === Faction.Player).map((r) => r.capturedGeneralId));
         const notices: TallyLine[] = [];
         let next = roster;
-        for (const outcome of outcomes) {
+        // 照樣擲完處置的骰再改判獲釋，亂數順序與其他年份相同
+        const applied = spareOwnLead
+            ? outcomes.map((o) => (ownCapturedIds.has(o.generalId) ? { ...o, verdict: 'released' as const } : o))
+            : outcomes;
+        for (const outcome of applied) {
             notices.push(captureNoticeSpec(outcome.verdict, outcome.generalName, outcome.captorName));
             if (ownCapturedIds.has(outcome.generalId)) this._noteLifeEvent([outcome.generalId], 'captured');
             if (outcome.verdict === 'beheaded') {
@@ -10907,7 +10913,7 @@ export class GameSession implements AcademyRecordPort {
                 if (this._magistrateUid === outcome.generalId) this._magistrateUid = null;
             }
         }
-        return { roster: next, notices, outcomes };
+        return { roster: next, notices, outcomes: applied };
     }
 
     /** 敵君主的魅力與運氣（勸降公式鏡射用）；沒注入武將配置時回傳 null，由 GeneralCaptivity 用保守值 */
