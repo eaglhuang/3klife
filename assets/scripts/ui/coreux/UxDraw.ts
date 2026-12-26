@@ -20,7 +20,7 @@ export type UxButtonStyle = 'dark' | 'danger' | 'gold' | 'row' | 'rowOn' | 'rowD
 /** 覆寫外框顏色（圓角與框線同 UxStyle：橫屏單位，直屏除以 2） */
 export interface UxPaintSpec { fill: string; edge?: string; line: number; radius: number }
 /** paint＝覆寫 style 的顏色與外框；slant＝右緣斜切（下緣比上緣短多少）；tail＝右側中央的對話尖角長度。都沒給＝與原本相同 */
-export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle; paint?: UxPaintSpec; slant?: number; tail?: number; /** 套共用材質 porcelain 的底框；載到前照 paint 畫 */ material?: MaterialKind }
+export interface UxBox extends UxRect { k: 'box'; style: UxBoxStyle; paint?: UxPaintSpec; slant?: number; tail?: number }
 export interface UxText extends UxRect {
     k: 'text'; text: string; size: number; color: UxTextColor;
     align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle'; bold?: boolean; wrap?: boolean;
@@ -56,8 +56,6 @@ export interface UxButton extends UxRect {
     offPaint?: UxPaintSpec & { text: string; sub?: string };
     /** 套共用材質（MaterialPlate 的白瓷 porcelain）；材質圖載到前或載不到時照 paint 畫。沒給＝與原本相同 */
     material?: MaterialKind;
-    /** 材質圖染色與字色（危險確認鈕用）；沒給＝原色 */
-    materialTint?: { plate: string; ink: string; shadow: string };
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */

@@ -29,10 +29,6 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
-    /** CSS px per node unit, for nine-slice corners; default is the screen's (pass it inside a scaled parent). */
-    cssScale?: number;
-    /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
-    tint?: { plate: string; ink: string; shadow: string };
 }
 
 @ccclass('MaterialPlate')
@@ -41,7 +37,6 @@ export class MaterialPlate extends Component {
     private _pressed = false;
     private _listening = false;
     private _seq = 0;
-    private _tinted = false;
 
     static attach(node: Node, options: MaterialPlateOptions): MaterialPlate | null {
         const plate = node.getComponent(MaterialPlate) ?? node.addComponent(MaterialPlate);
@@ -84,14 +79,10 @@ export class MaterialPlate extends Component {
         sprite.node.setSiblingIndex(0);
         sprite.type = Sprite.Type.SLICED;
         sprite.spriteFrame = frame;
-        const tone = this._opts.tint;
-        // Pooled nodes are reused: put the colour back once the tint is gone.
-        if (tone || this._tinted) sprite.color = hexColor(tone?.plate ?? '#ffffff');
-        this._tinted = !!tone;
         this._layout();
 
         const ink = materialInk(spec, this._opts.kind, state);
-        this._engrave(this.node, hexColor(tone?.ink ?? ink.color), hexColor(tone?.shadow ?? ink.shadow), ink.shadowY);
+        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY);
     }
 
     protected onDestroy(): void {
@@ -110,7 +101,7 @@ export class MaterialPlate extends Component {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[this._opts.kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);

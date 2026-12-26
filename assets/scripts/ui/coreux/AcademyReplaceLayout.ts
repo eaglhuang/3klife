@@ -7,8 +7,7 @@
  */
 import type { AcademyTacticReplaceViewState } from '../core/AcademyTacticReplaceView';
 import { ACADEMY_TACTIC_REPLACE_MAX_ROWS } from '../core/AcademyTacticReplaceView';
-import { uxLineCount, UX_LINE, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
-import { CONFIRM_RED, CONFIRM_TINT } from './AcademyMobileSkin';
+import { uxLineCount, UX_LINE, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export interface AcademyReplaceScreen { frame: UxFrame; items: UxItem[]; page: number; pages: number }
 
@@ -20,8 +19,6 @@ const PAD = 10;
 const GAP = 6;
 const MAX_PANEL_W = 460;
 const ARROW_W = 52;
-/** 待收新牌決定視窗橫拿兩欄時的面板寬上限 */
-const WIDE_PANEL_W = 640;
 const ZERO: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 
 /** 白瓷釉底＋細金邊；主鈕（保留原有／放棄）用金色 */
@@ -29,8 +26,6 @@ const PANEL = { fill: '#f8f5ec', edge: '#c9a24a', line: 3, radius: 28 };
 const ROW = { fill: '#ffffff', edge: '#c9a24a', line: 3, radius: 20, text: '#3a2c16' };
 const MAIN = { fill: '#e8c872', edge: '#8a6a24', line: 3, radius: 24, text: '#3a2606' };
 const ARROW = { fill: '#efe7d2', edge: '#c9a24a', line: 3, radius: 20, text: '#3a2c16' };
-/** 材質圖載到前的白底（決定視窗的鈕全部次要樣式，沒有金色主鈕） */
-const WHITE = { fill: '#ffffff', edge: '#c9a24a', line: 3, radius: 24, text: '#17445a' };
 
 /** width／height／insets 是畫布可見的設計尺寸；回傳的 frame.scale 把 CSS px 版面放回設計座標 */
 export function academyReplaceScreen(
@@ -42,12 +37,7 @@ export function academyReplaceScreen(
     const safe = { x: insets.left * s, y: insets.top * s, w: w - (insets.left + insets.right) * s, h: h - (insets.top + insets.bottom) * s };
     const frame: UxFrame = { portrait: true, scale: 1 / s, w, h, safe };
     const t = view.texts;
-    // 待收新牌的決定視窗：用共用白瓷元件，多一顆「先不決定」
-    const cancel = view.actives.tacticReplaceCancel === true;
-    const confirming = view.actives.tacticReplaceGiveUpConfirm === true;
-    /** 橫拿的決定視窗：手牌兩欄，放棄佔第六格，一次看完不分頁 */
-    const grid = cancel && safe.w > safe.h;
-    const panelW = Math.min(grid ? WIDE_PANEL_W : MAX_PANEL_W, safe.w - 8);
+    const panelW = Math.min(MAX_PANEL_W, safe.w - 8);
     const innerW = panelW - PAD * 2;
     const textH = (value: string, size: number): number => Math.ceil(uxLineCount(value, size, innerW) * size * UX_LINE);
 
@@ -60,27 +50,27 @@ export function academyReplaceScreen(
     const labelH = Math.ceil(FONT * UX_LINE);
     const hintH = textH(t.tacticReplaceHint, FONT);
     const listH = rows.length * (TAP + GAP);
+    // 待收新牌的決定視窗多一顆「先不決定」：返回用它，放棄鈕降成次要色
+    const cancel = view.actives.tacticReplaceCancel === true;
     const cancelH = cancel ? TAP + GAP : 0;
-    const fixed = PAD * 2 + titleH + newH + GAP + (grid ? 0 : TAP) + cancelH;
-    const gridRows = Math.ceil((rows.length + 1) / 2);
-    const bodyH = grid ? gridRows * (TAP + GAP) : listH;
-    // 高度夠才放說明與欄位名；矮畫面（畫布停住）讓給清單。橫拿決定視窗的操作說明一定放
-    const showHint = grid || fixed + hintH + labelH + GAP * 2 + bodyH <= safe.h;
-    const showLabel = fixed + (showHint ? hintH + GAP : 0) + labelH + GAP + bodyH <= safe.h;
+    const fixed = PAD * 2 + titleH + newH + GAP + TAP + cancelH;
+    // 高度夠才放說明與欄位名；矮畫面（橫拿、畫布停住）讓給清單
+    const showHint = fixed + hintH + labelH + GAP * 2 + listH <= safe.h;
+    const showLabel = showHint || fixed + labelH + GAP + listH <= safe.h;
     const head = fixed + (showHint ? hintH + GAP : 0) + (showLabel ? labelH + GAP : 0);
-    const perPage = grid ? Math.max(1, rows.length) : Math.max(1, Math.min(rows.length, Math.floor((safe.h - head) / (TAP + GAP))));
+    const perPage = Math.max(1, Math.min(rows.length, Math.floor((safe.h - head) / (TAP + GAP))));
     const pages = Math.max(1, Math.ceil(rows.length / perPage));
     const at = Math.min(Math.max(0, page), pages - 1);
     const shown = rows.slice(at * perPage, (at + 1) * perPage);
 
-    const panelH = head + (grid ? gridRows : perPage) * (TAP + GAP);
+    const panelH = head + perPage * (TAP + GAP);
     const px = safe.x + (safe.w - panelW) / 2;
     const py = safe.y + Math.max(0, (safe.h - panelH) / 2);
     const x = px + PAD;
     let y = py + PAD;
     const items: UxItem[] = [
         { k: 'box', style: 'cover', x: 0, y: 0, w, h },
-        { k: 'box', style: 'panel', paint: PANEL, x: px, y: py, w: panelW, h: panelH, ...(cancel ? { material: 'panel' as const } : {}) },
+        { k: 'box', style: 'panel', paint: PANEL, x: px, y: py, w: panelW, h: panelH },
     ];
     const text = (value: string, size: number, boxH: number, color: 'ink' | 'brown', bold: boolean): void => {
         items.push({ k: 'text', text: value, size, color, bold, wrap: true, align: 'center', valign: 'middle', x, y, w: innerW, h: boxH });
@@ -94,26 +84,16 @@ export function academyReplaceScreen(
         text(pages > 1 ? `${t.tacticReplaceCurrentLabel} ${at + 1}/${pages}` : t.tacticReplaceCurrentLabel, FONT, labelH, 'brown', true);
         y += GAP;
     }
-    /** 決定視窗的鈕套白瓷；戰法換法視窗照原樣 */
-    const porcelain = cancel ? { material: 'sub' as const } : {};
-    const cellW = grid ? (innerW - GAP) / 2 : innerW;
-    const cell = (n: number): UxRect => (grid
-        ? { x: x + (n % 2) * (cellW + GAP), y: y + Math.floor(n / 2) * (TAP + GAP), w: cellW, h: TAP }
-        : { x, y: y + n * (TAP + GAP), w: cellW, h: TAP });
-    shown.forEach((i, n) => {
-        items.push({ k: 'button', name: `AcademyReplaceItem${i}`, action: `item${i}`, style: 'row', paint: ROW, label: t[`tacticReplaceItemName${i}`], size: FONT + 1, ...porcelain, ...cell(n) });
-    });
+    for (const i of shown) {
+        items.push({ k: 'button', name: `AcademyReplaceItem${i}`, action: `item${i}`, style: 'row', paint: ROW, label: t[`tacticReplaceItemName${i}`], size: FONT + 1, x, y, w: innerW, h: TAP });
+        y += TAP + GAP;
+    }
 
     const by = py + panelH - PAD - TAP - cancelH;
     const side = pages > 1 ? ARROW_W + GAP : 0;
-    const giveUpAt: UxRect = grid ? cell(shown.length) : { x: x + side, y: by, w: innerW - side * 2, h: TAP };
-    items.push({
-        k: 'button', name: 'AcademyReplaceGiveUp', action: 'giveUp', style: cancel ? 'row' : 'gold', label: t.tacticReplaceGiveUpLabel, size: FONT + 1,
-        paint: confirming ? CONFIRM_RED : cancel ? WHITE : MAIN, ...porcelain, ...(confirming ? { materialTint: CONFIRM_TINT } : {}), ...giveUpAt,
-    });
+    items.push({ k: 'button', name: 'AcademyReplaceGiveUp', action: 'giveUp', style: cancel ? 'row' : 'gold', paint: cancel ? ROW : MAIN, label: t.tacticReplaceGiveUpLabel, size: FONT + 1, x: x + side, y: by, w: innerW - side * 2, h: TAP });
     if (cancel) {
-        const cw = grid ? cellW : innerW;
-        items.push({ k: 'button', name: 'AcademyReplaceCancel', action: 'cancel', style: 'row', paint: WHITE, label: t.tacticReplaceCancelLabel, size: FONT + 1, ...porcelain, x: x + (innerW - cw) / 2, y: py + panelH - PAD - TAP, w: cw, h: TAP });
+        items.push({ k: 'button', name: 'AcademyReplaceCancel', action: 'cancel', style: 'gold', paint: MAIN, label: t.tacticReplaceCancelLabel, size: FONT + 1, x, y: by + cancelH, w: innerW, h: TAP });
     }
     if (pages > 1) {
         items.push({ k: 'button', name: 'AcademyReplacePrev', action: 'page:-1', style: 'dark', paint: ARROW, label: '‹', size: 22, disabled: at <= 0, x, y: by, w: ARROW_W, h: TAP });
