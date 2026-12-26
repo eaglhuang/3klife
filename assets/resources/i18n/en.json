@@ -12199,6 +12199,7 @@
   "sceneGambit.replace.keep": "Keep terrain",
   "ui.lobby.lead.replaced": "{0} now leads.",
   "ui.lobby.lead.choose": "Pick one",
+  "ui.hallMission.pinned.bar": "Missions in progress: {0}",
   "world_map.lord_hl.01": "Time to redraw the map again.",
   "world_map.lord_hl.02": "Makes new friends anywhere.",
   "world_map.lord_hl.03": "Treated to meals everywhere.",
