@@ -29,6 +29,8 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
+    /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
+    tint?: { plate: string; ink: string; shadow: string };
 }
 
 @ccclass('MaterialPlate')
@@ -37,6 +39,7 @@ export class MaterialPlate extends Component {
     private _pressed = false;
     private _listening = false;
     private _seq = 0;
+    private _tinted = false;
 
     static attach(node: Node, options: MaterialPlateOptions): MaterialPlate | null {
         const plate = node.getComponent(MaterialPlate) ?? node.addComponent(MaterialPlate);
@@ -79,10 +82,14 @@ export class MaterialPlate extends Component {
         sprite.node.setSiblingIndex(0);
         sprite.type = Sprite.Type.SLICED;
         sprite.spriteFrame = frame;
+        const tone = this._opts.tint;
+        // Pooled nodes are reused: put the colour back once the tint is gone.
+        if (tone || this._tinted) sprite.color = hexColor(tone?.plate ?? '#ffffff');
+        this._tinted = !!tone;
         this._layout();
 
         const ink = materialInk(spec, this._opts.kind, state);
-        this._engrave(this.node, hexColor(ink.color), hexColor(ink.shadow), ink.shadowY);
+        this._engrave(this.node, hexColor(tone?.ink ?? ink.color), hexColor(tone?.shadow ?? ink.shadow), ink.shadowY);
     }
 
     protected onDestroy(): void {

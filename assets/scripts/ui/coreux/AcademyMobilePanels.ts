@@ -8,6 +8,7 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionClip } from './AcademySessionLayout';
+import { CONFIRM_RED } from './AcademyMobileSkin';
 import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames, type AcademyOutingScreen } from './AcademyOutingPageLayout';
 import { academyShopMobileItems } from './AcademyShopMobileLayout';
 import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
@@ -66,8 +67,8 @@ function backButton(out: UxItem[], regions: MobileRegion[], fr: ReturnType<typeo
 }
 
 /** 一顆全寬按鈕（高 ≥ 60）；label 左、sub 第二行 */
-function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action: string, style: 'row' | 'gold' | 'dark', label: string, disabled: boolean, x: number, y: number, w: number, sub?: string): void {
-    out.push({ k: 'button', name, action, style, label, size: 18, disabled, ...(sub ? { sub, subSize: FONT } : {}), x, y, w, h: TAP });
+function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action: string, style: 'row' | 'gold' | 'dark', label: string, disabled: boolean, x: number, y: number, w: number, sub?: string, confirming?: boolean): void {
+    out.push({ k: 'button', name, action, style, label, size: 18, disabled, ...(confirming ? { paint: CONFIRM_RED } : {}), ...(sub ? { sub, subSize: FONT } : {}), x, y, w, h: TAP });
     regions.push({ name, rect: rectOf(x, y, w, TAP) });
 }
 
@@ -134,7 +135,7 @@ export function academyMobilePanelScreen(
             fullButton(out, regions, `MobileCard${i}`, c.action, c.picked ? 'gold' : 'row', sessionClip(c.label, 18, w - 24), !c.enabled, x, cardsTop + i * cardRowH, w, c.effect);
         });
         panel.buttons.forEach((b, i) => {
-            fullButton(out, regions, `MobilePanel${i}`, b.action, i === 0 ? 'gold' : 'row', sessionClip(b.label, 18, w - 24), !b.enabled, x, bottom - btnsH + i * cardRowH, w, b.effect);
+            fullButton(out, regions, `MobilePanel${i}`, b.action, i === 0 ? 'gold' : 'row', sessionClip(b.label, 18, w - 24), !b.enabled, x, bottom - btnsH + i * cardRowH, w, b.effect, b.confirming);
         });
         // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
         backButton(out, regions, fr, 'leave', T('back', '返回'));
