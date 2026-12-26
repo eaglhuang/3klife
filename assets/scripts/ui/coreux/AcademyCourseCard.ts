@@ -47,6 +47,8 @@ export interface CourseCardInput {
     course?: MobileCourse;
     buttonName: string;
     T: Translate;
+    /** 學堂等級；有給就在卡片左上角標 Lv */
+    level?: number;
 }
 
 /** 一行字：放不下先縮到下限再截短 */
@@ -149,6 +151,12 @@ export function courseCard(out: UxItem[], fx: MobileFxAnchor[], input: CourseCar
             out.push({ k: 'dot', color: off ? SKIN.offFill : '#2f8fc0', ...go });
             out.push(...glyph('next', rectOf(go.x + 6, go.y + 6, 14, 14), SKIN.white, 0.2));
         }
+    }
+    if (input.level !== undefined) {
+        const label = T('lv', 'Lv{0}', input.level);
+        const lv = rectOf(r.x + 2, r.y + 2, Math.min(r.w - 4, Math.ceil(uxTextWidth(label, SMALL + 2)) + 4), 18);
+        out.push({ k: 'box', style: 'tag', paint: flat(off ? SKIN.offText : SKIN.slate, 10), ...lv });
+        txt(out, label, SMALL + 2, SKIN.white, lv, {});
     }
     // 整張卡（含影與內容）是同一個按壓群組
     if (!block && input.enabled) for (let i = start; i < out.length; i++) out[i].sink = group;

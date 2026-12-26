@@ -42,13 +42,19 @@ export const LOBBY_CATEGORIES: readonly LobbyCategoryDef[] = [
     { id: 'sortie', label: '出征', items: [{ id: 'battle', label: '戰場' }, { id: 'rival', label: '外交・征伐' }, { id: 'floodBattle', label: '洪戰' }, { id: 'outing', label: '出巡' }] },
     { id: 'generals', label: '武將', items: generalsItems(DOJO_ENTRY_ENABLED) },
     { id: 'domestic', label: '內政', items: [{ id: 'domestic', label: '內政' }, { id: 'recruitHall', label: '招賢館' }, { id: 'hallBoard', label: '任務牆' }, { id: 'sandtable', label: '天下沙盤' }, { id: 'governorHall', label: '太守府' }, { id: 'prison', label: '監獄' }] },
-    { id: 'nurture', label: '培育', items: [{ id: 'nurture', label: '開獎・培育' }, { id: 'academy', label: '學府' }, { id: 'supportCard', label: '支援卡' }, { id: 'shrine', label: '祠堂' }, { id: 'relationGraph', label: '關係圖鑑' }] },
+    // 培育沒有子選單：點了直接開培育院整頁
+    { id: 'nurture', label: '培育', items: [] },
     { id: 'shop', label: '商城', items: [{ id: 'gacha', label: '轉蛋' }, { id: 'shop', label: '商店' }, { id: 'warehouse', label: '倉庫' }, { id: 'itemBag', label: '背包' }, { id: 'seasonPass', label: '通行證' }] },
+];
+
+/** 培育院整頁裡的功能（提示訊息要叫得出名字） */
+export const NURTURE_HUB_ACTIONS: readonly { readonly id: LobbyActionId; readonly label: string }[] = [
+    { id: 'nurture', label: '開獎・培育' }, { id: 'academy', label: '學府' }, { id: 'shrine', label: '祠堂' }, { id: 'relationGraph', label: '關係圖鑑' }, { id: 'supportCard', label: '支援卡' },
 ];
 
 /** 子功能的原始顯示名稱（不含鎖頭字樣） */
 export function lobbyActionName(action: LobbyActionId): string {
-    return LOBBY_CATEGORIES.flatMap(c => c.items).find(i => i.id === action)?.label ?? action;
+    return [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].find(i => i.id === action)?.label ?? action;
 }
 
 /** 子選單項目點了卻沒有可開的畫面時顯示的提示（PROG-2-9121） */
@@ -62,7 +68,7 @@ export function categoryButtonId(id: LobbyCategoryId): string {
     return `btnCat${id[0].toUpperCase()}${id.slice(1)}`;
 }
 
-/** 從沒入過學、手上有入學令時，點開「培育」順便開學府（子選單照開，關掉學府畫面就看得到） */
+/** 從沒入過學、手上有入學令時，點「培育」直接開學府 */
 export function categoryShortcut(opened: LobbyCategoryId | null, firstAdmission: boolean, tokens: number): LobbyActionId | null {
     return opened === 'nurture' && firstAdmission && tokens > 0 ? 'academy' : null;
 }

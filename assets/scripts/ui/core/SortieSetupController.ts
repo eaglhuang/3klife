@@ -46,6 +46,7 @@ import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
 import type { DeployCheck } from '../../core/systems/BattleRoster';
 import { sortieSkillHintOf } from './SortieSkillHint';
+import { deputyCastLineOf, deputyCastNamesOf, type DeputyCastSources } from './SortieDeputyCast';
 import { BOND_HINT_INEFFECTIVE_KEY, BOND_HINT_INEFFECTIVE_ZH, BOND_HINT_PAIR_KEY, BOND_MORALE_HINT_ENABLED, sortieBondHintOf, type SortieBondHint } from './SortieBondHint';
 import {
     buildBestSortieLineup,
@@ -160,6 +161,8 @@ export interface SortieSetupDeps {
         /** 測試用覆寫總開關；正式走 BOND_MORALE_HINT_ENABLED */
         enabled?: boolean;
     };
+    /** 副將可施放招式的一行提示（編隊頁）：依主將給招式來源；未提供時不顯示 */
+    deputyCast?: (commander: GeneralConfig) => DeputyCastSources | null;
     /** 編制預設（DEP-14）：每位主將一組；未提供時不能儲存、也沒有推薦 */
     presets?: {
         get(): SortiePresetStore;
@@ -501,6 +504,8 @@ export class SortieSetupController {
             texts.deputyName = d.name;
             texts.deputyEffect = this.supportEffect('deputy', d);
         }
+        texts.strategistSkillHint = this.deputyCastText(summary.strategist, commander);
+        texts.deputySkillHint = this.deputyCastText(summary.deputy, commander);
 
         const bond = this.bondHint();
         if (bond.visible) {
@@ -535,6 +540,13 @@ export class SortieSetupController {
         const power = (stat: 'lea' | 'str' | 'int' | 'pol') => powerStatDisplay(commander, stat, t) ?? '0';
         const lead = { name: commander.name, lea: power('lea'), str: power('str'), int: power('int'), pol: power('pol') };
         return { commanderId: commander.id, texts, actives, enabled, locked, lead };
+    }
+
+    /** 副將一行「奧義：X｜戰法：Y」；沒派人回空字串，兩項都沒有顯示無可施放招式 */
+    deputyCastText(general: GeneralConfig | null | undefined, commander: GeneralConfig): string {
+        const src = general ? this._deps.deputyCast?.(commander) : null;
+        if (!general || !src) return '';
+        return deputyCastLineOf(deputyCastNamesOf(general, src), (key) => this._deps.lookup?.(key));
     }
 
     /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
