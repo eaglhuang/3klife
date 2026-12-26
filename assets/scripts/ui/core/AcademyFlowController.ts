@@ -425,7 +425,7 @@ export function academyResonanceInput(snap: Readonly<AcademyStateSnapshot>, port
 /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
 function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
     const glow = resolveMentorResonanceGlow(next.lastTrainMentorEffect);
-    return glow.visible && glow.bonusPct > 100 ? { mentorBonusPct: glow.bonusPct } : {};
+    return glow.visible && glow.bonusPct > 100 ? { mentorBonusPct: glow.bonusPct - 100 } : {};
 }
 
 function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, recovered: boolean): AcademySettleSummary {

@@ -509,7 +509,7 @@ export interface AcademySettleSummary {
     chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
     /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
-    /** 本回合師承共鳴加成百分比（例 186）；沒有師承加成時為 undefined，結算不顯示 */
+    /** 本回合師承共鳴多出的百分比（例 86）；沒有師承加成時為 undefined，結算不顯示 */
     mentorBonusPct?: number;
     pointsBefore: number;
     pointsAfter: number;
@@ -637,7 +637,7 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
-    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, settle.mentorBonusPct));
+    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, `+${settle.mentorBonusPct}`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
     if (settle.awaken) {
         lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
