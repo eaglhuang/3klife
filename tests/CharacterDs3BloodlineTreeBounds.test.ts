@@ -3,7 +3,7 @@ import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { layoutFindButton } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import { dojoCandidateLines } from '../assets/scripts/ui/components/lineage/LineageDojoCandidates';
-import { DS3_RIGHT_COLUMN_WIDTH, ds3BloodlineLayout, type Ds3BloodlineScreen } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
+import { ds3BloodlineLayout, type Ds3BloodlineScreen } from '../assets/scripts/ui/components/character-ds3/Ds3BloodlineTreeGeometry';
 import { LINEAGE_PORTRAIT_MIN_FONT, lineageCellCenter, lineageHouseRows, lineagePageMetrics } from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
 import { buildHousePageLayout } from '../assets/scripts/ui/components/lineage/LineageHousePageLayout';
 import { coverSize } from '../assets/scripts/ui/core/ScreenBackdrop';
@@ -28,11 +28,11 @@ function edges(s: Ds3BloodlineScreen): { left: number; right: number; top: numbe
 export function createCharacterDs3BloodlineTreeBoundsSuite(): TestSuite {
     const suite = new TestSuite('CharacterDs3BloodlineTreeBounds');
 
-    suite.test('橫拿：左區貼左緣、右緣貼右欄、上下撐滿', () => {
+    suite.test('橫拿：左區撐滿整個畫面，右邊不留黑', () => {
         for (const w of [1920, 2009, 2338]) {
             const e = edges(screen(w, 1080));
             assert.equals(-w / 2, e.left);
-            assert.equals(w / 2 - DS3_RIGHT_COLUMN_WIDTH, e.right);
+            assert.equals(w / 2, e.right);
             assert.equals(540, e.top);
             assert.equals(-540, e.bottom);
         }
@@ -151,6 +151,13 @@ export function createCharacterDs3BloodlineTreeBoundsSuite(): TestSuite {
         assert.isFalse(m.portrait);
         assert.isTrue(m.tabButtonH <= m.tabH && m.footerButtonH <= m.footerH, '鈕不超出所在列');
         assert.isTrue(m.tabButtonH >= 116, `tab ${m.tabButtonH}`);
+    });
+
+    suite.test('返回鈕直橫都有：這頁蓋滿畫面，沒有返回就出不去', () => {
+        const pages = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/lineage/LineagePagesView.ts'), 'utf8');
+        assert.isTrue(pages.indexOf('backButton.active = !!state.content.onBack;') >= 0);
+        // 手機橫拿：畫布高 1080 對 375 css，頁尾鈕至少 36 css 高（道場頁 110、傳承頁 108）
+        for (const find of [false, true]) assert.isTrue(lineagePageMetrics(2338, 1080, find).footerButtonH * 375 / 1080 >= 36);
     });
 
     suite.test('底圖 cover：主體比設計寬時，底圖仍蓋滿主體（不留兩側）', () => {

@@ -46,12 +46,12 @@ export interface Ds3LineagePanel {
 }
 
 export interface Ds3BloodlineTreeOptions {
-    /** 直拿底列「返回」：左區蓋滿畫面時的出口 */
+    /** 底列「返回」：左區蓋滿畫面，這是唯一的出口 */
     onBack?: () => void;
     /** 道場頁「找人」鈕 */
     onFindPerson?: () => void;
-    /** 每次排版（含轉向）回報是否直拿，呼叫端用來收放疊在左區上的附加節點 */
-    onLayout?: (portrait: boolean) => void;
+    /** 每次排版（含轉向）回報左區是否蓋滿畫面，呼叫端用來收放疊在左區上的附加節點；現在直橫都蓋滿 */
+    onLayout?: (covers: boolean) => void;
 }
 
 const OPTIONS = new WeakMap<Node, Ds3BloodlineTreeOptions>();
@@ -88,7 +88,7 @@ function fitRegion(root: Node, host: Node): void {
         background.rect(b.x - b.width / 2, b.y - b.height / 2, b.width, b.height);
         background.fill();
     }
-    OPTIONS.get(root)?.onLayout?.(layout.orientation === 'portrait');
+    OPTIONS.get(root)?.onLayout?.(true);
 }
 
 /** 轉向、網址列收合、整頁縮放套上或解除後重排；方向管理器有 150ms 防抖，所以隔一小段再排一次 */
