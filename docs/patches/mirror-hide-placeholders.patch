@@ -1,0 +1,194 @@
+From f92656c4be11ec24982f62b2d0219e9712565519 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:01:45 +0000
+Subject: [PATCH] =?UTF-8?q?fix(mirror):=20=E7=B5=90=E6=9E=9C=E9=A0=81?=
+ =?UTF-8?q?=E6=B2=92=E5=9C=96=E7=9A=84=E4=BD=94=E4=BD=8D=E5=A1=8A=E8=88=87?=
+ =?UTF-8?q?=E7=A9=BA=E5=8A=87=E6=83=85=E6=A0=BC=E4=B8=8D=E9=A1=AF=E7=A4=BA?=
+ =?UTF-8?q?=EF=BC=8C=E6=9C=89=E5=85=A7=E5=AE=B9=E6=99=82=E8=87=AA=E5=8B=95?=
+ =?UTF-8?q?=E5=87=BA=E7=8F=BE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui/core/UIBloodlineMirrorPlaceholders.ts  | 45 ++++++++++++
+ .../UIBloodlineMirrorPlaceholders.ts.meta     |  9 +++
+ assets/scripts/ui/scenes/LobbyScene.ts        |  6 +-
+ tests/BloodlineMirrorPlaceholders.test.ts     | 72 +++++++++++++++++++
+ 4 files changed, 130 insertions(+), 2 deletions(-)
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
+ create mode 100644 assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts.meta
+ create mode 100644 tests/BloodlineMirrorPlaceholders.test.ts
+
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
+new file mode 100644
+index 000000000..a6c7752db
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts
+@@ -0,0 +1,45 @@
++/**
++ * UIBloodlineMirrorPlaceholders — 命鏡結果頁（升星／覺醒／灌注）的空位不顯示。
++ *
++ * 版型和轉場頁共用，結果頁沒人填圖的節點會露出純色佔位塊與空白劇情格。
++ * 規則只看節點現在有沒有內容：有正式圖（或劇情格有字）就顯示，之後補圖不用改程式。
++ */
++import { Label, Node, Sprite } from 'cc';
++import { SolidBackground } from '../components/SolidBackground';
++import type { UITemplateBinder } from './UITemplateBinder';
++
++/** 只在有正式圖時顯示 */
++export const MIRROR_ART_SLOTS: readonly string[] = [
++    'PublicHero', 'SpiritHero', 'SigilField', 'MirrorGate', 'VesselCore', 'CrestBadge', 'StateBadgeIcon',
++];
++export const MIRROR_STORY_CELLS: readonly string[] = [
++    'StoryCellOrigin', 'StoryCellBloodline', 'StoryCellTrial', 'StoryCellAwakening', 'StoryCellFuture',
++];
++
++/** 正式圖＝有 SpriteFrame 的 Sprite；SolidBackground 是純色佔位，它的 SpriteFrame 不算 */
++function hasArt(node: Node): boolean {
++    if (!node.getComponent(SolidBackground) && node.getComponent(Sprite)?.spriteFrame) return true;
++    return node.children.some(hasArt);
++}
++
++function hasText(node: Node): boolean {
++    if (node.getComponent(Label)?.string.trim()) return true;
++    return node.children.some(hasText);
++}
++
++/** 每次填完文字後呼叫（含轉向重建後） */
++export function hideEmptyMirrorPlaceholders(binder: UITemplateBinder): void {
++    for (const name of MIRROR_ART_SLOTS) {
++        const node = binder.getNode(name);
++        if (node) node.active = hasArt(node);
++    }
++    let anyCell = false;
++    for (const name of MIRROR_STORY_CELLS) {
++        const cell = binder.getNode(name);
++        if (!cell) continue;
++        cell.active = hasText(cell) || hasArt(cell);
++        anyCell = anyCell || cell.active;
++    }
++    const rail = binder.getNode('StoryRail');
++    if (rail) rail.active = anyCell || hasArt(rail);
++}
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts.meta b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts.meta
+new file mode 100644
+index 000000000..b831f34ea
+--- /dev/null
++++ b/assets/scripts/ui/core/UIBloodlineMirrorPlaceholders.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "7c908e0f-0478-4021-8513-bd02237997d0",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index d5e9d1ed4..08c066de2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -479,6 +479,7 @@ import { MaterialPlate } from '../components/MaterialPlate';
+ import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
+ import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
+ import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
++import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
+ import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
+ import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
+ import { buildMirrorFateStrip } from '../../core/systems/MirrorFateStrip';
+@@ -10791,8 +10792,9 @@ export class LobbyScene extends Component {
+     private async _showBloodlineStageResult(uiId: UIID, host: UIScreenPreviewHost | null, texts: MirrorStageResultTexts): Promise<void> {
+         await services().ui.open(uiId);
+         if (!host) return;
+-        this._mirrorRedraw.set(host, () => { host.binder?.setTexts(texts); });
+-        host.binder?.setTexts(texts);
++        const draw = (): void => { host.binder?.setTexts(texts); if (host.binder) hideEmptyMirrorPlaceholders(host.binder); };
++        this._mirrorRedraw.set(host, draw);
++        draw();
+     }
+ 
+     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
+diff --git a/tests/BloodlineMirrorPlaceholders.test.ts b/tests/BloodlineMirrorPlaceholders.test.ts
+new file mode 100644
+index 000000000..e6152700b
+--- /dev/null
++++ b/tests/BloodlineMirrorPlaceholders.test.ts
+@@ -0,0 +1,72 @@
++/** 命鏡結果頁：沒圖的佔位塊與空劇情格隱藏，補圖或填字就顯示（假節點，不等於真 Cocos）。 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { hideEmptyMirrorPlaceholders, MIRROR_ART_SLOTS, MIRROR_STORY_CELLS } from '../assets/scripts/ui/core/UIBloodlineMirrorPlaceholders';
++import { SolidBackground } from '../assets/scripts/ui/components/SolidBackground';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++const cc = require('cc');
++
++function node(parts: { art?: boolean; solid?: boolean; text?: string } = {}, children: any[] = []): any {
++    return {
++        active: true,
++        children,
++        getComponent(type: any) {
++            if (type === SolidBackground) return parts.solid ? {} : null;
++            if (type === cc.Sprite) return { spriteFrame: parts.art || parts.solid ? {} : null };
++            if (type === cc.Label) return parts.text === undefined ? null : { string: parts.text };
++            return null;
++        },
++    };
++}
++
++function page(overrides: Record<string, any> = {}): Record<string, any> {
++    const nodes: Record<string, any> = {};
++    for (const name of MIRROR_ART_SLOTS) nodes[name] = node({ solid: true });
++    for (const name of MIRROR_STORY_CELLS) nodes[name] = node({ solid: true }, [node({ text: '' }), node({ text: '  ' })]);
++    nodes.StoryRail = node({ solid: true });
++    nodes.TipPanel = node({ solid: true });
++    return Object.assign(nodes, overrides);
++}
++
++const run = (nodes: Record<string, any>): void => hideEmptyMirrorPlaceholders({ getNode: (n: string) => nodes[n] ?? null } as any);
++
++export function createBloodlineMirrorPlaceholdersSuite(): TestSuite {
++    const suite = new TestSuite('BloodlineMirrorPlaceholders');
++
++    suite.test('沒圖：佔位塊、空劇情格、劇情列都隱藏；有字的面板不動', () => {
++        const nodes = page();
++        run(nodes);
++        for (const name of [...MIRROR_ART_SLOTS, ...MIRROR_STORY_CELLS, 'StoryRail']) assert.isTrue(!nodes[name].active, name);
++        assert.isTrue(nodes.TipPanel.active);
++    });
++
++    suite.test('補了正式圖（自身或子節點）就自動顯示，之前藏過也會回來', () => {
++        const nodes = page();
++        run(nodes);
++        nodes.PublicHero = Object.assign(node({}, [node({ art: true })]), { active: false });
++        nodes.MirrorGate = Object.assign(node({ art: true }), { active: false });
++        run(nodes);
++        assert.isTrue(nodes.PublicHero.active);
++        assert.isTrue(nodes.MirrorGate.active);
++        assert.isTrue(!nodes.SigilField.active);
++    });
++
++    suite.test('劇情格有字就顯示，劇情列跟著顯示，其他空格照藏', () => {
++        const nodes = page({ StoryCellTrial: node({ solid: true }, [node({ text: '長坂坡' })]) });
++        run(nodes);
++        assert.isTrue(nodes.StoryCellTrial.active);
++        assert.isTrue(nodes.StoryRail.active);
++        assert.isTrue(!nodes.StoryCellOrigin.active);
++    });
++
++    suite.test('節點名稱都在版型裡；大廳結果頁填字與轉向重畫都會套用', () => {
++        const layout = readFileSync(join(process.cwd(), 'assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.json'), 'utf8');
++        for (const name of [...MIRROR_ART_SLOTS, ...MIRROR_STORY_CELLS, 'StoryRail']) assert.isTrue(layout.includes(`"${name}"`), name);
++        const lobby = readFileSync(join(process.cwd(), 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8').replace(/\r\n/g, '\n');
++        assert.isTrue(/const draw = \(\): void => \{ host\.binder\?\.setTexts\(texts\); if \(host\.binder\) hideEmptyMirrorPlaceholders\(host\.binder\); \};\n\s*this\._mirrorRedraw\.set\(host, draw\);\n\s*draw\(\);/.test(lobby));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
