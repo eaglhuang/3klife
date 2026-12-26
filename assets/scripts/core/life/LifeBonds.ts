@@ -8,6 +8,7 @@
  * 門檻在 resources/data/life-bonds.json（初版數值）。
  * 玩家自己的姻緣（LifeMarriage／家眷名冊）是另一條線，本檔不碰。
  */
+import { isAtLeast } from '../../shared/rules/AgeGate';
 import lifeBondsData from '../../../resources/data/life-bonds.json';
 import lifeBondsKinData from '../../../resources/data/life-bonds-kin.json';
 
@@ -213,7 +214,7 @@ export function marryConfidants(
     if (isLifeMourning(bonds, a.id, seasonIndex, cfg) || isLifeMourning(bonds, b.id, seasonIndex, cfg)) return { ok: false, reason: 'mourning' };
     if (a.unavailable || b.unavailable) return { ok: false, reason: 'unavailable' };
     // 年齡不明一律不放行
-    if (!((a.age ?? 0) >= cfg.marriageMinAge && (b.age ?? 0) >= cfg.marriageMinAge)) return { ok: false, reason: 'underage' };
+    if (!(isAtLeast(a.age, cfg.marriageMinAge) && isAtLeast(b.age, cfg.marriageMinAge))) return { ok: false, reason: 'underage' };
     if (a.female === b.female) return { ok: false, reason: 'sameGender' };
     if (isKin(a, b)) return { ok: false, reason: 'kin' };
     if (!(friendship >= cfg.confidantMinFriendship)) return { ok: false, reason: 'lowFriendship' };
