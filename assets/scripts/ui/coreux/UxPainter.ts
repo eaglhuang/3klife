@@ -20,6 +20,7 @@ import { faceCropOf } from '../life/LifeActorHead';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
+import { GeneralArtView } from '../components/GeneralArtView';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
 
 const hex = (value: string): Color => new Color().fromHEX(value);
@@ -28,7 +29,7 @@ interface Slot { node: Node }
 interface BoxSlot extends Slot { g: Graphics }
 interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
-interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null }
+interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null; shared: boolean; art: GeneralArtView | null }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
@@ -302,13 +303,13 @@ export class UxPainter {
             bustView.active = false;
             const ring = this._child('Ring', node).addComponent(Graphics);
             const bond = this._child('BondRing', node).addComponent(Graphics);
-            slot = this._heads[i] = { node, g, face, ring, bond, hide: false, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null };
+            slot = this._heads[i] = { node, g, face, ring, bond, hide: false, bondTier: 'none', opacity: node.addComponent(UIOpacity), id: null, size: 0, square: false, bust: false, gen: 0, bustView, bustImg, bustHandle: null, shared: false, art: null };
         }
         slot.opacity.opacity = item.faded ? 150 : 255;
         const tier: BondRingTier = item.bond ?? 'none';
         const bust = !!item.bust && !!item.square;
         const hide = !!item.hideIfMissing;
-        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust && slot.hide === hide) return slot;
+        if (slot.id === item.id && slot.size === item.w && slot.bondTier === tier && slot.square === !!item.square && slot.bust === bust && slot.hide === hide && slot.shared === !!item.shared) return slot;
         // 換人、換大小、換圖種：先讓半身像節點放手再還圖；同時作廢舊人的晚到回呼
         this._releaseBust(slot);
         slot.id = item.id;
@@ -316,6 +317,8 @@ export class UxPainter {
         slot.square = !!item.square;
         slot.bust = bust;
         slot.hide = hide;
+        slot.shared = !!item.shared;
+        this._clearArt(slot);
         const r = item.w / 2;
         slot.face.spriteFrame = null;
         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
@@ -335,6 +338,10 @@ export class UxPainter {
         }
         const id = item.id;
         if (!id) return slot;
+        if (slot.shared) {
+            this._showArt(slot, id, item.w * 0.9);
+            return slot;
+        }
         const gen = slot.gen;
         const same = (): boolean => slot.node.isValid && slot.gen === gen;
         const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
@@ -426,8 +433,27 @@ export class UxPainter {
     }
 
     /** 這個大頭不再顯示（隱藏或 clear）：放掉半身像，並清 id 讓之後重用時會重新載圖。 */
+    /** 共用讀取器畫頭像：缺圖時它自己顯示剪影＋名字，圖的借還也由它管 */
+    private _showArt(slot: HeadSlot, id: string, size: number): void {
+        if (!slot.art) {
+            const holder = this._child('Art', slot.node);
+            holder.getComponent(UITransform)!.setContentSize(size, size);
+            slot.art = holder.addComponent(GeneralArtView);
+        }
+        slot.art.node.getComponent(UITransform)!.setContentSize(size, size);
+        slot.art.node.active = true;
+        void slot.art.show(id, 'avatar').catch(() => undefined);
+    }
+
+    private _clearArt(slot: HeadSlot): void {
+        if (!slot.art) return;
+        slot.art.clear();
+        slot.art.node.active = false;
+    }
+
     private _dropHead(slot: HeadSlot): void {
         this._releaseBust(slot);
+        this._clearArt(slot);
         slot.id = null;
         slot.face.spriteFrame = null;
     }

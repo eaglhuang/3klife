@@ -10,6 +10,9 @@
 import { uxFitText, uxTextWidth, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView } from './AcademySessionPageModel';
 import { courseVisual, sessionBondTier, sessionClip } from './AcademySessionLayout';
+import { mentorArtIdOf } from '../core/AcademyMobileData';
+import { MENTOR_HEAD_FILE_STEMS } from '../core/AcademyMentorHeadIds';
+import { academyFestivalNameOf } from './AcademyFestivalLayout';
 import { academyFitLine, academyWideFrame } from './AcademyWidePageLayout';
 import { PORCELAIN } from './AcademyFinalAllocLayout';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
@@ -55,6 +58,12 @@ export function wideParagraph(out: UxItem[], text: string, r: UxRect, size: numb
     out.push({ k: 'text', text, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', ...r });
 }
 
+/** 先祖教官的 id 前綴；去掉才是人物 id */
+const ANCESTOR_PREFIX = /^MENTOR_ANCESTOR_/;
+/** 課程列第二行的字級下限與顏色 */
+const ROW_MINOR = 13;
+const ROW_MINOR_INK = '#fff8e6';
+
 /**
  * 課程區（可換版型的位置）：目前沿用橫版課程列，一課一列：圖示、數值與成長、失敗率與加成、教官頭像（外圈＝羈絆）。
  * 選中列再點一次＝修習（與直拿版一致）。
@@ -73,12 +82,29 @@ function courseArea(f: UxFrame, out: UxItem[], regions: MobileRegion[], ex: Acad
             k: 'button', name: `SessionCourse${i}`, action: c.selected ? 'train' : c.action,
             style: c.selected ? 'rowOn' : c.rainbow ? 'gold' : 'row', disabled: !c.enabled, ...r,
         });
+        const from = out.length;
         courseVisual(f, c, rectOf(r.x, r.y, textW, r.h), out, FONT - 2, c.value ?? 0);
+        // 金底列（蓄勢）淺字看不清：整列文字改墨色；深色列與選中列維持淺字
+        const onGold = !c.selected && !!c.rainbow && c.enabled;
+        // 第二行（失敗率、教官加成）橫拿原本只有約 11px 淡色：加大加粗、提高對比
+        for (const item of out.slice(from)) {
+            if (item.k !== 'text') continue;
+            if (onGold) item.tint = SKIN.ink;
+            if (item.color !== 'dim') continue;
+            const size = Math.max(item.size, ROW_MINOR);
+            const grow = Math.max(0, size * 1.3 - item.h);
+            Object.assign(item, { size, bold: true, tint: onGold ? SKIN.ink : ROW_MINOR_INK, y: item.y - grow / 2, h: item.h + grow });
+        }
         heads.forEach((m, j) => {
-            out.push({
-                k: 'head', id: m.id, bond: sessionBondTier(m.bond),
-                ...rectOf(r.x + r.w - 6 - headSize - (heads.length - 1 - j) * step, r.y + (r.h - headSize) / 2, headSize, headSize),
-            });
+            const at = rectOf(r.x + r.w - 6 - headSize - (heads.length - 1 - j) * step, r.y + (r.h - headSize) / 2, headSize, headSize);
+            // 教官卡 id 要換成人物 id 才找得到圖；沒有對應人物的卡直接寫名字
+            const key = mentorArtIdOf(m.id.replace(ANCESTOR_PREFIX, ''));
+            const art = key && MENTOR_HEAD_FILE_STEMS.has(key.replace(/-/g, '_')) ? key : null;
+            if (art) out.push({ k: 'head', id: art, shared: true, bond: sessionBondTier(m.bond), ...at });
+            else {
+                out.push({ k: 'box', style: 'paper', ...at });
+                out.push({ k: 'text', text: (/[_a-z]/.test(m.name) ? academyFestivalNameOf(m.id) : m.name).slice(0, 2), size: ROW_MINOR, color: 'ink', bold: true, align: 'center', valign: 'middle', ...at });
+            }
         });
         regions.push({ name: `course${i}`, rect: r });
     });

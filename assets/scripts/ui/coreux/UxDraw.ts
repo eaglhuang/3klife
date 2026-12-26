@@ -30,7 +30,7 @@ export interface UxText extends UxRect {
     font?: string;
 }
 /** 武將大頭；id 空字串畫剪影。bond＝教官羈絆圈級（none 或沒給就不畫圈），圈畫在頭像外側 */
-export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean; /** 圖載到之前與載不到時什麼都不畫（不畫剪影、圓盤、性別圈）；沒給＝行為不變 */ hideIfMissing?: boolean }
+export interface UxHead extends UxRect { k: 'head'; id: string; faded?: boolean; bond?: BondRingTier; /** 方形金框（劇情頭像欄），不畫圓盤與性別圈 */ square?: boolean; /** 說話的人大頭：優先用半身像裁頭肩（需同時 square），缺圖才退回頭像 */ bust?: boolean; /** 圖載到之前與載不到時什麼都不畫（不畫剪影、圓盤、性別圈）；沒給＝行為不變 */ hideIfMissing?: boolean; /** 走全遊戲共用讀取器 GeneralArtView（缺圖顯示寫名字的暫代像）；沒給＝行為不變 */ shared?: boolean }
 /** 圖片；portrait 疊在背景上（立繪），path 空字串＝只有立繪。framed＝裁在框內並加邊；否則鋪滿全畫面當底。
  *  miss＝圖載入失敗時改畫的紙底與名字（座標與其他項目相同） */
 /** 人物剪影（沒有圖時畫）：依性別分髮型、兒童頭身較大；bust＝只畫頭肩（小頭像位置） */
