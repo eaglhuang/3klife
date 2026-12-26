@@ -1,0 +1,115 @@
+From a27a35a924e9aa4302cb81be0e12c866af687aec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:05:01 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E7=9B=B4=E6=8B=BF=E5=BA=97?=
+ =?UTF-8?q?=E5=85=A7=E5=9C=93=E9=88=95=E6=8E=92=E7=89=88=E9=81=BF=E9=96=8B?=
+ =?UTF-8?q?=E4=BA=BA=E7=89=A9=E6=A1=86=EF=BC=8C=E4=B8=AD=E5=BF=83=E6=B0=B8?=
+ =?UTF-8?q?=E9=81=A0=E9=BB=9E=E5=BE=97=E5=88=B0=E6=B8=85=E5=96=AE?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/life/LifeVenueSpotLayout.ts | 10 +++++-
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   |  5 +--
+ tests/LifeVenueSpotLayout.test.ts             | 32 +++++++++++++++++++
+ 3 files changed, 44 insertions(+), 3 deletions(-)
+
+diff --git a/assets/scripts/ui/life/LifeVenueSpotLayout.ts b/assets/scripts/ui/life/LifeVenueSpotLayout.ts
+index 506f54308..3e849f79d 100644
+--- a/assets/scripts/ui/life/LifeVenueSpotLayout.ts
++++ b/assets/scripts/ui/life/LifeVenueSpotLayout.ts
+@@ -40,9 +40,17 @@ function nearestFree(want: Rect, blockers: readonly Rect[], w: number, h: number
+ /**
+  * 圓鈕固定在右下角：信封左邊、底列正上方（各店同一位置，不隨人跑）。只讓開鈕、卡、頭像欄（buttons，含信封與底列）。
+  * mail＝信封預設位置；d：圓鈕直徑；gap：間距。
++ * figures＝人物點擊框（點圓鈕時人物優先）：先找整顆不壓人的位置，再退而求中心那半塊不壓人，都沒有就照舊不管人物。
+  */
+-export function venueListButtonRect(w: number, h: number, mail: Rect, buttons: readonly Rect[], d: number, gap: number): Rect | null {
++export function venueListButtonRect(w: number, h: number, mail: Rect, buttons: readonly Rect[], d: number, gap: number, figures: readonly Rect[] = []): Rect | null {
+     const want: Rect = { x: mail.x - d - gap, y: mail.y, w: d, h: d };
++    if (figures.length > 0) {
++        // 中心半塊不壓人＝整顆不壓「四邊各內縮 d/4 的人物框」
++        const k = d / 4;
++        const cores = figures.map((f) => ({ x: f.x + k, y: f.y + k, w: Math.max(0, f.w - 2 * k), h: Math.max(0, f.h - 2 * k) }));
++        const clear = nearestFree(want, [...buttons, ...figures], w, h, gap) ?? nearestFree(want, [...buttons, ...cores], w, h, gap);
++        if (clear) return clear;
++    }
+     return nearestFree(want, buttons, w, h, gap);
+ }
+ 
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 42452dd96..ffad352db 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -4283,12 +4283,13 @@ export class LifeProtoScene extends Component {
+         }
+         const spots = this.practiceSpots.filter((p) => p.spot.sceneId === this.practiceSceneId);
+         for (const ps of spots) ps.node.active = false;
+-        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons, this.workListed]);
++        const figures = this.venueFigures?.hitRects() ?? [];
++        const key = JSON.stringify([this.practiceSceneId, this.w, this.h, buttons, this.workListed, figures]);
+         if (key === this.spotKey) return;
+         this.spotKey = key;
+         this.spotListRest = spots.map((p) => p.spot);
+         const u = unitOf(this.w, this.h);
+-        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u) : null);
++        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u, figures) : null);
+     }
+ 
+     /** 練習熱點壓到人物時移開（小人是非同步載入的，每幀比對有沒有變） */
+diff --git a/tests/LifeVenueSpotLayout.test.ts b/tests/LifeVenueSpotLayout.test.ts
+index 37cecc712..2e261e8c1 100644
+--- a/tests/LifeVenueSpotLayout.test.ts
++++ b/tests/LifeVenueSpotLayout.test.ts
+@@ -9,6 +9,7 @@ import { venueListButtonRect, venueListSheet, venueSpotCeiling } from '../assets
+ import { layoutBottomRow, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
+ import { layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
+ import { workButtonRel } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
++import { pickVenueHit, venueHitBox, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
+ 
+ const W = 780;
+ const H = 1688;
+@@ -27,6 +28,37 @@ export function createLifeVenueSpotLayoutSuite(): TestSuite {
+         assert.isTrue(!BUTTONS.some((b) => rectsOverlap(r, b)), '壓到鈕');
+     });
+ 
++    suite.test('直橫、1～4 位武將：圓鈕中心點不在任何人物框內（照實際點擊判定）', () => {
++        const SLOTS = [[0.3, 0.8], [0.78, 0.87], [0.52, 0.72], [0.16, 0.62]];
++        for (const [w, h] of [[780, 1688], [1080, 1920], [1080, 2340], [1920, 1080], [2340, 1080]]) {
++            const row = layoutBottomRow(w, h, [0.36, 0.3, workButtonRel(true)]);
++            const mail = layoutMailEnvelope(w, h, row.find, []);
++            const buttons = [row.find, ...row.others, mail];
++            const d = 68 * Math.min(w, h) / 390;
++            for (let n = 1; n <= 4; n++) {
++                const figures: VenueHitEntry[] = SLOTS.slice(0, n).map(([fx, fy], i) => ({ id: `g${i}`, duty: false, order: i, box: venueHitBox(-w / 2 + w * fx, h / 2 - h * fy, Math.min(w, h) * 0.45, Math.min(w, h) * 0.75) }));
++                const reserves = venueHitReserves(figures);
++                const rects = [...reserves, ...figures].map((f) => f.box);
++                const r = venueListButtonRect(w, h, mail, buttons, d, 6, rects)!;
++                assert.equals(null, pickVenueHit(figures, r.x + r.w / 2, r.y + r.h / 2, reserves), `${w}x${h} ${n} 位：中心點到人`);
++                assert.isTrue(!buttons.some((b) => rectsOverlap(r, b)), `${w}x${h} ${n} 位：壓到鈕`);
++                assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2 && r.y + r.h <= venueSpotCeiling(h), `${w}x${h} ${n} 位：出範圍`);
++            }
++        }
++    });
++
++    suite.test('人物佔滿、沒有空位：退回原本的位置；沒有人物時位置不變', () => {
++        const plain = venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12)!;
++        const full: Rect = { x: -W / 2 - 200, y: -H / 2 - 200, w: W + 400, h: H + 400 };
++        assert.equals(JSON.stringify(plain), JSON.stringify(venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12, [full])));
++        assert.equals(JSON.stringify(plain), JSON.stringify(venueListButtonRect(W, H, MAIL, BUTTONS, 136, 12, [])));
++    });
++
++    suite.test('直拿場景把人物框交給圓鈕版面，框變了會重排', () => {
++        assert.isTrue(SRC.includes('68 * u, 6 * u, figures)'));
++        assert.isTrue(/this\.workListed, figures\]\)/.test(SRC));
++    });
++
+     suite.test('狀態卡開著也不壓卡', () => {
+         const card: Rect = { x: -360, y: -660, w: 720, h: 380 };
+         const r = venueListButtonRect(W, H, MAIL, [...BUTTONS, card], 136, 12)!;
+-- 
+2.43.0
+
