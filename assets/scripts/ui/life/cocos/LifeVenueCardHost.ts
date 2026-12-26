@@ -66,6 +66,8 @@ export interface LifeVenueCardDeps {
     doingOf: (id: string) => VenueDoing | undefined;
     /** 畫面上的鈕（中心為原點、左下角座標），卡與互動鈕要讓開 */
     obstacles: () => readonly Rect[];
+    /** 橫拿時卡的左緣（讓開左側頭像欄）；不用就回 null */
+    cardX: () => number | null;
     /** 開卡傳版面（人物鏡頭上移讓位），收卡傳 null */
     onCard: (layout: VenueCardLayout | null) => void;
     say: (id: string, text: string) => void;
@@ -119,7 +121,7 @@ export class LifeVenueCardHost {
         this.watchLocale();
         void this.ensureLines();
         const { w, h } = this.o.size();
-        const at = venueCardLayout(w, h, this.o.obstacles());
+        const at = venueCardLayout(w, h, this.o.obstacles(), this.o.cardX());
         this.radial.open(id, { w, h, headX: 0, headY: 0, headR: 0, bottom: 0, top: 0 }, at.radial);
         this.o.onCard(at);
     }
@@ -203,7 +205,7 @@ export class LifeVenueCardHost {
         this.clearCard();
         if (id === null) return;
         const { w, h } = this.o.size();
-        const box = venueCardLayout(w, h, this.o.obstacles()).card;
+        const box = venueCardLayout(w, h, this.o.obstacles(), this.o.cardX()).card;
         const cw = Math.round(box.w);
         const ch = Math.round(box.h);
         const card = this.card = newUiNode('LifeVenueCard', this.o.parent);

@@ -32,7 +32,14 @@ function liftAbove(r: Rect, obstacles: readonly Rect[], gap: number): Rect {
     }
 }
 
-export function venueCardLayout(w: number, h: number, obstacles: readonly Rect[] = []): VenueCardLayout {
+/** 橫拿時左側頭像欄（rail＝欄內所有矩形）右緣再留一格間距＝卡的左緣；直拿不用 */
+export function venueCardLeftOf(w: number, h: number, rail: readonly Rect[]): number {
+    const u = unitOf(w, h);
+    return Math.max(-w / 2 + MARGIN * u, ...rail.map((r) => r.x + r.w)) + GAP * u;
+}
+
+/** cardX：橫拿卡的左緣（呼叫端依頭像欄傳入，見 venueCardLeftOf）；不給從畫面左邊留邊距起算 */
+export function venueCardLayout(w: number, h: number, obstacles: readonly Rect[] = [], cardX: number | null = null): VenueCardLayout {
     const u = unitOf(w, h);
     const margin = MARGIN * u;
     const gap = GAP * u;
@@ -51,7 +58,7 @@ export function venueCardLayout(w: number, h: number, obstacles: readonly Rect[]
         block = liftAbove({ x: -blockW / 2, y: card.y + card.h + gap, w: blockW, h: blockH }, obstacles, gap);
     } else {
         block = liftAbove({ x: w / 2 - margin - blockW, y: floor, w: blockW, h: blockH }, obstacles, gap);
-        const x = -w / 2 + margin;
+        const x = cardX ?? -w / 2 + margin;
         const ch = h * 0.19;
         const cw = Math.min(w * 0.5, h * 0.9, block.x - gap - x);
         const inRow = obstacles.filter((o) => o.y < floor + ch && floor < o.y + o.h);
