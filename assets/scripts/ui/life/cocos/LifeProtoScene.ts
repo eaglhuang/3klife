@@ -11,6 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { isRingBlocked } from '../LifeRingGate';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -2809,9 +2810,12 @@ export class LifeProtoScene extends Component {
 
     /** 劇情、送禮、打工、帶路中不開選單 */
     private ringBlocked(a: Actor): boolean {
-        return !a.view.root.active || this.practiceSceneId !== STREET_SCENE_ID || !!this.streetGift || !!this.marriagePage
-            || !!this.streetEncounter?.busy || !!this.story?.blocksMenu(a.id) || !!this.storyHold[a.id]
-            || a === this.grabbedActor || a === this.workActing || a === this.escortActor;
+        return isRingBlocked({
+            viewActive: a.view.root.active, onStreet: this.practiceSceneId === STREET_SCENE_ID,
+            giftOpen: !!this.streetGift, marriageOpen: !!this.marriagePage,
+            encounterBusy: !!this.streetEncounter?.busy, storyBlocks: !!this.story?.blocksMenu(a.id), storyHeld: !!this.storyHold[a.id],
+            grabbed: a === this.grabbedActor, working: a === this.workActing, escorting: a === this.escortActor,
+        });
     }
 
     private ringFigure(a: Actor): RingFigure {
