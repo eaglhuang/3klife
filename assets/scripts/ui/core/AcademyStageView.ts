@@ -279,9 +279,9 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
         })),
         courses,
         hint,
-        resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
+        resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', `+${resonance.bonusPct - 100}`) : '',
         help: academyHelpModel('stage', lookup, input.helpOpen === 'stage'),
-        guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
+        guideText: (resonance.visible ? t('ui.academy.friendship_ready', `+${resonance.bonusPct - 100}`) : '') || hint || t('ui.academy.ux.guide_default'),
     };
 }
 

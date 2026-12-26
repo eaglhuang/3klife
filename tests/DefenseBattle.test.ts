@@ -69,6 +69,13 @@ function newSession(): GameSession {
     return session;
 }
 
+/** 大敗扣人口是第 2 年起的規則（首年守城免扣，使用者 12/26 裁定） */
+function laterYearSession(): GameSession {
+    const session = newSession();
+    (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = 2;
+    return session;
+}
+
 export function createDefenseBattleSuite(): TestSuite {
     const suite = new TestSuite('DefenseBattle');
 
@@ -166,26 +173,26 @@ export function createDefenseBattleSuite(): TestSuite {
     });
 
     suite.test('戰後結算：守城勝利民心 +2；失守民心 −3（不重複扣）；大敗另扣人口 3% 並寫進結算', async () => {
-        const win = newSession();
+        const win = laterYearSession();
         const before = win.cityMorale;
         const winResult = await win.recordBattle(['lead-1'], 'player-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: false } });
         assert.equals(before + 2, win.cityMorale);
         assert.contains(winResult.aftermathLines.join('\n'), '民心 +2');
 
-        const lose = newSession();
+        const lose = laterYearSession();
         const popBefore = lose.cityPopulation;
         await lose.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: false } });
         assert.equals(before + MORALE_DELTA.defenseDefeat, lose.cityMorale);
         assert.equals(popBefore, lose.cityPopulation);
 
-        const rout = newSession();
+        const rout = laterYearSession();
         const routResult = await rout.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true } });
         assert.equals(before + MORALE_DELTA.defenseDefeat, rout.cityMorale);
         const lost = popBefore - rout.cityPopulation;
         assert.equals(Math.floor(popBefore * 0.03 + 1e-9), lost);
         assert.contains(routResult.aftermathLines.join('\n'), `人口 -${lost}`);
 
-        const plain = newSession();
+        const plain = laterYearSession();
         await plain.recordBattle(['lead-1'], 'player-win', {});
         assert.equals(before, plain.cityMorale, '一般勝利不加民心');
     });
@@ -332,17 +339,17 @@ export function createDefenseBattleSuite(): TestSuite {
     });
 
     suite.test('失守懲罰讀設定：民心與大敗人口比例由守城設定帶入（PROG-2-9431）', async () => {
-        const base = newSession();
+        const base = laterYearSession();
         const before = base.cityMorale;
         const popBefore = base.cityPopulation;
-        const rout = newSession();
+        const rout = laterYearSession();
         await rout.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true, defeatMoraleDelta: -5, routPopulationLossRatio: 0.1 } });
         assert.equals(before - 5, rout.cityMorale);
         assert.equals(popBefore - Math.floor(popBefore * 0.1 + 1e-9), rout.cityPopulation);
     });
 
     suite.test('年報反映守城結果：結算記下結果、存讀檔保留、年報多一行（PROG-2-9431）', async () => {
-        const session = newSession();
+        const session = laterYearSession();
         await session.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true } });
         const snapshot = session.createSnapshot();
         const saved = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);

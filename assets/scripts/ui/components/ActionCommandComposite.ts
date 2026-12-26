@@ -501,6 +501,8 @@ export class ActionCommandComposite extends CompositePanel {
                 // 按鈕還沒排版好：下一幀重試（只排一次，避免重複排程）
                 if (!this._haloRetryScheduled) {
                     this._haloRetryScheduled = true;
+                    // 重試回呼裡會走到這裡：同一函式要先取消才排得上
+                    this.unschedule(this._retryReadyHalo);
                     this.scheduleOnce(this._retryReadyHalo, 0);
                 }
                 return;

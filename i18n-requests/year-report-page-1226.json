@@ -1,0 +1,96 @@
+{
+  "task": "year-report-page-1226",
+  "requests": [
+    {
+      "key": "ui.year_report.calm",
+      "zhTW": "這一年風平浪靜",
+      "screen": "year_report",
+      "maxWidth": 13,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.confirm",
+      "zhTW": "確認",
+      "screen": "year_report",
+      "maxWidth": 8,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_died",
+      "zhTW": "{0} 辭世，享年 {1}",
+      "screen": "year_report",
+      "maxWidth": 19,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_retire",
+      "zhTW": "{0} 已屆 {1} 歲，可考慮退役",
+      "screen": "year_report",
+      "maxWidth": 24,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_unwed",
+      "zhTW": "{0} 尚未結緣，媒人快登門啦",
+      "screen": "year_report",
+      "maxWidth": 21,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_died_total",
+      "zhTW": "本年辭世的武將",
+      "screen": "year_report",
+      "maxWidth": 13,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_retire_total",
+      "zhTW": "屆齡可退役：{0} 人",
+      "screen": "year_report",
+      "maxWidth": 17,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_unwed_total",
+      "zhTW": "適婚未結緣：{0} 人",
+      "screen": "year_report",
+      "maxWidth": 17,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_defense_victory",
+      "zhTW": "年終守城守住城寨，民心",
+      "screen": "year_report",
+      "maxWidth": 17,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_defense_defeat",
+      "zhTW": "年終守城城寨失守，民心",
+      "screen": "year_report",
+      "maxWidth": 17,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_defense_rout",
+      "zhTW": "年終守城大敗，民心",
+      "screen": "year_report",
+      "maxWidth": 15,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_defense_draw",
+      "zhTW": "年終守城雙方罷兵，民心",
+      "screen": "year_report",
+      "maxWidth": 17,
+      "note": "年度總結整頁"
+    },
+    {
+      "key": "ui.year_report.row_population",
+      "zhTW": "守城戰後人口流失",
+      "screen": "year_report",
+      "maxWidth": 14,
+      "note": "年度總結整頁"
+    }
+  ]
+}

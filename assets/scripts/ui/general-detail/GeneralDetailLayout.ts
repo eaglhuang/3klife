@@ -26,6 +26,8 @@ export interface GeneralDetailLayout {
     nth: PickerRect;
     /** 稀有度、將階兩個小牌 */
     tags: [PickerRect, PickerRect];
+    /** 將階下面：忠誠偏低的小籤 */
+    loyaltyTag: PickerRect;
     prev: PickerRect;
     next: PickerRect;
     /** 直式內容區的底板 */
@@ -71,6 +73,7 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
             tags: [{ x: w - 290, y: 130, w: 270, h: 50 }, { x: w - 290, y: 190, w: 270, h: 50 }],
+            loyaltyTag: { x: w - 290, y: 280, w: 200, h: 50 },
             prev: { x: 20, y: 300, w: 92, h: 92 },
             next: { x: w - 112, y: 300, w: 92, h: 92 },
             sheet: { x: 0, y: 564, w, h: h - 564 },
@@ -96,10 +99,11 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         figure: { x: -150, y: 128, w: 1010, h: 1010 },
         nth: { x: 28, y: 142, w: 190, h: 50 },
         tags: [{ x: 28, y: 204, w: 270, h: 50 }, { x: 28, y: 266, w: 270, h: 50 }],
+        loyaltyTag: { x: 28, y: 342, w: 200, h: 50 },
         prev: { x: 28, y: 420, w: 100, h: 100 },
         next: { x: 600, y: 420, w: 100, h: 100 },
         sheet: null,
-        tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT, 142, 100, 12),
+        tabs: row(x, inner, GENERAL_DETAIL_TAB_COUNT + 1, 139, 105, 12),
         panel: { x, y: 260, w: inner, h: bottom - 260 },
         tall: { x, y: 142, w: inner, h: bottom - 142 },
         more: { x, y: footY, w: 240, h: 104 },
@@ -122,7 +126,7 @@ function grid(L: GeneralDetailLayout, y: number, h: number, gap: number): Picker
 }
 
 export interface StatsRects { stats: PickerRect[]; troops: PickerRect }
-/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；直式兩欄三列，橫式左欄六列；最後一行是兵種適性 */
+/** 能力：六項（武力、統率、智力、政治、魅力、運氣）；兩欄三列；最後一行是兵種適性 */
 export function statsRects(L: GeneralDetailLayout): StatsRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
@@ -133,10 +137,10 @@ export function statsRects(L: GeneralDetailLayout): StatsRects {
             troops: { x, y: y + 36 + 3 * 130 + 20, w, h: 80 },
         };
     }
-    const right = x + col + 46;
     return {
-        stats: Array.from({ length: 6 }, (_, i) => ({ x, y: y + 24 + i * 72, w: col, h: 64 })),
-        troops: { x: right, y: y + 24, w: col, h: 120 },
+        // 橫拿一格 108 高，約 45 css px，手指點得到
+        stats: Array.from({ length: 6 }, (_, i) => ({ x: x + (i % 2) * (col + 46), y: y + 20 + Math.floor(i / 2) * 120, w: col, h: 108 })),
+        troops: { x, y: y + 386, w, h: 80 },
     };
 }
 
@@ -151,11 +155,11 @@ export function storyRects(L: GeneralDetailLayout): StoryRects {
     const bitsY = P ? y + 280 : y + 18;
     return {
         rumorHead: { x, y: y + 18, w: col, h: 52 },
-        rumor: { x, y: y + 76, w: col, h: P ? 190 : 260 },
+        rumor: { x, y: y + 76, w: col, h: P ? 190 : 230 },
         bitsHead: { x: right, y: bitsY, w: col * 0.5, h: 52 },
         progress: { x: right + col * 0.5, y: bitsY, w: col * 0.5, h: 52 },
         bits: Array.from({ length: 6 }, (_, i) => ({ x: right, y: bitsY + 60 + i * 58, w: col, h: 58 })),
-        bio: { x, y: P ? y + 708 : y + 356, w: col, h: 106 },
+        bio: { x, y: P ? y + 708 : y + 314, w: col, h: P ? 106 : 148 },
     };
 }
 
@@ -191,17 +195,48 @@ export function aptitudeHeight(counts: { troops: number; terrain: number; weathe
     return block(counts.troops) + block(counts.terrain) + block(counts.weather) + 2 * APT.pitch;
 }
 
-export interface InfoRects { subs: PickerRect[]; body: PickerRect; old: PickerRect }
+/** 一段話剪成放得下的長度，剪掉的收成「…」；全形字算一個字寬，半形算 0.6 */
+export function clipText(text: string, width: number, size: number, lines: number): string {
+    const room = (Math.floor(width / size) - 1) * lines;
+    let used = 0;
+    for (let i = 0; i < text.length; i++) {
+        used += text.charCodeAt(i) < 0x2000 ? 0.6 : 1;
+        if (used > room) return `${text.slice(0, i)}…`;
+    }
+    return text;
+}
+
+/** old 只有直屏有；橫屏底下的「更多」就會開舊的完整詳情 */
+export interface InfoRects { subs: PickerRect[]; body: PickerRect; old: PickerRect | null }
 /**
- * 資料頁（只在直屏用，傳 lifePanel 進來）：上排四個子分頁（血統、適性、生涯、身分），中間內容，
- * 底下「舊版頁」鈕（呼叫原本的 onMore，舊的完整詳情還在）。
+ * 資料頁的四個子分頁（血統、適性、生涯、身分）與內容區。
+ * 直屏（傳 lifePanel 進來）子分頁在上排，底下有「舊版頁」鈕；橫屏子分頁直排在左邊，內容不用捲動。
  */
 export function infoRects(L: GeneralDetailLayout): InfoRects {
     const { x, w } = inside(L);
     const y = L.panel.y;
+    if (!L.portrait) {
+        const side = 170;
+        const left = L.panel.x + 20;
+        return {
+            subs: [0, 1, 2, 3].map((i) => ({ x: left, y: y + 16 + i * 114, w: side, h: 105 })),
+            body: { x: left + side + 28, y: y + 16, w: L.panel.w - side - 78, h: L.panel.h - 32 },
+            old: null,
+        };
+    }
     const subs = row(x, w, 4, y + 22, 72, 10);
     const old: PickerRect = { x, y: y + L.panel.h - 112, w, h: 88 };
     return { subs, body: { x, y: y + 118, w, h: old.y - 16 - (y + 118) }, old };
+}
+
+/** 直拿生涯頁：戰績與勝率同一行、勝率條、五項數字、三列（本季、里程碑、退役評價），最下面排行榜鈕 */
+export function careerRects(body: PickerRect): { line: PickerRect; rate: PickerRect; bar: PickerRect; stats: PickerRect[]; tail: PickerRect[]; board: PickerRect } {
+    const { x, y, w, h } = body;
+    const each = (n: number, top: number): PickerRect[] => Array.from({ length: n }, (_, i) => ({ x, y: y + top + i * 50, w, h: 46 }));
+    return {
+        line: { x, y, w: w * 0.62, h: 44 }, rate: { x: x + w * 0.62, y, w: w * 0.38, h: 44 }, bar: { x, y: y + 52, w, h: 24 },
+        stats: each(5, 88), tail: each(3, 346), board: { x, y: y + h - 94, w, h: 94 },
+    };
 }
 
 export interface StageRects { head: PickerRect; steps: PickerRect[]; needHead: PickerRect; needs: PickerRect[]; note: PickerRect }
@@ -254,13 +289,15 @@ export function bondRects(L: GeneralDetailLayout): BondRects {
     const y = L.panel.y;
     const P = L.portrait;
     const others = P ? 216 : 160;
+    // 橫拿：「看全部關係」要 44 css 高，放在右上角，左邊讓出來
+    const top = P ? w : w - 290;
     const cells = grid(L, y + others + (P ? 64 : 60), P ? 130 : 116, 12);
     return {
-        head: { x, y: y + 18, w: w * 0.45, h: 54 },
-        value: { x: x + w * 0.45, y: y + 18, w: w * 0.55, h: 54 },
-        bar: { x, y: y + 80, w, h: 26 },
+        head: { x, y: y + 18, w: top * 0.45, h: 54 },
+        value: { x: x + top * 0.45, y: y + 18, w: top * 0.55, h: 54 },
+        bar: { x, y: y + 80, w: top, h: 26 },
         hint: { x, y: y + 112, w: w - 290, h: 42 },
-        all: { x: x + w - 270, y: y + (P ? 110 : 106), w: 270, h: P ? 86 : 48 },
+        all: { x: x + w - 270, y: y + (P ? 110 : 14), w: 270, h: P ? 86 : 105 },
         others: { x, y: y + others, w: w - 230, h: 52 },
         pager: { x: x + w - 210, y: y + others - (P ? 20 : 4), w: 210, h: P ? 84 : 58 },
         cells,
@@ -339,7 +376,8 @@ export function tallRects(L: GeneralDetailLayout): TallRects {
         shade: { x: 0, y: L.h - 620, w: L.w, h: 620 },
         banner: at(28, 30, 112, 316), title: at(150, 46, 56, 124), back: at(682, 20, 122, 122),
         prev: at(20, 374, 90, 90), next: at(116, 374, 90, 90), nth: at(20, 466, 186, 36),
-        gift: at(24, 520, 112, 112), more: at(24, 660, 112, 112), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
+        // 兩顆都要在下方內容格（lifePanel）上緣之前收完，才不會壓到標題
+        gift: at(30, 508, 98, 98), more: at(30, 612, 98, 98), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
         rail: each(RAIL_PER_PAGE, (i) => at(648, 206 + i * 192, 132, 132)),
         caps: each(RAIL_PER_PAGE, (i) => at(618, 334 + i * 192, 192, 46)),
         faces: each(RAIL_FACES, (i) => at(642, 204 + i * 244, 128, 128)),
@@ -360,7 +398,7 @@ export function tallRects(L: GeneralDetailLayout): TallRects {
 export interface HeroRects {
     tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;
     frame: PickerRect; stage: PickerRect; clip: PickerRect; art: PickerRect; shade: PickerRect; sparks: PickerRect[];
-    badge: PickerRect; plate: PickerRect; plateText: PickerRect;
+    plate: PickerRect; plateText: PickerRect; loyaltyTag: PickerRect;
     stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
@@ -391,7 +429,8 @@ export function heroRects(L: GeneralDetailLayout, capped = false): HeroRects {
         frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
         art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
-        badge: at(-8, 118, 72, 72), plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        loyaltyTag: low(28, 480, 84, 28),
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
@@ -420,6 +459,40 @@ export const LINEAGE_PACE = {
     spiritRowGap: 4,
     buttonH: 48,
 } as const;
+
+/** 橫屏資料頁（內容區約 909×447）：字與列高照手機橫拿 1 單位約 0.42 css 算：字 34 約 14 css、鈕高 105 剛好 44 css */
+export const WIDE_INFO = { gap: 44, label: 34, value: 38, small: 34, headH: 40, buttonH: 105, geneStep: 46, aptStep: 50, preferH: 54 } as const;
+
+/** 橫屏血統頁：左四列事實、右五基因與英靈卡槽，最下面一排英靈卡鈕 */
+export function wideLineageRects(body: PickerRect, facts: number, genes: number): { facts: PickerRect[]; genesHead: PickerRect; genes: PickerRect[]; spirit: PickerRect; buttons: PickerRect } {
+    const W = WIDE_INFO;
+    const col = (body.w - W.gap) / 2;
+    const right = body.x + col + W.gap;
+    const buttons = { x: body.x, y: body.y + body.h - W.buttonH, w: body.w, h: W.buttonH };
+    const room = buttons.y - 10 - body.y;
+    const each = room / facts;
+    const step = Math.min(W.geneStep, (room - W.headH - 46) / genes);
+    return {
+        facts: Array.from({ length: facts }, (_, i) => ({ x: body.x, y: body.y + i * each, w: col, h: each - 6 })),
+        genesHead: { x: right, y: body.y, w: col, h: W.headH },
+        genes: Array.from({ length: genes }, (_, i) => ({ x: right, y: body.y + W.headH + i * step, w: col, h: step - 2 })),
+        spirit: { x: right, y: body.y + room - 46, w: col, h: 46 },
+        buttons,
+    };
+}
+
+/** 橫屏選英靈卡：兩欄三列，底下一排翻頁、取消、確認 */
+export function widePickerRects(body: PickerRect, rows: number): { rows: PickerRect[]; foot: PickerRect[] } {
+    const h = WIDE_INFO.buttonH;
+    const col = (body.w - 10) / 2;
+    const footY = body.y + body.h - h;
+    const widths = [150, 200, 150, 190, body.w - 690 - 40];
+    let x = body.x;
+    return {
+        rows: Array.from({ length: rows }, (_, i) => ({ x: body.x + (i % 2) * (col + 10), y: body.y + Math.floor(i / 2) * (h + 8), w: col, h })),
+        foot: widths.map((w) => { const r = { x, y: footY, w, h }; x += w + 10; return r; }),
+    };
+}
 
 /** 英靈卡槽畫面上顯示的鈕（順序即排列順序）。「詳情」先不顯示：舊血統頁沒有目的地。 */
 export const SPIRIT_VISIBLE_ACTIONS: readonly string[] = ['insert', 'replace', 'unequip', 'setMain'];

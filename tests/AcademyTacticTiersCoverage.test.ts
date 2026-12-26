@@ -12,12 +12,14 @@ export function createAcademyTacticTiersCoverageSuite(): TestSuite {
 
     const tiers: Record<string, string> = tierJson.tiers;
     const secretTacticIds: string[] = tierJson.secretTacticIds;
+    const retiredTacticIds: string[] = tierJson.retiredTacticIds;
     const libraryIds: string[] = (libraryJson.data as Array<{ id: string }>).map((entry) => entry.id);
     const tierKeys: string[] = Object.keys(tiers);
     const validTiers = ['small', 'medium', 'large'];
 
-    suite.test('覆蓋：總庫每個戰法都在 tiers 或 secretTacticIds 其中之一', () => {
-        const missing = libraryIds.filter((id) => !(id in tiers) && !secretTacticIds.includes(id));
+    suite.test('覆蓋：總庫每個戰法都在 tiers、secretTacticIds 或 retiredTacticIds 其中之一', () => {
+        const missing = libraryIds.filter((id) => !(id in tiers) && !secretTacticIds.includes(id) && !retiredTacticIds.includes(id));
+        assert.equals('', retiredTacticIds.filter((id) => id in tiers || !libraryIds.includes(id)).join(','), '下架的戰法不可仍在 tiers，且要存在於總庫');
         assert.equals('', missing.join(','), `未歸屬的戰法 id：${missing.join(',')}`);
     });
 

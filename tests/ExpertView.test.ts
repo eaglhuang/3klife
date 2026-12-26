@@ -27,7 +27,7 @@ export function createExpertViewSuite(): TestSuite {
         assert.equals(3, displayMilestoneStage(3, false));
     });
 
-    suite.test('Session：開關不改實際階段，存讀檔保留', async () => {
+    suite.test('Session：開關不改實際階段；重新讀檔一律當作關閉', async () => {
         const adapter = new MemoryStorageAdapter();
         const makeSession = (): GameSession => {
             const session = new GameSession();
@@ -43,8 +43,10 @@ export function createExpertViewSuite(): TestSuite {
 
         const restored = makeSession();
         assert.isTrue(await restored.load());
-        assert.isTrue(restored.expertView);
+        assert.isFalse(restored.expertView, '專家鈕拿掉後，存檔裡開過的人讀到就當作關閉');
+        assert.equals(1, restored.displayStage);
         assert.equals(1, restored.milestoneStage);
+        assert.equals(undefined, restored.createSnapshot().expertView);
 
         await session.setExpertView(false);
         assert.equals(1, session.displayStage);

@@ -16,6 +16,8 @@ import { BOX_CLAIMABLE_TYPES, outingBoxBundleId, outingBoxGrantKey, parseMystery
 import type { BoxKind } from '../assets/scripts/core/outing/MysteryBox';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { OutingCardPool } from '../assets/scripts/core/outing/OutingCardPool';
+import { OutingFlow } from '../assets/scripts/ui/outing/OutingFlow';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
 
 const dataDir = path.join(__dirname, '..', 'assets', 'resources', 'data');
@@ -55,8 +57,46 @@ async function rig(): Promise<{ session: GameSession; wallet: FakeWallet }> {
     return { session, wallet };
 }
 
+interface Btn { label: string; corner?: boolean; onClick: () => void }
+
+/** 不畫面板、只記內容的出巡流程；claimed 用主存檔的發放紀錄查 */
+function boardRig(session: GameSession): { flow: OutingFlow; shown: { body: string; buttons: Btn[] }; runIds: string[] } {
+    const roster = [{ id: 'g1', name: '甲', str: 60, lea: 60, int: 60, cha: 60, pol: 60 }];
+    const flow = new OutingFlow({} as never, roster, 'lobby', 'season3', () => undefined, undefined, async () => 1);
+    const shown = { body: '', buttons: [] as Btn[] };
+    const runIds: string[] = [];
+    const raw = flow as unknown as Record<string, unknown>;
+    raw._panel = { show: (_t: string, body: string, buttons: Btn[]) => { shown.body = body; shown.buttons = buttons; }, hide: () => undefined };
+    raw._syncAmbient = () => undefined;
+    raw._showCard = (s: { runId: string }) => { runIds.push(s.runId); };
+    raw._pool = OutingCardPool.fromJson(JSON.parse(fs.readFileSync(path.join(dataDir, 'outing-cards.json'), 'utf8')) as never);
+    raw._box = restrictBoxTable(boxTable);
+    flow.setBoxClaimed((seed) => session.hasOutingBoxGrant(seed));
+    return { flow, shown, runIds };
+}
+const board = (flow: OutingFlow): void => (flow as unknown as { _showBoard(): void })._showBoard();
+
 export function createOutingBoxClaimSuite(): TestSuite {
     const suite = new TestSuite('OutingBoxClaim (出巡盲盒入帳)');
+
+    suite.test('本季已領過盲盒的任務：任務板與出發畫面都標示；沒領過的不標', async () => {
+        const { session } = await rig();
+        const { flow, shown, runIds } = boardRig(session);
+        board(flow);
+        const tasks = shown.buttons.filter((b) => !b.corner);
+        assert.isFalse(tasks.some((b) => b.label.indexOf('盲盒已領') >= 0));
+        tasks[0].onClick();
+        assert.isFalse(shown.body.indexOf('盲盒已經領過') >= 0, shown.body);
+        shown.buttons[0].onClick(); // 派第一位出發，拿這趟真正的種子
+        const entry = Object.values(restrictBoxTable(boxTable).kinds)[0].entries[0];
+        assert.isTrue(await session.claimOutingBox(entry.type, entry.amount, runIds[0], 'child-a') !== null);
+        board(flow);
+        const after = shown.buttons.filter((b) => !b.corner);
+        assert.isTrue(after[0].label.indexOf('盲盒已領') >= 0, after[0].label);
+        assert.isFalse(after.slice(1).some((b) => b.label.indexOf('盲盒已領') >= 0));
+        after[0].onClick();
+        assert.isTrue(shown.body.indexOf('盲盒已經領過') >= 0, shown.body);
+    });
 
     suite.test('盒表裁減後只剩接得到帳的種類；每個獎項都有 reward-config 套件且種類與數量一致', () => {
         const restricted = restrictBoxTable(boxTable);
@@ -79,12 +119,20 @@ export function createOutingBoxClaimSuite(): TestSuite {
         }
     });
 
+    suite.test('同季重跑同一趟（同種子）：沒有入帳就不能回報領到東西', async () => {
+        const { session, wallet } = await rig();
+        assert.equals(120, await session.claimOutingBox('gold', 120, 'm1#season3'));
+        const again = await session.claimOutingBox('gold', 120, 'm1#season3');
+        assert.equals(-1, again, '回「本季已領過」，不是又領到 120');
+        assert.equals(120, wallet.balance('gold'));
+    });
+
     suite.test('開盒黃金：入帳量＝顯示量；同種子連點只入帳一次；換種子再入帳', async () => {
         const { session, wallet } = await rig();
         assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
         assert.equals(120, wallet.balance('gold'));
-        assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
-        assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-1save'));
+        assert.equals(-1, await session.claimOutingBox('gold', 120, 'season1-1save'));
+        assert.equals(-1, await session.claimOutingBox('gold', 120, 'season1-1save'));
         assert.equals(120, wallet.balance('gold'), '連點不重複入帳');
         assert.equals(120, await session.claimOutingBox('gold', 120, 'season1-2save'));
         assert.equals(240, wallet.balance('gold'));
@@ -105,7 +153,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         const before = session.fame;
         assert.equals(6, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
         assert.equals(before + 6, session.fame);
-        assert.equals(6, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('fame', 6, 'f1', 'child-a'));
         assert.equals(before + 6, session.fame, '連點不重複');
         session.creditFame(1e9);
         assert.equals(0, session.creditFame(5), '滿額再加回 0');
@@ -119,7 +167,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         session.creditCityTroops(-1e9);
         assert.equals(0, troops());
         assert.equals(150, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
-        assert.equals(150, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('troops', 150, 't1', 'child-a'));
         assert.equals(150, troops(), '連點不重複');
         session.creditCityTroops(cap - 100 - troops());
         assert.equals(100, await session.claimOutingBox('troops', 250, 't2', 'child-a'), '只剩 100 空位：入帳 100，顯示 100');
@@ -142,7 +190,7 @@ export function createOutingBoxClaimSuite(): TestSuite {
         assert.equals(10, ep());
         assert.equals(3, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
         assert.equals(13, ep());
-        assert.equals(3, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
+        assert.equals(-1, await session.claimOutingBox('generalExp', 150, 'g1', 'child-a'));
         assert.equals(13, ep(), '連點不重複');
         session.creditGeneralEp('child-a', 1000);
         assert.equals(100, ep());

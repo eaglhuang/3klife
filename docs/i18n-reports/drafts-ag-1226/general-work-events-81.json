@@ -1,0 +1,1229 @@
+{
+ "note": "草稿，未併主檔。來源 origin/planning/antigravity @ 40903e8502；等各組接進遊戲、定鍵名後再併。",
+ "drafts": {
+  "wk_hrb_1": {
+   "title": {
+    "zhTW": "一抓就準",
+    "zh-CN": "一抓一个准",
+    "en": "Nailed It First Grab",
+    "ja": "一発でぴたり"
+   },
+   "summary": {
+    "zhTW": "連稱五帖藥分毫不差，掌櫃瞄了一眼秤星，直接點頭誇好。",
+    "zh-CN": "连称五帖药分毫不差，掌柜瞄了一眼秤星，直接点头夸好。",
+    "en": "Weighed out five prescriptions without a grain's error. One glance at the scale and the boss nodded: \"Nice.\"",
+    "ja": "薬を五服続けて寸分違わず量った。店主は秤の目盛りをちらり、即座にうなずいた。"
+   }
+  },
+  "wk_hrb_2": {
+   "title": {
+    "zhTW": "甘草多放一片",
+    "zh-CN": "甘草多放一片",
+    "en": "Extra Slice of Licorice",
+    "ja": "甘草を一枚おまけ"
+   },
+   "summary": {
+    "zhTW": "怕客人嫌苦多塞半片甘草，沒人發現，安穩包完今日藥單。",
+    "zh-CN": "怕客人嫌苦多塞半片甘草，没人发现，安稳包完今日药单。",
+    "en": "Slipped in an extra half slice of licorice to cut the bitterness. No one noticed, and every order got wrapped.",
+    "ja": "苦いと言われぬよう甘草を半枚おまけ。誰にも気づかれず、今日の分を無事包み終えた。"
+   }
+  },
+  "wk_hrb_3": {
+   "title": {
+    "zhTW": "打噴嚏吹飛",
+    "zh-CN": "打喷嚏吹飞",
+    "en": "Gone With the Sneeze",
+    "ja": "くしゃみで飛散"
+   },
+   "summary": {
+    "zhTW": "剛稱好的藥粉一陣噴嚏全散，只好默默蹲在櫃台邊重掃。",
+    "zh-CN": "刚称好的药粉一阵喷嚏全散，只好默默蹲在柜台边重扫。",
+    "en": "One sneeze and the freshly weighed powder was everywhere. Crouched by the counter and swept in silence.",
+    "ja": "量ったばかりの薬粉が、くしゃみ一発で全滅。帳場の脇にしゃがんで黙々と掃き直した。"
+   }
+  },
+  "wk_cli_1": {
+   "title": {
+    "zhTW": "一針見效",
+    "zh-CN": "一针见效",
+    "en": "One Needle, All Better",
+    "ja": "鍼一本で即効"
+   },
+   "summary": {
+    "zhTW": "病人進門皺著眉，出來竟笑著道謝，旁邊學徒看得滿眼佩服。",
+    "zh-CN": "病人进门皱着眉，出来竟笑着道谢，旁边学徒看得满眼佩服。",
+    "en": "The patient came in scowling and left smiling and saying thanks. The apprentice looked on in pure awe.",
+    "ja": "しかめ面で来た病人が、笑顔で礼を言って帰った。そばの見習いは尊敬の眼差し。"
+   }
+  },
+  "wk_cli_2": {
+   "title": {
+    "zhTW": "多喝溫水",
+    "zh-CN": "多喝温水",
+    "en": "Drink Warm Water",
+    "ja": "白湯を飲みなさい"
+   },
+   "summary": {
+    "zhTW": "看了半天都是熬夜累出來的，寫完囑咐順手也勸自己早睡。",
+    "zh-CN": "看了半天都是熬夜累出来的，写完嘱咐顺手也劝自己早睡。",
+    "en": "Every case came down to late nights. After writing \"get some sleep\" all day, I prescribed myself the same.",
+    "ja": "診れば診るほど原因は夜ふかし。養生の心得を書くついでに、自分にも早寝を勧めた。"
+   }
+  },
+  "wk_cli_3": {
+   "title": {
+    "zhTW": "看錯舌苔色",
+    "zh-CN": "看错舌苔色",
+    "en": "Purple Tongue Panic",
+    "ja": "舌の色を見誤る"
+   },
+   "summary": {
+    "zhTW": "差點把吃桑椹染紫的舌頭當急症，問清楚後自己先臉紅。",
+    "zh-CN": "差点把吃桑椹染紫的舌头当急症，问清楚后自己先脸红。",
+    "en": "Nearly declared an emergency over a purple tongue. Turns out it was mulberries. My face turned red.",
+    "ja": "桑の実で紫になった舌を、危うく急病扱いするところ。事情を聞いてこちらが赤面した。"
+   }
+  },
+  "wk_tav_1": {
+   "title": {
+    "zhTW": "連上六桌不灑",
+    "zh-CN": "连上六桌不洒",
+    "en": "Six Tables, Zero Spills",
+    "ja": "六卓運んで無傷"
+   },
+   "summary": {
+    "zhTW": "晚市人擠人卻身手俐落，客人連連拍桌叫好，打賞也拿穩了。",
+    "zh-CN": "晚市人挤人却身手俐落，客人连连拍桌叫好，打赏也拿稳了。",
+    "en": "Wove through the dinner crush without spilling a drop. Diners slapped the tables and cheered, and tipped too.",
+    "ja": "夕方の大混雑を身軽にさばき、客は卓を叩いて大喝采。心づけもしっかりいただいた。"
+   }
+  },
+  "wk_tav_2": {
+   "title": {
+    "zhTW": "擦桌順便聽卦",
+    "zh-CN": "擦桌顺便听卦",
+    "en": "Wiping and Eavesdropping",
+    "ja": "拭きつつ聞き耳"
+   },
+   "summary": {
+    "zhTW": "抹布來回擦同一張桌面，其實耳朵全在聽隔壁桌的八卦。",
+    "zh-CN": "抹布来回擦同一张桌面，其实耳朵全在听隔壁桌的八卦。",
+    "en": "Wiped the same table over and over. My ears, meanwhile, were fully employed by the gossip next door.",
+    "ja": "同じ卓を何度も布巾でなで回す。耳は隣の卓の噂話に全力出勤中。"
+   }
+  },
+  "wk_tav_3": {
+   "title": {
+    "zhTW": "收攤前來十桌",
+    "zh-CN": "收摊前来十桌",
+    "en": "Ten Tables at Closing",
+    "ja": "閉店間際に十卓"
+   },
+   "summary": {
+    "zhTW": "剛想把板凳搬上桌歇息，門口忽然湧進一整隊口渴的商客。",
+    "zh-CN": "刚想把板凳搬上桌歇息，门口忽然涌进一整队口渴的商客。",
+    "en": "Just as I started stacking the stools, an entire caravan of very thirsty merchants poured through the door.",
+    "ja": "腰掛けを卓に上げて一息…と思った瞬間、喉カラカラの商人一行がどっと入ってきた。"
+   }
+  },
+  "wk_tea2_1": {
+   "title": {
+    "zhTW": "茶香滿堂",
+    "zh-CN": "茶香满堂",
+    "en": "The Whole House Swoons",
+    "ja": "満堂に茶の香り"
+   },
+   "summary": {
+    "zhTW": "水溫火候拿捏得剛剛好，老茶客啜了一口，直接包了整壺。",
+    "zh-CN": "水温火候拿捏得刚刚好，老茶客啜了一口，直接包了整壶。",
+    "en": "Water and heat were spot on. An old regular took one sip and claimed the whole pot for himself.",
+    "ja": "湯加減も火加減も完璧。常連の茶通がひと口すすり、急須ごと買い切った。"
+   }
+  },
+  "wk_tea2_2": {
+   "title": {
+    "zhTW": "續水跑到腿軟",
+    "zh-CN": "续水跑到腿软",
+    "en": "Refills Till I Drop",
+    "ja": "お湯足しで足が棒"
+   },
+   "summary": {
+    "zhTW": "茶葉沒怎麼添，倒是提著大水壺繞堂走了十幾圈。",
+    "zh-CN": "茶叶没怎么添，倒是提着大水壶绕堂走了十几圈。",
+    "en": "Hardly added any tea leaves, but did a dozen-odd laps of the room lugging a giant kettle.",
+    "ja": "茶葉はほとんど足さず、大やかんを提げて店内を十何周もした。"
+   }
+  },
+  "wk_tea2_3": {
+   "title": {
+    "zhTW": "蓋子沒扣緊",
+    "zh-CN": "盖子没扣紧",
+    "en": "Lid Not On Tight",
+    "ja": "ふたが甘かった"
+   },
+   "summary": {
+    "zhTW": "倒茶太帥氣手腕一甩，壺蓋滑進客人碗裡，濺起一圈水花。",
+    "zh-CN": "倒茶太帅气手腕一甩，壶盖滑进客人碗里，溅起一圈水花。",
+    "en": "Poured with a dashing flick of the wrist. The lid dove into a guest's bowl with a splendid splash.",
+    "ja": "格好つけて手首を返して注いだら、ふたが客の碗に飛び込み、見事な水しぶき。"
+   }
+  },
+  "wk_gro_1": {
+   "title": {
+    "zhTW": "清掉陳年貨",
+    "zh-CN": "清掉陈年货",
+    "en": "Old Stock, Gone!",
+    "ja": "古い在庫を一掃"
+   },
+   "summary": {
+    "zhTW": "順口幫客人湊出一套家用小物，連角落積灰的木梳都賣掉了。",
+    "zh-CN": "顺口帮客人凑出一套家用小物，连角落积灰的木梳都卖掉了。",
+    "en": "Talked a customer into a whole household set. Even the dusty comb in the corner found a home.",
+    "ja": "ついでに日用品一式を見立てたら、隅でほこりをかぶっていた木櫛まで売れた。"
+   }
+  },
+  "wk_gro_2": {
+   "title": {
+    "zhTW": "對帳差一文",
+    "zh-CN": "对账差一文",
+    "en": "One Coin Short",
+    "ja": "一文合わない"
+   },
+   "summary": {
+    "zhTW": "撥算盤撥了兩遍都少一文錢，最後發現原來滾在桌縫裡。",
+    "zh-CN": "拨算盘拨了两遍都少一文钱，最后发现原来滚在桌缝里。",
+    "en": "Ran the abacus twice and came up one coin short both times. It was hiding in a crack in the table.",
+    "ja": "そろばんを二度はじいても一文足りない。結局、机のすき間に転がっていた。"
+   }
+  },
+  "wk_gro_3": {
+   "title": {
+    "zhTW": "被殺價到懷疑",
+    "zh-CN": "被杀价到怀疑",
+    "en": "Haggled Into the Ground",
+    "ja": "値切られて放心"
+   },
+   "summary": {
+    "zhTW": "客人從進門喊價喊到天黑，嘴皮磨破還倒貼了一把細麻繩。",
+    "zh-CN": "客人从进门喊价喊到天黑，嘴皮磨破还倒贴了一把细麻绳。",
+    "en": "The customer haggled from arrival till dark. I talked myself hoarse and ended up throwing in free twine.",
+    "ja": "客は来店から日暮れまで値切り続け、口がすり減った末に細い麻縄までおまけした。"
+   }
+  },
+  "wk_fer_1": {
+   "title": {
+    "zhTW": "平穩靠岸",
+    "zh-CN": "平稳靠岸",
+    "en": "Smooth Landing",
+    "ja": "ぴたりと着岸"
+   },
+   "summary": {
+    "zhTW": "逆風過江卻把船撐得像走平地，船上婦人連連稱讚穩當。",
+    "zh-CN": "逆风过江却把船撑得像走平地，船上妇人连连称赞稳当。",
+    "en": "Crossed against the wind as smoothly as walking on land. A woman aboard couldn't stop praising the ride.",
+    "ja": "向かい風の川でも舟は平地を行くよう。乗り合わせた婦人が、揺れないとしきりに褒めた。"
+   }
+  },
+  "wk_fer_2": {
+   "title": {
+    "zhTW": "等最後一位客",
+    "zh-CN": "等最后一位客",
+    "en": "One Last Passenger",
+    "ja": "最後の客を待つ"
+   },
+   "summary": {
+    "zhTW": "剛解開纜繩準備離岸，遠處就傳來奔跑喊等等的聲音。",
+    "zh-CN": "刚解开缆绳准备离岸，远处就传来奔跑喊等等的声音。",
+    "en": "Had just untied the rope to push off when a distant \"Waaait!\" came sprinting my way.",
+    "ja": "綱を解いて岸を離れようとした途端、遠くから「待ってー！」と駆けてくる声。"
+   }
+  },
+  "wk_fer_3": {
+   "title": {
+    "zhTW": "篙卡河底泥",
+    "zh-CN": "篙卡河底泥",
+    "en": "Pole Stuck in the Mud",
+    "ja": "竿が泥にはまる"
+   },
+   "summary": {
+    "zhTW": "使勁一撐結果竹篙黏在泥裡，差點人先飛出去，船還留原地。",
+    "zh-CN": "使劲一撑结果竹篙黏在泥里，差点人先飞出去，船还留原地。",
+    "en": "Pushed off hard and the pole stayed in the mud. I nearly took flight; the boat never budged.",
+    "ja": "力いっぱい突いたら竿が泥から抜けず、舟は動かぬまま自分だけ飛びかけた。"
+   }
+  },
+  "wk_cpy_1": {
+   "title": {
+    "zhTW": "字跡像雕版",
+    "zh-CN": "字迹像雕版",
+    "en": "Print-Perfect Script",
+    "ja": "版木のような筆跡"
+   },
+   "summary": {
+    "zhTW": "整整十頁抄得工整如印刷，掌櫃看了直點頭，還多給一份紙墨。",
+    "zh-CN": "整整十页抄得工整如印刷，掌柜看了直点头，还多给一份纸墨。",
+    "en": "Copied ten pages as neat as woodblock print. The boss kept nodding and tossed in extra paper and ink.",
+    "ja": "十枚まるごと版木刷りのように整った字。店主は何度もうなずき、紙と墨をおまけしてくれた。"
+   }
+  },
+  "wk_cpy_2": {
+   "title": {
+    "zhTW": "吹墨吹到頭暈",
+    "zh-CN": "吹墨吹到头晕",
+    "en": "Dizzy From Drying Ink",
+    "ja": "墨を吹いてくらくら"
+   },
+   "summary": {
+    "zhTW": "趕在下班前把最後一行寫完，對著紙面猛吹半天總算乾了。",
+    "zh-CN": "赶在下班前把最后一行写完，对着纸面猛吹半天总算干了。",
+    "en": "Squeezed in the last line before quitting time, then huffed and puffed at the page till it finally dried.",
+    "ja": "終業直前に最後の行を書き上げ、紙をひたすらフーフー吹いてようやく乾いた。"
+   }
+  },
+  "wk_cpy_3": {
+   "title": {
+    "zhTW": "漏抄一整行",
+    "zh-CN": "漏抄一整行",
+    "en": "Skipped a Whole Line",
+    "ja": "一行丸ごと抜け"
+   },
+   "summary": {
+    "zhTW": "滿心歡喜收筆準備交差，一對原稿才發現中間跳了整整一行。",
+    "zh-CN": "满心欢喜收笔准备交差，一对原稿才发现中间跳了整整一行。",
+    "en": "Set down the brush in triumph, checked against the original, and found an entire line missing in the middle.",
+    "ja": "晴れ晴れと筆を置き、原本と突き合わせたら、途中の一行がごっそり抜けていた。"
+   }
+  },
+  "wk_yme_1": {
+   "title": {
+    "zhTW": "卷宗一秒找到",
+    "zh-CN": "卷宗一秒找到",
+    "en": "File Found in a Flash",
+    "ja": "書類を秒で発見"
+   },
+   "summary": {
+    "zhTW": "上頭臨時要三年前的舊檔，居然一眼抽中，全堂頓時安靜。",
+    "zh-CN": "上头临时要三年前的旧档，居然一眼抽中，全堂顿时安静。",
+    "en": "The boss suddenly wanted a three-year-old file. I pulled it out first try, and the whole office fell silent.",
+    "ja": "急に三年前の記録を求められ、まさかの一発で引き当てた。役所中が静まり返った。"
+   }
+  },
+  "wk_yme_2": {
+   "title": {
+    "zhTW": "蓋章蓋到手軟",
+    "zh-CN": "盖章盖到手软",
+    "en": "Stamping Till It Droops",
+    "ja": "判の押しすぎ"
+   },
+   "summary": {
+    "zhTW": "公文一疊疊遞過來，只顧著抬手落印，腦袋早已進入放空模式。",
+    "zh-CN": "公文一叠叠递过来，只顾着抬手落印，脑袋早已进入放空模式。",
+    "en": "Stack after stack of documents. Lift, stamp, lift, stamp. My brain clocked out long before my hand did.",
+    "ja": "書類の山が次々届き、ひたすら判をぽん。頭はとっくに空っぽ。"
+   }
+  },
+  "wk_yme_3": {
+   "title": {
+    "zhTW": "臨下班派急件",
+    "zh-CN": "临下班派急件",
+    "en": "Urgent, at Quitting Time",
+    "ja": "帰り際に急ぎの件"
+   },
+   "summary": {
+    "zhTW": "硯台都洗乾淨準備回家了，上頭突然抱來一摞說今日要看完。",
+    "zh-CN": "砚台都洗干净准备回家了，上头突然抱来一摞说今日要看完。",
+    "en": "Inkstone washed, ready to go home. Then the boss waddled in with an armful: \"These, today.\"",
+    "ja": "硯も洗って帰る気満々のところへ、上役が書類の束を抱えて「今日中に」。"
+   }
+  },
+  "wk_mil_1": {
+   "title": {
+    "zhTW": "操練整齊劃一",
+    "zh-CN": "操练整齐划一",
+    "en": "Drill in Perfect Step",
+    "ja": "一糸乱れぬ調練"
+   },
+   "summary": {
+    "zhTW": "原本散漫的新兵竟踢出齊刷刷的步子，校場外頭連聲叫好。",
+    "zh-CN": "原本散漫的新兵竟踢出齐刷刷的步子，校场外头连声叫好。",
+    "en": "The sloppy recruits somehow marched in perfect unison. Onlookers outside the drill ground cheered.",
+    "ja": "だらけていた新兵が、なんと足並みぴったり。練兵場の外から喝采が飛んだ。"
+   }
+  },
+  "wk_mil_2": {
+   "title": {
+    "zhTW": "喊到嗓子發啞",
+    "zh-CN": "喊到嗓子发哑",
+    "en": "Shouted Myself Hoarse",
+    "ja": "号令で声がれ"
+   },
+   "summary": {
+    "zhTW": "口令喊了一上午，新兵是學會了，自己的喉嚨也快下班了。",
+    "zh-CN": "口令喊了一上午，新兵是学会了，自己的喉咙也快下班了。",
+    "en": "Barked orders all morning. The recruits learned them; my throat handed in its resignation.",
+    "ja": "午前中ずっと号令をかけ、新兵は覚えたが、わが喉は早退寸前。"
+   }
+  },
+  "wk_mil_3": {
+   "title": {
+    "zhTW": "示範踩到石子",
+    "zh-CN": "示范踩到石子",
+    "en": "Pebble vs. Instructor",
+    "ja": "手本中に小石"
+   },
+   "summary": {
+    "zhTW": "想擺個威風起手式壓壓場子，腳下一滑差點原地演一場劈叉。",
+    "zh-CN": "想摆个威风起手式压压场子，脚下一滑差点原地演一场劈叉。",
+    "en": "Struck a mighty opening stance to awe the troops, slipped on a pebble and nearly did the splits.",
+    "ja": "威厳ある構えで場を締めようとしたら足が滑り、危うく股割りを披露するところ。"
+   }
+  },
+  "wk_esc_1": {
+   "title": {
+    "zhTW": "平安提前送到",
+    "zh-CN": "平安提前送到",
+    "en": "Safe and Early",
+    "ja": "無事に早着"
+   },
+   "summary": {
+    "zhTW": "避開泥路搶在大雨前抵達，東家爽快點貨，滿臉都是放心。",
+    "zh-CN": "避开泥路抢在大雨前抵达，东家爽快点货，满脸都是放心。",
+    "en": "Dodged the muddy roads and beat the downpour. The client checked the goods, beaming with relief.",
+    "ja": "ぬかるみを避け、大雨の前に到着。依頼主は手早く荷を検め、心底ほっとした顔。"
+   }
+  },
+  "wk_esc_2": {
+   "title": {
+    "zhTW": "一路吃風啃餅",
+    "zh-CN": "一路吃风啃饼",
+    "en": "Wind and Hardtack",
+    "ja": "風と堅焼き餅の旅"
+   },
+   "summary": {
+    "zhTW": "沒遇見半個毛賊算運氣好，倒是乾糧硬得差點跟石頭差不多。",
+    "zh-CN": "没遇见半个毛贼算运气好，倒是干粮硬得差点跟石头差不多。",
+    "en": "Lucky: not a single bandit. Unlucky: the rations were about as chewable as a rock.",
+    "ja": "こそ泥一人出ない幸運な道中。ただし携帯食は石と大差ない硬さだった。"
+   }
+  },
+  "wk_esc_3": {
+   "title": {
+    "zhTW": "馬車輪軸卡住",
+    "zh-CN": "马车轮轴卡住",
+    "en": "Stuck Cart Axle",
+    "ja": "荷車の車軸が故障"
+   },
+   "summary": {
+    "zhTW": "還沒走出城郊就斷了輪銷，一群人頂著太陽在路邊滿頭找木楔。",
+    "zh-CN": "还没走出城郊就断了轮销，一群人顶着太阳在路边满头找木楔。",
+    "en": "The linchpin snapped before we even left the suburbs. Cue a whole crew hunting for a wedge in the blazing sun.",
+    "ja": "城外れも抜けぬうちに車軸の留め釘が折れ、一同炎天下の道端で汗だくの楔探し。"
+   }
+  },
+  "wk_stb_1": {
+   "title": {
+    "zhTW": "烈馬乖乖低頭",
+    "zh-CN": "烈马乖乖低头",
+    "en": "Wild Horse Melts",
+    "ja": "暴れ馬が素直に"
+   },
+   "summary": {
+    "zhTW": "原本最愛甩尾的駿馬，被梳了幾下鬃毛後，竟安靜蹭了蹭肩。",
+    "zh-CN": "原本最爱甩尾的骏马，被梳了几下鬃毛后，竟安静蹭了蹭肩。",
+    "en": "The tail-swishing terror got a few strokes of the comb, then quietly nuzzled my shoulder.",
+    "ja": "いつも尾を振り回す駿馬が、たてがみを少し梳いたら、そっと肩にすり寄ってきた。"
+   }
+  },
+  "wk_stb_2": {
+   "title": {
+    "zhTW": "乾草鏟到忘我",
+    "zh-CN": "干草铲到忘我",
+    "en": "Lost in the Hay",
+    "ja": "干し草に無我夢中"
+   },
+   "summary": {
+    "zhTW": "馬匹吃得香甜，自己衣服上也沾滿草屑，活像一隻移動草垛。",
+    "zh-CN": "马匹吃得香甜，自己衣服上也沾满草屑，活像一只移动草垛。",
+    "en": "The horses ate happily. I came out so covered in straw that I looked like a walking haystack.",
+    "ja": "馬はおいしそうに食べ、こちらは服じゅう草まみれ。まるで歩く干し草の山。"
+   }
+  },
+  "wk_stb_3": {
+   "title": {
+    "zhTW": "被馬噴一臉沫",
+    "zh-CN": "被马喷一脸沫",
+    "en": "Horse-Snort Facial",
+    "ja": "馬の鼻息を直撃"
+   },
+   "summary": {
+    "zhTW": "剛想靠近誇牠今天毛色亮，牠一個響鼻直接回禮，滿臉清涼。",
+    "zh-CN": "刚想靠近夸它今天毛色亮，它一个响鼻直接回礼，满脸清凉。",
+    "en": "Leaned in to compliment his glossy coat. He returned the favor with a huge wet snort. So refreshing.",
+    "ja": "毛づやを褒めようと近づいたら、返礼は盛大な鼻息。顔じゅうひんやり。"
+   }
+  },
+  "wk_frm_1": {
+   "title": {
+    "zhTW": "收成超乎預期",
+    "zh-CN": "收成超乎预期",
+    "en": "Bumper Harvest",
+    "ja": "予想以上の大豊作"
+   },
+   "summary": {
+    "zhTW": "穀穗沉甸甸壓彎了腰，趕在變天前收完，連老農都笑開了花。",
+    "zh-CN": "谷穗沉甸甸压弯了腰，赶在变天前收完，连老农都笑开了花。",
+    "en": "The stalks bowed under fat ears of grain, all in before the weather turned. Even the old farmer grinned.",
+    "ja": "穂はずっしりと頭を垂れ、天気が崩れる前に刈り終えた。老農も満面の笑み。"
+   }
+  },
+  "wk_frm_2": {
+   "title": {
+    "zhTW": "除草腰有點酸",
+    "zh-CN": "除草腰有点酸",
+    "en": "Weeding Backache",
+    "ja": "草むしりで腰が…"
+   },
+   "summary": {
+    "zhTW": "蹲在田埂拔了半天雜草，站起來那一刻，眼前冒出幾顆小金星。",
+    "zh-CN": "蹲在田埂拔了半天杂草，站起来那一刻，眼前冒出几颗小金星。",
+    "en": "Squatted on the field ridge pulling weeds for ages, then stood up and saw a lovely little constellation.",
+    "ja": "あぜにしゃがんで延々と草むしり。立ち上がった瞬間、目の前にお星さまがちらちら。"
+   }
+  },
+  "wk_frm_3": {
+   "title": {
+    "zhTW": "誤拔兩棵菜苗",
+    "zh-CN": "误拔两棵菜苗",
+    "en": "Two Seedlings Too Many",
+    "ja": "苗を二本抜いた"
+   },
+   "summary": {
+    "zhTW": "太認真清理雜草一時眼花，回頭才發現把最壯的嫩苗也薅了。",
+    "zh-CN": "太认真清理杂草一时眼花，回头才发现把最壮的嫩苗也薅了。",
+    "en": "Weeded so zealously my eyes glazed over. Looked back to find I'd yanked the sturdiest seedlings too.",
+    "ja": "草取りに熱中して目がかすみ、振り返れば一番元気な苗まで引っこ抜いていた。"
+   }
+  },
+  "wk_tai_1": {
+   "title": {
+    "zhTW": "針腳密得像水",
+    "zh-CN": "针脚密得像水",
+    "en": "Seamless Stitching",
+    "ja": "水も漏らさぬ針目"
+   },
+   "summary": {
+    "zhTW": "新縫的長衫一試就合身，客人原地轉了兩圈，滿意得不想脫下。",
+    "zh-CN": "新缝的长衫一试就合身，客人原地转了两圈，满意得不想脱下。",
+    "en": "The new robe fit on the first try. The customer twirled twice and didn't want to take it off.",
+    "ja": "仕立てたての長衣は一発でぴったり。客はくるくる二回転し、脱ぎたがらないほど大満足。"
+   }
+  },
+  "wk_tai_2": {
+   "title": {
+    "zhTW": "穿線穿了十回",
+    "zh-CN": "穿线穿了十回",
+    "en": "Ten Tries to Thread",
+    "ja": "糸通しに十回"
+   },
+   "summary": {
+    "zhTW": "手藝明明不差，偏偏那根細線跟針眼鬧脾氣，怎麼都不肯對準。",
+    "zh-CN": "手艺明明不差，偏偏那根细线跟针眼闹脾气，怎么都不肯对准。",
+    "en": "My skills are fine. It's just that this thread and that needle's eye are clearly not on speaking terms.",
+    "ja": "腕は確かなのに、細い糸と針の穴がけんか中らしく、どうしても通ってくれない。"
+   }
+  },
+  "wk_tai_3": {
+   "title": {
+    "zhTW": "兩邊袖子不等",
+    "zh-CN": "两边袖子不等",
+    "en": "Mismatched Sleeves",
+    "ja": "袖の長さが違う"
+   },
+   "summary": {
+    "zhTW": "趕著交件沒再量第二次，成品攤開才驚覺左袖活生生短了一截。",
+    "zh-CN": "赶着交件没再量第二次，成品摊开才惊觉左袖活生生短了一截。",
+    "en": "Rushed the order and skipped measuring twice. Spread it out: the left sleeve was a whole chunk short.",
+    "ja": "納期を急いで二度目の採寸を省いた。広げてみれば左袖だけがくっきり短い。"
+   }
+  },
+  "wk_crp_1": {
+   "title": {
+    "zhTW": "榫卯嚴絲合縫",
+    "zh-CN": "榫卯严丝合缝",
+    "en": "Flawless Joinery",
+    "ja": "ほぞがぴたり"
+   },
+   "summary": {
+    "zhTW": "不用一顆釘子就扣得牢牢的，輕拍一下木面，聲音清脆又紮實。",
+    "zh-CN": "不用一颗钉子就扣得牢牢的，轻拍一下木面，声音清脆又扎实。",
+    "en": "Locked tight without a single nail. One pat on the wood rang out crisp and solid.",
+    "ja": "釘一本使わずがっちり組み上がった。表面を軽く叩けば、澄んで締まった音。"
+   }
+  },
+  "wk_crp_2": {
+   "title": {
+    "zhTW": "刨花捲滿袖口",
+    "zh-CN": "刨花卷满袖口",
+    "en": "Sleeves Full of Shavings",
+    "ja": "袖口にかんなくず"
+   },
+   "summary": {
+    "zhTW": "板子磨平了，桌面也乾淨了，只有衣領裡偷偷藏著幾捲木屑。",
+    "zh-CN": "板子磨平了，桌面也干净了，只有衣领里偷偷藏着几卷木屑。",
+    "en": "Boards smoothed, bench cleared. Only a few wood curls remain, hiding out in my collar.",
+    "ja": "板は滑らかに、作業台もきれいに。襟の中にこっそり木くずが数巻き潜んでいるだけ。"
+   }
+  },
+  "wk_crp_3": {
+   "title": {
+    "zhTW": "凳子少一截平",
+    "zh-CN": "凳子少一截平",
+    "en": "Wobbly Stool",
+    "ja": "ガタつく腰掛け"
+   },
+   "summary": {
+    "zhTW": "興沖沖放上地一坐，整張凳子左右搖晃，只好當成搖搖椅重修。",
+    "zh-CN": "兴冲冲放上地一坐，整张凳子左右摇晃，只好当成摇摇椅重修。",
+    "en": "Proudly set it down and sat. It rocked side to side. Back to the bench with my accidental rocking chair.",
+    "ja": "意気揚々と床に置いて座れば右に左にぐらぐら。揺り椅子もどきとして作り直し。"
+   }
+  },
+  "wk_opr_1": {
+   "title": {
+    "zhTW": "台下滿堂喝采",
+    "zh-CN": "台下满堂喝彩",
+    "en": "The Crowd Goes Wild",
+    "ja": "客席は大喝采"
+   },
+   "summary": {
+    "zhTW": "一個乾淨俐落的轉身壓住全場，掌聲久久不停，連班主都在笑。",
+    "zh-CN": "一个干净俐落的转身压住全场，掌声久久不停，连班主都在笑。",
+    "en": "One crisp spin held the whole house. The applause went on and on; even the troupe master smiled.",
+    "ja": "切れ味鋭いひと回りで場内を掌握。拍手は鳴りやまず、座長までにっこり。"
+   }
+  },
+  "wk_opr_2": {
+   "title": {
+    "zhTW": "候場偷啃點心",
+    "zh-CN": "候场偷啃点心",
+    "en": "Backstage Snacking",
+    "ja": "出番前のつまみ食い"
+   },
+   "summary": {
+    "zhTW": "還沒輪到上場先墊墊肚子，就怕鑼鼓一響，嘴角還沾著芝麻粒。",
+    "zh-CN": "还没轮到上场先垫垫肚子，就怕锣鼓一响，嘴角还沾着芝麻粒。",
+    "en": "Sneaked a bite before going on, praying the gongs wouldn't catch me with sesame seeds on my lips.",
+    "ja": "出番前に腹ごしらえ。口の端にごまを付けたまま銅鑼が鳴らないかとひやひや。"
+   }
+  },
+  "wk_opr_3": {
+   "title": {
+    "zhTW": "忘詞原地轉圈",
+    "zh-CN": "忘词原地转圈",
+    "en": "Forgot Lines, Did Laps",
+    "ja": "台詞が飛んで一周"
+   },
+   "summary": {
+    "zhTW": "眼神剛瞄見台下熟人就一愣，愣是繞著舞台多走了兩圈才接上。",
+    "zh-CN": "眼神刚瞄见台下熟人就一愣，愣是绕着舞台多走了两圈才接上。",
+    "en": "Spotted a familiar face in the crowd and blanked. Strolled two extra laps of the stage before recovering.",
+    "ja": "客席に知り合いを見つけて頭が真っ白。舞台を余分に二周して、ようやく台詞がつながった。"
+   }
+  },
+  "wk_sty_1": {
+   "title": {
+    "zhTW": "全館屏息等下",
+    "zh-CN": "全馆屏息等下",
+    "en": "Cliffhanger Mastery",
+    "ja": "固唾をのむ客席"
+   },
+   "summary": {
+    "zhTW": "醒木一拍卡在最精彩處，滿堂聽客瞪大眼睛，硬是不肯先起身。",
+    "zh-CN": "醒木一拍卡在最精彩处，满堂听客瞪大眼睛，硬是不肯先起身。",
+    "en": "Cracked the clapper at the juiciest moment. Wide-eyed, not one listener would be first to leave.",
+    "ja": "一番いい所で拍子木をパン！客は目を見開いたまま、誰も席を立とうとしない。"
+   }
+  },
+  "wk_sty_2": {
+   "title": {
+    "zhTW": "喝水拖延十息",
+    "zh-CN": "喝水拖延十息",
+    "en": "The Very Long Sip",
+    "ja": "お茶で時間稼ぎ"
+   },
+   "summary": {
+    "zhTW": "中間差點想不起來人名，趕緊端茶慢喝一口，裝作高深莫測。",
+    "zh-CN": "中间差点想不起来人名，赶紧端茶慢喝一口，装作高深莫测。",
+    "en": "Blanked on a name mid-tale, so I took a long, slow sip of tea and looked deeply mysterious.",
+    "ja": "途中で人名が出てこず、すかさず茶をゆっくりひと口。意味ありげな顔でごまかした。"
+   }
+  },
+  "wk_sty_3": {
+   "title": {
+    "zhTW": "提前劇透結局",
+    "zh-CN": "提前剧透结局",
+    "en": "Spoiled My Own Ending",
+    "ja": "うっかりネタばらし"
+   },
+   "summary": {
+    "zhTW": "說得太投入嘴一快，開頭就把壓軸轉折全漏光，台下瞬間鴉雀。",
+    "zh-CN": "说得太投入嘴一快，开头就把压轴转折全漏光，台下瞬间鸦雀无声。",
+    "en": "Got so carried away I blurted the big twist in the opening. You could hear a pin drop.",
+    "ja": "熱が入って口が滑り、冒頭で大どんでん返しを全部ばらした。客席は一瞬で静まり返った。"
+   }
+  },
+  "wk_pwn_1": {
+   "title": {
+    "zhTW": "一眼識出真品",
+    "zh-CN": "一眼识出真品",
+    "en": "Spotted the Real Deal",
+    "ja": "本物を即見抜く"
+   },
+   "summary": {
+    "zhTW": "從一堆灰撲撲的舊物裡挑出好玉，掌櫃默默豎起拇指，服氣了。",
+    "zh-CN": "从一堆灰扑扑的旧物里挑出好玉，掌柜默默竖起拇指，服气了。",
+    "en": "Plucked fine jade from a heap of dusty junk. The boss silently raised a thumb, thoroughly impressed.",
+    "ja": "ほこりまみれのがらくたから良い玉を選び出した。店主は黙って親指を立て、脱帽。"
+   }
+  },
+  "wk_pwn_2": {
+   "title": {
+    "zhTW": "跟客人拉鋸戰",
+    "zh-CN": "跟客人拉锯战",
+    "en": "Haggling Tug-of-War",
+    "ja": "客と綱引き"
+   },
+   "summary": {
+    "zhTW": "他嫌壓價太狠，我嫌貨色太舊，來回客氣了半小時才總算成交。",
+    "zh-CN": "他嫌压价太狠，我嫌货色太旧，来回客气了半小时才总算成交。",
+    "en": "He said my offer was robbery; I said his item was ancient. Half an hour of politeness later, we had a deal.",
+    "ja": "向こうは買いたたきすぎと言い、こちらは品が古すぎと言う。丁寧な応酬を半時間、ようやく成立。"
+   }
+  },
+  "wk_pwn_3": {
+   "title": {
+    "zhTW": "看走眼收銅盆",
+    "zh-CN": "看走眼收铜盆",
+    "en": "Fooled by a Basin",
+    "ja": "銅だらいに騙され"
+   },
+   "summary": {
+    "zhTW": "興高采烈收下一隻包金舊盆，擦了半天掉色，才發現是塗黃泥。",
+    "zh-CN": "兴高采烈收下一只包金旧盆，擦了半天掉色，才发现是涂黄泥。",
+    "en": "Happily took in an old \"gilded\" basin. A good polish later, the gold wiped off: yellow mud.",
+    "ja": "金張りの古だらいを喜んで引き取り、磨けば色落ち。正体は黄色い泥塗りだった。"
+   }
+  },
+  "wk_grd_1": {
+   "title": {
+    "zhTW": "徹夜無懈可擊",
+    "zh-CN": "彻夜无懈可击",
+    "en": "Flawless Night Watch",
+    "ja": "鉄壁の夜番"
+   },
+   "summary": {
+    "zhTW": "巡檢官半夜突擊查崗，看見旗明燈亮站姿筆挺，滿意記了一功。",
+    "zh-CN": "巡检官半夜突击查岗，看见旗明灯亮站姿笔挺，满意记了一功。",
+    "en": "A midnight surprise inspection found flags trim, lamps lit and me ramrod straight. Merit recorded!",
+    "ja": "夜中の抜き打ち巡察。旗も灯りも整い、直立不動の姿に、巡察官は満足げに手柄を記した。"
+   }
+  },
+  "wk_grd_2": {
+   "title": {
+    "zhTW": "數星星熬天亮",
+    "zh-CN": "数星星熬天亮",
+    "en": "Counting Stars Till Dawn",
+    "ja": "星を数えて夜明け"
+   },
+   "summary": {
+    "zhTW": "城樓風大蚊子又多，幸好同事還算健談，硬是撐到換班鐘響。",
+    "zh-CN": "城楼风大蚊子又多，幸好同事还算健谈，硬是撑到换班钟响。",
+    "en": "Windy tower, swarms of mosquitoes. Luckily my comrade was a talker, and we lasted till the shift bell.",
+    "ja": "城楼は風が強く蚊も多い。幸い相棒が話し好きで、交代の鐘までどうにか持ちこたえた。"
+   }
+  },
+  "wk_grd_3": {
+   "title": {
+    "zhTW": "打盹盔歪半邊",
+    "zh-CN": "打盹盔歪半边",
+    "en": "Nap With a Tilted Helmet",
+    "ja": "居眠りで兜がずれ"
+   },
+   "summary": {
+    "zhTW": "倚著垛口眯了一小會兒，被換班隊友拍醒時，頭盔還歪遮左眼。",
+    "zh-CN": "倚着垛口眯了一小会儿，被换班队友拍醒时，头盔还歪遮左眼。",
+    "en": "Rested my eyes against the battlements for a tiny moment. My relief woke me, helmet over my left eye.",
+    "ja": "狭間にもたれてほんの少しうとうと。交代の仲間に叩き起こされた時、兜は左目を隠していた。"
+   }
+  },
+  "wk_crt_1": {
+   "title": {
+    "zhTW": "條理分明獲讚",
+    "zh-CN": "条理分明获赞",
+    "en": "Crystal-Clear Summary",
+    "ja": "明快な整理に称賛"
+   },
+   "summary": {
+    "zhTW": "一摞厚奏疏理出重點三行，主上掃了一眼，當場微笑准奏。",
+    "zh-CN": "一摞厚奏疏理出重点三行，主上扫了一眼，当场微笑准奏。",
+    "en": "Boiled a thick stack of memorials down to three lines. My lord glanced, smiled and approved on the spot.",
+    "ja": "分厚い上奏の束を要点三行に整理。主君は一目見て、にっこりその場で裁可した。"
+   }
+  },
+  "wk_crt_2": {
+   "title": {
+    "zhTW": "字體越來越歪",
+    "zh-CN": "字体越来越歪",
+    "en": "Handwriting Downhill",
+    "ja": "字がどんどん歪む"
+   },
+   "summary": {
+    "zhTW": "第一份寫得像碑帖，最後一份卻開始放飛，只求自己還認得。",
+    "zh-CN": "第一份写得像碑帖，最后一份却开始放飞，只求自己还认得。",
+    "en": "The first one looked like a calligraphy model. By the last, I just hoped I could still read it.",
+    "ja": "一通目は書の手本のよう。最後の一通は奔放すぎて、自分で読めれば御の字。"
+   }
+  },
+  "wk_crt_3": {
+   "title": {
+    "zhTW": "同句寫了兩遍",
+    "zh-CN": "同句写了两遍",
+    "en": "Said It Twice",
+    "ja": "同じ句を二度書き"
+   },
+   "summary": {
+    "zhTW": "會議太長差點睡著，批註寫完重看，居然把准字重複畫了一對。",
+    "zh-CN": "会议太长差点睡着，批注写完重看，居然把准字重复画了一对。",
+    "en": "Nearly dozed off in an endless session. Rereading my notes, I'd written \"Approved\" twice. Very approved.",
+    "ja": "朝議が長すぎて寝落ち寸前。朱批を読み返すと「可」の字が仲良く二つ並んでいた。"
+   }
+  },
+  "wk_qin_1": {
+   "title": {
+    "zhTW": "一曲流暢清越",
+    "zh-CN": "一曲流畅清越",
+    "en": "A Tune Clear as a Bell",
+    "ja": "澄んだ一曲"
+   },
+   "summary": {
+    "zhTW": "學子原本指法僵硬，照著點撥彈了一回，滿屋竟響起清亮琴音。",
+    "zh-CN": "学子原本指法僵硬，照着点拨弹了一回，满屋竟响起清亮琴音。",
+    "en": "My stiff-fingered pupil tried it my way once, and suddenly the room rang with clear, lovely notes.",
+    "ja": "指の硬かった弟子が助言どおりに弾くと、部屋いっぱいに澄んだ琴の音が響いた。"
+   }
+  },
+  "wk_qin_2": {
+   "title": {
+    "zhTW": "反覆叮嚀坐姿",
+    "zh-CN": "反复叮咛坐姿",
+    "en": "Posture, Posture",
+    "ja": "何度も姿勢を注意"
+   },
+   "summary": {
+    "zhTW": "一整堂課沒教新曲子，光顧著微笑提醒別把肩膀聳到耳朵邊。",
+    "zh-CN": "一整堂课没教新曲子，光顾着微笑提醒别把肩膀耸到耳朵边。",
+    "en": "No new pieces all lesson. Just me, smiling, reminding them that shoulders don't belong next to ears.",
+    "ja": "今日は新曲なし。肩を耳まで上げないで、と笑顔で言い続けて授業終了。"
+   }
+  },
+  "wk_qin_3": {
+   "title": {
+    "zhTW": "調音崩斷一弦",
+    "zh-CN": "调音崩断一弦",
+    "en": "Tuned Till It Snapped",
+    "ja": "調弦で弦が切れた"
+   },
+   "summary": {
+    "zhTW": "想趁開課前露一手利落調弦，結果用力過頭，啪的一聲彈臉上。",
+    "zh-CN": "想趁开课前露一手利落调弦，结果用力过头，啪的一声弹脸上。",
+    "en": "Tried to show off some slick pre-lesson tuning, cranked too hard and got a string to the face. Twang!",
+    "ja": "授業前に鮮やかな調弦を見せようと力みすぎ、バチン！と弦が顔を直撃。"
+   }
+  },
+  "wk_clt_1": {
+   "title": {
+    "zhTW": "配色大獲好評",
+    "zh-CN": "配色大获好评",
+    "en": "Colors to Rave About",
+    "ja": "配色が大好評"
+   },
+   "summary": {
+    "zhTW": "幫貴客搭出素雅又顯氣色的布料，回頭客連隔壁鄰居都帶上門。",
+    "zh-CN": "帮贵客搭出素雅又显气色的布料，回头客连隔壁邻居都带上门。",
+    "en": "Picked understated fabrics that made a valued client glow. She came back, neighbors in tow.",
+    "ja": "上品で顔映りのよい布を見立てたら、上客は再来店、お隣さんまで連れてきた。"
+   }
+  },
+  "wk_clt_2": {
+   "title": {
+    "zhTW": "折布折出強迫",
+    "zh-CN": "折布折出强迫",
+    "en": "Compulsive Folding",
+    "ja": "畳みだすと止まらぬ"
+   },
+   "summary": {
+    "zhTW": "原本只是理兩疊棉布，回過神時，整面貨架竟排成彩虹漸層。",
+    "zh-CN": "原本只是理两叠棉布，回过神时，整面货架竟排成彩虹渐层。",
+    "en": "Meant to tidy two piles of cotton. Came to my senses facing a whole wall sorted into a rainbow gradient.",
+    "ja": "木綿を二山片づけるだけのはずが、気づけば棚一面が虹色の濃淡順に。"
+   }
+  },
+  "wk_clt_3": {
+   "title": {
+    "zhTW": "算錯呎數賠笑",
+    "zh-CN": "算错尺数赔笑",
+    "en": "Measure Once, Grovel",
+    "ja": "寸法違いで平謝り"
+   },
+   "summary": {
+    "zhTW": "太自信沒復量就下剪刀，結果短了半尺，只好紅著臉賠禮換整匹。",
+    "zh-CN": "太自信没复量就下剪刀，结果短了半尺，只好红着脸赔礼换整匹。",
+    "en": "Too confident to remeasure, I cut half a foot short. Red-faced apologies and a whole new bolt followed.",
+    "ja": "自信満々で測り直さず裁ったら半尺不足。赤面して詫び、一反まるごと交換した。"
+   }
+  },
+  "wk_ast_1": {
+   "title": {
+    "zhTW": "天候說得超準",
+    "zh-CN": "天候说得超准",
+    "en": "Spot-On Forecast",
+    "ja": "天気予報が大当たり"
+   },
+   "summary": {
+    "zhTW": "隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。",
+    "zh-CN": "随口算出明日午后有阵雨，大家收好晾衣，果真没淋湿一件。",
+    "en": "Offhandedly foretold showers tomorrow afternoon. Everyone took in the wash, and not one piece got wet.",
+    "ja": "明日の午後はにわか雨と気軽に占った。皆が洗濯物を取り込み、一枚も濡れずに済んだ。"
+   }
+  },
+  "wk_ast_2": {
+   "title": {
+    "zhTW": "答案模稜兩可",
+    "zh-CN": "答案模棱两可",
+    "en": "Clear as Mud",
+    "ja": "どちらとも取れる"
+   },
+   "summary": {
+    "zhTW": "說好是謹慎吉、說壞是小心凶，客人聽完一臉若有所思離去。",
+    "zh-CN": "说好是谨慎吉、说坏是小心凶，客人听完一脸若有所思离去。",
+    "en": "\"Good fortune, with caution. Or bad luck, if careless.\" The client left looking very thoughtful.",
+    "ja": "良く言えば「慎めば吉」、悪く言えば「油断は凶」。客は考え込む顔で帰っていった。"
+   }
+  },
+  "wk_ast_3": {
+   "title": {
+    "zhTW": "滿天烏雲看不見",
+    "zh-CN": "满天乌云看不见",
+    "en": "Nothing but Clouds",
+    "ja": "曇って何も見えぬ"
+   },
+   "summary": {
+    "zhTW": "架好儀器等了一整晚想看星象，抬頭只有厚厚雲層默默回瞪。",
+    "zh-CN": "架好仪器等了一整晚想看星象，抬头只有厚厚云层默默回瞪。",
+    "en": "Set up the instruments and waited all night for the stars. A thick wall of cloud just stared back.",
+    "ja": "器具を据えて一晩中星を待った。見上げれば分厚い雲が無言でにらみ返すだけ。"
+   }
+  },
+  "wk_lib_1": {
+   "title": {
+    "zhTW": "翻出失傳舊本",
+    "zh-CN": "翻出失传旧本",
+    "en": "Lost Book Found",
+    "ja": "幻の古写本を発掘"
+   },
+   "summary": {
+    "zhTW": "分類排書時摸到暗格裡的手抄冊，連館長看了都驚喜得合不攏嘴。",
+    "zh-CN": "分类排书时摸到暗格里的手抄册，连馆长看了都惊喜得合不拢嘴。",
+    "en": "While shelving, I found a manuscript in a hidden compartment. The head librarian's jaw dropped with joy.",
+    "ja": "分類中、隠し棚で手書きの冊子を発見。館長も大喜びで開いた口がふさがらない。"
+   }
+  },
+  "wk_lib_2": {
+   "title": {
+    "zhTW": "整理順便看書",
+    "zh-CN": "整理顺便看书",
+    "en": "Shelving (and Reading)",
+    "ja": "片づけがてら読書"
+   },
+   "summary": {
+    "zhTW": "本來打算一下午清完兩排，結果翻到一本有趣遊記，只排完半排。",
+    "zh-CN": "本来打算一下午清完两排，结果翻到一本有趣游记，只排完半排。",
+    "en": "Planned to finish two rows this afternoon. Then I met a fun travelogue. Final score: half a row.",
+    "ja": "午後で二列片づけるはずが、面白い旅行記に出会い、戦果は半列。"
+   }
+  },
+  "wk_lib_3": {
+   "title": {
+    "zhTW": "整疊竹簡骨牌",
+    "zh-CN": "整叠竹简骨牌",
+    "en": "Bamboo-Slip Dominoes",
+    "ja": "竹簡ドミノ"
+   },
+   "summary": {
+    "zhTW": "抽出最底下一卷的瞬間，整排書架齊刷刷倒下，安靜裡震天響。",
+    "zh-CN": "抽出最底下一卷的瞬间，整排书架齐刷刷倒下，安静里震天响。",
+    "en": "Pulled out the bottom scroll and the whole row of shelves went down. Very loud, for a library.",
+    "ja": "一番下の一巻を抜いた途端、書架が一列そろって倒れ、静寂に大音響。"
+   }
+  },
+  "wk_hnt_1": {
+   "title": {
+    "zhTW": "一箭雙收滿載",
+    "zh-CN": "一箭双收满载",
+    "en": "Two Birds, One Arrow",
+    "ja": "一石二鳥の大猟"
+   },
+   "summary": {
+    "zhTW": "趁晨霧未散準確出手，帶回豐盛山貨，傍晚全營都在期待加菜。",
+    "zh-CN": "趁晨雾未散准确出手，带回丰盛山货，傍晚全营都在期待加菜。",
+    "en": "Struck true before the morning mist lifted and hauled home a feast. The whole camp is counting on seconds.",
+    "ja": "朝霧の残るうちに狙いどおり仕留め、山の幸をどっさり。夕方には皆がごちそうを待ちわびた。"
+   }
+  },
+  "wk_hnt_2": {
+   "title": {
+    "zhTW": "採回滿滿蘑菇",
+    "zh-CN": "采回满满蘑菇",
+    "en": "Mushroom Jackpot",
+    "ja": "きのこがどっさり"
+   },
+   "summary": {
+    "zhTW": "獵物沒遇上幾隻，倒是順路摘了一整籃鮮菇，也算沒空手而歸。",
+    "zh-CN": "猎物没遇上几只，倒是顺路摘了一整篮鲜菇，也算没空手而归。",
+    "en": "Game was scarce, but I picked a whole basket of fresh mushrooms on the way. Not empty-handed!",
+    "ja": "獲物はほとんど出ず、道すがら採ったきのこは籠いっぱい。手ぶらではないのでよし。"
+   }
+  },
+  "wk_hnt_3": {
+   "title": {
+    "zhTW": "踩斷枯枝嚇跑",
+    "zh-CN": "踩断枯枝吓跑",
+    "en": "Snap! And It's Gone",
+    "ja": "枝を踏んで逃げられ"
+   },
+   "summary": {
+    "zhTW": "屏息潛行了足足半里地，最後一步清脆咔嚓，山雞飛得連影都沒。",
+    "zh-CN": "屏息潜行了足足半里地，最后一步清脆咔嚓，山鸡飞得连影都没。",
+    "en": "Crept breathless for ages. Last step: CRACK. The pheasant left without so much as a shadow.",
+    "ja": "息を殺して延々と忍び寄り、最後の一歩でパキッ。山鳥は影も残さず飛び去った。"
+   }
+  },
+  "job_wk_smi_1": {
+   "name": {
+    "zhTW": "打鐵",
+    "zh-CN": "打铁",
+    "en": "Smithing",
+    "ja": "鍛冶"
+   }
+  },
+  "job_wk_hrb_1": {
+   "name": {
+    "zhTW": "藥鋪抓藥",
+    "zh-CN": "药铺抓药",
+    "en": "Filling Prescriptions",
+    "ja": "薬屋の調合"
+   }
+  },
+  "job_wk_cli_1": {
+   "name": {
+    "zhTW": "醫館坐診",
+    "zh-CN": "医馆坐诊",
+    "en": "Seeing Patients",
+    "ja": "診療所の当番"
+   }
+  },
+  "job_wk_tav_1": {
+   "name": {
+    "zhTW": "酒樓",
+    "zh-CN": "酒楼",
+    "en": "Tavern",
+    "ja": "酒楼"
+   }
+  },
+  "job_wk_tea2_1": {
+   "name": {
+    "zhTW": "茶館",
+    "zh-CN": "茶馆",
+    "en": "Teahouse",
+    "ja": "茶屋"
+   }
+  },
+  "job_wk_gro_1": {
+   "name": {
+    "zhTW": "雜貨鋪",
+    "zh-CN": "杂货铺",
+    "en": "General Store",
+    "ja": "よろず屋"
+   }
+  },
+  "job_wk_fer_1": {
+   "name": {
+    "zhTW": "渡口撐船",
+    "zh-CN": "渡口撑船",
+    "en": "Poling the Ferry",
+    "ja": "渡し舟の船頭"
+   }
+  },
+  "job_wk_tea_1": {
+   "name": {
+    "zhTW": "書院教書",
+    "zh-CN": "书院教书",
+    "en": "Academy Teaching",
+    "ja": "書院で講義"
+   }
+  },
+  "job_wk_cpy_1": {
+   "name": {
+    "zhTW": "書坊抄書",
+    "zh-CN": "书坊抄书",
+    "en": "Copying Books",
+    "ja": "書店の写本"
+   }
+  },
+  "job_wk_yme_1": {
+   "name": {
+    "zhTW": "衙門文書",
+    "zh-CN": "衙门文书",
+    "en": "Office Paperwork",
+    "ja": "役所の書類仕事"
+   }
+  },
+  "job_wk_mil_1": {
+   "name": {
+    "zhTW": "軍營教頭",
+    "zh-CN": "军营教头",
+    "en": "Drilling Troops",
+    "ja": "兵の調練"
+   }
+  },
+  "job_wk_esc_1": {
+   "name": {
+    "zhTW": "鏢局走鏢",
+    "zh-CN": "镖局走镖",
+    "en": "Caravan Escort",
+    "ja": "荷の護衛"
+   }
+  },
+  "job_wk_stb_1": {
+   "name": {
+    "zhTW": "馬廄養馬",
+    "zh-CN": "马厩养马",
+    "en": "Tending Horses",
+    "ja": "馬の世話"
+   }
+  },
+  "job_wk_frm_1": {
+   "name": {
+    "zhTW": "農田",
+    "zh-CN": "农田",
+    "en": "Farming",
+    "ja": "畑仕事"
+   }
+  },
+  "job_wk_tai_1": {
+   "name": {
+    "zhTW": "裁縫",
+    "zh-CN": "裁缝",
+    "en": "Tailoring",
+    "ja": "仕立て屋"
+   }
+  },
+  "job_wk_crp_1": {
+   "name": {
+    "zhTW": "木匠",
+    "zh-CN": "木匠",
+    "en": "Woodworking",
+    "ja": "大工仕事"
+   }
+  },
+  "job_wk_opr_1": {
+   "name": {
+    "zhTW": "戲班",
+    "zh-CN": "戏班",
+    "en": "Theater Troupe",
+    "ja": "旅の一座"
+   }
+  },
+  "job_wk_sty_1": {
+   "name": {
+    "zhTW": "說書",
+    "zh-CN": "说书",
+    "en": "Storytelling",
+    "ja": "講談"
+   }
+  },
+  "job_wk_pwn_1": {
+   "name": {
+    "zhTW": "當鋪估價",
+    "zh-CN": "当铺估价",
+    "en": "Pawnshop Appraisal",
+    "ja": "質屋の鑑定"
+   }
+  },
+  "job_wk_kit_1": {
+   "name": {
+    "zhTW": "客棧後廚",
+    "zh-CN": "客栈后厨",
+    "en": "Inn Kitchen",
+    "ja": "宿の厨房"
+   }
+  },
+  "job_wk_grd_1": {
+   "name": {
+    "zhTW": "守城",
+    "zh-CN": "守城",
+    "en": "Wall Guard",
+    "ja": "城の守備"
+   }
+  },
+  "job_wk_crt_1": {
+   "name": {
+    "zhTW": "上朝批公文",
+    "zh-CN": "上朝批公文",
+    "en": "Court and Paperwork",
+    "ja": "朝議と決裁"
+   }
+  },
+  "job_wk_qin_1": {
+   "name": {
+    "zhTW": "府中教琴",
+    "zh-CN": "府中教琴",
+    "en": "Teaching the Zither",
+    "ja": "屋敷で琴の指南"
+   }
+  },
+  "job_wk_clt_1": {
+   "name": {
+    "zhTW": "布莊掌事",
+    "zh-CN": "布庄掌事",
+    "en": "Running the Cloth Shop",
+    "ja": "呉服屋の切り盛り"
+   }
+  },
+  "job_wk_ast_1": {
+   "name": {
+    "zhTW": "觀星卜卦",
+    "zh-CN": "观星卜卦",
+    "en": "Stargazing & Divination",
+    "ja": "星見と占い"
+   }
+  },
+  "job_wk_lib_1": {
+   "name": {
+    "zhTW": "整理藏書",
+    "zh-CN": "整理藏书",
+    "en": "Sorting the Library",
+    "ja": "蔵書の整理"
+   }
+  },
+  "job_wk_hnt_1": {
+   "name": {
+    "zhTW": "山林打獵",
+    "zh-CN": "山林打猎",
+    "en": "Mountain Hunting",
+    "ja": "山で狩り"
+   }
+  }
+ }
+}

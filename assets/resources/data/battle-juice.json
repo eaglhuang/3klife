@@ -12,6 +12,20 @@
     "heavySec": 0.065,
     "guardSec": 0.035
   },
+  "troop": {
+    "enabled": true,
+    "maxKnockbackMul": 2.2,
+    "shakeMinGapSec": 0.2,
+    "coldColor": [190, 220, 255],
+    "table": {
+      "shield": { "knockbackMul": 0.2, "shake": null, "hitStopSec": 0.035, "extra": "coldSparks" },
+      "cavalry": { "knockbackMul": 1.8, "shake": "medium", "hitStopSec": 0.065, "extra": "dust" },
+      "archer": { "knockbackMul": 0.5, "shake": null, "hitStopSec": 0.04, "extra": "sparksOnly" },
+      "infantry": { "knockbackMul": 1, "shake": null, "hitStopSec": 0.05, "extra": "none" },
+      "pikeman": { "knockbackMul": 1.2, "shake": null, "hitStopSec": 0.05, "extra": "none" },
+      "engineer": { "knockbackMul": 0.6, "shake": "medium", "hitStopSec": 0.065, "extra": "rocks" }
+    }
+  },
   "cameraShake": {
     "enabled": true,
     "decayPower": 2,

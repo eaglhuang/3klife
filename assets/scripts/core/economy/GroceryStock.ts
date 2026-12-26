@@ -20,6 +20,14 @@ function pickCount(unit: number, min: number, max: number): number {
     return min + Math.floor(unit * (max - min + 1));
 }
 
+/**
+ * 雜貨鋪用的季序：從開局起算的總季數（0＝第 1 年春）。
+ * 不可用 currentSeason（1～4）：四季會整個差一季，隔年同季也分不出來。
+ */
+export function grocerySeasonOf(time: { readonly totalSeasonsElapsed: number }): number {
+    return time.totalSeasonsElapsed;
+}
+
 /** 季序取四季位置（0～3）。 */
 export function seasonIndexOf(season: number): number {
     return ((Math.floor(season) % 4) + 4) % 4;

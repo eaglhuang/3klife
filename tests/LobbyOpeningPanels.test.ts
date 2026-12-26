@@ -4,12 +4,15 @@ import { assert, TestSuite } from './TestRunner';
 import { LobbyOpeningPanels, type LobbyOpeningPanelPorts, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
 import { topRarityGeneralId } from '../assets/scripts/core/dialogue/RecruitLineSpeech';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
+    // 開局禮物走 services().api：單跑時沒有別的套件先初始化，這裡自己做（可重複呼叫）
+    services().initialize();
     const session = loadedSession ?? new GameSession();
     if (!loadedSession) {
         session.setRosterStore(new InMemoryRosterStore([]));

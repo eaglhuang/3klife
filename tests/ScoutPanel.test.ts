@@ -131,12 +131,27 @@ export function createScoutPanelSuite(): TestSuite {
         assert.isTrue(ctrl.isOpen());
         const result = ctrl.ask(scout, undefined, { allowed: true, usesWrit: true, writCost: 2 });
         assert.isTrue(ctrl.getView().actives.btnScoutQuick);
-        assert.equals('極速決戰（軍令狀 ×2）', ctrl.getView().texts.scoutQuickLabel);
+        assert.equals('極速決戰\n（軍令狀 ×2）', ctrl.getView().texts.scoutQuickLabel);
         assert.isTrue(ctrl.quickSortie());
         assert.isTrue(await result);
         assert.isTrue(ctrl.choseQuick);
         void ctrl.ask(scout);
         assert.isFalse(ctrl.choseQuick || ctrl.getView().actives.btnScoutQuick);
+    });
+
+    suite.test('兵力明顯不足：出征鈕旁提醒一句，仍可出征；兵力相當就不提', async () => {
+        const ctrl = new ScoutPanelController();
+        const scout = buildLobbyScout(SIEGE, LU_BU, [], TAGS);
+        const result = ctrl.ask(scout, undefined, null, { player: 1000, enemy: 2000 });
+        const view = ctrl.getView();
+        assert.isTrue(view.actives.scoutTroopWarn && view.enabled.btnScoutSortie);
+        assert.equals('⚠ 敵軍兵力約是我方 2.0 倍，仍可出征', view.texts.scoutTroopWarn);
+        ctrl.sortie();
+        assert.isTrue(await result);
+        for (const troops of [null, { player: 1000, enemy: 1200 }, { player: 0, enemy: 0 }]) {
+            void ctrl.ask(scout, undefined, null, troops);
+            assert.isFalse(ctrl.getView().actives.scoutTroopWarn);
+        }
     });
 
     suite.test('暫不出征 resolve false；重開時前一輪視為取消', async () => {

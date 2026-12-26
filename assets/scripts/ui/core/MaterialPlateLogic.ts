@@ -3,6 +3,11 @@
  * Pure logic: material scope lookup and sprite layout. The screen that opens decides its material.
  */
 export type MaterialKind = 'main' | 'sub' | 'square' | 'capsule' | 'plate' | 'panel';
+/**
+ * Plates drawn by code instead of art. info: read-only board, translucent with a thin gold line, must not
+ * look tappable; bubble: speech; bare: a button that sits on a shared plate (only a press tint).
+ */
+export type MaterialBoardKind = 'info' | 'bubble' | 'bare';
 export type MaterialState = 'normal' | 'pressed' | 'disabled';
 
 export interface MaterialInk { color: string; shadow: string; shadowY: number; }
@@ -47,8 +52,54 @@ export function resolveMaterialScope(node: MaterialScopeNode | null): string | n
     return null;
 }
 
+export function isBoardKind(kind: MaterialKind | MaterialBoardKind): kind is MaterialBoardKind {
+    return kind === 'info' || kind === 'bubble' || kind === 'bare';
+}
+
+export type BoardRgba = readonly [number, number, number, number];
+export interface MaterialBoardSkin { fill: BoardRgba | null; line: BoardRgba | null; /** css px */ radius: number; }
+
+const CREAM = [244, 238, 228] as const;
+const NAVY = [18, 34, 60] as const;
+
+/** Lobby look picked by the user on 12/26 ("pale white"): info boards about 78% opaque, speech 83%. */
+export function materialBoardSkin(material: string, kind: MaterialBoardKind, state: MaterialState): MaterialBoardSkin {
+    const titan = material === 'titan';
+    if (kind === 'bare') {
+        const tint: BoardRgba = titan ? [255, 241, 200, 40] : [23, 68, 90, 40];
+        return { fill: state === 'pressed' ? tint : null, line: null, radius: 10 };
+    }
+    const [r, g, b] = titan ? NAVY : CREAM;
+    const line: BoardRgba = titan ? [224, 184, 92, 220] : [201, 163, 90, 220];
+    return { fill: [r, g, b, kind === 'bubble' ? 212 : 200], line, radius: kind === 'bubble' ? 12 : 10 };
+}
+
+export interface PlateRowItem { x: number; y: number; w: number; h: number; solid: boolean }
+
+/** One plate around all items; dividers (x from the plate centre) sit halfway between two flat neighbours. */
+export function plateRowLayout(items: readonly PlateRowItem[], padX: number, padY: number): { x: number; y: number; w: number; h: number; dividers: number[] } | null {
+    if (items.length === 0) return null;
+    const row = [...items].sort((a, b) => a.x - b.x);
+    const left = Math.min(...row.map((i) => i.x - i.w / 2)) - padX;
+    const right = Math.max(...row.map((i) => i.x + i.w / 2)) + padX;
+    const bottom = Math.min(...row.map((i) => i.y - i.h / 2)) - padY;
+    const top = Math.max(...row.map((i) => i.y + i.h / 2)) + padY;
+    const x = (left + right) / 2;
+    const dividers = row.slice(1).flatMap((next, i) => {
+        const prev = row[i];
+        return prev.solid || next.solid ? [] : [(prev.x + prev.w / 2 + next.x - next.w / 2) / 2 - x];
+    });
+    return { x, y: (top + bottom) / 2, w: right - left, h: top - bottom, dividers };
+}
+
 export function materialInk(spec: MaterialSpec, kind: MaterialKind, state: MaterialState): MaterialInk {
     return state === 'disabled' ? spec.disabledInk : spec.inks[kind];
+}
+
+/** Light words on a mid-tone main plate need a dark rim to read; dark words do not */
+export function materialRim(ink: MaterialInk, kind: MaterialKind): string | null {
+    const light = [1, 3, 5].every((at) => parseInt(ink.color.slice(at, at + 2), 16) > 200);
+    return kind === 'main' && light ? ink.shadow : null;
 }
 
 export interface MaterialSpriteLayout {

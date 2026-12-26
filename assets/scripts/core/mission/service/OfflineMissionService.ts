@@ -11,6 +11,7 @@
  *  - 候選武將全員列出（來自 host.generals()＝真實名冊），不可派者附全部原因；不會退回任何設計稿武將。
  *  - 大失敗才受傷 1～2 季、被俘只在高難度（由 MissionResolver 的懲罰上限保證）。
  */
+import { planVolunteers, type VolunteerMission } from '../MissionVolunteer';
 import { MissionBalance, DEFAULT_MISSION_BALANCE, clampNumber } from '../MissionBalance';
 import { findBranch } from '../MissionBranch';
 import {
@@ -186,11 +187,34 @@ export class OfflineMissionService implements IMissionService {
     // ───────────────────────── 詳情與候選 ─────────────────────────
 
     private _evalAll(inst: MissionInstance, def: MissionDefinition): { rows: CandidateEval[]; facts: MissionGeneralFacts[] } {
-        const facts = this._generals(this._host.volunteerIdsFor(def));
+        const who = this.getVolunteers()[inst.id];
+        const facts = this._generals(who ? new Set([who]) : undefined);
         const affinity: Record<string, number> = {};
         for (const g of facts) affinity[g.id] = this._host.affinityOf(g.id, def);
         const rows = evaluateAllCandidates(def, inst, facts, this._snap.flags, { balance: this._balance, affinityByGeneral: affinity });
         return { rows, facts };
+    }
+
+    /** 本季自告奮勇名單：任務 id → 武將 id */
+    public getVolunteers(): Record<string, string> {
+        const season = this._host.season();
+        const missions: VolunteerMission[] = [];
+        const sentThisSeason = new Set<string>();
+        for (const inst of this._snap.missions) {
+            const def = this._def(inst);
+            if (!def) continue;
+            const lock = inst.dispatch;
+            if (inst.status === 'OPEN') { missions.push({ id: inst.id, def }); continue; }
+            if (!lock) continue;
+            const duration = Math.max(1, def.timing.durationSeasons + (findBranch(def, lock.branchId)?.modifiers.durationDelta ?? 0));
+            if (lock.returnSeason - duration !== season) continue;
+            missions.push({ id: inst.id, def, dispatchedTo: lock.generalIds[0] });
+            sentThisSeason.add(lock.generalIds[0]);
+        }
+        const generals = this._generals().map((g) => (sentThisSeason.has(g.id) ? { ...g, block: g.block.filter((b) => b !== 'on-mission') } : g));
+        return Object.fromEntries(planVolunteers({
+            season, saveSeed: this._snap.rng.seed, missions, generals, eagerIds: this._host.eagerGeneralIds(), tuning: this._balance.volunteer,
+        }));
     }
 
     public getDetail(missionId: string, opts: { generalId?: string } = {}): MissionResult<MissionDetailView> {
@@ -222,10 +246,12 @@ export class OfflineMissionService implements IMissionService {
         const inst = this._find(missionId);
         const def = inst ? this._def(inst) : undefined;
         if (!inst || !def) return fail('NO_MISSION');
-        const { rows } = this._evalAll(inst, def);
+        const { rows, facts } = this._evalAll(inst, def);
+        const notes = new Map(facts.map(f => [f.id, f.blockNote]));
         return this._ok(rows.map(r => ({
             generalId: r.generalId, name: r.name, block: r.block,
-            blockText: r.block.map(b => MISSION_BLOCK_TEXT[b]).join('、'),
+            blockText: r.block.map(b => MISSION_BLOCK_TEXT[b]).join('、') + (notes.get(r.generalId) ? `（${notes.get(r.generalId)}）` : ''),
+            ...(notes.get(r.generalId) ? { blockNote: notes.get(r.generalId) } : {}),
             rate: projectRate(r.rate, inst.intel, inst.id, this._snap.rng.seed, this._balance),
             volunteer: r.volunteer, memoryHint: this._host.memoryHintOf(r.generalId, def),
         })));
@@ -323,6 +349,7 @@ export class OfflineMissionService implements IMissionService {
             this._host.drainEnergy(general.id, cost.energy);
             inst.status = 'ACTIVE';
             inst.dispatch = lock;
+            this._host.onDispatched?.();
             this._touch('dispatch');
             return this._ok<DispatchResult>(
                 { missionId: inst.id, generalIds: lock.generalIds.slice(), delegated, returnSeason: lock.returnSeason, cost },
@@ -512,6 +539,13 @@ export class OfflineMissionService implements IMissionService {
     public busyGeneralIds(): string[] {
         const out: string[] = [];
         for (const m of this._snap.missions) if (m.status === 'ACTIVE' && m.dispatch) out.push(...m.dispatch.generalIds);
+        return out;
+    }
+
+    /** 出任務中的武將 → 回來的季序（宿主算「何時有空」用） */
+    public returnSeasons(): Record<string, number> {
+        const out: Record<string, number> = {};
+        for (const m of this._snap.missions) if (m.status === 'ACTIVE' && m.dispatch) for (const id of m.dispatch.generalIds) out[id] = m.dispatch.returnSeason;
         return out;
     }
 

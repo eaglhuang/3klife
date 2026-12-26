@@ -4,29 +4,12 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行（同 TurnFlowDuelStuck） */
-class FakeClock {
-    public now = 0;
-    private queue: Array<{ at: number; fn: () => void }> = [];
-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
-    public advance(seconds: number): void {
-        const end = this.now + seconds;
-        for (;;) {
-            this.queue.sort((a, b) => a.at - b.at);
-            const next = this.queue[0];
-            if (!next || next.at > end) break;
-            this.queue.shift();
-            this.now = next.at;
-            next.fn();
-        }
-        this.now = end;
-    }
-}
 
-function setup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
+function setup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
     services().initialize();
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 100000, str: 80, int: 80, lea: 80 });
@@ -71,6 +54,19 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
         locked = false;
         clock.advance(60);
         assert.isTrue(turn() > before, '解鎖後自動代打仍在排程並推進');
+    });
+
+    suite.test('奧義特寫播放中，自動代打不按結束回合；播完才接著推進', () => {
+        const { ctx, clock, flow, turn } = setup();
+        const before = turn();
+        ctx.isUltCutinActive = true;
+        flow.scheduleAutoPlayEndTurn();
+        clock.advance(10);
+        assert.isFalse(ctx.isAdvancingTurn, '特寫中不按結束回合');
+        assert.equals(before, turn(), '特寫中不推進');
+        ctx.isUltCutinActive = false;
+        clock.advance(10);
+        assert.isTrue(turn() > before, '特寫收掉後照常推進');
     });
 
     suite.test('敵將發起單挑：自動代打照評估代為決定，不等玩家點選', async () => {

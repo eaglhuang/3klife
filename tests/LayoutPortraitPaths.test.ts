@@ -55,7 +55,8 @@ export function createLayoutPortraitPathsSuite(): TestSuite {
     suite.test('武將名冊直屏每張卡片都有頭像、名字、稀有度、等級，且放得進 1032 寬', () => {
         const row = flat(portraitRoot('general-list-screen')).find((n) => n.name === 'DataList').itemTemplate;
         for (const name of ['AvatarBox', 'Name', 'Rarity', 'Level']) assert.isTrue(row.children.some((c: any) => c.name === name), name);
-        for (const c of row.children) assert.isTrue(c.widget.left + c.width <= 1012 && c.widget.top + c.height <= row.height, c.name);
+        // 卡底鋪滿整張卡，不算內容
+        for (const c of row.children.filter((n: any) => n.name !== 'CardPlate')) assert.isTrue(c.widget.left + c.width <= 1012 && c.widget.top + c.height <= row.height, c.name);
     });
 
     for (const screenId of ['clan-shrine-screen', 'honor-wall-panel-screen', 'wish-altar-screen']) {

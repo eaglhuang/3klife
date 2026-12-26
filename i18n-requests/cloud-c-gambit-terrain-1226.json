@@ -1,0 +1,9 @@
+{
+  "task": "cloud-c-gambit-terrain-1226",
+  "requests": [
+    { "key": "sceneGambit.replace.title", "zhTW": "要帶任務戰法嗎？", "screen": "lobby", "maxWidth": 10, "note": "出征前確認窗標題：任務戰法會蓋掉本關專屬地利時詢問。" },
+    { "key": "sceneGambit.replace.body", "zhTW": "本關地利是【{0}】。任務戰法【{1}】發動成功會取代它。", "screen": "lobby", "maxWidth": 28, "note": "{0}＝本關地利戰法名，{1}＝任務戰法名。" },
+    { "key": "sceneGambit.replace.use", "zhTW": "帶任務戰法", "screen": "lobby", "maxWidth": 6, "note": "確認窗按鈕：照帶任務戰法出戰。" },
+    { "key": "sceneGambit.replace.keep", "zhTW": "保留本關地利", "screen": "lobby", "maxWidth": 6, "note": "確認窗按鈕（預設）：本場不帶，任務戰法留到下一場。" }
+  ]
+}

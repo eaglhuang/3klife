@@ -1,0 +1,12 @@
+{
+  "task": "academy-shop-no-cap-1226f",
+  "requests": [
+    {
+      "key": "ui.academy.graduation.shop_buy_failed_points",
+      "zhTW": "學識點不足，沒有買成",
+      "screen": "academy-graduation",
+      "maxWidth": 12,
+      "note": "取代 shop_buy_failed（原文提到已取消的每季花費上限）。併入主表後舊鍵可刪。英日簡由翻譯管理員補。"
+    }
+  ]
+}

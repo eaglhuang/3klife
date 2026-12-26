@@ -47,7 +47,6 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
         const vm = buildSeasonEndViewModel({
             ledger,
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [
                 { id: 'T-A', tier: 'small', hintLevel: 0 },
                 { id: 'T-B', tier: 'medium', hintLevel: 0 },
@@ -63,22 +62,19 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
         assert.equals(previewSeasonPrice(vm.rows[0].price, rows[0].seasonDiscountPct), rows[0].previewPrice, '預覽價');
     });
 
-    suite.test('本季小結：本季獲得、已花、剩餘不為負', () => {
+    suite.test('本季小結：本季獲得與戰法數（不再有季上限欄）', () => {
         let ledger = createLedger(20);
         const seasonStartEarned = ledger.earned;
         ledger = earnPoints(ledger, 12).ledger;
-        const s = seasonBuySummary({ ledger, seasonStartEarned, spentThisSeason: 15, seasonCap: 40, learnedCount: 2 });
+        const s = seasonBuySummary({ ledger, seasonStartEarned, learnedCount: 2 });
         assert.equals(12, s.earnedThisSeason, '本季獲得');
-        assert.equals(25, s.remainingCap, '剩餘 = 上限 − 已花');
         assert.equals(2, s.learnedCount, '已學戰法數');
-        const over = seasonBuySummary({ ledger, seasonStartEarned, spentThisSeason: 99, seasonCap: 40, learnedCount: 0 });
-        assert.equals(0, over.remainingCap, '超額時剩餘為 0');
     });
 
     const BASE_ID = 'T-DISCOUNT';
     const rich = () => createLedger(500);
     const baseMedium = cumulativeLearnPrice('medium', 1, 0);
-    const none = { purchasesThisSeason: 0, spentThisSeason: 0 };
+    const none = { purchasesThisSeason: 0};
 
     suite.test('舊呼叫（不傳季折扣）價格與舊版一致', () => {
         const r = purchaseTactic(rich(), 'medium', none);
@@ -127,13 +123,6 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
         assert.equals(0, applySeasonDiscount(0, 50), '0 價維持 0');
         assert.throws(() => applySeasonDiscount(-1, 10), '負價丟錯');
         assert.throws(() => applySeasonDiscount(NaN, 10), 'NaN 價丟錯');
-    });
-
-    suite.test('折扣後仍受單季上限判定', () => {
-        const r = purchaseTactic(rich(), 'medium', { purchasesThisSeason: 0, spentThisSeason: 1e9, seasonDiscountPct: 50 });
-        assert.isFalse(r.ok, '超過單季上限不可買');
-        if (!r.ok) assert.equals('season-cap', r.reason, '原因為單季上限');
-        assert.equals(500, r.ledger.balance, '失敗時帳本不變');
     });
 
     suite.test('統一帳本購買：預覽價＝實扣價，明細記入 tactic 用途', () => {

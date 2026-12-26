@@ -65,9 +65,9 @@ export function createTacticsTabViewSuite(): TestSuite {
         assert.equals('需要 Lv5', view.locked[0].detail, '未解鎖重複 id 保留第一筆理由');
     });
 
-    suite.test('查無定義時名稱退回 id、meta 為空，不補假資料', () => {
+    suite.test('查無定義時名稱顯示無名戰法、meta 為空，不補假資料', () => {
         const view = buildTacticsTabView(input({ learned: ['T_UNKNOWN'] }));
-        assert.equals('T_UNKNOWN', view.learned[0].name);
+        assert.equals('無名戰法', view.learned[0].name);
         assert.equals('', view.learned[0].meta);
     });
 

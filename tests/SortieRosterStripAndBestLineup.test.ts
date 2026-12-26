@@ -189,7 +189,7 @@ export function createSortieRosterStripSuite(): TestSuite {
         assert.isTrue(body.includes('天崩：全軍突擊'));
         assert.isTrue(body.includes('地裂（2 轉解鎖）'));
         assert.isTrue(body.includes('火計：燒敵陣'));
-        assert.isTrue(body.includes('t2'));
+        assert.isTrue(body.includes('無名戰法') && !body.includes('t2'));
         assert.isTrue(buildSortieSkillHintBody(sortieSkillHintOf(undefined), { tactics: new Map(), ultimates: new Map(), describeTactic: () => undefined }).includes('沒有可用'));
     });
 

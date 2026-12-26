@@ -1,6 +1,6 @@
 {
   "id": "general-list-main",
-  "version": 3,
+  "version": 4,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -37,35 +37,9 @@
       },
       {
         "type": "panel",
-        "name": "HeaderBar",
-        "widget": {
-          "top": 24,
-          "left": 48,
-          "right": 48
-        },
-        "height": 72,
-        "skinSlot": "general.header.bar",
-        "zIndex": 10,
-        "children": [
-          {
-            "type": "label",
-            "name": "Title",
-            "widget": {
-              "left": 32,
-              "vCenter": 0
-            },
-            "height": 54,
-            "text": "武將列表",
-            "styleSlot": "general.header.title",
-            "width": 600
-          }
-        ]
-      },
-      {
-        "type": "panel",
         "name": "MainContainer",
         "widget": {
-          "top": 96,
+          "top": 24,
           "left": 48,
           "right": 48,
           "bottom": 24
@@ -84,88 +58,223 @@
             },
             "children": [
               {
-                "type": "container",
-                "name": "ColumnHeaderRow",
+                "type": "label",
+                "name": "Title",
+                "width": 220,
+                "height": 122,
                 "widget": {
-                  "top": 24,
-                  "left": 76,
-                  "right": 20
+                  "top": 0,
+                  "left": 24
                 },
-                "height": 28,
+                "text": "武將列表",
+                "styleSlot": "general.header.title",
+                "fontSize": 50
+              },
+              {
+                "type": "container",
+                "name": "SortButtonBacks",
+                "height": 122,
+                "widget": {
+                  "top": 0,
+                  "left": 250,
+                  "right": 110
+                },
                 "layout": {
                   "type": "horizontal",
-                  "spacing": 0
+                  "spacing": 8
+                },
+                "children": [
+                  {
+                    "type": "panel",
+                    "name": "SortBgName",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgStr",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgInt",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgLea",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgPol",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgCha",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgLuk",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgAge",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgTroop",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgFaction",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  },
+                  {
+                    "type": "panel",
+                    "name": "SortBgSortInfo",
+                    "width": 125,
+                    "height": 122,
+                    "skinSlot": "general.row.bg"
+                  }
+                ]
+              },
+              {
+                "type": "container",
+                "name": "ColumnHeaderRow",
+                "height": 122,
+                "widget": {
+                  "top": 0,
+                  "left": 250,
+                  "right": 110
+                },
+                "layout": {
+                  "type": "horizontal",
+                  "spacing": 8
                 },
                 "children": [
                   {
                     "type": "label",
                     "name": "ColName",
-                    "width": "18%",
-                    "text": "武將姓名",
-                    "styleSlot": "general.label.header"
-                  },
-                  {
-                    "type": "label",
-                    "name": "ColAge",
-                    "width": "5%",
-                    "text": "年齡",
-                    "styleSlot": "general.label.headerCenter"
+                    "width": 125,
+                    "height": 122,
+                    "text": "姓名",
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColStr",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "武力",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColInt",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "智力",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColLea",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "統率",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColPol",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "政治",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColCha",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "魅力",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColLuk",
-                    "width": "6%",
+                    "width": 125,
+                    "height": 122,
                     "text": "運氣",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "ColAge",
+                    "width": 125,
+                    "height": 122,
+                    "text": "年齡",
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColTroop",
-                    "width": "24%",
-                    "text": "最強兵種",
-                    "styleSlot": "general.label.header"
+                    "width": 125,
+                    "height": 122,
+                    "text": "兵種",
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   },
                   {
                     "type": "label",
                     "name": "ColFaction",
-                    "width": "12%",
+                    "width": 125,
+                    "height": 122,
                     "text": "陣營",
-                    "styleSlot": "general.label.headerCenter"
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "SortInfo",
+                    "width": 125,
+                    "height": 122,
+                    "text": "說明",
+                    "styleSlot": "general.label.headerCenter",
+                    "fontSize": 38
                   }
                 ]
               },
@@ -173,120 +282,201 @@
                 "type": "scroll-list",
                 "name": "DataList",
                 "widget": {
-                  "top": 68,
+                  "top": 134,
                   "left": 0,
-                  "right": 20,
+                  "right": 0,
                   "bottom": 20
                 },
                 "layout": {
                   "type": "vertical",
-                  "spacing": 8,
+                  "spacing": 12,
                   "paddingTop": 8,
                   "paddingBottom": 8,
                   "paddingLeft": 0,
                   "paddingRight": 0
                 },
                 "itemTemplate": {
-                  "type": "panel",
+                  "type": "container",
                   "name": "Row",
-                  "height": 64,
-                  "skinSlot": "general.row.bg",
-                  "layout": {
-                    "type": "horizontal",
-                    "spacing": 0,
-                    "paddingLeft": 12,
-                    "paddingRight": 0,
-                    "paddingTop": 6,
-                    "paddingBottom": 6
-                  },
+                  "width": "49%",
+                  "height": 196,
                   "children": [
+                    {
+                      "type": "panel",
+                      "name": "CardPlate",
+                      "widget": {
+                        "top": 0,
+                        "left": 0,
+                        "right": 0,
+                        "bottom": 0
+                      },
+                      "skinSlot": "general.row.bg"
+                    },
                     {
                       "type": "container",
                       "name": "AvatarBox",
-                      "width": 64,
-                      "height": 52,
+                      "width": 172,
+                      "height": 172,
+                      "widget": {
+                        "left": 12,
+                        "top": 12
+                      },
                       "children": [
                         {
                           "type": "image",
                           "name": "Avatar",
+                          "width": 172,
+                          "height": 172,
                           "widget": {
                             "left": 0,
-                            "vCenter": 0
-                          },
-                          "width": 52,
-                          "height": 52
+                            "top": 0
+                          }
                         }
                       ]
                     },
                     {
                       "type": "label",
                       "name": "Name",
-                      "width": "18%",
-                      "bind": "name",
-                      "styleSlot": "general.label.name"
+                      "width": 270,
+                      "height": 58,
+                      "widget": {
+                        "top": 10,
+                        "left": 200
+                      },
+                      "styleSlot": "general.label.name",
+                      "fontSize": 46
+                    },
+                    {
+                      "type": "label",
+                      "name": "Rarity",
+                      "width": 96,
+                      "height": 54,
+                      "widget": {
+                        "top": 12,
+                        "left": 480
+                      },
+                      "styleSlot": "general.label.headerCenter",
+                      "fontSize": 40
+                    },
+                    {
+                      "type": "label",
+                      "name": "Level",
+                      "width": 262,
+                      "height": 54,
+                      "widget": {
+                        "top": 12,
+                        "left": 590
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
                     },
                     {
                       "type": "label",
                       "name": "Age",
-                      "width": "5%",
-                      "bind": "age",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Str",
-                      "width": "6%",
-                      "bind": "str",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Int",
-                      "width": "6%",
-                      "bind": "int",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Lea",
-                      "width": "6%",
-                      "bind": "lea",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Pol",
-                      "width": "6%",
-                      "bind": "pol",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Cha",
-                      "width": "6%",
-                      "bind": "cha",
-                      "styleSlot": "general.label.valueCenter"
-                    },
-                    {
-                      "type": "label",
-                      "name": "Luk",
-                      "width": "6%",
-                      "bind": "luk",
-                      "styleSlot": "general.label.valueCenter"
+                      "width": 120,
+                      "height": 50,
+                      "widget": {
+                        "top": 72,
+                        "left": 200
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
                     },
                     {
                       "type": "label",
                       "name": "Troop",
-                      "width": "24%",
-                      "bind": "troopAptitude",
-                      "styleSlot": "general.label.value"
+                      "width": 250,
+                      "height": 50,
+                      "widget": {
+                        "top": 72,
+                        "left": 330
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
                     },
                     {
                       "type": "label",
                       "name": "Faction",
-                      "width": "12%",
-                      "bind": "faction",
-                      "styleSlot": "general.label.valueCenter"
+                      "width": 262,
+                      "height": 50,
+                      "widget": {
+                        "top": 72,
+                        "left": 590
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Str",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 244
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Int",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 357
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Lea",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 470
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Pol",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 583
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Cha",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 696
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
+                    },
+                    {
+                      "type": "label",
+                      "name": "Luk",
+                      "width": 66,
+                      "height": 52,
+                      "widget": {
+                        "top": 130,
+                        "left": 809
+                      },
+                      "styleSlot": "general.label.value",
+                      "fontSize": 38
                     }
                   ]
                 },
@@ -311,11 +501,11 @@
         "type": "button",
         "name": "BtnBack",
         "widget": {
-          "top": 34,
-          "right": 72
+          "top": 0,
+          "right": 0
         },
-        "width": 110,
-        "height": 52,
+        "width": 136,
+        "height": 136,
         "zIndex": 40,
         "skinSlot": "general.button.bg",
         "styleSlot": "general.label.button",

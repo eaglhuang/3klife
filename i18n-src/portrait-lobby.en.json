@@ -7,7 +7,7 @@
   "ui.portrait.menu.item.domestic": "Domestic",
   "ui.portrait.menu.item.recruitHall": "Recruit Hall",
   "ui.portrait.menu.item.sandtable": "World Sandtable",
-  "ui.portrait.menu.item.governorHall": "Governor Hall",
+  "ui.portrait.menu.item.governorHall": "Gov. Office",
   "ui.portrait.menu.item.honorWall": "Honor Wall",
   "ui.portrait.menu.item.rankingBoard": "Rankings",
   "ui.portrait.menu.item.clan": "Clan Overview",
@@ -28,7 +28,7 @@
   "ui.portrait.hud.next_step": "Next: {0}",
   "ui.portrait.rotate.title": "Please rotate your phone",
   "ui.portrait.rotate.hint": "Can't rotate? Turn off portrait lock first",
-  "ui.portrait.rotate.back": "Back to Hall",
+  "ui.portrait.rotate.back": "Back to Lobby",
   "ui.portrait.rotate.continue": "Continue anyway",
   "ui.portrait.missions.rewardUnknown": "Reward: {0} (amount unknown)"
 }

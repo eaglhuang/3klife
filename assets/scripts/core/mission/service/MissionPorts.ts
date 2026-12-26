@@ -43,10 +43,11 @@ export interface MissionHostPort {
     visibleDifficulties(rankTier: number): MissionDifficulty[];
     /** 玩家名聲（minFame 條件） */
     fame(): number;
-    /** 真實名冊的全部武將，含宿主能判斷的阻擋原因；自告奮勇由 volunteerIdsFor 另給 */
+    /** 真實名冊的全部武將，含宿主能判斷的阻擋原因；自告奮勇名單由服務自己排 */
     generals(): MissionGeneralFacts[];
     /** 針對某任務會自告奮勇的武將 id（doc_spec_0455） */
-    volunteerIdsFor(def: MissionDefinition): ReadonlySet<string>;
+    /** 心情 EAGER 的武將（自告奮勇的前提） */
+    eagerGeneralIds(): ReadonlySet<string>;
     stock(): MissionStock;
     /** 付出耗費；任何一項不足就整筆不扣並回傳 false */
     spend(cost: MissionStock): boolean;
@@ -62,4 +63,6 @@ export interface MissionHostPort {
     onSettled(info: MissionSettlementInfo): void;
     /** 狀態改變後請宿主存檔（離線＝寫入 PlayerSaveService） */
     persist?(): void;
+    /** 玩家派出任務成功（在 persist 之前呼叫，宿主記下的狀態才會一起存檔） */
+    onDispatched?(): void;
 }

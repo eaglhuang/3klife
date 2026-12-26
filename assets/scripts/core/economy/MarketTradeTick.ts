@@ -16,6 +16,7 @@ import { applyWalletDeltas } from './EconomyWalletModel';
 import { merchantUnitPrice, planTrades } from './GeneralTradeDecision';
 import type { TradeCityProfile, TradeDecisionParams, TradeGeneral, TradeGoodRef, TradeProduct } from './GeneralTradeDecision';
 import { createListing, matchListing } from './MarketListingModel';
+import { PLAYER_SELLER_ID } from './PlayerMarketListing';
 import { computeSeasonalPrice } from './SeasonalPriceDrift';
 import type { SeasonalPriceConfig } from './SeasonalPriceDrift';
 
@@ -57,6 +58,8 @@ export interface MarketTradeInput {
     taxRate?: number;
     /** 市場價格浮動（季節、近期賣出數）：注入後 NPC 掛單的單價每時段重算。 */
     priceDrift?: MarketPriceDrift;
+    /** 玩家寄售本季剩餘可成交件數；省略＝不限。 */
+    playerUnitsLeft?: number;
     rng: () => number;
 }
 
@@ -116,6 +119,7 @@ export function makeNpcUnitPricer(input: Pick<MarketTradeInput, 'season' | 'reco
 
 /** 推進一個市場時段：回傳新的經濟分區、掛單表與成交紀錄；輸入不被修改。 */
 export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
+    let playerLeft = input.playerUnitsLeft ?? Number.POSITIVE_INFINITY;
     const plan = planTrades(
         input.generals,
         {
@@ -123,9 +127,16 @@ export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
             unitPriceOf: makeNpcUnitPricer(input),
             treasuryGrain: input.treasuryGrain,
             overrides: input.overrides ?? {},
-            listings: input.listings.filter((l) => l.settledAt === null && !l.sellerId.startsWith('npc:')),
+            // 超過本季剩餘需求的玩家掛單不進採買池
+            listings: input.listings.filter((l) => l.settledAt === null && !l.sellerId.startsWith('npc:')
+                && (l.sellerId !== PLAYER_SELLER_ID || l.count <= playerLeft)),
             city: input.city,
             goods: input.goods,
+            // 未成交的舊商人單本時段會整批換掉，不算用過
+            usedListingIds: new Set([
+                ...input.listings.filter((l) => l.settledAt !== null).map((l) => l.id),
+                ...input.records.map((r) => r.listingId),
+            ]),
         },
         input.params,
         input.rng,
@@ -178,6 +189,8 @@ export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
         buyIndex++;
         const listing = table.find((l) => l.id === intent.listingId);
         const isNpc = listing !== undefined && listing.sellerId.startsWith('npc:');
+        // 同一時段多位武將合計也不得超過剩餘需求
+        if (listing?.sellerId === PLAYER_SELLER_ID && listing.count > playerLeft) { report.rejected++; continue; }
         const matched = matchListing({
             listings: table,
             listingId: intent.listingId,
@@ -194,6 +207,7 @@ export function runMarketTradeSlot(input: MarketTradeInput): MarketTradeOutput {
         economy = applied.state;
         table = matched.listings;
         report.bought++;
+        if (matched.matched.sellerId === PLAYER_SELLER_ID) playerLeft -= matched.matched.count;
         const record: MarketTradeRecord = {
             season: input.season,
             timestamp: input.timestamp,

@@ -1,0 +1,6 @@
+{
+  "task": "save-stale-reload-1226",
+  "requests": [
+    { "key": "ui.save_paused.reload", "zhTW": "重新整理", "screen": "save", "maxWidth": 8, "note": "舊分頁阻擋層唯一一顆鈕：按了重新載入頁面" }
+  ]
+}

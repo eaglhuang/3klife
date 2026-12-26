@@ -7,7 +7,8 @@ import * as path from 'path';
 import { LIFE_WORK, rollLifeWork } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorkBlock } from '../assets/scripts/core/life/work/LifeWorkDesk';
-import { LIFE_WORK_ZH, workZhOf } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
+import { parseWorkEvents, pickWorkEvent, WORK_EVENTS_RAW } from '../assets/scripts/core/life/work/WorkEvents';
+import { LIFE_WORK_ZH, WORK_JOB_ZH, workZhOf } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
 import { WORK_VENUE_IDS, isWorkVenue, workBlockKey, workButtonRel, workButtonText, workResultText, workRewardExtra } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
 import { layoutBottomRow, rectsOverlap } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 import requestJson from '../i18n-requests/life-work-1223.json';
@@ -96,8 +97,11 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
 
     suite.test('領獎通知帶評級與台詞副標（flop 對 fail）', () => {
         const worker: LifeWorker = { generalId: 'zhang-fei', personality: 'Playful', levelOf: () => 0 };
-        const r = rollLifeWork('mkt_smithy', worker, () => 0.99)!;
-        const extra = workRewardExtra(r, '張飛', workZhOf);
+        const r = rollLifeWork('mkt_grocery', worker, () => 0.99)!;
+        const smith = rollLifeWork('mkt_smithy', worker, () => 0.99)!;
+        const event = workRewardExtra(smith, '張飛', workZhOf).subtitle;
+        assert.isTrue(event.indexOf('「') === 0 && event.indexOf('」') > 0, '有小事件的工作用小事件當副標');
+        const extra = workRewardExtra({ ...r, venueId: 'no_event_venue' }, '張飛', workZhOf);
         assert.equals(extra.grade, 'ok');
         assert.equals(extra.subtitle, workResultText(r, '張飛', workZhOf).body);
         assert.equals(workRewardExtra({ ...r, grade: 'flop' }, '張飛', workZhOf).grade, 'fail');
@@ -148,6 +152,27 @@ export function createLifeWorkPlayerSceneSuite(): TestSuite {
     suite.test('離場清掉節點：演出錨點與來打工鈕在場景拆除時都清', () => {
         assert.isTrue(SCENE.includes("step('workAct.cancel', () => this.cancelWork());"));
         assert.isTrue(SCENE.includes("step('workBtn.destroy'"));
+    });
+
+    suite.test('打工小事件 81 筆全載入，27 種工作都抽得到三種結果', () => {
+        const names = Object.keys(WORK_JOB_ZH).map((id) => WORK_JOB_ZH[id]);
+        const { events, errors } = parseWorkEvents(WORK_EVENTS_RAW, new Set(names));
+        assert.equals(errors.length, 0, errors.join('；'));
+        assert.equals(events.length, 81);
+        assert.equals(names.length, 27);
+        for (const job of names) {
+            const got = new Set<string>();
+            for (let season = 0; season < 200 && got.size < 3; season++) got.add(pickWorkEvent(events, job, 'zhang-fei', season)!.grade);
+            assert.equals(got.size, 3, job);
+        }
+    });
+
+    suite.test('每家打工店的親派都抽得到小事件', () => {
+        const worker: LifeWorker = { generalId: 'zhang-fei', personality: 'Playful', levelOf: () => 0 };
+        for (const venueId of WORK_VENUE_IDS) {
+            const r = { ...rollLifeWork(venueId, worker, () => 0.99)!, quirkId: null };
+            assert.isTrue(workRewardExtra(r, '張飛', workZhOf).subtitle.indexOf('「') === 0, venueId);
+        }
     });
 
     return suite;

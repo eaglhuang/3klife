@@ -93,6 +93,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
             buttons: [
                 button(view, 'eventA', textOf(view, 'acEventALabel'), 'btnAcEventA'),
                 button(view, 'eventB', textOf(view, 'acEventBLabel'), 'btnAcEventB'),
+                ...(a.btnAcEventC ? [button(view, 'eventC', textOf(view, 'acEventCLabel'), 'btnAcEventC')] : []),
             ],
         };
     }
@@ -104,7 +105,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
     }
     const cards: SessionPanelButton[] = [];
     for (let i = 0; i < CARD_SLOTS; i++) {
-        if (a[`btnAcCard${i}`]) cards.push({ ...button(view, `card:${i}`, textOf(view, `acCardLabel${i}`), `btnAcCard${i}`) });
+        if (a[`btnAcCard${i}`]) cards.push({ ...button(view, `card:${i}`, textOf(view, `acCardLabel${i}`), `btnAcCard${i}`), kind: view.pageTexts?.[`acCardKind${i}`] ?? '' });
     }
     const debate = a.btnAcDebate === true;
     const decline = a.btnAcDecline === true;
@@ -115,7 +116,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
             buttons.push(button(view, 'debate', textOf(view, 'acDebateLabel'), 'btnAcDebate'));
             buttons.push(button(view, 'skip', textOf(view, 'acSkipLabel'), 'btnAcSkip'));
         }
-        if (decline) buttons.push(button(view, 'decline', textOf(view, 'acDeclineLabel'), 'btnAcDecline'));
+        if (decline) buttons.push({ ...button(view, 'decline', textOf(view, 'acDeclineLabel'), 'btnAcDecline'), ...(a.btnAcDeclineConfirm ? { confirming: true } : {}) });
         return { title: textOf(view, 'acGimmickTitle'), body: '', buttons, cards };
     }
     return null;
@@ -141,7 +142,7 @@ function shopOf(view: AcademyFlowViewState): SessionShopInput | null {
     return {
         title: textOf(view, 'shopTitle'),
         balance: textOf(view, 'shopBalance'),
-        seasonLine: `${textOf(view, 'shopSeasonDiscount')}　${textOf(view, 'shopSeasonSpent')}`,
+        seasonLine: textOf(view, 'shopSeasonDiscount'),
         tabs: [
             tab('shopTabTactic', textOf(view, 'shopTabTacticLabel'), view.actives.shopTabTacticOn === true),
             tab('shopTabFacility', textOf(view, 'shopTabFacilityLabel'), view.actives.shopTabFacilityOn === true),

@@ -111,7 +111,7 @@ export function createAcademyStageViewSuite(): TestSuite {
     suite.test('結算中的師承共鳴顯示提示（承接 PR #3445）', () => {
         const effect = { generalId: 'm0', name: '教官', position: 'int' as const, bondGain: 5, bondAfter: 85, resonance: true, bonusPct: 165 };
         const model = stageModel({ snapshot: snap({ lastTrainMentorEffect: effect }), cards: [], selected: null, mode: 'settling' }, same);
-        assert.isTrue(model.resonanceHint.indexOf('165') >= 0);
+        assert.isTrue(model.resonanceHint.indexOf('+65') >= 0 && model.resonanceHint.indexOf('165') < 0, model.resonanceHint);
         assert.equals('', model.hint);
     });
 

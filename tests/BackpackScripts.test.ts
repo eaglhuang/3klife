@@ -22,7 +22,10 @@ function pickController(slotGeneralName: string | undefined) {
 function retireFlow(hasGear: boolean, gender: string) {
     const elder = { id: 'old', name: '黃忠', age: 70, gender } as unknown as GeneralConfig;
     const heir = { id: 'kid', name: '黃敘', age: 16, fatherId: 'old' } as unknown as GeneralConfig;
+    // 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
+    let clock = 0;
     const flow = new RetirementFlowController({
+        now: () => (clock += 1000),
         roster: () => [elder, heir],
         retireGeneral: async () => undefined,
         hasEquippedGear: () => hasGear,

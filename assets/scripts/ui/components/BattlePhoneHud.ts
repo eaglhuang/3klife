@@ -10,7 +10,7 @@
  *
  * Unity 對照：依螢幕尺寸啟用的另一組 HUD Presenter，既有按鈕只改 RectTransform。
  */
-import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
+import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
@@ -31,6 +31,8 @@ import { BattleSupportRowComposite } from './BattleSupportRowComposite';
 import { isGuideCardOpen, setNeedDeployHintTimeLimitBottom } from './NeedDeployHintComposite';
 import { PremiumGlassPanel } from './PremiumGlassPanel';
 import { MaterialPlate } from './MaterialPlate';
+import { drawBattleStatusPanel, type BattleStatusView } from './BattlePhoneStatusPanel';
+import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
 import { StrategistHudComposite } from './StrategistHudComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
 
@@ -38,8 +40,13 @@ const { ccclass } = _decorator;
 
 /** 只有戰場橋接層才有的資料 */
 export interface BattlePhoneHudHost {
-    featRows(): readonly string[];
-    intent(): { short: string; full: string; compact: string };
+    featGoals(): readonly BattleStatusGoal[];
+    /** 場上有敵營格（回合結束站上去也贏） */
+    campCapture(): boolean;
+    /** 出陣時指派的軍師；沒指派回 null */
+    strategist(): { generalId: string; name: string; int: number } | null;
+    intel(): number;
+    intent(): { short: string; full: string; compact: string; signer?: { generalId: string; name: string; int: number } };
     /** 直拿：戰場是否停在我方這一側、移回我方 */
     atHome(): boolean;
     goHome(): void;
@@ -82,6 +89,13 @@ const ENEMY_BAR = new Color(178, 48, 78, 255);
 const SP_BAR = new Color(214, 174, 82, 255);
 const BAR_TRACK = new Color(16, 32, 66, 220);
 
+/** 血條格的兵：帶出來的兵派完時寫明白，免得「兵 0」被當成壞掉；本來就沒兵（總量 0）照舊顯示 0 */
+export function phoneTroopsText(troops: { cur: number; max: number } | undefined): string {
+    if (!troops) return '';
+    if (troops.max > 0 && troops.cur <= 0) return battleTr('battle.hud.reserve_spent', '援軍已派完');
+    return battleTr('battle.deploy.cost.troops', '兵 {0}', troops.cur);
+}
+
 @ccclass('BattlePhoneHud')
 export class BattlePhoneHud extends Component {
     private _host: BattlePhoneHudHost | null = null;
@@ -101,6 +115,8 @@ export class BattlePhoneHud extends Component {
     private readonly _faceOwner = new WeakMap<Node, string>();
     private _logBase: { node: Node; scale: Vec3 } | null = null;
     private _skill: { title: string; body: string } | null = null;
+    /** 戰況面板停在「更多」頁 */
+    private _more = false;
     private _unsubHelp: (() => void) | null = null;
 
     /** 掛在 Canvas 上；battle 端在 HUD 與橋接層都建好後呼叫一次 */
@@ -151,6 +167,8 @@ export class BattlePhoneHud extends Component {
     };
 
     private _switch(next: BattlePhoneFrame | null): void {
+        // 轉向時戰況維持開著、停在同一頁
+        const keep = next && this._panel === 'status' ? { more: this._more } : null;
         this._openPanel('none');
         setNeedDeployHintTimeLimitBottom(null);
         // destroy() 要到影格結束才生效，先移出父節點，重建時 _child 才不會撿回這批快銷毀的節點
@@ -164,7 +182,11 @@ export class BattlePhoneHud extends Component {
         restorePhoneFits();
         for (const [name] of REUSED) findNodeDeep(this._canvas, name)?.getComponent(BattleButtonStyle)?.setPremiumSkin(null);
         setActiveBattlePhoneFrame(next);
-        if (next) { this._build(next); return; }
+        if (next) {
+            this._build(next);
+            if (keep) { this._more = keep.more; this._openPanel('status'); }
+            return;
+        }
         for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
         this._hiddenScales.clear();
     }
@@ -419,7 +441,7 @@ export class BattlePhoneHud extends Component {
         this._text(bars, 'Vs', frame, { x: 8 + half, y: 5, w: vsW, h: 17 }, r, 11, GOLD).string = 'VS';
         const troopW = res?.troops ? Math.min(72, r.w * 0.2) : 1;
         const foodW = Math.min(66, r.w * 0.18);
-        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
+        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
         this._text(bars, 'Food', frame, { x: 12 + troopW, y: 26, w: foodW, h: 18 }, r, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
         const intentX = 16 + troopW + foodW;
         this._text(bars, 'Intent', frame, { x: intentX, y: 26, w: r.w - 8 - intentX, h: 18 }, r, 12, ORANGE, 'right').string = intent;
@@ -442,7 +464,7 @@ export class BattlePhoneHud extends Component {
         const rowW = ob.w - 70;
         const troopW = Math.round(rowW * 0.55);
         const troopRow: PhoneRect = { x: 62, y: 32, w: troopW, h: 22 };
-        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
+        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
         this._text(bars, 'Food', frame, { x: 62 + troopW, y: 32, w: rowW - troopW, h: 22 }, ob, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
 
         const fb = { x: 0, y: 0, w: top.foe.w, h: top.foe.h };
@@ -576,6 +598,7 @@ export class BattlePhoneHud extends Component {
     private _openPanel(id: PanelId): void {
         this._panel = id;
         this._panelSig = '';
+        if (id !== 'status') this._more = false;
         setBattlePhoneOverlayOpen(id !== 'none');
         if (this._base?.isValid) this._drop(this._base.getChildByName('LogShade'));
         const overlay = this._overlay;
@@ -615,16 +638,19 @@ export class BattlePhoneHud extends Component {
         if (sig === this._panelSig || !this._overlay) return;
         this._panelSig = sig;
         const old = this._overlay.getChildByName('Panel');
+        // 「更多」頁重畫時停在原本捲到的地方
+        const offset = this._more ? old?.getChildByName('Clip')?.getComponent(ScrollView)?.getScrollOffset() : undefined;
         this._drop(old);
         if (this._panel === 'menu') this._drawMenu(frame);
         else if (this._panel === 'help') this._drawHelp(frame);
         else if (this._panel === 'status') this._drawStatus(frame);
         else if (this._panel === 'officer') this._drawOfficers(frame);
         else if (this._panel === 'skill') this._drawSkill(frame);
+        if (offset) this._overlay.getChildByName('Panel')?.getChildByName('Clip')?.getComponent(ScrollView)?.scrollToOffset(new Vec2(Math.abs(offset.x), Math.abs(offset.y)));
     }
 
     private _panelSignature(): string {
-        if (this._panel === 'status') return `status|${this._statusText()}`;
+        if (this._panel === 'status') return `status|${this._more}|${this._statusSignature()}`;
         if (this._panel === 'skill') return `skill|${this._skill?.title}|${this._skill?.body}`;
         if (this._panel === 'officer') return `officer|${JSON.stringify(this._officers().map((v) => [v.generalId, v.name, v.ready, v.cooldownRemaining, v.state, v.activeSkillName]))}`;
         return `${this._panel}|${this._autoOn()}|${this._hasHint()}`;
@@ -678,26 +704,67 @@ export class BattlePhoneHud extends Component {
         item('Skip', m.setting, 'battle.guide.skip', '跳過', () => services().event.emit('first-battle-guide-skip', undefined));
     }
 
-    private _statusText(): string {
+    /** 「更多」頁沒顯示的即時數值不列入比對，打仗中不會一直重畫、把捲到的位置洗掉 */
+    private _statusSignature(): string {
+        const view = this._statusView();
+        return JSON.stringify(this._more ? { ...view, city: null, foe: null, line: '' } : view);
+    }
+
+    private _statusView(): BattleStatusView {
         const s = this._find(BattleHUDComposite)?.phoneSummary();
-        const limit = this._limitNotice();
+        const battle = services().battle;
         const foe = this._host!.enemyCommander();
-        const lines = [
-            ...(limit && s && foe ? [
-                `${this._limitGoal(limit)}`,
-                `${battleTr('battle.timelimit.foe_city', '敵城')} ${Math.round(s.enemy.hp)}/${s.enemy.max}　${battleTr('battle.timelimit.foe_general', '敵將')} ${this._pct(foe.hpRatio)}%`,
-            ] : []),
-            s?.stage ?? '',
-            [s?.turn, s?.env].filter(Boolean).join('　'),
-            ...this._host!.featRows(),
-            this._find(StrategistHudComposite)?.summaryText ?? '',
-            this._host!.intent().full,
-        ];
-        return lines.filter((line) => line.trim() !== '').join('\n');
+        const intent = this._host!.intent();
+        return {
+            header: [s?.stage, s?.env, s?.turn].filter(Boolean).join('　'),
+            rules: {
+                turn: battle.getSnapshot().turn, limit: battle.getTurnLimit(), outcome: battle.getTurnLimitOutcome(),
+                campCapture: this._host!.campCapture(), hasFoeGeneral: foe !== null,
+            },
+            city: { hp: Math.round(s?.enemy.hp ?? 0), max: s?.enemy.max ?? 0 },
+            foe: foe ? { generalId: foe.generalId, percent: this._pct(foe.hpRatio) } : null,
+            goals: this._host!.featGoals(),
+            // 一句話是誰推的就放誰的臉（主將智力較高時是主將）；沒派軍師整段不顯示
+            strategist: this._advisorOf(intent.signer),
+            line: intent.short,
+            details: [this._find(StrategistHudComposite)?.summaryText ?? '', intent.full],
+            intel: this._host!.intel(),
+        };
+    }
+
+    private _advisorOf(signer: { generalId: string; name: string; int: number } | undefined): BattleStatusView['strategist'] {
+        const staff = this._host!.strategist();
+        return staff && signer ? signer : staff;
     }
 
     private _drawStatus(frame: BattlePhoneFrame): void {
-        this._drawTextPanel(frame, this._statusText());
+        const from = frame.layout.buttons.status!;
+        drawBattleStatusPanel({
+            frame,
+            top: from.y + from.h + 8,
+            left: from.x,
+            box: (rect) => {
+                const box = this._panelBox(frame, rect);
+                this._backing(box, frame, rect);
+                return box;
+            },
+            child: (parent, name) => this._child(parent, name),
+            text: (parent, name, r, within, px, color, align) => this._text(parent, name, frame, r, within, px, color, align),
+            bar: (node, r, color) => this._bar(this._pen(node), frame, r, { x: 0, y: 0, w: r.w, h: r.h }, 1, color, false),
+            button: (name, parent, r, caption, onTap) => this._button(name, parent, frame, r, { variant: 'secondary', fontSize: 15 }, onTap, caption),
+            turnPage: (more) => { this._more = more; this._panelSig = ''; this._drawPanel(frame); },
+        }, this._statusView(), this._more);
+    }
+
+    /** 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層 */
+    private _backing(box: Node, frame: BattlePhoneFrame, rect: PhoneRect): void {
+        const u = frame.unitsPerPx;
+        for (const name of ['Back', 'Back2']) {
+            const back = this._child(box, name);
+            back.setSiblingIndex(1);
+            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(rect.w * u, rect.h * u);
+            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
+        }
     }
 
     private _showUltimateHelp(): void {
@@ -713,7 +780,7 @@ export class BattlePhoneHud extends Component {
         if (this._skill) this._drawTextPanel(frame, `${this._skill.title}\n${this._skill.body}`);
     }
 
-    /** 戰況與奧義說明共用：戰況鈕下方的文字面板，太長就縮字 */
+    /** 奧義說明：戰況鈕下方的文字面板，太長就縮字 */
     private _drawTextPanel(frame: BattlePhoneFrame, content: string): void {
         const from = frame.layout.buttons.status!;
         const u = frame.unitsPerPx;
@@ -740,13 +807,7 @@ export class BattlePhoneHud extends Component {
         label.node.setPosition(0, 0, 0);
         const local = { x: 0, y: 0, w: rect.w, h: rect.h };
         this._glass(box, frame, local, local);
-        // 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層
-        for (const name of ['Back', 'Back2']) {
-            const back = this._child(box, name);
-            back.setSiblingIndex(1);
-            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(w * u, rect.h * u);
-            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
-        }
+        this._backing(box, frame, rect);
     }
 
     private _drawOfficers(frame: BattlePhoneFrame): void {

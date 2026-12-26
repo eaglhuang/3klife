@@ -38,8 +38,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 820,
-        "height": 620,
+        "width": 1500,
+        "height": 1000,
         "skinSlot": "mp.card.bg",
         "children": [
           {
@@ -47,23 +47,24 @@
             "name": "MpTitle",
             "id": "mpTitle",
             "widget": {
-              "top": 22,
-              "left": 32
+              "top": 30,
+              "left": 48
             },
-            "height": 40,
+            "height": 72,
             "text": "名門求親",
             "styleSlot": "mp.label.title",
-            "width": 300
+            "width": 900
           },
           {
             "type": "button",
             "name": "BtnCloseMp",
             "id": "btnCloseMp",
             "widget": {
-              "top": 16,
-              "right": 24
+              "top": 24,
+              "right": 40
             },
-            "height": 48,
+            "width": 260,
+            "height": 130,
             "skinSlot": "mp.button.bg",
             "children": [
               {
@@ -75,23 +76,22 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 110,
                 "text": "稍後",
                 "styleSlot": "mp.label.button"
               }
-            ],
-            "width": 110
+            ]
           },
           {
             "type": "label",
             "name": "MpEmptyHint",
             "id": "mpEmptyHint",
             "widget": {
-              "top": 160,
-              "left": 60,
-              "right": 60
+              "top": 300,
+              "left": 80,
+              "right": 80
             },
-            "height": 120,
+            "height": 240,
             "text": "",
             "styleSlot": "mp.label.body"
           },
@@ -100,10 +100,10 @@
             "name": "MpPanel",
             "id": "mpPanel",
             "widget": {
-              "top": 84,
-              "left": 32,
-              "right": 32,
-              "bottom": 80
+              "top": 120,
+              "left": 48,
+              "right": 48,
+              "bottom": 90
             },
             "children": [
               {
@@ -115,7 +115,7 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 72,
+                "height": 130,
                 "text": "",
                 "styleSlot": "mp.label.body"
               },
@@ -124,11 +124,11 @@
                 "name": "MpSuitor",
                 "id": "mpSuitor",
                 "widget": {
-                  "top": 84,
+                  "top": 140,
                   "left": 0,
                   "right": 0
                 },
-                "height": 72,
+                "height": 130,
                 "text": "",
                 "styleSlot": "mp.label.body"
               },
@@ -137,11 +137,11 @@
                 "name": "MpGift",
                 "id": "mpGift",
                 "widget": {
-                  "top": 168,
+                  "top": 280,
                   "left": 0,
                   "right": 0
                 },
-                "height": 36,
+                "height": 90,
                 "text": "",
                 "styleSlot": "mp.label.stats"
               },
@@ -150,11 +150,11 @@
                 "name": "BtnCycleMpStat",
                 "id": "btnCycleMpStat",
                 "widget": {
-                  "top": 212,
+                  "top": 380,
                   "left": 0
                 },
-                "width": 220,
-                "height": 44,
+                "width": 620,
+                "height": 130,
                 "skinSlot": "mp.button.bg",
                 "children": [
                   {
@@ -166,7 +166,7 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 40,
+                    "height": 110,
                     "text": "細查維度",
                     "styleSlot": "mp.label.button"
                   }
@@ -177,11 +177,11 @@
                 "name": "BtnProbeMpStat",
                 "id": "btnProbeMpStat",
                 "widget": {
-                  "top": 212,
-                  "left": 230
+                  "top": 380,
+                  "left": 640
                 },
-                "width": 150,
-                "height": 44,
+                "width": 460,
+                "height": 130,
                 "skinSlot": "mp.button.bg",
                 "children": [
                   {
@@ -193,7 +193,7 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 40,
+                    "height": 110,
                     "text": "細查",
                     "styleSlot": "mp.label.button"
                   }
@@ -204,11 +204,11 @@
                 "name": "MpStatLine",
                 "id": "mpStatLine",
                 "widget": {
-                  "top": 222,
-                  "left": 392,
+                  "top": 520,
+                  "left": 0,
                   "right": 0
                 },
-                "height": 44,
+                "height": 100,
                 "text": "",
                 "styleSlot": "mp.label.stats"
               },
@@ -217,11 +217,11 @@
                 "name": "BtnAcceptMp",
                 "id": "btnAcceptMp",
                 "widget": {
-                  "top": 268,
-                  "left": 0,
-                  "right": 0
+                  "top": 630,
+                  "left": 0
                 },
-                "height": 72,
+                "width": 684,
+                "height": 130,
                 "skinSlot": "mp.button.bg",
                 "children": [
                   {
@@ -233,7 +233,7 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 40,
+                    "height": 110,
                     "text": "應允",
                     "styleSlot": "mp.label.button"
                   }
@@ -244,11 +244,11 @@
                 "name": "BtnDeclineMp",
                 "id": "btnDeclineMp",
                 "widget": {
-                  "top": 350,
-                  "left": 0,
+                  "top": 630,
+                  "left": 720,
                   "right": 0
                 },
-                "height": 72,
+                "height": 130,
                 "skinSlot": "mp.button.bg",
                 "children": [
                   {
@@ -260,7 +260,7 @@
                       "left": 0,
                       "right": 0
                     },
-                    "height": 40,
+                    "height": 110,
                     "text": "婉拒",
                     "styleSlot": "mp.label.button"
                   }
@@ -273,11 +273,11 @@
             "name": "MpNotice",
             "id": "mpNotice",
             "widget": {
-              "top": 548,
-              "left": 32,
-              "right": 32
+              "top": 900,
+              "left": 48,
+              "right": 48
             },
-            "height": 60,
+            "height": 80,
             "text": "",
             "styleSlot": "mp.label.body"
           }

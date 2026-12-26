@@ -1,0 +1,35 @@
+{
+  "note": "已併入主檔（使用者 2026-12-26 同意）。來源 ougi-40-final-1225.json @ 2c81fb56f7。欄位順序 zhTW, zh-CN, en, ja。",
+  "drafts": {
+    "battle.explain.power.crit_hits": [
+      "{0} 箭都暴擊",
+      "{0} 箭都暴击",
+      "All {0} arrows crit",
+      "{0}本の矢が全て会心"
+    ],
+    "battle.explain.power.free_tactic": [
+      "多放 {0} 次戰法",
+      "多放 {0} 次战法",
+      "+{0} tactic casts",
+      "戦法を追加で{0}回"
+    ],
+    "battle.explain.power.volley": [
+      "多射一輪",
+      "多射一轮",
+      "Extra volley",
+      "追加の一斉射"
+    ],
+    "battle.explain.power.heal_each": [
+      "每回合回 {0}%",
+      "每回合回 {0}%",
+      "Heal {0}% a turn",
+      "毎ターン{0}%回復"
+    ],
+    "battle.explain.power.lure": [
+      "{0}% 機率倒戈",
+      "{0}% 几率倒戈",
+      "{0}% to defect",
+      "{0}%で寝返り"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "task": "final-alloc-page-1225",
+  "requests": [
+    { "key": "ui.academy.finalalloc.recommend", "zhTW": "推薦分配", "screen": "academy", "maxWidth": 6, "note": "期末加點底部中間的次要鈕：把剩下的點平均分給五項。程式有中文備援。" },
+    { "key": "ui.academy.finalalloc.must_finish", "zhTW": "分配完按「確定分配」才能離開", "screen": "academy", "maxWidth": 28, "note": "期末加點沒有返回鍵，用這行說明原因；引號內要與「確定分配」鈕同字。" }
+  ]
+}

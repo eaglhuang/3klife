@@ -5,7 +5,7 @@
  * 範圍：伺服器重演會用到的程式碼＝`assets/scripts/core/api/localserver/**` 的每個 .ts，
  *       加上它們以相對路徑 import 到、且位於 SCOPE_PREFIXES 內的 .ts（遞迴）。
  *       排除純型別與傳輸檔（見 EXCLUDE）：它們改了不影響重演結果。
- *       第一階段只追 localserver 與 shared：命令處理器目前還間接 import 到 cc 與 UI（約 700 個檔），
+ *       第一階段只追 localserver、shared 與學府規則（core/systems/nurture）：命令處理器目前還間接 import 到 cc 與 UI（約 700 個檔），
  *       PROG-2-11664 隔離完 cc 依賴、伺服器真正開始重演前，再把 core/systems 規則檔加進 SCOPE_PREFIXES。
  * 指紋：每個檔案用 TypeScript scanner 取出 token（去掉空白與註解）後做 sha256，
  *       再依路徑排序合成一個 sha256。只改註解、排版不需要遞增 ruleVer。
@@ -28,7 +28,9 @@ const SEED_DIR = 'assets/scripts/core/api/localserver';
 const LOCK_PATH = path.join(ROOT, 'tests/fixtures/rule-ver-lock.json');
 const RULE_VERSION_FILE = path.join(ROOT, 'assets/scripts/shared/api/RuleVersion.ts');
 /** 第一階段的指紋範圍（見檔頭說明） */
-const SCOPE_PREFIXES = ['assets/scripts/core/api/localserver/', 'assets/scripts/shared/'];
+const SCOPE_PREFIXES = ['assets/scripts/core/api/localserver/', 'assets/scripts/shared/', 'assets/scripts/core/systems/nurture/'];
+/** 整個資料夾都算起點：學府規則不論有沒有被 localserver 直接 import 到，改了都要換版（總PM 12/26） */
+const RULE_DIRS = ['assets/scripts/core/systems/nurture'];
 /** 改了不影響重演結果的檔案（型別、傳輸、版本號本身） */
 const EXCLUDE = new Set([
     'assets/scripts/shared/api/ApiProtocol.ts',
@@ -79,6 +81,11 @@ function collectFiles() {
             else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) queue.push(p);
         }
     })(seedAbs);
+    for (const dir of RULE_DIRS) {
+        for (const name of fs.readdirSync(path.join(ROOT, dir))) {
+            if (name.endsWith('.ts') && !name.endsWith('.d.ts')) queue.push(path.join(ROOT, dir, name));
+        }
+    }
     const seen = new Set();
     while (queue.length) {
         const abs = queue.pop();

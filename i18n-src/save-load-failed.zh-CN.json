@@ -1,0 +1,12 @@
+{
+  "ui.save_apply_failed.title": "同步存档失败",
+  "ui.save_apply_failed.body": "新进度没有套用成功，已暂停存档。\n请按重试；一直失败请重新开启游戏。",
+  "ui.save_load_failed.title": "存档读取失败",
+  "ui.save_load_failed.body": "旧进度还在，这次没有读出来。\n请按重试；一直失败请重新开启游戏。",
+  "ui.save_load_failed.retry": "重试",
+  "ui.save_load_failed.restart": "重新开始",
+  "ui.save_load_failed.confirm_title": "确定要重新开始？",
+  "ui.save_load_failed.confirm_body": "旧进度读不出来，游戏里将无法还原。\n原始数据会另存一份。",
+  "ui.save_load_failed.confirm_ok": "确定重新开始",
+  "ui.save_load_failed.confirm_title_done": "请重新开启游戏"
+}

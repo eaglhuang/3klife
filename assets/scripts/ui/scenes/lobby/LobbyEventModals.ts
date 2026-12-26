@@ -1,6 +1,7 @@
 /**
  * LobbyEventModals — every lobby event modal goes through one queue: season events,
- * domestic outcome shows and reward screens open one at a time.
+ * domestic outcome shows and reward screens open one at a time, and none opens while the lobby
+ * reports another window open (isBlocked).
  *
  * Presentation only. Effects, grants and saves stay where they were; this decides when a
  * window opens.
@@ -32,12 +33,17 @@ export interface LobbyEventModalsContext {
     rewards(): RewardScreen;
     season(): number;
     bringNodeToFront(node: Node): void;
+    /** Toasts wait while a window is open and play once the queue is empty */
+    holdBanners?(on: boolean): void;
+    /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
+    isBlocked?(): boolean;
 }
 
 export class LobbyEventModals {
     private readonly _domestic = new DomesticOutcomeView();
     private readonly _coordinator = new EventModalCoordinator<LobbyModal>({
         jobFor: (_kind, payloads) => this._jobFor(payloads),
+        isBlocked: () => this._ctx.isBlocked?.() === true,
         onError: (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] event modal failed', error); },
     });
     private _ticking = false;
@@ -66,6 +72,12 @@ export class LobbyEventModals {
         if (real.length === 0 || this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
         for (const notice of real) this._ctx.rewards().reserve(notice);
         return this._enqueue('reward', null, { type: 'reward', notices: real });
+    }
+
+    /** A notice whose amounts the top bar already holds; queued like any reward, never reserved twice */
+    public reservedReward(notice: RewardNotice): Promise<void> {
+        if (this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
+        return this._enqueue('reward', null, { type: 'reward', notices: [notice] });
     }
 
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
@@ -123,17 +135,21 @@ export class LobbyEventModals {
     private _startTicking(): void {
         if (this._ticking) return;
         this._ticking = true;
+        this._ctx.holdBanners?.(true);
         director.on(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 
     private _stopTicking(): void {
         if (!this._ticking) return;
         this._ticking = false;
+        this._ctx.holdBanners?.(false);
         director.off(Director.EVENT_BEFORE_UPDATE, this._tick, this);
     }
 
     private _tick(): void {
         this._coordinator.tick(Math.min(MAX_TICK_MS, game.deltaTime * 1000));
         if (this._coordinator.isIdle()) this._stopTicking();
+        // Toasts keep playing while the queue waits: they are the feedback of the window the player is in
+        else this._ctx.holdBanners?.(!this._coordinator.isHeld());
     }
 }

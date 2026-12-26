@@ -1,8 +1,8 @@
 {
   "ui.drawres.keep": "Accept",
   "ui.drawres.again": "Draw Again",
-  "ui.drawres.hint": "Tap a hero to see details",
-  "ui.drawres.detail": "Hero Info",
+  "ui.drawres.hint": "Tap a general for details",
+  "ui.drawres.detail": "General Info",
   "ui.drawres.detailSub": "No. {0} of {1}",
   "ui.drawres.list": "Results",
   "ui.drawres.prev": "Prev",

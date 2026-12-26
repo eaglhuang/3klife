@@ -29,7 +29,7 @@ import {
     type KnowledgeShopState,
     type KnowledgeSpendRow,
 } from '../../core/systems/nurture/AcademyKnowledgeShop';
-import { ACADEMY_SKILL_POINT_CONFIG, hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+import { hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
 import { quickLearnDiscountPct, type AcademyQuickLearnTraitState } from '../../core/systems/nurture/AcademyQuickLearnTrait';
 import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
 import {
@@ -49,7 +49,7 @@ export const KNOWLEDGE_SHOP_FACILITY_ID = 'academy-hall';
 export type KnowledgeShopTab = 'tactic' | 'facility' | 'spend';
 
 /** 買不了的原因；'none' 表示可點。 */
-export type KnowledgeShopReason = 'none' | 'secret' | 'learned' | 'insufficient' | 'season-cap' | 'max-level' | 'invalid';
+export type KnowledgeShopReason = 'none' | 'secret' | 'learned' | 'insufficient' | 'max-level' | 'invalid';
 
 export interface KnowledgeShopTacticItem {
     readonly id: string;
@@ -68,8 +68,9 @@ export interface KnowledgeShopViewModel {
     readonly tactics: readonly KnowledgeShopTacticItem[];
     readonly learnedIds?: ReadonlySet<string> | readonly string[];
     readonly secretIds?: readonly string[];
+    /** 武將名冊上已會的戰法：不佔學府戰法格，只用來擋重複購買 */
+    readonly ownedIds?: readonly string[];
     readonly purchasesThisSeason: number;
-    readonly spentThisSeason: number;
     readonly turn?: number;
     /** 速學／敏學特質（選填）：折學費，買完由 onBuy 的 quickLearnAfter 帶回新狀態 */
     readonly quickLearn?: AcademyQuickLearnTraitState;
@@ -111,7 +112,6 @@ export interface KnowledgeShopModel {
     readonly balance: number;
     readonly facilityLevel: number;
     readonly seasonDiscountPct: number;
-    readonly spentThisSeason: number;
 }
 
 export interface KnowledgeShopBuyPayload {
@@ -154,7 +154,9 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}tab_facility`]: '升學堂',
     [`${K}tab_spend`]: '花用明細',
     [`${K}season_discount`]: '本季折扣 {0}%（學堂 {1} 級）',
+    // 1226-f 取消每季兌換上限後畫面不再使用；四語系主表移除這兩鍵時一起刪
     [`${K}season_spent`]: '本季已花 {0}／{1}',
+    [`${K}reason.season_cap`]: '本季花費已達上限',
     [`${K}price`]: '{0} 點',
     [`${K}orig`]: '原價 {0} 點',
     [`${K}discount_tag`]: '折扣 {0}%',
@@ -172,7 +174,6 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
     [`${K}reason.secret`]: '奧義只能透過事件取得',
     [`${K}reason.learned`]: '已經學會了',
     [`${K}reason.insufficient`]: '點數不足，還差 {0} 點',
-    [`${K}reason.season_cap`]: '本季花費已達上限',
     [`${K}reason.max_level`]: '學堂已是最高等級',
     [`${K}reason.invalid`]: '現在還不能買',
     [`${K}empty`]: '目前沒有可學的戰法',
@@ -205,7 +206,6 @@ function shopStateOf(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopState {
         ...createKnowledgeShopState(vm.ledger, safeLevel(vm.facilityLevel)),
         learnedTactics: learnedListOf(vm),
         purchasesThisSeason: vm.purchasesThisSeason,
-        spentThisSeason: vm.spentThisSeason,
         quickLearn: vm.quickLearn,
     };
 }
@@ -221,13 +221,12 @@ function tacticNoteText(t: (key: string, ...args: (string | number)[]) => string
 function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, discountPct: number): KnowledgeShopRow {
     const hintLevel = item.hintLevel ?? 0;
     const base = { kind: 'tactic' as const, id: item.id, tier: item.tier, hintLevel, discountPct, shortBy: 0, canAct: false, needsReplace: false };
-    const blocked = tacticBlockReason(item.id, { learnedIds: vm.learnedIds, secretIds: vm.secretIds });
+    const blocked = tacticBlockReason(item.id, { learnedIds: [...learnedListOf(vm), ...(vm.ownedIds ?? [])], secretIds: vm.secretIds });
     if (blocked) {
         return { ...base, price: 0, originalPrice: 0, discountPct: 0, reason: blocked };
     }
     const options = {
         purchasesThisSeason: vm.purchasesThisSeason,
-        spentThisSeason: vm.spentThisSeason,
         hintLevel,
         turn: vm.turn,
         learnedIds: vm.learnedIds,
@@ -239,7 +238,7 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
     // 原價不含提示折扣與季折扣，畫面才看得出提示省了多少。
     const original = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, hintLevel: 0, seasonDiscountPct: 0 });
     if (discounted.ok) {
-        // 點數與單季上限都夠，但戰法格滿：仍可點，點下去走替換流程。
+        // 點數夠，但戰法格滿：仍可點，點下去走替換流程。
         const needsReplace = learnedListOf(vm).length >= ACADEMY_TACTIC_SLOTS;
         return { ...base, price: discounted.price, originalPrice: original.price, reason: 'none', canAct: true, needsReplace };
     }
@@ -277,7 +276,7 @@ function pageOf(raw: number, pageCount: number): number {
 export function buildKnowledgeShopModel(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopModel {
     const facilityLevel = safeLevel(vm.facilityLevel);
     const seasonDiscountPct = seasonDiscountPctOf(facilityLevel);
-    const common = { tab: vm.tab, balance: vm.ledger.balance, facilityLevel, seasonDiscountPct, spentThisSeason: vm.spentThisSeason };
+    const common = { tab: vm.tab, balance: vm.ledger.balance, facilityLevel, seasonDiscountPct };
     if (vm.tab === 'facility') {
         return { ...common, page: 0, pageCount: 1, totalRows: 1, rows: [facilityRow(vm, facilityLevel)], spending: [] };
     }
@@ -299,7 +298,6 @@ function reasonText(lookup: AcademyFlowTextLookup, row: KnowledgeShopRow): strin
     switch (row.reason) {
         case 'none': return '';
         case 'insufficient': return textOf(lookup, `${K}reason.insufficient`, row.shortBy);
-        case 'season-cap': return textOf(lookup, `${K}reason.season_cap`);
         case 'max-level': return textOf(lookup, `${K}reason.max_level`);
         default: return textOf(lookup, `${K}reason.${row.reason}`);
     }
@@ -321,7 +319,6 @@ export function academyKnowledgeShopView(
         shopTabFacilityLabel: t('tab_facility'),
         shopTabSpendLabel: t('tab_spend'),
         shopSeasonDiscount: t('season_discount', model.seasonDiscountPct, model.facilityLevel),
-        shopSeasonSpent: t('season_spent', model.spentThisSeason, ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap),
         shopEmpty: t(spendTab ? 'spend_empty' : 'empty'),
         shopPageInfo: t('page', model.page + 1, model.pageCount),
         shopPagePrevLabel: t('prev'),

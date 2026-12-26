@@ -10,5 +10,8 @@
   "ui.reward.title.work": "打工所得",
   "ui.reward.source.work": "武将打工赚到的",
   "ui.reward.item.work_wage": "{0}的工钱 {1}，归本人",
-  "ui.reward.item.work_label": "打工工钱"
+  "ui.reward.item.work_label": "打工工钱",
+  "ui.reward.grade.great": "大成功",
+  "ui.reward.grade.ok": "还行",
+  "ui.reward.grade.fail": "搞砸"
 }

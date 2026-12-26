@@ -49,8 +49,25 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
     const gap = p ? 11 : 24;
     const btnH = p ? 62 : 106;
     const btnY = y + h - (p ? 18 : 20) - btnH;
-    const body = { x: x + pad, y: top, w: w - pad * 2, h: btnY - (p ? 14 : 16) - top };
-
+    // 消息超過一頁才有翻頁鈕。高度很緊（不然長句放不下）：直屏放在頁首右側、標題讓位，橫屏擠進底下那排按鈕
+    const pager = view.pages > 1;
+    const bottom = btnY - (p ? 14 : 16);
+    const body = { x: x + pad, y: top, w: w - pad * 2, h: bottom - top };
+    const arrowW = p ? UX_MIN.portrait.tap : btnH;
+    const numW = p ? 44 : 110;
+    const pagerW = arrowW * 2 + numW;
+    const drawPager = (px: number, py: number, ph: number): void => {
+        out.push({ k: 'button', name: 'BtnDailyPrev', action: 'news:-1', style: 'dark', label: '‹', size: p ? 22 : 44, disabled: view.page <= 0, x: px, y: py, w: arrowW, h: ph });
+        out.push({ k: 'text', text: `${view.page + 1}/${view.pages}`, size: p ? 16 : 34, color: 'cream', align: 'center', x: px + arrowW, y: py, w: numW, h: ph });
+        out.push({ k: 'button', name: 'BtnDailyNext', action: 'news:1', style: 'dark', label: '›', size: p ? 22 : 44, disabled: view.page >= view.pages - 1, x: px + arrowW + numW, y: py, w: arrowW, h: ph });
+    };
+    if (pager && p) {
+        const px = x + w - 8 - pagerW;
+        for (const item of out) {
+            if (item.k === 'text' && item.y < top && item.x + item.w > px - 8) item.w = px - 8 - item.x;
+        }
+        drawPager(px, y + (top - y - UX_MIN.portrait.tap) / 2, UX_MIN.portrait.tap);
+    }
     const papers: Array<{ title: string; lines: PaperLine[]; weight: number }> = [];
     if (view.news.length > 0) {
         papers.push({ title: t('ui.daily.news'), lines: view.news.map((n) => ({ head: n.generalId || null, name: n.name, text: n.text })), weight: p ? 1 + view.news.length : 1.5 });
@@ -73,8 +90,10 @@ export function dailyScreen(width: number, height: number, view: DailyView, t: D
         ...(view.revenge ? [{ name: 'btnRevenge', action: 'revenge', label: t('ui.daily.revenge'), grow: 1 }] : []),
         { name: 'btnOpenJournalHub', action: 'jobs', label: t('ui.daily.dispatch'), grow: 1.4 },
     ];
-    const unit = (body.w - gap * (buttons.length - 1)) / buttons.reduce((n, b) => n + b.grow, 0);
-    let bx = body.x;
+    const side = pager && !p ? pagerW + gap : 0;
+    if (side) drawPager(body.x, btnY, btnH);
+    const unit = (body.w - side - gap * (buttons.length - 1)) / buttons.reduce((n, b) => n + b.grow, 0);
+    let bx = body.x + side;
     for (const b of buttons) {
         const bw = unit * b.grow;
         out.push({ k: 'button', name: b.name, action: b.action, style: b.action === 'jobs' ? 'gold' : 'dark', label: b.label, size: p ? 18 : 40, x: bx, y: btnY, w: bw, h: btnH });

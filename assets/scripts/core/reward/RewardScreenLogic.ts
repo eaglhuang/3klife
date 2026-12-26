@@ -51,9 +51,21 @@ export interface RewardNotice {
     grade?: RewardGrade;
     /** 選填副標：呼叫端已翻好的一行台詞或小故事，畫面直接顯示、不再翻譯 */
     subtitle?: string;
+    /** 選填：單一數值版型（重大共鳴）。沒有資源列，只呈現一個跳動的數值 */
+    spotlight?: RewardSpotlight;
+    /** 選填：還沒有插圖的藏品，插圖區改寫這行已翻好的名字（不畫場景） */
+    artName?: string;
 }
 
 export type RewardGrade = 'great' | 'ok' | 'fail';
+
+export interface RewardSpotlight {
+    title: RewardText;
+    line: RewardText;
+    button: RewardText;
+    amount: number;
+    suffix: string;
+}
 
 const REWARD_GRADE: Readonly<Record<RewardGrade, RewardText>> = {
     great: { key: 'ui.reward.grade.great', zhTW: '大成功' },

@@ -89,6 +89,7 @@
             "type": "container",
             "name": "SortieEnemyAvatar",
             "id": "sortieEnemyAvatar",
+            "lazySlot": true,
             "widget": {
               "left": 346,
               "top": 20
@@ -196,6 +197,7 @@
                 "type": "container",
                 "name": "SortieLeadAvatar",
                 "id": "sortieLeadAvatar",
+                "lazySlot": true,
                 "widget": {
                   "left": 0,
                   "top": 0
@@ -235,6 +237,7 @@
                 "type": "container",
                 "name": "SortieLeadStats",
                 "id": "sortieLeadStats",
+                "lazySlot": true,
                 "widget": {
                   "left": 60,
                   "top": 744
@@ -273,6 +276,7 @@
                     "type": "container",
                     "name": "SortieStrategistAvatar",
                     "id": "sortieStrategistAvatar",
+                    "lazySlot": true,
                     "widget": {
                       "left": 0,
                       "top": 0
@@ -341,6 +345,7 @@
                     "type": "container",
                     "name": "SortieDeputyAvatar",
                     "id": "sortieDeputyAvatar",
+                    "lazySlot": true,
                     "widget": {
                       "left": 0,
                       "top": 0
@@ -680,7 +685,7 @@
                 "height": 135,
                 "text": "",
                 "styleSlot": "sortie.label.button",
-                "fontSize": 104
+                "fontSize": 96
               }
             ]
           },

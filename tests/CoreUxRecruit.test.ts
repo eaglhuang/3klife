@@ -7,7 +7,8 @@ import { installOfficerFeatureUnlocks, resetOfficerFeatureUnlocks } from '../ass
 import { recruitLockedScreen, recruitVisitScreen, type UxScreen } from '../assets/scripts/ui/coreux/RecruitLayout';
 import { recruitLockedView, visitLines, waitText } from '../assets/scripts/ui/coreux/RecruitModel';
 import { RecruitFlow, type RecruitFlowHost } from '../assets/scripts/ui/coreux/RecruitFlow';
-import { RECRUIT_TEXT, recruitText } from '../assets/scripts/ui/coreux/RecruitText';
+import { RECRUIT_TEXT, recruitMsg, recruitSay, recruitText } from '../assets/scripts/ui/coreux/RecruitText';
+import { RECRUIT_DUMP_FILE, recruitDigest, recruitDump } from './coreux/recruitDump';
 import type { UxButton, UxInsets } from '../assets/scripts/ui/coreux/UxDraw';
 import { lifeAreaOf, lifeSnapshotNow } from '../assets/scripts/ui/coreux/RecruitAreas';
 import { DEFAULT_LIFE_ENERGY } from '../assets/scripts/core/life/LifeEnergy';
@@ -104,9 +105,9 @@ export function createCoreUxRecruitSuite(): TestSuite {
         const bad = harness(0, { visit: async () => null });
         await bad.page.act('visit');
         assert.isTrue(bad.button('BtnRecruitVisit') !== undefined);
-        assert.equals('59 分鐘,1 分鐘', [waitText(59 * 60000, t), waitText(1, t)].join());
+        assert.equals('59 分鐘,1 分鐘', [waitText(59 * 60000), waitText(1)].map((m) => recruitSay(t, m)).join());
         for (const o of ['commoner', 'noble-lady', 'noble'] as const) {
-            assert.equals(rescueResultLines(o, '王氏', 'R').slice(0, 2).join(), visitLines({ outcome: o, name: '王氏', quality: 'R' }, t).slice(0, 2).join());
+            assert.equals(rescueResultLines(o, '王氏', 'R').slice(0, 2).join(), visitLines({ outcome: o, name: '王氏', quality: 'R' }).slice(0, 2).map((m) => recruitSay(t, m)).join());
         }
     });
 
@@ -118,7 +119,7 @@ export function createCoreUxRecruitSuite(): TestSuite {
             assert.equals(undefined, h.button('BtnRecruitGo'));
             await h.page.act('officer');
             assert.equals('officer/false', `${h.s.went}/${h.page.isOpen}`);
-            assert.equals(null, recruitLockedView(2, 100, t));
+            assert.equals(null, recruitLockedView(2, 100));
         } finally {
             resetOfficerFeatureUnlocks();
         }
@@ -196,12 +197,35 @@ export function createCoreUxRecruitSuite(): TestSuite {
         for (const size of UX_TEST_SIZES) {
             const shots = [
                 ...pages.map((p) => p.draw(size.w, size.h, size.insets)),
-                ...(['commoner', 'noble-lady', 'noble'] as const).map((outcome) => recruitVisitScreen(size.w, size.h, { sub: '再等 7 小時 59 分能再去', lines: visitLines({ outcome, name: '歐陽家千金', quality: 'SR' }, t) }, t, size.insets)),
-                ...[0, 40, 100].map((exp) => recruitLockedScreen(size.w, size.h, { title: '升到「縣府佐官」就開放', exp, need: 100 }, t, size.insets)),
+                ...(['commoner', 'noble-lady', 'noble'] as const).map((outcome) => recruitVisitScreen(size.w, size.h, { sub: recruitMsg('ui.recruit.visitSub', waitText(7.9 * HOUR)), lines: visitLines({ outcome, name: '歐陽家千金', quality: 'SR' }) }, t, size.insets)),
+                ...[0, 40, 100].map((exp) => recruitLockedScreen(size.w, size.h, { title: recruitMsg('ui.recruit.locked.title', '縣府佐官'), exp, need: 100 }, t, size.insets)),
             ];
             for (const s of shots) errors.push(...checkUxScreen(size, s.frame, s.items));
         }
         assert.equals('', errors.slice(0, 12).join('\n'));
+    });
+
+    suite.test('分層：每個元件的位置與文字和基準相同（全部狀態、全部螢幕，不載入 Cocos）', async () => {
+        const was = fs.readFileSync(RECRUIT_DUMP_FILE, 'utf8').replace(/\r/g, '').split('\n');
+        const now = recruitDigest(await recruitDump()).split('\n');
+        assert.equals('', now.filter((l, i) => l !== was[i]).slice(0, 8).join('\n'));
+        assert.equals(was.length, now.length);
+    });
+
+    suite.test('分層：資料層、版面層（含間接引用）沒有引用 cc；繪製層會被抓到', () => {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { findCcImports } = require('../tools_node/check-ui-layering') as { findCcImports: (entries?: string[]) => string[] };
+        assert.equals('', findCcImports().join('\n'));
+        assert.isTrue(findCcImports(['assets/scripts/ui/coreux/RecruitPage.ts']).length > 0);
+    });
+
+    suite.test('分層：版面設定的 headH 等於共用標題列高度', () => {
+        const spec = read('assets/resources/ui-spec/layouts/recruit-hall-ux.metrics.json');
+        for (const [size, want] of [[UX_TEST_SIZES[7], spec.landscape.headH], [UX_TEST_SIZES[9], spec.portrait.headH]] as const) {
+            const s = harness(0).draw(size.w, size.h, size.insets);
+            const header = s.items.find((i) => i.k === 'box' && i.style === 'header')!;
+            assert.equals(want, Math.round(header.h - s.frame.safe.y));
+        }
     });
 
     suite.test('翻譯申請檔與備援表同值；沿用的舊字與正式語系檔同值', () => {

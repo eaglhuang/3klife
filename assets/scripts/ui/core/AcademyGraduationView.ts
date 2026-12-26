@@ -5,6 +5,7 @@
  * 把 AcademyGraduationResult 轉成結算彈窗要顯示的字：評級、五維總和、新學戰法、新解鎖特質。
  * 戰法／特質名稱由宿主注入，查不到時退回 id；文案缺 key 時退回 zh-TW 預設。
  */
+import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { GraduationCeremonyModel } from '../../core/systems/nurture/AcademyCeremonyViewModel';
 import type { SeasonEndViewModel } from '../../core/systems/nurture/AcademySeasonEndViewModel';
@@ -27,7 +28,7 @@ export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>>
     'ui.academy.graduation.shop_row': '{0}　學費 {1}',
     'ui.academy.graduation.shop_row_blocked': '{0}　學費 {1}（點數不足）',
     'ui.academy.graduation.shop_empty': '目前沒有可買的戰法',
-    'ui.academy.graduation.shop_buy_failed': '學識點不足，或已達本季花費上限',
+    'ui.academy.graduation.shop_buy_failed': '學識點不足',
     'ui.academy.graduation.shop_grant_failed': '戰法沒有學成，學識點沒有扣',
     'ui.academy.graduation.house': '家學 Lv.{0}（本次 +{1} 點，累計 {2} 點）',
     'ui.academy.graduation.house_up': '家學升到 Lv.{0}！解鎖：{1}',
@@ -82,7 +83,7 @@ export interface AcademyGraduationViewTexts {
 
 /** 戰法庫 id（tactic-xxx）查不到名稱時不外露，改顯示「一門戰法」；其餘 id 照舊退回原字 */
 function idFallback(id: string, lookup: AcademyGraduationTextLookup): string {
-    return id.startsWith('tactic-') ? textOf(lookup, 'ui.academy.opportunity.tactic_unknown') : id;
+    return id.startsWith('tactic-') ? textOf(lookup, 'ui.academy.opportunity.tactic_unknown') : tacticLabelOrUnnamed(id);
 }
 
 function namesText(ids: readonly string[], nameOf: AcademyGraduationNameLookup | undefined, lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
@@ -134,6 +135,11 @@ export function academyGraduationFailedText(lookup: AcademyGraduationTextLookup 
 }
 
 /** 買戰法區最多同時列出幾列（畫面上的購買鈕數量） */
+/** 等併入主表的新鍵（i18n-requests/academy-shop-no-cap-1226f.json）。舊鍵 shop_buy_failed 的主表字仍寫著已取消的上限，不再使用。 */
+export const ACADEMY_GRADUATION_PENDING_ZH_TW: Readonly<Record<string, string>> = {
+    'ui.academy.graduation.shop_buy_failed_points': '學識點不足，沒有買成',
+};
+
 export const ACADEMY_GRADUATION_SHOP_ROWS = 4;
 
 export interface AcademyGraduationShopView {
@@ -170,7 +176,9 @@ export function academyCeremonyText(model: Readonly<GraduationCeremonyModel>, lo
 }
 
 export function academyShopBuyFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
-    return textOf(lookup, 'ui.academy.graduation.shop_buy_failed');
+    const key = 'ui.academy.graduation.shop_buy_failed_points';
+    const text = lookup(key);
+    return text && text !== key ? text : ACADEMY_GRADUATION_PENDING_ZH_TW[key];
 }
 
 export function academyShopGrantFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {

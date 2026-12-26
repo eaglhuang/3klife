@@ -1,3 +1,4 @@
+import { RewardHold } from '../assets/scripts/core/reward/RewardScreenLogic';
 // Daily-supply reward screen waits for the opening letter, the tutorial and the state pick; one popup at a time.
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -52,5 +53,26 @@ export function createDailySubsidyPopupGateSuite(): TestSuite {
         assert.contains(scene, 'private _refreshPopupAvailability(): void {\n        this._claimDailySubsidy();');
         assert.contains(scene, 'this._flushPendingSubsidy();');
     });
+    suite.test('入帳當下就扣住頂欄、開窗不再扣第二次', () => {
+        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8').replace(/\r\n/g, '\n');
+        const claim = scene.slice(scene.indexOf('private _claimDailySubsidy(): void'), scene.indexOf('private _flushPendingSubsidy(): void'));
+        assert.isTrue(claim.indexOf('this._reserveSubsidy();') > claim.indexOf('holdDailySubsidyNotice('), '入帳同一段扣住');
+        assert.isFalse(claim.includes('await '), '中間不可有非同步');
+        assert.contains(claim, 'notice === this._reservedSubsidy');
+        assert.contains(scene, 'void this._eventModals.reservedReward(notice);');
+        const modals = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/lobby/LobbyEventModals.ts'), 'utf8').replace(/\r\n/g, '\n');
+        const start = modals.indexOf('public reservedReward(');
+        assert.isFalse(modals.slice(start, modals.indexOf('public seasonEventHost(')).includes('.reserve('));
+        assert.contains(modals, 'screen.show(notice, true)');
+    });
+
+    suite.test('扣住再收下，頂欄從舊值一路升到新值，不會先升後降', () => {
+        const hold = new RewardHold();
+        hold.hold({ gold: 400 });
+        assert.equals(300, hold.shown('gold', 700));
+        hold.release('gold', 400);
+        assert.equals(700, hold.shown('gold', 700));
+    });
+
     return suite;
 }

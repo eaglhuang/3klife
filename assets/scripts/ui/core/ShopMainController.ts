@@ -6,6 +6,7 @@
  * 暫定：黃金、印記、積分三個分頁規格沒有商品，只剩一頁時分頁列沒有意義，整列先隱藏。
  * Unity 對照：像 ShopPresenter，只組 ViewModel 與處理點擊，扣款與發貨交給注入的服務。
  */
+import { ConfirmGate } from '../../core/systems/ConfirmGate';
 import { canAffordOffer, ITEM_SHOP_OFFERS, purchaseShopOffer, type ShopOffer } from '../../core/systems/ItemShopPricing';
 import {
     ITEM_ADMISSION_TOKEN, ITEM_JOB_CHANGE_ORDER, ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN,
@@ -20,6 +21,8 @@ export interface ShopMainView {
 }
 
 export interface ShopMainDeps {
+    /** 確認防穿過用的時鐘；只有測試需要換 */
+    now?(): number;
     gems(): number;
     owned(itemId: string): number;
     /** 餘額不足回 false 且不扣 */
@@ -40,12 +43,13 @@ export const OFFER_EFFECT_TEXT: Readonly<Record<string, string>> = Object.freeze
 
 export class ShopMainController {
     private readonly _offers: readonly Readonly<ShopOffer>[];
-    private _pendingIndex: number | null = null;
+    private readonly _gate: ConfirmGate;
     private _busy = false;
     private _notice = '';
 
     public constructor(private readonly _deps: ShopMainDeps) {
         this._offers = _deps.offers ?? ITEM_SHOP_OFFERS;
+        this._gate = new ConfirmGate({ now: _deps.now ? () => _deps.now!() : undefined });
     }
 
     public get rowCount(): number {
@@ -54,7 +58,7 @@ export class ShopMainController {
 
     /** 每次打開都清掉上次的確認狀態，避免隔一陣子再按一下就成交 */
     public open(): void {
-        this._pendingIndex = null;
+        this._gate.cancel();
         this._notice = '';
     }
 
@@ -65,16 +69,16 @@ export class ShopMainController {
         const name = this._nameOf(offer);
         const gems = this._deps.gems();
         if (!canAffordOffer(offer, gems)) {
-            this._pendingIndex = null;
+            this._gate.cancel();
             this._notice = `精元不足：${name}要 ${offer.price}，目前有 ${gems}`;
             return false;
         }
-        if (this._pendingIndex !== index) {
-            this._pendingIndex = index;
+        const press = this._gate.press(String(index));
+        if (press === 'ignored') return false;
+        if (press === 'armed') {
             this._notice = `再按一次，以精元 ${offer.price} 購買${name}`;
             return false;
         }
-        this._pendingIndex = null;
         this._busy = true;
         try {
             const wallet = { spend: (amount: number) => this._deps.spendGems(amount) };
@@ -103,7 +107,7 @@ export class ShopMainController {
             const effect = OFFER_EFFECT_TEXT[offer.itemId];
             const head = effect ? `${this._nameOf(offer)}（${effect}）` : this._nameOf(offer);
             texts[`shopRow${i}Name`] = `${head}　持有 ${this._deps.owned(offer.itemId)}`;
-            texts[`shopRow${i}Price`] = this._pendingIndex === i ? '確認購買' : `精元 ${offer.price}`;
+            texts[`shopRow${i}Price`] = this._gate.isArmed(String(i)) ? '確認購買' : `精元 ${offer.price}`;
             enabled[`shopRow${i}`] = !this._busy;
         });
         return { texts, actives: { shopTabRow: false }, enabled };

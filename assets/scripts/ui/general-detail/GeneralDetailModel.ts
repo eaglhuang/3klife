@@ -8,9 +8,11 @@
  *
  * Unity 對照：像 MVP 的 Presenter，輸出 ViewModel，不碰 GameObject。
  */
+import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { isLukVisible } from '../../core/systems/LuckVisibility';
 import { HISTORICAL_STAR_UP_COST, templateCardStarUpProgress } from '../../core/systems/BloodlineFeatStages';
@@ -43,6 +45,8 @@ export interface GeneralDetailContext {
     lookup?: GeneralDetailLookup;
     /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
     currentSeasonId?: string;
+    /** 忠誠度；看別人的武將（不在名冊）時不傳，畫面就不列 */
+    loyalty?: LoyaltyGaugeView;
     nameOf(generalId: string): string;
     /** 對方在不在名冊：不在就沒有他的頁可看 */
     inRoster(generalId: string): boolean;
@@ -117,7 +121,7 @@ export function buildHead(ctx: GeneralDetailContext): HeadView {
         // 稀有度和抽將結果卡同一套算法；遊戲沒有武將等級，成長看將階
         tags: [
             `${textOf(ctx)('rarity')} ${pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }))}`,
-            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0)),
+            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0, key => ctx.lookup?.(key) ?? key)),
         ],
     };
 }
@@ -140,7 +144,7 @@ const TROOPS = [
     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
 ] as const;
 
-/** 能力：六項；還沒看清的天賦不露數字，運氣未公開照運氣系統寫 ??? */
+/** 能力：六項；還沒看清的天賦與沒公開的運氣都寫「未知」，不露數字 */
 export function buildStats(ctx: GeneralDetailContext): StatsView {
     const general = ctx.general;
     const layers = general.dualLayerStats as Record<string, { current?: number; base?: number; revelationLevel?: string } | undefined> | undefined;
@@ -151,12 +155,11 @@ export function buildStats(ctx: GeneralDetailContext): StatsView {
         stats: STATS.map(({ id, zh }) => {
             const layer = layers?.[id];
             const value = Math.round(layer?.current ?? layer?.base ?? resolveStat(general, id) ?? 0);
-            const luckHidden = id === 'luk' && !lukVisible;
-            const hidden = luckHidden || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
+            const hidden = (id === 'luk' && !lukVisible) || layer?.revelationLevel === 'HIDDEN' || layer?.revelationLevel === 'TENDENCY';
             // 窄欄只放「500*」，上限數字寫在下方說明行
             const shown = id === 'luk' ? String(value) : powerStatDisplay(general, id as LayeredStatKey, undefined, 'star') ?? String(value);
             if (!hidden && id !== 'luk' && isStatCapped(general, id as LayeredStatKey)) capped = true;
-            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? (luckHidden ? '???' : '？') : shown };
+            return { label: gameText(ctx, `ui.stat.${id}`) || zh, value: hidden ? textOf(ctx)('id_unknown') : shown };
         }),
         troopsText: TROOPS
             .map(({ id, key, zh }) => ({ label: gameText(ctx, key) || zh, grade: aptitude?.[id] ?? '' }))
@@ -182,7 +185,7 @@ export function buildStatCard(ctx: GeneralDetailContext, index: number): StatCar
     const luck = rows[STATS.length - 1];
     return {
         name: row.label,
-        born: t('stat_born', hidden ? '？' : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
+        born: t('stat_born', hidden ? t('id_unknown') : String(Math.round(layer?.base ?? layer?.current ?? resolveStat(ctx.general, id) ?? 0))),
         grown: grown === undefined ? '' : t('stat_grown', grouped(grown)),
         use: t(`stat_use_${id}` as GeneralDetailTextId),
         luck: `${luck.label}　${luck.value}`,
@@ -219,7 +222,9 @@ export function buildHeroInfo(ctx: GeneralDetailContext): HeroInfo {
     const aptitudes = TROOPS.filter((item) => rank(item.id) < 99)
         .map((item) => ({ troop: item.id.toLowerCase() as TroopKind, grade: aptitude![item.id]! }));
     const rarity = pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }));
-    return { title: (general.title ?? '').replace(/[【】]/g, '').trim(), line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
+    // 多數武將的稱號欄只填了自己的名字：名字旁邊不必再寫一次
+    const title = (general.title ?? '').replace(/[【】]/g, '').trim();
+    return { title: title === general.name ? '' : title, line, troop: has ? best.id.toLowerCase() as TroopKind : null, rarity, aptitudes };
 }
 
 /** 故事：傳聞、小故事的解鎖規則和血統小傳同一份 */
@@ -327,7 +332,7 @@ export function buildSkills(ctx: GeneralDetailContext): SkillsView {
     return {
         tactics: ids.map((id) => {
             const def = ctx.tactics.get(id);
-            return move(def?.displayName ?? id, gameText(ctx, def?.descKey));
+            return move(def?.displayName ?? tacticLabelOrUnnamed(id), gameText(ctx, def?.descKey));
         }),
         ultimates: opened.map((slot) => {
             const def = ctx.ultimates.get(slot.ultimateId);

@@ -1,0 +1,13 @@
+{
+  "task": "popup-queue-1226",
+  "requests": [
+    { "key": "ui.season_digest.btn_full", "zhTW": "看完整版", "screen": "mailbox", "maxWidth": 4, "note": "信箱戰報／小報的按鈕：開完整版面" },
+    { "key": "ui.season_digest.arrears_title", "zhTW": "欠薪警告", "screen": "mailbox", "maxWidth": 6, "note": "信箱紀要標題：本季有欠薪或武將離隊" },
+    { "key": "ui.season_digest.waiting_title", "zhTW": "還有事等你", "screen": "mailbox", "maxWidth": 6, "note": "信箱紀要標題：換季沒自動跳出的事項清單" },
+    { "key": "ui.season_digest.waiting.daughter", "zhTW": "女兒及笄，等你決定去向", "screen": "mailbox", "maxWidth": 14, "note": "等待清單的一行" },
+    { "key": "ui.season_digest.waiting.marriage", "zhTW": "有人前來提親", "screen": "mailbox", "maxWidth": 14, "note": "等待清單的一行" },
+    { "key": "ui.season_digest.waiting.lineage", "zhTW": "子嗣有大事等你決定", "screen": "mailbox", "maxWidth": 14, "note": "等待清單的一行" },
+    { "key": "ui.season_digest.waiting.jealousy", "zhTW": "家中有人吃醋了", "screen": "mailbox", "maxWidth": 14, "note": "等待清單的一行" },
+    { "key": "ui.season_digest.waiting.childGrowth", "zhTW": "孩子的成長小事", "screen": "mailbox", "maxWidth": 14, "note": "等待清單的一行" }
+  ]
+}

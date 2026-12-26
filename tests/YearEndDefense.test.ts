@@ -22,6 +22,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { PlayerSaveService, normalizeYearEndDefenseYear } from '../assets/scripts/core/services/PlayerSaveService';
 import { LegacyService } from '../assets/scripts/core/services/LegacyService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { Faction } from '../assets/scripts/core/config/Constants';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
@@ -47,6 +48,71 @@ function makeSession(adapter: MemoryStorageAdapter): GameSession {
 
 export function createYearEndDefenseSuite(): TestSuite {
     const suite = new TestSuite('YearEndDefense');
+
+    suite.test('首年年終守城輸了：主將獲釋、只扣民心；次年守城與平時戰鬥照抓；亂數用量相同', async () => {
+        const run = async (year: number, defense: boolean, result: 'enemy-win' | 'draw' | 'player-win') => {
+            const session = makeSession(new MemoryStorageAdapter());
+            session.setGeneralTemplates([{ id: 'lu-bu', name: 'lu-bu', cha: 90, luk: 80 } as unknown as GeneralConfig]);
+            const world = createRivalWorld();
+            await session.setRivals(withNations(world, (n) => (n.id === 'lvbu' ? { relation: -30 } : {})));
+            assert.isTrue(await session.setLeadGeneral('lead-1'));
+            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+            assert.equals(year, session.gameTime.currentYear);
+            const rolls = [0.5, 0.9, 0.9];
+            let used = 0;
+            session.setRandomSource(() => (used < rolls.length ? rolls[used++] : (used++, 0.99)));
+            const morale = session.cityMorale;
+            await session.recordBattle(['lead-1'], result, {
+                ...(defense ? { defense: { moraleOnVictory: 2, playerGeneralsDown: false } } : {}),
+                generalCaptures: [{ capturedFaction: Faction.Player, capturedGeneralId: 'lead-1', capturedTemplateId: null,
+                    captorGeneralId: null, captorTemplateId: 'lu-bu', cause: 'troop', tutorial: false, turn: 3 }],
+            });
+            const lead = session.roster.find((g) => g.id === 'lead-1')!;
+            return { held: !!lead.captivity, lead: session.leadGeneralId, used, morale: session.cityMorale - morale };
+        };
+        const first = await run(1, true, 'enemy-win');
+        assert.isFalse(first.held);
+        assert.equals('lead-1', first.lead);
+        assert.isTrue(first.morale < 0, '民心照扣');
+        assert.isFalse((await run(1, true, 'draw')).held);
+        const second = await run(2, true, 'enemy-win');
+        assert.isTrue(second.held);
+        assert.equals(second.used, first.used);
+        assert.equals(second.morale, first.morale);
+        assert.isTrue((await run(1, false, 'enemy-win')).held, '平時戰鬥照抓');
+        const win1 = await run(1, true, 'player-win');
+        const win2 = await run(2, true, 'player-win');
+        assert.equals(win2.morale, win1.morale, '勝利獎勵不變');
+    });
+
+    suite.test('首年年終守城大敗：人口與主將壽命上限不扣；次年守城、首年平時戰鬥照扣壽命；亂數用量相同', async () => {
+        const run = async (year: number, defense: boolean) => {
+            const session = makeSession(new MemoryStorageAdapter());
+            assert.isTrue(await session.setLeadGeneral('lead-1'));
+            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+            let used = 0;
+            session.setRandomSource(() => { used++; return 0.99; });
+            const population = session.cityPopulation;
+            const morale = session.cityMorale;
+            const lifespan = () => (session.roster.find((g) => g.id === 'lead-1') as { maxLifespan?: number }).maxLifespan;
+            const before = lifespan();
+            await session.recordBattle(['lead-1'], 'enemy-win', {
+                ...(defense ? { defense: { moraleOnVictory: 2, playerGeneralsDown: true } } : {}),
+                hpRatioAfterBattle: { 'lead-1': 0 },
+            });
+            return { population: session.cityPopulation - population, morale: session.cityMorale - morale, lifespanLost: lifespan() !== before, used };
+        };
+        const first = await run(1, true);
+        const second = await run(2, true);
+        assert.equals(0, first.population);
+        assert.isFalse(first.lifespanLost);
+        assert.isTrue(first.morale < 0, '民心照扣');
+        assert.equals(second.morale, first.morale);
+        assert.isTrue(second.population < 0);
+        assert.isTrue(second.lifespanLost);
+        assert.equals(second.used, first.used);
+        assert.isTrue((await run(1, false)).lifespanLost, '首年平時戰鬥照扣');
+    });
 
     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
         const real = parseYearEndDefenseConfig(readData('year-end-defense.json'));

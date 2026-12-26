@@ -118,6 +118,8 @@ export interface LobbyHallStageDepsInput {
     readonly wander?: HallWanderData | null;
     /** 點到武將時決定泡泡內容；回傳 null 就不開泡泡 */
     readonly onActorTap?: (generalId: string) => HallActorTapView | null;
+    /** 舞台互聊前問一次：大廳上方開著面板、開場中就不說 */
+    readonly canPairTalk?: () => boolean;
 }
 
 export interface LobbyHallScreenDeps {
@@ -125,6 +127,8 @@ export interface LobbyHallScreenDeps {
     readonly fxConfig: HallSeasonFxConfig | null;
     /** 右下角「推進一季」鈕（PROG-2-9953，手機拇指位置）（PROG-2-9116：大廳不會關閉，原本的返回鈕沒有作用，改成換季入口） */
     readonly onAdvanceSeason: () => void;
+    /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
+    readonly onNameplate?: () => void;
     readonly onDock: (id: LobbyHallDockId) => void;
     /** 場景面板點擊；未提供時面板不接點擊 */
     readonly onPanel?: (id: LobbyHallPanelId) => void;
@@ -226,6 +230,7 @@ export class LobbyHallScreenBinder {
         this._applier = new LobbyHallThemeApplier(new LobbyHallThemeNodeView(_screenRoot));
         this._fitBackground();
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
+        this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
@@ -494,7 +499,8 @@ export class LobbyHallScreenBinder {
     /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
     private _syncLeadAvatar(): void {
         const leadId = services().session.leadGeneralId;
-        if (!leadId || leadId === this._leadAvatarId) return;
+        if (!leadId) { this._clearLeadAvatar(); return; }
+        if (leadId === this._leadAvatarId) return;
         const portrait = peekOrientation() === 'portrait';
         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
@@ -508,6 +514,17 @@ export class LobbyHallScreenBinder {
                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
             }
         });
+    }
+
+    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
+    private _clearLeadAvatar(): void {
+        if (this._leadAvatarId === null) return;
+        this._leadAvatarId = null;
+        const portrait = peekOrientation() === 'portrait';
+        const sprite = portrait
+            ? ensurePortraitAvatarSprite(this._screenRoot)
+            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+        if (sprite) sprite.spriteFrame = null;
     }
 
     /**
@@ -964,6 +981,14 @@ export class LobbyHallScreenBinder {
         }
     }
 
+    private _bindNameplate(): void {
+        const onNameplate = this._deps.onNameplate;
+        const box = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_5');
+        if (!onNameplate || !box) return;
+        box.off(Node.EventType.TOUCH_END);
+        box.on(Node.EventType.TOUCH_END, withTapSfx(onNameplate));
+    }
+
     private _bindTap(ucufId: string, handler: () => void): void {
         const node = findUcufNode(this._screenRoot, ucufId);
         if (!node) return;
@@ -1052,6 +1077,7 @@ export class LobbyHallScreenBinder {
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.canPairTalk = input.canPairTalk ?? null;
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {

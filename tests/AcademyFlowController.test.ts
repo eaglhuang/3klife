@@ -32,6 +32,8 @@ import { ACADEMY_ONBOARDING_CONFIG } from '../assets/scripts/core/systems/nurtur
 import { summerCampStartTurn } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_MIDTERM_TURN, type AcademyLegacySupport, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
+import { createKnowledgeLedger, earnKnowledge, readSnapshotKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+
 const ROOT = path.resolve(__dirname, '..');
 
 class FakePort implements AcademyRecordPort {
@@ -157,6 +159,8 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
             const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         } else {
+            // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
+            if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
             await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         }
     }
@@ -213,6 +217,8 @@ async function playTurns(h: Harness, n: number): Promise<void> {
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         }
         for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
+        // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
+        if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
         await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         await h.ctrl.confirm();
     }
@@ -1149,6 +1155,85 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         assert.isFalse(h.session.last!.actives.acSummerSelectRoot === true, '開始後收起');
     });
 
+    const shopWithFullSlots = async () => {
+        resetAcademyEnrollRules();
+        const replaceHost: FakeHost = { node: { active: false }, last: null };
+        const picks: Record<string, () => void> = {};
+        const h = await harness({ extra: { mountTacticReplaceHost: async (b) => { b.forEach((x) => { picks[x.buttonId] = x.handler; }); return replaceHost; } } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const record = h.port.record!;
+        record.committed.learnedTactics = ['OLD_A', 'OLD_B', 'OLD_C'];
+        record.committed.knowledgeLedger = earnKnowledge(createKnowledgeLedger(), 'course', 500).ledger;
+        await h.ctrl.openFromMenu();
+        h.ctrl.openShop();
+        h.ctrl.tapShop('shopRowAct0');
+        const balance = (): number => readSnapshotKnowledgeLedger(h.port.record!.committed).balance;
+        return { h, replaceHost, picks, balance };
+    };
+
+    const shopWithOwned = async (owned: readonly string[], academy: readonly string[] = []) => {
+        resetAcademyEnrollRules();
+        const replaceHost: FakeHost = { node: { active: false }, last: null };
+        const h = await harness({ roster: [child({ learnedTactics: owned })], extra: { mountTacticReplaceHost: async () => replaceHost } });
+        await h.ctrl.openEnroll();
+        await h.ctrl.enroll();
+        const record = h.port.record!;
+        record.committed.learnedTactics = [...academy];
+        record.committed.academyHintCandidates = ['tactic-insp-lance-thrust'];
+        record.committed.knowledgeLedger = earnKnowledge(createKnowledgeLedger(), 'course', 500).ledger;
+        await h.ctrl.openFromMenu();
+        h.ctrl.openShop();
+        const balance = (): number => readSnapshotKnowledgeLedger(h.port.record!.committed).balance;
+        return { h, replaceHost, balance };
+    };
+
+    suite.test('商店：武將名冊已會的招（含另一個代號）顯示已學會、不能買、不扣點', async () => {
+        for (const owned of ['tactic-insp-lance-thrust', 'TAC_LANCE_THRUST']) {
+            const { h, balance } = await shopWithOwned([owned]);
+            assert.equals('已經學會了', h.session.last!.texts.shopRowReason0, owned);
+            assert.isFalse(h.session.last!.enabled.shopRowAct0 === true, owned);
+            h.ctrl.tapShop('shopRowAct0');
+            await flush();
+            assert.equals(500, balance(), owned);
+            assert.equals(0, h.port.record!.committed.learnedTactics.length, owned);
+        }
+    });
+
+    suite.test('商店：名冊沒有的招照常可買；名冊已會的招不佔學府戰法格', async () => {
+        const { h, replaceHost, balance } = await shopWithOwned(['OLD_A', 'OLD_B', 'OLD_C']);
+        assert.isTrue(h.session.last!.enabled.shopRowAct0 === true);
+        h.ctrl.tapShop('shopRowAct0');
+        await flush();
+        assert.isFalse(replaceHost.node.active, '不開換法視窗');
+        assert.isTrue(balance() < 500);
+        assert.equals('tactic-insp-lance-thrust', h.port.record!.committed.learnedTactics.join(','));
+    });
+
+    suite.test('商店：戰法格滿時開換法視窗，選定才扣點，新戰法放在被換下的那一格', async () => {
+        const { h, replaceHost, picks, balance } = await shopWithFullSlots();
+        assert.isTrue(replaceHost.node.active, '開換法視窗');
+        assert.equals(500, balance(), '還沒選不扣點');
+        picks.tacticReplaceItem1();
+        await flush();
+        const learned = h.port.record!.committed.learnedTactics;
+        assert.equals(3, learned.length);
+        assert.equals('OLD_A', learned[0]);
+        assert.isTrue(learned[1].indexOf('OLD_') < 0, '第二格換成新戰法');
+        assert.equals('OLD_C', learned[2]);
+        assert.isTrue(balance() < 500, '扣學識點');
+        assert.isFalse(replaceHost.node.active);
+    });
+
+    suite.test('商店：戰法格滿時按放棄，不扣點、戰法不變', async () => {
+        const { h, replaceHost, picks, balance } = await shopWithFullSlots();
+        picks.tacticReplaceGiveUp();
+        await flush();
+        assert.equals('OLD_A,OLD_B,OLD_C', h.port.record!.committed.learnedTactics.join(','));
+        assert.equals(500, balance());
+        assert.isFalse(replaceHost.node.active);
+    });
+
     suite.test('flowwire：學識點商店入口打開／關閉，可切頁籤；沒有學識點時購買鈕不可按', async () => {
         const h = await startFlow();
         assert.isTrue(h.session.last!.actives.btnAcShop === true, '主畫面有商店入口');
@@ -1460,6 +1545,8 @@ export function createAcademyFlowControllerSuite(): TestSuite {
                     const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
                     await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
                 } else {
+                    // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
+                    if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
                     await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
                     await h.ctrl.confirm();
                 }
@@ -1480,6 +1567,31 @@ export function createAcademyFlowControllerSuite(): TestSuite {
         await stepTo(h, 'SCHOOL_EVENT');
         const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
         assert.isTrue(actions.indexOf('eventA') >= 0 && actions.indexOf('eventB') >= 0, `舊鈕不見：${actions.join(',')}`);
+    });
+
+    suite.test('事件頁畫不出來：三選項校內事件，舊鈕要多一顆 eventC，按了會結算第三項', async () => {
+        // 抽籤不一定給三選項：換小孩 id（亂數種子跟著變、結果仍確定）照正常流程走，直到抽到三選項的校內事件
+        let found: { h: Harness; ev: (typeof ACADEMY_SCHOOL_EVENTS)[number] } | undefined;
+        for (let i = 1; i <= 20 && !found; i++) {
+            const tried = await harness({ roster: [child({ id: `c${i}` })], extra: { eventPage: { render: () => false, hide: () => {} } } });
+            await tried.ctrl.openEnroll();
+            await tried.ctrl.enroll();
+            await stepTo(tried, 'SCHOOL_EVENT');
+            const drawn = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === tried.port.record!.committed.schoolEventPending)!;
+            if (drawn.options.length >= 3) found = { h: tried, ev: drawn };
+        }
+        if (!found) throw new Error('20 個小孩都沒抽到三選項校內事件');
+        const { h, ev } = found;
+        const actions = (h.ctrl.sessionReadout!.extra.panel?.buttons ?? []).map((b) => b.action);
+        assert.isTrue(['eventA', 'eventB', 'eventC'].every((a) => actions.indexOf(a) >= 0), `舊鈕不齊：${actions.join(',')}`);
+        const third = ev.options[2].id;
+        const picked: (string | undefined)[] = [];
+        const ctrl = h.ctrl as unknown as { resolveInterrupt: (id?: string) => Promise<void> };
+        const orig = ctrl.resolveInterrupt.bind(h.ctrl);
+        ctrl.resolveInterrupt = (id?: string) => { picked.push(id); return orig(id); };
+        await h.ctrl.sessionAction('eventC');
+        assert.equals(third, picked[0], `eventC 應結算第三項，實際：${picked.join(',')}`);
+        assert.isTrue(h.port.record!.committed.pendingInterrupt !== 'SCHOOL_EVENT', 'eventC 沒結算');
     });
 
     suite.test('idleline：確認結算後換一句新的待機台詞，不沿用結算那句', async () => {

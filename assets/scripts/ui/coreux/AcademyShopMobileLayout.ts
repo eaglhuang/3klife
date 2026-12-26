@@ -65,7 +65,7 @@ export function academyShopMobileItems(f: UxFrame, shop: SessionShopInput, backL
         });
         listTop += TAP + GAP;
     }
-    // 季節行（折扣、本季花費）占全寬一行，不與返回鈕搶寬
+    // 季節行（折扣）占全寬一行，不與返回鈕搶寬
     // 季節行可能兩行（留 2 行高，不截字）
     items.push({ k: 'text', text: shop.seasonLine, size: FONT, color: 'cream', align: 'left', wrap: true, valign: 'top', x, y: listTop, w: iw, h: SEASON_H });
     listTop += SEASON_H + GAP;

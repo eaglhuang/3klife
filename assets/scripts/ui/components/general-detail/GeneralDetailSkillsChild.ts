@@ -6,6 +6,7 @@
  * 對應 fragment: gd-tab-skills.json
  * dataSource: 'config'
  */
+import { unnamedTacticName } from '../../../core/systems/TacticFallbackName';
 import { Label, Button } from 'cc';
 import type { Node } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
@@ -258,7 +259,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
 
     private _formatTacticSlotLine(slot: GeneralTacticSlotConfig, index: number): string {
         const tactic = this._tacticsById.get(slot.tacticId);
-        const displayName = tactic?.displayName ?? slot.tacticId;
+        const displayName = tactic?.displayName ?? unnamedTacticName(slot.tacticId);
         const category = formatTacticCategory(tactic?.category ?? slot.category);
         const source = formatSkillSource(slot.source);
         return `${index + 1}. ${displayName}［${category} / ${source}］`;

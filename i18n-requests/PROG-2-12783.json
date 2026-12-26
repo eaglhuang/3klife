@@ -275,6 +275,13 @@
       "note": "資料頁身分；成長曲線小標"
     },
     {
+      "key": "ui.general.ux.id_no_office",
+      "zhTW": "未任官",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁身分；武將沒有官職時的值"
+    },
+    {
       "key": "ui.general.ux.id_unknown",
       "zhTW": "未知",
       "screen": "general",
@@ -308,6 +315,41 @@
       "screen": "general",
       "maxWidth": 10,
       "note": "資料頁生涯；{0}=勝率百分比"
+    },
+    {
+      "key": "ui.general.ux.id_loyalty",
+      "zhTW": "忠誠",
+      "screen": "general",
+      "maxWidth": 4,
+      "note": "資料頁身分；武將對主公的忠誠度"
+    },
+    {
+      "key": "ui.general.ux.id_loyalty_fmt",
+      "zhTW": "{0}／100",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁身分；忠誠度的值"
+    },
+    {
+      "key": "ui.general.ux.id_loyalty_locked",
+      "zhTW": "{0}　鎖定",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "資料頁身分；轉蛋武將忠誠固定不變"
+    },
+    {
+      "key": "ui.general.ux.loyalty_low",
+      "zhTW": "忠誠 {0}",
+      "screen": "general",
+      "maxWidth": 7,
+      "note": "名字旁的小籤；忠誠度低於 60 才出現"
+    },
+    {
+      "key": "ui.general.ux.career_board",
+      "zhTW": "全軍排行榜",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "資料頁生涯；開全軍戰績排行榜的按鈕"
     },
     {
       "key": "ui.general.ux.career_rate_none",

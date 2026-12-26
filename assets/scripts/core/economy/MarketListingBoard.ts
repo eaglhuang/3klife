@@ -98,11 +98,15 @@ export function buildMarketListingBoard(
     listings: readonly MarketListing[],
     labels: ListingBoardLabels,
     params: MarketListingBoardParams,
+    /** 這個賣方的掛單排最前（讓玩家的掛單不會被擠出看板、下架不了）。 */
+    pinnedSellerId?: string,
 ): ListingBoardView {
     const open = listings
         .filter((listing) => listing.settledAt === null)
         .slice()
         .sort((a, b) => {
+            const pin = Number(b.sellerId === pinnedSellerId) - Number(a.sellerId === pinnedSellerId);
+            if (pin !== 0) return pin;
             if (a.createdSeason !== b.createdSeason) return b.createdSeason - a.createdSeason;
             return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
         });

@@ -1,6 +1,6 @@
 {
   "id": "general-list-main.portrait",
-  "version": 5,
+  "version": 6,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -246,11 +246,21 @@
                   "paddingRight": 0
                 },
                 "itemTemplate": {
-                  "type": "panel",
+                  "type": "container",
                   "name": "Row",
                   "height": 220,
-                  "skinSlot": "general.row.bg",
                   "children": [
+                    {
+                      "type": "panel",
+                      "name": "CardPlate",
+                      "widget": {
+                        "top": 0,
+                        "left": 0
+                      },
+                      "skinSlot": "general.row.bg",
+                      "width": 1032,
+                      "height": 220
+                    },
                     {
                       "type": "container",
                       "name": "AvatarBox",

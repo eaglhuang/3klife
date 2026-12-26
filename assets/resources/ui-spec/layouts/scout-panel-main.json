@@ -38,8 +38,8 @@
           "hCenter": true,
           "vCenter": true
         },
-        "width": 1100,
-        "height": 880,
+        "width": 1760,
+        "height": 1010,
         "skinSlot": "scout.card.bg",
         "children": [
           {
@@ -47,24 +47,25 @@
             "name": "ScoutTitle",
             "id": "scoutTitle",
             "widget": {
-              "top": 26,
-              "left": 48,
-              "right": 48
+              "top": 24,
+              "left": 72,
+              "right": 72
             },
-            "height": 48,
+            "height": 64,
             "text": "戰前偵查",
-            "styleSlot": "scout.label.title"
+            "styleSlot": "scout.label.title",
+            "fontSize": 52,
+            "lineHeight": 62
           },
           {
             "type": "panel",
             "name": "ScoutEnemyBlock",
             "id": "scoutEnemyBlock",
             "widget": {
-              "top": 96,
-              "left": 48,
-              "right": 48
+              "top": 104,
+              "left": 48
             },
-            "height": 112,
+            "height": 196,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -72,39 +73,43 @@
                 "name": "ScoutEnemyHeading",
                 "id": "scoutEnemyHeading",
                 "widget": {
-                  "top": 12,
+                  "top": 14,
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "敵首情報",
-                "styleSlot": "scout.label.heading"
+                "styleSlot": "scout.label.heading",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutEnemyBody",
                 "id": "scoutEnemyBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 112,
                 "text": "",
-                "styleSlot": "scout.label.body"
+                "styleSlot": "scout.label.body",
+                "fontSize": 42,
+                "lineHeight": 50
               }
-            ]
+            ],
+            "width": 820
           },
           {
             "type": "panel",
             "name": "ScoutMechanicBlock",
             "id": "scoutMechanicBlock",
             "widget": {
-              "top": 224,
-              "left": 48,
+              "top": 104,
               "right": 48
             },
-            "height": 112,
+            "height": 196,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -112,39 +117,43 @@
                 "name": "ScoutMechanicHeading",
                 "id": "scoutMechanicHeading",
                 "widget": {
-                  "top": 12,
+                  "top": 14,
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "核心機制",
-                "styleSlot": "scout.label.heading"
+                "styleSlot": "scout.label.heading",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutMechanicBody",
                 "id": "scoutMechanicBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 112,
                 "text": "",
-                "styleSlot": "scout.label.body"
+                "styleSlot": "scout.label.body",
+                "fontSize": 42,
+                "lineHeight": 50
               }
-            ]
+            ],
+            "width": 820
           },
           {
             "type": "panel",
             "name": "ScoutRiskBlock",
             "id": "scoutRiskBlock",
             "widget": {
-              "top": 352,
-              "left": 48,
-              "right": 48
+              "top": 308,
+              "left": 48
             },
-            "height": 112,
+            "height": 236,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -152,39 +161,43 @@
                 "name": "ScoutRiskHeading",
                 "id": "scoutRiskHeading",
                 "widget": {
-                  "top": 12,
+                  "top": 14,
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "風險標籤",
-                "styleSlot": "scout.label.heading"
+                "styleSlot": "scout.label.heading",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutRiskBody",
                 "id": "scoutRiskBody",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 158,
                 "text": "",
-                "styleSlot": "scout.label.body"
+                "styleSlot": "scout.label.body",
+                "fontSize": 42,
+                "lineHeight": 50
               }
-            ]
+            ],
+            "width": 820
           },
           {
             "type": "panel",
             "name": "ScoutLoadoutBlock",
             "id": "scoutLoadoutBlock",
             "widget": {
-              "top": 480,
-              "left": 48,
+              "top": 308,
               "right": 48
             },
-            "height": 112,
+            "height": 236,
             "skinSlot": "scout.block.bg",
             "children": [
               {
@@ -192,78 +205,89 @@
                 "name": "ScoutLoadoutHeading",
                 "id": "scoutLoadoutHeading",
                 "widget": {
-                  "top": 12,
+                  "top": 14,
                   "left": 24,
                   "right": 24
                 },
-                "height": 34,
+                "height": 52,
                 "text": "推薦檢核",
-                "styleSlot": "scout.label.heading"
+                "styleSlot": "scout.label.heading",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutLoadoutReady",
                 "id": "scoutLoadoutReady",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 158,
                 "text": "",
-                "styleSlot": "scout.label.ready"
+                "styleSlot": "scout.label.ready",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutLoadoutMissing",
                 "id": "scoutLoadoutMissing",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 158,
                 "text": "",
-                "styleSlot": "scout.label.missing"
+                "styleSlot": "scout.label.missing",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutLoadoutRisk",
                 "id": "scoutLoadoutRisk",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 158,
                 "text": "",
-                "styleSlot": "scout.label.risk"
+                "styleSlot": "scout.label.risk",
+                "fontSize": 42,
+                "lineHeight": 50
               },
               {
                 "type": "label",
                 "name": "ScoutLoadoutNone",
                 "id": "scoutLoadoutNone",
                 "widget": {
-                  "top": 54,
+                  "top": 72,
                   "left": 24,
                   "right": 24
                 },
-                "height": 44,
+                "height": 158,
                 "text": "",
-                "styleSlot": "scout.label.body"
+                "styleSlot": "scout.label.body",
+                "fontSize": 42,
+                "lineHeight": 50
               }
-            ]
+            ],
+            "width": 820
           },
           {
             "type": "button",
             "name": "BtnScoutCancel",
             "id": "btnScoutCancel",
             "widget": {
-              "bottom": 36,
-              "left": 48
+              "bottom": 32,
+              "left": 72
             },
-            "width": 260,
-            "height": 72,
+            "width": 420,
+            "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -275,9 +299,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "暫不出征",
-                "styleSlot": "scout.label.button"
+                "styleSlot": "scout.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -286,11 +312,11 @@
             "name": "BtnScoutQuick",
             "id": "btnScoutQuick",
             "widget": {
-              "bottom": 36,
-              "left": 324
+              "bottom": 32,
+              "left": 516
             },
-            "width": 300,
-            "height": 72,
+            "width": 520,
+            "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -302,9 +328,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 104,
                 "text": "極速決戰",
-                "styleSlot": "scout.label.button"
+                "styleSlot": "scout.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           },
@@ -313,11 +341,11 @@
             "name": "BtnScoutSortie",
             "id": "btnScoutSortie",
             "widget": {
-              "bottom": 36,
-              "right": 48
+              "bottom": 32,
+              "right": 72
             },
-            "width": 412,
-            "height": 72,
+            "width": 628,
+            "height": 128,
             "skinSlot": "scout.button.sortie.bg",
             "children": [
               {
@@ -329,48 +357,69 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "出征",
-                "styleSlot": "scout.label.button"
+                "styleSlot": "scout.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
+          },
+          {
+            "type": "label",
+            "name": "ScoutTroopWarn",
+            "id": "scoutTroopWarn",
+            "widget": {
+              "bottom": 164,
+              "left": 900,
+              "right": 72
+            },
+            "height": 54,
+            "text": "",
+            "styleSlot": "scout.label.risk",
+            "fontSize": 42,
+            "lineHeight": 50
           },
           {
             "type": "label",
             "name": "ScoutLoadoutHelp",
             "id": "scoutLoadoutHelp",
             "widget": {
-              "top": 610,
-              "left": 48,
-              "right": 48
+              "top": 548,
+              "left": 72,
+              "right": 72
             },
-            "height": 72,
+            "height": 100,
             "text": "",
-            "styleSlot": "scout.label.body"
+            "styleSlot": "scout.label.body",
+            "fontSize": 42,
+            "lineHeight": 50
           },
           {
             "type": "label",
             "name": "ScoutAutofillNote",
             "id": "scoutAutofillNote",
             "widget": {
-              "top": 696,
-              "left": 372,
-              "right": 48
+              "top": 656,
+              "left": 412,
+              "right": 72
             },
-            "height": 56,
+            "height": 128,
             "text": "",
-            "styleSlot": "scout.label.body"
+            "styleSlot": "scout.label.body",
+            "fontSize": 42,
+            "lineHeight": 50
           },
           {
             "type": "button",
             "name": "BtnScoutAutofill",
             "id": "btnScoutAutofill",
             "widget": {
-              "top": 696,
-              "left": 48
+              "top": 656,
+              "left": 72
             },
-            "width": 300,
-            "height": 56,
+            "width": 316,
+            "height": 128,
             "skinSlot": "scout.button.cancel.bg",
             "children": [
               {
@@ -382,9 +431,11 @@
                   "left": 0,
                   "right": 0
                 },
-                "height": 40,
+                "height": 54,
                 "text": "幫我換上",
-                "styleSlot": "scout.label.button"
+                "styleSlot": "scout.label.button",
+                "fontSize": 42,
+                "lineHeight": 50
               }
             ]
           }

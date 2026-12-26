@@ -241,3 +241,12 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     specs.push(box('div_16', 200, advance, { bottom: HALL_ADVANCE_BOTTOM }), box('span_5', 200, advance, { font }));
     return specs;
 }
+
+/**
+ * 逛逛鈕轉向後要套哪一套位置：橫拿套橫拿留白；直拿且本來就以直拿建的要還原（就地轉向不重載大廳）；
+ * 以橫拿建、暫時轉直的維持原樣，等大廳重載。
+ */
+export function streetEntryPlacement(portraitNow: boolean, builtPortrait: boolean): 'landscape' | 'portrait' | 'keep' {
+    if (!portraitNow) return 'landscape';
+    return builtPortrait ? 'portrait' : 'keep';
+}

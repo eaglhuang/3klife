@@ -12,6 +12,18 @@ export interface PopupPlate {
     parent?: boolean;
     kind: MaterialKind;
     keep?: readonly string[];
+    /** Text to the right of this button; it takes the button's place while the button is hidden */
+    noteId?: string;
+    /** Labels under this plate that get our own line breaks */
+    lines?: readonly string[];
+}
+
+/** Gap between a button and the text beside it */
+export const POPUP_NOTE_GAP = 24;
+
+/** Left margin of the text beside a button */
+export function popupNoteLeft(buttonLeft: number, buttonWidth: number, buttonShown: boolean): number {
+    return buttonShown ? buttonLeft + buttonWidth + POPUP_NOTE_GAP : buttonLeft;
 }
 
 const button = (id: string, kind: 'main' | 'sub'): PopupPlate => ({ id, kind });
@@ -24,15 +36,20 @@ export const QUICK_SORTIE_PLATES: readonly PopupPlate[] = [
     button('btnQuickReportClose', 'main'),
 ];
 
+/** Scout labels whose lines are broken by our own rules: no opening bracket at the end of a line */
+export const SCOUT_LINES: readonly string[] = [
+    'scoutLoadoutMissing', 'scoutLoadoutRisk', 'scoutLoadoutHelp', 'scoutAutofillNote',
+];
+
 export const SCOUT_PLATES: readonly PopupPlate[] = [
     {
-        id: 'scoutCard', kind: 'panel',
-        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk'],
+        id: 'scoutCard', kind: 'panel', lines: SCOUT_LINES,
+        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk', 'ScoutTroopWarn'],
     },
     button('btnScoutSortie', 'main'),
     button('btnScoutCancel', 'sub'),
     button('btnScoutQuick', 'sub'),
-    button('btnScoutAutofill', 'sub'),
+    { ...button('btnScoutAutofill', 'sub'), noteId: 'scoutAutofillNote' },
 ];
 
 const option = (name: 'Persuade' | 'Recruit' | 'Imprison' | 'Release'): PopupPlate =>

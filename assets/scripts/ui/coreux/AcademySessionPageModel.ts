@@ -61,7 +61,7 @@ export interface SessionGoalLine { kind: 'goal' | 'summer'; text: string }
 export interface SessionDelta { stat: string; text: string }
 
 /** 面板上的一顆按鈕；effect 是選填的效果文字（手機版事件面板放右側），沒有就整句放 label */
-export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean; effect?: string }
+export interface SessionPanelButton { action: string; label: string; enabled: boolean; picked?: boolean; effect?: string; /** 按過一次、再按才執行的危險鈕：紅底白字 */ confirming?: boolean; /** 清談手牌類型：SKY／EARTH／PEOPLE */ kind?: string }
 
 /** 蓋在課程區的面板：事件抉擇、結算確認、祈禱結果、清談選牌、打斷繼續 */
 export interface SessionPanelInput {
@@ -171,14 +171,16 @@ export interface AcademySessionInput {
     canTrain: boolean;
     /** 能否休息 */
     canRest: boolean;
+    /** 目前心情下休息只回體力 */
+    restEnergyOnly?: boolean;
     /** 新頁完整內容；沒給時只畫四週格、台詞與三顆按鈕（舊行為） */
     extra?: AcademySessionExtra;
 }
 
 /** 由流程控制器的唯讀快照（AcademySessionReadout 的結構）換成畫面輸入；快照為 null 時給安全預設 */
-export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean; extra?: AcademySessionExtra } | null): AcademySessionInput {
+export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean; restEnergyOnly?: boolean; extra?: AcademySessionExtra } | null): AcademySessionInput {
     if (!r) return { seasonNo: 1, currentWeek: 1, mentorName: null, dialogue: '', canTrain: false, canRest: false };
-    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest, ...(r.extra ? { extra: r.extra } : {}) };
+    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest, ...(r.restEnergyOnly ? { restEnergyOnly: true } : {}), ...(r.extra ? { extra: r.extra } : {}) };
 }
 
 export interface SessionWeekView { label: string; stateLabel: string; state: SessionWeekState }
@@ -228,7 +230,11 @@ export function academySessionPageView(input: AcademySessionInput, lookup: Sessi
             ? t('ui.academy.session.mentor', '教官：{0}', input.mentorName)
             : t('ui.academy.session.mentor_none', '無教官'),
         dialogue: input.dialogue,
-        rest: { label: t('ui.academy.session.btn_rest', '休息'), enabled: input.canRest },
+        rest: {
+            label: t('ui.academy.session.btn_rest', '休息')
+                + (input.restEnergyOnly ? `\n${t('ui.academy.flow.sess.rest_energy_only', '心情普通時只回體力')}` : ''),
+            enabled: input.canRest,
+        },
         train: { label: t('ui.academy.session.btn_train', '修習'), enabled: input.canTrain },
         leave: { label: t('ui.academy.flow.leave', '暫離（進度保留）'), enabled: true },
         ...(input.extra ? { extra: input.extra } : {}),

@@ -65,6 +65,39 @@ export function createLobbyPopupLayerSuite(): TestSuite {
         same(planPopupsAboveHall([on('Background'), on('DaughterRouteHost'), on('MarriageProposalHost'), on('PrisonerPopupHost'), on('CityHubHost')]), ['DaughterRouteHost', 'MarriageProposalHost', 'PrisonerPopupHost']);
     });
 
+    suite.test('頓悟小卡在俘虜窗／換季事件窗之上 → 不抬（第一下點擊不能落到底下的窗）', () => {
+        same(planPopupsAboveHall([on('LobbyHallHost'), on('PrisonerPopupHost'), on('EpiphanyCardPage')]), []);
+        same(planPopupsAboveHall([on('LobbyHallHost'), on('SeasonEventHost'), on('EpiphanyCardPage'), on('ToastContainer')]), []);
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('EpiphanyCardPage')], 'PrisonerPopupHost'), '小卡底下的窗仍算被蓋住');
+    });
+
+    suite.test('底層蓋上小卡與俘虜窗 → 整批抬起，小卡仍在最上', () => {
+        same(planPopupsAboveHall([on('PrisonerPopupHost'), on('EpiphanyCardPage'), on('LobbyHallHost')]), ['PrisonerPopupHost', 'EpiphanyCardPage']);
+    });
+
+    suite.test('確認窗開著：目標牌與俘虜窗不可浮到暗幕上', () => {
+        same(planPopupsAboveHall([on('LobbyHallHost'), on('Year1GoalsHost'), on('PrisonerPopupHost'), on('ConfirmModal:academy.frozen')]), []);
+        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('ConfirmModal:x')], 'PrisonerPopupHost'));
+    });
+
+    suite.test('底層蓋上確認窗與彈窗 → 整批抬起，相對順序不變', () => {
+        same(planPopupsAboveHall([on('Year1GoalsHost'), on('ConfirmModal:academy.frozen'), on('LobbyHallHost')]), ['Year1GoalsHost', 'ConfirmModal:academy.frozen']);
+    });
+
+    suite.test('今日三件事小卡不拉到確認窗上', () => {
+        const { keepTodayThreeOnTop } = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
+        const raised = (names: string[]): number => {
+            let n = 0;
+            keepTodayThreeOnTop({
+                todayThreeCard: { isValid: true, node: { active: true } },
+                node: { children: names.map((name) => ({ name, activeInHierarchy: true })) },
+                bringNodeToFront: () => { n++; },
+            });
+            return n;
+        };
+        assert.equals('0,1', `${raised(['LobbyHallHost', 'ConfirmModal:x'])},${raised(['LobbyHallHost'])}`);
+    });
+
     suite.test('isPopupCovered：被殿內壓住或沒開 → true（按鈕不能處理點擊）；在最上層或只有提示條在上 → false', () => {
         assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'));
         assert.isTrue(isPopupCovered([off('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'), '沒開不能處理');

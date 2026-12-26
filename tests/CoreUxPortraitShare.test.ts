@@ -34,8 +34,9 @@ function fakeServices(): { instance: unknown; cache: Map<string, FakeFrame> } {
     return { instance: { resource, session: { roster: { find: () => undefined } } }, cache };
 }
 
-/** 測試用 cc 替身缺的節點與繪圖方法補上（只補不存在的，不覆蓋既有實作） */
-function patchStubNodes(): void {
+/** 測試用 cc 替身缺的節點與繪圖方法補上（只補不存在的，不覆蓋既有實作）；回傳的函式把補過的拿掉 */
+function patchStubNodes(): () => void {
+    const added: Array<[Record<string, unknown>, string]> = [];
     const nodeProto = Object.getPrototypeOf(new Node('probe')) as Record<string, unknown>;
     const nodeDefs: Record<string, unknown> = {
         addChild(this: { children: Node[]; layer: number }, child: { parent: unknown }) { child.parent = this; this.children.push(child as unknown as Node); },
@@ -43,13 +44,14 @@ function patchStubNodes(): void {
         setScale() { /* no-op */ },
         setSiblingIndex(this: { siblingIndex?: number }, idx: number) { this.siblingIndex = idx; },
     };
-    for (const [key, value] of Object.entries(nodeDefs)) if (!(key in nodeProto)) nodeProto[key] = value;
-    if (!('isValid' in nodeProto)) Object.defineProperty(nodeProto, 'isValid', { value: true, writable: true, configurable: true });
+    for (const [key, value] of Object.entries(nodeDefs)) if (!(key in nodeProto)) { nodeProto[key] = value; added.push([nodeProto, key]); }
+    if (!('isValid' in nodeProto)) { Object.defineProperty(nodeProto, 'isValid', { value: true, writable: true, configurable: true }); added.push([nodeProto, 'isValid']); }
 
     const gProto = Object.getPrototypeOf(new Graphics()) as Record<string, unknown>;
     for (const key of ['clear', 'stroke', 'roundRect', 'circle', 'ellipse', 'rect', 'fill']) {
-        if (!(key in gProto)) gProto[key] = () => undefined;
+        if (!(key in gProto)) { gProto[key] = () => undefined; added.push([gProto, key]); }
     }
+    return () => { for (const [proto, key] of added) delete proto[key]; };
 }
 
 const FRAME: UxFrame = { portrait: false, scale: 1, w: 800, h: 600, safe: { x: 0, y: 0, w: 800, h: 600 } };
@@ -70,8 +72,8 @@ async function withFakeServices(run: (lobbyFrame: FakeFrame, painter: UxPainter)
     const holder = ServiceLoader as unknown as { instance: unknown };
     const old = holder.instance;
     holder.instance = fake.instance;
+    const restore = patchStubNodes();
     try {
-        patchStubNodes();
         // 大廳主將：先載入，持有同一個快取 SpriteFrame
         const lobbyFrame = await loadGeneralPortrait('wei-yan') as unknown as FakeFrame | null;
         assert.isTrue(!!lobbyFrame && lobbyFrame.isValid, '大廳主將立繪應載入成功');
@@ -80,6 +82,7 @@ async function withFakeServices(run: (lobbyFrame: FakeFrame, painter: UxPainter)
         const painter = new UxPainter(root, () => undefined);
         await run(lobbyFrame!, painter);
     } finally {
+        restore();
         holder.instance = old;
     }
 }

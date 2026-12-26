@@ -31,6 +31,7 @@ import type { AcademyGoddessPrayerView } from '../../core/systems/nurture/Academ
 import type { PrayerFxPlan } from './AcademyGoddessPrayerFxAdapter';
 import { academyOutingMenuView, buildAcademyOutingMenuModel } from './AcademyOutingMenuView';
 import { academyTutorBonds, isTutorBondUnlocked } from '../../core/systems/nurture/AcademyOutingMenuViewModel';
+import { ACADEMY_MOOD_STAGES, ACADEMY_MOOD_STAGE_RULES, moodStageOf } from '../../core/systems/nurture/AcademyMood';
 import { academyMoodHintView, buildAcademyMoodHintModel } from './AcademyMoodHintBar';
 import { academyMidtermProgressView, buildAcademyMidtermProgressModel, isAcademyMidtermBarVisible } from './AcademyMidtermProgressBar';
 import { academySummerCampSelectView, buildAcademySummerCampSelectModel, type AcademySummerCampSelectModel } from './AcademySummerCampSelectView';
@@ -290,6 +291,8 @@ export interface AcademyFlowViewState {
  */
 export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.ledger.source.festival': '風華祭',
+    'ui.academy.flow.enroll.err.governor': '正任內政主事，卸下後才能入學',
+    'ui.academy.flow.sess.rest_energy_only': '心情普通時只回體力',
     'ui.academy.flow.enroll.need_token': '缺入學令：每季發放，或到商城購買',
     'ui.academy.flow.enroll.err.duplicate_person': '同一位武將不能重複上陣，請換掉一張',
     'ui.academy.flow.enroll.need_token_season': '缺入學令：下一季會再發一張，也可以到商城買',
@@ -313,6 +316,15 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.outing_mood_down': '{0}，心情變差了',
     // 重大共鳴打斷（單一見證鈕）內文；PROG-2-academy-mobile-1224 申請中
     'ui.academy.int.resonance.body': '武將與您心意相通，請見證這一刻',
+    // 待收新牌的決定視窗（AcademyPendingCardGuard）
+    'ui.academy.flow.pendingcard.title': '先決定新得的策論牌',
+    'ui.academy.flow.pendingcard.hint': '點一張手牌換掉它，或放棄新牌；決定後照原本的安排繼續。',
+    'ui.academy.flow.pendingcard.new_label': '新牌',
+    'ui.academy.flow.pendingcard.current_label': '換掉哪一張',
+    'ui.academy.flow.pendingcard.give_up': '放棄新牌',
+    'ui.academy.flow.pendingcard.give_up_confirm': '再按一次，確定放棄',
+    'ui.academy.flow.pendingcard.cancel': '先不決定（返回）',
+    'ui.academy.flow.pendingcard.blocked': '新得的策論牌還沒處理，請先在手牌換掉或放棄。',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */
@@ -497,7 +509,7 @@ export interface AcademySettleSummary {
     chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
     /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
-    /** 本回合師承共鳴加成百分比（例 186）；沒有師承加成時為 undefined，結算不顯示 */
+    /** 本回合師承共鳴多出的百分比（例 86）；沒有師承加成時為 undefined，結算不顯示 */
     mentorBonusPct?: number;
     pointsBefore: number;
     pointsAfter: number;
@@ -544,7 +556,7 @@ export interface SessionViewModel {
     /** 夏訓方針選擇是否打開（flowwire：窗口可開時自動跳出，入口鈕也可打開） */
     summerSelectOpen?: boolean;
     /** 學識點商店：有值＝打開，帶目前頁籤與頁碼（flowwire；購買邏輯另卡，購買鈕先停用） */
-    shop?: { tab: KnowledgeShopTab; page: number } | null;
+    shop?: { tab: KnowledgeShopTab; page: number; ownedIds?: readonly string[] } | null;
     /** 女神祈禱結果面板：有值＝顯示（演出結束或沒有演出元件時由控制器帶入） */
     prayer?: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan } | null;
 }
@@ -625,7 +637,7 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
-    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, settle.mentorBonusPct));
+    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, `+${settle.mentorBonusPct}`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
     if (settle.awaken) {
         lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
@@ -652,6 +664,12 @@ export function academyFatigueText(lookup: AcademyFlowTextLookup, raw: unknown):
     return academyTextOf(lookup, `${K}sess.fatigue.${fatigueLevel(fatigue)}`, fatigue.consecutiveTraining);
 }
 
+/** 這個心情下休息只回體力、心情不會變（照現行規則與資料判斷，只用來顯示說明） */
+export function restEnergyOnly(mood: number | undefined): boolean {
+    const r = ACADEMY_MOOD_STAGE_RULES;
+    return ACADEMY_MOOD_STAGES.enabled && r.p1.restNormalRisePct === 0 && moodStageOf(mood) === r.normalStage;
+}
+
 export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowTextLookup = IDENTITY_LOOKUP): AcademyFlowViewState {
     const t = (key: string, ...args: (string | number)[]): string => academyTextOf(lookup, K + key, ...args);
     const s = vm.snapshot;
@@ -675,7 +693,8 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         acSessEnergy: t('sess.energy_mood', s.energy, energyMax, clampMood(s.mood), t(`sess.mood.${moodTierOf(s.mood).id}`)),
         acLeaveLabel: t('leave'),
         acModeLabel: t('mode_label', controlModeText(lookup, s.controlMode)),
-        acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max),
+        acRestLabel: t('sess.rest', ACADEMY_GROWTH_RULES.energy.restGain.min, ACADEMY_GROWTH_RULES.energy.restGain.max)
+            + (restEnergyOnly(s.mood) ? `\n${t('sess.rest_energy_only')}` : ''),
         acSessNotice: vm.notice,
         acLineBubble: vm.lineText ?? '',
         acConfirmLabel: t('settle.confirm'),
@@ -757,10 +776,13 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcEventB = showEvent;
     enabled.btnAcEventA = showEvent;
     enabled.btnAcEventB = showEvent;
+    /** 手牌類型（天時／地利／人和），新版頁面畫類型圖示用；不是版面節點文字 */
+    const cardKinds: Record<string, string> = {};
     for (let i = 0; i < YINGCHUAN_HAND_LIMIT; i++) {
         const card = g.handCards[i];
         actives[`btnAcCard${i}`] = !showEvent && card !== undefined;
         texts[`acCardLabel${i}`] = card ? cardText(lookup, card, vm.pickedCards.indexOf(i) >= 0) : '';
+        cardKinds[`acCardKind${i}`] = card?.category ?? '';
         enabled[`btnAcCard${i}`] = idle && card !== undefined && (g.debatePending || g.pendingCard !== null);
     }
     const showDebate = idle && g.debatePending && !showEvent;
@@ -792,6 +814,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acGimmickTitle = zhTwText(schoolDef.title);
         texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
         texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
+        texts.acEventCLabel = zhTwText(schoolDef.options[2]?.label ?? {});
         texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
     } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
@@ -810,6 +833,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcSkip = false;
         actives.btnAcDecline = false;
     }
+    // 校內事件三選項：舊鈕多一顆 C（第 3 個選項）；兩選項與其他事件不出現
+    const eventC = schoolDef !== undefined && schoolDef.options.length >= 3;
+    actives.btnAcEventC = eventC;
+    enabled.btnAcEventC = eventC;
     // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）
     const midterm = buildAcademyMidtermProgressModel({ stats: s.stats, currentTurn: turnShown, turnTotalHistory: s.turnTotalHistory, midtermMissed: s.midtermMissed });
     const midtermBar = academyMidtermProgressView(midterm, lookup);
@@ -871,7 +898,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const shop = idle ? vm.shop ?? null : null;
     actives.acShopRoot = shop !== null;
     if (shop) {
-        const shopView = academyKnowledgeShopView(academyShopViewModel(s, shop.tab, shop.page), lookup, vm.tacticName);
+        const shopView = academyKnowledgeShopView(academyShopViewModel(s, shop.tab, shop.page, shop.ownedIds), lookup, vm.tacticName);
         Object.assign(texts, shopView.texts);
         Object.assign(actives, shopView.actives);
         Object.assign(enabled, shopView.enabled);
@@ -917,7 +944,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 疲勞（AcademyFatigue）：主畫面會覆寫精力行，所以合併後再接上；連續訓練 1 回合以上才顯示
     const fatigueText = academyFatigueText(lookup, s.academyFatigue);
     if (fatigueText && merged.acSessEnergy !== undefined) merged.acSessEnergy += `　${fatigueText}`;
-    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts };
+    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts: { ...pageTexts, ...cardKinds } };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */
@@ -929,7 +956,7 @@ export function academySummerSelectModel(s: Readonly<AcademyStateSnapshot>): Aca
  * 學識點商店的輸入：帳本讀 knowledgeLedger；戰法候選＝師承提示候選在前，再接戰法檔位表（同結業商店），沒有檔位的不列。
  * 本季已買次數與花費目前沒有存檔欄位，先帶 0（購買邏輯接線時一起補）。
  */
-export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: KnowledgeShopTab, page: number): KnowledgeShopViewModel {
+export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: KnowledgeShopTab, page: number, ownedIds: readonly string[] = []): KnowledgeShopViewModel {
     const tiers = ACADEMY_TACTIC_TIER_TABLE.tiers;
     const hintCounts = s.academyHintCounts ?? {};
     const ids = Array.from(new Set([...(s.academyHintCandidates ?? []), ...Object.keys(tiers)])).filter((id) => tiers[id] !== undefined);
@@ -940,9 +967,9 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
         facilityLevel: s.facilityLevel ?? 0,
         tactics: ids.map((id) => ({ id, tier: tiers[id], hintLevel: hintLevelFor(hintCounts, id) })),
         learnedIds: s.learnedTactics ?? [],
+        ownedIds,
         secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
         purchasesThisSeason: 0,
-        spentThisSeason: 0,
         turn: s.currentTurn,
         // 速學／敏學：折學費（買完由控制器寫回，換季點數歸零）
         quickLearn: s.quickLearn,

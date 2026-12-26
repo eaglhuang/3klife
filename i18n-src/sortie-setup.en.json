@@ -6,7 +6,7 @@
   "sortie.pick.effect.commander": "Lead {0}",
   "sortie.pick.effect.strategist": "Tactic +{0}",
   "sortie.pick.effect.deputy": "Food +{0}",
-  "sortie.pick.title.commander": "Change Lead",
+  "sortie.pick.title.commander": "New Commander",
   "sortie.pick.title.strategist": "Change Staff",
   "sortie.pick.title.deputy": "Change Supply",
   "sortie.pick.hint.commander": "More Leadership, more troops",
@@ -20,5 +20,7 @@
   "sortie.pick.sort.archer": "Sort: Archers",
   "sortie.pick.sort.pikeman": "Sort: Pikemen",
   "sortie.pick.clear": "Clear",
-  "sortie.pick.done": "Done"
+  "sortie.pick.done": "Done",
+  "sortie.pick.sort.recommend": "Sort: Top pick",
+  "sortie.pick.sort.rank": "Sort: Rank"
 }

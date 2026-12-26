@@ -4,17 +4,19 @@ process.env.TS_NODE_PROJECT = require('node:path').resolve(__dirname, '../tsconf
 require('ts-node/register/transpile-only');
 const { RetirementFlowController } = require('../assets/scripts/ui/core/RetirementFlowController');
 const general = (id, extra = {}) => ({ id, name: id, age: 65, ...extra });
+// 每次讀時間前進 1 秒，兩次按壓就隔超過確認間隔
+const stepClock = () => { let at = 0; return () => (at += 1000); };
 
 test('only living retirement-age owned generals are candidates', () => {
     const roster = [general('eligible'), general('young', { age: 64 }),
         general('dead', { status: 'DEAD' }), general('mentor', { isMentorCard: true })];
-    const flow = new RetirementFlowController({ roster: () => roster, retireGeneral: async () => {} });
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => roster, retireGeneral: async () => {} });
     assert.equal(flow.candidates().map(g => g.id).join(','), 'eligible');
 });
 test('first press confirms; second delegates once and reflects retirement', async () => {
     const roster = [general('one')];
     let calls = 0;
-    const flow = new RetirementFlowController({ roster: () => roster, retireGeneral: async id => {
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => roster, retireGeneral: async id => {
         assert.equal(id, 'one'); calls++; roster[0].isMentorCard = true;
     } });
     assert.equal(await flow.retire(), 'confirmation-required');
@@ -27,7 +29,7 @@ test('first press confirms; second delegates once and reflects retirement', asyn
 });
 test('selection change and cancellation require fresh confirmation', async () => {
     let calls = 0;
-    const flow = new RetirementFlowController({ roster: () => [general('one'), general('two')], retireGeneral: async () => { calls++; } });
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => [general('one'), general('two')], retireGeneral: async () => { calls++; } });
     await flow.retire(); flow.selectNext();
     assert.equal(flow.selected.id, 'two');
     assert.equal(await flow.retire(), 'confirmation-required');
@@ -38,7 +40,7 @@ test('selection change and cancellation require fresh confirmation', async () =>
 test('candidate disappearing never retires the replacement without confirmation', async () => {
     const roster = [general('one'), general('two')];
     let calls = 0;
-    const flow = new RetirementFlowController({ roster: () => roster, retireGeneral: async () => { calls++; } });
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => roster, retireGeneral: async () => { calls++; } });
     await flow.retire(); roster[0].status = 'dead';
     assert.equal(await flow.retire(), 'confirmation-required');
     assert.equal(flow.selected.id, 'two');
@@ -47,7 +49,7 @@ test('candidate disappearing never retires the replacement without confirmation'
 test('pending retirement blocks repeated submission and selection changes', async () => {
     let finish;
     let calls = 0;
-    const flow = new RetirementFlowController({ roster: () => [general('one'), general('two')], retireGeneral: () => {
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => [general('one'), general('two')], retireGeneral: () => {
         calls++; return new Promise(resolve => { finish = resolve; });
     } });
     await flow.retire(); const pending = flow.retire();
@@ -58,7 +60,7 @@ test('pending retirement blocks repeated submission and selection changes', asyn
     assert.equal(calls, 1);
 });
 test('failure remains retryable and never reports success', async () => {
-    const flow = new RetirementFlowController({ roster: () => [general('one')], retireGeneral: async () => { throw Error('save failed'); } });
+    const flow = new RetirementFlowController({ now: stepClock(), roster: () => [general('one')], retireGeneral: async () => { throw Error('save failed'); } });
     await flow.retire(); assert.equal(await flow.retire(), 'failed');
     assert.equal(flow.notice, 'save failed');
     assert.equal(flow.busy, false);

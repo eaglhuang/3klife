@@ -63,6 +63,18 @@ export const BUTTON = {
     off: glossy(SKIN.offFill, SKIN.offText),
 } as const;
 
+/**
+ * 藍釉主鈕：與大廳主鈕（白瓷 porcelain 的 main）同一支釉色與字色。
+ * 大廳那張底圖上半是淺藍，白字對比不到 4.5；這裡取同一支釉的深色端（tools_node/bake-porcelain-atlas.py 的 primary），
+ * 字色同 premium-kit-default.json 的 porcelain.main。
+ */
+export const MAIN_GLAZE: ButtonPaint = { fill: '#1f6f8e', edge: '#d9b45a', line: 3, radius: PILL, text: '#fffaf0', sub: '#fffaf0' };
+
+/** 危險鈕按過一次後的「確定」樣式：紅底白字 */
+export const CONFIRM_RED: ButtonPaint = { fill: '#b8332e', edge: '#7c1d1a', line: 3, radius: PILL, text: '#ffffff', sub: '#ffffff' };
+/** 同上，套白瓷材質的鈕：把同一張白瓷圖染紅（MaterialPlate 的 tint），不另畫 */
+export const CONFIRM_TINT = { plate: '#d8403a', ink: '#ffffff', shadow: '#6b1512' } as const;
+
 /** 向量小圖示：折線座標是 0～1（左上原點）；line＝描線、fill＝填滿 */
 type GlyphDef = { line?: number[][]; fill?: number[][] };
 function ring(cx: number, cy: number, r: number, n = 20): number[] {
@@ -88,7 +100,16 @@ const GLYPH = {
     cha: { line: PETALS, fill: [ring(0.5, 0.5, 0.09, 12)] },
     clock: { line: [ring(0.5, 0.5, 0.36), [0.5, 0.28, 0.5, 0.5, 0.66, 0.6]] },
     flag: { line: [[0.3, 0.14, 0.3, 0.88]], fill: [[0.3, 0.16, 0.8, 0.3, 0.3, 0.52]] },
+    /** 食堂：冒熱氣的碗 */
+    bowl: { line: [[0.36, 0.14, 0.42, 0.26, 0.36, 0.38], [0.6, 0.14, 0.66, 0.26, 0.6, 0.38]], fill: [[0.12, 0.5, 0.88, 0.5, 0.82, 0.68, 0.68, 0.82, 0.32, 0.82, 0.18, 0.68]] },
+    /** 清談手牌類型：天時（日）、地利（山）、人和（兩人） */
+    sky: { line: [[0.5, 0.06, 0.5, 0.18], [0.5, 0.82, 0.5, 0.94], [0.06, 0.5, 0.18, 0.5], [0.82, 0.5, 0.94, 0.5], [0.19, 0.19, 0.28, 0.28], [0.72, 0.72, 0.81, 0.81], [0.81, 0.19, 0.72, 0.28], [0.28, 0.72, 0.19, 0.81]], fill: [ring(0.5, 0.5, 0.22, 16)] },
+    earth: { line: [[0.08, 0.82, 0.38, 0.28, 0.54, 0.56, 0.68, 0.38, 0.92, 0.82, 0.08, 0.82]] },
+    people: { line: [[0.1, 0.84, 0.14, 0.62, 0.32, 0.54, 0.5, 0.62, 0.54, 0.84], [0.46, 0.84, 0.5, 0.62, 0.68, 0.54, 0.86, 0.62, 0.9, 0.84]], fill: [ring(0.32, 0.34, 0.12, 14), ring(0.68, 0.34, 0.12, 14)] },
     check: { line: [[0.16, 0.52, 0.4, 0.76, 0.86, 0.26]] },
+    /** 課程卡：右下箭頭、不能選的鎖 */
+    next: { line: [[0.34, 0.16, 0.72, 0.5, 0.34, 0.84]] },
+    lock: { line: [[0.3, 0.48, 0.3, 0.3, 0.4, 0.16, 0.6, 0.16, 0.7, 0.3, 0.7, 0.48]], fill: [[0.16, 0.46, 0.84, 0.46, 0.84, 0.9, 0.16, 0.9]] },
     /** 對話框小尖角（朝下） */
     tail: { fill: [[0, 0, 1, 0, 0.5, 1]] },
     faceHappy: { line: [[0.28, 0.6, 0.36, 0.71, 0.5, 0.76, 0.64, 0.71, 0.72, 0.6]], fill: EYES },

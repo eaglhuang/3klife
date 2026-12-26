@@ -1,6 +1,6 @@
 /**
  * AcademyGraduationPurchase 單元測試：結業規劃（tier1 自動學、奧義排除、無檔位暫不提供）與學識點購買
- * （累計計價、提示折扣、單季上限、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
+ * （累計計價、提示折扣、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
  */
 import { assert, TestSuite } from './TestRunner';
 import {
@@ -80,7 +80,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
     });
 
     suite.test('購買：扣點成功，帳本餘額與花費同步變動', () => {
-        const r = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0});
         assert.isTrue(r.ok, '餘額 50 買中檔 30 應成功');
         assert.equals(30, r.price, '首次價格 30');
         if (r.ok) {
@@ -91,7 +91,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
 
     suite.test('購買：餘額不足回 insufficient，帳本不變', () => {
         const ledger = createLedger(20);
-        const r = purchaseTactic(ledger, 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r = purchaseTactic(ledger, 'medium', { purchasesThisSeason: 0});
         assert.isFalse(r.ok, '20 點買 30 應失敗');
         if (!r.ok) {
             assert.equals('insufficient', r.reason, '原因為餘額不足');
@@ -100,31 +100,34 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
     });
 
     suite.test('購買：提示折扣依級數（Lv2 = −20%），未提示不給折扣（PM 裁定 12/07）', () => {
-        const hinted = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 2 });
+        const hinted = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, hintLevel: 2 });
         assert.equals(24, hinted.price, '30 × 80% = 24');
-        const plain = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 0 });
+        const plain = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, hintLevel: 0 });
         assert.equals(30, plain.price, '未提示原價 30');
     });
 
     suite.test('購買：累計計價，同季第二次更貴（small 第 2 次 17）', () => {
-        const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1, spentThisSeason: 15 });
-        assert.isTrue(r.ok, '單季花 15、上限 40，第 2 次 17 應可買');
+        const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1});
+        assert.isTrue(r.ok, '第 2 次 17 應可買');
         assert.equals(17, r.price, '第 2 次價格 17');
     });
 
-    suite.test('購買：單季上限擋下，帳本不變（reason season-cap）', () => {
-        const ledger = createLedger(500);
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        const r = purchaseTactic(ledger, 'small', { purchasesThisSeason: 2, spentThisSeason: cap - 10 });
-        assert.isFalse(r.ok, '超過單季上限應失敗');
-        if (!r.ok) {
-            assert.equals('season-cap', r.reason, '原因為單季上限');
-            assert.equals(500, r.ledger.balance, '餘額不被扣');
+    suite.test('購買：不設每季花費上限，有點數就買得到（大型 55 點也能買）', () => {
+        let ledger = createLedger(500);
+        let spent = 0;
+        for (let i = 0; i < 4; i++) {
+            const r = purchaseTactic(ledger, 'large', { purchasesThisSeason: i });
+            assert.isTrue(r.ok, `同一季第 ${i + 1} 次`);
+            if (!r.ok) return;
+            ledger = r.ledger;
+            spent += r.price;
         }
+        assert.isTrue(spent > 40, '舊上限 40 已不存在');
+        assert.equals(500 - spent, ledger.balance);
     });
 
     suite.test('購買：累計次數為負數丟錯，不靜默扣點', () => {
-        assert.throws(() => purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: -1, spentThisSeason: 0 }), '負數次數應丟錯');
+        assert.throws(() => purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: -1}), '負數次數應丟錯');
     });
 
     return suite;

@@ -134,7 +134,7 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
 
     suite.test('買戰法：價格與 purchaseTactic 相同，成功時同步扣點並記入用途 tactic', () => {
         const base = fundedLedger(40);
-        const ctx = { purchasesThisSeason: 0, spentThisSeason: 0 };
+        const ctx = { purchasesThisSeason: 0};
         const legacy = purchaseTactic(createLedger(40), 'small', ctx);
         const r = purchaseTacticWithKnowledge(base, 'TAC_A', 'small', { ...ctx, turn: 7 });
         assert.isTrue(r.ok, '買得起應成功');
@@ -146,16 +146,14 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
         }
     });
 
-    suite.test('買戰法：點數不足或超過季上限時失敗，帳本不變', () => {
+    suite.test('買戰法：點數不足時失敗、帳本不變；不設季上限', () => {
         const poor = fundedLedger(1);
-        const r1 = purchaseTacticWithKnowledge(poor, 'TAC_B', 'small', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r1 = purchaseTacticWithKnowledge(poor, 'TAC_B', 'small', { purchasesThisSeason: 0 });
         assert.isTrue(r1.ok === false && r1.reason === 'insufficient', '點數不足');
         assert.equals(poor, r1.ledger, '不足時帳本不變');
 
-        const rich = fundedLedger(500);
-        const r2 = purchaseTacticWithKnowledge(rich, 'TAC_C', 'large', { purchasesThisSeason: 0, spentThisSeason: 999 });
-        assert.isTrue(r2.ok === false && r2.reason === 'season-cap', '季上限優先');
-        assert.equals(rich, r2.ledger, '超上限時帳本不變');
+        const r2 = purchaseTacticWithKnowledge(fundedLedger(500), 'TAC_C', 'large', { purchasesThisSeason: 9 });
+        assert.isTrue(r2.ok, '同季買很多次仍可買');
     });
 
     suite.test('轉接：toSkillPointLedger 只取 balance／earned／spent，既有 AcademySkillPointLedger 可直接使用', () => {

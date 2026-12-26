@@ -163,6 +163,7 @@
     },
     {
       "id": "theme-ambush-bowang",
+      "holdSceneGambit": true,
       "recommendedSlotCount": 3,
       "name": "博望坡伏兵",
       "chainId": "four-themes-chain",

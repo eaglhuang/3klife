@@ -5,6 +5,7 @@
  * 數值全部在 assets/resources/data/academy-skill-points.json（PM 提案數值），這裡只做讀取與計算。
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
+import { knowsTactic } from '../InspiredTacticMap';
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
 import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 
@@ -33,8 +34,6 @@ export interface AcademySkillPointConfig {
     ceilingRatio: number;
     /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
     cumulativeStepPct: number;
-    /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
-    perSeasonSpendCap: number;
     maxSkillLevel: number;
 }
 
@@ -133,14 +132,6 @@ export function cumulativeLearnPrice(tier: AcademySkillTier, level: number, purc
 }
 
 /**
- * PM 裁定 12/07 第 3 點：單季花費上限。已花 spentThisSeason、再買 price 之後仍不超過 perSeasonSpendCap 才回 true。
- */
-export function withinSeasonCap(spentThisSeason: number, price: number): boolean {
-    if (!Number.isFinite(spentThisSeason) || !Number.isFinite(price) || spentThisSeason < 0 || price < 0) return false;
-    return spentThisSeason + price <= ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-}
-
-/**
  * §4 P0 第 1 列、§5 裁定 6：師承提示折扣（版本 C，Lv1–5 = 10／20／30／35／40%）。
  * PM 裁定 12/07 第 5 點：未提示（hintLevel 小於 1、非有限數）不給折扣，回 0。
  * hintLevel 超過 5 時 clamp 到 5。回傳百分比數字（例如 10 代表 −10%）。
@@ -233,6 +224,6 @@ export function tacticBlockReason(
     const secret = new Set<string>([...(tacticTiersJson as unknown as { secretTacticIds: string[] }).secretTacticIds, ...(options.secretIds ?? [])]);
     if (secret.has(tacticId)) return 'secret';
     const learned = new Set<string>(options.learnedIds ?? []);
-    if (learned.has(tacticId)) return 'learned';
+    if (knowsTactic(learned, tacticId)) return 'learned';
     return null;
 }

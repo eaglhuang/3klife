@@ -13,8 +13,9 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import {
     EARLY_QUIET_BOND_ROWS, SEASON_DIGEST_LIMIT, appendSeasonDigest, buildChronicleDigestNote, buildMissionDigestNote, isEarlyQuietSeason,
-    markSeasonDigestRead, normalizeSeasonDigest, planSeasonAdvanceFlow, seasonDigestUnreadCount, type SeasonDigestNote,
+    markSeasonDigestRead, normalizeSeasonDigest, planSeasonAdvanceFlow, seasonDigestUnreadCount, buildSheetDigestNote, buildOfferDigestNote, seasonOutcomeCues, type SeasonDigestNote,
 } from '../assets/scripts/core/systems/SeasonDigest';
+import { planSeasonFrontPopups } from '../assets/scripts/core/systems/SeasonPopupQueue';
 import { mindBadgeText } from '../assets/scripts/ui/components/mind/MindRequestView';
 import { SEASON_DIGEST_TEXTS, buildDigestRows } from '../assets/scripts/ui/components/mind/SeasonDigestView';
 import { buildSeasonReportPanelRows, buildSeasonReportPanelTexts } from '../assets/scripts/core/systems/SeasonReportPanel';
@@ -39,7 +40,7 @@ export function createSeasonDigestSuite(): TestSuite {
     const suite = new TestSuite('SeasonDigest（PROG-2-10068：首年前 2 季季報精簡）');
 
     suite.test('前 2 次換季（Y1 春、夏）走精簡流程；第 3 季起恢復完整流程', () => {
-        assert.isFalse(isEarlyQuietSeason(0), '開局還沒換季');
+        assert.isTrue(isEarlyQuietSeason(0), '第 1 年第 1 季首登也不彈季報');
         assert.isTrue(isEarlyQuietSeason(1));
         assert.isTrue(isEarlyQuietSeason(2));
         for (const total of [3, 4, 5, 8, 40]) assert.isFalse(isEarlyQuietSeason(total), `第 ${total} 季`);
@@ -52,10 +53,10 @@ export function createSeasonDigestSuite(): TestSuite {
         }
         for (const total of [3, 4, 9]) {
             const plan = planSeasonAdvanceFlow(total);
-            assert.isTrue(plan.showMissionStack);
-            assert.isTrue(plan.openChronicle);
-            assert.isFalse(plan.fileDigest);
-            assert.equals(undefined, plan.bondRowLimit, '第 3 季起維持原樣');
+            assert.isFalse(plan.showMissionStack, '任務回報併進收入畫面');
+            assert.isTrue(plan.openChronicle, '隔天首登的季報照舊');
+            assert.isTrue(plan.fileDigest);
+            assert.equals(undefined, plan.bondRowLimit, '第 3 季起結緣名單維持原樣');
         }
     });
 
@@ -188,14 +189,41 @@ export function createSeasonDigestSuite(): TestSuite {
         const start = scene.indexOf('private async _onClickAdvanceSeason');
         const body = scene.slice(start, scene.indexOf('private async _applyGachaMentorJournal', start));
         // followUps 仍照舊開性格事件與血統里程碑；只有季報（市井奇遇）受 flow 控制
-        assert.isTrue(body.includes('this._syncSeasonEventPopup();') && body.includes('this._syncLineagePopup();'), '決策彈窗照舊');
-        assert.isTrue(body.includes('flow.showMissionStack'));
+        assert.isTrue(body.includes('this._syncSeasonEventPopup();') && scene.includes("{ id: 'lineage', decision: true"), '決策彈窗照舊');
         assert.isFalse(/flow\.[a-zA-Z]*(Event|Lineage)/.test(body), '精簡旗標不控制決策彈窗');
         assert.isTrue(body.includes('bondRowLimit: flow.bondRowLimit'), '戰報照開（只縮結緣名單）');
-        assert.isTrue(body.includes('UIID.SeasonReport'), '戰報仍彈');
+        assert.isFalse(body.includes('services().ui.open(UIID.SeasonReport'), '戰報不自動彈');
+        assert.isTrue(body.includes('this._fileSeasonSheets('), '戰報與小報進信箱');
         // 紀要的種類只有純資訊報表
         const kindLine = /export type SeasonDigestKind = ([^;]+);/.exec(readSource('assets/scripts/core/systems/SeasonDigest.ts'));
-        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer'", kindLine?.[1]);
+        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news'", kindLine?.[1]);
+    });
+
+    suite.test('換季自動跳窗最多 2 個：成果卡併進本季收入，戰報／小報／任務回報／季報都不自動跳', () => {
+        const cues = [{ taskId: 'farm' }];
+        assert.equals(0, seasonOutcomeCues({ seasonIncome: { gold: 0, food: 180, troops: 1290 }, domesticOutcomeCues: cues }).length);
+        assert.equals(1, seasonOutcomeCues({ domesticOutcomeCues: cues }).length, '沒有收入畫面時成果卡照演');
+        assert.equals(0, planSeasonFrontPopups({}).length);
+        const scene = readLobbySceneSources();
+        assert.isTrue(scene.includes('const outcomeCues = seasonOutcomeCues(payload);'));
+        const start = scene.indexOf('private async _onClickAdvanceSeason');
+        const body = scene.slice(start, scene.indexOf('private async _applyGachaMentorJournal', start));
+        for (const opener of ['_showSeasonNews(', '_showMissionReportStack(', 'services().ui.open(']) assert.isFalse(body.includes(opener), opener);
+        assert.equals(1, body.split('this._eventModals.reward(').length - 1, '收入畫面只開一次');
+        assert.isTrue(body.includes('this._syncSeasonEventPopup();'), '事件二選一保留');
+    });
+
+    suite.test('信箱：戰報與小報是未讀紀要，存檔讀得回、本季可點開、讀不到版面時仍看得到內文', () => {
+        const report = buildSheetDigestNote('report', 3, '第1年3季', ['戰鬥：1 勝\n內政：屯田', '', '民心 +1']);
+        const news = buildSheetDigestNote('news', 3, '第1年2季', ['張飛告捷']);
+        const loaded = normalizeSeasonDigest(JSON.parse(JSON.stringify([report, news])));
+        assert.equals(2, seasonDigestUnreadCount(loaded));
+        const open = buildDigestRows(loaded, undefined, () => true);
+        assert.isTrue(open.every((r) => r.canOpen));
+        const text = open.find((r) => r.id === 'report-3')!.text;
+        assert.isTrue(text.startsWith('【季度戰報】第1年3季') && text.includes('民心 +1'));
+        assert.isTrue(open.find((r) => r.id === 'news-3')!.text.includes('張飛告捷'));
+        assert.isTrue(buildDigestRows(loaded).every((r) => !r.canOpen));
     });
 
     suite.test('信箱面板：有紀要就顯示入口、未讀紅點與去看看／知道了回呼（宿主可選接線，舊接線不受影響）', () => {
@@ -205,7 +233,27 @@ export function createSeasonDigestSuite(): TestSuite {
         assert.isTrue(readSource('assets/scripts/ui/components/mind/MindRequestView.ts').includes('requests.length > 0 || notes.length > 0') && panel.includes('mindMailState('), '只有紀要時入口也要顯示（入口條件在 mindMailState，面板與紅點共用）');
         const scene = readLobbySceneSources();
         assert.isTrue(scene.includes('openDigest: (id) => { this._openDigestNote(id); }'));
-        assert.isTrue(scene.includes('if (!planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle)'), '快進與隔天登入也走信箱');
+        assert.isTrue(scene.includes("if (trigger === 'season-advance' || !planSeasonAdvanceFlow(services().session.gameTime.totalSeasonsElapsed).openChronicle)"), '換季與快進的季報走信箱');
+    });
+
+    suite.test('信箱滿了先擠掉最舊的已讀，剛加入的不丟', () => {
+        let list: SeasonDigestNote[] = [];
+        for (let i = 0; i < SEASON_DIGEST_LIMIT; i++) list = appendSeasonDigest(list, buildOfferDigestNote(i));
+        list = markSeasonDigestRead(list, 'offer-5');
+        list = appendSeasonDigest(list, buildOfferDigestNote(100));
+        assert.equals(SEASON_DIGEST_LIMIT, list.length);
+        assert.isFalse(list.some((n) => n.id === 'offer-5'));
+        assert.isTrue(list.some((n) => n.id === 'offer-0'));
+        assert.equals('offer-100', list[list.length - 1].id);
+        list = appendSeasonDigest(list, buildOfferDigestNote(101));
+        assert.isFalse(list.some((n) => n.id === 'offer-0'), '全未讀才丟最舊');
+    });
+
+    suite.test('戰報紀要：欠薪排最前、人口其次，欠薪另有一則未讀', () => {
+        const src = require('fs').readFileSync(require('path').resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8').replace(/\r\n/g, '\n');
+        assert.contains(src, 'const body = [texts[SEASON_REPORT_POPULATION_LABEL_PATH], texts[SEASON_REPORT_ACTIONS_LABEL_PATH]');
+        assert.contains(src, '[...arrears, ...body]');
+        assert.contains(src, 'id: `arrears-${season}`');
     });
 
     return suite;

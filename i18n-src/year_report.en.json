@@ -1,0 +1,15 @@
+{
+  "ui.year_report.calm": "A quiet year",
+  "ui.year_report.confirm": "OK",
+  "ui.year_report.row_died": "{0} died, age {1}",
+  "ui.year_report.row_retire": "{0} is {1}. Consider retiring",
+  "ui.year_report.row_unwed": "{0} is unwed. Matchmaker soon!",
+  "ui.year_report.row_died_total": "Officers lost this year",
+  "ui.year_report.row_retire_total": "Of retiring age: {0}",
+  "ui.year_report.row_unwed_total": "Of age, unwed: {0}",
+  "ui.year_report.row_defense_victory": "Year-end fort held. Morale",
+  "ui.year_report.row_defense_defeat": "Year-end fort lost. Morale",
+  "ui.year_report.row_defense_rout": "Year-end rout. Morale",
+  "ui.year_report.row_defense_draw": "Year-end truce. Morale",
+  "ui.year_report.row_population": "People lost after siege"
+}

@@ -29,7 +29,7 @@ const RELATION_MAX = 100;
 
 export interface ImprisonedPersuadeResult {
     ok: boolean;
-    reason?: 'NO_SNAPSHOT' | 'PERSUADE_FAILED' | 'JOIN_FAILED';
+    reason?: 'NO_SNAPSHOT' | 'PERSUADE_FAILED' | 'JOIN_FAILED' | 'NEEDS_VISIT' | 'ALREADY_JOINED';
     rate: number;
     roll: number;
     line: string;
@@ -51,6 +51,11 @@ export interface ImprisonedRansomResult {
     nationId: string;
     relationGain: number;
     line: string;
+}
+
+/** 勸降失敗會把探望次數寫成 0；沒勸過的人沒有這個值，第一次不必先探望 */
+export function needsVisitBeforePersuade(visits: number | undefined): boolean {
+    return visits === 0;
 }
 
 /** 探望加成（百分點）；次數為負或非數字視為 0，超過上限不再加 */
@@ -84,6 +89,11 @@ export function ransomPriceOf(stats: { cha?: number; luk?: number; int?: number;
         .reduce<number>((sum, v) => sum + (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0), 0);
     const raw = Math.round(total * IMPRISONED_RANSOM_PER_STAT_POINT);
     return Math.max(IMPRISONED_RANSOM_MIN, Math.min(IMPRISONED_RANSOM_MAX, raw));
+}
+
+/** 人已在名冊（舊存檔重複）時的白話 */
+export function imprisonedAlreadyJoinedLine(name: string): string {
+    return `${name}：人已在麾下，牢籍就此註銷。`;
 }
 
 /** 招降成功白話 */

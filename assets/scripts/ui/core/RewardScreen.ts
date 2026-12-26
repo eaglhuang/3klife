@@ -12,7 +12,8 @@
  */
 import { Graphics, Label, Node, Sprite, Tween, tween, UITransform, Vec3 } from 'cc';
 import {
-    isResourceRow, REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardItems, rewardSourceText, rewardStage, rewardTitle, rolledAmount,
+    isResourceRow, REWARD_NAME, REWARD_TEXT, RewardFlow, RewardHold, rewardGradeText, rewardItems, rewardSourceText, rewardStage, rewardSubtitle,
+    rewardTitle, rolledAmount,
     type RewardGoods, type RewardItem, type RewardNote, type RewardNotice, type RewardResource, type RewardText,
 } from '../../core/reward/RewardScreenLogic';
 import { services } from '../../core/managers/ServiceLoader';
@@ -22,6 +23,9 @@ import { C, hex, MissionSceneArt, MissionScreenBase, type Cell } from '../missio
 import { flashGlow, GAIN_AT, GAIN_STEP, popNode } from './RewardMotion';
 import { rewardGoodsIcon, rewardGoodsName, rewardGoodsValue } from './RewardGoodsView';
 import { rewardScreenLayout, type RewardScreenLayout } from './RewardScreenLayout';
+import { SPOTLIGHT_CSS, spotlightLayout } from './RewardSpotlightLayout';
+import { MaterialPlate } from '../components/MaterialPlate';
+import { currentScreenCssScale } from './ReadableText';
 
 export interface RewardScreenDeps {
     /** Translation with a zh-TW fallback (I18nSystem.tr) */
@@ -31,11 +35,15 @@ export interface RewardScreenDeps {
     flyTarget?(res: RewardResource): Node | null;
     /** Redraw the top bar, which reads its values through `hold` */
     refreshBar?(): void;
+    /** 設計 px → CSS px；省略時讀目前畫面 */
+    cssScale?(): number;
 }
 
-const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'chestSecret', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
+const ICON: Readonly<Record<RewardResource, MissionIcon>> = { gold: 'gold', grain: 'grain', troops: 'troops', silver: 'silver', gems: 'gems', morale: 'fame', blindbox: 'chestMedium', knowledge: 'generalExp' };
 const SCENE = { yamen: 'gov_hall', town: 'mkt_street' } as const;
 const GLOW = '#ffcf4d';
+/** 白瓷材質載入前的淺底色 */
+const SPOT_PAPER = '#fbf6ea';
 const ART_AT = 0.6;
 const MAX_FACES = 5;
 const ROW_FACE = 60;
@@ -59,6 +67,9 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     private readonly _rowArt: string[] = [];
     /** Timers of the reveal and of the collect phase */
     private readonly _clock = { t: 0 };
+    /** 單一數值版型的跳動進度 */
+    private readonly _spot = { p: 0 };
+    private readonly _plates = new Map<string, Node>();
     private readonly _raiser = { t: 0 };
     private readonly _unsubscribe: () => void;
     private _waiters: Array<() => void> = [];
@@ -190,10 +201,12 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
 
     private _stop(): void {
         Tween.stopAllByTarget(this._clock);
+        Tween.stopAllByTarget(this._spot);
         for (const node of [this._flash, this._faceRoot, this._scene.node, ...this._cells.map((c) => c.node)]) Tween.stopAllByTarget(node);
     }
 
     private _play(): void {
+        if (this._flow.current?.spotlight) { this._playSpotlight(); return; }
         const items = this._items();
         const title = this._title();
         this._flash.active = false;
@@ -220,6 +233,10 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
 
     private _showAll(): void {
         this._stop();
+        if (this._flow.current?.spotlight) {
+            this._spotValue(1);
+            return;
+        }
         this._flash.active = false;
         this._faceRoot.setScale(1, 1, 1);
         this._items().forEach((_, i) => {
@@ -260,15 +277,18 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
     /** Draws texts and art only; which rewards are visible belongs to the reveal */
     private _render(): void {
         const notice = this._flow.current!;
+        if (notice.spotlight) { this._renderSpotlight(); return; }
         const items = this._items();
-        const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length));
-        this._shade.clear();
-        this._shade.fillColor = hex(C.back, 215);
-        const size = this.node.getComponent(UITransform)!.contentSize;
-        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
-        this._shade.fill();
+        const grade = rewardGradeText(notice);
+        const subtitle = rewardSubtitle(notice);
+        const L = this._beginPage((w, h) => rewardScreenLayout(w, h, items.length, { grade: !!grade, subtitle: !!subtitle }));
+        this._dimShade();
         this._panel(L.card, 30, C.panel, C.gold);
         this._title();
+        // Long text shrinks to the card width (the labels use SHRINK); without data nothing is shown
+        if (L.grade) this._text('grade', this._tr(grade!), L.grade, 46, notice.grade === 'fail' ? C.sub : C.title, 'center', true);
+        else this._text('grade', '', null, 46, C.sub, 'center', true);
+        this._text('subtitle', subtitle ?? '', L.subtitle, 28, C.sub, 'center');
         this._renderArt(notice);
         this._text('source', this._tr(rewardSourceText(notice)), L.source, 34, C.sub, 'center');
         items.forEach((item, i) => {
@@ -276,6 +296,75 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
             this._renderRow(i, item, isResourceRow(item) ? notice.notes?.[item.res] : undefined);
         });
         this._renderHint();
+    }
+
+    /** 共用白瓷材質板（不自畫）；節點同名重用 */
+    private _plate(name: string, r: RewardScreenLayout['card'], kind: 'panel' | 'main', cssScale: number): void {
+        let node = this._plates.get(name);
+        if (!node) {
+            node = this._child(name, this._layer);
+            this._plates.set(name, node);
+        }
+        this._place(node, r);
+        MaterialPlate.attach(node, { material: 'porcelain', kind, cssScale });
+    }
+
+    /** 半透明遮罩底 */
+    private _dimShade(): void {
+        this._shade.clear();
+        this._shade.fillColor = hex(C.back, 215);
+        const size = this.node.getComponent(UITransform)!.contentSize;
+        this._shade.rect(-size.width / 2, -size.height / 2, size.width, size.height);
+        this._shade.fill();
+    }
+
+    /** 數值由 0 跳到定值 */
+    private _playSpotlight(): void {
+        this._spot.p = 0;
+        this._spotValue(0);
+        popNode(this._faceRoot, 0.3, 1.14);
+        const spot = this._spot;
+        tween(spot).to(ROLL_SECONDS, { p: 1 }, { onUpdate: () => { if (this.alive()) this._spotValue(spot.p); } })
+            .call(() => { if (!this.alive()) return; this._spotValue(1); this._flow.animationDone(); }).start();
+    }
+
+    private _spotValue(p: number): void {
+        const spot = this._flow.current!.spotlight!;
+        this._spot.p = p;
+        const layout = this._layout as ReturnType<typeof spotlightLayout>;
+        this._text('spotValue', this._tr(REWARD_TEXT.amount, `${rolledAmount(spot.amount, p)}${spot.suffix}`), layout.gains[0], SPOTLIGHT_CSS.value * layout.unit, C.ink, 'center', true);
+    }
+
+    private _renderSpotlight(): void {
+        const notice = this._flow.current!;
+        const spot = notice.spotlight!;
+        const cssScale = this._deps.cssScale?.() ?? currentScreenCssScale();
+        const L = this._beginPage((w, h) => spotlightLayout(w, h, cssScale)) as ReturnType<typeof spotlightLayout>;
+        const font = (css: number): number => Math.round(css * L.unit);
+        this._dimShade();
+        // 淺色白瓷（spec-1227b 通用）：材質圖載好前先用淺底墊著
+        this._panel(L.card, 30, SPOT_PAPER, C.gold);
+        this._plate('SpotCard', L.card, 'panel', L.scale * cssScale);
+        this._text('title', this._tr(spot.title), L.title, font(SPOTLIGHT_CSS.title), C.ink, 'center', true);
+        const line = this._text('spotLine', this._tr(spot.line), L.source, font(SPOTLIGHT_CSS.line), C.ink, 'center');
+        line.enableWrapText = true;
+        line.lineHeight = Math.round(font(SPOTLIGHT_CSS.line) * 1.3);
+        this._scene.node.active = false;
+        this._place(this._faceRoot, L.art);
+        const ids = notice.art.generalIds.slice(0, 2);
+        const face = Math.min(L.art.h, L.art.w / 2.3);
+        ids.forEach((id, i) => {
+            this._faces[i] ??= new GeneralRingAvatar(this._faceRoot, face, `Face${i}`);
+            this._faces[i].node.active = true;
+            this._faces[i].resize(face);
+            this._faces[i].node.setPosition((i - (ids.length - 1) / 2) * face * 1.15, 0, 0);
+            this._faces[i].render({ generalId: id, tier: 1, gain: 0, gainText: '' });
+        });
+        // 主鈕只是提示：點任何地方都算（點擊由整個畫面處理，按鈕不另外接一次）
+        this._panel(L.hint, L.hint.h / 2, SPOT_PAPER, C.gold);
+        this._plate('SpotButton', L.hint, 'main', L.scale * cssScale);
+        this._text('spotButton', this._tr(spot.button), L.hint, font(SPOTLIGHT_CSS.button), C.ink, 'center', true);
+        this._spotValue(this._spot.p);
     }
 
     /** Affinity rows show the general's face where other rows show the resource icon */
@@ -346,6 +435,8 @@ export class RewardScreen extends MissionScreenBase<RewardScreenLayout> {
         const r = this._layout.art;
         const kind = notice.art.kind;
         const faces = notice.art.generalIds.slice(0, MAX_FACES);
+        this._scene.node.active = !notice.artName;
+        this._text('artName', notice.artName ?? '', notice.artName ? r : null, 46, C.title, 'center', true);
         this._place(this._scene.node, r);
         this._scene.render(SCENE[kind === 'yamen' ? 'yamen' : 'town'], r.w, r.h, 24, 0, faces.length > 0 ? 130 : 0);
         this._place(this._faceRoot, r);

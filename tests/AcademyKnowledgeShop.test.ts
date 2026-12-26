@@ -57,7 +57,6 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
         assert.equals(price, spendSum(r.state.ledger), '明細花費加總等於扣點');
         assert.isTrue(r.state.learnedTactics.includes('tactic-a'), '學會清單含新戰法');
         assert.equals(1, r.state.purchasesThisSeason, '同季購買次數 +1');
-        assert.equals(price, r.state.spentThisSeason, '同季花費 +學費');
         assert.equals('tactic-a', r.receipt.id, '收據帶戰法 id');
         assert.equals('tactic', r.receipt.kind, '收據用途為戰法');
         assert.equals(3, r.receipt.turn as number, '收據帶回合');
@@ -135,11 +134,15 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
         }
     });
 
-    suite.test('同季單季花費上限：超過 perSeasonSpendCap 回 season-cap', () => {
-        const s = stateWith(100000, { spentThisSeason: 1000000 });
-        const r = buyTactic(s, { tacticId: 'tactic-a', tier: 'large' });
-        assert.isFalse(r.ok, '超過上限不可買');
-        if (!r.ok) assert.equals('season-cap', r.reason, '原因為單季上限');
+    suite.test('不設每季花費上限：同一季連買大型戰法，只受點數限制', () => {
+        let s = stateWith(100000);
+        for (let i = 0; i < 5; i++) {
+            const r = buyTactic(s, { tacticId: 'big' + i, tier: 'large', slotCap: 99 });
+            assert.isTrue(r.ok, `第 ${i + 1} 次`);
+            if (!r.ok) return;
+            s = r.state;
+        }
+        assert.isTrue(100000 - s.ledger.balance > 40, '花超過舊上限');
     });
 
     suite.test('升學堂：0 級升 1 級扣 JSON 價格，回傳新等級與收據', () => {
@@ -224,7 +227,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
         s = stateWith(5000);
         let tier = 'NONE';
         for (let i = 0; i < 8; i++) {
-            const r = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'h' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+            const r = buyTactic({ ...s, purchasesThisSeason: 0}, { tacticId: 'h' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
             assert.isTrue(r.ok, '有提示可買');
             if (!r.ok) return;
             s = { ...r.state, learnedTactics: [] };
@@ -232,7 +235,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
         }
         assert.equals('SHARP', tier, '連買 8 次有提示戰法成敏學');
         const pct = quickLearnDiscountPct('SHARP');
-        const after = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'z', tier: 'small', hintLevel: 1, slotCap: 99 });
+        const after = buyTactic({ ...s, purchasesThisSeason: 0}, { tacticId: 'z', tier: 'small', hintLevel: 1, slotCap: 99 });
         assert.isTrue(after.ok, '敏學後可買');
         if (!after.ok) return;
         assert.isTrue(after.price < base, '敏學後學費低於原價');
@@ -282,7 +285,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
     suite.test('敏學：沒提示買戰法只換季不記點；有提示累計跨過門檻升速學', () => {
         let s = stateWith(5000);
         for (let i = 0; i < 3; i++) {
-            const r = buyTactic({ ...s, learnedTactics: [], purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'q' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+            const r = buyTactic({ ...s, learnedTactics: [], purchasesThisSeason: 0}, { tacticId: 'q' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
             assert.isTrue(r.ok, '可買');
             if (!r.ok) return;
             s = r.state;

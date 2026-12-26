@@ -18,6 +18,9 @@ import type { EncounterConfig } from '../../shared/BattleEntryParams';
 import { checkRecommendedLoadout, loadoutTagsOf, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
 import { loadoutSlotGapOf, recommendedSlotCountOf, type LoadoutSlotGap } from '../../core/systems/StageLoadoutSlots';
 import { stageThemeMechanicNotes } from '../../core/systems/StageThemeIntel';
+import { OUTMATCHED_RATIO } from '../../core/systems/DefeatDiagnosis';
+import { resolveEnemyReserve } from '../../core/systems/QuickResolveGate';
+import { createSortieState, type CreateSortieInput } from '../../core/systems/SortieDeploy';
 import { buildScoutPanelIntel, type ScoutEnemyLeader, type ScoutPanelIntel } from '../../core/systems/ScoutIntel';
 
 export interface ScoutPanelView {
@@ -34,6 +37,26 @@ export interface LobbyScout {
     weatherLine?: string;
     /** 推薦對策槽數與主將可裝槽數（關卡設計 §E，PROG-2-11212）；純提示，不影響能否出征 */
     slots?: LoadoutSlotGap;
+}
+
+/** 雙方兵力；敵軍明顯較多時出征鈕旁提醒一句，不擋出征 */
+export interface ScoutTroops { player: number; enemy: number }
+
+/** 整支出征部隊對敵方預備兵力，與極速決戰同一套算法；算不出來就不提醒 */
+export function scoutTroopsOf(input: CreateSortieInput | null, encounter: Readonly<EncounterConfig>): ScoutTroops | null {
+    if (!input) return null;
+    try {
+        return { player: createSortieState(input).poolMax, enemy: resolveEnemyReserve(encounter, 0) };
+    } catch {
+        return null;
+    }
+}
+
+/** 敵軍兵力是我方幾倍；還不到明顯不足、或沒有兵力資料時為 null */
+export function scoutTroopRatio(troops: ScoutTroops | null): number | null {
+    if (!troops || troops.enemy <= 0) return null;
+    const ratio = troops.enemy / Math.max(1, troops.player);
+    return ratio >= OUTMATCHED_RATIO ? ratio : null;
 }
 
 /**
@@ -68,8 +91,8 @@ export const SCOUT_PANEL_TEXTS = {
     autofillFailed: '換上失敗，戰法槽沒有變動，可再試一次或先照常出征',
 } as const;
 
-/** 極速決戰鈕的文案（鍵 scout.quick／scout.quickWrit）；免費次數用完時寫明會耗軍令狀 */
-const QUICK_TEXT = { quick: '極速決戰', quickWrit: '極速決戰（軍令狀 ×{0}）' } as const;
+/** 極速決戰鈕與兵力提醒的文案（鍵 scout.*）；免費次數用完時寫明會耗軍令狀 */
+const QUICK_TEXT = { quick: '極速決戰', quickWrit: '極速決戰（軍令狀 ×{0}）', troopsShort: '⚠ 敵軍兵力約是我方 {0} 倍，仍可出征' } as const;
 
 /** 這一關能不能極速決戰；沒給就不顯示按鈕 */
 export interface ScoutQuickOffer { allowed: boolean; usesWrit: boolean; writCost: number }
@@ -154,6 +177,7 @@ export class ScoutPanelController {
     private _scout: LobbyScout | null = null;
     private _quick: ScoutQuickOffer | null = null;
     private _choseQuick = false;
+    private _troops: ScoutTroops | null = null;
     private _resolve: ((sortie: boolean) => void) | null = null;
     private _hooks: ScoutAutofillHooks | null = null;
     /** 已按過「幫我換上」：保存當時列出的換上清單，按鈕改成「復原」 */
@@ -192,13 +216,14 @@ export class ScoutPanelController {
     }
 
     /** 開啟面板；前一輪還沒結束時，前一輪視為暫不出征 */
-    ask(scout: LobbyScout, hooks?: ScoutAutofillHooks, quick: ScoutQuickOffer | null = null): Promise<boolean> {
+    ask(scout: LobbyScout, hooks?: ScoutAutofillHooks, quick: ScoutQuickOffer | null = null, troops: ScoutTroops | null = null): Promise<boolean> {
         this.cancel();
         this._scout = scout;
         this._hooks = hooks ?? null;
         this._applied = null;
         this._autofillFailed = false;
         this._quick = quick;
+        this._troops = troops;
         this._choseQuick = false;
         return new Promise((resolve) => { this._resolve = resolve; });
     }
@@ -283,6 +308,7 @@ export class ScoutPanelController {
         const tx = (key: keyof typeof SCOUT_PANEL_TEXTS): string => this._text(key);
         const autofill = this._autofillView();
         const slotLine = this._slotLine(scout?.slots);
+        const ratio = scoutTroopRatio(this._troops);
         return {
             texts: {
                 scoutTitle: tx('title'),
@@ -300,6 +326,7 @@ export class ScoutPanelController {
                 scoutLoadoutMissing: this._text('loadoutMissing', gaps),
                 scoutLoadoutRisk: this._text('loadoutRisk', gaps),
                 scoutLoadoutNone: tx('loadoutNone'),
+                scoutTroopWarn: ratio === null ? '' : this._quickText('troopsShort', ratio >= 10 ? '10' : ratio.toFixed(1)),
                 scoutSortieLabel: tx('sortie'),
                 scoutCancelLabel: tx('cancel'),
                 scoutQuickLabel: this._quickLabel(),
@@ -311,6 +338,7 @@ export class ScoutPanelController {
                 scoutLoadoutMissing: state === 'missing',
                 scoutLoadoutRisk: state === 'high-risk',
                 scoutLoadoutNone: state === null,
+                scoutTroopWarn: ratio !== null,
                 btnScoutQuick: this._quick?.allowed === true,
                 btnScoutAutofill: autofill.show,
             },
@@ -321,9 +349,12 @@ export class ScoutPanelController {
 
     private _quickLabel(): string {
         const key = this._quick?.usesWrit ? 'quickWrit' : 'quick';
-        const cost = String(this._quick?.writCost ?? 0);
-        const found = this._lookup ? this._lookup(`scout.${key}`, cost) : '';
-        return (found && found !== `scout.${key}` ? found : QUICK_TEXT[key]).replace('{0}', cost);
+        return this._quickText(key, String(this._quick?.writCost ?? 0)).replace(/\s*([（(])/, '\n$1');
+    }
+
+    private _quickText(key: keyof typeof QUICK_TEXT, value: string): string {
+        const found = this._lookup ? this._lookup(`scout.${key}`, value) : '';
+        return (found && found !== `scout.${key}` ? found : QUICK_TEXT[key]).replace('{0}', value);
     }
 
     private _finish(sortie: boolean): void {

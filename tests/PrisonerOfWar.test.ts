@@ -3,6 +3,7 @@
  *
  * Unity 對照：EditMode Test，驗證戰後 DialogChoice 的結算結果與 SaveData 寫回。
  */
+import { advisorIntelOf } from '../assets/scripts/core/systems/AdvisorIntel';
 import { TestSuite, assert } from './TestRunner';
 import {
     createPowRecord,
@@ -148,7 +149,9 @@ export function createPrisonerOfWarSuite(): TestSuite {
         assert.equals('chen-gong', restored.prison.prisoners.map((p) => p.targetUid).join(','));
         assert.equals(100, restored.prison.fame);
         await restored.advanceSeason();
-        assert.equals(9, restored.prison.intel, '陳宮 INT 90 → 每季情報 9');
+        // 抓俘虜關閉期間另外加軍師回報（舊檔俘虜的產出照舊）
+        const advisor = advisorIntelOf(restored.roster.map((g) => g.int ?? g.stats?.int ?? 0), 0.2);
+        assert.equals(9 + advisor, restored.prison.intel, '陳宮 INT 90 → 每季情報 9，再加軍師回報');
     });
 
     suite.test('女俘虜帶 CAPTIVE 來源：SSR 封頂 SR、R 保留 R；男俘虜與試用傭兵不帶來源', () => {

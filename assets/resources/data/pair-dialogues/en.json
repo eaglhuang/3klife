@@ -1781,7 +1781,7 @@
    "lines": [
     {
      "A": "Fengxiao, slacking off with a book again?",
-     "B": "Gongshi, it's called saving my strength for when you need ideas."
+     "B": "Gongren, it's called saving my strength for when you need ideas."
     },
     {
      "A": "Someone has to clean up after your clever schemes, you know.",
@@ -3192,7 +3192,7 @@
    "lines": [
     {
      "A": "Hey Wenruo, buried in documents again in the hall?",
-     "B": "Gongtai, you're one to talk, wandering around with a pile of schemes."
+     "B": "Ziyang, you're one to talk, wandering around with a pile of schemes."
     },
     {
      "A": "Let's talk properly once the lord makes his call.",
@@ -3608,7 +3608,7 @@
    "relation": "同僚",
    "lines": [
     {
-     "A": "General Ci, your archery's gotten even sharper lately, huh?",
+     "A": "General Taishi, your archery's gotten even sharper lately, huh?",
      "B": "Ha, Lord Lu, you should worry more about your abacus than battles."
     },
     {
@@ -4594,7 +4594,7 @@
    "relation": "同僚",
    "lines": [
     {
-     "A": "General Ci, you got to the training grounds first again today?",
+     "A": "General Taishi, you got to the training grounds first again today?",
      "B": "Ha, you're even earlier, Lord Sun. I thought I was the first one here."
     },
     {

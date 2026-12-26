@@ -6,6 +6,7 @@
  * 畫面不寫任何機率常數。卡名由呼叫端傳入的 nameOf 解析（武將名冊、支援卡表各自提供）。
  */
 import type { RewardPoolEntryView, RewardPoolView } from '../../shared/api/ApiCommands';
+import { longRunTierRates } from './GachaLongRunRate';
 
 /** 稀有度由高到低；不在表內的等階排最後 */
 const TIER_ORDER: readonly string[] = ['SSR', 'SR', 'R'];
@@ -22,11 +23,27 @@ function entryText(e: RewardPoolEntryView, nameOf: (nameKey: string | null, entr
     return `${nameOf(e.nameKey, e.entryId)} ${formatRatePercent(e.rate)}`;
 }
 
+/** 公示要多寫「含保底約多少」的獎池；兌換規則與舊抽數但書跟兌換頁一起上（使用者 12/26 裁決：教官池） */
+export const RATE_EXTRA_POOL_ID = 'POOL_SUPPORT';
+
+export const RATE_EXTRA_ZH_TEXT: Readonly<Record<string, string>> = {
+    'gacha.support.rates.combined.title': '含保底機率',
+    'gacha.support.rates.combined': 'SSR 含保底約 {0}%',
+};
+
+export type RateTextLookup = (key: string, ...args: string[]) => string;
+
+function extraText(lookup: RateTextLookup | undefined, key: string, ...args: string[]): string {
+    const found = lookup ? lookup(key, ...args) : key;
+    if (found && found !== key) return found;
+    return RATE_EXTRA_ZH_TEXT[key].replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
+}
+
 /** 每列最多放幾張卡（列高固定，太長會被裁；超過就續到下一列） */
 export const RATE_ROW_CARDS = 4;
 
 /** 完整機率表：每個稀有度的 UP 與一般各自成列（一列最多 RATE_ROW_CARDS 張，逐張機率），再加保底與版本列 */
-export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string): GachaRateRow[] {
+export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string, lookup?: RateTextLookup): GachaRateRow[] {
     const rows: GachaRateRow[] = [];
     const rank = (t: string): number => { const i = TIER_ORDER.indexOf(t); return i < 0 ? TIER_ORDER.length : i; };
     const ordered = [...view.tiers].sort((a, b) => rank(a.tier) - rank(b.tier));
@@ -50,6 +67,11 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
     for (const p of view.pities) {
         const soft = p.softStartAt !== null ? `第 ${p.softStartAt} 抽起機率漸升，` : '';
         rows.push({ title: `${p.tier === 'SSR' ? 'SSR' : `${p.tier} 以上`} 保底`, detail: `${soft}第 ${p.hardAt} 抽必出（目前 ${p.counter} 抽，下一抽 ${formatRatePercent(p.nextPullRate)}）` });
+    }
+    if (view.poolId === RATE_EXTRA_POOL_ID) {
+        const t = (key: string, ...args: string[]): string => extraText(lookup, key, ...args);
+        const combined = (longRunTierRates(view).SSR ?? 0) * 100;
+        rows.push({ title: t('gacha.support.rates.combined.title'), detail: t('gacha.support.rates.combined', combined.toFixed(2)) });
     }
     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
     return rows;

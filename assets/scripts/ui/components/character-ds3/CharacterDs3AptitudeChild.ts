@@ -104,10 +104,12 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
     private _hint = '';
     private _offSpiritInserted: (() => void) | null = null;
     private _timers: ReturnType<typeof setTimeout>[] = [];
+    private _tallyTaps: ReadonlyArray<readonly [string, () => void]> | null = null;
 
     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] onMount', { rootPath: CharacterDs3AptitudeChild.ROOT_PATH });
         this._bindTallyButtons();
+        this._offSpiritInserted?.();
         this._offSpiritInserted = services().event.on(EVENT_NAMES.TallySpiritInserted, (data?: unknown) => {
             this._onSpiritInserted(data);
         });
@@ -187,15 +189,17 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
 
     /** 片段的按鈕沒有掛 Button，執行期補上（與裝備格相同做法） */
     private _bindTallyButtons(): void {
-        const handlers: ReadonlyArray<readonly [string, () => void]> = [
+        // 處理函式固定下來，重進分頁時先拆再掛
+        const handlers: ReadonlyArray<readonly [string, () => void]> = (this._tallyTaps ??= [
             ['AptitudeTally_btn_primary', () => this._onPrimary()],
             ['AptitudeTally_btn_secondary', () => { void this._onSecondary(); }],
             ['AptitudeTally_btn_detail', () => this._onDetail()],
-        ];
+        ]);
         for (const [name, handler] of handlers) {
             const node = ds3Node(this.binder, this.hostNode, name);
             if (!node) continue;
             if (!node.getComponent(Button)) node.addComponent(Button);
+            node.off(Button.EventType.CLICK, handler, this);
             node.on(Button.EventType.CLICK, handler, this);
         }
     }
@@ -388,17 +392,13 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         const generalId = this._ownedGeneralId();
         if (!next || !generalId) return;
         const current = this._currentCard();
-        // 更換算一次變更，只扣舊虎符的拔除懲罰（暫定，規格沒寫更換怎麼算）；從空槽裝上才有加成
-        const loyalty = current
-            ? await session.changeTallyLoyalty(generalId, 'unequip', current.quality)
-            : await session.changeTallyLoyalty(generalId, 'equip', next.quality);
-        if (!loyalty?.ok) {
-            this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
-            return;
-        }
-        if (current) await session.unequipTally(current.uid);
-        const result = await session.equipTally(uid, generalId);
-        if (!result?.ok) {
+        // 與新版裝備頁共用同一個單次存檔流程；更換只扣舊虎符的卸下分
+        const result = await session.commitTallyChange(generalId, uid);
+        if (!result.ok) {
+            if ('reason' in result && result.reason === 'SEASON_LIMIT') {
+                this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
+                return;
+            }
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[CharacterDs3AptitudeChild] 插卡失敗', { uid, generalId });
             this._setMode('view', '');
             return;
@@ -420,20 +420,19 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
             this._setMode('view', '');
             return;
         }
-        const loyalty = await session.changeTallyLoyalty(generalId, 'unequip', card.quality);
-        if (!loyalty) {
-            this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
-            return;
-        }
-        if (!loyalty.ok) {
+        const result = await session.commitTallyChange(generalId, null);
+        if (!result.ok) {
+            if ('reason' in result && result.reason !== 'SEASON_LIMIT') {
+                this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
+                return;
+            }
             // 本季已變更過：只剩強行沒收（HUM-05），懲罰較重，要再確認一次
             const warn = this.t('ui.general.tally.confiscate_warn', this._generalName, String(TALLY_CONFISCATE_LOYALTY_DROP));
             this._setMode('confirm-confiscate', `${TALLY_SLOT_SEASON_LIMIT}\n${warn}`);
             return;
         }
-        await session.unequipTally(card.uid);
         const lines = [this._tallyLine(tallyUnequipSpec(this._generalName, this._tallyNameOf(card)))];
-        if (loyalty.delta < 0) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
+        if (result.after < result.before) lines.push(this._tallyLine(tallyLoyaltyDropSpec(this._generalName)));
         this._setMode('view', lines.join('\n'));
     }
 

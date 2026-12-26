@@ -2,7 +2,7 @@
  * AcademyKnowledgeShopView — 學識點商店（買戰法、升學堂）畫面元件
  *
  * 涵蓋：價格與折扣價走 purchaseTacticWithKnowledge／季折扣（學堂等級）、買不了的原因
- * （奧義、已學會、點數不足、單季上限、學堂滿級）、點選只回呼 onBuy／onUpgrade 且不改帳本、
+ * （奧義、已學會、點數不足、學堂滿級）、點選只回呼 onBuy／onUpgrade 且不改帳本、
  * 分頁、版面節點與 skin 槽齊全、四語系語系鍵齊全。
  */
 import * as fs from 'fs';
@@ -68,7 +68,6 @@ const vm = (patch: Partial<KnowledgeShopViewModel> = {}): KnowledgeShopViewModel
         { id: 'tactic-battle-roar', tier: 'large' },
     ],
     purchasesThisSeason: 0,
-    spentThisSeason: 0,
     ...patch,
 });
 
@@ -85,7 +84,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
         assert.equals(30, medium.originalPrice, '中檔原價');
         assert.equals(27, medium.price, '中檔折後');
         const paid = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: 9,
+            purchasesThisSeason: 0, seasonDiscountPct: 9,
         });
         assert.isTrue(paid.ok, '實扣可成交');
         assert.equals(paid.price, small.price, '預覽價＝實扣價');
@@ -106,16 +105,16 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
     suite.test('同季買得越多越貴：累計計價走 purchaseTacticWithKnowledge', () => {
         const model = buildKnowledgeShopModel(vm({ purchasesThisSeason: 2 }));
         const paid = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
-            purchasesThisSeason: 2, spentThisSeason: 0, seasonDiscountPct: 9,
+            purchasesThisSeason: 2, seasonDiscountPct: 9,
         });
         assert.equals(paid.price, model.rows[0].price, '折後價');
         const base = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
-            purchasesThisSeason: 2, spentThisSeason: 0, seasonDiscountPct: 0,
+            purchasesThisSeason: 2, seasonDiscountPct: 0,
         });
         assert.equals(base.price, model.rows[0].originalPrice, '原價');
     });
 
-    suite.test('買不了的原因：奧義、已學會、點數不足、單季上限', () => {
+    suite.test('買不了的原因：奧義、已學會、點數不足', () => {
         const model = buildKnowledgeShopModel(vm({
             ledger: ledgerOf(20),
             tactics: [
@@ -131,7 +130,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
         assert.equals('learned', reasons[1], '已學會');
         assert.equals('insufficient', reasons[2], '點數不足');
         assert.equals(27 - 20, model.rows[2].shortBy, '還差點數');
-        assert.equals('season-cap', reasons[3], '單季上限');
+        assert.equals('insufficient', reasons[3], '大型戰法只看點數');
         for (const row of model.rows) assert.isFalse(row.canAct, `${row.id} 不可點`);
         const view = academyKnowledgeShopView(vm({ ledger: ledgerOf(20), tactics: [{ id: SECRET, tier: 'medium' }], learnedIds: [] }), identity);
         assert.isTrue(view.texts.shopRowReason0.indexOf('奧義') >= 0, '奧義原因文字');
@@ -247,11 +246,11 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
         assert.isTrue(fac.actives.shopTabFacilityOn, '升學堂頁籤亮');
     });
 
-    suite.test('頂部資訊：餘額、季折扣、本季已花', () => {
-        const view = academyKnowledgeShopView(vm({ spentThisSeason: 14 }), identity);
+    suite.test('頂部資訊：餘額、季折扣；不再顯示本季已花／上限', () => {
+        const view = academyKnowledgeShopView(vm(), identity);
         assert.isTrue(view.texts.shopBalance.indexOf('100') >= 0, '餘額');
         assert.isTrue(view.texts.shopSeasonDiscount.indexOf('9') >= 0, '季折扣');
-        assert.isTrue(view.texts.shopSeasonSpent.indexOf('14') >= 0, '本季已花');
+        assert.equals(undefined, view.texts.shopSeasonSpent, '不再有本季已花欄');
     });
 
     suite.test('元件不 import 引擎與 GameSession，也不自己寫價格公式', () => {
@@ -364,7 +363,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
 
     suite.test('花用明細分頁：列出買戰法的花用紀錄，只讀、按鈕停用；沒有紀錄顯示空狀態', () => {
         const spent = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: 9,
+            purchasesThisSeason: 0, seasonDiscountPct: 9,
         });
         assert.isTrue(spent.ok, '先買一筆');
         const ledger = spent.ledger;

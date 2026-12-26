@@ -5,10 +5,11 @@
  * 橫屏：左欄是標題與第 1 季四週格，右欄是教官對話與三顆按鈕（休息／修習／暫離）。
  * 直屏：由上而下同一順序排成一欄。所有文字由 AcademySessionPageModel 先備好，本檔只排版。
  */
+import { CONFIRM_RED } from './AcademyMobileSkin';
 import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect, type UxText } from './UxDraw';
 import type { AcademySessionExtra, AcademySessionPageView, SessionCourseInput, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
 import { trainingRingTier } from '../../core/systems/nurture/AcademyBondRingTraining';
-import { outingResultOverlay } from './AcademyOutingResultLayout';
+import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames } from './AcademyOutingPageLayout';
 import { ACADEMY_HELP_BUTTON_LABEL } from '../core/AcademyHelpButton';
 
 export const ACADEMY_SESSION_BG = 'life/scenes/edu_academy';
@@ -42,7 +43,14 @@ export function sessionBondTier(bond: number): ReturnType<typeof trainingRingTie
     return trainingRingTier(bond);
 }
 
+const OUTING_NAMES: AcademyOutingNames = { row: 'SessionMenuRow', close: 'SessionMenuClose', help: 'OutingResultHelp' };
+const OUTING_RESULT_NAMES: AcademyOutingNames = { ...OUTING_NAMES, close: 'OutingResultClose' };
+
 export function academySessionScreen(width: number, height: number, view: AcademySessionPageView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }, fx?: AcademySessionFxView): AcademySessionScreen {
+    // 外出結果與選單（外出、夏訓、帳本）是整頁白瓷釉版面；結果蓋過其他，說明面板開著時選單讓給說明
+    const ex = view.extra;
+    if (ex?.outingResult) return { ...academyOutingResultPage(width, height, insets, ex.outingResult, OUTING_RESULT_NAMES), chips: [] };
+    if (ex?.menu && !ex.shop && !ex.panel && !fx?.help.open) return { ...academyOutingMenuPage(width, height, insets, ex.menu, OUTING_NAMES), chips: [] };
     const f = uxFrame(width, height, insets);
     const out: UxItem[] = uxBackdrop(f, ACADEMY_SESSION_BG, 0.42);
     const chips: SessionChipAnchor[] = [];
@@ -289,7 +297,6 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     let free: UxRect | null = null;
     if (ex.shop) shopRegion(f, ex.shop, region, out, { fs, lh, rowH, btnH });
     else if (ex.panel) panelRegion(f, ex.panel, region, out, { fs, lh, btnH });
-    else if (ex.menu) menuRegion(f, ex.menu, region, out, { fs, lh, btnH });
     else free = courseRegion(f, ex, region, out, { fs, rowH }, fx);
     // 孩子立繪：只在沒有面板／商店／選單時放，並且只放在空位上（直屏＝課程列下方，橫屏＝左欄對話下方）
     const portraitSlot = p ? free : (ex.shop || ex.panel || ex.menu ? null : leftFree);
@@ -321,7 +328,6 @@ function sessionFull(f: UxFrame, v: AcademySessionPageView, ex: AcademySessionEx
     });
     if (fx?.help.open) helpOverlay(f, fx.help, out);
     // 外出結果小視窗畫在最上層：蓋住季事件等面板，點關閉後才輪到它們
-    if (ex.outingResult) outingResultOverlay(f, ex.outingResult, out);
 }
 
 /** 說明面板：蓋住整個修業頁內容區，標題、整段內文（縮字到能放下）、關閉鈕（動作同 ？ 鈕，再按一次收起） */
@@ -387,7 +393,7 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
 }
 
 /** 課程列內容（疊在按鈕上）：圖示、大字數值＋成長、次要資訊一行 */
-function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number, shown: number): void {
+export function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number, shown: number): void {
     const p = f.portrait;
     const iconS = Math.round(r.h - (p ? 10 : 16));
     const ix = r.x + 8;
@@ -465,7 +471,7 @@ function panelRegion(f: UxFrame, panel: NonNullable<AcademySessionExtra['panel']
     const btnTop = r.y + r.h - pad / 2 - (stacked ? nBtn * btnH + (nBtn - 1) * gap : btnH);
     if (stacked) {
         panel.buttons.forEach((b, i) => {
-            out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, s.fs, innerW - 12), size: s.fs, disabled: !b.enabled, x: r.x + pad, y: btnTop + i * (btnH + gap), w: innerW, h: btnH });
+            out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, s.fs, innerW - 12), size: s.fs, disabled: !b.enabled, ...(b.confirming ? { paint: CONFIRM_RED } : {}), x: r.x + pad, y: btnTop + i * (btnH + gap), w: innerW, h: btnH });
         });
     } else {
         panelButtons(out, panel.buttons, { x: r.x + pad, y: btnTop, w: innerW, h: btnH }, s.fs, gap);
@@ -476,7 +482,7 @@ function panelButtons(out: UxItem[], buttons: SessionPanelButton[], r: UxRect, s
     if (buttons.length === 0) return;
     const bw = (r.w - gap * (buttons.length - 1)) / buttons.length;
     buttons.forEach((b, i) => {
-        out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, size, bw - 12), size, disabled: !b.enabled, x: r.x + i * (bw + gap), y: r.y, w: bw, h: r.h });
+        out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, size, bw - 12), size, disabled: !b.enabled, ...(b.confirming ? { paint: CONFIRM_RED } : {}), x: r.x + i * (bw + gap), y: r.y, w: bw, h: r.h });
     });
 }
 
@@ -519,41 +525,4 @@ function shopRegion(f: UxFrame, shop: SessionShopInput, r: UxRect, out: UxItem[]
     out.push({ k: 'text', text: shop.pageInfo, size: s.fs, color: 'brown', align: 'center', valign: 'middle', x: ix + fw + gap, y: fy, w: fw, h: footH });
     out.push({ k: 'button', name: 'SessionShopNext', action: shop.next.action, style: 'dark', label: shop.next.label, size: s.fs, disabled: !shop.next.enabled, x: ix + (fw + gap) * 2, y: fy, w: fw, h: footH });
     out.push({ k: 'button', name: 'SessionShopClose', action: shop.close.action, style: 'gold', label: shop.close.label, size: s.fs, x: ix + (fw + gap) * 3, y: fy, w: fw, h: footH });
-}
-
-/** 選單（外出與療養、夏訓方針、學識帳本）：標題、說明行、每列一顆按鈕（名稱＋效果／原因）、底部關閉 */
-function menuRegion(f: UxFrame, menu: SessionMenuInput, r: UxRect, out: UxItem[], s: Pick<RegionSizes, 'fs' | 'lh' | 'btnH'>): void {
-    const pad = f.portrait ? 12 : 24;
-    const gap = f.portrait ? 4 : 8;
-    out.push({ k: 'box', style: 'paper', ...r });
-    const ix = r.x + pad;
-    const iw = r.w - pad * 2;
-    let y = r.y + pad / 2;
-    line(out, menu.title, s.fs + 3, 'ink', { x: ix, y, w: iw, h: s.lh + 4 }, true);
-    y += s.lh + 8;
-    const closeH = Math.min(s.btnH, f.portrait ? 40 : 64);
-    const bottom = r.y + r.h - pad / 2 - closeH - gap;
-    const rowN = menu.rows.length;
-    // 有列時，說明行單行顯示；沒有列（帳本）時說明占滿剩餘空間
-    if (rowN > 0) {
-        menu.lines.forEach((t) => { line(out, t, s.fs, 'brown', { x: ix, y, w: iw, h: s.lh }); y += s.lh; });
-        y += 2;
-        const rowH = Math.max(f.portrait ? 40 : 52, Math.min(f.portrait ? 54 : 110, (bottom - y - gap * (rowN - 1)) / rowN));
-        menu.rows.forEach((row, i) => {
-            const ry = y + i * (rowH + gap);
-            // 一列兩行各放一句：標題列放「名稱＋說明」（不能選時放原因），第二行放效果；每行各自縮字到七成為下限，仍放不下才截
-            const primary = row.reason ? `${row.title}　${row.reason}` : [row.title, row.desc].filter(Boolean).join('　');
-            const secondary = row.reason ? [row.desc, row.effect].filter(Boolean).join('　') : row.effect;
-            const labelFs = fitOneLineSize(primary, iw - 16, s.fs + 1, Math.round((s.fs + 1) * 0.7));
-            const subFs = fitOneLineSize(secondary, iw - 16, s.fs, Math.round(s.fs * 0.7));
-            out.push({
-                k: 'button', name: `SessionMenuRow${i}`, action: row.action, style: 'row', label: sessionClip(primary, labelFs, iw - 16),
-                sub: sessionClip(secondary, subFs, iw - 16), subSize: subFs, size: labelFs, disabled: !row.enabled, x: ix, y: ry, w: iw, h: rowH,
-            });
-        });
-    } else {
-        const body = menu.lines.join('\n');
-        wrapped(out, body, s.fs, 'brown', { x: ix, y, w: iw, h: Math.max(0, bottom - y) });
-    }
-    out.push({ k: 'button', name: 'SessionMenuClose', action: menu.close.action, style: 'gold', label: sessionClip(menu.close.label, s.fs, iw - 12), size: s.fs, disabled: !menu.close.enabled, x: ix, y: r.y + r.h - pad / 2 - closeH, w: iw, h: closeH });
 }

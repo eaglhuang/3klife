@@ -26,5 +26,13 @@
   "ui.academy.mood_turn.DOWN_CALLED.line": "被先生當眾點名答不出來，心情變差了",
   "ui.academy.mood_turn.DOWN_QUARREL.line": "和同窗為小事拌嘴，心情變差了",
   "ui.academy.mood_turn.DOWN_RAIN.line": "忽然下雨淋濕了衣裳，心情變差了",
-  "ui.academy.mood_turn.DOWN_PEN.line": "心愛的毛筆不見了，心情變差了"
+  "ui.academy.mood_turn.DOWN_PEN.line": "心愛的毛筆不見了，心情變差了",
+  "ui.academy.flow.sess.rest_energy_only": "心情普通時只回體力",
+  "ui.academy.mobile.wide_leave": "暫離",
+  "ui.academy.mobile.wide_leave_sub": "進度保留",
+  "ui.academy.mobile.hand_picked": "已選 {0}/{1}",
+  "ui.academy.mobile.card_sky": "天時",
+  "ui.academy.mobile.card_earth": "地利",
+  "ui.academy.mobile.card_people": "人和",
+  "ui.academy.help.session.focus_tip": "勁敵比試看五維總分：專精幾科通常比平均練有利。"
 }

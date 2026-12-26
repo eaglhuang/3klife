@@ -73,25 +73,30 @@ export function createLifeRadialMenuSuite(): TestSuite {
         const { Node } = cc;
         // cc 測試替身缺的畫面方法補空函式
         const noop = () => undefined;
-        const add = (proto: Record<string, unknown>, names: string) => { for (const n of names.split(' ')) if (!proto[n]) proto[n] = noop; };
+        const added: Array<() => void> = [];
+        const add = (proto: Record<string, unknown>, names: string) => { for (const n of names.split(' ')) if (!proto[n]) { proto[n] = noop; added.push(() => { delete proto[n]; }); } };
         add(cc.UITransform.prototype, 'setAnchorPoint setContentSize');
         add(cc.Graphics.prototype, 'clear rect roundRect circle ellipse moveTo lineTo bezierCurveTo quadraticCurveTo arc close fill stroke');
         add(Node.prototype, 'setPosition on off');
         add(Node.prototype, 'destroy');
-        if (!Node.prototype.addChild) Node.prototype.addChild = function (this: { children: unknown[] }, c: { parent: unknown }) { c.parent = this; this.children.push(c); };
-        const story = Object.assign(Object.create(LifeStoryHost.prototype), {
-            perf: {}, perfLife: { actor: 'a', target: 'b' }, lordPending: null, theater: null,
-        });
-        const node = new Node('Scene');
-        const scene = Object.assign(Object.create(LifeProtoScene.prototype), {
-            node, w: 390, h: 844, panX: 0, radial: null, practiceSceneId: 'mkt_street', talk: null, marriagePage: null,
-            streetEncounter: null, story, storyHold: {}, grabbedActor: null, workActing: null, escortActor: null,
-            bodyH: () => 80, isBigHeadStreet: () => true, tr: (k: string) => k,
-        });
-        assert.isTrue(scene.openRadial({ id: 'c', view: { root: { active: true } }, walker: { x: 0, y: 0 } }));
-        const menu = node.children.filter((n: { name: string }) => n.name === 'LifeRadialMenu')[0];
-        assert.isTrue(!!menu && menu.children.some((n: { name: string }) => n.name === 'Radial_chat'));
-        scene.radial.close();
+        if (!Node.prototype.addChild) { Node.prototype.addChild = function (this: { children: unknown[] }, c: { parent: unknown }) { c.parent = this; this.children.push(c); }; added.push(() => { delete Node.prototype.addChild; }); }
+        try {
+            const story = Object.assign(Object.create(LifeStoryHost.prototype), {
+                perf: {}, perfLife: { actor: 'a', target: 'b' }, lordPending: null, theater: null,
+            });
+            const node = new Node('Scene');
+            const scene = Object.assign(Object.create(LifeProtoScene.prototype), {
+                node, w: 390, h: 844, panX: 0, radial: null, practiceSceneId: 'mkt_street', talk: null, marriagePage: null,
+                streetEncounter: null, story, storyHold: {}, grabbedActor: null, workActing: null, escortActor: null,
+                bodyH: () => 80, isBigHeadStreet: () => true, tr: (k: string) => k,
+            });
+            assert.isTrue(scene.openRadial({ id: 'c', view: { root: { active: true } }, walker: { x: 0, y: 0 } }));
+            const menu = node.children.filter((n: { name: string }) => n.name === 'LifeRadialMenu')[0];
+            assert.isTrue(!!menu && menu.children.some((n: { name: string }) => n.name === 'Radial_chat'));
+            scene.radial.close();
+        } finally {
+            for (const undo of added) undo();
+        }
     });
 
     suite.test('一起吃飯／切磋用既有行為、每季上限 2；選單時間小於 15 秒', () => {

@@ -20,5 +20,7 @@
   "sortie.pick.sort.archer": "順：弓兵適性",
   "sortie.pick.sort.pikeman": "順：槍兵適性",
   "sortie.pick.clear": "外す",
-  "sortie.pick.done": "完了"
+  "sortie.pick.done": "完了",
+  "sortie.pick.sort.recommend": "順：おすすめ",
+  "sortie.pick.sort.rank": "順：官位"
 }

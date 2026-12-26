@@ -2,7 +2,7 @@
 /**
  * AcademyKnowledgeShop — 學識點花用（買戰法、升學堂）與花用明細（純邏輯，不依賴 cc，不接畫面）。
  *
- * - buyTactic：先擋奧義與已學會（tacticBlockReason），再核對點數與單季上限；戰法格滿時不寫入，
+ * - buyTactic：先擋奧義與已學會（tacticBlockReason），再核對點數（不設每季花費上限）；戰法格滿時不寫入，
  *   回傳 pendingReplace（候選＋目前已學戰法）交給玩家決定替換或放棄（照 #3899）。
  * - upgradeHall：學堂升一級，價格來自 assets/resources/data/academy-knowledge-shop.json。
  * - spendingDetails：從統一帳本的明細取出花用紀錄（依發生順序）。
@@ -21,7 +21,6 @@ import { FACILITY_MAX_LEVEL } from './AcademyFacilityLevel';
 import {
     quoteTacticPrice,
     tacticBlockReason,
-    withinSeasonCap,
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
 import { ACADEMY_TACTIC_SLOTS } from './AcademyTypes';
@@ -36,13 +35,12 @@ export interface AcademyKnowledgeShopConfig {
 
 export const ACADEMY_KNOWLEDGE_SHOP_CONFIG = shopJson as unknown as AcademyKnowledgeShopConfig;
 
-/** 商店狀態：帳本、已學戰法、學堂等級，以及本季購買統計（計價與單季上限用）。 */
+/** 商店狀態：帳本、已學戰法、學堂等級，以及本季購買次數（計價用）。 */
 export interface KnowledgeShopState {
     readonly ledger: AcademyKnowledgeLedger;
     readonly learnedTactics: readonly string[];
     readonly facilityLevel: number;
     readonly purchasesThisSeason: number;
-    readonly spentThisSeason: number;
     /** 速學／敏學特質（選填；缺值＝初始）：買戰法時依等級折學費，並以提示級數記點 */
     readonly quickLearn?: AcademyQuickLearnTraitState;
 }
@@ -53,7 +51,7 @@ export interface KnowledgeShopPendingReplace {
     readonly currentTactics: string[];
 }
 
-export type KnowledgeShopBuyReason = 'secret' | 'learned' | 'insufficient' | 'season-cap' | 'invalid-amount' | 'slot-full';
+export type KnowledgeShopBuyReason = 'secret' | 'learned' | 'insufficient' | 'invalid-amount' | 'slot-full';
 
 /** 花用收據（買戰法或升學堂成功時回傳）。 */
 export interface KnowledgeShopReceipt {
@@ -85,7 +83,7 @@ export type KnowledgeShopUpgradeResult =
 
 /** 建立商店初始狀態（學堂 0 級、無已學戰法、本季統計為 0）。 */
 export function createKnowledgeShopState(ledger: AcademyKnowledgeLedger, facilityLevel = 0): KnowledgeShopState {
-    return { ledger, learnedTactics: [], facilityLevel, purchasesThisSeason: 0, spentThisSeason: 0 };
+    return { ledger, learnedTactics: [], facilityLevel, purchasesThisSeason: 0 };
 }
 
 export interface BuyTacticOptions {
@@ -100,7 +98,7 @@ export interface BuyTacticOptions {
 }
 
 /**
- * 買戰法。順序：奧義／已學會（tacticBlockReason）→ 計價與點數、單季上限 → 戰法格滿則回 slot-full＋pendingReplace
+ * 買戰法。順序：奧義／已學會（tacticBlockReason）→ 計價與點數 → 戰法格滿則回 slot-full＋pendingReplace
  * （不扣點、不寫入）→ 否則扣點並加入已學清單。
  */
 export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions): KnowledgeShopBuyResult {
@@ -121,9 +119,6 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
     if (state.ledger.balance < price) {
         return { ok: false, state, price, reason: 'insufficient', pendingReplace: null };
     }
-    if (!withinSeasonCap(state.spentThisSeason, price)) {
-        return { ok: false, state, price, reason: 'season-cap', pendingReplace: null };
-    }
     const cap = options.slotCap ?? ACADEMY_TACTIC_SLOTS;
     if (state.learnedTactics.length >= cap) {
         return {
@@ -136,7 +131,6 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
     }
     const bought = purchaseTacticWithKnowledge(state.ledger, options.tacticId, options.tier, {
         purchasesThisSeason: state.purchasesThisSeason,
-        spentThisSeason: state.spentThisSeason,
         hintLevel: options.hintLevel,
         seasonDiscountPct: options.seasonDiscountPct,
         quickLearnPct,
@@ -145,14 +139,13 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
         secretIds: options.secretIds,
     });
     if (!bought.ok) {
-        return { ok: false, state, price, reason: bought.reason === 'season-cap' ? 'season-cap' : bought.reason === 'insufficient' ? 'insufficient' : 'invalid-amount', pendingReplace: null };
+        return { ok: false, state, price, reason: bought.reason === 'insufficient' ? 'insufficient' : 'invalid-amount', pendingReplace: null };
     }
     const nextState: KnowledgeShopState = {
         ...state,
         ledger: bought.ledger,
         learnedTactics: [...state.learnedTactics, options.tacticId],
         purchasesThisSeason: state.purchasesThisSeason + 1,
-        spentThisSeason: state.spentThisSeason + bought.price,
         // 以提示折扣學會（提示級數達門檻）記一點速學點數；沒提示不計
         quickLearn: recordSkillLearned(state.quickLearn ?? createQuickLearnTrait(), { hintLevel: options.hintLevel ?? 0 }),
     };

@@ -4,8 +4,9 @@
  * Unity 對照：對 Presenter 寫 EditMode 測試，不開場景。
  */
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
-import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf, loyaltyTagOf } from '../assets/scripts/ui/general-detail/GeneralDetailInfoModel';
 import { assert, TestSuite } from './TestRunner';
+import { loyaltyGaugeOf } from '../assets/scripts/core/systems/LoyaltyGauge';
 
 const t = infoTextOf();
 const cfg = (extra: Record<string, unknown> = {}) => ({ id: 'guan-yu', name: '關羽', ...extra } as unknown as GeneralConfig);
@@ -16,11 +17,41 @@ export function createGeneralDetailInfoSuite(): TestSuite {
 
     suite.test('身分：查不到的項目整列不顯示，不露未知與內部代碼', () => {
         const rows = buildIdentityRows(cfg(), t);
-        assert.equals(1, rows.length);
+        assert.equals('姓名 官職', rows.map((r) => r.label).join(' '));
         assert.equals('姓名', rows[0].label);
         assert.equals('關羽', rows[0].value);
         assert.isTrue(!rows.some((r) => r.value === '未知' || r.value.includes('guan-yu')), '不可露未知或內部編號');
         assert.isTrue(!hasUndefined(rows.map((r) => r.value)), '不可有 undefined');
+    });
+
+    suite.test('身分：稱號只是自己的名字或沒填，官職寫未任官；真的稱號照舊', () => {
+        const office = (title?: string) => buildIdentityRows(cfg({ title }), t).find((r) => r.label === '官職')?.value;
+        assert.equals('未任官', office('【關羽】'));
+        assert.equals('未任官', office());
+        assert.equals('【美髯公】', office('【美髯公】'));
+    });
+
+    suite.test('忠誠：名冊武將多一列，偏低上色；轉蛋武將寫鎖定；看別人不列', () => {
+        const row = (state?: { loyalty: number; isGachaHero: boolean }) => buildIdentityRows(cfg(), t, loyaltyGaugeOf(state)).find((r) => r.label === '忠誠');
+        assert.equals('80／100', row({ loyalty: 80, isGachaHero: false })?.value);
+        assert.equals(undefined, row({ loyalty: 80, isGachaHero: false })?.tint);
+        assert.isTrue(row({ loyalty: 45, isGachaHero: false })?.tint !== row({ loyalty: 20, isGachaHero: false })?.tint);
+        assert.equals('100　鎖定', row({ loyalty: 0, isGachaHero: true })?.value);
+        assert.isTrue(!buildIdentityRows(cfg(), t).some((r) => r.label === '忠誠'));
+    });
+
+    suite.test('忠誠小籤：低於 50 才出現，沒有紀錄的（50）不掛', () => {
+        const tag = (loyalty: number, isGachaHero = false) => loyaltyTagOf(loyaltyGaugeOf({ loyalty, isGachaHero }), t)?.text ?? null;
+        assert.equals('忠誠 49', tag(49));
+        assert.equals(null, tag(50));
+        assert.equals(null, loyaltyTagOf(loyaltyGaugeOf(undefined), t));
+        assert.equals(null, tag(10, true));
+        assert.equals(null, loyaltyTagOf(undefined, t));
+    });
+
+    suite.test('生涯：沒打過仗不評退役等級，打過才有', () => {
+        assert.equals('未知', buildCareerView(null, t, 'S1').retireLine);
+        assert.equals('N', buildCareerView({ wins: 1, losses: 0 }, t, 'S1').retireLine);
     });
 
     suite.test('身分：陣營代碼顯示中文，模板與來源不列出', () => {

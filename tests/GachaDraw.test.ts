@@ -131,7 +131,7 @@ export function createGachaDrawSuite(): TestSuite {
         assert.throws(() => drawGeneralOnce(empty, normalizeGachaPity(undefined), () => 0.5));
     });
 
-    suite.test('支援卡池機率表：SSR ≈ 3%，SR ≈ 17% + 小保底提升（0.80/50）', () => {
+    suite.test('支援卡池機率表：SSR ≈ 5%，SR ≈ 25% + 小保底提升（0.70/50）（使用者 12/26 裁決）', () => {
         assert.isTrue(Math.abs(GACHA_MENTOR_RARITY_RATES.SSR + GACHA_MENTOR_RARITY_RATES.SR + GACHA_MENTOR_RARITY_RATES.R - 1) < 1e-9);
         const rng = lcg(20261025);
         let pity = normalizeGachaPity(undefined);
@@ -143,7 +143,7 @@ export function createGachaDrawSuite(): TestSuite {
             counts[drawn.rarity]++;
         }
         const expectedSr = GACHA_MENTOR_RARITY_RATES.SR + GACHA_MENTOR_RARITY_RATES.R / 50;
-        assert.isTrue(Math.abs(counts.SSR / N - 0.03) < 0.003, `SSR 實際 ${counts.SSR / N}`);
+        assert.isTrue(Math.abs(counts.SSR / N - 0.05) < 0.003, `SSR 實際 ${counts.SSR / N}`);
         assert.isTrue(Math.abs(counts.SR / N - expectedSr) < 0.005, `SR 實際 ${counts.SR / N}，期望 ${expectedSr}`);
     });
 

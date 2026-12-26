@@ -99,6 +99,58 @@ export function createEventModalCoordinatorSuite(): TestSuite {
         assert.equals(1, job('b').presented);
     });
 
+    suite.test('nothing cuts in while another window is open; after it closes they play in order', async () => {
+        let windowOpen = true;
+        const shown: FakeJob[] = [];
+        const order: string[] = [];
+        const coordinator = new EventModalCoordinator<string>({
+            isBlocked: () => windowOpen,
+            jobFor: (_kind, payloads) => {
+                const job = new FakeJob();
+                shown.push(job);
+                order.push(payloads[0]);
+                return job;
+            },
+        });
+        let done = 0;
+        void coordinator.enqueue('season-event', 4, 'event').then(() => { done++; });
+        void coordinator.enqueue('reward', null, 'reward').then(() => { done++; });
+        await settle();
+        coordinator.tick(EVENT_MODAL_STALL_MS * 10);
+        assert.equals(0, shown.length);
+        assert.isTrue(coordinator.isHeld());
+        assert.equals(0, done);
+
+        windowOpen = false;
+        coordinator.tick(16);
+        assert.equals('reward', order.join(','));
+        // A window opening over a running modal neither cancels it nor lets the next one in
+        windowOpen = true;
+        coordinator.tick(16);
+        assert.equals(0, shown[0].cancelled);
+        shown[0].close();
+        await settle();
+        assert.equals(1, shown.length);
+
+        windowOpen = false;
+        coordinator.tick(16);
+        shown[1].close();
+        await settle();
+        assert.equals('reward,event', order.join(','));
+        assert.equals(2, done);
+        assert.isTrue(coordinator.isIdle());
+    });
+
+    suite.test('dispose while held releases every waiter', async () => {
+        const coordinator = new EventModalCoordinator<string>({ isBlocked: () => true, jobFor: () => new FakeJob() });
+        let done = false;
+        void coordinator.enqueue('reward', null, 'a').then(() => { done = true; });
+        await settle();
+        coordinator.dispose();
+        await settle();
+        assert.isTrue(done);
+    });
+
     suite.test('a job that throws does not block the queue', async () => {
         const shown: string[] = [];
         const coordinator = new EventModalCoordinator<string>({

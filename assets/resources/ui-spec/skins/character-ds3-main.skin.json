@@ -10138,9 +10138,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#ffc107"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_weapon": {
       "kind": "label-style",
@@ -10248,9 +10248,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#9c27b0"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_armor": {
       "kind": "label-style",
@@ -10358,9 +10358,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#2196f3"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_accessory": {
       "kind": "label-style",
@@ -10468,9 +10468,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#9c27b0"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_mount": {
       "kind": "label-style",
@@ -10578,9 +10578,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#4d4635"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_tome": {
       "kind": "label-style",
@@ -10661,9 +10661,9 @@
           }
         ]
       },
-      "cornerRadius": 10,
+      "cornerRadius": 4,
       "borderWidth": 2,
-      "borderColor": "#4d4635"
+      "borderColor": "#efca72"
     },
     "auto.character-ds3-tab-equip.equiptitle_treasure": {
       "kind": "label-style",

@@ -134,7 +134,7 @@ export function unlockedLobbyActions(rank: number): string[] {
 
 /** 未解鎖按鈕上的字：兩行「🔒天下沙盤」「郡守開放」（按鈕寬度有限，分行字才不會縮太小）；沒鎖回原名稱 */
 export function lockedActionLabel(name: string, lock: LobbyActionLock): string {
-    return lock.locked ? `🔒${name}\n${lock.requiredTitle}開放` : name;
+    return lock.locked ? `${name}\n${lock.requiredTitle}\n🔒開放` : name;
 }
 
 /** 升到某階位需要的累積官職經驗；查不到（或階位 1）回 0。數值來自 officer-tiers.json 安裝後的門檻表，不寫死 */

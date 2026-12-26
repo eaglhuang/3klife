@@ -1,8 +1,9 @@
 /**
  * SupportPoolRoll.test.ts — SUP-10（PROG-2-9243）教官池 POOL_SUPPORT（doc_spec_1264 §16～§18、TC-SUP-12／13／14）
  *
+ * 使用者 12/26 裁決取代 11/22：基礎 SSR 5%／SR 25%／R 70%，每累計 200 抽可換一張自選 SSR、可重複。
  * 鎖住：itemQuery 從支援卡表展開成 25 張逐卡項目；逐卡機率與規格 §17 表一致且總和為 1；
- * 十萬次蒙地卡羅與公開機率誤差 < 0.5 個百分點；硬保底（SSR 80、SR 以上 10）必出；
+ * 十萬次蒙地卡羅與公開機率誤差 < 0.5 個百分點；硬保底（SSR 90、SR 以上 10）必出；含保底長期 SSR 約 5.56%；
  * 教官池只收連線券（銀兩、靈玉都不收）；走 reward.roll＋supportCard 效果發卡（十連入帳、重複轉傳承／學分）；
  * 機率說明的完整機率表由 reward.pools 排出，沒有寫死的機率常數；開局禮包的連線券夠抽一次十連。
  *
@@ -29,7 +30,8 @@ import { DeterministicRngSession } from '../assets/scripts/shared/foundation/Det
 import { DEFAULT_ITEM_CONFIG, type HolderRef } from '../assets/scripts/shared/item/ItemConfig';
 import { emptyItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
 import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
-import { poolViewOf } from '../assets/scripts/shared/reward/RewardDisclosure';
+import { poolViewOf, tallyViewsOf } from '../assets/scripts/shared/reward/RewardDisclosure';
+import { longRunTierRates } from '../assets/scripts/core/gacha/GachaLongRunRate';
 import { buildRewardPools, legacyPoolIdsOf } from '../assets/scripts/shared/reward/RewardRoster';
 import { emptyRewardMeta, rollPool, type RewardMeta } from '../assets/scripts/shared/reward/RewardRules';
 import { findSupportCard, normalizeSupportCards } from '../assets/scripts/shared/support/SupportCardConfig';
@@ -105,15 +107,15 @@ export function createSupportPoolRollSuite(): TestSuite {
     suite.test('逐卡機率與規格 §17 表一致、總和為 1（TC-SUP-12）', () => {
         const view = poolViewOf(support, true, {});
         const rate = (id: string): number => view.tiers.flatMap((t) => t.entries).find((e) => e.entryId === id)!.rate;
-        assert.isTrue(Math.abs(rate('SUP_HUA_TUO') - 0.015) < 1e-9);
-        assert.isTrue(Math.abs(rate('SUP_SIMA_HUI') - 0.0025) < 1e-9);
-        assert.isTrue(Math.abs(rate('SUP_PANG_DEGONG') - 0.051) < 1e-9);
-        assert.isTrue(Math.abs(rate('SUP_LU_ZHI') - 0.17 * 0.4 / 9) < 1e-9, 'SR 一般 0.756%');
-        assert.isTrue(Math.abs(rate('SUP_MA_RONG') - 0.8 / 7) < 1e-9, 'R 11.429%');
+        assert.isTrue(Math.abs(rate('SUP_HUA_TUO') - 0.025) < 1e-9);
+        assert.isTrue(Math.abs(rate('SUP_SIMA_HUI') - 0.025 / 6) < 1e-9);
+        assert.isTrue(Math.abs(rate('SUP_PANG_DEGONG') - 0.075) < 1e-9);
+        assert.isTrue(Math.abs(rate('SUP_LU_ZHI') - 0.25 * 0.4 / 9) < 1e-9, 'SR 一般 1.111%');
+        assert.isTrue(Math.abs(rate('SUP_MA_RONG') - 0.7 / 7) < 1e-9, 'R 10%');
         const total = view.tiers.reduce((sum, t) => sum + t.entries.reduce((s, e) => s + e.rate, 0), 0);
         assert.isTrue(Math.abs(total - 1) < 1e-9);
-        assert.equals('0.756%', formatRatePercent(rate('SUP_LU_ZHI')));
-        assert.equals('1.5%', formatRatePercent(0.015));
+        assert.equals('1.111%', formatRatePercent(rate('SUP_LU_ZHI')));
+        assert.equals('2.5%', formatRatePercent(rate('SUP_HUA_TUO')));
     });
 
     suite.test('十萬次蒙地卡羅：三個等階的實際比例與公開機率誤差 < 0.5 個百分點', () => {
@@ -123,9 +125,9 @@ export function createSupportPoolRollSuite(): TestSuite {
         const N = 100_000;
         // 不帶保底計數（每次從 0 起算前 1 抽）：只驗基礎機率
         for (let i = 0; i < N; i += 1) hits[tierOf.get(rollPool(support, 1, rng, {}).items[0].entryId) ?? '?'] += 1;
-        assert.isTrue(Math.abs(hits.SSR / N - 0.03) < 0.005, `SSR ${hits.SSR / N}`);
-        assert.isTrue(Math.abs(hits.SR / N - 0.17) < 0.005, `SR ${hits.SR / N}`);
-        assert.isTrue(Math.abs(hits.R / N - 0.8) < 0.005, `R ${hits.R / N}`);
+        assert.isTrue(Math.abs(hits.SSR / N - 0.05) < 0.005, `SSR ${hits.SSR / N}`);
+        assert.isTrue(Math.abs(hits.SR / N - 0.25) < 0.005, `SR ${hits.SR / N}`);
+        assert.isTrue(Math.abs(hits.R / N - 0.7) < 0.005, `R ${hits.R / N}`);
     });
 
     suite.test('硬保底：SSR 第 90 抽必出 SSR；SR 以上第 10 抽必出 SR 或 SSR', () => {
@@ -140,12 +142,50 @@ export function createSupportPoolRollSuite(): TestSuite {
         }
     });
 
-    suite.test('保底設定：SSR 軟 50／硬 90（使用者 11/22 裁決：與名將池完全一致）、SR 軟 6／硬 10；不做大保底、沒有累計兌換', () => {
+    suite.test('保底設定：SSR 軟 50／硬 90（使用者 11/22 裁決：與名將池完全一致）、SR 軟 6／硬 10；不做大保底；累計 200 抽兌換、可重複（使用者 12/26 裁決取代 11/22 的無累計兌換）', () => {
         const ssr = support.pity.find((p) => p.tier === 'SSR')!;
         const sr = support.pity.find((p) => p.tier === 'SR')!;
         assert.equals(50, ssr.soft!.startAt); assert.equals(90, ssr.hardCount); assert.equals(2, ssr.soft!.curveExp);
         assert.equals(6, sr.soft!.startAt); assert.equals(10, sr.hardCount); assert.equals(1, sr.soft!.curveExp);
-        assert.equals(0, support.tallies.length);
+        assert.equals(1, support.tallies.length);
+        assert.equals('gacha.support.pulls', support.tallies[0].counterKey);
+        assert.equals('gacha.support.exchanged', support.tallies[0].spentKey);
+        assert.equals(200, support.tallies[0].creditEvery);
+    });
+
+    suite.test('二十萬抽連續模擬（帶保底）：長期 SSR 約 5.56%，與公示的含保底值一致', () => {
+        const rng = new DeterministicRngSession('5'.repeat(64));
+        const tierOf = new Map(support.entries.map((e) => [e.id, e.tier]));
+        const N = 200_000;
+        const hits: Record<string, number> = { R: 0, SR: 0, SSR: 0 };
+        let pity: Record<string, number> = {};
+        for (let i = 0; i < N; i += 1) {
+            const out = rollPool(support, 1, rng, pity);
+            pity = out.pity;
+            hits[tierOf.get(out.items[0].entryId)!] += 1;
+        }
+        const long = longRunTierRates(poolViewOf(support, true, {}));
+        assert.isTrue(Math.abs(long.SSR - 0.0556) < 0.0002, `算出 ${long.SSR}`);
+        for (const tier of ['SSR', 'SR', 'R']) assert.isTrue(Math.abs(hits[tier] / N - long[tier]) < 0.003, `${tier} 模擬 ${hits[tier] / N}／算出 ${long[tier]}`);
+        assert.equals(N, pity['gacha.support.pulls'], '每一抽都計數，出貨不歸零');
+    });
+
+    suite.test('含保底機率：畫面顯示的就是 5.56（程式算出，翻譯鍵收到同一個數字；12/26）', () => {
+        const view = poolViewOf(support, true, {});
+        assert.equals('5.56', (longRunTierRates(view).SSR * 100).toFixed(2));
+        const asked: string[][] = [];
+        const rows = buildRateTableRows(view, (_nameKey, entryId) => entryId, (key, ...args) => { asked.push([key, ...args]); return key; });
+        assert.equals('gacha.support.rates.combined|5.56', asked.find((c) => c[0] === 'gacha.support.rates.combined')!.join('|'));
+        assert.isTrue(rows.some((r) => r.detail === 'SSR 含保底約 5.56%'));
+    });
+
+    suite.test('200 抽一次資格、兌換後可再累計再換（可重複）', () => {
+        const credits = (pity: Record<string, number>): number => tallyViewsOf(support, pity)[0].credits;
+        assert.equals(0, credits({ 'gacha.support.pulls': 199 }));
+        assert.equals(1, credits({ 'gacha.support.pulls': 200 }));
+        assert.equals(0, credits({ 'gacha.support.pulls': 399, 'gacha.support.exchanged': 1 }));
+        assert.equals(1, credits({ 'gacha.support.pulls': 400, 'gacha.support.exchanged': 1 }));
+        assert.equals(3, credits({ 'gacha.support.pulls': 650 }));
     });
 
     suite.test('教官池只收連線券：銀兩、黃金、靈玉都被擋（TC-SUP-13）；連線券夠付就過', () => {
@@ -225,17 +265,22 @@ export function createSupportPoolRollSuite(): TestSuite {
         const nameOf = (nameKey: string | null, id: string): string => cards.cards.find((c) => c.nameKey === nameKey)?.name ?? id;
         const rows = buildRateTableRows(view!, nameOf);
         const detailOf = (prefix: string): string => rows.filter((r) => r.title.startsWith(prefix)).map((r) => r.detail).join('　');
-        assert.isTrue(rows.some((r) => r.title === 'SSR 共 3%　UP（1 張）'));
-        assert.isTrue(detailOf('SSR 共').includes('華佗 1.5%') && detailOf('SSR 共').includes('司馬徽 0.25%'));
+        assert.isTrue(rows.some((r) => r.title === 'SSR 共 5%　UP（1 張）'));
+        assert.isTrue(detailOf('SSR 共').includes('華佗 2.5%') && detailOf('SSR 共').includes('司馬徽 0.417%'));
         const sr = detailOf('SR 共');
-        assert.isTrue(sr.includes('龐德公 5.1%') && sr.includes('黃月英 5.1%') && sr.includes('盧植 0.756%'));
-        assert.isTrue(detailOf('R 共').includes('馬融 11.429%'));
+        assert.isTrue(sr.includes('龐德公 7.5%') && sr.includes('黃月英 7.5%') && sr.includes('盧植 1.111%'));
+        assert.isTrue(detailOf('R 共').includes('馬融 10%'));
         const cardRows = rows.filter((r) => / 共 /.test(r.title));
         assert.equals(25, cardRows.reduce((n, r) => n + (r.detail.match(/%/g)?.length ?? 0), 0), '25 張卡各列一次');
         assert.isTrue(rows.every((r) => r.detail.split('　').length <= 4 || /保底|公開版本/.test(r.title)), '一列最多 4 張');
         assert.isTrue(rows.some((r) => r.title === 'SSR 保底' && r.detail.includes('第 50 抽起') && r.detail.includes('第 90 抽必出')));
         assert.isTrue(rows.some((r) => r.title === 'SR 以上 保底' && r.detail.includes('第 6 抽起') && r.detail.includes('第 10 抽必出')));
-        assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-11-22')), '公開版本號隨機率調整更新');
+        assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-12-26')), '公開版本號隨機率調整更新');
+        const rowOf = (title: string): string => rows.find((r) => r.title === title)!.detail;
+        assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
+        assert.isTrue(rows.every((r) => !/兌換|舊抽數/.test(r.title + r.detail)), '兌換說明跟兌換頁一起上（12/26 分兩步）');
+        const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
+        assert.isTrue(other.every((r) => r.title !== '含保底機率'), '其他池不加這一列');
         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
     });
 

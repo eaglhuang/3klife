@@ -10,6 +10,7 @@ import { encounterBarRect } from '../LifeMailEnvelopeLayout';
 import { cssUnit } from '../LifeSlotSkip';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { isPortrait, uiUnitH } from '../LifePortraitLayout';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { LifeTalkPage } from './LifeTalkPage';
 import type { TalkPageButton } from './LifeTalkPage';
 import { LifeSkillPracticePanel } from './LifeSkillPracticePanel';
@@ -30,6 +31,12 @@ const NPC_NAMES = new Map((dataJson as unknown as { encounters: { id: string; np
 /** 奇遇人物立繪：life/street/encounter_npcs/<npc.sprite>.png（Texture2D）；沒圖時說話頁維持無立繪 */
 const NPC_SPRITES = new Map((dataJson as unknown as { encounters: { id: string; npc: { sprite?: string } }[] }).encounters.map((e) => [e.id, e.npc.sprite ?? '']));
 const HOTSPOTS = (hotspotsJson as unknown as { hotspots: { skillId: string; game: PracticeGameId }[] }).hotspots;
+
+/** 路邊事件橫幅的白瓷配色：瓷面藍字、藍釉主鈕（圖載入前先鋪同色底） */
+const BAR_FILL = new Color(251, 248, 240, 255);
+const GO_FILL = new Color(47, 127, 158, 255);
+const BAR_INK = new Color(23, 68, 90, 255);
+const GO_INK = new Color(255, 250, 240, 255);
 
 type SettleHook = { settleWith(result: PracticeResult): void };
 
@@ -132,26 +139,28 @@ export class LifeStreetEncounter {
         const bar = encounterBarRect(w, h, u, p);
         const bx = bar.x, by = bar.y;
         const barW = bar.w, textW = w * (p ? 0.64 : 0.2), goW = w * (p ? 0.27 : 0.1);
-        this.box(layer, 'Bar', bx, by, barW, u * 0.13, new Color(255, 244, 218, 250), '', 0, open);
+        this.box(layer, 'Bar', bx, by, barW, u * 0.13, 'sub', '', 0, open);
         this.text(layer, 'BarTitle', this.host.tr(`life.encounter_street.hint.${def.id}`, `${this.nameOf(def)}好像需要幫忙`), bx + w * 0.012, by + u * 0.065, textW, u * 0.045, u * 0.031);
         this.text(layer, 'BarSub', this.host.tr('life.encounter_street.no_penalty', '不幫也沒關係'), bx + w * 0.012, by + u * 0.022, textW, u * 0.04, u * 0.026);
-        this.box(layer, 'BarGo', bx + barW - goW - w * 0.01, by + u * 0.022, goW, u * 0.086, new Color(232, 188, 92, 255), this.host.tr('life.encounter_street.go', '過去看看'), u * 0.032, open);
+        this.box(layer, 'BarGo', bx + barW - goW - w * 0.01, by + u * 0.022, goW, u * 0.086, 'main', this.host.tr('life.encounter_street.go', '過去看看'), u * 0.032, open);
     }
 
-    private box(parent: Node, name: string, x: number, y: number, w: number, h: number, color: Color, value: string, size: number, onTap: () => void): void {
-        const node = makeBox(parent, name, color);
+    private box(parent: Node, name: string, x: number, y: number, w: number, h: number, kind: 'main' | 'sub', value: string, size: number, onTap: () => void): void {
+        const main = kind === 'main';
+        const node = makeBox(parent, name, main ? GO_FILL : BAR_FILL);
         placeBox(node, x, y, w, h);
         if (value) {
-            const lb = makeLabel(node, 'Text', this.readable(size), color.r > 200 && color.g > 150 ? new Color(52, 32, 12, 255) : new Color(255, 240, 210, 255));
+            const lb = makeLabel(node, 'Text', this.readable(size), main ? GO_INK : BAR_INK);
             lb.string = value;
             placeBox(lb.node, 0, 0, w, h);
         }
+        MaterialPlate.attach(node, { material: 'porcelain', kind });
         node.on(Node.EventType.TOUCH_END, onTap);
     }
 
     private text(parent: Node, name: string, value: string, x: number, y: number, w: number, h: number, size: number): void {
         const font = this.readable(size);
-        const lb = makeLabel(parent, name, font, new Color(52, 32, 12, 255), 'left');
+        const lb = makeLabel(parent, name, font, BAR_INK, 'left');
         lb.string = value;
         // 框至少一行高，免得自動縮字把字縮回去
         const lineH = Math.max(h, lb.lineHeight);

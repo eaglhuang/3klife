@@ -108,8 +108,10 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
         assert.equals(3, again.roster.length);
         const a = first.createSnapshot();
         assert.equals('zhao-yun', a.leadGeneralId ?? '');
-        assert.equals(true, a.expertView ?? false);
-        assertSameProgress(a, again.createSnapshot());
+        // 專家視圖是唯一刻意不帶回來的：讀檔一律當作關閉
+        assert.isFalse(again.expertView);
+        const { expertView: _dropped, ...kept } = a;
+        assertSameProgress(kept as typeof a, again.createSnapshot());
     });
 
     suite.test('重開後再自動存檔、再重開：不會被空白新局蓋掉，進度繼續累積', async () => {
@@ -131,7 +133,7 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
     suite.test('連續操作、寫入有快有慢：最後留下的是最新進度，不是先送出的舊進度', async () => {
         const adapter = new SlowAdapter();
         const first = open(adapter, [general('zhao-yun'), general('liu-bei')]);
-        await Promise.all([first.markOpeningLetterSeen(), first.toggleFavorite('zhao-yun'), first.addItem(ITEM_WOOD, 3), first.toggleFavorite('liu-bei'), first.setExpertView(true)]);
+        await Promise.all([first.markOpeningLetterSeen(), first.toggleFavorite('zhao-yun'), first.addItem(ITEM_WOOD, 3), first.toggleFavorite('liu-bei'), first.addItem(ITEM_WOOD, 4)]);
         await settle();
         const again = open(adapter, []);
         assert.isTrue(await again.load());

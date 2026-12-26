@@ -17,6 +17,7 @@ import type { FoodProduct, WalletDelta } from './EconomyWalletModel';
 import type { EconomySaveSlice } from '../shared-base/SharedBaseTypes';
 import { salaryOfRank } from '../systems/GeneralSalary';
 import type { SeasonReportSection } from '../systems/SeasonReportSections';
+import type { SeasonWorkLine } from '../life/work/GeneralShift';
 
 /** 季末發薪參數（provisional）。 */
 export interface SeasonPayrollParams {
@@ -493,6 +494,8 @@ export interface SeasonPayrollReport {
     departedNames: string[];
     /** 根據地特產加成（糧食與黃金收入的百分比）；沒有加成時不給。文字由 formatSeasonPayrollNotices 以 i18n 組出。 */
     seatBonusNote?: { seat: string; foodPercent: number; goldPercent: number };
+    /** 本季武將自動上班的工錢與經驗（只在當下顯示，不存檔） */
+    work?: SeasonWorkLine[];
 }
 
 /**
@@ -522,6 +525,17 @@ export function formatSeasonPayrollNotices(
         const effects = [note.foodPercent > 0 ? t('ui.seatBonus.food', String(note.foodPercent)) : '', note.goldPercent > 0 ? t('ui.seatBonus.gold', String(note.goldPercent)) : ''].filter(Boolean);
         lines.push(t('ui.seatBonus.line', t(`ui.seatBonus.name.${note.seat}`), effects.join(t('ui.seatBonus.sep'))));
     }
+    lines.push(...formatSeasonArrearsNotices(report, penalty, t));
+    return lines;
+}
+
+/** 欠薪、警告、離隊三種提醒（信箱戰報要排最前面）；沒事時回傳空陣列 */
+export function formatSeasonArrearsNotices(
+    report: SeasonPayrollReport,
+    penalty: number,
+    t: (key: string, ...args: string[]) => string,
+): string[] {
+    const lines: string[] = [];
     if (report.unpaid.length > 0) {
         const items = report.unpaid.map((u) => `${u.name}（${t(u.reason === 'gold-short' ? 'ui.payroll.reason.gold' : 'ui.payroll.reason.grain')}）`);
         lines.push(t('ui.payroll.unpaid', items.join('、'), String(penalty)));

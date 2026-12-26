@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "generals": {
+    "zhang-fei": {
+      "challenge": [
+        {
+          "id": "zhang_fei.challenge",
+          "text": {
+            "zh-TW": "燕人張飛在此！誰敢來戰！"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "zhang_fei.reply",
+          "text": {
+            "zh-TW": "來得好！俺手正癢！"
+          }
+        }
+      ]
+    },
+    "lu-bu": {
+      "challenge": [
+        {
+          "id": "lu_bu.challenge",
+          "text": {
+            "zh-TW": "擋我者，一個不留。"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "lu_bu.reply",
+          "text": {
+            "zh-TW": "憑你，也配擋我？"
+          }
+        }
+      ]
+    },
+    "guan-yu": {
+      "challenge": [
+        {
+          "id": "guan_yu.challenge",
+          "text": {
+            "zh-TW": "關某刀下，不斬無名。"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "guan_yu.reply",
+          "text": {
+            "zh-TW": "插標賣首之徒，也敢放言。"
+          }
+        }
+      ]
+    },
+    "cao-cao": {
+      "challenge": [
+        {
+          "id": "cao_cao.challenge",
+          "text": {
+            "zh-TW": "天下英雄，敢與我一較否？"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "cao_cao.reply",
+          "text": {
+            "zh-TW": "有膽色。可惜，選錯了對手。"
+          }
+        }
+      ]
+    }
+  },
+  "generic": {
+    "Loyal": {
+      "challenge": [
+        {
+          "id": "loyal.challenge",
+          "text": {
+            "zh-TW": "為主公而戰，請！"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "loyal.reply",
+          "text": {
+            "zh-TW": "我身後有要守的人，不退。"
+          }
+        }
+      ]
+    },
+    "Brave": {
+      "challenge": [
+        {
+          "id": "brave.challenge",
+          "text": {
+            "zh-TW": "來！痛快打一場！"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "brave.reply",
+          "text": {
+            "zh-TW": "正等你呢！"
+          }
+        }
+      ]
+    },
+    "Wise": {
+      "challenge": [
+        {
+          "id": "wise.challenge",
+          "text": {
+            "zh-TW": "此戰勝負，我已算定。"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "wise.reply",
+          "text": {
+            "zh-TW": "話別說得太早。"
+          }
+        }
+      ]
+    },
+    "Playful": {
+      "challenge": [
+        {
+          "id": "playful.challenge",
+          "text": {
+            "zh-TW": "打輸了可別哭鼻子！"
+          }
+        }
+      ],
+      "reply": [
+        {
+          "id": "playful.reply",
+          "text": {
+            "zh-TW": "哎呀，好大的口氣。"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@
  *
  * Unity 對照：Presenter，輸出 ViewModel 給子元件塞進 Label。
  */
+import type { LoyaltyGaugeView, LoyaltyTier } from '../../core/systems/LoyaltyGauge';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { peakCurveLabel, type PeakCurveSubject } from '../../core/systems/PeakCurve';
 import { buildBattleRecordPanel, type BattleRecordLike } from '../../core/systems/BattleRecordStats';
@@ -18,7 +19,19 @@ import { bloodlineDisplayName } from '../../core/utils/PlayerFacingText';
 import { generalDetailText, type GeneralDetailLookup, type GeneralDetailTextId } from './GeneralDetailUxText';
 
 export type InfoText = (id: GeneralDetailTextId, ...args: Array<string | number>) => string;
-export interface InfoRow { label: string; value: string }
+export interface InfoRow { label: string; value: string; /** 要提醒時的字色 */ tint?: string }
+
+/** 忠誠度的提醒色：低於 60 橙、低於 30 紅（同舊能力頁）；正常不上色 */
+const LOYALTY_TINT: Record<LoyaltyTier, string | undefined> = { normal: undefined, warn: '#ffb45a', danger: '#ff8a80' };
+
+/** 小籤的門檻：沒有紀錄的武將一律算 50，所以要低於 50 才提醒，免得人人掛籤 */
+const LOYALTY_TAG_BELOW = 50;
+
+/** 名字旁的小籤：忠誠度偏低才有，高的不佔位置 */
+export function loyaltyTagOf(loyalty: LoyaltyGaugeView | undefined, t: InfoText): { text: string; tint: string } | null {
+    const tint = loyalty && LOYALTY_TINT[loyalty.tier];
+    return loyalty && tint && loyalty.value < LOYALTY_TAG_BELOW ? { text: t('loyalty_low', loyalty.value), tint } : null;
+}
 
 /** 翻譯查得到用翻譯，查不到用繁中備援；不論哪種都是字串 */
 export function infoTextOf(lookup?: GeneralDetailLookup): InfoText {
@@ -35,21 +48,29 @@ const FACTION_IDS: Readonly<Record<string, GeneralDetailTextId>> = {
     enemy: 'faction_wild',
 };
 
-/** 身分頁：只列查得到的項目；查不到的整列不顯示（不露內部代碼、不露「未知」）。順序同規格 ④ */
-export function buildIdentityRows(general: GeneralConfig, t: InfoText): InfoRow[] {
+/** 官職；多數武將的稱號欄只填了自己的名字（【陸遜】），等於沒有官職 */
+function officeText(general: GeneralConfig, t: InfoText): string {
+    const title = typeof general.title === 'string' ? general.title.trim() : '';
+    const bare = title.replace(/[【】]/g, '').trim();
+    return bare && bare !== general.name ? title : t('id_no_office');
+}
+
+/** 身分頁：官職固定列出，其他只列查得到的項目；查不到的整列不顯示（不露內部代碼、不露「未知」）。順序同規格 ④ */
+export function buildIdentityRows(general: GeneralConfig, t: InfoText, loyalty?: LoyaltyGaugeView): InfoRow[] {
     const age = general.age;
     const curve = peakCurveLabel(general as unknown as PeakCurveSubject);
     const factionId = general.faction ? FACTION_IDS[general.faction] : undefined;
     const known = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
     const candidates: InfoRow[] = [
         { label: t('id_name'), value: known(general.name) },
-        { label: t('id_title'), value: known(general.title) },
+        { label: t('id_title'), value: officeText(general, t) },
         { label: t('id_faction'), value: factionId ? t(factionId) : '' },
         { label: t('id_gender'), value: known(general.gender) },
         { label: t('id_role'), value: general.role ? formatRole(general.role) : '' },
         { label: t('id_status'), value: general.status ? formatStatus(general.status) : '' },
         { label: t('id_age'), value: typeof age === 'number' && Number.isFinite(age) ? t('age_fmt', Math.floor(age)) : '' },
         { label: t('id_growth'), value: curve ?? '' },
+        ...(loyalty ? [{ label: t('id_loyalty'), value: t(loyalty.locked ? 'id_loyalty_locked' : 'id_loyalty_fmt', loyalty.value), tint: LOYALTY_TINT[loyalty.tier] }] : []),
     ];
     return candidates.filter((row) => row.value !== '');
 }
@@ -97,7 +118,8 @@ export function buildCareerView(record: BattleRecordLike | null | undefined, t: 
         ],
         seasonLine,
         milestonesLine: panel.milestones.length > 0 ? panel.milestones.join('、') : t('career_milestones_none'),
-        retireLine: panel.retireGrade ? panel.retireGrade : t('id_unknown'),
+        // 沒打過仗時分數是 0，會落到最低的 N；還沒有戰績就不評
+        retireLine: panel.hasRecord ? panel.retireGrade : t('id_unknown'),
     };
 }
 
