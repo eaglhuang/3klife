@@ -138,6 +138,7 @@ import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
+import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
 import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
@@ -7816,6 +7817,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnCycleMpStat', handler: () => { controller.cycleProbeStat(); this._refreshMarriageProposalPopup(); } },
             { buttonId: 'btnProbeMpStat', handler: () => { void controller.probeSuitorStat().then(() => this._refreshMarriageProposalPopup()); } },
         ]);
+        this._marriageProposalHost.node.on(Node.EventType.SIZE_CHANGED, this._reflowMarriageProposal, this);
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.MarriageProposal, () => { this._openMarriageProposalPopupIfPending(); }),
         );
@@ -7836,6 +7838,11 @@ export class LobbyScene extends Component {
     }
 
     /** 名門求親小窗白瓷釉（PROG-2-1811）：只給此小窗的卡與按鈕套 MaterialPlate，不動其他畫面 */
+    private _reflowMarriageProposal(): void {
+        const host = this._marriageProposalHost;
+        if (host?.binder) reflowMarriageProposal(host.node, (id) => host.binder?.getNode(id));
+    }
+
     private _dressMarriageProposalPopup(): void {
         const binder = this._marriageProposalHost?.binder;
         if (!binder) return;
@@ -7846,6 +7853,7 @@ export class LobbyScene extends Component {
             const node = binder.getNode(id);
             if (node) MaterialPlate.attach(node, { kind, material: 'porcelain' });
         }
+        this._reflowMarriageProposal();
     }
 
     private _refreshMarriageProposalPopup(): void {
@@ -9465,7 +9473,8 @@ export class LobbyScene extends Component {
         const academy = isAcademyHostName(hostName);
         if (academy) host.rebuildWhileReloadDeferred = () => !!this._academySessionPage || anyAcademyHostOpen(this.node.children);
         if (!restored || !host.binder) await host.showScreen(screenId);
-        if (scalable && !host.hasPortraitVariant) fitLandscapeHost(hostNode);
+        // 名門求親自己依寬度排版，整頁縮放會讓字小於下限
+        if (scalable && !host.hasPortraitVariant && hostName !== 'MarriageProposalHost') fitLandscapeHost(hostNode);
         SceneLoadProgress.step();
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）

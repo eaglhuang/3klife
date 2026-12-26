@@ -13,6 +13,7 @@ import {
     buildSuitorGeneral, marriageAcceptLabel, marriageProposalLine, marriageSuitorLine, marriageTargetOf,
     normalizeMarriageProposal, rollMarriageProposal, type MarriageProposal,
 } from '../assets/scripts/core/systems/MarriageProposal';
+import { marriageProposalLayout } from '../assets/scripts/ui/core/MarriageProposalLayout';
 import { MarriageProposalPopupController } from '../assets/scripts/ui/core/MarriageProposalPopupController';
 import { isFemale, isMale } from '../assets/scripts/core/systems/BreedingSystem';
 import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
@@ -249,6 +250,22 @@ export function createMarriageProposalSuite(): TestSuite {
         const minCss: Record<string, number> = { 'mp.label.body': 16, 'mp.label.button': 14, 'mp.label.stats': 12, 'mp.label.title': 12 };
         for (const [slot, css] of Object.entries(minCss)) {
             assert.isTrue((skin.slots[slot]?.fontSize ?? 0) >= css * CSS, `${slot} 字級不足 ${css} css`);
+        }
+    });
+
+    suite.test('版面寬度：直版不超出可視寬、按鈕不重疊不小於 44 css；橫版不超高、應允婉拒並排', () => {
+        for (const [w, h] of [[1123, 2430], [1080, 1920], [1920, 1080], [2340, 1080]]) {
+            const { card, boxes } = marriageProposalLayout(w, h);
+            assert.isTrue(card.w <= w - 64 && card.h <= h, `${w}x${h} 卡超出`);
+            for (const [id, box] of Object.entries(boxes)) {
+                assert.isTrue(Math.abs(box.x) + box.w / 2 <= card.w / 2, `${w}x${h} ${id} 左右超出`);
+                if (id.startsWith('btn')) assert.isTrue(box.h >= 44 * 2.88 && box.w >= 44 * 2.88, `${id} 太小`);
+            }
+            assert.isTrue(card.h / 2 - (boxes.btnCloseMp.y + boxes.btnCloseMp.h / 2) >= 40, '標題列貼上緣');
+            const accept = boxes.btnAcceptMp;
+            const decline = boxes.btnDeclineMp;
+            if (h > w) assert.isTrue(accept.y - accept.h / 2 >= decline.y + decline.h / 2);
+            else assert.isTrue(accept.y === decline.y && accept.x + accept.w / 2 <= decline.x - decline.w / 2);
         }
     });
 
