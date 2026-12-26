@@ -11,7 +11,8 @@ export function createHideMailboxOpeningSuite(): TestSuite {
         const lobby = read('scenes/LobbyScene.ts');
         assert.contains(lobby, 'get hideEntry(): boolean { return scene._hideMailboxForOpening(); }');
         assert.contains(lobby, 'return this._isOpeningInProgress() || (this._isNewPlayer && !this._openingFlow);');
-        assert.contains(lobby, 'private _recordOpeningPhase(): void {\n        this._mindPanel?.refresh();');
+        assert.contains(lobby, 'private _recordOpeningPhase(): void {\n        this._syncOpeningOverlays();');
+        assert.contains(lobby, "streetEntryGate.set('new-player-opening', this._hideMailboxForOpening());");
         const panel = read('components/mind/MindRequestPanel.ts');
         assert.contains(panel, 'state.hasMail && !this._host.hideEntry');
     });
