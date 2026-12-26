@@ -235,5 +235,19 @@ export function createAcademyWideOverlay1226Suite(): TestSuite {
         setAcademyMobileToastOn(false);
     });
 
+    suite.test('直拿清談手牌：右上返回＝暫離，不丟新牌、不略過', () => {
+        const eng = { ...DEBATE, buttons: [...DEBATE.buttons, ...PENDING.buttons] };
+        for (const [tag, panel] of [['待收新牌', PENDING], ['清談', DEBATE], ['清談＋待收', eng]] as const) {
+            const page = open(() => extra({ panel }));
+            const back = named(page.screen(390, 844), 'MobileBack');
+            assert.equals('leave', back.action, `${tag} 返回動作`);
+            page.press(back.action);
+            assert.equals(1, page.left(), `${tag} 要關頁`);
+            assert.equals('', page.acts.join(','), `${tag} 返回不可送出清談動作`);
+        }
+        setAcademyMobileToastTopRatio(ACADEMY_MOBILE_PORTRAIT_TOP_RATIO);
+        setAcademyMobileToastOn(false);
+    });
+
     return suite;
 }
