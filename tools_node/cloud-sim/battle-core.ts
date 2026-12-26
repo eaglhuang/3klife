@@ -315,7 +315,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
         // real：用遊戲自己的基本兵種規則（不覆寫）
-        if (spec.real) (ctrl as any).applyBasicTroopRules(spec.real);
+        if (spec.real) (ctrl as any).applyBasicTroopRules?.(spec.real);
         // spec.fire：敵方「火攻」（沒識破才發作）。第一次接戰時點燃我方場上部隊並掛 3 回合減益；
         // 數值照 cloud-B 的 fixed-tactic-sim（強度 0.85），遊戲本身還沒有敵計，這是模擬覆寫。
         if (spec.fire) {
