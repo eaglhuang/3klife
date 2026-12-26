@@ -54,6 +54,8 @@ export const RIVAL_TEXT = {
     'ui.rival.ux.war_done': '已經跟{0}宣戰，交情變 {1}。',
     'ui.rival.ux.sortie_ask': '帶這 {1} 位去打{0}？',
     'ui.rival.ux.sortie_win': '打贏：拿 1 塊領地，還有黃金。',
+    'ui.rival.ux.sortie_win_repel': '打贏：擊退敵軍，還有黃金。',
+    'ui.rival.ux.won_repel': '擊退敵軍',
     'ui.rival.ux.sortie_win_gold': '打贏：拿黃金。',
     'ui.rival.ux.sortie_cost': '不管輸贏，交情都會變 {0}，而且開始打仗。',
     'ui.rival.ux.sortie_cost_war': '不管輸贏，交情都會變 {0}。',
