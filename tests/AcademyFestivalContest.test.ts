@@ -46,12 +46,12 @@ export function createAcademyFestivalContestSuite(): TestSuite {
         assert.equals(8, ACADEMY_FESTIVAL_FIELD_SIZE);
     });
 
-    suite.test('五維權重：魅力40、智力20、統率15、政治15、武力10（全 100 → 100 分）', () => {
+    suite.test('五維權重：五項各 20（全 100 → 100 分）', () => {
         assert.equals(100, festivalStatScore(flatStats(100)));
         const onlyCha = { cha: 100, int: 0, lea: 0, pol: 0, str: 0 };
-        assert.equals(40, festivalStatScore(onlyCha));
+        assert.equals(20, festivalStatScore(onlyCha));
         const onlyStr = { cha: 0, int: 0, lea: 0, pol: 0, str: 100 };
-        assert.equals(10, festivalStatScore(onlyStr));
+        assert.equals(20, festivalStatScore(onlyStr));
     });
 
     suite.test('同種子同輸入：逐回合分數完全一致（可重播）', () => {
