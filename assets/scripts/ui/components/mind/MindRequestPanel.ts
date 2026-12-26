@@ -10,7 +10,7 @@ import { uiPx } from '../../kit/UiKitNodes';
 import { Color, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
-import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, onHallStreetChromeChange } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { mindBadgeText, mindMailState, mindWaitingCounts } from './MindRequestView';
 import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
@@ -106,6 +106,9 @@ export class MindRequestPanel {
         this._applyEntryAnchor(widget);
         // 換手機寬度或轉向時跟著重排，不會又疊回逛逛鈕上
         parent.on(Node.EventType.SIZE_CHANGED, () => { if (this.entry.isValid) this._applyEntryAnchor(); }, this.entry);
+
+        // 大廳算出橫拿放大倍率、抬高量比本鈕建立晚：值一變就重排，否則停在舊位置蓋住逛逛鈕
+        const off = onHallStreetChromeChange(() => { if (this.entry.isValid) this._applyEntryAnchor(); else off(); });
 
         this._t = mailboxText(this._host.lookup);
         this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
