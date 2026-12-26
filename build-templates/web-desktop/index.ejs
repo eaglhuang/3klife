@@ -83,6 +83,9 @@
       // 蓋幕硬上限（全遊戲只有這一份；遊戲端經 shared/CoverDeadline 呼叫）。用原生 DOM：引擎卡住也按得到。
       (function () {
         var LIMIT = 60000;
+        var SOFT = { scene: 20000 }; // 換場、戰場：先在下方問一句（不擋畫面）
+        var ASK = { zh: '還在載入，要重試嗎？', 'zh-CN': '还在加载，要重试吗？', en: 'Still loading. Retry?', ja: 'まだ読み込み中です。再試行しますか？' };
+        var bar = null;
         var T = {
           zh: ['載入花了太久', '網路慢的話可以再等一下，載好會自動消失。卡住不動就按下面的鈕。', '重試', '重新整理'],
           'zh-CN': ['加载花了太久', '网络慢的话可以再等一下，加载好会自动消失。卡住不动就按下面的按钮。', '重试', '刷新'],
@@ -91,10 +94,29 @@
         };
         var items = {}; // key -> { left, since, timer, late }
         var panel = null;
-        function words() {
+        function lang() {
           var l = (typeof navigator !== 'undefined' && navigator.language) || 'zh-TW';
-          if (/^zh-(cn|sg|hans)/i.test(l)) return T['zh-CN'];
-          return /^ja/i.test(l) ? T.ja : /^en/i.test(l) ? T.en : T.zh;
+          if (/^zh-(cn|sg|hans)/i.test(l)) return 'zh-CN';
+          return /^ja/i.test(l) ? 'ja' : /^en/i.test(l) ? 'en' : 'zh';
+        }
+        function words() { return T[lang()]; }
+        function renderBar(show) {
+          if (!show) {
+            if (bar) { bar.remove(); bar = null; }
+            return;
+          }
+          if (bar) return;
+          bar = document.createElement('div');
+          bar.id = 'cover-deadline-ask';
+          bar.setAttribute('role', 'status');
+          bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;margin:0 auto;max-width:420px;z-index:2147483647;background:rgba(13,10,6,.94);color:#e8d9a8;border:1px solid #c8962c;border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:12px;font:16px/1.4 sans-serif';
+          var t = document.createElement('div');
+          t.textContent = ASK[lang()];
+          var b = button(words()[2], retry);
+          b.style.cssText = 'min-width:88px;min-height:44px;font:16px sans-serif;color:#2a1a08;background:#c8962c;border:0;border-radius:8px;cursor:pointer';
+          bar.appendChild(t);
+          bar.appendChild(b);
+          document.body.appendChild(bar);
         }
         function retry() { location.reload(); }
         // 重新整理：網址帶上時間，讓瀏覽器重抓入口頁
@@ -112,6 +134,7 @@
         }
         function render() {
           var late = Object.keys(items).some(function (k) { return items[k].late; });
+          renderBar(!late && Object.keys(items).some(function (k) { return items[k].asked; }));
           if (!late) {
             if (panel) { panel.remove(); panel = null; }
             return;
@@ -141,18 +164,25 @@
         }
         function run(key) {
           var it = items[key];
+          var soft = !it.asked && SOFT[key];
           it.since = Date.now();
-          it.timer = setTimeout(function () { fail(key); }, it.left);
+          it.timer = setTimeout(function () {
+            if (!soft) { fail(key); return; }
+            it.spent += Date.now() - it.since;
+            it.asked = true;
+            render();
+            run(key);
+          }, Math.max(0, (soft || LIMIT) - it.spent));
         }
         window.__coverDeadline = {
-          arm: function (key) { if (items[key]) return; items[key] = { left: LIMIT }; run(key); },
+          arm: function (key) { if (items[key]) return; items[key] = { spent: 0 }; run(key); },
           done: function (key) { if (!items[key]) return; clearTimeout(items[key].timer); delete items[key]; render(); },
           hold: function (key) {
             var it = items[key];
             if (!it || it.late || !it.timer) return;
             clearTimeout(it.timer);
             it.timer = 0;
-            it.left = Math.max(0, it.left - (Date.now() - it.since));
+            it.spent += Date.now() - it.since;
           },
           resume: function (key) { var it = items[key]; if (it && !it.late && !it.timer) run(key); },
           fail: fail,
