@@ -12,7 +12,7 @@
  */
 import { REST_POSE } from '../LifeMiniModel';
 import type { MiniStageActor } from './LifeMiniPlayer';
-import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, Vec3 } from 'cc';
+import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
 import { loadWalkSheetTexture, WalkSheetView } from '../../../shared/presentation/anim/cocos/WalkSheetView';
 import type { WalkSheetConfig } from '../../../shared/presentation/anim/WalkSheetModel';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -24,7 +24,7 @@ import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
 import { venueLiftDy } from '../LifeVenueCardLayout';
 import { unitsPerCss } from '../StreetPanelLayout';
-import { venueHitBox, type VenueHitBox } from '../LifeVenueFigureHit';
+import { pickVenueHit, venueHitBox, venueHitReserves, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
 import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import type { CityEmote } from '../LifeCityQHeadModel';
@@ -96,12 +96,14 @@ export class LifeVenueFigureLayer {
     private hitDuty: Node | null = null;
     private readonly hitOrder = new Map<Node, number>();
     private viewHalfW = 0;
+    /** 專屬區的點擊節點（可能伸出自己的框，需另放） */
+    private reserveNodes: Node[] = [];
     private portrait = false;
     /** 頭上的動作圖示（圓牌＋小圖），說話時藏起來，同一人頭上只留一樣 */
     private readonly actIcons = new Map<string, Node[]>();
     private quietIcons: Node[] = [];
     /** 點擊框（層內座標）；當班武將排前面 */
-    private hits: { id: string; duty: boolean; box: VenueHitBox }[] = [];
+    private hits: VenueHitEntry[] = [];
     private doings: Readonly<Record<string, VenueDoing>> = {};
     private pair: { fx: Node; group: Node } | null = null;
 
@@ -255,14 +257,43 @@ export class LifeVenueFigureLayer {
         const n = makeBox(parent, 'Hit', new Color(0, 0, 0, 0));
         n.getComponent(Sprite)!.enabled = false;
         placeBox(n, box.x, box.y, box.w, box.h);
-        const hit = { id: e.id, duty: !!e.jobIcon, box };
+        const hit = { id: e.id, duty: !!e.jobIcon, box, order };
         if (hit.duty) this.hits.unshift(hit); else this.hits.push(hit);
         this.hitOrder.set(n, order);
         const idx = parent.children.findIndex((c) => c !== n && (this.hitOrder.get(c) ?? 0) > order);
         if (idx >= 0) n.setSiblingIndex(idx);
         n.on(Node.EventType.TOUCH_START, () => undefined);
-        n.on(Node.EventType.TOUCH_END, () => onTap(e.id));
+        n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(e.id, ev)));
+        this.placeReserves(onTap);
         this.raiseOverlay();
+    }
+
+    private placeReserves(onTap: (id: string) => void): void {
+        for (const n of this.reserveNodes) { this.hitOrder.delete(n); if (n.isValid) { n.removeFromParent?.(); n.destroy(); } }
+        this.reserveNodes = venueHitReserves(this.hits).map((r) => {
+            const n = makeBox(this.hitDuty!, 'HitOwn', new Color(0, 0, 0, 0));
+            n.getComponent(Sprite)!.enabled = false;
+            placeBox(n, r.box.x, r.box.y, r.box.w, r.box.h);
+            this.hitOrder.set(n, Number.MAX_SAFE_INTEGER);
+            n.on(Node.EventType.TOUCH_START, () => undefined);
+            n.on(Node.EventType.TOUCH_END, (ev?: EventTouch) => onTap(this.tapTarget(r.id, ev)));
+            return n;
+        });
+    }
+
+    /** 收到觸控的是最上層的框；實際點到誰依 pickVenueHit（框座標＝本層座標） */
+    private tapTarget(fallback: string, ev?: EventTouch): string {
+        const ui = this.root.getComponent(UITransform);
+        const at = ev?.getUILocation?.();
+        if (!ui || !at) return fallback;
+        const p = ui.convertToNodeSpaceAR(new Vec3(at.x, at.y, 0));
+        return pickVenueHit(this.hits, p.x, p.y) ?? fallback;
+    }
+
+    /** 畫面座標（中心為原點、含鏡頭上移）點到誰；沒點到回 null */
+    public pickAt(x: number, y: number): string | null {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return pickVenueHit(this.hits, x, y - dy);
     }
 
     /** 點擊框與泡泡移到人的上層（人之間的前後順序不動） */
@@ -524,7 +555,7 @@ export class LifeVenueFigureLayer {
     /** 人物點擊框（畫面座標，含鏡頭上移）；當班武將排前面 */
     public hitRects(): { id: string; x: number; y: number; w: number; h: number }[] {
         const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
-        return this.hits.map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
+        return [...venueHitReserves(this.hits), ...this.hits].map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
     }
 
     /**
@@ -712,6 +743,7 @@ export class LifeVenueFigureLayer {
         this.figures.clear();
         this.actIcons.clear();
         this.hits = [];
+        this.reserveNodes = [];
         if (alive) this.root.setPosition(0, 0, 0);
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;

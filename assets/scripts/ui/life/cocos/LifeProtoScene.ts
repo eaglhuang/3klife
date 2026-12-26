@@ -4150,15 +4150,15 @@ export class LifeProtoScene extends Component {
         }
     }
 
-    /** 熱點和人物重疊（實在挪不開）時，點擊算點人（當班武將優先） */
+    /** 熱點和人物重疊（實在挪不開）時，點擊算點人（離手指近的人） */
     private tapFigureUnder(e?: EventTouch): boolean {
         const at = e?.getUILocation?.();
         if (!at || !this.isShopInterior()) return false;
         const x = at.x - this.w / 2;
         const y = at.y - this.h / 2;
-        const hit = this.venueFigures?.hitRects().find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+        const hit = this.venueFigures?.pickAt(x, y);
         if (!hit) return false;
-        this.onVenueFigureTap(hit.id);
+        this.onVenueFigureTap(hit);
         return true;
     }
 

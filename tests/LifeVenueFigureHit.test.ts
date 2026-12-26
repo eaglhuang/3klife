@@ -3,26 +3,28 @@
  * 由 run-cli.ts 自動蒐集 create*Suite()。
  */
 import { assert, TestSuite } from './TestRunner';
-import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
+import { clearOfFigures } from '../assets/scripts/ui/life/LifeVenueCardLayout';
+import { LifeVenueFigureLayer } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
+import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
 
 export function createLifeVenueFigureHitSuite(): TestSuite {
     const suite = new TestSuite('LifeVenueFigureHit (店內小人點擊範圍)');
 
     suite.test('點擊框取身體中間 6 成寬、水平置中，高度為整張圖高', () => {
-        const b = venueHitBox(300, 10, 200, 400);
-        assert.equals(120, b.w);
+        const b = venueHitBox(300, 10, 400, 400);
+        assert.equals(240, b.w);
         assert.equals(400, b.h);
-        assert.equals(240, b.x);
+        assert.equals(180, b.x);
         assert.equals(10, b.y);
     });
 
-    suite.test('熱區最小 44 px：窄的小人與矮的小人都補到 44', () => {
+    suite.test('熱區最小值（手機 44 CSS px）：窄的小人與矮的小人都補到最小值', () => {
         const narrow = venueHitBox(100, 0, 30, 200);
         assert.equals(VENUE_HIT_MIN_PX, narrow.w);
         const flat = venueHitBox(100, 0, 200, 20);
         assert.equals(VENUE_HIT_MIN_PX, flat.h);
         const tiny = venueHitBox(0, 0, 5, 5);
-        assert.isTrue(tiny.w >= 44 && tiny.h >= 44, '熱區不足 44');
+        assert.isTrue(tiny.w * 360 / 1080 >= 44 && tiny.h * 360 / 1080 >= 44, '360 寬手機上熱區不足 44 CSS px');
     });
 
     suite.test('相鄰兩人：各自中心點只落在自己的框內，不被對方吃掉', () => {
@@ -35,21 +37,76 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
         assert.isFalse(venueHitContains(a, 340, 200), 'B 中心不該點到 A');
     });
 
-    suite.test('框重疊時：當班武將優先；同為一般則 y 靠前（order 大）者優先', () => {
-        const a = venueHitBox(260, 0, 200, 400);
-        const b = venueHitBox(340, 0, 200, 400);
-        const overlapX = 300; // 兩框都蓋到
-        const dutyA: VenueHitEntry[] = [
-            { id: 'A', box: a, duty: true, order: 1 },
-            { id: 'B', box: b, duty: false, order: 2 },
+    suite.test('前後站：點前排的頭與腳都選前排（前排優先）', () => {
+        const hits: VenueHitEntry[] = [
+            { id: 'back', box: venueHitBox(300, 120, 400, 400), duty: true, order: 1 },
+            { id: 'front', box: venueHitBox(360, 0, 500, 520), duty: false, order: 2 },
         ];
-        assert.equals('A', pickVenueHit(dutyA, overlapX, 200));
-        const plain: VenueHitEntry[] = [
-            { id: 'A', box: a, duty: false, order: 1 },
-            { id: 'B', box: b, duty: false, order: 2 },
+        assert.equals('front', pickVenueHit(hits, 360, 500));
+        assert.equals('front', pickVenueHit(hits, 360, 10));
+        assert.equals('front', pickVenueHit(hits, 300, 300));
+    });
+
+    suite.test('每人至少有一塊 44×44 CSS px（寬高都要）：後排整個被前排蓋住時另劃專屬區', () => {
+        const hits: VenueHitEntry[] = [
+            { id: 'back', box: venueHitBox(300, 100, 200, 300), duty: false, order: 1 },
+            { id: 'front', box: venueHitBox(300, 0, 500, 600), duty: false, order: 2 },
         ];
-        assert.equals('B', pickVenueHit(plain, overlapX, 200));
-        assert.equals(null, pickVenueHit(plain, 10, 10));
+        const own = venueHitReserves(hits).find((r) => r.id === 'back');
+        assert.isTrue(!!own, '沒有專屬區');
+        const b = own!.box;
+        assert.isTrue(b.w * 360 / 1080 >= 44 && b.h * 360 / 1080 >= 44, '專屬區不足 44×44');
+        for (const [fx, fy] of [[0.05, 0.05], [0.5, 0.5], [0.95, 0.95]]) assert.equals('back', pickVenueHit(hits, b.x + b.w * fx, b.y + b.h * fy));
+        assert.equals('front', pickVenueHit(hits, 300, 10));
+        assert.equals('front', pickVenueHit(hits, 300, 590));
+    });
+
+    suite.test('別人頭頂的專屬區也算占位：三人交疊時每人仍有 132 見方', () => {
+        const at = (x: number, y: number, h: number) => ({ x, y, w: 132, h });
+        const hits: VenueHitEntry[] = [
+            { id: 'p1', box: at(245, 45, 326), duty: false, order: 3 },
+            { id: 'p0', box: at(224, 152, 328), duty: false, order: 2 },
+            { id: 'p2', box: at(316, 233, 390), duty: false, order: 1 },
+        ];
+        for (const h of hits) {
+            let found = false;
+            for (let y = h.box.y; y <= h.box.y + h.box.h && !found; y += 1) {
+                found = [0, 0.5, 1].every((fx) => [0, 0.5, 1].every((fy) => pickVenueHit(hits, h.box.x + 1 + 130 * fx, y + 1 + 130 * fy) === h.id));
+            }
+            assert.isTrue(found, `${h.id} 沒有 132 見方`);
+        }
+    });
+
+    suite.test('練習熱點不蓋住人臉：整個人避不開時退而只避開臉', () => {
+        const figures = [{ x: -540, y: -960, w: 1080, h: 1920 }];
+        const to = clearOfFigures({ x: -100, y: 600, w: 200, h: 100 }, figures, 1080, 1920);
+        const faceBottom = figures[0].y + figures[0].h * 0.65;
+        assert.isTrue(to.y + to.h <= faceBottom, '熱點還蓋在臉上');
+    });
+
+    suite.test('收到觸控的是上層框，仍依 pickVenueHit 決定是誰', () => {
+        const hits: VenueHitEntry[] = [
+            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 2 },
+            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 1 },
+        ];
+        const self = { hits, root: { getComponent: () => ({ convertToNodeSpaceAR: (v: { x: number; y: number }) => v }) } };
+        const tap = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string>).tapTarget;
+        assert.equals('A', tap.call(self, 'B', { getUILocation: () => ({ x: 270, y: 200 }) }));
+        assert.equals('B', tap.call(self, 'B'));
+    });
+
+    suite.test('開卡鏡頭上移後，畫面座標仍點得到同一個人', () => {
+        const hits: VenueHitEntry[] = [
+            { id: 'A', box: venueHitBox(260, 0, 400, 400), duty: false, order: 1 },
+            { id: 'B', box: venueHitBox(340, 0, 400, 400), duty: false, order: 2 },
+        ];
+        const pickAt = (LifeVenueFigureLayer.prototype as unknown as Record<string, (...a: unknown[]) => string | null>).pickAt;
+        for (const dy of [0, 500]) {
+            const self = { hits, root: { isValid: true, position: { y: dy } } };
+            assert.equals('A', pickAt.call(self, 150, dy + 200));
+            assert.equals('B', pickAt.call(self, 450, dy + 200));
+        }
+        assert.equals(null, pickAt.call({ hits, root: { isValid: true, position: { y: 500 } } }, 150, 200));
     });
 
     return suite;
