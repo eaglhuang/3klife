@@ -70,7 +70,7 @@ async function main(): Promise<void> {
             // 主將生命歸零＝遊戲裡的「力竭被擒」／單挑落敗被擒
             gdie: rs.filter((x) => x.r.playerHp <= 0).length / rs.length, ghp: rs.reduce((s, x) => s + Math.max(0, x.r.playerHp), 0) / rs.length,
             sorted: rs.filter((x) => x.r.sortieTurn).length / rs.length,
-            ults: rs.reduce((s, x) => s + (x.r.ults ?? 0), 0) / rs.length, alive: rs.reduce((s, x) => s + (x.r.alive ?? 0), 0) / rs.length,
+            ults: rs.reduce((s, x) => s + (x.r.ults ?? 0), 0) / rs.length, tallyUses: rs.reduce((s, x) => s + ((x.r as any).tallyUses ?? 0), 0) / rs.length, alive: rs.reduce((s, x) => s + (x.r.alive ?? 0), 0) / rs.length,
             blocked: rs.reduce((s, x) => s + (x.r.blocked ?? 0), 0) / rs.length, squads: rs.reduce((s, x) => s + (x.r.dP ?? 0), 0) / rs.length,
             atkQ: quant(rs.flatMap((x) => x.a ?? [])), defQ: quant(rs.flatMap((x) => x.d ?? [])),
         });

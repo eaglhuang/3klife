@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; manual?: 'plain' | 'tally'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -216,6 +216,8 @@ import { applyGeneralSortieBoost, removeGeneralSortieBoost } from '../../assets/
 import { igniteUnit } from '../../assets/scripts/battle/runtime/BurnIgnite';
 
 const Sortie = require('../../assets/scripts/core/systems/SortieDeploy');
+// 虎符加強案 hitN：虎符部隊每次攻擊多打 N 下（沿用連射類被動的算法）
+{ const Passive = require('../../assets/scripts/battle/shared/TallyPassive'); const orig = Passive.extraAttackHitsOf; Object.defineProperty(Passive, 'extraAttackHitsOf', { value: (u: any, ...x: any[]): number => { if (u.simExtraHits && process.env.HITLOG) process.stderr.write('H'); return orig(u, ...x) + (u.simExtraHits ?? 0); }, configurable: true }); }
 const Morale = require('../../assets/scripts/battle/shared/Morale');
 const ORIG = {
     troop: { ...Sortie.UNIT_TROOP_COST }, food: { ...Sortie.BASE_DEPLOY_FOOD_COST }, mt: Sortie.MILITIA_TROOP_COST, mf: Sortie.MILITIA_FOOD_COST,
@@ -369,7 +371,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (!spec.late && !stage && !(spec.cityTroops! > 3000)) assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
             ctrl.runDeputyAutoCast();
-            if (spec.real) {
+            if (spec.real && !spec.manual) {
                 // 整個代打回合都走遊戲的 runPlayerDelegateDeployPhase（放招、派兵、留出兵口、出陣）
                 ctrl.enableDelegateFromGeneral();
                 if (spec.share) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: spec.share };
@@ -401,6 +403,30 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 ctrl.runDelegateSupportSkills();
             }
             const mode = spec.mode;
+            // manual（手動打法）：每回合照上限派兵；tally＝先出虎符（輪流），出不起才出普通兵
+            if (spec.manual) {
+                if (spec.early && ctrl.tryDelegateGeneralSortie() && !sortieTurn) sortieTurn = turn;
+                const lim = c.turnManager.playerDeployLimit; let done = 0;
+                const first = Math.max(0, ctrl.pickDelegateLane());
+                for (const lane of [first, 0, 1, 2, 3, 4].filter((v, i, a) => a.indexOf(v) === i)) {
+                    if (done >= lim) break;
+                    let ok = false;
+                    if (spec.manual === 'tally' && spec.tallies?.length && t < Number(process.env.TMAX ?? 99)) {
+                        const idx = t % spec.tallies.length; const card = spec.tallies[idx];
+                        const r = ctrl.tryDeployTroop(card.type, lane, undefined, { tally: { cardUid: `sim-${idx}`, templateId: card.templateId, quality: card.quality } });
+                        if (r.ok) { ok = true; t += 1; const u: any = r.unit;
+                            const b = /^(x|mor|sp|hit|xhit)(\d+)$/.exec(spec.buff ?? '');
+                            if (b?.[1] === 'x') { const k = Number(b[2]) / 100; u.tallyStarMultiplier *= k; u.maxHp = Math.round(u.maxHp * k); u.currentHp = u.maxHp; }
+                            if (b?.[1] === 'mor') Morale.applyMoraleFloor(u, Number(b[2]));
+                            if (b?.[1] === 'sp') pg.addSp(Number(b[2]));
+                            if (b?.[1] === 'hit') u.simExtraHits = Number(b[2]);
+                            if (b?.[1] === 'xhit') { u.simExtraHits = 1; const k = Number(b[2]) / 100; u.tallyStarMultiplier *= k; u.maxHp = Math.round(u.maxHp * k); u.currentHp = u.maxHp; }
+                        }
+                    }
+                    if (!ok) { const r = ctrl.tryDeployTroop(spec.troops[n % spec.troops.length], lane); if (r.ok) { ok = true; n += 1; } else if (r.reasons?.length) n += 1; }
+                    if (ok) done += 1;
+                }
+            } else
             // rush（手動早出陣）：先讓主將出陣再派兵
             if (spec.rush && turn >= (spec.lock ?? 1) && ctrl.tryDelegateGeneralSortie() && !sortieTurn) { sortieTurn = turn; if (spec.pen && turn <= 3) pg.currentHp = Math.floor(pg.currentHp * 0.7); }
             // 代打修法：first＝派兵前先照原時機試出主將；reserve＝主將沒出陣時留一個空出兵口給主將
@@ -475,7 +501,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         }
         svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
         const result = ended || c.flowStateMachine.result || 'ongoing';
-        return { ults, militia, alive: aliveN ? aliveSum / aliveN : 0, blocked: aliveN ? blocked / aliveN : 0, sortieTurn, dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
+        return { tallyUses: t, plainUses: n, ults, militia, alive: aliveN ? aliveSum / aliveN : 0, blocked: aliveN ? blocked / aliveN : 0, sortieTurn, dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
         restore?.();
