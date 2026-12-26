@@ -1,0 +1,94 @@
+diff --git a/assets/scripts/core/config/Constants.ts b/assets/scripts/core/config/Constants.ts
+index e89f2a375..71ab594e8 100644
+--- a/assets/scripts/core/config/Constants.ts
++++ b/assets/scripts/core/config/Constants.ts
+@@ -296,6 +296,8 @@ export const EVENT_NAMES = {
+   GeneralDuelChallenge: "general-duel-challenge",
+   GeneralDuelAccepted:  "general-duel-accepted",
+   GeneralDuelRejected:  "general-duel-rejected",
++  /** 要玩家決定單挑或避戰（payload＝core/systems/DuelChoice 的 DuelChoiceRequest） */
++  DuelChoiceRequested:  "duel-choice-requested",
+   DuelPenaltyApplied:   "duel-penalty-applied",
+   DuelOutcomeApplied:   "duel-outcome-applied",  // payload: DuelOutcomeAppliedEvent（單挑勝負效果，PROG-2-9369）
+   GeneralCaptured:      "general-captured",      // payload: GeneralCaptureRecord（主將被擒，PROG-2-9393）
+diff --git a/assets/scripts/core/systems/DuelChoice.ts b/assets/scripts/core/systems/DuelChoice.ts
+new file mode 100644
+index 000000000..4029e7736
+--- /dev/null
++++ b/assets/scripts/core/systems/DuelChoice.ts
+@@ -0,0 +1,60 @@
++/**
++ * DuelChoice — 單挑由玩家決定（使用者 2026-12-27 定案）。這支是畫面與規則之間的接口。
++ *
++ * 畫面要做的事：收到 EVENT_NAMES.DuelChoiceRequested（payload＝DuelChoiceRequest），或自己讀
++ * ctrl.pendingDuelChoice()；顯示「單挑／避戰」兩顆鈕與 winPercent；按下後呼叫 ctrl.answerDuelChoice(id, reply)。
++ * 沒有待回覆時 pendingDuelChoice() 回 null。畫面不自己算勝算、不自己扣士氣。
++ *
++ * 逾時與略過：不設倒數（timeoutSec=0）。關掉視窗、略過、視窗建不起來一律當「避戰」
++ * （絕不替玩家接受，接了主將可能陣亡）。自動代打直接回 autoReply。
++ */
++import { shouldAutoAcceptDuel } from './DuelOddsEstimate';
++
++export const DUEL_CHOICE_RULES = {
++    /** 玩家拒絕敵將叫陣，場上我方部隊士氣扣多少（士氣 1 點＝攻擊 1%，持續 3 回合） */
++    declineMoraleCost: 5,
++    /** 代打時主動挑的最低勝算（百分比） */
++    autoInitiateMinPercent: 40,
++    /** 敵將最早第幾回合叫陣；一場最多一次 */
++    enemyCallOutFromTurn: 3,
++    /** 秒；0＝不倒數 */
++    timeoutSec: 0,
++} as const;
++
++export type DuelInitiator = 'player' | 'enemy';
++export type DuelChoiceReply = 'duel' | 'decline';
++
++export interface DuelChoiceRequest {
++    /** 回覆時帶回；舊的或已回覆過的 id 會被忽略 */
++    id: number;
++    /** 'player'＝我方主將走到敵陣前，問要不要挑；'enemy'＝敵將叫陣 */
++    initiator: DuelInitiator;
++    playerGeneralName: string;
++    playerGeneralTemplateId: string | null;
++    enemyGeneralName: string;
++    enemyGeneralTemplateId: string | null;
++    /** 我方勝算，整數 0～100（與自動代打同一個估計） */
++    winPercent: number;
++    /** 避戰要扣的士氣；我方主動時是 0 */
++    declineMoraleCost: number;
++    /** 自動代打會怎麼回 */
++    autoReply: DuelChoiceReply;
++}
++
++/** 由 BattleController 實作 */
++export interface DuelChoiceHost {
++    pendingDuelChoice(): DuelChoiceRequest | null;
++    /** 回傳戰鬥結果字串（同 resolveDuelChallenge）；id 不符或沒有待回覆時回 'ongoing' 且不動任何狀態 */
++    answerDuelChoice(id: number, reply: DuelChoiceReply): string;
++}
++
++export function autoDuelReply(initiator: DuelInitiator, winPercent: number): DuelChoiceReply {
++    const ok = initiator === 'player'
++        ? winPercent >= DUEL_CHOICE_RULES.autoInitiateMinPercent
++        : shouldAutoAcceptDuel(winPercent / 100);
++    return ok ? 'duel' : 'decline';
++}
++
++export function declineCostOf(initiator: DuelInitiator): number {
++    return initiator === 'enemy' ? DUEL_CHOICE_RULES.declineMoraleCost : 0;
++}
+diff --git a/assets/scripts/core/systems/DuelChoice.ts.meta b/assets/scripts/core/systems/DuelChoice.ts.meta
+new file mode 100644
+index 000000000..b7cbddc3e
+--- /dev/null
++++ b/assets/scripts/core/systems/DuelChoice.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d6611c20-e0d8-4158-a489-0b5783637b05",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
