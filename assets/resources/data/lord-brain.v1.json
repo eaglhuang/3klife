@@ -71,5 +71,29 @@
     "minSeasons": 4,
     "maxSeasons": 8,
     "quietSeasonShare": 0.3
+  },
+  "exec": {
+    "defenseBonus": 1.2,
+    "roundWinRatio": 1.15,
+    "loserLoss": 0.3,
+    "winnerLoss": 0.1,
+    "captureShare": 0.5,
+    "minWarTroops": 500,
+    "maxWarSeasons": 4,
+    "besiegeBonus": 1.1,
+    "foodPerTroop": 0.05,
+    "goldPerTroop": 0.5,
+    "foodPerGold": 0.5,
+    "workGoldCost": 300,
+    "reclaimFood": 300,
+    "aidShare": 0.3,
+    "allyRelation": 30,
+    "allySeasons": 8,
+    "truceSeasons": 4,
+    "borderFriction": 50,
+    "fatiguePerWar": 20,
+    "fatigueRecover": 10,
+    "captiveChance": 0.2,
+    "deathChance": 0.05
   }
 }
