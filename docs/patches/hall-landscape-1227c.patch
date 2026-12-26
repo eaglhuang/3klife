@@ -1,0 +1,1580 @@
+From 48ef7c6c3a4a7984bd02c4a30703614d2cad9889 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:49:13 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E6=A9=AB=E6=8B=BF=E5=A4=A7?=
+ =?UTF-8?q?=E5=BB=B3=E7=89=88=E9=9D=A2=EF=BC=9A=E5=90=8D=E7=89=8C=E8=88=87?=
+ =?UTF-8?q?=E9=A0=AD=E5=83=8F=E3=80=81=E7=9B=AE=E6=A8=99=E8=88=87=E6=8F=90?=
+ =?UTF-8?q?=E7=A4=BA=E9=9D=A0=E5=B7=A6=E4=B8=8A=E3=80=81=E5=88=AA=E9=A2=A8?=
+ =?UTF-8?q?=E9=9B=B2=E6=A6=9C=E5=B0=8F=E9=88=95=E8=88=87=E4=B8=AD=E9=96=93?=
+ =?UTF-8?q?=E5=8B=A2=E5=8A=9B=E5=9C=96=E3=80=81=E5=A4=96=E6=A1=86=E5=B7=A6?=
+ =?UTF-8?q?=E5=8F=B3=E5=90=8C=E6=BA=90?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+含雲端 D 的橫拿版面測試（依目前裁定調整）。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui-spec/layouts/lobby-hall-screen.json    | 171 ------------
+ .../layouts/lobby-hall-screen.layout.json     | 171 ------------
+ .../lobby-hall-screen.layout.portrait.json    | 193 -------------
+ .../ui-spec/skins/lobby-hall-screen.skin.json | 257 ------------------
+ .../scripts/ui/components/Year1GoalsPanel.ts  |   5 +-
+ assets/scripts/ui/core/LobbyEntryLayout.ts    |   2 +-
+ assets/scripts/ui/core/LobbyGuideSpeech.ts    |   4 +-
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  |  48 ++--
+ assets/scripts/ui/core/LobbyPortraitHud.ts    |  13 +-
+ .../scripts/ui/core/LobbyRankingBoardEntry.ts | 114 --------
+ .../ui/core/LobbyRankingBoardEntry.ts.meta    |   9 -
+ assets/scripts/ui/core/TodayThreeCardFit.ts   |  10 +-
+ assets/scripts/ui/core/Year1CardFit.ts        |   3 +
+ assets/scripts/ui/scenes/LobbyScene.ts        |   2 -
+ .../web-desktop/responsive-frame.js           |   3 +
+ tests/HallLandscapeInFrame1227c.test.ts       | 208 ++++++++++++++
+ tests/LobbyRankingBoard.wire.test.ts          |  10 -
+ tests/Year1Goals.test.ts                      |   9 -
+ 18 files changed, 266 insertions(+), 966 deletions(-)
+ delete mode 100644 assets/scripts/ui/core/LobbyRankingBoardEntry.ts
+ delete mode 100644 assets/scripts/ui/core/LobbyRankingBoardEntry.ts.meta
+ create mode 100644 tests/HallLandscapeInFrame1227c.test.ts
+
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+index 353c337f2..56b0ea545 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+@@ -831,177 +831,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "container",
+-            "name": "LobbyHallScreen_div_52",
+-            "_ucufId": "lobby-hall-screen.sandbox-group",
+-            "width": 1920,
+-            "height": 1080,
+-            "children": [
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_55",
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.sunrays",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_53",
+-                "_ucufId": "lobby-hall-screen.sandbox",
+-                "width": 460,
+-                "height": 330,
+-                "_motionId": "lobby-hall-screen_div_53.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_53"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_54",
+-                "_ucufId": "lobby-hall-screen.season-tint",
+-                "width": 460,
+-                "height": 330,
+-                "_motionId": "lobby-hall-screen_div_54.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_54"
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_56",
+-                "widget": {
+-                  "top": 397,
+-                  "left": 960
+-                },
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.map-ping",
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_i_1",
+-                    "text": "戰",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_i_1"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_52",
+-                    "text": "烏巢告急 · 兗州",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_52",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-52"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_57",
+-                "widget": {
+-                  "top": 476,
+-                  "left": 840
+-                },
+-                "_ucufId": "lobby-hall-screen.sandbox-label",
+-                "width": 240,
+-                "height": 40,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_57",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_53",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "天下勢力圖",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_53",
+-                    "width": 240,
+-                    "height": 40,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-53"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_58",
+-                "widget": {
+-                  "top": 250,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s1",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_58",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_54",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S1 中原統一",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_54",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-54"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_59",
+-                "widget": {
+-                  "top": 304,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s2",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_59",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_55",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S2 邊境征伐",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_55",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-55"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_60",
+-                "widget": {
+-                  "top": 358,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s3",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_60",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_56",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S3 全球遠征",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_56",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-56"
+-                  }
+-                ]
+-              }
+-            ]
+-          },
+           {
+             "type": "panel",
+             "name": "LobbyHallScreen_div_67",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+index 353c337f2..56b0ea545 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+@@ -831,177 +831,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "container",
+-            "name": "LobbyHallScreen_div_52",
+-            "_ucufId": "lobby-hall-screen.sandbox-group",
+-            "width": 1920,
+-            "height": 1080,
+-            "children": [
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_55",
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.sunrays",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_53",
+-                "_ucufId": "lobby-hall-screen.sandbox",
+-                "width": 460,
+-                "height": 330,
+-                "_motionId": "lobby-hall-screen_div_53.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_53"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_54",
+-                "_ucufId": "lobby-hall-screen.season-tint",
+-                "width": 460,
+-                "height": 330,
+-                "_motionId": "lobby-hall-screen_div_54.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_54"
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_56",
+-                "widget": {
+-                  "top": 397,
+-                  "left": 960
+-                },
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.map-ping",
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_i_1",
+-                    "text": "戰",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_i_1"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_52",
+-                    "text": "烏巢告急 · 兗州",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_52",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-52"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_57",
+-                "widget": {
+-                  "top": 476,
+-                  "left": 840
+-                },
+-                "_ucufId": "lobby-hall-screen.sandbox-label",
+-                "width": 240,
+-                "height": 40,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_57",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_53",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "天下勢力圖",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_53",
+-                    "width": 240,
+-                    "height": 40,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-53"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_58",
+-                "widget": {
+-                  "top": 250,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s1",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_58",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_54",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S1 中原統一",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_54",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-54"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_59",
+-                "widget": {
+-                  "top": 304,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s2",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_59",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_55",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S2 邊境征伐",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_55",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-55"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_60",
+-                "widget": {
+-                  "top": 358,
+-                  "left": 1150
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s3",
+-                "width": 170,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_60",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_56",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S3 全球遠征",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_56",
+-                    "width": 170,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-56"
+-                  }
+-                ]
+-              }
+-            ]
+-          },
+           {
+             "type": "panel",
+             "name": "LobbyHallScreen_div_67",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index 1e45c8eec..ab0169c29 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -888,199 +888,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "container",
+-            "name": "LobbyHallScreen_div_52",
+-            "_ucufId": "lobby-hall-screen.sandbox-group",
+-            "width": 120,
+-            "height": 120,
+-            "children": [
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_55",
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.sunrays",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_53",
+-                "_ucufId": "lobby-hall-screen.sandbox",
+-                "width": 120,
+-                "height": 120,
+-                "_motionId": "lobby-hall-screen_div_53.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_53",
+-                "widget": {
+-                  "top": 0,
+-                  "left": 0
+-                }
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_54",
+-                "_ucufId": "lobby-hall-screen.season-tint",
+-                "width": 120,
+-                "height": 120,
+-                "_motionId": "lobby-hall-screen_div_54.transition",
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_54",
+-                "widget": {
+-                  "top": 0,
+-                  "left": 0
+-                }
+-              },
+-              {
+-                "type": "container",
+-                "name": "LobbyHallScreen_div_56",
+-                "widget": {
+-                  "top": 180,
+-                  "left": 210
+-                },
+-                "active": false,
+-                "_ucufId": "lobby-hall-screen.map-ping",
+-                "layout": {
+-                  "type": "vertical",
+-                  "alignItems": "start"
+-                },
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_i_1",
+-                    "text": "戰",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_i_1",
+-                    "fontSize": 28
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_52",
+-                    "text": "烏巢告急 · 兗州",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_52",
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-52",
+-                    "fontSize": 28
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_57",
+-                "widget": {
+-                  "top": 4,
+-                  "left": 504
+-                },
+-                "_ucufId": "lobby-hall-screen.sandbox-label",
+-                "width": 504,
+-                "height": 44,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_57",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_53",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "天下勢力圖",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_53",
+-                    "width": 504,
+-                    "height": 44,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-53",
+-                    "fontSize": 28
+-                  }
+-                ],
+-                "active": false
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_58",
+-                "widget": {
+-                  "top": 52,
+-                  "left": 504
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s1",
+-                "width": 504,
+-                "height": 88,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_58",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_54",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S1 中原統一",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_54",
+-                    "width": 504,
+-                    "height": 88,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-54",
+-                    "fontSize": 32
+-                  }
+-                ],
+-                "active": false
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_59",
+-                "widget": {
+-                  "top": 148,
+-                  "left": 504
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s2",
+-                "width": 504,
+-                "height": 88,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_59",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_55",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S2 邊境征伐",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_55",
+-                    "width": 504,
+-                    "height": 88,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-55",
+-                    "fontSize": 32
+-                  }
+-                ],
+-                "active": false
+-              },
+-              {
+-                "type": "panel",
+-                "name": "LobbyHallScreen_div_60",
+-                "widget": {
+-                  "top": 244,
+-                  "left": 504
+-                },
+-                "_ucufId": "lobby-hall-screen.stage-s3",
+-                "width": 504,
+-                "height": 88,
+-                "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_60",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "LobbyHallScreen_span_56",
+-                    "widget": {
+-                      "left": 0,
+-                      "top": 0
+-                    },
+-                    "text": "S3 全球遠征",
+-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_56",
+-                    "width": 504,
+-                    "height": 88,
+-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-span-56",
+-                    "fontSize": 32
+-                  }
+-                ],
+-                "active": false
+-              }
+-            ],
+-            "widget": {
+-              "top": 570,
+-              "left": 20
+-            }
+-          },
+           {
+             "type": "panel",
+             "name": "LobbyHallScreen_div_67",
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index 2c5125543..f41bafde7 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -1162,263 +1162,6 @@
+       "horizontalAlign": "START",
+       "verticalAlign": "CENTER"
+     },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_53": {
+-      "kind": "sprite-frame",
+-      "path": "sprites/ui_bg/lobby_hall_map_preview_lite",
+-      "expectedWidth": 460,
+-      "expectedHeight": 330
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_54": {
+-      "kind": "color-rect",
+-      "color": "lobby_hall_screen_local_color_13",
+-      "opacity": 0.35
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_55": {
+-      "kind": "gradient-rect",
+-      "backgroundLayers": [
+-        {
+-          "kind": "gradient",
+-          "gradient": {
+-            "type": "linear",
+-            "repeating": false,
+-            "angle": 115,
+-            "shape": null,
+-            "center": null,
+-            "radius": null,
+-            "repeatSpanRatio": 0.44,
+-            "stops": [
+-              {
+-                "color": "transparent",
+-                "offset": 0.3
+-              },
+-              {
+-                "color": "rgba(255,236,170,.0)",
+-                "offset": 0.34
+-              },
+-              {
+-                "color": "rgba(255,236,170,.42)",
+-                "offset": 0.38
+-              },
+-              {
+-                "color": "transparent",
+-                "offset": 0.44
+-              }
+-            ]
+-          }
+-        },
+-        {
+-          "kind": "gradient",
+-          "gradient": {
+-            "type": "linear",
+-            "repeating": false,
+-            "angle": 115,
+-            "shape": null,
+-            "center": null,
+-            "radius": null,
+-            "repeatSpanRatio": 0.55,
+-            "stops": [
+-              {
+-                "color": "transparent",
+-                "offset": 0.44
+-              },
+-              {
+-                "color": "rgba(255,236,170,.34)",
+-                "offset": 0.49
+-              },
+-              {
+-                "color": "transparent",
+-                "offset": 0.55
+-              }
+-            ]
+-          }
+-        },
+-        {
+-          "kind": "gradient",
+-          "gradient": {
+-            "type": "linear",
+-            "repeating": false,
+-            "angle": 115,
+-            "shape": null,
+-            "center": null,
+-            "radius": null,
+-            "repeatSpanRatio": 0.66,
+-            "stops": [
+-              {
+-                "color": "transparent",
+-                "offset": 0.56
+-              },
+-              {
+-                "color": "rgba(255,236,170,.28)",
+-                "offset": 0.6
+-              },
+-              {
+-                "color": "transparent",
+-                "offset": 0.66
+-              }
+-            ]
+-          }
+-        },
+-        {
+-          "kind": "gradient",
+-          "gradient": {
+-            "type": "radial",
+-            "repeating": false,
+-            "angle": 180,
+-            "shape": "ellipse 40% 18% at 52% 78%",
+-            "center": {
+-              "x": 0.52,
+-              "y": 0.78
+-            },
+-            "radius": {
+-              "x": 0.4,
+-              "y": 0.18
+-            },
+-            "repeatSpanRatio": 0.7,
+-            "stops": [
+-              {
+-                "color": "rgba(255,230,150,.35)",
+-                "offset": 0
+-              },
+-              {
+-                "color": "transparent",
+-                "offset": 0.7
+-              }
+-            ]
+-          }
+-        }
+-      ],
+-      "gradient": {
+-        "type": "radial",
+-        "repeating": false,
+-        "angle": 180,
+-        "repeatSpanRatio": 0.7,
+-        "shape": "ellipse 40% 18% at 52% 78%",
+-        "center": {
+-          "x": 0.52,
+-          "y": 0.78
+-        },
+-        "radius": {
+-          "x": 0.4,
+-          "y": 0.18
+-        },
+-        "stops": [
+-          {
+-            "color": "rgba(255,230,150,.35)",
+-            "offset": 0,
+-            "opacity": 0.35
+-          },
+-          {
+-            "color": "#000000",
+-            "offset": 0.7,
+-            "opacity": 0
+-          }
+-        ]
+-      }
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_i_1": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 16,
+-      "lineHeight": 22,
+-      "letterSpacing": 0,
+-      "color": "textPrimary",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER",
+-      "style": "labelLg"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_span_52": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 16,
+-      "lineHeight": 22,
+-      "letterSpacing": 0,
+-      "color": "textPrimary",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER",
+-      "style": "labelLg"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_57": {
+-      "kind": "color-rect",
+-      "color": "gdv3InkDeep",
+-      "opacity": 0.78,
+-      "cornerRadius": 20,
+-      "borderWidth": 1,
+-      "borderColor": "#d4af37"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_span_53": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 40,
+-      "letterSpacing": 6,
+-      "color": "secondaryLight",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_58": {
+-      "kind": "color-rect",
+-      "color": "secondary",
+-      "opacity": 1,
+-      "cornerRadius": 22
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_span_54": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 44,
+-      "letterSpacing": 0,
+-      "color": "gdv3InkDeep",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_59": {
+-      "kind": "color-rect",
+-      "color": "colorBlack",
+-      "opacity": 0.55,
+-      "cornerRadius": 22,
+-      "borderWidth": 1,
+-      "borderColor": "lobby_hall_screen_local_color_03"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_span_55": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 44,
+-      "letterSpacing": 0,
+-      "color": "lobby_hall_screen_local_color_03",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_div_60": {
+-      "kind": "color-rect",
+-      "color": "colorBlack",
+-      "opacity": 0.55,
+-      "cornerRadius": 22,
+-      "borderWidth": 1,
+-      "borderColor": "lobby_hall_screen_local_color_03"
+-    },
+-    "auto.lobby-hall-screen.lobbyhallscreen_span_56": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 44,
+-      "letterSpacing": 0,
+-      "color": "lobby_hall_screen_local_color_03",
+-      "outlineColor": "colorOutlineDark",
+-      "outlineWidth": 2,
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+     "auto.lobby-hall-screen.lobbyhallscreen_div_67": {
+       "kind": "gradient-rect",
+       "backgroundLayers": [
+diff --git a/assets/scripts/ui/components/Year1GoalsPanel.ts b/assets/scripts/ui/components/Year1GoalsPanel.ts
+index 5d3eb1032..b1dcf11d0 100644
+--- a/assets/scripts/ui/components/Year1GoalsPanel.ts
++++ b/assets/scripts/ui/components/Year1GoalsPanel.ts
+@@ -2,7 +2,7 @@ import { _decorator, Color, Component, Label, Node, UITransform, Widget } from '
+ import { year1BarFillWidth, year1PortraitLines, type Year1GoalsPanelView } from '../core/Year1GoalsController';
+ import { dressYear1Card } from '../core/LobbyMaterialSkin';
+ import { currentScreenCssScale } from '../core/ReadableText';
+-import { year1CardFit } from '../core/Year1CardFit';
++import { LANDSCAPE_CARD_LEFT, year1CardFit } from '../core/Year1CardFit';
+ import { peekOrientation } from '../core/OrientationManager';
+ import type { ThemeService } from '../core/ThemeService';
+ import type { PanelTranslate } from './BondingAndEpithetPanel';
+@@ -87,6 +87,9 @@ export class Year1GoalsPanel extends Component {
+         if (!card || !size) return false;
+         const fit = year1CardFit(null, currentScreenCssScale());
+         size.width = fit.width;
++        // 橫拿靠左上名牌下方，不壓畫面中間
++        const place = card.getComponent(Widget);
++        if (place) { place.isAlignHorizontalCenter = false; place.isAlignLeft = true; place.left = LANDSCAPE_CARD_LEFT; }
+         if (fit.compact) {
+             size.height = fit.height;
+             const lineY = fit.lineHeight / 2 + 2;
+diff --git a/assets/scripts/ui/core/LobbyEntryLayout.ts b/assets/scripts/ui/core/LobbyEntryLayout.ts
+index 75adc28ce..111b216dd 100644
+--- a/assets/scripts/ui/core/LobbyEntryLayout.ts
++++ b/assets/scripts/ui/core/LobbyEntryLayout.ts
+@@ -75,7 +75,7 @@ export function lobbyEntryRects(canvasW: number, canvasH: number, orientation: E
+ /**
+  * 「生活」入口鈕（LifeProtoEntry，左下）尺寸與位置，避開大廳既有鈕：
+  * - 直屏（1080×1920）：底欄（y 0～116）有「出征」，位置放在推進一季那排（PORTRAIT_ACTION_ROW_BOTTOM）左側，靠左 24，不碰右邊的榮譽牆與推進一季。
+- * - 橫屏（1920×1080）：左下是「風雲榜」（左 24、底 84、150×52，見 LobbyRankingBoardEntry），生活鈕放在它正上方、留 12px。
++ * - 橫屏（1920×1080）：生活鈕在左下。
+  */
+ export const LIFE_ENTRY_SIZE = { width: 190, height: 56 };
+ /** 與 LobbyOverlayRules.PORTRAIT_ACTION_ROW_BOTTOM 同值（測試鎖住；不直接 import 以免循環依賴） */
+diff --git a/assets/scripts/ui/core/LobbyGuideSpeech.ts b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+index b9b36f6d3..4d5863c26 100644
+--- a/assets/scripts/ui/core/LobbyGuideSpeech.ts
++++ b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+@@ -1,5 +1,6 @@
+ // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
+ /** LobbyGuideSpeech — 大廳裡的一句傳令：擺在首年目標牌正下方，跟著大廳一起開關。 */
++import { LANDSCAPE_CARD_LEFT } from './Year1CardFit';
+ import { Node, UITransform, Vec3 } from 'cc';
+ import { mountUiSpeech, splitSpeaker, type UiSpeechFace, type UiSpeechHandle } from '../kit/UiSpeech';
+ import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
+@@ -23,7 +24,8 @@ export function showLobbyGuideSpeech(hall: Node, card: Node | null, message: str
+     const gap = uiPx(8);
+     const landscape = size.width > size.height;
+     const width = landscape ? Math.min(uiPx(LANDSCAPE_WIDTH), size.width * 0.5) : size.width - uiPx(PORTRAIT_LEFT) - gap;
+-    mine.place(landscape ? -width / 2 : -size.width / 2 + uiPx(PORTRAIT_LEFT), (bottomOf(hall, card) ?? size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP)) - gap, width);
++    // 橫拿靠左上（名牌、目標牌下面，讓開祭／圖鈕），不壓畫面中間
++    mine.place(landscape ? -size.width / 2 + LANDSCAPE_CARD_LEFT : -size.width / 2 + uiPx(PORTRAIT_LEFT), (bottomOf(hall, card) ?? size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP)) - gap, width);
+     return mine;
+ }
+ 
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 7802d62a9..80b8583b2 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -57,7 +57,7 @@ import { WorldMapEntry } from '../world/WorldMapEntry';
+ import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
+ import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
+ import { peekOrientation } from './OrientationManager';
+-import { ensurePortraitAvatarSprite, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
++import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
+ 
+ /** 底部導覽列比按鈕多出的高度（版面原本 84 對 76） */
+ const DOCK_ROW_PAD = 8;
+@@ -215,7 +215,6 @@ export class LobbyHallScreenBinder {
+         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
+         const onPanel = _deps.onPanel;
+         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
+-        this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
+         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
+         try {
+             // 直屏先跳過天下地圖演出，換季只給文字季報（總 PM 12/16）；勢力圖可由左側小鈕手動開，所以歸屬照樣要更新
+@@ -328,6 +327,18 @@ export class LobbyHallScreenBinder {
+         for (const node of touched) for (const child of node.children) if (child.name.endsWith('_baseSkin')) child.getComponent(Widget)?.updateAlignment();
+         for (const node of touched) node.getComponent(Layout)?.updateLayout();
+         for (const node of touched) node.parent?.getComponent(Layout)?.updateLayout();
++        this._stackNameplate(specs);
++    }
++
++    /** 矮螢幕名牌兩行自己排上下（引擎 Layout 事後重排靠不住，實拍兩行疊在一起） */
++    private _stackNameplate(specs: ReturnType<typeof resolveHallLandscapeText>): void {
++        const rows = ['LobbyHallScreen_div_6', 'LobbyHallScreen_div_7'].map((name) => ({ node: this._findDescendantByName(this._screenRoot, name), height: specs.find((x) => x.name === name)?.height }));
++        const [first, second] = rows;
++        if (!first.node || !second.node || !first.height || !second.height) return;
++        const layout = first.node.parent?.getComponent(Layout);
++        if (layout) layout.enabled = false;
++        first.node.setPosition(first.node.position.x, second.height / 2, 0);
++        second.node.setPosition(second.node.position.x, -first.height / 2, 0);
+     }
+ 
+     private _applyLandscapeSides(chrome: Readonly<HallLandscapeChrome>): void {
+@@ -446,10 +457,11 @@ export class LobbyHallScreenBinder {
+         applyField('LobbyHallScreen_span_3', formatVal(view.food ?? 0));
+         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
+         if (view.officerSubtitle !== undefined) {
+-            if (peekOrientation() === 'portrait' && view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
++            if (view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
+                 applyField('LobbyHallScreen_div_6', view.portraitLeadName);
+                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
+-                this._stackPortraitNameplate();
++                // 橫拿的兩行排法在 _stackNameplate（版面是置中錨點，不能套直屏的左上錨點）
++                if (peekOrientation() === 'portrait') this._stackPortraitNameplate();
+             } else applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+             this._syncLeadAvatar();
+         }
+@@ -482,7 +494,8 @@ export class LobbyHallScreenBinder {
+         const portrait = peekOrientation() === 'portrait';
+         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
+         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
+-        const circle = portrait ? ensurePortraitAvatarSprite(this._screenRoot) : null;
++        const circle = ensurePortraitAvatarSprite(this._screenRoot);
++        if (circle && !portrait) fitLandscapeAvatar(this._screenRoot);
+         if (circle && node) node.active = false;
+         const sprite = circle ?? node?.getComponent(Sprite);
+         if (!sprite) return;
+@@ -499,9 +512,8 @@ export class LobbyHallScreenBinder {
+         if (this._leadAvatarId === null) return;
+         this._leadAvatarId = null;
+         const portrait = peekOrientation() === 'portrait';
+-        const sprite = portrait
+-            ? ensurePortraitAvatarSprite(this._screenRoot)
+-            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
++        const sprite = ensurePortraitAvatarSprite(this._screenRoot)
++            ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+         if (sprite) sprite.spriteFrame = null;
+     }
+ 
+@@ -652,7 +664,7 @@ export class LobbyHallScreenBinder {
+         const node = new Node('HallWeatherFx');
+         node.layer = this._screenRoot.layer;
+         node.addComponent(UITransform);
+-        this._insertAfterSandbox(node);
++        this._insertAfterAnchor(node);
+         return node.addComponent(AmbientWeatherLayer);
+     }
+ 
+@@ -1004,7 +1016,7 @@ export class LobbyHallScreenBinder {
+         node.layer = this._screenRoot.layer;
+         const rootSize = this._screenRoot.getComponent(UITransform);
+         node.addComponent(UITransform).setContentSize(rootSize?.width ?? input.layout.canvas.width, rootSize?.height ?? input.layout.canvas.height);
+-        this._insertAfterSandbox(node);
++        this._insertAfterAnchor(node);
+         const crowd = node.addComponent(HallStageCrowd);
+         crowd.configure(input.decor);
+         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+@@ -1046,10 +1058,10 @@ export class LobbyHallScreenBinder {
+         return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
+     }
+ 
+-    /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */
+-    private _insertAfterSandbox(node: Node): void {
+-        const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox-group');
+-        const parent = sandbox?.parent ?? this._screenRoot;
++    /** 放在對話泡泡後面（場景元素之上、頂欄之外的面板與底欄之下）；找不到時掛在根節點 */
++    private _insertAfterAnchor(node: Node): void {
++        const anchor = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
++        const parent = anchor?.parent ?? this._screenRoot;
+         // 大廳畫面會跨場景保留（換季、戰鬥回來都沿用同一個 host）：舊場景留下的同名人群／粒子層還掛在樹上，
+         // 它的點擊回呼綁著已銷毀的 LobbyScene（欄位被引擎清成 null，點小人會拋 reading 'peek'，PROG-2-9994），
+         // 還會讓小人疊成好幾份。建新層之前先把同名舊層摘掉。
+@@ -1058,9 +1070,9 @@ export class LobbyHallScreenBinder {
+             stale.destroy();
+         }
+         parent.addChild(node);
+-        if (sandbox && sandbox.parent) {
+-            // 人群、粒子依建立順序排在沙盤之後：後建者在上
+-            let index = sandbox.getSiblingIndex() + 1;
++        if (anchor && anchor.parent) {
++            // 人群、粒子依建立順序排在泡泡之後：後建者在上
++            let index = anchor.getSiblingIndex() + 1;
+             while (index < parent.children.length - 1 && LAYER_NAMES.includes(parent.children[index].name)) index++;
+             node.setSiblingIndex(index);
+         }
+@@ -1073,7 +1085,7 @@ export class LobbyHallScreenBinder {
+         const transform = node.addComponent(UITransform);
+         transform.setContentSize(rootSize?.width ?? config.canvas.width, rootSize?.height ?? config.canvas.height);
+         // 粒子在人群之上、頂欄與面板之下
+-        this._insertAfterSandbox(node);
++        this._insertAfterAnchor(node);
+         const layer = node.addComponent(HallSeasonFxLayer);
+         layer.configure(config);
+         return layer;
+diff --git a/assets/scripts/ui/core/LobbyPortraitHud.ts b/assets/scripts/ui/core/LobbyPortraitHud.ts
+index 7192fee70..46c642632 100644
+--- a/assets/scripts/ui/core/LobbyPortraitHud.ts
++++ b/assets/scripts/ui/core/LobbyPortraitHud.ts
+@@ -59,6 +59,16 @@ export function ensurePortraitAvatarSprite(screenRoot: Node): Sprite | null {
+     return holder.getChildByName('Clip')?.getChildByName('Face')?.getComponent(Sprite) ?? null;
+ }
+ 
++/** 橫拿頂列只有 84 高：頭像縮成 72，靠頂列左緣（名字欄從 92 起） */
++export function fitLandscapeAvatar(screenRoot: Node): void {
++    const holder = findUcufNode(screenRoot, 'lobby-hall-screen.topbar')?.getChildByName(AVATAR_NODE);
++    if (!holder) return;
++    const scale = 72 / PORTRAIT_AVATAR_SIZE;
++    holder.setScale(scale, scale, 1);
++    const widget = holder.getComponent(Widget);
++    if (widget) { widget.left = 0; widget.top = 6; }
++}
++
+ export function setPortraitAvatarFrame(sprite: Sprite, frame: SpriteFrame): void {
+     sprite.spriteFrame = frame;
+     // 頭像貼圖常是半身，等比放大到把圓填滿、不變形
+@@ -91,9 +101,6 @@ const zhOr = (t: (k: string) => string, key: string, zh: string): string => {
+ 
+ /** 左側直排兩顆小圖示鈕（許願、勢力圖）；放在頂列下方、資源列之下 */
+ export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDeps): Node | null {
+-    // 設計稿的天下地圖縮圖直式不放，用「圖」鈕開
+-    const sandbox = peekOrientation() === 'portrait' ? findUcufNode(screenRoot, 'lobby-hall-screen.sandbox-group') : null;
+-    if (sandbox) sandbox.active = false;
+     const existing = screenRoot.getChildByName(ICON_COLUMN);
+     if (existing) { existing.destroy(); }
+     const col = newUiNode(ICON_COLUMN, screenRoot);
+diff --git a/assets/scripts/ui/core/LobbyRankingBoardEntry.ts b/assets/scripts/ui/core/LobbyRankingBoardEntry.ts
+deleted file mode 100644
+index c951f7eb6..000000000
+--- a/assets/scripts/ui/core/LobbyRankingBoardEntry.ts
++++ /dev/null
+@@ -1,114 +0,0 @@
+-// @spec-source → 大廳系統.md (doc_spec_0002) 平時大廳即時風雲榜；PROG-2-11194、PROG-2-11238
+-/**
+- * LobbyRankingBoardEntry — 大廳「風雲榜」小入口鈕（View，只負責放鈕與顯示時機）。
+- *
+- * 放在大廳左下角、貼著畫面邊緣的小鈕，不壓在底欄與主要按鈕上；
+- * 大廳殿內隱藏、或有任何彈窗（吃點擊的宿主）開著時自動收起，避免疊在彈窗上。
+- * 榜單內容與切換由 LobbyRankingBoardController 負責，這裡只在點下去時呼叫 onOpen。
+- * Unity 對照：一顆掛在 HUD 角落的 Button，由 HUD Manager 決定何時顯示。
+- */
+-import { BlockInputEvents, Color, Component, Graphics, Label, Layers, Node, UITransform, _decorator } from 'cc';
+-import { peekOrientation } from './OrientationManager';
+-
+-const { ccclass } = _decorator;
+-
+-const ENTRY_NODE = 'LobbyRankingEntryButton';
+-const HALL_NODE = 'LobbyHallHost';
+-const CITY_HUB_NODE = 'CityHubHost';
+-const SUB_MENU_NODE = 'SubMenu';
+-
+-/** 城池底欄的子選單（出征／武將…展開）開著時，風雲榜鈕要讓開，免得蓋住最左邊的子按鈕（例如戰場） */
+-function findSubMenu(canvas: Node): Node | null {
+-    const hub = canvas.getChildByName(CITY_HUB_NODE);
+-    if (!hub) return null;
+-    const stack: Node[] = [hub];
+-    while (stack.length > 0) {
+-        const n = stack.pop()!;
+-        if (n.name === SUB_MENU_NODE) return n;
+-        for (const c of n.children) stack.push(c);
+-    }
+-    return null;
+-}
+-
+-/** 版面（畫面中心為原點的偏移）：貼左緣，放在許願祭壇（下緣離底 148）下方、底欄（左緣 440）左邊的空位 */
+-export const LOBBY_RANKING_ENTRY_LAYOUT = {
+-    width: 150,
+-    height: 52,
+-    marginLeft: 24,
+-    marginBottom: 84,
+-    fontSize: 22,
+-} as const;
+-
+-const FILL = new Color(40, 32, 24, 230);
+-const BORDER = new Color(214, 178, 96, 255);
+-const TEXT = new Color(250, 240, 214, 255);
+-
+-@ccclass('LobbyRankingEntryKeeper')
+-class LobbyRankingEntryKeeper extends Component {
+-    private _btn: Node | null = null;
+-    private _subMenu: Node | null = null;
+-
+-    public bind(btn: Node): void {
+-        this._btn = btn;
+-    }
+-
+-    private _subMenuOpen(): boolean {
+-        if (!this._subMenu || !this._subMenu.isValid) this._subMenu = findSubMenu(this.node);
+-        return !!this._subMenu && this._subMenu.activeInHierarchy;
+-    }
+-
+-    public update(): void {
+-        const btn = this._btn;
+-        if (!btn || !btn.isValid) return;
+-        const hall = this.node.getChildByName(HALL_NODE);
+-        const blocked = this.node.children.some((c) => c !== btn && c.active && !!c.getComponent(BlockInputEvents));
+-        // 直屏的風雲榜收在 ☰ 選單裡，角落再放一顆會壓到「推進一季」
+-        const visible = peekOrientation() !== 'portrait' && !!hall && hall.active && !blocked && !this._subMenuOpen();
+-        if (btn.active !== visible) btn.active = visible;
+-        if (!visible) return;
+-        const want = Math.min(this.node.children.length - 1, hall!.getSiblingIndex() + 1);
+-        if (btn.getSiblingIndex() !== want) btn.setSiblingIndex(want);
+-    }
+-}
+-
+-export class LobbyRankingBoardEntry {
+-    /** 大廳就緒後呼叫一次；已放過不重放 */
+-    public static install(canvas: Node, label: string, onOpen: () => void): Node | null {
+-        if (!canvas?.isValid) return null;
+-        const existing = canvas.getChildByName(ENTRY_NODE);
+-        if (existing) return existing;
+-        const { width, height, marginLeft, marginBottom, fontSize } = LOBBY_RANKING_ENTRY_LAYOUT;
+-        const btn = new Node(ENTRY_NODE);
+-        btn.layer = Layers.Enum.UI_2D;
+-        const ui = btn.addComponent(UITransform);
+-        ui.setContentSize(width, height);
+-        const g = btn.addComponent(Graphics);
+-        g.fillColor = FILL;
+-        g.roundRect(-width / 2, -height / 2, width, height, 10);
+-        g.fill();
+-        g.strokeColor = BORDER;
+-        g.lineWidth = 2;
+-        g.roundRect(-width / 2, -height / 2, width, height, 10);
+-        g.stroke();
+-        const textNode = new Node('Text');
+-        textNode.layer = Layers.Enum.UI_2D;
+-        textNode.addComponent(UITransform).setContentSize(width - 12, height);
+-        const text = textNode.addComponent(Label);
+-        text.string = label;
+-        text.fontSize = fontSize;
+-        text.lineHeight = Math.round(fontSize * 1.3);
+-        text.color = TEXT;
+-        text.horizontalAlign = Label.HorizontalAlign.CENTER;
+-        text.verticalAlign = Label.VerticalAlign.CENTER;
+-        btn.addChild(textNode);
+-        canvas.addChild(btn);
+-        const canvasUi = canvas.getComponent(UITransform);
+-        const cw = canvasUi?.width ?? 1920;
+-        const ch = canvasUi?.height ?? 1080;
+-        btn.setPosition(-cw / 2 + marginLeft + width / 2, -ch / 2 + marginBottom + height / 2, 0);
+-        btn.on(Node.EventType.TOUCH_END, onOpen);
+-        const keeper = canvas.getComponent(LobbyRankingEntryKeeper) ?? canvas.addComponent(LobbyRankingEntryKeeper);
+-        keeper.bind(btn);
+-        return btn;
+-    }
+-}
+diff --git a/assets/scripts/ui/core/LobbyRankingBoardEntry.ts.meta b/assets/scripts/ui/core/LobbyRankingBoardEntry.ts.meta
+deleted file mode 100644
+index f06e45463..000000000
+--- a/assets/scripts/ui/core/LobbyRankingBoardEntry.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "f9aef73f-7859-443d-94b6-d6cb0d6cb160",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/core/TodayThreeCardFit.ts b/assets/scripts/ui/core/TodayThreeCardFit.ts
+index e46b0398d..4b79f5d19 100644
+--- a/assets/scripts/ui/core/TodayThreeCardFit.ts
++++ b/assets/scripts/ui/core/TodayThreeCardFit.ts
+@@ -6,7 +6,7 @@
+  * 橫屏收合時，頂列「幕府大廳」牌與資源列之間放得下就把收合條放在那裡（todayThreeDock）。
+  * 可按的列高至少 44 css px、字至少 16 css px。座標為設計單位，left／top 從畫布左上角量起。
+  */
+-import { year1CardFit } from './Year1CardFit';
++import { LANDSCAPE_CARD_LEFT, year1CardFit } from './Year1CardFit';
+ 
+ export interface TodayThreeFitInput {
+     canvasWidth: number;
+@@ -49,8 +49,6 @@ const DOCK_GAP_CSS = 3;
+ const ROW_GAP_CSS = 4;
+ /** 橫屏左右各留給小圖示鈕的寬度 */
+ const LANDSCAPE_SIDE = 180;
+-/** 橫屏右下（季報信箱、出去逛逛）要讓開的寬度 */
+-const LANDSCAPE_RIGHT_ZONE = 790;
+ /** 版面檔的原值：首年目標牌上緣與高 */
+ const YEAR1_TOP = 130;
+ const YEAR1_HEIGHT = 92;
+@@ -127,11 +125,11 @@ export function todayThreeCardFit(input: TodayThreeFitInput): TodayThreeFit {
+         left = input.canvasWidth - PORTRAIT_RIGHT - width;
+         top = YEAR1_PORTRAIT_BOTTOM + 24 + (input.safeTop ?? 0);
+     } else {
+-        // 置中，寬度隨畫面縮放；不超過畫布左右各留一條
++        // 寬度隨畫面縮放；不超過畫布左右各留一條
+         width = Math.min(input.canvasWidth - 2 * LANDSCAPE_SIDE, Math.max(360, Math.ceil(150 / scale), Math.ceil(MIN_OPEN_LANDSCAPE_CSS / scale)));
+         padding = 6;
+-        // 置中；窄畫面往左讓開右下的信箱
+-        left = Math.max(LANDSCAPE_SIDE, Math.min((input.canvasWidth - width) / 2, input.canvasWidth - width - LANDSCAPE_RIGHT_ZONE));
++        // 靠左上，排在首年目標牌下面
++        left = LANDSCAPE_CARD_LEFT;
+         const year1 = year1CardFit(null, scale);
+         top = YEAR1_TOP + (year1.compact ? year1.height : YEAR1_HEIGHT) + 12;
+     }
+diff --git a/assets/scripts/ui/core/Year1CardFit.ts b/assets/scripts/ui/core/Year1CardFit.ts
+index 8c5e4ac3b..4577930b9 100644
+--- a/assets/scripts/ui/core/Year1CardFit.ts
++++ b/assets/scripts/ui/core/Year1CardFit.ts
+@@ -24,6 +24,9 @@ export interface Year1CardFit {
+     padX: number;
+ }
+ 
++/** 橫拿目標牌與今日三事的左緣：讓開左側「祭／圖」圖示（佔到 160） */
++export const LANDSCAPE_CARD_LEFT = 180;
++
+ /** wallSpace＝左牆右緣到右牆左緣的距離；量不到給 null */
+ export function year1CardFit(wallSpace: number | null, cssScale: number): Year1CardFit {
+     const scale = Math.max(0.01, cssScale);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 5656fc3bc..c7553aba7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -206,7 +206,6 @@ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+ import { tryHallPairTalk } from '../core/HallPairTalkRunner';
+ import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
+ import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
+-import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
+ import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
+ import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
+ import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
+@@ -3605,7 +3604,6 @@ export class LobbyScene extends Component {
+         });
+         // 每 15 秒擲一次骰（機率與間隔在 controller），一分鐘內最多一句
+         this.schedule(this._tickAvatarTalk, 15);
+-        LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
+     }
+ 
+     private _avatarTalkFailed = false;
+diff --git a/build-templates/web-desktop/responsive-frame.js b/build-templates/web-desktop/responsive-frame.js
+index 984be049f..b71c5bcc3 100644
+--- a/build-templates/web-desktop/responsive-frame.js
++++ b/build-templates/web-desktop/responsive-frame.js
+@@ -60,6 +60,9 @@
+     function applyFrameInsets(browserWindow, insets) {
+         const root = browserWindow.document && browserWindow.document.documentElement;
+         if (!root || !root.style || !root.style.setProperty) return;
++        // 左右也要寫：位置（CSS）與引擎寬度必須同一個來源，外頭殘留的舊值會讓畫布右移被切
++        root.style.setProperty('--sai-left', insets.left + 'px');
++        root.style.setProperty('--sai-right', insets.right + 'px');
+         root.style.setProperty('--sai-top', insets.top + 'px');
+         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
+     }
+diff --git a/tests/HallLandscapeInFrame1227c.test.ts b/tests/HallLandscapeInFrame1227c.test.ts
+new file mode 100644
+index 000000000..7ff51c2e7
+--- /dev/null
++++ b/tests/HallLandscapeInFrame1227c.test.ts
+@@ -0,0 +1,208 @@
++// 橫拿大廳（844x390、932x430）：按鈕整顆在畫面內、互不重疊、名牌兩行不疊；網頁外框與引擎寬度一致。
++// 沒涵蓋：傳令泡泡、許願/任務彈窗、生活鈕、☰、資源列與季節標題（頂欄 space-between 由引擎排）、引擎實際怎麼讀 #GameDiv。
++import * as fs from 'fs';
++import * as path from 'path';
++import * as cc from 'cc';
++import { TestSuite, assert } from './TestRunner';
++import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
++import { LANDSCAPE_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
++import { cssPerDesignUnit } from '../assets/scripts/ui/core/ShortLandscapeText';
++import { computeSafeInsets } from '../assets/scripts/shared/cutin/cutinSupport';
++import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
++import { STREET_ENTRY_LAYOUT } from '../assets/scripts/ui/core/LobbyEntryLayout';
++import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
++import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
++import { todayThreeCardFit } from '../assets/scripts/ui/core/TodayThreeCardFit';
++import { LANDSCAPE_CARD_LEFT } from '../assets/scripts/ui/core/Year1CardFit';
++import { mountPortraitHudIcons } from '../assets/scripts/ui/core/LobbyPortraitHud';
++import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
++import hallJson from '../assets/resources/ui-spec/layouts/lobby-hall-screen.json';
++import year1Json from '../assets/resources/ui-spec/layouts/year1-goals-main.json';
++import projectJson from '../settings/v2/packages/project.json';
++
++// require：靜態 import 會把整個大廳型別拉進測試型別檢查
++const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
++const VIEWS = [[844, 390], [932, 430]] as const;
++const SIDE_INSETS = [0, 47] as const;
++const DESIGN = projectJson.general.designResolution;
++const cfg = (hallThemeJson as any).landscape.chrome;
++type R = { name: string; x: number; y: number; w: number; h: number }; // 左上原點、設計單位
++
++function find(n: any, name: string): any {
++    if (n.name === name) return n;
++    for (const c of n.children ?? []) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++}
++const hall = (s: string): any => find((hallJson as any).root, `LobbyHallScreen_${s}`);
++const overlap = (a: R, b: R): boolean => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
++
++/** 真的 mountPortraitHudIcons 建出左側「祭／圖」，再讀節點位置（cc 樁缺的方法只在缺時補） */
++function sideIcons(canvasH: number): R[] {
++    const g = (cc as any).Graphics.prototype;
++    for (const m of ['circle', 'stroke', 'roundRect', 'clear', 'moveTo', 'lineTo', 'close', 'rect', 'fill']) g[m] ??= () => undefined;
++    const t = (cc as any).UITransform.prototype;
++    t.setAnchorPoint ??= () => undefined;
++    const n = (cc as any).Node.prototype;
++    n.setPosition ??= function (x: number, y: number) { this.position = { x, y, z: 0 }; };
++    n.setScale ??= () => undefined;
++    n.once ??= () => undefined;
++    const tex = (cc as any).Texture2D;
++    tex.PixelFormat ??= { RGBA8888: 35 };
++    for (const m of ['reset', 'uploadData', 'addRef', 'decRef']) tex.prototype[m] ??= () => undefined;
++    n.addChild ??= function (c: any) { c.parent = this; this.children.push(c); };
++    const col = mountPortraitHudIcons(new (cc as any).Node('root'), { t: (k: string) => k, onWish: () => {}, onMap: () => {} })!;
++    const widget = col.getComponent((cc as any).Widget) as any;
++    const size = col.getComponent((cc as any).UITransform) as any;
++    assert.isTrue(widget.top + size.height <= canvasH, '圖示欄高度超出畫布');
++    return col.children.map((b: any, i: number) => {
++        const s = b.getComponent((cc as any).UITransform);
++        return { name: i === 0 ? '祭' : '圖', x: widget.left + size.width / 2 + b.position.x - s.width / 2, y: widget.top + size.height / 2 - b.position.y - s.height / 2, w: s.width, h: s.height };
++    });
++}
++
++/** web=true：網頁外框（真的 responsive-frame 先扣掉安全區）；false：畫布鋪滿、按鈕自己避開（急件要求的做法） */
++function layout(vw: number, vh: number, inset: number, web: boolean): { W: number; H: number; safeL: number; safeR: number; buttons: R[] } {
++    const frameW = web ? readWebWidth(vw, vh, inset) : vw;
++    assert.equals(cc.ResolutionPolicy.FIXED_HEIGHT, pickResolutionPolicy(frameW, vh, DESIGN.width, DESIGN.height));
++    const H = DESIGN.height, W = frameW * H / vh;
++    const scale = cssPerDesignUnit(frameW, vh, DESIGN.width, DESIGN.height);
++    const unit = web ? 0 : inset / scale;
++    const safe = computeSafeInsets({ width: W, height: H }, { x: unit, y: 0, width: W - 2 * unit, height: H });
++    const chrome = resolveHallLandscapeChrome(cfg, scale);
++    const text = resolveHallLandscapeText(cfg, scale);
++    const spec = (s: string): any => text.find((x) => x.name === `LobbyHallScreen_${s}`);
++    const lift = resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * H);
++    const buttons: R[] = [];
++    const up = (name: string, r: { x: number; y: number; w: number; h: number }): void => { buttons.push({ name, x: r.x, y: H - r.y - r.h, w: r.w, h: r.h }); };
++
++    const top = hall('div_3'), plate = spec('div_5'), outer = spec('div_4');
++    buttons.push({ name: '名牌', x: landscapeSideMargin(top.widget.left, chrome) + outer.alignLeft + plate.alignLeft, y: top.widget.top + (top.height - plate.height) / 2, w: plate.width, h: plate.height });
++
++    const dock = hall('nav_1'), labels = ['出征', '武將', '任務', '培育', '商城'];
++    const rowW = 5 * chrome.dockWidth + 4 * dock.layout.spacingX;
++    const mid = (dock.widget.left + (W - dock.widget.right)) / 2;
++    labels.forEach((name, i) => up(name, { x: mid - rowW / 2 + i * (chrome.dockWidth + dock.layout.spacingX), y: dock.widget.bottom, w: chrome.dockWidth, h: chrome.dockHeight }));
++
++    const adv = hall('div_16'), advS = spec('div_16');
++    up('推進一季', { x: W - landscapeSideMargin(adv.widget.right, chrome) - advS.width, y: advS.bottom, w: advS.width, h: advS.height });
++
++    const right = landscapeRightRects(W, H, chrome.streetScale, chrome.sideInset, cfg.honorWallGap, lift);
++    up('出去逛逛', right.street); up('榮譽牆', right.honor); up('季報信箱', right.mailbox);
++    buttons.push(...sideIcons(H));
++
++    const card = find((year1Json as any).root, 'Year1GoalsCard');
++    const fit = year1CardFit(null, scale);
++    assert.isTrue(fit.compact, '手機橫拿應為精簡版目標牌');
++    buttons.push({ name: '首年目標牌(含前往)', x: LANDSCAPE_CARD_LEFT, y: card.widget.top, w: fit.width, h: fit.height });
++    return { W, H, safeL: safe.left, safeR: safe.right, buttons };
++}
++
++const SHELL = path.join(__dirname, '..', 'build-templates', 'web-desktop');
++/** 跑真的 responsive-frame.js；回傳引擎收到的寬與 #GameDiv 依 style.css 變數算出的左偏與寬 */
++function runShell(vw: number, vh: number, raw: number, stale?: number): { engineW: number; divLeft: number; divW: number } {
++    // eslint-disable-next-line @typescript-eslint/no-var-requires
++    const frame = require('../build-templates/web-desktop/responsive-frame');
++    const css = fs.readFileSync(path.join(SHELL, 'style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++    assert.isTrue(/#GameDiv\s*\{[^}]*left: var\(--sai-left\);[^}]*width: calc\(100% - var\(--sai-left\) - var\(--sai-right\)\);/.test(css), '#GameDiv 左偏／寬度公式變了，本測試要跟著改');
++    const inline = new Map<string, string>();
++    if (stale !== undefined) inline.set('--sai-left', `${stale}px`);
++    const vars = (name: string): string => name === '--raw-sai-left' || name === '--raw-sai-right' ? `${raw}px` : name.startsWith('--raw-') ? '0px' : inline.get(name) ?? vars(name.replace('--sai-', '--raw-sai-'));
++    let engineW = 0;
++    frame.installResponsiveFrame({ view: { setFrameSize: (w: number) => { engineW = w; } } }, {
++        innerWidth: vw, innerHeight: vh, navigator: {}, screen: {},
++        document: { documentElement: { style: { setProperty: (k: string, v: string) => inline.set(k, v) } } },
++        getComputedStyle: () => ({ getPropertyValue: vars }),
++        addEventListener: () => {}, removeEventListener: () => {},
++    });
++    const divLeft = parseFloat(vars('--sai-left'));
++    return { engineW, divLeft, divW: vw - divLeft - parseFloat(vars('--sai-right')) };
++}
++function readWebWidth(vw: number, vh: number, inset: number): number {
++    return runShell(vw, vh, inset).engineW;
++}
++
++export function createHallLandscapeInFrame1227cSuite(): TestSuite {
++    const suite = new TestSuite('HallLandscapeInFrame1227c');
++
++    suite.test('橫式設計解析度：project.json 與方向管理器同為 1920x1080', () => {
++        assert.equals(LANDSCAPE_DESIGN.width, DESIGN.width);
++        assert.equals(LANDSCAPE_DESIGN.height, DESIGN.height);
++    });
++
++    for (const web of [true]) for (const [vw, vh] of VIEWS) for (const inset of SIDE_INSETS) {
++        const at = `${web ? '網頁外框' : '鋪滿畫布'} ${vw}x${vh} 安全區${inset}`;
++        suite.test(`按鈕整顆在畫面與安全區內：${at}`, () => {
++            const v = layout(vw, vh, inset, web);
++            const bad = v.buttons.filter((b) => b.x < v.safeL - 0.5 || b.x + b.w > v.W - v.safeR + 0.5 || b.y < -0.5 || b.y + b.h > v.H + 0.5);
++            const out = bad.map((b) => `${b.name}[${Math.round(b.x)},${Math.round(b.x + b.w)}]`).join(' ');
++            assert.equals('', out, `超出 ${Math.round(v.safeL)}..${Math.round(v.W - v.safeR)}：${out}`);
++        });
++        suite.test(`按鈕互不重疊：${at}`, () => {
++            const { buttons } = layout(vw, vh, inset, web);
++            const hits: string[] = [];
++            buttons.forEach((a, i) => buttons.slice(i + 1).forEach((b) => { if (overlap(a, b)) hits.push(`${a.name}×${b.name}`); }));
++            assert.equals('', hits.join(' '));
++        });
++    }
++
++    // 契約：矮螢幕名牌兩行要由大廳自己排開，不靠引擎 Layout 事後重排（實拍兩行疊在一起）。假節點的 Layout 不做事。
++    suite.test('左上名牌兩行字不疊（844x390、932x430）', () => {
++        for (const [vw, vh] of VIEWS) {
++            const make = (spec: any, parent: any): any => {
++                const comps = new Map<unknown, any>();
++                const node: any = { name: spec.name, parent, position: { x: 0, y: 0 }, setPosition(x: number, y: number) { this.position = { x, y }; }, getComponent: (c: unknown) => comps.get(c) ?? null };
++                comps.set((cc as any).UITransform, { width: spec.width ?? 0, height: spec.height ?? 0, anchorX: 0.5, anchorY: 0.5, setContentSize(w: number, h: number) { this.width = w; this.height = h; }, setAnchorPoint(x: number, y: number) { this.anchorX = x; this.anchorY = y; } });
++                if (spec.layout) comps.set((cc as any).Layout, { updateLayout: () => {} });
++                if (spec.type === 'label') comps.set((cc as any).Label, {});
++                node.children = (spec.children ?? []).map((c: any) => make(c, node));
++                return node;
++            };
++            const binder = Object.create(LobbyHallScreenBinder.prototype) as any;
++            Object.defineProperty(binder, '_screenRoot', { value: make(hall('div_3'), null) });
++            binder._applyLandscapeText(resolveHallLandscapeText(cfg, cssPerDesignUnit(vw, vh, DESIGN.width, DESIGN.height)));
++            const rows = ['LobbyHallScreen_div_6', 'LobbyHallScreen_div_7'].map((name) => {
++                const node = find(binder._screenRoot, name), t = node.getComponent((cc as any).UITransform);
++                const bottom = node.position.y - t.height * t.anchorY;
++                return { bottom, top: bottom + t.height };
++            });
++            assert.isTrue(rows[1].top <= rows[0].bottom + 0.5, `${vw}x${vh} 勢力名 ${rows[0].bottom}..${rows[0].top} 官職 ${rows[1].bottom}..${rows[1].top}`);
++        }
++    });
++
++    suite.test('今日三事牌靠左上、讓開左側圖示、不壓首年目標牌', () => {
++        for (const [vw, vh] of VIEWS) {
++            const scale = cssPerDesignUnit(vw, vh, DESIGN.width, DESIGN.height);
++            const fit = todayThreeCardFit({ canvasWidth: vw * DESIGN.height / vh, canvasHeight: DESIGN.height, cssScale: scale, portrait: false });
++            const goal = year1CardFit(null, scale);
++            assert.equals(LANDSCAPE_CARD_LEFT, fit.left);
++            assert.isTrue(fit.top >= 130 + goal.height, `${vw}x${vh} 上緣 ${fit.top}`);
++        }
++    });
++
++    suite.test('拿掉沙盤後，人群與天氣層仍掛在底欄之下', () => {
++        for (const file of ['lobby-hall-screen.layout.json', 'lobby-hall-screen.layout.portrait.json']) {
++            const text = fs.readFileSync(path.join(__dirname, '../assets/resources/ui-spec/layouts', file), 'utf8');
++            assert.isTrue(text.indexOf('lobby-hall-screen.bubble') > 0 && text.indexOf('lobby-hall-screen.bubble') < text.indexOf('lobby-hall-screen.dock'), file);
++        }
++        const binder = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/core/LobbyHallScreenBinder.ts'), 'utf8');
++        assert.contains(binder, "findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble')");
++    });
++
++    suite.test('網頁外框：env 安全區 0／47 時，#GameDiv 左偏與引擎寬度一致', () => {
++        for (const [vw, vh] of VIEWS) for (const inset of SIDE_INSETS) {
++            const s = runShell(vw, vh, inset);
++            assert.equals(inset, s.divLeft);
++            assert.equals(s.divW, s.engineW, `${vw}x${vh} inset ${inset}`);
++        }
++    });
++
++    // 合成情境：CSS 的 --sai-left 與 --raw-sai-left 不同（實拍是左偏 47、寬度沒扣）。腳本要把自己用的左右值寫回去。
++    suite.test('網頁外框：--sai-left 被單獨設成 47 時，resize 後左偏與引擎寬度仍一致', () => {
++        for (const [vw, vh] of VIEWS) {
++            const s = runShell(vw, vh, 0, 47);
++            assert.equals(s.divW, s.engineW, `${vw}x${vh} div 左 ${s.divLeft} 寬 ${s.divW}、引擎寬 ${s.engineW}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/LobbyRankingBoard.wire.test.ts b/tests/LobbyRankingBoard.wire.test.ts
+index 268a16d57..019ffaaf8 100644
+--- a/tests/LobbyRankingBoard.wire.test.ts
++++ b/tests/LobbyRankingBoard.wire.test.ts
+@@ -8,7 +8,6 @@ import { assert, TestSuite } from './TestRunner';
+ import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
+ import { LobbyRankingBoardView } from '../assets/scripts/core/systems/annual_ranking/LobbyRankingBoardView';
+ import { RankingContext, AnnualRankingConfig } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingTypes';
+-import { LOBBY_RANKING_ENTRY_LAYOUT } from '../assets/scripts/ui/core/LobbyRankingBoardEntry';
+ import { LobbyRankingBoardController, LOBBY_RANKING_ROWS } from '../assets/scripts/ui/core/LobbyRankingBoardController';
+ 
+ const ROOT = path.resolve(__dirname, '..');
+@@ -189,14 +188,5 @@ export function createLobbyRankingBoardControllerSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('大廳入口鈕：落在底欄左邊，不壓底欄', () => {
+-        const nodes: Record<string, any> = {};
+-        const walk = (n: any): void => { if (n._ucufId) nodes[n._ucufId] = n; (n.children ?? []).forEach(walk); };
+-        walk(readJson('assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json').root);
+-        const dock = nodes['lobby-hall-screen.dock'];
+-        const L = LOBBY_RANKING_ENTRY_LAYOUT;
+-        assert.isTrue(L.marginLeft + L.width <= dock.widget.left, '壓到底欄');
+-    });
+-
+     return suite;
+ }
+diff --git a/tests/Year1Goals.test.ts b/tests/Year1Goals.test.ts
+index 6d676026e..fbf8df544 100644
+--- a/tests/Year1Goals.test.ts
++++ b/tests/Year1Goals.test.ts
+@@ -525,15 +525,6 @@ export function createYear1GoalsSuite(): TestSuite {
+         assert.isTrue(JSON.stringify(layout).includes('"hCenter"'));
+     });
+ 
+-    suite.test('首年目標條不蓋住大廳「天下勢力圖」標題', () => {
+-        const load = (f: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/layouts', f), 'utf8')).root;
+-        const find = (n: any, name: string): any => n.name === name ? n : (n.children ?? []).map((c: any) => find(c, name)).find(Boolean);
+-        const card = find(load('year1-goals-main.json'), 'Year1GoalsCard');
+-        for (const f of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json']) {
+-            assert.isTrue(find(load(f), 'LobbyHallScreen_div_57').widget.top >= card.widget.top + card.height, f);
+-        }
+-    });
+-
+     suite.test('結親排在親子互動前；舊存檔停在第 4 或第 5 步接得上', () => {
+         const ids = table.goals.map((g) => g.id);
+         assert.equals(ids.indexOf('y1_first_spouse') + 1, ids.indexOf('y1_first_talk'));
+-- 
+2.43.0
+
