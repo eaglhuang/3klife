@@ -22,6 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
 import { isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
@@ -11887,7 +11888,8 @@ export class GameSession implements AcademyRecordPort {
         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
-        this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
+        // 兌換到一半被中斷的教官卡，趁發放紀錄還在先補扣
+        this._rewardMeta = settlePendingSupportExchange(normalizeRewardMeta(snapshot.rewardMeta));
         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
         this._oracleCount = snapshot.oracleCount ?? 0;
         this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);

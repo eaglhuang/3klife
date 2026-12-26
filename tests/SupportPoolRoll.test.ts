@@ -278,9 +278,10 @@ export function createSupportPoolRollSuite(): TestSuite {
         assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-12-26')), '公開版本號隨機率調整更新');
         const rowOf = (title: string): string => rows.find((r) => r.title === title)!.detail;
         assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
-        assert.isTrue(rows.every((r) => !/兌換|舊抽數/.test(r.title + r.detail)), '兌換說明跟兌換頁一起上（12/26 分兩步）');
+        assert.equals('每累計 200 抽可換一張自選 SSR，可重複', rowOf('累計兌換'));
+        assert.contains(rowOf('舊抽數'), '本次改版前的不計');
         const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
-        assert.isTrue(other.every((r) => r.title !== '含保底機率'), '其他池不加這一列');
+        assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
     });
 

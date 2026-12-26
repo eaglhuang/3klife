@@ -666,7 +666,14 @@
       "effects": [{ "kind": "currency", "id": "silver", "amount": 15 }],
       "sources": ["life_shop_game"],
       "presentation": { "type": "instant", "args": {}, "skippable": true }
-    }
+    },
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_SIMA_HUI", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_SIMA_HUI"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_ZHENG_XUAN", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_ZHENG_XUAN"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_HUA_TUO", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_HUA_TUO"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_SUN_WU", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_SUN_WU"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_GUAN_YU", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_GUAN_YU"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_ZHUGE_LIANG", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_ZHUGE_LIANG"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}},
+    {"id": "BUNDLE_SUPPORT_EXCHANGE_CAI_WENJI", "kind": "reward", "effects": [{"kind": "supportCard", "itemId": "SUP_CAI_WENJI"}], "sources": ["shop"], "presentation": {"type": "instant", "args": {}, "skippable": true}}
   ],
   "insight": {
     "dailyCap": 3,

@@ -387,6 +387,11 @@ export class ServiceLoader {
         return this.supportCards;
     }
 
+    /** 目前載入的支援卡成長規則（重複卡傳承／學分；唯讀） */
+    public supportRulesConfig(): SupportRulesV1 {
+        return this.supportRules;
+    }
+
     /** 換入（或釋放，傳 null）轉蛋獎池；不改基礎設定檔 */
     public setGachaRewardPools(pools: RewardPoolDef[] | null): void {
         this.gachaRewardPools = pools;

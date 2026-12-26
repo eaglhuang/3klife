@@ -417,7 +417,10 @@ import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/Battl
 import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
 import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
 import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-import { DestinyShopController, hidesDestinyValue } from '../core/DestinyShopController';
+import { DestinyShopController } from '../core/DestinyShopController';
+import { SupportExchangePage } from '../coreux/SupportExchangePage';
+import { exchangeSupportCard, loadSupportExchange } from '../../core/gacha/SupportExchange';
+import { INSTRUCTOR_CARD_ART_MAP_JSON, type InstructorCardArtEntry } from '../../core/systems/InstructorCardArt';
 import { dressDestinyShopPortrait } from '../core/DestinyShopPortrait';
 import { ComboRosterPanel } from '../components/ComboRosterPanel';
 import { COMBO_ULTIMATE_MULTIPLIER, COMBO_ULTIMATE_PAIRS } from '../../battle/shared/ComboUltimate';
@@ -8560,8 +8563,8 @@ export class LobbyScene extends Component {
             this._showToast('紅顏池不累計天命值，請切到名將池或限定池。');
             return;
         }
-        // 教官池的天命商店入口定案前先藏
-        if (hidesDestinyValue(pool.poolId)) return;
+        // 教官池走自己的兌換頁（1228-a）：抽支援卡，不是天命商店的武將
+        if (pool.poolId === MENTOR_POOL_ID) { await this._openSupportExchange(); return; }
         const generals = pool.poolId === MENTOR_POOL_ID ? await this._supportPoolGenerals() : this._generals;
         this._destinyPoolGenerals.set(pool.poolId, generals);
         const candidates = this._localGachaService.getDestinyShopCandidates(generals).map((g) => ({ id: g.id, name: g.name }));
@@ -8570,6 +8573,47 @@ export class LobbyScene extends Component {
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshDestinyShop();
+    }
+
+    private _supportExchange: SupportExchangePage | null = null;
+
+    /** 教官兌換（總PM 12/26）：POOL_SUPPORT 每累計 200 抽任選一張 SSR 教官卡；規則在 core/gacha/SupportExchange */
+    private async _openSupportExchange(): Promise<void> {
+        await this._ensureGachaRewardPools();
+        const host = this._gachaHost?.node;
+        const loader = services();
+        const unavailable = (): void => this._showToast(loader.i18n.tr('ui.support_exchange.unavailable', '現在無法兌換，請稍後再試'));
+        if (!host || !this._gachaRewardPort) { unavailable(); return; }
+        this._supportExchange ??= new SupportExchangePage(host, {
+            load: async () => {
+                const art = await loader.resource.loadJson(INSTRUCTOR_CARD_ART_MAP_JSON).catch(() => null) as { entries?: InstructorCardArtEntry[] } | null;
+                return loadSupportExchange(loader.api, loader.supportCardsConfig().cards, art?.entries ?? []);
+            },
+            rules: () => loader.supportRulesConfig(),
+            exchange: (cardId) => this._redeemSupportCard(cardId),
+        });
+        if (!(await this._supportExchange.open())) unavailable();
+    }
+
+    private async _redeemSupportCard(cardId: string): Promise<void> {
+        const loader = services();
+        const i18n = loader.i18n;
+        const card = findSupportCard(loader.supportCardsConfig(), cardId);
+        const out = await exchangeSupportCard(loader.api, cardId);
+        if (out.ok === false) {
+            this._showToast(out.reason === 'no-credit' ? i18n.tr('ui.support_exchange.no_credit', '累計抽數不足')
+                : out.reason === 'settled-previous' ? i18n.tr('ui.support_exchange.settled', '上一次兌換的卡已在卡冊，這次沒有另外兌換')
+                    : i18n.tr('ui.support_exchange.failed', '兌換沒有完成，請再試一次'));
+            return;
+        }
+        void loader.session.save().catch(() => undefined);
+        if (!card) return;
+        // 領獎畫面蓋在整頁之上：先收掉兌換頁，收下後再開
+        this._supportExchange?.close();
+        const name = i18n.tr(card.nameKey, card.name);
+        const notice = rewardNotice('exchange', {}, [], 'town', [], undefined, [{ kind: 'product', nameKey: card.nameKey, nameZh: card.name, count: 1 }]);
+        await this._rewards().show(notice && { ...notice, subtitle: out.note ? `${name}：${out.note}` : name });
+        if (this.isValid) await this._supportExchange?.open();
     }
 
     private _refreshDestinyShop(): void {
