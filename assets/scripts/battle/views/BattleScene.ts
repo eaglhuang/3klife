@@ -1,5 +1,7 @@
 import { appendLogTr } from './BattleLogAppend';
 import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
@@ -361,6 +363,8 @@ export class BattleScene extends Component {
         difficulty,
         enemyScale?.difficulty.difficultyBonus ?? 0,
       );
+      // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
+      this.ctrl.applyBasicTroopRules();
       // QA 直進入口可指定主將開場生命（PROG-2-9391）；正式入口不帶參數，這行不會動任何東西
       applyQaGeneralStartHp(battleParams, pg, eg);
       // QA 直進入口可指定我方奧義並補滿 SP（拍片／實點用）；正式入口不帶參數
@@ -442,6 +446,7 @@ export class BattleScene extends Component {
       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
       await this._qaGrantTallyCards();
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
+      if (this.ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
@@ -837,6 +842,7 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    setMatchDeployCost(null); // 離開戰場：畫面成本回到出貨旗標
     this._phoneBoard?.dispose();
     this._phoneBoard = null;
     this._portraitPan?.detach();

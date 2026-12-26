@@ -1,4 +1,6 @@
 // @spec-source → 戰場部署系統.md (doc_spec_0040)、demo_技術架構.md (doc_tech_0015)；PROG-2-1429 依建檔紀錄補標出處
+import { leadMoraleFloor, scaleByLead } from '../../core/systems/BasicTroopRules';
+import { applyMoraleFloor } from '../shared/Morale';
 import {
   Faction,
   TroopType,
@@ -35,6 +37,8 @@ export interface BattleUnitSpawnerContext {
   getDuelRejectedFaction(): Faction | null;
   getPlayerGeneralUnitId(): string | null;
   consumeTileBuff(unit: TroopUnit): void;
+  /** 本場開了統率士氣才回傳該方主將；不給或回 null＝不套 */
+  getLeadGeneral?(faction: Faction): { lea: number; str: number; int: number } | null | undefined;
 }
 
 /** 負責建立並初始化 TroopUnit（兵種生成、懲罰/加成套用、Tile Buff 消耗）*/
@@ -55,7 +59,11 @@ export class BattleUnitSpawner {
   public spawnUnit(type: TroopType, faction: Faction, lane: number, depth: number, unitName?: string, options: SpawnUnitOptions = {}): TroopUnit {
     const baseStats = this.troopData[type] ?? DEFAULT_TROOP_STATS[type];
     // 普通小兵（PROG-2-0087）：攻防為基礎兵種 40%，沒有其他特殊能力
-    const stats = options.militia ? { ...baseStats, ...getMilitiaCombatStats(baseStats) } : baseStats;
+    let stats = options.militia ? { ...baseStats, ...getMilitiaCombatStats(baseStats) } : baseStats;
+    const lead = this.context.getLeadGeneral?.(faction);
+    if (lead) {
+      stats = { ...stats, hp: scaleByLead(stats.hp, lead.lea), attack: scaleByLead(stats.attack, lead.lea), defense: scaleByLead(stats.defense, lead.lea) };
+    }
     const unit  = new TroopUnit(`${faction}-${type}-${++this.serial}`, type, faction, stats, unitName);
     unit.moveTo(lane, depth);
 
@@ -72,6 +80,9 @@ export class BattleUnitSpawner {
     if (faction === Faction.Player && this.context.getPlayerGeneralUnitId()) {
       applyGeneralSortieBoost(unit);
     }
+
+    const moraleFloor = lead ? leadMoraleFloor(lead.str, lead.int) : 0;
+    if (moraleFloor > 0) applyMoraleFloor(unit, moraleFloor);
 
     this.context.state.addUnit(unit);
     services().event.emit(EVENT_NAMES.UnitDeployed, { unitId: unit.id, lane, depth, faction, type, unitName: unit.name });

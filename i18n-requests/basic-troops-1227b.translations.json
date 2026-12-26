@@ -1,0 +1,21 @@
+{
+  "task": "basic-troops-1227b",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in basic-troops-1227b.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "battle.unit.militia": "乡勇",
+      "battle.lead.bonus": "统率加成 {0}%",
+      "battle.lead.morale": "士气+{0}"
+    },
+    "en": {
+      "battle.unit.militia": "Militia",
+      "battle.lead.bonus": "Leadership {0}%",
+      "battle.lead.morale": "Morale +{0}"
+    },
+    "ja": {
+      "battle.unit.militia": "郷勇",
+      "battle.lead.bonus": "統率ボーナス {0}%",
+      "battle.lead.morale": "士気+{0}"
+    }
+  }
+}
