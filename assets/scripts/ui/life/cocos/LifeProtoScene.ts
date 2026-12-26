@@ -5582,6 +5582,7 @@ export class LifeProtoScene extends Component {
                 return r;
             },
             lordDeed: () => session.recordLordDeed('trade'),
+            quota: (gid) => session.consumeShopPlayQuota(gid),
         };
         return settleShopPlay(ports, { sceneId: venueId, skill: def.skill ?? null, gain: def.gain }, tier, generalId, playId);
     }

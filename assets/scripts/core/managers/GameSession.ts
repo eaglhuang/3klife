@@ -2624,6 +2624,16 @@ export class GameSession implements AcademyRecordPort {
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
     }
 
+    /** 沒有對應技能的店面小玩法：與練習共用每季次數，扣到就回 true；用完回 false */
+    public consumeShopPlayQuota(generalId: string): boolean {
+        if (this._devQuotaUnlimited) return true;
+        const quota = consumePracticeQuota(this._practiceQuota, this._practiceSeasonKey(), generalId, PRACTICE_QUOTA_CFG);
+        if (!quota.ok) return false;
+        this._practiceQuota = quota.state;
+        if (this._autoSave && this._save) void this.save();
+        return true;
+    }
+
     /** 開發旗標專用（?lifeProto&resetQuota=1，限本機預覽）：練習次數不設限。用旗標而非一次性清零，避免之後讀檔把次數蓋回去 */
     public devResetPracticeQuota(): void {
         this._devQuotaUnlimited = true;
