@@ -4697,7 +4697,7 @@ export class LobbyScene extends Component {
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
             // 大廳還沒就緒（俘虜頁等決定窗尚未開出）或換季流程進行中，季報先等著
-            holdWindow: (id, open) => scene._windows.hold(id, open, id === 'chronicle' && scene._entryPopupsBusy()),
+            holdWindow: (id, open, manual) => scene._windows.hold(id, open, id === 'chronicle' && !manual && scene._entryPopupsBusy()),
             get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },

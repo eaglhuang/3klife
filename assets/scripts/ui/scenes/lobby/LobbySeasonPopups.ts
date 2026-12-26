@@ -26,12 +26,12 @@ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { seasonClockOf, seasonText } from './LobbySceneHelpers';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import type { LobbyEventModals } from './LobbyEventModals';
-import { chronicleCarry, shouldOpenDailyChronicle } from './LobbyChronicleCarry';
+import { chronicleCarry, chronicleManual, shouldOpenDailyChronicle } from './LobbyChronicleCarry';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
-    /** 有別的窗開著就排隊（回 true），之後補開 */
-    holdWindow?(id: string, open: () => void): boolean;
+    /** 有別的窗開著就排隊（回 true），之後補開；manual＝玩家手動開的，不必等自動窗序列 */
+    holdWindow?(id: string, open: () => void, manual?: boolean): boolean;
     /** Gold wallet accessors; the currency API calls stay in LobbyScene so the api-bypass ratchet counts do not move between files. */
     readonly goldWallet: { gold(): number; spendGold(amount: number): ReturnType<LocalGachaService['spendCurrency']> };
     readonly sessionEventUnsubscribers: Array<() => void>;
@@ -101,7 +101,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
             openingInProgress: ctx.isOpeningInProgress(),
             onboarding: services().session.onboarding,
             openingLetter: services().session.openingLetter,
-        }) && (popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); })),
+        }) && (popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); }, chronicleManual.pending)),
         onOpened: (host) => ctx.bringNodeToFront(host.node),
         onClosed: () => { void ctx.childGrowthPopup?.refreshAvailability(); },
         apply: (host, view) => {
@@ -113,7 +113,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): 
         archive: () => services().session.chronicleArchive,
         seasonLabel: (season) => seasonText(seasonClockOf(services().session.gameTime, season)),
         stock: () => ({ gold: wallet.gold(), food: services().session.military.food, wood: services().session.itemCount(ITEM_WOOD) }),
-        markRead: () => { chronicleCarry.pending = false; void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
+        markRead: () => { chronicleCarry.pending = false; chronicleManual.pending = false; void services().session.markSeasonChronicleRead().catch(() => undefined); ctx.refreshDomestic(); },
         resolve: async (optionIndex) => {
             const result = await services().session.resolveCityEncounter(optionIndex, {
                 gold: () => wallet.gold(),
@@ -147,6 +147,7 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         return;
     }
     chronicleCarry.pending = true;
+    chronicleManual.pending = false;
     popup.open();
 }
 
@@ -162,6 +163,7 @@ export function openChronicleFromDigest(ctx: LobbySeasonPopupsContext, id: strin
     if (!popup?.host) return;
     services().session.markSeasonDigestRead(id);
     ctx.mindPanel?.close();
+    chronicleManual.pending = true;
     popup.open();
 }
 
