@@ -8,9 +8,10 @@
 import { assert, TestSuite } from './TestRunner';
 import { NO_ZOOM, type ScreenZoom } from '../assets/scripts/battle/shared/DuelStaging';
 import {
-    PINCH_ZOOM_MAX, atPinchZoomMin, centeredZoom, clampZoomToBoard, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance,
+    PINCH_ZOOM_MAX, atPinchZoomMin, centeredZoom, clampZoomToBoard, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin,
 } from '../assets/scripts/battle/shared/BattlePinchZoom';
 
+import { touchDistance } from '../assets/scripts/battle/views/PhonePortraitBoard';
 const r6 = (n: number): number => Math.round(n * 1e6) / 1e6;
 
 /** 畫面上的位置：棋盤點 xb 在倍率 z 下落在哪裡 */

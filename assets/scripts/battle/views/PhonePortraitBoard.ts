@@ -11,7 +11,7 @@
 import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, Node, Rect, UITransform, Vec3, view } from 'cc';
 import { battleTimeScale, isEnemyTurnPlaybackActive } from '../../core/systems/BattleTimeScale';
 import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom } from '../shared/DuelStaging';
-import { PINCH_ZOOM_ENABLED, atPinchZoomMin, centeredZoom, clampZoomToBoard, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
+import { PINCH_ZOOM_ENABLED, atPinchZoomMin, centeredZoom, clampZoomToBoard, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin } from '../shared/BattlePinchZoom';
 import { loadBattleControlPrefs, onWholeBoardChanged } from '../../core/systems/BattleSettingsView';
 import {
   clampPhonePan, PHONE_CAMERA_MOVE_SEC, PHONE_EDGE_DELAY_SEC, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform,
@@ -48,6 +48,11 @@ export interface PhonePortraitBoardHost {
   hover(x: number, y: number): void;
   /** 離開直拿：還原橫拿的棋盤與底圖 */
   restore(): Promise<unknown>;
+}
+
+/** 兩指距離（螢幕座標）；開方放在 views 層，戰鬥邏輯（battle/ 去掉 views/）不准用 Math.sqrt */
+export function touchDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
+  return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 }
 
 @ccclass('PhonePortraitBoard')
@@ -426,7 +431,7 @@ export class PhonePortraitBoard extends Component {
     this.stopGesture();
     const cam = this.host?.camera()?.camera;
     if (!this.geo || !cam || isBattlePhoneOverlayOpen() || this.host?.dragging()) return;
-    const [a, b] = [...this.touches.values()];
+    const [a, b] = Array.from(this.touches.values());
     this.pinch = { dist: touchDistance(a, b), scale: this.zoom.s };
     setBoardPanning(true);
   }
@@ -434,7 +439,7 @@ export class PhonePortraitBoard extends Component {
   private stepPinch(): void {
     const p = this.pinch;
     if (!p || !this.geo || this.touches.size < 2) return;
-    const [a, b] = [...this.touches.values()];
+    const [a, b] = Array.from(this.touches.values());
     // 錨點與觸點同用 UI 座標（可見尺寸），不混用實體像素
     const vis = view.getVisibleSize();
     const mid = midpointFraction(a, b, vis.width, vis.height);

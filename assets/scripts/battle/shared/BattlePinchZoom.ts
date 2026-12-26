@@ -70,11 +70,6 @@ export function midpointFraction(a: { x: number; y: number }, b: { x: number; y:
     return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
 }
 
-/** 兩指距離（螢幕座標） */
-export function touchDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
-    return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
 /**
  * 把縮放夾在「棋盤中心仍在畫面內」：棋盤中心（未縮放的螢幕比例座標 cx、cy）縮放後落在 [0.2, 0.8]。
  * 平移（tx、ty）只被夾，倍率不變。

@@ -538,11 +538,14 @@ export class BattlePhoneHud extends Component {
         };
         place(ULT_TEXT_NODES[0], p.name);
         place(ULT_TEXT_NODES[1], p.sp);
-        const g = this._pen(this._child(face, 'TextShade'));
-        g.node.setSiblingIndex(face.children.length - 1);
-        g.fillColor = new Color(8, 14, 30, 200);
-        g.roundRect(sx(p.plate.x), sy(p.plate.y + p.plate.h), p.plate.w * u, p.plate.h * u, 6 * u);
-        g.fill();
+        // 名牌底改用共用資訊板（MaterialPlate，同 _backing）：節點尺寸 = 名牌，中心對齊名牌中心
+        const plate = this._child(face, 'TextShade');
+        plate.setSiblingIndex(face.children.length - 1);
+        const pw = p.plate.w * u;
+        const ph = p.plate.h * u;
+        (plate.getComponent(UITransform) ?? plate.addComponent(UITransform)).setContentSize(pw, ph);
+        plate.setPosition(sx(p.plate.x) + pw / 2, sy(p.plate.y + p.plate.h) + ph / 2, 0);
+        MaterialPlate.attach(plate, { kind: 'info', material: 'titan' });
     }
 
     /** 橫拿左上只留主將一張頭像（點了開副將面板）；其餘副將收在面板裡 */
