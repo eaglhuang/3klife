@@ -19,7 +19,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { BATTLE_ART_TAG } from "../../core/systems/GeneralArtPaths";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
-import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
+import { bindBattleTallyInfo } from "../../core/systems/TigerTallyStar";
 import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, formatBattleEntryLog, formatBattleStageTitle } from '../../shared/BattleEntryParams';
 import { SceneName } from "../../shared/CommonEnums";
@@ -282,10 +282,7 @@ export class BattleScene extends Component {
       this.ctrl = new BattleController();
       this._exposeQaBattleReadout();
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
-      this.ctrl.tallyInfoOf = (tallyId) => {
-        const card = services().session.tallyCards[tallyId];
-        return card ? tallyBattleInfoOf(card, services().session.tallyInfusionLevelOf(card.templateId)) : null;
-      };
+      bindBattleTallyInfo(this.ctrl, services().session);
       // 史實合攻（PROG-2-1065）：部隊來源武將的史實關係表；載入失敗時不觸發史實合攻
       await services().loadHistoricalPairs();
       this.ctrl.historicalPairs = services().historicalPairTable();
