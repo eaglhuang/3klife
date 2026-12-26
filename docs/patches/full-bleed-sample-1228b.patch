@@ -1,0 +1,164 @@
+diff --git a/assets/scripts/shared/SceneLoadProgress.ts b/assets/scripts/shared/SceneLoadProgress.ts
+index 9dda7505f..c2d1ece5a 100644
+--- a/assets/scripts/shared/SceneLoadProgress.ts
++++ b/assets/scripts/shared/SceneLoadProgress.ts
+@@ -59,6 +59,7 @@ export const SCENE_LOAD_PROGRESS_CSS = `
+ /* 角落小條（PROG-2-9196）：只剩 3px 細線貼在左下角，不放文字；右下角留給信箱，且整條不接收點擊 */
+ #scene-load-progress[data-compact="1"]{left:8px;right:auto;bottom:4px;transform:none;width:160px;
+   padding:0;gap:0;background:none;border:0;box-shadow:none;opacity:.7;pointer-events:none}
++html.full-bleed #scene-load-progress[data-compact="1"]{left:calc(8px + var(--sai-left,0px))}
+ #scene-load-progress[data-compact="1"] .slp-label{display:none}
+ #scene-load-progress[data-compact="1"] .slp-track{height:3px}
+ @keyframes slp-sweep{to{left:100%}}
+diff --git a/build-templates/web-desktop/responsive-frame.js b/build-templates/web-desktop/responsive-frame.js
+index 984be049f..aa86cb6d6 100644
+--- a/build-templates/web-desktop/responsive-frame.js
++++ b/build-templates/web-desktop/responsive-frame.js
+@@ -64,13 +64,27 @@
+         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
+     }
+ 
++    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；網址 ?fullbleed=1 打開。
++    function applyFullBleedSwitch(browserWindow) {
++        const root = browserWindow.document && browserWindow.document.documentElement;
++        const search = (browserWindow.location && browserWindow.location.search) || '';
++        if (root && root.classList && /[?&]fullbleed=1(&|$)/.test(search)) root.classList.add('full-bleed');
++    }
++
++    function isFullBleed(browserWindow) {
++        const root = browserWindow.document && browserWindow.document.documentElement;
++        return !!(root && root.classList && root.classList.contains('full-bleed'));
++    }
++
+     function readWindowSize(browserWindow) {
+         const source = readViewport(browserWindow);
+         const insets = readFrameInsets(browserWindow);
+-        return getFrameSize(source.width - insets.left - insets.right, source.height - insets.top - insets.bottom);
++        const width = isFullBleed(browserWindow) ? source.width : source.width - insets.left - insets.right;
++        return getFrameSize(width, source.height - insets.top - insets.bottom);
+     }
+ 
+     function installResponsiveFrame(engine, browserWindow) {
++        applyFullBleedSwitch(browserWindow);
+         function resize() {
+             const size = readWindowSize(browserWindow);
+             if (size.width <= 0 || size.height <= 0) return;
+@@ -95,8 +109,9 @@
+     }
+ 
+     if (typeof module !== 'undefined' && module.exports) {
+-        module.exports = { getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, readWindowSize, installResponsiveFrame };
++        module.exports = { getFrameSize, readSafeInsets, adjustInsets, readFrameInsets, applyFullBleedSwitch, readWindowSize, installResponsiveFrame };
+     } else {
++        applyFullBleedSwitch(window); // 引擎起來前就定好外框，畫面不會先縮後放
+         // Import the shared engine module; window.cc is absent in release builds.
+         System.import('cc').then(function (engine) {
+             engine.game.on(engine.Game.EVENT_GAME_INITED, function () {
+diff --git a/build-templates/web-desktop/style.css b/build-templates/web-desktop/style.css
+index 163b14117..a1302032b 100644
+--- a/build-templates/web-desktop/style.css
++++ b/build-templates/web-desktop/style.css
+@@ -24,6 +24,17 @@ html, body {
+   padding: 0;
+ }
+ 
++/* 橫拿背景鋪滿（預設關；網址加 ?fullbleed=1 試看，PROG-2-full-bleed）：左右不再內縮外框，
++   改由引擎的安全區告訴各畫面避開瀏海。上下（含直拿的模糊帶）照舊。 */
++html.full-bleed {
++  --safe-left: var(--sai-left);
++  --safe-right: var(--sai-right);
++}
++html.full-bleed #GameDiv {
++  left: 0;
++  width: 100%;
++}
++
+ #Cocos3dGameContainer, #GameCanvas {
+   display: block;
+   width: 100%;
+diff --git a/tests/FullBleedSettings.test.ts b/tests/FullBleedSettings.test.ts
+new file mode 100644
+index 000000000..8bec941bc
+--- /dev/null
++++ b/tests/FullBleedSettings.test.ts
+@@ -0,0 +1,39 @@
++// 橫拿背景鋪滿的樣本頁（設定）：底圖鋪滿整個寬度，字與按鈕留在左右安全區內
++import { TestSuite, assert } from './TestRunner';
++import { settingsBackupScreen, settingsConfirmScreen, settingsMainScreen, type SettingsScreen } from '../assets/scripts/ui/coreux/SettingsLayout';
++
++// 844×390 的手機：設計單位高 1080，左右瀏海各 47～59 CSS px
++const W = 2337;
++const H = 1080;
++const t = ((key: string) => key) as never;
++
++export function createFullBleedSettingsSuite(): TestSuite {
++    const suite = new TestSuite('FullBleedSettings');
++
++    for (const css of [47, 59]) {
++        const side = Math.round(css * H / 390);
++        const insets = { left: side, right: side, top: 0, bottom: 0 };
++        const screens: Array<[string, () => SettingsScreen]> = [
++            ['首頁', () => settingsMainScreen(W, H, { back: 'b', toggles: { bgm: true, sfx: true, reduceMotion: false, hitStop: true, autoPause: true }, backup: { year: 1, season: 1, generals: 3 } as never, version: 'v' }, t, insets)],
++            ['備份', () => settingsBackupScreen(W, H, { back: 'b', canImport: true, status: 's' }, t, insets)],
++            ['確認', () => settingsConfirmScreen(W, H, { kind: 'restore', title: 'x', body: 'y', ok: 'ok', current: null, backup: null, status: '', busy: false, messageOnly: false }, t, insets)],
++        ];
++        for (const [name, build] of screens) {
++            suite.test(`${name}（左右各 ${css}px）：字與鈕在安全區內、底圖鋪滿`, () => {
++                const { frame, items } = build();
++                const s = frame.scale;
++                let widest = 0;
++                for (const i of items) {
++                    const box = i as { k: string; x?: number; w?: number };
++                    if (typeof box.x !== 'number' || typeof box.w !== 'number') continue;
++                    if (box.x <= 0.5) widest = Math.max(widest, box.w * s);
++                    if (box.k !== 'button' && box.k !== 'text') continue;
++                    assert.isTrue(box.x * s >= side - 1 && (box.x + box.w) * s <= W - side + 1, `${box.k} ${Math.round(box.x * s)}～${Math.round((box.x + box.w) * s)}`);
++                }
++                assert.isTrue(widest >= W - 1, `底圖寬 ${Math.round(widest)}`);
++            });
++        }
++    }
++
++    return suite;
++}
+diff --git a/tests/WebSafeArea.test.ts b/tests/WebSafeArea.test.ts
+index bb63c400a..05af19e46 100644
+--- a/tests/WebSafeArea.test.ts
++++ b/tests/WebSafeArea.test.ts
+@@ -53,5 +53,36 @@ export function createWebSafeAreaSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('橫拿背景鋪滿：預設關，?fullbleed=1 才讓引擎拿到整個寬度', () => {
++        // eslint-disable-next-line @typescript-eslint/no-var-requires
++        const { applyFullBleedSwitch, readWindowSize } = require('../build-templates/web-desktop/responsive-frame');
++        const phone = (search: string): unknown => {
++            const classes = new Set<string>();
++            return {
++                innerWidth: 844, innerHeight: 390, location: { search }, navigator: {}, screen: {},
++                document: { documentElement: { classList: { add: (c: string) => classes.add(c), contains: (c: string) => classes.has(c) } } },
++                getComputedStyle: () => ({ getPropertyValue: (k: string) => ({ '--raw-sai-left': '47px', '--raw-sai-right': '47px', '--raw-sai-bottom': '21px' } as Record<string, string>)[k] ?? '0px' }),
++            };
++        };
++        const size = (search: string): string => {
++            const win = phone(search);
++            applyFullBleedSwitch(win);
++            const s = readWindowSize(win);
++            return `${s.width}x${s.height}`;
++        };
++        assert.equals('750x369', size(''));
++        assert.equals('750x369', size('?fullbleed=0'));
++        assert.equals('844x369', size('?v=2&fullbleed=1'));
++    });
++
++    suite.test('style.css：開關打開才把左右交給引擎安全區', () => {
++        const css = read('style.css');
++        const root = /html\.full-bleed\s*\{([^}]*)\}/.exec(css);
++        assert.isTrue(!!root && root[1].includes('--safe-left: var(--sai-left);') && root[1].includes('--safe-right: var(--sai-right);'), 'safe sides');
++        assert.isTrue(!!root && !root[1].includes('--safe-top') && !root[1].includes('--safe-bottom'), '上下不可扣兩次');
++        const div = /html\.full-bleed #GameDiv\s*\{([^}]*)\}/.exec(css);
++        assert.isTrue(!!div && div[1].includes('left: 0;') && div[1].includes('width: 100%;'), 'GameDiv');
++    });
++
+     return suite;
+ }
