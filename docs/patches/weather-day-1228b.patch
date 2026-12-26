@@ -1,0 +1,65 @@
+diff --git a/assets/scripts/core/systems/WorldWeather.ts b/assets/scripts/core/systems/WorldWeather.ts
+index f5315fec0..6de665db5 100644
+--- a/assets/scripts/core/systems/WorldWeather.ts
++++ b/assets/scripts/core/systems/WorldWeather.ts
+@@ -6,3 +6,4 @@
+  *   - 地區用州 id（world-geo 的 province）；同一氣候區的州同一天天氣相同。
+- *   - 日由呼叫端給（從 1 起算）；同一種天氣持續 spellDays 天，強度逐日變。
++ *   - 「日」一律用 worldWeatherDay()（現實日期，固定 UTC+8 換日），各畫面不准自己算；
++ *     要「現在的天氣」直接呼叫 currentWorldWeather()。同一種天氣持續 spellDays 天，強度逐日變。
+  *   - 權重在 data/world-weather.v1.json。
+@@ -34,3 +35,3 @@ export interface WorldWeatherQuery {
+     readonly season: number;
+-    /** 本季第幾天，從 1 起算 */
++    /** 用 worldWeatherDay() 取得 */
+     readonly day: number;
+@@ -96 +97,25 @@ export function worldWeather(table: WorldWeatherTable, query: WorldWeatherQuery)
+ }
++
++/** 換日時區固定 UTC+8：不看裝置時區，同一瞬間所有人、伺服器拿到同一個日 */
++const DAY_OFFSET_MS = 8 * 60 * 60 * 1000;
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++/** 天氣用的「日」（全遊戲唯一算法）：1970-01-01（UTC+8）起第幾天，從 1 起算。不加存檔欄位 */
++export function worldWeatherDay(nowMs: number = Date.now()): number {
++    return Math.floor((nowMs + DAY_OFFSET_MS) / DAY_MS) + 1;
++}
++
++/** 此刻某州的天氣；year、season 用 GameClock 的 currentYear、currentSeason（1～4） */
++export function currentWorldWeather(table: WorldWeatherTable, at: Omit<WorldWeatherQuery, 'day'>, nowMs: number = Date.now()): WorldWeatherResult {
++    return worldWeather(table, { ...at, day: worldWeatherDay(nowMs) });
++}
++
++/** 城 → 州（world-geo 的 cities）；查不到回空字串，查詢時歸 defaultZone */
++export function weatherRegionOfCity(cities: readonly { readonly id: string; readonly province: string }[], cityId: string): string {
++    return cities.find((c) => c.id === cityId)?.province ?? '';
++}
++
++/** 畫面要不要下雨（雨、雷都算） */
++export function isRainyWeather(weather: Weather): boolean {
++    return weather === Weather.Rain || weather === Weather.Thunder;
++}
+diff --git a/tests/WorldWeather.test.ts b/tests/WorldWeather.test.ts
+index bdcabeaa7..ffebf2c83 100644
+--- a/tests/WorldWeather.test.ts
++++ b/tests/WorldWeather.test.ts
+@@ -7,3 +7,3 @@ import geo from '../assets/resources/data/world-geo.v1.json';
+ import { Weather } from '../assets/scripts/shared/CommonEnums';
+-import { validateWorldWeatherTable, weatherZoneOf, worldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
++import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable, weatherRegionOfCity, weatherZoneOf, worldWeather, worldWeatherDay, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
+ 
+@@ -69,2 +69,14 @@ export function createWorldWeatherSuite(): TestSuite {
+ 
++    suite.test('共用的日：台灣時間換日；現在的天氣等於用這個日去查；城查得到州', () => {
++        const midnight = Date.UTC(2026, 11, 26, 16, 0, 0); // UTC+8 的 12/27 00:00
++        assert.equals(worldWeatherDay(midnight - 1) + 1, worldWeatherDay(midnight));
++        assert.equals(worldWeatherDay(midnight), worldWeatherDay(midnight + 86400000 - 1));
++        assert.equals(1, worldWeatherDay(0));
++        const at = { regionId: weatherRegionOfCity(geo.cities, 'jianye'), year: 2, season: 2 };
++        assert.equals('yang', at.regionId);
++        assert.equals('', weatherRegionOfCity(geo.cities, 'nowhere'));
++        assert.equals(JSON.stringify(worldWeather(T, { ...at, day: worldWeatherDay(midnight) })), JSON.stringify(currentWorldWeather(T, at, midnight)));
++        assert.isTrue(isRainyWeather(Weather.Thunder) && isRainyWeather(Weather.Rain) && !isRainyWeather(Weather.Fog));
++    });
++
+     suite.test('壞資料與壞日期拋錯', () => {

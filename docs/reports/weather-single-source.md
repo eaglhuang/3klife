@@ -12,9 +12,23 @@ worldWeather(table, { regionId, year, season, day }) // → { weather, intensity
 
 - `table`＝`data/world-weather.v1.json`，接線時載入端要先過 `validateWorldWeatherTable`（目前還沒有任何載入端）。
 - `regionId`＝州 id（`world-geo` 的 province）。拿城查的人用城的 `province`。不認得的州歸中原。
-- `day`＝本季第幾天（從 1 起）。**遊戲時鐘只有年與季，沒有日**，各接畫面的人要講好用什麼當「日」，同一個畫面時點要給同一個數字，不然就不是同一份天氣。
+- `day`＝用下面的 `worldWeatherDay()` 取得，各線不准自己算。
 - 不存檔、不留亂數狀態；改資料表的權重會改變過去與未來的查詢結果。
 - 同一氣候區（7 區）同一天天氣相同；一種天氣持續 3 天，強度逐日變。夜晚是時辰，不在內。
+
+### 共用的「日」（weather-day-1228b.patch）
+
+遊戲時鐘沒有季內進度，所以「日」取現實日期、固定 UTC+8 換日（`worldWeatherDay`）。各線一律呼叫，不准自己算。畫面要「現在的天氣」：
+
+```ts
+currentWorldWeather(table, { regionId: weatherRegionOfCity(geo.cities, cityId), year, season }) // season 1～4
+```
+
+- 分區街景（`LifeCityMapPanel.districtMood`）：`rain` 改用 `isRainyWeather(結果.weather)`。`host.weather()` 已給 `seasonIndex`（1～4，直接當 `season`，不要加 1）與 `gameYear`（選填，缺時用 1）。
+- 各線的年、季一律取 `GameClock` 的 `currentYear`、`currentSeason`，不要用畫面上翻看的季，否則不是同一份天氣。
+- 同一畫面的雨粒子（`mapWeatherEffects`）與躲雨判定還走大廳天氣，要一起改，不然只有雨色沒有雨滴。
+- 跨過午夜天氣會換（戰前看到、過 00:00 才開打會不同）。
+- 建議（待總PM）：雪在大街、大地圖照顯示，戰場轉霧；關卡依所屬城的州。戰場仍未改。
 
 ## 二、戰場改讀它的影響（還沒改，等看過再說）
 
@@ -56,7 +70,7 @@ worldWeather(table, { regionId, year, season, day }) // → { weather, intensity
 **改接前要裁的三件事**
 1. **雪與風沙**：沒有天氣本身的加成；武將也沒有這兩種適性欄位，全員算 B（和晴不完全一樣，晴有人是 D、C、A、S）。總PM 2026-11-22 裁過戰場表「冬天沒有雪、以霧代替」。戰場讀到雪時要照原樣顯示（冬天北方約三成變成無加成），還是轉成霧？
 2. **關卡屬於哪一州**：`EncounterConfig` 沒有地區欄位。要加資料欄，或一律用大本營所在州。
-3. **「日」怎麼給**：現在同一季同一關固定一種天氣（戰前顯示＝開戰）。改讀後建議 `day` 固定取 1 或由關卡 id 推，才不會戰前看到的和開打不同。固定取 1 的後果：同一氣候區同一季的所有關卡都是同一種天氣（現行是每關各抽）；由關卡 id 推則保留差異，但和大街、地圖看到的不一定相同。
+3. **戰場的「日」**：現在同一季同一關固定一種天氣。改讀共用的日之後，同一州的關卡同一天天氣相同（現行是每關各抽），而且跨日會換。要接受，還是戰場維持每關固定？
 
 ## 三、其他還在各看各的天氣（改接清單，本次沒動）
 
