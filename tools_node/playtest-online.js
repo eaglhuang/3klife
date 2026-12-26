@@ -1655,7 +1655,7 @@ async function main() {
             rec.detail.seasonAfter = after.text;
             if (after.ordinal !== before.ordinal + 1) throw new Error(`頂欄季別沒有前進一季：點之前「${before.text}」，彈窗全關後「${after.text || '讀不到'}」`);
             // 驗證 2：沒有顯示中的彈窗宿主、沒有 __ui-backdrop 壓在大廳之上
-            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
+            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonStoryHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
             const backdrops = await rm.backdropsOver('lobby-hall-screen.back');
             rec.detail.backdrops = backdrops;
             await shot(rec, 'lobby-after-advance');

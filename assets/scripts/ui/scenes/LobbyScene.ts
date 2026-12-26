@@ -7217,6 +7217,7 @@ export class LobbyScene extends Component {
         if (name === 'TallyOverviewPortrait') return true;
         // 季事件窗尺寸一變就保留內容重排（EventModalView）；按住舊版面的話，卡片會大過畫面被切掉
         if (name === 'SeasonEventHost') return true;
+        if (name === 'SeasonStoryHost') return true;
         const host = this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName(name)?.getComponent(UIScreenPreviewHost);
         return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
     }
@@ -8952,8 +8953,11 @@ export class LobbyScene extends Component {
                 return grew;
             }, FAST_FORWARD_MAX_SEASONS, () => this._isYearEndDefenseDue());
             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
+            const reason = result.reason === 'story'
+                ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+                : FAST_FORWARD_REASON_TEXT[result.reason];
             services().event.emit('SHOW_TOAST', {
-                message: `快進 ${result.seasons} 季，來到${where}：${FAST_FORWARD_REASON_TEXT[result.reason]}`,
+                message: `快進 ${result.seasons} 季，來到${where}：${reason}`,
                 duration: 3,
             });
             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
@@ -8970,6 +8974,9 @@ export class LobbyScene extends Component {
             if (!wrapOn) void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();
+            // 快轉停在一次性季事件：看完小卡再出合一頁或回報卡，免得疊在一起
+            this._eventModals.story(result.last?.storyEvents);
+            if (result.last?.storyEvents) await this._eventModals.whenIdle();
             // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）；合一頁開啟時回報列在頁面裡
             if (wrapOn) this._seasonWrap.show(); else await this._showMissionReportStack(hallCards);
         } finally {
@@ -9446,7 +9453,7 @@ export class LobbyScene extends Component {
         try {
             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
-            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome } = await this._advanceSeasonWithSalaries();
+            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
             const died = agingEvents.filter((event) => event.type === 'died').length;
             const suffix = died > 0 ? `（${died} 位武將離世）` : '';
             services().event.emit('SHOW_TOAST', {
@@ -9459,6 +9466,8 @@ export class LobbyScene extends Component {
             const missionNotice = this._missionRewardNotice(hallMissionReport?.cards ?? []);
             const wrapOn = this._seasonWrap.enabled;
             if (!wrapOn) void this._eventModals.reward(incomeNotice, missionNotice);
+            // 一次性季事件小卡：排在領獎後；下面的換季彈窗等佇列清空才出場
+            this._eventModals.story(storyEvents);
             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
             this._refreshLobbyHallTopbar();
             this._refreshHallBoard();

@@ -1,0 +1,82 @@
+/**
+ * SeasonStoryEvents — 一次性季事件（指定遊戲年＋季出現一次的劇情小卡，純邏輯，不依賴 cc）
+ *
+ * 只在「過季進到該年該季」時挑出（GameSession.advanceSeason）。季數只往前走，所以天然一次，不存任何存檔欄位；
+ * 小卡還沒看就關掉遊戲，或舊存檔已經過了那一季，就不再出現。
+ * 只給翻譯鍵：文字不寫在資料與這裡。選項目前沒有任何數值效果。
+ */
+export const SEASON_STORY_SCHEMA_VERSION = 1;
+
+export interface SeasonStoryEvent {
+    readonly id: string;
+    readonly clueId: string;
+    readonly year: number;
+    /** 1 春、2 夏、3 秋、4 冬 */
+    readonly season: number;
+    /** 依序取第一位在名冊者；空陣列＝不需要武將 */
+    readonly generalIds: readonly string[];
+    readonly titleKey: string;
+    readonly bodyKey: string;
+    readonly optionAKey?: string;
+    readonly optionBKey?: string;
+}
+
+export interface SeasonStoryTable {
+    readonly schemaVersion: number;
+    /** 總開關 */
+    readonly enabled: boolean;
+    readonly events: readonly SeasonStoryEvent[];
+}
+
+/** 挑出的小卡；generalId 是實際出場的武將（不需要武將時為空字串） */
+export interface SeasonStoryCard extends SeasonStoryEvent {
+    readonly generalId: string;
+}
+
+/** 回傳錯誤清單，空陣列代表合格 */
+export function validateSeasonStoryEvents(raw: unknown): string[] {
+    const root = raw as Partial<SeasonStoryTable> | null;
+    if (!root || typeof root !== 'object' || !Array.isArray(root.events)) return ['缺 events 陣列'];
+    const errors: string[] = [];
+    if (root.schemaVersion !== SEASON_STORY_SCHEMA_VERSION) errors.push(`schemaVersion 必須是 ${SEASON_STORY_SCHEMA_VERSION}`);
+    if (typeof root.enabled !== 'boolean') errors.push('enabled 必須是布林');
+    const seen = new Set<string>();
+    root.events.forEach((event, index) => {
+        const errorsOfRow = rowErrors(event);
+        if (seen.has(event?.id)) errorsOfRow.push('id 重複');
+        seen.add(event?.id);
+        errors.push(...errorsOfRow.map((e) => `events[${index}] ${e}`));
+    });
+    return errors;
+}
+
+function rowErrors(event: SeasonStoryEvent | null | undefined): string[] {
+    if (!event || typeof event !== 'object') return ['必須是物件'];
+    const errors: string[] = [];
+    for (const key of ['id', 'clueId', 'titleKey', 'bodyKey'] as const) {
+        if (typeof event[key] !== 'string' || !event[key]) errors.push(`缺 ${key}`);
+    }
+    if (!Number.isInteger(event.year) || event.year < 1) errors.push('year 不合法');
+    if (![1, 2, 3, 4].includes(event.season)) errors.push('season 不合法');
+    if (!Array.isArray(event.generalIds)) errors.push('缺 generalIds 陣列');
+    if (!event.optionAKey !== !event.optionBKey) errors.push('選項要兩個都給');
+    return errors;
+}
+
+/** 進到 (year, season) 時要出的小卡。總開關關著、缺武將、資料列不合格都不出 */
+export function pickSeasonStoryEvents(
+    table: SeasonStoryTable,
+    year: number,
+    season: number,
+    presentGeneralIds: ReadonlySet<string>,
+): SeasonStoryCard[] {
+    if (table?.enabled !== true || !Array.isArray(table.events)) return [];
+    const cards: SeasonStoryCard[] = [];
+    for (const event of table.events as readonly SeasonStoryEvent[]) {
+        if (rowErrors(event).length > 0 || event.year !== year || event.season !== season) continue;
+        const generalId = event.generalIds.find((id) => presentGeneralIds.has(id));
+        if (event.generalIds.length > 0 && !generalId) continue;
+        cards.push({ ...event, generalId: generalId ?? '' });
+    }
+    return cards;
+}

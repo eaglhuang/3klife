@@ -21,6 +21,8 @@ export interface EventModalModel {
     /** The one thing the general says */
     readonly line: string;
     readonly options: readonly [EventModalOption, EventModalOption];
+    /** 劇情小卡：只有文字按鈕（沒有圖示、花費、效果）；值是按鈕數，1 時只用第一個選項 */
+    readonly textOnly?: 1 | 2;
 }
 
 /** Translation with a zh-TW fallback (I18nSystem.tr) */
