@@ -1,0 +1,203 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c8fe1651a1..26643429fa 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -550,8 +550,10 @@ interface PracticeSpot {
+ /** 店家入口（舊對話框與店門頁共用）：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉 */
+ type ShopEntry = { id?: string; kind: 'play' | 'look' | 'extra' | 'close'; label: string; onTap?: () => void };
+ 
+-@ccclass('LifeProtoScene')
++/** 手指移動超過這麼多（設計單位）就當拖曳 */
++const TAP_SLOP = 30;
+ 
++@ccclass('LifeProtoScene')
+ export class LifeProtoScene extends Component {
+     private readonly cfg = streetJson as unknown as StreetConfig;
+     private t: Translate = (k) => k;
+@@ -4162,6 +4164,24 @@ export class LifeProtoScene extends Component {
+         return true;
+     }
+ 
++    /** 選單開著時點到另一個人：直接換人。點卡片、空白、原本那位回 false（只關選單） */
++    private switchFigure(e?: EventTouch): boolean {
++        const at = e?.getUILocation?.();
++        if (!at || !this.isShopInterior()) return false;
++        // 拖曳後放開不算點
++        const from = e?.getUIStartLocation?.();
++        if (from && Math.hypot(at.x - from.x, at.y - from.y) > TAP_SLOP) return false;
++        const x = at.x - this.w / 2;
++        const y = at.y - this.h / 2;
++        // 卡與底部鈕蓋在小人上：那裡只關選單
++        const blocked = [...this.venueCardObstacles(), ...(this.venueCardAt ? [this.venueCardAt.card] : [])];
++        if (blocked.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)) return false;
++        const hit = this.venueFigures?.pickAt(x, y);
++        if (!hit || hit === this.venueCard?.selectedId) return false;
++        this.onVenueFigureTap(hit);
++        return true;
++    }
++
+     /** 畫面下方的鈕（找人、城市地圖、我的作品、來打工、求助條） */
+     private venueCardObstacles(): FindRect[] {
+         const out: FindRect[] = [];
+@@ -4270,6 +4290,7 @@ export class LifeProtoScene extends Component {
+             obstacles: () => this.venueCardObstacles(),
+             cardX: () => this.venueCardLeftX(),
+             onCard: (at) => this.onVenueCard(at),
++            onOutside: (e) => this.switchFigure(e),
+             say: (id, text) => { this.venueCard?.hideCard(); this.venueFigures?.say(id, text); },
+             perform: (id, act) => { this.venueFigures?.playPair(id, act); },
+             openStory: (id, line) => {
+diff --git a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
+index 8dc2ae25a6..8514d197a3 100644
+--- a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
++++ b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
+@@ -38,6 +38,8 @@ export interface LifeRadialMenuDeps {
+     /** 一起吃飯／切磋的動作演出 */
+     perform: (lifeId: string, act: 'eat' | 'spar') => void;
+     say: (lifeId: string, text: string) => void;
++    /** 點到選單以外：自己處理掉回 true（例如直接換人）；沒給或回 false 就只關選單 */
++    onOutside?: (e: EventTouch) => boolean;
+ }
+ 
+ /** 按鈕上的現成手繪圖示（城市地圖表情圖） */
+@@ -72,12 +74,17 @@ export class LifeRadialMenuHost {
+         const stop = (e?: EventTouch): void => { if (e) e.propagationStopped = true; };
+         scrim.on(Node.EventType.TOUCH_START, stop);
+         scrim.on(Node.EventType.TOUCH_MOVE, stop);
+-        scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.close(); });
++        scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.onScrimEnd(e); });
+         const layout = fixed ?? radialLayout(at);
+         for (const b of layout.buttons) if (b.id !== 'file' || this.o.onFile) this.addButton(root, b.id, b.x, b.y, layout.d);
+         this.unsubLocale = services().i18n.onLocaleChanged(() => this.relabel());
+     }
+ 
++    private onScrimEnd(e: EventTouch): void {
++        if (!this.gift && this.o.onOutside?.(e)) return;
++        this.close();
++    }
++
+     private addButton(root: Node, id: RadialAction, x: number, y: number, d: number): void {
+         const btn = newUiNode(`Radial_${id}`, root);
+         const ui = btn.getComponent(UITransform)!;
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts b/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
+index b0cb378b86..d7f597a399 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
+@@ -6,7 +6,7 @@
+  *  - 參數來源：性格、心情、和主公好感、和在場人物關係、時段、季節、地點、正在做的事、最近大事；天氣沒有資料，不給。
+  *  - 切語言：卡片重畫；台詞庫丟掉重載後，開著的劇情頁換新語言的句子。
+  */
+-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
++import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+ import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
+ import rulesJson from '../../../../resources/data/life-line-pick-rules.json';
+ import stagesJson from '../../../../resources/data/affinity-line-stages.json';
+@@ -72,6 +72,8 @@ export interface LifeVenueCardDeps {
+     onCard: (layout: VenueCardLayout | null) => void;
+     say: (id: string, text: string) => void;
+     openFile?: (id: string) => void;
++    /** 選單開著時點到選單以外（見 LifeRadialMenuDeps.onOutside） */
++    onOutside?: (e: EventTouch) => boolean;
+     /** 一起吃飯／切磋的動作演出 */
+     perform: (id: string, act: 'eat' | 'spar') => void;
+     /** 進第四層劇情畫面 */
+@@ -100,9 +102,15 @@ export class LifeVenueCardHost {
+             perform: o.perform,
+             onFile: o.openFile,
+             say: o.say,
++            onOutside: o.onOutside,
+         });
+     }
+ 
++    /** 狀態卡正在看的人 */
++    public get selectedId(): string | null {
++        return this.selected;
++    }
++
+     public get cardShown(): boolean {
+         return !!this.card?.isValid;
+     }
+diff --git a/tests/LifeRadialOutside.test.ts b/tests/LifeRadialOutside.test.ts
+new file mode 100644
+index 0000000000..00f3f697e3
+--- /dev/null
++++ b/tests/LifeRadialOutside.test.ts
+@@ -0,0 +1,29 @@
++/**
++ * LifeRadialOutside — 互動選單底板：呼叫端處理掉點擊就不關選單
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeRadialMenuHost } from '../assets/scripts/ui/life/cocos/LifeRadialMenuHost';
++
++export function createLifeRadialOutsideSuite(): TestSuite {
++    const suite = new TestSuite('LifeRadialOutside (選單外點擊)');
++
++    suite.test('onOutside 回 true 不關、回 false 或沒給就關；送禮窗開著一律照舊關', () => {
++        const tapped: string[] = [];
++        const run = (handled: boolean | null, gift: boolean): boolean => {
++            let closed = false;
++            const self = { gift: gift ? {} : null, o: handled === null ? {} : { onOutside: () => { tapped.push('o'); return handled; } }, close: () => { closed = true; } };
++            const fn = (LifeRadialMenuHost.prototype as unknown as Record<string, (...a: unknown[]) => void>).onScrimEnd;
++            fn.call(self, {});
++            return closed;
++        };
++        assert.isFalse(run(true, false));
++        assert.isTrue(run(false, false));
++        assert.isTrue(run(null, false));
++        tapped.length = 0;
++        assert.isTrue(run(true, true));
++        assert.equals(0, tapped.length);
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeVenueSwitchFigure.test.ts b/tests/LifeVenueSwitchFigure.test.ts
+new file mode 100644
+index 0000000000..4ab70a8f8b
+--- /dev/null
++++ b/tests/LifeVenueSwitchFigure.test.ts
+@@ -0,0 +1,43 @@
++/**
++ * LifeVenueSwitchFigure — 選中一人後點另一人直接換人；點空白、卡片、原本那位只關選單
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
++
++export function createLifeVenueSwitchFigureSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueSwitchFigure (選中後換人)');
++    const call = (LifeProtoScene.prototype as unknown as Record<string, (...a: unknown[]) => boolean>).switchFigure;
++    // 畫面 1080×1920；左半是 A、右半是 B、下緣 300 是狀態卡
++    const run = (uiX: number, uiY: number, shop = true, fromX = uiX): { handled: boolean; opened: string[] } => {
++        const opened: string[] = [];
++        const self = {
++            w: 1080,
++            h: 1920,
++            isShopInterior: () => shop,
++            venueCardAt: { card: { x: -540, y: -960, w: 1080, h: 300 } },
++            venueCard: { selectedId: 'A' },
++            venueFigures: { pickAt: (x: number, y: number) => (y > 500 ? null : x < 0 ? 'A' : 'B') },
++            onVenueFigureTap: (id: string) => opened.push(id),
++            // 右上角疊在 B 身上的一顆鈕
++            venueCardObstacles: () => [{ x: 340, y: 340, w: 200, h: 100 }],
++        };
++        const handled = call.call(self, { getUILocation: () => ({ x: uiX, y: uiY }), getUIStartLocation: () => ({ x: fromX, y: uiY }) });
++        return { handled, opened };
++    };
++
++    suite.test('點另一人：直接換成那個人', () => {
++        const r = run(900, 900);
++        assert.isTrue(r.handled);
++        assert.equals('B', r.opened.join());
++    });
++
++    suite.test('點空白、原本那位、狀態卡上、鈕上、拖曳後放開、不在店裡：不換人（只關選單）', () => {
++        for (const r of [run(900, 1800), run(100, 900), run(900, 100), run(980, 1340), run(900, 900, true, 400), run(900, 900, false)]) {
++            assert.isFalse(r.handled);
++            assert.equals('', r.opened.join());
++        }
++    });
++
++    return suite;
++}
