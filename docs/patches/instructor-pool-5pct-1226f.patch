@@ -414,55 +414,6 @@ index 9b5236591c..96d2399151 100644
  
  ### 保底計算
  - 小保底：`pull_count % 50 == 0 → guarantee SR+`
-diff --git a/i18n-requests/support-pool-5pct-1226f.json b/i18n-requests/support-pool-5pct-1226f.json
-new file mode 100644
-index 0000000000..bb6a4a712d
---- /dev/null
-+++ b/i18n-requests/support-pool-5pct-1226f.json
-@@ -0,0 +1,19 @@
-+{
-+  "task": "support-pool-5pct-1226f",
-+  "requests": [
-+    {
-+      "key": "gacha.support.rates.combined.title",
-+      "zhTW": "含保底機率",
-+      "screen": "gacha",
-+      "maxWidth": 6,
-+      "note": "教官池機率公示列標題"
-+    },
-+    {
-+      "key": "gacha.support.rates.combined",
-+      "zhTW": "SSR 含保底約 {0}%",
-+      "screen": "gacha",
-+      "maxWidth": 14,
-+      "note": "{0}＝長期實際百分比，例 5.56"
-+    }
-+  ]
-+}
-diff --git a/i18n-requests/support-pool-5pct-1226f.translations.json b/i18n-requests/support-pool-5pct-1226f.translations.json
-new file mode 100644
-index 0000000000..e392f56ed7
---- /dev/null
-+++ b/i18n-requests/support-pool-5pct-1226f.translations.json
-@@ -0,0 +1,18 @@
-+{
-+  "task": "support-pool-5pct-1226f",
-+  "note": "zh-CN/en/ja 草譯（雲端 B 線），請翻譯管理員校對；zhTW 留在請求檔。",
-+  "translations": {
-+    "zh-CN": {
-+      "gacha.support.rates.combined.title": "含保底概率",
-+      "gacha.support.rates.combined": "SSR 含保底约 {0}%"
-+    },
-+    "en": {
-+      "gacha.support.rates.combined.title": "With pity",
-+      "gacha.support.rates.combined": "SSR with pity: about {0}%"
-+    },
-+    "ja": {
-+      "gacha.support.rates.combined.title": "天井込み",
-+      "gacha.support.rates.combined": "SSR天井込み約{0}%"
-+    }
-+  }
-+}
 diff --git a/tests/GachaDraw.test.ts b/tests/GachaDraw.test.ts
 index 425dd6eb46..07e87748d6 100644
 --- a/tests/GachaDraw.test.ts
@@ -550,7 +501,7 @@ index a1ca229327..0df414b0d8 100644
          const shop = openShop('gacha-general');
          const view = shop.getView();
 diff --git a/tests/SupportPoolRoll.test.ts b/tests/SupportPoolRoll.test.ts
-index 4513f4e701..0f6290596b 100644
+index 4513f4e701..f85c9047bc 100644
 --- a/tests/SupportPoolRoll.test.ts
 +++ b/tests/SupportPoolRoll.test.ts
 @@ -1,8 +1,9 @@
@@ -610,7 +561,7 @@ index 4513f4e701..0f6290596b 100644
      });
  
      suite.test('硬保底：SSR 第 90 抽必出 SSR；SR 以上第 10 抽必出 SR 或 SSR', () => {
-@@ -140,12 +142,41 @@ export function createSupportPoolRollSuite(): TestSuite {
+@@ -140,12 +142,50 @@ export function createSupportPoolRollSuite(): TestSuite {
          }
      });
  
@@ -644,6 +595,15 @@ index 4513f4e701..0f6290596b 100644
 +        assert.equals(N, pity['gacha.support.pulls'], '每一抽都計數，出貨不歸零');
 +    });
 +
++    suite.test('含保底機率：畫面顯示的就是 5.56（程式算出，翻譯鍵收到同一個數字；12/26）', () => {
++        const view = poolViewOf(support, true, {});
++        assert.equals('5.56', (longRunTierRates(view).SSR * 100).toFixed(2));
++        const asked: string[][] = [];
++        const rows = buildRateTableRows(view, (_nameKey, entryId) => entryId, (key, ...args) => { asked.push([key, ...args]); return key; });
++        assert.equals('gacha.support.rates.combined|5.56', asked.find((c) => c[0] === 'gacha.support.rates.combined')!.join('|'));
++        assert.isTrue(rows.some((r) => r.detail === 'SSR 含保底約 5.56%'));
++    });
++
 +    suite.test('200 抽一次資格、兌換後可再累計再換（可重複）', () => {
 +        const credits = (pity: Record<string, number>): number => tallyViewsOf(support, pity)[0].credits;
 +        assert.equals(0, credits({ 'gacha.support.pulls': 199 }));
@@ -654,7 +614,7 @@ index 4513f4e701..0f6290596b 100644
      });
  
      suite.test('教官池只收連線券：銀兩、黃金、靈玉都被擋（TC-SUP-13）；連線券夠付就過', () => {
-@@ -225,17 +256,22 @@ export function createSupportPoolRollSuite(): TestSuite {
+@@ -225,17 +265,22 @@ export function createSupportPoolRollSuite(): TestSuite {
          const nameOf = (nameKey: string | null, id: string): string => cards.cards.find((c) => c.nameKey === nameKey)?.name ?? id;
          const rows = buildRateTableRows(view!, nameOf);
          const detailOf = (prefix: string): string => rows.filter((r) => r.title.startsWith(prefix)).map((r) => r.detail).join('　');
