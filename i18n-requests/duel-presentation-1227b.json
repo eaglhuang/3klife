@@ -1,0 +1,131 @@
+{
+  "task": "duel-presentation-1227b",
+  "requests": [
+    {
+      "key": "battle.duel.taunt.zhang_fei.challenge",
+      "zhTW": "燕人張飛在此！誰敢來戰！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.zhang_fei.reply",
+      "zhTW": "來得好！俺手正癢！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.lu_bu.challenge",
+      "zhTW": "擋我者，一個不留。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.lu_bu.reply",
+      "zhTW": "憑你，也配擋我？",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.guan_yu.challenge",
+      "zhTW": "關某刀下，不斬無名。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.guan_yu.reply",
+      "zhTW": "插標賣首之徒，也敢放言。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.cao_cao.challenge",
+      "zhTW": "天下英雄，敢與我一較否？",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.cao_cao.reply",
+      "zhTW": "有膽色。可惜，選錯了對手。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。本人專用。"
+    },
+    {
+      "key": "battle.duel.taunt.loyal.challenge",
+      "zhTW": "為主公而戰，請！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.loyal.reply",
+      "zhTW": "我身後有要守的人，不退。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.brave.challenge",
+      "zhTW": "來！痛快打一場！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.brave.reply",
+      "zhTW": "正等你呢！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.wise.challenge",
+      "zhTW": "此戰勝負，我已算定。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.wise.reply",
+      "zhTW": "話別說得太早。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.playful.challenge",
+      "zhTW": "打輸了可別哭鼻子！",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑叫陣喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.taunt.playful.reply",
+      "zhTW": "哎呀，好大的口氣。",
+      "screen": "battle",
+      "maxWidth": 30,
+      "note": "單挑回嘴喊話框（暫用稿，兩行內）。性格通用句。"
+    },
+    {
+      "key": "battle.duel.stage.dodge",
+      "zhTW": "閃避！",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "單挑中某一招被閃掉時的大字。"
+    },
+    {
+      "key": "battle.duel.stage.winner",
+      "zhTW": "{0} 勝",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "單挑揭曉時勝者名；{0}＝武將名。"
+    }
+  ]
+}
