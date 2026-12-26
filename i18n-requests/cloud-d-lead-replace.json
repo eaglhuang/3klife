@@ -1,7 +1,19 @@
 {
   "task": "cloud-d-lead-replace",
   "requests": [
-    { "key": "ui.lobby.lead.replaced", "zhTW": "主將改由{0}擔任。", "screen": "lobby", "maxWidth": 16, "note": "主將亡故、退隱或被擒後自動換人的提示，{0} 是新主將姓名。" },
-    { "key": "ui.lobby.lead.choose", "zhTW": "請選主將", "screen": "lobby", "maxWidth": 4, "note": "沒有主將可自動接任時，大廳主將欄顯示的字。" }
+    {
+      "key": "ui.lobby.lead.replaced",
+      "zhTW": "主將改由{0}擔任。",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "主將亡故、退隱或被擒後自動換人的提示，{0} 是新主將姓名。"
+    },
+    {
+      "key": "ui.lobby.lead.choose",
+      "zhTW": "請選主將",
+      "screen": "lobby",
+      "maxWidth": 4,
+      "note": "沒有主將可自動接任時，大廳主將欄顯示的字。"
+    }
   ]
 }

@@ -10,5 +10,7 @@
   "sceneGambit.replace.title": "Use mission tactic?",
   "sceneGambit.replace.body": "Terrain: [{0}]; [{1}] would replace it.",
   "sceneGambit.replace.use": "Use it",
-  "sceneGambit.replace.keep": "Keep terrain"
+  "sceneGambit.replace.keep": "Keep terrain",
+  "ui.lobby.lead.replaced": "{0} now leads.",
+  "ui.lobby.lead.choose": "Pick one"
 }
