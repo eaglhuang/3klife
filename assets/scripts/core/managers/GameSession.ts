@@ -237,7 +237,7 @@ import { applyTeamWorkSkills, dishLuck, renewGiftBonus, WORK_SKILL_GRAIN_BONUS, 
 import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
 import { LifePurse } from '../life/work/LifePurse';
 import { greetStoryFlagsOf } from '../life/LifeGreetLine';
-import { whereaboutsOf } from '../life/LifeWhereabouts';
+import { whereaboutsOf, NOT_AWAY, type Whereabouts } from '../life/LifeWhereabouts';
 import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
 import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
 import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
@@ -8412,14 +8412,37 @@ export class GameSession implements AcademyRecordPort {
         return this.hallSpotRows;
     }
 
+    /** 此刻的行蹤（大街、找人頁、大廳共用）：我方被俘、出使中，加上占用登記與趕路 */
+    public whereaboutsNowOf(generalId: string): Whereabouts {
+        return this._whereaboutsOfMember(generalId, this._roster.getAll().find((g) => g.id === generalId));
+    }
+
+    private _whereaboutsOfMember(generalId: string, member: GeneralConfig | undefined): Whereabouts {
+        if ((member as { captivity?: unknown } | undefined)?.captivity) {
+            return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.captive' };
+        }
+        if (this.governanceAssignments.some((a) => a.generalUid === generalId && a.task === 'diplomacy')) {
+            return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.envoy' };
+        }
+        return whereaboutsOf(generalId, this.occupancyHost.service.query(generalId), this._clock.state.totalSeasonsElapsed, Date.now(), this.travel);
+    }
+
     /**
      * HALL-07 點位候選清單：收藏與已派任務由 GameSession 既有狀態推導，不另存一份。
-     * 只列名冊內的武將；指派給已離開名冊的武將不計入。
+     * 只列名冊內、人在城裡的武將（大廳走動的小人與點位共用）。
+     * 全都不在時留一位沒被俘的（主將優先），大廳不至於空無一人。
      */
     public hallCandidates(): HallCandidate[] {
         const favorites = new Set(this._favoriteGeneralIds);
         const assigned = new Set(Object.values(this._hallAssignments));
-        return this._roster.getAll().filter((g) => canWalkHall(g.age)).map((g) => ({
+        const grown = this._roster.getAll().filter((g) => canWalkHall(g.age));
+        let present = grown.filter((g) => !this._whereaboutsOfMember(g.id, g).away);
+        if (present.length === 0) {
+            const free = grown.filter((g) => !(g as { captivity?: unknown }).captivity);
+            const keep = free.find((g) => g.id === this.leadGeneralId) ?? free[0];
+            present = keep ? [keep] : [];
+        }
+        return present.map((g) => ({
             id: g.id,
             favorite: favorites.has(g.id),
             assigned: assigned.has(g.id),

@@ -48,7 +48,7 @@ function simulate(turn: Turn, userScale: number): { needSec: number; leftAtFinal
     };
     ctx.ctrl = {
         canAdvanceBattleTurn: () => true,
-        isDuelChallengeResolved: () => true,
+        offerDuelChoice: () => null,
         resolvePlayerTurn: () => 'ongoing',
         resolveEnemyTurn: () => {
             startedAt = now;

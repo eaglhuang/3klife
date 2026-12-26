@@ -84,7 +84,7 @@ export const GAME_CONFIG = {
    * 原因：主將最快第 3 回合上場，走到最後一排要 7 回合以上，教學戰第 7～9 回合就結束，新玩家永遠遇不到單挑（總PM 2026-11-16 裁決 A，PROG-2-9331）
    */
   tutorialDuelInviteRow: 5,
-  /** 首戰教學戰：敵將一律接受我方發起的單挑，新玩家才看得到單挑演出，也不會因為敵將拒絕讓敵軍整場減半（總PM 2026-11-17 裁決，PROG-2-9335） */
+  /** 首戰教學戰：敵將一律接受我方發起的單挑，新玩家才看得到單挑演出，也不會因為敵將拒絕而看不到（總PM 2026-11-17 裁決，PROG-2-9335） */
   tutorialEnemyAlwaysAcceptsDuel: true,
   /**
    * 首戰教學戰：單挑打到一方主將生命剩這個比例就分勝負，不打死。
@@ -298,7 +298,6 @@ export const EVENT_NAMES = {
   GeneralDuelRejected:  "general-duel-rejected",
   /** 要玩家決定單挑或避戰（payload＝core/systems/DuelChoice 的 DuelChoiceRequest） */
   DuelChoiceRequested:  "duel-choice-requested",
-  DuelPenaltyApplied:   "duel-penalty-applied",
   DuelOutcomeApplied:   "duel-outcome-applied",  // payload: DuelOutcomeAppliedEvent（單挑勝負效果，PROG-2-9369）
   GeneralCaptured:      "general-captured",      // payload: GeneralCaptureRecord（主將被擒，PROG-2-9393）
   GeneralAscended:      "general-ascended",      // payload: BattleAscendedEvent（戰中升階，PROG-2-9394）

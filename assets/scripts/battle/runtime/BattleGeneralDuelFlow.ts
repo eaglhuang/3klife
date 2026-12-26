@@ -6,6 +6,11 @@ import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
 import { decideDuelAccept, DUEL_ACCEPT_THRESHOLD } from "../../core/systems/AiDuelDecision";
 import { estimateDuelOdds, type DuelOddsSide } from "../../core/systems/DuelOddsEstimate";
+import {
+  DUEL_CHOICE_RULES, autoDuelReply, declineCostOf, duelPercent,
+  type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
+} from "../../core/systems/DuelChoice";
+import { shiftMorale } from "../shared/Morale";
 import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
 import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
 import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
@@ -73,10 +78,16 @@ export class BattleGeneralDuelFlow {
   public playerGeneralUnitId: string | null = null;
   public enemyGeneralUnitId: string | null = null;
   public isWaitingDuelPlacement = false;
-  public duelRejectedFaction: Faction | null = null;
   public duelChallengeResolved = false;
   /** 上一場成立的單挑誰贏；沒分出勝負或沒打過是 null。不打死的教學戰單挑靠它告訴畫面結果（PROG-2-9335） */
   public lastDuelWinner: Faction | null = null;
+  private pendingChoice: DuelChoiceRequest | null = null;
+  private choiceSerial = 0;
+  /** 我方主動那一問，同一回合只問一次 */
+  private askedTurn = -1;
+  private enemyCalledOut = false;
+  /** 玩家（或代打）每次的選擇，照發生順序；同樣的輸入照著回覆就能重現 */
+  public readonly duelChoiceLog: Array<{ turn: number; initiator: DuelInitiator; reply: DuelChoiceReply }> = [];
   public generalSwapUsedThisTurn: Record<Faction, boolean> = {
     [Faction.Player]: false,
     [Faction.Enemy]:  false,
@@ -88,9 +99,12 @@ export class BattleGeneralDuelFlow {
     this.playerGeneralUnitId   = null;
     this.enemyGeneralUnitId    = null;
     this.isWaitingDuelPlacement = false;
-    this.duelRejectedFaction   = null;
     this.duelChallengeResolved = false;
     this.lastDuelWinner = null;
+    this.pendingChoice = null;
+    this.askedTurn = -1;
+    this.enemyCalledOut = false;
+    this.duelChoiceLog.length = 0;
     this.generalSwapUsedThisTurn[Faction.Player] = false;
     this.generalSwapUsedThisTurn[Faction.Enemy]  = false;
   }
@@ -106,10 +120,6 @@ export class BattleGeneralDuelFlow {
 
   public getEnemyGeneralUnitId(): string | null {
     return this.enemyGeneralUnitId;
-  }
-
-  public getDuelRejectedFaction(): Faction | null {
-    return this.duelRejectedFaction;
   }
 
   public isDuelChallengeResolved(): boolean {
@@ -230,13 +240,73 @@ export class BattleGeneralDuelFlow {
     return !!unit && unit.depth >= row - 1;
   }
 
+  public pendingDuelChoice(): DuelChoiceRequest | null {
+    return this.pendingChoice;
+  }
+
+  /**
+   * 該不該問玩家。我方主將走到敵陣前＝問要不要挑；否則看敵將要不要叫陣
+   * （敵將平常不上場，所以叫陣看回合數、敵方 AI 意願與敵方勝算，一場一次）。
+   */
+  public offerDuelChoice(playerFacing: boolean, enemyWilling: () => boolean): DuelChoiceRequest | null {
+    if (this.pendingChoice) return this.pendingChoice;
+    if (this.duelChallengeResolved) return null;
+    const state = this.context.state;
+    const mine = state.getGeneral(Faction.Player);
+    const foe = state.getGeneral(Faction.Enemy);
+    if (!mine || !foe || mine.isDead() || foe.isDead()) return null;
+    const turn = services().battle.getSnapshot().turn;
+    let initiator: DuelInitiator;
+    if (playerFacing && this.askedTurn !== turn) {
+      initiator = "player";
+      this.askedTurn = turn;
+    } else if (!this.enemyCalledOut && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
+      && !(this.context.isEnemyForcedToAcceptDuel?.() ?? false)
+      && duelPercent(this.estimateDuelOdds(Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
+      && enemyWilling()) {
+      initiator = "enemy";
+      this.enemyCalledOut = true;
+    } else {
+      return null;
+    }
+    const winPercent = duelPercent(this.estimateDuelOdds(Faction.Player));
+    this.pendingChoice = {
+      id: ++this.choiceSerial,
+      initiator,
+      playerGeneralName: mine.name,
+      playerGeneralTemplateId: mine.templateId ?? null,
+      enemyGeneralName: foe.name,
+      enemyGeneralTemplateId: foe.templateId ?? null,
+      winPercent,
+      declineMoraleCost: declineCostOf(initiator),
+      autoReply: autoDuelReply(winPercent),
+    };
+    services().event.emit(EVENT_NAMES.DuelChoiceRequested, this.pendingChoice);
+    return this.pendingChoice;
+  }
+
+  /**
+   * 收下回覆。回傳要交給 resolveDuelChallenge 的內容；回 null＝沒有單挑要結算
+   * （id 不符，或我方自己決定不挑）。
+   */
+  public takeDuelChoice(id: number, reply: DuelChoiceReply): DuelResolution<Faction> | null {
+    const request = this.pendingChoice;
+    if (!request || request.id !== id) return null;
+    this.pendingChoice = null;
+    this.duelChoiceLog.push({ turn: services().battle.getSnapshot().turn, initiator: request.initiator, reply });
+    if (request.initiator === "enemy") return { challenger: Faction.Enemy, accepted: reply === "duel" };
+    if (reply !== "duel") return null;
+    return { challenger: Faction.Player, accepted: this.evaluateDuelAcceptance(Faction.Player).accepted };
+  }
+
   /**
    * 處理單挑邀請結果。
    */
   public resolveDuelChallenge(challengerFaction: Faction, accepted: boolean): void {
     const svc = services();
     const defenderFaction = challengerFaction === Faction.Player ? Faction.Enemy : Faction.Player;
-    this.duelChallengeResolved = true;
+    // 玩家拒絕敵將叫陣不算用掉單挑，我方之後仍可主動挑
+    this.duelChallengeResolved = accepted || defenderFaction === Faction.Enemy;
 
     svc.event.emit(EVENT_NAMES.GeneralDuelChallenge, {
       challengerFaction,
@@ -252,8 +322,10 @@ export class BattleGeneralDuelFlow {
       return;
     }
 
-    this.duelRejectedFaction = defenderFaction;
-    this.applyDuelPenalty(defenderFaction);
+    // 拒戰方（不分敵我）場上部隊掉士氣
+    this.context.state.units.forEach((unit) => {
+      if (unit.faction === defenderFaction) shiftMorale(unit, -DUEL_CHOICE_RULES.declineMoraleCost);
+    });
     svc.event.emit(EVENT_NAMES.GeneralDuelRejected, {
       rejectedFaction: defenderFaction,
     });
@@ -570,26 +642,6 @@ export class BattleGeneralDuelFlow {
     state.generalCaptures.set(captured, record);
     svc.event.emit(EVENT_NAMES.GeneralCaptured, record);
     return record;
-  }
-
-  private applyDuelPenalty(faction: Faction): void {
-    this.context.state.units.forEach(unit => {
-      if (unit.faction !== faction) return;
-      const atkLoss = -Math.floor(unit.getEffectiveAttack() / 2);
-      unit.attackBonus += atkLoss;
-      const hpLoss = -Math.floor(unit.getEffectiveMaxHp() / 2);
-      unit.maxHpBonus += hpLoss;
-      unit.currentHp = Math.max(1, Math.floor(unit.currentHp / 2));
-      unit.currentHp = Math.min(unit.currentHp, unit.getEffectiveMaxHp());
-      unit.currentHp = Math.max(1, unit.currentHp);
-    });
-
-    const general = this.context.state.getGeneral(faction);
-    if (general) {
-      general.currentHp = Math.max(1, Math.floor(general.currentHp / 2));
-    }
-
-    services().event.emit(EVENT_NAMES.DuelPenaltyApplied, { faction });
   }
 
   private checkVictory(): BattleResult {

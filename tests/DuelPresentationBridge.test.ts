@@ -104,9 +104,8 @@ export function createDuelPresentationBridgeSuite(): TestSuite {
     ctx.ctrl = {
       isWaitingDuelPlacement: false, canAdvanceBattleTurn: () => true,
       resolvePlayerTurn: () => 'ongoing', resolveEnemyTurn: () => { enemyTurns++; },
-      isDuelChallengeResolved: () => false,
-      isGeneralFacingEnemyGeneral: (f: Faction) => f === Faction.Player,
-      evaluateDuelAcceptance: () => ({ accepted: true, score: 1, defenderFaction: Faction.Enemy }),
+      offerDuelChoice: () => duelCalls ? null : { id: 1, initiator: 'player', playerGeneralName: '我', enemyGeneralName: '敵', winPercent: 80, declineMoraleCost: 0, autoReply: 'duel' },
+      takeDuelChoice: () => ({ challenger: Faction.Player, accepted: true }),
     } as any;
     const turn = new TurnFlowManager(ctx, scene as any, bridge as any);
     const runNext = (): void => {

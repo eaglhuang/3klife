@@ -8,7 +8,7 @@
  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
-import { captiveOrEnvoy, outsiderIds } from './LifeCityAbsent';
+import { outsiderIds } from './LifeCityAbsent';
 import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
@@ -20,7 +20,6 @@ import budgetJson from '../../../../resources/data/q-anim-budget.json';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import streetVisitorPoolJson from '../../../../resources/data/life-street-visitor-pool.json';
 import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
-import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
 import {
     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
 } from '../StreetEntry';
@@ -366,9 +365,7 @@ export class LifeStreetEntryButton extends Component {
             const friendship = FriendshipService.getInstance();
             const budget = (budgetJson as unknown as { tiers: Record<string, { maxActors: number }> }).tiers[(streetJson as unknown as { tier: string }).tier];
             // 行蹤唯一來源：占用登記＋出征倒數（同一份判斷，街上名單與找人頁共用）
-            const occupancy = s.session.occupancyHost.service;
-            const whereaboutsNow = (realId: string) => captiveOrEnvoy(realId) ?? whereaboutsOf(realId, occupancy.query(realId),
-                s.session.gameTime.totalSeasonsElapsed, Date.now(), s.session.travel);
+            const whereaboutsNow = (realId: string) => s.session.whereaboutsNowOf(realId);
             const roster = buildStreetRoster({
                 retainers: owned,
                 visitors,

@@ -1,0 +1,113 @@
+{
+ "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。判斷不出來的見 docs/reports/unknown-faction-list.md。",
+ "members": {
+  "cao-hua": {
+   "nation": "wei",
+   "why": "父：曹操"
+  },
+  "cao-jie": {
+   "nation": "wei",
+   "why": "父：曹操"
+  },
+  "ding-furen": {
+   "nation": "wei",
+   "why": "夫：曹操"
+  },
+  "lai-ying-er": {
+   "nation": "wei",
+   "why": "曹操府中歌伎"
+  },
+  "zhen-ji": {
+   "nation": "wei",
+   "why": "夫：曹丕"
+  },
+  "guo-nu-wang": {
+   "nation": "wei",
+   "why": "夫：曹丕"
+  },
+  "xue-lingyun": {
+   "nation": "wei",
+   "why": "夫：曹丕"
+  },
+  "xiahou-hui": {
+   "nation": "wei",
+   "why": "夫：司馬師"
+  },
+  "zhang-chun-hua": {
+   "nation": "wei",
+   "why": "夫：司馬懿"
+  },
+  "xu-yun-qi": {
+   "nation": "wei",
+   "why": "夫：許允（魏臣）"
+  },
+  "zhang-chang-pu": {
+   "nation": "wei",
+   "why": "夫：鍾繇（魏臣）"
+  },
+  "dian-wei": {
+   "nation": "wei",
+   "why": "曹操麾下"
+  },
+  "yu-jin": {
+   "nation": "wei",
+   "why": "曹操麾下"
+  },
+  "zhang-he": {
+   "nation": "wei",
+   "why": "曹操麾下"
+  },
+  "sun-lu-ban": {
+   "nation": "wu",
+   "why": "父：孫權"
+  },
+  "sun-lu-yu": {
+   "nation": "wu",
+   "why": "父：孫權"
+  },
+  "sun-shang-xiang": {
+   "nation": "wu",
+   "why": "兄：孫權"
+  },
+  "bu-lian-shi": {
+   "nation": "wu",
+   "why": "夫：孫權"
+  },
+  "pan-shu": {
+   "nation": "wu",
+   "why": "夫：孫權"
+  },
+  "zhao-furen-wu": {
+   "nation": "wu",
+   "why": "夫：孫權"
+  },
+  "da-qiao": {
+   "nation": "wu",
+   "why": "夫：孫策"
+  },
+  "xiao-qiao": {
+   "nation": "wu",
+   "why": "夫：周瑜"
+  },
+  "zhang-fei": {
+   "nation": "shu",
+   "why": "義兄：劉備"
+  },
+  "pang-tong": {
+   "nation": "shu",
+   "why": "劉備麾下"
+  },
+  "bao-san-niang": {
+   "nation": "shu",
+   "why": "夫：關索（關羽之子）"
+  },
+  "hua-man": {
+   "nation": "nanman",
+   "why": "父：孟獲（演義與民間傳說）"
+  },
+  "dong-bai": {
+   "nation": "dongzhuo",
+   "why": "祖父：董卓"
+  }
+ }
+}
