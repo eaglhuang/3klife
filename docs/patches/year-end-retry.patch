@@ -1,0 +1,217 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e42113f17e..a00dcf5b46 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -253,7 +253,7 @@ import type { CollectionAuthority } from '../api/localserver/CollectionCommands'
+ import { emptyQuestState, isEmptyQuestState, normalizeQuestState } from '../../shared/quest/QuestService';
+ import type { QuestStateV1 } from '../../shared/quest/QuestTypes';
+ import { EMPTY_COLLECTION_STATE, isEmptyCollectionState, normalizeCollectionState, type CollectionStateV1 } from '../../shared/collection/CollectionRules';
+-import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta } from '../../shared/reward/RewardRules';
++import { emptyRewardMeta, isEmptyRewardMeta, normalizeRewardMeta, type RewardMeta, REWARD_GRANT_LIMIT } from '../../shared/reward/RewardRules';
+ import type { StoryAuthority } from '../api/localserver/StoryCommands';
+ import { emptyStoryMeta, isEmptyStoryMeta, normalizeStoryMeta, type StoryMeta } from '../../shared/story/StoryRules';
+ import type { IApiClient } from '../../shared/api/IApiClient';
+@@ -397,6 +397,7 @@ import { rankTitleOf } from '../systems/OfficerFeatureUnlocks';
+ import { withLifeImprints } from '../systems/LifeImprint';
+ import { clanMembersOf, clanStatsOf, clanTierOf, normalizeClanTier, type ClanTier } from '../systems/ClanTier';
+ import { displayMilestoneStage, kinMilestoneLine, kinMilestoneStage, milestoneStageOfClan, milestoneUnlockLines, normalizeMilestoneStage, type MilestoneStage } from '../systems/FamilyMilestone';
++import { yearEndGrantKey } from '../systems/YearEndCeremonyReward';
+ import { buildSuitorGeneral, normalizeMarriageProposal, rollMarriageProposal, type MarriageProposal } from '../systems/MarriageProposal';
+ import { emptyFamilySynergyLedger, finalizeAdultChildren, fullSynergyAlliesOf, normalizeFamilySynergy, type FamilySynergyLedger } from '../systems/FamilySynergy';
+ import { forgeCustomGold, mergeCustomFactors, normalizeCustomFactors } from '../systems/CustomGoldFactor';
+@@ -10995,6 +10996,19 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) await this.save();
+     }
+ 
++    /**
++     * 重開遊戲後能不能安全重送這一年的歲末賞賜：發放紀錄只留最近 REWARD_GRANT_LIMIT 筆，
++     * 滿了之後「沒有鍵」不代表沒發過（重送會多發），所以只在紀錄沒滿時重送。
++     */
++    public canResendYearEndReward(year: number): boolean {
++        const grants = this._rewardMeta.grants;
++        return grants.length < REWARD_GRANT_LIMIT && !grants.some((g) => g.key === yearEndGrantKey(year, 'rank'));
++    }
++
++    public get lastCeremonyRecord(): LastCeremonyScore | null {
++        return this._lastCeremonyScore ? { ...this._lastCeremonyScore } : null;
++    }
++
+     /** 已記過典禮分數的最後一年；沒有回 0（讀回舊檔後不補開還沒發生的典禮） */
+     public get lastCeremonyYear(): number {
+         return this._lastCeremonyScore?.year ?? 0;
+diff --git a/assets/scripts/core/systems/YearEndSettlement.ts b/assets/scripts/core/systems/YearEndSettlement.ts
+index f5fa91e221..207c7809c1 100644
+--- a/assets/scripts/core/systems/YearEndSettlement.ts
++++ b/assets/scripts/core/systems/YearEndSettlement.ts
+@@ -11,7 +11,7 @@ export type YearEndCredit = (result: YearEndRankingResult) => Promise<YearEndCla
+ export interface YearEndSettlement {
+     readonly year: number;
+     readonly result: YearEndRankingResult;
+-    readonly claim: Promise<YearEndClaimOutcome>;
++    claim: Promise<YearEndClaimOutcome>;
+     /** 典禮已經播完（或跳過），重建畫面後不再重播 */
+     watched: boolean;
+ }
+@@ -37,6 +37,34 @@ export function unwatchedCeremonyYear(gameId: string): number {
+     return held && !held.watched ? held.year : 0;
+ }
+ 
++/** 重啟後已經補發成功（或確認領過）的年份，同一次執行不再重送 */
++const confirmed = new Set<string>();
++
++/**
++ * 歲末入帳失敗又沒按「收下」時，下次進大廳再試一次（grantKey 不會重發）。
++ * 同一次執行：拿手上的結果重送。關過遊戲：用存檔裡上一次典禮的年份與分數重算名次，只補前一年；
++ * 沒有典禮分數的舊存檔不補；發放紀錄已滿、無法確認有沒有發過時也不補。黑馬獎要比更早一年的分數，重啟後無從重算，不在補發範圍。
++ */
++export async function retryYearEndCredit(
++    gameId: string,
++    record: { readonly year: number; readonly score: number } | null,
++    currentYear: number,
++    rebuild: (year: number, score: number) => YearEndRankingResult,
++    credit: YearEndCredit,
++    mayResend: (year: number) => boolean = () => true,
++): Promise<void> {
++    const held = byGame.get(gameId);
++    if (held && held.year === record?.year) {
++        held.claim = collectYearEndOutcome(held, held.result, credit);
++        await held.claim;
++        return;
++    }
++    if (!record || record.year !== currentYear - 1) return;
++    const key = `${gameId}:${record.year}`;
++    if (confirmed.has(key) || !mayResend(record.year)) return;
++    if ((await credit(rebuild(record.year, record.score))).ok) confirmed.add(key);
++}
++
+ /** 「收下賞賜」要顯示的結果：先用結算當下那次；那次沒全部入帳就再領一次（grantKey 不會重發），金額合併 */
+ export async function collectYearEndOutcome(entry: YearEndSettlement | null, result: YearEndRankingResult, credit: YearEndCredit): Promise<YearEndClaimOutcome> {
+     const first = entry && entry.year === result.year ? await entry.claim : null;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4a66153808..a0cd49b937 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -8872,6 +8872,8 @@ export class LobbyScene extends Component {
+     /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
+     private _reopenUnwatchedCeremony(): void {
+         const session = services().session;
++        // 上一次入帳沒成功的話先補送（同一 grantKey 不重複發）
++        void seasonPanels.retryYearEndReward(this._seasonPanelsCtx).catch(() => undefined);
+         const year = unwatchedCeremonyYear(session.clanUuid);
+         if (year <= 0 || year > session.lastCeremonyYear) return;
+         this._pendingCeremonyYear = year;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 1ac5e5cb92..695049b3c9 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -14,7 +14,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
+ import { openYearEndPages } from '../../coreux/YearEndPages';
+ import type { YearEndSource } from '../../coreux/YearEndModel';
+ import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
+-import { collectYearEndOutcome, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
++import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
+ import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
+ import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
+ import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
+@@ -27,6 +27,9 @@ import type { YearEndRankingResult } from '../../../core/systems/YearEndRankingS
+ import ceremonyRankingConfig from '../../../../resources/data/master/year-end-ranking-config.json';
+ import ceremonyCrowdConfig from '../../../../resources/data/master/ceremony-crowd-lines.json';
+ import { swornBrothersOf } from '../../../core/systems/SwornPact';
++import { isApiFail } from '../../../shared/api/ApiProtocol';
++import { CEREMONY_PLAYER_ID } from '../../../core/systems/YearEndCeremonyRuntime';
++import { YearEndRankingService } from '../../../core/systems/YearEndRankingService';
+ import { fameChampionIds } from '../../../core/systems/YearEndCeremonyPodium';
+ import { buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
+ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/AnnualRankingManager';
+@@ -243,6 +246,15 @@ export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number)
+     }, creditYearEndReward);
+ }
+ 
++/** 進大廳時：上一次歲末賞賜沒入帳成功就再送一次 */
++export function retryYearEndReward(ctx: LobbySeasonPanelsContext): Promise<void> {
++    const session = services().session;
++    return retryYearEndCredit(session.clanUuid, session.lastCeremonyRecord, session.gameTime.currentYear,
++        (year, score) => YearEndRankingService.evaluateYearEndRanking(year, [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score, isPlayer: true }]),
++        creditYearEndReward,
++        (year) => session.canResendYearEndReward(year));
++}
++
+ async function creditYearEndReward(result: YearEndRankingResult) {
+     const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+     services().session.excludeFromYearSilverIncome(outcome.silver);
+@@ -355,6 +367,17 @@ export function closeYearEndCeremony(ctx: LobbySeasonPanelsContext): void {
+     void ctx.childGrowthPopup?.refreshAvailability();
+ }
+ 
++/** 餘額顯示按下當時的值（賞賜是結算時入帳的，之後可能花過）；查不到才用入帳當時的 */
++async function currentSilver(fallback: number | null): Promise<number | string> {
++    try {
++        const bal = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
++        if (!isApiFail(bal) && typeof bal.result.silver === 'number') return bal.result.silver;
++    } catch {
++        // 查詢失敗就沿用入帳當時的餘額
++    }
++    return fallback ?? '';
++}
++
+ /**
+  * 「收下賞賜」：經 reward.claim 入帳銀兩與玉璧（grantKey 防重領，重按或重開遊戲都不會重發），
+  * 成功後顯示入帳結果，停一下再關閉；失敗保留視窗讓玩家再按一次。
+@@ -372,7 +395,7 @@ export async function claimYearEndCeremonyReward(ctx: LobbySeasonPanelsContext):
+         }
+         panel.showClaimMessage(outcome.alreadyClaimed
+             ? ctx.panelT('ui.ceremony.claimed_again')
+-            : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));
++            : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(await currentSilver(outcome.silverBalance)), String(outcome.gems)));
+         ctx.ceremonyResult = null;
+         tween(ctx.ceremonyHost!.node).delay(1.6).call(() => closeYearEndCeremony(ctx)).start();
+     } finally {
+diff --git a/tests/YearEndSettlement.test.ts b/tests/YearEndSettlement.test.ts
+index 7d795a8f91..c33e221f86 100644
+--- a/tests/YearEndSettlement.test.ts
++++ b/tests/YearEndSettlement.test.ts
+@@ -4,7 +4,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+-import { collectYearEndOutcome, settleYearEnd, unwatchedCeremonyYear, yearEndSettlementOf } from '../assets/scripts/core/systems/YearEndSettlement';
++import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, unwatchedCeremonyYear, yearEndSettlementOf } from '../assets/scripts/core/systems/YearEndSettlement';
+ import type { YearEndClaimOutcome } from '../assets/scripts/core/systems/YearEndCeremonyReward';
+ import type { YearEndRankingResult } from '../assets/scripts/core/systems/YearEndRankingService';
+ 
+@@ -58,5 +58,35 @@ export function createYearEndSettlementSuite(): TestSuite {
+         assert.isTrue(read('lobby/LobbySeasonPanels.ts').includes('settlement.watched = true'));
+     });
+ 
++    suite.test('進大廳重試：手上那次失敗就重送；成功過不重複發', async () => {
++        let calls = 0;
++        const result = { year: 1 } as never;
++        const credit = async () => ({ ok: ++calls > 1, alreadyClaimed: false, silver: calls > 1 ? 100 : 0, gems: 0, silverBalance: null });
++        const entry = settleYearEnd('retry-a', 1, () => result, credit);
++        await retryYearEndCredit('retry-a', { year: 1, score: 10 }, 2, () => result, credit);
++        assert.equals(2, calls);
++        assert.isTrue((await entry.claim).ok);
++        await retryYearEndCredit('retry-a', { year: 1, score: 10 }, 2, () => result, credit);
++        assert.equals(2, calls);
++    });
++
++    suite.test('重開遊戲後：只補前一年；沒有典禮分數或更早的年份不補', async () => {
++        const rebuilt: number[] = [];
++        const credit = async () => ({ ok: true, alreadyClaimed: false, silver: 0, gems: 0, silverBalance: null });
++        const rebuild = (year: number) => { rebuilt.push(year); return { year } as never; };
++        await retryYearEndCredit('retry-b', null, 3, rebuild, credit);
++        await retryYearEndCredit('retry-b', { year: 1, score: 10 }, 3, rebuild, credit);
++        await retryYearEndCredit('retry-b', { year: 2, score: 10 }, 3, rebuild, credit);
++        await retryYearEndCredit('retry-b', { year: 2, score: 10 }, 3, rebuild, credit);
++        assert.equals('2', rebuilt.join());
++    });
++
++    suite.test('重開後：發過的、或紀錄滿了無法確認的，不重送', async () => {
++        let calls = 0;
++        const credit = async () => { calls++; return { ok: true, alreadyClaimed: false, silver: 0, gems: 0, silverBalance: null }; };
++        await retryYearEndCredit('retry-c', { year: 2, score: 10 }, 3, () => ({ year: 2 }) as never, credit, () => false);
++        assert.equals(0, calls);
++    });
++
+     return suite;
+ }

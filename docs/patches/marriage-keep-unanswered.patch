@@ -1,40 +1,298 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index b20ce52c01..1309a3f372 100644
+index e42113f17e..5350cb8539 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -9315,10 +9315,10 @@ export class GameSession implements AcademyRecordPort {
+@@ -79,6 +79,7 @@ import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally'
+ import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, OPENING_TRAVEL_TARGET_ID, type CountdownState } from '../systems/CountdownManager';
+ import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
+ import { AGE_PER_SEASON, ageGeneralsOneSeason, AgingEvent, GENERAL_STATUS_DEAD, isGeneralDead, RandomSource, RETIREMENT_AGE } from '../systems/GeneralAging';
++import { isYuedanCandidate } from '../systems/YuedanReview';
+ import { applyWarInjury } from '../systems/WarInjury';
+ import { settleStageSalvage } from '../systems/StageSalvageSettlement';
+ import type { SalvageTotals } from '../systems/StrategistHud';
+@@ -622,6 +623,8 @@ export const GAME_SESSION_EVENTS = {
+     /** payload: DaughterAwaitingRoute[]（年末剛滿 14 歲、還活著的女兒，PROG-2-1787） */
+     DaughterComingOfAge: 'game-session-daughter-coming-of-age',
+     MarriageProposal: 'game-session-marriage-proposal',
++    /** 提親對象已過世或已成家，提親作廢（payload：對象名） */
++    MarriageProposalVoided: 'game-session-marriage-proposal-voided',
+     /** payload: AgingEvent（type = reached-retirement-age） */
+     GeneralReachedRetirementAge: 'game-session-general-retirement-age',
+     /** payload: AgingEvent（type = died） */
+@@ -4924,6 +4927,10 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 回覆提親：應允時對象進名冊、聘禮走 grantGold；婉拒只清掉提親。成功時存檔（若有開啟） */
+     public async respondMarriageProposal(accept: boolean, grantGold: (amount: number) => void): Promise<{ ok: boolean; general?: GeneralConfig }> {
++        if (this.voidStaleMarriageProposal() !== null) {
++            if (this._autoSave && this._save) await this.save();
++            return { ok: false };
++        }
+         const proposal = this._marriageProposal;
+         if (!proposal) return { ok: false };
+         const general = accept ? buildSuitorGeneral(proposal) : undefined;
+@@ -4943,6 +4950,27 @@ export class GameSession implements AcademyRecordPort {
+         return { ok: true, general };
+     }
+ 
++    /** 提親對象還能不能結親；已過世、離開名冊或已成家就作廢並回傳對象名，否則回 null（名冊還沒載入時不動） */
++    public voidStaleMarriageProposal(): string | null {
++        const proposal = this._marriageProposal;
++        const roster = this._roster.getAll();
++        if (!proposal || roster.length === 0) return null;
++        const target = roster.find((g) => g.id === proposal.targetId);
++        if (target && isYuedanCandidate(target) && !this._isMarried(target.id)) return null;
++        this._marriageProposal = null;
++        this._emit(GAME_SESSION_EVENTS.MarriageProposalVoided, proposal.targetName);
++        return proposal.targetName;
++    }
++
++    private _isMarried(generalId: string): boolean {
++        return this.isSpouse(generalId) || this._lifeKin(this._roster.getAll()).spouseOf(generalId).length > 0;
++    }
++
++    /** 配偶名額已滿：提親只能婉拒 */
++    public get spouseSlotsFull(): boolean {
++        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, 1);
++    }
++
+     public get clanTier(): ClanTier {
+         return this._clanTier;
+     }
+@@ -9316,10 +9344,11 @@ export class GameSession implements AcademyRecordPort {
          const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
          const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
          this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
 -        // 新提親取代去年沒回覆的；同樣不消耗主亂數
-+        // 沒回覆的提親留著，不擲新的（不讓選擇與聘禮被蓋掉）；擲新提親用獨立序列，不消耗主亂數
++        // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
          if (advance.yearEnded) {
              this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
 -            this._marriageProposal = rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
-+            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
++            this.voidStaleMarriageProposal();
++            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
          }
          // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
          let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;
+diff --git a/assets/scripts/ui/core/MarriageProposalPopupController.ts b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+index 202d3f24f3..1c29c7dfe2 100644
+--- a/assets/scripts/ui/core/MarriageProposalPopupController.ts
++++ b/assets/scripts/ui/core/MarriageProposalPopupController.ts
+@@ -29,10 +29,17 @@ export interface MarriageProposalPopupDeps {
+         itemCount(itemId: string): number;
+         isStatProbed(generalId: string, stat: RumorStatKey): boolean;
+         probeStat(generalId: string, stat: RumorStatKey): Promise<boolean>;
++        /** 配偶名額已滿 */
++        readonly spouseSlotsFull?: boolean;
++        /** 對象過世或已成家就作廢 */
++        voidStaleMarriageProposal?(): string | null;
+     };
++    translate?: (key: string, fallback: string) => string;
+     grantGold: (amount: number) => void;
+ }
+ 
++const SPOUSE_FULL_TEXT = '配偶名額已滿，只能婉拒。';
++
+ export class MarriageProposalPopupController {
+     private _notice = '';
+     private _probeStat: RumorStatKey = RUMOR_STAT_KEYS[0];
+@@ -47,6 +54,12 @@ export class MarriageProposalPopupController {
+         this._notice = '';
+     }
+ 
++    /** 打開前先確認對象還在議親之列 */
++    refreshPending(): boolean {
++        this._deps.session.voidStaleMarriageProposal?.();
++        return this.hasPending();
++    }
++
+     async respond(accept: boolean): Promise<boolean> {
+         const proposal = this._deps.session.marriageProposal;
+         if (!proposal) return false;
+@@ -81,6 +94,9 @@ export class MarriageProposalPopupController {
+         const showAlliance = kinshipScanVisible(displayStage);
+         const proposal = session.marriageProposal;
+         const stat = this._probeStat;
++        const full = proposal !== null && session.spouseSlotsFull === true;
++        const fullText = 'ui.marriage.spouse_full';
++        const fullNotice = full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
+         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
+         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
+         return {
+@@ -91,7 +107,7 @@ export class MarriageProposalPopupController {
+                 mpLine: proposal ? marriageProposalLine(proposal, showAlliance) : '',
+                 mpSuitor: proposal ? marriageSuitorLine(proposal) : '',
+                 mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage)) : '',
+-                mpNotice: this._notice,
++                mpNotice: this._notice || fullNotice,
+                 acceptMpLabel: proposal ? marriageAcceptLabel(proposal) : '應允',
+                 declineMpLabel: '婉拒',
+                 cycleMpStatLabel: `細查維度：${rumorRouteName(stat)}`,
+@@ -107,7 +123,7 @@ export class MarriageProposalPopupController {
+             },
+             enabled: {
+                 btnCloseMp: true,
+-                btnAcceptMp: proposal !== null,
++                btnAcceptMp: proposal !== null && !full,
+                 btnDeclineMp: proposal !== null,
+                 btnCycleMpStat: proposal !== null,
+                 btnProbeMpStat: probeVisible && proposal !== null && !probed && tokens >= STAT_PROBE_COST,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4a66153808..1068309c4d 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7810,13 +7810,21 @@ export class LobbyScene extends Component {
+     private async _mountMarriageProposalPopup(): Promise<void> {
+         const gacha = this._localGachaService;
+         const controller = new MarriageProposalPopupController({
++            translate: (key, fallback) => { const v = services().i18n.t(key); return v && v !== key ? v : fallback; },
+             session: services().session,
+             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
+         });
+         this._marriageProposal = controller;
+         const respond = (accept: boolean): void => { void this._onClickMarriageProposal(accept); };
+         this._marriageProposalHost = await this._mountPreviewScreenHost('MarriageProposalHost', 'marriage-proposal-screen', [
+-            { buttonId: 'btnCloseMp', handler: () => { if (this._marriageProposalHost) this._marriageProposalHost.node.active = false; } },
++            { buttonId: 'btnCloseMp', handler: () => {
++                if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
++                // 沒回就關掉：信箱留一則「有人前來提親」亮紅點，點「去看看」再開
++                if (this._marriageProposal?.hasPending()) {
++                    this._dropMarriageWaitingNotes();
++                    this._fileWaitingNote(['marriage']);
++                }
++            } },
+             { buttonId: 'btnAcceptMp', handler: () => { respond(true); } },
+             { buttonId: 'btnDeclineMp', handler: () => { respond(false); } },
+             { buttonId: 'btnCycleMpStat', handler: () => { controller.cycleProbeStat(); this._refreshMarriageProposalPopup(); } },
+@@ -7825,13 +7833,18 @@ export class LobbyScene extends Component {
+         this._marriageProposalHost.node.on(Node.EventType.SIZE_CHANGED, this._reflowMarriageProposal, this);
+         this._sessionEventUnsubscribers.push(
+             services().event.on(GAME_SESSION_EVENTS.MarriageProposal, () => { this._openMarriageProposalPopupIfPending(); }),
++            services().event.on(GAME_SESSION_EVENTS.MarriageProposalVoided, (payload?: unknown) => {
++                if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
++                const text = services().i18n.t('ui.marriage.voided', String(payload ?? ''));
++                this._showToast(text && text !== 'ui.marriage.voided' ? text : `${String(payload ?? '')}已不在議親之列，這門提親作罷。`);
++            }),
+         );
+     }
+ 
+     private _openMarriageProposalPopupIfPending(): void {
+         if (this._marriageHeld()) return;
+         const host = this._marriageProposalHost;
+-        if (!host || !this._marriageProposal?.hasPending()) {
++        if (!host || !this._marriageProposal?.refreshPending()) {
+             return;
+         }
+         if (this._windows.hold('marriage', () => this._openMarriageProposalPopupIfPending())) return;
+@@ -7868,12 +7881,24 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
++    /** 清掉舊的「有人前來提親」紀要：回覆後不留，稍後再關時重新亮紅點 */
++    private _dropMarriageWaitingNotes(): void {
++        const session = services().session;
++        for (const note of session.seasonDigest) {
++            if (note.id.startsWith('waiting-marriage-')) session.dismissSeasonDigest(note.id);
++        }
++        this._mindPanel?.refresh();
++    }
++
+     private async _onClickMarriageProposal(accept: boolean): Promise<void> {
+         if (!this._marriageProposal) {
+             return;
+         }
+         try {
+-            await this._marriageProposal.respond(accept);
++            if (await this._marriageProposal.respond(accept)) {
++                this._dropMarriageWaitingNotes();
++                void services().session.save().catch(() => undefined);
++            }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 回覆提親失敗', error);
+             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '回覆提親失敗', duration: 2.5 });
+diff --git a/i18n-requests/marriage-keep-1226.json b/i18n-requests/marriage-keep-1226.json
+new file mode 100644
+index 0000000000..654b81a321
+--- /dev/null
++++ b/i18n-requests/marriage-keep-1226.json
+@@ -0,0 +1,19 @@
++{
++  "task": "marriage-keep-1226",
++  "requests": [
++    {
++      "key": "ui.marriage.voided",
++      "zhTW": "{0}已不在議親之列，這門提親作罷。",
++      "screen": "marriage-proposal",
++      "maxWidth": 24,
++      "note": "提親對象過世或已成家時的提示；{0}＝對象名"
++    },
++    {
++      "key": "ui.marriage.spouse_full",
++      "zhTW": "配偶名額已滿，只能婉拒。",
++      "screen": "marriage-proposal",
++      "maxWidth": 18,
++      "note": "應允鈕變灰時的原因"
++    }
++  ]
++}
 diff --git a/tests/MarriageProposal.test.ts b/tests/MarriageProposal.test.ts
-index 94dfae78ee..33dbcb481b 100644
+index 1b5215a06f..d8e52dedb5 100644
 --- a/tests/MarriageProposal.test.ts
 +++ b/tests/MarriageProposal.test.ts
-@@ -117,6 +117,20 @@ export function createMarriageProposalSuite(): TestSuite {
+@@ -112,12 +112,60 @@ export function createMarriageProposalSuite(): TestSuite {
+         assert.equals('false,false,false,true', seasons.join());
+     });
+ 
++    suite.test('舊的提親沒回覆，下個年末不擲新的也不清掉', async () => {
++        const roster = [person('a', '男', 30, 50)];
++        const { session } = build(roster, 2);
++        const old = proposalOf(roster) as MarriageProposal;
++        setProposal(session, old);
++        for (let i = 0; i < 4; i++) await session.advanceSeason();
++        assert.equals(old, session.marriageProposal);
++    });
++
+     suite.test('門第不足時年末也不提親', async () => {
+         const { session } = build([person('a', '男', 30, 50)], 1);
+         for (let i = 0; i < 4; i++) await session.advanceSeason();
          assert.equals(null, session.marriageProposal);
      });
  
-+    suite.test('沒回覆的提親跨年保留、不被蓋掉；回覆後下一個年末才有新的', async () => {
-+        const { session } = build([person('a', '男', 30, 50)], 2);
-+        for (let i = 0; i < 4; i++) await session.advanceSeason();
-+        const first = session.marriageProposal;
-+        assert.isTrue(first !== null);
-+        for (let i = 0; i < 4; i++) await session.advanceSeason();
-+        assert.equals(JSON.stringify(first), JSON.stringify(session.marriageProposal));
-+        await session.respondMarriageProposal(false, () => undefined);
-+        assert.equals(null, session.marriageProposal);
-+        for (let i = 0; i < 4; i++) await session.advanceSeason();
-+        assert.isTrue(session.marriageProposal !== null);
-+        assert.isFalse(session.marriageProposal!.id === first!.id);
++    suite.test('對象過世、離開名冊或已成家：作廢並通知；應允不收人不收錢；正常對象不動', async () => {
++        for (const spoil of ['dead', 'gone', 'married', 'bred'] as const) {
++            const roster = [person('a', '男', 20, 50), person('z', '男', 40, 10)];
++            const { session, store } = build(roster, 2);
++            setProposal(session, proposalOf([roster[0]]));
++            assert.equals(null, session.voidStaleMarriageProposal());
++            const swap = (list: GeneralConfig[]) => { (session as unknown as { _roster: unknown })._roster = new InMemoryRosterStore(list); };
++            if (spoil === 'dead') swap([{ ...roster[0], status: 'dead' } as GeneralConfig, roster[1]]);
++            else if (spoil === 'gone') swap([roster[1]]);
++            else if (spoil === 'married') (session as unknown as { _isMarried: (id: string) => boolean })._isMarried = () => true;
++            else swap([{ ...roster[0], breedingCount: 1 } as GeneralConfig, roster[1]]);
++            let gold = 0;
++            assert.isFalse((await session.respondMarriageProposal(true, (n) => { gold += n; })).ok, spoil);
++            assert.equals(0, gold);
++            assert.equals(null, session.marriageProposal);
++            assert.isFalse(store.getAll().some((g) => g.id === 'suitor-1'));
++        }
++    });
++
++    suite.test('配偶已滿：應允鈕不可按並寫原因，婉拒可按', () => {
++        const proposal = proposalOf([person('a', '男', 20, 50)]);
++        const view = new MarriageProposalPopupController({
++            session: {
++                marriageProposal: proposal, spouseSlotsFull: true, itemCount: () => 0, isStatProbed: () => false,
++                probeStat: async () => false, respondMarriageProposal: async () => ({ ok: false }),
++            },
++            grantGold: () => undefined,
++        }).getView();
++        assert.isFalse(view.enabled.btnAcceptMp);
++        assert.isTrue(view.enabled.btnDeclineMp);
++        assert.equals('配偶名額已滿，只能婉拒。', view.texts.mpNotice);
++    });
++
++    suite.test('沒回就關掉：信箱留一則等回覆；回覆通道接著同一個彈窗', () => {
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.isTrue(lobby.includes("this._fileWaitingNote(['marriage'])"));
++        assert.isTrue(lobby.includes("case 'marriage': this._openMarriageProposalPopupIfPending(); break;"));
 +    });
 +
      suite.test('應允：對象進名冊、收聘禮、提親清掉', async () => {
