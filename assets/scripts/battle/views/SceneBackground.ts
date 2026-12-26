@@ -374,6 +374,8 @@ export class SceneBackground extends Component {
             this.bgTexture = tex;
             this.bgLease = lease;
             this.bgMaterial?.setProperty("mainTexture", tex);
+            // 初次貼圖也要走 syncBoardView：V 軸夾到邊緣，橫拿下緣不再重複鋪樹與山
+            this.syncBoardView();
             // 換背景（replay）時放掉舊貼圖與舊借用
             prevTex?.destroy();
             prevLease?.release();
