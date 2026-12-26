@@ -11,7 +11,7 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
+import { _decorator, BlockInputEvents, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
@@ -284,6 +284,8 @@ export class GeneralListComposite extends CompositePanel {
         this._headerBaseLabels = {};
         this._portrait = peekOrientation() === 'portrait';
         setMaterialScope(this.node, ROSTER_MATERIAL);
+        // 點到空隙不可按到後面的大廳
+        if (BlockInputEvents && !this.node.getComponent(BlockInputEvents)) this.node.addComponent(BlockInputEvents);
         // 沒登記的話，大廳會按住設計方向，名冊開著轉橫就不會換版
         markWidePage(this.node);
         await this.mount('general-list-screen');
