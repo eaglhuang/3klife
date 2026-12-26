@@ -59,6 +59,16 @@ export function ensurePortraitAvatarSprite(screenRoot: Node): Sprite | null {
     return holder.getChildByName('Clip')?.getChildByName('Face')?.getComponent(Sprite) ?? null;
 }
 
+/** 橫拿頂列只有 84 高：頭像縮成 72，靠頂列左緣（名字欄從 92 起） */
+export function fitLandscapeAvatar(screenRoot: Node): void {
+    const holder = findUcufNode(screenRoot, 'lobby-hall-screen.topbar')?.getChildByName(AVATAR_NODE);
+    if (!holder) return;
+    const scale = 72 / PORTRAIT_AVATAR_SIZE;
+    holder.setScale(scale, scale, 1);
+    const widget = holder.getComponent(Widget);
+    if (widget) { widget.left = 0; widget.top = 6; }
+}
+
 export function setPortraitAvatarFrame(sprite: Sprite, frame: SpriteFrame): void {
     sprite.spriteFrame = frame;
     // 頭像貼圖常是半身，等比放大到把圓填滿、不變形
@@ -91,9 +101,6 @@ const zhOr = (t: (k: string) => string, key: string, zh: string): string => {
 
 /** 左側直排兩顆小圖示鈕（許願、勢力圖）；放在頂列下方、資源列之下 */
 export function mountPortraitHudIcons(screenRoot: Node, deps: PortraitHudIconDeps): Node | null {
-    // 設計稿的天下地圖縮圖直式不放，用「圖」鈕開
-    const sandbox = peekOrientation() === 'portrait' ? findUcufNode(screenRoot, 'lobby-hall-screen.sandbox-group') : null;
-    if (sandbox) sandbox.active = false;
     const existing = screenRoot.getChildByName(ICON_COLUMN);
     if (existing) { existing.destroy(); }
     const col = newUiNode(ICON_COLUMN, screenRoot);

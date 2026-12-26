@@ -96,6 +96,12 @@ export function multiplyTint(a: string | null, b: string | null): string | null 
     return '#' + [0, 1, 2].map((i) => ((part(a, i) * part(b, i) / 255 + 0.5) | 0).toString(16).padStart(2, '0')).join('');
 }
 
+/** 遊戲季節（1 春～4 冬，同 GameClock.currentSeason）→ 分區地圖的季節名 */
+export function districtSeasonOfIndex(seasonIndex: number): DistrictSeason {
+    const seasons: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
+    return seasons[(((Math.floor(seasonIndex) - 1) % 4) + 4) % 4];
+}
+
 /** 照畫的先後排好：地面 → 影子 → 積木（遠的先畫；同一條底線依層次） */
 export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog, season: DistrictSeason): DistrictDraw[] {
     const pieceOf = (id: string): DistrictPiece => {
