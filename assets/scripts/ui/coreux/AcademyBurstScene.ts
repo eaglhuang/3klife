@@ -7,7 +7,7 @@
  * 結束、跳過、離頁都走 cleanup：停 tween、鏡頭復位、銷毀節點、歸還圖。
  */
 import {
-    BlockInputEvents, Color, Graphics, Label, LabelOutline, Layers, Mask, Node, Sprite, SpriteFrame, sys,
+    Color, Graphics, Label, LabelOutline, Layers, Mask, Node, Sprite, SpriteFrame, sys,
     tween, Tween, UIOpacity, UITransform,
 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
@@ -29,6 +29,14 @@ export interface BurstEnd {
     /** 玩家按了跳過（整段上課演出一起略過） */
     skipped: boolean;
     speed: number;
+}
+
+/** 擋點擊根節點與膠囊鈕由上課場景提供（同一套繪製與接點擊程式，不另寫一份） */
+export interface BurstUi {
+    /** 全螢幕、擋住底下點擊的根節點 */
+    blockingRoot(parent: Node, name: string, w: number, h: number): Node;
+    /** 平面膠囊鈕 120×56，回傳鈕上的字 */
+    pillButton(parent: Node, name: string, x: number, y: number, scale: number, paint: typeof BUTTON.white, onTap: () => void): Label;
 }
 
 export interface BurstPlan {
@@ -270,7 +278,7 @@ function setText(t: TextPair, value: string): void {
     t.back.string = value;
 }
 
-export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: BurstPlan, onEnd: (end: BurstEnd) => void): LessonSceneHandle {
+export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: BurstPlan, ui: BurstUi, onEnd: (end: BurstEnd) => void): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : 720;
     const H = parentUi && parentUi.height > 0 ? parentUi.height : 1280;
@@ -300,8 +308,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
         parent.setScale(baseScaleX * zoom, baseScaleY * zoom, 1);
     };
 
-    const root = mk(parent, 'AcademyBurstScene', W, H);
-    root.addComponent(BlockInputEvents);
+    const root = ui.blockingRoot(parent, 'AcademyBurstScene', W, H);
     const loadFrame = (paths: readonly string[]): Promise<SpriteFrame | null> => loadFirstAvailableArtCandidate<SpriteFrame>(
         paths, (path) => services().resource.loadSpriteFrame(path, { tags: [tag] }).catch(() => null),
     ).then((f) => {
@@ -394,25 +401,8 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
 
     // ── 按鈕：左下加速、右下跳過 ──
     const u = stage.wide ? Math.max(1, H / 375) : Math.max(1, Math.min(W / 390, H / 720));
-    const makeBtn = (name: string, x: number, paint: typeof BUTTON.white, onTap: () => void): Label => {
-        const n = mk(root, name, 120, 56, x, -H / 2 + inset.bottom + 40 * u);
-        n.setScale(u, u, 1);
-        const g = n.addComponent(Graphics);
-        g.fillColor = hex(paint.fill);
-        g.roundRect(-60, -28, 120, 56, 28);
-        g.fill();
-        const ln = mk(n, 'Text', 108, 34);
-        const l = ln.addComponent(Label);
-        l.fontSize = 22;
-        l.lineHeight = 26;
-        l.isBold = true;
-        l.color = hex(paint.text);
-        l.overflow = Label.Overflow.SHRINK;
-        l.horizontalAlign = Label.HorizontalAlign.CENTER;
-        l.verticalAlign = Label.VerticalAlign.CENTER;
-        n.on(Node.EventType.TOUCH_END, (e?: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e?.stopPropagation?.(); if (alive) onTap(); });
-        return l;
-    };
+    const makeBtn = (name: string, x: number, paint: typeof BUTTON.white, onTap: () => void): Label =>
+        ui.pillButton(root, name, x, -H / 2 + inset.bottom + 40 * u, u, paint, () => { if (alive) onTap(); });
     const speedText = (): string => input.tr('ui.academy.mobile.lesson.speedNow', '{0} ×{1}', input.tr('ui.academy.mobile.speed', '加速'), clock.speed);
     const speedLabel = makeBtn('SpeedBtn', -W / 2 + inset.left + 72 * u, BUTTON.white, () => {
         clock.setSpeed(clock.speed === 1 ? 2 : 1);
