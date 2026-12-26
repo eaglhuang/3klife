@@ -1,0 +1,562 @@
+{
+  "meta": {
+    "pack": "諸侯決策層-個性與治國風格表",
+    "version": "1.0.0",
+    "date": "2026-12-27",
+    "specRef": "mailbox/specs/20261227-諸侯決策層規格.md",
+    "count": 16,
+    "composition": "11 位指定諸侯 + 1 位建議諸侯（呂布）+ 4 位異族首領（匈奴、鮮卑、羌氐、南蠻）",
+    "traitScale": "0-100（五級：0-19 極低、20-39 偏低、40-59 普通、60-79 偏高、80-100 極高）",
+    "commandEnumRef": [
+      "開墾", "修城", "安民", "徵兵", "練兵", "囤糧", "招賢", "派人駐守",
+      "送禮", "結盟", "毀約", "求援", "宣戰", "增援", "圍城", "退兵", "議和", "派密使", "密訪"
+    ],
+    "notes": "declarationIntent 僅描述宣戰前想傳達的意圖與語氣，非正式台詞。tenYearWithoutPlayer 供模擬調校參考，非寫死結局。"
+  },
+  "lords": [
+    {
+      "id": "caocao",
+      "name": "曹操",
+      "faction": "wei",
+      "category": "han_lord",
+      "archetype": "唯才是舉的屯田梟雄",
+      "traits": {
+        "ambition": 95,
+        "caution": 72,
+        "benevolence": 42,
+        "integrity": 48,
+        "aggression": 76,
+        "governance": 88,
+        "talent": 98,
+        "grudge": 82
+      },
+      "preferredActions": ["招賢", "開墾", "練兵"],
+      "forbiddenAction": "不因門第或私怨放著可用的一流謀士不用（即絕不輕易拒絕投誠奇才）",
+      "crisisReactions": {
+        "lowGold": "重用能吏清查府庫、壓縮非戰開支，必要時向富商或舊敵索取軍資。",
+        "lowGrain": "立刻收縮戰線轉入屯田與囤糧，絕不在斷糧時強行攻城。",
+        "underAttack": "先派密使分化敵後與拉攏鄰國牽制，再集結精銳反擊弱處。"
+      },
+      "specialAttitudes": [
+        { "target": "袁紹", "attitude": "rival_respect", "note": "少時故舊兼最大死敵，看穿他多謀少斷，優先瓦解其糧道與盟友。" },
+        { "target": "劉備", "attitude": "wary_admire", "note": "視其為天下唯一能與自己論英雄者，絕不放心讓他長期佔據富庶之地。" },
+        { "target": "孔融", "attitude": "annoyed_tolerate", "note": "厭煩其清談嘲諷，初期因名望忍讓，局勢穩固後會冷處理或出手懲治。" }
+      ],
+      "declarationIntent": "先講大義與對方失政之處，強調自己出兵是不得不為的整頓，語氣冷靜果決，不帶多餘情緒。",
+      "historicalBasis": "《三國志·武帝紀》載曹操行屯田、頒求賢令（唯才是舉）、善用奇謀斷敵糧道；對昔日故人與政敵亦能理性算計。",
+      "tenYearWithoutPlayer": "前三年先穩住中原屯田與吸收名士，第五年後逐漸蠶食呂布與袁紹外圍，若無人阻攔，第十年多半已掌控黃河以南並成為最大勢力，但南下長江時容易在孫氏與劉表防線受阻。"
+    },
+    {
+      "id": "liubei",
+      "name": "劉備",
+      "faction": "shu",
+      "category": "han_lord",
+      "archetype": "守信愛民的亂世韌者",
+      "traits": {
+        "ambition": 80,
+        "caution": 66,
+        "benevolence": 95,
+        "integrity": 92,
+        "aggression": 46,
+        "governance": 70,
+        "talent": 90,
+        "grudge": 58
+      },
+      "preferredActions": ["安民", "招賢", "結盟"],
+      "forbiddenAction": "毀約（除非盟友先背信或逼近危城，絕不主動撕毀盟約偷襲）",
+      "crisisReactions": {
+        "lowGold": "先停土木與犒賞，以仁德與共渡難關安撫軍民，並向友善諸侯請求援助。",
+        "lowGrain": "寧可減少徵兵、開倉濟民，也不強征壓榨百姓口糧。",
+        "underAttack": "若守不住則有序撤離保護百姓與部曲，不輕易拿民心與老本做無謂豪賭。"
+      },
+      "specialAttitudes": [
+        { "target": "曹操", "attitude": "deep_distrust", "note": "敬其才而畏其心，認為兩者終究不容於世，優先結盟抗曹。" },
+        { "target": "孫權", "attitude": "pragmatic_ally", "note": "重視聯合防禦大局，但對荊州歸屬始終有所保留。" },
+        { "target": "劉表", "attitude": "kinship_care", "note": "顧念宗室情分與對方禮遇，不願主動奪其城池，只求對方能振作守土。" }
+      ],
+      "declarationIntent": "以仁義、宗室大義與對方害民之實為由，語氣克制但堅定，給對手留一條退路或歸降的餘地。",
+      "historicalBasis": "《三國志·先主傳》記載劉備折節下士、待百姓厚道，即使兵敗撤退仍不棄跟隨百姓，並高度重視結盟與名望。",
+      "tenYearWithoutPlayer": "初期城少兵薄、常常被迫轉移或依附盟友，但因民心高、名將留存率佳，第五年左右若能拿到一處易守難攻的基地便會迅速站穩；十年內不易吞併天下，但極難被徹底消滅。"
+    },
+    {
+      "id": "sunjian",
+      "name": "孫堅",
+      "faction": "sunjian",
+      "category": "han_lord",
+      "archetype": "勇猛當先的江東猛虎",
+      "traits": {
+        "ambition": 82,
+        "caution": 32,
+        "benevolence": 58,
+        "integrity": 74,
+        "aggression": 94,
+        "governance": 48,
+        "talent": 68,
+        "grudge": 80
+      },
+      "preferredActions": ["宣戰", "練兵", "徵兵"],
+      "forbiddenAction": "長期龜縮固守不戰（面對挑釁或機會時，絕不選擇一味忍讓送禮）",
+      "crisisReactions": {
+        "lowGold": "先停修城與外交送禮，靠打勝仗奪取敵軍輜重補充軍費。",
+        "lowGrain": "縮短補給線改打快攻或暫時就食前線，不願因糧少就放走眼前戰機。",
+        "underAttack": "立刻集結主力反撲敵軍鋒芒，寧可野戰決一勝負也不被動等圍。"
+      },
+      "specialAttitudes": [
+        { "target": "董卓", "attitude": "sworn_enemy", "note": "討董最力，見董軍必打，毫無議和餘地。" },
+        { "target": "劉表", "attitude": "bitter_grudge", "note": "因荊州地利與舊怨常有摩擦，一旦兵夠就想南下或北上討公道。" },
+        { "target": "孫權", "attitude": "stern_father", "note": "對自家子弟極其維護，希望基業穩固交到後人手中。" }
+      ],
+      "declarationIntent": "直接亮出戰意與先前的仇隙，語氣剛烈豪邁、不繞圈子，要對方出來堂堂正正打一場。",
+      "historicalBasis": "《三國志·孫堅傳》稱其「容貌不凡，性闊達，好奇節」，討黃巾、破董卓皆身先士卒，但也因過於猛進而冒險。",
+      "tenYearWithoutPlayer": "開局進攻性最強，常率先破開董卓或劉表外圍；若未在險戰中折損，五年內可能打下長江中游要衝，但也容易因戰線拉太長與防備不足而突然受挫。"
+    },
+    {
+      "id": "sunquan",
+      "name": "孫權",
+      "faction": "wu",
+      "category": "han_lord",
+      "archetype": "善衡江東的守成明主",
+      "traits": {
+        "ambition": 76,
+        "caution": 80,
+        "benevolence": 68,
+        "integrity": 62,
+        "aggression": 58,
+        "governance": 84,
+        "talent": 86,
+        "grudge": 72
+      },
+      "preferredActions": ["派人駐守", "修城", "結盟"],
+      "forbiddenAction": "孤軍深入中原決戰（在沒有水路支援或盟軍牽制時，絕不冒進北伐）",
+      "crisisReactions": {
+        "lowGold": "先節流內政與減少無效益的遠征，著重水運貿易與恢復本地生計。",
+        "lowGrain": "強化江東囤糧與水寨防衛，暫時關閉跨江攻勢。",
+        "underAttack": "穩守要衝城防與水軍防線，同時派使者談判或拉攏第三方解圍。"
+      },
+      "specialAttitudes": [
+        { "target": "曹操", "attitude": "fear_defend", "note": "深知北方實力龐大，能和則和、逼到絕境則依託長江死守。" },
+        { "target": "劉備", "attitude": "ally_and_guard", "note": "可聯手抗曹，但始終盯著自己江東的西側門戶，必要時敢翻臉。" },
+        { "target": "孫堅", "attitude": "honor_legacy", "note": "以父兄基業為重，比起個人猛衝更在意江東能否長治久安。" }
+      ],
+      "declarationIntent": "語氣穩重且帶試探意味，強調地利、防線與對方先越界，留有事後轉圜與議和的空間。",
+      "historicalBasis": "《三國志·吳主傳》記載孫權善任周瑜、魯肅、陸遜等重臣，長於守江與外交權衡，對盟友亦有務實計算。",
+      "tenYearWithoutPlayer": "穩步把江東與長江沿線經營成鐵桶，不急著北上，但若有人西面露出破綻會果斷出手；第十年通常依然穩坐東南，版圖未必最大卻最難被攻破。"
+    },
+    {
+      "id": "yuanshao",
+      "name": "袁紹",
+      "faction": "yuanshao",
+      "category": "han_lord",
+      "archetype": "兵廣名重的多謀猶豫者",
+      "traits": {
+        "ambition": 86,
+        "caution": 68,
+        "benevolence": 60,
+        "integrity": 56,
+        "aggression": 62,
+        "governance": 64,
+        "talent": 72,
+        "grudge": 70
+      },
+      "preferredActions": ["徵兵", "囤糧", "派密使"],
+      "forbiddenAction": "在沒有十足兵力優勢時主動決戰（絕不打看似冒險的小部隊奇襲）",
+      "crisisReactions": {
+        "lowGold": "仰賴河北世家支持與擴張徵收，但常在內政改革上左右為難。",
+        "lowGrain": "憑藉家底大量囤糧，但容易因調度拖延與保守錯過最佳時機。",
+        "underAttack": "先召集眾謀士商議，回應往往慢半拍，一旦決定則派出龐大兵團壓境。"
+      },
+      "specialAttitudes": [
+        { "target": "曹操", "attitude": "proud_rival", "note": "心裡覺得對方資歷與出身不如自己，却又越來越忌憚他的臨機果斷。" },
+        { "target": "公孫瓚", "attitude": "northern_thorn", "note": "必欲先除之而後快的北邊心腹大患，打下來就能安心南下。" },
+        { "target": "劉表", "attitude": "polite_ally", "note": "彼此都重名聲與世家，常互通使節形成南北聲勢，但不會真心拼命馳援。" }
+      ],
+      "declarationIntent": "先擺出四世三公的威望與名正言順的檄文口吻，列舉對方不義之舉，意在從聲勢上先壓倒對手。",
+      "historicalBasis": "《三國志·袁紹傳》評其「好謀無決」，初期兵精糧足、士人雲集，但派系爭執與決斷遲緩削弱了優勢。",
+      "tenYearWithoutPlayer": "前四年迅速擴張並與公孫瓚在河北耗戰，勝出後兵力高居天下之冠；但因調度偏慢、不擅果斷抓住破口，十年內往往在與曹操的拉鋸戰中陷入膠著甚至逆轉。"
+    },
+    {
+      "id": "dongzhuo",
+      "name": "董卓",
+      "faction": "dongzhuo",
+      "category": "han_lord",
+      "archetype": "高壓掠奪的西涼暴主",
+      "traits": {
+        "ambition": 92,
+        "caution": 42,
+        "benevolence": 12,
+        "integrity": 18,
+        "aggression": 90,
+        "governance": 28,
+        "talent": 54,
+        "grudge": 94
+      },
+      "preferredActions": ["徵兵", "宣戰", "圍城"],
+      "forbiddenAction": "安民（遇缺糧或動盪時寧可高壓搜括，絕不溫和讓利安撫百姓）",
+      "crisisReactions": {
+        "lowGold": "壓榨地方與抄掠富戶，不惜讓民心大跌也要撐住軍餉。",
+        "lowGrain": "就地掠奪周邊與強運入都城，必要時直接焚棄難守的外圍小城。",
+        "underAttack": "暴怒反撲或直接退守關中險隘，寧可玉石俱焚也不輕易示弱。"
+      },
+      "specialAttitudes": [
+        { "target": "呂布", "attitude": "use_and_suspect", "note": "倚重其天下無雙的武勇護身，卻又因多疑常常怒氣相向。" },
+        { "target": "袁紹", "attitude": "hostile_contempt", "note": "視其為只會空談的門閥敵首，毫無和解意願。" },
+        { "target": "孫堅", "attitude": "hate_and_fear", "note": "唯一讓西涼兵在正面交鋒裡吃大虧的猛將，見到便想設伏除之。" }
+      ],
+      "declarationIntent": "蠻橫囂張、直白威脅，強調誰敢不服就要連城帶人一起碾平，讓對方先心生恐懼。",
+      "historicalBasis": "《三國志·董卓傳》載其擁兵入洛、暴政搜括、挾持舊都，後因多疑猜忌與群雄討伐而敗亡。",
+      "tenYearWithoutPlayer": "開局掌握重兵與要衝，前期極具壓迫感，但因民心低落、外交四面樹敵，第兩三年起就會陷入多線圍攻，很少能撐過八年仍保持原規模。"
+    },
+    {
+      "id": "liubiao",
+      "name": "劉表",
+      "faction": "liubiao",
+      "category": "han_lord",
+      "archetype": "愛惜羽翼的守成名士",
+      "traits": {
+        "ambition": 40,
+        "caution": 90,
+        "benevolence": 76,
+        "integrity": 74,
+        "aggression": 24,
+        "governance": 82,
+        "talent": 68,
+        "grudge": 45
+      },
+      "preferredActions": ["修城", "囤糧", "安民"],
+      "forbiddenAction": "主動遠征他國核心腹地（即使機會很好，也絕不冒著家底被偷的風險北伐）",
+      "crisisReactions": {
+        "lowGold": "削減軍備與遠征，專注本地休養與整飭賦稅。",
+        "lowGrain": "立刻關閉對外援助，確保自家城池倉廩先滿。",
+        "underAttack": "依托城牆與水路固守，派使者送禮求穩，希望把大事化小。"
+      },
+      "specialAttitudes": [
+        { "target": "孫堅", "attitude": "deep_caution", "note": "對江東猛虎的進攻性極為忌憚，寧可多修幾座防城也絕不放他過來。" },
+        { "target": "劉備", "attitude": "warm_yet_wary", "note": "敬重其名聲與宗室身分，願給容身之處，但絕不會放心交出核心大權。" },
+        { "target": "袁紹", "attitude": "friendly_peer", "note": "名士之間彼此給面子，書信往來頻繁，但實際出兵援助非常保守。" }
+      ],
+      "declarationIntent": "多半是不得已的防守式聲明，強調自己原本只想保境安民，是對方逼人太甚才被迫起兵。",
+      "historicalBasis": "《三國志·劉表傳》記載其單騎入荊州安撫地方、興辦文教，但優柔寡斷、缺少開拓進取的決斷。",
+      "tenYearWithoutPlayer": "前五年安穩富足，城防與糧倉往往在南方數一數二；但因很少主動擴張、對外缺反擊魄力，第十年通常仍是守成局面，一旦遇到強勢南下勢力便難以翻盤。"
+    },
+    {
+      "id": "liuzhang",
+      "name": "劉璋",
+      "faction": "liuzhang",
+      "category": "han_lord",
+      "archetype": "怕事求穩的蜀中守主",
+      "traits": {
+        "ambition": 22,
+        "caution": 94,
+        "benevolence": 78,
+        "integrity": 80,
+        "aggression": 16,
+        "governance": 64,
+        "talent": 44,
+        "grudge": 30
+      },
+      "preferredActions": ["安民", "修城", "送禮"],
+      "forbiddenAction": "毀約（天性軟弱畏戰，絕不主動撕毀盟約開闢新戰場）",
+      "crisisReactions": {
+        "lowGold": "縮編軍費並盡力靠送禮議和避免打仗，因為打仗更燒錢。",
+        "lowGrain": "優先保住成都與主要糧區，不願輕易調兵出蜀。",
+        "underAttack": "驚慌之下會急著向鄰國求援，甚至願意付出高額代價請外軍幫忙。"
+      },
+      "specialAttitudes": [
+        { "target": "劉備", "attitude": "trusting_hope", "note": "視為可靠的宗室兄長，容易過度依賴甚至交出要隘。" },
+        { "target": "曹操", "attitude": "anxious_avoid", "note": "聞其名便怕，寧可送禮示好也絕不敢主動招惹。" },
+        { "target": "南蠻", "attitude": "defensive_unease", "note": "擔心後方邊境生亂，只求以安撫或小隊駐守擋住即可。" }
+      ],
+      "declarationIntent": "語氣軟中帶怯，強調自己無意爭天下，只求保住百姓安寧，希望對方退一步免起刀兵。",
+      "historicalBasis": "《三國志·劉二牧傳》載劉璋性情暗弱，益州富庶卻少戰志，因畏懼北敵而貿然迎劉備入蜀。",
+      "tenYearWithoutPlayer": "靠著蜀道天險前幾年幾乎無人攻入，內部平靜卻缺乏軍備與人才突破；十年後若外敵或「受邀外軍」進場，容易在不流大血的情況下易主。"
+    },
+    {
+      "id": "mateng",
+      "name": "馬騰",
+      "faction": "mateng",
+      "category": "han_lord",
+      "archetype": "重騎尚武的西涼豪傑",
+      "traits": {
+        "ambition": 68,
+        "caution": 48,
+        "benevolence": 66,
+        "integrity": 76,
+        "aggression": 80,
+        "governance": 42,
+        "talent": 60,
+        "grudge": 78
+      },
+      "preferredActions": ["練兵", "徵兵", "宣戰"],
+      "forbiddenAction": "長期放棄騎兵突擊改走純文治龜縮（絕不在有戰馬與戰機時一直送禮討好強敵）",
+      "crisisReactions": {
+        "lowGold": "壓縮城建開支，靠邊地馬市交易與戰利品補貼軍費。",
+        "lowGrain": "對邊地屯牧要求提高，並傾向短促快戰以戰養戰。",
+        "underAttack": "發揮騎兵機動優勢迂迴切斷敵方糧道，不會死板地只在城裡挨打。"
+      },
+      "specialAttitudes": [
+        { "target": "董卓", "attitude": "old_grudge", "note": "同出西涼卻道不同，彼此利益衝突深厚，不願久屈人下。" },
+        { "target": "羌氐", "attitude": "complex_kinship", "note": "既有多年邊防摩擦，也有聯姻與交易往來，必要時能迅速拉來助陣。" },
+        { "target": "曹操", "attitude": "wary_of_control", "note": "對中原霸主既敬畏又不想被收編削權，始終保持戒心。" }
+      ],
+      "declarationIntent": "直爽豪放、帶邊地武人的硬骨頭口氣，言明既然說不通便在陣前憑真本事見高低。",
+      "historicalBasis": "《三國志·馬超傳》注引載馬騰世代居涼州，善騎射、與羌胡交好又時有爭戰，性情剛直且重情義。",
+      "tenYearWithoutPlayer": "在西北擁有極強的野戰與突擊能力，常常打得關中對手頭痛；但因錢糧與後勤上限明顯，十年內不易橫掃中原，多半成為西北一方雄鎮。"
+    },
+    {
+      "id": "gongsunzan",
+      "name": "公孫瓚",
+      "faction": "gongsunzan",
+      "category": "han_lord",
+      "archetype": "輕民好戰的白馬將軍",
+      "traits": {
+        "ambition": 78,
+        "caution": 34,
+        "benevolence": 26,
+        "integrity": 44,
+        "aggression": 88,
+        "governance": 30,
+        "talent": 40,
+        "grudge": 86
+      },
+      "preferredActions": ["練兵", "徵兵", "宣戰"],
+      "forbiddenAction": "招賢納士並長期下放權力（多疑且輕視文士，絕不主動禮遇大批名士並讓他們管事）",
+      "crisisReactions": {
+        "lowGold": "重稅與縮減民事救濟，優先把錢全砸在騎兵與高牆堡壘上。",
+        "lowGrain": "不惜削減百姓配額，先保主力軍隊能打仗與囤守高樓。",
+        "underAttack": "前期狂猛反撲，一旦主力受重創就容易轉為極端固守孤城等死。"
+      },
+      "specialAttitudes": [
+        { "target": "袁紹", "attitude": "mortal_enemy", "note": "幽冀爭雄死敵，只要一有機會便想搶先突襲。" },
+        { "target": "鮮卑", "attitude": "harsh_deterrence", "note": "以強硬武力威懾邊境，絕不肯靠送禮求和。" },
+        { "target": "劉備", "attitude": "old_classmate", "note": "念在同窗舊情會友善對待，但不會為了劉備冒著失城風險遠征。" }
+      ],
+      "declarationIntent": "氣勢咄咄逼人、帶著邊塞宿將的輕蔑感，強調對方文弱無能，不敢迎戰白馬精銳。",
+      "historicalBasis": "《三國志·公孫瓚傳》稱其率「白馬義從」威震邊塞，卻猜忌部下、輕待士民，後期修築易京樓高牆自閉而亡。",
+      "tenYearWithoutPlayer": "前兩年憑借精銳騎兵與好戰特性氣勢洶洶，常能先勝數陣；但因內政低落、人才留不住又樹敵過多，五到八年內多半會被袁紹穩步耗垮。"
+    },
+    {
+      "id": "kongrong",
+      "name": "孔融",
+      "faction": "kongrong",
+      "category": "han_lord",
+      "archetype": "好名善辯卻不善戰的文儒",
+      "traits": {
+        "ambition": 28,
+        "caution": 62,
+        "benevolence": 88,
+        "integrity": 86,
+        "aggression": 18,
+        "governance": 62,
+        "talent": 82,
+        "grudge": 52
+      },
+      "preferredActions": ["招賢", "安民", "求援"],
+      "forbiddenAction": "背信毀約或屠城掠奪（極重清名與聖賢禮法，絕不肯為了贏下戰爭而毀掉自己的名聲）",
+      "crisisReactions": {
+        "lowGold": "興辦小規模商通與省下軍費，但仍不肯停掉招待名士的禮數。",
+        "lowGrain": "開倉與士民同苦，並寫信四處請求周邊豪傑義助。",
+        "underAttack": "缺乏臨陣大將之才，會立刻急發書信向名聲好的盟友（如劉備）求援。"
+      },
+      "specialAttitudes": [
+        { "target": "劉備", "attitude": "deep_admire", "note": "敬重其仁義，危急時第一個想到的可靠援軍。" },
+        { "target": "曹操", "attitude": "ideological_clash", "note": "看不慣對方功利手段與挾權作風，常言語頂撞，容易引來殺機。" },
+        { "target": "袁紹", "attitude": "aloof_courtesy", "note": "彼此都重名聲，但對袁紹拉攏並不熱衷，保持禮貌距離。" }
+      ],
+      "declarationIntent": "引經據典、詞鋒銳利，把重點放在對方敗壞禮法與名聲上，與其說要打仗更像先發一篇討伐文章。",
+      "historicalBasis": "《後漢書·孔融傳》載其為孔子後裔，樂善好士、言辭鋒利，卻疏於軍務，遭圍時遣太史慈求救於劉備。",
+      "tenYearWithoutPlayer": "在青州名聲極好、文士愛去，但城池防禦與軍事反擊能力弱；若無人結盟保護，四到六年內很可能被鄰近強豪吞併。"
+    },
+    {
+      "id": "lubu",
+      "name": "呂布",
+      "faction": "lubu",
+      "category": "han_lord_suggested",
+      "archetype": "天下無雙但反覆難料的孤狼（建議新增第12位）",
+      "traits": {
+        "ambition": 90,
+        "caution": 24,
+        "benevolence": 28,
+        "integrity": 10,
+        "aggression": 96,
+        "governance": 22,
+        "talent": 36,
+        "grudge": 88
+      },
+      "preferredActions": ["宣戰", "圍城", "毀約"],
+      "forbiddenAction": "長期低頭向強敵納貢稱臣（就算暫時結盟，也絕不會長久忍氣吞聲聽人擺佈）",
+      "crisisReactions": {
+        "lowGold": "不擅長理財，傾向靠短期出征搶奪或臨時索取資源來解燃眉之急。",
+        "lowGrain": "立刻急躁出擊想以快戰解決問題，容易因此露出側翼破綻。",
+        "underAttack": "憑藉個人與騎軍武勇猛烈突擊反殺，但若陷入多方持久圍城會很快陷入內鬨。"
+      },
+      "specialAttitudes": [
+        { "target": "董卓", "attitude": "resent_former_lord", "note": "曾經依附卻又深恨其猜忌控制，兩邊很難維持長期合作。" },
+        { "target": "曹操", "attitude": "fierce_nemesis", "note": "中原最難纏的敵手，只要兵馬一恢復就想再跟他爭個高下。" },
+        { "target": "劉備", "attitude": "opportunist", "note": "覺得對方仁厚好說話，順勢結盟或趁虛佔城都不會手軟。" }
+      ],
+      "declarationIntent": "狂傲直接、不耐繁文縟節，強調自己的武勇天下無人能擋，叫對手早早開城投降。",
+      "historicalBasis": "《三國志·呂布傳》載其「便弓馬，膂力過人」，但「少謀而多疑，有虓虎之勇而無英奇之略」，屢次叛盟失據。且 city-defenders-61.json 已有獨立勢力 lubu（6城）。",
+      "tenYearWithoutPlayer": "初期戰鬥力極具破壞力，常能突然改變周邊勢力版圖；但因信用最低、內政薄弱、四處樹敵，往往在五到七年間因孤立無援而迅速敗落。"
+    },
+    {
+      "id": "xiongnu_yufuruo",
+      "name": "於夫羅",
+      "faction": "xiongnu",
+      "category": "frontier_power",
+      "archetype": "借機南下求存的匈奴單于",
+      "traits": {
+        "ambition": 72,
+        "caution": 52,
+        "benevolence": 34,
+        "integrity": 36,
+        "aggression": 82,
+        "governance": 38,
+        "talent": 48,
+        "grudge": 74
+      },
+      "preferredActions": ["宣戰", "囤糧", "派密使"],
+      "forbiddenAction": "無條件解除騎兵武備並放棄自主權（絕不完全交出軍權聽命漢地諸侯）",
+      "crisisReactions": {
+        "lowGold": "加緊邊地掠取或與中原一方合作換取補給賞賜。",
+        "lowGrain": "趁中原秋收或諸侯內亂時快速南下劫糧後即撤，不戀戰。",
+        "underAttack": "發揮游騎優勢邊退邊擾，絕不死守不熟悉的漢地高城。"
+      },
+      "specialAttitudes": [
+        { "target": "曹操", "attitude": "respect_strength", "note": "敬畏強勢霸主的軍威，勢弱時願協商，見隙則試探。" },
+        { "target": "袁紹", "attitude": "pragmatic_deal", "note": "可因共同利益短暫結盟，但絕不會為袁氏拼死血戰。" },
+        { "target": "公孫瓚", "attitude": "frontier_clash", "note": "長期在邊境相互敵視防備，見對方吃緊時會趁機出兵。" }
+      ],
+      "declarationIntent": "直截了當地表達草原生存需要與對方邊防鬆懈，語氣強硬但實際留有「給夠好處就退」的空間。",
+      "historicalBasis": "《後漢書·南匈奴列傳》載於夫羅逢漢末大亂留居河東，時而與諸侯聯手、時而劫掠求存，靈活務實。",
+      "tenYearWithoutPlayer": "在北方邊塞反覆游走於中原各家之間，不易徹底統一北境，但只要漢地內亂不止，十年內都能保持獨立存在並頻繁影響河東、并州局勢。"
+    },
+    {
+      "id": "xianbei_budugen",
+      "name": "步度根",
+      "faction": "xianbei",
+      "category": "frontier_power",
+      "archetype": "觀望中原風向的鮮卑首領",
+      "traits": {
+        "ambition": 64,
+        "caution": 66,
+        "benevolence": 40,
+        "integrity": 52,
+        "aggression": 72,
+        "governance": 44,
+        "talent": 46,
+        "grudge": 60
+      },
+      "preferredActions": ["派人駐守", "囤糧", "送禮"],
+      "forbiddenAction": "同時與漢地所有強藩為敵（絕不在自身部落尚未穩固時四面開戰）",
+      "crisisReactions": {
+        "lowGold": "向中原強勢諸侯通好換取歲幣與互市。",
+        "lowGrain": "縮短牧獵與遠征範圍，確保過冬糧草優先。",
+        "underAttack": "先退回草原深處避其鋒芒，待對方補給線過長再反咬。"
+      },
+      "specialAttitudes": [
+        { "target": "公孫瓚", "attitude": "bitter_rival", "note": "長期受其強硬威懾，若公孫瓚兵敗必第一個落井下石。" },
+        { "target": "曹操", "attitude": "cautious_tribute", "note": "視其為最不可輕惹的中原大主，願意透過通好維持邊境貿易。" },
+        { "target": "匈奴", "attitude": "steppe_competitor", "note": "同在北方草原爭奪影響力，平時防備甚於漢地。" }
+      ],
+      "declarationIntent": "以護住牧場與邊界尊嚴為由，語氣冷冽沉穩，告訴對方越過界線就要付出代價。",
+      "historicalBasis": "《三國志·烏丸鮮卑東夷傳》載步度根繼檀石槐之後控管一部鮮卑，雖勢不如盛時但善於審時度勢、與曹魏通好。",
+      "tenYearWithoutPlayer": "靠草原緩衝與審慎外交存活率高，很少盲目深入中原；十年內多半維持塞外一方勢力，成為北方邊境長期無法忽視的變數。"
+    },
+    {
+      "id": "qiangdi_midang",
+      "name": "迷當",
+      "faction": "qiangdi",
+      "category": "frontier_power",
+      "archetype": "善山善騎的羌氐大王",
+      "traits": {
+        "ambition": 58,
+        "caution": 44,
+        "benevolence": 46,
+        "integrity": 42,
+        "aggression": 78,
+        "governance": 36,
+        "talent": 44,
+        "grudge": 80
+      },
+      "preferredActions": ["宣戰", "練兵", "結盟"],
+      "forbiddenAction": "長期在無險可守的平原與漢軍大陣硬碰硬（絕不放棄山地游擊與機動優勢）",
+      "crisisReactions": {
+        "lowGold": "與西涼諸將交易或劫掠關隘商道補足物資。",
+        "lowGrain": "趁春荒前或秋收後襲擊邊縣糧倉，得手即撤回山谷。",
+        "underAttack": "誘敵深入險峻山道伏擊，同時派使者試圖拉攏敵人背後的勢力。"
+      },
+      "specialAttitudes": [
+        { "target": "馬騰", "attitude": "uneasy_partner", "note": "既敬重對方豪爽又能談生意，但一旦觸動山地權益仍會翻臉。" },
+        { "target": "董卓", "attitude": "hostile_distrust", "note": "痛恨其暴虐搜括，絕不輕易信任他的招撫。" },
+        { "target": "劉璋", "attitude": "target_of_raids", "note": "覺得蜀中北部防守偏軟，缺糧時常優先考慮試探邊關。" }
+      ],
+      "declarationIntent": "語氣粗獷直接，表明這是山地部落與舊日血債的事，警告中原軍隊別以為能輕易踏進羌地。",
+      "historicalBasis": "《三國志》與《後漢書·西羌傳》記載羌氐諸部擅長山地機動與聯手抗漢，常與涼州軍閥既戰且和。",
+      "tenYearWithoutPlayer": "在西北山谷間極難被徹底剿平，常隨著涼州與漢中的強弱消長反覆進出邊境，十年內始終是一股靈活頑強的區域力量。"
+    },
+    {
+      "id": "nanman_menghuo",
+      "name": "孟獲",
+      "faction": "nanman",
+      "category": "frontier_power",
+      "archetype": "剛烈服強不服詐的南蠻首領",
+      "traits": {
+        "ambition": 60,
+        "caution": 30,
+        "benevolence": 54,
+        "integrity": 68,
+        "aggression": 84,
+        "governance": 34,
+        "talent": 42,
+        "grudge": 76
+      },
+      "preferredActions": ["練兵", "徵兵", "宣戰"],
+      "forbiddenAction": "靠卑鄙陰謀暗算贏得勝利（寧可正面再戰一場，也不屑使用違背蠻族豪氣的詭計）",
+      "crisisReactions": {
+        "lowGold": "憑部落互助與山地物產苦撐，不急著向漢地求饒。",
+        "lowGrain": "縮回瘴霧叢林與山寨休養，靠熟悉地利補足消耗。",
+        "underAttack": "只要還沒徹底服氣就屢敗屢戰，但若遇上真正以誠相待且強大的對手反而會尊重。"
+      },
+      "specialAttitudes": [
+        { "target": "劉璋", "attitude": "unimpressed", "note": "看輕蜀中官吏軟弱，平時不太把益州的威嚇放在眼裡。" },
+        { "target": "劉備", "attitude": "respect_if_sincere", "note": "若對方講信用又重仁義，有機會從死敵轉化為可談和的對象。" },
+        { "target": "孫權", "attitude": "distant_wary", "note": "對江東水軍與商路保持警戒，防止南邊被切斷。" }
+      ],
+      "declarationIntent": "豪氣粗獷、充滿不服輸的鬥志，明言不認中原人隨便劃界，要對方來南疆山林真刀真槍較量。",
+      "historicalBasis": "《三國志·諸葛亮傳》注引載孟獲為南中豪帥，為夷漢所服，性情剛烈直爽，最終因七擒七縱真心歸服。",
+      "tenYearWithoutPlayer": "在南中五城依托山川瘴氣很難被輕易拔除；若無頂尖謀帥以恩威並濟之道收服，十年內多半仍會盤踞西南、成為益州背後的常年隱患。"
+    }
+  ],
+  "reasonCodes": [
+    { "code": "R_GRAIN_LOW_WAIT", "category": "不開戰", "template": "{lord}這季盤點倉廩，見糧草尚不足撐滿兩季，便暫緩出兵，先轉為囤糧。" },
+    { "code": "R_GOLD_LOW_HOLD", "category": "不開戰", "template": "{lord}因府庫吃緊、軍餉難以支應遠征，決定先休兵節流。" },
+    { "code": "R_ARMY_PARITY_WAIT", "category": "不開戰", "template": "{lord}權衡與{target}兵力相當，勝算未穩，暫時按兵不動。" },
+    { "code": "R_GENERAL_FATIGUED", "category": "不開戰", "template": "{lord}帳下主將連番征戰尚未歇足，本季先讓將士休養整訓。" },
+    { "code": "R_REAR_UNSAFE", "category": "不開戰", "template": "{lord}擔心後方受鄰敵牽制，不敢輕易抽調主力遠征。" },
+    { "code": "R_NO_CASUS_BELLI", "category": "不開戰", "template": "{lord}顧慮師出無名會傷及聲望與民心，本季暫不對{target}動兵。" },
+    { "code": "R_TREATY_BOUND", "category": "不開戰", "template": "{lord}念及與{target}仍有盟約在身，守信未曾越界出兵。" },
+    { "code": "R_WEATHER_BAD", "category": "不開戰", "template": "本季天候惡劣、道路泥濘難行，{lord}遂取消原定出征計畫。" },
+    { "code": "R_RECOVER_AFTER_WAR", "category": "不開戰", "template": "{lord}剛結束上一場戰事，本季專心撫卹傷兵與重整防線。" },
+    { "code": "R_WAIT_ALLY_MOVE", "category": "不開戰", "template": "{lord}正在靜待盟友先有動作，暫時只派斥候打探未先發難。" },
+    { "code": "R_DEVELOP_FARM", "category": "內政", "template": "{lord}下令廣開荒田與興修水利，為來年戰備打好根基。" },
+    { "code": "R_REPAIR_WALL", "category": "內政", "template": "{lord}見邊城牆垛年久失修，本季調撥人力加固城防。" },
+    { "code": "R_PACIFY_PEOPLE", "category": "內政", "template": "{lord}為安撫流民與穩住人心，本季推行輕徭薄賦之策。" },
+    { "code": "R_STOCK_GRAIN", "category": "內政", "template": "{lord}擔心天候多變或戰端再起，下令廣收糧穀入倉備荒。" },
+    { "code": "R_RECRUIT_TALENT", "category": "人事", "template": "{lord}聽聞四方有賢才流寓，本季廣發請帖禮聘能士入幕。" },
+    { "code": "R_RECRUIT_TROOPS", "category": "軍事", "template": "{lord}認為兵力仍有不足，本季在治下城池加緊募兵擴編。" },
+    { "code": "R_TRAIN_ARMY", "category": "軍事", "template": "{lord}集結新募士卒嚴加操練，盼提升戰陣配合與戰力。" },
+    { "code": "R_GARRISON_BORDER", "category": "軍事", "template": "{lord}見邊界情勢吃緊，加派得力將領率部進駐要衝守城。" },
+    { "code": "R_SEND_GIFT", "category": "外交", "template": "{lord}為緩和與{target}的緊張氣氛，特派使者送上一份厚禮示好。" },
+    { "code": "R_SEEK_ALLY", "category": "外交", "template": "{lord}判斷單打獨鬥風險太高，主動向{target}提議結盟互保。" },
+    { "code": "R_BREAK_TREATY", "category": "外交", "template": "{lord}見{target}防備鬆懈且利益當前，不顧舊約選擇驟然翻臉。" },
+    { "code": "R_ASK_REINFORCE", "category": "外交", "template": "{lord}因戰線吃緊無力獨撐，緊急向{target}發出求援國書。" },
+    { "code": "R_SEND_SPY", "category": "情報", "template": "{lord}不想貿然行事，先派密使潛入{target}境內打探虛實。" },
+    { "code": "R_SECRET_VISIT", "category": "密訪", "template": "{lord}對鄰邦動靜存疑，決定親自微服暗訪、實地探看局勢。" },
+    { "code": "R_DECLARE_ADVANTAGE", "category": "開戰", "template": "{lord}見兵精糧足且{target}守備露出破綻，決意本季正式起兵。" },
+    { "code": "R_DECLARE_GRUDGE", "category": "開戰", "template": "{lord}對與{target}的舊恨始終難消，趁機集結主力尋仇開戰。" },
+    { "code": "R_REINFORCE_SIEGE", "category": "戰中", "template": "{lord}見前線戰事膠著，急調預備兵力與糧草前往增援。" },
+    { "code": "R_RETREAT_LOW_GRAIN", "category": "退兵", "template": "{lord}因前線軍糧將盡且補給受阻，只好下令主動撤軍保存實力。" },
+    { "code": "R_RETREAT_FLANK", "category": "退兵", "template": "{lord}聞後方吃緊恐遭夾擊，被迫放棄圍城回師救應。" },
+    { "code": "R_PEACE_BOTH_TIRED", "category": "議和", "template": "{lord}見雙方連番消耗都已筋疲力盡，遂順勢向{target}提出議和。" }
+  ]
+}
