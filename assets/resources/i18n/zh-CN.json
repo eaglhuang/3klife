@@ -12122,6 +12122,7 @@
   "sceneGambit.replace.keep": "保留本关地利",
   "ui.lobby.lead.replaced": "主将改由{0}担任。",
   "ui.lobby.lead.choose": "请选主将",
+  "ui.hallMission.pinned.bar": "进行中的任务 {0} 件",
   "world_map.lord_hl.01": "地图又要重画一张了。",
   "world_map.lord_hl.02": "到哪都能多交个朋友。",
   "world_map.lord_hl.03": "走到哪都有人请吃饭。",

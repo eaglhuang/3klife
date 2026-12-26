@@ -12122,6 +12122,7 @@
   "sceneGambit.replace.keep": "地の利維持",
   "ui.lobby.lead.replaced": "主将は{0}に交代。",
   "ui.lobby.lead.choose": "主将選択",
+  "ui.hallMission.pinned.bar": "進行中の任務 {0}件",
   "world_map.lord_hl.01": "また地図を描き直さなきゃ。",
   "world_map.lord_hl.02": "どこへ行っても友達が増える。",
   "world_map.lord_hl.03": "どこでもご飯をおごられる。",
