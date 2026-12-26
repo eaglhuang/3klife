@@ -1,0 +1,12 @@
+{
+  "task": "world-map-portrait-1226",
+  "requests": [
+    {
+      "key": "world.map.homeCity",
+      "zhTW": "回我城",
+      "screen": "world-map",
+      "maxWidth": 8,
+      "note": "直拿天下大地圖：玩家城拖出畫面時右下的小鈕，點了回到玩家的城。"
+    }
+  ]
+}

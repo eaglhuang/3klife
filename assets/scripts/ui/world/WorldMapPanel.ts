@@ -31,6 +31,7 @@ import {
     Widget,
     _decorator,
     find,
+    game,
     resources,
     sys,
     view,
@@ -41,11 +42,13 @@ import type { CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { WorldMapAnimLayer } from './WorldMapAnimLayer';
 import { FrontierSilhouetteLayer, parseFrontier } from './anim/FrontierSilhouetteLayer';
 import { normalizeSwayParams, planFrontierSway, type GradedFrontierEvent } from '../../core/world/FrontierSway';
-import { LABEL_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
+import { LABEL_FONT, OWNER_FONT, WorldMapCityLayer, type CityOwnerMark } from './WorldMapCityLayer';
 import { getMapTextureProvider } from './MapTextureProvider';
 import { fitSpriteToSize } from './WorldMapSpriteFit';
 import { WorldMapFaces } from './anim/WorldMapQFaces';
-import { buttonMetrics, cityLabelBoost, homeZoom, layoutTopBar, coverFit, opaqueBackdropSize, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { buttonMetrics, cityLabelBoost, layoutTopBar, coverFit, opaqueBackdropSize, PointerTracker, type BtnRect } from './WorldMapTopBar';
+import { anchoredPan, homeButtonVisible, portraitChrome, portraitZoomMax } from './WorldMapPortrait';
+import { MaterialPlate } from '../components/MaterialPlate';
 import { installWorldMapQaHook, type WorldMapQaTarget } from './anim/WorldMapQaHook';
 import type { AnimJob, MapPt, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import type { DisasterJob } from './anim/WorldDisasterPlayback';
@@ -93,6 +96,12 @@ const OVERLAY_BORDER_ALPHA = 150;
 const OVERLAY_EDGE_ALPHA = 70;
 const OVERLAY_GROW_PX = 12;
 const ZOOM_MAX = 4;
+/** 最小倍率：橫式鋪滿寬、直式鋪滿高 */
+const ZOOM_MIN = 1;
+/** 直式地圖上的字至少幾點 */
+const PORTRAIT_LABEL_PT = 12;
+/** 直式安全區露出的網頁底色：上接瓷白頂列、下接地圖下緣色 */
+const PAGE_BG = 'linear-gradient(to bottom, #f4f2ec 50%, #d4c9ae 50%)';
 const WHEEL_STEP = 1.15;
 const CARD_W = 300;
 const CARD_H = 104;
@@ -197,8 +206,17 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _terrainToken = 0;
 
     private _zoom = 1;
-    /** 打開時的縮放＝能縮到的最小；直式可看到整張圖的寬 */
-    private _homeZoom = 1;
+    /** 目前版面是否直拿；null＝還沒排過版 */
+    private _portrait: boolean | null = null;
+    /** 直式開圖後等地理與持有者到齊，對準玩家城一次；玩家拖過就取消 */
+    private _needCenter = false;
+    private _pBack: Node | null = null;
+    private _pShow: Node | null = null;
+    private _pHome: Node | null = null;
+    private _cardBottom = 0;
+    private _skipAnchor = { x: 0, y: 0 };
+    /** 進直式前的網頁底色；null＝沒有改過 */
+    private _pageBg: string | null = null;
     private _fit = 1;
     private _panX = 0;
     private _panY = 0;
@@ -364,6 +382,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     protected onDestroy(): void {
+        this._syncPageBackground(false);
         this._unsubLocale?.();
         this._unsubLocale = null;
         this._show?.dispose();
@@ -399,6 +418,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this.node.active = true;
         this._pointers.clear();
         this._lastW = -1;
+        this._needCenter = true;
         this._requestAssets();
         this._relayout();
     }
@@ -409,6 +429,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._pointers.clear();
         this._closeAfterShow = false;
         try {
+            this._syncPageBackground(false);
             this._show?.stop();
             this._endOverlayFade();
             this._releaseTerrain();
@@ -427,7 +448,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 季末演出清場：頂欄、標題、按鈕、州城標記與小人動態的不透明度（0＝淡出，1＝還原）。 */
     private _setChromeAlpha(a: number): void {
         const v = Math.round(255 * Math.max(0, Math.min(1, a)));
-        const nodes: (Node | null | undefined)[] = [this._bar?.node, this._title?.node, this._closeBtn, this._showBtn, this._autoBtn];
+        const nodes: (Node | null | undefined)[] = [this._bar?.node, this._title?.node, this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome];
         if (this._content) {
             for (const c of this._content.children) {
                 if (c.name === 'frontier' || c.name === 'anim' || c.name === 'world_city_marks' || c.name.startsWith('world_province_')) nodes.push(c);
@@ -487,6 +508,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cities?.setGeo(geo);
         this._cities?.setDetail(this._zoom);
         this._refreshExiledMarks();
+        this._tryCenter();
     }
 
     /**
@@ -504,6 +526,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (opts.cityOwners) {
             this._owners = new Map(Object.entries(opts.cityOwners));
             this._cities?.setOwners(this._owners);
+            this._tryCenter();
         }
     }
 
@@ -681,44 +704,88 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._bg.fillColor = new Color(18, 14, 10, 255);
         this._bg.rect(-bg.w / 2, -bg.h / 2, bg.w, bg.h);
         this._bg.fill();
+        const portrait = W < H;
+        // 轉向（或直式改尺寸）時保留畫面中心的地圖點
+        const keep = this._portrait !== null && (portrait || this._portrait);
+        const prevScale = this._fit * this._zoom;
+        const center = { x: -this._panX / prevScale, y: -this._panY / prevScale };
+        this._portrait = portrait;
+        this._cities?.setPortrait(portrait);
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
         this._fit = coverFit(W, H, barH, MAP_W, MAP_H);
-        const atHome = this._zoom === this._homeZoom;
-        this._homeZoom = homeZoom(W, H, this._fit, MAP_W);
-        this._zoom = atHome ? this._homeZoom : Math.max(this._homeZoom, this._zoom);
+        this._zoom = Math.max(ZOOM_MIN, portrait ? Math.min(this._zoomMax(H), this._zoom) : this._zoom);
+        if (keep) {
+            this._panX = -center.x * this._fit * this._zoom;
+            this._panY = -center.y * this._fit * this._zoom;
+        }
         this._clampPan(W, H);
         this._applyTransform();
         this._drawBar(W, H, barH);
         this._layoutCard(this._cardLines);
+        this._syncPageBackground(portrait);
+        // 只有確定是橫式才取消（剛掛上時節點可能還是預設的正方形大小）
+        if (W > H) this._needCenter = false;
+        this._tryCenter();
+    }
+
+    private _zoomMax(H: number): number {
+        return this._portrait ? portraitZoomMax(this._fit, this._unitsPerPt(H)) : ZOOM_MAX;
+    }
+
+    /** 直式開圖：地理與持有者到齊後把玩家城放到畫面中央（沒有玩家城就置中）。 */
+    private _tryCenter(): void {
+        if (!this._needCenter || !this._portrait || this._showing || !this.node.active) return;
+        if (!this._geo || !this._cities || this._owners.size === 0) return;
+        this._needCenter = false;
+        const home = this._cities.homeCityPosition();
+        this._centerOn(home?.x ?? 0, home?.y ?? 0);
+    }
+
+    /** 直式時安全區露出的網頁底色換成瓷白／地圖緣色；離開直式還原。 */
+    private _syncPageBackground(portrait: boolean): void {
+        const body = typeof document !== 'undefined' ? document.body : null;
+        if (!body?.style) return;
+        if (portrait && this.node.active) {
+            if (this._pageBg === null) this._pageBg = body.style.background;
+            body.style.background = PAGE_BG;
+        } else if (this._pageBg !== null) {
+            body.style.background = this._pageBg;
+            this._pageBg = null;
+        }
     }
 
     /** 標題列底色與標題：橫式置中，直式靠左（讓出右上按鈕）。 */
     private _drawBar(W: number, H: number, barH: number): void {
         const g = this._bar;
+        const portrait = W < H;
+        const upp = this._unitsPerPt(H);
         if (g) {
             g.clear();
-            g.fillColor = new Color(38, 27, 18, 255);
+            g.fillColor = portrait ? new Color(244, 242, 236, 255) : new Color(38, 27, 18, 255);
             g.rect(-W / 2, H / 2 - barH, W, barH);
             g.fill();
             g.strokeColor = new Color(214, 188, 128, 255);
-            g.lineWidth = 3;
+            g.lineWidth = portrait ? Math.max(1, upp) : 3;
             g.moveTo(-W / 2, H / 2 - barH);
             g.lineTo(W / 2, H / 2 - barH);
             g.stroke();
         }
         const t = this._title;
         if (!t) return;
-        t.fontSize = Math.round(Math.max(26, TITLE_PT * this._unitsPerPt(H)));
+        t.fontSize = Math.round(Math.max(26, TITLE_PT * upp));
         t.lineHeight = t.fontSize + 4;
-        const portrait = W < H;
-        t.node.getComponent(UITransform)?.setAnchorPoint(portrait ? 0 : 0.5, 0.5);
-        t.node.setPosition(portrait ? -W / 2 + t.fontSize * 0.6 : 0, this._closeBtn?.position.y ?? H / 2 - barH / 2, 0);
+        t.color = portrait ? new Color(22, 66, 84, 255) : new Color(255, 244, 220, 255);
+        t.node.getComponent(UITransform)?.setAnchorPoint(0.5, 0.5);
+        t.node.setPosition(0, portrait ? this._skipAnchor.y : this._closeBtn?.position.y ?? H / 2 - barH / 2, 0);
     }
 
     /** 螢幕一點（CSS px）等於幾個設計單位；取不到時當 1。 */
     private _unitsPerPt(H: number): number {
-        const ih = typeof window !== 'undefined' ? window.innerHeight : 0;
+        // 直式用畫布高（window.innerHeight 含安全區，字會只有約九成大）
+        const width = this.node.getComponent(UITransform)?.width ?? 0;
+        const canvasH = width < H ? game?.canvas?.clientHeight ?? 0 : 0;
+        const ih = canvasH > 0 ? canvasH : typeof window !== 'undefined' ? window.innerHeight : 0;
         return ih > 0 ? H / ih : 1;
     }
 
@@ -744,6 +811,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _layoutButtons(W: number, H: number): number {
         const inset = this._safeInsets(W, H);
         const upp = this._unitsPerPt(H);
+        if (W < H) return this._layoutPortraitButtons(W, H, upp, inset);
+        for (const n of [this._pBack, this._pShow, this._pHome]) if (n) n.active = false;
+        if (this._closeBtn) this._closeBtn.active = true;
         const m = buttonMetrics(upp, CLOSE_H, 18);
         const lay = layoutTopBar({
             W,
@@ -787,6 +857,69 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         return lay.barH;
     }
 
+    /** 直式：返回固定左下、季末演出右下、「回我城」在其上；自動演開關收起。 */
+    private _layoutPortraitButtons(W: number, H: number, upp: number, inset: { top: number; bottom: number }): number {
+        const c = portraitChrome({ W, H, unitsPerPt: upp, safeTop: inset.top, safeBottom: inset.bottom });
+        this._ensurePortraitButtons();
+        const put = (n: Node | null, r: BtnRect): void => {
+            if (!n) return;
+            n.getComponent(UITransform)?.setContentSize(r.w, r.h);
+            n.setPosition(r.x, r.y, 0);
+            const lb = n.getChildByName('label')?.getComponent(Label);
+            if (lb) {
+                lb.fontSize = Math.round(15 * upp);
+                lb.lineHeight = lb.fontSize + 4;
+            }
+        };
+        put(this._pBack, c.back);
+        put(this._pShow, c.show);
+        put(this._pHome, c.home);
+        for (const n of [this._closeBtn, this._showBtn, this._autoBtn]) if (n) n.active = false;
+        if (this._pBack) this._pBack.active = true;
+        if (this._pShow) this._pShow.active = !this._showing;
+        if (this._title) this._title.node.active = !this._showing;
+        this._cardBottom = c.cardBottom;
+        this._skipAnchor = c.skip;
+        return c.barH;
+    }
+
+    /** 直式三顆白瓷鈕（第一次進直式才建）；按鈕上起手的觸控不往面板冒泡，拖圖不會誤觸。 */
+    private _ensurePortraitButtons(): void {
+        if (this._pBack) return;
+        const make = (name: string, text: string, kind: 'square' | 'sub', onTap: () => void): Node => {
+            const n = child(this.node, name, 48, 48);
+            const label = this._labelChild(n, 'label', 18, 0, 0);
+            label.string = text;
+            label.color = new Color(22, 66, 84, 255);
+            const stop = (e: EventTouch): void => { e.propagationStopped = true; };
+            for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_MOVE, Node.EventType.TOUCH_CANCEL]) n.on(type, stop);
+            n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                stop(e);
+                onTap();
+            });
+            MaterialPlate.attach(n, { material: 'porcelain', kind });
+            return n;
+        };
+        this._pBack = make('closePortrait', tr('ui.back', '返回'), 'square', () => this.hide());
+        this._pShow = make('seasonShowPortrait', tr('world.map.seasonShow.btn', '季末演出'), 'sub', () => {
+            if (this.onSeasonShowRequest) this.onSeasonShowRequest();
+            else runSeasonShowDemo(this);
+        });
+        this._pHome = make('homeCityPortrait', tr('world.map.homeCity', '回我城'), 'sub', () => {
+            const home = this._cities?.homeCityPosition();
+            if (home) this._centerOn(home.x, home.y);
+        });
+        this._pHome.active = false;
+    }
+
+    private _refreshHomeButton(): void {
+        const btn = this._pHome;
+        const ui = this.node.getComponent(UITransform);
+        if (!btn || !ui) return;
+        btn.active = !!this._portrait && !this._showing && !this._card?.active
+            && homeButtonVisible(this._cities?.homeCityPosition() ?? null, this._panX, this._panY, this._fit * this._zoom, ui.width, ui.height, this._barH);
+    }
+
     private _applyTransform(): void {
         if (!this._content) return;
         const s = this._fit * this._zoom;
@@ -795,7 +928,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cities?.setDetail(this._zoom);
         // 牌子節點已除以 zoom 抵銷縮放，這裡只給 fit；再乘 zoom 會重複放大（v55 直式州牌大 2.3 倍疊成一團）
         const ui = this.node.getComponent(UITransform);
-        if (ui) this._cities?.setLabelBoost(cityLabelBoost(this._unitsPerPt(ui.height), this._fit, LABEL_FONT));
+        if (ui) {
+            const upp = this._unitsPerPt(ui.height);
+            this._cities?.setLabelBoost(this._portrait
+                ? cityLabelBoost(upp, this._fit, OWNER_FONT, PORTRAIT_LABEL_PT)
+                : cityLabelBoost(upp, this._fit, LABEL_FONT));
+        }
+        this._refreshHomeButton();
     }
 
     private _clampPan(W: number, H: number): void {
@@ -807,8 +946,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     }
 
     private _setZoom(z: number): void {
-        this._zoom = Math.max(this._homeZoom, Math.min(ZOOM_MAX, z));
         const ui = this.node.getComponent(UITransform);
+        this._zoom = Math.max(ZOOM_MIN, Math.min(this._zoomMax(ui?.height ?? 0), z));
         if (ui) this._clampPan(ui.width, ui.height);
         this._applyTransform();
     }
@@ -819,7 +958,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const loc = e.getUILocation();
         this._pointers.start(id, loc.x, loc.y, Date.now());
         if (this._pointers.size === 1) this._moved = 0;
-        if (this._pointers.size === 2) this._pinchDist = this._pointerDist();
+        if (this._pointers.size === 2) {
+            this._pinchDist = this._pointerDist();
+            // 直式：雙指過後不算點城
+            if (this._portrait) this._moved = tapSlopUi(this._unitsPerPt(this.node.getComponent(UITransform)?.height ?? 0)) + 1;
+        }
     }
 
     private _onTouchMove(e: EventTouch): void {
@@ -829,6 +972,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (!prev) return;
         const loc = e.getUILocation();
         const cur = new Vec2(loc.x, loc.y);
+        const midBefore = this._portrait && this._pointers.size === 2 ? this._pointerMid() : null;
         this._pointers.move(id, cur.x, cur.y, Date.now());
         const ui = this.node.getComponent(UITransform);
         if (!ui) return;
@@ -838,11 +982,15 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._moved += Math.abs(dx) + Math.abs(dy);
             this._panX += dx;
             this._panY += dy;
+            if (this._moved > tapSlopUi(this._unitsPerPt(ui.height))) this._needCenter = false;
             this._clampPan(ui.width, ui.height);
             this._applyTransform();
         } else if (this._pointers.size === 2) {
             const d = this._pointerDist();
-            if (this._pinchDist > 0 && d > 0) this._setZoom(this._zoom * (d / this._pinchDist));
+            const ratio = this._pinchDist > 0 && d > 0 ? d / this._pinchDist : 1;
+            this._needCenter = false;
+            if (midBefore) this._pinchAt(midBefore, this._pointerMid(), ratio, ui);
+            else if (ratio !== 1) this._setZoom(this._zoom * ratio);
             this._pinchDist = d;
             this._moved += tapSlopUi(this._unitsPerPt(ui.height)) + 1;
         }
@@ -869,6 +1017,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         e.propagationStopped = true; // 大地圖開著時，滾輪縮放不穿透到大廳
         const dy = e.getScrollY();
         if (dy === 0) return;
+        this._needCenter = false;
         this._setZoom(dy > 0 ? this._zoom / WHEEL_STEP : this._zoom * WHEEL_STEP);
     }
 
@@ -876,6 +1025,23 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const pts = this._pointers.values();
         if (pts.length < 2) return 0;
         return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
+    private _pointerMid(): { x: number; y: number } {
+        const [a, b] = this._pointers.values();
+        const p = this.node.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3((a.x + b.x) / 2, (a.y + b.y) / 2, 0));
+        return { x: p.x, y: p.y };
+    }
+
+    /** 直式雙指：以兩指中點為錨縮放並跟著中點平移。 */
+    private _pinchAt(before: { x: number; y: number }, after: { x: number; y: number }, ratio: number, ui: UITransform): void {
+        const s0 = this._fit * this._zoom;
+        this._zoom = Math.max(ZOOM_MIN, Math.min(this._zoomMax(ui.height), this._zoom * ratio));
+        const pan = anchoredPan(before, after, { x: this._panX, y: this._panY }, s0, this._fit * this._zoom, this._barH);
+        this._panX = pan.x;
+        this._panY = pan.y;
+        this._clampPan(ui.width, ui.height);
+        this._applyTransform();
     }
 
     /** 點在地圖內容（含地圖外的州牌）底下的節點。 */
@@ -1044,6 +1210,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
+        this._refreshHomeButton();
     }
 
     /** 近況行：部族＋行動，走翻譯鍵整句組（語序由譯文決定）。 */
@@ -1063,6 +1230,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
         if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
         this._refreshAutoText?.();
+        const portraitText: [Node | null, string][] = [
+            [this._pBack, tr('ui.back', '返回')], [this._pShow, tr('world.map.seasonShow.btn', '季末演出')], [this._pHome, tr('world.map.homeCity', '回我城')],
+        ];
+        for (const [n, text] of portraitText) {
+            const lb = n?.getChildByName('label')?.getComponent(Label);
+            if (lb) lb.string = text;
+        }
         this._cities?.setProvinces(PROVINCE_SEEDS.map((p) => ({ ...p, name: tr(`world.province.${p.id}`, p.name) })));
         this._cities?.refreshNames();
         if (this._selected && this._card?.active) this._showCard(this._selected);
@@ -1117,7 +1291,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         }
         if (parentUi) {
             const c = cardCenter(W, H, cw, h, edge, portrait);
-            this._card.setPosition(c.x, c.y, 0);
+            // 直式：墊高到返回／季末演出兩鈕上方
+            this._card.setPosition(c.x, portrait ? -H / 2 + this._cardBottom + h / 2 : c.y, 0);
         }
     }
 
@@ -1156,6 +1331,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _hideCard(): void {
         this._selected = null;
         if (this._card) this._card.active = false;
+        this._refreshHomeButton();
     }
 
     /**
@@ -1231,6 +1407,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _showFrame(): { W: number; H: number; barH: number; closeX: number; closeY: number; closeW: number } {
         const ui = this.node.getComponent(UITransform);
         const close = this._closeBtn;
+        // 直式返回鍵在左下：跳過鈕與標題改用右上虛擬點當錨
+        if (this._portrait) return { W: ui?.width ?? 0, H: ui?.height ?? 0, barH: this._barH, closeX: this._skipAnchor.x, closeY: this._skipAnchor.y, closeW: 0 };
         return {
             W: ui?.width ?? 0,
             H: ui?.height ?? 0,
@@ -1267,13 +1445,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._showing = on;
         if (!on) this._setChromeAlpha(1);
         // 季末演出照原本鋪滿畫面、逐城平移；結束回到看得到全圖
-        this._zoom = on ? 1 : this._homeZoom;
+        this._zoom = ZOOM_MIN;
         if (on) this._hideCard();
         this._frontier?.setArrowsHidden(on);
         const ui = this.node.getComponent(UITransform);
         if (ui) this._layoutButtons(ui.width, ui.height);
         if (ui) this._clampPan(ui.width, ui.height);
         this._applyTransform();
+        if (!on) this._tryCenter();
     }
 
     /** 季末演出圖層（QA 與測試用）。 */
@@ -1283,9 +1462,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 地圖回到全圖（不縮放、不平移）。 */
     public resetView(): void {
-        this._zoom = this._homeZoom;
+        this._zoom = ZOOM_MIN;
         this._panX = 0;
         this._panY = 0;
+        // 直式：回全圖後重新對準玩家城（relayout 內執行）
+        this._needCenter = true;
         this._relayout();
     }
 
