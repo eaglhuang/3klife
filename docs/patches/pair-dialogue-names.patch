@@ -1,0 +1,254 @@
+diff --git a/assets/resources/data/pair-dialogues/en.json b/assets/resources/data/pair-dialogues/en.json
+index 55396a845..49bd73480 100644
+--- a/assets/resources/data/pair-dialogues/en.json
++++ b/assets/resources/data/pair-dialogues/en.json
+@@ -1781,7 +1781,7 @@
+    "lines": [
+     {
+      "A": "Fengxiao, slacking off with a book again?",
+-     "B": "Gongshi, it's called saving my strength for when you need ideas."
++     "B": "Gongren, it's called saving my strength for when you need ideas."
+     },
+     {
+      "A": "Someone has to clean up after your clever schemes, you know.",
+@@ -3192,7 +3192,7 @@
+    "lines": [
+     {
+      "A": "Hey Wenruo, buried in documents again in the hall?",
+-     "B": "Gongtai, you're one to talk, wandering around with a pile of schemes."
++     "B": "Ziyang, you're one to talk, wandering around with a pile of schemes."
+     },
+     {
+      "A": "Let's talk properly once the lord makes his call.",
+@@ -3608,7 +3608,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "General Ci, your archery's gotten even sharper lately, huh?",
++     "A": "General Taishi, your archery's gotten even sharper lately, huh?",
+      "B": "Ha, Lord Lu, you should worry more about your abacus than battles."
+     },
+     {
+@@ -4594,7 +4594,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "General Ci, you got to the training grounds first again today?",
++     "A": "General Taishi, you got to the training grounds first again today?",
+      "B": "Ha, you're even earlier, Lord Sun. I thought I was the first one here."
+     },
+     {
+diff --git a/assets/resources/data/pair-dialogues/ja.json b/assets/resources/data/pair-dialogues/ja.json
+index b8d0bc13b..99ed267d9 100644
+--- a/assets/resources/data/pair-dialogues/ja.json
++++ b/assets/resources/data/pair-dialogues/ja.json
+@@ -366,7 +366,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "德載、今日の訓練もまたぎりぎりまで引っ張ったな。ペースを崩すなよ。",
++     "A": "士載、今日の訓練もまたぎりぎりまで引っ張ったな。ペースを崩すなよ。",
+      "B": "ご心配なく丞相、この一歩は計算済みです。ゆっくりの方が足元が安定しますので。"
+     },
+     {
+@@ -1781,7 +1781,7 @@
+    "lines": [
+     {
+      "A": "奉孝、またのんびり本を読んでるのか？",
+-     "B": "公世、これは英気を養ってるんだよ。君が策を出す時に備えてね。"
++     "B": "公仁、これは英気を養ってるんだよ。君が策を出す時に備えてね。"
+     },
+     {
+      "A": "君の妙策の後始末は、誰かがやらなきゃならないだろう。",
+@@ -3153,7 +3153,7 @@
+    "lines": [
+     {
+      "A": "仲達、またぶつぶつ兵法書を読んでるのか。無理はするなよ。",
+-     "B": "子陽も来ていたのか。君の策はちゃんと聞いてるからな。"
++     "B": "子揚も来ていたのか。君の策はちゃんと聞いてるからな。"
+     },
+     {
+      "A": "はは、まるで昔からの友人みたいな言い方だな。",
+@@ -3192,7 +3192,7 @@
+    "lines": [
+     {
+      "A": "文若どの、また広間で書類とにらめっこかい？",
+-     "B": "公台どの、人のことは言えんでしょう、策をぶら下げてうろついて。"
++     "B": "子揚どの、人のことは言えんでしょう、策をぶら下げてうろついて。"
+     },
+     {
+      "A": "主君の決断が出たら、改めてじっくり話そうか。",
+diff --git a/assets/resources/data/pair-dialogues/zh-CN.json b/assets/resources/data/pair-dialogues/zh-CN.json
+index 36bf66c8c..2b5bf2f15 100644
+--- a/assets/resources/data/pair-dialogues/zh-CN.json
++++ b/assets/resources/data/pair-dialogues/zh-CN.json
+@@ -366,7 +366,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "德载，今天的操练你又拖到最后，节奏可别乱了。",
++     "A": "士载，今天的操练你又拖到最后，节奏可别乱了。",
+      "B": "丞相放心，我这步是算好的，慢一点反而稳。"
+     },
+     {
+@@ -1182,7 +1182,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "哎呀，刘子阳，今天又被丞相叫去议事啦？",
++     "A": "哎呀，刘子扬，今天又被丞相叫去议事啦？",
+      "B": "可不是嘛，曹将军你还不是一样，刚从校场下来吧。"
+     },
+     {
+@@ -1598,7 +1598,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "仲春，你又在这儿看书？小心眼睛。",
++     "A": "士季，你又在这儿看书？小心眼睛。",
+      "B": "程公说笑，书看多了，眼睛反而亮。"
+     },
+     {
+@@ -1781,11 +1781,11 @@
+    "lines": [
+     {
+      "A": "奉孝，又在偷懒看书啊？",
+-     "B": "公世，这叫养精蓄锐，等你出主意时我才有力气。"
++     "B": "公仁，这叫养精蓄锐，等你出主意时我才有力气。"
+     },
+     {
+      "A": "你那套奇谋，总得有人替你收拾残局吧。",
+-     "B": "所以魏公有公世在，我就负责把事情算得妥妥当当。"
++     "B": "所以魏公有公仁在，我就负责把事情算得妥妥当当。"
+     }
+    ]
+   },
+@@ -3153,7 +3153,7 @@
+    "lines": [
+     {
+      "A": "仲达，又在研究兵书啊？别太累了。",
+-     "B": "子阳也来啦，你的计策我可是都听进去了。"
++     "B": "子扬也来啦，你的计策我可是都听进去了。"
+     },
+     {
+      "A": "哈，你这话说得像我们是老朋友似的。",
+@@ -3192,7 +3192,7 @@
+    "lines": [
+     {
+      "A": "文若兄，你又在大厅里忙着看公文啊？",
+-     "B": "公台，你还不是一样，带着一堆计策到处晃。"
++     "B": "子扬，你还不是一样，带着一堆计策到处晃。"
+     },
+     {
+      "A": "等主公下了决定，咱们再来好好聊聊吧。",
+diff --git a/assets/resources/data/pair-dialogues/zh-TW.json b/assets/resources/data/pair-dialogues/zh-TW.json
+index 822fc439b..bdb1155e7 100644
+--- a/assets/resources/data/pair-dialogues/zh-TW.json
++++ b/assets/resources/data/pair-dialogues/zh-TW.json
+@@ -366,7 +366,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "德載，今天的操練你又拖到最後，節奏可別亂了。",
++     "A": "士載，今天的操練你又拖到最後，節奏可別亂了。",
+      "B": "丞相放心，我這步是算好的，慢一點反而穩。"
+     },
+     {
+@@ -1182,7 +1182,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "哎呀，劉子陽，今天又被丞相叫去議事啦？",
++     "A": "哎呀，劉子揚，今天又被丞相叫去議事啦？",
+      "B": "可不是嘛，曹將軍你還不是一樣，剛從校場下來吧。"
+     },
+     {
+@@ -1441,7 +1441,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "德載，又在練兵場待到這麼晚？",
++     "A": "士載，又在練兵場待到這麼晚？",
+      "B": "程大人，你不也還沒回去？今天的糧草賬還得再對一遍。"
+     },
+     {
+@@ -1598,7 +1598,7 @@
+    "relation": "同僚",
+    "lines": [
+     {
+-     "A": "仲春，你又在這兒看書？小心眼睛。",
++     "A": "士季，你又在這兒看書？小心眼睛。",
+      "B": "程公說笑，書看多了，眼睛反而亮。"
+     },
+     {
+@@ -1781,11 +1781,11 @@
+    "lines": [
+     {
+      "A": "奉孝，又在偷懶看書啊？",
+-     "B": "公世，這叫養精蓄銳，等你出主意時我才有力氣。"
++     "B": "公仁，這叫養精蓄銳，等你出主意時我才有力氣。"
+     },
+     {
+      "A": "你那套奇謀，總得有人替你收拾殘局吧。",
+-     "B": "所以魏公有公世在，我就負責把事情算得妥妥當當。"
++     "B": "所以魏公有公仁在，我就負責把事情算得妥妥當當。"
+     }
+    ]
+   },
+@@ -3153,7 +3153,7 @@
+    "lines": [
+     {
+      "A": "仲達，又在研究兵書啊？別太累了。",
+-     "B": "子陽也來啦，你的計策我可是都聽進去了。"
++     "B": "子揚也來啦，你的計策我可是都聽進去了。"
+     },
+     {
+      "A": "哈，你這話說得像我們是老朋友似的。",
+@@ -3192,7 +3192,7 @@
+    "lines": [
+     {
+      "A": "文若兄，你又在大廳裡忙著看公文啊？",
+-     "B": "公台，你還不是一樣，帶著一堆計策到處晃。"
++     "B": "子揚，你還不是一樣，帶著一堆計策到處晃。"
+     },
+     {
+      "A": "等主公下了決定，咱們再來好好聊聊吧。",
+diff --git a/tests/PairDialogueNames.test.ts b/tests/PairDialogueNames.test.ts
+new file mode 100644
+index 000000000..f7f365e1b
+--- /dev/null
++++ b/tests/PairDialogueNames.test.ts
+@@ -0,0 +1,33 @@
++// @spec-source → 同僚閒聊稱呼訂正（字號表 tools_node/pair-courtesy-names.json）
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++const DIR = path.join(__dirname, '..', 'assets', 'resources', 'data', 'pair-dialogues');
++
++/** 叫錯過的名字：組合 → 各語系不該再出現的寫法 */
++const WRONG: Record<string, readonly string[]> = {
++    'cheng-yu__zhong-hui': ['仲春'],
++    'liu-ye__xun-yu': ['公台', 'Gongtai'],
++    'cao-cao__deng-ai': ['德載', '德载'],
++    'cheng-yu__deng-ai': ['德載', '德载'],
++    'cao-zhang__liu-ye': ['子陽', '子阳'],
++    'liu-ye__sima-yi': ['子陽', '子阳'],
++    'dong-zhao__guo-jia': ['公世', 'Gongshi'],
++    'lu-xun__taishi-ci': ['General Ci'],
++    'sun-shao__taishi-ci': ['General Ci'],
++};
++
++export function createPairDialogueNamesSuite(): TestSuite {
++    const suite = new TestSuite('PairDialogueNames (同僚閒聊稱呼)');
++    suite.test('四語系：叫錯過的稱呼不再出現', () => {
++        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
++            const data = JSON.parse(fs.readFileSync(path.join(DIR, `${locale}.json`), 'utf8')).data;
++            for (const [key, words] of Object.entries(WRONG)) {
++                const text = JSON.stringify(data[key].lines);
++                for (const word of words) assert.isFalse(text.includes(word), `${locale} ${key} 仍有「${word}」`);
++            }
++        }
++    });
++    return suite;
++}
