@@ -395,7 +395,7 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         // 與新版裝備頁共用同一個單次存檔流程；更換只扣舊虎符的卸下分
         const result = await session.commitTallyChange(generalId, uid);
         if (!result.ok) {
-            if (result.reason === 'SEASON_LIMIT') {
+            if ('reason' in result && result.reason === 'SEASON_LIMIT') {
                 this._setMode('view', TALLY_SLOT_SEASON_LIMIT);
                 return;
             }
@@ -422,7 +422,7 @@ export class CharacterDs3AptitudeChild extends ChildPanelBase {
         }
         const result = await session.commitTallyChange(generalId, null);
         if (!result.ok) {
-            if (result.reason !== 'SEASON_LIMIT') {
+            if ('reason' in result && result.reason !== 'SEASON_LIMIT') {
                 this._setMode('view', TALLY_SLOT_NOT_IN_ROSTER);
                 return;
             }
