@@ -1,0 +1,405 @@
+From 1f26fc6673fc015affc1e8092d16d223d4ad3273 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:59:04 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E5=A4=A7=E5=BB=B3=E8=B5=B0?=
+ =?UTF-8?q?=E5=8B=95=E5=A5=97=E5=90=8C=E4=B8=80=E5=80=8B=E5=9C=A8=E5=9F=8E?=
+ =?UTF-8?q?=E9=81=8E=E6=BF=BE=EF=BC=9B=E5=88=A5=E5=9C=8B=E8=A6=AA=E5=B1=AC?=
+ =?UTF-8?q?=E4=B8=8D=E5=86=8D=E5=87=BA=E7=8F=BE=E5=9C=A8=E7=8E=A9=E5=AE=B6?=
+ =?UTF-8?q?=E7=9A=84=E5=9F=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/resources/data/life-city-kin.json      | 113 ++++++++++++++++++
+ assets/resources/data/life-city-kin.json.meta |  11 ++
+ assets/scripts/core/life/LifeCityPresence.ts  |  10 +-
+ assets/scripts/core/managers/GameSession.ts   |  29 ++++-
+ .../scripts/ui/life/cocos/LifeCityAbsent.ts   |  20 +---
+ .../scripts/ui/life/cocos/LifeStreetEntry.ts  |   7 +-
+ docs/reports/unknown-faction-list.md          |  11 ++
+ tests/LifeCityPresence.test.ts                |  35 ++++--
+ 8 files changed, 203 insertions(+), 33 deletions(-)
+ create mode 100644 assets/resources/data/life-city-kin.json
+ create mode 100644 assets/resources/data/life-city-kin.json.meta
+ create mode 100644 docs/reports/unknown-faction-list.md
+
+diff --git a/assets/resources/data/life-city-kin.json b/assets/resources/data/life-city-kin.json
+new file mode 100644
+index 000000000..d88fef96b
+--- /dev/null
++++ b/assets/resources/data/life-city-kin.json
+@@ -0,0 +1,113 @@
++{
++ "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。判斷不出來的見 docs/reports/unknown-faction-list.md。",
++ "members": {
++  "cao-hua": {
++   "nation": "wei",
++   "why": "父：曹操"
++  },
++  "cao-jie": {
++   "nation": "wei",
++   "why": "父：曹操"
++  },
++  "ding-furen": {
++   "nation": "wei",
++   "why": "夫：曹操"
++  },
++  "lai-ying-er": {
++   "nation": "wei",
++   "why": "曹操府中歌伎"
++  },
++  "zhen-ji": {
++   "nation": "wei",
++   "why": "夫：曹丕"
++  },
++  "guo-nu-wang": {
++   "nation": "wei",
++   "why": "夫：曹丕"
++  },
++  "xue-lingyun": {
++   "nation": "wei",
++   "why": "夫：曹丕"
++  },
++  "xiahou-hui": {
++   "nation": "wei",
++   "why": "夫：司馬師"
++  },
++  "zhang-chun-hua": {
++   "nation": "wei",
++   "why": "夫：司馬懿"
++  },
++  "xu-yun-qi": {
++   "nation": "wei",
++   "why": "夫：許允（魏臣）"
++  },
++  "zhang-chang-pu": {
++   "nation": "wei",
++   "why": "夫：鍾繇（魏臣）"
++  },
++  "dian-wei": {
++   "nation": "wei",
++   "why": "曹操麾下"
++  },
++  "yu-jin": {
++   "nation": "wei",
++   "why": "曹操麾下"
++  },
++  "zhang-he": {
++   "nation": "wei",
++   "why": "曹操麾下"
++  },
++  "sun-lu-ban": {
++   "nation": "wu",
++   "why": "父：孫權"
++  },
++  "sun-lu-yu": {
++   "nation": "wu",
++   "why": "父：孫權"
++  },
++  "sun-shang-xiang": {
++   "nation": "wu",
++   "why": "兄：孫權"
++  },
++  "bu-lian-shi": {
++   "nation": "wu",
++   "why": "夫：孫權"
++  },
++  "pan-shu": {
++   "nation": "wu",
++   "why": "夫：孫權"
++  },
++  "zhao-furen-wu": {
++   "nation": "wu",
++   "why": "夫：孫權"
++  },
++  "da-qiao": {
++   "nation": "wu",
++   "why": "夫：孫策"
++  },
++  "xiao-qiao": {
++   "nation": "wu",
++   "why": "夫：周瑜"
++  },
++  "zhang-fei": {
++   "nation": "shu",
++   "why": "義兄：劉備"
++  },
++  "pang-tong": {
++   "nation": "shu",
++   "why": "劉備麾下"
++  },
++  "bao-san-niang": {
++   "nation": "shu",
++   "why": "夫：關索（關羽之子）"
++  },
++  "hua-man": {
++   "nation": "nanman",
++   "why": "父：孟獲（演義與民間傳說）"
++  },
++  "dong-bai": {
++   "nation": "dongzhuo",
++   "why": "祖父：董卓"
++  }
++ }
++}
+diff --git a/assets/resources/data/life-city-kin.json.meta b/assets/resources/data/life-city-kin.json.meta
+new file mode 100644
+index 000000000..05765654b
+--- /dev/null
++++ b/assets/resources/data/life-city-kin.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "ea1c103f-7418-47a1-8ede-79bfebb53854",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/life/LifeCityPresence.ts b/assets/scripts/core/life/LifeCityPresence.ts
+index a7ea34946..570c1d995 100644
+--- a/assets/scripts/core/life/LifeCityPresence.ts
++++ b/assets/scripts/core/life/LifeCityPresence.ts
+@@ -1,14 +1,16 @@
+ /**
+  * LifeCityPresence — 誰不會出現在玩家的城（純邏輯，不 import cc）
+  *
+- * 別國諸侯與麾下（未滅亡勢力的名冊；名冊還沒掛上時退回 rival-rosters.json）＋我方大牢裡的俘虜。
++ * 別國諸侯與麾下（未滅亡勢力的名冊；名冊還沒掛上時退回 rival-rosters.json）、他們的親屬（life-city-kin.json）＋我方大牢裡的俘虜。
+  * 勢力滅亡後，它的人視為在野，可以上街。
+  */
+ import type { RivalWorld } from '../systems/RivalNations';
+ 
+ export type RivalRosterTable = Readonly<Record<string, { readonly generals: readonly string[] }>>;
+ 
+-export function cityOutsiderIds(world: RivalWorld, table: RivalRosterTable, held: Iterable<string>): Set<string> {
++export type CityKinTable = Readonly<Record<string, { readonly nation: string }>>;
++
++export function cityOutsiderIds(world: RivalWorld, table: RivalRosterTable, held: Iterable<string>, kin: CityKinTable = {}): Set<string> {
+     const out = new Set<string>(held);
+     const known = new Set<string>();
+     for (const nation of world.nations) {
+@@ -20,5 +22,9 @@ export function cityOutsiderIds(world: RivalWorld, table: RivalRosterTable, held
+     for (const nationId of Object.keys(table)) {
+         if (!known.has(nationId)) table[nationId].generals.forEach((id) => out.add(id));
+     }
++    const fallen = new Set(world.nations.filter((n) => n.fallen).map((n) => n.id));
++    for (const id of Object.keys(kin)) {
++        if (!fallen.has(kin[id].nation)) out.add(id);
++    }
+     return out;
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index df2ebde6e..d903743ef 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -237,7 +237,7 @@ import { applyTeamWorkSkills, dishLuck, renewGiftBonus, WORK_SKILL_GRAIN_BONUS,
+ import { LifeWorkDesk } from '../life/work/LifeWorkDesk';
+ import { LifePurse } from '../life/work/LifePurse';
+ import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+-import { whereaboutsOf } from '../life/LifeWhereabouts';
++import { whereaboutsOf, NOT_AWAY, type Whereabouts } from '../life/LifeWhereabouts';
+ import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
+ import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+ import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+@@ -8401,14 +8401,37 @@ export class GameSession implements AcademyRecordPort {
+         return this.hallSpotRows;
+     }
+ 
++    /** 此刻的行蹤（大街、找人頁、大廳共用）：我方被俘、出使中，加上占用登記與趕路 */
++    public whereaboutsNowOf(generalId: string): Whereabouts {
++        return this._whereaboutsOfMember(generalId, this._roster.getAll().find((g) => g.id === generalId));
++    }
++
++    private _whereaboutsOfMember(generalId: string, member: GeneralConfig | undefined): Whereabouts {
++        if ((member as { captivity?: unknown } | undefined)?.captivity) {
++            return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.captive' };
++        }
++        if (this.governanceAssignments.some((a) => a.generalUid === generalId && a.task === 'diplomacy')) {
++            return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.envoy' };
++        }
++        return whereaboutsOf(generalId, this.occupancyHost.service.query(generalId), this._clock.state.totalSeasonsElapsed, Date.now(), this.travel);
++    }
++
+     /**
+      * HALL-07 點位候選清單：收藏與已派任務由 GameSession 既有狀態推導，不另存一份。
+-     * 只列名冊內的武將；指派給已離開名冊的武將不計入。
++     * 只列名冊內、人在城裡的武將（大廳走動的小人與點位共用）。
++     * 全都不在時留一位沒被俘的（主將優先），大廳不至於空無一人。
+      */
+     public hallCandidates(): HallCandidate[] {
+         const favorites = new Set(this._favoriteGeneralIds);
+         const assigned = new Set(Object.values(this._hallAssignments));
+-        return this._roster.getAll().filter((g) => canWalkHall(g.age)).map((g) => ({
++        const grown = this._roster.getAll().filter((g) => canWalkHall(g.age));
++        let present = grown.filter((g) => !this._whereaboutsOfMember(g.id, g).away);
++        if (present.length === 0) {
++            const free = grown.filter((g) => !(g as { captivity?: unknown }).captivity);
++            const keep = free.find((g) => g.id === this.leadGeneralId) ?? free[0];
++            present = keep ? [keep] : [];
++        }
++        return present.map((g) => ({
+             id: g.id,
+             favorite: favorites.has(g.id),
+             assigned: assigned.has(g.id),
+diff --git a/assets/scripts/ui/life/cocos/LifeCityAbsent.ts b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts
+index 6a643bdc3..e620f2a69 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityAbsent.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts
+@@ -1,27 +1,15 @@
+ /** 把「誰不在城裡」接到遊戲現況：大街名單、找人頁與分區地圖共用 */
+ import { services } from '../../../core/managers/ServiceLoader';
+-import { cityOutsiderIds, type RivalRosterTable } from '../../../core/life/LifeCityPresence';
+-import { NOT_AWAY, type Whereabouts } from '../../../core/life/LifeWhereabouts';
++import { cityOutsiderIds, type CityKinTable, type RivalRosterTable } from '../../../core/life/LifeCityPresence';
++import kinJson from '../../../../resources/data/life-city-kin.json';
+ import rivalRostersJson from '../../../../resources/data/rival-rosters.json';
+ 
+ const ROSTERS = (rivalRostersJson as unknown as { nations: RivalRosterTable }).nations;
+ 
+-/** 別國諸侯與麾下、大牢俘虜（遊戲 id） */
++/** 別國諸侯、麾下與親屬、大牢俘虜（遊戲 id） */
+ export function outsiderIds(): Set<string> {
+     const session = services().session;
+-    return cityOutsiderIds(session.rivals, ROSTERS, session.heldPrisonerIds());
+-}
+-
+-/** 我方武將被俘或出使中（占用表沒有的兩種）；其他情況回 null */
+-export function captiveOrEnvoy(realId: string): Whereabouts | null {
+-    const session = services().session;
+-    if (session.roster.some((g) => g.id === realId && !!(g as { captivity?: unknown }).captivity)) {
+-        return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.captive' };
+-    }
+-    if (session.governanceAssignments.some((a) => a.generalUid === realId && a.task === 'diplomacy')) {
+-        return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.envoy' };
+-    }
+-    return null;
++    return cityOutsiderIds(session.rivals, ROSTERS, session.heldPrisonerIds(), (kinJson as unknown as { members: CityKinTable }).members);
+ }
+ 
+ /** 分區地圖亂數補位時要避開的人：城外的人，以及我方所有武將（在城的已由名單帶入） */
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index 8b7112250..f3ebba687 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -8,7 +8,7 @@
+  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
+  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
+  */
+-import { captiveOrEnvoy, outsiderIds } from './LifeCityAbsent';
++import { outsiderIds } from './LifeCityAbsent';
+ import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { withTapSfx } from '../../core/UiTapSfx';
+@@ -20,7 +20,6 @@ import budgetJson from '../../../../resources/data/q-anim-budget.json';
+ import streetJson from '../../../../resources/data/life-proto-street.json';
+ import streetVisitorPoolJson from '../../../../resources/data/life-street-visitor-pool.json';
+ import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
+-import { whereaboutsOf } from '../../../core/life/LifeWhereabouts';
+ import {
+     buildStreetRoster, claimStreetFirstVisitReward, markStreetRewardClaimed, openStreetFirstVisit, streetEntryState, toLifeId,
+ } from '../StreetEntry';
+@@ -366,9 +365,7 @@ export class LifeStreetEntryButton extends Component {
+             const friendship = FriendshipService.getInstance();
+             const budget = (budgetJson as unknown as { tiers: Record<string, { maxActors: number }> }).tiers[(streetJson as unknown as { tier: string }).tier];
+             // 行蹤唯一來源：占用登記＋出征倒數（同一份判斷，街上名單與找人頁共用）
+-            const occupancy = s.session.occupancyHost.service;
+-            const whereaboutsNow = (realId: string) => captiveOrEnvoy(realId) ?? whereaboutsOf(realId, occupancy.query(realId),
+-                s.session.gameTime.totalSeasonsElapsed, Date.now(), s.session.travel);
++            const whereaboutsNow = (realId: string) => s.session.whereaboutsNowOf(realId);
+             const roster = buildStreetRoster({
+                 retainers: owned,
+                 visitors,
+diff --git a/docs/reports/unknown-faction-list.md b/docs/reports/unknown-faction-list.md
+new file mode 100644
+index 000000000..4b2fe018f
+--- /dev/null
++++ b/docs/reports/unknown-faction-list.md
+@@ -0,0 +1,11 @@
++# 判斷不出勢力、目前仍會上街的人（R33b）
++
++| id | 姓名 | 為何判斷不出 |
++|---|---|---|
++| cai-yan | 蔡琰 | 父蔡邕已故，無所屬諸侯 |
++| tang-ji | 唐姬 | 少帝遺孀，無所屬諸侯 |
++| zhang-ning | 張寧 | 黃巾張角之女，名冊沒有黃巾勢力 |
++| zou-shi | 鄒氏 | 張濟遺孀，名冊沒有張濟／張繡勢力 |
++| xiahou-shi | 夏侯氏 | 夫張飛，開局多半在玩家麾下 |
++
++要歸給某勢力，在 assets/resources/data/life-city-kin.json 加一筆即可。
+diff --git a/tests/LifeCityPresence.test.ts b/tests/LifeCityPresence.test.ts
+index 0064743dc..2e229c360 100644
+--- a/tests/LifeCityPresence.test.ts
++++ b/tests/LifeCityPresence.test.ts
+@@ -1,14 +1,15 @@
+ import { TestSuite, assert } from './TestRunner';
+ import * as fs from 'fs';
+ import * as path from 'path';
+-import { cityOutsiderIds, type RivalRosterTable } from '../assets/scripts/core/life/LifeCityPresence';
++import { cityOutsiderIds, type CityKinTable, type RivalRosterTable } from '../assets/scripts/core/life/LifeCityPresence';
+ import { createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+-import { pickStreetVisitorIds, POOL_PICK_PER_SEASON } from '../assets/scripts/ui/life/StreetVisitorPool';
++import { pickStreetVisitorIds } from '../assets/scripts/ui/life/StreetVisitorPool';
+ 
+ const read = <T>(name: string): T => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data', name), 'utf8')) as T;
+ const table = read<{ nations: RivalRosterTable }>('rival-rosters.json').nations;
+ const pool = read<{ ids: string[] }>('life-street-visitor-pool.json').ids;
++const kin = read<{ members: CityKinTable }>('life-city-kin.json').members;
+ 
+ export function createLifeCityPresenceSuite(): TestSuite {
+     const suite = new TestSuite('LifeCityPresence（別國的人不在城裡）');
+@@ -28,20 +29,40 @@ export function createLifeCityPresenceSuite(): TestSuite {
+         assert.equals(true, out.has('zhuge-liang'));
+     });
+ 
+-    suite.test('每一季扣掉城外的人，訪客仍抽得滿 24 位（街不會空）', () => {
+-        const out = cityOutsiderIds(world, table, []);
++    suite.test('親屬依父兄夫家歸勢力；勢力滅亡後放出來', () => {
++        const out = cityOutsiderIds(world, table, [], kin);
++        for (const id of ['cao-hua', 'sun-lu-ban', 'zhen-ji', 'da-qiao', 'dong-bai', 'hua-man']) assert.equals(true, out.has(id), id);
++        assert.equals(false, out.has('cai-yan'));
++        const fallen: RivalWorld = { nations: world.nations.map((n) => (n.id === 'wu' ? { ...n, fallen: true } : n)) };
++        assert.equals(false, cityOutsiderIds(fallen, table, [], kin).has('sun-lu-ban'));
++        for (const id of Object.keys(kin)) assert.isTrue(!!table[kin[id].nation], `${id} 的勢力 ${kin[id].nation} 不在名冊表`);
++    });
++
++    suite.test('每一季扣掉城外的人，在野訪客仍夠補滿大街的訪客名額（4 位）', () => {
++        const out = cityOutsiderIds(world, table, [], kin);
+         for (let season = 0; season < 12; season++) {
+             const pick = pickStreetVisitorIds(pool, Array.from(out), season);
+-            assert.equals(POOL_PICK_PER_SEASON, pick.length);
++            assert.isTrue(pick.length >= 4, `只剩 ${pick.length} 位`);
+             assert.equals(0, pick.filter((id) => out.has(id)).length);
+         }
+     });
+ 
++    suite.test('大廳走動：被俘、出使的不出現；全都不在時留主將', () => {
++        const session = new GameSession();
++        const roster = [
++            { id: 'a', name: 'a', age: 20 }, { id: 'b', name: 'b', age: 20, captivity: { nationId: 'wei', sinceSeason: 0 } },
++        ];
++        (session as unknown as { _roster: { getAll(): unknown[] } })._roster.getAll = () => roster;
++        assert.equals('a', session.hallCandidates().map((c) => c.id).join());
++        (session as unknown as { _whereaboutsOfMember(): { away: boolean } })._whereaboutsOfMember = () => ({ away: true });
++        assert.equals('a', session.hallCandidates().map((c) => c.id).join(), '全都不在：留一位沒被俘的');
++    });
++
+     suite.test('非洛陽開局（商人，揚州）：真的 GameSession，江東君臣一樣不在城裡', () => {
+         const session = new GameSession();
+         session.setPlayerOriginId('merchant');
+-        const out = cityOutsiderIds(session.rivals, table, session.heldPrisonerIds());
+-        for (const id of ['sun-quan', 'zhou-yu', 'cao-cao', 'liu-bei', 'zhuge-liang']) assert.equals(true, out.has(id), id);
++        const out = cityOutsiderIds(session.rivals, table, session.heldPrisonerIds(), kin);
++        for (const id of ['sun-lu-ban', 'sun-quan', 'zhou-yu', 'cao-cao', 'liu-bei', 'zhuge-liang']) assert.equals(true, out.has(id), id);
+     });
+ 
+     return suite;
+-- 
+2.43.0
+
