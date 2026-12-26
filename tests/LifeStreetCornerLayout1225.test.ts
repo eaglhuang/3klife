@@ -48,7 +48,7 @@ export function createLifeStreetCornerLayout1225Suite(): TestSuite {
 
     suite.test('圓鈕開著時需求條與事件列收起', () => {
         const read = (f: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', f), 'utf8');
-        assert.isTrue(read('LifeProtoScene.ts').indexOf('setHidden(busy || !!this.radial?.isOpen)') > 0);
+        assert.isTrue(read('LifeProtoScene.ts').indexOf('setHidden(busy || !!this.ring)') > 0);
         assert.isTrue(read('LifeStreetSocialHost.ts').indexOf('if (this.o.menuOpen?.()) this.needPanel.node.active = false;') > 0);
     });
 

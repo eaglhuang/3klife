@@ -1,6 +1,6 @@
 /**
- * LifeStreetTapStory.test.ts — 首訪找人階段點小人一律開劇情頁（原型呼叫，假 this）
- * 鎖住：searching 時點非目標、目標、已找過的人都會 openTalk；目標會存檔；完成找齊時仍開劇情頁；非 searching 行為不變。
+ * LifeStreetTapStory.test.ts — 首訪找人階段點小人只記找到；其他時候開環形選單（原型呼叫，假 this）
+ * 鎖住：舊劇情頁已刪：searching 不開任何頁；目標會存檔；非 searching 開環形選單。
  */
 import { assert, TestSuite } from './TestRunner';
 import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
@@ -20,7 +20,9 @@ function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
     self.t = (k: string) => k;
     self.hud = { showLine: () => undefined, refresh: () => undefined, showComplete: () => undefined };
     self.flashActor = () => { calls.push('flash'); };
-    self.openTalk = (a: { id: string }) => { calls.push(`talk:${a.id}`); };
+    self.openRing = (a: { id: string }) => { calls.push(`ring:${a.id}`); return false; };
+    self.showStoryWhy = () => undefined;
+    self.social = null;
     // 打招呼（greetActor）另有自己的測試；這裡只要它不出錯、不影響開劇情頁的斷言
     self.greetActor = () => undefined;
     self.streetActs = { stopActor: () => undefined }; // 互動播放器另有自己的測試
@@ -38,38 +40,37 @@ export function createLifeStreetTapStorySuite(): TestSuite {
     const suite = new TestSuite('LifeStreetTapStory (首訪找人點小人開劇情)');
     const tap = (self: Fake, a: { id: string }) => (LifeProtoScene.prototype as unknown as Fake).onPersonTapped.call(self, a);
 
-    suite.test('searching：點非目標的人仍開劇情頁，且不算找到', () => {
+    suite.test('searching：點非目標的人不開頁，且不算找到', () => {
         resetStreetFirstVisitMemory();
         const visit = searchingVisit();
         const { self, calls } = fakeScene(visit);
         tap(self, actor('x'));
-        assert.isTrue(calls.includes('talk:x'), '非目標應開劇情頁');
-        assert.isFalse(calls.includes('flash'), '非目標不閃');
+        assert.equals('', calls.join(','), '不開任何頁');
         assert.equals(0, visit.state.foundIds.length);
     });
 
-    suite.test('searching：點目標會找到、閃、存檔，並開劇情頁', () => {
+    suite.test('searching：點目標會找到、閃、存檔', () => {
         resetStreetFirstVisitMemory();
         const visit = searchingVisit();
         const { self, calls } = fakeScene(visit);
         tap(self, actor('t1'));
-        assert.equals('flash,talk:t1', calls.join(','));
+        assert.equals('flash', calls.join(','));
         assert.isTrue(visit.state.foundIds.includes('t1'));
         const saved = openStreetFirstVisit();
         assert.isTrue(saved.state.foundIds.includes('t1'), '目標應已存檔');
     });
 
-    suite.test('searching：點已找過的目標仍開劇情頁，不重複閃', () => {
+    suite.test('searching：點已找過的目標不重複閃', () => {
         resetStreetFirstVisitMemory();
         const visit = searchingVisit();
         const { self, calls } = fakeScene(visit);
         tap(self, actor('t1'));
         calls.length = 0;
         tap(self, actor('t1'));
-        assert.equals('talk:t1', calls.join(','));
+        assert.equals('', calls.join(','));
     });
 
-    suite.test('searching：找齊最後一位時仍開劇情頁（完成只改 hud 文字，不擋）', () => {
+    suite.test('searching：找齊最後一位時呼叫完成處理', () => {
         resetStreetFirstVisitMemory();
         const visit = searchingVisit();
         const { self, calls } = fakeScene(visit);
@@ -78,16 +79,16 @@ export function createLifeStreetTapStorySuite(): TestSuite {
         calls.length = 0;
         tap(self, actor('t3'));
         assert.isTrue(calls.includes('done'), '找齊應呼叫完成處理');
-        assert.isTrue(calls.includes('talk:t3'), '找齊後仍應開劇情頁');
         assert.equals('done', visit.phase);
     });
 
-    suite.test('非 searching（已完成）：只開劇情頁，不閃、不找', () => {
+    suite.test('非 searching（已完成）：開環形選單，不閃、不找', () => {
         resetStreetFirstVisitMemory();
         const visit = new StreetFirstVisit(undefined, { phase: 'done', guideId: 'g', targetIds: ['t1'], foundIds: ['t1'] });
         const { self, calls } = fakeScene(visit);
+        self.firstGuide = null;
         tap(self, actor('t1'));
-        assert.equals('talk:t1', calls.join(','));
+        assert.equals('ring:t1', calls.join(','));
     });
 
     return suite;
