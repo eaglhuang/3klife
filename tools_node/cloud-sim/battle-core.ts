@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -383,6 +383,20 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             const mode = spec.mode;
             // rush（手動早出陣）：先讓主將出陣再派兵
             if (spec.rush && turn >= (spec.lock ?? 1) && ctrl.tryDelegateGeneralSortie() && !sortieTurn) { sortieTurn = turn; if (spec.pen && turn <= 3) pg.currentHp = Math.floor(pg.currentHp * 0.7); }
+            // 代打修法：first＝派兵前先照原時機試出主將；reserve＝主將沒出陣時留一個空出兵口給主將
+            if (spec.dfix === 'first' && ctrl.tryDelegateGeneralSortie() && !sortieTurn) sortieTurn = turn;
+            // tN＝第 N 回合起，派兵前不看時機規則直接出主將（之前照原規則、原順序）
+            const tn = /^r?t(\d+)$/.exec(spec.dfix ?? '');
+            if (tn && turn >= Number(tn[1]) && !sortieTurn) {
+                const cfg = (ctrl as any).delegateSortieConfig; (ctrl as any).delegateSortieConfig = { ...cfg, enabled: false };
+                if (ctrl.tryDelegateGeneralSortie()) sortieTurn = turn;
+                (ctrl as any).delegateSortieConfig = cfg;
+            }
+            if (spec.dfix === 'first2' && turn >= 2 && ctrl.tryDelegateGeneralSortie() && !sortieTurn) sortieTurn = turn;
+            // cA_S／rcA_S＝改代打出陣門檻：交戰折損率 A%、我方占比 S%（r＝同時留出兵口）
+            const th = /^r?c(\d+)_(\d+)$/.exec(spec.dfix ?? '');
+            if (th) (ctrl as any).delegateSortieConfig = { enabled: true, clashAttritionRate: Number(th[1]) / 100, losingShareRate: Number(th[2]) / 100 };
+            const freeLanes = (): number => [0, 1, 2, 3, 4].filter((l) => !ctrl.state.getCell(l, 0)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, 0)).length;
             if (mode === 'combo') {
                 // 混合洗版：先出 3 支混編，剩下的空出兵口塞鄉勇到上限
                 const lim = (ctrl as any).turnManager.playerDeployLimit; let done = 0;
@@ -396,7 +410,10 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 }
             } else             if (mode === 'auto') {
                 const lim = (ctrl as any).turnManager.playerDeployLimit;
-                for (let i = 0; i < lim && (ctrl as any).turnManager.canDeployPlayer(); i += 1) if (!ctrl.tryDelegateDeployAuto()?.ok) break;
+                for (let i = 0; i < lim && (ctrl as any).turnManager.canDeployPlayer(); i += 1) {
+                    if (/^r(eserve|t|c)/.test(spec.dfix ?? '') && !sortieTurn && !pg.isDead() && freeLanes() <= 1) break;
+                    if (!ctrl.tryDelegateDeployAuto()?.ok) break;
+                }
             } else if (mode === 'fill' || mode === 'militia') {
                 const lim = (ctrl as any).turnManager.playerDeployLimit; let done = 0;
                 const first = Math.max(0, ctrl.pickDelegateLane());
