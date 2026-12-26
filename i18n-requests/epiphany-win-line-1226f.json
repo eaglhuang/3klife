@@ -1,0 +1,6 @@
+{
+  "task": "epiphany-win-line-1226f",
+  "requests": [
+    { "key": "ui.epiphany.line1_win", "zhTW": "打贏這一仗，你有了新領悟。", "screen": "prisoner_epiphany", "maxWidth": 14, "note": "頓悟小卡第一行，打贏後（沒抓到人）的版本；放走俘虜那條仍用 ui.epiphany.line1。" }
+  ]
+}
