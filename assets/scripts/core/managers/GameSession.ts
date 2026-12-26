@@ -5409,6 +5409,13 @@ export class GameSession implements AcademyRecordPort {
         this._victoryEpiphanyClan = null;
     }
 
+    /** 取走了但小卡還沒露出就離開大廳：放回去，回大廳再問（不算問過） */
+    public returnVictoryEpiphany(): void {
+        if (this._victoryEpiphanyAskedKey !== this._victoryEpiphanyKey()) return;
+        this._victoryEpiphanyAskedKey = null;
+        this._victoryEpiphanyClan = this.clanUuid;
+    }
+
     public get victoryEpiphanyDue(): boolean {
         return this._victoryEpiphanyClan === this.clanUuid;
     }
