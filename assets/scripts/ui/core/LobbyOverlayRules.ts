@@ -10,6 +10,13 @@
 
 import { STREET_ENTRY_LAYOUT, entryButtonLayout, honorBottomLandscape, type LobbyRect } from './LobbyEntryLayout';
 
+/** 任務板、任務詳情、進行中這幾頁開著時逛逛鈕要收起（v63：鈕和任務卡疊在一起，想點逛逛卻點到卡） */
+const MISSION_SCREEN_NODES: ReadonlySet<string> = new Set(['HallBoardHost', 'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen']);
+
+export function missionScreenOpen(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
+    return children.some((c) => MISSION_SCREEN_NODES.has(c.name) && c.activeInHierarchy);
+}
+
 /** 讓出去逛逛鈕暫時隱藏的理由登記簿：任何一個理由還在，鈕就收起 */
 export class StreetEntryGate {
     private readonly _reasons = new Set<string>();
