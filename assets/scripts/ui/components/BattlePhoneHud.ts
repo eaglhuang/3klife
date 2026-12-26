@@ -79,6 +79,7 @@ const PLATE_EDGE = new Color(150, 116, 60, 255);
 const OWN_BAR = new Color(52, 122, 214, 255);
 const ENEMY_BAR = new Color(178, 48, 78, 255);
 const SP_BAR = new Color(214, 174, 82, 255);
+const TEXT_PANEL_BACK = new Color(14, 28, 62, 240);
 const BAR_TRACK = new Color(16, 32, 66, 220);
 
 @ccclass('BattlePhoneHud')
@@ -739,6 +740,11 @@ export class BattlePhoneHud extends Component {
         label.node.setPosition(0, 0, 0);
         const local = { x: 0, y: 0, w: rect.w, h: rect.h };
         this._glass(box, frame, local, local);
+        // 字多又蓋在血條上：玻璃底下墊一層近乎不透明的深藍，後面的字才不會透上來
+        const back = this._pen(box.getChildByName('Glass')!);
+        back.fillColor = TEXT_PANEL_BACK;
+        back.roundRect((-w / 2 + 1) * u, (-rect.h / 2 + 1) * u, (w - 2) * u, (rect.h - 2) * u, 6 * u);
+        back.fill();
     }
 
     private _drawOfficers(frame: BattlePhoneFrame): void {
