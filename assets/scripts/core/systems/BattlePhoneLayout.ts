@@ -49,7 +49,15 @@ export const PHONE_MIN_GAP = 8;
 export const PHONE_MAIN_TOUCH = 60;
 /** 奧義鈕圓徑（直拿與橫拿相同）；圈外下方另有名牌，整顆格高 PHONE_ULT_BOX_H、下緣不動 */
 export const PHONE_ULT_CIRCLE = 70;
+/** 整格高 = 圓徑 + 名牌高 − 塞進圓下的量；格下緣 = 名牌下緣 */
 export const PHONE_ULT_BOX_H = 98;
+/** 名牌 90×30，上緣塞進圓下 PHONE_ULT_TUCK；招名在上行、SP 在下行，兩行都在名牌內 */
+export const PHONE_ULT_PLATE_W = 90;
+export const PHONE_ULT_PLATE_H = 30;
+export const PHONE_ULT_TUCK = 2;
+/** 名牌內兩行的位置（自名牌上緣往下）與行高 */
+export const PHONE_ULT_NAME_ROW = { dy: 2, h: 14 };
+export const PHONE_ULT_SP_ROW = { dy: 16, h: 14 };
 /** 沒有瀏海時左右至少留的邊距 */
 const SIDE_MIN = 12;
 const OFFICER_COUNT = 4;
@@ -112,8 +120,8 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
     const endTurn = rect(r - 140, b - 100, 140, 100);
     const duel = rect(r - 216, b - 68, 68, 68);
     const tactics = rect(r - 292, b - 68, 68, 68);
-    // 圓在整顆格的上段（格下緣 b-8 不動）；名牌在圈外下方
-    const ultimate = rect(r - 380 + (80 - PHONE_ULT_CIRCLE) / 2, b - 8 - PHONE_ULT_BOX_H, PHONE_ULT_CIRCLE, PHONE_ULT_CIRCLE);
+    // 圓在整顆格的上段；名牌在圈外下方，格下緣與計謀、出陣同在 b
+    const ultimate = rect(r - 380 + (80 - PHONE_ULT_CIRCLE) / 2, b - PHONE_ULT_BOX_H, PHONE_ULT_CIRCLE, PHONE_ULT_CIRCLE);
     const spBar = rect(r - 292, b - 124, 292, 16);
     const toastW = Math.max(0, Math.min(340, 2 * (center - side)));
     const officerPanel = rect(side, b - 140, 408, 142);
@@ -205,6 +213,19 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
         officerClose: rect(r - 56, officerPanel.y + 8, 48, 48),
         // 直拿教學卡放在鼓舞條與部將列的位置，不蓋住戰場前線；長句往上長
         ...tutorialOf(rect(l, spY, span, 80)),
+    };
+}
+
+/**
+ * 奧義鈕的名牌與兩行字（左上為原點，同畫布座標）。ult 是圓的矩形（70×70）。
+ * 名牌上緣 = 圓下緣 − PHONE_ULT_TUCK；名牌下緣 = 整格下緣（ult.y + PHONE_ULT_BOX_H）。
+ */
+export function ultPlateRects(ult: PhoneRect): { plate: PhoneRect; name: PhoneRect; sp: PhoneRect } {
+    const plate = rect(ult.x + (ult.w - PHONE_ULT_PLATE_W) / 2, ult.y + ult.h - PHONE_ULT_TUCK, PHONE_ULT_PLATE_W, PHONE_ULT_PLATE_H);
+    return {
+        plate,
+        name: rect(plate.x, plate.y + PHONE_ULT_NAME_ROW.dy, plate.w, PHONE_ULT_NAME_ROW.h),
+        sp: rect(plate.x, plate.y + PHONE_ULT_SP_ROW.dy, plate.w, PHONE_ULT_SP_ROW.h),
     };
 }
 

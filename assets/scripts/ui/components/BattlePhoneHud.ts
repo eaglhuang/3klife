@@ -13,7 +13,7 @@
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
-import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, ultPlateRects, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import { timeLimitNoticeOf, type TimeLimitNotice } from '../../core/systems/TimeLimitNotice';
 import type { SupportSlotView } from '../../core/systems/BattleSupportRow';
 import { findNodeDeep } from '../core/BattleTouchEnlargeApplier';
@@ -76,15 +76,10 @@ const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tact
 
 const IVORY = new Color(244, 236, 218, 255);
 const GOLD = new Color(244, 206, 96, 255);
-/** 奧義鈕：圓徑 70 css；招名與 SP 整塊在圈外下方的名牌（90×30，上緣塞進圈下 2 css） */
-const ULT_CIRCLE = 70;
-const ULT_PLATE_W = 90;
-const ULT_PLATE_H = 30;
-const ULT_PLATE_TUCK = 2;
-/** 名牌內文字列：中心位置（自名牌上緣往下的比例） */
-const ULT_TEXT_ROWS = [['UltLabel', 0.3], ['SpPctLabel', 0.75]] as const;
-/** 奧義鈕上的頭像：直徑佔圓徑的比例（置中） */
+/** 奧義鈕上的頭像：直徑佔圓徑的比例（置中）；圓徑與名牌幾何見 ultPlateRects */
 const ULT_FACE_SCALE = 0.8;
+/** 奧義鈕上要擺進名牌的文字節點（招名、SP） */
+const ULT_TEXT_NODES = ['UltLabel', 'SpPctLabel'] as const;
 const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
@@ -189,7 +184,7 @@ export class BattlePhoneHud extends Component {
         // 奧義鈕上的主將頭像是手機版才加的子節點，離開手機版時一起拿掉
         const ult = findNodeDeep(this._canvas, 'UltimateBtn');
         this._drop(ult?.getChildByName('UltFace') ?? null);
-        for (const [name] of ULT_TEXT_ROWS) {
+        for (const name of ULT_TEXT_NODES) {
             const widget = ult?.getChildByName(name)?.getComponent(Widget);
             if (widget) { widget.enabled = true; widget.updateAlignment(); }
         }
@@ -514,30 +509,39 @@ export class BattlePhoneHud extends Component {
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
         const rect = frame.layout.buttons.ultimate;
-        const size = rect ? Math.min(rect.w, rect.h) : ULT_CIRCLE;
+        if (!rect) return;
         face.setPosition(0, 0, 0);
-        this._face(face, frame, size * ULT_FACE_SCALE, cmd.generalId, ready);
+        this._face(face, frame, Math.min(rect.w, rect.h) * ULT_FACE_SCALE, cmd.generalId, ready);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
         op.opacity = ready ? 255 : 200;
-        this._ultText(ult, face, frame.unitsPerPx);
+        this._ultText(ult, face, rect, frame.unitsPerPx);
     }
 
-    /** 招名與 SP 放在圈外下方的深色名牌裡（名牌上緣塞進圈下 2 css）；圈內只留主將的臉 */
-    private _ultText(ult: Node, face: Node, u: number): void {
-        const half = (ult.getComponent(UITransform)?.height ?? ULT_CIRCLE * u) / 2;
-        const top = -half + ULT_PLATE_TUCK * u;
-        const plateH = ULT_PLATE_H * u;
-        for (const [name, frac] of ULT_TEXT_ROWS) {
+    /**
+     * 招名與 SP 放在圈外下方的深色名牌裡，幾何由 ultPlateRects 算（css，左上為原點）。
+     * 換成 cocos 座標（y 向上、原點＝圓心）再乘 u。名牌畫在頭像節點（縮放 1/k，單位即畫布單位）；
+     * 文字是奧義鈕的子節點（縮放 k），位置要除以 k。圈內只留主將的臉。
+     */
+    private _ultText(ult: Node, face: Node, rect: PhoneRect, u: number): void {
+        const k = ult.scale.x || 1;
+        const p = ultPlateRects(rect);
+        const cx = rect.x + rect.w / 2;
+        const cy = rect.y + rect.h / 2;
+        const sx = (x: number): number => (x - cx) * u;
+        const sy = (y: number): number => -(y - cy) * u;
+        const place = (name: string, r: PhoneRect): void => {
             const node = ult.getChildByName(name);
-            if (!node) continue;
+            if (!node) return;
             const widget = node.getComponent(Widget);
             if (widget) widget.enabled = false;
-            node.setPosition(0, top - plateH * frac, 0);
-        }
+            node.setPosition((sx(r.x + r.w / 2)) / k, sy(r.y + r.h / 2) / k, 0);
+        };
+        place(ULT_TEXT_NODES[0], p.name);
+        place(ULT_TEXT_NODES[1], p.sp);
         const g = this._pen(this._child(face, 'TextShade'));
         g.node.setSiblingIndex(face.children.length - 1);
         g.fillColor = new Color(8, 14, 30, 200);
-        g.roundRect(-ULT_PLATE_W * u / 2, top - plateH, ULT_PLATE_W * u, plateH, 6 * u);
+        g.roundRect(sx(p.plate.x), sy(p.plate.y + p.plate.h), p.plate.w * u, p.plate.h * u, 6 * u);
         g.fill();
     }
 
