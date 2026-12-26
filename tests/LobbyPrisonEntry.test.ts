@@ -70,7 +70,7 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
         assert.equals(domestic.items.length - 1, visibleCategoryItems(domestic, hidden).length);
         assert.equals('prison', actionAt('domestic', domestic.items.length - 1) ?? '');
         assert.equals(null, actionAt('domestic', domestic.items.length - 1, hidden));
-        const input = { leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
+        const input = { seat: 'jing', leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
         const shown = buildLobbyCityHubView(input);
         const hiddenView = buildLobbyCityHubView({ ...input, hiddenActions: hidden });
         assert.equals(shown.visibleSubCount - 1, hiddenView.visibleSubCount);

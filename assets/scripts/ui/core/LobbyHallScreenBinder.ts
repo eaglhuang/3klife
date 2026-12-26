@@ -167,6 +167,8 @@ export interface LobbyHallTopbarView {
     /** 直屏頂列：主將名（粗體大字）與「官職 X · 勢力」一行；橫屏不用 */
     portraitLeadName?: string;
     portraitOfficerLine?: string;
+    /** 橫屏名牌上行：玩家勢力名 */
+    factionName?: string;
     timeLabel?: string;
     /** 世家總覽卡片兩行字（取代設計稿示意文字） */
     clanSubtitle?: string;
@@ -483,7 +485,10 @@ export class LobbyHallScreenBinder {
                 applyField('LobbyHallScreen_div_6', view.portraitLeadName);
                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
                 this._stackPortraitNameplate();
-            } else applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+            } else {
+                if (view.factionName !== undefined) applyField('LobbyHallScreen_div_6', view.factionName);
+                applyField('LobbyHallScreen_div_7', view.officerSubtitle);
+            }
             this._syncLeadAvatar();
         }
         if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);

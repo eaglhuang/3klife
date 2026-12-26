@@ -139,7 +139,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
     suite.test('大廳選單：階位 1 的鎖頭標籤與開放標籤；沒給階位不鎖', () => {
         load();
         const base = {
-            leadName: null, officerRank: '鄉里義士', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0,
+            seat: 'jing', leadName: null, officerRank: '鄉里義士', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0,
             totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const,
         };
         const locked = buildLobbyCityHubView({ ...base, officerTier: 1 });

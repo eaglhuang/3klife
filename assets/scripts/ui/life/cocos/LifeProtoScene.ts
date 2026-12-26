@@ -40,7 +40,7 @@ import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { LifeStreetEncounter } from './LifeStreetEncounter';
 import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
-import cityNameJson from '../../../../resources/data/life-city-map.luoyang.json';
+import { homeCityId, homeCityName } from '../../../core/world/CityStartOwners';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
 import type { GreetMood } from '../../../core/life/LifeGreetLine';
@@ -2597,6 +2597,7 @@ export class LifeProtoScene extends Component {
                 },
                 canEnter: (id) => !!this.registry.getScene(id),
                 weather: () => this.weatherState(),
+                cityName: () => homeCityName(services().session.playerHallMapSeat, (key) => this.t(key)),
                 // 進景點只換場景，不自動彈視窗；讓玩家先看到畫面，點熱區才開技能面板
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
@@ -3873,7 +3874,7 @@ export class LifeProtoScene extends Component {
     /** 市場時段推進：在市場的武將依決策買賣；有街頭稱讚就用底部台詞條顯示 */
     private tickMarket(): void {
         const actors = this.actors.map((a) => ({ realId: this.realIdOfActor(a.id), sceneId: a.sceneId }));
-        const text = runLifeMarketSlot({ season: this.absSeason(), slotSeq: this.pacer.nextMarketSeq(), actors, cityId: this.opts.cityId });
+        const text = runLifeMarketSlot({ season: this.absSeason(), slotSeq: this.pacer.nextMarketSeq(), actors, cityId: this.opts.cityId ?? homeCityId(services().session.playerHallMapSeat) });
         if (text) this.showHintLine(text);
     }
 
@@ -4910,7 +4911,7 @@ export class LifeProtoScene extends Component {
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
         this.topBar.refresh({
             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
-            title: `${(cityNameJson as { name: string }).name}・${place}`,
+            title: `${homeCityName(session.playerHallMapSeat, (key) => this.t(key))}・${place}`,
             subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
             money: `${this.t('ui.resource.silver')} ${silver}`,
         });

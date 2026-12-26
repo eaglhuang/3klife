@@ -255,7 +255,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -671,7 +671,7 @@ export class LobbyScene extends Component {
     /** 城池子選單的原父節點與順序（大廳開著時暫時搬到大廳上層） */
     private _cityHubSubMenuHome: { parent: Node; index: number } | null = null;
     private _cityHubAvatarId: string | null = null;
-    /** 城池卡目前檢視的城（PROG-M2 兩城切換）；null＝主城（新野）原樣 */
+    /** 城池卡目前檢視的城（PROG-M2 兩城切換）；null＝玩家的城 */
     private _cityHubCityId: string | null = null;
     private _cityHubCityList: CityProfile[] | null = null;
     private _officerPanels: OfficerPanelsController<UIScreenPreviewHost> | null = null;
@@ -3123,8 +3123,6 @@ export class LobbyScene extends Component {
                 if (action) this._runCityHubAction(action);
             } })),
         ]);
-        // 城池卡起點＝第一座城（洛陽）；點「換城」才沿相鄰城切換
-        if (!this._cityHubCityId) this._cityHubCityId = this._cityHubCityProfiles()[0]?.cityId ?? null;
         this._refreshCityHub();
         const refresh = (): void => { this._refreshCityHub(); };
         const event = services().event;
@@ -3145,15 +3143,9 @@ export class LobbyScene extends Component {
         return this._cityHubCityList;
     }
 
-    /** 城池卡兩城切換：未切換時先進第一座城；之後沿相鄰城切（規則在 switchCityHubCity） */
+    /** 城池卡換城：玩家的城 → 有城市資料的別城 → 回玩家的城（規則在 nextCityHubView） */
     private _onCitySwitchTap(): void {
-        const cities = this._cityHubCityProfiles();
-        const current = cities.find((c) => c.cityId === this._cityHubCityId);
-        const next = current?.adjacency[0];
-        if (!current || !next) return;
-        const r = switchCityHubCity(cities, current.cityId, next);
-        if (!r.ok) return;
-        this._cityHubCityId = r.cityId;
+        this._cityHubCityId = nextCityHubView(this._cityHubCityProfiles(), services().session.playerHallMapSeat, this._cityHubCityId);
         this._refreshCityHub();
     }
 
@@ -3225,6 +3217,7 @@ export class LobbyScene extends Component {
         // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
         const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
         const view = buildLobbyCityHubView({
+            ...cityHubCityInput(this._cityHubCityProfiles(), session.playerHallMapSeat, this._cityHubCityId),
             leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
             officerRank: officerDisplayOf(session.officerState).rankName,
             gold: wallet.gold,
@@ -3241,7 +3234,6 @@ export class LobbyScene extends Component {
             territoryCount: session.territories.length,
             cityCount: worldTableCityCounts(session.playerHallMapSeat, session.rivals.nations)?.player,
             rivals: session.rivals,
-            city: this._cityHubCityId ? this._cityHubCityProfiles().find((c) => c.cityId === this._cityHubCityId) ?? null : null,
             translate: (key, fallback) => this._academyText(key, fallback),
             openCategory: this._cityHubCategory,
             actionLabels: {
@@ -7135,7 +7127,8 @@ export class LobbyScene extends Component {
             troops: shown('troops', session.military.cityTroops),
             officerSubtitle: `官職 ${rankName} · 主將 ${leadName}`,
             portraitLeadName: leadName,
-            portraitOfficerLine: `官職 ${rankName} · 蜀漢舊部`,
+            portraitOfficerLine: `官職 ${rankName} · ${this._academyText('world.nation.player', '我軍')}`,
+            factionName: this._academyText('world.nation.player', '我軍'),
             clanSubtitle: clanCard.subtitle,
             clanLine: clanCard.line,
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),

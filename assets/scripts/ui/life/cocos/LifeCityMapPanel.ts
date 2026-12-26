@@ -73,6 +73,8 @@ const DISTRICTS = (districtsJson as unknown as { districts: LifeDistrict[] }).di
 interface Area { l: number; r: number; t: number; b: number }
 
 export interface CityMapHost {
+    /** 玩家的城名（地圖標題）；分區與景點資料各城共用 */
+    cityName(): string;
     /** 該場景是否能真的切過去（生活層服務認得且有圖） */
     canEnter(sceneId: string): boolean;
     /** 點「前往」：宿主切場景；action 為 practice 時再開該場景的練習面板 */
@@ -336,7 +338,7 @@ export class LifeCityMapPanel extends Component {
 
         this.renderPins(rects, pinD);
 
-        this.topBar(barH, () => this.onClose(), `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`);
+        this.topBar(barH, () => this.onClose(), `${this.host.cityName()}${this.tr('life.citymap.citySuffix', '城')}`);
         if (this.host.layer) {
             const count = this.text('life.layers.city_count', '{0} 位武將在城中', String(this.people().length));
             // 分兩行：擠在一行會被自動縮字，看起來扁

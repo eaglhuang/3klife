@@ -11,6 +11,7 @@
 import { RELATION_TIER_LABEL, relationTier, type RivalWorld } from '../../core/systems/RivalNations';
 import { lobbyActionLock, lockedActionLabel } from '../../core/systems/OfficerFeatureUnlocks';
 import type { CityProfile } from '../../core/city/CityProfile';
+import { homeCityId, homeCityName, provinceName } from '../../core/world/CityStartOwners';
 import { resolveCityTravel, type TravelCityNode } from '../../core/city/CityTravelRange';
 import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
 
@@ -91,9 +92,6 @@ export function actionAt(open: LobbyCategoryId | null, slot: number, hidden?: Hi
  * cityPopulation／cityMorale 只剩呼叫端沒給實際值時的退路與舊存檔人口補值的算法。
  */
 export const PLAYER_HOME_CITY = {
-    name: '新野',
-    region: '荊州',
-    faction: '蜀漢舊部',
     basePopulation: 80000,
     populationPerSeason: 1500,
     baseMorale: 60,
@@ -112,6 +110,8 @@ export function cityMorale(fame: number): number {
 }
 
 export interface LobbyCityHubInput {
+    /** 玩家所在州（session.playerHallMapSeat）；城卡的城與州由它推出 */
+    readonly seat: string;
     readonly leadName: string | null;
     readonly officerRank: string;
     readonly gold: number;
@@ -141,8 +141,10 @@ export interface LobbyCityHubInput {
     readonly hiddenActions?: HiddenLobbyActions;
     /** 官職階位（PROG-2-9151）：沒給就不鎖任何按鈕；有給時未達門檻的子功能顯示「🔒名稱・X開放」 */
     readonly officerTier?: number;
-    /** 目前檢視的城市（PROG-M2 兩城切換）；沒給就維持主城（新野）顯示 */
+    /** 目前檢視的城市（PROG-M2 兩城切換）；沒給或就是玩家的城時顯示玩家的城 */
     readonly city?: CityProfile | null;
+    /** 有沒有別的城可看；false 時藏「換城」 */
+    readonly switchable?: boolean;
     /** 文字翻譯注入（i18n）；沒給就用預設中文 */
     readonly translate?: CityHubTranslate;
 }
@@ -232,25 +234,32 @@ export function rivalSummaryText(rivals: RivalWorld): string {
 }
 
 export function buildLobbyCityHubView(input: LobbyCityHubInput): LobbyCityHubFlowView {
+    const t = input.translate ?? DEFAULT_TRANSLATE;
+    const lookup = (key: string): string => t(key, key);
+    const faction = t('world.nation.player', '我軍');
+    const state = provinceName(input.seat, lookup);
+    const homeId = homeCityId(input.seat);
+    const viewed = input.city && input.city.cityId !== homeId ? input.city : null;
     const texts: Record<string, string> = {
-        lordFaction: PLAYER_HOME_CITY.faction,
+        lordFaction: faction,
         lordSub: `${input.officerRank || '白身'}　主將 ${input.leadName ?? '未定'}`,
         resGold: `金 ${num(input.gold)}`,
         resSilver: `銀兩 ${num(input.silver ?? 0)}`,
         resGem: `玉 ${num(input.gems)}`,
         resFood: `糧草 ${num(input.food)}`,
         resTroops: `兵 ${num(input.cityTroops)}`,
-        cityName: PLAYER_HOME_CITY.name,
-        cityRegion: `${PLAYER_HOME_CITY.region}・主城　${input.cityCount === undefined ? `領地 ${input.territoryCount}` : `城 ${input.cityCount}`}`,
+        cityName: homeCityName(input.seat, lookup),
+        cityRegion: `${state ? `${state}・` : ''}${t('ui.cityHub.home_city', '主城')}　${input.cityCount === undefined ? `${t('ui.cityHub.territory', '領地')} ${input.territoryCount}` : `${t('ui.cityHub.city_count', '城')} ${input.cityCount}`}`,
         cityPopulation: `人口 ${populationText(input.population ?? cityPopulation(input.totalSeasonsElapsed))}`,
         cityMorale: `民心 ${input.morale ?? cityMorale(input.fame)}`,
         cityGarrison: `守軍 ${num(input.cityTroops)} / ${num(input.cityTroopsCap)}${(input.woundedCamp ?? 0) > 0 ? `　傷兵營 ${num(input.woundedCamp ?? 0)}` : ''}`,
-        cityFaction: `陣營　${PLAYER_HOME_CITY.faction}`,
+        cityFaction: `${t('ui.general.faction', '陣營')}　${faction}`,
         cityRivals: rivalSummaryText(input.rivals),
     };
-    if (input.city) Object.assign(texts, buildCityHubCityTexts(input.city, input.territoryCount, input.translate, input.cityCount));
-    texts.citySwitchLabel = (input.translate ?? DEFAULT_TRANSLATE)('ui.cityHub.switch', '換城');
-    const actives: Record<string, boolean> = { subMenu: input.openCategory !== null };
+    if (viewed) Object.assign(texts, buildCityHubCityTexts(viewed, input.territoryCount, input.translate, input.cityCount));
+    texts.citySwitchLabel = t('ui.cityHub.switch', '換城');
+    // 換城鈕只在玩家的城有城市資料時出現（沒資料就沒有相鄰城可切）
+    const actives: Record<string, boolean> = { subMenu: input.openCategory !== null, btnCitySwitch: input.switchable !== false };
     const open = LOBBY_CATEGORIES.find(c => c.id === input.openCategory);
     const openItems = visibleCategoryItems(open, input.hiddenActions);
     texts.subMenuTitle = open ? open.label : '';
@@ -308,6 +317,27 @@ export function buildCityHubCityTexts(
             : `${regionLabel}　${translate('ui.cityHub.city_count', '城')} ${cityCount}`,
         citySpecialty: `${translate('ui.cityHub.specialtyLabel', '特產')}　${specialties.length > 0 ? specialties.join('・') : none}`,
         cityPrice: `${translate('ui.cityHub.arms', '兵器')} ${priceMultiplierText(city.priceOffset.arms)}　${translate('ui.cityHub.food', '糧食')} ${priceMultiplierText(city.priceOffset.food)}`,
+    };
+}
+
+/** 「換城」輪看的下一座：玩家的城（null）→ 其他有城市資料的城依序 → 回到玩家的城 */
+export function nextCityHubView(cities: readonly CityProfile[], seat: string, viewedId: string | null): string | null {
+    const home = homeCityId(seat);
+    const others = cities.map(c => c.cityId).filter(id => id !== home);
+    return others[others.indexOf(viewedId ?? home) + 1] ?? null;
+}
+
+/** 城卡跟城有關的輸入：州、正在看的別城資料（看自己的城時 null）、有沒有別城可換 */
+export function cityHubCityInput(
+    cities: readonly CityProfile[],
+    seat: string,
+    viewedId: string | null,
+): { readonly seat: string; readonly city: CityProfile | null; readonly switchable: boolean } {
+    const home = homeCityId(seat);
+    return {
+        seat,
+        city: cities.find(c => c.cityId === viewedId && c.cityId !== home) ?? null,
+        switchable: cities.some(c => c.cityId !== home),
     };
 }
 
