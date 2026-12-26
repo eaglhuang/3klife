@@ -42,7 +42,7 @@ export const EQUIP_TEXTS: readonly CellText[] = [
 /** 三個小標後面的英文，和「傳家寶」標題下重複的小牌：放大會擠到，收起來 */
 const EQUIP_HIDDEN: readonly string[] = ['CharacterDs3TabEquip_span_2', 'CharacterDs3TabEquip_span_4', 'CharacterDs3TabEquip_span_8', 'EquipHeirloom_tag'];
 const hiddenByUs = new WeakSet<Node>();
-const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number; wrap: boolean }>();
+const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; w: number; h: number; wrap: boolean; align: number }>();
 
 function enlargeText(root: Node): void {
     for (const { name, size, color, w, h, wrap } of EQUIP_TEXTS) {
@@ -51,12 +51,13 @@ function enlargeText(root: Node): void {
             const label = node.getComponent(Label);
             const box = node.getComponent(UITransform);
             if (!label || !box || textBefore.has(label)) continue;
-            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height, wrap: label.enableWrapText });
+            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), w: box.width, h: box.height, wrap: label.enableWrapText, align: label.horizontalAlign });
             box.setContentSize(w, h);
             label.fontSize = size;
             label.lineHeight = Math.round(size * 1.15);
             label.color = hex(color);
             if (wrap) label.enableWrapText = true;
+            if (name === GLYPH_PREFIX) label.horizontalAlign = Label.HorizontalAlign.CENTER;
             label.updateRenderData(true);
             node.getComponent(Widget)?.updateAlignment();
         }
@@ -76,6 +77,7 @@ function restoreText(root: Node): void {
         label.lineHeight = before.line;
         label.color = before.color;
         label.enableWrapText = before.wrap;
+        label.horizontalAlign = before.align;
         label.node.getComponent(UITransform)?.setContentSize(before.w, before.h);
         label.node.getComponent(Widget)?.updateAlignment();
     }
