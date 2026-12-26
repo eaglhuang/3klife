@@ -81,3 +81,12 @@
 建議先調（資料檔即可）：降低密使分數；曹操類重人才讓招賢分數提高；要有滅國得放寬 `captureShare` 或增加出兵比例（要實跑確認）。
 
 重跑：`BRAIN=rule|random|bad RUNS=30 OUT=x.json`（`lord-sim.ts`），`python3 tools_node/cloud-sim/lord-metrics.py x.json`。
+
+## 調參進度（1228 凌晨，未完，交給 F）
+- 底＝F 四支補丁（`cloud/F-conquest` 4344ae5f2）。兩種開局假設結果差很多：`rival`（收入用現行經營、兵用 `NATION_DEFS`）基準攻下率 69%、滅 0.04 家；`fixed`（F 測試那套固定收入與開局兵）攻下率 82%（和 F 的 81% 對得上）、滅 0.31 家。
+- 只照 `rival` 調到的一組（三組新種子×30 局平均）：攻下 43%、滅 1.13 家、新戰事 47／局、沒戰事季 36%、打退 12%／撤兵 25%／議和 18%、僵持 33%、密使佔命令 21%、最大勢力 12%。**搬到 `fixed` 不成立**（攻下 23%、滅 0.21），不建議直接寫進資料檔；要先定收入與糧餉怎麼算。
+  `{"exec.defenseBonus": 1.2, "exec.roundWinRatio": 1.3, "exec.loserLoss": 0.5, "exec.winnerLoss": 0.1, "exec.captureShare": 0.5, "exec.minWarTroops": 1200, "exec.maxWarSeasons": 4, "exec.besiegeBonus": 1.1, "exec.borderFriction": 8, "exec.foodPerTroop": 0.05, "exec.goldPerTroop": 1.5, "exec.allyRelation": 30, "exec.truceSeasons": 4, "exec.aidShare": 0.3, "war.minTroopRatio": 1, "war.restSeasonsAfterWar": 3, "war.maxSimultaneousWars": 4, "war.minFoodSeasons": 3, "pace.minSeasons": 8, "cunningScale": 1}`
+- 兩種開局一起搜，只搜了約 720 組，還沒有兩邊都合格的。
+- 只調資料沒能讓版圖集中（最大勢力十年約 12～15%）；要改腦或執行層。
+- 編年史三局沒做。
+- 用法：把 `tools_node/cloud-sim/lord-*.ts` 放到套好補丁的樹的 `tools_node/<任一夾>/`（需要同夾有 sim.js），`SCEN=rival|fixed DATA=覆寫.json OUT=x.json node <夾>/sim.js --script <夾>/lord-sim.ts`；掃參 `TUNE=1 TSEED=1 MIN=9 BOTH=1`。
