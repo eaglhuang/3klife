@@ -2,9 +2,11 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { zoomTiling, type ScreenZoom } from '../shared/DuelStaging';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import {
     _decorator, Component, Node, Camera, Color,
-    MeshRenderer, Material, ImageAsset, Texture2D, JsonAsset, resources, gfx, Vec4
+    MeshRenderer, Material, ImageAsset, Texture2D, gfx, Vec4
 } from "cc";
 import { utils, primitives, view } from "cc";
 import {
@@ -75,6 +77,8 @@ export class SceneBackground extends Component {
 
     /** 底圖貼圖（換背景時重新套用棋盤上移變換用） */
     private bgTexture: Texture2D | null = null;
+    private bgLease: Lease<ImageAsset> | null = null;
+    private scope: ResourceScope | null = null;
 
     /** 棋盤上移讓位的相似變換（PROG-2-10567）；恆等或尚未設定時為 null */
     private boardView: BoardViewTransform | null = null;
@@ -100,7 +104,7 @@ export class SceneBackground extends Component {
 
     onDestroy(): void {
         view.off("canvas-resize", this.applyBGMeshCover, this);
-        // 自己 new 出來的貼圖與材質：不銷毀會每場戰鬥多留約 4 MB（ImageAsset 仍由 resources 快取持有，不受影響）
+        // 自己 new 出來的貼圖與材質：不銷毀會每場戰鬥多留約 4 MB
         // 延到下一個 tick：同一幀還沒收完的渲染不要讀到已銷毀的貼圖
         const tex = this.bgTexture;
         const mat = this.bgMaterial;
@@ -110,11 +114,13 @@ export class SceneBackground extends Component {
         this.bgMaterial = null;
         this.shadeTexture = null;
         this.shadeMaterial = null;
+        const scope = this.scope;
         setTimeout(() => {
             if (tex?.isValid) tex.destroy();
             if (mat?.isValid) mat.destroy();
             if (shadeTex?.isValid) shadeTex.destroy();
             if (shadeMat?.isValid) shadeMat.destroy();
+            scope?.dispose(); // 歸還底圖
         }, 0);
     }
 
@@ -170,7 +176,8 @@ export class SceneBackground extends Component {
             const mode = backgroundNeedsMirror(t, this.wideK)
                 ? Texture2D.WrapMode.MIRRORED_REPEAT
                 : Texture2D.WrapMode.REPEAT;
-            this.bgTexture.setWrapMode(mode, mode);
+            // V 軸夾到邊緣：棋盤上移露出的下緣延伸最底列，不再重複貼上緣的樹與山
+            this.bgTexture.setWrapMode(mode, Texture2D.WrapMode.CLAMP_TO_EDGE);
             // 材質綁定的是舊取樣器：只改貼圖的 wrap 不會生效，必須重新綁定貼圖
             this.bgMaterial?.setProperty("mainTexture", this.bgTexture);
         }
@@ -339,50 +346,47 @@ export class SceneBackground extends Component {
     // ─── 私有：資料載入 ────────────────────────────────────────────────────────
 
     /** 從 scene-backgrounds.json 讀取指定 id 的背景設定 */
-    private fetchEntry(id: string): Promise<BackgroundEntry | null> {
-        return new Promise(resolve => {
-            resources.load("data/scene-backgrounds", JsonAsset, (err, jsonAsset) => {
-                if (err || !jsonAsset?.json) {
-                    UCUFLogger.warn(LogCategory.BATTLE, "[SceneBackground] 無法讀取 scene-backgrounds.json:", err?.message);
-                    resolve(null);
-                    return;
-                }
-                const list = (jsonAsset.json as { backgrounds: BackgroundEntry[] }).backgrounds ?? [];
-                const entry = list.find(b => b.id === id) ?? null;
-                if (!entry) {
-                    UCUFLogger.warn(LogCategory.BATTLE, `[SceneBackground] 找不到背景設定: id="${id}"`);
-                }
-                resolve(entry);
-            });
-        });
+    private async fetchEntry(id: string): Promise<BackgroundEntry | null> {
+        try {
+            const lease = await this.res().load<{ backgrounds?: BackgroundEntry[] }>("data/scene-backgrounds", 'json');
+            if (!lease) return null;
+            const entry = lease.asset.backgrounds?.find(b => b.id === id) ?? null;
+            if (!entry) UCUFLogger.warn(LogCategory.BATTLE, `[SceneBackground] 找不到背景設定: id="${id}"`);
+            return entry;
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.BATTLE, "[SceneBackground] 無法讀取 scene-backgrounds.json:", e);
+            return null;
+        }
     }
 
     /**
-     * 載入底圖並套用到材質的 mainTexture 屬性。
-     * 對照 Unity：Resources.Load<Texture2D>(path)。
-     * Cocos Creator 中 PNG（type=texture）的正確載入路徑：
-     *   resources.load(path, ImageAsset) → 包裝成 Texture2D → 套用到材質。
-     * 不需要 SpriteFrame（那是 UI/2D 用），純 3D 材質直接用 Texture2D 即可。
+     * 借底圖（全遊戲資源管理器，進場才載、離場歸還），包成 Texture2D 套到材質的 mainTexture。
+     * 純 3D 材質不需要 SpriteFrame。
      */
-    private applyTexture(path: string, label: string): Promise<void> {
-        return new Promise(resolve => {
-            resources.load(path, ImageAsset, (err, imageAsset) => {
-                if (err || !imageAsset) {
-                    UCUFLogger.warn(LogCategory.BATTLE, `[SceneBackground] 底圖載入失敗 (${path}):`, err?.message);
-                    resolve();
-                    return;
-                }
-                const tex = new Texture2D();
-                tex.image = imageAsset;
-                const prev = this.bgTexture;
-                this.bgTexture = tex;
-                this.bgMaterial?.setProperty("mainTexture", tex);
-                // 換背景（replay）時釋放舊 Texture2D，避免 GPU 貼圖逐次累積；ImageAsset 由 resources 快取持有，不受影響
-                if (prev && prev !== tex) prev.destroy();
-                this.syncBoardView();
-                UCUFLogger.info(LogCategory.BATTLE, `[SceneBackground] ✅ 背景底圖載入成功: ${label}`);
-                resolve();
-            });
-        });
+    private async applyTexture(path: string, label: string): Promise<void> {
+        try {
+            const lease = await this.res().load<ImageAsset>(path, 'image');
+            if (!lease) return; // 載完前已離場，管理器已代為歸還
+            const tex = new Texture2D();
+            tex.image = lease.asset;
+            const prevTex = this.bgTexture;
+            const prevLease = this.bgLease;
+            this.bgTexture = tex;
+            this.bgLease = lease;
+            this.bgMaterial?.setProperty("mainTexture", tex);
+            // 初次貼圖也要走 syncBoardView：V 軸夾到邊緣，橫拿下緣不再重複鋪樹與山
+            this.syncBoardView();
+            // 換背景（replay）時放掉舊貼圖與舊借用
+            prevTex?.destroy();
+            prevLease?.release();
+            this.syncBoardView();
+            UCUFLogger.info(LogCategory.BATTLE, `[SceneBackground] ✅ 背景底圖載入成功: ${label}`);
+        } catch (e) {
+            UCUFLogger.warn(LogCategory.BATTLE, `[SceneBackground] 底圖載入失敗 (${path}):`, e);
+        }
+    }
+
+    private res(): ResourceScope {
+        return this.scope ??= services().resource.scope('SceneBackground');
     }
 }
