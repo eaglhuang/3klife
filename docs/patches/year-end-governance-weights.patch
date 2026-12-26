@@ -1,0 +1,78 @@
+From 257603f0435c4564c18af68507fde87a0b784e42 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 07:33:11 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ranking):=20=E5=B9=B4=E7=B5=82=E6=A6=9C?=
+ =?UTF-8?q?=E6=B2=BB=E7=90=86=E6=AC=8A=E9=87=8D=E9=8D=B5=E5=90=8D=E6=94=B9?=
+ =?UTF-8?q?=E6=88=90=E5=85=A7=E6=94=BF=E4=BB=BB=E5=8B=99=20id=EF=BC=8C?=
+ =?UTF-8?q?=E5=88=BA=E6=8E=A2=E6=8B=BF=E5=BE=97=E5=88=B0=201.6=20=E5=80=8D?=
+ =?UTF-8?q?=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+agriculture／recruitment／espionage 改為 farming／arms／scouting，數值不變。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/annual-ranking-config.json |  6 +++---
+ tests/AnnualRankingCore.test.ts                  | 16 ++++++++++++++++
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/assets/resources/data/annual-ranking-config.json b/assets/resources/data/annual-ranking-config.json
+index 68f56d9de..77e4998c7 100644
+--- a/assets/resources/data/annual-ranking-config.json
++++ b/assets/resources/data/annual-ranking-config.json
+@@ -52,11 +52,11 @@
+       "maxQuarterScore": 800,
+       "maxAnnualScore": 3200,
+       "taskWeights": {
+-        "agriculture": 1,
++        "farming": 1,
+         "commerce": 1,
+-        "recruitment": 1,
++        "arms": 1,
+         "diplomacy": 1.6,
+-        "espionage": 1.6
++        "scouting": 1.6
+       },
+       "defaultTaskWeight": 1,
+       "effClampMin": 0.6,
+diff --git a/tests/AnnualRankingCore.test.ts b/tests/AnnualRankingCore.test.ts
+index bcaac0fc8..85f3c6c98 100644
+--- a/tests/AnnualRankingCore.test.ts
++++ b/tests/AnnualRankingCore.test.ts
+@@ -10,7 +10,10 @@
+  * 6. PR2 典禮演出腳本組裝、雙主持傳承、諸侯全息立繪彈幕、梯形大合照 DTO
+  */
+ 
++import { readFileSync } from 'fs';
++import { join } from 'path';
+ import { TestSuite, assert } from './TestRunner';
++import { DOMESTIC_TASK_IDS } from '../assets/scripts/core/systems/DomesticTasks';
+ import { AnnualGeneralLedger } from '../assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger';
+ import { RankingBoardRegistry, IRankingBoardProvider } from '../assets/scripts/core/systems/annual_ranking/RankingBoardRegistry';
+ import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
+@@ -126,6 +129,19 @@ export function createAnnualRankingCoreSuite(): TestSuite {
+     }
+   };
+ 
++  suite.test('正式設定的治理權重鍵名與內政任務 id 一致：刺探、外交 1.6，其餘 1', () => {
++    const real = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/annual-ranking-config.json'), 'utf8'));
++    const board = real.boards.find((b: BoardConfig) => b.boardId === 'governance') as BoardConfig;
++    assert.equals([...DOMESTIC_TASK_IDS].sort().join(','), Object.keys(board.taskWeights as Record<string, number>).sort().join(','));
++    const expected: Record<string, number> = { farming: 100, commerce: 100, diplomacy: 160, arms: 100, scouting: 160 };
++    for (const task of DOMESTIC_TASK_IDS) {
++      const ledger = new AnnualGeneralLedger(1);
++      AnnualRankingHook.recordGovernance({ generalId: 'g', quarter: 1, taskType: task, output: 100 }, ledger);
++      const score = new GovernanceRankingProvider().evaluate('g', ledger, {} as RankingContext, board);
++      assert.equals(expected[task], score, task);
++    }
++  });
++
+   suite.test('TC-RNK-01: 年度結算、帳本歸零與歷年快照封存', () => {
+     const ledger = new AnnualGeneralLedger(1);
+     ledger.recordBattlePerformance('zhao_yun', 1200, 1500, 'elite', true, 'manual');
+-- 
+2.43.0
+
