@@ -6,6 +6,8 @@
  *  - 職業借路人的 8 種大頭（npc_qheads），沒有相近職業的用小販。
  */
 import { townResidentsAt, type TownResident } from '../../core/life/LifeTownResidents';
+import { generalArtCandidates } from '../../core/systems/GeneralArtPaths';
+import { passerbyQHeadPath } from '../civilian/PasserbyQHead';
 
 const FEATURED_IDS: readonly string[] = ['npc_01', 'npc_02'];
 /** 未滿 18 歲的街坊（驛站小信差、街童） */
@@ -17,8 +19,17 @@ const OCCUPATION_BY_ID: Readonly<Record<string, string>> = {
     npc_34: 'patrol_soldier',
 };
 
+/** 有正式頭像的街坊（走 GeneralArt 的頭像目錄，不借大頭） */
+const OFFICIAL_AVATAR_IDS: readonly string[] = ['npc_01', 'npc_02'];
+
 export function residentOccupation(id: string): string {
     return OCCUPATION_BY_ID[id] ?? 'street_vendor';
+}
+
+/** 街坊的頭像素材路徑（LifeProtoScene 用）：陳伯、阿米走正式頭像，其他沿用職業大頭；沒有就回 null。 */
+export function residentHeadPath(id: string): string | null {
+    if (OFFICIAL_AVATAR_IDS.indexOf(id) >= 0) return `${generalArtCandidates(id, 'avatar')[0]}/texture`;
+    return passerbyQHeadPath(residentOccupation(id));
 }
 
 export function pickStreetResidents(slot: number, seasonsElapsed: number, cap: number): TownResident[] {

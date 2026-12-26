@@ -9,11 +9,10 @@ import { Color, Label, Layers, Node, UITransform } from 'cc';
 import type { PasserbyLineService } from '../../../core/dialogue/PasserbyLineService';
 import type { TownResident } from '../../../core/life/LifeTownResidents';
 import { CivilianStreetLayer } from '../../civilian/CivilianStreetLayer';
-import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { PasserbyTalkLayer, type PasserbyTalkHost } from '../../civilian/PasserbyTalkLayer';
 import { PASSERBY_ZH_LOCALE } from '../../civilian/PasserbyZhOnly';
 import type { PasserbyTalkConfig, TalkRect } from '../../civilian/PasserbyTalkModel';
-import { residentOccupation } from '../StreetResidents';
+import { residentHeadPath, residentOccupation } from '../StreetResidents';
 
 export interface ResidentTalkSetup {
     lines: PasserbyLineService;
@@ -40,7 +39,7 @@ export class StreetResidentCrowd {
     ) {
         this.count = list.length;
         this.layer = CivilianStreetLayer.create(parent, diameter, 0, below, () => '',
-            (i) => (list[i] ? passerbyQHeadPath(residentOccupation(list[i].id)) : null), ring);
+            (i) => (list[i] ? residentHeadPath(list[i].id) : null), ring);
         this.layer.setMaxVisible(this.count);
         this.layer.addWalkers(this.count);
         this.layer.setCrowd(this.count);
