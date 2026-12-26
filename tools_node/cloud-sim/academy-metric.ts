@@ -22,6 +22,6 @@ const n = Number(process.argv[2] ?? 1000);
 const out: Record<string, any[]> = {};
 for (const [name, policy] of [['平均練', 'greedy'], ['收益最高', 'greedy'], ['亂練', 'random']] as Array<[string, Policy]>) {
     pickShown = name === '收益最高'; out[name] = [];
-    for (let i = 0; i < n; i += 1) { snap = {}; runOne({ ...DEFAULT_OPTIONS, seed: 'base', restEnergy: 50 }, i, policy); out[name].push(snap); }
+    for (let i = 0; i < n; i += 1) { snap = {}; runOne({ ...DEFAULT_OPTIONS, seed: process.env.SEED ?? 'base', restEnergy: 50 }, i, policy); out[name].push(snap); }
 }
 process.stdout.write(JSON.stringify(out));
