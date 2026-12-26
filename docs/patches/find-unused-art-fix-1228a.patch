@@ -1,0 +1,134 @@
+From 804af82450161ba151cdd2a320065bf9b8dfa878 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:48:49 +0000
+Subject: [PATCH] =?UTF-8?q?fix(tools):=20find-unused-art=20=E8=A3=9C=20fnt?=
+ =?UTF-8?q?=20=E9=A0=81=E3=80=81=E5=88=A5=E5=BC=B5=E5=9C=96=E7=9A=84=20met?=
+ =?UTF-8?q?a=E3=80=81=E5=B7=A5=E5=85=B7=E8=88=87=E6=B8=AC=E8=A9=A6?=
+ =?UTF-8?q?=E4=BE=9D=E8=B3=B4=E3=80=81=E7=9B=B8=E5=B0=8D=E8=B7=AF=E5=BE=91?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/FindUnusedArt.test.ts   | 12 ++++++++----
+ tools_node/find-unused-art.js | 34 ++++++++++++++++++++++++++++++----
+ 2 files changed, 38 insertions(+), 8 deletions(-)
+
+diff --git a/tests/FindUnusedArt.test.ts b/tests/FindUnusedArt.test.ts
+index 24a9fabf4..2566fb57f 100644
+--- a/tests/FindUnusedArt.test.ts
++++ b/tests/FindUnusedArt.test.ts
+@@ -19,15 +19,19 @@ export function createFindUnusedArtSuite(): TestSuite {
+             fs.writeFileSync(path.join(root, file), text);
+         };
+         const R = 'assets/resources/';
+-        for (const name of ['a/by_path', 'a/by_path_old', 'a/by_uuid', 'g/zhao_battle', 'h/help_brag_battle', 's/hero_qhead', 'd/sub/one', 'z/orphan']) put(`${R}${name}.png`);
++        for (const name of ['a/by_path', 'a/by_path_old', 'a/by_uuid', 'g/zhao_battle', 'h/help_brag_battle', 's/hero_qhead', 'd/sub/one', 'z/orphan', 'f/miss_0', 'm/shared', 'n/only_tool', 'p/q/duel', 'm/inn']) put(`${R}${name}.png`);
+         put(`${R}a/by_uuid.png.meta`, '{"uuid":"11111111-2222-3333-4444-555555555555"}');
+         put('assets/scenes/main.scene', '{"__uuid__":"11111111-2222-3333-4444-555555555555@f9941"}');
+-        put(`${R}data/art.json`, '{"bg":"a/by_path/spriteFrame","battle":"g/{file}_battle","id":"brag_battle"}');
++        put(`${R}data/art.json`, '{"bg":"a/by_path/spriteFrame","battle":"g/{file}_battle","id":"brag_battle","icon":"q/duel","art":"inn"}');
+         put('assets/scripts/load.ts', 'const a = `s/${id}_qhead`; const dir = "d/sub";');
++        put(`${R}f/miss.fnt`, 'page id=0 file="miss_0.png"');
++        put(`${R}m/shared.png.meta`, '{"uuid":"aaaaaaaa-2222-3333-4444-555555555555"}');
++        put(`${R}a/by_path.png.meta`, '{"redirect":"aaaaaaaa-2222-3333-4444-555555555555@6c48a"}');
++        put('tools_node/build.js', 'read("n/only_tool.png")');
+         const status = new Map(tool.scan(root).map((i) => [i.path.slice(R.length).replace('.png', ''), i.status]));
+         fs.rmSync(root, { recursive: true, force: true });
+-        assert.equals('used,unused,used,manual,manual,manual,manual,unused',
+-            ['a/by_path', 'a/by_path_old', 'a/by_uuid', 'g/zhao_battle', 'h/help_brag_battle', 's/hero_qhead', 'd/sub/one', 'z/orphan'].map((k) => status.get(k)).join(','));
++        assert.equals('used,unused,used,manual,manual,manual,manual,unused,used,used,manual,manual,manual',
++            ['a/by_path', 'a/by_path_old', 'a/by_uuid', 'g/zhao_battle', 'h/help_brag_battle', 's/hero_qhead', 'd/sub/one', 'z/orphan', 'f/miss_0', 'm/shared', 'n/only_tool', 'p/q/duel', 'm/inn'].map((k) => status.get(k)).join(','));
+     });
+ 
+     return suite;
+diff --git a/tools_node/find-unused-art.js b/tools_node/find-unused-art.js
+index 5ed3c7d60..018b14ca7 100644
+--- a/tools_node/find-unused-art.js
++++ b/tools_node/find-unused-art.js
+@@ -6,7 +6,7 @@
+  *   用到：meta 的 uuid 出現在別的檔；或資源路徑字串（含 /spriteFrame、/texture、副檔名）出現。
+  *   待人工看：可能被字串組出來或整夾載入（樣板字串、'目錄/' + 名稱、目錄字串、只寫檔名）。
+  *   可刪清單：以上都沒有。
+- * tools_node／tests 裡的引用不算「用到」，但會另外註記。
++ * 只有 tools_node／tests 引用的列待人工（刪了測試可能紅）。
+  *
+  * 限制：引用它的版面／資料檔本身沒人用時，圖仍算「用到」（寧可少報）。
+  *
+@@ -25,6 +25,7 @@ const IMAGE = /\.(png|jpe?g|webp)$/i;
+ const TEXT = /\.(ts|js|json|scene|prefab|anim|mtl|effect|plist|atlas|fnt|pmtl|animgraph|txt)$/i;
+ const CODE = /\.(ts|js)$/i;
+ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
++const FILE_NAME = /[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)\b/gi;
+ const TOKEN = /[^\s"'`,()\[\]{}<>:;=+|\\?&#$*]+/g;
+ 
+ function walk(dir, out = []) {
+@@ -96,17 +97,35 @@ function scan(root) {
+     const uuids = new Set();
+     const patterns = new Set();
+     const literals = new Set();
++    const fileNames = new Set();
+     for (const file of assets.filter((f) => TEXT.test(f) && !f.endsWith('.meta'))) {
+         const text = fs.readFileSync(file, 'utf8');
+         addTokens(text, refs);
++        for (const n of text.match(FILE_NAME) || []) fileNames.add(n);
+         for (const id of text.match(UUID) || []) uuids.add(id);
+         for (const m of text.matchAll(/(["'`])([^"'`\n]{3,200})\1/g)) literals.add(m[2].replace(/\/$/, ''));
+         if (CODE.test(file)) for (const p of dynamicPatterns(text)) patterns.add(p);
+         for (const p of placeholderPatterns(text)) patterns.add(p);
+     }
++    // 別張圖的 meta 指到這張（redirect、spriteFrame 貼圖）；BMFont 用相對檔名指到圖
++    const metaUsers = new Map();
++    const fontPages = new Set();
++    for (const file of assets) {
++        if (file.endsWith('.meta')) {
++            for (const id of fs.readFileSync(file, 'utf8').match(UUID) || []) {
++                if (!metaUsers.has(id)) metaUsers.set(id, new Set());
++                metaUsers.get(id).add(file);
++            }
++        } else if (/\.fnt$/i.test(file)) {
++            for (const m of fs.readFileSync(file, 'utf8').matchAll(/file="([^"]+)"/g)) fontPages.add(rel(path.resolve(path.dirname(file), m[1])));
++        }
++    }
+     const sideRefs = new Set();
+     for (const file of [...walk(path.join(root, 'tools_node')), ...walk(path.join(root, 'tests'))]) {
+-        if (TEXT.test(file) && fs.statSync(file).size < 2e6) addTokens(fs.readFileSync(file, 'utf8'), sideRefs);
++        if (!TEXT.test(file) || fs.statSync(file).size >= 2e6) continue;
++        const text = fs.readFileSync(file, 'utf8');
++        addTokens(text, sideRefs);
++        for (const n of text.match(FILE_NAME) || []) fileNames.add(n);
+     }
+     // 樣板裡的目錄常是常數（`${DIR}/${id}`）：開頭或結尾是變數的樣式比對路徑尾段
+     const dynamic = [...patterns].map((p) => ({ p, re: new RegExp(`(?:^|/)${p}$`) }));
+@@ -125,17 +144,24 @@ function scan(root) {
+         const full = name.replace(IMAGE, '');
+         const item = { path: name, bytes, status: 'unused', reason: '' };
+         if (ids.some((id) => uuids.has(id))) return Object.assign(item, { status: 'used', reason: 'uuid' });
++        if (ids.some((id) => [...(metaUsers.get(id) || [])].some((other) => other !== meta))) return Object.assign(item, { status: 'used', reason: '別的 meta 指到它' });
++        if (fontPages.has(name)) return Object.assign(item, { status: 'used', reason: 'fnt 字型頁' });
+         if (refs.has(key) || refs.has(full)) return Object.assign(item, { status: 'used', reason: '路徑字串' });
+         const base = key.slice(key.lastIndexOf('/') + 1);
+         const dir = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : '';
+         const hit = dynamic.find((d) => d.re.test(key));
+         if (hit) return Object.assign(item, { status: 'manual', reason: `可能由樣板組出：${hit.p.replace(/\\/g, '').split('[^/]*').join('{…}')}` });
+         if (dir.includes('/') && literals.has(dir)) return Object.assign(item, { status: 'manual', reason: `目錄字串：${dir}` });
+-        if (base.length >= 4 && literals.has(base)) return Object.assign(item, { status: 'manual', reason: `有字串等於檔名：${base}` });
++        if (base.length >= 3 && literals.has(base)) return Object.assign(item, { status: 'manual', reason: `有字串等於檔名：${base}` });
++        // 資料寫相對路徑：'battle/action_icon_duel' 指 sprites/battle/…
++        const part = [...key.matchAll(/\//g)].map((m) => key.slice(m.index + 1)).find((t) => t.includes('/') && literals.has(t));
++        if (part) return Object.assign(item, { status: 'manual', reason: `有字串等於路徑尾段：${part}` });
+         // help_brag_battle ← 資料裡的 id「brag_battle」
+         const tail = [...base.matchAll(/_/g)].map((m) => base.slice(m.index + 1)).find((t) => t.length >= 6 && literals.has(t));
+         if (tail) return Object.assign(item, { status: 'manual', reason: `名稱後段等於資料字串：${tail}` });
+-        if (sideRefs.has(key) || sideRefs.has(full)) item.reason = '只有工具／測試引用';
++        if (sideRefs.has(key) || sideRefs.has(full)) return Object.assign(item, { status: 'manual', reason: '只有工具／測試引用' });
++        const fileName = name.slice(name.lastIndexOf('/') + 1);
++        if (fileNames.has(fileName)) return Object.assign(item, { status: 'manual', reason: `有檔案寫到檔名：${fileName}` });
+         return item;
+     });
+ }
+-- 
+2.43.0
+

@@ -1,0 +1,369 @@
+From 28203797ed20a889eb58ba553f0b7a40f1865f5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:49:20 +0000
+Subject: [PATCH] =?UTF-8?q?fix(art):=2024=20=E4=BB=BD=E5=9C=96=20meta=20?=
+ =?UTF-8?q?=E6=8C=87=E5=88=B0=E5=88=A5=E5=BC=B5=E5=9C=96=EF=BC=88=E5=AD=B8?=
+ =?UTF-8?q?=E5=BA=9C=E5=A0=B4=E6=99=AF=E9=A1=AF=E7=A4=BA=E6=88=90=E9=90=B5?=
+ =?UTF-8?q?=E5=8C=A0=E9=8B=AA=E3=80=81=E5=AD=B8=E5=BA=9C=E5=9C=96=E7=A4=BA?=
+ =?UTF-8?q?=E9=A1=AF=E7=A4=BA=E6=88=90=E5=BC=93=E5=85=B5=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../academy_attribute_charisma.png.meta       |  2 +-
+ .../academy_attribute_intelligence.png.meta   |  2 +-
+ .../academy_attribute_leadership.png.meta     |  2 +-
+ .../academy_attribute_politics.png.meta       |  2 +-
+ .../academy_attribute_strength.png.meta       |  2 +-
+ .../academy/academy_mood_excellent.png.meta   |  2 +-
+ .../icons/academy/academy_mood_good.png.meta  |  2 +-
+ .../icons/academy/academy_mood_low.png.meta   |  2 +-
+ .../academy/academy_mood_normal.png.meta      |  2 +-
+ .../academy/academy_mood_very_low.png.meta    |  2 +-
+ .../academy/academy_outing_banquet.png.meta   |  2 +-
+ .../academy/academy_outing_outing.png.meta    |  2 +-
+ .../academy/academy_outing_theater.png.meta   |  2 +-
+ .../academy_training_charisma.png.meta        |  2 +-
+ .../academy_training_intelligence.png.meta    |  2 +-
+ .../academy_training_leadership.png.meta      |  2 +-
+ .../academy_training_politics.png.meta        |  2 +-
+ .../academy_training_strength.png.meta        |  2 +-
+ .../resources/life/scenes/edu_music.png.meta  |  2 +-
+ .../resources/life/scenes/edu_tutor.png.meta  |  2 +-
+ .../life/scenes/gov_library.png.meta          |  2 +-
+ .../life/scenes/mkt_carpenter.png.meta        |  2 +-
+ .../life/scenes/mkt_pharmacy.png.meta         |  2 +-
+ .../resources/life/scenes/mkt_tailor.png.meta |  2 +-
+ tests/ImageMetaSelfRef.test.ts                | 29 +++++++++++++++++++
+ 25 files changed, 53 insertions(+), 24 deletions(-)
+ create mode 100644 tests/ImageMetaSelfRef.test.ts
+
+diff --git a/assets/resources/icons/academy/academy_attribute_charisma.png.meta b/assets/resources/icons/academy/academy_attribute_charisma.png.meta
+index 19daf4ddf..15ee0b33d 100644
+--- a/assets/resources/icons/academy/academy_attribute_charisma.png.meta
++++ b/assets/resources/icons/academy/academy_attribute_charisma.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "1c81c1ff-ee60-4c74-8290-0e94fc1e7a4c",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_attribute_intelligence.png.meta b/assets/resources/icons/academy/academy_attribute_intelligence.png.meta
+index bf7c5efff..d47cf4514 100644
+--- a/assets/resources/icons/academy/academy_attribute_intelligence.png.meta
++++ b/assets/resources/icons/academy/academy_attribute_intelligence.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "d77ce325-202e-4be9-b527-7bbb3b6e6a9d",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_attribute_leadership.png.meta b/assets/resources/icons/academy/academy_attribute_leadership.png.meta
+index 16c342878..3c08104a0 100644
+--- a/assets/resources/icons/academy/academy_attribute_leadership.png.meta
++++ b/assets/resources/icons/academy/academy_attribute_leadership.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "bf7fac15-1183-4bc7-b574-fb701a297091",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_attribute_politics.png.meta b/assets/resources/icons/academy/academy_attribute_politics.png.meta
+index ca9069175..d85dcb4ba 100644
+--- a/assets/resources/icons/academy/academy_attribute_politics.png.meta
++++ b/assets/resources/icons/academy/academy_attribute_politics.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "1a64a0eb-8f0e-43e0-8ffb-3b8bf2b369e4",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_attribute_strength.png.meta b/assets/resources/icons/academy/academy_attribute_strength.png.meta
+index 745405bdd..0b23c378c 100644
+--- a/assets/resources/icons/academy/academy_attribute_strength.png.meta
++++ b/assets/resources/icons/academy/academy_attribute_strength.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "706c1e69-7020-4bdc-89c0-3e67f26ff5bf",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_mood_excellent.png.meta b/assets/resources/icons/academy/academy_mood_excellent.png.meta
+index a5656280f..9169f415d 100644
+--- a/assets/resources/icons/academy/academy_mood_excellent.png.meta
++++ b/assets/resources/icons/academy/academy_mood_excellent.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "dfd2509d-b1e2-40d9-99bc-637dee0858fd",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_mood_good.png.meta b/assets/resources/icons/academy/academy_mood_good.png.meta
+index cea465a72..864458e48 100644
+--- a/assets/resources/icons/academy/academy_mood_good.png.meta
++++ b/assets/resources/icons/academy/academy_mood_good.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "bab2b479-5d86-4246-8920-a3624c6612b6",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_mood_low.png.meta b/assets/resources/icons/academy/academy_mood_low.png.meta
+index 673660413..f886b6581 100644
+--- a/assets/resources/icons/academy/academy_mood_low.png.meta
++++ b/assets/resources/icons/academy/academy_mood_low.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "bc418f3f-c9da-4e36-ace0-a24461faa50a",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_mood_normal.png.meta b/assets/resources/icons/academy/academy_mood_normal.png.meta
+index 54b7f5c6c..13e2be6f5 100644
+--- a/assets/resources/icons/academy/academy_mood_normal.png.meta
++++ b/assets/resources/icons/academy/academy_mood_normal.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "52e40163-e553-49fc-ad4f-a505430a30c2",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_mood_very_low.png.meta b/assets/resources/icons/academy/academy_mood_very_low.png.meta
+index 172e76394..08b35194d 100644
+--- a/assets/resources/icons/academy/academy_mood_very_low.png.meta
++++ b/assets/resources/icons/academy/academy_mood_very_low.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "b3a5b563-4cba-4baa-a94d-3b3514b9bc65",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_outing_banquet.png.meta b/assets/resources/icons/academy/academy_outing_banquet.png.meta
+index a42217d0d..709105752 100644
+--- a/assets/resources/icons/academy/academy_outing_banquet.png.meta
++++ b/assets/resources/icons/academy/academy_outing_banquet.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "7f20a321-9556-454f-9960-2193d58a4b90",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_outing_outing.png.meta b/assets/resources/icons/academy/academy_outing_outing.png.meta
+index 284eb946f..0585b5865 100644
+--- a/assets/resources/icons/academy/academy_outing_outing.png.meta
++++ b/assets/resources/icons/academy/academy_outing_outing.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "582b09e7-d08d-4842-9146-2a4e6d548edd",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_outing_theater.png.meta b/assets/resources/icons/academy/academy_outing_theater.png.meta
+index dee3894c8..cfad6a9a1 100644
+--- a/assets/resources/icons/academy/academy_outing_theater.png.meta
++++ b/assets/resources/icons/academy/academy_outing_theater.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "f2563449-bf64-4dd9-8ab6-fcdf5cf2c231",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_training_charisma.png.meta b/assets/resources/icons/academy/academy_training_charisma.png.meta
+index f212a6db4..0adc8971f 100644
+--- a/assets/resources/icons/academy/academy_training_charisma.png.meta
++++ b/assets/resources/icons/academy/academy_training_charisma.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "478ae748-8835-4771-8469-4ca722da3bb2",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_training_intelligence.png.meta b/assets/resources/icons/academy/academy_training_intelligence.png.meta
+index deabf1e51..fee4109b8 100644
+--- a/assets/resources/icons/academy/academy_training_intelligence.png.meta
++++ b/assets/resources/icons/academy/academy_training_intelligence.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "08dcfa44-6922-4319-aea1-aa56ddb83832",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_training_leadership.png.meta b/assets/resources/icons/academy/academy_training_leadership.png.meta
+index 2e4593747..5e9cfa099 100644
+--- a/assets/resources/icons/academy/academy_training_leadership.png.meta
++++ b/assets/resources/icons/academy/academy_training_leadership.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "80c4e4fb-c753-4d42-8116-086cec562978",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_training_politics.png.meta b/assets/resources/icons/academy/academy_training_politics.png.meta
+index 40f7b825e..4f798ddbd 100644
+--- a/assets/resources/icons/academy/academy_training_politics.png.meta
++++ b/assets/resources/icons/academy/academy_training_politics.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "43f5a703-9804-46cc-a7a7-9ad647f81a0a",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/icons/academy/academy_training_strength.png.meta b/assets/resources/icons/academy/academy_training_strength.png.meta
+index e5c3630ca..ab4b7be77 100644
+--- a/assets/resources/icons/academy/academy_training_strength.png.meta
++++ b/assets/resources/icons/academy/academy_training_strength.png.meta
+@@ -22,7 +22,7 @@
+         "mipfilter": "none",
+         "anisotropy": 0,
+         "isUuid": true,
+-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
++        "imageUuidOrDatabaseUri": "e4b73d12-c1c1-4a1a-a9b7-03ea29b6fb14",
+         "visible": false
+       },
+       "ver": "1.0.22",
+diff --git a/assets/resources/life/scenes/edu_music.png.meta b/assets/resources/life/scenes/edu_music.png.meta
+index 9354b8caa..e8a292699 100644
+--- a/assets/resources/life/scenes/edu_music.png.meta
++++ b/assets/resources/life/scenes/edu_music.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@6c48a","displayName":"edu_music","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@f9941","displayName":"edu_music","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@6c48a","displayName":"edu_music","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@f9941","displayName":"edu_music","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"0fffd5e0-ea7d-468e-bf45-2bb6700a9ae3@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/assets/resources/life/scenes/edu_tutor.png.meta b/assets/resources/life/scenes/edu_tutor.png.meta
+index 5945e56f0..2c1a7d7e1 100644
+--- a/assets/resources/life/scenes/edu_tutor.png.meta
++++ b/assets/resources/life/scenes/edu_tutor.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a@6c48a","displayName":"edu_tutor","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"032533c5-5295-4f8d-a71d-21333c42ea0a","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a@f9941","displayName":"edu_tutor","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a@6c48a","displayName":"edu_tutor","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"032533c5-5295-4f8d-a71d-21333c42ea0a","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"032533c5-5295-4f8d-a71d-21333c42ea0a@f9941","displayName":"edu_tutor","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"032533c5-5295-4f8d-a71d-21333c42ea0a@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"032533c5-5295-4f8d-a71d-21333c42ea0a@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/assets/resources/life/scenes/gov_library.png.meta b/assets/resources/life/scenes/gov_library.png.meta
+index b66172118..e5d200b9e 100644
+--- a/assets/resources/life/scenes/gov_library.png.meta
++++ b/assets/resources/life/scenes/gov_library.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@6c48a","displayName":"gov_library","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@f9941","displayName":"gov_library","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@6c48a","displayName":"gov_library","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@f9941","displayName":"gov_library","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"4759bb93-5bf4-4ed0-b4b6-063ef1429e59@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/assets/resources/life/scenes/mkt_carpenter.png.meta b/assets/resources/life/scenes/mkt_carpenter.png.meta
+index 71dee6dcd..6267b5fb0 100644
+--- a/assets/resources/life/scenes/mkt_carpenter.png.meta
++++ b/assets/resources/life/scenes/mkt_carpenter.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@6c48a","displayName":"mkt_carpenter","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@f9941","displayName":"mkt_carpenter","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@6c48a","displayName":"mkt_carpenter","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@f9941","displayName":"mkt_carpenter","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"6c870e1d-3fef-4deb-bff8-f6ee4d98ab1f@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/assets/resources/life/scenes/mkt_pharmacy.png.meta b/assets/resources/life/scenes/mkt_pharmacy.png.meta
+index 4072932ba..2e6a68238 100644
+--- a/assets/resources/life/scenes/mkt_pharmacy.png.meta
++++ b/assets/resources/life/scenes/mkt_pharmacy.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@6c48a","displayName":"mkt_pharmacy","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@f9941","displayName":"mkt_pharmacy","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@6c48a","displayName":"mkt_pharmacy","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@f9941","displayName":"mkt_pharmacy","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"c78492f2-5a7f-44ca-ae56-16f2fb5432bf@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/assets/resources/life/scenes/mkt_tailor.png.meta b/assets/resources/life/scenes/mkt_tailor.png.meta
+index ca22aa14c..9cf7f3807 100644
+--- a/assets/resources/life/scenes/mkt_tailor.png.meta
++++ b/assets/resources/life/scenes/mkt_tailor.png.meta
+@@ -1 +1 @@
+-{"ver":"1.0.27","importer":"image","imported":true,"uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d@6c48a","displayName":"mkt_tailor","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"e334e18b-adc4-417c-ba4e-776dd7509b3d","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d@f9941","displayName":"mkt_tailor","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"b4c1b9c9-0000-4ae5-8fe3-113159f58f95@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
++{"ver":"1.0.27","importer":"image","imported":true,"uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d","files":[".json",".png"],"subMetas":{"6c48a":{"importer":"texture","uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d@6c48a","displayName":"mkt_tailor","id":"6c48a","name":"texture","userData":{"wrapModeS":"clamp-to-edge","wrapModeT":"clamp-to-edge","minfilter":"linear","magfilter":"linear","mipfilter":"none","anisotropy":0,"isUuid":true,"imageUuidOrDatabaseUri":"e334e18b-adc4-417c-ba4e-776dd7509b3d","visible":false},"ver":"1.0.22","imported":true,"files":[".json"],"subMetas":{}},"f9941":{"importer":"sprite-frame","uuid":"e334e18b-adc4-417c-ba4e-776dd7509b3d@f9941","displayName":"mkt_tailor","id":"f9941","name":"spriteFrame","userData":{"trimThreshold":1,"rotated":false,"offsetX":0,"offsetY":0,"trimX":0,"trimY":0,"width":1280,"height":720,"rawWidth":1280,"rawHeight":720,"borderTop":0,"borderBottom":0,"borderLeft":0,"borderRight":0,"packable":true,"pixelsToUnit":100,"pivotX":0.5,"pivotY":0.5,"meshType":0,"vertices":{"rawPosition":[-640,-360,0,640,-360,0,-640,360,0,640,360,0],"indexes":[0,1,2,2,1,3],"uv":[0,720,1280,720,0,0,1280,0],"nuv":[0,0,1,0,0,1,1,1],"minPos":[-640,-360,0],"maxPos":[640,360,0]},"isUuid":true,"imageUuidOrDatabaseUri":"e334e18b-adc4-417c-ba4e-776dd7509b3d@6c48a","atlasUuid":"","trimType":"auto"},"ver":"1.0.12","imported":true,"files":[".json"],"subMetas":{}}},"userData":{"type":"sprite-frame","fixAlphaTransparencyArtifacts":false,"hasAlpha":false,"redirect":"e334e18b-adc4-417c-ba4e-776dd7509b3d@f9941","compressSettings":{"useCompressTexture":true}}}
+\ No newline at end of file
+diff --git a/tests/ImageMetaSelfRef.test.ts b/tests/ImageMetaSelfRef.test.ts
+new file mode 100644
+index 000000000..e7709dbe1
+--- /dev/null
++++ b/tests/ImageMetaSelfRef.test.ts
+@@ -0,0 +1,29 @@
++/** 圖的 .meta：spriteFrame 與 redirect 要指回自己，指到別張圖會整張顯示錯（六張場景圖曾顯示成鐵匠鋪） */
++import { TestSuite, assert } from './TestRunner';
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++export function createImageMetaSelfRefSuite(): TestSuite {
++    const suite = new TestSuite('ImageMetaSelfRef (圖的 meta 指回自己)');
++
++    suite.test('assets 底下每張圖的 spriteFrame 貼圖與 redirect 都是自己的 uuid', () => {
++        const bad: string[] = [];
++        const visit = (dir: string): void => {
++            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++                const full = path.join(dir, entry.name);
++                if (entry.isDirectory()) visit(full);
++                else if (/\.(png|jpe?g|webp)\.meta$/i.test(entry.name)) {
++                    const meta = JSON.parse(fs.readFileSync(full, 'utf8'));
++                    const targets = [meta.userData?.redirect, ...Object.values(meta.subMetas ?? {}).map((s: any) => s.userData?.imageUuidOrDatabaseUri)];
++                    if (targets.some((t) => typeof t === 'string' && t.split('@')[0] !== meta.uuid)) bad.push(path.basename(full));
++                }
++            }
++        };
++        visit(path.resolve(__dirname, '../assets'));
++        assert.equals('', bad.join(', '));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
