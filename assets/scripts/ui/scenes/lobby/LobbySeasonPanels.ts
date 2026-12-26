@@ -39,7 +39,7 @@ import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 import { dressYear1Card } from '../../core/LobbyMaterialSkin';
-import { LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
+import { isConfirmModalName, LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
 
 /** 彈窗宿主（首年目標牌是常駐牌子不算；諸侯來訪宿主常駐啟用，也不能拿來判斷） */
 const TODAY_THREE_POPUPS: readonly string[] = LOBBY_POPUP_HOST_ORDER.filter((name) => name !== 'Year1GoalsHost' && name !== 'LordInteractionHost');
@@ -144,7 +144,7 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
 
 /** 有面板或彈窗開著：小卡不可再拉到它們上面 */
 function isTodayThreeCovered(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
-    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && TODAY_THREE_POPUPS.includes(c.name));
+    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && (TODAY_THREE_POPUPS.includes(c.name) || isConfirmModalName(c.name)));
 }
 
 /**

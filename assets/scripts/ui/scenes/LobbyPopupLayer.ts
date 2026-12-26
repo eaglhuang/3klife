@@ -2,6 +2,8 @@
 // 大廳殿內（LobbyHallHost）、城池、選將等底層宿主若在彈窗之後才掛載或被取回，會蓋住季報、日報、紅顏來信等彈窗。
 // 這裡不再只看殿內，而是看「任何啟用中的非彈窗宿主」是否壓在彈窗之上；有的話，LobbyScene 把彈窗整批抬到最上層。
 
+import { confirmModalNodeName } from '../components/ConfirmModalLogic';
+
 /** 必須壓在大廳底層宿主之上的彈窗宿主，由下到上的相對層序（後面的在上面）。 */
 export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'Year1GoalsHost',
@@ -24,6 +26,11 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'EpiphanyCardPage',
 ];
 
+/** 確認窗節點名帶 key（動態），用前綴認：它跟彈窗整批走、保持原相對順序，不可被當成底層而讓彈窗浮到暗幕上 */
+export function isConfirmModalName(name: string): boolean {
+    return name.startsWith(confirmModalNodeName(''));
+}
+
 /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
 export const LOBBY_LAYER_NEUTRAL_NODES: readonly string[] = ['ToastContainer'];
 
@@ -40,10 +47,11 @@ export interface LobbyLayerChild {
 export function planPopupsAboveHall(children: readonly LobbyLayerChild[], popupNames: readonly string[] = LOBBY_POPUP_HOST_ORDER): string[] {
     const popups = new Set(popupNames);
     const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
-    const activePopupIndexes = children.map((c, i) => (c.active && popups.has(c.name) ? i : -1)).filter((i) => i >= 0);
+    const isPopup = (name: string): boolean => popups.has(name) || isConfirmModalName(name);
+    const activePopupIndexes = children.map((c, i) => (c.active && isPopup(c.name) ? i : -1)).filter((i) => i >= 0);
     if (activePopupIndexes.length === 0) return [];
     const lowestPopup = activePopupIndexes[0];
-    const covered = children.some((c, i) => i > lowestPopup && c.active && !popups.has(c.name) && !neutral.has(c.name));
+    const covered = children.some((c, i) => i > lowestPopup && c.active && !isPopup(c.name) && !neutral.has(c.name));
     if (!covered) return [];
     return activePopupIndexes.map((i) => children[i].name);
 }
