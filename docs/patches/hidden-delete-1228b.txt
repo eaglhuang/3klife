@@ -1,0 +1,1 @@
+build-templates/web-desktop/boot-bg.jpg

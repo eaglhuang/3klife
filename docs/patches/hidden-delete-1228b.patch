@@ -1,0 +1,4318 @@
+diff --git a/assets/resources/ui-spec/contracts/deploy-panel-content.schema.json b/assets/resources/ui-spec/contracts/deploy-panel-content.schema.json
+index 6185848c4..e4be15a2b 100644
+--- a/assets/resources/ui-spec/contracts/deploy-panel-content.schema.json
++++ b/assets/resources/ui-spec/contracts/deploy-panel-content.schema.json
+@@ -5,24 +5,12 @@
+   "version": 1,
+   "description": "DeployComposite content contract — 兵種部署面板的資料繫結欄位。",
+   "fields": {
+-    "currentDp": {
+-      "type": "number",
+-      "required": true,
+-      "bindPath": "InfoRow/CostLabel",
+-      "description": "玩家當前可用糧草（Deploy Point）"
+-    },
+     "selectedTroopType": {
+       "type": "string",
+       "required": true,
+       "bindPath": "SlotRow",
+       "description": "目前選中的兵種 TroopType 列舉值"
+     },
+-    "selectedLane": {
+-      "type": "number",
+-      "required": true,
+-      "bindPath": "InfoRow/HintLabel",
+-      "description": "目前選中的部署路線索引（0-based）"
+-    },
+     "deploySlots": {
+       "type": "array",
+       "required": true,
+@@ -40,9 +28,7 @@
+     }
+   },
+   "requiredFields": [
+-    "currentDp",
+     "selectedTroopType",
+-    "selectedLane",
+     "deploySlots"
+   ]
+ }
+diff --git a/assets/resources/ui-spec/layouts/action-command-main.json b/assets/resources/ui-spec/layouts/action-command-main.json
+index 50c5c95a9..dd41f2f6c 100644
+--- a/assets/resources/ui-spec/layouts/action-command-main.json
++++ b/assets/resources/ui-spec/layouts/action-command-main.json
+@@ -166,21 +166,6 @@
+             "styleSlot": "action.util.label"
+           }
+         ]
+-      },
+-      {
+-        "type": "container",
+-        "name": "UltimatePopup",
+-        "id": "ultimatePopup",
+-        "widget": {
+-          "left": 8,
+-          "bottom": 146
+-        },
+-        "width": 220,
+-        "height": 0,
+-        "skinSlot": "action.popup.bg",
+-        "active": false,
+-        "_doc": "奧義技能選擇彈窗。SP滿時點擊大圓觸發 → active:true + Tween高度展開(技能數×56+16)。點擊外部關閉。",
+-        "children": []
+       }
+     ]
+   },
+@@ -190,6 +175,6 @@
+     "onTacticsClick": "ActionCommandPanel.ts 監聽 TacticsBtn.click → emit tactics 事件",
+     "onDuelClick": "ActionCommandPanel.ts 監聽 DuelBtn.click → emit GeneralDuelChallenge 全域事件",
+     "spUpdate": "BattleManager 廣播 SP_CHANGED → ActionCommandPanel 更新 spRing 填充值、ultLabel 文字",
+-    "onUltimateClick": "SP>=100% → 開啟 UltimatePopup（由TS動態填充技能項目）；SP<100% → toast '奧義蓄力中'"
++    "onUltimateClick": "SP>=100% → 由 UltimateSelectPopup 選擇奧義；SP<100% → toast '奧義蓄力中'"
+   }
+ }
+diff --git a/assets/resources/ui-spec/layouts/deploy-panel-main.json b/assets/resources/ui-spec/layouts/deploy-panel-main.json
+index 0cdae4eb8..85c9e5fbd 100644
+--- a/assets/resources/ui-spec/layouts/deploy-panel-main.json
++++ b/assets/resources/ui-spec/layouts/deploy-panel-main.json
+@@ -18,40 +18,6 @@
+     },
+     "height": 48,
+     "children": [
+-      {
+-        "type": "panel",
+-        "name": "InfoRow",
+-        "active": false,
+-        "widget": {
+-          "left": 0,
+-          "right": 0
+-        },
+-        "height": 36,
+-        "layout": {
+-          "type": "horizontal",
+-          "spacing": 12,
+-          "paddingLeft": 24,
+-          "paddingRight": 24
+-        },
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "CostLabel",
+-            "id": "costLabel",
+-            "width": 180,
+-            "height": 28,
+-            "styleSlot": "deploy.label.cost"
+-          },
+-          {
+-            "type": "label",
+-            "name": "HintLabel",
+-            "id": "hintLabel",
+-            "width": 300,
+-            "height": 28,
+-            "styleSlot": "deploy.label.hint"
+-          }
+-        ]
+-      },
+       {
+         "type": "container",
+         "name": "Toast",
+diff --git a/assets/resources/ui-spec/layouts/gacha-ds3.json b/assets/resources/ui-spec/layouts/gacha-ds3.json
+index 8a2afd9c2..17ee5e24c 100644
+--- a/assets/resources/ui-spec/layouts/gacha-ds3.json
++++ b/assets/resources/ui-spec/layouts/gacha-ds3.json
+@@ -359,44 +359,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "panel",
+-            "name": "GachaDs3_div_24",
+-            "widget": {
+-              "top": 0,
+-              "left": 0,
+-              "right": 600
+-            },
+-            "active": false,
+-            "height": 56,
+-            "layout": {
+-              "type": "vertical",
+-              "alignItems": "start",
+-              "paddingTop": 0,
+-              "paddingRight": 120,
+-              "paddingBottom": 0,
+-              "paddingLeft": 120
+-            },
+-            "skinSlot": "auto.gacha-ds3.gachads3_div_24",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "GachaDs3_div_25",
+-                "opacity": 0.6,
+-                "text": "當前卡池",
+-                "styleSlot": "auto.gacha-ds3.gachads3_div_25",
+-                "textKey": "auto.gacha-ds3.gacha-ds3-div-25"
+-              },
+-              {
+-                "type": "label",
+-                "name": "PoolNameStripValue",
+-                "id": "strip-name",
+-                "text": "名將召喚",
+-                "styleSlot": "auto.gacha-ds3.poolnamestripvalue",
+-                "textKey": "auto.gacha-ds3.pool-name-strip-value"
+-              }
+-            ]
+-          },
+           {
+             "type": "panel",
+             "name": "BtnPoolPrev",
+diff --git a/assets/resources/ui-spec/layouts/gacha-ds3.layout.json b/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
+index 8a2afd9c2..17ee5e24c 100644
+--- a/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
++++ b/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
+@@ -359,44 +359,6 @@
+               }
+             ]
+           },
+-          {
+-            "type": "panel",
+-            "name": "GachaDs3_div_24",
+-            "widget": {
+-              "top": 0,
+-              "left": 0,
+-              "right": 600
+-            },
+-            "active": false,
+-            "height": 56,
+-            "layout": {
+-              "type": "vertical",
+-              "alignItems": "start",
+-              "paddingTop": 0,
+-              "paddingRight": 120,
+-              "paddingBottom": 0,
+-              "paddingLeft": 120
+-            },
+-            "skinSlot": "auto.gacha-ds3.gachads3_div_24",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "GachaDs3_div_25",
+-                "opacity": 0.6,
+-                "text": "當前卡池",
+-                "styleSlot": "auto.gacha-ds3.gachads3_div_25",
+-                "textKey": "auto.gacha-ds3.gacha-ds3-div-25"
+-              },
+-              {
+-                "type": "label",
+-                "name": "PoolNameStripValue",
+-                "id": "strip-name",
+-                "text": "名將召喚",
+-                "styleSlot": "auto.gacha-ds3.poolnamestripvalue",
+-                "textKey": "auto.gacha-ds3.pool-name-strip-value"
+-              }
+-            ]
+-          },
+           {
+             "type": "panel",
+             "name": "BtnPoolPrev",
+diff --git a/assets/resources/ui-spec/layouts/title-screen.json b/assets/resources/ui-spec/layouts/title-screen.json
+index 9719fff5f..bcee02ec3 100644
+--- a/assets/resources/ui-spec/layouts/title-screen.json
++++ b/assets/resources/ui-spec/layouts/title-screen.json
+@@ -58,14 +58,6 @@
+                     "styleSlot": "auto.title-screen.titlescreen_span_1",
+                     "textKey": "auto.title-screen.title-screen-span-1"
+                   },
+-                  {
+-                    "type": "label",
+-                    "name": "TitleScreen_span_2",
+-                    "text": "三國志・生存",
+-                    "styleSlot": "auto.title-screen.titlescreen_span_2",
+-                    "textKey": "auto.title-screen.title-screen-span-2",
+-                    "active": false
+-                  },
+                   {
+                     "type": "panel",
+                     "name": "TitleScreen_span_3",
+@@ -91,13 +83,6 @@
+                         "height": 57,
+                         "text": "傳",
+                         "styleSlot": "auto.title-screen.titlescreen_span_4"
+-                      },
+-                      {
+-                        "type": "label",
+-                        "name": "TitleScreen_span_5",
+-                        "text": "生",
+-                        "styleSlot": "auto.title-screen.titlescreen_span_5",
+-                        "active": false
+                       }
+                     ]
+                   }
+@@ -135,14 +120,6 @@
+                     "text": "THREE KINGDOMS · LEGACY",
+                     "styleSlot": "auto.title-screen.titlescreen_span_6",
+                     "textKey": "auto.title-screen.title-screen-span-6"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "TitleScreen_span_7",
+-                    "text": "THREE KINGDOMS · SURVIVAL",
+-                    "styleSlot": "auto.title-screen.titlescreen_span_7",
+-                    "textKey": "auto.title-screen.title-screen-span-7",
+-                    "active": false
+                   }
+                 ]
+               },
+diff --git a/assets/resources/ui-spec/layouts/title-screen.layout.json b/assets/resources/ui-spec/layouts/title-screen.layout.json
+index 9719fff5f..bcee02ec3 100644
+--- a/assets/resources/ui-spec/layouts/title-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/title-screen.layout.json
+@@ -58,14 +58,6 @@
+                     "styleSlot": "auto.title-screen.titlescreen_span_1",
+                     "textKey": "auto.title-screen.title-screen-span-1"
+                   },
+-                  {
+-                    "type": "label",
+-                    "name": "TitleScreen_span_2",
+-                    "text": "三國志・生存",
+-                    "styleSlot": "auto.title-screen.titlescreen_span_2",
+-                    "textKey": "auto.title-screen.title-screen-span-2",
+-                    "active": false
+-                  },
+                   {
+                     "type": "panel",
+                     "name": "TitleScreen_span_3",
+@@ -91,13 +83,6 @@
+                         "height": 57,
+                         "text": "傳",
+                         "styleSlot": "auto.title-screen.titlescreen_span_4"
+-                      },
+-                      {
+-                        "type": "label",
+-                        "name": "TitleScreen_span_5",
+-                        "text": "生",
+-                        "styleSlot": "auto.title-screen.titlescreen_span_5",
+-                        "active": false
+                       }
+                     ]
+                   }
+@@ -135,14 +120,6 @@
+                     "text": "THREE KINGDOMS · LEGACY",
+                     "styleSlot": "auto.title-screen.titlescreen_span_6",
+                     "textKey": "auto.title-screen.title-screen-span-6"
+-                  },
+-                  {
+-                    "type": "label",
+-                    "name": "TitleScreen_span_7",
+-                    "text": "THREE KINGDOMS · SURVIVAL",
+-                    "styleSlot": "auto.title-screen.titlescreen_span_7",
+-                    "textKey": "auto.title-screen.title-screen-span-7",
+-                    "active": false
+                   }
+                 ]
+               },
+diff --git a/assets/scenes/LobbyScene.scene b/assets/scenes/LobbyScene.scene
+index 405df8da1..5e74166a0 100644
+--- a/assets/scenes/LobbyScene.scene
++++ b/assets/scenes/LobbyScene.scene
+@@ -58,7 +58,7 @@
+     },
+     "autoReleaseAssets": false,
+     "_globals": {
+-      "__id__": 75
++      "__id__": 29
+     },
+     "_id": "8d5e094f-d410-4231-869f-925dccd96165"
+   },
+@@ -271,22 +271,22 @@
+         "__id__": 17
+       },
+       {
+-        "__id__": 35
++        "__id__": 21
+       }
+     ],
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 71
++        "__id__": 25
+       },
+       {
+-        "__id__": 72
++        "__id__": 26
+       },
+       {
+-        "__id__": 73
++        "__id__": 27
+       },
+       {
+-        "__id__": 74
++        "__id__": 28
+       }
+     ],
+     "_prefab": null,
+@@ -689,27 +689,17 @@
+     "_parent": {
+       "__id__": 7
+     },
+-    "_children": [
+-      {
+-        "__id__": 18
+-      },
+-      {
+-        "__id__": 21
+-      },
+-      {
+-        "__id__": 24
+-      }
+-    ],
++    "_children": [],
+     "_active": false,
+     "_components": [
+       {
+-        "__id__": 32
++        "__id__": 18
+       },
+       {
+-        "__id__": 33
++        "__id__": 19
+       },
+       {
+-        "__id__": 34
++        "__id__": 20
+       }
+     ],
+     "_prefab": null,
+@@ -742,83 +732,35 @@
+     },
+     "_id": "71naqbufhBXJbViFhQZHz4"
+   },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "PanelTitle",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 17
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 19
+-      },
+-      {
+-        "__id__": 20
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": -300,
+-      "y": 280,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "434zSfuVJNxK5AhOfNZNuI"
+-  },
+   {
+     "__type__": "cc.UITransform",
+     "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 18
++      "__id__": 17
+     },
+     "_enabled": true,
+     "__prefab": null,
+     "_contentSize": {
+       "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
++      "width": 1280,
++      "height": 720
+     },
+     "_anchorPoint": {
+       "__type__": "cc.Vec2",
+       "x": 0.5,
+       "y": 0.5
+     },
+-    "_id": "60bMdk7w1Lxb2yR+YSFOYI"
++    "_id": "96AizJtthAiYLgkqRTnGCJ"
+   },
+   {
+-    "__type__": "cc.Label",
++    "__type__": "cc.Sprite",
+     "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 18
++      "__id__": 17
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -827,76 +769,65 @@
+     "_dstBlendFactor": 4,
+     "_color": {
+       "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 220,
+-      "b": 100,
+-      "a": 255
+-    },
+-    "_string": "武將資料總覽",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 30,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
++      "r": 10,
++      "g": 10,
++      "b": 10,
++      "a": 220
+     },
+-    "_shadowOffset": {
++    "_spriteFrame": null,
++    "_type": 0,
++    "_fillType": 0,
++    "_sizeMode": 1,
++    "_fillCenter": {
+       "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
++      "x": 0,
++      "y": 0
+     },
+-    "_shadowBlur": 2,
+-    "_id": "afb0OI5OtAppurLY5ASAuR"
++    "_fillStart": 0,
++    "_fillRange": 0,
++    "_isTrimmedMode": true,
++    "_useGrayscale": false,
++    "_atlas": null,
++    "_id": "b0dxSbhBRJG6V2wkXiFtvq"
++  },
++  {
++    "__type__": "0de92gyJ+ROlp2oY2y+6h9A",
++    "_name": "",
++    "_objFlags": 0,
++    "__editorExtras__": {},
++    "node": {
++      "__id__": 17
++    },
++    "_enabled": true,
++    "__prefab": null,
++    "_id": "9eQ0xv9mlHdIQ59dGzcsCH"
+   },
+   {
+     "__type__": "cc.Node",
+-    "_name": "CardContainer",
++    "_name": "GeneralDetailComposite",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "_parent": {
+-      "__id__": 17
++      "__id__": 7
+     },
+     "_children": [],
+-    "_active": true,
++    "_active": false,
+     "_components": [
+       {
+         "__id__": 22
+       },
+       {
+         "__id__": 23
++      },
++      {
++        "__id__": 24
+       }
+     ],
+     "_prefab": null,
+     "_lpos": {
+       "__type__": "cc.Vec3",
+-      "x": -450,
+-      "y": 20,
++      "x": 0,
++      "y": 0,
+       "z": 0
+     },
+     "_lrot": {
+@@ -920,7 +851,7 @@
+       "y": 0,
+       "z": 0
+     },
+-    "_id": "672kcFKEBKgoYoKnDGl0g1"
++    "_id": "31EPYtCoNFa5PXg36bHckQ"
+   },
+   {
+     "__type__": "cc.UITransform",
+@@ -934,18 +865,18 @@
+     "__prefab": null,
+     "_contentSize": {
+       "__type__": "cc.Size",
+-      "width": 600,
+-      "height": 500
++      "width": 620,
++      "height": 480
+     },
+     "_anchorPoint": {
+       "__type__": "cc.Vec2",
+-      "x": 0,
++      "x": 0.5,
+       "y": 0.5
+     },
+-    "_id": "f5UlKrd6VEi5ersw7+LM1M"
++    "_id": "15Wx+V4p5L/4vdJwSLPWdM"
+   },
+   {
+-    "__type__": "cc.Layout",
++    "__type__": "cc.Sprite",
+     "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+@@ -954,1950 +885,73 @@
+     },
+     "_enabled": true,
+     "__prefab": null,
+-    "_resizeMode": 0,
+-    "_layoutType": 2,
+-    "_cellSize": {
+-      "__type__": "cc.Size",
+-      "width": 40,
+-      "height": 40
+-    },
+-    "_startAxis": 0,
+-    "_paddingLeft": 0,
+-    "_paddingRight": 0,
+-    "_paddingTop": 10,
+-    "_paddingBottom": 0,
+-    "_spacingX": 0,
+-    "_spacingY": 5,
+-    "_verticalDirection": 1,
+-    "_horizontalDirection": 0,
+-    "_constraint": 0,
+-    "_constraintNum": 2,
+-    "_affectedByScale": false,
+-    "_isAlign": false,
+-    "_id": "0e4P9uypFIUr4T7T07Uq0i"
++    "_customMaterial": null,
++    "_srcBlendFactor": 2,
++    "_dstBlendFactor": 4,
++    "_color": {
++      "__type__": "cc.Color",
++      "r": 20,
++      "g": 30,
++      "b": 70,
++      "a": 245
++    },
++    "_spriteFrame": null,
++    "_type": 0,
++    "_fillType": 0,
++    "_sizeMode": 1,
++    "_fillCenter": {
++      "__type__": "cc.Vec2",
++      "x": 0,
++      "y": 0
++    },
++    "_fillStart": 0,
++    "_fillRange": 0,
++    "_isTrimmedMode": true,
++    "_useGrayscale": false,
++    "_atlas": null,
++    "_id": "08g2dVCLVL6Yap6ox1t+vA"
+   },
+   {
+-    "__type__": "cc.Node",
+-    "_name": "BtnCloseList",
++    "__type__": "73e6dfox45BE6v0cIN6l09h",
++    "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 17
+-    },
+-    "_children": [
+-      {
+-        "__id__": 25
+-      }
+-    ],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 28
+-      },
+-      {
+-        "__id__": 29
+-      },
+-      {
+-        "__id__": 30
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 500,
+-      "y": 300,
+-      "z": 0
++    "node": {
++      "__id__": 21
+     },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
++    "_enabled": true,
++    "__prefab": null,
++    "_id": "29UmPMEv9KXbpHR3YwbM0J"
++  },
++  {
++    "__type__": "cc.UITransform",
++    "_name": "",
++    "_objFlags": 0,
++    "__editorExtras__": {},
++    "node": {
++      "__id__": 7
+     },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
++    "_enabled": true,
++    "__prefab": null,
++    "_contentSize": {
++      "__type__": "cc.Size",
++      "width": 1920,
++      "height": 1080
+     },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
++    "_anchorPoint": {
++      "__type__": "cc.Vec2",
++      "x": 0.5,
++      "y": 0.5
+     },
+-    "_id": "81D7XhSChND7VtW1nGVl/C"
++    "_id": "36AJwWnPZKbpDcQ/oOleVT"
+   },
+   {
+-    "__type__": "cc.Node",
+-    "_name": "Label",
++    "__type__": "cc.Canvas",
++    "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 24
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 26
+-      },
+-      {
+-        "__id__": 27
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "be5a5+0RpFOpSxOhYKxGHf"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 25
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "8d7Pkwc+dE/rft2PxsIrjf"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 25
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_string": "✕ 關閉列表",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 24,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "72RWSwg/tPbYCxQeVltb1C"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 24
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 140,
+-      "height": 55
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "27tRuF6dVMloCL9FYnPNTT"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 24
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 40,
+-      "g": 60,
+-      "b": 160,
+-      "a": 220
+-    },
+-    "_spriteFrame": null,
+-    "_type": 0,
+-    "_fillType": 0,
+-    "_sizeMode": 1,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
+-      "x": 0,
+-      "y": 0
+-    },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "d4xUxQ//ZAkJC2ZtrJ8FQV"
+-  },
+-  {
+-    "__type__": "cc.Button",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 24
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "clickEvents": [
+-      {
+-        "__id__": 31
+-      }
+-    ],
+-    "_interactable": true,
+-    "_transition": 0,
+-    "_normalColor": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_hoverColor": {
+-      "__type__": "cc.Color",
+-      "r": 211,
+-      "g": 211,
+-      "b": 211,
+-      "a": 255
+-    },
+-    "_pressedColor": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_disabledColor": {
+-      "__type__": "cc.Color",
+-      "r": 124,
+-      "g": 124,
+-      "b": 124,
+-      "a": 255
+-    },
+-    "_normalSprite": null,
+-    "_hoverSprite": null,
+-    "_pressedSprite": null,
+-    "_disabledSprite": null,
+-    "_duration": 0.1,
+-    "_zoomScale": 1.2,
+-    "_target": null,
+-    "_id": "8eEN3Xw/dIKrXXlvPrZ+zZ"
+-  },
+-  {
+-    "__type__": "cc.ClickEvent",
+-    "target": {
+-      "__id__": 17
+-    },
+-    "component": "GeneralListComposite",
+-    "_componentId": "",
+-    "handler": "hide",
+-    "customEventData": ""
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 1280,
+-      "height": 720
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "96AizJtthAiYLgkqRTnGCJ"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 10,
+-      "g": 10,
+-      "b": 10,
+-      "a": 220
+-    },
+-    "_spriteFrame": null,
+-    "_type": 0,
+-    "_fillType": 0,
+-    "_sizeMode": 1,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
+-      "x": 0,
+-      "y": 0
+-    },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "b0dxSbhBRJG6V2wkXiFtvq"
+-  },
+-  {
+-    "__type__": "0de92gyJ+ROlp2oY2y+6h9A",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_id": "9eQ0xv9mlHdIQ59dGzcsCH"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "GeneralDetailComposite",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 7
+-    },
+-    "_children": [
+-      {
+-        "__id__": 36
+-      },
+-      {
+-        "__id__": 39
+-      },
+-      {
+-        "__id__": 42
+-      },
+-      {
+-        "__id__": 45
+-      },
+-      {
+-        "__id__": 48
+-      },
+-      {
+-        "__id__": 51
+-      },
+-      {
+-        "__id__": 54
+-      },
+-      {
+-        "__id__": 57
+-      },
+-      {
+-        "__id__": 60
+-      }
+-    ],
+-    "_active": false,
+-    "_components": [
+-      {
+-        "__id__": 68
+-      },
+-      {
+-        "__id__": 69
+-      },
+-      {
+-        "__id__": 70
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "31EPYtCoNFa5PXg36bHckQ"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "NameLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 37
+-      },
+-      {
+-        "__id__": 38
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 160,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "f58c5KTK5OV4KJFY8eDqia"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 36
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "e9d4S5BaFD8a9Ocok04tDC"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 36
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "武將名稱",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 36,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "52vpfMNwJDxrimpkKG365o"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "FactionLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 40
+-      },
+-      {
+-        "__id__": 41
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 100,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "751GAEyRtCLadwGk949/Kz"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 39
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "e7tC9X7GFAkZXKJoPTb4he"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 39
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "陣營：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "d2K6FUfpxMMJJEWk+GNvLF"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "HpLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 43
+-      },
+-      {
+-        "__id__": 44
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 50,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "e0+hwpA2tMS728cqKajeyn"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 42
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "c6B8NlYstBPYsQEMil+UvZ"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 42
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "HP：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "896PHfqk9KkqBnYMttgIrX"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "SpLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 46
+-      },
+-      {
+-        "__id__": 47
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 5,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "cejnUrzQlDcLtOuxr4yjfn"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 45
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "72DWjOwsVIzpTT7/oraWNR"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 45
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "SP：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "55C/Ak/+JFxY9OnQ3w8S7I"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "AtkBonusLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 49
+-      },
+-      {
+-        "__id__": 50
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": -40,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "6b9K+/YRVOVIdeNoURdAl1"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 48
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "a1UHBpuo1HcIVSrIoTDXL5"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 48
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "攻擊加成：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "73lRI97GhNqK2rBzCSjXtU"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "SkillLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 52
+-      },
+-      {
+-        "__id__": 53
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": -90,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "09zf9Fwh9G2qS0USPMPrye"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 51
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "b4Es/N1kBDG5Pb1fJG7YH/"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 51
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "技能：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 18,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "d9GsoXgvNLmrMKvbbbYXJd"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "TerrainLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 55
+-      },
+-      {
+-        "__id__": 56
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": -140,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "fcegZpMnhOm56LKy6OQMvn"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 54
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "abvokCZipMbZylRwsW3/bj"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 54
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "地形：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 18,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "f60FGNgqtMfYhbMcGHhjLQ"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "TerrainBonusLabel",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 58
+-      },
+-      {
+-        "__id__": 59
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": -185,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "079bhv7k1ArJjWzZY/vP3G"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 57
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "7aCl9mvAtI0rBxnFzyaMKS"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 57
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 230,
+-      "g": 230,
+-      "b": 230,
+-      "a": 255
+-    },
+-    "_string": "地形防禦：",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 18,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "07L7jWrmJA/qB338Tr/Vzn"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "BtnClose",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 35
+-    },
+-    "_children": [
+-      {
+-        "__id__": 61
+-      }
+-    ],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 64
+-      },
+-      {
+-        "__id__": 65
+-      },
+-      {
+-        "__id__": 66
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 250,
+-      "y": 200,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "07zcraoy5O6L66NQ15hSKy"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "Label",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 60
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 62
+-      },
+-      {
+-        "__id__": 63
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "012EBmod5P57FiJ59GpuFO"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 61
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 100
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "35Hwzcs1NNGI6zlJr86JH/"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 61
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_string": "✕ 關閉",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 0,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "bew/RD5clPWrFKmXP6oy1F"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 60
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 110,
+-      "height": 46
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "69mQX7ASZOypyrcfyTmhIm"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 60
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 40,
+-      "g": 60,
+-      "b": 160,
+-      "a": 220
+-    },
+-    "_spriteFrame": null,
+-    "_type": 0,
+-    "_fillType": 0,
+-    "_sizeMode": 1,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
+-      "x": 0,
+-      "y": 0
+-    },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "1eglFnMjxCBrQTjOQkmWvi"
+-  },
+-  {
+-    "__type__": "cc.Button",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 60
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "clickEvents": [
+-      {
+-        "__id__": 67
+-      }
+-    ],
+-    "_interactable": true,
+-    "_transition": 0,
+-    "_normalColor": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_hoverColor": {
+-      "__type__": "cc.Color",
+-      "r": 211,
+-      "g": 211,
+-      "b": 211,
+-      "a": 255
+-    },
+-    "_pressedColor": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_disabledColor": {
+-      "__type__": "cc.Color",
+-      "r": 124,
+-      "g": 124,
+-      "b": 124,
+-      "a": 255
+-    },
+-    "_normalSprite": null,
+-    "_hoverSprite": null,
+-    "_pressedSprite": null,
+-    "_disabledSprite": null,
+-    "_duration": 0.1,
+-    "_zoomScale": 1.2,
+-    "_target": null,
+-    "_id": "ce0FRW4vJI/KwfeJZ1vxdu"
+-  },
+-  {
+-    "__type__": "cc.ClickEvent",
+-    "target": {
+-      "__id__": 35
+-    },
+-    "component": "GeneralDetailComposite",
+-    "_componentId": "",
+-    "handler": "hide",
+-    "customEventData": ""
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 35
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 620,
+-      "height": 480
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "15Wx+V4p5L/4vdJwSLPWdM"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 35
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 20,
+-      "g": 30,
+-      "b": 70,
+-      "a": 245
+-    },
+-    "_spriteFrame": null,
+-    "_type": 0,
+-    "_fillType": 0,
+-    "_sizeMode": 1,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
+-      "x": 0,
+-      "y": 0
+-    },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "08g2dVCLVL6Yap6ox1t+vA"
+-  },
+-  {
+-    "__type__": "73e6dfox45BE6v0cIN6l09h",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 35
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_id": "29UmPMEv9KXbpHR3YwbM0J"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 7
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 1920,
+-      "height": 1080
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "36AJwWnPZKbpDcQ/oOleVT"
+-  },
+-  {
+-    "__type__": "cc.Canvas",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 7
++    "node": {
++      "__id__": 7
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -2952,28 +1006,28 @@
+   {
+     "__type__": "cc.SceneGlobals",
+     "ambient": {
+-      "__id__": 76
++      "__id__": 30
+     },
+     "shadows": {
+-      "__id__": 77
++      "__id__": 31
+     },
+     "_skybox": {
+-      "__id__": 78
++      "__id__": 32
+     },
+     "fog": {
+-      "__id__": 79
++      "__id__": 33
+     },
+     "octree": {
+-      "__id__": 80
++      "__id__": 34
+     },
+     "skin": {
+-      "__id__": 81
++      "__id__": 35
+     },
+     "lightProbeInfo": {
+-      "__id__": 82
++      "__id__": 36
+     },
+     "postSettings": {
+-      "__id__": 83
++      "__id__": 37
+     },
+     "bakedWithStationaryMainLight": false,
+     "bakedWithHighpLightmap": false
+diff --git a/assets/scenes/LoginScene.scene b/assets/scenes/LoginScene.scene
+index 804f2a860..eb2d458b2 100644
+--- a/assets/scenes/LoginScene.scene
++++ b/assets/scenes/LoginScene.scene
+@@ -58,7 +58,7 @@
+     },
+     "autoReleaseAssets": false,
+     "_globals": {
+-      "__id__": 39
++      "__id__": 26
+     },
+     "_id": "b2842d52-c92e-49e8-b7c8-09cf845dfa82"
+   },
+@@ -264,609 +264,58 @@
+       {
+         "__id__": 10
+       },
+-      {
+-        "__id__": 17
+-      },
+-      {
+-        "__id__": 21
+-      },
+-      {
+-        "__id__": 24
+-      },
+-      {
+-        "__id__": 27
+-      }
+-    ],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 35
+-      },
+-      {
+-        "__id__": 36
+-      },
+-      {
+-        "__id__": 37
+-      },
+-      {
+-        "__id__": 38
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 960,
+-      "y": 540,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "bc/qL8llxMbovU8yd5JSsn"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "Camera",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 7
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 9
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 1000
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 1073741824,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "88oSisJfRIeYE+qu10xMSD"
+-  },
+-  {
+-    "__type__": "cc.Camera",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 8
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_projection": 0,
+-    "_priority": 1073741824,
+-    "_fov": 45,
+-    "_fovAxis": 0,
+-    "_orthoHeight": 540,
+-    "_near": 1,
+-    "_far": 2000,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_depth": 1,
+-    "_stencil": 0,
+-    "_clearFlags": 6,
+-    "_rect": {
+-      "__type__": "cc.Rect",
+-      "x": 0,
+-      "y": 0,
+-      "width": 1,
+-      "height": 1
+-    },
+-    "_aperture": 19,
+-    "_shutter": 7,
+-    "_iso": 0,
+-    "_screenScale": 1,
+-    "_visibility": 41943040,
+-    "_targetTexture": null,
+-    "_postProcess": null,
+-    "_usePostProcess": false,
+-    "_cameraType": -1,
+-    "_trackingType": 0,
+-    "_id": "00VtRZch1GEKkFOHCwygyg"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "Button",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 7
+-    },
+-    "_children": [
+-      {
+-        "__id__": 11
+-      }
+-    ],
+-    "_active": true,
+-    "_components": [
+       {
+         "__id__": 14
+-      },
+-      {
+-        "__id__": 15
+-      },
+-      {
+-        "__id__": 16
+       }
+     ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "97tZEe/F1PWKHIsMpdWOhz"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "Label",
+-    "_objFlags": 512,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 10
+-    },
+-    "_children": [],
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 12
++        "__id__": 22
+       },
+       {
+-        "__id__": 13
+-      }
+-    ],
+-    "_prefab": null,
+-    "_lpos": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "12cOcsHdhOb4A8TY+B6u+K"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 11
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 40
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "44R8ZQZTZOqqe2RqZ6tgTf"
+-  },
+-  {
+-    "__type__": "cc.Label",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 11
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_string": "button",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 20,
+-    "_fontSize": 20,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 1,
+-    "_enableWrapText": false,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
+-    },
+-    "_shadowBlur": 2,
+-    "_id": "79kwwFpfhMybW/ZX/eq+F8"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 10
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 100,
+-      "height": 40
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "11vvYkQARCZ6doFs9hGUj/"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 10
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_spriteFrame": {
+-      "__uuid__": "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+-      "__expectedType__": "cc.SpriteFrame"
+-    },
+-    "_type": 1,
+-    "_fillType": 0,
+-    "_sizeMode": 0,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
+-      "x": 0,
+-      "y": 0
+-    },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "davzW/JENCJZo+VfU549Ko"
+-  },
+-  {
+-    "__type__": "cc.Button",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 10
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "clickEvents": [],
+-    "_interactable": true,
+-    "_transition": 2,
+-    "_normalColor": {
+-      "__type__": "cc.Color",
+-      "r": 214,
+-      "g": 214,
+-      "b": 214,
+-      "a": 255
+-    },
+-    "_hoverColor": {
+-      "__type__": "cc.Color",
+-      "r": 211,
+-      "g": 211,
+-      "b": 211,
+-      "a": 255
+-    },
+-    "_pressedColor": {
+-      "__type__": "cc.Color",
+-      "r": 255,
+-      "g": 255,
+-      "b": 255,
+-      "a": 255
+-    },
+-    "_disabledColor": {
+-      "__type__": "cc.Color",
+-      "r": 124,
+-      "g": 124,
+-      "b": 124,
+-      "a": 255
+-    },
+-    "_normalSprite": {
+-      "__uuid__": "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+-      "__expectedType__": "cc.SpriteFrame"
+-    },
+-    "_hoverSprite": {
+-      "__uuid__": "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+-      "__expectedType__": "cc.SpriteFrame"
+-    },
+-    "_pressedSprite": {
+-      "__uuid__": "544e49d6-3f05-4fa8-9a9e-091f98fc2ce8@f9941",
+-      "__expectedType__": "cc.SpriteFrame"
+-    },
+-    "_disabledSprite": {
+-      "__uuid__": "951249e0-9f16-456d-8b85-a6ca954da16b@f9941",
+-      "__expectedType__": "cc.SpriteFrame"
+-    },
+-    "_duration": 0.1,
+-    "_zoomScale": 1.2,
+-    "_target": {
+-      "__id__": 10
+-    },
+-    "_id": "907+utTR1K2J+IvzbBZ8th"
+-  },
+-  {
+-    "__type__": "cc.Node",
+-    "_name": "Background",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "_parent": {
+-      "__id__": 7
+-    },
+-    "_children": [],
+-    "_active": true,
+-    "_components": [
+-      {
+-        "__id__": 18
++        "__id__": 23
+       },
+       {
+-        "__id__": 19
++        "__id__": 24
+       },
+       {
+-        "__id__": 20
++        "__id__": 25
+       }
+     ],
+     "_prefab": null,
+     "_lpos": {
+       "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_lrot": {
+-      "__type__": "cc.Quat",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0,
+-      "w": 1
+-    },
+-    "_lscale": {
+-      "__type__": "cc.Vec3",
+-      "x": 1,
+-      "y": 1,
+-      "z": 1
+-    },
+-    "_mobility": 0,
+-    "_layer": 33554432,
+-    "_euler": {
+-      "__type__": "cc.Vec3",
+-      "x": 0,
+-      "y": 0,
+-      "z": 0
+-    },
+-    "_id": "16hlwXfq5FiK76y6ttfUts"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 1920,
+-      "height": 1080
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "20RpsQBLtAarfDAu9q4I80"
+-  },
+-  {
+-    "__type__": "cc.Widget",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_alignFlags": 45,
+-    "_target": null,
+-    "_left": 0,
+-    "_right": 0,
+-    "_top": 0,
+-    "_bottom": 0,
+-    "_horizontalCenter": 0,
+-    "_verticalCenter": 0,
+-    "_isAbsLeft": true,
+-    "_isAbsRight": true,
+-    "_isAbsTop": true,
+-    "_isAbsBottom": true,
+-    "_isAbsHorizontalCenter": true,
+-    "_isAbsVerticalCenter": true,
+-    "_originalWidth": 1280,
+-    "_originalHeight": 720,
+-    "_alignMode": 2,
+-    "_lockFlags": 0,
+-    "_id": "c1dAzfn31C7J6OEZt/17gj"
+-  },
+-  {
+-    "__type__": "cc.Sprite",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 17
++      "x": 960,
++      "y": 540,
++      "z": 0
+     },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
+-    "_color": {
+-      "__type__": "cc.Color",
+-      "r": 20,
+-      "g": 25,
+-      "b": 50,
+-      "a": 255
++    "_lrot": {
++      "__type__": "cc.Quat",
++      "x": 0,
++      "y": 0,
++      "z": 0,
++      "w": 1
+     },
+-    "_spriteFrame": null,
+-    "_type": 0,
+-    "_fillType": 0,
+-    "_sizeMode": 1,
+-    "_fillCenter": {
+-      "__type__": "cc.Vec2",
++    "_lscale": {
++      "__type__": "cc.Vec3",
++      "x": 1,
++      "y": 1,
++      "z": 1
++    },
++    "_mobility": 0,
++    "_layer": 33554432,
++    "_euler": {
++      "__type__": "cc.Vec3",
+       "x": 0,
+-      "y": 0
++      "y": 0,
++      "z": 0
+     },
+-    "_fillStart": 0,
+-    "_fillRange": 0,
+-    "_isTrimmedMode": true,
+-    "_useGrayscale": false,
+-    "_atlas": null,
+-    "_id": "15T2i8RpRG1rWUALNlB+fJ"
++    "_id": "bc/qL8llxMbovU8yd5JSsn"
+   },
+   {
+     "__type__": "cc.Node",
+-    "_name": "TitleLabel",
++    "_name": "Camera",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "_parent": {
+@@ -876,18 +325,15 @@
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 22
+-      },
+-      {
+-        "__id__": 23
++        "__id__": 9
+       }
+     ],
+     "_prefab": null,
+     "_lpos": {
+       "__type__": "cc.Vec3",
+       "x": 0,
+-      "y": 120,
+-      "z": 0
++      "y": 0,
++      "z": 1000
+     },
+     "_lrot": {
+       "__type__": "cc.Quat",
+@@ -903,102 +349,64 @@
+       "z": 1
+     },
+     "_mobility": 0,
+-    "_layer": 33554432,
++    "_layer": 1073741824,
+     "_euler": {
+       "__type__": "cc.Vec3",
+       "x": 0,
+       "y": 0,
+       "z": 0
+     },
+-    "_id": "38SsYkTjlJvJ1eW2IWgh4R"
+-  },
+-  {
+-    "__type__": "cc.UITransform",
+-    "_name": "",
+-    "_objFlags": 0,
+-    "__editorExtras__": {},
+-    "node": {
+-      "__id__": 21
+-    },
+-    "_enabled": true,
+-    "__prefab": null,
+-    "_contentSize": {
+-      "__type__": "cc.Size",
+-      "width": 288,
+-      "height": 50.4
+-    },
+-    "_anchorPoint": {
+-      "__type__": "cc.Vec2",
+-      "x": 0.5,
+-      "y": 0.5
+-    },
+-    "_id": "a9kxrv1rVOjYLTkSc4kYl1"
++    "_id": "88oSisJfRIeYE+qu10xMSD"
+   },
+   {
+-    "__type__": "cc.Label",
++    "__type__": "cc.Camera",
+     "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 21
++      "__id__": 8
+     },
+     "_enabled": true,
+     "__prefab": null,
+-    "_customMaterial": null,
+-    "_srcBlendFactor": 2,
+-    "_dstBlendFactor": 4,
++    "_projection": 0,
++    "_priority": 1073741824,
++    "_fov": 45,
++    "_fovAxis": 0,
++    "_orthoHeight": 540,
++    "_near": 1,
++    "_far": 2000,
+     "_color": {
+-      "__type__": "cc.Color",
+-      "r": 220,
+-      "g": 180,
+-      "b": 60,
+-      "a": 255
+-    },
+-    "_string": "三國傳承",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 72,
+-    "_fontSize": 72,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+       "__type__": "cc.Color",
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "a": 255
+     },
+-    "_shadowOffset": {
+-      "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
++    "_depth": 1,
++    "_stencil": 0,
++    "_clearFlags": 6,
++    "_rect": {
++      "__type__": "cc.Rect",
++      "x": 0,
++      "y": 0,
++      "width": 1,
++      "height": 1
+     },
+-    "_shadowBlur": 2,
+-    "_id": "4dWvU3XdVH4Z1IDc3HYECS"
++    "_aperture": 19,
++    "_shutter": 7,
++    "_iso": 0,
++    "_screenScale": 1,
++    "_visibility": 41943040,
++    "_targetTexture": null,
++    "_postProcess": null,
++    "_usePostProcess": false,
++    "_cameraType": -1,
++    "_trackingType": 0,
++    "_id": "00VtRZch1GEKkFOHCwygyg"
+   },
+   {
+     "__type__": "cc.Node",
+-    "_name": "SubtitleLabel",
++    "_name": "Background",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "_parent": {
+@@ -1008,17 +416,20 @@
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 25
++        "__id__": 11
++      },
++      {
++        "__id__": 12
+       },
+       {
+-        "__id__": 26
++        "__id__": 13
+       }
+     ],
+     "_prefab": null,
+     "_lpos": {
+       "__type__": "cc.Vec3",
+       "x": 0,
+-      "y": 50,
++      "y": 0,
+       "z": 0
+     },
+     "_lrot": {
+@@ -1042,7 +453,7 @@
+       "y": 0,
+       "z": 0
+     },
+-    "_id": "96RqwwiLhNWYKyO76Z5BHq"
++    "_id": "16hlwXfq5FiK76y6ttfUts"
+   },
+   {
+     "__type__": "cc.UITransform",
+@@ -1050,29 +461,59 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 24
++      "__id__": 10
+     },
+     "_enabled": true,
+     "__prefab": null,
+     "_contentSize": {
+       "__type__": "cc.Size",
+-      "width": 289.419921875,
+-      "height": 50.4
++      "width": 1920,
++      "height": 1080
+     },
+     "_anchorPoint": {
+       "__type__": "cc.Vec2",
+       "x": 0.5,
+       "y": 0.5
+     },
+-    "_id": "a137/WwiFEgoMeTrDOq7Y7"
++    "_id": "20RpsQBLtAarfDAu9q4I80"
+   },
+   {
+-    "__type__": "cc.Label",
++    "__type__": "cc.Widget",
++    "_name": "",
++    "_objFlags": 0,
++    "__editorExtras__": {},
++    "node": {
++      "__id__": 10
++    },
++    "_enabled": true,
++    "__prefab": null,
++    "_alignFlags": 45,
++    "_target": null,
++    "_left": 0,
++    "_right": 0,
++    "_top": 0,
++    "_bottom": 0,
++    "_horizontalCenter": 0,
++    "_verticalCenter": 0,
++    "_isAbsLeft": true,
++    "_isAbsRight": true,
++    "_isAbsTop": true,
++    "_isAbsBottom": true,
++    "_isAbsHorizontalCenter": true,
++    "_isAbsVerticalCenter": true,
++    "_originalWidth": 1280,
++    "_originalHeight": 720,
++    "_alignMode": 2,
++    "_lockFlags": 0,
++    "_id": "c1dAzfn31C7J6OEZt/17gj"
++  },
++  {
++    "__type__": "cc.Sprite",
+     "_name": "",
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 24
++      "__id__": 10
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -1081,52 +522,26 @@
+     "_dstBlendFactor": 4,
+     "_color": {
+       "__type__": "cc.Color",
+-      "r": 180,
+-      "g": 180,
+-      "b": 180,
+-      "a": 255
+-    },
+-    "_string": "GLOBAL EXPEDITION",
+-    "_horizontalAlign": 1,
+-    "_verticalAlign": 1,
+-    "_actualFontSize": 28,
+-    "_fontSize": 28,
+-    "_fontFamily": "Arial",
+-    "_lineHeight": 40,
+-    "_overflow": 0,
+-    "_enableWrapText": true,
+-    "_font": null,
+-    "_isSystemFontUsed": true,
+-    "_spacingX": 0,
+-    "_isItalic": false,
+-    "_isBold": false,
+-    "_isUnderline": false,
+-    "_underlineHeight": 2,
+-    "_cacheMode": 0,
+-    "_enableOutline": false,
+-    "_outlineColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
+-      "a": 255
+-    },
+-    "_outlineWidth": 2,
+-    "_enableShadow": false,
+-    "_shadowColor": {
+-      "__type__": "cc.Color",
+-      "r": 0,
+-      "g": 0,
+-      "b": 0,
++      "r": 20,
++      "g": 25,
++      "b": 50,
+       "a": 255
+     },
+-    "_shadowOffset": {
++    "_spriteFrame": null,
++    "_type": 0,
++    "_fillType": 0,
++    "_sizeMode": 1,
++    "_fillCenter": {
+       "__type__": "cc.Vec2",
+-      "x": 2,
+-      "y": 2
++      "x": 0,
++      "y": 0
+     },
+-    "_shadowBlur": 2,
+-    "_id": "5fnPxQJcxE/oNhJ4HeEnwX"
++    "_fillStart": 0,
++    "_fillRange": 0,
++    "_isTrimmedMode": true,
++    "_useGrayscale": false,
++    "_atlas": null,
++    "_id": "15T2i8RpRG1rWUALNlB+fJ"
+   },
+   {
+     "__type__": "cc.Node",
+@@ -1138,19 +553,19 @@
+     },
+     "_children": [
+       {
+-        "__id__": 28
++        "__id__": 15
+       }
+     ],
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 31
++        "__id__": 18
+       },
+       {
+-        "__id__": 32
++        "__id__": 19
+       },
+       {
+-        "__id__": 33
++        "__id__": 20
+       }
+     ],
+     "_prefab": null,
+@@ -1189,16 +604,16 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "_parent": {
+-      "__id__": 27
++      "__id__": 14
+     },
+     "_children": [],
+     "_active": true,
+     "_components": [
+       {
+-        "__id__": 29
++        "__id__": 16
+       },
+       {
+-        "__id__": 30
++        "__id__": 17
+       }
+     ],
+     "_prefab": null,
+@@ -1237,7 +652,7 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 28
++      "__id__": 15
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -1259,7 +674,7 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 28
++      "__id__": 15
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -1321,7 +736,7 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 27
++      "__id__": 14
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -1343,7 +758,7 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 27
++      "__id__": 14
+     },
+     "_enabled": true,
+     "__prefab": null,
+@@ -1379,13 +794,13 @@
+     "_objFlags": 0,
+     "__editorExtras__": {},
+     "node": {
+-      "__id__": 27
++      "__id__": 14
+     },
+     "_enabled": true,
+     "__prefab": null,
+     "clickEvents": [
+       {
+-        "__id__": 34
++        "__id__": 21
+       }
+     ],
+     "_interactable": true,
+@@ -1520,28 +935,28 @@
+   {
+     "__type__": "cc.SceneGlobals",
+     "ambient": {
+-      "__id__": 40
++      "__id__": 27
+     },
+     "shadows": {
+-      "__id__": 41
++      "__id__": 28
+     },
+     "_skybox": {
+-      "__id__": 42
++      "__id__": 29
+     },
+     "fog": {
+-      "__id__": 43
++      "__id__": 30
+     },
+     "octree": {
+-      "__id__": 44
++      "__id__": 31
+     },
+     "skin": {
+-      "__id__": 45
++      "__id__": 32
+     },
+     "lightProbeInfo": {
+-      "__id__": 46
++      "__id__": 33
+     },
+     "postSettings": {
+-      "__id__": 47
++      "__id__": 34
+     },
+     "bakedWithStationaryMainLight": false,
+     "bakedWithHighpLightmap": false
+diff --git a/assets/scripts/battle/views/BattlePresentationTiming.ts b/assets/scripts/battle/views/BattlePresentationTiming.ts
+index 5bfbf802d..10f56aee4 100644
+--- a/assets/scripts/battle/views/BattlePresentationTiming.ts
++++ b/assets/scripts/battle/views/BattlePresentationTiming.ts
+@@ -126,8 +126,6 @@ export const BATTLE_VISUAL_TIMING = {
+   modelLoadMaxMs: 15000,
+   /** 等待移動動畫排空時，輪詢間隔（毫秒）。 */
+   movementIdlePollMs: 50,
+-  /** 受擊 Rim Flash 持續時間（毫秒）。PROG-2-9401：改為白閃，時間與 hitFlashSec 一致。 */
+-  hitRimFlashMs: 80,
+   /** 受擊閃白持續秒數（全身一次，線性衰減）。PROG-2-9401。 */
+   hitFlashSec: 0.08,
+   /** 受擊左右抖動總秒數（約兩個來回，結束必回原位）。 */
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 77be42085..e70fa01c3 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -163,10 +163,8 @@ interface UnitView {
+   faction: Faction;
+   worldNode: Node;   // 世界空間根節點，負責移動 tween（Unity: Root Transform）
+   visualNode: Node;  // 本地空間效果層，負責 bump / recoil / charge（Unity: Visual Child Transform）
+-  bodyNode: Node;
+   ringNode?: Node;
+   raftNode: Node;
+-  accentNode: Node;
+   labelNode: Node;
+   /** 名牌的 UITransform（快取，避免每幀 getComponent；PROG-2-10155） */
+   labelTransform?: UITransform | null;
+@@ -214,7 +212,6 @@ interface UnitShapeProfile {
+ 
+ interface GeneralView {
+   worldNode: Node;
+-  bodyNode: Node;
+   labelNode: Node;
+   attackLabel: Label;
+   typeLabel: Label;
+@@ -1006,17 +1003,10 @@ export class UnitRenderer extends Component {
+     // PROG-2-12222：記下本次死亡的 tween 目標，單位回收（離場、重建）時一併停止，避免回收後 call 仍去碰已銷毀節點
+     this.deathTweenTargets.set(unitId, [dissolveObj, labelOpacity]);
+     tween(dissolveObj)
+-      .to(BATTLE_VISUAL_TIMING.deathDissolveSec, { val: 1.0 }, {
+-        onUpdate: (target: any) => {
+-          services().material.setDissolve(`${unitId}_body`, "unit-base", target.val);
+-          services().material.setDissolve(`${unitId}_accent`, "unit-base", target.val);
+-        }
+-      })
++      .to(BATTLE_VISUAL_TIMING.deathDissolveSec, { val: 1.0 })
+       .call(() => {
+         this.deathTweenTargets.delete(unitId);
+         if (!view.worldNode.isValid) return;
+-        services().material.releaseUnit(`${unitId}_body`);
+-        services().material.releaseUnit(`${unitId}_accent`);
+         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
+         this.releaseGroundShadow(unitId);
+         view.worldNode.destroy();
+@@ -1252,24 +1242,12 @@ export class UnitRenderer extends Component {
+     const troop = resolveTroopHit(_attackerId ? this.findUnitById(_attackerId)?.type : null, defenderUnit.type, hitKind, opts?.heavy === true);
+     const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * (troop?.knockbackMul ?? knockbackMul(hitKind));
+     const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
+-    const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
++    this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
+     this.applyHitStop(defenderId, _attackerId, hitKind, troop?.hitStopSec);
+     this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction), troop?.extra);
+ 
+     this.recoilNode(defenderNode, defenderUnit.faction);
+ 
+-    // 閃白：3D 後備用白色邊緣光（Tier 2 Instancing）；Spine 疊層已在 hit() 內處理
+-    if (plan.flash && !spineHit) {
+-      services().material.setRim(`${defenderId}_body`, "unit-base", new Color(255, 255, 255, 255));
+-      services().material.setRim(`${defenderId}_accent`, "unit-base", new Color(255, 255, 255, 255));
+-      this.scheduler.schedule(BATTLE_VISUAL_TIMING.hitRimFlashMs, () => {
+-        // 確保仍存在才清空（可能已經死亡被銷毀）
+-        if (this.unitViews.has(defenderId)) {
+-          services().material.clearRim(`${defenderId}_body`, "unit-base");
+-          services().material.clearRim(`${defenderId}_accent`, "unit-base");
+-        }
+-      });
+-    }
+     if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true, troop?.shake);
+   }
+ 
+@@ -2167,7 +2145,6 @@ export class UnitRenderer extends Component {
+ 
+ 
+     view.worldNode.setScale(Vec3.ONE);
+-    view.bodyNode.active = false;
+ 
+     view.attackLabel.string = `+${Math.round(general.attackBonus * 100)}%`;
+     view.typeLabel.string = battleTr("battle.unit.general_tag", "將");
+@@ -2648,19 +2625,6 @@ export class UnitRenderer extends Component {
+     shadowMr.setSharedMaterial(generalShadowMaterial, 0);
+     this.registerGroundShadow(`general:${faction}`, worldNode, [shadowNode], generalShadowMaterial);
+ 
+-    const bodyNode = new Node("Body");
+-    bodyNode.layer = Layers.Enum.DEFAULT;
+-    worldNode.addChild(bodyNode);
+-    const mr = bodyNode.addComponent(MeshRenderer);
+-    mr.mesh = this.cubeMesh;
+-    
+-    // 使用 MaterialSystem 取代 createSolidMaterial
+-    const generalId = `General_${faction}`;
+-    services().material.bindUnit(generalId, "unit-base", mr);
+-    const outfitConfig = services().material.captureOutfit(generalId, "unit-base");
+-    outfitConfig.primaryColor = faction === Faction.Player ? [0.18, 0.82, 0.47, 1] : [0.92, 0.43, 0.43, 1];
+-    services().material.applyOutfit(generalId, "unit-base", outfitConfig);
+-
+     const labelNode = new Node(`GeneralLabel_${faction}`);
+     labelNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
+     this.uiRoot?.addChild(labelNode);
+@@ -2672,7 +2636,6 @@ export class UnitRenderer extends Component {
+ 
+     const view: GeneralView = {
+       worldNode,
+-      bodyNode,
+       labelNode,
+       attackLabel: badge.attackLabel,
+       typeLabel: badge.typeLabel,
+@@ -2684,15 +2647,12 @@ export class UnitRenderer extends Component {
+       faction,
+     };
+ 
+-    bodyNode.active = false;
+-
+     return view;
+   }
+ 
+   private removeGeneralView(faction: Faction): void {
+     const view = this.generalViews.get(faction);
+     if (!view) return;
+-    services().material.releaseUnit(`General_${faction}`);
+     this.spineUnits.remove(`general:${faction}`);
+     this.silhouettes.remove(`general:${faction}`);
+     this.placeholders.hide(`general:${faction}`);
+@@ -2897,22 +2857,6 @@ export class UnitRenderer extends Component {
+     // 陰影（blob shadow）：不再建立於整體 WorldNode，改為掛載在每個士兵腳下或將軍腳下，以避免位置偏差
+     // -- 此段移除 --
+ 
+-    // 主體
+-    const bodyNode = new Node("Body");
+-    bodyNode.layer = Layers.Enum.DEFAULT;
+-    visualNode.addChild(bodyNode);
+-    const mr = bodyNode.addComponent(MeshRenderer);
+-    mr.mesh = this.cubeMesh;
+-    services().material.bindUnit(`${unit.id}_body`, "unit-base", mr);
+-
+-    // 配件 (Accent)
+-    const accentNode = new Node("Accent");
+-    accentNode.layer = Layers.Enum.DEFAULT;
+-    visualNode.addChild(accentNode);
+-    const accentMr = accentNode.addComponent(MeshRenderer);
+-    accentMr.mesh = this.cubeMesh;
+-    services().material.bindUnit(`${unit.id}_accent`, "unit-base", accentMr);
+-
+     // 陣營外發光環 Faction Ring
+     const ringNode = new Node("FactionRing");
+     ringNode.layer = Layers.Enum.DEFAULT;
+@@ -2932,22 +2876,6 @@ export class UnitRenderer extends Component {
+     raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
+     raftNode.active = false;
+ 
+-    // 套用陣營配色 (Tier 1)
+-    const outfitConfig = services().material.captureOutfit(`${unit.id}_body`, "unit-base");
+-    if (unit.faction === Faction.Player) {
+-      outfitConfig.primaryColor = [0.15, 0.45, 1.0, 1]; // 我軍藍 bottom pad
+-      services().material.applyOutfit(`${unit.id}_body`, "unit-base", outfitConfig);
+-      
+-      outfitConfig.primaryColor = [0.8, 0.3, 0.3, 1]; // 配件對比色
+-      services().material.applyOutfit(`${unit.id}_accent`, "unit-base", outfitConfig);
+-    } else {
+-      outfitConfig.primaryColor = [0.8, 0.3, 0.3, 1]; // 敵軍紅
+-      services().material.applyOutfit(`${unit.id}_body`, "unit-base", outfitConfig);
+-
+-      outfitConfig.primaryColor = [0.2, 0.7, 0.4, 1]; // 配件對比色
+-      services().material.applyOutfit(`${unit.id}_accent`, "unit-base", outfitConfig);
+-    }
+-
+     // 合批圖層要排在徽章節點之前建立：武將名牌以「最上層部隊徽章節點」為基準往上排，才會蓋在圖層之上
+     const badgeLayers = this.ensureBadgeLayers();
+     const labelNode = new Node(`UnitLabel_${unit.id}`);
+@@ -2969,10 +2897,8 @@ export class UnitRenderer extends Component {
+       faction: unit.faction,
+       worldNode,
+       visualNode,
+-      bodyNode,
+       ringNode,
+       raftNode,
+-      accentNode,
+       labelNode,
+       attackLabel: badge.attackLabel,
+       typeLabel: badge.typeLabel,
+@@ -3001,9 +2927,7 @@ export class UnitRenderer extends Component {
+       view.worldNode.setWorldPosition(worldPos);
+     }
+ 
+-    // 單位本體一律是 2D（Spine 或 Q 版替身）；3D 方塊與模型不再顯示
+-    view.accentNode.active = false;
+-    view.bodyNode.active = false;
++    // 單位本體一律是 2D（Spine 或 Q 版替身）
+     view.worldNode.setScale(Vec3.ONE);
+     this.applyPlayerVision(view, unit);
+ 
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index b4a45e57f..8d9a153e0 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -37,7 +37,6 @@ import {
+ import { GAME_CONFIG, TroopType } from '../../core/config/Constants';
+ import {
+   checkDeploy,
+-  getFieldDeployFoodCost,
+   DEPLOY_SUGGESTION_CANDIDATES,
+   deploySuggestionCopy,
+   nextRedirectStep,
+@@ -98,9 +97,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+   private redirectPrompt: RedirectPrompt | null = null;
+   private currentFood = GAME_CONFIG.INITIAL_FOOD;
+ 
+-  private infoRow: Node | null = null;
+-  private costLabel: Label | null = null;
+-  private hintLabel: Label | null = null;
+   private toast: ToastMessageLike | null = null;
+   private turnBanner: TurnBannerComposite | null = null;
+   private bannerSlot: BattleBannerSlot<Color> | null = null;
+@@ -155,7 +151,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+ 
+   public updateFood(food: number): void {
+     this.currentFood = food;
+-    this.updateSelectionLabels();
+     this.refreshResources();
+   }
+ 
+@@ -462,13 +457,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+   protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+     tapGuard.markRapid(this.node); // battle unit placement stays unthrottled
+     emitDeployDragDebug('DeployComposite', 'on-after-build-ready');
+-    this.infoRow = binder.getNode('InfoRow') ?? binder.getNodeByPath('InfoRow');
+-    if (this.infoRow) {
+-      this.infoRow.active = false;
+-    }
+-    this.costLabel = binder.getLabel('costLabel');
+-    this.hintLabel = binder.getLabel('hintLabel');
+-
+     const toastNode = binder.getNode('toastContainer') ?? this.node.getChildByName('Toast');
+     if (toastNode) {
+       this.toast = ((
+@@ -491,7 +479,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
+         this.selectedTally = tallyDeployRefOf(payload.data);
+         this.selectedMilitia = payload.data.militia === true;
+-        this.updateSelectionLabels();
+         this.shortSheet?.hide();
+         this.setSelectionPreview(this.selectedType);
+         // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
+@@ -520,7 +507,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
+         this.selectedTally = tallyDeployRefOf(payload.data);
+         this.selectedMilitia = payload.data.militia === true;
+-        this.updateSelectionLabels();
+         this.setSelectionPreview(this.selectedType);
+         // 本回合已達部署上限就不開始拖曳，直接提示（與 tryDeployTroop 的 limit 同一判斷）
+         if (this.ctrl?.getPlayerDeployProgress?.().reached) {
+@@ -531,7 +517,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+       },
+     );
+ 
+-    this.updateSelectionLabels();
+     this.refreshResources();
+   }
+ 
+@@ -689,19 +674,6 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     }
+   }
+ 
+-  private updateSelectionLabels(): void {
+-    if (this.infoRow && !this.infoRow.active) {
+-      return;
+-    }
+-    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally || this._deploysPlain());
+-    if (this.costLabel) {
+-      this.costLabel.string = `費用：${cost} 糧草`;
+-    }
+-    if (this.hintLabel) {
+-      this.hintLabel.string = `兵種：${this.toTroopDisplayName(this.selectedType)} / 路線：${this.selectedLane + 1}`;
+-    }
+-  }
+-
+   private _selectedTallyTier(): string | null {
+     return this.selectedTally ? this.selectedTally.quality ?? 'R' : null;
+   }
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index 6ad1434bc..5277e66ef 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -111,7 +111,6 @@ export function gachaApiView(
+     const [briefFirst] = dto.brief.split('\n');
+ 
+     const texts: Record<string, string> = {
+-        [GACHA_NODES.poolNameStrip]: dto.name,
+         [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key === 'support' ? '點此兌換教官卡' : pool.key !== 'legendary' ? '點此開天命商店' : ''),
+         [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n本期 UP：${heroName}　機率提升` : dto.brief,
+         [GACHA_NODES.rpPoolName]: dto.name,
+@@ -197,7 +196,7 @@ export function gachaApiTexts(
+ export function gachaAutoSizeNodes(pool: GachaPoolDef): string[] {
+     return [
+         GACHA_NODES.pullSingleCost, GACHA_NODES.pullTenCost, GACHA_NODES.pullTenOriginalCost,
+-        GACHA_NODES.poolNameStrip, GACHA_NODES.briefTag, GACHA_NODES.briefLine,
++        GACHA_NODES.briefTag, GACHA_NODES.briefLine,
+         GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
+         GACHA_NODES.pityTitle, GACHA_NODES.pityRemain, GACHA_NODES.pityFillLabel,
+         GACHA_NODES.goldSummonLabel, GACHA_NODES.ticketSummonLabel,
+diff --git a/assets/scripts/ui/core/GachaScreenNodes.ts b/assets/scripts/ui/core/GachaScreenNodes.ts
+index 5a01f7e56..d6492a19e 100644
+--- a/assets/scripts/ui/core/GachaScreenNodes.ts
++++ b/assets/scripts/ui/core/GachaScreenNodes.ts
+@@ -38,7 +38,6 @@ export const GACHA_NODES = {
+     /** 十連原價（刪除線，與現價相同時藏起來） */
+     pullTenOriginalCost: 'PullTenOriginalCost',
+     /** 橫幅上方「當前卡池」名稱 */
+-    poolNameStrip: 'PoolNameStripValue',
+     /** 右側內容（各池片段同名，PROG-2-9025） */
+     rpPoolName: 'RpPoolName',
+     rpPoolSub: 'RpPoolSub',
+diff --git a/assets/scripts/ui/scenes/LoginScene.ts b/assets/scripts/ui/scenes/LoginScene.ts
+index 1900fbfd4..48591a697 100644
+--- a/assets/scripts/ui/scenes/LoginScene.ts
++++ b/assets/scripts/ui/scenes/LoginScene.ts
+@@ -21,8 +21,8 @@ import { LOBBY_WARMUP_DELAY_SEC, startLobbyWarmup } from '../../core/systems/Lob
+ 
+ const { ccclass } = _decorator;
+ 
+-/** 場景裡的舊版標題節點；標題畫面掛上後隱藏，掛載失敗時留著當備援 */
+-const LEGACY_TITLE_NODES: readonly string[] = ['Button', 'TitleLabel', 'SubtitleLabel', 'BtnStart'];
++/** 場景裡唯一的備援節點：平常藏著，標題畫面掛載失敗時拿出來讓玩家能進遊戲 */
++const FALLBACK_TITLE_NODE = 'BtnStart';
+ 
+ @ccclass('LoginScene')
+ export class LoginScene extends Component {
+@@ -30,8 +30,8 @@ export class LoginScene extends Component {
+     private _title: TitleScreenBinder | null = null;
+ 
+     onLoad(): void {
+-        // 舊版標題一開始就藏起來（PROG-2-2240）：標題載入期間只看到啟動底圖，不露出灰底舊標題；載入失敗才拿出來備援。
+-        this._setLegacyTitleActive(this.node, false);
++        // 備援開始鈕一開始就藏起來（PROG-2-2240）：標題載入期間只看到啟動底圖；載入失敗才拿出來。
++        this._setFallbackActive(this.node, false);
+     }
+ 
+     start(): void {
+@@ -123,10 +123,8 @@ export class LoginScene extends Component {
+         } catch (error) {
+             // 載入途中玩家已進大廳：場景已銷毀，不再動任何節點（PROG-2-9102）
+             if (!this.node?.isValid) { this._finishWebBoot(); return; }
+-            console.warn('[LoginScene] title-screen 載入失敗，改用場景內舊標題', error);
+-            // 備援：拿出舊標題，但預設 Button 沒有遊戲用途，只留 BtnStart 等節點
+-            this._setLegacyTitleActive(this.node, true);
+-            this._hideNamed(this.node, 'Button');
++            console.warn('[LoginScene] title-screen 載入失敗，改用場景內備援開始鈕', error);
++            this._setFallbackActive(this.node, true);
+             hostNode.destroy();
+             this._finishWebBoot();
+             return;
+@@ -178,18 +176,11 @@ export class LoginScene extends Component {
+         if (typeof window !== 'undefined') window.dispatchEvent(new Event('3klife-boot-ready'));
+     }
+ 
+-    private _setLegacyTitleActive(root: Node, active: boolean): void {
++    private _setFallbackActive(root: Node, active: boolean): void {
+         for (const child of root.children) {
+             if (child.name === 'TitleScreenHost') continue;
+-            if (LEGACY_TITLE_NODES.includes(child.name)) child.active = active;
+-            else this._setLegacyTitleActive(child, active);
+-        }
+-    }
+-
+-    private _hideNamed(root: Node, name: string): void {
+-        for (const child of root.children) {
+-            if (child.name === name) child.active = false;
+-            else this._hideNamed(child, name);
++            if (child.name === FALLBACK_TITLE_NODE) child.active = active;
++            else this._setFallbackActive(child, active);
+         }
+     }
+ 
+diff --git a/docs/web-release-build.md b/docs/web-release-build.md
+index aca704e8b..f2d869a2e 100644
+--- a/docs/web-release-build.md
++++ b/docs/web-release-build.md
+@@ -33,6 +33,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools_node/release-web-build
+ 
+ ## 驗檢
+ 
+-建置後檢查 `build\web-desktop` 下的 `index.html`、`favicon.ico`、`manifest.webmanifest`、`responsive-frame.js`、`boot-bg.jpg`，缺任一即失敗。蓋章由 `tools_node/stamp-web-build.js` 完成，重跑會被拒絕。
++建置後檢查 `build\web-desktop` 下的 `index.html`、`favicon.ico`、`manifest.webmanifest`、`responsive-frame.js`，缺任一即失敗。蓋章由 `tools_node/stamp-web-build.js` 完成，重跑會被拒絕。
+ 
+ 記錄檔放在 `C:\Users\User\3KLife-builds\release-logs\<Tag>-<時間>\`。
+diff --git a/tests/GachaPoolSwitcher.test.ts b/tests/GachaPoolSwitcher.test.ts
+index af715f88e..594e2cef0 100644
+--- a/tests/GachaPoolSwitcher.test.ts
++++ b/tests/GachaPoolSwitcher.test.ts
+@@ -182,7 +182,7 @@ export function createGachaPoolSwitcherSuite(): TestSuite {
+         const bound = new Set<string>(readJson('tools_node/data/ui-bind-maps/gacha-ds3.json').bindings.map((b: { name: string }) => b.name));
+         // 這些名字原稿本身就有 data-name（PROG-2-9025 起右側面板與抽卡列也直接標在原稿）
+         const fromSource = new Set<string>([GACHA_NODES.poolPrev, GACHA_NODES.poolNext, GACHA_NODES.pullTenOriginalCost,
+-            GACHA_NODES.poolNameStrip, GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
++            GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
+             GACHA_NODES.pityTitle, GACHA_NODES.pityRemain, GACHA_NODES.pityTrack, GACHA_NODES.pityFill, GACHA_NODES.pityFillLabel]);
+         for (const name of Object.values(GACHA_NODES)) {
+             if (!fromSource.has(name)) assert.isTrue(bound.has(name), `綁定表缺 ${name}`);
+diff --git a/tests/HiddenNodesRemoved.test.ts b/tests/HiddenNodesRemoved.test.ts
+new file mode 100644
+index 000000000..0ccfe1711
+--- /dev/null
++++ b/tests/HiddenNodesRemoved.test.ts
+@@ -0,0 +1,59 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++const read = (p: string): string => fs.readFileSync(path.resolve(__dirname, '..', p), 'utf8');
++
++/** 版面／場景 → 已刪掉、不得再出現的節點名 */
++const REMOVED: Record<string, string[]> = {
++    'assets/resources/ui-spec/layouts/title-screen.json': ['TitleScreen_span_2', 'TitleScreen_span_5', 'TitleScreen_span_7'],
++    'assets/resources/ui-spec/layouts/title-screen.layout.json': ['TitleScreen_span_2', 'TitleScreen_span_5', 'TitleScreen_span_7'],
++    'assets/resources/ui-spec/layouts/gacha-ds3.json': ['GachaDs3_div_24', 'GachaDs3_div_25', 'PoolNameStripValue'],
++    'assets/resources/ui-spec/layouts/gacha-ds3.layout.json': ['GachaDs3_div_24', 'GachaDs3_div_25', 'PoolNameStripValue'],
++    'assets/resources/ui-spec/layouts/action-command-main.json': ['UltimatePopup'],
++    'assets/resources/ui-spec/layouts/deploy-panel-main.json': ['InfoRow', 'CostLabel', 'HintLabel'],
++};
++
++function sceneNames(p: string): { name: string; parent: string }[] {
++    const list = JSON.parse(read(p)) as any[];
++    return list.filter((o) => o.__type__ === 'cc.Node')
++        .map((o) => ({ name: o._name, parent: o._parent ? list[o._parent.__id__]._name : '' }));
++}
++
++export function createHiddenNodesRemovedSuite(): TestSuite {
++    const suite = new TestSuite('HiddenNodesRemoved（藏著沒用的舊節點不得長回來）');
++
++    suite.test('版面不再有已刪節點', () => {
++        for (const [file, names] of Object.entries(REMOVED)) {
++            const text = read(file);
++            for (const name of names) assert.notContains(text, `"name": "${name}"`, `${file} 又出現 ${name}`);
++        }
++    });
++
++    suite.test('大廳場景的武將列表／詳情宿主沒有靜態舊子節點', () => {
++        const nodes = sceneNames('assets/scenes/LobbyScene.scene');
++        for (const host of ['GeneralListPanel', 'GeneralDetailComposite']) {
++            assert.isTrue(nodes.some((n) => n.name === host), `${host} 宿主要保留`);
++            assert.equals(0, nodes.filter((n) => n.parent === host).length);
++        }
++    });
++
++    suite.test('登入場景沒有舊標題，只留可進遊戲的備援開始鈕', () => {
++        const names = sceneNames('assets/scenes/LoginScene.scene').map((n) => n.name);
++        for (const name of ['Button', 'TitleLabel', 'SubtitleLabel']) assert.isFalse(names.includes(name), name);
++        const list = JSON.parse(read('assets/scenes/LoginScene.scene')) as any[];
++        const start = list.find((o) => o.__type__ === 'cc.Node' && o._name === 'BtnStart');
++        assert.isTrue(!!start, 'BtnStart 備援要在');
++        const button = start._components.map((c: any) => list[c.__id__]).find((c: any) => c.__type__ === 'cc.Button');
++        assert.equals('onClickStart', list[button.clickEvents[0].__id__].handler);
++        const label = list[start._children[0].__id__]._components.map((c: any) => list[c.__id__]).find((c: any) => c.__type__ === 'cc.Label');
++        assert.equals('開始遊戲', label._string);
++    });
++
++    suite.test('沒人用的啟動底圖 boot-bg.jpg 已刪，建置模板不得再引用', () => {
++        assert.isFalse(fs.existsSync(path.resolve(__dirname, '..', 'build-templates/web-desktop/boot-bg.jpg')));
++        for (const file of ['index.ejs', 'style.css']) assert.notContains(read(`build-templates/web-desktop/${file}`), 'boot-bg.jpg', file);
++    });
++
++    return suite;
++}
+diff --git a/tests/NewcomerUiRegression.test.ts b/tests/NewcomerUiRegression.test.ts
+index 946e3e8b5..1020f0f43 100644
+--- a/tests/NewcomerUiRegression.test.ts
++++ b/tests/NewcomerUiRegression.test.ts
+@@ -36,14 +36,13 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
+         const skin = JSON.parse(read('assets/resources/ui-spec/skins/destiny-opening-screen.skin.json'));
+         assert.isTrue(skin.slots['pg.label.sub'].fontSize >= 26);
+     });
+-    suite.test('標題初始化先藏舊標題（含預設 Button），載入失敗才拿出 BtnStart 備援且不放回 Button（PROG-2-2240）', () => {
++    suite.test('標題初始化先藏備援開始鈕，載入失敗才拿出 BtnStart（PROG-2-2240）', () => {
+         const src = read('assets/scripts/ui/scenes/LoginScene.ts');
+         const onLoad = src.slice(src.indexOf('onLoad(): void'), src.indexOf('start(): void'));
+-        assert.contains(onLoad, '_setLegacyTitleActive(this.node, false)');
+-        assert.contains(src, "const LEGACY_TITLE_NODES: readonly string[] = ['Button', 'TitleLabel', 'SubtitleLabel', 'BtnStart'];");
++        assert.contains(onLoad, '_setFallbackActive(this.node, false)');
++        assert.contains(src, "const FALLBACK_TITLE_NODE = 'BtnStart';");
+         const fallback = src.slice(src.indexOf('} catch (error) {'), src.indexOf('hostNode.destroy();'));
+-        assert.contains(fallback, '_setLegacyTitleActive(this.node, true)');
+-        assert.contains(fallback, "_hideNamed(this.node, 'Button')");
++        assert.contains(fallback, '_setFallbackActive(this.node, true)');
+     });
+     suite.test('戰鬥在第一個 await 前遮蔽 UI，正式背景及 HUD 完成後才揭露', () => {
+         const src = read('assets/scripts/battle/views/BattleScene.ts');
+diff --git a/tests/TitleScreenLayout.test.ts b/tests/TitleScreenLayout.test.ts
+index 3d5f6f1dd..ddebc21de 100644
+--- a/tests/TitleScreenLayout.test.ts
++++ b/tests/TitleScreenLayout.test.ts
+@@ -22,11 +22,11 @@ const all = (n: LayoutNode, out: LayoutNode[] = []): LayoutNode[] => {
+     return out;
+ };
+ 
+-/** 設計稿 body[data-title="legacy"] 時要隱藏的 .t-survival 文字（三國志・生存 版本）。 */
++/** 設計稿的 .t-survival 文字（三國志・生存 版本）：版面已刪除，不得再出現。 */
+ const SURVIVAL_TEXTS = ['三國志・生存', '生', 'THREE KINGDOMS · SURVIVAL'];
+ 
+ export function createTitleScreenLayoutSuite(): TestSuite {
+-    const suite = new TestSuite('標題畫面開始按鈕置中、隱藏另一版名稱 PROG-2-2229');
++    const suite = new TestSuite('標題畫面開始按鈕置中、不帶另一版名稱 PROG-2-2229');
+ 
+     for (const file of ['title-screen.json', 'title-screen.layout.json']) {
+         suite.test(`${file}：開始遊戲按鈕水平置中，不再把左邊緣放在畫面中央`, () => {
+@@ -46,12 +46,10 @@ export function createTitleScreenLayoutSuite(): TestSuite {
+             assert.equals('', bad.join(','));
+         });
+ 
+-        suite.test(`${file}：三國志・生存 版本的文字預設隱藏，三國傳承 版本保留顯示`, () => {
++        suite.test(`${file}：三國志・生存 版本的文字不在版面，三國傳承 版本保留顯示`, () => {
+             const nodes = all(load(file).root);
+             for (const text of SURVIVAL_TEXTS) {
+-                const hit = nodes.find(n => n.text === text);
+-                assert.isTrue(!!hit, `找不到「${text}」`);
+-                assert.equals(false, hit!.active, `「${text}」應隱藏`);
++                assert.isFalse(nodes.some(n => n.text === text), `「${text}」不該在版面`);
+             }
+             for (const text of ['三國傳承', '傳', 'THREE KINGDOMS · LEGACY', '開始遊戲']) {
+                 const hit = nodes.find(n => n.text === text);
+diff --git a/tests/ucuf/architectureGovernance.test.ts b/tests/ucuf/architectureGovernance.test.ts
+index 633e65fff..732411a0c 100644
+--- a/tests/ucuf/architectureGovernance.test.ts
++++ b/tests/ucuf/architectureGovernance.test.ts
+@@ -127,10 +127,9 @@ export function createArchitectureGovernanceSuite(): TestSuite {
+         assert.notContains(content, "getChildByName('GeneralDetailPanel')");
+     });
+ 
+-    suite.test('GeneralDetail canonical runtime: LobbyScene.scene 詳情宿主與 click event 都必須是 GeneralDetailComposite', () => {
++    suite.test('GeneralDetail canonical runtime: LobbyScene.scene 詳情宿主必須是 GeneralDetailComposite', () => {
+         const content = readProjectFile('assets', 'scenes', 'LobbyScene.scene');
+         assert.contains(content, '"_name": "GeneralDetailComposite"');
+-        assert.contains(content, '"component": "GeneralDetailComposite"');
+         assert.notContains(content, '"_name": "GeneralDetailPanel"');
+         assert.notContains(content, '"component": "GeneralDetailPanel"');
+     });
