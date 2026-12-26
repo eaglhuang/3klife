@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index d5c221053..0c145f87c 100644
+index d5c221053..ca0d56878 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -1986,7 +1986,10 @@ export class LobbyScene extends Component {
@@ -17,7 +17,7 @@ index d5c221053..0c145f87c 100644
                  if (this._openingPanels?.openDestiny()) return;
                  // 重掛仍開不起來（例如轉蛋設定缺失）：不讓玩家卡在空畫面，照舊顯示大廳（PROG-2-1620）
                  this._openingUnavailable = true;
-+                this._mindPanel?.refresh();
++                this._syncOpeningOverlays();
                  this._hideDestinyPrelude();
                  void services().ui.open(UIID.LobbyMain);
              });
@@ -25,32 +25,38 @@ index d5c221053..0c145f87c 100644
          } else {
              this._resumeOpening();
          }
-+        // 信箱入口可能比開場先掛好：依目前幕重算要不要藏
-+        this._mindPanel?.refresh();
++        // 浮動入口可能比開場先掛好：依目前幕重算要不要藏
++        this._syncOpeningOverlays();
      }
  
      /** 推進新玩家開場並記下目前幕（PROG-2-1371），之後才處理該幕的畫面。 */
-@@ -5679,8 +5685,14 @@ export class LobbyScene extends Component {
+@@ -5679,8 +5685,20 @@ export class LobbyScene extends Component {
          return !this._openingUnavailable && (this._openingFlow?.current() ?? null) !== null;
      }
  
-+    /** 新玩家還在開場（含流程尚未建好的那一段）時，季報信箱入口要藏 */
++    /** 大廳浮動入口（季報信箱、出去逛逛）依開場狀態收起或放回 */
++    private _syncOpeningOverlays(): void {
++        streetEntryGate.set('new-player-opening', this._hideMailboxForOpening());
++        this._mindPanel?.refresh();
++    }
++
++    /** 新玩家還在開場（含流程尚未建好的那一段）時，浮動入口要藏 */
 +    private _hideMailboxForOpening(): boolean {
 +        return this._isOpeningInProgress() || (this._isNewPlayer && !this._openingFlow);
 +    }
 +
      /** 把目前幕寫進存檔；開場結束時寫入 null，讀檔後就不再接續。 */
      private _recordOpeningPhase(): void {
-+        this._mindPanel?.refresh();
++        this._syncOpeningOverlays();
          void services().session.setOpeningPhase(this._openingFlow?.current()?.id ?? null).catch(() => undefined);
      }
  
 diff --git a/tests/HideMailboxOpening.test.ts b/tests/HideMailboxOpening.test.ts
 new file mode 100644
-index 000000000..6b0a5ca62
+index 000000000..ef53f4cb4
 --- /dev/null
 +++ b/tests/HideMailboxOpening.test.ts
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +// 開場整段藏季報信箱入口（1227-a）
 +import * as fs from 'fs';
 +import * as path from 'path';
@@ -64,7 +70,8 @@ index 000000000..6b0a5ca62
 +        const lobby = read('scenes/LobbyScene.ts');
 +        assert.contains(lobby, 'get hideEntry(): boolean { return scene._hideMailboxForOpening(); }');
 +        assert.contains(lobby, 'return this._isOpeningInProgress() || (this._isNewPlayer && !this._openingFlow);');
-+        assert.contains(lobby, 'private _recordOpeningPhase(): void {\n        this._mindPanel?.refresh();');
++        assert.contains(lobby, 'private _recordOpeningPhase(): void {\n        this._syncOpeningOverlays();');
++        assert.contains(lobby, "streetEntryGate.set('new-player-opening', this._hideMailboxForOpening());");
 +        const panel = read('components/mind/MindRequestPanel.ts');
 +        assert.contains(panel, 'state.hasMail && !this._host.hideEntry');
 +    });
