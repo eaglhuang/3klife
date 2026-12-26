@@ -613,6 +613,8 @@ export class LobbyScene extends Component {
     private _seasonFlowPending = false;
     /** 換年要等俘虜處置頁收起才接著跑（PROG-2-12475） */
     private _rolloverWaitsForPrisoner = false;
+    /** 換年在等頓悟小卡回答（或排隊中的小卡），由巡檢接著跑 */
+    private _rolloverWaitsForEpiphany = false;
     /** 首年目標進度條與領獎結算（PROG-2-10062）；Toast 排隊逐則播，避免一次完成多項互相蓋掉 */
     private _year1Goals: Year1GoalsController | null = null;
     private _year1Panel: Year1GoalsPanel | null = null;
@@ -5468,7 +5470,7 @@ export class LobbyScene extends Component {
 
     /** 進大廳自動開的季報與紅顏展示要先讓路：大廳未就緒、換季換年流程中、俘虜頁還在排隊 */
     private _entryPopupsBusy(): boolean {
-        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null
+        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null || this._rolloverWaitsForEpiphany
             || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner');
     }
 
@@ -7107,6 +7109,7 @@ export class LobbyScene extends Component {
         this._pumpAutoPopups();
         this._yearReport?.flush();
         this._windows.flush();
+        this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
@@ -9011,9 +9014,22 @@ export class LobbyScene extends Component {
         if (!this.node?.isValid || !isYearEndRolloverPending(session.gameTime, session.yearEndDefenseYear)) return;
         // 俘虜處置頁還開著：換季彈窗（戰報、季報、威脅…）排到它收起之後，不疊在它上面（PROG-2-12475）
         if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
+        // 頓悟小卡開著或還在排隊：回答完再換年
+        if (this._epiphanyPending()) { this._rolloverWaitsForEpiphany = true; return; }
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
         this._openCeremonyIfMissed();
+    }
+
+    private _epiphanyPending(): boolean {
+        return this._epiphanyCard?.asking === true || this._windows?.isWaiting('epiphany') === true;
+    }
+
+    /** 小卡沒了（回答、作廢、沒出卡都算）就把等著的換年接著跑 */
+    private _resumeRolloverAfterEpiphany(): void {
+        if (!this._rolloverWaitsForEpiphany || this._epiphanyPending()) return;
+        this._rolloverWaitsForEpiphany = false;
+        void this._resumeYearEndRollover();
     }
 
     /** 有待播的典禮、沒在播、也沒有流程會接手時補開一次 */
@@ -9094,7 +9110,7 @@ export class LobbyScene extends Component {
     private _pumpAutoPopups(): void {
         const run = this._autoPopups;
         if (!run || !this.isValid) return;
-        run.pump(!this._eventModals.isIdle() || this._prisonerShowing() || !isHallIdle(this._activeCanvasHostNames()));
+        run.pump(!this._eventModals.isIdle() || this._prisonerShowing() || this._epiphanyCard?.asking === true || !isHallIdle(this._activeCanvasHostNames()));
         if (run.done) this._autoPopups = null;
     }
 
