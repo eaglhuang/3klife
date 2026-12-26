@@ -1,0 +1,36 @@
+diff --git a/assets/scripts/ui/components/HallMapFxLayer.ts b/assets/scripts/ui/components/HallMapFxLayer.ts
+index 7d922bef0..92a5f87ff 100644
+--- a/assets/scripts/ui/components/HallMapFxLayer.ts
++++ b/assets/scripts/ui/components/HallMapFxLayer.ts
+@@ -57,6 +57,7 @@ export class HallMapFxLayer {
+     private _ensure(): Graphics | null {
+         if (this._gfx) return this._gfx;
+         const node = new Node('fx_gfx');
++        node.layer = this._host.layer; // 沒設的話停在 DEFAULT，大廳鏡頭不畫
+         this._host.addChild(node);
+         this._gfx = node.addComponent(Graphics);
+         return this._gfx;
+diff --git a/tests/HallMapFxLayerLayer.test.ts b/tests/HallMapFxLayerLayer.test.ts
+new file mode 100644
+index 000000000..c5101bc60
+--- /dev/null
++++ b/tests/HallMapFxLayerLayer.test.ts
+@@ -0,0 +1,18 @@
++import { TestSuite, assert } from './TestRunner';
++import { Layers, Node } from 'cc';
++import { HallMapFxLayer } from '../assets/scripts/ui/components/HallMapFxLayer';
++
++export function createHallMapFxLayerLayerSuite(): TestSuite {
++    const suite = new TestSuite('HallMapFxLayerLayer（勢力圖換季特效看得到）');
++    suite.test('特效節點沿用事件標記的 layer', () => {
++        const host = new Node('map-ping') as any; // eslint-disable-line @typescript-eslint/no-explicit-any
++        const added: Node[] = [];
++        host.addChild = (n: Node): void => { added.push(n); }; // 測試替身的節點沒有 addChild
++        host.layer = Layers.Enum.UI_2D;
++        const gfx = (new HallMapFxLayer(host) as any)._ensure(); // eslint-disable-line @typescript-eslint/no-explicit-any
++        assert.isTrue(!!gfx, '有畫布');
++        assert.equals(1, added.length);
++        assert.equals(host.layer, added[0].layer);
++    });
++    return suite;
++}
