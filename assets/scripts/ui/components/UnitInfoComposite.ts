@@ -28,7 +28,7 @@ import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { styleBattleDialogButton } from './BattleDialogStyle';
 import { readablePanelScale, touchLocalSize } from '../core/BattleReadableScale';
-import { phoneUnitInfoRect, PHONE_UNIT_INFO_FONT, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+import { halfLineViewport, phoneUnitInfoRect, PHONE_UNIT_INFO_FONT, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
 import { activeBattlePhoneFrame, canvasCenterOf, canvasNodeOf } from '../core/BattlePhoneFrame';
 import { setNeedDeployHintInfoCovered } from './NeedDeployHintComposite';
 
@@ -274,7 +274,9 @@ export class UnitInfoComposite extends CompositePanel {
             maxBody = Math.min(maxBody, limited);
             minBody = Math.min(minBody, maxBody);
         }
-        const viewport = Math.round(Math.max(minBody, Math.min(maxBody, wantedBodyHeight)));
+        let viewport = Math.round(Math.max(minBody, Math.min(maxBody, wantedBodyHeight)));
+        // 手機放不下全文時，可視區底停在半行字：一看就知道下面還有、可以上下滑
+        if (phone && wantedBodyHeight > viewport) viewport = halfLineViewport(viewport, UNITINFO_BODY_PADDING, this._bodyText?.lineHeight ?? 0);
         const scrollNode = this._scrollView?.node;
         const scrollTf = scrollNode?.getComponent(UITransform);
         if (scrollNode && scrollTf) {

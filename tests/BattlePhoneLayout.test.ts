@@ -2,7 +2,7 @@
  * BattlePhoneLayout.test.ts — 手機戰場版面：六種尺寸不重疊、夠大、不出安全區
  */
 import { assert, TestSuite } from './TestRunner';
-import { battlePhoneLayout, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, phoneUnitInfoRect, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
+import { battlePhoneLayout, halfLineViewport, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, phoneUnitInfoRect, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
 
 const NOTCH_H: PhoneInsets = { left: 47, right: 47, top: 0, bottom: 21 };
 const NOTCH_V: PhoneInsets = { left: 0, right: 0, top: 47, bottom: 34 };
@@ -114,6 +114,16 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             assert.isTrue(!near(card, layout.spBar, 0), `${w}x${h} 說明卡壓到鼓舞條`);
             assert.isTrue(card.h >= 91, `${w}x${h} 太矮 ${text(card)}`);
         }
+    });
+
+    suite.test('說明卡放不下全文時停在半行，不會剛好切在整行讓人以為句子沒完', () => {
+        for (let max = 60; max <= 260; max += 7) {
+            const h = halfLineViewport(max, 12, 28);
+            assert.isTrue(h <= max, `${max} 變高了 ${h}`);
+            assert.equals(14, (h - 12) % 28);
+        }
+        assert.equals(40, halfLineViewport(40, 12, 28));
+        assert.equals(90, halfLineViewport(90, 12, 0));
     });
 
     return suite;
