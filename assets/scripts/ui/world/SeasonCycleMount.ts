@@ -31,6 +31,7 @@ import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { ownerChangeFxOn } from '../../core/world/OwnerChangeFx';
 import { PARADE_TEXTS } from '../../core/world/SeasonParade';
 import { setSeasonWorldNews, worldNewsLines } from '../../core/world/SeasonWorldNews';
+import { withoutSimulatedCaptures, worldTableOn } from '../../core/world/CityStartOwners';
 import { cityZhFallback } from '../../core/world/CityZhNames';
 import { cityName } from './anim/WorldMapCityNames';
 import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
@@ -197,7 +198,8 @@ function buildSeasonSink(
         // 補算到上一季（不播演出）；結果由玩家 id 與季數決定，和一路玩下來相同
         const elapsed = session.seasonsElapsed ?? 0;
         const dipOn = worldDiplomacyOn(tuning);
-        const restore = restoreOwnersOn(tuning);
+        // 開局城主表開著時一律不把推演的歸屬蓋回地圖
+        const restore = restoreOwnersOn(tuning) && !worldTableOn();
         // 不還原歸屬時，地圖以存檔為準：沒在地圖上演過的易主不能寫進資訊卡，否則文字和州色互相矛盾
         const mapVisible = (rs: CityEventRecord[]): CityEventRecord[] => (restore ? rs : rs.filter((x) => x.kind !== 'captured' && x.kind !== 'defection'));
         // 逐季補算（結果與一次補算相同），近三季的大事順便留下給資訊卡
@@ -271,7 +273,9 @@ function buildSeasonSink(
         // 大勢事件在換季中段才產生，晚於 sink：旗標開時先扣住本季演出，等結算通知再併入
         let held: (() => void) | null = null;
         onWorldReport?.(() => { const run = held; held = null; run?.(); });
-        const sink = createSeasonCycleSink(cycle, (step) => {
+        const sink = createSeasonCycleSink(cycle, (full) => {
+            // 開關關著時 graded 就是原陣列
+            const step: SeasonCycleStep = { ...full, graded: withoutSimulatedCaptures(full.graded) };
             held?.();
             held = null;
             pendingReveal?.();

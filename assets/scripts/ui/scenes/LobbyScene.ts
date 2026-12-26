@@ -240,6 +240,7 @@ import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/Di
 /** 倉庫擴容費用：規格（doc_spec_0017）只寫「付費或任務解鎖」，暫定每次 5000 黃金 */
 import type { SeasonAdvancedPayload } from '../../core/managers/GameSession';
 import { peekSeasonWorldNews } from '../../core/world/SeasonWorldNews';
+import { publishWorldTable, worldTableView } from '../../core/world/CityStartOwners';
 import { bloodlineBirthLines } from '../../core/systems/BloodlineBirthLines';
 import type { DiscoveryGain } from '../../core/systems/DiscoveryProgress';
 import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress';
@@ -6644,7 +6645,10 @@ export class LobbyScene extends Component {
             const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
             services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
             this._refreshHallMapOwners = (): void => {
-                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(services().session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
+                const session = services().session;
+                // 天下征戰開局城主表（預設關，關著時 table 是 null，照舊用領地數分州）
+                const table = publishWorldTable(worldTableView(session.playerHallMapSeat, new Set((session.rivals?.nations ?? []).filter((n) => n.fallen).map((n) => n.id))));
+                this._lobbyHall?.refreshMapOwners(buildHallMapOwnerMarks(table?.provinceOwner ?? session.hallMapOwners, centroids, mapCatalog.nationColors ?? {}));
             };
             this._refreshHallMapOwners();
             // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）

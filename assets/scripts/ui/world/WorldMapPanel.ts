@@ -63,6 +63,7 @@ import { SeasonParadeLayer } from './SeasonParadeLayer';
 import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+import { worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
@@ -858,7 +859,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
         // 直式寬度放不下三顆加標題：收起「自動演」開關
         if (this._autoBtn) this._autoBtn.active = W >= H && !this._showing;
-        if (this._showBtn) this._showBtn.active = !this._showing;
+        // 天下征戰開局表開著時藏起範例的「季末演出」鈕（它會改地圖城色）
+        if (this._showBtn) this._showBtn.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
         return lay.barH;
     }
@@ -882,7 +884,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._pHome, c.home);
         for (const n of [this._closeBtn, this._showBtn, this._autoBtn]) if (n) n.active = false;
         if (this._pBack) this._pBack.active = true;
-        if (this._pShow) this._pShow.active = !this._showing;
+        if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
         this._cardBottom = c.cardBottom;
         this._skipAnchor = c.skip;
