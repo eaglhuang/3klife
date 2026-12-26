@@ -445,6 +445,7 @@ import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
 import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
 import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
 import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
+import { holdDailyJadeNotice, peekDailyJadeNotice, releaseDailyJadeNotice, shouldPresentDailyJade } from '../core/DailyJadePopupGate';
 import { RewardScreen } from '../core/RewardScreen';
 import type { YearEndRankingResult } from '../../core/systems/YearEndRankingService';
 import ceremonyRankingConfig from '../../../resources/data/master/year-end-ranking-config.json';
@@ -1566,7 +1567,14 @@ export class LobbyScene extends Component {
             // Streak bonus is shown as a small note under the gems row, reusing the old toast.daily_jade_streak key.
             // The arg is only the streak part, so the note does not read as the whole daily grant.
             const notes = payload.streak ? { gems: { key: 'toast.daily_jade_streak', zhTW: '連登滿七天　靈玉 +{0}', arg: String(payload.streakAmount) } } : undefined;
-            void this._eventModals.reward(rewardNotice('daily_jade', { gems: payload.amount }, [], 'town', [], notes));
+            const notice = rewardNotice('daily_jade', { gems: payload.amount }, [], 'town', [], notes);
+            // 新玩家：開場第一畫面還在，先存住，等開場與大廳都好再跳（_refreshPopupAvailability 會放行）；老帳號照舊立刻跳
+            if (this._isNewPlayer || this._isOpeningInProgress()) {
+                if (notice) holdDailyJadeNotice(notice);
+                this._flushPendingDailyJade();
+                return;
+            }
+            void this._eventModals.reward(notice);
         }));
         this._sessionEventUnsubscribers.push(bindLoginMakeupReward(services().event, GAME_SESSION_EVENTS.LoginMakeupGranted,
             (notice) => { void this._eventModals.reward(notice); }));
@@ -4671,6 +4679,24 @@ export class LobbyScene extends Component {
         this._seasonChroniclePopup?.refreshAvailability();
         void this._childGrowthPopup?.refreshAvailability();
         this._flushPendingSubsidy();
+        this._flushPendingDailyJade();
+    }
+
+    /** 新玩家的每日靈玉畫面：開場、信、導覽都走完且大廳掛好後才開；只開一次（開前即釋放） */
+    private _flushPendingDailyJade(): void {
+        const notice = peekDailyJadeNotice();
+        if (!notice || !this.node?.isValid) return;
+        const session = services().session;
+        const open = shouldPresentDailyJade({
+            pending: true,
+            openingUiReady: this._openingUiReady,
+            openingInProgress: this._isOpeningInProgress(),
+            onboarding: session.onboarding,
+            openingLetter: session.openingLetter,
+        });
+        if (!open) return;
+        releaseDailyJadeNotice();
+        void this._eventModals.reward(notice);
     }
 
     /**
