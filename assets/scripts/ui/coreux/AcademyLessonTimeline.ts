@@ -243,7 +243,7 @@ export function lessonPortraitGrid(o: {
     }));
 }
 
-/** 上課演出的版面：直拿是上下排（人物在中、結算條在下），橫拿是左右排（人物在左、結算條與按鈕在右） */
+/** 上課演出的版面：直拿是上下排（人物在中、結算條在下），橫拿是左右排（人物在左、友情彈字與結算條在右）；兩種都是左下加速、右下跳過 */
 export interface LessonStageLayout {
     /** 文字列與按鈕的放大倍率（手機邏輯尺寸 → 蓋層設計尺寸） */
     u: number;
@@ -259,6 +259,8 @@ export interface LessonStageLayout {
     actors: LessonActorSpot[];
     /** 失手字牌的中心 x */
     badgeX: number;
+    /** 橫拿「+N 友情」彈字的起點（結算條上方）；直拿沒給＝跟著學員頭頂 */
+    friend?: { x: number; y: number };
 }
 
 export function lessonStageLayout(
@@ -269,7 +271,11 @@ export function lessonStageLayout(
     const u = wide ? Math.max(1, H / 375) : Math.max(1, Math.min(W / 390, H / 720));
     const centerX = (inset.left - inset.right) / 2;
     const btnY = -H / 2 + inset.bottom + (12 + o.btnH / 2) * u;
-    const barY = btnY + (o.btnH / 2 + (wide ? 8 : 12) + o.barH / 2) * u;
+    const barLow = btnY + (o.btnH / 2 + (wide ? 8 : 12) + o.barH / 2) * u;
+    // 橫拿的結算條停在畫面中段偏下（分鏡格 2），矮畫面退到按鈕上方
+    const barY = wide ? Math.max(barLow, -H * 0.05) : barLow;
+    const speedX = -W / 2 + inset.left + (12 + o.btnW / 2) * u;
+    const skipX = W / 2 - inset.right - (12 + o.btnW / 2) * u;
     const many = Math.max(0, Math.min(wide ? LESSON_WIDE_MAX_MENTORS : LESSON_PORTRAIT_MAX_MENTORS, o.mentors));
     if (!wide) {
         const lowestY = barY + (o.barH / 2 + 12) * u;
@@ -279,17 +285,16 @@ export function lessonStageLayout(
             maxH: H * 0.42, gap: 8 * u,
         });
         return {
-            u, barX: centerX, btnY, barY,
-            speedX: -W / 2 + inset.left + (12 + o.btnW / 2) * u,
-            skipX: W / 2 - inset.right - (12 + o.btnW / 2) * u,
+            u, barX: centerX, btnY, barY, speedX, skipX,
             groundY: Math.min(...actors.map((a) => a.y)), actors, badgeX: centerX,
         };
     }
     const barW = o.barW((W - inset.left - inset.right) / u);
     const barX = Math.min(centerX + W / 4, W / 2 - inset.right - (barW / 2 + 8) * u);
-    const groundY = -H / 2 + inset.bottom + 16 * u;
-    const studentH = H * 0.5;
-    const mentorH = H * (many <= 1 ? 0.43 : 0.36);
+    // 腳底線在左下加速鈕之上，頭頂留在課名卡之下
+    const groundY = btnY + (o.btnH / 2 + 6) * u;
+    const studentH = Math.min(H * 0.5, H / 2 - inset.top - 84 * u - groundY);
+    const mentorH = Math.min(studentH, H * (many <= 1 ? 0.43 : 0.36));
     const fracs = many === 0 ? [0.25] : [0.17, ...(many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41])];
     // 橫拿人多時略小並允許重疊，但 x 夾在畫面內不出界
     const actors = fracs.map((frac, i) => {
@@ -297,10 +302,9 @@ export function lessonStageLayout(
         return { x: Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, frac * W - W / 2)), y: groundY, h, maxW: Infinity };
     });
     return {
-        u, barX, btnY, barY,
-        speedX: barX - (o.btnW / 2 + 6) * u,
-        skipX: barX + (o.btnW / 2 + 6) * u,
+        u, barX, btnY, barY, speedX, skipX,
         groundY, actors, badgeX: -W / 4,
+        friend: { x: barX, y: barY + (o.barH / 2 + 34) * u },
     };
 }
 

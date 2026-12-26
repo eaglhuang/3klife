@@ -123,9 +123,10 @@ export function burstStage(W: number, H: number, count: number): BurstStage {
         const homes = n === 1 ? [pt(cx, 0)] : n === 2 ? [pt(cx - 62, 0), pt(cx + 62, 0)] : ringHomes(n, cx, 0, Math.min(100, hw * 0.28), 100);
         return {
             s, hw, hh, wide: true,
-            target: pt(-hw * 0.5, 30), face: pt(0, -20), arc: pt(0, 40), ray: pt(0, 0),
+            target: pt(-hw * 0.58, 30), face: pt(0, -20), arc: pt(0, 40), ray: pt(0, 0),
             homes,
-            cards: homes.map((_, i) => pt(hw - 190 + (i % 5) * 36, -hh + 32)),
+            // 出發點＝選課畫面右上那一排教官大頭
+            cards: homes.map((_, i) => pt(hw - 86 - (homes.length - 1 - i) % 5 * 56, -hh + 34)),
             total: pt(0, 100), bannerY: -118,
             area: { x0: -200, y0: -140, x1: 200, y1: 130 },
         };

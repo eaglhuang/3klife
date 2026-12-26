@@ -206,6 +206,15 @@ function firework(p: Pen, t: number, t0: number, x: number, y: number, c: RGB, R
     if (u < 0.12) p.circle(x, y, 20 * (1 - u / 0.12) + 6, col([255, 255, 235], 0.9));
 }
 
+/** 五角星（橫拿分鏡格 3 的飛行軌跡） */
+function star(p: Pen, x: number, y: number, r: number, c: Color): void {
+    p.poly(Array.from({ length: 10 }, (_, i): [number, number] => {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const d = i % 2 === 0 ? r : r * 0.45;
+        return [x + Math.cos(a) * d, y + Math.sin(a) * d];
+    }), c);
+}
+
 /** 大頭兩側的爆竹串 */
 function crackers(p: Pen, h: BurstHead, r: number, sway: number, height: number): void {
     for (const side of [-1, 1]) {
@@ -602,6 +611,18 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                     const pts = h.trail.map((q, idx) => ({ x: q.x, y: q.y + (j - 3) * width * ((idx + 1) / h.trail.length) }));
                     backPen.line(pts, width, col(c, 0.9));
                 });
+                // 橫拿：軌跡上撒金星，越靠近大頭越大
+                if (stage.wide) h.trail.forEach((q, idx) => star(frontPen, q.x, q.y, 3 + idx, col([255, 214, 60], 0.95)));
+            }
+            // 橫拿：震動中的大頭外圈放射金線（分鏡格 3）
+            if (stage.wide && h.shaking) {
+                const turn = Math.floor(t / 0.07) % 2;
+                for (let j = 0; j < 16; j++) {
+                    const an = ((j + turn * 0.5) / 16) * Math.PI * 2;
+                    const from = h.r + 22;
+                    const to = from + (j % 2 === 0 ? 24 : 15);
+                    backPen.seg(h.x + Math.cos(an) * from, h.y + Math.sin(an) * from, h.x + Math.cos(an) * to, h.y + Math.sin(an) * to, 4, col([255, 214, 60], 0.9));
+                }
             }
             if (h.shaking) {
                 const fi = Math.floor(t / 0.07);

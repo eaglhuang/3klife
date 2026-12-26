@@ -377,7 +377,9 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const centerX = (inset.left - inset.right) / 2;
     const plaque = input.plaque ?? input.title;
     const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(plaque, 26)) + 112));
-    const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, centerX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
+    // 橫拿的頂牌靠左上（分鏡格 2），直拿置中
+    const titleX = W > H ? -W / 2 + inset.left + (8 + titleW / 2) * u : centerX;
+    const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
     titleNode.setScale(u, u, 1);
     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
     disc(titleNode, 'IconDisc', 25, -titleW / 2 + 40, -2, statHex);
@@ -685,8 +687,9 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         if (friendLabel) {
             const st = lessonFriendFloatAt(ms);
             setOp(friendOp, st.alpha * 255);
-            const x = clampFloatX(student.homeX, lessonFloatHalfWidth(friendLabel.string.length + 2, 44, u * 0.8, FLOAT_OUTLINE), floatHalfScreen, floatMargin);
-            friendLabel.node.setPosition(x, Math.min(titleCeilingY - 16 * u, headTop + (72 + 24 * st.rise) * u), 0);
+            const x = clampFloatX(lay.friend?.x ?? student.homeX, lessonFloatHalfWidth(friendLabel.string.length + 2, 44, u * 0.8, FLOAT_OUTLINE), floatHalfScreen, floatMargin);
+            const y = lay.friend ? lay.friend.y + 24 * st.rise * u : headTop + (72 + 24 * st.rise) * u;
+            friendLabel.node.setPosition(x, Math.min(titleCeilingY - 16 * u, y), 0);
         }
     }
 

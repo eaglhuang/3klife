@@ -67,7 +67,7 @@ const BONUS_TINT = '#1f6fc4';
 const CARD_GAP = 4;
 
 /** 課程場地名（語系鍵 ui.academy.mobile.place_<stat>）；場景圖對照見 AcademyMobileArt */
-const PLACE_NAME: Readonly<Record<AcademyStatKey, string>> = { str: '練武場', lea: '校場', int: '書齋', pol: '議事堂', cha: '樂坊' };
+export const PLACE_NAME: Readonly<Record<AcademyStatKey, string>> = { str: '練武場', lea: '校場', int: '書齋', pol: '議事堂', cha: '樂坊' };
 
 /** 上課頂牌：「課名 Lv・場地」 */
 export function lessonPlaque(lookup: SessionTextLookup, stat: AcademyStatKey, name: string, level: number): string {
@@ -556,6 +556,38 @@ function rainbowRing(out: UxItem[], r: UxRect): void {
     });
 }
 
+/** 一顆陪練大頭：蓄勢彩圈、頭像、專長章、好感條（滿了寫 fullText）；compact＝只留靜態頭像。直拿直排與橫拿橫排共用 */
+export function mentorBadge(
+    out: UxItem[], fx: MobileFxAnchor[], art: MobileArt, m: MobileMentor, r: UxRect, fxKey: string, fullText: string, compact: boolean,
+): void {
+    const { x, y, w: head } = r;
+    if (m.burst && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
+    // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
+    const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
+    if (m.burst && !compact) fx.push({ key: fxKey, kind: 'column', x, y, w: head, h: head, head: item });
+    else mentorHead(out, art, item);
+    if (compact) return;
+    const gy = y + head + 3;
+    // 專長章放在好感條左端：不與頭像框重疊（蓄勢頭像由 fx 另外畫，會蓋過重疊的部分）
+    const badge = m.specialty ? 18 : 0;
+    if (m.specialty) {
+        out.push({ k: 'dot', color: SKIN.white, x: x - 2, y: gy - 1, w: 20, h: 20 });
+        out.push({ k: 'dot', color: SKIN.stat[m.specialty], x: x - 1, y: gy, w: 18, h: 18 });
+        out.push(...glyph(m.specialty, rectOf(x + 3, gy + 4, 10, 10), SKIN.white, 0.13));
+        statIcon(out, m.specialty, rectOf(x - 2, gy - 1, 20, 20));
+    }
+    const gx = x + badge;
+    const gw = head - badge;
+    if (m.bond >= 100) {
+        out.push({ k: 'box', style: 'badge', paint: flat(SKIN.gold), x: gx, y: gy, w: gw, h: GAUGE_H });
+        txt(out, fullText, FONT, SKIN.ink, rectOf(gx, gy - 1, gw, GAUGE_H + 2));
+    } else {
+        out.push({ k: 'box', style: 'bar', paint: flat(SKIN.white), x: gx, y: gy + 4, w: gw, h: 10 });
+        const fill = Math.min(gw - 4, Math.max(6, (gw - 4) * (m.bond / 100)));
+        out.push({ k: 'box', style: 'barFill', paint: flat(SKIN.pink), x: gx + 2, y: gy + 6, w: fill, h: 6 });
+    }
+}
+
 /** 右側陪練大頭：蓄勢中的套彩圈，下方好感條（滿了寫「滿」）與專長章；放不下的標「+N」 */
 function columnHeads(
     out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], art: MobileArt, mentors: readonly MobileMentor[],
@@ -577,31 +609,7 @@ function columnHeads(
         // 右欄先放（蓄勢的人排最前面）
         const x = rightX - head - (i % cols) * step;
         const y = top + RING + Math.floor(i / cols) * slot;
-        if (m.burst && !compact) rainbowRing(out, rectOf(x - RING, y - RING, head + RING * 2, head + RING * 2));
-        // 頭像圖載到才畫（圓盤與性別圈一起）；載不到就留空，不畫灰影
-        const item: UxHead = { k: 'head', id: m.id, hideIfMissing: true, x, y, w: head, h: head };
-        if (m.burst && !compact) fx.push({ key: `col:${i}:${m.id}`, kind: 'column', x, y, w: head, h: head, head: item });
-        else mentorHead(out, art, item);
-        if (compact) continue;
-        const gy = y + head + 3;
-        // 專長章放在好感條左端：不與頭像框重疊（蓄勢頭像由 fx 另外畫，會蓋過重疊的部分）
-        const badge = m.specialty ? 18 : 0;
-        if (m.specialty) {
-            out.push({ k: 'dot', color: SKIN.white, x: x - 2, y: gy - 1, w: 20, h: 20 });
-            out.push({ k: 'dot', color: SKIN.stat[m.specialty], x: x - 1, y: gy, w: 18, h: 18 });
-            out.push(...glyph(m.specialty, rectOf(x + 3, gy + 4, 10, 10), SKIN.white, 0.13));
-            statIcon(out, m.specialty, rectOf(x - 2, gy - 1, 20, 20));
-        }
-        const gx = x + badge;
-        const gw = head - badge;
-        if (m.bond >= 100) {
-            out.push({ k: 'box', style: 'badge', paint: flat(SKIN.gold), x: gx, y: gy, w: gw, h: GAUGE_H });
-            txt(out, fullText, FONT, SKIN.ink, rectOf(gx, gy - 1, gw, GAUGE_H + 2));
-        } else {
-            out.push({ k: 'box', style: 'bar', paint: flat(SKIN.white), x: gx, y: gy + 4, w: gw, h: 10 });
-            const fill = Math.min(gw - 4, Math.max(6, (gw - 4) * (m.bond / 100)));
-            out.push({ k: 'box', style: 'barFill', paint: flat(SKIN.pink), x: gx + 2, y: gy + 6, w: fill, h: 6 });
-        }
+        mentorBadge(out, fx, art, m, rectOf(x, y, head, head), `col:${i}:${m.id}`, fullText, compact);
     }
     const used = rows * slot;
     const usedCols = Math.min(cols, n);
