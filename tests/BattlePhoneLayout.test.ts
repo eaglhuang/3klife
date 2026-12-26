@@ -74,7 +74,7 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         // 橫拿（2026-12-25 改版）：左上我方塊、上中回合、右上敵方塊；右下結束回合最大
         assert.equals('47,6,208,60', text(a.bars));
         assert.equals('657,266,140,100', text(a.buttons.endTurn));
-        assert.equals('417,278,80,80', text(a.buttons.ultimate));
+        assert.equals('422,260,70,70', text(a.buttons.ultimate));
         assert.equals('163,226,408,142', text(a.officerPanel));
         assert.equals('168,70,340,30', text(a.toast));
         const p = battlePhoneLayout(390, 844, NOTCH_V)!;
@@ -82,6 +82,21 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         assert.equals('168,738,84,60', text(p.buttons.duel));
         assert.equals('260,738,118,60', text(p.buttons.endTurn));
         assert.equals('314,482,64,48', text(p.buttons.home));
+    });
+
+    suite.test('奧義格：圓徑 70、整格高 98（圈外名牌在下）、直拿格下緣仍是 b-4，與兵卡間距至少 8', () => {
+        for (const [w, h, inset] of SIZES.filter(([a, b]) => a < b)) {
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const ult = layout.buttons.ultimate!;
+            const b = h - inset.bottom;
+            assert.equals(70, ult.h, `${w}x${h} 圓徑`);
+            assert.equals(b - 4, ult.y + 98, `${w}x${h} 整格下緣要不動`);
+            for (const id of ['tally0', 'tally1', 'tally2', 'tally3'] as const) {
+                const card = layout.buttons[id]!;
+                if (!near(card, ult, 0)) continue;
+                assert.isTrue(card.y + card.h + PHONE_MIN_GAP <= ult.y, `${w}x${h} ${id} 與奧義圈太近`);
+            }
+        }
     });
 
     suite.test('平板與電腦不用手機版面', () => {

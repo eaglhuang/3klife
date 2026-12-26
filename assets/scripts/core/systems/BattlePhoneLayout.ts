@@ -47,6 +47,9 @@ export const PHONE_MIN_TOUCH = 48;
 export const PHONE_MIN_GAP = 8;
 /** 戰鬥中一直要按的主要按鈕：兵卡、計謀、出陣、奧義、結束回合 */
 export const PHONE_MAIN_TOUCH = 60;
+/** 奧義鈕圓徑（直拿與橫拿相同）；圈外下方另有名牌，整顆格高 PHONE_ULT_BOX_H、下緣不動 */
+export const PHONE_ULT_CIRCLE = 70;
+export const PHONE_ULT_BOX_H = 98;
 /** 沒有瀏海時左右至少留的邊距 */
 const SIDE_MIN = 12;
 const OFFICER_COUNT = 4;
@@ -109,7 +112,8 @@ function landscape(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout 
     const endTurn = rect(r - 140, b - 100, 140, 100);
     const duel = rect(r - 216, b - 68, 68, 68);
     const tactics = rect(r - 292, b - 68, 68, 68);
-    const ultimate = rect(r - 380, b - 88, 80, 80);
+    // 圓在整顆格的上段（格下緣 b-8 不動）；名牌在圈外下方
+    const ultimate = rect(r - 380 + (80 - PHONE_ULT_CIRCLE) / 2, b - 8 - PHONE_ULT_BOX_H, PHONE_ULT_CIRCLE, PHONE_ULT_CIRCLE);
     const spBar = rect(r - 292, b - 124, 292, 16);
     const toastW = Math.max(0, Math.min(340, 2 * (center - side)));
     const officerPanel = rect(side, b - 140, 408, 142);
@@ -166,7 +170,8 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
     const duelX = ultX + ultW + gap;
     const endX = duelX + duelW + gap;
     const cardW = (span - PHONE_MIN_GAP * 3) / 4;
-    const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 84);
+    // 兵卡高 84→70（頂緣留在 b-180 不動）：奧義格上緣 b-102 要讓出 8 間距，兵卡底緣到 b-110
+    const tally = (i: number): PhoneRect => rect(l + i * (cardW + PHONE_MIN_GAP), b - 180, cardW, 70);
     const menuPanel = rect(r - 292, t + 60, 292, 148);
     // 直拿放不下橫拿的 408 寬，關閉鈕改放上方標題列
     const officerPanel = rect(l, officerY - 8 - 198, span, 198);
@@ -183,7 +188,7 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
             tally0: tally(0), tally1: tally(1), tally2: tally(2), tally3: tally(3),
             officer: rect(l, officerY, span, 56),
             tactics: rect(l, b - 72, PHONE_MAIN_TOUCH, 60),
-            ultimate: rect(ultX, b - 84, ultW, 80),
+            ultimate: rect(ultX + (ultW - Math.min(PHONE_ULT_CIRCLE, ultW)) / 2, b - 4 - PHONE_ULT_BOX_H, Math.min(PHONE_ULT_CIRCLE, ultW), Math.min(PHONE_ULT_CIRCLE, ultW)),
             duel: rect(duelX, b - 72, duelW, 60),
             endTurn: rect(endX, b - 72, r - endX, 60),
             home: rect(r - 64, board.y + board.h - 53, 64, 48),
