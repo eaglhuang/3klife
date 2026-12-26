@@ -37,6 +37,18 @@
     "assets/scripts/ui/components/SortieSheets.ts": {
       "kind": "migrate",
       "reason": "下拉面板、暗幕與按鈕；換共用彈窗與按鈕"
+    },
+    "assets/scripts/ui/components/YearReportPage.ts": {
+      "kind": "migrate",
+      "reason": "年度總結的關閉鈕自接點擊；UIUX 12/26 同意，1226-f 換共用底板後移出"
+    },
+    "assets/scripts/ui/core/LobbyHallScreenBinder.ts": {
+      "kind": "ok",
+      "reason": "主將名牌點擊區自接點擊；UIUX 12/26 同意"
+    },
+    "assets/scripts/ui/scenes/LobbyScene.ts": {
+      "kind": "ok",
+      "reason": "年度總結擋底下點擊的一層；UIUX 12/26 同意"
     }
   },
   "perFile": {
@@ -428,6 +440,9 @@
     "assets/scripts/ui/components/YearEndCeremonyPanel.ts": {
       "K2": 1
     },
+    "assets/scripts/ui/components/YearReportPage.ts": {
+      "K2": 1
+    },
     "assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts": {
       "K1": 1,
       "K2": 1
@@ -562,7 +577,7 @@
       "B3": 1
     },
     "assets/scripts/ui/core/LobbyHallScreenBinder.ts": {
-      "K2": 6
+      "K2": 7
     },
     "assets/scripts/ui/core/LobbyPortraitHud.ts": {
       "K2": 1
@@ -942,7 +957,7 @@
       "B3": 3,
       "K1": 3,
       "K2": 28,
-      "P1": 7,
+      "P1": 8,
       "C1": 1
     },
     "assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts": {
