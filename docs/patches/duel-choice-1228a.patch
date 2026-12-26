@@ -1,0 +1,1107 @@
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 2e51660b6..a4bf57f76 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -59,6 +59,7 @@ import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type
+ import { detectRelationEvents, RelationEventLedger, type RelationEventHit } from '../../core/systems/RelationEvents';
+ import { BattleCombatResolver } from '../runtime/BattleCombatResolver';
+ import { BattleGeneralDuelFlow } from '../runtime/BattleGeneralDuelFlow';
++import type { DuelChoiceReply, DuelChoiceRequest, DuelInitiator, DuelResolution } from '../../core/systems/DuelChoice';
+ import { BattleTileBuffLifecycleManager, DEFAULT_BATTLE_TILE_BUFF_CONFIG, type BattleTileBuffConfig } from '../runtime/BattleTileBuffLifecycleManager';
+ import { announceBattleEnd, resolveBattleVictory, resolveCampCapture } from '../runtime/BattleVictoryResolver';
+ import { refreshFloodAttackTerrain, resolveBattleTacticBehavior } from '../shared/BattleTacticBehavior';
+@@ -219,7 +220,6 @@ export class BattleController {
+   private readonly unitSpawner = new BattleUnitSpawner({
+     getLeadGeneral: (faction) => (this.basicTroopRules.leadStats ? this.state.getGeneral(faction) : null),
+     state: this.state,
+-    getDuelRejectedFaction: () => this.duelRejectedFaction,
+     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
+     consumeTileBuff: (unit) => this.tileBuffLifecycleManager.consumeTileBuff(unit),
+   });
+@@ -350,13 +350,6 @@ export class BattleController {
+     this.duelFlow.isWaitingDuelPlacement = value;
+   }
+   /** 拒絕單挑的一方（施加懲罰用） */
+-  private get duelRejectedFaction(): Faction | null {
+-    return this.duelFlow.duelRejectedFaction;
+-  }
+-  private set duelRejectedFaction(faction: Faction | null) {
+-    this.duelFlow.duelRejectedFaction = faction;
+-  }
+-  /** 單挑挑戰是否已經結算過，避免每回合重複觸發 */
+   private get duelChallengeResolved(): boolean {
+     return this.duelFlow.duelChallengeResolved;
+   }
+@@ -3034,13 +3027,6 @@ export class BattleController {
+     return this.commitBattleResult(this.checkVictory());
+   }
+ 
+-  /**
+-   * 取得拒絕單挑的陣營（用於新部署小兵時自動施加懲罰減半）。
+-   */
+-  public getDuelRejectedFaction(): Faction | null {
+-    return this.duelFlow.getDuelRejectedFaction();
+-  }
+-
+   public isDuelChallengeResolved(): boolean {
+     return this.duelFlow.isDuelChallengeResolved();
+   }
+@@ -3050,6 +3036,28 @@ export class BattleController {
+     return this.duelFlow.lastDuelWinner;
+   }
+ 
++  public pendingDuelChoice(): DuelChoiceRequest | null {
++    return this.duelFlow.pendingDuelChoice();
++  }
++
++  public offerDuelChoice(): DuelChoiceRequest | null {
++    return this.duelFlow.offerDuelChoice(this.isGeneralFacingEnemyGeneral(Faction.Player), () => this.shouldEnemyInitiateDuel());
++  }
++
++  public takeDuelChoice(id: number, reply: DuelChoiceReply): DuelResolution<Faction> | null {
++    return this.duelFlow.takeDuelChoice(id, reply);
++  }
++
++  /** 不需要演出時（模擬、測試）一步回覆並結算 */
++  public answerDuelChoice(id: number, reply: DuelChoiceReply): BattleResult {
++    const res = this.takeDuelChoice(id, reply);
++    return res ? this.resolveDuelChallenge(res.challenger, res.accepted) : 'ongoing';
++  }
++
++  public getDuelChoiceLog(): ReadonlyArray<{ turn: number; initiator: DuelInitiator; reply: DuelChoiceReply }> {
++    return this.duelFlow.duelChoiceLog;
++  }
++
+   /**
+    * 敵將推進到我將面前時是否發起單挑（AI武將強度 E-7，PROG-2-1470）：
+    * HARD 以上只在有利時發起；我方防守的評估不吃亂數，可在發起前先算。
+diff --git a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+index 0f4bdf965..5fd8fbb4b 100644
+--- a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
++++ b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+@@ -6,6 +6,11 @@ import { TroopUnit, type TroopStats } from "../../core/models/TroopUnit";
+ import { BattleState } from "../models/BattleState";
+ import { decideDuelAccept, DUEL_ACCEPT_THRESHOLD } from "../../core/systems/AiDuelDecision";
+ import { estimateDuelOdds, type DuelOddsSide } from "../../core/systems/DuelOddsEstimate";
++import {
++  DUEL_CHOICE_RULES, autoDuelReply, declineCostOf, duelPercent,
++  type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
++} from "../../core/systems/DuelChoice";
++import { shiftMorale } from "../shared/Morale";
+ import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
+ import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
+ import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
+@@ -73,10 +78,16 @@ export class BattleGeneralDuelFlow {
+   public playerGeneralUnitId: string | null = null;
+   public enemyGeneralUnitId: string | null = null;
+   public isWaitingDuelPlacement = false;
+-  public duelRejectedFaction: Faction | null = null;
+   public duelChallengeResolved = false;
+   /** 上一場成立的單挑誰贏；沒分出勝負或沒打過是 null。不打死的教學戰單挑靠它告訴畫面結果（PROG-2-9335） */
+   public lastDuelWinner: Faction | null = null;
++  private pendingChoice: DuelChoiceRequest | null = null;
++  private choiceSerial = 0;
++  /** 我方主動那一問，同一回合只問一次 */
++  private askedTurn = -1;
++  private enemyCalledOut = false;
++  /** 玩家（或代打）每次的選擇，照發生順序；同樣的輸入照著回覆就能重現 */
++  public readonly duelChoiceLog: Array<{ turn: number; initiator: DuelInitiator; reply: DuelChoiceReply }> = [];
+   public generalSwapUsedThisTurn: Record<Faction, boolean> = {
+     [Faction.Player]: false,
+     [Faction.Enemy]:  false,
+@@ -88,9 +99,12 @@ export class BattleGeneralDuelFlow {
+     this.playerGeneralUnitId   = null;
+     this.enemyGeneralUnitId    = null;
+     this.isWaitingDuelPlacement = false;
+-    this.duelRejectedFaction   = null;
+     this.duelChallengeResolved = false;
+     this.lastDuelWinner = null;
++    this.pendingChoice = null;
++    this.askedTurn = -1;
++    this.enemyCalledOut = false;
++    this.duelChoiceLog.length = 0;
+     this.generalSwapUsedThisTurn[Faction.Player] = false;
+     this.generalSwapUsedThisTurn[Faction.Enemy]  = false;
+   }
+@@ -108,10 +122,6 @@ export class BattleGeneralDuelFlow {
+     return this.enemyGeneralUnitId;
+   }
+ 
+-  public getDuelRejectedFaction(): Faction | null {
+-    return this.duelRejectedFaction;
+-  }
+-
+   public isDuelChallengeResolved(): boolean {
+     return this.duelChallengeResolved;
+   }
+@@ -230,13 +240,73 @@ export class BattleGeneralDuelFlow {
+     return !!unit && unit.depth >= row - 1;
+   }
+ 
++  public pendingDuelChoice(): DuelChoiceRequest | null {
++    return this.pendingChoice;
++  }
++
++  /**
++   * 該不該問玩家。我方主將走到敵陣前＝問要不要挑；否則看敵將要不要叫陣
++   * （敵將平常不上場，所以叫陣看回合數、敵方 AI 意願與敵方勝算，一場一次）。
++   */
++  public offerDuelChoice(playerFacing: boolean, enemyWilling: () => boolean): DuelChoiceRequest | null {
++    if (this.pendingChoice) return this.pendingChoice;
++    if (this.duelChallengeResolved) return null;
++    const state = this.context.state;
++    const mine = state.getGeneral(Faction.Player);
++    const foe = state.getGeneral(Faction.Enemy);
++    if (!mine || !foe || mine.isDead() || foe.isDead()) return null;
++    const turn = services().battle.getSnapshot().turn;
++    let initiator: DuelInitiator;
++    if (playerFacing && this.askedTurn !== turn) {
++      initiator = "player";
++      this.askedTurn = turn;
++    } else if (!this.enemyCalledOut && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
++      && !(this.context.isEnemyForcedToAcceptDuel?.() ?? false)
++      && duelPercent(this.estimateDuelOdds(Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
++      && enemyWilling()) {
++      initiator = "enemy";
++      this.enemyCalledOut = true;
++    } else {
++      return null;
++    }
++    const winPercent = duelPercent(this.estimateDuelOdds(Faction.Player));
++    this.pendingChoice = {
++      id: ++this.choiceSerial,
++      initiator,
++      playerGeneralName: mine.name,
++      playerGeneralTemplateId: mine.templateId ?? null,
++      enemyGeneralName: foe.name,
++      enemyGeneralTemplateId: foe.templateId ?? null,
++      winPercent,
++      declineMoraleCost: declineCostOf(initiator),
++      autoReply: autoDuelReply(winPercent),
++    };
++    services().event.emit(EVENT_NAMES.DuelChoiceRequested, this.pendingChoice);
++    return this.pendingChoice;
++  }
++
++  /**
++   * 收下回覆。回傳要交給 resolveDuelChallenge 的內容；回 null＝沒有單挑要結算
++   * （id 不符，或我方自己決定不挑）。
++   */
++  public takeDuelChoice(id: number, reply: DuelChoiceReply): DuelResolution<Faction> | null {
++    const request = this.pendingChoice;
++    if (!request || request.id !== id) return null;
++    this.pendingChoice = null;
++    this.duelChoiceLog.push({ turn: services().battle.getSnapshot().turn, initiator: request.initiator, reply });
++    if (request.initiator === "enemy") return { challenger: Faction.Enemy, accepted: reply === "duel" };
++    if (reply !== "duel") return null;
++    return { challenger: Faction.Player, accepted: this.evaluateDuelAcceptance(Faction.Player).accepted };
++  }
++
+   /**
+    * 處理單挑邀請結果。
+    */
+   public resolveDuelChallenge(challengerFaction: Faction, accepted: boolean): void {
+     const svc = services();
+     const defenderFaction = challengerFaction === Faction.Player ? Faction.Enemy : Faction.Player;
+-    this.duelChallengeResolved = true;
++    // 玩家拒絕敵將叫陣不算用掉單挑，我方之後仍可主動挑
++    this.duelChallengeResolved = accepted || defenderFaction === Faction.Enemy;
+ 
+     svc.event.emit(EVENT_NAMES.GeneralDuelChallenge, {
+       challengerFaction,
+@@ -252,8 +322,10 @@ export class BattleGeneralDuelFlow {
+       return;
+     }
+ 
+-    this.duelRejectedFaction = defenderFaction;
+-    this.applyDuelPenalty(defenderFaction);
++    // 拒戰方（不分敵我）場上部隊掉士氣
++    this.context.state.units.forEach((unit) => {
++      if (unit.faction === defenderFaction) shiftMorale(unit, -DUEL_CHOICE_RULES.declineMoraleCost);
++    });
+     svc.event.emit(EVENT_NAMES.GeneralDuelRejected, {
+       rejectedFaction: defenderFaction,
+     });
+@@ -572,26 +644,6 @@ export class BattleGeneralDuelFlow {
+     return record;
+   }
+ 
+-  private applyDuelPenalty(faction: Faction): void {
+-    this.context.state.units.forEach(unit => {
+-      if (unit.faction !== faction) return;
+-      const atkLoss = -Math.floor(unit.getEffectiveAttack() / 2);
+-      unit.attackBonus += atkLoss;
+-      const hpLoss = -Math.floor(unit.getEffectiveMaxHp() / 2);
+-      unit.maxHpBonus += hpLoss;
+-      unit.currentHp = Math.max(1, Math.floor(unit.currentHp / 2));
+-      unit.currentHp = Math.min(unit.currentHp, unit.getEffectiveMaxHp());
+-      unit.currentHp = Math.max(1, unit.currentHp);
+-    });
+-
+-    const general = this.context.state.getGeneral(faction);
+-    if (general) {
+-      general.currentHp = Math.max(1, Math.floor(general.currentHp / 2));
+-    }
+-
+-    services().event.emit(EVENT_NAMES.DuelPenaltyApplied, { faction });
+-  }
+-
+   private checkVictory(): BattleResult {
+     const svc = services();
+     const pg = this.context.state.playerGeneral;
+diff --git a/assets/scripts/battle/runtime/BattleUnitSpawner.ts b/assets/scripts/battle/runtime/BattleUnitSpawner.ts
+index 903aaf126..cc780a73e 100644
+--- a/assets/scripts/battle/runtime/BattleUnitSpawner.ts
++++ b/assets/scripts/battle/runtime/BattleUnitSpawner.ts
+@@ -34,7 +34,6 @@ export interface SpawnUnitOptions {
+ 
+ export interface BattleUnitSpawnerContext {
+   readonly state: BattleState;
+-  getDuelRejectedFaction(): Faction | null;
+   getPlayerGeneralUnitId(): string | null;
+   consumeTileBuff(unit: TroopUnit): void;
+   /** 本場開了統率士氣才回傳該方主將；不給或回 null＝不套 */
+@@ -67,15 +66,6 @@ export class BattleUnitSpawner {
+     const unit  = new TroopUnit(`${faction}-${type}-${++this.serial}`, type, faction, stats, unitName);
+     unit.moveTo(lane, depth);
+ 
+-    // 拒絕單挑懲罰：新部署的小兵也要減半
+-    if (this.context.getDuelRejectedFaction() === faction) {
+-      const atkLoss = -Math.floor(unit.getEffectiveAttack() / 2);
+-      unit.attackBonus += atkLoss;
+-      const hpLoss = -Math.floor(unit.getEffectiveMaxHp() / 2);
+-      unit.maxHpBonus += hpLoss;
+-      unit.currentHp = Math.max(1, Math.floor(unit.currentHp / 2));
+-    }
+-
+     // 武將出陣期間，新部署的我方小兵也享受攻擊加倍
+     if (faction === Faction.Player && this.context.getPlayerGeneralUnitId()) {
+       applyGeneralSortieBoost(unit);
+diff --git a/assets/scripts/battle/views/DuelChallengeFallback.ts b/assets/scripts/battle/views/DuelChallengeFallback.ts
+index 24b418051..1ed8fd055 100644
+--- a/assets/scripts/battle/views/DuelChallengeFallback.ts
++++ b/assets/scripts/battle/views/DuelChallengeFallback.ts
+@@ -54,10 +54,18 @@ export function screenPerDesign(): number {
+ }
+ 
+ /** 彈窗標題（純文字，方便單元測試） */
+-export function formatDuelChallengeTitle(enemyName: string, playerName: string): string {
++export function formatDuelChallengeTitle(enemyName: string, playerName: string, initiator: 'player' | 'enemy' = 'enemy'): string {
++  if (initiator === 'player') return battleTr('battle.duel.challenge.title_ours', '{0} 要向 {1} 挑戰嗎？', playerName, enemyName);
+   return battleTr('battle.duel.challenge.title', '敵將 {0} 向 {1} 發起單挑！', enemyName, playerName);
+ }
+ 
++/** 提示一行：避戰的代價 */
++export function formatDuelHint(declineCost: number): string {
++  return declineCost > 0
++    ? battleTr('battle.duel.challenge.hint_call', '避戰會讓我軍士氣 -{0}。', declineCost)
++    : battleTr('battle.duel.challenge.hint_ours', '避戰沒有代價。');
++}
++
+ /** 勝算一行文字；playerScore 為 0~1 的我方勝算，超出範圍夾住，NaN 視為 0 */
+ export function formatDuelWinRateText(playerScore: number): string {
+   const safe = Number.isFinite(playerScore) ? Math.min(1, Math.max(0, playerScore)) : 0;
+@@ -122,6 +130,7 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
+   public readonly node: Node;
+   private readonly _titleLabel: Label;
+   private readonly _rateLabel: Label;
++  private readonly _hintLabel: Label;
+   private readonly _card: Node;
+   private readonly _title: Node;
+   private readonly _rate: Node;
+@@ -155,13 +164,13 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
+ 
+     this._titleLabel = createLabelNode(card, 'Title', PANEL_W - 40, 48, '', 30, Color.WHITE, 0, PANEL_H / 2 - 50);
+     this._rateLabel = createLabelNode(card, 'Rate', PANEL_W - 40, 40, '', 26, new Color(255, 214, 120, 255), 0, 20);
+-    createLabelNode(
+-      card, 'Hint', PANEL_W - 40, 40, battleTr('battle.duel.challenge.hint', '接受可一決雌雄，拒絕則全軍攻擊與生命減半。'), 22,
++    this._hintLabel = createLabelNode(
++      card, 'Hint', PANEL_W - 40, 40, '', 22,
+       new Color(210, 210, 210, 255), 0, -20,
+     );
+     const btnY = duelCardLayout(0).buttonY;
+-    const accept = createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.accept', '接受'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
+-    const reject = createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.reject', '拒絕'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
++    const accept = createButtonNode(card, 'BtnAccept', battleTr('battle.duel.challenge.fight', '單挑'), -120, btnY, new Color(46, 125, 50, 255), () => this._decide(true));
++    const reject = createButtonNode(card, 'BtnReject', battleTr('battle.duel.challenge.avoid', '避戰'), 120, btnY, new Color(120, 50, 50, 255), () => this._decide(false));
+     this._card = card;
+     this._title = card.getChildByName('Title')!;
+     this._rate = card.getChildByName('Rate')!;
+@@ -172,8 +181,9 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
+   }
+ 
+   /** 顯示邀請；每次都更新文字並置於最上層，淡入 */
+-  public show(enemyName: string, playerName: string, playerScore: number): void {
+-    this._titleLabel.string = formatDuelChallengeTitle(enemyName, playerName);
++  public show(enemyName: string, playerName: string, playerScore: number, initiator: 'player' | 'enemy' = 'enemy', declineCost = 0): void {
++    this._titleLabel.string = formatDuelChallengeTitle(enemyName, playerName, initiator);
++    this._hintLabel.string = formatDuelHint(declineCost);
+     this._rateLabel.string = formatDuelWinRateText(playerScore);
+ 
+     this._applyLayout(duelCardLayout(screenPerDesign()));
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index 942423965..859999ac9 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -1,7 +1,7 @@
+ import { appendLogTr } from './BattleLogAppend';
+ import { effectiveBattleScale, isBattlePaused } from '../../core/systems/BattleTimeScale';
+ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+-import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
++import { DUEL_CHOICE_RULES, type DuelChoiceReply, type DuelChoiceRequest } from '../../core/systems/DuelChoice';
+ import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { TACTIC_REASON_NO_POINTS, tacticReasonText } from '../../ui/core/TacticAvailabilityPresenter';
+@@ -371,17 +371,16 @@ export class TurnFlowManager {
+   }
+ 
+   /** 敵方叫陣且自動代打中：開關打開時先問要不要自己決定；回傳 true 表示已暫停 */
+-  private _pauseForDuelChallenge(): boolean {
++  private _pauseForDuelChallenge(request: DuelChoiceRequest): boolean {
+     const c = this.ctx;
+     if (!this.bridge.isAutoPlayActive || !loadAutoPausePref()) return false;
+-    const enemyName = c.ctrl?.state.enemyGeneral?.name ?? battleTr('battle.duel.name.theirs', '敵將');
+     // 與單挑彈窗同樣視為「等人決定」：回合推進停在原地，也不計入演出卡死時限
+-    const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(); };
++    const resume = (): void => { c.isDuelPanelActive = false; this._duelDecisionPending = false; this._showDuelChallengePanel(request); };
+     c.isDuelPanelActive = true;
+     this._duelDecisionPending = true;
+     const opened = this._openAutoPause(
+-      battleTr('battle.autopause.duel.title', '敵將叫陣'),
+-      battleTr('battle.autopause.duel.hint', '{0}前來單挑，要自己決定嗎？', enemyName),
++      request.initiator === 'enemy' ? battleTr('battle.autopause.duel.title', '敵將叫陣') : battleTr('battle.autopause.duel.title_ours', '要不要單挑'),
++      request.initiator === 'enemy' ? battleTr('battle.autopause.duel.hint', '{0}前來單挑，要自己決定嗎？', request.enemyGeneralName) : battleTr('battle.autopause.duel.hint_ours', '可以挑戰{0}，要自己決定嗎？', request.enemyGeneralName),
+       resume,
+       resume,
+     );
+@@ -679,47 +678,30 @@ export class TurnFlowManager {
+ 
+   public checkDuelChallenge(): void {
+     const c = this.ctx;
+-    if (!c.ctrl || c.isDuelPanelActive || c.ctrl.isDuelChallengeResolved()) return;
+-
+-    let challengerFaction: Faction | null = null;
+-    if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Player)) {
+-      challengerFaction = Faction.Player;
+-      appendLogTr(c.battleLogPanel, 'battle.duel.log.player_challenges', '我方武將已推進到敵將面前，發起單挑邀請！');
+-    } else if (c.ctrl.isGeneralFacingEnemyGeneral(Faction.Enemy) && c.ctrl.shouldEnemyInitiateDuel()) {
+-      // E-7（PROG-2-1470）：HARD 以上敵將局勢不利時先不發起，之後回合再判斷
+-      challengerFaction = Faction.Enemy;
+-      appendLogTr(c.battleLogPanel, 'battle.duel.log.enemy_challenges', '敵方武將已推進到我將面前，發起單挑邀請！');
+-    }
+-    if (challengerFaction === null) return;
+-
+-    if (challengerFaction === Faction.Enemy) {
+-      if (!this._pauseForDuelChallenge()) this._showDuelChallengePanel();
+-    } else {
+-      this._resolveEnemyDuelDecision(challengerFaction);
+-    }
++    if (!c.ctrl || c.isDuelPanelActive) return;
++    const request = c.ctrl.offerDuelChoice();
++    if (!request) return;
++    if (request.initiator === 'enemy') appendLogTr(c.battleLogPanel, 'battle.duel.log.enemy_calls', '{0} 出陣叫陣！', request.enemyGeneralName);
++    else appendLogTr(c.battleLogPanel, 'battle.duel.log.player_may_challenge', '我方武將已推進到敵陣前，要不要挑戰敵將？');
++    if (!this._pauseForDuelChallenge(request)) this._showDuelChallengePanel(request);
+   }
+ 
+-  private _showDuelChallengePanel(): void {
++  private _showDuelChallengePanel(request: DuelChoiceRequest): void {
+     const c = this.ctx;
+     if (!c.ctrl) return;
+-    const state = c.ctrl.state;
+-    const playerGeneralName = state.playerGeneral?.name ?? battleTr('battle.duel.name.player_general', '我方武將');
+-    const enemyGeneralName  = state.enemyGeneral?.name  ?? battleTr('battle.duel.name.enemy_general', '敵方武將');
+-    // 畫面勝算與自動代打共用同一個雙方對稱估計
+-    const playerScore = c.ctrl.estimateDuelOdds(Faction.Player);
+     c.isDuelPanelActive = true;
+ 
+-    // 自動代打中不等玩家點選（PROG-2-9712）：照畫面同一個勝算代為接受或拒絕，停一下讓玩家看到發生了什麼
++    // 自動代打中不等玩家點選（PROG-2-9712）：照 autoReply 代答，停一下讓玩家看到發生了什麼
+     if (this.bridge.isAutoPlayActive) {
+-      const accepted = shouldAutoAcceptDuel(playerScore);
+-      UCUFLogger.info(LogCategory.BATTLE, `[TurnFlowManager] 自動代打單挑判斷：勝算 ${Math.round(playerScore * 100)}% → ${accepted ? '接受' : '拒絕'}`);
+-      const line = accepted
+-        ? battleTr('battle.duel.log.auto_accept', '自動代打：接受{0}的單挑', enemyGeneralName)
+-        : battleTr('battle.duel.log.auto_reject', '自動代打：拒絕{0}的單挑', enemyGeneralName);
++      const reply = request.autoReply;
++      UCUFLogger.info(LogCategory.BATTLE, `[TurnFlowManager] 自動代打單挑判斷：勝算 ${request.winPercent}% → ${reply}`);
++      const line = reply === 'duel'
++        ? battleTr('battle.duel.log.auto_duel', '自動代打：與{0}單挑', request.enemyGeneralName)
++        : battleTr('battle.duel.log.auto_decline', '自動代打：避戰，不與{0}單挑', request.enemyGeneralName);
+       c.battleLogPanel?.append(line);
+       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+       this._duelDecisionPending = true;
+-      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onPlayerDuelDecision(accepted); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
++      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onDuelReply(request, reply); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+       return;
+     }
+ 
+@@ -730,14 +712,14 @@ export class TurnFlowManager {
+       panel = c.duelChallengePanel ?? this._getOrCreateDuelFallback();
+       if (!c.duelChallengePanel) panel.node.off('duelAccepted');
+       if (!c.duelChallengePanel) panel.node.off('duelRejected');
+-      panel.show(enemyGeneralName, playerGeneralName, playerScore);
++      panel.show(request.enemyGeneralName, request.playerGeneralName, request.winPercent / 100, request.initiator, request.declineMoraleCost);
+     } catch (error) {
+-      // 失敗時仍退回接受（規則不變），但要讓玩家知道不是自己選的
+-      UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 單挑彈窗建立失敗，退回自動接受單挑', error);
+-      const notice = battleTr('battle.duel.log.panel_failed', '單挑邀請視窗無法顯示，已自動接受單挑');
++      // 絕不替玩家接受（主將可能陣亡），但要讓玩家知道不是自己選的
++      UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] 單挑彈窗建立失敗，當作避戰', error);
++      const notice = battleTr('battle.duel.log.panel_failed_decline', '單挑視窗無法顯示，這次避戰');
+       c.battleLogPanel?.append(notice);
+       c.deployRuntime?.showToast(notice, 2.5);
+-      void this._onPlayerDuelDecision(true);
++      void this._onDuelReply(request, 'decline');
+       return;
+     }
+     this._duelDecisionPending = true;
+@@ -748,7 +730,7 @@ export class TurnFlowManager {
+       decided = true;
+       panel.node.off('duelAccepted', onAccept, this.scene);
+       panel.node.off('duelRejected', onReject, this.scene);
+-      void this._onPlayerDuelDecision(accepted);
++      void this._onDuelReply(request, accepted ? 'duel' : 'decline');
+     };
+     const onAccept = (): void => decide(true);
+     const onReject = (): void => decide(false);
+@@ -771,19 +753,30 @@ export class TurnFlowManager {
+     return this.scene.node;
+   }
+ 
+-  private async _onPlayerDuelDecision(accepted: boolean): Promise<void> {
++  private async _onDuelReply(request: DuelChoiceRequest, reply: DuelChoiceReply): Promise<void> {
+     const c = this.ctx;
+     this._duelDecisionPending = false;
+     if (!c.ctrl) return;
+-    let duelResult: string;
+-    try { duelResult = await this.bridge.resolveDuelPresentation(Faction.Enemy, accepted); }
+-    catch (error) {
+-      UCUFLogger.error(LogCategory.BATTLE, '[TurnFlowManager] 單挑處理失敗', error);
+-      c.isDuelPanelActive = false; return;
++    const res = c.ctrl.takeDuelChoice(request.id, reply);
++    let duelResult = '';
++    if (res) {
++      if (res.accepted) {
++        // 發起要有畫面：先報出雙方主將名字，再開始交鋒（PROG-2-9335）
++        const names = res.challenger === Faction.Player
++          ? [request.playerGeneralName, request.enemyGeneralName] : [request.enemyGeneralName, request.playerGeneralName];
++        const startLine = battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', names[0], names[1]);
++        c.deployRuntime?.showToast(startLine, 2.5);
++        c.battleLogPanel?.append(startLine);
++      }
++      try { duelResult = await this.bridge.resolveDuelPresentation(res.challenger, res.accepted); }
++      catch (error) {
++        UCUFLogger.error(LogCategory.BATTLE, '[TurnFlowManager] 單挑處理失敗', error);
++        c.isDuelPanelActive = false; return;
++      }
+     }
+     if (!this.scene.isValid) return;
+-    // 敵將發起、我方防守：拒絕懲罰套在我方（defenderFaction = Player）
+-    this._showDuelResultToast(duelResult, accepted, Faction.Player);
++    if (res) this._showDuelResultToast(duelResult, res.accepted, res.challenger === Faction.Player ? Faction.Enemy : Faction.Player);
++    else appendLogTr(c.battleLogPanel, 'battle.duel.log.we_hold', '我將按兵不動，沒有挑戰敵將。');
+     // 只放掉單挑鎖：回合推進還在等單挑結束，接著會自己做敵方回合收尾並解鎖。
+     // 以前在這裡直接解鎖，敵方回合收尾被跳過，流程卡在「結算中」（PROG-2-9350）
+     c.isDuelPanelActive = false;
+@@ -794,39 +787,6 @@ export class TurnFlowManager {
+     this.bridge.refreshBattleViews();
+   }
+ 
+-  private async _resolveEnemyDuelDecision(challengerFaction: Faction): Promise<void> {
+-    const c = this.ctx;
+-    if (!c.ctrl) return;
+-    const decision = c.ctrl.evaluateDuelAcceptance(challengerFaction);
+-    const ourName = battleTr('battle.duel.name.ours', '我將');
+-    const theirName = battleTr('battle.duel.name.theirs', '敵將');
+-    const defenderName = decision.defenderFaction === Faction.Player ? ourName : theirName;
+-    const verdict = decision.accepted ? battleTr('battle.duel.verdict.accept', '接受') : battleTr('battle.duel.verdict.reject', '拒絕');
+-    appendLogTr(c.battleLogPanel, 'battle.duel.log.score', '{0} 單挑評估分數：{1}（{2}）', defenderName, decision.score.toFixed(2), verdict);
+-    if (decision.accepted) {
+-      c.isDuelPanelActive = true;
+-      // 發起要有畫面：先報出雙方主將名字，再開始交鋒（PROG-2-9335）
+-      const state = c.ctrl.state;
+-      const playerName = state?.playerGeneral?.name ?? ourName;
+-      const enemyName = state?.enemyGeneral?.name ?? theirName;
+-      const startLine = challengerFaction === Faction.Player
+-        ? battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', playerName, enemyName)
+-        : battleTr('battle.duel.log.start', '單挑開始！{0} 對 {1}', enemyName, playerName);
+-      c.deployRuntime?.showToast(startLine, 2.5);
+-      c.battleLogPanel?.append(startLine);
+-    }
+-    let duelResult: string;
+-    try { duelResult = await this.bridge.resolveDuelPresentation(challengerFaction, decision.accepted); }
+-    catch (error) {
+-      UCUFLogger.error(LogCategory.BATTLE, '[TurnFlowManager] 單挑處理失敗', error);
+-      c.isDuelPanelActive = false; return;
+-    }
+-    if (!this.scene.isValid) return;
+-    c.isDuelPanelActive = false;
+-    this._showDuelResultToast(duelResult, decision.accepted, decision.defenderFaction);
+-    this.bridge.refreshBattleViews();
+-  }
+-
+   private _showDuelResultToast(duelResult: string, accepted: boolean, defenderFaction: Faction): void {
+     const c = this.ctx;
+     // 三國日報素材：單挑勝負（PROG-2-1172）
+@@ -854,11 +814,11 @@ export class TurnFlowManager {
+       }
+     } else {
+       if (defenderFaction === Faction.Player) {
+-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_reject', '我將拒絕單挑！我方全軍攻擊與生命減半！'));
+-        appendLogTr(c.battleLogPanel, 'battle.duel.log.we_reject', '我將拒絕單挑！我方全體攻擊力與生命力減半！');
++        c.deployRuntime?.showToast(battleTr('battle.duel.toast.we_decline', '我將避戰，我軍士氣 -{0}', DUEL_CHOICE_RULES.declineMoraleCost));
++        appendLogTr(c.battleLogPanel, 'battle.duel.log.we_decline', '我將避戰，我軍士氣 -{0}。', DUEL_CHOICE_RULES.declineMoraleCost);
+       } else {
+-        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_reject', '敵將拒絕單挑！敵方全軍攻擊與生命減半！'));
+-        appendLogTr(c.battleLogPanel, 'battle.duel.log.they_reject', '敵將拒絕單挑！敵方全體攻擊力與生命力減半！');
++        c.deployRuntime?.showToast(battleTr('battle.duel.toast.they_decline', '敵將避戰，敵軍士氣 -{0}', DUEL_CHOICE_RULES.declineMoraleCost));
++        appendLogTr(c.battleLogPanel, 'battle.duel.log.they_decline', '敵將避戰，敵軍士氣 -{0}。', DUEL_CHOICE_RULES.declineMoraleCost);
+       }
+     }
+   }
+diff --git a/assets/scripts/core/config/Constants.ts b/assets/scripts/core/config/Constants.ts
+index e89f2a375..229493562 100644
+--- a/assets/scripts/core/config/Constants.ts
++++ b/assets/scripts/core/config/Constants.ts
+@@ -84,7 +84,7 @@ export const GAME_CONFIG = {
+    * 原因：主將最快第 3 回合上場，走到最後一排要 7 回合以上，教學戰第 7～9 回合就結束，新玩家永遠遇不到單挑（總PM 2026-11-16 裁決 A，PROG-2-9331）
+    */
+   tutorialDuelInviteRow: 5,
+-  /** 首戰教學戰：敵將一律接受我方發起的單挑，新玩家才看得到單挑演出，也不會因為敵將拒絕讓敵軍整場減半（總PM 2026-11-17 裁決，PROG-2-9335） */
++  /** 首戰教學戰：敵將一律接受我方發起的單挑，新玩家才看得到單挑演出，也不會因為敵將拒絕而看不到（總PM 2026-11-17 裁決，PROG-2-9335） */
+   tutorialEnemyAlwaysAcceptsDuel: true,
+   /**
+    * 首戰教學戰：單挑打到一方主將生命剩這個比例就分勝負，不打死。
+@@ -296,7 +296,8 @@ export const EVENT_NAMES = {
+   GeneralDuelChallenge: "general-duel-challenge",
+   GeneralDuelAccepted:  "general-duel-accepted",
+   GeneralDuelRejected:  "general-duel-rejected",
+-  DuelPenaltyApplied:   "duel-penalty-applied",
++  /** 要玩家決定單挑或避戰（payload＝core/systems/DuelChoice 的 DuelChoiceRequest） */
++  DuelChoiceRequested:  "duel-choice-requested",
+   DuelOutcomeApplied:   "duel-outcome-applied",  // payload: DuelOutcomeAppliedEvent（單挑勝負效果，PROG-2-9369）
+   GeneralCaptured:      "general-captured",      // payload: GeneralCaptureRecord（主將被擒，PROG-2-9393）
+   GeneralAscended:      "general-ascended",      // payload: BattleAscendedEvent（戰中升階，PROG-2-9394）
+diff --git a/assets/scripts/core/systems/AiDuelDecision.ts b/assets/scripts/core/systems/AiDuelDecision.ts
+index 7f76b8fa2..d0c9e3d03 100644
+--- a/assets/scripts/core/systems/AiDuelDecision.ts
++++ b/assets/scripts/core/systems/AiDuelDecision.ts
+@@ -51,7 +51,7 @@ export function duelScoreWithJitter(input: DuelScoreInput, roll: number): number
+     return duelScoreOf(input) + jitter;
+ }
+ 
+-/** 防守方是否接受單挑；分數達閾值即接受，拒絕時全軍攻防與武將 HP 減半（規格 E-7）。閾值由呼叫端傳入（難度表）。 */
++/** 防守方是否接受單挑；分數達閾值即接受，拒絕的代價見 DuelChoice.declineMoraleCost。閾值由呼叫端傳入（難度表）。 */
+ export function decideDuelAccept(input: DuelScoreInput, roll: number, threshold: number): boolean {
+     return duelScoreWithJitter(input, roll) >= threshold;
+ }
+diff --git a/assets/scripts/core/systems/DuelChoice.ts b/assets/scripts/core/systems/DuelChoice.ts
+new file mode 100644
+index 000000000..b9c710637
+--- /dev/null
++++ b/assets/scripts/core/systems/DuelChoice.ts
+@@ -0,0 +1,67 @@
++/**
++ * DuelChoice — 單挑由玩家決定（使用者 2026-12-27 定案）。這支是畫面與規則之間的接口。
++ *
++ * 畫面要做的事：收到 EVENT_NAMES.DuelChoiceRequested（payload＝DuelChoiceRequest），或自己讀
++ * ctrl.pendingDuelChoice()；顯示「單挑／避戰」兩顆鈕與 winPercent；按下後呼叫 ctrl.answerDuelChoice(id, reply)。
++ * 沒有待回覆時 pendingDuelChoice() 回 null。畫面不自己算勝算、不自己扣士氣。
++ *
++ * 逾時與略過：不設倒數（timeoutSec=0）。關掉視窗、略過、視窗建不起來一律當「避戰」
++ * （絕不替玩家接受，接了主將可能陣亡）。自動代打直接回 autoReply。
++ */
++export const DUEL_CHOICE_RULES = {
++    /** 拒絕單挑的一方（不分敵我），場上部隊士氣扣多少（士氣 1 點＝攻擊 1%，持續 3 回合） */
++    declineMoraleCost: 5,
++    /** 代打時主動挑與接受叫陣的最低勝算（百分比） */
++    autoFightMinPercent: 40,
++    /** 敵將最早第幾回合叫陣；一場最多一次 */
++    enemyCallOutFromTurn: 3,
++    /** 敵將自己的勝算（百分比）低於此值不叫陣 */
++    enemyCallOutMinPercent: 40,
++    /** 秒；0＝不倒數 */
++    timeoutSec: 0,
++} as const;
++
++export type DuelInitiator = 'player' | 'enemy';
++export type DuelChoiceReply = 'duel' | 'decline';
++
++export interface DuelChoiceRequest {
++    /** 回覆時帶回；舊的或已回覆過的 id 會被忽略 */
++    id: number;
++    /** 'player'＝我方主將走到敵陣前，問要不要挑；'enemy'＝敵將叫陣 */
++    initiator: DuelInitiator;
++    playerGeneralName: string;
++    playerGeneralTemplateId: string | null;
++    enemyGeneralName: string;
++    enemyGeneralTemplateId: string | null;
++    /** 我方勝算，整數 0～100（與自動代打同一個估計） */
++    winPercent: number;
++    /** 避戰要扣的士氣；我方主動那一問不算拒絕，是 0 */
++    declineMoraleCost: number;
++    /** 自動代打會怎麼回 */
++    autoReply: DuelChoiceReply;
++}
++
++/** 回覆後要結算的單挑：challenger 發起、accepted 對方是否應戰 */
++export interface DuelResolution<F> { challenger: F; accepted: boolean }
++
++/** 由 BattleController 實作 */
++export interface DuelChoiceHost {
++    pendingDuelChoice(): DuelChoiceRequest | null;
++    /** 回合推進時呼叫：該問玩家就建立請求（發 DuelChoiceRequested）；已有待回覆就回同一筆 */
++    offerDuelChoice(): DuelChoiceRequest | null;
++    /** 回傳戰鬥結果字串（同 resolveDuelChallenge）；id 不符或沒有待回覆時回 'ongoing' 且不動任何狀態 */
++    answerDuelChoice(id: number, reply: DuelChoiceReply): string;
++}
++
++/** 0~1 勝算轉成畫面的整數百分比；NaN 視為 0 */
++export function duelPercent(odds: number): number {
++    return Number.isFinite(odds) ? Math.round(odds * 100) : 0;
++}
++
++export function autoDuelReply(winPercent: number): DuelChoiceReply {
++    return winPercent >= DUEL_CHOICE_RULES.autoFightMinPercent ? 'duel' : 'decline';
++}
++
++export function declineCostOf(initiator: DuelInitiator): number {
++    return initiator === 'enemy' ? DUEL_CHOICE_RULES.declineMoraleCost : 0;
++}
+diff --git a/assets/scripts/core/systems/DuelChoice.ts.meta b/assets/scripts/core/systems/DuelChoice.ts.meta
+new file mode 100644
+index 000000000..b7cbddc3e
+--- /dev/null
++++ b/assets/scripts/core/systems/DuelChoice.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "d6611c20-e0d8-4158-a489-0b5783637b05",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/DuelOddsEstimate.ts b/assets/scripts/core/systems/DuelOddsEstimate.ts
+index 97d81d4cd..dbdf86601 100644
+--- a/assets/scripts/core/systems/DuelOddsEstimate.ts
++++ b/assets/scripts/core/systems/DuelOddsEstimate.ts
+@@ -43,18 +43,6 @@ function expectedDamage(attacker: DuelOddsSide, defender: DuelOddsSide, rules: D
+     return (1 - d) * (normal * (1 - c) + crit * c);
+ }
+ 
+-/**
+- * 自動代打接受敵方叫陣的最低勝算（畫面上的整數百分比，暫定）。
+- * 取 60 而非 50：估計不計先手，叫陣方先出手，畫面 50% 時防守方實際勝率只有約兩到三成，敗了還可能被擒而直接戰敗。
+- */
+-export const DUEL_AUTO_ACCEPT_MIN_PERCENT = 60;
+-
+-/** odds 為我方勝算 0~1；比較與畫面相同的四捨五入百分比，NaN 視為不接 */
+-export function shouldAutoAcceptDuel(odds: number): boolean {
+-    return Math.round(odds * 100) >= DUEL_AUTO_ACCEPT_MIN_PERCENT;
+-}
+-
+-/** 回傳 side 的勝算 0~1 */
+ export function estimateDuelOdds(side: DuelOddsSide, foe: DuelOddsSide, rules: DuelOddsRules): number {
+     const mine = marginOf(side, rules);
+     const theirs = marginOf(foe, rules);
+diff --git a/assets/scripts/shared/interfaces/IBattleUIComponents.ts b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+index 102129ba8..b1a654f2e 100644
+--- a/assets/scripts/shared/interfaces/IBattleUIComponents.ts
++++ b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
+@@ -75,7 +75,8 @@ export interface IBattleLogLike {
+ 
+ export interface IDuelChallengeLike {
+     node: Node;
+-    show(challengerName: string, defenderName: string, defenderWinRate: number): void;
++    /** initiator：'enemy' 敵將叫陣／'player' 我方要不要挑；declineCost：避戰扣的士氣（兩鈕：duelAccepted＝單挑、duelRejected＝避戰） */
++    show(enemyName: string, playerName: string, playerWinRate: number, initiator?: 'player' | 'enemy', declineCost?: number): void;
+     waitUntilReady(timeoutMs?: number): Promise<boolean>;
+ }
+ 
+diff --git a/i18n-requests/duel-choice-1228a.json b/i18n-requests/duel-choice-1228a.json
+new file mode 100644
+index 000000000..5dcd60806
+--- /dev/null
++++ b/i18n-requests/duel-choice-1228a.json
+@@ -0,0 +1,124 @@
++{
++  "task": "duel-choice-1228a",
++  "requests": [
++    {
++      "key": "battle.autopause.duel.hint_ours",
++      "zhTW": "可以挑戰{0}，要自己決定嗎？",
++      "screen": "battle",
++      "maxWidth": 17,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.autopause.duel.title_ours",
++      "zhTW": "要不要單挑",
++      "screen": "battle",
++      "maxWidth": 7,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.challenge.avoid",
++      "zhTW": "避戰",
++      "screen": "battle",
++      "maxWidth": 4,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.challenge.fight",
++      "zhTW": "單挑",
++      "screen": "battle",
++      "maxWidth": 4,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.challenge.hint_call",
++      "zhTW": "避戰會讓我軍士氣 -{0}。",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.challenge.hint_ours",
++      "zhTW": "避戰沒有代價。",
++      "screen": "battle",
++      "maxWidth": 9,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.challenge.title_ours",
++      "zhTW": "{0} 要向 {1} 挑戰嗎？",
++      "screen": "battle",
++      "maxWidth": 17,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.auto_decline",
++      "zhTW": "自動代打：避戰，不與{0}單挑",
++      "screen": "battle",
++      "maxWidth": 17,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.auto_duel",
++      "zhTW": "自動代打：與{0}單挑",
++      "screen": "battle",
++      "maxWidth": 13,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.enemy_calls",
++      "zhTW": "{0} 出陣叫陣！",
++      "screen": "battle",
++      "maxWidth": 11,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.panel_failed_decline",
++      "zhTW": "單挑視窗無法顯示，這次避戰",
++      "screen": "battle",
++      "maxWidth": 15,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.player_may_challenge",
++      "zhTW": "我方武將已推進到敵陣前，要不要挑戰敵將？",
++      "screen": "battle",
++      "maxWidth": 22,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.they_decline",
++      "zhTW": "敵將避戰，敵軍士氣 -{0}。",
++      "screen": "battle",
++      "maxWidth": 17,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.we_decline",
++      "zhTW": "我將避戰，我軍士氣 -{0}。",
++      "screen": "battle",
++      "maxWidth": 17,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.log.we_hold",
++      "zhTW": "我將按兵不動，沒有挑戰敵將。",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.toast.they_decline",
++      "zhTW": "敵將避戰，敵軍士氣 -{0}",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    },
++    {
++      "key": "battle.duel.toast.we_decline",
++      "zhTW": "我將避戰，我軍士氣 -{0}",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleTurnFlowI18nKeys.test.ts b/tests/BattleTurnFlowI18nKeys.test.ts
+index cb5c79b80..5fcb4587d 100644
+--- a/tests/BattleTurnFlowI18nKeys.test.ts
++++ b/tests/BattleTurnFlowI18nKeys.test.ts
+@@ -4,7 +4,7 @@
+  * 鎖住：
+  *   1. TurnFlowManager.ts 裡 battleTr('key', …) 用到的每一個鍵，zh-TW／zh-CN／en／ja 都必須存在
+  *      （鍵缺漏時 battleTr 會退回中文預設字串，外語玩家會看到中文）。
+- *   2. 敵將名稱後備不再寫死中文，改走 battleTr('battle.duel.name.theirs', …)。
++ *   2. 敵將名稱不寫死中文後備。
+  *
+  * 字串表 = 該語系分檔（parts/*.{locale}.json）為底，主檔覆蓋。
+  */
+@@ -62,7 +62,9 @@ export function createBattleTurnFlowI18nKeysSuite(): TestSuite {
+         const keys = battleTrKeys();
+         for (const locale of LOCALES) {
+             const table = tableFor(locale);
+-            const missing = keys.filter((key) => !(key in table));
++            // 翻譯併入前的新鍵：先登記在 i18n-requests/，四語由翻譯經理併入
++            const requested = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests', 'duel-choice-1228a.json'), 'utf8') as string) as { requests: { key: string }[] }).requests.map((r) => r.key));
++            const missing = keys.filter((key) => !(key in table) && !requested.has(key));
+             assert.equals(
+                 0,
+                 missing.length,
+@@ -71,10 +73,9 @@ export function createBattleTurnFlowI18nKeysSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('敵將名稱後備改走 battleTr，不再寫死「敵將」', () => {
++    suite.test('敵將名稱不寫死中文後備', () => {
+         const src = fs.readFileSync(TURN_FLOW_FILE, 'utf8') as string;
+         assert.isFalse(src.includes("?? '敵將'"), 'enemyName 後備不應寫死中文');
+-        assert.isTrue(src.includes("battleTr('battle.duel.name.theirs'"), 'enemyName 後備應走 battle.duel.name.theirs');
+     });
+ 
+     return suite;
+diff --git a/tests/DuelAcceptanceRules.test.ts b/tests/DuelAcceptanceRules.test.ts
+index 1f251f70c..751813511 100644
+--- a/tests/DuelAcceptanceRules.test.ts
++++ b/tests/DuelAcceptanceRules.test.ts
+@@ -1,14 +1,15 @@
+ /**
+- * DuelAcceptanceRules — 單挑接受判定與拒絕懲罰（WBS NUM-02，PROG-2-0922）
++ * DuelAcceptanceRules — 單挑接受判定與拒戰代價（WBS NUM-02，PROG-2-0922）
+  *
+  * 規格：score = 0.45 × 防守方主將血量（currentHP / maxHP）+ 0.35 × 防守方場上分隊現存兵力 / 上限 + 0.2 × 戰力優勢（E-7 字面），score ≥ 0.58 接受；
+- * 拒絕則防守方全軍攻擊與最大 HP 減半、HP 減半。
++ * 拒絕則防守方場上部隊士氣下降（不分敵我），不再減半。
+  */
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { autoDuelReply, duelPercent } from '../assets/scripts/core/systems/DuelChoice';
+ import { TestSuite, assert } from './TestRunner';
+ 
+ function general(id: string, faction: Faction): GeneralUnit {
+@@ -77,21 +78,26 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         assert.isTrue(withTroop - noTroop >= 0.35, `with=${withTroop} no=${noTroop}`);
+     });
+ 
+-    suite.test('拒絕懲罰：防守方全軍攻擊與最大 HP 減半、主將 HP 減半', () => {
++    suite.test('敵方拒戰：只掉士氣 5，血量與主將不減，單挑機會用掉', () => {
+         const ctrl = duelBattle(3, 2, 1, 1);
+         const enemyTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Enemy)!;
+-        const attackBefore = enemyTroop.getEffectiveAttack();
++        const playerTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+         const maxHpBefore = enemyTroop.getEffectiveMaxHp();
+         const generalHpBefore = ctrl.state.enemyGeneral!.currentHp;
+-        const playerTroop = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+-        const playerAttackBefore = playerTroop.getEffectiveAttack();
+ 
+         ctrl.resolveDuelChallenge(Faction.Player, false);
+ 
+-        assert.equals(attackBefore - Math.floor(attackBefore / 2), enemyTroop.getEffectiveAttack(), '攻擊減半');
+-        assert.equals(maxHpBefore - Math.floor(maxHpBefore / 2), enemyTroop.getEffectiveMaxHp(), '最大 HP 減半');
+-        assert.equals(Math.floor(generalHpBefore / 2), ctrl.state.enemyGeneral!.currentHp, '主將 HP 減半');
+-        assert.equals(playerAttackBefore, playerTroop.getEffectiveAttack(), '挑戰方不受懲罰');
++        assert.equals(-5, enemyTroop.morale);
++        assert.equals(0, playerTroop.morale);
++        assert.equals(maxHpBefore, enemyTroop.getEffectiveMaxHp());
++        assert.equals(generalHpBefore, ctrl.state.enemyGeneral!.currentHp);
++        assert.isTrue(ctrl.isDuelChallengeResolved());
++    });
++
++    suite.test('代打：勝算 40% 起才打', () => {
++        assert.equals('duel', autoDuelReply(duelPercent(0.395)));
++        assert.equals('decline', autoDuelReply(duelPercent(0.394)));
++        assert.equals('decline', autoDuelReply(duelPercent(Number.NaN)));
+     });
+ 
+     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {
+@@ -107,5 +113,51 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         assert.equals(maxHpBefore, enemyTroop.getEffectiveMaxHp());
+     });
+ 
++    suite.test('避戰（敵將叫陣）：只掉士氣 5、不減半，之後我方仍可主動挑', () => {
++        const ctrl = duelBattle(3, 2, 1, 1);
++        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
++        const hpBefore = mine.getEffectiveMaxHp();
++        const generalHpBefore = ctrl.state.playerGeneral!.currentHp;
++
++        ctrl.resolveDuelChallenge(Faction.Enemy, false);
++
++        assert.equals(-5, mine.morale);
++        assert.equals(hpBefore, mine.getEffectiveMaxHp());
++        assert.equals(generalHpBefore, ctrl.state.playerGeneral!.currentHp);
++        assert.isFalse(ctrl.isDuelChallengeResolved());
++    });
++
++    suite.test('我方主將走到敵陣前要先問：避戰不結算、同回合不再問、舊 id 無效、選擇有紀錄', () => {
++        const ctrl = duelBattle(1, 1, 1, 1);
++        const flow = ctrl['duelFlow'];
++        const request = flow.offerDuelChoice(true, () => false)!;
++        assert.equals('player', request.initiator);
++        assert.equals(0, request.declineMoraleCost);
++        assert.equals(request.id, flow.offerDuelChoice(true, () => false)!.id);
++        assert.equals(null, flow.takeDuelChoice(request.id + 1, 'duel'));
++        assert.equals('ongoing', ctrl.answerDuelChoice(request.id, 'decline'));
++        assert.equals(null, flow.offerDuelChoice(true, () => false));
++        assert.equals(1, ctrl.getDuelChoiceLog().length);
++        assert.isFalse(ctrl.isDuelChallengeResolved());
++    });
++
++    suite.test('敵將叫陣：第 3 回合起、一場一次', () => {
++        const ctrl = duelBattle(1, 1, 1, 1);
++        const flow = ctrl['duelFlow'];
++        assert.equals(null, flow.offerDuelChoice(false, () => true), '第 1 回合不叫陣');
++        const battle = services().battle;
++        const original = battle.getSnapshot;
++        battle.getSnapshot = () => ({ ...original.call(battle), turn: 3 });
++        try {
++            const request = flow.offerDuelChoice(false, () => true)!;
++            assert.equals('enemy', request.initiator);
++            assert.equals(5, request.declineMoraleCost);
++            ctrl.answerDuelChoice(request.id, 'decline');
++            assert.equals(null, flow.offerDuelChoice(false, () => true));
++        } finally {
++            battle.getSnapshot = original;
++        }
++    });
++
+     return suite;
+ }
+diff --git a/tests/DuelOddsEstimate.test.ts b/tests/DuelOddsEstimate.test.ts
+index 0dd5c7b5a..2d311dcf3 100644
+--- a/tests/DuelOddsEstimate.test.ts
++++ b/tests/DuelOddsEstimate.test.ts
+@@ -1,5 +1,5 @@
+ import { assert, TestSuite } from './TestRunner';
+-import { estimateDuelOdds, shouldAutoAcceptDuel, type DuelOddsSide } from '../assets/scripts/core/systems/DuelOddsEstimate';
++import { estimateDuelOdds, type DuelOddsSide } from '../assets/scripts/core/systems/DuelOddsEstimate';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+@@ -69,13 +69,6 @@ export function createDuelOddsEstimateSuite(): TestSuite {
+         assert.equals(100, pct(side(), side({ hp: 200 }), tutorial));
+     });
+ 
+-    suite.test('自動代打門檻：畫面顯示 60% 以上才接，59% 拒絕，NaN 拒絕', () => {
+-        assert.isTrue(shouldAutoAcceptDuel(0.95));
+-        assert.isTrue(shouldAutoAcceptDuel(0.595));
+-        assert.isFalse(shouldAutoAcceptDuel(0.594));
+-        assert.isFalse(shouldAutoAcceptDuel(0.5));
+-        assert.isFalse(shouldAutoAcceptDuel(Number.NaN));
+-    });
+ 
+     // ─── 接線：真實 BattleController ───
+ 
+diff --git a/tests/DuelPresentationBridge.test.ts b/tests/DuelPresentationBridge.test.ts
+index 332032544..b8fe8bbe3 100644
+--- a/tests/DuelPresentationBridge.test.ts
++++ b/tests/DuelPresentationBridge.test.ts
+@@ -104,9 +104,8 @@ export function createDuelPresentationBridgeSuite(): TestSuite {
+     ctx.ctrl = {
+       isWaitingDuelPlacement: false, canAdvanceBattleTurn: () => true,
+       resolvePlayerTurn: () => 'ongoing', resolveEnemyTurn: () => { enemyTurns++; },
+-      isDuelChallengeResolved: () => false,
+-      isGeneralFacingEnemyGeneral: (f: Faction) => f === Faction.Player,
+-      evaluateDuelAcceptance: () => ({ accepted: true, score: 1, defenderFaction: Faction.Enemy }),
++      offerDuelChoice: () => duelCalls ? null : { id: 1, initiator: 'player', playerGeneralName: '我', enemyGeneralName: '敵', winPercent: 80, declineMoraleCost: 0, autoReply: 'duel' },
++      takeDuelChoice: () => ({ challenger: Faction.Player, accepted: true }),
+     } as any;
+     const turn = new TurnFlowManager(ctx, scene as any, bridge as any);
+     const runNext = (): void => {
+diff --git a/tests/EnemyTurnDrainBudget.test.ts b/tests/EnemyTurnDrainBudget.test.ts
+index d792b2664..a10c24ca2 100644
+--- a/tests/EnemyTurnDrainBudget.test.ts
++++ b/tests/EnemyTurnDrainBudget.test.ts
+@@ -48,7 +48,7 @@ function simulate(turn: Turn, userScale: number): { needSec: number; leftAtFinal
+     };
+     ctx.ctrl = {
+         canAdvanceBattleTurn: () => true,
+-        isDuelChallengeResolved: () => true,
++        offerDuelChoice: () => null,
+         resolvePlayerTurn: () => 'ongoing',
+         resolveEnemyTurn: () => {
+             startedAt = now;
+diff --git a/tests/TurnFlowAutoPlay.test.ts b/tests/TurnFlowAutoPlay.test.ts
+index d117a2dfa..b25981eab 100644
+--- a/tests/TurnFlowAutoPlay.test.ts
++++ b/tests/TurnFlowAutoPlay.test.ts
+@@ -69,27 +69,16 @@ export function createTurnFlowAutoPlaySuite(): TestSuite {
+         assert.isTrue(turn() > before, '特寫收掉後照常推進');
+     });
+ 
+-    suite.test('敵將發起單挑：自動代打照評估代為決定，不等玩家點選', async () => {
+-        const { ctx, clock, flow } = setup();
+-        let decided: boolean | null = null;
+-        flow._onPlayerDuelDecision = async (accepted: boolean) => { decided = accepted; ctx.isDuelPanelActive = false; };
+-        flow._showDuelChallengePanel();
+-        assert.isTrue(ctx.isDuelPanelActive, '決定前仍擋住回合推進');
+-        clock.advance(5);
+-        assert.isTrue(decided !== null, '已代為接受或拒絕');
+-        assert.isFalse(ctx.isDuelPanelActive);
+-    });
+-
+-    suite.test('自動代打單挑只看畫面勝算：舊分數說接也會拒絕，勝算高才接（PROG-2-11132）', () => {
+-        for (const [odds, expected] of [[0.5, false], [0.6, true]] as const) {
+-            const { ctrl, clock, flow } = setup();
+-            ctrl.estimateDuelOdds = () => odds;
+-            ctrl.evaluateDuelAcceptance = () => ({ accepted: !expected, score: expected ? 0 : 1, defenderFaction: Faction.Player });
+-            let decided: boolean | null = null;
+-            flow._onPlayerDuelDecision = async (accepted: boolean) => { decided = accepted; };
+-            flow._showDuelChallengePanel();
++    suite.test('單挑要決定時：自動代打照 autoReply 代答，不等玩家點選', () => {
++        for (const reply of ['duel', 'decline'] as const) {
++            const { ctx, clock, flow } = setup();
++            let decided: string | null = null;
++            flow._onDuelReply = async (_request: unknown, answered: string) => { decided = answered; ctx.isDuelPanelActive = false; };
++            flow._showDuelChallengePanel({ id: 1, initiator: 'enemy', enemyGeneralName: '敵', playerGeneralName: '我', winPercent: 50, declineMoraleCost: 5, autoReply: reply });
++            assert.isTrue(ctx.isDuelPanelActive, '決定前仍擋住回合推進');
+             clock.advance(5);
+-            assert.equals(expected, decided);
++            assert.equals(reply, decided);
++            assert.isFalse(ctx.isDuelPanelActive);
+         }
+     });
+ 
+diff --git a/tests/TurnFlowDuelStuck.test.ts b/tests/TurnFlowDuelStuck.test.ts
+index 341aa368c..5b7636dc6 100644
+--- a/tests/TurnFlowDuelStuck.test.ts
++++ b/tests/TurnFlowDuelStuck.test.ts
+@@ -82,7 +82,7 @@ export function createTurnFlowDuelStuckSuite(): TestSuite {
+         clock.advance(40);
+         assert.isTrue(ctx.isAdvancingTurn, '等玩家決定時不可解鎖');
+         ctx.deployRuntime = { showToast() {} };
+-        await (flow as any)._onPlayerDuelDecision(true);
++        await (flow as any)._onDuelReply({ id: 1, initiator: 'enemy', enemyGeneralName: '敵', playerGeneralName: '我' }, 'duel');
+         assert.isFalse(ctx.isDuelPanelActive);
+         clock.advance(40);
+         assert.isFalse(ctx.isAdvancingTurn);
