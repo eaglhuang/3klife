@@ -48,7 +48,7 @@ export function academyPendingCardView(
         tacticReplaceGiveUpLabel: t(confirmingGiveUp ? 'give_up_confirm' : 'give_up'),
         tacticReplaceCancelLabel: t('cancel'),
     };
-    const actives: Record<string, boolean> = { tacticReplaceCancel: true };
+    const actives: Record<string, boolean> = { tacticReplaceCancel: true, tacticReplaceGiveUpConfirm: confirmingGiveUp };
     const enabled: Record<string, boolean> = { tacticReplaceGiveUp: true, tacticReplaceCancel: true };
     g.handCards.forEach((card, i) => {
         texts[`tacticReplaceItemName${i}`] = cardLine(card);
