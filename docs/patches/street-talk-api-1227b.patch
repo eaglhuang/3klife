@@ -1,0 +1,700 @@
+diff --git a/assets/scripts/core/dialogue/DialogueContextBuilder.ts b/assets/scripts/core/dialogue/DialogueContextBuilder.ts
+index 420d03962c..b76a27e9b6 100644
+--- a/assets/scripts/core/dialogue/DialogueContextBuilder.ts
++++ b/assets/scripts/core/dialogue/DialogueContextBuilder.ts
+@@ -170,6 +170,8 @@ export interface DialogueBuildInput {
+     saveId?: string;
+     /** 台詞語系；省略＝中台預設（zh-TW）。語系不同的台詞不共用快取（PROG-2-11661） */
+     locale?: NpcDialogueLocale;
++    /** 額外的分級參數，併入 interaction（全部進快取鍵）。只放分類代碼，不放名字、帳號或原始數字。 */
++    interactionTags?: Record<string, string | string[]>;
+ }
+ 
+ export interface DialogueBuildOk {
+@@ -231,7 +233,7 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
+     }, rules);
+     const voice = source.voiceOf?.(input.generalId);
+     const selfPronoun = selfOf({ gender: voice?.gender, age: voice?.age, type: personality as GeneralPersonalityType });
+-    const interaction: Record<string, unknown> = { type: def.interactionType, targetKind: target.kind };
++    const interaction: Record<string, unknown> = { ...(input.interactionTags ?? {}), type: def.interactionType, targetKind: target.kind };
+     if (input.eventId) interaction.eventId = input.eventId;
+     if (target.kind === 'general') { interaction.targetId = target.id; if (target.name) interaction.targetName = target.name; }
+     if (input.keywordKeys?.length) interaction.keywordKeys = input.keywordKeys;
+diff --git a/assets/scripts/core/dialogue/StreetTalkBundledLines.ts b/assets/scripts/core/dialogue/StreetTalkBundledLines.ts
+new file mode 100644
+index 0000000000..024b839254
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkBundledLines.ts
+@@ -0,0 +1,23 @@
++// @spec-source → 大街環形選單規格（12/26）第三節：隨包台詞
++/**
++ * StreetTalkBundledLines — 大街隨包旁白台詞：翻譯鍵 → zh-TW 底稿（不寫具名武將台詞）。
++ * 底稿只在翻譯鍵還沒併入分片時墊著用；與 i18n-requests/street-talk-api-1227b.json 一致（測試會比對）。
++ */
++export const STREET_TALK_LINES_ZH: Readonly<Record<string, string>> = {
++    'life.street_talk.line.talk.1': '對方停下腳步聽你說。',
++    'life.street_talk.line.talk.2': '對方笑著應了幾句。',
++    'life.street_talk.line.greet.1': '對方向你點了點頭。',
++    'life.street_talk.line.greet.2': '對方也向你問好。',
++    'life.street_talk.line.smile.1': '對方回了你一個微笑。',
++    'life.street_talk.line.handshake.1': '對方握住了你的手。',
++    'life.street_talk.line.ask.1': '對方想了想，細細說來。',
++    'life.street_talk.line.highfive.1': '啪的一聲，掌心相擊。',
++    'life.street_talk.line.hug.1': '對方輕輕抱了抱你。',
++    'life.street_talk.line.special.1': '你們相視而笑。',
++    'life.street_talk.line.pathead.1': '孩子仰起頭，笑彎了眼。',
++    'life.street_talk.line.apologize.1': '對方聽完，臉色稍緩。',
++    'life.street_talk.line.coldglare.1': '對方別過頭去。',
++    'life.street_talk.line.gift_like.1': '對方接過禮物，滿臉歡喜。',
++    'life.street_talk.line.gift_normal.1': '對方收下了禮物。',
++    'life.street_talk.line.gift_dislike.1': '對方勉強收下了禮物。',
++};
+diff --git a/assets/scripts/core/dialogue/StreetTalkBundledLines.ts.meta b/assets/scripts/core/dialogue/StreetTalkBundledLines.ts.meta
+new file mode 100644
+index 0000000000..622a1b14ae
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkBundledLines.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "58d4d2d1-1872-430d-b9a9-1529ab984dc7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts
+new file mode 100644
+index 0000000000..6c2cf5f005
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts
+@@ -0,0 +1,22 @@
++// @spec-source → 大街環形選單規格（12/26）第二節：關係從現有資料判定
++/**
++ * StreetTalkGameAdapter — 把 GameSession／FriendshipService 接成 StreetTalkService 的關係來源（只讀）。
++ * - 夫妻＝家族名冊 kind 'spouse'；自己的孩子＝親生或收養（家臣之子不算）。
++ * - 結拜：現有盟約（swornPacts）只在武將之間，沒有「玩家與武將結拜」的資料，這裡不判。
++ */
++import type { StreetKinship, StreetRelationFacts } from './StreetTalkService';
++
++export interface StreetTalkSessionView {
++    readonly familyHost: { readonly service: { members(): ReadonlyArray<{ personId: string; kind: string }> } };
++    isAdultGeneral(generalId: string): boolean;
++}
++
++export function createStreetRelationSource(
++    session: StreetTalkSessionView, friendshipOf: (generalId: string) => number,
++): (generalId: string) => StreetRelationFacts {
++    return (generalId) => {
++        const member = session.familyHost.service.members().find((m) => m.personId === generalId);
++        const kinship: StreetKinship = member?.kind === 'spouse' ? 'spouse' : member?.kind === 'biological' || member?.kind === 'adopted' ? 'child' : null;
++        return { friendship: friendshipOf(generalId), kinship, adult: session.isAdultGeneral(generalId) };
++    };
++}
+diff --git a/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts.meta b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts.meta
+new file mode 100644
+index 0000000000..33e01b46d0
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkGameAdapter.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "773c6153-ae9f-4a3a-8924-82fe1f9b6b41",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/dialogue/StreetTalkService.ts b/assets/scripts/core/dialogue/StreetTalkService.ts
+new file mode 100644
+index 0000000000..186e64f40b
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkService.ts
+@@ -0,0 +1,256 @@
++// @spec-source → 大街環形選單規格（12/26）第二、三、四節
++/**
++ * StreetTalkService — 大街點人的資料與規則層（純邏輯，不依賴 cc、不碰畫面）。
++ *
++ * - actionsFor(人)：依關係回現在能做的動作；做不到的不回。
++ * - talk(人, 動作)：本機快取 → 中台快取／產生（DialogueRequester）→ 隨包旁白。1.2 秒沒回用隨包，晚到的由請求器存起來。
++ * - 中台預設關閉（STREET_TALK_REMOTE_DEFAULT）。
++ * - 不送 saveId、記憶原文、玩家名字；參數全部是分類代碼。
++ * - 暫定：交情變化一律 0、未落帳；表情是固定對照表。
++ */
++import type { NpcDialogueLocale, NpcDialogueRequest, NpcDialogueResponse } from '../services/NpcDialogueService';
++import { DialogueRequester, type DialogueFetchResult, type DialogueRequestPort } from './DialogueRequester';
++import type { DialogueBuildInput, DialogueRulesConfig, DialogueStateSource } from './DialogueContextBuilder';
++import { STREET_TALK_LINES_ZH } from './StreetTalkBundledLines';
++import { dialogueCacheKeyOf } from '../../shared/dialogue/DialogueKey';
++import { friendshipTierOf } from '../services/FriendshipService';
++import { isLineBlockedFor } from '../systems/AdultGate';
++
++/** 中台開關：預設關，只用隨包台詞（打開與每日上限由使用者決定） */
++export const STREET_TALK_REMOTE_DEFAULT = false;
++export const STREET_TALK_TIMEOUT_MS = 1200;
++export const STREET_TALK_MAX_CHARS = 30;
++/** 交惡：沿用既有宿敵門檻（StreetPairMenuModel.rivalThreshold、LifeDuo100Stage、LifeGreetLine 同值） */
++export const STREET_TALK_HOSTILE_MAX = -20;
++
++export type StreetActionId =
++    | 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug'
++    | 'special' | 'patHead' | 'apologize' | 'coldGlare';
++export type StreetRelation = 'hostile' | 'stranger' | 'acquaintance' | 'friend' | 'family';
++export type StreetKinship = 'spouse' | 'child' | 'sworn' | null;
++export type StreetTalkSource = 'cache' | 'remoteCache' | 'generated' | 'bundled';
++/** 表情泡泡代號（LifeCityQHeadModel.CityEmote 的子集） */
++export type StreetTalkEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music';
++export type StreetGiftTaste = 'like' | 'normal' | 'dislike';
++export const STREET_RECENT_TAGS = ['quarrel_recent', 'won_together', 'long_absent', 'gift_recent'] as const;
++export type StreetRecentTag = typeof STREET_RECENT_TAGS[number];
++
++export interface StreetRelationFacts {
++    /** 玩家與此人的交情（−100～100） */
++    friendship: number;
++    kinship: StreetKinship;
++    /** AdultGate：未滿 18 或年齡不明＝false */
++    adult: boolean;
++}
++
++export interface StreetEnvironment {
++    season?: 'spring' | 'summer' | 'autumn' | 'winter';
++    period?: 'morning' | 'noon' | 'evening' | 'night';
++    /** 場景代號（如 street）；不合代號格式就不送 */
++    place?: string;
++}
++
++export interface StreetTalkOptions extends StreetEnvironment {
++    /** action 為 gift 時：這份禮對他是喜歡／普通／討厭；省略＝普通 */
++    giftTaste?: StreetGiftTaste;
++    /** 最近互動標籤，最多取 3 個 */
++    recentTags?: readonly StreetRecentTag[];
++}
++
++export interface StreetBondChange {
++    delta: number;
++    /** 第一包一律 false：未落帳、不寫存檔 */
++    persisted: false;
++}
++
++export interface StreetTalkResult {
++    line: string;
++    /** 隨包台詞的翻譯鍵；快取／中台台詞為 null */
++    lineKey: string | null;
++    source: StreetTalkSource;
++    firstEver: boolean;
++    bondChange: StreetBondChange;
++    emote: StreetTalkEmote;
++}
++
++export interface StreetTalkDeps {
++    port: DialogueRequestPort;
++    source: DialogueStateSource;
++    rules: () => DialogueRulesConfig | null;
++    relationOf: (generalId: string) => StreetRelationFacts;
++    /** i18n 翻譯；回空字串或原鍵就用 zh-TW 底稿 */
++    translate?: (key: string) => string;
++    locale?: () => NpcDialogueLocale;
++    remoteEnabled?: () => boolean;
++    nowMs?: () => number;
++    /** 逾時計時器（測試注入）；回傳取消函式 */
++    startTimer?: (fire: () => void, ms: number) => () => void;
++    /** 逾時之後才到的台詞（已存起來）；firstEver 只有這裡拿得到，之後讀快取一律 false */
++    onLateLine?: (generalId: string, action: StreetActionId, line: string, firstEver: boolean) => void;
++}
++
++const CONTEXT_OF: Readonly<Record<StreetActionId, string>> = {
++    talk: 'daily-chat', ask: 'daily-chat', apologize: 'daily-chat', coldGlare: 'daily-chat', gift: 'gift-received',
++    greet: 'greeting', smile: 'greeting', handshake: 'greeting', highfive: 'greeting', hug: 'greeting', special: 'greeting', patHead: 'greeting',
++};
++
++const EMOTE_OF: Readonly<Record<StreetActionId, StreetTalkEmote>> = {
++    talk: 'music', ask: 'question', greet: 'exclaim', smile: 'music', handshake: 'music', highfive: 'exclaim',
++    hug: 'heart', special: 'heart', patHead: 'heart', apologize: 'sweat', coldGlare: 'anger', gift: 'music',
++};
++const GIFT_EMOTE: Readonly<Record<StreetGiftTaste, StreetTalkEmote>> = { like: 'heart', normal: 'music', dislike: 'sweat' };
++
++export function streetRelationOf(facts: Readonly<StreetRelationFacts>): StreetRelation {
++    if (facts.friendship <= STREET_TALK_HOSTILE_MAX) return 'hostile';
++    if (facts.kinship) return 'family';
++    const tier = friendshipTierOf(facts.friendship);
++    if (tier === 'stranger') return 'stranger';
++    return tier === 'acquaintance' ? 'acquaintance' : 'friend';
++}
++
++/** 能做的動作，依顯示優先序排好（固定三顆在前，越專屬的越前面） */
++export function streetActionsOf(facts: Readonly<StreetRelationFacts>): StreetActionId[] {
++    const relation = streetRelationOf(facts);
++    if (relation === 'hostile') return ['apologize', 'coldGlare', 'gift'];
++    const out: StreetActionId[] = ['talk', 'gift', 'greet'];
++    const family = relation === 'family';
++    const tier = friendshipTierOf(facts.friendship);
++    const friend = tier !== 'stranger' && tier !== 'acquaintance';
++    if (facts.kinship === 'child') out.push('patHead');
++    // 夫妻的專屬動作屬情愛類：未滿 18 不出
++    if (facts.kinship === 'sworn' || (facts.kinship === 'spouse' && facts.adult)) out.push('special');
++    if (family || friend) out.push('hug');
++    if (friend) out.push('highfive');
++    if (relation !== 'stranger') out.push('ask', 'handshake');
++    out.push('smile');
++    return out;
++}
++
++const PLACE_RE = /^[A-Za-z][A-Za-z_-]{0,31}$/;
++
++type Arrived = Extract<DialogueFetchResult, { kind: 'line' }>;
++
++export class StreetTalkService {
++    private readonly _requester: DialogueRequester;
++    private readonly _meta = new Map<string, NpcDialogueResponse>();
++    private readonly _bundledTurn = new Map<string, number>();
++
++    constructor(private readonly _deps: StreetTalkDeps) {
++        const nowMs = _deps.nowMs ?? (() => Date.now());
++        const port: DialogueRequestPort = {
++            requestDialogue: async (request: NpcDialogueRequest) => {
++                const response = await _deps.port.requestDialogue(request);
++                if (!response.fallbackUsed && (response.text ?? '').trim()) {
++                    this._meta.set(dialogueCacheKeyOf(request), response);
++                }
++                return response;
++            },
++            isOffline: () => !!_deps.port.isOffline?.(),
++        };
++        // 自己一個請求器：刻意不給 saveId，快取鍵維持 global、不送帳號資料
++        this._requester = new DialogueRequester({ port, source: _deps.source, rules: _deps.rules, nowMs });
++    }
++
++    public relationFor(generalId: string): StreetRelation {
++        return streetRelationOf(this._deps.relationOf(generalId));
++    }
++
++    public actionsFor(generalId: string): StreetActionId[] {
++        return streetActionsOf(this._deps.relationOf(generalId));
++    }
++
++    /** 畫面先演動作，再等這裡的台詞；動作不在 actionsFor 內會 reject。 */
++    public async talk(generalId: string, action: StreetActionId, options: StreetTalkOptions = {}): Promise<StreetTalkResult> {
++        const facts = this._deps.relationOf(generalId);
++        if (!streetActionsOf(facts).includes(action)) throw new Error(`[StreetTalk] action not available: ${action}`);
++        const taste: StreetGiftTaste = options.giftTaste ?? 'normal';
++        const common = {
++            firstEver: false,
++            bondChange: { delta: 0, persisted: false as const },
++            emote: action === 'gift' ? GIFT_EMOTE[taste] : EMOTE_OF[action],
++        };
++        // 未滿 18 只用隨包：中台的年齡過濾上線前，客戶端擋不住新生成的句子
++        if (!facts.adult || !(this._deps.remoteEnabled?.() ?? STREET_TALK_REMOTE_DEFAULT)) return { ...common, ...this._bundled(generalId, action, taste) };
++
++        try {
++            const input = this._input(generalId, action, facts, taste, options);
++            const stored = this._requester.peek(input);
++            if (stored && this._usable(generalId, stored)) return { ...common, line: stored, lineKey: null, source: 'cache' };
++
++            const pending = this._requester.fetch(input);
++            const arrived = await this._withTimeout(pending);
++            if (arrived === 'timeout') {
++                void pending.then((late) => {
++                    if (late.kind !== 'line' || !this._usable(generalId, late.text)) return;
++                    const meta = this._takeMeta(late.cacheKey);
++                    this._deps.onLateLine?.(generalId, action, late.text, !late.fromCache && !meta?.cacheHit && meta?.firstEver === true);
++                }).catch(() => undefined);
++            } else if (arrived && this._usable(generalId, arrived.text)) {
++                const meta = this._takeMeta(arrived.cacheKey);
++                const source: StreetTalkSource = arrived.fromCache ? 'cache' : meta?.cacheHit ? 'remoteCache' : 'generated';
++                return { ...common, line: arrived.text, lineKey: null, source, firstEver: source === 'generated' && meta?.firstEver === true };
++            }
++        } catch (error) {
++            console.warn('[StreetTalk] 取台詞失敗，改用隨包', error);
++        }
++        return { ...common, ...this._bundled(generalId, action, taste) };
++    }
++
++    private _takeMeta(cacheKey: string): NpcDialogueResponse | undefined {
++        const meta = this._meta.get(cacheKey);
++        this._meta.delete(cacheKey);
++        return meta;
++    }
++
++    private _usable(generalId: string, line: string): boolean {
++        const locale = this._deps.locale?.() ?? 'zh-TW';
++        // 中文、日文超過 30 字不用（請求的字數分級是 40，這裡把關）
++        if (/^(zh|ja)/.test(locale) && [...line].length > STREET_TALK_MAX_CHARS) return false;
++        return !isLineBlockedFor(generalId, line);
++    }
++
++    private _input(generalId: string, action: StreetActionId, facts: StreetRelationFacts, taste: StreetGiftTaste, options: StreetTalkOptions): DialogueBuildInput {
++        const tags: Record<string, string | string[]> = {
++            action,
++            relation: streetRelationOf(facts),
++            ageBand: facts.adult ? 'adult' : 'minor',
++        };
++        if (facts.kinship) tags.kinship = facts.kinship;
++        if (action === 'gift') tags.giftTaste = taste;
++        const recent = STREET_RECENT_TAGS.filter((t) => options.recentTags?.includes(t)).slice(0, 3);
++        if (recent.length) tags.memoryTags = [...recent];
++        if (options.season) tags.season = options.season;
++        if (options.period) tags.period = options.period;
++        if (options.place && PLACE_RE.test(options.place)) tags.place = options.place;
++        const locale = this._deps.locale?.();
++        return { generalId, contextKey: CONTEXT_OF[action], maxChars: STREET_TALK_MAX_CHARS, interactionTags: tags, ...(locale ? { locale } : {}) };
++    }
++
++    /** 回傳中台結果；失敗回 null；超過 1.2 秒回 'timeout' */
++    private _withTimeout(pending: Promise<DialogueFetchResult>): Promise<Arrived | null | 'timeout'> {
++        const startTimer = this._deps.startTimer ?? ((fire: () => void, ms: number) => {
++            const handle = setTimeout(fire, ms);
++            return () => clearTimeout(handle);
++        });
++        return new Promise((resolve) => {
++            const cancel = startTimer(() => resolve('timeout'), STREET_TALK_TIMEOUT_MS);
++            pending.then(
++                (r) => { cancel(); resolve(r.kind === 'line' ? r : null); },
++                () => { cancel(); resolve(null); },
++            );
++        });
++    }
++
++    private _bundled(generalId: string, action: StreetActionId, taste: StreetGiftTaste): Pick<StreetTalkResult, 'line' | 'lineKey' | 'source'> {
++        const group = action === 'gift' ? `gift_${taste}` : action.toLowerCase();
++        const prefix = `life.street_talk.line.${group}.`;
++        const keys = Object.keys(STREET_TALK_LINES_ZH).filter((k) => k.startsWith(prefix));
++        const turnKey = `${generalId}|${group}`;
++        const turn = this._bundledTurn.get(turnKey) ?? 0;
++        this._bundledTurn.set(turnKey, turn + 1);
++        const lineKey = keys[turn % keys.length];
++        const translated = this._deps.translate?.(lineKey);
++        const line = translated && translated !== lineKey ? translated : STREET_TALK_LINES_ZH[lineKey];
++        return { line, lineKey, source: 'bundled' };
++    }
++}
+diff --git a/assets/scripts/core/dialogue/StreetTalkService.ts.meta b/assets/scripts/core/dialogue/StreetTalkService.ts.meta
+new file mode 100644
+index 0000000000..2eac2b5303
+--- /dev/null
++++ b/assets/scripts/core/dialogue/StreetTalkService.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "58097b3e-ba6f-4502-b70d-bb5f29e9f174",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/services/NpcDialogueService.ts b/assets/scripts/core/services/NpcDialogueService.ts
+index b338d1fe3f..f06b2f5fa3 100644
+--- a/assets/scripts/core/services/NpcDialogueService.ts
++++ b/assets/scripts/core/services/NpcDialogueService.ts
+@@ -127,6 +127,10 @@ export interface NpcDialogueResponse {
+     rejectedKeywordKeys: string[];
+     fallbackUsed: boolean;
+     generationMode: string;
++    /** 暫定（中台未實作）：這組參數全世界第一次產生且通過檢查 */
++    firstEver?: boolean;
++    /** 暫定（中台未實作）：中台快取命中（不是現場產生） */
++    cacheHit?: boolean;
+     provider?: string | null;
+     model?: string | null;
+     providerTrace?: string[];
+diff --git a/i18n-requests/street-talk-api-1227b.json b/i18n-requests/street-talk-api-1227b.json
+new file mode 100644
+index 0000000000..6cd2e72096
+--- /dev/null
++++ b/i18n-requests/street-talk-api-1227b.json
+@@ -0,0 +1,117 @@
++{
++  "task": "street-talk-api-1227b",
++  "requests": [
++    {
++      "key": "life.street_talk.line.talk.1",
++      "zhTW": "對方停下腳步聽你說。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.talk.2",
++      "zhTW": "對方笑著應了幾句。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.greet.1",
++      "zhTW": "對方向你點了點頭。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.greet.2",
++      "zhTW": "對方也向你問好。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.smile.1",
++      "zhTW": "對方回了你一個微笑。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.handshake.1",
++      "zhTW": "對方握住了你的手。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.ask.1",
++      "zhTW": "對方想了想，細細說來。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.highfive.1",
++      "zhTW": "啪的一聲，掌心相擊。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.hug.1",
++      "zhTW": "對方輕輕抱了抱你。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.special.1",
++      "zhTW": "你們相視而笑。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.pathead.1",
++      "zhTW": "孩子仰起頭，笑彎了眼。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.apologize.1",
++      "zhTW": "對方聽完，臉色稍緩。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.coldglare.1",
++      "zhTW": "對方別過頭去。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.gift_like.1",
++      "zhTW": "對方接過禮物，滿臉歡喜。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.gift_normal.1",
++      "zhTW": "對方收下了禮物。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    },
++    {
++      "key": "life.street_talk.line.gift_dislike.1",
++      "zhTW": "對方勉強收下了禮物。",
++      "screen": "life",
++      "maxWidth": 16,
++      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
++    }
++  ]
++}
+diff --git a/tests/StreetTalkApi.test.ts b/tests/StreetTalkApi.test.ts
+new file mode 100644
+index 0000000000..de7200b08e
+--- /dev/null
++++ b/tests/StreetTalkApi.test.ts
+@@ -0,0 +1,170 @@
++/** 大街台詞接口：動作清單、未成年、逾時用隨包、晚到存起來、firstEver、送出的鍵不含名字 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { normalizeDialogueRules, type DialogueStateSource } from '../assets/scripts/core/dialogue/DialogueContextBuilder';
++import { StreetTalkService, streetActionsOf, type StreetRelationFacts, type StreetTalkDeps } from '../assets/scripts/core/dialogue/StreetTalkService';
++import { STREET_TALK_LINES_ZH } from '../assets/scripts/core/dialogue/StreetTalkBundledLines';
++import { createStreetRelationSource } from '../assets/scripts/core/dialogue/StreetTalkGameAdapter';
++import type { NpcDialogueRequest, NpcDialogueResponse } from '../assets/scripts/core/services/NpcDialogueService';
++import { dialogueCacheKeyOf } from '../assets/scripts/shared/dialogue/DialogueKey';
++import rulesRaw from '../assets/resources/data/dialogue-mood-rules.json';
++
++function same(expected: unknown, actual: unknown): void {
++    assert.isTrue(Object.is(expected, actual), `expected ${String(expected)}, got ${String(actual)}`);
++}
++
++const facts = (over: Partial<StreetRelationFacts> = {}): StreetRelationFacts => ({ friendship: 0, kinship: null, adult: true, ...over });
++
++const SOURCE: DialogueStateSource = {
++    personalityOf: () => 'Brave',
++    voiceOf: () => ({ gender: 'M', age: 30 }),
++    mindMoodOf: () => 'NORMAL',
++    friendshipOf: () => 45,
++    worldHolders: () => [{ id: 'player', territories: 3 }, { id: 'wei', territories: 4 }],
++    playerHolderId: () => 'player',
++    recentActionOf: () => null,
++};
++
++function setup(over: Partial<StreetTalkDeps> = {}) {
++    const sent: NpcDialogueRequest[] = [];
++    const replies: Array<(r: Partial<NpcDialogueResponse>) => void> = [];
++    let fire: () => void = () => undefined;
++    const late: string[] = [];
++    const lateFirst: boolean[] = [];
++    const service = new StreetTalkService({
++        port: {
++            requestDialogue: (request) => {
++                sent.push(request);
++                return new Promise((resolve) => replies.push((r) => resolve({ generalId: request.generalId, text: '今日天色不錯。', evidenceRefs: [], usedKeywords: [], rejectedKeywordKeys: [], fallbackUsed: false, generationMode: 'llm', ...r })));
++            },
++        },
++        source: SOURCE,
++        rules: () => normalizeDialogueRules(rulesRaw),
++        relationOf: () => facts({ friendship: 45 }),
++        remoteEnabled: () => true,
++        startTimer: (f) => { fire = f; return () => undefined; },
++        onLateLine: (_id, _action, line, firstEver) => { late.push(line); lateFirst.push(firstEver); },
++        ...over,
++    });
++    return { service, sent, replies, late, lateFirst, timeout: () => fire() };
++}
++
++export function createStreetTalkApiSuite(): TestSuite {
++    const suite = new TestSuite('StreetTalkApi (大街台詞接口 1227b)');
++
++    suite.test('動作依關係出現', () => {
++        const of = (o: Partial<StreetRelationFacts>) => streetActionsOf(facts(o)).join(',');
++        same(of({ friendship: 0 }), 'talk,gift,greet,smile');
++        same(of({ friendship: 20 }), 'talk,gift,greet,ask,handshake,smile');
++        same(of({ friendship: 40 }), 'talk,gift,greet,hug,highfive,ask,handshake,smile');
++        same(of({ friendship: -20, kinship: 'spouse' }), 'apologize,coldGlare,gift');
++        same(of({ kinship: 'child', adult: false }), 'talk,gift,greet,patHead,hug,ask,handshake,smile');
++    });
++
++    suite.test('未滿 18 不出情愛類', () => {
++        assert.isTrue(streetActionsOf(facts({ kinship: 'spouse' })).includes('special'));
++        assert.isFalse(streetActionsOf(facts({ kinship: 'spouse', adult: false })).includes('special'));
++        const relationOf = createStreetRelationSource({
++            familyHost: { service: { members: () => [{ personId: 'kid', kind: 'biological' }, { personId: 'wife', kind: 'spouse' }] } },
++            isAdultGeneral: (id) => id === 'wife',
++        }, () => 0);
++        same(relationOf('kid').kinship, 'child');
++        assert.isFalse(relationOf('kid').adult);
++        same(relationOf('wife').kinship, 'spouse');
++        same(relationOf('other').kinship, null);
++    });
++
++    suite.test('中台預設關：只用隨包、不送請求、firstEver false', async () => {
++        const t = setup({ remoteEnabled: undefined });
++        const r = await t.service.talk('zhang-fei', 'greet');
++        same(r.source, 'bundled');
++        assert.isFalse(r.firstEver);
++        same(r.bondChange.delta, 0);
++        assert.isFalse(r.bondChange.persisted);
++        same(r.line, STREET_TALK_LINES_ZH[r.lineKey as string]);
++        same(t.sent.length, 0);
++    });
++
++    suite.test('做不到的動作 reject', async () => {
++        const t = setup();
++        let failed = false;
++        await t.service.talk('zhang-fei', 'patHead').catch(() => { failed = true; });
++        assert.isTrue(failed);
++    });
++
++    suite.test('逾時用隨包，晚到的存起來下次用', async () => {
++        const t = setup();
++        const first = t.service.talk('zhang-fei', 'talk');
++        t.timeout();
++        const r = await first;
++        same(r.source, 'bundled');
++        assert.isFalse(r.firstEver);
++        t.replies[0]({ firstEver: true });
++        await new Promise((resolve) => setTimeout(resolve, 0));
++        same(t.late.join(), '今日天色不錯。');
++        same(t.lateFirst.join(), 'true');
++        const next = await t.service.talk('zhang-fei', 'talk');
++        same(next.source, 'cache');
++        same(next.line, '今日天色不錯。');
++        assert.isFalse(next.firstEver);
++        same(t.sent.length, 1);
++    });
++
++    suite.test('時限內回來：generated 帶 firstEver；中台快取不算', async () => {
++        const t = setup();
++        const a = t.service.talk('zhang-fei', 'talk');
++        t.replies[0]({ firstEver: true });
++        const ra = await a;
++        same(ra.source, 'generated');
++        assert.isTrue(ra.firstEver);
++        const b = t.service.talk('zhang-fei', 'greet');
++        t.replies[1]({ firstEver: true, cacheHit: true });
++        const rb = await b;
++        same(rb.source, 'remoteCache');
++        assert.isFalse(rb.firstEver);
++    });
++
++    suite.test('未成年不向中台要句子；超過 30 字的句子不用', async () => {
++        const minor = setup({ relationOf: () => facts({ adult: false }) });
++        same((await minor.service.talk('zhang-fei', 'talk')).source, 'bundled');
++        same(minor.sent.length, 0);
++        const t = setup();
++        const a = t.service.talk('zhang-fei', 'talk');
++        t.replies[0]({ text: '長'.repeat(31) });
++        same((await a).source, 'bundled');
++    });
++
++    suite.test('家臣之子不算自己的孩子', () => {
++        const relationOf = createStreetRelationSource({
++            familyHost: { service: { members: () => [{ personId: 'r', kind: 'retainerChild' }, { personId: 'a', kind: 'adopted' }] } },
++            isAdultGeneral: () => false,
++        }, () => 0);
++        same(relationOf('r').kinship, null);
++        same(relationOf('a').kinship, 'child');
++    });
++
++    suite.test('降級句改用隨包', async () => {
++        const t = setup();
++        const a = t.service.talk('zhang-fei', 'talk');
++        t.replies[0]({ fallbackUsed: true });
++        same((await a).source, 'bundled');
++    });
++
++    suite.test('送出的鍵只有分類代碼，不含名字與存檔', () => {
++        const t = setup();
++        void t.service.talk('zhang-fei', 'gift', { giftTaste: 'like', place: '王小明的家', recentTags: ['won_together'] });
++        const req = t.sent[0];
++        assert.isTrue(req.saveId === undefined && req.memoryContext === undefined);
++        const key = dialogueCacheKeyOf(req);
++        assert.isTrue(key.includes('"giftTaste":"like"') && key.includes('"scope":"global"'));
++        assert.isFalse(key.includes('targetName') || key.includes('王小明'));
++    });
++
++    suite.test('隨包底稿與翻譯申請一致', () => {
++        const doc = JSON.parse(readFileSync(join(__dirname, '..', 'i18n-requests/street-talk-api-1227b.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
++        same(JSON.stringify(Object.fromEntries(doc.requests.map((r) => [r.key, r.zhTW]))), JSON.stringify(STREET_TALK_LINES_ZH));
++    });
++
++    return suite;
++}
