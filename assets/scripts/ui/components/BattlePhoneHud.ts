@@ -73,6 +73,13 @@ const ENEMY_BAR = new Color(178, 48, 78, 255);
 const SP_BAR = new Color(214, 174, 82, 255);
 const BAR_TRACK = new Color(16, 32, 66, 220);
 
+/** 血條格的兵：帶出來的兵派完時寫明白，免得「兵 0」被當成壞掉；本來就沒兵（總量 0）照舊顯示 0 */
+export function phoneTroopsText(troops: { cur: number; max: number } | undefined): string {
+    if (!troops) return '';
+    if (troops.max > 0 && troops.cur <= 0) return battleTr('battle.hud.reserve_spent', '援軍已派完');
+    return battleTr('battle.deploy.cost.troops', '兵 {0}', troops.cur);
+}
+
 @ccclass('BattlePhoneHud')
 export class BattlePhoneHud extends Component {
     private _host: BattlePhoneHudHost | null = null;
@@ -322,7 +329,7 @@ export class BattlePhoneHud extends Component {
         this._text(bars, 'Vs', frame, { x: 8 + half, y: 5, w: vsW, h: 17 }, r, 11, GOLD).string = 'VS';
         const troopW = res?.troops ? Math.min(72, r.w * 0.2) : 1;
         const foodW = Math.min(66, r.w * 0.18);
-        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
+        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
         this._text(bars, 'Food', frame, { x: 12 + troopW, y: 26, w: foodW, h: 18 }, r, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
         const intentX = 16 + troopW + foodW;
         this._text(bars, 'Intent', frame, { x: intentX, y: 26, w: r.w - 8 - intentX, h: 18 }, r, 12, ORANGE, 'right').string = intent;
@@ -345,7 +352,7 @@ export class BattlePhoneHud extends Component {
         const rowW = ob.w - 70;
         const troopW = Math.round(rowW * 0.55);
         const troopRow: PhoneRect = { x: 62, y: 32, w: troopW, h: 22 };
-        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
+        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
         this._text(bars, 'Food', frame, { x: 62 + troopW, y: 32, w: rowW - troopW, h: 22 }, ob, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
 
         const fb = { x: 0, y: 0, w: top.foe.w, h: top.foe.h };
