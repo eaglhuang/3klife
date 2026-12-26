@@ -1,0 +1,117 @@
+From 9157d926cc74e27abc3429bb704f86422963ca2c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:31:42 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E7=A2=BA=E8=AA=8D=E7=AA=97?=
+ =?UTF-8?q?=E9=96=8B=E8=91=97=E6=99=82=EF=BC=8C=E7=9B=AE=E6=A8=99=E7=89=8C?=
+ =?UTF-8?q?=E8=88=87=E5=BD=88=E7=AA=97=E4=B8=8D=E5=86=8D=E6=B5=AE=E5=88=B0?=
+ =?UTF-8?q?=E6=9A=97=E5=B9=95=E4=B8=8A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyPopupLayer.ts   | 12 ++++++++--
+ .../ui/scenes/lobby/LobbySeasonPanels.ts      |  4 ++--
+ tests/LobbyPopupLayer.test.ts                 | 23 +++++++++++++++++++
+ 3 files changed, 35 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/ui/scenes/LobbyPopupLayer.ts b/assets/scripts/ui/scenes/LobbyPopupLayer.ts
+index 4b8b63f06..79f8f111d 100644
+--- a/assets/scripts/ui/scenes/LobbyPopupLayer.ts
++++ b/assets/scripts/ui/scenes/LobbyPopupLayer.ts
+@@ -2,6 +2,8 @@
+ // 大廳殿內（LobbyHallHost）、城池、選將等底層宿主若在彈窗之後才掛載或被取回，會蓋住季報、日報、紅顏來信等彈窗。
+ // 這裡不再只看殿內，而是看「任何啟用中的非彈窗宿主」是否壓在彈窗之上；有的話，LobbyScene 把彈窗整批抬到最上層。
+ 
++import { confirmModalNodeName } from '../components/ConfirmModalLogic';
++
+ /** 必須壓在大廳底層宿主之上的彈窗宿主，由下到上的相對層序（後面的在上面）。 */
+ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
+     'Year1GoalsHost',
+@@ -24,6 +26,11 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
+     'EpiphanyCardPage',
+ ];
+ 
++/** 確認窗節點名帶 key（動態），用前綴認：它跟彈窗整批走、保持原相對順序，不可被當成底層而讓彈窗浮到暗幕上 */
++export function isConfirmModalName(name: string): boolean {
++    return name.startsWith(confirmModalNodeName(''));
++}
++
+ /** 不算底層、也不被抬動的節點（提示條永遠在彈窗之上，不能因為彈窗抬起而被蓋住）。 */
+ export const LOBBY_LAYER_NEUTRAL_NODES: readonly string[] = ['ToastContainer'];
+ 
+@@ -40,10 +47,11 @@ export interface LobbyLayerChild {
+ export function planPopupsAboveHall(children: readonly LobbyLayerChild[], popupNames: readonly string[] = LOBBY_POPUP_HOST_ORDER): string[] {
+     const popups = new Set(popupNames);
+     const neutral = new Set(LOBBY_LAYER_NEUTRAL_NODES);
+-    const activePopupIndexes = children.map((c, i) => (c.active && popups.has(c.name) ? i : -1)).filter((i) => i >= 0);
++    const isPopup = (name: string): boolean => popups.has(name) || isConfirmModalName(name);
++    const activePopupIndexes = children.map((c, i) => (c.active && isPopup(c.name) ? i : -1)).filter((i) => i >= 0);
+     if (activePopupIndexes.length === 0) return [];
+     const lowestPopup = activePopupIndexes[0];
+-    const covered = children.some((c, i) => i > lowestPopup && c.active && !popups.has(c.name) && !neutral.has(c.name));
++    const covered = children.some((c, i) => i > lowestPopup && c.active && !isPopup(c.name) && !neutral.has(c.name));
+     if (!covered) return [];
+     return activePopupIndexes.map((i) => children[i].name);
+ }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index abbfd9da4..61e225181 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -38,7 +38,7 @@ import type { ScreenButtonBinding } from './LobbyConstants';
+ import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+ import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
+ import { dressYear1Card } from '../../core/LobbyMaterialSkin';
+-import { LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
++import { isConfirmModalName, LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
+ 
+ /** 彈窗宿主（首年目標牌是常駐牌子不算；諸侯來訪宿主常駐啟用，也不能拿來判斷） */
+ const TODAY_THREE_POPUPS: readonly string[] = LOBBY_POPUP_HOST_ORDER.filter((name) => name !== 'Year1GoalsHost' && name !== 'LordInteractionHost');
+@@ -141,7 +141,7 @@ export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
+ 
+ /** 有面板或彈窗開著：小卡不可再拉到它們上面 */
+ function isTodayThreeCovered(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
+-    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && TODAY_THREE_POPUPS.includes(c.name));
++    return isLobbyPanelOpen(children) || children.some((c) => c.activeInHierarchy && (TODAY_THREE_POPUPS.includes(c.name) || isConfirmModalName(c.name)));
+ }
+ 
+ /**
+diff --git a/tests/LobbyPopupLayer.test.ts b/tests/LobbyPopupLayer.test.ts
+index 632f0ee04..03a31e9ce 100644
+--- a/tests/LobbyPopupLayer.test.ts
++++ b/tests/LobbyPopupLayer.test.ts
+@@ -75,6 +75,29 @@ export function createLobbyPopupLayerSuite(): TestSuite {
+         same(planPopupsAboveHall([on('PrisonerPopupHost'), on('EpiphanyCardPage'), on('LobbyHallHost')]), ['PrisonerPopupHost', 'EpiphanyCardPage']);
+     });
+ 
++    suite.test('確認窗開著：目標牌與俘虜窗不可浮到暗幕上', () => {
++        same(planPopupsAboveHall([on('LobbyHallHost'), on('Year1GoalsHost'), on('PrisonerPopupHost'), on('ConfirmModal:academy.frozen')]), []);
++        assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('ConfirmModal:x')], 'PrisonerPopupHost'));
++    });
++
++    suite.test('底層蓋上確認窗與彈窗 → 整批抬起，相對順序不變', () => {
++        same(planPopupsAboveHall([on('Year1GoalsHost'), on('ConfirmModal:academy.frozen'), on('LobbyHallHost')]), ['Year1GoalsHost', 'ConfirmModal:academy.frozen']);
++    });
++
++    suite.test('今日三件事小卡不拉到確認窗上', () => {
++        const { keepTodayThreeOnTop } = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
++        const raised = (names: string[]): number => {
++            let n = 0;
++            keepTodayThreeOnTop({
++                todayThreeCard: { isValid: true, node: { active: true } },
++                node: { children: names.map((name) => ({ name, activeInHierarchy: true })) },
++                bringNodeToFront: () => { n++; },
++            });
++            return n;
++        };
++        assert.equals('0,1', `${raised(['LobbyHallHost', 'ConfirmModal:x'])},${raised(['LobbyHallHost'])}`);
++    });
++
+     suite.test('isPopupCovered：被殿內壓住或沒開 → true（按鈕不能處理點擊）；在最上層或只有提示條在上 → false', () => {
+         assert.isTrue(isPopupCovered([on('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'));
+         assert.isTrue(isPopupCovered([off('PrisonerPopupHost'), on('LobbyHallHost')], 'PrisonerPopupHost'), '沒開不能處理');
+-- 
+2.43.0
+
