@@ -65,6 +65,8 @@ import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
+import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
+import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
@@ -116,6 +118,7 @@ const CLOSE_W = 96;
 const TITLE_PT = 17;
 const SHOW_BTN_W = 120;
 const AUTO_BTN_W = 150;
+const REPORT_BTN_W = 96;
 const CLOSE_H = 38;
 
 const PROVINCES: readonly { id: string; name: string }[] = (provincesJson as { provinces: { id: string; name: string }[] }).provinces;
@@ -193,8 +196,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _closeBtn: Node | null = null;
     private _showBtn: Node | null = null;
     private _autoBtn: Node | null = null;
+    /** 戰報入口鈕：只在 WORLD_REPORT_ENABLED 開時建立（關著時不建、版面不變） */
+    private _reportBtn: Node | null = null;
+    private _reportView: WorldReportView | null = null;
     /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
     public onSeasonShowRequest: (() => void) | null = null;
+    /** 戰報入口鈕被按下時呼叫（接戰報畫面用；尚未接線前為 null） */
+    public onWorldReportRequest: (() => void) | null = null;
     /** 季末演出播到城池易主時的預設處理（由 WorldMapEntry 接逐城歸屬；PROG-2-12263） */
     public onCityCaptured: ((capture: CityCapture) => void) | null = null;
 
@@ -375,6 +383,18 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             setSeasonAutoShowOn(!isSeasonAutoShowOn());
             refreshAuto();
         });
+
+        // 「戰報」入口鈕：開關關著時不建立，頂列版面與現在完全相同
+        if (WORLD_REPORT_ENABLED) {
+            this._reportBtn = child(root, 'worldReportBtn', REPORT_BTN_W, CLOSE_H);
+            this._reportBtn.addComponent(Graphics);
+            const reportLabel = this._labelChild(this._reportBtn, 'label', 18, 0, 0);
+            reportLabel.string = tr('world.map.report.btn', '戰報');
+            reportLabel.color = new Color(255, 240, 210, 255);
+            this._reportBtn.on(Node.EventType.TOUCH_END, () => {
+                if (this.onWorldReportRequest) this.onWorldReportRequest();
+            });
+        }
 
         root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
         root.on(Node.EventType.TOUCH_MOVE, this._onTouchMove, this);
@@ -830,7 +850,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             safeTop: inset.top,
             safeRight: inset.right,
             safeBottom: inset.bottom,
-            widths: [m.drawH, SHOW_BTN_W * m.k, AUTO_BTN_W * m.k],
+            widths: this._reportBtn ? [m.drawH, SHOW_BTN_W * m.k, AUTO_BTN_W * m.k, REPORT_BTN_W * m.k] : [m.drawH, SHOW_BTN_W * m.k, AUTO_BTN_W * m.k],
             drawH: m.drawH,
         });
         const put = (n: Node | null, r: BtnRect, baseW: number, baseFont: number): void => {
@@ -858,6 +878,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._closeBtn, lay.close, CLOSE_W, 18);
         put(this._showBtn, lay.show, SHOW_BTN_W, 18);
         put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
+        if (this._reportBtn) {
+            if (lay.report) put(this._reportBtn, lay.report, REPORT_BTN_W, 18);
+            this._reportBtn.active = !!lay.report && !this._showing;
+        }
         // 直式寬度放不下三顆加標題：收起「自動演」開關
         if (this._autoBtn) this._autoBtn.active = W >= H && !this._showing;
         // 天下征戰開局表開著時藏起範例的「季末演出」鈕（它會改地圖城色）
@@ -883,7 +907,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._pBack, c.back);
         put(this._pShow, c.show);
         put(this._pHome, c.home);
-        for (const n of [this._closeBtn, this._showBtn, this._autoBtn]) if (n) n.active = false;
+        for (const n of [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn]) if (n) n.active = false;
         if (this._pBack) this._pBack.active = true;
         if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
@@ -1227,7 +1251,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const recentEv = this._recentEv.get(city.id) ?? [];
         // 流亡標記的原城：只寫原城，不寫投靠誰
         const noteLines = this._isExileOrigin(city.id) ? [tr('world.map.exile.origin', '原城：{0}').replace('{0}', cityName(city))] : [];
-        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...frontierLines, ...hist, ...recentEv];
+        // 城主轉移：開關開且該城有紀錄、名字都查得到時才顯示「舊主 → 新主」
+        const transferLines = transferCardLine(WORLD_REPORT_ENABLED, this._reportView, city.id, tr('world.report.transfer.line', '{0} → {1}'));
+        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -1341,6 +1367,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 這座城是否為某位流亡君主的原城（有流亡標記）。 */
     private _isExileOrigin(cityId: string): boolean {
         return exileNotesOf(this._exiled, this._geo?.cities ?? []).some((n) => n.originCityId === cityId);
+    }
+
+    /** 戰報資料（城主轉移）；開關關著時不影響畫面。 */
+    public setWorldReportView(view: WorldReportView | null): void {
+        this._reportView = view;
+        if (this._selected && this._card?.active) this._showCard(this._selected);
     }
 
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {

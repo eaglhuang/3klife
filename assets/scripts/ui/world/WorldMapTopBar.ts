@@ -19,7 +19,7 @@ export interface TopBarInput {
     safeRight: number;
     safeBottom: number;
     /** 三顆鈕畫面上的寬（設計單位），由右至左：關閉、季末演出、自動演 */
-    widths: readonly [number, number, number];
+    widths: readonly [number, number, number, number?];
     /** 畫面上的鈕高（設計單位） */
     drawH: number;
 }
@@ -37,6 +37,8 @@ export interface TopBarLayout {
     close: BtnRect;
     show: BtnRect;
     auto: BtnRect;
+    /** 戰報入口鈕（只有傳入第 4 個寬度時才有；預設關時為 null，版面不變） */
+    report: BtnRect | null;
     /** 上方標題列高度（含安全區） */
     barH: number;
 }
@@ -65,7 +67,8 @@ export function layoutTopBar(i: TopBarInput): TopBarLayout {
     const close = place(i.widths[0]);
     const show = place(i.widths[1]);
     const auto = place(i.widths[2]);
-    return { close, show, auto, barH: top + hitH + gap };
+    const report = i.widths.length > 3 && i.widths[3] !== undefined ? place(i.widths[3]) : null;
+    return { close, show, auto, report, barH: top + hitH + gap };
 }
 
 /**
