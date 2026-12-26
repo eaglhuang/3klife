@@ -87,7 +87,7 @@ export function courseCard(out: UxItem[], fx: MobileFxAnchor[], input: CourseCar
     const ink = off ? SKIN.offText : SKIN.ink;
     const color = off ? SKIN.offFill : SKIN.stat[stat];
     // 矮卡只縮圖示，字級不動
-    const icon = Math.min(46, Math.max(34, r.h - 128));
+    const icon = Math.min(46, Math.max(30, r.h - 128));
     const iconR = rectOf(mid - icon / 2, r.y + 6, icon, icon);
     out.push({ k: 'dot', color, ...iconR });
     out.push(...glyph(stat, rectOf(iconR.x + icon * 0.22, iconR.y + icon * 0.22, icon * 0.56, icon * 0.56), SKIN.white, 0.11));
@@ -101,7 +101,7 @@ export function courseCard(out: UxItem[], fx: MobileFxAnchor[], input: CourseCar
     fit(out, `+${gain}`, 24, inner(y, 30), color === SKIN.offFill ? SKIN.offText : color, SKIN.white);
     y += 30;
     fit(out, `${input.value}→${input.value + gain}`, SMALL, inner(y, 18), ink);
-    y += 19;
+    y += 17;
     const fail = course?.failPct ?? 0;
     if (fail > 0 && !block) {
         const label = `${T('fail_rate', '失敗率')}${fail}%`;
