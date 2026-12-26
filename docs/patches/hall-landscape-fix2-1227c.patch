@@ -1,0 +1,274 @@
+From 17e76344ea4a76ac60302df896c67b03b8c2893d Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:15:19 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E6=A9=AB=E6=8B=BF=E5=82=B3?=
+ =?UTF-8?q?=E4=BB=A4=E9=81=BF=E9=96=8B=E4=BB=8A=E6=97=A5=E4=B8=89=E4=BA=8B?=
+ =?UTF-8?q?=E3=80=81=E2=98=B0=20=E8=88=87=E5=87=BA=E5=8E=BB=E9=80=9B?=
+ =?UTF-8?q?=E9=80=9B=E9=8C=AF=E9=96=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../core/systems/HallLandscapeChrome.ts       | 14 +++++++
+ assets/scripts/ui/core/LobbyGuideSpeech.ts    | 42 +++++++++++++++++--
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  |  4 +-
+ assets/scripts/ui/scenes/LobbyScene.ts        |  5 ++-
+ .../ui/scenes/lobby/LobbyMoreButton.ts        |  9 +++-
+ tests/HallLandscapeInFrame1227c.test.ts       | 32 +++++++++++++-
+ 6 files changed, 94 insertions(+), 12 deletions(-)
+
+diff --git a/assets/scripts/core/systems/HallLandscapeChrome.ts b/assets/scripts/core/systems/HallLandscapeChrome.ts
+index 160e81249..7c9ae1f85 100644
+--- a/assets/scripts/core/systems/HallLandscapeChrome.ts
++++ b/assets/scripts/core/systems/HallLandscapeChrome.ts
+@@ -116,6 +116,20 @@ export function resolveHallStreetBottom(cfg: Readonly<HallLandscapeChromeConfig>
+     return bottom > defaultBottom ? bottom : 0;
+ }
+ 
++/** 橫拿 ☰ 鈕邊長（設計單位）：手機上至少 44 css px；寬高下限是原本的 110×90 */
++export function hallMoreButtonSize(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): { width: number; height: number } {
++    const t = cfg.text;
++    const tap = t && scale > 0 && scale < t.maxScale ? Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale) : 0;
++    return { width: Math.max(110, tap), height: Math.max(90, tap) };
++}
++
++/** 「出去逛逛」（與排在它左邊的季報信箱）右側要讓出的寬：手機橫拿讓開 ☰（右緣 24）並留 streetGapCss */
++export function hallStreetRightInset(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, sideInset: number): number {
++    const t = cfg.text;
++    if (!t || !(scale > 0) || scale >= t.maxScale) return sideInset;
++    return Math.max(sideInset, 24 + hallMoreButtonSize(cfg, scale).width + Math.ceil((t.streetGapCss ?? 8) / scale));
++}
++
+ /** 目前橫屏的榮譽牆與逛逛鈕間距（設計單位）；binder 寫、LobbyEntryButtons 讀 */
+ let honorGapNow = 12;
+ export function setHallHonorGap(gap: number): void {
+diff --git a/assets/scripts/ui/core/LobbyGuideSpeech.ts b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+index 4d5863c26..2550bb1be 100644
+--- a/assets/scripts/ui/core/LobbyGuideSpeech.ts
++++ b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+@@ -1,22 +1,38 @@
+ // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
+ /** LobbyGuideSpeech — 大廳裡的一句傳令：擺在首年目標牌正下方，跟著大廳一起開關。 */
+ import { LANDSCAPE_CARD_LEFT } from './Year1CardFit';
+-import { Node, UITransform, Vec3 } from 'cc';
++import { Node, Tween, tween, UITransform, Vec3 } from 'cc';
+ import { mountUiSpeech, splitSpeaker, type UiSpeechFace, type UiSpeechHandle } from '../kit/UiSpeech';
+ import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
+ 
+ /** 直式左邊留給「許願／勢力圖」兩顆圓徽 */
+ const PORTRAIT_LEFT = 64;
++/** 橫式底欄佔的高度（css px） */
++const LANDSCAPE_DOCK = 60;
+ /** 橫式夾在左右任務牆之間 */
+ const LANDSCAPE_WIDTH = 256;
+ /** 沒有目標牌時，從安全區往下留多少 */
+ const NO_CARD_TOP = 150;
+ 
+ let shown: UiSpeechHandle | null = null;
++const waiting = {};
+ 
+-/** message 可帶「說話的人：」，畫面只顯示後面那句（角色圖還沒定，先不露名字）；card＝首年目標牌，沒開就給 null */
+-export function showLobbyGuideSpeech(hall: Node, card: Node | null, message: string, seconds: number, face: UiSpeechFace | null = null): UiSpeechHandle {
++/** 傳令上緣（大廳中心座標）：放在幾張牌「最低的下緣」再留 gap；放下去會壓到 floor（底欄）回 null */
++export function guideSpeechTop(bottoms: ReadonlyArray<number | null>, fallback: number, height: number, gap: number, floor: number): number | null {
++    const found = bottoms.filter((b): b is number => b !== null);
++    const top = (found.length ? Math.min(...found) : fallback) - gap;
++    return top - height >= floor ? top : null;
++}
++
++/** 大廳場景銷毀時呼叫：大廳畫面跨場景保留，等待中的重試要跟著停 */
++export function cancelLobbyGuideSpeech(): void {
++    Tween.stopAllByTarget(waiting);
++}
++
++/** message 可帶「說話的人：」，畫面只顯示後面那句（角色圖還沒定，先不露名字）；cards＝首年目標牌、今日三事（沒開給 null）。橫拿放不下（三事展開中）就等它收起再出現 */
++export function showLobbyGuideSpeech(hall: Node, cards: ReadonlyArray<Node | null>, message: string, seconds: number, face: UiSpeechFace | null = null): UiSpeechHandle {
+     shown?.destroy();
++    Tween.stopAllByTarget(waiting);
+     const { line } = splitSpeaker(message);
+     const mine = mountUiSpeech(hall, { text: { literal: line }, seconds }, face, () => { if (shown === mine) shown = null; });
+     shown = mine;
+@@ -25,7 +41,25 @@ export function showLobbyGuideSpeech(hall: Node, card: Node | null, message: str
+     const landscape = size.width > size.height;
+     const width = landscape ? Math.min(uiPx(LANDSCAPE_WIDTH), size.width * 0.5) : size.width - uiPx(PORTRAIT_LEFT) - gap;
+     // 橫拿靠左上（名牌、目標牌下面，讓開祭／圖鈕），不壓畫面中間
+-    mine.place(landscape ? -size.width / 2 + LANDSCAPE_CARD_LEFT : -size.width / 2 + uiPx(PORTRAIT_LEFT), (bottomOf(hall, card) ?? size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP)) - gap, width);
++    const x = landscape ? -size.width / 2 + LANDSCAPE_CARD_LEFT : -size.width / 2 + uiPx(PORTRAIT_LEFT);
++    const fallback = size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP);
++    // 直拿維持原樣：只看目標牌
++    const bottoms = (landscape ? cards : cards.slice(0, 1)).map((card) => bottomOf(hall, card));
++    const height = mine.place(x, fallback, width);
++    const top = guideSpeechTop(bottoms, fallback, height, gap, landscape ? -size.height / 2 + uiPx(LANDSCAPE_DOCK) : -Infinity);
++    if (top === null) {
++        mine.destroy();
++        shown = null;
++        const retry = (): void => {
++            if (!hall.isValid) return;
++            // 大廳藏著（開了整頁、進戰鬥）就繼續等，不在看不到的地方播掉
++            if (!hall.activeInHierarchy) { tween(waiting).delay(0.5).call(retry).start(); return; }
++            showLobbyGuideSpeech(hall, cards, message, seconds, face);
++        };
++        tween(waiting).delay(0.5).call(retry).start();
++        return mine;
++    }
++    mine.place(x, top, width);
+     return mine;
+ }
+ 
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 80b8583b2..0c2785600 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -19,7 +19,7 @@ import { loadGeneralAvatar } from './GeneralAvatarLoader';
+ import type { HallMapEvent, HallMapLayout, HallMapTurnStep } from '../../core/systems/HallMapFocusPlanner';
+ import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+ import { HallBubbleState } from '../../core/systems/HallBubbleState';
+-import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
++import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
+ import { STREET_ENTRY_LAYOUT } from './LobbyEntryLayout';
+ import { cssPerDesignUnit } from './ShortLandscapeText';
+ import { HallLandscapeFit, HallPortraitFit, HallThemeConfig, resolveHallTheme } from '../../core/systems/HallTheme';
+@@ -286,7 +286,7 @@ export class LobbyHallScreenBinder {
+         const design = view.getDesignResolutionSize();
+         const scale = cssPerDesignUnit(frame.width, frame.height, design.width, design.height);
+         const chrome = resolveHallLandscapeChrome(cfg, scale);
+-        setHallStreetChrome(chrome.streetScale, chrome.sideInset);
++        setHallStreetChrome(chrome.streetScale, hallStreetRightInset(cfg, scale, chrome.sideInset));
+         setHallHonorGap(cfg.honorWallGap);
+         // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
+         setHallStreetBottom(resolveHallStreetBottom(cfg, scale, chrome.streetScale, STREET_ENTRY_LAYOUT.bottomFrac * design.height));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c7553aba7..a69c1f239 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -487,7 +487,7 @@ import { ToastMessage } from '../components/ToastMessage';
+ import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLogic';
+ import { MaterialPlate } from '../components/MaterialPlate';
+ import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
+-import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
++import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
+ import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
+ import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
+ import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
+@@ -1598,6 +1598,7 @@ export class LobbyScene extends Component {
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
++        cancelLobbyGuideSpeech();
+         clearTimeout(this._hiddenWatchdog);
+         SceneLoadProgress.block(false);
+         this._outingFlow?.dispose();
+@@ -6958,7 +6959,7 @@ export class LobbyScene extends Component {
+             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
+             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0,
+             setPulse: on => pulse.setPulse(on),
+-            say: () => { showLobbyGuideSpeech(hallRoot, this._year1Panel?.progressLabel?.node.parent ?? null, services().i18n.t('ui.onboarding.sortie_hint'), 6); },
++            say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
+             markDone: async () => {
+                 try {
+                     await services().session.completeSortieHint();
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts b/assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts
+index f28cc45e5..43c489e2b 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts
+@@ -3,6 +3,9 @@
+  * LobbyMoreButton — 大廳 ☰ 鈕與亮點，橫屏與直屏共用；按下去開「更多」整頁（由 onOpen 決定）。
+  * 直屏放在頂列第二排右緣；橫屏放在右下角、換季鈕上方。方向改變時大廳會重載，所以只在建立時看方向。
+  */
++import { hallMoreButtonSize, type HallLandscapeChromeConfig } from '../../../core/systems/HallLandscapeChrome';
++import { currentScreenCssScale } from '../../core/ReadableText';
++import hallTheme from '../../../../resources/data/hall-map/hall-theme.json';
+ import { Color, Node, UITransform, Widget } from 'cc';
+ import { moreButtonAnchor } from './LobbyCoreUxModel';
+ import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
+@@ -14,8 +17,8 @@ const GOLD = hexToColor('E8C879');
+ const GOLD_DIM = hexToColor('8A7B58');
+ const BODY = new Color(44, 30, 22, 245);
+ const DOT = hexToColor('FFD54A');
+-const W = 110;
+-const H = 90;
++/** 橫拿尺寸規則與大廳留白同一份資料 */
++const HALL_CHROME = (hallTheme as unknown as { landscape: { chrome: HallLandscapeChromeConfig } }).landscape.chrome;
+ 
+ export class LobbyMoreButton {
+     private _root: Node | null = null;
+@@ -34,6 +37,8 @@ export class LobbyMoreButton {
+         for (const stale of this._parent.children.filter((c) => c.name === MORE_BUTTON_NAME)) { stale.removeFromParent(); stale.destroy(); }
+         const root = newUiNode(MORE_BUTTON_NAME, this._parent);
+         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
++        const size = this._portrait ? { width: 110, height: 90 } : hallMoreButtonSize(HALL_CHROME, currentScreenCssScale());
++        const { width: W, height: H } = size;
+         root.getComponent(UITransform)!.setContentSize(W, H);
+         const anchor = moreButtonAnchor(this._portrait);
+         const w = root.addComponent(Widget);
+diff --git a/tests/HallLandscapeInFrame1227c.test.ts b/tests/HallLandscapeInFrame1227c.test.ts
+index 7ff51c2e7..b778d737d 100644
+--- a/tests/HallLandscapeInFrame1227c.test.ts
++++ b/tests/HallLandscapeInFrame1227c.test.ts
+@@ -8,7 +8,7 @@ import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResoluti
+ import { LANDSCAPE_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
+ import { cssPerDesignUnit } from '../assets/scripts/ui/core/ShortLandscapeText';
+ import { computeSafeInsets } from '../assets/scripts/shared/cutin/cutinSupport';
+-import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
++import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, hallMoreButtonSize, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
+ import { STREET_ENTRY_LAYOUT } from '../assets/scripts/ui/core/LobbyEntryLayout';
+ import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
+ import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
+@@ -22,6 +22,7 @@ import projectJson from '../settings/v2/packages/project.json';
+ 
+ // require：靜態 import 會把整個大廳型別拉進測試型別檢查
+ const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
++import { guideSpeechTop } from '../assets/scripts/ui/core/LobbyGuideSpeech';
+ const VIEWS = [[844, 390], [932, 430]] as const;
+ const SIDE_INSETS = [0, 47] as const;
+ const DESIGN = projectJson.general.designResolution;
+@@ -86,9 +87,11 @@ function layout(vw: number, vh: number, inset: number, web: boolean): { W: numbe
+     const adv = hall('div_16'), advS = spec('div_16');
+     up('推進一季', { x: W - landscapeSideMargin(adv.widget.right, chrome) - advS.width, y: advS.bottom, w: advS.width, h: advS.height });
+ 
+-    const right = landscapeRightRects(W, H, chrome.streetScale, chrome.sideInset, cfg.honorWallGap, lift);
++    const right = landscapeRightRects(W, H, chrome.streetScale, hallStreetRightInset(cfg, scale, chrome.sideInset), cfg.honorWallGap, lift);
+     up('出去逛逛', right.street); up('榮譽牆', right.honor); up('季報信箱', right.mailbox);
+     buttons.push(...sideIcons(H));
++    const more = hallMoreButtonSize(cfg, scale);
++    up('☰', { x: W - 24 - more.width, y: 140, w: more.width, h: more.height });
+ 
+     const card = find((year1Json as any).root, 'Year1GoalsCard');
+     const fit = year1CardFit(null, scale);
+@@ -188,6 +191,31 @@ export function createHallLandscapeInFrame1227cSuite(): TestSuite {
+         assert.contains(binder, "findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble')");
+     });
+ 
++    suite.test('☰ 與「出去逛逛」錯開至少 8 css px，兩顆都 ≥44（844、932 × 安全區 0／47）', () => {
++        for (const [vw, vh] of VIEWS) for (const inset of [0, 47]) {
++            const got = layout(vw, vh, inset, true);
++            const css = vh / got.H;
++            const pick = (n: string): R => got.buttons.find((b) => b.name === n)!;
++            const more = pick('☰'), street = pick('出去逛逛');
++            assert.isTrue((more.x - (street.x + street.w)) * css >= 8 - 0.01, `${vw}x${vh}/${inset} 間距 ${(more.x - street.x - street.w) * css}`);
++            for (const b of [more, street]) assert.isTrue(b.w * css >= 44 - 0.01 && b.h * css >= 44 - 0.01, `${b.name} ${b.w * css}x${b.h * css}`);
++        }
++    });
++
++    suite.test('傳令排在目標牌與今日三事較低者下方 8 css px；壓到底欄就先不出（844、932 × 安全區 0／47）', () => {
++        for (const [vw, vh] of VIEWS) for (const inset of [0, 47]) {
++            const H = DESIGN.height, css = cssPerDesignUnit(runShell(vw, vh, inset).engineW, vh, DESIGN.width, H);
++            const gap = 8 / css, floor = -H / 2 + 60 / css, height = 64 / css;
++            const goal = H / 2 - 130 - year1CardFit(null, css).height;
++            const card = todayThreeCardFit({ canvasWidth: vw * H / vh, canvasHeight: H, cssScale: css, portrait: false });
++            const collapsed = H / 2 - card.top - card.headerHeight;
++            const top = guideSpeechTop([goal, collapsed], 0, height, gap, floor);
++            if (top !== null) assert.isTrue(top <= Math.min(goal, collapsed) - gap + 0.01);
++            assert.isTrue(guideSpeechTop([goal, floor + height], 0, height, gap, floor) === null, '三事展開到底時要等收起');
++            assert.equals(goal - gap, guideSpeechTop([goal, null], 0, height, gap, floor));
++        }
++    });
++
+     suite.test('網頁外框：env 安全區 0／47 時，#GameDiv 左偏與引擎寬度一致', () => {
+         for (const [vw, vh] of VIEWS) for (const inset of SIDE_INSETS) {
+             const s = runShell(vw, vh, inset);
+-- 
+2.43.0
+
