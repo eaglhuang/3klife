@@ -1,0 +1,204 @@
+diff --git a/assets/scripts/core/life/LifeStoryPlanner.ts b/assets/scripts/core/life/LifeStoryPlanner.ts
+index edad4169a..188a1881a 100644
+--- a/assets/scripts/core/life/LifeStoryPlanner.ts
++++ b/assets/scripts/core/life/LifeStoryPlanner.ts
+@@ -10,2 +10,3 @@
+  */
++import { isAdultId } from '../systems/AdultGate';
+ import type {
+@@ -41,2 +42,4 @@ export interface StoryContext {
+     quarrelResting?(a: string, b: string): boolean;
++    /** 預設走 AdultGate；未滿 18 不演酒、醉、感情的事 */
++    isAdult?(id: string): boolean;
+ }
+@@ -651,3 +654,3 @@ function tryChain(
+  */
+-export function planLifeStory(
++function planLifeStoryRaw(
+     weight: LifeHappeningWeight,
+@@ -730,3 +733,3 @@ export function planCarriedStory(
+  */
+-export function planLifeStoryWithCarried(
++function planLifeStoryWithCarriedRaw(
+     weight: LifeHappeningWeight,
+@@ -747 +750,45 @@ export function planLifeStoryWithCarried(
+ }
++
++/** 喝酒、醉酒、吃醋（感情）的事：相關的人只要有一位未滿 18 或年齡不明就不演 */
++function isAdultOnlyBlocked(plan: StoryPlan, ctx: StoryContext, log: LifeHappeningLog, rules: LifeStoryRules): boolean {
++    const rule = rules.rules.find((r) => r.id === plan.ruleId);
++    if (!rule) return false;
++    if (!(rule.kind === 'drink' || rule.kind === 'drunk' || rule.kind === 'jealous' || /^story\.(drunk|jealous)/.test(rule.reason))) return false;
++    const isAdult = ctx.isAdult ?? isAdultId;
++    const cause = plan.input.causeId ? log.get(plan.input.causeId) : null;
++    const people = [plan.input.actorId, plan.input.targetId, cause?.actorId, cause?.targetId];
++    return people.some((id) => !!id && !isAdult(id));
++}
++
++/** 抽到不給演的就把那條規則拿掉再抽 */
++function planAllowed(plan: (rules: LifeStoryRules) => StoryPlan | null, ctx: StoryContext, log: LifeHappeningLog, rules: LifeStoryRules): StoryPlan | null {
++    let left = rules;
++    for (;;) {
++        const out = plan(left);
++        if (!out || !isAdultOnlyBlocked(out, ctx, log, rules)) return out;
++        const next = left.rules.filter((r) => r.id !== out.ruleId);
++        if (next.length === left.rules.length) return null;
++        left = { ...left, rules: next };
++    }
++}
++
++export function planLifeStory(
++    weight: LifeHappeningWeight,
++    ctx: StoryContext,
++    log: LifeHappeningLog,
++    rules: LifeStoryRules,
++    rnd: () => number,
++): StoryPlan | null {
++    return planAllowed((r) => planLifeStoryRaw(weight, ctx, log, r, rnd), ctx, log, rules);
++}
++
++export function planLifeStoryWithCarried(
++    weight: LifeHappeningWeight,
++    ctx: StoryContext,
++    log: LifeHappeningLog,
++    rules: LifeStoryRules,
++    rnd: () => number,
++    mems: readonly CarriedPairMemory[],
++): StoryPlan | null {
++    return planAllowed((r) => planLifeStoryWithCarriedRaw(weight, ctx, log, r, rnd, mems), ctx, log, rules);
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 0c030998c..6912ae396 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -11981,3 +11981,3 @@ export class GameSession implements AcademyRecordPort {
+             nationId: n.id,
+-            candidates: (n.officerRoster?.officers ?? []).map((o) => ({
++            candidates: (n.officerRoster?.officers ?? []).filter((o) => this.isAdultGeneral(o.generalId)).map((o) => ({
+                 generalId: o.generalId,
+@@ -11987,3 +11987,3 @@ export class GameSession implements AcademyRecordPort {
+         }));
+-        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女').map((general) => percentView(general)).map((g) => ({
++        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女' && isAdultAge(g.age)).map((general) => percentView(general)).map((g) => ({
+             generalId: g.id,
+diff --git a/assets/scripts/ui/life/cocos/LifeStoryHost.ts b/assets/scripts/ui/life/cocos/LifeStoryHost.ts
+index 489bec507..84837d275 100644
+--- a/assets/scripts/ui/life/cocos/LifeStoryHost.ts
++++ b/assets/scripts/ui/life/cocos/LifeStoryHost.ts
+@@ -924,3 +924,3 @@ export class LifeStoryHost {
+         const atSec = this.clock.atSec;
+-        return list.filter((a) => !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
++        return list.filter((a) => isAdultId(a.realId) && !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+     }
+diff --git a/tests/AdultFixture.ts b/tests/AdultFixture.ts
+new file mode 100644
+index 000000000..a2c28b9a6
+--- /dev/null
++++ b/tests/AdultFixture.ts
+@@ -0,0 +1,19 @@
++/** 劇情類測試用的假人物沒有年齡；這些測試測的不是年齡，整組當成年人（年齡另見 AdultGate.test） */
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import type { TestSuite } from './TestRunner';
++
++export function asAdults(suite: TestSuite): TestSuite {
++    const cases = (suite as unknown as { cases: Array<{ fn: () => void | Promise<void> }> }).cases;
++    for (const tc of cases) {
++        const fn = tc.fn;
++        tc.fn = async () => {
++            // 測試途中若有人建了 GameSession，它會接手年齡來源；所以原型上的查詢也一起換掉
++            const real = GameSession.prototype.actualAgeOf;
++            GameSession.prototype.actualAgeOf = () => 30;
++            setActualAgeSource(() => 30);
++            try { await fn(); } finally { GameSession.prototype.actualAgeOf = real; setActualAgeSource(null); }
++        };
++    }
++    return suite;
++}
+diff --git a/tests/AdultGate.test.ts b/tests/AdultGate.test.ts
+index 0a3dd488c..62adcead3 100644
+--- a/tests/AdultGate.test.ts
++++ b/tests/AdultGate.test.ts
+@@ -13,2 +13,4 @@ import { DRINKING_BEHAVIORS, pickOfflineBehavior } from '../assets/scripts/core/
+ import { DRINKING_EVENTS, rollSeasonPersonalityEvents } from '../assets/scripts/core/systems/SeasonPersonalityEvents';
++import { normalizeLifeStoryRules, planLifeStory } from '../assets/scripts/core/life/LifeStoryPlanner';
++import { LifeHappeningLog } from '../assets/scripts/core/life/LifeHappening';
+ import { assignVenueDoings } from '../assets/scripts/ui/life/LifeVenueDoings';
+@@ -186,2 +188,25 @@ export function createAdultGateSuite(): TestSuite {
+ 
++    suite.test('大街故事：酒、醉、吃醋不演未成年', () => {
++        const rules = normalizeLifeStoryRules(json('life-story-rules') as never);
++        const sensitive = rules.rules.filter((r) => r.kind === 'drink' || r.kind === 'drunk' || r.kind === 'jealous').map((r) => r.id);
++        for (const [age, ok] of AGES) {
++            const only = { ...rules, rules: rules.rules.filter((r) => r.id === 'drink_tavern') };
++            const ctx = {
++                actors: [{ id: 'a', personality: 'Playful', mood: 0, needs: { hunger: 50, sleep: 50, fun: 50, social: 0 }, sceneId: 'mkt_tavern', busy: false, short: false }],
++                affinityOf: () => 0, openScenes: ['mkt_tavern'], season: 1, slotSeq: 1, atSec: 0,
++                pairBlocked: () => false, actorBlocked: () => false, isAdult: () => isAdultAge(age),
++            } as never;
++            const plan = planLifeStory('small', ctx, new LifeHappeningLog(), only, () => 0);
++            assert.equals(ok, plan !== null, String(age));
++        }
++        assert.isTrue(sensitive.includes('drink_tavern') && sensitive.includes('jealous_after_gift'));
++    });
++
++    suite.test('劇場與美女大會只給成年人', () => {
++        assert.isTrue(read('assets/scripts/ui/life/cocos/LifeStoryHost.ts').includes('isAdultId(a.realId) && !a.busy'));
++        const session = read('assets/scripts/core/managers/GameSession.ts');
++        assert.isTrue(session.includes('.filter((o) => this.isAdultGeneral(o.generalId))'));
++        assert.isTrue(session.includes("g.gender === '女' && isAdultAge(g.age)"));
++    });
++
+     suite.test('配偶寫入點都在過了判定的方法裡（新增提親入口沒過判定就紅）', () => {
+diff --git a/tests/LifeStoryLetterE2E.test.ts b/tests/LifeStoryLetterE2E.test.ts
+index 085b85b7a..2ecd1d0ea 100644
+--- a/tests/LifeStoryLetterE2E.test.ts
++++ b/tests/LifeStoryLetterE2E.test.ts
+@@ -7,2 +7,3 @@
+  */
++import { asAdults } from './AdultFixture';
+ import { TestSuite, assert } from './TestRunner';
+@@ -214,3 +215,3 @@ export function createLifeStoryLetterE2ESuite(): TestSuite {
+ 
+-    return suite;
++    return asAdults(suite);
+ }
+diff --git a/tests/LifeStoryPlanner.test.ts b/tests/LifeStoryPlanner.test.ts
+index 3fa3e2396..898ec567d 100644
+--- a/tests/LifeStoryPlanner.test.ts
++++ b/tests/LifeStoryPlanner.test.ts
+@@ -4,2 +4,3 @@
+  */
++import { asAdults } from './AdultFixture';
+ import * as fs from 'fs';
+@@ -499,3 +500,3 @@ export function createLifeStoryPlannerSuite(): TestSuite {
+ 
+-    return suite;
++    return asAdults(suite);
+ }
+diff --git a/tests/LifeStoryTheater.test.ts b/tests/LifeStoryTheater.test.ts
+index 0d490bc1a..2f0c9f75a 100644
+--- a/tests/LifeStoryTheater.test.ts
++++ b/tests/LifeStoryTheater.test.ts
+@@ -3,2 +3,3 @@
+  */
++import { asAdults } from './AdultFixture';
+ import { TestSuite, assert } from './TestRunner';
+@@ -192,3 +193,3 @@ export function createLifeStoryTheaterSuite(): TestSuite {
+ 
+-    return suite;
++    return asAdults(suite);
+ }
+diff --git a/tests/LifeTheaterPlay.test.ts b/tests/LifeTheaterPlay.test.ts
+index a56201358..4d0269b5c 100644
+--- a/tests/LifeTheaterPlay.test.ts
++++ b/tests/LifeTheaterPlay.test.ts
+@@ -4,2 +4,3 @@
+  */
++import { asAdults } from './AdultFixture';
+ import { TestSuite, assert } from './TestRunner';
+@@ -138,3 +139,3 @@ export function createLifeTheaterPlaySuite(): TestSuite {
+ 
+-    return suite;
++    return asAdults(suite);
+ }
