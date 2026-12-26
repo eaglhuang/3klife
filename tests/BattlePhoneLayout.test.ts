@@ -107,10 +107,12 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             const card = phoneUnitInfoRect(layout);
             assert.isTrue(card.w >= 300 - E, `${w}x${h} 太窄 ${text(card)}`);
             assert.isTrue(inside(card, { x: 0, y: 0, w, h }), `${w}x${h} 出畫面 ${text(card)}`);
-            for (const id of ['tally0', 'tally1', 'tally2', 'tally3', 'endTurn', 'tactics', 'duel'] as const) {
+            for (const id of Object.keys(layout.buttons) as (keyof typeof layout.buttons)[]) {
                 const btn = layout.buttons[id];
                 if (btn) assert.isTrue(!near(card, btn, 0), `${w}x${h} 說明卡壓到 ${id}`);
             }
+            assert.isTrue(!near(card, layout.spBar, 0), `${w}x${h} 說明卡壓到鼓舞條`);
+            assert.isTrue(card.h >= 91, `${w}x${h} 太矮 ${text(card)}`);
         }
     });
 

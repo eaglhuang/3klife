@@ -207,13 +207,13 @@ function portrait(w: number, h: number, inset: PhoneInsets): BattlePhoneLayout {
 export const PHONE_UNIT_INFO_FONT = 13;
 
 /**
- * 兵種說明卡：直拿滿寬貼戰場上緣，橫拿放在兵卡右邊。寬度夠才不會一句拆成好幾行、最後幾行被切掉。
+ * 兵種說明卡：直拿滿寬貼戰場上緣，橫拿靠右、夾在頂列與鼓舞條之間——兩種都讓開左側可放兵的綠格。寬度夠才不會一句拆成好幾行、最後幾行被切掉。
  * h 是高度上限，內文短就只用到需要的高。
  */
 export function phoneUnitInfoRect(layout: BattlePhoneLayout): PhoneRect {
     const { tutorial, board, spBar } = layout;
-    if (layout.orientation === 'portrait') return rect(spBar.x, board.y + 4, spBar.w, Math.floor(board.h * 0.5));
-    return rect(tutorial.x, tutorial.y, 300, Math.floor(board.h * 0.46));
+    if (layout.orientation === 'portrait') return rect(spBar.x, board.y + 4, spBar.w, Math.floor(board.h * 0.39));
+    return rect(spBar.x + spBar.w - 300, tutorial.y, 300, spBar.y - tutorial.y - 6);
 }
 
 /** 戰場上方提示條（戰場提示、尚未部署）的字級與行高，手機 px */
