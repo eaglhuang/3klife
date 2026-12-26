@@ -102,6 +102,9 @@ export abstract class CompositePanel extends UIPreviewBuilder {
     /** 最近一次 buildScreen 完成後由 onReady 存入的 binder */
     private _panelBinder: UITemplateBinder | null = null;
 
+    /** 指定要用的直／橫版面；null＝跟全域方向。戰場的全域方向固定鎖橫，直拿時由面板自己指定 */
+    public layoutOrientation: 'landscape' | 'portrait' | null = null;
+
     /** 正在 mount 的 screenId（供重建用） */
     private _screenId: string | null = null;
 
@@ -126,7 +129,7 @@ export abstract class CompositePanel extends UIPreviewBuilder {
         services().memory?.notifyLoaded(screenId, 'resources', 'json', this._scopeId);
         const locale = services().i18n?.currentLocale;
         const [{ screen, layout, skin }, tokens, i18nStrings] = await Promise.all([
-            services().specLoader.loadFullScreen(screenId, peekOrientation()),
+            services().specLoader.loadFullScreen(screenId, this.layoutOrientation ?? peekOrientation()),
             services().specLoader.loadDesignTokensForScreen(screenId),
             locale ? services().specLoader.loadI18n(locale).catch(() => undefined) : Promise.resolve(undefined),
         ]);

@@ -9,7 +9,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
-function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
+export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: GameSession, withBeauty = true) {
     const session = loadedSession ?? new GameSession();
     if (!loadedSession) {
         session.setRosterStore(new InMemoryRosterStore([]));
@@ -108,6 +108,19 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
         await flush();
         assert.equals('重置 1 次', host.texts.destinyResetCount);
         assert.equals(10, host.texts.rolled.split(',').length);
+    });
+    suite.test('rotation redraw keeps the same destiny round and does nothing before the first roll', async () => {
+        const f = fixture();
+        await f.panels.mountDestiny();
+        await f.panels.redrawDestiny();
+        assert.isFalse(f.hosts.has('DestinyOpeningHost'));
+        f.panels.openDestiny();
+        await flush();
+        const host = f.hosts.get('DestinyOpeningHost')!;
+        const first = host.texts.rolled;
+        host.texts = {};
+        await f.panels.redrawDestiny();
+        assert.equals(first, host.texts.rolled);
     });
     suite.test('舊玩家維持教學顯示；下一步失敗仍警告並刷新', async () => {
         const f = fixture(true, false);

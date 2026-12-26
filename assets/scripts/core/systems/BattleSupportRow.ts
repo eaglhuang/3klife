@@ -14,6 +14,7 @@
 
 import { SUPPORT_ROLES } from '../../shared/interfaces/BattleSupportTypes';
 import type { SupportGeneralInfo, SupportRole, SupportSlotInput } from '../../shared/interfaces/BattleSupportTypes';
+import { battlePowerText } from './StatLayers';
 export { SUPPORT_ROLES } from '../../shared/interfaces/BattleSupportTypes';
 export type { SupportGeneralInfo, SupportCooldown, SupportSlotInput, SupportRole } from '../../shared/interfaces/BattleSupportTypes';
 
@@ -410,7 +411,7 @@ export function supportCardLines(t: SupportTranslate, view: SupportSlotView): st
     if (!g) return [];
     const lines: string[] = [];
     if (view.disabledReason) lines.push(t('battle.support.card.disabled', view.disabledReason));
-    const stat = (v: number | undefined): string => (v === undefined ? '-' : String(Math.round(v)));
+    const stat = (v: number | undefined): string => (v === undefined ? '-' : battlePowerText(v, (key) => t(key)));
     lines.push(t('battle.support.card.stats', stat(g.str), stat(g.lea), stat(g.int), stat(g.pol)));
     if (view.summary) lines.push(view.summary);
     const tactics = (g.tactics ?? []).filter((x) => x.length > 0);

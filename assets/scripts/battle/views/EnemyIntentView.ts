@@ -15,6 +15,7 @@ import {
     DEFAULT_ENEMY_INTENT_CONFIG,
     enemyIntentChipRect,
     enemyIntentChipText,
+    enemyIntentShortText,
     enemyIntentText,
     forecastEnemyLanes,
     parseEnemyIntentConfig,
@@ -23,6 +24,7 @@ import {
 } from '../shared/EnemyIntentForecast';
 import { battleTr } from '../../core/managers/BattleTr';
 import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
 import { currentScreenCssScale } from '../../ui/core/ReadableText';
 
 export class EnemyIntentView {
@@ -32,6 +34,8 @@ export class EnemyIntentView {
     private _label: Label | null = null;
     private _planned: { turn: number; lanes: readonly number[] } | null = null;
     private _loggedTurn = 0;
+    private _shortText = '';
+    private _fullText = '';
     /** 畫布尺寸變動（轉向）時重算小條位置 */
     private readonly _onCanvasResize = (): void => { this._render(); };
 
@@ -50,6 +54,10 @@ export class EnemyIntentView {
                 if (!data) this._loggedTurn = 0;
                 this._render();
             }),
+            // 諸葛亮・錦囊妙計：放完當下就重估並亮出預告
+            events.on(EVENT_NAMES.GeneralSkillUsed, (data: { faction?: Faction; ultimateId?: string }) => {
+                if (data?.faction === Faction.Player && data.ultimateId === 'ult-zhuge-liang-1') this._getCtrl()?.publishEnemyIntent();
+            }),
             events.on(EVENT_NAMES.BattleEnded, () => { this._planned = null; this._render(); }),
         );
         // 測試可能傳入沒有 on／off 的假節點，用可選呼叫保護
@@ -58,6 +66,9 @@ export class EnemyIntentView {
             .then((raw) => { this._config = parseEnemyIntentConfig(raw); this._render(); })
             .catch(() => undefined);
     }
+
+    /** 手機版用：短句（常駐）與完整句（戰況面板）；沒有預告時皆為空字串 */
+    public get texts(): { short: string; full: string } { return { short: this._shortText, full: this._fullText }; }
 
     public dispose(): void {
         for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
@@ -68,7 +79,9 @@ export class EnemyIntentView {
     }
 
     private _render(): void {
+        this._shortText = '';
         const text = this._text();
+        this._fullText = text;
         if (!text) {
             if (this._node?.isValid) this._node.active = false;
             return;
@@ -82,7 +95,8 @@ export class EnemyIntentView {
         // 頂緣固定，高度貼合字級
         rect.height = type.height;
         const node = this._node!;
-        node.active = true;
+        // 手機版改放在血條那格的第二行，這個小條不顯示
+        node.active = !activeBattlePhoneFrame();
         // 位置由畫布比例算出（錨點在畫布中央，y 向上為正）；不用 Widget，避免和其他 HUD 的錨點規則疊加
         node.setPosition(rect.x + rect.width / 2 - canvasSize.width / 2, canvasSize.height / 2 - rect.y - rect.height / 2, 0);
         node.getComponent(UITransform)!.setContentSize(rect.width, rect.height);
@@ -114,7 +128,8 @@ export class EnemyIntentView {
         const planned = this._planned;
         const general = ctrl?.state.getGeneral(Faction.Player);
         // 視野受限（夜襲）的關卡看不到敵方後排，不預告
-        if (!ctrl || !planned || !general || ctrl.state.visionRadius !== null) return '';
+        const revealed = !!ctrl?.state.ougi.revealIntent.has(Faction.Player);
+        if (!ctrl || !planned || !general || (ctrl.state.visionRadius !== null && !revealed)) return '';
         const staff = services().session.getSortieSupportSummary(general.id).strategist;
         const advisor = pickEnemyIntentAdvisor([
             { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int },
@@ -129,10 +144,15 @@ export class EnemyIntentView {
         const forecast = forecastEnemyLanes({
             plannedLanes: planned.lanes,
             candidateLanes,
-            advisorInt: advisor.int,
+            advisorInt: revealed ? this._config.master.minInt : advisor.int,
             turn: planned.turn,
             salt: ctrl.state.getGeneral(Faction.Enemy)?.id ?? '',
         }, this._config);
+        this._shortText = enemyIntentShortText(forecast, battleTr);
+        if (revealed && forecast.lanes.length > 0) {
+            const names = forecast.lanes.map((lane) => battleTr('battle.lane.label', '第 {0} 路', lane + 1)).join(battleTr('battle.lane.join', '、'));
+            return battleTr('battle.intent.ougi', '錦囊妙計：敵軍下回合出兵看{0}（仍可能改手）', names);
+        }
         return enemyIntentText(forecast, advisor.name, battleTr);
     }
 

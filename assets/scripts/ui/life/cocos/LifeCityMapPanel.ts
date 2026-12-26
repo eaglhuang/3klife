@@ -5,10 +5,10 @@
  * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
  */
-import { _decorator, Color, Component, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
-import qheadRoadsJson from '../../../../resources/data/life-city-qhead-roads.json';
+import districtsJson from '../../../../resources/data/life-districts.json';
 import areasJson from '../../../../resources/data/life-city-map-areas.json';
 import { findSpot, isPreparing, jumpToSpot, navStart, resolveSpotAction } from '../../../core/life/citymap/LifeCityMap';
 import { CITY_ZONES, fitMap, spotsInZone } from '../../../core/life/citymap/LifeCityZones';
@@ -16,25 +16,55 @@ import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
+import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
+import type { MapWeatherState } from './LifeMapWeather';
 import type { MapCam } from '../LifeMarketMapModel';
-import type { CityRoads } from '../LifeCityQHeadModel';
-import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
+import type { LifeSlot } from '../../../core/life/types';
+import { doingText, enterableDistricts, inDistrict, MOOD_EMOTE, placePins, placeSignature } from '../LifeLayerModel';
+import type { LayerPerson, LifeDistrict, ZoneRect } from '../LifeLayerModel';
+import { RADIAL_MENU_MAX_SEC } from '../LifeRadialMenuModel';
+import { qheadCast } from './LifeCityQHeadLayer';
+import { showLifeHeadBubble } from './LifeHeadBubble';
+import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
+import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+import { MaterialPlate } from '../../components/MaterialPlate';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
-import { findButtonSize } from '../LifeFindButtonLayout';
+import { theaterBadge } from './LifeTheaterBadge';
+import { findButtonSize, layoutFindButton, unitOf } from '../LifeFindButtonLayout';
+import { pinArea, portraitPlateFontPx, portraitZonePlates } from '../LifeCityMapPlates';
 import type { Translate } from './LifePanelView';
 
-const C_SCRIM = new Color(0, 0, 0, 170);
-const C_PANEL = new Color(40, 30, 22, 250);
-const C_INNER = new Color(96, 70, 44, 255);
-const C_PREP = new Color(84, 84, 92, 255);
-const C_BTN = new Color(70, 110, 170, 255);
-const C_CLOSE = new Color(150, 70, 60, 255);
-const C_TEXT = new Color(255, 255, 255, 255);
-const C_GOLD = new Color(255, 214, 120, 255);
-const C_PLATE = new Color(84, 50, 28, 240);
-const C_HERE = new Color(32, 92, 82, 255);
-const C_PARCHMENT = new Color(232, 200, 140, 255);
-const C_CLEAR = new Color(0, 0, 0, 0);
+/** doingText 的中文後備；{0}＝地點 */
+const DOING_ZH: Readonly<Record<string, string>> = {
+    'life.layers.doing.sleep': '在{0}睡覺',
+    'life.layers.doing.train': '在{0}練功',
+    'life.layers.doing.drink': '在{0}喝酒',
+    'life.layers.doing.read': '在{0}看書',
+    'life.layers.doing.tea': '在{0}喝茶',
+    'life.layers.doing.idle': '在{0}閒晃',
+    'life.layers.doing.quarrel': '在{0}跟人鬥嘴',
+    'life.layers.doing.reconcile': '在{0}跟人和好',
+};
+
+const C_SCRIM = lifeColor('lifeInk', 170);
+const C_PANEL = lifeColor('lifeTealDeep', 250);
+const C_INNER = lifeColor('lifeTeal');
+const C_PREP = lifeColor('lifeGrayDeep');
+const C_BTN = lifeColor('lifeTeal');
+const C_CLOSE = lifeColor('lifeCoral');
+const C_TEXT = lifeColor('lifeWhite');
+const C_GOLD = lifeColor('lifeMist');
+const C_PLATE = lifeColor('lifeTealDeep', 240);
+const C_HERE = lifeColor('lifeCoral');
+const C_PARCHMENT = lifeColor('lifeWhite');
+const C_CLEAR = lifeColor('lifeWhite', 0);
+const C_GRAY = lifeColor('lifeGray');
+
+/** 第一、二層重要武將多久看一次有沒有換地點 */
+const PEOPLE_CHECK_SEC = 1;
+const MARKET_DISTRICT = 'market';
+
+const DISTRICTS = (districtsJson as unknown as { districts: LifeDistrict[] }).districts;
 
 interface Area { l: number; r: number; t: number; b: number }
 
@@ -45,6 +75,25 @@ export interface CityMapHost {
     onEnter(sceneId: string, action: CitySpotAction): void;
     /** 標題列右邊的錢數；沒給就不顯示 */
     money?(): string;
+    /** 全城圖與市井街的天氣跟哪個季節、出身地走；沒給就不畫天氣 */
+    weather?(): MapWeatherState;
+    /** 第一、二層的重要武將；沒給就不畫 */
+    layer?: CityLayerHost;
+}
+
+export interface CityLayerHost {
+    people(): LayerPerson[];
+    slot(): LifeSlot;
+    /** 圓形選單需要的翻譯與真實編號 */
+    t(key: string, ...args: string[]): string;
+    realIdOf(id: string): string;
+    /** 聊天：宿主接手（會先關掉地圖）回 true；不在名單的人回 false */
+    chat(id: string): boolean;
+    /** 開此人的人生檔案；沒給就不放鈕 */
+    openFile?(id: string): void;
+    /** 有戲可看的人（生活 id）與點了泡泡之後；沒給就不放 */
+    showLeads?: () => string[];
+    watchShow?: (id: string) => void;
 }
 
 const { ccclass } = _decorator;
@@ -67,6 +116,13 @@ export class LifeCityMapPanel extends Component {
     private artToken = 0;
     /** 市井區地圖看到哪裡；進景點再回來時接著看 */
     private marketCam: MapCam | null = null;
+    /** 灰階暫代區（開關打開才進得去） */
+    private grayId = '';
+    private market: LifeMarketMapView | null = null;
+    private radial: LifeRadialMenuHost | null = null;
+    private card: Node | null = null;
+    private peopleSig = '';
+    private peopleClock = 0;
     /** 自己借的場景圖：紙底與地圖留到關閉，景點圖只留目前和上一張（每張 1280x720 約 3.7 MB） */
     private readonly artRefs = new ArtRefKeeper<SpriteFrame>(2);
 
@@ -75,7 +131,20 @@ export class LifeCityMapPanel extends Component {
         placeBox(n, cx - w / 2, cy - h / 2, w, h);
     }
 
+    protected update(dt: number): void {
+        const menu = this.radial;
+        if (menu?.isOpen) menu.tick(dt, false, this.w, this.h);
+        // 選單收掉，下方狀態卡一起收
+        if (this.market && this.card && menu && !menu.isOpen) this.closeCard();
+        if (this.st.level !== 'world' || !this.host?.layer) return;
+        this.peopleClock += dt;
+        if (this.peopleClock < PEOPLE_CHECK_SEC) return;
+        this.peopleClock = 0;
+        if (placeSignature(this.host.layer.people()) !== this.peopleSig) this.render();
+    }
+
     protected onDestroy(): void {
+        this.radial?.close();
         this.releaseArt();
         this.artRefs.releaseAll();
     }
@@ -141,11 +210,13 @@ export class LifeCityMapPanel extends Component {
         lb.string = text;
     }
 
-    private button(name: string, color: Color, text: string, x: number, y: number, w: number, h: number, onTap: () => void): Node {
+    private button(name: string, color: Color, text: string, x: number, y: number, w: number, h: number, onTap: () => void, fontPx = 0): Node {
         const btn = makeBox(this.content, name, color);
         this.put(btn, x, y, w, h);
-        const lb = makeLabel(btn, 'Text', 24, C_TEXT);
-        fitButtonLabel(lb, w, h, 24, 6);
+        const lb = makeLabel(btn, 'Text', fontPx || 24, C_TEXT);
+        // fontPx 有給就用固定字級（直式名牌），否則依按鈕高自動定字級
+        if (fontPx) fitLabel(lb, w, h, 0);
+        else fitButtonLabel(lb, w, h, 24, 6);
         lb.string = text;
         btn.on(Node.EventType.TOUCH_END, onTap);
         return btn;
@@ -153,10 +224,14 @@ export class LifeCityMapPanel extends Component {
 
     /** 依導航狀態重畫（節點數量小，直接重建內容層）。大地圖滿版，分區與景點用置中面板。 */
     private render(): void {
+        this.radial?.close();
+        this.card = null;
+        this.market = null;
         this.content.destroyAllChildren();
         this.releaseArt();
         if (this.st.level === 'world') {
-            this.renderWorld();
+            if (this.grayId) this.renderGray();
+            else this.renderWorld();
             return;
         }
         if (this.st.level === 'district' && this.zoneId === 'mkt') {
@@ -173,9 +248,9 @@ export class LifeCityMapPanel extends Component {
         this.put(scrim, w / 2, h / 2, pw, h * 0.8);
         const title = this.st.level === 'district' ? this.zoneName(this.zoneId) : findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
         this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, pw * 0.5, 56);
-        this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), right - 74, top - 36, 120, 56, () => this.onClose());
-        // 返回鈕放在面板左下，不壓左上角的時段鈕
-        this.button('Back', C_BTN, this.tr('life.citymap.back', '返回'), left + 74, bottom + 40, 120, 56, () => {
+        this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), left + 74, top - 36, 120, 56, () => this.onClose());
+        // 返回固定在右上
+        this.button('Back', C_BTN, this.tr('life.citymap.back', '返回'), right - 74, top - 36, 120, 56, () => {
             this.st = this.st.level === 'spot' ? { level: 'district', districtId: null, spotId: null } : navStart();
             this.render();
         });
@@ -211,11 +286,22 @@ export class LifeCityMapPanel extends Component {
         const art = makeBox(this.content, 'MapArt', C_PARCHMENT);
         this.put(art, w / 2, y0 + size.h / 2, size.w, size.h);
         this.loadArt(art, `life/scenes/city_map_${portrait ? 'p' : 'l'}/spriteFrame`, true);
+        mountMapWeather(this.content, this.weatherEffects(), w, h); // 蓋在地圖上，名牌、人頭、按鈕在它上面
 
         const plateH = Math.max(32, Math.min(size.w, size.h) * 0.06);
         const plates: Node[] = [];
+        // 直式：名牌字固定級數、寬度依字寬（LifeCityMapPlates），不再靠縮字
+        const fontPx = portrait ? portraitPlateFontPx(w, h) : 0;
+        // 底部是全城提示條與找人鈕，名牌要在它們上面
+        const find = layoutFindButton(w, h);
+        const bandTop = find.y + h / 2 + find.h + 8 * unitOf(w, h);
+        const specs = portrait ? portraitZonePlates(cfg.areas, { x0, y0, w: size.w, h: size.h },
+            (id) => `${this.zoneName(id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(spotsInZone(this.city, id).length))}`,
+            this.tr('life.citymap.here', '你在這裡'), fontPx, bandTop) : [];
+        const headD = Math.min(size.w, size.h) * (portrait ? 0.1 : 0.09);
+        const rects: { id: string; x: number; y: number; w: number; h: number }[] = [];
+        let pinD = headD;
         for (const z of cfg.areas) {
-            const count = spotsInZone(this.city, z.id).length;
             const cx = x0 + (z.x + z.w / 2) * size.w;
             const zy = y0 + z.y * size.h;
             // 靠邊的區，名牌往內收，不超出地圖
@@ -227,34 +313,159 @@ export class LifeCityMapPanel extends Component {
                 this.render();
             };
             this.button(`Zone_${z.id}`, C_CLEAR, '', cx, zy + zh / 2, z.w * size.w, zh, open);
-            const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
-            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, inMap(plateH * 2.5), zy + plateH * 0.7, plateH * 5, plateH, open));
-            if (z.id === 'mkt') {
-                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), zy + zh - plateH * 0.5, plateH * 3.6, plateH, open));
+            const zone = { x: x0 + z.x * size.w, y: zy, w: z.w * size.w, h: zh };
+            const addPins = (name: { cx: number; cy: number; w: number; h: number }, here: { cy: number; h: number } | null): void => {
+                const area = pinArea(zone, name, here, headD);
+                rects.push({ id: z.id, x: area.x, y: area.y, w: area.w, h: area.h });
+                pinD = Math.min(pinD, area.d);
+            };
+            if (portrait) {
+                for (const p of specs) {
+                    if (p.key !== `Plate_${z.id}` && !(p.key === 'Here' && z.id === 'mkt')) continue;
+                    plates.push(this.button(p.key, p.key === 'Here' ? C_HERE : C_PLATE, p.text, p.cx, p.cy, p.w, p.h, open, fontPx));
+                }
+                addPins(specs.filter((p) => p.key === `Plate_${z.id}`)[0], z.id === 'mkt' ? specs.filter((p) => p.key === 'Here')[0] : null);
+                continue;
             }
+            const count = spotsInZone(this.city, z.id).length;
+            const text = `${this.zoneName(z.id)} ${this.tr('life.citymap.count', '{0} 處').replace('{0}', String(count))}`;
+            const name = { cx: inMap(plateH * 2.5), cy: Math.max(zy + plateH * 0.7, bandTop + plateH / 2), w: plateH * 5, h: plateH };
+            plates.push(this.button(`Plate_${z.id}`, C_PLATE, text, name.cx, name.cy, name.w, name.h, open));
+            const here = z.id === 'mkt' ? { cy: zy + zh - plateH * 0.5, h: plateH } : null;
+            if (here) {
+                plates.push(this.button('Here', C_HERE, this.tr('life.citymap.here', '你在這裡'), inMap(plateH * 1.8), here.cy, plateH * 3.6, here.h, open));
+            }
+            addPins(name, here);
         }
 
-        const heads = LifeCityQHeadLayer.mount(this.content, { x: x0, y: y0, w: size.w, h: size.h },
-            (portrait ? qheadRoadsJson.portrait : qheadRoadsJson.landscape) as unknown as CityRoads, (k, zh) => this.tr(k, zh));
-        // 名牌蓋在小人上面，不然人群會擋住市集，點不進去
-        for (const n of plates) {
-            const { x, y } = n.position;
-            n.setParent(heads.signs);
-            n.setPosition(x - x0, y - y0, 0);
-        }
+        this.renderPins(rects, pinD);
 
-        this.topBar(barH, `‹ ${this.tr('life.practice.backToStreet', '回大街')}`, () => this.onClose(),
-            `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`, this.tr('life.citymap.tapHint', '點一個地方，拉近去看'));
+        // 開關打開時，暫代區在地圖上方各有一顆入口
+        enterableDistricts(DISTRICTS).filter((d) => d.kind === 'gray').forEach((d, i) => {
+            const bw = w * 0.3;
+            const bh = findButtonSize(w, h).h;
+            this.button(`District_${d.id}`, C_PREP, this.tr(d.titleKey, d.zh), bw / 2 + 8 + i * (bw + 8), h - barH - bh / 2 - 8, bw, bh, () => {
+                this.grayId = d.id;
+                this.render();
+            });
+        });
+
+        this.topBar(barH, () => this.onClose(), `${this.city.name}${this.tr('life.citymap.citySuffix', '城')}`);
+        if (this.host.layer) {
+            const count = this.text('life.layers.city_count', '{0} 位武將在城中', String(this.people().length));
+            // 分兩行：擠在一行會被自動縮字，看起來扁
+            const pill = this.bottomPill(count);
+            const first = pill.node.getChildByName('Text')!;
+            first.setPosition(first.position.x, pill.h * 0.18 - first.getComponent(UITransform)!.height / 2, 0);
+            plateText(pill.node, this.tr('life.layers.tap_head', '點人頭'), Math.round(pill.h * 0.24), 'lifeInk', 0, -pill.h * 0.2, pill.w * 0.92, pill.h * 0.34);
+        }
     }
 
-    /** 市井區：整張分區地圖，可拖曳縮放；點店家進景點頁，路上小人可以戳、抓、丟 */
+    private weatherEffects(): ReturnType<typeof mapWeatherEffects> {
+        const state = this.host.weather?.();
+        return state ? mapWeatherEffects(state, new Date(), typeof location === 'undefined' ? null : location.search) : [];
+    }
+
+    /** 頭一律用現有 Q 版大頭 */
+    private people(): LayerPerson[] {
+        return (this.host.layer?.people() ?? []).map((p) => ({ ...p, avatar: qHeadPath(p.realId, p.avatar) }));
+    }
+
+    private cardSize(): { w: number; h: number } {
+        const { w, h } = this;
+        return { w: w * (h > w ? 0.86 : 0.4), h: findButtonSize(w, h).h * 1.6 };
+    }
+
+    private closeCard(): void {
+        if (this.card?.isValid) this.card.destroy();
+        this.card = null;
+    }
+
+    /** 帶參數的整句；缺譯用中文後備 */
+    private text(key: string, zh: string, ...args: string[]): string {
+        const s = this.host.layer?.t(key, ...args) ?? key;
+        return s && s !== key ? s : args.reduce((acc, v, i) => acc.replace(`{${i}}`, v), zh);
+    }
+
+    private doingOf(p: LayerPerson): string {
+        return doingText(p.activity, p.place, (k, ...a) => this.text(k, DOING_ZH[k], ...a));
+    }
+
+    /** 左下的圓角長條（右邊留給找人鈕）；回傳節點與寬高 */
+    private bottomPill(text: string): { node: Node; w: number; h: number } {
+        const find = findButtonSize(this.w, this.h);
+        const margin = find.h * 0.23;
+        const w = Math.max(this.w * 0.4, this.w - find.w - margin * 4);
+        const h = find.h * 0.9;
+        const node = roundPlate(this.content, 'BottomPill', w, h, 'lifeWhite', 'lifeMist');
+        node.setPosition(margin + w / 2, margin + h / 2, 0);
+        plateText(node, text, Math.round(h * 0.3), 'lifeInk', 0, h * 0.08, w * 0.92, h * 0.5);
+        return { node, w, h };
+    }
+
+    /** 不走動的小人頭；點了在旁邊顯示名字與正在做什麼，再點一次收起 */
+    private renderPins(rects: readonly ZoneRect[], d: number): void {
+        const people = this.people();
+        this.peopleSig = placeSignature(people);
+        let openId = '';
+        const leads = this.host.layer?.watchShow ? this.host.layer.showLeads?.() ?? [] : [];
+        for (const pin of placePins(people, rects, d)) {
+            const p = pin.person;
+            const head = roundHead(this.content, `Pin_${p.id}`, d, p.avatar, p.female);
+            head.setPosition(pin.x, pin.y, 0);
+            const tail = newUiNode('Tail', head).addComponent(Graphics);
+            tail.fillColor = lifeColor(p.female ? 'lifeCoral' : 'lifeTeal');
+            tail.moveTo(-d * 0.16, -d * 0.46);
+            tail.lineTo(d * 0.16, -d * 0.46);
+            tail.lineTo(0, -d * 0.7);
+            tail.close();
+            tail.fill();
+            if (leads.indexOf(p.id) >= 0) {
+                const u = unitOf(this.w, this.h);
+                theaterBadge(head, this.tr('life.theater.has_show', '有戲'), d / 2 + 23 * u, u, () => this.host.layer?.watchShow?.(p.id));
+            }
+            head.on(Node.EventType.TOUCH_START, () => undefined);
+            head.on(Node.EventType.TOUCH_END, () => {
+                const again = openId === p.id && !!this.card?.isValid;
+                this.closeCard();
+                openId = p.id;
+                if (again) return;
+                const size = this.cardSize();
+                const cx = Math.max(size.w / 2 + 4, Math.min(this.w - size.w / 2 - 4, pin.x));
+                const above = pin.y + d / 2 + size.h / 2 + 4;
+                this.card = personCard(this.content, { name: p.name, doing: this.doingOf(p), avatar: p.avatar, female: p.female, activity: p.activity, mood: p.mood ? MOOD_EMOTE[p.mood] : null }, size.w, size.h);
+                this.card.setPosition(cx, above + size.h / 2 < this.h * 0.9 ? above : pin.y - d / 2 - size.h / 2 - 4, 0);
+            });
+        }
+    }
+
+    /** 市井區：整張分區地圖，可拖曳縮放；點店家進景點頁，點小人開圓形選單與狀態卡 */
     private renderMarket(): void {
         const { w, h } = this;
         const barH = h * (h > w ? 0.09 : 0.13);
         // 底下留一個找人鈕的高度，地圖可以推上來，右下角的建築才點得到
         const padBottom = findButtonSize(w, h).h;
-        LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam, padBottom }, {
+        const district = DISTRICTS.find((d) => d.id === MARKET_DISTRICT)!;
+        const all = this.people();
+        const here = all.filter((p) => inDistrict(district, p.sceneId) && !!p.avatar);
+        const layer = this.host.layer;
+        // 底部導覽條：全城 ▸ 商店街＋看到哪一段
+        const nav = this.bottomPill(`${this.tr('life.layers.whole_city', '全城')} ▸ ${this.tr(district.titleKey, district.zh)}`);
+        const track = nav.w * 0.8;
+        const bar = newUiNode('Track', nav.node).addComponent(Graphics);
+        const onScroll = (from: number, size: number): void => {
+            if (!bar.isValid) return;
+            bar.clear();
+            bar.fillColor = lifeColor('lifeGray');
+            bar.roundRect(-track / 2, -nav.h * 0.3, track, nav.h * 0.12, nav.h * 0.06);
+            bar.fill();
+            bar.fillColor = lifeColor('lifeTeal');
+            bar.roundRect(-track / 2 + track * from, -nav.h * 0.3, track * size, nav.h * 0.12, nav.h * 0.06);
+            bar.fill();
+        };
+        this.market = LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam, padBottom }, {
             tr: (k, zh) => this.tr(k, zh),
+            weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
                 return s ? { name: s.name, preparing: isPreparing(s) } : null;
@@ -264,27 +475,145 @@ export class LifeCityMapPanel extends Component {
                 this.render();
             },
             onCam: (cam) => { this.marketCam = cam; },
+            onScroll,
+            heads: layer ? {
+                people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
+                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id)),
+                slot: layer.slot(),
+            } : undefined,
+            onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,
         });
-        this.topBar(barH, `‹ ${this.tr('life.citymap.back', '返回')}`, () => {
+        nav.node.setSiblingIndex(this.content.children.length - 1); // 蓋在街景上
+        this.topBar(barH, () => {
             this.st = navStart();
             this.render();
-        }, this.zoneName(this.zoneId), this.tr('life.citymap.marketHint', '點店家進去，按住小人可以抓起來'));
+        }, this.tr(district.titleKey, district.zh));
     }
 
-    /** 滿版地圖頁的標題列：左邊返回，中間標題與提示，右邊錢數 */
-    private topBar(barH: number, back: string, onBack: () => void, title: string, hint: string): void {
+    private openPerson(id: string, at: { x: number; y: number; r: number; root: Node }, person: LayerPerson | null, barH: number): void {
+        const layer = this.host.layer!;
         const { w, h } = this;
-        const bar = makeBox(this.content, 'TopBar', C_PANEL);
-        this.put(bar, w / 2, h - barH / 2, w, barH);
-        bar.on(Node.EventType.TOUCH_START, () => undefined); // 擋住，別點到底下的地圖
-        const btnW = Math.min(w * 0.24, barH * 2);
-        this.button('Close', C_INNER, back, btnW / 2 + 8, h - barH / 2, btnW, barH * 0.72, onBack);
+        const cast = person ? null : qheadCast(id);
+        const name = person ? person.name : cast ? this.tr(cast.name.key, cast.name.zh) : '';
+        if (!name) return;
+        this.closeCard();
+        this.radial ??= this.buildRadial(layer);
+        const size = this.cardSize();
+        // 讓開右下的找人鈕（含它的下緣留白）
+        const bottom = findButtonSize(w, h).h * 1.35;
+        this.radial.open(id, { w, h, headX: at.x, headY: at.y - h / 2, headR: at.r, bottom: Math.round(bottom + size.h), top: Math.round(barH) });
+        this.market?.standPerson(id, RADIAL_MENU_MAX_SEC);
+        // 狀態卡放在找人鈕上面；選單收掉時一起收
+        this.card = personCard(this.content, {
+            name,
+            doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName('mkt') } as LayerPerson),
+            avatar: person ? person.avatar : cast ? `${cast.path}/texture` : null,
+            female: person ? person.female : !!cast?.female,
+            activity: person?.activity,
+            mood: person?.mood ? MOOD_EMOTE[person.mood] : null,
+        }, size.w, size.h);
+        this.card.setPosition(w / 2, bottom + size.h / 2, 0);
+    }
+
+    private buildRadial(layer: CityLayerHost): LifeRadialMenuHost {
+        const center = newUiNode('LayerMenu', this.node);
+        center.setPosition(this.w / 2, this.h / 2, 0);
+        return new LifeRadialMenuHost({
+            parent: center,
+            t: (key, ...args) => {
+                const text = layer.t(key, ...args);
+                return text && text !== key ? text : args.reduce((acc, v, i) => acc.replace(`{${i}}`, v), RADIAL_ZH[key] ?? '');
+            },
+            realIdOf: (id) => layer.realIdOf(id),
+            onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
+            onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
+            perform: (id) => { this.market?.pokePerson(id); },
+            say: (id, text) => {
+                const head = this.market?.personRoot(id);
+                if (head) showLifeHeadBubble(head.root, id, text, head.tall + 4);
+            },
+        });
+    }
+
+    /** 後山、河邊的灰階暫代底（開關關著時進不來） */
+    private renderGray(): void {
+        const { w, h } = this;
+        const district = enterableDistricts(DISTRICTS).find((d) => d.id === this.grayId);
+        if (!district) { this.grayId = ''; this.renderWorld(); return; }
+        const barH = h * (h > w ? 0.09 : 0.13);
+        const bg = makeBox(this.content, 'GrayBase', C_GRAY);
+        this.put(bg, w / 2, h / 2, w, h);
+        this.label(this.content, this.tr('life.layers.placeholder', '暫代'), Math.round(barH * 0.3), C_PANEL, w / 2, h - barH * 1.4, w * 0.6, barH * 0.5);
+        const cols = h > w ? 2 : 3;
+        const cw = w / cols;
+        const ch = h * 0.14;
+        district.scenes.forEach((sceneId, i) => {
+            const spot = this.city.spots.find((s) => s.sceneId === sceneId);
+            if (!spot) return;
+            const x = cw * (i % cols) + cw / 2;
+            const y = h - barH * 2 - ch * (Math.floor(i / cols) + 0.5) * 1.3;
+            this.button(`Spot_${spot.id}`, C_PREP, spot.name, x, y, cw * 0.8, ch * 0.7, () => {
+                this.zoneId = district.id;
+                this.grayId = '';
+                this.st = jumpToSpot(this.city, spot.id);
+                this.render();
+            });
+        });
+        const names = this.people().filter((p) => inDistrict(district, p.sceneId));
+        this.peopleSig = placeSignature(this.people());
+        const d = findButtonSize(w, h).h;
+        names.slice(0, 6).forEach((p, i) => {
+            const head = roundHead(this.content, `Pin_${p.id}`, d, p.avatar, p.female);
+            head.setPosition(d * (i + 0.8) * 1.15, d * 2.2, 0);
+        });
+        this.topBar(barH, () => {
+            this.grayId = '';
+            this.render();
+        }, this.tr(district.titleKey, district.zh));
+    }
+
+    /** 浮在畫面上的標籤：左上地名與時辰、右上圓形返回鈕；有錢數就排在第二列 */
+    private topBar(barH: number, onBack: () => void, title: string): void {
+        const { w, h } = this;
+        const ch = barH * 0.5;
+        const d = barH * 0.72;
+        const y = h - barH / 2;
+        const chip = (name: string, text: string, left: number, cy: number, cw: number): void => {
+            const n = roundPlate(this.content, name, cw, ch, 'lifeWhite', 'lifeMist');
+            n.setPosition(left + cw / 2, cy, 0);
+            plateText(n, text, Math.round(ch * 0.42), 'lifeInk', 0, 0, cw * 0.86, ch);
+            MaterialPlate.attach(n, { material: 'porcelain', kind: 'capsule' }); // 和大廳頂列同一種白瓷
+            n.on(Node.EventType.TOUCH_START, () => undefined);
+        };
+        const gap = w * 0.02;
+        const cw = Math.min(w * 0.34, barH * 2.6);
+        chip('PlaceChip', title, gap, y, cw);
+        const slot = this.host.layer?.slot();
+        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), gap * 2 + cw, y, cw * 0.72);
         const money = this.host.money?.() ?? '';
-        const titleW = (money ? w * 0.68 : w * 0.96) - btnW;
-        const titleX = btnW + 20 + titleW / 2;
-        this.label(this.content, title, Math.round(barH * 0.34), C_GOLD, titleX, h - barH * 0.36, titleW, barH * 0.44);
-        this.label(this.content, hint, Math.round(barH * 0.22), C_TEXT, titleX, h - barH * 0.75, titleW, barH * 0.32);
-        if (money) this.label(this.content, money, Math.round(barH * 0.24), C_TEXT, w * 0.85, h - barH / 2, w * 0.28, barH * 0.8);
+        if (money) {
+            // 放得下就和地名、時辰同一排，放不下才換第二排
+            const mw = Math.min(w * 0.62, barH * 4);
+            const left = gap * 3 + cw * 1.72;
+            const oneRow = left + mw <= w - d - gap * 2;
+            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : gap, oneRow ? y : y - ch * 1.15, mw);
+        }
+
+        const back = newUiNode('Close', this.content);
+        const ui = back.getComponent(UITransform)!;
+        ui.setAnchorPoint(0.5, 0.5);
+        ui.setContentSize(d, d);
+        back.setPosition(w - d / 2 - gap, y, 0);
+        const g = back.addComponent(Graphics);
+        g.fillColor = lifeColor('lifeBlue');
+        g.strokeColor = lifeColor('lifeWhite');
+        g.lineWidth = Math.max(3, d * 0.06);
+        g.circle(0, 0, d / 2);
+        g.fill();
+        g.stroke();
+        plateText(back, '↩', Math.round(d * 0.55), 'lifeWhite', 0, 0, d, d);
+        back.on(Node.EventType.TOUCH_START, () => undefined);
+        back.on(Node.EventType.TOUCH_END, onBack);
     }
 
     private renderDistrict(a: Area): void {
@@ -334,7 +663,8 @@ export class LifeCityMapPanel extends Component {
                     this.tipLabel = makeLabel(box, 'Text', 22, C_GOLD);
                     fitLabel(this.tipLabel, a.r - a.l, 36, 8);
                 }
-                this.tipLabel.string = this.tr('life.citymap.preparing', '籌備中');
+                // 一句話說原因：還在整修（沿用既有鍵 preparingHint）
+                this.tipLabel.string = this.tr('life.citymap.preparingHint', '這裡還在整修，之後再來看看。');
                 return;
             }
             this.onClose();

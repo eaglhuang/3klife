@@ -212,6 +212,15 @@ export class NurtureService {
 
     // ── 查詢 ───────────────────────────────────────────────────────────────
 
+    /** 最近一次培育畢業紀錄的 prowess（final_stats_json）；學府紀錄不算。StatLayers 用它算畢業後的事件增量 */
+    graduationStatsJsonOf(childId: string): string | undefined {
+        const records = this._state.graduationRecords ?? [];
+        for (let i = records.length - 1; i >= 0; i--) {
+            if (records[i].child_uid === childId && records[i].source !== 'academy') return records[i].final_stats_json;
+        }
+        return undefined;
+    }
+
     /** 子嗣的分層揭露視圖：各屬性依 levels 決定可見程度；沒給的屬性預設 HIDDEN（不洩漏數值） */
     revealedStats(childId: string, levels: Partial<Record<TrainingKind, RevelationLevel>>): Partial<Record<TrainingKind, RevealedStat>> {
         const child = this._find(childId);

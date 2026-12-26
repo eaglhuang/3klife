@@ -1,0 +1,68 @@
+{
+  "task": "work-mini-smithy-1223b",
+  "requests": [
+    {
+      "key": "work.mini.smithy.title",
+      "zhTW": "鐵匠打工",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "打工小遊戲（鐵匠）畫面標題。"
+    },
+    {
+      "key": "work.mini.smithy.howto",
+      "zhTW": "火星走到綠區時按「錘」，一共六下，30 秒內打完。正中綠心得 2 分，擦到黃邊得 1 分，沒敲到 0 分，滿分 12 分。",
+      "screen": "work",
+      "maxWidth": 56,
+      "note": "玩法說明，三到四行內講完：何時按、幾下、怎麼算分。語氣白話。"
+    },
+    {
+      "key": "work.mini.smithy.pay",
+      "zhTW": "工錢：搞砸 {0}、普通 {1}、很好 {2}（歸打工的武將）。",
+      "screen": "work",
+      "maxWidth": 40,
+      "note": "會賺多少的說明；{0} {1} {2} 依序為搞砸、普通、很好的工錢數字，不要改動位置。"
+    },
+    {
+      "key": "work.mini.smithy.progress",
+      "zhTW": "第 {0}／{1} 下・剩 {2} 秒",
+      "screen": "work",
+      "maxWidth": 20,
+      "note": "進度列；{0} 第幾下、{1} 總下數、{2} 剩餘秒數。"
+    },
+    {
+      "key": "work.mini.smithy.hit",
+      "zhTW": "錘",
+      "screen": "work",
+      "maxWidth": 2,
+      "note": "大按鈕，敲下去的動作。"
+    },
+    {
+      "key": "work.mini.smithy.result.0",
+      "zhTW": "搞砸了……",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：搞砸。"
+    },
+    {
+      "key": "work.mini.smithy.result.1",
+      "zhTW": "還算像樣。",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：普通。"
+    },
+    {
+      "key": "work.mini.smithy.result.2",
+      "zhTW": "打得漂亮！",
+      "screen": "work",
+      "maxWidth": 10,
+      "note": "結算：很好。"
+    },
+    {
+      "key": "work.mini.smithy.reward",
+      "zhTW": "領到工錢 {0}",
+      "screen": "work",
+      "maxWidth": 12,
+      "note": "結算後顯示本次工錢數字；{0} 為工錢。"
+    }
+  ]
+}

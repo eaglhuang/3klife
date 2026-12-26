@@ -11,9 +11,11 @@ import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
 import { services } from '../../core/managers/ServiceLoader';
+import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
 import type { PickerRect } from '../core/GeneralPickerLayout';
 import type { MissionHeaderLayout } from './MissionBoardLayout';
 import type { MissionCell, MissionHeaderView } from './MissionDetailModel';
+import { pageOffsetInParent } from './MissionPageOffset';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from './MissionIconModel';
 
 export const C = {
@@ -35,7 +37,7 @@ export interface MissionPageSize { portrait: boolean; scale: number; w: number; 
 
 let _icons: Promise<Map<MissionIcon, SpriteFrame>> | null = null;
 /** 圖集只載一次，用到的格子才切；失敗下次重試 */
-function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
+export function loadIcon(icon: MissionIcon): Promise<SpriteFrame> {
     _icons ??= Promise.resolve(new Map<MissionIcon, SpriteFrame>());
     return Promise.all([_icons, services().resource.loadSpriteFrame(MISSION_ICON_SHEET_PATH)]).then(([cache, source]) => {
         let frame = cache.get(icon);
@@ -150,6 +152,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     constructor(parent: Node, name: string) {
         this._parent = parent;
         this.node = this._child(name, parent);
+        // Every screen on this base redraws itself on a size change (`_onResize`)
+        markSelfRedrawing(this.node);
         this.node.addComponent(BlockInputEvents);
         this.node.addComponent(UIOpacity);
         this._shade = this._child('Shade', this.node).addComponent(Graphics);
@@ -170,7 +174,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     public destroy(): void {
         this.close();
         if (this._parent.isValid) this._parent.off(Node.EventType.SIZE_CHANGED, this._onResize, this);
-        this.node.destroy();
+        // A scene change destroys child nodes before the owner's onDestroy runs
+        if (this.node.isValid !== false) this.node.destroy();
     }
 
     /** 畫面大小變了：用手上的資料重畫 */
@@ -189,14 +194,24 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
     }
 
     protected _hide(): void {
+        if (this.node.isValid === false) return;
         Tween.stopAllByTarget(this.node.getComponent(UIOpacity)!);
         this.node.active = false;
+    }
+
+    /** Centres the page on the parent, whatever the parent's anchor is. */
+    protected _alignToParent(): void {
+        const parent = this._parent.getComponent(UITransform);
+        if (!parent) return;
+        const { x, y } = pageOffsetInParent(parent.contentSize.width, parent.contentSize.height, parent.anchorX, parent.anchorY);
+        this.node.setPosition(x, y, 0);
     }
 
     /** 依螢幕大小取排版、鋪底色、清掉底圖層 */
     protected _beginPage(layoutOf: (w: number, h: number) => L): L {
         const size = this._parent.getComponent(UITransform)!.contentSize;
         const page = this._layout = layoutOf(size.width, size.height);
+        this._alignToParent();
         this.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
         this._shade.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
         this._shade.clear();

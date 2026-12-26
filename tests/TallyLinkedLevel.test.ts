@@ -37,7 +37,9 @@ export function createTallyLinkedLevelSuite(): TestSuite {
 
     suite.test('虎符詳情抽屜接線', () => {
         const src = readFileSync(join(__dirname, '../assets/scripts/ui/components/TigerTallyDetailComposite.ts'), 'utf8');
-        assert.isTrue(src.includes('tallyLinkedLevelText(data.instanceUid, services().session.tallyCards, spirits, lookup)'));
+        const note = readFileSync(join(__dirname, '../assets/scripts/ui/core/LinkedTallyNote.ts'), 'utf8');
+        assert.isTrue(src.includes('await linkedTallyNote(data)'));
+        assert.isTrue(note.includes('tallyLinkedLevelText(data.instanceUid, services().session.tallyCards, spirits, lookup)'));
         assert.isTrue(src.includes('seq === this._linkedLevelSeq'));
     });
 

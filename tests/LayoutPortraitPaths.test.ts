@@ -41,11 +41,12 @@ export function createLayoutPortraitPathsSuite(): TestSuite {
     };
     const flat = (n: any): any[] => [n, ...[...(n.children ?? []), ...(n.itemTemplate ? [n.itemTemplate] : [])].flatMap(flat)];
 
-    for (const [screenId, back] of [['general-list-screen', 'BtnBack'], ['relation-graph-screen', 'BtnClose']]) {
-        suite.test(`${screenId} 直屏：返回鈕在左上、按鈕至少 122、字至少 33`, () => {
+    // The general list keeps its back button top-right so it does not overlap the title.
+    for (const [screenId, back, side, label] of [['general-list-screen', 'BtnBack', 'right', '右上'], ['relation-graph-screen', 'BtnClose', 'left', '左上']]) {
+        suite.test(`${screenId} 直屏：返回鈕在${label}、按鈕至少 122、字至少 33`, () => {
             const nodes = flat(portraitRoot(screenId));
             const btn = nodes.find((n) => n.name === back);
-            assert.equals('{"top":24,"left":24}', JSON.stringify(btn.widget));
+            assert.equals(`{"top":24,"${side}":24}`, JSON.stringify(btn.widget));
             const bad = nodes.filter((n) => (n.type === 'label' && !(n.fontSize >= 33)) || (n.type === 'button' && !(n.width >= 122 && n.height >= 122)));
             assert.equals('', bad.map((n) => n.name).join(','));
         });

@@ -5,8 +5,8 @@
 import type { EnergyLevel } from '../LifeEnergy';
 import { consumePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
 import type { PracticeQuotaConfig, PracticeQuotaState } from '../LifeSkillPracticeQuota';
-import { LIFE_WORK, rollLifeWork, workJobOf } from './LifeWork';
-import type { LifeWorkFile, LifeWorkResult, LifeWorker } from './LifeWork';
+import { LIFE_WORK, rollLifeWork, workJobOf, workPerSeasonOf } from './LifeWork';
+import type { LifeWorkFile, LifeWorkGrade, LifeWorkResult, LifeWorker } from './LifeWork';
 import type { LifePurse } from './LifePurse';
 
 /** 不能打工的原因；顯示文字的翻譯鍵為 life.work.no.<原因> */
@@ -43,16 +43,22 @@ export interface LifeWorkMoment {
     readonly causeId?: string | null;
 }
 
-export class LifeWorkDesk {
-    private readonly limits: PracticeQuotaConfig;
+/** 小遊戲成績 0/1/2 對應的打工結果 */
+const MINI_GRADES: readonly LifeWorkGrade[] = ['flop', 'ok', 'great'];
 
-    public constructor(private readonly port: LifeWorkDeskPort, private readonly file: LifeWorkFile = LIFE_WORK) {
-        this.limits = { perGeneralPerSeason: file.perSeason, protagonistPerSeason: file.perSeason };
+export class LifeWorkDesk {
+    public constructor(private readonly port: LifeWorkDeskPort, private readonly file: LifeWorkFile = LIFE_WORK) {}
+
+    /** 這家店的次數上限（店有填 perSeason 用店的，否則全域） */
+    private limitsOf(venueId: string): PracticeQuotaConfig {
+        const n = workPerSeasonOf(venueId, this.file);
+        return { perGeneralPerSeason: n, protagonistPerSeason: n };
     }
 
-    /** 這位武將本季還能打工幾次 */
-    public left(generalId: string, seasonKey: string): number {
-        return practiceRemaining(this.port.quota(), seasonKey, generalId, this.limits);
+    /** 這位武將本季還能打工幾次（不指定店＝用全域上限） */
+    public left(generalId: string, seasonKey: string, venueId?: string): number {
+        const limits = this.limitsOf(venueId ?? '');
+        return practiceRemaining(this.port.quota(), seasonKey, generalId, limits);
     }
 
     /** 能打工回 null，否則回原因（給按鈕變灰用）。closed＝第一次發薪前，還不能付工錢 */
@@ -62,18 +68,23 @@ export class LifeWorkDesk {
         if (!this.port.purse.ready) return 'closed';
         if (this.port.isBusy(id)) return 'busy';
         if (req.energy === 'exhausted') return 'tired';
-        return this.left(id, req.seasonKey) > 0 ? null : 'quota';
+        return this.left(id, req.seasonKey, req.venueId) > 0 ? null : 'quota';
     }
 
-    public work(req: LifeWorkRequest): LifeWorkOutcome {
+    /** 小遊戲打完的結算；null＝中途離開，不結算、不扣次數 */
+    public workMini(req: LifeWorkRequest, played: { readonly grade: 0 | 1 | 2 } | null): LifeWorkOutcome | null {
+        return played ? this.work(req, MINI_GRADES[played.grade]) : null;
+    }
+
+    public work(req: LifeWorkRequest, forced?: LifeWorkGrade): LifeWorkOutcome {
         const reason = this.blockOf(req);
         if (reason) return { ok: false, reason };
-        const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file);
+        const result = rollLifeWork(req.venueId, req.worker, this.port.rng, this.file, forced);
         const id = req.worker.generalId;
         if (!result) return { ok: false, reason: 'no_job' };
         if (!this.port.purse.earn(id, result.gold)) return { ok: false, reason: 'closed' };
-        this.port.commit(id, result.skillId, result.exp, consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limits).state);
-        return { ok: true, result, left: this.left(id, req.seasonKey) };
+        this.port.commit(id, result.skillId, result.exp, consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state);
+        return { ok: true, result, left: this.left(id, req.seasonKey, req.venueId) };
     }
 }
 

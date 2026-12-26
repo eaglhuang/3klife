@@ -1,0 +1,8 @@
+{
+  "task": "event-modal-1224",
+  "requests": [
+    { "key": "ui.eventModal.cost.gold", "zhTW": "花費黃金 {0}", "screen": "lobby", "maxWidth": 10, "note": "事件彈窗按鈕上的代價；{0} 是數量。" },
+    { "key": "ui.eventModal.cost.food", "zhTW": "花費糧草 {0}", "screen": "lobby", "maxWidth": 10, "note": "事件彈窗按鈕上的代價；{0} 是數量。" },
+    { "key": "ui.eventModal.cost.none", "zhTW": "不花資源", "screen": "lobby", "maxWidth": 8, "note": "這個選項沒有任何花費。" }
+  ]
+}

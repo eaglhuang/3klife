@@ -1,0 +1,40 @@
+{
+  "task": "work-mini-feel-1224",
+  "requests": [
+    {
+      "key": "work.mini.feel.perfect",
+      "zhTW": "正中！",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "打工小遊戲（鐵匠、釣魚）打中綠心時跳出的浮字；短促、有手感的讚嘆。"
+    },
+    {
+      "key": "work.mini.feel.good",
+      "zhTW": "還行",
+      "screen": "work",
+      "maxWidth": 4,
+      "note": "打工小遊戲擦邊（黃邊）時跳出的浮字；平淡、不貶低。"
+    },
+    {
+      "key": "work.mini.feel.miss",
+      "zhTW": "沒敲到",
+      "screen": "work",
+      "maxWidth": 6,
+      "note": "打工小遊戲沒敲到時跳出的浮字；口語、輕描淡寫。"
+    },
+    {
+      "key": "work.mini.feel.big",
+      "zhTW": "大成功！",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "打工小遊戲連續完美達到倍數時的大成功浮字；最響亮的一句。"
+    },
+    {
+      "key": "work.mini.feel.combo",
+      "zhTW": "連擊 {0}",
+      "screen": "work",
+      "maxWidth": 8,
+      "note": "連擊提示；{0} 為連擊數，不要改動位置。"
+    }
+  ]
+}

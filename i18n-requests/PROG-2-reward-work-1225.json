@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-reward-work-1225",
+  "requests": [
+    {
+      "key": "ui.reward.title.work",
+      "zhTW": "打工所得",
+      "screen": "reward",
+      "maxWidth": 8,
+      "note": "領獎畫面標題"
+    },
+    {
+      "key": "ui.reward.source.work",
+      "zhTW": "武將打工賺到的",
+      "screen": "reward",
+      "maxWidth": 14,
+      "note": "領獎畫面來源說明"
+    },
+    {
+      "key": "ui.reward.item.work_wage",
+      "zhTW": "{0}的工錢 {1}，歸本人",
+      "screen": "reward",
+      "maxWidth": 18,
+      "note": "{0}=武將名、{1}=金額；中性寫法，不分性別"
+    },
+    {
+      "key": "ui.reward.item.work_label",
+      "zhTW": "打工工錢",
+      "screen": "reward",
+      "maxWidth": 8,
+      "note": "工錢列的小標"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "shops": {
     "mkt_pharmacy": { "name": "清世藥鋪", "keeper": "郎中", "line": "出門在外，備藥隨身最不能少！", "actions": ["買傷藥", "調理體力", "買解毒劑"] },
     "mkt_smithy": { "name": "百鍊鐵匠鋪", "keeper": "鐵匠", "line": "要打刀還是修甲？爐火正旺著呢！", "actions": ["打造兵器", "修補甲冑", "買鐵料"] },
-    "mkt_tavern": { "name": "長安酒館", "keeper": "掌櫃", "line": "今天來壺好酒，坐下聊聊吧。", "actions": ["買美酒", "請兄弟喝一杯", "打聽消息"] },
+    "mkt_tavern": { "name": "長安酒樓", "keeper": "掌櫃", "line": "今天來壺好酒，坐下聊聊吧。", "actions": ["買美酒", "請兄弟喝一杯", "打聽消息"] },
     "mkt_teahouse": { "name": "清風茶館", "keeper": "茶博士", "line": "熱茶剛沏好，坐下來歇歇腳吧！", "actions": ["品茶", "打聽軍情", "買茶葉"] }
   }
 }

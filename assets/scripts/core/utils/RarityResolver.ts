@@ -1,5 +1,6 @@
 // @spec-source → docs/資料中心架構規格書.md §3.3 (DC-0-0003)
 import { GeneralConfig, GeneralDetailRarityTier, CharacterCategory } from '../models/GeneralUnit';
+import { percentView } from '../systems/StatLayers';
 
 /** rarity-thresholds.json 的型別結構 */
 interface RarityThresholds {
@@ -113,8 +114,10 @@ export function resolveRarityTier(config: GeneralConfig): GeneralDetailRarityTie
     return _thresholds.categoryOverrides[cat];
   }
 
-  const maxStat = calcMaxStat(config);
-  const avg5 = calcAvg5(config);
+  // 門檻是百分制：大數值層（學府畢業生等）先換算再比
+  const view = percentView(config);
+  const maxStat = calcMaxStat(view);
+  const avg5 = calcAvg5(view);
 
   const tierByMax = resolveTierFromAxis(maxStat, _thresholds.axes.maxStat, _thresholds.tierOrder);
   const tierByAvg = resolveTierFromAxis(avg5, _thresholds.axes.avg5, _thresholds.tierOrder);

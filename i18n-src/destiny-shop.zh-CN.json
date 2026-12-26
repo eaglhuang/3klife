@@ -1,0 +1,20 @@
+{
+  "destiny.shop.blocked.noCredit": "天命值未满 {0}，尚无兑换资格",
+  "destiny.shop.blocked.notInPool": "这位不在本池，无法兑换",
+  "destiny.shop.blocked.notSsr": "天命商店只能兑换 SSR",
+  "destiny.shop.tag": "▸ 天命商店",
+  "destiny.shop.tag.ready": "▸ 天命商店（可兑换）",
+  "destiny.shop.noShop": "此池不累计天命值",
+  "destiny.shop.value": "天命值：{0}/{1}",
+  "destiny.shop.withCredits": "{0} · 可换 {1} 次",
+  "destiny.shop.creditsLine": "可兑换 {0} 次 · 再抽 {1} 抽得下一次",
+  "destiny.shop.armed": "命运之轮已转至尽头——再按一次确认兑换“{0}”。",
+  "destiny.shop.done": "已兑换“{0}”。",
+  "destiny.shop.title": "天命商店 · {0}",
+  "destiny.shop.emptyHint": "本池目前没有可兑换的 SSR。",
+  "destiny.shop.target": "兑换对象：{0}（SSR）",
+  "destiny.shop.targetNone": "兑换对象：－",
+  "destiny.shop.rule": "每在本池累计 {0} 抽，可任选一位本池 SSR 兑换；兑换不算抽数，资格不会过期。",
+  "destiny.shop.confirm": "确认兑换",
+  "destiny.shop.exchange": "兑换"
+}

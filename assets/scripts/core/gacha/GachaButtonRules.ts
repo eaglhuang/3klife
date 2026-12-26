@@ -74,9 +74,15 @@ export function formatCurrencyAmount(value: number): string {
     return safe.toLocaleString('zh-TW');
 }
 
+/** Currencies always visible on the gacha page; the rest open from the "more" button. */
+export const GACHA_WALLET_PRIMARY: readonly GachaCurrencyId[] = ['gems', 'tickets'];
+
 /** 全部資源（轉蛋畫面頂部資源列）：「靈玉 1,280　銅錢符 1,500　…」 */
-export function formatGachaWalletStrip(wallet: Readonly<Partial<GachaWalletDto>>): string {
-    return GACHA_WALLET_DISPLAY_ORDER.map((key) => `${CURRENCY_LABELS[key]} ${formatCurrencyAmount(wallet[key] ?? 0)}`).join('　');
+export function formatGachaWalletStrip(
+    wallet: Readonly<Partial<GachaWalletDto>>,
+    keys: readonly GachaCurrencyId[] = GACHA_WALLET_DISPLAY_ORDER,
+): string {
+    return keys.map((key) => `${CURRENCY_LABELS[key]} ${formatCurrencyAmount(wallet[key] ?? 0)}`).join('　');
 }
 
 /** 該池可用的資源餘額：「銅錢符 1,500 ・ 靈玉 1,280」 */

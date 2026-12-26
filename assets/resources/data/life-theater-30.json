@@ -1,0 +1,1267 @@
+{
+  "schema": "life-theater-30.v1",
+  "source": "doc_spec_1755 v1.1 (planning/antigravity a6439ff6a6)",
+  "note": "小劇場 30 則。只放結構與文字 key，台詞與說明文字由 i18n 提供。好感 tier 對應見 LifeTheater.ts（小/中/大 對應既有 life_auto_* 動作，每對每季上限 2 次，不改上限）。storyOnlyPayment 表示主公付錢只演劇情，不扣款。",
+  "theaters": [
+    {
+      "id": "t01",
+      "titleKey": "life.theater.t01.title",
+      "allusionKey": "life.theater.t01.allusion",
+      "sceneId": "mkt_bookshop",
+      "triggerKey": "life.theater.t01.trigger",
+      "lordPresent": true,
+      "relation": "peer",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t01.beat1",
+        "life.theater.t01.beat2",
+        "life.theater.t01.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t01.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t01.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t01.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "titleKey": "life.theater.t02.title",
+      "allusionKey": "life.theater.t02.allusion",
+      "sceneId": "mkt_street",
+      "triggerKey": "life.theater.t02.trigger",
+      "lordPresent": true,
+      "relation": "friend",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t02.beat1",
+        "life.theater.t02.beat2",
+        "life.theater.t02.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t02.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t02.end.watch",
+          "affinityTier": "大升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t02.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "titleKey": "life.theater.t03.title",
+      "allusionKey": "life.theater.t03.allusion",
+      "sceneId": "mkt_teahouse",
+      "triggerKey": "life.theater.t03.trigger",
+      "lordPresent": true,
+      "relation": "rival",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": true,
+      "beatKeys": [
+        "life.theater.t03.beat1",
+        "life.theater.t03.beat2",
+        "life.theater.t03.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t03.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t03.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t03.end.fan",
+          "affinityTier": "中降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "titleKey": "life.theater.t04.title",
+      "allusionKey": "life.theater.t04.allusion",
+      "sceneId": "mkt_clinic",
+      "triggerKey": "life.theater.t04.trigger",
+      "lordPresent": true,
+      "relation": "mentor",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t04.beat1",
+        "life.theater.t04.beat2",
+        "life.theater.t04.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t04.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t04.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t04.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "titleKey": "life.theater.t05.title",
+      "allusionKey": "life.theater.t05.allusion",
+      "sceneId": "mkt_tavern",
+      "triggerKey": "life.theater.t05.trigger",
+      "lordPresent": true,
+      "relation": "oath",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t05.beat1",
+        "life.theater.t05.beat2",
+        "life.theater.t05.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t05.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t05.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t05.end.fan",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "titleKey": "life.theater.t06.title",
+      "allusionKey": "life.theater.t06.allusion",
+      "sceneId": "mil_arena",
+      "triggerKey": "life.theater.t06.trigger",
+      "lordPresent": true,
+      "relation": "peer",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t06.beat1",
+        "life.theater.t06.beat2",
+        "life.theater.t06.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t06.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t06.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t06.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "titleKey": "life.theater.t07.title",
+      "allusionKey": "life.theater.t07.allusion",
+      "sceneId": "mkt_grocery",
+      "triggerKey": "life.theater.t07.trigger",
+      "lordPresent": true,
+      "relation": "family",
+      "headcount": {
+        "min": 2,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t07.beat1",
+        "life.theater.t07.beat2",
+        "life.theater.t07.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t07.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t07.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t07.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t08",
+      "titleKey": "life.theater.t08.title",
+      "allusionKey": "life.theater.t08.allusion",
+      "sceneId": "mkt_tavern",
+      "triggerKey": "life.theater.t08.trigger",
+      "lordPresent": true,
+      "relation": "rival",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": true,
+      "beatKeys": [
+        "life.theater.t08.beat1",
+        "life.theater.t08.beat2",
+        "life.theater.t08.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t08.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t08.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t08.end.fan",
+          "affinityTier": "中降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "titleKey": "life.theater.t09.title",
+      "allusionKey": "life.theater.t09.allusion",
+      "sceneId": "gov_strategy",
+      "triggerKey": "life.theater.t09.trigger",
+      "lordPresent": true,
+      "relation": "mentor",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t09.beat1",
+        "life.theater.t09.beat2",
+        "life.theater.t09.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t09.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t09.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t09.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "titleKey": "life.theater.t10.title",
+      "allusionKey": "life.theater.t10.allusion",
+      "sceneId": "mkt_inn",
+      "triggerKey": "life.theater.t10.trigger",
+      "lordPresent": true,
+      "relation": "oath",
+      "headcount": {
+        "min": 3,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t10.beat1",
+        "life.theater.t10.beat2",
+        "life.theater.t10.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t10.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t10.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t10.end.fan",
+          "affinityTier": "大升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "titleKey": "life.theater.t11.title",
+      "allusionKey": "life.theater.t11.allusion",
+      "sceneId": "mil_range",
+      "triggerKey": "life.theater.t11.trigger",
+      "lordPresent": true,
+      "relation": "family",
+      "headcount": {
+        "min": 3,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t11.beat1",
+        "life.theater.t11.beat2",
+        "life.theater.t11.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t11.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t11.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t11.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "titleKey": "life.theater.t12.title",
+      "allusionKey": "life.theater.t12.allusion",
+      "sceneId": "mkt_grocery",
+      "triggerKey": "life.theater.t12.trigger",
+      "lordPresent": true,
+      "relation": "family",
+      "headcount": {
+        "min": 2,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t12.beat1",
+        "life.theater.t12.beat2",
+        "life.theater.t12.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t12.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t12.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t12.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t13",
+      "titleKey": "life.theater.t13.title",
+      "allusionKey": "life.theater.t13.allusion",
+      "sceneId": "mkt_pharmacy",
+      "triggerKey": "life.theater.t13.trigger",
+      "lordPresent": true,
+      "relation": "family",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t13.beat1",
+        "life.theater.t13.beat2",
+        "life.theater.t13.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t13.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t13.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t13.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t14",
+      "titleKey": "life.theater.t14.title",
+      "allusionKey": "life.theater.t14.allusion",
+      "sceneId": "mil_granary",
+      "triggerKey": "life.theater.t14.trigger",
+      "lordPresent": true,
+      "relation": "family",
+      "headcount": {
+        "min": 2,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t14.beat1",
+        "life.theater.t14.beat2",
+        "life.theater.t14.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t14.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t14.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t14.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t15",
+      "titleKey": "life.theater.t15.title",
+      "allusionKey": "life.theater.t15.allusion",
+      "sceneId": "mkt_smithy",
+      "triggerKey": "life.theater.t15.trigger",
+      "lordPresent": true,
+      "relation": "mentor",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t15.beat1",
+        "life.theater.t15.beat2",
+        "life.theater.t15.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t15.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t15.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t15.end.fan",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t16",
+      "titleKey": "life.theater.t16.title",
+      "allusionKey": "life.theater.t16.allusion",
+      "sceneId": "mkt_pharmacy",
+      "triggerKey": "life.theater.t16.trigger",
+      "lordPresent": true,
+      "relation": "mentor",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t16.beat1",
+        "life.theater.t16.beat2",
+        "life.theater.t16.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t16.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t16.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t16.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t17",
+      "titleKey": "life.theater.t17.title",
+      "allusionKey": "life.theater.t17.allusion",
+      "sceneId": "mil_arena",
+      "triggerKey": "life.theater.t17.trigger",
+      "lordPresent": true,
+      "relation": "mentor",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t17.beat1",
+        "life.theater.t17.beat2",
+        "life.theater.t17.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t17.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t17.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t17.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t18",
+      "titleKey": "life.theater.t18.title",
+      "allusionKey": "life.theater.t18.allusion",
+      "sceneId": "mil_arena",
+      "triggerKey": "life.theater.t18.trigger",
+      "lordPresent": true,
+      "relation": "peer",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t18.beat1",
+        "life.theater.t18.beat2",
+        "life.theater.t18.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t18.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t18.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t18.end.fan",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t19",
+      "titleKey": "life.theater.t19.title",
+      "allusionKey": "life.theater.t19.allusion",
+      "sceneId": "mkt_smithy",
+      "triggerKey": "life.theater.t19.trigger",
+      "lordPresent": true,
+      "relation": "peer",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t19.beat1",
+        "life.theater.t19.beat2",
+        "life.theater.t19.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t19.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t19.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t19.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t20",
+      "titleKey": "life.theater.t20.title",
+      "allusionKey": "life.theater.t20.allusion",
+      "sceneId": "mil_granary",
+      "triggerKey": "life.theater.t20.trigger",
+      "lordPresent": true,
+      "relation": "peer",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t20.beat1",
+        "life.theater.t20.beat2",
+        "life.theater.t20.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t20.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t20.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t20.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t21",
+      "titleKey": "life.theater.t21.title",
+      "allusionKey": "life.theater.t21.allusion",
+      "sceneId": "mkt_street",
+      "triggerKey": "life.theater.t21.trigger",
+      "lordPresent": true,
+      "relation": "friend",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t21.beat1",
+        "life.theater.t21.beat2",
+        "life.theater.t21.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t21.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t21.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t21.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t22",
+      "titleKey": "life.theater.t22.title",
+      "allusionKey": "life.theater.t22.allusion",
+      "sceneId": "mkt_pharmacy",
+      "triggerKey": "life.theater.t22.trigger",
+      "lordPresent": true,
+      "relation": "friend",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t22.beat1",
+        "life.theater.t22.beat2",
+        "life.theater.t22.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t22.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t22.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t22.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t23",
+      "titleKey": "life.theater.t23.title",
+      "allusionKey": "life.theater.t23.allusion",
+      "sceneId": "mkt_street",
+      "triggerKey": "life.theater.t23.trigger",
+      "lordPresent": true,
+      "relation": "friend",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t23.beat1",
+        "life.theater.t23.beat2",
+        "life.theater.t23.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t23.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t23.end.watch",
+          "affinityTier": "大升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t23.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t24",
+      "titleKey": "life.theater.t24.title",
+      "allusionKey": "life.theater.t24.allusion",
+      "sceneId": "mkt_pharmacy",
+      "triggerKey": "life.theater.t24.trigger",
+      "lordPresent": true,
+      "relation": "friend",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t24.beat1",
+        "life.theater.t24.beat2",
+        "life.theater.t24.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t24.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t24.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t24.end.fan",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "titleKey": "life.theater.t25.title",
+      "allusionKey": "life.theater.t25.allusion",
+      "sceneId": "mil_arena",
+      "triggerKey": "life.theater.t25.trigger",
+      "lordPresent": true,
+      "relation": "oath",
+      "headcount": {
+        "min": 3,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t25.beat1",
+        "life.theater.t25.beat2",
+        "life.theater.t25.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t25.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t25.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t25.end.fan",
+          "affinityTier": "大升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t26",
+      "titleKey": "life.theater.t26.title",
+      "allusionKey": "life.theater.t26.allusion",
+      "sceneId": "mkt_street",
+      "triggerKey": "life.theater.t26.trigger",
+      "lordPresent": true,
+      "relation": "oath",
+      "headcount": {
+        "min": 3,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t26.beat1",
+        "life.theater.t26.beat2",
+        "life.theater.t26.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t26.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t26.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t26.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t27",
+      "titleKey": "life.theater.t27.title",
+      "allusionKey": "life.theater.t27.allusion",
+      "sceneId": "mkt_smithy",
+      "triggerKey": "life.theater.t27.trigger",
+      "lordPresent": true,
+      "relation": "oath",
+      "headcount": {
+        "min": 2,
+        "max": 3
+      },
+      "nonKillKin": false,
+      "beatKeys": [
+        "life.theater.t27.beat1",
+        "life.theater.t27.beat2",
+        "life.theater.t27.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t27.end.persuade",
+          "affinityTier": "中升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t27.end.watch",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t27.end.fan",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t28",
+      "titleKey": "life.theater.t28.title",
+      "allusionKey": "life.theater.t28.allusion",
+      "sceneId": "mkt_smithy",
+      "triggerKey": "life.theater.t28.trigger",
+      "lordPresent": true,
+      "relation": "rival",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": true,
+      "beatKeys": [
+        "life.theater.t28.beat1",
+        "life.theater.t28.beat2",
+        "life.theater.t28.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t28.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t28.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t28.end.fan",
+          "affinityTier": "中降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t29",
+      "titleKey": "life.theater.t29.title",
+      "allusionKey": "life.theater.t29.allusion",
+      "sceneId": "mil_granary",
+      "triggerKey": "life.theater.t29.trigger",
+      "lordPresent": true,
+      "relation": "rival",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": true,
+      "beatKeys": [
+        "life.theater.t29.beat1",
+        "life.theater.t29.beat2",
+        "life.theater.t29.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t29.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t29.end.watch",
+          "affinityTier": "中升",
+          "bestAnswer": true,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t29.end.fan",
+          "affinityTier": "中降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    },
+    {
+      "id": "t30",
+      "titleKey": "life.theater.t30.title",
+      "allusionKey": "life.theater.t30.allusion",
+      "sceneId": "mkt_street",
+      "triggerKey": "life.theater.t30.trigger",
+      "lordPresent": true,
+      "relation": "rival",
+      "headcount": {
+        "min": 2,
+        "max": 2
+      },
+      "nonKillKin": true,
+      "beatKeys": [
+        "life.theater.t30.beat1",
+        "life.theater.t30.beat2",
+        "life.theater.t30.beat3"
+      ],
+      "endings": [
+        {
+          "id": "persuade",
+          "textKey": "life.theater.t30.end.persuade",
+          "affinityTier": "小升",
+          "bestAnswer": false,
+          "storyOnlyPayment": true
+        },
+        {
+          "id": "watch",
+          "textKey": "life.theater.t30.end.watch",
+          "affinityTier": "小降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        },
+        {
+          "id": "fan",
+          "textKey": "life.theater.t30.end.fan",
+          "affinityTier": "中降",
+          "bestAnswer": false,
+          "storyOnlyPayment": false
+        }
+      ]
+    }
+  ]
+}

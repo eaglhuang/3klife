@@ -29,14 +29,14 @@ export function createSortiePredictionSuite(): TestSuite {
         assert.equals('勢均力敵', p.result);
     });
 
-    suite.test('主將明顯較強（武力 200 對 40）：攻方優勢', () => {
-        const p = predictSortieOutcome(gen({ str: 200 }), gen({ str: 40 }));
+    suite.test('主將明顯較強（武力與統率 120 對 10）：攻方優勢', () => {
+        const p = predictSortieOutcome(gen({ str: 120, lea: 120 }), gen({ str: 10, lea: 10 }));
         assert.equals('攻方優勢', p.result);
         assert.isTrue(p.winRate > 65, `勝率 ${p.winRate}`);
     });
 
-    suite.test('主將明顯較弱（武力 40 對 200）：攻方劣勢', () => {
-        const p = predictSortieOutcome(gen({ str: 40 }), gen({ str: 200 }));
+    suite.test('主將明顯較弱（武力與統率 10 對 120）：攻方劣勢', () => {
+        const p = predictSortieOutcome(gen({ str: 10, lea: 10 }), gen({ str: 120, lea: 120 }));
         assert.equals('攻方劣勢', p.result);
         assert.isTrue(p.winRate < 45, `勝率 ${p.winRate}`);
     });

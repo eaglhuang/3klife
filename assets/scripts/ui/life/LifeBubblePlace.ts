@@ -32,11 +32,12 @@ export function placeBubble(speakerX: number, headY: number, w: number, h: numbe
     let y = clampY(headY);
     if (!free(y)) {
         let best: number | null = null;
-        for (const o of others) {
-            for (const v of [clampY(o.y + o.h + STACK_GAP), clampY(o.y - h - STACK_GAP)]) {
-                if (free(v) && (best === null || Math.abs(v - headY) < Math.abs(best - headY))) best = v;
-            }
-        }
+        const take = (v: number): void => {
+            if (free(v) && (best === null || Math.abs(v - headY) < Math.abs(best - headY))) best = v;
+        };
+        // 先往上疊（往下會蓋到人臉），上面放不下才往下
+        others.forEach((o) => take(clampY(o.y + o.h + STACK_GAP)));
+        if (best === null) others.forEach((o) => take(clampY(o.y - h - STACK_GAP)));
         if (best !== null) y = best;
     }
     const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));

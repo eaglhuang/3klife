@@ -15,8 +15,9 @@ import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { TallyCardData } from './TigerTallyComposite';
 import { SPIRIT_TALLY_DETAIL_SCREEN_ID, spiritTallyDetailOfTally } from '../core/SpiritTallyDetailView';
-import { tallyLinkedLevelText } from '../core/SpiritTallyChain';
-import { withSpiritCardDetailFallback } from '../core/SpiritCardDetailTexts';
+import { linkedTallyNote } from '../core/LinkedTallyNote';
+import { peekOrientation } from '../core/OrientationManager';
+import { openTallyDetailPortrait, type TallyDetailPortraitPage } from './TallyDetailPortraitPage';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 
 const { ccclass } = _decorator;
@@ -41,6 +42,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
     private _visible = false;
     /** 虎符層級是非同步讀英靈卡；連點兩張虎符時，前一張晚到的結果不能蓋上來 */
     private _linkedLevelSeq = 0;
+    private _portrait: TallyDetailPortraitPage | null = null;
 
     protected onDestroy(): void {
         this.unmount();
@@ -48,6 +50,8 @@ export class TigerTallyDetailComposite extends CompositePanel {
     }
 
     public async show(data: TallyCardData): Promise<void> {
+        // Portrait uses its own full page over the canvas; landscape keeps the side drawer.
+        if (peekOrientation() === 'portrait' && this._showPortrait(data)) return;
         if (!this._isMounted) {
             await this.mount(SPIRIT_TALLY_DETAIL_SCREEN_ID);
             this._isMounted = true;
@@ -59,7 +63,26 @@ export class TigerTallyDetailComposite extends CompositePanel {
         this.playEnterTransition(this.node, { enter: 'slideLeft', duration: 0.2 });
     }
 
+    private _showPortrait(data: TallyCardData): boolean {
+        const canvas = this.node.parent;
+        const size = canvas?.getComponent(UITransform);
+        if (!canvas || !size) return false;
+        this._portrait?.close();
+        this.node.active = false;
+        this._visible = true;
+        this._portrait = openTallyDetailPortrait(canvas, { width: size.width, height: size.height }, data,
+            linkedTallyNote(data), () => {
+                this._portrait = null;
+                this._visible = false;
+            });
+        return true;
+    }
+
     public hide(): void {
+        if (this._portrait) {
+            this._portrait.close();
+            return;
+        }
         if (!this._visible) return;
         this._visible = false;
         this.playExitTransition(this.node, { exit: 'slideRight', duration: 0.18 }, () => {
@@ -94,14 +117,7 @@ export class TigerTallyDetailComposite extends CompositePanel {
     private async _applyLinkedTallyLevel(data: TallyCardData): Promise<void> {
         const seq = ++this._linkedLevelSeq;
         this._binder?.setTexts({ linkedTallyLabel: '' });
-        let text = '';
-        try {
-            const spirits = (await services().legacy?.getArchiver().getAllSpiritCards()) ?? [];
-            const lookup = withSpiritCardDetailFallback((key, ...args) => services().i18n.t(key, ...args));
-            text = tallyLinkedLevelText(data.instanceUid, services().session.tallyCards, spirits, lookup);
-        } catch {
-            text = '';
-        }
+        const text = await linkedTallyNote(data);
         if (seq === this._linkedLevelSeq) this._binder?.setTexts({ linkedTallyLabel: text });
     }
 

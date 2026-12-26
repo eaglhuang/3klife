@@ -11,6 +11,7 @@
  *    - 雙星輝映：雙親各自持有 >= 3★ 且不同類型的藍/紅因子 → 前 12 回合覺醒率 +5%
  */
 import type { GeneralConfig, GeneralGeneConfig } from '../models/GeneralUnit';
+import { percentView } from './StatLayers';
 
 export type EpithetId = 'civil_martial' | 'foes_to_allies' | 'twin_stars';
 
@@ -146,7 +147,8 @@ function isRareSurname(guest: GeneralConfig, roster: readonly GeneralConfig[] | 
     return sameCount / roster.length < maxShare;
 }
 
-function statValue(general: GeneralConfig, key: 'str' | 'int' | 'lea' | 'pol'): number {
+function statValue(source: GeneralConfig, key: 'str' | 'int' | 'lea' | 'pol'): number {
+    const general = percentView(source);
     const nested = general.stats?.[key];
     const direct = (general as unknown as Record<string, number | undefined>)[key];
     return typeof nested === 'number' ? nested : (typeof direct === 'number' ? direct : 0);

@@ -12,6 +12,19 @@ const N = CHESS_SIZE * CHESS_SIZE;
 const AI_DELAY = 0.5;
 type Cell = 0 | 1 | 2;
 
+/** 棋盤格線（畫在各格中心，棋子落在交叉點上）：回傳 [x1, y1, x2, y2] 線段 */
+export function chessGridLines(w: number, h: number, size = CHESS_SIZE): [number, number, number, number][] {
+    const cw = w / size;
+    const ch = h / size;
+    const lines: [number, number, number, number][] = [];
+    for (let i = 0; i < size; i++) {
+        const x = cw * (i + 0.5);
+        const y = ch * (i + 0.5);
+        lines.push([x, ch * 0.5, x, h - ch * 0.5], [cw * 0.5, y, w - cw * 0.5, y]);
+    }
+    return lines;
+}
+
 const BOARD = { fx: 0.18, fy: 0.04, fw: 0.64, fh: 0.88 };
 const art: ArtPart[] = [
     { id: 'bg', slot: 'background', shape: 'tea_table', sprite: 'life/skill-art/popups/chess_art', source: 'existing', fx: 0, fy: 0, fw: 1, fh: 1, missingArt: '棋藝彈出插圖（棋盤與棋罐）' },

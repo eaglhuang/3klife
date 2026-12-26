@@ -1,0 +1,6 @@
+{
+  "task": "academy-festival-1224",
+  "requests": [
+    {"key":"ui.academy.ledger.source.festival","zhTW":"風華祭","screen":"academy","maxWidth":8,"note":"學識點帳本：風華祭排名賽入帳"}
+  ]
+}

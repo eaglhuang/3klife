@@ -1,0 +1,61 @@
+{
+  "task": "life-radial-1224",
+  "requests": [
+    {
+      "key": "life.radial.chat",
+      "zhTW": "聊天",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "圓形選單按鈕"
+    },
+    {
+      "key": "life.radial.gift",
+      "zhTW": "送禮",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "圓形選單按鈕"
+    },
+    {
+      "key": "life.radial.eat",
+      "zhTW": "一起吃飯",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "圓形選單按鈕"
+    },
+    {
+      "key": "life.radial.spar",
+      "zhTW": "切磋",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "圓形選單按鈕"
+    },
+    {
+      "key": "life.radial.cancel",
+      "zhTW": "取消",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "圓形選單按鈕"
+    },
+    {
+      "key": "life.radial.eat_done",
+      "zhTW": "這頓飯吃得開心！好感 +{0}",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "頭上泡泡；{0}＝好感增加數"
+    },
+    {
+      "key": "life.radial.spar_done",
+      "zhTW": "打得痛快！好感 +{0}",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "頭上泡泡；{0}＝好感增加數"
+    },
+    {
+      "key": "life.radial.capped",
+      "zhTW": "這季已經做過很多次了",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "頭上泡泡：本季次數用完"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
  * 文字走 t(key, zhTW) 注入；申請檔見 i18n-requests/PROG-2-12646.json。
  */
 import type { CityOwnerHistory, Translate } from './CityOwnerHistory';
-import { seasonWhen } from './CityOwnerHistory';
+import { seasonWhen, fillSlots } from './CityOwnerHistory';
 import type { GradedEvent } from './SeasonShowTypes';
 
 export const RECENT_EVENT_SEASONS = 3;
@@ -106,9 +106,9 @@ export function eventLine(
     const nm = (id: string | null): string => id === 'player' ? t('world.map.card.ev.player', '你')
         : id ? (nameOf(id) ?? t('world.map.owner.some', '有主')) : t('world.map.owner.none', '無主');
     const [key, zh] = TEXTS[r.kind];
-    const body = t(key, zh).replace('{1}', nm(r.actor)).replace('{2}', nm(r.target));
+    const body = fillSlots(t(key, zh), { 1: nm(r.actor), 2: nm(r.target) });
     const when = seasonWhen(r.season, current, t);
-    return fitLine(when ? `${when}：${body}` : body);
+    return fitLine(when ? fillSlots(t('world.map.card.ev.line', '{0}：{1}'), { 0: when, 1: body }) : body);
 }
 
 /** 資訊卡要加的段落（標題＋事件行）；沒有大事回空陣列，畫面不顯示該段。 */

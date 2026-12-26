@@ -24,6 +24,7 @@ import {
     type PowResolution,
     type PrisonState,
 } from '../../core/systems/PrisonerOfWar';
+import { toPower } from '../../core/systems/StatLayers';
 
 export type DisposalPhase = 'choose' | 'result';
 
@@ -241,7 +242,7 @@ export class PrisonerDisposalController {
 
         const record = current.record;
         const target = current.target as { faction?: string; str?: number; lea?: number; gender?: string };
-        texts.dispMeta = [target.faction ? rosterFactionDisplayName(target.faction) : '', typeof target.str === 'number' ? this._t('prisonerDisposal.str', '武力 {0}', target.str) : '', typeof target.lea === 'number' ? this._t('prisonerDisposal.lea', '統率 {0}', target.lea) : ''].filter(Boolean).join('  ');
+        texts.dispMeta = [target.faction ? rosterFactionDisplayName(target.faction) : '', typeof target.str === 'number' ? this._t('prisonerDisposal.str', '武力 {0}', toPower(target.str)) : '', typeof target.lea === 'number' ? this._t('prisonerDisposal.lea', '統率 {0}', toPower(target.lea)) : ''].filter(Boolean).join('  ');
         actives.dispChoosePanel = true;
         if (!this._speech) texts.dispSpeech = this._t('prisonerDisposal.ask', '這一仗抓到{0}。要怎麼處置？', record.targetName);
 

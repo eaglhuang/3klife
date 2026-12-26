@@ -25,7 +25,7 @@ export interface MissionResultLayout extends MissionPageLayout {
 const GAP = 16;
 
 /** 一排放不下就分兩排；每排格數盡量平均 */
-function gainRects(x: number, y: number, w: number, count: number, perRow: number, oneRowH: number, twoRowH: number, maxW: number): { rects: PickerRect[]; h: number } {
+export function gainRects(x: number, y: number, w: number, count: number, perRow: number, oneRowH: number, twoRowH: number, maxW: number): { rects: PickerRect[]; h: number } {
     if (count === 0) return { rects: [], h: 0 };
     const rows = Math.ceil(count / perRow);
     const cols = Math.ceil(count / rows);

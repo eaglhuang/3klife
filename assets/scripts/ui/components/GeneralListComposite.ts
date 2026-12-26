@@ -11,19 +11,22 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Graphics, EventTouch } from 'cc';
+import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, SpriteFrame, Texture2D, Graphics, EventTouch, resources, Vec2 } from 'cc';
+import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
-import { peekOrientation } from '../core/OrientationManager';
+import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { sortGenerals } from '../core/GeneralListSort';
+import { battleCapNoteLayout, generalListTops } from '../core/GeneralListLayout';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -34,6 +37,7 @@ import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
+import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
 
 const { ccclass } = _decorator;
 
@@ -99,6 +103,7 @@ const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
 };
 
 const LIST_ROOT_NAME = 'GeneralListRoot';
+const MAIN_CONTAINER_REL_PATH = 'MainContainer';
 const LIST_PANEL_REL_PATH = 'MainContainer/ListPanel';
 const LIST_REL_PATH = `${LIST_PANEL_REL_PATH}/DataList`;
 const HEADER_ROW_REL_PATH = `${LIST_PANEL_REL_PATH}/ColumnHeaderRow`;
@@ -135,7 +140,18 @@ const NPC_DIALOGUE_MODEL_OPTIONS: Array<{ value: NpcDialogueModelPreset; label: 
 const RETIRE_INK = new Color(232, 220, 190, 255);
 const RETIRE_INK_DISABLED = new Color(232, 220, 190, 90);
 /** 引擎會把底圖 alpha 乘給子節點，面板底色若半透明，整張列表的字和頭像都會變暗 */
-const PANEL_BG = new Color(10, 10, 10, 255);
+const PANEL_BG = new Color(12, 31, 74, 255);
+/** 五維圖示：欄頭與直屏卡片共用 StatIconConfig；欄頭節點名與尺寸 */
+const STAT_ICON_NODE_NAME = 'StatIcon';
+// 名冊底部說明：有人超過戰場上限才顯示；翻譯鍵未落地用中文備援
+const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
+const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
+const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
+const STAT_HEADER_ICON_SIZE = 56;
+const STAT_HEADER_ICON_Y = 14;
+const STAT_ICON_ROW_SIZE = 40;
+/** 直屏卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
+const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
 /** 列高 64 + 列距 8，頭像依此換算可見範圍 */
 const ROW_PITCH = 72;
 /** 頭像載入多抓的列數，捲動時才不會一直看到空格 */
@@ -208,12 +224,19 @@ export class GeneralListComposite extends CompositePanel {
     private _npcDialogueDevEntry = false;
     private _avatarRows: Array<{ row: Node; generalId: string; requested: boolean }> = [];
     private _avatarScrollBound = false;
-    /** 掛載時的版本；轉向時場景會重載，不必中途換 */
+    /** Layout variant this panel was mounted with; the scene reload is deferred while the list is open, so it remounts itself */
     private _portrait = false;
+    private _offRotate: (() => void) | null = null;
+    private readonly _remountOnRotate = createRotateRemount(
+        () => this.isValid && this.node.active && this._isMounted && this._portrait !== (peekOrientation() === 'portrait'),
+        () => this._remount(),
+    );
 
     // ── 生命週期 ─────────────────────────────────────────────
 
     protected onDestroy(): void {
+        this._offRotate?.();
+        this._offRotate = null;
         this.unmount();
         this._isMounted = false;
         this._binder = null;
@@ -243,11 +266,8 @@ export class GeneralListComposite extends CompositePanel {
             nodeActive: this.node.active,
         });
 
-        if (!this._isMounted) {
-            this._clearLegacySceneChildren();
-            this._portrait = peekOrientation() === 'portrait';
-            await this.mount('general-list-screen');
-            this._isMounted = true;
+        if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
+            await this._mountScreen();
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] mount completed', {
                 childCount: this.node.children.length,
             });
@@ -262,6 +282,32 @@ export class GeneralListComposite extends CompositePanel {
             sortKey: this._sortKey,
             sortAsc: this._sortAsc,
         });
+    }
+
+    private async _mountScreen(): Promise<void> {
+        if (this._isMounted) this.unmount();
+        this._isMounted = false;
+        this._clearLegacySceneChildren();
+        this._avatarScrollBound = false;
+        this._glossaryPopup = null;
+        this._npcDialogueMenuNode = null;
+        this._headerBaseLabels = {};
+        this._portrait = peekOrientation() === 'portrait';
+        await this.mount('general-list-screen');
+        this._isMounted = true;
+        this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
+    }
+
+    /** Rotation while open: same data, filter, sort and retirement selection, back at the same top row */
+    private async _remount(): Promise<void> {
+        const scroll = (): ScrollView | null => this.node.getChildByPath(this._mainPath(LIST_REL_PATH))?.getComponent(ScrollView) ?? null;
+        const topRow = Math.floor((scroll()?.getScrollOffset().y ?? 0) / this._rowPitch());
+        await this._mountScreen();
+        this._syncNpcDialogueDevToolbarVisibility();
+        this._ensureRetirementToolbar();
+        await this._repopulate();
+        if (topRow > 0) scroll()?.scrollToOffset(new Vec2(0, topRow * this._rowPitch()));
+        this._loadVisibleAvatars();
     }
 
     public hide(): void {
@@ -368,7 +414,16 @@ export class GeneralListComposite extends CompositePanel {
         await this.populateList(this._mainPath(LIST_REL_PATH), sorted, (g: GeneralConfig, row: Node) => {
             const set = (name: string, val: string | number) => {
                 const lbl = this._getRowLabel(row, name);
-                if (lbl) lbl.string = this._portrait && PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
+                if (!lbl) return;
+                const statIcon = this._portrait && ROW_STAT_ICON_ID[name] ? STAT_ICONS.find((s) => s.id === ROW_STAT_ICON_ID[name]) : undefined;
+                if (statIcon) {
+                    // 直屏：數字不加字，五維改共用圖示貼在格子左側（數字置中，不互相蓋住）
+                    lbl.string = String(val);
+                    const w = lbl.node.getComponent(UITransform)?.width ?? 130;
+                    this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, -w / 2 + STAT_ICON_ROW_SIZE / 2 + 2);
+                    return;
+                }
+                lbl.string = this._portrait && PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
             };
             set('Name',    g.name ?? '—');
             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
@@ -378,11 +433,11 @@ export class GeneralListComposite extends CompositePanel {
                 set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
                 set('Level', `將階 ${g.generalRank ?? 0}・${generalRankTitle(g.generalRank ?? 0)}`);
             }
-            set('Str',     g.str   ?? 0);
-            set('Int',     g.int   ?? 0);
-            set('Lea',     g.lea   ?? 0);
-            set('Pol',     g.pol   ?? 0);
-            set('Cha',     g.cha   ?? 0);
+            set('Str',     powerStatDisplay(g, 'str', undefined, 'star') ?? 0);
+            set('Int',     powerStatDisplay(g, 'int', undefined, 'star') ?? 0);
+            set('Lea',     powerStatDisplay(g, 'lea', undefined, 'star') ?? 0);
+            set('Pol',     powerStatDisplay(g, 'pol', undefined, 'star') ?? 0);
+            set('Cha',     powerStatDisplay(g, 'cha', undefined, 'star') ?? 0);
             set('Luk',     g.luk   ?? 0);
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));
@@ -406,6 +461,7 @@ export class GeneralListComposite extends CompositePanel {
             }, this);
         });
         this._syncContentWidth();
+        this._syncBattleCapNote();
         this._updateHeaderLabels();
         if (!this._portrait) this._syncHeaderColumnWidths();
         this._placeGlossaryInfos();
@@ -551,8 +607,51 @@ export class GeneralListComposite extends CompositePanel {
     /** 清除場景中遺留的舊版 GeneralList 子節點，避免與新 screen 疊在一起。 */
     private _clearLegacySceneChildren(): void {
         for (const child of [...this.node.children]) {
+            // detach first: destroy() is deferred and a remount must not find the old __safeArea
+            child.removeFromParent();
             child.destroy();
         }
+    }
+
+    /** 名冊（全部武將，不看篩選）有人超過戰場上限才在畫面底部顯示說明；沒人超過就隱藏 */
+    private _syncBattleCapNote(): void {
+        const show = anyStatCapped(this._allGenerals);
+        const layout = battleCapNoteLayout(show);
+        // 顯示時讓出底部一列（MainContainer 底邊抬高），列表與退役列往上縮，不被說明蓋住
+        const mainWidget = this.node.getChildByPath(this._mainPath(MAIN_CONTAINER_REL_PATH))?.getComponent(Widget);
+        if (mainWidget && mainWidget.bottom !== layout.mainBottom) {
+            mainWidget.bottom = layout.mainBottom;
+            mainWidget.updateAlignment();
+        }
+        let note = this.node.getChildByName(BATTLE_CAP_NOTE_NODE_NAME);
+        if (!show) {
+            note?.destroy();
+            return;
+        }
+        if (!note) {
+            note = new Node(BATTLE_CAP_NOTE_NODE_NAME);
+            note.layer = this.node.layer;
+            this.node.addChild(note);
+            note.addComponent(UITransform).setContentSize(1680, layout.height);
+            const widget = note.addComponent(Widget);
+            widget.isAlignLeft = widget.isAlignRight = widget.isAlignBottom = true;
+            widget.left = 48;
+            widget.right = 48;
+            widget.bottom = 0;
+            widget.alignMode = Widget.AlignMode.ON_WINDOW_RESIZE;
+            const label = note.addComponent(Label);
+            label.fontSize = layout.fontSize;
+            label.lineHeight = layout.height;
+            label.color = new Color(240, 230, 200, 255);
+            label.horizontalAlign = HorizontalTextAlignment.LEFT;
+            label.verticalAlign = VerticalTextAlignment.CENTER;
+            label.overflow = Label.Overflow.SHRINK;
+        }
+        const tpl = services().i18n.t(BATTLE_CAP_NOTE_KEY);
+        const template = tpl && tpl !== BATTLE_CAP_NOTE_KEY ? tpl : BATTLE_CAP_NOTE_FALLBACK;
+        const label = note.getComponent(Label);
+        if (label) label.string = template.replace('{0}', String(BATTLE_CAP_DISPLAY));
+        note.active = true;
     }
 
     private _syncContentWidth(): void {
@@ -580,6 +679,14 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
+            // 直屏欄頭五維要顯示文字（武力、智力…）；圖示只給橫屏欄頭用，否則中間五欄會變空白
+            const statIcon = this._portrait ? undefined : STAT_ICONS.find((s) => s.id === sortKey);
+            if (statIcon) {
+                // 五維欄頭改用共用圖示，不顯示文字；排序中只留升降箭頭
+                this._applyStatIcon(colNode, statIcon.icon, STAT_HEADER_ICON_SIZE, STAT_HEADER_ICON_Y);
+                lbl.string = this._sortKey === sortKey ? (this._sortAsc ? '▲' : '▼') : '';
+                continue;
+            }
             const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
@@ -691,14 +798,16 @@ export class GeneralListComposite extends CompositePanel {
             this._npcDialogueMenuNode = null;
             this._npcDialogueContextOptions = [];
             this._npcDialogueSelectedContext = null;
-            this._setWidgetTop(HEADER_ROW_REL_PATH, 24);
-            this._setWidgetTop(LIST_REL_PATH, 68);
+            const tops = generalListTops(this._portrait, false);
+            this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
+            this._setWidgetTop(LIST_REL_PATH, tops.list);
             return;
         }
 
         this._ensureNpcDialogueDevToolbar(listPanel);
-        this._setWidgetTop(HEADER_ROW_REL_PATH, 134);
-        this._setWidgetTop(LIST_REL_PATH, 178);
+        const devTops = generalListTops(this._portrait, true);
+        this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
+        this._setWidgetTop(LIST_REL_PATH, devTops.list);
     }
 
     private _ensureNpcDialogueDevToolbar(listPanel: Node): void {
@@ -1363,6 +1472,24 @@ export class GeneralListComposite extends CompositePanel {
 
     private _getRowLabel(row: Node, nodeName: string): Label | null {
         return row.getChildByName(nodeName)?.getComponent(Label) ?? null;
+    }
+
+    /** 在節點上掛（或更新）共用五維圖示；貼圖走 resources，載入前不顯示 */
+    private _applyStatIcon(host: Node, iconPath: string, size: number, x: number, y = 0): void {
+        let iconNode = host.getChildByName(STAT_ICON_NODE_NAME);
+        if (!iconNode) {
+            iconNode = new Node(STAT_ICON_NODE_NAME);
+            iconNode.addComponent(UITransform).setContentSize(size, size);
+            host.addChild(iconNode);
+        }
+        iconNode.setPosition(x, y, 0);
+        const sprite = iconNode.getComponent(Sprite) ?? iconNode.addComponent(Sprite);
+        resources.load(iconPath, Texture2D, (error, texture) => {
+            if (error || !texture || !sprite.isValid) return;
+            const frame = new SpriteFrame();
+            frame.texture = texture;
+            sprite.spriteFrame = frame;
+        });
     }
 
     private _resolveMainRoot(): Node | null {

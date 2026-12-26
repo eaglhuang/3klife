@@ -39,7 +39,7 @@ export function createLifeScheduleSuite(): TestSuite {
         assert.equals('mil_city', slot.locationId, '地點照指定');
     });
 
-    suite.test('幼兒不上酒館、不進軍營、不出門打工', () => {
+    suite.test('幼兒不上酒樓、不進軍營、不出門打工', () => {
         const out = plan(input({ subject: subject(2), days: 30 }));
         const banned = ['mkt_tavern', 'mil_barracks', 'mil_arena', 'gov_strategy'];
         assert.isTrue(out.slots.every((s) => !banned.includes(s.locationId)), '地點');

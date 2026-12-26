@@ -3,6 +3,7 @@ import { installOrientationAuto, installOrientationDebugHook } from '../core/Ori
 import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { installUiClickSfx } from '../../core/systems/UiClickSfx';
+import { installTapGuard } from '../../core/systems/TapGuard';
 import { SceneName } from '../../core/config/Constants';
 import { ensureGlobalDevOverlay } from '../dev/GachaDevOverlay';
 import { showSettingsAbout } from '../dev/SettingsAboutModal';
@@ -35,6 +36,7 @@ export class LoginScene extends Component {
     start(): void {
         // 標題頁第一下點擊就要有音效：先掛點擊包裝並預載介面音效（失敗不影響點擊）
         installUiClickSfx(services().audio);
+        installTapGuard();
         services().audio.preloadUiSfxClips();
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉

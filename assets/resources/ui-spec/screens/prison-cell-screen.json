@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "prison-cell-main",
+  "layoutPortrait": "prison-cell-main.portrait",
   "skin": "prison-cell-screen.skin",
   "validation": {
     "devices": [

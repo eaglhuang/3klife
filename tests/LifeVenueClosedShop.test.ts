@@ -60,7 +60,7 @@ const P = LifeProtoScene.prototype as unknown as Fake;
 export function createLifeVenueClosedShopSuite(): TestSuite {
     const suite = new TestSuite('LifeVenueClosedShop (打烊的店)');
 
-    suite.test('時段表：鐵匠鋪、茶館、酒館、藥鋪在 1～6 的開門時段與資料一致', () => {
+    suite.test('時段表：鐵匠鋪、茶館、酒樓、藥鋪在 1～6 的開門時段與資料一致', () => {
         const open = (shop: string) => [1, 2, 3, 4, 5, 6].filter((s) => isShopOpenAt(lifeData, shop, s));
         assert.equals('2,3,4', open('mkt_smithy').join(','));
         assert.equals('1,2,3,4,5', open('mkt_teahouse').join(','));

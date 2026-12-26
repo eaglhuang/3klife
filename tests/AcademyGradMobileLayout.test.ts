@@ -86,5 +86,31 @@ export function createAcademyGradMobileLayoutSuite(): TestSuite {
         assert.isTrue(names.includes('GradClose'));
     });
 
+    for (const [w, h] of SIZES) {
+        suite.test(`${w}x${h}：立繪寬＝畫面寬×1.4、等比、排在返回鈕之下；臉在中央且不被標題與返回擋住`, () => {
+            const s = academyGradScreen(w, h, VIEW);
+            const { w: fw } = s.frame;
+            const idx = s.items.findIndex((i) => i.k === 'image' && !!i.portrait);
+            assert.isTrue(idx >= 0, '缺立繪');
+            const img = s.items[idx] as Extract<UxItem, { k: 'image' }>;
+            const p = img.portrait!;
+            assert.isTrue(Math.abs(p.w - fw * 1.4) < 0.5, `立繪寬不是畫面寬×1.4：${p.w} / ${fw}`);
+            assert.isTrue(Math.abs(p.h - p.w * 1.5) < 0.5, '立繪高寬比不是 1.5');
+            const back = s.items.findIndex((i) => i.k === 'button' && i.name === 'GradBack');
+            assert.isTrue(idx < back, '立繪應排在返回鈕之下');
+            const faceX = p.x + 0.527 * p.w;
+            const faceTop = p.y + 0.153 * p.h;
+            const face: UxRect = { x: faceX - p.w * 0.08, y: faceTop, w: p.w * 0.16, h: p.h * 0.08 };
+            assert.isTrue(Math.abs(faceX - fw / 2) < 0.5, `臉不在中央：${faceX}`);
+            const backBtn = s.items.find((i) => i.k === 'button' && i.name === 'GradBack') as UxButton;
+            assert.isFalse(overlap(face, backBtn), '臉被返回鈕擋住');
+            for (const t of texts(s.items)) if (t.size >= 21) assert.isFalse(overlap(face, t), `臉被標題擋住：${t.text}`);
+            const stamp = s.items.find((i) => i.k === 'dot' && i.w === 82);
+            if (stamp) assert.isFalse(overlap(face, stamp), '評級章擋臉');
+            const opaque = s.items.filter((i) => i.k === 'box' && i.paint?.fill === '#ffffff');
+            assert.isTrue(opaque.length >= 2, '資訊卡應為不透明');
+        });
+    }
+
     return suite;
 }

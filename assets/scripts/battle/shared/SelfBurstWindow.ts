@@ -121,6 +121,10 @@ export function selfBurstNoticeText(event: SelfBurstChangedEvent, isPlayer: bool
 /** 免控擋下的控制類狀態（定身、緩速、暈眩）；虛弱屬減益不擋 */
 const CONTROL_EFFECTS: ReadonlySet<StatusEffect> = new Set([StatusEffect.Stun, StatusEffect.Rooted, StatusEffect.Slow]);
 
+export function isControlEffect(effect: StatusEffect): boolean {
+    return CONTROL_EFFECTS.has(effect);
+}
+
 export function selfBurstBlocksEffect(window: SelfBurstWindow | null, effect: StatusEffect): boolean {
     return isSelfBurstControlImmune(window) && CONTROL_EFFECTS.has(effect);
 }

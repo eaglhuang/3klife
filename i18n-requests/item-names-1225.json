@@ -1,0 +1,635 @@
+{
+  "task": "item-names-1225",
+  "requests": [
+    {
+      "key": "item.name.ITEM_ORACLE",
+      "zhTW": "求籤令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_ORACLE（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_JOB_ORDER",
+      "zhTW": "轉職令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_JOB_ORDER（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_TRIAL_TICKET",
+      "zhTW": "試用券",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_TRIAL_TICKET（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_BAMBOO_SLIP",
+      "zhTW": "竹簡",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id ITEM_BAMBOO_SLIP（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_VITALITY_PILL",
+      "zhTW": "補元散",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_VITALITY_PILL（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_VITALITY_PILL_PREMIUM",
+      "zhTW": "高級補元散",
+      "screen": "item",
+      "maxWidth": 10,
+      "note": "道具／成品顯示名，id ITEM_VITALITY_PILL_PREMIUM（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_MERGE_TOKEN",
+      "zhTW": "歸宗令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_MERGE_TOKEN（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_LEGENDARY_MENTORING_TICKET",
+      "zhTW": "傳道令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_LEGENDARY_MENTORING_TICKET（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_REFRESH",
+      "zhTW": "刷新券",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_REFRESH（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_FERTILITY",
+      "zhTW": "安胎藥",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_FERTILITY（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_ADMISSION_TOKEN",
+      "zhTW": "入學令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_ADMISSION_TOKEN（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_LONGEVITY_PILL",
+      "zhTW": "延壽丹",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_LONGEVITY_PILL（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WISH_SPEED_CARD",
+      "zhTW": "加速卡",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_WISH_SPEED_CARD（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_FATE_RESET_SCROLL",
+      "zhTW": "天命重置卷",
+      "screen": "item",
+      "maxWidth": 10,
+      "note": "道具／成品顯示名，id ITEM_FATE_RESET_SCROLL（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_INTEL",
+      "zhTW": "情報",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id ITEM_INTEL（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WEAPON_MATERIAL",
+      "zhTW": "武器材料",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_WEAPON_MATERIAL（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_INSTRUCTOR_EXP",
+      "zhTW": "教官心得",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_INSTRUCTOR_EXP（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOV_BOOST_FARMING",
+      "zhTW": "農耕令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOV_BOOST_FARMING（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOV_BOOST_COMMERCE",
+      "zhTW": "商賈令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOV_BOOST_COMMERCE（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOV_BOOST_DIPLOMACY",
+      "zhTW": "縱橫令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOV_BOOST_DIPLOMACY（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOV_BOOST_ARMS",
+      "zhTW": "軍備令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOV_BOOST_ARMS（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOV_BOOST_SCOUTING",
+      "zhTW": "斥候令",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOV_BOOST_SCOUTING（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_DIPLOMACY_LETTER",
+      "zhTW": "外交拜帖錦囊",
+      "screen": "item",
+      "maxWidth": 12,
+      "note": "道具／成品顯示名，id ITEM_DIPLOMACY_LETTER（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_QUICK_RESOLVE_WRIT",
+      "zhTW": "軍令狀",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_QUICK_RESOLVE_WRIT（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WINE_DUKANG",
+      "zhTW": "杜康佳釀",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_WINE_DUKANG（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WINE_GREEN_PLUM",
+      "zhTW": "青梅煮酒",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_WINE_GREEN_PLUM（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WINE_TUSU",
+      "zhTW": "屠蘇酒",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_WINE_TUSU（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_WINE_JIUYUN",
+      "zhTW": "九醞春酒",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_WINE_JIUYUN（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.vinegar",
+      "zhTW": "醋",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id vinegar（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.oil",
+      "zhTW": "食油",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id oil（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.tea_leaf",
+      "zhTW": "茶葉",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id tea_leaf（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.soybean",
+      "zhTW": "黃豆",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id soybean（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.chili",
+      "zhTW": "辣椒",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id chili（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.dried_fish",
+      "zhTW": "魚乾",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id dried_fish（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.bamboo_shoot",
+      "zhTW": "竹筍",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id bamboo_shoot（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.watermelon",
+      "zhTW": "西瓜",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id watermelon（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.lotus_root",
+      "zhTW": "蓮藕",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id lotus_root（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.winter_melon",
+      "zhTW": "冬瓜",
+      "screen": "item",
+      "maxWidth": 4,
+      "note": "道具／成品顯示名，id winter_melon（來源 ITEM_DEFS）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SMITHING",
+      "zhTW": "精鐵軍械",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SMITHING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_COOKING_BREW",
+      "zhTW": "軍糧佳餚",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_COOKING_BREW（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_FISHING",
+      "zhTW": "鮮魚肉",
+      "screen": "item",
+      "maxWidth": 6,
+      "note": "道具／成品顯示名，id ITEM_GOOD_FISHING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_CHESS_ART",
+      "zhTW": "手抄棋譜",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_CHESS_ART（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_HERBAL",
+      "zhTW": "金創丹藥",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_HERBAL（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_MUSIC_TEA",
+      "zhTW": "名茶琴譜",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_MUSIC_TEA（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_WEAVING",
+      "zhTW": "軍服布匹",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_WEAVING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_CARPENTRY",
+      "zhTW": "軍用木件",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_CARPENTRY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_HORSE_CARE",
+      "zhTW": "精選馬料",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_HORSE_CARE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_FARMING",
+      "zhTW": "時蔬糧包",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_FARMING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_HUNTING",
+      "zhTW": "獵獲獸肉",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_HUNTING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_POETRY",
+      "zhTW": "詩賦卷軸",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_POETRY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_DIVINATION",
+      "zhTW": "占星卦盤",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_DIVINATION（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_ACUPUNCTURE",
+      "zhTW": "銀針藥包",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_ACUPUNCTURE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SWORD_DANCE",
+      "zhTW": "演武劍穗",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SWORD_DANCE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_ARCHERY",
+      "zhTW": "精製羽箭",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_ARCHERY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SPEAR_DRILL",
+      "zhTW": "長槍槍頭",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SPEAR_DRILL（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_STORYTELLING",
+      "zhTW": "說書話本",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_STORYTELLING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_TRADING",
+      "zhTW": "商路契書",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_TRADING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SNACKS",
+      "zhTW": "乾糧點心",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SNACKS（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_CARVING",
+      "zhTW": "雕花玉佩",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_CARVING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_DYEING",
+      "zhTW": "靛藍染布",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_DYEING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_ROPE",
+      "zhTW": "結實麻繩",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_ROPE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_TOFU",
+      "zhTW": "鮮製豆腐",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_TOFU（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_PICKLING",
+      "zhTW": "軍用醃菜",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_PICKLING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_NOODLES",
+      "zhTW": "手工乾麵",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_NOODLES（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_TEA_ROAST",
+      "zhTW": "烘焙茶餅",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_TEA_ROAST（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_WOODCUTTING",
+      "zhTW": "營建木材",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_WOODCUTTING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_FORAGING",
+      "zhTW": "山野鮮蔬",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_FORAGING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_STARGAZING",
+      "zhTW": "星象簡圖",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_STARGAZING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_RIDDLES",
+      "zhTW": "燈謎雅箋",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_RIDDLES（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SEAL_CARVING",
+      "zhTW": "石雕私印",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SEAL_CARVING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_BONESETTING",
+      "zhTW": "接骨夾板",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_BONESETTING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_DECOCTION",
+      "zhTW": "煎煮湯藥",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_DECOCTION（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_MIDWIFE",
+      "zhTW": "安產藥包",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_MIDWIFE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_MASSAGE",
+      "zhTW": "活血藥油",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_MASSAGE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_FLUTE",
+      "zhTW": "竹製橫笛",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_FLUTE（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_DRUMMING",
+      "zhTW": "軍陣戰鼓",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_DRUMMING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_SINGING",
+      "zhTW": "曲譜抄本",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_SINGING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_PUPPETRY",
+      "zhTW": "木偶戲具",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_PUPPETRY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_STAFF",
+      "zhTW": "硬木齊眉棍",
+      "screen": "item",
+      "maxWidth": 10,
+      "note": "道具／成品顯示名，id ITEM_GOOD_STAFF（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_DAGGER",
+      "zhTW": "飛刀囊袋",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_DAGGER（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_STREET_STALL",
+      "zhTW": "市集貨箱",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_STREET_STALL（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_FERRYING",
+      "zhTW": "渡船纜索",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_FERRYING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_POTTERY",
+      "zhTW": "精陶酒甕",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_POTTERY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_BEEKEEPING",
+      "zhTW": "純淨蜂蜜",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_BEEKEEPING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_CALLIGRAPHY",
+      "zhTW": "名家字帖",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_CALLIGRAPHY（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_PAINTING",
+      "zhTW": "丹青畫軸",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_PAINTING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_WRESTLING",
+      "zhTW": "練武護腕",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_WRESTLING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_APPRAISAL",
+      "zhTW": "鑑寶放大鏡",
+      "screen": "item",
+      "maxWidth": 10,
+      "note": "道具／成品顯示名，id ITEM_GOOD_APPRAISAL（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_JADE_CARVING",
+      "zhTW": "玉器雕件",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_JADE_CARVING（來源 market-goods-provisional.json）。"
+    },
+    {
+      "key": "item.name.ITEM_GOOD_PAPER_MAKING",
+      "zhTW": "精製宣紙",
+      "screen": "item",
+      "maxWidth": 8,
+      "note": "道具／成品顯示名，id ITEM_GOOD_PAPER_MAKING（來源 market-goods-provisional.json）。"
+    }
+  ]
+}

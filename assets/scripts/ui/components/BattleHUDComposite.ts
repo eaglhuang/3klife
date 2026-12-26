@@ -65,6 +65,14 @@ const ENV_CHIP_NODE = 'BattleEnvChip';
 /** 體力歸零時底板變灰，表示已無法發動大招 */
 const VITALITY_TRACK_GRAYED_COLOR = new Color(90, 90, 90, 200);
 
+export interface BattlePhoneSummary {
+    turn: string;
+    env: string;
+    stage: string;
+    player: { hp: number; max: number; general: string };
+    enemy: { hp: number; max: number; general: string };
+}
+
 @ccclass('BattleHUDComposite')
 export class BattleHUDComposite extends CompositePanel {
 
@@ -850,6 +858,21 @@ export class BattleHUDComposite extends CompositePanel {
     }
 
     // ── 內部更新 ─────────────────────────────────────────────
+
+    /** 手機版「戰況」與血條格要用的目前值（頂欄本身在手機上不顯示） */
+    public phoneSummary(): BattlePhoneSummary {
+        const i18n = services().i18n;
+        return {
+            turn: this._turnLabel?.string ?? '',
+            env: envChipText((key, ...args) => i18n.t(key, ...args), this._envWeather, this._envSeason),
+            stage: this._stageTitleLabel?.string ?? '',
+            player: { hp: this._playerFortressHp, max: this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP, general: this._playerFortressLabel?.string ?? '' },
+            enemy: { hp: this._enemyFortressHp, max: FORTRESS_MAX_HP, general: this._enemyFortressLabel?.string ?? '' },
+        };
+    }
+
+    /** 手機選單的「退出」：與頂欄退出鈕同一個動作（開設定面板，撤退在裡面） */
+    public requestExit(): void { void this._showSettings(); }
 
     private _setTurn(turn: number): void {
         // 關卡自訂時限時顯示分母「第 3/15 回合」（PROG-2-9423）

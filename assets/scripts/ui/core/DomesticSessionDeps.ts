@@ -12,6 +12,7 @@ import { offlinePersonalityOf } from '../../core/systems/OfflinePersonalityBehav
 import { domesticAssignmentFor } from '../../core/systems/SpiritMcqRules';
 import type { DomesticMainDeps } from './DomesticMainModel';
 import { seasonDisplayText } from './SeasonTexts';
+import { percentStatOf } from '../../core/systems/StatLayers';
 
 export interface DomesticSessionHooks {
     t: (key: string, ...args: Array<string | number>) => string;
@@ -68,7 +69,7 @@ export function domesticSessionDeps(session: GameSession, hooks: DomesticSession
             const general = find(uid);
             return {
                 personality: general ? offlinePersonalityOf(general as Parameters<typeof offlinePersonalityOf>[0]) : 'Loyal',
-                skills: general ? session.lifeSkills.levels(uid, { str: general.str ?? 0, int: general.int ?? 0, lea: general.lea ?? 0, pol: general.pol ?? 0, cha: general.cha ?? 0 }) : {},
+                skills: general ? session.lifeSkills.levels(uid, { str: percentStatOf(general, 'str') ?? 0, int: percentStatOf(general, 'int') ?? 0, lea: percentStatOf(general, 'lea') ?? 0, pol: percentStatOf(general, 'pol') ?? 0, cha: percentStatOf(general, 'cha') ?? 0 }) : {},
                 blocked: session.domesticBlockOf(uid),
             };
         },

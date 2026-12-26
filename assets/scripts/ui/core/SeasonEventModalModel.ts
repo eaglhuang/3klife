@@ -1,0 +1,63 @@
+/**
+ * SeasonEventModalModel — turns a pending season event into the content of the shared event modal.
+ * Pure: texts come from the existing season event view, cost and icon from the event definition.
+ */
+import { seasonEventDef, type SeasonEventEffect, type SeasonEventInstance } from '../../core/systems/SeasonPersonalityEvents';
+import type { MissionIcon } from '../mission/MissionIconModel';
+import type { SeasonEventView } from './SeasonEventPopupController';
+
+export interface EventModalOption {
+    readonly icon: MissionIcon;
+    readonly title: string;
+    /** What the choice takes away */
+    readonly cost: string;
+    /** What happens */
+    readonly benefit: string;
+}
+
+export interface EventModalModel {
+    readonly generalId: string;
+    readonly heading: string;
+    /** The one thing the general says */
+    readonly line: string;
+    readonly options: readonly [EventModalOption, EventModalOption];
+}
+
+/** Translation with a zh-TW fallback (I18nSystem.tr) */
+export type EventModalTr = (key: string, zhTW: string, ...args: string[]) => string;
+
+function costText(effect: SeasonEventEffect, tr: EventModalTr): string {
+    const parts: string[] = [];
+    if (effect.costGold) parts.push(tr('ui.eventModal.cost.gold', '花費黃金 {0}', String(effect.costGold)));
+    if (effect.costFood) parts.push(tr('ui.eventModal.cost.food', '花費糧草 {0}', String(effect.costFood)));
+    return parts.length > 0 ? parts.join(' · ') : tr('ui.eventModal.cost.none', '不花資源');
+}
+
+function iconOf(effect: SeasonEventEffect): MissionIcon {
+    if (effect.costGold) return 'gold';
+    if (effect.costFood) return 'grain';
+    if (effect.loyalty) return 'friend';
+    if (effect.strExp) return 'generalExp';
+    if (effect.fame) return 'fame';
+    return 'time';
+}
+
+/** The view joins "label：note" for the old layout; the button shows the label as its own title */
+function noteOf(joined: string, label: string): string {
+    return joined.startsWith(`${label}：`) ? joined.slice(label.length + 1) : joined;
+}
+
+export function seasonEventModalModel(instance: SeasonEventInstance, view: SeasonEventView, tr: EventModalTr): EventModalModel {
+    const def = seasonEventDef(instance.eventId);
+    const option = (index: 0 | 1, label: string, note: string): EventModalOption => {
+        const effect: SeasonEventEffect = def?.options[index].effect ?? {};
+        return { icon: iconOf(effect), title: label, cost: costText(effect, tr), benefit: noteOf(note, label) };
+    };
+    const t = view.texts;
+    return {
+        generalId: instance.generalId,
+        heading: t.eventTitle,
+        line: t.eventDesc,
+        options: [option(0, t.eventOptionALabel, t.eventNoteA), option(1, t.eventOptionBLabel, t.eventNoteB)],
+    };
+}

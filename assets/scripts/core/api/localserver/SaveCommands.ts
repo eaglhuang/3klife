@@ -16,6 +16,7 @@ import {
 import { ApiError } from '../../../shared/api/ApiErrors';
 import { applyPatch, parsePointer, type PatchOp } from '../../../shared/api/ApiPatch';
 import type { PlayerSaveSnapshot } from '../../services/PlayerSaveService';
+import { snapshotOrder } from '../../services/SnapshotOrder';
 import type { HandlerContext, LocalApiAdapter } from './LocalApiAdapter';
 import { hashSnapshot } from './SaveHash';
 
@@ -29,6 +30,14 @@ export interface LocalSaveStore {
 
 const MAX_PATCH_OPS = 200;
 
+/** Adapters whose stored save was just swapped or cleared: memory still holds the old game. */
+const sealed = new WeakSet<LocalApiAdapter>();
+
+/** After restart/restore: ignore full saves until a save is loaded again or the page reloads. */
+export function sealSaves(adapter: LocalApiAdapter): void {
+    sealed.add(adapter);
+}
+
 /** 寫檔前先把持久化的 saveRev 併進 adapter（還沒讀檔就存檔時不會把版本戳倒退）；回傳併入後的版本戳 */
 async function syncedRev(store: LocalSaveStore, ctx: HandlerContext): Promise<number> {
     const persisted = await store.loadRev();
@@ -37,6 +46,7 @@ async function syncedRev(store: LocalSaveStore, ctx: HandlerContext): Promise<nu
 }
 
 export function registerSaveCommands(adapter: LocalApiAdapter, store: LocalSaveStore): void {
+    let writtenOrder = 0;
     adapter.register('save.load', async (_args, ctx) => {
         let snapshot: PlayerSaveSnapshot | null;
         try {
@@ -45,6 +55,7 @@ export function registerSaveCommands(adapter: LocalApiAdapter, store: LocalSaveS
             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
         }
         ctx.syncRev(await store.loadRev());
+        if (snapshot) sealed.delete(adapter);
         const result: SaveLoadResult = {
             snapshot,
             hash: snapshot ? hashSnapshot(snapshot) : null,
@@ -75,12 +86,16 @@ export function registerSaveCommands(adapter: LocalApiAdapter, store: LocalSaveS
 
     adapter.register('save.full', async (args, ctx) => {
         if (!args.snapshot || typeof args.snapshot !== 'object') throw new ApiError('INVALID_SCHEMA', 'snapshot 必須是物件');
+        const order = snapshotOrder(args.snapshot);
+        // A newer snapshot is already on disk, or the old game must not come back: nothing to write.
+        if (sealed.has(adapter) || (order !== undefined && order < writtenOrder)) return { result: { hash: null } };
         const base = await syncedRev(store, ctx);
         try {
             await store.save(args.snapshot as PlayerSaveSnapshot, base + 1);
         } catch (error) {
             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
         }
+        if (order !== undefined) writtenOrder = order;
         // 雜湊要把整份快照序列化，頻繁存檔時太貴；需要對帳時用 save.rev 取
         const result: SaveFullResult = { hash: null };
         return { result, events: [{ evt: 'save.rev' }] };

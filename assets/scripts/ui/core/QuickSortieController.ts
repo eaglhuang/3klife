@@ -12,6 +12,7 @@
 import { finalizeQuickResolve, quickResolveOutcome, type AutoResolveGeneral, type AutoResolveSide, type QuickResolveOutcome } from '../../core/systems/AutoResolve';
 import type { QuickResolveCheck } from '../../core/systems/QuickResolveGate';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+import { battleView } from '../../core/systems/StatLayers';
 
 export interface QuickSortieGeneral {
     readonly name?: string;
@@ -26,12 +27,13 @@ export interface QuickSortieGeneral {
 export function quickSortieSide(general: QuickSortieGeneral | null | undefined, reserveTroops = 0): AutoResolveSide {
     if (!general) return { general: null, troops: [], fortressHp: 0 };
     const hp = typeof general.hp === 'number' && general.hp > 0 ? general.hp : 1;
+    const view = battleView(general);
     const g: AutoResolveGeneral = {
         name: general.name,
-        str: general.str ?? 0,
-        int: general.int ?? 0,
-        lea: general.lea ?? 0,
-        ...(typeof general.cha === 'number' ? { cha: general.cha } : {}),
+        str: view.str ?? 0,
+        int: view.int ?? 0,
+        lea: view.lea ?? 0,
+        ...(typeof view.cha === 'number' ? { cha: view.cha } : {}),
         currentHp: hp,
         maxHp: hp,
     };
@@ -138,6 +140,18 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
 
     constructor(private readonly _deps: QuickSortiePopupDeps<H>) {}
 
+    private _view: ReturnType<typeof quickSortieChooseView> | null = null;
+
+    private _apply(host: H, view: ReturnType<typeof quickSortieChooseView>): void {
+        this._view = view;
+        this._deps.apply(host, view);
+    }
+
+    /** 版面重建後把目前這一頁（選模式或戰報）畫回去 */
+    public rerender(): void {
+        if (this._host && this._view) this._deps.apply(this._host, this._view);
+    }
+
     public async mount(): Promise<void> {
         this._host = await this._deps.mountHost([
             { buttonId: 'btnCommandBattle', handler: () => { this.command(); } },
@@ -160,7 +174,7 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
     public open(request: QuickSortieRequest): boolean {
         if (!this._host) return false;
         this._request = request;
-        this._deps.apply(this._host, quickSortieChooseView(request.stageName, request.enemyName, request.gate));
+        this._apply(this._host, quickSortieChooseView(request.stageName, request.enemyName, request.gate));
         this._host.node.active = true;
         return true;
     }
@@ -184,7 +198,7 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
                 return;
             }
             this._request = null;
-            this._deps.apply(this._host, quickSortieReportView(outcome.resolution, outcome.details));
+            this._apply(this._host, quickSortieReportView(outcome.resolution, outcome.details));
             this._host.node.active = true;
         } finally {
             this._busy = false;

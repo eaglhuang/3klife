@@ -5,7 +5,7 @@ import { battleResultView, type BattleResultInput } from '../assets/scripts/ui/c
 import { battleResultScreen } from '../assets/scripts/ui/coreux/BattleResultLayout';
 import { battleResultText } from '../assets/scripts/ui/coreux/BattleResultText';
 import { containScale, fitKeepRatioSize } from '../assets/scripts/ui/components/AvatarContain';
-import { pickResultFitSize, victoryPanelNeedsRebuild } from '../assets/scripts/ui/components/ResultFitSize';
+import { pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild } from '../assets/scripts/ui/components/ResultFitSize';
 
 const t = battleResultText();
 
@@ -88,6 +88,9 @@ export function createResultRotateFixSuite(): TestSuite {
     suite.test('勝利版面：尺寸變了才重建，沒變或拿不到尺寸不重建', () => {
         const portrait = { w: 1080, h: 2337 };
         const landscape = { w: 2337, h: 1080 };
+        const fit = victoryPanelFit({ w: 1920, h: 4155 });
+        assert.isTrue(fit.orientation === 'portrait' && Math.abs(1920 / fit.scale - 1080) < 0.01, '戰場直拿要用直式版面並放大到滿版');
+        assert.isTrue(victoryPanelFit({ w: 1920, h: 887 }).scale === 1 && victoryPanelFit({ w: 1920, h: 887 }).orientation === 'landscape', '橫拿不變');
         assert.isTrue(victoryPanelNeedsRebuild(portrait, landscape), '直轉橫要重建');
         assert.isTrue(victoryPanelNeedsRebuild(landscape, portrait), '橫轉直要重建');
         assert.isTrue(!victoryPanelNeedsRebuild(portrait, { w: 1080.4, h: 2337 }), '尺寸沒變不重建');

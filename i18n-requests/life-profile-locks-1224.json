@@ -1,0 +1,82 @@
+{
+  "task": "life-profile-locks-1224",
+  "requests": [
+    {
+      "key": "life.file.unlock.times",
+      "zhTW": "再往來 {0} 次解鎖",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "人生檔案上鎖條件，{0}{1}為次數／天數"
+    },
+    {
+      "key": "life.file.unlock.days",
+      "zhTW": "連續往來 {0} 天解鎖",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "人生檔案上鎖條件，{0}{1}為次數／天數"
+    },
+    {
+      "key": "life.file.unlock.both",
+      "zhTW": "再往來 {0} 次、連續 {1} 天解鎖",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "人生檔案上鎖條件，{0}{1}為次數／天數"
+    },
+    {
+      "key": "life.file.doing.drink",
+      "zhTW": "喝酒",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.chat",
+      "zhTW": "聊天",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.eat",
+      "zhTW": "吃東西",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.chess",
+      "zhTW": "下棋",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.drill",
+      "zhTW": "練武",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.buy",
+      "zhTW": "買東西",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.smith",
+      "zhTW": "打鐵",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    },
+    {
+      "key": "life.file.doing.serve",
+      "zhTW": "招呼客人",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "人生檔案他正在做的事"
+    }
+  ]
+}

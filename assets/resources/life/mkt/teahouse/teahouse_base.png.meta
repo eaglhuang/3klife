@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "d708d416-287c-49db-9965-46652ea661df",
+  "uuid": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "d708d416-287c-49db-9965-46652ea661df@6c48a",
+      "uuid": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077@6c48a",
       "displayName": "teahouse_base",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "d708d416-287c-49db-9965-46652ea661df",
+        "imageUuidOrDatabaseUri": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077",
         "visible": false
       },
       "ver": "1.0.22",
@@ -34,7 +34,7 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "d708d416-287c-49db-9965-46652ea661df@f9941",
+      "uuid": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077@f9941",
       "displayName": "teahouse_base",
       "id": "f9941",
       "name": "spriteFrame",
@@ -113,7 +113,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "d708d416-287c-49db-9965-46652ea661df@6c48a",
+        "imageUuidOrDatabaseUri": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "d708d416-287c-49db-9965-46652ea661df@f9941",
+    "redirect": "e91e2741-cdee-4c0a-9a6d-3b2019b9a077@f9941",
     "compressSettings": {
       "useCompressTexture": true
     }

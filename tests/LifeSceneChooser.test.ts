@@ -208,7 +208,7 @@ export function createLifeSceneChooserSuite(): TestSuite {
         assert.equals('home_general', home.sceneId);
     });
 
-    suite.test('slotFit：書肆上午下午偏重、酒館午前不營業', () => {
+    suite.test('slotFit：書肆上午下午偏重、酒樓午前不營業', () => {
         const c = ctx(zhuge, 1, 0); // 晨
         assert.equals(0, scoreOf(c, 'mkt_tavern'));
         const am = scoreOf(ctx(zhuge, 1, 1), 'mkt_bookshop');

@@ -3,6 +3,7 @@
  * Method bodies moved from LobbyScene.ts; scene access goes through LobbyWishOfferContext.
  * LobbyScene keeps one-line delegating methods; JournalHub linkage stays in the scene (closeJournalHubChild callback).
  */
+import { rebuildOnRotate } from '../../core/OrientationSceneReload';
 import type { Node } from 'cc';
 import { isReturnFromBattle } from '../../../core/systems/PostBattleQuietGate';
 import { buildOfferDigestNote } from '../../../core/systems/SeasonDigest';
@@ -79,6 +80,7 @@ export class LobbyWishOfferPanels {
             ...slotHandlers,
         ], this.ctx.canRetainFlowHosts());
         this.wishAltarHost.node.active = false;
+        rebuildOnRotate(this.wishAltarHost, () => { this.refreshWishAltar(); });
     }
 
     openWishAltar(): void {

@@ -233,7 +233,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
     panels: [
       {
         imageKey: PLACEHOLDER_CUTIN_IMAGE_KEY,
-        hold: 1.0,
+        hold: 0.9,
         zoomFrom: 1.12,
         zoomTo: 1.02,
         zoomEase: 'punch',
@@ -246,7 +246,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
         // 暫代圖以前完全靜音（PROG-2-9435）：補切入風聲與命中吼聲，走下方的替代音表
         // PROG-2-9859：實測前 0.3 秒有聲、之後 1.3 秒空白直到 fireball；中段補一記重擊、結尾補一記命中，整段不再冷場
         // PROG-2-10081：奧義 C 組——蓄力 whoosh、爆發號角 roar 對到命中頓格 0.6 秒、收尾 ult_c_tail 在 0.98 秒（深沉號角漸弱）
-        sfx: [{ key: 'whoosh', offset: -0.04 }, { key: 'roar', offset: 0.6 }, { key: 'hit_heavy', offset: 0.6 }, { key: CUTIN_ULT_TAIL_CLIP, offset: 0.98 }],
+        sfx: [{ key: 'whoosh', offset: -0.04 }, { key: 'roar', offset: 0.6 }, { key: 'hit_heavy', offset: 0.6 }, { key: CUTIN_ULT_TAIL_CLIP, offset: 0.88 }],
       },
     ],
     textOverlays: [{ panelIndex: 0, delay: 0.1, fadeIn: 0.133, generalName, skillName }],

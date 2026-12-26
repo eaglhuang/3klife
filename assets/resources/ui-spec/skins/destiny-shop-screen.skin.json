@@ -79,6 +79,13 @@
       "color": "secondaryLight",
       "overflow": "SHRINK",
       "isBold": true
-    }
+    },
+    "dshop.p.label.title": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 80, "lineHeight": 104, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
+    "dshop.p.label.name": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 56, "lineHeight": 73, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
+    "dshop.p.label.stats": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 52, "lineHeight": 68, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
+    "dshop.p.label.meta": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 42, "lineHeight": 55, "color": "secondaryLight", "overflow": "SHRINK", "isBold": false },
+    "dshop.p.label.body": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 46, "lineHeight": 60, "color": "secondaryLight", "overflow": "SHRINK", "isBold": false },
+    "dshop.p.label.button": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 54, "lineHeight": 70, "color": "secondaryLight", "overflow": "SHRINK", "isBold": true },
+    "dshop.p.label.arrow": { "kind": "label-style", "font": "fonts/notosans_tc/notosans_tc", "fontSize": 90, "lineHeight": 117, "color": "secondaryLight", "overflow": "CLAMP", "isBold": true }
   }
 }

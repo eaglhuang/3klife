@@ -59,8 +59,8 @@ const UNCOUNTED_ACTIONS: ReadonlySet<string> = new Set<string>(['payroll']);
 export const BIO_RECENT_DEEDS = 5;
 /** 「常去哪裡」顯示幾處（暫定） */
 export const BIO_PLACE_SHOW = 3;
-/** 近況大事只顯示這五類（敗仗、成親、得子、結義、喪親） */
-const BIO_EVENT_TYPES: ReadonlySet<string> = new Set<string>(['defeat', 'married', 'childBorn', 'sworn', 'kinDeath']);
+/** 近況大事只顯示這幾類（敗仗、成親、得子、結義、喪親、打工、吵架、和好、得獎） */
+const BIO_EVENT_TYPES: ReadonlySet<string> = new Set<string>(['defeat', 'married', 'childBorn', 'sworn', 'kinDeath', 'worked', 'workGreat', 'quarrel', 'reconcile', 'rewarded', 'beautyFirst', 'beautyPlace']);
 /** 結交類關係（4 級起可見） */
 const BIO_BOND_KINDS: ReadonlySet<string> = new Set<string>(['married', 'sworn', 'companion', 'gratitude', 'mentor']);
 
@@ -81,6 +81,22 @@ export function familiarityLevel(facts: BioFamiliarityFacts): BioLevel {
         if (facts.interactions >= rule.interactions && facts.maxStreak >= rule.maxStreak) level = rule.level;
     }
     return level;
+}
+
+/** 還差什麼才看得到某一段：times＝再往來幾次；days＝要連續往來幾天（已達標給 0） */
+export interface UnlockNeed { times: number; days: number }
+
+/** 照熟悉度真實門檻算；已解鎖回 null */
+export function bioUnlockNeed(
+    section: BioSection,
+    sum: { actions: ReadonlyArray<{ kind: string; count: number }>; maxStreak: number },
+): UnlockNeed | null {
+    let interactions = 0;
+    for (const a of sum.actions) if (!UNCOUNTED_ACTIONS.has(a.kind)) interactions += a.count;
+    const need = BIO_SECTION_MIN_LEVEL[section];
+    if (familiarityLevel({ interactions, maxStreak: sum.maxStreak }) >= need) return null;
+    const rule = BIO_LEVEL_RULES.filter((r) => r.level === need)[0];
+    return { times: Math.max(0, rule.interactions - interactions), days: sum.maxStreak < rule.maxStreak ? rule.maxStreak : 0 };
 }
 
 export interface BioActionRow {

@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "destiny-shop-main",
+  "layoutPortrait": "destiny-shop-main.portrait",
   "skin": "destiny-shop-screen.skin",
   "validation": {
     "devices": [

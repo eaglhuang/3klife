@@ -161,7 +161,8 @@ export function createAcademyOutingCandidatesSuite(): TestSuite {
         for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5));
         const committed = (port.record as unknown as { committed: AcademyStateSnapshot }).committed;
         assert.equals('g-a,g-b', (committed.outingEncounterCandidates ?? []).join(','), '正式外出寫入候選');
-        assert.isTrue(toasts.some((t) => t.startsWith('ui.academy.flow.outing_mood_')), '浮字帶心情句鍵');
+        assert.isTrue(toasts.some((t) => /心情變(好|差)了$/.test(t)), '浮字帶心情句（語系檔沒收時退回繁中，不露出鍵）');
+        assert.isTrue(toasts.every((t) => t.indexOf('ui.academy.flow.') < 0), '浮字不露出翻譯鍵');
     });
 
     suite.test('五段心情旗標關閉：正式外出流程不寫相遇候選（與 v13 相同）', async () => {

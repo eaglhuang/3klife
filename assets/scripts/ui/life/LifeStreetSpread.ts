@@ -4,11 +4,12 @@
  * 只排「站在大街上」的人（呼叫端先過濾掉店裡的人），最多 6 位：近處、遠處交錯。
  * 第一位貼左邊界（頭像欄右緣＋半個身寬）、最後一位貼右邊界，其餘在兩端之間等距排列，
  * 所以左右兩端一定有人（人數 ≥ 2 時）。左端的人只在左側四分之一內走動、右端的人只在右側四分之一內走動。
- * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列。直式不走這裡（沿用 spreadStreetPeople）。
+ * 左側讓開頭像欄（用 rosterRailLayout 算），右下讓開按鈕列。直式大頭版面走 spreadPortraitHeads（舊版全身直式沿用 spreadStreetPeople）。
  */
 import type { Rect } from './LifeStreetModel';
 import { streetBodyWidth, streetFigureHeight } from './LifeStreetFigure';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP } from './LifeStreetPortrait';
+import { bigHeadSize } from './LifeStreetStyle';
 import { ROSTER_RAIL_MAX, rosterRailLayout } from './LifeVenueRosterRail';
 import { uiUnitH } from './LifePortraitLayout';
 
@@ -32,6 +33,9 @@ const TAP_HALF_FRAC = 0.36;
 /** 「左端／右端」＝離畫面中心超過街寬的這個比例（四分之一）以外的範圍 */
 export const LANDSCAPE_END_FRAC = 0.25;
 
+/** 直式站位左右留白（占畫面寬） */
+const PORTRAIT_EDGE_FRAC = 0.01;
+
 /** 橫式站位可用範圍（畫面中心為原點、y 向上） */
 export interface LandscapeSpreadBounds {
     readonly xMin: number;
@@ -41,9 +45,10 @@ export interface LandscapeSpreadBounds {
     readonly button: Rect;
 }
 
-export function landscapeSpreadBounds(W: number, H: number): LandscapeSpreadBounds {
-    const bottom = -H / 2 + LANDSCAPE_WALK_BOTTOM * H;
-    const ground: Rect = { x: -W / 2, y: bottom, w: W, h: (LANDSCAPE_WALK_TOP - LANDSCAPE_WALK_BOTTOM) * H };
+/** band＝腳能站的帶（畫面座標，y 向上）；沒給就用舊的橫式走動帶（大頭版面會傳入長街路面帶） */
+export function landscapeSpreadBounds(W: number, H: number, band?: { bottom: number; top: number }, avoid: readonly Rect[] = []): LandscapeSpreadBounds {
+    const bottom = band ? band.bottom : -H / 2 + LANDSCAPE_WALK_BOTTOM * H;
+    const ground: Rect = { x: -W / 2, y: bottom, w: W, h: band ? band.top - band.bottom : (LANDSCAPE_WALK_TOP - LANDSCAPE_WALK_BOTTOM) * H };
     // 頭像欄：照最多格算，取所有格、箭頭的最右緣
     const rail = rosterRailLayout(ROSTER_RAIL_MAX, { w: W, h: H, portrait: false });
     const railRight = Math.max(...[...rail.slots, rail.prev, rail.next].filter((r): r is NonNullable<typeof r> => !!r).map((r) => r.x + r.w));
@@ -57,17 +62,25 @@ export function landscapeSpreadBounds(W: number, H: number): LandscapeSpreadBoun
     let xMax = W / 2 - halfBody;
     // 按鈕列若高過走動帶底緣，身體會跟它重疊，這時站位右緣也要讓開按鈕列
     if (button.y + button.h > ground.y) xMax = Math.min(xMax, button.x - halfBody);
-    return { xMin: railRight + halfBody, xMax, ground, railRight, button };
+    // 浮層（信封鈕、路上事件橫條等）：與身體可能重疊的高度內，左右各讓開它（同按鈕列的算法）
+    let xMinOut = railRight + halfBody;
+    const bodyTop = ground.y + ground.h + streetFigureHeight(H, false, ground.y + ground.h);
+    for (const r of avoid) {
+        if (r.y + r.h <= ground.y || r.y >= bodyTop) continue;
+        if (r.x + r.w / 2 > 0) xMax = Math.min(xMax, r.x - halfBody);
+        else xMinOut = Math.max(xMinOut, r.x + r.w + halfBody);
+    }
+    return { xMin: xMinOut, xMax, ground, railRight, button };
 }
 
 /**
  * 橫式大街站位：ids 依字母序排（同一批人每次結果一樣），第一位在左端、最後一位在右端、中間等距，
  * 偶數位在近處、奇數位在遠處。每人的走動範圍與鄰居之間讓出一個身寬，不會碰到鄰居。
  */
-export function spreadLandscapeFigures(ids: readonly string[], W: number, H: number): Record<string, StreetSpot> {
+export function spreadLandscapeFigures(ids: readonly string[], W: number, H: number, band?: { bottom: number; top: number }, avoid: readonly Rect[] = []): Record<string, StreetSpot> {
     const out: Record<string, StreetSpot> = {};
     if (ids.length === 0) return out;
-    const b = landscapeSpreadBounds(W, H);
+    const b = landscapeSpreadBounds(W, H, band, avoid);
     const g = b.ground;
     // 超過上限的人不排進來（呼叫端改列頭像欄）；依 id 排序，結果固定
     const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
@@ -91,6 +104,56 @@ export function spreadLandscapeFigures(ids: readonly string[], W: number, H: num
         lo = Math.min(lo, x);
         hi = Math.max(hi, x);
         out[id] = { x, y, yard: { x: lo, y: y0, w: hi - lo, h: top - y0 } };
+    });
+    return out;
+}
+
+/** 橫拿大頭的腳位（佔畫面高，由下緣起）：高過底部按鈕列、事件橫條與名牌；頭頂不壓中排店名牌 */
+export const LANDSCAPE_HEAD_FEET = { bottom: 0.225, top: 0.245 } as const;
+/** 右側保留給信封、節慶入口與跳過鈕（佔畫面高） */
+export const LANDSCAPE_HEAD_RIGHT_RESERVE = 0.25;
+
+export function landscapeHeadBand(h: number): { bottom: number; top: number } {
+    return { bottom: -h / 2 + h * LANDSCAPE_HEAD_FEET.bottom, top: -h / 2 + h * LANDSCAPE_HEAD_FEET.top };
+}
+
+/** 橫拿大街（大頭版面）：頭像欄右緣到右側按鈕欄左緣之間等距排開、一低一高；超過上限的不排 */
+export function spreadLandscapeHeads(ids: readonly string[], w: number, h: number, band: { bottom: number; top: number }): Record<string, StreetSpot> {
+    const out: Record<string, StreetSpot> = {};
+    const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
+    const n = sorted.length;
+    const head = bigHeadSize(h);
+    const lo = landscapeSpreadBounds(w, h).railRight + PORTRAIT_EDGE_FRAC * w + head / 2;
+    const hi = w / 2 - LANDSCAPE_HEAD_RIGHT_RESERVE * h - head / 2;
+    const step = n > 1 ? (hi - lo) / (n - 1) : 0;
+    const half = Math.max(0, step - head) / 2;
+    sorted.forEach((id, i) => {
+        const x = n === 1 ? (lo + hi) / 2 : lo + step * i;
+        const y = i % 2 === 0 ? band.bottom : band.top;
+        out[id] = { x, y, yard: { x: x - half, y, w: half * 2, h: 0 } };
+    });
+    return out;
+}
+
+/**
+ * 直拿大街（大頭版面）：開場鏡位停在街的最左邊，人一律排在這一屏的中段空地，
+ * 左右等距、一低一高錯開；超過上限的不排（呼叫端改列頭像欄）。
+ */
+export function spreadPortraitHeads(ids: readonly string[], w: number, h: number, worldW: number, band: { bottom: number; top: number }): Record<string, StreetSpot> {
+    const out: Record<string, StreetSpot> = {};
+    const sorted = ids.slice().sort((a, c) => (a < c ? -1 : a > c ? 1 : 0)).slice(0, LANDSCAPE_STREET_FIGURE_MAX);
+    const n = sorted.length;
+    // 大頭大小固定，左右各留半顆
+    const head = bigHeadSize(h);
+    const viewLeft = -worldW / 2;
+    const lo = viewLeft + PORTRAIT_EDGE_FRAC * w + head / 2;
+    const hi = viewLeft + w - PORTRAIT_EDGE_FRAC * w - head / 2;
+    const step = n > 1 ? (hi - lo) / (n - 1) : 0;
+    const half = Math.max(0, step - head) / 2;
+    sorted.forEach((id, i) => {
+        const x = n === 1 ? (lo + hi) / 2 : lo + step * i;
+        const y = i % 2 === 0 ? band.bottom : band.top;
+        out[id] = { x, y, yard: { x: x - half, y, w: half * 2, h: 0 } };
     });
     return out;
 }

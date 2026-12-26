@@ -6,25 +6,28 @@
   "slots": {
     "clan.shrine.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 232
+      "color": "lifeWhite",
+      "alpha": 255,
+      "cornerRadius": 40
     },
     "clan.shrine.row.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 180
+      "color": "lifeMist",
+      "alpha": 255,
+      "cornerRadius": 32
     },
     "clan.shrine.button.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 140
+      "color": "lifeTeal",
+      "alpha": 255,
+      "cornerRadius": 44
     },
     "clan.shrine.label.title": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 28,
       "lineHeight": 34,
-      "color": "secondaryLight",
+      "color": "lifeTealDeep",
       "overflow": "CLAMP",
       "isBold": true
     },
@@ -33,7 +36,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "CLAMP"
     },
     "clan.shrine.label.button": {
@@ -41,7 +44,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 24,
-      "color": "secondaryLight",
+      "color": "lifeWhite",
       "overflow": "CLAMP",
       "isBold": true
     },
@@ -50,7 +53,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 56,
       "lineHeight": 64,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "CLAMP",
       "isBold": true
     },
@@ -59,8 +62,20 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "lifeInk",
       "overflow": "SHRINK"
+    },
+    "clan.shrine.claim.bg": {
+      "kind": "color-rect",
+      "color": "lifeCoral",
+      "alpha": 255,
+      "cornerRadius": 60
+    },
+    "clan.shrine.back.bg": {
+      "kind": "color-rect",
+      "color": "lifeBlue",
+      "alpha": 255,
+      "cornerRadius": 80
     }
   }
 }

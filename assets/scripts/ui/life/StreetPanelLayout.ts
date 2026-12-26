@@ -148,6 +148,35 @@ export function placeNeedPanel(
     return null;
 }
 
+/**
+ * 需求條避開右下那一欄鈕與事件列（obstacles：畫面中心為原點、左下角座標）。
+ * 直拿先疊在欄的上方、橫拿先放欄的左邊；回傳面板中心，都放不下回 null。
+ */
+export function dockNeedPanel(
+    viewW: number, viewH: number,
+    opts: { bottomReserve: number; maxW: number; obstacles: ReadonlyArray<{ x: number; y: number; w: number; h: number }>; cssShort?: number },
+): { layout: NeedPanelLayout; x: number; y: number } | null {
+    const u = unitsPerCss(viewW, viewH, opts.cssShort);
+    const margin = Math.ceil(8 * u);
+    const gap = Math.ceil(4 * u);
+    const columnLeft = Math.min(viewW / 2, ...opts.obstacles.filter((o) => o.x > 0).map((o) => o.x));
+    const place = (left: boolean): { layout: NeedPanelLayout; x: number; y: number } | null => {
+        const room = left ? columnLeft - gap - (-viewW / 2 + margin) : Infinity;
+        const L = computeNeedPanelLayout(viewW, viewH, { cssShort: opts.cssShort, bottomReserve: opts.bottomReserve, maxW: Math.min(opts.maxW, room) });
+        if (L.panelW > room || L.cells[0].bar.w < L.fontSize * MIN_BAR_EM) return null;
+        const x = left ? Math.min(-L.panelW / 2, columnLeft - gap - L.panelW) : -L.panelW / 2;
+        let y = -viewH / 2 + opts.bottomReserve + 4;
+        for (;;) {
+            const hit = opts.obstacles.find((o) => x < o.x + o.w && o.x < x + L.panelW && y < o.y + o.h && o.y < y + L.panelH);
+            if (!hit) break;
+            y = hit.y + hit.h + gap;
+        }
+        return y + L.panelH <= viewH / 2 - margin ? { layout: L, x: x + L.panelW / 2, y: y + L.panelH / 2 } : null;
+    };
+    const leftFirst = viewW > viewH;
+    return place(leftFirst) ?? place(!leftFirst);
+}
+
 // ───────────────────────────── 人際選單 ─────────────────────────────
 
 export interface PairMenuLayout {

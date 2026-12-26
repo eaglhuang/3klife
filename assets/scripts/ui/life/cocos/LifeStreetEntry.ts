@@ -27,9 +27,10 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
-import { getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
+import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
 import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 
 const { ccclass } = _decorator;
@@ -43,6 +44,10 @@ const isPortrait = (): boolean => peekOrientation() === 'portrait';
 const btnW = (): number => (isPortrait() ? 430 : 264);
 const btnH = (): number => (isPortrait() ? 120 : 84);
 const POLL_SEC = 0.4;
+/** 直屏上鎖說明：深色字（白瓷停用底上要看得清），字級在 375 寬手機上約 12.5px */
+const LOCK_CAPTION_INK = new Color(58, 40, 24, 255);
+const PORTRAIT_CAPTION_FONT = 36;
+const PORTRAIT_CAPTION_H = 46;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
 
@@ -66,6 +71,28 @@ export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
         firstBattleDone: session.firstBattleCleared || qaStreetOpen(),
         seasonIndex: session.gameTime.totalSeasonsElapsed + 1,
     });
+}
+
+/**
+ * 大廳其他頁面的公開入口：走「出去逛逛」同一套流程進大街，場景好了就開找人頁（大街已開著就直接開）。
+ * 大街未開放會跳上鎖提示並回 false；進場失敗、首訪帶路等不能找人時也回 false。
+ * 呼叫端若自己開著彈窗，請先關掉，免得蓋在大街上面。
+ */
+export async function openStreetFindPerson(canvas: Node): Promise<boolean> {
+    LifeStreetEntryButton.install(canvas);
+    const button = canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton);
+    return button ? button.enterAndFind() : false;
+}
+
+/**
+ * 別組（關係頁、大地圖等）用的公開入口：進大街（或沿用已開的大街）後開某人的人生檔案。
+ * generalId 是正式武將 id（如 'zhang-fei'）。大街未開放、進場失敗或正在進行流程時回 false。
+ * 用法：closeMyPopup(); const ok = await openStreetLifeProfile(canvas, 'guan-yu');
+ */
+export async function openStreetLifeProfile(canvas: Node, generalId: string): Promise<boolean> {
+    LifeStreetEntryButton.install(canvas);
+    const button = canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton);
+    return button ? button.enterAndShowProfile(generalId) : false;
 }
 
 function toReal(g: GeneralConfig): RealGeneral {
@@ -127,8 +154,10 @@ export class LifeStreetEntryButton extends Component {
         placeBox(this.label.node, LABEL_X, 0, btnW() - LABEL_X - 8, btnH());
         this.label.string = services().i18n.t('life.street_entry.label');
         // 上鎖時鎖頭在字的左邊，字下方再加一行小字說明開放時機（不蓋住「出去逛逛」）
-        this.caption = makeLabel(root, 'Caption', 22, GOLD_DIM);
-        placeBox(this.caption.node, LABEL_X, 4, btnW() - LABEL_X - 8, 26);
+        const tall = isPortrait();
+        this.caption = makeLabel(root, 'Caption', tall ? PORTRAIT_CAPTION_FONT : 24, tall ? LOCK_CAPTION_INK : GOLD_DIM);
+        if (tall) this.caption.isBold = true;
+        placeBox(this.caption.node, LABEL_X, tall ? 8 : 2, btnW() - LABEL_X - 8, tall ? PORTRAIT_CAPTION_H : 34);
         this.caption.node.active = false;
         // 整顆鈕以左下為原點排版，位置交給 Widget；內容偏移半個尺寸讓中心對齊
         for (const c of root.children) c.setPosition(c.position.x - btnW() / 2, c.position.y - btnH() / 2, 0);
@@ -147,6 +176,14 @@ export class LifeStreetEntryButton extends Component {
         if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
         const w = this.node.getComponent(Widget);
         if (!w) return;
+        // 矮螢幕：逛逛鈕抬高到推進一季上方（絕對距離）；寬螢幕沿用百分比 11.5%
+        const lift = getHallStreetBottom();
+        const absBottom = lift > 0;
+        if (w.isAbsoluteBottom !== absBottom || w.bottom !== (absBottom ? lift : 0.115)) {
+            w.isAbsoluteBottom = absBottom;
+            w.bottom = absBottom ? lift : 0.115;
+            w.updateAlignment();
+        }
         const inset = getHallStreetInset();
         // 預設右緣 2%（百分比）；安全區比它大時改用絕對距離
         if (inset > 0) {
@@ -217,6 +254,9 @@ export class LifeStreetEntryButton extends Component {
         this.applyLockedText(open);
         setBoxColor(this.body, open ? BODY : BODY_DIM);
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
+        // Locked wears the disabled plate; the tap still explains when it opens.
+        // Portrait keeps its own dark caption; the disabled ink would wash it out.
+        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], keep: isPortrait() ? ['Caption'] : [], disabled: !open });
     }
 
     /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */
@@ -229,8 +269,9 @@ export class LifeStreetEntryButton extends Component {
         this.caption.node.active = caption.length > 0;
         const off = new Vec3(-btnW() / 2, -btnH() / 2, 0);
         const w = btnW() - LABEL_X - 8;
-        const y = caption ? 30 : 0;
-        const h = caption ? btnH() - 34 : btnH();
+        const top = isPortrait() ? PORTRAIT_CAPTION_H + 8 : 34;
+        const y = caption ? top : 0;
+        const h = caption ? btnH() - top - 6 : btnH();
         this.label.node.setPosition(LABEL_X + off.x, y + off.y, 0);
         this.label.node.getComponent(UITransform)!.setContentSize(w, h);
     }
@@ -241,6 +282,23 @@ export class LifeStreetEntryButton extends Component {
         this.acc = 0;
         this.applyLandscapeChrome();
         this.refresh();
+    }
+
+    /** openStreetFindPerson 用：進大街（或沿用已開的大街）後開找人頁 */
+    public async enterAndFind(): Promise<boolean> {
+        const state = currentStreetEntryState();
+        if (!state.open) { this.onTap(); return false; }
+        await this.openStreet();
+        const scene = this.canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
+        return scene ? scene.openFindPerson() : false;
+    }
+
+    /** openStreetLifeProfile 用 */
+    public async enterAndShowProfile(generalId: string): Promise<boolean> {
+        if (!currentStreetEntryState().open) { this.onTap(); return false; }
+        await this.openStreet();
+        const scene = this.canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
+        return scene ? scene.openLifeProfile(generalId) : false;
     }
 
     private onTap(): void {
@@ -293,6 +351,8 @@ export class LifeStreetEntryButton extends Component {
             const layer = new Node(LAYER_NODE);
             layer.layer = Layers.Enum.UI_2D;
             this.canvas.addChild(layer);
+            // 提示條（ToastContainer）要壓在大街之上：大街疊上來時把它抬到最上層（同 AcademyFestivalPage 做法）
+            this.canvas.getChildByName('ToastContainer')?.setSiblingIndex(this.canvas.children.length - 1);
             const scene = layer.addComponent(LifeProtoScene);
             scene.init(
                 (k, ...a) => s.i18n.t(k, ...a),

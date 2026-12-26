@@ -42,10 +42,10 @@ export function createStrategistHudSourceSuite(): TestSuite {
         assert.equals('', buildStrategistHudSummary(strategistHudInputOf(state)).executingTactic);
         const zhuge = { name: '諸葛亮', int: 99 };
         state.battleTactic = BattleTactic.NightRaid;
-        assert.equals('諸葛亮\n智力 99，執行：夜襲', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
-        assert.equals('諸葛亮\n智力 99，執行：夜襲（情報 32 / 40）', buildStrategistHudSummary(strategistHudInputOf(state, [], 32.6, undefined, zhuge)).executingTactic);
+        assert.equals('諸葛亮\n智力 299，執行：夜襲', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
+        assert.equals('諸葛亮\n智力 299，執行：夜襲（情報 32 / 40）', buildStrategistHudSummary(strategistHudInputOf(state, [], 32.6, undefined, zhuge)).executingTactic);
         state.battleTactic = BattleTactic.FireAttack;
-        assert.equals('諸葛亮\n智力 99，執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state, [], 32, undefined, zhuge)).executingTactic, '無情報門檻不附情報');
+        assert.equals('諸葛亮\n智力 299，執行：火攻', buildStrategistHudSummary(strategistHudInputOf(state, [], 32, undefined, zhuge)).executingTactic, '無情報門檻不附情報');
         state.battleTactic = BattleTactic.Normal;
         assert.equals(undefined, strategistHudInputOf(state, [], undefined, undefined, zhuge).executing);
     });
@@ -64,9 +64,9 @@ export function createStrategistHudSourceSuite(): TestSuite {
         const zhuge = { name: '諸葛亮', int: 99 };
         state.battleTactic = BattleTactic.Siege;
         state.siegeDefender = Faction.Player;
-        assert.equals('諸葛亮\n智力 99，執行：守城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
+        assert.equals('諸葛亮\n智力 299，執行：守城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
         state.siegeDefender = Faction.Enemy;
-        assert.equals('諸葛亮\n智力 99，執行：攻城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
+        assert.equals('諸葛亮\n智力 299，執行：攻城戰', buildStrategistHudSummary(strategistHudInputOf(state, [], undefined, undefined, zhuge)).executingTactic);
     });
 
     suite.test('已擊破的落石列為已回收（PROG-2-1745）', () => {

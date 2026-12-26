@@ -33,6 +33,15 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         assert.equals(false, 'closeBottom' in l, '關閉只有一顆');
     });
 
+    suite.test('返回鈕離右緣至少 16 點（含安全區內縮時仍在安全區內）', () => {
+        const W = 2338, H = 1080, upp = H / 390;
+        const plain = layoutTopBar({ W, H, unitsPerPt: upp, safeTop: 0, safeRight: 0, safeBottom: 0, widths: [96, 120, 150], drawH: 38 });
+        assert.equals(true, W / 2 - (plain.close.x + plain.close.w / 2) >= 16 * upp - 1e-6, '無安全區：右緣留 16 點');
+        const notch = 60;
+        const safe = layoutTopBar({ W, H, unitsPerPt: upp, safeTop: 0, safeRight: notch, safeBottom: 0, widths: [96, 120, 150], drawH: 38 });
+        assert.equals(true, W / 2 - (safe.close.x + safe.close.w / 2) >= notch + 16 * upp - 1e-6, '有安全區：安全區內縮加 16 點');
+    });
+
     suite.test('地圖鋪滿標題列下方：手機橫式鋪滿寬、直式鋪滿高；演出中塞得下全圖', () => {
         const fit = coverFit(2338, 1080, 160, 1280, 960);
         assert.equals(true, Math.abs(1280 * fit - 2338) < 0.01, '橫式寬度剛好鋪滿');

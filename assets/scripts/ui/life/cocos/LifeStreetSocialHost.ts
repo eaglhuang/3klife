@@ -57,6 +57,10 @@ export interface LifeStreetSocialHostOpts {
     isBlocked: () => boolean;
     /** 同上，但不把說話頁算進去（點武將時需求條要和說話頁一起出現） */
     isBlockedForNeeds: () => boolean;
+    /** 圓形選單開著：需求條先收起，關掉再顯示 */
+    menuOpen?: () => boolean;
+    /** 需求條要避開的鈕與事件列（畫面中心為原點、左下角座標） */
+    corner?: () => Array<{ x: number; y: number; w: number; h: number }>;
 }
 
 interface HeadBubble { node: Node; left: number }
@@ -76,6 +80,7 @@ export class LifeStreetSocialHost {
     private pair: [string, string] | null = null;
     private bondPanel: Node | null = null;
     private needsLeft = 0;
+    private dockKey = '';
     private overrides: Record<string, string> = {};
     private bubbles = new Map<string, HeadBubble>();
     private unsubSeason: (() => void) | null = null;
@@ -107,9 +112,11 @@ export class LifeStreetSocialHost {
     // ───────────────────────────── 每幀 ─────────────────────────────
 
     public tick(dt: number): void {
-        if (this.needsLeft > 0) {
+        if (this.o.menuOpen?.()) this.needPanel.node.active = false;
+        else if (this.needsLeft > 0) {
             this.needsLeft -= dt;
             if (this.needsLeft <= 0) this.needPanel.node.active = false;
+            else if (!this.needPanel.node.active || this.cornerKey() !== this.dockKey) this.placeNeedPanel();
         }
         this.bubbles.forEach((b, id) => {
             b.left -= dt;
@@ -280,13 +287,15 @@ export class LifeStreetSocialHost {
         this.needsLeft = NEEDS_SHOW_SEC;
     }
 
+    private cornerKey(): string {
+        return JSON.stringify(this.o.corner?.() ?? []);
+    }
+
+    /** 貼在底欄之上，避開右下那一欄鈕與事件列 */
     private placeNeedPanel(): void {
-        const w = this.viewW;
-        const ok = this.needPanel.layout(w, this.viewH, Math.round(w * 0.45), 1, this.bottomReserve());
-        if (!ok) { this.needsLeft = 0; return; }
-        // 貼在底欄之上（讓出玩家街的底部按鈕列）
-        const hh = this.needPanel.node.getComponent(UITransform)!.height / 2;
-        this.needPanel.node.setPosition(0, -this.viewH / 2 + this.bottomReserve() + hh + 4, 0);
+        this.dockKey = this.cornerKey();
+        if (!this.needPanel.dock(this.viewW, this.viewH, this.bottomReserve(), Math.round(this.viewW * 0.9), this.o.corner?.() ?? [])) this.needsLeft = 0;
+        if (this.o.menuOpen?.()) this.needPanel.node.active = false;
     }
 
     /**

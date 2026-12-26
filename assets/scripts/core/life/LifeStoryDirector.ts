@@ -2,7 +2,7 @@
  * LifeStoryDirector — 生活圈「小事／大事」節拍器（純 TS，不依賴 cc、不碰存檔）。
  *
  * - 只看「正在觀看」的時間：不看時小事、大事計時都凍結（不歸零、不補發）。
- * - 小事約 30 秒一次、大事約 5 分鐘一次，每輪間隔加 ±jitter 隨機；開始看後 6～10 秒先來一件小事。
+ * - 小事約 20 秒一次、大事約 5 分鐘一次，每輪間隔加 ±jitter 隨機；開始看後 3～5 秒先來一件小事。
  * - 同時到期先給大事，小事延到 retrySec 後。
  * - 呼叫端流程：tick() 回傳 weight → 自己挑人、演事件 → done(weight, event|null, atSec)。
  *   回傳 weight 後到 done() 之前，計時凍結、不會再回傳新的 weight。
@@ -26,7 +26,7 @@ export interface LifeStoryDirectorConfig {
 }
 
 export const LIFE_STORY_DIRECTOR_DEFAULTS: Readonly<LifeStoryDirectorConfig> = Object.freeze({
-    smallSec: 30,
+    smallSec: 20,
     bigSec: 300,
     jitter: 0.2,
     retrySec: 5,
@@ -34,9 +34,9 @@ export const LIFE_STORY_DIRECTOR_DEFAULTS: Readonly<LifeStoryDirectorConfig> = O
     actorCooldownSec: 20,
 });
 
-/** 開始看後，第一件小事在這個秒數範圍內出現（6～10 秒） */
-const FIRST_SMALL_MIN_SEC = 6;
-const FIRST_SMALL_SPAN_SEC = 4;
+/** 開始看後，第一件小事在這個秒數範圍內出現（3～5 秒） */
+const FIRST_SMALL_MIN_SEC = 3;
+const FIRST_SMALL_SPAN_SEC = 2;
 /** 單次 tick 最多計入的秒數 */
 const DT_MAX_SEC = 1;
 
@@ -94,7 +94,7 @@ export class LifeStoryDirector {
         this.reset();
     }
 
-    /** 回到剛開始的狀態（第一件小事重新排 6～10 秒） */
+    /** 回到剛開始的狀態（第一件小事重新排 3～5 秒） */
     public reset(): void {
         this.smallLeft = FIRST_SMALL_MIN_SEC + FIRST_SMALL_SPAN_SEC * this.roll();
         this.bigLeft = this.jittered(this.cfg.bigSec);

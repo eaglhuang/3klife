@@ -118,5 +118,13 @@ export function createDuelAftermathSuite(): TestSuite {
         assert.equals(0, buffer.push(['y']).length);
     });
 
+    suite.test('recordBattle 回報單挑名聲給結算畫面；沒單挑就省略', async () => {
+        const session = new GameSession(3);
+        session.setRosterStore(new InMemoryRosterStore([makeGeneral('g-1')]));
+        const won = await session.recordBattle(['g-1'], 'player-win', { stageId: 's1', duelOutcomes: [duel({})] });
+        assert.equals(15, won.duelFame?.['g-1']);
+        assert.equals(undefined, (await session.recordBattle(['g-1'], 'player-win', { stageId: 's1' })).duelFame);
+    });
+
     return suite;
 }

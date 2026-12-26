@@ -1,5 +1,8 @@
 {
   "ui.save_load_timeout.title": "セーブ読込タイムアウト",
   "ui.save_load_timeout.body": "読込が長引いています。ブラウザの保存が詰まったかも。再試行してください。",
-  "ui.save_load_timeout.retry": "再試行"
+  "ui.save_load_timeout.retry": "再試行",
+  "ui.eventModal.cost.gold": "金を{0}消費",
+  "ui.eventModal.cost.food": "兵糧を{0}消費",
+  "ui.eventModal.cost.none": "消費なし"
 }
