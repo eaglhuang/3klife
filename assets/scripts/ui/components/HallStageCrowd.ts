@@ -100,6 +100,9 @@ export class HallStageCrowd extends Component {
     /** 正在載入的人（id → 票號）；載完時票號對不上就丟棄，避免重複生成 */
     private readonly _pending = new Map<string, number>();
 
+    /** 大廳現在適不適合有人開口（開著面板、開場中回 false）；沒給就一律可以 */
+    public canPairTalk: (() => boolean) | null = null;
+
     /** 名牌顯示開關：大廳上層展開子選單時暫藏，避免選單壓住名牌（#2148-3） */
     private _tagsVisible = true;
 
@@ -134,12 +137,13 @@ export class HallStageCrowd extends Component {
 
     /** 甲先說、過一會兒乙回話；頭像沒就緒（離場、退場中）就不說 */
     private _startPairTalk(first: string, second: string, replyDelaySec: number): boolean {
+        if (this.canPairTalk && !this.canPairTalk()) return false;
         const anchor = this.talkAnchorOf(first);
         if (!anchor) return false;
         const pick = showPairTalk(anchor, first, second);
         if (!pick) return false;
         this.scheduleOnce(() => {
-            const reply = this.talkAnchorOf(second);
+            const reply = !this.canPairTalk || this.canPairTalk() ? this.talkAnchorOf(second) : null;
             if (reply) showAvatarBubbleText(reply, pick.reply, AVATAR_TALK_HOLD_SEC, second);
         }, replyDelaySec);
         return true;

@@ -118,6 +118,8 @@ export interface LobbyHallStageDepsInput {
     readonly wander?: HallWanderData | null;
     /** 點到武將時決定泡泡內容；回傳 null 就不開泡泡 */
     readonly onActorTap?: (generalId: string) => HallActorTapView | null;
+    /** 舞台互聊前問一次：大廳上方開著面板、開場中就不說 */
+    readonly canPairTalk?: () => boolean;
 }
 
 export interface LobbyHallScreenDeps {
@@ -1075,6 +1077,7 @@ export class LobbyHallScreenBinder {
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.canPairTalk = input.canPairTalk ?? null;
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {

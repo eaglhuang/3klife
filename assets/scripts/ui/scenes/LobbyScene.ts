@@ -6509,6 +6509,7 @@ export class LobbyScene extends Component {
                     nowSec: () => Date.now() / 1000,
                     wander,
                     onActorTap: (generalId) => this._onHallActorTap(generalId),
+                    canPairTalk: () => this._canLobbyTalk(),
                 }
                 : null,
             mapLayout,
