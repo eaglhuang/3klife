@@ -432,7 +432,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                     if (done >= lim) break;
                     let ok = false;
                     if (((spec.manual === 'tally' && t < Number(process.env.TMAX ?? 99)) || (spec.manual === 'late' && turn >= 3 && t < 1 && done === 0)) && spec.tallies?.length) {
-                        const idx = t % spec.tallies.length; const card = spec.tallies[idx];
+                        const idx = (t + (process.env.ROT === '1' ? spec.seed : 0)) % spec.tallies.length; const card = spec.tallies[idx];
                         const r = ctrl.tryDeployTroop(card.type, lane, undefined, { tally: { cardUid: `sim-${idx}`, templateId: card.templateId, quality: card.quality } });
                         if (r.ok) { ok = true; t += 1; const u: any = r.unit;
                             const b = /^(x|mor|sp|hit|xhit)(\d+)$/.exec(spec.buff ?? '');
