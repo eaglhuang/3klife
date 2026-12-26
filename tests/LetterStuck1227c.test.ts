@@ -2,12 +2,14 @@
  * 1227-c：開場信「啟動宿命轉蛋」按了沒反應。用真的 LobbyScene 接線與整頁信（UiPopup／UiButton），
  * 照 Cocos 規則（最上面收點擊的節點吃掉觸控）點點看；另驗存檔永不回應時開場按鈕仍往下。
  */
-import { BlockInputEvents, Node, UITransform } from 'cc';
+import { BlockInputEvents, Button, Node, UITransform } from 'cc';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
-import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
+import { ServiceLoader, services } from '../assets/scripts/core/managers/ServiceLoader';
 import { UxPage } from '../assets/scripts/ui/coreux/UxPage';
+import { giftForPlayerOrigin } from '../assets/scripts/core/systems/PlayerOriginPick';
+import { isDestinyStar } from '../assets/scripts/core/systems/DestinyPool';
 import { openOriginRegionPick } from '../assets/scripts/ui/coreux/OriginRegionOpening';
 import { DestinyOpeningController, SAVE_TIMING, saveOrMoveOn } from '../assets/scripts/ui/core/DestinyOpeningController';
 import { LobbyOpeningPanels, type LobbyOpeningPanelPorts } from '../assets/scripts/ui/core/LobbyOpeningPanels';
@@ -200,7 +202,7 @@ export function createLetterStuck1227cSuite(): TestSuite {
             UxPage.prototype.render = () => undefined;
             const scene = new Node('Canvas');
             let done = 0;
-            const page = openOriginRegionPick(scene, () => { done++; });
+            const page = openOriginRegionPick(scene, () => { done++; }, () => undefined);
             page.act('next'); page.act('next');
             await sleep(80);
             assert.equals(1, done);
@@ -237,7 +239,147 @@ export function createLetterStuck1227cSuite(): TestSuite {
         assert.equals(1, gaveUp);
     }));
 
-    suite.test('存檔卡住把 API 佇列堵住：抽宿命池改本機抽、開局禮物不等', () => quick(async () => {
+    suite.test('選出身：存檔一直失敗，給玩家看得到的提示', () => quick(async () => {
+        const session = makeSession(() => Promise.reject(new Error('quota')));
+        await withTree(() => withServices(session, async () => {
+            (require('cc') as { Widget: { prototype: Loose } }).Widget.prototype.updateAlignment = () => undefined;
+            const render = UxPage.prototype.render;
+            UxPage.prototype.render = () => undefined;
+            const toasts: string[] = [];
+            const scene = new Node('Canvas');
+            const page = openOriginRegionPick(scene, () => undefined, message => { toasts.push(message); });
+            page.act('next'); page.act('next');
+            await sleep(80);
+            scene.destroy();
+            UxPage.prototype.render = render;
+            assert.equals('存檔沒有成功，之後自動存檔時會再試一次', toasts.join());
+        }));
+    }));
+
+    suite.test('開局禮物超過上限才入帳：入帳後再存一次，最終存檔含禮物且只發一次', () => quick(async () => {
+        const loader = services();
+        loader.initialize();
+        let stored: { silver: number } = { silver: -1 };
+        let grants = 0;
+        const session = makeSession();
+        session.setSaveService({
+            save: async () => { stored = { silver: grants }; }, load: async () => null, lastLoadRecoveredFromBackup: () => false,
+        });
+        session.setPlayerOriginId('gentry');
+        const api = loader.api;
+        const cmd = api.cmd;
+        api.cmd = (async () => { await sleep(40); grants++; return { ok: true }; }) as never;
+        try {
+            const f = fixture(true, true, session);
+            await f.panels.mountDestiny();
+            f.panels.openDestiny();
+            await flush();
+            f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+            await sleep(30); await flush();
+            assert.isTrue(f.events.includes('destiny-locked'), '不等禮物');
+            await sleep(250); await flush();
+            const expected = giftForPlayerOrigin('gentry')!;
+            const calls = (expected.silver > 0 ? 1 : 0) + expected.items.length + (expected.grain > 0 ? 1 : 0);
+            assert.equals(calls, grants, '每項禮物只發一次');
+            assert.equals(calls, stored.silver, '最後一次存檔在禮物全部入帳之後');
+        } finally { api.cmd = cmd; }
+    }));
+
+    suite.test('抽宿命池太久：不改本機抽、出重試提示，按了續等同一筆（不重送命令）', () => quick(async () => {
+        const session = makeSession();
+        const read = (file: string): any => JSON.parse(readFileSync(join(__dirname, '../assets/resources/data', file), 'utf8'));
+        const generals = read('generals.json');
+        let calls = 0;
+        let deliver: (ids: string[] | null) => void = () => undefined;
+        const prompts: Array<() => void> = [];
+        const c = new DestinyOpeningController({
+            config: () => read('gacha-config.json').find((p: { poolId: string }) => p.poolId === 'destiny-pool'),
+            generals: () => generals, session, random: () => 0.3, seed: () => 1,
+            rollRound: () => { calls++; return new Promise<string[] | null>(r => { deliver = r; }); },
+            askRollRetry: () => new Promise<void>(r => { prompts.push(r); }),
+            onStarted: () => undefined,
+        });
+        let done = false;
+        void c.rollAsync().then(ok => { done = ok; });
+        await sleep(60);
+        assert.equals(1, prompts.length);
+        assert.equals(0, c.getView().rolledIds.length, '沒有改本機抽');
+        prompts[0]();
+        await sleep(60);
+        assert.equals(2, prompts.length, '再逾時再提示');
+        const filler = generals.filter((g: { id: string; gender?: string }) => g.gender !== '女' && !isDestinyStar(g.id)).slice(-9).map((g: { id: string }) => g.id);
+        const ids = ['sun-ce', ...filler];
+        deliver(ids);
+        prompts[1]();
+        await sleep(30);
+        assert.isTrue(done);
+        assert.equals(1, calls);
+        assert.equals([...ids].sort().join(), [...c.getView().rolledIds].sort().join());
+    }));
+
+    suite.test('抽宿命池永不回應：重試過一次後提示要能重新整理；舊畫面按重轉／確定有回應', () => quick(async () => {
+        const session = makeSession();
+        const f = fixture(true, true, session);
+        const flags: boolean[] = [];
+        const toasts: string[] = [];
+        const prompts: Array<() => void> = [];
+        let calls = 0;
+        const filler = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8'))
+            .filter((g: { id: string; gender?: string }) => g.gender !== '女' && !isDestinyStar(g.id)).slice(0, 9).map((g: { id: string }) => g.id);
+        f.ports.rollDestinyRound = () => ++calls === 1 ? Promise.resolve(['sun-ce', ...filler]) : never();
+        f.ports.askDestinyRollRetry = retried => { flags.push(retried); return new Promise<void>(r => { prompts.push(r); }); };
+        f.ports.showToast = message => { toasts.push(message); };
+        await f.panels.mountDestiny();
+        f.panels.openDestiny();
+        await flush();
+        const rolled = f.hosts.get('DestinyOpeningHost')!.texts.rolled;
+        f.click('DestinyOpeningHost', 'btnDestinyReroll');
+        await sleep(60);
+        prompts[0]();
+        await sleep(60);
+        assert.equals('false,true', flags.join());
+        prompts[1]();
+        await flush();
+        f.click('DestinyOpeningHost', 'btnDestinyReroll');
+        f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+        await flush();
+        assert.equals(2, toasts.length);
+        assert.isTrue(toasts.every(t => t.startsWith('載入中') || t === 'ui.loading'), toasts.join());
+        assert.equals(2, calls, '不重送命令');
+        assert.equals(rolled, f.hosts.get('DestinyOpeningHost')!.texts.rolled, '沒有改本機抽');
+        assert.isFalse(f.events.includes('destiny-locked'));
+    }));
+
+    suite.test('大廳接線：抽池重試視窗第一次只有重試，之後多一顆重新整理且真的重載', () => withLobby(true, async ({ scene, lobby }) => {
+        const ask = lobby._openingPanels._ports.askDestinyRollRetry as (retried: boolean) => Promise<void>;
+        const modal = (): Node => scene.children.filter(c => c.name.includes('destiny-roll-retry')).pop()!;
+        const buttons = (): Node[] => modal().children[0].children.filter(c => c.name.startsWith('Button'));
+        const button = Button as unknown as Loose;
+        const oldButton = { Transition: button.Transition, EventType: button.EventType };
+        Object.assign(button, { Transition: { NONE: 0 }, EventType: { CLICK: 'click' } });
+        let resumed = 0;
+        void ask(false).then(() => { resumed++; });
+        assert.equals(1, buttons().length);
+        make(scene, 'DestinyPoolHost');
+        lobby._keepOpeningOnTop();
+        assert.equals(modal(), scene.children[scene.children.length - 1], '視窗蓋在開場畫面上');
+        buttons()[0].emit(Button.EventType.CLICK);
+        await flush();
+        assert.equals(1, resumed);
+        const old = (globalThis as Loose).location;
+        let reloads = 0;
+        (globalThis as Loose).location = { reload: () => { reloads++; } };
+        try {
+            void ask(true).then(() => { resumed++; });
+            assert.equals(2, buttons().length);
+            buttons()[0].emit(Button.EventType.CLICK);
+            await flush();
+            assert.equals(1, reloads);
+            assert.equals(1, resumed, '重載後不再往下跑');
+        } finally { (globalThis as Loose).location = old; Object.assign(button, oldButton); }
+    }));
+
+    suite.test('存檔卡住把 API 佇列堵住：開局禮物不等', () => quick(async () => {
         const session = makeSession();
         const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8'));
         const pools = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/gacha-config.json'), 'utf8'));
@@ -245,12 +387,9 @@ export function createLetterStuck1227cSuite(): TestSuite {
         const c = new DestinyOpeningController({
             config: () => pools.find((p: { poolId: string }) => p.poolId === 'destiny-pool'),
             generals: () => generals, session, random: () => 0.3, seed: () => 1,
-            rollRound: never, onNewGame: never, onStarted: () => { started++; },
+            onNewGame: never, onStarted: () => { started++; },
         });
-        let rolled = false;
-        void c.rollAsync().then(ok => { rolled = ok; });
-        await sleep(60);
-        assert.isTrue(rolled);
+        assert.isTrue(await c.rollAsync());
         void c.confirm();
         await sleep(60);
         assert.equals(1, started);
