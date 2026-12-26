@@ -29,6 +29,8 @@ import type { LobbyEventModals } from './LobbyEventModals';
 
 /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
 export interface LobbySeasonPopupsContext {
+    /** 有別的窗開著就排隊（回 true），之後補開 */
+    holdWindow?(id: string, open: () => void): boolean;
     /** Gold wallet accessors; the currency API calls stay in LobbyScene so the api-bypass ratchet counts do not move between files. */
     readonly goldWallet: { gold(): number; spendGold(amount: number): ReturnType<LocalGachaService['spendCurrency']> };
     readonly sessionEventUnsubscribers: Array<() => void>;
@@ -140,6 +142,7 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         fileSeasonDigest(ctx, null);
         return;
     }
+    if (ctx.holdWindow?.('chronicle', () => openSeasonChronicle(ctx, trigger))) return;
     popup.open();
 }
 

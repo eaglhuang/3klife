@@ -137,6 +137,7 @@ import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
+import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
 import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
@@ -718,7 +719,8 @@ export class LobbyScene extends Component {
     private _dailyReport: DailyReportController | null = null;
     /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
     private _dailyReportDeferred = false;
-    private _dailyReportWaitsForWindow = false;
+    /** 自動開的窗排隊：有別的窗開著就等 _tickOverlayRules 補開 */
+    private readonly _windows = new LobbyWindowQueue(() => this._openWindowIds());
     /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
     private _subsidySettled = false;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
@@ -1318,7 +1320,7 @@ export class LobbyScene extends Component {
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
         if (entryAction === 'mailbox') this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
-        else if (entryAction === 'openNow' && offerPopup?.host && offerPopup.tryOpen()) this._bringNodeToFront(offerPopup.host.node);
+        else if (entryAction === 'openNow') this._openOpeningOffer();
         ensureGlobalDevOverlay(this._localGachaService, undefined, () => { PlayerRosterService.clear(); }, () => {
             this._refreshWalletPreviewState();
         });
@@ -2123,6 +2125,7 @@ export class LobbyScene extends Component {
 
     private _syncLineagePopup(): void {
         if (this._autoPopups?.holds('lineage')) return;
+        if (this._windows.hold('lineage', () => this._syncLineagePopup())) return;
         const popup = this._lineagePopup;
         if (popup?.host && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
     }
@@ -2135,13 +2138,15 @@ export class LobbyScene extends Component {
             translate: (key, fallback) => { const text = services().i18n.t(key); return text && text !== key ? text : fallback; },
         });
         await popup.mount();
-        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => {
+        const show = (): void => {
             const session = services().session;
             const head = session.pendingLineageMilestone;
             if (head?.kind !== 'coming-of-age' || session.isFactorFeedbackShown(head.generalId)) return;
+            if (this._windows.hold('factor', show)) return;
             const child = session.roster.find((g) => g.id === head.generalId);
             if (popup.open(head.generalName, child?.genes, session.factorDictionary)) void session.markFactorFeedbackShown(head.generalId);
-        }));
+        };
+        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, show));
     }
 
     private _openSeasonChronicle(trigger: ChronicleTrigger): void { return seasonPopups.openSeasonChronicle(this._seasonPopupsCtx, trigger); }
@@ -3988,6 +3993,13 @@ export class LobbyScene extends Component {
         });
     }
 
+    /** 開場商品：有別的窗開著就排隊 */
+    private _openOpeningOffer(): void {
+        const popup = this._wishOffer?.openingOfferPopup;
+        if (!popup?.host || this._windows.hold('offer', () => this._openOpeningOffer())) return;
+        if (popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+    }
+
     /** 在載入遮罩完全收起後視新舊玩家與開場狀態開啟待讀日報（Issue #2159） */
     private _openDailyReportIfPending(): void {
         // 新玩家／開場進行中不開日報（issue #2099 第 10 項）：首日日報只是「首次生成」，疊在開場與載入上反而擋路
@@ -3998,8 +4010,7 @@ export class LobbyScene extends Component {
             return;
         }
         // 要操作的窗開著：日報排隊，關窗後由 _tickOverlayRules 補開
-        this._dailyReportWaitsForWindow = Boolean(report) && this._choiceWindowOpen();
-        if (this._dailyReportWaitsForWindow) return;
+        if (report && this._windows.hold('daily', () => this._openDailyReportIfPending())) return;
         // 俘虜處置等決定型彈窗開著：日報不蓋上去，收進信箱（共用判斷在 LobbyPopupLayer.isDecisionPopupOpen，PROG-2-12442）
         if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();
     }
@@ -4590,6 +4601,7 @@ export class LobbyScene extends Component {
             goldWallet: { gold: () => scene._localGachaService.getCurrencyAmount('gold'), spendGold: (amount) => scene._localGachaService.spendCurrency('gold', amount) },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
+            holdWindow: (id, open) => scene._windows.hold(id, open),
             get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },
@@ -4933,7 +4945,10 @@ export class LobbyScene extends Component {
     }
 
     /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
-    private _openYearEndCeremony(): boolean { return seasonPanels.openYearEndCeremony(this._seasonPanelsCtx); }
+    private _openYearEndCeremony(): boolean {
+        if (this._windows.hold('ceremony', () => { this._openYearEndCeremony(); })) return false;
+        return seasonPanels.openYearEndCeremony(this._seasonPanelsCtx);
+    }
 
     private _closeYearEndCeremony(): void { return seasonPanels.closeYearEndCeremony(this._seasonPanelsCtx); }
 
@@ -4947,6 +4962,7 @@ export class LobbyScene extends Component {
     private _maybeTriggerJealousy(): void {
         const session = services().session;
         if (this._jealousyHost?.node.active) return;
+        if (this._windows.hold('jealousy', () => this._maybeTriggerJealousy())) return;
         const spouseId = this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear);
         if (spouseId) this._openJealousyPopup(spouseId);
     }
@@ -5809,6 +5825,7 @@ export class LobbyScene extends Component {
 
     private _showRankUnlockPopup(tiers: readonly number[]): void {
         if (tiers.length === 0) return;
+        if (this._windows.hold('rankUnlock', () => this._showRankUnlockPopup(tiers))) return;
         // 晉升縣府佐官那一次，彈窗多一句教官提醒與去教官池的按鈕；旗標記住只跳一次（PROG-2-9167）
         const mentorPrompt = shouldShowMentorUnlockPrompt(tiers, services().session.mentorUnlockPromptShown);
         const view = buildRankUnlockPopupView(Math.min(...tiers) - 1, Math.max(...tiers), {
@@ -6716,16 +6733,32 @@ export class LobbyScene extends Component {
     });
 
     /**
-     * 要玩家操作的窗現在有沒有開著：有的話事件彈窗佇列（領獎、內政成果、季事件）與晨報都先排隊。
+     * 現在開著的窗。有任何一個開著，事件彈窗佇列（領獎、內政成果、季事件）與自動開的窗都先排隊。
      * 這些窗的按鈕不等佇列裡的畫面，所以窗內操作發的獎勵關窗後就出，不會互卡。
      */
+    private _openWindowIds(): string[] {
+        if (!this.node?.isValid) return [];
+        const hosts: ReadonlyArray<readonly [string, { node: Node } | null | undefined]> = [
+            ['prisoner', this._prisonerHost], ['daughter', this._daughterRouteHost], ['marriage', this._marriageProposalHost],
+            ['jealousy', this._jealousyHost], ['ceremony', this._ceremonyHost], ['lineage', this._lineagePopup?.host],
+            ['rankUnlock', this._rankUnlockHost], ['redFace', this._redFaceHost], ['offer', this._wishOffer?.openingOfferPopup?.host],
+        ];
+        const ids = hosts.filter(([, host]) => host?.node?.isValid === true && host.node.active).map(([id]) => id);
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        for (const [id, name] of [['yearReport', 'YearReportHost'], ['factor', 'FactorFeedbackHost'], ['chronicle', 'SeasonChronicleHost']]) {
+            if (canvas?.getChildByName(name)?.active === true) ids.push(id);
+        }
+        if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
+        if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
+        if (this._coreUx?.openDailyNode()) ids.push('daily');
+        if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
+        if (!this._eventModals.isIdle()) ids.push('modals');
+        return ids;
+    }
+
+    /** 事件彈窗佇列自己（modals）不算擋住自己 */
     private _choiceWindowOpen(): boolean {
-        if (!this.node?.isValid) return false;
-        const hosts = [this._prisonerHost, this._daughterRouteHost, this._marriageProposalHost, this._jealousyHost, this._ceremonyHost, this._lineagePopup?.host];
-        return hosts.some((host) => host?.node?.isValid === true && host.node.active)
-            || this._lordInteractionHost?.panelVisible === true
-            || this._childGrowthPopup?.isOpen === true
-            || this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName('YearReportHost')?.active === true;
+        return this._windows.blocked('modals');
     }
 
     /** 換季結算後播放每個有產出的內政項目（PROG-2-11293）；同季排隊中的合併成一張 */
@@ -6917,7 +6950,7 @@ export class LobbyScene extends Component {
     private readonly _tickOverlayRules = (): void => {
         this._pumpAutoPopups();
         this._yearReport?.flush();
-        if (this._dailyReportWaitsForWindow && !this._choiceWindowOpen()) { this._dailyReportWaitsForWindow = false; this._openDailyReportIfPending(); }
+        this._windows.flush();
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
         const panel = this._year1Panel;
@@ -6931,7 +6964,7 @@ export class LobbyScene extends Component {
         if (!popup?.host) return;
         const othersOpen = children.some((c) => c !== popup.host!.node && c.activeInHierarchy && isLobbyPanelNode(c.name));
         if (popup.host.node.active && othersOpen) popup.yieldToOthers();
-        else if (popup.deferred && offerMayOpen({ ready: this._ready, otherPanelOpen: othersOpen }) && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
+        else if (popup.deferred && offerMayOpen({ ready: this._ready, otherPanelOpen: othersOpen || this._windows.blocked('offer') }) && popup.tryOpen()) this._bringNodeToFront(popup.host.node);
     };
 
     private readonly _tickRotateGate = (): void => {
@@ -7662,6 +7695,7 @@ export class LobbyScene extends Component {
         if (!host || !this._daughterRoute?.hasPending()) {
             return;
         }
+        if (this._windows.hold('daughter', () => this._openDaughterRoutePopupIfPending())) return;
         this._daughterRoute.open();
         host.node.active = true;
         this._bringNodeToFront(host.node);
@@ -7716,6 +7750,7 @@ export class LobbyScene extends Component {
         if (!host || !this._marriageProposal?.hasPending()) {
             return;
         }
+        if (this._windows.hold('marriage', () => this._openMarriageProposalPopupIfPending())) return;
         this._marriageProposal.open();
         this._dressMarriageProposalPopup();
         host.node.active = true;
@@ -8021,6 +8056,7 @@ export class LobbyScene extends Component {
         if (!host || !this._prisoner?.hasPending()) {
             return;
         }
+        if (this._windows.hold('prisoner', () => this._openPrisonerPopupIfPending())) return;
         this._prisoner.open();
         host.node.active = true;
         this._bringNodeToFront(host.node);
@@ -8206,7 +8242,7 @@ export class LobbyScene extends Component {
             nameOf: (id) => personOf(id)?.name ?? id,
             render: (host, model, onConfirm) => renderYearReportPage(host.node, model, onConfirm, personOf),
             bringToFront: (host) => this._bringNodeToFront(host.node),
-            isBlocked: () => !this._eventModals.isIdle() || this._choiceWindowOpen(),
+            isBlocked: () => this._windows.blocked('yearReport'),
         });
         await this._yearReport.mount();
         this._sessionEventUnsubscribers.push(
@@ -8793,13 +8829,13 @@ export class LobbyScene extends Component {
                 isOpen: () => {
                     if (reportUp && (reportHost()?.active || this._yearReport?.isPending)) return true;
                     if (reportUp) { reportUp = false; this._openYearEndCeremony(); }
-                    return active(this._ceremonyHost);
+                    return this._windows.isWaiting('ceremony') || active(this._ceremonyHost);
                 },
             },
-            { id: 'daughter', decision: true, expires: false, pending: () => this._daughterRoute?.hasPending() === true, open: () => this._openDaughterRoutePopupIfPending(), isOpen: () => active(this._daughterRouteHost) },
-            { id: 'marriage', decision: true, expires: true, pending: () => this._marriageProposal?.hasPending() === true, open: () => this._openMarriageProposalPopupIfPending(), isOpen: () => active(this._marriageProposalHost) },
-            { id: 'lineage', decision: true, expires: false, pending: () => session.pendingLineageMilestone !== null && session.pendingLineageMilestone !== undefined, open: () => this._syncLineagePopup(), isOpen: () => active(this._lineagePopup?.host) },
-            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange && Boolean(this._jealousyHost && this._jealousyPanel) && this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null, open: () => this._maybeTriggerJealousy(), isOpen: () => active(this._jealousyHost) },
+            { id: 'daughter', decision: true, expires: false, pending: () => this._daughterRoute?.hasPending() === true, open: () => this._openDaughterRoutePopupIfPending(), isOpen: () => this._windows.isWaiting('daughter') || active(this._daughterRouteHost) },
+            { id: 'marriage', decision: true, expires: true, pending: () => this._marriageProposal?.hasPending() === true, open: () => this._openMarriageProposalPopupIfPending(), isOpen: () => this._windows.isWaiting('marriage') || active(this._marriageProposalHost) },
+            { id: 'lineage', decision: true, expires: false, pending: () => session.pendingLineageMilestone !== null && session.pendingLineageMilestone !== undefined, open: () => this._syncLineagePopup(), isOpen: () => this._windows.isWaiting('lineage') || active(this._lineagePopup?.host) },
+            { id: 'jealousy', decision: true, expires: false, pending: () => !yearChange && Boolean(this._jealousyHost && this._jealousyPanel) && this._bondingJealousy.pickJealousySpouse(session.spouseIds(), session.gameTime.currentYear) !== null, open: () => this._maybeTriggerJealousy(), isOpen: () => this._windows.isWaiting('jealousy') || active(this._jealousyHost) },
             { id: 'childGrowth', decision: true, expires: false, pending: () => hasGrowth, open: () => { growing = true; void this._childGrowthPopup?.open().catch(() => false).then(() => { growing = false; }); }, isOpen: () => growing || this._childGrowthPopup?.isOpen === true },
         ];
         this._autoPopups = new AutoPopupRun(steps, yearChange ? YEAR_CHANGE_POPUP_CAP : AUTO_POPUP_CAP, alreadyShown, (ids) => this._fileWaitingNote(ids));
