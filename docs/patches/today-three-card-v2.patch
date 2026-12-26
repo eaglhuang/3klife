@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/components/TodayThreeTasksCard.ts b/assets/scripts/ui/components/TodayThreeTasksCard.ts
-index afb38e2ca..40580cdd6 100644
+index afb38e2ca..b18c238b1 100644
 --- a/assets/scripts/ui/components/TodayThreeTasksCard.ts
 +++ b/assets/scripts/ui/components/TodayThreeTasksCard.ts
 @@ -1,7 +1,7 @@
@@ -12,7 +12,17 @@ index afb38e2ca..40580cdd6 100644
  import type { TodayThreeView } from '../../core/systems/TodayThreeTasks';
  import type { PanelTranslate } from './BondingAndEpithetPanel';
  import { MaterialPlate } from './MaterialPlate';
-@@ -15,6 +15,10 @@ export interface TodayThreeCardHandlers {
+@@ -10,11 +10,20 @@ const { ccclass } = _decorator;
+ 
+ const RADIUS = 12;
+ 
++/** 節點上移除捕獲階段監聽的簽名 */
++interface CaptureListenerHost {
++    off(type: string, callback: (...args: never[]) => void, target: unknown, useCapture: boolean): void;
++}
++
+ export interface TodayThreeCardHandlers {
+     /** 點某一項：target 為 'season' 或大廳功能 id */
      onItem: (target: string) => void;
      /** 手動收起／展開 */
      onToggle: (collapsed: boolean) => void;
@@ -23,7 +33,7 @@ index afb38e2ca..40580cdd6 100644
  }
  
  /**
-@@ -29,6 +33,8 @@ export interface TodayThreeCardHandlers {
+@@ -29,6 +38,8 @@ export interface TodayThreeCardHandlers {
  export class TodayThreeTasksCard extends Component {
      /** 橫屏預設收成一條標題列，玩家點開後這次遊戲期間記住（跨大廳重載；不寫存檔） */
      public static openedInLandscape = false;
@@ -32,7 +42,7 @@ index afb38e2ca..40580cdd6 100644
  
      private _t: PanelTranslate = (key) => key;
      private _handlers: TodayThreeCardHandlers | null = null;
-@@ -38,6 +44,10 @@ export class TodayThreeTasksCard extends Component {
+@@ -38,6 +49,10 @@ export class TodayThreeTasksCard extends Component {
      private _rowLabels: Label[] = [];
      private _arrows: Label[] = [];
      private _rowNodes: Node[] = [];
@@ -43,7 +53,7 @@ index afb38e2ca..40580cdd6 100644
      private _bg: Graphics | null = null;
      private _collapsed = false;
      private _view: TodayThreeView | null = null;
-@@ -59,6 +69,7 @@ export class TodayThreeTasksCard extends Component {
+@@ -59,6 +74,7 @@ export class TodayThreeTasksCard extends Component {
          for (const node of [this._title.node, this._toggle.node]) {
              node.on(Node.EventType.TOUCH_END, () => {
                  const collapsed = !this._collapsed;
@@ -51,7 +61,7 @@ index afb38e2ca..40580cdd6 100644
                  if (this._fit && !this._fit.portrait) TodayThreeTasksCard.openedInLandscape = !collapsed;
                  this._handlers?.onToggle(collapsed);
              });
-@@ -75,6 +86,15 @@ export class TodayThreeTasksCard extends Component {
+@@ -75,6 +91,15 @@ export class TodayThreeTasksCard extends Component {
              // 文字與箭頭放在子節點：材質底圖是列的第一個子節點，字在列本身的話會被底圖蓋住
              const label = this.makeRowLabel(row, 'text');
              label.enableWrapText = true;
@@ -67,7 +77,7 @@ index afb38e2ca..40580cdd6 100644
              const arrow = this.makeRowLabel(row, 'arrow');
              arrow.string = '›';
              arrow.horizontalAlign = Label.HorizontalAlign.CENTER;
-@@ -88,11 +108,42 @@ export class TodayThreeTasksCard extends Component {
+@@ -88,11 +113,44 @@ export class TodayThreeTasksCard extends Component {
          }
          this.applyLayer();
          this.node.parent?.on(Node.EventType.SIZE_CHANGED, this.relayout, this);
@@ -88,7 +98,9 @@ index afb38e2ca..40580cdd6 100644
 +
      protected onDestroy(): void {
          this.node.parent?.off(Node.EventType.SIZE_CHANGED, this.relayout, this);
-+        this.node.parent?.off(Node.EventType.TOUCH_START, this._onOutside, this, true);
++        // 移除時 useCapture 要跟掛上時一致（true）；引擎的 off 收第四個參數
++        const parent = this.node.parent as unknown as CaptureListenerHost | null;
++        parent?.off(Node.EventType.TOUCH_START, this._onOutside, this, true);
 +        input.off(Input.EventType.TOUCH_START, this._onOutside, this);
 +    }
 +
@@ -110,7 +122,7 @@ index afb38e2ca..40580cdd6 100644
      }
  
      /** 依目前畫布大小與視窗縮放重排；測試可直接給尺寸 */
-@@ -100,15 +151,34 @@ export class TodayThreeTasksCard extends Component {
+@@ -100,15 +158,34 @@ export class TodayThreeTasksCard extends Component {
          const env = input && typeof input.canvasWidth === 'number' ? input : this.currentFitInput();
          const fit = todayThreeCardFit(env);
          this._fit = fit;
@@ -151,7 +163,7 @@ index afb38e2ca..40580cdd6 100644
      private currentFitInput(): TodayThreeFitInput {
          const canvas = this.node.parent?.getComponent(UITransform);
          const visible = view.getVisibleSize();
-@@ -139,10 +209,9 @@ export class TodayThreeTasksCard extends Component {
+@@ -139,10 +216,9 @@ export class TodayThreeTasksCard extends Component {
          if (!view.visible || !this._bg || !fit) return;
          this.applyLayer();
          // 存檔的收起照舊；橫屏沒點開過也先收著（不蓋住大廳中央的人物）
@@ -164,7 +176,7 @@ index afb38e2ca..40580cdd6 100644
          const rows = this._collapsed ? 0 : view.items.length;
          if (this._body) this._body.active = !this._collapsed;
          view.items.forEach((item, index) => {
-@@ -150,14 +219,15 @@ export class TodayThreeTasksCard extends Component {
+@@ -150,14 +226,15 @@ export class TodayThreeTasksCard extends Component {
              const label = this._rowLabels[index];
              if (!row || !label) return;
              row.active = !this._collapsed;
@@ -184,7 +196,7 @@ index afb38e2ca..40580cdd6 100644
          const rowWidth = fit.width - padding * 2;
          let y = 0;
          for (let i = 0; i < rows; i++) {
-@@ -167,7 +237,9 @@ export class TodayThreeTasksCard extends Component {
+@@ -167,7 +244,9 @@ export class TodayThreeTasksCard extends Component {
              const height = todayThreeRowHeight(fit, label.string);
              row.getComponent(UITransform)?.setContentSize(rowWidth, height);
              row.setPosition(padding, -headerHeight - y, 0);
@@ -195,7 +207,7 @@ index afb38e2ca..40580cdd6 100644
              this.place(this._arrows[i], rowWidth - arrowWidth, 0, arrowWidth, height);
              MaterialPlate.attach(row, { kind: 'sub', material: 'porcelain' });
              y += height + rowGap;
-@@ -175,14 +247,14 @@ export class TodayThreeTasksCard extends Component {
+@@ -175,14 +254,14 @@ export class TodayThreeTasksCard extends Component {
          return y > 0 ? y - rowGap : 0;
      }
  
@@ -214,7 +226,7 @@ index afb38e2ca..40580cdd6 100644
          g.fill();
      }
  
-@@ -213,7 +285,8 @@ export class TodayThreeTasksCard extends Component {
+@@ -213,7 +292,8 @@ export class TodayThreeTasksCard extends Component {
          const label = node.addComponent(Label);
          label.overflow = Label.Overflow.SHRINK;
          label.verticalAlign = Label.VerticalAlign.CENTER;
@@ -322,19 +334,18 @@ index c251b193f..f5176e753 100644
 +    return { left, top, width, headerHeight, rowHeight, font, lineHeight, padding, rowGap, arrowWidth, checkWidth, narrow: width * scale < 190, portrait: input.portrait };
  }
 diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
-index abbfd9da4..50717cfdf 100644
+index abbfd9da4..827cbfb9f 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
 +++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
-@@ -3,7 +3,7 @@
-  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
-  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
-  */
--import { assetManager, AudioClip, Label, Node, tween } from 'cc';
-+import { assetManager, AudioClip, Label, Node, tween, UITransform } from 'cc';
- import { services } from '../../../core/managers/ServiceLoader';
- import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
- import type { GeneralConfig } from '../../../core/models/GeneralUnit';
-@@ -118,6 +118,8 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
+@@ -21,6 +21,7 @@ import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward
+ import { Year1GoalsPanel } from '../../components/Year1GoalsPanel';
+ import { TodayThreeTasksCard } from '../../components/TodayThreeTasksCard';
+ import { buildTodayThreeView } from '../../../core/systems/TodayThreeTasks';
++import { measureTodayThreeTopRow } from './TodayThreeTopRow';
+ import { Year1GoalsController, type Year1GoalsSessionPort } from '../../core/Year1GoalsController';
+ import { claimYear1GoalReward } from '../../../core/systems/Year1GoalsReward';
+ import type { YearEndRankingResult } from '../../../core/systems/YearEndRankingService';
+@@ -118,6 +119,8 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
      card.mount(ctx.panelT, {
          onItem: (target) => onTodayThreeItem(ctx, target),
          onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); refreshTodayThree(ctx); },
@@ -343,15 +354,21 @@ index abbfd9da4..50717cfdf 100644
      });
      ctx.todayThreeCard = card;
      ctx.sessionEventUnsubscribers.push(
-@@ -129,6 +131,34 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
-     refreshTodayThree(ctx);
- }
- 
+diff --git a/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts b/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts
+new file mode 100644
+index 000000000..2d0fac1ce
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts
+@@ -0,0 +1,31 @@
++// @spec-source → 大廳「今天三件事」小卡：橫屏收合條放頂列時量空位
++import { Node, UITransform } from 'cc';
++import type { TodayThreeTopRow } from '../../core/TodayThreeCardFit';
++
 +/** 頂列資源膠囊（大廳版面節點名） */
 +const TOP_ROW_CHIPS = ['LobbyHallScreen_div_12', 'LobbyHallScreen_silver_chip', 'LobbyHallScreen_div_13', 'LobbyHallScreen_div_14', 'LobbyHallScreen_div_15'];
 +
 +/** 量「幕府大廳」牌右緣到目前看得到的資源膠囊左緣（從畫布左上角量）；量不到回 null */
-+export function measureTodayThreeTopRow(root: Node): { left: number; right: number; centerY: number } | null {
++export function measureTodayThreeTopRow(root: Node): TodayThreeTopRow | null {
 +    const find = (node: Node, name: string): Node | null => {
 +        if (node.name === name) return node;
 +        for (const child of node.children) {
@@ -374,12 +391,23 @@ index abbfd9da4..50717cfdf 100644
 +        centerY: canvas.y + canvas.height - (plate.y + plate.height / 2),
 +    };
 +}
-+
- /** 依 session.todayThree 刷新小卡；開場期間（信、名將登場、宿命轉蛋）先不顯示 */
- export function refreshTodayThree(ctx: LobbySeasonPanelsContext): void {
-     const card = ctx.todayThreeCard;
+diff --git a/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts.meta b/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts.meta
+new file mode 100644
+index 000000000..5a087823b
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/TodayThreeTopRow.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "64a8f56d-76a0-4ff6-af40-3e01f037a4f6",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
 diff --git a/tests/TodayThreeCardLayer.test.ts b/tests/TodayThreeCardLayer.test.ts
-index 0a5f4d517..68bc23668 100644
+index 0a5f4d517..490067f76 100644
 --- a/tests/TodayThreeCardLayer.test.ts
 +++ b/tests/TodayThreeCardLayer.test.ts
 @@ -2,8 +2,9 @@
@@ -389,7 +417,7 @@ index 0a5f4d517..68bc23668 100644
 -import { todayThreeCardFit, todayThreeRowHeight, todayThreeTextLines, todayThreeTextWidth, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
 +import { todayThreeCardFit, todayThreeDock, todayThreeHeaderHeight, todayThreeRowHeight, todayThreeTextLines, todayThreeTextWidth, type TodayThreeFitInput } from '../assets/scripts/ui/core/TodayThreeCardFit';
  import { mailboxEntryAnchor, mailboxEntrySize } from '../assets/scripts/ui/core/LobbyOverlayRules';
-+import { measureTodayThreeTopRow } from '../assets/scripts/ui/scenes/lobby/LobbySeasonPanels';
++import { measureTodayThreeTopRow } from '../assets/scripts/ui/scenes/lobby/TodayThreeTopRow';
  import { year1CardFit } from '../assets/scripts/ui/core/Year1CardFit';
  import { resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, landscapeSideMargin } from '../assets/scripts/core/systems/HallLandscapeChrome';
  import themeData from '../assets/resources/data/hall-map/hall-theme.json';
