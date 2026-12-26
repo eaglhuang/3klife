@@ -1,0 +1,573 @@
+diff --git a/assets/resources/ui-spec/skins/title-screen.skin.json b/assets/resources/ui-spec/skins/title-screen.skin.json
+index ebd7d63e0..dc63323c6 100644
+--- a/assets/resources/ui-spec/skins/title-screen.skin.json
++++ b/assets/resources/ui-spec/skins/title-screen.skin.json
+@@ -210,2 +210,3 @@
+       "path": "sprites/generals/sun_quan_portrait",
++      "preferLite": true,
+       "expectedWidth": 560,
+@@ -216,2 +217,3 @@
+       "path": "sprites/generals/liu_bei_portrait",
++      "preferLite": true,
+       "expectedWidth": 560,
+diff --git a/assets/scripts/core/systems/GeneralArtPaths.ts b/assets/scripts/core/systems/GeneralArtPaths.ts
+index 1dc611c84..cacc53f0e 100644
+--- a/assets/scripts/core/systems/GeneralArtPaths.ts
++++ b/assets/scripts/core/systems/GeneralArtPaths.ts
+@@ -91,2 +91,25 @@ export function portraitCandidates(idOrPortraitKey: string): string[] {
+ 
++/**
++ * 立繪的縮小版路徑（標題與載入畫面用；tools_node/build-lite-art.js 產生）。不是立繪路徑就回 null。
++ * 縮小版可能不存在：呼叫端要先查有沒有，沒有就用原圖。
++ */
++export function liteArtPath(path: string): string | null {
++    const slash = path.lastIndexOf('/');
++    if (slash < 0 || !path.endsWith('_portrait')) return null;
++    return `${path.slice(0, slash)}/lite/${path.slice(slash + 1)}_lite`;
++}
++
++/**
++ * 縮小版在包裡才讀（不在就不發請求）；不在、讀不到或丟例外回 null，由呼叫端讀原圖。
++ */
++export async function loadLiteArt<T>(path: string, exists: (lite: string) => boolean, load: (lite: string) => Promise<T | null>): Promise<T | null> {
++    const lite = liteArtPath(path);
++    if (!lite) return null;
++    try {
++        return exists(lite) ? await load(lite) : null;
++    } catch {
++        return null;
++    }
++}
++
+ /** 主要立繪路徑（同步場合用，例如 view model）。 */
+diff --git a/assets/scripts/ui/core/UISkinResolver.ts b/assets/scripts/ui/core/UISkinResolver.ts
+index f5df00f71..1c6963b41 100644
+--- a/assets/scripts/ui/core/UISkinResolver.ts
++++ b/assets/scripts/ui/core/UISkinResolver.ts
+@@ -13,4 +13,5 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+  */
+-import { _decorator, SpriteFrame, Color } from 'cc';
++import { _decorator, SpriteFrame, Color, resources } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
++import { loadLiteArt } from '../../core/systems/GeneralArtPaths';
+ import type { UISkinManifest, SkinSlot, SkinLabelSlot, SkinButtonSlot } from './UISpecTypes';
+@@ -59,2 +60,14 @@ export interface ResolvedButtonSkin {
+ 
++/** 包裡有縮小版就回它；沒有、讀不到或貼圖無效回 null */
++function loadLiteFrame(path: string): Promise<SpriteFrame | null> {
++    return loadLiteArt(
++        path,
++        (lite) => !!resources.getInfoWithPath?.(`${lite}/spriteFrame`, SpriteFrame),
++        async (lite) => {
++            const frame = await services().resource.loadSpriteFrame(lite);
++            return frame?.texture ? frame : null;
++        },
++    );
++}
++
+ @ccclass('UISkinResolver')
+@@ -102,2 +115,10 @@ export class UISkinResolver {
+ 
++        if (slot.kind === 'sprite-frame' && slot.preferLite) {
++            const lite = await loadLiteFrame(path);
++            if (lite) {
++                this._spriteCache.set(slotId, lite);
++                return lite;
++            }
++        }
++
+         try {
+diff --git a/assets/scripts/ui/core/UISpecTypes.ts b/assets/scripts/ui/core/UISpecTypes.ts
+index f9ce57dae..e32e04b6e 100644
+--- a/assets/scripts/ui/core/UISpecTypes.ts
++++ b/assets/scripts/ui/core/UISpecTypes.ts
+@@ -342,2 +342,4 @@ export interface SkinSpriteSlot {
+     path: string;
++    /** 有縮小版就讀縮小版（liteArtPath），沒有或讀不到退回 path */
++    preferLite?: boolean;
+     /** 圖片模式 */
+diff --git a/tests/LiteArt.test.ts b/tests/LiteArt.test.ts
+new file mode 100644
+index 000000000..4d48bd5eb
+--- /dev/null
++++ b/tests/LiteArt.test.ts
+@@ -0,0 +1,82 @@
++/** 標題／載入畫面縮小版立繪：路徑規則、退回原圖、產圖腳本 */
++import { assert, TestSuite } from './TestRunner';
++import { liteArtPath, loadLiteArt, portraitPathOf } from '../assets/scripts/core/systems/GeneralArtPaths';
++import * as fs from 'fs';
++import * as os from 'os';
++import * as path from 'path';
++
++const { PNG } = require('pngjs');
++const lite = require('../tools_node/build-lite-art.js');
++
++/** 雜訊圖：壓不小，用來逼腳本走降色與縮寬 */
++function noisy(width: number, height: number): Buffer {
++    const png = new PNG({ width, height });
++    let seed = 7;
++    for (let i = 0; i < png.data.length; i++) { seed = (seed * 48271) % 2147483647; png.data[i] = i % 4 === 3 ? 255 : seed & 255; }
++    return PNG.sync.write(png);
++}
++
++export function createLiteArtSuite(): TestSuite {
++    const suite = new TestSuite('LiteArt（標題與載入畫面縮小版圖）');
++
++    suite.test('只有立繪路徑有縮小版', () => {
++        assert.equals(`${portraitPathOf('liu-bei').replace('/liu_bei_portrait', '')}/lite/liu_bei_portrait_lite`, liteArtPath(portraitPathOf('liu-bei')));
++        assert.equals(null, liteArtPath('sprites/ui_bg/lobby_hall_autumn_bg'));
++    });
++
++    suite.test('縮小版在就用它；不在就不去讀', async () => {
++        const asked: string[] = [];
++        const load = async (p: string) => { asked.push(p); return 'frame'; };
++        assert.equals('frame', await loadLiteArt('a/x_portrait', () => true, load));
++        assert.equals(null, await loadLiteArt('a/y_portrait', () => false, load));
++        assert.equals('a/lite/x_portrait_lite', asked.join());
++    });
++
++    suite.test('讀縮小版丟例外回 null，呼叫端才能讀原圖', async () => {
++        assert.equals(null, await loadLiteArt('a/x_portrait', () => true, async () => { throw new Error('壞檔'); }));
++    });
++
++    suite.test('標題兩張立繪有標 preferLite，原圖路徑不動', () => {
++        const skin = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/ui-spec/skins/title-screen.skin.json'), 'utf8'));
++        const slots = Object.values(skin.slots ?? skin) as { path?: string; preferLite?: boolean }[];
++        const portraits = slots.filter((s) => s.path?.endsWith('_portrait'));
++        assert.equals(2, portraits.length);
++        assert.isTrue(portraits.every((s) => s.preferLite === true));
++    });
++
++    suite.test('縮圖：透明像素的顏色不會混進邊緣', () => {
++        const src = new PNG({ width: 2, height: 1 });
++        src.data.set([255, 0, 0, 0, 0, 0, 200, 255]);
++        const out = lite.resize(src, 1);
++        assert.equals('0,0,200,128', Array.from(out.data.slice(0, 4)).join());
++    });
++
++    suite.test('腳本：超過上限才做、結果在上限內、重跑不改檔也不換 uuid、原圖不動', () => {
++        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lite-art-'));
++        try {
++            const big = noisy(600, 900);
++            fs.writeFileSync(path.join(dir, 'big_portrait.png'), big);
++            fs.writeFileSync(path.join(dir, 'tiny_portrait.png'), noisy(8, 8));
++            const quiet = (): void => undefined;
++            const first = lite.run(['--src', dir, '--max-kb', '700'], quiet);
++            assert.equals(1, first.made);
++            assert.equals(1, first.skipped);
++            const out = path.join(dir, 'lite', 'big_portrait_lite.png');
++            assert.isTrue(fs.statSync(out).size <= 700 * 1024, `${fs.statSync(out).size}`);
++            const meta = fs.readFileSync(`${out}.meta`, 'utf8');
++            assert.equals('sprite-frame', JSON.parse(meta).userData.type);
++            const second = lite.run(['--src', dir, '--max-kb', '700'], quiet);
++            assert.equals(0, second.made);
++            assert.equals(1, second.same);
++            assert.equals(meta, fs.readFileSync(`${out}.meta`, 'utf8'));
++            assert.isTrue(fs.readFileSync(path.join(dir, 'big_portrait.png')).equals(big));
++            assert.equals(false, fs.existsSync(path.join(dir, 'lite', 'tiny_portrait_lite.png')));
++            // 怎麼壓都超過上限時要列出來，不能當成功
++            assert.equals('big_portrait_lite.png', lite.run(['--src', dir, '--max-kb', '50', '--dry-run'], quiet).over.join());
++        } finally {
++            fs.rmSync(dir, { recursive: true, force: true });
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/StartupBudget.test.ts b/tests/StartupBudget.test.ts
+new file mode 100644
+index 000000000..cd7fef026
+--- /dev/null
++++ b/tests/StartupBudget.test.ts
+@@ -0,0 +1,72 @@
++/** 大廳啟動必載量上限（靜態檢查；清單 tools_node/startup-budget.json） */
++import { assert, TestSuite } from './TestRunner';
++import * as fs from 'fs';
++import * as os from 'os';
++import * as path from 'path';
++
++const budgetTool = require('../tools_node/check-startup-budget.js');
++
++const LOBBY = `
++class L {
++    async start() {
++        const mounts: Array<() => Promise<void>> = [
++            () => this._a(),
++            async () => { await this._b(); },
++            ...(x ? [] : [() => this._c()]),
++        ];
++        await loadJson<unknown>('data/extra', {});
++        this._ready = true;
++    }
++}`;
++
++export function createStartupBudgetSuite(): TestSuite {
++    const suite = new TestSuite('StartupBudget（大廳啟動必載量）');
++
++    suite.test('目前的專案在上限內', () => {
++        assert.equals('', budgetTool.checkRepo().problems.join('、'));
++    });
++
++    suite.test('超過大小、檔數、面板數，讀了清單外的 json，清單對不到檔：都會列出來', () => {
++        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-'));
++        try {
++            fs.mkdirSync(path.join(dir, 'data', 'm', 'a'), { recursive: true });
++            fs.writeFileSync(path.join(dir, 'data', 'm', 'a', '1.json'), '12345');
++            fs.writeFileSync(path.join(dir, 'data', 'm', '2.json'), '12345');
++            const over = budgetTool.check({ files: ['data/m/**/*.json', 'data/gone.json'], limitBytes: 9, limitFiles: 1, limitBlockingMounts: 2 }, dir, LOBBY);
++            assert.equals(10, over.bytes);
++            assert.equals(2, over.files);
++            assert.equals(3, over.mounts);
++            assert.equals(5, over.problems.length, over.problems.join('、'));
++            const ok = budgetTool.check({ files: ['data/m/**/*.json', 'data/extra.json'], limitBytes: 100, limitFiles: 5, limitBlockingMounts: 3 }, (fs.writeFileSync(path.join(dir, 'data', 'extra.json'), '{}'), dir), LOBBY);
++            assert.equals('', ok.problems.join('、'));
++        } finally {
++            fs.rmSync(dir, { recursive: true, force: true });
++        }
++    });
++
++    suite.test('萬用字元寫在檔名中間也對得到', () => {
++        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-glob-'));
++        try {
++            fs.mkdirSync(path.join(dir, 'data'));
++            for (const f of ['mission-a.json', 'mission-b.json', 'other.json']) fs.writeFileSync(path.join(dir, 'data', f), '{}');
++            assert.equals('data/mission-a.json,data/mission-b.json', budgetTool.expand('data/mission-*.json', dir).sort().join());
++        } finally {
++            fs.rmSync(dir, { recursive: true, force: true });
++        }
++    });
++
++    suite.test('skin 裡引用的圖會算進去；沒有檔案的路徑與非圖片欄位略過', () => {
++        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-skin-'));
++        try {
++            fs.mkdirSync(path.join(dir, 'sprites'));
++            fs.writeFileSync(path.join(dir, 'sprites', 'a.png'), '1');
++            fs.writeFileSync(path.join(dir, 'sprites', 'b.jpg'), '1');
++            const skin = { slots: { x: { path: 'sprites/a' }, y: { normal: 'sprites/b/spriteFrame', pressed: 'sprites/none' }, z: { font: 'sprites/a' } } };
++            assert.equals('sprites/a.png,sprites/b.jpg', budgetTool.skinImages(skin, dir).join());
++        } finally {
++            fs.rmSync(dir, { recursive: true, force: true });
++        }
++    });
++
++    return suite;
++}
+diff --git a/tools_node/build-lite-art.js b/tools_node/build-lite-art.js
+new file mode 100644
+index 000000000..5ad968999
+--- /dev/null
++++ b/tools_node/build-lite-art.js
+@@ -0,0 +1,156 @@
++#!/usr/bin/env node
++/**
++ * 產生標題與載入畫面用的縮小版立繪（原圖不動）。
++ *
++ *   node tools_node/build-lite-art.js                 全部超過上限的立繪
++ *   node tools_node/build-lite-art.js --only liu_bei,sun_quan
++ *   node tools_node/build-lite-art.js --dry-run       只印大小、不寫檔
++ *   node tools_node/build-lite-art.js --max-kb 400
++ *
++ * 輸出：assets/resources/sprites/generals/lite/{id}_portrait_lite.png（附 .meta，Cocos 匯入時補齊）。
++ * 路徑規則與遊戲端 core/systems/GeneralArtPaths.ts 的 liteArtPath 相同。
++ * 可重跑：同一張原圖每次產出同樣的位元組；內容沒變就不寫檔；已有的 .meta 不動（uuid 不換）。
++ * 原圖換新時重跑即可。只用現有相依 pngjs。
++ */
++const fs = require('fs');
++const path = require('path');
++const crypto = require('crypto');
++const { PNG } = require('pngjs');
++
++const SRC_DIR = path.join(__dirname, '..', 'assets', 'resources', 'sprites', 'generals');
++const WIDTHS = [512, 448, 384];
++const BITS = [8, 7, 6, 5];
++
++/** 面積平均縮圖；顏色先乘透明度，避免透明邊緣帶出黑邊 */
++function resize(img, width) {
++    if (width >= img.width) return img;
++    const height = Math.round((img.height * width) / img.width);
++    const out = new PNG({ width, height });
++    const sx = img.width / width;
++    const sy = img.height / height;
++    for (let y = 0; y < height; y++) {
++        const y0 = y * sy, y1 = (y + 1) * sy;
++        for (let x = 0; x < width; x++) {
++            const x0 = x * sx, x1 = (x + 1) * sx;
++            let r = 0, g = 0, b = 0, a = 0, area = 0;
++            for (let iy = Math.floor(y0); iy < y1 && iy < img.height; iy++) {
++                const wy = Math.min(y1, iy + 1) - Math.max(y0, iy);
++                for (let ix = Math.floor(x0); ix < x1 && ix < img.width; ix++) {
++                    const w = wy * (Math.min(x1, ix + 1) - Math.max(x0, ix));
++                    const i = (iy * img.width + ix) * 4;
++                    const wa = w * img.data[i + 3];
++                    r += img.data[i] * wa; g += img.data[i + 1] * wa; b += img.data[i + 2] * wa;
++                    a += wa; area += w;
++                }
++            }
++            const o = (y * width + x) * 4;
++            out.data[o] = a ? Math.round(r / a) : 0;
++            out.data[o + 1] = a ? Math.round(g / a) : 0;
++            out.data[o + 2] = a ? Math.round(b / a) : 0;
++            out.data[o + 3] = Math.round(a / area);
++        }
++    }
++    return out;
++}
++
++/** 顏色只留 bits 位元（透明度不動），壓縮率高很多 */
++function reduceColors(img, bits) {
++    const out = new PNG({ width: img.width, height: img.height });
++    img.data.copy(out.data);
++    if (bits >= 8) return out;
++    const levels = (1 << bits) - 1;
++    for (let i = 0; i < out.data.length; i += 4) {
++        for (let c = 0; c < 3; c++) out.data[i + c] = Math.round((Math.round((out.data[i + c] * levels) / 255) * 255) / levels);
++    }
++    return out;
++}
++
++/** 依序試「寬 × 色深」，回第一個不超過上限的；都超過就回最小的那個 */
++function shrink(buffer, maxBytes) {
++    const source = PNG.sync.read(buffer);
++    let last = null;
++    for (const width of WIDTHS) {
++        const resized = resize(source, width);
++        for (const bits of BITS) {
++            const png = PNG.sync.write(reduceColors(resized, bits), { deflateLevel: 9 });
++            last = { png, width: resized.width, height: resized.height, bits };
++            if (png.length <= maxBytes) return last;
++        }
++    }
++    return last;
++}
++
++/** 由路徑算出固定 uuid，重建時不會換 */
++function uuidFor(key) {
++    const h = crypto.createHash('sha1').update(`3klife-lite-art:${key}`).digest('hex');
++    return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
++}
++
++function writeIfMissing(file, value) {
++    if (!fs.existsSync(file)) fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
++}
++
++function ensureDir(dir) {
++    fs.mkdirSync(dir, { recursive: true });
++    writeIfMissing(`${dir}.meta`, { ver: '1.2.0', importer: 'directory', imported: true, uuid: uuidFor('lite'), files: [], subMetas: {}, userData: {} });
++}
++
++function parseArgs(argv) {
++    const args = { only: null, maxKb: 400, dryRun: false, srcDir: SRC_DIR };
++    for (let i = 0; i < argv.length; i++) {
++        if (argv[i] === '--only') args.only = new Set(String(argv[++i]).split(',').map((s) => s.trim().replace(/-/g, '_')));
++        else if (argv[i] === '--max-kb') args.maxKb = Number(argv[++i]);
++        else if (argv[i] === '--dry-run') args.dryRun = true;
++        else if (argv[i] === '--src') args.srcDir = path.resolve(String(argv[++i]));
++        else throw new Error(`不認得的參數：${argv[i]}`);
++    }
++    if (!(args.maxKb > 0)) throw new Error('--max-kb 要是正數');
++    return args;
++}
++
++function run(argv, log = console.log) {
++    const args = parseArgs(argv);
++    const maxBytes = args.maxKb * 1024;
++    const outDir = path.join(args.srcDir, 'lite');
++    const names = fs.readdirSync(args.srcDir).filter((f) => f.endsWith('_portrait.png')).sort();
++    const stats = { made: 0, same: 0, skipped: 0, over: [], beforeBytes: 0, afterBytes: 0 };
++    if (args.only) {
++        const have = new Set(names.map((f) => f.replace('_portrait.png', '')));
++        const missing = [...args.only].filter((id) => !have.has(id));
++        if (missing.length) throw new Error(`找不到立繪：${missing.join(', ')}`);
++    }
++    for (const file of names) {
++        const id = file.replace('_portrait.png', '');
++        if (args.only && !args.only.has(id)) continue;
++        const buffer = fs.readFileSync(path.join(args.srcDir, file));
++        if (buffer.length <= maxBytes) { stats.skipped++; continue; }
++        const r = shrink(buffer, maxBytes);
++        const name = `${id}_portrait_lite.png`;
++        const out = path.join(outDir, name);
++        stats.beforeBytes += buffer.length;
++        stats.afterBytes += r.png.length;
++        if (r.png.length > maxBytes) stats.over.push(name);
++        const unchanged = fs.existsSync(out) && fs.readFileSync(out).equals(r.png);
++        if (unchanged) stats.same++; else stats.made++;
++        log(`${name}  ${Math.round(buffer.length / 1024)}KB → ${Math.round(r.png.length / 1024)}KB  ${r.width}x${r.height} ${r.bits}bit${unchanged ? '（沒變）' : ''}`);
++        if (args.dryRun) continue;
++        ensureDir(outDir);
++        if (!unchanged) fs.writeFileSync(out, r.png);
++        writeIfMissing(`${out}.meta`, { ver: '1.0.27', importer: 'image', imported: false, uuid: uuidFor(name), files: [], subMetas: {}, userData: { type: 'sprite-frame' } });
++    }
++    const mb = (n) => (n / 1048576).toFixed(1);
++    log(`新寫 ${stats.made}、沒變 ${stats.same}、本來就小不用做 ${stats.skipped}；原圖合計 ${mb(stats.beforeBytes)}MB → 縮小版 ${mb(stats.afterBytes)}MB${args.dryRun ? '（dry-run，沒寫檔）' : ''}`);
++    if (stats.over.length) log(`仍超過 ${args.maxKb}KB：${stats.over.join(', ')}`);
++    return stats;
++}
++
++module.exports = { resize, reduceColors, shrink, uuidFor, run };
++
++if (require.main === module) {
++    try {
++        run(process.argv.slice(2));
++    } catch (error) {
++        console.error(error.message);
++        process.exit(1);
++    }
++}
+diff --git a/tools_node/check-startup-budget.js b/tools_node/check-startup-budget.js
+new file mode 100644
+index 000000000..4b0273da9
+--- /dev/null
++++ b/tools_node/check-startup-budget.js
+@@ -0,0 +1,103 @@
++#!/usr/bin/env node
++/**
++ * 大廳啟動必載量檢查（靜態）：清單在 tools_node/startup-budget.json，超過上限就以 1 結束。
++ *
++ *   node tools_node/check-startup-budget.js
++ *
++ * 查四件事：清單檔案大小總和、檔案數、LobbyScene 進大廳前必掛的面板數，
++ * 以及 start() 在 _ready 之前新寫的 loadJson('data/…') 有沒有登記進清單。
++ * 量不到打包後的真實傳輸量與請求數，只擋「原始檔越放越多」。
++ * 自動抓得到的只有兩種：budget.skins 裡新增的圖、start() 裡直接寫的 loadJson。
++ * 藏在別的函式裡的讀取抓不到，新增這類啟動讀取要手動寫進清單。
++ */
++const fs = require('fs');
++const path = require('path');
++
++const ROOT = path.join(__dirname, '..');
++const RES = path.join(ROOT, 'assets', 'resources');
++const LOBBY = path.join(ROOT, 'assets', 'scripts', 'ui', 'scenes', 'LobbyScene.ts');
++const BUDGET = path.join(__dirname, 'startup-budget.json');
++
++function walk(dir) {
++    if (!fs.existsSync(dir)) return [];
++    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
++}
++
++/** 只支援清單用到的兩種萬用字元：**\/ 任意層資料夾、* 單層任意字 */
++function expand(pattern, resDir) {
++    if (!pattern.includes('*')) {
++        const file = path.join(resDir, pattern);
++        return fs.existsSync(file) ? [pattern] : [];
++    }
++    const source = pattern.split('**/').map((part) => part.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')).join('(?:[^/]+/)*');
++    const re = new RegExp(`^${source}$`);
++    const base = pattern.slice(0, pattern.lastIndexOf('/', pattern.indexOf('*')) + 1);
++    return walk(path.join(resDir, base)).map((f) => path.relative(resDir, f).replace(/\\/g, '/')).filter((f) => re.test(f));
++}
++
++const IMAGE_KEYS = new Set(['path', 'sprite', 'normal', 'pressed', 'hover', 'disabled', 'selected']);
++
++/** 畫面掛載時 skin 裡的圖會全部預載：挑出對得到檔案的圖（相對 resources） */
++function skinImages(skin, resDir) {
++    const out = new Set();
++    (function visit(node) {
++        if (!node || typeof node !== 'object') return;
++        for (const [key, value] of Object.entries(node)) {
++            if (typeof value !== 'string') { visit(value); continue; }
++            if (!IMAGE_KEYS.has(key)) continue;
++            const base = value.replace(/\/(spriteFrame|texture)$/, '');
++            const hit = ['.png', '.jpg'].map((ext) => base + ext).find((f) => fs.existsSync(path.join(resDir, f)));
++            if (hit) out.add(hit);
++        }
++    })(skin);
++    return [...out];
++}
++
++/** start() 到 _ready 之間：必掛面板數與直接讀的 data json */
++function lobbyStartup(source) {
++    const start = source.indexOf('async start()');
++    const ready = source.indexOf('this._ready = true', start);
++    const mountsAt = source.indexOf('const mounts', start);
++    const mountsEnd = source.indexOf('\n        ];', mountsAt);
++    if (start < 0 || ready < 0 || mountsAt < 0 || mountsEnd < 0 || mountsAt > ready) throw new Error('LobbyScene.start() 的寫法變了，請更新 check-startup-budget.js');
++    const mounts = source.slice(source.indexOf('[', source.indexOf('=', source.indexOf('>>', mountsAt))) + 1, mountsEnd)
++        .split('\n').filter((l) => /^\s*(\(\)\s*=>|async\s*\(\)|\.\.\.\()/.test(l)).length;
++    const json = [...source.slice(start, ready).matchAll(/loadJson[^(]*\(\s*'(data\/[^']+)'/g)].map((m) => `${m[1]}.json`);
++    return { mounts, json };
++}
++
++function check(budget, resDir, lobbySource) {
++    const problems = [];
++    const files = new Set();
++    for (const pattern of budget.files) {
++        const found = expand(pattern, resDir);
++        if (!found.length) problems.push(`清單對不到任何檔案：${pattern}（檔案搬家或合併了就更新清單）`);
++        found.forEach((f) => files.add(f));
++    }
++    for (const skin of budget.skins || []) {
++        const file = path.join(resDir, skin);
++        if (!fs.existsSync(file)) { problems.push(`清單對不到任何檔案：${skin}（檔案搬家或合併了就更新清單）`); continue; }
++        files.add(skin);
++        skinImages(JSON.parse(fs.readFileSync(file, 'utf8')), resDir).forEach((f) => files.add(f));
++    }
++    const bytes = [...files].reduce((n, f) => n + fs.statSync(path.join(resDir, f)).size, 0);
++    const { mounts, json } = lobbyStartup(lobbySource);
++    for (const f of json) if (!files.has(f)) problems.push(`進大廳前讀了清單外的 ${f}`);
++    if (bytes > budget.limitBytes) problems.push(`必載大小 ${bytes} 位元組，超過上限 ${budget.limitBytes}`);
++    if (files.size > budget.limitFiles) problems.push(`必載檔案 ${files.size} 個，超過上限 ${budget.limitFiles}`);
++    if (mounts > budget.limitBlockingMounts) problems.push(`進大廳前必掛面板 ${mounts} 個，超過上限 ${budget.limitBlockingMounts}`);
++    return { bytes, files: files.size, mounts, problems };
++}
++
++function checkRepo() {
++    return check(JSON.parse(fs.readFileSync(BUDGET, 'utf8')), RES, fs.readFileSync(LOBBY, 'utf8'));
++}
++
++module.exports = { expand, skinImages, lobbyStartup, check, checkRepo };
++
++if (require.main === module) {
++    const r = checkRepo();
++    console.log(`[startup-budget] ${(r.bytes / 1048576).toFixed(2)}MB、${r.files} 檔、必掛面板 ${r.mounts}`);
++    r.problems.forEach((p) => console.error(`  ${p}`));
++    process.exit(r.problems.length ? 1 : 0);
++}
+diff --git a/tools_node/startup-budget.json b/tools_node/startup-budget.json
+new file mode 100644
+index 000000000..00a0e6ed1
+--- /dev/null
++++ b/tools_node/startup-budget.json
+@@ -0,0 +1,42 @@
++{
++  "$note": "大廳啟動必載清單（靜態近似，不是實測下載量）。超過上限代表按開始後要抓的東西變多了：先想能不能移到大廳出現後再載；真的要加，改上限並在提交說明原因。上限＝2026-12-26 現值加一成。不含場景相依的引擎匯入檔（打包後才有）。",
++  "limitBytes": 18814816,
++  "limitFiles": 221,
++  "limitBlockingMounts": 23,
++  "skins": [
++    "ui-spec/skins/lobby-main-screen.skin.json",
++    "ui-spec/skins/lobby-hall-screen.skin.json"
++  ],
++  "files": [
++    "data/missions/**/*.json",
++    "data/generals.json",
++    "data/skills.json",
++    "data/vfx-effects.json",
++    "data/season-modifiers.json",
++    "data/starter-youth-config.json",
++    "data/starter-seedling-config.json",
++    "data/encounters.json",
++    "data/year-end-defense.json",
++    "data/season-news-rules.json",
++    "data/season-gazette-pool.json",
++    "data/stage-season-schedule.json",
++    "data/person-registry.json",
++    "data/hall-map/*.json",
++    "data/mission-*.json",
++    "data/rival-rosters.json",
++    "data/troops.json",
++    "data/ai-difficulty.json",
++    "data/annual-ranking-config.json",
++    "i18n/zh-TW.json",
++    "i18n/parts/*.zh-TW.json",
++    "fonts/notosans_tc/notosans_tc.ttf",
++    "fonts/notosans_tc/notosans_tc-bold.ttf",
++    "fonts/notoserif_tc/notoserif_tc.ttf",
++    "textures/bg_normal_night.png",
++    "sprites/ui_bg/lobby_hall_map_preview.png",
++    "sprites/ui_bg/lobby_hall_autumn_bg.jpg",
++    "sprites/ui_bg/lobby_hall_autumn_bg_portrait.jpg",
++    "sprites/ui_bg/lobby_hall_spring_bg.jpg",
++    "ui/porcelain/porcelain_atlas.png"
++  ]
++}
