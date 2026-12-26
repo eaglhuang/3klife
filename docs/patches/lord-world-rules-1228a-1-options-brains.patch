@@ -1,0 +1,417 @@
+diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
+index 8b96ff713..d4ceacaad 100644
+--- a/assets/resources/data/lord-brain.v1.json
++++ b/assets/resources/data/lord-brain.v1.json
+@@ -73,2 +73,26 @@
+     "quietSeasonShare": 0.3
++  },
++  "exec": {
++    "defenseBonus": 1.2,
++    "roundWinRatio": 1.15,
++    "loserLoss": 0.3,
++    "winnerLoss": 0.1,
++    "captureShare": 0.5,
++    "minWarTroops": 500,
++    "maxWarSeasons": 4,
++    "besiegeBonus": 1.1,
++    "foodPerTroop": 0.05,
++    "goldPerTroop": 0.5,
++    "foodPerGold": 0.5,
++    "workGoldCost": 300,
++    "reclaimFood": 300,
++    "aidShare": 0.3,
++    "allyRelation": 30,
++    "allySeasons": 8,
++    "truceSeasons": 4,
++    "borderFriction": 50,
++    "fatiguePerWar": 20,
++    "fatigueRecover": 10,
++    "captiveChance": 0.2,
++    "deathChance": 0.05
+   }
+diff --git a/assets/scripts/shared/lords/LordOptions.ts b/assets/scripts/shared/lords/LordOptions.ts
+new file mode 100644
+index 000000000..e68f15c38
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordOptions.ts
+@@ -0,0 +1,179 @@
++// @spec-source → 諸侯決策層規格 §二、§四
++/**
++ * LordOptions — 執行層算「這一家這季做得到什麼」，並組成局勢單（純函式）。
++ * 宣戰條件全在這裡擋：腦袋只能從清單挑，挑不到就打不了。
++ */
++import {
++    LORD_PERSONALITY_KEYS, LORD_SHEET_VERSION, LORD_STRENGTH_KEYS,
++    type LordGrade, type LordGraded, type LordNeighborView, type LordOption, type LordSituation,
++} from './LordSituation';
++import {
++    PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, grudgeOf, isActiveWar, neighborCities, officerFree, pactOf,
++    type LordRules, type WorldMapDef, type WorldState,
++} from './WorldState';
++
++export function gradeOf(value: number | null, cuts: readonly number[]): LordGraded {
++    if (value === null) return { value: null, level: null };
++    return { value, level: (1 + cuts.filter((c) => value >= c).length) as LordGrade };
++}
++
++export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rules: LordRules): LordOption[] {
++    const lord = s.lords[lordId];
++    if (!lord || lord.fallen) return [];
++    const x = rules.exec;
++    const out: LordOption[] = [];
++    const cities = citiesOf(s, lordId);
++    const free = freeTroops(s, lordId);
++    const officers = lord.officerIds.filter((o) => officerFree(s, o));
++    const plan = s.worldLordPlans[lordId];
++    const fatigue = plan?.fatigue ?? 0;
++    const active = s.worldWars.filter(isActiveWar);
++    const home = cities[0];
++    const push = (o: Omit<LordOption, 'optionId' | 'officerIds'> & { officerIds?: readonly string[] }): void => {
++        const key = o.warId ?? o.targetCityId ?? o.targetLordId ?? 'home';
++        out.push({ officerIds: [], ...o, optionId: `${o.kind}:${key}${o.kind === 'askAid' ? `:${o.targetLordId}` : ''}` });
++    };
++
++    if (home && officers.length > 0 && lord.gold >= x.workGoldCost) {
++        for (const kind of ['reclaim', 'fortify', 'pacify', 'drill', 'seekTalent'] as const) {
++            push({ kind, targetCityId: home, officerIds: officers, cost: { gold: x.workGoldCost } });
++        }
++    }
++    const recruitMax = Math.floor(lord.gold / x.goldPerTroop);
++    if (home && recruitMax >= 100) push({ kind: 'recruit', targetCityId: home, maxAmount: recruitMax, cost: { gold: Math.ceil(recruitMax * x.goldPerTroop) } });
++    if (lord.gold >= 100) push({ kind: 'stockpile', maxAmount: lord.gold, cost: { gold: lord.gold } });
++    if (free >= 100) for (const c of cities) push({ kind: 'garrison', targetCityId: c, maxAmount: free, cost: {} });
++
++    for (const w of active) {
++        const attacking = w.attackerId === lordId;
++        if (!attacking && w.defenderId !== lordId) continue;
++        const enemy = attacking ? w.defenderId : w.attackerId;
++        const base = { targetCityId: w.cityId, targetLordId: enemy, warId: w.warId };
++        const food = Math.ceil(free * x.foodPerTroop);
++        if (free >= 100 && lord.food >= food) push({ ...base, kind: 'reinforce', maxAmount: free, cost: { food, troops: free } });
++        if (attacking) {
++            push({ ...base, kind: 'retreat', cost: {} });
++            // 打玩家城的仗由玩家戰場決定，圍城沒有作用
++            if (enemy !== PLAYER_LORD_ID && lord.food >= Math.ceil(w.attackerTroops * x.foodPerTroop)) push({ ...base, kind: 'besiege', cost: { food: Math.ceil(w.attackerTroops * x.foodPerTroop) } });
++        }
++        if (enemy !== PLAYER_LORD_ID) push({ ...base, kind: 'peace', cost: {} });
++        for (const ally of Object.values(s.lords)) {
++            if (ally.id === lordId || ally.id === enemy || ally.fallen) continue;
++            if (pactOf(s, lordId, ally.id).alliedUntil <= s.season) continue;
++            if (w.allies.some((a) => a.lordId === ally.id) || freeTroops(s, ally.id) * x.aidShare < x.minWarTroops) continue;
++            push({ ...base, kind: 'askAid', targetLordId: ally.id, cost: {} });
++        }
++    }
++
++    const border = neighborCities(map, cities);
++    for (const other of Object.values(s.lords)) {
++        if (other.id === lordId || other.fallen) continue;
++        const pact = pactOf(s, lordId, other.id);
++        const near = border.some((c) => s.worldCities[c]?.ownerId === other.id);
++        if (!near && pact.alliedUntil <= s.season) continue;
++        if (lord.gold >= 200) push({ kind: 'gift', targetLordId: other.id, maxAmount: Math.floor(lord.gold / 2), cost: { gold: Math.floor(lord.gold / 2) } });
++        if (officers.length > 0) push({ kind: 'secretEnvoy', targetLordId: other.id, officerIds: officers, cost: {} });
++        if (pact.alliedUntil > s.season) push({ kind: 'breakAlliance', targetLordId: other.id, cost: {} });
++        else if (pact.relation >= x.allyRelation) push({ kind: 'alliance', targetLordId: other.id, cost: {} });
++    }
++
++    const war = rules.war;
++    const rested = s.season >= (plan?.restUntil ?? 0)
++        && (plan === undefined || plan.lastWarSeason < 0 || s.season - plan.lastWarSeason >= rules.pace.minSeasons);
++    const foodNeed = Math.ceil(free * x.foodPerTroop);
++    if (rested && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
++        && free >= x.minWarTroops && lord.food >= foodNeed * war.minFoodSeasons) {
++        for (const cityId of border) {
++            const city = s.worldCities[cityId];
++            if (!city || city.ownerId === '' || city.ownerId === lordId || active.some((w) => w.cityId === cityId)) continue;
++            const foe = city.ownerId;
++            const isPlayer = foe === PLAYER_LORD_ID;
++            if (!isPlayer) {
++                const pact = pactOf(s, lordId, foe);
++                if (pact.alliedUntil > s.season || pact.truceUntil > s.season) continue;
++            }
++            const cause = isPlayer ? lord.playerRelation <= -30 : pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
++            if (war.needJustCause && !cause) continue;
++            if (free < city.garrison * war.minTroopRatio) continue;
++            push({ kind: 'declareWar', targetCityId: cityId, targetLordId: foe, officerIds: officers, maxAmount: free, cost: { food: foodNeed, troops: free } });
++        }
++    }
++    return out;
++}
++
++export function buildLordSituation(s: WorldState, lordId: string, map: WorldMapDef, rules: LordRules): LordSituation {
++    const lord = s.lords[lordId];
++    const cities = citiesOf(s, lordId);
++    const plan = s.worldLordPlans[lordId];
++    const active = s.worldWars.filter(isActiveWar);
++    const personality = {} as Record<string, LordGraded>;
++    for (const k of LORD_PERSONALITY_KEYS) personality[k] = gradeOf(lord.personality[k] ?? null, rules.gradeCuts.personality);
++    const values: Record<string, number | null> = {
++        gold: lord.gold, food: lord.food, troops: lord.troops, morale: null, order: null,
++        cities: cities.length, officers: lord.officerIds.length, fatigue: plan?.fatigue ?? 0,
++    };
++    const strength = {} as Record<string, LordGraded>;
++    for (const k of LORD_STRENGTH_KEYS) strength[k] = gradeOf(values[k], rules.gradeCuts[k]);
++
++    const border = neighborCities(map, cities);
++    const neighbors: LordNeighborView[] = [];
++    for (const id of Array.from(new Set(border.map((c) => s.worldCities[c]?.ownerId ?? ''))).sort()) {
++        if (id === '' || id === lordId) continue;
++        const isPlayer = id === PLAYER_LORD_ID;
++        const pact = isPlayer ? null : pactOf(s, lordId, id);
++        const theirs = isPlayer ? 0 : s.lords[id]?.troops ?? 0;
++        neighbors.push({
++            lordId: id,
++            relation: pact ? pact.relation : lord.playerRelation,
++            troopRatio: theirs > 0 ? roundHalfUp((lord.troops / theirs) * 100) / 100 : null,
++            allied: !!pact && pact.alliedUntil > s.season,
++            atWarWithMe: active.some((w) => (w.attackerId === lordId && w.defenderId === id) || (w.attackerId === id && w.defenderId === lordId)),
++            busyElsewhere: active.some((w) => (w.attackerId === id && w.defenderId !== lordId) || (w.defenderId === id && w.attackerId !== lordId)),
++            grudge: isPlayer ? 0 : grudgeOf(s, lordId, id),
++            borderCityIds: border.filter((c) => s.worldCities[c]?.ownerId === id),
++        });
++    }
++
++    const bucketKey = [
++        ...LORD_PERSONALITY_KEYS.map((k) => personality[k].level ?? 0),
++        ...LORD_STRENGTH_KEYS.map((k) => strength[k].level ?? 0),
++        active.some((w) => w.defenderId === lordId) ? 'D' : '-',
++        active.some((w) => w.attackerId === lordId) ? 'A' : '-',
++    ].join('');
++
++    return {
++        version: LORD_SHEET_VERSION,
++        season: s.season,
++        year: Math.floor(s.season / 4) + 1,
++        seasonOfYear: ((s.season % 4) + 1) as 1 | 2 | 3 | 4,
++        lordId,
++        bucketKey,
++        personality: personality as LordSituation['personality'],
++        strength: strength as LordSituation['strength'],
++        cities: cities.map((cityId, i) => ({
++            cityId, isHome: i === 0, garrison: s.worldCities[cityId].garrison,
++            besieged: active.some((w) => w.cityId === cityId),
++        })),
++        neighbors,
++        wars: active.filter((w) => w.attackerId === lordId || w.defenderId === lordId || w.allies.some((a) => a.lordId === lordId)).map((w) => {
++            const ally = w.allies.find((a) => a.lordId === lordId);
++            const attackSide = w.attackerId === lordId || ally?.side === 'attacker';
++            return {
++                warId: w.warId,
++                role: w.attackerId === lordId ? 'attacker' as const : w.defenderId === lordId ? 'defender' as const : 'ally' as const,
++                enemyLordId: attackSide ? w.defenderId : w.attackerId,
++                cityId: w.cityId,
++                sinceSeason: w.startSeason,
++                ownTroops: w.attackerId === lordId ? w.attackerTroops : w.defenderId === lordId ? s.worldCities[w.cityId]?.garrison ?? 0 : ally?.troops ?? 0,
++                // 守軍多少看不到
++                enemyTroops: attackSide ? null : w.attackerTroops,
++            };
++        }),
++        envoys: lord.officerIds.filter((o) => s.worldOfficers[o]?.status === 'envoy').map((o) => ({
++            officerId: o, toLordId: s.worldOfficers[o].withLordId ?? '', returnSeason: s.worldOfficers[o].untilSeason ?? s.season,
++        })),
++        lastOrders: plan?.lastOrders ?? [],
++        world: { weather: null, harvest: null, disasters: [], events: [] },
++        options: lordOptions(s, lordId, map, rules),
++    };
++}
+diff --git a/assets/scripts/shared/lords/LordOptions.ts.meta b/assets/scripts/shared/lords/LordOptions.ts.meta
+new file mode 100644
+index 000000000..23b4cf516
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordOptions.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "58d1b9e1-41b3-4ff1-b61c-fadddd2dd495",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/RuleBrain.ts b/assets/scripts/shared/lords/RuleBrain.ts
+new file mode 100644
+index 000000000..c4a286f6b
+--- /dev/null
++++ b/assets/scripts/shared/lords/RuleBrain.ts
+@@ -0,0 +1,112 @@
++// @spec-source → 諸侯決策層規格 §一、§三
++/**
++ * RuleBrain — 本機規則腦：看局勢單打分數挑命令（純函式、同步、不用亂數）。
++ * 同一張局勢單永遠得到同一張命令單。
++ */
++import type { LocalLordBrain } from './LordBrain';
++import type { LordOrder, LordOrderKind, LordOrderSheet, LordPolicy, LordReason } from './LordOrders';
++import { LORD_SHEET_VERSION, type LordOption, type LordPersonalityKey, type LordSituation } from './LordSituation';
++import type { LordRules } from './WorldState';
++
++interface Pick { readonly score: number; readonly reason: LordReason; readonly amount?: number }
++
++function weigh(s: LordSituation, o: LordOption, rules: LordRules): Pick | null {
++    const p = (k: LordPersonalityKey): number => s.personality[k].level ?? 3;
++    const food = s.strength.food.level ?? 3;
++    const troops = s.strength.troops.level ?? 3;
++    const near = s.neighbors.find((n) => n.lordId === o.targetLordId);
++    const war = s.wars.find((w) => w.warId === o.warId);
++    const threatened = s.cities.some((c) => c.besieged) || s.neighbors.some((n) => n.relation <= -50);
++    const max = o.maxAmount ?? 0;
++    switch (o.kind as LordOrderKind) {
++        case 'declareWar':
++            return { score: 2 * p('aggression') + p('ambition') - p('caution') + ((near?.grudge ?? 0) >= 40 ? p('grudge') : 0) + (near?.busyElsewhere ? 2 : 0), reason: (near?.grudge ?? 0) >= 40 ? 'grudge' : 'justCause', amount: Math.min(max, Math.max(rules.exec.minWarTroops, Math.floor(max * 0.8))) };
++        case 'besiege': return { score: 4 + p('aggression'), reason: 'stronger' };
++        case 'reinforce': return war?.role === 'defender' ? { score: 16, reason: 'underAttack', amount: max } : { score: 2 + p('ambition'), reason: 'opening', amount: Math.max(1, Math.floor(max / 2)) };
++        case 'askAid': return { score: war?.role === 'defender' ? 13 : 5, reason: 'allyCalls' };
++        case 'retreat': return war && war.ownTroops < rules.exec.minWarTroops * 2 ? { score: 12 + p('caution'), reason: 'heavyLoss' } : null;
++        case 'peace': return war && s.season - war.sinceSeason >= 2 ? { score: 3 + p('caution'), reason: 'exhausted' } : null;
++        case 'garrison': {
++            const c = s.cities.find((x) => x.cityId === o.targetCityId);
++            if (!c || (!c.besieged && (c.garrison ?? 0) >= rules.exec.minWarTroops * 2)) return null;
++            return { score: c.besieged ? 15 : 5 + p('caution'), reason: c.besieged ? 'underAttack' : 'threatened', amount: Math.max(1, Math.floor(max / 3)) };
++        }
++        case 'recruit': return troops >= 4 && !threatened ? null : { score: 6 - troops + p('ambition') + (threatened ? 2 : 0), reason: threatened ? 'threatened' : 'lowTroops', amount: Math.max(1, Math.floor(max / 2)) };
++        case 'stockpile': return food >= 3 ? null : { score: 9 - 2 * food, reason: 'lowFood', amount: Math.max(1, Math.floor(max / 3)) };
++        case 'reclaim': return { score: p('domestic') + (5 - food), reason: food <= 2 ? 'lowFood' : 'buildUp' };
++        case 'drill': return (s.strength.fatigue.level ?? 1) >= 3 ? { score: 8, reason: 'recovering' } : { score: 2, reason: 'buildUp' };
++        case 'pacify': return { score: p('benevolence'), reason: 'buildUp' };
++        case 'fortify': return { score: p('caution'), reason: threatened ? 'threatened' : 'buildUp' };
++        case 'seekTalent': return { score: p('talent') + ((s.strength.officers.level ?? 3) <= 2 ? 3 : 0) - 1, reason: 'talentWanted' };
++        case 'alliance': return { score: 4 + p('honor') + (threatened ? 3 : 0), reason: 'seekFriend' };
++        case 'gift': return (near?.relation ?? 0) > -50 && p('honor') >= 3 && (s.strength.gold.level ?? 1) >= 3 ? { score: p('honor') + (threatened ? 1 : 0), reason: 'seekFriend', amount: Math.max(1, Math.floor(max / 4)) } : null;
++        case 'secretEnvoy': return (near?.relation ?? 0) > -30 ? { score: p('cunning') - 1, reason: 'seekFriend' } : null;
++        case 'breakAlliance': return p('honor') <= 1 && p('ambition') >= 5 && near !== undefined && (near.troopRatio ?? 0) >= 2 ? { score: 6, reason: 'stronger' } : null;
++        default: return null;
++    }
++}
++
++/** 一季只做一次的同類事：調兵的、花大錢的（兩條一起下，後面那條會超量被退） */
++const GROUP: Partial<Record<LordOrderKind, string>> = { declareWar: 'troops', reinforce: 'troops', garrison: 'troops', recruit: 'gold', stockpile: 'gold', gift: 'gold' };
++
++function policyOf(s: LordSituation, orders: readonly LordOrder[]): LordPolicy {
++    if (s.wars.some((w) => w.role === 'defender')) return 'hold';
++    const war = orders.find((o) => o.kind === 'declareWar');
++    if (war) return war.reason === 'grudge' ? 'revenge' : 'expand';
++    if (s.wars.length > 0) return 'expand';
++    if (orders.some((o) => o.kind === 'alliance')) return 'ally';
++    return (s.strength.fatigue.level ?? 1) >= 3 ? 'rest' : 'prepare';
++}
++
++export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderSheet {
++    const ranked = s.options
++        .map((option) => ({ option, pick: weigh(s, option, rules) }))
++        .filter((x): x is { option: LordOption; pick: Pick } => x.pick !== null && x.pick.score > 0)
++        .sort((a, b) => b.pick.score - a.pick.score || (a.option.optionId < b.option.optionId ? -1 : 1));
++    const orders: LordOrder[] = [];
++    const officers = new Set<string>();
++    const kinds = new Set<string>();
++    // 一張單上的錢糧要一起算，否則後面的命令付不出來會被退
++    let gold = s.strength.gold.value ?? 0;
++    let food = s.strength.food.value ?? 0;
++    for (const { option, pick } of ranked) {
++        if (orders.length >= rules.maxOrders) break;
++        const group = GROUP[option.kind as LordOrderKind] ?? option.kind;
++        if (kinds.has(group)) continue;
++        const officerId = option.officerIds.find((o) => !officers.has(o));
++        if (option.officerIds.length > 0 && officerId === undefined) continue;
++        let amount = pick.amount;
++        let goldCost = option.cost.gold ?? 0;
++        if (option.kind === 'recruit') {
++            amount = Math.min(amount!, Math.floor(gold / rules.exec.goldPerTroop));
++            if (amount < 100) continue;
++            goldCost = Math.ceil(amount * rules.exec.goldPerTroop);
++        } else if (option.kind === 'stockpile' || option.kind === 'gift') {
++            amount = Math.min(amount!, gold);
++            if (amount <= 0) continue;
++            goldCost = amount;
++        }
++        const foodCost = option.kind === 'declareWar' || option.kind === 'reinforce' ? Math.ceil(amount! * rules.exec.foodPerTroop)
++            : option.kind === 'besiege' ? option.cost.food ?? 0 : 0;
++        if (goldCost > gold || foodCost > food) continue;
++        gold -= goldCost;
++        food -= foodCost;
++        if (officerId) officers.add(officerId);
++        kinds.add(group);
++        orders.push({
++            optionId: option.optionId, kind: option.kind as LordOrderKind, officerId,
++            targetLordId: option.targetLordId, targetCityId: option.targetCityId, warId: option.warId,
++            amount, reason: pick.reason,
++        });
++    }
++    return { version: LORD_SHEET_VERSION, season: s.season, lordId: s.lordId, policy: policyOf(s, orders), orders, source: { brain: 'local', version: '1' } };
++}
++
++export function createRuleBrain(rules: LordRules): LocalLordBrain {
++    return {
++        kind: 'local',
++        version: '1',
++        decideNow: (situation) => decideLordOrders(situation, rules),
++        decide: async (situation) => decideLordOrders(situation, rules),
++    };
++}
+diff --git a/assets/scripts/shared/lords/RuleBrain.ts.meta b/assets/scripts/shared/lords/RuleBrain.ts.meta
+new file mode 100644
+index 000000000..90863773b
+--- /dev/null
++++ b/assets/scripts/shared/lords/RuleBrain.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "dafc99c0-6d9c-41ab-af4c-2f8966b84ec9",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/TestBrain.ts b/assets/scripts/shared/lords/TestBrain.ts
+new file mode 100644
+index 000000000..94d5ad031
+--- /dev/null
++++ b/assets/scripts/shared/lords/TestBrain.ts
+@@ -0,0 +1,32 @@
++// @spec-source → 諸侯決策層規格 §五
++/**
++ * TestBrain — 測試假腦：亂挑可選命令、亂填用量，偶爾塞不在清單上的命令，用來壓執行層。不給玩家用。
++ */
++import type { LordBrain } from './LordBrain';
++import type { LordOrder, LordOrderKind, LordOrderSheet } from './LordOrders';
++import { LORD_SHEET_VERSION, type LordSituation } from './LordSituation';
++import { seededRandom } from './WorldState';
++
++export function createTestBrain(seed: number, badShare = 0.2): LordBrain & { decideNow(s: LordSituation): LordOrderSheet } {
++    const random = seededRandom(seed);
++    const decideNow = (s: LordSituation): LordOrderSheet => {
++        const orders: LordOrder[] = [];
++        for (let i = 0; i < 3 && s.options.length > 0; i++) {
++            const o = s.options[Math.floor(random() * s.options.length)];
++            const bad = random() < badShare;
++            const max = o.maxAmount;
++            orders.push({
++                optionId: bad && random() < 0.5 ? `${o.optionId}:nope` : o.optionId,
++                kind: o.kind as LordOrderKind,
++                officerId: o.officerIds[Math.floor(random() * o.officerIds.length)],
++                targetLordId: o.targetLordId,
++                targetCityId: o.targetCityId,
++                warId: o.warId,
++                amount: max === undefined ? undefined : bad ? max * 10 + 1 : Math.max(1, Math.floor(max * random())),
++                reason: 'opening',
++            });
++        }
++        return { version: LORD_SHEET_VERSION, season: s.season, lordId: s.lordId, policy: 'prepare', orders, source: { brain: 'test', version: String(seed) } };
++    };
++    return { kind: 'test', version: String(seed), decideNow, decide: async (s) => decideNow(s) };
++}
+diff --git a/assets/scripts/shared/lords/TestBrain.ts.meta b/assets/scripts/shared/lords/TestBrain.ts.meta
+new file mode 100644
+index 000000000..9cb9a1d19
+--- /dev/null
++++ b/assets/scripts/shared/lords/TestBrain.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "b86fe905-5f05-4881-ad59-bf1897d2ae13",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
