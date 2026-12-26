@@ -5,6 +5,7 @@
  * 「總上限」試算用執行期包裝（installCaps），不改任何遊戲檔案。
  * 玩家操作是固定腳本（見 playTurn），不是真人。
  */
+import { BASIC_DEPLOY_FOOD_COST, BASIC_UNIT_TROOP_COST } from '../../assets/scripts/core/systems/BasicTroopRules';
 import * as fs from 'fs';
 import * as path from 'path';
 import { EVENT_NAMES, Faction, TerrainType, TroopType, Weather } from '../../assets/scripts/core/config/Constants';
@@ -240,6 +241,12 @@ function applyRules(spec: BattleSpec): void {
     if (spec.comp === 'limit4') g.MAX_PLAYER_DEPLOY_PER_TURN = 4;
 }
 
+// 出兵成本試算（只在模擬）：TC＝城兵成本倍率、FC＝糧成本倍率
+for (const [env, table] of [['TC', BASIC_UNIT_TROOP_COST], ['FC', BASIC_DEPLOY_FOOD_COST]] as const) {
+    const m = Number(process.env[env] ?? 1);
+    if (m !== 1) for (const k of Object.keys(table).filter((x) => !process.env.TCT || process.env.TCT.split(',').includes(x))) (table as any)[k] = Math.round((table as any)[k] * m);
+}
+
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     applyRules(spec);
     const svc = services();
@@ -315,7 +322,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         ctrl.initBattle(pg, eg, stage ? stage.terrain : TERRAIN_ROWS(spec.terrain ?? -1), stage ? stage.weather : Weather.Clear, stage ? stage.battleTactic : undefined, (spec.difficulty ?? 'normal') as any, entry.difficultyBonus);
         ctrl.configureAiDifficulty(official ? official.difficulty : entry);
         // real：用遊戲自己的基本兵種規則（不覆寫）
-        if (spec.real) (ctrl as any).applyBasicTroopRules?.(spec.real);
+        if (spec.real) (ctrl as any).applyBasicTroopRules(spec.real);
         // spec.fire：敵方「火攻」（沒識破才發作）。第一次接戰時點燃我方場上部隊並掛 3 回合減益；
         // 數值照 cloud-B 的 fixed-tactic-sim（強度 0.85），遊戲本身還沒有敵計，這是模擬覆寫。
         if (spec.fire) {
@@ -376,6 +383,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (!spec.late && !stage && !(spec.cityTroops! > 3000)) assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
             // dlim＝主將在場上時，每回合出兵上限少 N（離場恢復）
+            if (process.env.PT && !c.turnManager.simPt) { const tm = c.turnManager; tm.simPt = true; Object.defineProperty(tm, 'playerDeployLimit', { get: () => Number(process.env.PT), set: () => undefined, configurable: true }); }
             if (spec.dlim && !c.turnManager.simLimit) {
                 const tm = c.turnManager; let base = tm.playerDeployLimit; tm.simLimit = true;
                 Object.defineProperty(tm, 'playerDeployLimit', { get: () => c.playerGeneralUnitId ? base - spec.dlim! : base, set: (v: number) => { base = v; }, configurable: true });
