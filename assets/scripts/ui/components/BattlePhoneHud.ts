@@ -177,7 +177,7 @@ export class BattlePhoneHud extends Component {
         this._drop(this._plates);
         this._base = this._overlay = this._officerBtn = this._homeBtn = this._plates = null;
         this._drawSig = '';
-        // 奧義鈕上的主將頭像是橫拿才加的子節點，離開橫拿時一起拿掉
+        // 奧義鈕上的主將頭像是手機版才加的子節點，離開手機版時一起拿掉
         this._drop(findNodeDeep(this._canvas, 'UltimateBtn')?.getChildByName('UltFace') ?? null);
         restorePhoneFits();
         for (const [name] of REUSED) findNodeDeep(this._canvas, name)?.getComponent(BattleButtonStyle)?.setPremiumSkin(null);
@@ -209,7 +209,7 @@ export class BattlePhoneHud extends Component {
             // 轉向後引擎重算文字時可能把說明字框寫成別的尺寸（字跟著縮小），每拍擺回
             style?.syncParts();
         }
-        if (frame.layout.topBlocks) this._ultFace(frame);
+        this._ultFace(frame); // 定案：主將頭像併進奧義鈕，直橫都要
         this._orderPlates();
         if (this._homeBtn) {
             // 將領面板貼著戰場底邊，會壓到這顆鈕
@@ -483,7 +483,7 @@ export class BattlePhoneHud extends Component {
         if (cmd) this._face(ff, frame, top.foeFace.w, cmd.generalId, false, false);
     }
 
-    /** 橫拿奧義鈕：底圖是主將頭像；滿了外圈發光，未滿變暗（沿用原按鈕的點擊） */
+    /** 奧義鈕：底圖是主將頭像；滿了外圈發光，未滿變暗（沿用原按鈕的點擊） */
     private _ultFace(frame: BattlePhoneFrame): void {
         const ult = findNodeDeep(this._canvas, 'UltimateBtn');
         if (!ult) return;
@@ -499,7 +499,8 @@ export class BattlePhoneHud extends Component {
         for (const name of ['UltLabel', 'SpPctLabel', 'UltDots', 'UltPrev', 'UltNext']) ult.getChildByName(name)?.setSiblingIndex(ult.children.length - 1);
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
-        this._face(face, frame, 80, cmd.generalId, ready, true);
+        const rect = frame.layout.buttons.ultimate;
+        this._face(face, frame, rect ? Math.min(rect.w, rect.h) : 80, cmd.generalId, ready, true);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
         op.opacity = ready ? 255 : 110;
         // 滿了也把臉壓暗一半：招名直接寫在臉上，太亮會看不清；外圈照常發光
