@@ -4,12 +4,14 @@
  *
  * 邏輯高 375（≈手機橫拿的 css 點數）。左欄：季與四週格、膝上大立繪、教官台詞與提示、？與暫離；
  * 右欄：學員狀態列（含今日菜色）、課程區、選單／商店／休息／修習。
- * 課程區在 courseArea 一個函式裡：目前沿用橫版課程列，版型選定後只換這個函式。
+ * 課程區在 courseArea 一個函式裡：版型 A＝五張直式課程卡，下方一條預估列。
  * 資料、動作字串與元件（頭像、選單、結算卡、事件選項）沿用手機直拿版，這裡只管排版。
  */
 import { uxFitText, uxTextWidth, type UxButton, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 import { sessionText, type AcademySessionExtra, type AcademySessionPageView } from './AcademySessionPageModel';
-import { courseVisual, sessionBondTier, sessionClip } from './AcademySessionLayout';
+import { goalTwoLines } from './AcademyMobileLayout';
+import { sessionClip } from './AcademySessionLayout';
+import { COURSE_CARD_H, COURSE_CARD_LIFT, courseCard } from './AcademyCourseCard';
 import { academyFitLine, academyWideFrame } from './AcademyWidePageLayout';
 import { PORCELAIN } from './AcademyFinalAllocLayout';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
@@ -18,7 +20,7 @@ import {
     card, confirmSheet, menuSheet, mentorHead, rectOf, sheetPlan, stripUnderlying, studentImage, txt,
     type AcademyMobileOptions, type AcademyMobileScreen, type MobileFxAnchor, type MobileRegion,
 } from './AcademyMobileLayout';
-import type { AcademyMobileData } from './AcademyMobileTypes';
+import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
 
 export interface AcademyWideSessionOptions extends AcademyMobileOptions {
     helpOpen: boolean;
@@ -55,33 +57,46 @@ export function wideParagraph(out: UxItem[], text: string, r: UxRect, size: numb
     out.push({ k: 'text', text, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', ...r });
 }
 
+/** 課程卡間距 */
+const CARD_GAP = 5;
+/** 預估列最少要的高 */
+const PREVIEW_H = 44;
+
 /**
- * 課程區（可換版型的位置）：目前沿用橫版課程列，一課一列：圖示、數值與成長、失敗率與加成、教官頭像（外圈＝羈絆）。
- * 選中列再點一次＝修習（與直拿版一致）。
+ * 課程區：五張直式課程卡，下方一條預估（選中課的數值、失敗率、教官加成與操作提示）。
+ * 選中卡再點一次（「開始」）或按右下「修習」＝開始上課。
  */
-function courseArea(f: UxFrame, out: UxItem[], regions: MobileRegion[], ex: AcademySessionExtra, area: UxRect): void {
-    const n = Math.max(1, ex.courses.length);
-    const gap = 2;
-    const rowH = (area.h - gap * (n - 1)) / n;
+function courseArea(
+    out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], ex: AcademySessionExtra, mobile: AcademyMobileData,
+    area: UxRect, art: AcademyWideSessionOptions['art'], T: (key: string, fallback: string, ...args: (string | number)[]) => string,
+): void {
+    const n = Math.max(5, ex.courses.length);
+    const cardW = (area.w - CARD_GAP * (n - 1)) / n;
+    const cardH = Math.min(COURSE_CARD_H, area.h - COURSE_CARD_LIFT - PREVIEW_H - 6);
+    const top = area.y + COURSE_CARD_LIFT;
     ex.courses.forEach((c, i) => {
-        const r = rectOf(area.x, area.y + i * (rowH + gap), area.w, rowH);
-        const heads = (c.mentors ?? []).slice(0, 2);
-        const headSize = Math.min(34, rowH - 10);
-        const step = headSize + 10;
-        const textW = r.w - (heads.length > 0 ? heads.length * step + 6 : 0);
-        out.push({
-            k: 'button', name: `SessionCourse${i}`, action: c.selected ? 'train' : c.action,
-            style: c.selected ? 'rowOn' : c.rainbow ? 'gold' : 'row', disabled: !c.enabled, ...r,
-        });
-        courseVisual(f, c, rectOf(r.x, r.y, textW, r.h), out, FONT - 2, c.value ?? 0);
-        heads.forEach((m, j) => {
-            out.push({
-                k: 'head', id: m.id, bond: sessionBondTier(m.bond),
-                ...rectOf(r.x + r.w - 6 - headSize - (heads.length - 1 - j) * step, r.y + (r.h - headSize) / 2, headSize, headSize),
-            });
+        const stat = (c.stat ?? 'str') as AcademyStatKey;
+        const mc = mobile.courses.find((x) => x.stat === stat);
+        const r = rectOf(area.x + i * (cardW + CARD_GAP), top, cardW, cardH);
+        courseCard(out, fx, {
+            index: i, name: mc?.name ?? c.label, stat, rect: r, selected: c.selected, enabled: c.enabled, action: c.action,
+            value: mobile.stats.find((s) => s.stat === stat)?.value ?? c.value ?? 0, course: mc, buttonName: `SessionCourse${i}`, art, T,
         });
         regions.push({ name: `course${i}`, rect: r });
     });
+    const y = top + cardH + 6;
+    const box = rectOf(area.x, y, area.w, Math.min(56, area.y + area.h - y));
+    out.push({ k: 'box', style: 'paper', paint: WIDE_INFO, ...box });
+    regions.push({ name: 'preview', rect: box });
+    const sel = ex.courses.find((c) => c.selected);
+    const mc = sel ? mobile.courses.find((x) => x.stat === sel.stat) : undefined;
+    const value = mobile.stats.find((s) => s.stat === sel?.stat)?.value ?? 0;
+    const line = mc ? `${mc.name} ${value} → ${value + mc.gain}　${T('fail_rate', '失敗率')} ${mc.failPct}%　${T('preview_mentor', '教官 +{0}%', mc.bonusPct)}` : '';
+    const inner = rectOf(box.x + 10, box.y + 2, box.w - 20, box.h - 4);
+    if (line && ex.guide) {
+        wideLine(out, line, FONT, rectOf(inner.x, inner.y, inner.w, inner.h / 2), SKIN.ink, 'left');
+        wideLine(out, ex.guide, SMALL, rectOf(inner.x, inner.y + inner.h / 2, inner.w, inner.h / 2), SKIN.dim, 'left');
+    } else wideParagraph(out, line || ex.guide, inner, FONT);
 }
 
 export function academyWideSessionScreen(
@@ -123,7 +138,13 @@ export function academyWideSessionScreen(
     const rw = sx + sw - EDGE - rx;
 
     // ── 左欄：季與四週格 ──
-    const headR = rectOf(lx, sy + TOP, LEFT_W, 112);
+    const goalRaw = (ex.goalLines ?? [])[0]?.text ?? `${T('rounds_left', '剩餘回合')} ${mobile.turnsLeft}`;
+    const goalW = LEFT_W - 12;
+    const fits = (s: string): boolean => uxTextWidth(s, SMALL) <= goalW;
+    const short = goalTwoLines(goalRaw);
+    const goal = fits(goalRaw) || !short ? goalRaw : fits(short.replace('\n', ' ')) ? short.replace('\n', ' ') : short;
+    const goalH = goal.indexOf('\n') >= 0 || !fits(goal) ? 36 : 19;
+    const headR = rectOf(lx, sy + TOP, LEFT_W, 93 + goalH);
     info(headR);
     reg('season', headR);
     wideLine(out, view.title, 18, rectOf(headR.x + 10, headR.y + 12, LEFT_W - TAP - 22, 28), SKIN.ink, 'left');
@@ -134,7 +155,10 @@ export function academyWideSessionScreen(
         wideLine(out, w.label, FONT, rectOf(r.x + 2, r.y + 1, r.w - 4, 20));
         wideLine(out, w.stateLabel, SMALL, rectOf(r.x + 2, r.y + 19, r.w - 4, 18), SKIN.dim);
     });
-    wideLine(out, (ex.goalLines ?? [])[0]?.text ?? `${T('rounds_left', '剩餘回合')} ${mobile.turnsLeft}`, SMALL, rectOf(headR.x + 6, headR.y + 91, LEFT_W - 12, 19));
+    const goalR = rectOf(headR.x + 6, headR.y + 91, goalW, goalH);
+    if (goalH > 19) out.push({ k: 'text', text: goal, size: SMALL, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'center', valign: 'middle', ...goalR });
+    else wideLine(out, goal, SMALL, goalR);
+    reg('goal', goalR);
     const helpR = rectOf(headR.x + LEFT_W - TAP - 2, headR.y + 1, TAP, TAP);
     button('WideHelp', 'help', '？', helpR, { size: 22 });
     reg('help', helpR);
@@ -146,7 +170,8 @@ export function academyWideSessionScreen(
     const colX = lx + HERO_W;
     const colW = LEFT_W - HERO_W;
     const leaveR = rectOf(colX, bottom - TAP, colW, TAP);
-    const guideH = ex.guide ? 56 : 0;
+    // 有課程卡時提示寫在卡片下方的預估列；面板蓋住課程區時仍放左欄
+    const guideH = ex.guide && panel ? 56 : 0;
     const sayR = rectOf(colX, bodyY, colW, Math.min(170, leaveR.y - 6 - (guideH ? guideH + 6 : 0) - bodyY));
     if (view.dialogue) {
         info(sayR);
@@ -155,8 +180,14 @@ export function academyWideSessionScreen(
         const headS = speaker ? 28 : 0;
         if (speaker) mentorHead(out, opts.art, { k: 'head', id: speaker.id, hideIfMissing: true, ...rectOf(sayR.x + 6, sayR.y + 5, headS, headS) });
         const nameX = sayR.x + 8 + (headS ? headS + 4 : 0);
-        wideLine(out, view.speakerLabel, FONT, rectOf(nameX, sayR.y + 8, sayR.x + sayR.w - 6 - nameX, 22), SKIN.tealDeep, 'left');
-        wideParagraph(out, view.dialogue, rectOf(sayR.x + 8, sayR.y + 36, sayR.w - 16, sayR.h - 40));
+        // 說話者名放不下一行就換兩行（不截掉教官名）
+        const nameW = sayR.x + sayR.w - 6 - nameX;
+        const long = uxTextWidth(view.speakerLabel, FONT) > nameW;
+        const nameH = long ? 40 : 22;
+        if (long) out.push({ k: 'text', text: view.speakerLabel, size: SMALL, color: 'ink', tint: SKIN.tealDeep, bold: true, wrap: true, align: 'left', valign: 'middle', x: nameX, y: sayR.y + 4, w: nameW, h: nameH });
+        else wideLine(out, view.speakerLabel, FONT, rectOf(nameX, sayR.y + 8, nameW, nameH), SKIN.tealDeep, 'left');
+        const textY = sayR.y + (long ? 48 : 36);
+        wideParagraph(out, view.dialogue, rectOf(sayR.x + 8, textY, sayR.w - 16, sayR.y + sayR.h - 4 - textY));
     }
     if (guideH) {
         const g = rectOf(colX, leaveR.y - 6 - guideH, colW, guideH);
@@ -236,7 +267,7 @@ export function academyWideSessionScreen(
         reg('panel', boxR);
         drawEventChoices(out, panel.buttons, blocks, rx, btnTop, rw).forEach((r, i) => reg(`panelBtn${i}`, r));
     } else if (!sheet) {
-        courseArea(f, out, regions, ex, rectOf(rx, areaY, rw, actionY - 2 - areaY));
+        courseArea(out, fx, regions, ex, mobile, rectOf(rx, areaY, rw, actionY - 2 - areaY), opts.art, T);
 
         // ── 選單、商店、休息、修習（主鈕在右下） ──
         const small = 82;
@@ -254,7 +285,7 @@ export function academyWideSessionScreen(
         reg('rest', restR);
         bx += restR.w + 6;
         const trainR = rectOf(bx, actionY, rx + rw - bx, TAP);
-        button('WideTrain', 'train', view.train.label, trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled });
+        button('WideTrain', 'train', view.train.label, trainR, { paint: MAIN_GLAZE, size: 20, disabled: !selected || !view.train.enabled || !!mobile.courses.find((c) => c.stat === selected.stat)?.blocked });
         reg('train', trainR);
     }
 

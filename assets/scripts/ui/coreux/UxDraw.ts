@@ -10,7 +10,11 @@ import type { MaterialKind } from '../core/MaterialPlateLogic';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export interface UxInsets { left: number; right: number; top: number; bottom: number }
-export interface UxRect { x: number; y: number; w: number; h: number }
+export interface UxRect {
+    x: number; y: number; w: number; h: number;
+    /** 按壓群組：帶同名的鈕被按住時，整組下沉（UxPainter）；sinkHide＝按住時藏起（影子） */
+    sink?: string; sinkHide?: boolean;
+}
 
 export type UxTextColor = 'cream' | 'dim' | 'hi' | 'ink' | 'brown' | 'red';
 export type UxBoxStyle = 'cover' | 'header' | 'row' | 'rowOn' | 'rowDone' | 'paper' | 'panel' | 'tag' | 'line'
@@ -58,6 +62,10 @@ export interface UxButton extends UxRect {
     material?: MaterialKind;
     /** 材質圖染色與字色（危險確認鈕用）；沒給＝原色 */
     materialTint?: { plate: string; ink: string; shadow: string };
+    /** 材質表的 id；沒給＝porcelain */
+    materialId?: string;
+    /** 畫成停用材質但仍可按（按了由呼叫端說明原因） */
+    dim?: boolean;
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */

@@ -4,7 +4,7 @@
  *
  * 只有「直式且旗標開且有手機版資料」才用（見 academyMobileEligible）；其餘情況回到 AcademySessionLayout。
  * 外觀「生活模擬風」（色票在 AcademyMobileSkin）。構圖由上而下：回合／目標／返回、所選課卡片＋說明鈕、
- * 學員大立繪（頭上心情泡泡）與右側陪練 Q 頭、五顆課程圓鈕、選單／商店／休息／決定、學員狀態卡（精力、學識點、五圍）。
+ * 學員大立繪（頭上心情泡泡）與右側陪練 Q 頭、五張課程卡、暫離／選單／商店／休息／修習、學員狀態卡（精力、學識點、五圍）。
  * 選課兩下制：第一下 course:<stat> 選取，再按同一顆或「決定」才送 train。
  * 所有文字用 ui.academy.mobile.* 鍵查語系，查不到用中文備援。
  */
@@ -43,6 +43,7 @@ export interface AcademyMobileScreen { frame: UxFrame; items: UxItem[]; fx: Mobi
 
 export { MOBILE_STAT_COLOR } from './AcademyMobilePalette';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
+import { COURSE_CARD_H, COURSE_CARD_LIFT, COURSE_CARD_MIN_H, courseCard } from './AcademyCourseCard';
 import { statIconStem } from '../core/AcademyIconMap';
 import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
 
@@ -55,9 +56,8 @@ const FONT = 16;
 const BTN_FONT = 16;
 /** 底部學員狀態卡高 */
 const PROFILE_H = 108;
-/** 課程圓鈕直徑（選中）與下方名牌高 */
-const SEL_D = 86;
-const PILL_H = 22;
+/** 課程卡間距 */
+const CARD_GAP = 4;
 
 /** 要不要用手機版：直式且有手機版資料，而且沒有只有舊版面才畫得出的覆蓋面板（商店、帳本選單、外出結果、說明、清談手牌） */
 export function academyMobileEligible(portrait: boolean, ex: AcademySessionExtra | undefined, helpOpen: boolean, flagOn: boolean): boolean {
@@ -138,14 +138,19 @@ export function academyMobileToastTopRatio(width: number, height: number, insets
     const { y: sy, h: sh } = f.safe;
     const profileY = sy + sh - 6 - PROFILE_H;
     const actionY = profileY - 16 - TAP;
-    const circleTop = actionY - 8 - SEL_D - PILL_H + 6;
-    // 快訊中心＝圓鈕頂端上方 38 設計像素（快訊半高約 15，再留 8 給陪練頭像與間距）
-    const designY = circleTop - 38;
+    const cardsTop = actionY - 8 - courseCardHeight(sh);
+    // 快訊中心＝課程卡頂端（含選中上浮）上方 30 設計像素（快訊半高約 15，再留間距）
+    const designY = cardsTop - COURSE_CARD_LIFT - 30;
     const screenY = (sy + designY) * f.scale;
     return Math.min(0.9, Math.max(0.05, screenY / height));
 }
 /** 無效尺寸時退回的比例（與 ToastPlacement 的學府預設相同） */
 const ACADEMY_MOBILE_TOAST_FALLBACK_RATIO = 0.25;
+
+/** 直拿課程卡高：矮畫面縮到下限，讓立繪仍露得出來 */
+function courseCardHeight(safeH: number): number {
+    return Math.max(COURSE_CARD_MIN_H, Math.min(COURSE_CARD_H, safeH - 620));
+}
 
 export function academyMobileScreen(
     width: number, height: number, view: AcademySessionPageView, ex: AcademySessionExtra, mobile: AcademyMobileData,
@@ -182,16 +187,17 @@ export function academyMobileScreen(
         return { frame: f, items: out, fx, regions };
     }
 
-    // ── 由下往上排：狀態卡 → 功能鈕 → 課程圓鈕 ──
+    // ── 由下往上排：狀態卡 → 功能鈕 → 課程卡 ──
     const profileY = sy + sh - 6 - PROFILE_H;
     const actionY = profileY - 16 - TAP;
-    const circleTop = actionY - 8 - SEL_D - PILL_H + 6;
-    const smallD = Math.min(68, Math.floor((sw - 16 - SEL_D - 4 * 5) / 4));
-    /** 沒選中的圓鈕位置較低（選中的那顆浮高） */
-    const smallTop = circleTop + SEL_D - smallD;
+    const cardsH = courseCardHeight(sh);
+    const cardsTop = actionY - 8 - cardsH;
+    /** 台詞、陪練直排、結算卡以上的下界（含選中卡上浮） */
+    const circleTop = cardsTop - COURSE_CARD_LIFT;
 
     // ── 頂排：剩餘回合、下一個目標、返回 ──
     const top = sy + 4;
+    /** 右上只剩說明鈕；返回（暫離）移到左下 */
     const backX = sx + sw - PAD - TAP;
     const turnW = 80;
     const turnR = rectOf(sx + PAD, top + 6, turnW, TAP - 12);
@@ -203,7 +209,7 @@ export function academyMobileScreen(
     reg('turn', turnR);
 
     const goalX = turnR.x + turnW + 6;
-    const goalR = rectOf(goalX, top + 6, backX - 6 - goalX, TAP - 12);
+    const goalR = rectOf(goalX, top + 6, sx + sw - PAD - goalX, TAP - 12);
     const goalAll = (ex.goalLines ?? []).map((g) => g.text).join('\n');
     const goalFirst = (ex.goalLines ?? [])[0]?.text ?? '';
     const gw = goalR.w - 16;
@@ -219,9 +225,6 @@ export function academyMobileScreen(
         out.push(...glyph('flag', rectOf(goalR.x - 2, goalR.y - 7, 16, 16), SKIN.white));
     }
     reg('goal', goalR);
-    backButton(out, T('back', '返回'), rectOf(backX, top, TAP, TAP));
-    reg('back', rectOf(backX, top, TAP, TAP));
-
     // ── 所選課卡片（課名、失敗率、預估增加）＋說明鈕 ──
     const cardY = top + TAP + 8;
     const cardH = 76;
@@ -309,7 +312,7 @@ export function academyMobileScreen(
         const fit = uxFitText(view.dialogue, bw - 20, 84, FONT, FONT);
         const bh = Math.min(fit.height, 84) + 18;
         // 靠臉左邊，但不壓到課程圓鈕
-        const by = Math.max(headerBottom + 56, Math.min(sy + sh * 0.36, (sheet ? sheetTop - 8 : circleTop - 12) - bh));
+        const by = Math.max(headerBottom + 56, Math.min(sy + sh * 0.36, (sheet ? sheetTop - 8 : circleTop - 50) - bh));
         out.push({ k: 'box', style: 'paper', paint: { ...CARD, radius: 36 }, tail: 9, ...rectOf(sx + PAD, by, bw, bh) });
         out.push({ k: 'text', text: view.dialogue, size: fit.size, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, valign: 'middle', align: 'left', x: sx + PAD + 10, y: by + 6, w: bw - 20, h: bh - 12 });
         reg('bubble', rectOf(sx + PAD, by, bw, bh));
@@ -321,74 +324,41 @@ export function academyMobileScreen(
     // 學員狀態卡：頭像名字、學識點、精力、五圍
     profileCard(out, regions, opts.art, mobile, selStat, rectOf(sx + PAD, profileY, sw - PAD * 2, PROFILE_H), T);
 
-    // 確認結算的矮卡會蓋住圓鈕與功能鈕：這些不畫也不收點擊（卡片關掉後才回來）
-    // 五顆課程圓鈕
-    const circles = sheet ? [] : ex.courses;
-    const totalW = circles.reduce((a, c) => a + (c.selected ? SEL_D : smallD), 0);
-    const gap = Math.max(2, (sw - 16 - totalW) / Math.max(1, circles.length - 1));
-    let cx0 = sx + 8;
-    circles.forEach((c, i) => {
-        const d = c.selected ? SEL_D : smallD;
-        const mc = course(c.stat ?? '');
+    // 確認結算的矮卡會蓋住課程卡與功能鈕：這些不畫也不收點擊（卡片關掉後才回來）
+    // 五張課程卡
+    const cards = sheet ? [] : ex.courses;
+    const cardW = (sw - 16 - CARD_GAP * 4) / Math.max(5, cards.length);
+    cards.forEach((c, i) => {
         const stat = (c.stat ?? 'str') as AcademyStatKey;
-        const r = rectOf(cx0, c.selected ? circleTop : smallTop, d, d);
-        const mid = cx0 + d / 2;
-        if (c.selected) out.push({ k: 'dot', color: SKIN.gloss, ...rectOf(r.x - 7, r.y - 7, d + 14, d + 14) });
-        out.push({ k: 'dot', color: SKIN.shadow, ...rectOf(r.x, r.y + 5, d, d) });
-        out.push({ k: 'dot', color: SKIN.white, ...r });
-        out.push({ k: 'dot', color: c.enabled ? SKIN.stat[stat] : SKIN.offFill, ...rectOf(r.x + 4, r.y + 4, d - 8, d - 8) });
-        out.push({ k: 'box', style: 'paper', paint: flat(SKIN.gloss), ...rectOf(r.x + d * 0.26, r.y + 7, d * 0.48, d * 0.16) });
-        const iconS = Math.round(d * 0.46);
-        out.push(...glyph(stat, rectOf(mid - iconS / 2, r.y + (d - iconS) / 2, iconS, iconS), SKIN.white, 0.11));
-        if (c.enabled) statIcon(out, stat, rectOf(r.x + 4, r.y + 4, d - 8, d - 8));
-        // 名牌
-        const name = mc?.name ?? c.label;
-        const nameSize = c.selected ? 16 : FONT;
-        const pw = Math.min(d + gap, Math.max(c.selected ? 64 : 50, Math.ceil(uxTextWidth(name, nameSize)) + 16));
-        const pr = rectOf(mid - pw / 2, r.y + d - 4, pw, PILL_H);
-        out.push({ k: 'box', style: 'paper', paint: flat(c.selected ? SKIN.stat[stat] : SKIN.slate), ...pr });
-        txt(out, name, nameSize, SKIN.white, rectOf(pr.x, pr.y + 1, pr.w, PILL_H - 2));
-        // 預估增加的小章
-        if (mc) {
-            const bw = Math.max(32, Math.ceil(uxTextWidth(`+${mc.gain}`, FONT)) + 12);
-            const br = rectOf(r.x + d - bw + 6, r.y + d - 26, bw, 22);
-            out.push({ k: 'box', style: 'badge', paint: CHIP, ...br });
-            txt(out, `+${mc.gain}`, FONT, SKIN.ink, rectOf(br.x, br.y + 1, br.w, br.h - 2));
-        }
-        // 來這堂課的陪練小頭像
-        const mentors = (mc?.mentors ?? []).filter((m) => !m.noHead).slice(0, 2);
-        const hs = c.selected ? 30 : 24;
-        mentors.forEach((m, j) => {
-            const hr = rectOf(r.x + d - hs + 2 - j * (hs - 4), r.y - 8 + j * 3, hs, hs);
-            const head: UxHead = { k: 'head', id: m.id, hideIfMissing: true, ...hr };
-            if (m.burst) fx.push({ key: `mini:${stat}:${j}:${m.id}`, kind: 'mini', ...hr, head });
-            else mentorHead(out, opts.art, head);
+        const mc = course(stat);
+        const r = rectOf(sx + 8 + i * (cardW + CARD_GAP), cardsTop, cardW, cardsH);
+        courseCard(out, fx, {
+            index: i, name: mc?.name ?? c.label, stat, rect: r, selected: c.selected, enabled: c.enabled, action: c.action,
+            value: mobile.stats.find((s) => s.stat === stat)?.value ?? 0, course: mc, buttonName: `MobileCourse${i}`, art: opts.art, T,
         });
-        if (c.enabled) {
-            out.push({ k: 'image', path: '', bright: 1, ...r, action: c.selected ? 'train' : c.action });
-        }
-        reg(`course${i}`, rectOf(r.x - (c.selected ? 4 : 0), r.y - (c.selected ? 4 : 0), d + (c.selected ? 8 : 0), d + (c.selected ? 4 : 0) + PILL_H - 4));
-        cx0 += d + gap;
+        reg(`course${i}`, r);
     });
 
-    // 功能鈕：選單、商店、休息、決定（決定在右下）
+    // 功能鈕：暫離（左下）、選單、商店、休息、修習（右下）
     const shopOn = ex.shopEntry.visible;
     if (!sheet) {
-        glossButton(out, { k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', paint: BUTTON.white, label: T('menu', '選單'), size: 18, x: sx + PAD, y: actionY, w: TAP, h: TAP });
-        reg('menu', rectOf(sx + PAD, actionY, TAP, TAP));
-        let bx = sx + PAD + TAP + 6;
+        glossButton(out, { k: 'button', name: 'MobileBack', action: 'leave', style: 'row', paint: BUTTON.blue, label: T('wide_leave', '暫離'), size: 18, x: sx + PAD, y: actionY, w: TAP, h: TAP });
+        reg('back', rectOf(sx + PAD, actionY, TAP, TAP));
+        glossButton(out, { k: 'button', name: 'MobileMenu', action: 'menu', style: 'row', paint: BUTTON.white, label: T('menu', '選單'), size: 18, x: sx + PAD + TAP + 6, y: actionY, w: TAP, h: TAP });
+        reg('menu', rectOf(sx + PAD + TAP + 6, actionY, TAP, TAP));
+        let bx = sx + PAD + (TAP + 6) * 2;
         if (shopOn) {
             glossButton(out, { k: 'button', name: 'MobileShop', action: 'shop', style: 'row', paint: BUTTON.blue, label: T('shop', '商店'), size: 18, disabled: !ex.shopEntry.enabled, x: bx, y: actionY, w: TAP, h: TAP });
             reg('shop', rectOf(bx, actionY, TAP, TAP));
             bx += TAP + 6;
         }
-        const restW = Math.min(104, Math.max(TAP, (sx + sw - PAD - bx) * 0.42));
+        const restW = Math.min(104, Math.max(64, (sx + sw - PAD - bx) * 0.42));
         glossButton(out, { k: 'button', name: 'MobileRest', action: 'rest', style: 'row', paint: BUTTON.gold, label: view.rest.label, size: 20, disabled: !view.rest.enabled, x: bx, y: actionY, w: restW, h: TAP });
         reg('rest', rectOf(bx, actionY, restW, TAP));
         bx += restW + 6;
         const dr = rectOf(bx, actionY, sx + sw - PAD - bx, TAP);
         if (selCourse && selected) {
-            glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: T('confirm', '決定'), size: 24, mark: 'check', disabled: !view.train.enabled, ...dr });
+            glossButton(out, { k: 'button', name: 'MobileDecide', action: 'train', style: 'gold', paint: BUTTON.green, label: view.train.label, size: 22, disabled: !view.train.enabled || !!selCourse.blocked, ...dr });
             reg('decide', dr);
         } else {
             // 還沒選課：留一個淡色空位，選了課「決定」就出現在這裡
