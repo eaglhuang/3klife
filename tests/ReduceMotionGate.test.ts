@@ -205,7 +205,7 @@ export function createReduceMotionGateSuite(): TestSuite {
         assert.isTrue(glow.includes('const motion = unitGlowMotion(spec.rise, reduce);'), '光暈未套位移計畫');
         assert.isTrue(glow.includes('reduceMotionFlashAlpha(spec.peakAlpha, reduce)'), '光暈峰值未 ×0.4');
         const ult = read('assets/scripts/ui/core/UltCutinOverlay.ts');
-        assert.equals(2, ult.split('slideEnterProgress(p.introSeconds').length - 1, '半身像與速度線都要走滑入守門');
+        assert.equals(3, ult.split('slideEnterProgress(p.introSeconds').length - 1, '半身像、速度線、色帶都要走滑入守門');
         assert.isTrue(ult.includes('reduceMotionFlashAlpha') === false, '不應在 overlay 重複乘閃光（core 已處理）');
         assert.isTrue(ult.includes('reduceMotion: reduce,') && ult.includes('args.placeholderStyle, reduce);'), 'reduce 未傳入 buildParts');
     });
