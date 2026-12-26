@@ -1,0 +1,330 @@
+diff --git a/assets/scripts/battle/views/DuelSkipButton.ts b/assets/scripts/battle/views/DuelSkipButton.ts
+index 81a32a416..8b20b60f7 100644
+--- a/assets/scripts/battle/views/DuelSkipButton.ts
++++ b/assets/scripts/battle/views/DuelSkipButton.ts
+@@ -4,6 +4,7 @@
+  * 單挑演出最長 15 秒，之前沒有任何跳過路徑。按下後由呼叫端強制收掉交鋒動畫，
+  * 傷害一次寫入（不逐招停頓），單挑規則與結算結果完全不變。
+  */
++import { fullBleedSide } from '../../ui/core/FullBleedInsets';
+ import { Button, Color, Label, Node, UITransform, Widget } from 'cc';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { duelCardLayout, screenPerDesign } from './DuelChallengeFallback';
+@@ -36,7 +37,7 @@ export class DuelSkipButton {
+     this.node.addComponent(UITransform).setContentSize(BTN_W, height);
+     const widget = this.node.addComponent(Widget);
+     widget.isAlignRight = true; widget.isAlignBottom = true;
+-    widget.right = BTN_MARGIN; widget.bottom = BTN_MARGIN + 80;
++    widget.right = BTN_MARGIN + fullBleedSide(); widget.bottom = BTN_MARGIN + 80;
+     this.node.addComponent(Button);
+     this.node.on(Button.EventType.CLICK, () => {
+       if (this._clicked) return;
+diff --git a/assets/scripts/core/systems/HallLandscapeChrome.ts b/assets/scripts/core/systems/HallLandscapeChrome.ts
+index 160e81249..a3c854678 100644
+--- a/assets/scripts/core/systems/HallLandscapeChrome.ts
++++ b/assets/scripts/core/systems/HallLandscapeChrome.ts
+@@ -42,7 +42,8 @@ export const HALL_DOCK_BASE = { width: 196, height: 76 };
+ /** 放大倍率上限，避免極小視窗把按鈕撐爆 */
+ const MAX_BOOST = 3;
+ 
+-export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): HallLandscapeChrome {
++/** safeCss：背景鋪滿時的左右安全區（CSS px），邊距至少要再寬 8；沒有瀏海或開關沒開傳 0 */
++export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, safeCss = 0): HallLandscapeChrome {
+     const base: HallLandscapeChrome = { streetScale: 1, dockWidth: HALL_DOCK_BASE.width, dockHeight: HALL_DOCK_BASE.height, dockFontScale: 1, sideInset: 0 };
+     if (!(scale > 0) || !Number.isFinite(scale)) return base;
+     const streetScale = Math.min(MAX_BOOST, Math.max(1,
+@@ -55,7 +56,7 @@ export function resolveHallLandscapeChrome(cfg: Readonly<HallLandscapeChromeConf
+         dockWidth: Math.min(dockWidth, HALL_DOCK_BASE.width * MAX_BOOST),
+         dockHeight: Math.min(dockHeight, HALL_DOCK_BASE.height * MAX_BOOST),
+         dockFontScale: Math.min(MAX_BOOST, Math.max(1, dockHeight / HALL_DOCK_BASE.height)),
+-        sideInset: cfg.sideInset / scale,
++        sideInset: (safeCss > 0 ? Math.max(cfg.sideInset, safeCss + 8) : cfg.sideInset) / scale,
+     };
+ }
+ 
+diff --git a/assets/scripts/ui/components/lineage/LineagePagesView.ts b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+index 07edb4780..b4883e93c 100644
+--- a/assets/scripts/ui/components/lineage/LineagePagesView.ts
++++ b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+@@ -9,6 +9,7 @@
+  *
+  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
+  */
++import { fullBleedSide } from '../../core/FullBleedInsets';
+ import { Button, Graphics, Label, Node, UITransform } from 'cc';
+ import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
+ import { GeneralArtView } from '../GeneralArtView';
+@@ -297,7 +298,7 @@ function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: numbe
+         }
+     };
+     // 內容避開左側功能鈕欄
+-    const metrics = lineagePageMetrics(root.getComponent(UITransform)?.width ?? 0, root.getComponent(UITransform)?.height ?? 0);
++    const metrics = lineagePageMetrics(width, root.getComponent(UITransform)?.height ?? 0);
+     const titan = resolveMaterialScope(body) === 'titan';
+     const ink = titan ? LINEAGE_TITAN_TEXT : lifeColor('lifeInk');
+     const left = (metrics.reserve - 0.5) * width;
+@@ -492,14 +493,16 @@ function visitCurrentDojo(root: Node): void {
+ function render(root: Node): void {
+     const state = STATES.get(root);
+     if (!state) return;
+-    const width = root.getComponent(UITransform)?.width ?? 0;
++    const fullWidth = root.getComponent(UITransform)?.width ?? 0;
++    // 背景鋪滿時底板仍是整寬，其餘照讓出左右安全區後的寬排
++    const width = fullWidth - fullBleedSide() * 2;
+     const height = root.getComponent(UITransform)?.height ?? 0;
+     const { translate, treeVm, clanName } = state.content;
+ 
+     // 整頁底板（墊在最底層）
+-    const sheet = addLineageNode(root, 'LifeSheet', 0, 0, width, height);
++    const sheet = addLineageNode(root, 'LifeSheet', 0, 0, fullWidth, height);
+     sheet.setSiblingIndex(0);
+-    drawLineageFrame(sheet, width, height, lifeColor('lifeWhite'), lifeColor('lifeMist'));
++    drawLineageFrame(sheet, fullWidth, height, lifeColor('lifeWhite'), lifeColor('lifeMist'));
+     dressLineageTitan(sheet, 'panel');
+     const textInk = resolveMaterialScope(root) === 'titan' ? LINEAGE_TITAN_TEXT : TEXT_OFF;
+ 
+diff --git a/assets/scripts/ui/core/FullBleedInsets.ts b/assets/scripts/ui/core/FullBleedInsets.ts
+new file mode 100644
+index 000000000..1e9726714
+--- /dev/null
++++ b/assets/scripts/ui/core/FullBleedInsets.ts
+@@ -0,0 +1,27 @@
++/**
++ * FullBleedInsets — 橫拿背景鋪滿（網頁 html.full-bleed）時，手刻畫面要讓出的左右安全區。
++ * 開關沒開一律回 0：畫面與原本完全相同。版面函式頁（UxPage）本來就讀安全區，不用這個。
++ * Unity 對照：Screen.safeArea 的左右邊距，背景鋪滿、只有按鈕與字往內收。
++ */
++import { sys, view } from 'cc';
++import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
++
++export function isFullBleed(): boolean {
++    const root = typeof document === 'undefined' ? null : document.documentElement;
++    return !!root?.classList?.contains('full-bleed');
++}
++
++/** 左右各要讓出的寬（設計單位）；取兩邊較大者，置中的版面才不會偏 */
++export function fullBleedSide(): number {
++    if (!isFullBleed()) return 0;
++    const { left, right } = computeSafeInsets(view.getVisibleSize(), sys.getSafeAreaRect?.() ?? null);
++    return Math.max(left, right);
++}
++
++/** 同上，換成 CSS px（大廳的邊距是用 CSS px 訂的） */
++export function fullBleedSideCss(): number {
++    const side = fullBleedSide();
++    if (side <= 0) return 0;
++    const unitsPerPx = view.getVisibleSize().height / view.getFrameSize().height;
++    return unitsPerPx > 0 && Number.isFinite(unitsPerPx) ? side / unitsPerPx : 0;
++}
+diff --git a/assets/scripts/ui/core/FullBleedInsets.ts.meta b/assets/scripts/ui/core/FullBleedInsets.ts.meta
+new file mode 100644
+index 000000000..c002aeec1
+--- /dev/null
++++ b/assets/scripts/ui/core/FullBleedInsets.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "fdcb708a-4869-47c7-a6a0-8b14aec23dae",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index c15694b26..b25cb7542 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -12,6 +12,7 @@
+  * LobbyScene 只負責掛 host、載設定檔、把動作接到既有流程。
+  * Unity 對照：像掛在大廳 Canvas 上的 Presenter，持有主題綁定器與粒子層，按鈕事件往外拋。
+  */
++import { fullBleedSideCss } from './FullBleedInsets';
+ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { withTapSfx } from './UiTapSfx';
+@@ -276,7 +277,7 @@ export class LobbyHallScreenBinder {
+         const frame = view.getFrameSize();
+         const design = view.getDesignResolutionSize();
+         const scale = cssPerDesignUnit(frame.width, frame.height, design.width, design.height);
+-        const chrome = resolveHallLandscapeChrome(cfg, scale);
++        const chrome = resolveHallLandscapeChrome(cfg, scale, fullBleedSideCss());
+         setHallStreetChrome(chrome.streetScale, chrome.sideInset);
+         setHallHonorGap(cfg.honorWallGap);
+         // 矮螢幕：逛逛鈕抬高，讓「推進一季」上方有間距（0 = 沿用版面預設）
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index 615ef3c8b..e621d339c 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -434,7 +434,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         for (const icon of this._icons) icon.sprite.node.active = false;
+         this._embedScroll.active = this._page === 'gear';
+         if (this._tallyHost) this._tallyHost.active = false;
+-        this._art(this._sky, 'bg', { x: 0, y: 0, w: L.w, h: L.h });
++        this._art(this._sky, 'bg', { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
+         this._stage.node.active = this._shadeArt.node.active = this._frame.node.active = false;
+         this._images.forEach((sprite) => { sprite.node.active = false; });
+         const main = this._layer.getChildByName('Btn_main');
+diff --git a/assets/scripts/ui/mission/MissionDetailScreen.ts b/assets/scripts/ui/mission/MissionDetailScreen.ts
+index 9df3fc309..5ff39fb29 100644
+--- a/assets/scripts/ui/mission/MissionDetailScreen.ts
++++ b/assets/scripts/ui/mission/MissionDetailScreen.ts
+@@ -206,10 +206,10 @@ export class MissionDetailScreen extends MissionScreenBase<MissionDetailLayout>
+         this._ink = this._confirmInk;
+         this._ink.clear();
+         this._ink.fillColor = hex('#000000', 166);
+-        this._ink.rect(-L.w / 2, -L.h / 2, L.w, L.h);
++        this._ink.rect(-L.w / 2 - this._bleed, -L.h / 2, L.w + this._bleed * 2, L.h);
+         this._ink.fill();
+         // 下緣多畫一截藏在畫面外，只留上面兩個圓角
+-        this._panel({ x: -4, y: R.sheet.y, w: L.w + 8, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
++        this._panel({ x: -4 - this._bleed, y: R.sheet.y, w: L.w + 8 + this._bleed * 2, h: R.sheet.h + 60 }, 34, '#2f1e15', '#c8963c');
+         this._place(this._confirmAvatar.node, R.avatar);
+         this._confirmAvatar.resize(R.avatar.w);
+         this._confirmAvatar.render({ generalId: v.who?.id ?? null, tier: v.who?.tier ?? 0, gain: 0, gainText: '', raising: v.who?.raising });
+diff --git a/assets/scripts/ui/mission/MissionResultScreen.ts b/assets/scripts/ui/mission/MissionResultScreen.ts
+index 7c621b069..e005dbf36 100644
+--- a/assets/scripts/ui/mission/MissionResultScreen.ts
++++ b/assets/scripts/ui/mission/MissionResultScreen.ts
+@@ -189,8 +189,8 @@ export class MissionResultScreen extends MissionScreenBase<MissionResultLayout>
+         const lines = v.story ? Math.max(1, Math.min(4, Math.ceil(textUnits(v.story) / 21))) : 0;
+         const L = this._beginPage((w, h) => missionResultLayout(w, h, v.gains.length, lines, v.all !== ''));
+         const page = { x: 0, y: 0, w: L.w, h: L.h };
+-        this._place(this._scene.node, page);
+-        this._scene.render(v.scene, L.w, L.h, 0, 0, 190);
++        this._place(this._scene.node, { x: -this._bleed, y: 0, w: L.w + this._bleed * 2, h: L.h });
++        this._scene.render(v.scene, L.w + this._bleed * 2, L.h, 0, 0, 190);
+         this._place(this._tap, page);
+         this._header(L, v, null, () => this.close());
+ 
+diff --git a/assets/scripts/ui/mission/MissionScreenBase.ts b/assets/scripts/ui/mission/MissionScreenBase.ts
+index f086b459f..6aec7b575 100644
+--- a/assets/scripts/ui/mission/MissionScreenBase.ts
++++ b/assets/scripts/ui/mission/MissionScreenBase.ts
+@@ -6,6 +6,7 @@
+  *
+  * Unity 對照：共用的 UI 基底 MonoBehaviour，子畫面繼承後只寫自己的排版。
+  */
++import { fullBleedSide } from '../core/FullBleedInsets';
+ import { BlockInputEvents, Color, Graphics, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UIOpacity, UITransform } from 'cc';
+ import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
+ import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
+@@ -145,6 +146,8 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
+     protected _layer: Node;
+     protected _ink: Graphics;
+     protected _layout!: L;
++    /** 背景鋪滿時版面左右各讓出的寬（版面座標）；整頁底圖、壓暗層要多畫這一段。開關沒開是 0 */
++    protected _bleed = 0;
+     private readonly _texts = new Map<string, Label>();
+     private readonly _buttons = new Map<string, Button>();
+     private readonly _hots = new Map<string, { node: Node; press: () => void }>();
+@@ -210,7 +213,9 @@ export abstract class MissionScreenBase<L extends MissionPageSize> {
+     /** 依螢幕大小取排版、鋪底色、清掉底圖層 */
+     protected _beginPage(layoutOf: (w: number, h: number) => L): L {
+         const size = this._parent.getComponent(UITransform)!.contentSize;
+-        const page = this._layout = layoutOf(size.width, size.height);
++        const side = fullBleedSide();
++        const page = this._layout = layoutOf(size.width - side * 2, size.height);
++        this._bleed = side / page.scale;
+         this._alignToParent();
+         this.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+         this._shade.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+diff --git a/tests/FullBleedPages.test.ts b/tests/FullBleedPages.test.ts
+new file mode 100644
+index 000000000..b1c745961
+--- /dev/null
++++ b/tests/FullBleedPages.test.ts
+@@ -0,0 +1,93 @@
++// 橫拿背景鋪滿開關打開時，手刻畫面左右讓出安全區；關著完全不變（左右 47／59 各一組）
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++import themeJson from '../assets/resources/data/hall-map/hall-theme.json';
++import { resolveHallLandscapeChrome, type HallLandscapeChromeConfig } from '../assets/scripts/core/systems/HallLandscapeChrome';
++
++// 844×390 的手機：設計高 1080
++const UNITS = 1080 / 390;
++const VIS = { width: 844 * UNITS, height: 1080 };
++
++/** 暫時裝一支有瀏海的手機（開關可開可關），跑完還原 */
++function onPhone<T>(css: number, on: boolean, run: () => T): T {
++    const cc = require('cc');
++    const g = globalThis as unknown as { document?: unknown };
++    const prev = { doc: g.document, vis: cc.view.getVisibleSize, frame: cc.view.getFrameSize, safe: cc.sys.getSafeAreaRect };
++    const side = css * UNITS;
++    g.document = { documentElement: { classList: { contains: (c: string) => on && c === 'full-bleed' } } };
++    cc.view.getVisibleSize = () => VIS;
++    cc.view.getFrameSize = () => ({ width: 844, height: 390 });
++    cc.sys.getSafeAreaRect = () => ({ x: side, y: 0, width: VIS.width - side * 2, height: VIS.height });
++    try {
++        return run();
++    } finally {
++        g.document = prev.doc;
++        cc.view.getVisibleSize = prev.vis;
++        cc.view.getFrameSize = prev.frame;
++        cc.sys.getSafeAreaRect = prev.safe;
++    }
++}
++
++export function createFullBleedPagesSuite(): TestSuite {
++    const suite = new TestSuite('FullBleedPages');
++    const cfg = (themeJson as unknown as { landscape: { chrome: HallLandscapeChromeConfig } }).landscape.chrome;
++    const { fullBleedSide, fullBleedSideCss } = require('../assets/scripts/ui/core/FullBleedInsets') as { fullBleedSide(): number; fullBleedSideCss(): number };
++    const source = (p: string): string => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
++
++    for (const css of [47, 59]) {
++        suite.test(`左右 ${css}px：開關開才回安全區，關著是 0`, () => {
++            assert.equals(0, onPhone(css, false, fullBleedSide));
++            assert.equals(0, onPhone(css, false, fullBleedSideCss));
++            assert.equals(Math.round(css * UNITS), Math.round(onPhone(css, true, fullBleedSide)));
++            assert.equals(css, Math.round(onPhone(css, true, fullBleedSideCss)));
++        });
++
++        suite.test(`左右 ${css}px：大廳與大街入口邊距＝max(44, 安全區＋8)`, () => {
++            const scale = 390 / 1080;
++            assert.equals(Math.round((css + 8) / scale), Math.round(resolveHallLandscapeChrome(cfg, scale, css).sideInset));
++            assert.equals(Math.round(44 / scale), Math.round(resolveHallLandscapeChrome(cfg, scale, 0).sideInset));
++        });
++
++        suite.test(`左右 ${css}px：單挑跳過鈕右緣讓出安全區`, () => {
++            const right = (on: boolean): number => onPhone(css, on, () => {
++                const cc = require('cc');
++                const { DuelSkipButton } = require('../assets/scripts/battle/views/DuelSkipButton');
++                // 補上替身缺的欄位，跑完原本沒有的要刪掉（留下 undefined 會讓別的測試不再補替身）
++                const hadType = 'EventType' in cc.Button;
++                const hadOrder = 'setSiblingIndex' in cc.Node.prototype;
++                const type = cc.Button.EventType;
++                cc.Button.EventType = type ?? { CLICK: 'click' }; // 替身沒有事件名
++                try {
++                    const order = cc.Node.prototype.setSiblingIndex;
++                    cc.Node.prototype.setSiblingIndex = order ?? (() => undefined);
++                    try {
++                        const button = new DuelSkipButton(new cc.Node('host'), () => undefined);
++                        return button.node.getComponent(cc.Widget).right as number;
++                    } finally {
++                        if (hadOrder) cc.Node.prototype.setSiblingIndex = order;
++                        else delete cc.Node.prototype.setSiblingIndex;
++                    }
++                } finally {
++                    if (hadType) cc.Button.EventType = type;
++                    else delete cc.Button.EventType;
++                }
++            });
++            assert.equals(24, right(false));
++            assert.equals(Math.round(24 + css * UNITS), Math.round(right(true)));
++        });
++    }
++
++    suite.test('沒有瀏海（安全區 0）時開關打開也不動', () => {
++        assert.equals(0, onPhone(0, true, fullBleedSide));
++        assert.equals(Math.round(44 / 0.5), Math.round(resolveHallLandscapeChrome(cfg, 0.5, 0).sideInset));
++    });
++
++    suite.test('任務系列、道場名單、大廳用同一個開關過的安全區', () => {
++        assert.contains(source('ui/mission/MissionScreenBase.ts'), 'layoutOf(size.width - side * 2, size.height)');
++        assert.contains(source('ui/components/lineage/LineagePagesView.ts'), 'const width = fullWidth - fullBleedSide() * 2;');
++        assert.contains(source('ui/core/LobbyHallScreenBinder.ts'), 'resolveHallLandscapeChrome(cfg, scale, fullBleedSideCss())');
++    });
++
++    return suite;
++}
