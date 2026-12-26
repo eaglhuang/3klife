@@ -1,0 +1,75 @@
+From cd7210c68dc464560d04bb958bda87a21b76094f Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:02:15 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E5=96=AE=E6=8C=91=EF=BC=8F?=
+ =?UTF-8?q?=E5=A5=A7=E7=BE=A9=E5=8D=A1=E6=AD=BB=E4=BF=9D=E8=AD=B7=E7=85=A7?=
+ =?UTF-8?q?=E7=9C=9F=E5=AF=A6=E7=A7=92=E6=95=B8=E7=AE=97=EF=BC=8Cx2=20?=
+ =?UTF-8?q?=E4=B8=8D=E5=86=8D=E7=B8=AE=E7=9F=AD=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/battle/views/TurnFlowManager.ts |  5 +++--
+ tests/TurnAdvanceNeverStuck.test.ts            | 14 ++++++++++++++
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index 02790580d..1eeb798d7 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -31,7 +31,7 @@ import { BattleUIBridge } from './BattleUIBridge';
+ import { DuelChallengeFallback } from './DuelChallengeFallback';
+ import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
+ import { BATTLE_TURN_FLOW_TIMING, enemyDrainMaxPollAttempts } from './BattlePresentationTiming';
+-import { battleTimeScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
++import { battleTimeScale, effectiveBattleScale, ENEMY_TURN_PLAYBACK_SCALE, isEnemyTurnPlaybackActive, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { duelLogType } from '../../core/systems/DailyNewsEngine';
+ import type { BattleResult } from '../BattleTypes';
+@@ -158,7 +158,8 @@ export class TurnFlowManager {
+       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
+         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
+         if (c.isDuelPanelActive || c.isUltCutinActive) {
+-          if (!this._duelDecisionPending) presentationWaitedSec += 1;
++          // 輪詢一次是 1 遊戲秒，x2 時只有半個真實秒：上限要照真實秒數算（暫停等慢於 1 倍時仍算 1）
++          if (!this._duelDecisionPending) presentationWaitedSec += 1 / Math.max(1, effectiveBattleScale());
+           // 演出旗標自己卡死（演出的 Promise 永不回來）時不能無限等：超過上限就強制放掉旗標並解鎖（PROG-2-9404）
+           if (presentationWaitedSec >= BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec) {
+             UCUFLogger.warn(LogCategory.BATTLE, `[TurnFlowManager] 單挑／奧義演出超過 ${BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec}s 仍未結束，強制放掉演出旗標並解鎖`);
+diff --git a/tests/TurnAdvanceNeverStuck.test.ts b/tests/TurnAdvanceNeverStuck.test.ts
+index 91f5682b2..9bcfb5669 100644
+--- a/tests/TurnAdvanceNeverStuck.test.ts
++++ b/tests/TurnAdvanceNeverStuck.test.ts
+@@ -5,6 +5,7 @@
+  * 涵蓋：共用逾時工具、戰鬥動畫佇列單一任務卡死、單挑演出卡死、奧義 cut-in 旗標卡死、階段執行丟錯、
+  * 回合收尾丟錯。時間以 FakeClock（scheduleOnce）與縮短後的真實時間上限驅動。
+  */
++import { setBattleTimeScale } from '../assets/scripts/core/systems/BattleTimeScale';
+ import { TestSuite, assert } from './TestRunner';
+ import { awaitWithTimeout } from '../assets/scripts/core/utils/AwaitGuard';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+@@ -134,6 +135,19 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
+         assert.isFalse(ctx.isDuelPanelActive);
+     });
+ 
++    suite.test('x2 加速時演出上限照真實秒數算：45 遊戲秒不解鎖，90 遊戲秒以上才解鎖', () => {
++        const { ctx, clock, flow } = setupFlow();
++        setBattleTimeScale(2);
++        try {
++            flow.onEndTurn();
++            ctx.isUltCutinActive = true;
++            clock.advance(BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec + 25);
++            assert.isTrue(ctx.isAdvancingTurn, '真實時間還沒到上限');
++            clock.advance(BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec + 25);
++            assert.isFalse(ctx.isAdvancingTurn);
++        } finally { setBattleTimeScale(1); }
++    });
++
+     suite.test('回合階段執行丟錯：略過該階段，狀態機不卡在結算中', () => {
+         const orchestrator = new BattleRuntimeOrchestrator({ resolveTurnPlan: (plan: readonly any[]) => plan } as any);
+         const ran: string[] = [];
+-- 
+2.43.0
+
