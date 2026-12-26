@@ -34,5 +34,5 @@ export function slowSaveRig(roster: GeneralConfig[] = []) {
         storage.delayMs = SLOW_WRITE_MS;
         return session.save().then(() => { storage.delayMs = 0; });
     };
-    return { session, api: bundle.api, startSlowSave };
+    return { session, bundle, api: bundle.api, startSlowSave };
 }

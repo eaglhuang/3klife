@@ -1,6 +1,6 @@
 /** LifeChatModel.test.ts — 讀信畫面：句子對應、分串、未讀、排版不出界 */
 import {
-    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LETTER_GIFT_GOLD, LifeChatReadMemory, LifeLetterReplies,
+    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LETTER_GIFT_PERSONAL, LETTER_GIFT_SILVER, LifeChatReadMemory, LifeLetterReplies,
     planLetterGift, type LifeChatLines, type LifeChatSource,
 } from '../assets/scripts/ui/life/LifeChatModel';
 import { ECONOMY_SAVE_DEFAULT, type EconomySaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
@@ -95,17 +95,20 @@ export function createLifeLetterGiftSuite(): TestSuite {
         personalGold: { 'guan-yu': 5 },
     });
 
-    suite.test('送點錢：府庫扣固定金額、私房錢加同額；府庫不足一毛不扣', () => {
-        const ok = planLetterGift(econ(100), 'guan-yu', LETTER_GIFT_GOLD);
+    suite.test('送點錢：花家族銀兩、私房錢照舊 +20、府庫不動；銀兩不足一毛不扣', () => {
+        assert.equals(20, LETTER_GIFT_SILVER);
+        assert.equals(20, LETTER_GIFT_PERSONAL);
+        const plan = (e: EconomySaveSlice | null, id: string, silver: number) => planLetterGift(e, id, LETTER_GIFT_SILVER, LETTER_GIFT_PERSONAL, silver);
+        const ok = plan(econ(100), 'guan-yu', 20);
         assert.isTrue(ok.ok === true);
         if (ok.ok) {
-            assert.isTrue(ok.economy.treasury.gold === 100 - LETTER_GIFT_GOLD);
-            assert.isTrue(ok.economy.personalGold['guan-yu'] === 5 + LETTER_GIFT_GOLD);
+            assert.equals(100, ok.economy.treasury.gold);
+            assert.equals(5 + LETTER_GIFT_PERSONAL, ok.economy.personalGold['guan-yu']);
         }
-        const low = planLetterGift(econ(LETTER_GIFT_GOLD - 1), 'guan-yu', LETTER_GIFT_GOLD);
-        assert.isTrue(low.ok === false && low.reason === 'insufficient-treasury');
-        assert.isTrue(planLetterGift(null, 'guan-yu', LETTER_GIFT_GOLD).ok === false);
-        assert.isTrue(planLetterGift(econ(100), '', LETTER_GIFT_GOLD).ok === false);
+        const low = plan(econ(100), 'guan-yu', 19);
+        assert.isTrue(low.ok === false && low.reason === 'insufficient-silver');
+        assert.isTrue(plan(null, 'guan-yu', 100).ok === false);
+        assert.isTrue(plan(econ(100), '', 100).ok === false);
     });
 
     suite.test('同一封只能回一次：回覆狀態記下後就不再出鈕', () => {

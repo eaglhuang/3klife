@@ -7,7 +7,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { createListing } from '../assets/scripts/core/economy/MarketListingModel';
-import { planPlayerListing, planTreasuryPurchase, PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { planPlayerListing, planSilverPurchase, PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
 import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 
 function listingOf(id: string, sellerId = 'general-a', count = 3, unitPriceGold = 20): MarketListing {
@@ -21,7 +21,7 @@ function economyWith(gold: number, sellerGold = 0): EconomySaveSlice {
 }
 
 export function createPlayerMarketListingSuite(): TestSuite {
-    const suite = new TestSuite('PlayerMarketListing (玩家上架／府庫黃金買進 PROG-2-12510)');
+    const suite = new TestSuite('PlayerMarketListing (玩家上架／家族銀兩買進 PROG-2-12510)');
 
     suite.test('上架：庫存不足、數量或單價不合法皆拒絕', () => {
         const base = { listingId: 'player:3:1', itemId: 'tea', season: 3 };
@@ -44,36 +44,29 @@ export function createPlayerMarketListingSuite(): TestSuite {
         assert.equals(3, res.listing.createdSeason);
     });
 
-    suite.test('府庫買進：府庫扣全額、賣家加全額，掛單標記成交（守恆）', () => {
+    suite.test('銀兩買進：付兩倍標價、府庫不動、賣家私房加原單位全額，掛單標記成交', () => {
         const listings = [listingOf('L1', 'general-a', 3, 20)];
-        const res = planTreasuryPurchase({ listings, economy: economyWith(100, 5), listingId: 'L1', settledSeason: 4 });
+        const res = planSilverPurchase({ listings, economy: economyWith(100, 5), silverBalance: 120, listingId: 'L1', settledSeason: 4 });
         assert.equals(true, res.ok);
         if (!res.ok) return;
-        assert.equals(60, res.price);
-        assert.equals(40, res.economy.treasury.gold);
+        assert.equals(120, res.price);
+        assert.equals(100, res.economy.treasury.gold);
         assert.equals(65, res.economy.personalGold['general-a']);
         assert.equals(4, res.listings[0].settledAt as number);
         assert.equals(PLAYER_SELLER_ID, res.listings[0].buyerId as string);
-        // 守恆：府庫減少量 = 賣家增加量
-        assert.equals(100 - 40, 65 - 5);
         // 輸入不被修改
         assert.equals(null, listings[0].settledAt);
     });
 
-    suite.test('府庫買進拒絕：找不到、已成交、府庫未建、黃金不足、買自己的掛單', () => {
+    suite.test('銀兩買進拒絕：找不到、已成交、未開帳、銀兩不足、買自己的掛單', () => {
         const listings = [listingOf('L1')];
-        const missing = planTreasuryPurchase({ listings, economy: economyWith(100), listingId: 'NOPE', settledSeason: 4 });
-        assert.equals('not-found', (missing as { reason: string }).reason);
-        const settled = [{ ...listingOf('L2'), settledAt: 2, buyerId: 'x' }];
-        const done = planTreasuryPurchase({ listings: settled, economy: economyWith(100), listingId: 'L2', settledSeason: 4 });
-        assert.equals('already-settled', (done as { reason: string }).reason);
-        const noTreasury = planTreasuryPurchase({ listings, economy: null, listingId: 'L1', settledSeason: 4 });
-        assert.equals('no-treasury', (noTreasury as { reason: string }).reason);
-        const poor = planTreasuryPurchase({ listings, economy: economyWith(10), listingId: 'L1', settledSeason: 4 });
-        assert.equals('insufficient-gold', (poor as { reason: string }).reason);
-        const own = [listingOf('L3', PLAYER_SELLER_ID)];
-        const self = planTreasuryPurchase({ listings: own, economy: economyWith(100), listingId: 'L3', settledSeason: 4 });
-        assert.equals('self-listing', (self as { reason: string }).reason);
+        const buy = (list: MarketListing[], economy: EconomySaveSlice | null, listingId: string, silverBalance = 1000) =>
+            planSilverPurchase({ listings: list, economy, silverBalance, listingId, settledSeason: 4 }) as { reason: string };
+        assert.equals('not-found', buy(listings, economyWith(100), 'NOPE').reason);
+        assert.equals('already-settled', buy([{ ...listingOf('L2'), settledAt: 2, buyerId: 'x' }], economyWith(100), 'L2').reason);
+        assert.equals('no-treasury', buy(listings, null, 'L1').reason);
+        assert.equals('insufficient-silver', buy(listings, economyWith(100), 'L1', 119).reason);
+        assert.equals('self-listing', buy([listingOf('L3', PLAYER_SELLER_ID)], economyWith(100), 'L3').reason);
     });
 
     return suite;

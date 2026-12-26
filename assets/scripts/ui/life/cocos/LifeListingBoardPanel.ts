@@ -9,6 +9,7 @@
  *  - 單頁 LISTING_VISIBLE_ROWS 列，其餘用標題列右側的翻頁鈕看。
  *  - 文字全走 i18n 鍵（t 由 open() 注入）。
  */
+import { CONSIGN_SOLD_ZH, SILVER_BOARD_ZH } from './LifeSilverZh';
 import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -16,7 +17,7 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { DEFAULT_LIFE_GOODS } from '../../../core/economy/LifeProductStock';
 import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
-import { listingRootId, playerSaleSplit, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
+import { listingRootId, playerSaleSilver, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
 import { GachaSpendConfirmGate } from '../../../core/gacha/GachaSpendConfirmGate';
 import { touchAreaRect } from '../LifeLayoutMetrics';
 import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
@@ -42,7 +43,7 @@ const BUY_REASON_ZH: Record<string, string> = {
     'already-settled': '這筆已經成交',
     'self-listing': '不能買自己的掛單',
     'no-treasury': '府庫還沒蓋，先到內政蓋一間',
-    'insufficient-gold': '府庫黃金不足',
+    'insufficient-silver': '銀兩不足',
     'grant-failed': '買進失敗，請再試一次',
     'no-api': '目前無法交易',
 };
@@ -147,41 +148,42 @@ export class LifeListingBoardPanel extends Component {
     }
 
     /** i18n 鍵未補時用白話 fallback。 */
+    /** 銀兩列與摘要的新鍵併進總檔前，用中文後備（鍵見 i18n-requests/1228-a-life-silver.json） */
+    private readonly boardText: ListingBoardTranslate = (key, ...args) => {
+        const v = this.t(key, ...args);
+        const zh = SILVER_BOARD_ZH[key];
+        return v === key && zh ? zh.replace(/\{(\d+)\}/g, (_m, n: string) => args[Number(n)] ?? '') : v;
+    };
+
     private text(key: string, fallback: string, arg?: string): string {
         const v = arg === undefined ? this.t(key) : this.t(key, arg);
         return v === key ? fallback : v;
     }
 
-    private treasuryRowText(row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number }): string {
-        const key = 'life.listing_board.row_treasury';
-        const v = this.t(key, row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
-        return v === key ? `${row.sellerLabel}　${row.itemLabel}　${row.count} 份　每份府庫黃金 ${row.unitPriceGold}` : v;
-    }
-
-    private consignText(treasury: number, seller: number): string {
-        const key = 'life.market.consign_sold';
-        const v = this.t(key, String(treasury), String(seller));
-        return v === key ? `寄售成交：入府庫 ${treasury}、你得 ${seller}` : v;
+    private consignText(silver: number): string {
+        const key = 'life.market.consign_sold_silver';
+        const v = this.t(key, String(silver));
+        return v === key ? CONSIGN_SOLD_ZH.replace('{0}', String(silver)) : v;
     }
 
     private async refresh(): Promise<void> {
         const res = await services().api.cmd<ListingBoardQueryResult>('market.list.query', {});
         const data: ListingBoardQueryResult = isApiFail(res) ? { listings: [], settled: [], season: 0 } : res.result;
         const params = parseMarketListingBoardParams(boardJson);
-        const t = this.t;
+        const t = this.boardText;
         // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
         const labels = buildListingBoardLabels(services().session.roster, t, productNameOfItem);
         const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS, PLAYER_SELLER_ID, this.page);
         this.page = screen.page;
         this.pager.show(screen.page, screen.pageCount);
 
-        // 本季寄售成交的實際分帳（入府庫／你得）
-        const sale = playerSaleSplit(
+        // 本季寄售成交實得的家族銀兩
+        const sale = playerSaleSilver(
             (data.settled ?? []).filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === data.season)
                 .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
-            walletJson.saleTreasuryShare, walletJson.marketTaxRate,
+            walletJson.marketTaxRate,
         );
-        const saleText = sale.count === 0 ? '' : this.consignText(sale.treasury, sale.seller);
+        const saleText = sale.count === 0 ? '' : this.consignText(sale.silver);
         this.summaryLb.string = [screen.summaryText, saleText].filter((s) => s.length > 0).join('　');
         this.emptyLb.string = screen.emptyText;
         this.moreLb.string = [screen.moreText, this.statusMsg].filter((s) => s.length > 0).join('　');
@@ -200,8 +202,7 @@ export class LifeListingBoardPanel extends Component {
             this.rowNodes[i].active = row !== undefined;
             if (row) {
                 const own = playerIds.has(row.listingId);
-                // 別人的掛單是用府庫黃金買，字面要寫清楚
-                this.rowLbs[i].string = own ? formatListingRowText(row, t) : this.treasuryRowText(row);
+                this.rowLbs[i].string = formatListingRowText(row, t);
                 this.rowListingIds[i] = row.listingId;
                 this.rowOwn[i] = own;
                 this.buyLbs[i].string = own ? this.text('life.listing_board.delist', '下架') : this.buyText();
@@ -210,13 +211,13 @@ export class LifeListingBoardPanel extends Component {
         }
     }
 
-    /** 買進一筆掛單：府庫黃金付款（核心扣款，失敗不改狀態）。 */
+    /** 買進一筆掛單：家族銀兩付款（核心扣款，失敗不改狀態）。 */
     private async buy(index: number): Promise<void> {
         const listingId = this.rowListingIds[index];
         if (!listingId) return;
         const res = await services().session.buyMarketListing(listingId);
         if (res.ok === false && res.reason === 'busy') return;
-        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_treasury', `已買進，付出府庫黃金 ${res.price}`, String(res.price));
+        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_silver', `已買進，付出 ${res.price} 銀兩`, String(res.price));
         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
         await this.refresh();
     }

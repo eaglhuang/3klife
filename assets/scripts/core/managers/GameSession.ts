@@ -465,7 +465,7 @@ import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guard
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
 import { planMerchantListings, type NpcMerchantConfig, type NpcMerchantGood } from '../economy/NpcMerchantListing';
 import npcMerchantData from '../../../resources/data/npc-merchant-listings.json';
-import { planPlayerListing, planPlayerDelist, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse, playerSaleSplit } from '../economy/PlayerMarketListing';
+import { planPlayerListing, planPlayerDelist, planSilverPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse, playerSaleSilver } from '../economy/PlayerMarketListing';
 import type { MarketHost } from '../api/localserver/MarketCommands';
 import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
 import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
@@ -9816,6 +9816,7 @@ export class GameSession implements AcademyRecordPort {
         if (!api) return { bought: 0, gold: 0 };
         const params = parseNpcMarketBuyParams(npcMarketBuyData);
         this.splitBoardPlayerLots();
+        const openBefore = new Set(this._marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === null).map((l) => l.id));
         const host = this.marketHost;
         const season = this._clock.state.totalSeasonsElapsed;
         // 收藏家先買（每季最多 1 件高價成品，算在本季件數上限內）
@@ -9859,16 +9860,21 @@ export class GameSession implements AcademyRecordPort {
         // 季末成交提示：收藏家上門、玩家寄售實得（季序剛換，本季成交的玩家單就是這次賣掉的）
         const notices: string[] = [];
         if (collected.bought > 0) notices.push(services().i18n.tr('life.market.collector_visit', '有人上門求作品'));
-        const sale = playerSaleSplit(
-            this._marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === season)
-                .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
-            SALE_WALLET_PARAMS.saleTreasuryShare, SALE_WALLET_PARAMS.marketTaxRate ?? 0,
-        );
-        if (sale.count > 0) {
-            notices.push(services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller)));
+        const soldOwn = this._marketListings.filter((l) => openBefore.has(l.id) && l.settledAt !== null)
+            .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId }));
+        const sale = playerSaleSilver(soldOwn, SALE_WALLET_PARAMS.marketTaxRate ?? 0);
+        if (sale.silver > 0) {
+            const paid = await api.cmd('wallet.earn', { currency: 'silver', amount: sale.silver, reason: 'life-consign-sale' });
+            if (paid.ok === true) notices.push(services().i18n.tr('life.market.consign_sold_silver', '寄售成交：得銀兩 {0}', String(sale.silver)));
+            else console.warn('[GameSession] 寄售銀兩入帳失敗 ' + String(sale.silver));
         }
         if (notices.length > 0) services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 4 });
-        return { bought: settled.bought + collected.bought, gold: settled.gold + collected.gold };
+        // 回傳值只算進府庫帳的成交（季報那行寫的是黃金）；玩家寄售改收銀兩，上面另行提示
+        const ownGold = soldOwn.reduce((sum, l) => sum + l.price, 0);
+        return {
+            bought: Math.max(0, settled.bought + collected.bought - soldOwn.length),
+            gold: Math.max(0, settled.gold + collected.gold - ownGold),
+        };
     }
 
     /**
@@ -10103,21 +10109,36 @@ export class GameSession implements AcademyRecordPort {
         const api = this._itemApi;
         if (!api) return { ok: false, reason: 'no-api' };
         const season = this._clock.state.totalSeasonsElapsed;
-        const plan = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
+        const plan = planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: this.silverLedger.silverBalance(), listingId, settledSeason: season });
         if (plan.ok === false) return { ok: false, reason: plan.reason };
         const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
         if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
         // 等入庫的期間府庫與掛單可能變了：用現在的狀態重算，不能成交就把貨退掉
-        const latest = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
+        const latest = planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: this.silverLedger.silverBalance(), listingId, settledSeason: season });
         if (latest.ok === false) {
             const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
             if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
             return { ok: false, reason: latest.reason };
         }
-        this._economy = latest.economy;
-        this._marketListings = latest.listings;
+        // 扣銀兩走共通 API（wallet.spend）：銀兩不足回錯誤且不扣
+        const paid = await api.cmd('wallet.spend', { currency: 'silver', amount: latest.price, reason: 'life-consign-buy' });
+        // 等扣款的期間掛單可能被別人買走：再算一次（錢已扣，不再查餘額）
+        const settle = paid.ok === true
+            ? planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: latest.price, listingId, settledSeason: season })
+            : null;
+        if (!settle || settle.ok === false) {
+            if (paid.ok === true) {
+                const back = await api.cmd('wallet.earn', { currency: 'silver', amount: latest.price, reason: 'life-consign-refund' });
+                if (back.ok !== true) console.warn('[GameSession] 買進取消但退款失敗 ' + String(latest.price));
+            }
+            const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
+            if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
+            return { ok: false, reason: settle && settle.ok === false ? settle.reason : 'insufficient-silver' };
+        }
+        this._economy = settle.economy;
+        this._marketListings = settle.listings;
         await this._autoSaveAfterTallyChange();
-        return { ok: true, price: latest.price };
+        return { ok: true, price: settle.price };
     }
 
     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
