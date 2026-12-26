@@ -1,91 +1,140 @@
-# 第一年改造工單（底版 origin/cloud/stack-1227-b @ dcfba1b621；只讀程式，未實機、未跑測試）
+# 第一年改造工單（底版 origin/cloud/stack-1228-a @ 120504ebb1；只讀程式，未實機、未跑測試）
 
 縮寫：S=assets/scripts；GS=S/core/managers/GameSession.ts；L=S/ui/scenes/LobbyScene.ts；OP=S/ui/core/LobbyOpeningPanels.ts；D=assets/resources/data。
-「讀碼推論」＝看程式推得、沒有跑過。工時＝代理實作加相關單元測試的分鐘數，屬粗估。
-劇本：origin/planning/antigravity 的 第一年劇本_v1.md（commit 15185fac14 標為 v1.1，但檔頭仍寫 v1.0，以檔內內容為準）。
+「讀碼推論」＝看程式推得、沒有跑過。工時＝代理實作加相關單元測試的分鐘數，粗估。
 
-## 一、開關與「新存檔」判定
+## 一、定案與已完成
 
-- 新設定檔 `D/first-year-flow.json`：`firstYearRework`（總開關，預設 false）、`minSortieAge15`（預設 false）、`academyTakesOneYear`（預設 false）。驗收用網址參數 `?firstYear=1` 強制開總開關。倉庫沒有現成的旗標機制可用（未找到）。
-- 切換日：三個開關一起拿掉（程式只留新路），同一筆刪掉下表「切換日刪除」欄。
-- 新存檔＝讀不到存檔（L:1181 `_isNewPlayer`），或有存檔但名冊是空的（開場中途；宿命確定前名冊是否確實為空：未查）。
-- 中途讀檔要認得「這是新流程的檔」，**不加存檔欄位**的做法（讀碼推論）：名冊裡帶 youth 標記的少年 ≥2 位（舊開局最多 1 位），或 `clearedStageIds` 含黃巾關。少年結業後標記可能消失，所以打贏後靠黃巾關紀錄。
-- 弱點：這是推得的判定，少年離隊或資料改版會失準。想穩就加一個選填欄位 `storyFlow`（**明講：這是新增欄位，要先給 Duet 看**）。建議加。
-- 本工單確定要加的欄位只有一個：`pendingAcademyYearSeasons`（0～4，選填，舊檔缺值＝0），見工項 11。
+定案：玩家本人不上戰場，由六位少年裡交情最深的武力型帶隊（預設趙雲）另帶 1～2 位；少主是出征武將託付的孩子，守城夜由玩家收養，父親＝那位武將、血統天賦照生父、舊存檔少主不動；打贏後來投的名單排除八位少年角色成年版；第一次十連由阿米在打贏黃巾當天傍晚登場；春夏不出現阿米；舊存檔一律不變；不拆現在能玩的流程，開關並存，整條走得通才切換。
+線索季事件框架（260 分）已准，**不屬本工單**。首戰新底圖與不畫格子（R28）由本機做，雲端只收。
 
-## 二、工項表（依施工順序）
+1228-a 已完成（不再列工時；沒有重跑它的測試）：
+- 出戰要滿 15 歲且學府結業（`needs-academy` 旗標，S/core/systems/BattleRoster.ts:145-167），舊檔能出戰的不收回；大廳任務不看結業。
+- 滿 15 歲才能培育（S/core/services/NurtureService.ts:304 一帶）。
+- 少主進入學名單、滿 15 歲跳及冠彈窗；下一代整條路列為出包必跑（tests/run-release-gate.ts）。
+- 第一次入學少點幾下（阿米歡迎改放台詞列，B-intel 的 opening-fewer-taps 已併入）。
+- 六少年一週劇情資料（D/life-weeks/index.json）已在遊戲底。
+還沒接：劇情場特許 `storyExemptIds` 只有接口、沒人傳（BattleRoster.ts:125）。**現在新送的少年帶這個旗標，黃巾戰上不了場**（工項 6）。
+
+## 二、開關與「新存檔」判定
+
+- 新設定檔 D/first-year-flow.json：`firstYearRework`（預設 false）、`academyTakesOneYear`（預設 false）。驗收用網址參數 `?firstYear=1`。倉庫沒找到現成旗標機制。
+- 切換日兩個開關一起拿掉，同一筆刪掉下表「切換日同筆刪除」欄。
+- 新存檔＝讀不到存檔（L:1186 `_isNewPlayer`），或有存檔但名冊是空的（開場中途；宿命確定前名冊是否為空：未查）。
+- 中途讀檔不加欄位的判法（讀碼推論）：名冊帶 youth 標記者 ≥2，或 `clearedStageIds` 含黃巾關。偏脆弱，**建議加選填欄位 `storyFlow`（新增欄位，先給 Duet 看）**。
+- 確定要加的欄位：`pendingAcademyYearSeasons`（0～4，舊檔缺值＝0）。「阿米名帖先放著」可由「已贏黃巾且名冊沒有宿命名將」推得，不加欄位。
+
+## 三、工項表（依施工順序）
 
 | # | 工項 | 做什麼（位置） | 分 | 依賴 | 開關／可否先進 | 切換日同筆刪除 | 需要誰決定或提供 |
 |--|--|--|--|--|--|--|--|
-|1|開關與判定函式|新增 first-year-flow.json 與 `isReworkSave()`、`isCivilianYear()`（新流程且第 1 年）；之後各項只呼叫這兩個|30|無|可；全部預設關|切換後移除開關讀取|要不要加 storyFlow（使用者、Duet）|
-|2|新開局路徑（沒有十將）|GS:5276 `startNewGameWithStarters` 旁新增開局：六少年用 youth 版入冊、不送轉蛋名將與紅顏；GS:5286 只送 1 位要改 6 位；GS:5300 少主父親原為核心主將，要改；S/core/services/StarterRosterService.ts、StarterYouthService.ts:179、StarterSeedlingService.ts:170 附近|150|1、決定 A/B|可；`firstYearRework`|舊開局分支、`includeStarterYouth/Seedling` 選項、三選一（starter-youth-config candidates、youth-pick-main*.json）|A 玩家本人怎麼上場；B 少主父親與名字|
-|3|開場幕序改接|新流程略過六將登場與轉蛋：S/core/systems/NewPlayerOpening.ts:36-41、L:5631-5667、OP:214 `mountDestiny`；信件與長卷沿用或換稿（劇本春-1 無信、無頭盔）|60|2|可；`firstYearRework`|InitialGeneralShowcase、開場信（若劇本定案不用）|劇本、翻譯鍵 ui.opening.intro.*|
-|4|第一年畫面閘|`isCivilianYear` 時藏：首年目標牌（S/ui/core/Year1GoalsController.ts、scenes/lobby/LobbySeasonPanels.ts）、今天三件事（S/core/systems/TodayThreeTasks.ts）、開場商品（OpeningOffer.ts）、舊三段引導（OnboardingTutorial.ts「宿命之將」）、任務牆、轉蛋入口、日報與媒人（L:1321、GS:9508 一帶）|150|1|可|舊引導文字（改寫後）|第一年大廳看得到哪些鈕（使用者）；生活版目標牌（企劃）|
-|5|黃巾關卡資料|D/encounters.json 加 `yellow-turban-outskirts`（抄 theme-night-ruxu 地形，改白天晴天、battleTactic normal、battleKind field、playerGeneralId 改玩家）；**不放進** stage-season-schedule.json 的 stageOrder；敵將暫用 zhang-liang-enemy（武84 統78 HP1520）下修或另做小頭目|60|決定 A|可；**必須加過濾**：見風險 1|無|敵將名、數值、立繪；翻譯鍵|
-|6|黃巾戰觸發與出戰名單|新流程第 1 年秋：只出這一關（L:12595 `_currentEncounter` 要先判新流程）；戰前分工二選一（劇本秋-2）；出戰＝玩家＋少年 2～3（L:12629 `resolveLeadGeneralId` 沒主將會退回 zhang-fei，要堵住）；敗北可重打|120|2、5|可；`firstYearRework`|教學戰綁虎牢關的舊路（S/shared/BattleEntryParams.ts:148 預設 zhang-fei，改預設值）|劇本秋-2/3 台詞槽；秋-2 選項的地形、士氣數值|
-|7|代打守得住驗收|固定種子跑 2 人、3 人各多場自動戰鬥（BattleController.ts:1023 委任代打；tools_node/battle-qa/play-full-battle.js），含最弱組合（蔡琰、黃月英這類）；不過就降敵或加民兵|90|6|不需開關（量測）|無|勝率門檻（建議代打 100 場全勝）|
-|8|打贏後送十連與紅顏|打贏回大廳觸發「名聲傳開」；新增「加入現有名冊」方法，**不可走** startNewGame（GS:5086 會清整局）；沿用 S/core/systems/DestinyPool.ts:102 的抽法與 DestinyOpeningController.ts:173；紅顏用 OpeningBeauty.ts:26 排除 huang-yue-ying、cai-yan，剩大喬、小喬、甄姬（OP:225）；中途關遊戲靠「已贏黃巾且名冊沒有宿命名將」接回|130|6|可；`firstYearRework`|OP:235 `onStarted` 開新局那段、DestinyOpening.ts 的開場幕、開場時 pickYouth|C 抽到的宿命名將是否自動當主將；標題文案|
-|9|第一年不打年終守城|新流程第 1 年第 4 季跳過（S/core/systems/YearEndDefense.ts:66；L:9127）；冬季四場改劇情；典禮同步跳過（讀碼推論：守將夏侯惇在宿命池內，會自打自）|45|1|可|無|D 確認第一年跳過（使用者）|
-|10|15 歲＋結業才出戰|S/core/systems/BattleRoster.ts:145 `checkDeployable` 加年齡；已有 graduationRating 者照舊可出戰（舊檔不收回）；六少年只有黃巾劇情場豁免（傳入參數，不改全域）；舊檔的開局少年維持可出戰；GS:2509、GS:10315 一併看|90|1|可；`minSortieAge15`，但六少年豁免要跟工項 6 一起|無|翻譯鍵「未滿 15／未結業」|
-|11|學府念完過一年|結業後 `pendingAcademyYearSeasons=4`，逐季呼叫 L:9056 那層（不能只叫 GS:9328 advanceSeason）；中斷續跑；排在期末加點之後（GS:2060 會蓋掉年齡）；修典禮學府分窗（GS:11196）；登記 S/core/services/PlayerSaveService.ts|125|欄位經 Duet|可；`academyTakesOneYear`|「外界時間靜止」文案（L:2411、AcademyFlowView.ts:239、語系）|欄位（Duet）；年度摘要一頁的版面|
-|12|守城代守＋離開類保護|修業那一年的年終守城由城裡代守（摘要寫一句）；期間欠薪不下野（GS:10088、SeasonPayrollRule.ts:453）、傭兵試用日不扣、掛著的任務不過期|55|11|同上|無|E 代守的勝敗與獎勵（使用者）|
-|13|15 歲以下不能培育|S/core/services/NurtureService.ts:292 `checkStart`：現在親生子女滿 5 歲（Unveiling.ts:22）即可，改 15；進行中的舊培育照跑；其他培育入口（自動培育券、大廳培育）是否都走這裡：未查|45|無|可；`minSortieAge15`|5 歲培育的提示文字|抓周（5 歲）演出是否保留（使用者）|
-|14|7 歲少主走「滿 15 入學、念完上場」|少主現帶 mystery-phase，本來就不可出戰（StarterSeedlingService.ts:193）；要確認滿 15 能走到入學名單（AcademyFlowController.ts:920、AcademyEnrollRules.ts:62），並在結業時解除保密旗標（讀碼推論：可能沒有人解除）|60|10、13|可|無|少主覺醒演出（原註記後續卡接，內容未查）|
-|15|第一年生活主畫面與過一季|春夏秋冬能在生活層過季、逛街、工作（L 換季流程；S/ui/life/）；帶逛改由路人或少年（D/life-street-open.json openAfterFirstBattle 要改，否則秋天前逛不了街）|180|4|可；`firstYearRework`|家臣帶逛首訪（StreetFirstVisit 舊分支）|劇本春夏 8 場做到哪一版（使用者）|
-|16|第二年春銜接|大堂解鎖；保證 1 張入學令（D/item-config.json 的每季發放，缺才補）；**要有教官**才能入學（AcademyEnrollRules.ts:65，新開局教官來源未查）|60|8、15|可|無|關羽、諸葛亮當同學是否本輪做|
-|17|引導、playtest、測試更新|tools_node/playtest-online.js:988 `openingSeq`（信、六將、轉蛋、三選一、教學）整段重排；portrait-shots.js、qa/fun-stage-qa.js 檢查；測試見第三節|150|2～16|切換前新舊各一套|舊 openingSeq 與舊流程測試|無|
-|18|切換|三開關轉正、刪舊碼與舊檔、新檔真點擊走一遍到第二年春、直橫截圖、舊檔讀檔驗收|90|全部|切換|上表各「刪除」欄|使用者點頭|
+|1|開關與判定|`isReworkSave()`、`isCivilianYear()`（新流程第 1 年）|30|無|可，預設關|開關讀取|加不加 storyFlow（使用者、Duet）|
+|2|新開局|GS:5284 旁新增：只送六少年（youth 版、不登記義子）；不送十將、紅顏、少主；預設帶隊趙雲（GS:5294、5308 兩個分支）|130|1|可；firstYearRework|舊開局、include* 選項、三選一（starter-youth-config candidates、youth-pick-main*.json）|六少年 0.8 倍能力是否沿用|
+|3|開場幕序與講話人|略過六將登場與轉蛋：S/core/systems/NewPlayerOpening.ts:36-41、L:5660 一帶、OP:214；開場與大廳教學的講話人做成資料欄位（開場資料加 speaker），新流程填街坊（劇本：陳伯）|60|2|可|InitialGeneralShowcase、開場信（劇本不用的話）|劇本、翻譯鍵|
+|4|第一年畫面閘|藏：首年目標牌（Year1GoalsController、LobbySeasonPanels）、今天三件事、開場商品、舊三段引導、任務牆、招募入口、日報與媒人|150|1|可|舊引導文字|大廳留哪些鈕（使用者）；生活版目標（企劃）|
+|5|黃巾關資料|D/encounters.json 加 yellow-turban-outskirts（抄 theme-night-ruxu 地形，改白天晴天、battleKind field），不放進 stageOrder；**必須按新流程過濾**（風險 1）|60|無|可|無|敵將名與數值（暫用 zhang-liang-enemy 下修）、底圖由本機|
+|6|黃巾戰觸發與出戰|L:12669 `_currentEncounter` 新流程秋季只回這關；出戰＝趙雲（或交情最深武力型：趙雲、孫尚香）＋1～2 位，上限 3；傳 `storyExemptIds`＝六少年；`resolveLeadGeneralId`（GS:8711）沒主將會退回寫死的 zhang-fei，要堵住；敗北可重打|130|2、5|可|S/shared/BattleEntryParams.ts 預設 zhang-fei 改掉|劇本秋-2/3 台詞槽；交情怎麼算（lifeBonds 能否用：未查）|
+|7|代打守得住驗收|固定種子跑 2 人、3 人多場委任代打（tools_node/battle-qa/play-full-battle.js），含最弱組合（蔡琰、黃月英）；不過就降敵或加民兵|90|6|不需|無|門檻（建議 100 場全勝）|
+|8|打贏後加入名冊|新增「加入現有名冊」方法，**不可走** startNewGame（GS:5094 清整局）；抽法沿用 DestinyPool／DestinyOpeningController；紅顏排除 huang-yue-ying、cai-yan（剩大喬、小喬、甄姬，OP:225）；八人防呆加測試（宿命池現況抽不到，見四）|130|6|可|OP:235 開新局段、DestinyOpening 開場幕|抽到的宿命名將是否自動當主將|
+|9|阿米名帖（R29）|只包在現有招募外面：打贏當天傍晚跌倒、十封灑地逐封點開（L:4416 `_presentDestinyPool` 前面包一層）；之後單抽＝信袋抽一封、十連＝倒十封（GachaFlowCoordinator 呈現層）；可略過、可「先放著」；圖未到用封著的名帖＋人形輪廓。**機率、價格、保底、抽獎順序不碰**（加測試：同種子有無演出結果相同）|180|8|可|舊宿命結果畫面的直開路徑|阿米台詞、名帖與輪廓圖；重轉鈕留不留；信袋套哪些池|
+|10|阿米不早出現|依附錄逐項改：講話人名改由 `guideKeyFor(存檔, 時點)` 查資料，新流程打贏前回街坊角色的鍵，之後與舊檔回 ui.guide.name；委任、代打、敗戰卡、生活提示四類最先|100|3、6|可|寫死「阿米」的 7 處常數|街坊由誰講（代打、敗戰卡、生活提示各一位）；四語文字|
+|11|少主：守城夜收養|打贏後守城夜入冊（不在開局送）；StarterSeedlingService 加 `birthFather`（取 generals.json 模板），能力、適性、因子、hp 照生父；faction 改用玩家方；名字改掉「{父}之少主」；家族登記 kind=adopted（FamilyService.ts:208 已是）；養育者＝玩家為顯示文字，不加欄位|90|8|可|starter-seedling-config 的 nameByGender 舊式|生父三位人選（Antigravity）、少主名字、是否仍 7 歲|
+|12|生父不在名冊|加一個共用查法「名冊 → generals.json 模板」（GS:1405 `adultTemplateOf`），改下面第五節列的 6 處；血統圖登記生父人物記錄|100|11|可（舊少主父親在名冊，行為不變）|無|生父算不算「祖先」進血親禁婚（建議算）|
+|13|成年版／少年版衝突|見按第四節：付費池抽到少年同 id 時結果卡的提示、教官不可與學員同 id；機率不改|80|8|可|無|第四節方案|
+|14|少年結業恢復成年值|恢復成年能力只接在舊培育（NurtureService.ts `_promoteIfYouth`），學府結業路徑沒看到呼叫（讀碼推論）；補接 promoteYouthToAdult|40|2|可|無|確認是否要恢復|
+|15|第一年不打年終守城|新流程第 1 年第 4 季跳過（L:9201），典禮同跳|45|1|可|無|使用者確認（生父人選若是夏侯惇等更需要）|
+|16|學府念完過一年|結業後 pendingAcademyYearSeasons=4，逐季呼叫 L:9144 那層（不能只叫 GS:9336）；中斷續跑；排在期末加點之後；修典禮學府分窗|125|欄位經 Duet|可；academyTakesOneYear|「外界時間靜止」文案與語系|年度摘要版面|
+|17|守城代守＋離開類保護|修業年的守城由城裡代守；欠薪不下野、傭兵試用日不扣、掛著任務不過期|55|16|同上|無|代守勝敗與獎勵（使用者）|
+|18|生活主畫面與過一季|春夏秋冬能在生活層過季、逛街、工作；帶逛改路人或少年（D/life-street-open.json openAfterFirstBattle，否則秋前逛不了）|180|4|可|家臣帶逛首訪舊分支|劇本春夏做到哪|
+|19|第二年春銜接|大堂解鎖；保底 1 張入學令；確認有教官（新開局教官來源未查）|60|6、18|可|無|關羽、諸葛亮當同學是否本輪|
+|20|引導、playtest、測試|tools_node/playtest-online.js 開場序列重排；portrait-shots.js、qa/fun-stage-qa.js 檢查；新舊兩套測試|150|2～17|切換前並存|舊 openingSeq 與舊流程測試|無|
+|21|切換|開關轉正、刪舊、新檔真點擊走到第二年春、直橫截圖、舊檔讀檔驗收|90|全部|切換|上表刪除欄|使用者點頭|
 
-工時合計：**約 1,690 分（約 28 小時代理工時）**。不含劇本台詞、立繪與 Q 版圖、生活層六人作息與交情、B-intel 盤點裡的六選一畫面（約 90 分，本次定案沒提）。
+**工時合計約 2,075 分（約 35 小時代理工時）**。不含台詞撰寫、立繪與 Q 版圖、生活層六人作息與交情、六選一畫面（約 90 分，未定案）、線索框架 260 分。
+先做三件：①工項 1＋2（新開局能用 `?firstYear=1` 開出六少年、沒有十將）②工項 5＋6＋7（黃巾仗與代打，最大不確定）③工項 8＋11＋12（打贏後送人與少主）。阿米演出排在 8 之後。
 
-## 三、誰依賴「開局就有十位武將」
+## 四、成年版與少年版：名冊會不會打架
 
-| 依賴處 | 情形 | 處理 |
+事實：少年版沿用成人同一個 id 與名字（StarterYouthService `buildStarterYouth`）。入冊以 id 去重（GS:10601-10620），**同一人不會出現兩個**，不會壞名冊、編組、好感、血統（都以 id 為鍵）。八人 id：zhao-yun、guan-yu、zhuge-liang、huang-yue-ying、guo-jia、cai-yan（資料名「蔡琰」）、lu-su、sun-shang-xiang。
+
+|情形|現況|建議|
 |--|--|--|
-|首戰主將|encounters.json 各關 playerGeneralId 寫死名將；沒有主將時退回該 id（GS:8703）|工項 6|
-|宿命／三段引導|OnboardingTutorial.ts、DestinyOpeningController.ts:34 的名將台詞|工項 4、8|
-|首年目標牌|D/master/year1-goals.json 六項：首勝、招募、內政、結親、親子談話、榜前三；第一年結親與招募做不到|工項 4|
-|今天三件事|首勝後出現：推進一季、派一位武將、看名冊（少年能否派任務未查）|工項 4|
-|大廳任務|需要幾位武將、少年能否接：未查|工項 4 先藏|
-|劇本第一年三事／生活層|生活層是否讀名冊十將：未查|工項 15 開工先查|
-|開場商品、結緣、紅顏 toast|選主將或首戰後出；OP flushPendingBeauty|工項 4、8|
-|年終守城|第 1 年第 4 季，出戰名單只剩少年|工項 9|
-|playtest 腳本|playtest-online.js:988 起整套開場；另兩支含 destiny 字樣|工項 17|
-|測試|直接呼叫 startNewGame 系列的約 30 支檔（startNewGame 任一寫法 159 支，多數只拿來清局，不受影響）；開局／轉蛋／少年相關字樣 77 支；目標牌 10、三件事 6、引導 11。預估真的要改 20～40 支（讀碼推論，沒跑）|切換前舊測試保持綠，新流程另寫|
+|打贏後十連|destiny-pool 必出六人與 common/rare 男性；八人皆 epic/legendary，抽不到|保留現況，加測試鎖住|
+|開局紅顏|support-pool 含黃月英、蔡文姬|只在贈送時排除|
+|之後付費抽到同一人（hero-pool 有趙雲、關羽、諸葛亮、郭嘉；紅顏池有兩位）|當重複卡：少年直接 +1 轉、可能提早開奧義戰法（GS:10620 起）|機率不動（R29）；照轉生算，但結果卡寫明「少年 X 得到成長」|
+|第一年抽到或招到關羽、諸葛亮（不在六人內）|以成年版入冊，之後學府又當同學|第一年招募入口本來就藏（工項 4）；第二年起照抽，學府同學名單遇到名冊已有就不重複生成（接法未查）|
+|試用傭兵、俘虜|已在名冊者排除（GS:1876 `trialHirePoolIds`）|不改|
+|教官卡池含趙雲、關羽、諸葛亮、郭嘉|教官卡另存，可能自己教自己|入學時濾掉與學員同 id 的教官（現有沒有濾：讀碼沒看到，未查實）|
+|敵方同名武將|戰鬥敵將可與名冊同 id|黃巾關不用這八人|
 
-## 四、資料現況
+## 五、生父不在名冊：各處會怎樣
 
-- 紅顏池：D/gacha-config.json `support-pool`，候選大喬、小喬、甄姬、黃月英、蔡文姬，抽 1（OpeningBeauty.ts 有 id 對照）。同一池也是平常的結緣轉蛋，**只在開局贈送時排除兩位**，不改池本身。
-- 宿命池：`destiny-pool` 十抽，恰 1 位宿命名將（張飛、魏延、夏侯惇、張郃、孫策、甘寧），其餘 common/rare 男性。六少年都是 epic/legendary，不會重複抽到。
-- 六位少年：名單在 origin/cloud/stack-1228-a 的 D/life-weeks/index.json `youths`（趙雲、黃月英、郭嘉、蔡琰 cai-yan、魯肅、孫尚香）。**遊戲底 stack-1227-b 沒有這個目錄**。現行開局少年是另一份 D/starter-youth-config.json（趙雲、關羽、諸葛亮三選一，15 歲、能力 0.8 倍）。
-- generals.json：六位原年齡多為 30（趙雲 25）；蔡琰 faction=enemy。少年版沿用成人圖（引自 B-intel 盤點，本次未重查）。
-- 現行送人與十連路徑：OP:214 掛宿命池 → DestinyOpeningController.ts:173 `_startGame`（抽紅顏、挑少年）→ DestinyPool.ts:102 `startNewGameFromDestiny` → GS:5276 `startNewGameWithStarters` → GS:5086 `startNewGame`（整局清空）→ OP:234 出身禮物、OP:235 存檔與提示。
-- 現行首戰：清單第一個未通關且本季開放的關（L:12595）＝encounter-001 虎牢關對呂布（playerGeneralId zhang-fei）。12 關裡沒有黃巾關。stage-season-schedule.json：六關、各季 [2,2,1,1]。
+「傳承頁」指武將詳情的傳承 7 格（L:10390 一帶 → LineagePagesView.ts:101），畫的是師承不是血緣，**不受影響**。下面皆讀碼推論，沒看到會拋錯的地方。
 
-## 五、關鍵風險
+|畫面／計算|位置|生父不在名冊時|做法|
+|--|--|--|--|
+|道場頁（父母欄）|S/core/systems/LineageHouseModel.ts:145-160|當未知，父親格空白|用共用查法顯示生父名（標「生父」）|
+|血統樹面板|S/core/services/BreedingService.ts:145-155、S/ui/panels/BloodlineTreePanel.ts|連線有登記但沒人物記錄，席位空白；生父的祖先也沒有|登記生父人物記錄與虛擬祖先|
+|武將詳情「父母」文字|GeneralDetailBloodlineChild.ts:113（讀 parentsSummary）|照文字顯示，不壞|改文案「生父：X／養育：你」|
+|立繪借用|GeneralArtPaths.ts:215-226|借生父 id 的圖，正常|不改|
+|祠堂（聲望、堂號）|S/core/systems/ClanHall.ts:25-45|聲望不看父母；堂號按名冊後代深度，生父不在就不算他|不改|
+|出生能力、適性、因子|StarterSeedlingService.ts:165-197|建立當下由父物件抄入，之後不需在名冊|建立時傳生父模板|
+|結業奧義繼承|NurtureService.ts `parents` 由名冊找（:640 一帶）|**拿不到生父的奧義**|共用查法|
+|入學儀式祖先列|S/core/systems/EnrollmentRites.ts:64-80|父親一列消失|共用查法|
+|潛力條歷代均值|S/core/systems/PotentialBar.ts:36-55|沒有祖先、不顯示均值|共用查法|
+|學府血脈爆發、祖位星|AcademyFlowController `_ancestorRecord`、AcademyInheritAndMarks.ts:176|名冊與教官卡都沒有就沒有加成|共用查法|
+|血親判定|LifeBonds.ts:180、ClanMarriageRule.ts:31|以 id 比對，有效|不改|
 
-1. **新關卡會漏給舊玩家**：`_currentEncounter` 會挑清單裡第一個未通關、且不受季節限制的關。黃巾關排前面，所有舊存檔都會看到；排後面，新玩家會打到虎牢關。必須按新流程過濾（讀碼推論）。
-2. **玩家本人沒有武將資料**：目前沒找到代表玩家的出戰單位（讀碼推論）。「玩家＋少年」需要新做一位（數值、立繪、死亡與離隊保護），或改由一位少年當主將。先決定，工項 2、5、6 都卡它。
-3. **出戰人數**：戰鬥紀錄檢查名單最多 3（S/shared/battle/BattleInputLog.ts:58）。若這就是出戰上限，「玩家＋3 位少年」會超過（未查實）。建議定「玩家＋2」。
-4. **戰後送人不能重開新局**，重用舊函式會洗掉第一年全部進度（含戰績）。
-5. **少主沒有父親**：現在名字是「{核心主將}之少主」、能力與因子抄父親；開局沒有主將時會拿名冊裡第一位男性（StarterSeedlingService.ts:170），可能變成少年趙雲的兒子。
-6. **15 歲規則牽到舊培育**：舊系統 5 歲可培育、結業即可出戰；改門檻要保住已結業與進行中的孩子。
-7. **劇本與範圍**：劇本冬-3 提到第二年學府篇、六選一，B-intel 也列了多項第一年要藏的系統；本工單只含使用者定案，其餘要另外點頭。
-8. 六少年名單在 1228-a、遊戲底在 1227-b，開工前要先決定合併順序。
+生父人選注意：若選的是宿命池或其他招募池抽得到的人，之後他會「回來」入冊並顯示為父親。建議選三位都不在招募池的；否則要決定這算不算劇情。
 
-## 六、要先問清楚的事
+## 六、關鍵風險與要問的事
 
-- A 玩家本人上場方式（新做單位／少年代打頭陣）。建議：新做一位。
-- B 少主父親是誰、叫什麼。建議：父親＝玩家本人。
-- C 十連抽到的宿命名將要不要自動當主將（少年未結業，之後守城總要有人）。建議：是。
-- D 第一年是否跳過年終守城與典禮。建議：跳過。
-- E 修業年代守的勝敗與獎勵。建議：固定守住、不給獎勵。
-- F 是否加 `storyFlow`、`pendingAcademyYearSeasons` 兩個選填欄位（先給 Duet）。
+風險
+1. 黃巾關直接加進 encounters.json 會漏給舊存檔（`_currentEncounter` 挑第一個未通關且不受季節限制的關）。
+2. 少年現在帶「未結業不能出戰」旗標，特許沒接線前黃巾戰沒人能上。
+3. 打贏後送人若重用開新局函式，會清掉第一年全部進度。
+4. 阿米散在戰鬥、生活、任務多處且有寫死字串，漏一處就在春夏露臉。
+5. 出戰上限讀到的是戰鬥紀錄檢查 ≤3（S/shared/battle/BattleInputLog.ts:58），與「帶隊＋1～2 位」相符。
 
-## 七、最先做的三件
+要問
+- A 十連現在可免費無限重轉，名帖演出要保留重轉嗎（保留＝「抽獎順序不動」）。建議保留，放在十封看完後。
+- B 「之後招募頁單抽＝信袋」是否含紅顏池、教官池、限定池。建議只套名將招募。
+- C 少主收養時幾歲（先前定 7 歲、滿 15 入學）。建議維持 7。
+- D 抽到的宿命名將是否自動當主將。建議是。
+- E 第一年是否跳過年終守城與典禮。建議跳過。
+- F storyFlow、pendingAcademyYearSeasons 兩欄先給 Duet。
 
-1. 定 A、B（10 分鐘的決定，卡住最多工項），同時做工項 1（開關與判定）。
-2. 工項 2 新開局路徑（含少主父親），用 `?firstYear=1` 能開出「玩家＋六少年＋少主、沒有十將」。
-3. 工項 5＋6＋7 黃巾小仗與代打驗收（整條新流程最大的不確定：守不守得住）。
+## 附錄：阿米出現處（zh-TW 鍵在 assets/resources/i18n/zh-TW.json:行；en／ja／zh-CN 同鍵）
 
-參考：origin/cloud/B-intel 的 docs/reports/first-two-years-flow.md；學府過一年的細節引自同倉庫盤點筆記 docs/reports/academy-one-year-impact.md（基準較舊 794fd5192d，行號開工時要再對）。
+「秋前」＝新流程第一年打贏黃巾以前會不會看到（讀碼推論）。
+
+|處（檔:行）|內容／鍵|秋前|新存檔處理|
+|--|--|--|--|
+|S/ui/life/cocos/LifeProtoScene.ts:1074-1078；D/life-first-visit-hint.json:20；zh-TW:6218|生活圈首訪提示 life.first_hint.step_1「阿米提醒」|**會（春）**|改街坊|
+|S/core/systems/AutoPlay.ts:11；BattleUIBridge.ts:2136；zh-TW:10208|代打開啟 battle.autoplay.on|**會（黃巾戰）**|改|
+|S/ui/components/DeployPanel.ts:882|委任開啟提示（寫死組字）|**會（黃巾戰）**|改|
+|BattleUIBridge.ts:2288-2316、ResultPopupComposite.ts:666、ui-spec/layouts/result-popup-main.json:131-195、D/ami-defeat-tutor.json|戰敗教學卡與免費重打|**會（黃巾戰敗）**|改講話人與卡片名、頭像字|
+|MissionDetailPresenter.ts:275、MissionContext.ts:37、HallMissionDialogState.ts:39；zh-TW:3142、3162、3204、1155|任務委任（assign.sub、need_general、ai_hint、AI_ASSIGN）|任務牆若照工項 4 藏起則不會；沒藏會|跟著藏，仍改|
+|HallDetailActionStates.ts:76、HallMissionActionRouter.ts:27|寫死「委任交給阿米」|同上|改走資料欄位|
+|ui-spec/content/lobby-mission-detail-dialog-states-v1.json:30、61|版面預設文字「委任：由阿米…」|同上|改|
+|ui-spec/layouts/gacha-shop-ds3*.json:4145；zh-TW:3206|招募頁「阿米通知」|招募入口藏起則不會|不改（打贏後就是阿米）|
+|GuideName.ts:5；zh-TW:3207|ui.guide.name 本身與後備字|（來源）|不改鍵值，改「用哪個鍵」|
+|LordsBoardLayout.ts:99、LordsBoardText.ts:10|諸侯榜講話人（大廳「更多」可開）|未藏就會|第一年藏入口|
+|YearEndLayout.ts:60、189、YearEndText.ts:10|年終結算講話人|冬季，秋後|不改|
+|CeremonyScriptAssembler.ts:261、CeremonyDrawModel.ts:41、CeremonyDrawText.ts:7|典禮司儀稱「頭盔阿米客服」、抽籤|冬季且工項 15 跳過|第二年起照舊；「頭盔」字樣另請劇本看|
+|HeroWishes.ts:13、85；HeroWishPickController.ts:118；D/master/hero-wishes.json:3 起 11 處；ui-spec/layouts/hero-wish-pick-main.json:52|年初許願|**不會**：沒找到任何畫面引用這個控制器|之後接上時用資料欄位|
+|D/newbie/teahouse-opening.json:26-33|茶館開場「阿米出場」|不會：沒找到畫面引用|之後接上要排到秋後或改人|
+|D/antigravity-1217/newbie-guide.json；zh-TW:12946-12953|大廳巡覽 ui.newbie.guide.*（lobby.1 自稱阿米、sortie.2、academy.2）|不會：程式沒引用|接上前改人|
+|D/dialogue/lines-1210-teahouse.json（11 處）|茶館台詞庫|載入者未查|開工先查|
+|D/academy-guide-steps.json、academy-onboarding-guide.json；zh-TW:6228、6250、6927-6935；AcademyHomeView.ts:19|學府導覽、歡迎台詞列（opening-fewer-taps 那行也在內）|不會（第二年）|照舊阿米|
+|AcademyFlowController.ts:817、AcademyFlowView.ts:89；zh-TW:1528|ami_hint「選好少主和教官」|不會|照舊|
+|AcademyFlowController 期中回顧；i18n/parts/ACADAMIRECAP.*.json|ami_recap|不會|照舊|
+|D/academy-whimsy-config.json:62；AcademyWhimsyPaperView.ts:46|學府怪考卷 amiIntro|不會|照舊|
+|D/life-school-random-events.json:41、51、111|學府隨機事件（學府引擎使用）|不會|照舊|
+|EnrollmentBeautyEvent.ts:62-63|入學日女師事件（寫死）|不會|照舊（順手改走資料欄位）|
+|zh-TW:12104 life.marriage.host|婚事主持|不會（成年後）|照舊|
+|LifeSkillPresenter.ts:54-67|同好提示的引導官鍵|畫面只用了另一個鍵，沒看到顯示阿米|不改|
+|ui-spec/content/lobby-main-states-v1.json:32、battle-hud-states-v1.json:17|版面樣本文字|是否會實際顯示未查|開工先查|
+|D/hero-requests.json、idle-proposals.json|只有註解提到|不會|不改|
+
+三步生活引導（LifeFirstGuide，zh-TW:7180-7183）沒有阿米。
