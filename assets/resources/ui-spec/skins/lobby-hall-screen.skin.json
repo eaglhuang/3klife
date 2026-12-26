@@ -2575,15 +2575,10 @@
         {
           "atlasId": "generals/avatars",
           "slotCount": 1
-        },
-        {
-          "atlasId": "ui_bg/lobby_hall_map_preview_lite",
-          "slotCount": 1
         }
       ],
-      "atlasCount": 4,
-      "limit": 4,
-      "_warning": "atlas-batch-limit-near: at R24 ceiling"
+      "atlasCount": 3,
+      "limit": 4
     }
   }
 }
