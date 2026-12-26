@@ -292,7 +292,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
-import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, rectHeadCircles } from '../StreetCrowdPlacement';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd, roadSpots, rectHeadCircles } from '../StreetCrowdPlacement';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -3554,13 +3554,13 @@ export class LifeProtoScene extends Component {
         const avoid = this.passerbyAvoidRects();
         const band = f ? { x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom } : this.layout.ground;
         this.crowdDirty = false;
-        if (f) { this.placeCrowdSpots(worldW, f.bottom, d); return; }
+        if (f) { this.placeCrowdSpots(worldW, d); return; }
         this.residents?.layer.place(band, !!f, d, avoid);
         this.civilians.place(band, !!f, d, avoid.concat(this.residents?.rects() ?? []));
     }
 
     /** 長街：街坊、路人、狗一次排好，彼此不疊、不壓武將與店名，進街看得到的範圍優先 */
-    private placeCrowdSpots(worldW: number, baseY: number, d: number): void {
+    private placeCrowdSpots(worldW: number, d: number): void {
         const portrait = this.isStreetPortrait();
         const pan = clampPan(portrait ? worldW : 0, worldW, this.w);
         const residents = this.residents?.count ?? 0;
@@ -3570,12 +3570,13 @@ export class LifeProtoScene extends Component {
         // 畫面上的浮層在進街鏡位換算成街的座標
         const avoid: TalkRect[] = this.passerbyAvoidRects().concat(
             this.streetOverlayRects().map((r) => ({ x: r.x - pan, y: r.y, w: r.w, h: r.h })),
-            this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)));
+            this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)),
+            // 名字牌不可壓店名招牌
+            this.longArt?.plateRects() ?? []);
         const fontSize = Math.max(18, Math.round(d * 0.3));
         const spots = placeStreetCrowd({
             count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid, baseY,
-            view: { x: -this.w / 2 - pan, w: this.w }, world: { x: -worldW / 2, w: worldW },
-            minY: -this.h * 0.3, maxTop: this.h * 0.3,
+            view: { x: -this.w / 2 - pan, w: this.w }, points: roadSpots(portrait, worldW, this.h),
         });
         const roam = d * CROWD_ROAM_REL;
         // 順序：街坊、狗、路人

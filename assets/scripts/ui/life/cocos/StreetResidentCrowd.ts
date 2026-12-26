@@ -58,7 +58,7 @@ export class StreetResidentCrowd {
             this.talk = new PasserbyTalkLayer(bubbles, this.layer, talk.lines, talk.cfg, talk.host, (i) => residentOccupation(list[i].id));
             this.talk.setOnStreet(talk.onStreet);
         }
-        // 大黃犬：站在第一位路人旁（不避讓；路人會走動）
+        // 大黃犬：先放在第一位路人旁，長街版面隨後由 placeAt 移到路面點
         const first = this.layer.rectOf(0);
         this.dog = new StreetDogView(parent, diameter, streetDogBark(translate), first.x + diameter * 1.3, first.y);
         if (locale !== PASSERBY_ZH_LOCALE) return;
@@ -86,6 +86,8 @@ export class StreetResidentCrowd {
     /** 街坊站指定落點，狗站 dog 那一格 */
     public placeAt(spots: readonly { x: number; y: number }[], d: number, roam: number, dog: { x: number; y: number } | null): void {
         this.layer.placeAt(spots, d, roam);
+        // 沒有路面可站就不顯示，不讓牠停在舊位置（浮在屋頂上）
+        if (this.dog) this.dog.root.active = !!dog;
         if (dog) this.dog?.moveTo(dog.x, dog.y);
     }
 

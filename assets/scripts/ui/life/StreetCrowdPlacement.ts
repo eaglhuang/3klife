@@ -1,11 +1,13 @@
 /**
  * StreetCrowdPlacement — 大街上街坊／路人／狗的落點（純函式，不依賴 cc）
  *
+ *  - 只站在石板路面點清單上（直版一組、橫版一組），不站屋頂、舞台、招牌、攤位、布料上；
  *  - 每人佔一格（頭＋名字牌＋左右走動量），彼此不疊，也不壓避讓框（武將、店名、按鈕）；
- *  - 先排進街時看得到的範圍、靠近腳站帶的地方；排不下才往畫面外；
+ *  - 先排進街時看得到的路面點；排不下才往畫面外，再排不下就不上場；
  *  - 座標：世界中心為原點、y 向上；回傳的 y 是腳底。
  */
 import type { TalkRect } from '../civilian/PasserbyTalkModel';
+import { longStreetFit } from './LifeStreetStyle';
 
 export interface CrowdSpot { x: number; y: number }
 
@@ -16,14 +18,27 @@ export interface CrowdInput {
     fontSize: number;
     /** 進街時看得到的範圍（世界座標，左緣與寬） */
     view: { x: number; w: number };
-    /** 整條街的左右界 */
-    world: { x: number; w: number };
-    /** 腳底最低、頭頂最高 */
-    minY: number;
-    maxTop: number;
-    /** 偏好的腳底高度（腳站帶） */
-    baseY: number;
+    /** 路面點（世界座標的腳底，見 roadSpots），排前面的優先 */
+    points: readonly CrowdSpot[];
     avoid: readonly TalkRect[];
+}
+
+/** 長街底圖（2048×768，左下為原點）上的石板路面點。直版：開場那一屏的空地在前，中央大道在後（要滑過去）。 */
+export const ROAD_POINTS_PORTRAIT: readonly (readonly [number, number])[] = [
+    [92, 570], [328, 570], [60, 494], [68, 418], [75, 190],
+    [115, 375], [300, 375], [215, 385],
+    [915, 325], [1085, 325], [915, 415], [1085, 415], [915, 500], [1085, 500], [915, 590], [1085, 590], [1000, 230],
+];
+/** 橫版：中央大道與攤位列兩側空地（最下面那條路被按鈕列蓋住，不用） */
+export const ROAD_POINTS_LANDSCAPE: readonly (readonly [number, number])[] = [
+    [915, 300], [1085, 300], [1000, 395], [915, 488], [1085, 488], [1015, 585],
+    [1255, 320], [275, 320], [1000, 195],
+];
+
+/** 路面點換成世界座標（跟底圖一起縮放） */
+export function roadSpots(portrait: boolean, worldW: number, viewH: number): CrowdSpot[] {
+    const fit = longStreetFit(worldW, viewH);
+    return (portrait ? ROAD_POINTS_PORTRAIT : ROAD_POINTS_LANDSCAPE).map((p) => ({ x: fit.x + p[0] * fit.k, y: fit.y + p[1] * fit.k }));
 }
 
 /** 左右走動量（占直徑） */
@@ -46,20 +61,10 @@ function hits(a: TalkRect, b: TalkRect, gap: number): boolean {
 }
 
 export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
-    const probe = crowdBox(0, 0, i.d, i.fontSize);
-    const half = probe.w / 2;
-    const cx = i.view.x + i.view.w / 2;
-    const cands: { x: number; y: number; score: number }[] = [];
-    const stepX = Math.max(4, probe.w / 6);
-    const stepY = Math.max(4, probe.h / 6);
-    for (let y = i.minY; y + i.d * (1 + HOP_REL) <= i.maxTop; y += stepY) {
-        for (let x = i.world.x + half; x <= i.world.x + i.world.w - half; x += stepX) {
-            const seen = x - half >= i.view.x && x + half <= i.view.x + i.view.w;
-            // 畫面外的一律排在畫面內之後
-            cands.push({ x, y, score: (seen ? 0 : 1e6) + Math.abs(y - i.baseY) * 2 + Math.abs(x - cx) });
-        }
-    }
-    cands.sort((a, b) => (a.score - b.score) || (a.y - b.y) || (a.x - b.x));
+    const half = crowdBox(0, 0, i.d, i.fontSize).w / 2;
+    const seen = (p: CrowdSpot): boolean => p.x - half >= i.view.x && p.x + half <= i.view.x + i.view.w;
+    // 畫面外的一律排在畫面內之後
+    const cands = i.points.filter(seen).concat(i.points.filter((p) => !seen(p)));
     const out: CrowdSpot[] = [];
     const taken: TalkRect[] = [];
     for (const c of cands) {

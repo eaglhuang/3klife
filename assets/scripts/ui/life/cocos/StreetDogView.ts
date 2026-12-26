@@ -71,14 +71,14 @@ export class StreetDogView {
     /** 目前佔的方框（與父節點同座標）；圖還沒載到回 null */
     public rect(): { x: number; y: number; w: number; h: number } | null {
         const p = this.root.position;
-        return this.body.active ? { x: p.x - this.width / 2, y: p.y, w: this.width, h: this.height } : null;
+        return this.root.active && this.body.active ? { x: p.x - this.width / 2, y: p.y, w: this.width, h: this.height } : null;
     }
 
     /** 點到狗：回 true；只看有沒有點到，動畫由 tick 推進 */
     public tap(x: number, y: number): boolean {
         const p = this.root.position;
         const hit = x >= p.x - this.width / 2 && x <= p.x + this.width / 2 && y >= p.y && y <= p.y + this.height;
-        if (!hit || !this.body.active) return false;
+        if (!hit || !this.root.active || !this.body.active) return false;
         this.state.tap();
         return true;
     }
