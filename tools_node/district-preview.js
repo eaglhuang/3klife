@@ -31,6 +31,9 @@ function art(d) {
 function shape(d, x, y, w, h, fill) {
     const poly = (pts, c) => `<polygon points="${pts.map(([a, b]) => `${x + a * w},${y + b * h}`).join(' ')}" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
     const rect = (a, b, c, e, color) => `<rect x="${x + a * w}" y="${y + b * h}" width="${c * w}" height="${e * h}" rx="4" fill="${color}" stroke="#ffffff" stroke-width="2"/>`;
+    if (d.shape === 'fence') return rect(0, 0.45, 1, 0.16, fill) + [0.04, 0.27, 0.5, 0.73, 0.9].map((a) => rect(a, 0.15, 0.07, 0.85, fill)).join('');
+    if (d.shape === 'laundry') return rect(0, 0, 0.05, 1, '#9a7a58') + rect(0.95, 0, 0.05, 1, '#9a7a58') + rect(0, 0.08, 1, 0.05, '#9a7a58') + rect(0.12, 0.14, 0.22, 0.5, fill) + rect(0.42, 0.14, 0.18, 0.4, '#f2a0a0') + rect(0.68, 0.14, 0.2, 0.55, '#ffffff');
+    if (d.shape === 'plot') return rect(0, 0, 1, 1, '#b08a62') + [0.12, 0.42, 0.72].map((b) => rect(0.05, b, 0.9, 0.16, fill)).join('');
     if (d.shape === 'house') return rect(0.08, 0.4, 0.84, 0.6, fill) + poly([[0, 0.42], [0.5, 0], [1, 0.42]], '#9a6a58') + rect(0.42, 0.68, 0.16, 0.32, '#8a7560');
     if (d.shape === 'tree') return rect(0.43, 0.6, 0.14, 0.4, '#9a7a58') + `<ellipse cx="${x + w / 2}" cy="${y + h * 0.36}" rx="${w / 2}" ry="${h * 0.36}" fill="${fill}"/>`;
     if (d.shape === 'rock') return poly([[0, 1], [0.15, 0.35], [0.5, 0], [0.85, 0.3], [1, 1]], fill);
@@ -42,6 +45,7 @@ function shape(d, x, y, w, h, fill) {
 
 const out = [`<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${H}" viewBox="0 0 ${layout.width} ${H}">`];
 for (const d of composeDistrict(layout, catalog, season)) {
+    if (d.kind === 'road') { out.push(`<line x1="${d.x}" y1="${H - d.y}" x2="${d.x + d.w}" y2="${H - d.y - d.h}" stroke="${d.color}" stroke-width="${d.thick}" stroke-linecap="round"/>`); continue; }
     const y = H - d.y - d.h;
     if (d.kind === 'shadow') { out.push(`<ellipse cx="${d.x + d.w / 2}" cy="${H - d.y - d.h / 2}" rx="${d.w / 2}" ry="${d.h / 2}" fill="${d.color}" opacity="0.22"/>`); continue; }
     const img = art(d);

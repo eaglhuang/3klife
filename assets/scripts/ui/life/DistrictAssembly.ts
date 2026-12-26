@@ -12,7 +12,7 @@ import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
 export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
 export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 /** 圖還沒到時的素色幾何塊形狀 */
-export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate';
+export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot';
 
 export interface DistrictPiece {
     readonly layer: DistrictLayer;
@@ -54,10 +54,14 @@ export interface DistrictLayout {
     readonly items: readonly DistrictItem[];
     readonly spots: readonly DistrictSpot[];
     readonly roads: CityRoads;
+    /** 照 roads 的路段畫路面（寬與色，地圖單位）；路畫在底圖上的區不給 */
+    readonly road?: { readonly width: number; readonly color: string };
 }
 
 export interface DistrictDraw {
-    readonly kind: 'ground' | 'shadow' | 'piece';
+    /** road：從 (x, y) 畫到 (x+w, y+h) 的一段路，寬＝thick */
+    readonly kind: 'ground' | 'road' | 'shadow' | 'piece';
+    readonly thick?: number;
     readonly piece: string;
     /** 左下角與大小 */
     readonly x: number;
@@ -103,6 +107,15 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         .map((item, order) => ({ item, order, p: pieceOf(item.piece) }))
         .sort((a, b) => b.item.base - a.item.base || LAYER_ORDER[a.p.layer] - LAYER_ORDER[b.p.layer] || a.order - b.order);
     const shadows: DistrictDraw[] = [];
+    const road = layout.road;
+    const roads: DistrictDraw[] = !road ? [] : layout.roads.edges.map(([a, b]) => {
+        const [ax, ay] = layout.roads.nodes[a];
+        const [bx, by] = layout.roads.nodes[b];
+        return {
+            kind: 'road', piece: `${a}-${b}`, x: ax * layout.width, y: ay * layout.height, w: (bx - ax) * layout.width, h: (by - ay) * layout.height,
+            thick: road.width, flip: false, tint: null, art: null, shape: 'block', color: road.color,
+        };
+    });
     const pieces: DistrictDraw[] = [];
     for (const { item, p } of sorted) {
         const k = item.scale ?? 1;
@@ -114,7 +127,7 @@ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog
         if (!lift) shadows.push({ kind: 'shadow', piece: item.piece, x: item.x - w * 0.55, y: item.base - shade / 2, w: w * 1.1, h: shade, flip: false, tint: null, art: null, shape: 'block', color: DISTRICT_SHADOW_COLOR });
         pieces.push(draw('piece', item.piece, p, item.x - w / 2, item.base + lift, w, h, item.flip === true, item.tint ?? null));
     }
-    return [...ground, ...shadows, ...pieces];
+    return [...ground, ...roads, ...shadows, ...pieces];
 }
 
 /** 這一區要載哪些圖集（全國共用一張＋當地文化一張）；多於兩張或混到別的文化就丟錯 */
@@ -147,4 +160,19 @@ export function districtSceneOfStreet(id: string, map: MarketMapFile & { readonl
     });
     const spots = map.shops.filter((s) => s.spot !== null).map((s) => ({ id: s.id, spot: s.spot as string, x: s.x, base: s.base, w: s.w, h: s.h, label: s.label }));
     return { layout: { id, culture: 'han', width: map.width, height: map.height, ground, items: [], spots, roads: map.roads }, catalog };
+}
+
+/** 兩塊積木重疊超過較小那塊的一半（排列資料寫錯）；掛牆的招牌不算 */
+export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+    const boxes = layout.items.filter((i) => !i.lift).map((i) => {
+        const k = i.scale ?? 1;
+        const w = catalog[i.piece].w * k;
+        return { name: `${i.piece}@${i.x},${i.base}`, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + catalog[i.piece].h * k };
+    });
+    const bad: string[] = [];
+    boxes.forEach((a, n) => boxes.slice(n + 1).forEach((b) => {
+        const shared = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
+        if (shared > Math.min((a.r - a.l) * (a.t - a.b), (b.r - b.l) * (b.t - b.b)) / 2) bad.push(`${a.name} + ${b.name}`);
+    }));
+    return bad;
 }

@@ -5,6 +5,7 @@
  * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
  */
+import { mapFillerExcluded } from './LifeCityAbsent';
 import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
@@ -495,7 +496,7 @@ export class LifeCityMapPanel extends Component {
             onScroll,
             heads: layer ? {
                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
-                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id)),
+                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
                 slot: layer.slot(),
             } : undefined,
             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,

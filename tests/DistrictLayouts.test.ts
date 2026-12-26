@@ -5,7 +5,7 @@ import piecesJson from '../assets/resources/data/district/pieces.json';
 import military from '../assets/resources/data/district/luoyang-military.json';
 import residence from '../assets/resources/data/district/luoyang-residence.json';
 import { districtSceneOf } from '../assets/scripts/ui/life/DistrictScenes';
-import { districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
+import { districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
 import districtsJson from '../assets/resources/data/life-districts.json';
 import streetJson from '../assets/resources/data/life-market-street.json';
 import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
@@ -47,6 +47,31 @@ export function createDistrictLayoutsSuite(): TestSuite {
             const scene = districtSceneOf(d.zoneId!);
             assert.isTrue(!!scene, `${d.zoneId} 沒有排列資料`);
             assert.isTrue(scene!.layout.roads.count <= 12);
+        }
+    });
+
+    suite.test('積木不可重疊過半；寫錯要抓得到', () => {
+        for (const layout of [military, residence] as unknown as DistrictLayout[]) {
+            assert.equals('', districtOverlaps(layout, CATALOG).join());
+        }
+        const bad = { ...(residence as unknown as DistrictLayout), items: [{ piece: 'bush', x: 100, base: 100 }, { piece: 'crate', x: 104, base: 100 }] };
+        assert.equals(1, districtOverlaps(bad, CATALOG).length);
+    });
+
+    suite.test('軍營旗、兵器架、柵欄比樹多；住宅區有井、晾衣、菜圃', () => {
+        const count = (l: unknown, ...ids: string[]): number => (l as DistrictLayout).items.filter((i) => ids.includes(i.piece)).length;
+        assert.isTrue(count(military, 'flag', 'rack', 'fence') > count(military, 'tree', 'pine') * 4);
+        for (const id of ['well', 'laundry', 'plot']) assert.isTrue(count(residence, id) > 0, id);
+    });
+
+    suite.test('招牌與擺設離建築邊有間距；店名在屋頂上方', () => {
+        for (const layout of [military, residence] as unknown as DistrictLayout[]) {
+            for (const s of layout.spots) {
+                assert.isTrue(s.label[1] >= s.base + s.h || s.label[1] >= layout.height - 24, `${s.spot} 店名壓在建築上`);
+                for (const i of layout.items.filter((x) => CATALOG[x.piece].layer === 'deco' && x.base === s.base - 4)) {
+                    assert.isTrue(Math.abs(i.x - s.x) >= (s.w + CATALOG[i.piece].w) / 2 + 8, `${s.spot} 旁的 ${i.piece} 貼太近`);
+                }
+            }
         }
     });
 

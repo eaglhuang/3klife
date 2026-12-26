@@ -24,8 +24,7 @@ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../component
 import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
-import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
-import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { openStreetEntry, openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -184,7 +183,7 @@ function handlersOf(): GeneralDetailHandlers {
         // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
         onGoLife: () => {
             const canvas = director.getScene()?.getChildByName('Canvas');
-            if (canvas) LifeProtoEntry.openStreet(canvas);
+            if (canvas) openStreetEntry(canvas);
         },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));

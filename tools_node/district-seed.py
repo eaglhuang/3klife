@@ -5,7 +5,7 @@ def P(layer, w, h, atlas='common', **kw): return dict(layer=layer, w=w, h=h, atl
 tree = 'life/mkt/mkt_L2_tree_01_{season}'
 pieces = {
  'g_dirt': P('ground', 512, 512, color='#d9c7a6'), 'g_stone': P('ground', 512, 512, color='#c4c9c6'),
- 'g_grass': P('ground', 512, 512, color='#b9d99a', seasonal=True), 'g_road': P('ground', 512, 128, color='#e7ddc4'),
+ 'g_grass': P('ground', 512, 512, color='#b9d99a', seasonal=True),
  'tree': P('nature', 150, 100, art=tree, shape='tree', color='#6fae6a'),
  'pine': P('nature', 70, 110, shape='tree', color='#4f9474', seasonal=True),
  'bush': P('nature', 60, 40, shape='rock', color='#8cc47a', seasonal=True),
@@ -17,52 +17,71 @@ pieces = {
  'rack': P('deco', 80, 52, shape='sign', color='#9a7a58'), 'target': P('deco', 46, 60, shape='sign', color='#e86a4f'),
  'flag': P('deco', 34, 96, shape='sign', color='#d9534f'), 'well': P('deco', 60, 44, shape='block', color='#9fb6bd'),
  'crate': P('deco', 52, 40, shape='block', color='#c49a6c'),
+ 'fence': P('deco', 150, 40, shape='fence', color='#9a7a58'),
+ 'laundry': P('deco', 130, 70, shape='laundry', color='#7fb4d9'),
+ 'plot': P('deco', 150, 56, shape='plot', color='#8cc47a', seasonal=True),
  'lm_gate': P('landmark', 300, 200, 'han', shape='gate', color='#c9b79a'),
- 'lm_beacon': P('landmark', 140, 220, 'han', shape='tower', color='#c9b79a'),
+ 'lm_beacon': P('landmark', 140, 196, 'han', shape='tower', color='#c9b79a'),
  'lm_arena': P('landmark', 300, 110, 'han', shape='block', color='#d98f6a'),
  'lm_granary': P('landmark', 180, 170, 'han', shape='tower', color='#e2cf8a'),
  'lm_stable': P('landmark', 280, 110, 'han', shape='house', color='#c49a6c'),
  'lm_field': P('landmark', 300, 90, 'common', shape='block', color='#e9dcb4'),
 }
-ROWS = [520, 300, 80]  # 由遠到近三排的底線
+# 三條高低起伏的路（由遠到近），再用斜的岔路接起來
+XS = [60, 420, 780, 1024, 1270, 1630, 1990]
+ROADS = {'a': [505, 470, 500, 488, 462, 505, 478], 'b': [282, 250, 236, 268, 296, 262, 240], 'c': [58, 80, 42, 56, 84, 48, 62]}
+LINKS = [('a1', 'b2'), ('a3', 'b3'), ('a5', 'b4'), ('b0', 'c1'), ('b3', 'c4'), ('b6', 'c5')]
+ROAD_W = 34
+def road_y(row, x):
+    ys = ROADS[row]
+    if x <= XS[0]: return ys[0]
+    for i in range(1, len(XS)):
+        if x <= XS[i]: return ys[i-1] + (ys[i] - ys[i-1]) * (x - XS[i-1]) / (XS[i] - XS[i-1])
+    return ys[-1]
 def roads():
-    xs = [60, 420, 780, 1024, 1270, 1630, 1990]; ys = [490, 270, 55]
     nodes, edges = {}, []
-    for r, y in zip('abc', ys):
-        for i, x in enumerate(xs):
+    for r, ys in ROADS.items():
+        for i, (x, y) in enumerate(zip(XS, ys)):
             nodes[f'{r}{i}'] = [round(x / W, 3), round(y / H, 3)]
             if i: edges.append([f'{r}{i-1}', f'{r}{i}'])
-    edges += [['a3', 'b3'], ['b3', 'c3']]
-    return nodes, edges
+    return nodes, edges + [list(e) for e in LINKS]
+SIGN_GAP = 10
 def build(ident, ground, plan, extra):
     items, spots, buildings = [], [], []
-    for i, (sid, piece, x, row, sign) in enumerate(plan):
-        base = ROWS[row]; p = pieces[piece]
+    for i, (sid, piece, x, row, up, deco) in enumerate(plan):
+        base = round(road_y(row, x) + ROAD_W / 2 + up); p = pieces[piece]
         items.append(dict(piece=piece, x=x, base=base, **({'flip': True} if i % 3 == 2 else {})))
-        if sign: items.append(dict(piece=sign[0], x=x + p['w'] * 0.42, base=base - 4))
-        spots.append(dict(id=sid, spot=sid, x=x, base=base, w=p['w'], h=p['h'], label=[x, base + 14]))
+        # 招牌、兵器架等放在建築右側外，固定留一個間距
+        if deco: items.append(dict(piece=deco, x=round(x + p['w'] / 2 + SIGN_GAP + pieces[deco]['w'] / 2), base=base - 4))
+        # 店名放屋頂上方，不壓在門上
+        spots.append(dict(id=sid, spot=sid, x=x, base=base, w=p['w'], h=p['h'], label=[x, min(H - 24, base + p['h'] + 18)]))
         r = [(x - p['w'] / 2) / W, base / H, (x + p['w'] / 2) / W, (base + p['h']) / H]
         buildings.append(dict(id=sid, rect=[round(v, 3) for v in r], door=[round(x / W, 3), round(base / H, 3)]))
-    items += [dict(piece=a, x=b, base=c) for a, b, c in extra]
+    items += [dict(piece=a, x=b, base=round(road_y(r, b) + ROAD_W / 2 + u)) for a, b, r, u in extra]
     nodes, edges = roads()
     return dict(id=ident, culture='han', width=W, height=H, ground=ground, items=items, spots=spots,
+                road=dict(width=ROAD_W, color='#eadfc2'),
                 roads=dict(headW=0.036, count=12, nodes=nodes, edges=edges, buildings=buildings))
 def floor(kind):
-    g = [dict(piece=kind, x=x, y=y, w=512, h=512) for x in range(0, W, 512) for y in (0, 512)]
-    return g + [dict(piece='g_road', x=x, y=y, w=512, h=44) for x in range(0, W, 512) for y in (468, 248, 34)]
+    return [dict(piece=kind, x=x, y=y, w=512, h=512 if y == 0 else H - 512) for x in range(0, W, 512) for y in (0, 512)]
+# 軍營：營門居中，柵欄圍邊，旗與兵器架多、樹少
 military = build('military', floor('g_dirt'), [
- ('mil_beacon', 'lm_beacon', 130, 0, None), ('mil_city', 'house_m', 420, 0, ('flag',)), ('mil_barracks', 'lm_gate', 1024, 0, ('flag',)),
- ('mil_armory', 'house_m', 1500, 0, ('rack',)), ('mil_granary', 'lm_granary', 1870, 0, ('crate',)),
- ('mil_range', 'lm_field', 330, 1, ('target',)), ('mil_arena', 'lm_arena', 1024, 1, ('flag',)), ('mil_stable', 'lm_stable', 1700, 1, ('crate',)),
- ('mil_ground', 'lm_field', 1024, 2, ('flag',)),
-], [('pine', 270, 560), ('pine', 1700, 570), ('tree', 700, 330), ('tree', 1340, 320), ('rock', 80, 300), ('bush', 1960, 310),
-    ('rack', 640, 100), ('target', 220, 300), ('target', 460, 300), ('pine', 80, 90), ('tree', 1760, 90), ('rock', 600, 40)])
+ ('mil_beacon', 'lm_beacon', 130, 'a', 6, None), ('mil_city', 'house_m', 500, 'a', 24, 'flag'), ('mil_barracks', 'lm_gate', 1020, 'a', 8, 'flag'),
+ ('mil_armory', 'house_m', 1450, 'a', 30, 'rack'), ('mil_granary', 'lm_granary', 1820, 'a', 4, 'crate'),
+ ('mil_range', 'lm_field', 260, 'b', 10, 'target'), ('mil_arena', 'lm_arena', 880, 'b', 40, 'flag'), ('mil_stable', 'lm_stable', 1620, 'b', 12, 'crate'),
+ ('mil_ground', 'lm_field', 1150, 'c', 28, 'flag'),
+], [('fence', 310, 'a', 4), ('fence', 700, 'a', 6), ('fence', 800, 'a', 6), ('fence', 1270, 'a', 8), ('flag', 850, 'a', 12),
+    ('flag', 1990, 'a', 8), ('rack', 620, 'b', 16), ('rack', 1280, 'b', 20), ('rack', 1900, 'b', 14),
+    ('target', 90, 'b', 20), ('target', 470, 'b', 14), ('fence', 180, 'c', 6), ('fence', 340, 'c', 6), ('fence', 1700, 'c', 8), ('fence', 1860, 'c', 8),
+    ('rack', 620, 'c', 20), ('flag', 900, 'c', 14), ('pine', 1980, 'b', 30), ('tree', 80, 'c', 70), ('rock', 1500, 'c', 14)])
+# 住宅區：井、晾衣、菜圃散在屋前屋後
 residence = build('residence', floor('g_grass'), [
- ('home_general', 'house_m', 330, 0, ('lantern',)), ('home_lord', 'house_l', 1360, 0, ('lantern',)),
- ('home_nursery', 'house_m', 620, 1, ('sign',)), ('home_garden', 'lm_field', 1600, 1, ('well',)),
-], [('house_s', 700, 520), ('house_s', 1780, 520), ('house_s', 210, 300), ('house_s', 940, 80), ('house_s', 1250, 80),
-    ('tree', 90, 520), ('tree', 1000, 540), ('tree', 1960, 520), ('pine', 850, 520), ('bush', 1100, 310), ('bush', 1850, 300),
-    ('tree', 420, 90), ('tree', 1700, 90), ('rock', 150, 60), ('well', 1060, 300), ('bush', 760, 90), ('pine', 1960, 110)])
+ ('home_general', 'house_m', 330, 'a', 10, 'lantern'), ('home_lord', 'house_l', 1360, 'a', 6, 'lantern'),
+ ('home_nursery', 'house_m', 660, 'b', 34, 'sign'), ('home_garden', 'lm_field', 1560, 'b', 12, 'well'),
+], [('house_s', 700, 'a', 30), ('house_s', 1800, 'a', 14), ('house_s', 200, 'b', 16), ('house_s', 1900, 'b', 40), ('house_s', 620, 'c', 26), ('house_s', 1330, 'c', 30),
+    ('well', 1020, 'b', 18), ('well', 420, 'c', 16), ('laundry', 950, 'a', 24), ('laundry', 430, 'b', 30), ('laundry', 900, 'c', 36),
+    ('plot', 1150, 'b', 14), ('plot', 1150, 'c', 16), ('plot', 1620, 'c', 12), ('plot', 1800, 'c', 24),
+    ('fence', 210, 'c', 10), ('tree', 100, 'a', 40), ('tree', 1968, 'a', 30), ('pine', 850, 'a', 46), ('bush', 1100, 'a', 14), ('tree', 1968, 'c', 30), ('rock', 80, 'c', 16)])
 def dump(path, obj):
     with open(path, 'w') as f: json.dump(obj, f, ensure_ascii=False, separators=(',', ':')); f.write('\n')
 dump('assets/resources/data/district/pieces.json', dict(_note='第二層積木清單。art 放圖後自動換掉幾何塊；{season} 會換成季節。', pieces=pieces))
