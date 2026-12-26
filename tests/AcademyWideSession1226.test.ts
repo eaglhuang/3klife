@@ -7,6 +7,7 @@ import { assert, TestSuite } from './TestRunner';
 import { ResolutionPolicy } from 'cc';
 import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
 import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../assets/scripts/core/systems/ToastPlacement';
+import { lessonStageLayout } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import { openAcademySessionPage } from '../assets/scripts/ui/coreux/AcademySessionPage';
 import type { AcademySessionExtra } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
 import type { AcademyStatKey } from '../assets/scripts/ui/coreux/AcademyMobileTypes';
@@ -237,6 +238,35 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         // 直拿頁會改全域快訊位置，還原免得影響同一程序裡後面的測試
         setAcademyMobileToastTopRatio(ACADEMY_MOBILE_PORTRAIT_TOP_RATIO);
         setAcademyMobileToastOn(false);
+    });
+
+    suite.test('上課演出橫拿：人物在左、成果卡與按鈕在右，課名卡下不重疊、不出界；直拿數值不變', () => {
+        each((tag, W, H, inset, css) => {
+            for (const mentors of [0, 1, 3]) {
+                const barH = 176;
+                const lay = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH, btnW: 150, btnH: 68, mentors });
+                const u = lay.u;
+                const titleBottom = H / 2 - inset.top - (8 + 72) * u;
+                assert.isTrue(68 * u * css >= 44 && 16 * u * css >= 12, `${tag} 鈕或字太小`);
+                assert.isTrue(lay.barY + (barH / 2) * u <= titleBottom, `${tag} 成果卡蓋到課名卡`);
+                assert.isTrue(lay.groundY + lay.studentH <= titleBottom, `${tag} 學員頭頂進到課名卡`);
+                assert.isTrue(lay.groundY >= -H / 2 + inset.bottom, `${tag} 腳出界`);
+                assert.isTrue(lay.barX + 185 * u <= W / 2 - inset.right, `${tag} 成果卡出界`);
+                const rightmost = Math.max(lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)) * W - W / 2;
+                assert.isTrue(lay.barX - 185 * u >= rightmost + 30 * u, `${tag} 成果卡蓋到人物`);
+                assert.isTrue(lay.btnY + 34 * u <= lay.barY - (barH / 2) * u, `${tag} 按鈕疊到成果卡`);
+                assert.isTrue(lay.skipX - lay.speedX >= 150 * u && lay.speedX - 75 * u >= 0, `${tag} 兩顆鈕重疊`);
+                assert.isTrue([lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)].every((x) => x < 0.5), `${tag} 人物應在左半`);
+                assert.isTrue(lay.speedX - 75 * u >= -W / 2 + inset.left, `${tag} 加速鈕出界`);
+            }
+        });
+        const tall = lessonStageLayout(1080, 2337, NO_INSET, { barW: (v) => Math.min(v - 20, 370), barH: 144, btnW: 150, btnH: 68, mentors: 2 });
+        const u = 1080 / 390;
+        assert.equals(u, tall.u);
+        assert.equals(0, tall.barX);
+        assert.equals(2337 * 0.42, tall.studentH);
+        assert.equals(-540 + 87 * u, tall.speedX);
+        assert.equals(1080 * 0.46, tall.arcR);
     });
 
     return suite;

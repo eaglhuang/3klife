@@ -29,7 +29,7 @@ import { LessonActRig } from './AcademyMobileFx';
 import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import {
     LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_ENTER_END_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
-    lessonFloatHalfWidth, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats,
+    lessonFloatHalfWidth, lessonParticlesAt, lessonStageLayout, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats,
 } from './AcademyLessonTimeline';
 import type { LessonFloatBox, LessonParticle, LessonPoint } from './AcademyLessonTimeline';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
@@ -43,9 +43,7 @@ const LOAD_WAIT_MS = 1500;
 export const LESSON_HOLD_MS = 600;
 const DEFAULT_W = 720;
 const DEFAULT_H = 1280;
-/** 文字列與按鈕用的手機邏輯寬高：蓋層的設計寬可能是一千多，不放大的話字只剩三分之一大 */
-const HUD_W = 390;
-const HUD_H = 720;
+
 /** 左下加速、右下跳過（手機邏輯尺寸，高至少 60） */
 const BTN_W = 150;
 const BTN_H = 68;
@@ -233,9 +231,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const W = parentUi && parentUi.width > 0 ? parentUi.width : DEFAULT_W;
     const H = parentUi && parentUi.height > 0 ? parentUi.height : DEFAULT_H;
     const inset = computeSafeInsets({ width: W, height: H }, (sys.getSafeAreaRect?.() ?? null));
-    /** 文字列與按鈕的放大倍率（手機邏輯尺寸 → 蓋層設計尺寸） */
-    const u = Math.max(1, Math.min(W / HUD_W, H / HUD_H));
-
     const tag = 'academy-lesson-' + (++sceneSeq);
     let alive = true;
     let finished = false;
@@ -282,10 +277,10 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, 3);
     // 成果卡貼在按鈕列上方；腳底線放在成果卡上緣之上，避免卡蓋住人物腳
     const hasExtra = input.split.mentors.some((m) => m.amount > 0) || input.extraGains.some((e) => e.amount > 0);
-    const btnY = -H / 2 + inset.bottom + (12 + BTN_H / 2) * u;
     const barH = hasExtra ? CARD_H_EXTRA : CARD_H;
-    const barY = btnY + (BTN_H / 2 + 12 + barH / 2) * u;
-    const groundY = Math.max(-H * 0.12, barY + (barH / 2 + 12) * u);
+    const barWidthOf = (view: number): number => Math.min(view - 20, 370);
+    const lay = lessonStageLayout(W, H, inset, { barW: barWidthOf, barH, btnW: BTN_W, btnH: BTN_H, mentors: mentors.length });
+    const { u, btnY, barY, groundY } = lay;
 
     const makeActor = (id: string, name: string, burst: boolean, x: number, h: number, student?: { gender?: string | null; age?: number | null }): Actor => {
         const node = mk(stage, 'Actor_' + id, h * 0.7, h, x, groundY);
@@ -368,13 +363,12 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         return actor;
     };
 
-    // 人物高約畫面 45%；多個陪練時略小並允許重疊，但 x 夾在畫面內不出界
-    const studentH = H * 0.42;
-    const mentorH = H * (mentors.length <= 1 ? 0.37 : 0.32);
+    // 多個陪練時略小並允許重疊，但 x 夾在畫面內不出界
+    const { studentH, mentorH } = lay;
     const clampX = (x: number, h: number): number => Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, x));
-    const student = makeActor(input.studentId, input.studentName, false, clampX((mentors.length > 0 ? 0.36 : 0.5) * W - W / 2, studentH), studentH, { gender: input.studentGender, age: input.studentAge });
+    const student = makeActor(input.studentId, input.studentName, false, clampX(lay.studentFrac * W - W / 2, studentH), studentH, { gender: input.studentGender, age: input.studentAge });
     // 陪練站在學員右側旁邊（緊鄰，多人時依序往右疊）
-    const fracs = mentors.length === 1 ? [0.6] : mentors.length === 2 ? [0.6, 0.74] : [0.6, 0.72, 0.84];
+    const fracs = lay.mentorFracs;
     mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, clampX(fracs[i] * W - W / 2, mentorH), mentorH); });
     // 學員站最前面（陪練在旁邊、稍後面）
     if (studentNode) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
@@ -428,7 +422,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const burstActors = actors.filter((a) => a !== student && a.burst && hasBurst);
     const heads: LessonPoint[] = burstActors.map((a) => ({ x: a.homeX + a.h * 0.2, y: a.homeY + a.h * 0.88 }));
     const sky: LessonPoint[] = [{ x: -W * 0.24, y: H * 0.2 }, { x: W * 0.22, y: H * 0.26 }];
-    const arcR = W * 0.46;
+    const arcR = lay.arcR;
     // 弧的兩端落在最高的頭上方
     const arcY = groundY + studentH + 50 - arcR * Math.sin((25 * Math.PI) / 180);
 
@@ -529,7 +523,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const failedTextOf = (): string => input.tr('ui.academy.mobile.missed', '這次沒練成');
     const badgeW = Math.min(viewW - 40, 260);
     const badge = (name: string, fill: string, y: number): { op: UIOpacity; label: Label; node: Node } => {
-        const n = panel(root, name + 'Badge', badgeW, 44, { ...CHIP, fill }, false, centerX, y);
+        const n = panel(root, name + 'Badge', badgeW, 44, { ...CHIP, fill }, false, lay.badgeX, y);
         n.setScale(u, u, 1);
         const op = n.addComponent(UIOpacity);
         op.opacity = 0;
@@ -549,14 +543,14 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     // ── 人物狀態卡（成果）──
     // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
     const gain = input.failed ? 0 : Math.max(0, input.after - input.before);
-    const barW = Math.min(viewW - 20, 370);
+    const barW = barWidthOf(viewW);
     // 由上而下：頭像名字／課與增量／能力條／數值／附加增量
     const barTop = barH / 2;
     const barRowNameY = barTop - 24;
     const barRowStatY = barTop - 62;
     const barRowTrackY = barTop - 93;
     const barRowFootY = barTop - 119;
-    const bar = panel(root, 'Settle', barW, barH, CARD, true, centerX, barY);
+    const bar = panel(root, 'Settle', barW, barH, CARD, true, lay.barX, barY);
     bar.setScale(u, u, 1);
     const barOp = bar.addComponent(UIOpacity);
     barOp.opacity = 0;
@@ -615,7 +609,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         extraLabel.node.getComponent(UITransform)!.setContentSize(barW - 32, (FONT + 4) * 2 + 4);
         extraLabel.overflow = Label.Overflow.SHRINK;
     }
-    const barTargetX = centerX;
+    const barTargetX = lay.barX;
     // 數字飛進結算條時落在進度條上
     const barTargetY = barY + barRowTrackY * u;
 
@@ -678,11 +672,11 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         return l;
     };
     const speedText = (): string => input.tr('ui.academy.mobile.lesson.speedNow', '{0} ×{1}', input.tr('ui.academy.mobile.speed', '加速'), clock.speed);
-    const speedLabel = makeBtn('SpeedBtn', '', -W / 2 + inset.left + (12 + BTN_W / 2) * u, BUTTON.white, () => {
+    const speedLabel = makeBtn('SpeedBtn', '', lay.speedX, BUTTON.white, () => {
         clock.setSpeed(clock.speed === 1 ? 2 : 1);
         speedLabel.string = speedText();
     });
-    const skipLabel = makeBtn('SkipBtn', '', W / 2 - inset.right - (12 + BTN_W / 2) * u, BUTTON.green, () => { clock.skip(); finish(); });
+    const skipLabel = makeBtn('SkipBtn', '', lay.skipX, BUTTON.green, () => { clock.skip(); finish(); });
     // 演完停在結算條時，點一下畫面就結束
     root.on(Node.EventType.TOUCH_END, () => { if (alive && reached) finish(); });
 
@@ -755,7 +749,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         if (parts.length > 0 || arcA > 0 || fxDirty) {
             // 完全沒有粒子時只清一次，之後不再重畫
             fxDirty = parts.length > 0 || arcA > 0;
-            drawLessonParticles(fx, parts, { x: 0, y: arcY, r: arcR, alpha: arcA });
+            drawLessonParticles(fx, parts, { x: lay.badgeX, y: arcY, r: arcR, alpha: arcA });
         }
         for (let i = 0; i < chunkViews.length; i++) {
             const c = chunkViews[i];
