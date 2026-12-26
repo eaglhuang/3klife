@@ -235,7 +235,9 @@ export function createNextGenerationE2ESuite(): TestSuite {
             assert.equals(id, s.session.pendingLineageMilestone?.generalId);
         });
         await step('沒念學府仍不能出戰', () => assert.equals('not-graduated', s.session.checkDeployable(id).reasons.join(',')));
+        const childhoodHp = find(s, id)!.hp;
         await step('學府結業', () => attendAcademy(s, id));
+        await step('血量照結業後能力重算，不帶童年值', () => assert.isTrue(find(s, id)!.hp > childhoodHp, `${childhoodHp} → ${find(s, id)!.hp}`));
         await leadAndFight(s, id);
     }));
 

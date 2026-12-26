@@ -239,6 +239,45 @@ function buildTacticSlots(general: BattleRosterGeneral): GeneralTacticSlotConfig
     return [...battleIntelligenceSlotsOf(general), ...common];
 }
 
+const APTITUDE_ORDER = ['D', 'C', 'B', 'A', 'S'];
+const gradeRank = (grade: string | undefined): number => APTITUDE_ORDER.indexOf(grade ?? '');
+
+/**
+ * 學府結業者的血量等戰鬥數值補算（不加存檔欄位；重跑結果相同，讀檔時舊存檔也走這裡）。
+ * - 子嗣與開局少主：血量原是出生／童年值，改照結業後的武力、統率推算；只增不減。
+ * - 投靠少年：有成年版資料時，血量與兵種適性還原成年值；只增不減。
+ * 名將（成年卡面血量）不動。沒有改到任何東西回原物件。
+ */
+export function settleAcademyVitals(general: GeneralConfig, adult?: GeneralConfig): GeneralConfig {
+    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean; youth?: unknown; fate?: unknown; unveiledSeason?: number };
+    if (g.academyGradSettled !== true) return general;
+    const offspring = !!g.fate || g.unveiledSeason !== undefined || !!g.hiddenFlags?.some((f) => f === 'seedling' || f === 'mystery-phase');
+    let hp = g.hp;
+    const next = { ...general } as GeneralConfig & Record<string, unknown>;
+    let changed = false;
+    if (g.youth && adult) {
+        hp = Math.max(hp ?? 0, adult.hp ?? 0);
+        for (const field of ['troopAptitude', 'terrainAptitude', 'weatherAptitude'] as const) {
+            const full = adult[field as keyof GeneralConfig] as Record<string, string> | undefined;
+            if (!full) continue;
+            const current = (next[field] ?? {}) as Record<string, string>;
+            const merged = { ...current };
+            for (const key of Object.keys(full)) {
+                if (gradeRank(full[key]) > gradeRank(merged[key])) merged[key] = full[key];
+            }
+            if (Object.keys(merged).some((key) => merged[key] !== current[key])) { next[field] = merged; changed = true; }
+        }
+    } else if (offspring && !g.prowess) {
+        hp = Math.max(hp ?? 0, BATTLE_HP_BASE + battleStat(g, 'str', 1) * BATTLE_HP_PER_STR + battleStat(g, 'lea', 1) * BATTLE_HP_PER_LEA);
+    }
+    if (typeof hp === 'number' && hp > (g.hp ?? 0)) {
+        next.hp = hp;
+        next.currentHp = hp;
+        changed = true;
+    }
+    return changed ? next : general;
+}
+
 function fatigueHpFactor(general: BattleRosterGeneral): number {
     const ratio = vitalityOf(general) / Math.max(1, maxVitalityOf(general));
     if (ratio >= FATIGUE_THRESHOLD) return 1;

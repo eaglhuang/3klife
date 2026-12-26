@@ -60,7 +60,7 @@ import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/Ha
 import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
 import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
 import type { HallBoardKey, HallGateTask, HallPlayerState } from '../systems/HallMissionBoard';
-import { battleIntelligenceOf, outcomeOf } from '../systems/BattleRoster';
+import { battleIntelligenceOf, outcomeOf, settleAcademyVitals } from '../systems/BattleRoster';
 import { buildGeneratedSpouse } from '../systems/GeneratedSpouse';
 import { pvpSeasonIdOf } from '../systems/BattleSeasonStats';
 import { hasMatchingGreenFactor, learnTacticInto, type TacticLearnCheck } from '../systems/TacticLearning';
@@ -1402,6 +1402,13 @@ export class GameSession implements AcademyRecordPort {
     private _generalTemplates: readonly GeneralConfig[] = [];
 
     /** 武將成年版史實資料（少年名將結業還原用，PROG-2-9194） */
+    /** 已從學府結業的舊存檔武將補算血量（不加存檔欄位） */
+    private _settleAcademyVitals(): void {
+        const roster = this._roster?.getAll() ?? [];
+        const next = roster.map((g) => settleAcademyVitals(g, this.adultTemplateOf(g.id)));
+        if (next.some((g, i) => g !== roster[i])) this._roster.replaceAll(next);
+    }
+
     public adultTemplateOf(generalId: string): GeneralConfig | undefined {
         return this._generalTemplates.find((general) => general.id === generalId);
     }
@@ -2023,7 +2030,8 @@ export class GameSession implements AcademyRecordPort {
         // 先授予戰法：失敗就整個結業不前進（名冊、紀錄都沒動）
         await this._grantSkills(generalId, applied.newTactics, 'academy', `skill.grant:academy:${generalId}:${applied.newTactics.join('|')}`, io);
         const granted = this._roster.getAll().find((g) => g.id === generalId) ?? general;
-        const stamped = stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed);
+        // 血量等照結業後能力重算（童年值不帶上戰場）
+        const stamped = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
         const result = academyGraduationWireResultOf(plan, stamped);
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
@@ -5809,6 +5817,7 @@ export class GameSession implements AcademyRecordPort {
     /** 注入武將配置（generals.json），供俘虜來投時依 uid 重建武將 */
     public setGeneralTemplates(generals: readonly GeneralConfig[]): void {
         this._generalTemplates = generals;
+        this._settleAcademyVitals(); // 讀檔時成年版資料還沒到的投靠少年，這裡補算
         registerBloodlineNames(generals);
     }
 
@@ -11847,6 +11856,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
         this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
+        this._settleAcademyVitals();
         this._reconcileStarterAdoptees();
         this._pendingLifespanEvents = (snapshot.pendingLifespanDeaths ?? []).map((death) => ({ type: 'died', generalId: death.generalId, age: death.age }));
         // 讀檔後沒有記憶體中的季結前名冊；待季結死亡者還原為非陣亡，虎符結算才認得出「這次才死」（PROG-2-0223）
