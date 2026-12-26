@@ -16,7 +16,7 @@
       "backup2": "賈詡",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
+      "personality": "豪橫多疑",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "董卓為該勢力主公，不可俘虜；城破退往最近自家城池。",
       "ifPlayerOwns": "原主公董卓改守 changan（長安）"
@@ -31,8 +31,8 @@
       "backup2": "張繡",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
-      "siegeTendency": "穩健固守",
+      "personality": "嬌蠻護短",
+      "siegeTendency": "剛烈死守",
       "grudgeNotes": "董白鎮守長安（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -41,8 +41,8 @@
       "province": "sili",
       "faction": "dongzhuo",
       "defender": "賈詡",
-      "backup1": "鄒氏",
-      "backup2": "董宜",
+      "backup1": "",
+      "backup2": "",
       "isLord": false,
       "capturable": true,
       "personality": "謹慎多謀",
@@ -59,8 +59,8 @@
       "backup2": "董白",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
-      "siegeTendency": "穩健固守",
+      "personality": "機警務實",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "張繡鎮守河內（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -68,28 +68,28 @@
       "cityName": "潼關",
       "province": "sili",
       "faction": "dongzhuo",
-      "defender": "鄒氏",
+      "defender": "",
       "backup1": "賈詡",
       "backup2": "張繡",
       "isLord": false,
-      "capturable": true,
-      "personality": "溫厚重義",
+      "capturable": false,
+      "personality": "無名守軍",
       "siegeTendency": "穩健固守",
-      "grudgeNotes": "鄒氏鎮守潼關（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
+      "grudgeNotes": "潼關改由無名守軍鎮守（移除非戰鬥人物）。"
     },
     {
       "cityId": "hulao",
       "cityName": "虎牢",
       "province": "sili",
       "faction": "dongzhuo",
-      "defender": "董宜",
-      "backup1": "鄒氏",
+      "defender": "",
+      "backup1": "",
       "backup2": "",
       "isLord": false,
-      "capturable": true,
-      "personality": "沉穩守土",
+      "capturable": false,
+      "personality": "無名守軍",
       "siegeTendency": "穩健固守",
-      "grudgeNotes": "董宜鎮守虎牢（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
+      "grudgeNotes": "虎牢改由無名守軍鎮守（移除非戰鬥人物）。"
     },
     {
       "cityId": "xuchang",
@@ -101,8 +101,8 @@
       "backup2": "夏侯惇",
       "isLord": false,
       "capturable": true,
-      "personality": "謹慎多謀",
-      "siegeTendency": "謹慎談降",
+      "personality": "沉穩忠直",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "荀彧鎮守許昌（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -129,7 +129,7 @@
       "backup2": "程昱",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "疾速果決",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "夏侯淵鎮守陳（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -143,8 +143,8 @@
       "backup2": "曹仁",
       "isLord": false,
       "capturable": true,
-      "personality": "謹慎多謀",
-      "siegeTendency": "謹慎談降",
+      "personality": "深沉內斂",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "荀攸鎮守譙（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -157,8 +157,8 @@
       "backup2": "典韋",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "多疑雄斷",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "曹操為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -171,8 +171,8 @@
       "backup2": "張遼",
       "isLord": false,
       "capturable": true,
-      "personality": "謹慎多謀",
-      "siegeTendency": "謹慎談降",
+      "personality": "冷靜剛硬",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "程昱鎮守濮陽（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -185,7 +185,7 @@
       "backup2": "于禁",
       "isLord": false,
       "capturable": true,
-      "personality": "謹慎多謀",
+      "personality": "敏銳奇謀",
       "siegeTendency": "謹慎談降",
       "grudgeNotes": "郭嘉鎮守東平（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -213,8 +213,8 @@
       "backup2": "張飛",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "仁厚堅毅",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "劉備為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -227,8 +227,8 @@
       "backup2": "",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
-      "siegeTendency": "剛烈死守",
+      "personality": "仁厚穩重",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "陶謙為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -255,7 +255,7 @@
       "backup2": "趙雲",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "傲氣重義",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "關羽鎮守廣陵（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -269,8 +269,8 @@
       "backup2": "管寧",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
-      "siegeTendency": "剛烈死守",
+      "personality": "儒雅耿直",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "孔融為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -311,8 +311,8 @@
       "backup2": "文醜",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "重視體面",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "袁紹為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -325,7 +325,7 @@
       "backup2": "張郃",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "悍勇直爽",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "顏良鎮守南皮（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -339,7 +339,7 @@
       "backup2": "沮授",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "猛烈好戰",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "文醜鎮守中山（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -353,8 +353,8 @@
       "backup2": "郭圖",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
-      "siegeTendency": "剛烈死守",
+      "personality": "靈活多變",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "張郃鎮守巨鹿（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -367,7 +367,7 @@
       "backup2": "田疇",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
+      "personality": "剛硬果決",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "公孫瓚為該勢力主公，不可俘虜；城破退往最近自家城池。",
       "ifPlayerOwns": "原主公公孫瓚改守 yangle（陽樂）"
@@ -424,7 +424,7 @@
       "backup2": "貂蟬",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
+      "personality": "傲氣好勝",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "呂布為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
@@ -435,7 +435,7 @@
       "faction": "lubu",
       "defender": "呂玲綺",
       "backup1": "呂布",
-      "backup2": "嚴氏",
+      "backup2": "",
       "isLord": false,
       "capturable": true,
       "personality": "沉穩守土",
@@ -452,8 +452,8 @@
       "backup2": "呂玲綺",
       "isLord": false,
       "capturable": true,
-      "personality": "溫厚重義",
-      "siegeTendency": "穩健固守",
+      "personality": "沉著機敏",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "貂蟬鎮守長子（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -461,14 +461,14 @@
       "cityName": "雁門",
       "province": "bing",
       "faction": "lubu",
-      "defender": "嚴氏",
+      "defender": "",
       "backup1": "貂蟬",
       "backup2": "",
       "isLord": false,
-      "capturable": true,
-      "personality": "沉穩守土",
+      "capturable": false,
+      "personality": "無名守軍",
       "siegeTendency": "穩健固守",
-      "grudgeNotes": "嚴氏鎮守雁門（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
+      "grudgeNotes": "雁門改由無名守軍鎮守（移除非戰鬥人物）。"
     },
     {
       "cityId": "wuwei",
@@ -480,8 +480,8 @@
       "backup2": "龐德",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "豪爽重信",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "馬騰為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -494,7 +494,7 @@
       "backup2": "韓遂",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "勇銳急躁",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "馬超鎮守天水（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -508,7 +508,7 @@
       "backup2": "馬騰",
       "isLord": false,
       "capturable": true,
-      "personality": "剛烈忠勇",
+      "personality": "堅忍決絕",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "龐德鎮守金城（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -522,8 +522,8 @@
       "backup2": "龐德",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
-      "siegeTendency": "穩健固守",
+      "personality": "圓滑多疑",
+      "siegeTendency": "狡黠密信",
       "grudgeNotes": "韓遂鎮守安定（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -536,8 +536,8 @@
       "backup2": "孟達",
       "isLord": true,
       "capturable": false,
-      "personality": "剛烈果決",
-      "siegeTendency": "剛烈死守",
+      "personality": "溫吞謹慎",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "劉璋為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -545,13 +545,13 @@
       "cityName": "漢中",
       "province": "yi",
       "faction": "liuzhang",
-      "defender": "劉焉",
-      "backup1": "劉璋",
-      "backup2": "張魯",
+      "defender": "張魯",
+      "backup1": "劉焉",
+      "backup2": "孟達",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩務實",
-      "siegeTendency": "穩健固守",
+      "personality": "信義安民",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "劉焉鎮守漢中（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -559,12 +559,12 @@
       "cityName": "江州",
       "province": "yi",
       "faction": "liuzhang",
-      "defender": "孟達",
-      "backup1": "劉璋",
-      "backup2": "劉焉",
+      "defender": "劉焉",
+      "backup1": "張魯",
+      "backup2": "劉璋",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
+      "personality": "老練持重",
       "siegeTendency": "穩健固守",
       "grudgeNotes": "孟達鎮守江州（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -573,13 +573,13 @@
       "cityName": "建寧",
       "province": "yi",
       "faction": "liuzhang",
-      "defender": "張魯",
-      "backup1": "孟達",
+      "defender": "孟達",
+      "backup1": "劉璋",
       "backup2": "",
       "isLord": false,
       "capturable": true,
-      "personality": "溫厚重義",
-      "siegeTendency": "穩健固守",
+      "personality": "善於觀望",
+      "siegeTendency": "狡黠密信",
       "grudgeNotes": "張魯鎮守建寧（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -592,8 +592,8 @@
       "backup2": "韓玄",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "穩重好名",
+      "siegeTendency": "謹慎談降",
       "grudgeNotes": "劉表為該勢力主公，不可俘虜；城破退往最近自家城池。",
       "ifPlayerOwns": "原主公劉表改守 jiangling（江陵）"
     },
@@ -607,7 +607,7 @@
       "backup2": "金旋",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
+      "personality": "厚重忠誠",
       "siegeTendency": "穩健固守",
       "grudgeNotes": "文聘鎮守江陵（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
@@ -664,8 +664,8 @@
       "backup2": "呂蒙",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
-      "siegeTendency": "剛烈死守",
+      "personality": "沉穩擅衡",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "孫權為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
     {
@@ -678,7 +678,7 @@
       "backup2": "",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
+      "personality": "勇猛果敢",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "孫堅為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
@@ -692,8 +692,8 @@
       "backup2": "陸遜",
       "isLord": false,
       "capturable": true,
-      "personality": "謹慎多謀",
-      "siegeTendency": "謹慎談降",
+      "personality": "英氣周全",
+      "siegeTendency": "穩健固守",
       "grudgeNotes": "周瑜鎮守山陰（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -717,10 +717,10 @@
       "faction": "nanman",
       "defender": "孟獲",
       "backup1": "祝融",
-      "backup2": "祝融夫人",
+      "backup2": "",
       "isLord": true,
       "capturable": false,
-      "personality": "重視體面與部眾",
+      "personality": "豪邁倔強",
       "siegeTendency": "剛烈死守",
       "grudgeNotes": "孟獲為該勢力主公，不可俘虜；城破退往最近自家城池。"
     },
@@ -734,8 +734,8 @@
       "backup2": "花鬘",
       "isLord": false,
       "capturable": true,
-      "personality": "沉穩守土",
-      "siegeTendency": "穩健固守",
+      "personality": "爽利潑辣",
+      "siegeTendency": "剛烈死守",
       "grudgeNotes": "祝融鎮守龍編（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
     },
     {
@@ -743,14 +743,14 @@
       "cityName": "合浦",
       "province": "jiao",
       "faction": "nanman",
-      "defender": "祝融夫人",
+      "defender": "",
       "backup1": "木鹿大王",
       "backup2": "兀突骨",
       "isLord": false,
-      "capturable": true,
-      "personality": "溫厚重義",
+      "capturable": false,
+      "personality": "無名守軍",
       "siegeTendency": "穩健固守",
-      "grudgeNotes": "祝融夫人鎮守合浦（依六維性格守城）；遇舊友喊話可能動搖，遇宿敵則士氣高漲。"
+      "grudgeNotes": "合浦改由無名守軍鎮守（祝融與祝融夫人為同一人，只留龍編一位）。"
     },
     {
       "cityId": "cangwu",
@@ -786,7 +786,7 @@
       "province": "bing",
       "faction": "lubu",
       "defender": "",
-      "backup1": "嚴氏",
+      "backup1": "",
       "backup2": "",
       "isLord": false,
       "capturable": false,

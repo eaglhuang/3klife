@@ -3,7 +3,7 @@
     "pack": "店裡的二選一-100",
     "title": "店裡的二選一 100 組（全滿 100/100）",
     "batch": "4/4 (100/100)",
-    "rules": "已依 origin/cloud/B-intel docs/reports/life-content-review-1226.md 修正所有必修與建議項；行會placeId全改mkt_guild"
+    "rules": "不寫人物台詞、不寫遊戲數值、無誰對誰錯、好笑優先、無感情親密；選項各8字內、演出各20字內；行會placeId=mkt_guild"
   },
   "choices": [
     {
@@ -169,15 +169,15 @@
       "optionA": "倒背一段開篇",
       "outcomeA": "順口背錯一句，圍觀書生齊齊幫忙接下去。",
       "optionB": "指點陣圖細節",
-      "outcomeB": "指到一半發現圖紙其實上下拿反了。"
+      "outcomeB": "指到一半發現陣圖少畫了最關鍵北門。"
     },
     {
       "id": "sc_16",
       "placeId": "mkt_bookshop",
       "placeName": "書肆",
       "personality": "愛睡",
-      "situation": "午後陽光斜照竹榻，翻開舊山川帛圖眼皮漸沉。",
-      "optionA": "墊著書冊瞇一下",
+      "situation": "午後陽光斜照竹榻，翻開舊簡冊不到兩行眼皮發沉。",
+      "optionA": "枕著簡冊瞇一下",
       "outcomeA": "醒來臉頰壓出兩道整齊的竹簡編繩印。",
       "optionB": "改看山川帛圖",
       "outcomeB": "數著圖裡幾座石橋，越數反而睡得越香。"
@@ -220,7 +220,7 @@
       "placeId": "mkt_guild",
       "placeName": "行會",
       "personality": "節儉",
-      "situation": "行會正在清理舊木匣，一批邊角缺口但尚可撥用的算籌。",
+      "situation": "行會正在清理舊木匣，翻出一批邊角缺口、還能用的算籌。",
       "optionA": "挑齊整的擦淨",
       "outcomeA": "擺開齊整算籌排陣，比原本的還順手好看。",
       "optionB": "拿去換捆新草紙",
@@ -287,7 +287,7 @@
       "placeName": "論道茶館",
       "personality": "愛碎念",
       "situation": "說書人講到精彩處口乾舌燥，連茶碗都摸錯成鄰桌。",
-      "optionA": "笑著遞回本人碗",
+      "optionA": "遞回對方的茶碗",
       "outcomeA": "說書人順勢演成段子，全場捧腹拍案叫絕。",
       "optionB": "默默替續滿溫茶",
       "outcomeB": "說書人眼神一亮，講起俠客比平日更激昂。"
@@ -312,7 +312,7 @@
       "optionA": "鎮定改換雙手捧杯",
       "outcomeA": "動作穩得像行大禮，對桌客人跟著拱手回禮。",
       "optionB": "探頭看簾後誰坐",
-      "outcomeB": "原是個練繞口令的學徒，正對著茶壺猛點頭。"
+      "outcomeB": "原是個練說書的學徒，正對著茶壺猛點頭。"
     },
     {
       "id": "sc_29",
@@ -352,7 +352,7 @@
       "placeId": "mkt_tavern",
       "placeName": "酒樓",
       "personality": "節儉",
-      "situation": "桌角木牌寫著「惜穀不棄，贈酸菜一碟」。",
+      "situation": "桌角木牌寫著「惜食不剩，贈酸菜一碟」。",
       "optionA": "把米飯吃乾淨",
       "outcomeA": "碗亮得像新洗過，小二瞪眼多送雙倍酸菜。",
       "optionB": "剩菜荷葉包走",
@@ -477,7 +477,7 @@
       "optionA": "伸手穩住最底卷",
       "outcomeA": "整疊穩穩立住，掌櫃長舒氣連道佩服。",
       "optionB": "重綁結實麻繩",
-      "outcomeB": "打得方整挺括，掌櫃連聲誇讚像軍營手法。"
+      "outcomeB": "捆得方正結實，掌櫃連試兩次才鬆開手。"
     },
     {
       "id": "sc_44",
@@ -530,7 +530,7 @@
       "personality": "愛面子",
       "situation": "門口書生捧著厚簡冊背誦，恰好對上來客目光點頭。",
       "optionA": "挑最厚簡冊翻看",
-      "outcomeA": "展開發現裡頭夾著半卷皺巴巴的烤餅食譜。",
+      "outcomeA": "展開才發現是抄著烤餅做法的舊簡。",
       "optionB": "站直背誦三句詩",
       "outcomeB": "聲調抑揚頓挫，旁邊小童拍手叫再來一段。"
     },
@@ -565,7 +565,7 @@
       "optionA": "找竹匙翻鬆封泥",
       "outcomeA": "翻鬆後濕潤好壓，辦事夥計齊齊鬆了口氣。",
       "optionB": "提醒櫃前每個人",
-      "outcomeB": "連唸三遍之後，大家一經過盒蓋都自動按緊。"
+      "outcomeB": "連唸三遍後，大家經過罐蓋都自動按緊。"
     },
     {
       "id": "sc_52",
@@ -605,7 +605,7 @@
       "placeId": "mkt_guild",
       "placeName": "行會",
       "personality": "好勝",
-      "situation": "夥計們午歇時比賽誰能用草繩把空麻袋捆成最方正的豆腐塊。",
+      "situation": "夥計們午歇時比賽誰能用草繩把空麻袋捆成方正的方枕。",
       "optionA": "出手示範十字綁",
       "outcomeA": "捆得棱角分明，眾人湊近一看居然忘了鬆手。",
       "optionB": "挑戰單手快打結",
@@ -694,8 +694,8 @@
       "placeName": "澡堂",
       "personality": "貪吃",
       "situation": "澡堂門廊擺出小蒸籠，熱呼呼的棗糕與煮蛋剛出鍋。",
-      "optionA": "剝顆溫熱鹽水蛋",
-      "outcomeA": "泡完一身舒暢配鹹蛋，幸福得眉毛都彎起來。",
+      "optionA": "剝顆溫熱水煮蛋",
+      "outcomeA": "泡完舒暢配顆溫蛋，幸福得眉毛都彎起。",
       "optionB": "先吃軟糯棗糕",
       "outcomeB": "甜暖下肚滿心歡喜，差點忘了手拿濕毛巾。"
     },
@@ -737,10 +737,10 @@
       "placeId": "mkt_teahouse",
       "placeName": "論道茶館",
       "personality": "好奇",
-      "situation": "櫃邊掛著一塊寫有謎語的木牘，末尾兩字被風吹遮住。",
+      "situation": "櫃邊掛著寫謎語的木牘，末尾兩字被布簾遮住。",
       "optionA": "猜謎語末尾二字",
-      "outcomeA": "掀開一看猜中一字，掌櫃讚許連連點頭。",
-      "optionB": "撫平細看謎底",
+      "outcomeA": "掀簾一看猜中一字，掌櫃讚許連連點頭。",
+      "optionB": "掀簾細看謎底",
       "outcomeB": "原是店家幽默提醒，喝完熱茶可別忘結帳。"
     },
     {
@@ -748,11 +748,11 @@
       "placeId": "mkt_teahouse",
       "placeName": "論道茶館",
       "personality": "好勝",
-      "situation": "兩位老翁正擺開殘局，紅黑雙方各自剩一馬一卒僵持不下。",
+      "situation": "兩位老翁正對著棋盤弈棋，黑白雙方為一處劫爭僵持不下。",
       "optionA": "提議平手各喝茶",
       "outcomeA": "兩翁齊點頭稱妙，當場收棋改比誰喝得快。",
-      "optionB": "盯著邊角找生路",
-      "outcomeB": "指了步妙棋豁然開朗，兩翁齊齊拍大腿叫好。"
+      "optionB": "指了步妙棋豁然開朗，兩翁齊齊拍大腿叫好。",
+      "outcomeB": "指了步妙棋豁然開朗，兩翁齊拍腿叫好。"
     },
     {
       "id": "sc_69",
@@ -770,11 +770,11 @@
       "placeId": "mkt_teahouse",
       "placeName": "論道茶館",
       "personality": "愛炫耀",
-      "situation": "掌櫃新煮兩壺茶，笑請來客挑一壺當今日頭杯試飲。",
-      "optionA": "挑飄淡淡陳皮香",
-      "outcomeA": "酸甜清爽極順喉，整個人瞬間神清氣爽。",
-      "optionB": "挑飄濃郁麥香款",
-      "outcomeB": "烤麥香暖人胃口，喝完差點想再要碗炒豆。"
+      "situation": "鄰座客人把竹篩放在窗邊晾新摘菊花，陣陣清香飄過。",
+      "optionA": "幫忙搬近向陽處",
+      "outcomeA": "花瓣散出暖香，客人高興地分了一小撮菊。",
+      "optionB": "提醒避開強風口",
+      "outcomeB": "才剛挪開一陣風起，滿篩菊花差點吹散。"
     },
     {
       "id": "sc_71",
@@ -837,10 +837,10 @@
       "placeName": "酒樓",
       "personality": "愛碎念",
       "situation": "牆上木牌寫著「今日新菜：薑炒雙脆」，沒寫是哪兩脆。",
-      "optionA": "招喚跑堂問明白",
+      "optionA": "招呼跑堂問明白",
       "outcomeA": "答說是筍片與脆藕，聽完口水差點當場滴下。",
       "optionB": "直接點一盤試看",
-      "outcomeB": "端上竟是爽脆蓮藕配嫩筍，意外極下飯。"
+      "outcomeB": "端上竟是嫩筍配脆藕，香氣逼人極下飯。"
     },
     {
       "id": "sc_77",
@@ -869,8 +869,8 @@
       "placeId": "mkt_tavern",
       "placeName": "酒樓",
       "personality": "精明",
-      "situation": "兩道素菜份量相仿，合點一碗反而比各買半份實惠許多。",
-      "optionA": "合點實惠雙色菜",
+      "situation": "兩道素菜份量相仿，拼一盤比分點兩盤划算許多。",
+      "optionA": "拼一盤省下銅錢",
       "outcomeA": "省下銅錢剛好加碗熱湯，吃得既飽足又舒坦。",
       "optionB": "問跑堂今日時蔬",
       "outcomeB": "跑堂熱心介紹剛摘嫩筍，多添了兩片贈送。"
@@ -880,7 +880,7 @@
       "placeId": "mkt_tavern",
       "placeName": "酒樓",
       "personality": "溫厚",
-      "situation": "樓梯口一隻新來的學徒端著兩疊空碗，手腕發抖走得戰戰兢兢。",
+      "situation": "樓梯口一名新來的學徒端著兩疊空碗，手腕發抖走得戰戰兢兢。",
       "optionA": "起身接過上面那疊",
       "outcomeA": "學徒如釋重負，眼亮晶晶連道三聲謝謝。",
       "optionB": "出聲提醒踩穩階",
@@ -892,10 +892,10 @@
       "placeName": "酒樓",
       "personality": "好勝",
       "situation": "大廳舉辦藏鉤小遊戲，連猜中三把可多得一盤滷豆乾。",
-      "optionA": "專盯對方左手腕",
-      "outcomeA": "對方全藏右手傻了眼，笑著把豆乾分一半。",
+      "optionA": "盯住對方左手",
+      "outcomeA": "對方被盯得發笑，手裡的鉤子掉了出來。",
       "optionB": "細看對手神情猜",
-      "outcomeB": "連續猜中兩把贏得喝采，順利抱走滷豆乾。"
+      "outcomeB": "連中三把贏得喝采，順利抱走秘製滷豆乾。"
     },
     {
       "id": "sc_82",
@@ -926,7 +926,7 @@
       "personality": "愛睡",
       "situation": "街邊竹編鋪擺滿光滑竹榻，曬著冬末暖陽格外誘人。",
       "optionA": "試坐一下測堅固",
-      "outcomeA": "太舒服差點打盹，老闆以為在認真驗貨。",
+      "outcomeA": "太舒服差點打盹，攤主以為在認真驗貨。",
       "optionB": "輕拍竹面聽響聲",
       "outcomeB": "拍得像敲戰鼓，竹榻發出清脆歡快節奏。"
     },
@@ -970,7 +970,7 @@
       "personality": "愛炫耀",
       "situation": "木雕攤擺著一匹駿馬與一隻憨厚水牛，旁人討論哪隻雕工精細。",
       "optionA": "指著馬腿誇線條",
-      "outcomeA": "誇完才覺馬頭與鞍飾看反，自己忍不住發笑。",
+      "outcomeA": "誇得起勁才發現馬蹄雕成圓胖的熊掌形狀。",
       "optionB": "捧起水牛說沉穩",
       "outcomeB": "攤主一聽遇到知音，眉開眼笑聊起選木秘訣。"
     },
@@ -992,7 +992,7 @@
       "personality": "謹慎",
       "situation": "路邊藥攤擺出曬乾的草根與樹皮，老闆熱情招手邀人免費聞香。",
       "optionA": "遠看先問草藥名",
-      "outcomeA": "老闆眉飛色舞，多送一小撮清涼薄荷葉。",
+      "outcomeA": "掌櫃眉飛色舞，多送一小撮清涼薄荷葉。",
       "optionB": "輕嗅一下確認乾",
       "outcomeB": "香氣爽利無霉味，放心買包乾艾草驅蚊。"
     },
@@ -1034,7 +1034,7 @@
       "placeId": "mkt_smithy",
       "placeName": "鐵匠鋪",
       "personality": "豪爽",
-      "situation": "鋪外木馬車的鐵箍鬆脫了一半，學徒正找合手木槌。",
+      "situation": "鋪外馬車的鐵箍鬆脫了一半，學徒正找合手木槌。",
       "optionA": "幫忙遞來長木槌",
       "outcomeA": "學徒兩下敲穩鐵箍，兩人齊齊點頭鬆口氣。",
       "optionB": "扶穩車輪不亂滾",
