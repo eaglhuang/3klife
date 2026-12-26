@@ -138,3 +138,48 @@
 |D/hero-requests.json、idle-proposals.json|只有註解提到|不會|不改|
 
 三步生活引導（LifeFirstGuide，zh-TW:7180-7183）沒有阿米。
+
+
+## R30：第一年不寫死洛陽（城名用玩家自選的出生城）
+
+### R30 盤點：寫死「洛陽」（origin/cloud/stack-1228-a @ 1a11c96c4d）
+
+路徑省略 `assets/`。結論：第一年誤用共 3 處畫面（街景標題、城市地圖標題、大廳城池卡），另有 2 處不顯示城名的寫死預設。
+
+| 檔:行 | 原文 | 第一年看得到 | 該換 | 做法 |
+|---|---|---|---|---|
+| scripts/ui/life/cocos/LifeProtoScene.ts:43,4965 | `${cityNameJson.name}・${place}`（=洛陽・市井大街） | 會（出去逛逛頂欄） | 換 | 改用 homeCityName() |
+| scripts/ui/life/cocos/LifeCityMapPanel.ts:9,353 | `${this.city.name}城`（=洛陽城） | 會（城市地圖） | 換 | 標題改 homeCityName()；分區、景點資料照用 |
+| resources/data/life-city-map.luoyang.json:3-4 | cityId luoyang、name 洛陽 | 經上兩列顯示 | 資料不改 | 當共用城市骨架，只是不再讀它的 name |
+| scripts/ui/scenes/LobbyScene.ts:3115-3116 | 城池卡起點＝profiles[0]（洛陽） | 會（大廳城卡） | 換 | 起點改出生城；沒有該城 profile 時蓋掉 cityName、藏「換城」 |
+| resources/data/city-profiles.provisional.json:6-7,27 | 只有洛陽、許昌兩城 | 同上 | 資料不改 | 補各出生城 profile 另案（特產、物價需企劃） |
+| i18n 四語 `ui.cityHub.name.luoyang`（zh-TW.json:5784） | 洛陽／Luoyang | 同上 | 鍵保留 | 出生城名改走 `world.city.<id>` |
+| scripts/ui/life/LifeMarketRunner.ts:42（呼叫端沒帶 cityId） | 退回第一座（洛陽）物價 | 只影響數值 | 建議換 | 傳出生城；無 profile 仍退回第一座 |
+| resources/data/street-passerby-backfill.provisional.json:5（用在 LifeProtoScene.ts:3917） | defaultCityId luoyang | 只影響路人數 | 可不動 | 不顯示城名 |
+
+## 不用換
+| 類別 | 位置 | 理由 |
+|---|---|---|
+| 地圖城點 | world-geo.v1.json、world-city-*owner*.json、CityZhNames.ts:7、`world.city.luoyang` | 真正的洛陽城 |
+| 洛陽太學 | Academy*/Luoyang* 程式、academy-*.json、`ui.academy.*`、ACAD* parts、NurtureSkillDefs | 學府名；解鎖要第 4 年（academy-school-unlock.json:8），鎖住的名稱第一年可能看到但屬地名 |
+| 歷練卡 | outing-cards.json:424,450「洛陽清匪」 | 地點是司隸洛陽，非玩家城 |
+| 角色台詞 | lord-lines、lobby-lines、season/autumn、gift、sun-jian、hall-chat、npc-pool elder:54,690／innkeeper:718、storytelling | 談史事或「別處的洛陽」；出生在司隸的玩家聽「走過洛陽」略怪，可接受 |
+| 史事／成語／列傳 | SeasonChronicle.ts:126、ChronicleText.ts:34、generals*.json、紙貴洛陽 | 史實 |
+| 未上畫面／非成品 | SeasonShowDemoData.ts:18（UI 無引用）、tests、docs、scratch、artifacts | 玩家看不到 |
+
+## 出生城怎麼取
+- **沒有「出生城」欄位**。開局只選州與出身：`GameSession._playerSeatId`（GameSession.ts:1483，getter 5827；存檔 `playerSeatId`，PlayerSaveService.ts:462）、`playerOriginId`。
+- 有效州：`session.playerHallMapSeat`（GameSession.ts:5831）；舊檔沒選過退回出身對應州，再退荊州。
+- 主城：`resources/data/world-city-start-owner.v1.json` 的 `playerCities[州][0]`（檔內註明第一座是主城）。讀表模組 `core/world/CityStartOwners.ts`，目前沒有匯出取主城的函式。此表不受 worldTableOn 開關影響即可直接查。
+- **沒有現成的「取出生城顯示名」函式**。可用零件：`cityZhFallback(id)`（CityZhNames.ts 末段）＋ `tr('world.city.<id>')`。`pickHomeCity`（ui/world/WorldMapPortrait.ts:64）只吃大地圖的歸屬資料，不適合。
+- 建議在 CityStartOwners.ts 加：
+  `homeCityId(seat) = TABLE.playerCities[seat]?.[0] ?? 'xiangyang'`
+  `homeCityName(seat, t) = t('world.city.' + id, cityZhFallback(id))`
+- 各州主城：司隸洛陽、豫許昌、兗陳留、徐下邳、青臨淄、冀鄴、幽薊城、并晉陽、涼武威、益成都、荊襄陽、揚建業、交番禺。
+
+## 要總 PM 知道
+- 玩家選的是州不是城；「自選出生城」目前等於該州主城。選司隸者出生城就是洛陽（顯示洛陽正確），但開局表另把洛陽列給董卓（playerCities 會覆寫）。
+- 同類問題（非洛陽）：LobbyCityHubController.ts:93-97 寫死 `新野／荊州／蜀漢舊部`，城卡的陣營欄仍顯示它，建議一併處理。
+
+## 工時（粗估）
+helper＋測試 10、街景與城市地圖標題 10、大廳城卡 20、市場 cityId 5、實機看四語 10 ＝ **約 55 分鐘**（不含補各城 profile；新野欄位另加約 10 分鐘）。
