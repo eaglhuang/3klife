@@ -5,7 +5,6 @@ import { assert, TestSuite } from './TestRunner';
 import {
     branchShortcutVisible,
     buildFamilyOverviewGroups,
-    familyOverviewHotspotVisible,
     type SpiritFamilyStateRow,
 } from '../assets/scripts/core/systems/FamilyOverviewHotspot';
 
@@ -15,11 +14,6 @@ function row(key: string, depth: number, fame: number, main: string | null = nul
 
 export function createFamilyOverviewHotspotSuite(): TestSuite {
     const suite = new TestSuite('FamilyOverviewHotspot (PROG-2-1202 世家總覽熱點)');
-
-    suite.test('世家系統未解鎖時熱點隱藏，解鎖後顯示', () => {
-        assert.isFalse(familyOverviewHotspotVisible(false));
-        assert.isTrue(familyOverviewHotspotVisible(true));
-    });
 
     suite.test('世家入口捷徑只在武將已形成分支時顯示', () => {
         assert.isFalse(branchShortcutVisible(false));

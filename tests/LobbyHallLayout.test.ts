@@ -67,7 +67,7 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         assert.equals('item', resolveHallTheme({ ...input, festivalId: 'cny', itemBackgroundPath: 'item' }, config).backgroundPath);
     });
 
-    suite.test('推進一季鈕在右下角（PROG-2-9953），不與底欄、世家面板、信箱入口重疊', () => {
+    suite.test('推進一季鈕在右下角（PROG-2-9953），不與底欄、信箱入口重疊', () => {
         const W = 1920, H = 1080;
         const rect = (n: SpecNode) => {
             const w = n.widget!;
@@ -82,11 +82,11 @@ export function createLobbyHallLayoutSuite(): TestSuite {
         assert.isTrue(back.widget!.right! <= 40 && back.widget!.bottom! <= 40);
         assert.isTrue(back.width! >= 160 && back.height! >= 64);
         const br = rect(back);
-        for (const id of ['dock', 'clan']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+        for (const id of ['dock']) assert.isFalse(overlap(br, rect(findById(root, `lobby-hall-screen.${id}`)!)));
         // 信箱入口（MindRequestPanel）：右 250、底 38、150x56，要貼在推進鈕左側
         const mail = { l: W - 250 - 150, r: W - 250, t: H - 38 - 56, b: H - 38 };
         assert.isFalse(overlap(br, mail));
-        for (const id of ['dock', 'clan']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
+        for (const id of ['dock']) assert.isFalse(overlap(mail, rect(findById(root, `lobby-hall-screen.${id}`)!)));
     });
 
     suite.test('.json 與 .layout.json 內容一致', () => {

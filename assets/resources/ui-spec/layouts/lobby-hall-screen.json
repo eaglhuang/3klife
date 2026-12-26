@@ -1010,67 +1010,6 @@
             ]
           },
           {
-            "type": "panel",
-            "name": "LobbyHallScreen_div_67",
-            "widget": {
-              "top": 782,
-              "right": 24
-            },
-            "_ucufId": "lobby-hall-screen.clan",
-            "width": 400,
-            "height": 150,
-            "layout": {
-              "type": "vertical",
-              "alignItems": "start",
-              "paddingTop": 14,
-              "paddingRight": 18,
-              "paddingBottom": 14,
-              "paddingLeft": 18
-            },
-            "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_67",
-            "children": [
-              {
-                "type": "label",
-                "name": "LobbyHallScreen_div_68",
-                "width": 360,
-                "height": 35,
-                "text": "道場總覽",
-                "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_68",
-                "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-68"
-              },
-              {
-                "type": "container",
-                "name": "LobbyHallScreen_div_69",
-                "width": 360,
-                "height": 48,
-                "layout": {
-                  "type": "vertical",
-                  "alignItems": "start"
-                },
-                "children": [
-                  {
-                    "type": "label",
-                    "name": "LobbyHallScreen_div_70",
-                    "width": 360,
-                    "height": 24,
-                    "text": "管理麾下世家與英靈 · 已成家族 1",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_70",
-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-70"
-                  },
-                  {
-                    "type": "label",
-                    "name": "LobbyHallScreen_div_71",
-                    "width": 360,
-                    "height": 24,
-                    "text": "張氏一門 · 主卡 張飛 · 深度 2 · 名聲 340",
-                    "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_71",
-                    "textKey": "auto.lobby-hall-screen.lobby-hall-screen-div-71"
-                  }
-                ]
-              }
-            ]
-          },
-          {
             "type": "container",
             "name": "LobbyHallScreen_nav_1",
             "widget": {
