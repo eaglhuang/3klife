@@ -1,0 +1,363 @@
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index 20abc5c29..a632aec11 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -153,6 +153,7 @@ export class TurnFlowManager {
+     let duelSeen = false;
+     let presentationWaitedSec = 0;
+     this._drainGraceSec = 0;
++    // 重排一律包一層新函式：引擎對「仍在排程中（含執行中）的同一個函式」只改間隔不新增，回呼跑完就一起移除
+     const checkAdvanceSafety = (): void => {
+       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
+         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
+@@ -166,14 +167,14 @@ export class TurnFlowManager {
+             this.finalizeAdvance();
+             return;
+           }
+-          duelSeen = true; this.scene.scheduleOnce(checkAdvanceSafety, 1); return;
++          duelSeen = true; this.scene.scheduleOnce(() => checkAdvanceSafety(), 1); return;
+         }
+-        if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(checkAdvanceSafety, BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
++        if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(() => checkAdvanceSafety(), BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
+         // 敵方回合演出還在播（佇列等待已放寬）：安全解鎖順延一次，順延秒數受佇列等待硬上限限制（PROG-2-11104）
+         if (c.isDrainingCombatVisual && this._drainGraceSec > 0) {
+           const graceSec = this._drainGraceSec;
+           this._drainGraceSec = 0;
+-          this.scene.scheduleOnce(checkAdvanceSafety, graceSec);
++          this.scene.scheduleOnce(() => checkAdvanceSafety(), graceSec);
+           return;
+         }
+         UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] isAdvancingTurn safety-reset（超時 20s），強制解鎖');
+@@ -275,6 +276,7 @@ export class TurnFlowManager {
+         isAdvancingTurn: c.isAdvancingTurn,
+         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
+         duelPanelActive: c.isDuelPanelActive,
++        ultCutinActive: c.isUltCutinActive === true,
+       })) { this.scheduleAutoPlayEndTurn(); return; }
+       if (this._pauseForKeyMoment()) return;
+       this._autoPlayEndTurnNow();
+@@ -350,7 +352,7 @@ export class TurnFlowManager {
+     this._autoPauseClose = close;
+     const watch = (): void => {
+       if (this._autoPauseClose !== close || !this.scene.isValid) return;
+-      if (this.bridge.isAutoPlayActive && !this.ctx.ctrl?.state.battleEndAnnounced) { this.scene.scheduleOnce(watch, 0.5); return; }
++      if (this.bridge.isAutoPlayActive && !this.ctx.ctrl?.state.battleEndAnnounced) { this.scene.scheduleOnce(() => watch(), 0.5); return; }
+       close();
+       // 自動代打被關掉但戰鬥未結束：照「我來指揮」收尾（例如叫陣仍要讓玩家選）
+       settle(this.ctx.ctrl?.state.battleEndAnnounced ? () => { this.ctx.isDuelPanelActive = false; this._duelDecisionPending = false; } : onTakeOver);
+diff --git a/assets/scripts/core/systems/AutoPlay.ts b/assets/scripts/core/systems/AutoPlay.ts
+index 37399c05b..5fbf139f5 100644
+--- a/assets/scripts/core/systems/AutoPlay.ts
++++ b/assets/scripts/core/systems/AutoPlay.ts
+@@ -43,9 +43,11 @@ export interface AutoPlayEndTurnState {
+     isAdvancingTurn: boolean;
+     waitingDuelPlacement: boolean;
+     duelPanelActive: boolean;
++    /** 奧義特寫播放中（或排隊中） */
++    ultCutinActive?: boolean;
+ }
+ 
+-/** 現在是否該替玩家按結束回合：自動代打中、戰鬥沒結束、回合沒在推進、沒在等出陣或單挑 */
++/** 現在是否該替玩家按結束回合：自動代打中、戰鬥沒結束、回合沒在推進、沒在等出陣或單挑、沒有奧義特寫 */
+ export function shouldAutoEndTurn(s: AutoPlayEndTurnState): boolean {
+-    return s.active && !s.battleEnded && !s.isAdvancingTurn && !s.waitingDuelPlacement && !s.duelPanelActive;
++    return s.active && !s.battleEnded && !s.isAdvancingTurn && !s.waitingDuelPlacement && !s.duelPanelActive && !s.ultCutinActive;
+ }
+diff --git a/tests/AutoEndTurnHint.test.ts b/tests/AutoEndTurnHint.test.ts
+index 391c32568..27663fc6d 100644
+--- a/tests/AutoEndTurnHint.test.ts
++++ b/tests/AutoEndTurnHint.test.ts
+@@ -7,28 +7,12 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { AUTO_END_TURN_HINT_KEY, TUTORIAL_AUTO_ADVANCE_KEY, pickAutoEndHint, duelButtonLabel, isEndTurnLocked, shouldShowAutoEndTurnHint } from '../assets/scripts/battle/shared/AutoEndTurnHint';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+-class FakeClock {
+-    public now = 0;
+-    private queue: Array<{ at: number; fn: () => void }> = [];
+-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
+-    public advance(seconds: number): void {
+-        const end = this.now + seconds;
+-        for (;;) {
+-            this.queue.sort((a, b) => a.at - b.at);
+-            const next = this.queue[0];
+-            if (!next || next.at > end) break;
+-            this.queue.shift();
+-            this.now = next.at;
+-            next.fn();
+-        }
+-        this.now = end;
+-    }
+-}
+ 
+-interface Rig { ctrl: any; ctx: any; clock: FakeClock; flow: any; toasts: Array<{ msg: string; opts: any }>; locks: boolean[]; turn: () => number }
++interface Rig { ctrl: any; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; toasts: Array<{ msg: string; opts: any }>; locks: boolean[]; turn: () => number }
+ 
+ function setup(opts: { reached: boolean; delegate: boolean }): Rig {
+     services().initialize();
+diff --git a/tests/EnemyTurnDrainBudget.test.ts b/tests/EnemyTurnDrainBudget.test.ts
+index cfe8ecc19..d792b2664 100644
+--- a/tests/EnemyTurnDrainBudget.test.ts
++++ b/tests/EnemyTurnDrainBudget.test.ts
+@@ -35,7 +35,9 @@ function simulate(turn: Turn, userScale: number): { needSec: number; leftAtFinal
+     let now = 0;
+     const timers: Array<{ at: number; fn: () => void }> = [];
+     const after = (sec: number, fn: () => void): void => { timers.push({ at: now + sec, fn }); };
+-    const scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => after(delay / scale(), fn) };
++    // 照引擎行為：同一個函式仍在排程中（含正在執行）時再排，不會新增
++    const live = new Set<() => void>();
++    const scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { if (live.has(fn)) return; live.add(fn); after(delay / scale(), () => { try { fn(); } finally { live.delete(fn); } }); } };
+     const ctx: any = { isAdvancingTurn: false, isDuelPanelActive: false, isDrainingCombatVisual: false, combatVisualQueue: [] as Task[] };
+     let startedAt = 0, endedAt = 0, left = -1, running = 0;
+     const next = (): void => {
+diff --git a/tests/TurnAdvanceNeverStuck.test.ts b/tests/TurnAdvanceNeverStuck.test.ts
+index 8514b124d..91f5682b2 100644
+--- a/tests/TurnAdvanceNeverStuck.test.ts
++++ b/tests/TurnAdvanceNeverStuck.test.ts
+@@ -15,6 +15,7 @@ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/battle/views/BattleUIBridge';
+ import { BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from '../assets/scripts/battle/views/BattlePresentationTiming';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+@@ -22,26 +23,8 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
+ const neverResolves = (): Promise<never> => new Promise<never>(() => undefined);
+ const silent = { warn: () => undefined };
+ 
+-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行 */
+-class FakeClock {
+-    public now = 0;
+-    private queue: Array<{ at: number; fn: () => void }> = [];
+-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
+-    public advance(seconds: number): void {
+-        const end = this.now + seconds;
+-        for (;;) {
+-            this.queue.sort((a, b) => a.at - b.at);
+-            const next = this.queue[0];
+-            if (!next || next.at > end) break;
+-            this.queue.shift();
+-            this.now = next.at;
+-            next.fn();
+-        }
+-        this.now = end;
+-    }
+-}
+ 
+-function setupFlow(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
++function setupFlow(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+diff --git a/tests/TurnFlowAutoPlay.test.ts b/tests/TurnFlowAutoPlay.test.ts
+index e76d82f9c..9a29f1375 100644
+--- a/tests/TurnFlowAutoPlay.test.ts
++++ b/tests/TurnFlowAutoPlay.test.ts
+@@ -4,29 +4,12 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行（同 TurnFlowDuelStuck） */
+-class FakeClock {
+-    public now = 0;
+-    private queue: Array<{ at: number; fn: () => void }> = [];
+-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
+-    public advance(seconds: number): void {
+-        const end = this.now + seconds;
+-        for (;;) {
+-            this.queue.sort((a, b) => a.at - b.at);
+-            const next = this.queue[0];
+-            if (!next || next.at > end) break;
+-            this.queue.shift();
+-            this.now = next.at;
+-            next.fn();
+-        }
+-        this.now = end;
+-    }
+-}
+ 
+-function setup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
++function setup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 100000, str: 80, int: 80, lea: 80 });
+diff --git a/tests/TurnFlowDuelStuck.test.ts b/tests/TurnFlowDuelStuck.test.ts
+index 42e47b60a..341aa368c 100644
+--- a/tests/TurnFlowDuelStuck.test.ts
++++ b/tests/TurnFlowDuelStuck.test.ts
+@@ -5,29 +5,12 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行 */
+-class FakeClock {
+-    public now = 0;
+-    private queue: Array<{ at: number; fn: () => void }> = [];
+-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
+-    public advance(seconds: number): void {
+-        const end = this.now + seconds;
+-        for (;;) {
+-            this.queue.sort((a, b) => a.at - b.at);
+-            const next = this.queue[0];
+-            if (!next || next.at > end) break;
+-            this.queue.shift();
+-            this.now = next.at;
+-            next.fn();
+-        }
+-        this.now = end;
+-    }
+-}
+ 
+-function setup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
++function setup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+diff --git a/tests/TurnSafetyReschedule.test.ts b/tests/TurnSafetyReschedule.test.ts
+new file mode 100644
+index 000000000..b36c4779a
+--- /dev/null
++++ b/tests/TurnSafetyReschedule.test.ts
+@@ -0,0 +1,55 @@
++// @spec-source → 回合逾時保底：回呼裡重排同一個函式會被引擎丟掉
++import { TroopType } from '../assets/scripts/shared/CommonEnums';
++import { TestSuite, assert } from './TestRunner';
++import { EngineLikeClock } from './helpers/engineLikeClock';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
++
++function setup(autoPlay = false) {
++    services().initialize();
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    ctrl.deployTroop(TroopType.Infantry, 1);
++    const clock = new EngineLikeClock();
++    const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isUltCutinActive: false, isDrainingCombatVisual: false };
++    const bridge = { isAutoPlayActive: autoPlay, refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
++    const flow = new TurnFlowManager(ctx, clock.scene as any, bridge as any);
++    return { ctrl, ctx, clock, flow, turn: () => services().battle.getSnapshot().turn };
++}
++
++export function createTurnSafetyRescheduleSuite(): TestSuite {
++    const suite = new TestSuite('TurnSafetyReschedule (回合逾時保底)');
++
++    for (const flag of ['isUltCutinActive', 'isDuelPanelActive'] as const) {
++        suite.test(`${flag} 一直不放掉：超過演出上限後強制解鎖，敵方回合補結算`, () => {
++            const { ctrl, ctx, clock, flow, turn } = setup();
++            const before = turn();
++            flow.onEndTurn();
++            ctx[flag] = true;
++            clock.advance(120);
++            assert.isFalse(ctx.isAdvancingTurn, '保底應解鎖');
++            assert.isFalse(ctx[flag], '卡住的旗標應放掉');
++            assert.isTrue(ctrl.canAdvanceBattleTurn());
++            assert.equals(before + 1, turn());
++        });
++    }
++
++    suite.test('代打中有奧義特寫：不按結束回合，特寫結束後才推進', () => {
++        const { ctx, clock, flow, turn } = setup(true);
++        const before = turn();
++        ctx.isUltCutinActive = true;
++        flow.scheduleAutoPlayEndTurn();
++        clock.advance(10);
++        assert.isFalse(ctx.isAdvancingTurn);
++        assert.equals(before, turn());
++        ctx.isUltCutinActive = false;
++        clock.advance(1.5);
++        assert.isTrue(ctx.isAdvancingTurn || turn() > before, '特寫結束後應推進');
++    });
++
++    return suite;
++}
+diff --git a/tests/UltCutinPlaceholder.test.ts b/tests/UltCutinPlaceholder.test.ts
+index 8885eb492..383684e7a 100644
+--- a/tests/UltCutinPlaceholder.test.ts
++++ b/tests/UltCutinPlaceholder.test.ts
+@@ -24,6 +24,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { portraitCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
++import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+ const { UltCutinDirector, SILHOUETTE_FALLBACK_PATH } = require('../assets/scripts/battle/views/UltCutinDirector');
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+@@ -87,26 +88,8 @@ const REAL_CONFIG = {
+     outro: { duration: 0.4 },
+ };
+ 
+-/** 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行（同 TurnFlowDuelStuck） */
+-class FakeClock {
+-    public now = 0;
+-    private queue: Array<{ at: number; fn: () => void }> = [];
+-    public readonly scene = { isValid: true, scheduleOnce: (fn: () => void, delay = 0) => { this.queue.push({ at: this.now + delay, fn }); } };
+-    public advance(seconds: number): void {
+-        const end = this.now + seconds;
+-        for (;;) {
+-            this.queue.sort((a, b) => a.at - b.at);
+-            const next = this.queue[0];
+-            if (!next || next.at > end) break;
+-            this.queue.shift();
+-            this.now = next.at;
+-            next.fn();
+-        }
+-        this.now = end;
+-    }
+-}
+ 
+-function flowSetup(): { ctrl: BattleController; ctx: any; clock: FakeClock; flow: any; turn: () => number } {
++function flowSetup(): { ctrl: BattleController; ctx: any; clock: InstanceType<typeof FakeClock>; flow: any; turn: () => number } {
+     services().initialize();
+     const ctrl = new BattleController();
+     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+diff --git a/tests/helpers/engineLikeClock.ts b/tests/helpers/engineLikeClock.ts
+new file mode 100644
+index 000000000..66f597f98
+--- /dev/null
++++ b/tests/helpers/engineLikeClock.ts
+@@ -0,0 +1,29 @@
++/**
++ * 假時鐘：scheduleOnce 依延遲排隊，advance 依時間順序執行。
++ * 照引擎行為（Cocos Scheduler.schedule）：同一個函式仍在排程中（含正在執行）時再排，不會新增第二次。
++ */
++export class EngineLikeClock {
++    public now = 0;
++    private queue: Array<{ at: number; fn: () => void }> = [];
++    private running: (() => void) | null = null;
++    public readonly scene = {
++        isValid: true,
++        scheduleOnce: (fn: () => void, delay = 0): void => {
++            if (fn === this.running || this.queue.some((t) => t.fn === fn)) return;
++            this.queue.push({ at: this.now + delay, fn });
++        },
++    };
++    public advance(seconds: number): void {
++        const end = this.now + seconds;
++        for (;;) {
++            this.queue.sort((a, b) => a.at - b.at);
++            const next = this.queue[0];
++            if (!next || next.at > end) break;
++            this.queue.shift();
++            this.now = next.at;
++            this.running = next.fn;
++            try { next.fn(); } finally { this.running = null; }
++        }
++        this.now = end;
++    }
++}
