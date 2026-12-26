@@ -22,6 +22,8 @@ import {
     view,
 } from 'cc';
 import { SceneLoadProgress, setUnknownTotalTemplate } from '../../shared/SceneLoadProgress';
+import { coverDeadline } from '../../shared/CoverDeadline';
+import { SceneName } from '../../core/config/Constants';
 import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
@@ -1818,6 +1820,7 @@ export class LoadingScene extends Component {
         if (!target.name) return;
 
         UCUFLogger.info(LogCategory.LIFECYCLE, `[LoadingScene] 開始預載入 ${target.name}...`);
+        coverDeadline.arm(); // 已在倒數就不重設
 
         if (sys.isNative) {
             // @ts-ignore
@@ -1860,7 +1863,10 @@ export class LoadingScene extends Component {
 
             // No await allowed between decRef and loadScene.
             director.loadScene(target.name, (error: Error | null) => {
-                if (!error) return;
+                if (!error) {
+                    if (target.name !== SceneName.Battle) coverDeadline.done(); // 戰場要等自己揭開畫面
+                    return;
+                }
                 SceneLoadProgress.fail();
                 // loadScene failed: bg already released, reload it so the screen is not blank.
                 this._restoreMirrorArt();
