@@ -1,0 +1,125 @@
+diff --git a/assets/scripts/ui/coreux/MailboxLayout.ts b/assets/scripts/ui/coreux/MailboxLayout.ts
+index 270e3ec65..af259c12d 100644
+--- a/assets/scripts/ui/coreux/MailboxLayout.ts
++++ b/assets/scripts/ui/coreux/MailboxLayout.ts
+@@ -7,6 +7,7 @@
+ import type { MailItem } from './MailboxModel';
+ import { mailSummary, nextMail } from './MailboxModel';
+ import type { MailboxT } from './MailboxText';
++import { porcelainMail } from './MailboxSkin';
+ import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxRows, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+ export const MAIL_BG = 'life/scenes/gov_office';
+@@ -179,6 +180,11 @@ function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: Ma
+ }
+ 
+ export function mailboxScreen(width: number, height: number, view: MailboxView, t: MailboxT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
++    const screen = mailboxDraft(width, height, view, t, insets);
++    return { frame: screen.frame, items: porcelainMail(screen.items) };
++}
++
++function mailboxDraft(width: number, height: number, view: MailboxView, t: MailboxT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+     const f = uxFrame(width, height, insets);
+     const p = f.portrait;
+     const out = uxBackdrop(f, MAIL_BG);
+diff --git a/assets/scripts/ui/coreux/MailboxSkin.ts b/assets/scripts/ui/coreux/MailboxSkin.ts
+new file mode 100644
+index 000000000..aca43ad1e
+--- /dev/null
++++ b/assets/scripts/ui/coreux/MailboxSkin.ts
+@@ -0,0 +1,59 @@
++/**
++ * MailboxSkin — 季報信箱整頁的白瓷外觀（純函式）。版面與點擊不變，只換底色、外框、字色與材質。
++ * 帶箭頭圖示的鈕不套材質圖：箭頭畫在鈕自己的底上，材質圖會蓋住它。
++ */
++import { BUTTON, MAIN_GLAZE, SKIN } from './AcademyMobileSkin';
++import type { UxBox, UxButton, UxItem, UxPaintSpec, UxTextColor } from './UxDraw';
++
++const EDGE = '#d9b45a';
++const paint = (fill: string, radius: number, edge: string = EDGE, line = 3): UxPaintSpec => ({ fill, edge, line, radius });
++const ink = (fill: string, edge?: string, line?: number): NonNullable<UxButton['paint']> => ({ ...paint(fill, 24, edge, line), text: SKIN.ink, sub: SKIN.ink });
++
++export const MAIL_SKIN = {
++    /** 蓋在場景上的白霧 */
++    veil: paint('#eef6f9e0', 0, '#eef6f900', 0),
++    header: paint(SKIN.panel, 0),
++    paper: paint('#ffffff', 24),
++    button: ink('#ffffff'),
++    row: ink(SKIN.panel),
++    rowOn: ink(SKIN.goldPale, '#b8862c', 6),
++    rowDone: ink('#e3edf1', '#b9cdd6'),
++} as const;
++
++/** 原本深底用的字色換成白底看得清楚的字色 */
++const TINT: Partial<Record<UxTextColor, string>> = { cream: SKIN.ink, dim: '#4d6b78', hi: SKIN.goldDeep };
++
++function button(item: UxButton): UxButton {
++    const off = { offPaint: BUTTON.off };
++    if (item.style === 'gold') return { ...item, ...off, paint: MAIN_GLAZE, material: 'main' };
++    if (item.style === 'rowOn' || item.style === 'rowDone') return { ...item, ...off, paint: MAIL_SKIN[item.style] };
++    if (item.style === 'row') return { ...item, ...off, paint: MAIL_SKIN.row, material: 'sub' };
++    return { ...item, ...off, paint: MAIL_SKIN.button, ...(item.icon ? {} : { material: 'capsule' as const }) };
++}
++
++export function porcelainMail(items: readonly UxItem[]): UxItem[] {
++    const out: UxItem[] = [];
++    let veiled = false;
++    let onTag = false;
++    for (const item of items) {
++        const tagText: boolean = onTag;
++        onTag = item.k === 'box' && item.style === 'tag';
++        if (item.k === 'button') { out.push(button(item)); continue; }
++        if (item.k === 'text') {
++            const tint = tagText ? undefined : TINT[item.color];
++            out.push(tint ? { ...item, tint } : item);
++            continue;
++        }
++        if (item.k === 'box' && item.style === 'header') { out.push({ ...item, paint: MAIL_SKIN.header }); continue; }
++        if (item.k === 'box' && item.style === 'paper') { out.push({ ...item, paint: MAIL_SKIN.paper, material: 'panel' }); continue; }
++        // 第一張鋪滿的圖是整頁底圖：提亮後蓋一層白霧
++        if (item.k === 'image' && !item.framed && !veiled) {
++            veiled = true;
++            const veil: UxBox = { k: 'box', style: 'panel', paint: MAIL_SKIN.veil, x: item.x, y: item.y, w: item.w, h: item.h };
++            out.push({ ...item, bright: 1 }, veil);
++            continue;
++        }
++        out.push(item);
++    }
++    return out;
++}
+diff --git a/assets/scripts/ui/coreux/UxPainter.ts b/assets/scripts/ui/coreux/UxPainter.ts
+index 73160eeea..d0974845e 100644
+--- a/assets/scripts/ui/coreux/UxPainter.ts
++++ b/assets/scripts/ui/coreux/UxPainter.ts
+@@ -205,7 +205,7 @@ export class UxPainter {
+         if (item.slant || item.tail) { this._shape(slot.g, item); return slot; }
+         if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]); return slot; }
+         // 標題列只有下緣一條金線
+-        const { fill, edge, line } = UX_BOX.header;
++        const { fill, edge, line } = item.paint ?? UX_BOX.header;
+         const lw = line * (this._frame!.portrait ? 0.5 : 1);
+         slot.g.clear();
+         slot.g.fillColor = hex(fill);
+diff --git a/tests/CoreUxMailbox.test.ts b/tests/CoreUxMailbox.test.ts
+index c8bad5acc..56137b201 100644
+--- a/tests/CoreUxMailbox.test.ts
++++ b/tests/CoreUxMailbox.test.ts
+@@ -258,5 +258,18 @@ export function createCoreUxMailboxSuite(): TestSuite {
+         assert.equals('已譯', mailboxText(() => '已譯')('ui.mailbox.back'));
+     });
+ 
++    suite.test('整頁白瓷：沒有深咖啡底，白底上的字用深色，標籤字維持淺色', () => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const drawn = mailboxScreen(w, h, { items: [life('g1'), ...notes()], openKey: 'life:g1', page: 0, answered: false, findable: true }, t).items;
++            drawn.forEach((d, i) => {
++                if (d.k === 'button') assert.isTrue(!!d.paint, d.name);
++                if (d.k === 'box' && (d.style === 'header' || d.style === 'paper')) assert.isTrue(!!d.paint, d.style);
++                if (d.k !== 'text' || (d.color !== 'cream' && d.color !== 'dim')) return;
++                const before = drawn[i - 1];
++                assert.equals(before?.k === 'box' && before.style === 'tag', !d.tint, d.text);
++            });
++        }
++    });
++
+     return suite;
+ }
