@@ -1,0 +1,167 @@
+From c7a0725304b259f77d061e5b9cc1d1716f7cf09e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:31:49 +0000
+Subject: [PATCH] =?UTF-8?q?feat(defense):=20=E9=A6=96=E5=B9=B4=E5=B9=B4?=
+ =?UTF-8?q?=E7=B5=82=E5=AE=88=E5=9F=8E=E8=BC=B8=E4=BA=86=E4=B9=9F=E4=B8=8D?=
+ =?UTF-8?q?=E6=89=A3=E4=BA=BA=E5=8F=A3=E8=88=87=E4=B8=BB=E5=B0=87=E5=A3=BD?=
+ =?UTF-8?q?=E5=91=BD=E4=B8=8A=E9=99=90?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts |  9 ++++---
+ tests/DefenseBattle.test.ts                 | 21 ++++++++++-----
+ tests/YearEndDefense.test.ts                | 29 +++++++++++++++++++++
+ 3 files changed, 48 insertions(+), 11 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 7807c706d..ac73ff99a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10618,8 +10618,10 @@ export class GameSession implements AcademyRecordPort {
+             const entry = settlement.entries.find((e) => e.generalId === g.id);
+             return entry ? awakenHiddenFactors(g, entry.newMilestones) : g;
+         });
++        // 首年年終守城沒打贏（使用者 12/26 裁決）：主將不扣押、不斬首、不被招降，壽命上限與城中人口也不扣；民心等其餘懲罰照舊
++        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
+         // 戰傷減損（武將壽命系統 §E-1，PROG-2-1570）：重傷的出陣武將壽命上限扣 1 年
+-        const hpRatios = options.hpRatioAfterBattle;
++        const hpRatios = spareOwnLead ? undefined : options.hpRatioAfterBattle;
+         if (hpRatios) {
+             roster = roster.map((g) => (g.id in hpRatios ? applyWarInjury(g, hpRatios[g.id]) : g));
+         }
+@@ -10676,8 +10678,6 @@ export class GameSession implements AcademyRecordPort {
+             this._tallyNotices.push(duelFallenSpec(dead.name ?? dead.id));
+             this._recordEpitaph(dead, 'battle');
+         }
+-        // 首年年終守城沒打贏：我方主將不扣押、不斬首、不被招降（使用者 12/26 裁決）；其餘懲罰照舊
+-        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
+         const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
+         roster = captured.roster;
+ 
+@@ -10760,7 +10760,8 @@ export class GameSession implements AcademyRecordPort {
+         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
+         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {
+             const before = this._cityEconomy;
+-            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' ? 'rout' : 'defeat', defense ?? undefined);
++            // 首年守城即使大敗也只扣民心，不扣人口
++            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' && this._clock.state.currentYear !== 1 ? 'rout' : 'defeat', defense ?? undefined);
+             ledger.morale = this._cityEconomy.morale - before.morale;
+             ledger.populationLost = before.population - this._cityEconomy.population;
+         } else {
+diff --git a/tests/DefenseBattle.test.ts b/tests/DefenseBattle.test.ts
+index fc6cf5bfb..20f7abe8e 100644
+--- a/tests/DefenseBattle.test.ts
++++ b/tests/DefenseBattle.test.ts
+@@ -69,6 +69,13 @@ function newSession(): GameSession {
+     return session;
+ }
+ 
++/** 大敗扣人口是第 2 年起的規則（首年守城免扣，使用者 12/26 裁定） */
++function laterYearSession(): GameSession {
++    const session = newSession();
++    (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = 2;
++    return session;
++}
++
+ export function createDefenseBattleSuite(): TestSuite {
+     const suite = new TestSuite('DefenseBattle');
+ 
+@@ -166,26 +173,26 @@ export function createDefenseBattleSuite(): TestSuite {
+     });
+ 
+     suite.test('戰後結算：守城勝利民心 +2；失守民心 −3（不重複扣）；大敗另扣人口 3% 並寫進結算', async () => {
+-        const win = newSession();
++        const win = laterYearSession();
+         const before = win.cityMorale;
+         const winResult = await win.recordBattle(['lead-1'], 'player-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: false } });
+         assert.equals(before + 2, win.cityMorale);
+         assert.contains(winResult.aftermathLines.join('\n'), '民心 +2');
+ 
+-        const lose = newSession();
++        const lose = laterYearSession();
+         const popBefore = lose.cityPopulation;
+         await lose.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: false } });
+         assert.equals(before + MORALE_DELTA.defenseDefeat, lose.cityMorale);
+         assert.equals(popBefore, lose.cityPopulation);
+ 
+-        const rout = newSession();
++        const rout = laterYearSession();
+         const routResult = await rout.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true } });
+         assert.equals(before + MORALE_DELTA.defenseDefeat, rout.cityMorale);
+         const lost = popBefore - rout.cityPopulation;
+         assert.equals(Math.floor(popBefore * 0.03 + 1e-9), lost);
+         assert.contains(routResult.aftermathLines.join('\n'), `人口 -${lost}`);
+ 
+-        const plain = newSession();
++        const plain = laterYearSession();
+         await plain.recordBattle(['lead-1'], 'player-win', {});
+         assert.equals(before, plain.cityMorale, '一般勝利不加民心');
+     });
+@@ -332,17 +339,17 @@ export function createDefenseBattleSuite(): TestSuite {
+     });
+ 
+     suite.test('失守懲罰讀設定：民心與大敗人口比例由守城設定帶入（PROG-2-9431）', async () => {
+-        const base = newSession();
++        const base = laterYearSession();
+         const before = base.cityMorale;
+         const popBefore = base.cityPopulation;
+-        const rout = newSession();
++        const rout = laterYearSession();
+         await rout.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true, defeatMoraleDelta: -5, routPopulationLossRatio: 0.1 } });
+         assert.equals(before - 5, rout.cityMorale);
+         assert.equals(popBefore - Math.floor(popBefore * 0.1 + 1e-9), rout.cityPopulation);
+     });
+ 
+     suite.test('年報反映守城結果：結算記下結果、存讀檔保留、年報多一行（PROG-2-9431）', async () => {
+-        const session = newSession();
++        const session = laterYearSession();
+         await session.recordBattle(['lead-1'], 'enemy-win', { defense: { moraleOnVictory: 2, playerGeneralsDown: true } });
+         const snapshot = session.createSnapshot();
+         const saved = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);
+diff --git a/tests/YearEndDefense.test.ts b/tests/YearEndDefense.test.ts
+index d932add76..79432126f 100644
+--- a/tests/YearEndDefense.test.ts
++++ b/tests/YearEndDefense.test.ts
+@@ -85,6 +85,35 @@ export function createYearEndDefenseSuite(): TestSuite {
+         assert.equals(win2.morale, win1.morale, '勝利獎勵不變');
+     });
+ 
++    suite.test('首年年終守城大敗：人口與主將壽命上限不扣；次年守城、首年平時戰鬥照扣壽命；亂數用量相同', async () => {
++        const run = async (year: number, defense: boolean) => {
++            const session = makeSession(new MemoryStorageAdapter());
++            assert.isTrue(await session.setLeadGeneral('lead-1'));
++            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
++            let used = 0;
++            session.setRandomSource(() => { used++; return 0.99; });
++            const population = session.cityPopulation;
++            const morale = session.cityMorale;
++            const lifespan = () => (session.roster.find((g) => g.id === 'lead-1') as { maxLifespan?: number }).maxLifespan;
++            const before = lifespan();
++            await session.recordBattle(['lead-1'], 'enemy-win', {
++                ...(defense ? { defense: { moraleOnVictory: 2, playerGeneralsDown: true } } : {}),
++                hpRatioAfterBattle: { 'lead-1': 0 },
++            });
++            return { population: session.cityPopulation - population, morale: session.cityMorale - morale, lifespanLost: lifespan() !== before, used };
++        };
++        const first = await run(1, true);
++        const second = await run(2, true);
++        assert.equals(0, first.population);
++        assert.isFalse(first.lifespanLost);
++        assert.isTrue(first.morale < 0, '民心照扣');
++        assert.equals(second.morale, first.morale);
++        assert.isTrue(second.population < 0);
++        assert.isTrue(second.lifespanLost);
++        assert.equals(second.used, first.used);
++        assert.isTrue((await run(1, false)).lifespanLost, '首年平時戰鬥照扣');
++    });
++
+     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
+         const real = parseYearEndDefenseConfig(readData('year-end-defense.json'));
+         assert.equals(3, real.tiers.length);
+-- 
+2.43.0
+
