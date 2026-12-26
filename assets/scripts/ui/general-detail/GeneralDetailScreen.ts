@@ -797,7 +797,6 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._hot('cardsHot', star ? { x: R.tally.x, y: R.tally.y, w: R.cards.x + R.cards.w - R.tally.x, h: R.tally.h } : null, toStar);
         this._tool('hBack', R.back, 'ic_back', () => this._handlers?.onBack());
 
-        if (info.troop) this._diamond('badge', info.troop, R.badge);
         // 沒有真的稱號就不放金牌：將階下面已經寫了，不重複
         if (info.title) {
             this._skinSprite(this._decorSprite('plate'), SKIN.gold.n, R.plate);

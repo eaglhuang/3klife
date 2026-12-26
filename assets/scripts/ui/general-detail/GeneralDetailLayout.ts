@@ -384,7 +384,7 @@ export function tallRects(L: GeneralDetailLayout): TallRects {
 export interface HeroRects {
     tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;
     frame: PickerRect; stage: PickerRect; clip: PickerRect; art: PickerRect; shade: PickerRect; sparks: PickerRect[];
-    badge: PickerRect; plate: PickerRect; plateText: PickerRect;
+    plate: PickerRect; plateText: PickerRect;
     stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
@@ -415,7 +415,7 @@ export function heroRects(L: GeneralDetailLayout, capped = false): HeroRects {
         frame: tall(at(10, 150, 392, 520)), stage: tall(at(13, 153, 386, 514)), clip: tall(at(0, 70, 412, 593)),
         art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
-        badge: at(-8, 118, 72, 72), plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),
