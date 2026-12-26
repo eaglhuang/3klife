@@ -1,0 +1,262 @@
+From 88d528bded0061f8ef69a0814e16c24e37d07c10 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 13:46:14 +0000
+Subject: [PATCH] =?UTF-8?q?perf:=20=E5=A4=A7=E5=BB=B3=E6=8E=9B=E8=BC=89?=
+ =?UTF-8?q?=E5=89=8D=E6=8A=8A=E9=98=BB=E6=93=8B=E7=95=AB=E9=9D=A2=E8=A6=8F?=
+ =?UTF-8?q?=E6=A0=BC=E4=B8=80=E8=B5=B7=E9=A0=90=E6=8A=93=E3=80=81=E5=90=8C?=
+ =?UTF-8?q?=E4=B8=80=E4=BB=BD=E8=A8=AD=E5=AE=9A=E6=AA=94=E5=90=8C=E6=99=82?=
+ =?UTF-8?q?=E5=8F=AA=E8=BC=89=E4=B8=80=E6=AC=A1=EF=BC=881227-b=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/core/systems/ResourceManager.ts   |  9 +-
+ assets/scripts/ui/core/LobbyScreenPrefetch.ts | 20 +++++
+ .../ui/core/LobbyScreenPrefetch.ts.meta       |  9 ++
+ assets/scripts/ui/core/UISpecLoader.ts        | 11 ++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 14 +++
+ tests/LobbySpecPrefetch1227b.test.ts          | 86 +++++++++++++++++++
+ 6 files changed, 144 insertions(+), 5 deletions(-)
+ create mode 100644 assets/scripts/ui/core/LobbyScreenPrefetch.ts
+ create mode 100644 assets/scripts/ui/core/LobbyScreenPrefetch.ts.meta
+ create mode 100644 tests/LobbySpecPrefetch1227b.test.ts
+
+diff --git a/assets/scripts/core/systems/ResourceManager.ts b/assets/scripts/core/systems/ResourceManager.ts
+index 558369424..f6a3fa701 100644
+--- a/assets/scripts/core/systems/ResourceManager.ts
++++ b/assets/scripts/core/systems/ResourceManager.ts
+@@ -14,6 +14,7 @@ export interface LoadOptions {
+ export class ResourceManager {
+   // 將 Cache 改為儲存原本的 Asset 物件，並將快取鍵值對應 Asset
+   private jsonCache = new Map<string, JsonAsset>();
++  private jsonInflight = new Map<string, Promise<unknown>>();
+   private prefabCache = new Map<string, Prefab>();
+   private spriteFrameCache = new Map<string, SpriteFrame[]>();
+   private singleSpriteFrameCache = new Map<string, SpriteFrame>();
+@@ -125,8 +126,12 @@ export class ResourceManager {
+       return Promise.resolve(cached.json as T);
+     }
+ 
+-    return new Promise((resolve, reject) => {
++    const inflight = this.jsonInflight.get(path);
++    if (inflight) return inflight as Promise<T>;
++
++    const job = new Promise<T>((resolve, reject) => {
+       resources.load(path, JsonAsset, (error, asset) => {
++        this.jsonInflight.delete(path);
+         if (error || !asset) {
+           reject(error || new Error(`load json failed: ${path}`));
+           return;
+@@ -138,6 +143,8 @@ export class ResourceManager {
+         resolve(asset.json as T);
+       });
+     });
++    if (!this.jsonCache.has(path)) this.jsonInflight.set(path, job);
++    return job;
+   }
+ 
+   public loadPrefab(path: string, options?: LoadOptions): Promise<Prefab> {
+diff --git a/assets/scripts/ui/core/LobbyScreenPrefetch.ts b/assets/scripts/ui/core/LobbyScreenPrefetch.ts
+new file mode 100644
+index 000000000..6ad0e8138
+--- /dev/null
++++ b/assets/scripts/ui/core/LobbyScreenPrefetch.ts
+@@ -0,0 +1,20 @@
++// @spec-source → 1227-b 大廳阻擋畫面規格一次預抓
++/**
++ * 掛大廳畫面前先把規格（screen／layout／skin）一起抓進 UISpecLoader 快取，省掉逐件往返。
++ * 任何一份抓失敗都吞掉：之後掛載時照舊自己載（失敗結果不進快取）。
++ */
++import type { Orientation } from './OrientationRegions';
++
++export interface ScreenSpecSource {
++    loadFullScreen(screenId: string, orientation: Orientation): Promise<unknown>;
++}
++
++export async function prefetchScreenSpecs(loader: ScreenSpecSource, screenIds: readonly string[], orientation: Orientation): Promise<void> {
++    await Promise.all(screenIds.map(async (id) => {
++        try {
++            await loader.loadFullScreen(id, orientation);
++        } catch {
++            // 掛載時會再載一次並照舊回報
++        }
++    }));
++}
+diff --git a/assets/scripts/ui/core/LobbyScreenPrefetch.ts.meta b/assets/scripts/ui/core/LobbyScreenPrefetch.ts.meta
+new file mode 100644
+index 000000000..c7824249b
+--- /dev/null
++++ b/assets/scripts/ui/core/LobbyScreenPrefetch.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "4532ac3b-4e22-4a80-a746-b5630e9b115b",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/UISpecLoader.ts b/assets/scripts/ui/core/UISpecLoader.ts
+index 13e9ecf3c..b3ddaef89 100644
+--- a/assets/scripts/ui/core/UISpecLoader.ts
++++ b/assets/scripts/ui/core/UISpecLoader.ts
+@@ -49,7 +49,6 @@ export class UISpecLoader {
+     private _paletteLoaded = false;
+     /** 主題服務（全 skin 共用）；登錄表載入失敗時維持未就緒，skin 沿用原樣 */
+     private _themeService: ThemeService | null = null;
+-    private _themeRegistryLoaded = false;
+ 
+     // ── 載入方法 ────────────────────────────────────────────────
+ 
+@@ -229,9 +228,13 @@ export class UISpecLoader {
+     }
+ 
+     /** 取得（必要時載入）主題服務；缺登錄表時回 null，畫面沿用原 skin。 */
+-    async getThemeService(): Promise<ThemeService | null> {
+-        if (this._themeRegistryLoaded) return this._themeService;
+-        this._themeRegistryLoaded = true;
++    getThemeService(): Promise<ThemeService | null> {
++        return this._themeJob ??= this._loadThemeService();
++    }
++
++    private _themeJob: Promise<ThemeService | null> | null = null;
++
++    private async _loadThemeService(): Promise<ThemeService | null> {
+         try {
+             const registry = await this._rm.loadJson<ThemeRegistry>('ui-spec/themes/theme-registry', { tags: ['UISpec'] });
+             const service = new ThemeService(asset => this._rm.releaseAsset(asset.path));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 94dcb647f..71936a0a7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,5 @@
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
++import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+@@ -582,6 +583,17 @@ const FIND_ABOVE_BOTTOM_ROW = 0.16;
+ /** 這次執行裡已經收過信箱的日報日期（大廳重載也要記得） */
+ let quietDailyFiled = '';
+ 
++/** 阻擋掛載一定會建的畫面（順序無關）；少列只是少省一趟，不影響掛載。條件式彈窗與點開才建的不列 */
++function lobbyBlockingScreens(orientation: string): string[] {
++    return [
++        'lobby-main-screen', orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
++        'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
++        'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
++        'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
++        'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
++    ];
++}
++
+ @ccclass('LobbyScene')
+ export class LobbyScene extends Component {
+ 
+@@ -1264,6 +1276,8 @@ export class LobbyScene extends Component {
+         ];
+         // 條件項目事後插到最前面（在陣列裡展開條件陣列，完整型別檢查會推不出型別）
+         if (!services().session.shouldShowOpeningRedFace) this._deferredMounts.unshift({ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() });
++        await prefetchScreenSpecs(services().specLoader, lobbyBlockingScreens(peekOrientation()), peekOrientation());
++        if (!this.node?.isValid) return;
+         for (let index = 0; index < mounts.length; index++) {
+             const mount = mounts[index];
+             // 單一面板掛載失敗（舊存檔資料、畫面規格載入錯誤）只記錄並跳過，
+diff --git a/tests/LobbySpecPrefetch1227b.test.ts b/tests/LobbySpecPrefetch1227b.test.ts
+new file mode 100644
+index 000000000..953e3ba8b
+--- /dev/null
++++ b/tests/LobbySpecPrefetch1227b.test.ts
+@@ -0,0 +1,86 @@
++// @spec-source → 1227-b 大廳阻擋畫面規格一次預抓
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++export function createLobbySpecPrefetch1227bSuite(): TestSuite {
++    const { prefetchScreenSpecs } = require('../assets/scripts/ui/core/LobbyScreenPrefetch');
++    const { UISpecLoader } = require('../assets/scripts/ui/core/UISpecLoader');
++    const suite = new TestSuite('LobbySpecPrefetch 大廳畫面規格預抓（1227-b）');
++
++    suite.test('同時發出；失敗或直接丟錯都不往外拋、不擋其他份', async () => {
++        const asked: string[] = [];
++        let release: () => void = () => undefined;
++        const gate = new Promise<void>((resolve) => { release = resolve; });
++        const loader = {
++            loadFullScreen: (id: string) => {
++                asked.push(id);
++                if (id === 'throws') throw new Error('sync');
++                return id === 'rejects' ? Promise.reject(new Error('net')) : gate;
++            },
++        };
++        let done = false;
++        const job = prefetchScreenSpecs(loader, ['rejects', 'throws', 'ok'], 'portrait').then(() => { done = true; });
++        assert.equals('rejects,throws,ok', asked.join(','));
++        assert.isFalse(done);
++        release();
++        await job;
++        assert.isTrue(done);
++    });
++
++    suite.test('預抓失敗不污染快取：掛載時重載就成功', async () => {
++        let online = false;
++        const loader = new UISpecLoader({
++            loadJson: async (p: string) => {
++                if (!online) throw new Error('offline');
++                if (p.startsWith('ui-spec/screens/')) return { id: 's', layout: 'l', skin: 'k' };
++                return p.startsWith('ui-spec/skins/') ? { id: 'k', slots: {} } : { id: 'l', canvas: {}, root: { type: 'container', name: 'root' } };
++            },
++        });
++        const warn = console.warn;
++        console.warn = () => undefined;
++        try {
++            await prefetchScreenSpecs(loader, ['s'], 'landscape');
++            online = true;
++            const full = await loader.loadFullScreen('s');
++            assert.equals('root', full.layout.root.name);
++        } finally { console.warn = warn; }
++    });
++
++    suite.test('同一路徑同時載入只向引擎要一次、只記一份', async () => {
++        const cc = require('cc');
++        const { ResourceManager } = require('../assets/scripts/core/systems/ResourceManager');
++        const saved = cc.resources.load;
++        const pending: Array<(e: unknown, a: unknown) => void> = [];
++        let refs = 0;
++        cc.resources.load = (_p: string, _t: unknown, done: (e: unknown, a: unknown) => void) => { pending.push(done); };
++        try {
++            const rm = new ResourceManager();
++            const first = rm.loadJson('x');
++            const second = rm.loadJson('x');
++            assert.equals(1, pending.length);
++            pending[0](new Error('net'), null);
++            await Promise.all([first.catch(() => undefined), second.catch(() => undefined)]);
++            const third = rm.loadJson('x');
++            assert.equals(2, pending.length, '失敗後要能重載');
++            pending[1](null, { json: { ok: 1 }, addRef: () => { refs += 1; } });
++            await third;
++            await rm.loadJson('x');
++            assert.equals(1, refs);
++            assert.equals(2, pending.length);
++        } finally { cc.resources.load = saved; }
++    });
++
++    suite.test('接線：在阻擋掛載迴圈前等預抓；清單裡的畫面檔都存在', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        const at = src.indexOf('await prefetchScreenSpecs(');
++        assert.isTrue(at > 0 && at < src.indexOf('for (let index = 0; index < mounts.length; index++)'));
++        const list = /function lobbyBlockingScreens[\s\S]*?return \[([\s\S]*?)\];/.exec(src)![1];
++        for (const id of (list.match(/'[^']+'/g) ?? []).map((q) => q.slice(1, -1))) {
++            if (id === 'portrait') continue;
++            assert.isTrue(fs.existsSync(path.resolve(__dirname, `../assets/resources/ui-spec/screens/${id}.json`)), id);
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
