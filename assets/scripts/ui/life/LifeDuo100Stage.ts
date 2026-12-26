@@ -71,9 +71,9 @@ export function duo100Facts(bond: 'family' | 'oath' | 'mentor' | null, record: n
     return { base, affinity: record, interacted: story || bond === 'mentor' };
 }
 
-export interface Duo100ChoiceLayout { buttons: [Rect, Rect]; font: number; fits: boolean }
+export interface Duo100ChoiceLayout { buttons: [Rect, Rect]; caption: Rect; font: number; fits: boolean }
 
-/** 兩顆大按鈕：直拿上下疊、橫拿左右並排；放在找人鈕之上，避開 avoid。maxLen＝兩句中較長的字數 */
+/** 兩顆大按鈕（直拿上下疊、橫拿左右並排）與上方的情境旁白框；放在找人鈕之上，避開 avoid。maxLen＝兩句中較長的字數 */
 export function layoutDuo100Choice(w: number, h: number, maxLen: number, avoid: readonly Rect[] = []): Duo100ChoiceLayout {
     const u = unitOf(w, h);
     const tall = h > w;
@@ -82,7 +82,10 @@ export function layoutDuo100Choice(w: number, h: number, maxLen: number, avoid: 
     const bh = 60 * u;
     const bw = tall ? Math.min(w - 2 * margin, 340 * u) : Math.min((w - 2 * margin - gap) / 2, 300 * u);
     const rowW = tall ? bw : 2 * bw + gap;
-    const rowH = tall ? 2 * bh + gap : bh;
+    const buttonsH = tall ? 2 * bh + gap : bh;
+    const capH = 36 * u;
+    const rowH = buttonsH + gap + capH;
+    const capAt = (y: number): Rect => ({ x: -rowW / 2, y: y + buttonsH + gap, w: rowW, h: capH });
     const font = Math.min(bh * 0.34, (bw - 20 * u) / Math.max(1, maxLen));
     const at = (y: number): [Rect, Rect] => {
         const x = -rowW / 2;
@@ -95,8 +98,8 @@ export function layoutDuo100Choice(w: number, h: number, maxLen: number, avoid: 
     for (let s = 0; s < starts.length; s++) {
         for (let y = starts[s]; y + rowH <= h / 2 - margin; y += 8 * u) {
             const clear = avoid.every((r) => !(r.x < rowW / 2 && -rowW / 2 < r.x + r.w && r.y < y + rowH && y < r.y + r.h));
-            if (clear) return { buttons: at(y), font, fits: true };
+            if (clear) return { buttons: at(y), caption: capAt(y), font, fits: true };
         }
     }
-    return { buttons: at(starts[1]), font, fits: false };
+    return { buttons: at(starts[1]), caption: capAt(starts[1]), font, fits: false };
 }

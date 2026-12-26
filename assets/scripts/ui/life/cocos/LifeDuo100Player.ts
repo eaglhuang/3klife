@@ -1,5 +1,5 @@
 /**
- * LifeDuo100Player — 小互動 100 的演出：兩人手勢＋頭上圖示 → 兩顆大按鈕二選一 → 結果泡泡。
+ * LifeDuo100Player — 小互動 100 的演出：情境旁白＋兩人手勢與頭上圖示 → 兩顆大按鈕二選一（點旁邊略過）→ 結果泡泡。
  * 走 LifeMiniPlayer 同一個演員介面，街上與店內通用；不改好感、不存檔。
  */
 import { EventTouch, Graphics, Node } from 'cc';
@@ -39,6 +39,8 @@ export class LifeDuo100Player {
     private phase: 'play' | 'ask' | 'result' | 'done' = 'play';
     private t = 0;
     private panel: Node | null = null;
+    private caption: Node | null = null;
+    private captionShown = false;
     private emotes: Record<ActSide, { name: string; box: Node | null }> = { A: { name: '', box: null }, B: { name: '', box: null } };
 
     public constructor(private readonly o: Duo100PlayerOpts) {}
@@ -49,6 +51,7 @@ export class LifeDuo100Player {
         if (this.phase === 'done') return;
         this.t += Math.max(0, Math.min(dt, 0.1));
         if (this.phase === 'play') {
+            this.showCaption();
             const end = this.o.script.durationSec;
             this.apply(Math.min(this.t, end));
             if (this.t >= end) this.ask();
@@ -73,6 +76,39 @@ export class LifeDuo100Player {
 
     private text(key: string): string {
         return this.o.panel().tr(key, LIFE_DUO100_ZH[key] ?? '');
+    }
+
+    private layout(): ReturnType<typeof layoutDuo100Choice> {
+        const host = this.o.panel();
+        const longest = Math.max(...this.o.item.choices.map((c) => this.text(c.textKey).length));
+        return layoutDuo100Choice(host.w, host.h, longest, host.avoid);
+    }
+
+    private showCaption(): void {
+        if (this.captionShown) return;
+        this.captionShown = true;
+        const text = this.o.item.introKey ? this.text(this.o.item.introKey) : '';
+        const lay = this.layout();
+        if (!text || !lay.fits) return;
+        const r = lay.caption;
+        const box = newUiNode('LifeDuoCaption', this.o.panel().parent);
+        placeBox(box, r.x, r.y, r.w, r.h);
+        this.paintBox(box, r.w, r.h);
+        const font = Math.min(r.h * 0.45, (r.w - r.h) / Math.max(1, text.length));
+        const lb = makeButtonLabel(box, INK, text, r.w, r.h, font);
+        lb.fontSize = font;
+        lb.lineHeight = Math.round(font * 1.2);
+        this.caption = box;
+    }
+
+    private paintBox(node: Node, w: number, h: number): void {
+        const g = node.addComponent(Graphics);
+        g.fillColor = FILL;
+        g.strokeColor = EDGE;
+        g.lineWidth = 2;
+        g.roundRect(0, 0, w, h, h * 0.18);
+        g.fill();
+        g.stroke();
     }
 
     private apply(t: number): void {
@@ -113,21 +149,20 @@ export class LifeDuo100Player {
         this.clearEmotes();
         const host = this.o.panel();
         const texts = this.o.item.choices.map((c) => this.text(c.textKey));
-        const lay = layoutDuo100Choice(host.w, host.h, Math.max(...texts.map((s) => s.length)), host.avoid);
+        const lay = this.layout();
         if (!lay.fits) { this.stop(); return; }
         const root = newUiNode('LifeDuoChoice', host.parent);
         this.panel = root;
+        // 旁邊空白：點一下略過
+        const blank = newUiNode('LifeDuoSkip', root);
+        placeBox(blank, -host.w / 2, -host.h / 2, host.w, host.h);
+        blank.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+        blank.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.stop(); });
         for (let i = 0; i < lay.buttons.length && i < texts.length; i++) {
             const r = lay.buttons[i];
             const btn = newUiNode(`LifeDuoBtn_${i}`, root);
             placeBox(btn, r.x, r.y, r.w, r.h);
-            const g = btn.addComponent(Graphics);
-            g.fillColor = FILL;
-            g.strokeColor = EDGE;
-            g.lineWidth = 2;
-            g.roundRect(0, 0, r.w, r.h, r.h * 0.18);
-            g.fill();
-            g.stroke();
+            this.paintBox(btn, r.w, r.h);
             const lb = makeButtonLabel(btn, INK, texts[i], r.w, r.h, lay.font);
             lb.fontSize = lay.font;
             lb.lineHeight = Math.round(lay.font * 1.2);
@@ -159,5 +194,7 @@ export class LifeDuo100Player {
     private closePanel(): void {
         if (this.panel && this.panel.isValid) this.panel.destroy();
         this.panel = null;
+        if (this.caption && this.caption.isValid) this.caption.destroy();
+        this.caption = null;
     }
 }

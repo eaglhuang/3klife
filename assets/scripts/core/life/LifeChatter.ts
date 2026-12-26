@@ -90,6 +90,8 @@ export class LifeChatter {
 
     /** 正在說話（其他自動演出先別開始） */
     public get busy(): boolean { return this.speaking > 0; }
+    /** 有一句打工／練習台詞在等空檔 */
+    public get queued(): boolean { return this.pending !== null; }
 
     /** 排一句：等畫面空下來才說 */
     public queue(generalId: string, sceneId: string): void {

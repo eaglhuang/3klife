@@ -36,4 +36,13 @@ export const LIFE_DUO100_ZH: Readonly<Record<string, string>> = {
     'life.duo100.du_095.result_good': '保有分寸，沒有鬧出難看場子。',
     'life.duo100.du_095.choice_funny': '替對方拿帽子',
     'life.duo100.du_095.result_funny': '結果發現彼此拿錯了對方的帽子，站在門口僵硬互換後各奔東西。',
+    'life.duo100.du_001.intro': '點頭讓路，微笑側身。',
+    'life.duo100.du_006.intro': '雙手抱胸冷看，皺眉轉身走開。',
+    'life.duo100.du_022.intro': '同時盯住茶壺，撇過頭不看。',
+    'life.duo100.du_031.intro': '舉杯微笑，點頭致意。',
+    'life.duo100.du_033.intro': '冷眼相對，同時伸手。',
+    'life.duo100.du_057.intro': '停步對望，微抬下巴。',
+    'life.duo100.du_062.intro': '點頭讓位，微笑舉杯。',
+    'life.duo100.du_066.intro': '鞠躬致意，側身讓行。',
+    'life.duo100.du_095.intro': '冷哼轉頭，低頭喝酒。',
 };

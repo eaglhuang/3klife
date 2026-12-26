@@ -252,6 +252,69 @@
       "screen": "life",
       "maxWidth": 29,
       "note": "du_095 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_001.intro",
+      "zhTW": "點頭讓路，微笑側身。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_001 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_006.intro",
+      "zhTW": "雙手抱胸冷看，皺眉轉身走開。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_006 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_022.intro",
+      "zhTW": "同時盯住茶壺，撇過頭不看。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "du_022 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_031.intro",
+      "zhTW": "舉杯微笑，點頭致意。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_031 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_033.intro",
+      "zhTW": "冷眼相對，同時伸手。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_033 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_057.intro",
+      "zhTW": "停步對望，微抬下巴。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_057 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_062.intro",
+      "zhTW": "點頭讓位，微笑舉杯。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_062 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_066.intro",
+      "zhTW": "鞠躬致意，側身讓行。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_066 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_095.intro",
+      "zhTW": "冷哼轉頭，低頭喝酒。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_095 情境旁白。原稿 actionA＋actionB。"
     }
   ]
 }

@@ -45,6 +45,8 @@ export function createLifeDuo100StageSuite(): TestSuite {
             const lay = layoutDuo100Choice(w, h, 14);
             assert.isTrue(lay.fits, `${w}x${h}`);
             const [p, q] = lay.buttons;
+            [p, q, lay.caption].forEach((r) => assert.isTrue(r.y + r.h <= h / 2 && r.x >= -w / 2, `${w}x${h} 旁白出界`));
+            assert.isTrue(lay.caption.y >= Math.max(p.y + p.h, q.y + q.h), '旁白在按鈕上方');
             lay.buttons.forEach((r) => {
                 assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2 && r.y >= -h / 2 && r.y + r.h <= h / 2, `${w}x${h} 出界`);
                 assert.isTrue(r.h >= 44 && r.w >= 44);

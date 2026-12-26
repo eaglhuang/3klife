@@ -27,6 +27,8 @@ export interface Duo100Item {
     period: string | null;
     rel: Duo100Relation;
     romance: boolean;
+    /** 情境旁白的文字鍵；原稿沒有描述的筆不帶 */
+    introKey?: string;
     gestureA: string;
     gestureB: string;
     /** 二選一：[選得好, 搞笑] */
@@ -51,6 +53,23 @@ export interface Duo100PairFacts {
 }
 
 export interface Duo100Pick { item: Duo100Item; a: string; b: string; relation: Duo100Relation }
+
+/** 同一場所每生活日最多幾則、全天最多幾則 */
+export const DUO100_PER_PLACE_DAY = 1;
+export const DUO100_PER_DAY = 2;
+
+/** 出過的紀錄（只在記憶體，不進存檔）：當天每出一則記一個場所 */
+export interface Duo100Quota { day: number; places: readonly string[] }
+
+export function duo100QuotaAllows(q: Duo100Quota, day: number, place: string): boolean {
+    if (q.day !== day) return true;
+    return q.places.length < DUO100_PER_DAY && q.places.filter((p) => p === place).length < DUO100_PER_PLACE_DAY;
+}
+
+/** 出了一則（之後略過也算） */
+export function duo100QuotaUse(q: Duo100Quota, day: number, place: string): Duo100Quota {
+    return { day, places: q.day === day ? q.places.concat([place]) : [place] };
+}
 
 /** 從武將資料建出挑選用的人（年齡、學生由呼叫端給） */
 export function duo100PersonOf(general: GeneralConfig, age: number | null, student: boolean): Duo100Person {

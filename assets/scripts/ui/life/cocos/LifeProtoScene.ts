@@ -116,7 +116,7 @@ import { openWorkMiniGame } from '../work/WorkMiniGame';
 import { isSocialBlocked } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
-import { hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -137,7 +137,7 @@ import { PairDialogueService } from '../../../core/dialogue/PairDialogueService'
 import { createResourcesLifeSkillLineLoader } from '../../../core/dialogue/LifeSkillLineLoader';
 import duo100Json from '../../../../resources/data/life-duo100.json';
 import streetActsJson from '../../../../resources/data/street-acts.json';
-import { duo100PersonOf, pickDuo100, type Duo100Item, type Duo100Person } from '../../../core/life/LifeDuo100';
+import { duo100PersonOf, duo100QuotaAllows, duo100QuotaUse, pickDuo100, type Duo100Item, type Duo100Person, type Duo100Quota } from '../../../core/life/LifeDuo100';
 import { lifePairKey } from '../../../core/life/LifeStorySave';
 import { duo100Facts, duo100Script } from '../LifeDuo100Stage';
 import { compileActs, type ActData } from '../LifeStreetAct';
@@ -364,6 +364,10 @@ const LIFE_LETTERS_PAGE = 'LifeLettersPage';
 const LETTER_READ = new LifeChatReadMemory();
 /** 每封信的回覆（知道了／送點錢／叫他回來）只放記憶體 */
 const LETTER_REPLIES = new LifeLetterReplies();
+/** 小互動 100 當天出過哪些場所：只在記憶體，離開生活圈再進來仍算數 */
+let duo100Quota: Duo100Quota = { day: -1, places: [] };
+/** 玩家放手幾秒後才算沒在操作 */
+const DUO100_IDLE_SEC = 1.5;
 
 /**
  * 玩家名冊武將的等級（與武將詳情頁同欄位 level）。
@@ -634,6 +638,8 @@ export class LifeProtoScene extends Component {
     /** 小互動 100：這次進場的場景、距下次嘗試的秒數（null＝這次進場出過了） */
     private duoScene = '';
     private duoIn: number | null = null;
+    /** 距玩家上次觸控的秒數 */
+    private touchIdle = 0;
     private readonly duoActs = compileActs(streetActsJson as unknown as ActData);
     private chatLine = 0;
     private readonly bubbleViewFn = () => this.bubbleView();
@@ -909,6 +915,10 @@ export class LifeProtoScene extends Component {
         this.worldNode.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => { this.onGrabMove(e); this.onStreetPan(e); });
         // 抓著時點到建築或武將身上也要能丟下：子節點先處理，這裡最後接手（已處理過的會是閒置狀態）
         this.worldNode.on(Node.EventType.TOUCH_END, (e: EventTouch) => { this.consumeGrabTouchEnd(e); });
+        // 任何觸控（含子節點）都重新起算閒置
+        const touched = (): void => { this.touchIdle = 0; };
+        this.node.on(Node.EventType.TOUCH_START, touched, this, true);
+        this.node.on(Node.EventType.TOUCH_END, touched, this, true);
         this.artNode = makeBox(this.worldNode, 'SceneArt', new Color(255, 255, 255, 255));
         this.artSprite = this.artNode.getComponent(Sprite)!;
         this.artNode.active = false;
@@ -3177,7 +3187,7 @@ export class LifeProtoScene extends Component {
         const game: PracticeGameId = spots.find((sp) => sp.skillId === skillId)?.game ?? 'timing';
         const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
         const levelBefore = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, skillId, levelBefore), { generalId, game, skillId, storage: lifeHintStorage() });
+        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, skillId, levelBefore, practiced), { generalId, game, skillId, storage: lifeHintStorage() });
     }
 
     private closeStreetGift(): void {
@@ -4700,7 +4710,7 @@ export class LifeProtoScene extends Component {
         // 沒有武將在場時，提示條說清楚這次是誰在練、經驗記給誰
         if (!present) this.showHintLine(stand ? this.t('life.practice.standIn', stand.name ?? stand.id) : this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, () => this.onPracticeClosed(generalId, spot.skillId, levelBefore), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
+        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, spot.skillId, levelBefore, practiced), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
     }
 
     /** 場景無人時代練的武將：名冊中第一位「沒死、沒被出征／傳承／學府等占用」的；都不行回 null（交給主角） */
@@ -4712,7 +4722,8 @@ export class LifeProtoScene extends Component {
     }
 
     /** 練習面板關閉：技能升階時路人可能稱讚一句 */
-    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number): void {
+    private onPracticeClosed(generalId: string, skillId: string, levelBefore: number, practiced: boolean): void {
+        if (!practiced) return; // 沒實際練就關掉：不說話
         const lv = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
         const text = lv > levelBefore ? runLifeSkillUpPraise(generalId, skillId, lv, this.absSeason()) : null;
         // 有稱讚就只出稱讚；否則本人頭上說一句場景台詞
@@ -5952,7 +5963,7 @@ export class LifeProtoScene extends Component {
             this.chatLine = Math.floor(Math.random() * ACTOR_CHAT_LINE_COUNT);
             this.startStreetMini(e.aId, e.bId);
         } else if (e.kind === 'line') {
-            if (this.mini?.street) return;
+            if (this.mini?.street || this.mini?.duo) return;
             const a = find(e.speakerId);
             if (!a) return;
             const key = `life.street.chat.${(this.chatLine + e.turn) % ACTOR_CHAT_LINE_COUNT}`;
@@ -6080,7 +6091,6 @@ export class LifeProtoScene extends Component {
         if (speaker && !player.ask()) this.stopMini();
     }
 
-    /** 小互動 100：每次進場出一次；條件不齊就每秒再試，直到離開 */
     /** 打工／練習後冒一句、同店兩人閒聊：畫面端（節奏在 core/life/LifeChatter） */
     private readonly chatter = new LifeChatter(this.chatterHost());
     private chatterQuiet = false;
@@ -6150,7 +6160,9 @@ export class LifeProtoScene extends Component {
             && !this.firstHint?.visible && !this.firstGuide?.visible && !this.node.getChildByName('WorkMiniGame') && this.stageFree();
     }
 
+    /** 小互動 100：進場後最多出一次（另受每日限次）；條件不齊就每秒再試，直到離開 */
     private tickDuo100(dt: number): void {
+        this.touchIdle += dt;
         if (this.duoScene !== this.practiceSceneId) {
             this.duoScene = this.practiceSceneId;
             this.duoIn = 1.5;
@@ -6163,7 +6175,11 @@ export class LifeProtoScene extends Component {
     }
 
     private startDuo100(): boolean {
-        if (this.mini || this.panQuiet > 0 || this.grab.phase !== 'idle' || !this.ambientStageClear()) return false;
+        const day = Math.floor(this.slotSeq / SLOTS_PER_DAY);
+        if (!duo100QuotaAllows(duo100Quota, day, this.practiceSceneId)) return false;
+        // 玩家在操作、有人在說話、卡片選單或其他窗開著：都不出
+        if (this.touchIdle < DUO100_IDLE_SEC || this.panQuiet > 0 || this.sceneLineLeft > 0 || anyLifeBubbleShown() || !!this.venueFigures?.talking
+            || this.chatter.queued || !this.chatterClear() || !this.ambientStageClear()) return false;
         const inShop = this.isShopInterior();
         const layer = this.venueFigures;
         const ids = inShop ? layer?.shownIds() ?? []
@@ -6214,6 +6230,7 @@ export class LifeProtoScene extends Component {
         this.mini = { player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, duo: true, ambient: { pool: null, ids: [left.id, right.id], habit: true } };
         this.shopMiniIn = 0;
         if (inShop) layer!.quiet = true;
+        duo100Quota = duo100QuotaUse(duo100Quota, day, this.practiceSceneId);
         return true;
     }
 

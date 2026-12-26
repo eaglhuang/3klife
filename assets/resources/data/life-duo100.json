@@ -4,6 +4,7 @@
   "items": [
     {
       "id": "du_001",
+      "introKey": "life.duo100.du_001.intro",
       "place": "mkt_street",
       "period": null,
       "rel": "stranger",
@@ -25,6 +26,7 @@
     },
     {
       "id": "du_006",
+      "introKey": "life.duo100.du_006.intro",
       "place": "mkt_street",
       "period": null,
       "rel": "rival",
@@ -46,6 +48,7 @@
     },
     {
       "id": "du_022",
+      "introKey": "life.duo100.du_022.intro",
       "place": "mkt_teahouse",
       "period": null,
       "rel": "rival",
@@ -67,6 +70,7 @@
     },
     {
       "id": "du_031",
+      "introKey": "life.duo100.du_031.intro",
       "place": "mkt_tavern",
       "period": null,
       "rel": "acquaintance",
@@ -88,6 +92,7 @@
     },
     {
       "id": "du_033",
+      "introKey": "life.duo100.du_033.intro",
       "place": "mkt_bookshop",
       "period": null,
       "rel": "rival",
@@ -109,6 +114,7 @@
     },
     {
       "id": "du_057",
+      "introKey": "life.duo100.du_057.intro",
       "place": "mkt_street",
       "period": null,
       "rel": "rival",
@@ -130,6 +136,7 @@
     },
     {
       "id": "du_062",
+      "introKey": "life.duo100.du_062.intro",
       "place": "mkt_teahouse",
       "period": null,
       "rel": "acquaintance",
@@ -151,6 +158,7 @@
     },
     {
       "id": "du_066",
+      "introKey": "life.duo100.du_066.intro",
       "place": "mkt_street",
       "period": null,
       "rel": "stranger",
@@ -172,6 +180,7 @@
     },
     {
       "id": "du_095",
+      "introKey": "life.duo100.du_095.intro",
       "place": "mkt_tavern",
       "period": null,
       "rel": "rival",

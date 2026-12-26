@@ -547,6 +547,9 @@ export class LifeVenueFigureLayer {
         };
     }
 
+    /** 店內台詞泡泡正掛著 */
+    public get talking(): boolean { return !!this.bubble?.isValid; }
+
     /** 頭上說話泡泡的錨點：掛在最上層的泡泡容器，不被別人的身體蓋住。沒畫出來的人回 null */
     public speechAnchor(id: string): Node | null {
         const f = this.figures.get(id);

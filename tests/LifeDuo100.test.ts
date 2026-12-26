@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import { assert, TestSuite } from './TestRunner';
 import {
-    duo100AffinityGain, duo100PersonOf, duo100RelationOf, pickDuo100,
+    duo100AffinityGain, duo100PersonOf, duo100QuotaAllows, duo100QuotaUse, duo100RelationOf, pickDuo100,
     type Duo100Item, type Duo100PairFacts, type Duo100Person,
 } from '../assets/scripts/core/life/LifeDuo100';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -38,7 +38,8 @@ export function createLifeDuo100Suite(): TestSuite {
     suite.test('文字：每個文字鍵在 i18n 請求檔都有，且只有四筆一組、欄位齊全', () => {
         const keys = reqs.requests.map((r) => r.key);
         assert.equals(keys.length, keys.filter((v, i) => keys.indexOf(v) === i).length, '請求鍵重複');
-        assert.equals(36, keys.length);
+        assert.equals(45, keys.length);
+        data.items.forEach((i) => assert.isTrue(!!i.introKey && keys.indexOf(i.introKey) >= 0, `${i.id} intro`));
         data.items.forEach((i) => {
             i.choices.forEach((c) => {
                 assert.isTrue(keys.indexOf(c.textKey) >= 0, c.textKey);
@@ -114,6 +115,18 @@ export function createLifeDuo100Suite(): TestSuite {
         assert.equals(a!.b, b!.b);
         const c = pickDuo100(data.items, 'mkt_street', null, 5, people, pair);
         assert.equals(a!.item.id, c!.item.id);
+    });
+
+    suite.test('限次：同場所每日一則、全天兩則、換日歸零', () => {
+        const none = { day: -1, places: [] as string[] };
+        assert.isTrue(duo100QuotaAllows(none, 3, 'mkt_street'));
+        const one = duo100QuotaUse(none, 3, 'mkt_street');
+        assert.isFalse(duo100QuotaAllows(one, 3, 'mkt_street'), '同場所當天第二則');
+        assert.isTrue(duo100QuotaAllows(one, 3, 'mkt_tavern'));
+        const two = duo100QuotaUse(one, 3, 'mkt_tavern');
+        assert.isFalse(duo100QuotaAllows(two, 3, 'mkt_tailor'), '當天第三則');
+        assert.isTrue(duo100QuotaAllows(two, 4, 'mkt_street'));
+        assert.equals(1, duo100QuotaUse(two, 4, 'mkt_street').places.length);
     });
 
     suite.test('好感加成：選得好 +1、搞笑 0；越界 0', () => {
