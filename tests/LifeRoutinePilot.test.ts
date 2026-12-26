@@ -66,9 +66,9 @@ function checkStep(data: PilotData, step: PilotStep, slot: number, who: string):
 export function createLifeRoutinePilotSuite(): TestSuite {
     const suite = new TestSuite('LifeRoutinePilot');
 
-    suite.test('40 組每個時段：文字標的地點＝實際地點、有開', () => {
+    suite.test('60 組每個時段：文字標的地點＝實際地點、有開', () => {
         const data = pilot();
-        assert.equals(data.routines.routines.length, 40);
+        assert.equals(data.routines.routines.length, 60);
         for (const r of data.routines.routines) {
             const hero = { trait: r.trait, routines: [r.id], ordinary: [], emote: '', clip: null };
             const one: PilotData = { ...data, config: { ...data.config, heroes: { x: hero } } };
@@ -82,7 +82,7 @@ export function createLifeRoutinePilotSuite(): TestSuite {
         }
     });
 
-    suite.test('每種個性×職務至少 3 種不同的一天輪著出；40 組都用得到', () => {
+    suite.test('每種個性×職務至少 3 種不同的一天輪著出；60 組都用得到', () => {
         const data = pilot();
         const used = new Set<string>();
         for (const trait of Object.keys(data.routines.meta.traitStats)) {
@@ -93,7 +93,7 @@ export function createLifeRoutinePilotSuite(): TestSuite {
                 assert.equals(new Set(days).size, 3, id);
             }
         }
-        assert.equals(used.size, 40);
+        assert.equals(used.size, 60);
     });
 
     suite.test('同一天重讀結果相同', () => {
