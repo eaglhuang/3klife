@@ -183,5 +183,14 @@ export function createDeputyAutoCastSuite(): TestSuite {
         assert.isTrue(at > 0 && at < src.indexOf('this.ultCutin.play(generalId'), '要在播特寫之前收');
     });
 
+    suite.test('奧義落點：攻擊類落對方，輔助類落自己（直拿鏡頭跟著這一側）', () => {
+        const bridge = Object.create(BattleUIBridge.prototype) as any;
+        bridge._castProfileOf = (id: string) => (id === 'heal' ? 'support' : 'area');
+        assert.equals('enemy', String(bridge._ultLandingSide('player', 'hit')));
+        assert.equals('player', String(bridge._ultLandingSide('enemy', 'hit')));
+        assert.equals('player', String(bridge._ultLandingSide('player', 'heal')));
+        assert.equals('enemy', String(bridge._ultLandingSide('player', undefined)));
+    });
+
     return suite;
 }
