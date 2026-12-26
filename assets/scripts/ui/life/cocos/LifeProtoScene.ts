@@ -135,6 +135,9 @@ import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeM
 import { LifeDuo100Player } from './LifeDuo100Player';
 import { LifeChatter, pickPairLines, sceneLineText, unwrapPairFile, type ChatterLine, type LifeChatterHost } from '../../../core/life/LifeChatter';
 import { PairDialogueService } from '../../../core/dialogue/PairDialogueService';
+import { LifeChatVoice } from '../../../core/life/LifeChatLine';
+import affinityStagesJson from '../../../../resources/data/affinity-line-stages.json';
+import type { AffinityStageTable } from '../../../core/dialogue/AffinityLineService';
 import { createResourcesLifeSkillLineLoader } from '../../../core/dialogue/LifeSkillLineLoader';
 import duo100Json from '../../../../resources/data/life-duo100.json';
 import streetActsJson from '../../../../resources/data/street-acts.json';
@@ -647,6 +650,12 @@ export class LifeProtoScene extends Component {
     private touchIdle = 0;
     private readonly duoActs = compileActs(streetActsJson as unknown as ActData);
     private chatLine = 0;
+    /** 大街閒聊的本人台詞（core/life/LifeChatLine） */
+    private readonly chatVoice = new LifeChatVoice({
+        loader: createResourcesLifeSkillLineLoader(),
+        locale: () => services().i18n.currentLocale,
+        stages: (affinityStagesJson as unknown as { stages: AffinityStageTable }).stages,
+    });
     private readonly bubbleViewFn = () => this.bubbleView();
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
     private storyZoom: { x: number; y: number; t: number } | null = null;
@@ -1678,6 +1687,7 @@ export class LifeProtoScene extends Component {
         this.story?.dispose();
         const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
         this.story = new LifeStoryHost({
+            voiceLine: (speaker, partner, turn) => this.duoLine(speaker, partner, turn),
             tr: (key, fallback) => this.tr(key, fallback),
             actors: () => this.actors.map((a): StoryHostActor => ({
                 lifeId: a.id,
@@ -2194,7 +2204,7 @@ export class LifeProtoScene extends Component {
         const recalled = this.story?.recallLineFor(realId);
         if (recalled) { show(recalled); return; }
         const addr = generalLineAddress('daily', 'greet');
-        const fallback = this.t(actorChatKey(lifeId, 0));
+        const fallback = this.ownLine(realId, 'greet') ?? this.t(actorChatKey(lifeId, 0));
         const pick = (): void => show(this.generalLines.line(addr.dir, realId, addr.keys) ?? fallback);
         if (this.generalLines.hasFile(DAILY_LOBBY_DIR, realId)) { pick(); return; }
         resources.load(generalLinePath(DAILY_LOBBY_DIR, realId), JsonAsset, (err, asset) => {
@@ -3169,7 +3179,21 @@ export class LifeProtoScene extends Component {
         this.chatTaps.set(a.id, n + 1);
         const recalled = this.story?.recallLineFor(this.realIdOfActor(a.id)); // 提起最近和誰發生的事
         if (recalled) return recalled;
-        return this.t(actorChatKey(a.id, n));
+        return this.ownLine(this.realIdOfActor(a.id), 'chat') ?? this.t(actorChatKey(a.id, n));
+    }
+
+    /** 本人台詞；沒載好或沒句回 null（呼叫端用通用句） */
+    private ownLine(realId: string, occasion: 'chat' | 'greet'): string | null {
+        void this.chatVoice.prepare();
+        return this.chatVoice.line(realId, occasion, FriendshipService.getInstance().get(realId));
+    }
+
+    /** 兩位武將搭話時說話那位的本人台詞 */
+    private duoLine(speakerId: string, partnerId: string, turn: number): string | null {
+        const speaker = this.realIdOfActor(speakerId);
+        const partner = this.realIdOfActor(partnerId);
+        void this.chatVoice.prepare();
+        return this.chatVoice.duo(speaker, partner, turn, services().session.pairAffinity(speaker, partner));
     }
 
     /** 缺譯時顯示中文（四語系由翻譯管理員依 i18n-requests 補） */
@@ -3742,7 +3766,7 @@ export class LifeProtoScene extends Component {
                 const target = this.actors.find((t) => t.id === o.targetId);
                 this.chatTaps.set(a.id, n + 1);
                 stay();
-                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.dailyGreet(a) ?? this.t(actorChatKey(a.id, n))) ?? '');
+                say(a, this.grabLine(a, grabLineSituation(o, o.relation), this.dailyGreet(a) ?? this.ownLine(this.realIdOfActor(a.id), 'greet') ?? this.t(actorChatKey(a.id, n))) ?? '');
                 if (target) {
                     this.flashActor(target);
                     this.grabCooldowns.set(pairKey(a.id, o.targetId), cfg.pairCooldownSec);
@@ -5901,6 +5925,7 @@ export class LifeProtoScene extends Component {
         const slot = slotOfSeq(this.slotSeq);
         let arrivedAny = false;
         setBubbleView(this.bubbleViewFn);
+        void this.chatVoice.prepare();
         keepBubblesInView();
         this.stepGestures(dt);
         this.stepPilotMoods(dt);
@@ -6170,13 +6195,14 @@ export class LifeProtoScene extends Component {
         const find = (id: string): Actor | undefined => this.actors.find((a) => a.id === id);
         if (e.kind === 'meet') {
             this.chatLine = Math.floor(Math.random() * ACTOR_CHAT_LINE_COUNT);
+            void this.chatVoice.prepare();
             this.startStreetMini(e.aId, e.bId);
         } else if (e.kind === 'line') {
             if (this.mini?.street || this.mini?.duo) return;
             const a = find(e.speakerId);
             if (!a) return;
             const key = `life.street.chat.${(this.chatLine + e.turn) % ACTOR_CHAT_LINE_COUNT}`;
-            const text = this.t(key);
+            const text = this.duoLine(e.speakerId, e.listenerId, e.turn) ?? this.t(key);
             const other = find(e.listenerId);
             if (other) removeLifeHeadBubble(other.id);
             this.chatHop[a.id] = 0.6;
@@ -6983,6 +7009,7 @@ export class LifeProtoScene extends Component {
         step('mini.stop', () => this.stopMini());
         step('chatter.stop', () => this.chatter.stop());
         step('pairTalk.release', () => this.releasePairTalk());
+        step('chatVoice.release', () => this.chatVoice.release());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('streetActs.stopAll', () => this.streetActs.stopAll());
