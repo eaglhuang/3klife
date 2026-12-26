@@ -1,0 +1,960 @@
+From 6e3967a063d37123347ed11fccc95be19f1f4e82 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:54:14 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E6=89=8B=E6=A9=9F=E6=88=B0?=
+ =?UTF-8?q?=E6=B3=81=E4=B8=8B=E6=8B=89=E6=94=B9=E4=B8=89=E6=AE=B5=EF=BC=9A?=
+ =?UTF-8?q?=E6=80=8E=E9=BA=BC=E8=B4=8F=E8=BC=B8=E3=80=81=E7=8D=8E=E5=8B=B5?=
+ =?UTF-8?q?=E7=9B=AE=E6=A8=99=E3=80=81=E8=BB=8D=E5=B8=AB=E4=B8=80=E5=8F=A5?=
+ =?UTF-8?q?=EF=BC=881227-b=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../battle/views/BattleFeatsDirector.ts       |  17 ++
+ assets/scripts/battle/views/BattleScene.ts    |  10 +-
+ assets/scripts/battle/views/BattleUIBridge.ts |   9 +-
+ .../scripts/battle/views/EnemyIntentView.ts   |  16 +-
+ .../scripts/core/systems/BattleStatusModel.ts |  66 ++++++
+ .../core/systems/BattleStatusModel.ts.meta    |   9 +
+ .../scripts/ui/components/BattlePhoneHud.ts   | 110 ++++++---
+ .../ui/components/BattlePhoneStatusPanel.ts   | 214 ++++++++++++++++++
+ .../components/BattlePhoneStatusPanel.ts.meta |   9 +
+ i18n-requests/battle-status-panel-1227.json   | 103 +++++++++
+ tests/BattleStatusPanel1227.test.ts           | 151 ++++++++++++
+ 11 files changed, 678 insertions(+), 36 deletions(-)
+ create mode 100644 assets/scripts/core/systems/BattleStatusModel.ts
+ create mode 100644 assets/scripts/core/systems/BattleStatusModel.ts.meta
+ create mode 100644 assets/scripts/ui/components/BattlePhoneStatusPanel.ts
+ create mode 100644 assets/scripts/ui/components/BattlePhoneStatusPanel.ts.meta
+ create mode 100644 i18n-requests/battle-status-panel-1227.json
+ create mode 100644 tests/BattleStatusPanel1227.test.ts
+
+diff --git a/assets/scripts/battle/views/BattleFeatsDirector.ts b/assets/scripts/battle/views/BattleFeatsDirector.ts
+index df5399dae..322f2e6a2 100644
+--- a/assets/scripts/battle/views/BattleFeatsDirector.ts
++++ b/assets/scripts/battle/views/BattleFeatsDirector.ts
+@@ -17,6 +17,7 @@ import {
+     type FeatConfig, type FeatDef, type FeatResult,
+ } from '../../core/systems/BattleFeats';
+ import { battleTr } from '../../core/managers/BattleTr';
++import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
+ import { BattleFeatsPanel } from './BattleFeatsPanel';
+ import type { BattleSceneContext } from './BattleUIBridge';
+ 
+@@ -191,6 +192,22 @@ export class BattleFeatsDirector {
+ 
+     /** 目前的戰功清單文字（手機版放進「戰況」） */
+     public get rows(): readonly string[] { return this.lastRows; }
++
++    /** 手機「戰況」用的結構化目標；勾＝照目前戰況打贏就拿得到 */
++    public goals(turn: number, generalHpRatio: number): BattleStatusGoal[] {
++        if (!this.config) return [];
++        const claimed = this.claimedKeys();
++        return this.feats.map((def) => {
++            const met = this.tracker.achievedAtEnd(def, { wonByPlay: true, turn, generalHpRatio });
++            // 取勝型目標除了主將生命會回復，其餘一旦不符就回不來
++            const lost = !met && def.rule.startsWith('win') && def.rule !== 'winGeneralHpPercent';
++            return {
++                name: featName(def), silver: def.silver, aim: isAimFeat(def),
++                state: met ? 'met' : lost ? 'failed' : 'unmet',
++                claimed: claimed.has(featGrantKey(this.encounterKey(), this.seasonKey(), def.id)),
++            };
++        });
++    }
+     private lastRows: string[] = [];
+ 
+     private refresh(open: boolean): void {
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index bc0e33e94..4fe56e7ce 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1,4 +1,5 @@
+ import { appendLogTr } from './BattleLogAppend';
++import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+ import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+ 
+ // @spec-source → 見 docs/cross-reference-index.md
+@@ -498,7 +499,14 @@ export class BattleScene extends Component {
+       // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
+       if (canvas) {
+         BattlePhoneHud.mount(canvas, {
+-          featRows: () => this.battleUIBridge?.featRows ?? [],
++          featGoals: () => this.battleUIBridge?.featGoals() ?? [],
++          campCapture: () => Array.from(this.ctrl?.state.tileEffects.values() ?? []).some((effect) => effect.state === 'scene-camp'),
++          strategist: () => {
++            const general = this.ctrl?.state.playerGeneral;
++            const staff = general ? services().session.getSortieSupportSummary(general.id).strategist : null;
++            return staff ? { generalId: staff.id, name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
++          },
++          intel: () => services().session.intel,
+           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
+           atHome: () => this._phoneBoard?.atHome ?? true,
+           goHome: () => this._phoneBoard?.goHome(),
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 48cf8c7e2..054629dd1 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -55,6 +55,7 @@ import { describeCardDeploy, describeDeployShortfall, FOOD_EMPTY_LINE, tallyStat
+ import { TALLY_TIERS } from '../../core/systems/TallyCardStyle';
+ import { wisdomMeterValueText, WISDOM_SURGE_MORALE } from '../shared/WisdomMeter';
+ import { ULTIMATE_USED_LINE, RETREAT_BLOCKED_LINE, TACTIC_CONDITION_BLOCKED_LINE, VITALITY_EXHAUSTED_LINE } from '../runtime/BattleSkillDispatcher';
++import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
+ import { strategistHudInputOf } from '../shared/StrategistHudSource';
+ import { selfBurstNoticeText, type SelfBurstChangedEvent } from '../shared/SelfBurstWindow';
+ import { teamAuraNoticeText, type TeamAuraChangedEvent } from '../shared/TeamAura';
+@@ -912,8 +913,12 @@ export class BattleUIBridge {
+     playBattleAudio(faction === Faction.Player ? BATTLE_AUDIO_CUE.turnPlayerStart : BATTLE_AUDIO_CUE.turnEnemyStart, faction === Faction.Player ? 0.6 : undefined);
+   }
+ 
+-  /** 戰功清單文字（手機版「戰況」用） */
+-  public get featRows(): readonly string[] { return this._feats?.rows ?? []; }
++  /** 戰功目標（手機版「戰況」用） */
++  public featGoals(): BattleStatusGoal[] {
++    const general = this.ctx.ctrl?.state.playerGeneral;
++    const ratio = general && general.maxHp > 0 ? general.currentHp / general.maxHp : 0;
++    return this._feats?.goals(services().battle.getSnapshot().turn, ratio) ?? [];
++  }
+ 
+   /** QA 掛鉤：展開／收起戰功清單（沒有題目時回 false） */
+   public qaSetFeatsOpen(open: boolean): boolean {
+diff --git a/assets/scripts/battle/views/EnemyIntentView.ts b/assets/scripts/battle/views/EnemyIntentView.ts
+index 3f7a0f45a..1d02df020 100644
+--- a/assets/scripts/battle/views/EnemyIntentView.ts
++++ b/assets/scripts/battle/views/EnemyIntentView.ts
+@@ -70,7 +70,12 @@ export class EnemyIntentView {
+     }
+ 
+     /** 手機版用：短句（常駐）與完整句（戰況面板）；沒有預告時皆為空字串 */
+-    public get texts(): { short: string; full: string; compact: string } { return { short: this._shortText, full: this._fullText, compact: this._compactText }; }
++    /** 這次預告是誰推的 */
++    private _signer: { generalId: string; name: string; int: number } | null = null;
++
++    public get texts(): { short: string; full: string; compact: string; signer?: { generalId: string; name: string; int: number } } {
++        return { short: this._shortText, full: this._fullText, compact: this._compactText, ...(this._signer ? { signer: this._signer } : {}) };
++    }
+ 
+     public dispose(): void {
+         for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
+@@ -83,6 +88,7 @@ export class EnemyIntentView {
+     private _render(): void {
+         this._shortText = '';
+         this._compactText = '';
++        this._signer = null;
+         const text = this._text();
+         this._fullText = text;
+         if (!text) {
+@@ -134,11 +140,11 @@ export class EnemyIntentView {
+         const revealed = !!ctrl?.state.ougi.revealIntent.has(Faction.Player);
+         if (!ctrl || !planned || !general || (ctrl.state.visionRadius !== null && !revealed)) return '';
+         const staff = services().session.getSortieSupportSummary(general.id).strategist;
+-        const advisor = pickEnemyIntentAdvisor([
+-            { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int },
+-            staff ? { name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null,
+-        ]);
++        const lead = { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int };
++        const aide = staff ? { name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
++        const advisor = pickEnemyIntentAdvisor([lead, aide]);
+         if (!advisor) return '';
++        this._signer = { generalId: advisor === aide ? staff!.id : general.id, name: advisor.name, int: advisor.int };
+         const depth = GAME_CONFIG.GRID_DEPTH - 1;
+         const candidateLanes: number[] = [];
+         for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+diff --git a/assets/scripts/core/systems/BattleStatusModel.ts b/assets/scripts/core/systems/BattleStatusModel.ts
+new file mode 100644
+index 000000000..5dccc445f
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleStatusModel.ts
+@@ -0,0 +1,66 @@
++// @spec-source → 戰況下拉三段規格 1226（1227-b）
++/**
++ * BattleStatusModel — 手機「戰況」下拉要寫什麼（純邏輯，不依賴 cc）。
++ *
++ * 輸贏文字照 BattleVictoryResolver 的判定出：敵城歸零或敵將陣亡就贏；回合打完看 outcome；
++ * 有敵營格的關卡，回合結束時我方站在上面也贏。
++ *
++ * Unity 對照：給面板用的 Presenter。
++ */
++import { TIME_LIMIT_NOTICE_TURNS } from './TimeLimitNotice';
++
++export type StatusTr = (key: string, fallback: string, ...args: (string | number)[]) => string;
++
++export interface BattleStatusRules {
++    turn: number;
++    limit: number;
++    /** 回合打完時判誰贏：'enemy-win'／'player-win'／'by-damage' */
++    outcome: string;
++    campCapture: boolean;
++    hasFoeGeneral: boolean;
++}
++
++export interface BattleStatusGoal {
++    name: string;
++    silver: number;
++    state: 'met' | 'unmet' | 'failed';
++    /** 第二目標（沒有賞銀） */
++    aim: boolean;
++    claimed: boolean;
++}
++
++export interface BattleStatusWin {
++    title: string;
++    /** 敵城敵將之外的贏法 */
++    note: string;
++    deadline: { text: string; urgent: boolean };
++}
++
++export function battleStatusWin(rules: BattleStatusRules, tr: StatusTr): BattleStatusWin {
++    const { turn, limit, outcome } = rules;
++    const notes: string[] = [];
++    if (rules.campCapture) notes.push(tr('battle.status.win_camp', '回合結束時站上敵營也算贏'));
++    if (outcome === 'player-win' && limit > 0) notes.push(tr('battle.status.win_hold', '撐過第 {0} 回合也算贏', limit));
++    const title = rules.hasFoeGeneral
++        ? tr('battle.timelimit.goal', '打下任一個就贏')
++        : tr('battle.status.win_city', '打下敵城就贏');
++    let text = tr('battle.status.lose_base', '主將倒下或我城被破就輸');
++    let urgent = false;
++    if (limit > 0 && outcome === 'enemy-win') {
++        const left = Math.max(1, limit - turn + 1);
++        urgent = left <= TIME_LIMIT_NOTICE_TURNS;
++        text = !urgent ? tr('battle.status.lose_at', '第 {0} 回合打完還沒贏就輸', limit)
++            : left === 1 ? tr('battle.status.lose_last', '最後一回合，沒打贏就輸')
++                : tr('battle.status.lose_left', '剩 {0} 回合，沒打贏就輸', left);
++    } else if (limit > 0 && outcome === 'by-damage') {
++        text = tr('battle.status.by_damage', '第 {0} 回合打完未分勝負就比戰果', limit);
++    }
++    return { title, note: notes.join('　'), deadline: { text, urgent } };
++}
++
++/** 主頁最多列 max 項（有賞銀的排前面），其餘放「更多」 */
++export function splitStatusGoals(goals: readonly BattleStatusGoal[], max: number): { shown: BattleStatusGoal[]; rest: BattleStatusGoal[] } {
++    const sorted = [...goals.filter((g) => !g.aim), ...goals.filter((g) => g.aim)];
++    const n = Math.max(0, max);
++    return { shown: sorted.slice(0, n), rest: sorted.slice(n) };
++}
+diff --git a/assets/scripts/core/systems/BattleStatusModel.ts.meta b/assets/scripts/core/systems/BattleStatusModel.ts.meta
+new file mode 100644
+index 000000000..909c563be
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleStatusModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "b2d8e8bb-9cb3-4518-a601-f5308f1ad835",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
+index 1dfb23a7c..c9a59e792 100644
+--- a/assets/scripts/ui/components/BattlePhoneHud.ts
++++ b/assets/scripts/ui/components/BattlePhoneHud.ts
+@@ -10,7 +10,7 @@
+  *
+  * Unity 對照：依螢幕尺寸啟用的另一組 HUD Presenter，既有按鈕只改 RectTransform。
+  */
+-import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, Sprite, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
++import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
+@@ -31,6 +31,8 @@ import { BattleSupportRowComposite } from './BattleSupportRowComposite';
+ import { isGuideCardOpen, setNeedDeployHintTimeLimitBottom } from './NeedDeployHintComposite';
+ import { PremiumGlassPanel } from './PremiumGlassPanel';
+ import { MaterialPlate } from './MaterialPlate';
++import { drawBattleStatusPanel, type BattleStatusView } from './BattlePhoneStatusPanel';
++import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
+ import { StrategistHudComposite } from './StrategistHudComposite';
+ import { UnitInfoComposite } from './UnitInfoComposite';
+ 
+@@ -38,8 +40,13 @@ const { ccclass } = _decorator;
+ 
+ /** 只有戰場橋接層才有的資料 */
+ export interface BattlePhoneHudHost {
+-    featRows(): readonly string[];
+-    intent(): { short: string; full: string; compact: string };
++    featGoals(): readonly BattleStatusGoal[];
++    /** 場上有敵營格（回合結束站上去也贏） */
++    campCapture(): boolean;
++    /** 出陣時指派的軍師；沒指派回 null */
++    strategist(): { generalId: string; name: string; int: number } | null;
++    intel(): number;
++    intent(): { short: string; full: string; compact: string; signer?: { generalId: string; name: string; int: number } };
+     /** 直拿：戰場是否停在我方這一側、移回我方 */
+     atHome(): boolean;
+     goHome(): void;
+@@ -108,6 +115,8 @@ export class BattlePhoneHud extends Component {
+     private readonly _faceOwner = new WeakMap<Node, string>();
+     private _logBase: { node: Node; scale: Vec3 } | null = null;
+     private _skill: { title: string; body: string } | null = null;
++    /** 戰況面板停在「更多」頁 */
++    private _more = false;
+     private _unsubHelp: (() => void) | null = null;
+ 
+     /** 掛在 Canvas 上；battle 端在 HUD 與橋接層都建好後呼叫一次 */
+@@ -158,6 +167,8 @@ export class BattlePhoneHud extends Component {
+     };
+ 
+     private _switch(next: BattlePhoneFrame | null): void {
++        // 轉向時戰況維持開著、停在同一頁
++        const keep = next && this._panel === 'status' ? { more: this._more } : null;
+         this._openPanel('none');
+         setNeedDeployHintTimeLimitBottom(null);
+         // destroy() 要到影格結束才生效，先移出父節點，重建時 _child 才不會撿回這批快銷毀的節點
+@@ -171,7 +182,11 @@ export class BattlePhoneHud extends Component {
+         restorePhoneFits();
+         for (const [name] of REUSED) findNodeDeep(this._canvas, name)?.getComponent(BattleButtonStyle)?.setPremiumSkin(null);
+         setActiveBattlePhoneFrame(next);
+-        if (next) { this._build(next); return; }
++        if (next) {
++            this._build(next);
++            if (keep) { this._more = keep.more; this._openPanel('status'); }
++            return;
++        }
+         for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
+         this._hiddenScales.clear();
+     }
+@@ -583,6 +598,7 @@ export class BattlePhoneHud extends Component {
+     private _openPanel(id: PanelId): void {
+         this._panel = id;
+         this._panelSig = '';
++        if (id !== 'status') this._more = false;
+         setBattlePhoneOverlayOpen(id !== 'none');
+         if (this._base?.isValid) this._drop(this._base.getChildByName('LogShade'));
+         const overlay = this._overlay;
+@@ -622,16 +638,19 @@ export class BattlePhoneHud extends Component {
+         if (sig === this._panelSig || !this._overlay) return;
+         this._panelSig = sig;
+         const old = this._overlay.getChildByName('Panel');
++        // 「更多」頁重畫時停在原本捲到的地方
++        const offset = this._more ? old?.getChildByName('Clip')?.getComponent(ScrollView)?.getScrollOffset() : undefined;
+         this._drop(old);
+         if (this._panel === 'menu') this._drawMenu(frame);
+         else if (this._panel === 'help') this._drawHelp(frame);
+         else if (this._panel === 'status') this._drawStatus(frame);
+         else if (this._panel === 'officer') this._drawOfficers(frame);
+         else if (this._panel === 'skill') this._drawSkill(frame);
++        if (offset) this._overlay.getChildByName('Panel')?.getChildByName('Clip')?.getComponent(ScrollView)?.scrollToOffset(new Vec2(Math.abs(offset.x), Math.abs(offset.y)));
+     }
+ 
+     private _panelSignature(): string {
+-        if (this._panel === 'status') return `status|${this._statusText()}`;
++        if (this._panel === 'status') return `status|${this._more}|${this._statusSignature()}`;
+         if (this._panel === 'skill') return `skill|${this._skill?.title}|${this._skill?.body}`;
+         if (this._panel === 'officer') return `officer|${JSON.stringify(this._officers().map((v) => [v.generalId, v.name, v.ready, v.cooldownRemaining, v.state, v.activeSkillName]))}`;
+         return `${this._panel}|${this._autoOn()}|${this._hasHint()}`;
+@@ -685,26 +704,67 @@ export class BattlePhoneHud extends Component {
+         item('Skip', m.setting, 'battle.guide.skip', '跳過', () => services().event.emit('first-battle-guide-skip', undefined));
+     }
+ 
+-    private _statusText(): string {
++    /** 「更多」頁沒顯示的即時數值不列入比對，打仗中不會一直重畫、把捲到的位置洗掉 */
++    private _statusSignature(): string {
++        const view = this._statusView();
++        return JSON.stringify(this._more ? { ...view, city: null, foe: null, line: '' } : view);
++    }
++
++    private _statusView(): BattleStatusView {
+         const s = this._find(BattleHUDComposite)?.phoneSummary();
+-        const limit = this._limitNotice();
++        const battle = services().battle;
+         const foe = this._host!.enemyCommander();
+-        const lines = [
+-            ...(limit && s && foe ? [
+-                `${this._limitGoal(limit)}`,
+-                `${battleTr('battle.timelimit.foe_city', '敵城')} ${Math.round(s.enemy.hp)}/${s.enemy.max}　${battleTr('battle.timelimit.foe_general', '敵將')} ${this._pct(foe.hpRatio)}%`,
+-            ] : []),
+-            s?.stage ?? '',
+-            [s?.turn, s?.env].filter(Boolean).join('　'),
+-            ...this._host!.featRows(),
+-            this._find(StrategistHudComposite)?.summaryText ?? '',
+-            this._host!.intent().full,
+-        ];
+-        return lines.filter((line) => line.trim() !== '').join('\n');
++        const intent = this._host!.intent();
++        return {
++            header: [s?.stage, s?.env, s?.turn].filter(Boolean).join('　'),
++            rules: {
++                turn: battle.getSnapshot().turn, limit: battle.getTurnLimit(), outcome: battle.getTurnLimitOutcome(),
++                campCapture: this._host!.campCapture(), hasFoeGeneral: foe !== null,
++            },
++            city: { hp: Math.round(s?.enemy.hp ?? 0), max: s?.enemy.max ?? 0 },
++            foe: foe ? { generalId: foe.generalId, percent: this._pct(foe.hpRatio) } : null,
++            goals: this._host!.featGoals(),
++            // 一句話是誰推的就放誰的臉（主將智力較高時是主將）；沒派軍師整段不顯示
++            strategist: this._advisorOf(intent.signer),
++            line: intent.short,
++            details: [this._find(StrategistHudComposite)?.summaryText ?? '', intent.full],
++            intel: this._host!.intel(),
++        };
++    }
++
++    private _advisorOf(signer: { generalId: string; name: string; int: number } | undefined): BattleStatusView['strategist'] {
++        const staff = this._host!.strategist();
++        return staff && signer ? signer : staff;
+     }
+ 
+     private _drawStatus(frame: BattlePhoneFrame): void {
+-        this._drawTextPanel(frame, this._statusText());
++        const from = frame.layout.buttons.status!;
++        drawBattleStatusPanel({
++            frame,
++            top: from.y + from.h + 8,
++            left: from.x,
++            box: (rect) => {
++                const box = this._panelBox(frame, rect);
++                this._backing(box, frame, rect);
++                return box;
++            },
++            child: (parent, name) => this._child(parent, name),
++            text: (parent, name, r, within, px, color, align) => this._text(parent, name, frame, r, within, px, color, align),
++            bar: (node, r, color) => this._bar(this._pen(node), frame, r, { x: 0, y: 0, w: r.w, h: r.h }, 1, color, false),
++            button: (name, parent, r, caption, onTap) => this._button(name, parent, frame, r, { variant: 'secondary', fontSize: 15 }, onTap, caption),
++            turnPage: (more) => { this._more = more; this._panelSig = ''; this._drawPanel(frame); },
++        }, this._statusView(), this._more);
++    }
++
++    /** 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層 */
++    private _backing(box: Node, frame: BattlePhoneFrame, rect: PhoneRect): void {
++        const u = frame.unitsPerPx;
++        for (const name of ['Back', 'Back2']) {
++            const back = this._child(box, name);
++            back.setSiblingIndex(1);
++            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(rect.w * u, rect.h * u);
++            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
++        }
+     }
+ 
+     private _showUltimateHelp(): void {
+@@ -720,7 +780,7 @@ export class BattlePhoneHud extends Component {
+         if (this._skill) this._drawTextPanel(frame, `${this._skill.title}\n${this._skill.body}`);
+     }
+ 
+-    /** 戰況與奧義說明共用：戰況鈕下方的文字面板，太長就縮字 */
++    /** 奧義說明：戰況鈕下方的文字面板，太長就縮字 */
+     private _drawTextPanel(frame: BattlePhoneFrame, content: string): void {
+         const from = frame.layout.buttons.status!;
+         const u = frame.unitsPerPx;
+@@ -747,13 +807,7 @@ export class BattlePhoneHud extends Component {
+         label.node.setPosition(0, 0, 0);
+         const local = { x: 0, y: 0, w: rect.w, h: rect.h };
+         this._glass(box, frame, local, local);
+-        // 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層
+-        for (const name of ['Back', 'Back2']) {
+-            const back = this._child(box, name);
+-            back.setSiblingIndex(1);
+-            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(w * u, rect.h * u);
+-            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
+-        }
++        this._backing(box, frame, rect);
+     }
+ 
+     private _drawOfficers(frame: BattlePhoneFrame): void {
+diff --git a/assets/scripts/ui/components/BattlePhoneStatusPanel.ts b/assets/scripts/ui/components/BattlePhoneStatusPanel.ts
+new file mode 100644
+index 000000000..28d118801
+--- /dev/null
++++ b/assets/scripts/ui/components/BattlePhoneStatusPanel.ts
+@@ -0,0 +1,214 @@
++// @spec-source → 戰況下拉三段規格 1226（1227-b）
++/**
++ * BattlePhoneStatusPanel — 手機「戰況」下拉：①怎麼贏怎麼輸 ②獎勵目標 ③軍師一句；「更多」是第二頁。
++ *
++ * 直拿一欄（寬 320），橫拿兩欄（寬 560、讓開左邊兵種卡與右下結束回合）。座標單位是手機 px。
++ * 建節點與畫字由 BattlePhoneHud 提供，這裡只排版。
++ *
++ * Unity 對照：一個面板 Prefab 的 Layout 腳本。
++ */
++import { Color, Label, Mask, Node, ScrollView, Sprite, UITransform } from 'cc';
++import { battleTr } from '../../core/managers/BattleTr';
++import type { PhoneRect } from '../../core/systems/BattlePhoneLayout';
++import { battleStatusWin, splitStatusGoals, type BattleStatusGoal, type BattleStatusRules } from '../../core/systems/BattleStatusModel';
++import type { BattlePhoneFrame } from '../core/BattlePhoneFrame';
++import { loadIcon } from '../mission/MissionScreenBase';
++import { GeneralArtView } from './GeneralArtView';
++import { MaterialPlate } from './MaterialPlate';
++
++export interface BattleStatusView {
++    header: string;
++    rules: BattleStatusRules;
++    city: { hp: number; max: number };
++    foe: { generalId: string; percent: number } | null;
++    goals: readonly BattleStatusGoal[];
++    strategist: { generalId: string; name: string; int: number } | null;
++    /** 軍師一句（不含名字） */
++    line: string;
++    /** 「更多」頁的長段落 */
++    details: readonly string[];
++    intel: number;
++}
++
++export interface BattleStatusKit {
++    frame: BattlePhoneFrame;
++    /** 直拿面板的左上角 */
++    top: number;
++    left: number;
++    box(rect: PhoneRect): Node;
++    child(parent: Node, name: string): Node;
++    text(parent: Node, name: string, r: PhoneRect, within: PhoneRect, px: number, color: Color, align?: 'left' | 'center' | 'right'): Label;
++    bar(node: Node, r: PhoneRect, color: Color): void;
++    button(name: string, parent: Node, r: PhoneRect, caption: string, onTap: () => void): Node;
++    turnPage(more: boolean): void;
++}
++
++const IVORY = new Color(244, 236, 218, 255);
++const GOLD = new Color(244, 206, 96, 255);
++const MUTED = new Color(180, 170, 155, 255);
++const GREEN = new Color(150, 230, 150, 255);
++const RED = new Color(140, 36, 48, 245);
++
++/** 橫拿：左緣讓開兩欄兵種卡，下緣讓開結束回合 */
++export const STATUS_WIDE = { left: 200, width: 560, bottom: 242 } as const;
++const PAD = 12;
++const GOAL_ROW = 26;
++/** 橫拿高度緊，列矮一點才放得下三項 */
++const GOAL_ROW_WIDE = 22;
++const WIN_H = 140;
++const ADVISOR_H = 46;
++const MORE_H = 44;
++
++export function drawBattleStatusPanel(kit: BattleStatusKit, view: BattleStatusView, more: boolean): void {
++    const u = kit.frame.unitsPerPx;
++    const screenW = kit.frame.width / u;
++    const screenH = kit.frame.height / u;
++    const wide = kit.frame.layout.orientation === 'landscape';
++    const x = wide ? STATUS_WIDE.left : kit.left;
++    const y = kit.top;
++    const goalRow = wide ? GOAL_ROW_WIDE : GOAL_ROW;
++    const w = wide ? Math.min(STATUS_WIDE.width, screenW - x - 8) : Math.min(320, screenW - kit.left * 2);
++    const maxH = (wide ? STATUS_WIDE.bottom : screenH - 12) - y;
++    const colW = wide ? (w - PAD * 3) / 2 : w - PAD * 2;
++
++    // 主頁的高度：直拿三段相加；橫拿取兩欄較高者
++    const advisor = view.strategist && view.line ? view.strategist : null;
++    const under = advisor ? ADVISOR_H : MORE_H;
++    const spare = maxH - PAD * 2 - (wide ? 0 : WIN_H + 8) - under - 30;
++    const { shown, rest } = splitStatusGoals(view.goals, Math.min(3, Math.floor(spare / goalRow)));
++    const goalsH = shown.length > 0 ? 24 + shown.length * goalRow + 6 : 0;
++    const rightH = goalsH + under;
++    const mainH = PAD * 2 + (wide ? Math.max(WIN_H, rightH) : WIN_H + 8 + rightH);
++    const h = Math.min(maxH, more ? Math.max(mainH, 240) : mainH);
++
++    const rect: PhoneRect = { x, y, w, h };
++    const panel: PhoneRect = { x: 0, y: 0, w, h };
++    const box = kit.box(rect);
++    /** 在父節點裡擺一塊（r 以父左上角為原點） */
++    const place = (parent: Node, name: string, r: PhoneRect, within: PhoneRect): Node => {
++        const node = kit.child(parent, name);
++        node.getComponent(UITransform)!.setContentSize(r.w * u, r.h * u);
++        node.setPosition((r.x + r.w / 2 - within.w / 2) * u, (within.h / 2 - r.y - r.h / 2) * u, 0);
++        return node;
++    };
++    const button = (name: string, r: PhoneRect, caption: string, onTap: () => void): void => {
++        const node = kit.button(name, box, { x: x + r.x, y: y + r.y, w: r.w, h: r.h }, caption, onTap);
++        node.setPosition((r.x + r.w / 2 - w / 2) * u, (h / 2 - r.y - r.h / 2) * u, 0);
++    };
++    const text = (name: string, r: PhoneRect, value: string, px: number, color: Color, align: 'left' | 'center' | 'right' = 'left'): Label => {
++        const label = kit.text(box, name, r, panel, px, color, align);
++        label.string = value;
++        return label;
++    };
++    const win = battleStatusWin(view.rules, battleTr);
++    const note = battleTr('ui.feat.note', '打勝才發賞，每季限領一次');
++    const goalLine = (g: BattleStatusGoal): string => (g.state === 'met' ? '✔' : g.state === 'failed' ? '✘' : '□')
++        + ` ${g.aim ? battleTr('ui.feat.aimKey', '第二目標') + '：' : ''}${g.name}`;
++    const reward = (g: BattleStatusGoal): string => g.aim ? '' : g.claimed ? battleTr('battle.status.claimed', '已領') : String(g.silver);
++
++    if (more) {
++        const lines = [
++            view.header,
++            battleTr('battle.status.lose_base', '主將倒下或我城被破就輸'),
++            ...rest.map((g) => `${goalLine(g)}　${reward(g)}`),
++            view.goals.length > 0 ? note : '',
++            view.strategist ? `${view.strategist.name}　${battleTr('battle.status.int', '智力 {0}', view.strategist.int)}` : '',
++            battleTr('battle.status.intel', '情報 {0}', Math.max(0, Math.floor(view.intel))),
++            ...view.details,
++        ].filter((line) => line.trim() !== '').join('\n');
++        // 只捲中段，返回固定在左下
++        const area: PhoneRect = { x: PAD, y: PAD, w: w - PAD * 2, h: h - PAD * 2 - MORE_H - 6 };
++        const clip = place(box, 'Clip', area, panel);
++        if (!clip.getComponent(Mask)) clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
++        const content = kit.child(clip, 'Content');
++        const inner: PhoneRect = { x: 0, y: 0, w: area.w, h: area.h };
++        const label = kit.text(content, 'Body', inner, inner, 14, IVORY, 'left');
++        label.enableWrapText = true;
++        label.verticalAlign = Label.VerticalAlign.TOP;
++        label.lineHeight = Math.round(20 * u);
++        label.overflow = Label.Overflow.RESIZE_HEIGHT;
++        label.string = lines;
++        label.updateRenderData(true);
++        const textH = Math.max(area.h * u, label.node.getComponent(UITransform)!.height);
++        const size = content.getComponent(UITransform)!;
++        size.setAnchorPoint(0.5, 1);
++        size.setContentSize(area.w * u, textH);
++        content.setPosition(0, (area.h * u) / 2, 0);
++        label.node.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
++        label.node.setPosition(0, 0, 0);
++        const scroll = clip.getComponent(ScrollView) ?? clip.addComponent(ScrollView);
++        scroll.content = content;
++        scroll.horizontal = false;
++        scroll.vertical = true;
++        button('Back', { x: PAD, y: h - PAD - MORE_H, w: 76, h: MORE_H }, battleTr('battle.status.back', '‹ 返回'), () => kit.turnPage(false));
++        return;
++    }
++
++    // ① 怎麼贏、怎麼輸
++    let cy = PAD;
++    text('Header', { x: PAD, y: cy, w: colW, h: 17 }, view.header, 13, MUTED);
++    cy += 19;
++    text('Title', { x: PAD, y: cy, w: colW, h: 28 }, win.title, 22, GOLD);
++    cy += 32;
++    const cellW = view.foe ? (colW - 8) / 2 : colW;
++    const cell = (name: string, cx: number, keep?: string[]): { node: Node; r: PhoneRect } => {
++        const r: PhoneRect = { x: cx, y: cy, w: cellW, h: 44 };
++        const node = place(box, name, r, panel);
++        MaterialPlate.attach(node, { kind: 'info', material: 'titan', ...(keep ? { keep } : {}) });
++        return { node, r: { x: 0, y: 0, w: r.w, h: r.h } };
++    };
++    const city = cell('City', PAD);
++    kit.text(city.node, 'Name', { x: 6, y: 3, w: cellW - 12, h: 17 }, city.r, 12, MUTED).string = battleTr('battle.timelimit.foe_city', '敵城');
++    kit.text(city.node, 'Value', { x: 6, y: 21, w: cellW - 12, h: 20 }, city.r, 15, IVORY).string = `${view.city.hp} / ${view.city.max}`;
++    if (view.foe) {
++        const foe = cell('Foe', PAD + cellW + 8, ['Face']);
++        const face = place(foe.node, 'Face', { x: 5, y: 5, w: 34, h: 34 }, foe.r);
++        void (face.getComponent(GeneralArtView) ?? face.addComponent(GeneralArtView))?.show(view.foe.generalId, 'avatar').catch(() => undefined);
++        kit.text(foe.node, 'Name', { x: 42, y: 3, w: cellW - 46, h: 17 }, foe.r, 12, MUTED).string = battleTr('battle.timelimit.foe_general', '敵將');
++        kit.text(foe.node, 'Value', { x: 42, y: 21, w: cellW - 46, h: 20 }, foe.r, 15, IVORY).string = `${view.foe.percent}%`;
++    }
++    cy += 48;
++    text('Note', { x: PAD, y: cy, w: colW, h: 16 }, win.note, 12, GREEN);
++    cy += 18;
++    const strip: PhoneRect = { x: PAD, y: cy, w: colW, h: 26 };
++    if (win.deadline.urgent) kit.bar(place(box, 'Deadline', strip, panel), strip, RED);
++    text('DeadlineText', strip, win.deadline.text, win.deadline.urgent ? 15 : 13, win.deadline.urgent ? IVORY : MUTED, 'center');
++
++    // ② 獎勵目標
++    const rx = wide ? PAD * 2 + colW : PAD;
++    cy = wide ? PAD : PAD + WIN_H + 8;
++    if (shown.length > 0) {
++        text('GoalsTitle', { x: rx, y: cy, w: colW * 0.45, h: 20 }, battleTr('battle.status.goals', '獎勵目標'), 15, GOLD);
++        text('GoalsNote', { x: rx + colW * 0.45, y: cy, w: colW * 0.55, h: 20 }, note, 12, MUTED, 'right');
++        cy += 24;
++        shown.forEach((g, i) => {
++            const color = g.state === 'met' ? GREEN : g.state === 'failed' ? MUTED : IVORY;
++            text(`Goal${i}`, { x: rx, y: cy, w: colW - 56, h: goalRow }, goalLine(g), 16, color);
++            text(`Silver${i}`, { x: rx + colW - 56, y: cy, w: 36, h: goalRow }, reward(g), 15, GOLD, 'right');
++            if (!g.aim && !g.claimed) {
++                const coin = place(box, `Coin${i}`, { x: rx + colW - 17, y: cy + (goalRow - 16) / 2, w: 16, h: 16 }, panel);
++                const sprite = coin.getComponent(Sprite) ?? coin.addComponent(Sprite);
++                if (sprite) {
++                    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++                    void loadIcon('silver').then((frame) => { if (sprite.isValid) sprite.spriteFrame = frame; }).catch(() => undefined);
++                }
++            }
++            cy += goalRow;
++        });
++        cy += 6;
++    }
++
++    // ③ 軍師一句＋「更多」
++    if (advisor) {
++        const face = place(box, 'Advisor', { x: rx, y: cy + 2, w: 42, h: 42 }, panel);
++        void (face.getComponent(GeneralArtView) ?? face.addComponent(GeneralArtView))?.show(advisor.generalId, 'avatar').catch(() => undefined);
++        const lineW = colW - 42 - 8 - 66;
++        text('AdvisorName', { x: rx + 48, y: cy, w: lineW, h: 16 }, advisor.name, 12, MUTED);
++        // 窄橫機只剩不到十個字寬：字縮到 13、放兩行，路數才不會被切掉
++        const line = text('AdvisorLine', { x: rx + 48, y: cy + 15, w: lineW, h: 32 }, view.line, lineW < 150 ? 13 : 16, IVORY);
++        line.enableWrapText = true;
++        line.overflow = Label.Overflow.CLAMP;
++        line.verticalAlign = Label.VerticalAlign.TOP;
++    }
++    button('More', { x: rx + colW - 64, y: cy, w: 64, h: MORE_H }, battleTr('battle.status.more', '更多 ›'), () => kit.turnPage(true));
++}
+diff --git a/assets/scripts/ui/components/BattlePhoneStatusPanel.ts.meta b/assets/scripts/ui/components/BattlePhoneStatusPanel.ts.meta
+new file mode 100644
+index 000000000..20b9e9eba
+--- /dev/null
++++ b/assets/scripts/ui/components/BattlePhoneStatusPanel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "82fe5d0e-a9a1-4826-8ac8-fff0f4cf04d4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/battle-status-panel-1227.json b/i18n-requests/battle-status-panel-1227.json
+new file mode 100644
+index 000000000..6c5cf365b
+--- /dev/null
++++ b/i18n-requests/battle-status-panel-1227.json
+@@ -0,0 +1,103 @@
++{
++  "task": "battle-status-panel-1227",
++  "requests": [
++    {
++      "key": "battle.status.win_camp",
++      "zhTW": "回合結束時站上敵營也算贏",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.win_hold",
++      "zhTW": "撐過第 {0} 回合也算贏",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.win_city",
++      "zhTW": "打下敵城就贏",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.lose_base",
++      "zhTW": "主將倒下或我城被破就輸",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.lose_at",
++      "zhTW": "第 {0} 回合打完還沒贏就輸",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.lose_last",
++      "zhTW": "最後一回合，沒打贏就輸",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.lose_left",
++      "zhTW": "剩 {0} 回合，沒打贏就輸",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.by_damage",
++      "zhTW": "第 {0} 回合打完未分勝負就比戰果",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 280,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.claimed",
++      "zhTW": "已領",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.goals",
++      "zhTW": "獎勵目標",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.int",
++      "zhTW": "智力 {0}",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.intel",
++      "zhTW": "情報 {0}",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.more",
++      "zhTW": "更多 ›",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    },
++    {
++      "key": "battle.status.back",
++      "zhTW": "‹ 返回",
++      "screen": "戰場手機「戰況」下拉",
++      "maxWidth": 64,
++      "note": "句子要短；{0} 是數字"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleStatusPanel1227.test.ts b/tests/BattleStatusPanel1227.test.ts
+new file mode 100644
+index 000000000..23b75d9f1
+--- /dev/null
++++ b/tests/BattleStatusPanel1227.test.ts
+@@ -0,0 +1,151 @@
++/** 手機「戰況」三段（1227-b）：輸贏文字照判定、目標勾叉、版面不超框。假節點，不是真 Cocos，沒有實拍。 */
++import { assert, TestSuite } from './TestRunner';
++import { battleStatusWin, splitStatusGoals, type BattleStatusGoal, type BattleStatusRules } from '../assets/scripts/core/systems/BattleStatusModel';
++import { FeatTracker, type FeatDef } from '../assets/scripts/core/systems/BattleFeats';
++
++const tr = (_key: string, fallback: string, ...args: (string | number)[]): string => fallback.replace(/\{(\d)\}/g, (_m, i) => String(args[Number(i)]));
++const base: BattleStatusRules = { turn: 1, limit: 30, outcome: 'enemy-win', campCapture: false, hasFoeGeneral: true };
++
++type Loose = Record<string, any>;
++
++/** 照面板需要的最小假節點 */
++function fakeNode(name: string): Loose {
++    const parts = new Map<unknown, Loose>();
++    const node: Loose = {
++        name, x: 0, y: 0, w: 0, h: 0, isValid: true,
++        setPosition: (x: number, y: number) => { node.x = x; node.y = y; },
++        getComponent: (type: unknown) => {
++            if (!parts.has(type) && (type as { name?: string }).name === 'UITransform') parts.set(type, { setContentSize: (w: number, h: number) => { node.w = w; node.h = h; }, setAnchorPoint: () => {}, get height() { return node.h; } });
++            return parts.get(type) ?? null;
++        },
++        addComponent: (type: unknown) => { const c: Loose = { show: () => Promise.resolve(), isValid: false }; parts.set(type, c); return c; },
++    };
++    return node;
++}
++
++function draw(orientation: 'portrait' | 'landscape', size: [number, number], goalCount: number, more = false): { rect: Loose; texts: Map<string, string>; buttons: string[]; keeps: string[] } {
++    const { MaterialPlate } = require('../assets/scripts/ui/components/MaterialPlate');
++    const { drawBattleStatusPanel } = require('../assets/scripts/ui/components/BattlePhoneStatusPanel');
++    // 測試替身的 Mask 沒有 Type
++    const mask = require('cc').Mask as { Type?: unknown };
++    const maskType = mask.Type;
++    mask.Type ??= { GRAPHICS_RECT: 0, GRAPHICS_ELLIPSE: 1 };
++    const attach = MaterialPlate.attach;
++    const keeps: string[] = [];
++    MaterialPlate.attach = (_node: unknown, options: { keep?: string[] }) => { keeps.push(...(options.keep ?? [])); return null; };
++    const texts = new Map<string, string>();
++    const buttons: string[] = [];
++    let rect: Loose = {};
++    const goals: BattleStatusGoal[] = Array.from({ length: goalCount }, (_, i) => ({ name: `目標${i}`, silver: 20, state: i === 0 ? 'met' : i === 1 ? 'failed' : 'unmet', aim: false, claimed: false }));
++    try {
++        drawBattleStatusPanel({
++            frame: { width: size[0], height: size[1], unitsPerPx: 1, layout: { orientation } } as never,
++            top: 62, left: 8,
++            box: (r: Loose) => { rect = r; return fakeNode('Panel') as never; },
++            child: (_p: unknown, name: string) => fakeNode(name) as never,
++            text: (_p: unknown, name: string) => {
++                const label: Loose = { node: fakeNode(name), updateRenderData: () => {} };
++                Object.defineProperty(label, 'string', { set: (v: string) => texts.set(name, v) });
++                return label as never;
++            },
++            bar: () => {},
++            button: (name: string) => { buttons.push(name); return fakeNode(name) as never; },
++            turnPage: () => {},
++        }, {
++            header: '長板坡　第 28 / 30 回合', rules: { ...base, turn: 28 }, city: { hp: 500, max: 500 }, foe: { generalId: 'cao-cao', percent: 100 },
++            goals, strategist: { generalId: 'li-yan', name: '李嚴', int: 80 }, line: '敵軍可能走第 2 路', details: ['危害 深水'], intel: 12,
++        }, more);
++    } finally { MaterialPlate.attach = attach; mask.Type = maskType; }
++    return { rect, texts, buttons, keeps };
++}
++
++export function createBattleStatusPanel1227Suite(): TestSuite {
++    const suite = new TestSuite('BattleStatusPanel1227 (戰況三段)');
++
++    suite.test('一般關：剩 5 回合內紅條，之前淡色寫第幾回合；最後一回合另寫', () => {
++        assert.equals('第 30 回合打完還沒贏就輸', battleStatusWin({ ...base, turn: 25 }, tr).deadline.text);
++        assert.isFalse(battleStatusWin({ ...base, turn: 25 }, tr).deadline.urgent);
++        assert.equals('剩 5 回合，沒打贏就輸', battleStatusWin({ ...base, turn: 26 }, tr).deadline.text);
++        assert.isTrue(battleStatusWin({ ...base, turn: 26 }, tr).deadline.urgent);
++        assert.equals('最後一回合，沒打贏就輸', battleStatusWin({ ...base, turn: 30 }, tr).deadline.text);
++    });
++
++    suite.test('撐到就贏、比戰果、敵營、沒有敵將：照各自判定寫', () => {
++        const hold = battleStatusWin({ ...base, outcome: 'player-win', limit: 12, turn: 11 }, tr);
++        assert.equals('撐過第 12 回合也算贏', hold.note);
++        assert.equals('主將倒下或我城被破就輸', hold.deadline.text);
++        assert.isFalse(hold.deadline.urgent);
++        assert.equals('第 15 回合打完未分勝負就比戰果', battleStatusWin({ ...base, outcome: 'by-damage', limit: 15, turn: 15 }, tr).deadline.text);
++        assert.equals('回合結束時站上敵營也算贏', battleStatusWin({ ...base, campCapture: true }, tr).note);
++        assert.equals('打下敵城就贏', battleStatusWin({ ...base, hasFoeGeneral: false }, tr).title);
++        assert.equals('打下任一個就贏', battleStatusWin(base, tr).title);
++    });
++
++    suite.test('目標分頁：第二目標排後面，超過上限的進「更多」', () => {
++        const goal = (name: string, aim: boolean): BattleStatusGoal => ({ name, silver: aim ? 0 : 20, state: 'unmet', aim, claimed: false });
++        const { shown, rest } = splitStatusGoals([goal('a', true), goal('b', false), goal('c', false), goal('d', false)], 3);
++        assert.equals('b,c,d', shown.map((g) => g.name).join(','));
++        assert.equals('a', rest.map((g) => g.name).join(','));
++    });
++
++    suite.test('戰功 goals()：目前符合打勾、回不來的打叉、主將生命可回復只算未達', () => {
++        const { BattleFeatsDirector } = require('../assets/scripts/battle/views/BattleFeatsDirector');
++        const director = Object.create(BattleFeatsDirector.prototype) as Loose;
++        const def = (id: string, rule: FeatDef['rule'], value: number): FeatDef => ({ id, group: 'g', rule, value, bundleId: 'b', silver: 20 } as unknown as FeatDef);
++        const tracker = new FeatTracker();
++        Object.assign(director, { config: {}, tracker, feats: [def('swift', 'winWithinTurns', 10), def('healthy', 'winGeneralHpPercent', 60), def('kills', 'enemyKills', 3)],
++            claimedKeys: () => new Set<string>(), encounterKey: () => 'e', seasonKey: () => 's' });
++        const states = (turn: number, hp: number): string => (director.goals as (t: number, h: number) => BattleStatusGoal[]).call(director, turn, hp).map((g) => g.state).join(',');
++        assert.equals('met,met,unmet', states(10, 0.8));
++        assert.equals('failed,unmet,unmet', states(11, 0.5));
++    });
++
++    suite.test('直拿版面：寬 320、不超出螢幕；三段文字都在', () => {
++        const { rect, texts, buttons } = draw('portrait', [390, 844], 3);
++        assert.equals(320, rect.w);
++        assert.isTrue(rect.y + rect.h <= 844 - 12);
++        assert.equals('打下任一個就贏', texts.get('Title'));
++        assert.equals('✔ 目標0', texts.get('Goal0'));
++        assert.equals('✘ 目標1', texts.get('Goal1'));
++        assert.equals('剩 3 回合，沒打贏就輸', texts.get('DeadlineText'));
++        assert.equals('敵軍可能走第 2 路', texts.get('AdvisorLine'));
++        assert.equals('More', buttons.join(','));
++    });
++
++    suite.test('橫拿版面：左緣 200、寬最多 560、下緣不超過 242；窄螢幕跟著縮', () => {
++        for (const [w, h] of [[844, 390], [667, 375]] as [number, number][]) {
++            const { rect } = draw('landscape', [w, h], 4);
++            assert.equals(200, rect.x);
++            assert.isTrue(rect.w <= 560 && rect.x + rect.w <= w, `${w} 寬`);
++            assert.isTrue(rect.y >= 0 && rect.y + rect.h <= 242 && rect.h <= 250, `${w} 高`);
++        }
++    });
++
++    suite.test('橫拿三項目標都在、頭像列在底板保留清單、面板不往上蓋回合鈕', () => {
++        const { rect, texts, keeps } = draw('landscape', [844, 390], 3);
++        assert.equals(62, rect.y);
++        assert.isTrue(texts.has('Goal2'), '第三項');
++        assert.equals('Face', keeps.join(','));
++    });
++
++    suite.test('「更多」頁的比對不含沒顯示的即時血量', () => {
++        const { BattlePhoneHud } = require('../assets/scripts/ui/components/BattlePhoneHud');
++        const hud = Object.create(BattlePhoneHud.prototype) as Loose;
++        let hp = 500;
++        hud._statusView = () => ({ header: 'h', city: { hp }, foe: { percent: hp }, line: String(hp), details: ['d'] });
++        const sig = (more: boolean): string => { hud._more = more; return (hud._statusSignature as () => string).call(hud); };
++        const [main, extra] = [sig(false), sig(true)];
++        hp = 400;
++        assert.isTrue(sig(false) !== main);
++        assert.equals(extra, sig(true));
++    });
++
++    suite.test('「更多」頁：返回鈕、情報與危害、主將倒下條件', () => {
++        const { texts, buttons } = draw('portrait', [390, 844], 4, true);
++        assert.equals('Back', buttons.join(','));
++        const body = texts.get('Body')!;
++        for (const part of ['情報 12', '危害 深水', '目標3', '主將倒下或我城被破就輸', '李嚴']) assert.isTrue(body.includes(part), part);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
