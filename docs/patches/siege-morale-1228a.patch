@@ -1,0 +1,357 @@
+From ce619dde582aabe31539da7d8973685f27656580 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:22:53 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E5=9C=8D=E5=9F=8E=E5=AE=88?=
+ =?UTF-8?q?=E8=BB=8D=E9=96=8B=E5=A0=B4=E5=A3=AB=E6=B0=A3=E4=B8=8B=E9=99=8D?=
+ =?UTF-8?q?=EF=BC=88=E8=A6=8F=E6=A0=BC=E7=AC=AC=E4=B8=80=E7=AF=80=EF=BC=8C?=
+ =?UTF-8?q?=E6=97=97=E6=A8=99=E9=97=9C=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../battle/controllers/BattleController.ts    | 10 +++
+ assets/scripts/battle/models/BattleState.ts   |  7 ++
+ .../scripts/battle/runtime/OugiTextEffects.ts |  2 +-
+ assets/scripts/battle/shared/Morale.ts        | 15 +++--
+ assets/scripts/battle/shared/SiegeMorale.ts   | 13 ++++
+ .../scripts/battle/shared/SiegeMorale.ts.meta |  9 +++
+ .../skills/special/SpecialBuffTransferRule.ts |  2 +-
+ assets/scripts/battle/views/BattleScene.ts    |  1 +
+ .../scripts/battle/views/BattleSceneFlow.ts   |  1 +
+ assets/scripts/core/models/TroopUnit.ts       |  2 +
+ assets/scripts/shared/BattleEntryParams.ts    |  2 +
+ i18n-requests/siege-morale-1228a.json         | 12 ++++
+ .../siege-morale-1228a.translations.json      | 14 ++++
+ tests/SiegeMorale.test.ts                     | 66 +++++++++++++++++++
+ 14 files changed, 150 insertions(+), 6 deletions(-)
+ create mode 100644 assets/scripts/battle/shared/SiegeMorale.ts
+ create mode 100644 assets/scripts/battle/shared/SiegeMorale.ts.meta
+ create mode 100644 i18n-requests/siege-morale-1228a.json
+ create mode 100644 i18n-requests/siege-morale-1228a.translations.json
+ create mode 100644 tests/SiegeMorale.test.ts
+
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 3e305553c..c3ec6ede1 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -49,6 +49,7 @@ import { executeBattleSpecialResolvePhase } from '../runtime/phases/BattleSpecia
+ import { executeBattleTileEffectPhase } from '../runtime/phases/BattleTileEffectPhase';
+ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
+ import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
++import { siegeMoralePenalty } from '../shared/SiegeMorale';
+ import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
+ import { applyMoraleFloor } from '../shared/Morale';
+ import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
+@@ -2595,6 +2596,15 @@ export class BattleController {
+     this.state.siegeDefender = faction;
+   }
+ 
++  /**
++   * 圍城守軍士氣：傳天下征戰已圍的回合數，回傳實際扣多少（旗標關或沒給＝0）。
++   * 需在 initBattle() 之前呼叫；每場都要叫，沒圍城傳 undefined。
++   */
++  public configureSiegeMorale(defenderSiegeTurns: number | undefined): number {
++    this.state.siegeMoralePenalty = siegeMoralePenalty(defenderSiegeTurns);
++    return this.state.siegeMoralePenalty;
++  }
++
+   private applyStartOfBattleSceneGambit(): void {
+     resolveBattleTacticBehavior(this.state.battleTactic).applyStartOfBattle(this.state, {
+       // 施放者是場景的施放陣營（state.sceneCaster，預設敵方）；天命取其主將基因，沒有主將時為 0；亂數走戰場種子亂數源
+diff --git a/assets/scripts/battle/models/BattleState.ts b/assets/scripts/battle/models/BattleState.ts
+index e3b38a9b7..b00f33429 100644
+--- a/assets/scripts/battle/models/BattleState.ts
++++ b/assets/scripts/battle/models/BattleState.ts
+@@ -308,7 +308,14 @@ export class BattleState {
+     return faction === Faction.Player ? this.playerGeneral : this.enemyGeneral;
+   }
+ 
++  /** 守方（siegeDefender）開場士氣扣多少；0＝沒圍城。開戰前由控制器設定 */
++  public siegeMoralePenalty = 0;
++
+   public addUnit(unit: TroopUnit): void {
++    if (this.siegeMoralePenalty > 0 && unit.faction === (this.siegeDefender ?? Faction.Enemy)) {
++      unit.moraleSiege = -this.siegeMoralePenalty;
++      if (unit.moraleTurns <= 0) unit.morale = unit.moraleFloor + unit.moraleSiege;
++    }
+     // 戰中升階的全隊移動力加成：之後才上場的部隊也吃得到（PROG-2-9394）
+     const ascendMove = this.ascensionMoveBonus.get(unit.faction) ?? 0;
+     if (ascendMove > 0 && !this.units.has(unit.id)) unit.applyMoveRangeDelta(ascendMove);
+diff --git a/assets/scripts/battle/runtime/OugiTextEffects.ts b/assets/scripts/battle/runtime/OugiTextEffects.ts
+index 32a1c3265..f45975024 100644
+--- a/assets/scripts/battle/runtime/OugiTextEffects.ts
++++ b/assets/scripts/battle/runtime/OugiTextEffects.ts
+@@ -417,7 +417,7 @@ const sunQuan3: OugiEffect = (i) => {
+     source.shield = 0;
+     self.morale = Math.max(self.morale, source.morale);
+     self.moraleTurns = Math.max(self.moraleTurns, source.moraleTurns);
+-    source.morale = 0;
++    source.morale = source.moraleSiege;
+     source.moraleTurns = 0;
+     return done(i, deltas, [`transfer:${source.id}:${self.id}`]);
+ };
+diff --git a/assets/scripts/battle/shared/Morale.ts b/assets/scripts/battle/shared/Morale.ts
+index ad519ba54..bcb12d729 100644
+--- a/assets/scripts/battle/shared/Morale.ts
++++ b/assets/scripts/battle/shared/Morale.ts
+@@ -17,6 +17,13 @@ export interface MoraleCarrier {
+   moraleTurns: number;
+   /** 士氣下限（義兄弟同陣整場常駐，PROG-2-10204 後續）：計時結束時回到此值而非 0；未設視為 0 */
+   moraleFloor?: number;
++  /** 圍城扣減（≤0）：靜止值＝下限＋它，鼓舞也是加在它上面；未設視為 0 */
++  moraleSiege?: number;
++}
++
++/** 沒有鼓舞時士氣停在哪 */
++function restingMorale(unit: MoraleCarrier): number {
++  return (unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
+ }
+ 
+ /**
+@@ -35,7 +42,7 @@ export function castMorale(unit: MoraleCarrier, bonus: number): void {
+     unit.moraleTurns = MORALE_DURATION_TURNS;
+     return;
+   }
+-  unit.morale = Math.max(bonus, unit.moraleFloor ?? 0);
++  unit.morale = Math.max(bonus, unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
+   unit.moraleTurns = MORALE_DURATION_TURNS;
+ }
+ 
+@@ -54,7 +61,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
+   }
+   unit.moraleTurns -= 1;
+   if (unit.moraleTurns === 0) {
+-    unit.morale = unit.moraleFloor ?? 0;
++    unit.morale = restingMorale(unit);
+     return false;
+   }
+   return true;
+@@ -62,7 +69,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
+ 
+ /** 單位退場（陣亡或移出戰場）時清除士氣與計時（PROG-2-0770 PM 裁決 05:16） */
+ export function clearMorale(unit: MoraleCarrier): void {
+-  unit.morale = 0;
++  unit.morale = unit.moraleSiege ?? 0;
+   unit.moraleTurns = 0;
+ }
+ 
+@@ -82,5 +89,5 @@ export function advanceMoraleOf(units: Iterable<MoraleCarrier>, faction: Faction
+  */
+ export function applyMoraleFloor(unit: MoraleCarrier, floor: number): void {
+   unit.moraleFloor = Math.max(unit.moraleFloor ?? 0, floor);
+-  unit.morale = Math.max(unit.morale, unit.moraleFloor);
++  unit.morale = Math.max(unit.morale, restingMorale(unit));
+ }
+diff --git a/assets/scripts/battle/shared/SiegeMorale.ts b/assets/scripts/battle/shared/SiegeMorale.ts
+new file mode 100644
+index 000000000..b7165136c
+--- /dev/null
++++ b/assets/scripts/battle/shared/SiegeMorale.ts
+@@ -0,0 +1,13 @@
++/**
++ * SiegeMorale — 被圍的城，守軍開場士氣下降（規格 20261226-2101 第一節）。
++ * 旗標關時一律 0，戰鬥結果與原本相同。
++ */
++export const SIEGE_MORALE_FLAGS = { enabled: false };
++export const SIEGE_MORALE_PER_TURN = 8;
++export const SIEGE_MORALE_MAX_PENALTY = 30;
++
++/** 守方要扣多少士氣（正數）；沒給、不是正整數或旗標關回 0 */
++export function siegeMoralePenalty(turns: number | null | undefined, enabled = SIEGE_MORALE_FLAGS.enabled): number {
++    if (!enabled || typeof turns !== 'number' || !Number.isFinite(turns) || turns < 1) return 0;
++    return Math.min(Math.floor(turns) * SIEGE_MORALE_PER_TURN, SIEGE_MORALE_MAX_PENALTY);
++}
+diff --git a/assets/scripts/battle/shared/SiegeMorale.ts.meta b/assets/scripts/battle/shared/SiegeMorale.ts.meta
+new file mode 100644
+index 000000000..71bc2b9d0
+--- /dev/null
++++ b/assets/scripts/battle/shared/SiegeMorale.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "81de8fa3-a83a-4a0a-bb2c-1483f2a6729d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/skills/special/SpecialBuffTransferRule.ts b/assets/scripts/battle/skills/special/SpecialBuffTransferRule.ts
+index 454b824c3..35b9b9bee 100644
+--- a/assets/scripts/battle/skills/special/SpecialBuffTransferRule.ts
++++ b/assets/scripts/battle/skills/special/SpecialBuffTransferRule.ts
+@@ -44,7 +44,7 @@ export function applySpecialBuffTransfer(
+             }
+         }
+         if (buff === 'shield') caster.shield = 0;
+-        else { caster.morale = 0; caster.moraleTurns = 0; }
++        else { caster.morale = caster.moraleSiege ?? 0; caster.moraleTurns = 0; }
+     }
+     return moved.length > 0 ? { moved, receiverIds: receivers.map((u) => u.id) } : none;
+ }
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 4fe56e7ce..9db267e93 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -354,6 +354,7 @@ export class BattleScene extends Component {
+       this.ctrl.bindRelationEvents(`battle:${this.currentEncounterId}`, services().session.relationEvents);
+       // 守城戰（PROG-2-9425）：攻城戰法的守方換成玩家，護城河與城牆加成鏡像到我方
+       this.ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
++      if (this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!), duration: 3 });
+       this.ctrl.initBattle(
+         pg,
+         eg,
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index 7f562ee66..0b198278c 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -91,6 +91,7 @@ export class BattleSceneFlow {
+ 
+     // 守城戰（PROG-2-9425）：再戰一次也要把守方設回玩家
+     ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
++    if (ctrl.configureSiegeMorale(battleParams?.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams?.defenderSiegeTurns!), duration: 3 });
+     ctrl.initBattle(
+       pg,
+       eg,
+diff --git a/assets/scripts/core/models/TroopUnit.ts b/assets/scripts/core/models/TroopUnit.ts
+index f11e9e993..2cad8b2f9 100644
+--- a/assets/scripts/core/models/TroopUnit.ts
++++ b/assets/scripts/core/models/TroopUnit.ts
+@@ -107,6 +107,8 @@ export class TroopUnit {
+   public moraleTurns = 0;
+   /** 士氣下限（義兄弟同陣整場常駐）；計時結束時士氣回到此值，預設 0 */
+   public moraleFloor = 0;
++  /** 圍城守軍的士氣扣減（≤0，整場有效）；沒圍城是 0 */
++  public moraleSiege = 0;
+   /** 本回合自動前進的格數（神威符強擊突刺，PROG-2-1573）；每次移動階段開始歸零 */
+   public chargeCells = 0;
+   /** 連擊目標與層數（工甲符工甲連弩，PROG-2-1581）：連續攻擊同一目標時累加，換目標歸零 */
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index b791fa134..682c0653b 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -26,6 +26,8 @@ export interface EncounterConfig {
+   captiveGeneralIds?: string[];
+   /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
+   enemyStrategistId?: string;
++  /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 完全沒影響，旗標 SIEGE_MORALE_FLAGS 關著時也沒影響 */
++  defenderSiegeTurns?: number;
+   terrain?: TerrainGrid;
+   /** 對應 scene-backgrounds.json 中的 id，決定要顯示的背景圖 */
+   backgroundId?: string;
+diff --git a/i18n-requests/siege-morale-1228a.json b/i18n-requests/siege-morale-1228a.json
+new file mode 100644
+index 000000000..01d596c7c
+--- /dev/null
++++ b/i18n-requests/siege-morale-1228a.json
+@@ -0,0 +1,12 @@
++{
++  "task": "siege-morale-1228a",
++  "requests": [
++    {
++      "key": "battle.siege.morale_banner",
++      "zhTW": "守軍被圍 {0} 回合，人心惶惶",
++      "screen": "battle",
++      "maxWidth": 36,
++      "note": "圍城戰開場提示。{0}＝被圍回合數。"
++    }
++  ]
++}
+diff --git a/i18n-requests/siege-morale-1228a.translations.json b/i18n-requests/siege-morale-1228a.translations.json
+new file mode 100644
+index 000000000..d7ae00ae2
+--- /dev/null
++++ b/i18n-requests/siege-morale-1228a.translations.json
+@@ -0,0 +1,14 @@
++{
++  "task": "siege-morale-1228a",
++  "translations": {
++    "zh-CN": {
++      "battle.siege.morale_banner": "守军被围 {0} 回合，人心惶惶"
++    },
++    "en": {
++      "battle.siege.morale_banner": "The defenders have been besieged for {0} turns and are losing heart"
++    },
++    "ja": {
++      "battle.siege.morale_banner": "守備軍は{0}ターン包囲され、動揺している"
++    }
++  }
++}
+diff --git a/tests/SiegeMorale.test.ts b/tests/SiegeMorale.test.ts
+new file mode 100644
+index 000000000..d0f690ff6
+--- /dev/null
++++ b/tests/SiegeMorale.test.ts
+@@ -0,0 +1,66 @@
++import { TestSuite, assert } from './TestRunner';
++import { SIEGE_MORALE_FLAGS, siegeMoralePenalty } from '../assets/scripts/battle/shared/SiegeMorale';
++import { advanceMorale, applyMoraleFloor, castMorale, clearMorale } from '../assets/scripts/battle/shared/Morale';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++const general = (id: string, faction: Faction): GeneralUnit =>
++    new GeneralUnit({ id, name: id, faction, hp: 3000, maxSp: 100, str: 70, lea: 70, int: 70 } as any);
++
++/** 開一場、雙方各上一隊，回傳 [我方, 敵方] */
++function pair(turns: number | undefined, defender: Faction, enabled: boolean): any[] {
++    const before = SIEGE_MORALE_FLAGS.enabled;
++    SIEGE_MORALE_FLAGS.enabled = enabled;
++    try {
++        services().initialize();
++        const ctrl = new BattleController() as any;
++        ctrl.configureSiegeDefender(defender);
++        ctrl.configureSiegeMorale(turns);
++        ctrl.initBattle(general('p', Faction.Player), general('e', Faction.Enemy));
++        return [ctrl.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, 0, 0), ctrl.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Enemy, 0, 7)];
++    } finally {
++        SIEGE_MORALE_FLAGS.enabled = before;
++    }
++}
++const shown = (units: any[]): string => units.map((u) => [u.morale, u.getEffectiveAttack()].join(':')).join();
++
++export function createSiegeMoraleSuite(): TestSuite {
++    const suite = new TestSuite('SiegeMorale');
++
++    suite.test('公式：每回合 8、最多 30；旗標預設關', () => {
++        assert.isFalse(SIEGE_MORALE_FLAGS.enabled);
++        assert.equals('0,0,8,16,24,30,30', [undefined, 0, 1, 2, 3, 4, 9].map((t) => siegeMoralePenalty(t, true)).join());
++        assert.equals(0, siegeMoralePenalty(3));
++    });
++
++    suite.test('不給值或旗標關：結果與原本相同', () => {
++        const base = shown(pair(undefined, Faction.Enemy, false));
++        assert.equals(base, shown(pair(undefined, Faction.Enemy, true)));
++        assert.equals(base, shown(pair(0, Faction.Enemy, true)));
++        assert.equals(base, shown(pair(3, Faction.Enemy, false)));
++    });
++
++    suite.test('只扣守方，敵我同一套；傷害照士氣打折', () => {
++        const [p, e] = pair(3, Faction.Enemy, true);
++        assert.equals('0,-24', [p.morale, e.morale].join());
++        const [p2, e2] = pair(9, Faction.Player, true);
++        assert.equals('-30,0', [p2.morale, e2.morale].join());
++        assert.isTrue(Math.abs(p2.getEffectiveAttack() / e2.getEffectiveAttack() - 0.7) < 0.02);
++    });
++
++    suite.test('和智武下限相加；鼓舞加回去、到期回到圍城值；清除增益不會把圍城值洗掉', () => {
++        const [, e] = pair(3, Faction.Enemy, true);
++        applyMoraleFloor(e, 20);
++        assert.equals(-4, e.morale);
++        castMorale(e, 50);
++        assert.equals(26, e.morale);
++        for (let i = 0; i < 3; i += 1) advanceMorale(e);
++        assert.equals(-4, e.morale);
++        clearMorale(e);
++        assert.equals(-24, e.morale);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
