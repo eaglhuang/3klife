@@ -16,6 +16,8 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { pickLifeLine, type LinePickContext, type LinePickRules, type PickedLine } from '../../../core/life/LifeLinePicker';
 import { recentBig } from '../../../core/life/LifeStorySave';
 import type { VenueDoing } from '../LifeVenueDoings';
+import type { Rect } from '../LifeFindButtonLayout';
+import { venueCardLayout, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 
@@ -39,6 +41,10 @@ export const VENUE_CARD_ZH: Readonly<Record<string, string>> = {
 const MOOD_LOW = -10;
 const MOOD_HIGH = 10;
 const HEARTS = 5;
+/** 需求低於此值改警示色 */
+const NEED_LOW = 30;
+const NEED_FILL = new Color(110, 190, 120, 255);
+const NEED_FILL_LOW = new Color(220, 90, 80, 255);
 
 export interface LifeVenueCardDeps {
     parent: Node;
@@ -58,7 +64,10 @@ export interface LifeVenueCardDeps {
     slot: () => number;
     season: () => string;
     doingOf: (id: string) => VenueDoing | undefined;
-    anchorOf: (id: string) => { x: number; headY: number; unit: number } | null;
+    /** 畫面上的鈕（中心為原點、左下角座標），卡與互動鈕要讓開 */
+    obstacles: () => readonly Rect[];
+    /** 開卡傳版面（人物鏡頭上移讓位），收卡傳 null */
+    onCard: (layout: VenueCardLayout | null) => void;
     say: (id: string, text: string) => void;
     openFile?: (id: string) => void;
     /** 一起吃飯／切磋的動作演出 */
@@ -100,18 +109,19 @@ export class LifeVenueCardHost {
     public hideCard(): void {
         this.selected = null;
         this.clearCard();
+        this.o.onCard(null);
     }
 
-    /** 點店裡的人：狀態卡＋圓形選單（人沒畫出來就只從畫面中央開） */
+    /** 點店裡的人：狀態卡＋互動鈕 */
     public open(id: string): void {
         this.selected = id;
         this.drawCard();
         this.watchLocale();
         void this.ensureLines();
         const { w, h } = this.o.size();
-        const a = this.o.anchorOf(id);
-        const unit = a?.unit ?? h;
-        this.radial.open(id, { w, h, headX: a?.x ?? 0, headY: a ? a.headY - unit * 0.04 : 0, headR: unit * 0.05, bottom: Math.round(h * 0.28), top: Math.round(h * 0.14) });
+        const at = venueCardLayout(w, h, this.o.obstacles());
+        this.radial.open(id, { w, h, headX: 0, headY: 0, headR: 0, bottom: 0, top: 0 }, at.radial);
+        this.o.onCard(at);
     }
 
     /** 先把挑句用的台詞庫載好（進場景、打招呼前用）；載好後 lineFor 才有句 */
@@ -193,11 +203,11 @@ export class LifeVenueCardHost {
         this.clearCard();
         if (id === null) return;
         const { w, h } = this.o.size();
-        const portrait = h > w;
-        const cw = Math.round(portrait ? w * 0.94 : Math.min(w * 0.5, h * 0.9));
-        const ch = Math.round(portrait ? h * 0.11 : h * 0.19);
+        const box = venueCardLayout(w, h, this.o.obstacles()).card;
+        const cw = Math.round(box.w);
+        const ch = Math.round(box.h);
         const card = this.card = newUiNode('LifeVenueCard', this.o.parent);
-        placeBox(card, -cw / 2, -h / 2 + h * 0.13, cw, ch);
+        placeBox(card, box.x, box.y, cw, ch);
         const g = card.addComponent(Graphics);
         g.fillColor = color('surfaceControl', 240);
         g.strokeColor = color('textMidGray');
@@ -223,16 +233,19 @@ export class LifeVenueCardHost {
         this.text(card, 'Hearts', hearts, x + rest * 0.7, pad + row * 2, rest * 0.3, row);
         const needs = this.o.needs(id);
         if (!needs) return;
-        const keys = ['hunger', 'sleep', 'fun', 'social'] as const;
-        const slotW = rest / keys.length;
+        // 沒資料的那條整條不畫
+        const keys = (['hunger', 'sleep', 'fun', 'social'] as const).filter((k) => Number.isFinite(needs[k]));
+        const slotW = rest / Math.max(1, keys.length);
+        const barH = row * 0.4;
         keys.forEach((k, i) => {
             const bx = x + slotW * i;
             const key = `life.need.${k}`;
-            this.text(card, `NeedName_${k}`, this.o.tr(key, VENUE_CARD_ZH[key]), bx, pad + row * 0.8, slotW * 0.9, row);
-            const bar = makeBox(card, `NeedBg_${k}`, color('surfaceMidGray'));
-            placeBox(bar, bx + slotW * 0.1, pad + row * 0.3, slotW * 0.7, row * 0.35);
-            const fill = makeBox(card, `NeedFill_${k}`, color('textOffWhite'));
-            placeBox(fill, bx + slotW * 0.1, pad + row * 0.3, slotW * 0.7 * Math.max(0, Math.min(1, needs[k] / 100)), row * 0.35);
+            const value = Math.round(Math.max(0, Math.min(100, needs[k])));
+            this.text(card, `NeedName_${k}`, `${this.o.tr(key, VENUE_CARD_ZH[key])} ${value}`, bx, pad + row * 0.7, slotW * 0.95, row);
+            const bar = makeBox(card, `NeedBg_${k}`, color('textMidGray', 90));
+            placeBox(bar, bx + slotW * 0.05, pad + row * 0.15, slotW * 0.85, barH);
+            const fill = makeBox(card, `NeedFill_${k}`, value < NEED_LOW ? NEED_FILL_LOW : NEED_FILL);
+            placeBox(fill, bx + slotW * 0.05, pad + row * 0.15, Math.max(3, slotW * 0.85 * value / 100), barH);
         });
     }
 
@@ -277,6 +290,7 @@ export class LifeVenueCardHost {
         this.radial.close();
         this.selected = null;
         this.clearCard();
+        this.o.onCard(null);
     }
 
     public destroy(): void {

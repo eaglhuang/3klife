@@ -22,6 +22,8 @@ import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, typ
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
 import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { venueLiftDy } from '../LifeVenueCardLayout';
+import { unitsPerCss } from '../StreetPanelLayout';
 import { venueHitBox, type VenueHitBox } from '../LifeVenueFigureHit';
 import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -46,6 +48,10 @@ const HAND_PROP_FRAC = 0.36;
 const TABLE_PROP_FRAC = 0.46;
 /** 身前桌面高度（占身高比例）；坐著的人沿用座位的桌子 */
 const PROP_TABLE_FRAC = 0.24;
+/** 直拿頭頂泡泡與圖示的縮小比例 */
+const PORTRAIT_HEAD_SCALE = 0.6;
+/** 頭頂圖示離頭的距離（占身高比例），不壓到髮冠 */
+const ACT_ICON_LIFT = 0.1;
 
 export interface VenueFigureEntry {
     /** 場景內角色 id（點擊回呼用） */
@@ -90,6 +96,12 @@ export class LifeVenueFigureLayer {
     private hitDuty: Node | null = null;
     private readonly hitOrder = new Map<Node, number>();
     private viewHalfW = 0;
+    private portrait = false;
+    /** 頭上的動作圖示（圓牌＋小圖），說話時藏起來，同一人頭上只留一樣 */
+    private readonly actIcons = new Map<string, Node[]>();
+    private quietIcons: Node[] = [];
+    /** 點擊框（層內座標）；當班武將排前面 */
+    private hits: { id: string; duty: boolean; box: VenueHitBox }[] = [];
     private doings: Readonly<Record<string, VenueDoing>> = {};
     private pair: { fx: Node; group: Node } | null = null;
 
@@ -116,6 +128,7 @@ export class LifeVenueFigureLayer {
         this.root.active = true;
         const viewW = rect.viewW ?? rect.w;
         this.viewHalfW = viewW / 2;
+        this.portrait = portrait;
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
@@ -168,6 +181,7 @@ export class LifeVenueFigureLayer {
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
                     this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -191,6 +205,7 @@ export class LifeVenueFigureLayer {
                     const headY = tableTop + side * 0.88;
                     this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
                     this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
                 });
             };
@@ -222,6 +237,7 @@ export class LifeVenueFigureLayer {
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
                 this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token, e.jobIcon);
+                    this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
             });
         }
@@ -239,6 +255,8 @@ export class LifeVenueFigureLayer {
         const n = makeBox(parent, 'Hit', new Color(0, 0, 0, 0));
         n.getComponent(Sprite)!.enabled = false;
         placeBox(n, box.x, box.y, box.w, box.h);
+        const hit = { id: e.id, duty: !!e.jobIcon, box };
+        if (hit.duty) this.hits.unshift(hit); else this.hits.push(hit);
         this.hitOrder.set(n, order);
         const idx = parent.children.findIndex((c) => c !== n && (this.hitOrder.get(c) ?? 0) > order);
         if (idx >= 0) n.setSiblingIndex(idx);
@@ -503,6 +521,39 @@ export class LifeVenueFigureLayer {
         return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;
     }
 
+    /** 人物點擊框（畫面座標，含鏡頭上移）；當班武將排前面 */
+    public hitRects(): { id: string; x: number; y: number; w: number; h: number }[] {
+        const dy = this.root.isValid ? this.root.position?.y ?? 0 : 0;
+        return this.hits.map((t) => ({ id: t.id, x: t.box.x, y: t.box.y + dy, w: t.box.w, h: t.box.h }));
+    }
+
+    /**
+     * 開卡時人物鏡頭上移讓位（傳 null 復位），回傳上移量；底下露出的空帶補暗色地面（被卡與鈕蓋住大半）。
+     */
+    public lift(blockTop: number | null): number {
+        if (!this.root.isValid) return 0;
+        this.root.getChildByName('LiftFloor')?.destroy();
+        const list: { footY: number; headY: number }[] = [];
+        let unit = 0;
+        this.figures.forEach((f, id) => {
+            const footY = this.root.getChildByName(`Fig_${id}`)?.getChildByName('Shadow')?.position.y;
+            if (footY === undefined) return;
+            unit = f.unit;
+            list.push({ footY, headY: f.headY });
+        });
+        const dy = blockTop === null ? 0 : venueLiftDy(unit, list, blockTop);
+        this.root.setPosition(0, dy, 0);
+        if (dy > 0) {
+            const floor = newUiNode('LiftFloor', this.root);
+            floor.setSiblingIndex(0);
+            const g = floor.addComponent(Graphics);
+            g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
+            g.rect(-this.viewHalfW, -unit / 2 - dy, this.viewHalfW * 2, dy);
+            g.fill();
+        }
+        return dy;
+    }
+
     /** 頭頂位置（畫面中心為原點）與身高基準；沒畫出來回 null */
     public anchorOf(id: string): { x: number; headY: number; unit: number } | null {
         const f = this.figures.get(id);
@@ -511,8 +562,8 @@ export class LifeVenueFigureLayer {
 
     /** 頭上的動作圖示（白底圓牌＋現有小圖） */
     private addActIcon(group: Node, icon: string, at: { cx: number; headY: number; fh: number }, token: number): void {
-        const s = at.fh * ACT_ICON_FRAC;
-        const y = at.headY + s * 0.1;
+        const s = at.fh * ACT_ICON_FRAC * (this.portrait ? PORTRAIT_HEAD_SCALE : 1);
+        const y = at.headY + at.fh * ACT_ICON_LIFT;
         const back = newUiNode('ActIconPlate', group);
         back.setPosition(at.cx, y + s / 2, 0);
         const g = back.addComponent(Graphics);
@@ -572,7 +623,9 @@ export class LifeVenueFigureLayer {
         const root = this.bubbleRoot;
         if (!f || !root?.isValid || !text || this.quiet) return false;
         this.clearBubble();
-        const font = Math.round(f.unit * 0.03);
+        const base = f.unit * 0.03;
+        // 直拿縮成六成，但不小於 12 css px
+        const font = Math.round(this.portrait ? Math.max(base * PORTRAIT_HEAD_SCALE, 12 * unitsPerCss(this.viewHalfW * 2, f.unit)) : base);
         const h = Math.round(font * 1.9);
         const w = Math.min(this.viewHalfW * 1.6, Math.max(font * 4, Array.from(text).length * font + font * 1.6));
         const box = newUiNode('Bubble', root);
@@ -596,6 +649,8 @@ export class LifeVenueFigureLayer {
         lb.string = text;
         fitLabel(lb, w, h, font * 0.5);
         this.bubble = box;
+        this.quietIcons = this.actIcons.get(id) ?? [];
+        for (const n of this.quietIcons) if (n.isValid) n.active = false;
         box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
         box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.onBubbleTap?.(id); });
         tween(box).delay(seconds).call(() => { if (this.bubble === box) this.clearBubble(); }).start();
@@ -630,6 +685,8 @@ export class LifeVenueFigureLayer {
     private clearBubble(): void {
         const b = this.bubble;
         this.bubble = null;
+        for (const n of this.quietIcons) if (n.isValid) n.active = true;
+        this.quietIcons = [];
         if (!b) return;
         Tween.stopAllByTarget(b);
         if (b.isValid) b.destroy();
@@ -653,6 +710,9 @@ export class LifeVenueFigureLayer {
         this.walkViews = [];
         for (const w of walks) w.destroy(); // 先拆格圖節點，再動根節點
         this.figures.clear();
+        this.actIcons.clear();
+        this.hits = [];
+        if (alive) this.root.setPosition(0, 0, 0);
         if (alive) for (const c of this.root.children.slice()) { if (c.isValid) c.destroy(); }
         const texs = this.textures;
         this.textures = [];
