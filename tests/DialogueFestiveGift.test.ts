@@ -27,6 +27,7 @@ import {
 } from '../assets/scripts/core/dialogue/GiftReactionService';
 import type { LobbyLineLoader } from '../assets/scripts/core/dialogue/LobbyLineService';
 import { TestSuite, assert } from './TestRunner';
+import { asAdults } from './AdultFixture';
 
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data', 'dialogue');
 const BAN = [/\bAI\b/i, /系統|系统|システム/, /\bgames?\b/i, /遊戲|游戏|ゲーム/, /玩家|プレイヤー/];
@@ -314,5 +315,5 @@ export function createFestiveGiftLineSuite(): TestSuite {
         assert.equals('舊', none.pick('a', 'tag_tea')?.text ?? '');
     });
 
-    return suite;
+    return asAdults(suite); // 假武將沒有年齡；年齡另見 MinorLines.test
 }

@@ -7,6 +7,7 @@ import { formatGachaLine, parseGachaLines } from '../assets/scripts/ui/core/Gach
 import { GeneralLineService } from '../assets/scripts/core/dialogue/GeneralLineService';
 import { LobbyLineService } from '../assets/scripts/core/dialogue/LobbyLineService';
 import { stageTraitOf } from '../assets/scripts/core/fun/FunStageLines';
+import { GiftReactionService } from '../assets/scripts/core/dialogue/GiftReactionService';
 import { classifyGrabDrop } from '../assets/scripts/ui/life/LifeGrabDrop';
 
 const DATA = join(process.cwd(), 'assets/resources');
@@ -100,6 +101,20 @@ export function createMinorLinesSuite(): TestSuite {
             assert.isTrue(!!formatGachaLine(gacha, 'guan-yu'));
             assert.isTrue(!!service.line('data/grabdrop', 'guan-yu', ['lines', 'place_like.tavern']));
         });
+    });
+
+    suite.test('收到酒：少年只講婉拒那組（四語），成人照舊', async () => {
+        for (const locale of LOCALES) {
+            const service = new GiftReactionService({
+                loader: { load: async (path: string) => read(path), release: () => undefined },
+                locale: () => locale,
+            });
+            await service.ensureTag('tag_wine');
+            for (const id of YOUTH) {
+                await asAge(15, () => { assert.isTrue(!!service.pick(id, 'tag_wine', 'loved')?.lineId.includes(':disliked:')); });
+                await asAge(30, () => { assert.isTrue(!!service.pick(id, 'tag_wine', 'loved')?.lineId.includes(':loved:')); });
+            }
+        }
     });
 
     suite.test('少年拖不進酒館，茶館照常', () => {
