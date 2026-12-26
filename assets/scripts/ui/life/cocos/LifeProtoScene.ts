@@ -2812,7 +2812,29 @@ export class LifeProtoScene extends Component {
     private ringFigure(a: Actor): RingFigure {
         const h = this.bodyH(a);
         const big = this.isBigHeadStreet();
-        return { id: a.id, node: a.view.root, headY: h * (big ? 0.5 : 0.8), headR: h * (big ? 0.5 : 0.25) };
+        return { id: a.id, node: a.view.root, headY: h * (big ? 0.5 : 0.8), headR: h * (big ? 0.56 : 0.28) };
+    }
+
+    /** 選單不可蓋住的：街上的台詞泡泡、跳過鈕、角落按鈕與事件條（本節點座標，左下角＋寬高） */
+    private ringKeepOut(target: Actor): Rect[] {
+        const out: Rect[] = [...this.cornerRects(), ...this.streetOverlayRects()];
+        const skip = this.slotSkipRect; // 這個是左下原點
+        if (skip) out.push({ x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h });
+        const space = this.node.getComponent(UITransform)!;
+        const pivot = this.headPointOf(target);
+        const k = 1 + RING_ZOOM; // 泡泡在世界層，會跟著鏡頭推近
+        for (const a of this.actors) {
+            if (!a.view.root.active) continue;
+            for (const name of ['LifeHeadBubble', 'LifeStoryBubble']) {
+                const box = a.view.root.getChildByName?.(name);
+                const size = box?.getComponent(UITransform)?.contentSize;
+                if (!box || !size) continue;
+                const at = space.convertToNodeSpaceAR(box.parent!.getComponent(UITransform)!.convertToWorldSpaceAR(box.position));
+                const w = size.width * Math.abs(box.scale.x) * k, h = size.height * Math.abs(box.scale.y) * k;
+                out.push({ x: pivot.x + (at.x - pivot.x) * k - w / 2, y: pivot.y + (at.y - pivot.y) * k - h / 2, w, h });
+            }
+        }
+        return out;
     }
 
     private ringDialogue(): RingDialogue {
@@ -2845,6 +2867,7 @@ export class LifeProtoScene extends Component {
             area: { x: -this.w / 2, y: -this.h / 2 + this.h * 0.16, w: this.w, h: this.h * 0.7 },
             unit,
             actions,
+            keepOut: this.ringKeepOut(a),
             label: (id) => this.tr(`life.ring.${id}`, RING_ZH[`life.ring.${id}`]),
             onPick: (id) => this.pickRing(a.id, id),
             shift: (id, dx, dy) => {

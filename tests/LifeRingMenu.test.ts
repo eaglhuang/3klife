@@ -56,5 +56,17 @@ export function createLifeRingMenuSuite(): TestSuite {
         }
     });
 
+    suite.test('避開台詞泡泡與跳過鈕', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };
+            const head = { x: w / 2 - 90, y: 0, r: 34 };
+            const bubble = { x: head.x - 80, y: head.y + 40, w: 160, h: 50 };
+            const skip = { x: w / 2 - 110, y: area.y + area.h - 60, w: 100, h: 56 };
+            const { d, buttons } = ringLayout({ head, area, keepOut: [bubble, skip], count: 6, unit: 1 });
+            assert.equals(6, buttons.length);
+            for (const b of buttons) assert.isTrue(![bubble, skip].some((k) => circleHitsRect({ x: b.x, y: b.y, r: d / 2 }, k)), `${w} 蓋到`);
+        }
+    });
+
     return suite;
 }
