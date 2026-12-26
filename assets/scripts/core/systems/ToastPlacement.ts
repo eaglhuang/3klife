@@ -142,6 +142,22 @@ function nearestGap(rows: readonly ToastObstacle[], height: number, area: ToastA
     return best;
 }
 
+/** 橫拿大廳兩側的任務列；提示條要排在它們中間，不可蓋住（可以點） */
+export const TOAST_HALL_COLUMNS: readonly [string, string] = ['LobbyHallScreen_section_1', 'LobbyHallScreen_section_2'];
+export const TOAST_MAX_LINES = 3;
+
+/** 由大到小試字級，回傳第一個排得進 maxLines 行的；都排不下就用最小字級，超出的收成「…」 */
+export function fitToastLines(fonts: readonly number[], maxLines: number, wrap: (font: number) => string): { font: number; lines: string } {
+    for (const font of fonts) {
+        const lines = wrap(font);
+        if (lines.split('\n').length <= maxLines) return { font, lines };
+    }
+    const font = fonts[fonts.length - 1];
+    const kept = wrap(font).split('\n').slice(0, maxLines);
+    kept[maxLines - 1] = `${kept[maxLines - 1].slice(0, -1)}…`;
+    return { font, lines: kept.join('\n') };
+}
+
 /** 一行放不下、兩行放得下的中文提示：在標點後斷行，不把詞拆開；沒有合適的標點回傳 null */
 export function toastClauseBreak(text: string, room: number): string | null {
     if (text.length <= room || text.includes('\n')) return null;

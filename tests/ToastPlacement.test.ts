@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { toastBelowHeader, toastClauseBreak, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { toastBelowHeader, toastClauseBreak, fitToastLines, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -118,6 +118,15 @@ export function createToastPlacementSuite(): TestSuite {
         assert.equals('外出散心：心情變好了，\n體力也恢復了一些', toastClauseBreak('外出散心：心情變好了，體力也恢復了一些', 16));
         assert.equals(null, toastClauseBreak('已存檔', 16));
         assert.equals(null, toastClauseBreak('好，體力也恢復了一些而且心情也變得非常好了', 16));
+    });
+
+    suite.test('窄版最多三行：先縮字級，最小字級還放不下才收成刪節號', () => {
+        const wrap = (text: string) => (font: number): string => (text.match(new RegExp(`.{1,${Math.floor(160 / font)}}`, 'g')) ?? []).join('\n');
+        assert.equals(16, fitToastLines([16, 14], 3, wrap('一'.repeat(30))).font);
+        assert.equals(14, fitToastLines([16, 14], 3, wrap('一'.repeat(32))).font);
+        const cut = fitToastLines([16, 14], 3, wrap('一'.repeat(50)));
+        assert.equals(3, cut.lines.split('\n').length);
+        assert.isTrue(cut.lines.endsWith('…'));
     });
 
     return suite;
