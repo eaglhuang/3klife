@@ -9331,6 +9331,7 @@ export class LobbyScene extends Component {
             onAct: (action) => { void flow.sessionAction(action); },
             onLeave: () => { void flow.leave(); },
             onClosed: () => { this._academySessionPage = null; },
+            toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
             bringToFront: (node) => this._bringNodeToFront(node),
         }, true);
     }
