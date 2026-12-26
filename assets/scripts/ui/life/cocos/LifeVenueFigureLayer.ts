@@ -560,6 +560,9 @@ export class LifeVenueFigureLayer {
         };
     }
 
+    /** 店內台詞泡泡正掛著 */
+    public get talking(): boolean { return !!this.bubble?.isValid; }
+
     /** 兩人誰在左邊：回傳 a 面向 b 的方向 */
     public facingOf(a: string, b: string): 1 | -1 {
         return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;
