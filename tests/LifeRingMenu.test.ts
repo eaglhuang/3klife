@@ -1,6 +1,6 @@
 /** LifeRingMenu：依交情出動作、按鈕排位避讓、旁人讓位（純邏輯） */
 import { assert, TestSuite } from './TestRunner';
-import { circleHitsRect, circleInside, circlesHit, ringActions, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
+import { circleHitsRect, circleInside, circlesHit, giftBarSlots, ringActions, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
 
 export function createLifeRingMenuSuite(): TestSuite {
     const suite = new TestSuite('LifeRingMenu (點人環形選單)');
@@ -43,6 +43,17 @@ export function createLifeRingMenuSuite(): TestSuite {
         const moved = { x: b.x + shifts[0].dx, y: b.y + shifts[0].dy, r: 24 };
         assert.isTrue(circleInside(moved, area));
         assert.isTrue(!layout.buttons.some((o) => circlesHit({ x: o.x, y: o.y, r: layout.d / 2 }, moved)));
+    });
+
+    suite.test('禮物列：直橫最多 8 格、每格 >=56px、不超框', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const { boxes, end } = giftBarSlots(12, w, h, 1);
+            assert.equals(8, boxes.length);
+            for (const b of [...boxes, end]) {
+                assert.isTrue(b.w >= 56 && b.h >= 56, `${w} 太小`);
+                assert.isTrue(Math.abs(b.x) + b.w / 2 <= w / 2 && b.y - b.h / 2 >= -h / 2 && b.y + b.h / 2 <= h / 2, `${w} 超框`);
+            }
+        }
     });
 
     return suite;

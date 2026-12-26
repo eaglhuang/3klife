@@ -116,3 +116,23 @@ export function ringPush(layout: RingLayout, head: RingCircle, area: RingRect, n
     }
     return out;
 }
+
+export interface RingSlot { x: number; y: number; w: number; h: number } // 中心＋寬高
+/** 下方禮物列：直拿每列 4 格、橫拿 8 格；每格至少 56px，「結束」在最上一列之上。座標以畫面中心為原點 */
+export function giftBarSlots(count: number, w: number, h: number, unit: number): { boxes: RingSlot[]; end: RingSlot; height: number } {
+    const n = Math.max(1, Math.min(8, count));
+    const cols = h > w ? 4 : 8;
+    const gap = 6 * unit;
+    const cell = Math.min(96 * unit, (w - gap * (cols + 1)) / cols);
+    const tall = 60 * unit;
+    const rows = Math.ceil(n / cols);
+    const bottom = -h / 2 + 12 * unit;
+    const boxes: RingSlot[] = [];
+    for (let i = 0; i < n; i++) {
+        const row = Math.floor(i / cols);
+        const inRow = Math.min(cols, n - row * cols);
+        boxes.push({ x: (i % cols - (inRow - 1) / 2) * (cell + gap), y: bottom + tall / 2 + (rows - 1 - row) * (tall + gap), w: cell, h: tall });
+    }
+    const end = { x: 0, y: bottom + tall / 2 + rows * (tall + gap), w: 96 * unit, h: 56 * unit };
+    return { boxes, end, height: (rows + 1) * (tall + gap) + 12 * unit };
+}

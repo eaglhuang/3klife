@@ -30,7 +30,7 @@ import bondingConfig from '../../../../resources/data/master/bonding-config.json
 import {
     clampPan, LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PAN_TAP_SLOP, PORTRAIT_STREET_ART, portraitStreetWidth, storyCameraX, shopsOffRight, squeezeToWalkBand,
 } from '../LifeStreetPortrait';
-import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
+import { openLifeRingGiftBar } from './LifeRingGiftBar';
 import { pickGiftPracticeSkill } from '../StreetGiftPractice';
 import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
 import lifeSkillWorksJson from '../../../../resources/data/life-skill-works.json';
@@ -839,8 +839,7 @@ export class LifeProtoScene extends Component {
     private marriagePage: LifeMarriagePage | null = null;
     private weddingGuest: UxPage | null = null;
     private streetEncounter: LifeStreetEncounter | null = null;
-    private streetGift: LifeGiftWindow | null = null;
-    private streetGiftHost: Node | null = null;
+    private streetGift: { readonly node: Node; close(): void } | null = null;
     /** 共用找人鈕（大街與店內；由 refreshFindButton 依開著的頁面決定顯示） */
     private findBtn: LifeFindButtonHandle | null = null;
     /** 店內「來打工」鈕（玩家大街的工作店、店裡有自己的家臣時才顯示；與找人鈕同一列，在它左邊） */
@@ -2753,7 +2752,8 @@ export class LifeProtoScene extends Component {
         if (this.consumeGrabTouchEnd(e)) return;
         if (this.panMoved > PAN_TAP_SLOP) return;
         const ui = this.node.getComponent(UITransform);
-        if (!ui || this.streetGift || this.marriagePage || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
+        if (this.streetGift) { this.closeStreetGift(); return; }
+        if (!ui || this.marriagePage || this.streetEncounter?.busy) return; // 說話頁開著時，冒泡上來的點擊不再挑下面的人
         if (this.social?.isPanelOpen()) { this.social.dismiss(); return; } // 人際選單／結親面板開著：點空白處只關面板
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
@@ -3205,15 +3205,16 @@ export class LifeProtoScene extends Component {
         return text && text !== key ? text : args.reduce((s, v, i) => s.replace(`{${i}}`, v), fallback);
     }
 
-    /** 大街送禮：共用送禮窗直接開在街上 */
+    /** 大街送禮：下方滑出禮物列 */
     private openStreetGift(a: Actor, realId: string): void {
         this.closeStreetGift();
-        const host = newUiNode('LifeStreetGift', this.node);
-        host.getComponent(UITransform)!.setContentSize(this.w, this.h);
-        this.streetGiftHost = host;
+        const head = this.headPointOf(a);
         this.actHold = a.id;
-        this.streetGift = openLifeGiftWindow(host, {
+        this.streetGift = openLifeRingGiftBar({
+            parent: this.node,
             generalId: realId,
+            w: this.w, h: this.h, unit: cssUnit(this.w, this.h),
+            target: { x: head.x, y: head.y },
             t: this.t,
             onMake: () => this.openGiftPractice(realId),
             onBack: () => this.closeStreetGift(),
@@ -3241,8 +3242,6 @@ export class LifeProtoScene extends Component {
     private closeStreetGift(): void {
         this.streetGift?.close();
         this.streetGift = null;
-        if (this.streetGiftHost?.isValid) this.streetGiftHost.destroy();
-        this.streetGiftHost = null;
         this.actHold = null;
     }
 
