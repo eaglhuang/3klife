@@ -91,38 +91,55 @@ export function toastBelowBoard(preferredY: number, toastHeight: number, boardTo
     return overlaps ? boardBottom - gap - toastHeight / 2 : preferredY;
 }
 
-/** 畫面上一塊文字或按鈕的上下緣；y 從容器頂端往下算 */
-export interface ToastObstacle { top: number; bottom: number }
+/** 畫面上一塊文字或按鈕；x 從容器左緣、y 從容器頂端往下算 */
+export interface ToastObstacle { left: number; right: number; top: number; bottom: number }
+
+export interface ToastArea { width: number; top: number; bottom: number; gap: number }
 
 /**
- * 整頁或彈窗開著時提示中心的位置（從容器頂端往下算）：離頁首列底最近、放得下整條提示的空白處。
- * 完全沒有空白就貼著頁首列底；沒有任何文字或按鈕回傳 null（沿用一般位置）。
+ * 整頁或彈窗開著時提示的中心：離頁首列底最近、放得下整條提示的空白處；置中放不下就試靠左、靠右。
+ * 完全沒有空白就置中貼著頁首列底；沒有任何文字或按鈕回傳 null（沿用一般位置）。
  */
-export function toastBelowHeader(obstacles: readonly ToastObstacle[], toastHeight: number, areaTop: number, areaBottom: number, gap: number): number | null {
+export function toastBelowHeader(
+    obstacles: readonly ToastObstacle[], toast: { width: number; height: number }, area: ToastArea,
+): { x: number; y: number } | null {
+    const { gap } = area;
     const rows = obstacles
-        .map((o) => ({ top: Math.max(areaTop, o.top), bottom: Math.min(areaBottom, o.bottom) }))
-        .filter((o) => o.bottom > o.top)
+        .map((o) => ({ ...o, top: Math.max(area.top, o.top), bottom: Math.min(area.bottom, o.bottom) }))
+        .filter((o) => o.bottom > o.top && o.right > 0 && o.left < area.width)
         .sort((a, b) => a.top - b.top);
     if (rows.length === 0) return null;
     // 頁首列＝最上面那塊，加上跟它同一排的（返回鈕、資源數字）
     const first = rows[0];
     const middle = (first.top + first.bottom) / 2;
     const header = rows.reduce((low, o) => (o.top <= middle ? Math.max(low, o.bottom) : low), first.bottom);
-    const need = toastHeight + gap * 2;
-    const wanted = header + gap + toastHeight / 2;
-    let best: number | null = null;
-    let from = areaTop;
-    const consider = (to: number): void => {
-        if (to - from < need) return;
-        const at = Math.min(to - gap - toastHeight / 2, Math.max(from + gap + toastHeight / 2, wanted));
-        if (best === null || Math.abs(at - wanted) < Math.abs(best - wanted)) best = at;
-    };
-    for (const o of rows) {
-        consider(o.top);
-        from = Math.max(from, o.bottom);
+    const wanted = header + gap + toast.height / 2;
+    const side = gap + toast.width / 2;
+    let best: { x: number; y: number } | null = null;
+    let bestCost = Infinity;
+    for (const x of [area.width / 2, side, area.width - side]) {
+        const inWay = rows.filter((o) => o.right + gap > x - toast.width / 2 && o.left - gap < x + toast.width / 2);
+        const y = nearestGap(inWay, toast.height, area, wanted);
+        // 靠邊要比置中近得多才值得
+        const cost = y === null ? Infinity : Math.abs(y - wanted) + (x === area.width / 2 ? 0 : toast.height);
+        if (y !== null && cost < bestCost) { best = { x, y }; bestCost = cost; }
     }
-    consider(areaBottom);
-    return best ?? wanted;
+    return best ?? { x: area.width / 2, y: wanted };
+}
+
+/** rows 依上緣排序；回傳離 wanted 最近、放得下的中心，沒有回傳 null */
+function nearestGap(rows: readonly ToastObstacle[], height: number, area: ToastArea, wanted: number): number | null {
+    const { gap } = area;
+    let best: number | null = null;
+    let from = area.top;
+    for (const to of [...rows, { top: area.bottom, bottom: area.bottom }]) {
+        if (to.top - from >= height + gap * 2) {
+            const at = Math.min(to.top - gap - height / 2, Math.max(from + gap + height / 2, wanted));
+            if (best === null || Math.abs(at - wanted) < Math.abs(best - wanted)) best = at;
+        }
+        from = Math.max(from, to.bottom);
+    }
+    return best;
 }
 
 /** 重要提示實際停留秒數（不少於下限；未指定用預設） */
