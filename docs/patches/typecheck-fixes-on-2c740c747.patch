@@ -1,0 +1,350 @@
+From d986830d51ec8e33fe91f2105432eb62af1e9757 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 01:10:46 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?fix(types):=20=E4=BF=AE=E5=85=A8=E5=B0=88?=
+ =?UTF-8?q?=E6=A1=88=E5=9E=8B=E5=88=A5=E6=AA=A2=E6=9F=A5=E6=8A=93=E5=88=B0?=
+ =?UTF-8?q?=E7=9A=84=E5=9F=B7=E8=A1=8C=E6=9C=9F=E5=95=8F=E9=A1=8C=EF=BC=88?=
+ =?UTF-8?q?=E6=A9=AB=E5=BC=8F=E5=90=8D=E5=86=8A=E5=8C=AF=E5=85=A5=E3=80=81?=
+ =?UTF-8?q?=E6=B5=AE=E5=B1=A4=E4=B8=8D=E9=82=84=E5=8E=9F=E3=80=81=E5=A4=A7?=
+ =?UTF-8?q?=E5=9C=B0=E5=9C=96=20=5FkeepOnTop=20=E9=87=8D=E8=A4=87=E3=80=81?=
+ =?UTF-8?q?=E9=9D=A2=E6=9D=BF=E8=AA=9E=E7=B3=BB=E8=A8=82=E9=96=B1=E8=A2=AB?=
+ =?UTF-8?q?=E8=93=8B=E3=80=81=E5=AA=92=E4=BA=BA=E5=B0=8E=E6=B5=81=E5=8B=95?=
+ =?UTF-8?q?=E4=BD=9C=E5=90=8D=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/components/GeneralArtView.ts    | 12 ++++++------
+ .../scripts/ui/components/GeneralListComposite.ts |  2 +-
+ .../ui/components/StrategistHudComposite.ts       |  1 +
+ assets/scripts/ui/core/CompositePanel.ts          | 10 +++++-----
+ assets/scripts/ui/scenes/LobbyScene.ts            |  7 +++++--
+ assets/scripts/ui/world/WorldMapPanel.ts          | 15 ++++++++-------
+ 6 files changed, 26 insertions(+), 21 deletions(-)
+
+diff --git a/assets/scripts/ui/components/GeneralArtView.ts b/assets/scripts/ui/components/GeneralArtView.ts
+index 014b5c1b9..89c2e16ca 100644
+--- a/assets/scripts/ui/components/GeneralArtView.ts
++++ b/assets/scripts/ui/components/GeneralArtView.ts
+@@ -29,7 +29,7 @@ export class GeneralArtView extends Component {
+     });
+     private _clip: Mask | null = null;
+     private _art: Sprite | null = null;
+-    private _name: Label | null = null;
++    private _nameLabel: Label | null = null;
+     private _shownKey = '';
+ 
+     async show(id: string, kind: GeneralArtKind, opts?: GeneralArtOptions): Promise<void> {
+@@ -47,7 +47,7 @@ export class GeneralArtView extends Component {
+         art.node.active = !!result.frame;
+         this._fit(art, hint);
+         if (!result.isPlaceholder) {
+-            if (this._name) this._name.node.active = false;
++            if (this._nameLabel) this._nameLabel.node.active = false;
+             return;
+         }
+         const rawName = await GeneralArt.rawName(id);
+@@ -74,7 +74,7 @@ export class GeneralArtView extends Component {
+             this._art.spriteFrame = null;
+             this._art.node.active = false;
+         }
+-        if (this._name) this._name.node.active = false;
++        if (this._nameLabel) this._nameLabel.node.active = false;
+     }
+ 
+     private _child(name: string): Node {
+@@ -105,7 +105,7 @@ export class GeneralArtView extends Component {
+     }
+ 
+     private _ensureName(): Label {
+-        if (!this._name) {
++        if (!this._nameLabel) {
+             const label = this._child('GeneralArtName').addComponent(Label);
+             const box = this.node.getComponent(UITransform);
+             const width = box?.width ?? 100;
+@@ -122,9 +122,9 @@ export class GeneralArtView extends Component {
+             label.outlineWidth = 2;
+             label.node.getComponent(UITransform)!.setContentSize(width, size + 8);
+             label.node.setPosition((0.5 - (box?.anchorX ?? 0.5)) * width, (0.12 - (box?.anchorY ?? 0.5)) * height);
+-            this._name = label;
++            this._nameLabel = label;
+         }
+-        return this._name;
++        return this._nameLabel;
+     }
+ 
+     /** 有 hint＝全身圖裁半身（開遮罩＋位移）；否則等比放進框內置中（關遮罩、位移復位）。 */
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 1c16399fb..7cee8b57a 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -18,7 +18,7 @@ import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale,
+ import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { CompositePanel } from '../core/CompositePanel';
+-import { computeSafeInsets } from '../core/OrientationRegions';
++import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
+ import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+ import { createRotateRemount } from '../core/OrientationSceneReload';
+ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+diff --git a/assets/scripts/ui/components/StrategistHudComposite.ts b/assets/scripts/ui/components/StrategistHudComposite.ts
+index cc77385f5..daf79e477 100644
+--- a/assets/scripts/ui/components/StrategistHudComposite.ts
++++ b/assets/scripts/ui/components/StrategistHudComposite.ts
+@@ -71,6 +71,7 @@ export class StrategistHudComposite extends CompositePanel implements IStrategis
+     protected onDestroy(): void {
+         this._unsubLocale?.();
+         this._unsubLocale = null;
++        this.unmount(); // 基底 mount 另有一筆語系訂閱
+     }
+ 
+     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+diff --git a/assets/scripts/ui/core/CompositePanel.ts b/assets/scripts/ui/core/CompositePanel.ts
+index 844bfc67b..8bc299cb3 100644
+--- a/assets/scripts/ui/core/CompositePanel.ts
++++ b/assets/scripts/ui/core/CompositePanel.ts
+@@ -109,7 +109,7 @@ export abstract class CompositePanel extends UIPreviewBuilder {
+     private _screenId: string | null = null;
+ 
+     /** M7: onLocaleChanged 取消訂閱函數 */
+-    private _unsubLocale: (() => void) | null = null;
++    private _unsubBaseLocale: (() => void) | null = null;
+ 
+     // ── 公開 API ─────────────────────────────────────────────────────────────
+ 
+@@ -184,8 +184,8 @@ export abstract class CompositePanel extends UIPreviewBuilder {
+         const i18n = services().i18n;
+         if (i18n) {
+             // 取消前一次訂閱（防止 remount 重複）
+-            this._unsubLocale?.();
+-            this._unsubLocale = i18n.onLocaleChanged(() => {
++            this._unsubBaseLocale?.();
++            this._unsubBaseLocale = i18n.onLocaleChanged(() => {
+                 for (const [, panel] of this.childPanels) {
+                     (panel as unknown as { _refreshLabels?: () => void })._refreshLabels?.();
+                 }
+@@ -408,8 +408,8 @@ export abstract class CompositePanel extends UIPreviewBuilder {
+      */
+     unmount(): void {
+         // M7: 取消語系切換訂閱
+-        this._unsubLocale?.();
+-        this._unsubLocale = null;
++        this._unsubBaseLocale?.();
++        this._unsubBaseLocale = null;
+ 
+         // 通知各 ChildPanel
+         for (const [, panel] of this.childPanels) {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0616a53de..b9ae2d8f0 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3954,7 +3954,10 @@ export class LobbyScene extends Component {
+             return;
+         }
+         for (const name of this._suppressedOverlayNames) {
+-            if (name !== 'Year1GoalsHost' && name !== 'TodayThreeHost') this.node.getChildByName(name)?.setActive?.(true);
++            if (name !== 'Year1GoalsHost' && name !== 'TodayThreeHost') {
++                const overlay = this.node.getChildByName(name);
++                if (overlay) overlay.active = true;
++            }
+         }
+         this._suppressedOverlayNames.clear();
+     }
+@@ -7383,7 +7386,7 @@ export class LobbyScene extends Component {
+                 return res;
+             },
+             onGotoCommerce: () => {
+-                this._runCityHubAction('hall');
++                this._runCityHubAction('hallBoard');
+             },
+         });
+         this._activeMatchmakerPresenter = presenter;
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index a6cfb2251..ab6d94766 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -390,8 +390,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         const parent = this.node.parent;
+         if (!parent) return;
+         const toast = parent.getChildByName('ToastContainer');
+-        const top = parent.children.length - (toast && toast !== this.node ? 2 : 1);
+-        if (top >= 0 && this.node.getSiblingIndex() !== top) this.node.setSiblingIndex(top);
++        const last = parent.children.length - 1;
++        if (toast && toast !== this.node) {
++            if (toast.getSiblingIndex() === last && this.node.getSiblingIndex() === last - 1) return;
++            this.node.setSiblingIndex(last);
++            toast.setSiblingIndex(last);
++        } else if (this.node.getSiblingIndex() !== last) {
++            this.node.setSiblingIndex(last);
++        }
+     }
+ 
+     /** 開啟面板；第一次開啟時載入底圖與遮罩。 */
+@@ -1252,11 +1258,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         this._applyTransform();
+     }
+ 
+-    /** 換季彈窗（季度戰報等）會在演出開始後才掛上並拉到最前：演出與清單期間大地圖一直壓在上面 */
+-    private _keepOnTop(): void {
+-        const parent = this.node.parent;
+-        if (parent && this.node.getSiblingIndex() !== parent.children.length - 1) this.node.setSiblingIndex(parent.children.length - 1);
+-    }
+ 
+     /** 這次演出是自己把大地圖打開的：按「完成」就收掉地圖，讓底下的戰報出來 */
+     public closeWhenShowDone(): void {
+-- 
+2.43.0
+
+
+From 4d3ad62cfa3856d7fd8edf7ef74204ca1e80390d Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 01:10:46 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?test(types):=20=E5=85=A8=E5=B0=88=E6=A1=88?=
+ =?UTF-8?q?=E5=9E=8B=E5=88=A5=E6=AA=A2=E6=9F=A5=E8=85=B3=E6=9C=AC=E8=88=87?=
+ =?UTF-8?q?=E5=9F=BA=E6=BA=96=EF=BC=88=E5=8F=AA=E6=93=8B=E6=96=B0=E5=A2=9E?=
+ =?UTF-8?q?=E9=8C=AF=E8=AA=A4=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ tools_node/check-types-full.js      | 55 ++++++++++++++++++++++++++
+ tools_node/types-full-baseline.json | 61 +++++++++++++++++++++++++++++
+ 2 files changed, 116 insertions(+)
+ create mode 100644 tools_node/check-types-full.js
+ create mode 100644 tools_node/types-full-baseline.json
+
+diff --git a/tools_node/check-types-full.js b/tools_node/check-types-full.js
+new file mode 100644
+index 000000000..f02321efc
+--- /dev/null
++++ b/tools_node/check-types-full.js
+@@ -0,0 +1,55 @@
++#!/usr/bin/env node
++'use strict';
++/**
++ * check-types-full：全專案型別檢查（assets/scripts 全部 .ts），只擋「比基準多出來」的錯誤。
++ *
++ * 用法：node tools_node/check-types-full.js            檢查；有新錯誤就列出並以 1 結束
++ *       node tools_node/check-types-full.js --update   修掉舊錯後重寫基準
++ *
++ * 沿用 tsconfig.cc-check.json（cc 型別用倉庫內的 @cocos/creator-types），另加
++ * --resolveJsonModule（否則 400 多筆 JSON 匯入假錯）與 --strictNullChecks（否則聯合型別不收窄的假錯）。
++ * 基準以「檔案｜錯誤碼｜訊息」計數，不含行號，改檔平移不會誤報。
++ */
++const fs = require('fs');
++const path = require('path');
++const { spawnSync } = require('child_process');
++
++const root = path.join(__dirname, '..');
++const baselineFile = path.join(__dirname, 'types-full-baseline.json');
++const tsc = require.resolve('typescript/bin/tsc', { paths: [root] });
++const run = spawnSync(process.execPath, [tsc, '-p', 'tsconfig.cc-check.json', '--noEmit', '--pretty', 'false',
++    '--resolveJsonModule', '--strictNullChecks'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
++
++const found = {};
++const lines = {};
++for (const line of `${run.stdout}${run.stderr}`.split(/\r?\n/)) {
++    const m = /^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line) || /^()()error (TS\d+): (.*)$/.exec(line);
++    if (!m) continue;
++    const key = `${m[1].replace(/\\/g, '/')}|${m[3]}|${m[4]}`;
++    found[key] = (found[key] || 0) + 1;
++    (lines[key] = lines[key] || []).push(line);
++}
++const total = Object.values(found).reduce((a, b) => a + b, 0);
++// 語法／設定錯會讓 tsc 跳過語意檢查，這時的結果不能拿來比對或寫基準
++const broken = Object.keys(found).filter((k) => /\|TS(1\d{3}|2688|5\d{3}|6\d{3}|18003)\|/.test(k));
++if (run.error || run.signal || broken.length || (run.status !== 0 && total === 0)) {
++    console.error('tsc 沒有正常跑完：', run.error || run.signal || broken.join('\n') || run.stdout || run.stderr);
++    process.exit(2);
++}
++
++if (process.argv.includes('--update')) {
++    const sorted = Object.fromEntries(Object.keys(found).sort().map((k) => [k, found[k]]));
++    fs.writeFileSync(baselineFile, `${JSON.stringify(sorted, null, 2)}\n`);
++    console.log(`基準已寫入：${total} 筆`);
++    process.exit(0);
++}
++
++const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
++const added = Object.keys(found).filter((k) => found[k] > (baseline[k] || 0));
++const gone = Object.keys(baseline).filter((k) => baseline[k] > (found[k] || 0));
++if (added.length) {
++    console.error(`新增的型別錯誤 ${added.length} 類：`);
++    for (const k of added) for (const line of lines[k]) console.error(`  ${line}`);
++    process.exit(1);
++}
++console.log(`全專案型別檢查通過：${total} 筆皆在基準內${gone.length ? `（有 ${gone.length} 類已修掉，可用 --update 收緊基準）` : ''}`);
+diff --git a/tools_node/types-full-baseline.json b/tools_node/types-full-baseline.json
+new file mode 100644
+index 000000000..150042417
+--- /dev/null
++++ b/tools_node/types-full-baseline.json
+@@ -0,0 +1,61 @@
++{
++  "assets/scripts/battle/views/ArrowShotView.ts|TS2367|This comparison appears to be unintentional because the types '\"fly\" | \"stick\"' and '\"idle\"' have no overlap.": 1,
++  "assets/scripts/battle/views/BattleScene.ts|TS2339|Property 'setFortressHp' does not exist on type 'IBattleHUDLike'.": 1,
++  "assets/scripts/battle/views/BattleScene.ts|TS2339|Property 'setStageTitle' does not exist on type 'IBattleHUDLike'.": 1,
++  "assets/scripts/battle/views/BattleScene.ts|TS2339|Property 'turn' does not exist on type 'BattleState'.": 1,
++  "assets/scripts/battle/views/BattleScene.ts|TS2540|Cannot assign to 'maxHp' because it is a read-only property.": 1,
++  "assets/scripts/battle/views/BattleSceneFlow.ts|TS2339|Property 'setFortressHp' does not exist on type 'IBattleHUDLike'.": 1,
++  "assets/scripts/battle/views/BoardRenderer.ts|TS2322|Type 'EffectAsset | Texture2D' is not assignable to type 'EffectAsset | null'.": 1,
++  "assets/scripts/battle/views/BoardRenderer.ts|TS2345|Argument of type 'EffectAsset | Texture2D' is not assignable to parameter of type 'EffectAsset | PromiseLike<EffectAsset | null> | null'.": 1,
++  "assets/scripts/battle/views/BoardRenderer.ts|TS2345|Argument of type 'EffectAsset | Texture2D' is not assignable to parameter of type 'Texture2D | PromiseLike<Texture2D | null> | null'.": 2,
++  "assets/scripts/battle/views/SpineSharedAtlas.ts|TS2769|No overload matches this call.": 2,
++  "assets/scripts/core/serialization/MsgpackCodec.ts|TS2774|This condition will always return true since this function is always defined. Did you mean to call it instead?": 1,
++  "assets/scripts/ui/components/DeployPanel.ts|TS18047|'labelTf' is possibly 'null'.": 2,
++  "assets/scripts/ui/components/DeployPanel.ts|TS18047|'tf' is possibly 'null'.": 1,
++  "assets/scripts/ui/components/DeployPanel.ts|TS2322|Type 'Button | null' is not assignable to type 'Button'.": 4,
++  "assets/scripts/ui/components/GeneralListComposite.ts|TS18047|'contentNode' is possibly 'null'.": 1,
++  "assets/scripts/ui/components/GradientBackground.ts|TS18047|'sprite' is possibly 'null'.": 14,
++  "assets/scripts/ui/components/HallActiveMissionStrip.ts|TS2345|Argument of type 'string | number' is not assignable to parameter of type 'string'.": 1,
++  "assets/scripts/ui/components/HallMissionReportStack.ts|TS2345|Argument of type 'string | number' is not assignable to parameter of type 'string'.": 1,
++  "assets/scripts/ui/components/HallStageCrowd.ts|TS2339|Property 'remove' does not exist on type 'never'.": 1,
++  "assets/scripts/ui/components/ShadowBackground.ts|TS18047|'sprite' is possibly 'null'.": 5,
++  "assets/scripts/ui/components/SolidBackground.ts|TS2531|Object is possibly 'null'.": 4,
++  "assets/scripts/ui/components/TigerTallyComposite.ts|TS2345|Argument of type 'string' is not assignable to parameter of type 'TroopType'.": 2,
++  "assets/scripts/ui/components/ToastMessageComposite.ts|TS2322|Type 'ToastOptions | { text: string; duration: number; level: ToastLevel | undefined; layer: string | undefined; placement: \"top\" | \"center\" | undefined; transient: boolean | undefined; surviveOverlay: boolean | undefined; }' is not assignable to type 'ToastOptions'.": 1,
++  "assets/scripts/ui/components/ToastMessageComposite.ts|TS2339|Property 'placement' does not exist on type 'ToastOptions'.": 1,
++  "assets/scripts/ui/components/ToastMessageComposite.ts|TS2339|Property 'transient' does not exist on type 'ToastOptions'.": 1,
++  "assets/scripts/ui/components/UIScreenPreviewHost.ts|TS2367|This comparison appears to be unintentional because the types 'true' and 'false' have no overlap.": 3,
++  "assets/scripts/ui/components/UnitInfoComposite.ts|TS2345|Argument of type 'unknown' is not assignable to parameter of type 'string'.": 1,
++  "assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts|TS2345|Argument of type 'UIRgb' is not assignable to parameter of type '[number, number, number]'.": 2,
++  "assets/scripts/ui/components/character-ds3/GeneralDetailChromePresenter.ts|TS2531|Object is possibly 'null'.": 1,
++  "assets/scripts/ui/components/portrait/PortraitSoftMask.ts|TS18047|'carrierNode' is possibly 'null'.": 1,
++  "assets/scripts/ui/core/CssClipPathMask.ts|TS18047|'mask' is possibly 'null'.": 3,
++  "assets/scripts/ui/core/GachaFlowCoordinator.ts|TS2339|Property 'courtesyName' does not exist on type 'GeneralConfig'.": 5,
++  "assets/scripts/ui/core/GachaFlowCoordinator.ts|TS2339|Property 'description' does not exist on type 'GeneralConfig'.": 1,
++  "assets/scripts/ui/layers/UILayer.ts|TS2322|Type 'UIOpacity | null' is not assignable to type 'UIOpacity'.": 1,
++  "assets/scripts/ui/life/cocos/LifeProtoScene.ts|TS2322|Type 'Rect | null' is not assignable to type 'null'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS18047|'host.binder' is possibly 'null'.": 8,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2304|Cannot find name 'DaughterAwaitingRoute'.": 2,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2322|Type 'Promise<AddGeneralsResult>' is not assignable to type 'Promise<void>'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2322|Type 'void' is not assignable to type 'Promise<void>'.": 3,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2339|Property 'count' does not exist on type 'GachaButtonPlan'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2339|Property 'fatherId' does not exist on type 'GeneralConfig'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2339|Property 'motherId' does not exist on type 'GeneralConfig'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2339|Property 'overflow' does not exist on type 'never'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type '\"gold\" | \"morale\" | \"troops\" | \"silver\" | \"grain\" | \"gems\" | \"blindbox\" | \"knowledge\"' is not assignable to parameter of type '\"gold\" | \"troops\" | \"silver\" | \"grain\" | \"gems\"'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'GachaCurrencyId' is not assignable to parameter of type 'GachaCurrencyKey'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'InstructorPullPort | null' is not assignable to parameter of type 'RewardGachaPort | null'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'MirrorInfusionResultTexts' is not assignable to parameter of type 'MirrorStageResultTexts'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'RewardNotice | null' is not assignable to parameter of type 'RewardNotice'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'string | number' is not assignable to parameter of type 'string'.": 9,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type 'string' is not assignable to parameter of type 'LobbyActionId'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2345|Argument of type '{ promptType: \"first-visit\"; candidates: MatchmakerCandidate[]; remaining: number; }' is not assignable to parameter of type 'MatchmakerOfferNotice'.": 1,
++  "assets/scripts/ui/scenes/LobbyScene.ts|TS2794|Expected 1 arguments, but got 0. Did you forget to include 'void' in your type argument to 'Promise'?": 2,
++  "assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts|TS18047|'host.binder' is possibly 'null'.": 4,
++  "assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts|TS2339|Property 'fate' does not exist on type 'GeneralConfig'.": 1,
++  "assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts|TS2345|Argument of type 'SeasonEventModalHost | null' is not assignable to parameter of type 'RotatableHost | null | undefined'.": 1,
++  "assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts|TS2345|Argument of type '{ currentYear: number; currentSeason: number; }' is not assignable to parameter of type 'Pick<GameTimeState, \"currentYear\" | \"currentSeason\">'.": 1,
++  "assets/scripts/ui/scenes/lobby/LobbyWishOfferPanels.ts|TS2322|Type 'OpeningOfferTable | null' is not assignable to type 'null'.": 1,
++  "assets/scripts/ui/world/WorldMapPanel.ts|TS2345|Argument of type 'number | null' is not assignable to parameter of type 'number'.": 5,
++  "assets/scripts/ui/world/WorldMapPanel.ts|TS2531|Object is possibly 'null'.": 1
++}
+-- 
+2.43.0
+
