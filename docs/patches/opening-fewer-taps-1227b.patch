@@ -1,0 +1,497 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 924483ab6f..26c2d0be82 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -103,6 +103,7 @@ import {
+     type AcademySettleSummary,
+     type EnrollViewModel,
+     type PrepUpcomingStudent, restEnergyOnly,
++    guideTextOf,
+ } from './AcademyFlowView';
+ 
+ import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
+@@ -261,6 +262,8 @@ export interface AcademyStagePort<H> {
+ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
+     stage?: AcademyStagePort<H>;
++    /** 第一次送人上學：入學不開支援編組、第一堂課點一下就練（沒接視為否） */
++    firstAdmission?(): boolean;
+     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
+     onSessionClosed?(): void;
+     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
+@@ -748,7 +751,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+ 
+     /** 課程鈕：有舞台時第一下選取看預估、第二下才訓練；沒有舞台時直接訓練 */
+     public async tapCourse(stat: AcademyStatKey): Promise<void> {
+-        if (this._deps.stage && this._selected !== stat) {
++        const firstLesson = this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
++        if (this._deps.stage && !firstLesson && this._selected !== stat) {
+             if (this._busy || this._mode !== 'idle') return;
+             this._selected = stat;
+             this._refreshSession();
+@@ -1016,7 +1020,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             return false;
+         }
+         // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
+-        if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
++        // 第一次入學沒得挑（沒借過、沒編過）：直接用目前教官入學
++        if (!opts.qa && !this._formationConfirmed && !this._deps.firstAdmission?.() && this.openSupportFormation()) return false;
+         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
+         this._busy = true;
+         let tokenTaken = false;
+@@ -1032,7 +1037,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._manager.begin(snapshot);
+             // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
+             const fresh = this._store.read();
+-            if (fresh) this._store.write({ ...fresh, onboardingDone: createNewOnboardingDone() });
++            // 第一次入學：阿米的歡迎放台詞列，不另開要按掉的框
++            const welcome = this._deps.firstAdmission?.() ? ACADEMY_GUIDE_STEPS.find((step) => step.id === 'welcome') : undefined;
++            if (fresh) {
++                const committed = welcome ? { ...fresh.committed, academyGuide: markAcademyGuideStepSeen(readAcademyGuideProgress(fresh.committed.academyGuide), welcome.id) } : fresh.committed;
++                this._store.write({ ...fresh, committed, onboardingDone: createNewOnboardingDone() });
++            }
+             try {
+                 await this._deps.api.saveRecord(this._store.read());
+                 this._qid = qid;
+@@ -1051,6 +1061,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._picked = [];
+             this._line = '';
+             await this._sayLine({ kind: 'enroll' });
++            if (welcome) this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body);
+             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
+             const enrolled = this._snapshot();
+             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index 98d322dc3b..6aecdfa1b6 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -1013,7 +1013,7 @@ function prayerTexts(lookup: AcademyFlowTextLookup, view: AcademyGoddessPrayerVi
+ }
+ 
+ /** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */
+-function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
++export function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
+     const localized = lookup(key);
+     return localized === key ? fallback : localized;
+ }
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 18c1dc7e01..ad16dbd7b7 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -61,6 +61,11 @@ export function categoryButtonId(id: LobbyCategoryId): string {
+     return `btnCat${id[0].toUpperCase()}${id.slice(1)}`;
+ }
+ 
++/** 從沒入過學、手上有入學令時，點開「培育」順便開學府（子選單照開，關掉學府畫面就看得到） */
++export function categoryShortcut(opened: LobbyCategoryId | null, firstAdmission: boolean, tokens: number): LobbyActionId | null {
++    return opened === 'nurture' && firstAdmission && tokens > 0 ? 'academy' : null;
++}
++
+ /** 再點同一類別收起，點別的類別就切換 */
+ export function toggleCategory(open: LobbyCategoryId | null, clicked: LobbyCategoryId): LobbyCategoryId | null {
+     return open === clicked ? null : clicked;
+diff --git a/assets/scripts/ui/core/OnboardingFlowController.ts b/assets/scripts/ui/core/OnboardingFlowController.ts
+index 8c57924b74..3e71141f0c 100644
+--- a/assets/scripts/ui/core/OnboardingFlowController.ts
++++ b/assets/scripts/ui/core/OnboardingFlowController.ts
+@@ -4,7 +4,7 @@
+  *
+  * 職責：
+  *   - 首次進大廳且引導未完成時顯示；目前段落的文字與進度（1 / 3）
+- *   - 按「下一步」→ GameSession.acknowledgeOnboarding() 存檔 → 下一段；第三段後關閉
++ *   - 只出一張卡（最後一段）；按「開始遊戲」一次把剩下的段落依序確認完、存檔、關閉（12/26 開場減點擊）
+  *
+  * 不負責開場流程本身（先做什麼、何時開獎）：那是 OPEN-01 開場流程控制器的範圍。
+  *
+@@ -57,13 +57,17 @@ export class OnboardingFlowController {
+         return (this._deps.ready?.() ?? true) && !isOnboardingComplete(this._deps.state());
+     }
+ 
+-    /** 按下一步：確認目前段落。已完成或結果失敗時不動作，回傳 null。 */
++    /** 按開始：剩下的段落依序確認完（存檔格式不變）。已完成或任一步失敗回傳 null。 */
+     public async next(): Promise<OnboardingResult | null> {
+         if (!this.shouldShow()) return null;
+-        const segment = currentOnboardingSegment(this._deps.state());
+-        if (!segment) return null;
+-        const result = await this._deps.acknowledge(segment.id);
+-        return result.ok ? result : null;
++        let last: OnboardingResult | null = null;
++        for (let segment = currentOnboardingSegment(this._deps.state()); segment; segment = currentOnboardingSegment(this._deps.state())) {
++            const result = await this._deps.acknowledge(segment.id);
++            if (!result.ok) return null;
++            last = result;
++            if (result.completed) break;
++        }
++        return last;
+     }
+ 
+     /** 翻譯鍵缺席或未注入時回退繁中原文 */
+@@ -74,18 +78,16 @@ export class OnboardingFlowController {
+ 
+     /** 扁平 view：key 與 onboarding-tutorial-main.json 的節點 id 一一對應 */
+     public getFlowView(): FlowViewState {
+-        const state = this._deps.state();
+-        const segment = currentOnboardingSegment(state);
+-        const total = ONBOARDING_SEGMENTS.length;
+-        const shown = Math.min(state.nextIndex + 1, total);
++        const open = currentOnboardingSegment(this._deps.state()) !== null;
++        const segment = open ? ONBOARDING_SEGMENTS[ONBOARDING_SEGMENTS.length - 1] : null;
+         const action = segment ? ONBOARDING_ACTIONS[segment.id] : null;
+         return {
+             texts: {
+                 tutorialText: segment ? this.tr(segment.key, segment.text) : '',
+                 tutorialAction: action ? this.tr(action.textKey, action.text) : '',
+                 tutorialPointer: action ? `▲ ${this.tr(action.labelKey, action.label)}` : '',
+-                tutorialStep: segment ? `${shown} / ${total}` : '',
+-                btnNextTutorialLabel: shown >= total ? this.tr('ui.onboarding.start', '開始遊戲') : this.tr('ui.onboarding.next', '下一步'),
++                tutorialStep: '',
++                btnNextTutorialLabel: this.tr('ui.onboarding.start', '開始遊戲'),
+             },
+             actives: {
+                 tutorialCard: segment !== null,
+diff --git a/assets/scripts/ui/coreux/OriginPickPage.ts b/assets/scripts/ui/coreux/OriginPickPage.ts
+index f6ac9b56f9..b368554ff8 100644
+--- a/assets/scripts/ui/coreux/OriginPickPage.ts
++++ b/assets/scripts/ui/coreux/OriginPickPage.ts
+@@ -56,7 +56,11 @@ export class OriginPickPage {
+         if (action.startsWith('region:step:')) s.stepRegion(Number(action.slice(12)));
+         else if (action.startsWith('region:')) s.selectRegion(action.slice(7));
+         else if (action.startsWith('origin:')) s.selectOrigin(action.slice(7));
+-        else if (action === 'next') s.next();
++        else if (action === 'next') {
++            // 出身步按下一步就定案（12/26 開場減點擊）；改主意用左上「重選」回上一步
++            if (s.stage === 'origin') { this._act('yes'); return; }
++            s.next();
++        }
+         else if (action === 'reselect' || action === 'no') s.back();
+         else if (action === 'yes') {
+             const result = s.result();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 71936a0a78..c0e964801e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -40,6 +40,7 @@ import { dressOnboardingCard, moveOnboardingCardClear } from '../core/Onboarding
+ import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
+ import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
+ import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
++import { ONBOARDING_SEGMENTS } from '../../core/systems/OnboardingTutorial';
+ import { SortieHintController } from '../core/SortieHintController';
+ import { SortieHintPulseView } from '../core/SortieHintPulseView';
+ import { findUcufNode } from '../core/UcufNodeLookup';
+@@ -254,7 +255,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
+ import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
+ import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
+ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
+-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
++import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+ import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+ import { nurtureGraduationRows } from '../core/NurtureGraduationView';
+@@ -2566,6 +2567,7 @@ export class LobbyScene extends Component {
+             // 存檔（save.write）、36 回合任務推進（task.advance）、世界種子（rng.issueSeed）一律走共通 API（PROG-2-9215）
+             api: new AcademyApiClient(services().api),
+             isActive: () => session.isAcademyActive,
++            firstAdmission: () => this._neverGraduated(),
+             isGovernor: (childId) => session.governanceAssignments.some((a) => a.generalUid === childId),
+             onChanged: () => { this._refreshCityHub(); },
+             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyResonance.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
+@@ -2847,6 +2849,26 @@ export class LobbyScene extends Component {
+         return true;
+     }
+ 
++    /** 第一次送人上學：底列「培育」一下就到入學畫面 */
++    private _openCategoryShortcut(): void {
++        const { session } = services();
++        const tokens = session.itemCount(ADMISSION_TOKEN_ID);
++        if (categoryShortcut(this._cityHubCategory, this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
++            this._openAcademyFlow();
++        }
++    }
++
++    private _isFirstAdmission(): boolean {
++        const { session } = services();
++        return this._neverGraduated() && !session.isAcademyActive;
++    }
++
++    /** 沒結業過任何人（舊存檔沒有 lastAcademyGraduate，改看名冊上的結業評等） */
++    private _neverGraduated(): boolean {
++        const { session } = services();
++        return !session.lastAcademyGraduate && !session.roster.some((g) => !!g.graduationRating);
++    }
++
+     private _openAcademyFlow(): void {
+         const flow = this._academyFlow;
+         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
+@@ -3071,6 +3093,7 @@ export class LobbyScene extends Component {
+             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
+                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
+                 this._refreshCityHub();
++                this._openCategoryShortcut();
+             } })),
+             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
+                 const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
+@@ -4357,7 +4380,8 @@ export class LobbyScene extends Component {
+     private _focusTutorialTarget(): void {
+         const host = this._openingPanels?.onboardingHost;
+         if (!host?.node.isValid || !host.node.active) return;
+-        const actionId = onboardingActionIdAt(services().session.onboarding.nextIndex);
++        // 教學只出一張卡（最後一段的文字），框也指最後一段的入口
++        const actionId = onboardingActionIdAt(ONBOARDING_SEGMENTS.length - 1);
+         const hall = this._lobbyHallHost?.node ?? null;
+         const targets = actionId ? resolveTutorialTargets(actionId, {
+             hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
+@@ -6588,6 +6612,7 @@ export class LobbyScene extends Component {
+             if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
+             this._refreshCityHub();
++            this._openCategoryShortcut();
+         };
+         // 場景面板（UI-2-0152）：左牆軍務／外交、右牆內政／人脈、許願祭壇、世家總覽
+         const panels: Record<LobbyHallPanelId, () => void> = {
+diff --git a/tests/AcademyFlowWire.test.ts b/tests/AcademyFlowWire.test.ts
+index 797198fd7d..9525c54eb8 100644
+--- a/tests/AcademyFlowWire.test.ts
++++ b/tests/AcademyFlowWire.test.ts
+@@ -21,7 +21,7 @@ class FakePort implements AcademyRecordPort {
+ 
+ interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
+ 
+-async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
++async function harness(extra: Partial<AcademyFlowDeps<FakeHost>> = {}): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
+     const port = new FakePort();
+     const rig = standaloneAcademyRig(port);
+     const enroll: FakeHost = { node: { active: true }, last: null };
+@@ -50,7 +50,7 @@ async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port:
+         api: rig.api,
+         isActive: () => isAcademyRecordActive(port.record),
+     };
+-    const ctrl = new AcademyFlowController<FakeHost>(deps);
++    const ctrl = new AcademyFlowController<FakeHost>({ ...deps, ...extra });
+     await ctrl.mount();
+     await ctrl.openEnroll();
+     await ctrl.enroll();
+@@ -133,6 +133,14 @@ export function createAcademyFlowWireSuite(): TestSuite {
+         assert.equals(false, h2.session.last!.texts.acSessLog.indexOf('天賦覺醒') >= 0);
+     });
+ 
++    suite.test('第一次入學：歡迎改放台詞列、不開導覽框；之後的步驟照舊', async () => {
++        const h = await harness({ firstAdmission: () => true });
++        const v = h.session.last!;
++        assert.equals(false, v.actives.acGuideBox);
++        assert.equals('welcome', (h.port.record!.committed.academyGuide?.seenStepIds ?? []).join(','));
++        assert.isTrue(v.texts.acSessLog.indexOf('我是阿米') >= 0 || Object.values(v.texts).some((t) => t.indexOf('我是阿米') >= 0), '台詞列看得到阿米的歡迎');
++    });
++
+     suite.test('阿米導覽：入學第 1 回合顯示歡迎，按「知道了」記進存檔並收起；下一步等到第 2 回合', async () => {
+         const h = await harness();
+         const v = h.session.last!;
+diff --git a/tests/LobbyOpeningPanels.test.ts b/tests/LobbyOpeningPanels.test.ts
+index f6fdd8aa81..32ca464ecb 100644
+--- a/tests/LobbyOpeningPanels.test.ts
++++ b/tests/LobbyOpeningPanels.test.ts
+@@ -130,12 +130,11 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         await f.panels.mountOnboarding();
+         const host = f.hosts.get('OnboardingTutorialHost')!;
+         assert.isTrue(host.node.active);
+-        assert.equals('1 / 3', host.texts.tutorialStep);
+-        await f.panels.nextTutorial();
+-        assert.equals('2 / 3', host.texts.tutorialStep);
++        assert.equals('', host.texts.tutorialStep);
+         f.session.acknowledgeOnboarding = async () => { throw new Error('save failed'); };
+         await f.panels.nextTutorial();
+-        assert.equals('2 / 3', host.texts.tutorialStep);
++        assert.isTrue(host.node.active);
++        assert.equals(0, f.session.onboarding.nextIndex);
+         assert.isTrue(f.events.some(e => e.includes('新手引導存檔失敗')));
+     });
+     suite.test('等待開局存檔才關閉宿命面板；先更新 HUD 再送 locked 事件', async () => {
+@@ -167,9 +166,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         assert.equals(13, f.session.roster.length);
+         const tutorial = f.hosts.get('OnboardingTutorialHost')!;
+         assert.isTrue(tutorial.node.active);
+-        assert.equals('1 / 3', tutorial.texts.tutorialStep);
+-        await f.panels.nextTutorial();
+-        await f.panels.nextTutorial();
++        assert.equals('', tutorial.texts.tutorialStep);
+         await f.panels.nextTutorial();
+         assert.isFalse(tutorial.node.active);
+     });
+@@ -283,7 +280,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         assert.equals(13, f.session.roster.length);
+         assert.isFalse(f.hosts.get('DestinyOpeningHost')!.node.active);
+         assert.isTrue(f.hosts.get('OnboardingTutorialHost')!.node.active);
+-        assert.equals('1 / 3', f.hosts.get('OnboardingTutorialHost')!.texts.tutorialStep);
++        assert.equals('', f.hosts.get('OnboardingTutorialHost')!.texts.tutorialStep);
+         assert.equals('hud,destiny-locked', f.events.filter(e => e === 'hud' || e === 'destiny-locked').join(','));
+     });
+     for (const progress of ['missing', 1, 3] as const) {
+@@ -322,9 +319,9 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+             assert.isTrue(!f.hosts.has('DestinyOpeningHost'));
+             assert.equals(expected < 3, tutorial.node.active);
+             if (expected < 3) {
+-                assert.equals(`${expected + 1} / 3`, tutorial.texts.tutorialStep);
+                 await f.panels.nextTutorial();
+-                assert.equals(expected + 1, restored.onboarding.nextIndex);
++                assert.equals(3, restored.onboarding.nextIndex);
++                assert.isFalse(tutorial.node.active);
+             } else {
+                 await f.panels.nextTutorial();
+                 assert.equals(3, restored.onboarding.nextIndex);
+diff --git a/tests/OnboardingFlow.test.ts b/tests/OnboardingFlow.test.ts
+index 7901509c43..d6114274cf 100644
+--- a/tests/OnboardingFlow.test.ts
++++ b/tests/OnboardingFlow.test.ts
+@@ -46,7 +46,7 @@ function makeController(session: GameSession): OnboardingFlowController {
+ export function createOnboardingFlowSuite(): TestSuite {
+     const suite = new TestSuite('OnboardingFlow (PROG-2-0229 新手 3 段式引導接線)');
+ 
+-    suite.test('宿命開局完成前隱藏且不可提前確認；完成後由第一段開始', async () => {
++    suite.test('宿命開局完成前隱藏且不可提前確認；完成後出一張卡', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         let ready = false;
+         let acknowledged = 0;
+@@ -60,18 +60,19 @@ export function createOnboardingFlowSuite(): TestSuite {
+         assert.equals(0, acknowledged);
+         ready = true;
+         assert.isTrue(controller.shouldShow());
+-        assert.equals('1 / 3', controller.getFlowView().texts.tutorialStep);
+         await controller.next();
+-        assert.equals('2 / 3', controller.getFlowView().texts.tutorialStep);
++        assert.equals(3, acknowledged);
++        assert.isFalse(controller.shouldShow());
+     });
+ 
+-    suite.test('首次進入顯示第一段，進度 1 / 3', async () => {
++    suite.test('首次進入只出一張卡（最後一段），鈕是開始遊戲、不顯示進度', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         const controller = makeController(session);
+         assert.isTrue(controller.shouldShow());
+         const view = controller.getFlowView();
+-        assert.equals(ONBOARDING_SEGMENTS[0].text, view.texts.tutorialText);
+-        assert.equals('1 / 3', view.texts.tutorialStep);
++        assert.equals(ONBOARDING_SEGMENTS[2].text, view.texts.tutorialText);
++        assert.equals('', view.texts.tutorialStep);
++        assert.equals('開始遊戲', view.texts.btnNextTutorialLabel);
+         assert.isTrue(view.actives.tutorialCard);
+         assert.isTrue(view.enabled.btnNextTutorial);
+     });
+@@ -85,15 +86,12 @@ export function createOnboardingFlowSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('依序按下一步推進三段，第三段後關閉且不再顯示', async () => {
++    suite.test('按一下：三段依序確認完、關閉且不再顯示', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         const controller = makeController(session);
+-        await controller.next();
+-        assert.equals('2 / 3', controller.getFlowView().texts.tutorialStep);
+-        await controller.next();
+-        assert.equals('3 / 3', controller.getFlowView().texts.tutorialStep);
+-        assert.equals('開始遊戲', controller.getFlowView().texts.btnNextTutorialLabel);
+-        await controller.next();
++        const result = await controller.next();
++        assert.isTrue(result!.completed);
++        assert.equals(ONBOARDING_SEGMENTS.length, session.onboarding.nextIndex);
+         assert.isFalse(controller.shouldShow());
+         assert.isFalse(controller.getFlowView().actives.tutorialCard);
+         assert.isTrue((await controller.next()) === null);
+@@ -110,13 +108,14 @@ export function createOnboardingFlowSuite(): TestSuite {
+     suite.test('進度隨存檔保留：關閉再開不會重看已確認的段落', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const session = await makeSession(adapter);
+-        await makeController(session).next();
++        await session.acknowledgeOnboarding('fate');
+         assert.equals(1, session.onboarding.nextIndex);
+ 
+         const restored = await makeSession(adapter);
+         assert.isTrue(await restored.load());
+         assert.equals(1, restored.onboarding.nextIndex);
+-        assert.equals('2 / 3', makeController(restored).getFlowView().texts.tutorialStep);
++        await makeController(restored).next();
++        assert.equals(ONBOARDING_SEGMENTS.length, restored.onboarding.nextIndex);
+     });
+ 
+     suite.test('舊檔沒有引導欄位時視為從頭開始；壞值會被夾回合法範圍', () => {
+@@ -128,13 +127,13 @@ export function createOnboardingFlowSuite(): TestSuite {
+ 
+     suite.test('引導文字與按鈕走注入的 i18n；缺鍵時回退繁中原文', () => {
+         const base = { state: () => ({ nextIndex: 0 }), acknowledge: async () => ({ state: { nextIndex: 1 }, ok: true, completed: false }) };
+-        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.fate.text' ? 'EN-FATE' : key) });
++        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.legacy.text' ? 'EN-LEGACY' : key) });
+         const view = translated.getFlowView().texts;
+-        assert.equals('EN-FATE', view.tutorialText);
+-        assert.equals('下一步', view.btnNextTutorialLabel);
+-        assert.equals('▲ 資源列', view.tutorialPointer);
++        assert.equals('EN-LEGACY', view.tutorialText);
++        assert.equals('開始遊戲', view.btnNextTutorialLabel);
++        assert.equals('▲ 武將', view.tutorialPointer);
+         const fallback = new OnboardingFlowController(base).getFlowView().texts;
+-        assert.equals(ONBOARDING_SEGMENTS[0].text, fallback.tutorialText);
++        assert.equals(ONBOARDING_SEGMENTS[2].text, fallback.tutorialText);
+     });
+ 
+     return suite;
+diff --git a/tests/OpeningFewerTaps.test.ts b/tests/OpeningFewerTaps.test.ts
+new file mode 100644
+index 0000000000..9442da0817
+--- /dev/null
++++ b/tests/OpeningFewerTaps.test.ts
+@@ -0,0 +1,13 @@
++import { assert, TestSuite } from './TestRunner';
++import { categoryShortcut } from '../assets/scripts/ui/core/LobbyCityHubController';
++
++export function createOpeningFewerTapsSuite(): TestSuite {
++    const suite = new TestSuite('OpeningFewerTaps (開場少點幾下)');
++    suite.test('第一次且有入學令：點開培育直接開學府', () => {
++        assert.equals('academy', categoryShortcut('nurture', true, 1));
++    });
++    suite.test('收起選單、別的類別、入過學、沒入學令：都不直開', () => {
++        for (const got of [categoryShortcut(null, true, 1), categoryShortcut('generals', true, 1), categoryShortcut('nurture', false, 1), categoryShortcut('nurture', true, 0)]) assert.equals(null, got);
++    });
++    return suite;
++}
+diff --git a/tests/SeasonChronicleOnboarding.test.ts b/tests/SeasonChronicleOnboarding.test.ts
+index b0599f6f96..3ca3b5c7da 100644
+--- a/tests/SeasonChronicleOnboarding.test.ts
++++ b/tests/SeasonChronicleOnboarding.test.ts
+@@ -122,7 +122,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
+         assert.isFalse(f.popup.refreshAvailability());
+         assert.equals(0, f.reads());
+     });
+-    suite.test('面板整合：信件關閉與第三段教學退場才釋放季報，三者不會同時顯示', async () => {
++    suite.test('面板整合：信件關閉與教學卡退場才釋放季報，三者不會同時顯示', async () => {
+         const f = await fixture();
+         const session = new GameSession();
+         const hosts = new Map<string, LobbyOpeningPanelHost>();
+@@ -150,11 +150,9 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
+         assert.isFalse(f.popup.isOpen);
+         await panels.closeOpeningLetter();
+         await panels.mountOnboarding();
+-        for (let i = 0; i < 3; i++) {
+-            assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
+-            assert.isFalse(f.popup.isOpen);
+-            await panels.nextTutorial();
+-        }
++        assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
++        assert.isFalse(f.popup.isOpen);
++        await panels.nextTutorial();
+         assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
+         assert.isFalse(hosts.get('OnboardingTutorialHost')!.node.active);
+         assert.isTrue(f.popup.isOpen);
+diff --git a/tools_node/playtest-online.js b/tools_node/playtest-online.js
+index 54d28c55e7..8e69b16674 100644
+--- a/tools_node/playtest-online.js
++++ b/tools_node/playtest-online.js
+@@ -876,6 +876,12 @@ async function main() {
+     const openSub = async (cat, textRe) => {
+         if (!(await clickButton('^' + cat + '$'))) return null;
+         await delay(1200);
++        // 第一次送人上學時，點「培育」會直接開入學畫面：要的就是學府就算到了，否則先關掉再點子選單
++        if (cat === 'BtnCatNurture' && (await listButtons()).some((n) => /AcEnrollBack$/.test(n))) {
++            if (textRe.includes('學府')) return 'academy-shortcut';
++            await clickButton('^(?:[Bb]tn)?AcEnrollBack$');
++            await delay(800);
++        }
+         const hit = await clickByText('^BtnSub', textRe);
+         if (hit) return hit;
+         // 底欄分類鈕是開關：上一步（例如太守府尚未解鎖時按了鎖著的子選單）留下展開的子選單時，這一下會把它收起來；再按一次重新展開
