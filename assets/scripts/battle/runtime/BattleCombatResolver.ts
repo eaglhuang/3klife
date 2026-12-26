@@ -398,7 +398,7 @@ export class BattleCombatResolver {
   }
 
   /**
-   * 槍兵攔截（使用者 12/26 裁決）：騎兵停在槍兵攔截範圍內時挨一次普通攻擊，傷害、命中照一般規則。
+   * 槍兵攔截（使用者 12/26 改裁拿掉，現由 pikeInterceptRange 0 關閉，正式戰鬥不會走到）：騎兵停在槍兵攔截範圍內時挨一次普通攻擊，傷害、命中照一般規則。
    * arrived＝這回合剛被攔下，才播演出和戰報；原地續挨打不重複播。
    */
   public resolvePikeIntercept(pike: TroopUnit, cavalry: TroopUnit, arrived: boolean, svc: ReturnType<typeof services>): void {

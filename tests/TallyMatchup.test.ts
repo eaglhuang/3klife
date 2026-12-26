@@ -13,7 +13,7 @@ export function createTallyMatchupSuite(): TestSuite {
         const out = judgeTallies(cards, field({ enemyTroops: ['cavalry', 'cavalry'] }), 4);
         assert.equals('pikeman', out[0].cardId);
         assert.equals('recommend', out[0].verdict);
-        assert.equals('sortie.match.intercept', out[0].reasons[0].key);
+        assert.equals('sortie.match.counter', out[0].reasons[0].key);
         assert.equals('bad', of(out, 'shield').verdict);
         assert.equals('sortie.match.countered', of(out, 'shield').reasons[0].key);
         assert.equals('even', of(out, 'infantry').verdict);
