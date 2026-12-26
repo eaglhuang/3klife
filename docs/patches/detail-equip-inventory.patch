@@ -1,0 +1,204 @@
+From 1f0b6646bcd2f0734cc3545e479117e0292990e3 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 07:02:25 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E6=AD=A6=E5=B0=87=E8=A9=B3=E6=83=85?=
+ =?UTF-8?q?=E6=AF=8F=E6=A2=9D=E9=87=8D=E7=95=AB=E8=B7=AF=E5=BE=91=E9=83=BD?=
+ =?UTF-8?q?=E5=B8=B6=E7=8E=A9=E5=AE=B6=E5=BA=AB=E5=AD=98=EF=BC=8C=E8=A3=9D?=
+ =?UTF-8?q?=E5=82=99=E9=A0=81=E4=B8=8D=E5=86=8D=E5=85=A8=E7=A9=BA=EF=BC=88?=
+ =?UTF-8?q?1226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+切分頁、換人、穿脫後重套時沒帶庫存，六格、傳家寶、虎符欄都畫成空的。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui/components/GeneralDetailComposite.ts   |  18 ++-
+ tests/GeneralDetailEquipInventory.test.ts     | 106 ++++++++++++++++++
+ 2 files changed, 118 insertions(+), 6 deletions(-)
+ create mode 100644 tests/GeneralDetailEquipInventory.test.ts
+
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index b606ba1c8..4a31ae5cb 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -154,7 +154,7 @@ export class GeneralDetailComposite extends CompositePanel {
+         this._currentConfig = config;
+ 
+         if (this._isDs3Active()) {
+-            const overview = buildGeneralDetailOverviewContentState(config, services().session.inventoryViews, services().session.inventoryRecords, services().session.military.cityTroops, null, services().session.inventory, services().session.femaleSources[config.id] ?? null);
++            const overview = this._overviewOf(config);
+             const entryTab = this._chrome.resolveEntryTab(config);
+             await this._switchToDs3Tab(entryTab, overview);
+             this._applyDs3PortraitChrome(overview);
+@@ -170,7 +170,7 @@ export class GeneralDetailComposite extends CompositePanel {
+         }
+ 
+         this._chrome.resetBackground();
+-        const overview = buildGeneralDetailOverviewContentState(config);
++        const overview = this._overviewOf(config);
+         await this._chrome.loadBackground(overview.backgroundResource);
+         const entryTab = this._chrome.resolveEntryTab(config);
+         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] resolved entry tab', {
+@@ -217,11 +217,17 @@ export class GeneralDetailComposite extends CompositePanel {
+         void services().ui.closeCurrentUI();
+     }
+ 
++    /** 每條重畫路徑都要帶玩家庫存；少帶就會把裝備、傳家寶、虎符欄畫成空的（1226-f） */
++    private _overviewOf(config: GeneralConfig): ReturnType<typeof buildGeneralDetailOverviewContentState> {
++        const session = services().session;
++        return buildGeneralDetailOverviewContentState(config, session.inventoryViews, session.inventoryRecords, session.military.cityTroops, null, session.inventory, session.femaleSources[config.id] ?? null);
++    }
++
+     public override applyContentState(state: Record<string, unknown>): void {
+         const config = state.config as GeneralConfig | undefined;
+         if (config) {
+             this._currentConfig = config;
+-            const overview = buildGeneralDetailOverviewContentState(config);
++            const overview = this._overviewOf(config);
+             if (this._isDs3Active()) {
+                 super.applyContentState({ config, overview });
+                 return;
+@@ -273,7 +279,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             const nodeName = DS3_TAB_BUTTON_NODE[tab];
+             if (!nodeName) continue;
+             this._bindOptionalClickByNodeName(nodeName, () => {
+-                const overview = this._currentConfig ? buildGeneralDetailOverviewContentState(this._currentConfig) : null;
++                const overview = this._currentConfig ? this._overviewOf(this._currentConfig) : null;
+                 void this._switchToDs3Tab(tab, overview);
+             });
+         }
+@@ -311,7 +317,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             if (this._currentConfig) {
+                 super.applyContentState({
+                     config: this._currentConfig,
+-                    overview: overview ?? buildGeneralDetailOverviewContentState(this._currentConfig),
++                    overview: overview ?? this._overviewOf(this._currentConfig),
+                 });
+             }
+         } catch (error) {
+@@ -445,7 +451,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             return;
+         }
+ 
+-        const overview = buildGeneralDetailOverviewContentState(this._currentConfig);
++        const overview = this._overviewOf(this._currentConfig);
+         this._applyOverviewChrome(overview);
+         super.applyContentState({
+             config: this._currentConfig,
+diff --git a/tests/GeneralDetailEquipInventory.test.ts b/tests/GeneralDetailEquipInventory.test.ts
+new file mode 100644
+index 000000000..510318f45
+--- /dev/null
++++ b/tests/GeneralDetailEquipInventory.test.ts
+@@ -0,0 +1,106 @@
++/**
++ * GeneralDetailEquipInventory.test.ts — 武將詳情任何一條重畫路徑都要帶玩家庫存（1226-f）。
++ * 用真的 GeneralDetailComposite 方法＋替身畫面節點；不是真 Cocos。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { GeneralDetailComposite } from '../assets/scripts/ui/components/GeneralDetailComposite';
++import { CompositePanel } from '../assets/scripts/ui/core/CompositePanel';
++import { ITEM_TREASURE } from '../assets/scripts/core/systems/ItemDef';
++import { equippedTalismanSlot } from '../assets/scripts/core/systems/TalismanSlotView';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { InventoryRecord } from '../assets/scripts/core/models/InventoryRecord';
++
++type Drawn = {
++    gearSlots: Array<{ slot: string; equippedUid?: string }>;
++    heirloomCard: { count: number };
++    tallySlot: unknown;
++};
++type Loose = Record<string, unknown>;
++
++const general = (id: string): GeneralConfig => ({ id, name: id, faction: 'shu', hp: 1000 } as unknown as GeneralConfig);
++const gear = (uid: string, owner: string, slot: string): InventoryRecord => ({
++    Inventory_ID: uid, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1, Quality: 'R',
++    Source_Type: 'TEST', Display_Bucket: 'GEAR', Is_Displayed: true, Attributes: {},
++    Gear_ID: GEAR_DEFINITIONS.find((d) => d.slot === slot)!.id, equippedBy: owner, slotId: slot,
++} as unknown as InventoryRecord);
++
++/** 執行一次畫面路徑，回傳最後送進子面板的內容 */
++async function drawn(act: (panel: Loose) => unknown, start: string, records?: InventoryRecord[]): Promise<Drawn> {
++    const session = services().session as unknown as Loose;
++    const saved = { records: session._inventoryRecords, inventory: session._inventory };
++    const proto = CompositePanel.prototype as unknown as Loose;
++    const realApply = proto.applyContentState;
++    let last: Drawn | null = null;
++    session._inventoryRecords = records ?? [gear('W-A', 'A', 'WEAPON'), gear('R-A', 'A', 'ARMOR'), gear('M-B', 'B', 'MOUNT')];
++    session._inventory = { ...(saved.inventory as object), [ITEM_TREASURE]: 3 };
++    proto.applyContentState = (state: { overview: Drawn }) => { last = state.overview; };
++    try {
++        const panel = Object.create(GeneralDetailComposite.prototype) as Loose;
++        Object.assign(panel, {
++            node: { active: true, getChildByPath: () => null, getChildByName: () => null, children: [] },
++            childPanels: new Map(), _currentConfig: general(start), _activeTab: 'Overview',
++            _isDs3Active: () => true, _bindDs3TabChild: () => {}, switchTab: async () => {}, getSlotNode: () => null,
++            _syncDs3TabVisualState: () => {}, _applyOverviewChrome: () => {}, _syncSpiritFamilyShortcut: () => {},
++        });
++        await act(panel);
++        assert.isTrue(last !== null, '有重畫');
++        return last as unknown as Drawn;
++    } finally {
++        proto.applyContentState = realApply;
++        session._inventoryRecords = saved.records;
++        session._inventory = saved.inventory;
++    }
++}
++
++const worn = (o: Drawn): string => o.gearSlots.filter((s) => s.equippedUid).map((s) => s.equippedUid).sort().join(',');
++const call = (panel: Loose, name: string, ...args: unknown[]): unknown => (panel[name] as (...a: unknown[]) => unknown).apply(panel, args);
++
++export function createGeneralDetailEquipInventorySuite(): TestSuite {
++    const suite = new TestSuite('武將詳情裝備頁帶庫存');
++
++    suite.test('切到裝備頁：身上的兩件與傳家寶看得到', async () => {
++        const o = await drawn((p) => call(p, 'showEquipSlotForPortrait'), 'A');
++        assert.equals('R-A,W-A', worn(o));
++        assert.equals(3, o.heirloomCard.count);
++    });
++
++    suite.test('切走再切回裝備頁', async () => {
++        const o = await drawn(async (p) => {
++            await call(p, 'showEquipSlotForPortrait');
++            await call(p, '_switchToDs3Tab', 'Stats', null);
++            await call(p, 'showEquipSlotForPortrait');
++        }, 'A');
++        assert.equals('R-A,W-A', worn(o));
++    });
++
++    suite.test('換下一位武將：只顯示新武將身上的', async () => {
++        const o = await drawn((p) => call(p, 'applyContentState', { config: general('B') }), 'A');
++        assert.equals('M-B', worn(o));
++        assert.equals(3, o.heirloomCard.count);
++    });
++
++    suite.test('穿脫後重套資料與轉方向重畫', async () => {
++        assert.equals('R-A,W-A', worn(await drawn((p) => call(p, '_applyCurrentData'), 'A')));
++        assert.equals('R-A,W-A', worn(await drawn((p) => call(p, 'refreshDs3CurrentTab'), 'A')));
++    });
++
++    suite.test('虎符欄與傳家寶走同一條路：內容和直接帶庫存組出來的一樣', async () => {
++        const session = services().session as unknown as Loose;
++        const saved = session._inventoryRecords;
++        const tally = {
++            Inventory_ID: 'T-A', Item_Type: 'TALLY', Slot_Type: 'TALLY', Bound_General_UID: 'A', Quantity: 1, Quality: 'R',
++            Source_Type: 'DeathSettlement', Display_Bucket: 'TALLY', Is_Displayed: true,
++            Attributes: { TigerTallyScore: 50, Star: 1, Star_Exp: 0, Acquired_Season: 0, Source_Template_ID: 'x', Source_General_UID: 'y' },
++        } as unknown as InventoryRecord;
++        session._inventoryRecords = [tally];
++        const expected = JSON.stringify(equippedTalismanSlot(services().session.inventoryViews, 'A'));
++        session._inventoryRecords = saved;
++        const o = await drawn((p) => call(p, 'showEquipSlotForPortrait'), 'A', [tally]);
++        assert.equals(expected, JSON.stringify(o.tallySlot));
++        assert.isTrue(expected.indexOf('T-A') >= 0, expected);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
