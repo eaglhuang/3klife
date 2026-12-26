@@ -2228,6 +2228,11 @@ export class UnitRenderer extends Component {
    * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
    * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
    */
+  /** 奧義特寫開始前：收掉上一招留在場上的招名大字與壓暗 */
+  public clearCastWords(): void {
+    this.castJuice?.clearUlt();
+  }
+
   /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
   public playUltReleaseBeat(beat: UltReleaseBeat): void {
     try {
