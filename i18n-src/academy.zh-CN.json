@@ -350,5 +350,10 @@
   "ui.academy.flow.pendingcard.give_up": "放弃新牌",
   "ui.academy.flow.pendingcard.give_up_confirm": "再按一次，确定放弃",
   "ui.academy.flow.pendingcard.cancel": "先不决定（返回）",
-  "ui.academy.flow.pendingcard.blocked": "新得的策论牌还没处理，请先在手牌换掉或放弃。"
+  "ui.academy.flow.pendingcard.blocked": "新得的策论牌还没处理，请先在手牌换掉或放弃。",
+  "ui.academy.mobile.start": "开始",
+  "ui.academy.mobile.lock_debate": "先清谈",
+  "ui.academy.mobile.lock_event": "先处理事件",
+  "ui.academy.mobile.lock_graduated": "已结业",
+  "ui.academy.mobile.preview_mentor": "教官 +{0}%"
 }

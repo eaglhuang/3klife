@@ -849,6 +849,8 @@
     "ui.year_report.confirm",
     "ui.governor.ux.troops_cap_gain",
     "ui.governor.ux.troops_cap",
-    "battle.timelimit.foe_city"
+    "battle.timelimit.foe_city",
+    "ui.academy.mobile.start",
+    "ui.academy.mobile.preview_mentor"
   ]
 }

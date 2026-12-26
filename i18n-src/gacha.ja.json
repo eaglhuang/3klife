@@ -1,4 +1,10 @@
 {
   "gacha.lineage.undecided": "伝承ガチャは未開放。内容と確率は未定です",
-  "ui.gacha.wallet.more": "その他"
+  "ui.gacha.wallet.more": "その他",
+  "gacha.support.rates.combined.title": "天井込み",
+  "gacha.support.rates.combined": "SSR天井込み約{0}%",
+  "gacha.support.rates.exchange.title": "累計交換",
+  "gacha.support.rates.exchange": "200回ごとに選んだSSR1枚と交換可（何度でも）。画面は未開放",
+  "gacha.support.rates.oldpulls.title": "過去の回数",
+  "gacha.support.rates.oldpulls": "初期記録分のみ加算。以後、今回の更新前の分は対象外"
 }
