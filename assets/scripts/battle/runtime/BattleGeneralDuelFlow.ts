@@ -280,7 +280,7 @@ export class BattleGeneralDuelFlow {
       enemyGeneralTemplateId: foe.templateId ?? null,
       winPercent,
       declineMoraleCost: declineCostOf(initiator),
-      autoReply: autoDuelReply(winPercent),
+      autoReply: autoDuelReply(initiator, winPercent),
     };
     services().event.emit(EVENT_NAMES.DuelChoiceRequested, this.pendingChoice);
     return this.pendingChoice;
