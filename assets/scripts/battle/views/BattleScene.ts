@@ -3,6 +3,7 @@ import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
 import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+import { coverDeadline } from '../../shared/CoverDeadline';
 
 // @spec-source → 見 docs/cross-reference-index.md
 import { restartBattleStarted } from '../../core/systems/AmiDefeatTutor';
@@ -215,6 +216,7 @@ export class BattleScene extends Component {
     // 不停用 Canvas：子元件仍需初始化，但範例 HUD 不得先曝光或接受點擊。
     this._startupOpacity = canvas.getComponent(UIOpacity) ?? canvas.addComponent(UIOpacity);
     this._startupOpacity.opacity = 0;
+    coverDeadline.arm();
     this._startupGate = BattleStartupInputGate.attach(canvas);
     this._rotateGate = BattleRotateGate.attach(canvas);
     const resultOpen = (): boolean => isResultNodeOpen(this.resultPopup?.node);
@@ -239,10 +241,12 @@ export class BattleScene extends Component {
     this._startupGate?.release();
     const shown = this._startupOpacity;
     if (shown) shown.opacity = 255;
+    coverDeadline.hold(); // 停在請轉橫是等玩家，不算卡住
     // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
     await this._rotateGate.waitForLandscape(() => {
       services().scene.switchScene(params.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
     }, costText);
+    coverDeadline.resume();
     const hidden = this._startupOpacity;
     if (hidden) hidden.opacity = 0;
     const canvas = this.getCanvasNode();
@@ -778,6 +782,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.step();
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
+      coverDeadline.done();
       this._releaseStartupGate();
       this.battleUIBridge?.openDeputyAutoCast();
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
@@ -789,6 +794,7 @@ export class BattleScene extends Component {
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ✅ start() 全部完成");
     } catch (e) {
       SceneLoadProgress.fail();
+      coverDeadline.fail(); // 不用等上限，直接給「重試／重新整理」
       UCUFLogger.error(LogCategory.BATTLE, "[BattleScene] ❌ start() 發生錯誤:", e);
       this._signalCaptureErrorIfNeeded(e);
       // 失敗也不曝光範例 HUD；顯示可理解的錯誤，避免永久黑畫面。
@@ -842,6 +848,7 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    coverDeadline.done();
     setMatchDeployCost(null); // 離開戰場：畫面成本回到出貨旗標
     this._phoneBoard?.dispose();
     this._phoneBoard = null;
