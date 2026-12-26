@@ -35,6 +35,8 @@ export interface RingInput {
     area: RingRect;
     /** 名牌、資訊條等不可蓋的區塊 */
     keepOut: readonly RingRect[];
+    /** 鄰近旁人與路人的頭（圓），按鈕不壓到 */
+    keepOutCircles?: readonly RingCircle[];
     count: number;
     unit: number;
     /** 按鈕中心離頭中心的最遠距離（同單位）；沒給就不限 */
@@ -64,6 +66,7 @@ export function ringLayout(i: RingInput): RingLayout {
     const free = (p: RingPoint, taken: RingPoint[]): boolean => {
         const c = { x: p.x, y: p.y, r: d / 2 };
         return circleInside(c, i.area) && !circlesHit(c, i.head) && !i.keepOut.some((k) => circleHitsRect(c, k))
+            && !(i.keepOutCircles ?? []).some((k) => circlesHit(c, k))
             && !taken.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < d);
     };
     const min = i.head.r + d / 2 + gap;

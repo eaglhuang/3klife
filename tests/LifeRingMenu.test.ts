@@ -102,5 +102,29 @@ export function createLifeRingMenuSuite(): TestSuite {
         }
     });
 
+    suite.test('鄰近旁人與路人的頭（圓）列入避讓：按鈕不壓到頭；頭在 100px 外時中心仍在 100px 內', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };
+            for (const fx of [0.3, 0.5, 0.7]) for (const fy of [0.3, 0.5, 0.7]) {
+                const head = { x: area.x + area.w * fx, y: area.y + area.h * fy, r: 28 };
+                const name = { x: head.x - 36, y: head.y - 58, w: 72, h: 30 };
+                // 鄰近的頭：三位路人／武將散在本人頭 150px 外，方向錯開
+                const heads = [0, 1, 2].map((k) => {
+                    const a = (k / 3) * Math.PI * 2 + 0.3;
+                    return { x: head.x + 150 * Math.cos(a), y: head.y + 150 * Math.sin(a), r: 22 };
+                });
+                const { d, buttons } = ringLayout({ head, area, keepOut: [name], keepOutCircles: heads, count: 6, unit: 1, maxR: 100 });
+                const at = `${w}x${h} ${fx},${fy}`;
+                assert.equals(6, buttons.length, at);
+                for (const b of buttons) {
+                    const c = { x: b.x, y: b.y, r: d / 2 };
+                    assert.isTrue(!heads.some((o) => circlesHit(c, o)), `蓋到頭 ${at}`);
+                    assert.isTrue(Math.hypot(b.x - head.x, b.y - head.y) <= 100 + 1e-6, `離頭太遠 ${at}`);
+                    assert.isTrue(circleInside(c, area), `超框 ${at}`);
+                }
+            }
+        }
+    });
+
     return suite;
 }

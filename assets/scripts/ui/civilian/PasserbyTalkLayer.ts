@@ -33,12 +33,16 @@ interface Bubble {
     tapped: boolean;
     size: BubbleSize;
     rect: TalkRect | null;
+    /** 選單開著時被收起（關選單再露出） */
+    hidden: boolean;
 }
 
 export class PasserbyTalkLayer {
     private readonly bubbles: Bubble[] = [];
     private readonly taps = new Map<number, number>();
     private onStreet = false;
+    /** 選單開著：不自己冒話 */
+    private muted = false;
     private wait = 4;
     private recheck = 0;
     /** 每次進出大街加一，讓晚到的台詞知道自己過期 */
@@ -68,7 +72,7 @@ export class PasserbyTalkLayer {
             node.addChild(text);
             node.active = false;
             parent.addChild(node);
-            this.bubbles.push({ node, gfx, label, speaker: -1, left: 0, tapped: false, size: { w: 0, h: 0, pad: 0, lineHeight: 0 }, rect: null });
+            this.bubbles.push({ node, gfx, label, speaker: -1, left: 0, tapped: false, size: { w: 0, h: 0, pad: 0, lineHeight: 0 }, rect: null, hidden: false });
         }
     }
 
@@ -106,12 +110,22 @@ export class PasserbyTalkLayer {
             this.recheck = 0.3;
             this.reseat();
         }
-        if (this.host.paused()) return;
+        if (this.host.paused() || this.muted) return;
         this.wait -= dt;
         if (this.wait > 0) return;
         const [min, max] = this.cfg.chatterSec;
         this.wait = min + Math.random() * (max - min);
         this.chatter();
+    }
+
+    /** 選單開著：收起 near 為真的泡泡（節點），期間不冒新話；關掉時露出收起的泡泡 */
+    public setMuted(on: boolean, near: (node: Node) => boolean = () => true): void {
+        this.muted = on;
+        for (const b of this.bubbles) {
+            if (!on) b.hidden = false;
+            else if (b.speaker >= 0 && near(b.node)) b.hidden = true;
+            b.node.active = !!b.rect && !b.hidden;
+        }
     }
 
     /** 版面重排後舊位置作廢 */
@@ -146,7 +160,7 @@ export class PasserbyTalkLayer {
         );
         if (!text || epoch !== this.epoch || !this.people.isShown(index)) return;
         const own = this.bubbles.find((e) => e.speaker === index);
-        if (!tapped && (own || this.host.paused())) return;
+        if (!tapped && (own || this.muted || this.host.paused())) return;
         // 同一人沿用自己的泡泡；滿了時，點出來的話頂掉自己冒的、或快說完的那個
         const b = own ?? this.bubbles.find((e) => e.speaker < 0)
             ?? (tapped ? this.bubbles.slice().sort((p, q) => Number(p.tapped) - Number(q.tapped) || p.left - q.left)[0] : undefined);
@@ -199,7 +213,7 @@ export class PasserbyTalkLayer {
 
     private show(b: Bubble, rect: TalkRect | null): void {
         b.rect = rect;
-        b.node.active = !!rect;
+        b.node.active = !!rect && !b.hidden;
         if (!rect) return;
         const who = this.people.rectOf(b.speaker);
         const cx = rect.x + rect.w / 2;
@@ -227,6 +241,7 @@ export class PasserbyTalkLayer {
         this.people.setTalking(b.speaker, false);
         b.speaker = -1;
         b.rect = null;
+        b.hidden = false;
         b.node.active = false;
     }
 }

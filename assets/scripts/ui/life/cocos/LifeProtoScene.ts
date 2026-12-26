@@ -2841,6 +2841,12 @@ export class LifeProtoScene extends Component {
         return { id: a.id, node: a.view.root, headY: h * (big ? 0.5 : 0.8), headR: h * (big ? 0.56 : 0.28) };
     }
 
+    /** 節點 space 內一點 → 本節點座標 */
+    private toRingSpace(space: Node, x: number, y: number): Vec3 {
+        const world = space.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(x, y, 0));
+        return this.node.getComponent(UITransform)!.convertToNodeSpaceAR(world);
+    }
+
     /** 選單不可蓋住的：角落按鈕、事件條與跳過鈕（本節點座標，左下角＋寬高）；泡泡不算，選單開時收起 */
     private ringKeepOut(): Rect[] {
         const out: Rect[] = [...this.cornerRects(), ...this.streetOverlayRects()];
@@ -2849,10 +2855,34 @@ export class LifeProtoScene extends Component {
         return out;
     }
 
-    /** 選單範圍內（頭周圍一圈）的泡泡先收起：被點的人一定收，旁人的泡泡只收落在範圍內的 */
+    /** 選單附近（頭周圍一圈內）的旁人與路人的頭（本節點座標，圓）：按鈕不壓到人 */
+    private ringKeepOutHeads(target: Actor, unit: number): { x: number; y: number; r: number }[] {
+        const head = this.headPointOf(target);
+        const reach = (RING_MAX_R_CSS + 60) * unit;
+        const heads: { x: number; y: number; r: number }[] = [];
+        for (const a of this.actors) {
+            if (a === target || !a.view.root.active) continue;
+            const f = this.ringFigure(a);
+            const p = this.toRingSpace(a.view.root.parent!, a.view.root.position.x, a.view.root.position.y + f.headY);
+            heads.push({ x: p.x, y: p.y, r: f.headR });
+        }
+        const civ = this.civilians;
+        if (civ) for (const i of civ.shownIndexes()) {
+            const r = civ.rectOf(i);
+            const p = this.toRingSpace(this.worldNode, r.x + r.w / 2, r.y + r.h / 2);
+            heads.push({ x: p.x, y: p.y, r: r.w / 2 });
+        }
+        return heads.filter((h) => Math.hypot(h.x - head.x, h.y - head.y) <= reach + h.r);
+    }
+
+    /** 選單範圍內（頭周圍一圈）的泡泡先收起：被點的人一定收，旁人的泡泡只收落在範圍內的；路人的泡泡同樣規則 */
     private hideRingBubbles(target: Actor, unit: number): void {
         const head = this.headPointOf(target);
         const reach = (RING_MAX_R_CSS + 60) * unit;
+        this.passerbyTalk?.setMuted(true, (node) => {
+            const at = bubbleLocalCenter(node, this.node);
+            return Math.hypot(at.x - head.x, at.y - head.y) <= reach;
+        });
         for (const a of this.actors) {
             if (!a.view.root.active) continue;
             for (const name of ['LifeHeadBubble', 'LifeStoryBubble']) {
@@ -2869,6 +2899,7 @@ export class LifeProtoScene extends Component {
     private restoreRingBubbles(): void {
         for (const box of this.ringHidden) if (box.isValid) box.active = true;
         this.ringHidden = [];
+        this.passerbyTalk?.setMuted(false);
     }
 
     private ringDialogue(): RingDialogue {
@@ -2903,6 +2934,7 @@ export class LifeProtoScene extends Component {
             unit,
             actions,
             keepOut: this.ringKeepOut(),
+            keepOutCircles: this.ringKeepOutHeads(a, unit),
             maxR: RING_MAX_R_CSS * unit,
             label: (id) => this.tr(`life.ring.${id}`, RING_ZH[`life.ring.${id}`]),
             onPick: (id) => this.pickRing(a.id, id),
