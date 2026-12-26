@@ -131,6 +131,13 @@ import miniJson from '../../../../resources/data/life-mini-interactions.json';
 import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, MINI_HABIT_GAP_SEC, dueHabit, habitsOf, pickTimedMini, pickWorkMini, timedItemsAt, type HabitSkip, weatherPoolOf } from '../LifeMiniModel';
 import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
+import { LifeDuo100Player } from './LifeDuo100Player';
+import duo100Json from '../../../../resources/data/life-duo100.json';
+import streetActsJson from '../../../../resources/data/street-acts.json';
+import { duo100PersonOf, pickDuo100, type Duo100Item, type Duo100Person } from '../../../core/life/LifeDuo100';
+import { lifePairKey } from '../../../core/life/LifeStorySave';
+import { duo100Facts, duo100Script } from '../LifeDuo100Stage';
+import { compileActs, type ActData } from '../LifeStreetAct';
 import { personalityFrom } from '../LifeStoryFlow';
 import { relationKindOf } from '../StreetPairMenuModel';
 import { REST_POSE } from '../LifeMiniModel';
@@ -591,7 +598,9 @@ export class LifeProtoScene extends Component {
     private chatHop: Record<string, number> = Object.create(null);
     /** 小互動演出（大街或店內同時只有一場） */
     private mini: {
-        player: LifeMiniPlayer; street: boolean; scene: string; slotSeq: number;
+        player: Pick<LifeMiniPlayer, 'tick' | 'stop' | 'done'>; street: boolean; scene: string; slotSeq: number;
+        /** 小互動 100：等主公選，閒聊與點泡泡不搶 */
+        duo?: boolean;
         /** 天氣行為／日常片段：天氣池與演員 */
         ambient?: { pool: string | null; ids: readonly string[]; habit?: boolean };
         /** 打工情境演完（含被打斷）要做的事 */
@@ -619,6 +628,10 @@ export class LifeProtoScene extends Component {
     private passerbySkitWait = 12;
     private passerbySkitLastAt: Record<string, number> = Object.create(null);
     private shopMiniIn = 0;
+    /** 小互動 100：這次進場的場景、距下次嘗試的秒數（null＝這次進場出過了） */
+    private duoScene = '';
+    private duoIn: number | null = null;
+    private readonly duoActs = compileActs(streetActsJson as unknown as ActData);
     private chatLine = 0;
     private readonly bubbleViewFn = () => this.bubbleView();
     /** 小劇場鏡頭：以 (x, y) 為定點把街景放大；null＝沒在帶近 */
@@ -5612,6 +5625,7 @@ export class LifeProtoScene extends Component {
         this.stepActors(dt);
         this.story?.tickStory(dt);
         this.tickMini(dt);
+        this.tickDuo100(dt);
         this.tickAmbientMini(dt);
         this.tickHeroHabit(dt);
         this.tickPasserbySkit(dt);
@@ -6022,7 +6036,7 @@ export class LifeProtoScene extends Component {
 
     /** 兩人走到一起：這個時段有適合的小互動就演，沒有就照舊閒聊 */
     private startStreetMini(aId: string, bId: string): void {
-        if (this.festivalGame.busy || (this.mini?.ambient && !this.mini.ambient.habit)) return;
+        if (this.festivalGame.busy || this.mini?.duo || (this.mini?.ambient && !this.mini.ambient.habit)) return;
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
@@ -6035,7 +6049,7 @@ export class LifeProtoScene extends Component {
         const pick = this.pickMiniFor(STREET_SCENE_ID, [aId, bId]);
         const a = this.actors.find((x) => x.id === pick?.a);
         const b = this.actors.find((x) => x.id === pick?.b);
-        if (this.festivalGame.busy) return;
+        if (this.festivalGame.busy || this.mini?.duo) return;
         if (this.mini?.ambient || this.mini?.passerby) this.stopMini(); // 玩家點的優先
         if (!pick || !a || !b || this.mini) return;
         const player = this.playMini(this.streetStageActor(a), this.streetStageActor(b), a.walker.x <= b.walker.x ? 1 : -1, pick, true, false);
@@ -6046,6 +6060,7 @@ export class LifeProtoScene extends Component {
     /** 店內：play＝演一場；否則是點台詞泡泡直接出三選一 */
     private startShopMini(speaker?: string): void {
         const layer = this.venueFigures;
+        if (this.mini?.duo) return;
         if (this.mini?.ambient) this.stopMini();
         if (!layer || this.mini || !this.isShopInterior()) return;
         const shown = layer.shownIds();
@@ -6055,6 +6070,74 @@ export class LifeProtoScene extends Component {
         if (!pick || !a || !b) return;
         const player = this.playMini(a, b, layer.facingOf(pick.a, pick.b), pick, false, !speaker);
         if (speaker && !player.ask()) this.stopMini();
+    }
+
+    /** 小互動 100：每次進場出一次；條件不齊就每秒再試，直到離開 */
+    private tickDuo100(dt: number): void {
+        if (this.duoScene !== this.practiceSceneId) {
+            this.duoScene = this.practiceSceneId;
+            this.duoIn = 1.5;
+        }
+        if (this.duoIn === null) return;
+        this.duoIn -= dt;
+        if (this.duoIn > 0) return;
+        this.duoIn = 1;
+        if (this.startDuo100()) this.duoIn = null;
+    }
+
+    private startDuo100(): boolean {
+        if (this.mini || this.panQuiet > 0 || this.grab.phase !== 'idle' || !this.ambientStageClear()) return false;
+        const inShop = this.isShopInterior();
+        const layer = this.venueFigures;
+        const ids = inShop ? layer?.shownIds() ?? []
+            : this.freeStreetActors(streetMotionField(this.layout, this.w, this.h, this.panX))
+                .filter((a) => !this.streetActBusy(a.id)).map((a) => a.id);
+        if (ids.length < 2) return false;
+        const session = services().session;
+        const ages = generalsJson as unknown as GeneralConfig[];
+        const people: Duo100Person[] = [];
+        for (let i = 0; i < ids.length; i++) {
+            const realId = this.realIdOfActor(ids[i]);
+            const base = ages.find((g) => g.id === realId);
+            const general = session.roster.find((g) => g.id === realId) ?? base;
+            if (!general) continue;
+            const at = whereaboutsOf(realId, session.occupancyHost.service.query(realId), session.gameTime.totalSeasonsElapsed, Date.now(), session.travel);
+            people.push({ ...duo100PersonOf(general, base?.age ?? null, at.kind === 'academy'), id: ids[i] });
+        }
+        const records = FriendshipService.getInstance().exportPairs();
+        const story = session.lifeStory.pairs;
+        const pick = pickDuo100(
+            (duo100Json as unknown as { items: Duo100Item[] }).items, this.practiceSceneId,
+            periodOfSlot(miniJson as unknown as MiniFile, slotOfSeq(this.slotSeq)), this.absSeason(), people,
+            (x, y) => {
+                const a = this.realIdOfActor(x);
+                const b = this.realIdOfActor(y);
+                const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+                return duo100Facts(this.theaterBonds().bondOf(a, b), records[key] ?? null, (story[lifePairKey(a, b)]?.length ?? 0) > 0);
+            },
+        );
+        if (!pick) return false;
+        const actorA = this.actors.find((x) => x.id === pick.a);
+        const actorB = this.actors.find((x) => x.id === pick.b);
+        if (!actorA || !actorB) return false;
+        // 腳本的 A 側是畫面左邊那位
+        const aLeft = inShop ? layer!.facingOf(pick.a, pick.b) === 1 : actorA.walker.x <= actorB.walker.x;
+        const left = aLeft ? actorA : actorB;
+        const right = aLeft ? actorB : actorA;
+        const script = duo100Script(aLeft ? pick.item.gestureA : pick.item.gestureB, aLeft ? pick.item.gestureB : pick.item.gestureA, this.duoActs);
+        const a = inShop ? layer!.stageActor(left.id) : this.streetStageActor(left);
+        const b = inShop ? layer!.stageActor(right.id) : this.streetStageActor(right);
+        if (!script || !a || !b) return false;
+        removeLifeHeadBubble(left.id);
+        removeLifeHeadBubble(right.id);
+        const player = new LifeDuo100Player({
+            a, b, facingA: 1, script, item: pick.item,
+            reduceMotion: loadReduceMotionPref(), panel: () => this.miniPanelHost(),
+        });
+        this.mini = { player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, duo: true, ambient: { pool: null, ids: [left.id, right.id], habit: true } };
+        this.shopMiniIn = 0;
+        if (inShop) layer!.quiet = true;
+        return true;
     }
 
     private tickMini(dt: number): void {
