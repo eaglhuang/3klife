@@ -38,6 +38,8 @@ import {
     wanderToStage,
 } from '../../shared/lobby/wanderSupport';
 
+import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
+
 const { ccclass } = _decorator;
 
 const CONTENT_TAG = 'lobby-hall-crowd';
@@ -47,8 +49,6 @@ const MARK_COLOR = new Color(255, 224, 136, 255);
 /** 名牌防疊：每列錯開高度與最多列數 */
 const TAG_ROW_HEIGHT = 20;
 const TAG_MAX_ROWS = 4;
-/** 直屏名牌字級：390px 寬手機上約 12px（總 PM 12/17） */
-const PORTRAIT_TAG_FONT = 34;
 const SKELETON_BOX = { width: 420, height: 1300 };
 
 /** 場上的一位武將：Spine 武將會走動（skeleton 非 null），靜態小人固定站著當障礙物 */
@@ -268,7 +268,7 @@ export class HallStageCrowd extends Component {
             const w = a.tag.getComponent(UITransform)?.width ?? 80;
             boxes.push({ id: a.id, x: a.tag.position.x, y: a.tag.position.y, width: w });
         });
-        const rowHeight = TAG_ROW_HEIGHT;
+        const rowHeight = peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT + 6 : TAG_ROW_HEIGHT;
         const rows = staggerTagRows(boxes, { rowHeight, maxRows: TAG_MAX_ROWS });
         this._actors.forEach((a) => {
             if (!a.tag.isValid || !a.tag.active) return;
@@ -318,7 +318,9 @@ export class HallStageCrowd extends Component {
 
     // ─────────────────────────── 生成 ───────────────────────────
 
-    private async _spawn(placement: HallStagePlacement, index: number, arrive: boolean): Promise<CrowdActor | null> {
+    private async _spawn(raw: HallStagePlacement, index: number, arrive: boolean): Promise<CrowdActor | null> {
+        const portrait = peekOrientation() === 'portrait';
+        const placement = portrait ? hallPortraitPlacement(raw) : raw;
         const decor = this._decor;
         if (!decor) return null;
         const token = this._showToken;
@@ -347,15 +349,14 @@ export class HallStageCrowd extends Component {
             }
             const origW = frame.originalSize.width;
             const origH = frame.originalSize.height;
-            const targetH = placement.height;
-            // 3Q 小人最大寬度約束在 140px，防止橫向穿模與過度膨脹
-            const targetW = Math.min(origW * (targetH / Math.max(1, origH)), 140);
-            body.getComponent(UITransform)!.setContentSize(targetW, targetH);
+            // 3Q 小人寬度有上限，防止橫向穿模與過度膨脹
+            const size = hallActorSize(origW, origH, placement.height, portrait);
+            body.getComponent(UITransform)!.setContentSize(size.width, size.height);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         }
 
         // 名牌等小人載完、站位算好才建立（#2107-3）：先建會停在原點，載入慢時幾張名牌疊在畫面中間
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         const pose = hallStageCrowdPose(placement, placement.height, decor, index);
         const data = this._wanderData;
@@ -425,7 +426,7 @@ export class HallStageCrowd extends Component {
         }
         this.node.addChild(body);
 
-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
+        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
         // 輪替進場的人先放在場外，走動模擬接手後自己走進來；第一批直接站在站位上
         const at = arrive
