@@ -113,7 +113,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const screen = build(390, 844, extra('str', 3, { mobile: data }));
         const heads = [...screen.items, ...screen.fx.map((a) => a.head!)].filter((i) => i?.k === 'head') as UxHead[];
         assert.isTrue(heads.length > 0);
-        assert.isTrue(heads.every((x) => x.id !== 'm0' && x.hideIfMissing === true));
+        // 課程卡頭像走共用讀取器（shared），右側陪練欄缺圖仍不畫
+        assert.isTrue(heads.every((x) => x.id !== 'm0' && (x.shared === true || x.hideIfMissing === true)));
     });
 
     suite.test('學生位置（選課、事件、結算）：學員圖→剪影底圖，不合格立繪與武將頭像都不用', () => {
@@ -193,10 +194,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
                 assert.isTrue((b.size ?? 15) >= 14, `${b.name} 字小於 14`);
             }
             for (const t of texts(screen.items)) assert.isTrue(t.size >= 14, `文字「${t.text}」小於 14`);
-            // 圓鈕的點擊層（無字圖片）也至少 48 點
-            const taps = screen.items.filter((i): i is UxImage => i.k === 'image' && !!i.action && i.path === '' && i.w < 200);
-            assert.equals(taps.length, 5);
-            for (const t of taps) assert.isTrue(t.w >= 48 && t.h >= 48);
+            // 五張課程卡各是一顆鈕（≥48 點已在上面檢查）
+            assert.equals(5, buttons(screen.items).filter((b) => b.name.startsWith('MobileCourse')).length);
         });
 
         suite.test(`${w}x${h}：不選課、陪練很多（8 位）也不重疊不出界`, () => {
@@ -220,18 +219,14 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         }
     });
 
-    suite.test('兩下才訓練：未選的圓鈕送 course:<stat>，選中的圓鈕與「決定」才送 train', () => {
+    suite.test('兩下才訓練：未選的課程卡送 course:<stat>，選中的卡與「修習」才送 train', () => {
+        const cardActions = (items: UxItem[]): string => JSON.stringify(buttons(items).filter((x) => x.name.startsWith('MobileCourse')).map((x) => x.action));
         const none = build(390, 844, extra(null));
-        const noneActions = none.items.filter((i): i is UxImage => i.k === 'image' && !!i.action).map((i) => i.action);
-        assert.equals(JSON.stringify(noneActions), JSON.stringify(STATS.map((s) => `course:${s}`)));
-        assert.isFalse(buttons(none.items).some((b) => b.action === 'train'), '沒選課不該有決定鈕');
+        assert.equals(JSON.stringify(STATS.map((s) => `course:${s}`)), cardActions(none.items));
+        assert.isFalse(buttons(none.items).some((b) => b.action === 'train'), '沒選課不該有修習鈕');
         const picked = build(390, 844, extra('int'));
-        const actions = picked.items.filter((i): i is UxImage => i.k === 'image' && !!i.action).map((i) => i.action);
-        assert.equals(JSON.stringify(actions), JSON.stringify(['course:str', 'course:lea', 'train', 'course:pol', 'course:cha']));
-        const decide = buttons(picked.items).filter((b) => b.action === 'train');
-        assert.equals(decide.length, 1);
-        // 沒有任何圓鈕在第一下就送 train
-        assert.isFalse(none.items.some((i) => i.k === 'image' && i.action === 'train'));
+        assert.equals(JSON.stringify(['course:str', 'course:lea', 'train', 'course:pol', 'course:cha']), cardActions(picked.items));
+        assert.equals(1, buttons(picked.items).filter((b) => b.name === 'MobileDecide' && b.action === 'train').length);
     });
 
     suite.test('入口一個都不能少：返回、說明、休息、商店、選單，展開後有外出、食堂、夏訓、學識帳本', () => {
