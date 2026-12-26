@@ -1,0 +1,54 @@
+diff --git a/assets/scripts/ui/core/ScreenOrientationTier.ts b/assets/scripts/ui/core/ScreenOrientationTier.ts
+index 3316d1fbb7..ad4049c631 100644
+--- a/assets/scripts/ui/core/ScreenOrientationTier.ts
++++ b/assets/scripts/ui/core/ScreenOrientationTier.ts
+@@ -35,7 +35,7 @@ export function findLandscapeOnlyHost(activeHostNames: readonly string[], orient
+  * 大廳殿在最上層、沒有子畫面或彈窗時 Canvas 上會啟用的節點；其餘啟用中的宿主都代表「玩家正看著別的東西」。
+  * AvatarTalkBubble＝武將閒聊泡泡，會自己消失；不列進來的話，泡泡出現時轉向，按鈕會疊著等到泡泡消失才重排。
+  */
+-const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble']);
++const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble', 'TodayThreeHost', 'NetworkStatusHost']);
+ 
+ /** 啟用中的宿主是否全是殿內常駐節點（此時方向改變直接重載大廳不會丟東西） */
+ export function isHallIdle(activeHostNames: readonly string[]): boolean {
+diff --git a/tests/HallIdleHosts.test.ts b/tests/HallIdleHosts.test.ts
+new file mode 100644
+index 0000000000..b2378daffe
+--- /dev/null
++++ b/tests/HallIdleHosts.test.ts
+@@ -0,0 +1,35 @@
++/**
++ * HallIdleHosts — 大廳常駐節點漏登記的話，換季排隊窗永遠不開、轉手機大廳也不重排
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LOBBY_BASE_NODE_NAMES } from '../assets/scripts/ui/core/FullscreenPageGate';
++import { canReloadHall, isHallIdle, mayApplyHallOrientation } from '../assets/scripts/ui/core/ScreenOrientationTier';
++import { AutoPopupRun } from '../assets/scripts/core/systems/SeasonPopupQueue';
++
++export function createHallIdleHostsSuite(): TestSuite {
++    const suite = new TestSuite('HallIdleHosts (大廳常駐節點)');
++
++    suite.test('守門：大廳本體與常駐元件名單裡的節點，都要算大廳閒置', () => {
++        const missing = [...LOBBY_BASE_NODE_NAMES].filter((n) => !isHallIdle([n]));
++        assert.equals('', missing.join(), '漏登記 ScreenOrientationTier.ts 的 HALL_IDLE_HOSTS');
++    });
++
++    suite.test('今天三件事小卡與網路狀態顯示中：可換方向、可重載；開著彈窗仍不行', () => {
++        const hall = ['LobbyHallHost', 'TodayThreeHost', 'NetworkStatusHost'];
++        assert.isTrue(mayApplyHallOrientation(true, hall, 'portrait'));
++        assert.isTrue(mayApplyHallOrientation(true, hall, 'landscape'));
++        assert.isTrue(canReloadHall(true, false, hall));
++        assert.isFalse(canReloadHall(true, false, [...hall, 'MarriageProposalHost']));
++    });
++
++    suite.test('小卡顯示中：換季排隊窗會開', () => {
++        let opened = false;
++        const step = { id: 'proposal', decision: true, expires: true, pending: () => true, open: () => { opened = true; }, isOpen: () => opened };
++        const run = new AutoPopupRun([step], 2, 0, () => undefined);
++        run.pump(!isHallIdle(['LobbyHallHost', 'TodayThreeHost', 'NetworkStatusHost']));
++        assert.isTrue(opened);
++    });
++
++    return suite;
++}
