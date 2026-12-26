@@ -170,6 +170,15 @@ export function createSupportPoolRollSuite(): TestSuite {
         assert.equals(N, pity['gacha.support.pulls'], '每一抽都計數，出貨不歸零');
     });
 
+    suite.test('含保底機率：畫面顯示的就是 5.56（程式算出，翻譯鍵收到同一個數字；12/26）', () => {
+        const view = poolViewOf(support, true, {});
+        assert.equals('5.56', (longRunTierRates(view).SSR * 100).toFixed(2));
+        const asked: string[][] = [];
+        const rows = buildRateTableRows(view, (_nameKey, entryId) => entryId, (key, ...args) => { asked.push([key, ...args]); return key; });
+        assert.equals('gacha.support.rates.combined|5.56', asked.find((c) => c[0] === 'gacha.support.rates.combined')!.join('|'));
+        assert.isTrue(rows.some((r) => r.detail === 'SSR 含保底約 5.56%'));
+    });
+
     suite.test('200 抽一次資格、兌換後可再累計再換（可重複）', () => {
         const credits = (pity: Record<string, number>): number => tallyViewsOf(support, pity)[0].credits;
         assert.equals(0, credits({ 'gacha.support.pulls': 199 }));
@@ -269,10 +278,9 @@ export function createSupportPoolRollSuite(): TestSuite {
         assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-12-26')), '公開版本號隨機率調整更新');
         const rowOf = (title: string): string => rows.find((r) => r.title === title)!.detail;
         assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
-        assert.contains(rowOf('累計兌換'), '兌換頁尚未開放');
-        assert.contains(rowOf('舊抽數'), '本次改版前的不計');
+        assert.isTrue(rows.every((r) => !/兌換|舊抽數/.test(r.title + r.detail)), '兌換說明跟兌換頁一起上（12/26 分兩步）');
         const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
-        assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
+        assert.isTrue(other.every((r) => r.title !== '含保底機率'), '其他池不加這一列');
         assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
     });
 
