@@ -15,6 +15,8 @@ export function portraitZoomMax(fit: number, upp: number): number {
 }
 
 export interface PortraitChrome {
+    /** 戰報入口鈕：直式瓷白列，在「季末演出」左邊（只有開關開時才用） */
+    report: { x: number; y: number; w: number; h: number };
     /** 頂列高（含安全區） */
     barH: number;
     back: BtnRect;
@@ -44,6 +46,7 @@ export function portraitChrome(i: { W: number; H: number; unitsPerPt: number; sa
         back,
         show,
         home,
+        report: { x: show.x - show.w / 2 - 8 * u - 48 * u, y: show.y, w: 96 * u, h: 44 * u },
         cardBottom: back.y + back.h / 2 + GAP_PT * u + i.H / 2,
         skip: { x: side, y: i.H / 2 - safeTop - (BAR_PT / 2) * u },
     };

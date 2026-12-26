@@ -67,6 +67,7 @@ import { worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
 import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
+import { WorldReportOverlay, reportTextOf } from './WorldReportOverlay';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
@@ -199,6 +200,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 戰報入口鈕：只在 WORLD_REPORT_ENABLED 開時建立（關著時不建、版面不變） */
     private _reportBtn: Node | null = null;
     private _reportView: WorldReportView | null = null;
+    private _reportOverlay: WorldReportOverlay | null = null;
+    private _pReport: Node | null = null;
     /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
     public onSeasonShowRequest: (() => void) | null = null;
     /** 戰報入口鈕被按下時呼叫（接戰報畫面用；尚未接線前為 null） */
@@ -391,9 +394,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             const reportLabel = this._labelChild(this._reportBtn, 'label', 18, 0, 0);
             reportLabel.string = tr('world.map.report.btn', '戰報');
             reportLabel.color = new Color(255, 240, 210, 255);
-            this._reportBtn.on(Node.EventType.TOUCH_END, () => {
-                if (this.onWorldReportRequest) this.onWorldReportRequest();
-            });
+            this._reportBtn.on(Node.EventType.TOUCH_END, () => this._openReport());
         }
 
         root.on(Node.EventType.TOUCH_START, this._onTouchStart, this);
@@ -907,6 +908,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._pBack, c.back);
         put(this._pShow, c.show);
         put(this._pHome, c.home);
+        if (this._pReport) {
+            put(this._pReport, c.report);
+            this._pReport.active = !this._showing;
+        }
         for (const n of [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn]) if (n) n.active = false;
         if (this._pBack) this._pBack.active = true;
         if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
@@ -943,6 +948,17 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             if (home) this._centerOn(home.x, home.y);
         });
         this._pHome.active = false;
+        // 戰報入口（直式）：沿用同一瓷白按鈕元件；開關關著不建立
+        if (WORLD_REPORT_ENABLED) this._pReport = make('worldReportPortrait', tr('world.map.report.btn', '戰報'), 'sub', () => this._openReport());
+    }
+
+    /** 戰報：有外接的 onWorldReportRequest 就交給它；否則開本面板內的戰報畫面（沒資料顯示「目前沒有戰報」）。 */
+    private _openReport(): void {
+        if (this.onWorldReportRequest) { this.onWorldReportRequest(); return; }
+        if (!WORLD_REPORT_ENABLED) return;
+        if (!this._reportOverlay) this._reportOverlay = new WorldReportOverlay(this.node, () => { /* 關閉後無需動作 */ });
+        const ui = this.node.getComponent(UITransform);
+        this._reportOverlay.open(ui?.width ?? 0, ui?.height ?? 0, this._reportView ?? { battles: [], transfers: [] }, reportTextOf());
     }
 
     private _refreshHomeButton(): void {
