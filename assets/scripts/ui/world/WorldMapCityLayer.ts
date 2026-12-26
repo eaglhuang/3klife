@@ -8,7 +8,7 @@
  *
  * 持有者色來自 owners（城 id → 色＋名稱）。旗色由呼叫端決定（勢力色），這層不查勢力資料。
  */
-import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { Color, Graphics, Label, LabelOutline, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { CITY_NAME_ZOOM, placeBoxes, placePlatesClear, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
@@ -16,7 +16,6 @@ import { pickHomeCity, portraitLabelMinZoom } from './WorldMapPortrait';
 import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
 import { tr } from './anim/WorldMapI18n';
-import { RoundedRectBackground } from '../components/RoundedRectBackground';
 
 export interface CityOwnerMark {
     readonly colorHex: string;
@@ -50,7 +49,7 @@ const LABEL_PAD = 2;
 export const NEUTRAL_OWNER_HEX = '#9a8f7a';
 const STONE = new Color(232, 220, 192, 255);
 /** 流亡小頭像的標記底（白瓷淡底、深色字） */
-const EXILE_PORCELAIN = new Color(250, 246, 234, 245);
+const EXILE_PORCELAIN = new Color(250, 246, 234, 255);
 const EXILE_INK_TEXT = new Color(42, 31, 20, 255);
 const EXILE_PLATE_W = 70;
 const EXILE_PLATE_H = 30;
@@ -111,7 +110,7 @@ export class WorldMapCityLayer {
     private _exiled: ReadonlySet<string> = new Set();
     /** 流亡標記：原城 id → 流亡君主勢力 id（小頭像用）；畫在原城上 */
     private _exileHeads = new Map<string, string>();
-    private _exileNodes: { node: Node; plate: RoundedRectBackground; face: Sprite; label: Label; cityId: string }[] = [];
+    private _exileNodes: { node: Node; face: Sprite; label: Label; cityId: string }[] = [];
     /** 本次畫出的流亡標記方框（點擊判定用） */
     private _exileRects: ExileSpot[] = [];
     private _events: ReadonlySet<string> = new Set();
@@ -685,11 +684,6 @@ export class WorldMapCityLayer {
                 const node = new Node(`world_exile_head_${i}`);
                 node.layer = this._host.layer;
                 node.addComponent(UITransform).setContentSize(EXILE_PLATE_W, EXILE_PLATE_H);
-                const plate = node.addComponent(RoundedRectBackground);
-                plate.fillColor = EXILE_PORCELAIN;
-                plate.borderColor = INK;
-                plate.borderWidth = 1.5;
-                plate.cornerRadius = 8;
                 const faceNode = new Node('face');
                 faceNode.layer = this._host.layer;
                 faceNode.addComponent(UITransform).setContentSize(FACE_SIZE, FACE_SIZE);
@@ -704,10 +698,13 @@ export class WorldMapCityLayer {
                 label.fontSize = EXILE_FONT;
                 label.lineHeight = EXILE_FONT + 2;
                 label.color = EXILE_INK_TEXT;
+                const outline = textNode.addComponent(LabelOutline);
+                outline.color = EXILE_PORCELAIN;
+                outline.width = 2;
                 textNode.setPosition(EXILE_PLATE_W / 2 - 18, 0, 0);
                 node.addChild(textNode);
                 this._host.addChild(node);
-                slot = { node, plate, face, label, cityId: '' };
+                slot = { node, face, label, cityId: '' };
                 this._exileNodes.push(slot);
             }
             slot.cityId = p.city.id;
