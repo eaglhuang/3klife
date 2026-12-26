@@ -12,6 +12,7 @@ function rig(opts: { growth?: Promise<boolean>; report?: boolean; runThrows?: bo
     Object.defineProperty(scene, 'isValid', { value: true });
     Object.defineProperty(scene, 'node', { value: { isValid: true, scene: { getComponentInChildren: () => ({ node: { getChildByName: () => reportNode } }) } } });
     Object.assign(scene, {
+        _windows: { isWaiting: () => false, blocked: () => false, hold: () => false, flush: () => {} },
         _seasonFlowPending: false, _autoPopups: null, _ceremonyHost: null, _pendingCeremonyYear: 1,
         _pendingYearReport: opts.report ? {} : null,
         _yearReport: { open: () => { reportNode.active = true; log.push('report'); } },
