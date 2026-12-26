@@ -2143,6 +2143,7 @@ export class LobbyScene extends Component {
                 return result;
             },
             dismissComingOfAge: () => services().session.dismissComingOfAge(),
+            translate: (key, zhTW) => services().i18n.tr(key, zhTW),
             // 「送入學府」要開學府（含年齡守門），不是血脈命鏡培育；預選該子嗣日後再加
             openAcademy: () => { this._openAcademyFlow(); },
             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
@@ -2907,8 +2908,8 @@ export class LobbyScene extends Component {
     private _enqueueAcademyEmptyGuide(guard: AcademyEmptyGuardViewState): void {
         const i18n = services().i18n;
         const params = guard.messageParams ?? {};
-        const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_seasons_desc'
-            ? i18n.t(guard.messageKey, String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+        const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_home_desc'
+            ? i18n.tr(guard.messageKey, '少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
             : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
         const route = guard.actionRedirectRoute;
         this._guideQueue.enqueue({
@@ -2916,14 +2917,15 @@ export class LobbyScene extends Component {
             priority: 'academy-empty',
             markStyle: PROMOTION_MARK_STYLE,
             guideSpeech: speech,
-            acceptLabel: guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
+            acceptLabel: guard.actionButtonTextKey === 'ui.academy.empty_guard.btn_go_family' ? i18n.tr(guard.actionButtonTextKey, '回府陪孩子')
+                : guard.actionButtonTextKey ? i18n.t(guard.actionButtonTextKey) : '知道了',
             declineLabel: '稍後再議',
             actionId: 'academy-empty-guide',
             onAccept: () => {
                 this._guideQueue.dequeue('academy-empty-guide');
                 this._lobbyHall?.refreshStage(Date.now() / 1000);
-                if (route === 'nurture') {
-                    this._openNurtureFlow();
+                if (route === 'shrine') {
+                    this._openClanShrine();
                 } else if (route === 'matchmaker') {
                     const offer = services().session.matchmakerOffer();
                     if (offer.open) {
@@ -3411,7 +3413,7 @@ export class LobbyScene extends Component {
                 const unveiled = payload as UnveilingEvent | undefined;
                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
                 const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
-                services().event.emit('SHOW_TOAST', { message: `${name} 滿 5 歲開獎！請到「開獎・培育」選擇宿命`, duration: 3, level: 'important' });
+                services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important' });
                 this._refreshNurtureFlow();
             }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
@@ -4362,7 +4364,7 @@ export class LobbyScene extends Component {
                     openingLetter: services().session.openingLetter,
                 }),
                 notifyBeauty: name => services().event.emit('SHOW_TOAST', { message: `紅顏 ${name} 前來相會，已加入名冊，可到「武將 → 結緣」配對`, duration: 4, level: 'important' }),
-                notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.opening.starter_child_hint', name), duration: 6 }),
+                notifyStarterYouth: name => services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.opening.starter_academy_hint', '少年名將「{0}」前來投靠！現在就能入學府，結業後才能出戰。', name), duration: 6 }),
                 pickStarterYouth: options => this._pickStarterYouth(options),
                 advanceOpening: event => { this._advanceOpening(event); },
                 rollDestinyRound: () => this._rollDestinyRound(),

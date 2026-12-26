@@ -287,6 +287,12 @@ export class NurtureFlowController {
 
     constructor(private readonly _deps: NurtureFlowDeps) {}
 
+    /** 新 key 併入主表前顯示 zhTW 原文 */
+    private _tr(key: string, zhTW: string): string {
+        const text = this._t(key);
+        return text === key ? zhTW : text;
+    }
+
     private _t(key: string, ...args: string[]): string {
         return (this._deps.text ?? fallbackBreedText)(key, ...args);
     }
@@ -677,7 +683,7 @@ export class NurtureFlowController {
             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
             flowNotice: this._notice,
-            flowEmptyHint: '目前沒有需要處理的子嗣。子嗣滿 5 歲會自動開獎，請回大廳推進季度。',
+            flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
         };
         const actives: Record<string, boolean> = {
             fatePanel: false,

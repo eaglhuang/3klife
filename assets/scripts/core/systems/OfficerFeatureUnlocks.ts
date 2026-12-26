@@ -261,6 +261,13 @@ export function buildPromotionHallGuide(
     };
 }
 
+/** 教官提醒文字；新 key 併入主表前顯示 zhTW 原文 */
+function mentorHintText(lookup?: (key: string) => string): string {
+    const key = 'ui.officer.promotion.mentor_hint';
+    const text = lookup?.(key);
+    return text && text !== key ? text : MENTOR_UNLOCK_PROMPT_TEXT;
+}
+
 /** 晉升彈窗內容；key 等於 rank-unlock-popup-main.json 的節點 id。沒有新解鎖功能回 null（不彈窗） */
 export function buildRankUnlockPopupView(
     prevRank: number,
@@ -290,7 +297,7 @@ export function buildRankUnlockPopupView(
         rankUnlockNext: nextRankPreviewLine(nextRank),
         rankUnlockOkLabel: '知道了',
         // 培育解鎖提示（PROG-2-9167）：只在晉升縣府佐官的那一次顯示，帶一顆去教官池的按鈕
-        rankUnlockMentorHint: mentorPrompt ? MENTOR_UNLOCK_PROMPT_TEXT : '',
+        rankUnlockMentorHint: mentorPrompt ? mentorHintText(lookup) : '',
         rankUnlockMentorLabel: MENTOR_UNLOCK_PROMPT_BUTTON_LABEL,
     };
     const actives: Record<string, boolean> = { rankUnlockMentorHint: mentorPrompt, btnRankUnlockMentor: mentorPrompt };
