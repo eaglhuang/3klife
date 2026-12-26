@@ -1,28 +1,41 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 65e18197a..a1475224f 100644
+index 65e18197a..b6da42dd3 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -557,2 +557,5 @@ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBon
+@@ -39,2 +39,3 @@ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
++import { formatNationFallen } from '../systems/RivalRulerLines';
+ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
+@@ -557,2 +558,5 @@ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBon
  import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 +import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
 +import { runWorldLordSeason } from '../world/WorldLordSeason';
 +import { normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
  import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
-@@ -5138,2 +5141,4 @@ export class GameSession implements AcademyRecordPort {
+@@ -5138,2 +5142,4 @@ export class GameSession implements AcademyRecordPort {
          this._unknownSaveFields = {};
 +        this._worldSave = {};
 +        setSavedWorldCities(null);
          this._clock = new GameClock();
-@@ -6097,2 +6102,3 @@ export class GameSession implements AcademyRecordPort {
+@@ -6097,2 +6103,3 @@ export class GameSession implements AcademyRecordPort {
          this._pushWorldEvents(worldInputs);
 +        if (worldTableOn()) world = this._tickWorldLords(world);
          if (tick.events.length > 0) {
-@@ -6105,2 +6111,3 @@ export class GameSession implements AcademyRecordPort {
+@@ -6105,2 +6112,3 @@ export class GameSession implements AcademyRecordPort {
          this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
 +        if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
          const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
-@@ -6116,2 +6123,17 @@ export class GameSession implements AcademyRecordPort {
+@@ -6116,2 +6124,27 @@ export class GameSession implements AcademyRecordPort {
  
++    /** 諸侯之間打滅的勢力：沿用既有的滅國通知與天下消息 */
++    private _announceLordFalls(before: RivalWorld, after: RivalWorld): void {
++        const season = this._clock.state.totalSeasonsElapsed;
++        const gone = after.nations.filter((n) => n.fallen && !before.nations.find((b) => b.id === n.id)?.fallen);
++        const messages = gone.map((n) => ({ nationId: n.id, message: formatNationFallen(n.id, nationDef(n.id)?.name ?? n.id) }));
++        this._rivalNotices.push(...messages.map((m) => m.message));
++        this._pushWorldEvents(messages.map((m): WorldEventInput => ({ season, kind: 'occupy', source: 'ai', ...m })));
++    }
++
 +    /** 清掉天下六欄（學府剩餘季數不屬於天下，保留） */
 +    private _resetWorldTruth(): void {
 +        const years = this._worldSave.pendingAcademyYearSeasons;
@@ -35,21 +48,22 @@ index 65e18197a..a1475224f 100644
 +        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed);
 +        this._worldSave = out.saved;
 +        setSavedWorldCities(out.saved.worldCities ?? null);
++        this._announceLordFalls(world, out.world);
 +        return out.world;
 +    }
 +
      private _offlineBattleSnapshots: OfflineBattleSnapshot[] = [];
-@@ -11519,2 +11541,5 @@ export class GameSession implements AcademyRecordPort {
+@@ -11519,2 +11552,5 @@ export class GameSession implements AcademyRecordPort {
  
 +    /** 天下唯一資料（選填存檔欄）：開關關著時只保留、不更新 */
 +    private _worldSave: WorldSaveFields = {};
 +
      /** 讀進來但本版不認得的頂層區塊，存檔時原樣帶回 */
-@@ -11532,2 +11557,3 @@ export class GameSession implements AcademyRecordPort {
+@@ -11532,2 +11568,3 @@ export class GameSession implements AcademyRecordPort {
              ...this._createBaseSnapshot(now),
 +            ...this._worldSave,
              ...(this._legendaryMentoringUsedIds.length > 0 ? { legendaryMentoringUsedIds: [...this._legendaryMentoringUsedIds] } : {}),
-@@ -12085,2 +12111,4 @@ export class GameSession implements AcademyRecordPort {
+@@ -12085,2 +12122,4 @@ export class GameSession implements AcademyRecordPort {
          this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
 +        this._worldSave = normalizeWorldSaveFields(snapshot);
 +        setSavedWorldCities(this._worldSave.worldCities ?? null);
@@ -518,10 +532,10 @@ index e80ad542b..5a2ad0449 100644
      worldStage: 'object',
 diff --git a/tests/WorldWiring.test.ts b/tests/WorldWiring.test.ts
 new file mode 100644
-index 000000000..c6286454a
+index 000000000..b45681127
 --- /dev/null
 +++ b/tests/WorldWiring.test.ts
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,159 @@
 +/**
 + * WorldWiring.test.ts — 天下資料接上存檔與換季：整理壞資料、舊檔補法、開關關著不產生欄位、分片與白名單一致
 + */
@@ -646,6 +660,18 @@ index 000000000..c6286454a
 +        for (const key of WORLD_SAVE_KEYS) assert.isTrue(NEW_SAVE_ROOTS.includes(key), key);
 +        const held = expandDeferredRoots(['worldWars']);
 +        assert.isTrue(WORLD_SAVE_KEYS.every((k) => k === 'pendingAcademyYearSeasons' || held.includes(k)), held.join(','));
++    });
++
++    suite.test('諸侯打滅的勢力有滅國通知與天下消息', async () => {
++        const s = session();
++        const before = createRivalWorld();
++        const after = { nations: before.nations.map((n) => (n.id === 'wu' ? { ...n, fallen: true, territories: 0 } : n)) };
++        const inner = s as unknown as { _announceLordFalls(a: typeof before, b: typeof before): void; _rivalNotices: string[] };
++        inner._announceLordFalls(before, after);
++        assert.equals(1, inner._rivalNotices.length);
++        assert.equals('wu', s.peekWorldEvents().filter((e) => e.kind === 'occupy')[0].nationId);
++        inner._announceLordFalls(after, after);
++        assert.equals(1, inner._rivalNotices.length, '已滅的不重報');
 +    });
 +
 +    suite.test('換季：開關關著不產生欄位；開著會寫、讀回相同；再關掉原樣保留', async () => {
