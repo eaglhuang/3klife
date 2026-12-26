@@ -4,7 +4,7 @@
  *
  * 疊在既有五角剋制倍率（Constants.TROOP_COUNTER_MAP）之上，不改它：
  * - 拒馬槍陣：騎兵正面衝鋒槍兵 → 傷害 0、反傷 120%、騎兵停滯 1 回合。
- * - 攔截：騎兵走進敵方槍兵 2 格內就得停下，每回合再挨一次普通攻擊（使用者 12/26 裁決，雙方相同）。
+ * - 攔截：騎兵走進敵方槍兵 2 格內就得停下，每回合再挨一次普通攻擊。使用者 12/26 改裁：拿掉，現以距離 0 關閉。
  * - 縱深突襲：騎兵打弓兵 → 傷害 +35%、必暴、弓兵下回合不能射擊。
  * - 高地射程：弓兵在山地 → 射程 +1；打無盾步兵 +25%。
  * - 林地疾襲：南蠻豹騎在林地 → 移動 +2、無視減速、攻擊必暴 ×1.5。
@@ -23,8 +23,8 @@ export type CounterMechanicId = 'JUMA_PIKE_WALL' | 'DEEP_RAID' | 'HIGH_GROUND_VO
 export const TROOP_COUNTER_TUNING = {
     pikeReflectPct: 120,
     pikeStallTurns: 1,
-    /** 攔截距離：左右幾路＋前後幾格相加 */
-    pikeInterceptRange: 2,
+    /** 攔截距離：左右幾路＋前後幾格相加；0＝關閉攔截（原本是 2） */
+    pikeInterceptRange: 0,
     deepRaidDamagePct: 135,
     deepRaidNoShootTurns: 1,
     highGroundRangeBonus: 1,
