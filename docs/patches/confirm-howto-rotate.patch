@@ -1,46 +1,57 @@
-From 97ef82574396a1720f84f9614c1fa29996cb5015 Mon Sep 17 00:00:00 2001
+From dc789d9c105b81daf4c409b95dfbcef60df3227a Mon Sep 17 00:00:00 2001
 From: x <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 02:47:37 +0000
 Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E7=A2=BA=E8=AA=8D=E7=AA=97=E8=88=87?=
  =?UTF-8?q?=E8=AA=AA=E6=98=8E=E5=8D=A1=E8=BD=89=E5=90=91=E6=99=82=E5=90=88?=
  =?UTF-8?q?=E4=BD=B5=E5=88=B0=E4=B8=8B=E4=B8=80=E5=B9=80=E5=8F=AA=E9=87=8D?=
- =?UTF-8?q?=E5=BB=BA=E4=B8=80=E6=AC=A1?=
+ =?UTF-8?q?=E5=BB=BA=E4=B8=80=E6=AC=A1=EF=BC=9B=E6=8C=89=E9=81=8E=E7=9A=84?=
+ =?UTF-8?q?=E7=A2=BA=E8=AA=8D=E7=AA=97=E4=B8=8D=E5=86=8D=E9=87=8D=E9=96=8B?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
 Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
 ---
- assets/scripts/ui/components/ConfirmModal.ts  |  8 ++-
- assets/scripts/ui/core/NextFrameOnce.ts       | 27 +++++++++
- assets/scripts/ui/core/NextFrameOnce.ts.meta  |  9 +++
- assets/scripts/ui/life/cocos/LifeHowToCard.ts |  8 ++-
- tests/RebuildNextFrame.test.ts                | 56 +++++++++++++++++++
- 5 files changed, 102 insertions(+), 6 deletions(-)
+ assets/scripts/ui/components/ConfirmModal.ts  |  22 ++--
+ assets/scripts/ui/core/NextFrameOnce.ts       |  27 +++++
+ assets/scripts/ui/core/NextFrameOnce.ts.meta  |   9 ++
+ assets/scripts/ui/life/cocos/LifeHowToCard.ts |   8 +-
+ tests/ConfirmModalRotate.test.ts              | 114 ++++++++++++++++++
+ tests/RebuildNextFrame.test.ts                |  56 +++++++++
+ 6 files changed, 226 insertions(+), 10 deletions(-)
  create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts
  create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts.meta
+ create mode 100644 tests/ConfirmModalRotate.test.ts
  create mode 100644 tests/RebuildNextFrame.test.ts
 
 diff --git a/assets/scripts/ui/components/ConfirmModal.ts b/assets/scripts/ui/components/ConfirmModal.ts
-index d2aa8c213..4b6430fb1 100644
+index d2aa8c213..e17f7aff6 100644
 --- a/assets/scripts/ui/components/ConfirmModal.ts
 +++ b/assets/scripts/ui/components/ConfirmModal.ts
-@@ -10,6 +10,7 @@
+@@ -8,8 +8,9 @@
+  *
+  * 純邏輯（寬度、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
   */
- import { BlockInputEvents, Button, Color, Label, Node, UITransform, view } from 'cc';
+-import { BlockInputEvents, Button, Color, Label, Node, UITransform, view } from 'cc';
++import { BlockInputEvents, Button, Color, Label, Node, UITransform, view, isValid } from 'cc';
  import { SolidBackground } from './SolidBackground';
 +import { nextFrameOnce } from '../core/NextFrameOnce';
  import {
      ConfirmOnce,
      confirmButtonLayout,
-@@ -74,15 +75,16 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
+@@ -72,17 +73,21 @@ function label(parent: Node, w: number, h: number, value: string, size: number):
+ }
+ 
  /** 轉向或視窗尺寸改變後，換算倍率跟著變：拆掉重建 */
- function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): void {
+-function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): void {
++function rebuildOnResize(parent: Node, root: Node, options: ConfirmModalOptions): () => void {
      const screen = view as unknown as { on?: (type: string, fn: () => void) => void; off?: (type: string, fn: () => void) => void };
 -    const rebuild = (): void => {
 +    const later = nextFrameOnce(() => {
          screen.off?.('canvas-resize', rebuild);
-         if (!root.isValid || !parent.isValid) return;
+-        if (!root.isValid || !parent.isValid) return;
++        // destroy() 到幀末才生效：這裡要連「已排定銷毀」一起擋，否則剛按過的窗會再開一次
++        if (!isValid(root, true) || !parent.isValid) return;
          root.removeFromParent();
          root.destroy();
          showConfirmModal(parent, options);
@@ -49,10 +60,37 @@ index d2aa8c213..4b6430fb1 100644
 +    const rebuild = (): void => later.request();
      screen.on?.('canvas-resize', rebuild);
 -    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => screen.off?.('canvas-resize', rebuild));
-+    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => { later.cancel(); screen.off?.('canvas-resize', rebuild); });
++    const cancel = (): void => { later.cancel(); screen.off?.('canvas-resize', rebuild); };
++    root.on(Node.EventType?.NODE_DESTROYED ?? 'node-destroyed', cancel);
++    return cancel;
  }
  
  /** 在 parent 上開確認視窗；同 key 已存在時回傳既有節點 */
+@@ -114,6 +119,8 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
+ 
+     // 連點保護：整個視窗的鈕共用一個 ConfirmOnce，第一下生效後其餘點擊全部忽略
+     const once = new ConfirmOnce();
++    // 按下任何一顆鈕就取消轉向排定的重建
++    let cancelRebuild: () => void = () => undefined;
+     const rowY = -panelH / 2 + 50;
+     options.buttons.forEach((spec, i) => {
+         const rect = touch?.buttons[i];
+@@ -127,6 +134,7 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
+         btn.addComponent(Button).transition = Button.Transition.NONE;
+         btn.on(Button.EventType.CLICK, () => {
+             once.run(() => {
++                cancelRebuild();
+                 if (root.isValid) root.destroy();
+                 spec.onClick?.();
+             });
+@@ -134,6 +142,6 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
+     });
+ 
+     root.setSiblingIndex(parent.children.length - 1);
+-    if (options.touch) rebuildOnResize(parent, root, options);
++    if (options.touch) cancelRebuild = rebuildOnResize(parent, root, options);
+     return root;
+ }
 diff --git a/assets/scripts/ui/core/NextFrameOnce.ts b/assets/scripts/ui/core/NextFrameOnce.ts
 new file mode 100644
 index 000000000..8540fe207
@@ -140,6 +178,126 @@ index be2775661..1a66177c2 100644
      parent.on(Node.EventType.SIZE_CHANGED, onResize);
      resizeDetachers.set(parent, detach);
      return cur;
+diff --git a/tests/ConfirmModalRotate.test.ts b/tests/ConfirmModalRotate.test.ts
+new file mode 100644
+index 000000000..0046c79a8
+--- /dev/null
++++ b/tests/ConfirmModalRotate.test.ts
+@@ -0,0 +1,114 @@
++/**
++ * ConfirmModalRotate.test.ts — 轉向後、重建前按了確認：回呼只算一次、窗不再冒出來（假節點，不等於真 Cocos）。
++ * 假引擎照真引擎：destroy() 只排定銷毀，幀末才生效；isValid(x, true) 會把排定銷毀的也算無效。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++const cc = require('cc');
++
++function withFakeEngine(body: (api: { parent: any; resize: () => void; frame: () => void; modal: () => any; click: () => void; endFrame: () => void }) => void): void {
++    const proto = cc.Node.prototype;
++    const resizers: Array<() => void> = [];
++    const queue: Array<() => void> = [];
++    const pending: any[] = [];
++    const saved = {
++        parent: Object.getOwnPropertyDescriptor(proto, 'parent'), setPosition: proto.setPosition, setSiblingIndex: proto.setSiblingIndex,
++        setScale: proto.setScale, destroy: proto.destroy, removeFromParent: proto.removeFromParent,
++        isValid: cc.isValid, director: cc.director, Director: cc.Director, view: cc.view, transition: cc.Button.Transition, eventType: cc.Button.EventType,
++    };
++    const detach = (node: any): void => { const p = node._p; if (p) p.children = p.children.filter((c: any) => c !== node); node._p = null; };
++    Object.defineProperty(proto, 'parent', {
++        configurable: true,
++        get(this: any) { return this._p ?? null; },
++        set(this: any, v: any) { detach(this); this._p = v; if (v) v.children.push(this); },
++    });
++    const savedValid = Object.getOwnPropertyDescriptor(proto, 'isValid');
++    Object.defineProperty(proto, 'isValid', { configurable: true, get(this: any) { return !this._destroyed; }, set() { /* 由 _destroyed 決定 */ } });
++    proto.setPosition = () => undefined;
++    proto.setSiblingIndex = () => undefined;
++    proto.setScale = () => undefined;
++    proto.removeFromParent = function (this: any) { detach(this); };
++    proto.destroy = function (this: any) { this._toDestroy = true; pending.push(this); };
++    cc.isValid = (o: any, strict?: boolean) => !!o && !o._destroyed && !(strict && o._toDestroy);
++    cc.Director = { EVENT_BEFORE_UPDATE: 'director_before_update' };
++    cc.director = {
++        once: (_e: string, fn: () => void) => { queue.push(fn); },
++        off: (_e: string, fn: () => void) => { const i = queue.indexOf(fn); if (i >= 0) queue.splice(i, 1); },
++    };
++    cc.view = {
++        on: (_e: string, fn: () => void) => { resizers.push(fn); },
++        off: (_e: string, fn: () => void) => { const i = resizers.indexOf(fn); if (i >= 0) resizers.splice(i, 1); },
++        getVisibleSize: () => ({ width: 1920, height: 1080 }), getScaleX: () => 1,
++    };
++    cc.Button.Transition = { NONE: 0 };
++    cc.Button.EventType = { CLICK: 'click' };
++    try {
++        const parent = new cc.Node('canvas');
++        const modal = (): any => parent.children.find((c: any) => !c._toDestroy) ?? null;
++        body({
++            parent,
++            modal,
++            resize: () => { resizers.slice().forEach((fn) => fn()); },
++            frame: () => { queue.splice(0).forEach((fn) => fn()); },
++            click: () => { modal().children.find((c: any) => c.name === 'Panel').getChildByName('Button0').emit('click'); },
++            endFrame: () => {
++                pending.splice(0).forEach((node) => { node._destroyed = true; node.emit('node-destroyed'); detach(node); });
++            },
++        });
++    } finally {
++        if (savedValid) Object.defineProperty(proto, 'isValid', savedValid); else delete proto.isValid;
++        if (saved.parent) Object.defineProperty(proto, 'parent', saved.parent); else delete proto.parent;
++        Object.assign(proto, { setPosition: saved.setPosition, setSiblingIndex: saved.setSiblingIndex, setScale: saved.setScale, destroy: saved.destroy, removeFromParent: saved.removeFromParent });
++        Object.assign(cc, { isValid: saved.isValid, director: saved.director, Director: saved.Director, view: saved.view });
++        cc.Button.Transition = saved.transition;
++        cc.Button.EventType = saved.eventType;
++    }
++}
++
++export function createConfirmModalRotateSuite(): TestSuite {
++    const suite = new TestSuite('ConfirmModalRotate');
++    const open = (parent: any, clicked: () => void): void => {
++        const { showConfirmModal } = require('../assets/scripts/ui/components/ConfirmModal');
++        showConfirmModal(parent, { key: 'rotate', touch: true, title: '確認', body: '花費 100', buttons: [{ label: '確定', primary: true, onClick: clicked }] });
++    };
++
++    suite.test('轉向後、下一幀重建前按確認：回呼一次，窗不再出現', () => withFakeEngine((api) => {
++        let calls = 0;
++        open(api.parent, () => { calls += 1; });
++        api.resize();
++        api.click();
++        api.frame();
++        assert.equals(1, calls);
++        assert.isTrue(api.modal() === null, '確認過的窗不可再冒出來');
++        api.endFrame();
++        api.resize();
++        api.frame();
++        assert.isTrue(api.modal() === null);
++    }));
++
++    suite.test('別處銷毀了窗（還沒到幀末）：排定的重建不再開', () => withFakeEngine((api) => {
++        open(api.parent, () => undefined);
++        api.resize();
++        api.modal().destroy();
++        api.frame();
++        assert.isTrue(api.modal() === null);
++    }));
++
++    suite.test('沒按就轉向：下一幀只重建一次，按鈕照常只回呼一次', () => withFakeEngine((api) => {
++        let calls = 0;
++        open(api.parent, () => { calls += 1; });
++        const first = api.modal();
++        api.resize();
++        api.resize();
++        assert.isTrue(api.modal() === first);
++        api.frame();
++        api.endFrame();
++        assert.isTrue(api.modal() !== null && api.modal() !== first);
++        assert.equals(1, api.parent.children.length);
++        api.click();
++        assert.equals(1, calls);
++    }));
++
++    return suite;
++}
 diff --git a/tests/RebuildNextFrame.test.ts b/tests/RebuildNextFrame.test.ts
 new file mode 100644
 index 000000000..787bc845c
