@@ -10,11 +10,9 @@ import {
     applyTallyConfiscation,
     applyTallyLoyaltyChange,
     createTallyLoyaltyState,
+    TALLY_LOYALTY_INITIAL,
     type TallyLoyaltyState,
 } from './TigerTallyLoyalty';
-
-/** 與 GameSession 的初始忠誠一致 */
-export const TALLY_SLOT_INITIAL_LOYALTY = 50;
 
 export interface TallySlotRosterEntry { readonly id: string; readonly templateId?: string; readonly name?: string }
 
@@ -78,7 +76,7 @@ export function buildTallySlotState(session: TallySlotSession, detailId: string)
 }
 
 function loyaltyOf(session: TallySlotSession, generalId: string): TallyLoyaltyState {
-    return session.tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_SLOT_INITIAL_LOYALTY);
+    return session.tallyLoyalty[generalId] ?? createTallyLoyaltyState(TALLY_LOYALTY_INITIAL);
 }
 
 function preview(session: TallySlotSession, generalId: string, action: 'equip' | 'unequip', quality: TigerTallyQuality): TallyPreview {

@@ -39,7 +39,7 @@ export const SKIN = {
     luck: { icon: 'ui/stat-icons/stat_luk/texture', fill: '#e0a526' },
     cardsTint: '#2fd0a8',
     /** 裝備分頁的格子：直拿、橫拿都換成寶藍琉璃底、金框、ic_gear 圖示（12/25 橫拿寶頁也套用） */
-    equipCell: { top: '#2e60b8', bottom: '#17396f', edge: '#efca72', radius: 10, line: 2, icon: `${DIR}ic_gear/texture` },
+    equipCell: { top: '#2a2520', bottom: '#1a1612', edge: '#efca72', radius: 4, line: 2, icon: `${DIR}ic_gear/texture` },
     /** 不拉伸的整張圖（光效、裝飾、小圖示），用名字取 */
         /** 稀有度／評級圓章各用不同材質：UR 珠光、SSR 亮金、SR 銀、其餘銅；戰力評級 S 比照 SSR、A 比照 SR */
     badges: Object.fromEntries(Object.entries({ UR: 'ur', SSR: 'ssr', S: 'ssr', SR: 'sr', A: 'sr', base: 'n' }).map(([rank, tone]) => [rank, `${DIR}badge_${tone}/texture`])) as Record<string, string>,
@@ -52,7 +52,7 @@ export const SKIN = {
     font: { brush: 'DFKai-SB, BiauKai, KaiTi, STKaiti, serif', number: 'Bahnschrift, "Segoe UI", sans-serif' },
 } as const;
 
-/** 裝備格外觀：直拿、橫拿同一套寶藍琉璃格（只換外觀，節點與資料流不動） */
+/** 裝備格外觀：方格金邊。外框值寫在 character-ds3-main.skin.json（測試核對一致），這裡供核對與空格圖示 */
 export function equipCellLookOf(): typeof SKIN.equipCell {
     return SKIN.equipCell;
 }
