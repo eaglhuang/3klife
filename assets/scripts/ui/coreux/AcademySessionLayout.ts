@@ -392,7 +392,7 @@ function courseRegion(f: UxFrame, ex: AcademySessionExtra, r: UxRect, out: UxIte
 }
 
 /** 課程列內容（疊在按鈕上）：圖示、大字數值＋成長、次要資訊一行 */
-function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number, shown: number): void {
+export function courseVisual(f: UxFrame, c: SessionCourseInput, r: UxRect, out: UxItem[], fs: number, shown: number): void {
     const p = f.portrait;
     const iconS = Math.round(r.h - (p ? 10 : 16));
     const ix = r.x + 8;
