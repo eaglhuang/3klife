@@ -1,0 +1,20 @@
+{
+  "schema": "origin-neighbor-memories.v1",
+  "title": "十二種出身的「街坊口中的你」（全城都記得你，只有你失憶）",
+  "count": 12,
+  "rules": "每個出身對應 1 段『多位街坊講起你往事時竟然一字不差』的複讀記憶句（CL-62/CL-63 同源伏筆），表層溫暖合理、後期回頭看才驚覺是史境事先備好的戶籍記憶。",
+  "origins": [
+    { "id": "scholar", "name": "寒門書生", "verbatimMemory": "你以前總在清晨借廊下陽光抄簡，抄累了就揉著眉心說『先去吃半塊焦邊餅』。", "hintProp": "舊竹簡箱與磨短的松煙墨" },
+    { "id": "merchant", "name": "行商子弟", "verbatimMemory": "你打小撥算籌就特別快，收攤前總笑著多留兩把炒豆給街口孩子。", "hintProp": "邊角圓滑的舊布錢囊" },
+    { "id": "farmer", "name": "耕讀農家", "verbatimMemory": "你春耕時挑水從不喊累，收工總愛坐在門檻數天邊有幾朵缺角雲。", "hintProp": "磨亮的舊木水勺" },
+    { "id": "smith", "name": "鐵匠學徒", "verbatimMemory": "你拉風箱節奏穩得很，每回鐵鎚敲累了都要去茶館要碗溫陳皮水。", "hintProp": "沾滿微灰的舊厚麻圍裙" },
+    { "id": "hunter", "name": "山林獵戶", "verbatimMemory": "你進城賣皮貨從不貪心，大黃犬遠遠聽見你的哨音就會自己跑來。", "hintProp": "磨光邊緣的舊木哨" },
+    { "id": "guard", "name": "城防義勇", "verbatimMemory": "你巡完夜城門總先確認每盞風燈還亮著，才肯回去瞇上一會兒。", "hintProp": "缺了一角的舊木巡牌" },
+    { "id": "herbalist", "name": "藥鋪學徒", "verbatimMemory": "你包藥紙折得比師傅還方正，聞到艾草味就會安靜得像換了個人。", "hintProp": "散著淡香的舊布藥包" },
+    { "id": "carpenter", "name": "木匠幫手", "verbatimMemory": "你削出來的木楔總是剛好卡緊，做完活還會順手幫鄰居扶平桌腳。", "hintProp": "一小截備用硬木楔" },
+    { "id": "artisan", "name": "雜貨夥計", "verbatimMemory": "你記得每一戶常買什麼乾菜，從來不催人結帳、總笑著說明天再算。", "hintProp": "記滿小記號的舊木板" },
+    { "id": "courier", "name": "驛道跑腿", "verbatimMemory": "你跑再遠的路也從不弄濕包裹，總在黃昏鐘響前氣喘吁吁趕回街口。", "hintProp": "磨破半邊角的舊草鞋繩" },
+    { "id": "nomad", "name": "邊塞旅人", "verbatimMemory": "你剛搬來時口音特別，卻最喜歡傍晚蹲在餅攤邊聽老伯講城裡故事。", "hintProp": "刻著風紋的舊骨扣" },
+    { "id": "noble_fallen", "name": "沒落世家", "verbatimMemory": "你雖然屋子不大，衣領永遠整整齊齊，遇見長輩都會穩穩拱手行禮。", "hintProp": "褪色但整潔的舊玉佩穗" }
+  ]
+}
