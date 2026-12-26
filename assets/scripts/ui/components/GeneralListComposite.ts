@@ -18,7 +18,7 @@ import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, 
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
-import { computeSafeInsets } from '../core/OrientationRegions';
+import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
 import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
