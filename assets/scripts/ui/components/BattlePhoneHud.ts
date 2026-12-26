@@ -61,6 +61,8 @@ const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tact
 
 const IVORY = new Color(244, 236, 218, 255);
 const GOLD = new Color(244, 206, 96, 255);
+/** 奧義鈕上的主將臉壓暗色（字寫在臉上） */
+const ULT_FACE_TINT = new Color(120, 120, 130, 255);
 const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
@@ -374,13 +376,16 @@ export class BattlePhoneHud extends Component {
         face.setScale(1 / k, 1 / k, 1);
         face.setPosition(0, 0, 0);
         face.setSiblingIndex(ult.children.length - 1);
-        // 換招箭頭與圓點要在頭像上面
-        for (const name of ['UltDots', 'UltPrev', 'UltNext']) ult.getChildByName(name)?.setSiblingIndex(ult.children.length - 1);
+        // 招名、精力、換招箭頭與圓點都要在頭像上面
+        for (const name of ['UltLabel', 'SpPctLabel', 'UltDots', 'UltPrev', 'UltNext']) ult.getChildByName(name)?.setSiblingIndex(ult.children.length - 1);
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
         this._face(face, frame, 80, cmd.generalId, ready, true);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
         op.opacity = ready ? 255 : 110;
+        // 滿了也把臉壓暗一半：招名直接寫在臉上，太亮會看不清；外圈照常發光
+        const pic = findNodeDeep(face, 'Pic')?.getComponent(Sprite);
+        if (pic) pic.color = ULT_FACE_TINT;
     }
 
     /** 橫拿左上只留主將一張頭像（點了開副將面板）；其餘副將收在面板裡 */

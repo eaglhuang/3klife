@@ -2,7 +2,7 @@
  * BattlePhoneLayout.test.ts — 手機戰場版面：六種尺寸不重疊、夠大、不出安全區
  */
 import { assert, TestSuite } from './TestRunner';
-import { battlePhoneLayout, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
+import { battlePhoneLayout, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, phoneUnitInfoRect, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
 
 const NOTCH_H: PhoneInsets = { left: 47, right: 47, top: 0, bottom: 21 };
 const NOTCH_V: PhoneInsets = { left: 0, right: 0, top: 47, bottom: 34 };
@@ -97,6 +97,19 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
             assert.isTrue(inside(plan.next, plan.card) && inside(plan.fold, plan.card) && !near(plan.next, plan.fold, 0));
             for (const id of ['tally0', 'tally1', 'tally2', 'tally3'] as const) {
                 assert.isTrue(!near(layout.toast, layout.buttons[id]!, 0), `${w}x${h} 提示條壓到 ${id}`);
+            }
+        }
+    });
+
+    suite.test('兵種說明卡：不壓兵卡與操作鈕、不出畫面，寬度放得下一行說明', () => {
+        for (const [w, h, inset] of SIZES) {
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const card = phoneUnitInfoRect(layout);
+            assert.isTrue(card.w >= 300 - E, `${w}x${h} 太窄 ${text(card)}`);
+            assert.isTrue(inside(card, { x: 0, y: 0, w, h }), `${w}x${h} 出畫面 ${text(card)}`);
+            for (const id of ['tally0', 'tally1', 'tally2', 'tally3', 'endTurn', 'tactics', 'duel'] as const) {
+                const btn = layout.buttons[id];
+                if (btn) assert.isTrue(!near(card, btn, 0), `${w}x${h} 說明卡壓到 ${id}`);
             }
         }
     });

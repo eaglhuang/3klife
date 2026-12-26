@@ -487,7 +487,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
         // 單擊只選卡不派出：一般部署時再提示一次「按住拖到綠格」（PROG-2-10777）
-        if (!this.deployModeOn) this.showToast(services().i18n.t('battle.deploy.tapHint'), 2.5);
+        // 首戰可以點綠格直接派兵（NewbieTapDeploy），這句會和教學打架，不顯示
+        if (!this.deployModeOn && services().session.firstBattleCleared) this.showToast(services().i18n.t('battle.deploy.tapHint'), 2.5);
       },
     );
 
