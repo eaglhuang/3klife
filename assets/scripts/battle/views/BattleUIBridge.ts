@@ -808,6 +808,7 @@ export class BattleUIBridge {
     this.skillBanner.destroy();
     this.ultLanding.destroy();
     this.hudVeil.show(0);
+    this._deputyCastOpen = false;
     this.onBoardPlacement = null;
     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
     this.dotTickSfxThrottle.reset();
@@ -1035,6 +1036,16 @@ export class BattleUIBridge {
     return view.summaryText;
   }
 
+  /** 載入畫面打開前不放副將開場招：那時還沒訂閱事件、畫面也還蓋著，招式會生效但玩家看不到 */
+  private _deputyCastOpen = false;
+
+  /** 戰場畫面打開後呼叫一次：副將第 1 回合要放的奧義與戰法從這裡開始 */
+  public openDeputyAutoCast(): void {
+    if (this._deputyCastOpen) return;
+    this._deputyCastOpen = true;
+    this.ctx.ctrl?.runDeputyAutoCast();
+  }
+
   /**
    * 底排輔助將領排（規格 §2.6）：軍師槽放我方主將（戰場沒有獨立軍師，與軍師 HUD 一樣以主將代表），職稱標「主將」，
    * 參謀官、後勤官取出征編制（session 已過濾掉不合規者，與加成實際生效的同一份）。
@@ -1064,7 +1075,7 @@ export class BattleUIBridge {
       logistics: support.deputy ? { id: support.deputy.id, name: support.deputy.name } : null,
     });
     c.ctrl?.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
-    c.ctrl?.runDeputyAutoCast();
+    if (this._deputyCastOpen) c.ctrl?.runDeputyAutoCast();
     const activeOf = (role: SupportRole) => {
       const info = c.ctrl?.getSupportActiveInfo(role);
       return info ? { cooldown: info.cooldown, activeSkillName: info.name } : {};
