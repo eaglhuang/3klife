@@ -49,6 +49,14 @@
     "assets/scripts/ui/scenes/LobbyScene.ts": {
       "kind": "ok",
       "reason": "年度總結擋底下點擊的一層；UIUX 12/26 同意"
+    },
+    "assets/scripts/ui/life/cocos/LifeDuo100Player.ts": {
+      "kind": "ok",
+      "reason": "UIUX 2026-12-26 同意：整片略過／閒置計時，非按鈕"
+    },
+    "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
+      "kind": "ok",
+      "reason": "UIUX 2026-12-26 同意：整片略過／閒置計時，非按鈕"
     }
   },
   "perFile": {
@@ -793,7 +801,7 @@
     "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
       "B1": 1,
       "B2": 1,
-      "K2": 12
+      "K2": 13
     },
     "assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts": {
       "K2": 2
@@ -996,6 +1004,9 @@
     },
     "assets/scripts/ui/world/anim/WorldMapAnimPlayback.ts": {
       "B2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeDuo100Player.ts": {
+      "K2": 1
     }
   }
 }
