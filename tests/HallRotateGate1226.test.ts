@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { decideHallRotation, type HallRotationState } from '../assets/scripts/ui/core/ScreenOrientationTier';
+import { decideHallRotation, mayApplyHallOrientation, type HallRotationState } from '../assets/scripts/ui/core/ScreenOrientationTier';
 
 const IDLE: HallRotationState = {
     hallShown: true, openingInProgress: false, flowBusy: false,
@@ -23,6 +23,14 @@ export function createHallRotateGate1226Suite(): TestSuite {
     suite.test('開著其他畫面或開場中：交給原本的規則', () => {
         assert.equals('rules', decideHallRotation({ ...IDLE, activeHostNames: ['LobbyHallHost', 'RewardScreen'], flowBusy: true }));
         assert.equals('rules', decideHallRotation({ ...IDLE, openingInProgress: true }));
+    });
+    suite.test('事件窗開著：版面跟著轉（窗會自己重排，按住舊版面卡片會超出畫面），關窗前不重載', () => {
+        const names = ['LobbyHallHost', 'SeasonEventHost'];
+        const rebuilds = (n: string): boolean => n === 'SeasonEventHost';
+        assert.isTrue(mayApplyHallOrientation(true, names, 'landscape', undefined, rebuilds));
+        assert.equals('rules', decideHallRotation({ ...IDLE, flowBusy: true, activeHostNames: names }));
+        const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        assert.contains(scene, "if (name === 'SeasonEventHost') return true;");
     });
     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
