@@ -107,12 +107,19 @@ export interface BattleSpec {
     /** 我方部隊基礎攻擊加成（收藏庫試算），key＝兵種 */
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
+    /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
+    econ?: boolean; lead?: boolean; rush?: boolean; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
+    comp?: string;
+    /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
+    lock?: number; pen?: boolean;
 }
 
 export interface BattleOutcome {
     result: string; turns: number; cause: string; sortieTurn?: number; dP?: number; dE?: number; dInit?: number;
     playerUltTurn: number; deputyUlts: number;
     playerHp: number; enemyHp: number;
+    ults?: number; alive?: number; blocked?: number; militia?: number;
 }
 
 /** 補上指定奧義的武將設定：只留一格、視為已解鎖 */
@@ -205,9 +212,33 @@ import { computeSortiePoolMax, getFieldDeployTroopCost, scenePresetIdOf, getTact
 
 /** 模擬敵計發作次數（檢查用） */
 export const fireHits = { n: 0 };
+import { applyGeneralSortieBoost, removeGeneralSortieBoost } from '../../assets/scripts/battle/shared/GeneralSortieBoost';
 import { igniteUnit } from '../../assets/scripts/battle/runtime/BurnIgnite';
 
+const Sortie = require('../../assets/scripts/core/systems/SortieDeploy');
+const Morale = require('../../assets/scripts/battle/shared/Morale');
+const ORIG = {
+    troop: { ...Sortie.UNIT_TROOP_COST }, food: { ...Sortie.BASE_DEPLOY_FOOD_COST }, mt: Sortie.MILITIA_TROOP_COST, mf: Sortie.MILITIA_FOOD_COST,
+    per: GAME_CONFIG.MAX_PLAYER_DEPLOY_PER_TURN, init: GAME_CONFIG.INITIAL_FOOD, turn: GAME_CONFIG.FOOD_PER_TURN, max: GAME_CONFIG.MAX_FOOD,
+};
+/** 規格表「改成」欄：[兵, 糧] */
+const NEW_COST: Record<string, [number, number]> = { INFANTRY: [200, 4], ARCHER: [250, 5], PIKE: [250, 5], SHIELD: [300, 6], MEDIC: [200, 5], CAVALRY: [500, 8], NAVY: [500, 9], SIEGE: [700, 14] };
+function applyRules(spec: BattleSpec): void {
+    for (const k of Object.keys(ORIG.troop)) {
+        (Sortie.UNIT_TROOP_COST as any)[k] = spec.econ ? NEW_COST[k][0] : ORIG.troop[k];
+        (Sortie.BASE_DEPLOY_FOOD_COST as any)[k] = spec.econ ? NEW_COST[k][1] : ORIG.food[k];
+    }
+    Sortie.MILITIA_TROOP_COST = spec.econ ? 1 : ORIG.mt; Sortie.MILITIA_FOOD_COST = spec.econ ? 1 : ORIG.mf;
+    const g = GAME_CONFIG as any;
+    g.MAX_PLAYER_DEPLOY_PER_TURN = spec.econ ? 5 : ORIG.per;
+    const k = spec.hard ? 2 : 1; g.INITIAL_FOOD = ORIG.init * k; g.FOOD_PER_TURN = ORIG.turn * k; g.MAX_FOOD = ORIG.max * k;
+    if (spec.comp === 'food15') g.FOOD_PER_TURN = 15 * k;
+    if (spec.comp === 'init45') g.INITIAL_FOOD = 45 * k;
+    if (spec.comp === 'limit4') g.MAX_PLAYER_DEPLOY_PER_TURN = 4;
+}
+
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
+    applyRules(spec);
     const svc = services();
     svc.session.setRandomSource(rng(spec.seed));
     const ctrl = new BattleController();
@@ -254,6 +285,25 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 return decide(...args).filter((d: any) => { const cost = getFieldDeployTroopCost(d.type); if (left < cost || room < 1) return false; left -= cost; room -= 1; return true; });
             };
         }
+        // B：小兵攻防血 × 統率倍率（0.85～1.15），主將武力>87／智力>88 各給士氣下限 +10；雙方都吃
+        if (spec.lead) {
+            const sp = (ctrl as any).unitSpawner; const spawn = sp.spawnUnit.bind(sp);
+            sp.spawnUnit = (...args: any[]): any => {
+                const u = spawn(...args); const g: any = ctrl.state.getGeneral(args[1]);
+                if (g) {
+                    const m = Math.max(0.85, Math.min(1.15, 1 + (g.lea - 70) * 0.005));
+                    // 主將出陣後才派的兵，spawnUnit 裡已用未加成的攻擊算好出陣加倍：先拿掉、乘完倍率再套
+                    const boosted = u.generalSortieAttackBoost > 0; if (boosted) removeGeneralSortieBoost(u);
+                    u.attack = Math.round(u.attack * m); if (boosted) applyGeneralSortieBoost(u); u.defense = Math.round(u.defense * m); u.maxHp = Math.round(u.maxHp * m); u.currentHp = Math.round(u.currentHp * m);
+                    const floor = (g.str > 87 ? 10 : 0) + (g.int > 88 ? 10 : 0);
+                    if (floor) Morale.applyMoraleFloor(u, floor);
+                }
+                return u;
+            };
+        }
+        // rush：主將能出陣就出（不等代打的「折損過半或快輸」）；用來分開看出陣時機的影響
+        if (spec.rush) (ctrl as any).delegateSortieConfig = { ...(ctrl as any).delegateSortieConfig, enabled: false };
+        let militia = 0; let ults = 0; let aliveSum = 0; let aliveN = 0; let blocked = 0;
         const deployed = { p: 0, e: 0, init: 0 };
         { const sp = (ctrl as any).unitSpawner; const spawn = sp.spawnUnit.bind(sp); sp.spawnUnit = (...args: any[]): any => { if (args[1] === Faction.Enemy) deployed.e += 1; else deployed.p += 1; return spawn(...args); }; }
         if (stage) ctrl.configureSiegeDefender(siegeDefenderOf(stage.battleKind));
@@ -266,8 +316,8 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             resolver.resolveCombat = (a: any, d: any, sv: any): void => {
                 if (!lit) {
                     lit = true; fireHits.n += 1; const k = 0.85;
-                    for (const u of Array.from(ctrl.state.units.values() as Iterable<any>)) if (u.faction === Faction.Player && !u.isDead()) igniteUnit(ctrl.state, u);
-                    ctrl.state.setMassDebuff(Faction.Player, { turnsLeft: 3, accuracyPenalty: 0, critPenalty: 0, attackMultiplier: 1, damageTakenMultiplier: Math.min(1.7, 1 + 0.15 * k), dotPct: Math.min(0.15, 0.1 * k) });
+                    for (const u of Array.from(ctrl.state.units.values() as Iterable<any>)) if (u.faction === Faction.Player && !u.isDead() && process.env.FM !== 'debuff') igniteUnit(ctrl.state, u);
+                    if (process.env.FM !== 'burn') ctrl.state.setMassDebuff(Faction.Player, { turnsLeft: 3, accuracyPenalty: 0, critPenalty: 0, attackMultiplier: 1, damageTakenMultiplier: Math.min(1.7, 1 + 0.15 * k), dotPct: Math.min(0.15, 0.1 * k) });
                 }
                 orig(a, d, sv);
             };
@@ -320,7 +370,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 const ult = target ? buildUltimateSkills(pg)[0] : null;
                 if (ult && ctrl.triggerPlayerBattleSkill(ult.skillId, SkillSourceType.Ultimate, {
                     targetMode: resolveBattleSkillTargetMode(ult.skillId, BattleSkillTargetMode.EnemyAll), ultimateId: ult.ultimateId ?? null, targetUnitUid: target,
-                }) && !playerUltTurn) playerUltTurn = turn;
+                })) { ults += 1; if (!playerUltTurn) playerUltTurn = turn; }
             }
             // 主將戰法與副將主動技：借用遊戲的委任代打；奧義已在上面處理，這裡先把精力藏起來避免重放
             ctrl.enableDelegateFromGeneral();
@@ -330,6 +380,34 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 pg.currentSp = Math.max(sp, pg.currentSp);
                 ctrl.runDelegateSupportSkills();
             }
+            const mode = spec.mode;
+            // rush（手動早出陣）：先讓主將出陣再派兵
+            if (spec.rush && turn >= (spec.lock ?? 1) && ctrl.tryDelegateGeneralSortie() && !sortieTurn) { sortieTurn = turn; if (spec.pen && turn <= 3) pg.currentHp = Math.floor(pg.currentHp * 0.7); }
+            if (mode === 'combo') {
+                // 混合洗版：先出 3 支混編，剩下的空出兵口塞鄉勇到上限
+                const lim = (ctrl as any).turnManager.playerDeployLimit; let done = 0;
+                for (const lane of [Math.max(0, ctrl.pickDelegateLane()), 0, 1, 2, 3, 4]) {
+                    if (done >= lim) break;
+                    const mil = done >= 3;
+                    let r = ctrl.tryDeployTroop(mil ? ('infantry' as TroopType) : spec.troops[n % spec.troops.length], lane, undefined, mil ? { militia: true } : {});
+                    if (!mil && r.reasons?.length) { n += 1; r = ctrl.tryDeployTroop('infantry' as TroopType, lane, undefined, { militia: true }); if (r.ok) militia += 1; }
+                    else if (r.ok) { if (mil) militia += 1; else n += 1; }
+                    if (r.ok) { done += 1; boost(r.unit); }
+                }
+            } else             if (mode === 'auto') {
+                const lim = (ctrl as any).turnManager.playerDeployLimit;
+                for (let i = 0; i < lim && (ctrl as any).turnManager.canDeployPlayer(); i += 1) if (!ctrl.tryDelegateDeployAuto()?.ok) break;
+            } else if (mode === 'fill' || mode === 'militia') {
+                const lim = (ctrl as any).turnManager.playerDeployLimit; let done = 0;
+                const first = Math.max(0, ctrl.pickDelegateLane());
+                for (const lane of [first, 0, 1, 2, 3, 4].filter((v, i, a) => a.indexOf(v) === i)) {
+                    if (done >= lim) break;
+                    const mil = mode === 'militia';
+                    const r = ctrl.tryDeployTroop(mil ? ('infantry' as TroopType) : spec.troops[n % spec.troops.length], lane, undefined, mil ? { militia: true } : {});
+                    if (r.ok) { done += 1; boost(r.unit); if (mil) militia += 1; else n += 1; }
+                    else if (!mil && r.reasons?.length) n += 1;
+                }
+            } else {
             for (let i = 0; i < 3; i += 1) {
                 const lane = ctrl.pickDelegateLane();
                 if (lane < 0) break;
@@ -346,8 +424,11 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                     else if (!r.reasons?.length) break;
                 }
             }
-            if (process.env.NOSORTIE !== '1' && ctrl.tryDelegateGeneralSortie() && !sortieTurn) sortieTurn = turn;
+            }
+            if (process.env.NOSORTIE !== '1' && turn >= (spec.lock ?? 1) && ctrl.tryDelegateGeneralSortie() && !sortieTurn) { sortieTurn = turn; if (spec.pen && turn <= 3) pg.currentHp = Math.floor(pg.currentHp * 0.7); }
             ctrl.disableDelegate();
+            { let al = 0; for (const u of ctrl.state.units.values() as any) if (u.faction === Faction.Player && !u.isDead() && !String(u.id).includes('general')) al += 1; aliveSum += al; aliveN += 1;
+              if ([0, 1, 2, 3, 4].every((l) => ctrl.state.getCell(l, 0)?.occupantId)) blocked += 1; }
             if (process.env.TRACE === '1') process.stdout.write(`T${turn} pool${(ctrl as any).sortie?.poolCurrent} ` + [...ctrl.state.units.values()].filter((u: any) => !u.isDead()).map((u: any) => `${u.faction === Faction.Player ? '我' : '敵'}${String(u.id).includes('general') ? '將' : u.type.slice(0, 2)}${u.lane}.${u.depth}`).sort().join(' ') + '\n');
             if (ctrl.resolvePlayerTurn() !== 'ongoing') break;
             duel(ctrl); if (ended) break;
@@ -357,7 +438,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         }
         svc.event.off(EVENT_NAMES.GeneralSkillUsed, onSkill);
         const result = ended || c.flowStateMachine.result || 'ongoing';
-        return { sortieTurn, dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
+        return { ults, militia, alive: aliveN ? aliveSum / aliveN : 0, blocked: aliveN ? blocked / aliveN : 0, sortieTurn, dP: deployed.p, dE: deployed.e, dInit: deployed.init, result, turns: Math.min(turn, 30), cause, playerUltTurn, deputyUlts, playerHp: pg.currentHp / pg.maxHp, enemyHp: eg.currentHp / eg.maxHp };
     } finally {
         svc.event.off(EVENT_NAMES.BattleEnded, onEnd);
         restore?.();

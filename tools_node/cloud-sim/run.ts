@@ -15,7 +15,7 @@ interface Row { i: number; r: BattleOutcome; a?: number[]; d?: number[]; h: numb
 export interface Cell {
     cell: string; n: number; win: number; ci: [number, number]; turns: number; timeUp: number;
     ultRate: number; ultTurn: number; deputy: number; cappedPct: number; bits: string; bitsNow?: string; dP?: number; dE?: number; dInit?: number;
-    atkQ?: number[]; defQ?: number[];
+    atkQ?: number[]; defQ?: number[]; ults?: number; alive?: number; blocked?: number; squads?: number; gdie?: number; ghp?: number; sorted?: number;
 }
 
 const arg = (k: string, d: string): string => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -67,6 +67,11 @@ async function main(): Promise<void> {
             deputy: rs.reduce((s, x) => s + x.r.deputyUlts, 0) / rs.length, cappedPct: hits ? rs.reduce((s, x) => s + x.h, 0) / hits : 0,
             bits: rs.map((x) => (x.r.result === 'player-win' ? '1' : '0')).join(''), bitsNow: rs.map((x) => (x.r.result === 'player-win' && x.r.cause !== 'time-up' ? '1' : '0')).join(''),
             dP: rs.reduce((s, x) => s + (x.r.dP ?? 0), 0) / rs.length, dE: rs.reduce((s, x) => s + (x.r.dE ?? 0), 0) / rs.length, dInit: rs.reduce((s, x) => s + (x.r.dInit ?? 0), 0) / rs.length,
+            // 主將生命歸零＝遊戲裡的「力竭被擒」／單挑落敗被擒
+            gdie: rs.filter((x) => x.r.playerHp <= 0).length / rs.length, ghp: rs.reduce((s, x) => s + Math.max(0, x.r.playerHp), 0) / rs.length,
+            sorted: rs.filter((x) => x.r.sortieTurn).length / rs.length,
+            ults: rs.reduce((s, x) => s + (x.r.ults ?? 0), 0) / rs.length, alive: rs.reduce((s, x) => s + (x.r.alive ?? 0), 0) / rs.length,
+            blocked: rs.reduce((s, x) => s + (x.r.blocked ?? 0), 0) / rs.length, squads: rs.reduce((s, x) => s + (x.r.dP ?? 0), 0) / rs.length,
             atkQ: quant(rs.flatMap((x) => x.a ?? [])), defQ: quant(rs.flatMap((x) => x.d ?? [])),
         });
     }
