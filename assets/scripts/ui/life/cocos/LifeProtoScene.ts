@@ -2585,7 +2585,7 @@ export class LifeProtoScene extends Component {
                 onEnter: (id) => { this.enterScene(id); },
                 money: () => {
                     const session = services().session;
-                    return `${this.t('UI_SHOP_TAB_GOLD')} ${session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+                    return `${this.t('UI_SHOP_TAB_GOLD')} ${this.groceryWalletPort().balance('gold')}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
                 },
             }, () => this.topBar?.setVisible(true));
             this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
@@ -4902,14 +4902,14 @@ export class LifeProtoScene extends Component {
         this.refreshTopBar(sceneId);
     }
 
-    /** 標題列：雜貨鋪花的是錢包，其他地方看府庫 */
+    /** 標題列：黃金一律讀實際被扣的錢包（與大廳頂列同一本） */
     private refreshTopBar(sceneId: string = this.practiceSceneId): void {
         if (!this.topBar) return;
         const street = sceneId === STREET_SCENE_ID;
         const session = services().session;
         const shop = sceneId === GROCERY_SCENE_ID;
         const port = this.groceryWalletPort();
-        const gold = shop ? port.balance('gold') : (session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0);
+        const gold = port.balance('gold');
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.viewQuarter())) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
