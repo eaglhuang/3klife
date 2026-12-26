@@ -13,6 +13,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 import { MaterialPlate } from '../components/MaterialPlate';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
@@ -34,6 +35,8 @@ interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; s
 export class UxPainter {
     public readonly node: Node;
     private readonly _boxes: BoxSlot[] = [];
+    /** 套材質的底框另放一池（理由同 _plates） */
+    private readonly _plateBoxes: BoxSlot[] = [];
     private readonly _dots: BoxSlot[] = [];
     private readonly _shapes: BoxSlot[] = [];
     private readonly _texts: TextSlot[] = [];
@@ -56,11 +59,11 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, dot: 0, icon: 0, shape: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
-                case 'box': slot = this._box(used.box++, item); break;
+                case 'box': slot = item.material ? this._box(used.plateBox++, item, this._plateBoxes) : this._box(used.box++, item, this._boxes); break;
                 case 'dot': slot = this._dot(used.dot++, item); break;
                 case 'shape': slot = this._pathShape(used.shape++, item); break;
                 case 'text': slot = this._text(used.text++, item); break;
@@ -75,6 +78,7 @@ export class UxPainter {
             slot.node.setSiblingIndex(order);
         });
         this._hide(this._boxes, used.box);
+        this._hide(this._plateBoxes, used.plateBox);
         this._hide(this._dots, used.dot);
         this._hide(this._shapes, used.shape);
         this._hide(this._texts, used.text);
@@ -172,8 +176,14 @@ export class UxPainter {
         return slot;
     }
 
-    private _box(i: number, item: UxBox): BoxSlot {
-        const slot = this._boxes[i] ??= this._newGraphics('Box');
+    private _box(i: number, item: UxBox, pool: BoxSlot[]): BoxSlot {
+        const slot = pool[i] ??= this._newGraphics('Box');
+        if (item.material) {
+            this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]);
+            // 畫面單位已經照 frame.scale 放回設計座標，九宮格的角寬要算進這層倍率
+            MaterialPlate.attach(slot.node, { kind: item.material, material: 'porcelain', cssScale: currentScreenCssScale() * this._frame!.scale });
+            return slot;
+        }
         if (item.slant || item.tail) { this._shape(slot.g, item); return slot; }
         if (item.style !== 'header') { this._paint(slot.g, item.w, item.h, item.paint ?? UX_BOX[item.style]); return slot; }
         // 標題列只有下緣一條金線

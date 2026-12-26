@@ -29,6 +29,8 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
+    /** CSS px per node unit, for nine-slice corners; default is the screen's (pass it inside a scaled parent). */
+    cssScale?: number;
     /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
     tint?: { plate: string; ink: string; shadow: string };
 }
@@ -108,7 +110,7 @@ export class MaterialPlate extends Component {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[this._opts.kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
