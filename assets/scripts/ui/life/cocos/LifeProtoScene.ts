@@ -216,6 +216,7 @@ import type { StreetEventOutcome } from '../LifeStreetEventModel';
 import { WalletHud } from './WalletHud';
 import { GroceryShopController } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+import { worldWeatherDay } from '../../../core/systems/WorldWeather';
 import { festivalToday, grocerySeasonOf } from '../../../core/economy/GroceryStock';
 import { GroceryWalletPort, parseGroceryShopConfig, walletLines } from '../../../core/economy/GroceryShopModel';
 import { parseSeasonalPriceConfig } from '../../../core/economy/SeasonalPriceDrift';
@@ -2702,7 +2703,7 @@ export class LifeProtoScene extends Component {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
         if (!show) this.streetWeatherFx = [];
-        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${this.w}|${this.h}` : '';
         const node = this.streetWeather.sync(show, key, () => {
             // 粒子與街上行為用同一份結果
             this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
