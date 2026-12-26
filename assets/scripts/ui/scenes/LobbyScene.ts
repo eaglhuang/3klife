@@ -53,7 +53,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
 import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
 import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
 import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
+import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game, Game } from 'cc';
 import { view as ccView, Vec3 } from 'cc';
 import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
@@ -97,6 +97,7 @@ import type { GameTimeState } from '../../core/systems/GameClock';
 import { services } from '../../core/managers/ServiceLoader';
 import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { watchSkyDay } from '../life/SkyDayWatch';
 import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
 import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
 import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
@@ -1120,6 +1121,7 @@ export class LobbyScene extends Component {
     /** 回大廳不重建：去戰鬥前停放已掛的介面（Issue #2120） */
     private readonly _retention = new LobbyScreenRetention(() => services().i18n.currentLocale);
     private _offBeforeSwitch: (() => void) | null = null;
+    private _offSkyWatch: (() => void) | null = null;
     private _offLobbyBridges: Array<() => void> = [];
 
     /** 等待 LobbyScene 資料初始化完成（供 headless smoke route 使用） */
@@ -1634,6 +1636,8 @@ export class LobbyScene extends Component {
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
         this._lobbyHall = null;
+        this._offSkyWatch?.();
+        this._offSkyWatch = null;
         this._offBeforeSwitch?.();
         this._offBeforeSwitch = null;
         this._funDirectorStop?.();
@@ -6611,6 +6615,17 @@ export class LobbyScene extends Component {
             this._refreshCityHub();
             this._openCategoryShortcut();
         };
+        // 停在大廳跨日、從大街（疊層）或背景回來：天氣對一次，不同才重畫
+        this._offSkyWatch?.();
+        this._offSkyWatch = watchSkyDay(() => this._lobbyHall?.refreshSkyIfChanged(), {
+            returns: [
+                (check) => { game.on(Game.EVENT_SHOW, check); return () => { game.off(Game.EVENT_SHOW, check); }; },
+                (check) => {
+                    this.node.on(Node.EventType.CHILD_REMOVED, check);
+                    return () => { if (this.node?.isValid) this.node.off(Node.EventType.CHILD_REMOVED, check); };
+                },
+            ],
+        });
         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
             themeConfig,
             fxConfig,

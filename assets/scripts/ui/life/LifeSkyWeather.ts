@@ -8,7 +8,7 @@ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/Ambie
 import type { AmbientForced, AmbientKind } from '../../core/systems/AmbientWeatherFx';
 import { hallWeatherDateKey } from '../../core/systems/HallWeather';
 import type { HallWeather } from '../../core/systems/HallWeather';
-import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable } from '../../core/systems/WorldWeather';
+import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable, worldWeatherDay } from '../../core/systems/WorldWeather';
 import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
 import { SLOTS_PER_DAY } from '../../core/life/LifeClock';
 import { pilotStartDayOffset } from '../../core/life/LifeRoutinePilot';
@@ -68,6 +68,11 @@ export function skyWeather(state: MapWeatherState, now: Date, search: string | n
     // 晴、大風、風沙沒有自己的粒子：照季節放花瓣或楓葉
     else effects = resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey }).effects;
     return { weather: shared, sky, effects };
+}
+
+/** 畫面上那份天空的記號：換日（兩種午夜任一）、天氣或粒子不同就不一樣 */
+export function skyShownKey(plan: SkyWeather, now: Date): string {
+    return `${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${plan.sky}|${plan.effects.join('+')}`;
 }
 
 export interface SkySession {

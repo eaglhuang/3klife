@@ -33,7 +33,7 @@ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
 import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
-import { skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
+import { skyShownKey, skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
 import type { MapWeatherState } from '../life/LifeSkyWeather';
 import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
@@ -163,6 +163,7 @@ export class LobbyHallScreenBinder {
     private _crowd: HallStageCrowd | null = null;
     private _sunBeams: HallSunBeamLayer | null = null;
     private _weatherFx: AmbientWeatherLayer | null = null;
+    private _skyShown: { seasonIndex: number; daypart: 'day' | 'night'; key: string } | null = null;
     private _stage: LobbyHallStageController | null = null;
     private _bubbleTimer: ReturnType<typeof setTimeout> | null = null;
     /** 泡泡同一時間只有一個：誰開著、計時代號（連點不疊、舊計時不誤關） */
@@ -601,13 +602,9 @@ export class LobbyHallScreenBinder {
         // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
         const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
         if (designRays) designRays.active = false;
-        let state: MapWeatherState = { seasonIndex, seatId: null };
-        try {
-            state = { ...skyStateOfSession(services().session), seasonIndex };
-        } catch {
-            /* session not ready: default region */
-        }
-        const plan = skyWeather(state, new Date(), typeof location === 'undefined' ? null : location.search);
+        const now = new Date();
+        const plan = this._skyNow(seasonIndex, now);
+        this._skyShown = { seasonIndex, daypart, key: skyShownKey(plan, now) };
         const size = view.getVisibleSize();
         this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
         this._weatherFx.show(plan.effects, size.width, size.height, daypart === 'day');
@@ -615,6 +612,24 @@ export class LobbyHallScreenBinder {
         if (this._fx) this._fx.node.active = plan.effects.length === 0;
         this._sunBeams = this._sunBeams ?? this._createSunBeamLayer();
         this._sunBeams?.show(plan.sky, daypart, size.width, size.height);
+    }
+
+    private _skyNow(seasonIndex: number, now: Date): ReturnType<typeof skyWeather> {
+        let state: MapWeatherState = { seasonIndex, seatId: null };
+        try {
+            state = { ...skyStateOfSession(services().session), seasonIndex };
+        } catch {
+            /* session not ready: default region */
+        }
+        return skyWeather(state, now, typeof location === 'undefined' ? null : location.search);
+    }
+
+    /** 換日或回到大廳時對一次：日期或天氣跟畫面上的不同才重畫（還沒畫過就不動） */
+    refreshSkyIfChanged(): void {
+        const shown = this._skyShown;
+        if (!shown) return;
+        const now = new Date();
+        if (skyShownKey(this._skyNow(shown.seasonIndex, now), now) !== shown.key) this._refreshWeather(shown.seasonIndex, shown.daypart);
     }
 
     /** Above characters, below the top bar and panels. */
