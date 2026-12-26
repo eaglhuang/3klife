@@ -1,0 +1,186 @@
+From 1e20352fd114874159544a469e003d612e407118 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 12:38:08 +0000
+Subject: [PATCH] =?UTF-8?q?perf:=20=E7=B4=85=E9=A1=8F=E5=B1=95=E7=A4=BA?=
+ =?UTF-8?q?=E8=88=87=E9=87=8D=E8=A4=87=E6=8A=BD=E5=8D=A1=E7=AA=97=E6=94=B9?=
+ =?UTF-8?q?=E5=A4=A7=E5=BB=B3=E5=87=BA=E7=8F=BE=E5=BE=8C=E8=83=8C=E6=99=AF?=
+ =?UTF-8?q?=E6=8E=9B=E8=BC=89=EF=BC=881227-b=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/scenes/LobbyScene.ts        | 24 +++++---
+ .../scripts/ui/scenes/lobby/LobbyBagPanels.ts | 15 +++++
+ tests/LobbyLazyPanels1227b.test.ts            | 59 +++++++++++++++++++
+ 3 files changed, 91 insertions(+), 7 deletions(-)
+ create mode 100644 tests/LobbyLazyPanels1227b.test.ts
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index d5c221053..a13a61970 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1166,18 +1166,20 @@ export class LobbyScene extends Component {
+             () => this._mountYear1Goals(),
+             () => this._mountTodayThree(),
+             async () => { await this._mountLobbyMissionDetailDialogPanel(); this._registerOwnedUi(UIID.LobbyMissionDetailDialog, this._createLobbyMissionDetailDialogController()); },
+-            () => this._mountRedFaceShowcase(),
++            // 紅顏展示只有「這次進大廳要自動開」才擋在載入前，其餘排到背景、點到再補建
++            ...(services().session.shouldShowOpeningRedFace ? [() => this._mountRedFaceShowcase()] : []),
+             ...(openingFirst ? [] : [() => this._mountOpeningPanels()]),
+             () => this._mountDaughterRoutePopup(),
+             () => this._mountMarriageProposalPopup(),
+             () => this._mountPrisonerPopup(),
+-            () => this._mountDuplicatePullPopup(),
+         ];
+         // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
+         // 大廳預先掛載數從 10 月的 6 個長到 60 多個，全部擋在載入遮罩前會讓進大廳越來越慢。
+         this._deferredMounts = [
+             // 點開才用的選將／出陣／人物介紹／圖鑑類（PROG-2-9046）：排最前面，大廳出現後最先補齊；
+             // UIManager 控制器掛好才註冊，註冊前被點到時 open 回傳 false，不會當機
++            ...(services().session.shouldShowOpeningRedFace ? [] : [{ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() }]),
++            { id: 'DuplicatePullPopup', run: () => this._bag.ensureDuplicatePullPopup() },
+             { id: 'RankUnlockPopup', run: () => this._mountRankUnlockPopup() },
+             { id: 'DeckSelect', run: () => this._mountDeckSelect() },
+             { id: 'LeadSelect', run: () => this._mountLeadSelect() },
+@@ -3772,7 +3774,7 @@ export class LobbyScene extends Component {
+             { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
+             { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
+             { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
+-            { buttonId: 'btnOpenRedFace', handler: leave(() => this.openRedFaceShowcase()) },
++            { buttonId: 'btnOpenRedFace', handler: leave(() => this._openRedFaceOnDemand()) },
+         ]);
+         const toast = (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
+         const ui = this._domestic = new DomesticScreenBinder(new DomesticMainModel(deps, domestic), {
+@@ -5493,6 +5495,12 @@ export class LobbyScene extends Component {
+         this._openingPanels?.refreshOpeningLetter();
+     }
+ 
++    /** 手動開紅顏展示：背景還沒掛到就先補建 */
++    private _openRedFaceOnDemand(): void {
++        if (this._redFaceHost) this.openRedFaceShowcase();
++        else void this._mountScheduler?.demand('RedFaceShowcase').then(() => { if (this.node?.isValid) this.openRedFaceShowcase(); }).catch(() => undefined);
++    }
++
+     public openRedFaceShowcase(): void {
+         const host = this._redFaceHost;
+         if (!host) {
+@@ -8122,10 +8130,6 @@ export class LobbyScene extends Component {
+     }
+ 
+     /** DUP-01: duplicate pull popup (rebirth / infusion). Choice logic lives in DuplicatePullPopupController. */
+-    private async _mountDuplicatePullPopup(): Promise<void> {
+-        await this._bag.mountDuplicatePullPopup();
+-    }
+-
+     /** DUP-01: ask the player to route each duplicate pull; resolves with one choice per entry. */
+     public askDuplicatePullRoutes(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
+         return this._bag.askDuplicatePullRoutes(entries);
+@@ -10614,6 +10618,12 @@ export class LobbyScene extends Component {
+         bindGachaPoolDetail((name) => host.binder?.getNode(name) ?? null, () => { void this._showGachaPoolDetail(); }, this);
+         this._syncInstructorRateButton(host, pool);
+         void this._applyGachaApiTexts(pool);
++        // 紅顏池的展示列靠紅顏展示那批資料：還沒掛到就先補建，好了再畫一次
++        if (pool.section && !this._gachaRedFace) {
++            void this._mountScheduler?.demand('RedFaceShowcase').then(() => {
++                if (this.node?.isValid && this._gachaRedFace && this._gachaHost === host) this._onGachaPoolShown(host, pool);
++            }).catch(() => undefined);
++        }
+         if (pool.section && this._gachaRedFace && host.binder) {
+             for (let i = 0; i < RED_FACE_SHOW_MAX_ROWS; i++) {
+                 const button = host.binder.getButton(RED_FACE_SECTION_ROW_BUTTON(i));
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
+index a9d420e9d..b301b0d54 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyBagPanels.ts
+@@ -51,6 +51,21 @@ export class LobbyBagPanels {
+ 
+     /** DUP-01: ask the player to route each duplicate pull; resolves with one choice per entry. */
+     askDuplicatePullRoutes(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
++        // 視窗可能還沒掛（大廳出現後才背景掛）：先掛好再問，不能直接取消讓玩家選不到
++        if (!this.duplicatePullHost) return this.ensureDuplicatePullPopup().catch(() => undefined).then(() => this._askDuplicatePull(entries));
++        return this._askDuplicatePull(entries);
++    }
++
++    private _mountingDuplicatePull: Promise<void> | null = null;
++
++    /** 掛一次就好；背景掛載與玩家觸發同時到也只建一個。掛失敗下次再試 */
++    ensureDuplicatePullPopup(): Promise<void> {
++        if (this.duplicatePullHost) return Promise.resolve();
++        this._mountingDuplicatePull ??= this.mountDuplicatePullPopup().finally(() => { this._mountingDuplicatePull = null; });
++        return this._mountingDuplicatePull;
++    }
++
++    private _askDuplicatePull(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
+         const result = this._duplicatePull.ask(entries);
+         const host = this.duplicatePullHost;
+         if (!host) {
+diff --git a/tests/LobbyLazyPanels1227b.test.ts b/tests/LobbyLazyPanels1227b.test.ts
+new file mode 100644
+index 000000000..d8f3cad52
+--- /dev/null
++++ b/tests/LobbyLazyPanels1227b.test.ts
+@@ -0,0 +1,59 @@
++/**
++ * 大廳延後掛載的面板（1227-b）：第一次點開仍正常。
++ */
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++// 用 require：靜態匯入會改變 tsc 檢查順序，讓 UIScreenPreviewHost 冒出無關的型別錯誤
++const { LobbyBagPanels } = require('../assets/scripts/ui/scenes/lobby/LobbyBagPanels');
++
++const flush = () => new Promise((r) => setTimeout(r, 0));
++
++export function createLobbyLazyPanels1227bSuite(): TestSuite {
++    const suite = new TestSuite('LobbyLazyPanels 延後掛載面板第一次點開（1227-b）');
++
++    suite.test('重複抽卡窗還沒掛就被問：掛一次、顯示後回答得到，不會直接取消', async () => {
++        let mounts = 0;
++        let release: () => void = () => undefined;
++        const bag = new LobbyBagPanels({} as never) as any;
++        const host = { node: { active: false }, binder: null };
++        bag.mountDuplicatePullPopup = () => {
++            mounts += 1;
++            return new Promise<void>((r) => { release = () => { bag.duplicatePullHost = host; r(); }; });
++        };
++        const asked: number[] = [];
++        bag._duplicatePull = { ask: () => { asked.push(1); return Promise.resolve(['ok']); }, cancel: () => asked.push(-1), isOpen: () => true };
++        bag.refreshDuplicatePullPopup = () => undefined;
++        bag.ctx = { bringNodeToFront: () => undefined };
++        void bag.ensureDuplicatePullPopup();
++        const answer = bag.askDuplicatePullRoutes([]);
++        await flush();
++        assert.equals(1, mounts);
++        assert.equals(0, asked.length);
++        release();
++        assert.equals('ok', (await answer).join(','));
++        assert.equals('1', asked.join(','));
++        assert.isTrue(host.node.active);
++    });
++
++    suite.test('掛載失敗：照舊取消（不卡住），下次可再掛', async () => {
++        const bag = new LobbyBagPanels({} as never) as any;
++        let mounts = 0; let cancels = 0;
++        bag.mountDuplicatePullPopup = () => { mounts += 1; return Promise.reject(new Error('x')); };
++        bag._duplicatePull = { ask: () => Promise.resolve([]), cancel: () => { cancels += 1; }, isOpen: () => false };
++        await bag.askDuplicatePullRoutes([]);
++        await bag.askDuplicatePullRoutes([]);
++        assert.equals(2, mounts);
++        assert.equals(2, cancels);
++    });
++
++    suite.test('接線：紅顏展示只有要自動開時才擋載入；按鈕與轉蛋紅顏池會補建', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.contains(src, '...(services().session.shouldShowOpeningRedFace ? [() => this._mountRedFaceShowcase()] : []),');
++        assert.contains(src, "...(services().session.shouldShowOpeningRedFace ? [] : [{ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() }]),");
++        assert.contains(src, 'leave(() => this._openRedFaceOnDemand())');
++        assert.equals(3, src.split("demand('RedFaceShowcase')").length);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
