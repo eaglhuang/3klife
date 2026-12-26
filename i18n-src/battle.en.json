@@ -172,5 +172,6 @@
   "battle.intent.compact.blind": "Unclear",
   "battle.intent.compact.none": "No troops?",
   "battle.intent.compact.lanes": "Lane {0}?",
-  "battle.guide.step.deploy_landscape": "1. Drag a troop card from left to lane 3!"
+  "battle.guide.step.deploy_landscape": "1. Drag a troop card from left to lane 3!",
+  "battle.hud.reserve_spent": "No reserve"
 }

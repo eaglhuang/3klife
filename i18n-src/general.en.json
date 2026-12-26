@@ -223,5 +223,6 @@
   "ui.voice.self.female.Wise": "I",
   "ui.voice.self.female.Loyal": "I",
   "ui.voice.self.female.Playful": "I",
-  "ui.rank.level": "Rank {0}: {1}"
+  "ui.rank.level": "Rank {0}: {1}",
+  "ui.general.ux.id_no_office": "No post"
 }

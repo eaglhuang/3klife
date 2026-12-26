@@ -223,5 +223,6 @@
   "ui.voice.self.female.Wise": "妾身",
   "ui.voice.self.female.Loyal": "妾身",
   "ui.voice.self.female.Playful": "人家",
-  "ui.rank.level": "將階 {0}・{1}"
+  "ui.rank.level": "將階 {0}・{1}",
+  "ui.general.ux.id_no_office": "未任官"
 }

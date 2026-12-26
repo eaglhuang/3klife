@@ -172,5 +172,6 @@
   "battle.intent.compact.blind": "読めない",
   "battle.intent.compact.none": "予想:増援なし",
   "battle.intent.compact.lanes": "予想:第{0}路",
-  "battle.guide.step.deploy_landscape": "① 左の兵カードを中央の緑マスへ！"
+  "battle.guide.step.deploy_landscape": "① 左の兵カードを中央の緑マスへ！",
+  "battle.hud.reserve_spent": "援軍切れ"
 }
