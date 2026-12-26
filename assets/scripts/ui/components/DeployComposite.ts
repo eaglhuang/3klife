@@ -69,7 +69,7 @@ const { ccclass } = _decorator;
 /** 本回合部署已達上限（總PM 2026-11-16 裁決：上限 3，由玩家自己按結束回合推進） */
 const DEPLOY_LIMIT_TOAST = '本回合部署已達上限，請按結束回合';
 /** 拖曳殘影額外上移的比例（占殘影高度）：約一格高，避免殘影的兵種名壓到格子上的剋敵小牌 */
-const DEPLOY_GHOST_EXTRA_LIFT_RATIO = 1;
+const DEPLOY_GHOST_EXTRA_LIFT_RATIO = 2;
 
 interface ToastMessageLike {
   node: Node;
