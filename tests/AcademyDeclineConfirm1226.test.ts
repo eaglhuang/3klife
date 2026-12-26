@@ -34,7 +34,7 @@ async function rig() {
     const steps: string[] = [];
     const step = h.rig.api.step.bind(h.rig.api);
     h.rig.api.step = async (args) => { steps.push(`${args.action.actionType}:${args.action.selectedOptionId ?? ''}`); return step(args); };
-    const host = h.ctrl.sessionHost!;
+    const host = h.session;
     const panel = () => academySessionExtraOf({ view: host.last!, stage: null, mode: 'idle' }).panel!;
     const pending = () => yingchuanStateOf(h.port.record!.committed as AcademyStateSnapshot).pendingCard?.id ?? null;
     return { ...h, steps, panel, pending };
@@ -84,7 +84,7 @@ export function createSuite(): TestSuite {
         const h = await rig();
         await h.ctrl.tapDecline();
         assert.equals('', h.steps.join('|'));
-        assert.equals(CONFIRM, h.ctrl.sessionHost!.last!.texts.acDeclineLabel);
+        assert.equals(CONFIRM, h.session.last!.texts.acDeclineLabel);
         await h.ctrl.tapDecline();
         assert.equals('GIMMICK_INTERACT:DECLINE', h.steps.join('|'));
     });

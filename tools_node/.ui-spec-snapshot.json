@@ -7,10 +7,6 @@
     "hash": "602ead064dd3ca39",
     "nodeCount": 1
   },
-  "layouts/academy-session-main.json": {
-    "hash": "1421c40c7f151f13",
-    "nodeCount": 1
-  },
   "layouts/action-command-main.json": {
     "hash": "6dde114db9f9cf4a",
     "nodeCount": 1
@@ -996,10 +992,6 @@
     "nodeCount": 1
   },
   "screens/academy-graduation-result-screen.json": {
-    "hash": "5c47879b91f26d8e",
-    "nodeCount": 1
-  },
-  "screens/academy-session-screen.json": {
     "hash": "5c47879b91f26d8e",
     "nodeCount": 1
   },

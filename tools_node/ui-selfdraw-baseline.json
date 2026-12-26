@@ -531,11 +531,6 @@
     "assets/scripts/ui/core/AcademyRadarDraw.ts": {
       "B2": 2
     },
-    "assets/scripts/ui/core/AcademyStagePanel.ts": {
-      "B1": 9,
-      "B2": 2,
-      "K2": 3
-    },
     "assets/scripts/ui/core/AcademyTrainFxLayer.ts": {
       "B2": 1,
       "K2": 1,

@@ -7,6 +7,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { sessionClickers } from './AcademySessionClickers';
 import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
 import { ACADEMY_FLOW_FALLBACK_ZH_TW, sessionView, type AcademyFlowViewState } from '../assets/scripts/ui/core/AcademyFlowView';
 import type { PrayerFxPlan } from '../assets/scripts/ui/core/AcademyGoddessPrayerFxAdapter';
@@ -48,7 +49,8 @@ async function harness(opts: { withFx?: boolean; fxMode?: 'silent' | 'throw'; ti
     let tokens = 1;
     const deps: AcademyFlowDeps<FakeHost> = {
         mountEnrollHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return enroll; },
-        mountSessionHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return session; },
+        renderSession: (view) => { session.last = view; session.node.active = true; },
+        onSessionClosed: () => { session.node.active = false; },
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },
         lookup: () => zhLookup,
@@ -67,13 +69,14 @@ async function harness(opts: { withFx?: boolean; fxMode?: 'silent' | 'throw'; ti
         isActive: () => isAcademyRecordActive(port.record),
         onGraduated: (s) => { graduated.push(s.currentTurn); },
         ...(opts.timeoutMs !== undefined ? { prayerFxTimeoutMs: opts.timeoutMs } : {}),
-        ...(opts.withFx ? { playPrayerFx: (_host: FakeHost, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void) => {
+        ...(opts.withFx ? { playPrayerFx: (plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void) => {
             fx.push({ plan, result, finish: onFinish });
             if (opts.fxMode === 'throw') throw new Error('演出元件壞了');
         } } : {}),
     };
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
+    Object.assign(clickers, sessionClickers(ctrl));
     await ctrl.openEnroll();
     await ctrl.enroll();
     return { ctrl, port, session, clickers, fx, graduated };
@@ -107,17 +110,6 @@ async function playUntilPrayers(h: H, n: number): Promise<void> {
         await playTurn(h);
     }
     throw new Error(`推進不到第 ${n} 次祈禱`);
-}
-
-function layoutIds(name: string): Set<string> {
-    const json = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/resources/ui-spec/layouts/${name}.json`), 'utf8')) as { root: unknown };
-    const ids = new Set<string>();
-    const walk = (n: { id?: string; children?: unknown[] }): void => {
-        if (n.id) ids.add(n.id);
-        for (const c of n.children ?? []) walk(c as { id?: string; children?: unknown[] });
-    };
-    walk(json.root as { id?: string; children?: unknown[] });
-    return ids;
 }
 
 function withSnapshot(h: H, patch: (s: AcademyStateSnapshot) => void): AcademyStateSnapshot {
@@ -322,24 +314,6 @@ export function createAcademyFlowPrayerWireSuite(): TestSuite {
     });
 
     // ── 版面與語系 ──
-    suite.test('版面 id：三件新節點與按鈕都在 academy-session-main，view 的每個 key 都合法', async () => {
-        const ids = layoutIds('academy-session-main');
-        for (const id of ['midtermBarRoot', 'midtermBarNow', 'midtermBarProjected', 'midtermBarStatus', 'btnAcLedger', 'acLedgerLabel',
-            'acLedgerBox', 'acLedgerTitle', 'acLedgerBalance', 'acLedgerIncome', 'acLedgerSpend', 'acLedgerRecent', 'acLedgerNext',
-            'btnAcLedgerClose', 'acLedgerCloseLabel', 'acPrayerBox', 'acPrayerTitle', 'acPrayerBody', 'btnAcPrayerOk', 'acPrayerOkLabel']) {
-            assert.isTrue(ids.has(id), `缺 ${id}`);
-        }
-        const h = await harness({ withFx: true });
-        h.clickers.btnAcLedger();
-        await playUntilPrayers(h, 1);
-        h.fx[0].finish();
-        const v = h.session.last!;
-        const missing: string[] = [];
-        for (const group of [v.texts, v.actives, v.enabled, v.fills ?? {}]) for (const key of Object.keys(group)) if (!ids.has(key)) missing.push(key);
-        for (const id of Object.keys(h.clickers)) if (!ids.has(id) && !layoutIds('academy-enroll-main').has(id)) missing.push(`button:${id}`);
-        assert.equals('', missing.join(','));
-    });
-
     suite.test('語系：新增的 flow 鍵都在 fallback 與四語系，且主畫面用到的既有鍵四語系都有', () => {
         const newKeys = Object.keys(ACADEMY_FLOW_FALLBACK_ZH_TW).filter((k) => /sess\.(midterm|ledger|prayer)/.test(k));
         assert.isTrue(newKeys.length >= 8, `新鍵數 ${newKeys.length}`);

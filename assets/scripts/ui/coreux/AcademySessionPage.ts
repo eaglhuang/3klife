@@ -1,8 +1,8 @@
 // @spec-source → 學府修業主畫面（巡檢-2218）；派工 12/17 傳承組；PROG-2-12624 訓練結算動畫與說明鈕
 /**
- * AcademySessionPage — 學府修業主畫面的接線函式（開關預設關）。
+ * AcademySessionPage — 學府修業主畫面的接線函式。
  *
- * 開關 ACADEMY_SESSION_COREUX_ON 為 false 時回 null，舊修業畫面照走。
+ * enabled 為 false 時回 null，不開頁。訓練音效也由本頁播（AcademySessionSfx）。
  * 休息／修習交給宿主執行，完成後宿主可再呼叫 page.render() 重畫；暫離會關閉本頁並通知宿主。
  * 接點由 a0ad 統一插入（見 N\大廳接點-1217.md）。
  *
@@ -30,14 +30,13 @@ import { sessionHelpModel, sessionTextLookup } from './AcademySessionHelp';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
+import { AcademySessionSfx, type AcademyAudioPort } from './AcademySessionSfx';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
 import { markWidePage } from '../core/SelfRedrawingScreens';
 import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
-/** 總開關：預設關 */
+/** openAcademySessionPage 的 enabled 預設值；大廳固定傳 true */
 export const ACADEMY_SESSION_COREUX_ON = false;
-/** 學府上課直屏旗標：預設開（第40版無頭驗收通過）；關閉時 LobbyScene 走原 ui-spec 畫面，行為不變 */
-export const ACADEMY_SESSION_PORTRAIT_ON = true;
 
 export interface AcademySessionPageHost {
     /** 從現有修業狀態取要顯示的內容 */
@@ -52,6 +51,8 @@ export interface AcademySessionPageHost {
     onAct(action: string): void;
     /** 最近一次訓練的真實結果（宿主由 sessionReadout.lastTrainFx 讀）；沒有接就不顯示判語 */
     lastTrain?: () => IAcademyTrainFx | null;
+    /** 音效出口；沒給就靜音 */
+    audio?: AcademyAudioPort;
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
@@ -114,6 +115,7 @@ export function openAcademySessionPage(
     if (!enabled) return null;
 
     const fx = new SessionTrainFx();
+    const sfx = host.audio ? new AcademySessionSfx(host.audio, host.lastTrain?.() ?? null) : null;
     let helpOpen = false;
     /** 按下修習時的宿主狀態快照；狀態一改變，表示這次訓練結果已到，才開始動畫 */
     let ghosts: TrainGhost[] = [];
@@ -375,6 +377,7 @@ export function openAcademySessionPage(
 
     const page: UxPage = createPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
+        sfx?.sync(host.lastTrain?.() ?? null);
         portraitNow = portrait;
         // 橫拿的說明面板畫在新版面裡；直拿的說明走覆蓋面板
         mobileNow = academyMobileEligible(true, input.extra, portrait && helpOpen, ACADEMY_MOBILE_UI_ON);
