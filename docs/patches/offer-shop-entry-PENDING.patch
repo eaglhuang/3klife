@@ -1,0 +1,226 @@
+diff --git a/assets/resources/ui-spec/layouts/shop-choose-main.json b/assets/resources/ui-spec/layouts/shop-choose-main.json
+index 43f75c1109..005cbfc407 100644
+--- a/assets/resources/ui-spec/layouts/shop-choose-main.json
++++ b/assets/resources/ui-spec/layouts/shop-choose-main.json
+@@ -71,6 +71,7 @@
+               }
+             ]
+           },
++          { "type": "button", "name": "BtnShopOffer", "id": "btnShopOffer", "active": false, "widget": { "right": 420, "top": 22 }, "width": 360, "height": 76, "skinSlot": "pow2.back.bg", "children": [ { "type": "label", "name": "BtnShopOfferLabel", "id": "btnShopOfferLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 44, "text": "", "styleSlot": "pow2.label.btn" } ] },
+           {
+             "type": "label",
+             "name": "ShopTitle",
+diff --git a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+index b168b0ca7b..cbfa646a85 100644
+--- a/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/shop-choose-main.portrait.json
+@@ -71,6 +71,7 @@
+               }
+             ]
+           },
++          { "type": "button", "name": "BtnShopOffer", "id": "btnShopOffer", "active": false, "widget": { "hCenter": true, "top": 46 }, "width": 360, "height": 84, "skinSlot": "pow2.back.bg", "children": [ { "type": "label", "name": "BtnShopOfferLabel", "id": "btnShopOfferLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 44, "text": "", "styleSlot": "pow2.label.btn" } ] },
+           {
+             "type": "label",
+             "name": "ShopTitle",
+diff --git a/assets/resources/ui-spec/layouts/shop-main-main.json b/assets/resources/ui-spec/layouts/shop-main-main.json
+index 8a1ba58440..078243c3af 100644
+--- a/assets/resources/ui-spec/layouts/shop-main-main.json
++++ b/assets/resources/ui-spec/layouts/shop-main-main.json
+@@ -510,7 +510,8 @@
+             "styleSlot": "shop.label.tab"
+           }
+         ]
+-      }
++      },
++      { "type": "button", "name": "BtnShopOffer", "id": "btnShopOffer", "active": false, "widget": { "top": 10, "right": 150 }, "width": 180, "height": 52, "skinSlot": "shop.btn.close", "children": [ { "type": "label", "name": "BtnShopOfferLabel", "id": "btnShopOfferLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 40, "text": "", "styleSlot": "shop.label.tab" } ] }
+     ]
+   }
+ }
+diff --git a/assets/scripts/ui/core/OpeningOfferPopupController.ts b/assets/scripts/ui/core/OpeningOfferPopupController.ts
+index 55975265e2..83ee2de4f2 100644
+--- a/assets/scripts/ui/core/OpeningOfferPopupController.ts
++++ b/assets/scripts/ui/core/OpeningOfferPopupController.ts
+@@ -107,6 +107,17 @@ export class OpeningOfferPopupController<H extends MentorHoldingsHostLike> {
+         return this._deps.next(this._deps.now()) !== null;
+     }
+ 
++    /** 玩家能不能自己打開看（按過「敬請期待」不影響手動入口） */
++    public availableToPlayer(): boolean {
++        return !!this._host && this._deps.next(this._deps.now()) !== null;
++    }
++
++    /** 玩家自己打開：解除「敬請期待」的本次不再彈 */
++    public reopenForPlayer(): void {
++        this._dismissed = false;
++        OpeningOfferPopupController.requestByPlayer();
++    }
++
+     /** 「敬請期待」：只關窗，不寫任何購買或婉拒紀錄 */
+     public dismiss(): void {
+         this._dismissed = true;
+diff --git a/assets/scripts/ui/core/PremiumPageSkin.ts b/assets/scripts/ui/core/PremiumPageSkin.ts
+index 073d800a16..2a68e57324 100644
+--- a/assets/scripts/ui/core/PremiumPageSkin.ts
++++ b/assets/scripts/ui/core/PremiumPageSkin.ts
+@@ -173,6 +173,7 @@ export async function dressShopChoosePage(
+ ): Promise<void> {
+     const jobs: Promise<void>[] = [
+         dressPremiumPlate(getNode('BtnShopBack'), 'secondary', { disabled: !isEnabled('btnShopBack') }),
++        dressPremiumPlate(getNode('BtnShopOffer'), 'primary'),
+         dressPremiumPlate(getNode('BtnShopBuy'), 'primary', { disabled: !isEnabled('btnShopBuy') }),
+         dressPremiumPlate(getNode('BtnShopYes'), 'primary'),
+         dressPremiumPlate(getNode('BtnShopNo'), 'secondary'),
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9def04c42f..2f1f88a554 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -809,6 +809,15 @@ export class LobbyScene extends Component {
+         bringNodeToFront: (node) => this._bringNodeToFront(node),
+         showNotOpenYet: () => this._showNotOpenYet(),
+         returnToLobbyHall: () => this.returnToLobbyHall(),
++        offerLetterPending: () => this._wishOffer?.openingOfferPopup?.availableToPlayer() === true,
++        openOfferLetter: () => {
++            // 商城本身算一個開著的面板，先回大廳再拆信
++            // 從學府「前往商城」進來的也回大廳，不回入學畫面（否則來信馬上被蓋掉）
++            this._academyShopPending = false;
++            this.returnToLobbyHall();
++            this._wishOffer?.openingOfferPopup?.reopenForPlayer();
++            this._openOpeningOffer();
++        },
+         refreshWalletPreviewState: () => this._refreshWalletPreviewState(),
+         gems: () => this._localGachaService.getCurrencyAmount('gems'),
+         spendGems: (amount) => this._localGachaService.spendCurrency('gems', amount),
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+index 6074c4220e..9044f44c4e 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyShopPanels.ts
+@@ -22,6 +22,9 @@ export interface LobbyShopContext {
+     bringNodeToFront(node: Node): void;
+     showNotOpenYet(): void;
+     returnToLobbyHall(): void;
++    /** 紅顏來信有沒有該看的 */
++    offerLetterPending(): boolean;
++    openOfferLetter(): void;
+     refreshWalletPreviewState(): void;
+     /** Gem balance and spend stay in LobbyScene (api-bypass ratchet: regulated currency/inventory calls are not moved). */
+     gems(): number;
+@@ -49,6 +52,7 @@ export class LobbyShopPanels {
+         });
+         this.shopMainHost = await this.ctx.mountPreviewScreenHost('ShopMainHost', 'shop-main-screen', [
+             { buttonId: 'btnClose', handler: () => { this.ctx.returnToLobbyHall(); } },
++            { buttonId: 'btnShopOffer', handler: () => { this.ctx.openOfferLetter(); } },
+             ...ITEM_SHOP_OFFERS.map((_, i) => ({ buttonId: `shopRow${i}`, handler: () => { void this.onTapShopOffer(i); } })),
+         ]);
+     }
+@@ -67,6 +71,8 @@ export class LobbyShopPanels {
+         const bindings: ScreenButtonBinding[] = [
+             { buttonId: 'btnShopBack', handler: () => { choose.cancel(); this.ctx.returnToLobbyHall(); } },
+             { buttonId: 'btnShopBuy', handler: () => { choose.askBuy(); after(); } },
++            // 紅顏來信首年不自動跳：玩家在商城自己打開
++            { buttonId: 'btnShopOffer', handler: () => { this.ctx.openOfferLetter(); } },
+             { buttonId: 'btnShopNo', handler: () => { choose.cancel(); after(); } },
+             { buttonId: 'btnShopYes', handler: () => { void tapGuard.runExclusive(() => choose.confirmBuy().then(() => { this.ctx.refreshWalletPreviewState(); after(); })); } },
+         ];
+@@ -82,6 +88,15 @@ export class LobbyShopPanels {
+         this.refreshShopMain();
+     }
+ 
++    /** 紅顏來信入口（直橫兩個商城畫面共用） */
++    private _paintOfferEntry(binder: NonNullable<UIScreenPreviewHost['binder']>): boolean {
++        const offer = this.ctx.offerLetterPending();
++        const label = services().i18n.t('ui.shop.offer_letter');
++        binder.setTexts({ btnShopOfferLabel: label && label !== 'ui.shop.offer_letter' ? label : '紅顏來信' });
++        binder.setActives({ btnShopOffer: offer });
++        return offer;
++    }
++
+     openShopMain(): void {
+         this._shopMain?.open();
+         this._shopChoose?.open();
+@@ -93,8 +108,14 @@ export class LobbyShopPanels {
+         if (this._shopChoose) {
+             const view: ShopChooseView = this._shopChoose.getView();
+             applyFlowView(binder, view);
++            const offer = this._paintOfferEntry(binder);
++            // 直拿頁首只有中間放得下，按鈕出現時標題讓位
++            binder.setActives({ shopTitle: !offer });
+             void dressShopChoosePage((name) => binder.getNode(name), (id) => !!view.enabled[id], SHOP_TABS.length, SHOP_TILE_SLOTS);
+         }
+-        else if (this._shopMain) applyFlowView(binder, this._shopMain.getView());
++        else if (this._shopMain) {
++            applyFlowView(binder, this._shopMain.getView());
++            this._paintOfferEntry(binder);
++        }
+     }
+ }
+diff --git a/i18n-requests/offer-year1-1226.json b/i18n-requests/offer-year1-1226.json
+new file mode 100644
+index 0000000000..ceea374c15
+--- /dev/null
++++ b/i18n-requests/offer-year1-1226.json
+@@ -0,0 +1,12 @@
++{
++  "task": "offer-year1-1226",
++  "requests": [
++    {
++      "key": "ui.shop.offer_letter",
++      "zhTW": "紅顏來信",
++      "screen": "shop-choose",
++      "maxWidth": 4,
++      "note": "商城頁首按鈕：打開紅顏來信"
++    }
++  ]
++}
+diff --git a/tests/OpeningOfferShopEntry.test.ts b/tests/OpeningOfferShopEntry.test.ts
+new file mode 100644
+index 0000000000..4c62a0fc8e
+--- /dev/null
++++ b/tests/OpeningOfferShopEntry.test.ts
+@@ -0,0 +1,47 @@
++/**
++ * 紅顏來信的商城手動入口（待裁定）。
++ */
++import * as fs from 'fs';
++import { assert, TestSuite } from './TestRunner';
++import { OpeningOfferPopupController } from '../assets/scripts/ui/core/OpeningOfferPopupController';
++
++function build() {
++    const host = { node: { active: false }, binder: null };
++    const popup = new OpeningOfferPopupController<typeof host>({
++        mountHost: async () => host,
++        apply: () => undefined,
++        next: () => ({ id: 'faction-set-pack', price: 29.99, quote: 'q', trigger: 'lead-selected' }),
++        resolve: async () => true,
++        now: () => 0,
++        isReady: () => true,
++        toast: () => undefined,
++        autoOpen: false,
++    });
++    return { popup, host };
++}
++
++export function createOpeningOfferShopEntrySuite(): TestSuite {
++    const suite = new TestSuite('OpeningOfferShopEntry (紅顏來信商城手動入口)');
++
++    suite.test('按過「敬請期待」後，商城入口還在、仍開得出來', async () => {
++        const { popup, host } = build();
++        await popup.mount();
++        popup.reopenForPlayer();
++        assert.isTrue(popup.tryOpen());
++        popup.dismiss();
++        assert.isFalse(host.node.active);
++        assert.isTrue(popup.availableToPlayer());
++        popup.reopenForPlayer();
++        assert.isTrue(popup.tryOpen());
++    });
++
++    suite.test('接線：商城直橫版都有按鈕，按了解除「敬請期待」', () => {
++        const read = (file: string) => fs.readFileSync(file, 'utf8');
++        assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('reopenForPlayer();'));
++        for (const file of ['shop-main-main.json', 'shop-choose-main.json', 'shop-choose-main.portrait.json']) {
++            assert.isTrue(read(`assets/resources/ui-spec/layouts/${file}`).includes('"btnShopOffer"'), file);
++        }
++    });
++
++    return suite;
++}
