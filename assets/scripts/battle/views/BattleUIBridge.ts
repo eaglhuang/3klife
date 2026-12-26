@@ -71,7 +71,7 @@ import { isBoardPanning } from '../shared/BattleBoardFocus';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
 import { deployCellHint } from '../shared/DeployCellHint';
 import { decideNewbieTapDeploy } from '../shared/NewbieTapDeploy';
-import { EVENT_NAMES, Faction, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
+import { EVENT_NAMES, Faction, GAME_CONFIG, SP_PER_KILL, TroopType, TurnPhase } from '../../core/config/Constants';
 import { INITIAL_LANE_BANNER_QUEUE, stepLaneBannerQueue, type LaneBannerQueueState } from './BattleTutorialHint';
 import { APTITUDE_GRADE_TEXT, battleAptitudeProfileOf, terrainGradeOf, type AptitudeGrade } from '../../core/systems/BattleAptitude';
 import { TerrainFeedbackTracker, terrainTagGradeOf } from '../../core/systems/TerrainAptitudeFeedback';
@@ -102,6 +102,7 @@ import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
 import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
 import { UltLandingFx } from './UltLandingFx';
+import { focusBoardCell } from '../shared/BattleBoardFocus';
 import { BattleHudVeil } from './BattleHudVeil';
 import { playTurnBannerOn } from './TurnBannerPresenter';
 import { BATTLE_RESULT_BEAT, FINAL_BLOW_WAIT, battleResultBannerOf, shouldHoldBeforeResult, shouldPlayOutFinalBlow, type BannerTranslate } from '../shared/BattleResultBeat';
@@ -1705,9 +1706,12 @@ export class BattleUIBridge {
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           // 特寫到落地震波之間藏起整排介面，震波結束後淡回；中途丟錯也一定還原
-          this.hudVeil.hide(parent);
-          this.ctx.unitRenderer?.clearCastWords?.();
           try {
+            this.hudVeil.hide(parent);
+            this.ctx.unitRenderer?.clearCastWords?.();
+            // 直拿鏡頭趁特寫壓暗時先移到落點那一側；橫拿沒掛鏡頭，不受影響
+            const landing = this._ultLandingSide(data.faction, skillId);
+            focusBoardCell(Math.floor(GAME_CONFIG.GRID_LANES / 2), landing === Faction.Player ? 0 : GAME_CONFIG.GRID_DEPTH - 1);
             const outcome = await this.ultCutin.play(generalId, parent, { generalName: data.generalName ?? general?.name, skillName, ultId: data.ultimateId ?? null, combo });
             // 玩家點掉特寫就直接看傷害，不再播落地
             if (outcome === 'played') await this._playUltLanding(parent, data.faction, skillId);
@@ -1783,10 +1787,15 @@ export class BattleUIBridge {
     }, true, data.castBatchId);
   }
 
+  /** 奧義落在哪一邊：輔助類落自己，其餘落對方 */
+  private _ultLandingSide(caster: Faction, skillId: string | undefined): Faction {
+    if (skillId && this._castProfileOf(skillId) === 'support') return caster;
+    return caster === Faction.Player ? Faction.Enemy : Faction.Player;
+  }
+
   /** 奧義落地：攻擊類落在對方主將腳下，輔助類落在自己這邊 */
   private async _playUltLanding(parent: Node, caster: Faction, skillId: string | undefined): Promise<void> {
-    const foe = caster === Faction.Player ? Faction.Enemy : Faction.Player;
-    const side = skillId && this._castProfileOf(skillId) === 'support' ? caster : foe;
+    const side = this._ultLandingSide(caster, skillId);
     const at = this.ctx.unitRenderer?.getGeneralUiWorldPosition?.(side) ?? null;
     if (at && parent.isValid) await this.ultLanding.play(parent, at, loadReduceMotionPref());
   }
