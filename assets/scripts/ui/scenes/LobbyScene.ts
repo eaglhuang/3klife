@@ -539,6 +539,7 @@ import { LobbyStorageWire } from './lobby/LobbyStorageWire';
 import { needsOriginPick, openOriginRegionPick } from '../coreux/OriginRegionOpening';
 import type { OriginPickPage } from '../coreux/OriginPickPage';
 import { EpiphanyCardPage } from '../coreux/EpiphanyCardPage';
+import type { EpiphanyCardView } from '../coreux/EpiphanyCardLayout';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
@@ -8026,7 +8027,7 @@ export class LobbyScene extends Component {
         this._refreshCityHub();
     }
 
-    private _askEpiphanyCard(offer: { cost: number; gold: number }): Promise<boolean> {
+    private _askEpiphanyCard(offer: EpiphanyCardView): Promise<boolean> {
         const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
         if (!this._epiphanyCard) this._epiphanyCard = new EpiphanyCardPage(root, (key, ...args) => services().i18n.t(key, ...args));
         this._bringNodeToFront(this._epiphanyCard.node);
@@ -8046,7 +8047,7 @@ export class LobbyScene extends Component {
         void settleEpiphanyOffer({
             session,
             wallet: { gold: () => gacha.getCurrencyAmount('gold'), spendGold: (amount) => gacha.spendCurrency('gold', amount) },
-            askEpiphany: (card) => this._askEpiphanyCard(card),
+            askEpiphany: (card) => this._askEpiphanyCard({ ...card, from: 'win' }),
             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
         }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
     }
