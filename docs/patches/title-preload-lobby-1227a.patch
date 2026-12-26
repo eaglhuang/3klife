@@ -1,0 +1,252 @@
+From fb29538a1f7f53518a3e09b3786c94748814f1a6 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:48:49 +0000
+Subject: [PATCH] =?UTF-8?q?perf:=20=E6=A8=99=E9=A1=8C=E5=8F=AF=E6=8C=89?=
+ =?UTF-8?q?=E5=BE=8C=E8=83=8C=E6=99=AF=E9=A0=90=E8=BC=89=E5=A4=A7=E5=BB=B3?=
+ =?UTF-8?q?=E5=A0=B4=E6=99=AF=E3=80=81=E8=A8=AD=E5=AE=9A=E8=88=87=E8=AA=9E?=
+ =?UTF-8?q?=E7=B3=BB=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/systems/I18nSystem.ts     |  5 +-
+ assets/scripts/core/systems/LobbyWarmup.ts    | 39 ++++++++++
+ .../scripts/core/systems/LobbyWarmup.ts.meta  |  9 +++
+ .../scripts/core/systems/ResourceManager.ts   |  5 ++
+ assets/scripts/ui/scenes/LoginScene.ts        | 16 +++-
+ tests/LobbyWarmup1227a.test.ts                | 77 +++++++++++++++++++
+ 6 files changed, 149 insertions(+), 2 deletions(-)
+ create mode 100644 assets/scripts/core/systems/LobbyWarmup.ts
+ create mode 100644 assets/scripts/core/systems/LobbyWarmup.ts.meta
+ create mode 100644 tests/LobbyWarmup1227a.test.ts
+
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index 0416b6fb7..c65c57ae0 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -107,8 +107,11 @@ export class I18nSystem {
+      */
+     async ensureLoaded(): Promise<void> {
+         if (this.isLoaded) return;
+-        await this.setLocale(this._locale);
++        // 標題預載與 LoadingScene 可能同時呼叫：共用同一次載入，字型才不會重複 addRef
++        this._ensuring ??= this.setLocale(this._locale).finally(() => { this._ensuring = null; });
++        await this._ensuring;
+     }
++    private _ensuring: Promise<void> | null = null;
+ 
+     /**
+      * 翻譯字串，支援 {0}{1} 佔位符。
+diff --git a/assets/scripts/core/systems/LobbyWarmup.ts b/assets/scripts/core/systems/LobbyWarmup.ts
+new file mode 100644
+index 000000000..df8a12d0c
+--- /dev/null
++++ b/assets/scripts/core/systems/LobbyWarmup.ts
+@@ -0,0 +1,39 @@
++/**
++ * LobbyWarmup — 標題可按之後，在背景先抓進大廳要用的場景、json 與語系字串。
++ *
++ * 只是「先下載」：任何一項失敗或沒完成都不影響按開始，LoadingScene 照原流程再載一次（引擎會併用同一個下載）。
++ * json 用 resources.preload（只下載、不增加引用計數），之後 ResourceManager.loadJson 照常載入與釋放。
++ */
++
++/** 進大廳到可操作之前會讀的 json（任務小檔另案合併，不在這裡） */
++export const LOBBY_WARMUP_JSON: readonly string[] = [
++    'data/generals', 'data/skills', 'data/vfx-effects', 'data/season-modifiers',
++    'data/starter-youth-config', 'data/starter-seedling-config', 'data/encounters',
++    'data/year-end-defense', 'data/season-news-rules', 'data/season-gazette-pool', 'data/stage-season-schedule',
++    'data/lobby-mount-config', 'data/rival-rosters', 'data/troops', 'data/ai-difficulty',
++    'data/annual-ranking-config', 'data/battle-weather-season', 'data/tactic-autofill-rules',
++    'data/tactic-counter-tags', 'data/master/tactic-library',
++];
++
++/** 標題可按之後再等一下才開始，讓標題自己的圖與音效先拿到頻寬 */
++export const LOBBY_WARMUP_DELAY_SEC = 0.5;
++
++export interface LobbyWarmupPorts {
++    preloadScene(done: (error?: Error | null) => void): void;
++    preloadJson(paths: string[], done: (error?: Error | null) => void): void;
++    loadLocale(): Promise<unknown>;
++    warn(message: string, error?: unknown): void;
++}
++
++/** 開始背景預載；不等結果、不丟例外 */
++export function startLobbyWarmup(ports: LobbyWarmupPorts): void {
++    const report = (what: string) => (error?: unknown): void => {
++        if (error) ports.warn(`[LobbyWarmup] ${what}預載失敗，按開始時照常載入`, error);
++    };
++    const guard = (what: string, run: () => void): void => {
++        try { run(); } catch (error) { report(what)(error); }
++    };
++    guard('語系', () => { ports.loadLocale().then(undefined, report('語系')); });
++    guard('場景', () => ports.preloadScene(report('大廳場景')));
++    guard('設定', () => ports.preloadJson([...LOBBY_WARMUP_JSON], report('大廳設定')));
++}
+diff --git a/assets/scripts/core/systems/LobbyWarmup.ts.meta b/assets/scripts/core/systems/LobbyWarmup.ts.meta
+new file mode 100644
+index 000000000..77dd8e572
+--- /dev/null
++++ b/assets/scripts/core/systems/LobbyWarmup.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "3e377a6a-0bfc-4406-9fba-a7f57389411c",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/systems/ResourceManager.ts b/assets/scripts/core/systems/ResourceManager.ts
+index eaff2560c..f1d36441f 100644
+--- a/assets/scripts/core/systems/ResourceManager.ts
++++ b/assets/scripts/core/systems/ResourceManager.ts
+@@ -113,6 +113,11 @@ export class ResourceManager {
+     return this.tagBorrows.get(tag)?.get(path) ?? 0;
+   }
+ 
++  /** 只下載不持有（不加引用計數）；之後照常 loadJson */
++  public preloadJson(paths: string[], done: (error?: Error | null) => void): void {
++    resources.preload(paths, JsonAsset, done);
++  }
++
+   public loadJson<T = any>(path: string, options?: LoadOptions): Promise<T> {
+     this.tagAsset(path, options?.tags);
+     const cached = this.jsonCache.get(path);
+diff --git a/assets/scripts/ui/scenes/LoginScene.ts b/assets/scripts/ui/scenes/LoginScene.ts
+index 01e385a9a..1900fbfd4 100644
+--- a/assets/scripts/ui/scenes/LoginScene.ts
++++ b/assets/scripts/ui/scenes/LoginScene.ts
+@@ -1,6 +1,6 @@
+ // @spec-source → 見 docs/cross-reference-index.md
+ import { installOrientationAuto, installOrientationDebugHook } from '../core/OrientationManager';
+-import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
++import { _decorator, Color, Component, director, Label, Node, UITransform, Widget } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { installUiClickSfx } from '../../core/systems/UiClickSfx';
+ import { installTapGuard } from '../../core/systems/TapGuard';
+@@ -17,6 +17,7 @@ import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
+ import { showSaveReattachedNotice, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
+ import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
+ import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
++import { LOBBY_WARMUP_DELAY_SEC, startLobbyWarmup } from '../../core/systems/LobbyWarmup';
+ 
+ const { ccclass } = _decorator;
+ 
+@@ -136,8 +137,19 @@ export class LoginScene extends Component {
+         hostNode.active = true;
+         this._finishWebBoot();
+         void this._notifyIfSaveRecovered();
++        this.scheduleOnce(this._warmUpLobby, LOBBY_WARMUP_DELAY_SEC);
+     }
+ 
++    /** 標題已可按：背景先抓大廳要用的東西，停在標題的時間不浪費 */
++    private _warmUpLobby = (): void => {
++        startLobbyWarmup({
++            preloadScene: (done) => director.preloadScene(SceneName.Lobby, done),
++            preloadJson: (paths, done) => services().resource.preloadJson(paths, done),
++            loadLocale: () => services().i18n.ensureLoaded(),
++            warn: (message, error) => console.warn(message, error),
++        });
++    };
++
+     /** 主存檔壞掉、已改讀備份時，在標題告知玩家（PROG-2-11150）；讀不到存檔或 API 未就緒就略過 */
+     private async _notifyIfSaveRecovered(): Promise<void> {
+         try {
+@@ -183,6 +195,8 @@ export class LoginScene extends Component {
+ 
+     /** 點擊「開始遊戲」按鈕 → SceneManager 攔截，導向 LoadingScene，再由 Loading 切入 LobbyScene */
+     public onClickStart() {
++        // 還沒開始預載就按了開始：不必再排，LoadingScene 會照原流程載
++        this.unschedule(this._warmUpLobby);
+         // ✅ 正確流程：Login → LoadingScene（中繼清理） → LobbyScene（大廳）
+         services().scene.switchScene(SceneName.Lobby);
+ 
+diff --git a/tests/LobbyWarmup1227a.test.ts b/tests/LobbyWarmup1227a.test.ts
+new file mode 100644
+index 000000000..a812ac6c6
+--- /dev/null
++++ b/tests/LobbyWarmup1227a.test.ts
+@@ -0,0 +1,77 @@
++/**
++ * 標題背景預載大廳（1227-a）：失敗或沒完成都不影響按開始；語系同時呼叫只載一次。
++ */
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { LOBBY_WARMUP_JSON, startLobbyWarmup, type LobbyWarmupPorts } from '../assets/scripts/core/systems/LobbyWarmup';
++import { I18nSystem } from '../assets/scripts/core/systems/I18nSystem';
++
++const flush = () => new Promise((r) => setTimeout(r, 0));
++
++export function createLobbyWarmup1227aSuite(): TestSuite {
++    const suite = new TestSuite('LobbyWarmup 標題背景預載大廳（1227-a）');
++
++    suite.test('預載清單的 json 都存在', () => {
++        for (const p of LOBBY_WARMUP_JSON) {
++            assert.isTrue(fs.existsSync(path.resolve(__dirname, '../assets/resources', `${p}.json`)), p);
++        }
++    });
++
++    suite.test('三項各叫一次，不等完成就返回', () => {
++        const calls: string[] = [];
++        startLobbyWarmup({
++            preloadScene: () => { calls.push('scene'); },
++            preloadJson: (paths) => { calls.push(`json:${paths.length}`); },
++            loadLocale: () => { calls.push('locale'); return new Promise(() => undefined); },
++            warn: () => calls.push('warn'),
++        });
++        assert.equals(`locale,scene,json:${LOBBY_WARMUP_JSON.length}`, calls.join(','));
++    });
++
++    suite.test('任一項丟例外或回報失敗：只警告，其他照跑', async () => {
++        const warns: string[] = [];
++        let json = 0;
++        const ports: LobbyWarmupPorts = {
++            preloadScene: () => { throw new Error('x'); },
++            preloadJson: (_p, done) => { json += 1; done(new Error('y')); },
++            loadLocale: () => Promise.reject(new Error('z')),
++            warn: (m) => warns.push(m),
++        };
++        startLobbyWarmup(ports);
++        await flush();
++        assert.equals(1, json);
++        assert.equals(3, warns.length);
++    });
++
++    suite.test('語系：預載與進大廳同時呼叫只載一次；失敗後可再試', async () => {
++        const i18n = new I18nSystem();
++        let loads = 0;
++        let release: (v: unknown) => void = () => undefined;
++        let failed = true;
++        (i18n as unknown as { loadLocaleAssets: () => Promise<unknown> }).loadLocaleAssets = () => {
++            loads += 1;
++            return new Promise((r) => { release = () => r({ strings: {}, fonts: {}, mainFailed: failed }); });
++        };
++        const a = i18n.ensureLoaded();
++        const b = i18n.ensureLoaded();
++        assert.equals(1, loads);
++        release(null); await a; await b;
++        assert.isFalse(i18n.isLoaded);
++        failed = false;
++        const c = i18n.ensureLoaded();
++        assert.equals(2, loads);
++        release(null); await c;
++        assert.isTrue(i18n.isLoaded);
++    });
++
++    suite.test('接線：標題掛好才排預載；按開始先取消排程、流程不變', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LoginScene.ts'), 'utf8');
++        assert.isTrue(src.indexOf('this.scheduleOnce(this._warmUpLobby') > src.indexOf('hostNode.active = true;'));
++        const click = src.slice(src.indexOf('public onClickStart()'));
++        assert.isTrue(click.indexOf('this.unschedule(this._warmUpLobby)') < click.indexOf('switchScene(SceneName.Lobby)'));
++        assert.isFalse(click.slice(0, click.indexOf('switchScene')).includes('await'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
