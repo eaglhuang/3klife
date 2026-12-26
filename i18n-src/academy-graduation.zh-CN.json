@@ -3,5 +3,6 @@
   "trait.name.TRT_JIANGDONG_NONGCHAO": "江东弄潮",
   "trait.name.TRT_QIAOJIANG_TIANGONG": "巧匠天工",
   "trait.name.TRT_GUANMIAN_SHIZU": "冠冕世族",
-  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百战"
+  "trait.name.TRT_SAIWAI_BAIZHAN": "塞外百战",
+  "ui.academy.graduation.shop_buy_failed_points": "学识点不足，没有买成"
 }
