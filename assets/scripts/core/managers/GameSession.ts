@@ -10815,6 +10815,12 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+    /** 去年的年終典禮還沒收下賞賜時回那一年（大廳重載後據此補開）；沒有回 0。從既有的年份與典禮分數推得，不另存欄位 */
+    public get unclaimedCeremonyYear(): number {
+        const year = this._clock.state.currentYear - 1;
+        return year >= 1 && (this._lastCeremonyScore?.year ?? 0) < year ? year : 0;
+    }
+
     /** 典禮結算完成：記下本年分數（明年黑馬獎的比較基準）並讓年收入歸零重算；同一年重複呼叫只留第一次 */
     public async recordYearEndCeremonyScore(year: number, score: number): Promise<void> {
         if (this._lastCeremonyScore && this._lastCeremonyScore.year >= year) return;

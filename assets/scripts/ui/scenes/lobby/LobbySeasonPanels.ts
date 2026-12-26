@@ -244,8 +244,6 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     session.recordYear1Sprint(year, result.playerRank);
     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
     ctx.ceremonyResult = result;
-    const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
-    void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
     panel.setCrowd(
         pickCeremonyCrowd(session.roster, (id) => session.bondAffinityOf(id), ceremonyCrowdConfig),
@@ -350,6 +348,9 @@ export async function claimYearEndCeremonyReward(ctx: LobbySeasonPanelsContext):
             return;
         }
         services().session.excludeFromYearSilverIncome(outcome.silver);
+        // 收下之後才記本年分數：記之前大廳重載，典禮會照原資料補開；重送靠 grantKey 不重發
+        const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
+        await services().session.recordYearEndCeremonyScore(result.year, playerScore).catch(() => undefined);
         panel.showClaimMessage(outcome.alreadyClaimed
             ? ctx.panelT('ui.ceremony.claimed_again')
             : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));

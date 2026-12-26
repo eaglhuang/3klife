@@ -1314,6 +1314,7 @@ export class LobbyScene extends Component {
         this._startLobbyWire();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         SceneLoadProgress.complete();
+        this._restoreUnclaimedCeremony();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
@@ -8805,6 +8806,12 @@ export class LobbyScene extends Component {
         if (this._prisonerShowing()) { this._rolloverWaitsForPrisoner = true; return; }
         await this._onClickAdvanceSeason();
         // 守城後回大廳換年：季報若沒走到關閉回呼，待播年份仍在，這裡再補一次（沒有待播年份時什麼都不做）
+        this._openCeremonyIfMissed();
+    }
+
+    /** 典禮排隊中或播到一半大廳重載：待播年份只在記憶體，從存檔推回來補開 */
+    private _restoreUnclaimedCeremony(): void {
+        this._pendingCeremonyYear ||= services().session.unclaimedCeremonyYear;
         this._openCeremonyIfMissed();
     }
 
