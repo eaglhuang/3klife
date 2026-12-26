@@ -92,7 +92,9 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
 import { headroomAdjust, infoBarLimitY, InfoBarRect } from '../shared/GeneralHeadroom';
 import { GENERAL_HEADROOM_TUNING, GENERAL_INFOBAR_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
-import { DuelExchange } from '../shared/DuelPresentationCore';
+import { DuelExchange, DuelStaging } from '../shared/DuelPresentationCore';
+import { DUEL_FINAL_FLASH } from '../shared/DuelStaging';
+import type { DuelStagePorts } from './DuelStage';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
@@ -2451,8 +2453,34 @@ export class UnitRenderer extends Component {
     return id;
   }
 
-  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void): Promise<boolean> {
+  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void, staging?: DuelStaging): Promise<boolean> {
+    this.spineUnits.setDuelStaging(staging);
     return this.spineUnits.playDuel(this.ensureGeneralSpineId(Faction.Player), this.ensureGeneralSpineId(Faction.Enemy), winner, fallen, exchanges, this.duelSidelineArena(), onExchange);
+  }
+
+  /** 單挑演出的壓暗、加速、頓格與震動出口；兩將中點用推鏡前的畫面比例座標（y 向上） */
+  public duelStagePorts(): DuelStagePorts | null {
+    this.ensureRoots();
+    const uiRoot = this.uiRoot;
+    const size = uiRoot?.getComponent(UITransform)?.contentSize;
+    if (!uiRoot || !this.worldCamera || !size || !(size.width > 0) || !(size.height > 0)) return null;
+    const arena = this.duelSidelineArena();
+    return {
+      camera: this.worldCamera as unknown as DuelStagePorts['camera'],
+      overlayRoot: uiRoot,
+      focus: arena ? { x: arena.x / size.width + 0.5, y: arena.y / size.height + 0.5 } : { x: 0.5, y: 0.35 },
+      dim: (side) => this.spineUnits.dimDuel(side),
+      setSpeed: (speed) => this.spineUnits.setDuelSpeed(speed),
+      impact: (impact) => {
+        const cfg = getBattleJuice();
+        const stop = Math.min(cfg.hitStop.maxSec, impact.hitStopSec);
+        if (cfg.hitStop.enabled && stop > 0) this.spineUnits.duelUnitIds().forEach(id => this.spineUnits.hitStop(id, stop));
+        try {
+          if (impact.flash) this.castJuice.playReleaseFlash(DUEL_FINAL_FLASH.sec, DUEL_FINAL_FLASH.alpha);
+          if (impact.shake && cfg.cameraShake.enabled) services().effect.playHitCameraShake(impact.shake);
+        } catch (error) { console.warn('[UnitRenderer] 單挑打擊特效略過', error); }
+      },
+    };
   }
 
   /**

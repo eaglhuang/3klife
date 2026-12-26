@@ -1,4 +1,6 @@
 import { Color, EffectAsset, JsonAsset, Material, Node, UITransform, resources, sp, sys, view } from 'cc';
+import type { DuelStaging } from '../shared/DuelPresentationCore';
+import { DUEL_DIM_FACTOR } from '../shared/DuelStaging';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { ActionClip, UnitAction, UnitPresentationCore, UnitPresentationState } from '../shared/UnitPresentationCore';
 import { MissingClipLogger, VolleyReplay, createVolleyReplay, isSoldierSpinePath, resolveUnitClipName, stepVolleyReplay } from '../shared/SoldierClipFallback';
@@ -88,6 +90,8 @@ interface Entry {
   fade: { t: number; hold: number; dur: number; base: Color } | null;
   /** 減益持續視覺的身上濾鏡（PROG-2-10253，乘色）；null＝不染。疊在 config.tint 之上取代它，閃白仍照舊疊在這個基礎色上。 */
   persistTint: Color | null;
+  /** 單挑壓暗倍率（沒設＝1） */
+  dim?: number;
   /** 連弩連發（PROG-2-11202）：首發之後依偏移秒數重播攻擊骨架動作；revision 對不上（被受擊、倒地等換掉）就取消。 */
   volley: (VolleyReplay & { clip: ActionClip | undefined; speed: number; revision: number }) | null;
 }
@@ -110,8 +114,10 @@ function baseColorOf(config: UnitSpineConfig): Color {
 }
 
 /** 單位目前的基礎色：減益濾鏡（有就用它，再乘上 config.tint）→ config.tint → 白 */
-function entryBaseColor(entry: { config: UnitSpineConfig; persistTint: Color | null }): Color {
-  const base = baseColorOf(entry.config);
+function entryBaseColor(entry: { config: UnitSpineConfig; persistTint: Color | null; dim?: number }): Color {
+  const lit = baseColorOf(entry.config);
+  const k = entry.dim ?? 1;
+  const base = k === 1 ? lit : new Color(Math.round(lit.r * k), Math.round(lit.g * k), Math.round(lit.b * k), lit.a);
   const p = entry.persistTint;
   if (!p) return base;
   return new Color(Math.round(base.r * p.r / 255), Math.round(base.g * p.g / 255), Math.round(base.b * p.b / 255), 255);
@@ -352,7 +358,7 @@ export class SpineUnitOverlay {
       // 演出出錯也要收尾：這裡丟例外會每一格都丟，單挑永遠不結束、回合整個卡死（PROG-2-9355）
       let phase: string = 'done';
       try {
-        const result = duel.core.step(dt);
+        const result = duel.core.step(dt * this.duelSpeed);
         duel.ids.forEach((id, i) => { const e = this.entries.get(id); if (e) this.apply(e, result.units[i]); });
         phase = result.phase;
       } catch (error) { console.error('[SpineUnitOverlay] 單挑演出出錯，直接收尾', error); }
@@ -580,6 +586,32 @@ export class SpineUnitOverlay {
    * arenaCenter：有給就到這個點（場邊）對站，左方 a、右方 b；沒給沿用雙方腳點中點（PROG-2-9719 Q1=B）。
    * 演完雙方各自走回出發時的腳點（主將回格子、場邊待命者回待命點）。
    */
+  /** 單挑中壓暗某一方（0／1）；null＝兩邊都亮 */
+  public dimDuel(side: 0 | 1 | null, factor = DUEL_DIM_FACTOR): void {
+    this.duel?.ids.forEach((id, i) => this.setDim(id, side === i ? factor : 1));
+  }
+
+  private setDim(id: string, factor: number): void {
+    const entry = this.entries.get(id);
+    if (!entry || (entry.dim ?? 1) === factor) return;
+    entry.dim = factor;
+    const base = entryBaseColor(entry);
+    for (const n of [entry.node, ...entry.followers]) {
+      const skel = n?.isValid ? n.getComponent(sp.Skeleton) : null;
+      if (skel) skel.color = base;
+    }
+    entry.flashPainted = -1;
+  }
+
+  /** 單挑加速：只放大單挑核心吃到的時間 */
+  public setDuelSpeed(speed: number): void { this.duelSpeed = speed > 0 ? speed : 1; }
+  private duelSpeed = 1;
+  private duelStaging: DuelStaging | undefined;
+  /** 下一場單挑要不要喊話、階段通知給誰 */
+  public setDuelStaging(staging: DuelStaging | undefined): void { this.duelStaging = staging; }
+
+  public duelUnitIds(): readonly string[] { return this.duel?.ids ?? []; }
+
   public async playDuel(a: string, b: string, winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], arenaCenter?: { x: number; y: number } | null, onExchange?: (event: DuelExchange) => void): Promise<boolean> {
     if (this.duel) return false;
     const loaded = await Promise.all([this.waitForEntry(a), this.waitForEntry(b)]);
@@ -594,9 +626,13 @@ export class SpineUnitOverlay {
     const gap = arenaCenter ? DUEL_SIDELINE_GAP : Math.min(90, Math.max(40, distance / 4));
     const core = new DuelPresentationCore(
       { unit: first.core, sideline: left, arena: { x: midpoint.x - direction.x * gap, y: midpoint.y - direction.y * gap } },
-      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges, onExchange,
+      { unit: second.core, sideline: right, arena: { x: midpoint.x + direction.x * gap, y: midpoint.y + direction.y * gap } }, winner, fallen, exchanges, onExchange, this.duelStaging,
     );
-    return new Promise<boolean>(resolve => { this.duel = { core, ids: [a, b], resolve }; });
+    return new Promise<boolean>(resolve => {
+      const ids: [string, string] = [a, b];
+      this.duelSpeed = 1;
+      this.duel = { core, ids, resolve: (played: boolean) => { ids.forEach(id => this.setDim(id, 1)); resolve(played); } };
+    });
   }
 
   /** 強制收掉進行中的單挑演出（逾時保底，PROG-2-9404）：以「沒播完」回報，呼叫端會補逐招跳傷害 */

@@ -26,6 +26,8 @@ import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
 import { DuelSkipButton, duelPlaybackPlan } from './DuelSkipButton';
+import { DuelStage, type DuelSide, type DuelStageOptions } from './DuelStage';
+import { DUEL_OUTCOME_SECONDS, DUEL_SPEECH_SECONDS, DUEL_TAUNTS_JSON, type DuelLineBook } from '../shared/DuelStaging';
 import { clearPendingComboUltimate, takePendingComboUltimate } from '../shared/ComboCutinCap';
 import { EnemyUltTelegraphFx } from './EnemyUltTelegraphFx';
 import { attachEnemyTurnNotices } from './EnemyTurnNotices';
@@ -145,7 +147,7 @@ import { planSkillCast } from '../shared/SkillCastPresentation';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
-import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
+import { selectDuelExchanges, type DuelExchange, type DuelPhase } from '../shared/DuelPresentationCore';
 import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
 import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
 import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
@@ -438,6 +440,8 @@ export class BattleUIBridge {
   private _pendingSettle: { result: string; cause?: string; relieved?: boolean } | null = null;
   /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
   private _battleEpoch = 0;
+  private duelStage: DuelStage | null = null;
+  private duelCount = 0;
   private _pendingResultShow: (() => void) | null = null;
   /** 敵方回合分勝負後等最後一擊演出播完（@spec A3）：待結算的結束資料、輪詢計時器、等待起點（Date.now） */
   private _finalBlowPending: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict } | null = null;
@@ -482,6 +486,8 @@ export class BattleUIBridge {
       deaths: [] as NonNullable<BattleUIBridge['duelCapture']>['deaths'], ended: null as { result: string; retreated?: boolean } | null,
       notices: [] as string[], highlights: [] as Array<() => void> };
     this.duelCapture = capture;
+    // 結算前先記下兩將生命：血條要從開打前開始掉
+    const duelSides = this.duelSides(ctrl);
     let result: string;
     try { result = ctrl.resolveDuelChallenge(challenger, true); }
     finally { this.duelCapture = null; }
@@ -491,51 +497,92 @@ export class BattleUIBridge {
     const duelWinner = ctrl.getLastDuelWinner?.() ?? null;
     const winner: 0 | 1 | null = playerDead !== enemyDead ? (playerDead ? 1 : 0)
       : duelWinner === Faction.Player ? 0 : duelWinner === Faction.Enemy ? 1 : null;
-    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit })));
+    const exchanges = selectDuelExchanges(capture.hits.map(hit => ({ attacker: (hit.faction === Faction.Player ? 1 : 0) as 0 | 1, dodged: !!hit.wasDodged, crit: !!hit.isCrit, hp: hit.hp })));
     // 預設「沒播」：演出缺席或丟錯時也要走逐招跳傷害，不能一幀全寫（played 為 undefined 會漏掉停頓與音效）
     let played: unknown = false;
     let skipped = false;
     let skipButton: DuelSkipButton | null = null;
-    // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
-    // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
-    // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
+    let stage: DuelStage | null = null;
+    const closeStage = (): void => {
+      if (this.duelStage === stage) this.duelStage = null;
+      stage?.dispose();
+      skipButton?.destroy();
+      skipButton = null;
+    };
     try {
-      if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
-        // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
-        try {
-          skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; this.ctx.unitRenderer?.abortDuelPresentation?.(); });
-        } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
-        played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
-          (exchange: DuelExchange) => playDuelSfx(duelHitSfxKind(exchange), true)),
-          BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
-          { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+      // 演出有真實時間上限（PROG-2-9404）：Spine 載入或交鋒動畫沒回來時強制收尾，改走逐招跳傷害，
+      // 單挑旗標（isDuelPanelActive）才會放掉，回合推進與結果彈窗才不會被單挑卡住。
+      // 減少動態：不播交鋒位移動畫，直接走下面的逐招跳傷害（PROG-2-11123）
+      try {
+        if (!loadReduceMotionPref() && this.ctx.unitRenderer?.playDuelPresentation) {
+          // 演出可跳過：按鈕建失敗（缺場景節點）不影響演出本身
+          try {
+            skipButton = new DuelSkipButton(this.duelUiHost(), () => { skipped = true; closeStage(); this.ctx.unitRenderer?.abortDuelPresentation?.(); });
+          } catch (error) { UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑跳過鈕建立失敗', error); }
+          stage = this.mountDuelStage(duelSides);
+          let index = 0;
+          played = await awaitWithTimeout<unknown>(this.ctx.unitRenderer.playDuelPresentation(winner, playerDead || enemyDead, exchanges,
+            (exchange: DuelExchange) => {
+              playDuelSfx(duelHitSfxKind(exchange), true);
+              stage?.exchange(exchange, ++index === exchanges.length);
+            },
+            stage ? {
+              speeches: true,
+              onPhase: (phase: DuelPhase) => {
+                stage?.onPhase(phase);
+                if (phase === 'outcome') stage?.outcome(winner, this.duelFinalHp(ctrl));
+              },
+            } : undefined),
+            BATTLE_VISUAL_TIMING.duelPresentationMaxMs, false,
+            { label: 'duel-presentation', onFail: () => this.ctx.unitRenderer?.abortDuelPresentation?.() });
+        }
       }
-    }
-    catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
-    finally { skipButton?.destroy(); }
-    if (!this.scene.isValid) return result;
-    // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
-    const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
-    const gap = plan.gapSeconds;
-    for (let i = 0; i < capture.hits.length; i++) {
-      if (gap > 0 && i > 0) {
-        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
+      catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出失敗', error); played = false; }
+      if (!this.scene.isValid) return result;
+      // 動畫播完就沒有東西可跳了
+      if (played === true) { skipButton?.destroy(); skipButton = null; }
+      // 動畫缺席（素材沒載好）：介面照收、兩句喊話照講，再逐招跳傷害
+      if (stage && !stage.started && played !== true && !skipped) {
+        for (const phase of ['challenge', 'reply'] as const) {
+          stage.onPhase(phase);
+          await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_SPEECH_SECONDS));
+          if (!this.scene.isValid || skipped) break;
+        }
+        if (!this.scene.isValid) return result;
+        stage.onPhase('exchange');
+      }
+      // 任一方主將沒有交鋒動畫時（明確回 false），改成一招一招跳傷害，不要按下接受就直接跳結算；玩家按跳過則一次寫入
+      const plan = duelPlaybackPlan(played, skipped, capture.hits.length, duelHitGapSeconds);
+      const gap = plan.gapSeconds;
+      for (let i = 0; i < capture.hits.length; i++) {
+        if (gap > 0 && i > 0 && !skipped) {
+          await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, gap));
+          if (!this.scene.isValid) return result;
+        }
+        this.commitDuelDamage(capture.hits[i]);
+        if (plan.perHitSfx) {
+          stage?.exchange({ attacker: capture.hits[i].faction === Faction.Player ? 1 : 0, dodged: !!capture.hits[i].wasDodged, crit: !!capture.hits[i].isCrit, hp: capture.hits[i].hp }, i === capture.hits.length - 1);
+        }
+        // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
+        if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
+      }
+      if (gap > 0 && !skipped) {
+        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
         if (!this.scene.isValid) return result;
       }
-      this.commitDuelDamage(capture.hits[i]);
-      // 有交鋒動畫時聲音跟著動畫走；逐招跳傷害時跟著跳字走
-      if (plan.perHitSfx) playDuelSfx(duelHitSfxKind({ dodged: capture.hits[i].wasDodged, crit: capture.hits[i].isCrit }));
-    }
-    if (gap > 0) {
-      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_FALLBACK_END_HOLD_SECONDS));
-      if (!this.scene.isValid) return result;
-    }
-    // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
-    const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
-    if (resultBeat > 0) {
-      await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
-      if (!this.scene.isValid) return result;
-    }
+      // 勝負揭曉前停一下（戰鬥結束時不停，由結算接手）
+      const resultBeat = duelResultBeatSeconds(winner, !!capture.ended);
+      if (resultBeat > 0) {
+        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, resultBeat));
+        if (!this.scene.isValid) return result;
+      }
+      // 備援路徑在這裡揭曉（動畫路徑已在演出裡講過勝敗句）
+      if (stage && played !== true && !skipped) {
+        stage.outcome(winner, this.duelFinalHp(ctrl));
+        await new Promise<void>(resolve => this.scene.scheduleOnce(resolve, DUEL_OUTCOME_SECONDS));
+        if (!this.scene.isValid) return result;
+      }
+    } finally { closeStage(); }
     // 戰鬥就此結束時由戰鬥勝敗音效接手，不疊兩聲
     if (winner !== null && !capture.ended) playDuelSfx(winner === 0 ? 'win' : 'lose');
     for (const line of capture.notices) this.appendLog(line);
@@ -551,6 +598,41 @@ export class BattleUIBridge {
       if (n.getComponent('cc.Canvas')) return n;
     }
     return this.scene.node;
+  }
+
+  private duelSides(ctrl: NonNullable<BattleSceneContext['ctrl']>): [DuelSide, DuelSide] | null {
+    const of = (faction: Faction): DuelSide | null => {
+      const g = ctrl.state.getGeneral(faction) as GeneralUnit | null | undefined;
+      if (!g?.id) return null;
+      return { id: g.id, name: battleGeneralDisplayName(g.id, g.name, hlTranslate), gender: g.gender, hp: g.currentHp, maxHp: g.maxHp,
+        personality: personalityTypeOf(g as unknown as Parameters<typeof personalityTypeOf>[0]) };
+    };
+    const player = of(Faction.Player), enemy = of(Faction.Enemy);
+    return player && enemy ? [player, enemy] : null;
+  }
+
+  private duelFinalHp(ctrl: NonNullable<BattleSceneContext['ctrl']>): [number, number] {
+    return [ctrl.state.getGeneral(Faction.Player)?.currentHp ?? 0, ctrl.state.getGeneral(Faction.Enemy)?.currentHp ?? 0];
+  }
+
+  /** 建單挑演出畫面；任何一步缺東西就不建（演出照舊播），不讓畫面問題卡住單挑 */
+  private mountDuelStage(sides: [DuelSide, DuelSide] | null): DuelStage | null {
+    try {
+      const ports = sides && this.ctx.unitRenderer?.duelStagePorts?.();
+      if (!sides || !ports) return null;
+      const canvas = this.duelUiHost();
+      const load = async (): Promise<{ taunts: DuelLineBook; results: DuelLineBook }> => ({
+        taunts: await services().resource.loadJson(DUEL_TAUNTS_JSON) as DuelLineBook,
+        results: await services().resource.loadJson(ENEMY_LAST_WORDS_JSON) as DuelLineBook,
+      });
+      this.duelStage = new DuelStage({ canvas, ports, sides, books: load(), turn: this.duelCount++,
+        // 用類別名取元件：不把底圖元件整支拉進結算橋
+        background: (canvas.scene?.getComponentInChildren('SceneBackground') ?? null) as unknown as DuelStageOptions['background'] });
+      return this.duelStage;
+    } catch (error) {
+      UCUFLogger.warn(LogCategory.BATTLE, '[BattleUIBridge] 單挑演出畫面建立失敗', error);
+      return null;
+    }
   }
 
   private commitDuelDamage(data: NonNullable<BattleUIBridge['duelCapture']>['hits'][number]): void {
@@ -801,6 +883,8 @@ export class BattleUIBridge {
     this.unsubs.forEach(fn => fn());
     this.unsubs.length = 0;
     this._disposeStoryOverlays();
+    this.duelStage?.dispose();
+    this.duelStage = null;
     // 離場洩漏修正：自動代打、奧義 cut-in、敵方奧義預告只停止／重置，不動玩家的自動代打偏好（不存檔）
     this.autoPlay.stop();
     this.ultCutin.resetBattle();
