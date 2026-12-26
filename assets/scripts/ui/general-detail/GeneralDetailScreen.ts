@@ -1117,9 +1117,18 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         }
         const view = buildLineageInfoView(ctx.general, t);
         const R = wideLineageRects(body, view.facts.length, view.genes.length);
-        view.facts.forEach((row, i) => this._fact(`blood${i}`, row, R.facts[i], W.label, W.value, 0.36));
+        view.facts.forEach((row, i) => {
+            const value = this._fact(`blood${i}`, row, R.facts[i], W.label, W.value, 0.36);
+            // 父母常是一整句：放不下一行就排兩行，不縮到看不見
+            const long = row.value.length * W.value > R.facts[i].w * 0.64;
+            if (long) this._sized(value, 31, 1.12);
+            value.enableWrapText = long;
+        });
         this._text('genesHead', t('bl_head_genes'), R.genesHead, 36, K.gold, 'left', true);
-        view.genes.forEach((row, i) => this._fact(`gene${i}`, row, R.genes[i], W.small, W.small, 0.5));
+        view.genes.forEach((row, i) => {
+            const empty = row.label === row.value; // 沒有基因資料時兩邊都是「未知」，寫一次就好
+            this._fact(`gene${i}`, empty ? { label: row.label, value: '' } : row, R.genes[i], W.small, W.small, 0.5);
+        });
         const state = spiritSlotStateOf(ctx.general.id);
         this._fact('spirit', { label: t('spirit_head'), value: this._spiritStateText(state, t) }, R.spirit, W.small, W.small, 0.5);
         this._spiritButtons(R.buttons, 12, W.label, state, ctx.general.id, t);
@@ -1563,16 +1572,19 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     }
 
     /** 一行：左邊名稱、右邊內容、下面一條細線 */
-    private _fact(name: string, fact: KeyValue, r: PickerRect, labelSize = 32, valueSize = 32, split = 0.42): void {
+    private _fact(name: string, fact: KeyValue, r: PickerRect, labelSize = 32, valueSize = 32, split = 0.42): Label {
         // 直橫共用同一個字節點，轉向後字級要跟著換
         this._sized(this._text(`${name}L`, fact.label, { ...r, w: r.w * split }, labelSize, K.sub, 'left'), labelSize);
-        this._sized(this._text(`${name}V`, fact.value, { ...r, x: r.x + r.w * split, w: r.w * (1 - split) }, valueSize, K.text, 'right', true), valueSize);
+        const value = this._text(`${name}V`, fact.value, { ...r, x: r.x + r.w * split, w: r.w * (1 - split) }, valueSize, K.text, 'right', true);
+        this._sized(value, valueSize);
+        value.enableWrapText = false;
         this._panel({ x: r.x, y: r.y + r.h - 2, w: r.w, h: 2 }, 0, K.dim);
+        return value;
     }
 
-    private _sized(label: Label, size: number): void {
+    private _sized(label: Label, size: number, lead = 1.25): void {
         label.fontSize = size;
-        label.lineHeight = Math.round(size * 1.25);
+        label.lineHeight = Math.round(size * lead);
     }
 
     /** 會換行的文字；放不下才縮小 */

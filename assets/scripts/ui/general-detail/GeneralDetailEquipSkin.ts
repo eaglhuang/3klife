@@ -5,7 +5,7 @@
  *
  * Unity 對照：嵌入時換一組 Material，拿掉時還原原本那組。
  */
-import { Color, Label, Node, Widget } from 'cc';
+import { Color, Label, Node, Size, UITransform, Widget } from 'cc';
 import { GradientBackground } from '../components/GradientBackground';
 import { ds3Icon } from '../components/character-ds3/Ds3NodeLookup';
 import { hex } from '../mission/MissionScreenBase';
@@ -22,16 +22,24 @@ const DARK_EDGE = '#4d4635';
 
 const cardsReskinned = new WeakSet<Node>();
 const glyphsWithIcon = new WeakSet<Node>();
-/** 格內兩行小字（部位、裝備名）原本 13，放進分頁後看不清；放大並換亮色 */
-const CELL_TEXT = [['EquipTitle_', 18, '#cfe0ff'], [EQUIP_GEAR_NODE_PREFIX, 20, '#fdf6e0']] as const;
-const textBefore = new WeakMap<Label, { size: number; line: number; color: Color }>();
+/**
+ * 格內兩行小字（部位、裝備名）原本 13，放進分頁後看不清；放大並換亮色。
+ * 文字框也要跟著變大（字超出框會自動縮回去）；裝備名的框就是點擊區，高 52 在橫拿約 44 css。
+ */
+const CELL_TEXT = [
+    { prefix: 'EquipTitle_', size: 18, color: '#cfe0ff', w: 60, h: 22 },
+    { prefix: EQUIP_GEAR_NODE_PREFIX, size: 20, color: '#fdf6e0', w: 151, h: 52 },
+] as const;
+const textBefore = new WeakMap<Label, { size: number; line: number; color: Color; box: Size }>();
 
 function enlargeText(card: Node): void {
-    for (const [prefix, size, color] of CELL_TEXT) {
+    for (const { prefix, size, color, w, h } of CELL_TEXT) {
         for (const node of findAll(card, (n) => n.name.startsWith(prefix))) {
             const label = node.getComponent(Label);
-            if (!label || textBefore.has(label)) continue;
-            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone() });
+            const box = node.getComponent(UITransform);
+            if (!label || !box || textBefore.has(label)) continue;
+            textBefore.set(label, { size: label.fontSize, line: label.lineHeight, color: label.color.clone(), box: box.contentSize.clone() });
+            box.setContentSize(w, h);
             label.fontSize = size;
             label.lineHeight = Math.round(size * 1.2);
             label.color = hex(color);
@@ -49,6 +57,8 @@ function restoreText(card: Node): void {
         label.fontSize = before.size;
         label.lineHeight = before.line;
         label.color = before.color;
+        label.node.getComponent(UITransform)?.setContentSize(before.box);
+        label.node.getComponent(Widget)?.updateAlignment();
     }
 }
 
