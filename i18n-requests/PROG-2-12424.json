@@ -742,6 +742,20 @@
       "screen": "rival",
       "maxWidth": 21,
       "note": "外交與征伐新畫面；白話"
+    },
+    {
+      "key": "ui.rival.ux.won_repel",
+      "zhTW": "擊退敵軍",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "征伐勝利標題；取代「拿下 1 塊領地」（玩家未取得領地）；白話"
+    },
+    {
+      "key": "ui.rival.ux.sortie_win_repel",
+      "zhTW": "打贏：擊退敵軍，還有黃金。",
+      "screen": "rival",
+      "maxWidth": 18,
+      "note": "征伐出發前預覽；取代「拿 1 塊領地」；白話"
     }
   ]
 }
