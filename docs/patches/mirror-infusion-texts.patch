@@ -1,0 +1,153 @@
+From 16a10566fd46648057c0001922c7682f2cd5b019 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:57:32 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E9=8F=A1=E5=83=8F=E7=81=8C?=
+ =?UTF-8?q?=E6=B3=A8=E7=B5=90=E6=9E=9C=E9=A0=81=E4=B9=9D=E6=AC=84=E9=83=BD?=
+ =?UTF-8?q?=E5=A1=AB=EF=BC=8C=E4=B8=8D=E9=9C=B2=E5=87=BA=E5=8D=87=E6=98=9F?=
+ =?UTF-8?q?=E9=A0=81=E9=A0=90=E8=A8=AD=E5=AD=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui/core/UIBloodlineMirrorInfusion.ts      | 18 ++++++++++---
+ assets/scripts/ui/scenes/LobbyScene.ts        |  2 +-
+ i18n-requests/mirror-infusion-1226e.json      | 26 +++++++++++++++++++
+ tests/BloodlineMirrorInfusion.test.ts         | 17 ++++++++++++
+ 4 files changed, 59 insertions(+), 4 deletions(-)
+ create mode 100644 i18n-requests/mirror-infusion-1226e.json
+
+diff --git a/assets/scripts/ui/core/UIBloodlineMirrorInfusion.ts b/assets/scripts/ui/core/UIBloodlineMirrorInfusion.ts
+index 0a796e84d..987c0d605 100644
+--- a/assets/scripts/ui/core/UIBloodlineMirrorInfusion.ts
++++ b/assets/scripts/ui/core/UIBloodlineMirrorInfusion.ts
+@@ -6,13 +6,19 @@
+  */
+ import type { SpiritCard } from '../../core/models/SpiritCard';
+ import type { SpiritCardInfusionState } from '../../core/systems/BloodlineInfusion';
++import type { MirrorStageResultTexts } from './UIBloodlineMirrorStageResult';
+ 
+ export interface MirrorInfusionSession {
+     infuseSpiritCard(uid: string, duplicateCardValue: number, generalId?: string): Promise<SpiritCard | null>;
+ }
+ 
+-/** 依命鏡 layout 節點名給的文字 */
+-export type MirrorInfusionResultTexts = Record<'HeaderTitle' | 'PhaseLabel' | 'MirrorLabel' | 'CrestLabel' | 'ProgressLabel', string>;
++/** 依命鏡 layout 節點名給的文字。和升星結果共用同一頁，九欄都要填，漏填會露出升星頁的預設字 */
++export type MirrorInfusionResultTexts = MirrorStageResultTexts;
++
++/** 查翻譯：沒有該鍵時回傳中文退回字 */
++export type MirrorInfusionLookup = (key: string, zhTW: string) => string;
++
++const zhOnly: MirrorInfusionLookup = (_key, zhTW) => zhTW;
+ 
+ const value = (n: number | undefined): number => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0);
+ 
+@@ -20,8 +26,13 @@ export function buildMirrorInfusionResultTexts(
+     name: string,
+     before: SpiritCardInfusionState,
+     after: SpiritCardInfusionState,
++    tr: MirrorInfusionLookup = zhOnly,
+ ): MirrorInfusionResultTexts {
+     return {
++        StateBadgeLabel: tr('ui.general.ultimate.result.infuse.badge', '英靈強化'),
++        HeaderSubtitle: tr('ui.general.ultimate.result.infuse.subtitle', '重複取得的名將，已用來強化英靈卡'),
++        RarityLabel: tr('ui.general.ultimate.result.infuse.reach', '血脈、英靈、虎符的變化'),
++        PrimaryActionLabel: tr('ui.general.ultimate.result.continue', '繼續'),
+         HeaderTitle: `${name}・強化英靈卡`,
+         PhaseLabel: `血脈等級: Lv${value(before.bloodlineLevel)} → Lv${value(after.bloodlineLevel)}`,
+         MirrorLabel: `英靈濃度: ${value(before.spiritPower)} → ${value(after.spiritPower)}`,
+@@ -36,7 +47,8 @@ export async function runMirrorInfusion(
+     card: Pick<SpiritCard, 'uid' | 'name'> & SpiritCardInfusionState,
+     duplicateCardValue: number,
+     generalId?: string,
++    tr: MirrorInfusionLookup = zhOnly,
+ ): Promise<MirrorInfusionResultTexts | null> {
+     const infused = await session.infuseSpiritCard(card.uid, duplicateCardValue, generalId);
+-    return infused ? buildMirrorInfusionResultTexts(card.name, card, infused) : null;
++    return infused ? buildMirrorInfusionResultTexts(card.name, card, infused, tr) : null;
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f3820e964..6521cdf0e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -10753,7 +10753,7 @@ export class LobbyScene extends Component {
+ 
+     /** DUP-04: infuse a duplicate into the spirit card, then show the result on the mirror ascension page. */
+     public async openBloodlineInfusionResult(card: SpiritCard, duplicateCardValue: number, generalId?: string): Promise<boolean> {
+-        const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId);
++        const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId, (key, zhTW) => services().i18n.tr(key, zhTW));
+         if (!texts) return false;
+         await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
+         return true;
+diff --git a/i18n-requests/mirror-infusion-1226e.json b/i18n-requests/mirror-infusion-1226e.json
+new file mode 100644
+index 000000000..25e267fc4
+--- /dev/null
++++ b/i18n-requests/mirror-infusion-1226e.json
+@@ -0,0 +1,26 @@
++{
++  "task": "mirror-infusion-1226e",
++  "requests": [
++    {
++      "key": "ui.general.ultimate.result.infuse.badge",
++      "zhTW": "英靈強化",
++      "screen": "bloodline-mirror-ascension",
++      "maxWidth": 6,
++      "note": "重複名將灌注英靈卡後的結果頁，左上徽章。"
++    },
++    {
++      "key": "ui.general.ultimate.result.infuse.subtitle",
++      "zhTW": "重複取得的名將，已用來強化英靈卡",
++      "screen": "bloodline-mirror-ascension",
++      "maxWidth": 20,
++      "note": "同一頁的副標。"
++    },
++    {
++      "key": "ui.general.ultimate.result.infuse.reach",
++      "zhTW": "血脈、英靈、虎符的變化",
++      "screen": "bloodline-mirror-ascension",
++      "maxWidth": 14,
++      "note": "同一頁的說明列，下面三行是前後數值。"
++    }
++  ]
++}
+diff --git a/tests/BloodlineMirrorInfusion.test.ts b/tests/BloodlineMirrorInfusion.test.ts
+index 8f269c080..b44427251 100644
+--- a/tests/BloodlineMirrorInfusion.test.ts
++++ b/tests/BloodlineMirrorInfusion.test.ts
+@@ -7,6 +7,7 @@ import { assert, TestSuite } from './TestRunner';
+ import type { SpiritCard } from '../assets/scripts/core/models/SpiritCard';
+ import { applyBloodlineInfusion } from '../assets/scripts/core/systems/BloodlineInfusion';
+ import { buildMirrorInfusionResultTexts, runMirrorInfusion } from '../assets/scripts/ui/core/UIBloodlineMirrorInfusion';
++import { MIRROR_STAGE_RESULT_NODES } from '../assets/scripts/ui/core/UIBloodlineMirrorStageResult';
+ 
+ const LAYOUT = path.resolve(__dirname, '../assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.json');
+ 
+@@ -36,6 +37,22 @@ export function createBloodlineMirrorInfusionSuite(): TestSuite {
+         assert.equals('血脈等級: Lv0 → Lv1', buildMirrorInfusionResultTexts('甲', {}, applyBloodlineInfusion({}, 0)).PhaseLabel);
+     });
+ 
++    suite.test('和升星結果同一頁：九欄都填，不露出升星頁的預設字', () => {
++        const texts = buildMirrorInfusionResultTexts('甲', {}, {});
++        assert.equals([...MIRROR_STAGE_RESULT_NODES].sort().join(','), Object.keys(texts).sort().join(','));
++        for (const value of Object.values(texts)) assert.isTrue(value.length > 0);
++        assert.equals('繼續', texts.PrimaryActionLabel);
++    });
++
++    suite.test('翻譯查表有給就用查表結果；新鍵都登記在翻譯請求', () => {
++        const seen: string[] = [];
++        const texts = buildMirrorInfusionResultTexts('甲', {}, {}, (key) => { seen.push(key); return `[${key}]`; });
++        assert.equals('[ui.general.ultimate.result.continue]', texts.PrimaryActionLabel);
++        const requested = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../i18n-requests/mirror-infusion-1226e.json'), 'utf8'))
++            .requests.map((r: { key: string }) => r.key);
++        for (const key of seen.filter((k) => k.includes('.infuse.'))) assert.isTrue(requested.includes(key), key);
++    });
++
+     suite.test('文字鍵都是命鏡 layout 的 label 節點', () => {
+         const names = labels(JSON.parse(fs.readFileSync(LAYOUT, 'utf8')).root);
+         for (const key of Object.keys(buildMirrorInfusionResultTexts('甲', {}, {}))) assert.isTrue(names.has(key), key);
+-- 
+2.43.0
+
