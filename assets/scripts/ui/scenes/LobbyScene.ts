@@ -4690,7 +4690,8 @@ export class LobbyScene extends Component {
             goldWallet: { gold: () => scene._localGachaService.getCurrencyAmount('gold'), spendGold: (amount) => scene._localGachaService.spendCurrency('gold', amount) },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
-            holdWindow: (id, open) => scene._windows.hold(id, open),
+            // 大廳還沒就緒（俘虜頁等決定窗尚未開出）或換季流程進行中，季報先等著
+            holdWindow: (id, open) => scene._windows.hold(id, open, id === 'chronicle' && (!scene._ready || scene._advancingSeason || scene._seasonPopupQueue !== null)),
             get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },
@@ -5458,9 +5459,16 @@ export class LobbyScene extends Component {
         // 新手開場第四幕：首戰通過後第一次回大廳自動展示紅顏；展示時就記下，不重複彈
         if (services().session.shouldShowOpeningRedFace) {
             // 戰後首次回大廳靜默閘：紅顏池展示不自動彈（記成已展示，不會之後補彈；大廳入口仍可手動開）
-            if (!isReturnFromBattle()) this.openRedFaceShowcase();
-            void services().session.markOpeningRedFaceShown();
+            if (isReturnFromBattle()) void services().session.markOpeningRedFaceShown();
+            else this._autoOpenRedFaceShowcase();
         }
+    }
+
+    /** 開場自動展示：排在俘虜頁等決定窗之後（手動按鈕不經這裡）；真的開出來才記為已展示 */
+    private _autoOpenRedFaceShowcase(): void {
+        if (this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), !this._ready)) return;
+        this.openRedFaceShowcase();
+        void services().session.markOpeningRedFaceShown();
     }
 
     public openRedFaceShowcase(): void {
@@ -6866,6 +6874,7 @@ export class LobbyScene extends Component {
         }
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
+        if (this._epiphanyCard?.asking === true) ids.push('epiphany');
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         if (services().ui.isOpen(UIID.SeasonReport)) ids.push('seasonReport');
         if (!this._eventModals.isIdle()) ids.push('modals');

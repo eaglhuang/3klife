@@ -19,8 +19,8 @@ export class LobbyWindowQueue {
         return this._waiting.has(id);
     }
 
-    public hold(id: string, open: () => void): boolean {
-        if (!this.blocked(id)) {
+    public hold(id: string, open: () => void, busy = false): boolean {
+        if (!busy && !this.blocked(id)) {
             this._waiting.delete(id);
             return false;
         }

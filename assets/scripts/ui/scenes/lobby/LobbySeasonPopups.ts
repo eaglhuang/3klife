@@ -92,14 +92,15 @@ export function syncSeasonEventPopup(ctx: LobbySeasonPopupsContext): void {
  */
 export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext): Promise<void> {
     const wallet = ctx.goldWallet;
-    const popup = new SeasonChroniclePopupController<UIScreenPreviewHost>({
+    const popup: SeasonChroniclePopupController<UIScreenPreviewHost> = new SeasonChroniclePopupController<UIScreenPreviewHost>({
         mountHost: (bindings) => ctx.mountPreviewScreenHost('SeasonChronicleHost', 'season-chronicle-screen', bindings),
+        // 自動開與稍後補開都走這裡：別的窗開著就排隊（已開著的季報不收掉）
         canOpen: () => canShowSeasonChronicle({
             openingUiReady: ctx.openingUiReady,
             openingInProgress: ctx.isOpeningInProgress(),
             onboarding: services().session.onboarding,
             openingLetter: services().session.openingLetter,
-        }),
+        }) && (popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); })),
         onOpened: (host) => ctx.bringNodeToFront(host.node),
         onClosed: () => { void ctx.childGrowthPopup?.refreshAvailability(); },
         apply: (host, view) => {
@@ -142,7 +143,6 @@ export function openSeasonChronicle(ctx: LobbySeasonPopupsContext, trigger: Chro
         fileSeasonDigest(ctx, null);
         return;
     }
-    if (ctx.holdWindow?.('chronicle', () => openSeasonChronicle(ctx, trigger))) return;
     popup.open();
 }
 

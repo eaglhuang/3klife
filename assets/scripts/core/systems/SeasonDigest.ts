@@ -32,9 +32,9 @@ export interface SeasonDigestNote {
     read: boolean;
 }
 
-/** 換季後的 totalSeasonsElapsed 是否屬於精簡季（第 1、2 次換季）。 */
+/** totalSeasonsElapsed 是否屬於精簡季（開局那一季與第 1、2 次換季後）。 */
 export function isEarlyQuietSeason(totalSeasonsElapsed: number): boolean {
-    return Number.isInteger(totalSeasonsElapsed) && totalSeasonsElapsed >= 1 && totalSeasonsElapsed <= EARLY_QUIET_SEASONS;
+    return Number.isInteger(totalSeasonsElapsed) && totalSeasonsElapsed >= 0 && totalSeasonsElapsed <= EARLY_QUIET_SEASONS;
 }
 
 /** 這次換季要彈哪些報表（宿主依它決定，不自己散落判斷） */

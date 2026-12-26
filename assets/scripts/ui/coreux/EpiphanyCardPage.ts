@@ -20,6 +20,9 @@ export class EpiphanyCardPage {
     /** 小卡的節點，宿主用來把它拉到最前 */
     public get node(): Node { return this._page.node; }
 
+    /** 正在等玩家回答（含小卡露出前的延遲） */
+    public get asking(): boolean { return this._resolve !== null; }
+
     private _timer: ReturnType<typeof setTimeout> | null = null;
     private _shownAt: number | null = null;
 
