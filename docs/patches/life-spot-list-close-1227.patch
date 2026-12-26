@@ -1,0 +1,131 @@
+From 1c4dac5c8a2c86eaebd5263f3bf8b8a240641c3f Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:52:17 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E7=86=B1=E9=BB=9E=E6=B8=85?=
+ =?UTF-8?q?=E5=96=AE=E6=8C=89=E8=BF=94=E5=9B=9E=E9=97=9C=E5=BE=97=E6=8E=89?=
+ =?UTF-8?q?=EF=BC=8C=E8=BD=89=E6=A9=AB=E6=8B=BF=E4=B8=8D=E7=95=99=E8=88=8A?=
+ =?UTF-8?q?=E5=B0=BA=E5=AF=B8=E9=81=AE=E7=BD=A9=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   | 23 ++++++++++++-
+ tests/LifeSpotListClose1227.test.ts           | 33 +++++++++++++++++++
+ 2 files changed, 55 insertions(+), 1 deletion(-)
+ create mode 100644 tests/LifeSpotListClose1227.test.ts
+
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 506b13cfa..ee58aa215 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -242,6 +242,7 @@ import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
+ import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
+ import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
+ import { venueListButtonRect, venueListSheet } from '../LifeVenueSpotLayout';
++import { bindPopupEscape } from '../../core/PopupEscape';
+ import { LIFE_VENUE_HOTSPOT_ZH } from './LifeVenueHotspotZh';
+ import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
+ import { figureStoryPlan } from './LifeFigureStoryPlan';
+@@ -776,6 +777,8 @@ export class LifeProtoScene extends Component {
+     private spotListBtn: Node | null = null;
+     private spotListLabel: Label | null = null;
+     private spotListRest: PracticeSpot[] = [];
++    private spotListPanel: Node | null = null;
++    private offSpotListEsc: (() => void) | null = null;
+     private walletHud: WalletHud | null = null;
+     private topBar: LifeStreetTopBar | null = null;
+     private talk: LifeStreetStory | null = null;
+@@ -4172,7 +4175,9 @@ export class LifeProtoScene extends Component {
+         const L = venueListSheet(w, h, this.spotListRest.length);
+         const font = Math.round(18 * unitOf(w, h));
+         const panel = newUiNode(SHOP_PANEL, this.node);
+-        const close = (): void => { if (panel.isValid) panel.destroy(); };
++        const close = (): void => this.closeSpotList();
++        this.spotListPanel = panel;
++        this.offSpotListEsc = bindPopupEscape(() => panel.isValid, close);
+         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 120));
+         placeBox(scrim, -w / 2, -h / 2, w, h);
+         onTapButton(scrim, close);
+@@ -4199,6 +4204,17 @@ export class LifeProtoScene extends Component {
+         button('Close', L.close, this.t('life.street_shop.close'), 'main', () => undefined);
+     }
+ 
++    /** 收掉清單；先從父節點拿掉，同一幀才能照新尺寸重開 */
++    private closeSpotList(): void {
++        this.offSpotListEsc?.();
++        this.offSpotListEsc = null;
++        const panel = this.spotListPanel;
++        this.spotListPanel = null;
++        if (!panel?.isValid) return;
++        panel.removeFromParent();
++        panel.destroy();
++    }
++
+     private hideSpotList(): void {
+         if (this.spotListBtn?.isValid) this.spotListBtn.active = false;
+     }
+@@ -5761,8 +5777,12 @@ export class LifeProtoScene extends Component {
+             this.w = cs.width;
+             this.h = cs.height;
+             this.streetActs.stopAll();
++            // 熱點清單的遮罩是照舊尺寸畫的：收掉，還是直拿就照新尺寸重開
++            const spotListWasOpen = this.spotListPanel?.isValid === true;
++            this.closeSpotList();
+             this.relayout();
+             this.reseatActors();
++            if (spotListWasOpen && this.h > this.w) this.openSpotList();
+             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
+             this.refreshVenueFigures();
+             this.refreshAvatarColumn();
+@@ -6743,6 +6763,7 @@ export class LifeProtoScene extends Component {
+         const step = (name: string, fn: () => void): void => {
+             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
+         };
++        step('spotList.close', () => this.closeSpotList());
+         step('bubbleView.clear', () => setBubbleView(null));
+         step('findBtn.destroy', () => this.findBtn?.destroy());
+         step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
+diff --git a/tests/LifeSpotListClose1227.test.ts b/tests/LifeSpotListClose1227.test.ts
+new file mode 100644
+index 000000000..806b471ac
+--- /dev/null
++++ b/tests/LifeSpotListClose1227.test.ts
+@@ -0,0 +1,33 @@
++/** 「這裡能做什麼」清單：返回鍵關得掉、轉向後不留舊尺寸遮罩（1227-a）。替身節點，不是真 Cocos。 */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const { LifeProtoScene } = require('../assets/scripts/ui/life/cocos/LifeProtoScene') as { LifeProtoScene: { prototype: object } };
++type Loose = Record<string, unknown>;
++
++export function createLifeSpotListClose1227Suite(): TestSuite {
++    const suite = new TestSuite('熱點清單關閉 1227');
++
++    suite.test('收掉清單：解除返回鍵、先脫離父節點再銷毀；重複呼叫無事', () => {
++        const log: string[] = [];
++        const scene = Object.create(LifeProtoScene.prototype) as Loose;
++        Object.assign(scene, {
++            offSpotListEsc: () => log.push('off'),
++            spotListPanel: { isValid: true, removeFromParent: () => log.push('remove'), destroy: () => log.push('destroy') },
++        });
++        const close = (): void => (scene.closeSpotList as () => void).call(scene);
++        close();
++        close();
++        assert.equals('off,remove,destroy', log.join(','));
++    });
++
++    suite.test('接線：開清單綁返回鍵、尺寸一變先收再照直拿重開、離場景收掉', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        assert.isTrue(src.includes('this.offSpotListEsc = bindPopupEscape(() => panel.isValid, close);'));
++        assert.isTrue(src.includes('if (spotListWasOpen && this.h > this.w) this.openSpotList();'));
++        assert.isTrue(src.includes("step('spotList.close', () => this.closeSpotList());"));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
