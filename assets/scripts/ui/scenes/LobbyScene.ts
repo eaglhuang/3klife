@@ -480,6 +480,7 @@ import { MaterialPlate } from '../components/MaterialPlate';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
+import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
 import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
 import { buildMirrorFateStrip } from '../../core/systems/MirrorFateStrip';
@@ -10832,8 +10833,9 @@ export class LobbyScene extends Component {
     private async _showBloodlineStageResult(uiId: UIID, host: UIScreenPreviewHost | null, texts: MirrorStageResultTexts): Promise<void> {
         await services().ui.open(uiId);
         if (!host) return;
-        this._mirrorRedraw.set(host, () => { host.binder?.setTexts(texts); });
-        host.binder?.setTexts(texts);
+        const draw = (): void => { host.binder?.setTexts(texts); if (host.binder) hideEmptyMirrorPlaceholders(host.binder); };
+        this._mirrorRedraw.set(host, draw);
+        draw();
     }
 
     /** 本次升星合併成一頁：第二年起自動開；第一年只暫存，等玩家點「看升星」才開。 */
