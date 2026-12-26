@@ -2275,8 +2275,8 @@ export class UnitRenderer extends Component {
     }
     if (loadReduceMotionPref()) return;
     const home = node.position.clone();
-    const back = (this.getBoardForwardVector(unit.faction) || new Vec3(0, 0, 1)).clone().multiplyScalar(-ULT_BLAST_BACK);
-    const apex = home.clone().add(back).add3f(0, this.unitHeight * ULT_BLAST_LIFT, 0);
+    const fwd = this.getBoardForwardVector(unit.faction) || new Vec3(0, 0, 1);
+    const apex = new Vec3(home.x - fwd.x * ULT_BLAST_BACK, home.y - fwd.y * ULT_BLAST_BACK + this.unitHeight * ULT_BLAST_LIFT, home.z - fwd.z * ULT_BLAST_BACK);
     Tween.stopAllByTarget(node);
     tween(node)
       .to(ULT_BLAST_UP_SEC, { position: apex }, { easing: 'quadOut' })
