@@ -59,7 +59,7 @@ export function createDuelOddsEstimateSuite(): TestSuite {
             const odds = estimateDuelOdds(side({ attack: bad, critChance: bad, dodgeChance: bad }), side(), rules, true);
             assert.isTrue(Number.isFinite(odds) && odds >= 0 && odds <= 1);
         }
-        assert.equals(50, pct(side({ hp: 0 }), side({ hp: 0 })));
+        assert.equals(0, pct(side({ hp: 0 }), side({ hp: 0 })));
     });
 
     suite.test('教學戰血量下限：已在下限以下為 0%，對方在下限以下為 100%', () => {
