@@ -1,11 +1,8 @@
-From fa2c244dc57e9aa8cda88cb9c842066fb129ef1b Mon Sep 17 00:00:00 2001
+From 5b1043253bce1f9d7c0b56948524cb1f2603f386 Mon Sep 17 00:00:00 2001
 From: x <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 23:00:11 +0000
+Date: Sat, 26 Dec 2026 23:01:35 +0000
 Subject: [PATCH] =?UTF-8?q?chore(lobby):=20=E6=B8=85=E6=8E=89=E5=A4=A7?=
  =?UTF-8?q?=E5=BB=B3=E5=B0=8F=E5=9C=B0=E5=9C=96=E7=9A=84=E6=AD=BB=E7=A2=BC?=
- =?UTF-8?q?=EF=BC=9B=E5=82=B3=E4=BB=A4=E9=A1=AF=E7=A4=BA=E4=B8=AD=E8=AE=93?=
- =?UTF-8?q?=E4=BD=8D=E7=B5=A6=E5=B1=95=E9=96=8B=E7=9A=84=E4=BB=8A=E6=97=A5?=
- =?UTF-8?q?=E4=B8=89=E4=BA=8B?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -25,7 +22,6 @@ Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
  .../ui/components/HallMapOwnerLayer.ts.meta   |   9 -
  .../ui/components/HallMapTurnPlayer.ts        | 183 ----------------
  .../ui/components/HallMapTurnPlayer.ts.meta   |   9 -
- assets/scripts/ui/core/LobbyGuideSpeech.ts    |   7 +-
  .../scripts/ui/core/LobbyHallScreenBinder.ts  | 156 +-------------
  assets/scripts/ui/scenes/LobbyScene.ts        |  25 +--
  tests/HallMapFocusPlanner.test.ts             |  93 ---------
@@ -34,7 +30,7 @@ Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
  tests/HallMapSeasonWiring.test.ts             |  19 --
  tests/HallMapStagePose.test.ts                |  77 -------
  tests/Issue2159BattleHudRetreatFixes.test.ts  |  20 +-
- 22 files changed, 30 insertions(+), 1198 deletions(-)
+ 21 files changed, 24 insertions(+), 1197 deletions(-)
  delete mode 100644 assets/resources/data/hall-map/hall-map-layout.json
  delete mode 100644 assets/resources/data/hall-map/hall-map-layout.json.meta
  delete mode 100644 assets/scripts/core/systems/HallMapStagePose.ts
@@ -917,26 +913,8 @@ index 1f1745465..000000000
 -  "subMetas": {},
 -  "userData": {}
 -}
-diff --git a/assets/scripts/ui/core/LobbyGuideSpeech.ts b/assets/scripts/ui/core/LobbyGuideSpeech.ts
-index 69c83f8b6..4e2d1fe92 100644
---- a/assets/scripts/ui/core/LobbyGuideSpeech.ts
-+++ b/assets/scripts/ui/core/LobbyGuideSpeech.ts
-@@ -33,7 +33,12 @@ function watchCards(hall: Node, cards: ReadonlyArray<Node | null>, mine: UiSpeec
-         if (next === null) {
-             mine.destroy();
-             shown = null;
--            tween(waiting).delay(0.5).call(again).start();
-+            const back = (): void => {
-+                if (!hall.isValid) return;
-+                if (!hall.activeInHierarchy) { tween(waiting).delay(0.5).call(back).start(); return; }
-+                again();
-+            };
-+            tween(waiting).delay(0.5).call(back).start();
-             return;
-         }
-         if (next !== top) { top = next; mine.place(at.x, top, at.width); }
 diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
-index 9cdd3f504..de97ad185 100644
+index c15694b26..c79d139dd 100644
 --- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
 +++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
 @@ -8,7 +8,6 @@
@@ -955,7 +933,7 @@ index 9cdd3f504..de97ad185 100644
 +import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
  import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
  import { HallBubbleState } from '../../core/systems/HallBubbleState';
- import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, hallStreetRightInset, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
+ import { clampWalkFloor, landscapeMaxFootY, landscapeSideMargin, landscapeStageFootY, resolveHallLandscapeChrome, resolveHallLandscapeText, resolveHallStreetBottom, setHallHonorGap, setHallStreetBottom, setHallStreetChrome, type HallLandscapeChrome, type LandscapeStageOptions } from '../../core/systems/HallLandscapeChrome';
 @@ -29,8 +28,6 @@ import type { HallStageCast } from '../../core/systems/HallStageDirector';
  import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
  import type { HallStageLayout } from '../../core/systems/HallStagePlanner';
@@ -1190,7 +1168,7 @@ index 9cdd3f504..de97ad185 100644
          const node = new Node('HallStageCrowd');
          node.layer = this._screenRoot.layer;
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 2032e05ce..c4a69292d 100644
+index 1ab98f5d7..d1126e02a 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
 @@ -67,13 +67,12 @@ import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambit
@@ -1217,7 +1195,7 @@ index 2032e05ce..c4a69292d 100644
      /** 勢力圖州色重畫（PROG-2-10479）；大廳資料載入後注入 */
      private _refreshHallMapOwners: (() => void) | null = null;
      private _hallBoard: HallBoardPanelController | null = null;
-@@ -6573,14 +6570,13 @@ export class LobbyScene extends Component {
+@@ -6572,14 +6569,13 @@ export class LobbyScene extends Component {
      }
  
      private async _mountLobbyHall(): Promise<void> {
@@ -1233,7 +1211,7 @@ index 2032e05ce..c4a69292d 100644
              this._loadDataJson<HallMapEventCatalog>('data/hall-map/hall-map-events'),
              this._loadDataJson<{ provinces: HallMapProvinceSource[] }>('data/hall-map/han13-provinces'),
          ]);
-@@ -6640,9 +6636,6 @@ export class LobbyScene extends Component {
+@@ -6639,9 +6635,6 @@ export class LobbyScene extends Component {
                      canPairTalk: () => this._canLobbyTalk(),
                  }
                  : null,
@@ -1243,7 +1221,7 @@ index 2032e05ce..c4a69292d 100644
          });
          host.node.active = false;
          this._mountMoreMenu(host.node);
-@@ -6651,9 +6644,9 @@ export class LobbyScene extends Component {
+@@ -6650,9 +6643,9 @@ export class LobbyScene extends Component {
          this._sortieHint = this._createSortieHint(host.node);
          // 頂欄先用真資料，不讓設計稿的年季文字閃一下（PROG-2-9130）
          this._refreshLobbyHallTopbar();
@@ -1256,7 +1234,7 @@ index 2032e05ce..c4a69292d 100644
              // 州歸屬依最新勢力推算（PROG-2-10479）：注入州中心與根據地，之後換季、事件後讀取即最新
              const centroids = provinceFile.provinces.filter((p) => Array.isArray(p.centroid)).map((p) => ({ id: p.id, centroid: p.centroid! }));
              services().session.setHallMapGeometry({ provinces: centroids, seats: mapCatalog.nationSeats });
-@@ -6672,11 +6665,7 @@ export class LobbyScene extends Component {
+@@ -6671,11 +6664,7 @@ export class LobbyScene extends Component {
                      const drained = services().session.drainWorldEvents();
                      const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
                      this._refreshHallMapOwners?.();
@@ -1268,7 +1246,7 @@ index 2032e05ce..c4a69292d 100644
                  }),
              );
          }
-@@ -6918,10 +6907,6 @@ export class LobbyScene extends Component {
+@@ -6917,10 +6906,6 @@ export class LobbyScene extends Component {
          this._refreshLobbyHallTopbar();
          this._refreshLobbyHallMissions();
          this._lobbyHall?.openStage();

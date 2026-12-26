@@ -1,0 +1,60 @@
+From c2ff13dca1294e67cbac77eb28fc1ca59308589c Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:02:32 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E5=82=B3=E4=BB=A4=E9=A1=AF?=
+ =?UTF-8?q?=E7=A4=BA=E4=B8=AD=E8=AE=93=E4=BD=8D=E7=B5=A6=E5=B1=95=E9=96=8B?=
+ =?UTF-8?q?=E7=9A=84=E4=BB=8A=E6=97=A5=E4=B8=89=E4=BA=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/core/LobbyGuideSpeech.ts | 24 ++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/assets/scripts/ui/core/LobbyGuideSpeech.ts b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+index 2550bb1be..ea07e5dc2 100644
+--- a/assets/scripts/ui/core/LobbyGuideSpeech.ts
++++ b/assets/scripts/ui/core/LobbyGuideSpeech.ts
+@@ -24,6 +24,29 @@ export function guideSpeechTop(bottoms: ReadonlyArray<number | null>, fallback:
+     return top - height >= floor ? top : null;
+ }
+ 
++/** 顯示中玩家展開今日三事：往下讓；讓不下就收起，等三事收起再出現 */
++function watchCards(hall: Node, cards: ReadonlyArray<Node | null>, mine: UiSpeechHandle, at: { x: number; top: number; width: number; height: number; fallback: number; gap: number; floor: number }, again: () => void): void {
++    let top = at.top;
++    const back = (): void => {
++        if (!hall.isValid) return;
++        if (!hall.activeInHierarchy) { tween(waiting).delay(0.5).call(back).start(); return; }
++        again();
++    };
++    const look = (): void => {
++        if (shown !== mine || !hall.isValid) return;
++        const next = guideSpeechTop(cards.map((card) => bottomOf(hall, card)), at.fallback, at.height, at.gap, at.floor);
++        if (next === null) {
++            mine.destroy();
++            shown = null;
++            tween(waiting).delay(0.5).call(back).start();
++            return;
++        }
++        if (next !== top) { top = next; mine.place(at.x, top, at.width); }
++        tween(waiting).delay(0.25).call(look).start();
++    };
++    tween(waiting).delay(0.25).call(look).start();
++}
++
+ /** 大廳場景銷毀時呼叫：大廳畫面跨場景保留，等待中的重試要跟著停 */
+ export function cancelLobbyGuideSpeech(): void {
+     Tween.stopAllByTarget(waiting);
+@@ -60,6 +83,7 @@ export function showLobbyGuideSpeech(hall: Node, cards: ReadonlyArray<Node | nul
+         return mine;
+     }
+     mine.place(x, top, width);
++    if (landscape) watchCards(hall, cards, mine, { x, top, width, height, fallback, gap, floor: -size.height / 2 + uiPx(LANDSCAPE_DOCK) }, () => showLobbyGuideSpeech(hall, cards, message, seconds, face));
+     return mine;
+ }
+ 
+-- 
+2.43.0
+
