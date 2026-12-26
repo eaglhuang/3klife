@@ -1,0 +1,271 @@
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 822533e07..5c74ea917 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -36,7 +36,7 @@ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
+ import { HallSeasonFxLayer } from '../components/HallSeasonFxLayer';
+ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+-import { skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
++import { skyShownKey, skyStateOfSession, skyWeather } from '../life/LifeSkyWeather';
+ import type { MapWeatherState } from '../life/LifeSkyWeather';
+ import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+@@ -181,6 +181,7 @@ export class LobbyHallScreenBinder {
+     private _crowd: HallStageCrowd | null = null;
+     private _sunBeams: HallSunBeamLayer | null = null;
+     private _weatherFx: AmbientWeatherLayer | null = null;
++    private _skyShown: { seasonIndex: number; daypart: 'day' | 'night'; key: string } | null = null;
+     private _stage: LobbyHallStageController | null = null;
+     private _bubbleTimer: ReturnType<typeof setTimeout> | null = null;
+     /** 泡泡同一時間只有一個：誰開著、計時代號（連點不疊、舊計時不誤關） */
+@@ -630,13 +631,9 @@ export class LobbyHallScreenBinder {
+         // The static design sunrays sit above the wall panels and ignore weather; the beam layer replaces them.
+         const designRays = findUcufNode(this._screenRoot, 'lobby-hall-screen.sunrays');
+         if (designRays) designRays.active = false;
+-        let state: MapWeatherState = { seasonIndex, seatId: null };
+-        try {
+-            state = { ...skyStateOfSession(services().session), seasonIndex };
+-        } catch {
+-            /* session not ready: default region */
+-        }
+-        const plan = skyWeather(state, new Date(), typeof location === 'undefined' ? null : location.search);
++        const now = new Date();
++        const plan = this._skyNow(seasonIndex, now);
++        this._skyShown = { seasonIndex, daypart, key: skyShownKey(plan, now) };
+         const size = view.getVisibleSize();
+         this._weatherFx = this._weatherFx ?? this._createWeatherLayer();
+         this._weatherFx.show(plan.effects, size.width, size.height, daypart === 'day');
+@@ -646,6 +643,24 @@ export class LobbyHallScreenBinder {
+         this._sunBeams?.show(plan.sky, daypart, size.width, size.height);
+     }
+ 
++    private _skyNow(seasonIndex: number, now: Date): ReturnType<typeof skyWeather> {
++        let state: MapWeatherState = { seasonIndex, seatId: null };
++        try {
++            state = { ...skyStateOfSession(services().session), seasonIndex };
++        } catch {
++            /* session not ready: default region */
++        }
++        return skyWeather(state, now, typeof location === 'undefined' ? null : location.search);
++    }
++
++    /** 換日或回到大廳時對一次：日期或天氣跟畫面上的不同才重畫（還沒畫過就不動） */
++    refreshSkyIfChanged(): void {
++        const shown = this._skyShown;
++        if (!shown) return;
++        const now = new Date();
++        if (skyShownKey(this._skyNow(shown.seasonIndex, now), now) !== shown.key) this._refreshWeather(shown.seasonIndex, shown.daypart);
++    }
++
+     /** Above characters, below the top bar and panels. */
+     private _createWeatherLayer(): AmbientWeatherLayer {
+         const node = new Node('HallWeatherFx');
+diff --git a/assets/scripts/ui/life/LifeSkyWeather.ts b/assets/scripts/ui/life/LifeSkyWeather.ts
+index 77b490dc1..c05ba6311 100644
+--- a/assets/scripts/ui/life/LifeSkyWeather.ts
++++ b/assets/scripts/ui/life/LifeSkyWeather.ts
+@@ -8,7 +8,7 @@ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/Ambie
+ import type { AmbientForced, AmbientKind } from '../../core/systems/AmbientWeatherFx';
+ import { hallWeatherDateKey } from '../../core/systems/HallWeather';
+ import type { HallWeather } from '../../core/systems/HallWeather';
+-import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable } from '../../core/systems/WorldWeather';
++import { currentWorldWeather, isRainyWeather, validateWorldWeatherTable, worldWeatherDay } from '../../core/systems/WorldWeather';
+ import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
+ import { SLOTS_PER_DAY } from '../../core/life/LifeClock';
+ import { pilotStartDayOffset } from '../../core/life/LifeRoutinePilot';
+@@ -70,6 +70,11 @@ export function skyWeather(state: MapWeatherState, now: Date, search: string | n
+     return { weather: shared, sky, effects };
+ }
+ 
++/** 畫面上那份天空的記號：換日（兩種午夜任一）、天氣或粒子不同就不一樣 */
++export function skyShownKey(plan: SkyWeather, now: Date): string {
++    return `${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}|${plan.sky}|${plan.effects.join('+')}`;
++}
++
+ export interface SkySession {
+     readonly playerHallMapSeat: string | null;
+     readonly gameTime: { readonly currentYear: number; readonly currentSeason: number };
+diff --git a/assets/scripts/ui/life/SkyDayWatch.ts b/assets/scripts/ui/life/SkyDayWatch.ts
+new file mode 100644
+index 000000000..9283d64bd
+--- /dev/null
++++ b/assets/scripts/ui/life/SkyDayWatch.ts
+@@ -0,0 +1,40 @@
++/**
++ * SkyDayWatch — 「天氣的日期換了就重畫一次」的時機（純 TS，不依賴 cc）
++ *
++ * 不每幀檢查：排一次性的計時到下一個換日點，另外在回到畫面時對一次。
++ * 換日點有兩個：裝置的午夜（雷雨擲籤、節慶用）與 UTC+8 午夜（全遊戲共用的天氣日），取先到的。
++ * check 自己比對日期與天氣，沒變就不重畫。
++ */
++const DAY_MS = 24 * 60 * 60 * 1000;
++const WORLD_OFFSET_MS = 8 * 60 * 60 * 1000;
++
++export function msToNextSkyDay(nowMs: number): number {
++    const local = new Date(nowMs);
++    const nextLocal = new Date(local.getFullYear(), local.getMonth(), local.getDate() + 1).getTime();
++    const nextWorld = (Math.floor((nowMs + WORLD_OFFSET_MS) / DAY_MS) + 1) * DAY_MS - WORLD_OFFSET_MS;
++    return Math.min(nextLocal, nextWorld) - nowMs + 1000; // 多等一秒，避免計時器早到
++}
++
++export interface SkyDayWatchHooks {
++    /** 回到畫面（App 回前景、疊層關掉）時呼叫 handler；回傳取消訂閱 */
++    readonly returns: ReadonlyArray<(handler: () => void) => () => void>;
++    readonly now?: () => number;
++    readonly setTimer?: (handler: () => void, ms: number) => unknown;
++    readonly clearTimer?: (timer: unknown) => void;
++}
++
++export function watchSkyDay(check: () => void, hooks: SkyDayWatchHooks): () => void {
++    const now = hooks.now ?? Date.now;
++    const setTimer = hooks.setTimer ?? ((handler: () => void, ms: number): unknown => setTimeout(handler, ms));
++    const clearTimer = hooks.clearTimer ?? ((timer: unknown): void => clearTimeout(timer as ReturnType<typeof setTimeout>));
++    let timer: unknown = null;
++    const arm = (): void => {
++        timer = setTimer(() => { check(); arm(); }, msToNextSkyDay(now()));
++    };
++    const offs = hooks.returns.map((on) => on(check));
++    arm();
++    return () => {
++        clearTimer(timer);
++        offs.forEach((off) => off());
++    };
++}
+diff --git a/assets/scripts/ui/life/SkyDayWatch.ts.meta b/assets/scripts/ui/life/SkyDayWatch.ts.meta
+new file mode 100644
+index 000000000..040727e03
+--- /dev/null
++++ b/assets/scripts/ui/life/SkyDayWatch.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "4adc7ede-83fd-4d5a-8b01-1f341ff4619b",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 65490ae5f..f9b8347c7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -53,7 +53,7 @@ import { inspiredTacticName } from '../../core/systems/InspiredTacticMap';
+ import { skillNameOf } from '../../core/systems/skill/SkillCatalog';
+ import { parseLimitedPoolRates, parseLimitedPoolWindows } from '../../core/systems/LimitedPoolSchedule';
+ import { expandLimitedPoolRotations, parseLimitedPoolRotations } from '../../core/systems/LimitedPoolRotation';
+-import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game } from 'cc';
++import { _decorator, assetManager, AudioClip, BlockInputEvents, Button, Canvas, Color, Component, director, JsonAsset, Label, LabelOutline, Mask, Node, Sprite, SpriteFrame, sys, Texture2D, tween, Tween, UIOpacity, UITransform, Widget, resources, input, Input, EventKeyboard, KeyCode, game, Game } from 'cc';
+ import { view as ccView, Vec3 } from 'cc';
+ import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines';
+ import { MindRequestPanel } from '../components/mind/MindRequestPanel';
+@@ -98,6 +98,7 @@ import type { GameTimeState } from '../../core/systems/GameClock';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
++import { watchSkyDay } from '../life/SkyDayWatch';
+ import { LifeStreetEntryButton, openStreetFindPerson } from '../life/cocos/LifeStreetEntry';
+ import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
+ import { isDetailFindButtonVisible } from '../components/general-detail/DetailFindButtonRule';
+@@ -1123,6 +1124,7 @@ export class LobbyScene extends Component {
+     /** 回大廳不重建：去戰鬥前停放已掛的介面（Issue #2120） */
+     private readonly _retention = new LobbyScreenRetention(() => services().i18n.currentLocale);
+     private _offBeforeSwitch: (() => void) | null = null;
++    private _offSkyWatch: (() => void) | null = null;
+     private _offLobbyBridges: Array<() => void> = [];
+ 
+     /** 等待 LobbyScene 資料初始化完成（供 headless smoke route 使用） */
+@@ -1636,6 +1638,8 @@ export class LobbyScene extends Component {
+         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
+         this._lobbyHall?.stopStageTicking();
+         this._lobbyHall = null;
++        this._offSkyWatch?.();
++        this._offSkyWatch = null;
+         this._offBeforeSwitch?.();
+         this._offBeforeSwitch = null;
+         this._funDirectorStop?.();
+@@ -6612,6 +6616,17 @@ export class LobbyScene extends Component {
+             this._refreshCityHub();
+             this._openCategoryShortcut();
+         };
++        // 停在大廳跨日、從大街（疊層）或背景回來：天氣對一次，不同才重畫
++        this._offSkyWatch?.();
++        this._offSkyWatch = watchSkyDay(() => this._lobbyHall?.refreshSkyIfChanged(), {
++            returns: [
++                (check) => { game.on(Game.EVENT_SHOW, check); return () => { game.off(Game.EVENT_SHOW, check); }; },
++                (check) => {
++                    this.node.on(Node.EventType.CHILD_REMOVED, check);
++                    return () => { if (this.node?.isValid) this.node.off(Node.EventType.CHILD_REMOVED, check); };
++                },
++            ],
++        });
+         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
+             themeConfig,
+             fxConfig,
+diff --git a/tests/SkyDayRefresh.test.ts b/tests/SkyDayRefresh.test.ts
+new file mode 100644
+index 000000000..a9c97a9eb
+--- /dev/null
++++ b/tests/SkyDayRefresh.test.ts
+@@ -0,0 +1,60 @@
++// 天氣換日重畫：排到下一個午夜、回到畫面時對一次，不每幀檢查
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { msToNextSkyDay, watchSkyDay } from '../assets/scripts/ui/life/SkyDayWatch';
++import { skyShownKey, skyWeather } from '../assets/scripts/ui/life/LifeSkyWeather';
++
++export function createSkyDayRefreshSuite(): TestSuite {
++    const suite = new TestSuite('SkyDayRefresh');
++    const HOUR = 3600_000;
++    const source = (p: string): string => readFileSync(join(__dirname, '../assets/scripts', p), 'utf8');
++
++    suite.test('下一次：裝置午夜與 UTC+8 午夜取先到的，晚一秒', () => {
++        const local = new Date(2026, 11, 26, 23, 0, 0).getTime();
++        const world = Date.UTC(2026, 11, 26, 15, 0, 0); // UTC+8 的 23:00
++        assert.isTrue(msToNextSkyDay(local) <= HOUR + 1000);
++        assert.isTrue(msToNextSkyDay(world) <= HOUR + 1000);
++        assert.isTrue(msToNextSkyDay(local) > 0);
++    });
++
++    suite.test('計時到了對一次並排下一次；回到畫面也對；解除後都停', () => {
++        const timers: Array<(() => void) | null> = [];
++        let checks = 0;
++        let back: (() => void) | null = null;
++        const off = watchSkyDay(() => { checks++; }, {
++            returns: [(check) => { back = check; return () => { back = null; }; }],
++            now: () => 0,
++            setTimer: (fn) => timers.push(fn) - 1,
++            clearTimer: (i) => { timers[i as number] = null; },
++        });
++        assert.equals('0,1', `${checks},${timers.length}`);
++        timers[0]!();
++        assert.equals('1,2', `${checks},${timers.length}`);
++        (back as unknown as () => void)();
++        assert.equals('2,2', `${checks},${timers.length}`);
++        off();
++        assert.equals(null, timers[1]);
++        assert.equals(null, back);
++    });
++
++    suite.test('記號：同一天同天氣不變，換日就變', () => {
++        const key = (d: Date): string => skyShownKey(skyWeather({ seasonIndex: 2, seatId: 'yang', gameYear: 1, slotSeq: 99 }, d, null), d);
++        const noon = new Date(2027, 0, 5, 12, 0, 0);
++        assert.equals(key(noon), key(new Date(noon.getTime() + 60_000)));
++        assert.isTrue(key(noon) !== key(new Date(noon.getTime() + 24 * HOUR)));
++    });
++
++    suite.test('大廳接線：換日與回畫面時比對，沒變不重畫', () => {
++        const binder = source('ui/core/LobbyHallScreenBinder.ts');
++        assert.contains(binder, 'if (skyShownKey(this._skyNow(shown.seasonIndex, now), now) !== shown.key) this._refreshWeather(shown.seasonIndex, shown.daypart);');
++        const lobby = source('ui/scenes/LobbyScene.ts');
++        assert.contains(lobby, 'watchSkyDay(() => this._lobbyHall?.refreshSkyIfChanged(), {');
++        assert.contains(lobby, 'game.on(Game.EVENT_SHOW, check)');
++        assert.contains(lobby, 'this.node.on(Node.EventType.CHILD_REMOVED, check)');
++        // 大街的重建鍵本來就含兩種日期
++        assert.contains(source('ui/life/cocos/LifeProtoScene.ts'), '${hallWeatherDateKey(now)}|${worldWeatherDay(now.getTime())}');
++    });
++
++    return suite;
++}
