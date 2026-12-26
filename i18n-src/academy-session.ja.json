@@ -27,5 +27,7 @@
   "ui.academy.mood_turn.DOWN_QUARREL.line": "同窓と些細な口げんか。気分が沈んだ",
   "ui.academy.mood_turn.DOWN_RAIN.line": "急な雨で服が濡れた。気分が沈んだ",
   "ui.academy.mood_turn.DOWN_PEN.line": "愛用の筆をなくした。気分が沈んだ",
-  "ui.academy.flow.sess.rest_energy_only": "気分が普通なら体力のみ回復"
+  "ui.academy.flow.sess.rest_energy_only": "気分が普通なら体力のみ回復",
+  "ui.academy.mobile.wide_leave": "中断",
+  "ui.academy.mobile.wide_leave_sub": "進行は保持"
 }

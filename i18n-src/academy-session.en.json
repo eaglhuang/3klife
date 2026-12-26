@@ -27,5 +27,7 @@
   "ui.academy.mood_turn.DOWN_QUARREL.line": "A petty spat with a classmate. Mood down.",
   "ui.academy.mood_turn.DOWN_RAIN.line": "Sudden rain soaked your clothes. Mood down.",
   "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down.",
-  "ui.academy.flow.sess.rest_energy_only": "Normal mood: energy only"
+  "ui.academy.flow.sess.rest_energy_only": "Normal mood: energy only",
+  "ui.academy.mobile.wide_leave": "Leave",
+  "ui.academy.mobile.wide_leave_sub": "Progress saved"
 }
