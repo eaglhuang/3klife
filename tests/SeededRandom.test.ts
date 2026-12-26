@@ -106,7 +106,7 @@ export function createSeededRandomSuite(): TestSuite {
     });
     suite.test('宿命與培育中途存檔：後續休息和訓練結果一致', async () => {
         const save = new PlayerSaveService(new MemoryStorageAdapter());
-        const child = unveilGeneral({ ...general('child', '男', 5), status: 'Mystery', hiddenFlags: ['mystery-phase'] }).general;
+        const child = unveilGeneral({ ...general('child', '男', 15), status: 'Mystery', hiddenFlags: ['mystery-phase'] }).general;
         const original = setup(21, save, [child]);
         new UnveilingService(original.roster, original.session.randomSource).choose('child', 'defy');
         const nurture = (value: ReturnType<typeof setup>) => {

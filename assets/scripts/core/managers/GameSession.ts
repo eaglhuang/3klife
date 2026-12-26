@@ -8025,7 +8025,7 @@ export class GameSession implements AcademyRecordPort {
     public missionGeneralFacts(): MissionGeneralFacts[] {
         const nurturing = this._nurturingIds();
         return this._rosterRead().map((g) => {
-            const reasons = checkDeployable(g, { nurturingIds: nurturing }).reasons;
+            const reasons = checkDeployable(g, { nurturingIds: nurturing, academyNotRequired: true }).reasons;
             const block: MissionBlock[] = [];
             if (reasons.includes('dead')) block.push('dead');
             if (reasons.includes('captive')) block.push('captive');

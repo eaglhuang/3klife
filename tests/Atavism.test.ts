@@ -33,7 +33,7 @@ const birth = (generals: GeneralConfig[]): GeneralConfig => {
 
 function rig(genes: GeneralGeneConfig[], seeds: AncestralPeak[], round: number) {
     const kid = unveilGeneral({
-        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id: 'kid', name: 'kid', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'], genes, atavismSeeds: seeds,
     } as unknown as UnveilingGeneral).general;

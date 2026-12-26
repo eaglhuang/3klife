@@ -12,6 +12,7 @@
  * Unity 對照：像把玩家的 SaveData 裡的 HeroInstance，轉成戰鬥場景用的 BattleUnitData，
  * 戰鬥結束再用 BattleReport 把結果寫回 HeroInstance（等同 ScriptableObject → Runtime Instance 的來回）。
  */
+import { academyEnrollRules } from './nurture/AcademyEnrollRules';
 import { Faction } from '../../shared/CommonEnums';
 import { toLibraryTacticId } from './InspiredTacticMap';
 import { tacticLoadoutCapacity } from './TacticLoadout';
@@ -118,6 +119,10 @@ export interface DeployCheck {
 }
 
 export interface DeployOptions {
+    /** 不看學府結業（大廳任務不是出戰） */
+    academyNotRequired?: boolean;
+    /** 劇情場特許不必學府結業的 id（六位少年第一年守城；接口，尚未接線） */
+    storyExemptIds?: readonly string[];
     /** 正在培育中的子嗣 id（培育期間不能出戰） */
     nurturingIds?: readonly string[];
     /** 正在出大廳任務的武將 id（PROG-2-9130） */
@@ -136,6 +141,16 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
     return general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
 }
 
+/** 掛在 hiddenFlags 上：這位子嗣要滿入學年齡且念完學府才能出戰。舊存檔沒有這個旗標，原本能出戰的照舊能出戰 */
+export const NEEDS_ACADEMY_FLAG = 'needs-academy';
+
+/** 還在等學府結業（學府結業時寫 academyGradSettled） */
+export function awaitsAcademy(general: GeneralConfig): boolean {
+    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean };
+    if (!(g.hiddenFlags ?? []).includes(NEEDS_ACADEMY_FLAG)) return false;
+    return !(g.academyGradSettled === true && (g.age ?? 0) >= academyEnrollRules().minEnrollAge);
+}
+
 /** 子嗣（有開獎 / 宿命痕跡）必須畢業才能出戰；抽卡來的成年武將沒有這些痕跡，直接可用 */
 function isUngraduatedOffspring(general: BattleRosterGeneral): boolean {
     if (general.graduationRating) return false;
@@ -148,7 +163,8 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
     if (g.status === GENERAL_STATUS_DEAD) reasons.push('dead');
     if (g.captivity) reasons.push('captive');
     if (g.isMentorCard) reasons.push('retired-mentor');
-    if (isUngraduatedOffspring(g)) reasons.push('not-graduated');
+    const academyBlocks = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id) && awaitsAcademy(g);
+    if (isUngraduatedOffspring(g) || academyBlocks) reasons.push('not-graduated');
     if (vitalityOf(g) < BATTLE_MIN_VITALITY) reasons.push('low-vitality');
     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');

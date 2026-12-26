@@ -1,6 +1,9 @@
 /**
  * NextGenerationE2E — 「下一代走到戰場」整條鏈（真的服務層，不點畫面）。
- * 新檔 → 結緣 → 生子 → 開獎 → 宿命 → 教官 → 培育 → 畢業 → 可出戰 → 打一場。
+ * 出戰規則：滿 15 歲且學府結業。
+ * 親生子：新檔 → 結緣 → 生子 → 開獎 → 宿命 → 長到 15 → 教官 → 培育 → 畢業 → 學府 → 可出戰 → 打一場。
+ * 開局少主：長到 15 → 學府 → 打一場。
+ * 學府的 36 回合沒有在這裡逐回合打（AcademyFlowController 的測試在管），這裡給一份已結業的修業紀錄走正式結業。
  * 哪一步斷掉，失敗訊息會寫「斷在第幾步」。畫面（按鈕、彈窗、版面）不在這條測試範圍內。
  */
 import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
@@ -12,6 +15,10 @@ import { getStarterSeedlingConfig } from '../assets/scripts/core/services/Starte
 import { isGuestMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
 import { MENTOR_POOL_ID, parseSupportCatalog } from '../assets/scripts/core/systems/MentorSupportCatalog';
 import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
+import { AcademyFlowController } from '../assets/scripts/ui/core/AcademyFlowController';
+import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
+import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { createGeneral } from '../assets/scripts/battle/views/BattleSceneLoader';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
@@ -54,6 +61,66 @@ async function step<T>(label: string, run: () => T | Promise<T>): Promise<T> {
 
 const find = (s: ReturnType<typeof services>, id: string): any => s.session.roster.find((g) => g.id === id);
 
+/** 學府入學名單與資格照大廳的接法；通過後以已結業的修業紀錄走正式結業 */
+async function attendAcademy(s: ReturnType<typeof services>, childId: string): Promise<void> {
+    const academy = new AcademyFlowController({
+        roster: () => s.session.roster,
+        nurtureBlockReasons: (id: string) => s.nurture.checkStart(id).reasons,
+    } as any);
+    const candidate = academy.enrollChildren().find((g) => g.id === childId);
+    assert.isTrue(!!candidate, '學府入學名單上沒有這個孩子');
+    const eligibility = academy.eligibility(candidate!);
+    assert.equals(0, eligibility.yearsShort, '學府說年齡不足');
+    assert.isFalse(eligibility.blocked, `學府擋入學：${s.nurture.checkStart(childId).reasons.join(',')}`);
+    const general = find(s, childId);
+    const fresh = createAcademySnapshot({
+        worldSeed: 'w', clanUuid: s.session.clanUuid, childId, academyId: AcademyId.YINGCHUAN, admissionTurn: 0,
+        initialStats: { str: general.str, lea: general.lea, int: general.int, pol: general.pol, cha: general.cha },
+    }, YINGCHUAN_GIMMICK);
+    const done = { ...fresh, graduated: true, stats: { str: 210, lea: 180, int: 150, pol: 120, cha: 140 } };
+    s.session.setAcademyRecord({ committed: done, before: null, action: null, acknowledged: true } as any);
+    assert.isTrue(!!(await s.session.graduateFromAcademy(childId, done)), '學府結業沒有成功');
+}
+
+async function growTo(s: ReturnType<typeof services>, id: string, age: number): Promise<void> {
+    for (let season = 0; season < 60 && (find(s, id)?.age ?? 0) < age; season++) await s.session.advanceSeason(200000 + season);
+    assert.isTrue((find(s, id)?.age ?? 0) >= age, `長不到 ${age} 歲（現在 ${find(s, id)?.age}）`);
+}
+
+async function leadAndFight(s: ReturnType<typeof services>, childId: string): Promise<void> {
+    await step('可出戰並設為主將', async () => {
+        const check = s.session.checkDeployable(childId);
+        assert.isTrue(check.eligible, `不可出戰：${check.reasons.join(',')}`);
+        assert.isTrue(await s.session.setLeadGeneral(childId), '設不了主將');
+        assert.equals(childId, s.session.resolveLeadGeneralId('zhang-fei'));
+    });
+
+        await step('打一場', async () => {
+            const hero = await createGeneral(childId, Faction.Player); // 戰場場景建主將的同一支函式
+            assert.equals(childId, hero.id, '戰場上的主將不是這個孩子');
+            const enemy = await createGeneral('cao-cao', Faction.Enemy);
+            const ctrl = new BattleController();
+            ctrl.initBattle(hero, enemy);
+            assert.equals(childId, ctrl.state.playerGeneral?.id, '戰場上的主將不是這個孩子');
+            let result: string = 'ongoing';
+            let turns = 0;
+            let deployed = 0;
+            while (result === 'ongoing' && turns < 200) {
+                if (ctrl.tryDeployTroop(TroopType.Infantry, turns % 5).ok) deployed++;
+                result = ctrl.resolvePlayerTurn();
+                if (result === 'ongoing') result = ctrl.resolveEnemyTurn();
+                if (result === 'ongoing') result = ctrl.finalizeEnemyTurn();
+                turns++;
+            }
+            assert.isTrue(deployed > 0, '一隊兵都派不出去');
+            assert.isTrue(result !== 'ongoing', `${turns} 回合還分不出勝負`);
+            await s.session.recordBattle([], result as any, { stageId: 'next-generation-e2e' } as any);
+            await s.session.save();
+            assert.isTrue(!!find(s, childId), '戰後孩子不見了');
+            console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
+        });
+}
+
 export function createNextGenerationE2ESuite(): TestSuite {
     const suite = new TestSuite('NextGenerationE2E (下一代走到戰場)');
 
@@ -92,6 +159,12 @@ export function createNextGenerationE2ESuite(): TestSuite {
             await flow.chooseFate('accept');
             assert.equals('accept', find(s, childId).fate.choice);
         });
+
+        await step('滿 15 歲前不能培育也不能出戰', () => {
+            assert.isTrue(s.nurture.checkStart(childId).reasons.includes('child-underage'), '5 歲竟然能培育');
+            assert.isFalse(s.session.checkDeployable(childId).eligible);
+        });
+        await step('長到 15 歲', () => growTo(s, childId, 15));
 
         if (drawMentors) await step('5 取得教官（開局教官券抽支援卡）', async () => {
             const catalog = parseSupportCatalog(data('mentor-support-cards.json'));
@@ -140,58 +213,26 @@ export function createNextGenerationE2ESuite(): TestSuite {
             assert.isTrue(!!find(s, childId).graduationRating, '畢業後沒有評等');
         });
 
-        await step('8 可出戰並設為主將', async () => {
-            const check = s.session.checkDeployable(childId);
-            assert.isTrue(check.eligible, `不可出戰：${check.reasons.join(',')}`);
-            assert.isTrue(await s.session.setLeadGeneral(childId), '設不了主將');
-            assert.equals(childId, s.session.resolveLeadGeneralId('zhang-fei'));
+        await step('8 培育畢業還不能出戰', () => {
+            assert.equals('not-graduated', s.session.checkDeployable(childId).reasons.join(','));
         });
-
-        await step('9 打一場', async () => {
-            const hero = await createGeneral(childId, Faction.Player); // 戰場場景建主將的同一支函式
-            assert.equals(childId, hero.id, '戰場上的主將不是這個孩子');
-            const enemy = await createGeneral('cao-cao', Faction.Enemy);
-            const ctrl = new BattleController();
-            ctrl.initBattle(hero, enemy);
-            assert.equals(childId, ctrl.state.playerGeneral?.id, '戰場上的主將不是這個孩子');
-            let result: string = 'ongoing';
-            let turns = 0;
-            let deployed = 0;
-            while (result === 'ongoing' && turns < 200) {
-                if (ctrl.tryDeployTroop(TroopType.Infantry, turns % 5).ok) deployed++;
-                result = ctrl.resolvePlayerTurn();
-                if (result === 'ongoing') result = ctrl.resolveEnemyTurn();
-                if (result === 'ongoing') result = ctrl.finalizeEnemyTurn();
-                turns++;
-            }
-            assert.isTrue(deployed > 0, '一隊兵都派不出去');
-            assert.isTrue(result !== 'ongoing', `${turns} 回合還分不出勝負`);
-            await s.session.recordBattle([], result as any, { stageId: 'next-generation-e2e' } as any);
-            await s.session.save();
-            assert.isTrue(!!find(s, childId), '戰後孩子不見了');
-            console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
-        });
+        await step('9 學府結業', () => attendAcademy(s, childId));
+        await leadAndFight(s, childId);
     });
 
     suite.test('親生子：新檔到打完一場', chain(true));
     suite.test('親生子：沒有任何教官卡也走得通（客卿名儒任教）', chain(false));
 
-    // 待修（B 線備 status 補丁中）：開局 7 歲少主帶 mystery-phase 但沒有 status: 'Mystery'，永遠不開獎、不能培育出戰。
-    // 補丁進來前這條記錄現況並通過；補丁進來後自動改走「要開得了獎」的斷言。
-    suite.test('開局 7 歲少主：開獎（待修案例）', () => withFreshGame(async (s) => {
+    suite.test('開局 7 歲少主：15 歲入學府、結業、出戰', () => withFreshGame(async (s) => {
         const id = getStarterSeedlingConfig().childId;
-        await step('少主在名冊', () => assert.isTrue(!!find(s, id), '新檔沒有 7 歲少主'));
-        const fixed = String(find(s, id).status ?? '').toLowerCase() === 'mystery';
-        await s.session.advanceSeason(1000);
-        if (fixed) {
-            await step('少主開獎', () => assert.isTrue(!!find(s, id).fate, 'status 已是 Mystery，換季後仍沒開獎'));
-        } else {
-            console.log('      ⚠ 待修：開局 7 歲少主缺 status:Mystery，換季不開獎，無法培育與出戰');
-            await step('少主現況', () => {
-                assert.isTrue(!find(s, id).fate, '少主開獎了但 status 不是 Mystery：現況變了，請更新這條');
-                assert.isTrue(s.nurture.checkStart(id).reasons.includes('not-unveiled'), '少主不能培育的原因變了，請更新這條');
-            });
-        }
+        await step('少主在名冊、開局不能出戰', () => {
+            assert.equals(7, find(s, id)?.age);
+            assert.isFalse(s.session.checkDeployable(id).eligible);
+        });
+        await step('長到 15 歲', () => growTo(s, id, 15));
+        await step('沒念學府仍不能出戰', () => assert.equals('not-graduated', s.session.checkDeployable(id).reasons.join(',')));
+        await step('學府結業', () => attendAcademy(s, id));
+        await leadAndFight(s, id);
     }));
 
     return suite;

@@ -30,6 +30,8 @@ async function unveilAndGraduate(w: World, childId: string, mentors: MentorCard[
     await advanceUntil(w, () => !!find(w, childId)?.fate, 40);
     assert.isTrue(!!find(w, childId)?.fate, `${childId} 應已開獎`);
     w.unveiling.choose(childId, 'accept');
+    // 滿 15 歲才能培育
+    await advanceUntil(w, () => (find(w, childId)?.age ?? 0) >= 15, 60);
     await advanceUntil(w, () => w.session.gameTime.currentMode === GameTimeMode.Nurture, 6);
     w.nurture.startWithCards(childId, mentors);
     let current = w.nurture.getSession(childId)!;

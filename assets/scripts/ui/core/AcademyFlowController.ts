@@ -17,6 +17,8 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { awaitsAcademy } from '../../core/systems/BattleRoster';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
@@ -244,6 +246,7 @@ export interface AcademyChildLike {
     /** 開局義子標記（PROG-2-9609，11/21 使用者裁決第 29 條）：趙雲、關羽、諸葛亮 */
     adoptSource?: string;
     graduationRating?: string;
+    hiddenFlags?: string[];
     captivity?: unknown;
     /** 宿敵武將 id（外出相遇候選用）；缺值＝沒有宿敵資料 */
     rivalIds?: readonly string[];
@@ -766,7 +769,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 可選的子嗣：活著、已選宿命或投靠少年或開局義子、尚未結業且未被俘（PROG-2-9609，11/21 使用者裁決第 29 條） */
     public enrollChildren(): AcademyChildLike[] {
         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
-            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter') && !g.graduationRating && !g.captivity);
+            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
+            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
     }
 
     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */
@@ -774,7 +778,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const rules = academyEnrollRules();
         const minAge = rules.minEnrollAge;
         return this._deps.roster()
-            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && !g.graduationRating && !g.captivity)
+            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity)
             .filter((g) => (g.age ?? 0) < minAge)
             .map((g) => {
                 const age = Math.floor(g.age ?? 0);
@@ -922,7 +926,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
     public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
         const age = checkEnrollAge(child.age ?? 0);
-        const reasons = this._deps.nurtureBlockReasons(child.id).filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0);
+        // 培育畢業、還沒念學府的：「已畢業」不擋入學
+        const waiting = awaitsAcademy(child as unknown as GeneralConfig);
+        const reasons = this._deps.nurtureBlockReasons(child.id)
+            .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
         return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
     }
 
@@ -2216,7 +2223,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 漏掉的風華祭；已結業且結算過的舊紀錄不再補 */
     private _festivalOwed(snap: Readonly<AcademyStateSnapshot>): boolean {
         if (!academyFestivalOwed(snap)) return false;
-        return !snap.graduated || !this._deps.roster().find((g) => g.id === snap.childId)?.graduationRating;
+        const child = this._deps.roster().find((g) => g.id === snap.childId);
+        return !snap.graduated || !child?.graduationRating || awaitsAcademy(child as unknown as GeneralConfig);
     }
 
     /** 進學府時補演（QA 快進、顯示不了或上次中途關掉而漏掉的） */

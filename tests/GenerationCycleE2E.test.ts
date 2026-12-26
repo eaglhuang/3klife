@@ -50,6 +50,8 @@ export function createGenerationCycleE2ESuite(): TestSuite {
         assert.isTrue(!!(find(w, childId) as UnveilingGeneral).fate?.choice, '宿命選擇存讀檔後保留');
 
         // 培育畢業
+        // 滿 15 歲才能培育
+        for (let i = 0; i < 40; i++) await w.session.advanceSeason();
         guard = 0;
         while (w.session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await w.session.advanceSeason();
         w.nurture.start(childId);

@@ -9,7 +9,7 @@ import { chooseFate, unveilGeneral, UnveilingGeneral } from '../assets/scripts/c
 
 const pupil = (type = 'purple') => {
     const base = {
-        id: 'kid', name: '子嗣', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id: 'kid', name: '子嗣', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'],
         genes: [{ id: 'gene_x', type, level: 3, displayName: '秘密名字', isLocked: true, discoveryLevel: 45 }],
