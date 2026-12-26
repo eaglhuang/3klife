@@ -143,6 +143,7 @@ import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
 import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
 import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
+import { mountOpeningLetterPage } from '../components/OpeningLetterPage';
 import { seasonWrapOf } from '../../core/systems/SeasonWrapFill';
 import { LobbySeasonWrap, seasonWrapSettleOf, type SeasonWrapAdvanceResult } from './lobby/LobbySeasonWrap';
 import { mountSeasonWrapPage } from '../season-wrap/SeasonWrapPage';
@@ -4294,6 +4295,11 @@ export class LobbyScene extends Component {
                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
                 openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
+                openingLetterPage: (host, text, onClose) => {
+                    // 版型面板只留節點（彈窗判定看它），畫面換成整頁；掛在同層，面板轉向重建不會把信拆掉
+                    for (const child of host.children) child.active = false;
+                    return mountOpeningLetterPage(host.parent ?? host, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose);
+                },
                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
                 // 幕府大堂開著時城市畫面被整個蓋住：改框大堂上的同功能入口（PROG-2-2226）
                 focusTutorial: (host) => {

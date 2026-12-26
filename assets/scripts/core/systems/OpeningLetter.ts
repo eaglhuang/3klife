@@ -50,3 +50,13 @@ export function splitLetterParagraphs(body: string): string[] {
         .map((paragraph) => paragraph.trim())
         .filter((paragraph) => paragraph.length > 0);
 }
+
+/** 開場信整頁的尺寸（css px）：內文 ≥18、按鈕高 ≥48，直橫同一套 */
+export const OPENING_LETTER_PAGE = { title: 22, body: 18, line: 27, button: 56, gap: 12, maxWidth: 640 } as const;
+
+/** 本文需要的高度（css px）。寬度打九折估行數、再多一行，寧可多留也不讓引擎把字縮小 */
+export function openingLetterTextHeight(paragraphs: readonly string[], widthCss: number, textWidth: (text: string, font: number) => number): number {
+    const usable = Math.max(OPENING_LETTER_PAGE.body, widthCss * 0.9);
+    const lines = paragraphs.reduce((sum, p) => sum + Math.max(1, Math.ceil(textWidth(p, OPENING_LETTER_PAGE.body) / usable)), 0);
+    return (lines + Math.max(0, paragraphs.length - 1) + 1) * OPENING_LETTER_PAGE.line;
+}
