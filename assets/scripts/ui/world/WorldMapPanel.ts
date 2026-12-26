@@ -82,6 +82,8 @@ import raidsJson from '../../../resources/data/frontier-raids.provisional.json';
 import garrisonJson from '../../../resources/data/city-garrison-grain.provisional.json';
 import { garrisonCardStats, garrisonIndex, grainText } from './CityGarrison';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+import { WORLD_SEASON_FX_ON, worldSeasonFxEffects } from '../../core/world/WorldSeasonFx';
 
 const { ccclass } = _decorator;
 
@@ -251,6 +253,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 季末演出中：面板自己的標題與兩顆鈕收起來 */
     private _showing = false;
     private _closeAfterShow = false;
+    /** 大地圖四季特效（只含季節；季節由 setSeasonFx 傳入 GameClock 的值） */
+    private _seasonFx: AmbientWeatherLayer | null = null;
+    private _seasonIndex: number | null = null;
 
     /** 取得或建立面板（掛在父節點底下，全螢幕）。 */
     public static ensure(parent: Node): WorldMapPanel {
@@ -461,6 +466,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         try {
             this._syncPageBackground(false);
             this._show?.stop();
+            this._seasonFx?.stop();
             this._endOverlayFade();
             this._releaseTerrain();
             this._cities?.clearFaces();
@@ -741,6 +747,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const center = { x: -this._panX / prevScale, y: -this._panY / prevScale };
         this._portrait = portrait;
         this._cities?.setPortrait(portrait);
+        this._applySeasonFx();
         const barH = this._layoutButtons(W, H);
         this._barH = barH;
         this._fit = coverFit(W, H, barH, MAP_W, MAP_H);
@@ -1511,8 +1518,41 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._closeAfterShow = true;
     }
 
+    /** 季節特效入口：season 來自 GameClock.currentSeason（1 春 2 夏 3 秋 4 冬）；未知傳 null。 */
+    public setSeasonFx(seasonIndex: number | null): void {
+        this._seasonIndex = seasonIndex;
+        this._applySeasonFx();
+    }
+
+    /** 演出中、面板關閉時收起；直橫轉向時重鋪滿。特效節點不接收點擊。 */
+    private _applySeasonFx(): void {
+        const ui = this.node.getComponent(UITransform);
+        const effects = worldSeasonFxEffects({
+            enabled: WORLD_SEASON_FX_ON,
+            seasonIndex: this.node.active && !this._showing ? this._seasonIndex : null,
+            weather: null,
+            dateKey: '',
+        });
+        if (!ui || effects.length === 0 || !this._content) {
+            this._seasonFx?.stop();
+            return;
+        }
+        if (!this._seasonFx) {
+            const n = new Node('WorldSeasonFx');
+            n.layer = this.node.layer;
+            n.addComponent(UITransform);
+            this.node.addChild(n);
+            // 疊在地圖內容之上、頂欄與按鈕之下；全圖半透明，不擋字
+            if (this._content.parent === this.node) n.setSiblingIndex(this._content.getSiblingIndex() + 1);
+            this._seasonFx = n.addComponent(AmbientWeatherLayer);
+        }
+        this._seasonFx.node.getComponent(UITransform)?.setContentSize(ui.width, ui.height);
+        this._seasonFx.show(effects, ui.width, ui.height, true);
+    }
+
     private _setShowing(on: boolean): void {
         this._showing = on;
+        this._applySeasonFx();
         if (!on) this._setChromeAlpha(1);
         // 季末演出照原本鋪滿畫面、逐城平移；結束回到看得到全圖
         this._zoom = ZOOM_MIN;
