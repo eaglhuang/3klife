@@ -1,0 +1,319 @@
+diff --git a/assets/scripts/core/dialogue/LifeSkillLineService.ts b/assets/scripts/core/dialogue/LifeSkillLineService.ts
+index baf5785d0..1fa62cf6f 100644
+--- a/assets/scripts/core/dialogue/LifeSkillLineService.ts
++++ b/assets/scripts/core/dialogue/LifeSkillLineService.ts
+@@ -2,2 +2,3 @@
+ import { fateLoreBlocked, visibleFateLines } from '../config/FateLoreVisibility';
++import { isBrewBarred, mentionsBrew } from '../systems/AdultGate';
+ 
+@@ -196,4 +197,7 @@ export class LifeSkillLineService {
+         const personal = slot?.personal[generalId];
++        // 未成年做菜時不講釀酒、喝酒的句子
++        const barred = isBrewBarred(generalId, skillId);
++        const ok = (line: string): boolean => !barred || !mentionsBrew(line);
+         if (Array.isArray(personal)) {
+-            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0 && !fateLoreBlocked(l));
++            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0 && !fateLoreBlocked(l) && ok(l));
+             if (usable.length > 0) {
+@@ -206,10 +210,10 @@ export class LifeSkillLineService {
+         const extra = slot ? fullSliceOf(slot.full[generalId] ?? [], kind) : [];
+-        const pool = visibleFateLines([...(typeof own === 'string' && own.trim() ? [own] : []), ...extra]);
++        const pool = visibleFateLines([...(typeof own === 'string' && own.trim() ? [own] : []), ...extra]).filter(ok);
+         if (pool.length > 0) return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
+-        return this._genericLine(kind);
++        return this._genericLine(kind, ok);
+     }
+ 
+-    private _genericLine(kind: LifeSkillLineKind): string {
++    private _genericLine(kind: LifeSkillLineKind, ok: (line: string) => boolean): string {
+         const locales = this._deps.generic.locales;
+-        const pool = locales[this._deps.locale()]?.[kind] ?? locales[FALLBACK_LOCALE]?.[kind] ?? [];
++        const pool = (locales[this._deps.locale()]?.[kind] ?? locales[FALLBACK_LOCALE]?.[kind] ?? []).filter(ok);
+         if (pool.length === 0) return '';
+diff --git a/assets/scripts/core/life/skillplay/PlayWorkOutput.ts b/assets/scripts/core/life/skillplay/PlayWorkOutput.ts
+index 8b0ddbc5a..e741085b2 100644
+--- a/assets/scripts/core/life/skillplay/PlayWorkOutput.ts
++++ b/assets/scripts/core/life/skillplay/PlayWorkOutput.ts
+@@ -9,2 +9,3 @@ import worksData from '../../../../resources/data/life-skill-works.json';
+ import type { PlayResult } from './SkillPlayTypes';
++import { isAdultId, mentionsBrew } from '../../systems/AdultGate';
+ 
+@@ -24,3 +25,3 @@ const DATA = worksData as unknown as WorksFile;
+ /** 這局玩法做出什麼成品；失敗或該技能沒有成品表回 null */
+-export function playWorkOutput(skillId: string, r: Pick<PlayResult, 'outcome' | 'bonusRatio'>, level: number): PlayWorkOutput | null {
++export function playWorkOutput(skillId: string, r: Pick<PlayResult, 'outcome' | 'bonusRatio'>, level: number, generalId?: string): PlayWorkOutput | null {
+     if (r.outcome !== 'success' && r.outcome !== 'draw') return null;
+@@ -30,3 +31,9 @@ export function playWorkOutput(skillId: string, r: Pick<PlayResult, 'outcome' |
+     const tier = r.outcome === 'draw' ? 1 : Math.max(1, Math.min(rows.length, byLevel));
+-    const row = rows.find((w) => w.tier === tier) ?? rows[0];
++    let row = rows.find((w) => w.tier === tier) ?? rows[0];
++    // 未成年做不出酒：往下找最高的非酒作品；分數仍照原本的階算
++    if (generalId !== undefined && !isAdultId(generalId) && mentionsBrew(row.name)) {
++        const dishes = rows.filter((w) => !mentionsBrew(w.name) && w.tier <= tier).sort((x, y) => y.tier - x.tier);
++        if (dishes.length === 0) return null;
++        row = dishes[0];
++    }
+     const ratio = Math.max(0, Math.min(1, r.bonusRatio));
+diff --git a/assets/scripts/core/life/skillplay/SkillPlayRewardTier.ts b/assets/scripts/core/life/skillplay/SkillPlayRewardTier.ts
+index a32a5cd01..8edf0c93d 100644
+--- a/assets/scripts/core/life/skillplay/SkillPlayRewardTier.ts
++++ b/assets/scripts/core/life/skillplay/SkillPlayRewardTier.ts
+@@ -43,2 +43,3 @@ export interface PracticeGoodsFacts {
+     readonly skillNameKey: string;
++    readonly skillNameZh?: string;
+     readonly product: { readonly nameKey: string; readonly nameZh?: string; readonly count: number } | null;
+@@ -48,3 +49,3 @@ export function practiceRewardGoods(f: PracticeGoodsFacts): RewardGoods[] {
+     const rows: RewardGoods[] = [];
+-    if (f.leveledUp) rows.push({ kind: 'skill', nameKey: f.skillNameKey, fromLevel: f.levelBefore, toLevel: f.levelAfter });
++    if (f.leveledUp) rows.push({ kind: 'skill', nameKey: f.skillNameKey, ...(f.skillNameZh ? { nameZh: f.skillNameZh } : {}), fromLevel: f.levelBefore, toLevel: f.levelAfter });
+     if (f.product && f.product.count > 0) {
+diff --git a/assets/scripts/core/life/work/LifeWorkDesk.ts b/assets/scripts/core/life/work/LifeWorkDesk.ts
+index 70abaf68a..500284803 100644
+--- a/assets/scripts/core/life/work/LifeWorkDesk.ts
++++ b/assets/scripts/core/life/work/LifeWorkDesk.ts
+@@ -4,2 +4,3 @@
+  */
++import { isAdultId } from '../../systems/AdultGate';
+ import type { EnergyLevel } from '../LifeEnergy';
+@@ -68,2 +69,4 @@ export class LifeWorkDesk {
+         if (!workJobOf(req.venueId, this.file) || !id) return 'no_job';
++        // 未成年不能進酒館打工
++        if (req.venueId === 'mkt_tavern' && !isAdultId(id)) return 'no_job';
+         if (!this.port.purse.ready) return 'closed';
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 80a7a4783..96542a015 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -101,2 +101,7 @@ export const MINOR_BLOCKED_LINES: ReadonlySet<string> = new Set([
+     'お前は兄弟同然だ。この酒、半分やるよ。',
++    // 烹飪場景句：講酒香的那句
++    '酒香飄出去，客人準會循味而來。',
++    '酒香飘出去，客人准会循味而来。',
++    'The aroma drifts out; the guests will follow their noses.',
++    '酒の香りが流れれば、客は自然と来るさ。',
+ ]);
+@@ -107 +112,17 @@ export function isLineBlockedFor(generalId: string, text: string | null | undefi
+ }
++
++/** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
++export const BREW_SKILL_ID = 'cooking_brew';
++const BREW_WORDS = /酒|釀|酿|醸|\bwines?\b|\bbrew/i;
++
++/** 這個字串（作品名或台詞）是不是在講酒、釀酒 */
++export function mentionsBrew(text: string): boolean {
++    return BREW_WORDS.test(text);
++}
++
++/** 未成年的烹飪技能顯示名（主翻譯檔未收，暫用中文） */
++export const BREWLESS_SKILL_NAME = '做菜';
++
++export function isBrewBarred(generalId: string, skillId: string): boolean {
++    return skillId === BREW_SKILL_ID && !isAdultId(generalId);
++}
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
+index 945692378..0f22d3223 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3LifeSkillCard.ts
+@@ -78,3 +78,3 @@ export class Ds3LifeSkillCard {
+             const hobby = row.hobby ? ` ${t('life.skill.panel.hobby')}` : '';
+-            cell.label.string = `${t(row.nameKey)} ${t(row.levelNameKey)}${hobby}`;
++            cell.label.string = `${row.nameText ?? t(row.nameKey)} ${t(row.levelNameKey)}${hobby}`;
+             cell.label.color = row.hobby ? FILL_HOBBY : TEXT;
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts
+index 77e43cb93..7ac020752 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3OverviewChild.ts
+@@ -13,3 +13,3 @@ import { services } from '../../../core/managers/ServiceLoader';
+ import { Ds3LifeSkillCard } from './CharacterDs3LifeSkillCard';
+-import { buildSkillRows } from '../../life/LifeSkillPresenter';
++import { brewlessRows, buildSkillRows } from '../../life/LifeSkillPresenter';
+ import { starRankRowView } from '../../core/StarRankRowView';
+@@ -274,3 +274,3 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
+         for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(src.generalId, s.id, src.stats);
+-        const rows = buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id));
++        const rows = brewlessRows(src.generalId, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id)));
+         this._lifeSkillCard.render(stack, rows, (k, ...a) => this.t(k, ...a), LIFE_SKILL_BEFORE, src.generalId);
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailModel.ts b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+index f5dedc2c1..ac71796d8 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailModel.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+@@ -353,3 +353,3 @@ export function buildLife(ctx: GeneralDetailContext): LifeView {
+             skillId: row.skillId,
+-            name: gameText(ctx, row.nameKey) || row.skillId,
++            name: row.nameText ?? (gameText(ctx, row.nameKey) || row.skillId),
+             level: gameText(ctx, row.levelNameKey),
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index 2be94db60..83ce9ba10 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -23,3 +23,3 @@ import { resolveStat } from '../components/general-detail/GeneralDetailFormatter
+ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
+-import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
++import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+ import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
+@@ -289,3 +289,3 @@ function lifeRowsOf(general: GeneralConfig): LifeSkillRow[] {
+     for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(general.id, s.id, stats);
+-    return buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id));
++    return brewlessRows(general.id, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id)));
+ }
+diff --git a/assets/scripts/ui/life/LifeSkillPresenter.ts b/assets/scripts/ui/life/LifeSkillPresenter.ts
+index 6ef99b613..ccbbd6372 100644
+--- a/assets/scripts/ui/life/LifeSkillPresenter.ts
++++ b/assets/scripts/ui/life/LifeSkillPresenter.ts
+@@ -7,2 +7,3 @@
+  */
++import { BREWLESS_SKILL_NAME, isBrewBarred } from '../../core/systems/AdultGate';
+ import { DEFAULT_LIFE_SKILLS, DEFAULT_LINEAGE_COMPAT, expOfLevel, levelOfExp, lifeHobbyCompat } from '../../core/life/LifeSkills';
+@@ -14,2 +15,4 @@ export interface LifeSkillRow {
+     nameKey: string;
++    /** 有值就直接顯示它，不查 nameKey（未成年的烹飪叫做菜） */
++    nameText?: string;
+     level: number;
+@@ -181 +184,6 @@ export function buildHighPerkRows(skillId: string, level: number, cfg: LifeSkill
+ }
++
++/** 未成年的烹飪列改叫「做菜」 */
++export function brewlessRows(generalId: string, rows: LifeSkillRow[]): LifeSkillRow[] {
++    return rows.map((row) => (isBrewBarred(generalId, row.skillId) ? { ...row, nameText: BREWLESS_SKILL_NAME } : row));
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index b326a9ec1..29e7fab3a 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -13,3 +13,3 @@
+  */
+-import { isAdultId } from '../../../core/systems/AdultGate';
++import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+ import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
+@@ -4938,2 +4938,9 @@ export class LifeProtoScene extends Component {
+ 
++    /** 練習入口按鈕名：在場代練的是未成年時，烹飪叫做菜 */
++    private spotLabel(spot: PracticeSpot): string {
++        const present = this.actors.find((a) => a.arrived && a.sceneId === spot.sceneId);
++        const id = present ? this.realIdOfActor(present.id) : this.pickStandInGeneral()?.id;
++        return id && isBrewBarred(id, spot.skillId) ? BREWLESS_SKILL_NAME : this.t(spot.labelKey);
++    }
++
+     /** 點練習熱區：以該場景內在場的武將開練（同時只開一個；無人在場不開） */
+@@ -4994,3 +5001,3 @@ export class LifeProtoScene extends Component {
+         if (f.sellHere) {
+-            spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`, kind: 'extra', label: this.t(spot.labelKey), onTap: () => this.onPracticeSpot(spot) }));
++            spots.forEach(({ spot }) => buttons.push({ id: `spot:${spot.skillId}`, kind: 'extra', label: this.spotLabel(spot), onTap: () => this.onPracticeSpot(spot) }));
+         }
+@@ -5051,3 +5058,3 @@ export class LifeProtoScene extends Component {
+         if (shopSpots.length > 0) {
+-            const buttons = shopSpots.map((sp) => ({ label: this.t(sp.labelKey), onTap: () => this.onPracticeSpot(sp) }));
++            const buttons = shopSpots.map((sp) => ({ label: this.spotLabel(sp), onTap: () => this.onPracticeSpot(sp) }));
+             buttons.push({ label: this.t('life.street_shop.close'), onTap: () => undefined });
+@@ -5390,3 +5397,3 @@ export class LifeProtoScene extends Component {
+                 const def = DEFAULT_LIFE_CATALOG.skills.find((s) => s.id === best);
+-                const skill = def ? this.tOrZh(def.nameKey ?? `life.skill.${best}`, def.name ?? best) : best;
++                const skill = isBrewBarred(req.worker.generalId, best) ? BREWLESS_SKILL_NAME : def ? this.tOrZh(def.nameKey ?? `life.skill.${best}`, def.name ?? best) : best;
+                 const blocked = this.workDesk().blockOf(req);
+@@ -6382,7 +6389,10 @@ export class LifeProtoScene extends Component {
+                 && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
+-            lineOf: (actorId, generalId) => sceneLineText({
+-                sceneId: this.practiceSceneId,
+-                personality: personalityFrom(this.rosterPersonalityOf(actorId)),
+-                skillLevels: services().session.lifeSkills.levels(generalId),
+-            }, (k) => this.t(k), Math.random),
++            lineOf: (actorId, generalId) => {
++                const text = sceneLineText({
++                    sceneId: this.practiceSceneId,
++                    personality: personalityFrom(this.rosterPersonalityOf(actorId)),
++                    skillLevels: services().session.lifeSkills.levels(generalId),
++                }, (k) => this.t(k), Math.random);
++                return isLineBlockedFor(generalId, text) ? null : text;
++            },
+             say: (actorId, text, seconds, onTap) => {
+diff --git a/assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts b/assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts
+index 049d0cd2e..1d1d047e7 100644
+--- a/assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeSkillPracticePanel.ts
+@@ -31,2 +31,3 @@ import { findSkillPlay } from '../../../core/life/skillplay/SkillPlayRegistry';
+ import { endCardKeyOf, RESULT_LEFT_COL_WIDTH, RESULT_QUIP_BOX, toNextExpText } from '../../../core/life/skillplay/EndCard';
++import { isBrewBarred, mentionsBrew } from '../../../core/systems/AdultGate';
+ import { playWorkOutput } from '../../../core/life/skillplay/PlayWorkOutput';
+@@ -638,3 +639,4 @@ export class LifeSkillPracticePanel extends Component {
+         const drawText = drawKey ? this.t(drawKey) : '';
+-        const playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
++        let playText = drawText && drawText !== drawKey ? drawText : (playKey ? this.t(playKey) : '');
++        if (isBrewBarred(this.generalId, this.skillKey) && mentionsBrew(playText)) playText = '';
+         const text = playText && playText !== playKey ? playText : this.lineSource().lineFor(this.generalId, game, kind);
+@@ -691,2 +693,3 @@ export class LifeSkillPracticePanel extends Component {
+     private skillTitle(skillId: string): string {
++        if (isBrewBarred(this.generalId, skillId)) return this.tf('life.skill.cooking_kitchen', '做菜');
+         const k = `life.skill.${skillId}`;
+@@ -761,3 +764,3 @@ export class LifeSkillPracticePanel extends Component {
+         this.playElapsed = 0;
+-        this.titleLb.string = this.t(entry.def.nameKey);
++        this.titleLb.string = isBrewBarred(this.generalId, this.skillKey) ? this.skillTitle(this.skillKey) : this.t(entry.def.nameKey);
+         this.hintLb.string = this.t(entry.def.hintKey);
+@@ -813,3 +816,3 @@ export class LifeSkillPracticePanel extends Component {
+         if (this.rewardScreen) return;
+-        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter) : null;
++        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter, this.generalId) : null;
+         const goods = practiceRewardGoods({
+@@ -818,3 +821,5 @@ export class LifeSkillPracticePanel extends Component {
+             levelAfter: out.levelAfter,
+-            skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
++            ...(isBrewBarred(this.generalId, this.skillKey)
++                ? { skillNameKey: 'life.skill.cooking_kitchen', skillNameZh: '做菜' }
++                : { skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '' }),
+             // 顯示名以實際入庫的品項為準（item.grant 的 goodId）：鍵用品項 id 的道具名鍵，翻譯缺鍵時退回成品表中文名；查不到成品才退回作品名
+@@ -1054,3 +1059,3 @@ export class LifeSkillPracticePanel extends Component {
+         if (!r) return '';
+-        const prod = playWorkOutput(skillId, r, level);
++        const prod = playWorkOutput(skillId, r, level, this.generalId);
+         if (!prod) return '';
+@@ -1159,3 +1164,4 @@ export class LifeSkillPracticePanel extends Component {
+     private showPerks(skillId: string, level: number): void {
+-        const rows = skillId ? buildHighPerkRows(skillId, level) : [];
++        // 未成年做菜不顯示傳承因子（因子叫「豪飲」）
++        const rows = (skillId ? buildHighPerkRows(skillId, level) : []).filter((r) => !(r.kind === 'inherit' && isBrewBarred(this.generalId, skillId)));
+         for (let i = 0; i < this.perkLbs.length; i++) {
+diff --git a/tests/MinorLines.test.ts b/tests/MinorLines.test.ts
+index 27ee6ed6b..9aef87b89 100644
+--- a/tests/MinorLines.test.ts
++++ b/tests/MinorLines.test.ts
+@@ -10,2 +10,5 @@ import { stageTraitOf } from '../assets/scripts/core/fun/FunStageLines';
+ import { GiftReactionService } from '../assets/scripts/core/dialogue/GiftReactionService';
++import { playWorkOutput } from '../assets/scripts/core/life/skillplay/PlayWorkOutput';
++import { LifeSkillLineService } from '../assets/scripts/core/dialogue/LifeSkillLineService';
++import { brewlessRows } from '../assets/scripts/ui/life/LifeSkillPresenter';
+ import { classifyGrabDrop } from '../assets/scripts/ui/life/LifeGrabDrop';
+@@ -119,2 +122,34 @@ export function createMinorLinesSuite(): TestSuite {
+ 
++    suite.test('少年做菜不出酒：任何等級拿到的都是菜；成人照舊', async () => {
++        const made = (id: string, level: number): string => playWorkOutput('cooking_brew', { outcome: 'success', bonusRatio: 1 }, level, id)?.name ?? '';
++        for (let level = 0; level <= 6; level++) {
++            await asAge(15, () => { for (const id of YOUTH) assert.isTrue(!!made(id, level) && !/酒|釀/.test(made(id, level))); });
++        }
++        await asAge(30, () => { assert.equals('陳年佳釀', made('guan-yu', 6)); });
++    });
++
++    suite.test('少年做菜時的台詞不提釀酒、喝酒（四語）', async () => {
++        for (const locale of LOCALES) {
++            let seed = 0;
++            const service = new LifeSkillLineService({
++                loader: { load: async (path: string) => { try { return read(path); } catch { return null; } }, release: () => undefined },
++                generic: read('data/life-skill-lines-generic') as never,
++                locale: () => locale,
++                random: () => (seed = (seed + 0.137) % 1),
++            });
++            await service.enter('cooking_brew');
++            await asAge(15, () => {
++                for (const id of YOUTH) for (const kind of ['start', 'good', 'fail_or_idle'] as const) {
++                    for (let i = 0; i < 30; i++) assert.isTrue(!/酒|釀|酿|醸|\bwines?\b|\bbrew/i.test(service.lineFor(id, 'cooking_brew', kind)));
++                }
++            });
++        }
++    });
++
++    suite.test('少年的烹飪技能列叫做菜，其他技能與成人不變', async () => {
++        const rows = [{ skillId: 'cooking_brew' }, { skillId: 'fishing' }] as never;
++        await asAge(15, () => { assert.equals('做菜,', brewlessRows('guan-yu', rows).map((r) => r.nameText ?? '').join(',')); });
++        await asAge(30, () => { assert.equals(',', brewlessRows('guan-yu', rows).map((r) => r.nameText ?? '').join(',')); });
++    });
++
+     suite.test('少年拖不進酒館，茶館照常', () => {
