@@ -119,6 +119,8 @@ interface Walker {
     wanted: boolean;
     /** Q 圖已換上 */
     ready: boolean;
+    /** 指定落點（腳底）；null＝沒指定，照地面帶排 */
+    spot: { x: number; y: number } | null;
 }
 
 /** 把節點與子孫都放到畫面用的圖層；預設圖層會畫在大街底圖後面，看不到 */
@@ -138,6 +140,9 @@ export class CivilianStreetLayer {
     /** 目前方向的人數上限，與最近一次設定的目標人數 */
     private cap = CIVILIAN_STREET.maxVisibleLandscape;
     private lastTarget = 0;
+    /** 指定落點與左右走動量；null＝沒指定 */
+    private spots: readonly { x: number; y: number }[] | null = null;
+    private spotRoam = 0;
     /** 這位此刻不能上場（例：街上有未成年街坊時的醉漢、歌女） */
     public blocked: (index: number) => boolean = () => false;
 
@@ -181,6 +186,8 @@ export class CivilianStreetLayer {
      */
     public place(band: CivilianBand, inside = false, diameter = this.diameter, avoid: TalkRect[] = []): void {
         this.resize(diameter);
+        this.spots = null;
+        for (const w of this.walkers) w.spot = null;
         this.band = band;
         this.avoid = avoid;
         this.footY = inside ? band.y : band.y + this.diameter * CIVILIAN_STREET.footRel;
@@ -188,6 +195,29 @@ export class CivilianStreetLayer {
         for (const w of this.walkers) this.seat(w);
         // 直橫切換或重排後，人數仍依最近一次的目標與上限
         this.setCrowd(this.lastTarget);
+    }
+
+    /** 指定落點排位：第 n 位上場的人站第 n 個落點，只在 roam 內走動；落點不夠的不上場 */
+    public placeAt(spots: readonly { x: number; y: number }[], diameter: number, roam: number): void {
+        this.resize(diameter);
+        this.spots = spots;
+        this.spotRoam = roam;
+        this.setCrowd(this.lastTarget);
+    }
+
+    private reseat(): void {
+        const spots = this.spots;
+        if (!spots) return;
+        let n = 0;
+        for (const w of this.walkers) {
+            if (!w.wanted) continue;
+            const s = spots[n++] ?? null;
+            if (!s) { w.wanted = false; w.view.root.active = false; w.spot = null; continue; }
+            if (w.spot && w.spot.x === s.x && w.spot.y === s.y) continue;
+            w.spot = s;
+            w.x = s.x;
+            w.view.root.setPosition(w.x, s.y + this.diameter / 2, 0);
+        }
     }
 
     /** 畫面方向變了：換人數上限（直拿 6、橫拿 8） */
@@ -201,12 +231,14 @@ export class CivilianStreetLayer {
     }
 
     private footOf(w: Walker): number {
+        if (w.spot) return w.spot.y;
         return this.footY + w.lane * this.laneStep;
     }
 
     /** 這位路人走動的那一段路 */
     private roam(w: Walker): CivilianBand {
         const b = this.band;
+        if (w.spot) return { x: w.spot.x - this.spotRoam, y: w.spot.y, w: this.spotRoam * 2, h: 0 };
         const left = Math.max(b.x, b.x + b.w * (w.home - CIVILIAN_STREET.roamRel));
         const right = Math.min(b.x + b.w, b.x + b.w * (w.home + CIVILIAN_STREET.roamRel));
         return { x: left, y: b.y, w: right - left, h: b.h };
@@ -252,7 +284,7 @@ export class CivilianStreetLayer {
             toUiLayer(view.root);
             view.root.active = false;
             const art = path ? path.split('/').slice(-2)[0] : null;
-            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false, acting: false, art, wanted: !!art, ready: false };
+            const w: Walker = { view, x: 0, dir: (start + i) % 2 === 0 ? 1 : -1, home: passerbyHome01(start + i), lane: (start + i) % 3, talking: false, acting: false, art, wanted: !!art, ready: false, spot: null };
             this.walkers.push(w);
             this.seat(w);
             this.loadAvatar(w, path);
@@ -273,6 +305,7 @@ export class CivilianStreetLayer {
             if (w.wanted) n++;
             w.view.root.active = w.wanted && w.ready;
         }
+        this.reseat();
         return n;
     }
 

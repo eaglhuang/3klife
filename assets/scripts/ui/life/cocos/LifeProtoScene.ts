@@ -292,6 +292,7 @@ import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRec
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
 import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
 import { StreetResidentCrowd, type ResidentTalkSetup } from './StreetResidentCrowd';
+import { CROWD_ROAM_REL, generalYardRect, placeStreetCrowd } from '../StreetCrowdPlacement';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -778,6 +779,10 @@ export class LifeProtoScene extends Component {
     private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
     private residents: StreetResidentCrowd | null = null;
+    /** 長街武將站位（街坊排位要避開） */
+    private generalSpots: ReturnType<typeof spreadStreetPeople>[string][] = [];
+    private generalSpotKey = '';
+    private crowdDirty = false;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -3547,8 +3552,34 @@ export class LifeProtoScene extends Component {
         this.civilians.setMaxVisible(passerbyMaxVisible(this.w, this.h) - (this.residents?.count ?? 0));
         const avoid = this.passerbyAvoidRects();
         const band = f ? { x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom } : this.layout.ground;
+        this.crowdDirty = false;
+        if (f) { this.placeCrowdSpots(worldW, f.bottom, d); return; }
         this.residents?.layer.place(band, !!f, d, avoid);
         this.civilians.place(band, !!f, d, avoid.concat(this.residents?.rects() ?? []));
+    }
+
+    /** 長街：街坊、路人、狗一次排好，彼此不疊、不壓武將與店名，進街看得到的範圍優先 */
+    private placeCrowdSpots(worldW: number, baseY: number, d: number): void {
+        const portrait = this.isStreetPortrait();
+        const pan = clampPan(portrait ? worldW : 0, worldW, this.w);
+        const residents = this.residents?.count ?? 0;
+        const tap = STREET_TAP_CSS * cssUnit(this.w, this.h);
+        const size = bigHeadSize(this.h);
+        const tag = bigHeadTagPx(this.w, this.h);
+        // 畫面上的浮層在進街鏡位換算成街的座標
+        const avoid: TalkRect[] = this.passerbyAvoidRects().concat(
+            this.streetOverlayRects().map((r) => ({ x: r.x - pan, y: r.y, w: r.w, h: r.h })),
+            this.generalSpots.map((s) => generalYardRect(s, size, tag, tap)));
+        const fontSize = Math.max(18, Math.round(d * 0.3));
+        const spots = placeStreetCrowd({
+            count: passerbyMaxVisible(this.w, this.h) + 1, d, fontSize, avoid, baseY,
+            view: { x: -this.w / 2 - pan, w: this.w }, world: { x: -worldW / 2, w: worldW },
+            minY: -this.h * 0.3, maxTop: this.h * 0.3,
+        });
+        const roam = d * CROWD_ROAM_REL;
+        // 順序：街坊、狗、路人
+        this.residents?.placeAt(spots.slice(0, residents), d, roam, spots[residents] ?? null);
+        this.civilians?.placeAt(spots.slice(residents + 1), d, roam);
     }
 
     /** 依時段與季數換街坊（名單、直徑、語系沒變就不動）；回傳有沒有換 */
@@ -3594,6 +3625,7 @@ export class LifeProtoScene extends Component {
         if (band) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
             const spots = spreadPortraitHeads(onStreet, this.w, this.h, this.streetWorldW(), band);
+            this.keepGeneralSpots(spots);
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
@@ -3601,6 +3633,7 @@ export class LifeProtoScene extends Component {
         if (wide) {
             const onStreet = people.filter((p) => p.shown && p.sceneId === STREET_SCENE_ID).map((p) => p.id);
             const spots = spreadLandscapeHeads(onStreet, this.w, this.h, wide);
+            this.keepGeneralSpots(spots);
             onStreet.forEach((id) => { if (!spots[id]) this.streetOverflow.add(id); });
             return spots;
         }
@@ -3617,6 +3650,16 @@ export class LifeProtoScene extends Component {
         const panOpen = clampPan(this.worldW, this.worldW, this.w);
         const avoid = this.streetOverlayRects().map((r) => ({ x: r.x - panOpen, y: r.y, w: r.w, h: r.h }));
         return spreadStreetPeople(people.filter((p) => p.shown && (!this.streetBandOn || p.sceneId === STREET_SCENE_ID)), this.layout, this.h, avoid);
+    }
+
+    /** 記下武將站位；有變就在下一幀重排街坊與路人 */
+    private keepGeneralSpots(spots: ReturnType<typeof spreadStreetPeople>): void {
+        const next = Object.keys(spots).map((k) => spots[k]);
+        const key = JSON.stringify(next);
+        if (key === this.generalSpotKey) return;
+        this.generalSpotKey = key;
+        this.generalSpots = next;
+        this.crowdDirty = true;
     }
 
     /** 帶路家臣優先挑站得出來（有全身圖）的；一位都沒有就照原名單 */
@@ -4913,6 +4956,7 @@ export class LifeProtoScene extends Component {
         });
         this.signs?.relayout(ww, h, portrait);
         this.longArt?.relayout(ww, h);
+        this.crowdDirty = true; // 店名牌剛換位置，街坊下一幀照新位置重排
         this.refreshSignClosed();
         this.starBoxes.forEach((s, i) => {
             const u = ((i * 0.6180339) % 1);
@@ -6120,6 +6164,7 @@ export class LifeProtoScene extends Component {
         this.tickLifeWeek(dt);
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
+        if (this.crowdDirty) this.placePasserby();
         this.civilians?.tick(dt);
         this.residents?.tick(dt);
         this.passerbyTalk?.tick(dt);

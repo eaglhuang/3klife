@@ -83,6 +83,16 @@ export class StreetResidentCrowd {
         label.string = name;
     }
 
+    /** 街坊站指定落點，狗站 dog 那一格 */
+    public placeAt(spots: readonly { x: number; y: number }[], d: number, roam: number, dog: { x: number; y: number } | null): void {
+        this.layer.placeAt(spots, d, roam);
+        if (dog) this.dog?.moveTo(dog.x, dog.y);
+    }
+
+    public dogRect(): TalkRect | null {
+        return this.dog?.rect() ?? null;
+    }
+
     public rects(): TalkRect[] {
         return this.layer.shownIndexes().map((i) => this.layer.rectOf(i));
     }

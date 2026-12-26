@@ -1,0 +1,78 @@
+/**
+ * StreetCrowdPlacement — 大街上街坊／路人／狗的落點（純函式，不依賴 cc）
+ *
+ *  - 每人佔一格（頭＋名字牌＋左右走動量），彼此不疊，也不壓避讓框（武將、店名、按鈕）；
+ *  - 靠近腳站帶的地方先排；
+ *  - 座標：世界中心為原點、y 向上；回傳的 y 是腳底。
+ */
+import type { TalkRect } from '../civilian/PasserbyTalkModel';
+
+export interface CrowdSpot { x: number; y: number }
+
+export interface CrowdInput {
+    count: number;
+    /** 頭直徑與名字牌字級 */
+    d: number;
+    fontSize: number;
+    /** 進街時看得到的範圍（世界座標，左緣與寬） */
+    view: { x: number; w: number };
+    /** 整條街的左右界 */
+    world: { x: number; w: number };
+    /** 腳底最低、頭頂最高 */
+    minY: number;
+    maxTop: number;
+    /** 偏好的腳底高度（腳站帶） */
+    baseY: number;
+    avoid: readonly TalkRect[];
+}
+
+/** 左右走動量（占直徑） */
+export const CROWD_ROAM_REL = 0.15;
+/** 彈跳時頭頂多出的高度（占直徑） */
+const HOP_REL = 0.1;
+const GAP = 4;
+/** 名字最多幾個字 */
+const NAME_CHARS = 4;
+
+/** 一個人在 (x, footY) 佔的框（含名字牌與走動量） */
+export function crowdBox(x: number, footY: number, d: number, fontSize: number): TalkRect {
+    const w = Math.max(d, fontSize * NAME_CHARS) + d * CROWD_ROAM_REL * 2;
+    const under = (fontSize + 4) / 2;
+    return { x: x - w / 2, y: footY - under, w, h: under + d * (1 + HOP_REL) };
+}
+
+function hits(a: TalkRect, b: TalkRect, gap: number): boolean {
+    return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+}
+
+export function placeStreetCrowd(i: CrowdInput): CrowdSpot[] {
+    const probe = crowdBox(0, 0, i.d, i.fontSize);
+    const half = probe.w / 2;
+    const cx = i.view.x + i.view.w / 2;
+    const cands: { x: number; y: number; score: number }[] = [];
+    const stepX = Math.max(4, probe.w / 6);
+    const stepY = Math.max(4, probe.h / 6);
+    for (let y = i.minY; y + i.d * (1 + HOP_REL) <= i.maxTop; y += stepY) {
+        for (let x = i.world.x + half; x <= i.world.x + i.world.w - half; x += stepX) {
+            cands.push({ x, y, score: Math.abs(y - i.baseY) * 2 + Math.abs(x - cx) });
+        }
+    }
+    cands.sort((a, b) => (a.score - b.score) || (a.y - b.y) || (a.x - b.x));
+    const out: CrowdSpot[] = [];
+    const taken: TalkRect[] = [];
+    for (const c of cands) {
+        if (out.length >= i.count) break;
+        const box = crowdBox(c.x, c.y, i.d, i.fontSize);
+        if (i.avoid.some((r) => hits(box, r, 0)) || taken.some((r) => hits(box, r, GAP))) continue;
+        taken.push(box);
+        out.push({ x: c.x, y: c.y });
+    }
+    return out;
+}
+
+/** 武將站位＋走動範圍佔的框：頭（至少點擊熱區寬）加名牌 */
+export function generalYardRect(spot: { yard: TalkRect }, size: number, tagH: number, tap: number): TalkRect {
+    const w = Math.max(size, tap);
+    const y = spot.yard;
+    return { x: y.x - w / 2, y: y.y - tagH, w: y.w + w, h: y.h + tagH + Math.max(size * 1.2, tap) };
+}
