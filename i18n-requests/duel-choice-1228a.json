@@ -1,0 +1,124 @@
+{
+  "task": "duel-choice-1228a",
+  "requests": [
+    {
+      "key": "battle.autopause.duel.hint_ours",
+      "zhTW": "可以挑戰{0}，要自己決定嗎？",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.autopause.duel.title_ours",
+      "zhTW": "要不要單挑",
+      "screen": "battle",
+      "maxWidth": 7,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.challenge.avoid",
+      "zhTW": "避戰",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.challenge.fight",
+      "zhTW": "單挑",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.challenge.hint_call",
+      "zhTW": "避戰會讓我軍士氣 -{0}。",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.challenge.hint_ours",
+      "zhTW": "避戰沒有代價。",
+      "screen": "battle",
+      "maxWidth": 9,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.challenge.title_ours",
+      "zhTW": "{0} 要向 {1} 挑戰嗎？",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.auto_decline",
+      "zhTW": "自動代打：避戰，不與{0}單挑",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.auto_duel",
+      "zhTW": "自動代打：與{0}單挑",
+      "screen": "battle",
+      "maxWidth": 13,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.enemy_calls",
+      "zhTW": "{0} 出陣叫陣！",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.panel_failed_decline",
+      "zhTW": "單挑視窗無法顯示，這次避戰",
+      "screen": "battle",
+      "maxWidth": 15,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.player_may_challenge",
+      "zhTW": "我方武將已推進到敵陣前，要不要挑戰敵將？",
+      "screen": "battle",
+      "maxWidth": 22,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.they_decline",
+      "zhTW": "敵將避戰，敵軍士氣 -{0}。",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.we_decline",
+      "zhTW": "我將避戰，我軍士氣 -{0}。",
+      "screen": "battle",
+      "maxWidth": 17,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.log.we_hold",
+      "zhTW": "我將按兵不動，沒有挑戰敵將。",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.toast.they_decline",
+      "zhTW": "敵將避戰，敵軍士氣 -{0}",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    },
+    {
+      "key": "battle.duel.toast.we_decline",
+      "zhTW": "我將避戰，我軍士氣 -{0}",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "單挑可選：戰場提示，語氣簡短；{0} 是武將名或數字。"
+    }
+  ]
+}

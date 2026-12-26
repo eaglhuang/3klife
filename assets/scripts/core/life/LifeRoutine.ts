@@ -39,7 +39,7 @@ export function routineBandOf(slot: number): RoutineBand {
 }
 
 export function routineAgeOf(age: number | undefined): RoutineAge {
-    if (age === undefined || !Number.isFinite(age)) return '壯年';
+    if (age === undefined || !Number.isFinite(age)) return '少年'; // 年齡不明不給成年作息（含飲酒）
     return age < 13 ? '幼年' : age < 20 ? '少年' : age < 50 ? '壯年' : '老年';
 }
 

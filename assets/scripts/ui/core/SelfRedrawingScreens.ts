@@ -6,16 +6,16 @@
  */
 
 /** Anything with identity can be registered; the lobby gate only asks by node. */
-const selfRedrawingRoots = new WeakSet<object>();
+const selfRedrawingRoots = new WeakMap<object, () => boolean>();
 
 /** Registers a screen root that redraws itself on a size change */
-export function markSelfRedrawing(root: object): void {
-    selfRedrawingRoots.add(root);
+export function markSelfRedrawing(root: object, ready: () => boolean = () => true): void {
+    selfRedrawingRoots.set(root, ready);
 }
 
 /** True for a root registered with markSelfRedrawing */
 export function redrawsOnResize(root: object): boolean {
-    return selfRedrawingRoots.has(root);
+    return selfRedrawingRoots.get(root)?.() ?? false;
 }
 
 /** Self-redrawing pages that also have a landscape layout of their own (academy event / final allocation pages) */

@@ -38,7 +38,9 @@ export function createI18nPlaceholderFillSuite(): TestSuite {
         const zh = readLocale('zh-TW');
         const state = buildAcademyEmptyGuardViewState({ candidateAges: [3], minEnrollAge: 15 });
         const p = state.messageParams!;
-        const text = fillI18nArgs(zh[state.messageKey!], [String(p.currentAge), String(p.minAge), String(p.yearsRemaining)]);
+        const requested = (JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', 'PROG-age15-text-1228.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> })
+            .requests.find((r) => r.key === state.messageKey)?.zhTW;
+        const text = fillI18nArgs(zh[state.messageKey!] ?? requested!, [String(p.currentAge), String(p.minAge), String(p.yearsRemaining)]);
         assert.isFalse(LEFTOVER.test(text), text);
         assert.isTrue(text.includes('3') && text.includes('15') && text.includes('12'), text);
     });

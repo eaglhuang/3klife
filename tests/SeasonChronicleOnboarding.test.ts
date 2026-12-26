@@ -1,4 +1,5 @@
 // @spec-source → 新手開場規格書 §16.5、三國季報規格書 §一、§三；PROG-2-2208；Issue #2067
+import { fakeLetterPage } from './helpers/fakeLetterPage';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -122,7 +123,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         assert.isFalse(f.popup.refreshAvailability());
         assert.equals(0, f.reads());
     });
-    suite.test('面板整合：信件關閉與第三段教學退場才釋放季報，三者不會同時顯示', async () => {
+    suite.test('面板整合：信件關閉與教學卡退場才釋放季報，三者不會同時顯示', async () => {
         const f = await fixture();
         const session = new GameSession();
         const hosts = new Map<string, LobbyOpeningPanelHost>();
@@ -134,6 +135,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
             f.popup.refreshAvailability();
         };
         const panels = new LobbyOpeningPanels({
+            openingLetterPage: fakeLetterPage(hosts),
             session: () => session, generals: () => [], isNewPlayer: () => false,
             loadGachaConfig: async () => [],
             mountHost: async (name) => {
@@ -146,16 +148,14 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         });
         f.popup.open();
         await panels.mountOpeningLetter();
-        assert.isTrue(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isTrue(hosts.get('OpeningLetterPage')!.node.active);
         assert.isFalse(f.popup.isOpen);
         await panels.closeOpeningLetter();
         await panels.mountOnboarding();
-        for (let i = 0; i < 3; i++) {
-            assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
-            assert.isFalse(f.popup.isOpen);
-            await panels.nextTutorial();
-        }
-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
+        assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
+        assert.isFalse(f.popup.isOpen);
+        await panels.nextTutorial();
+        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
         assert.isFalse(hosts.get('OnboardingTutorialHost')!.node.active);
         assert.isTrue(f.popup.isOpen);
         assert.equals(1, f.opened());

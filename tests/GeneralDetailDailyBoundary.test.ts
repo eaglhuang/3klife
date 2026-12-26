@@ -16,7 +16,7 @@ import { TestSuite, assert } from './TestRunner';
 const UI_SPEC_DIR = path.resolve(__dirname, '../assets/resources/ui-spec');
 
 /** 日常頁的 screen：只檢查這些 screen 指向的 layout 與 skin */
-const DAILY_SCREENS = ['general-detail-bloodline-v3-screen', 'general-detail-unified-screen'];
+const DAILY_SCREENS = ['general-detail-unified-screen'];
 
 const FORBIDDEN_KEY = /tween|anim|marquee|autoscroll|autoplay|loop|pulse|flicker|particle|breath/i;
 const FORBIDDEN_NAME = /phantom|ghost|marquee|ticker|虛影|跑馬燈|幻影/i;

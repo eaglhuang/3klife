@@ -12,6 +12,7 @@
  * 同一武將連續收禮會避開最近說過的句子。
  * 退回順序：目前語系缺檔 → zh-TW；武將沒有句子 → 該等級通用句（data/dialogue/generic/<lang>.json 的 gift 段）；都沒有 → null。
  */
+import { isAdultId } from '../systems/AdultGate';
 import type { GeneralPrefs } from '../life/GeneralPrefs';
 import type { LobbyLineLoader } from './LobbyLineService';
 import { genericDialoguePath, loadLocalizedDialogueFile, pickAvoiding, DIALOGUE_DATA_DIR, type GenericDialogueFile } from './FestiveLineService';
@@ -159,11 +160,13 @@ export class GiftReactionService {
         const slot = this._tags.get(tag);
         if (!slot) return null;
         const want: GiftLevel = level ?? this.levelOf(generalId, tag) ?? 'neutral';
-        const translated = slot.data[generalId]?.lines[want] ?? [];
-        const extra = (this._own?.id === generalId ? this._own.data?.[tag]?.[want] : null) ?? [];
+        // 未成年收到酒：只講婉拒、怕誤事那組（disliked），不講開喝、邀酒的句子
+        const bucket: GiftLevel = tag === 'tag_wine' && !isAdultId(generalId) ? 'disliked' : want;
+        const translated = slot.data[generalId]?.lines[bucket] ?? [];
+        const extra = (this._own?.id === generalId ? this._own.data?.[tag]?.[bucket] : null) ?? [];
         const own = slot.path === giftTagPath('zh-TW', tag) || translated.length === 0 ? [...translated, ...extra] : translated;
-        return this._pickFrom(own, generalId, `gift:${tag}:${generalId}:${want}`, want, lastLineId)
-            ?? this._pickFrom(this._generic?.data.gift?.[want] ?? [], generalId, `gift:generic:${want}`, want, lastLineId);
+        return this._pickFrom(own, generalId, `gift:${tag}:${generalId}:${bucket}`, want, lastLineId)
+            ?? this._pickFrom(this._generic?.data.gift?.[bucket] ?? [], generalId, `gift:generic:${bucket}`, want, lastLineId);
     }
 
     /** 先避開最近說過的幾句；全說過就只避開上一句。 */

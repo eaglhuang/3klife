@@ -151,7 +151,7 @@ export function createLongFlowPatrolSuite(): TestSuite {
 
         const breeding = new BreedingService(store, graph, { random: () => 0, currentSeason: () => a.gameTime.totalSeasonsElapsed });
         const childId = breeding.breed('dad', 'mom').child!.id;
-        for (let i = 0; i < 20; i++) await a.advanceSeason();
+        for (let i = 0; i < 62; i++) await a.advanceSeason(); // 滿 15 歲且落在培育季
         new UnveilingService(store, () => 0.5).choose(childId, 'accept');
         const nurture = new NurtureService(store, {
             random: seeded(13),
@@ -165,6 +165,9 @@ export function createLongFlowPatrolSuite(): TestSuite {
             nurture.train(childId, current.vigor < 45 ? 'rest' : TRAINING_KINDS[i % 5]);
         }
         nurture.graduate(childId);
+        // 培育畢業還要念學府才能出戰
+        assert.isFalse(await a.setLeadGeneral(childId));
+        store.replaceAll(store.getAll().map((g) => (g.id === childId ? { ...g, academyGradSettled: true } : g)));
         assert.isTrue(await a.setLeadGeneral(childId));
         await a.recordBattle([childId], 'player-win', { stageId: 'stage-1', sortie: { lostTroops: 2000, foodSpent: 100 } });
         const ageBefore = (a.roster.find((g) => g.id === childId) as { age: number }).age;

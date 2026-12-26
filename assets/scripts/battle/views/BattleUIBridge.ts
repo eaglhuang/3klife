@@ -983,6 +983,7 @@ export class BattleUIBridge {
         status[type] = describeDeployShortfall(sortie, { troopType: type });
         for (const tier of TALLY_TIERS) status[tallyStatusKey(type, tier)] = describeCardDeploy(sortie, type, tier);
       }
+      status.militia = describeDeployShortfall(sortie, { troopType: 'infantry', militia: true });
     }
     // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
     const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
@@ -1175,7 +1176,7 @@ export class BattleUIBridge {
     if (!row.onActivate) row.onActivate = (role) => this._onSupportActivate(role);
     this._lastSupportEnv = environmentText;
     row.setSlots({
-      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
+      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: [...this._leadBonusLabels(), ...this._generalBuffLabels('player')] } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
       staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus, ...activeOf('staff') },
       logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus, ...activeOf('logistics') },
       reserve: { role: 'reserve' },
@@ -1404,10 +1405,7 @@ export class BattleUIBridge {
           const critAudioPromise = data.isCrit && shouldPlayCritBoom(lethal, battleAudioLayers)
             ? this._scheduleBattleAudio(BATTLE_AUDIO_CUE.critHit)
             : Promise.resolve();
-          const blastPromise = blast && shieldFb.hpLoss > 0 && !isRiverBoundaryDamage
-            ? c.unitRenderer?.playUltBlast?.(data.unitId) ?? Promise.resolve()
-            : Promise.resolve();
-          await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise, blastPromise]);
+          await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise]);
           // 暴擊微頓幀：命中後多停一小段，金色暴擊光與跳字看得清楚（只影響演出節奏）
           // 總 PM 12/15 手感：重擊或爆擊額外頓格 0.06 秒（數值在 data/battle-hit-feel.json）
           const stopSec = (data.isCrit ? BATTLE_VISUAL_TIMING.critHitStopSec : 0) + heavyCritHitStopExtraSec(heavy || data.isCrit === true);
@@ -1818,7 +1816,7 @@ export class BattleUIBridge {
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
-          await this._playUltBurstHits();
+          await this._playUltBurstHits(data.faction, skillId);
         }, true, data.castBatchId);
         this._enqueueEnemyUltTelegraph(data);
         return;
@@ -1908,15 +1906,19 @@ export class BattleUIBridge {
    * 奧義命中爆發：緊接著的命中任務一次取出、不同目標同時播（敵軍一起被震飛、傷害數字一起跳）。
    * 只改演出順序；輔助類沒有傷害時不動佇列。
    */
-  private async _playUltBurstHits(): Promise<void> {
+  private async _playUltBurstHits(caster: Faction, skillId: string | undefined): Promise<void> {
     const c = this.ctx;
-    const plan = planUltBurst(c.combatVisualQueue.map((t) => t.label));
+    const hostile = this._ultLandingSide(caster, skillId) !== caster;
+    const plan = planUltBurst(c.combatVisualQueue.map((t) => t.label), hostile);
     if (!plan.count) return;
     const tasks = c.combatVisualQueue.splice(0, plan.count);
     this._ultBlast = true;
     try {
       c.unitRenderer?.playUltImpact?.();
-      await Promise.all(plan.groups.map(async (group) => { for (const i of group) await this._runCombatVisualTask(tasks[i]); }));
+      const blasts = plan.units
+        .filter((id) => c.ctrl?.state.units.get(id)?.faction !== caster)
+        .map((id) => c.unitRenderer?.playUltBlast?.(id) ?? Promise.resolve());
+      await Promise.all([...blasts, ...plan.groups.map(async (group) => { for (const i of group) await this._runCombatVisualTask(tasks[i]); })]);
     } finally {
       this._ultBlast = false;
     }
@@ -3371,6 +3373,16 @@ export class BattleUIBridge {
   }
 
   /** 主將在棋盤上的化身單位（player-general-*／enemy-general-*）身上的狀態，例「疾行(2)」（PROG-2-1872） */
+  /** 主將快覽要看得出給小兵的加成（1227-b） */
+  private _leadBonusLabels(): string[] {
+    const bonus = this.ctx.ctrl?.playerLeadBonus;
+    if (!bonus) return [];
+    const out: string[] = [];
+    if (bonus.percent !== 0) out.push(hlTranslate('battle.lead.bonus', '統率加成 {0}%', `${bonus.percent > 0 ? '+' : ''}${bonus.percent}`));
+    if (bonus.morale > 0) out.push(hlTranslate('battle.lead.morale', '士氣+{0}', String(bonus.morale)));
+    return out;
+  }
+
   private _generalBuffLabels(side: 'player' | 'enemy'): string[] {
     const state = this.ctx.ctrl?.state;
     if (!state) return [];
@@ -3386,7 +3398,7 @@ export class BattleUIBridge {
 
   /** 同一段同步流程連放多招（副將自動放招）時，上一招特寫的歸屬；見 CastBatchOrder */
   private _castBatchMark: CastBatchMark | null = null;
-  /** 奧義命中爆發進行中：受擊的小兵改為震飛、數字放大 */
+  /** 奧義命中爆發進行中：傷害數字放大 */
   private _ultBlast = false;
 
   /**

@@ -183,7 +183,7 @@ export function createLifeEconomySaveRoundtripSuite(): TestSuite {
         assert.isFalse(third.salaryWarnedOf(GEN_A.id), '未警告者不在名單');
     });
 
-    suite.test('存檔驗證器：舊檔缺三欄可讀、型別錯誤拒收、未知欄位丟棄、壞掛單逐筆丟棄', async () => {
+    suite.test('存檔驗證器：舊檔缺三欄可讀、型別錯誤拒收、未知欄位原樣保留、壞掛單逐筆丟棄', async () => {
         const adapter = new MemoryStorageAdapter();
         const first = makeSession(adapter);
         await first.save();
@@ -199,7 +199,8 @@ export function createLifeEconomySaveRoundtripSuite(): TestSuite {
         assert.isTrue(legacyOut.generalSeasonProductSeason === undefined, '舊檔缺入庫季欄 → 不寫出');
 
         const withUnknown = validatePlayerSaveSnapshot({ ...base, notARealField: 'x', marketListings: [listingFixture('ok-1'), { id: 'no-seller' }] });
-        assert.isFalse('notARealField' in withUnknown, '未知欄位仍丟棄');
+        // 使用者新要求：不認得的頂層區塊原樣保留（見 SaveKeepUnknown）
+        assert.equals('x', (withUnknown as unknown as Record<string, unknown>).notARealField as string, '未知欄位原樣保留');
         assert.equals(1, withUnknown.marketListings?.length ?? 0, '缺賣家的掛單逐筆丟棄，其餘保留');
 
         assert.throws(() => validatePlayerSaveSnapshot({ ...base, marketListings: 'not-array' }), '掛單非陣列應拒收');

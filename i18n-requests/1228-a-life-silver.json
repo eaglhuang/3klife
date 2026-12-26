@@ -1,0 +1,82 @@
+{
+  "task": "1228-a 生活圈改銀兩",
+  "requests": [
+    {
+      "key": "life.shop.consume.menu_silver",
+      "zhTW": "花 {0} 銀{1}（心情+{2}）",
+      "screen": "生活圈店面消費鈕",
+      "maxWidth": 220,
+      "note": "{0}銀兩 {1}吃東西／品茶 {2}心情"
+    },
+    {
+      "key": "life.shop.consume.done_silver",
+      "zhTW": "花了 {0} 銀，心情 +{1}",
+      "screen": "生活圈提示",
+      "maxWidth": 260,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.wallet.held_silver",
+      "zhTW": "持有銀兩 {0}",
+      "screen": "生活圈店面面板",
+      "maxWidth": 220,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.cooking.reward_silver",
+      "zhTW": "銀兩 +{0}，心情 +{1}，烹飪經驗 +{2}",
+      "screen": "烹飪結算提示（功能目前關閉）",
+      "maxWidth": 320,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.listing_board.summary_silver",
+      "zhTW": "當季成交 {0} 筆（共 {1} 份），總計 {2} 銀兩",
+      "screen": "寄售看板摘要",
+      "maxWidth": 420,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.listing_board.row_silver",
+      "zhTW": "{0}　{1}　{2} 份　每份 {3} 銀兩",
+      "screen": "寄售看板列",
+      "maxWidth": 420,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.listing_board.bought_silver",
+      "zhTW": "已買進，付出 {0} 銀兩",
+      "screen": "寄售看板狀態列",
+      "maxWidth": 300,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.letters.btn.gift_silver",
+      "zhTW": "送 {0} 銀",
+      "screen": "來信回覆鈕",
+      "maxWidth": 160,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.letters.reply.gift_silver",
+      "zhTW": "已花 {0} 銀，{1}的私房錢增加了（一封只能送一次）",
+      "screen": "來信回覆結果",
+      "maxWidth": 420,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.letters.gift_refuse.insufficient_silver",
+      "zhTW": "銀兩不夠，要 {0} 銀（沒有扣款）",
+      "screen": "來信拒絕提示",
+      "maxWidth": 360,
+      "note": "生活圈改收銀兩"
+    },
+    {
+      "key": "life.market.consign_sold_silver",
+      "zhTW": "寄售成交：得銀兩 {0}",
+      "screen": "寄售看板、季末與時段提示",
+      "maxWidth": 320,
+      "note": "{0}銀兩"
+    }
+  ]
+}

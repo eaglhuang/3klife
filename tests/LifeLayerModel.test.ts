@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { LIFE_GRAY_DISTRICTS, activityTone, doingText, enterableDistricts, inDistrict, MOOD_EMOTE, paletteToneKey, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
+import { activityTone, doingText, inDistrict, MOOD_EMOTE, paletteToneKey, placePins, placeSignature } from '../assets/scripts/ui/life/LifeLayerModel';
 import type { LayerPerson, LifeDistrict } from '../assets/scripts/ui/life/LifeLayerModel';
 
 const DISTRICTS = (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'life-districts.json'), 'utf8')) as { districts: LifeDistrict[] }).districts;
@@ -11,16 +11,12 @@ const who = (id: string, sceneId: string): LayerPerson => ({ id, realId: id, nam
 export function createLifeLayerModelSuite(): TestSuite {
     const suite = new TestSuite('LifeLayerModel');
 
-    suite.test('開關預設關：沒正式底圖的後山、河邊進不去；打開才進得去', () => {
-        assert.isFalse(LIFE_GRAY_DISTRICTS);
-        assert.equals('market', enterableDistricts(DISTRICTS).map((d) => d.id).join());
-        assert.equals('market,back_hill,riverside', enterableDistricts(DISTRICTS, true).map((d) => d.id).join());
-    });
-
-    suite.test('工坊算市井區；河邊景點只算河邊', () => {
-        assert.isTrue(inDistrict(DISTRICTS[0], 'craft_loom'));
-        assert.isTrue(inDistrict(DISTRICTS[2], 'out_ferry'));
-        assert.isFalse(inDistrict(DISTRICTS[0], 'out_ferry'));
+    suite.test('城市圖七區都有第二層；場景歸到自己的區', () => {
+        assert.equals('mkt,gov,edu,mil,home,out,mtn', DISTRICTS.map((d) => d.zoneId).join());
+        const zone = (id: string): LifeDistrict => DISTRICTS.find((d) => d.zoneId === id)!;
+        assert.isTrue(inDistrict(zone('mkt'), 'craft_loom'));
+        assert.isTrue(inDistrict(zone('out'), 'out_ferry'));
+        assert.isFalse(inDistrict(zone('mkt'), 'out_ferry'));
     });
 
     suite.test('第一層站位：名單順序不影響位置，換地點才變，都在區塊內', () => {

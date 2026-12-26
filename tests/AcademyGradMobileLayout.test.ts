@@ -1,5 +1,5 @@
 /**
- * AcademyGradMobileLayout.test.ts — 學府畢業成績直式手機版：元素在畫面內、文字與按鈕不重疊、返回右上、收下右下且高 ≥ 60、橫式不走手機版。
+ * AcademyGradMobileLayout.test.ts — 學府畢業成績直式手機版：元素在畫面內、文字與按鈕不重疊、返回右上、收下右下且高 ≥ 60、橫式另走橫拿版。
  */
 import { assert, TestSuite } from './TestRunner';
 import { academyGradScreen, type AcademyGradView } from '../assets/scripts/ui/coreux/AcademyGradLayout';
@@ -78,11 +78,11 @@ export function createAcademyGradMobileLayoutSuite(): TestSuite {
         });
     }
 
-    suite.test('橫式不走手機版：沒有返回鈕，原版面的收下鈕仍在', () => {
+    suite.test('橫式走橫拿版：返回與收下都在、畫面是橫的', () => {
         const s = academyGradScreen(1600, 816, VIEW);
-        assert.isFalse(s.frame.portrait, '應為橫式');
+        assert.isTrue(s.frame.w > s.frame.h, '應為橫式');
         const names = buttons(s.items).map((b) => b.name);
-        assert.isFalse(names.includes('GradBack'));
+        assert.isTrue(names.includes('GradBack'));
         assert.isTrue(names.includes('GradClose'));
     });
 

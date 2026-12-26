@@ -12,5 +12,6 @@
   "sceneGambit.replace.use": "使う",
   "sceneGambit.replace.keep": "地の利維持",
   "ui.lobby.lead.replaced": "主将は{0}に交代。",
-  "ui.lobby.lead.choose": "主将選択"
+  "ui.lobby.lead.choose": "主将選択",
+  "ui.hallMission.pinned.bar": "進行中の任務 {0}件"
 }

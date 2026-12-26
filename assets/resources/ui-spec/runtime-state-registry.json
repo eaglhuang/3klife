@@ -60,27 +60,12 @@
       }
     },
     {
-      "screenId": "general-detail-bloodline-v3-screen",
-      "screenVersion": 4,
-      "provider": "component-owned",
-      "ownerComponent": "GeneralDetailComposite",
-      "contentSource": "general-detail-overview-states-v1",
-      "defaultState": "smoke-zhang-fei"
-    },
-    {
       "screenId": "general-detail-unified-screen",
       "screenVersion": 1,
       "provider": "component-owned",
       "ownerComponent": "GeneralDetailComposite",
       "contentSource": "general-detail-overview-states-v1",
       "defaultState": "smoke-zhang-fei"
-    },
-    {
-      "screenId": "lobby-main-screen",
-      "screenVersion": 2,
-      "provider": "declarative-content",
-      "contentSource": "lobby-main-states-v1",
-      "defaultState": "smoke-default"
     },
     {
       "screenId": "lobby-mission-detail-dialog-screen",

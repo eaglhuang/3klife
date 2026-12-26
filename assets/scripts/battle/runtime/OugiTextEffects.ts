@@ -417,7 +417,7 @@ const sunQuan3: OugiEffect = (i) => {
     source.shield = 0;
     self.morale = Math.max(self.morale, source.morale);
     self.moraleTurns = Math.max(self.moraleTurns, source.moraleTurns);
-    source.morale = 0;
+    source.morale = source.moraleSiege;
     source.moraleTurns = 0;
     return done(i, deltas, [`transfer:${source.id}:${self.id}`]);
 };

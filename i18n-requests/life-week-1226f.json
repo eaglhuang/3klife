@@ -1,0 +1,152 @@
+{
+  "task": "life-week-1226f",
+  "requests": [
+    {
+      "key": "life.week.zf_zy.title",
+      "zhTW": "張飛與趙雲的一週",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.drink_invite.he",
+      "zhTW": "找他喝酒",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
+    },
+    {
+      "key": "life.week.common.train_alone",
+      "zhTW": "自己加練",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.go_along.he",
+      "zhTW": "陪他去",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
+    },
+    {
+      "key": "life.week.common.stay_train",
+      "zhTW": "留下練",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.drink_pull.he",
+      "zhTW": "拉他喝",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
+    },
+    {
+      "key": "life.week.common.train_late",
+      "zhTW": "熄燈前練",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.drunk",
+      "zhTW": "兩個都睡過頭",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "結局大字；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.drunk.short",
+      "zhTW": "睡過頭",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "回顧頁結局短句；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.alone",
+      "zhTW": "贏了，一個人",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "結局大字；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.alone.short",
+      "zhTW": "一個人贏",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "回顧頁結局短句；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.drink",
+      "zhTW": "平手，喝一碗",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "結局大字；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.drink.short",
+      "zhTW": "平手喝一碗",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "回顧頁結局短句；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.again",
+      "zhTW": "扶著走，下次再比",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "結局大字；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.zf_zy.end.again.short",
+      "zhTW": "平手扶著走",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "回顧頁結局短句；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.next",
+      "zhTW": "下一天",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.see_week",
+      "zhTW": "看這週",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.again",
+      "zhTW": "再過一週",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.recap",
+      "zhTW": "這一週",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.yesterday",
+      "zhTW": "昨天",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    },
+    {
+      "key": "life.week.common.before",
+      "zhTW": "前天",
+      "screen": "life",
+      "maxWidth": 4,
+      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
+    }
+  ]
+}

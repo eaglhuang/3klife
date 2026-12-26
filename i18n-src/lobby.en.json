@@ -12,5 +12,6 @@
   "sceneGambit.replace.use": "Use it",
   "sceneGambit.replace.keep": "Keep terrain",
   "ui.lobby.lead.replaced": "{0} now leads.",
-  "ui.lobby.lead.choose": "Pick one"
+  "ui.lobby.lead.choose": "Pick one",
+  "ui.hallMission.pinned.bar": "Missions in progress: {0}"
 }

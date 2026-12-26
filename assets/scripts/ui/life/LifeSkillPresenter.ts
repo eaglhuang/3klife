@@ -5,6 +5,7 @@
  * 職責：把技能經驗換成顯示列（名稱 key、等級、經驗條比例、愛好、可傳承白因子），組出同道中人詳情列。
  * 不負責：節點繪製與 i18n 字串取得（呼叫端用 key 查表；文字不得含「AI」「系統」）。
  */
+import { BREWLESS_SKILL_NAME, isBrewBarred } from '../../core/systems/AdultGate';
 import { DEFAULT_LIFE_SKILLS, DEFAULT_LINEAGE_COMPAT, expOfLevel, levelOfExp, lifeHobbyCompat } from '../../core/life/LifeSkills';
 import type { LifeSkillsConfig, LineageCompatConfig } from '../../core/life/LifeSkills';
 import { resolveLifeSkillHighPerks, HIGH_PERK_BATTLE_NOTE } from '../../core/life/LifeSkillHighPerks';
@@ -12,6 +13,8 @@ import { resolveLifeSkillHighPerks, HIGH_PERK_BATTLE_NOTE } from '../../core/lif
 export interface LifeSkillRow {
     skillId: string;
     nameKey: string;
+    /** 有值就直接顯示它，不查 nameKey（未成年的烹飪叫做菜） */
+    nameText?: string;
     level: number;
     levelNameKey: string;
     /** 0～1：目前等級到下一級的進度；滿級為 1。 */
@@ -178,4 +181,9 @@ export function buildHighPerkRows(skillId: string, level: number, cfg: LifeSkill
         });
     }
     return rows;
+}
+
+/** 未成年的烹飪列改叫「做菜」 */
+export function brewlessRows(generalId: string, rows: LifeSkillRow[]): LifeSkillRow[] {
+    return rows.map((row) => (isBrewBarred(generalId, row.skillId) ? { ...row, nameText: BREWLESS_SKILL_NAME } : row));
 }

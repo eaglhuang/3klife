@@ -5,7 +5,6 @@ import {
     buildPinnedMissions, fallbackLineKey, friendshipText, missionContextKey, resolveCardLines, rewardParts,
     type HallMissionReportCard,
 } from '../../assets/scripts/core/mission/MissionReactionCards';
-import { buildLobbyHallWallView } from '../../assets/scripts/core/systems/LobbyHallWallView';
 import { realBundle } from './missionTestKit';
 
 const t = (key: string, ...args: Array<string | number>) => `${key}|${args.join(',')}`;
@@ -64,13 +63,6 @@ export function createMissionReactionCardsSuite(): TestSuite {
         const empty = buildPinnedMissions([mk('x', 3, 'OPEN')], 1);
         assert.equals(0, empty.items.length);
         assert.equals(0, empty.more);
-    });
-
-    suite.test('牆面列：連鎖標記加在獎勵前，沒有連鎖不加', () => {
-        const row = (taskId: string) => ({ taskId, title: taskId, rewardText: '糧 +90', requiredRankText: '', difficultyText: '易', accepted: false });
-        const view = buildLobbyHallWallView([row('a'), row('b')] as never, 4, (r) => (r.taskId === 'a' ? '連續任務 2/3' : ''));
-        assert.equals('連續任務 2/3・糧 +90', view.rows[0].meta);
-        assert.equals('糧 +90', view.rows[1].meta);
     });
 
     suite.test('連鎖總段數：真實資料每條連鎖的分母都不小於目前段數，且標記字樣正確', () => {

@@ -13,7 +13,7 @@
 import { itemCount, type PlayerInventory } from './PlayerInventory';
 import type { OathConfig, WineId } from './OathConfig';
 
-export type BanquetRejectReason = 'unknown-wine' | 'same-general' | 'no-wine' | 'severed-pair' | 'affinity-full';
+export type BanquetRejectReason = 'unknown-wine' | 'same-general' | 'no-wine' | 'severed-pair' | 'affinity-full' | 'underage';
 
 export type BanquetResult =
     | { ok: true; wineId: WineId; itemId: string; affinityGain: number; affinityAfter: number }

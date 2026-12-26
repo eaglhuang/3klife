@@ -1,7 +1,7 @@
 {
   "id": "recruit-hall.metrics",
   "version": 1,
-  "$note": "招賢館版面固定值（邏輯尺寸，原點左上）。排版計算在 assets/scripts/ui/coreux/RecruitLayout.ts。不沿用 UCUF 節點樹：高度、字級、格子要依內容與安全區計算（舊頁的 recruit-hall-main.json 只有橫式）。headH 須等於共用標題列 uxHeader 的高度（測試會擋）。.meta 為雲端手寫，請本機用 Cocos 開啟確認。",
+  "$note": "招賢館版面固定值（邏輯尺寸，原點左上）。排版計算在 assets/scripts/ui/coreux/RecruitLayout.ts。不沿用 UCUF 節點樹：高度、字級、格子要依內容與安全區計算。headH 須等於共用標題列 uxHeader 的高度（測試會擋）。.meta 為雲端手寫，請本機用 Cocos 開啟確認。",
   "shared": {
     "heroBright": 0.75, "lockedBright": 0.4, "visitBright": 0.9, "textSlack": 4, "cellTextInset": 2, "cellBottomInset": 2, "statTextInset": 3,
     "statValueTrim": 6, "visitTitleRoom": 24, "lockPanelPadFactor": 1.5, "lockTopFactor": 0.75, "lockPanelBias": 0.4, "lockBarTop": 0.22,

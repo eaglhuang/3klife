@@ -9,6 +9,7 @@
  *  - 單頁 LISTING_VISIBLE_ROWS 列，其餘用標題列右側的翻頁鈕看。
  *  - 文字全走 i18n 鍵（t 由 open() 注入）。
  */
+import { CONSIGN_SOLD_ZH, SILVER_BOARD_ZH } from './LifeSilverZh';
 import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
@@ -16,13 +17,13 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { DEFAULT_LIFE_GOODS } from '../../../core/economy/LifeProductStock';
 import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
 import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
-import { listingRootId, playerSaleSplit, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
+import { listingRootId, playerSaleSilver, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
 import { GachaSpendConfirmGate } from '../../../core/gacha/GachaSpendConfirmGate';
 import { touchAreaRect } from '../LifeLayoutMetrics';
 import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
 import boardJson from '../../../../resources/data/market-listing-board.provisional.json';
 import { MaterialPlate } from '../../components/MaterialPlate';
-import { makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { openPlayerListNode } from './LifePlayerListPanel';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -42,7 +43,7 @@ const BUY_REASON_ZH: Record<string, string> = {
     'already-settled': '這筆已經成交',
     'self-listing': '不能買自己的掛單',
     'no-treasury': '府庫還沒蓋，先到內政蓋一間',
-    'insufficient-gold': '府庫黃金不足',
+    'insufficient-silver': '銀兩不足',
     'grant-failed': '買進失敗，請再試一次',
     'no-api': '目前無法交易',
 };
@@ -64,14 +65,14 @@ export function makePager(parent: Node, x: number, y: number, w: number, h: numb
     const button = (name: string, bx: number, text: string, delta: number): void => {
         const btn = makeBox(root, name, C_ROW);
         placeBox(btn, bx, (h - hh) / 2, bw, hh);
-        const lb = makeLabel(btn, 'Label', 20, C_TEXT);
+        const lb = makeLabel(btn, 'Label', PHONE_MIN_FONT, C_TEXT);
         lb.string = text;
         tapButton(btn, () => onStep(delta));
         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
     };
     button('Prev', 0, '‹', -1);
     button('Next', w - bw, '›', 1);
-    const pageLb = makeLabel(root, 'Page', 16, C_TEXT, 'center');
+    const pageLb = makeLabel(root, 'Page', PHONE_MIN_FONT, C_TEXT, 'center');
     placeBox(pageLb.node, bw, 0, w - bw * 2, h);
     root.active = false;
     return {
@@ -147,41 +148,42 @@ export class LifeListingBoardPanel extends Component {
     }
 
     /** i18n 鍵未補時用白話 fallback。 */
+    /** 銀兩列與摘要的新鍵併進總檔前，用中文後備（鍵見 i18n-requests/1228-a-life-silver.json） */
+    private readonly boardText: ListingBoardTranslate = (key, ...args) => {
+        const v = this.t(key, ...args);
+        const zh = SILVER_BOARD_ZH[key];
+        return v === key && zh ? zh.replace(/\{(\d+)\}/g, (_m, n: string) => args[Number(n)] ?? '') : v;
+    };
+
     private text(key: string, fallback: string, arg?: string): string {
         const v = arg === undefined ? this.t(key) : this.t(key, arg);
         return v === key ? fallback : v;
     }
 
-    private treasuryRowText(row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number }): string {
-        const key = 'life.listing_board.row_treasury';
-        const v = this.t(key, row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
-        return v === key ? `${row.sellerLabel}　${row.itemLabel}　${row.count} 份　每份府庫黃金 ${row.unitPriceGold}` : v;
-    }
-
-    private consignText(treasury: number, seller: number): string {
-        const key = 'life.market.consign_sold';
-        const v = this.t(key, String(treasury), String(seller));
-        return v === key ? `寄售成交：入府庫 ${treasury}、你得 ${seller}` : v;
+    private consignText(silver: number): string {
+        const key = 'life.market.consign_sold_silver';
+        const v = this.t(key, String(silver));
+        return v === key ? CONSIGN_SOLD_ZH.replace('{0}', String(silver)) : v;
     }
 
     private async refresh(): Promise<void> {
         const res = await services().api.cmd<ListingBoardQueryResult>('market.list.query', {});
         const data: ListingBoardQueryResult = isApiFail(res) ? { listings: [], settled: [], season: 0 } : res.result;
         const params = parseMarketListingBoardParams(boardJson);
-        const t = this.t;
+        const t = this.boardText;
         // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
         const labels = buildListingBoardLabels(services().session.roster, t, productNameOfItem);
         const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS, PLAYER_SELLER_ID, this.page);
         this.page = screen.page;
         this.pager.show(screen.page, screen.pageCount);
 
-        // 本季寄售成交的實際分帳（入府庫／你得）
-        const sale = playerSaleSplit(
+        // 本季寄售成交實得的家族銀兩
+        const sale = playerSaleSilver(
             (data.settled ?? []).filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === data.season)
                 .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
-            walletJson.saleTreasuryShare, walletJson.marketTaxRate,
+            walletJson.marketTaxRate,
         );
-        const saleText = sale.count === 0 ? '' : this.consignText(sale.treasury, sale.seller);
+        const saleText = sale.count === 0 ? '' : this.consignText(sale.silver);
         this.summaryLb.string = [screen.summaryText, saleText].filter((s) => s.length > 0).join('　');
         this.emptyLb.string = screen.emptyText;
         this.moreLb.string = [screen.moreText, this.statusMsg].filter((s) => s.length > 0).join('　');
@@ -200,8 +202,7 @@ export class LifeListingBoardPanel extends Component {
             this.rowNodes[i].active = row !== undefined;
             if (row) {
                 const own = playerIds.has(row.listingId);
-                // 別人的掛單是用府庫黃金買，字面要寫清楚
-                this.rowLbs[i].string = own ? formatListingRowText(row, t) : this.treasuryRowText(row);
+                this.rowLbs[i].string = formatListingRowText(row, t);
                 this.rowListingIds[i] = row.listingId;
                 this.rowOwn[i] = own;
                 this.buyLbs[i].string = own ? this.text('life.listing_board.delist', '下架') : this.buyText();
@@ -210,13 +211,13 @@ export class LifeListingBoardPanel extends Component {
         }
     }
 
-    /** 買進一筆掛單：府庫黃金付款（核心扣款，失敗不改狀態）。 */
+    /** 買進一筆掛單：家族銀兩付款（核心扣款，失敗不改狀態）。 */
     private async buy(index: number): Promise<void> {
         const listingId = this.rowListingIds[index];
         if (!listingId) return;
         const res = await services().session.buyMarketListing(listingId);
         if (res.ok === false && res.reason === 'busy') return;
-        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_treasury', `已買進，付出府庫黃金 ${res.price}`, String(res.price));
+        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_silver', `已買進，付出 ${res.price} 銀兩`, String(res.price));
         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
         await this.refresh();
     }
@@ -258,7 +259,7 @@ export class LifeListingBoardPanel extends Component {
         card.on(Node.EventType.TOUCH_END, () => undefined);
 
         const titleY = ch * (1 - TITLE_H);
-        this.titleLb = makeLabel(card, 'Title', 20, C_TEXT, 'left');
+        this.titleLb = makeLabel(card, 'Title', PHONE_MIN_FONT, C_TEXT, 'left');
         placeBox(this.titleLb.node, cw * 0.03, titleY, cw * 0.55, ch * TITLE_H);
         this.pager = makePager(card, cw * 0.65, titleY, cw * 0.32, ch * TITLE_H, (delta) => {
             this.page += delta;
@@ -267,10 +268,10 @@ export class LifeListingBoardPanel extends Component {
         });
 
         const summaryY = ch * (1 - TITLE_H - SUMMARY_H);
-        this.summaryLb = makeLabel(card, 'Summary', 16, C_GOLD, 'left');
+        this.summaryLb = makeLabel(card, 'Summary', PHONE_MIN_FONT, C_GOLD, 'left');
         placeBox(this.summaryLb.node, cw * 0.03, summaryY, cw * 0.94, ch * SUMMARY_H);
 
-        this.emptyLb = makeLabel(card, 'Empty', 18, C_SUB, 'center');
+        this.emptyLb = makeLabel(card, 'Empty', PHONE_MIN_FONT, C_SUB, 'center');
         placeBox(this.emptyLb.node, cw * 0.05, ch * 0.4, cw * 0.9, ch * 0.12);
 
         for (let i = 0; i < LISTING_VISIBLE_ROWS; i++) {
@@ -278,11 +279,11 @@ export class LifeListingBoardPanel extends Component {
             const rh = ch * ROW_H * 0.84;
             const root = makeBox(card, `Row${i}`, C_ROW);
             placeBox(root, cw * 0.02, y + ch * ROW_H * 0.08, cw * 0.96, rh);
-            const lb = makeLabel(root, 'Text', 16, C_TEXT, 'left');
+            const lb = makeLabel(root, 'Text', PHONE_MIN_FONT, C_TEXT, 'left');
             placeBox(lb.node, cw * 0.01, 0, cw * 0.74, rh);
             const buyBtn = makeBox(root, 'Buy', C_BUY);
             placeBox(buyBtn, cw * 0.78, rh * 0.12, cw * 0.17, rh * 0.76);
-            const buyLb = makeLabel(buyBtn, 'Label', 16, C_TEXT);
+            const buyLb = makeLabel(buyBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
             buyLb.string = this.buyText();
             const idx = i;
             const hit = newUiNode('BuyHit', root);
@@ -295,18 +296,18 @@ export class LifeListingBoardPanel extends Component {
             this.buyLbs.push(buyLb);
         }
 
-        this.moreLb = makeLabel(card, 'More', 16, C_SUB, 'left');
+        this.moreLb = makeLabel(card, 'More', PHONE_MIN_FONT, C_SUB, 'left');
         placeBox(this.moreLb.node, cw * 0.03, ch * FOOT_H * 0.1, cw * 0.55, ch * FOOT_H * 0.9);
 
         const listBtn = makeBox(card, 'PlayerList', C_BUY);
         placeBox(listBtn, cw * 0.60, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
-        const listLb = makeLabel(listBtn, 'Label', 18, C_TEXT);
+        const listLb = makeLabel(listBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         listLb.string = this.t('life.listing_board.sell') === 'life.listing_board.sell' ? '上架' : this.t('life.listing_board.sell');
         tapButton(listBtn, () => { openPlayerListNode(this.node.parent ?? this.node, 'PlayerListPanel', () => void this.refresh(), this.t); });
 
         const closeBtn = makeBox(card, 'Close', C_CLOSE);
         placeBox(closeBtn, cw * 0.80, ch * FOOT_H * 0.15, cw * 0.17, ch * FOOT_H * 0.7);
-        const closeLb = makeLabel(closeBtn, 'Label', 18, C_TEXT);
+        const closeLb = makeLabel(closeBtn, 'Label', PHONE_MIN_FONT, C_TEXT);
         closeLb.string = this.t('life.listing_board.close');
         tapButton(closeBtn, () => this.close());
         this.titleLb.string = this.t('life.listing_board.title');

@@ -9,6 +9,11 @@
  *  - 只算狀態，不存檔、不給獎勵；畫面由 cocos/LifeCityQHeadLayer 依 views() 畫。
  *  - 亂數由呼叫端傳入，方便測試重現。
  */
+import { isAdultId, isLineBlockedFor } from '../../core/systems/AdultGate';
+import { stableHash } from './StreetVisitorPool';
+
+const MINOR_BARRED_BUILDINGS: readonly string[] = ['wine', 'tavern'];
+
 export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin' | 'fire' | 'snicker' | 'scroll';
 
 export interface CityLine { readonly key: string; readonly zh: string }
@@ -385,7 +390,9 @@ export class LifeCityQHeadModel {
         const b = this.roads.buildings.find((v) => px >= v.rect[0] && px <= v.rect[2] && py >= v.rect[1] && py <= v.rect[3]);
         const s = this.snap(a.x, a.y);
         const onRoad = Math.hypot(a.x - s.x, a.y - s.y) < this.head * 0.3; // 店前的路貼著店，腳在路上就算放回路上
-        if (b && !onRoad) {
+        // 未成年拖到酒鋪不進門，落回路上（名單 id 用底線）
+        const barred = !!b && MINOR_BARRED_BUILDINGS.includes(b.id) && !isAdultId(a.id.replace(/_/g, '-'));
+        if (b && !onRoad && !barred) {
             this.flyTo(a, b.door[0] * this.mapW, b.door[1] * this.mapH, 0.55, 1.2, () => {
                 a.building = b.id;
                 a.emote = null;
@@ -592,7 +599,9 @@ export class LifeCityQHeadModel {
 
     private leaveBuilding(a: Agent): void {
         const list = this.file.visit[a.building] ?? this.file.visitAny;
-        const r = this.pick(list);
+        // 名單 id 用底線（zhao_yun），名冊用連字號
+        const allowed = list.filter((x) => !isLineBlockedFor(a.id.replace(/_/g, '-'), x.line.zh));
+        const r = this.pick(allowed.length > 0 ? allowed : this.file.visitAny);
         this.goHome(a);
         this.show(a, r.emote, r.line, 2.8);
     }
@@ -760,4 +769,11 @@ export class LifeCityQHeadModel {
         }
         return { id: a.id, state: a.state, x, y: a.y + a.oy, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
     }
+}
+
+/** 街上補位的排序：只看種子（季｜時段｜區）與人物 id，同樣的時候進同一區是同一批人 */
+export function cityFillerOrder<T extends { readonly id: string }>(pool: readonly T[], seed: string): T[] {
+    return pool.map((c) => ({ c, k: stableHash(`${seed}|${c.id}`) }))
+        .sort((a, b) => a.k - b.k || (a.c.id < b.c.id ? -1 : 1))
+        .map((v) => v.c);
 }

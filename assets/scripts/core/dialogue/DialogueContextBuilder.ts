@@ -170,6 +170,8 @@ export interface DialogueBuildInput {
     saveId?: string;
     /** 台詞語系；省略＝中台預設（zh-TW）。語系不同的台詞不共用快取（PROG-2-11661） */
     locale?: NpcDialogueLocale;
+    /** 額外的分級參數，併入 interaction（全部進快取鍵）。只放分類代碼，不放名字、帳號或原始數字。 */
+    interactionTags?: Record<string, string | string[]>;
 }
 
 export interface DialogueBuildOk {
@@ -231,7 +233,7 @@ export function buildDialogueRequest(input: DialogueBuildInput, source: Dialogue
     }, rules);
     const voice = source.voiceOf?.(input.generalId);
     const selfPronoun = selfOf({ gender: voice?.gender, age: voice?.age, type: personality as GeneralPersonalityType });
-    const interaction: Record<string, unknown> = { type: def.interactionType, targetKind: target.kind };
+    const interaction: Record<string, unknown> = { ...(input.interactionTags ?? {}), type: def.interactionType, targetKind: target.kind };
     if (input.eventId) interaction.eventId = input.eventId;
     if (target.kind === 'general') { interaction.targetId = target.id; if (target.name) interaction.targetName = target.name; }
     if (input.keywordKeys?.length) interaction.keywordKeys = input.keywordKeys;

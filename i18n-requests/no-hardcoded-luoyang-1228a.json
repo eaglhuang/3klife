@@ -1,0 +1,12 @@
+{
+  "task": "no-hardcoded-luoyang-1228a",
+  "requests": [
+    {
+      "key": "ui.cityHub.home_city",
+      "zhTW": "主城",
+      "screen": "lobby_city_hub",
+      "maxWidth": 8,
+      "note": "城卡州名後的標示，例：益州・主城。"
+    }
+  ]
+}

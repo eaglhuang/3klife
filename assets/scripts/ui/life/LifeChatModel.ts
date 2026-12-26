@@ -5,6 +5,7 @@
  * 資料來源走 LifeChatSource，之後換成 lifeLetters 只要換這個介面的實作。
  * 已讀只放記憶體。
  */
+import silverPrices from '../../../resources/data/life-silver-prices.json';
 import rulesJson from '../../../resources/data/life-story-rules.json';
 import { lifeLetterReplyOf, type LifeLetterRef, type LifeLetterReply, type LifeStoryState } from '../../core/life/LifeStorySave';
 import type { LifeHappening } from '../../core/life/LifeHappening';
@@ -205,25 +206,22 @@ export class LifeLetterReplies {
     }
 }
 
-/** 送點錢：固定小額（府庫黃金 → 寫信武將的私房錢） */
-export const LETTER_GIFT_GOLD = 20;
+/** 送點錢：固定小額（家族銀兩 → 寫信武將的私房錢） */
+export const LETTER_GIFT_SILVER = silverPrices.letterGiftSilver;
+export const LETTER_GIFT_PERSONAL = silverPrices.letterGiftPersonalGain;
 
-export type LetterGiftRefuse = 'no-treasury' | 'bad-amount' | 'insufficient-treasury';
+export type LetterGiftRefuse = 'no-treasury' | 'bad-amount' | 'insufficient-silver';
 export type LetterGiftPlan = { ok: true; economy: EconomySaveSlice } | { ok: false; reason: LetterGiftRefuse };
 
-/** 府庫不足一毛都不扣；府庫還沒建立（首次發薪前）也不收不付 */
-export function planLetterGift(economy: EconomySaveSlice | null, generalId: string, gold: number): LetterGiftPlan {
+/** 銀兩不足一毛都不扣；私房錢帳還沒建立（首次發薪前）也不收不付。扣銀兩由呼叫端走家族帳本 */
+export function planLetterGift(economy: EconomySaveSlice | null, generalId: string, silverCost: number, gain: number, silverBalance: number): LetterGiftPlan {
     if (!economy) return { ok: false, reason: 'no-treasury' };
-    if (!generalId || !Number.isFinite(gold) || gold <= 0) return { ok: false, reason: 'bad-amount' };
-    if (economy.treasury.gold < gold) return { ok: false, reason: 'insufficient-treasury' };
+    if (!generalId || !Number.isFinite(silverCost) || silverCost <= 0 || !Number.isFinite(gain) || gain <= 0) return { ok: false, reason: 'bad-amount' };
+    if (silverBalance < silverCost) return { ok: false, reason: 'insufficient-silver' };
     const held = economy.personalGold[generalId] ?? 0;
     return {
         ok: true,
-        economy: {
-            ...economy,
-            treasury: { ...economy.treasury, gold: economy.treasury.gold - gold },
-            personalGold: { ...economy.personalGold, [generalId]: held + gold },
-        },
+        economy: { ...economy, personalGold: { ...economy.personalGold, [generalId]: held + gain } },
     };
 }
 
@@ -233,22 +231,28 @@ export function letterReplyOf(bubble: LifeChatBubble, memory: LifeLetterReplies)
 
 export interface LetterReplySession {
     readonly economySlice: EconomySaveSlice | null;
-    /** 標記與府庫扣款一起寫進記憶體；回過或那件事已不在回 false，兩者都不動 */
+    /** 標記與私房入帳一起寫進記憶體；回過或那件事已不在回 false，兩者都不動 */
     replyLifeLetter(ref: LifeLetterRef, reply: LetterReply, economy?: EconomySaveSlice): boolean;
     commitEconomySlice(next: EconomySaveSlice): void;
     save(): Promise<unknown>;
+}
+
+/** 家族銀兩走共用錢包（services().wallet），不直接碰帳本 */
+export interface LetterReplyWallet {
+    balance(currency: string): number;
+    spend(currency: string, amount: number): boolean;
 }
 
 export type LetterReplyResult = { ok: true } | { ok: false; reason: LetterGiftRefuse | 'replied' };
 
 /** 回一封信：先改記憶體（標記與扣款同一步），再存一次檔；存檔失敗只記警告，兩者一起留到下次存 */
 export async function replyToLetter(
-    session: LetterReplySession, bubble: LifeChatBubble, reply: LetterReply, memory: LifeLetterReplies,
+    session: LetterReplySession, bubble: LifeChatBubble, reply: LetterReply, memory: LifeLetterReplies, wallet: LetterReplyWallet,
 ): Promise<LetterReplyResult> {
     if (letterReplyOf(bubble, memory) !== null) return { ok: false, reason: 'replied' };
     let economy: EconomySaveSlice | undefined;
     if (reply === 'gift') {
-        const plan = planLetterGift(session.economySlice, bubble.speakerId, LETTER_GIFT_GOLD);
+        const plan = planLetterGift(session.economySlice, bubble.speakerId, LETTER_GIFT_SILVER, LETTER_GIFT_PERSONAL, wallet.balance('silver'));
         if ('reason' in plan) return { ok: false, reason: plan.reason };
         economy = plan.economy;
     }
@@ -257,6 +261,8 @@ export async function replyToLetter(
     } else if (economy) {
         session.commitEconomySlice(economy);
     }
+    // 餘額上面剛查過、中間沒有 await，這裡扣得到
+    if (economy) wallet.spend('silver', LETTER_GIFT_SILVER);
     memory.mark(bubble.id, reply);
     try {
         await session.save();

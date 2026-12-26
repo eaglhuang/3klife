@@ -22,6 +22,7 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
     'PrisonerPopupHost',
     // 換季事件窗：季報信箱入口比它晚掛時會畫在窗上面
     'SeasonEventHost',
+    'SeasonStoryHost',
     // 頓悟小卡：漏列時會被當成底層節點，俘虜窗被抬到它上面，第一下點擊落到俘虜窗（放最後＝最上）
     'EpiphanyCardPage',
 ];

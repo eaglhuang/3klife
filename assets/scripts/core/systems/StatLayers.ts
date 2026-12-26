@@ -218,6 +218,19 @@ export function powerStatDisplay(general: object, key: LayeredStatKey, lookup?: 
 
 /** 戰場上限的數字（畫面標註用，等於戰場能顯示的最大實力值） */
 export const BATTLE_CAP_DISPLAY = POWER_DISPLAY_CAP;
+/**
+ * 學府尺度（實力值）的五維哪幾項超過戰場上限，回一行「武力、智力：戰場上限 362」；都沒超過回 undefined。
+ * 結業頁與上課頁共用；stats 傳畫面上顯示的那組實力值。
+ */
+export function academyCapLine(
+    stats: Readonly<Record<string, number>>,
+    nameOf: (key: string) => string,
+    lookup?: CappedLookup,
+): string | undefined {
+    const over = Object.keys(stats).filter((key) => stats[key] > BATTLE_CAP_DISPLAY);
+    return over.length > 0 ? `${over.map(nameOf).join('、')}：${battleCapText(lookup)}` : undefined;
+}
+
 /** 超過戰場上限時旁邊標的小字（「戰場上限 362」）；沒超過回 undefined。翻譯鍵未落地用中文備援 */
 export const BATTLE_CAP_KEY = 'ui.general.stat.battle_cap';
 export function battleCapNote(general: object, key: LayeredStatKey, lookup?: CappedLookup): string | undefined {

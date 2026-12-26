@@ -2,7 +2,8 @@
  * OnboardingCardLogic.test.ts — 引導框字級、按鈕觸控高與排列（純函式，不跑 cc）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { onboardingCardMetrics, onboardingCardRows, onboardingCardShift } from '../assets/scripts/ui/core/OnboardingCardLogic';
+import { OnboardingFlowController } from '../assets/scripts/ui/core/OnboardingFlowController';
+import { onboardingCardMetrics, onboardingCardPosition, onboardingCardRows, onboardingCardShift } from '../assets/scripts/ui/core/OnboardingCardLogic';
 
 export function createOnboardingCardLogicSuite(): TestSuite {
     const suite = new TestSuite('OnboardingCardLogic（新手引導框）');
@@ -44,6 +45,25 @@ export function createOnboardingCardLogicSuite(): TestSuite {
         }
         assert.equals('0,0', Object.values(onboardingCardShift(host, card, null)).join(','));
         assert.equals('0,0', Object.values(onboardingCardShift({ w: 1080, h: 2338 }, { w: 1000, h: 900 }, { x: 0, y: 950, w: 1000, h: 90 })).join(','));
+    });
+
+    suite.test('橫拿貼上緣，下半部（大廳武將的臉）完全不蓋；直拿照舊置中', () => {
+        const target = { x: -400, y: -380, w: 200, h: 120 };
+        for (const [w, h, scale] of [[2338, 1080, 0.361], [1920, 1080, 0.347], [2400, 1080, 0.333]]) {
+            const m = onboardingCardMetrics(w, h, scale);
+            const card = onboardingCardRows([m.lineHeight, m.lineHeight, m.buttonTouchHeight], m.pad, m.gap);
+            const at = onboardingCardPosition({ w, h }, { w: m.width, h: card.height }, target);
+            assert.equals(0, at.x);
+            assert.isTrue(at.y - card.height / 2 >= 0, `${w}x${h} 卡片下緣 ${at.y - card.height / 2}`);
+            assert.isTrue(at.y + card.height / 2 <= h / 2, `${w}x${h} 出上緣`);
+        }
+        const p = onboardingCardPosition({ w: 1080, h: 2338 }, { w: 1000, h: 500 }, { x: 0, y: -900, w: 200, h: 120 });
+        assert.equals('0,0', `${p.x},${p.y}`);
+    });
+
+    suite.test('引導框按鈕寫「知道了」，不沿用開場信的字', () => {
+        const flow = new OnboardingFlowController({ state: () => ({ completed: [], nextIndex: 0 }) as never, acknowledge: async () => ({ ok: false }) as never, t: (k) => k });
+        assert.equals('知道了', flow.getFlowView().texts?.btnNextTutorialLabel);
     });
 
     return suite;

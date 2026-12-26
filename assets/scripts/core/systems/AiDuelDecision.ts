@@ -51,7 +51,7 @@ export function duelScoreWithJitter(input: DuelScoreInput, roll: number): number
     return duelScoreOf(input) + jitter;
 }
 
-/** 防守方是否接受單挑；分數達閾值即接受，拒絕時全軍攻防與武將 HP 減半（規格 E-7）。閾值由呼叫端傳入（難度表）。 */
+/** 防守方是否接受單挑；分數達閾值即接受，拒絕的代價見 DuelChoice.declineMoraleCost。閾值由呼叫端傳入（難度表）。 */
 export function decideDuelAccept(input: DuelScoreInput, roll: number, threshold: number): boolean {
     return duelScoreWithJitter(input, roll) >= threshold;
 }

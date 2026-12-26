@@ -1,13 +1,12 @@
 // @spec-source → 學府手機版（使用者裁定 2026-12-23）；結業結算直式入口接線，派工 2026-12-24
 /**
- * AcademyGradResultPage — 直式時把手機版結業頁畫在大廳最上層，蓋住原結業彈窗；橫屏與旗標關不畫。
+ * AcademyGradResultPage — 把結業頁（直屏手機版、橫屏藍白版）畫在大廳最上層，蓋住原結業彈窗；旗標關不畫。
  *
  * 掛在大廳根節點而不是彈窗宿主底下：沒有直屏版面的宿主會被整頁縮小，掛在底下會跟著縮。
  * Unity 對照：一個蓋在舊彈窗上的全螢幕 Panel，資料由控制器餵入。
  */
-import { Node, view } from 'cc';
+import { Node } from 'cc';
 import { academyGradScreen, type AcademyGradView } from './AcademyGradLayout';
-import { academyGradUseMobile } from './AcademyGradMobileLayout';
 import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 import { UxPage, type UxPageSize } from './UxPage';
 
@@ -27,10 +26,9 @@ export class AcademyGradResultPage {
 
     constructor(private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON, private readonly _factory: AcademyGradResultPageFactory = uxPage) {}
 
-    /** data 為 null、橫屏或旗標關時收起；回傳目前是否顯示 */
+    /** data 為 null 或旗標關時收起；回傳目前是否顯示 */
     public sync(parent: Node, data: AcademyGradView | null, press: (action: string) => void): boolean {
-        const size = view.getVisibleSize();
-        if (!data || !academyGradUseMobile(size.width, size.height, this._enabled)) {
+        if (!data || !this._enabled) {
             if (this._page?.node.isValid) this._page.hide();
             this._open = false;
             this._panel = undefined;
@@ -42,10 +40,8 @@ export class AcademyGradResultPage {
                 const v = this._view!;
                 return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
             }, (action) => this.onAction(action));
-            // 轉向：直式重畫手機版、橫屏收起（不畫舊橫版）；面板與頁碼保留，不重置
-            this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._applyOrientation(); });
-            // 收起的節點收不到自己的尺寸事件，轉回直式要靠父節點
-            parent.on?.(Node.EventType.SIZE_CHANGED, this._onParentResize, this);
+            // 轉向：換版面重畫；面板與頁碼保留，不重置
+            this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._page?.render(); });
         }
         this._open = true;
         this._view = data;
@@ -56,22 +52,6 @@ export class AcademyGradResultPage {
         this._page.show();
         this._page.render();
         return true;
-    }
-
-    private _onParentResize(): void {
-        if (this._open && this._page?.node.isValid && !this._page.node.active) this._applyOrientation();
-    }
-
-    private _applyOrientation(): void {
-        const page = this._page;
-        if (!page || !page.node.isValid) return;
-        const size = view.getVisibleSize();
-        if (academyGradUseMobile(size.width, size.height, this._enabled)) {
-            page.show();
-            page.render();
-        } else {
-            page.hide();
-        }
     }
 
     public onAction(action: string): void {

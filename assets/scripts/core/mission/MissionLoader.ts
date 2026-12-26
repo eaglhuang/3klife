@@ -174,7 +174,10 @@ export async function loadMissionDataBundle(loadJson: (path: string) => Promise<
     ]);
     const entries = isObj(index) && Array.isArray(index.defs) ? index.defs : [];
     const paths = entries.filter(isObj).map(e => String(e.path));
-    const loaded = await Promise.all(paths.map(p => loadJson(`data/${p.replace(/\.json$/, '')}`).catch(() => null)));
+    // 合併檔一次拿完（tools_node/build-mission-bundle.js）；沒有或缺哪一筆就照舊逐檔讀
+    const bundled = entries.length > 0 ? await loadJson('data/mission-defs-bundle').catch(() => null) : null;
+    const merged = isObj(bundled) && isObj(bundled.defs) ? bundled.defs : {};
+    const loaded = await Promise.all(paths.map(p => merged[p] ?? loadJson(`data/${p.replace(/\.json$/, '')}`).catch(() => null)));
     const defsByPath: Record<string, unknown> = {};
     paths.forEach((p, i) => { defsByPath[p] = loaded[i]; });
     return buildMissionDataBundle({ balance, themes, boards, index, cards, defsByPath });

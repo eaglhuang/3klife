@@ -67,9 +67,19 @@ export function landscapeSideMargin(layoutValue: number, chrome: Readonly<HallLa
 /** 目前橫屏的「出去逛逛」放大倍率與右側安全區（設計單位）；binder 寫、LifeStreetEntryButton 讀（直屏恆為 1／0） */
 let streetScaleNow = 1;
 let streetInsetNow = 0;
+/** 逛逛鈕位置的值變了要跟著重排的元件（季報信箱入口） */
+const streetListeners = new Set<() => void>();
+export function onHallStreetChromeChange(handler: () => void): () => void {
+    streetListeners.add(handler);
+    return () => { streetListeners.delete(handler); };
+}
+function streetChanged(): void {
+    for (const handler of Array.from(streetListeners)) handler();
+}
 export function setHallStreetChrome(scale: number, sideInset: number): void {
     streetScaleNow = scale >= 1 && Number.isFinite(scale) ? scale : 1;
     streetInsetNow = sideInset > 0 && Number.isFinite(sideInset) ? sideInset : 0;
+    streetChanged();
 }
 export function getHallStreetScale(): number {
     return streetScaleNow;
@@ -85,6 +95,7 @@ export function getHallStreetInset(): number {
 let streetBottomNow = 0;
 export function setHallStreetBottom(bottom: number): void {
     streetBottomNow = bottom > 0 && Number.isFinite(bottom) ? bottom : 0;
+    streetChanged();
 }
 export function getHallStreetBottom(): number {
     return streetBottomNow;
@@ -181,44 +192,18 @@ export interface HallTextNodeSpec {
 }
 
 /**
- * Enlarged military/domestic walls, wish altar, resource bar, officer title and advance button for short landscape screens.
+ * Enlarged resource bar, officer title and advance button for short landscape screens.
  * Returns an empty list on larger views (e.g. 1920x886) so their layout is untouched. Parents come before children.
  */
 export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig>, scale: number): HallTextNodeSpec[] {
     const t = cfg.text;
     if (!t || !(scale > 0) || !Number.isFinite(scale) || scale >= t.maxScale) return [];
     const font = Math.ceil(t.minFontCss / scale);
-    const button = Math.ceil(t.minButtonCss / scale);
     const line = font + 8;
     const id = (s: string): string => `LobbyHallScreen_${s}`;
     const box = (s: string, width: number, height: number, extra: Partial<HallTextNodeSpec> = {}): HallTextNodeSpec => ({ name: id(s), width, height, ...extra });
     const text = (s: string, width: number, height = line, clip = false): HallTextNodeSpec => box(s, width, height, clip ? { font, clip } : { font });
     const specs: HallTextNodeSpec[] = [];
-
-    // Walls: panel 680x630 (ends above the honor entry), four cards, footer button
-    const panelW = 680, cardW = panelW - 40, gap = 6, headerTop = 8, firstCard = headerTop + line + 8;
-    const walls = [
-        { section: 'section_1', header: 'div_17', title: 'span_6', count: 'span_7', footer: 'div_30', footerLabel: 'span_17',
-            cards: [['div_18', 'div_19', 'div_20', 'span_8', 'span_9'], ['div_21', 'div_22', 'div_23', 'span_11', 'span_12'], ['div_24', 'div_25', 'div_26', 'span_13', 'span_14'], ['div_27', 'div_28', 'div_29', 'span_15', 'span_16']], pin: 'span_10' },
-        { section: 'section_2', header: 'div_31', title: 'span_18', count: 'span_19', footer: 'div_44', footerLabel: 'span_29',
-            cards: [['div_32', 'div_33', 'div_34', 'span_20', 'span_21'], ['div_35', 'div_36', 'div_37', 'span_23', 'span_24'], ['div_38', 'div_39', 'div_40', 'span_25', 'span_26'], ['div_41', 'div_42', 'div_43', 'span_27', 'span_28']], pin: 'span_22' },
-    ];
-    for (const w of walls) {
-        specs.push(box(w.section, panelW, 630), box(w.header, cardW, line, { top: headerTop }), text(w.title, 300), text(w.count, 200));
-        w.cards.forEach(([card, title, sub, badge, badgeLabel], i) => {
-            specs.push(box(card, cardW, button, { top: firstCard + i * (button + gap) }),
-                box(title, 290, line, { font, clip: true, top: 6 }), box(sub, cardW - 28, line, { font, clip: true, top: button - line - 6 }),
-                box(badge, 90, line, { top: 6 }), text(badgeLabel, 90));
-        });
-        specs.push(box(w.pin, 200, line, { font, clip: true, top: 6 }));
-        specs.push(box(w.footer, cardW + 4, button, { bottom: 10 }), box(w.footerLabel, cardW, button, { font }));
-    }
-
-    // Wish altar with three slots
-    specs.push(box('div_61', 560, 170, { top: 766 }), box('div_62', 528, line), text('span_57', 330), text('span_58', 198), box('div_63', 528, button));
-    for (const [slot, name, state] of [['div_64', 'b_7', 'span_59'], ['div_65', 'b_8', 'span_60'], ['div_66', 'b_9', 'span_61']]) {
-        specs.push(box(slot, 172, button), text(name, 170, line, true), text(state, 170, line, true));
-    }
 
     // Resource bar
     specs.push(box('div_11', 1020, 60, { alignRight: 0 }));
@@ -229,7 +214,7 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     // Top-bar date line (「第 N 年 季 · 晝」) and the caption under the map; widen the title column so the date fits in one line
     // The plate grows to hold both lines; at the design height (74) the date spilled out below it
     const titleLine = font + 4;
-    specs.push(box('div_8', 360, 2 * titleLine + 8, { padTop: 4 }), box('div_9', 360, titleLine, { font }), box('div_10', 360, titleLine, { font }));
+    specs.push(box('div_8', 360, 2 * titleLine + 8, { padTop: 4 }), box('div_10', 360, titleLine, { font }));
     specs.push(box('span_53', 240, line, { font }));
 
     // Officer title and advance-season button

@@ -16,6 +16,7 @@ import {
 } from './FunCommon';
 import { voiceGenderOf } from '../mind/SpeakerVoice';
 import { popupTypeOfId } from '../systems/PopupSpeakerLine';
+import { ADULT_ONLY_AGE } from '../systems/AdultGate';
 
 export const FUN_STAGE_LINES_JSON = 'data/fun-stage-lines';
 /** 成年門檻：未滿此歲數的不當賓客、不搭話、不自我介紹 */
@@ -157,8 +158,10 @@ export interface StageGeneral {
     personality?: { type: FunTrait };
 }
 
-export function stageTraitOf(g: Pick<StageGeneral, 'id' | 'personality'>): FunTrait {
-    return g.personality?.type ?? popupTypeOfId(g.id);
+export function stageTraitOf(g: Pick<StageGeneral, 'id' | 'personality' | 'age'>): FunTrait {
+    const trait = g.personality?.type ?? popupTypeOfId(g.id);
+    // 愛熱鬧那組句子會討酒；明確未成年改用義氣那組
+    return trait === 'Playful' && typeof g.age === 'number' && g.age < ADULT_ONLY_AGE ? 'Loyal' : trait;
 }
 
 /** 檔名風格 id（guan_yu）對資料表 id（guan-yu）：資料表一律用名冊 id（連字號） */

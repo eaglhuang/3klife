@@ -7,7 +7,6 @@ import {
 import { buildMercenaryPoolRows, mercenaryDisplayName } from '../assets/scripts/core/systems/MercenaryPoolPresenter';
 import { buildBreedingPreviewLines, tagDisplay } from '../assets/scripts/ui/core/BreedingPreviewPresenter';
 import { spiritCodexDetailButtonStates } from '../assets/scripts/ui/core/SpiritCodexController';
-import { lobbyClanCardTexts } from '../assets/scripts/ui/core/SpiritFamilyOverviewSummary';
 import { buildGeneralDetailOverview } from '../assets/scripts/ui/components/GeneralDetailOverviewMapper';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { EpBreakdown } from '../assets/scripts/core/systems/BreedingSystem';
@@ -82,14 +81,6 @@ export function createPlayerFacingTextSuite(): TestSuite {
         assert.equals(6, Object.keys(none.actives).length);
         const two = spiritCodexDetailButtonStates(2);
         assert.isTrue(two.actives.btnSpiritDetail1 === true && two.actives.btnSpiritDetail2 === false);
-    });
-
-    suite.test('大廳世家卡：沒有英靈世家時不顯示示意名聲數字', () => {
-        const empty = lobbyClanCardTexts([]);
-        assert.equals('管理麾下世家與英靈 · 已成家族 0', empty.subtitle);
-        assert.isTrue(!/\d{3}/.test(empty.line));
-        const one = lobbyClanCardTexts([{ familyKey: 'k', familyName: '張氏', mainName: '張飛', destinyCount: 1, relicCount: 2 }]);
-        assert.equals('張氏｜主卡：張飛｜命槽 1・陳列 2', one.line);
     });
 
     suite.test('武將詳情：沒有稱號不借用燕人猛將，命紋 TODO 備註改用通用句，血脈不露 ID', () => {

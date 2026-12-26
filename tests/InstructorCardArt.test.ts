@@ -31,8 +31,10 @@ export function createInstructorCardArtSuite(): TestSuite {
     suite.test('有對應武將的卡與教官卡表 projectionOf 一致；sage 類保留剪影', () => {
         for (const card of cards) {
             const entry = entries.find((e) => e.cardId === card.cardId)!;
-            assert.equals(card.projectionOf ?? null, entry.generalId, `${card.cardId} 對應武將`);
-            if (card.kind === 'sage' && !card.projectionOf) {
+            // 司馬徽沒有投影本尊，但圖庫有本人頭像（1226 總PM 指定接上）
+            const expected = card.cardId === 'SUP_SIMA_HUI' ? 'sima-hui' : card.projectionOf ?? null;
+            assert.equals(expected, entry.generalId, `${card.cardId} 對應武將`);
+            if (card.kind === 'sage' && !card.projectionOf && card.cardId !== 'SUP_SIMA_HUI') {
                 assert.equals(null, entry.artFile, `${card.cardId} 應保留剪影`);
             }
         }
@@ -40,7 +42,7 @@ export function createInstructorCardArtSuite(): TestSuite {
 
     suite.test('每個有對應武將的卡，引擎內頭像檔都存在', () => {
         const withArt = entries.filter((e) => e.generalId);
-        assert.equals(16, withArt.length, '16 張可配圖');
+        assert.equals(17, withArt.length, '17 張可配圖');
         for (const e of withArt) {
             assert.isTrue(!!e.artFile, `${e.cardId} 缺 artFile`);
             const file = path.join(ROOT, 'assets/resources', `${e.artFile}.png`);
@@ -61,7 +63,7 @@ export function createInstructorCardArtSuite(): TestSuite {
     });
 
     suite.test('解析：sage 類與表外的教官卡回原 id（走剪影）', () => {
-        assert.equals('SUP_SIMA_HUI', instructorArtGeneralIdOf('SUP_SIMA_HUI', entries), '司馬徽保留剪影');
+        assert.equals('sima-hui', instructorArtGeneralIdOf('SUP_SIMA_HUI', entries), '司馬徽接上既有頭像（1226 總PM）');
         assert.equals('SUP_UNKNOWN', instructorArtGeneralIdOf('SUP_UNKNOWN', entries), '表外不猜');
     });
 

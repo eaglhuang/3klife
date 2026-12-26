@@ -17,6 +17,7 @@ import { parseHexRgb } from '../../../core/systems/FactorTagTokens';
 import { FactorMaskPresenter, factorLabelTint } from '../../../core/systems/FactorMaskState';
 import { buildGeneralDetailOverview, formatBloodlineDisplayName } from '../GeneralDetailOverviewMapper';
 import { UNNAMED_BLOODLINE, factorDisplayName, geneColorName } from '../../../core/utils/PlayerFacingText';
+import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
 
 export interface Ds3FactorRow {
     icon: string;
@@ -58,6 +59,8 @@ const CREST_STATE_TEXT: Record<string, string> = { revealed: '命紋已顯', hid
 /** 覺醒軌道、英靈卡與展開按鈕目前只有設計稿範例，資料接好前不顯示 */
 const BLOODLINE_DEMO_NODES = ['BloodlineTrack', 'BloodlineUltimateCond', 'BloodlineSpirit_title', 'BloodlineSpirit_card', 'BloodlineExpand'];
 
+/** 靈獸卡標題節點（版面檔的自動命名） */
+const BEAST_TITLE_NODE = 'CharacterDs3TabBloodline_div_17';
 const FACTOR_ICON: Record<string, string> = { 戰鬥: '⚔', 體魄: '🛡', 特質: '🛡', 戰法: '📖' };
 const LOCKED_ICON = '✨';
 const MASKED_ICON = '🔒';
@@ -116,7 +119,7 @@ export function buildDs3BloodlineView(cfg: GeneralConfig, stage: MilestoneStage 
         awakeningProgress: clampPercent(cards.awakeningProgress),
         factors,
         serial: cfg.bloodlineId ? formatBloodlineDisplayName(cfg.bloodlineId, UNNAMED_BLOODLINE) : '—',
-        stateText: CREST_STATE_TEXT[String((cfg as { crestState?: string }).crestState)] ?? '—',
+        stateText: FATE_LORE_FLAGS.visible ? CREST_STATE_TEXT[String((cfg as { crestState?: string }).crestState)] ?? '—' : '',
         ultimateName: (cfg as { awakeningTitle?: string }).awakeningTitle ?? '—',
         ultimateDesc: cards.crestHint,
         father: parents[0] ?? '父：—',
@@ -154,6 +157,8 @@ export class CharacterDs3BloodlineChild extends ChildPanelBase {
         this._setText('BloodlineFamily', view.bloodlineName);
         this._setText('BloodlineSerial', view.serial);
         this._setText('BloodlineState', view.stateText);
+        this._setActive('BloodlineState', view.stateText !== '');
+        this._setText(BEAST_TITLE_NODE, FATE_LORE_FLAGS.visible ? '命紋靈獸' : '靈獸');
         this._setText('BeastGlyph', view.beast.glyph);
         this._setText('BeastName', view.beast.name);
         this._setText('BeastType', view.beast.type);
@@ -164,6 +169,7 @@ export class CharacterDs3BloodlineChild extends ChildPanelBase {
         this._setText('BeastHint', view.beast.hint);
         this._setText('BloodlineUltimateName', view.ultimateName);
         this._setText('BloodlineUltimateDesc', view.ultimateDesc);
+        this._setActive('BloodlineUltimateDesc', view.ultimateDesc !== '');
 
         this._setText('BloodlineEp', String(view.ep));
         this._setText('BloodlineEpLabel', view.epLabel);

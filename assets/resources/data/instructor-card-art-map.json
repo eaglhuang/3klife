@@ -6,12 +6,12 @@
       "cardId": "SUP_SIMA_HUI",
       "name": "司馬徽",
       "kind": "sage",
-      "generalId": null,
-      "artFile": null,
+      "generalId": "sima-hui",
+      "artFile": "sprites/generals/avatars/sima_hui_avatar",
       "artVersion": null,
       "activeVersion": null,
-      "source": null,
-      "note": "保留剪影：無對應武將（sage 類）"
+      "source": "引擎既有頭像（總PM 1226 指定接上）",
+      "note": null
     },
     {
       "cardId": "SUP_PANG_DEGONG",

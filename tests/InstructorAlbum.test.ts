@@ -70,7 +70,8 @@ export function createInstructorAlbumSuite(): TestSuite {
 
     suite.test('頭像：有對應武將用武將，名士剪影（空字串）；教官線用武將 id', () => {
         const by = new Map(buildAlbumCards(DATA, SOURCE({})).map((c) => [c.cardId, c]));
-        assert.equals('', by.get('ICARD_SIMA_HUI')!.headId);
+        assert.equals('sima-hui', by.get('ICARD_SIMA_HUI')!.headId); // 1226 總PM：接上既有頭像
+        assert.equals('', by.get('ICARD_ZHENG_XUAN')!.headId);
         assert.equals('hua-tuo', by.get('ICARD_HUA_TUO')!.headId);
         assert.equals('zhou-yu', by.get('ICARD_ZHOU_YU_MENTOR')!.headId);
     });

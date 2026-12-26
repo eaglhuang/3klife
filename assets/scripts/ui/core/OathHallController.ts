@@ -95,6 +95,8 @@ export interface OathHallDeps {
     config: () => OathConfig;
     itemCount: (itemId: string) => number;
     formPact: (memberIds: string[]) => Promise<FormPactResult>;
+    /** 成員有未成年就不播有酒的儀式（盟約照立） */
+    isAdult: (generalId: string) => boolean;
     sever: (offenderId: string, victimId: string) => Promise<SeverResult>;
     banquet: (wineId: WineId, hostId: string, guestId: string) => Promise<BanquetResult>;
     /** 儀式演出（選填）：結義、斷義成功後由大廳播放；回傳後才繼續 */
@@ -194,7 +196,7 @@ export class OathHallController {
         const names = members.map((id) => this.deps.nameOf(id)).join('、');
         this.say(this.t('notePactOk', names));
         this._selected = [];
-        await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
+        if (members.every((id) => this.deps.isAdult(id))) await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
         return true;
     }
 

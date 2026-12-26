@@ -16,6 +16,7 @@ const { buildLobbyCityHubView, computeSubMenuWidth } = require('../assets/script
 
 function createBaseCityHubInput(openCategory: string | null) {
     return {
+        seat: 'jing',
         leadName: '劉備',
         officerRank: '白身',
         gold: 1000,

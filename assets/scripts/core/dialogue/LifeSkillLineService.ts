@@ -1,4 +1,7 @@
 // @spec-source → 武將台詞系統（PROG-2-9964）；生活技能台詞接遊戲（PROG-2-11199）
+import { fateLoreBlocked, visibleFateLines } from '../config/FateLoreVisibility';
+import { isBrewBarred, mentionsBrew } from '../systems/AdultGate';
+
 /**
  * LifeSkillLineService — 生活技能練習台詞（每武將 × 50 技能 × start／good／fail_or_idle）
  *
@@ -192,8 +195,11 @@ export class LifeSkillLineService {
     public lineFor(generalId: string, skillId: string, kind: LifeSkillLineKind): string {
         const slot = this._slots.get(skillId);
         const personal = slot?.personal[generalId];
+        // 未成年做菜時不講釀酒、喝酒的句子
+        const barred = isBrewBarred(generalId, skillId);
+        const ok = (line: string): boolean => !barred || !mentionsBrew(line);
         if (Array.isArray(personal)) {
-            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0);
+            const usable = personal.filter((l) => typeof l === 'string' && l.trim().length > 0 && !fateLoreBlocked(l) && ok(l));
             if (usable.length > 0) {
                 const idx = Math.min(usable.length - 1, Math.max(0, Math.floor(this._random() * usable.length)));
                 return usable[idx];
@@ -202,14 +208,14 @@ export class LifeSkillLineService {
         const own = slot?.data[generalId]?.[kind];
         // 中台完整版的句子是加句池：與既有句一起隨機取，不覆蓋舊句
         const extra = slot ? fullSliceOf(slot.full[generalId] ?? [], kind) : [];
-        const pool = [...(typeof own === 'string' && own.trim() ? [own] : []), ...extra];
+        const pool = visibleFateLines([...(typeof own === 'string' && own.trim() ? [own] : []), ...extra]).filter(ok);
         if (pool.length > 0) return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
-        return this._genericLine(kind);
+        return this._genericLine(kind, ok);
     }
 
-    private _genericLine(kind: LifeSkillLineKind): string {
+    private _genericLine(kind: LifeSkillLineKind, ok: (line: string) => boolean): string {
         const locales = this._deps.generic.locales;
-        const pool = locales[this._deps.locale()]?.[kind] ?? locales[FALLBACK_LOCALE]?.[kind] ?? [];
+        const pool = (locales[this._deps.locale()]?.[kind] ?? locales[FALLBACK_LOCALE]?.[kind] ?? []).filter(ok);
         if (pool.length === 0) return '';
         const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)));
         return pool[idx];

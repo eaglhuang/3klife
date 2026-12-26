@@ -1,6 +1,7 @@
 /**
  * BloodlineMirrorStageResult — 升星／覺醒成功的命鏡結果頁（BML-06，PROG-2-2126）
  */
+import { FATE_LORE_FLAGS } from '../assets/scripts/core/config/FateLoreVisibility';
 import * as fs from 'fs';
 import * as path from 'path';
 import { LayerType, UIConfig, UIID } from '../assets/scripts/core/config/UIConfig';
@@ -27,10 +28,14 @@ export function createBloodlineMirrorStageResultSuite(): TestSuite {
     const suite = new TestSuite('BloodlineMirrorStageResult (命鏡升星覺醒結果頁 BML-06 PROG-2-2126)');
 
     suite.test('覺醒結果：顯示武將與點亮的階段，所有節點都有文字', () => {
-        const texts = buildStageAwakenedTexts(lookupOf('zh-TW').t, '曹操', 3);
-        for (const node of MIRROR_STAGE_RESULT_NODES) assert.isTrue(texts[node].length > 0, node);
-        assert.isTrue(texts.HeaderTitle.includes('曹操'));
-        assert.isTrue(texts.PhaseLabel.includes('3'));
+        // 原斷言針對揭露狀態；命紋類詞現由總開關預設藏起（見 FateLoreHidden）
+        FATE_LORE_FLAGS.visible = true;
+        try {
+            const texts = buildStageAwakenedTexts(lookupOf('zh-TW').t, '曹操', 3);
+            for (const node of MIRROR_STAGE_RESULT_NODES) assert.isTrue(texts[node].length > 0, node);
+            assert.isTrue(texts.HeaderTitle.includes('曹操'));
+            assert.isTrue(texts.PhaseLabel.includes('3'));
+        } finally { FATE_LORE_FLAGS.visible = false; }
     });
 
     suite.test('升星結果：顯示上限變化，不殘留模板的確認升星與進度百分比', () => {

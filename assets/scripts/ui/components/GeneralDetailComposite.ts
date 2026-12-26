@@ -5,6 +5,7 @@ import type { ChildPanelBase } from '../core/ChildPanelBase';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { services } from '../../core/managers/ServiceLoader';
+import { syncLineageCompareEntry } from '../coreux/LineageCompareEntry';
 import {
     buildGeneralDetailOverviewContentState,
     type GeneralDetailOverviewContentState,
@@ -334,6 +335,7 @@ export class GeneralDetailComposite extends CompositePanel {
         this._syncDs3TabVisualState();
         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
         syncGearPageSkin(this.node, tab);
+        this._syncLineageEntry();
         this.onDs3TabSwitched?.(tab);
     }
 
@@ -451,6 +453,11 @@ export class GeneralDetailComposite extends CompositePanel {
         });
     }
 
+    /** 血統分頁的「和爸媽比一比」 */
+    private _syncLineageEntry(): void {
+        syncLineageCompareEntry(this.node, this._activeTab === 'Bloodline', this._currentConfig, () => services().session.roster);
+    }
+
     private _applyCurrentData(): void {
         if (!this._currentConfig) {
             return;
@@ -463,6 +470,7 @@ export class GeneralDetailComposite extends CompositePanel {
             overview,
         });
         this._syncSpiritFamilyShortcut();
+        this._syncLineageEntry();
     }
 
     /** DS3 左欄：立繪與立繪下方稱號隨武將更換（PROG-2-1687） */

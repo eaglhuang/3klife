@@ -33,10 +33,10 @@
     "ScoutPanelHost": "portrait",
     "YouthPickHost": "portrait",
     "SeasonEventHost": "portrait",
+    "SeasonStoryHost": "portrait",
     "DaughterRouteHost": "portrait",
     "MarriageProposalHost": "portrait",
     "PrisonerPopupHost": "portrait",
-    "OpeningLetterHost": "portrait",
     "OnboardingTutorialHost": "portrait",
     "LobbyMissionDetailDialogComposite": "portrait",
     "SpiritCodexHost": "portrait",
@@ -93,7 +93,6 @@
     "SortieSetupHost": "portrait",
     "QuickSortieHost": "portrait",
     "RivalDiplomacyHost": "scalable",
-    "RecruitHallHost": "scalable",
     "GovernorHallHost": "scalable"
   }
 }

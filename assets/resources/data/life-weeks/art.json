@@ -1,0 +1,15 @@
+{
+ "icons": {
+  "wine": "sprites/items/item_dukang_wine",
+  "wood": "icons/academy/academy_training_strength",
+  "horse": "sprites/items/gear_dapple_horse",
+  "bowl": null
+ },
+ "generals": {
+  "zhang-fei": {
+   "weaponIcon": "sprites/items/gear_refined_steel_spear",
+   "hideWeaponClip": [[26, 0], [100, 0], [100, 100], [29, 100], [29, 64], [14, 62], [14, 59], [3, 58.8], [3, 49.8], [14, 49.8], [19, 46], [26, 42]]
+  },
+  "zhao-yun": {"weaponIcon": "sprites/items/gear_refined_steel_spear"}
+ }
+}

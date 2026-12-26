@@ -21,6 +21,8 @@ export interface EventModalModel {
     /** The one thing the general says */
     readonly line: string;
     readonly options: readonly [EventModalOption, EventModalOption];
+    /** 劇情小卡：只有文字按鈕（沒有圖示、花費、效果）；值是按鈕數，1 時只用第一個選項 */
+    readonly textOnly?: 1 | 2;
 }
 
 /** Translation with a zh-TW fallback (I18nSystem.tr) */
@@ -47,11 +49,18 @@ function noteOf(joined: string, label: string): string {
     return joined.startsWith(`${label}：`) ? joined.slice(label.length + 1) : joined;
 }
 
+/** 花費已經寫在下一行：標題尾巴的「（黃金 -50）」拿掉，窄按鈕才不會把右括號擠到下一行 */
+function withoutCost(label: string, effect: SeasonEventEffect): string {
+    const amounts = [effect.costGold, effect.costFood].filter((n): n is number => !!n);
+    const tail = /\s*[（(]([^（）()]*)[）)]\s*$/.exec(label);
+    return tail && tail.index > 0 && amounts.some((n) => new RegExp(`[-−－]\\s*${n}(?!\\d)`).test(tail[1])) ? label.slice(0, tail.index) : label;
+}
+
 export function seasonEventModalModel(instance: SeasonEventInstance, view: SeasonEventView, tr: EventModalTr): EventModalModel {
     const def = seasonEventDef(instance.eventId);
     const option = (index: 0 | 1, label: string, note: string): EventModalOption => {
         const effect: SeasonEventEffect = def?.options[index].effect ?? {};
-        return { icon: iconOf(effect), title: label, cost: costText(effect, tr), benefit: noteOf(note, label) };
+        return { icon: iconOf(effect), title: withoutCost(label, effect), cost: costText(effect, tr), benefit: noteOf(note, label) };
     };
     const t = view.texts;
     return {

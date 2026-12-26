@@ -12,6 +12,7 @@
  * Unity 對照：像把玩家的 SaveData 裡的 HeroInstance，轉成戰鬥場景用的 BattleUnitData，
  * 戰鬥結束再用 BattleReport 把結果寫回 HeroInstance（等同 ScriptableObject → Runtime Instance 的來回）。
  */
+import { academyEnrollRules } from './nurture/AcademyEnrollRules';
 import { Faction } from '../../shared/CommonEnums';
 import { toLibraryTacticId } from './InspiredTacticMap';
 import { tacticLoadoutCapacity } from './TacticLoadout';
@@ -118,6 +119,10 @@ export interface DeployCheck {
 }
 
 export interface DeployOptions {
+    /** 不看學府結業（大廳任務不是出戰） */
+    academyNotRequired?: boolean;
+    /** 劇情場特許不必學府結業的 id（六位少年第一年守城；接口，尚未接線） */
+    storyExemptIds?: readonly string[];
     /** 正在培育中的子嗣 id（培育期間不能出戰） */
     nurturingIds?: readonly string[];
     /** 正在出大廳任務的武將 id（PROG-2-9130） */
@@ -136,6 +141,16 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
     return general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
 }
 
+/** 掛在 hiddenFlags 上：這位子嗣要滿入學年齡且念完學府才能出戰。舊存檔沒有這個旗標，原本能出戰的照舊能出戰 */
+export const NEEDS_ACADEMY_FLAG = 'needs-academy';
+
+/** 還在等學府結業（學府結業時寫 academyGradSettled） */
+export function awaitsAcademy(general: GeneralConfig): boolean {
+    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean };
+    if (!(g.hiddenFlags ?? []).includes(NEEDS_ACADEMY_FLAG)) return false;
+    return !(g.academyGradSettled === true && (g.age ?? 0) >= academyEnrollRules().minEnrollAge);
+}
+
 /** 子嗣（有開獎 / 宿命痕跡）必須畢業才能出戰；抽卡來的成年武將沒有這些痕跡，直接可用 */
 function isUngraduatedOffspring(general: BattleRosterGeneral): boolean {
     if (general.graduationRating) return false;
@@ -148,7 +163,8 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
     if (g.status === GENERAL_STATUS_DEAD) reasons.push('dead');
     if (g.captivity) reasons.push('captive');
     if (g.isMentorCard) reasons.push('retired-mentor');
-    if (isUngraduatedOffspring(g)) reasons.push('not-graduated');
+    const academyBlocks = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id) && awaitsAcademy(g);
+    if (isUngraduatedOffspring(g) || academyBlocks) reasons.push('not-graduated');
     if (vitalityOf(g) < BATTLE_MIN_VITALITY) reasons.push('low-vitality');
     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
@@ -221,6 +237,46 @@ export function battleIntelligenceSlotsOf(general: BattleRosterGeneral): General
 function buildTacticSlots(general: BattleRosterGeneral): GeneralTacticSlotConfig[] {
     const common = (general.tacticSlots ?? []).filter((slot) => slot.tacticId === COMMON_TACTIC_ID).slice(0, 1).map((slot) => ({ ...slot }));
     return [...battleIntelligenceSlotsOf(general), ...common];
+}
+
+const APTITUDE_ORDER = ['D', 'C', 'B', 'A', 'S'];
+const gradeRank = (grade: string | undefined): number => APTITUDE_ORDER.indexOf(grade ?? '');
+
+/**
+ * 學府結業者的血量等戰鬥數值補算（不加存檔欄位；重跑結果相同，讀檔時舊存檔也走這裡）。
+ * - 子嗣與開局少主：血量原是出生／童年值，改照結業後的武力、統率推算；只增不減。
+ * - 投靠少年：有成年版資料時，血量與兵種適性還原成年值；只增不減。
+ * 名將（成年卡面血量）不動。沒有改到任何東西回原物件。
+ */
+export function settleAcademyVitals(general: GeneralConfig, adult?: GeneralConfig): GeneralConfig {
+    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean; youth?: unknown; fate?: unknown; unveiledSeason?: number };
+    // 更舊的學府生只有結業評等、沒有 academyGradSettled
+    if (g.academyGradSettled !== true && !g.graduationRating) return general;
+    const offspring = !!g.fate || g.unveiledSeason !== undefined || !!g.hiddenFlags?.some((f) => f === 'seedling' || f === 'mystery-phase');
+    let hp = g.hp;
+    const next = { ...general } as GeneralConfig & Record<string, unknown>;
+    let changed = false;
+    if (g.youth && adult) {
+        hp = Math.max(hp ?? 0, adult.hp ?? 0);
+        for (const field of ['troopAptitude', 'terrainAptitude', 'weatherAptitude'] as const) {
+            const full = adult[field as keyof GeneralConfig] as Record<string, string> | undefined;
+            if (!full) continue;
+            const current = (next[field] ?? {}) as Record<string, string>;
+            const merged = { ...current };
+            for (const key of Object.keys(full)) {
+                if (gradeRank(full[key]) > gradeRank(merged[key])) merged[key] = full[key];
+            }
+            if (Object.keys(merged).some((key) => merged[key] !== current[key])) { next[field] = merged; changed = true; }
+        }
+    } else if (offspring && !g.prowess) {
+        hp = Math.max(hp ?? 0, BATTLE_HP_BASE + battleStat(g, 'str', 1) * BATTLE_HP_PER_STR + battleStat(g, 'lea', 1) * BATTLE_HP_PER_LEA);
+    }
+    if (typeof hp === 'number' && hp > (g.hp ?? 0)) {
+        next.hp = hp;
+        next.currentHp = hp;
+        changed = true;
+    }
+    return changed ? next : general;
 }
 
 function fatigueHpFactor(general: BattleRosterGeneral): number {

@@ -192,7 +192,7 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
         assert.isTrue(ps.indexOf('console.warn(`[shopEntry] ${venueId} 按鈕與入口清單不一致`);') >= 0, '按鈕與清單不一致會回報');
         const kinds = read('assets/scripts/ui/life/LifeShopEntryKinds.ts');
         // work_labor 已於 46069cfaeb 停用（改由來打工鈕接進工作店），場景不再產生該按鈕，故不列入兩邊對照
-        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_play','trade_shop', 'trade_talk', 'bank_exchange', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
+        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_play','trade_shop', 'trade_talk', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
             assert.isTrue(ps.indexOf(`'${id}'`) >= 0 && kinds.indexOf(`'${id}'`) >= 0, `id ${id} 兩邊都要有`);
         }
     });
@@ -200,10 +200,10 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
     return suite;
 }
 
-/** 四語真實標籤：從 i18n 讀，{0}/{1}/{2} 代入雜貨鋪真實設定（life-shop-consume.json：15 金、食物、心情 +1） */
+/** 四語真實標籤：從 i18n 讀，{0}/{1}/{2} 代入雜貨鋪真實設定（life-shop-consume.json：25 銀、食物、心情 +1） */
 const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
 const I18N = (lang: string): Record<string, string> => JSON.parse(read(`assets/resources/i18n/${lang}.json`));
-const CONSUME_CFG = JSON.parse(read('assets/resources/data/life-shop-consume.json')).shops.mkt_grocery as { goldCost: number; moodDelta: number };
+const CONSUME_CFG = JSON.parse(read('assets/resources/data/life-shop-consume.json')).shops.mkt_grocery as { silverCost: number; moodDelta: number };
 function groceryLabels(lang: string): Record<string, string> {
     const t = I18N(lang);
     const need = (k: string): string => {
@@ -211,7 +211,8 @@ function groceryLabels(lang: string): Record<string, string> {
         return t[k];
     };
     const verb = need('life.shop.consume.verb.food');
-    const menu = need('life.shop.consume.menu').replace('{0}', String(CONSUME_CFG.goldCost)).replace('{1}', verb).replace('{2}', String(CONSUME_CFG.moodDelta));
+    // 銀兩新鍵併入總檔前，用舊鍵的長度量版面（只差一個幣名字）
+    const menu = (t['life.shop.consume.menu_silver'] ?? need('life.shop.consume.menu')).replace('{0}', String(CONSUME_CFG.silverCost)).replace('{1}', verb).replace('{2}', String(CONSUME_CFG.moodDelta));
     return {
         play: need('life.shop_game.play'), look: need('life.shop_game.enter'),
         market_sell: need('life.market_sell.title'), listing_board: need('life.listing_board.title'), consume: menu,

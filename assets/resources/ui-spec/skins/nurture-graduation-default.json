@@ -11,12 +11,12 @@
     },
     "academy.interrupt.backdrop.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
+      "color": "#143A50",
       "alpha": 250
     },
     "academy.interrupt.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
+      "color": "#FFFFFF",
       "alpha": 255
     },
     "nurture.graduation.row.bg": {
@@ -123,6 +123,49 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 72,
       "lineHeight": 89,
+      "color": "#FFFFFF",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.interrupt.w.label.title": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 68,
+      "lineHeight": 84,
+      "color": "#FFFFFF",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.interrupt.w.label.body": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 52,
+      "lineHeight": 66,
+      "color": "#1D4457",
+      "overflow": "CLAMP"
+    },
+    "academy.interrupt.w.label.hint": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 50,
+      "lineHeight": 62,
+      "color": "#5F7F8C",
+      "overflow": "CLAMP"
+    },
+    "academy.interrupt.w.label.option": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 52,
+      "lineHeight": 64,
+      "color": "#1D4457",
+      "overflow": "CLAMP",
+      "isBold": true
+    },
+    "academy.interrupt.w.label.confirm": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 56,
+      "lineHeight": 70,
       "color": "#FFFFFF",
       "overflow": "CLAMP",
       "isBold": true

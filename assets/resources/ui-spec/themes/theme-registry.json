@@ -12,8 +12,7 @@
     "appliesToSkins": [
       "lobby-hall-screen.skin",
       "hall-board-screen.skin",
-      "governor-hall-screen.skin",
-      "recruit-hall-screen.skin"
+      "governor-hall-screen.skin"
     ],
     "slotRoles": {
       ".panel.solid": "glassPanelSolid",

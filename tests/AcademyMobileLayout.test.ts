@@ -105,7 +105,8 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
     suite.test('陪練頭像：駐院名師與支援卡換成人物 id；沒有對應人物的卡不畫', () => {
         assert.equals(mentorArtIdOf('resident-xun-yu'), 'xun-yu');
         assert.equals(mentorArtIdOf('SUP_HUA_TUO'), 'hua-tuo');
-        assert.equals(mentorArtIdOf('SUP_SIMA_HUI'), null);
+        assert.equals(mentorArtIdOf('SUP_SIMA_HUI'), 'sima-hui'); // 1226 總PM：接上既有頭像
+        assert.equals(mentorArtIdOf('SUP_ZHENG_XUAN'), null);
         assert.equals(mentorArtIdOf('zhao-yun'), 'zhao-yun');
         const data = mobile(3);
         data.mentors[0].noHead = true;

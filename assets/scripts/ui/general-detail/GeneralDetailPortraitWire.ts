@@ -21,11 +21,10 @@ import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
-import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
-import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
-import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { openStreetEntry, openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -184,7 +183,7 @@ function handlersOf(): GeneralDetailHandlers {
         // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
         onGoLife: () => {
             const canvas = director.getScene()?.getChildByName('Canvas');
-            if (canvas) LifeProtoEntry.openStreet(canvas);
+            if (canvas) openStreetEntry(canvas);
         },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
@@ -287,7 +286,7 @@ function lifeRowsOf(general: GeneralConfig): LifeSkillRow[] {
     const stats = lifeStatsOf(general);
     const exps: Record<string, number> = {};
     for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(general.id, s.id, stats);
-    return buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id));
+    return brewlessRows(general.id, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id)));
 }
 
 function lifeStatsOf(general: GeneralConfig): Record<string, number> {

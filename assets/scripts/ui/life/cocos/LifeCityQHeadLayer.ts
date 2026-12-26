@@ -14,7 +14,7 @@ import { DAILY_ACT_THOUGHTS, dailyActOf, planDailyActs } from '../LifeDailyActs'
 import type { DailyActAssignment } from '../LifeDailyActs';
 import type { LifeSlot } from '../../../core/life/types';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
-import { LifeCityQHeadModel } from '../LifeCityQHeadModel';
+import { LifeCityQHeadModel, cityFillerOrder } from '../LifeCityQHeadModel';
 import type { CityLine, CityQHeadFile, CityQView, CityRoads } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { faceCropOf } from '../LifeActorHead';
@@ -33,6 +33,8 @@ export interface CityQHeadOptions {
     readonly people?: readonly CastEntry[];
     /** 人在別處的武將（realId，底線或連字號皆可），不拿來湊熱鬧 */
     readonly elsewhere?: readonly string[];
+    /** 補位人選的種子（季｜時段｜區） */
+    readonly fillSeed?: string;
     readonly onTap?: (id: string) => void;
     /** 給了才演日常小事件（LifeDailyActs） */
     readonly slot?: LifeSlot;
@@ -40,7 +42,7 @@ export interface CityQHeadOptions {
     readonly bounce?: boolean;
 }
 
-/** 沒有全身圖的平民路人不上街 */
+/** 本地平民：沒有全身圖，平常不抽；名人不夠補位時才用他們的頭像補上 */
 const CIVILIANS = ['drunkard', 'scholar', 'blacksmith'];
 const ACT_TICK_SEC = 1.5;
 const norm = (id: string): string => id.replace(/_/g, '-');
@@ -127,12 +129,13 @@ export class LifeCityQHeadLayer extends Component {
         this.mapH = map.h;
         const file = dataJson as unknown as CityQHeadFile;
         const all = (dataJson as unknown as { cast: CastEntry[] }).cast;
-        // 每次進來抽幾位上街，太多人會擠
+        // 補幾位上街，太多人會擠；同一季同一時段同一區是同一批人
         const mine = this.opts.people ?? [];
         const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
         const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
-        const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
-        const cast = mine.concat(extra).slice(0, roads.count);
+        const extra = cityFillerOrder(pool, this.opts.fillSeed ?? '');
+        const locals = all.filter((c) => CIVILIANS.indexOf(c.id) >= 0 && taken.indexOf(norm(c.id)) < 0);
+        const cast = mine.concat(extra, locals).slice(0, roads.count);
         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
         const crowd = newUiNode('Crowd', this.node);
         this.signNode = newUiNode('Signs', this.node);

@@ -23,12 +23,16 @@ function entryText(e: RewardPoolEntryView, nameOf: (nameKey: string | null, entr
     return `${nameOf(e.nameKey, e.entryId)} ${formatRatePercent(e.rate)}`;
 }
 
-/** 公示要多寫「含保底約多少」的獎池；兌換規則與舊抽數但書跟兌換頁一起上（使用者 12/26 裁決：教官池） */
+/** 公示要多寫「含保底約多少」、兌換規則與舊抽數但書的獎池（使用者 12/26 裁決：教官池） */
 export const RATE_EXTRA_POOL_ID = 'POOL_SUPPORT';
 
 export const RATE_EXTRA_ZH_TEXT: Readonly<Record<string, string>> = {
     'gacha.support.rates.combined.title': '含保底機率',
     'gacha.support.rates.combined': 'SSR 含保底約 {0}%',
+    'gacha.support.rates.exchange.title': '累計兌換',
+    'gacha.support.rates.exchange.every': '每累計 {0} 抽可換一張自選 SSR，可重複',
+    'gacha.support.rates.oldpulls.title': '舊抽數',
+    'gacha.support.rates.oldpulls': '只計入早期紀錄的抽數；之後到本次改版前的不計',
 };
 
 export type RateTextLookup = (key: string, ...args: string[]) => string;
@@ -43,7 +47,7 @@ function extraText(lookup: RateTextLookup | undefined, key: string, ...args: str
 export const RATE_ROW_CARDS = 4;
 
 /** 完整機率表：每個稀有度的 UP 與一般各自成列（一列最多 RATE_ROW_CARDS 張，逐張機率），再加保底與版本列 */
-export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string, lookup?: RateTextLookup): GachaRateRow[] {
+export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: string | null, entryId: string) => string, lookup?: RateTextLookup, exchangeEvery?: number): GachaRateRow[] {
     const rows: GachaRateRow[] = [];
     const rank = (t: string): number => { const i = TIER_ORDER.indexOf(t); return i < 0 ? TIER_ORDER.length : i; };
     const ordered = [...view.tiers].sort((a, b) => rank(a.tier) - rank(b.tier));
@@ -72,6 +76,9 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
         const t = (key: string, ...args: string[]): string => extraText(lookup, key, ...args);
         const combined = (longRunTierRates(view).SSR ?? 0) * 100;
         rows.push({ title: t('gacha.support.rates.combined.title'), detail: t('gacha.support.rates.combined', combined.toFixed(2)) });
+        // 兌換抽數由呼叫端讀獎池的累計設定傳入；本池沒有兌換就不寫
+        if (exchangeEvery) rows.push({ title: t('gacha.support.rates.exchange.title'), detail: t('gacha.support.rates.exchange.every', String(exchangeEvery)) });
+        rows.push({ title: t('gacha.support.rates.oldpulls.title'), detail: t('gacha.support.rates.oldpulls') });
     }
     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
     return rows;

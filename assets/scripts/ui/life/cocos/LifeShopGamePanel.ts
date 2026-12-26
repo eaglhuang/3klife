@@ -15,7 +15,7 @@ import {
     sequenceDeal, sequenceTier, swapped, timingPos, timingTier,
 } from '../LifeShopGameLogic';
 import type { PackBreakdown, PourCfg, Range, Room, ShopTier } from '../LifeShopGameLogic';
-import { fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
 import { centeredPanel } from '../LifePortraitLayout';
 import { ShopGameExit } from '../LifeShopGameExit';
 import type { Translate } from './LifePanelView';
@@ -191,7 +191,7 @@ export class LifeShopGamePanel extends Component {
     private button(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, color: Color, onTap: () => void): { box: Node; lb: Label } {
         const box = makeBox(parent, name, color);
         this.place(box, fx, fy, fw, fh);
-        const lb = makeLabel(box, 'Text', 28, C_TEXT);
+        const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
         const ui = box.getComponent(UITransform)!;
         fitLabel(lb, ui.width, ui.height);
         box.on(Node.EventType.TOUCH_END, onTap);
@@ -264,7 +264,7 @@ export class LifeShopGamePanel extends Component {
     private buildTiles(): void {
         for (let i = 0; i < TILE_POOL; i++) {
             const box = makeBox(this.area, `Tile${i}`, C_TILE);
-            const lb = makeLabel(box, 'Text', 26, C_TEXT);
+            const lb = makeLabel(box, 'Text', PHONE_MIN_FONT, C_TEXT);
             this.tiles.push(box);
             this.tileLbs.push(lb);
             this.tileOn.push(false);
@@ -672,6 +672,12 @@ export class LifeShopGamePanel extends Component {
     private showSettled(r: ShopSettleResult | null): void {
         if (!r || r.refused) {
             const reason = r?.practice && !r.practice.ok ? r.practice.reason : undefined;
+            if (r?.quotaExhausted) {
+                // 沒有熟練度的店：講清楚沒拿到的是銀兩與物品
+                this.resultGainLb.string = this.tf('life.shop_game.result.casual', '純玩玩：沒有銀兩與物品');
+                this.resultNoteLb.string = this.tf('life.shop_game.result.casualNote', '本季次數已用完，這局只是玩玩；下一季再來。');
+                return;
+            }
             if (reason === 'quotaExhausted') {
                 // 次數用完＝純玩玩：與練習面板同一套說明（沒有熟練度、沒有獎勵），缺譯時顯示中文
                 this.resultGainLb.string = this.tf('life.practice.casual.result', '純玩玩：沒有獲得熟練度與材料');

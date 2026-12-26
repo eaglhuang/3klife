@@ -78,8 +78,8 @@ export function createPortraitGallerySuite(): TestSuite {
         assert.equals(fresh.x, stale.x, '標記超出圖寬（舊圖量的）改用估算');
     });
 
-    suite.test('紅顏展示與招賢館 layout 都有共用六框節點', () => {
-        for (const rel of ['assets/resources/ui-spec/layouts/red-face-showcase-main.json', 'assets/resources/ui-spec/layouts/recruit-hall-main.json']) {
+    suite.test('紅顏展示 layout 有共用六框節點', () => {
+        for (const rel of ['assets/resources/ui-spec/layouts/red-face-showcase-main.json']) {
             const ids = layoutIds(rel);
             for (const key of ['btnPrev', 'btnNext', 'pageLabel', 'detailName', 'detailMeta', 'btnClose']) assert.isTrue(ids.has(key), `${rel} 缺 ${key}`);
             for (let i = 0; i < PORTRAIT_GALLERY_PAGE_SIZE; i++) {

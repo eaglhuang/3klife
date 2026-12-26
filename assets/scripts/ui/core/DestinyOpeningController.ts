@@ -21,6 +21,56 @@ import {
 import type { StarterGeneralId } from '../../core/services/StarterRosterService';
 import { getStarterYouthConfig, type YouthCareer } from '../../core/services/StarterYouthService';
 
+/** 開場按鈕等存檔／API 的上限與背景重試間隔（1227-c）：本機儲存卡住時按了要能往下走 */
+export const SAVE_TIMING = { waitMs: 1500, rollWaitMs: 3000, retryMs: [3000, 10000, 30000] };
+
+/** 最多等 waitMs：期限內照原樣（失敗會丟出）；逾時回 fallback 往下走，之後才失敗交給 onLate */
+export function within<T>(task: Promise<T>, waitMs: number, fallback: T, onLate: (error: unknown) => void): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        let late = false;
+        const timer = setTimeout(() => { late = true; resolve(fallback); }, waitMs);
+        task.then(
+            value => { clearTimeout(timer); resolve(value); },
+            error => { clearTimeout(timer); if (late) onLate(error); else reject(error); },
+        );
+    });
+}
+
+/**
+ * 存檔但不讓按鈕死住：最多等 waitMs。期限內成功就回來；期限內失敗照舊丟給呼叫端（retryFailure 時改走背景重試）。
+ * 逾時就回來，背景按 retryMs 重試；每次重新呼叫 save()（取當下進度），寫入端依序寫，舊快照蓋不掉新的。
+ * 任一次成功就停；次數用完呼叫 giveUp。
+ */
+export function saveOrMoveOn(save: () => Promise<unknown>, giveUp: (error: unknown) => void, retryFailure = false): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+        let saved = false;
+        let moved = false;
+        let tries = 0;
+        const moveOn = (): void => { if (!moved) { moved = true; resolve(); } };
+        const attempt = (): void => {
+            const delay = SAVE_TIMING.retryMs[tries++];
+            let handled = false;
+            const retry = (error: unknown): void => {
+                if (handled || saved) return;
+                handled = true;
+                if (delay === undefined) giveUp(error);
+                else setTimeout(() => { if (!saved) attempt(); }, delay);
+            };
+            const timer = setTimeout(() => { moveOn(); retry(new Error('存檔逾時')); }, SAVE_TIMING.waitMs);
+            new Promise<unknown>(done => done(save())).then(
+                () => { saved = true; clearTimeout(timer); moveOn(); },
+                error => {
+                    clearTimeout(timer);
+                    if (!moved && !retryFailure) { moved = true; reject(error); return; }
+                    moveOn();
+                    retry(error);
+                },
+            );
+        };
+        attempt();
+    });
+}
+
 /** 少年名將三選一的一個選項（PROG-2-9194） */
 export interface StarterYouthOption {
     id: string;
@@ -76,6 +126,14 @@ export interface DestinyOpeningDeps {
      * 開局出身禮物要放這裡：放在選出身那一步會被 startNewGame 洗掉。失敗只通知畫面，不影響開局。
      */
     onNewGame?: (coreId: StarterGeneralId) => Promise<void> | void;
+    /** onNewGame 超過等待上限才結束（成功或失敗）時呼叫：開局存檔可能拍在入帳前，要再存一次（1227-c） */
+    onGiftLate?: () => void;
+    /**
+     * rollRound 超過 rollWaitMs 時顯示重試提示，玩家按下才 resolve；之後續等同一筆，不另抽。
+     * 不可改本機抽：排隊中的 reward.roll 之後照樣執行（1227-c）。
+     * retried＝已按過重試仍逾時：畫面要多給「重新整理」（佇列可能永遠不動，整頁重載才丟得掉）。
+     */
+    askRollRetry?: (retried: boolean) => Promise<void>;
     /** 鎖定並開局後呼叫，通常是存檔。 */
     onStarted: (coreId: StarterGeneralId) => Promise<void> | void;
     /** 開局或存檔失敗時通知畫面（顯示給玩家），訊息已含原因；沒提供時只寫進 message。 */
@@ -92,10 +150,14 @@ export class DestinyOpeningController {
     private _youthId: string | null = null;
     /** 新局已開但存檔失敗：不退回宿命池，重按確定只重試存檔 */
     private _saveFailed = false;
+    /** 進行中的 API 抽取：同時多次呼叫共用，不重送命令 */
+    private _round: Promise<readonly string[] | null> | null = null;
 
     constructor(private readonly _deps: DestinyOpeningDeps) {}
 
     public get state(): Readonly<DestinyGachaState> { return this._state; }
+    /** API 抽取還沒回來：畫面上的重轉／確定要回應「載入中」 */
+    public get waitingRoll(): boolean { return this._round !== null; }
     /** 已鎖定並開完新局。 */
     public get started(): boolean { return this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
     /** 開局抽到的紅顏武將 id（未開局或沒有時為 null）。 */
@@ -135,12 +197,27 @@ export class DestinyOpeningController {
     public async rollAsync(): Promise<boolean> {
         if (this._busy) return false;
         const rules = this._rules();
-        const ids = this._deps.rollRound ? await this._deps.rollRound().catch(() => null) : null;
+        const ids = this._deps.rollRound ? await this._fetchRound() : null;
         if (ids && ids.length === rules.pickCount && new Set(ids).size === ids.length
             && ids.filter(isDestinyStar).length === Math.min(rules.guaranteedCount, rules.guaranteedIds.length)) {
             return this._apply(rollDestinyGacha(this._state, ids, { ...rules, firstPickOnly: true }, this._deps.random));
         }
         return this.roll();
+    }
+
+    /** API 命令排隊執行、首次還要載獎池，可能很慢：逾時出重試提示續等同一筆；明確失敗才回 null（改本機抽） */
+    private _fetchRound(): Promise<readonly string[] | null> {
+        this._round ??= (async () => {
+            const task = new Promise<readonly string[] | null>(done => done(this._deps.rollRound!())).catch(() => null);
+            const late = Symbol('late');
+            for (let retried = false; ; retried = true) {
+                const ids = await within<readonly string[] | null | symbol>(task, SAVE_TIMING.rollWaitMs, late, () => undefined);
+                if (typeof ids !== 'symbol') return ids;
+                if (!this._deps.askRollRetry) return task;
+                await this._deps.askRollRetry(retried);
+            }
+        })().finally(() => { this._round = null; });
+        return this._round;
     }
 
     /** 重轉（非同步版）：免費、不限次數 */
@@ -182,7 +259,14 @@ export class DestinyOpeningController {
             this._startedId = coreId;
             this._beautyId = beautyId;
             if (this._deps.onNewGame) {
-                try { await this._deps.onNewGame(coreId); } catch (error) { this._reportError('開局禮物發放失敗', error); }
+                const giftFailed = (error: unknown): void => this._reportError('開局禮物發放失敗', error);
+                try {
+                    const gift = Promise.resolve(this._deps.onNewGame(coreId));
+                    if (!await within(gift.then(() => true), SAVE_TIMING.waitMs, false, giftFailed)) {
+                        const settled = (): void => this._deps.onGiftLate?.();
+                        void gift.then(settled, settled);
+                    }
+                } catch (error) { giftFailed(error); }
             }
             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
         } catch (error) {

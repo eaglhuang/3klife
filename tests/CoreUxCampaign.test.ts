@@ -55,7 +55,7 @@ export function createCoreUxCampaignSuite(): TestSuite {
 
     suite.test('確認窗：寫清楚帶誰、交情變多少；是盟友要先提醒', () => {
         const text = words(draw(board(world('wei', { relation: -30 }), { confirming: true })));
-        for (const s of ['帶這 3 位去打曹操？', '關羽', '張飛', '趙雲', '打贏：拿 1 塊領地，還有黃金。', '不管輸贏，交情都會變 −80，而且開始打仗。']) assert.isTrue(text.includes(s), s);
+        for (const s of ['帶這 3 位去打曹操？', '關羽', '張飛', '趙雲', '打贏：擊退敵軍，還有黃金。', '不管輸贏，交情都會變 −80，而且開始打仗。']) assert.isTrue(text.includes(s), s);
         assert.isFalse(text.includes('不再是盟友'));
         assert.isTrue(words(draw(board(world('wei', { allied: true, relation: 80 }), { confirming: true, wanted: 'war' }))).includes('你們也不再是盟友。'));
     });
@@ -67,7 +67,7 @@ export function createCoreUxCampaignSuite(): TestSuite {
         assert.equals('gold 770,battle wei 5,save', d.log.join());
         assert.equals(770, r.gold);
         const text = words(campaignResultScreen(1920, 1080, r, leader('wei'), t).items);
-        for (const s of ['打贏了！', '拿下 1 塊領地', '+770', '9,000 變 6,300', '5 塊變 4 塊', '−30 變 −80']) assert.isTrue(text.includes(s), s);
+        for (const s of ['打贏了！', '擊退敵軍', '+770', '9,000 變 6,300', '5 塊變 4 塊', '−30 變 −80']) assert.isTrue(text.includes(s), s);
         for (const relation of [-90, 0, 100]) {
             const w = world('wei', { relation });
             const after = (await sortie(deps(w), 'wei'))!.relation.after;

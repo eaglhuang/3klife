@@ -26,7 +26,6 @@ const sandboxGuard = require('./lib/chrome-sandbox-guard');
 const { createPageDiagnostics, collectBrowserViewportDiagnostics, summarizeDiagnostics, collectDiagnosticSamples, buildRuntimeResiduals, buildRuntimeStatus, collectTargetRuntimeGuard } = require('./lib/ui-capture-diagnostics');
 
 const targets = [
-    { id: 'LobbyMain', screenId: 'lobby-main-screen', targetIndex: 1, uiSourceDir: 'lobby-main', runtimeScreenId: 'LobbyMain' },
     { id: 'ShopMain', screenId: 'shop-main-screen', targetIndex: 2, uiSourceDir: 'shop-main', runtimeScreenId: 'ShopMain' },
     { id: 'GachaDs3Formal', screenId: 'gacha-ds3', targetIndex: 3, formalScreenId: 'gacha-ds3', captureMode: 'formal-html-to-ucuf', uiSourceDir: 'gacha-main', runtimeScreenId: 'gacha-ds3' },
     { id: 'Gacha', screenId: 'gacha-ds3', targetIndex: 3, uiSourceDir: 'gacha-main', runtimeScreenId: 'GachaMain' },
@@ -54,7 +53,6 @@ const targets = [
     { id: 'GeneralDetailAptitude', screenId: 'general-detail-unified-screen', targetIndex: 16, uiVariant: 'unified', uiSourceDir: 'general-detail-aptitude', runtimeScreenId: 'GeneralDetailAptitude' },
     { id: 'GeneralDetailAptitudeDs3', screenId: 'general-detail-unified-screen', targetIndex: 16, uiVariant: 'ds3', previewVariant: 'zhang-fei', uiSourceDir: 'character-ds3', runtimeScreenId: 'character-ds3-main' },
     { id: 'GeneralDetailOverviewZhenJi', screenId: 'general-detail-unified-screen', targetIndex: 6, uiVariant: 'unified', previewVariant: 'zhen-ji', uiSourceDir: 'general-detail-overview', runtimeScreenId: 'GeneralDetailOverview' },
-    { id: 'GeneralDetailBloodlineV3', screenId: 'general-detail-bloodline-v3-screen', targetIndex: 6, uiSourceDir: 'general-detail-bloodline-v3', runtimeScreenId: 'GeneralDetailBloodlineV3', hiddenAlias: true },
     { id: 'SpiritTallyDetail', screenId: 'spirit-tally-detail-screen', targetIndex: 7, uiSourceDir: 'spirit-tally-detail', runtimeScreenId: 'SpiritTallyDetail' },
     { id: 'GeneralList', screenId: 'general-list-screen', targetIndex: 8, uiSourceDir: 'general-list', runtimeScreenId: 'GeneralList' },
     { id: 'GeneralListNpcDialogueDev', screenId: 'general-list-screen', targetIndex: 21, previewVariant: 'zhang-fei', uiSourceDir: 'general-list', runtimeScreenId: 'GeneralListNpcDialogueDev' },

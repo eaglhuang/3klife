@@ -51,6 +51,21 @@ export class LobbyBagPanels {
 
     /** DUP-01: ask the player to route each duplicate pull; resolves with one choice per entry. */
     askDuplicatePullRoutes(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
+        // 視窗可能還沒掛（大廳出現後才背景掛）：先掛好再問，不能直接取消讓玩家選不到
+        if (!this.duplicatePullHost) return this.ensureDuplicatePullPopup().catch(() => undefined).then(() => this._askDuplicatePull(entries));
+        return this._askDuplicatePull(entries);
+    }
+
+    private _mountingDuplicatePull: Promise<void> | null = null;
+
+    /** 掛一次就好；背景掛載與玩家觸發同時到也只建一個。掛失敗下次再試 */
+    ensureDuplicatePullPopup(): Promise<void> {
+        if (this.duplicatePullHost) return Promise.resolve();
+        this._mountingDuplicatePull ??= this.mountDuplicatePullPopup().finally(() => { this._mountingDuplicatePull = null; });
+        return this._mountingDuplicatePull;
+    }
+
+    private _askDuplicatePull(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
         const result = this._duplicatePull.ask(entries);
         const host = this.duplicatePullHost;
         if (!host) {

@@ -46,7 +46,7 @@ function makeController(session: GameSession): OnboardingFlowController {
 export function createOnboardingFlowSuite(): TestSuite {
     const suite = new TestSuite('OnboardingFlow (PROG-2-0229 新手 3 段式引導接線)');
 
-    suite.test('宿命開局完成前隱藏且不可提前確認；完成後由第一段開始', async () => {
+    suite.test('宿命開局完成前隱藏且不可提前確認；完成後出一張卡', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         let ready = false;
         let acknowledged = 0;
@@ -60,18 +60,19 @@ export function createOnboardingFlowSuite(): TestSuite {
         assert.equals(0, acknowledged);
         ready = true;
         assert.isTrue(controller.shouldShow());
-        assert.equals('1 / 3', controller.getFlowView().texts.tutorialStep);
         await controller.next();
-        assert.equals('2 / 3', controller.getFlowView().texts.tutorialStep);
+        assert.equals(3, acknowledged);
+        assert.isFalse(controller.shouldShow());
     });
 
-    suite.test('首次進入顯示第一段，進度 1 / 3', async () => {
+    suite.test('首次進入只出一張卡（最後一段），鈕是知道了、不顯示進度', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         const controller = makeController(session);
         assert.isTrue(controller.shouldShow());
         const view = controller.getFlowView();
-        assert.equals(ONBOARDING_SEGMENTS[0].text, view.texts.tutorialText);
-        assert.equals('1 / 3', view.texts.tutorialStep);
+        assert.equals(ONBOARDING_SEGMENTS[2].text, view.texts.tutorialText);
+        assert.equals('', view.texts.tutorialStep);
+        assert.equals('知道了', view.texts.btnNextTutorialLabel);
         assert.isTrue(view.actives.tutorialCard);
         assert.isTrue(view.enabled.btnNextTutorial);
     });
@@ -85,15 +86,12 @@ export function createOnboardingFlowSuite(): TestSuite {
         }
     });
 
-    suite.test('依序按下一步推進三段，第三段後關閉且不再顯示', async () => {
+    suite.test('按一下：三段依序確認完、關閉且不再顯示', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         const controller = makeController(session);
-        await controller.next();
-        assert.equals('2 / 3', controller.getFlowView().texts.tutorialStep);
-        await controller.next();
-        assert.equals('3 / 3', controller.getFlowView().texts.tutorialStep);
-        assert.equals('開始遊戲', controller.getFlowView().texts.btnNextTutorialLabel);
-        await controller.next();
+        const result = await controller.next();
+        assert.isTrue(result!.completed);
+        assert.equals(ONBOARDING_SEGMENTS.length, session.onboarding.nextIndex);
         assert.isFalse(controller.shouldShow());
         assert.isFalse(controller.getFlowView().actives.tutorialCard);
         assert.isTrue((await controller.next()) === null);
@@ -110,13 +108,14 @@ export function createOnboardingFlowSuite(): TestSuite {
     suite.test('進度隨存檔保留：關閉再開不會重看已確認的段落', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = await makeSession(adapter);
-        await makeController(session).next();
+        await session.acknowledgeOnboarding('fate');
         assert.equals(1, session.onboarding.nextIndex);
 
         const restored = await makeSession(adapter);
         assert.isTrue(await restored.load());
         assert.equals(1, restored.onboarding.nextIndex);
-        assert.equals('2 / 3', makeController(restored).getFlowView().texts.tutorialStep);
+        await makeController(restored).next();
+        assert.equals(ONBOARDING_SEGMENTS.length, restored.onboarding.nextIndex);
     });
 
     suite.test('舊檔沒有引導欄位時視為從頭開始；壞值會被夾回合法範圍', () => {
@@ -128,13 +127,13 @@ export function createOnboardingFlowSuite(): TestSuite {
 
     suite.test('引導文字與按鈕走注入的 i18n；缺鍵時回退繁中原文', () => {
         const base = { state: () => ({ nextIndex: 0 }), acknowledge: async () => ({ state: { nextIndex: 1 }, ok: true, completed: false }) };
-        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.fate.text' ? 'EN-FATE' : key) });
+        const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.legacy.text' ? 'EN-LEGACY' : key) });
         const view = translated.getFlowView().texts;
-        assert.equals('EN-FATE', view.tutorialText);
-        assert.equals('下一步', view.btnNextTutorialLabel);
-        assert.equals('▲ 資源列', view.tutorialPointer);
+        assert.equals('EN-LEGACY', view.tutorialText);
+        assert.equals('知道了', view.btnNextTutorialLabel);
+        assert.equals('▲ 武將', view.tutorialPointer);
         const fallback = new OnboardingFlowController(base).getFlowView().texts;
-        assert.equals(ONBOARDING_SEGMENTS[0].text, fallback.tutorialText);
+        assert.equals(ONBOARDING_SEGMENTS[2].text, fallback.tutorialText);
     });
 
     return suite;

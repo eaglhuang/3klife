@@ -10,6 +10,8 @@
  */
 export type PairDialogueLocale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
 
+import { isAdultId } from '../systems/AdultGate';
+
 export const PAIR_DIALOGUE_DIR = 'data/pair-dialogues';
 export const PAIR_DIALOGUE_LOCALES: readonly PairDialogueLocale[] = ['zh-TW', 'zh-CN', 'en', 'ja'];
 const FALLBACK_LOCALE: PairDialogueLocale = 'zh-TW';
@@ -36,6 +38,8 @@ export interface PairDialogueServiceDeps {
     loader: PairDialogueLoader;
     locale: () => string;
     random?: () => number;
+    /** 預設走 AdultGate；任一方未成年（或年齡不明）就當沒有這對（夫妻、約喝酒整組一起擋） */
+    isAdult?: (generalId: string) => boolean;
 }
 
 /** 取到的一組：first 說 text，second 回 reply；lineId 供連點換句比對 */
@@ -137,6 +141,8 @@ export class PairDialogueService {
     private _findKey(x: string, y: string): string | null {
         if (!this._data) return null;
         if (x === y) return null;
+        const adult = this._deps.isAdult ?? isAdultId;
+        if (!adult(x) || !adult(y)) return null;
         if (this._data[pairDialogueKey(x, y)]) return pairDialogueKey(x, y);
         if (this._data[pairDialogueKey(y, x)]) return pairDialogueKey(y, x);
         return null;

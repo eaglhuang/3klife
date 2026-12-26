@@ -75,7 +75,8 @@ export interface IBattleLogLike {
 
 export interface IDuelChallengeLike {
     node: Node;
-    show(challengerName: string, defenderName: string, defenderWinRate: number): void;
+    /** initiator：'enemy' 敵將叫陣／'player' 我方要不要挑；declineCost：避戰扣的士氣（兩鈕：duelAccepted＝單挑、duelRejected＝避戰） */
+    show(enemyName: string, playerName: string, playerWinRate: number, initiator?: 'player' | 'enemy', declineCost?: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
 }
 
@@ -112,7 +113,7 @@ export interface IDeployController {
         type: string,
         lane: number,
         unitName?: string,
-        options?: { tally?: { cardUid: string; templateId: string; quality?: string } },
+        options?: { militia?: boolean; tally?: { cardUid: string; templateId: string; quality?: string } },
     ): { ok: boolean; reason?: string; suggestion?: string | null };
     /** 本回合玩家部署數與上限；reached 為 true 時拖卡要直接擋下並提示（可選，測試替身可不實作） */
     getPlayerDeployProgress?(): { used: number; limit: number; reached: boolean };

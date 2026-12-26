@@ -247,6 +247,18 @@ export class SortieSetupController {
         return v && v !== key ? v : zhSource;
     }
 
+    /** 「未畢業」改用學府版文案（少年與子嗣共用）；新 key 併入主表前顯示 zhTW 原文 */
+    private _reasonText(key: string): string {
+        const academy: Record<string, [string, string]> = {
+            'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
+            'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
+        };
+        const next = academy[key];
+        if (!next) return this._t(key);
+        const text = this._t(next[0]);
+        return text === next[0] ? next[1] : text;
+    }
+
     private _t(key: string, ...args: string[]): string {
         return this._deps.lookup ? this._deps.lookup(key, ...args) : key;
     }
@@ -724,8 +736,8 @@ export class SortieSetupController {
                 name: this.nameOf(entry.id),
                 isNew: entry.isNew,
                 eligible: entry.eligible,
-                reasonText: entry.primaryReasonKey ? this._t(entry.primaryReasonKey) : null,
-                fixText: entry.primaryReasonKey ? this._t(`${entry.primaryReasonKey}.fix`) : null,
+                reasonText: entry.primaryReasonKey ? this._reasonText(entry.primaryReasonKey) : null,
+                fixText: entry.primaryReasonKey ? this._reasonText(`${entry.primaryReasonKey}.fix`) : null,
                 tacticCount: hint.tacticIds.length,
                 ultimateCount: hint.ultimateIds.length || hint.choices.length,
             };

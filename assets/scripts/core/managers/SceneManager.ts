@@ -1,6 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { director } from "cc";
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+import { coverDeadline } from '../../shared/CoverDeadline';
 import { SceneName } from "../config/Constants";
 import { tapGuard } from '../systems/TapGuardCore';
 import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
@@ -42,6 +43,7 @@ export class SceneManager {
             SceneLoadProgress.begin('正在準備載入場景');
         } else SceneLoadProgress.complete();
         tapGuard.holdScene(); // released on the next scene launch
+        coverDeadline.arm(); // 解除：LoadingScene 換場成功，或戰場揭開畫面
         director.loadScene(SceneName.Loading, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
     }
 

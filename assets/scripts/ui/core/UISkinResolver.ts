@@ -58,7 +58,7 @@ export interface ResolvedButtonSkin {
     border?: [number, number, number, number];
 }
 
-/** 有縮小版就回它或 null */
+/** 有縮小版就用，否則 null */
 function loadLiteFrame(path: string): Promise<SpriteFrame | null> {
     return loadLiteArt(
         path,

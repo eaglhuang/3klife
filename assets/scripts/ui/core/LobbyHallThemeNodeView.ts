@@ -7,6 +7,7 @@
  * SpriteFrame 載入函式可注入，預設走 resources.load；同一節點連續換圖時只採用最後一次的結果。
  * Unity 對照：像一個持有 Transform 根節點的 ThemeBinder，用 tag 找 Image 後換 sprite 與 color。
  */
+import { GradientBackground } from '../components/GradientBackground';
 import { setSpriteFillColor } from '../components/SolidBackground';
 import { Color, Node, resources, Sprite, SpriteFrame, UIOpacity } from 'cc';
 import type { HallTint } from '../../core/systems/HallTheme';
@@ -40,6 +41,8 @@ export function parseHexRgb(hex: string): [number, number, number] | null {
 
 export class LobbyHallThemeNodeView implements LobbyHallThemeView {
     private readonly _pendingSprite = new Map<string, string>();
+    /** 版面預設貼的是春景底圖：主題要的那張載好前先藏起來，不閃一格別的窗景 */
+    private _backgroundShown = false;
 
     constructor(
         private readonly _root: Node,
@@ -56,21 +59,30 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
         const node = findUcufNode(this._root, nodeId);
         if (!node) return;
         this._pendingSprite.set(nodeId, path);
-        const load = nodeId === LOBBY_HALL_THEME_NODE_IDS.background ? this._loadBackground : this._loadSprite;
+        const background = nodeId === LOBBY_HALL_THEME_NODE_IDS.background;
+        if (background && !this._backgroundShown) this._setOpacity(node, 0);
+        const load = background ? this._loadBackground : this._loadSprite;
         load(path, frame => {
             // 載入期間又換了別張圖，舊結果作廢
             if (this._pendingSprite.get(nodeId) !== path) return;
             this._pendingSprite.delete(nodeId);
-            if (!frame || !node.isValid) return;
-            const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
-            sprite.spriteFrame = frame;
+            if (!node.isValid) return;
+            if (frame) (node.getComponent(Sprite) ?? node.addComponent(Sprite)).spriteFrame = frame;
+            // 載入失敗也要亮回版面預設圖，不能留一片黑
+            if (background) { this._backgroundShown = true; this._setOpacity(node, 255); }
         });
+    }
+
+    private _setOpacity(node: Node, value: number): void {
+        (node.getComponent(UIOpacity) ?? node.addComponent(UIOpacity)).opacity = value;
     }
 
     setTint(nodeId: string, tint: Readonly<HallTint>): void {
         const node = findUcufNode(this._root, nodeId);
         const rgb = parseHexRgb(tint.color);
         if (!node || !rgb) return;
+        // 夜色的顏色與透明度烘在漸層規格裡：漸層重畫會蓋掉 sprite.color，這裡再上色反而壓淡
+        if (nodeId === LOBBY_HALL_THEME_NODE_IDS.nightTint && node.getComponent(GradientBackground)) return;
         const alpha = Math.round(Math.min(1, Math.max(0, tint.alpha)) * 255);
         const sprite = node.getComponent(Sprite);
         if (sprite) {

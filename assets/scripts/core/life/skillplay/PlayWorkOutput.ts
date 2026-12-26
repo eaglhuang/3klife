@@ -7,6 +7,7 @@
  */
 import worksData from '../../../../resources/data/life-skill-works.json';
 import type { PlayResult } from './SkillPlayTypes';
+import { isAdultId, mentionsBrew } from '../../systems/AdultGate';
 
 export interface PlayWorkOutput {
     readonly workId: string;
@@ -22,13 +23,19 @@ interface WorksFile { tierByLevel: Record<string, number>; skills: Record<string
 const DATA = worksData as unknown as WorksFile;
 
 /** 這局玩法做出什麼成品；失敗或該技能沒有成品表回 null */
-export function playWorkOutput(skillId: string, r: Pick<PlayResult, 'outcome' | 'bonusRatio'>, level: number): PlayWorkOutput | null {
+export function playWorkOutput(skillId: string, r: Pick<PlayResult, 'outcome' | 'bonusRatio'>, level: number, generalId?: string): PlayWorkOutput | null {
     if (r.outcome !== 'success' && r.outcome !== 'draw') return null;
     const rows = DATA.skills[skillId]?.works;
     if (!rows || rows.length === 0) return null;
     const byLevel = DATA.tierByLevel[String(Math.max(0, Math.floor(level)))] ?? (level >= 5 ? 4 : 1);
     const tier = r.outcome === 'draw' ? 1 : Math.max(1, Math.min(rows.length, byLevel));
-    const row = rows.find((w) => w.tier === tier) ?? rows[0];
+    let row = rows.find((w) => w.tier === tier) ?? rows[0];
+    // 未成年做不出酒：往下找最高的非酒作品；分數仍照原本的階算
+    if (generalId !== undefined && !isAdultId(generalId) && mentionsBrew(row.name)) {
+        const dishes = rows.filter((w) => !mentionsBrew(w.name) && w.tier <= tier).sort((x, y) => y.tier - x.tier);
+        if (dishes.length === 0) return null;
+        row = dishes[0];
+    }
     const ratio = Math.max(0, Math.min(1, r.bonusRatio));
     const score = Math.round(10 + ratio * 40 + tier * 5 + (r.outcome === 'success' ? 5 : 0));
     return { workId: row.id, nameKey: row.nameKey, name: row.name, tier: row.tier, score };
