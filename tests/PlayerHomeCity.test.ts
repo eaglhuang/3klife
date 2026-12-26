@@ -4,11 +4,12 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { cityProfileOrFirst, parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
-import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/core/world/CityStartOwners';
+import { homeCityId, homeCityName } from '../assets/scripts/core/world/CityStartOwners';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { buildLobbyCityHubView, cityHubCityInput, nextCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
 import cityProfiles from '../assets/resources/data/city-profiles.provisional.json';
 import marketGoods from '../assets/resources/data/market-goods-provisional.json';
+import table from '../assets/resources/data/world-city-start-owner.v1.json';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string): string => readFileSync(join(ROOT, 'assets/scripts', p), 'utf8');
@@ -60,7 +61,7 @@ export function createPlayerHomeCitySuite(): TestSuite {
         assert.equals('洛陽', hub(session, { city: luoyang }).texts.cityName);
         assert.equals('xuchang', cityProfileOrFirst(cities, homeCityId(session.playerHallMapSeat))?.cityId);
         assert.equals('chengdu', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId);
-        assert.equals('luoyang', cityProfileOrFirst(cities, 'changan')?.cityId, '沒資料仍退回第一座');
+        assert.equals('luoyang', cityProfileOrFirst(cities, 'nowhere')?.cityId, '不認得的城仍退回第一座');
     });
 
     suite.test('自己的城不在輪看清單：換城輪看洛陽、許昌再回自己的城', () => {
@@ -99,19 +100,15 @@ export function createPlayerHomeCitySuite(): TestSuite {
         assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes("applyField('LobbyHallScreen_div_6', view.factionName)"), '橫屏名牌');
     });
 
-    suite.test('暫代城清單：涵蓋開局表全部城，缺資料的 8 城要列出，資料補上就消失', () => {
-        const missing = 'changan,chen,henei,hongnong,hulao,qiao,runan,tongguan';
-        assert.equals(missing, placeholderCityIds().sort().join());
-        const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
-        for (const id of placeholderCityIds()) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
-        const without = placeholderCityIds(cities.filter((c) => c.cityId !== 'chengdu'));
-        assert.isTrue(without.includes('chengdu'), '主城缺資料也列');
-        assert.equals(0, placeholderCityIds([...cities, ...missing.split(',').map((cityId) => ({ cityId }))]).length);
+    suite.test('開局表的每座城都有自己的城市資料（不再暫代洛陽）', () => {
+        const ids = Object.values(table.cities).reduce<string[]>((all, seat) => all.concat(Object.keys(seat)), []);
+        assert.equals(61, ids.length);
+        for (const id of ids) assert.equals(id, cityProfileOrFirst(cities as never, id)!.cityId, id);
     });
 
     suite.test('十一州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
         assert.isTrue(parsed.ok);
-        assert.equals(53, cities.length, '開局城主表 61 城,司隸 5 城與豫州 3 城草案未提供');
+        assert.equals(61, cities.length, '開局城主表 61 城全有資料');
         for (const seat of ['sili', 'yu', 'qing', 'ji', 'you', 'bing', 'liang', 'yi', 'yan', 'xu', 'jing', 'yang', 'jiao']) {
             assert.equals(homeCityId(seat), cityProfileOrFirst(cities, homeCityId(seat))?.cityId);
         }
