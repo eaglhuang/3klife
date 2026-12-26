@@ -103,42 +103,48 @@ export function createCrossSystemSeasonChainE2ESuite(): TestSuite {
     });
 
     suite.test('中途存檔重開再續玩，結果與一路玩到底的快照完全一致（沒有系統漏存狀態或亂數）', async () => {
-        services().initialize();
-        sys.localStorage.removeItem('CLIENT_DEVICE_ID');
-        const make = (): GeneralConfig[] => [
-            gen('liu', 69.75, { templateId: 'liu-bei-1', isHistorical: true, bloodlineId: 'bl-1', totalTp: 500 }),
-            gen('cao', 66, { templateId: 'cao-cao-1', isHistorical: true, bloodlineId: 'bl-2' }),
-            gen('zhang', 30, { templateId: 'zhang-fei-1', bloodlineId: 'bl-1', totalTp: 10 }),
-            gen('zhao', 28, { templateId: 'zhao-yun-1', bloodlineId: 'bl-3' }),
-            gen('ma', 27, { templateId: 'ma-chao-1', bloodlineId: 'bl-4' }),
-        ];
-        const setupRun = async (adapter: MemoryStorageAdapter): Promise<GameSession> => {
-            const session = build(adapter, make());
-            session.setAutoSave(false);
-            session.startNewGame(11);
-            session.assignGovernor('farming', 'zhao');
-            await session.autoAssignHallMission({ taskId: 'T1', AI_Assign_Enabled: true, Difficulty: 'EASY', board: 'Military' } as never, 'y1');
-            await session.retireGeneral('cao');
-            session.spendLifespan('liu', 'breeding');
-            return session;
-        };
+        // 互動紀錄會存牆上秒數：兩條路線要看到同一個時間，跨秒才不會不一致
+        const realNow = Date.now;
+        const frozen = realNow();
+        Date.now = () => frozen;
+        try {
+            services().initialize();
+            sys.localStorage.removeItem('CLIENT_DEVICE_ID');
+            const make = (): GeneralConfig[] => [
+                gen('liu', 69.75, { templateId: 'liu-bei-1', isHistorical: true, bloodlineId: 'bl-1', totalTp: 500 }),
+                gen('cao', 66, { templateId: 'cao-cao-1', isHistorical: true, bloodlineId: 'bl-2' }),
+                gen('zhang', 30, { templateId: 'zhang-fei-1', bloodlineId: 'bl-1', totalTp: 10 }),
+                gen('zhao', 28, { templateId: 'zhao-yun-1', bloodlineId: 'bl-3' }),
+                gen('ma', 27, { templateId: 'ma-chao-1', bloodlineId: 'bl-4' }),
+            ];
+            const setupRun = async (adapter: MemoryStorageAdapter): Promise<GameSession> => {
+                const session = build(adapter, make());
+                session.setAutoSave(false);
+                session.startNewGame(11);
+                session.assignGovernor('farming', 'zhao');
+                await session.autoAssignHallMission({ taskId: 'T1', AI_Assign_Enabled: true, Difficulty: 'EASY', board: 'Military' } as never, 'y1');
+                await session.retireGeneral('cao');
+                session.spendLifespan('liu', 'breeding');
+                return session;
+            };
 
-        const straight = await setupRun(new MemoryStorageAdapter());
-        for (let i = 0; i < 6; i++) await straight.advanceSeason();
+            const straight = await setupRun(new MemoryStorageAdapter());
+            for (let i = 0; i < 6; i++) await straight.advanceSeason();
 
-        const adapter = new MemoryStorageAdapter();
-        const first = await setupRun(adapter);
-        for (let i = 0; i < 3; i++) await first.advanceSeason();
-        await first.save();
-        const resumed = build(adapter, []);
-        resumed.setAutoSave(false);
-        assert.isTrue(await resumed.load());
-        for (let i = 0; i < 3; i++) await resumed.advanceSeason();
+            const adapter = new MemoryStorageAdapter();
+            const first = await setupRun(adapter);
+            for (let i = 0; i < 3; i++) await first.advanceSeason();
+            await first.save();
+            const resumed = build(adapter, []);
+            resumed.setAutoSave(false);
+            assert.isTrue(await resumed.load());
+            for (let i = 0; i < 3; i++) await resumed.advanceSeason();
 
-        const a = JSON.parse(JSON.stringify(straight.createSnapshot(new Date(0)))) as Record<string, unknown>;
-        const b = JSON.parse(JSON.stringify(resumed.createSnapshot(new Date(0)))) as Record<string, unknown>;
-        const differing = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => canonical(a[k]) !== canonical(b[k]));
-        assert.isTrue(differing.length === 0, `續玩後與一路玩到底不一致的欄位：${differing.join(",")}` + differing.map((k) => ` [${k}] ${canonical(a[k])} ≠ ${canonical(b[k])}`).join(""));
+            const a = JSON.parse(JSON.stringify(straight.createSnapshot(new Date(0)))) as Record<string, unknown>;
+            const b = JSON.parse(JSON.stringify(resumed.createSnapshot(new Date(0)))) as Record<string, unknown>;
+            const differing = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => canonical(a[k]) !== canonical(b[k]));
+            assert.isTrue(differing.length === 0, `續玩後與一路玩到底不一致的欄位：${differing.join(",")}` + differing.map((k) => ` [${k}] ${canonical(a[k])} ≠ ${canonical(b[k])}`).join(""));
+        } finally { Date.now = realNow; }
     });
 
     return suite;

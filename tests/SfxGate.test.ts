@@ -74,11 +74,17 @@ export function createSfxGateSuite(): TestSuite {
     });
 
     suite.test('沒裝閘門：同名 50ms 內不重複（內建保護不變）', () => {
-        const { audio, played } = makeAudio();
-        audio.playSfx('boom');
-        audio.playSfx('boom');
-        assert.equals(1, played.length);
-        assert.equals(null, audio.getSfxGate());
+        // 50ms 看真實時間：時間停住
+        const realNow = Date.now;
+        const frozen = realNow();
+        Date.now = () => frozen;
+        try {
+            const { audio, played } = makeAudio();
+            audio.playSfx('boom');
+            audio.playSfx('boom');
+            assert.equals(1, played.length);
+            assert.equals(null, audio.getSfxGate());
+        } finally { Date.now = realNow; }
     });
 
     suite.test('戰場閘門：特效同一毫秒兩聲 boom 只播一聲，不同音效照播', () => {

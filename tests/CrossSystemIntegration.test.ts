@@ -98,24 +98,30 @@ export function createCrossSystemIntegrationSuite(): TestSuite {
     });
 
     suite.test('續玩後亂數游標延續：原 Session 與讀檔 Session 再推進一季，名冊結果相同', async () => {
-        const adapter = new MemoryStorageAdapter();
-        const a = createSession(adapter, makeRoster());
-        await a.recordBattle(['hero-a'], 'player-win', { stageId: 'stage-1' });
-        for (let i = 0; i < 3; i++) await a.advanceSeason();
+        // 互動紀錄會存牆上秒數：原本與讀檔兩邊要看到同一個時間
+        const realNow = Date.now;
+        const frozen = realNow();
+        Date.now = () => frozen;
+        try {
+            const adapter = new MemoryStorageAdapter();
+            const a = createSession(adapter, makeRoster());
+            await a.recordBattle(['hero-a'], 'player-win', { stageId: 'stage-1' });
+            for (let i = 0; i < 3; i++) await a.advanceSeason();
 
-        const b = new GameSession();
-        b.setRosterStore(new InMemoryRosterStore([]));
-        b.setSaveService(new PlayerSaveService(adapter));
-        b.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
-        await b.load();
+            const b = new GameSession();
+            b.setRosterStore(new InMemoryRosterStore([]));
+            b.setSaveService(new PlayerSaveService(adapter));
+            b.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
+            await b.load();
 
-        await a.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
-        await b.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
-        for (let i = 0; i < 4; i++) { await a.advanceSeason(); await b.advanceSeason(); }
+            await a.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
+            await b.recordBattle(['hero-a', 'hero-c'], 'player-win', { stageId: 'stage-2' });
+            for (let i = 0; i < 4; i++) { await a.advanceSeason(); await b.advanceSeason(); }
 
-        assert.equals(canonical(a.roster), canonical(b.roster), '同一亂數游標下名冊應相同');
-        assert.equals(canonical(a.clearedStageIds), canonical(b.clearedStageIds));
-        assert.equals(canonical(snapshotOf(a)), canonical(snapshotOf(b)), '續玩幾季後整份快照仍一致');
+            assert.equals(canonical(a.roster), canonical(b.roster), '同一亂數游標下名冊應相同');
+            assert.equals(canonical(a.clearedStageIds), canonical(b.clearedStageIds));
+            assert.equals(canonical(snapshotOf(a)), canonical(snapshotOf(b)), '續玩幾季後整份快照仍一致');
+        } finally { Date.now = realNow; }
     });
 
     suite.test('老死（真實 LegacyService 季結）：持有的虎符退回君主，名將產出陣亡虎符，存檔往返不遺失', async () => {

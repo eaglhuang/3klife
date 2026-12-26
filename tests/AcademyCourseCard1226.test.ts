@@ -138,16 +138,22 @@ export function createSuite(): TestSuite {
     });
 
     suite.test('「開始」與「修習」連點只送一次', () => {
-        const page = open(extra(0));
-        for (const [w, h] of [[375, 812], [812, 375]]) {
-            page.screen(w, h);
-            const before = page.acts.length;
-            page.press('train');
-            page.press('train');
-            page.press('train');
-            assert.isTrue(page.acts.length - before <= 1, `${w} 送了 ${page.acts.length - before} 次`);
-        }
-        assert.equals('train', page.acts.join(','));
+        // 連點防護看真實時間：時間停住，慢機器也不會超過間隔
+        const realNow = Date.now;
+        const frozen = realNow();
+        Date.now = () => frozen;
+        try {
+            const page = open(extra(0));
+            for (const [w, h] of [[375, 812], [812, 375]]) {
+                page.screen(w, h);
+                const before = page.acts.length;
+                page.press('train');
+                page.press('train');
+                page.press('train');
+                assert.isTrue(page.acts.length - before <= 1, `${w} 送了 ${page.acts.length - before} 次`);
+            }
+            assert.equals('train', page.acts.join(','));
+        } finally { Date.now = realNow; }
     });
 
     suite.test('橫拿：教官頭像用人物 id、目標列與教官名不截斷', () => {
