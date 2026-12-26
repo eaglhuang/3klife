@@ -385,7 +385,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
             if (spec.real && !spec.manual) {
                 // 整個代打回合都走遊戲的 runPlayerDelegateDeployPhase（放招、派兵、留出兵口、出陣）
                 ctrl.enableDelegateFromGeneral();
-                if (spec.share) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: spec.share };
+                if (spec.share) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: spec.share, basicCostLosingShareRate: spec.share };
                 if (process.env.ULTLOG === '1') fs.appendFileSync('../o2/ult.log', `T${turn} q=${c.delegateQuality} sp=${pg.currentSp}/${pg.maxSp} can=${pg.canUseSkill()} skills=${c.canUsePlayerSkills()} enemies=${c.livingUnitsOf(Faction.Enemy).length}\n`);
                 if (spec.clash) c.delegateSortieConfig = { ...c.delegateSortieConfig, clashAttritionRate: spec.clash };
                 // force＝第 N 回合起，代打回合開頭不看時機直接出主將（之前照原規則）
