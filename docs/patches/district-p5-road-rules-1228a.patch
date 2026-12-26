@@ -1,0 +1,302 @@
+diff --git a/assets/resources/data/district/luoyang-military.json b/assets/resources/data/district/luoyang-military.json
+index 15cedfe3c..0024c1f31 100644
+--- a/assets/resources/data/district/luoyang-military.json
++++ b/assets/resources/data/district/luoyang-military.json
+@@ -1 +1 @@
+-{"id":"military","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_dirt","x":0,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":0,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":512,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":512,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":1024,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1024,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":1536,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1536,"y":512,"w":512,"h":256}],"items":[{"piece":"lm_beacon","x":130,"base":521},{"piece":"house_m","x":500,"base":518},{"piece":"flag","x":642,"base":514},{"piece":"lm_gate","x":1020,"base":513,"flip":true},{"piece":"flag","x":1197,"base":509},{"piece":"house_m","x":1450,"base":530},{"piece":"rack","x":1615,"base":526},{"piece":"lm_granary","x":1820,"base":512},{"piece":"crate","x":1946,"base":508},{"piece":"lm_field","x":260,"base":291,"flip":true},{"piece":"target","x":443,"base":287},{"piece":"lm_arena","x":880,"base":306},{"piece":"flag","x":1057,"base":302},{"piece":"lm_stable","x":1620,"base":292},{"piece":"crate","x":1796,"base":288},{"piece":"lm_field","x":1150,"base":115,"flip":true},{"piece":"flag","x":1327,"base":111},{"piece":"fence","x":310,"base":502},{"piece":"fence","x":700,"base":516},{"piece":"fence","x":800,"base":522},{"piece":"fence","x":1270,"base":487},{"piece":"flag","x":850,"base":526},{"piece":"flag","x":1990,"base":503},{"piece":"rack","x":620,"base":275},{"piece":"rack","x":1280,"base":332},{"piece":"rack","x":1900,"base":276},{"piece":"target","x":90,"base":316},{"piece":"target","x":470,"base":279},{"piece":"fence","x":180,"base":88},{"piece":"fence","x":340,"base":98},{"piece":"fence","x":1700,"base":76},{"piece":"fence","x":1860,"base":82},{"piece":"rack","x":620,"base":96},{"piece":"flag","x":900,"base":80},{"piece":"pine","x":1980,"base":288},{"piece":"tree","x":80,"base":146},{"piece":"rock","x":1500,"base":92}],"spots":[{"id":"mil_beacon","spot":"mil_beacon","x":130,"base":521,"w":140,"h":196,"label":[130,735]},{"id":"mil_city","spot":"mil_city","x":500,"base":518,"w":230,"h":160,"label":[500,696]},{"id":"mil_barracks","spot":"mil_barracks","x":1020,"base":513,"w":300,"h":200,"label":[1020,731]},{"id":"mil_armory","spot":"mil_armory","x":1450,"base":530,"w":230,"h":160,"label":[1450,708]},{"id":"mil_granary","spot":"mil_granary","x":1820,"base":512,"w":180,"h":170,"label":[1820,700]},{"id":"mil_range","spot":"mil_range","x":260,"base":291,"w":300,"h":90,"label":[260,399]},{"id":"mil_arena","spot":"mil_arena","x":880,"base":306,"w":300,"h":110,"label":[880,434]},{"id":"mil_stable","spot":"mil_stable","x":1620,"base":292,"w":280,"h":110,"label":[1620,420]},{"id":"mil_ground","spot":"mil_ground","x":1150,"base":115,"w":300,"h":90,"label":[1150,223]}],"road":{"width":34,"color":"#eadfc2"},"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.658],"a1":[0.205,0.612],"a2":[0.381,0.651],"a3":[0.5,0.635],"a4":[0.62,0.602],"a5":[0.796,0.658],"a6":[0.972,0.622],"b0":[0.029,0.367],"b1":[0.205,0.326],"b2":[0.381,0.307],"b3":[0.5,0.349],"b4":[0.62,0.385],"b5":[0.796,0.341],"b6":[0.972,0.312],"c0":[0.029,0.076],"c1":[0.205,0.104],"c2":[0.381,0.055],"c3":[0.5,0.073],"c4":[0.62,0.109],"c5":[0.796,0.062],"c6":[0.972,0.081]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a1","b2"],["a3","b3"],["a5","b4"],["b0","c1"],["b3","c4"],["b6","c5"]],"buildings":[{"id":"mil_beacon","rect":[0.029,0.678,0.098,0.934],"door":[0.063,0.678]},{"id":"mil_city","rect":[0.188,0.674,0.3,0.883],"door":[0.244,0.674]},{"id":"mil_barracks","rect":[0.425,0.668,0.571,0.928],"door":[0.498,0.668]},{"id":"mil_armory","rect":[0.652,0.69,0.764,0.898],"door":[0.708,0.69]},{"id":"mil_granary","rect":[0.845,0.667,0.933,0.888],"door":[0.889,0.667]},{"id":"mil_range","rect":[0.054,0.379,0.2,0.496],"door":[0.127,0.379]},{"id":"mil_arena","rect":[0.356,0.398,0.503,0.542],"door":[0.43,0.398]},{"id":"mil_stable","rect":[0.723,0.38,0.859,0.523],"door":[0.791,0.38]},{"id":"mil_ground","rect":[0.488,0.15,0.635,0.267],"door":[0.562,0.15]}]}}
++{"id":"military","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_dirt","x":0,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":0,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":512,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":512,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":1024,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1024,"y":512,"w":512,"h":256},{"piece":"g_dirt","x":1536,"y":0,"w":512,"h":512},{"piece":"g_dirt","x":1536,"y":512,"w":512,"h":256}],"items":[{"piece":"lm_beacon","x":130,"base":529},{"piece":"house_m","x":500,"base":537},{"piece":"lm_gate","x":1020,"base":527,"flip":true},{"piece":"house_m","x":1450,"base":549},{"piece":"lm_granary","x":1820,"base":525},{"piece":"lm_range","x":260,"base":281,"flip":true},{"piece":"lm_arena","x":874,"base":302},{"piece":"lm_stable","x":1686,"base":284},{"piece":"lm_drill","x":1414,"base":91,"flip":true},{"piece":"flag","x":642,"base":537},{"piece":"flag","x":1197,"base":527},{"piece":"rack","x":1615,"base":549},{"piece":"crate","x":1946,"base":525},{"piece":"target","x":413,"base":281},{"piece":"flag","x":1061,"base":302},{"piece":"crate","x":1862,"base":284},{"piece":"flag","x":1581,"base":91},{"piece":"fence","x":304,"base":516},{"piece":"fence","x":742,"base":529},{"piece":"fence","x":788,"base":574},{"piece":"fence","x":1270,"base":459},{"piece":"flag","x":844,"base":473},{"piece":"flag","x":1996,"base":519},{"piece":"rack","x":620,"base":269},{"piece":"rack","x":1244,"base":314},{"piece":"rack","x":1936,"base":273},{"piece":"target","x":90,"base":299},{"piece":"target","x":470,"base":272},{"piece":"fence","x":180,"base":75},{"piece":"fence","x":508,"base":83},{"piece":"fence","x":1820,"base":65},{"piece":"fence","x":1902,"base":109},{"piece":"rack","x":632,"base":85},{"piece":"flag","x":900,"base":72},{"piece":"pine","x":1980,"base":329},{"piece":"tree","x":80,"base":134},{"piece":"rock","x":1644,"base":92}],"spots":[{"id":"mil_beacon","spot":"mil_beacon","x":130,"base":529,"w":140,"h":196,"label":[130,743]},{"id":"mil_city","spot":"mil_city","x":500,"base":537,"w":230,"h":160,"label":[500,715]},{"id":"mil_barracks","spot":"mil_barracks","x":1020,"base":527,"w":300,"h":200,"label":[1020,745]},{"id":"mil_armory","spot":"mil_armory","x":1450,"base":549,"w":230,"h":160,"label":[1450,727]},{"id":"mil_granary","spot":"mil_granary","x":1820,"base":525,"w":180,"h":170,"label":[1820,713]},{"id":"mil_range","spot":"mil_range","x":260,"base":281,"w":240,"h":100,"label":[260,399]},{"id":"mil_arena","spot":"mil_arena","x":874,"base":302,"w":260,"h":110,"label":[874,430]},{"id":"mil_stable","spot":"mil_stable","x":1686,"base":284,"w":280,"h":110,"label":[1686,412]},{"id":"mil_ground","spot":"mil_ground","x":1414,"base":91,"w":280,"h":100,"label":[1414,209]}],"road":{"width":30,"color":"#eadfc2"},"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.658],"a1":[0.205,0.635],"a2":[0.381,0.661],"a3":[0.5,0.651],"a4":[0.62,0.635],"a5":[0.796,0.661],"a6":[0.972,0.641],"b0":[0.029,0.341],"b1":[0.205,0.312],"b2":[0.381,0.299],"b3":[0.5,0.333],"b4":[0.62,0.359],"b5":[0.796,0.328],"b6":[0.972,0.307],"c0":[0.029,0.057],"c1":[0.205,0.081],"c2":[0.381,0.044],"c3":[0.5,0.057],"c4":[0.62,0.083],"c5":[0.796,0.052],"c6":[0.972,0.065]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a1","b2"],["a3","b3"],["a5","b4"],["b0","c1"],["b3","c4"],["b6","c5"]],"buildings":[{"id":"mil_beacon","rect":[0.029,0.689,0.098,0.944],"door":[0.063,0.689]},{"id":"mil_city","rect":[0.188,0.699,0.3,0.908],"door":[0.244,0.699]},{"id":"mil_barracks","rect":[0.425,0.686,0.571,0.947],"door":[0.498,0.686]},{"id":"mil_armory","rect":[0.652,0.715,0.764,0.923],"door":[0.708,0.715]},{"id":"mil_granary","rect":[0.845,0.684,0.933,0.905],"door":[0.889,0.684]},{"id":"mil_range","rect":[0.068,0.366,0.186,0.496],"door":[0.127,0.366]},{"id":"mil_arena","rect":[0.363,0.393,0.49,0.536],"door":[0.427,0.393]},{"id":"mil_stable","rect":[0.755,0.37,0.892,0.513],"door":[0.823,0.37]},{"id":"mil_ground","rect":[0.622,0.118,0.759,0.249],"door":[0.69,0.118]}]}}
+diff --git a/assets/resources/data/district/luoyang-residence.json b/assets/resources/data/district/luoyang-residence.json
+index 89df1a763..a37d14831 100644
+--- a/assets/resources/data/district/luoyang-residence.json
++++ b/assets/resources/data/district/luoyang-residence.json
+@@ -1 +1 @@
+-{"id":"residence","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_grass","x":0,"y":0,"w":512,"h":512},{"piece":"g_grass","x":0,"y":512,"w":512,"h":256},{"piece":"g_grass","x":512,"y":0,"w":512,"h":512},{"piece":"g_grass","x":512,"y":512,"w":512,"h":256},{"piece":"g_grass","x":1024,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1024,"y":512,"w":512,"h":256},{"piece":"g_grass","x":1536,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1536,"y":512,"w":512,"h":256}],"items":[{"piece":"house_m","x":330,"base":506},{"piece":"lantern","x":467,"base":502},{"piece":"house_l","x":1360,"base":496},{"piece":"lantern","x":1542,"base":492},{"piece":"house_m","x":660,"base":292,"flip":true},{"piece":"sign","x":808,"base":288},{"piece":"lm_field","x":1560,"base":298},{"piece":"well","x":1750,"base":294},{"piece":"house_s","x":700,"base":540},{"piece":"house_s","x":1800,"base":523},{"piece":"house_s","x":200,"base":303},{"piece":"house_s","x":1900,"base":302},{"piece":"house_s","x":620,"base":102},{"piece":"house_s","x":1330,"base":125},{"piece":"well","x":1020,"base":302},{"piece":"well","x":420,"base":113},{"piece":"laundry","x":950,"base":533},{"piece":"laundry","x":430,"base":297},{"piece":"laundry","x":900,"base":102},{"piece":"plot","x":1150,"base":313},{"piece":"plot","x":1150,"base":103},{"piece":"plot","x":1620,"base":78},{"piece":"plot","x":1800,"base":96},{"piece":"fence","x":210,"base":94},{"piece":"tree","x":100,"base":558},{"piece":"tree","x":1968,"base":527},{"piece":"pine","x":850,"base":560},{"piece":"bush","x":1100,"base":511},{"piece":"tree","x":1968,"base":108},{"piece":"rock","x":80,"base":92}],"spots":[{"id":"home_general","spot":"home_general","x":330,"base":506,"w":230,"h":160,"label":[330,684]},{"id":"home_lord","spot":"home_lord","x":1360,"base":496,"w":320,"h":190,"label":[1360,704]},{"id":"home_nursery","spot":"home_nursery","x":660,"base":292,"w":230,"h":160,"label":[660,470]},{"id":"home_garden","spot":"home_garden","x":1560,"base":298,"w":300,"h":90,"label":[1560,406]}],"road":{"width":34,"color":"#eadfc2"},"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.658],"a1":[0.205,0.612],"a2":[0.381,0.651],"a3":[0.5,0.635],"a4":[0.62,0.602],"a5":[0.796,0.658],"a6":[0.972,0.622],"b0":[0.029,0.367],"b1":[0.205,0.326],"b2":[0.381,0.307],"b3":[0.5,0.349],"b4":[0.62,0.385],"b5":[0.796,0.341],"b6":[0.972,0.312],"c0":[0.029,0.076],"c1":[0.205,0.104],"c2":[0.381,0.055],"c3":[0.5,0.073],"c4":[0.62,0.109],"c5":[0.796,0.062],"c6":[0.972,0.081]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a1","b2"],["a3","b3"],["a5","b4"],["b0","c1"],["b3","c4"],["b6","c5"]],"buildings":[{"id":"home_general","rect":[0.105,0.659,0.217,0.867],"door":[0.161,0.659]},{"id":"home_lord","rect":[0.586,0.646,0.742,0.893],"door":[0.664,0.646]},{"id":"home_nursery","rect":[0.266,0.38,0.378,0.589],"door":[0.322,0.38]},{"id":"home_garden","rect":[0.688,0.388,0.835,0.505],"door":[0.762,0.388]}]}}
++{"id":"residence","culture":"han","width":2048,"height":768,"ground":[{"piece":"g_grass","x":0,"y":0,"w":512,"h":512},{"piece":"g_grass","x":0,"y":512,"w":512,"h":256},{"piece":"g_grass","x":512,"y":0,"w":512,"h":512},{"piece":"g_grass","x":512,"y":512,"w":512,"h":256},{"piece":"g_grass","x":1024,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1024,"y":512,"w":512,"h":256},{"piece":"g_grass","x":1536,"y":0,"w":512,"h":512},{"piece":"g_grass","x":1536,"y":512,"w":512,"h":256}],"items":[{"piece":"house_m","x":330,"base":523},{"piece":"house_l","x":1360,"base":520},{"piece":"house_m","x":858,"base":288,"flip":true},{"piece":"lm_garden","x":1644,"base":290},{"piece":"lantern","x":467,"base":523},{"piece":"lantern","x":1542,"base":522},{"piece":"sign","x":1066,"base":288},{"piece":"well","x":1804,"base":290},{"piece":"house_s","x":700,"base":553},{"piece":"house_s","x":1800,"base":533},{"piece":"house_s","x":200,"base":288},{"piece":"house_s","x":1930,"base":299},{"piece":"house_s","x":620,"base":91},{"piece":"house_s","x":1336,"base":109},{"piece":"well","x":1128,"base":293},{"piece":"well","x":432,"base":97},{"piece":"laundry","x":950,"base":545},{"piece":"laundry","x":430,"base":289},{"piece":"laundry","x":900,"base":94},{"piece":"plot","x":1150,"base":341},{"piece":"plot","x":1108,"base":89},{"piece":"plot","x":1566,"base":72},{"piece":"plot","x":1854,"base":84},{"piece":"fence","x":210,"base":80},{"piece":"tree","x":100,"base":562},{"piece":"tree","x":1968,"base":542},{"piece":"pine","x":844,"base":571},{"piece":"bush","x":1100,"base":529},{"piece":"tree","x":1968,"base":144},{"piece":"rock","x":80,"base":80}],"spots":[{"id":"home_general","spot":"home_general","x":330,"base":523,"w":230,"h":160,"label":[330,701]},{"id":"home_lord","spot":"home_lord","x":1360,"base":520,"w":320,"h":190,"label":[1360,728]},{"id":"home_nursery","spot":"home_nursery","x":858,"base":288,"w":230,"h":160,"label":[858,466]},{"id":"home_garden","spot":"home_garden","x":1644,"base":290,"w":240,"h":90,"label":[1644,398]}],"road":{"width":30,"color":"#eadfc2"},"roads":{"headW":0.036,"count":12,"nodes":{"a0":[0.029,0.658],"a1":[0.205,0.635],"a2":[0.381,0.661],"a3":[0.5,0.651],"a4":[0.62,0.635],"a5":[0.796,0.661],"a6":[0.972,0.641],"b0":[0.029,0.341],"b1":[0.205,0.312],"b2":[0.381,0.299],"b3":[0.5,0.333],"b4":[0.62,0.359],"b5":[0.796,0.328],"b6":[0.972,0.307],"c0":[0.029,0.057],"c1":[0.205,0.081],"c2":[0.381,0.044],"c3":[0.5,0.057],"c4":[0.62,0.083],"c5":[0.796,0.052],"c6":[0.972,0.065]},"edges":[["a0","a1"],["a1","a2"],["a2","a3"],["a3","a4"],["a4","a5"],["a5","a6"],["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],["b5","b6"],["c0","c1"],["c1","c2"],["c2","c3"],["c3","c4"],["c4","c5"],["c5","c6"],["a1","b2"],["a3","b3"],["a5","b4"],["b0","c1"],["b3","c4"],["b6","c5"]],"buildings":[{"id":"home_general","rect":[0.105,0.681,0.217,0.889],"door":[0.161,0.681]},{"id":"home_lord","rect":[0.586,0.677,0.742,0.924],"door":[0.664,0.677]},{"id":"home_nursery","rect":[0.363,0.375,0.475,0.583],"door":[0.419,0.375]},{"id":"home_garden","rect":[0.744,0.378,0.861,0.495],"door":[0.803,0.378]}]}}
+diff --git a/assets/resources/data/district/pieces.json b/assets/resources/data/district/pieces.json
+index b3e3a442d..02d7f4837 100644
+--- a/assets/resources/data/district/pieces.json
++++ b/assets/resources/data/district/pieces.json
+@@ -1 +1 @@
+-{"_note":"第二層積木清單。art 放圖後自動換掉幾何塊；{season} 會換成季節。","pieces":{"g_dirt":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#d9c7a6"},"g_stone":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#c4c9c6"},"g_grass":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#b9d99a","seasonal":true},"tree":{"layer":"nature","w":150,"h":100,"atlas":"common","art":"life/mkt/mkt_L2_tree_01_{season}","shape":"tree","color":"#6fae6a"},"pine":{"layer":"nature","w":70,"h":110,"atlas":"common","shape":"tree","color":"#4f9474","seasonal":true},"bush":{"layer":"nature","w":60,"h":40,"atlas":"common","shape":"rock","color":"#8cc47a","seasonal":true},"rock":{"layer":"nature","w":70,"h":46,"atlas":"common","shape":"rock","color":"#aab4b4"},"house_s":{"layer":"shell","w":170,"h":130,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_m":{"layer":"shell","w":230,"h":160,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_l":{"layer":"shell","w":320,"h":190,"atlas":"han","shape":"house","color":"#f2e6cf"},"sign":{"layer":"deco","w":46,"h":46,"atlas":"common","shape":"sign","color":"#f7c948"},"lantern":{"layer":"deco","w":24,"h":36,"atlas":"common","shape":"block","color":"#e86a4f"},"rack":{"layer":"deco","w":80,"h":52,"atlas":"common","shape":"sign","color":"#9a7a58"},"target":{"layer":"deco","w":46,"h":60,"atlas":"common","shape":"sign","color":"#e86a4f"},"flag":{"layer":"deco","w":34,"h":96,"atlas":"common","shape":"sign","color":"#d9534f"},"well":{"layer":"deco","w":60,"h":44,"atlas":"common","shape":"block","color":"#9fb6bd"},"crate":{"layer":"deco","w":52,"h":40,"atlas":"common","shape":"block","color":"#c49a6c"},"fence":{"layer":"deco","w":150,"h":40,"atlas":"common","shape":"fence","color":"#9a7a58"},"laundry":{"layer":"deco","w":130,"h":70,"atlas":"common","shape":"laundry","color":"#7fb4d9"},"plot":{"layer":"deco","w":150,"h":56,"atlas":"common","shape":"plot","color":"#8cc47a","seasonal":true},"lm_gate":{"layer":"landmark","w":300,"h":200,"atlas":"han","shape":"gate","color":"#c9b79a"},"lm_beacon":{"layer":"landmark","w":140,"h":196,"atlas":"han","shape":"tower","color":"#c9b79a"},"lm_arena":{"layer":"landmark","w":300,"h":110,"atlas":"han","shape":"block","color":"#d98f6a"},"lm_granary":{"layer":"landmark","w":180,"h":170,"atlas":"han","shape":"tower","color":"#e2cf8a"},"lm_stable":{"layer":"landmark","w":280,"h":110,"atlas":"han","shape":"house","color":"#c49a6c"},"lm_field":{"layer":"landmark","w":300,"h":90,"atlas":"common","shape":"block","color":"#e9dcb4"}}}
++{"_note":"第二層積木清單。art 放圖後自動換掉幾何塊；{season} 會換成季節。","pieces":{"g_dirt":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#d9c7a6"},"g_stone":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#c4c9c6"},"g_grass":{"layer":"ground","w":512,"h":512,"atlas":"common","color":"#b9d99a","seasonal":true},"tree":{"layer":"nature","w":150,"h":100,"atlas":"common","art":"life/mkt/mkt_L2_tree_01_{season}","shape":"tree","color":"#6fae6a"},"pine":{"layer":"nature","w":70,"h":110,"atlas":"common","shape":"tree","color":"#4f9474","seasonal":true},"bush":{"layer":"nature","w":60,"h":40,"atlas":"common","shape":"rock","color":"#8cc47a","seasonal":true},"rock":{"layer":"nature","w":70,"h":46,"atlas":"common","shape":"rock","color":"#aab4b4"},"house_s":{"layer":"shell","w":170,"h":130,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_m":{"layer":"shell","w":230,"h":160,"atlas":"han","shape":"house","color":"#f2e6cf"},"house_l":{"layer":"shell","w":320,"h":190,"atlas":"han","shape":"house","color":"#f2e6cf"},"sign":{"layer":"deco","w":46,"h":46,"atlas":"common","shape":"sign","color":"#f7c948"},"lantern":{"layer":"deco","w":24,"h":36,"atlas":"common","shape":"block","color":"#e86a4f"},"rack":{"layer":"deco","w":80,"h":52,"atlas":"common","shape":"sign","color":"#9a7a58"},"target":{"layer":"deco","w":46,"h":60,"atlas":"common","shape":"sign","color":"#e86a4f"},"flag":{"layer":"deco","w":34,"h":96,"atlas":"common","shape":"sign","color":"#d9534f"},"well":{"layer":"deco","w":60,"h":44,"atlas":"common","shape":"block","color":"#9fb6bd"},"crate":{"layer":"deco","w":52,"h":40,"atlas":"common","shape":"block","color":"#c49a6c"},"fence":{"layer":"deco","w":150,"h":40,"atlas":"common","shape":"fence","color":"#9a7a58"},"laundry":{"layer":"deco","w":130,"h":70,"atlas":"common","shape":"laundry","color":"#7fb4d9"},"plot":{"layer":"deco","w":150,"h":56,"atlas":"common","shape":"plot","color":"#8cc47a","seasonal":true},"lm_gate":{"layer":"landmark","w":300,"h":200,"atlas":"han","shape":"gate","color":"#c9b79a"},"lm_beacon":{"layer":"landmark","w":140,"h":196,"atlas":"han","shape":"tower","color":"#c9b79a"},"lm_arena":{"layer":"landmark","w":260,"h":110,"atlas":"han","shape":"arena","color":"#d98f6a"},"lm_range":{"layer":"landmark","w":240,"h":100,"atlas":"han","shape":"range","color":"#e9dcb4"},"lm_drill":{"layer":"landmark","w":280,"h":100,"atlas":"han","shape":"drill","color":"#e9dcb4"},"lm_garden":{"layer":"landmark","w":240,"h":90,"atlas":"common","shape":"plot","color":"#8cc47a","seasonal":true},"lm_granary":{"layer":"landmark","w":180,"h":170,"atlas":"han","shape":"tower","color":"#e2cf8a"},"lm_stable":{"layer":"landmark","w":280,"h":110,"atlas":"han","shape":"house","color":"#c49a6c"},"lm_field":{"layer":"landmark","w":300,"h":90,"atlas":"common","shape":"block","color":"#e9dcb4"}}}
+diff --git a/assets/scripts/ui/life/DistrictAssembly.ts b/assets/scripts/ui/life/DistrictAssembly.ts
+index 097430879..b6488487f 100644
+--- a/assets/scripts/ui/life/DistrictAssembly.ts
++++ b/assets/scripts/ui/life/DistrictAssembly.ts
+@@ -12,7 +12,7 @@ import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
+ export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
+ export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
+ /** 圖還沒到時的素色幾何塊形狀 */
+-export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot';
++export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot' | 'range' | 'arena' | 'drill';
+ 
+ export interface DistrictPiece {
+     readonly layer: DistrictLayer;
+@@ -162,17 +162,57 @@ export function districtSceneOfStreet(id: string, map: MarketMapFile & { readonl
+     return { layout: { id, culture: 'han', width: map.width, height: map.height, ground, items: [], spots, roads: map.roads }, catalog };
+ }
+ 
+-/** 兩塊積木重疊超過較小那塊的一半（排列資料寫錯）；掛牆的招牌不算 */
+-export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+-    const boxes = layout.items.filter((i) => !i.lift).map((i) => {
++interface Box { readonly name: string; readonly layer: DistrictLayer; readonly l: number; readonly r: number; readonly b: number; readonly t: number }
++
++/** 落地的積木外框；掛牆的招牌不算 */
++function standingBoxes(layout: DistrictLayout, catalog: DistrictCatalog): Box[] {
++    return layout.items.filter((i) => !i.lift).map((i) => {
+         const k = i.scale ?? 1;
+-        const w = catalog[i.piece].w * k;
+-        return { name: `${i.piece}@${i.x},${i.base}`, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + catalog[i.piece].h * k };
++        const p = catalog[i.piece];
++        const w = p.w * k;
++        return { name: `${i.piece}@${i.x},${i.base}`, layer: p.layer, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + p.h * k };
+     });
++}
++
++const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
++const area = (a: Box): number => (a.r - a.l) * (a.t - a.b);
++
++/** 排列資料寫錯：擺設碰到別的東西，或其他積木重疊超過較小那塊的一半 */
++export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
++    const boxes = standingBoxes(layout, catalog);
+     const bad: string[] = [];
+     boxes.forEach((a, n) => boxes.slice(n + 1).forEach((b) => {
+-        const shared = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
+-        if (shared > Math.min((a.r - a.l) * (a.t - a.b), (b.r - b.l) * (b.t - b.b)) / 2) bad.push(`${a.name} + ${b.name}`);
++        const limit = a.layer === 'deco' || b.layer === 'deco' ? 0 : Math.min(area(a), area(b)) / 2;
++        if (shared(a, b) > limit) bad.push(`${a.name} + ${b.name}`);
+     }));
+     return bad;
+ }
++
++/** 線段有沒有碰到矩形（矩形已往外推半個路寬） */
++function crosses(x1: number, y1: number, x2: number, y2: number, l: number, r: number, b: number, t: number): boolean {
++    let from = 0;
++    let to = 1;
++    const clip = (p: number, q: number): boolean => {
++        if (p === 0) return q >= 0;
++        const u = q / p;
++        if (p < 0) from = Math.max(from, u);
++        else to = Math.min(to, u);
++        return from <= to;
++    };
++    return clip(x1 - x2, x1 - l) && clip(x2 - x1, r - x1) && clip(y1 - y2, y1 - b) && clip(y2 - y1, t - y1);
++}
++
++/** 擋路的東西：積木的腳（底邊往上一小段），以及可點建築連同上方的店名 */
++export function districtOnRoad(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
++    const road = layout.road;
++    if (!road) return [];
++    const half = road.width / 2;
++    const boxes = standingBoxes(layout, catalog).map((x) => ({ ...x, t: Math.min(x.t, x.b + DISTRICT_FOOT) }));
++    for (const s of layout.spots) boxes.push({ name: `spot:${s.spot}`, layer: 'shell', l: s.x - s.w / 2, r: s.x + s.w / 2, b: s.base, t: Math.max(s.base + s.h, s.label[1] + DISTRICT_LABEL_HALF) });
++    const segments = layout.roads.edges.map(([a, b]) => [layout.roads.nodes[a], layout.roads.nodes[b]]);
++    return boxes.filter((x) => segments.some(([[ax, ay], [bx, by]]) => crosses(ax * layout.width, ay * layout.height, bx * layout.width, by * layout.height,
++        x.l - half, x.r + half, x.b - half, x.t + half))).map((x) => x.name);
++}
++
++export const DISTRICT_FOOT = 12;
++export const DISTRICT_LABEL_HALF = 14;
+diff --git a/assets/scripts/ui/life/cocos/LifeDistrictShapes.ts b/assets/scripts/ui/life/cocos/LifeDistrictShapes.ts
+index 1d0aff69c..63e2fd14f 100644
+--- a/assets/scripts/ui/life/cocos/LifeDistrictShapes.ts
++++ b/assets/scripts/ui/life/cocos/LifeDistrictShapes.ts
+@@ -11,6 +11,8 @@ const DOOR = '#8a7560';
+ const TRUNK = '#9a7a58';
+ const SHIRT = '#f2a0a0';
+ const SOIL = '#b08a62';
++const TARGET = '#d9534f';
++const WOOD = '#c49a6c';
+ 
+ export function drawDistrictShape(g: Graphics, d: DistrictDraw): void {
+     const { w, h } = d;
+@@ -50,6 +52,19 @@ export function drawDistrictShape(g: Graphics, d: DistrictDraw): void {
+             box(0.12, 0.36, 0.22, 0.5, fill); box(0.42, 0.46, 0.18, 0.4, hex(SHIRT)); box(0.68, 0.31, 0.2, 0.55, lifeColor('lifeWhite'));
+             break;
+         case 'plot': box(0, 0, 1, 1, hex(SOIL)); [0.12, 0.42, 0.72].forEach((y) => box(0.05, y, 0.9, 0.16, fill)); break;
++        case 'range':
++            box(0, 0, 1, 1, fill);
++            [0.25, 0.75].forEach((cx) => [[0.38, TARGET], [0.24, null], [0.1, TARGET]].forEach(([r, c]) => { g.circle(cx * w, h / 2, (r as number) * h); paint(c ? hex(c as string) : lifeColor('lifeWhite')); }));
++            break;
++        case 'arena':
++            box(0, 0, 1, 0.45, fill);
++            [0.02, 0.93].forEach((x) => box(x, 0.4, 0.05, 0.6, hex(TRUNK)));
++            [0.62, 0.84].forEach((y) => box(0.02, y, 0.96, 0.06, hex(TARGET)));
++            break;
++        case 'drill':
++            box(0, 0, 1, 1, fill);
++            [0.2, 0.5, 0.8].forEach((x) => { box(x - 0.025, 0.1, 0.05, 0.7, hex(TRUNK)); box(x - 0.09, 0.54, 0.18, 0.1, hex(TRUNK)); g.circle(x * w, h * 0.82, h * 0.12); paint(hex(WOOD)); });
++            break;
+         case 'house': box(0.08, 0, 0.84, 0.6, fill); poly([[0, 0.58], [0.5, 1], [1, 0.58]], hex(ROOF)); box(0.42, 0, 0.16, 0.32, hex(DOOR)); break;
+         case 'tree': box(0.43, 0, 0.14, 0.4, hex(TRUNK)); g.ellipse(w / 2, h * 0.64, w / 2, h * 0.36); g.fillColor = fill; g.fill(); break;
+         case 'rock': poly([[0, 0], [0.15, 0.65], [0.5, 1], [0.85, 0.7], [1, 0]], fill); break;
+diff --git a/tests/DistrictLayouts.test.ts b/tests/DistrictLayouts.test.ts
+index 31e2bc3b2..e0f243d0c 100644
+--- a/tests/DistrictLayouts.test.ts
++++ b/tests/DistrictLayouts.test.ts
+@@ -5,7 +5,7 @@ import piecesJson from '../assets/resources/data/district/pieces.json';
+ import military from '../assets/resources/data/district/luoyang-military.json';
+ import residence from '../assets/resources/data/district/luoyang-residence.json';
+ import { districtSceneOf } from '../assets/scripts/ui/life/DistrictScenes';
+-import { districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
++import { districtOnRoad, districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
+ import districtsJson from '../assets/resources/data/life-districts.json';
+ import streetJson from '../assets/resources/data/life-market-street.json';
+ import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
+@@ -64,15 +64,15 @@ export function createDistrictLayoutsSuite(): TestSuite {
+         for (const id of ['well', 'laundry', 'plot']) assert.isTrue(count(residence, id) > 0, id);
+     });
+ 
+-    suite.test('招牌與擺設離建築邊有間距；店名在屋頂上方', () => {
++    suite.test('擺設、建築與店名都不壓在路上；寫錯要抓得到', () => {
+         for (const layout of [military, residence] as unknown as DistrictLayout[]) {
+-            for (const s of layout.spots) {
+-                assert.isTrue(s.label[1] >= s.base + s.h || s.label[1] >= layout.height - 24, `${s.spot} 店名壓在建築上`);
+-                for (const i of layout.items.filter((x) => CATALOG[x.piece].layer === 'deco' && x.base === s.base - 4)) {
+-                    assert.isTrue(Math.abs(i.x - s.x) >= (s.w + CATALOG[i.piece].w) / 2 + 8, `${s.spot} 旁的 ${i.piece} 貼太近`);
+-                }
+-            }
++            assert.equals('', districtOnRoad(layout, CATALOG).join());
++            for (const s of layout.spots) assert.isTrue(s.label[1] >= s.base + s.h, `${s.spot} 店名壓在建築上`);
+         }
++        const l = residence as unknown as DistrictLayout;
++        const [x, y] = l.roads.nodes.b1;
++        const bad = { ...l, spots: [], items: [{ piece: 'well', x: x * l.width, base: y * l.height - 6 }] };
++        assert.equals(1, districtOnRoad(bad, CATALOG).length);
+     });
+ 
+     return suite;
+diff --git a/tools_node/district-preview.js b/tools_node/district-preview.js
+index 6ca2a7910..9e3950ea6 100644
+--- a/tools_node/district-preview.js
++++ b/tools_node/district-preview.js
+@@ -34,6 +34,10 @@ function shape(d, x, y, w, h, fill) {
+     if (d.shape === 'fence') return rect(0, 0.45, 1, 0.16, fill) + [0.04, 0.27, 0.5, 0.73, 0.9].map((a) => rect(a, 0.15, 0.07, 0.85, fill)).join('');
+     if (d.shape === 'laundry') return rect(0, 0, 0.05, 1, '#9a7a58') + rect(0.95, 0, 0.05, 1, '#9a7a58') + rect(0, 0.08, 1, 0.05, '#9a7a58') + rect(0.12, 0.14, 0.22, 0.5, fill) + rect(0.42, 0.14, 0.18, 0.4, '#f2a0a0') + rect(0.68, 0.14, 0.2, 0.55, '#ffffff');
+     if (d.shape === 'plot') return rect(0, 0, 1, 1, '#b08a62') + [0.12, 0.42, 0.72].map((b) => rect(0.05, b, 0.9, 0.16, fill)).join('');
++    const ring = (cx, r, c) => `<circle cx="${x + cx * w}" cy="${y + h * 0.5}" r="${r * h}" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
++    if (d.shape === 'range') return rect(0, 0, 1, 1, fill) + [0.25, 0.75].map((c) => ring(c, 0.38, '#d9534f') + ring(c, 0.24, '#ffffff') + ring(c, 0.1, '#d9534f')).join('');
++    if (d.shape === 'arena') return rect(0, 0.55, 1, 0.45, fill) + [0.02, 0.93].map((a) => rect(a, 0, 0.05, 0.6, '#9a7a58')).join('') + [0.1, 0.32].map((b) => rect(0.02, b, 0.96, 0.06, '#d9534f')).join('');
++    if (d.shape === 'drill') return rect(0, 0, 1, 1, fill) + [0.2, 0.5, 0.8].map((a) => rect(a - 0.025, 0.2, 0.05, 0.7, '#9a7a58') + rect(a - 0.09, 0.36, 0.18, 0.1, '#9a7a58') + ring(a, 0, '#9a7a58') + `<circle cx="${x + a * w}" cy="${y + h * 0.18}" r="${h * 0.12}" fill="#c49a6c"/>`).join('');
+     if (d.shape === 'house') return rect(0.08, 0.4, 0.84, 0.6, fill) + poly([[0, 0.42], [0.5, 0], [1, 0.42]], '#9a6a58') + rect(0.42, 0.68, 0.16, 0.32, '#8a7560');
+     if (d.shape === 'tree') return rect(0.43, 0.6, 0.14, 0.4, '#9a7a58') + `<ellipse cx="${x + w / 2}" cy="${y + h * 0.36}" rx="${w / 2}" ry="${h * 0.36}" fill="${fill}"/>`;
+     if (d.shape === 'rock') return poly([[0, 1], [0.15, 0.35], [0.5, 0], [0.85, 0.3], [1, 1]], fill);
+diff --git a/tools_node/district-seed.py b/tools_node/district-seed.py
+index 39a9dc1e0..b29559da7 100644
+--- a/tools_node/district-seed.py
++++ b/tools_node/district-seed.py
+@@ -22,16 +22,20 @@ pieces = {
+  'plot': P('deco', 150, 56, shape='plot', color='#8cc47a', seasonal=True),
+  'lm_gate': P('landmark', 300, 200, 'han', shape='gate', color='#c9b79a'),
+  'lm_beacon': P('landmark', 140, 196, 'han', shape='tower', color='#c9b79a'),
+- 'lm_arena': P('landmark', 300, 110, 'han', shape='block', color='#d98f6a'),
++ 'lm_arena': P('landmark', 260, 110, 'han', shape='arena', color='#d98f6a'),
++ 'lm_range': P('landmark', 240, 100, 'han', shape='range', color='#e9dcb4'),
++ 'lm_drill': P('landmark', 280, 100, 'han', shape='drill', color='#e9dcb4'),
++ 'lm_garden': P('landmark', 240, 90, 'common', shape='plot', color='#8cc47a', seasonal=True),
+  'lm_granary': P('landmark', 180, 170, 'han', shape='tower', color='#e2cf8a'),
+  'lm_stable': P('landmark', 280, 110, 'han', shape='house', color='#c49a6c'),
+  'lm_field': P('landmark', 300, 90, 'common', shape='block', color='#e9dcb4'),
+ }
+ # 三條高低起伏的路（由遠到近），再用斜的岔路接起來
+ XS = [60, 420, 780, 1024, 1270, 1630, 1990]
+-ROADS = {'a': [505, 470, 500, 488, 462, 505, 478], 'b': [282, 250, 236, 268, 296, 262, 240], 'c': [58, 80, 42, 56, 84, 48, 62]}
++ROADS = {'a': [505, 488, 508, 500, 488, 508, 492], 'b': [262, 240, 230, 256, 276, 252, 236], 'c': [44, 62, 34, 44, 64, 40, 50]}
+ LINKS = [('a1', 'b2'), ('a3', 'b3'), ('a5', 'b4'), ('b0', 'c1'), ('b3', 'c4'), ('b6', 'c5')]
+-ROAD_W = 34
++ROAD_W = 30
++HALF = ROAD_W / 2
+ def road_y(row, x):
+     ys = ROADS[row]
+     if x <= XS[0]: return ys[0]
+@@ -45,31 +49,70 @@ def roads():
+             nodes[f'{r}{i}'] = [round(x / W, 3), round(y / H, 3)]
+             if i: edges.append([f'{r}{i-1}', f'{r}{i}'])
+     return nodes, edges + [list(e) for e in LINKS]
+-SIGN_GAP = 10
++NODES, EDGES = roads()
++
++# 下面的規則與 DistrictAssembly 的 districtOnRoad／districtOverlaps 同一套，排版時先避開
++def crosses(p, q, l, r, b, t):
++    lo, hi = 0.0, 1.0
++    for d, v in ((p[0]-q[0], p[0]-l), (q[0]-p[0], r-p[0]), (p[1]-q[1], p[1]-b), (q[1]-p[1], t-p[1])):
++        if d == 0:
++            if v < 0: return False
++            continue
++        u = v / d
++        if d < 0: lo = max(lo, u)
++        else: hi = min(hi, u)
++        if lo > hi: return False
++    return True
++def on_road(l, r, b, t):
++    for a, c in EDGES:
++        p = (NODES[a][0]*W, NODES[a][1]*H); q = (NODES[c][0]*W, NODES[c][1]*H)
++        if crosses(p, q, l-HALF-1, r+HALF+1, b-HALF-1, t+HALF+1): return True
++    return False
++def fits(box, taken, label_top):
++    l, r, b, t = box
++    if l < 4 or r > W - 4 or b < 0 or max(t, label_top or 0) > H - 8: return False
++    if label_top and on_road(l, r, b, label_top): return False
++    if not label_top and on_road(l, r, b, min(t, b + 12)): return False
++    return all(min(r, o[1]) + 6 <= max(l, o[0]) or min(t, o[3]) + 4 <= max(b, o[2]) for o in taken)
++def near(x, y, p, taken, label):
++    """離想要的位置最近、不擋路也不相碰的落點"""
++    best = None
++    for dy in range(-90, 92, 2):
++        for dx in range(-420, 422, 6):
++            cost = abs(dx) + 3 * abs(dy)
++            if best and cost >= best[0]: continue
++            bx, by = x + dx, y + dy
++            box = (bx - p['w']/2, bx + p['w']/2, by, by + p['h'])
++            if fits(box, taken, by + p['h'] + 32 if label else 0): best = (cost, bx, by, box)
++    if not best: raise SystemExit(f'擺不下：{x},{y} {p}')
++    return best[1], best[2], best[3]
+ def build(ident, ground, plan, extra):
+-    items, spots, buildings = [], [], []
++    items, spots, buildings, taken, decos = [], [], [], [], []
+     for i, (sid, piece, x, row, up, deco) in enumerate(plan):
+-        base = round(road_y(row, x) + ROAD_W / 2 + up); p = pieces[piece]
++        p = pieces[piece]
++        x, base, box = near(x, round(road_y(row, x) + HALF + 6 + up), p, taken, True)
++        taken.append((box[0], box[1], box[2], box[3] + 32))
+         items.append(dict(piece=piece, x=x, base=base, **({'flip': True} if i % 3 == 2 else {})))
+-        # 招牌、兵器架等放在建築右側外，固定留一個間距
+-        if deco: items.append(dict(piece=deco, x=round(x + p['w'] / 2 + SIGN_GAP + pieces[deco]['w'] / 2), base=base - 4))
++        if deco: decos.append((deco, x + p['w'] / 2 + 10 + pieces[deco]['w'] / 2, base))
+         # 店名放屋頂上方，不壓在門上
+-        spots.append(dict(id=sid, spot=sid, x=x, base=base, w=p['w'], h=p['h'], label=[x, min(H - 24, base + p['h'] + 18)]))
++        spots.append(dict(id=sid, spot=sid, x=x, base=base, w=p['w'], h=p['h'], label=[x, base + p['h'] + 18]))
+         r = [(x - p['w'] / 2) / W, base / H, (x + p['w'] / 2) / W, (base + p['h']) / H]
+         buildings.append(dict(id=sid, rect=[round(v, 3) for v in r], door=[round(x / W, 3), round(base / H, 3)]))
+-    items += [dict(piece=a, x=b, base=round(road_y(r, b) + ROAD_W / 2 + u)) for a, b, r, u in extra]
+-    nodes, edges = roads()
++    for a, x, base in decos + [(a, x, round(road_y(r, x) + HALF + 4 + u)) for a, x, r, u in extra]:
++        x, base, box = near(round(x), base, pieces[a], taken, False)
++        taken.append(box)
++        items.append(dict(piece=a, x=x, base=base))
+     return dict(id=ident, culture='han', width=W, height=H, ground=ground, items=items, spots=spots,
+                 road=dict(width=ROAD_W, color='#eadfc2'),
+-                roads=dict(headW=0.036, count=12, nodes=nodes, edges=edges, buildings=buildings))
++                roads=dict(headW=0.036, count=12, nodes=NODES, edges=EDGES, buildings=buildings))
+ def floor(kind):
+     return [dict(piece=kind, x=x, y=y, w=512, h=512 if y == 0 else H - 512) for x in range(0, W, 512) for y in (0, 512)]
+ # 軍營：營門居中，柵欄圍邊，旗與兵器架多、樹少
+ military = build('military', floor('g_dirt'), [
+  ('mil_beacon', 'lm_beacon', 130, 'a', 6, None), ('mil_city', 'house_m', 500, 'a', 24, 'flag'), ('mil_barracks', 'lm_gate', 1020, 'a', 8, 'flag'),
+  ('mil_armory', 'house_m', 1450, 'a', 30, 'rack'), ('mil_granary', 'lm_granary', 1820, 'a', 4, 'crate'),
+- ('mil_range', 'lm_field', 260, 'b', 10, 'target'), ('mil_arena', 'lm_arena', 880, 'b', 40, 'flag'), ('mil_stable', 'lm_stable', 1620, 'b', 12, 'crate'),
+- ('mil_ground', 'lm_field', 1150, 'c', 28, 'flag'),
++ ('mil_range', 'lm_range', 260, 'b', 10, 'target'), ('mil_arena', 'lm_arena', 880, 'b', 40, 'flag'), ('mil_stable', 'lm_stable', 1620, 'b', 12, 'crate'),
++ ('mil_ground', 'lm_drill', 1150, 'c', 16, 'flag'),
+ ], [('fence', 310, 'a', 4), ('fence', 700, 'a', 6), ('fence', 800, 'a', 6), ('fence', 1270, 'a', 8), ('flag', 850, 'a', 12),
+     ('flag', 1990, 'a', 8), ('rack', 620, 'b', 16), ('rack', 1280, 'b', 20), ('rack', 1900, 'b', 14),
+     ('target', 90, 'b', 20), ('target', 470, 'b', 14), ('fence', 180, 'c', 6), ('fence', 340, 'c', 6), ('fence', 1700, 'c', 8), ('fence', 1860, 'c', 8),
+@@ -77,7 +120,7 @@ military = build('military', floor('g_dirt'), [
+ # 住宅區：井、晾衣、菜圃散在屋前屋後
+ residence = build('residence', floor('g_grass'), [
+  ('home_general', 'house_m', 330, 'a', 10, 'lantern'), ('home_lord', 'house_l', 1360, 'a', 6, 'lantern'),
+- ('home_nursery', 'house_m', 660, 'b', 34, 'sign'), ('home_garden', 'lm_field', 1560, 'b', 12, 'well'),
++ ('home_nursery', 'house_m', 660, 'b', 34, 'sign'), ('home_garden', 'lm_garden', 1560, 'b', 12, 'well'),
+ ], [('house_s', 700, 'a', 30), ('house_s', 1800, 'a', 14), ('house_s', 200, 'b', 16), ('house_s', 1900, 'b', 40), ('house_s', 620, 'c', 26), ('house_s', 1330, 'c', 30),
+     ('well', 1020, 'b', 18), ('well', 420, 'c', 16), ('laundry', 950, 'a', 24), ('laundry', 430, 'b', 30), ('laundry', 900, 'c', 36),
+     ('plot', 1150, 'b', 14), ('plot', 1150, 'c', 16), ('plot', 1620, 'c', 12), ('plot', 1800, 'c', 24),
