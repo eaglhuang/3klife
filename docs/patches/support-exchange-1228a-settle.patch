@@ -55,10 +55,10 @@ index 14dae7559a..1e1c8b57d2 100644
          this._oracleCount = snapshot.oracleCount ?? 0;
          this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);
 diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
-index af1a9c0405..04bf96087f 100644
+index af1a9c0405..cfffd4758a 100644
 --- a/tests/SupportExchange.test.ts
 +++ b/tests/SupportExchange.test.ts
-@@ -10,11 +10,14 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+@@ -10,11 +10,15 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
  import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
  import {
      exchangeSupportCard, loadSupportExchange, supportExchangeBundleId, supportExchangeCards, supportExchangeConfirm,
@@ -67,6 +67,7 @@ index af1a9c0405..04bf96087f 100644
  } from '../assets/scripts/core/gacha/SupportExchange';
  import { buildRewardPools } from '../assets/scripts/shared/reward/RewardRoster';
  import { supportCardItemMembers } from '../assets/scripts/core/gacha/SupportCardGachaView';
++import { generalArtCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
  import { supportExchangeLayout } from '../assets/scripts/ui/core/SupportExchangeLayout';
 +import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
 +import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -74,7 +75,7 @@ index af1a9c0405..04bf96087f 100644
  import { DEFAULT_ITEM_CONFIG, type HolderRef } from '../assets/scripts/shared/item/ItemConfig';
  import { emptyItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
  import { emptyRewardMeta, type RewardMeta } from '../assets/scripts/shared/reward/RewardRules';
-@@ -62,6 +65,26 @@ function rig(pity: Record<string, number>) {
+@@ -62,6 +66,26 @@ function rig(pity: Record<string, number>) {
      return { api: bundle.api, items, reward, load };
  }
  
@@ -101,7 +102,7 @@ index af1a9c0405..04bf96087f 100644
  export function createSupportExchangeSuite(): TestSuite {
      const suite = new TestSuite('SupportExchange (教官兌換 1228-a)');
  
-@@ -133,6 +156,45 @@ export function createSupportExchangeSuite(): TestSuite {
+@@ -133,6 +157,58 @@ export function createSupportExchangeSuite(): TestSuite {
          }
      });
  
@@ -142,6 +143,19 @@ index af1a9c0405..04bf96087f 100644
 +        // 重複發卡會變成傳承 +1、張數仍是 1，所以傳承也要驗
 +        const held = await back.bundle.api.query<{ limitBreak: number }>('item.instance', { itemId: SIMA_ITEM });
 +        assert.equals(0, held.ok ? held.result.limitBreak : -1);
++    });
++
++    suite.test('7 張卡逐張查頭像檔：缺的只有待畫名單，其他都有圖', async () => {
++        const hasFile = (id: string): boolean => generalArtCandidates(id, 'avatar')
++            .some((p) => fs.existsSync(path.join(__dirname, '..', 'assets/resources', `${p}.png`)));
++        const { load } = rig({});
++        const list = supportExchangeModel((await load())!).cards;
++        assert.equals(7, list.length);
++        const missing = list.filter((c) => !c.portraitId || !hasFile(c.portraitId)).map((c) => c.cardId);
++        // 司馬徽、鄭玄、孫武由總PM 另排畫，畫面先用名字首字；畫好接上後從這裡移除
++        assert.equals(['SUP_SIMA_HUI', 'SUP_SUN_WU', 'SUP_ZHENG_XUAN'].join(), missing.sort().join());
++        assert.equals('cai-yan', list.find((c) => c.cardId === 'SUP_CAI_WENJI')!.portraitId);
++        assert.isTrue(hasFile('cai-wenji'), 'cai_wenji 代號靠別名對到 cai_yan');
 +    });
 +
      suite.test('版面：直版 2 欄、橫版 4 欄；卡不重疊、不出界，鈕高 ≥44，字 ≥14', () => {
