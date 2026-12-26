@@ -161,6 +161,8 @@ import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
 import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
 import { DAILY_ACT_THOUGHTS } from '../LifeDailyActs';
+import { playRingAct, type RingActHandle } from './LifeRingAct';
+import { openRingReply } from './LifeRingReply';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
 import { RING_MAX, type RingActionId } from '../LifeRingMenuModel';
@@ -608,6 +610,8 @@ export class LifeProtoScene extends Component {
     /** 點人的圓形選單（第一次點人時才建） */
     private ring: { menu: LifeRingMenu; id: string; size: string; pan: number; moved: Record<string, { x: number; y: number }> } | null = null;
     private ringTalk: RingDialogue | null = null;
+    private ringAct: RingActHandle | null = null;
+    private ringReply: Node | null = null;
     /** 正在店裡（暫時看不到、點不到、不被排進劇情） */
     private insideId: string | null = null;
     private avoidAge = 0;
@@ -2747,6 +2751,8 @@ export class LifeProtoScene extends Component {
         const loc = e.getUILocation();
         const local = ui.convertToNodeSpaceAR(new Vec3(loc.x, loc.y, 0));
         const hit = this.actorAt(local.x - this.panX, local.y);
+        if (this.ringAct) { this.ringAct.skip(); return; }
+        this.closeReply();
         const open = this.ring?.id;
         this.closeRing();
         if (hit && hit.id === open) return;
@@ -2875,16 +2881,45 @@ export class LifeProtoScene extends Component {
         this.greeting[a.id] = { dir: 0, t: 0 };
         void this.ringDialogue().talk({ id: lifeId, bond: FriendshipService.getInstance().get(realId) }, action).then((reply) => {
             if (!this.isValid || !a.view.root.isValid) return;
-            let text = reply.line.startsWith('life.') ? '' : reply.line;
+            const line = reply.line.startsWith('life.') ? '' : reply.line;
             const session = services().session;
             const r = reply.friendshipId ? session.applyFriendshipAction(reply.friendshipId, realId) : null;
-            if (r?.applied) {
-                if (session.hasSaveService) void session.save().catch(() => undefined);
-                text = `${text} ♥ ${r.delta > 0 ? '+' : ''}${r.delta}`.trim();
-            }
-            this.startGesture(a, null, reply.mood === 'angry' ? 'anger' : reply.mood === 'calm' ? 'sweat' : 'heart', this.greetSec);
-            if (text) showLifeHeadBubble(a.view.root, a.id, text, this.bodyH(a) + 4);
+            if (r?.applied && session.hasSaveService) void session.save().catch(() => undefined);
+            const head = this.headPointOf(a);
+            this.ringAct = playRingAct({
+                parent: this.node, x: head.x, y: head.y, unit: cssUnit(this.w, this.h), action, delta: r?.applied ? r.delta : 0,
+                onDone: () => {
+                    this.ringAct = null;
+                    if (!this.isValid || !a.view.root.isValid) return;
+                    this.startGesture(a, null, reply.mood === 'angry' ? 'anger' : reply.mood === 'calm' ? 'sweat' : 'heart', this.greetSec);
+                    if (line) showLifeHeadBubble(a.view.root, a.id, line, this.bodyH(a) + 4);
+                    if (action === 'talk' && line) this.openReply(a);
+                },
+            });
         });
+    }
+
+    /** 對方頭頂（本節點座標） */
+    private headPointOf(a: Actor): Vec3 {
+        const p = a.view.root.position;
+        const world = a.view.root.parent!.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(p.x, p.y + this.bodyH(a), 0));
+        return this.node.getComponent(UITransform)!.convertToNodeSpaceAR(world);
+    }
+
+    private openReply(a: Actor): void {
+        this.closeReply();
+        this.ringReply = openRingReply(this.node, -this.h * 0.24, cssUnit(this.w, this.h), (pick) => {
+            this.closeReply();
+            if (pick === 'end' || !a.view.root.isValid) return;
+            const line = this.nextChatLine(a);
+            this.startGesture(a, null, pick === 'tease' ? 'snicker' : 'heart', this.greetSec);
+            if (line && !line.startsWith('life.')) showLifeHeadBubble(a.view.root, a.id, line, this.bodyH(a) + 4);
+        });
+    }
+
+    private closeReply(): void {
+        if (this.ringReply?.isValid) this.ringReply.destroy();
+        this.ringReply = null;
     }
 
     /** 選單開著時本人停步、讓開的人不走；被打斷、拖街景、轉向就收掉 */
@@ -3106,6 +3141,9 @@ export class LifeProtoScene extends Component {
 
     private closeTalk(): void {
         this.closeRing();
+        this.ringAct?.close();
+        this.ringAct = null;
+        this.closeReply();
         this.closeStreetGift();
         this.social?.hideNeeds();
     }
