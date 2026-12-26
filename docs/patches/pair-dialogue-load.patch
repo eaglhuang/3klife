@@ -1,0 +1,134 @@
+diff --git a/assets/scripts/core/dialogue/PairDialogueService.ts b/assets/scripts/core/dialogue/PairDialogueService.ts
+index 35433a96c..89d32a5e7 100644
+--- a/assets/scripts/core/dialogue/PairDialogueService.ts
++++ b/assets/scripts/core/dialogue/PairDialogueService.ts
+@@ -60,10 +60,17 @@ function normalizeLocale(raw: string): PairDialogueLocale {
+     return (PAIR_DIALOGUE_LOCALES as readonly string[]).includes(raw) ? (raw as PairDialogueLocale) : FALLBACK_LOCALE;
+ }
+ 
+-function isPairFile(raw: unknown): raw is PairDialogueFile {
++function isRecord(raw: unknown): raw is Record<string, unknown> {
+     return !!raw && typeof raw === 'object' && !Array.isArray(raw);
+ }
+ 
++/** 語系檔外層是 { version, locale, data }，對話表在 data；沒有外層的也收 */
++function toPairFile(raw: unknown): PairDialogueFile | null {
++    if (!isRecord(raw)) return null;
++    const body = 'data' in raw ? raw.data : raw;
++    return isRecord(body) ? (body as PairDialogueFile) : null;
++}
++
+ export class PairDialogueService {
+     private _data: PairDialogueFile | null = null;
+     private _path: string | null = null;
+@@ -142,8 +149,9 @@ export class PairDialogueService {
+             const path = pairDialoguePath(locale);
+             let raw: unknown | null = null;
+             try { raw = await this._deps.loader.load(path); } catch { raw = null; }
+-            if (isPairFile(raw)) {
+-                this._data = raw;
++            const file = toPairFile(raw);
++            if (file) {
++                this._data = file;
+                 this._path = path;
+                 return true;
+             }
+diff --git a/assets/scripts/ui/components/HallStageCrowd.ts b/assets/scripts/ui/components/HallStageCrowd.ts
+index bd87e5391..c56e8d90b 100644
+--- a/assets/scripts/ui/components/HallStageCrowd.ts
++++ b/assets/scripts/ui/components/HallStageCrowd.ts
+@@ -100,6 +100,9 @@ export class HallStageCrowd extends Component {
+     /** 正在載入的人（id → 票號）；載完時票號對不上就丟棄，避免重複生成 */
+     private readonly _pending = new Map<string, number>();
+ 
++    /** 大廳現在適不適合有人開口（開著面板、開場中回 false）；沒給就一律可以 */
++    public canPairTalk: (() => boolean) | null = null;
++
+     /** 名牌顯示開關：大廳上層展開子選單時暫藏，避免選單壓住名牌（#2148-3） */
+     private _tagsVisible = true;
+ 
+@@ -134,12 +137,13 @@ export class HallStageCrowd extends Component {
+ 
+     /** 甲先說、過一會兒乙回話；頭像沒就緒（離場、退場中）就不說 */
+     private _startPairTalk(first: string, second: string, replyDelaySec: number): boolean {
++        if (this.canPairTalk && !this.canPairTalk()) return false;
+         const anchor = this.talkAnchorOf(first);
+         if (!anchor) return false;
+         const pick = showPairTalk(anchor, first, second);
+         if (!pick) return false;
+         this.scheduleOnce(() => {
+-            const reply = this.talkAnchorOf(second);
++            const reply = !this.canPairTalk || this.canPairTalk() ? this.talkAnchorOf(second) : null;
+             if (reply) showAvatarBubbleText(reply, pick.reply, AVATAR_TALK_HOLD_SEC, second);
+         }, replyDelaySec);
+         return true;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 483d10f97..3cd64b11d 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -118,6 +118,8 @@ export interface LobbyHallStageDepsInput {
+     readonly wander?: HallWanderData | null;
+     /** 點到武將時決定泡泡內容；回傳 null 就不開泡泡 */
+     readonly onActorTap?: (generalId: string) => HallActorTapView | null;
++    /** 舞台互聊前問一次：大廳上方開著面板、開場中就不說 */
++    readonly canPairTalk?: () => boolean;
+ }
+ 
+ export interface LobbyHallScreenDeps {
+@@ -1075,6 +1077,7 @@ export class LobbyHallScreenBinder {
+         const crowd = node.addComponent(HallStageCrowd);
+         crowd.configure(input.decor);
+         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
++        crowd.canPairTalk = input.canPairTalk ?? null;
+         this._crowd = crowd;
+         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
+         for (let i = 1; ; i++) {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index e00f34f97..d9f205427 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6502,6 +6502,7 @@ export class LobbyScene extends Component {
+                     nowSec: () => Date.now() / 1000,
+                     wander,
+                     onActorTap: (generalId) => this._onHallActorTap(generalId),
++                    canPairTalk: () => this._canLobbyTalk(),
+                 }
+                 : null,
+             mapLayout,
+diff --git a/tests/PairDialogueService.test.ts b/tests/PairDialogueService.test.ts
+index dffa69657..0c8c818de 100644
+--- a/tests/PairDialogueService.test.ts
++++ b/tests/PairDialogueService.test.ts
+@@ -88,7 +88,7 @@ function readNames(): CourtesyNames {
+ class FakeLoader implements PairDialogueLoader {
+     public readonly loaded: string[] = [];
+     public readonly released: string[] = [];
+-    constructor(private readonly _files: Record<string, PairDialogueFile>) {}
++    constructor(private readonly _files: Record<string, unknown>) {}
+     async load(p: string): Promise<unknown | null> {
+         const data = this._files[p];
+         if (!data) return null;
+@@ -181,6 +181,23 @@ export function createPairDialogueServiceSuite(): TestSuite {
+         assert.equals('data/pair-dialogues/zh-TW', pairDialoguePath('zh-TW'));
+     });
+ 
++    suite.test('真實語系檔：照遊戲讀到的整份 JSON（含 version／locale 外層）餵進服務，查得到、取得到句', async () => {
++        for (const locale of PAIR_DIALOGUE_LOCALES) {
++            const raw: unknown = JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${locale}.json`), 'utf8'));
++            const loader = new FakeLoader({ [pairDialoguePath(locale)]: raw });
++            const svc = new PairDialogueService({ loader, locale: () => locale, random: seqRandom([0]) });
++            assert.isTrue(await svc.ensure(), `${locale} 載入失敗`);
++            const file = readPairFile(locale);
++            for (const key of Object.keys(file)) {
++                const [x, y] = key.split('__');
++                assert.isTrue(svc.hasPair(y, x), `${locale} ${key} 查不到`);
++            }
++            const [x, y] = Object.keys(file)[0].split('__');
++            assert.equals(file[`${x}__${y}`].relation, svc.relationOf(x, y));
++            assert.equals(file[`${x}__${y}`].lines[0].A.trim(), svc.pick(x, y)?.text);
++        }
++    });
++
+     suite.test('ensure 後可取句；順序對調（甲乙與乙甲皆可查）；無對話回 null', async () => {
+         const loader = new FakeLoader({ 'data/pair-dialogues/zh-TW': SAMPLE });
+         const svc = new PairDialogueService({ loader, locale: () => 'zh-TW', random: seqRandom([0]) });
