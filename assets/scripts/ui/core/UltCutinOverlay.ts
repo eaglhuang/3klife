@@ -55,7 +55,7 @@ export interface PlaceholderStyle {
   tagColor: readonly [number, number, number, number];
 }
 const DEFAULT_PLACEHOLDER_STYLE: PlaceholderStyle = {
-  skillFontRatio: 0.17, skillColor: [255, 236, 160, 255], skillOutlineColor: [60, 20, 90, 255],
+  skillFontRatio: 0.17, skillColor: [255, 244, 214, 255], skillOutlineColor: [128, 20, 10, 255],
   tagFontRatio: 0.035, tagColor: [214, 200, 240, 255],
 };
 
@@ -89,6 +89,20 @@ const BLADE_THICKNESS = 0.09;
 const SKIP_GUARD_SECONDS = 0.15;
 /** 暫代演出的速度線在入場後淡出所需秒數 */
 const SPEED_FADE_SECONDS = 0.8;
+/** 暫代演出的斜向色帶（學戰棋版大招）：傾角、直拿／橫拿的高度比例 */
+const BAND_ANGLE = 14;
+const BAND_HEIGHT_PORTRAIT = 0.46;
+const BAND_HEIGHT_LANDSCAPE = 0.64;
+/** 招名逐字砸下：第一個字的時間、字距（總共不超過 SLAM_SPAN）、單字砸下秒數、起始倍率、落地後抖動秒數 */
+const SLAM_START = 0.2;
+const SLAM_STAGGER = 0.11;
+const SLAM_SPAN = 0.4;
+const SLAM_SECONDS = 0.12;
+const SLAM_FROM_SCALE = 2.6;
+const SLAM_SHAKE_SECONDS = 0.1;
+/** 半身像放大倍率（直拿／橫拿） */
+const BUST_BOOST_PORTRAIT = 1.3;
+const BUST_BOOST_LANDSCAPE = 1.18;
 
 function nowSeconds(): number {
   const perf = (globalThis as { performance?: { now(): number } }).performance;
@@ -181,11 +195,33 @@ function makeSpeedLines(name: string, layer: number, width: number, height: numb
     const x0 = -width * 0.5 + ((i * 0.37) % 1) * width * 0.35;
     const len = width * (0.18 + ((i * 0.53) % 1) * 0.22);
     g.lineWidth = Math.max(2, Math.round(height * 0.003 * (1 + f)));
-    g.strokeColor = new Color(255, 255, 255, 90 + Math.round(f * 120));
+    g.strokeColor = new Color(255, 214, 150, 90 + Math.round(f * 120));
     g.moveTo(x0, y);
     g.lineTo(x0 + len, y + len * 0.2);
     g.stroke();
   }
+  return { node, opacity };
+}
+
+/** 斜向色帶：深紅底、中段暖光、上下兩條金線 */
+function makeBand(layer: number, viewW: number, viewH: number): { node: Node; opacity: UIOpacity } {
+  const length = Math.sqrt(viewW * viewW + viewH * viewH) * 1.25;
+  const height = viewH * (viewH > viewW ? BAND_HEIGHT_PORTRAIT : BAND_HEIGHT_LANDSCAPE);
+  const node = makeNode(`${ULT_CUTIN_NODE}Band`, layer, length, height);
+  const add = (name: string, h: number, y: number, color: Color, frame: SpriteFrame | null): void => {
+    const fx = makeFxSprite(`${ULT_CUTIN_NODE}${name}`, layer, length, h, frame, color);
+    fx.node.setPosition(0, y, 0);
+    node.addChild(fx.node);
+  };
+  const flat = ultFxFrame('flat');
+  add('BandBody', height, 0, new Color(132, 22, 16, 255), flat);
+  add('BandGlow', height * 1.5, 0, new Color(255, 120, 44, 255), getRadialFlashFrame());
+  const edge = Math.max(3, height * 0.018);
+  add('BandTop', edge, height / 2, new Color(255, 214, 132, 255), flat);
+  add('BandBottom', edge, -height / 2, new Color(255, 214, 132, 255), flat);
+  const opacity = node.addComponent(UIOpacity);
+  opacity.opacity = 0;
+  node.angle = BAND_ANGLE;
   return { node, opacity };
 }
 
@@ -211,6 +247,10 @@ interface OverlayParts {
   textStrip: Solid;
   /** 暫代演出的奧義名大字（非暫代圖演出為 null） */
   placeholder: { node: Node; opacity: UIOpacity } | null;
+  /** 暫代演出的斜向色帶 */
+  band: { node: Node; opacity: UIOpacity } | null;
+  /** 暫代演出逐一砸下的字（非中日文招名以整行為單位）；at＝開始時間，big＝最後那個字 */
+  units: Array<{ node: Node; opacity: UIOpacity; at: number; big: boolean }>;
   /** 暫代演出的速度線（非暫代圖演出為 null） */
   speed: { node: Node; opacity: UIOpacity } | null;
   /** 入場秒數（半身像斜切入場的時間基準） */
@@ -332,9 +372,41 @@ export class UltCutinDriver extends Component {
     const bust = layoutBustSlot({ width: p.viewW, height: p.viewH }, { width: rect.width, height: rect.height }, enter);
     slot.node.getComponent(UITransform)!.setContentSize(bust.width, bust.height);
     slot.node.angle = bust.rotation;
-    slot.node.setScale(s.scale, s.scale, 1);
-    slot.node.setPosition(bust.x + ox, bust.y + oy, 0);
+    const tall = p.viewH > p.viewW;
+    const boost = tall ? BUST_BOOST_PORTRAIT : BUST_BOOST_LANDSCAPE;
+    slot.node.setScale(s.scale * boost, s.scale * boost, 1);
+    // 直拿：人物往上、往中間，下緣讓給招名
+    slot.node.setPosition((tall ? bust.x * 0.45 : bust.x) + ox, (tall ? bust.y + p.viewH * 0.09 : bust.y - p.viewH * 0.04) + oy, 0);
     slot.opacity.opacity = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+  }
+
+  /** 斜向色帶：入場段從一條線張開，之後跟著分鏡圖 */
+  private _applyBand(p: OverlayParts, s: CutinSample, on: boolean, ox: number, oy: number): void {
+    if (!p.band) return;
+    const enter = slideEnterProgress(p.introSeconds > 0 ? Math.max(0, Math.min(1, s.t / p.introSeconds)) : 1, p.reduceMotion);
+    const alpha = s.phase === 'intro' ? enter : on ? s.panelAlpha : 0;
+    p.band.opacity.opacity = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+    p.band.node.setScale(1, Math.max(0.02, enter), 1);
+    p.band.node.setPosition(ox, oy, 0);
+  }
+
+  /** 招名逐字從超大砸下，落地抖一下（最後一字抖最大）；減少動態時直接出現、不抖 */
+  private _applySlam(p: OverlayParts, s: CutinSample, ox: number, oy: number): void {
+    let shake = 0;
+    for (const u of p.units) {
+      const since = s.t - u.at;
+      const k = p.reduceMotion ? 1 : Math.max(0, Math.min(1, since / SLAM_SECONDS));
+      u.opacity.opacity = since >= 0 || p.reduceMotion ? 255 : 0;
+      const rest = u.big ? 1.18 : 1;
+      const scale = rest + (SLAM_FROM_SCALE - rest) * (1 - k) * (1 - k);
+      u.node.setScale(scale, scale, 1);
+      const after = since - SLAM_SECONDS;
+      if (!p.reduceMotion && after >= 0 && after < SLAM_SHAKE_SECONDS) {
+        shake = Math.max(shake, (u.big ? 0.016 : 0.008) * p.viewH * (1 - after / SLAM_SHAKE_SECONDS));
+      }
+    }
+    const jitter = shake * Math.sin(s.t * 120);
+    p.placeholder!.node.setPosition(ox + jitter, oy - jitter * 0.6, 0);
   }
 
   /** 速度線（PROG-2-10880）：入場段隨半身像一起從右往左收進來，之後淡出；只調位置與 UIOpacity，不重畫 */
@@ -377,6 +449,7 @@ export class UltCutinDriver extends Component {
     p.textOpacity.opacity = Math.round(from.title * o.titleAlpha);
     if (p.placeholder) p.placeholder.opacity.opacity = Math.round(from.big * o.titleAlpha);
     if (p.speed) p.speed.opacity.opacity = 0;
+    if (p.band) p.band.opacity.opacity = Math.round(from.big * o.titleAlpha);
     p.dim.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.dim)) * 255);
     for (const layer of p.flash.values()) layer.opacity.opacity = 0;
     const bars = Math.max(0, Math.min(1, s.letterbox));
@@ -404,7 +477,8 @@ export class UltCutinDriver extends Component {
     if (p.placeholder) {
       const on = s.imageKey === PLACEHOLDER_CUTIN_IMAGE_KEY;
       p.placeholder.opacity.opacity = on ? Math.round(Math.max(0, Math.min(1, s.panelAlpha)) * 255) : 0;
-      p.placeholder.node.setPosition(ox, oy, 0);
+      this._applySlam(p, s, ox, oy);
+      this._applyBand(p, s, on, ox, oy);
     }
     if (p.speed) this._applySpeed(p, s, ox, oy);
 
@@ -514,6 +588,8 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   // 暫代演出（PROG-2-10880）：半身像斜切入場（imageCur）＋速度線＋奧義名大字；不再畫「暫代圖 待替換」
   let placeholderParts: OverlayParts['placeholder'] = null;
   let speedParts: OverlayParts['speed'] = null;
+  let bandParts: OverlayParts['band'] = null;
+  const units: OverlayParts['units'] = [];
   if (placeholder) {
     // 大字已經是奧義名：下方只留武將名，不重複也不用底條壓住人物；橫拿時名字跟大字同在左半邊
     textStrip.node.active = false;
@@ -523,35 +599,59 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
       nameLabel.node.setPosition(-Math.round(viewW * 0.26), 0, 0);
       nameLabel.horizontalAlign = Label.HorizontalAlign.LEFT;
     }
-    // 奧義名大字放在半身像的左側（靜止時半身像偏右），寬度只占左半邊，兩者不重疊
-    const boxW = Math.round(viewW * 0.44);
-    const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, Math.round(viewH * style.skillFontRatio), viewH > viewW);
+    // 學戰棋版大招：直拿招名放下半部、橫拿放左半邊，逐字砸下
+    const tall = viewH > viewW;
+    const boxW = Math.round(viewW * (tall ? 0.9 : 0.5));
+    const maxSize = Math.round(viewH * style.skillFontRatio * (tall ? 0.85 : 1.25));
+    const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, maxSize, tall);
     const size = title.size;
-    const boxH = Math.round(size * (1.3 * title.lines + 0.3));
-    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, boxH);
-    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, boxW, boxH);
+    const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, viewH);
+    const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, boxW, size * 3);
     node.addChild(skillNode);
-    skillNode.setPosition(-Math.round(viewW * 0.26), 0, 0);
-    const label = skillNode.addComponent(Label);
-    label.string = title.text;
-    label.enableWrapText = title.lines > 1;
-    label.fontSize = size;
-    label.lineHeight = Math.round(size * 1.3);
-    label.isBold = true;
-    label.horizontalAlign = Label.HorizontalAlign.LEFT;
-    label.overflow = Label.Overflow.SHRINK;
-    label.color = new Color(style.skillColor[0], style.skillColor[1], style.skillColor[2], style.skillColor[3]);
-    label.enableOutline = true;
-    label.outlineColor = new Color(style.skillOutlineColor[0], style.skillOutlineColor[1], style.skillOutlineColor[2], style.skillOutlineColor[3]);
-    label.outlineWidth = Math.max(3, Math.round(size * 0.05));
+    skillNode.setPosition(tall ? 0 : -Math.round(viewW * 0.23), tall ? -Math.round(viewH * 0.17) : Math.round(viewH * 0.04), 0);
+    const lines = title.text.split('\n');
+    // 中日文一字一字砸；其他文字拆字母會散掉，整行一起砸
+    const perChar = !/[A-Za-z]/.test(title.text);
+    const count = perChar ? lines.reduce((n, line) => n + Array.from(line).length, 0) : lines.length;
+    const stagger = Math.min(SLAM_STAGGER, SLAM_SPAN / Math.max(1, count - 1));
+    let order = 0;
+    lines.forEach((line, row) => {
+      const parts = perChar ? Array.from(line) : [line];
+      // 兩行時左右錯開，跟色帶同一個斜向
+      const lean = lines.length > 1 ? (row - (lines.length - 1) / 2) * size * 0.45 : 0;
+      parts.forEach((text, col) => {
+        const unit = makeNode(`${ULT_CUTIN_NODE}Slam${order}`, layer, perChar ? Math.round(size * 1.35) : boxW, Math.round(size * 1.35));
+        const label = unit.addComponent(Label);
+        label.string = text;
+        label.fontSize = size;
+        label.lineHeight = Math.round(size * 1.2);
+        label.isBold = true;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.overflow = Label.Overflow.SHRINK;
+        label.color = new Color(style.skillColor[0], style.skillColor[1], style.skillColor[2], style.skillColor[3]);
+        label.enableOutline = true;
+        label.outlineColor = new Color(style.skillOutlineColor[0], style.skillOutlineColor[1], style.skillOutlineColor[2], style.skillOutlineColor[3]);
+        label.outlineWidth = Math.max(4, Math.round(size * 0.09));
+        unit.setPosition(lean + (col - (parts.length - 1) / 2) * size * 1.04, ((lines.length - 1) / 2 - row) * size * 1.14, 0);
+        const unitOpacity = unit.addComponent(UIOpacity);
+        unitOpacity.opacity = 0;
+        skillNode.addChild(unit);
+        units.push({ node: unit, opacity: unitOpacity, at: SLAM_START + order * stagger, big: order === count - 1 });
+        order++;
+      });
+    });
     const opacity = node.addComponent(UIOpacity);
     opacity.opacity = 0;
     placeholderParts = { node, opacity };
+    bandParts = makeBand(layer, viewW, viewH);
     speedParts = makeSpeedLines(`${ULT_CUTIN_NODE}SpeedLines`, layer, viewW, viewH);
   }
 
-  // 由下往上：暗幕（蓋在戰場上）→ 前一格 → 目前這格（暫代時為半身像）→ 速度線 → 奧義名 → 刀光 → 閃白 → 黑邊 → 文字
+  if (speedParts) speedParts.node.angle = BAND_ANGLE;
+
+  // 由下往上：暗幕（蓋在戰場上）→ 色帶 → 前一格 → 目前這格（暫代時為半身像）→ 速度線 → 奧義名 → 刀光 → 閃白 → 黑邊 → 文字
   root.addChild(dim.node);
+  if (bandParts) root.addChild(bandParts.node);
   root.addChild(imagePrev.node);
   root.addChild(ghost.node);
   root.addChild(imageCur.node);
@@ -572,6 +672,8 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     barTop: barTop.node, barBottom: barBottom.node,
     textRoot, textOpacity, nameLabel, skillLabel, textStrip,
     placeholder: placeholderParts,
+    band: bandParts,
+    units,
     speed: speedParts,
     introSeconds: config.intro.duration,
     reduceMotion,
