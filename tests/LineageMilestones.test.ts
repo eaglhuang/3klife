@@ -216,7 +216,8 @@ export function createLineageMilestonesSuite(): TestSuite {
         const flow = new NurtureFlowController({ roster, unveiling, nurture, loadMentorCards: async () => [], persist: async () => undefined });
         flow.select('kid');
         await flow.loadDeck();
-        assert.isTrue(flow.deck.every((uid) => uid === null), '一般入口不給客卿（維持 PROG-2-1134 至少 1 位教官）');
+        assert.equals(guestScholarMentorCard('kid').uid, flow.deck[0], '一般入口也由客卿備援');
+        assert.equals(1, flow.deck.filter(Boolean).length, '只帶客卿 1 位');
         await flow.recommendAncestorDeck('kid');
         assert.equals(guestScholarMentorCard('kid').uid, flow.deck[0]);
         assert.isTrue(flow.getView().texts.flowNotice?.includes('水鏡先生') === true);

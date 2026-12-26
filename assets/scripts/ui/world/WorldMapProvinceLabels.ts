@@ -23,8 +23,12 @@ export function plateNeedsDarkText(hex: string): boolean {
     return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 165;
 }
 
-/** 州內城的多數持有者；同票取先出現的。沒有具名持有者回 null。 */
-export function provinceOwner(cityIds: readonly string[], owners: ReadonlyMap<string, OwnerLike>): OwnerLike | null {
+/** 州內城的多數持有者；同票取先出現的。沒有具名持有者回 null。prefer：指定勢力在州內有城就用它（開局城主表開著時和州色一致）。 */
+export function provinceOwner(cityIds: readonly string[], owners: ReadonlyMap<string, OwnerLike>, prefer?: string): OwnerLike | null {
+    if (prefer) {
+        const hit = cityIds.map((id) => owners.get(id)).find((o) => o?.name && o.nationId === prefer);
+        if (hit) return hit;
+    }
     const count = new Map<string, { n: number; owner: OwnerLike }>();
     for (const id of cityIds) {
         const o = owners.get(id);

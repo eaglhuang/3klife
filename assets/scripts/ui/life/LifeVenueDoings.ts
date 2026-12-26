@@ -5,6 +5,7 @@
  *  - 事情沿用 LifeDailyActs 的種類（吃東西、買東西、下棋、練武）加上喝酒、聊天。
  *  - 同樣輸入得到同樣結果；下棋要兩個人，湊不到就改做別的。
  */
+import { isAdultId } from '../../core/systems/AdultGate';
 import { DAILY_ACT_ICONS } from './LifeDailyActs';
 import { shopActIcon, type ShopAct } from './LifeShopScene';
 
@@ -28,22 +29,25 @@ function poolOf(venueId: string): readonly VenueDoing[] {
 }
 
 /** ids 依站位傳入；scheduled 是行程已排好的動作（idle＝沒事） */
-export function assignVenueDoings(venueId: string, ids: readonly string[], scheduled: Readonly<Record<string, ShopAct>>): Record<string, VenueDoing> {
+export function assignVenueDoings(venueId: string, ids: readonly string[], scheduled: Readonly<Record<string, ShopAct>>,
+    /** 未滿 18（或年齡不明）的不分到喝酒，行程排到喝酒也改做別的 */
+    isAdult: (id: string) => boolean = isAdultId): Record<string, VenueDoing> {
     const out: Record<string, VenueDoing> = {};
     const used: VenueDoing[] = [];
     const free: string[] = [];
     ids.slice().sort().forEach((id) => {
         const act = scheduled[id];
-        if (act && act !== 'idle') { out[id] = act; used.push(act); } else free.push(id);
+        if (act && act !== 'idle' && (act !== 'drink' || isAdult(id))) { out[id] = act; used.push(act); } else free.push(id);
     });
     const pool = poolOf(venueId);
     let turn = 0;
     for (let i = 0; i < free.length; i++) {
         if (out[free[i]]) continue;
-        let doing = pool.filter((d) => used.indexOf(d) < 0 && (d !== 'chess' || i + 1 < free.length))[0];
+        const adult = isAdult(free[i]);
+        let doing = pool.filter((d) => used.indexOf(d) < 0 && (d !== 'chess' || i + 1 < free.length) && (d !== 'drink' || adult))[0];
         while (!doing) {
             const next = pool[turn++ % pool.length];
-            if (next !== 'chess') doing = next;
+            if (next !== 'chess' && (next !== 'drink' || adult)) doing = next;
         }
         out[free[i]] = doing;
         used.push(doing);

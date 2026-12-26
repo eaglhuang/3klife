@@ -7,7 +7,7 @@
  * 目前 production Overview 仍走 legacy shell-host 路徑，但第二階段 UCUF 收斂需要
  * 讓 shell 與 unified child 共用同一份 content visual pass，避免兩條路各自漂移。
  */
-import { Color, Label, Sprite, UIOpacity, UITransform } from 'cc';
+import { Color, Label, Sprite, UIOpacity, UITransform, Widget } from 'cc';
 import type { Node } from 'cc';
 import type { GeneralDetailCrestState } from '../../../core/models/GeneralUnit';
 import type { GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
@@ -15,6 +15,7 @@ import type { SpriteFrame } from 'cc';
 import type { UISkinResolver } from '../../core/UISkinResolver';
 import { applyUIRarityMarkToNodes } from '../../core/UIRarityMarkVisual';
 import { getSpriteFillColor, setSpriteFillColor } from '../SolidBackground';
+import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
 
 type OverviewVisualPassPaths = {
     coreStatsCard: string;
@@ -490,6 +491,19 @@ function _setLabelText(root: Node, path: string, text: string): void {
     _refreshRenderable(label);
 }
 
+/** 命紋卡與分隔線收起，血脈摘要卡往右補滿（右緣改與卡片內距 28 對齊） */
+function _hideCrestCard(root: Node, paths: OverviewVisualPassPaths): void {
+    const cardPath = paths.crestHint?.slice(0, paths.crestHint.lastIndexOf('/'));
+    if (!cardPath?.endsWith('BloodlineCrestCard')) return;
+    const unified = cardPath.slice(0, cardPath.lastIndexOf('/'));
+    _setNodeActive(root, cardPath, false);
+    _setNodeActive(root, `${unified}/BloodlineDivider`, false);
+    const widget = root.getChildByPath(`${unified}/BloodlineSummaryCard`)?.getComponent(Widget);
+    if (!widget) return;
+    widget.right = 28;
+    widget.updateAlignment();
+}
+
 function _setNodeActive(root: Node, path: string, active: boolean): void {
     const node = root.getChildByPath(path);
     if (!node) return;
@@ -511,6 +525,7 @@ function _applyAwakeningProgressToRoot(root: Node, progress: number, fillPath: s
 
 function _applyCrestStateToRoot(root: Node, state: GeneralDetailCrestState, paths: OverviewVisualPassPaths): void {
     const visual = CREST_VISUAL_STATE[state] ?? CREST_VISUAL_STATE.placeholder;
+    if (!FATE_LORE_FLAGS.visible) _hideCrestCard(root, paths);
 
     if (paths.crestStateLabel) {
         _setLabelText(root, paths.crestStateLabel, visual.label);

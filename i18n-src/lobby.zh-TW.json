@@ -12,5 +12,6 @@
   "sceneGambit.replace.use": "帶任務戰法",
   "sceneGambit.replace.keep": "保留本關地利",
   "ui.lobby.lead.replaced": "主將改由{0}擔任。",
-  "ui.lobby.lead.choose": "請選主將"
+  "ui.lobby.lead.choose": "請選主將",
+  "ui.hallMission.pinned.bar": "進行中的任務 {0} 件"
 }

@@ -6,7 +6,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import {
-    LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, PLAYER_HOME_CITY, actionAt, buildLobbyCityHubView, categoryButtonId,
+    LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, buildLobbyCityHubView, categoryButtonId,
     cityMorale, cityPopulation, populationText, toggleCategory, type LobbyCityHubInput,
 } from '../assets/scripts/ui/core/LobbyCityHubController';
 
@@ -14,7 +14,7 @@ const ROOT = join(__dirname, '..');
 
 function input(overrides: Partial<LobbyCityHubInput> = {}): LobbyCityHubInput {
     return {
-        leadName: '魏延', officerRank: '郡守', gold: 248400, gems: 1820, food: 600,
+        seat: 'jing', leadName: '魏延', officerRank: '郡守', gold: 248400, gems: 1820, food: 600,
         cityTroops: 6400, cityTroopsCap: 8000, totalSeasonsElapsed: 4, fame: 100,
         territoryCount: 1, rivals: createRivalWorld(), openCategory: null, ...overrides,
     };
@@ -72,7 +72,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
 
     suite.test('頂列顯示勢力、官職、主將與四項資源', () => {
         const view = buildLobbyCityHubView(input());
-        assert.equals(PLAYER_HOME_CITY.faction, view.texts.lordFaction);
+        assert.equals('我軍', view.texts.lordFaction);
         assert.equals('郡守　主將 魏延', view.texts.lordSub);
         assert.equals('金 248,400', view.texts.resGold);
         assert.equals('兵 6,400', view.texts.resTroops);

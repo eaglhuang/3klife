@@ -33,7 +33,7 @@ type Loose = Record<string, unknown>;
 interface FakeNode { name: string; children: FakeNode[]; __parent?: FakeNode | null; parent: FakeNode | null; isValid: boolean; position: { x: number; y: number }; emit(event: string): void }
 
 /** 共用替身沒有父子、位置、銷毀這幾樣；只在這支測試裡補，跑完還原 */
-async function withNodes(run: () => void | Promise<void>): Promise<void> {
+export async function withNodes(run: () => void | Promise<void>): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const cc = require('cc') as { Node: { prototype: object }; Color: { prototype: object }; Graphics: { prototype: object }; UITransform: { prototype: object }; tween: unknown };
     const undo: Array<() => void> = [];

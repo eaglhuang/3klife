@@ -9,11 +9,12 @@
  *   - 玩家買進以府庫黃金全額付給賣家（賣家個人錢包＋全額；府庫扣全額），不走八二分帳。
  *   - 玩家不能買自己的掛單。
  */
+import silverPrices from '../../../resources/data/life-silver-prices.json';
 import type { EconomySaveSlice, MarketListing } from '../shared-base/SharedBaseTypes';
 import { createListing } from './MarketListingModel';
-import { buildSaleDeltas } from './EconomyWalletModel';
+import { buildSaleDeltas, PLAYER_SELLER_ID } from './EconomyWalletModel';
 
-export const PLAYER_SELLER_ID = 'player';
+export { PLAYER_SELLER_ID };
 
 export type PlayerListRefuse = 'bad-count' | 'bad-price' | 'no-stock' | 'bad-season' | 'missing-field';
 
@@ -92,19 +93,25 @@ export type PlayerBuyRefuse =
     | 'already-settled'
     | 'self-listing'
     | 'no-treasury'
-    | 'insufficient-gold';
+    | 'insufficient-silver';
 
 export type PlayerBuyResult =
     | { ok: true; listings: MarketListing[]; economy: EconomySaveSlice; price: number; itemId: string; count: number }
     | { ok: false; reason: PlayerBuyRefuse };
 
+/** 掛單存的是原單位單價；玩家看到並付的銀兩＝乘上設定檔倍率 */
+export function consignSilverOf(gold: number): number {
+    return gold * silverPrices.consignSilverPerGold;
+}
+
 /**
- * 府庫黃金買進一筆掛單：府庫扣全額、賣家錢包加全額，掛單標記為玩家買進成交。
- * 守恆：府庫減少量 = 賣家增加量 = 價格。失敗時回傳原因，呼叫端保留原狀態。
+ * 家族銀兩買進一筆掛單：賣家私房加原單位全額，掛單標記為玩家買進成交。府庫不動。
+ * 銀兩由呼叫端走家族帳本扣；這裡只查夠不夠。失敗時回傳原因，呼叫端保留原狀態。
  */
-export function planTreasuryPurchase(input: {
+export function planSilverPurchase(input: {
     listings: readonly MarketListing[];
     economy: EconomySaveSlice | null;
+    silverBalance: number;
     listingId: string;
     settledSeason: number;
 }): PlayerBuyResult {
@@ -113,8 +120,9 @@ export function planTreasuryPurchase(input: {
     if (target.settledAt !== null || target.buyerId !== null) return { ok: false, reason: 'already-settled' };
     if (target.sellerId === PLAYER_SELLER_ID) return { ok: false, reason: 'self-listing' };
     if (!input.economy) return { ok: false, reason: 'no-treasury' };
-    const price = target.count * target.unitPriceGold;
-    if (input.economy.treasury.gold < price) return { ok: false, reason: 'insufficient-gold' };
+    const gold = target.count * target.unitPriceGold;
+    const price = consignSilverOf(gold);
+    if (input.silverBalance < price) return { ok: false, reason: 'insufficient-silver' };
 
     const listings = input.listings.map((listing) =>
         listing.id === input.listingId
@@ -124,32 +132,30 @@ export function planTreasuryPurchase(input: {
     const sellerGold = input.economy.personalGold[target.sellerId] ?? 0;
     const economy: EconomySaveSlice = {
         ...input.economy,
-        treasury: { ...input.economy.treasury, gold: input.economy.treasury.gold - price },
-        personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + price },
+        personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + gold },
     };
     return { ok: true, listings, economy, price, itemId: target.itemId, count: target.count };
 }
 
 /**
- * 玩家寄售成交的實際分帳合計：與成交時同一支 buildSaleDeltas，逐筆算。
- * NPC 買家（npc:）不收交易稅，武將買家收 marketTaxRate（同 sellMarketListing／runMarketTradeSlot）。
+ * 玩家寄售成交實得的家族銀兩：稅後全額（與成交時同一支 buildSaleDeltas，逐筆算）× 倍率，府庫不分。
+ * NPC 買家（npc:）不收交易稅，武將買家收 marketTaxRate。
  */
-export function playerSaleSplit(
+export function playerSaleSilver(
     sales: readonly { price: number; buyerId: string | null }[],
-    treasuryShare: number,
     taxRate: number,
-): { count: number; treasury: number; seller: number } {
-    const total = { count: 0, treasury: 0, seller: 0 };
+): { count: number; silver: number } {
+    let count = 0;
+    let gold = 0;
     for (const sale of sales) {
         const buyerId = sale.buyerId ?? '';
         const split = buildSaleDeltas({
             eventId: 'preview', buyerId, sellerId: PLAYER_SELLER_ID, price: sale.price, timestamp: 0,
-            treasuryShare, taxRate: buyerId.startsWith('npc:') ? 0 : taxRate, itemLabel: '',
+            treasuryShare: 0, taxRate: buyerId.startsWith('npc:') ? 0 : taxRate, itemLabel: '',
         });
         if (split.ok !== true) continue;
-        total.count += 1;
-        total.treasury += split.treasuryPart;
-        total.seller += split.sellerPart;
+        count += 1;
+        gold += split.sellerPart;
     }
-    return total;
+    return { count, silver: consignSilverOf(gold) };
 }

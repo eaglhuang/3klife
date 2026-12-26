@@ -60,7 +60,7 @@ function warrior(): GeneralConfig {
 /** 已開獎、選過宿命、帶一顆鎖住綠因子的子嗣 */
 function pupil(): UnveilingGeneral {
     const base = {
-        id: 'kid', name: '小孩', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id: 'kid', name: '小孩', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'],
         genes: [{ id: 'gene_strategy', type: 'green', level: 3, isLocked: true, discoveryLevel: 20, displayName: '謀略' }],

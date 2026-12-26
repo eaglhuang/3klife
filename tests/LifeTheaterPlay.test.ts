@@ -2,6 +2,7 @@
  * LifeTheaterPlay — 短劇接上 LifeStoryHost：沒翻譯不上場、15 秒內收場、分級、同日同對 1 則。
  * 譯文用假字串注入（正式 i18n 不動）。
  */
+import { asAdults } from './AdultFixture';
 import { TestSuite, assert } from './TestRunner';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
 import type { StoryHostActor } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
@@ -136,5 +137,5 @@ export function createLifeTheaterPlaySuite(): TestSuite {
         assert.equals(p.skip().length, 0);
     });
 
-    return suite;
+    return asAdults(suite);
 }

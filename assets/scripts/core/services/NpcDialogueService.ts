@@ -127,6 +127,10 @@ export interface NpcDialogueResponse {
     rejectedKeywordKeys: string[];
     fallbackUsed: boolean;
     generationMode: string;
+    /** 暫定（中台未實作）：這組參數全世界第一次產生且通過檢查 */
+    firstEver?: boolean;
+    /** 暫定（中台未實作）：中台快取命中（不是現場產生） */
+    cacheHit?: boolean;
     provider?: string | null;
     model?: string | null;
     providerTrace?: string[];

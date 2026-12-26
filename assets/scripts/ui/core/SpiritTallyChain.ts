@@ -80,19 +80,16 @@ export function spiritTallyChainView(
 }
 
 /**
- * 虎符詳情的「虎符層級」行（DUP-03，PROG-2-2081）：依虎符實例的來源名將找英靈卡，讀血脈灌注累積的 linkedTallyLevel。
- * 找不到虎符實例或英靈卡時回空字串（不顯示）；灌注後重開詳情即讀到新值。
+ * 虎符詳情的「虎符層級」行（DUP-03，PROG-2-2081）：和戰場同一查法，依虎符模板查灌注紀錄。
+ * 找不到虎符實例、或是戰法類虎符（沒有來源名將，不吃灌注）回空字串（不顯示）；灌注後重開詳情即讀到新值。
  */
 export function tallyLinkedLevelText(
     instanceUid: string | undefined,
     tallies: Readonly<Record<string, TigerTallyCard>>,
-    spirits: readonly SpiritCard[],
+    levelOf: (templateId: string) => number,
     lookup: SpiritCardDetailLookup = fallbackSpiritCardDetailText,
 ): string {
-    const source = instanceUid ? tallies[instanceUid]?.sourceGeneralUid : undefined;
-    const spirit = source ? spirits.find((s) => s.uid === source) : undefined;
-    if (!spirit) return '';
-    const raw = spirit.linkedTallyLevel;
-    const level = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
-    return lookup('ui.spirit_card.linked_tally_level', String(level));
+    const card = instanceUid ? tallies[instanceUid] : undefined;
+    if (!card?.sourceGeneralUid) return '';
+    return lookup('ui.spirit_card.linked_tally_level', String(levelOf(card.templateId)));
 }

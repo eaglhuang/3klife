@@ -56,6 +56,14 @@ function genderOf(id: string): Promise<string | undefined> {
     ]));
 }
 
+/** 只知道名字時找武將 id：先名冊、再武將索引（沒招募到的也查得到）。查不到回 undefined。 */
+export async function generalIdByName(name: string): Promise<string | undefined> {
+    const own = services().session.roster.find((general) => general.name === name)?.id;
+    if (own) return own;
+    for (const [id, row] of await indexRows()) if (row.name === name) return id;
+    return undefined;
+}
+
 /** 武將原名（繁中；四語譯名由畫面層查 life.find.name）。查不到回 undefined。 */
 export async function generalRawNameOf(id: string): Promise<string | undefined> {
     const rows = await indexRows();

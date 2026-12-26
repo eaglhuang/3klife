@@ -6,6 +6,7 @@
  * - 數值取該名將的成年史實資料 × 年齡係數；係數表在 data/starter-youth-config.json（暫定值，可被日後歷練系統共用）。
  * - 第 1 年年末滿 15 歲才可入學；學府結業後由 promoteYouthToAdult 恢復成年完整值並加上訓練增量。
  */
+import { NEEDS_ACADEMY_FLAG } from '../systems/BattleRoster';
 import type { GeneralConfig, GeneralStatsConfig } from '../models/GeneralUnit';
 import type { AptitudeGrade } from '../systems/BattleAptitude';
 import { percentView } from '../systems/StatLayers';
@@ -205,6 +206,8 @@ export function buildStarterYouth(adult: GeneralConfig, config: StarterYouthConf
     }
     copy.age = config.age;
     copy.youth = { enrollAge: config.enrollAge, adultAge: typeof adult.age === 'number' ? adult.age : config.enrollAge };
+    // 投靠少年要念完學府才能出戰（舊存檔的少年沒有這個旗標，照舊能出戰）
+    copy.hiddenFlags = Array.from(new Set([...(copy.hiddenFlags ?? []), NEEDS_ACADEMY_FLAG]));
     return copy;
 }
 

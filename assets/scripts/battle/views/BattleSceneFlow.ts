@@ -1,4 +1,5 @@
 // @spec-source → 主戰場UI規格書.md (doc_ui_0001)、戰場部署系統.md (doc_spec_0040)；PROG-2-1429 依建檔紀錄補標出處
+import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
 import { appendLogTr } from './BattleLogAppend';
 import { IBattleHUDLike, IBattleLogLike, IBattleScenePanelLike, IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { playTurnBannerOn } from './TurnBannerPresenter';
@@ -91,6 +92,7 @@ export class BattleSceneFlow {
 
     // 守城戰（PROG-2-9425）：再戰一次也要把守方設回玩家
     ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
+    if (ctrl.configureSiegeMorale(battleParams?.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams?.defenderSiegeTurns!), duration: 3 });
     ctrl.initBattle(
       pg,
       eg,
@@ -100,6 +102,8 @@ export class BattleSceneFlow {
       difficulty,
       enemyScale?.difficulty.difficultyBonus ?? 0,
     );
+    // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
+    ctrl.applyBasicTroopRules();
     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
     if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
@@ -125,7 +129,8 @@ export class BattleSceneFlow {
     ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
     configureBondMorale(ctrl, encounter?.battleKind, pg.id);
     const scenePanel = this.ctx.getBattleScenePanel();
-    scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
+    if (ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
+      scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
     scenePanel?.setUltimateSkills(buildUltimateSkills(pg));
     scenePanel?.setTacticSummary(buildTacticSummary(pg).label, ctrl.getPlayerTacticPointState());
 

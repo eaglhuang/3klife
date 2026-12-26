@@ -7,6 +7,7 @@
  *  - 扣貨與掛單寫入都在 GameSession.listPlayerGoods；這裡只畫與送命令。
  *  - 文字走 i18n 鍵，未補的鍵用白話 fallback（新鍵交翻譯管理員）。
  */
+import { consignSilverOf } from '../../../core/economy/PlayerMarketListing';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { marketSeasonUnitCap, parseNpcMarketBuyParams } from '../../../core/economy/NpcMarketBuyer';
@@ -92,7 +93,7 @@ export class LifePlayerListPanel extends Component {
             const g = this.goods[i];
             this.rowRoots[i].active = g !== undefined;
             if (!g) continue;
-            this.rowLbs[i].string = `${g.name}　單價 ${g.basePrice}　庫房 ${g.count}`;
+            this.rowLbs[i].string = `${g.name}　單價 ${consignSilverOf(g.basePrice)} 銀兩　庫房 ${g.count}`;
             this.qtyLbs[i].string = String(this.qty.get(g.goodId) ?? 1);
         }
     }

@@ -15,6 +15,7 @@
  * Unity 對照：像 RTS 的 SupplyManager（ScriptableObject 存表、純 C# class 管帳），
  * 戰場 MonoBehaviour 只呼叫 TryDeploy()/OnUnitDied()，不自己算資源。
  */
+import { BASIC_DEPLOY_FOOD_COST, BASIC_MILITIA_FOOD_COST, BASIC_MILITIA_TROOP_COST, BASIC_UNIT_TROOP_COST, shownDeployCost } from './BasicTroopRules';
 import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
 import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
 
@@ -192,6 +193,8 @@ export interface SortieTallyReport {
 }
 
 export interface SortieState {
+    /** 本場是否用新出兵成本（開戰時決定，不存檔） */
+    basicCost?: boolean;
     /** 本場虎符糧耗是否打 8 折（季末糧不足的下一場）；舊呼叫端不傳即為 false */
     tallyFoodDiscount?: boolean;
     poolMax: number;
@@ -337,9 +340,14 @@ export function getMilitiaCombatStats(base: { attack: number; defense: number })
 }
 
 /** 一隊的投入兵力、糧耗與是否算精銳；未知兵種比照步兵 */
-export function getDeployCost(request: DeployRequest): DeployCost {
+export function getDeployCost(request: DeployRequest, basicCost = false): DeployCost {
+    const troopTable = basicCost ? BASIC_UNIT_TROOP_COST : UNIT_TROOP_COST;
+    // 虎符部隊（帶 tallyTier）的兵、糧都不改：高消耗留給虎符
+    const foodTable = basicCost && !request.tallyTier ? BASIC_DEPLOY_FOOD_COST : BASE_DEPLOY_FOOD_COST;
     if (request.militia) {
-        return { troopCost: MILITIA_TROOP_COST, foodCost: MILITIA_FOOD_COST, isElite: false };
+        return basicCost
+            ? { troopCost: BASIC_MILITIA_TROOP_COST, foodCost: BASIC_MILITIA_FOOD_COST, isElite: false }
+            : { troopCost: MILITIA_TROOP_COST, foodCost: MILITIA_FOOD_COST, isElite: false };
     }
     if (request.tally) {
         return {
@@ -352,8 +360,8 @@ export function getDeployCost(request: DeployRequest): DeployCost {
     return {
         troopCost: request.tallyTier
             ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
-            : UNIT_TROOP_COST[code] ?? UNIT_TROOP_COST.INFANTRY,
-        foodCost: BASE_DEPLOY_FOOD_COST[code] ?? BASE_DEPLOY_FOOD_COST.INFANTRY,
+            : troopTable[code] ?? troopTable.INFANTRY,
+        foodCost: foodTable[code] ?? foodTable.INFANTRY,
         isElite: ELITE_BASE_TYPES.has(code),
     };
 }
@@ -364,12 +372,15 @@ export function getDeployCost(request: DeployRequest): DeployCost {
  * 這裡同樣走 getDeployCost，兩邊同一來源。
  */
 export function getFieldDeployTroopCost(troopType: string, militia = false, tallyTier?: string | null): number {
-    return getDeployCost({ troopType, militia, tallyTier }).troopCost;
+    return getDeployCost({ troopType, militia, tallyTier }, shownDeployCost()).troopCost;
 }
 
-/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
-export function getFieldDeployFoodCost(troopType: string, militia = false): number {
-    return getDeployCost({ troopType, militia }).foodCost;
+/**
+ * 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源。
+ * 預設是虎符出陣（舊糧值）；鄉勇或不帶虎符的普通兵（plain）才吃新出兵成本。
+ */
+export function getFieldDeployFoodCost(troopType: string, militia = false, plain = false): number {
+    return getDeployCost({ troopType, militia }, (militia || plain) && shownDeployCost()).foodCost;
 }
 
 // ── 出征編制 ───────────────────────────────────────────────────────────────
@@ -671,7 +682,7 @@ export function isFieldUnitLimitFull(state: SortieState): boolean {
 }
 
 export function checkDeploy(state: SortieState, request: DeployRequest): SortieDeployCheck {
-    const cost = discountedDeployCost(getDeployCost(request), request, state);
+    const cost = discountedDeployCost(getDeployCost(request, state.basicCost === true), request, state);
     const active = activeUnits(state);
     const reasons: SortieDeployBlockReason[] = [];
     const eliteFull = cost.isElite && isEliteSlotFull(state, active, isSiegeEngineRequest(request));

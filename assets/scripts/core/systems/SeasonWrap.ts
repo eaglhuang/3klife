@@ -31,6 +31,8 @@ export interface SeasonWrapRow {
     readonly labelArgs?: readonly string[];
     readonly valueKey?: string;
     readonly valueArgs?: readonly string[];
+    /** 整句由別的系統組好時帶組句函式，畫面每次畫都重組，換語言跟著換（清單只放記憶體，不進存檔） */
+    readonly compose?: () => string;
 }
 
 /** 交件內容：一律存文字鍵＋參數，不存組好的句子（換語言、轉向都能重畫） */

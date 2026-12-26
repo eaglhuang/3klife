@@ -36,6 +36,7 @@ function portsWith(reward: ShopRewardOutcome, practice: ApplyPracticeOutcome = P
     const ports: ShopSettlePorts = {
         practice: async () => practice,
         claim: async () => reward,
+        quota: () => true,
         lordDeed: () => { deeds.n += 1; },
     };
     return { ports, deeds };
@@ -51,20 +52,20 @@ export function createLifeShopGameLordDeedSuite(): TestSuite {
     suite.test('採買 good／ok 入帳成功：各通知一次', async () => {
         for (const tier of ['good', 'ok'] as const) {
             const { ports, deeds } = portsWith(REWARD_OK);
-            await settleShopPlay(ports, GROCERY, tier, undefined, `p-${tier}`, { bonus: null });
+            await settleShopPlay(ports, GROCERY, tier, 'g1', `p-${tier}`, { bonus: null });
             assert.equals(1, deeds.n);
         }
     });
 
     suite.test('採買 bad 檔不計主公小事', async () => {
         const { ports, deeds } = portsWith(REWARD_OK);
-        await settleShopPlay(ports, GROCERY, 'bad', undefined, 'p-bad', { bonus: null });
+        await settleShopPlay(ports, GROCERY, 'bad', 'g1', 'p-bad', { bonus: null });
         assert.equals(0, deeds.n);
     });
 
     suite.test('採買獎勵未入帳不計主公小事', async () => {
         const { ports, deeds } = portsWith(REWARD_FAIL);
-        await settleShopPlay(ports, GROCERY, 'good', undefined, 'p-fail', { bonus: null });
+        await settleShopPlay(ports, GROCERY, 'good', 'g1', 'p-fail', { bonus: null });
         assert.equals(0, deeds.n);
     });
 
@@ -84,11 +85,11 @@ export function createLifeShopGameLordDeedSuite(): TestSuite {
 
     suite.test('每次玩法一筆：連玩三次計三筆；未提供 lordDeed 時結算照常', async () => {
         const { ports, deeds } = portsWith(REWARD_OK);
-        for (let i = 0; i < 3; i += 1) await settleShopPlay(ports, GROCERY, 'ok', undefined, `p${i}`, { bonus: null });
+        for (let i = 0; i < 3; i += 1) await settleShopPlay(ports, GROCERY, 'ok', 'g1', `p${i}`, { bonus: null });
         assert.equals(3, deeds.n);
 
-        const bare: ShopSettlePorts = { practice: async () => PRACTICE_OK, claim: async () => REWARD_OK };
-        const r = await settleShopPlay(bare, GROCERY, 'good', undefined, 'p-bare', { bonus: null });
+        const bare: ShopSettlePorts = { practice: async () => PRACTICE_OK, claim: async () => REWARD_OK, quota: () => true };
+        const r = await settleShopPlay(bare, GROCERY, 'good', 'g1', 'p-bare', { bonus: null });
         assert.equals(false, r.refused);
         assert.isTrue(r.reward !== null && r.reward.ok);
     });

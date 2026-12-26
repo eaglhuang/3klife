@@ -1,0 +1,7 @@
+{
+  "schema": "life-silver-prices.v1",
+  "note": "生活圈改收家族銀兩（1228-a，依 docs/reports/life-silver-prices-1227.md）。店面消費價在 life-shop-consume.json。私房錢仍是原單位。consignSilverPerGold：寄售掛單存的單價（原單位）乘這個倍率＝玩家看到並付的銀兩。",
+  "letterGiftSilver": 20,
+  "letterGiftPersonalGain": 20,
+  "consignSilverPerGold": 2
+}

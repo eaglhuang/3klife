@@ -73,6 +73,13 @@ export class MirrorLoadingCarousel {
         return entry;
     }
 
+    /** 下一位是誰（不換畫面）；名單只有一位或沒有時回傳 null */
+    peek(): MirrorLoadingEntry | null {
+        if (this._entries.length < 2) return null;
+        const entry = this._entries[(this._index + 1) % this._entries.length];
+        return this._content.states?.[entry.stateId] ? entry : null;
+    }
+
     /** Re-apply the current entry, e.g. after the screen was rebuilt; skipped while there is no binder */
     refresh(): void {
         const entry = this._entries[this._index];

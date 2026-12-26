@@ -15,6 +15,8 @@ export interface LordsBoardSource {
     rulerIds: Readonly<Record<string, string>>;
     me: { id: string; name: string; troops: number; generalCount: number; territories: number };
     nameOf: (generalId: string) => string | undefined;
+    /** 勢力 id（玩家 'player'）→ 城數；天下征戰開局表開著才給。沒給就照舊用領地數。國力排名不受影響 */
+    cityCounts?: Readonly<Record<string, number>>;
 }
 
 export interface LordRow { rank: number; id: string; name: string; line: string; /** 亮點小字；查不到就是空字串，畫面不顯示那一行 */ hl: string; cities: number; me: boolean }
@@ -27,18 +29,20 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         return {
             id, name: src.nameOf(id) || leaderNameZh(id) || def?.name || n.id, me: false, profile: def?.profile as string | undefined,
             troops: n.troops, generalCount: n.officerRoster?.officers.length ?? 0, territories: n.territories,
+            cities: src.cityCounts ? src.cityCounts[n.id] ?? 0 : n.territories,
         };
     });
-    const all = [{ ...src.me, me: true, profile: undefined as string | undefined }, ...lords]
+    const mine = src.cityCounts ? src.cityCounts.player ?? 0 : src.me.territories;
+    const all = [{ ...src.me, cities: mine, me: true, profile: undefined as string | undefined }, ...lords]
         .map((l) => ({ ...l, power: nationPowerScore({ troops: l.troops, generalCount: l.generalCount, territories: l.territories, fame: 0 }) }))
         .sort((a, b) => b.power - a.power);
-    const topOf = (key: 'territories' | 'troops' | 'generalCount') => {
+    const topOf = (key: 'cities' | 'troops' | 'generalCount') => {
         const max = Math.max(...all.map((l) => l[key]));
         const holders = all.filter((l) => l[key] === max);
         // 並列第一就不說「最多」
         return max > 0 && holders.length === 1 ? holders[0] : undefined;
     };
-    const [cities, troops, generals] = [topOf('territories'), topOf('troops'), topOf('generalCount')];
+    const [cities, troops, generals] = [topOf('cities'), topOf('troops'), topOf('generalCount')];
     const lineOf = (l: (typeof all)[number]): string => {
         if (l === cities) return t('ui.lords.line.cities');
         if (l === troops) return t('ui.lords.line.troops');
@@ -50,7 +54,7 @@ export function lordsBoardView(src: LordsBoardSource, t: LordsBoardT): LordsBoar
         const h = l.me ? undefined : lordHighlights(l.name)[0];
         return h ? t(h.key as LordsBoardTextKey) : '';
     };
-    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), hl: hlOf(l), cities: l.territories, me: l.me }));
+    const rows = all.map((l, i) => ({ rank: i + 1, id: l.id, name: l.name, line: lineOf(l), hl: hlOf(l), cities: l.cities, me: l.me }));
     const myIndex = rows.findIndex((r) => r.me);
     return { rows, myIndex, say: sayOf(rows, myIndex, t) };
 }

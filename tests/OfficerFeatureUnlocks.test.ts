@@ -139,7 +139,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
     suite.test('大廳選單：階位 1 的鎖頭標籤與開放標籤；沒給階位不鎖', () => {
         load();
         const base = {
-            leadName: null, officerRank: '鄉里義士', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0,
+            seat: 'jing', leadName: null, officerRank: '鄉里義士', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0,
             totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const,
         };
         const locked = buildLobbyCityHubView({ ...base, officerTier: 1 });
@@ -175,7 +175,7 @@ export function createOfficerFeatureUnlocksSuite(): TestSuite {
         assert.equals('', multi!.texts.rankUnlockMentorHint);
         const prompt = buildRankUnlockPopupView(1, 2, true);
         assert.isTrue(prompt!.actives.btnRankUnlockMentor && prompt!.actives.rankUnlockMentorHint);
-        assert.equals('培育入學要帶教官，先去教官池抽教官', prompt!.texts.rankUnlockMentorHint);
+        assert.equals('學府入學要帶教官，先去教官池抽教官', prompt!.texts.rankUnlockMentorHint);
         const layout = readJson<{ root: SpecNode }>(path.join(UI_SPEC, 'layouts/rank-unlock-popup-main.json'));
         const layoutIds = ids(layout.root);
         for (const key of [...Object.keys(view.texts), ...Object.keys(view.actives), 'btnRankUnlockOk']) assert.isTrue(layoutIds.has(key), `畫面規格缺節點 ${key}`);

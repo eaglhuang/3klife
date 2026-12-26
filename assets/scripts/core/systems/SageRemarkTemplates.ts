@@ -11,6 +11,7 @@
  */
 import type { FactorColor } from './FactorInheritance';
 import type { SageId } from './SageDivination';
+import { rewordFateLore } from '../config/FateLoreVisibility';
 
 type ColorLines = Readonly<Record<FactorColor, string>>;
 
@@ -137,5 +138,5 @@ export function renderSageRemarkText(sageId: string, color: FactorColor, keyword
     const set = SAGE_REMARK_TEMPLATES[sageId as SageId];
     if (!set) return null;
     const kw = keyword?.trim();
-    return kw ? set.withKeyword[color].split('{keyword}').join(kw) : set.plain[color];
+    return rewordFateLore(kw ? set.withKeyword[color].split('{keyword}').join(kw) : set.plain[color]);
 }

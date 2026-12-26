@@ -64,7 +64,7 @@ export function createSynergyTutorSuite(): TestSuite {
 
     suite.test('入學定值存進會話；K 之後變動不影響；K 為 0 不寫欄位', () => {
         const child = (id: string): UnveilingGeneral => chooseFate(unveilGeneral({
-            id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+            id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
             str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
         } as unknown as UnveilingGeneral).general, 'accept');
         let ledger = ledgerOf({ [WANG]: FULL });

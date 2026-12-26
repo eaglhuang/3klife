@@ -49,7 +49,10 @@ export interface WalletDelta {
 }
 
 /** 消耗分類（之後要加再擴列）。 */
-export type WalletConsumptionKind = 'grain-salary' | 'market-tax';
+export type WalletConsumptionKind = 'grain-salary' | 'market-tax' | 'consign-to-silver';
+
+/** 玩家寄售掛單的賣方代號：所得改發家族銀兩，不記任何黃金帳 */
+export const PLAYER_SELLER_ID = 'player';
 
 /** 經濟錢包參數（資料檔 assets/resources/data/economy-wallet.provisional.json，全部 provisional）。 */
 export interface EconomyWalletParams {
@@ -86,7 +89,7 @@ export type WalletApplyResult =
 
 const CURRENCIES: readonly EconomyCurrency[] = ['gold', 'grain'];
 const EXTERNAL_SOURCES: readonly ExternalInjectionSource[] = ['specialty-npc', 'commerce-tax'];
-const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary', 'market-tax'];
+const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary', 'market-tax', 'consign-to-silver'];
 
 /** 驗證單筆 delta；合法回傳 null，否則回傳拒絕原因。 */
 export function validateWalletDelta(entry: WalletDelta): WalletRefuseReason | null {
@@ -209,12 +212,19 @@ export function buildSaleDeltas(input: SaleSettlementInput): { ok: true; batch: 
     // 稅金先從成交價扣除，剩餘部分再依 saleTreasuryShare 分帳。
     const taxPart = Math.round(input.price * taxRate);
     const net = input.price - taxPart;
-    const treasuryPart = Math.round(net * input.treasuryShare);
+    const fromPlayer = input.sellerId === PLAYER_SELLER_ID;
+    const treasuryPart = fromPlayer ? 0 : Math.round(net * input.treasuryShare);
     const sellerPart = net - treasuryPart;
     const base = { eventId: input.eventId, currency: 'gold' as const, timestamp: input.timestamp };
     const batch: WalletDelta[] = [
         { ...base, account: { kind: 'personal', generalId: input.buyerId }, delta: -input.price, reason: `購入 ${input.itemLabel}` },
     ];
+    if (fromPlayer) {
+        // 買方付的黃金過府庫即回收（府庫淨 0）；呼叫端依 sellerPart 換算發家族銀兩
+        batch.push({ ...base, account: { kind: 'treasury' }, delta: input.price, reason: `寄售貨款過帳：${input.itemLabel}` });
+        batch.push({ ...base, account: { kind: 'treasury' }, delta: -input.price, reason: `寄售貨款改發銀兩：${input.itemLabel}`, consumption: 'consign-to-silver' });
+        return { ok: true, batch, treasuryPart, sellerPart, taxPart };
+    }
     if (treasuryPart + taxPart > 0) {
         batch.push({ ...base, account: { kind: 'treasury' }, delta: treasuryPart + taxPart, reason: `販賣所得入府庫：${input.itemLabel}` });
     }

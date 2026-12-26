@@ -16,6 +16,7 @@ import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core
 import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave';
 import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
 import { whyOf } from '../../../core/life/LifeWhy';
+import { isAdultId, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import theaterJson from '../../../../resources/data/life-theater-30.json';
 import theaterLinesJson from '../../../../resources/data/life-theater-lines.json';
@@ -471,7 +472,8 @@ export class LifeStoryHost {
                 short: isShortOfMoney(this.o.purseOf ? this.o.purseOf(a.realId) : null, this.log.recentOf(a.realId, 3).filter((e) => e.actorId === a.realId)) };
         });
         const ctx = buildStoryContext({
-            actors: buildStoryActors(sources),
+            // 酒樓裡的喝酒／醉酒劇情只挑成年人
+            actors: buildStoryActors(sources.filter((s) => s.sceneId !== 'mkt_tavern' || isAdultId(s.realId))),
             affinityOf: (a, b) => this.o.affinityOf(a, b),
             openScenes: this.o.openScenes(),
             season: this.o.season(),
@@ -920,7 +922,7 @@ export class LifeStoryHost {
     /** onStageOnly＝false：別的場景裡沒顯示的人也算（手動看戲會先帶玩家過去） */
     private theaterFree(list: readonly StoryHostActor[], onStageOnly: boolean): StoryHostActor[] {
         const atSec = this.clock.atSec;
-        return list.filter((a) => !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+        return list.filter((a) => isAdultId(a.realId) && !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
     }
 
     private theaterAt(ready: readonly TheaterEntry[], sceneId: string, here: readonly StoryHostActor[], rng: () => number) {
@@ -1237,7 +1239,11 @@ export class LifeStoryHost {
     }
 
     private say(lifeId: string, key: string, emote: CityEmote = 'exclaim'): void {
-        const text = this.streetVoice(lifeId, key) ?? this.lineText(key);
+        let text = this.streetVoice(lifeId, key) ?? this.lineText(key);
+        const realId = this.o.actors().find((a) => a.lifeId === lifeId)?.realId ?? lifeId;
+        // 未成年不講喝酒句：換同一組的另一句
+        if (isLineBlockedFor(realId, text)) text = this.lineText(key.replace(/\.[01]$/, (n) => (n === '.0' ? '.1' : '.0')));
+        if (isLineBlockedFor(realId, text)) return;
         if (isShowableLine(text, key)) this.showBubble(lifeId, text, emote);
     }
 
@@ -1387,7 +1393,7 @@ export class LifeStoryHost {
         this.whyCount++;
         const key = `${info.key}.${whyVariant(seed)}`;
         const text = this.o.tr(key, LIFE_WHY_FALLBACK_ZH[key] ?? '');
-        return text || null;
+        return text && !isLineBlockedFor(realId, text) ? text : null;
     }
 
     /** 日常聊天提起往事：這個人最近和誰有事，有機會用那件事的台詞；沒有回 null */
@@ -1397,7 +1403,8 @@ export class LifeStoryHost {
         if (!ev || this.rnd() >= RECALL_CHANCE) return null;
         const side = ev.actorId === realId ? 'actor' : (LIFE_STORY_LINES_ZH[`life.story.${ev.extra.rule}.target.0`] ? 'target' : 'actor');
         const key = `life.story.${ev.extra.rule}.${side}.${this.rnd() < 0.5 ? 0 : 1}`;
-        return this.lineText(key) || null;
+        const text = this.lineText(key);
+        return text && !isLineBlockedFor(realId, text) ? text : null;
     }
 
     public debugView(): StoryDebugView {

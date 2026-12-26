@@ -122,7 +122,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         assert.isFalse(f.popup.refreshAvailability());
         assert.equals(0, f.reads());
     });
-    suite.test('面板整合：信件關閉與第三段教學退場才釋放季報，三者不會同時顯示', async () => {
+    suite.test('面板整合：信件關閉與教學卡退場才釋放季報，三者不會同時顯示', async () => {
         const f = await fixture();
         const session = new GameSession();
         const hosts = new Map<string, LobbyOpeningPanelHost>();
@@ -150,11 +150,9 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
         assert.isFalse(f.popup.isOpen);
         await panels.closeOpeningLetter();
         await panels.mountOnboarding();
-        for (let i = 0; i < 3; i++) {
-            assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
-            assert.isFalse(f.popup.isOpen);
-            await panels.nextTutorial();
-        }
+        assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
+        assert.isFalse(f.popup.isOpen);
+        await panels.nextTutorial();
         assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
         assert.isFalse(hosts.get('OnboardingTutorialHost')!.node.active);
         assert.isTrue(f.popup.isOpen);

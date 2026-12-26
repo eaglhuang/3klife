@@ -19,6 +19,9 @@ export interface GrabDropConfig {
     idleCancelSec: number;
 }
 
+/** 未成年拖不進去的店 */
+export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern'];
+
 export interface GrabSource {
     id: string;
     /** 來源武將是否占用中（上課、外出、已在對話） */
@@ -27,6 +30,8 @@ export interface GrabSource {
     venuePref: Readonly<Record<string, Preference>>;
     /** 對各物品類別的喜好（缺的視為中性） */
     itemPref: Readonly<Record<string, Preference>>;
+    /** 未滿 18 或年齡不明 */
+    minor?: boolean;
 }
 
 export interface GrabCandidate {
@@ -90,7 +95,8 @@ export function classifyGrabDrop(
     }
 
     if (target.kind === 'venue') {
-        const pref = source.venuePref[target.id] ?? 'neutral';
+        // 未成年不能被拖進酒館
+        const pref = source.minor && ADULT_ONLY_VENUES.includes(target.id) ? 'dislike' : source.venuePref[target.id] ?? 'neutral';
         if (pref === 'dislike') return { kind: 'venue_refuse', venueId: target.id };
         if (target.occupantId) return { kind: 'venue_meet', venueId: target.id, occupantId: target.occupantId };
         return { kind: 'venue_enter', venueId: target.id };

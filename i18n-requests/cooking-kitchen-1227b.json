@@ -1,0 +1,12 @@
+{
+  "task": "cooking-kitchen-1227b",
+  "requests": [
+    {
+      "key": "life.skill.cooking_kitchen",
+      "zhTW": "做菜",
+      "screen": "life-skill",
+      "maxWidth": 8,
+      "note": "未成年武將的烹飪技能名稱（不叫釀酒）。"
+    }
+  ]
+}

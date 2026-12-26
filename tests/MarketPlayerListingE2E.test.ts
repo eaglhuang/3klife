@@ -1,5 +1,5 @@
-import { playerSaleSplit } from '../assets/scripts/core/economy/PlayerMarketListing';
-import { buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
+import { playerSaleSilver } from '../assets/scripts/core/economy/PlayerMarketListing';
+import { applyWalletDeltas, buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
 /**
  * MarketPlayerListingE2E.test.ts — 玩家上架／府庫黃金買進走真實背包路徑（PROG-2-12510）
  *
@@ -13,6 +13,8 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
+import familyJson from '../assets/resources/data/family-config.json';
 import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
 import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
 import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
@@ -42,7 +44,8 @@ function makeRig(adapter: MemoryStorageAdapter = new MemoryStorageAdapter()): Ri
     session.setRosterStore(new InMemoryRosterStore([]));
     session.setSaveService(store);
     session.setRandomSource(() => 0.4);
-    bundle.setWallet(new FakeWallet());
+    session.configureFamily(familyJson);
+    bundle.setWallet(new SilverRoutedWallet(new FakeWallet(), session.silverLedger));
     bundle.setItemAuthority(session.itemAuthority());
     session.setItemApi(bundle.api);
     return { session, api: bundle.api };
@@ -138,32 +141,39 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         assert.equals(1, rig.session.marketListings.length);
     });
 
-    suite.test('buyMarketListing：府庫扣款、賣家加錢、貨入庫、掛單成交', async () => {
+    suite.test('buyMarketListing：扣家族銀兩兩倍標價、府庫不動、賣家加私房、貨入庫、掛單成交', async () => {
         const rig = makeRig();
         inject(rig.session, { treasury: { gold: 100, grain: 0 }, personalGold: { gen_x: 5 } }, [{ ...OTHER }]);
+        const before = rig.session.silverLedger.silverBalance();
         const res = await rig.session.buyMarketListing('npc:1');
         assert.equals(true, res.ok);
-        assert.equals(60, (res as { price: number }).price);
-        assert.equals(40, rig.session.treasuryGold as number);
+        assert.equals(120, (res as { price: number }).price);
+        assert.equals(before - 120, rig.session.silverLedger.silverBalance());
+        assert.equals(100, rig.session.treasuryGold as number);
+        assert.equals(65, rig.session.economySlice!.personalGold['gen_x']);
         assert.equals(2, await countOf(rig));
         assert.equals(true, rig.session.marketListings[0].settledAt !== null);
     });
 
-    suite.test('buyMarketListing：黃金不足、府庫未建、重複購買皆不入庫、狀態不變', async () => {
+    suite.test('buyMarketListing：銀兩不足、未開帳、重複購買皆不入庫、狀態不變', async () => {
         const rig = makeRig();
-        inject(rig.session, { treasury: { gold: 10, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
+        inject(rig.session, { treasury: { gold: 500, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
+        const all = rig.session.silverLedger.silverBalance();
+        rig.session.silverLedger.spendSilver(all - 119);
         const poor = await rig.session.buyMarketListing('npc:1');
-        assert.equals('insufficient-gold', (poor as { reason: string }).reason);
+        assert.equals('insufficient-silver', (poor as { reason: string }).reason);
         assert.equals(0, await countOf(rig));
-        assert.equals(10, rig.session.treasuryGold as number);
+        assert.equals(119, rig.session.silverLedger.silverBalance());
         inject(rig.session, null, [{ ...OTHER }]);
         const none = await rig.session.buyMarketListing('npc:1');
         assert.equals('no-treasury', (none as { reason: string }).reason);
+        rig.session.silverLedger.creditSilver(500);
         inject(rig.session, { treasury: { gold: 500, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
         assert.equals(true, (await rig.session.buyMarketListing('npc:1')).ok);
         const again = await rig.session.buyMarketListing('npc:1');
         assert.equals('already-settled', (again as { reason: string }).reason);
         assert.equals(2, await countOf(rig));
+        assert.equals(499, rig.session.silverLedger.silverBalance());
     });
 
     suite.test('下架：分季拆單只退未成交筆（掛出＝已售＋退回），連按只退一次，讀檔後仍守恆', async () => {
@@ -204,15 +214,18 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
         assert.equals(0, await countOf(rig));
     });
 
-    suite.test('寄售成交顯示的入府庫／你得＝實際分帳：NPC 不收稅、武將收稅', () => {
-        const npc = playerSaleSplit([{ price: 100, buyerId: 'npc:collector' }], 0.8, 0.05);
-        assert.equals(80, npc.treasury);
-        assert.equals(20, npc.seller);
-        const general = playerSaleSplit([{ price: 100, buyerId: 'g1' }], 0.8, 0.05);
+    suite.test('寄售成交：稅後全額×2 進銀兩、府庫與私房不動；NPC 不收稅、武將收稅', () => {
+        assert.equals(200, playerSaleSilver([{ price: 100, buyerId: 'npc:collector' }], 0.05).silver);
+        assert.equals(190, playerSaleSilver([{ price: 100, buyerId: 'g1' }], 0.05).silver);
         const real = buildSaleDeltas({ eventId: 'x', buyerId: 'g1', sellerId: 'player', price: 100, timestamp: 0, treasuryShare: 0.8, taxRate: 0.05, itemLabel: '' });
         if (real.ok !== true) throw new Error('split');
-        assert.equals(real.treasuryPart, general.treasury);
-        assert.equals(real.sellerPart, general.seller);
+        assert.equals(0, real.treasuryPart);
+        assert.equals(95, real.sellerPart);
+        const applied = applyWalletDeltas({ treasury: { gold: 7, grain: 0 }, personalGold: { g1: 100 } }, real.batch);
+        if (applied.ok !== true) throw new Error(applied.reason);
+        assert.equals(7, applied.state.treasury.gold);
+        assert.equals(0, applied.state.personalGold.g1);
+        assert.equals(undefined, applied.state.personalGold.player);
     });
 
     return suite;

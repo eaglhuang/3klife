@@ -1548,6 +1548,13 @@
               },
               {
                 "type": "panel",
+                "name": "LobbyHallScreen_div_53_base",
+                "width": 460,
+                "height": 330,
+                "skinSlot": "auto.lobby-hall-screen.sandbox-base"
+              },
+              {
+                "type": "panel",
                 "name": "LobbyHallScreen_div_53",
                 "_ucufId": "lobby-hall-screen.sandbox",
                 "width": 460,

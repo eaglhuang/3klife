@@ -1,0 +1,439 @@
+{
+ "schema": "life-week.v1",
+ "id": "opening_roommates_01",
+ "titleKey": "life.week.opening_roommates_01.title",
+ "clueId": "",
+ "cast": {
+  "a": {
+   "generalId": "@youth"
+  },
+  "b": {
+   "generalId": "@peer"
+  }
+ },
+ "requires": {
+  "minAge": 14,
+  "maxAge": 17,
+  "seasons": [
+   1
+  ],
+  "when": {
+   "kind": "compare",
+   "fact": "seasons",
+   "op": "==",
+   "value": 0
+  }
+ },
+ "tags": [
+  "youth",
+  "comedy"
+ ],
+ "meter": {
+  "start": 2,
+  "min": 0,
+  "max": 5
+ },
+ "fallbackSceneId": "home_general",
+ "days": [
+  {
+   "day": 1,
+   "variants": [
+    {
+     "sceneId": "mil_barracks",
+     "time": "morning",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d1",
+     "says": [
+      {
+       "who": "a",
+       "lib": "skill",
+       "skill": "carpentry",
+       "part": "start"
+      }
+     ]
+    }
+   ],
+   "choice": {
+    "options": [
+     {
+      "id": "together",
+      "labelKey": "life.week.opening_roommates_01.d1.together",
+      "noteKey": "life.week.opening_roommates_01.d1.together.note",
+      "icon": "wood",
+      "meter": 1
+     },
+     {
+      "id": "solo",
+      "labelKey": "life.week.opening_roommates_01.d1.solo",
+      "noteKey": "life.week.opening_roommates_01.d1.solo.note",
+      "icon": "wood",
+      "meter": -1
+     }
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "variants": [
+    {
+     "when": {
+      "kind": "flag",
+      "key": "pick.1.together"
+     },
+     "sceneId": "mil_barracks",
+     "time": "noon",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d2.a",
+     "says": [
+      {
+       "who": "b",
+       "lib": "skill",
+       "skill": "calligraphy",
+       "part": "fail_or_idle"
+      }
+     ]
+    },
+    {
+     "sceneId": "mil_barracks",
+     "time": "noon",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d2.b",
+     "says": [
+      {
+       "who": "b",
+       "lib": "skill",
+       "skill": "calligraphy",
+       "part": "fail_or_idle"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "variants": [
+    {
+     "sceneId": "home_general",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d3",
+     "says": [
+      {
+       "who": "a",
+       "lib": "mission_fail",
+       "index": 0
+      }
+     ]
+    }
+   ],
+   "choice": {
+    "options": [
+     {
+      "id": "together",
+      "labelKey": "life.week.opening_roommates_01.d3.together",
+      "noteKey": "life.week.opening_roommates_01.d3.together.note",
+      "icon": "wood",
+      "meter": 1
+     },
+     {
+      "id": "solo",
+      "labelKey": "life.week.opening_roommates_01.d3.solo",
+      "noteKey": "life.week.opening_roommates_01.d3.solo.note",
+      "icon": "wood",
+      "meter": -1
+     }
+    ]
+   }
+  },
+  {
+   "day": 4,
+   "variants": [
+    {
+     "when": {
+      "kind": "flag",
+      "key": "pick.3.together"
+     },
+     "sceneId": "home_garden",
+     "time": "morning",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d4.a",
+     "says": [
+      {
+       "who": "b",
+       "lib": "mission_done",
+       "index": 0
+      }
+     ]
+    },
+    {
+     "sceneId": "home_garden",
+     "time": "morning",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d4.b",
+     "says": [
+      {
+       "who": "b",
+       "lib": "mission_done",
+       "index": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "variants": [
+    {
+     "sceneId": "home_garden",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d5",
+     "says": [
+      {
+       "who": "a",
+       "lib": "mission_fail",
+       "index": 1
+      }
+     ]
+    }
+   ],
+   "choice": {
+    "options": [
+     {
+      "id": "together",
+      "labelKey": "life.week.opening_roommates_01.d5.together",
+      "noteKey": "life.week.opening_roommates_01.d5.together.note",
+      "icon": "wood",
+      "meter": 1
+     },
+     {
+      "id": "solo",
+      "labelKey": "life.week.opening_roommates_01.d5.solo",
+      "noteKey": "life.week.opening_roommates_01.d5.solo.note",
+      "icon": "wood",
+      "meter": -1
+     }
+    ]
+   }
+  },
+  {
+   "day": 6,
+   "variants": [
+    {
+     "when": {
+      "kind": "flag",
+      "key": "pick.5.together"
+     },
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d6.a"
+    },
+    {
+     "sceneId": "mil_arena",
+     "time": "morning",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d6.b"
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "variants": [
+    {
+     "sceneId": "mkt_teahouse",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.d7",
+     "says": [
+      {
+       "who": "a",
+       "lib": "thanks",
+       "stage": "friend",
+       "index": 1
+      },
+      {
+       "who": "b",
+       "lib": "thanks",
+       "stage": "friend",
+       "index": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "endings": [
+  {
+   "id": "chaotic_buddies",
+   "when": {
+    "kind": "compare",
+    "fact": "count.together",
+    "op": "==",
+    "value": 3
+   },
+   "titleKey": "life.week.opening_roommates_01.end.chaotic_buddies.title",
+   "shortKey": "life.week.opening_roommates_01.end.chaotic_buddies.short",
+   "meterShow": 5,
+   "variants": [
+    {
+     "sceneId": "mkt_teahouse",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.end.chaotic_buddies"
+    }
+   ]
+  },
+  {
+   "id": "friendly_rivals",
+   "when": {
+    "kind": "compare",
+    "fact": "count.solo",
+    "op": "==",
+    "value": 3
+   },
+   "titleKey": "life.week.opening_roommates_01.end.friendly_rivals.title",
+   "shortKey": "life.week.opening_roommates_01.end.friendly_rivals.short",
+   "meterShow": 1,
+   "variants": [
+    {
+     "sceneId": "mkt_teahouse",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.end.friendly_rivals"
+    }
+   ]
+  },
+  {
+   "id": "balanced_roommates",
+   "titleKey": "life.week.opening_roommates_01.end.balanced_roommates.title",
+   "shortKey": "life.week.opening_roommates_01.end.balanced_roommates.short",
+   "meterShow": 3,
+   "variants": [
+    {
+     "sceneId": "mkt_teahouse",
+     "time": "dusk",
+     "actors": [
+      {
+       "who": "a",
+       "x": 30
+      },
+      {
+       "who": "b",
+       "x": 70
+      }
+     ],
+     "captionKey": "life.week.opening_roommates_01.end.balanced_roommates"
+    }
+   ]
+  }
+ ]
+}

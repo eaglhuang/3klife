@@ -173,6 +173,17 @@ export class HallStageCrowd extends Component {
     }
 
     /** 某位武將的頭頂位置（舞台座標）；不在場回傳 null，對話泡泡定位用 */
+    /** 全場看得到的小人裡最高的頭頂（對白框放在它上面）；沒人回 null */
+    public topHeadY(): number | null {
+        let top: number | null = null;
+        for (const [id, head] of this._headPositions) {
+            if (this._actors.get(id)?.node.active === false) continue;
+            const y = head.y;
+            if (top === null || y > top) top = y;
+        }
+        return top;
+    }
+
     public headPositionOf(generalId: string): { x: number; y: number } | null {
         const head = this._headPositions.get(generalId);
         return head ? { x: head.x, y: head.y } : null;

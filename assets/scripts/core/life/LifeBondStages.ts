@@ -3,6 +3,7 @@
  * No save access, no side effects, no display text. Thresholds live in resources/data/life-bond-stages.json.
  * The input types are the contract for later save wiring.
  */
+import { isAtLeast } from '../../shared/rules/AgeGate';
 import stageData from '../../../resources/data/life-bond-stages.json';
 import { isKnownKinPair } from './LifeBonds';
 
@@ -118,7 +119,7 @@ function blockReason(f: BondStageFacts, next: number, cfg: BondStagesConfig): Bo
     if (f.mentorPair) return 'mentor';
     if (f.otherLineStage >= cfg.otherLineLockStage) return 'otherLine';
     if (f.line === 'sworn') return next === 5 && f.inOtherPact ? 'inOtherPact' : null;
-    if (!((a.age ?? 0) >= cfg.romanceMinAge && (b.age ?? 0) >= cfg.romanceMinAge)) return 'underage';
+    if (!(isAtLeast(a.age, cfg.romanceMinAge) && isAtLeast(b.age, cfg.romanceMinAge))) return 'underage';
     if (a.female === b.female) return 'sameGender';
     if (f.kin || isKnownKinPair(a.id, b.id)
         || a.fatherId === b.id || a.motherId === b.id || b.fatherId === a.id || b.motherId === a.id

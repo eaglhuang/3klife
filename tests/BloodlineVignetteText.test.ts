@@ -4,6 +4,7 @@
  * 鎖住：六格依 origin→future 排序；取得開 1 格、每多 1 轉多開 1 格、命紋覺醒全開；
  * 傳聞缺時顯示備援；沒有故事時顯示未記載；語系表查到時採用語系表；四語系都有開窗字串。
  */
+import { FATE_LORE_FLAGS } from '../assets/scripts/core/config/FateLoreVisibility';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -37,15 +38,19 @@ export function createBloodlineVignetteTextSuite(): TestSuite {
     const suite = new TestSuite('BloodlineVignetteText (血統小傳開窗 PROG-2-1428)');
 
     suite.test('1 轉：只開第一格，其餘顯示解鎖條件，依出身到未來排序', () => {
-        const view = bloodlineVignetteViewOf(general());
-        assert.equals(6, view.cells.length);
-        assert.equals('origin,faction,role,awakening,bloodline,future', view.cells.map((cell) => cell.slot).join(','));
-        assert.equals('1．出身　橋畔機鋒識人', view.cells[0].line);
-        assert.equals('2．陣營　（2 轉或命紋覺醒後解鎖）', view.cells[1].line);
-        assert.equals('已解鎖 1/6', view.progress);
-        assert.equals('血統小傳　曹操', view.title);
-        assert.equals('祖祠地底埋著一枚黑羽虎符。', view.rumor);
-        assert.equals('關閉', view.closeLabel);
+        // 原斷言針對揭露狀態；命紋類詞現由總開關預設藏起（見 FateLoreHidden）
+        FATE_LORE_FLAGS.visible = true;
+        try {
+            const view = bloodlineVignetteViewOf(general());
+            assert.equals(6, view.cells.length);
+            assert.equals('origin,faction,role,awakening,bloodline,future', view.cells.map((cell) => cell.slot).join(','));
+            assert.equals('1．出身　橋畔機鋒識人', view.cells[0].line);
+            assert.equals('2．陣營　（2 轉或命紋覺醒後解鎖）', view.cells[1].line);
+            assert.equals('已解鎖 1/6', view.progress);
+            assert.equals('血統小傳　曹操', view.title);
+            assert.equals('祖祠地底埋著一枚黑羽虎符。', view.rumor);
+            assert.equals('關閉', view.closeLabel);
+        } finally { FATE_LORE_FLAGS.visible = false; }
     });
 
     suite.test('轉數多開格數；命紋覺醒六格全開', () => {

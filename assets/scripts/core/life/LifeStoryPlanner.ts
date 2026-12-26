@@ -8,6 +8,7 @@
  *   3. 回傳 StoryPlan：要發的事件、誰要移動、好感動作代號、心情變化、台詞鍵。
  * 本檔不 emit、不搬人、不改心情；呼叫端自己做。台詞文字不在這裡（只給 lineKeys）。
  */
+import { isAdultId } from '../systems/AdultGate';
 import type {
     LifeHappening,
     LifeHappeningInput,
@@ -39,6 +40,8 @@ export interface StoryContext {
     actorBlocked(id: string): boolean;
     /** 吵完還在休息的一對：一般吵架不再挑這一對（可省略＝不限制） */
     quarrelResting?(a: string, b: string): boolean;
+    /** 預設走 AdultGate；未滿 18 不演酒、醉、感情的事 */
+    isAdult?(id: string): boolean;
 }
 
 export interface StoryPlan {
@@ -649,7 +652,7 @@ function tryChain(
  * 輪到時選一件事。先接續（前因），接不上才從一般規則加權抽。
  * 回傳 null 表示這一輪沒有合適的事（店沒開、人忙、人數不夠等）。
  */
-export function planLifeStory(
+function planLifeStoryRaw(
     weight: LifeHappeningWeight,
     ctx: StoryContext,
     log: LifeHappeningLog,
@@ -728,7 +731,7 @@ export function planCarriedStory(
  * 入口（有存檔時用）：先接本次的連續劇，再接存檔的吵架，最後才是一般規則。
  * 只有小事會接存檔；大事照舊。
  */
-export function planLifeStoryWithCarried(
+function planLifeStoryWithCarriedRaw(
     weight: LifeHappeningWeight,
     ctx: StoryContext,
     log: LifeHappeningLog,
@@ -744,4 +747,48 @@ export function planLifeStoryWithCarried(
         if (carried) return carried;
     }
     return tryGeneral(weight, ctx, list, rnd);
+}
+
+/** 喝酒、醉酒、吃醋（感情）的事：相關的人只要有一位未滿 18 或年齡不明就不演 */
+function isAdultOnlyBlocked(plan: StoryPlan, ctx: StoryContext, log: LifeHappeningLog, rules: LifeStoryRules): boolean {
+    const rule = rules.rules.find((r) => r.id === plan.ruleId);
+    if (!rule) return false;
+    if (!(rule.kind === 'drink' || rule.kind === 'drunk' || rule.kind === 'jealous' || /^story\.(drunk|jealous)/.test(rule.reason))) return false;
+    const isAdult = ctx.isAdult ?? isAdultId;
+    const cause = plan.input.causeId ? log.get(plan.input.causeId) : null;
+    const people = [plan.input.actorId, plan.input.targetId, cause?.actorId, cause?.targetId];
+    return people.some((id) => !!id && !isAdult(id));
+}
+
+/** 抽到不給演的就把那條規則拿掉再抽 */
+function planAllowed(plan: (rules: LifeStoryRules) => StoryPlan | null, ctx: StoryContext, log: LifeHappeningLog, rules: LifeStoryRules): StoryPlan | null {
+    let left = rules;
+    for (;;) {
+        const out = plan(left);
+        if (!out || !isAdultOnlyBlocked(out, ctx, log, rules)) return out;
+        const next = left.rules.filter((r) => r.id !== out.ruleId);
+        if (next.length === left.rules.length) return null;
+        left = { ...left, rules: next };
+    }
+}
+
+export function planLifeStory(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rules: LifeStoryRules,
+    rnd: () => number,
+): StoryPlan | null {
+    return planAllowed((r) => planLifeStoryRaw(weight, ctx, log, r, rnd), ctx, log, rules);
+}
+
+export function planLifeStoryWithCarried(
+    weight: LifeHappeningWeight,
+    ctx: StoryContext,
+    log: LifeHappeningLog,
+    rules: LifeStoryRules,
+    rnd: () => number,
+    mems: readonly CarriedPairMemory[],
+): StoryPlan | null {
+    return planAllowed((r) => planLifeStoryWithCarriedRaw(weight, ctx, log, r, rnd, mems), ctx, log, rules);
 }

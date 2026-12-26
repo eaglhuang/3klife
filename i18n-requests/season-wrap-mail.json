@@ -1,0 +1,12 @@
+{
+  "task": "season-wrap-mail",
+  "requests": [
+    {
+      "key": "ui.season_digest.wrap",
+      "zhTW": "【本季摘要】{0}\n{1}",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "換季合一頁寄信箱的本季摘要標題，{0} 季別、{1} 內文"
+    }
+  ]
+}

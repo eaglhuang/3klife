@@ -1,3 +1,4 @@
+import { bindAvatarTalk, unbindAvatarTalk } from '../assets/scripts/ui/core/AvatarTalkBubble';
 /**
  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
  */
@@ -130,6 +131,20 @@ export function createLeadReplacementSuite(): TestSuite {
         ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: null } })) as never;
         try { binder._syncLeadAvatar(); } finally { ServiceLoader.getInstance = original; }
         assert.isTrue(sprite.spriteFrame === null);
+    });
+
+    suite.test('主將頭像點了會說話；主將空缺時解除', () => {
+        const src = fs.readFileSync('assets/scripts/ui/core/LobbyHallScreenBinder.ts', 'utf8');
+        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _clearLeadAvatar('));
+        assert.isTrue(sync.includes('bindAvatarTalk(sprite.node, leadId);'));
+        const node = new Node('face');
+        bindAvatarTalk(node, 'g-1');
+        unbindAvatarTalk(node);
+        let asked = 0;
+        const original = ServiceLoader.getInstance;
+        ServiceLoader.getInstance = (() => { asked += 1; throw new Error('不該說話'); }) as never;
+        try { node.emit(Node.EventType.TOUCH_END); } finally { ServiceLoader.getInstance = original; }
+        assert.equals(0, asked);
     });
 
     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {

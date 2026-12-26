@@ -144,6 +144,11 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string 
     });
 }
 
+/** 頭像上暫時沒有人（例如主將空缺）：點了不說話；之後再 bindAvatarTalk 即恢復 */
+export function unbindAvatarTalk(node: Node | null | undefined): void {
+    if (node && _boundIds.has(node)) _boundIds.set(node, '');
+}
+
 /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
 export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
     // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞

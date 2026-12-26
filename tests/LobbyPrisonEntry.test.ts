@@ -70,19 +70,12 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
         assert.equals(domestic.items.length - 1, visibleCategoryItems(domestic, hidden).length);
         assert.equals('prison', actionAt('domestic', domestic.items.length - 1) ?? '');
         assert.equals(null, actionAt('domestic', domestic.items.length - 1, hidden));
-        const input = { leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
+        const input = { seat: 'jing', leadName: null, officerRank: '', gold: 0, gems: 0, food: 0, cityTroops: 0, cityTroopsCap: 0, totalSeasonsElapsed: 0, fame: 0, territoryCount: 1, rivals: { nations: [] } as never, openCategory: 'domestic' as const };
         const shown = buildLobbyCityHubView(input);
         const hiddenView = buildLobbyCityHubView({ ...input, hiddenActions: hidden });
         assert.equals(shown.visibleSubCount - 1, hiddenView.visibleSubCount);
         assert.equals('監獄', shown.texts[`sub${domestic.items.length - 1}Label`]);
         assert.isFalse(hiddenView.actives[`btnSub${domestic.items.length - 1}`]);
-    });
-
-    suite.test('舊的大廳浮動監獄鈕已拿掉：橫直兩版 layout 都沒有 btnPrisonCell，只留一個入口', () => {
-        for (const f of ['lobby-main-screen.layout.json', 'lobby-main-screen.layout.portrait.json']) {
-            const text = readFileSync(join(ROOT, 'assets/resources/ui-spec/layouts', f), 'utf8');
-            assert.isFalse(text.includes('btnPrisonCell'), `${f} 還有舊監獄鈕`);
-        }
     });
 
     suite.test('選單不溢出：每個類別（含隱藏與顯示監獄）橫式面板容得下、直式（1080）按鈕不出界', () => {

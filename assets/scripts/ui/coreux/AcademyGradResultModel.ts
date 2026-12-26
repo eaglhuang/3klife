@@ -3,6 +3,7 @@
  * AcademyGradResultModel — 把結業控制器寫進彈窗的同一份文字，整理成手機版結業頁的 AcademyGradView（純 TS）。
  */
 import { generalStatsOf } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { academyCapLine } from '../../core/systems/StatLayers';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
 import type { AcademyGradView } from './AcademyGradLayout';
 
@@ -26,6 +27,8 @@ export function buildAcademyGradResultView(
     for (let i = 0; i < SHOP_ROWS; i++) {
         if (actives[`btnAcademyGradBuy${i}`]) rows.push(texts[`academyGradShopRow${i}`] ?? '');
     }
+    const statName = (key: string): string => t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key);
+    const stats = generalStatsOf(result.general);
     return {
         title: texts.academyGradTitle ?? '',
         subtitle: texts.academyGradGrade ?? '',
@@ -33,9 +36,7 @@ export function buildAcademyGradResultView(
         heroId: result.general.id,
         grade: result.grade,
         scoreLabel: texts.academyGradStatTotal ?? '',
-        stats: Object.entries(generalStatsOf(result.general)).map(([key, value]) => ({
-            label: t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key), value, pct: value, key,
-        })),
+        stats: Object.entries(stats).map(([key, value]) => ({ label: statName(key), value, pct: value, key })),
         tactics: [],
         tacticsLimit: '',
         factors: [],
@@ -43,7 +44,7 @@ export function buildAcademyGradResultView(
         closeLabel: t('ui.common.confirm', '收下'),
         backLabel: t('academy.grad.back', '返回'),
         result: {
-            lines: present([texts.academyGradTactics, texts.academyGradTraits, texts.academyGradCareerMark]),
+            lines: present([academyCapLine(stats, statName, lookup), texts.academyGradTactics, texts.academyGradTraits, texts.academyGradCareerMark]),
             recapLabel: t('academy.grad.recap_btn', '回顧與典禮'),
             gainsLabel: t('academy.grad.gains', '本年收穫'),
             moreLabel: t('academy.grad.more', '看全部'),

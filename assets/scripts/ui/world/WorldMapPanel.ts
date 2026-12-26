@@ -56,13 +56,14 @@ import { tr } from './anim/WorldMapI18n';
 import { cityName } from './anim/WorldMapCityNames';
 import { nationName } from './anim/WorldMapNationNames';
 import { exiledLordAt, type ExiledLord } from '../../core/world/ExiledLords';
-import { exiledMarksOf } from '../../core/world/ExiledMarks';
+import { exileNotesOf } from '../../core/world/ExiledMarks';
 import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
 import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
 import { SeasonParadeLayer } from './SeasonParadeLayer';
 import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+import { worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
@@ -152,6 +153,7 @@ function child(parent: Node, name: string, w = 0, h = 0): Node {
 }
 
 @ccclass('WorldMapPanel')
+
 export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _content: Node | null = null;
     private _bg: Graphics | null = null;
@@ -858,7 +860,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._autoBtn, lay.auto, AUTO_BTN_W, 16);
         // 直式寬度放不下三顆加標題：收起「自動演」開關
         if (this._autoBtn) this._autoBtn.active = W >= H && !this._showing;
-        if (this._showBtn) this._showBtn.active = !this._showing;
+        // 天下征戰開局表開著時藏起範例的「季末演出」鈕（它會改地圖城色）
+        if (this._showBtn) this._showBtn.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
         return lay.barH;
     }
@@ -882,7 +885,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         put(this._pHome, c.home);
         for (const n of [this._closeBtn, this._showBtn, this._autoBtn]) if (n) n.active = false;
         if (this._pBack) this._pBack.active = true;
-        if (this._pShow) this._pShow.active = !this._showing;
+        if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
         this._cardBottom = c.cardBottom;
         this._skipAnchor = c.skip;
@@ -1064,6 +1067,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const cityR = pickRadiusUi(this._unitsPerPt(this.node.getComponent(UITransform)?.height ?? 0)) / scale;
         // 同一點先看邊疆、再看州牌框、城，最後看州範圍（resolveMapPick 定優先序）
         const frontierId = frontierCardOn() ? this._frontierHitAt(local.x, local.y, cityR) : null;
+        // 點到流亡小頭像：開原城的城卡（同點城的行為）
+        const exileCityId = frontierId === null ? this._cities.exileAt(local.x, local.y) : null;
+        if (exileCityId !== null) {
+            const oc = this._cities.allCities().find((c) => c.id === exileCityId);
+            if (oc) {
+                if (this._openCityCardPage(oc)) return;
+                this._showCard(oc);
+                return;
+            }
+        }
         const labelId = this._cities.labelAt(local.x, local.y);
         // 只點得到目前畫得出來的城（名字縮放隱藏、無流亡標記的城不算）
         const city = this._cities.nearestDrawnCity(local.x, local.y, cityR);
@@ -1212,7 +1225,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const lord = exiledLordAt(this._exiled, city.province);
         const frontierLines = this._frontierLinesOf(city.id);
         const recentEv = this._recentEv.get(city.id) ?? [];
-        const lines = lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord), ...frontierLines, ...hist, ...recentEv] : [...frontierLines, ...hist, ...recentEv];
+        // 流亡標記的原城：只寫原城，不寫投靠誰
+        const noteLines = this._isExileOrigin(city.id) ? [tr('world.map.exile.origin', '原城：{0}').replace('{0}', cityName(city))] : [];
+        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
         this._layoutCard(lines.length);
         this._card.active = true;
@@ -1319,8 +1334,13 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
 
     /** 地圖上流亡標記跟著流亡清單與地理資料走（兩者任一先到都會重算）。 */
     private _refreshExiledMarks(): void {
-        const marks = exiledMarksOf(this._exiled, this._geo?.cities ?? []);
-        this._cities?.setExiledCities(marks.map((m) => m.cityId));
+        const notes = exileNotesOf(this._exiled, this._geo?.cities ?? []);
+        this._cities?.setExiledCities(notes.map((n) => ({ cityId: n.originCityId, nationId: n.nationId })));
+    }
+
+    /** 這座城是否為某位流亡君主的原城（有流亡標記）。 */
+    private _isExileOrigin(cityId: string): boolean {
+        return exileNotesOf(this._exiled, this._geo?.cities ?? []).some((n) => n.originCityId === cityId);
     }
 
     public setCityOwnerHistory(lines: Readonly<Record<string, readonly string[]>>): void {

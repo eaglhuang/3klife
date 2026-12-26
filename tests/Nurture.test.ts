@@ -97,7 +97,7 @@ function makeChild(id: string, extra: Partial<UnveilingGeneral> = {}): Unveiling
         name: id,
         faction: 'shu',
         gender: '男',
-        age: 5,
+        age: 15,
         status: 'Mystery',
         hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
@@ -1089,6 +1089,8 @@ export function createNurtureSuite(): TestSuite {
         const unveiling = new UnveilingService(store, () => 0.5);
         sameJson([childId], unveiling.getPendingFate().map((g) => g.id));
         unveiling.choose(childId, 'accept');
+        // 滿 15 歲才能培育
+        for (let i = 0; i < 42; i++) await session.advanceSeason();
 
         // 第 20 季後正好是培育模式（治理 → 作戰 → 培育 輪轉）
         assert.equals(GameTimeMode.Nurture, session.gameTime.currentMode);

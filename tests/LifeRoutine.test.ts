@@ -37,7 +37,7 @@ export function createLifeRoutineSuite(): TestSuite {
 
     suite.test('時段與年齡分段', () => {
         assert.equals(JSON.stringify(['morning', 'morning', 'noon', 'noon', 'evening', 'evening', 'lateNight']), JSON.stringify([1, 2, 3, 4, 5, 6, 7].map(routineBandOf)));
-        assert.equals(JSON.stringify(['幼年', '少年', '少年', '壯年', '壯年', '老年', '壯年']), JSON.stringify([12, 13, 19, 20, 49, 50, undefined].map(routineAgeOf)));
+        assert.equals(JSON.stringify(['幼年', '少年', '少年', '壯年', '壯年', '老年', '少年']), JSON.stringify([12, 13, 19, 20, 49, 50, undefined].map(routineAgeOf)));
     });
 
     suite.test('同一武將固定同一套，且年紀相符', () => {

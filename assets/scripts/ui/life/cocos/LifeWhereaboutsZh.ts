@@ -12,6 +12,8 @@ export const LIFE_WHEREABOUTS_ZH: Readonly<Record<string, string>> = {
     'life.where.place.medical': '養傷中',
     'life.where.place.academy': '在學府上課',
     'life.where.place.mentor': '在學府教課',
+    'life.where.place.captive': '被俘，不在城裡',
+    'life.where.place.envoy': '出使中',
     'life.where.back_next_season': '下一季回來',
     'life.where.back_seasons': '{0} 季後回來',
     'life.where.back_hours': '約 {0} 小時後回來',

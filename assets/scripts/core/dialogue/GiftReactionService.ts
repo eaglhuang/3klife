@@ -5,12 +5,14 @@
  *
  * 台詞依「語系 × 禮物標籤」拆成 data/dialogue/gift/<lang>/<tag>.json（武將 id → { relation, lines }），
  * 標籤檔第一次需要才載入。relation 是該武將對此類禮物的喜好等級；未指定等級時用它。
- * 另有「每位武將一檔」的加量句 data/dialogue/gift-general/zh-TW/<武將 id>.json（PROG-2-12453，目前只有繁中）：
+ * 另有「每位武將一檔」的加量句 data/dialogue/gift-general/<lang>/<武將 id>.json（PROG-2-12453；四語系，缺檔退回 zh-TW）：
  *   只載入正在收禮的武將（deps.receiver），換人就釋放上一位；禮物標籤檔也只留最近一類。
- *   標籤檔讀到的是 zh-TW 時與加量句合併挑選；其他語系先用自己的譯句，沒有譯句才顯示中文加量句。
+ *   標籤檔讀到的是 zh-TW 時與加量句合併挑選；其他語系先用自己的譯句，沒有譯句才顯示加量句。
+ *   讀入時過濾 RETIRED_GIFT_LINES 列的句子（唐詩引句不合時代，以句子索引指定，四語索引一致）。
  * 同一武將連續收禮會避開最近說過的句子。
  * 退回順序：目前語系缺檔 → zh-TW；武將沒有句子 → 該等級通用句（data/dialogue/generic/<lang>.json 的 gift 段）；都沒有 → null。
  */
+import { isAdultId } from '../systems/AdultGate';
 import type { GeneralPrefs } from '../life/GeneralPrefs';
 import type { LobbyLineLoader } from './LobbyLineService';
 import { genericDialoguePath, loadLocalizedDialogueFile, pickAvoiding, DIALOGUE_DATA_DIR, type GenericDialogueFile } from './FestiveLineService';
@@ -41,9 +43,36 @@ export function giftTagPath(locale: string, tag: GiftTag): string {
     return `${DIALOGUE_DATA_DIR}/gift/${locale}/${tag}`;
 }
 
-/** 加量句目前只有繁中 */
-export function giftGeneralPath(generalId: string): string {
-    return `${DIALOGUE_DATA_DIR}/gift-general/zh-TW/${generalId}`;
+/** 武將加量句檔（依語系；預設繁中，與舊呼叫相容） */
+export function giftGeneralPath(generalId: string, locale: string = 'zh-TW'): string {
+    return `${DIALOGUE_DATA_DIR}/gift-general/${locale}/${generalId}`;
+}
+
+/**
+ * 退場句：不合時代的引唐詩句，讀取加量檔時濾掉（四語系句子索引一致）。
+ * 只列武將、禮物標籤、等級與該等級陣列內的索引；不寫句子內容。
+ */
+interface RetiredGiftLine { general: string; tag: GiftTag; level: GiftLevel; index: number }
+const RETIRED_GIFT_LINES: readonly RetiredGiftLine[] = [
+    { general: 'cao-zhi', tag: 'tag_horse', level: 'liked', index: 1 },
+    { general: 'cao-zhi', tag: 'tag_wine', level: 'liked', index: 0 },
+];
+
+/** 依 RETIRED_GIFT_LINES 濾掉該武將的退場句；沒有要濾的就原樣回傳。 */
+function dropRetiredLines(generalId: string, data: GiftGeneralFile): GiftGeneralFile {
+    const hit = RETIRED_GIFT_LINES.filter((r) => r.general === generalId);
+    if (hit.length === 0) return data;
+    const out: GiftGeneralFile = {};
+    (Object.keys(data) as GiftTag[]).forEach((tag) => {
+        const byLevel = data[tag];
+        if (!byLevel) return;
+        const next: Partial<Record<GiftLevel, string[]>> = {};
+        (Object.keys(byLevel) as GiftLevel[]).forEach((level) => {
+            next[level] = (byLevel[level] ?? []).filter((_, i) => !hit.some((r) => r.tag === tag && r.level === level && r.index === i));
+        });
+        out[tag] = next;
+    });
+    return out;
 }
 
 /** 每位武將記住最近幾句，挑句時避開 */
@@ -94,12 +123,12 @@ export class GiftReactionService {
     private _ensureGeneral(id: string): Promise<void> {
         if (this._own?.id === id) return Promise.resolve();
         if (this._ownPending?.id === id) return this._ownPending.job;
-        const path = giftGeneralPath(id);
         const entry = { id, job: Promise.resolve() };
-        entry.job = this._deps.loader.load(path).catch(() => null).then((raw) => {
-            const data = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as GiftGeneralFile : null;
+        entry.job = loadLocalizedDialogueFile(this._deps.loader, this._deps.locale(), (loc) => giftGeneralPath(id, loc)).then((loaded) => {
+            const data = loaded ? dropRetiredLines(id, loaded.data as GiftGeneralFile) : null;
+            const path = loaded?.path ?? '';
             // 等檔期間已換人或已全部釋放：這份用不到，直接還回去
-            if (this._ownPending !== entry) { if (data) this._deps.loader.release(path); return; }
+            if (this._ownPending !== entry) { if (loaded) this._deps.loader.release(loaded.path); return; }
             this._ownPending = null;
             this._releaseGeneral();
             this._own = { id, path, data };
@@ -131,11 +160,13 @@ export class GiftReactionService {
         const slot = this._tags.get(tag);
         if (!slot) return null;
         const want: GiftLevel = level ?? this.levelOf(generalId, tag) ?? 'neutral';
-        const translated = slot.data[generalId]?.lines[want] ?? [];
-        const extra = (this._own?.id === generalId ? this._own.data?.[tag]?.[want] : null) ?? [];
+        // 未成年收到酒：只講婉拒、怕誤事那組（disliked），不講開喝、邀酒的句子
+        const bucket: GiftLevel = tag === 'tag_wine' && !isAdultId(generalId) ? 'disliked' : want;
+        const translated = slot.data[generalId]?.lines[bucket] ?? [];
+        const extra = (this._own?.id === generalId ? this._own.data?.[tag]?.[bucket] : null) ?? [];
         const own = slot.path === giftTagPath('zh-TW', tag) || translated.length === 0 ? [...translated, ...extra] : translated;
-        return this._pickFrom(own, generalId, `gift:${tag}:${generalId}:${want}`, want, lastLineId)
-            ?? this._pickFrom(this._generic?.data.gift?.[want] ?? [], generalId, `gift:generic:${want}`, want, lastLineId);
+        return this._pickFrom(own, generalId, `gift:${tag}:${generalId}:${bucket}`, want, lastLineId)
+            ?? this._pickFrom(this._generic?.data.gift?.[bucket] ?? [], generalId, `gift:generic:${bucket}`, want, lastLineId);
     }
 
     /** 先避開最近說過的幾句；全說過就只避開上一句。 */

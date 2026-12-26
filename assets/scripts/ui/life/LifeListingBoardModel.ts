@@ -6,6 +6,7 @@
  *  - 文字全部經 t() 取 i18n 鍵，本檔不寫死玩家可見字串。
  *  - 不修改輸入。
  */
+import { consignSilverOf } from '../../core/economy/PlayerMarketListing';
 import { buildMarketListingBoard, type ListingBoardLabels, type ListingBoardView, type MarketListingBoardParams } from '../../core/economy/MarketListingBoard';
 import type { MarketListing } from '../../core/shared-base/SharedBaseTypes';
 
@@ -49,7 +50,7 @@ export function buildSeasonSummaryText(
     if (sold.length === 0) return t('life.listing_board.summary_none');
     const units = sold.reduce((sum, listing) => sum + listing.count, 0);
     const gold = sold.reduce((sum, listing) => sum + listing.count * listing.unitPriceGold, 0);
-    return t('life.listing_board.summary', String(sold.length), String(units), String(gold));
+    return t('life.listing_board.summary_silver', String(sold.length), String(units), String(consignSilverOf(gold)));
 }
 
 /**
@@ -113,5 +114,5 @@ export function formatListingRowText(
     row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number },
     t: ListingBoardTranslate,
 ): string {
-    return t('life.listing_board.row', row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
+    return t('life.listing_board.row_silver', row.sellerLabel, row.itemLabel, String(row.count), String(consignSilverOf(row.unitPriceGold)));
 }

@@ -65,12 +65,14 @@ export function createGachaSupportDestinyHiddenSuite(): TestSuite {
         assert.isFalse(shop.progress().hidden);
     });
     suite.test('轉蛋頁：教官池左上框不提天命商店，名將池照舊', () => {
-        assert.equals('▸ 教官池說明', briefTag('support'));
+        // 1228-a：教官兌換頁上線，說明框改成兌換入口（仍不是天命商店）
+        assert.equals('▸ 教官池說明 ・ 點此兌換教官卡', briefTag('support'));
         assert.contains(briefTag('general'), '點此開天命商店');
     });
     suite.test('大廳接線：教官池點左上框不開天命商店，提示不再叫玩家去教官池', () => {
         const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
-        assert.contains(lobby, 'if (hidesDestinyValue(pool.poolId)) return;');
+        // 1228-a：改開教官兌換頁，仍不開天命商店
+        assert.contains(lobby, 'if (pool.poolId === MENTOR_POOL_ID) { await this._openSupportExchange(); return; }');
         assert.isFalse(lobby.includes('名將池或教官池'));
     });
     return suite;

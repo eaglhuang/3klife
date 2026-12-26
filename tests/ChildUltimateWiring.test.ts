@@ -15,7 +15,7 @@ const DEFINITIONS: ChildUltimateDefinition[] = [{ ultimateId: 'ult-a', inheritan
 
 function readyChild(id: string, extra: Record<string, unknown> = {}): UnveilingGeneral {
     const child = {
-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
         hiddenFlags: ['mystery-phase'], genes: [], ...extra,
     } as unknown as UnveilingGeneral;

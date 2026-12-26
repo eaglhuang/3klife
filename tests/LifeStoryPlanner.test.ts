@@ -2,6 +2,7 @@
  * LifeStoryPlanner 測試 — 故事規則引擎：三條連續劇接得起來、接續只接一次、關係／店／忙碌限制、
  * 統計（餓→酒樓、Brave→鬧事）、30 分鐘模擬不丟例外、壞資料不丟例外。全程固定種子，不依賴真實時間。
  */
+import { asAdults } from './AdultFixture';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -497,5 +498,5 @@ export function createLifeStoryPlannerSuite(): TestSuite {
         assert.equals(a.total + ':' + a.nulls + ':' + a.kinds.join(','), b.total + ':' + b.nulls + ':' + b.kinds.join(','));
     });
 
-    return suite;
+    return asAdults(suite);
 }

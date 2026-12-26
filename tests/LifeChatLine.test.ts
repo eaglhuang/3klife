@@ -1,6 +1,7 @@
 /**
  * LifeChatLine.test.ts — 大街閒聊先說本人台詞、交情分段、不重複、跟語系走。
  */
+import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
@@ -36,6 +37,32 @@ export function createLifeChatLineSuite(): TestSuite {
         assert.equals(greet.friend[0], v.line('guan-yu', 'chat', 60)!);
     });
 
+    suite.test('R13 抽六位（含孫魯班）：大街閒聊挑到的是本人台詞', async () => {
+        const { v } = voice({ now: 'zh-TW' });
+        await v.prepare();
+        const books = ['greet', 'request', 'thanks'].map((k) => read(`data/affinity-lines/zh-TW/${k}`));
+        const linesOf = (id: string): string[] => books.flatMap((b) => Object.values(b[id] ?? {}).flat() as string[]);
+        const ids = ['sun-lu-ban', 'guan-yu', 'zhang-fei', 'cao-cao', 'zhuge-liang', 'sun-quan'];
+        for (const id of ids) {
+            const others = new Set(ids.filter((o) => o !== id).flatMap(linesOf));
+            for (const friendship of [0, 60]) {
+                const said = v.line(id, 'chat', friendship);
+                assert.isTrue(!!said && linesOf(id).includes(said), `${id} ${said}`);
+                assert.isFalse(others.has(said!), `${id} 說了別人的句子 ${said}`);
+            }
+        }
+    });
+
+    suite.test('R13 大街接線：nextChatLine 先說本人台詞，沒有才用通用句', () => {
+        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
+        const body = (name: string): string => {
+            const i = scene.indexOf(`private ${name}(`);
+            return i < 0 ? '' : scene.slice(i, scene.indexOf('\n    }', i));
+        };
+        assert.isTrue(body('nextChatLine').includes("return this.ownLine(this.realIdOfActor(a.id), 'chat') ?? this.t(actorChatKey(a.id, n));"));
+        assert.isTrue(body('ownLine').includes('return this.chatVoice.line(realId, occasion, FriendshipService.getInstance().get(realId));'));
+    });
+
     suite.test('同一位短時間不重複', async () => {
         const { v } = voice({ now: 'zh-TW' });
         await v.prepare();
@@ -66,8 +93,11 @@ export function createLifeChatLineSuite(): TestSuite {
         const pairs = read('data/pair-dialogues/zh-TW').data;
         const key = Object.keys(pairs)[0];
         const [a, b] = key.split('__');
-        assert.equals(pairs[key].lines[0].A, v.duo(a, b, 0, 0)!);
-        assert.equals(pairs[key].lines[0].B, v.duo(b, a, 1, 0)!);
+        setActualAgeSource(() => 30); // 這條測台詞內容，年齡另見 AdultGate.test
+        try {
+            assert.equals(pairs[key].lines[0].A, v.duo(a, b, 0, 0)!);
+            assert.equals(pairs[key].lines[0].B, v.duo(b, a, 1, 0)!);
+        } finally { setActualAgeSource(null); }
         assert.equals(null, v.line('nobody', 'chat', 0));
     });
 

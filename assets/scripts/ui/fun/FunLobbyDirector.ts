@@ -23,6 +23,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { tryToddlerBarkTap } from './FunToddlerBarkView';
 import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
+import { rewordFateLore } from '../../core/config/FateLoreVisibility';
 
 /** 還沒播的新招募武將（記憶體；大廳沒開時先排著，回大廳補播） */
 const _recruitQueue: StageGeneral[] = [];
@@ -113,7 +114,7 @@ async function runMoonParty(lines: FunStageLines): Promise<boolean> {
         const outcome = await claimFunReward(s.api, { bundleId: beat.bundleId, grantKey: beat.grantKey, sourceKind: 'fun02', sourceRef: id });
         const note = outcome.ok && outcome.applied > 0 && beat.giftName ? env.translate('fun.fun02.gift.line', beat.giftName, String(outcome.applied)) : beat.giftName;
         slots.push({ generalId: id, name: guest.name ?? id });
-        beats.push({ slot: slots.length - 1, speakerName: guest.name ?? id, text: beat.toastText, osText: beat.osText, noteText: note });
+        beats.push({ slot: slots.length - 1, speakerName: guest.name ?? id, text: rewordFateLore(beat.toastText), osText: beat.osText, noteText: note });
     }
     if (slots.length === 0) return false;
     beats.push({ text: env.translate('fun.fun02.close') });

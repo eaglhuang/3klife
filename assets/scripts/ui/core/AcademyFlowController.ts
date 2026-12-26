@@ -17,6 +17,8 @@
  *
  * Unity 對照：像 Presenter，View 只照單顯示（AcademyFlowView 吐 FlowView），按鈕只轉呼叫這裡的方法。
  */
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { awaitsAcademy } from '../../core/systems/BattleRoster';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import type { AcademyBorrowLedger } from '../../core/systems/nurture/AcademyBorrowedSupport';
 import { normalizeOwnSupportDeck, pruneOwnSupportDeck } from '../../core/systems/nurture/AcademyOwnSupportDeck';
@@ -103,6 +105,7 @@ import {
     type AcademySettleSummary,
     type EnrollViewModel,
     type PrepUpcomingStudent, restEnergyOnly,
+    guideTextOf,
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
@@ -243,6 +246,7 @@ export interface AcademyChildLike {
     /** 開局義子標記（PROG-2-9609，11/21 使用者裁決第 29 條）：趙雲、關羽、諸葛亮 */
     adoptSource?: string;
     graduationRating?: string;
+    hiddenFlags?: string[];
     captivity?: unknown;
     /** 宿敵武將 id（外出相遇候選用）；缺值＝沒有宿敵資料 */
     rivalIds?: readonly string[];
@@ -261,6 +265,8 @@ export interface AcademyStagePort<H> {
 export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
     stage?: AcademyStagePort<H>;
+    /** 第一次送人上學：入學不開支援編組、第一堂課點一下就練（沒接視為否） */
+    firstAdmission?(): boolean;
     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
     onSessionClosed?(): void;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
@@ -748,7 +754,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 課程鈕：有舞台時第一下選取看預估、第二下才訓練；沒有舞台時直接訓練 */
     public async tapCourse(stat: AcademyStatKey): Promise<void> {
-        if (this._deps.stage && this._selected !== stat) {
+        const firstLesson = this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
+        if (this._deps.stage && !firstLesson && this._selected !== stat) {
             if (this._busy || this._mode !== 'idle') return;
             this._selected = stat;
             this._refreshSession();
@@ -762,7 +769,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 可選的子嗣：活著、已選宿命或投靠少年或開局義子、尚未結業且未被俘（PROG-2-9609，11/21 使用者裁決第 29 條） */
     public enrollChildren(): AcademyChildLike[] {
         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
-            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter') && !g.graduationRating && !g.captivity);
+            && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
+            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
     }
 
     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */
@@ -770,7 +778,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const rules = academyEnrollRules();
         const minAge = rules.minEnrollAge;
         return this._deps.roster()
-            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && !g.graduationRating && !g.captivity)
+            .filter((g) => (g.status ?? '').toLowerCase() !== 'dead' && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity)
             .filter((g) => (g.age ?? 0) < minAge)
             .map((g) => {
                 const age = Math.floor(g.age ?? 0);
@@ -918,7 +926,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
     public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
         const age = checkEnrollAge(child.age ?? 0);
-        const reasons = this._deps.nurtureBlockReasons(child.id).filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0);
+        // 培育畢業、還沒念學府的：「已畢業」不擋入學
+        const waiting = awaitsAcademy(child as unknown as GeneralConfig);
+        const reasons = this._deps.nurtureBlockReasons(child.id)
+            .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
         return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
     }
 
@@ -1016,7 +1027,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return false;
         }
         // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
-        if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
+        // 第一次入學沒得挑（沒借過、沒編過）：直接用目前教官入學
+        if (!opts.qa && !this._formationConfirmed && !this._deps.firstAdmission?.() && this.openSupportFormation()) return false;
         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
         this._busy = true;
         let tokenTaken = false;
@@ -1032,7 +1044,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._manager.begin(snapshot);
             // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
             const fresh = this._store.read();
-            if (fresh) this._store.write({ ...fresh, onboardingDone: createNewOnboardingDone() });
+            // 第一次入學：阿米的歡迎放台詞列，不另開要按掉的框
+            const welcome = this._deps.firstAdmission?.() ? ACADEMY_GUIDE_STEPS.find((step) => step.id === 'welcome') : undefined;
+            if (fresh) {
+                const committed = welcome ? { ...fresh.committed, academyGuide: markAcademyGuideStepSeen(readAcademyGuideProgress(fresh.committed.academyGuide), welcome.id) } : fresh.committed;
+                this._store.write({ ...fresh, committed, onboardingDone: createNewOnboardingDone() });
+            }
             try {
                 await this._deps.api.saveRecord(this._store.read());
                 this._qid = qid;
@@ -1051,6 +1068,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
+            if (welcome) this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body);
             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
@@ -2205,7 +2223,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 漏掉的風華祭；已結業且結算過的舊紀錄不再補 */
     private _festivalOwed(snap: Readonly<AcademyStateSnapshot>): boolean {
         if (!academyFestivalOwed(snap)) return false;
-        return !snap.graduated || !this._deps.roster().find((g) => g.id === snap.childId)?.graduationRating;
+        const child = this._deps.roster().find((g) => g.id === snap.childId);
+        return !snap.graduated || !child?.graduationRating || awaitsAcademy(child as unknown as GeneralConfig);
     }
 
     /** 進學府時補演（QA 快進、顯示不了或上次中途關掉而漏掉的） */

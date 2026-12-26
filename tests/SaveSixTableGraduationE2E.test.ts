@@ -91,6 +91,8 @@ export function createSaveSixTableGraduationE2ESuite(): TestSuite {
         let guard = 0;
         while (!(world.store.getAll().find((g) => g.id === childId) as UnveilingGeneral).fate && guard++ < 40) await session.advanceSeason();
         world.unveiling.choose(childId, 'accept');
+        // 滿 15 歲才能培育
+        for (let i = 0; i < 40; i++) await session.advanceSeason();
         guard = 0;
         while (session.gameTime.currentMode !== GameTimeMode.Nurture && guard++ < 6) await session.advanceSeason();
         world.nurture.start(childId);

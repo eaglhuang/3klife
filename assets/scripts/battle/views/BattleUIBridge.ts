@@ -983,6 +983,7 @@ export class BattleUIBridge {
         status[type] = describeDeployShortfall(sortie, { troopType: type });
         for (const tier of TALLY_TIERS) status[tallyStatusKey(type, tier)] = describeCardDeploy(sortie, type, tier);
       }
+      status.militia = describeDeployShortfall(sortie, { troopType: 'infantry', militia: true });
     }
     // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
     const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
@@ -1175,7 +1176,7 @@ export class BattleUIBridge {
     if (!row.onActivate) row.onActivate = (role) => this._onSupportActivate(role);
     this._lastSupportEnv = environmentText;
     row.setSlots({
-      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
+      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: [...this._leadBonusLabels(), ...this._generalBuffLabels('player')] } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
       staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus, ...activeOf('staff') },
       logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus, ...activeOf('logistics') },
       reserve: { role: 'reserve' },
@@ -3372,6 +3373,16 @@ export class BattleUIBridge {
   }
 
   /** 主將在棋盤上的化身單位（player-general-*／enemy-general-*）身上的狀態，例「疾行(2)」（PROG-2-1872） */
+  /** 主將快覽要看得出給小兵的加成（1227-b） */
+  private _leadBonusLabels(): string[] {
+    const bonus = this.ctx.ctrl?.playerLeadBonus;
+    if (!bonus) return [];
+    const out: string[] = [];
+    if (bonus.percent !== 0) out.push(hlTranslate('battle.lead.bonus', '統率加成 {0}%', `${bonus.percent > 0 ? '+' : ''}${bonus.percent}`));
+    if (bonus.morale > 0) out.push(hlTranslate('battle.lead.morale', '士氣+{0}', String(bonus.morale)));
+    return out;
+  }
+
   private _generalBuffLabels(side: 'player' | 'enemy'): string[] {
     const state = this.ctx.ctrl?.state;
     if (!state) return [];

@@ -3,7 +3,7 @@
  * LineageMilestonePopupController — 抓周揭曉（三選一）與及冠入學（送入學府／稍後）彈窗。
  *
  * 宿主在換季後、讀檔後呼叫 tryOpen()：隊首有里程碑就開窗。處理完一位自動換下一位，隊列空了就關窗（規格 §三-1）。
- * 「送入學府」交給宿主打開培育介面並選好該子嗣。
+ * 「送入學府」交給宿主打開學府。
  */
 import { GRASP_ITEMS, milestoneDesc, milestoneTitle, type GraspItemId, type LineageMilestone } from '../../core/systems/LineageMilestones';
 import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
@@ -22,12 +22,14 @@ export const GRASP_BUTTONS: Readonly<Record<GraspItemId, { buttonId: string; lab
 
 export type PendingLineageMilestone = LineageMilestone & { generalName: string };
 
-export function lineageMilestoneView(milestone: PendingLineageMilestone): LineageMilestoneView {
+type TranslateOr = (key: string, zhTW: string) => string;
+
+export function lineageMilestoneView(milestone: PendingLineageMilestone, translate: TranslateOr = (_key, zhTW) => zhTW): LineageMilestoneView {
     const grasp = milestone.kind === 'grasp';
     const texts: Record<string, string> = {
         milestoneTitle: milestoneTitle(milestone, milestone.generalName),
         milestoneDesc: milestoneDesc(milestone),
-        milestoneNote: grasp ? GRASP_ITEMS.map((item) => `${item.label}：${item.note}`).join('\n') : '送入學府後會直接打開培育，並把先祖教官排進編成。',
+        milestoneNote: grasp ? GRASP_ITEMS.map((item) => `${item.label}：${item.note}`).join('\n') : translate('ui.lineage.academy_note', '送入學府後可挑先祖教官指導。'),
         sendAcademyLabel: '送入學府',
         milestoneLaterLabel: '稍後再說',
     };
@@ -49,8 +51,9 @@ export interface LineageMilestonePopupDeps<H extends MentorHoldingsHostLike> {
     chooseGrasp(itemId: GraspItemId): Promise<{ ok: true; line: string } | { ok: false; reason: 'none' }>;
     /** 關掉及冠通知；回傳子嗣 id */
     dismissComingOfAge(): Promise<string | null>;
-    /** 送入學府：打開培育並選好該子嗣 */
+    /** 送入學府：打開學府 */
     openAcademy(childId: string): void;
+    translate?: TranslateOr;
     toast(message: string): void;
 }
 
@@ -111,7 +114,7 @@ export class LineageMilestonePopupController<H extends MentorHoldingsHostLike> {
     private _show(): boolean {
         const milestone = this._deps.next();
         if (!milestone || !this._host) return false;
-        this._deps.apply(this._host, lineageMilestoneView(milestone));
+        this._deps.apply(this._host, lineageMilestoneView(milestone, this._deps.translate));
         this._host.node.active = true;
         return true;
     }

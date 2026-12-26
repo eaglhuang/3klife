@@ -1,0 +1,7 @@
+{
+  "task": "1227-b-life-crowd-loyal",
+  "requests": [
+    { "key": "life.where.place.captive", "zhTW": "被俘，不在城裡", "screen": "找人頁", "maxWidth": 220, "note": "我方武將被俘" },
+    { "key": "life.where.place.envoy", "zhTW": "出使中", "screen": "找人頁", "maxWidth": 220, "note": "內政指派出使" }
+  ]
+}

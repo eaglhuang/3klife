@@ -7,6 +7,7 @@
  * SpriteFrame 載入函式可注入，預設走 resources.load；同一節點連續換圖時只採用最後一次的結果。
  * Unity 對照：像一個持有 Transform 根節點的 ThemeBinder，用 tag 找 Image 後換 sprite 與 color。
  */
+import { GradientBackground } from '../components/GradientBackground';
 import { setSpriteFillColor } from '../components/SolidBackground';
 import { Color, Node, resources, Sprite, SpriteFrame, UIOpacity } from 'cc';
 import type { HallTint } from '../../core/systems/HallTheme';
@@ -71,6 +72,8 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
         const node = findUcufNode(this._root, nodeId);
         const rgb = parseHexRgb(tint.color);
         if (!node || !rgb) return;
+        // 夜色的顏色與透明度烘在漸層規格裡：漸層重畫會蓋掉 sprite.color，這裡再上色反而壓淡
+        if (nodeId === LOBBY_HALL_THEME_NODE_IDS.nightTint && node.getComponent(GradientBackground)) return;
         const alpha = Math.round(Math.min(1, Math.max(0, tint.alpha)) * 255);
         const sprite = node.getComponent(Sprite);
         if (sprite) {

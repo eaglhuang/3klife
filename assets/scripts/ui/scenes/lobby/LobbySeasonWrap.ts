@@ -4,7 +4,7 @@
  * 開關關著時 enabled=false，所有方法什麼都不做，大廳照舊出原本的窗。
  */
 import { SEASON_WRAP_PAGE_ENABLED } from '../../../core/systems/SeasonWrap';
-import { fillSeasonWrap, seasonWrapOf, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
+import { fillSeasonWrap, seasonWrapOf, seasonWrapSummaryLines, type SeasonWrapSettle } from '../../../core/systems/SeasonWrapFill';
 import type { SeasonWrapUiState } from '../../season-wrap/SeasonWrapPage';
 
 export type SeasonWrapDomesticCue = NonNullable<SeasonWrapSettle['domestic']>[number];
@@ -44,6 +44,8 @@ export interface LobbySeasonWrapPorts {
     /** 回傳 true 代表現在不能開、已記下稍後再開 */
     hold(open: () => void): boolean;
     seasonLabel(): string;
+    /** 本季摘要寄信箱（同季同 id，不會重複）；重開網頁後清單沒了，從信箱看 */
+    file(season: number, lines: readonly (readonly string[])[]): void;
     mount(view: { state: SeasonWrapUiState; onAccept(): void }): SeasonWrapPageHandle;
 }
 
@@ -82,9 +84,12 @@ export class LobbySeasonWrap {
     public collect(settle: SeasonWrapSettle): void {
         if (!this.enabled) return;
         const wrap = seasonWrapOf(this._ports.session());
-        fillSeasonWrap(wrap, { ...settle, domestic: [...this._domestic, ...(settle.domestic ?? [])] });
+        const full = { ...settle, domestic: [...this._domestic, ...(settle.domestic ?? [])] };
+        fillSeasonWrap(wrap, full);
         this._domestic = [];
         wrap.ready();
+        const lines = seasonWrapSummaryLines(full);
+        if (lines.length) this._ports.file(settle.season, lines);
     }
 
     /**

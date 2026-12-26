@@ -17,7 +17,7 @@ import type { LifeHappening, LifeHappeningKind } from '../assets/scripts/core/li
 import { isLifeBondsEnabled, lifeBondsHeldBackRoots, setLifeBondsEnabled } from '../assets/scripts/core/life/LifeBonds';
 import { validateSyncFullSaveKeys, validateSyncPatchValues } from '../server/schema/sync06-patch-whitelist';
 import {
-    buildThreads, LETTER_GIFT_GOLD, letterReplyOf, LifeLetterReplies, replyToLetter, type LifeChatBubble, type LifeChatLines,
+    buildThreads, LETTER_GIFT_PERSONAL, LETTER_GIFT_SILVER, letterReplyOf, LifeLetterReplies, replyToLetter, type LifeChatBubble, type LifeChatLines,
 } from '../assets/scripts/ui/life/LifeChatModel';
 import { ECONOMY_SAVE_DEFAULT } from '../assets/scripts/core/shared-base/SharedBaseTypes';
 import rules from '../assets/resources/data/life-story-rules.json';
@@ -467,41 +467,44 @@ export function createLifeStorySyncSuite(): TestSuite {
         const memory = new LifeLetterReplies();
         const first = lettersOf(s).find((b) => b.speakerId === 'g_a')!;
         const snapshots: any[] = [];
+        let silver = 100;
+        const purse = { balance: () => silver, spend: (_c: string, n: number) => { if (silver < n) return false; silver -= n; return true; } };
         const spy = {
             get economySlice() { return s.economySlice; },
             replyLifeLetter: s.replyLifeLetter.bind(s),
             commitEconomySlice: s.commitEconomySlice.bind(s),
             save: async () => { snapshots.push(await s.save()); },
         };
-        assert.isTrue((await replyToLetter(spy, first, 'gift', memory)).ok);
+        assert.isTrue((await replyToLetter(spy, first, 'gift', memory, purse)).ok);
         assert.equals(1, snapshots.length);
-        assert.equals(100 - LETTER_GIFT_GOLD, snapshots[0].economy.treasury.gold);
+        assert.equals(100, snapshots[0].economy.treasury.gold);
+        assert.equals(100 - LETTER_GIFT_SILVER, silver);
         assert.equals('gift', snapshots[0].lifeStory.big[0].ra);
         assert.equals('gift', snapshots[0].lifeStory.pairs['g_a|g_b'][0].ra);
         const r = await reload(adapter);
         const same = lettersOf(r).filter((b) => b.speakerId === 'g_a');
         assert.equals(2, same.length);
         assert.isTrue(same.every((b) => letterReplyOf(b, new LifeLetterReplies()) === 'gift'));
-        for (const b of same) assert.isTrue((await replyToLetter(r, b, 'gift', new LifeLetterReplies())).ok === false);
+        for (const b of same) assert.isTrue((await replyToLetter(r, b, 'gift', new LifeLetterReplies(), purse)).ok === false);
         // 畫面拿舊泡泡再按一次也不扣
-        assert.isTrue((await replyToLetter(r, first, 'gift', new LifeLetterReplies())).ok === false);
-        assert.equals(100 - LETTER_GIFT_GOLD, r.economySlice!.treasury.gold);
-        assert.equals(LETTER_GIFT_GOLD, r.economySlice!.personalGold['g_a']);
+        assert.isTrue((await replyToLetter(r, first, 'gift', new LifeLetterReplies(), purse)).ok === false);
+        assert.equals(100, r.economySlice!.treasury.gold);
+        assert.equals(LETTER_GIFT_PERSONAL, r.economySlice!.personalGold['g_a']);
         assert.isTrue(lettersOf(r).filter((b) => b.speakerId === 'g_b').every((b) => b.replied === null));
         // pairs 被新事件擠掉後，big 副本仍記得
         [3, 4, 5].forEach((season) => r.recordLifeStory(pairEv('g_a', 'g_b', season)));
         assert.isTrue(lettersOf(r).some((b) => b.ref!.season === 2 && b.speakerId === 'g_a' && b.replied === 'gift'));
     });
 
-    suite.test('知道了、叫他回來也記進存檔；府庫不足不記', async () => {
+    suite.test('知道了、叫他回來也記進存檔；銀兩不足不記', async () => {
         // 要雙方都有台詞，用真的規則 id
         const { s, adapter } = await withLetters([{ ...pairEv('g_a', 'g_b', 1), extra: { ruleId: rules.rules[0].id } }]);
         const of = (g: GameSession, id: string): LifeChatBubble => lettersOf(g).find((b) => b.speakerId === id)!;
-        assert.isTrue((await replyToLetter(s, of(s, 'g_a'), 'ack', new LifeLetterReplies())).ok);
-        s.commitEconomySlice({ ...s.economySlice!, treasury: { gold: 0, grain: 0 } });
-        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'gift', new LifeLetterReplies())).ok === false);
+        const purse = { balance: () => 0, spend: () => false };
+        assert.isTrue((await replyToLetter(s, of(s, 'g_a'), 'ack', new LifeLetterReplies(), purse)).ok);
+        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'gift', new LifeLetterReplies(), purse)).ok === false);
         assert.equals(null, of(s, 'g_b').replied);
-        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'recall', new LifeLetterReplies())).ok);
+        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'recall', new LifeLetterReplies(), purse)).ok);
         const r = await reload(adapter);
         assert.equals('ack', of(r, 'g_a').replied);
         assert.equals('recall', of(r, 'g_b').replied);
@@ -511,7 +514,7 @@ export function createLifeStorySyncSuite(): TestSuite {
         const { s } = await withLetters([pairEv('g_a', 'g_b', 1), pairEv('g_a', 'g_b', 1)]);
         const mine = (): LifeChatBubble[] => lettersOf(s).filter((b) => b.speakerId === 'g_a' && b.id.indexOf('g_a#') === 0);
         assert.equals(2, mine().length);
-        await replyToLetter(s, mine()[0], 'ack', new LifeLetterReplies());
+        await replyToLetter(s, mine()[0], 'ack', new LifeLetterReplies(), { balance: () => 0, spend: () => false });
         assert.equals('ack', mine()[0].replied);
         assert.equals(null, mine()[1].replied);
         const story = JSON.parse(JSON.stringify(s.lifeStory));

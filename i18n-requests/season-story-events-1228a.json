@@ -1,0 +1,40 @@
+{
+  "task": "season-story-events-1228a",
+  "requests": [
+    {
+      "key": "ui.season_story.cl03.title",
+      "zhTW": "（線索 CL-03 標題待寫）",
+      "screen": "season-story-card",
+      "maxWidth": 14,
+      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：大喝震敵時，四周揚塵隱約裂出一道霜白虎額「王」字紋。"
+    },
+    {
+      "key": "ui.season_story.cl03.body",
+      "zhTW": "（線索 CL-03 文字待寫）",
+      "screen": "season-story-card",
+      "maxWidth": 60,
+      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：大喝震敵時，四周揚塵隱約裂出一道霜白虎額「王」字紋。"
+    },
+    {
+      "key": "ui.season_story.cl63.title",
+      "zhTW": "（線索 CL-63 標題待寫）",
+      "screen": "season-story-card",
+      "maxWidth": 14,
+      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：烤餅攤主不自覺每次都在太陽正偏一寸時喊出完全相同節奏的叫賣聲。"
+    },
+    {
+      "key": "ui.season_story.cl63.body",
+      "zhTW": "（線索 CL-63 文字待寫）",
+      "screen": "season-story-card",
+      "maxWidth": 60,
+      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：烤餅攤主不自覺每次都在太陽正偏一寸時喊出完全相同節奏的叫賣聲。"
+    },
+    {
+      "key": "ui.season_story.fast_forward_reason",
+      "zhTW": "有新的見聞",
+      "screen": "lobby-fast-forward",
+      "maxWidth": 10,
+      "note": "快進停下的原因，接在「快進 N 季，來到某年某季：」後面的提示。"
+    }
+  ]
+}

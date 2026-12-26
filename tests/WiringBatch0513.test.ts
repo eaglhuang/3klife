@@ -64,7 +64,7 @@ function supportDef(): SupportCardDef {
 
 function mentorCard(sourceGeneralId: string): MentorCard {
     const generalSnapshot = chooseFate(unveilGeneral({
-        id: sourceGeneralId, name: sourceGeneralId, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id: sourceGeneralId, name: sourceGeneralId, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
     } as unknown as UnveilingGeneral).general, 'accept') as unknown as GeneralConfig;
     return {
@@ -231,7 +231,7 @@ export function createWiringBatch0513Suite(): TestSuite {
 
 function unveilChild(id: string): UnveilingGeneral {
     const raw = {
-        id, name: id, faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800,
+        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
         str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [],
     } as unknown as UnveilingGeneral;
     return chooseFate(unveilGeneral(raw).general, 'accept') as unknown as UnveilingGeneral;

@@ -15,6 +15,13 @@ import { generateFrontierRaids, type FrontierRaidParams } from './FrontierRaidEv
 import type { GradedEvent } from './SeasonShowTypes';
 import type { ShowScriptInput } from './SeasonShowStage';
 
+/**
+ * 正式遊戲路徑是否播放季末亂數事件（SeasonEventGenerator 易主／攻城／結盟／叛變，以及邊疆部族劫掠）。
+ * 預設 false：大地圖演出只演真實紀錄（外交佇列、真實城池），亂數事件不改城旗、不寫世界消息。
+ * 要重新啟用亂數事件（僅限開發驗收）時改成 true；亂數程式碼保留，測試與模擬工具仍直接呼叫。
+ */
+export const SEASON_RANDOM_EVENTS_SHOW = false;
+
 export interface SeasonCycleWorld {
     readonly cities: readonly GenCity[];
     readonly roads: readonly GenRoad[];
@@ -45,7 +52,10 @@ export function createSeasonCycle(opts: {
     frontier?: FrontierRaidParams;
     /** 不列入攻下與倒戈的城（玩家根據地州） */
     shieldedCityIds?: readonly string[];
+    /** 是否產生亂數事件（與邊疆部族劫掠）；預設 true＝舊行為。false 時季只推進序號，事件為空、狀態不變。 */
+    randomEvents?: boolean;
 }): SeasonCycle {
+    const random = opts.randomEvents !== false;
     let state = initialGenState(opts.world.startOwners);
     let next = opts.startSeason ?? 0;
     let last: SeasonCycleStep | null = null;
@@ -61,7 +71,7 @@ export function createSeasonCycle(opts: {
             }
             let events: GradedEvent[] = [];
             let exiled: string[] = [];
-            for (let s = next; s <= seasonIndex; s++) {
+            for (let s = next; random && s <= seasonIndex; s++) {
                 const r = generateSeasonEvents({
                     season: s, seed: opts.seed, cities: opts.world.cities, roads: opts.world.roads, state, params: opts.params,
                     shieldedCityIds: opts.shieldedCityIds,

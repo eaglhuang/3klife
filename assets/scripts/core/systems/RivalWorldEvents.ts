@@ -179,7 +179,7 @@ export function battleWorldEvents(params: BattleWorldEventParams): WorldEventInp
         ...at,
     });
     if (battle.territoryGained) {
-        out.push({ season, kind: 'occupy', source: 'player', nationId, message: `奪下 ${nationName} 一塊領地`, playerWon: true, ...at });
+        out.push({ season, kind: 'occupy', source: 'player', nationId, message: `${nationName} 失去一塊領地`, playerWon: true, ...at });
     }
     return out;
 }

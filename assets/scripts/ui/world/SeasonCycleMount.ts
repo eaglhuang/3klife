@@ -18,7 +18,7 @@ import { JsonAsset, resources } from 'cc';
 import { normalizeGenParams } from '../../core/world/SeasonEventGenerator';
 import { buildSeasonCycleWorld, seasonSeedOf, swornNationIdsOf, type SwornPactLike, type WorldGeoLike } from '../../core/world/SeasonCycleWorld';
 import { normalizeRaidParams } from '../../core/world/FrontierRaidEvents';
-import { changedOwners, createSeasonCycle, createSeasonCycleSink, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
+import { changedOwners, createSeasonCycle, createSeasonCycleSink, SEASON_RANDOM_EVENTS_SHOW, toShowScriptInput, type SeasonCycleStep } from '../../core/world/SeasonShowCycle';
 import type { SeasonShowStageTuning } from '../../core/world/SeasonShowStage';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import { deriveEarsPlanB, hopsFromWorldGeo, parseCredibilityParams, type CredibilityParams, type HopsFinder } from '../../core/world/SeasonShowCredibility';
@@ -31,6 +31,7 @@ import { setParadeAboutYou } from '../../core/world/ParadeAboutYou';
 import { ownerChangeFxOn } from '../../core/world/OwnerChangeFx';
 import { PARADE_TEXTS } from '../../core/world/SeasonParade';
 import { setSeasonWorldNews, worldNewsLines } from '../../core/world/SeasonWorldNews';
+import { withoutSimulatedCaptures, worldTableOn } from '../../core/world/CityStartOwners';
 import { cityZhFallback } from '../../core/world/CityZhNames';
 import { cityName } from './anim/WorldMapCityNames';
 import { isKnownLord, seasonLordName, TRIBE_CAMPS } from './SeasonLordNames';
@@ -76,11 +77,12 @@ function aboutYouFirstOn(tuning: unknown): boolean {
     return /[?&]aboutYouFirst=1(&|$)/.test(search);
 }
 
-/** 功能旗標：season-show-tuning 的 worldDiplomacy（預設 false），驗收可用網址 ?worldDiplomacyShow=1 */
+/**
+ * 季末演出的真實事件佇列（交易／送禮／外交／會盟，取自 GameSession.peekWorldEvents）：預設開啟，
+ * 佇列沒有事件就不播。season-show-tuning 的 worldDiplomacy 設為 false 才關。
+ */
 function worldDiplomacyOn(tuning: unknown): boolean {
-    if ((tuning as { worldDiplomacy?: boolean }).worldDiplomacy === true) return true;
-    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    return /[?&]worldDiplomacyShow=1(&|$)/.test(search);
+    return (tuning as { worldDiplomacy?: boolean }).worldDiplomacy !== false;
 }
 
 const SEASON_NAMES = ['春季', '夏季', '秋季', '冬季'];
@@ -109,7 +111,7 @@ interface SeasonWorldLink {
 }
 
 /** 目前掛著的季末世界：同一份存檔只建一次，重進大廳時只換地圖入口 */
-let live: { session: SeasonSinkSession; clanUuid: string; entry: WorldMapEntry; canShow: () => boolean; link: SeasonWorldLink | null } | null = null;
+let live: { session: SeasonSinkSession; clanUuid: string; entry: WorldMapEntry; canShow: () => boolean; link: SeasonWorldLink | null; randomEvents: boolean } | null = null;
 /** 開發驗收（__seasonCycleDemo）時強制演出，不看使用者的自動演開關。 */
 let forceShow = false;
 
@@ -119,9 +121,10 @@ let forceShow = false;
  */
 export function mountSeasonAutoShow(
     session: SeasonSinkSession, entry: WorldMapEntry, onWorldReport?: WorldReportSubscriber, canShow: () => boolean = () => true,
+    randomEvents: boolean = SEASON_RANDOM_EVENTS_SHOW,
 ): void {
     registerCycleDemoHook(session, entry);
-    if (live && live.session === session && live.clanUuid === session.clanUuid
+    if (live && live.session === session && live.clanUuid === session.clanUuid && live.randomEvents === randomEvents
         && (!live.link || live.link.seasons() === (session.seasonsElapsed ?? live.link.seasons()))) {
         const sameMap = live.entry === entry;
         live.entry = entry;
@@ -130,11 +133,11 @@ export function mountSeasonAutoShow(
         if (!(sameMap && entry.isSeasonShowRunning)) live.link?.sync();
         return;
     }
-    const mine: NonNullable<typeof live> = { session, clanUuid: session.clanUuid, entry, canShow, link: null };
+    const mine: NonNullable<typeof live> = { session, clanUuid: session.clanUuid, entry, canShow, link: null, randomEvents };
     live = mine;
     // 舊世界先卸下，載入期間換季不會推進到別份存檔的世界
     session.setSeasonWorldSink(null);
-    buildSeasonSink(session, () => mine.entry, onWorldReport, () => mine.canShow()).then((link) => {
+    buildSeasonSink(session, () => mine.entry, onWorldReport, () => mine.canShow(), randomEvents).then((link) => {
         if (live !== mine) return;
         mine.link = link;
         session.setSeasonWorldSink(link.sink);
@@ -156,7 +159,8 @@ function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry)
             playerHallMapSeat: session.playerHallMapSeat,
             swornState: () => session.swornState(),
         };
-        buildSeasonSink(demoSession, () => entry).then(({ sink }) => {
+        // 開發驗收用：這裡明確開啟亂數事件，不受正式路徑預設影響
+        buildSeasonSink(demoSession, () => entry, undefined, () => true, true).then(({ sink }) => {
             const total = typeof n === 'number' && n > 0 ? Math.floor(n) : 4;
             forceShow = true;
             for (let i = 0; i < total; i++) {
@@ -169,6 +173,7 @@ function registerCycleDemoHook(session: SeasonSinkSession, entry: WorldMapEntry)
 
 function buildSeasonSink(
     session: SeasonSinkSession, entryOf: () => WorldMapEntry, onWorldReport?: WorldReportSubscriber, canShow: () => boolean = () => true,
+    randomEvents: boolean = SEASON_RANDOM_EVENTS_SHOW,
 ): Promise<SeasonWorldLink> {
     return Promise.all([
         loadJson('data/world-geo.v1'),
@@ -193,11 +198,14 @@ function buildSeasonSink(
             frontier: normalizeRaidParams(raidRaw),
             // 玩家根據地州的城不演被攻下或倒戈（PROG-2-12767），演出、小報、資訊卡同一份來源
             shieldedCityIds: homeCityIds,
+            // 亂數易主／攻城等事件預設不產生（SEASON_RANDOM_EVENTS_SHOW），正式路徑只演真實紀錄
+            randomEvents,
         });
         // 補算到上一季（不播演出）；結果由玩家 id 與季數決定，和一路玩下來相同
         const elapsed = session.seasonsElapsed ?? 0;
         const dipOn = worldDiplomacyOn(tuning);
-        const restore = restoreOwnersOn(tuning);
+        // 開局城主表開著時一律不把推演的歸屬蓋回地圖
+        const restore = restoreOwnersOn(tuning) && !worldTableOn();
         // 不還原歸屬時，地圖以存檔為準：沒在地圖上演過的易主不能寫進資訊卡，否則文字和州色互相矛盾
         const mapVisible = (rs: CityEventRecord[]): CityEventRecord[] => (restore ? rs : rs.filter((x) => x.kind !== 'captured' && x.kind !== 'defection'));
         // 逐季補算（結果與一次補算相同），近三季的大事順便留下給資訊卡
@@ -271,7 +279,9 @@ function buildSeasonSink(
         // 大勢事件在換季中段才產生，晚於 sink：旗標開時先扣住本季演出，等結算通知再併入
         let held: (() => void) | null = null;
         onWorldReport?.(() => { const run = held; held = null; run?.(); });
-        const sink = createSeasonCycleSink(cycle, (step) => {
+        const sink = createSeasonCycleSink(cycle, (full) => {
+            // 開關關著時 graded 就是原陣列
+            const step: SeasonCycleStep = { ...full, graded: withoutSimulatedCaptures(full.graded) };
             held?.();
             held = null;
             pendingReveal?.();

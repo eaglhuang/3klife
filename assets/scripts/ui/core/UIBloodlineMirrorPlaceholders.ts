@@ -7,6 +7,7 @@
 import { Label, Node, Sprite } from 'cc';
 import { SolidBackground } from '../components/SolidBackground';
 import type { UITemplateBinder } from './UITemplateBinder';
+import { fillMirrorRow } from './UIBloodlineMirrorTransitionLayout';
 
 /** 只在有正式圖時顯示 */
 export const MIRROR_ART_SLOTS: readonly string[] = [
@@ -42,4 +43,6 @@ export function hideEmptyMirrorPlaceholders(binder: UITemplateBinder): void {
     }
     const rail = binder.getNode('StoryRail');
     if (rail) rail.active = anyCell || hasArt(rail);
+    const crest = binder.getNode('CrestLabel')?.getComponent(Label);
+    if (crest) fillMirrorRow(binder, crest.string);
 }
