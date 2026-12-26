@@ -54,6 +54,12 @@ export function shiftMorale(unit: MoraleCarrier, delta: number): void {
   unit.moraleTurns = MORALE_DURATION_TURNS;
 }
 
+/** 只扣士氣：身上有計時中的士氣就照原本剩餘回合（扣分不能變成幫增益延長），沒有才開一段新的 */
+export function penalizeMorale(unit: MoraleCarrier, cost: number): void {
+  if (unit.moraleTurns <= 0) shiftMorale(unit, -cost);
+  else unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
+}
+
 /** 單位回合頭遞減；歸零時士氣清為 0。回傳遞減後是否仍有效。 */
 export function advanceMorale(unit: MoraleCarrier): boolean {
   if (unit.moraleTurns <= 0) {

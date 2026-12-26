@@ -10,7 +10,7 @@ import {
   DUEL_CHOICE_RULES, autoDuelReply, declineCostOf, duelPercent,
   type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
 } from "../../core/systems/DuelChoice";
-import { shiftMorale } from "../shared/Morale";
+import { penalizeMorale } from "../shared/Morale";
 import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
 import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
 import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
@@ -83,7 +83,7 @@ export class BattleGeneralDuelFlow {
   public lastDuelWinner: Faction | null = null;
   private pendingChoice: DuelChoiceRequest | null = null;
   private choiceSerial = 0;
-  /** 我方主動那一問，同一回合只問一次 */
+  /** 我方主動那一問一場只問一次；記回合是為了同一回合不接著叫陣。-1＝還沒問過 */
   private askedTurn = -1;
   private enemyCalledOut = false;
   /** 玩家（或代打）每次的選擇，照發生順序；同樣的輸入照著回覆就能重現 */
@@ -257,10 +257,11 @@ export class BattleGeneralDuelFlow {
     if (!mine || !foe || mine.isDead() || foe.isDead()) return null;
     const turn = services().battle.getSnapshot().turn;
     let initiator: DuelInitiator;
-    if (playerFacing && this.askedTurn !== turn) {
+    if (state.battleEndAnnounced) return null;
+    if (playerFacing && this.askedTurn < 0) {
       initiator = "player";
       this.askedTurn = turn;
-    } else if (!this.enemyCalledOut && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
+    } else if (!this.enemyCalledOut && this.askedTurn !== turn && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
       && !(this.context.isEnemyForcedToAcceptDuel?.() ?? false)
       && duelPercent(this.estimateDuelOdds(Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
       && enemyWilling()) {
@@ -324,7 +325,7 @@ export class BattleGeneralDuelFlow {
 
     // 拒戰方（不分敵我）場上部隊掉士氣
     this.context.state.units.forEach((unit) => {
-      if (unit.faction === defenderFaction) shiftMorale(unit, -DUEL_CHOICE_RULES.declineMoraleCost);
+      if (unit.faction === defenderFaction) penalizeMorale(unit, DUEL_CHOICE_RULES.declineMoraleCost);
     });
     svc.event.emit(EVENT_NAMES.GeneralDuelRejected, {
       rejectedFaction: defenderFaction,

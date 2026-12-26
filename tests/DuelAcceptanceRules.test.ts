@@ -159,5 +159,34 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         }
     });
 
+    suite.test('戰鬥已結束不再問也不叫陣', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        ctrl.state.battleEndAnnounced = true;
+        assert.equals(null, ctrl['duelFlow'].offerDuelChoice(true, () => true));
+    });
+
+    suite.test('我方那一問一場只問一次；同一回合不接著叫陣；扣士氣不延長原有增益', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        const flow = ctrl['duelFlow'];
+        const battle = services().battle;
+        const original = battle.getSnapshot;
+        let turn = 3;
+        battle.getSnapshot = () => ({ ...original.call(battle), turn });
+        try {
+            ctrl.answerDuelChoice(flow.offerDuelChoice(true, () => true)!.id, 'decline');
+            assert.equals(null, flow.offerDuelChoice(true, () => true), '同回合');
+            turn = 4;
+            const call = flow.offerDuelChoice(true, () => true)!;
+            assert.equals('enemy', call.initiator);
+            const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+            mine.morale = 20; mine.moraleTurns = 1;
+            ctrl.answerDuelChoice(call.id, 'decline');
+            assert.equals(15, mine.morale);
+            assert.equals(1, mine.moraleTurns);
+        } finally {
+            battle.getSnapshot = original;
+        }
+    });
+
     return suite;
 }
