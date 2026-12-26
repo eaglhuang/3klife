@@ -701,7 +701,12 @@ export class TurnFlowManager {
       c.battleLogPanel?.append(line);
       c.deployRuntime?.showToast(line, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       this._duelDecisionPending = true;
-      this.scene.scheduleOnce(() => { if (this._duelDecisionPending) void this._onDuelReply(request, reply); }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
+      this.scene.scheduleOnce(() => {
+        if (!this._duelDecisionPending || !this.scene.isValid) return;
+        // 停頓期間玩家關掉代打＝接手：不照代打打下去，改問玩家
+        if (!this.bridge.isAutoPlayActive) { this._showDuelChallengePanel(request); return; }
+        void this._onDuelReply(request, reply);
+      }, BATTLE_TURN_FLOW_TIMING.autoDuelDecisionDelaySec);
       return;
     }
 
