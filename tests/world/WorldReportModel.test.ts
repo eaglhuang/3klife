@@ -4,6 +4,7 @@
 import { assert, TestSuite } from '../TestRunner';
 import { buildWorldReportView, latestTransferOf, transferCardLine, type WorldReportNames, type WorldReportView } from '../../assets/scripts/core/world/WorldReportModel';
 import { layoutTopBar } from '../../assets/scripts/ui/world/WorldMapTopBar';
+import { portraitChrome } from '../../assets/scripts/ui/world/WorldMapPortrait';
 import type { LordWorldEvent, WorldWar } from '../../assets/scripts/core/world/WorldEventContract';
 import { WORLD_REPORT_DEMO_ALLOWED, WORLD_REPORT_ENABLED, worldReportInputOf } from '../../assets/scripts/core/world/WorldReportFlags';
 import { DEMO_WORLD_REPORT_EVENTS, DEMO_WORLD_REPORT_NAMES, DEMO_WORLD_REPORT_WARS } from '../../assets/scripts/core/world/WorldReportDemoData';
@@ -110,6 +111,15 @@ export function createWorldReportModelSuite(): TestSuite {
         if (r) {
             assert.isTrue(r.x + r.w / 2 <= on.auto.x - on.auto.w / 2, '戰報鈕不壓到自動演鈕');
             assert.equals(off.auto.x, on.auto.x, '加戰報鈕不移動既有按鈕');
+        }
+    });
+
+    suite.test('直式戰報鈕：與返回、季末演出、回我城互不重疊', () => {
+        const hit = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }): boolean =>
+            Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+        for (const [W, H] of [[375, 812], [390, 844], [360, 800]]) {
+            const c = portraitChrome({ W, H, unitsPerPt: 1, safeTop: 0, safeBottom: 0 });
+            for (const o of [c.back, c.show, c.home]) assert.isFalse(hit(c.report, o), `${W}x${H} 戰報鈕不壓到其他鈕`);
         }
     });
 
