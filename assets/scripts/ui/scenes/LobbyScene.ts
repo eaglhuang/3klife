@@ -138,6 +138,7 @@ import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
 import { YearReportController } from '../core/YearReportController';
+import { renderYearReportPage } from '../components/YearReportPage';
 import { isStageUnlocked } from '../../core/systems/StageChainProgress';
 import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
 import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
@@ -839,7 +840,7 @@ export class LobbyScene extends Component {
     private _daughterRoute: DaughterRoutePopupController | null = null;
     private _marriageProposalHost: UIScreenPreviewHost | null = null;
     private _marriageProposal: MarriageProposalPopupController | null = null;
-    private _yearReport: YearReportController<UIScreenPreviewHost> | null = null;
+    private _yearReport: YearReportController<{ node: Node }> | null = null;
     private _prisoner: PrisonerDisposalController | null = null;
     private _prisonerArt: BigImageHandle<SpriteFrame> | null = null;
     private _pendingBadgeSeq = 0;
@@ -6985,6 +6986,7 @@ export class LobbyScene extends Component {
      */
     private readonly _tickOverlayRules = (): void => {
         this._pumpAutoPopups();
+        this._yearReport?.flush();
         if (this._dailyReportWaitsForWindow && !this._choiceWindowOpen()) { this._dailyReportWaitsForWindow = false; this._openDailyReportIfPending(); }
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
@@ -8243,12 +8245,28 @@ export class LobbyScene extends Component {
         if (pool) void this._applyGachaApiTexts(pool);
     }
 
-    /** 年報畫面（UI_YEAR_REPORT，TIME-07）：年末 YearEnded 時彈出，文字走 zh-TW 預設退回 */
+    /** 年報整頁的宿主：畫面由 YearReportPage 用程式畫，節點名沿用 YearReportHost（排隊與整頁判斷認這個名字） */
+    private _mountYearReportHost(): { node: Node } {
+        const hostNode = this.node.getChildByName('YearReportHost') ?? new Node('YearReportHost');
+        hostNode.active = false;
+        hostNode.layer = this.node.layer;
+        setMaterialScope(hostNode, 'porcelain');
+        if (!hostNode.parent) hostNode.parent = this.node;
+        this._ensureWidget(hostNode);
+        if (BlockInputEvents && !hostNode.getComponent(BlockInputEvents)) hostNode.addComponent(BlockInputEvents);
+        return { node: hostNode };
+    }
+
+    /** 年報畫面（UI_YEAR_REPORT，TIME-07）：年末 YearEnded 時彈出，文字缺翻譯時退回 zh-TW */
     private async _mountYearReport(): Promise<void> {
-        this._yearReport = new YearReportController<UIScreenPreviewHost>({
-            mountHost: (bindings) => this._mountPreviewScreenHost('YearReportHost', 'year-report-screen', bindings),
-            lookup: (key: string, ...args: string[]): string => services().i18n.t(key, ...args),
+        const personOf = (id: string): GeneralConfig | undefined => this._generals.find((g) => g.id === id) ?? services().session.roster.find((g) => g.id === id);
+        this._yearReport = new YearReportController<{ node: Node }>({
+            mountHost: async () => this._mountYearReportHost(),
+            translate: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+            nameOf: (id) => personOf(id)?.name ?? id,
+            render: (host, model, onConfirm) => renderYearReportPage(host.node, model, onConfirm, personOf),
             bringToFront: (host) => this._bringNodeToFront(host.node),
+            isBlocked: () => !this._eventModals.isIdle() || this._choiceWindowOpen(),
         });
         await this._yearReport.mount();
         this._sessionEventUnsubscribers.push(
@@ -8850,7 +8868,7 @@ export class LobbyScene extends Component {
                     if (yearReport) { this._yearReport?.open(yearReport); reportUp = true; } else this._openYearEndCeremony();
                 },
                 isOpen: () => {
-                    if (reportUp && reportHost()?.active) return true;
+                    if (reportUp && (reportHost()?.active || this._yearReport?.isPending)) return true;
                     if (reportUp) { reportUp = false; this._openYearEndCeremony(); }
                     return active(this._ceremonyHost);
                 },

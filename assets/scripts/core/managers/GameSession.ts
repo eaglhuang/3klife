@@ -9275,7 +9275,8 @@ export class GameSession implements AcademyRecordPort {
         this._yearAgingEvents.push(...agingEvents);
         let yearReport: YearReport | undefined;
         if (advance.yearEnded) {
-            yearReport = buildYearReport(advance.previous.currentYear, this._yearAgingEvents, listUnwedEligible(this._roster.getAll()).map((general) => general.name || general.id), this._yearEndDefenseResult);
+            const unwed = listUnwedEligible(this._roster.getAll());
+            yearReport = buildYearReport(advance.previous.currentYear, this._yearAgingEvents, unwed.map((general) => general.name || general.id), this._yearEndDefenseResult, unwed.map((general) => general.id));
             this._yearAgingEvents = [];
         }
         const comingOfAge = advance.yearEnded ? this._liveDaughters(this._tickDaughtersOneYear()) : [];
