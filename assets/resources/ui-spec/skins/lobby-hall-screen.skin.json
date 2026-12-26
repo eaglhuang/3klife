@@ -1832,6 +1832,10 @@
       "horizontalAlign": "START",
       "verticalAlign": "CENTER"
     },
+    "auto.lobby-hall-screen.sandbox-base": {
+      "kind": "color-rect",
+      "color": "#4A5A46"
+    },
     "auto.lobby-hall-screen.lobbyhallscreen_div_53": {
       "kind": "sprite-frame",
       "path": "sprites/ui_bg/lobby_hall_map_preview_lite",
