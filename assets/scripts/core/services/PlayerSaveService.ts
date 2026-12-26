@@ -1229,15 +1229,25 @@ export class PlayerSaveService {
         if (this.saveBlocked) return false;
         try {
             await this._ensureReady();
-            const job = this._writing.then(async () => {
-                if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
-            });
-            this._writing = job.catch(() => undefined);
-            await job;
+            await this._compareRev();
         } catch {
             return false;
         }
         return !this.saveBlocked;
+    }
+
+    /**
+     * 讀版本戳並和本分頁記得的那份比對，不同就停止存檔。回傳讀到的版本戳。
+     * 排在存檔佇列後面，自己正在寫的那筆不會被誤認成別的分頁。
+     */
+    private _compareRev(): Promise<number> {
+        const job = this._writing.then(async () => {
+            const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+            if (this._seenRev !== null && rev !== this._seenRev) this._staleTab = true;
+            return rev;
+        });
+        this._writing = job.catch(() => undefined);
+        return job;
     }
 
     /** 名冊快取（localStorage，同步寫入）是否不可覆寫；放棄舊檔、重新開始之後清快取要放行 */
@@ -1328,8 +1338,9 @@ export class PlayerSaveService {
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
         if (this._halfCleared) throw new Error('[PlayerSaveService] 舊檔只清掉一部分，請重新放棄或重新開啟遊戲');
-        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
-        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的。
+        // 重讀時版本戳變了代表別的分頁寫過：照樣讀出給畫面用，但本分頁停存（舊版程式重讀新版存檔會削掉它不認得的數值）
+        const rev = await this._compareRev();
         const snapshot = await this._readMain();
         this._readRev = rev;
         if (this._seenRev === null) this._seenRev = rev;
