@@ -9,7 +9,7 @@ const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
 const read = <T>(name: string): T => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8')) as T;
 
 /** 查不到歸屬、已知待定的人（不自編歸屬；見 docs/reports/unknown-faction-list.md）。新增待定者要在這裡明列。 */
-const KNOWN_UNATTRIBUTED: readonly string[] = ['zou-shi'];
+const KNOWN_UNATTRIBUTED: readonly string[] = [];
 
 /** 不上街名單：不可出現在訪客池 */
 const NO_STREET: readonly string[] = ['tang-ji', 'zhang-ning', 'cai-yan'];
