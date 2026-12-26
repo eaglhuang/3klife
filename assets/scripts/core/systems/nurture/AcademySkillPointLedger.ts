@@ -5,6 +5,7 @@
  * 數值全部在 assets/resources/data/academy-skill-points.json（PM 提案數值），這裡只做讀取與計算。
  * 所有函式都不修改傳入物件；帳本變動一律回傳新物件。
  */
+import { knowsTactic } from '../InspiredTacticMap';
 import skillPointsJson from '../../../../resources/data/academy-skill-points.json';
 import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 
@@ -233,6 +234,6 @@ export function tacticBlockReason(
     const secret = new Set<string>([...(tacticTiersJson as unknown as { secretTacticIds: string[] }).secretTacticIds, ...(options.secretIds ?? [])]);
     if (secret.has(tacticId)) return 'secret';
     const learned = new Set<string>(options.learnedIds ?? []);
-    if (learned.has(tacticId)) return 'learned';
+    if (knowsTactic(learned, tacticId)) return 'learned';
     return null;
 }

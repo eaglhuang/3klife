@@ -9,6 +9,7 @@
  * 計價異常（invalid-amount）只標記該列為 blockedReason='invalid'，不丟錯、不影響其他列。
  * 傳入的 ledger 不會被修改；rows 依傳入 candidates 的順序輸出，不排序。
  */
+import { knowsTactic } from '../InspiredTacticMap';
 import { purchaseTacticFromKnowledge } from './AcademyGraduationPurchase';
 import { readKnowledgeLedger } from './AcademyKnowledgeLedger';
 import {
@@ -85,7 +86,7 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
         if (secret.has(candidate.id)) {
             return { id: candidate.id, tier: candidate.tier, price: 0, affordable: false, blockedReason: 'secret' };
         }
-        if (learned.has(candidate.id)) {
+        if (knowsTactic(learned, candidate.id)) {
             return { id: candidate.id, tier: candidate.tier, price: 0, affordable: false, blockedReason: 'learned' };
         }
         // 只試算不入帳：以統一帳本跑一次購買判定，取得價格與可買原因，不採用回傳的新帳本。

@@ -14,7 +14,12 @@
  * Unity 對照：像 MVP 裡的 Presenter。View（UCUF 組出來的節點）只負責顯示，
  * Presenter 讀 Model（名冊 / NurtureService）後吐出 ViewModel，按鈕 onClick 只轉呼叫 Presenter 的方法。
  */
+<<<<<<< ours
 import { tacticLabelOrUnnamed, unnamedTacticName } from '../../core/systems/TacticFallbackName';
+=======
+import { knowsTactic } from '../../core/systems/InspiredTacticMap';
+import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+>>>>>>> theirs
 import { factorLabelOf } from '../../core/systems/FactorDisplayName';
 import { RITE_CEREMONY_LINE, riteNoticeLines, type NurtureRiteResult } from '../../core/systems/EnrollmentRites';
 import { RESONANCE_TOAST_LINE, resonanceNoticeLine, type BloodlineResonanceResult } from '../../core/systems/BloodlineResonance';
@@ -608,9 +613,9 @@ export class NurtureFlowController {
         const count = this._tacticIds().length;
         enabled.btnPrevTactic = count > 1;
         enabled.btnNextTactic = count > 1;
-        enabled.btnLearnTactic = !learned.includes(tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
+        enabled.btnLearnTactic = !knowsTactic(learned, tacticId) && session.tp >= tacticLearnThreshold(cost) && learned.length < capacity;
         const name = this._deps.tacticName?.(tacticId) ?? unnamedTacticName(tacticId);
-        texts.tacticName = learned.includes(tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
+        texts.tacticName = knowsTactic(learned, tacticId) ? `${name}（已學）` : `${name}${green ? '（綠因子半價）' : ''}`;
         texts.tacticCost = `需 TP ${cost}（門檻 ${tacticLearnThreshold(cost)}）`;
         texts.learnTacticLabel = `學習戰法（已學 ${learned.length} / ${capacity} 槽）`;
     }

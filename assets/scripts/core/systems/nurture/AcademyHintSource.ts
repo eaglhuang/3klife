@@ -10,6 +10,7 @@
  */
 
 /** 提示級數範圍（§1.2 版本 C：Lv1–5） */
+import { knowsTactic } from '../InspiredTacticMap';
 export const HINT_LEVEL_NONE = 0;
 export const HINT_LEVEL_MIN = 1;
 export const HINT_LEVEL_MAX = 5;
@@ -73,7 +74,7 @@ export function pickHintOffer(
     const pool: string[] = [];
     const seen = new Set<string>();
     for (const id of candidates) {
-        if (!isUsableTacticId(id) || seen.has(id) || learnedSet.has(id)) continue;
+        if (!isUsableTacticId(id) || seen.has(id) || knowsTactic(learnedSet, id)) continue;
         seen.add(id);
         pool.push(id);
     }

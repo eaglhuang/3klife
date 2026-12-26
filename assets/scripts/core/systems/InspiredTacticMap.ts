@@ -42,6 +42,13 @@ export function toLibraryTacticId(tacticId: string): string {
     return INSPIRED_TACTIC_MAP[tacticId]?.libraryId ?? tacticId;
 }
 
+/** 是否已學會這一招：兩套代號（TAC_*／tactic-insp-*）視為同一招 */
+export function knowsTactic(learned: Iterable<string>, tacticId: string): boolean {
+    const target = toLibraryTacticId(tacticId);
+    for (const id of learned) if (toLibraryTacticId(id) === target) return true;
+    return false;
+}
+
 /** 靈感戰法中文名；不是靈感戰法時回傳 undefined */
 export function inspiredTacticName(tacticId: string): string | undefined {
     const hit = INSPIRED_TACTIC_MAP[tacticId];

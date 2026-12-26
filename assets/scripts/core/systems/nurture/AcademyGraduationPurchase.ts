@@ -11,6 +11,7 @@
  *
  * 本檔不寫存檔、不接 UI；只回傳規劃結果與扣點結果。檔位與奧義表在 academy-tactic-tiers.json。
  */
+import { knowsTactic } from '../InspiredTacticMap';
 import tacticTiersJson from '../../../../resources/data/academy-tactic-tiers.json';
 import {
     SEASON_DISCOUNT_MAX_PCT,
@@ -76,7 +77,7 @@ export function planGraduationTactics(
     const unclassified: string[] = [];
 
     for (const id of poolIds) {
-        if (seen.has(id) || learned.has(id)) continue;
+        if (seen.has(id) || knowsTactic(learned, id)) continue;
         seen.add(id);
         if (secret.has(id)) {
             excludedSecret.push(id);
