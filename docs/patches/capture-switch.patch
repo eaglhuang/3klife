@@ -1,0 +1,195 @@
+From 8bdfe1916b83bb523eeaf0afe475babb43dd43c1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:39:57 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E6=8A=93=E6=95=B5=E5=B0=87?=
+ =?UTF-8?q?=E6=94=B9=E7=94=B1=E6=AF=8F=E7=A8=AE=E6=88=B0=E9=AC=A5=E7=9A=84?=
+ =?UTF-8?q?=E8=B3=87=E6=96=99=E9=96=8B=E9=97=9C=E6=B1=BA=E5=AE=9A=EF=BC=8C?=
+ =?UTF-8?q?=E7=9B=AE=E5=89=8D=E5=8F=AA=E9=96=8B=E4=B8=96=E7=95=8C=E5=A4=A7?=
+ =?UTF-8?q?=E5=9C=B0=E5=9C=96=E6=88=B0=E5=BD=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/capture-rules.json      | 10 +++++
+ assets/resources/data/capture-rules.json.meta | 11 ++++++
+ assets/scripts/battle/views/BattleUIBridge.ts | 19 ++++++---
+ .../scripts/core/systems/EncounterCaptive.ts  | 30 ++++++++++++++
+ tests/EncounterCaptive.test.ts                | 39 ++++++++++++++++++-
+ 5 files changed, 102 insertions(+), 7 deletions(-)
+ create mode 100644 assets/resources/data/capture-rules.json
+ create mode 100644 assets/resources/data/capture-rules.json.meta
+
+diff --git a/assets/resources/data/capture-rules.json b/assets/resources/data/capture-rules.json
+new file mode 100644
+index 000000000..4df2c1a7d
+--- /dev/null
++++ b/assets/resources/data/capture-rules.json
+@@ -0,0 +1,10 @@
++{
++  "_comment": "打贏後能不能抓敵將進大牢，每種戰鬥一個開關（使用者 12/26 裁決：只有世界大地圖的戰役抓得到，其他暫時關閉）。field／siege／defense 對應 encounters.json 的 battleKind；extreme 是天下征鋒；worldCampaign 是遭遇有 worldCampaign:true 的大地圖戰役（目前還沒有入口）。只擋新抓的，大牢裡已有的照舊處置。",
++  "enemyGeneralCapture": {
++    "field": false,
++    "siege": false,
++    "defense": false,
++    "extreme": false,
++    "worldCampaign": true
++  }
++}
+diff --git a/assets/resources/data/capture-rules.json.meta b/assets/resources/data/capture-rules.json.meta
+new file mode 100644
+index 000000000..7c558caca
+--- /dev/null
++++ b/assets/resources/data/capture-rules.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "8824aaf8-58d5-4f33-9519-8b614c565795",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 84371ddef..a92d07277 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -95,7 +95,8 @@ import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
+ import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
+ import type { RelationEventHit } from '../../core/systems/RelationEvents';
+ import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
+-import { captiveCandidateIds, captureFirstAvailable } from '../../core/systems/EncounterCaptive';
++import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../../core/systems/EncounterCaptive';
++import { isExtremeStage } from '../../core/systems/ExtremeTaskBoard';
+ import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
+ import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
+ import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
+@@ -2811,11 +2812,17 @@ export class BattleUIBridge {
+     const encounterId = this.ctx.encounterId;
+     if (!egId && !encounterId) return;
+     // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
+-    void (encounterId ? loadEncounter(encounterId) : Promise.resolve(null))
+-      .then((encounter) => captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+-        const config = await loadGeneralConfig(id);
+-        return config ? services().session.capturePrisoner(config) : null;
+-      }))
++    // 哪種戰鬥抓得到敵將由 data/capture-rules 決定；讀不到用同值的預設
++    const rules = services().resource.loadJson<unknown>('data/capture-rules', { tags: ['battle'] })
++      .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
++    void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
++      .then(([encounter, captureRules]) => {
++        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) return null;
++        return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
++          const config = await loadGeneralConfig(id);
++          return config ? services().session.capturePrisoner(config) : null;
++        });
++      })
+       .then((captured) => captured?.result ?? null)
+       .then((record) => {
+         if (!record) return;
+diff --git a/assets/scripts/core/systems/EncounterCaptive.ts b/assets/scripts/core/systems/EncounterCaptive.ts
+index f3a183746..51d1ed0a5 100644
+--- a/assets/scripts/core/systems/EncounterCaptive.ts
++++ b/assets/scripts/core/systems/EncounterCaptive.ts
+@@ -9,6 +9,36 @@
+ export interface CaptiveEncounterShape {
+     enemyGeneralId?: string;
+     captiveGeneralIds?: readonly string[];
++    battleKind?: string;
++    /** 世界大地圖戰役（目前沒有入口，之後接上時在遭遇資料標記） */
++    worldCampaign?: boolean;
++}
++
++export type CaptureBattleKind = 'field' | 'siege' | 'defense' | 'extreme' | 'worldCampaign';
++
++export type CaptureRules = Readonly<Record<CaptureBattleKind, boolean>>;
++
++/** 資料讀不到時的值：與 data/capture-rules.json 相同 */
++export const DEFAULT_CAPTURE_RULES: CaptureRules = Object.freeze({
++    field: false, siege: false, defense: false, extreme: false, worldCampaign: true,
++});
++
++export function parseCaptureRules(raw: unknown): CaptureRules {
++    const src = (raw as { enemyGeneralCapture?: Record<string, unknown> } | null | undefined)?.enemyGeneralCapture;
++    const out: Record<CaptureBattleKind, boolean> = { ...DEFAULT_CAPTURE_RULES };
++    for (const kind of Object.keys(out) as CaptureBattleKind[]) {
++        const value = src?.[kind];
++        if (typeof value === 'boolean') out[kind] = value;
++    }
++    return out;
++}
++
++/** 這一場算哪一種戰鬥；查不到遭遇當一般野戰 */
++export function captureBattleKindOf(encounter: CaptiveEncounterShape | null | undefined, extreme: boolean): CaptureBattleKind {
++    if (extreme) return 'extreme';
++    if (encounter?.worldCampaign) return 'worldCampaign';
++    const kind = encounter?.battleKind;
++    return kind === 'siege' || kind === 'defense' ? kind : 'field';
+ }
+ 
+ /** 這關打贏後可抓的武將 id，依優先順序；空陣列代表這關不出俘虜 */
+diff --git a/tests/EncounterCaptive.test.ts b/tests/EncounterCaptive.test.ts
+index ae742321e..41ad4aaaa 100644
+--- a/tests/EncounterCaptive.test.ts
++++ b/tests/EncounterCaptive.test.ts
+@@ -4,7 +4,8 @@
+ import { existsSync, readFileSync } from 'fs';
+ import { join } from 'path';
+ import { TestSuite, assert } from './TestRunner';
+-import { captiveCandidateIds, captureFirstAvailable } from '../assets/scripts/core/systems/EncounterCaptive';
++import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../assets/scripts/core/systems/EncounterCaptive';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
+ import { pendingPrisonerBadgeView } from '../assets/scripts/ui/core/PendingPrisonerBadge';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+@@ -37,6 +38,42 @@ export function createEncounterCaptiveSuite(): TestSuite {
+     const suite = new TestSuite('EncounterCaptive');
+     const hulao = byId('encounter-001');
+ 
++    suite.test('俘虜開關：資料檔只開大地圖戰役，讀不到時用同值預設', () => {
++        const raw = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/capture-rules.json'), 'utf8'));
++        assert.equals(JSON.stringify(DEFAULT_CAPTURE_RULES), JSON.stringify(parseCaptureRules(raw)));
++        assert.equals('worldCampaign', Object.entries(parseCaptureRules(null)).filter(([, on]) => on).map(([k]) => k).join(','));
++        assert.isTrue(parseCaptureRules({ enemyGeneralCapture: { field: true } }).field, '改資料就能開');
++        assert.equals('field', captureBattleKindOf(undefined, false));
++        assert.equals('siege', captureBattleKindOf({ battleKind: 'siege' }, false));
++        assert.equals('defense', captureBattleKindOf({ battleKind: 'defense' }, false));
++        assert.equals('extreme', captureBattleKindOf({ battleKind: 'siege' }, true));
++        assert.equals('worldCampaign', captureBattleKindOf({ battleKind: 'siege', worldCampaign: true }, false));
++    });
++
++    suite.test('戰後抓敵將照開關：關著不進大牢，打開才抓', async () => {
++        const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
++        const run = async (field: boolean): Promise<string[]> => {
++            const captured: string[] = [];
++            const original = ServiceLoader.getInstance;
++            ServiceLoader.getInstance = (() => ({
++                resource: { loadJson: async (path: string) => path === 'data/capture-rules'
++                    ? { enemyGeneralCapture: { field } }
++                    : path === 'data/encounters' ? { encounters: [{ id: 'e1', battleKind: 'field', enemyGeneralId: 'lu-bu' }] }
++                        : generals },
++                session: { capturePrisoner: async (g: { id: string }) => { captured.push(g.id); return null; } },
++            })) as never;
++            try {
++                const bridge = Object.create(BattleUIBridge.prototype);
++                bridge.ctx = { eg: { id: 'lu-bu' }, encounterId: 'e1' };
++                bridge._captureEnemyGeneral();
++                await new Promise<void>((resolve) => setTimeout(resolve, 20));
++            } finally { ServiceLoader.getInstance = original; }
++            return captured;
++        };
++        assert.equals('', (await run(false)).join(','));
++        assert.equals('lu-bu', (await run(true)).join(','));
++    });
++
+     suite.test('虎牢關：敵方大將仍是呂布，但俘虜名單首選張遼、呂布不在名單', () => {
+         assert.equals('lu-bu', hulao.enemyGeneralId);
+         const ids = captiveCandidateIds(hulao, hulao.enemyGeneralId);
+-- 
+2.43.0
+
