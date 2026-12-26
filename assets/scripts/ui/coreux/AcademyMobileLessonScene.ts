@@ -28,6 +28,7 @@ import { statIconPath } from './AcademyMobileLayout';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
 import { LessonActRig } from './AcademyMobileFx';
 import { burstPlanOf, openAcademyBurst } from './AcademyBurstScene';
+import type { BurstUi } from './AcademyBurstScene';
 import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import {
     LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
@@ -180,6 +181,32 @@ function mkLabel(parent: Node, name: string, text: string, size: number, color: 
     return l;
 }
 
+/** 全螢幕根節點：擋住底下點擊（上課與爆發演出共用） */
+function blockingRoot(parent: Node, name: string, w: number, h: number): Node {
+    const n = mk(parent, name, w, h);
+    n.addComponent(BlockInputEvents);
+    return n;
+}
+
+/** 鈕的點擊：不往下傳 */
+function onButtonTap(n: Node, onTap: () => void): void {
+    n.on(Node.EventType.TOUCH_END, (e?: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e?.stopPropagation?.(); onTap(); });
+}
+
+/** 爆發演出用的根節點與平面膠囊鈕 */
+const BURST_UI: BurstUi = {
+    blockingRoot,
+    pillButton(parent, name, x, y, scale, paint, onTap) {
+        const n = mk(parent, name, 120, 56, x, y);
+        n.setScale(scale, scale, 1);
+        paintRound(n.addComponent(Graphics), 0, 0, 120, 56, flat(paint.fill));
+        const l = mkLabel(n, 'Text', '', 22, hex(paint.text), 0, 0, 108);
+        l.overflow = Label.Overflow.SHRINK;
+        onButtonTap(n, onTap);
+        return l;
+    },
+};
+
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
@@ -189,7 +216,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     if (!plan) return openLessonStage(parent, input, onDone, 1);
     let lesson: LessonSceneHandle | null = null;
     let closed = false;
-    const burst = openAcademyBurst(parent, input, plan, (end) => {
+    const burst = openAcademyBurst(parent, input, plan, BURST_UI, (end) => {
         if (closed) return;
         if (end.skipped) { closed = true; onDone(); } else lesson = openLessonStage(parent, input, onDone, end.speed);
     });
@@ -240,8 +267,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     };
 
     // ── 根節點：全螢幕擋住底下點擊；開演時淡入（圖載好才開演，不先露出色塊） ──
-    const root = mk(parent, 'AcademyLessonScene', W, H, 0, 0);
-    root.addComponent(BlockInputEvents);
+    const root = blockingRoot(parent, 'AcademyLessonScene', W, H);
     const rootOp = root.addComponent(UIOpacity);
     rootOp.opacity = 0;
     const bg = mk(root, 'Bg', W, H);
@@ -589,7 +615,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         paintRound(n.getComponent(Graphics)!, 0, BTN_H / 2 - 13, BTN_W - 44, 14, flat(SKIN.gloss));
         const l = mkLabel(n, 'Text', text, 24, hex(paint.text), 0, 0, BTN_W - 16);
         shrink(l, BTN_W - 16);
-        n.on(Node.EventType.TOUCH_END, (e?: { propagationStopped?: boolean; stopPropagation?: () => void }) => { e?.stopPropagation?.(); if (alive) onTap(); });
+        onButtonTap(n, () => { if (alive) onTap(); });
         return l;
     };
     const speedText = (): string => input.tr('ui.academy.mobile.lesson.speedNow', '{0} ×{1}', input.tr('ui.academy.mobile.speed', '加速'), clock.speed);
