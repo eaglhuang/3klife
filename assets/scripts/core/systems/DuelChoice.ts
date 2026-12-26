@@ -11,8 +11,10 @@
 export const DUEL_CHOICE_RULES = {
     /** 拒絕單挑的一方（不分敵我），場上部隊士氣扣多少（士氣 1 點＝攻擊 1%，持續 3 回合） */
     declineMoraleCost: 5,
-    /** 代打時主動挑與接受叫陣的最低勝算（百分比） */
-    autoFightMinPercent: 40,
+    /** 代打主動挑戰敵將的最低勝算（百分比） */
+    autoInitiateMinPercent: 40,
+    /** 代打接受敵將叫陣的最低勝算（百分比） */
+    autoAcceptMinPercent: 40,
     /** 敵將最早第幾回合叫陣；一場最多一次 */
     enemyCallOutFromTurn: 3,
     /** 敵將自己的勝算（百分比）低於此值不叫陣 */
@@ -58,8 +60,9 @@ export function duelPercent(odds: number): number {
     return Number.isFinite(odds) ? Math.round(odds * 100) : 0;
 }
 
-export function autoDuelReply(winPercent: number): DuelChoiceReply {
-    return winPercent >= DUEL_CHOICE_RULES.autoFightMinPercent ? 'duel' : 'decline';
+export function autoDuelReply(initiator: DuelInitiator, winPercent: number): DuelChoiceReply {
+    const min = initiator === 'player' ? DUEL_CHOICE_RULES.autoInitiateMinPercent : DUEL_CHOICE_RULES.autoAcceptMinPercent;
+    return winPercent >= min ? 'duel' : 'decline';
 }
 
 export function declineCostOf(initiator: DuelInitiator): number {
