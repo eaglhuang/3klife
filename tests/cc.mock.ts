@@ -537,3 +537,6 @@ export namespace sp {
         setToSetupPose(): void { /* mock */ }
     }
 }
+
+/** 測試替身：真引擎有此單例，測試裡沒有動畫系統 */
+export const TweenSystem: any = { instance: null };
