@@ -4348,7 +4348,7 @@ export class LifeProtoScene extends Component {
         MaterialPlate.attach(card, { material: 'porcelain', kind: 'info' });
         const title = makeLabel(card, 'Title', font, new Color(18, 34, 60, 255));
         fitLabel(title, S.title.w, S.title.h, 0);
-        title.node.setPosition(S.title.x - S.panel.x - edge + S.title.w / 2, S.title.y - S.panel.y - edge + S.title.h / 2, 0);
+        title.node.setPosition(S.title.x - S.panel.x - edge, S.title.y - S.panel.y - edge, 0); // newUiNode 錨點在左下角，要給左下角座標，不是中心
         title.string = this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']);
         // 項目放在可視窗裡：clip 只露出可視窗，content 的中心在可視窗中心，超過時拖曳上下捲
         const clip = newUiNode('Clip', card);

@@ -82,6 +82,22 @@ export function createLifeVenueSpotLayoutSuite(): TestSuite {
         }
     });
 
+    suite.test('標題在面板內頂端、水平置中，高度算入標題（直拿 0／1／8 項、橫拿）', () => {
+        for (const [w, h] of [[390, 844], [844, 390], [780, 1688]]) {
+            const u = Math.min(w, h) / 390;
+            const d = 68 * u;
+            const anchor: Rect = { x: w / 2 - 12 * u - d, y: -h / 2 + 150 * u, w: d, h: d };
+            for (const n of [0, 1, 8]) {
+                const S = venueMenuSheet(w, h, n, anchor);
+                const inside = S.title.x >= S.panel.x && S.title.x + S.title.w <= S.panel.x + S.panel.w
+                    && S.title.y >= S.panel.y && S.title.y + S.title.h <= S.panel.y + S.panel.h;
+                assert.isTrue(inside, `${w}x${h} ${n} 項：標題跑出面板`);
+                assert.isTrue(Math.abs((S.title.x + S.title.w / 2) - (S.panel.x + S.panel.w / 2)) < 1e-6, `${w}x${h} ${n} 項：標題沒置中`);
+                assert.isTrue(S.panel.y + S.panel.h - (S.title.y + S.title.h) <= 10 * u + 1e-6, `${w}x${h} ${n} 項：標題不在頂端`);
+                assert.isTrue(S.view.y >= S.panel.y && S.view.y + S.view.h <= S.title.y + 1e-6, `${w}x${h} ${n} 項：可視窗壓到標題`);
+            }
+        }
+    });
     suite.test('每項高 56 CSS px、項目在可視窗內、不互疊；1 項不捲、8 項直拿超過一半才捲', () => {
         const one = venueMenuSheet(390, 844, 1, { x: 100, y: -400, w: 68, h: 68 });
         assert.isTrue(!one.scrollable && one.items.length === 1, '1 項不該捲');
