@@ -1,0 +1,200 @@
+From 0061e91ba5d5d173e840826e3b06b6cd482904cd Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 10:18:36 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E9=A0=93=E6=82=9F=E5=B0=8F?=
+ =?UTF-8?q?=E5=8D=A1=E6=8E=92=E9=9A=8A=E4=B8=AD=E4=B8=8D=E6=8F=9B=E5=AD=A3?=
+ =?UTF-8?q?=E3=80=81=E6=B2=92=E5=9B=9E=E7=AD=94=E5=B0=B1=E9=9B=A2=E9=96=8B?=
+ =?UTF-8?q?=E4=B8=8D=E4=B8=9F=EF=BC=9B=E6=9B=B4=E5=A4=9A=E5=85=88=E9=82=84?=
+ =?UTF-8?q?=E8=A3=9D=E5=82=99=E9=A0=81=E5=85=A7=E5=AE=B9=EF=BC=881227-a?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/ui/coreux/EpiphanyCardPage.ts  | 10 +++---
+ .../GeneralDetailPortraitWire.ts              |  3 +-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 11 +++---
+ tests/EpiphanyVictoryLeave1227.test.ts        | 34 ++++++++++++++++---
+ tests/GeneralDetailMoreReturn1227.test.ts     |  6 ++++
+ 5 files changed, 49 insertions(+), 15 deletions(-)
+
+diff --git a/assets/scripts/ui/coreux/EpiphanyCardPage.ts b/assets/scripts/ui/coreux/EpiphanyCardPage.ts
+index 86cfe32a9..0d35691fb 100644
+--- a/assets/scripts/ui/coreux/EpiphanyCardPage.ts
++++ b/assets/scripts/ui/coreux/EpiphanyCardPage.ts
+@@ -28,10 +28,10 @@ export class EpiphanyCardPage {
+ 
+     private _timer: ReturnType<typeof setTimeout> | null = null;
+     private _shownAt: number | null = null;
+-    private _wasShown = false;
++    private _answered = false;
+ 
+-    /** 這次詢問的小卡有沒有真的露出過 */
+-    public get wasShown(): boolean { return this._wasShown; }
++    /** 這次詢問玩家有沒有按過「學」或「先不要」 */
++    public get answered(): boolean { return this._answered; }
+ 
+     /** 宿主要走了：不再等，當作沒回答 */
+     public cancel(): void { this._close(false); }
+@@ -39,7 +39,7 @@ export class EpiphanyCardPage {
+     public ask(view: EpiphanyCardView): Promise<boolean> {
+         this._close(false);
+         this._view = view;
+-        this._wasShown = false;
++        this._answered = false;
+         return new Promise((resolve) => {
+             this._resolve = resolve;
+             this._timer = setTimeout(() => this._open(), EPIPHANY_SHOW_DELAY_MS);
+@@ -49,6 +49,7 @@ export class EpiphanyCardPage {
+     public act(action: string): void {
+         if (action !== 'yes' && action !== 'no') return;
+         if (action === 'yes' && !acceptEpiphanyYes(this._shownAt, Date.now(), this._onTop())) return;
++        this._answered = this._resolve !== null;
+         this._close(action === 'yes');
+     }
+ 
+@@ -59,7 +60,6 @@ export class EpiphanyCardPage {
+         this._page.show();
+         this._page.render();
+         this._shownAt = Date.now();
+-        this._wasShown = true;
+         this._raise();
+         // 俘虜頁、典禮、提親等窗會自己往上抬；開著時每幀壓回最上層
+         director.on(Director.EVENT_BEFORE_DRAW, this._raise, this);
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index 518764bdd..2be94db60 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -166,7 +166,8 @@ function handlersOf(): GeneralDetailHandlers {
+             if (page === 'gear') void attachEquip(open);
+         },
+         onMore: () => {
+-            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
++            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來。裝備頁借走的內容要先還回去
++            screen.detachEmbed();
+             screen.node.active = false;
+             screen.setDwellVisible(false);
+             open.host.onRequestCloseIntercept = () => {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0ddca26ff..d5c221053 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1526,7 +1526,7 @@ export class LobbyScene extends Component {
+         this._cancelMountScheduler();
+         this._outingFlow?.dispose();
+         clearReturnFromBattle();
+-        // 小卡還沒露出就離開大廳：立刻收掉，提議放回去
++        // 還沒回答就離開大廳：立刻收掉，提議放回去
+         this._epiphanyCard?.cancel();
+         this.unschedule(this._tickRotateGate);
+         this.unschedule(this._tickOverlayRules);
+@@ -8061,7 +8061,8 @@ export class LobbyScene extends Component {
+                 const answer = this._askEpiphanyCard({ ...card, from: 'win' });
+                 const page = this._epiphanyCard;
+                 const learn = await answer;
+-                if (page && !page.wasShown) session.returnVictoryEpiphany();
++                // 沒回答就被收掉（離開大廳，卡露出過也算）：放回去，回大廳再問
++                if (page && !page.answered) session.returnVictoryEpiphany();
+                 return learn;
+             },
+             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
+@@ -8729,7 +8730,7 @@ export class LobbyScene extends Component {
+      */
+     private async _onClickFastForward(): Promise<void> {
+         if (this._fastForwarding || this._advancingSeason) return;
+-        if (this._epiphanyCard?.asking === true) return;
++        if (this._epiphanyPending()) return;
+         if (this._blockedByAcademy()) return;
+         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
+         if (this._isYearEndDefenseDue()) {
+@@ -9183,8 +9184,8 @@ export class LobbyScene extends Component {
+     private async _onClickAdvanceSeason(): Promise<void> {
+         // 換季結算是非同步的，連點不重入（PROG-2-9116：大廳右上角也接這個入口）
+         if (this._advancingSeason || this._fastForwarding) return;
+-        // 頓悟小卡延遲露出中：先換季的話小卡會蓋在換季畫面上
+-        if (this._epiphanyCard?.asking === true) return;
++        // 頓悟小卡排隊中或延遲露出中：先換季的話小卡會蓋在換季畫面上
++        if (this._epiphanyPending()) return;
+         if (this._blockedByAcademy()) return;
+         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
+         if (this._isYearEndDefenseDue()) {
+diff --git a/tests/EpiphanyVictoryLeave1227.test.ts b/tests/EpiphanyVictoryLeave1227.test.ts
+index 4257d61d6..188d6bf14 100644
+--- a/tests/EpiphanyVictoryLeave1227.test.ts
++++ b/tests/EpiphanyVictoryLeave1227.test.ts
+@@ -30,10 +30,10 @@ export function createEpiphanyVictoryLeave1227Suite(): TestSuite {
+         assert.isFalse(session.victoryEpiphanyDue);
+     });
+ 
+-    suite.test('小卡：露出前收掉 wasShown 為 false，回答是不學', async () => {
++    suite.test('小卡：露出前收掉 answered 為 false，回答是不學', async () => {
+         const { EpiphanyCardPage } = require('../assets/scripts/ui/coreux/EpiphanyCardPage');
+-        const page = Object.create(EpiphanyCardPage.prototype) as Loose & { ask(v: unknown): Promise<boolean>; cancel(): void; asking: boolean; wasShown: boolean };
+-        Object.assign(page, { _page: { node: { isValid: false }, hide: () => {} }, _resolve: null, _timer: null, _shownAt: null, _wasShown: false });
++        const page = Object.create(EpiphanyCardPage.prototype) as Loose & { ask(v: unknown): Promise<boolean>; cancel(): void; asking: boolean; answered: boolean };
++        Object.assign(page, { _page: { node: { isValid: false }, hide: () => {} }, _resolve: null, _timer: null, _shownAt: null, _answered: false });
+         // 測試替身的 director 沒有 off
+         const director = require('cc').director as { off?: unknown };
+         const off = director.off;
+@@ -45,7 +45,7 @@ export function createEpiphanyVictoryLeave1227Suite(): TestSuite {
+             page.cancel();
+         } finally { director.off = off; }
+         assert.isFalse(await answer);
+-        assert.isFalse(page.wasShown);
++        assert.isFalse(page.answered);
+         assert.isFalse(page.asking);
+     });
+ 
+@@ -59,5 +59,31 @@ export function createEpiphanyVictoryLeave1227Suite(): TestSuite {
+         assert.isFalse(reached);
+     });
+ 
++    suite.test('卡已露出但沒回答就離開：仍算沒回答，提議放回', async () => {
++        const { EpiphanyCardPage } = require('../assets/scripts/ui/coreux/EpiphanyCardPage');
++        const page = Object.create(EpiphanyCardPage.prototype) as Loose & { act(a: string): void; cancel(): void; answered: boolean };
++        const director = require('cc').director as { off?: unknown };
++        const off = director.off;
++        director.off = () => {};
++        try {
++            Object.assign(page, { _page: { node: { isValid: false } }, _resolve: () => {}, _timer: null, _shownAt: 1, _answered: false });
++            page.cancel();
++            assert.isFalse(page.answered);
++            Object.assign(page, { _resolve: () => {} });
++            page.act('no');
++            assert.isTrue(page.answered);
++        } finally { director.off = off; }
++    });
++
++    suite.test('小卡還在排隊：推進一季與快轉都不動作', async () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype) as Loose;
++        let reached = false;
++        Object.assign(scene, { _advancingSeason: false, _fastForwarding: false, _epiphanyCard: null, _windows: { isWaiting: (id: string) => id === 'epiphany' }, _blockedByAcademy: () => { reached = true; return true; } });
++        await (scene._onClickAdvanceSeason as () => Promise<void>).call(scene);
++        await (scene._onClickFastForward as () => Promise<void>).call(scene);
++        assert.isFalse(reached);
++    });
++
+     return suite;
+ }
+diff --git a/tests/GeneralDetailMoreReturn1227.test.ts b/tests/GeneralDetailMoreReturn1227.test.ts
+index 0fcb7f5fe..dfa2f0b61 100644
+--- a/tests/GeneralDetailMoreReturn1227.test.ts
++++ b/tests/GeneralDetailMoreReturn1227.test.ts
+@@ -27,5 +27,11 @@ export function createGeneralDetailMoreReturn1227Suite(): TestSuite {
+         assert.isTrue(more.includes("if (screen.page === 'gear') void attachEquip(open);"));
+         assert.isTrue(more.includes('else void open.host.resetLegacyTab();'));
+     });
++    suite.test('按「更多」先把借走的裝備內容還給舊畫面，再藏新畫面', () => {
++        const wire = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts'), 'utf8');
++        const more = wire.slice(wire.indexOf('onMore: () => {'), wire.indexOf('onGoLife'));
++        const detach = more.indexOf('screen.detachEmbed();');
++        assert.isTrue(detach >= 0 && detach < more.indexOf('screen.node.active = false;'));
++    });
+     return suite;
+ }
+-- 
+2.43.0
+
