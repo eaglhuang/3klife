@@ -1,4 +1,6 @@
 // @spec-source → 武將人物介面規格書.md §6.7（升星、覺醒、名聲的分工）；WBS BML-06（PROG-2-2126）
+import { FATE_LORE_FLAGS, rewordFateLore } from '../../core/config/FateLoreVisibility';
+
 /**
  * UIBloodlineMirrorStageResult — 五階奧義升星／覺醒成功時，命鏡結果頁要顯示的文字（純邏輯，不依賴 cc）。
  *
@@ -27,8 +29,8 @@ export function buildStageAwakenedTexts(t: MirrorTextLookup, name: string, stage
         HeaderSubtitle: t('ui.general.ultimate.result.awaken.subtitle'),
         PhaseLabel: t('ui.general.ultimate.result.awaken.phase', n),
         RarityLabel: t('ui.general.ultimate.result.awaken.progress', n),
-        MirrorLabel: t('ui.general.ultimate.result.awaken.mirror'),
-        CrestLabel: t('ui.general.ultimate.result.awaken.crest'),
+        MirrorLabel: rewordFateLore(t('ui.general.ultimate.result.awaken.mirror')),
+        CrestLabel: FATE_LORE_FLAGS.visible ? t('ui.general.ultimate.result.awaken.crest') : '',
         ProgressLabel: t('ui.general.ultimate.result.awaken.done'),
         PrimaryActionLabel: t(CONTINUE_KEY),
     };
@@ -38,13 +40,13 @@ export function buildStageAwakenedTexts(t: MirrorTextLookup, name: string, stage
 export function buildStageCapRaisedTexts(t: MirrorTextLookup, name: string, capBefore: number, cap: number): MirrorStageResultTexts {
     const after = String(cap);
     return {
-        StateBadgeLabel: t('ui.general.ultimate.result.raise.badge'),
+        StateBadgeLabel: rewordFateLore(t('ui.general.ultimate.result.raise.badge')),
         HeaderTitle: t('ui.general.ultimate.result.raise.title', name),
         HeaderSubtitle: t('ui.general.ultimate.result.raise.subtitle'),
         PhaseLabel: t('ui.general.ultimate.result.raise.phase', String(capBefore), after),
         RarityLabel: t('ui.general.ultimate.result.raise.reach', after),
-        MirrorLabel: t('ui.general.ultimate.result.raise.mirror'),
-        CrestLabel: t('ui.general.ultimate.result.raise.crest'),
+        MirrorLabel: rewordFateLore(t('ui.general.ultimate.result.raise.mirror')),
+        CrestLabel: FATE_LORE_FLAGS.visible ? t('ui.general.ultimate.result.raise.crest') : '',
         ProgressLabel: t('ui.general.ultimate.result.raise.done'),
         PrimaryActionLabel: t(CONTINUE_KEY),
     };

@@ -83,6 +83,7 @@ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/Acad
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
+import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
 
 
 export const STAT_LABELS: Record<string, string> = {
@@ -677,7 +678,7 @@ export class NurtureFlowController {
         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
 
         const texts: Record<string, string> = {
-            flowTitle: '血脈命鏡 · 培育',
+            flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
             flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
             flowNotice: this._notice,
             flowEmptyHint: '目前沒有需要處理的子嗣。子嗣滿 5 歲會自動開獎，請回大廳推進季度。',
