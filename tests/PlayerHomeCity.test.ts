@@ -8,6 +8,7 @@ import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { buildLobbyCityHubView, cityHubCityInput, nextCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
 import cityProfiles from '../assets/resources/data/city-profiles.provisional.json';
+import marketGoods from '../assets/resources/data/market-goods-provisional.json';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string): string => readFileSync(join(ROOT, 'assets/scripts', p), 'utf8');
@@ -99,13 +100,31 @@ export function createPlayerHomeCitySuite(): TestSuite {
 
     suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
         const now = placeholderCityIds();
-        assert.equals(11, now.length, '13 州只有洛陽、許昌有資料');
-        assert.isTrue(now.includes('chengdu') && now.includes('xiangyang'));
-        assert.isFalse(now.includes('luoyang') || now.includes('xuchang'));
+        assert.equals('chengdu,jicheng,jinyang,linzi,panyu,wuwei', [...now].sort().join(), '青幽并涼益交還沒資料');
         const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
         for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
         const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
         assert.equals(0, placeholderCityIds(filled).length);
+    });
+
+    suite.test('五州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
+        assert.isTrue(parsed.ok);
+        assert.equals(24, cities.length);
+        for (const seat of ['ji', 'yan', 'xu', 'jing', 'yang']) {
+            assert.equals(homeCityId(seat), cityProfileOrFirst(cities, homeCityId(seat))?.cityId);
+        }
+        const goods = new Set((marketGoods.goods as { id: string }[]).map((g) => g.id));
+        for (const c of cities) {
+            for (const id of [...c.specialties, ...(c.rareSpecialty ? [c.rareSpecialty] : [])]) assert.isTrue(goods.has(id), `${c.cityId} ${id}`);
+        }
+    });
+
+    suite.test('城市資料多了，換城仍只輪洛陽、許昌；自己的城有資料也一樣', () => {
+        const seen: (string | null)[] = [];
+        let viewed: string | null = null;
+        for (let i = 0; i < 3; i++) seen.push(viewed = nextCityHubView(cities, 'jing', viewed));
+        assert.equals('luoyang,xuchang,', seen.join());
+        assert.equals(null, cityHubCityInput(cities, 'jing', 'ye').city);
     });
 
     return suite;

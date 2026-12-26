@@ -285,10 +285,21 @@ export type CityHubTranslate = (key: string, fallback: string) => string;
 const DEFAULT_TRANSLATE: CityHubTranslate = (_key, fallback) => fallback;
 
 /** 地域圈與特產的預設中文（畫面用 i18n key 覆寫）；未知 id 不顯示原始代碼 */
-const REGION_FALLBACK: Readonly<Record<string, string>> = { central_plains: '中原' };
+const REGION_FALLBACK: Readonly<Record<string, string>> = {
+    central_plains: '中原', hebei_ji: '河北', east_xu: '徐方', jing_south: '荊楚', jiangdong_yang: '江東',
+};
 const SPECIALTY_FALLBACK: Readonly<Record<string, string>> = {
     good_smithing: '打鐵', good_jade_carving: '琢玉', good_farming: '耕種', good_paper_making: '造紙',
+    good_weaving: '紡織', good_woodcutting: '伐木', good_herbal: '藥材', good_cooking_brew: '釀造',
+    good_fishing: '捕魚', good_tea_roast: '製茶', good_pottery: '製陶', good_hunting: '狩獵',
 };
+
+/** 畫面上同一個詞已有翻譯鍵的直接沿用，不另開鍵 */
+const SHARED_KEY: Readonly<Record<string, string>> = {
+    'ui.cityHub.region.jiangdong_yang': 'ui.outing.place.jiangdong',
+    'ui.cityHub.specialty.good_hunting': 'life.skill.hunting',
+};
+const sharedKey = (key: string): string => SHARED_KEY[key] ?? key;
 
 /** 物價倍率顯示：兩位小數 */
 export function priceMultiplierText(value: number): string {
@@ -305,13 +316,13 @@ export function buildCityHubCityTexts(
     translate: CityHubTranslate = DEFAULT_TRANSLATE,
     cityCount?: number,
 ): Record<string, string> {
-    const regionLabel = translate(`ui.cityHub.region.${city.region}`, REGION_FALLBACK[city.region] ?? '未知地域');
+    const regionLabel = translate(sharedKey(`ui.cityHub.region.${city.region}`), REGION_FALLBACK[city.region] ?? '未知地域');
     const specialties = city.specialties
-        .map(id => translate(`ui.cityHub.specialty.${id}`, SPECIALTY_FALLBACK[id] ?? ''))
+        .map(id => translate(sharedKey(`ui.cityHub.specialty.${id}`), SPECIALTY_FALLBACK[id] ?? ''))
         .filter(name => name.length > 0);
     const none = translate('ui.cityHub.none', '無');
     return {
-        cityName: translate(`ui.cityHub.name.${city.cityId}`, city.name),
+        cityName: translate(`ui.cityHub.name.${city.cityId}`, translate(`world.city.${city.cityId}`, city.name)),
         cityRegion: cityCount === undefined
             ? `${regionLabel}　${translate('ui.cityHub.territory', '領地')} ${territoryCount}`
             : `${regionLabel}　${translate('ui.cityHub.city_count', '城')} ${cityCount}`,
@@ -320,10 +331,17 @@ export function buildCityHubCityTexts(
     };
 }
 
-/** 「換城」輪看的下一座：玩家的城（null）→ 其他有城市資料的城依序 → 回到玩家的城 */
+/** 「換城」能看的別城：只輪洛陽、許昌（城市資料有二十多座，全輪要按太多次才回得了自己的城） */
+const CITY_HUB_ROTATION: readonly string[] = ['luoyang', 'xuchang'];
+
+function otherHubCities(cities: readonly CityProfile[], home: string): CityProfile[] {
+    return cities.filter(c => c.cityId !== home && CITY_HUB_ROTATION.includes(c.cityId));
+}
+
+/** 「換城」輪看的下一座：玩家的城（null）→ 洛陽、許昌 → 回到玩家的城 */
 export function nextCityHubView(cities: readonly CityProfile[], seat: string, viewedId: string | null): string | null {
     const home = homeCityId(seat);
-    const others = cities.map(c => c.cityId).filter(id => id !== home);
+    const others = otherHubCities(cities, home).map(c => c.cityId);
     return others[others.indexOf(viewedId ?? home) + 1] ?? null;
 }
 
@@ -334,10 +352,11 @@ export function cityHubCityInput(
     viewedId: string | null,
 ): { readonly seat: string; readonly city: CityProfile | null; readonly switchable: boolean } {
     const home = homeCityId(seat);
+    const others = otherHubCities(cities, home);
     return {
         seat,
-        city: cities.find(c => c.cityId === viewedId && c.cityId !== home) ?? null,
-        switchable: cities.some(c => c.cityId !== home),
+        city: others.find(c => c.cityId === viewedId) ?? null,
+        switchable: others.length > 0,
     };
 }
 
