@@ -1641,7 +1641,7 @@ export class LifeProtoScene extends Component {
                 realId: this.realIdOfActor(a.id),
                 sceneId: a.sceneId,
                 root: a.view.root,
-                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id) || a.id === this.insideId,
+                busy: !a.figure || !a.arrived || a === this.grabbedActor || a === this.escortActor || this.streetOverflow.has(a.id) || a.id === this.insideId || a.sceneId === PILOT_HOME_SCENE,
                 onStage: a.view.root.active && a !== this.grabbedActor && a !== this.escortActor && !this.streetOverflow.has(a.id) && a.id !== this.insideId,
                 arrived: a.arrived,
                 rawPersonality: this.rosterPersonalityOf(a.id),
