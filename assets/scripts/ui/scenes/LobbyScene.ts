@@ -461,7 +461,7 @@ import { swornBrothersOf } from '../../core/systems/SwornPact';
 import { BloodlineEpithetService } from '../../core/systems/BloodlineEpithetService';
 import { JealousyAndDynastyService } from '../../core/systems/JealousyAndDynastyService';
 import bondingConfig from '../../../resources/data/master/bonding-config.json';
-import { effectiveLayerChildren, isPopupCovered, planPopupsAboveHall } from './LobbyPopupLayer';
+import { effectiveLayerChildren, isPopupCovered, planEntryAboveBase, planPopupsAboveHall } from './LobbyPopupLayer';
 import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
@@ -6457,6 +6457,9 @@ export class LobbyScene extends Component {
      * 只用 setSiblingIndex 不呼叫 _bringNodeToFront，避免互相遞迴；抬完把提示條放回最上層。
      */
     private _raisePopupsAboveHall(): void {
+        // 回大廳時殿內／主畫面被抬到最上層，季報信箱入口要跟著回到它們上面，否則看不到
+        const entryAt = planEntryAboveBase(this._lobbyLayerChildren(), 'BtnMindMailbox');
+        if (entryAt >= 0) this.node.getChildByName('BtnMindMailbox')?.setSiblingIndex(entryAt);
         const names = planPopupsAboveHall(this._lobbyLayerChildren());
         if (names.length === 0) return;
         const top = (): number => this.node.children.length - 1;
