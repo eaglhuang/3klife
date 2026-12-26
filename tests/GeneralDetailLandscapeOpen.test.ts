@@ -45,6 +45,9 @@ export function createGeneralDetailLandscapeOpenSuite(): TestSuite {
             assert.isTrue(pick.rows[5].y + pick.rows[5].h <= pick.foot[0].y && pick.foot[4].x + pick.foot[4].w <= info.body.x + info.body.w + 0.01);
             assert.isTrue(info.body.y + WIDE_INFO.headH + 7 * WIDE_INFO.aptStep <= bottom - WIDE_INFO.preferH, '七種兵種放不下');
             assert.isTrue(WIDE_INFO.small * L.scale >= 14);
+            const careerRow = (info.body.h - 160 - WIDE_INFO.buttonH - 10) / 3;
+            assert.isTrue(careerRow - 8 >= WIDE_INFO.value * 1.25, `生涯三列太擠 ${careerRow}`);
+            assert.isTrue(L.loyaltyTag.y + 25 + 52.5 <= L.prev.y, '忠誠小籤的點擊區壓到上一位鈕');
         }
     });
 

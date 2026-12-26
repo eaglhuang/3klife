@@ -12,6 +12,7 @@ import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { isLukVisible } from '../../core/systems/LuckVisibility';
 import { HISTORICAL_STAR_UP_COST, templateCardStarUpProgress } from '../../core/systems/BloodlineFeatStages';
@@ -44,6 +45,8 @@ export interface GeneralDetailContext {
     lookup?: GeneralDetailLookup;
     /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
     currentSeasonId?: string;
+    /** 忠誠度；看別人的武將（不在名冊）時不傳，畫面就不列 */
+    loyalty?: LoyaltyGaugeView;
     nameOf(generalId: string): string;
     /** 對方在不在名冊：不在就沒有他的頁可看 */
     inRoster(generalId: string): boolean;

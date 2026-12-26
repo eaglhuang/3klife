@@ -26,6 +26,8 @@ export interface GeneralDetailLayout {
     nth: PickerRect;
     /** 稀有度、將階兩個小牌 */
     tags: [PickerRect, PickerRect];
+    /** 將階下面：忠誠偏低的小籤 */
+    loyaltyTag: PickerRect;
     prev: PickerRect;
     next: PickerRect;
     /** 直式內容區的底板 */
@@ -71,6 +73,7 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
             figure: { x: w / 2 - 480, y: 124, w: 960, h: 960 },
             nth: { x: 20, y: 130, w: 176, h: 50 },
             tags: [{ x: w - 290, y: 130, w: 270, h: 50 }, { x: w - 290, y: 190, w: 270, h: 50 }],
+            loyaltyTag: { x: w - 290, y: 280, w: 200, h: 50 },
             prev: { x: 20, y: 300, w: 92, h: 92 },
             next: { x: w - 112, y: 300, w: 92, h: 92 },
             sheet: { x: 0, y: 564, w, h: h - 564 },
@@ -96,6 +99,7 @@ export function generalDetailLayout(screenW: number, screenH: number): GeneralDe
         figure: { x: -150, y: 128, w: 1010, h: 1010 },
         nth: { x: 28, y: 142, w: 190, h: 50 },
         tags: [{ x: 28, y: 204, w: 270, h: 50 }, { x: 28, y: 266, w: 270, h: 50 }],
+        loyaltyTag: { x: 28, y: 342, w: 200, h: 50 },
         prev: { x: 28, y: 420, w: 100, h: 100 },
         next: { x: 600, y: 420, w: 100, h: 100 },
         sheet: null,
@@ -223,6 +227,16 @@ export function infoRects(L: GeneralDetailLayout): InfoRects {
     const subs = row(x, w, 4, y + 22, 72, 10);
     const old: PickerRect = { x, y: y + L.panel.h - 112, w, h: 88 };
     return { subs, body: { x, y: y + 118, w, h: old.y - 16 - (y + 118) }, old };
+}
+
+/** 直拿生涯頁：戰績與勝率同一行、勝率條、五項數字、三列（本季、里程碑、退役評價），最下面排行榜鈕 */
+export function careerRects(body: PickerRect): { line: PickerRect; rate: PickerRect; bar: PickerRect; stats: PickerRect[]; tail: PickerRect[]; board: PickerRect } {
+    const { x, y, w, h } = body;
+    const each = (n: number, top: number): PickerRect[] => Array.from({ length: n }, (_, i) => ({ x, y: y + top + i * 50, w, h: 46 }));
+    return {
+        line: { x, y, w: w * 0.62, h: 44 }, rate: { x: x + w * 0.62, y, w: w * 0.38, h: 44 }, bar: { x, y: y + 52, w, h: 24 },
+        stats: each(5, 88), tail: each(3, 346), board: { x, y: y + h - 94, w, h: 94 },
+    };
 }
 
 export interface StageRects { head: PickerRect; steps: PickerRect[]; needHead: PickerRect; needs: PickerRect[]; note: PickerRect }
@@ -384,7 +398,7 @@ export function tallRects(L: GeneralDetailLayout): TallRects {
 export interface HeroRects {
     tally: PickerRect; cards: PickerRect; cardsBar: PickerRect; back: PickerRect;
     frame: PickerRect; stage: PickerRect; clip: PickerRect; art: PickerRect; shade: PickerRect; sparks: PickerRect[];
-    plate: PickerRect; plateText: PickerRect;
+    plate: PickerRect; plateText: PickerRect; loyaltyTag: PickerRect;
     stars: PickerRect[]; rarity: PickerRect; rank: PickerRect; name: PickerRect; line: PickerRect;
     powerLabel: PickerRect; power: PickerRect; grade: PickerRect;
     side: PickerRect[]; prev: PickerRect; next: PickerRect;
@@ -416,6 +430,7 @@ export function heroRects(L: GeneralDetailLayout, capped = false): HeroRects {
         art: { ...art, h: art.h + extra * 0.7 }, shade: low(13, 453, 386, 214),
         sparks: [at(42, 222, 24, 24), at(331, 291, 18, 18), at(312, 186, 30, 30), at(74, 414, 18, 18), low(348, 454, 21, 21)],
         plate: at(66, 140, 116, 40), plateText: at(72, 141, 104, 28),
+        loyaltyTag: low(28, 480, 84, 28),
         stars: Array.from({ length: 5 }, (_, i) => low(27 + i * 30, 546, 30, 30)),
         rarity: low(186, 544, 110, 16), rank: low(186, 560, 150, 16), name: low(28, 576, 160, 66), line: low(30, 645, 158, 20),
         powerLabel: low(208, 606, 120, 18), power: low(190, 624, 140, 42), grade: low(326, 608, 80, 80),

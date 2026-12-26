@@ -26,9 +26,9 @@ import { hex, MissionScreenBase } from '../mission/MissionScreenBase';
 import {
     APT, bondRects, CARDS_PER_PAGE, clipText, WIDE_INFO, wideLineageRects, widePickerRects, embedRect, generalDetailLayout, HERO_UNIT, heroRects, infoRects, lifeRects, moveColumns, MOVES_PER_PAGE, popupRects, skillSwitchRects, stageRects, starUpRects,
     statsRects, storyRects, heroStatTexts, tallRects, ARTS_PER_PAGE, FLAGS_PER_PAGE, RAIL_FACES, RAIL_PER_PAGE,
-    type GeneralDetailLayout, type MoveColumn,
+    careerRects, type GeneralDetailLayout, type MoveColumn,
 } from './GeneralDetailLayout';
-import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, type InfoRow } from './GeneralDetailInfoModel';
+import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf, type InfoRow, loyaltyTagOf } from './GeneralDetailInfoModel';
 import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import {
     buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
@@ -67,6 +67,8 @@ export interface GeneralDetailHandlers {
     onGacha(): void;
     /** 點亮下一階；等待期間不收第二次點擊，做完自動重畫 */
     onAwaken(generalId: string): void | Promise<unknown>;
+    /** 生涯頁的「全軍排行榜」鈕；沒接就不畫 */
+    onLeaderboard?(): void;
     /** 關係頁入口鈕：開「武將詳情・關係」獨立頁 */
     onOpenRelations?(): void;
     /** 關係小視窗的「人生檔案」鈕：畫面已先關小視窗；呼叫端負責開大街檔案，失敗要還原畫面 */
@@ -763,6 +765,20 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const canStar = buildStarUp(ctx) !== null;
         this._tag('tagRarity', L.tags[0], tags[0], null);
         this._tag('tagRank', L.tags[1], canStar ? `${tags[1]} ›` : tags[1], canStar ? () => this._go('star') : null);
+        this._loyaltyTag(L.loyaltyTag, ctx, 32);
+    }
+
+    /** 忠誠偏低的小籤，點了看身分頁；忠誠正常就不出現 */
+    private _loyaltyTag(r: PickerRect, ctx: GeneralDetailContext, size: number): void {
+        const tag = loyaltyTagOf(ctx.loyalty, infoTextOf(ctx.lookup));
+        if (tag) {
+            this._panel(r, Math.min(16, r.h / 2), K.cardDeep, tag.tint);
+            const text = this._text('loyalTag', tag.text, { x: r.x + 6, y: r.y, w: r.w - 12, h: r.h }, size, tag.tint, 'center', true);
+            this._sized(text, size);
+        }
+        // 牌子矮，點擊區上下補到 44 css 以上
+        const pad = Math.max(0, (105 - r.h) / 2);
+        this._hot('loyalTag', tag ? { ...r, y: r.y - pad, h: r.h + pad * 2 } : null, () => { this._infoSub = 'id'; this._go('info'); });
     }
 
     private _tag(name: string, r: PickerRect, text: string, press: (() => void) | null): void {
@@ -810,6 +826,7 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._brush(name);
         name.spacingX = 10;
         this._outline(name, 8);
+        this._loyaltyTag(R.loyaltyTag, ctx, 28);
         this._outline(this._text('hLine', info.line, R.line, 27, K.number, 'left', true), 4);
         info.aptitudes.forEach((apt, i) => {
             const r = R.aptitudes[i];
@@ -1062,9 +1079,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             return;
         }
         if (this._infoSub === 'id') {
-            const rows = buildIdentityRows(ctx.general, t);
+            const rows = buildIdentityRows(ctx.general, t, ctx.loyalty);
             const each = body.h / rows.length;
-            rows.forEach((row, i) => this._fact(`id${i}`, row, { x: body.x, y: body.y + i * each, w: body.w, h: each - 6 }));
+            rows.forEach((row, i) => this._identityFact(i, row, { x: body.x, y: body.y + i * each, w: body.w, h: each - 6 }));
         } else if (this._infoSub === 'apt') {
             this._renderAptitude(body, ctx, t);
         } else if (this._infoSub === 'career') {
@@ -1073,6 +1090,15 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._renderLineage(body, ctx, t);
         }
         this._button('infoOld', R.old, { label: t('info_old'), size: 36, kind: 'dark', press: () => this._handlers?.onMore() });
+    }
+
+    private _identityFact(i: number, row: InfoRow, r: PickerRect, labelSize = 32, valueSize = 32): void {
+        this._fact(`id${i}`, row, r, labelSize, valueSize).color = hex(row.tint ?? K.text);
+    }
+
+    private _boardButton(r: PickerRect, t: Text): void {
+        const open = this._handlers?.onLeaderboard;
+        this._button('board', open ? r : null, { label: t('career_board'), size: 36, kind: 'dark', press: () => open?.() });
     }
 
     /** 橫屏資料頁：同樣四份內容改成兩欄或三欄，一頁看完不用捲 */
@@ -1085,9 +1111,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             rows.forEach((row, i) => this._fact(`${name}${i}`, row, { x, y: y + i * each, w: col, h: each - 8 }, W.label, W.value, split));
         };
         if (this._infoSub === 'id') {
-            const rows = buildIdentityRows(ctx.general, t);
+            const rows = buildIdentityRows(ctx.general, t, ctx.loyalty);
             const each = body.h / Math.max(1, Math.ceil(rows.length / 2));
-            rows.forEach((row, i) => this._fact(`id${i}`, row, { x: i % 2 ? right : body.x, y: body.y + Math.floor(i / 2) * each, w: col, h: each - 10 }, W.label, 40));
+            rows.forEach((row, i) => this._identityFact(i, row, { x: i % 2 ? right : body.x, y: body.y + Math.floor(i / 2) * each, w: col, h: each - 10 }, W.label, 40));
         } else if (this._infoSub === 'apt') {
             const view = buildAptitudeInfoView(ctx.general, t);
             const blocks: Array<[string, string, InfoRow[]]> = [['troop', t('apt_head_troop'), view.troops], ['terrain', t('apt_head_terrain'), view.terrain], ['weather', t('apt_head_weather'), view.weather]];
@@ -1107,7 +1133,9 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
             this._bar({ x: body.x, y: body.y + 66, w: col, h: 26 }, view.winRate / 100);
             this._text('careerLine', view.careerLine, { x: body.x, y: body.y + 100, w: col, h: 50 }, 36, K.text, 'left', true);
             const tail = [{ label: t('career_season'), value: view.seasonLine }, { label: t('career_milestones'), value: view.milestonesLine }, { label: t('career_retire'), value: view.retireLine }];
-            list('careerTail', tail, body.x, body.y + 160, body.h - 160, 0.34);
+            const board = { x: body.x, y: body.y + body.h - W.buttonH, w: col, h: W.buttonH };
+            list('careerTail', tail, body.x, body.y + 160, board.y - 10 - (body.y + 160), 0.34);
+            this._boardButton(board, t);
             list('career', view.stats, right, body.y, body.h);
         } else {
             this._renderWideLineage(body, ctx, t);
@@ -1280,14 +1308,14 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
     /** 生涯：一行戰績、勝率條、五項數字，再接本季、里程碑、退役評價 */
     private _renderCareer(body: PickerRect, ctx: GeneralDetailContext, t: Text): void {
         const view = buildCareerView((ctx.general as { battleRecord?: BattleRecordLike }).battleRecord, t, ctx.currentSeasonId);
-        const x = body.x;
-        const w = body.w;
-        this._text('careerLine', view.careerLine, { x, y: body.y, w, h: 44 }, 36, K.text, 'left', true);
-        this._text('careerRate', view.winRateText, { x, y: body.y + 52, w: w * 0.5, h: 40 }, 32, K.gold, 'left', true);
-        this._bar({ x, y: body.y + 100, w, h: 26 }, view.winRate / 100);
-        view.stats.forEach((stat, i) => this._fact(`career${i}`, stat, { x, y: body.y + 146 + i * 56, w, h: 50 }));
+        const R = careerRects(body);
+        this._text('careerLine', view.careerLine, R.line, 36, K.text, 'left', true);
+        this._text('careerRate', view.winRateText, R.rate, 32, K.gold, 'right', true);
+        this._bar(R.bar, view.winRate / 100);
+        view.stats.forEach((stat, i) => this._fact(`career${i}`, stat, R.stats[i]));
         const tail = [{ label: t('career_season'), value: view.seasonLine }, { label: t('career_milestones'), value: view.milestonesLine }, { label: t('career_retire'), value: view.retireLine }];
-        tail.forEach((row, i) => this._fact(`careerTail${i}`, row, { x, y: body.y + 436 + i * 56, w, h: 50 }));
+        tail.forEach((row, i) => this._fact(`careerTail${i}`, row, R.tail[i]));
+        this._boardButton(R.board, t);
     }
 
     private _renderStory(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
