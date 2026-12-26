@@ -1,0 +1,140 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeMarketMapView.ts b/assets/scripts/ui/life/cocos/LifeMarketMapView.ts
+index b5604a974..6b8e3d732 100644
+--- a/assets/scripts/ui/life/cocos/LifeMarketMapView.ts
++++ b/assets/scripts/ui/life/cocos/LifeMarketMapView.ts
+@@ -6,14 +6,16 @@
+  *  - 可點的只有排列資料的 spots；其餘積木是背景。圖還沒到的積木畫素色幾何塊。
+  *  - 點在小人旁邊算戳他，不進店；店名牌本身仍可點。
+  *  - 路上的小人是 LifeCityQHeadLayer，會自己收走點在小人身上的觸控。
+- *  - 圖片直接載貼圖，離開地圖時在 onDestroy 歸還。
++ *  - 圖片向全遊戲資源管理器借（一個範圍），離開地圖時在 onDestroy 一次還清。
+  */
+-import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
++import { _decorator, Color, Component, EventMouse, EventTouch, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
+ import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '../LifeMarketMapModel';
+ import type { MapCam, MapSize, MarketShop } from '../LifeMarketMapModel';
+ import { composeDistrict, DISTRICT_PEOPLE_MAX, districtShops } from '../DistrictAssembly';
+ import type { DistrictDraw, DistrictScene, DistrictSeason } from '../DistrictAssembly';
+ import { drawDistrictShape } from './LifeDistrictShapes';
++import { services } from '../../../core/managers/ServiceLoader';
++import type { ResourceScope } from '../../../core/systems/ResourceScope';
+ import { LifeCityQHeadLayer } from './LifeCityQHeadLayer';
+ import type { CityQHeadOptions } from './LifeCityQHeadLayer';
+ import { mountMapWeather } from './LifeMapWeather';
+@@ -74,7 +76,8 @@ export class LifeMarketMapView extends Component {
+     private aimed: string | null = null;
+     private readonly sprites: Sprite[] = [];
+     private readonly frames: SpriteFrame[] = [];
+-    private readonly textures: Texture2D[] = [];
++    /** 這張地圖借的貼圖 */
++    private res: ResourceScope | null = null;
+ 
+     public static mount(parent: Node, at: { w: number; h: number; cam: MapCam | null; padBottom?: number }, host: MarketMapHost): LifeMarketMapView {
+         const n = newUiNode('MarketMap', parent);
+@@ -150,10 +153,10 @@ export class LifeMarketMapView extends Component {
+     protected onDestroy(): void {
+         for (const sp of this.sprites) if (sp.isValid) sp.spriteFrame = null; // 先拆掉再還貼圖，避免畫到已釋放的圖
+         for (const f of this.frames) f.destroy();
+-        for (const t of this.textures) t.decRef();
++        this.res?.dispose();
++        this.res = null;
+         this.sprites.length = 0;
+         this.frames.length = 0;
+-        this.textures.length = 0;
+     }
+ 
+     private moveCam(cam: MapCam): void {
+@@ -240,18 +243,16 @@ export class LifeMarketMapView extends Component {
+         if (tint) sp.color = new Color().fromHEX(tint);
+         n.getComponent(UITransform)!.setContentSize(w, h);
+         this.sprites.push(sp);
+-        const path = `${name}/texture`;
+-        resources.load(path, Texture2D, (err, tex) => {
+-            if (err || !tex) { console.warn(`[LifeMarketMapView] 圖片載入失敗：${path}`); return; }
+-            tex.addRef();
+-            if (!this.isValid || !sp.isValid) { tex.decRef(); return; }
+-            this.textures.push(tex);
++        const scope = this.res ??= services().resource.scope('LifeDistrictMap');
++        scope.load<Texture2D>(name, 'texture').then((lease) => {
++            // 回 null＝範圍已關，貼圖已代為歸還
++            if (!lease || !this.isValid || !sp.isValid) return;
+             const f = new SpriteFrame();
+             f.packable = false; // 不進共用圖集，離開時才能整張釋放
+-            f.texture = tex;
++            f.texture = lease.asset;
+             this.frames.push(f);
+             sp.spriteFrame = f;
+-        });
++        }).catch(() => console.warn(`[LifeMarketMapView] 圖片載入失敗：${name}`));
+     }
+ 
+     /** 店名牌的字；背景建築是空字串 */
+diff --git a/tests/LifeMarketMapDispose.test.ts b/tests/LifeMarketMapDispose.test.ts
+index 717686a0d..453e74aaa 100644
+--- a/tests/LifeMarketMapDispose.test.ts
++++ b/tests/LifeMarketMapDispose.test.ts
+@@ -16,19 +16,19 @@ function dead(): unknown {
+     return new Proxy({}, { get: (_t, k) => (k === 'isValid' ? false : boom()), set: boom });
+ }
+ 
+-function counted(): { tex: { decRef(): void }; frame: { destroy(): void }; count: { tex: number; frame: number } } {
++function counted(): { tex: { decRef(): void }; res: { dispose(): void }; frame: { destroy(): void }; count: { tex: number; frame: number } } {
+     const count = { tex: 0, frame: 0 };
+-    return { tex: { decRef: () => { count.tex++; } }, frame: { destroy: () => { count.frame++; } }, count };
++    return { tex: { decRef: () => { count.tex++; } }, res: { dispose: () => { count.tex++; } }, frame: { destroy: () => { count.frame++; } }, count };
+ }
+ 
+ export function createLifeMarketMapDisposeSuite(): TestSuite {
+     const suite = new TestSuite('LifeMarketMapDispose（市集地圖離場時節點已銷毀）');
+ 
+     suite.test('地圖層：圖片節點已銷毀時不碰它、不丟例外，貼圖只還一次', () => {
+-        const { tex, frame, count } = counted();
++        const { res, frame, count } = counted();
+         const live = { isValid: true, spriteFrame: {} as unknown };
+         const view = Object.create(LifeMarketMapView.prototype) as { onDestroy(): void };
+-        Object.assign(view, { node: dead(), world: dead(), people: dead(), sprites: [dead(), live], frames: [frame], textures: [tex] });
++        Object.assign(view, { node: dead(), world: dead(), people: dead(), sprites: [dead(), live], frames: [frame], res });
+         view.onDestroy();
+         assert.equals(null, live.spriteFrame, '還活著的圖要先拆');
+         view.onDestroy();
+diff --git a/tools_node/district-budget.js b/tools_node/district-budget.js
+new file mode 100644
+index 000000000..6aa6d62bf
+--- /dev/null
++++ b/tools_node/district-budget.js
+@@ -0,0 +1,35 @@
++#!/usr/bin/env node
++/**
++ * 各區要下載多少、貼圖佔多少記憶體（推估：寬×高×4 位元組，不含 mipmap 與引擎額外開銷）。
++ * 用法：node tools_node/district-budget.js
++ */
++'use strict';
++const fs = require('fs');
++const path = require('path');
++const root = path.join(__dirname, '..', 'assets', 'resources');
++const json = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
++const pieces = json('data/district/pieces.json').pieces;
++const street = json('data/life-market-street.json');
++
++/** PNG 檔頭的寬高 */
++function sizeOf(art) {
++    const file = path.join(root, `${art}.png`);
++    const b = fs.readFileSync(file);
++    return { bytes: b.length, mem: b.readUInt32BE(16) * b.readUInt32BE(20) * 4 };
++}
++function report(name, arts, dataFiles) {
++    let bytes = 0;
++    let mem = 0;
++    for (const a of new Set(arts)) { const s = sizeOf(a); bytes += s.bytes; mem += s.mem; }
++    const data = dataFiles.reduce((n, f) => n + fs.statSync(path.join(root, f)).size, 0);
++    const mb = (n) => (n / 1048576).toFixed(2);
++    console.log(`${name}：圖 ${new Set(arts).size} 張、下載 ${mb(bytes)} MB、貼圖記憶體（推估）${mb(mem)} MB、排列資料 ${(data / 1024).toFixed(1)} KB`);
++}
++
++report('市井', street.art, ['data/life-market-street.json']);
++for (const zone of ['military', 'residence']) {
++    const layout = json(`data/district/luoyang-${zone}.json`);
++    const ids = [...layout.ground, ...layout.items].map((i) => i.piece);
++    const arts = ids.map((id) => pieces[id].art).filter(Boolean).map((a) => a.replace('{season}', 'summer'));
++    report(zone === 'military' ? '軍營' : '住宅', arts, [`data/district/luoyang-${zone}.json`, 'data/district/pieces.json']);
++}
