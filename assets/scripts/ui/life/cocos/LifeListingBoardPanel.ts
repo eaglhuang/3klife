@@ -152,6 +152,12 @@ export class LifeListingBoardPanel extends Component {
         return v === key ? fallback : v;
     }
 
+    private treasuryRowText(row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number }): string {
+        const key = 'life.listing_board.row_treasury';
+        const v = this.t(key, row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
+        return v === key ? `${row.sellerLabel}　${row.itemLabel}　${row.count} 份　每份府庫黃金 ${row.unitPriceGold}` : v;
+    }
+
     private consignText(treasury: number, seller: number): string {
         const key = 'life.market.consign_sold';
         const v = this.t(key, String(treasury), String(seller));
@@ -193,9 +199,10 @@ export class LifeListingBoardPanel extends Component {
             const row = shown[i];
             this.rowNodes[i].active = row !== undefined;
             if (row) {
-                this.rowLbs[i].string = formatListingRowText(row, t);
-                this.rowListingIds[i] = row.listingId;
                 const own = playerIds.has(row.listingId);
+                // 別人的掛單是用府庫黃金買，字面要寫清楚
+                this.rowLbs[i].string = own ? formatListingRowText(row, t) : this.treasuryRowText(row);
+                this.rowListingIds[i] = row.listingId;
                 this.rowOwn[i] = own;
                 this.buyLbs[i].string = own ? this.text('life.listing_board.delist', '下架') : this.buyText();
                 setBoxColor(this.buyNodes[i], own ? C_DELIST : C_BUY);
@@ -209,7 +216,7 @@ export class LifeListingBoardPanel extends Component {
         if (!listingId) return;
         const res = await services().session.buyMarketListing(listingId);
         if (res.ok === false && res.reason === 'busy') return;
-        if (res.ok === true) this.statusMsg = `已買進，付出 ${res.price} 黃金`;
+        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_treasury', `已買進，付出府庫黃金 ${res.price}`, String(res.price));
         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
         await this.refresh();
     }

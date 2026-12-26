@@ -1,7 +1,7 @@
 /**
  * LifeTreasuryBar — 生活圈右上角府庫條（精簡版）：黃金、銀兩兩個數字；有欠薪時在左側同一列補小紅點與季數。
  *
- * - 數值來源與大廳府庫條相同：黃金讀 session.treasuryGold，銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
+ * - 數值來源與大廳府庫條相同：黃金讀錢包 wallet 的 gold（生活圈實際扣的那本），銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
  * - 版面：LifeLayoutMetrics.treasuryBarLayout 純函式；位置貼在時段徽章（ResolvedLifeLayout.slotBadge）正下方、右緣對齊，不蓋徽章。
  * - 數字變動：每幀比對上一次的值；變動時短暫放大並變色（增＝綠黃、減＝紅），不影響其他邏輯。
  * - 只顯示，不算數。讀取設定失敗（season-payroll／payroll-status-ui）就不掛，不靜默補值。
@@ -107,8 +107,9 @@ export class LifeTreasuryBar extends Component {
 
     private readValues(): { gold: number | null; silver: number } {
         const session = services().session;
-        // 府庫未建（null）時回退到大廳同一來源：gacha 錢包黃金（LobbyScene 頂列 wallet.gold）
-        return { gold: session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0, silver: session.silverLedger.silverBalance() };
+        let gold = 0;
+        try { gold = services().wallet.balance('gold'); } catch { /* 未綁權威錢包時當 0 */ }
+        return { gold, silver: session.silverLedger.silverBalance() };
     }
 
     /** 欠薪文字（沒有欠薪回傳 null）：沿用既有鍵 ui.payroll.badge.owed */
