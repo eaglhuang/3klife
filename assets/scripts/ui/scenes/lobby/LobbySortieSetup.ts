@@ -79,6 +79,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
     const sortie = new SortieSetupController({
         session: services().session,
         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
+        holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
         bondHint: {
             battleKind: () => ctx.currentEncounter()?.battleKind,
             pairAffinity: (a, b) => services().session.pairAffinity(a, b),

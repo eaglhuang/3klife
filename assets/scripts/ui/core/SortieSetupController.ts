@@ -18,7 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { LeadSubstitution, SortieSupport, SortieSupportSummary } from '../../core/managers/GameSession';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
 import type { PendingSceneGambit } from '../../core/systems/HallSceneGambit';
-import { sceneGambitToggleText } from './HallSceneGambitText';
+import { gambitHeldTexts, sceneGambitToggleText } from './HallSceneGambitText';
 import {
     computeSortiePoolMax,
     getDeputyFoodBonus,
@@ -140,6 +140,8 @@ export interface SortieSetupDeps {
      * 粗估勝率只比雙方主將數值，會顯示偏低的 45%，所以教學戰改顯示「穩贏」提示。未提供時一律走粗估勝率。
      */
     isTutorialBattle?: () => boolean;
+    /** 本場是否不發動任務戰法（博望坡）；是的話勾選列改顯示先留著，不能切換 */
+    holdSceneGambit?: () => boolean;
     /**
      * 首戰指定主將不在玩家名冊時（總PM 裁決 A，PROG-2-9913）：回傳該關指定的武將資料，讓他仍可被推薦、顯示為主將。
      * 戰場會以關卡資料上陣；lead 留空讓戰場 fallback 到關卡指定主將。名冊內或沒有指定主將時回傳 null。
@@ -358,7 +360,10 @@ export class SortieSetupController {
             { id: 'combo', label: '', enabled: commander !== null },
         ];
         const gambit = this._deps.session.pendingSceneGambit;
-        if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
+        if (gambit && this._deps.holdSceneGambit?.()) {
+            const held = gambitHeldTexts((key) => this._t(key), gambit.tactic);
+            items.push({ id: 'sceneGambit', label: held.toggle, enabled: false, reason: held.body });
+        } else if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
         return commander ? items : items.map((item) => ({ ...item, reason: this._tr('sortie.menu.needCommander', '先選主將才能用') }));
     }
 
