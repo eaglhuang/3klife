@@ -196,7 +196,7 @@ export function createSeasonDigestSuite(): TestSuite {
         assert.isTrue(body.includes('this._fileSeasonSheets('), '戰報與小報進信箱');
         // 紀要的種類只有純資訊報表
         const kindLine = /export type SeasonDigestKind = ([^;]+);/.exec(readSource('assets/scripts/core/systems/SeasonDigest.ts'));
-        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news'", kindLine?.[1]);
+        assert.equals("'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news' | 'wrap'", kindLine?.[1]);
     });
 
     suite.test('換季自動跳窗最多 2 個：成果卡併進本季收入，戰報／小報／任務回報／季報都不自動跳', () => {

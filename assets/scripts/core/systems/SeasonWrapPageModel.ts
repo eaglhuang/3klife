@@ -57,7 +57,7 @@ export function buildSeasonWrapSheet(items: readonly SeasonWrapItem[], toggled: 
             { text: title(item), head: true },
             ...seasonWrapTiles(item.money ?? {}).filter((t) => t.value !== 0)
                 .map((t) => ({ text: seasonWrapLine(`ui.season_wrap.res.${t.name}`, String(t.value)), head: false })),
-            ...(item.rows ?? []).map((row) => ({ text: seasonWrapLine(row.labelKey, ...(row.labelArgs ?? [])), head: false })),
+            ...(item.rows ?? []).map((row) => ({ text: seasonWrapLine(row.labelKey, ...(row.compose ? [row.compose()] : row.labelArgs ?? [])), head: false })),
         ]);
         return {
             urgent, count,

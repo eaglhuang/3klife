@@ -313,7 +313,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
 import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
 import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
 import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
-import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
+import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
 import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
 import { SeasonPassController } from '../core/SeasonPassController';
 import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
@@ -616,6 +616,8 @@ export class LobbyScene extends Component {
     /** 換季結算中收到的年度總結：併進年終流程，不搶先跳 */
     private _pendingYearReport: YearReport | null = null;
     private _seasonArrears: string[] = [];
+    /** 同一份欠薪提醒用現在的語言重組（換季合一頁用） */
+    private _seasonArrearsAgain: () => string[] = () => [];
     private _ceremonyResult: YearEndRankingResult | null = null;
     private _ceremonyClaiming = false;
     /** 換季彈窗流程（季報 → 小報 → 典禮）進行中；走完前換年補開典禮不可搶先（PROG-2-10356） */
@@ -752,6 +754,12 @@ export class LobbyScene extends Component {
         session: () => services().session,
         hold: (open) => this._windows.hold('seasonWrap', open),
         seasonLabel: () => seasonText(services().session.gameTime),
+        file: (season, lines) => {
+            const session = services().session;
+            if (session.fileSeasonDigest([buildWrapDigestNote(season, seasonText(session.gameTime), lines)]) === 0) return;
+            void session.save().catch(() => undefined);
+            this._mindPanel?.refresh();
+        },
         mount: (view) => mountSeasonWrapPage(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, {
             seasonLabel: seasonText(services().session.gameTime),
             items: seasonWrapOf(services().session).current?.items ?? [],
@@ -9003,10 +9011,11 @@ export class LobbyScene extends Component {
     ): void {
         if (!this._seasonWrap.enabled) return;
         const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+        const again = this._seasonArrearsAgain;
         this._seasonWrap.collect(seasonWrapSettleOf(payload, {
-            arrears: [...this._seasonArrears],
+            arrears: this._seasonArrears.map((text, i) => () => again()[i] ?? text),
             sheet: news ? this._seasonSheetLines : [],
-            headlines: news?.headlines.map((h) => formatSeasonNewsHeadline(h, t)) ?? [],
+            headlines: news?.headlines.map((h) => () => formatSeasonNewsHeadline(h, t)) ?? [],
             highlights: before ? this._seasonHighlights(before) : [],
         }));
     }
@@ -9093,9 +9102,10 @@ export class LobbyScene extends Component {
         // 季末第 ④ 步：赤字安全閥（PROG-2-10980，PROG-2-10985 接線）：糧草見底時未成交食物下架轉糧草（最後一步）
         const delisted = session.applySeasonEndGrainDelist(config);
         const delistLines = seasonEndGrainDelistLines(delisted, (key, ...args) => services().i18n.t(key, ...args));
-        this._seasonArrears = report && config
+        this._seasonArrearsAgain = () => (report && config
             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
-            : [];
+            : []);
+        this._seasonArrears = this._seasonArrearsAgain();
         return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 

@@ -19,6 +19,7 @@ function harness(enabled: boolean) {
         session: () => session,
         hold: (open) => { if (busy) retry = open; return busy; },
         seasonLabel: () => '第1年春',
+        file: () => undefined,
         mount: (next) => { view = next; log.push('mount'); return { destroy: () => log.push('destroy') }; },
     }, enabled);
     return {

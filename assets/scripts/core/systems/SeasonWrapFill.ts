@@ -3,7 +3,7 @@
  * SeasonWrapFill — 各系統本季結果交件進換季清單（純邏輯，不依賴 cc）。
  * 缺了就不交；金額只記已入帳的量，這裡不動任何資源。
  */
-import { SeasonWrapCollector, type SeasonWrapEntry, type SeasonWrapRow, type SeasonWrapSink } from './SeasonWrap';
+import { SeasonWrapCollector, totalSeasonWrapMoney, type SeasonWrapEntry, type SeasonWrapItem, type SeasonWrapRow, type SeasonWrapSink } from './SeasonWrap';
 
 /** 文字鍵與繁中保底 */
 export const SEASON_WRAP_TEXT: Readonly<Record<string, string>> = {
@@ -60,6 +60,8 @@ export interface SeasonWrapMissionCard {
     readonly gains: { readonly gold: number; readonly grain: number; readonly silver: number };
 }
 
+export type SeasonWrapSentence = string | (() => string);
+
 /** 一季結算完手上已有的資料；每一項都可缺 */
 export interface SeasonWrapSettle {
     readonly season: number;
@@ -68,10 +70,10 @@ export interface SeasonWrapSettle {
     readonly income?: { readonly gold: number; readonly grain: number; readonly troops: number } | null;
     readonly hall?: { readonly succeeded: number; readonly settled: number; readonly cards: readonly SeasonWrapMissionCard[] } | null;
     readonly domestic?: readonly { readonly label: string; readonly resourceLabel: string; readonly amount: number }[];
-    /** 以下三項是現有戰報、小報已組好的句子 */
-    readonly arrears?: readonly string[];
-    readonly sheet?: readonly string[];
-    readonly headlines?: readonly string[];
+    /** 以下三項是現有戰報、小報的句子；給組句函式的話，換語言時會重組 */
+    readonly arrears?: readonly SeasonWrapSentence[];
+    readonly sheet?: readonly SeasonWrapSentence[];
+    readonly headlines?: readonly SeasonWrapSentence[];
     readonly chronicle?: boolean;
     readonly annual?: {
         readonly deaths: number;
@@ -109,8 +111,9 @@ export function seasonWrapEntries(settle: SeasonWrapSettle): SeasonWrapEntry[] {
             rows: settle.domestic.map((c) => line(`${c.label}：${c.resourceLabel} +${c.amount}`)),
         });
     }
-    const sentences = (key: string, source: SeasonWrapEntry['source'], section: SeasonWrapEntry['section'], order: number, titleKey: string, list?: readonly string[]): void => {
-        const rows = (list ?? []).filter((s) => s.trim().length > 0).map(line);
+    const sentences = (key: string, source: SeasonWrapEntry['source'], section: SeasonWrapEntry['section'], order: number, titleKey: string, list?: readonly SeasonWrapSentence[]): void => {
+        const rows = (list ?? []).map((s): SeasonWrapRow => (typeof s === 'string' ? line(s) : { ...line(s()), compose: s }))
+            .filter((r) => (r.labelArgs?.[0] ?? '').trim().length > 0);
         if (rows.length) out.push({ key, source, section, order, titleKey, rows });
     };
     // 欠薪排人事最前
@@ -145,6 +148,20 @@ export function seasonWrapEntries(settle: SeasonWrapSettle): SeasonWrapEntry[] {
 export function fillSeasonWrap(sink: SeasonWrapSink, settle: SeasonWrapSettle): void {
     sink.begin({ season: settle.season, year: settle.year, yearChanged: settle.yearChanged });
     for (const entry of seasonWrapEntries(settle)) sink.add(entry);
+}
+
+/** 寄信箱的本季摘要：只放別處沒有收進信箱的（小報、戰報、季報各自已收）；每行＝[文字鍵, ...參數] */
+export function seasonWrapSummaryLines(settle: SeasonWrapSettle): string[][] {
+    const kept = seasonWrapEntries(settle).filter((e) => e.source !== 'news' && e.source !== 'population' && e.source !== 'chronicle'
+        || e.section === 'highlight');
+    const money = totalSeasonWrapMoney(kept as SeasonWrapItem[]) as Record<string, number>;
+    const out = Object.keys(money).map((name) => [`ui.season_wrap.res.${name}`, String(money[name])]);
+    for (const entry of kept) {
+        if (entry.source === 'salary') { out.push([entry.titleKey!]); continue; }
+        if (entry.key === 'domestic') { out.push(...(entry.rows ?? []).map((r) => [r.labelKey, ...(r.labelArgs ?? [])])); continue; }
+        if (entry.source !== 'income') out.push([entry.titleKey!, ...(entry.args ?? [])]);
+    }
+    return out;
 }
 
 /** 清單掛在 session 上（只在記憶體）；換存檔物件自然是新的一份 */

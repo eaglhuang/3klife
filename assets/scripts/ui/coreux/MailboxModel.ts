@@ -27,14 +27,14 @@ const ACTS: Readonly<Record<MindRequestKind, { yes?: Act; no: Act }>> = {
 const NOTE_TITLE: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
     mission: 'ui.hallMission.report.title', chronicle: 'ui.mailbox.note.chronicle',
     daily: 'UI_DAILY_REPORT_NEWS_HEADER', offer: 'ui.mailbox.note.offer',
-    report: 'ui.chronicle.report.title', news: 'ui.seasonNews.title',
+    report: 'ui.chronicle.report.title', news: 'ui.seasonNews.title', wrap: 'ui.season_digest.kind',
 };
 
 /** 列表第二行；戰報與小報沿用「季報紀要」 */
 const NOTE_SUB: Readonly<Record<SeasonDigestNote['kind'], MailboxTextKey>> = {
     mission: 'ui.mailbox.note.missionSub', chronicle: 'ui.mailbox.note.chronicleSub',
     daily: 'ui.mailbox.note.dailySub', offer: 'ui.mailbox.note.offerSub',
-    report: 'ui.season_digest.kind', news: 'ui.season_digest.kind',
+    report: 'ui.season_digest.kind', news: 'ui.season_digest.kind', wrap: 'ui.season_digest.kind',
 };
 
 export interface MailButton { accept: boolean; label: string }
