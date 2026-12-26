@@ -1,0 +1,264 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index 5880950c1..0e41badfa 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -3,3 +3,3 @@
+   "provisional": true,
+-  "_note": "暫定資料。洛陽、許昌以外 51 城取自企劃五州、六州草案，priceOffset 為草案倍率、待統一訂定；特產只用市場現有商品 id。",
++  "_note": "暫定資料。洛陽、許昌以外 51 城取自企劃五州、六州草案，priceOffset 為草案倍率、待統一訂定；特產只用市場現有商品 id。司隸、豫州其餘 8 城取自企劃補件（city-profiles-8missing），商品表沒有的特產先不放。",
+   "cities": [
+@@ -10,3 +10,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xuchang", "chenliu", "wan"],
++      "adjacency": ["xuchang", "chenliu", "wan", "hongnong", "hulao", "henei"],
+       "specialties": ["good_smithing", "good_jade_carving"],
+@@ -27,3 +27,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "chenliu"],
++      "adjacency": ["luoyang", "chenliu", "runan", "chen"],
+       "specialties": ["good_farming", "good_paper_making"],
+@@ -43,3 +43,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["nanpi", "julu", "puyang", "changzi"],
++      "adjacency": ["nanpi", "julu", "puyang", "changzi", "henei"],
+       "specialties": ["good_farming", "good_weaving"],
+@@ -104,3 +104,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["luoyang", "xuchang", "puyang"],
++      "adjacency": ["luoyang", "xuchang", "puyang", "hulao", "chen"],
+       "specialties": ["good_farming", "good_paper_making"],
+@@ -152,3 +152,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["dongping", "pengcheng"],
++      "adjacency": ["dongping", "pengcheng", "qiao"],
+       "specialties": ["good_woodcutting", "good_farming"],
+@@ -168,3 +168,3 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["pengcheng", "tan", "guangling"],
++      "adjacency": ["pengcheng", "tan", "guangling", "qiao"],
+       "specialties": ["good_farming", "good_weaving"],
+@@ -184,3 +184,3 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["xiapi", "rencheng", "tan"],
++      "adjacency": ["xiapi", "rencheng", "tan", "qiao"],
+       "specialties": ["good_smithing", "good_farming"],
+@@ -261,3 +261,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["xiangyang", "luoyang"],
++      "adjacency": ["xiangyang", "luoyang", "runan"],
+       "specialties": ["good_smithing"],
+@@ -323,3 +323,3 @@
+       "terrainSkin": "river_plain",
+-      "adjacency": ["jianye", "guangling", "lujiang"],
++      "adjacency": ["jianye", "guangling", "lujiang", "runan", "qiao"],
+       "specialties": ["good_farming", "good_cooking_brew"],
+@@ -523,3 +523,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["jinyang", "changzi", "meixi"],
++      "adjacency": ["jinyang", "changzi", "meixi", "henei"],
+       "specialties": ["good_farming", "good_pottery"],
+@@ -538,3 +538,3 @@
+       "terrainSkin": "loess_north",
+-      "adjacency": ["jinyang", "pingyang", "ye"],
++      "adjacency": ["jinyang", "pingyang", "ye", "henei"],
+       "specialties": ["good_woodcutting", "good_farming"],
+@@ -614,3 +614,3 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["wuwei", "jincheng", "anding", "hanzhong"],
++      "adjacency": ["wuwei", "jincheng", "anding", "hanzhong", "changan"],
+       "specialties": ["good_woodcutting"],
+@@ -644,3 +644,3 @@
+       "terrainSkin": "desert_loess",
+-      "adjacency": ["tianshui"],
++      "adjacency": ["tianshui", "changan"],
+       "specialties": ["good_hunting"],
+@@ -691,3 +691,3 @@
+       "terrainSkin": "mountain_valley",
+-      "adjacency": ["jianguan", "tianshui", "xiangyang"],
++      "adjacency": ["jianguan", "tianshui", "xiangyang", "changan"],
+       "specialties": ["good_farming", "good_woodcutting"],
+@@ -821,2 +821,124 @@
+       "provisional": true
++    },
++    {
++      "cityId": "changan",
++      "name": "長安",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["hongnong", "tongguan", "anding", "tianshui", "hanzhong"],
++      "specialties": ["good_jade_carving"],
++      "priceOffset": { "arms": 0.91, "food": 1.02 },
++      "facilityOwnerSeeds": ["changan:gov_stargazing", "changan:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "hongnong",
++      "name": "弘農",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["luoyang", "changan", "tongguan"],
++      "specialties": ["good_farming"],
++      "priceOffset": { "arms": 0.95, "food": 0.96 },
++      "facilityOwnerSeeds": ["hongnong:mkt_street", "hongnong:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "tongguan",
++      "name": "潼關",
++      "region": "central_plains",
++      "terrainSkin": "mountain_valley",
++      "adjacency": ["changan", "hongnong", "henei"],
++      "specialties": ["good_smithing"],
++      "priceOffset": { "arms": 0.88, "food": 1.08 },
++      "facilityOwnerSeeds": ["tongguan:mil_range", "tongguan:mkt_smith"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 64 },
++      "provisional": true
++    },
++    {
++      "cityId": "hulao",
++      "name": "虎牢",
++      "region": "central_plains",
++      "terrainSkin": "mountain_valley",
++      "adjacency": ["luoyang", "chenliu", "henei"],
++      "specialties": ["good_smithing"],
++      "priceOffset": { "arms": 0.87, "food": 1.06 },
++      "facilityOwnerSeeds": ["hulao:mil_range", "hulao:mkt_smith"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 62 },
++      "provisional": true
++    },
++    {
++      "cityId": "henei",
++      "name": "河內",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["luoyang", "ye", "pingyang", "changzi", "hulao", "tongguan"],
++      "specialties": ["good_farming"],
++      "priceOffset": { "arms": 0.94, "food": 0.89 },
++      "facilityOwnerSeeds": ["henei:mkt_guild", "henei:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 59 },
++      "provisional": true
++    },
++    {
++      "cityId": "runan",
++      "name": "汝南",
++      "region": "central_plains",
++      "terrainSkin": "river_plain",
++      "adjacency": ["xuchang", "chen", "wan", "shouchun"],
++      "specialties": ["good_farming", "good_paper_making"],
++      "rareSpecialty": "good_calligraphy",
++      "priceOffset": { "arms": 0.97, "food": 0.86 },
++      "facilityOwnerSeeds": ["runan:edu", "runan:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "chen",
++      "name": "陳",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["xuchang", "runan", "chenliu", "qiao"],
++      "specialties": ["good_farming", "good_pottery"],
++      "priceOffset": { "arms": 0.98, "food": 0.88 },
++      "facilityOwnerSeeds": ["chen:mkt_street", "chen:mkt_carpenter"],
++      "roamingNpcs": [
++        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 57 },
++      "provisional": true
++    },
++    {
++      "cityId": "qiao",
++      "name": "譙",
++      "region": "central_plains",
++      "terrainSkin": "loess_north",
++      "adjacency": ["chen", "rencheng", "pengcheng", "xiapi", "shouchun"],
++      "specialties": ["good_farming", "good_smithing"],
++      "priceOffset": { "arms": 0.93, "food": 0.89 },
++      "facilityOwnerSeeds": ["qiao:mkt_smith", "qiao:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
++      "provisional": true
+     }
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index 77983c331..e42223e13 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -9,3 +9,2 @@ import { cityZhFallback } from './CityZhNames';
+ import table from '../../../resources/data/world-city-start-owner.v1.json';
+-import cityProfiles from '../../../resources/data/city-profiles.provisional.json';
+ import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
+@@ -42,13 +41,2 @@ export function homeCityId(seat: string): string {
+ 
+-/**
+- * 開局城主表裡還沒有自己城市資料（city-profiles）的城：讀到這些城的市場資料時暫用第一座城（洛陽）的。
+- * 企劃把資料補進 city-profiles 後會自動從清單消失；清單空了就能拿掉暫代。
+- */
+-export function placeholderCityIds(
+-    profiles: readonly { readonly cityId: string }[] = cityProfiles.cities,
+-): string[] {
+-    const known = new Set(profiles.map((c) => c.cityId));
+-    return Object.values(TABLE.cities).flatMap((seat) => Object.keys(seat)).filter((id) => !known.has(id));
+-}
+-
+ /** t 找不到鍵時回傳鍵本身或空字串，這裡一律退回中文 */
+diff --git a/tests/PlayerHomeCity.test.ts b/tests/PlayerHomeCity.test.ts
+index 699b51d70..1ef7a338f 100644
+--- a/tests/PlayerHomeCity.test.ts
++++ b/tests/PlayerHomeCity.test.ts
+@@ -6,3 +6,3 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
+ import { cityProfileOrFirst, parseCityProfileFile } from '../assets/scripts/core/city/CityProfile';
+-import { homeCityId, homeCityName, placeholderCityIds } from '../assets/scripts/core/world/CityStartOwners';
++import { homeCityId, homeCityName } from '../assets/scripts/core/world/CityStartOwners';
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+@@ -11,2 +11,3 @@ import cityProfiles from '../assets/resources/data/city-profiles.provisional.jso
+ import marketGoods from '../assets/resources/data/market-goods-provisional.json';
++import table from '../assets/resources/data/world-city-start-owner.v1.json';
+ 
+@@ -62,3 +63,3 @@ export function createPlayerHomeCitySuite(): TestSuite {
+         assert.equals('chengdu', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId);
+-        assert.equals('luoyang', cityProfileOrFirst(cities, 'changan')?.cityId, '沒資料仍退回第一座');
++        assert.equals('luoyang', cityProfileOrFirst(cities, 'nowhere')?.cityId, '不認得的城仍退回第一座');
+     });
+@@ -101,10 +102,6 @@ export function createPlayerHomeCitySuite(): TestSuite {
+ 
+-    suite.test('暫代城清單：涵蓋開局表全部城，缺資料的 8 城要列出，資料補上就消失', () => {
+-        const missing = 'changan,chen,henei,hongnong,hulao,qiao,runan,tongguan';
+-        assert.equals(missing, placeholderCityIds().sort().join());
+-        const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
+-        for (const id of placeholderCityIds()) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
+-        const without = placeholderCityIds(cities.filter((c) => c.cityId !== 'chengdu'));
+-        assert.isTrue(without.includes('chengdu'), '主城缺資料也列');
+-        assert.equals(0, placeholderCityIds([...cities, ...missing.split(',').map((cityId) => ({ cityId }))]).length);
++    suite.test('開局表的每座城都有自己的城市資料（不再暫代洛陽）', () => {
++        const ids = Object.values(table.cities).reduce<string[]>((all, seat) => all.concat(Object.keys(seat)), []);
++        assert.equals(61, ids.length);
++        for (const id of ids) assert.equals(id, cityProfileOrFirst(cities as never, id)!.cityId, id);
+     });
+@@ -113,3 +110,3 @@ export function createPlayerHomeCitySuite(): TestSuite {
+         assert.isTrue(parsed.ok);
+-        assert.equals(53, cities.length, '開局城主表 61 城,司隸 5 城與豫州 3 城草案未提供');
++        assert.equals(61, cities.length, '開局城主表 61 城全有資料');
+         for (const seat of ['sili', 'yu', 'qing', 'ji', 'you', 'bing', 'liang', 'yi', 'yan', 'xu', 'jing', 'yang', 'jiao']) {
