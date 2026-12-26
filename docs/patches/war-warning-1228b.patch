@@ -1,0 +1,415 @@
+diff --git a/assets/scripts/core/world/CityStartOwners.ts b/assets/scripts/core/world/CityStartOwners.ts
+index 019698cc3..aa9a3bd3f 100644
+--- a/assets/scripts/core/world/CityStartOwners.ts
++++ b/assets/scripts/core/world/CityStartOwners.ts
+@@ -62,2 +62,7 @@ export function worldTableView(seat: string, fallen?: ReadonlySet<string>): Worl
+ 
++/** 玩家在這個根據地的主城（playerCities 第一座） */
++export function playerHomeCity(seat: string): string | null {
++    return TABLE.playerCities[seat]?.[0] ?? null;
++}
++
+ /** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */
+diff --git a/assets/scripts/core/world/SortiePreview.ts b/assets/scripts/core/world/SortiePreview.ts
+new file mode 100644
+index 000000000..8e035ab0f
+--- /dev/null
++++ b/assets/scripts/core/world/SortiePreview.ts
+@@ -0,0 +1,40 @@
++// @spec-source → 天下征戰開戰前提醒（docs/design/conquest-war-preview.md）
++/**
++ * SortiePreview — 把「現在的存檔」組成 warPreview 要的地圖，算對某一家開戰會發生什麼（純 TS）。
++ * 征伐打贏目前只加領地數、不改哪座城是誰的，所以這裡只回「一開戰就成立」的事，不回「打下後」。
++ * 天下征戰開局表沒開時回 null（各地圖畫的是另一套歸屬，提醒會對不上）。
++ */
++import geo from '../../../resources/data/world-geo.v1.json';
++import { relationTier, type NationState } from '../systems/RivalNations';
++import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
++import { playerHomeCity, worldTableView } from './CityStartOwners';
++import { adjacencyOf, type SiegeWorld } from './SiegeRules';
++import { warPreview, type WarPreview } from './WarPreview';
++
++/** 借一座和誰都不相連的假城代表「要打的對象」：打下它不改變任何事，算出來的就只有開戰本身 */
++const NO_CAPTURE = '__war__';
++
++const ADJACENCY = adjacencyOf(geo.roads);
++
++export type SortieNation = Pick<NationState, 'id' | 'atWar' | 'allied' | 'relation' | 'fallen'>;
++
++export function sortiePreview(seat: string, nations: readonly SortieNation[], nationId: string): WarPreview | null {
++    const view = worldTableView(seat, new Set(nations.filter((n) => n.fallen).map((n) => n.id)));
++    const home = playerHomeCity(seat);
++    if (!view || !home || !view.cityCount[nationId]) return null;
++    const byId = new Map(nations.map((n) => [n.id, n]));
++    const other = (a: string, b: string): NationState['id'] | null => (a === PLAYER_OWNER_ID ? b : b === PLAYER_OWNER_ID ? a : null);
++    const world: SiegeWorld = {
++        adjacency: ADJACENCY,
++        owners: { ...view.cityOwner, [NO_CAPTURE]: nationId },
++        homes: { [PLAYER_OWNER_ID]: home },
++        atWar: (a, b) => byId.get(other(a, b) ?? '')?.atWar === true,
++        trades: (a, b) => {
++            const n = byId.get(other(a, b) ?? '');
++            if (!n || n.atWar) return false;
++            const tier = relationTier(n);
++            return tier === 'ally' || tier === 'friendly';
++        },
++    };
++    return warPreview(world, PLAYER_OWNER_ID, NO_CAPTURE);
++}
+diff --git a/assets/scripts/core/world/SortiePreview.ts.meta b/assets/scripts/core/world/SortiePreview.ts.meta
+new file mode 100644
+index 000000000..a1afb6bc8
+--- /dev/null
++++ b/assets/scripts/core/world/SortiePreview.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "beb8c791-0bde-4ad1-a014-3f6050dd8e87",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 98039b3dc..3c9a371b5 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -2,2 +2,5 @@
+ /** CampaignLayout — 征伐三頁的內容（純 TS）：選要打誰、出發前確認、打完的結果。選諸侯的版面在 RivalBoard。 */
++import type { WarPreview } from '../../core/world/WarPreview';
++import { warPreviewNotes } from './WarPreviewText';
++import type { UxLookup } from './UxText';
+ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+@@ -17,2 +20,5 @@ export interface CampaignBoardState extends RivalBoardState {
+     confirming: boolean;
++    /** 選中的那一家「一開戰會怎樣」；null＝沒有要提醒的 */
++    preview?: WarPreview | null;
++    lookup?: UxLookup;
+     note: string;
+@@ -53,4 +59,5 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+     const mainButton = items.find((i) => i.k === 'button' && i.name === 'BtnRivalMain') as UxRect | undefined;
++    const notes = s.preview && !nation.atWar ? warPreviewNotes(s.preview, name, s.lookup) : undefined;
+     if (pick === 'war') {
+-        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') }, 0, mainButton);
++        uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes'), notes }, 0, mainButton);
+         return board;
+@@ -59,6 +66,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
+-        lines: [t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
+-        no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
++        lines: [t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar || notes ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
++        no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'), notes,
+     }, f.portrait ? 116 : 200, mainButton);
+-    drawSquad(f.portrait, items, heads, s.squad, true);
++    // 提醒把頭像區擠矮時：先拿掉名字，再矮就整排不畫（標題已寫帶幾位）
++    if (heads.h >= (f.portrait ? 40 : 80)) drawSquad(f.portrait, items, heads, s.squad, heads.h >= (f.portrait ? 80 : 150));
+     return board;
+diff --git a/assets/scripts/ui/coreux/CampaignPage.ts b/assets/scripts/ui/coreux/CampaignPage.ts
+index 06c3f16b4..ff8d4583f 100644
+--- a/assets/scripts/ui/coreux/CampaignPage.ts
++++ b/assets/scripts/ui/coreux/CampaignPage.ts
+@@ -7,2 +7,3 @@
+ import type { Node } from 'cc';
++import type { WarPreview } from '../../core/world/WarPreview';
+ import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+@@ -24,2 +25,4 @@ export interface CampaignHost extends CampaignDeps {
+     lookup?: UxLookup;
++    /** 對這一家開戰會發生什麼；天下征戰沒開或沒得提醒回 null */
++    warPreview?: (nationId: string) => WarPreview | null;
+     /** 天下征戰開局表開著時的各勢力城數 */
+@@ -83,2 +86,3 @@ export class CampaignPage {
+             squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note,
++            preview: this._confirming ? host.warPreview?.(this._selected) : null, lookup: host.lookup,
+         }, t, insets);
+diff --git a/assets/scripts/ui/coreux/UxConfirm.ts b/assets/scripts/ui/coreux/UxConfirm.ts
+index 501adc1ff..a0d798c10 100644
+--- a/assets/scripts/ui/coreux/UxConfirm.ts
++++ b/assets/scripts/ui/coreux/UxConfirm.ts
+@@ -7,5 +7,7 @@
+  */
+-import { uxTextWidth, type UxFrame, type UxItem, type UxRect } from './UxDraw';
++import { UX_LINE, uxLineCount, uxTextWidth, type UxFrame, type UxItem, type UxRect } from './UxDraw';
+ 
+-export interface UxConfirmView { title: string; lines: readonly string[]; no: string; yes: string }
++/** 說明行底下的提醒；字比說明行大（直式 18），放不下會換行、不縮字 */
++export interface UxConfirmNote { text: string; color: 'cream' | 'red' }
++export interface UxConfirmView { title: string; lines: readonly string[]; no: string; yes: string; notes?: readonly UxConfirmNote[] }
+ 
+@@ -26,4 +28,7 @@ export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra
+     const buttonH = p ? 58 : 116;
+-    const w = p ? safe.w - 28 : 880;
+-    const fixed = pad * 2 + titleH + view.lines.length * lineH + gap * 2 + buttonH;
++    const notes = view.notes ?? [];
++    const noteSize = p ? 18 : 34;
++    const w = p ? safe.w - 28 : notes.length ? 1300 : 880;
++    const noteH = notes.map((n) => Math.ceil(uxLineCount(n.text, noteSize, w - pad * 2) * noteSize * UX_LINE));
++    const fixed = pad * 2 + titleH + view.lines.length * lineH + noteH.reduce((a, b) => a + b, 0) + gap * 2 + buttonH;
+     // 視窗下緣最低能到哪：確認鈕下緣要停在 avoid 上緣之上
+@@ -39,2 +44,3 @@ export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra
+     const noW = Math.max(inner * 0.36, uxTextWidth(view.no, lineSize) + pad);
++    let noteY = linesY + view.lines.length * lineH;
+     out.push(
+@@ -44,2 +50,7 @@ export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra
+         ...view.lines.map((text, i): UxItem => ({ k: 'text', text, size: lineSize, color: 'cream', align: 'center', x, y: linesY + i * lineH, w: inner, h: lineH })),
++        ...notes.map((n, i): UxItem => {
++            const item: UxItem = { k: 'text', text: n.text, size: noteSize, color: n.color, bold: n.color === 'red', wrap: true, align: 'center', x, y: noteY, w: inner, h: noteH[i] };
++            noteY += noteH[i];
++            return item;
++        }),
+         { k: 'button', name: 'BtnConfirmNo', action: 'no', style: 'dark', label: view.no, size: p ? 17 : 36, x, y: buttonY, w: noW, h: buttonH },
+diff --git a/assets/scripts/ui/coreux/WarPreviewText.ts b/assets/scripts/ui/coreux/WarPreviewText.ts
+new file mode 100644
+index 000000000..f1d084023
+--- /dev/null
++++ b/assets/scripts/ui/coreux/WarPreviewText.ts
+@@ -0,0 +1,44 @@
++// @spec-source → 天下征戰開戰前提醒（docs/design/conquest-war-preview.md）
++/** WarPreviewText — 出征／宣戰確認窗裡的開戰提醒文字（純 TS）。正式文字以四語系檔為準，申請檔 i18n-requests/conquest-war-preview-1228.json 與此同值。 */
++import type { WarPreview } from '../../core/world/WarPreview';
++import { cityZhFallback } from '../../core/world/CityZhNames';
++import type { UxConfirmNote } from './UxConfirm';
++import { uxText, type UxLookup } from './UxText';
++
++export const WAR_PREVIEW_ZH = {
++    'ui.war_preview.home_besieged': '一開戰，主城 {0} 面受敵——會被圍！',
++    'ui.war_preview.home_last': '一開戰，主城 {0} 面受敵，只剩一面退路！',
++    'ui.war_preview.war': '會和{0}開戰：共打 {1} 家，{2} 家接壤。',
++    'ui.war_preview.front': '變成前線：{0}',
++    'ui.war_preview.sieged': '{0}會被圍（下一季末沒解就生效）。',
++    'ui.war_preview.sep': '、',
++    'ui.war_preview.more': '{0}等 {1} 座',
++} as const;
++
++/** 城名超過這個數：只列前 3 座加「等 N 座」 */
++const CITY_LIMIT = 4;
++
++/** 提醒視窗裡要多寫的幾行；紅色的是危險 */
++export function warPreviewNotes(p: WarPreview, enemyName: string, lookup?: UxLookup): UxConfirmNote[] {
++    const t = uxText(WAR_PREVIEW_ZH, lookup);
++    const city = (id: string): string => {
++        const key = `world.city.${id}`;
++        const found = lookup?.(key);
++        return found && found !== key ? found : cityZhFallback(id);
++    };
++    // 頓號不含漢字，缺鍵檢查要用 tx(鍵, 後備字) 的寫法才認得
++    const tx = t;
++    const list = (ids: readonly string[]): string => {
++        const shown = (ids.length > CITY_LIMIT ? ids.slice(0, CITY_LIMIT - 1) : ids).map(city).join(tx('ui.war_preview.sep', '、'));
++        return ids.length > CITY_LIMIT ? t('ui.war_preview.more', shown, String(ids.length)) : shown;
++    };
++    const out: UxConfirmNote[] = [];
++    const alert = p.homeAlert;
++    if (alert) out.push({ text: t(alert.kind === 'besieged' ? 'ui.war_preview.home_besieged' : 'ui.war_preview.home_last', String(alert.sides)), color: 'red' });
++    out.push({ text: t('ui.war_preview.war', enemyName, String(p.enemies.length), String(p.bordering.length)), color: 'cream' });
++    if (p.newFronts.length) out.push({ text: t('ui.war_preview.front', list(p.newFronts)), color: 'cream' });
++    // 紅字第一行已經講主城時，被圍名單只剩主城就不重複
++    const homeOnly = alert?.kind === 'besieged' && p.besiegedIfLose.length === 1;
++    if (p.besiegedIfLose.length && !homeOnly) out.push({ text: t('ui.war_preview.sieged', list(p.besiegedIfLose)), color: 'red' });
++    return out;
++}
+diff --git a/assets/scripts/ui/coreux/WarPreviewText.ts.meta b/assets/scripts/ui/coreux/WarPreviewText.ts.meta
+new file mode 100644
+index 000000000..8919d9373
+--- /dev/null
++++ b/assets/scripts/ui/coreux/WarPreviewText.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "22d5b0ab-90e1-4f2c-88e6-bee8eb7a2c48",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 6bdc52710..2ec6573b8 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -10,2 +10,4 @@ import type { Node } from 'cc';
+ import type { GameSession } from '../../../core/managers/GameSession';
++import type { WarPreview } from '../../../core/world/WarPreview';
++import { sortiePreview } from '../../../core/world/SortiePreview';
+ import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
+@@ -48,2 +50,4 @@ export interface CampaignHost extends CampaignDeps {
+     leader: (nationId: string) => RivalLeader;
++    /** 對這一家開戰會發生什麼；天下征戰沒開或沒得提醒回 null */
++    warPreview?: (nationId: string) => WarPreview | null;
+     openDiplomacy: (nationId: string) => void;
+@@ -112,2 +116,3 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
+         setWorld: (world) => s().setRivals(world),
++        warPreview: (nationId) => sortiePreview(s().playerHallMapSeat, s().rivals.nations, nationId),
+         squad: () => s().rivalBattleSquadWithIds(),
+diff --git a/i18n-requests/conquest-war-preview-1228.json b/i18n-requests/conquest-war-preview-1228.json
+new file mode 100644
+index 000000000..bc3930b83
+--- /dev/null
++++ b/i18n-requests/conquest-war-preview-1228.json
+@@ -0,0 +1,54 @@
++{
++  "task": "conquest-war-preview-1228",
++  "requests": [
++    {
++      "key": "ui.war_preview.home_besieged",
++      "zhTW": "一開戰，主城 {0} 面受敵——會被圍！",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.home_last",
++      "zhTW": "一開戰，主城 {0} 面受敵，只剩一面退路！",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.war",
++      "zhTW": "會和{0}開戰：共打 {1} 家，{2} 家接壤。",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.front",
++      "zhTW": "變成前線：{0}",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.sieged",
++      "zhTW": "{0}會被圍（下一季末沒解就生效）。",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.sep",
++      "zhTW": "、",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    },
++    {
++      "key": "ui.war_preview.more",
++      "zhTW": "{0}等 {1} 座",
++      "screen": "campaign-confirm",
++      "maxWidth": 40,
++      "note": "出征／宣戰確認窗的開戰提醒。{0} 等是數字、勢力名或城名。"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/WarWarning.test.ts b/tests/WarWarning.test.ts
+new file mode 100644
+index 000000000..7afc86f0a
+--- /dev/null
++++ b/tests/WarWarning.test.ts
+@@ -0,0 +1,105 @@
++/**
++ * WarWarning.test.ts — 出征／宣戰確認窗的開戰提醒：資料來源、文字、版面
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld, type NationState } from '../assets/scripts/core/systems/RivalNations';
++import { sortiePreview } from '../assets/scripts/core/world/SortiePreview';
++import type { WarPreview } from '../assets/scripts/core/world/WarPreview';
++import { campaignBoard, type CampaignBoardState } from '../assets/scripts/ui/coreux/CampaignLayout';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { WAR_PREVIEW_ZH, warPreviewNotes } from '../assets/scripts/ui/coreux/WarPreviewText';
++import { uxLineCount, UX_LINE, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
++import { UX_TEST_SIZES } from './coreux/uxScreenCheck';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const t = rivalText();
++const nations = createRivalWorld().nations;
++const atWar = (ids: string[]): NationState[] => nations.map((n) => ({ ...n, atWar: ids.indexOf(n.id) >= 0, allied: false, relation: 0 }));
++const worst: WarPreview = {
++    homeAlert: { kind: 'lastExit', when: 'always', sides: 4 }, enemyId: 'wei', enemies: ['wei', 'yuan', 'lvbu'], bordering: ['wei', 'yuan'],
++    newFronts: ['luoyang', 'hulao', 'henei', 'xuchang', 'runan'], newFrontsIfWin: [], besiegedIfLose: ['luoyang', 'hulao', 'henei', 'xuchang', 'runan'], besiegedIfWin: [],
++};
++const state = (over: Partial<CampaignBoardState>): CampaignBoardState => ({
++    nations: atWar([]), leader: () => ({ id: 'cao-cao', name: '曹操' }), selected: 'wei', scroll: 0, gold: 0,
++    squad: ['a', 'b', 'c'].map((id) => ({ id, name: id, str: 90, int: 90, lea: 90 })), left: null, wanted: null, confirming: true, note: '', preview: worst, ...over,
++});
++/** 開局表開關：只在呼叫期間掛上網址參數 */
++function withTable<T>(run: () => T): T {
++    const g = globalThis as { location?: unknown };
++    const before = g.location;
++    g.location = { search: '?worldTableOn=1' };
++    try { return run(); } finally { g.location = before; }
++}
++
++export function createWarWarningSuite(): TestSuite {
++    const suite = new TestSuite('WarWarning（開戰前提醒畫面）');
++
++    suite.test('開局表沒開不提醒；開了會算出交戰家數；已經交戰不提醒', () => {
++        assert.isTrue(sortiePreview('sili', atWar([]), 'sunjian') === null);
++        withTable(() => {
++            const p = sortiePreview('sili', atWar(['wei']), 'sunjian')!;
++            assert.equals('sunjian', p.enemyId);
++            assert.equals('sunjian,wei', p.enemies.slice().sort().join(','));
++            assert.isTrue(p.newFrontsIfWin.join() === p.newFronts.join(), '沒有改城主，打贏打輸的結果要一樣');
++            assert.isTrue(p.homeAlert === null || p.homeAlert.when === 'always');
++            assert.isTrue(sortiePreview('sili', atWar(['sunjian']), 'sunjian') === null);
++        });
++    });
++
++    suite.test('13 個根據地對每一家都算得出來或回 null，不丟錯', () => {
++        withTable(() => {
++            let hits = 0;
++            for (const seat of ['sili', 'yu', 'yan', 'xu', 'qing', 'ji', 'you', 'bing', 'liang', 'yi', 'jing', 'yang', 'jiao']) {
++                for (const n of nations) if (sortiePreview(seat, atWar([]), n.id)) hits++;
++            }
++            assert.isTrue(hits > 100, String(hits));
++        });
++    });
++
++    suite.test('城名超過 4 座只列 3 座；紅字在最前面；主城被圍不重講', () => {
++        const lines = warPreviewNotes(worst, '曹操').map((n) => n.text);
++        assert.equals('一開戰，主城 4 面受敵，只剩一面退路！', lines[0]);
++        assert.equals('變成前線：洛陽、虎牢、河內等 5 座', lines[2]);
++        assert.equals(4, lines.length);
++        const home = warPreviewNotes({ ...worst, homeAlert: { kind: 'besieged', when: 'always', sides: 3 }, besiegedIfLose: ['luoyang'] }, '曹操');
++        assert.equals(3, home.length);
++    });
++
++    suite.test('各尺寸：提醒字 ≥18、整窗在安全區內、頭像不是負的、不蓋住主鈕', () => {
++        for (const size of UX_TEST_SIZES) {
++            for (const wanted of ['sortie', 'war'] as const) {
++                const { frame, items } = campaignBoard(size.w, size.h, state({ wanted }), t, size.insets);
++                const texts = items.filter((i): i is Extract<UxItem, { k: 'text' }> => i.k === 'text');
++                const notes = texts.filter((i) => warPreviewNotes(worst, '曹操').some((n) => n.text === i.text));
++                const tag = `${size.w}x${size.h} ${wanted}`;
++                assert.equals(4, notes.length);
++                for (const n of notes) {
++                    assert.isTrue(n.size >= 18 && !!n.wrap, tag);
++                    assert.isTrue(n.h >= uxLineCount(n.text, n.size, n.w) * n.size * UX_LINE - 1, tag);
++                }
++                const btn = (name: string): { x: number; y: number; w: number; h: number } => items.find((i) => i.k === 'button' && i.name === name) as never;
++                const title = texts[texts.indexOf(notes[0]) - 3] ?? notes[0];
++                assert.isTrue(title.y >= frame.safe.y, `${tag} 上緣 ${title.y}`);
++                const yes = btn('BtnConfirmYes');
++                assert.isTrue(yes.y + yes.h <= frame.safe.y + frame.safe.h + 0.5, `${tag} 下緣`);
++                assert.isTrue(yes.y + yes.h <= btn('BtnRivalMain').y + 0.5, `${tag} 蓋到主鈕`);
++                assert.isTrue(items.every((i) => i.k !== 'head' || (i.w >= 0 && i.h >= 0)), `${tag} 頭像`);
++            }
++        }
++    });
++
++    suite.test('已經交戰或沒有提醒：確認窗照舊', () => {
++        const plain = campaignBoard(390, 844, state({ preview: null }), t).items;
++        const war = campaignBoard(390, 844, state({ nations: atWar(['wei']), wanted: 'sortie' }), t).items;
++        for (const items of [plain, war]) assert.isTrue(!items.some((i) => i.k === 'text' && i.text.indexOf('會和') === 0));
++    });
++
++    suite.test('文字表和翻譯申請檔一致', () => {
++        const asked = (JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n-requests/conquest-war-preview-1228.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
++        assert.equals(Object.keys(WAR_PREVIEW_ZH).length, asked.length);
++        for (const r of asked) assert.equals((WAR_PREVIEW_ZH as Record<string, string>)[r.key], r.zhTW);
++    });
++
++    return suite;
++}
