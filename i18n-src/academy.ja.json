@@ -342,5 +342,13 @@
   "ui.academy.trait.righteousness.name": "忠義",
   "ui.academy.trait.governance.name": "内政",
   "ui.academy.trait.military_commander.name": "統率",
-  "ui.academy.trait.naval_commander.name": "水戦"
+  "ui.academy.trait.naval_commander.name": "水戦",
+  "ui.academy.flow.pendingcard.title": "新しい策論札の扱い",
+  "ui.academy.flow.pendingcard.hint": "手札を選んで交換か、新札を破棄。決定後は予定どおり進みます。",
+  "ui.academy.flow.pendingcard.new_label": "新札",
+  "ui.academy.flow.pendingcard.current_label": "交換する札",
+  "ui.academy.flow.pendingcard.give_up": "新札破棄",
+  "ui.academy.flow.pendingcard.give_up_confirm": "もう一度で破棄",
+  "ui.academy.flow.pendingcard.cancel": "後で決める",
+  "ui.academy.flow.pendingcard.blocked": "新しい策論札が未処理です。手札で交換か破棄を。"
 }

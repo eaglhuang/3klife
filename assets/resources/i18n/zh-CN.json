@@ -9963,6 +9963,14 @@
   "ui.academy.trait.governance.name": "治政",
   "ui.academy.trait.military_commander.name": "统军",
   "ui.academy.trait.naval_commander.name": "水战",
+  "ui.academy.flow.pendingcard.title": "先决定新得的策论牌",
+  "ui.academy.flow.pendingcard.hint": "点一张手牌换掉它，或放弃新牌；决定后照原本的安排继续。",
+  "ui.academy.flow.pendingcard.new_label": "新牌",
+  "ui.academy.flow.pendingcard.current_label": "换掉哪一张",
+  "ui.academy.flow.pendingcard.give_up": "放弃新牌",
+  "ui.academy.flow.pendingcard.give_up_confirm": "再按一次，确定放弃",
+  "ui.academy.flow.pendingcard.cancel": "先不决定（返回）",
+  "ui.academy.flow.pendingcard.blocked": "新得的策论牌还没处理，请先在手牌换掉或放弃。",
   "battle.ally.settle_relation": "盟军{0}战后：与我方邦交 {1}",
   "battle.result.firstBattleTickets": "教官券 ×{0}，可以去教官池十连",
   "ui.battle.shield_granted.float": "护盾 +{0}",
@@ -15203,5 +15211,6 @@
   "ui.marriage.voided": "{0}已不在议亲之列，这门提亲作罢。",
   "ui.marriage.spouse_full": "配偶名额已满，只能婉拒。",
   "ui.governor.ux.troops_cap_gain": "兵源上限 +{0}",
-  "ui.governor.ux.troops_cap": "兵源上限"
+  "ui.governor.ux.troops_cap": "兵源上限",
+  "battle.log.defeat_tally": "击败敌将，缴得虎符“{0}”"
 }

@@ -9963,6 +9963,14 @@
   "ui.academy.trait.governance.name": "内政",
   "ui.academy.trait.military_commander.name": "統率",
   "ui.academy.trait.naval_commander.name": "水戦",
+  "ui.academy.flow.pendingcard.title": "新しい策論札の扱い",
+  "ui.academy.flow.pendingcard.hint": "手札を選んで交換か、新札を破棄。決定後は予定どおり進みます。",
+  "ui.academy.flow.pendingcard.new_label": "新札",
+  "ui.academy.flow.pendingcard.current_label": "交換する札",
+  "ui.academy.flow.pendingcard.give_up": "新札破棄",
+  "ui.academy.flow.pendingcard.give_up_confirm": "もう一度で破棄",
+  "ui.academy.flow.pendingcard.cancel": "後で決める",
+  "ui.academy.flow.pendingcard.blocked": "新しい策論札が未処理です。手札で交換か破棄を。",
   "battle.ally.settle_relation": "同盟{0}の戦後：我が方との邦交 {1}",
   "battle.result.firstBattleTickets": "教官チケット ×{0}。教官ガチャで十連できます。",
   "ui.battle.shield_granted.float": "シールド +{0}",
@@ -15203,5 +15211,6 @@
   "ui.marriage.voided": "{0}は縁談の対象外に。この話は流れました。",
   "ui.marriage.spouse_full": "配偶者枠が満杯。お断りのみです。",
   "ui.governor.ux.troops_cap_gain": "兵源上限 +{0}",
-  "ui.governor.ux.troops_cap": "兵源上限"
+  "ui.governor.ux.troops_cap": "兵源上限",
+  "battle.log.defeat_tally": "敵将撃破、虎符「{0}」を獲得"
 }
