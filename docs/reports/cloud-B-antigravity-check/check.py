@@ -3,6 +3,7 @@
 
     git fetch origin planning/antigravity && python3 docs/reports/cloud-B-antigravity-check/check.py [提交或分支]
 
+也查週劇 12 條與小互動的地點、時段、選角欄位。
 輸出「必改 N／建議 M」與逐項清單；有必改時結束碼 1。上次必改表沒要求消除重複，所以重複預設算建議；要擋請加 --strict-dup。簡體檢查需要 pip install opencc-python-reimplemented。
 --dir <資料夾>：資料檔改從本機資料夾讀（檔名同原檔），給檢查自身測試用。
 「前情／後續和事件接不接得上」機器判不出來：本檔只驗上次必改表列的欄位有沒有改、有沒有重複套用，內容仍要人看。
@@ -154,6 +155,57 @@ for i, f in listed:
     now, old = (value(ms, i, f), value(base_ms, i, f)) if i.startswith('hm_') else (value(fo, i, f), value(base_fo, i, f))
     if now is None: must('上次必改', i, f'{f} 找不到了')
     elif now == old: must('上次必改', i, f'{f} 沒改：{now}'); left += 1
+
+# 五、週劇（欄位 casting／days[].place,slot,text／endings）與小互動（placeType、rel）
+def open_check(i, f, place, slot):
+    s = scenes.get(place)
+    if not s: must('存在性', i, f'{f} 地點不存在：{place}'); return
+    if slot is None: return
+    if slot not in BAND: must('結構', i, f'{f} slot 不認得：{slot}'); return
+    op = set(BAND[slot]) & set(s['openSlots'])
+    if not op: must('營業時間', i, f'{f} {place} 在 {slot} 整段沒開')
+    elif len(op) < len(BAND[slot]): sug('營業時間', i, f'{f} {place} 在 {slot} 只開一半（{s["openSlots"]}）')
+
+def extra(name):
+    try: return load(D + 'life-core/' + name)
+    except Exception: print(f'（讀不到 {name}，略過）'); return None
+
+more = []
+wd = extra('life-weekly-dramas-12.json')
+for d in (wd or {}).get('dramas', []):
+    i, c = d.get('id', '?'), d.get('casting')
+    if not isinstance(c, dict) or not isinstance(c.get('roles'), list) or set(d.get('endings', {})) != {'helped', 'ignored'}:
+        must('結構', i, '缺 casting.roles 或雙結局'); continue
+    for k in ('sameFaction', 'adultOnly', 'aliveOnly', 'nonHostile'):
+        if c.get(k) is not True: sug('選角', i, f'casting.{k} 不是 true')
+    for y in d['days']:
+        open_check(i, f"第{y.get('day')}天", y.get('place'), y.get('slot'))
+        more.append((i, f"第{y.get('day')}天", y.get('text', '')))
+    more += [(i, k, v) for k, v in d['endings'].items()]
+    cast = ''.join(y.get('text', '') for y in d['days']) + ''.join(d['endings'].values())
+    for r in ('A', 'B', 'C'):
+        used, listed_role = re.search(rf'(?<![A-Za-z]){r}(?![A-Za-z])', cast), any(x.split('_')[0] == r for x in c['roles'])
+        if bool(used) != listed_role: must('選角', i, f'角色 {r} 與 casting.roles 不一致')
+duo = extra('life-mini-duo-100.json')
+RELS = {'陌生', '認識', '好友', '結拜', '夫妻', '家人', '仇人'}
+for x in (duo or {}).get('interactions', []):
+    i = x.get('id', '?')
+    if set(x) != {'id', 'placeType', 'rel', 'actionA', 'actionB', 'playerChoice', 'outcome'}: must('結構', i, '欄位缺漏或多出'); continue
+    open_check(i, '小互動', x['placeType'], None)
+    if x['rel'] not in RELS: must('結構', i, f"rel 不認得：{x['rel']}")
+    words = x['actionA'] + x['actionB'] + x['playerChoice']
+    if '抱' in words.replace('抱胸', '') and x['rel'] not in ('家人', '夫妻', '結拜', '好友'): must('規則', i, f"{x['rel']}不可擁抱：{words}")
+    more += [(i, k, x[k]) for k in ('actionA', 'actionB', 'playerChoice', 'outcome')]
+for i, f, t in more:
+    if re.search('(?<!其)[他她]', t): must('代名詞', i, f'{f}：{t}')
+    if re.search(r'[「」『』“”]', t): must('台詞式', i, f'{f}：{t}')
+    hit = [w for w in ANA + CN if w in t]
+    if hit: sug('用詞', i, f'{f} {hit}：{t}')
+    if cc:
+        bad = {a for a, b in zip(t, cc.convert(t)) if a != b and not a.encode('cp950', errors='ignore')}
+        if bad: must('簡體', i, f'{f} {bad}：{t}')
+for d, n in collections.Counter([x['id'] for x in (wd or {}).get('dramas', []) + (duo or {}).get('interactions', [])] + ids).items():
+    if n > 1 and d.startswith(('wd_', 'du_')): must('撞號', d, f'id 出現 {n} 次')
 
 print(f'版本 {args.ref}')
 for r in rates: print(r)
