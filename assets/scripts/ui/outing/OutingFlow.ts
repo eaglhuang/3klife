@@ -7,7 +7,7 @@
  * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
  */
 import { JsonAsset, Node, UITransform, resources } from 'cc';
-import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
+import { OutingCardPool } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { OUTING_BOX_ALREADY_CLAIMED, OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
 import { startRun } from '../../core/outing/OutingStageFlow';
