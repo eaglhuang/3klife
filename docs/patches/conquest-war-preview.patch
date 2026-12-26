@@ -1,0 +1,180 @@
+diff --git a/assets/scripts/core/world/SiegeRules.ts b/assets/scripts/core/world/SiegeRules.ts
+index 3b83385c2..4d1d1bf42 100644
+--- a/assets/scripts/core/world/SiegeRules.ts
++++ b/assets/scripts/core/world/SiegeRules.ts
+@@ -109,7 +109,7 @@ export function advanceSiege(world: SiegeWorld, previous: SiegeMarks, homeGroupM
+ }
+ 
+ /** 打下 cityId 之後的局面：出征開打當下就和原城主交戰（不再通商），所以原本中立的其他鄰城會變成敵城 */
+-function afterCapture(world: SiegeWorld, cityId: string, attacker: string): SiegeWorld {
++export function afterCapture(world: SiegeWorld, cityId: string, attacker: string): SiegeWorld {
+     const loser = world.owners[cityId] ?? NO_OWNER;
+     const foes = (a: string, b: string): boolean => loser !== NO_OWNER && ((a === attacker && b === loser) || (a === loser && b === attacker));
+     return {
+@@ -143,3 +143,13 @@ export function siegeReliefs(world: SiegeWorld, cityId: string, homeGroupMax = H
+         .map((n) => ({ kind: 'peace', nationId: n }));
+     return [...captures, ...peaces];
+ }
++
++/**
++ * 連續被圍幾季（含本季）：城 id → 季數；本季沒生效被圍的城不列（解圍、換城主都會歸零重算）。
++ * 給戰鬥端的 `defenderSiegeTurns` 用；記錄要跟著存檔。
++ */
++export function advanceSiegeTurns(previous: Readonly<Record<string, number>>, season: SiegeSeason): Record<string, number> {
++    const out: Record<string, number> = {};
++    for (const cityId of season.besieged) out[cityId] = (previous[cityId] ?? 0) + 1;
++    return out;
++}
+diff --git a/assets/scripts/core/world/WarPreview.ts b/assets/scripts/core/world/WarPreview.ts
+new file mode 100644
+index 000000000..e18bed109
+--- /dev/null
++++ b/assets/scripts/core/world/WarPreview.ts
+@@ -0,0 +1,68 @@
++// @spec-source → 天下征戰開戰前提醒（總PM 2026-12-26；docs/design/conquest-war-preview.md）
++/**
++ * WarPreview — 對還沒交戰的勢力出征前，算出開戰後的局面（純 TS，不讀寫存檔、不接畫面）。
++ * Unity 對照：一個靜態查詢類別；畫面只負責把回傳值排成幾行字。
++ * 「前線」＝自家城路路相鄰著交戰中敵人的城。圍城判定沿用 SiegeRules，不另寫一套。
++ */
++import { afterCapture, besiegedNow, HOME_GROUP_MAX, type SiegeWorld } from './SiegeRules';
++
++export interface WarPreview {
++    /** 這一仗會新增的交戰對象 */
++    readonly enemyId: string;
++    /** 開戰後全部交戰中的勢力（含新的這一家） */
++    readonly enemies: readonly string[];
++    /** 其中和自家城接壤的（能直接打過來） */
++    readonly bordering: readonly string[];
++    /** 開戰但沒打下來時，變成前線的自家城（打贏後的看 newFrontsIfWin） */
++    readonly newFronts: readonly string[];
++    /** 打贏後的前線裡，現在還不是前線的城（可能含打下的那座） */
++    readonly newFrontsIfWin: readonly string[];
++    /** 開戰但沒打下來：新符合被圍條件的自家城（下一季末還是這樣才生效） */
++    readonly besiegedIfLose: readonly string[];
++    /** 打下來之後：新符合被圍條件的自家城（同上） */
++    readonly besiegedIfWin: readonly string[];
++}
++
++const NO_OWNER = 'none';
++
++function fronts(world: SiegeWorld, nation: string): string[] {
++    return Object.keys(world.owners)
++        .filter((c) => world.owners[c] === nation && (world.adjacency[c] ?? []).some((n) => {
++            const other = world.owners[n] ?? NO_OWNER;
++            return other !== NO_OWNER && other !== nation && world.atWar(nation, other);
++        }))
++        .sort();
++}
++
++/** 目標沒有主人、是自家城、或原城主已經在交戰中 → null（不用提醒） */
++export function warPreview(world: SiegeWorld, attacker: string, targetCityId: string, homeGroupMax = HOME_GROUP_MAX): WarPreview | null {
++    const enemyId = world.owners[targetCityId] ?? NO_OWNER;
++    if (enemyId === NO_OWNER || enemyId === attacker || world.atWar(attacker, enemyId)) return null;
++    const pair = (a: string, b: string): boolean => (a === attacker && b === enemyId) || (a === enemyId && b === attacker);
++    const declared: SiegeWorld = {
++        ...world,
++        atWar: (a, b) => pair(a, b) || world.atWar(a, b),
++        trades: (a, b) => !pair(a, b) && world.trades(a, b),
++    };
++    const won = afterCapture(world, targetCityId, attacker);
++
++    const holders = Array.from(new Set(Object.values(world.owners))).filter((n) => n !== NO_OWNER && n !== attacker).sort();
++    const enemies = holders.filter((n) => declared.atWar(attacker, n));
++    const mine = Object.keys(world.owners).filter((c) => world.owners[c] === attacker);
++    const touching = new Set(mine.flatMap((c) => world.adjacency[c] ?? []).map((c) => world.owners[c] ?? NO_OWNER));
++
++    const nowFront = new Set(fronts(world, attacker));
++    // 只排除「本來就是我的、已經符合被圍」；敵方原本被圍的城打下來仍被圍時要列出來
++    const nowSieged = new Set(besiegedNow(world, homeGroupMax).filter((c) => world.owners[c] === attacker));
++    const newlySieged = (w: SiegeWorld): string[] => besiegedNow(w, homeGroupMax).filter((c) => w.owners[c] === attacker && !nowSieged.has(c));
++
++    return {
++        enemyId,
++        enemies,
++        bordering: enemies.filter((n) => touching.has(n)),
++        newFronts: fronts(declared, attacker).filter((c) => !nowFront.has(c)),
++        newFrontsIfWin: fronts(won, attacker).filter((c) => !nowFront.has(c)),
++        besiegedIfLose: newlySieged(declared),
++        besiegedIfWin: newlySieged(won),
++    };
++}
+diff --git a/tests/WarPreview.test.ts b/tests/WarPreview.test.ts
+new file mode 100644
+index 000000000..0d909b167
+--- /dev/null
++++ b/tests/WarPreview.test.ts
+@@ -0,0 +1,73 @@
++/** 開戰前提醒與連續被圍季數（純規則） */
++import { assert, TestSuite } from './TestRunner';
++import { adjacencyOf, advanceSiege, advanceSiegeTurns, type SiegeWorld } from '../assets/scripts/core/world/SiegeRules';
++import { warPreview } from '../assets/scripts/core/world/WarPreview';
++
++/**
++ * 地圖：h(我主城) — a(甲)、h — m(我) — b(乙)、a — a2(甲)
++ * wars：已和我交戰的勢力
++ */
++function world(wars: string[] = [], owners: Record<string, string> = {}): SiegeWorld {
++    const at = new Set(wars);
++    const atWar = (x: string, y: string) => (x === 'me' && at.has(y)) || (y === 'me' && at.has(x));
++    return {
++        adjacency: adjacencyOf([{ from: 'h', to: 'a' }, { from: 'h', to: 'm' }, { from: 'm', to: 'b' }, { from: 'a', to: 'a2' }]),
++        owners: { h: 'me', m: 'me', a: 'jia', a2: 'jia', b: 'yi', ...owners },
++        homes: { me: 'h', jia: 'a2', yi: 'b' },
++        trades: () => false,
++        atWar,
++    };
++}
++
++export function createWarPreviewSuite(): TestSuite {
++    const suite = new TestSuite('WarPreview（開戰前提醒）');
++
++    suite.test('打還沒交戰的鄰居：列出新敵人、接壤家數、變前線的城', () => {
++        const p = warPreview(world(), 'me', 'a')!;
++        assert.equals('jia', p.enemyId);
++        assert.equals('jia', p.enemies.join());
++        assert.equals('jia', p.bordering.join());
++        assert.equals('h', p.newFronts.join());
++        assert.equals('a', p.newFrontsIfWin.join()); // 打下 a 後它挨著 a2；h 不再挨敵
++        assert.equals('', p.besiegedIfLose.join());
++    });
++
++    suite.test('第二家開戰後對外全是敵人：沒打下來也會被圍', () => {
++        const p = warPreview(world(['jia']), 'me', 'b')!;
++        assert.equals('jia,yi', p.enemies.join());
++        assert.equals('m', p.newFronts.join());
++        assert.equals('h,m', p.besiegedIfLose.join());
++    });
++
++    suite.test('目標本來就被圍（敵方孤立群），打下來仍被圍也要列', () => {
++        const cut = { ...world(['yi']), homes: { me: 'h', yi: 'b' } };
++        assert.equals('a,h,m', warPreview(cut, 'me', 'a')!.besiegedIfWin.join());
++    });
++
++    suite.test('已經交戰、自家城、無主城：不用提醒', () => {
++        assert.equals(null, warPreview(world(['jia']), 'me', 'a'));
++        assert.equals(null, warPreview(world(), 'me', 'm'));
++        assert.equals(null, warPreview(world([], { b: 'none' }), 'me', 'b'));
++    });
++
++    suite.test('連續被圍季數：第一季預警不算，之後逐季加一，解圍歸零', () => {
++        const siege = world(['jia', 'yi']);
++        const s1 = advanceSiege(siege, {});
++        const t1 = advanceSiegeTurns({}, s1);
++        assert.equals('{}', JSON.stringify(t1));
++        const s2 = advanceSiege(siege, s1.marks);
++        const t2 = advanceSiegeTurns(t1, s2);
++        const t3 = advanceSiegeTurns(t2, advanceSiege(siege, s2.marks));
++        assert.equals(1, t2.h);
++        assert.equals(2, t3.h);
++        // 乙停戰後我方解圍歸零；甲自己的城還被圍著，繼續累計
++        const after = advanceSiegeTurns(t3, advanceSiege(world(['jia']), s2.marks));
++        assert.equals(undefined, after.h);
++        assert.equals(undefined, after.m);
++        assert.equals(3, after.a);
++        // 換城主（m 被乙打下）不沿用原本的季數
++        assert.equals(undefined, advanceSiegeTurns(t3, advanceSiege(world(['jia', 'yi'], { h: 'yi' }), s2.marks)).h);
++    });
++
++    return suite;
++}
