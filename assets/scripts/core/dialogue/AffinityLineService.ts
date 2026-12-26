@@ -123,6 +123,13 @@ export class AffinityLineService {
         return { text: chosen.text, lineId: idOf(chosen.index) };
     }
 
+    /** 目前交情段的全部句子（未載入或沒有回空陣列） */
+    public linesOf(generalId: string, kind: AffinityStagedKind, friendship: number): string[] {
+        const data = this._slots.get(kind)?.data as AffinityStagedFile | undefined;
+        const lines = data?.[generalId]?.[affinityStageOf(friendship, this._deps.stages)];
+        return Array.isArray(lines) ? lines.filter((l) => typeof l === 'string').map((l) => l.trim()).filter((l) => l.length > 0) : [];
+    }
+
     /** 離開大廳或換語系時釋放已載入的情境檔（release 與 load 成功次數一一對應）。 */
     public releaseAll(): void {
         for (const slot of this._slots.values()) this._deps.loader.release(slot.path);

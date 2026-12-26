@@ -473,5 +473,7 @@
   "ui.outing.story.event_small": "Small event: a hat nearly landed in a ditch, and all laughed the whole way.",
   "ui.outing.region.prev_result": "Last stage: {0} · {1}",
   "ui.outing.place.jiangdong": "Jiangdong",
-  "ui.outing.box.claimed": "This mission's mystery box was already claimed this season; nothing added."
+  "ui.outing.box.claimed": "This mission's mystery box was already claimed this season; nothing added.",
+  "ui.outing.board.box_claimed": "[Box taken]",
+  "ui.outing.pick.box_claimed": "Mystery box already claimed this season; none this trip."
 }

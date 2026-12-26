@@ -18,7 +18,9 @@ function gen(id: string, age: number, extra: Record<string, unknown> = {}): Gene
 
 function flowWith(roster: GeneralConfig[]) {
     const calls: Call[] = [];
+    let clock = 0;
     const flow = new RetirementFlowController({
+        now: () => (clock += 1000),
         roster: () => roster,
         retireGeneral: async (id, options) => {
             calls.push(options === undefined ? { id } : { id, options });

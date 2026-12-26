@@ -37,6 +37,9 @@ import { MissionSceneArt } from '../mission/MissionScreenBase';
 import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
 import { DrawResultPage } from '../coreux/DrawResultPage';
 import { drawResultText } from '../coreux/DrawResultText';
+import { getTitleI18nKey } from '../../core/models/GeneralIdentity';
+import { mountTenPull, type TenPullHandle, type TenPullView } from '../kit/UiTenPull';
+import { tenPullHeroTitle } from '../kit/UiTenPullLogic';
 
 export const DEFAULT_POOL_ID = 'GENERAL_STANDARD_01';
 /** 傳承卡池（PM 12/18）：卡池未定前不能抽，入口顯示「池未定」 */
@@ -229,6 +232,11 @@ export class GachaFlowCoordinator {
                 input.cards.forEach((card) => { card.stars = this._realStars(card.id) ?? card.stars; });
             });
         }
+        if (this._tenPull && this._tenPullView) {
+            const cards = this._tenPullView.cards.map((card) => ({ ...card, stars: this._realStars(card.id) ?? card.stars }));
+            this._tenPullView = { ...this._tenPullView, ...this._drawNotice(), cards };
+            this._tenPull.update(this._tenPullView);
+        }
         const binder = this._showcaseBinder;
         if (binder) this._applyNotice(binder);
     }
@@ -412,6 +420,8 @@ export class GachaFlowCoordinator {
             costText?: string;
         },
     ): Promise<void> {
+        if (results.length > 1) { await this._openTenPull(host, drawCount, results, title, flow); return; }
+        this._closeTenPull();
         if (DRAW_RESULT_SWITCH.enabled) { await this._openDrawPage(host, drawCount, results, title, flow); return; }
         const topResult = flow.hero;
         const repull = flow.repull;
@@ -566,6 +576,113 @@ export class GachaFlowCoordinator {
     }
 
     private _drawPage: DrawResultPage | null = null;
+
+    private _tenPull: TenPullHandle | null = null;
+    private _tenPullView: TenPullView | null = null;
+    /** The ten on show; the same ten redrawn after a rebuild do not replay */
+    private _tenPullKey = '';
+
+    private _closeTenPull(): void {
+        this._tenPull?.destroy();
+        this._tenPull = null;
+        this._tenPullView = null;
+        this._tenPullKey = '';
+    }
+
+    /** Two or more results: the reveal show, then all of them with the buttons (upright and sideways alike) */
+    private async _openTenPull(
+        host: UIScreenPreviewHost, drawCount: number, results: LocalGachaResultEntry[], title: string,
+        flow: {
+            hero: LocalGachaResultEntry | undefined;
+            onBack: () => void | Promise<void>; onClose?: () => void | Promise<void>; repull: (() => void | Promise<void>) | null;
+            badges?: GachaResultBadge[] | null; costText?: string;
+            labels?: { header: string; heroDesc: string; back: string; repull: string };
+        },
+    ): Promise<void> {
+        const lines = await awaitWithTimeout<GachaLineTable>(loadGachaLines(), GACHA_LOAD_MAX_MS, {}, { label: 'gacha:load-lines' });
+        const t = drawResultText(this._options.translate);
+        const { labels, hero } = flow;
+        const badges = flow.badges ?? null;
+        const isDestiny = !flow.onClose;
+        const rarity = (entry: LocalGachaResultEntry): string => this._toPullResultRarityLabel(commercialDisplayTier(entry));
+        const topLabel = hero ? rarity(hero) : '';
+        this._showRealStars = badges !== null;
+        this._showcaseResults = results;
+        this._showcaseIntros.clear();
+        this._resultBackAction = flow.onBack;
+        this._resultCloseAction = flow.onClose ?? flow.onBack;
+        this._resultRepullAction = flow.repull;
+        this._portraitBatch = {
+            count: results.length, topLabel, topName: hero?.general.name ?? '', topId: hero?.general.id ?? '',
+            freeReroll: flow.repull !== null && !flow.costText,
+        };
+        if (this._confirmDialog?.isValid) this._confirmDialog.destroy();
+        const key = results.map((entry) => entry.general.id).join('|');
+        const replay = key !== this._tenPullKey;
+        this._closeTenPull();
+        this._tenPullKey = key;
+        const heading = badges ? gachaResultTitle(this._options.translate, badges).split('　') : [labels?.header ?? title];
+        const view: TenPullView = this._tenPullView = {
+            title: heading[0],
+            // A pool message (start or save failure) comes first
+            sub: labels?.heroDesc || heading.slice(1).join('　') || gachaTenSubtitle(this._options.translate, results.length, topLabel),
+            cards: results.map((entry, index) => {
+                const badge = badges?.[index] ?? null;
+                const { id, name } = entry.general;
+                const heroTitle = tenPullHeroTitle(entry.general.title ?? '', name);
+                return {
+                    id, name, title: heroTitle && services().i18n.tr(getTitleI18nKey(id, heroTitle), heroTitle),
+                    rarity: rarity(entry), stars: this._realStars(id) ?? gachaCardStars(toGachaCardTier(commercialDisplayTier(entry))).length,
+                    badge, badgeLabel: badge ? this._text(badge === 'new' ? 'ui.gacha.result.badge_new' : 'ui.gacha.result.badge_dup') : '',
+                    line: formatGachaLine(lines, id) ?? '', os: '',
+                };
+            }),
+            back: isDestiny ? null : this._text('ui.gacha.result.back_lobby'),
+            keep: labels?.back ?? t('ui.drawres.keep'),
+            again: flow.repull ? {
+                label: labels?.repull ?? (drawCount === 10 ? this._text('ui.gacha.result.repull_ten') : t('ui.drawres.again')),
+                cost: flow.costText ?? '',
+            } : null,
+            ...this._drawNotice(),
+        };
+        host.node.active = true;
+        // The destiny page stays until its host is closed: a failed start has to be readable here
+        const leave = (run: () => void): void => {
+            if (this._resultRepullPending) return;
+            if (!isDestiny) this._closeTenPull();
+            run();
+        };
+        this._tenPull = mountTenPull(host.node, view, {
+            onLobby: () => leave(() => this._onResultBack()),
+            onKeep: () => leave(() => this._runResultAction(this._resultCloseAction)),
+            onAgain: () => this._onResultRepullTen(),
+            onStarUp: () => this._options.onViewStarUp?.(),
+            // Destiny heroes are not in the roster yet, so their first words stay unsaid
+            onHero: (index, picked) => { if (!isDestiny) void this._tenPullIntro(results[index].general.id, picked); },
+            onSettled: () => { if (!isDestiny && hero) void this._tenPullBanners(hero.general.id); },
+        }, replay);
+    }
+
+    /** First words of a new hero replace the stock line while the hero is on stage */
+    private async _tenPullIntro(id: string, picked: boolean): Promise<void> {
+        const page = this._tenPull;
+        if (!this._showcaseIntros.has(id)) this._showcaseIntros.set(id, this._options.introOf?.(id).catch(() => null) ?? Promise.resolve(null));
+        const intro = await this._showcaseIntros.get(id);
+        if (this._tenPull !== page || !page || !this._tenPullView) return;
+        if (intro) {
+            const cards = this._tenPullView.cards.map((card) => (card.id === id ? { ...card, line: intro.text, os: intro.os } : card));
+            this._tenPullView = { ...this._tenPullView, cards };
+            page.update(this._tenPullView);
+        }
+        if (picked) await this._tenPullBanners(id);
+    }
+
+    private async _tenPullBanners(id: string): Promise<void> {
+        const page = this._tenPull;
+        this._options.onClearBanner?.();
+        const lines = await this._options.bannerLinesOf?.(id) ?? [];
+        if (this._tenPull === page) for (const message of lines) this._options.onShowBanner?.(message);
+    }
 
     /** 新版抽將結果（DRAW_RESULT_SWITCH）：掛在結果宿主底下，宿主收起或換回轉蛋頁時跟著消失 */
     private async _openDrawPage(
@@ -836,12 +953,12 @@ export class GachaFlowCoordinator {
     private _onResultRepullTen(): void {
         const batch = this._portraitBatch;
         // Paid repulls keep their own cost confirmation
-        if (!this._portraitPage || !batch.freeReroll) { this._repull(); return; }
+        if ((!this._portraitPage && !this._tenPull) || !batch.freeReroll) { this._repull(); return; }
         this._askOnPortrait(rerollConfirm(this._options.translate, batch.count, batch.topLabel, batch.topName), () => this._repull());
     }
 
     private _askOnPortrait(model: ReturnType<typeof leaveConfirm>, onYes: () => void): void {
-        const stage: Node | null = this._showcaseBinder?.getNode?.('GachaPullResult_stage') ?? null;
+        const stage: Node | null = this._tenPull?.node ?? this._showcaseBinder?.getNode?.('GachaPullResult_stage') ?? null;
         if (!stage?.parent || this._confirmDialog?.isValid || this._resultRepullPending) return;
         const id = this._portraitBatch.topId;
         this._confirmDialog = openTenConfirm(stage.parent, {

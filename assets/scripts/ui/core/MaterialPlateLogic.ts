@@ -96,6 +96,12 @@ export function materialInk(spec: MaterialSpec, kind: MaterialKind, state: Mater
     return state === 'disabled' ? spec.disabledInk : spec.inks[kind];
 }
 
+/** Light words on a mid-tone main plate need a dark rim to read; dark words do not */
+export function materialRim(ink: MaterialInk, kind: MaterialKind): string | null {
+    const light = [1, 3, 5].every((at) => parseInt(ink.color.slice(at, at + 2), 16) > 200);
+    return kind === 'main' && light ? ink.shadow : null;
+}
+
 export interface MaterialSpriteLayout {
     /** Uniform node scale of the sprite. */
     scale: number;
@@ -166,6 +172,20 @@ export function battleButtonArt(variant: string, skin: 'primary' | 'glass' | nul
     if (skin === 'glass') return 'sub';
     if (variant === 'gold' || variant === 'jade') return 'main';
     return variant === 'secondary' ? 'sub' : null;
+}
+
+export type BattleButtonMaterial = 'titan' | 'porcelain';
+export interface BattleButtonLook { material: BattleButtonMaterial; art: 'main' | 'sub'; tint?: string; ink?: string; }
+
+/** 棗紅：白瓷底板染色，光影與厚度和其他按鈕同一套；只給「退出、撤退」這類危險操作 */
+export const DANGER_TINT = '#9B2C3E';
+export const DANGER_INK = '#FFF3DC';
+
+/** 按鈕穿哪一塊底板；null＝沿用畫出來的底板 */
+export function battleButtonLook(variant: string, skin: 'primary' | 'glass' | null, active: boolean, material: BattleButtonMaterial = 'titan'): BattleButtonLook | null {
+    if (variant === 'danger') return { material: 'porcelain', art: 'sub', tint: DANGER_TINT, ink: DANGER_INK };
+    const art = battleButtonArt(variant, skin, active);
+    return art && { material: active ? 'titan' : material, art };
 }
 
 /** Sizes of the shared detail window, in design units. */

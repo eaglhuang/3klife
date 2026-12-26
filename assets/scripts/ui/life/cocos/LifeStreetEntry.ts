@@ -28,7 +28,7 @@ import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
 import { openBondCeremonyQaOnce } from './BondCeremonyView';
-import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, streetEntryPlacement } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
 import { streetEntryGate } from '../../core/LobbyOverlayRules';
 import { dressLobbyNode } from '../../core/LobbyMaterialSkin';
@@ -112,6 +112,7 @@ export class LifeStreetEntryButton extends Component {
     private acc = 0;
     private opened = false;
     private lastOpen: boolean | null = null;
+    private builtPortrait = false;
 
     /**
      * 大廳就緒後呼叫一次：放入口鈕（已存在就不重放）。
@@ -128,6 +129,7 @@ export class LifeStreetEntryButton extends Component {
 
     private build(canvas: Node): void {
         this.canvas = canvas;
+        this.builtPortrait = isPortrait();
         const root = this.node;
         root.layer = Layers.Enum.UI_2D;
         root.getComponent(UITransform)!.setAnchorPoint(0.5, 0.5);
@@ -172,7 +174,9 @@ export class LifeStreetEntryButton extends Component {
      * 數值由 LobbyHallScreenBinder 依視窗算好放進 HallLandscapeChrome，這裡只讀。
      */
     private applyLandscapeChrome(): void {
-        if (isPortrait()) return;
+        const placement = streetEntryPlacement(isPortrait(), this.builtPortrait);
+        if (placement === 'portrait') this.restorePortraitPlacement();
+        if (placement !== 'landscape') return;
         const s = getHallStreetScale();
         if (this.node.scale.x !== s) this.node.setScale(s, s, 1);
         const w = this.node.getComponent(Widget);
@@ -195,6 +199,18 @@ export class LifeStreetEntryButton extends Component {
             w.right = right;
             w.updateAlignment();
         }
+    }
+
+    /** 就地轉回直拿：收掉橫拿套上的縮放與百分比邊距，回到建鈕時的位置 */
+    private restorePortraitPlacement(): void {
+        if (this.node.scale.x !== 1) this.node.setScale(1, 1, 1);
+        const w = this.node.getComponent(Widget);
+        if (!w || (w.isAbsoluteRight && w.right === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
+        w.isAbsoluteRight = true;
+        w.isAbsoluteBottom = true;
+        w.right = 20;
+        w.bottom = 166;
+        w.updateAlignment();
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */

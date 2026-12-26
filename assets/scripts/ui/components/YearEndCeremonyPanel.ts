@@ -413,7 +413,7 @@ export class YearEndCeremonyPanel extends Component {
         const entry = board.entries.find((e) => e.rank === rank);
         if (!entry) return '';
         const clicks = this._winnerClicks[rank - 1]++;
-        const self = selfOf({ gender: entry.gender === 'F' ? '女' : '男' });
+        const self = selfOf({ gender: entry.gender === 'F' ? '女' : '男' }, k => this._t(k));
         return this._t(winnerSpeechKey(rank, clicks), self, this._t(`ui.ceremony.board.${board.id}.short`));
     }
 

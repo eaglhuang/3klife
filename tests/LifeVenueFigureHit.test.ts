@@ -3,9 +3,9 @@
  * 由 run-cli.ts 自動蒐集 create*Suite()。
  */
 import { assert, TestSuite } from './TestRunner';
-import { clearOfFigures } from '../assets/scripts/ui/life/LifeVenueCardLayout';
+import { clearOfFigures, placeSpot } from '../assets/scripts/ui/life/LifeVenueCardLayout';
 import { LifeVenueFigureLayer } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
-import { VENUE_HIT_MIN_PX, pickVenueHit, venueHitBox, venueHitContains, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
+import { VENUE_HIT_MIN_PX, pickVenueHit, venueFaceRect, venueHitBox, venueHitContains, venueHitReserves, type VenueHitEntry } from '../assets/scripts/ui/life/LifeVenueFigureHit';
 
 export function createLifeVenueFigureHitSuite(): TestSuite {
     const suite = new TestSuite('LifeVenueFigureHit (店內小人點擊範圍)');
@@ -77,11 +77,57 @@ export function createLifeVenueFigureHitSuite(): TestSuite {
         }
     });
 
-    suite.test('練習熱點不蓋住人臉：整個人避不開時退而只避開臉', () => {
-        const figures = [{ x: -540, y: -960, w: 1080, h: 1920 }];
-        const to = clearOfFigures({ x: -100, y: 600, w: 200, h: 100 }, figures, 1080, 1920);
-        const faceBottom = figures[0].y + figures[0].h * 0.65;
-        assert.isTrue(to.y + to.h <= faceBottom, '熱點還蓋在臉上');
+    suite.test('練習熱點讓位：整個人都避得開就整個避開', () => {
+        const fig = { x: -200, y: -500, w: 400, h: 1000 };
+        const to = clearOfFigures({ x: -100, y: 300, w: 200, h: 100 }, [fig], 1080, 1920, [{ x: -100, y: 300, w: 200, h: 200 }]);
+        assert.isTrue(to.x + to.w <= fig.x || to.x >= fig.x + fig.w || to.y >= fig.y + fig.h || to.y + to.h <= fig.y);
+    });
+
+    suite.test('練習熱點讓位：人佔滿畫面時只避臉，也不壓鈕、不出畫面', () => {
+        const figure = { x: -540, y: -960, w: 1080, h: 1920 };
+        const face = { x: -300, y: 300, w: 600, h: 500 };
+        const button = { x: -540, y: -960, w: 1080, h: 1000 };
+        const to = clearOfFigures({ x: -100, y: 400, w: 200, h: 100 }, [figure], 1080, 1920, [face], [button], 122);
+        const hit = (o: { x: number; y: number; w: number; h: number }): boolean => to.x < o.x + o.w && o.x < to.x + to.w && to.y < o.y + o.h && o.y < to.y + to.h;
+        assert.isFalse(hit(face), '壓到臉');
+        assert.isFalse(hit(button), '壓到鈕');
+        assert.isTrue(to.x >= -540 && to.x + to.w <= 540 && to.y >= -960 && to.y + to.h <= 960, '出畫面');
+    });
+
+    suite.test('練習熱點讓位：放不下原尺寸就縮到 44 CSS px，仍不壓臉', () => {
+        const face = { x: -540, y: -760, w: 1080, h: 1720 };
+        const to = clearOfFigures({ x: -200, y: 0, w: 400, h: 300 }, [], 1080, 1920, [face], [], 122);
+        assert.equals(122, to.w);
+        assert.equals(122, to.h);
+        assert.isTrue(to.y + to.h <= face.y, '壓到臉');
+    });
+
+    suite.test('練習熱點點擊區至少 44 CSS px 見方且不出畫面，木牌置中不放大', () => {
+        const to = placeSpot({ x: 340, y: -960, w: 200, h: 70 }, [], 1080, 1920, [], [], 122);
+        assert.equals(122, to.hit.h);
+        assert.equals(70, to.node.h);
+        assert.equals(200, to.node.w);
+        assert.isTrue(to.hit.y >= -960, '點擊區出畫面');
+    });
+
+    suite.test('練習熱點寧可縮小也不壓人身；放好的熱點下一個會避開', () => {
+        // 人身以外只剩上方 150 高的空帶：原尺寸（高 300）放不下，縮小放得下
+        const figure = { x: -540, y: -960, w: 1080, h: 1770 };
+        const base = { x: -200, y: 0, w: 400, h: 300 };
+        const first = placeSpot(base, [figure], 1080, 1920, [], [], 122).hit;
+        assert.isTrue(first.y >= figure.y + figure.h, '壓到人身');
+        const second = placeSpot(base, [figure], 1080, 1920, [], [first], 122).hit;
+        assert.isTrue(second.y >= figure.y + figure.h, '壓到人身');
+        assert.isTrue(second.x + second.w <= first.x || second.x >= first.x + first.w, '兩個熱點互疊');
+    });
+
+    suite.test('臉的矩形用圖上的頭部框，不含兵器側', () => {
+        const data = { bodies: { a: { head: 0.1 } }, faces: { a: [0.3, 0.7, 0.4] } };
+        const f = venueFaceRect(data, 'sprites/generals/chibi/a_chibi', 100, 0, 200, 400);
+        assert.equals(160, Math.round(f.x));
+        assert.equals(80, Math.round(f.w));
+        assert.equals(240, Math.round(f.y));
+        assert.equals(120, Math.round(f.h));
     });
 
     suite.test('收到觸控的是上層框，仍依 pickVenueHit 決定是誰', () => {

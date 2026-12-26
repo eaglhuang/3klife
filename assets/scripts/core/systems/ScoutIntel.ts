@@ -70,13 +70,6 @@ export function findScoutLeaks(intel: object): string[] {
     return leaks;
 }
 
-export type ScoutSortieAction = 'sortie' | 'confirm-then-sortie';
-
-/** §2 高風險協議：只多一道確認框，絕不鎖死出征 */
-export function scoutSortieAction(state: LoadoutCheckState): ScoutSortieAction {
-    return state === 'high-risk' ? 'confirm-then-sortie' : 'sortie';
-}
-
 export type NurtureRank = 'S' | 'A' | 'B' | 'C';
 
 export const TACTIC_SLOT_TUNING = { base: 2, intPerSlot: 30, max: 6, min: 2 };

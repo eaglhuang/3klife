@@ -1,13 +1,12 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012)；武將詳情直屏新畫面接點（PROG-2-12473）
 /**
- * GeneralDetailPortraitWire — 直屏時把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面。
+ * GeneralDetailPortraitWire — 把武將詳情新畫面蓋在舊的 GeneralDetailComposite 上面，直拿、橫拿都一樣。
  *
- * 開關 GENERAL_DETAIL_PORTRAIT_SWITCH 已打開；橫屏時什麼都不做，舊畫面照走。
  * 舊畫面仍負責載入武將與 DS3 版面；這裡只管新畫面的資料組裝、按鈕要去哪、裝備頁接舊內容。
  *
  * Unity 對照：一個 Presenter 把新 View 接到舊 Controller 上，舊 Controller 的公開方法當 API 用。
  */
-import { Canvas, director, Node, view } from 'cc';
+import { Canvas, director, Node } from 'cc';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { UIID } from '../../core/config/UIConfig';
 import { DEFAULT_LIFE_SKILLS } from '../../core/life/LifeSkills';
@@ -15,6 +14,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
 import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
+import { loyaltyGaugeOf } from '../../core/systems/LoyaltyGauge';
+import type { LobbyLeaderboardOpenPayload } from '../components/LobbyLeaderboardComposite';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
@@ -31,9 +32,6 @@ import { SKIN } from './GeneralDetailSkin';
 import type { GeneralDetailContext } from './GeneralDetailModel';
 import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
 
-/** 直屏新畫面的開關：只在直屏生效，橫屏照走舊畫面。 */
-export const GENERAL_DETAIL_PORTRAIT_SWITCH = true;
-
 /** 舊畫面（GeneralDetailComposite）提供給新畫面用的公開介面 */
 export interface GeneralDetailPortraitHost {
     readonly node: Node;
@@ -45,6 +43,8 @@ export interface GeneralDetailPortraitHost {
     show(config: GeneralConfig): Promise<void>;
     /** 切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     showEquipSlotForPortrait(): Promise<Node | null>;
+    /** 舊畫面收回總覽分頁 */
+    resetLegacyTab(): Promise<void>;
 }
 
 interface Open {
@@ -56,20 +56,25 @@ interface Open {
 }
 
 let current: Open | null = null;
+/** 關掉的畫面留著下次用；每次重建會多一棵節點、一個尺寸監聽與一批貼圖引用 */
+let idle: { screen: GeneralDetailScreen; parent: Node } | null = null;
+
+function takeScreen(parent: Node): GeneralDetailScreen {
+    const spare = idle;
+    idle = null;
+    if (spare) {
+        if (spare.parent === parent && spare.screen.node.isValid !== false) return spare.screen;
+        spare.screen.destroy();
+    }
+    return new GeneralDetailScreen(parent);
+}
 let generation = 0;
 let giftWindow: LifeGiftWindow | null = null;
 /** 切語言時當場重畫 */
 let unsubLocale: (() => void) | null = null;
 
-/** 直屏才開新畫面（寬比高矮）；橫屏回 false，舊畫面照走 */
-export function isPortraitScreen(): boolean {
-    const size = view.getVisibleSize();
-    return size.height > size.width;
-}
-
-/** 在舊畫面的 Canvas 上開新畫面；開關關著、橫屏、或沒有父節點就回 false */
+/** 在舊畫面的 Canvas 上開新畫面；沒有父節點就回 false */
 export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortraitHost, config: GeneralConfig): Promise<boolean> {
-    if (!GENERAL_DETAIL_PORTRAIT_SWITCH || !isPortraitScreen()) return false;
     const parent = host.node.parent;
     if (!parent) return false;
     const mine = ++generation;
@@ -82,7 +87,7 @@ export async function openGeneralDetailPortraitScreen(host: GeneralDetailPortrai
     // 等資料載入的時間內又開了別的人，就不蓋這次的
     if (mine !== generation) return false;
 
-    const screen = current?.screen ?? new GeneralDetailScreen(parent);
+    const screen = current?.screen ?? takeScreen(parent);
     // 換人或重開前先把裝備頁接的舊節點還回去，免得舊畫面重切分頁時找不到
     screen.detachEmbed();
     current = { screen, host, config, tactics, ultimates };
@@ -103,7 +108,11 @@ export function closeGeneralDetailPortraitScreen(): void {
     const open = current;
     if (!open) return;
     current = null;
+    // 停在「更多」時畫面是藏著的，先打開才收得乾淨（close 對沒開的畫面不做事）
+    if (open.screen.node.isValid !== false) open.screen.node.active = true;
     open.screen.close();
+    const parent = open.screen.node.parent;
+    if (parent) idle = { screen: open.screen, parent };
     if (open.host.onRequestCloseIntercept) open.host.onRequestCloseIntercept = null;
 }
 
@@ -127,6 +136,7 @@ function contextOf(): GeneralDetailContext | null {
         total: at >= 0 ? roster.length : 0,
         lookup: (key, ...args) => services().i18n.t(key, ...args.map(String)),
         currentSeasonId: pvpSeasonIdOf(session.gameTime.totalSeasonsElapsed),
+        loyalty: at >= 0 ? loyaltyGaugeOf(session.tallyLoyalty[general.id]) : undefined,
         nameOf: (id) => session.roster.find((g) => g.id === id)?.name ?? session.adultTemplateOf(id)?.name ?? String(id),
         inRoster: (id) => roster.some((g) => g.id === id),
         table: services().historicalPairTable(),
@@ -156,7 +166,8 @@ function handlersOf(): GeneralDetailHandlers {
             if (page === 'gear') void attachEquip(open);
         },
         onMore: () => {
-            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
+            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來。裝備頁借走的內容要先還回去
+            screen.detachEmbed();
             screen.node.active = false;
             screen.setDwellVisible(false);
             open.host.onRequestCloseIntercept = () => {
@@ -164,6 +175,9 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.node.active = true;
                 screen.setDwellVisible(true);
                 screen.refresh();
+                // 裝備頁借的是舊畫面內容：在舊畫面換過分頁就要重接；其他頁把舊畫面收回總覽
+                if (screen.page === 'gear') void attachEquip(open);
+                else void open.host.resetLegacyTab();
                 return true;
             };
         },
@@ -197,6 +211,11 @@ function handlersOf(): GeneralDetailHandlers {
                     button: { fill: SKIN.color.picked, edge: '#ffffff', line: 4, radius: 28, text: SKIN.color.ink },
                 },
             });
+        },
+        // 排行榜開啟時會自己排到最上層，不必先收詳情
+        onLeaderboard: () => {
+            const payload: LobbyLeaderboardOpenPayload = { roster: services().session.roster, metric: 'damage' };
+            void services().ui.open(UIID.LobbyLeaderboard, payload);
         },
         onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: (id) => openGiftPanel(open, id),

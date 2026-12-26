@@ -87,5 +87,18 @@ export function createNewPlayerPolish1226Suite(): TestSuite {
         assert.equals('scoutAutofillNote', SCOUT_PLATES.find((p) => p.id === 'btnScoutAutofill')?.noteId);
     });
 
+    suite.test('sub menu buttons are at least 44 css px tall and stay on the menu, both orientations', () => {
+        for (const file of ['lobby-city-hub-main', 'lobby-city-hub-main.portrait']) {
+            const spec = readJson<{ root: SpecNode }>(`assets/resources/ui-spec/layouts/${file}.json`);
+            const menu = spec.root.children?.find((n) => n.name === 'SubMenu');
+            const buttons = (menu?.children ?? []).filter((n) => n.name?.startsWith('BtnSub'));
+            assert.equals(7, buttons.length);
+            for (const b of buttons) {
+                assert.isTrue((b.height ?? 0) * 375 / 1080 >= 44, `${file} ${b.name}`);
+                assert.isTrue((b.widget?.top ?? 0) + (b.height ?? 0) < (menu?.height ?? 0), `${file} ${b.name} on the menu`);
+            }
+        }
+    });
+
     return suite;
 }

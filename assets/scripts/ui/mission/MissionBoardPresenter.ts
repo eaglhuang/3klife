@@ -24,7 +24,7 @@ export function missionRowStatusText(card: Readonly<MissionCardView>, season: nu
 }
 
 /** 一張任務卡 → 牆面使用的 HallTask（耗費由 detail 提供；情報度用服務的情報度） */
-export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain: number; troops: number; gold: number; silver: number }, durationSeasons: number): HallTask {
+export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain: number; troops: number; gold: number; silver: number }, durationSeasons: number, volunteerId?: string): HallTask {
     return {
         Task_ID: card.id,
         Task_Title: card.title,
@@ -36,7 +36,7 @@ export function missionCardToTask(card: Readonly<MissionCardView>, cost: { grain
         Selected_General_UID: null,
         Is_Accepted: card.status === 'ACTIVE',
         Suggested_General_UID: null,
-        Volunteer_General_UIDs: [],
+        Volunteer_General_UIDs: volunteerId ? [volunteerId] : [],
         AI_Assign_Enabled: true,
         Available_Actions: ['RECON', 'EXECUTE', 'WAIT', 'ASSIGN'],
         Rewards: { Base: [], Perfect_Bonus: [] },
@@ -50,11 +50,12 @@ export function boardToHub(base: Readonly<LobbyHub>, service: IMissionService, w
     const boards: Record<string, { Tasks: HallTask[]; Last_Refresh_At: string }> = {};
     for (const wall of BOARD_KEYS) boards[wall] = { Tasks: [], Last_Refresh_At: '' };
     if (board.ok) {
+        const volunteers = service.getVolunteers();
         for (const card of board.value.missions) {
             const detail = service.getDetail(card.id);
             const cost = detail.ok ? detail.value.cost : { grain: 0, troops: 0, gold: 0, silver: 0 };
             const duration = detail.ok ? detail.value.durationSeasons : 1;
-            boards[wallOfTheme(card.theme)].Tasks.push(missionCardToTask(card, cost, duration));
+            boards[wallOfTheme(card.theme)].Tasks.push(missionCardToTask(card, cost, duration, volunteers[card.id]));
         }
     }
     return { ...base, Mission_Boards: boards as unknown as LobbyHub['Mission_Boards'] };

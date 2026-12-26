@@ -2,7 +2,7 @@
  * ScoutIntel — 戰前偵查情報防火牆與戰法槽位（doc_spec_0347；PROG-2-2033）
  */
 import { assert, TestSuite } from './TestRunner';
-import { buildScoutPanelIntel, computeTacticSlotCapacity, findScoutLeaks, scoutSortieAction } from '../assets/scripts/core/systems/ScoutIntel';
+import { buildScoutPanelIntel, computeTacticSlotCapacity, findScoutLeaks } from '../assets/scripts/core/systems/ScoutIntel';
 import { checkRecommendedLoadout } from '../assets/scripts/core/systems/LoadoutCheck';
 
 export function createScoutIntelSuite(): TestSuite {
@@ -23,12 +23,6 @@ export function createScoutIntelSuite(): TestSuite {
         assert.equals('水攻', intel.coreMechanics.join(','));
         assert.equals('ready', intel.loadoutState);
         assert.equals('formation,ambushCoords', findScoutLeaks({ a: { formation: 1 }, ambushCoords: 2 }).join(','));
-    });
-
-    suite.test('§2 高風險只跳確認，不鎖出征', () => {
-        assert.equals('confirm-then-sortie', scoutSortieAction('high-risk'));
-        assert.equals('sortie', scoutSortieAction('missing'));
-        assert.equals('sortie', scoutSortieAction('ready'));
     });
 
     suite.test('§3 槽位容量 2～6', () => {

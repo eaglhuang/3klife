@@ -4,12 +4,9 @@
  * 一律以畫布可見區計算，再換回宿主座標：宿主可能被整頁縮放（舊詳情直拿 scale 0.5625）或置中偏移，
  * 左區用 1/scale 抵消，內容永遠是畫布單位（字級、按鈕高不跟著縮小）。
  *
- * 橫拿（寬 ≥ 高）：安全區內扣掉右欄（720 寬）剩下的整塊。
- * 直拿（高 > 寬）：安全區整塊（蓋住沒有直式版面的右欄，返回鈕在左區自己的底列）。
+ * 直拿、橫拿都用安全區整塊：底色會鋪滿整個畫布，右欄本來就看不見，所以不留空，
+ * 出口是左區自己底列的返回鈕。
  */
-
-/** 橫拿右欄寬：左區不可超過「畫布寬 − 這個值」，否則會蓋到右欄 ContentSlot */
-export const DS3_RIGHT_COLUMN_WIDTH = 720;
 
 export type Ds3BloodlineOrientation = 'landscape' | 'portrait';
 
@@ -51,9 +48,7 @@ export function ds3BloodlineLayout(screen: Ds3BloodlineScreen): Ds3BloodlineLayo
     const s = screen.hostScale > 0 ? screen.hostScale : 1;
     const portrait = viewHeight > viewWidth;
     const left = -viewWidth / 2 + insets.left;
-    const right = portrait
-        ? viewWidth / 2 - insets.right
-        : viewWidth / 2 - Math.max(insets.right, DS3_RIGHT_COLUMN_WIDTH * s);
+    const right = viewWidth / 2 - insets.right;
     const top = viewHeight / 2 - insets.top;
     const bottom = -viewHeight / 2 + insets.bottom;
     const width = Math.max(0, right - left);

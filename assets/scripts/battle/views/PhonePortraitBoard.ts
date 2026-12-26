@@ -12,11 +12,13 @@ import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, No
 import { battleTimeScale, isEnemyTurnPlaybackActive } from '../../core/systems/BattleTimeScale';
 import {
   clampPhonePan, PHONE_CAMERA_MOVE_SEC, PHONE_EDGE_DELAY_SEC, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform,
-  phoneCameraEase, phoneEdgeScrollSpeed, phonePanToShow, type PhoneBoardExtent, type PhoneBoardGeometry,
+  findClashCells, phoneCameraEase, phoneEdgeScrollSpeed, phonePanToShow, phonePanToShowAll, type ClashUnit, type PhoneBoardExtent, type PhoneBoardGeometry,
 } from '../../core/systems/BattlePhoneBoardView';
 import { activeBattlePhoneFrame, isBattlePhoneOverlayOpen, watchBattlePhoneFrame, type BattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
 import { setBoardFocusSink, setBoardPanning } from '../shared/BattleBoardFocus';
 import { beginPortraitPan, endPortraitPan, PORTRAIT_PAN_IDLE, stepPortraitPan, type PortraitPanGesture } from '../shared/PortraitBattleCamera';
+import { services } from '../../core/managers/ServiceLoader';
+import { UI_EVENTS } from '../../ui/core/UIEvents';
 import type { BoardRenderer } from './BoardRenderer';
 import { isPointOnUi } from './PortraitBattlePan';
 import type { SceneBackground } from './SceneBackground';
@@ -35,6 +37,8 @@ export interface PhonePortraitBoardHost {
   /** 雙方行動結算、演出中 */
   acting(): boolean;
   dragging(): boolean;
+  /** 目前回合數與場上部隊：回合結束後把鏡頭帶到交戰處用 */
+  field(): { turn: number; units: ClashUnit[] } | null;
   /** 版面換了：取消手上的兵卡 */
   cancelDrag(): void;
   /** 鏡頭移動後重算手指底下的格子（螢幕座標） */
@@ -50,11 +54,15 @@ export class PhonePortraitBoard extends Component {
   private geo: PhoneBoardGeometry | null = null;
   private pan = 0;
   private unwatch: (() => void) | null = null;
+  private unselect: (() => void) | null = null;
   private gesture: PortraitPanGesture = PORTRAIT_PAN_IDLE;
   private readonly follow = new PhoneCameraFollow();
   private move: { from: number; to: number; at: number; sec: number } | null = null;
   private holdUntil = 0;
   private enemySegment = false;
+  /** 上次把鏡頭帶到交戰處時的回合；同一回合內部署的演出結束不再帶走鏡頭 */
+  private settledTurn = 0;
+  private wasDragging = false;
   private drag: { x: number; y: number; px: number; py: number; edgeSince: number } | null = null;
   private lastAt = 0;
   private readonly screenPoint = new Vec3();
@@ -65,6 +73,8 @@ export class PhonePortraitBoard extends Component {
     view.host = host;
     view.unwatch = watchBattlePhoneFrame((changed) => { if (changed) view.onFrameChanged(); });
     setBoardFocusSink((lane, depth) => view.focus(lane, depth));
+    // 點選兵卡就是要部署：鏡頭回到我方部署格
+    view.unselect = services().event.on(UI_EVENTS.CardSelected, () => { if (!view.atHome) view.goHome(); });
     for (const [type, fn] of view.listeners) input.on(type as typeof Input.EventType.TOUCH_START, fn, view);
     view.enter();
     return view;
@@ -73,6 +83,8 @@ export class PhonePortraitBoard extends Component {
   public dispose(): void {
     this.unwatch?.();
     this.unwatch = null;
+    this.unselect?.();
+    this.unselect = null;
     if (this.host) {
       setBoardFocusSink(null);
       setBoardPanning(false);
@@ -204,12 +216,10 @@ export class PhonePortraitBoard extends Component {
   private focus(lane: number, depth: number): void {
     const geo = this.geo;
     const cam = this.host?.camera();
-    const world = geo ? this.host?.board()?.getCellWorldPosition(lane, depth) : null;
-    if (!geo || !cam || !world || this.move || this.gesture.phase !== 'idle' || Date.now() < this.holdUntil) return;
+    if (!geo || !cam || this.move || this.gesture.phase !== 'idle' || Date.now() < this.holdUntil) return;
     this.syncPhase();
-    cam.worldToScreen(world, this.screenPoint);
-    const x = (this.screenPoint.x / cam.camera.window.width) * geo.screenW;
-    const target = phonePanToShow(geo, this.pan, (x - this.pan) / geo.imageW);
+    const nx = this.cellNx(lane, depth);
+    const target = nx === null ? null : phonePanToShow(geo, this.pan, nx);
     if (target === null || !this.follow.take(lane, this.pan)) return;
     const speed = battleTimeScale();
     this.moveTo(target, speed);
@@ -218,9 +228,40 @@ export class PhonePortraitBoard extends Component {
 
   private syncPhase(): void {
     const enemy = isEnemyTurnPlaybackActive();
-    const back = this.follow.phase(this.host?.acting() === true, enemy !== this.enemySegment);
+    const ended = this.follow.phase(this.host?.acting() === true, enemy !== this.enemySegment);
     this.enemySegment = enemy;
-    if (back !== null) this.moveTo(back, battleTimeScale());
+    if (!ended || this.gesture.phase === 'panning') return;
+    const to = this.clashPan() ?? ended.back;
+    if (to !== null) this.moveTo(to, battleTimeScale());
+  }
+
+  /** 這一格在完整戰場畫面上的水平位置（0～1） */
+  private cellNx(lane: number, depth: number): number | null {
+    const geo = this.geo;
+    const cam = this.host?.camera();
+    const world = geo ? this.host?.board()?.getCellWorldPosition(lane, depth) : null;
+    if (!geo || !cam || !world) return null;
+    cam.worldToScreen(world, this.screenPoint);
+    return ((this.screenPoint.x / cam.camera.window.width) * geo.screenW - this.pan) / geo.imageW;
+  }
+
+  /** 換回合後停在交戰處，玩家才看得到敵軍；同一回合只帶一次，沒有敵軍時回 null */
+  private clashPan(): number | null {
+    const field = this.host?.field();
+    if (!field || field.turn <= 1 || field.turn === this.settledTurn || !this.geo) return null;
+    const cells = findClashCells(field.units);
+    if (!cells) return null;
+    this.settledTurn = field.turn;
+    const nxs: number[] = [];
+    for (const c of cells) { const nx = this.cellNx(c.lane, c.depth); if (nx !== null) nxs.push(nx); }
+    return phonePanToShowAll(this.geo, this.pan, nxs) ?? this.pan;
+  }
+
+  /** 開始拖兵卡就回到部署格，不必先按「回到我方」 */
+  private syncDeployDrag(): void {
+    const dragging = this.host?.dragging() === true;
+    if (dragging && !this.wasDragging && !this.atHome) this.goHome();
+    this.wasDragging = dragging;
   }
 
   protected update(): void {
@@ -229,11 +270,13 @@ export class PhonePortraitBoard extends Component {
     this.lastAt = now;
     if (!this.geo) return;
     this.syncPhase();
+    this.syncDeployDrag();
     const move = this.move;
     if (move) {
       const t = (now - move.at) / 1000 / move.sec;
       this.setPan(move.from + (move.to - move.from) * phoneCameraEase(t));
       if (t >= 1) this.move = null;
+      if (this.drag) this.host?.hover(this.drag.x, this.drag.y);
     }
     this.edgeScroll(now, dt);
   }

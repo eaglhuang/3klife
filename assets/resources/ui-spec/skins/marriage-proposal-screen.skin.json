@@ -11,45 +11,45 @@
     },
     "mp.card.bg": {
       "kind": "color-rect",
-      "color": "backgroundDeep",
-      "alpha": 246
+      "color": "#FFFAF0",
+      "alpha": 255
     },
     "mp.button.bg": {
       "kind": "color-rect",
-      "color": "primary",
-      "alpha": 160
+      "color": "#FFFAF0",
+      "alpha": 255
     },
     "mp.label.title": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 32,
-      "lineHeight": 40,
-      "color": "secondaryLight",
+      "fontSize": 56,
+      "lineHeight": 68,
+      "color": "#0F4256",
       "overflow": "CLAMP",
       "isBold": true
     },
     "mp.label.stats": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 22,
-      "lineHeight": 28,
-      "color": "secondaryLight",
+      "fontSize": 40,
+      "lineHeight": 50,
+      "color": "#17445A",
       "overflow": "SHRINK"
     },
     "mp.label.body": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 22,
-      "lineHeight": 30,
-      "color": "secondaryLight",
+      "fontSize": 48,
+      "lineHeight": 62,
+      "color": "#17445A",
       "overflow": "RESIZE_HEIGHT"
     },
     "mp.label.button": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",
-      "fontSize": 22,
-      "lineHeight": 28,
-      "color": "secondaryLight",
+      "fontSize": 44,
+      "lineHeight": 54,
+      "color": "#17445A",
       "overflow": "SHRINK",
       "isBold": true
     }

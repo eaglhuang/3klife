@@ -35,7 +35,7 @@ export function findLandscapeOnlyHost(activeHostNames: readonly string[], orient
  * 大廳殿在最上層、沒有子畫面或彈窗時 Canvas 上會啟用的節點；其餘啟用中的宿主都代表「玩家正看著別的東西」。
  * AvatarTalkBubble＝武將閒聊泡泡，會自己消失；不列進來的話，泡泡出現時轉向，按鈕會疊著等到泡泡消失才重排。
  */
-const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble']);
+const HALL_IDLE_HOSTS: ReadonlySet<string> = new Set(['Camera', 'SubLabel', 'Background', 'TreasuryStatusWidget', 'HonorWallEntry', '__ui-backdrop', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'DeckSelectHost', 'LeadSelectHost', 'LobbyHallHost', 'StreetEntryButton', 'LobbyRankingEntryButton', 'BtnMindMailbox', 'Year1GoalsHost', 'LordInteractionHost', 'ToastContainer', 'RotateToLandscapeHost', 'PortraitMenuHost', 'AvatarTalkBubble', 'TodayThreeHost', 'NetworkStatusHost']);
 
 /** 啟用中的宿主是否全是殿內常駐節點（此時方向改變直接重載大廳不會丟東西） */
 export function isHallIdle(activeHostNames: readonly string[]): boolean {
@@ -67,6 +67,23 @@ export function mayRotateDuringOpening(activeHostNames: readonly string[], rebui
     const blockers = activeHostNames.filter((n) => !HALL_IDLE_HOSTS.has(n));
     const top = blockers[blockers.length - 1];
     return top !== undefined && rebuildsInPlace(top);
+}
+
+export interface HallRotationState {
+    /** The hall page itself has been built and opened; background panels may still be mounting */
+    readonly hallShown: boolean;
+    readonly openingInProgress: boolean;
+    /** A season roll-over is running or event / reward windows are queued: a reload would drop them */
+    readonly flowBusy: boolean;
+    readonly activeHostNames: readonly string[];
+}
+
+/** hold＝按住舊版面；switch＝大廳閒置，換版面並重載；rules＝有東西開著或開場中，照原本的分級規則 */
+export type HallRotationMove = 'hold' | 'switch' | 'rules';
+
+export function decideHallRotation(s: HallRotationState): HallRotationMove {
+    if (s.openingInProgress || !isHallIdle(s.activeHostNames)) return 'rules';
+    return s.hallShown && !s.flowBusy ? 'switch' : 'hold';
 }
 
 /** Whether the lobby may reload for a rotation now: mounts finished, no opening step running, nothing but the hall on screen. */

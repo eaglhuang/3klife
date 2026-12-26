@@ -81,6 +81,16 @@ function compare(current, base) {
   return { added, reduced };
 }
 
+const FIX_HINT = '改用 assets/scripts/ui/kit/ 的共用元件，用法見 docs/ui-ux/ui-kit-interface.md；血條、地圖這類合理用法請 UIUX專家加入 allow。';
+const formatChange = (x) => `  ${x.file}  [${x.id} ${RULE_BY_ID.get(x.id).desc}]  ${x.was} -> ${x.now}`;
+
+/** 掃全專案並和基準比對；命令列與守門測試共用同一套（blocked 不含只警告的代號） */
+function checkProject(baseline) {
+  const current = scanProject(baseline && baseline.allow ? baseline.allow : []);
+  const { added, reduced } = compare(current, baseline ? baseline.perFile : {});
+  return { current, added, reduced, blocked: added.filter((x) => !RULE_BY_ID.get(x.id).warn) };
+}
+
 function main(argv) {
   const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
   const allow = (baseline && baseline.allow) || [];
@@ -90,7 +100,7 @@ function main(argv) {
     console.error(`[ui-selfdraw] 允許名單缺理由：${noReason.map((a) => a.file).join('、')}`);
     return 1;
   }
-  const current = scanProject(allow);
+  const { current, added, reduced, blocked } = checkProject(baseline);
   if (argv.includes('--list')) {
     const both = Object.entries(current).filter(([, c]) => (c.B1 || c.B2 || c.B3) && (c.K1 || c.K2));
     for (const [file, c] of both) console.log(`${file}  ${JSON.stringify(c)}`);
@@ -99,9 +109,7 @@ function main(argv) {
     if (migrate.length > 0) console.log(`[ui-selfdraw] 等換共用元件：\n${migrate.map((f) => `  ${f}  ${notes[f].reason}`).join('\n')}`);
     return 0;
   }
-  const { added, reduced } = compare(current, baseline ? baseline.perFile : {});
-  const blocked = added.filter((x) => !RULE_BY_ID.get(x.id).warn);
-  const line = (x) => `  ${x.file}  [${x.id} ${RULE_BY_ID.get(x.id).desc}]  ${x.was} -> ${x.now}`;
+  const line = formatChange;
 
   if (argv.includes('--update')) {
     if (baseline && blocked.length > 0) {
@@ -122,7 +130,7 @@ function main(argv) {
   if (warned.length > 0) console.log(`[ui-selfdraw] 警告（不擋）：\n${warned.map(line).join('\n')}`);
   if (blocked.length > 0) {
     console.error(`[ui-selfdraw] 失敗，新增了自畫底或自建按鈕：\n${blocked.map(line).join('\n')}`);
-    console.error('改用 assets/scripts/ui/kit/ 的共用元件，用法見 docs/ui-ux/ui-kit-interface.md；血條、地圖這類合理用法請 UIUX專家加入 allow。');
+    console.error(FIX_HINT);
     return 1;
   }
   console.log(`[ui-selfdraw] 通過，沒有新增${reduced.length > 0 ? `；減少 ${reduced.length} 處，可執行 --update 下調基準` : ''}`);
@@ -131,4 +139,4 @@ function main(argv) {
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
 
-module.exports = { scanSource, compare, RULES };
+module.exports = { scanSource, compare, checkProject, formatChange, FIX_HINT, RULES };

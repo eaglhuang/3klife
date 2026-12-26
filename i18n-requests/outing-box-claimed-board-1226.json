@@ -1,0 +1,7 @@
+{
+  "task": "outing-box-claimed-board-1226",
+  "requests": [
+    {"key": "ui.outing.board.box_claimed", "zhTW": "【盲盒已領】", "screen": "outing", "maxWidth": 8, "note": "出巡任務板列名前的短標籤。程式有中文備援。"},
+    {"key": "ui.outing.pick.box_claimed", "zhTW": "本季這趟任務的盲盒已經領過，這次出發不會再拿到。", "screen": "outing", "maxWidth": 28, "note": "出巡選人出發畫面的提示行。程式有中文備援。"}
+  ]
+}

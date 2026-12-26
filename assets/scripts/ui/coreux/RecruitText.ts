@@ -50,3 +50,13 @@ export type RecruitT = UxT<RecruitTextKey>;
 export function recruitText(lookup?: UxLookup): RecruitT {
     return uxText(RECRUIT_TEXT, lookup);
 }
+
+/** 資料層交給版面層的一句話：翻譯鍵加參數（參數可以是字，也可以是另一句）。Unity 對照：LocalizedString。 */
+export interface RecruitMsg { readonly key: RecruitTextKey; readonly args?: readonly (string | RecruitMsg)[] }
+
+export const recruitMsg = (key: RecruitTextKey, ...args: (string | RecruitMsg)[]): RecruitMsg => (args.length ? { key, args } : { key });
+
+/** 版面層量字寬前把句子翻成字 */
+export function recruitSay(t: RecruitT, m: RecruitMsg): string {
+    return t(m.key, ...(m.args ?? []).map((a) => (typeof a === 'string' ? a : recruitSay(t, a))));
+}

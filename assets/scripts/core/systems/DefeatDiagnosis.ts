@@ -58,7 +58,7 @@ const UNDER_DEPLOY_RATE = 0.6;
 /** 奧義滿了閒置幾回合以上才算敗因 */
 const IDLE_ULTIMATE_TURNS = 2;
 /** 敵方兵力或主將三圍是我方幾倍以上算「實力差距」 */
-const OUTMATCHED_RATIO = 1.3;
+export const OUTMATCHED_RATIO = 1.3;
 
 /** 列出所有成立的敗因，依主要程度排序 */
 export function listDefeatReasons(s: DefeatStats, tr: DefeatTr = defaultTr): DefeatReason[] {

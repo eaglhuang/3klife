@@ -15,7 +15,7 @@
 import { _decorator, Component, Node, UITransform, Widget, Button, Label, Vec3 } from 'cc';
 import { setNeedDeployHintGuideBottom } from './NeedDeployHintComposite';
 import { phoneTutorialPlan, PHONE_TUTORIAL_FONT, PHONE_TUTORIAL_LINE } from '../../core/systems/BattlePhoneLayout';
-import { activeBattlePhoneFrame, canvasNodeOf, fitToPhoneRect, isBattlePhoneOverlayOpen, moveToPhoneRect } from '../core/BattlePhoneFrame';
+import { activeBattlePhoneFrame, canvasNodeOf, fitToPhoneRect, currentBattleHint, isBattlePhoneOverlayOpen, setBattleGuideCardWaiting, watchBattleHintTurn, moveToPhoneRect } from '../core/BattlePhoneFrame';
 import { battleCoachPlacement, battleCoachIsObstacle, coachBlockedZoneRects, coachFallbackPlacement, coachIsKeepClear, parseCoachPlacementConfig, DEFAULT_COACH_PLACEMENT, fitCoachPlacementToText, type CoachPlacementConfig, type CoachRect } from '../core/BattleCoachPlacement';
 import type { OperationHint } from '../../core/systems/FirstBattleOperationGuide';
 import { UIScreenPreviewHost } from './UIScreenPreviewHost';
@@ -90,6 +90,7 @@ export class BattleScenePanel extends Component {
     /** 操作指南 4 鈕的觸控判定區（小螢幕才生效；資料在 battle-touch-enlarge.json 的 BattleOperationGuide） */
     private readonly _guideTouch = new BattleTouchEnlargeApplier('BattleOperationGuide');
     private _guideHint: OperationHint | null = null;
+    private _unwatchHintTurn: (() => void) | null = null;
     /** 目前沿用中的後備展開卡位置（理想位置放不下時） */
     private _guideFallbackRect: CoachRect | null = null;
     /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
@@ -106,6 +107,9 @@ export class BattleScenePanel extends Component {
     /** 教學文字走 i18n；查不到（回傳 key 本身）就用 zh-TW 後備文字 */
     private _guideText(hint: OperationHint): string {
         const i18n = services().i18n;
+        const held = activeBattlePhoneFrame()?.layout.orientation;
+        if (held === 'portrait' && hint.portraitKey && hint.portraitMessage) return i18n.tr(hint.portraitKey, hint.portraitMessage);
+        if (held === 'landscape' && hint.landscapeKey && hint.landscapeMessage) return i18n.tr(hint.landscapeKey, hint.landscapeMessage);
         const base = hint.key ? i18n.t(hint.key) : hint.message;
         if (hint.key && base === hint.key) return hint.message;
         const suffix = hint.suffixKey ? i18n.t(hint.suffixKey, ...(hint.suffixArgs ?? [])) : '';
@@ -120,7 +124,7 @@ export class BattleScenePanel extends Component {
 
     private async _showOperationGuide(hint: OperationHint | null): Promise<void> {
         this._guideHint = hint;
-        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; this._setTutorialCardOpen(false); setNeedDeployHintGuideBottom(null); return; }
+        if (!hint) { if (this._guideHost) this._guideHost.node.active = false; this._setTutorialCardOpen(false); setNeedDeployHintGuideBottom(null); setBattleGuideCardWaiting(false); return; }
         if (!this._guideHost) {
             const node = new Node('FirstBattleOperationGuide');
             node.layer = this.node.layer;
@@ -150,12 +154,13 @@ export class BattleScenePanel extends Component {
             binder?.getNode('guideNext')?.on(Button.EventType.CLICK, () => services().event.emit('first-battle-guide-next', undefined), this);
             binder?.getNode('guideMinimize')?.on(Button.EventType.CLICK, () => { this._guideMinimized = true; this._layoutOperationGuide(); }, this);
             // 按鈕統一換成戰場主題樣式（只換外觀，點擊接線不動）
-            styleBattleDialogButton(binder?.getNode('guidePrevious') ?? null, { variant: 'secondary' });
-            styleBattleDialogButton(binder?.getNode('guideNext') ?? null, { variant: 'gold' });
-            styleBattleDialogButton(binder?.getNode('guideMinimize') ?? null, { variant: 'secondary' });
-            styleBattleDialogButton(binder?.getNode('guideSkip') ?? null, { variant: 'secondary' });
+            styleBattleDialogButton(binder?.getNode('guidePrevious') ?? null, { variant: 'secondary', material: 'porcelain' });
+            styleBattleDialogButton(binder?.getNode('guideNext') ?? null, { variant: 'secondary', material: 'porcelain' });
+            styleBattleDialogButton(binder?.getNode('guideMinimize') ?? null, { variant: 'secondary', material: 'porcelain' });
+            styleBattleDialogButton(binder?.getNode('guideSkip') ?? null, { variant: 'secondary', material: 'porcelain' });
             binder?.getNode('guideResume')?.on(Button.EventType.CLICK, () => { this._guideMinimized = false; this._guideTabOverrideKey = this._guideHint?.key ?? null; this._layoutOperationGuide(); }, this);
             this.schedule(this._guideLayoutTick, 0.25);
+            this._unwatchHintTurn = watchBattleHintTurn(() => { if (this.isValid && activeBattlePhoneFrame()) this._layoutOperationGuide(); });
         }
         this._layoutOperationGuide();
     }
@@ -249,10 +254,13 @@ export class BattleScenePanel extends Component {
         const binder = this._guideHost?.binder;
         const card = binder?.getNode('guideCard');
         if (!binder || !card) return;
-        const show = !this._guideMinimized && !isBattlePhoneOverlayOpen();
+        const wants = !this._guideMinimized && !isBattlePhoneOverlayOpen();
+        setBattleGuideCardWaiting(wants);
+        // 提示條還在播就先等它收掉，兩則不同框
+        const show = wants && currentBattleHint() === 'card';
         const text = this._guideText(current);
         const target = show && current.target ? findNodeDeep(canvas, current.target) : null;
-        this._setTutorialCardOpen(show);
+        this._setTutorialCardOpen(wants);
         const sig = ['phone', frame.key, show, text, target?.activeInHierarchy === true].join('|');
         const changed = sig !== this._guideLayoutSig;
         this._guideLayoutSig = sig;
@@ -267,7 +275,8 @@ export class BattleScenePanel extends Component {
         if (!show) return;
         const { layout, unitsPerPx: u } = frame;
         const plan = phoneTutorialPlan(layout, text.length);
-        setNeedDeployHintGuideBottom(plan.card.y + plan.card.h);
+        // 直拿的教學卡在戰場下方，上方提示條不用讓位
+        setNeedDeployHintGuideBottom(layout.orientation === 'portrait' ? null : plan.card.y + plan.card.h);
         const cardWidget = card.getComponent(Widget);
         if (cardWidget) cardWidget.enabled = false;
         card.getComponent(UITransform)?.setContentSize(plan.card.w * u, plan.card.h * u);
@@ -421,6 +430,9 @@ export class BattleScenePanel extends Component {
     }
 
     onDestroy(): void {
+        this._unwatchHintTurn?.();
+        this._unwatchHintTurn = null;
+        setBattleGuideCardWaiting(false);
         this.unschedule(this._guideLayoutTick);
         // 換場時 guide 節點可能已隨場景先被銷毀，node 變 null；不檢查會每格丟例外卡死換場（#2107-1）
         const guideNode = this._guideHost?.node;

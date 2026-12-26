@@ -9,6 +9,20 @@
 
 export interface VenueHitBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 
+/** head＝life-chibi-body-scale 的頭頂（圖高比例、上為 0）；face＝life-chibi-face-box 的 [左, 右, 下巴] */
+export interface VenueFaceData {
+    readonly bodies: Readonly<Record<string, { readonly head: number }>>;
+    readonly faces: Readonly<Record<string, readonly number[]>>;
+}
+
+/** 整張全身圖（左下角 left、bottom，寬高 w、h）裡臉的矩形；沒列到的圖取中間六成寬、上方四成 */
+export function venueFaceRect(data: VenueFaceData, path: string, left: number, bottom: number, w: number, h: number): VenueHitBox {
+    const name = path.replace(/\/(texture|spriteFrame)$/, '').split('/').pop()!.replace(/_chibi$/, '');
+    const f = Object.prototype.hasOwnProperty.call(data.faces, name) ? data.faces[name] : [0.2, 0.8, 0.4];
+    const head = Object.prototype.hasOwnProperty.call(data.bodies, name) ? data.bodies[name].head : 0;
+    return { x: left + w * f[0], y: bottom + h * (1 - f[2]), w: w * (f[1] - f[0]), h: h * (f[2] - head) };
+}
+
 /** 最小熱區（設計單位）：手機寬 360 CSS px 對 1080 設計寬，132 ＝ 44 CSS px */
 export const VENUE_HIT_MIN_PX = 132;
 export const VENUE_HIT_WIDTH_FRAC = 0.6;

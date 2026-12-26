@@ -1,13 +1,13 @@
 // @spec-source → 生活圈聊天頁與送禮小窗草圖-1226（白瓷扁平＋細金邊）
 /**
  * StreetTalkLayout — 大街聊天頁與送禮小窗的版面（純 TS）。字串由呼叫端備好（已翻譯）。
- * 按鈕的白瓷／藍釉外觀由 talkPlateOf 指定，呼叫端用 MaterialPlate 套上；對話框是半透明平面，不像按鈕。
+ * 按鈕的白瓷／藍釉外觀由 talkPlateOf 指定，呼叫端用 MaterialPlate 套上；對話框是不透明淺底（MaterialPlate 白瓷面板）。
  */
 import { storyPeopleShown, type FigureStoryPerson } from './FigureStoryLayout';
 import { uxFitText, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem, type UxPaintSpec, type UxRect } from './UxDraw';
 
-/** 半透明約 80% 的對話框 */
-export const TALK_DIALOG_PAINT: UxPaintSpec = { fill: '#fbf8f0cc', edge: '#c9a24b', line: 4, radius: 24 };
+/** 不透明淺底對話框（白瓷面板載入前的底色） */
+export const TALK_DIALOG_PAINT: UxPaintSpec = { fill: '#fbf8f0', edge: '#c9a24b', line: 4, radius: 24 };
 const SHEET_PAINT: UxPaintSpec = { fill: '#fbf8f0', edge: '#c9a24b', line: 4, radius: 0 };
 const RING_PAINT: UxPaintSpec = { fill: '#00000000', edge: '#d9a52e', line: 8, radius: 24 };
 const DIM_PAINT: UxPaintSpec = { fill: '#000000a6', line: 0, radius: 0 };
@@ -107,7 +107,7 @@ export function streetTalkScreen(width: number, height: number, view: StreetTalk
     const id = speaker?.headId ?? '';
     items.push({ k: 'image', path: '', bright: 1, ...art, portrait: { id, contain: true, ...art } });
 
-    items.push({ k: 'box', style: 'panel', paint: TALK_DIALOG_PAINT, ...box });
+    items.push({ k: 'box', style: 'panel', paint: TALK_DIALOG_PAINT, material: 'panel', ...box });
     const headSize = nameH - 4;
     items.push({ k: 'head', id, square: true, x: box.x + pad, y: box.y + 6, w: headSize, h: headSize });
     const nameX = box.x + pad + headSize + 8;

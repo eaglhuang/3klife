@@ -44,6 +44,23 @@ export const ACADEMY_TACTIC_REPLACE_FALLBACK_ZH_TW: Readonly<Record<string, stri
     [ACADEMY_TACTIC_REPLACE_KEYS.giveUp]: '放棄',
 };
 
+/** 弱冠禮特質格滿換特質：同一個畫面，換一組文字 */
+export const ACADEMY_TRAIT_REPLACE_KEYS: Readonly<Record<keyof typeof ACADEMY_TACTIC_REPLACE_KEYS, string>> = {
+    title: 'ui.academy.traitreplace.title',
+    hint: 'ui.academy.traitreplace.hint',
+    newLabel: 'ui.academy.traitreplace.newLabel',
+    currentLabel: 'ui.academy.traitreplace.currentLabel',
+    giveUp: 'ui.academy.traitreplace.giveUp',
+};
+
+export const ACADEMY_TRAIT_REPLACE_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+    [ACADEMY_TRAIT_REPLACE_KEYS.title]: '特質格已滿，要換掉哪一個？',
+    [ACADEMY_TRAIT_REPLACE_KEYS.hint]: '點選一個特質換掉它，或保留原有特質，這次不承襲。',
+    [ACADEMY_TRAIT_REPLACE_KEYS.newLabel]: '新特質',
+    [ACADEMY_TRAIT_REPLACE_KEYS.currentLabel]: '目前的特質',
+    [ACADEMY_TRAIT_REPLACE_KEYS.giveUp]: '保留原有',
+};
+
 /** 畫面節點內容（與 AcademyFlowViewState 同形，節點 id 由版面檔對應） */
 export interface AcademyTacticReplaceViewState {
     readonly texts: Record<string, string>;
@@ -59,21 +76,23 @@ export const ACADEMY_TACTIC_REPLACE_SCREEN_ID = 'academy-tactic-replace-screen';
 
 function textOf(lookup: AcademyTacticReplaceTextLookup, key: string): string {
     const localized = lookup(key);
-    return localized === key ? (ACADEMY_TACTIC_REPLACE_FALLBACK_ZH_TW[key] ?? key) : localized;
+    return localized === key ? (ACADEMY_TACTIC_REPLACE_FALLBACK_ZH_TW[key] ?? ACADEMY_TRAIT_REPLACE_FALLBACK_ZH_TW[key] ?? key) : localized;
 }
 
 /** 把待決資料轉成畫面節點內容：標題、提示、新戰法名、目前戰法列、放棄鈕 */
 export function academyTacticReplaceView(
     pending: Readonly<AcademyTacticReplacePending>,
     lookup: AcademyTacticReplaceTextLookup,
+    kind: 'tactic' | 'trait' = 'tactic',
 ): AcademyTacticReplaceViewState {
+    const keys = kind === 'trait' ? ACADEMY_TRAIT_REPLACE_KEYS : ACADEMY_TACTIC_REPLACE_KEYS;
     const texts: Record<string, string> = {
-        tacticReplaceTitle: textOf(lookup, ACADEMY_TACTIC_REPLACE_KEYS.title),
-        tacticReplaceHint: textOf(lookup, ACADEMY_TACTIC_REPLACE_KEYS.hint),
-        tacticReplaceNewLabel: textOf(lookup, ACADEMY_TACTIC_REPLACE_KEYS.newLabel),
+        tacticReplaceTitle: textOf(lookup, keys.title),
+        tacticReplaceHint: textOf(lookup, keys.hint),
+        tacticReplaceNewLabel: textOf(lookup, keys.newLabel),
         tacticReplaceNewName: textOf(lookup, pending.candidate.nameKey),
-        tacticReplaceCurrentLabel: textOf(lookup, ACADEMY_TACTIC_REPLACE_KEYS.currentLabel),
-        tacticReplaceGiveUpLabel: textOf(lookup, ACADEMY_TACTIC_REPLACE_KEYS.giveUp),
+        tacticReplaceCurrentLabel: textOf(lookup, keys.currentLabel),
+        tacticReplaceGiveUpLabel: textOf(lookup, keys.giveUp),
     };
     const actives: Record<string, boolean> = {};
     const enabled: Record<string, boolean> = { tacticReplaceGiveUp: true };

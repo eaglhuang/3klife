@@ -26,5 +26,13 @@
   "ui.academy.mood_turn.DOWN_CALLED.line": "Called on in class, stumped. Mood down.",
   "ui.academy.mood_turn.DOWN_QUARREL.line": "A petty spat with a classmate. Mood down.",
   "ui.academy.mood_turn.DOWN_RAIN.line": "Sudden rain soaked your clothes. Mood down.",
-  "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down."
+  "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down.",
+  "ui.academy.flow.sess.rest_energy_only": "Normal mood: energy only",
+  "ui.academy.mobile.wide_leave": "Leave",
+  "ui.academy.mobile.wide_leave_sub": "Progress saved",
+  "ui.academy.mobile.hand_picked": "Picked {0}/{1}",
+  "ui.academy.mobile.card_sky": "Timing",
+  "ui.academy.mobile.card_earth": "Terrain",
+  "ui.academy.mobile.card_people": "Unity",
+  "ui.academy.help.session.focus_tip": "Rival matches compare all five stats. Focusing a few usually beats even training."
 }

@@ -13,13 +13,15 @@ import { buildTallyCardFaceB, tallyFrameTierOfCard, validateTallyCardTheme, with
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import type { TroopType } from '../../shared/CommonEnums';
 import type { TallyCardData } from '../../shared/TallyCardContract';
+import { currentScreenCssScale } from '../core/ReadableText';
+import { fitTallyCardName, TALLY_NAME_MIN_CSS } from '../core/TallyCardNameFit';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 
 const TALLY_THEME_PATH = 'ui-spec/tiger-tally-card-theme';
 /** 星階共鳴卡的描邊色（淺金） */
 const ENHANCED_RING_COLOR: Rgba = [255, 230, 140, 200];
-/** 外光暈比框圖大一圈的倍率 */
-const GLOW_SCALE = 1.06;
+/** 外光暈比卡片每邊多出的寬度（版面單位）：四邊一樣細，不會蓋到隔壁的卡 */
+const glowRing = (cardWidth: number): number => Math.max(2, Math.min(4, cardWidth * 0.012));
 
 
 let themePromise: Promise<TallyCardTheme | null> | null = null;
@@ -67,7 +69,8 @@ export function applyTallyGlow(cardNode: Node, name: string, frame: SpriteFrame 
     const sprite = glow.getComponent(Sprite)!;
     applyTallySliced(sprite, frame, theme);
     sprite.color = toTallyColor(color, face.brightness);
-    fitTallyFrame(cardNode, glow, theme, true, GLOW_SCALE);
+    const width = cardNode.getComponent(UITransform)?.width || theme.cardWidth;
+    fitTallyFrame(cardNode, glow, theme, true, glowRing(width));
     glow.active = true;
 }
 
@@ -89,9 +92,9 @@ export function applyTallySliced(sprite: Sprite, frame: SpriteFrame, theme: Tall
 
 /**
  * 把框圖類節點鋪滿整張卡。scaled=true：節點等比縮放（卡寬 / 設計寬），尺寸補回設計座標，
- * 使九宮格切邊在 224 寬下維持 287 設計稿的比例；scaled=false：不縮放，直接用卡片尺寸（拉絲層用，平鋪格不跟著縮）。
+ * 使九宮格切邊在 224 寬下維持 287 設計稿的比例，ring 是每邊再多出的寬度（光暈用）；scaled=false：不縮放，直接用卡片尺寸（拉絲層用，平鋪格不跟著縮）。
  */
-export function fitTallyFrame(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, extra = 1): void {
+export function fitTallyFrame(cardNode: Node, node: Node, theme: TallyCardTheme, scaled: boolean, ring = 0): void {
     const cardUi = cardNode.getComponent(UITransform);
     const ui = node.getComponent(UITransform);
     if (!cardUi || !ui) return;
@@ -104,8 +107,8 @@ export function fitTallyFrame(cardNode: Node, node: Node, theme: TallyCardTheme,
         return;
     }
     const base = w / theme.cardWidth;
-    node.setScale(base * extra, base * extra, 1);
-    ui.setContentSize(w / base, h / base);
+    node.setScale(base, base, 1);
+    ui.setContentSize((w + ring * 2) / base, (h + ring * 2) / base);
 }
 
 
@@ -139,7 +142,7 @@ function childOf(parent: Node, name: string, w: number, h: number, x: number, y:
     return node;
 }
 
-function write(node: Node, text: string, font: number, color: Color, align = Label.HorizontalAlign.CENTER): void {
+function write(node: Node, text: string, font: number, color: Color): void {
     const label = node.getComponent(Label) ?? node.addComponent(Label);
     label.string = text;
     label.fontSize = font;
@@ -148,7 +151,7 @@ function write(node: Node, text: string, font: number, color: Color, align = Lab
     label.color = color;
     label.enableWrapText = false;
     label.overflow = Label.Overflow.SHRINK;
-    label.horizontalAlign = align;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
     label.enableOutline = true;
     label.outlineColor = new Color(0, 0, 0, 220);
@@ -214,7 +217,10 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
     }
     const line = Math.round(options.font * BAND);
     band(host, 'BandTop', w - inset * 2, line + 8, h / 2 - inset - (line + 8) / 2, plain);
-    band(host, 'BandBottom', w - inset * 2, line + 10, -h / 2 + inset + (line + 10) / 2, plain);
+    const nameW = w - inset * 2 - 12;
+    const name = fitTallyCardName(face.name, nameW, options.font, Math.ceil(TALLY_NAME_MIN_CSS / Math.max(0.01, currentScreenCssScale())));
+    const nameH = Math.max(line, Math.ceil(name.lines.length * name.font * 1.2));
+    band(host, 'BandBottom', w - inset * 2, nameH + 10, -h / 2 + inset + (nameH + 10) / 2, plain);
     const frame = own ?? shared;
     const shell = childOf(host, 'Frame', w, h, 0, 0);
     if (frame) {
@@ -233,5 +239,5 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
     write(childOf(host, 'Tier', tierW, line, w / 2 - inset - 4 - tierW / 2, topY), face.tier, options.font, toTallyColor(theme.tiers[face.tier].chipText));
     const starsW = w - inset * 2 - badge - tierW - 10;
     write(childOf(host, 'Stars', starsW, line, -w / 2 + inset + badge + 2 + starsW / 2, topY), '★'.repeat(face.starsFilled), options.font, accent);
-    write(childOf(host, 'CardName', w - inset * 2 - 12, line, 0, -h / 2 + inset + (line + 10) / 2), face.name, options.font, accent);
+    write(childOf(host, 'CardName', nameW, nameH + 6, 0, -h / 2 + inset + (nameH + 10) / 2), name.lines.join('\n'), name.font, accent);
 }

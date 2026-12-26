@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { toastBelowHeader, toastClauseBreak, fitToastLines, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -79,6 +79,54 @@ export function createToastPlacementSuite(): TestSuite {
         assert.isTrue(isAcademyMobileToastOn(), '學府頁面開啟時標記為開');
         setAcademyMobileToastOn(false);
         assert.isFalse(isAcademyMobileToastOn(), '離開學府時還原');
+    });
+
+    suite.test('normal toast moves right below a board it would cover, and only then', () => {
+        assert.equals(400 - 20 - 80, toastBelowBoard(520, 160, 600, 400, 20));
+        assert.equals(100, toastBelowBoard(100, 160, 600, 400, 20));
+    });
+
+    const wide = (top: number, bottom: number, left = 0, right = 1080): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
+    const phone = { width: 1080, top: 135, bottom: 1920, gap: 12 };
+
+    suite.test('整頁開著：停在頁首列正下方；同一排的返回鈕也算頁首', () => {
+        const at = toastBelowHeader([wide(150, 210), wide(140, 250), wide(700, 800)], { width: 980, height: 100 }, phone)!;
+        assert.equals(250 + 12 + 50, at.y);
+        assert.equals(540, at.x);
+    });
+
+    suite.test('標題下方放不下：改到最近的空白，不蓋任何文字或按鈕，也不進安全區', () => {
+        const rows = [wide(500, 560), wide(570, 900), wide(910, 1300)];
+        const { y } = toastBelowHeader(rows, { width: 980, height: 112 }, phone)!;
+        for (const r of rows) assert.isTrue(y + 56 <= r.top || y - 56 >= r.bottom, `${y}`);
+        assert.isTrue(y - 56 >= 135 && y < 500, `${y}`);
+    });
+
+    suite.test('橫拿左文右鈕：置中放不下時靠左，兩邊都不蓋', () => {
+        const rows = [wide(20, 60, 1000, 1340), wide(70, 180, 900, 1440), wide(230, 420, 40, 1200), wide(420, 640, 1310, 2300), wide(680, 900, 1310, 2300), wide(930, 1060, 1310, 2300)];
+        const at = toastBelowHeader(rows, { width: 1100, height: 120 }, { width: 2340, top: 17, bottom: 1080, gap: 28 })!;
+        for (const r of rows) assert.isTrue(at.x + 550 <= r.left || at.x - 550 >= r.right || at.y + 60 <= r.top || at.y - 60 >= r.bottom, `${at.x},${at.y}`);
+        assert.isTrue(at.x < 1170);
+    });
+
+    suite.test('整頁都塞滿時貼著頁首列；沒有內容時沿用一般位置', () => {
+        assert.equals(200 + 12 + 50, toastBelowHeader([wide(140, 200), wide(205, 1920)], { width: 980, height: 100 }, phone)!.y);
+        assert.equals(null, toastBelowHeader([], { width: 980, height: 100 }, phone));
+    });
+
+    suite.test('兩行的提示在標點後斷行，不拆詞；一行放得下或標點太偏就不管', () => {
+        assert.equals('外出散心：心情變好了，\n體力也恢復了一些', toastClauseBreak('外出散心：心情變好了，體力也恢復了一些', 16));
+        assert.equals(null, toastClauseBreak('已存檔', 16));
+        assert.equals(null, toastClauseBreak('好，體力也恢復了一些而且心情也變得非常好了', 16));
+    });
+
+    suite.test('窄版最多三行：先縮字級，最小字級還放不下才收成刪節號', () => {
+        const wrap = (text: string) => (font: number): string => (text.match(new RegExp(`.{1,${Math.floor(160 / font)}}`, 'g')) ?? []).join('\n');
+        assert.equals(16, fitToastLines([16, 14], 3, wrap('一'.repeat(30))).font);
+        assert.equals(14, fitToastLines([16, 14], 3, wrap('一'.repeat(32))).font);
+        const cut = fitToastLines([16, 14], 3, wrap('一'.repeat(50)));
+        assert.equals(3, cut.lines.split('\n').length);
+        assert.isTrue(cut.lines.endsWith('…'));
     });
 
     return suite;

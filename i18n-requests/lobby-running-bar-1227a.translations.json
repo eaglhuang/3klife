@@ -1,0 +1,14 @@
+{
+  "task": "lobby-running-bar-1227a",
+  "translations": {
+    "zh-CN": {
+      "ui.hallMission.pinned.bar": "进行中的任务 {0} 件"
+    },
+    "en": {
+      "ui.hallMission.pinned.bar": "Ongoing missions: {0}"
+    },
+    "ja": {
+      "ui.hallMission.pinned.bar": "進行中の任務 {0} 件"
+    }
+  }
+}

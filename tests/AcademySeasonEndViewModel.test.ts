@@ -28,7 +28,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [small],
             secretIds: [],
         });
@@ -44,7 +43,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(0),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [medium],
             secretIds: [],
         });
@@ -54,39 +52,16 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         assert.isTrue(row.price > 0, '價格仍回報實際學費，供畫面顯示');
     });
 
-    suite.test('季上限：本季已花到上限附近，再買超過上限時 blockedReason 為 season-cap', () => {
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        const vm = buildSeasonEndViewModel({
-            ledger: createLedger(1000),
-            purchasesThisSeason: 0,
-            spentThisSeason: cap - 1,
-            candidates: [small],
-            secretIds: [],
-        });
-        const row = vm.rows[0];
-        assert.isFalse(row.affordable, '超過季上限不可買');
-        assert.equals<string>('season-cap', row.blockedReason, '阻擋原因為季上限');
-        assert.equals(cap, vm.seasonCap, 'seasonCap 來自設定表');
-        assert.equals(cap - 1, vm.seasonSpent, 'seasonSpent 為傳入值');
-        assert.equals(1, vm.seasonRemaining, '剩餘額度 = 上限 − 已花');
-    });
-
-    suite.test('季上限優先於餘額不足：兩者同時不過時回報 season-cap（與 purchaseTactic 順序一致）', () => {
-        const vm = buildSeasonEndViewModel({
-            ledger: createLedger(0),
-            purchasesThisSeason: 0,
-            spentThisSeason: ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap,
-            candidates: [small],
-            secretIds: [],
-        });
-        assert.equals<string>('season-cap', vm.rows[0].blockedReason, '季上限先判');
+    suite.test('不設季上限：同季第 6 次，有點數照樣可買', () => {
+        const vm = buildSeasonEndViewModel({ ledger: createLedger(1000), purchasesThisSeason: 5, candidates: [large], secretIds: [] });
+        assert.isTrue(vm.rows[0].affordable, '可買');
+        assert.equals<string>('none', vm.rows[0].blockedReason);
     });
 
     suite.test('奧義：列為 secret，價格 0、不可買，即使餘額充足', () => {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(100000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [{ id: SECRET_ID, tier: 'large', hintLevel: 5 }],
             secretIds: [SECRET_ID],
         });
@@ -102,7 +77,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [
                 { ...medium, hintLevel: 0 },
                 { ...medium, id: 'tactic-test-medium-h1', hintLevel: 1 },
@@ -121,14 +95,12 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         const vm0 = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [small],
             secretIds: [],
         });
         const vm2 = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 2,
-            spentThisSeason: 0,
             candidates: [small],
             secretIds: [],
         });
@@ -143,7 +115,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         buildSeasonEndViewModel({
             ledger,
             purchasesThisSeason: 1,
-            spentThisSeason: 0,
             candidates: [small, medium, large],
             secretIds: [SECRET_ID],
         });
@@ -152,27 +123,16 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         assert.equals(0, ledger.spent, '花費未增');
     });
 
-    suite.test('空候選：rows 為空，帳本與季額度欄位仍正確', () => {
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        const vm = buildSeasonEndViewModel({
-            ledger: createLedger(42),
-            purchasesThisSeason: 0,
-            spentThisSeason: 5,
-            candidates: [],
-            secretIds: [SECRET_ID],
-        });
+    suite.test('空候選：rows 為空，餘額欄位仍正確', () => {
+        const vm = buildSeasonEndViewModel({ ledger: createLedger(42), purchasesThisSeason: 0, candidates: [], secretIds: [SECRET_ID] });
         assert.equals(0, vm.rows.length, '沒有候選列');
         assert.equals(42, vm.balance, '餘額');
-        assert.equals(cap, vm.seasonCap, '季上限');
-        assert.equals(5, vm.seasonSpent, '已花');
-        assert.equals(cap - 5, vm.seasonRemaining, '剩餘額度');
     });
 
     suite.test('rows 依傳入順序輸出，不排序', () => {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [large, small, medium],
             secretIds: [],
         });
@@ -182,23 +142,10 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         assert.equals(medium.id, ids[2], '第三列為 medium');
     });
 
-    suite.test('季剩餘額度不為負：已花超過上限時 seasonRemaining 為 0', () => {
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        const vm = buildSeasonEndViewModel({
-            ledger: createLedger(0),
-            purchasesThisSeason: 0,
-            spentThisSeason: cap + 10,
-            candidates: [],
-            secretIds: [],
-        });
-        assert.equals(0, vm.seasonRemaining, '剩餘額度夾在 0');
-    });
-
     suite.test('已學會：learnedIds（Set）內的列為 learned、價格 0、不可買，其他列照常', () => {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [small, medium],
             secretIds: [],
             learnedIds: new Set([small.id]),
@@ -215,7 +162,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
         const vm = buildSeasonEndViewModel({
             ledger: createLedger(1000),
             purchasesThisSeason: 0,
-            spentThisSeason: 0,
             candidates: [medium],
             secretIds: [],
             learnedIds: [medium.id],
@@ -241,7 +187,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
             vm = buildSeasonEndViewModel({
                 ledger: createLedger(1000000),
                 purchasesThisSeason: 0,
-                spentThisSeason: 0,
                 candidates: [small, medium, large],
                 secretIds: [],
             });

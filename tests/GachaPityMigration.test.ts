@@ -6,6 +6,8 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { normalizeSupportCards } from '../assets/scripts/shared/support/SupportCardConfig';
+import { supportCardItemMembers } from '../assets/scripts/core/gacha/SupportCardGachaView';
 import { assert, TestSuite } from './TestRunner';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import type { RewardAuthority } from '../assets/scripts/core/api/localserver/RewardCommands';
@@ -125,6 +127,29 @@ export function createGachaPityMigrationSuite(): TestSuite {
         assert.equals(40, reward.rewardMeta.pity['gacha.general.pulls']);
         assert.equals(1, reward.rewardMeta.pity['gacha.migrated.support-pool']);
         assert.equals(undefined, reward.rewardMeta.pity['gacha.heroine.pulls']);
+    });
+
+    suite.test('教官池累計計數是後來才加的：轉過的舊玩家補一次舊抽數，新玩家轉換時一次到位，不重複', () => {
+        const poolsRaw = readJson('assets/resources/data/gacha-reward-pools.json');
+        const cards = normalizeSupportCards(readJson('assets/resources/data/academy-support-cards.json'));
+        const pools = buildRewardPools(poolsRaw, [], supportCardItemMembers(cards.cards));
+        const ids = legacyPoolIdsOf(poolsRaw);
+        const book = { 'mentor-pool': { pullCount: 230 } };
+        const oldMeta: RewardMeta = { ...emptyRewardMeta(), pity: { 'gacha.migrated.mentor-pool': 1, 'gacha.support.ssr': 4, 'gacha.support.pulls': 10 } };
+        const late = migrateLegacyPity(book, oldMeta, pools, ids);
+        assert.equals('mentor-pool', late.migrated.join(','), '要回報有寫入，呼叫端才會存');
+        assert.equals(240, late.meta.pity['gacha.support.pulls']);
+        assert.equals(4, late.meta.pity['gacha.support.ssr'], '保底階梯不動');
+        const again = migrateLegacyPity(book, late.meta, pools, ids);
+        assert.equals(0, again.migrated.length);
+        assert.equals(240, again.meta.pity['gacha.support.pulls']);
+        const fresh = migrateLegacyPity(book, emptyRewardMeta(), pools, ids);
+        assert.equals(230, fresh.meta.pity['gacha.support.pulls']);
+        assert.equals(230, migrateLegacyPity(book, fresh.meta, pools, ids).meta.pity['gacha.support.pulls']);
+        const spent = migrateLegacyPity({ 'mentor-pool': { pullCount: 230, destinyExchanges: 1 } }, oldMeta, pools, ids);
+        assert.equals(1, spent.meta.pity['gacha.support.exchanged'], '舊版換過的要扣掉，不多送');
+        const none = migrateLegacyPity({}, oldMeta, pools, ids);
+        assert.equals(10, none.meta.pity['gacha.support.pulls']);
     });
 
     suite.test('壞資料與空存檔：不丟錯、不寫計數', () => {

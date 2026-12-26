@@ -88,7 +88,7 @@ function readNames(): CourtesyNames {
 class FakeLoader implements PairDialogueLoader {
     public readonly loaded: string[] = [];
     public readonly released: string[] = [];
-    constructor(private readonly _files: Record<string, PairDialogueFile>) {}
+    constructor(private readonly _files: Record<string, unknown>) {}
     async load(p: string): Promise<unknown | null> {
         const data = this._files[p];
         if (!data) return null;
@@ -179,6 +179,23 @@ export function createPairDialogueServiceSuite(): TestSuite {
 
     suite.test('路徑：語系檔位於 data/pair-dialogues/<語系>', () => {
         assert.equals('data/pair-dialogues/zh-TW', pairDialoguePath('zh-TW'));
+    });
+
+    suite.test('真實語系檔：照遊戲讀到的整份 JSON（含 version／locale 外層）餵進服務，查得到、取得到句', async () => {
+        for (const locale of PAIR_DIALOGUE_LOCALES) {
+            const raw: unknown = JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${locale}.json`), 'utf8'));
+            const loader = new FakeLoader({ [pairDialoguePath(locale)]: raw });
+            const svc = new PairDialogueService({ loader, locale: () => locale, random: seqRandom([0]) });
+            assert.isTrue(await svc.ensure(), `${locale} 載入失敗`);
+            const file = readPairFile(locale);
+            for (const key of Object.keys(file)) {
+                const [x, y] = key.split('__');
+                assert.isTrue(svc.hasPair(y, x), `${locale} ${key} 查不到`);
+            }
+            const [x, y] = Object.keys(file)[0].split('__');
+            assert.equals(file[`${x}__${y}`].relation, svc.relationOf(x, y));
+            assert.equals(file[`${x}__${y}`].lines[0].A.trim(), svc.pick(x, y)?.text);
+        }
     });
 
     suite.test('ensure 後可取句；順序對調（甲乙與乙甲皆可查）；無對話回 null', async () => {

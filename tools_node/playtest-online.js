@@ -676,7 +676,7 @@ async function main() {
      */
     const BLOCKING_POPUP_RULES = [
         { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
-        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+        { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }, { name: '^SeasonNewsPopup$' }] },
         { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
     ];
     const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
@@ -1266,7 +1266,7 @@ async function main() {
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
-            { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }] },
             // 換季自動演（季末演出）開的天下大地圖（WorldMapPanel，全螢幕 1920x1080 吃點擊）：玩家按右上「關閉」（節點 close、TOUCH_END 非 cc.Button）；
             // 季報還蓋在上面時點不到，會被當成被擋住、等季報先關。只認這個已知節點，不強制移除任何節點
             { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
@@ -2095,23 +2095,15 @@ async function main() {
                     await shot(rec, 'first-battle-loadout');
                 }
                 // 極速決戰（opts.quick）：不進戰場，點完「極速決戰」就看結果
-                if (opts.quick && (await clickButton('^QuickSortieQuick$'))) { quickClicked = true; return true; }
+                if (opts.quick && (await clickButton('^(BtnScoutQuick|QuickSortieQuick)$'))) { quickClicked = true; return true; }
                 await clickButton(deployRe);
-                // 兵勢凶險時會再跳「強行出征」確認框
-                await clickByText('.*', '^\\s*強行出征\\s*$');
                 await delay(2000);
                 return false;
             }, 360000 + BATTLE_LIMIT_MS, `出征面板無法進入戰場（可按按鈕：${(await listButtons()).join(', ')}）`);
             rec.detail.toBattleMs = Date.now() - battleT0;
             if (quickClicked) {
                 // 極速決戰：等結果文字出現，截圖、記錄畫面文字，再把結果面板收掉
-                // 極速決戰先跳「戰前偵查」確認框：按「出征」（BtnScoutSortie／文字）才會開打
                 const before = new Set(await rm.allTexts());
-                for (let i = 0; i < 5; i++) {
-                    const hit = (await clickByText('.*', '^\\s*強行出征\\s*$')) || (await clickButton('^(BtnScoutSortie|BtnSortie|BtnConfirmSortie)$')) || (await clickByText('.*', '^\\s*出征\\s*$'));
-                    if (!hit) break;
-                    await delay(1500);
-                }
                 await delay(4000);
                 rec.detail.quickTexts = (await rm.allTexts()).filter((t) => !before.has(t)).slice(0, 30);
                 rec.detail.result = (rec.detail.quickTexts.find((t) => /【極速決戰】/.test(t)) || 'quick').replace('【極速決戰】', '極速：');
@@ -2140,7 +2132,7 @@ async function main() {
         }, { skipIfFailed: true });
 
         // ── 6a-2. 戰前偵查面板（選用 --scout-panel，PROG-2-10073）：首戰通關後下一關必備對策缺口＝高風險，
-        //    直接開偵查面板，截面板、按「出征」截確認框、按「再想想」截回面板，最後「暫不出征」確認回 false ──
+        //    直接開偵查面板，截面板，最後「暫不出征」確認回 false（12/26 起不再有強行出征確認框）──
         if (args['scout-panel']) {
             await step('scout-panel', async (rec) => {
                 await requireLobby();
@@ -2167,13 +2159,6 @@ async function main() {
                     await shot(rec, 'scout-autofill');
                     if (await clickButton('^BtnScoutAutofill$')) { await delay(800); await shot(rec, 'scout-autofill-undo'); }
                 } else rec.detail.autofillTexts = ['no-button'];
-                if (!(await clickButton('^BtnScoutSortie$'))) throw new Error('點不到 BtnScoutSortie');
-                await delay(1000);
-                await shot(rec, 'scout-confirm');
-                rec.detail.confirmTexts = (await rm.allTexts()).filter((t) => /兵勢|強行|再想想/.test(t)).slice(0, 10);
-                if (!(await clickButton('^BtnScoutConfirmNo$'))) throw new Error('點不到「再想想」');
-                await delay(800);
-                await shot(rec, 'scout-back');
                 if (!(await clickButton('^BtnScoutCancel$'))) throw new Error('點不到「暫不出征」');
                 await delay(800);
                 rec.detail.result = await page.evaluate(() => window.__scoutResult);

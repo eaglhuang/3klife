@@ -35,26 +35,49 @@ export function voiceAgeGroupOf(age: number | undefined): VoiceAgeGroup {
     return age >= VOICE_ELDER_AGE ? 'ELDER' : 'ADULT';
 }
 
-const SELF_MALE: Readonly<Record<GeneralPersonalityType, string>> = { Brave: '某', Wise: '某', Loyal: '某', Playful: '咱' };
-const SELF_FEMALE: Readonly<Record<GeneralPersonalityType, string>> = { Brave: '本姑娘', Wise: '妾身', Loyal: '妾身', Playful: '人家' };
+/** 自稱翻譯鍵（ui.voice.self.*）；中文備援與主檔現字一致 */
+export type VoiceTranslate = (key: string) => string;
 
-/** 第一人稱自稱 */
-export function selfOf(profile: Readonly<VoiceProfile>): string {
+const SELF_ZH: Readonly<Record<string, string>> = {
+    'ui.voice.self.child': '我',
+    'ui.voice.self.elder.male': '老夫',
+    'ui.voice.self.elder.female': '老身',
+    'ui.voice.self.male.Brave': '某',
+    'ui.voice.self.male.Wise': '某',
+    'ui.voice.self.male.Loyal': '某',
+    'ui.voice.self.male.Playful': '咱',
+    'ui.voice.self.female.Brave': '本姑娘',
+    'ui.voice.self.female.Wise': '妾身',
+    'ui.voice.self.female.Loyal': '妾身',
+    'ui.voice.self.female.Playful': '人家',
+};
+
+/** 第一人稱自稱的翻譯鍵 */
+export function selfKeyOf(profile: Readonly<VoiceProfile>): string {
     const group = voiceAgeGroupOf(profile.age);
-    if (group === 'CHILD') return '我';
-    if (group === 'ELDER') return voiceGenderOf(profile.gender) === 'F' ? '老身' : '老夫';
+    if (group === 'CHILD') return 'ui.voice.self.child';
+    const female = voiceGenderOf(profile.gender) === 'F';
+    if (group === 'ELDER') return female ? 'ui.voice.self.elder.female' : 'ui.voice.self.elder.male';
     const type = profile.type ?? 'Loyal';
-    return (voiceGenderOf(profile.gender) === 'F' ? SELF_FEMALE : SELF_MALE)[type];
+    return `ui.voice.self.${female ? 'female' : 'male'}.${type}`;
+}
+
+/** 第一人稱自稱；傳 t 時走翻譯鍵，缺鍵或未注入回退中文 */
+export function selfOf(profile: Readonly<VoiceProfile>, t?: VoiceTranslate): string {
+    const key = selfKeyOf(profile);
+    const zh = SELF_ZH[key];
+    const value = t?.(key);
+    return value && value !== key ? value : zh;
 }
 
 /** 要併進台詞槽位的聲線欄位；目前只有 self，之後加稱呼／語尾也從這裡出 */
-export function voiceSlots(profile: Readonly<VoiceProfile>): Record<string, string> {
-    return { self: selfOf(profile) };
+export function voiceSlots(profile: Readonly<VoiceProfile>, t?: VoiceTranslate): Record<string, string> {
+    return { self: selfOf(profile, t) };
 }
 
 /** 把槽位裡的 gender／age 字串（槽位只能放字串）轉成聲線欄位；槽位已有 self 就不覆蓋 */
-export function withVoiceSlots(slots: Readonly<Record<string, string>>, type: GeneralPersonalityType): Record<string, string> {
+export function withVoiceSlots(slots: Readonly<Record<string, string>>, type: GeneralPersonalityType, t?: VoiceTranslate): Record<string, string> {
     if (slots.self !== undefined) return { ...slots };
     const age = slots.age === undefined || slots.age === '' ? undefined : Number(slots.age);
-    return { ...voiceSlots({ gender: slots.gender, type, age }), ...slots };
+    return { ...voiceSlots({ gender: slots.gender, type, age }, t), ...slots };
 }

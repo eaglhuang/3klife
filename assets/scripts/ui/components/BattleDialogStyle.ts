@@ -13,6 +13,7 @@ import { BattleButtonStyle, type BattleButtonOptions } from './BattleButtonStyle
 
 export interface DialogButtonOptions {
     variant: BattleButtonOptions['variant'];
+    material?: BattleButtonOptions['material'];
     fontSize?: number;
     bold?: boolean;
     /** i18n key；給了就讓語系切換時自動重寫文字（不給則保留節點原有文字） */
@@ -55,6 +56,7 @@ export function styleBattleDialogButton(node: Node | null | undefined, opts: Dia
     }
     return BattleButtonStyle.attach(node, {
         variant: opts.variant,
+        material: opts.material,
         label,
         fontSize: opts.fontSize ?? 20,
         bold: opts.bold ?? true,

@@ -24,6 +24,8 @@ export interface RecruitHallDeps {
     candidates: () => readonly GeneralConfig[];
     /** 目前名冊的武將 id */
     ownedIds: () => ReadonlySet<string>;
+    /** 大牢與待處置的俘虜：不列入候選，也不可招募（不扣金） */
+    heldIds?: () => ReadonlySet<string>;
     gold: () => number;
     spendGold: (amount: number) => boolean;
     /** 入名冊並存檔（GameSession.addGenerals） */
@@ -68,7 +70,7 @@ export class RecruitHallController {
     public constructor(private readonly _deps: RecruitHallDeps) {
         this._gallery = new PortraitGallery(() => {
             const owned = this._deps.ownedIds();
-            return this._deps.candidates().map((general) => ({
+            return this._open().map((general) => ({
                 id: general.id,
                 name: general.name,
                 sub: owned.has(general.id) ? '已在名冊' : `${RECRUIT_GOLD_COST} 金`,
@@ -77,6 +79,13 @@ export class RecruitHallController {
                 general,
             }));
         });
+    }
+
+    /** 可列出的候選：關押中的人不列（名冊裡已有的照舊列「已在名冊」） */
+    private _open(): readonly GeneralConfig[] {
+        const held = this._deps.heldIds?.();
+        const owned = this._deps.ownedIds();
+        return this._deps.candidates().filter((g) => owned.has(g.id) || !held?.has(g.id));
     }
 
     public get page(): number { return this._gallery.page; }
@@ -109,6 +118,10 @@ export class RecruitHallController {
     public async recruitSelected(): Promise<boolean> {
         const general = this._gallery.selected()?.general;
         if (!general) return false;
+        if (this._deps.heldIds?.().has(general.id)) {
+            this._notice = `${general.name} 正被關押，不能招募`;
+            return false;
+        }
         if (this._deps.ownedIds().has(general.id)) {
             this._notice = `${general.name} 已在名冊`;
             return false;
@@ -128,7 +141,7 @@ export class RecruitHallController {
         const view = this._gallery.getView();
         const general = this._gallery.selected()?.general ?? null;
         const has = !!general && owned.has(general.id);
-        const all = this._deps.candidates();
+        const all = this._open();
         view.texts.goldLabel = `黃金 ${gold}　名將 ${all.length} 位（已招 ${all.filter((g) => owned.has(g.id)).length}）`;
         view.texts.detailName = general?.name ?? '';
         view.texts.detailMeta = general ? statLine(general) : '';

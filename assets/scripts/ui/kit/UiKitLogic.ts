@@ -84,7 +84,7 @@ export function uiPopupLayout(host: UiSize, insets: UiInsets, cssScale: number, 
     const gap = px(UI_KIT.gap);
     const count = view.buttons?.length ?? 0;
     // 橫拿高度很少：寬度夠就加寬面板讓按鈕排成一列
-    const rowW = pad * 2 + count * px(MIN_ROW_BUTTON_CSS) + Math.max(0, count - 1) * gap;
+    const rowW = pad * 2 + count * px(Math.max(MIN_ROW_BUTTON_CSS, view.minButtonCss ?? 0)) + Math.max(0, count - 1) * gap;
     const w = view.size === 'full' ? freeW : Math.min(freeW - margin * 2, Math.max(px(POPUP_CSS[view.size].width), rowW));
     const inner = w - pad * 2;
     const inRow = count <= 1 || w >= rowW - 0.01;

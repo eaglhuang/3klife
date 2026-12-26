@@ -13,6 +13,7 @@ import type { services } from '../../core/managers/ServiceLoader';
 import type { BattleState } from '../models/BattleState';
 import { applyBattleFame, mergeAscendSurges, BATTLE_FAME_SOURCE_GAIN, type BattleFameSource, type IBattleAscendEvent } from '../shared/InBattleAscension';
 import { maximizeMorale, shiftMorale } from '../shared/Morale';
+import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { ascensionLine } from '../../core/systems/NumericalScriptLines';
 
 /** 戰中升階事件（畫面層演出用）：多帶陣營 */
@@ -72,7 +73,7 @@ export function awardBattleFame(
   });
 
   const event: BattleAscendedEvent = { ...result.event, faction };
-  svc.event.emit(EVENT_NAMES.BattleSkillNotice, ascensionLine(event.generalName, event.newRankTitle, event.surges.map((s) => s.label)));
+  svc.event.emit(EVENT_NAMES.BattleSkillNotice, ascensionLine(event.generalName, generalRankTitle(event.newRank, (key) => svc.i18n.t(key)), event.surges.map((s) => s.label)));
   svc.event.emit(EVENT_NAMES.GeneralAscended, event);
   return event;
 }

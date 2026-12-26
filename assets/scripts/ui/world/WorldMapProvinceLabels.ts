@@ -3,6 +3,7 @@
  *
  * - provinceOwner：州內城的多數持有者（有名字的勢力才算）。
  * - placeBoxes：相鄰州的牌子重疊時往下讓開，不互相蓋住。
+ * - placePlatesClear：直式用，州牌互不重疊、也不壓已顯示的城名與城標。
  */
 
 /** 縮放到這個倍數以上才出城名；以下只顯示州名與諸侯旗號。 */
@@ -119,6 +120,26 @@ export function placeBoxes(boxes: readonly LabelBox[], gap = 2, bounds?: LabelBo
         const options = [down, shiftAway(start, 0, 1), shiftAway(start, 1, 0), shiftAway(start, -1, 0)];
         const ok = options.find((c) => insideBounds(c, bounds) && fits(c));
         placed.push(ok ?? clampInto(start, bounds));
+    }
+    return placed;
+}
+
+/**
+ * 直式州牌：依序找最近的空位，和已放的州牌、obstacles（城名、玩家城）都不重疊；
+ * 找不到時先放棄避城名（州牌之間仍不疊），再不行夾回框內。回傳順序同輸入。
+ */
+export function placePlatesClear(
+    boxes: readonly LabelBox[], gap: number, bounds: LabelBounds,
+    obstacles: readonly { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number }[],
+): LabelBox[] {
+    const placed: LabelBox[] = [];
+    const apart = (c: LabelBox): boolean => !placed.some((p) => overlapsBox(p, { x: c.x, y: c.y, w: c.w + gap * 2, h: c.h + gap * 2 }));
+    const clear = (c: LabelBox): boolean => !obstacles.some((o) => c.x - c.w / 2 < o.x1 && c.x + c.w / 2 > o.x0 && c.y - c.h / 2 < o.y1 && c.y + c.h / 2 > o.y0);
+    for (const src of boxes) {
+        const start = clampInto(src, bounds);
+        const spot = nearestFree(start, (c) => insideBounds(c, bounds) && apart(c) && clear(c))
+            ?? nearestFree(start, (c) => insideBounds(c, bounds) && apart(c));
+        placed.push(spot ?? start);
     }
     return placed;
 }

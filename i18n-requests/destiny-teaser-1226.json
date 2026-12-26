@@ -1,0 +1,12 @@
+{
+  "task": "destiny-teaser-1226",
+  "requests": [
+    {
+      "key": "ui.opening.destiny.approaching",
+      "zhTW": "有一位宿命名將正在靠近……",
+      "screen": "opening",
+      "maxWidth": 28,
+      "note": "新手開場宿命十連開獎前的預告；刻意不說是哪位武將。"
+    }
+  ]
+}

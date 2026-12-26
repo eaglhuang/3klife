@@ -240,6 +240,7 @@ export const EVENT_NAMES = {
   BattleEnded:       "battle-ended",
   GameModeChanged:   "game-mode-changed",
   UnitDeployed:      "unit-deployed",
+  DeployCostPaid:    "deploy-cost-paid",
   UnitDamaged:       "unit-damaged",
   /** 傷害被整個擋下（PROG-2-9437）：payload { unitId, attackerId, attackerFaction, damage, reason: 'invincible'|'flee-immune' } */
   UnitDamageBlocked: "unit-damage-blocked",

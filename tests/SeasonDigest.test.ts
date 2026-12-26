@@ -40,7 +40,7 @@ export function createSeasonDigestSuite(): TestSuite {
     const suite = new TestSuite('SeasonDigest（PROG-2-10068：首年前 2 季季報精簡）');
 
     suite.test('前 2 次換季（Y1 春、夏）走精簡流程；第 3 季起恢復完整流程', () => {
-        assert.isFalse(isEarlyQuietSeason(0), '開局還沒換季');
+        assert.isTrue(isEarlyQuietSeason(0), '第 1 年第 1 季首登也不彈季報');
         assert.isTrue(isEarlyQuietSeason(1));
         assert.isTrue(isEarlyQuietSeason(2));
         for (const total of [3, 4, 5, 8, 40]) assert.isFalse(isEarlyQuietSeason(total), `第 ${total} 季`);
@@ -228,7 +228,7 @@ export function createSeasonDigestSuite(): TestSuite {
 
     suite.test('信箱面板：有紀要就顯示入口、未讀紅點與去看看／知道了回呼（宿主可選接線，舊接線不受影響）', () => {
         const panel = readSource('assets/scripts/ui/components/mind/MindRequestPanel.ts');
-        assert.isTrue(panel.includes('UnreadDot') && panel.includes('this._dot.active'));
+        assert.isTrue(panel.includes("badge: { kind: 'dot' as const }") && panel.includes('const unread = state.unread > 0;') && panel.includes('this._button.update(this._entryView(text, unread))'), '未讀紅點改由共用按鈕的徽記畫');
         assert.isTrue(panel.includes('digest?: () => SeasonDigestNote[]'), '紀要來源是可選的');
         assert.isTrue(readSource('assets/scripts/ui/components/mind/MindRequestView.ts').includes('requests.length > 0 || notes.length > 0') && panel.includes('mindMailState('), '只有紀要時入口也要顯示（入口條件在 mindMailState，面板與紅點共用）');
         const scene = readLobbySceneSources();

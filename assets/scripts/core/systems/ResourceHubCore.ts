@@ -336,6 +336,8 @@ export const createTransitionalHub: ResourceHubFactory = (backend) => new HubImp
 
 const factories = new Map<string, ResourceHubFactory>([['transitional', createTransitionalHub]]);
 let active = 'transitional';
+/** 第一個實際建立的實作名稱 */
+let built: string | null = null;
 
 /** 正式版完成後在這裡登記 */
 export function registerResourceHub(name: string, factory: ResourceHubFactory): void {
@@ -345,10 +347,12 @@ export function registerResourceHub(name: string, factory: ResourceHubFactory): 
 /** 切換實作；要在第一次使用 services().resource.scope 之前呼叫。名字沒登記回 false、維持原狀 */
 export function useResourceHub(name: string): boolean {
     if (!factories.has(name)) return false;
+    if (built && built !== name) console.warn(`[ResourceHub] ${name} 打開太晚：scope／pin 已經用 ${built} 建好了，這次不會生效`);
     active = name;
     return true;
 }
 
 export function createResourceHub(backend: ResourceBackend): ResourceHub {
+    built ??= active;
     return factories.get(active)!(backend);
 }

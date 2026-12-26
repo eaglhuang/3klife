@@ -180,5 +180,10 @@
   "sortie.deck.troop.shield": "Shield",
   "sortie.deck.troop.archer": "Bow",
   "sortie.match.intercept": "Pikes can stop cavalry",
-  "sortie.deck.troop.navy": "Navy"
+  "sortie.deck.troop.navy": "Navy",
+  "battle.explain.power.crit_hits": "All {0} arrows crit",
+  "battle.explain.power.free_tactic": "+{0} tactic casts",
+  "battle.explain.power.volley": "Extra volley",
+  "battle.explain.power.heal_each": "Heal {0}% a turn",
+  "battle.explain.power.lure": "{0}% to defect"
 }

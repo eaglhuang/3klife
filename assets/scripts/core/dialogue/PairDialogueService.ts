@@ -60,8 +60,15 @@ function normalizeLocale(raw: string): PairDialogueLocale {
     return (PAIR_DIALOGUE_LOCALES as readonly string[]).includes(raw) ? (raw as PairDialogueLocale) : FALLBACK_LOCALE;
 }
 
-function isPairFile(raw: unknown): raw is PairDialogueFile {
+function isRecord(raw: unknown): raw is Record<string, unknown> {
     return !!raw && typeof raw === 'object' && !Array.isArray(raw);
+}
+
+/** 語系檔外層是 { version, locale, data }，對話表在 data；沒有外層的也收 */
+function toPairFile(raw: unknown): PairDialogueFile | null {
+    if (!isRecord(raw)) return null;
+    const body = 'data' in raw ? raw.data : raw;
+    return isRecord(body) ? (body as PairDialogueFile) : null;
 }
 
 export class PairDialogueService {
@@ -142,8 +149,9 @@ export class PairDialogueService {
             const path = pairDialoguePath(locale);
             let raw: unknown | null = null;
             try { raw = await this._deps.loader.load(path); } catch { raw = null; }
-            if (isPairFile(raw)) {
-                this._data = raw;
+            const file = toPairFile(raw);
+            if (file) {
+                this._data = file;
                 this._path = path;
                 return true;
             }

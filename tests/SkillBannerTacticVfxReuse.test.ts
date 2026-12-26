@@ -9,7 +9,7 @@
  */
 import { Color, Graphics, Label, Node, Tween } from 'cc';
 import { assert, TestSuite } from './TestRunner';
-import { SkillNameBanner } from '../assets/scripts/battle/views/SkillNameBanner';
+import { SkillNameBanner, skillBannerScale } from '../assets/scripts/battle/views/SkillNameBanner';
 import { TacticVfxPlayer } from '../assets/scripts/battle/views/TacticVfxPlayer';
 import { battleOverlayArbiter } from '../assets/scripts/core/systems/BattleOverlayPriority';
 
@@ -32,6 +32,7 @@ function withCcShims(fn: () => void): void {
     patch(np, 'isValid', { get: () => true });
     patch(np, 'addChild', { value: function (this: any, c: any) { c.parent = this; this.children.push(c); }, writable: true });
     patch(np, 'setPosition', { value: noop, writable: true });
+    patch(np, 'setScale', { value: noop, writable: true });
     patch(np, 'setSiblingIndex', { value: noop, writable: true });
     patch(np, 'getSiblingIndex', { value: function (this: any) { return this.parent ? this.parent.children.indexOf(this) : 0; }, writable: true });
     patch(np, 'destroy', { value: function (this: any) { if (this.parent) this.parent.children = this.parent.children.filter((c: any) => c !== this); this.parent = null; return true; }, writable: true });
@@ -112,6 +113,11 @@ export function createSkillBannerTacticVfxReuseSuite(): TestSuite {
         assert.equals(countNamed(parent, 'TacticVfx'), 1, '父節點下只應有一個 TacticVfx 節點');
         player.destroy();
     }));
+
+    suite.test('直拿時橫幅放大到畫面寬的八成，橫拿維持原寸', () => {
+        assert.isTrue(Math.abs(skillBannerScale(1920, 4157) * 560 - 1536) < 1);
+        assert.equals(1, skillBannerScale(2338, 1080));
+    });
 
     return suite;
 }

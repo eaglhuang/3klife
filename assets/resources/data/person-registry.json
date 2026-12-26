@@ -18775,7 +18775,7 @@
     {
       "uid": "zhao-fan",
       "template_id": null,
-      "name": "趙范",
+      "name": "趙範",
       "gene_refs": [
         "gene_command",
         "gene_discipline",
@@ -18788,7 +18788,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_01",
       "template_id": null,
-      "name": "趙范祖脈01",
+      "name": "趙範祖脈01",
       "gene_refs": [
         "gene_discipline",
         "gene_politics",
@@ -18801,7 +18801,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_02",
       "template_id": null,
-      "name": "趙范祖脈02",
+      "name": "趙範祖脈02",
       "gene_refs": [
         "gene_discipline",
         "gene_frenzy"
@@ -18813,7 +18813,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_03",
       "template_id": null,
-      "name": "趙范祖脈03",
+      "name": "趙範祖脈03",
       "gene_refs": [
         "gene_discipline",
         "gene_shout"
@@ -18825,7 +18825,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_04",
       "template_id": null,
-      "name": "趙范祖脈04",
+      "name": "趙範祖脈04",
       "gene_refs": [
         "gene_command",
         "gene_strategy"
@@ -18837,7 +18837,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_05",
       "template_id": null,
-      "name": "趙范祖脈05",
+      "name": "趙範祖脈05",
       "gene_refs": [
         "gene_command",
         "gene_cavalry"
@@ -18849,7 +18849,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_06",
       "template_id": null,
-      "name": "趙范祖脈06",
+      "name": "趙範祖脈06",
       "gene_refs": [
         "gene_politics",
         "gene_cavalry"
@@ -18861,7 +18861,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_07",
       "template_id": null,
-      "name": "趙范祖脈07",
+      "name": "趙範祖脈07",
       "gene_refs": [
         "gene_command"
       ],
@@ -18872,7 +18872,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_08",
       "template_id": null,
-      "name": "趙范祖脈08",
+      "name": "趙範祖脈08",
       "gene_refs": [
         "gene_politics"
       ],
@@ -18883,7 +18883,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_09",
       "template_id": null,
-      "name": "趙范祖脈09",
+      "name": "趙範祖脈09",
       "gene_refs": [
         "gene_discipline"
       ],
@@ -18894,7 +18894,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_10",
       "template_id": null,
-      "name": "趙范祖脈10",
+      "name": "趙範祖脈10",
       "gene_refs": [
         "gene_discipline"
       ],
@@ -18905,7 +18905,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_11",
       "template_id": null,
-      "name": "趙范祖脈11",
+      "name": "趙範祖脈11",
       "gene_refs": [
         "gene_politics"
       ],
@@ -18916,7 +18916,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_12",
       "template_id": null,
-      "name": "趙范祖脈12",
+      "name": "趙範祖脈12",
       "gene_refs": [
         "gene_command"
       ],
@@ -18927,7 +18927,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_13",
       "template_id": null,
-      "name": "趙范祖脈13",
+      "name": "趙範祖脈13",
       "gene_refs": [
         "gene_politics"
       ],
@@ -18938,7 +18938,7 @@
     {
       "uid": "VIRT_ZHAO_FAN_14",
       "template_id": null,
-      "name": "趙范祖脈14",
+      "name": "趙範祖脈14",
       "gene_refs": [
         "gene_politics"
       ],
@@ -45792,7 +45792,7 @@
     {
       "uid": "zhen-jiang",
       "template_id": null,
-      "name": "甄薑",
+      "name": "甄姜",
       "gender": "女",
       "gene_refs": [
         "gene_honor",
@@ -45806,7 +45806,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_01",
       "template_id": null,
-      "name": "甄薑祖脈01",
+      "name": "甄姜祖脈01",
       "gender": "男",
       "gene_refs": [
         "gene_strategy",
@@ -45821,7 +45821,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_02",
       "template_id": null,
-      "name": "甄薑祖脈02",
+      "name": "甄姜祖脈02",
       "gender": "女",
       "gene_refs": [
         "gene_politics",
@@ -45835,7 +45835,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_03",
       "template_id": null,
-      "name": "甄薑祖脈03",
+      "name": "甄姜祖脈03",
       "gender": "男",
       "gene_refs": [
         "gene_strategy",
@@ -45849,7 +45849,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_04",
       "template_id": null,
-      "name": "甄薑祖脈04",
+      "name": "甄姜祖脈04",
       "gender": "女",
       "gene_refs": [
         "gene_honor",
@@ -45863,7 +45863,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_05",
       "template_id": null,
-      "name": "甄薑祖脈05",
+      "name": "甄姜祖脈05",
       "gender": "男",
       "gene_refs": [
         "gene_politics",
@@ -45877,7 +45877,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_06",
       "template_id": null,
-      "name": "甄薑祖脈06",
+      "name": "甄姜祖脈06",
       "gender": "女",
       "gene_refs": [
         "gene_politics",
@@ -45891,7 +45891,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_07",
       "template_id": null,
-      "name": "甄薑祖脈07",
+      "name": "甄姜祖脈07",
       "gender": "男",
       "gene_refs": [
         "gene_honor"
@@ -45904,7 +45904,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_08",
       "template_id": null,
-      "name": "甄薑祖脈08",
+      "name": "甄姜祖脈08",
       "gender": "女",
       "gene_refs": [
         "gene_strategy"
@@ -45917,7 +45917,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_09",
       "template_id": null,
-      "name": "甄薑祖脈09",
+      "name": "甄姜祖脈09",
       "gender": "男",
       "gene_refs": [
         "gene_politics"
@@ -45930,7 +45930,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_10",
       "template_id": null,
-      "name": "甄薑祖脈10",
+      "name": "甄姜祖脈10",
       "gender": "女",
       "gene_refs": [
         "gene_honor"
@@ -45943,7 +45943,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_11",
       "template_id": null,
-      "name": "甄薑祖脈11",
+      "name": "甄姜祖脈11",
       "gender": "男",
       "gene_refs": [
         "gene_politics"
@@ -45956,7 +45956,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_12",
       "template_id": null,
-      "name": "甄薑祖脈12",
+      "name": "甄姜祖脈12",
       "gender": "女",
       "gene_refs": [
         "gene_strategy"
@@ -45969,7 +45969,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_13",
       "template_id": null,
-      "name": "甄薑祖脈13",
+      "name": "甄姜祖脈13",
       "gender": "男",
       "gene_refs": [
         "gene_honor"
@@ -45982,7 +45982,7 @@
     {
       "uid": "VIRT_ZHEN_JIANG_14",
       "template_id": null,
-      "name": "甄薑祖脈14",
+      "name": "甄姜祖脈14",
       "gender": "女",
       "gene_refs": [
         "gene_honor"

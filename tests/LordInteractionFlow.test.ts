@@ -72,6 +72,7 @@ function harness() {
     const reactions: (string | null)[] = [];
     const floats: number[] = [];
     let hidden = 0;
+    const chosen: string[] = [];
     const deltas: Record<string, number>[] = [];
     const nationCalls: { factionId: string; stat: string; delta: number }[] = [];
     const scheduled: (() => void)[] = [];
@@ -92,13 +93,14 @@ function harness() {
         applyNationDelta: (factionId, stat, delta) => { nationCalls.push({ factionId, stat, delta }); },
         view: port,
         schedule: (fn) => { scheduled.push(fn); },
+        onChosen: (id) => { chosen.push(id); },
     });
     const runScheduled = (): void => {
         const fn = scheduled.shift();
         if (fn) fn();
     };
     return {
-        flow, views, reactions, floats, deltas, nationCalls, scheduled, runScheduled,
+        flow, chosen, views, reactions, floats, deltas, nationCalls, scheduled, runScheduled,
         hiddenCount: () => hidden,
         choose: (id: string) => { if (onChoose) onChoose(id); },
     };
@@ -175,6 +177,16 @@ export function createLordInteractionFlowSuite(): TestSuite {
         assert.isFalse(h.flow.isActive);
         assert.equals(1, h.hiddenCount());
         assert.equals(2, h.deltas.length);
+    });
+
+    suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
+        const h = harness();
+        h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });
+        h.choose('no-such');
+        h.choose('decline');
+        h.runScheduled();
+        h.choose('accept');
+        assert.equals('ws-1-0-trade,ws-1-2-gift', h.chosen.join());
     });
 
     suite.test('進行中再收到季報：只加入佇列，不另外開一個面板', () => {

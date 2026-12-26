@@ -1,0 +1,131 @@
+{
+  "task": "rank-voice-1226",
+  "requests": [
+    {
+      "key": "ui.rank.title.0",
+      "zhTW": "牙門草莽",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 0（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.rank.title.1",
+      "zhTW": "裨將校尉",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 1（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.rank.title.2",
+      "zhTW": "偏將軍",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 2（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.rank.title.3",
+      "zhTW": "雜號將軍",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 3（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.rank.title.4",
+      "zhTW": "四征四鎮將軍",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 4（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.rank.title.5",
+      "zhTW": "上將軍",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "武將將階封號 5（名聲升階後顯示）。"
+    },
+    {
+      "key": "ui.voice.self.child",
+      "zhTW": "我",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "未滿 16 歲不分男女的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.elder.male",
+      "zhTW": "老夫",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "60 歲以上男性的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.elder.female",
+      "zhTW": "老身",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "60 歲以上女性的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.male.Brave",
+      "zhTW": "某",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年男性（勇）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.male.Wise",
+      "zhTW": "某",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年男性（智）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.male.Loyal",
+      "zhTW": "某",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年男性（忠）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.male.Playful",
+      "zhTW": "咱",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年男性（玩）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.female.Brave",
+      "zhTW": "本姑娘",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年女性（勇）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.female.Wise",
+      "zhTW": "妾身",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年女性（智）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.female.Loyal",
+      "zhTW": "妾身",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年女性（忠）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.voice.self.female.Playful",
+      "zhTW": "人家",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "成年女性（玩）的自稱。台詞中的 {self} 由程式代入，單獨顯示，不加標點。"
+    },
+    {
+      "key": "ui.rank.level",
+      "zhTW": "將階 {0}・{1}",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "武將列的將階列；{0} 為將階數字、{1} 為將階封號，位置不要改。"
+    }
+  ]
+}

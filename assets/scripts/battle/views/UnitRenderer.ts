@@ -92,10 +92,14 @@ import { silhouetteSpecFor } from "../shared/MissingArtFallback";
 import { GeneralPortraitStandee, STANDEE_HEIGHT_PX, needsStandeeFallback } from "./GeneralPortraitStandee";
 import { headroomAdjust, infoBarLimitY, InfoBarRect } from '../shared/GeneralHeadroom';
 import { GENERAL_HEADROOM_TUNING, GENERAL_INFOBAR_TUNING, currentGeneralMissingFallback, DENSE_SQUAD_TUNING, generalMissingFallbackOrder, generalSpineConfig, resolveRidingTier, setMountedList, squadMemberCount, TroopSpineConfigCache, troopSpineConfig } from '../shared/UnitPresentationConfig';
-import { DuelExchange } from '../shared/DuelPresentationCore';
+import { DuelExchange, DuelStaging } from '../shared/DuelPresentationCore';
+import { DUEL_FINAL_FLASH } from '../shared/DuelStaging';
+import type { DuelStagePorts } from './DuelStage';
 import { countCrowdingNeighbors, type FootPoint } from '../shared/DenseSquad';
 import type { UltReleaseBeat } from "../shared/UltReleaseBeat";
 import { applyJuicePrefs, attackEaseFor, shouldPlayAttackLunge, battleHitStopGate, battleUltimateWindow, flashCurveFor, getBattleJuice, floatOffset, hitStopSecFor, juiceNowSec, knockbackMul, moveEaseFor, parseBattleJuice, resolveHitKind, setBattleJuice, shakeTierFor, type CastProfile, type HitKind } from "../shared/BattleJuice";
+import { HitShakeGate, resolveTroopHit, type ShakeTierName, type TroopHitSpec } from '../shared/BattleJuice';
+import { TROOP_HIT_DUST } from '../shared/MoveFeedback';
 import { BattleJuiceFx } from "./BattleJuiceFx";
 import { KillSpFlyIn } from "./KillSpFlyIn";
 import { killSpTarget } from "../shared/KillSpTargetRegistry";
@@ -294,6 +298,11 @@ const GENERAL_NAME_FONT = 24;
 const VITALITY_RING_RADIUS = 24;
 /** 命中點／特效瞄準的身體中心高度（畫面像素）：單位站位點在腳底，特效要打在身體上。 */
 const HIT_BODY_Y = 26;
+/** 奧義震飛：往後退的距離、拋高（單位高度倍數）、上升與落下秒數 */
+const ULT_BLAST_BACK = 0.35;
+const ULT_BLAST_LIFT = 0.9;
+const ULT_BLAST_UP_SEC = 0.18;
+const ULT_BLAST_DOWN_SEC = 0.22;
 /** 放招光環以施放者身體中心為圓心（畫面像素，由腳底往上）。 */
 const CAST_BODY_Y = 34;
 /** 放招備援反應等待多久（秒）：這段時間內該單位若有真正的受擊就由受擊接手。 */
@@ -463,6 +472,7 @@ export class UnitRenderer extends Component {
   private readonly killSpFly = new KillSpFlyIn(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   private readonly castReactPending = new Map<string, { due: number; spec: ReturnType<typeof getBattleJuice>['cast']['profiles']['single']; kind: HitKind; lane: number; depth: number }>();
   private readonly castJuice = new CastJuiceFx(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
+  private readonly hitShakeGate = new HitShakeGate();
   private readonly attackVfx = new AttackVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
   /** 戰法分組特效（PROG-2-10138）：火／水／風／回復／加速／鼓舞／控制，單一加色 Graphics、預算見 TacticVfxGroups */
   private readonly tacticVfx = new TacticVfxPlayer(() => this.uiRoot, () => this.canvasNode?.layer ?? Layers.Enum.UI_2D);
@@ -1238,11 +1248,13 @@ export class UnitRenderer extends Component {
     // PROG-2-10317：重擊（heavy）與護盾擋下（blocked）各有自己的頓格、閃白、擊退與火花，不再和普通擊長一樣
     const hitKind = resolveHitKind(opts?.crit === true, battleUltimateWindow.isActive(juiceNowSec()), opts?.heavy === true, opts?.blocked === true);
     // 致命一擊不抖，但要被打退一截再倒下（以前原地站著就倒，少了力道）；退距取受擊的一半
-    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * knockbackMul(hitKind);
+    // 兵種手感（1227-b）：盾兵看受擊方，其餘看出手方
+    const troop = resolveTroopHit(_attackerId ? this.findUnitById(_attackerId)?.type : null, defenderUnit.type, hitKind, opts?.heavy === true);
+    const fullPushPx = shakePx / BATTLE_VISUAL_TIMING.hitShakeAmplitudeRatio * BATTLE_VISUAL_TIMING.hitRecoilRatio * (troop?.knockbackMul ?? knockbackMul(hitKind));
     const pushPx = plan.shake ? fullPushPx : (opts?.lethal ? fullPushPx * 0.5 : 0);
     const spineHit = this.spineUnits.hit(defenderId, plan.shake ? shakePx : 0, plan.flash, pushPx, flashCurveFor(hitKind));
-    this.applyHitStop(defenderId, _attackerId, hitKind);
-    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction));
+    this.applyHitStop(defenderId, _attackerId, hitKind, troop?.hitStopSec);
+    this.playHitImpactFx(defenderNode, hitKind, hitSparkDir(defenderUnit.faction), troop?.extra);
 
     this.recoilNode(defenderNode, defenderUnit.faction);
 
@@ -1258,25 +1270,30 @@ export class UnitRenderer extends Component {
         }
       });
     }
-    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true);
+    if (!opts?.lethal) this.playHitScreenShake(hitKind, opts?.heavy === true, troop?.shake);
   }
 
   /** 命中衝擊環＋輝光（PROG-2-10243）：以受擊者身體中心為圓心，大小隨命中種類；兩者都是加色單節點繪製。 */
-  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number): void {
+  private playHitImpactFx(defenderNode: Node, kind: HitKind, sparkDir: number, extra?: TroopHitSpec['extra']): void {
     try {
       const p = this.overlayPoint(defenderNode.worldPosition);
       if (!p) return;
       const y = p.y + HIT_BODY_Y;
-      this.juiceFx.playGlow(p.x, y, kind);
-      this.juiceFx.playRing(p.x, y, kind);
-      this.juiceFx.playSparks(p.x, y, kind, sparkDir);
+      // 打盾用擋下那組的小藍圈與藍白火花；箭只留小火花，不放衝擊環
+      const look: HitKind = extra === 'coldSparks' && kind === 'normal' ? 'guard' : kind;
+      this.juiceFx.playGlow(p.x, y, look);
+      if (extra !== 'sparksOnly' || kind !== 'normal') this.juiceFx.playRing(p.x, y, look);
+      this.juiceFx.playSparks(p.x, y, extra === 'sparksOnly' && kind === 'normal' ? 'guard' : look, sparkDir, extra === 'coldSparks');
+      // 腳下的塵土與落石（減少動態時發射器自己不生成碎屑與圈）
+      if (extra === 'dust' && !loadReduceMotionPref()) for (const puff of DEPLOY_LANDING_PUFFS) this.moveDust.emit(p.x + puff.dx, p.y, puff.driftFacing, TROOP_HIT_DUST, true);
+      if (extra === 'rocks') { this.moveDust.emitDebris(p.x, p.y, 'stone'); this.moveDust.emitImpactRing(p.x, p.y); }
     } catch (error) { console.warn('[UnitRenderer] 命中衝擊特效略過', error); }
   }
 
   /** 命中頓格（PROG-2-10239）：scope=pair 只停攻守雙方；scope=all 停全場骨架動畫（minGapSec 限流）。 */
-  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind): void {
+  private applyHitStop(defenderId: string, attackerId: string | null, kind: HitKind, troopSec?: number): void {
     const cfg = getBattleJuice();
-    const sec = hitStopSecFor(kind, cfg);
+    const sec = troopSec ?? hitStopSecFor(kind, cfg);
     if (!(sec > 0)) return;
     if (cfg.hitStop.enabled && cfg.hitStop.scope === 'all' && battleHitStopGate.allow(juiceNowSec(), cfg.hitStop.minGapSec)) {
       this.spineUnits.hitStopAll(sec);
@@ -1305,9 +1322,9 @@ export class UnitRenderer extends Component {
   }
 
   /** 重擊／爆擊／奧義的畫面震動（輕中重三級，PROG-2-10239）；EffectSystem 內有重疊保護，連續重擊不會讓鏡頭漂移。 */
-  private playHitScreenShake(kind: HitKind, heavy: boolean): void {
-    const tier = shakeTierFor(kind, heavy);
-    if (!tier) return;
+  private playHitScreenShake(kind: HitKind, heavy: boolean, troopTier?: ShakeTierName | null): void {
+    const tier = troopTier === undefined ? shakeTierFor(kind, heavy) : troopTier;
+    if (!tier || !this.hitShakeGate.allow(juiceNowSec(), tier, getBattleJuice().troop.shakeMinGapSec)) return;
     try {
       services().effect.playHitCameraShake(tier);
     } catch (error) { console.warn('[UnitRenderer] 畫面震動略過', error); }
@@ -2228,7 +2245,47 @@ export class UnitRenderer extends Component {
    * 受影響單位同步反應（閃白、抖動、後推、頓格；格子由戰法命中資料提供，沒有就略過，不亂猜）→ 奧義再加衝擊波、速度線、暗幕與命中大字。
    * 全部資料驅動（data/battle-juice.json 的 cast）；cast.enabled=false 時什麼都不做。
    */
+  /** 奧義特寫開始前：收掉上一招留在場上的招名大字與壓暗 */
+  public clearCastWords(): void {
+    this.castJuice?.clearUlt();
+  }
+
   /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
+  /** 奧義命中爆發的那一刻：全場重震＋白閃（減少動態時不震） */
+  public playUltImpact(): void {
+    try {
+      const cfg = getBattleJuice();
+      if (cfg.cameraShake.enabled && !loadReduceMotionPref()) services().effect.playHitCameraShake('heavy');
+      this.castJuice.playReleaseFlash(0.12, 0.55);
+    } catch (error) { console.warn('[UnitRenderer] 奧義爆發震動略過', error); }
+  }
+
+  /**
+   * 奧義命中爆發：小兵往後上方震飛再落回原格，腳下炸出衝擊波與碎屑。
+   * 動的是單位節點（受擊彈退動的是它的子節點 Visual，兩者不打架）；小兵圖每幀跟著單位節點投影。
+   */
+  public async playUltBlast(unitId: string): Promise<void> {
+    const node = this.unitViews.get(unitId)?.worldNode;
+    const unit = this.findUnitById(unitId);
+    if (!node?.isValid || !unit) return;
+    const p = this.overlayPoint(node.worldPosition);
+    if (p) {
+      this.juiceFx.playUltBurst(p.x, p.y + HIT_BODY_Y, hitSparkDir(unit.faction));
+      this.juiceFx.playShards(p.x, p.y + HIT_BODY_Y, false);
+    }
+    if (loadReduceMotionPref()) return;
+    const home = node.position.clone();
+    const back = (this.getBoardForwardVector(unit.faction) || new Vec3(0, 0, 1)).clone().multiplyScalar(-ULT_BLAST_BACK);
+    const apex = home.clone().add(back).add3f(0, this.unitHeight * ULT_BLAST_LIFT, 0);
+    Tween.stopAllByTarget(node);
+    tween(node)
+      .to(ULT_BLAST_UP_SEC, { position: apex }, { easing: 'quadOut' })
+      .to(ULT_BLAST_DOWN_SEC, { position: home }, { easing: 'quadIn' })
+      .start();
+    await this.waitSeconds(ULT_BLAST_UP_SEC + ULT_BLAST_DOWN_SEC);
+    if (node.isValid) node.setPosition(home);
+  }
+
   public playUltReleaseBeat(beat: UltReleaseBeat): void {
     try {
       if (beat.hitStopSec > 0) this.spineUnits.hitStopAll(beat.hitStopSec);
@@ -2446,8 +2503,34 @@ export class UnitRenderer extends Component {
     return id;
   }
 
-  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void): Promise<boolean> {
+  public playDuelPresentation(winner: 0 | 1 | null, fallen: boolean, exchanges: readonly DuelExchange[], onExchange?: (event: DuelExchange) => void, staging?: DuelStaging): Promise<boolean> {
+    this.spineUnits.setDuelStaging(staging);
     return this.spineUnits.playDuel(this.ensureGeneralSpineId(Faction.Player), this.ensureGeneralSpineId(Faction.Enemy), winner, fallen, exchanges, this.duelSidelineArena(), onExchange);
+  }
+
+  /** 單挑演出的壓暗、加速、頓格與震動出口；兩將中點用推鏡前的畫面比例座標（y 向上） */
+  public duelStagePorts(): DuelStagePorts | null {
+    this.ensureRoots();
+    const uiRoot = this.uiRoot;
+    const size = uiRoot?.getComponent(UITransform)?.contentSize;
+    if (!uiRoot || !this.worldCamera || !size || !(size.width > 0) || !(size.height > 0)) return null;
+    const arena = this.duelSidelineArena();
+    return {
+      camera: this.worldCamera as unknown as DuelStagePorts['camera'],
+      overlayRoot: uiRoot,
+      focus: arena ? { x: arena.x / size.width + 0.5, y: arena.y / size.height + 0.5 } : { x: 0.5, y: 0.35 },
+      dim: (side) => this.spineUnits.dimDuel(side),
+      setSpeed: (speed) => this.spineUnits.setDuelSpeed(speed),
+      impact: (impact) => {
+        const cfg = getBattleJuice();
+        const stop = Math.min(cfg.hitStop.maxSec, impact.hitStopSec);
+        if (cfg.hitStop.enabled && stop > 0) this.spineUnits.duelUnitIds().forEach(id => this.spineUnits.hitStop(id, stop));
+        try {
+          if (impact.flash) this.castJuice.playReleaseFlash(DUEL_FINAL_FLASH.sec, DUEL_FINAL_FLASH.alpha);
+          if (impact.shake && cfg.cameraShake.enabled) services().effect.playHitCameraShake(impact.shake);
+        } catch (error) { console.warn('[UnitRenderer] 單挑打擊特效略過', error); }
+      },
+    };
   }
 
   /**

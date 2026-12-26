@@ -6,7 +6,7 @@
  * 呼叫端只要減掉「畫面一半」就能放進以中心為原點的根節點。
  * 白色貼圖全遊戲只建一張：用 Sprite.color 上色，不為每個方塊配一張圖。
  */
-import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect } from 'cc';
+import { Color, Label, Layers, Node, Sprite, SpriteFrame, Texture2D, UITransform, Rect, EventTouch } from 'cc';
 import { buttonFontSize } from '../LifeButtonFont';
 import { faceCropOf } from '../LifeActorHead';
 
@@ -121,7 +121,7 @@ export function makeButtonLabel(btn: Node, color: Color, text: string, w: number
  * 可點按鈕的共用掛法：同時掛 TOUCH_START（空監聽）與 TOUCH_END。
  * 只掛 TOUCH_END 時，真實點擊會被外層 Scrim 吃掉直接關面板（工坊卡、資訊面板按鈕都中過），所以統一由這裡掛。
  */
-export function onTapButton(node: Node, onTap: () => void): void {
+export function onTapButton(node: Node, onTap: (e?: EventTouch) => void): void {
     node.on(Node.EventType.TOUCH_START, () => undefined);
     node.on(Node.EventType.TOUCH_END, onTap);
 }

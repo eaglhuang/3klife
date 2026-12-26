@@ -1,7 +1,19 @@
 {
   "task": "prison-visit-1226",
   "requests": [
-    { "key": "prisonChoose.sub.need_visit", "zhTW": "剛勸降失敗，先探望一次才能再勸", "screen": "prison", "maxWidth": 18, "note": "勸降按鈕下方：為什麼現在不能按" },
-    { "key": "prison.needVisit", "zhTW": "剛勸降失敗，先去探望一次才能再勸。", "screen": "prison", "maxWidth": 20, "note": "監獄列表的提示" }
+    {
+      "key": "prisonChoose.sub.need_visit",
+      "zhTW": "先探望一次，再來勸降",
+      "screen": "prison",
+      "maxWidth": 18,
+      "note": "勸降按鈕下方：為什麼現在不能按"
+    },
+    {
+      "key": "prison.needVisit",
+      "zhTW": "先探望一次，再來勸降",
+      "screen": "prison",
+      "maxWidth": 20,
+      "note": "監獄列表的提示"
+    }
   ]
 }

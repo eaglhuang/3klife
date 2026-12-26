@@ -1,4 +1,5 @@
 import { appendLogTr } from './BattleLogAppend';
+import { effectiveBattleScale, isBattlePaused } from '../../core/systems/BattleTimeScale';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
 import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
@@ -153,11 +154,13 @@ export class TurnFlowManager {
     let duelSeen = false;
     let presentationWaitedSec = 0;
     this._drainGraceSec = 0;
+    // 重排一律包一層新函式：引擎對「仍在排程中（含執行中）的同一個函式」只改間隔不新增，回呼跑完就一起移除
     const checkAdvanceSafety = (): void => {
       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
         if (c.isDuelPanelActive || c.isUltCutinActive) {
-          if (!this._duelDecisionPending) presentationWaitedSec += 1;
+          // 這裡的 1 秒是遊戲秒；加速時換回實際秒數，上限才不會跟著變短
+          if (!this._duelDecisionPending) presentationWaitedSec += 1 / (isBattlePaused() ? 1 : effectiveBattleScale());
           // 演出旗標自己卡死（演出的 Promise 永不回來）時不能無限等：超過上限就強制放掉旗標並解鎖（PROG-2-9404）
           if (presentationWaitedSec >= BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec) {
             UCUFLogger.warn(LogCategory.BATTLE, `[TurnFlowManager] 單挑／奧義演出超過 ${BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec}s 仍未結束，強制放掉演出旗標並解鎖`);
@@ -166,14 +169,14 @@ export class TurnFlowManager {
             this.finalizeAdvance();
             return;
           }
-          duelSeen = true; this.scene.scheduleOnce(checkAdvanceSafety, 1); return;
+          duelSeen = true; this.scene.scheduleOnce(() => checkAdvanceSafety(), 1); return;
         }
-        if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(checkAdvanceSafety, BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
+        if (duelSeen) { duelSeen = false; this.scene.scheduleOnce(() => checkAdvanceSafety(), BATTLE_TURN_FLOW_TIMING.advanceSafetyUnlockSec); return; }
         // 敵方回合演出還在播（佇列等待已放寬）：安全解鎖順延一次，順延秒數受佇列等待硬上限限制（PROG-2-11104）
         if (c.isDrainingCombatVisual && this._drainGraceSec > 0) {
           const graceSec = this._drainGraceSec;
           this._drainGraceSec = 0;
-          this.scene.scheduleOnce(checkAdvanceSafety, graceSec);
+          this.scene.scheduleOnce(() => checkAdvanceSafety(), graceSec);
           return;
         }
         UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] isAdvancingTurn safety-reset（超時 20s），強制解鎖');
@@ -274,7 +277,8 @@ export class TurnFlowManager {
         battleEnded: c.ctrl.state.battleEndAnnounced,
         isAdvancingTurn: c.isAdvancingTurn,
         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
-        duelPanelActive: c.isDuelPanelActive,
+        // 奧義特寫和單挑面板一樣：播完才代按結束回合
+        duelPanelActive: c.isDuelPanelActive || !!c.isUltCutinActive,
       })) { this.scheduleAutoPlayEndTurn(); return; }
       if (this._pauseForKeyMoment()) return;
       this._autoPlayEndTurnNow();
@@ -350,7 +354,7 @@ export class TurnFlowManager {
     this._autoPauseClose = close;
     const watch = (): void => {
       if (this._autoPauseClose !== close || !this.scene.isValid) return;
-      if (this.bridge.isAutoPlayActive && !this.ctx.ctrl?.state.battleEndAnnounced) { this.scene.scheduleOnce(watch, 0.5); return; }
+      if (this.bridge.isAutoPlayActive && !this.ctx.ctrl?.state.battleEndAnnounced) { this.scene.scheduleOnce(() => watch(), 0.5); return; }
       close();
       // 自動代打被關掉但戰鬥未結束：照「我來指揮」收尾（例如叫陣仍要讓玩家選）
       settle(this.ctx.ctrl?.state.battleEndAnnounced ? () => { this.ctx.isDuelPanelActive = false; this._duelDecisionPending = false; } : onTakeOver);

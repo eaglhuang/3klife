@@ -17,6 +17,7 @@ import { academyFinalAllocPageView } from '../assets/scripts/ui/core/AcademyFina
 import { academyFinalAllocLayout } from '../assets/scripts/ui/coreux/AcademyFinalAllocLayout';
 import { AcademyEventPage } from '../assets/scripts/ui/coreux/AcademyEventPage';
 import { academyEventPageLayout, type AcademyEventPageView } from '../assets/scripts/ui/coreux/AcademyEventPageLayout';
+import { openAcademySessionPage } from '../assets/scripts/ui/coreux/AcademySessionPage';
 
 interface FakeNode { name: string; active: boolean; activeInHierarchy: boolean }
 
@@ -77,6 +78,15 @@ const WIDE_PHONES: ReadonlyArray<readonly [number, number]> = [[812, 375], [892,
 /** 單行字在字框裡放不下行高時會被縮小（UxPainter：行高 1.25 倍、SHRINK） */
 const shownSize = (i: { size?: number; h: number; wrap?: boolean; k: string }): number =>
     i.k === 'text' && !i.wrap ? Math.min(i.size!, i.h / 1.25) : i.size!;
+
+/** 用修業頁自己的開頁函式建出節點（UxPage 換成替身） */
+function openSessionPage(): FakeNode {
+    const node = { name: 'AcademySessionPage', active: true, activeInHierarchy: true, isValid: true, on: () => undefined };
+    openAcademySessionPage({} as never, {
+        load: () => { throw new Error('替身不重畫'); }, lookup: () => undefined, onAct: () => undefined, onLeave: () => undefined,
+    }, true, (() => ({ node, show: () => undefined, render: () => undefined, hide: () => undefined })) as never);
+    return node;
+}
 
 const HALL: FakeNode = { name: 'LobbyHallHost', active: true, activeInHierarchy: true };
 const SESSION: FakeNode = { name: 'AcademySessionPage', active: true, activeInHierarchy: true };
@@ -168,7 +178,34 @@ export function createAcademyWidePageRotate1226Suite(): TestSuite {
         assert.equals(1920, device.canvas().height);
     });
 
-    suite.test('沒開寬版頁時行為不變：修業頁開著轉橫按住直式', () => {
+    suite.test('修業頁直拿開著轉橫換橫版、轉回直拿換直版，期間大廳不重載（進度不丟）', () => {
+        const children: FakeNode[] = [HALL];
+        const gate = withWidePageReturn(() => children, lobbyGate(() => children));
+        const device = phone(gate);
+        children.push(openSessionPage());
+        for (const [w, h] of [...WIDE_PHONES, ...WIDE_PHONES]) {
+            device.rotate(w, h);
+            const c = device.canvas();
+            assert.isTrue(c.width > c.height, `${w}x${h} 畫布 ${c.width}x${c.height}`);
+            assert.isTrue(Math.abs(c.width * c.css - w) < 1 && Math.abs(c.height * c.css - h) < 1, `${w}x${h} 沒填滿`);
+            assert.isFalse(gate(), '開著修業頁時不可重載大廳');
+            device.rotate(375, 812);
+            const back = device.canvas();
+            assert.isTrue(back.height > back.width && Math.abs(back.width * back.css - 375) < 1, '轉回直拿');
+        }
+    });
+
+    suite.test('修業頁橫拿開著（大廳以橫版建好）轉直：換直版', () => {
+        const children: FakeNode[] = [HALL];
+        const device = phone(withWidePageReturn(() => children, lobbyGate(() => children)));
+        device.rotate(812, 375);
+        children.push(openSessionPage());
+        device.rotate(375, 812);
+        const c = device.canvas();
+        assert.isTrue(c.height > c.width && Math.abs(c.width * c.css - 375) < 1, `${c.width}x${c.height}`);
+    });
+
+    suite.test('沒登記的頁面行為不變：開著轉橫按住直式', () => {
         const children: FakeNode[] = [HALL, SESSION];
         const device = phone(withWidePageReturn(() => children, lobbyGate(() => children)));
         device.rotate(812, 375);

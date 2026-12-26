@@ -6,13 +6,19 @@
  */
 import type { SpiritCard } from '../../core/models/SpiritCard';
 import type { SpiritCardInfusionState } from '../../core/systems/BloodlineInfusion';
+import type { MirrorStageResultTexts } from './UIBloodlineMirrorStageResult';
 
 export interface MirrorInfusionSession {
     infuseSpiritCard(uid: string, duplicateCardValue: number, generalId?: string): Promise<SpiritCard | null>;
 }
 
-/** 依命鏡 layout 節點名給的文字 */
-export type MirrorInfusionResultTexts = Record<'HeaderTitle' | 'PhaseLabel' | 'MirrorLabel' | 'CrestLabel' | 'ProgressLabel', string>;
+/** 依命鏡 layout 節點名給的文字。和升星結果共用同一頁，九欄都要填，漏填會露出升星頁的預設字 */
+export type MirrorInfusionResultTexts = MirrorStageResultTexts;
+
+/** 查翻譯：沒有該鍵時回傳中文退回字 */
+export type MirrorInfusionLookup = (key: string, zhTW: string) => string;
+
+const zhOnly: MirrorInfusionLookup = (_key, zhTW) => zhTW;
 
 const value = (n: number | undefined): number => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0);
 
@@ -20,8 +26,13 @@ export function buildMirrorInfusionResultTexts(
     name: string,
     before: SpiritCardInfusionState,
     after: SpiritCardInfusionState,
+    tr: MirrorInfusionLookup = zhOnly,
 ): MirrorInfusionResultTexts {
     return {
+        StateBadgeLabel: tr('ui.general.ultimate.result.infuse.badge', '英靈強化'),
+        HeaderSubtitle: tr('ui.general.ultimate.result.infuse.subtitle', '重複取得的名將，已用來強化英靈卡'),
+        RarityLabel: tr('ui.general.ultimate.result.infuse.reach', '血脈、英靈、虎符的變化'),
+        PrimaryActionLabel: tr('ui.general.ultimate.result.continue', '繼續'),
         HeaderTitle: `${name}・強化英靈卡`,
         PhaseLabel: `血脈等級: Lv${value(before.bloodlineLevel)} → Lv${value(after.bloodlineLevel)}`,
         MirrorLabel: `英靈濃度: ${value(before.spiritPower)} → ${value(after.spiritPower)}`,
@@ -36,7 +47,8 @@ export async function runMirrorInfusion(
     card: Pick<SpiritCard, 'uid' | 'name'> & SpiritCardInfusionState,
     duplicateCardValue: number,
     generalId?: string,
+    tr: MirrorInfusionLookup = zhOnly,
 ): Promise<MirrorInfusionResultTexts | null> {
     const infused = await session.infuseSpiritCard(card.uid, duplicateCardValue, generalId);
-    return infused ? buildMirrorInfusionResultTexts(card.name, card, infused) : null;
+    return infused ? buildMirrorInfusionResultTexts(card.name, card, infused, tr) : null;
 }

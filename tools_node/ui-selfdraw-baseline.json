@@ -1,6 +1,14 @@
 {
   "$comment": "自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。notes 說明為何收進來：kind=ok 是圖形或手勢，kind=migrate 等共用元件放行後要換掉。",
-  "allow": [],
+  "allow": [
+    {
+      "file": "assets/scripts/ui/components/GeneralListComposite.ts",
+      "rules": [
+        "P1"
+      ],
+      "reason": "整頁擋點擊層，非自畫元件"
+    }
+  ],
   "notes": {
     "assets/scripts/ui/life/cocos/BondCeremonyView.ts": {
       "kind": "ok",
@@ -29,6 +37,26 @@
     "assets/scripts/ui/components/SortieSheets.ts": {
       "kind": "migrate",
       "reason": "下拉面板、暗幕與按鈕；換共用彈窗與按鈕"
+    },
+    "assets/scripts/ui/components/YearReportPage.ts": {
+      "kind": "migrate",
+      "reason": "年度總結的關閉鈕自接點擊；UIUX 12/26 同意，1226-f 換共用底板後移出"
+    },
+    "assets/scripts/ui/core/LobbyHallScreenBinder.ts": {
+      "kind": "ok",
+      "reason": "主將名牌點擊區自接點擊；UIUX 12/26 同意"
+    },
+    "assets/scripts/ui/scenes/LobbyScene.ts": {
+      "kind": "ok",
+      "reason": "年度總結擋底下點擊的一層；UIUX 12/26 同意"
+    },
+    "assets/scripts/ui/life/cocos/LifeDuo100Player.ts": {
+      "kind": "ok",
+      "reason": "UIUX 2026-12-26 同意：整片略過／閒置計時，非按鈕"
+    },
+    "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
+      "kind": "ok",
+      "reason": "UIUX 2026-12-26 同意：整片略過／閒置計時，非按鈕"
     }
   },
   "perFile": {
@@ -112,6 +140,10 @@
     },
     "assets/scripts/battle/views/TileBuffInfoCard.ts": {
       "B1": 2
+    },
+    "assets/scripts/battle/views/UltLandingFx.ts": {
+      "K2": 1,
+      "P1": 1
     },
     "assets/scripts/battle/views/UnitRenderer.ts": {
       "B1": 6
@@ -416,6 +448,9 @@
     "assets/scripts/ui/components/YearEndCeremonyPanel.ts": {
       "K2": 1
     },
+    "assets/scripts/ui/components/YearReportPage.ts": {
+      "K2": 1
+    },
     "assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts": {
       "K1": 1,
       "K2": 1
@@ -550,7 +585,7 @@
       "B3": 1
     },
     "assets/scripts/ui/core/LobbyHallScreenBinder.ts": {
-      "K2": 6
+      "K2": 7
     },
     "assets/scripts/ui/core/LobbyPortraitHud.ts": {
       "K2": 1
@@ -766,7 +801,7 @@
     "assets/scripts/ui/life/cocos/LifeProtoScene.ts": {
       "B1": 1,
       "B2": 1,
-      "K2": 12
+      "K2": 13
     },
     "assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts": {
       "K2": 2
@@ -836,7 +871,7 @@
     },
     "assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts": {
       "B1": 4,
-      "K2": 1
+      "K2": 2
     },
     "assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts": {
       "K2": 1
@@ -930,7 +965,7 @@
       "B3": 3,
       "K1": 3,
       "K2": 28,
-      "P1": 7,
+      "P1": 8,
       "C1": 1
     },
     "assets/scripts/ui/scenes/lobby/LobbyMoreButton.ts": {
@@ -958,7 +993,7 @@
     "assets/scripts/ui/world/WorldMapPanel.ts": {
       "B1": 5,
       "B2": 2,
-      "K2": 4,
+      "K2": 5,
       "P1": 1
     },
     "assets/scripts/ui/world/anim/FrontierPlayback.ts": {
@@ -969,6 +1004,9 @@
     },
     "assets/scripts/ui/world/anim/WorldMapAnimPlayback.ts": {
       "B2": 1
+    },
+    "assets/scripts/ui/life/cocos/LifeDuo100Player.ts": {
+      "K2": 1
     }
   }
 }

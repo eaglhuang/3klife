@@ -1,4 +1,5 @@
 import { appendLogTr } from './BattleLogAppend';
+import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
@@ -283,7 +284,7 @@ export class BattleScene extends Component {
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
       this.ctrl.tallyInfoOf = (tallyId) => {
         const card = services().session.tallyCards[tallyId];
-        return card ? tallyBattleInfoOf(card) : null;
+        return card ? tallyBattleInfoOf(card, services().session.tallyInfusionLevelOf(card.templateId)) : null;
       };
       // 史實合攻（PROG-2-1065）：部隊來源武將的史實關係表；載入失敗時不觸發史實合攻
       await services().loadHistoricalPairs();
@@ -498,8 +499,15 @@ export class BattleScene extends Component {
       // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
       if (canvas) {
         BattlePhoneHud.mount(canvas, {
-          featRows: () => this.battleUIBridge?.featRows ?? [],
-          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '' },
+          featGoals: () => this.battleUIBridge?.featGoals() ?? [],
+          campCapture: () => Array.from(this.ctrl?.state.tileEffects.values() ?? []).some((effect) => effect.state === 'scene-camp'),
+          strategist: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            const staff = general ? services().session.getSortieSupportSummary(general.id).strategist : null;
+            return staff ? { generalId: staff.id, name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
+          },
+          intel: () => services().session.intel,
+          intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
           commander: () => {
@@ -508,7 +516,7 @@ export class BattleScene extends Component {
           },
           enemyCommander: () => {
             const general = this.ctrl?.state.enemyGeneral;
-            return general ? { generalId: general.id, name: general.name } : null;
+            return general ? { generalId: general.id, name: general.name, hpRatio: general.maxHp > 0 ? general.currentHp / general.maxHp : 0 } : null;
           },
           ultimateHelp: () => {
             const general = this.ctrl?.state.playerGeneral;
@@ -760,6 +768,7 @@ export class BattleScene extends Component {
       SceneLoadProgress.complete();
       if (this._startupOpacity) this._startupOpacity.opacity = 255;
       this._releaseStartupGate();
+      this.battleUIBridge?.openDeputyAutoCast();
       // 開場就站在場上的敵軍（遭遇初始部署）不經過部署事件，畫面就緒後補一次首見判定（PROG-2-11601）
       this.firstSightHint?.noticeEnemyTroops(Array.from(this.ctrl?.state.units.values() ?? []).filter(u => u.faction === Faction.Enemy).map(u => u.type));
       await this._signalCaptureReadyIfNeeded();
@@ -1164,6 +1173,13 @@ export class BattleScene extends Component {
       background: () => this.sceneBackground,
       acting: () => c.isAdvancingTurn || c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
       dragging: () => this._deployPanelRuntime?.dragging === true,
+      field: () => {
+        const state = this.ctrl?.state;
+        if (!state) return null;
+        const units: Array<{ lane: number; depth: number; own: boolean }> = [];
+        state.units.forEach((u) => { if (u.currentHp > 0) units.push({ lane: u.lane, depth: u.depth, own: u.faction === Faction.Player }); });
+        return { turn: services().battle.getSnapshot().turn, units };
+      },
       cancelDrag: () => this._deployPanelRuntime?.cancelDrag?.(),
       hover: (x, y) => this.boardRenderer?.setDeployHoverCell(this._raycastBoardCell(x, y)),
       restore: () => applyBoardViewLayout(this.node.scene!, this.boardRenderer, this.sceneBackground),

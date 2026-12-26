@@ -377,6 +377,8 @@ export class BattleController {
   ): void {
     this.state.reset(playerGeneral, enemyGeneral, terrainGrid, weather, battleTactic);
     this.leakHintedLanes.clear();
+    // 「再戰」沿用同一個 controller：上一場的小兵血量高點不可帶進來
+    this.delegateTroopPeak = {};
     // 盟軍援軍：開戰清空，需要時在 initBattle 之後呼叫 configureAllyAid
     this.allyAid = null;
     this.allyAidArrived = false;
@@ -670,6 +672,8 @@ export class BattleController {
       const applied = applyDeploy(this.sortie, unit.id, request, tallyTag);
       this.sortie = applied.state;
       services().battle.spendFood(applied.check.cost.foodCost);
+      // UnitDeployed 在扣兵糧之前就發出；扣完再通知一次，畫面數字才會當下變
+      services().event.emit(EVENT_NAMES.DeployCostPaid, undefined);
     }
     return { ok: true, unit };
   }

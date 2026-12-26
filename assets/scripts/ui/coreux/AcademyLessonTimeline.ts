@@ -295,3 +295,61 @@ export function placeLessonFloats(boxes: readonly LessonFloatBox[], opts: Lesson
     }
     return out;
 }
+
+/** 上課演出的版面：直拿是上下排（人物在中、成果卡在下），橫拿是左右排（人物在左、成果卡與按鈕在右） */
+export interface LessonStageLayout {
+    /** 文字列與按鈕的放大倍率（手機邏輯尺寸 → 蓋層設計尺寸） */
+    u: number;
+    /** 成果卡與兩顆按鈕的中心 x、按鈕與成果卡中心 y */
+    barX: number;
+    btnY: number;
+    barY: number;
+    speedX: number;
+    skipX: number;
+    /** 人物腳底線與身高 */
+    groundY: number;
+    studentH: number;
+    mentorH: number;
+    /** 人物中心 x 占畫面寬的比例 */
+    studentFrac: number;
+    mentorFracs: number[];
+    /** 蓄勢／失手字牌與彩虹弧的中心 x、弧半徑 */
+    badgeX: number;
+    arcR: number;
+}
+
+export function lessonStageLayout(
+    W: number, H: number, inset: { left: number; right: number; top: number; bottom: number },
+    o: { barW: (viewW: number) => number; barH: number; btnW: number; btnH: number; mentors: number },
+): LessonStageLayout {
+    const wide = W > H;
+    const u = wide ? Math.max(1, H / 375) : Math.max(1, Math.min(W / 390, H / 720));
+    const centerX = (inset.left - inset.right) / 2;
+    const btnY = -H / 2 + inset.bottom + (12 + o.btnH / 2) * u;
+    const barY = btnY + (o.btnH / 2 + (wide ? 8 : 12) + o.barH / 2) * u;
+    const many = o.mentors;
+    if (!wide) {
+        return {
+            u, barX: centerX, btnY, barY,
+            speedX: -W / 2 + inset.left + (12 + o.btnW / 2) * u,
+            skipX: W / 2 - inset.right - (12 + o.btnW / 2) * u,
+            groundY: Math.max(-H * 0.12, barY + (o.barH / 2 + 12) * u),
+            studentH: H * 0.42, mentorH: H * (many <= 1 ? 0.37 : 0.32),
+            studentFrac: many > 0 ? 0.36 : 0.5,
+            mentorFracs: many === 1 ? [0.6] : many === 2 ? [0.6, 0.74] : [0.6, 0.72, 0.84],
+            badgeX: centerX, arcR: W * 0.46,
+        };
+    }
+    const barW = o.barW((W - inset.left - inset.right) / u);
+    const barX = Math.min(centerX + W / 4, W / 2 - inset.right - (barW / 2 + 8) * u);
+    return {
+        u, barX, btnY, barY,
+        speedX: barX - (o.btnW / 2 + 6) * u,
+        skipX: barX + (o.btnW / 2 + 6) * u,
+        groundY: -H / 2 + inset.bottom + 16 * u,
+        studentH: H * 0.5, mentorH: H * (many <= 1 ? 0.43 : 0.36),
+        studentFrac: many > 0 ? 0.17 : 0.25,
+        mentorFracs: many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41],
+        badgeX: -W / 4, arcR: H * 0.6,
+    };
+}

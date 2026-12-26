@@ -67,10 +67,14 @@ export interface UiPopupView {
     /** 最多 3 顆，primary 最多 1 顆 */
     buttons?: UiButtonView[];
     close: { corner: boolean; mask: boolean };
+    /** 標題字級（css px）；沒給用內文＋2 */
+    titleCss?: number;
     /** 左下返回；full 預設有 */
     back?: boolean;
     /** 有值才出現問號 */
     help?: UiText;
+    /** Narrowest button in a row, css px; for longer button words */
+    minButtonCss?: number;
 }
 export type UiPopupEvent =
     | { type: 'close'; by: 'corner' | 'mask' | 'back' }

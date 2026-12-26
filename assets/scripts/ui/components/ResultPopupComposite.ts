@@ -552,7 +552,8 @@ export class ResultPopupComposite extends CompositePanel {
     }
 
     private _fillVictoryPanel(panel: VictoryResultComposite, data: VictoryResultPresentation, celebrate: boolean): Promise<void> {
-        panel.setNextStep(this._nextStepText);
+        // 星星下面沒有空位：三星還差什麼與下一步建議寫在同一行
+        panel.setNextStep([data.starHint, this._nextStepText].filter(Boolean).join('　') || null);
         // 戰報（首功、勝因）：沿用結算窗的戰報重點列（Issue #4849）
         panel.setReportText(victoryReportText(this._highlights));
         return panel.show(data, {

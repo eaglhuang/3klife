@@ -6,7 +6,7 @@
  *  - 參數來源：性格、心情、和主公好感、和在場人物關係、時段、季節、地點、正在做的事、最近大事；天氣沒有資料，不給。
  *  - 切語言：卡片重畫；台詞庫丟掉重載後，開著的劇情頁換新語言的句子。
  */
-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import tokens from '../../../../resources/ui-spec/ui-design-tokens.json';
 import rulesJson from '../../../../resources/data/life-line-pick-rules.json';
 import stagesJson from '../../../../resources/data/affinity-line-stages.json';
@@ -72,6 +72,8 @@ export interface LifeVenueCardDeps {
     onCard: (layout: VenueCardLayout | null) => void;
     say: (id: string, text: string) => void;
     openFile?: (id: string) => void;
+    /** 選單開著時點到選單以外（見 LifeRadialMenuDeps.onOutside） */
+    onOutside?: (e: EventTouch) => boolean;
     /** 一起吃飯／切磋的動作演出 */
     perform: (id: string, act: 'eat' | 'spar') => void;
     /** 進第四層劇情畫面 */
@@ -100,7 +102,13 @@ export class LifeVenueCardHost {
             perform: o.perform,
             onFile: o.openFile,
             say: o.say,
+            onOutside: o.onOutside,
         });
+    }
+
+    /** 狀態卡正在看的人 */
+    public get selectedId(): string | null {
+        return this.selected;
     }
 
     public get cardShown(): boolean {

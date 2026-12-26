@@ -33,7 +33,7 @@ export const PRISON_TEXT = {
     factionLine: '勢力：{v}',
     seasonUnit: '季',
     noSnapshot: '{name}的資料不全，沒辦法談。',
-    needVisit: '剛勸降失敗，先去探望一次才能再勸。',
+    needVisit: '先探望一次，再來勸降',
     joinFailed: '{name}想投誠，但名冊放不下，先放著。',
     notFound: '找不到這位俘虜。',
     ransomNoOffer: '{name}的原勢力已不在，沒有人來贖。',

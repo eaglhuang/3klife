@@ -171,7 +171,6 @@ export interface MindFameFacts {
     fame: number;
     /** 下一階需要的名聲；已最高階為 null */
     nextFame: number | null;
-    nextTitle?: string;
     /** 突破瓶頸的缺項；系統沒提供時由性格決定走求封或請戰 */
     bottleneck?: 'BESTOW' | 'KILL' | 'DUEL';
 }

@@ -9,7 +9,7 @@
  * 選項數不是 2／3（季事件只收 2）時 academyEventPageViewOf 回 null，呼叫端退回原打斷彈窗。
  */
 import { BUTTON, CARD, SKIN, flat } from './AcademyMobileSkin';
-import { uxBackdrop, uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { UX_LINE, uxBackdrop, uxFitText, uxFrame, uxLineCount, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { ACADEMY_FONT_MIN, academyFitLine as fitLine, academyWideShell } from './AcademyWidePageLayout';
 
 export type AcademyEventPageAction = 'opt0' | 'opt1' | 'opt2' | 'confirm';
@@ -48,6 +48,27 @@ const STACK_FONT = 20;
 const OPT_NAMES = ['EventOptA', 'EventOptB', 'EventOptC'] as const;
 const OPT_ACTIONS = ['opt0', 'opt1', 'opt2'] as const;
 const STACK_PAINT = [BUTTON.green, BUTTON.gold, BUTTON.blue] as const;
+
+/** 兩選項放不下單行時的換行字級；鈕高跟著行數長，不讓繪製端縮字 */
+const WRAP_SIZE = 18;
+
+/** 兩顆並排鈕的排法：單行放得下照原樣；放不下就換行、兩顆一起加高 */
+function pairSpec(labels: readonly string[], w: number): { h: number; wrap: boolean } {
+    if (labels.every((t) => uxTextWidth(t, FONT_MIN) <= w - 16)) return { h: OPT_H, wrap: false };
+    // 英文照單字斷行，比逐字估算多佔一些寬
+    const lines = Math.max(...labels.map((t) => uxLineCount(t, WRAP_SIZE, /[A-Za-z] /.test(t) ? (w - 16) * 0.85 : w - 16)));
+    return { h: Math.max(OPT_H, Math.ceil(lines * WRAP_SIZE * UX_LINE) + 20), wrap: true };
+}
+
+/** 提示字：換行後的高度＋墊在後面的底卡 */
+function hintBlockH(hint: string, width: number): number {
+    return hint ? Math.max(HINT_H, Math.ceil(uxLineCount(hint, FONT_MIN, width - 20) * FONT_MIN * UX_LINE)) + 8 : 0;
+}
+
+function hintBlock(out: UxItem[], hint: string, r: UxRect): void {
+    out.push({ k: 'box', style: 'paper', paint: CARD, ...r });
+    out.push({ k: 'text', text: hint, size: FONT_MIN, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'center', valign: 'middle', x: r.x + 10, y: r.y + 4, w: r.w - 20, h: r.h - 8 });
+}
 
 /** 三選項的一顆鈕：長字換行、不縮字 */
 function stackButton(text: string, i: number, rect: UxRect): UxItem {
@@ -102,25 +123,29 @@ function wideEventScreen(
 
     student(left);
     const pickMode = view.mode === 'pick';
-    const optsY = bottom - OPT_H - (pickMode ? GAP + WIDE_CONFIRM_H : 0);
-    const hintY = view.hint ? optsY - GAP - HINT_H : optsY;
-    scene(right, hintY - right.y - GAP);
-    if (view.hint) label(view.hint, 16, { x: right.x, y: hintY, w: right.w, h: HINT_H });
     const bw = (right.w - GAP) / 2;
-    view.labels.forEach((text, i) => out.push(pairButton(view, text, i, { x: right.x + i * (bw + GAP), y: optsY, w: bw, h: OPT_H })));
+    const pair = pairSpec(view.labels, bw);
+    const optsY = bottom - pair.h - (pickMode ? GAP + WIDE_CONFIRM_H : 0);
+    const hintH = hintBlockH(view.hint, right.w);
+    const hintY = view.hint ? optsY - GAP - hintH : optsY;
+    scene(right, hintY - right.y - GAP);
+    if (view.hint) hintBlock(out, view.hint, { x: right.x, y: hintY, w: right.w, h: hintH });
+    view.labels.forEach((text, i) => out.push(pairButton(view, text, i, { x: right.x + i * (bw + GAP), y: optsY, w: bw, h: pair.h }, pair.wrap)));
     if (pickMode) out.push(confirmButton(view, { x: right.x, y: bottom - WIDE_CONFIRM_H, w: right.w, h: WIDE_CONFIRM_H }));
     return { frame: f, items: out };
 }
 
 /** 兩選項並排的一顆鈕：季事件先選（亮金）、校內事件點了就結算 */
-function pairButton(view: Readonly<AcademyEventPageView>, text: string, i: number, rect: UxRect): UxItem {
+function pairButton(view: Readonly<AcademyEventPageView>, text: string, i: number, rect: UxRect, wrap: boolean): UxItem {
     const picked = view.picked === i;
     const isPick = view.mode === 'pick';
     const paint = isPick ? (picked ? BUTTON.gold : BUTTON.white) : (i === 0 ? BUTTON.green : BUTTON.gold);
     const style = isPick ? (picked ? 'gold' : 'dark') : 'gold';
     return {
-        k: 'button', name: i === 0 ? 'EventOptA' : 'EventOptB', action: i === 0 ? 'opt0' : 'opt1', style, paint,
-        label: text, size: fitLine(text, 20, rect.w - 16), ...rect,
+        k: 'button', name: i === 0 ? 'EventOptA' : 'EventOptB', action: i === 0 ? 'opt0' : 'opt1', style,
+        // 換行後鈕變高，圓角要收小，上下兩行才不會超出弧邊
+        paint: wrap ? { ...paint, radius: 24 } : paint,
+        label: text, size: wrap ? WRAP_SIZE : fitLine(text, 20, rect.w - 16), ...(wrap ? { wrap } : {}), ...rect,
     };
 }
 
@@ -158,10 +183,13 @@ export function academyEventPageScreen(
 
     // 下方：按鈕列（pick 多一顆確認鈕在下；三選項直疊）
     const stack = view.labels.length === 3;
-    const optsH = stack ? STACK_H * 3 + STACK_GAP * 2 : OPT_H;
+    const bw = (iw - GAP) / 2;
+    const pair = stack ? { h: OPT_H, wrap: false } : pairSpec(view.labels, bw);
+    const optsH = stack ? STACK_H * 3 + STACK_GAP * 2 : pair.h;
     const optsY = y + h - PAD - optsH - (view.mode === 'pick' ? GAP + CONFIRM_H : 0);
     const confirmY = y + h - PAD - CONFIRM_H;
-    const hintY = optsY - GAP - HINT_H;
+    const hintH = hintBlockH(view.hint, iw);
+    const hintY = optsY - GAP - hintH;
     const hasHint = view.hint.length > 0;
     const regionEnd = (hasHint ? hintY : optsY) - GAP;
 
@@ -182,13 +210,12 @@ export function academyEventPageScreen(
         shadowPath: view.studentShadow, bright: 1, fit: 'contain', x: left, y: cy, w: iw, h: heroH,
     });
 
-    if (hasHint) label(view.hint, 16, { x: left, y: hintY, w: iw, h: HINT_H }, SKIN.ink);
+    if (hasHint) hintBlock(out, view.hint, { x: left, y: hintY, w: iw, h: hintH });
 
     // 三選項：滿寬直疊；兩選項：兩顆大鈕左右並排
-    const bw = (iw - GAP) / 2;
     view.labels.forEach((text, i) => {
         if (stack) out.push(stackButton(text, i, { x: left, y: optsY + i * (STACK_H + STACK_GAP), w: iw, h: STACK_H }));
-        else out.push(pairButton(view, text, i, { x: left + i * (bw + GAP), y: optsY, w: bw, h: OPT_H }));
+        else out.push(pairButton(view, text, i, { x: left + i * (bw + GAP), y: optsY, w: bw, h: pair.h }, pair.wrap));
     });
     if (view.mode === 'pick') out.push(confirmButton(view, { x: left, y: confirmY, w: iw, h: CONFIRM_H }));
     return { frame: f, items: out };

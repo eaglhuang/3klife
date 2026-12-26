@@ -64,8 +64,17 @@ export function nextGeneralRankFame(rank: number): number | null {
     return next > GENERAL_RANK_MAX ? null : GENERAL_RANK_FAME_THRESHOLDS[next];
 }
 
-export function generalRankTitle(rank: number): string {
-    return GENERAL_RANK_TITLES[Math.min(GENERAL_RANK_MAX, nonNegInt(rank))];
+/** 將階稱號的翻譯鍵（ui.rank.title.<將階>）；中文備援同 GENERAL_RANK_TITLES */
+export function generalRankTitleKey(rank: number): string {
+    return `ui.rank.title.${Math.min(GENERAL_RANK_MAX, nonNegInt(rank))}`;
+}
+
+/** 將階稱號；傳 t 時走翻譯鍵，缺鍵或未注入回退中文 */
+export function generalRankTitle(rank: number, t?: (key: string) => string): string {
+    const index = Math.min(GENERAL_RANK_MAX, nonNegInt(rank));
+    const key = generalRankTitleKey(rank);
+    const value = t?.(key);
+    return value && value !== key ? value : GENERAL_RANK_TITLES[index];
 }
 
 /** 入帳名聲並依門檻升階；將階只升不降，gain ≤ 0 時原樣回傳 */

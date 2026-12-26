@@ -179,6 +179,14 @@ export class QuickSortiePopupController<H extends MentorHoldingsHostLike> {
         return true;
     }
 
+    /** 已在偵查頁選了極速決戰：不再選模式，直接推演並顯示戰報；沒掛好宿主回傳 false */
+    public async runQuick(request: QuickSortieRequest): Promise<boolean> {
+        if (!this._host || this._busy) return false;
+        this._request = request;
+        await this.quick();
+        return true;
+    }
+
     public command(): void {
         const request = this._request;
         if (!request || this._busy) return;

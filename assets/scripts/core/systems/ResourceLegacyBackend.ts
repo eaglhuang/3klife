@@ -59,6 +59,9 @@ function bundleOf(name: string | undefined): Promise<any> {
 
 const assetOf = (req: AssetRequest, a: any): unknown => (req.kind === 'json' ? a.json : a);
 
+/** 有人沒 addRef 就拿著用過的貼圖；歸零只減數不銷毀（同舊載入器） */
+const external = new WeakSet<object>();
+
 async function loadOwned(req: AssetRequest): Promise<LoadedAsset> {
     const bundle = await bundleOf(req.bundle);
     const type = typeOf(req.kind);
@@ -73,6 +76,9 @@ async function loadOwned(req: AssetRequest): Promise<LoadedAsset> {
     let lastError: unknown = null;
     for (const path of candidates(req)) {
         try {
+            // 借之前就在引擎裡、引用數卻是 0：有人直接載了在畫
+            const before = req.kind === 'texture' && !req.dir ? (bundle as any).get?.(path, type) : null;
+            if (before && before.refCount === 0) external.add(before);
             const result = await attempt(path);
             // 複製一份：只放當下載到的這些物件
             const assets: Asset[] = req.dir ? result.slice() : [result];
@@ -81,7 +87,7 @@ async function loadOwned(req: AssetRequest): Promise<LoadedAsset> {
                 asset: req.dir
                     ? assets.map((a) => ({ name: a.name, asset: assetOf(req, a) }))
                     : assetOf(req, result),
-                dispose: () => assets.forEach((a) => a.decRef()),
+                dispose: () => assets.forEach((a) => a.decRef(!external.has(a))),
             };
         } catch (error) {
             lastError = error;

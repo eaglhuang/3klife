@@ -11,7 +11,9 @@
  */
 import { Button, Graphics, Label, Node, UITransform } from 'cc';
 import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
-import { lifeColor, qHeadPath, roundHead, type LifeColorName } from '../../life/cocos/LifeLayerUi';
+import { GeneralArtView } from '../GeneralArtView';
+import { generalIdByName } from '../../core/GeneralAvatarLoader';
+import { lifeColor, roundHead, type LifeColorName } from '../../life/cocos/LifeLayerUi';
 import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoVisitStore } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoSnapshotPort } from '../../../core/api/dojo/DojoSnapshotPort';
@@ -69,7 +71,7 @@ export interface LineagePagesContent {
     dojoIds?: readonly string[];
     /** Called on every repaint with whether the dojo page (sub tab or browse list) is shown */
     onDojoPageChange?: (shown: boolean) => void;
-    /** 「返回」：只有直拿版面畫（左區蓋滿畫面時的出口） */
+    /** 「返回」：這頁蓋滿畫面，直橫都要有出口 */
     onBack?: () => void;
     /** 道場頁與道場名單右下的「找人」鈕（生活層共用外觀）；左區蓋住宿主，所以由本頁自己掛 */
     onFindPerson?: () => void;
@@ -262,14 +264,21 @@ function dressPill(node: Node, kind: 'main' | 'sub' | 'plate'): void {
     dressLineageTitan(node, kind, node.children.filter((c) => c.name.startsWith('Head_')).map((c) => c.name));
 }
 
-/** 道場列左側的道場主頭像；名冊找不到這個人就只有圓底。同一人不重畫 */
+/** 道場列左側的道場主頭像：走全遊戲共用讀取器，沒圖顯示共用暫代像。同一人不重畫 */
 function paintRowHead(row: Node, ownerName: string, d: number, x: number): void {
     const name = `Head_${ownerName}_${Math.round(d)}`;
     for (const child of row.children) if (child.name.startsWith('Head_') && child.name !== name) child.destroy();
     let head = row.getChildByName(name);
     if (!head) {
         const person = services().session.roster.find((g) => g.name === ownerName);
-        head = roundHead(row, name, d, person ? qHeadPath(person.id, null) : null, person?.gender === '女');
+        head = roundHead(row, name, d, null, person?.gender === '女');
+        const art = new Node('Art');
+        art.layer = head.layer;
+        art.addComponent(UITransform).setContentSize(d * 0.86, d * 0.86);
+        head.addChild(art);
+        const view = art.addComponent(GeneralArtView);
+        // 道場主多半還沒招募到，名冊沒有就查武將索引；索引也沒有就用名字出暫代像
+        void generalIdByName(ownerName).then((id) => { if (art.isValid) void view.show(id ?? ownerName, 'avatar'); });
     }
     head.setPosition(x, 0, 0);
 }
@@ -547,8 +556,8 @@ function render(root: Node): void {
     const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
     browseButton.active = showBrowse;
     drawNode.active = drawEntry.visible;
-    backButton.active = portrait && !!state.content.onBack;
-    // 直拿頁尾三等分：返回／抽傳承卡／看其他道場；橫拿沿用右下兩顆
+    backButton.active = !!state.content.onBack;
+    // 直拿頁尾三等分：返回／抽傳承卡／看其他道場；橫拿返回在左下，另外兩顆在右下
     const third = (width - 64) / 3;
     const footerY = -height / 2 + metrics.footerButtonY;
     const buttonW = portrait ? third : width * (findShown ? 0.16 : 0.22);
@@ -557,18 +566,21 @@ function render(root: Node): void {
     const beside = findShown && !portrait;
     const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : portrait ? third + 16 : width * 0.36;
     const drawX = beside ? browseX - buttonW - 16 : portrait ? 0 : width * 0.12;
-    if (backButton.active) paintButton(backButton, translate('common.back'), -third - 16, footerY, buttonW, metrics.footerButtonH, false);
+    const backW = portrait ? third : width * 0.16;
+    const backX = portrait ? -third - 16 : -width / 2 + 24 + backW / 2;
+    if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false);
     if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
     // 抽傳承卡在「看其他道場」左邊，避免重疊
     if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
 
-    // 門第文字讓出找人鈕：直拿同一列靠左，橫拿靠左緣到抽傳承卡之前
-    let clanX = portrait ? 0 : (reserve / 2) * width - width * 0.2;
-    let clanW = portrait ? width - 48 : width * 0.4;
-    if (findShown) {
+    // 門第文字：直拿讓出找人鈕、同一列靠左；橫拿放在返回和抽傳承卡之間
+    let clanX = 0;
+    let clanW = width - 48;
+    if (findShown || !portrait) {
+        const left = portrait || !backButton.active ? -width / 2 + 24 : backX + backW / 2 + 16;
         const right = portrait ? width / 2 - 14 * unitOf(width, height) - find.w - 16 : drawX - buttonW / 2 - 16;
-        clanW = Math.max(0, right - (-width / 2 + 24));
-        clanX = -width / 2 + 24 + clanW / 2;
+        clanW = Math.max(0, right - left);
+        clanX = left + clanW / 2;
     }
     const footer = lineageLabel(root, 'ClanLine', clanX, -height / 2 + metrics.clanY,
         clanW, portrait || findShown ? metrics.footerFont * 1.4 : footerH, metrics.footerFont, textInk);

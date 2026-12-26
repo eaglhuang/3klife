@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-12785",
+  "requests": [
+    {
+      "key": "scout.troopsShort",
+      "zhTW": "⚠ 敵軍兵力約是我方 {0} 倍，仍可出征",
+      "screen": "scout-panel",
+      "maxWidth": 20,
+      "note": "戰前偵查頁，出征鈕旁的提醒，兵力明顯不足才出現，不擋按"
+    }
+  ]
+}

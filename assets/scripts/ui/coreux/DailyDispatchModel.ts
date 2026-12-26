@@ -31,14 +31,23 @@ export interface DailyView {
     news: DailyNewsItem[];
     night: string[];
     revenge: boolean;
+    /** 消息目前第幾頁（從 0 起）與總頁數；晨報最多 3 行，每頁都在 */
+    page: number;
+    pages: number;
+    /** 這一頁畫出來的消息在日報裡的位置 */
+    shown: number[];
 }
 
 /** 從既有日報內容取出要顯示的字；「名字：」拆開放第一行 */
-export function dailyView(report: DailyReportSource | null): DailyView {
-    if (!report) return { news: [], night: [], revenge: false };
+export function dailyView(report: DailyReportSource | null, page = 0): DailyView {
+    if (!report) return { news: [], night: [], revenge: false, page: 0, pages: 1, shown: [] };
     const { texts, actives } = report.getFlowView();
+    const pages = Math.max(1, Math.ceil(report.newsRows.length / DAILY_REPORT_MAX_LINES));
+    const at = Math.min(Math.max(0, page), pages - 1);
+    const rows = report.newsRows.slice(at * DAILY_REPORT_MAX_LINES, (at + 1) * DAILY_REPORT_MAX_LINES);
     return {
-        news: report.newsRows.slice(0, DAILY_REPORT_MAX_LINES).map((row) => {
+        page: at, pages, shown: rows.map((row) => row.index),
+        news: rows.map((row) => {
             const at = row.text.indexOf('：');
             // 名字不會超過 8 個字；更長代表那個冒號是句子裡的
             const named = at > 0 && at <= 8;

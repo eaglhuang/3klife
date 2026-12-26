@@ -38,10 +38,16 @@ export interface AcademyWideShell {
     readonly right: UxRect;
 }
 
-export function academyWideShell(width: number, height: number, insets: UxInsets, o: AcademyWideOptions): AcademyWideShell {
+/** 橫拿頁的座標系：邏輯高 375；portrait 旗標給 true，圓角框線與字級照手機單位畫 */
+export function academyWideFrame(width: number, height: number, insets: UxInsets): UxFrame {
     const scale = height / ACADEMY_WIDE_H;
     const safe = { x: insets.left / scale, y: insets.top / scale, w: (width - insets.left - insets.right) / scale, h: (height - insets.top - insets.bottom) / scale };
-    const f: UxFrame = { portrait: true, scale, w: width / scale, h: ACADEMY_WIDE_H, safe };
+    return { portrait: true, scale, w: width / scale, h: ACADEMY_WIDE_H, safe };
+}
+
+export function academyWideShell(width: number, height: number, insets: UxInsets, o: AcademyWideOptions): AcademyWideShell {
+    const f = academyWideFrame(width, height, insets);
+    const { safe } = f;
     const items: UxItem[] = uxBackdrop(f, BG, 0.85);
     items.push({ k: 'box', style: 'cover', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
     const x = safe.x + PAD;

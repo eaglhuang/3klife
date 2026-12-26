@@ -9,6 +9,7 @@ import { personalityTypeOf, personalityVector, type PersonalityVector } from './
 import { scoreInitiative, type NpcInitiativeKind } from '../systems/NpcUtilityAI';
 import { mindHash } from './MindBarks';
 import { bondsOf, latestEventWithTag, learnedTags } from './MindLearning';
+import { generalRankTitle } from '../systems/GeneralRankProgress';
 import { citeOf, replyText, requestText, type AdviseVariant, type MindSlots } from './MindLineTemplates';
 import {
     MIND_CONFIG,
@@ -149,7 +150,7 @@ export function planRequests(input: Readonly<RequestPlanInput>): MindRequest[] {
                 text: requestText(kind, type, slotsFor(name, {
                     cite: citeOf(refEvent?.label ?? '歷來功績', refEvent?.season, seasonLabel),
                     fame: String(fame.fame), next: String(fame.nextFame),
-                    title: fame.nextTitle ?? '更高將階',
+                    title: generalRankTitle(fame.rank + 1),
                     opponent: grudge ? (ctx.nameOf?.(grudge) ?? grudge) : '',
                 }), input.seed, { grudge: Boolean(grudge && duelLoss) }),
                 reasonCodes: [kind === 'ASK_BATTLE' ? 'FAME_NEAR_NEED_BATTLE' : 'FAME_NEAR_NEED_BESTOW', ...(grudge && duelLoss ? ['GRUDGE'] : [])],
