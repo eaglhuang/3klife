@@ -208,14 +208,15 @@ function makeBand(layer: number, viewW: number, viewH: number): { node: Node; op
   const length = Math.sqrt(viewW * viewW + viewH * viewH) * 1.25;
   const height = viewH * (viewH > viewW ? BAND_HEIGHT_PORTRAIT : BAND_HEIGHT_LANDSCAPE);
   const node = makeNode(`${ULT_CUTIN_NODE}Band`, layer, length, height);
-  const add = (name: string, h: number, y: number, color: Color, frame: SpriteFrame | null): void => {
+  const add = (name: string, h: number, y: number, color: Color, frame: SpriteFrame | null, alpha = 255): void => {
     const fx = makeFxSprite(`${ULT_CUTIN_NODE}${name}`, layer, length, h, frame, color);
     fx.node.setPosition(0, y, 0);
+    fx.opacity.opacity = alpha; // 特效圖預設全透明，整條的淡入淡出由外層控制
     node.addChild(fx.node);
   };
   const flat = ultFxFrame('flat');
   add('BandBody', height, 0, new Color(132, 22, 16, 255), flat);
-  add('BandGlow', height * 1.5, 0, new Color(255, 120, 44, 255), getRadialFlashFrame());
+  add('BandGlow', height * 1.5, 0, new Color(255, 120, 44, 255), getRadialFlashFrame(), 170);
   const edge = Math.max(3, height * 0.018);
   add('BandTop', edge, height / 2, new Color(255, 214, 132, 255), flat);
   add('BandBottom', edge, -height / 2, new Color(255, 214, 132, 255), flat);
@@ -602,13 +603,13 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     // 學戰棋版大招：直拿招名放下半部、橫拿放左半邊，逐字砸下
     const tall = viewH > viewW;
     const boxW = Math.round(viewW * (tall ? 0.9 : 0.5));
-    const maxSize = Math.round(viewH * style.skillFontRatio * (tall ? 0.85 : 1.25));
-    const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, maxSize, tall);
+    const maxSize = Math.round(viewH * style.skillFontRatio * (tall ? 0.85 : 1.6));
+    const title = fitCutinTitle(config.skillName || battleSkillSourceLabel(SkillSourceType.Ultimate), boxW, maxSize, true); // 直橫都分兩行，字才夠大
     const size = title.size;
     const node = makeNode(`${ULT_CUTIN_NODE}Placeholder`, layer, viewW, viewH);
     const skillNode = makeNode(`${ULT_CUTIN_NODE}PlaceholderSkill`, layer, boxW, size * 3);
     node.addChild(skillNode);
-    skillNode.setPosition(tall ? 0 : -Math.round(viewW * 0.23), tall ? -Math.round(viewH * 0.17) : Math.round(viewH * 0.04), 0);
+    skillNode.setPosition(tall ? 0 : -Math.round(viewW * 0.23), tall ? -Math.round(viewH * 0.09) : Math.round(viewH * 0.04), 0);
     const lines = title.text.split('\n');
     // 中日文一字一字砸；其他文字拆字母會散掉，整行一起砸
     const perChar = !/[A-Za-z]/.test(title.text);
