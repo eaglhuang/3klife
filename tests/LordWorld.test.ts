@@ -11,8 +11,8 @@ import { buildLordSituation, lordOptions } from '../assets/scripts/shared/lords/
 import type { LordOrder, LordOrderSheet } from '../assets/scripts/shared/lords/LordOrders';
 import { decideLordOrders } from '../assets/scripts/shared/lords/RuleBrain';
 import { createTestBrain } from '../assets/scripts/shared/lords/TestBrain';
-import { applyRulerDeath, resolvePlayerAttack, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
-import { citiesOf, freeTroops, isActiveWar, pactOf, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
+import { applyRulerDeath, planLordSeason, resolvePlayerAttack, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
+import { citiesOf, freeTroops, isActiveWar, pactOf, seededRandom, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
 import { WORLD_LIMITS } from '../assets/scripts/shared/lords/WorldTruth';
 
 const rules = rulesJson as unknown as LordRules;
@@ -225,6 +225,49 @@ export function createLordWorldSuite(): TestSuite {
         assert.isTrue(result.results.every((r) => r.outcome !== 'rejected'), JSON.stringify(result.results.map((r) => [r.order.kind, r.outcome])));
     });
 
+    suite.test('每季吃糧，斷糧有人逃散且帳不壞', () => {
+        const fed = runLordSeason(duel(1000), [], LINE, rules, 1).state;
+        assert.equals(4400, fed.lords.a.food);
+        const hungry = runLordSeason(duel(1000, { lords: { a: lord('a'), b: lord('b', { troops: 1200, food: 0 }) } }), [], LINE, rules, 1);
+        assert.equals(600, hungry.state.lords.b.troops);
+        assert.isTrue(hungry.events.some((e) => e.kind === 'deserted' && e.lordId === 'b'));
+        checkBooks(hungry.state, '斷糧');
+    });
+
+    suite.test('亂數天下：規則腦照順序想，沒有一條被退', () => {
+        const random = seededRandom(7);
+        const pick = (lo: number, hi: number): number => lo + Math.floor(random() * (hi - lo + 1));
+        for (let game = 0; game < 60; game++) {
+            let s = opening();
+            const lords: Record<string, WorldLord> = {};
+            for (const [id, l] of Object.entries(s.lords)) {
+                const personality: Record<string, number> = {};
+                for (const k of Object.keys(l.personality)) personality[k] = pick(0, 100);
+                lords[id] = { ...l, personality, troops: l.fallen ? 0 : citiesOf(s, id).length * 1500 + pick(0, 15000), gold: pick(0, 8000), food: pick(0, 3000) };
+            }
+            s = { ...s, lords };
+            for (let season = 0; season < 40; season++) {
+                const sheets = planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, rules), rules), MAP, rules, game);
+                const out = runLordSeason(s, sheets, MAP, rules, game);
+                const bad = out.results.filter((r) => r.outcome === 'rejected');
+                assert.isTrue(bad.length === 0, `局${game} 季${season} ${JSON.stringify(bad)}`);
+                checkBooks(out.state, `亂數 局${game} 季${season}`);
+                s = out.state;
+            }
+        }
+    });
+
+    suite.test('密使：世仇不收、剛派過隔一季；使者下一季就回得來', () => {
+        const has = (s: WorldState): boolean => lordOptions(s, 'a', LINE, rules).some((o) => o.kind === 'secretEnvoy');
+        assert.isTrue(!has(duel(1000)));
+        const calm = duel(1000, { worldPacts: [] });
+        assert.isTrue(has(calm));
+        const sent = runLordSeason(calm, [sheet(calm, 'a', [order(calm, 'a', 'secretEnvoy')])], LINE, rules, 1).state;
+        assert.equals(undefined, sent.worldOfficers['a-1']);
+        assert.isTrue(!has(sent));
+        assert.isTrue(lordOptions(sent, 'b', LINE, rules).every((o) => o.kind !== 'secretEnvoy'), '對方也先停');
+    });
+
     suite.test('規則腦與假腦各十局十年：帳不壞、真的有攻城', () => {
         const stats = { rule: { wars: 0, captured: 0, fell: 0, refused: 0 }, test: { wars: 0, captured: 0, fell: 0, refused: 0 } };
         for (const brain of ['rule', 'test'] as const) {
@@ -239,10 +282,9 @@ export function createLordWorldSuite(): TestSuite {
                         lords[id] = l.fallen ? l : { ...l, gold: l.gold + 200 * n, food: l.food + 150 * n };
                     }
                     s = { ...s, lords };
-                    const sheets = Object.values(s.lords).filter((l) => !l.fallen).map((l) => {
-                        const situation = buildLordSituation(s, l.id, MAP, rules);
-                        return brain === 'rule' ? decideLordOrders(situation, rules) : fake.decideNow(situation);
-                    });
+                    const sheets = brain === 'rule'
+                        ? planLordSeason(s, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, rules), rules), MAP, rules, seed)
+                        : Object.values(s.lords).filter((l) => !l.fallen).map((l) => fake.decideNow(buildLordSituation(s, l.id, MAP, rules)));
                     const out = runLordSeason(s, sheets, MAP, rules, seed);
                     s = out.state;
                     checkBooks(s, `${brain} 局${seed} 季${season}`);
@@ -255,6 +297,7 @@ export function createLordWorldSuite(): TestSuite {
                 }
             }
         }
+        assert.equals(0, stats.rule.refused);
         console.log(`      十局十年：${JSON.stringify(stats)}`);
         assert.isTrue(stats.rule.wars > 0 && stats.rule.captured > 0, JSON.stringify(stats));
     });

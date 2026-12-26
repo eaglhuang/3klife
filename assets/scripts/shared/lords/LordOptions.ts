@@ -72,7 +72,11 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
         const near = border.some((c) => s.worldCities[c]?.ownerId === other.id);
         if (!near && pact.alliedUntil <= s.season) continue;
         if (lord.gold >= 200) push({ kind: 'gift', targetLordId: other.id, maxAmount: Math.floor(lord.gold / 2), cost: { gold: Math.floor(lord.gold / 2) } });
-        if (officers.length > 0) push({ kind: 'secretEnvoy', targetLordId: other.id, officerIds: officers, cost: {} });
+        // 世仇不收密使；兩家之間剛派過（不論哪一邊）就先停，免得你來我往把摩擦抵光
+        const hostile = pact.relation <= x.envoyMinRelation || grudgeOf(s, lordId, other.id) >= x.envoyMaxGrudge || grudgeOf(s, other.id, lordId) >= x.envoyMaxGrudge;
+        const envoyedTo = (from: string, to: string): boolean => s.worldLordPlans[from]?.lastOrders.some((o) => o.kind === 'secretEnvoy' && o.targetLordId === to) ?? false;
+        const justSent = envoyedTo(lordId, other.id) || envoyedTo(other.id, lordId);
+        if (officers.length > 0 && !hostile && !justSent) push({ kind: 'secretEnvoy', targetLordId: other.id, officerIds: officers, cost: {} });
         if (pact.alliedUntil > s.season) push({ kind: 'breakAlliance', targetLordId: other.id, cost: {} });
         else if (pact.relation >= x.allyRelation) push({ kind: 'alliance', targetLordId: other.id, cost: {} });
     }

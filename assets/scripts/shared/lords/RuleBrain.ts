@@ -31,7 +31,7 @@ function weigh(s: LordSituation, o: LordOption, rules: LordRules): Pick | null {
             if (!c || (!c.besieged && (c.garrison ?? 0) >= rules.exec.minWarTroops * 2)) return null;
             return { score: c.besieged ? 15 : 5 + p('caution'), reason: c.besieged ? 'underAttack' : 'threatened', amount: Math.max(1, Math.floor(max / 3)) };
         }
-        case 'recruit': return troops >= 4 && !threatened ? null : { score: 6 - troops + p('ambition') + (threatened ? 2 : 0), reason: threatened ? 'threatened' : 'lowTroops', amount: Math.max(1, Math.floor(max / 2)) };
+        case 'recruit': return (troops >= 4 && !threatened) || food <= 2 ? null : { score: 6 - troops + p('ambition') + (threatened ? 2 : 0), reason: threatened ? 'threatened' : 'lowTroops', amount: Math.max(1, Math.floor(max / 2)) };
         case 'stockpile': return food >= 3 ? null : { score: 9 - 2 * food, reason: 'lowFood', amount: Math.max(1, Math.floor(max / 3)) };
         case 'reclaim': return { score: p('domestic') + (5 - food), reason: food <= 2 ? 'lowFood' : 'buildUp' };
         case 'drill': return (s.strength.fatigue.level ?? 1) >= 3 ? { score: 8, reason: 'recovering' } : { score: 2, reason: 'buildUp' };
@@ -40,7 +40,7 @@ function weigh(s: LordSituation, o: LordOption, rules: LordRules): Pick | null {
         case 'seekTalent': return { score: p('talent') + ((s.strength.officers.level ?? 3) <= 2 ? 3 : 0) - 1, reason: 'talentWanted' };
         case 'alliance': return { score: 4 + p('honor') + (threatened ? 3 : 0), reason: 'seekFriend' };
         case 'gift': return (near?.relation ?? 0) > -50 && p('honor') >= 3 && (s.strength.gold.level ?? 1) >= 3 ? { score: p('honor') + (threatened ? 1 : 0), reason: 'seekFriend', amount: Math.max(1, Math.floor(max / 4)) } : null;
-        case 'secretEnvoy': return (near?.relation ?? 0) > -30 ? { score: p('cunning') - 1, reason: 'seekFriend' } : null;
+        case 'secretEnvoy': return { score: p('cunning') - 2, reason: 'seekFriend' };
         case 'breakAlliance': return p('honor') <= 1 && p('ambition') >= 5 && near !== undefined && (near.troopRatio ?? 0) >= 2 ? { score: 6, reason: 'stronger' } : null;
         default: return null;
     }
@@ -48,6 +48,15 @@ function weigh(s: LordSituation, o: LordOption, rules: LordRules): Pick | null {
 
 /** 一季只做一次的同類事：調兵的、花大錢的（兩條一起下，後面那條會超量被退） */
 const GROUP: Partial<Record<LordOrderKind, string>> = { declareWar: 'troops', reinforce: 'troops', garrison: 'troops', recruit: 'gold', stockpile: 'gold', gift: 'gold' };
+
+const FRIENDLY: readonly LordOrderKind[] = ['alliance', 'gift', 'secretEnvoy'];
+const ENDS_WAR: readonly LordOrderKind[] = ['retreat', 'peace'];
+
+function clashes(kind: LordOrderKind, onWar: readonly LordOrderKind[]): boolean {
+    if (onWar.length === 0) return false;
+    if (ENDS_WAR.includes(kind) || onWar.some((k) => ENDS_WAR.includes(k))) return true;
+    return (kind === 'besiege' && onWar.includes('reinforce')) || (kind === 'reinforce' && onWar.includes('besiege'));
+}
 
 function policyOf(s: LordSituation, orders: readonly LordOrder[]): LordPolicy {
     if (s.wars.some((w) => w.role === 'defender')) return 'hold';
@@ -69,8 +78,15 @@ export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderS
     // 一張單上的錢糧要一起算，否則後面的命令付不出來會被退
     let gold = s.strength.gold.value ?? 0;
     let food = s.strength.food.value ?? 0;
+    // 同一場仗：退兵、議和不跟別的命令並下；增援和圍城只挑一個
+    const touched = new Map<string, LordOrderKind[]>();
     for (const { option, pick } of ranked) {
         if (orders.length >= rules.maxOrders) break;
+        const onWar = option.warId === undefined ? [] : touched.get(option.warId) ?? [];
+        if (clashes(option.kind as LordOrderKind, onWar)) continue;
+        // 同一家不能一邊示好一邊宣戰
+        const friendly = FRIENDLY.includes(option.kind as LordOrderKind);
+        if (orders.some((o) => o.targetLordId === option.targetLordId && (friendly ? o.kind === 'declareWar' : option.kind === 'declareWar' && FRIENDLY.includes(o.kind)))) continue;
         const group = GROUP[option.kind as LordOrderKind] ?? option.kind;
         if (kinds.has(group)) continue;
         const officerId = option.officerIds.find((o) => !officers.has(o));
@@ -83,7 +99,7 @@ export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderS
             goldCost = Math.ceil(amount * rules.exec.goldPerTroop);
         } else if (option.kind === 'stockpile' || option.kind === 'gift') {
             amount = Math.min(amount!, gold);
-            if (amount <= 0) continue;
+            if (amount <= 0 || gold < (option.kind === 'gift' ? 200 : 100)) continue;
             goldCost = amount;
         }
         const foodCost = option.kind === 'declareWar' || option.kind === 'reinforce' ? Math.ceil(amount! * rules.exec.foodPerTroop)
@@ -93,12 +109,15 @@ export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderS
         food -= foodCost;
         if (officerId) officers.add(officerId);
         kinds.add(group);
+        if (option.warId !== undefined) touched.set(option.warId, [...onWar, option.kind as LordOrderKind]);
         orders.push({
             optionId: option.optionId, kind: option.kind as LordOrderKind, officerId,
             targetLordId: option.targetLordId, targetCityId: option.targetCityId, warId: option.warId,
             amount, reason: pick.reason,
         });
     }
+    // 宣戰排第一個執行：募兵、圍城、收兵之後門檻會變，排後面會被退
+    orders.sort((a, b) => Number(b.kind === 'declareWar') - Number(a.kind === 'declareWar'));
     return { version: LORD_SHEET_VERSION, season: s.season, lordId: s.lordId, policy: policyOf(s, orders), orders, source: { brain: 'local', version: '1' } };
 }
 

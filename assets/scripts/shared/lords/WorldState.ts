@@ -45,6 +45,8 @@ export interface LordRules {
         readonly reclaimFood: number; readonly aidShare: number; readonly allyRelation: number; readonly allySeasons: number;
         readonly truceSeasons: number; readonly borderFriction: number; readonly fatiguePerWar: number; readonly fatigueRecover: number;
         readonly captiveChance: number; readonly deathChance: number;
+        readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number;
+        readonly upkeepFood: number; readonly desertShare: number;
     };
 }
 

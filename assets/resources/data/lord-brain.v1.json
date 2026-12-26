@@ -94,6 +94,11 @@
     "fatiguePerWar": 20,
     "fatigueRecover": 10,
     "captiveChance": 0.2,
-    "deathChance": 0.05
+    "deathChance": 0.05,
+    "envoyRelation": 1,
+    "envoyMinRelation": -30,
+    "envoyMaxGrudge": 40,
+    "upkeepFood": 0.06,
+    "desertShare": 0.5
   }
 }

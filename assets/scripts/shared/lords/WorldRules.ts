@@ -15,7 +15,7 @@ import { WORLD_LIMITS, type WorldPact, type WorldWar, type WorldWarOutcome } fro
 
 export type WorldEventKind =
     | 'warDeclared' | 'battle' | 'stalemate' | 'cityCaptured' | 'warEnded' | 'aid' | 'alliance' | 'allianceBroken'
-    | 'gift' | 'envoy' | 'work' | 'officerCaptured' | 'officerDied' | 'succession' | 'lordFell';
+    | 'gift' | 'envoy' | 'work' | 'deserted' | 'officerCaptured' | 'officerDied' | 'succession' | 'lordFell';
 
 /** 本季真的發生的事；演出、小報、傳聞都該讀這份 */
 export interface LordWorldEvent {
@@ -286,7 +286,7 @@ function apply(d: Draft, lordId: string, order: LordOrder, option: LordOption, a
         case 'secretEnvoy':
             if (!target || !order.officerId) return 'failed';
             d.worldOfficers[order.officerId] = { status: 'envoy', withLordId: target, untilSeason: d.season + 1 };
-            editPact(d, lordId, target, { relation: 8 });
+            editPact(d, lordId, target, { relation: x.envoyRelation });
             event('envoy');
             return 'done';
         default: {
@@ -316,45 +316,21 @@ function check(order: LordOrder, option: LordOption | undefined, used: Set<strin
 }
 
 export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet[], map: WorldMapDef, rules: LordRules, seed: number): LordSeasonResult {
-    const random = seededRandom(seed * 2654435761 + input.season);
+    const random = seasonRandom(seed, input.season);
     const d = draftOf(input);
     const state = d as WorldState;
     const events: LordWorldEvent[] = [];
     const results: LordOrderResult[] = [];
     const besieged = new Set<string>();
 
-    for (const [officerId, o] of Object.entries(d.worldOfficers)) {
-        if (o.untilSeason !== undefined && o.untilSeason <= d.season) delete d.worldOfficers[officerId];
-    }
-
-    // 出手順序每季洗一次，同一座城不會永遠讓排前面的先搶
-    const queue = [...sheets];
-    for (let i = queue.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [queue[i], queue[j]] = [queue[j], queue[i]];
-    }
-    const seen = new Set<string>();
-    for (const sheet of queue) {
+    const byLord = new Map<string, LordOrderSheet>();
+    for (const sheet of sheets) {
         const lord = d.lords[sheet.lordId];
-        if (!lord || lord.fallen || sheet.season !== d.season || seen.has(sheet.lordId)) continue;
-        seen.add(sheet.lordId);
-        const used = new Set<string>();
-        const done: LordPastOrder[] = [];
-        sheet.orders.forEach((order, i) => {
-            // 前一條花掉的錢糧兵，下一條的可選清單會反映出來
-            const option = i < rules.maxOrders ? lordOptions(state, sheet.lordId, map, rules).find((o) => o.optionId === order.optionId) : undefined;
-            let outcome: LordOrderResult['outcome'] = 'rejected';
-            if (check(order, option, used)) {
-                used.add(order.optionId);
-                if (order.officerId) used.add(order.officerId);
-                outcome = apply(d, sheet.lordId, order, option, order.amount ?? 0, besieged, events, rules);
-            }
-            results.push({ lordId: sheet.lordId, order, outcome });
-            if (i < rules.maxOrders) done.push({ kind: order.kind, targetLordId: order.targetLordId, targetCityId: order.targetCityId, outcome });
-        });
-        const plan = planOf(d, sheet.lordId);
-        plan.policy = sheet.policy;
-        plan.lastOrders = done;
+        if (lord && !lord.fallen && sheet.season === d.season && !byLord.has(sheet.lordId)) byLord.set(sheet.lordId, sheet);
+    }
+    for (const lordId of turnOrder(Array.from(byLord.keys()), random)) {
+        // 排前面的可能已經把這一家滅了
+        if (!d.lords[lordId].fallen) applySheet(d, byLord.get(lordId)!, map, rules, besieged, events, results);
     }
 
     for (const w of d.worldWars) {
@@ -381,8 +357,83 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
 
     const ended = d.worldWars.filter((w) => !isActiveWar(w)).sort((p, q) => (q.endSeason ?? 0) - (p.endSeason ?? 0));
     d.worldWars = [...d.worldWars.filter(isActiveWar), ...ended].slice(0, WORLD_LIMITS.wars);
+    payUpkeep(d, events, rules);
     d.season += 1;
+    // 到期的人在下一季組局勢單前就回來
+    for (const [officerId, o] of Object.entries(d.worldOfficers)) {
+        if (o.untilSeason !== undefined && o.untilSeason <= d.season) delete d.worldOfficers[officerId];
+    }
     return { state, events, results };
+}
+
+/** 本季出手順序：先照 id 排好再用種子洗，跟命令單交來的先後無關 */
+function turnOrder(lordIds: readonly string[], random: () => number): string[] {
+    const queue = [...lordIds].sort();
+    for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    return queue;
+}
+
+/** 照一張命令單改草稿 */
+function applySheet(d: Draft, sheet: LordOrderSheet, map: WorldMapDef, rules: LordRules, besieged: Set<string>, events: LordWorldEvent[], results: LordOrderResult[]): void {
+    const used = new Set<string>();
+    const done: LordPastOrder[] = [];
+    sheet.orders.forEach((order, i) => {
+        // 前一條花掉的錢糧兵，下一條的可選清單會反映出來
+        const option = i < rules.maxOrders ? lordOptions(d as WorldState, sheet.lordId, map, rules).find((o) => o.optionId === order.optionId) : undefined;
+        let outcome: LordOrderResult['outcome'] = 'rejected';
+        if (check(order, option, used)) {
+            used.add(order.optionId);
+            if (order.officerId) used.add(order.officerId);
+            outcome = apply(d, sheet.lordId, order, option, order.amount ?? 0, besieged, events, rules);
+        }
+        results.push({ lordId: sheet.lordId, order, outcome });
+        if (i < rules.maxOrders) done.push({ kind: order.kind, targetLordId: order.targetLordId, targetCityId: order.targetCityId, outcome });
+    });
+    const plan = planOf(d, sheet.lordId);
+    plan.policy = sheet.policy;
+    plan.lastOrders = done;
+}
+
+const seasonRandom = (seed: number, season: number): (() => number) => seededRandom(seed * 2654435761 + season);
+
+/**
+ * 同步的本機腦用：照本季出手順序一家一家想，後面的看得到前面佔掉了什麼，不會搶同一件事被退。
+ * 交回的命令單再用同一個 seed 丟給 runLordSeason。遠端腦同時作答，撞到的仍由執行層退回。
+ */
+export function planLordSeason(input: WorldState, decide: (s: WorldState, lordId: string) => LordOrderSheet, map: WorldMapDef, rules: LordRules, seed: number): LordOrderSheet[] {
+    const d = draftOf(input);
+    const ids = Object.values(d.lords).filter((l) => !l.fallen).map((l) => l.id);
+    return turnOrder(ids, seasonRandom(seed, input.season)).map((lordId) => {
+        const sheet = decide(d as WorldState, lordId);
+        applySheet(d, sheet, map, rules, new Set<string>(), [], []);
+        return sheet;
+    });
+}
+
+/** 每季吃糧；不夠的部分有人逃散：先走閒兵，再走守軍（出征中的不散） */
+function payUpkeep(d: Draft, events: LordWorldEvent[], rules: LordRules): void {
+    const x = rules.exec;
+    for (const l of Object.values(d.lords)) {
+        if (l.fallen) continue;
+        const need = Math.ceil(l.troops * x.upkeepFood);
+        if (l.food >= need) { l.food -= need; continue; }
+        const short = need - l.food;
+        l.food = 0;
+        let left = Math.floor((short / x.upkeepFood) * x.desertShare);
+        const idle = Math.min(left, freeTroops(d as WorldState, l.id));
+        lose(d, l.id, idle);
+        left -= idle;
+        for (const cityId of citiesOf(d as WorldState, l.id)) {
+            const n = Math.min(left, d.worldCities[cityId].garrison);
+            d.worldCities[cityId].garrison -= n;
+            lose(d, l.id, n);
+            left -= n;
+        }
+        events.push({ season: d.season, kind: 'deserted', lordId: l.id });
+    }
 }
 
 /** 打到玩家城的仗：玩家戰場打完交回雙方戰損；攻方戰損按出兵比例分給盟軍 */
