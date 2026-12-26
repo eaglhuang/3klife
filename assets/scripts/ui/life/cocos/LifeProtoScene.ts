@@ -550,8 +550,10 @@ interface PracticeSpot {
 /** 店家入口（舊對話框與店門頁共用）：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉 */
 type ShopEntry = { id?: string; kind: 'play' | 'look' | 'extra' | 'close'; label: string; onTap?: () => void };
 
-@ccclass('LifeProtoScene')
+/** 手指移動超過這麼多（設計單位）就當拖曳 */
+const TAP_SLOP = 30;
 
+@ccclass('LifeProtoScene')
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
     private t: Translate = (k) => k;
@@ -4192,6 +4194,27 @@ export class LifeProtoScene extends Component {
         return true;
     }
 
+    /** 選單開著時點到另一個人：直接換人。點卡片、空白、原本那位回 false（只關選單） */
+    private switchFigure(e?: EventTouch): boolean {
+        const at = e?.getUILocation?.();
+        if (!at || !this.isShopInterior()) return false;
+        // 拖曳後放開不算點
+        const from = e?.getUIStartLocation?.();
+        if (from && Math.hypot(at.x - from.x, at.y - from.y) > TAP_SLOP) return false;
+        const x = at.x - this.w / 2;
+        const y = at.y - this.h / 2;
+        // 卡、底部鈕與信封蓋在小人上：那裡只關選單
+        const blocked = [...this.venueCardObstacles(), ...(this.venueCardAt ? [this.venueCardAt.card] : []), ...(this.mailRect ? [this.mailRect] : [])];
+        if (blocked.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h)) return false;
+        // 頭像欄畫在小人上面，先查它；箭頭算按鈕
+        if (this.avatarColumn?.onArrow(x, y)) return false;
+        const avatar = this.avatarColumn?.pickAt(x, y);
+        const hit = avatar ?? this.venueFigures?.pickAt(x, y);
+        if (!hit || hit === this.venueCard?.selectedId) return false;
+        if (avatar) this.onAvatarTap(avatar); else this.onVenueFigureTap(hit);
+        return true;
+    }
+
     /** 畫面下方的鈕（找人、城市地圖、我的作品、來打工、求助條） */
     private venueCardObstacles(): FindRect[] {
         const out: FindRect[] = [];
@@ -4300,6 +4323,7 @@ export class LifeProtoScene extends Component {
             obstacles: () => this.venueCardObstacles(),
             cardX: () => this.venueCardLeftX(),
             onCard: (at) => this.onVenueCard(at),
+            onOutside: (e) => this.switchFigure(e),
             say: (id, text) => { this.venueCard?.hideCard(); this.venueFigures?.say(id, text); },
             perform: (id, act) => { this.venueFigures?.playPair(id, act); },
             openStory: (id, line) => {

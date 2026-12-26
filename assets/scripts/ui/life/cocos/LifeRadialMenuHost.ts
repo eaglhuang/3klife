@@ -38,6 +38,8 @@ export interface LifeRadialMenuDeps {
     /** 一起吃飯／切磋的動作演出 */
     perform: (lifeId: string, act: 'eat' | 'spar') => void;
     say: (lifeId: string, text: string) => void;
+    /** 點到選單以外：自己處理掉回 true（例如直接換人）；沒給或回 false 就只關選單 */
+    onOutside?: (e: EventTouch) => boolean;
 }
 
 /** 按鈕上的現成手繪圖示（城市地圖表情圖） */
@@ -72,10 +74,15 @@ export class LifeRadialMenuHost {
         const stop = (e?: EventTouch): void => { if (e) e.propagationStopped = true; };
         scrim.on(Node.EventType.TOUCH_START, stop);
         scrim.on(Node.EventType.TOUCH_MOVE, stop);
-        scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.close(); });
+        scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.onScrimEnd(e); });
         const layout = fixed ?? radialLayout(at);
         for (const b of layout.buttons) if (b.id !== 'file' || this.o.onFile) this.addButton(root, b.id, b.x, b.y, layout.d);
         this.unsubLocale = services().i18n.onLocaleChanged(() => this.relabel());
+    }
+
+    private onScrimEnd(e: EventTouch): void {
+        if (!this.gift && this.o.onOutside?.(e)) return;
+        this.close();
     }
 
     private addButton(root: Node, id: RadialAction, x: number, y: number, d: number): void {
