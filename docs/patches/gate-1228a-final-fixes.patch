@@ -1,0 +1,413 @@
+From 297fedc66a608a828ceb4158c9945610ac866b66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:47:17 +0000
+Subject: [PATCH 1/5] =?UTF-8?q?fix(nurture-hub):=20=E5=9F=B9=E8=82=B2?=
+ =?UTF-8?q?=E9=99=A2=E9=96=8B=E8=91=97=E8=BD=89=E6=89=8B=E6=A9=9F=E7=89=88?=
+ =?UTF-8?q?=E9=9D=A2=E8=A6=81=E8=B7=9F=E8=91=97=E8=BD=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/ui/components/NurtureHubPage.ts   |  3 +
+ tests/NurtureHubSeam1228.test.ts              | 60 +++++++++++++++++++
+ 2 files changed, 63 insertions(+)
+ create mode 100644 tests/NurtureHubSeam1228.test.ts
+
+diff --git a/assets/scripts/ui/components/NurtureHubPage.ts b/assets/scripts/ui/components/NurtureHubPage.ts
+index f8cdf740c..e9d387a0f 100644
+--- a/assets/scripts/ui/components/NurtureHubPage.ts
++++ b/assets/scripts/ui/components/NurtureHubPage.ts
+@@ -8,6 +8,7 @@
+ import { Node, Sprite } from 'cc';
+ import { LOBBY_HALL_DOCK_IDS, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
+ import { buildNurtureHubView, nurtureHubActionOf, nurtureHubNews, type NurtureHubAction, type NurtureHubInput } from '../core/NurtureHubModel';
++import { markSelfRedrawing } from '../core/SelfRedrawingScreens';
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+ import { NURTURE_HUB_LAYOUT as L } from '../kit/UiHubLogic';
+ import {
+@@ -46,6 +47,8 @@ const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
+ 
+ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: string): NurtureHubHandle {
+     const root = uiNode(parent, 'NurtureHubPage');
++    // 尺寸一變自己重排：大廳的轉向閘門才會讓版面跟著轉
++    markSelfRedrawing(root);
+     const body = uiNode(root, 'Scenes');
+     const petals = uiNode(root, 'Petals').addComponent(AmbientWeatherLayer);
+     let chrome: Node | null = null;
+diff --git a/tests/NurtureHubSeam1228.test.ts b/tests/NurtureHubSeam1228.test.ts
+new file mode 100644
+index 000000000..be1ac90a9
+--- /dev/null
++++ b/tests/NurtureHubSeam1228.test.ts
+@@ -0,0 +1,60 @@
++// 培育院整頁的接線（1228 三線合併驗收）：轉向、底欄第三格、返回鍵、回培育院的輪詢
++import { Color, Component, Label, Node, UITransform } from 'cc';
++import { redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
++import { mountNurtureHub, type NurtureHubState } from '../assets/scripts/ui/components/NurtureHubPage';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++
++const state: NurtureHubState = { unveilCount: 0, academyTurn: null, shrineReady: false, lockTitle: () => '', gold: 1, gems: 1, food: 1, missionCount: 2, menuDot: false };
++
++function find(root: Node, name: string): Node | null {
++    if (root.name === name) return root;
++    for (const c of root.children) {
++        const hit = find(c, name);
++        if (hit) return hit;
++    }
++    return null;
++}
++function labels(root: Node): string[] {
++    const own = root.getComponent(Label)?.string;
++    return [...(own ? [own] : []), ...root.children.flatMap(labels)];
++}
++function mount(width: number, height: number): ReturnType<typeof mountNurtureHub> {
++    const host = new Node('Canvas');
++    host.addComponent(UITransform).setContentSize(width, height);
++    // 替身的 Component 沒有轉呼叫節點的方法（櫻花層畫 Graphics 要用）
++    Object.assign(Component.prototype, {
++        getComponent(this: { node: Node }, c: never) { return this.node.getComponent(c); },
++        addComponent(this: { node: Node }, c: never) { return this.node.addComponent(c); },
++    });
++    Object.assign(Color, { fromHEX: (out: unknown) => out });
++    return mountNurtureHub(host, { read: () => state, enter: () => undefined, dock: () => undefined, menu: () => undefined, back: () => undefined });
++}
++
++export function createNurtureHubSeam1228Suite(): TestSuite {
++    const suite = new TestSuite('NurtureHubSeam1228');
++
++    suite.test('培育院開著轉手機：版面要跟著轉（自己重排），關掉前不重載', () => withNodes(() => {
++        const manager = require('../assets/scripts/ui/core/OrientationManager');
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const hub = mount(1080, 2338);
++        assert.isTrue(redrawsOnResize(hub.node), '整頁要登記成會自己重排');
++        let gate: (to?: 'portrait' | 'landscape') => boolean = () => true;
++        const original = manager.setOrientationReloadGate;
++        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, {
++            _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
++            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false,
++            _activeCanvasHostNames: () => ['LobbyHallHost', 'NurtureHubPage'],
++            _overlayChildren: () => [{ name: 'NurtureHubPage', activeInHierarchy: true }].map((f) => Object.assign(hub.node, { activeInHierarchy: f.activeInHierarchy })),
++            _hostRebuildsOnRotate: () => false,
++        });
++        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
++        assert.isTrue(gate('landscape'), '版面要轉');
++        assert.isFalse(gate(), '重載會把培育院丟掉');
++        hub.destroy();
++    }));
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From ea56228fbfffea8fd10ec7ceb0dd881e6c8b0793 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:47:22 +0000
+Subject: [PATCH 2/5] =?UTF-8?q?fix(nurture-hub):=20=E5=BA=95=E6=AC=84?=
+ =?UTF-8?q?=E7=AC=AC=E4=B8=89=E6=A0=BC=E7=9B=B4=E6=A9=AB=E9=83=BD=E5=8F=AB?=
+ =?UTF-8?q?=E4=BB=BB=E5=8B=99=E4=B8=A6=E5=B8=B6=E4=BB=B6=E6=95=B8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/components/NurtureHubPage.ts |  6 +++---
+ assets/scripts/ui/scenes/LobbyScene.ts         |  2 +-
+ tests/NurtureHubSeam1228.test.ts               | 12 ++++++++++++
+ 3 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/ui/components/NurtureHubPage.ts b/assets/scripts/ui/components/NurtureHubPage.ts
+index e9d387a0f..497f43072 100644
+--- a/assets/scripts/ui/components/NurtureHubPage.ts
++++ b/assets/scripts/ui/components/NurtureHubPage.ts
+@@ -41,7 +41,8 @@ export interface NurtureHubHandle { node: Node; destroy(): void }
+ 
+ const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
+ const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
+-    sortie: ['dock_sortie', '出征'], generals: ['dock_generals', '武將'], domestic: ['dock_domestic', '內政'],
++    sortie: ['dock_sortie', '出征'], generals: ['dock_generals', '武將'], // 第三格直橫都是任務（內政收在 ☰），和大廳一致
++    domestic: ['dock_mission', '任務'],
+     training: ['dock_nurture', '培育'], shop: ['dock_shop', '商城'],
+ };
+ 
+@@ -144,8 +145,7 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: s
+         const w = (row - px(dock.gap) * (LOBBY_HALL_DOCK_IDS.length - 1)) / LOBBY_HALL_DOCK_IDS.length;
+         const low = -host.height / 2 + insets.bottom + px(dock.edge + dock.height / 2);
+         LOBBY_HALL_DOCK_IDS.forEach((id, i) => {
+-            // 直拿第三格是任務（內政收在 ☰），和大廳一致
+-            const [key, zhTW] = id === 'domestic' && portrait ? ['dock_mission', '任務'] : DOCK_TEXT[id];
++            const [key, zhTW] = DOCK_TEXT[id];
+             const button = mountUiButton(layer, {
+                 id: `hub.nurture.dock.${id}`, role: 'secondary', text: text(key, zhTW), selected: id === 'training',
+                 badge: id === 'domestic' && state.missionCount > 0 ? { kind: 'count', value: state.missionCount } : undefined,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b9398162b..1aeee7398 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2963,7 +2963,7 @@ export class LobbyScene extends Component {
+                     gold: wallet.gold,
+                     gems: wallet.gems,
+                     food: session.military.food,
+-                    missionCount: peekOrientation() === 'portrait' ? portraitMissionBadgeCount(this._portraitMissionSections()) : 0,
++                    missionCount: portraitMissionBadgeCount(this._portraitMissionSections()),
+                     menuDot: this._coreUxWire().hasDot(),
+                 };
+             },
+diff --git a/tests/NurtureHubSeam1228.test.ts b/tests/NurtureHubSeam1228.test.ts
+index be1ac90a9..eef8c7b32 100644
+--- a/tests/NurtureHubSeam1228.test.ts
++++ b/tests/NurtureHubSeam1228.test.ts
+@@ -56,5 +56,17 @@ export function createNurtureHubSeam1228Suite(): TestSuite {
+         hub.destroy();
+     }));
+ 
++    suite.test('底欄第三格直橫都叫「任務」（按了都開任務榜）', () => withNodes(() => {
++        for (const [w, h] of [[1080, 2338], [2338, 1080]]) {
++            const hub = mount(w, h);
++            const button = find(hub.node, 'UiButton:hub.nurture.dock.domestic');
++            assert.isTrue(!!button, `${w}x${h} 找不到第三格`);
++            const texts = labels(button as Node).join('|');
++            assert.contains(texts, '任務', `${w}x${h}`);
++            assert.contains(texts, '2', `${w}x${h} 件數紅點`);
++            hub.destroy();
++        }
++    }));
++
+     return suite;
+ }
+-- 
+2.43.0
+
+
+From 4901593c27f4796d636b95d0ad35c55baf45d660 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:47:27 +0000
+Subject: [PATCH 3/5] =?UTF-8?q?fix(nurture-hub):=20=E8=BF=94=E5=9B=9E?=
+ =?UTF-8?q?=E9=8D=B5=EF=BC=88ESC=EF=BC=89=E5=85=88=E9=97=9C=E5=9F=B9?=
+ =?UTF-8?q?=E8=82=B2=E9=99=A2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyScene.ts |  1 +
+ tests/NurtureHubSeam1228.test.ts       | 13 +++++++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1aeee7398..87f5a0733 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7506,6 +7506,7 @@ export class LobbyScene extends Component {
+         const targets = [
+             ...hosts.flatMap((host) => (host?.node?.isValid ? [{ node: host.node, close: () => { host.node.active = false; } }] : [])),
+             ...(this._missionScreensRef?.backTargets() ?? []),
++            ...(this._nurtureHub ? [{ node: this._nurtureHub.node, close: () => this._closeNurtureHub() }] : []),
+         ];
+         for (const target of targets) {
+             const node = target.node;
+diff --git a/tests/NurtureHubSeam1228.test.ts b/tests/NurtureHubSeam1228.test.ts
+index eef8c7b32..78af7e67d 100644
+--- a/tests/NurtureHubSeam1228.test.ts
++++ b/tests/NurtureHubSeam1228.test.ts
+@@ -68,5 +68,18 @@ export function createNurtureHubSeam1228Suite(): TestSuite {
+         }
+     }));
+ 
++    suite.test('返回鍵（ESC）：培育院開著時先關培育院', () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        let closed = 0;
++        Object.assign(scene, {
++            _cancelWineBond: null, _secondaryOverlayHosts: () => [], _missionScreensRef: null, _records: {}, _codex: {},
++            _nurtureHub: { node: { isValid: true, activeInHierarchy: true, uuid: 'hub', parent: { parent: null }, getSiblingIndex: () => 3 } },
++            _closeNurtureHub: () => { closed++; },
++        });
++        assert.isTrue(scene._closeTopLobbyOverlay());
++        assert.equals(1, closed);
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+
+
+From bd3cfd484859d6c365426e8f9477b1ff26136c96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:47:31 +0000
+Subject: [PATCH 4/5] =?UTF-8?q?fix(nurture-hub):=20=E9=87=8D=E9=96=8B?=
+ =?UTF-8?q?=E5=9F=B9=E8=82=B2=E9=99=A2=E6=99=82=E6=94=B6=E6=8E=89=E4=B8=8A?=
+ =?UTF-8?q?=E4=B8=80=E8=BC=AA=E5=9B=9E=E9=99=A2=E8=BC=AA=E8=A9=A2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/LobbyScene.ts |  1 +
+ tests/NurtureHubSeam1228.test.ts       | 14 ++++++++++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 87f5a0733..eb4981276 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2947,6 +2947,7 @@ export class LobbyScene extends Component {
+ 
+     private _openNurtureHub(openAt?: string): void {
+         const parent = this._lobbyHallHost?.node.parent ?? this.node;
++        this._stopNurtureReturn();
+         this._closeNurtureHub();
+         this._closeSecondaryOverlayHosts();
+         this._nurtureHub = mountNurtureHub(parent, {
+diff --git a/tests/NurtureHubSeam1228.test.ts b/tests/NurtureHubSeam1228.test.ts
+index 78af7e67d..7186dd27c 100644
+--- a/tests/NurtureHubSeam1228.test.ts
++++ b/tests/NurtureHubSeam1228.test.ts
+@@ -81,5 +81,19 @@ export function createNurtureHubSeam1228Suite(): TestSuite {
+         assert.equals(1, closed);
+     });
+ 
++    suite.test('重新打開培育院（首年目標「前往」、底欄）要收掉上一輪的回院輪詢，免得之後又自己跳出來', () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        const stopped: unknown[] = [];
++        const pending = (): void => undefined;
++        Object.assign(scene, {
++            _nurtureReturn: pending, unschedule: (f: unknown) => { stopped.push(f); },
++            _lobbyHallHost: null, node: {}, _closeNurtureHub: () => { throw new Error('stop-here'); },
++        });
++        try { scene._openNurtureHub(); } catch (e) { assert.contains(String(e), 'stop-here'); }
++        assert.equals(1, stopped.length);
++        assert.isTrue(scene._nurtureReturn === null);
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+
+
+From d45b0f38816e323174a5ca228c24d1fc98b14e2a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:47:53 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?fix(battle):=20=E7=9C=8B=E6=95=B4=E7=9B=A4?=
+ =?UTF-8?q?=EF=BC=8F=E9=9B=99=E6=8C=87=E7=B8=AE=E6=94=BE=E9=96=8B=E8=91=97?=
+ =?UTF-8?q?=E6=89=93=E5=96=AE=E6=8C=91=EF=BC=8C=E6=94=B6=E9=8F=A1=E5=BE=8C?=
+ =?UTF-8?q?=E5=BA=95=E5=9C=96=E4=B8=8D=E5=86=8D=E8=B7=91=E6=8E=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/battle/views/DuelZoomRig.ts    | 23 +++++++++++++++++--
+ .../scripts/battle/views/SceneBackground.ts   |  2 ++
+ tests/DuelStaging.test.ts                     | 20 ++++++++++++++++
+ 3 files changed, 43 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/battle/views/DuelZoomRig.ts b/assets/scripts/battle/views/DuelZoomRig.ts
+index ae3b3155c..279f717a6 100644
+--- a/assets/scripts/battle/views/DuelZoomRig.ts
++++ b/assets/scripts/battle/views/DuelZoomRig.ts
+@@ -5,11 +5,18 @@ import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom, type ViewRect } from '../
+ 
+ /** 主相機只用到視口 */
+ export interface DuelCamera { isValid: boolean; rect: Rect; camera?: { update(force: boolean): void } | null }
+-export interface DuelZoomBackground { setZoom(zoom: ScreenZoom | null): void }
++export interface DuelZoomBackground {
++  setZoom(zoom: ScreenZoom | null): void;
++  /** 推鏡前底圖已有的縮放（直拿雙指縮放／看整盤） */
++  readonly currentZoom?: ScreenZoom | null;
++}
+ 
+ export class DuelZoomRig {
+   private baseRect: ViewRect = { x: 0, y: 0, width: 1, height: 1 };
+   private lastRect: ViewRect | null = null;
++  private baseZoom: ScreenZoom | null = null;
++  /** 上次推鏡寫進底圖的值；undefined＝目前沒在推 */
++  private lastZoom: ScreenZoom | undefined;
+   private readonly overlayBase: { x: number; y: number; scale: number };
+ 
+   constructor(
+@@ -43,6 +50,18 @@ export class DuelZoomRig {
+       this.overlayRoot.setPosition(at.x + at.scale * base.x, at.y + at.scale * base.y, 0);
+       this.overlayRoot.setScale(at.scale * base.scale, at.scale * base.scale, 1);
+     }
+-    this.background?.setZoom(identity ? null : zoom);
++    this.applyBackground(identity ? null : zoom);
++  }
++
++  private applyBackground(zoom: ScreenZoom | null): void {
++    const background = this.background;
++    if (!background) return;
++    const current = background.currentZoom ?? null;
++    // 直拿鏡頭自己改過（轉向、雙指）：以新的為底
++    if (current !== this.lastZoom) this.baseZoom = current;
++    const base = this.baseZoom;
++    const next = !zoom ? base : !base ? zoom : { s: zoom.s * base.s, tx: zoom.s * base.tx + zoom.tx, ty: zoom.s * base.ty + zoom.ty };
++    background.setZoom(next);
++    this.lastZoom = zoom && next ? next : undefined;
+   }
+ }
+diff --git a/assets/scripts/battle/views/SceneBackground.ts b/assets/scripts/battle/views/SceneBackground.ts
+index 69d222160..cc4e8bed2 100644
+--- a/assets/scripts/battle/views/SceneBackground.ts
++++ b/assets/scripts/battle/views/SceneBackground.ts
+@@ -144,6 +144,8 @@ export class SceneBackground extends Component {
+     private zoom: ScreenZoom | null = null;
+ 
+     /** 單挑推鏡：底圖跟棋盤套同一個畫面縮放；null＝還原 */
++    get currentZoom(): ScreenZoom | null { return this.zoom; }
++
+     setZoom(zoom: ScreenZoom | null): void {
+         this.zoom = zoom;
+         this.syncBoardView();
+diff --git a/tests/DuelStaging.test.ts b/tests/DuelStaging.test.ts
+index bcec29649..92db8182e 100644
+--- a/tests/DuelStaging.test.ts
++++ b/tests/DuelStaging.test.ts
+@@ -129,6 +129,26 @@ export function createDuelStagingSuite(): TestSuite {
+     assert.equals('-0.5,0.1,2,0.6', [camera.rect.x, camera.rect.y, camera.rect.width, camera.rect.height].join(','));
+   });
+ 
++  suite.test('雙指縮放／看整盤開著打單挑：底圖推鏡疊在原縮放上，收鏡後原縮放還在', () => {
++    const base = { s: 0.8, tx: 0.1, ty: 0.1 };
++    const background = { currentZoom: base as typeof base | null, setZoom(z: typeof base | null) { this.currentZoom = z; } };
++    const camera = { isValid: true, rect: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 } } as any;
++    const root = { isValid: true, position: { x: 0, y: 0 }, scale: { x: 1 }, setPosition() {}, setScale() {} } as any;
++    const rig = new DuelZoomRig(camera, root, background, 1000, 500);
++    const plan = duelZoomPlan(0.5, 0.3, true);
++    rig.apply(plan);
++    rig.apply(plan);
++    assert.equals((plan.s * base.s).toFixed(6), background.currentZoom!.s.toFixed(6));
++    assert.equals((plan.s * base.tx + plan.tx).toFixed(6), background.currentZoom!.tx.toFixed(6));
++    rig.apply(NO_ZOOM);
++    assert.equals(base, background.currentZoom);
++    // 演出中轉向：直拿鏡頭清掉縮放，收鏡不可把舊縮放放回去
++    rig.apply(plan);
++    background.setZoom(null);
++    rig.apply(NO_ZOOM);
++    assert.equals(null, background.currentZoom);
++  });
++
+   suite.test('手感：一般輕震 0.05、暴擊中震 0.08、閃避不震、最後一擊重震加閃白', () => {
+     assert.equals('light,0.05', [duelImpact({ dodged: false }, false).shake, duelImpact({ dodged: false }, false).hitStopSec].join(','));
+     assert.equals('medium,0.08,crit', (({ shake, hitStopSec, word }) => [shake, hitStopSec, word].join(','))(duelImpact({ dodged: false, crit: true }, false)));
+-- 
+2.43.0
+
