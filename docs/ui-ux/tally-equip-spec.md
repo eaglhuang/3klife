@@ -22,7 +22,7 @@
 - `assets/scripts/ui/kit/UiTallyCard.ts`：`mountTallyCard`（尺寸用 `slot`）
 - `assets/scripts/ui/kit/UiTallyList.ts`：`mountTallyCardList`
 - `assets/scripts/ui/kit/UiPopup.ts`（確認窗）、`UiButton.ts`
-- 型別在 `UiTallyTypes.ts`；用法看 `docs/ui-ux/`
+- 型別在 `UiTallyTypes.ts`；用法看 `docs/ui-ux/ui-tally-card-interface.md`、`ui-kit-interface.md`
 
 ## 規則照抄這裡（舊頁現在的行為）
 `assets/scripts/ui/components/character-ds3/CharacterDs3AptitudeChild.ts`：
@@ -47,5 +47,5 @@
 - 完成前「更多」鈕不可拿掉。
 
 ## 之後同一批
-定位、特質、壽命、精力、來源、師承補進資料頁；版本圖鑑併入「資料」。舊頁來源都在 `assets/scripts/ui/components/`：壽命、精力在 `GeneralDetailBasicsChild.ts`，師承在 `GeneralMentorLine.ts`，定位、特質在 `GeneralDetailOverviewChild.ts`，隱藏因子在 `HiddenFactorText.ts`。
+定位、特質、壽命、精力、來源、師承補進資料頁；版本圖鑑併入「資料」。舊頁來源在 `assets/scripts/ui/components/general-detail/`：壽命、精力在 `GeneralDetailBasicsChild.ts`，師承在 `GeneralMentorLine.ts`，定位、特質在 `GeneralDetailOverviewChild.ts`，隱藏因子在 `assets/scripts/ui/core/HiddenFactorText.ts`。
 寄宿戰魂、傳承譜與道場之後再搬（等 UIUX 版面）；專家視圖開關不搬。
