@@ -121,6 +121,10 @@
     "assets/scripts/battle/views/TileBuffInfoCard.ts": {
       "B1": 2
     },
+    "assets/scripts/battle/views/UltLandingFx.ts": {
+      "K2": 1,
+      "P1": 1
+    },
     "assets/scripts/battle/views/UnitRenderer.ts": {
       "B1": 6
     },
@@ -844,7 +848,7 @@
     },
     "assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts": {
       "B1": 4,
-      "K2": 1
+      "K2": 2
     },
     "assets/scripts/ui/life/cocos/LifeVenueRosterRailView.ts": {
       "K2": 1
@@ -966,7 +970,7 @@
     "assets/scripts/ui/world/WorldMapPanel.ts": {
       "B1": 5,
       "B2": 2,
-      "K2": 4,
+      "K2": 5,
       "P1": 1
     },
     "assets/scripts/ui/world/anim/FrontierPlayback.ts": {
