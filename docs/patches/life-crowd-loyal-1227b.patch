@@ -1,0 +1,356 @@
+From 2eb0a2b4c05a8f89b400f006b80ec4777e8279ff Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:21:40 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E5=88=A5=E5=9C=8B=E8=AB=B8?=
+ =?UTF-8?q?=E4=BE=AF=E9=BA=BE=E4=B8=8B=E3=80=81=E4=BF=98=E8=99=9C=E8=88=87?=
+ =?UTF-8?q?=E5=87=BA=E4=BD=BF=E4=B8=AD=E7=9A=84=E4=BA=BA=E4=B8=8D=E5=86=8D?=
+ =?UTF-8?q?=E5=87=BA=E7=8F=BE=E5=9C=A8=E7=8E=A9=E5=AE=B6=E7=9A=84=E5=9F=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/core/life/LifeCityPresence.ts  | 24 ++++++++++
+ .../core/life/LifeCityPresence.ts.meta        |  9 ++++
+ .../GeneralDetailPortraitWire.ts              |  5 +-
+ .../scripts/ui/life/cocos/LifeCityAbsent.ts   | 30 ++++++++++++
+ .../ui/life/cocos/LifeCityAbsent.ts.meta      |  9 ++++
+ .../scripts/ui/life/cocos/LifeCityMapPanel.ts |  3 +-
+ .../ui/life/cocos/LifeCityQHeadLayer.ts       |  5 +-
+ .../scripts/ui/life/cocos/LifeStreetEntry.ts  | 19 ++++++--
+ .../ui/life/cocos/LifeWhereaboutsZh.ts        |  2 +
+ assets/scripts/ui/scenes/LobbyScene.ts        |  2 +-
+ i18n-requests/1227-b-life-crowd-loyal.json    |  7 +++
+ tests/LifeCityPresence.test.ts                | 48 +++++++++++++++++++
+ 12 files changed, 153 insertions(+), 10 deletions(-)
+ create mode 100644 assets/scripts/core/life/LifeCityPresence.ts
+ create mode 100644 assets/scripts/core/life/LifeCityPresence.ts.meta
+ create mode 100644 assets/scripts/ui/life/cocos/LifeCityAbsent.ts
+ create mode 100644 assets/scripts/ui/life/cocos/LifeCityAbsent.ts.meta
+ create mode 100644 i18n-requests/1227-b-life-crowd-loyal.json
+ create mode 100644 tests/LifeCityPresence.test.ts
+
+diff --git a/assets/scripts/core/life/LifeCityPresence.ts b/assets/scripts/core/life/LifeCityPresence.ts
+new file mode 100644
+index 000000000..a7ea34946
+--- /dev/null
++++ b/assets/scripts/core/life/LifeCityPresence.ts
+@@ -0,0 +1,24 @@
++/**
++ * LifeCityPresence — 誰不會出現在玩家的城（純邏輯，不 import cc）
++ *
++ * 別國諸侯與麾下（未滅亡勢力的名冊；名冊還沒掛上時退回 rival-rosters.json）＋我方大牢裡的俘虜。
++ * 勢力滅亡後，它的人視為在野，可以上街。
++ */
++import type { RivalWorld } from '../systems/RivalNations';
++
++export type RivalRosterTable = Readonly<Record<string, { readonly generals: readonly string[] }>>;
++
++export function cityOutsiderIds(world: RivalWorld, table: RivalRosterTable, held: Iterable<string>): Set<string> {
++    const out = new Set<string>(held);
++    const known = new Set<string>();
++    for (const nation of world.nations) {
++        known.add(nation.id);
++        if (nation.fallen) continue;
++        const ids = nation.officerRoster?.officers.map((o) => o.generalId) ?? table[nation.id]?.generals ?? [];
++        ids.forEach((id) => out.add(id));
++    }
++    for (const nationId of Object.keys(table)) {
++        if (!known.has(nationId)) table[nationId].generals.forEach((id) => out.add(id));
++    }
++    return out;
++}
+diff --git a/assets/scripts/core/life/LifeCityPresence.ts.meta b/assets/scripts/core/life/LifeCityPresence.ts.meta
+new file mode 100644
+index 000000000..f4eeef1be
+--- /dev/null
++++ b/assets/scripts/core/life/LifeCityPresence.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "73452007-f612-4b13-a968-98862ca01c30",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index 83ce9ba10..b005f84f3 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -24,8 +24,7 @@ import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../component
+ import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+ import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
+ import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
+-import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
+-import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
++import { openStreetEntry, openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
+ import { generalDetailText } from './GeneralDetailUxText';
+ import { relationTypeLabelOf } from './GeneralRelationText';
+ import { SKIN } from './GeneralDetailSkin';
+@@ -184,7 +183,7 @@ function handlersOf(): GeneralDetailHandlers {
+         // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
+         onGoLife: () => {
+             const canvas = director.getScene()?.getChildByName('Canvas');
+-            if (canvas) LifeProtoEntry.openStreet(canvas);
++            if (canvas) openStreetEntry(canvas);
+         },
+         onOpenRelations: () => {
+             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
+diff --git a/assets/scripts/ui/life/cocos/LifeCityAbsent.ts b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts
+new file mode 100644
+index 000000000..6a643bdc3
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts
+@@ -0,0 +1,30 @@
++/** 把「誰不在城裡」接到遊戲現況：大街名單、找人頁與分區地圖共用 */
++import { services } from '../../../core/managers/ServiceLoader';
++import { cityOutsiderIds, type RivalRosterTable } from '../../../core/life/LifeCityPresence';
++import { NOT_AWAY, type Whereabouts } from '../../../core/life/LifeWhereabouts';
++import rivalRostersJson from '../../../../resources/data/rival-rosters.json';
++
++const ROSTERS = (rivalRostersJson as unknown as { nations: RivalRosterTable }).nations;
++
++/** 別國諸侯與麾下、大牢俘虜（遊戲 id） */
++export function outsiderIds(): Set<string> {
++    const session = services().session;
++    return cityOutsiderIds(session.rivals, ROSTERS, session.heldPrisonerIds());
++}
++
++/** 我方武將被俘或出使中（占用表沒有的兩種）；其他情況回 null */
++export function captiveOrEnvoy(realId: string): Whereabouts | null {
++    const session = services().session;
++    if (session.roster.some((g) => g.id === realId && !!(g as { captivity?: unknown }).captivity)) {
++        return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.captive' };
++    }
++    if (session.governanceAssignments.some((a) => a.generalUid === realId && a.task === 'diplomacy')) {
++        return { ...NOT_AWAY, away: true, placeKey: 'life.where.place.envoy' };
++    }
++    return null;
++}
++
++/** 分區地圖亂數補位時要避開的人：城外的人，以及我方所有武將（在城的已由名單帶入） */
++export function mapFillerExcluded(): string[] {
++    return Array.from(outsiderIds()).concat(services().session.roster.map((g) => g.id));
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeCityAbsent.ts.meta b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts.meta
+new file mode 100644
+index 000000000..4808e6a94
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeCityAbsent.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "2461a5ae-d71e-4aa9-b3e4-8c72711ffc57",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index 396ad6af5..78ee87870 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -5,6 +5,7 @@
+  * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
+  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
+  */
++import { mapFillerExcluded } from './LifeCityAbsent';
+ import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+ import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
+ import catalogJson from '../../../../resources/data/life-skill-catalog.json';
+@@ -478,7 +479,7 @@ export class LifeCityMapPanel extends Component {
+             onScroll,
+             heads: layer ? {
+                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
+-                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id)),
++                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
+                 slot: layer.slot(),
+             } : undefined,
+             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,
+diff --git a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+index f249f2ea9..51d7724ab 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+@@ -40,7 +40,7 @@ export interface CityQHeadOptions {
+     readonly bounce?: boolean;
+ }
+ 
+-/** 沒有全身圖的平民路人不上街 */
++/** 本地平民：沒有全身圖，平常不抽；名人不夠補位時才用他們的頭像補上 */
+ const CIVILIANS = ['drunkard', 'scholar', 'blacksmith'];
+ const ACT_TICK_SEC = 1.5;
+ const norm = (id: string): string => id.replace(/_/g, '-');
+@@ -132,7 +132,8 @@ export class LifeCityQHeadLayer extends Component {
+         const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
+         const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
+         const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
+-        const cast = mine.concat(extra).slice(0, roads.count);
++        const locals = all.filter((c) => CIVILIANS.indexOf(c.id) >= 0 && taken.indexOf(norm(c.id)) < 0);
++        const cast = mine.concat(extra, locals).slice(0, roads.count);
+         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
+         const crowd = newUiNode('Crowd', this.node);
+         this.signNode = newUiNode('Signs', this.node);
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index 5f0be9f26..8b7112250 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -8,6 +8,7 @@
+  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
+  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
+  */
++import { captiveOrEnvoy, outsiderIds } from './LifeCityAbsent';
+ import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { withTapSfx } from '../../core/UiTapSfx';
+@@ -96,6 +97,12 @@ export async function openStreetLifeProfile(canvas: Node, generalId: string): Pr
+     return button ? button.enterAndShowProfile(generalId) : false;
+ }
+ 
++/** 別的畫面要「去生活圈」：走和大廳鈕完全相同的進街流程（真名冊、城外的人不上街） */
++export function openStreetEntry(canvas: Node): void {
++    LifeStreetEntryButton.install(canvas);
++    canvas.getChildByName(ENTRY_NODE)?.getComponent(LifeStreetEntryButton)?.enter();
++}
++
+ function toReal(g: GeneralConfig): RealGeneral {
+     return { id: g.id, name: g.name, gender: g.gender, faction: g.faction as unknown as string };
+ }
+@@ -319,6 +326,10 @@ export class LifeStreetEntryButton extends Component {
+         return scene ? scene.openLifeProfile(generalId) : false;
+     }
+ 
++    public enter(): void {
++        this.onTap();
++    }
++
+     private onTap(): void {
+         const state = currentStreetEntryState();
+         const s = services();
+@@ -338,14 +349,16 @@ export class LifeStreetEntryButton extends Component {
+         try {
+             const owned = ownedLivingGenerals(s.session.roster).map(toReal);
+             // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
++            // 別國諸侯與麾下、大牢俘虜不在城裡：抽人前先拿掉，名額由在野與本地的人補上
++            const outsiders = outsiderIds();
+             const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
+-                owned.map((g) => g.id), s.session.gameTime.totalSeasonsElapsed);
++                owned.map((g) => g.id).concat(Array.from(outsiders)), s.session.gameTime.totalSeasonsElapsed);
+             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
+                 .filter((g) => g.kind === 'visitor').map((g) => g.id).concat(seasonPick.map((id) => toLifeId(id))));
+             let visitors: RealGeneral[] = [];
+             try {
+                 const all = await s.resource.loadJson<GeneralConfig[]>('data/generals');
+-                visitors = all.filter((g) => wanted.has(toLifeId(g.id))).map(toReal);
++                visitors = all.filter((g) => wanted.has(toLifeId(g.id)) && !outsiders.has(g.id)).map(toReal);
+             } catch {
+                 visitors = [];
+             }
+@@ -354,7 +367,7 @@ export class LifeStreetEntryButton extends Component {
+             const budget = (budgetJson as unknown as { tiers: Record<string, { maxActors: number }> }).tiers[(streetJson as unknown as { tier: string }).tier];
+             // 行蹤唯一來源：占用登記＋出征倒數（同一份判斷，街上名單與找人頁共用）
+             const occupancy = s.session.occupancyHost.service;
+-            const whereaboutsNow = (realId: string) => whereaboutsOf(realId, occupancy.query(realId),
++            const whereaboutsNow = (realId: string) => captiveOrEnvoy(realId) ?? whereaboutsOf(realId, occupancy.query(realId),
+                 s.session.gameTime.totalSeasonsElapsed, Date.now(), s.session.travel);
+             const roster = buildStreetRoster({
+                 retainers: owned,
+diff --git a/assets/scripts/ui/life/cocos/LifeWhereaboutsZh.ts b/assets/scripts/ui/life/cocos/LifeWhereaboutsZh.ts
+index 2f03f1144..f85c036ba 100644
+--- a/assets/scripts/ui/life/cocos/LifeWhereaboutsZh.ts
++++ b/assets/scripts/ui/life/cocos/LifeWhereaboutsZh.ts
+@@ -12,6 +12,8 @@ export const LIFE_WHEREABOUTS_ZH: Readonly<Record<string, string>> = {
+     'life.where.place.medical': '養傷中',
+     'life.where.place.academy': '在學府上課',
+     'life.where.place.mentor': '在學府教課',
++    'life.where.place.captive': '被俘，不在城裡',
++    'life.where.place.envoy': '出使中',
+     'life.where.back_next_season': '下一季回來',
+     'life.where.back_seasons': '{0} 季後回來',
+     'life.where.back_hours': '約 {0} 小時後回來',
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c2d72eb79..c5e17928a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2875,7 +2875,7 @@ export class LobbyScene extends Component {
+     /** 沒結業過任何人（舊存檔沒有 lastAcademyGraduate，改看名冊上的結業評等） */
+     private _neverGraduated(): boolean {
+         const { session } = services();
+-        return !session.lastAcademyGraduate && !session.roster.some((g) => !!g.graduationRating);
++        return !session.lastAcademyGraduate && !session.roster.some((g) => !!(g as { graduationRating?: unknown }).graduationRating);
+     }
+ 
+     private _openAcademyFlow(): void {
+diff --git a/i18n-requests/1227-b-life-crowd-loyal.json b/i18n-requests/1227-b-life-crowd-loyal.json
+new file mode 100644
+index 000000000..06ce1e0b3
+--- /dev/null
++++ b/i18n-requests/1227-b-life-crowd-loyal.json
+@@ -0,0 +1,7 @@
++{
++  "task": "1227-b-life-crowd-loyal",
++  "requests": [
++    { "key": "life.where.place.captive", "zhTW": "被俘，不在城裡", "screen": "找人頁", "maxWidth": 220, "note": "我方武將被俘" },
++    { "key": "life.where.place.envoy", "zhTW": "出使中", "screen": "找人頁", "maxWidth": 220, "note": "內政指派出使" }
++  ]
++}
+diff --git a/tests/LifeCityPresence.test.ts b/tests/LifeCityPresence.test.ts
+new file mode 100644
+index 000000000..0064743dc
+--- /dev/null
++++ b/tests/LifeCityPresence.test.ts
+@@ -0,0 +1,48 @@
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { cityOutsiderIds, type RivalRosterTable } from '../assets/scripts/core/life/LifeCityPresence';
++import { createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { pickStreetVisitorIds, POOL_PICK_PER_SEASON } from '../assets/scripts/ui/life/StreetVisitorPool';
++
++const read = <T>(name: string): T => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data', name), 'utf8')) as T;
++const table = read<{ nations: RivalRosterTable }>('rival-rosters.json').nations;
++const pool = read<{ ids: string[] }>('life-street-visitor-pool.json').ids;
++
++export function createLifeCityPresenceSuite(): TestSuite {
++    const suite = new TestSuite('LifeCityPresence（別國的人不在城裡）');
++    const world = createRivalWorld();
++
++    suite.test('新局：曹操、諸葛亮、孫權與麾下都在城外；名冊沒掛上時退回資料表', () => {
++        const out = cityOutsiderIds(world, table, []);
++        for (const id of ['cao-cao', 'zhuge-liang', 'sun-quan', 'xiahou-dun', 'lu-bu']) assert.equals(true, out.has(id), id);
++        assert.equals(false, out.has('cai-yan'));
++    });
++
++    suite.test('滅亡勢力的人算在野；大牢俘虜不上街', () => {
++        const fallen: RivalWorld = { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, fallen: true } : n)) };
++        const out = cityOutsiderIds(fallen, table, ['cai-yan']);
++        assert.equals(false, out.has('cao-cao'));
++        assert.equals(true, out.has('cai-yan'));
++        assert.equals(true, out.has('zhuge-liang'));
++    });
++
++    suite.test('每一季扣掉城外的人，訪客仍抽得滿 24 位（街不會空）', () => {
++        const out = cityOutsiderIds(world, table, []);
++        for (let season = 0; season < 12; season++) {
++            const pick = pickStreetVisitorIds(pool, Array.from(out), season);
++            assert.equals(POOL_PICK_PER_SEASON, pick.length);
++            assert.equals(0, pick.filter((id) => out.has(id)).length);
++        }
++    });
++
++    suite.test('非洛陽開局（商人，揚州）：真的 GameSession，江東君臣一樣不在城裡', () => {
++        const session = new GameSession();
++        session.setPlayerOriginId('merchant');
++        const out = cityOutsiderIds(session.rivals, table, session.heldPrisonerIds());
++        for (const id of ['sun-quan', 'zhou-yu', 'cao-cao', 'liu-bei', 'zhuge-liang']) assert.equals(true, out.has(id), id);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
