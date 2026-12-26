@@ -6,14 +6,14 @@
 // CharacterDs3EquipChild — UCUF ChildPanel for tab "Equip".
 // Wire this into the CompositePanel's _switchToTab routing table.
 
-import { Button } from 'cc';
+import { Button, Node, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
 import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
 import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/HeirloomCardView';
-import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf } from './EquipBindPathPolicy';
+import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
 import { SKIN } from '../../general-detail/GeneralDetailSkin';
 import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
 import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
@@ -31,6 +31,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
     private _gearPickView: GearPickPanelView | null = null;
     /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
     private _slotTaps: Map<EquipSlot, () => void> | null = null;
+    /** 已經跟著大小變化重擺圖示的名字節點 */
+    private readonly _iconFollows = new WeakSet<Node>();
 
     public override async onMount(_spec: Record<string, unknown>): Promise<void> {
         UCUFLogger.info(LogCategory.LIFECYCLE, '[CharacterDs3EquipChild] onMount', { rootPath: CharacterDs3EquipChild.ROOT_PATH });
@@ -104,7 +106,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
             const card = cards[i];
             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
-            this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon));
+            this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
             this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, card?.name ?? '');
             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
             this._setLabelText(`EquipRarity_${slot}`, '');
@@ -113,10 +115,22 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
     }
 
     /** 格內圖示只有這裡畫；字只關掉顯示、節點還在，版面高度不變。缺圖載不到就露出原本的字 */
-    private _setEquipIcon(nodeName: string, icon: { path: string | null; glyph: boolean }): void {
+    private _setEquipIcon(nodeName: string, icon: { path: string | null; glyph: boolean }, nameNodeName: string): void {
         const label = ds3Label(this.binder, this.hostNode, nodeName);
         if (!label) return;
-        ds3Icon(label.node, icon.path, EQUIP_ICON.size, 0, EQUIP_ICON.y, (shown) => { if (label.isValid) label.enabled = icon.glyph && !shown; });
+        const nameNode = ds3Label(this.binder, this.hostNode, nameNodeName)?.node;
+        const y = (): number => equipIconY(nameNode?.getComponent(UITransform)?.height ?? 0);
+        const place = (): void => { if (label.isValid) label.node.getChildByName('GearIcon')?.setPosition(0, y(), 0); };
+        // 嵌進新版分頁時名字框會放大、離開時還原：圖示跟著挪
+        if (nameNode && !this._iconFollows.has(nameNode)) {
+            this._iconFollows.add(nameNode);
+            nameNode.on(Node.EventType.SIZE_CHANGED, place);
+        }
+        ds3Icon(label.node, icon.path, EQUIP_ICON.size, 0, y(), (shown) => {
+            if (!label.isValid) return;
+            label.enabled = icon.glyph && !shown;
+            place();
+        });
     }
 
     private _setHeirloomCard(card: HeirloomCardView): void {

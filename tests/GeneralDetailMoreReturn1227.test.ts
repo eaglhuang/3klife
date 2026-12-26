@@ -27,5 +27,11 @@ export function createGeneralDetailMoreReturn1227Suite(): TestSuite {
         assert.isTrue(more.includes("if (screen.page === 'gear') void attachEquip(open);"));
         assert.isTrue(more.includes('else void open.host.resetLegacyTab();'));
     });
+    suite.test('按「更多」先把借走的裝備內容還給舊畫面，再藏新畫面', () => {
+        const wire = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts'), 'utf8');
+        const more = wire.slice(wire.indexOf('onMore: () => {'), wire.indexOf('onGoLife'));
+        const detach = more.indexOf('screen.detachEmbed();');
+        assert.isTrue(detach >= 0 && detach < more.indexOf('screen.node.active = false;'));
+    });
     return suite;
 }

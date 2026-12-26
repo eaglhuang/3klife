@@ -39,6 +39,7 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
 import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -1111,7 +1112,8 @@ export class LobbyHallScreenBinder {
 
     private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
         const opt = this._landscapeStageOptions(designHeight);
-        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
+        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
+        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */

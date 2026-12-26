@@ -80,7 +80,7 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
         mask.fill();
         uiPlace(panel, l.panel);
         MaterialPlate.attach(panel, { kind: 'panel', material });
-        uiWrite(title, uiString(view.title), l.title, UI_KIT.bodyFont + 2);
+        uiWrite(title, uiString(view.title), l.title, view.titleCss ?? UI_KIT.bodyFont + 2);
         uiInk(title, material);
         uiPlace(content, l.content);
         buttons.forEach((b, i) => b.place(l.buttons[i].x, l.buttons[i].y, l.buttons[i].w, l.buttons[i].h));

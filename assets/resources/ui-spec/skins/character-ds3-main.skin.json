@@ -10110,11 +10110,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10127,12 +10127,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
@@ -10220,11 +10220,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10237,12 +10237,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
@@ -10330,11 +10330,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10347,12 +10347,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
@@ -10440,11 +10440,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10457,12 +10457,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
@@ -10550,11 +10550,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10567,12 +10567,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }
@@ -10633,11 +10633,11 @@
             "radius": null,
             "stops": [
               {
-                "color": "rgb(42, 37, 32)",
+                "color": "#2e60b8",
                 "offset": 0
               },
               {
-                "color": "rgb(26, 22, 18)",
+                "color": "#17396f",
                 "offset": 1
               }
             ]
@@ -10650,12 +10650,12 @@
         "angle": 180,
         "stops": [
           {
-            "color": "surfaceSepia",
+            "color": "#2e60b8",
             "offset": 0,
             "opacity": 1
           },
           {
-            "color": "unmappedColor",
+            "color": "#17396f",
             "offset": 1,
             "opacity": 1
           }

@@ -166,7 +166,8 @@ function handlersOf(): GeneralDetailHandlers {
             if (page === 'gear') void attachEquip(open);
         },
         onMore: () => {
-            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
+            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來。裝備頁借走的內容要先還回去
+            screen.detachEmbed();
             screen.node.active = false;
             screen.setDwellVisible(false);
             open.host.onRequestCloseIntercept = () => {

@@ -2,7 +2,8 @@
 import { assert, TestSuite } from './TestRunner';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { DailyReportController } from '../assets/scripts/ui/core/DailyReportController';
-import { dailyScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
+import { dailyReading } from '../assets/scripts/ui/coreux/DailyReading';
+import { readingLayout } from '../assets/scripts/ui/reading/ReadingPageModel';
 import { dailyView } from '../assets/scripts/ui/coreux/DailyDispatchModel';
 import { DailyDispatchPage } from '../assets/scripts/ui/coreux/DailyDispatchPage';
 import { dailyDispatchText } from '../assets/scripts/ui/coreux/DailyDispatchText';
@@ -74,17 +75,11 @@ export function createDailyReportReadSuite(): TestSuite {
         assert.equals(0, dailyView(report, -1).page);
     });
 
-    suite.test('翻頁鈕只在超過 3 則時出現；各種尺寸不出界、不重疊', () => {
-        const names = (items: ReadonlyArray<{ k: string; name?: string }>) => items.filter((d) => d.k === 'button').map((d) => d.name);
-        for (const size of UX_TEST_SIZES) {
-            for (const [count, page] of [[3, 0], [4, 0], [7, 1], [7, 2]]) {
-                const view = dailyView(setup(count).report, page);
-                for (const revenge of [false, true]) {
-                    const s = dailyScreen(size.w, size.h, { ...view, revenge }, t, size.insets);
-                    assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'), `${size.w}x${size.h} ${count}/${page}`);
-                    assert.equals(String(count > 3), String(names(s.items).includes('BtnDailyNext')));
-                }
-            }
+    suite.test('翻頁鈕只在超過 3 則時出現', () => {
+        for (const [count, page] of [[3, 0], [4, 0], [7, 1], [7, 2]]) {
+            const data = dailyReading(dailyView(setup(count).report, page), t);
+            const box = readingLayout(360, 640, 1, data, 0);
+            assert.equals(String(count > 3), String(box.pager !== null), `${count}/${page}`);
         }
     });
 

@@ -1,0 +1,26 @@
+{
+  "task": "reading-page-1227b",
+  "requests": [
+    {
+      "key": "ui.season_report.title",
+      "zhTW": "季度戰報",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "閱讀頁標題"
+    },
+    {
+      "key": "ui.season_report.hall",
+      "zhTW": "大廳任務",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "區段名"
+    },
+    {
+      "key": "ui.season_report.bond",
+      "zhTW": "結緣名單",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "區段名"
+    }
+  ]
+}

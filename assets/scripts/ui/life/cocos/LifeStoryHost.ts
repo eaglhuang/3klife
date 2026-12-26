@@ -128,6 +128,8 @@ export interface LifeStoryHostOpts {
     walkTo(lifeId: string, sceneId: string): boolean;
     bodyH(lifeId: string): number;
     headH(): number;
+    /** 選填：街頭寒暄先說本人台詞（turn 0 開頭、1 回話）；回 null 用通用句 */
+    voiceLine?(lifeId: string, partnerLifeId: string, turn: number): string | null;
     rnd?: () => number;
     /** 選填：小劇場資料（預設讀 life-theater-30.json） */
     theaters?: unknown;
@@ -1235,8 +1237,16 @@ export class LifeStoryHost {
     }
 
     private say(lifeId: string, key: string, emote: CityEmote = 'exclaim'): void {
-        const text = this.lineText(key);
+        const text = this.streetVoice(lifeId, key) ?? this.lineText(key);
         if (isShowableLine(text, key)) this.showBubble(lifeId, text, emote);
+    }
+
+    /** 大街閒聊鍵換成本人台詞 */
+    private streetVoice(lifeId: string, key: string): string | null {
+        const pair = key.indexOf('life.street.chat.') === 0 ? this.peekPair() : null;
+        if (!pair?.target || !this.o.voiceLine) return null;
+        const opening = lifeId === pair.actor;
+        return this.o.voiceLine(lifeId, opening ? pair.target : pair.actor, opening ? 0 : 1);
     }
 
     /** 泡泡＝左邊動作圖示＋一句話 */
