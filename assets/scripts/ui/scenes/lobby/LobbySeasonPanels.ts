@@ -21,6 +21,7 @@ import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward
 import { Year1GoalsPanel } from '../../components/Year1GoalsPanel';
 import { TodayThreeTasksCard } from '../../components/TodayThreeTasksCard';
 import { buildTodayThreeView } from '../../../core/systems/TodayThreeTasks';
+import { measureTodayThreeTopRow } from './TodayThreeTopRow';
 import { Year1GoalsController, type Year1GoalsSessionPort } from '../../core/Year1GoalsController';
 import { claimYear1GoalReward } from '../../../core/systems/Year1GoalsReward';
 import type { YearEndRankingResult } from '../../../core/systems/YearEndRankingService';
@@ -118,6 +119,8 @@ export function mountTodayThree(ctx: LobbySeasonPanelsContext): void {
     card.mount(ctx.panelT, {
         onItem: (target) => onTodayThreeItem(ctx, target),
         onToggle: (collapsed) => { services().session.setTodayThreeCollapsed(collapsed); refreshTodayThree(ctx); },
+        topRow: () => measureTodayThreeTopRow(ctx.node),
+        canDismiss: () => !ctx.isOpeningInProgress() && services().session.openingPhase === null && !isTodayThreeCovered(ctx.node.children),
     });
     ctx.todayThreeCard = card;
     ctx.sessionEventUnsubscribers.push(
