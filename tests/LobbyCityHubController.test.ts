@@ -6,7 +6,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import {
-    LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, buildLobbyCityHubView, categoryButtonId,
+    LOBBY_CATEGORIES, NURTURE_HUB_ACTIONS, LOBBY_SUB_SLOTS, actionAt, buildLobbyCityHubView, categoryButtonId,
     cityMorale, cityPopulation, populationText, toggleCategory, type LobbyCityHubInput,
 } from '../assets/scripts/ui/core/LobbyCityHubController';
 
@@ -30,7 +30,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
     const suite = new TestSuite('LobbyCityHubController (主大廳城池主視覺)');
 
     suite.test('五類收納涵蓋大廳所有功能入口，不重複', () => {
-        const actions = LOBBY_CATEGORIES.flatMap(c => c.items.map(i => i.id));
+        const actions = [...LOBBY_CATEGORIES.flatMap(c => c.items), ...NURTURE_HUB_ACTIONS].map(i => i.id);
         assert.equals(27, actions.length, '出巡（PROG-2-12584）；幕府大廳已移出選單（PROG-2-9116）；含祠堂（PROG-2-1958）、榮譽牆（PROG-2-12295）、監獄（PROG-2-12385）、關係圖鑑（PROG-2-2123）、通行證（PROG-2-2197）、學府（PROG-2-9189）');
         assert.equals(actions.length, new Set(actions).size);
         assert.equals(7, LOBBY_SUB_SLOTS);

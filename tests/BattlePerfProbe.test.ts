@@ -48,7 +48,8 @@ export function createBattlePerfProbeSuite(): TestSuite {
     suite.test('棋盤：底色材質開 instancing，shader 走 CCGetWorldMatrix', () => {
         const board = read('assets/scripts/battle/views/BoardRenderer.ts');
         assert.isTrue(board.includes('defines: instanced ? { USE_INSTANCING: true } : undefined'));
-        assert.equals(2, board.split('            true\n        );').length - 1);
+        // 平常不畫格子，底色材質只剩水域一種
+        assert.equals(1, board.split('            true\n        );').length - 1);
         const effect = read('assets/resources/effects/board-jelly.effect');
         assert.isTrue(effect.includes('#include <legacy/local-batch>'));
         assert.isTrue(effect.includes('CCGetWorldMatrix(matWorld)'));

@@ -79,7 +79,9 @@ export function createLobbyPrisonEntrySuite(): TestSuite {
     });
 
     suite.test('選單不溢出：每個類別（含隱藏與顯示監獄）橫式面板容得下、直式（1080）按鈕不出界', () => {
-        for (const c of LOBBY_CATEGORIES) {
+        // 培育沒有子選單（點了直接開培育院整頁），只剩有子選單的類別需要量面板
+        assert.equals('nurture', LOBBY_CATEGORIES.filter((c) => c.items.length === 0).map((c) => c.id).join(','));
+        for (const c of LOBBY_CATEGORIES.filter((c) => c.items.length > 0)) {
             for (const hidden of [undefined, new Set<LobbyActionId>(['prison'])]) {
                 const n = visibleCategoryItems(c, hidden).length;
                 const layout = computeSubMenuLayout(n);

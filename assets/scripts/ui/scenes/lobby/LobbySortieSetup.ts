@@ -7,7 +7,10 @@ import { Canvas, type Node, UITransform, Widget, view } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { getBattleSkillPresentation } from '../../../shared/BattleSkillPresentation';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
-import { TROOP_COUNTER_MAP } from '../../../core/config/Constants';
+import { Faction, TROOP_COUNTER_MAP } from '../../../core/config/Constants';
+import { GeneralUnit } from '../../../core/models/GeneralUnit';
+import { BattleSkillSourceTranslator } from '../../../battle/skills/adapters/BattleSkillSourceTranslator';
+import { ultimateDisplayName } from '../../../battle/shared/UltimateNameLabel';
 import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../../core/config/TallyCardCatalog';
 import { mainTerrainOf, type TallyVerdict } from '../../../core/systems/TallyMatchup';
 import type { TallyCardData } from '../../../shared/TallyCardContract';
@@ -75,6 +78,8 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
         rarity: card.rarity,
         affinity: card.affinity,
     }));
+    // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
+    const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
     // 守方 = 大廳開戰用的當前關卡敵將（與開戰時取的 _currentEncounter() 同一來源）
     const sortie = new SortieSetupController({
         session: services().session,
@@ -84,6 +89,13 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
             battleKind: () => ctx.currentEncounter()?.battleKind,
             pairAffinity: (a, b) => services().session.pairAffinity(a, b),
         },
+        deputyCast: (commander) => ({
+            tactics: castTactics,
+            ultimates: castUltimates,
+            primaryTacticId: new BattleSkillSourceTranslator(() => castTactics).resolvePrimarySeedTacticDescriptor(new GeneralUnit({ ...commander, faction: Faction.Player }))?.tacticId ?? null,
+            skillName: (skillId, fallback) => { const presented = getBattleSkillPresentation(skillId).name; return presented !== skillId ? presented : fallback; },
+            ultimateName: (id, fallback) => ultimateDisplayName(id, fallback, (key, zh) => { const text = services().i18n.t(key); return text === key ? zh : text; }),
+        }),
         getEnemyGeneral: () => {
             const enemyId = ctx.currentEncounter()?.enemyGeneralId;
             return enemyId ? ctx.generals.find((g) => g.id === enemyId) ?? null : null;
