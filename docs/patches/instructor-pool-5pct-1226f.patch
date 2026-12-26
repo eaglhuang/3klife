@@ -194,7 +194,7 @@ index 4e61187070..1c7c980f39 100644
      }
      return { meta: changed ? { ...meta, pity } : meta, migrated };
 diff --git a/assets/scripts/core/gacha/GachaRateTable.ts b/assets/scripts/core/gacha/GachaRateTable.ts
-index 8bfbee239d..305f1475c7 100644
+index 8bfbee239d..5f7ff19475 100644
 --- a/assets/scripts/core/gacha/GachaRateTable.ts
 +++ b/assets/scripts/core/gacha/GachaRateTable.ts
 @@ -6,6 +6,7 @@
@@ -205,20 +205,16 @@ index 8bfbee239d..305f1475c7 100644
  
  /** 稀有度由高到低；不在表內的等階排最後 */
  const TIER_ORDER: readonly string[] = ['SSR', 'SR', 'R'];
-@@ -22,11 +23,31 @@ function entryText(e: RewardPoolEntryView, nameOf: (nameKey: string | null, entr
+@@ -22,11 +23,27 @@ function entryText(e: RewardPoolEntryView, nameOf: (nameKey: string | null, entr
      return `${nameOf(e.nameKey, e.entryId)} ${formatRatePercent(e.rate)}`;
  }
  
-+/** 公示要多寫「含保底約多少」與兌換規則的獎池（使用者 12/26 裁決：教官池） */
++/** 公示要多寫「含保底約多少」的獎池；兌換規則與舊抽數但書跟兌換頁一起上（使用者 12/26 裁決：教官池） */
 +export const RATE_EXTRA_POOL_ID = 'POOL_SUPPORT';
 +
 +export const RATE_EXTRA_ZH_TEXT: Readonly<Record<string, string>> = {
 +    'gacha.support.rates.combined.title': '含保底機率',
 +    'gacha.support.rates.combined': 'SSR 含保底約 {0}%',
-+    'gacha.support.rates.exchange.title': '累計兌換',
-+    'gacha.support.rates.exchange': '每累計 200 抽可換一張自選 SSR，可重複；兌換頁尚未開放',
-+    'gacha.support.rates.oldpulls.title': '舊抽數',
-+    'gacha.support.rates.oldpulls': '只計入早期紀錄的抽數；之後到本次改版前的不計',
 +};
 +
 +export type RateTextLookup = (key: string, ...args: string[]) => string;
@@ -238,7 +234,7 @@ index 8bfbee239d..305f1475c7 100644
      const rows: GachaRateRow[] = [];
      const rank = (t: string): number => { const i = TIER_ORDER.indexOf(t); return i < 0 ? TIER_ORDER.length : i; };
      const ordered = [...view.tiers].sort((a, b) => rank(a.tier) - rank(b.tier));
-@@ -51,6 +72,13 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
+@@ -51,6 +68,11 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
          const soft = p.softStartAt !== null ? `第 ${p.softStartAt} 抽起機率漸升，` : '';
          rows.push({ title: `${p.tier === 'SSR' ? 'SSR' : `${p.tier} 以上`} 保底`, detail: `${soft}第 ${p.hardAt} 抽必出（目前 ${p.counter} 抽，下一抽 ${formatRatePercent(p.nextPullRate)}）` });
      }
@@ -246,8 +242,6 @@ index 8bfbee239d..305f1475c7 100644
 +        const t = (key: string, ...args: string[]): string => extraText(lookup, key, ...args);
 +        const combined = (longRunTierRates(view).SSR ?? 0) * 100;
 +        rows.push({ title: t('gacha.support.rates.combined.title'), detail: t('gacha.support.rates.combined', combined.toFixed(2)) });
-+        rows.push({ title: t('gacha.support.rates.exchange.title'), detail: t('gacha.support.rates.exchange') });
-+        rows.push({ title: t('gacha.support.rates.oldpulls.title'), detail: t('gacha.support.rates.oldpulls') });
 +    }
      if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
      return rows;
@@ -291,10 +285,10 @@ index 2222f3c3a6..668e00df9b 100644
          return { texts, actives, enabled };
      }
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 5e4037ba25..171ff39004 100644
+index 416846c734..f4343958ac 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -10722,7 +10722,7 @@ export class LobbyScene extends Component {
+@@ -10730,7 +10730,7 @@ export class LobbyScene extends Component {
          const rows = buildPoolDetailRows(dto, wallet);
          // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
          const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
@@ -304,7 +298,7 @@ index 5e4037ba25..171ff39004 100644
      }
  
 diff --git a/docs/遊戲規格文件/系統規格書/學府支援卡與教官池規格書-shards/shard-h.md b/docs/遊戲規格文件/系統規格書/學府支援卡與教官池規格書-shards/shard-h.md
-index f1a3c5c85b..2ed6d7dd0e 100644
+index f1a3c5c85b..5de61265c7 100644
 --- a/docs/遊戲規格文件/系統規格書/學府支援卡與教官池規格書-shards/shard-h.md
 +++ b/docs/遊戲規格文件/系統規格書/學府支援卡與教官池規格書-shards/shard-h.md
 @@ -10,36 +10,38 @@
@@ -352,7 +346,7 @@ index f1a3c5c85b..2ed6d7dd0e 100644
  - 計數存 `rewardMeta.pity[gacha.support.ssr／gacha.support.sr]`；抽到更高階就同時歸零較低階的階梯（1186 §12.3）。
  - UP 規則：SSR UP 佔比 50%，**不做大保底**（沒有「下一次必 UP」），避免與軟保底雙重疊加。
 +- 累計兌換（使用者 12/26 裁決，取代 11/22 的無累計兌換）：每累計 200 抽得 1 次資格，可換任一張 SSR 教官卡，可重複累計。抽數存 `rewardMeta.pity[gacha.support.pulls]`，已換次數存 `gacha.support.exchanged`。兌換頁尚未開放（版面待 UIUX）。
-+- 舊抽數：只補得到舊紀錄 `gachaPity['mentor-pool'].pullCount`；改走共通 API 之後、本次更新之前的抽數沒有完整紀錄，不計。機率公示要寫明。
++- 舊抽數：只補得到舊紀錄 `gachaPity['mentor-pool'].pullCount`；改走共通 API 之後、本次更新之前的抽數沒有完整紀錄，不計。兌換說明與這條但書跟兌換頁一起公示（12/26 分兩步上）。
  - 機率說明面板內容與規則：1186 §12.4 全部適用；每張卡的個別機率由 `reward.pools` 展開，UI 不手寫。
  
  ## 18. 重複卡：傳承與材料轉換
@@ -422,10 +416,10 @@ index 9b5236591c..96d2399151 100644
  - 小保底：`pull_count % 50 == 0 → guarantee SR+`
 diff --git a/i18n-requests/support-pool-5pct-1226f.json b/i18n-requests/support-pool-5pct-1226f.json
 new file mode 100644
-index 0000000000..fa787e995f
+index 0000000000..bb6a4a712d
 --- /dev/null
 +++ b/i18n-requests/support-pool-5pct-1226f.json
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,19 @@
 +{
 +  "task": "support-pool-5pct-1226f",
 +  "requests": [
@@ -441,71 +435,31 @@ index 0000000000..fa787e995f
 +      "zhTW": "SSR 含保底約 {0}%",
 +      "screen": "gacha",
 +      "maxWidth": 14,
-+      "note": "{0}＝長期實際百分比，例 5.55"
-+    },
-+    {
-+      "key": "gacha.support.rates.exchange.title",
-+      "zhTW": "累計兌換",
-+      "screen": "gacha",
-+      "maxWidth": 6,
-+      "note": "公示列標題"
-+    },
-+    {
-+      "key": "gacha.support.rates.exchange",
-+      "zhTW": "每累計 200 抽可換一張自選 SSR，可重複；兌換頁尚未開放",
-+      "screen": "gacha",
-+      "maxWidth": 30,
-+      "note": "公示內文；兌換頁還沒做，翻譯不可暗示現在能換"
-+    },
-+    {
-+      "key": "gacha.support.rates.oldpulls.title",
-+      "zhTW": "舊抽數",
-+      "screen": "gacha",
-+      "maxWidth": 6,
-+      "note": "公示列標題"
-+    },
-+    {
-+      "key": "gacha.support.rates.oldpulls",
-+      "zhTW": "只計入早期紀錄的抽數；之後到本次改版前的不計",
-+      "screen": "gacha",
-+      "maxWidth": 30,
-+      "note": "舊玩家累計抽數的但書"
++      "note": "{0}＝長期實際百分比，例 5.56"
 +    }
 +  ]
 +}
 diff --git a/i18n-requests/support-pool-5pct-1226f.translations.json b/i18n-requests/support-pool-5pct-1226f.translations.json
 new file mode 100644
-index 0000000000..36407dae4f
+index 0000000000..e392f56ed7
 --- /dev/null
 +++ b/i18n-requests/support-pool-5pct-1226f.translations.json
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,18 @@
 +{
 +  "task": "support-pool-5pct-1226f",
 +  "note": "zh-CN/en/ja 草譯（雲端 B 線），請翻譯管理員校對；zhTW 留在請求檔。",
 +  "translations": {
 +    "zh-CN": {
 +      "gacha.support.rates.combined.title": "含保底概率",
-+      "gacha.support.rates.combined": "SSR 含保底约 {0}%",
-+      "gacha.support.rates.exchange.title": "累计兑换",
-+      "gacha.support.rates.exchange": "每累计 200 抽可换一张自选 SSR，可重复；兑换页尚未开放",
-+      "gacha.support.rates.oldpulls.title": "旧抽数",
-+      "gacha.support.rates.oldpulls": "只计入早期记录的抽数；之后到本次改版前的不计"
++      "gacha.support.rates.combined": "SSR 含保底约 {0}%"
 +    },
 +    "en": {
 +      "gacha.support.rates.combined.title": "With pity",
-+      "gacha.support.rates.combined": "SSR with pity: about {0}%",
-+      "gacha.support.rates.exchange.title": "Exchange",
-+      "gacha.support.rates.exchange": "Each 200 pulls: pick 1 SSR, repeatable. Page not open yet",
-+      "gacha.support.rates.oldpulls.title": "Past pulls",
-+      "gacha.support.rates.oldpulls": "Only early records count, not later ones"
++      "gacha.support.rates.combined": "SSR with pity: about {0}%"
 +    },
 +    "ja": {
 +      "gacha.support.rates.combined.title": "天井込み",
-+      "gacha.support.rates.combined": "SSR天井込み約{0}%",
-+      "gacha.support.rates.exchange.title": "累計交換",
-+      "gacha.support.rates.exchange": "200回毎にSSR1枚を選んで交換可（何度でも）。画面は準備中",
-+      "gacha.support.rates.oldpulls.title": "過去の回数",
-+      "gacha.support.rates.oldpulls": "初期記録分のみ加算。以後更新前の分は対象外"
++      "gacha.support.rates.combined": "SSR天井込み約{0}%"
 +    }
 +  }
 +}
@@ -596,7 +550,7 @@ index a1ca229327..0df414b0d8 100644
          const shop = openShop('gacha-general');
          const view = shop.getView();
 diff --git a/tests/SupportPoolRoll.test.ts b/tests/SupportPoolRoll.test.ts
-index 4513f4e701..60fbd90a92 100644
+index 4513f4e701..0f6290596b 100644
 --- a/tests/SupportPoolRoll.test.ts
 +++ b/tests/SupportPoolRoll.test.ts
 @@ -1,8 +1,9 @@
@@ -700,7 +654,7 @@ index 4513f4e701..60fbd90a92 100644
      });
  
      suite.test('教官池只收連線券：銀兩、黃金、靈玉都被擋（TC-SUP-13）；連線券夠付就過', () => {
-@@ -225,17 +256,23 @@ export function createSupportPoolRollSuite(): TestSuite {
+@@ -225,17 +256,22 @@ export function createSupportPoolRollSuite(): TestSuite {
          const nameOf = (nameKey: string | null, id: string): string => cards.cards.find((c) => c.nameKey === nameKey)?.name ?? id;
          const rows = buildRateTableRows(view!, nameOf);
          const detailOf = (prefix: string): string => rows.filter((r) => r.title.startsWith(prefix)).map((r) => r.detail).join('　');
@@ -722,10 +676,9 @@ index 4513f4e701..60fbd90a92 100644
 +        assert.isTrue(rows.some((r) => r.title === '公開版本' && r.detail.startsWith('2026-12-26')), '公開版本號隨機率調整更新');
 +        const rowOf = (title: string): string => rows.find((r) => r.title === title)!.detail;
 +        assert.equals('SSR 含保底約 5.56%', rowOf('含保底機率'));
-+        assert.contains(rowOf('累計兌換'), '兌換頁尚未開放');
-+        assert.contains(rowOf('舊抽數'), '本次改版前的不計');
++        assert.isTrue(rows.every((r) => !/兌換|舊抽數/.test(r.title + r.detail)), '兌換說明跟兌換頁一起上（12/26 分兩步）');
 +        const other = buildRateTableRows({ ...view!, poolId: 'POOL_OTHER' }, nameOf);
-+        assert.isTrue(other.every((r) => r.title !== '含保底機率' && r.title !== '累計兌換'), '其他池不加這幾列');
++        assert.isTrue(other.every((r) => r.title !== '含保底機率'), '其他池不加這一列');
          assert.equals(['SSR', 'SR', 'R'].join(), [...new Set(rows.filter((r) => / 共 /.test(r.title)).map((r) => r.title.split(' ')[0]))].join(), '由高到低');
      });
  
