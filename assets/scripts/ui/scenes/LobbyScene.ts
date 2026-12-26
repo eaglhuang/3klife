@@ -3,6 +3,7 @@ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+import { coverDeadline } from '../../shared/CoverDeadline';
 import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
 import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
@@ -1670,7 +1671,8 @@ export class LobbyScene extends Component {
                 key: 'lobby.save-load-timeout',
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
-                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve(true) }],
+                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => { if (!coverDeadline.retry()) resolve(true); } }, // 整頁重來：原本的讀檔請求可能永遠不回
+                    { label: this._saveLoadText('ui.save_paused.reload', '重新整理'), onClick: () => { if (!coverDeadline.retry()) resolve(true); } }],
             });
         });
     }
