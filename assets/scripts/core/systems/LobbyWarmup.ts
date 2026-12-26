@@ -5,7 +5,7 @@
  * json 用 resources.preload（只下載、不增加引用計數），之後 ResourceManager.loadJson 照常載入與釋放。
  */
 
-/** 進大廳到可操作之前會讀的 json（任務小檔另案合併，不在這裡） */
+/** 進大廳到可操作之前會讀的 json（任務定義用合併檔） */
 export const LOBBY_WARMUP_JSON: readonly string[] = [
     'data/generals', 'data/skills', 'data/vfx-effects', 'data/season-modifiers',
     'data/starter-youth-config', 'data/starter-seedling-config', 'data/encounters',
@@ -13,6 +13,7 @@ export const LOBBY_WARMUP_JSON: readonly string[] = [
     'data/lobby-mount-config', 'data/rival-rosters', 'data/troops', 'data/ai-difficulty',
     'data/annual-ranking-config', 'data/battle-weather-season', 'data/tactic-autofill-rules',
     'data/tactic-counter-tags', 'data/master/tactic-library',
+    'data/mission-balance', 'data/mission-themes', 'data/mission-boards', 'data/mission-index', 'data/mission-cards', 'data/mission-defs-bundle',
 ];
 
 /** 標題可按之後再等一下才開始，讓標題自己的圖與音效先拿到頻寬 */

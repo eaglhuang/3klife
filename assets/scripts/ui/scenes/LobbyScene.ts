@@ -1322,9 +1322,16 @@ export class LobbyScene extends Component {
             services().session.setGeneralTemplates(this._generals);
             // 出巡快照結算放在 session／獎勵服務就緒後（發放成功才清快照）
             void this._settleInflightOuting();
-            const encounterEnvelope = await services().resource.loadJson<{ encounters: EncounterConfig[] }>(
-                'data/encounters', { tags: ['LobbyScene'] }
-            );
+            // 五份設定一起讀（原本一件接一件各一次往返）；後四份讀不到各自用預設，不擋大廳
+            const optional = (path: string): Promise<{ raw?: unknown; error?: unknown }> =>
+                services().resource.loadJson<unknown>(path, { tags: ['LobbyScene'] }).then((raw) => ({ raw }), (error: unknown) => ({ error }));
+            const [encounterEnvelope, defenseData, newsData, gazetteData, scheduleData] = await Promise.all([
+                services().resource.loadJson<{ encounters: EncounterConfig[] }>('data/encounters', { tags: ['LobbyScene'] }),
+                optional('data/year-end-defense'),
+                optional('data/season-news-rules'),
+                optional('data/season-gazette-pool'),
+                optional('data/stage-season-schedule'),
+            ]);
             const allEncounters = encounterEnvelope.encounters ?? [];
             // 守城戰（PROG-2-9425）由年終流程開打，不進大廳開戰清單
             this._encounters = allEncounters.filter((e) => !e.extreme && e.battleKind !== 'defense');
@@ -1332,28 +1339,32 @@ export class LobbyScene extends Component {
             this._defenseEncounters = allEncounters.filter((e) => e.battleKind === 'defense');
             // 年終守城三檔（PROG-2-9426）：讀不到用預設檔位
             try {
-                this._yearEndDefense = parseYearEndDefenseConfig(await services().resource.loadJson<unknown>('data/year-end-defense', { tags: ['LobbyScene'] }));
+                if (defenseData.error) throw defenseData.error;
+                this._yearEndDefense = parseYearEndDefenseConfig(defenseData.raw);
             } catch (defenseError) {
                 this._yearEndDefense = DEFAULT_YEAR_END_DEFENSE;
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 年終守城設定載入失敗，改用預設檔位', defenseError);
             }
             // 季末小報規則（PROG-2-10150）：讀不到或壞掉用內建預設，不擋大廳
             try {
-                this._seasonNewsRules = parseSeasonNewsRules(await services().resource.loadJson<unknown>('data/season-news-rules', { tags: ['LobbyScene'] }));
+                if (newsData.error) throw newsData.error;
+                this._seasonNewsRules = parseSeasonNewsRules(newsData.raw);
             } catch (newsError) {
                 this._seasonNewsRules = DEFAULT_SEASON_NEWS_RULES;
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季末小報規則載入失敗，改用預設', newsError);
             }
             // 三國小報頭條／吐槽池（PROG-2-gazette）：讀不到就沿用固定句，不擋大廳
             try {
-                this._seasonGazettePool = parseSeasonGazettePool(await services().resource.loadJson<unknown>('data/season-gazette-pool', { tags: ['LobbyScene'] }));
+                if (gazetteData.error) throw gazetteData.error;
+                this._seasonGazettePool = parseSeasonGazettePool(gazetteData.raw);
             } catch (gazetteError) {
                 this._seasonGazettePool = null;
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 三國小報池載入失敗，沿用固定句', gazetteError);
             }
             // 季節關卡排程（PROG-2-9421）：讀不到就不設季節閘門，不擋大廳
             try {
-                this._stageSeasonSchedule = parseStageSeasonSchedule(await services().resource.loadJson<unknown>('data/stage-season-schedule', { tags: ['LobbyScene'] }));
+                if (scheduleData.error) throw scheduleData.error;
+                this._stageSeasonSchedule = parseStageSeasonSchedule(scheduleData.raw);
             } catch (scheduleError) {
                 this._stageSeasonSchedule = null;
                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 季節關卡排程載入失敗，改為不設季節閘門', scheduleError);
