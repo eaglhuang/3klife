@@ -6974,6 +6974,8 @@ export class LobbyScene extends Component {
     private _hostRebuildsOnRotate(name: string): boolean {
         // 虎符總覽不換版面，但編制頁重建時會把它收掉
         if (name === 'TallyOverviewPortrait') return true;
+        // 季事件窗尺寸一變就保留內容重排（EventModalView）；按住舊版面的話，卡片會大過畫面被切掉
+        if (name === 'SeasonEventHost') return true;
         const host = this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName(name)?.getComponent(UIScreenPreviewHost);
         return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
     }
