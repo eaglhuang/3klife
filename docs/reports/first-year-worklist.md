@@ -1,9 +1,32 @@
-# 第一年改造工單（底版 origin/cloud/stack-1228-a @ 120504ebb1；只讀程式，未實機、未跑測試）
+# 第一年改造工單（重查底版 origin/cloud/stack-1228-a @ 01c750fbdf；未實機。工項表行號仍是 120504ebb1 的，動工前重找）
 
 縮寫：S=assets/scripts；GS=S/core/managers/GameSession.ts；L=S/ui/scenes/LobbyScene.ts；OP=S/ui/core/LobbyOpeningPanels.ts；D=assets/resources/data。
 「讀碼推論」＝看程式推得、沒有跑過。工時＝代理實作加相關單元測試的分鐘數，粗估。
 
+## 零、不需新欄位、現在就能動工（依序）
+
+| 序 | 工項 | 狀態（stack 最新頭） | 動工前還缺什麼（缺的可先用暫代值） |
+|--|--|--|--|
+|1|1＋2 開關與六少年開局|已寫在 wt-fy 的本地 commit，未進疊層|無|
+|2|6 的前半：六少年特許出戰＋主將不退回 zhang-fei|未做（`storyExemptIds` 沒人傳）|無|
+|3|5 黃巾關資料（按新流程過濾）|未做|敵將數值先下修暫代|
+|4|6 後半＋7 觸發與代打驗收|未做|台詞槽、交情算法（先固定趙雲）|
+|5|8 打贏後加入名冊|未做|問 D（下方）|
+|6|11＋12 守城夜少主與生父查法|未做；`adultTemplateOf` 已公開，可沿用|生父三位人選、少主名字|
+|7|14＋13 結業還原、同人衝突|14 血量與適性已補（BattleRoster `settleAcademyVitals`），五維未接|14 是否也要還原五維|
+|8|3＋4 開場幕序、第一年畫面閘|未做|劇本、翻譯鍵、大廳留哪些鈕|
+|9|15 第一年不打年終守城|未做|問 E；現在沒人能出戰會直接判輸（R16 已進疊層），新流程開著必須處理|
+|10|9＋10 阿米名帖與不早出現|未做|台詞、名帖與輪廓圖|
+|11|18＋19＋20 生活主畫面、第二年銜接、測試|未做|劇本春夏做到哪|
+
+工項 16（程式與測試可先寫，欄位格式經 Duet 看過才進疊層）、17（接在 16 後）另列；21 最後。
+開關在序 2～4、序 8 完成前只供開發：畫面仍會演六將登場、轉蛋、三選一，之後名冊卻只有六少年；黃巾仗也還沒得打。
+
 ## 一、定案與已完成
+
+總 PM 裁定：①州主城當出生城，城名一律用變數。②阿米信袋只套武將池。③十連重轉鈕不動。④少主生父三位人選避開招募池。⑤進度欄位一併給 Duet，使用者同意前不動存檔。
+欄位現況（信箱 to-cloud/20261227-0530）：`pendingAcademyYearSeasons` 使用者同意加、等 Duet 看格式；`storyFlow` 未同意，先用現有資料判斷。
+
 
 定案：玩家本人不上戰場，由六位少年裡交情最深的武力型帶隊（預設趙雲）另帶 1～2 位；少主是出征武將託付的孩子，守城夜由玩家收養，父親＝那位武將、血統天賦照生父、舊存檔少主不動；打贏後來投的名單排除八位少年角色成年版；第一次十連由阿米在打贏黃巾當天傍晚登場；春夏不出現阿米；舊存檔一律不變；不拆現在能玩的流程，開關並存，整條走得通才切換。
 線索季事件框架（260 分）已准，**不屬本工單**。首戰新底圖與不畫格子（R28）由本機做，雲端只收。
@@ -18,31 +41,31 @@
 
 ## 二、開關與「新存檔」判定
 
-- 新設定檔 D/first-year-flow.json：`firstYearRework`（預設 false）、`academyTakesOneYear`（預設 false）。驗收用網址參數 `?firstYear=1`。倉庫沒找到現成旗標機制。
+- D/first-year-flow.json：`firstYearRework`（預設 false）、`youthIds`、`leadId`。驗收用網址參數 `?firstYear=1`。`academyTakesOneYear` 做工項 16 時再加。
 - 切換日兩個開關一起拿掉，同一筆刪掉下表「切換日同筆刪除」欄。
-- 新存檔＝讀不到存檔（L:1186 `_isNewPlayer`），或有存檔但名冊是空的（開場中途；宿命確定前名冊是否為空：未查）。
-- 中途讀檔不加欄位的判法（讀碼推論）：名冊帶 youth 標記者 ≥2，或 `clearedStageIds` 含黃巾關。偏脆弱，**建議加選填欄位 `storyFlow`（新增欄位，先給 Duet 看）**。
-- 確定要加的欄位：`pendingAcademyYearSeasons`（0～4，舊檔缺值＝0）。「阿米名帖先放著」可由「已贏黃巾且名冊沒有宿命名將」推得，不加欄位。
+- 新流程存檔＝開關開，且名冊是空的（開場中途）或有兩位以上「帶 needs-academy 旗標的六少年」。舊流程最多送一位；結業後旗標仍在。
+- 中途讀檔（不用 `storyFlow`）：黃巾打過＝`clearedStageIds`；阿米名帖待開＝打過黃巾且名冊沒有宿命名將；少主已收養＝名冊有該子嗣；開場幕＝現有 `openingPhase`。名帖抽到一半關掉會重抽（本來就能無限重轉）。
+- 目前沒找到哪一步非新欄位不可（工項 16 的過年進度除外）。弱點：六少年因欠薪離開到剩一位時會認不出來（工項 17 只護修業年，第一年要不要護另定）。
 
 ## 三、工項表（依施工順序）
 
 | # | 工項 | 做什麼（位置） | 分 | 依賴 | 開關／可否先進 | 切換日同筆刪除 | 需要誰決定或提供 |
 |--|--|--|--|--|--|--|--|
-|1|開關與判定|`isReworkSave()`、`isCivilianYear()`（新流程第 1 年）|30|無|可，預設關|開關讀取|加不加 storyFlow（使用者、Duet）|
-|2|新開局|GS:5284 旁新增：只送六少年（youth 版、不登記義子）；不送十將、紅顏、少主；預設帶隊趙雲（GS:5294、5308 兩個分支）|130|1|可；firstYearRework|舊開局、include* 選項、三選一（starter-youth-config candidates、youth-pick-main*.json）|六少年 0.8 倍能力是否沿用|
+|1|開關與判定|`isReworkSave()`、`isCivilianYear()`（已寫，見零）|0|無|預設關|開關讀取|無|
+|2|新開局|只送六少年、不登記義子、趙雲帶隊（已寫，見零）|0|1|firstYearRework|舊開局、include* 選項、三選一（starter-youth-config candidates、youth-pick-main*.json）|六少年 0.8 倍能力是否沿用|
 |3|開場幕序與講話人|略過六將登場與轉蛋：S/core/systems/NewPlayerOpening.ts:36-41、L:5660 一帶、OP:214；開場與大廳教學的講話人做成資料欄位（開場資料加 speaker），新流程填街坊（劇本：陳伯）|60|2|可|InitialGeneralShowcase、開場信（劇本不用的話）|劇本、翻譯鍵|
 |4|第一年畫面閘|藏：首年目標牌（Year1GoalsController、LobbySeasonPanels）、今天三件事、開場商品、舊三段引導、任務牆、招募入口、日報與媒人|150|1|可|舊引導文字|大廳留哪些鈕（使用者）；生活版目標（企劃）|
 |5|黃巾關資料|D/encounters.json 加 yellow-turban-outskirts（抄 theme-night-ruxu 地形，改白天晴天、battleKind field），不放進 stageOrder；**必須按新流程過濾**（風險 1）|60|無|可|無|敵將名與數值（暫用 zhang-liang-enemy 下修）、底圖由本機|
 |6|黃巾戰觸發與出戰|L:12669 `_currentEncounter` 新流程秋季只回這關；出戰＝趙雲（或交情最深武力型：趙雲、孫尚香）＋1～2 位，上限 3；傳 `storyExemptIds`＝六少年；`resolveLeadGeneralId`（GS:8711）沒主將會退回寫死的 zhang-fei，要堵住；敗北可重打|130|2、5|可|S/shared/BattleEntryParams.ts 預設 zhang-fei 改掉|劇本秋-2/3 台詞槽；交情怎麼算（lifeBonds 能否用：未查）|
 |7|代打守得住驗收|固定種子跑 2 人、3 人多場委任代打（tools_node/battle-qa/play-full-battle.js），含最弱組合（蔡琰、黃月英）；不過就降敵或加民兵|90|6|不需|無|門檻（建議 100 場全勝）|
 |8|打贏後加入名冊|新增「加入現有名冊」方法，**不可走** startNewGame（GS:5094 清整局）；抽法沿用 DestinyPool／DestinyOpeningController；紅顏排除 huang-yue-ying、cai-yan（剩大喬、小喬、甄姬，OP:225）；八人防呆加測試（宿命池現況抽不到，見四）|130|6|可|OP:235 開新局段、DestinyOpening 開場幕|抽到的宿命名將是否自動當主將|
-|9|阿米名帖（R29）|只包在現有招募外面：打贏當天傍晚跌倒、十封灑地逐封點開（L:4416 `_presentDestinyPool` 前面包一層）；之後單抽＝信袋抽一封、十連＝倒十封（GachaFlowCoordinator 呈現層）；可略過、可「先放著」；圖未到用封著的名帖＋人形輪廓。**機率、價格、保底、抽獎順序不碰**（加測試：同種子有無演出結果相同）|180|8|可|舊宿命結果畫面的直開路徑|阿米台詞、名帖與輪廓圖；重轉鈕留不留；信袋套哪些池|
+|9|阿米名帖（R29）|只包在現有招募外面：打贏當天傍晚跌倒、十封灑地逐封點開（L:4416 `_presentDestinyPool` 前面包一層）；之後單抽＝信袋抽一封、十連＝倒十封（GachaFlowCoordinator 呈現層）；可略過、可「先放著」；圖未到用封著的名帖＋人形輪廓。**機率、價格、保底、抽獎順序不碰**（加測試：同種子有無演出結果相同）|180|8|可|舊宿命結果畫面的直開路徑|阿米台詞、名帖與輪廓圖。裁定：重轉鈕不動；信袋只套武將池（紅顏、教官、限定池不套）|
 |10|阿米不早出現|依附錄逐項改：講話人名改由 `guideKeyFor(存檔, 時點)` 查資料，新流程打贏前回街坊角色的鍵，之後與舊檔回 ui.guide.name；委任、代打、敗戰卡、生活提示四類最先|100|3、6|可|寫死「阿米」的 7 處常數|街坊由誰講（代打、敗戰卡、生活提示各一位）；四語文字|
-|11|少主：守城夜收養|打贏後守城夜入冊（不在開局送）；StarterSeedlingService 加 `birthFather`（取 generals.json 模板），能力、適性、因子、hp 照生父；faction 改用玩家方；名字改掉「{父}之少主」；家族登記 kind=adopted（FamilyService.ts:208 已是）；養育者＝玩家為顯示文字，不加欄位|90|8|可|starter-seedling-config 的 nameByGender 舊式|生父三位人選（Antigravity）、少主名字、是否仍 7 歲|
+|11|少主：守城夜收養|打贏後守城夜入冊（不在開局送）；StarterSeedlingService 加 `birthFather`（取 generals.json 模板），能力、適性、因子、hp 照生父；faction 改用玩家方；名字改掉「{父}之少主」；家族登記 kind=adopted（FamilyService.ts:208 已是）；養育者＝玩家為顯示文字，不加欄位|90|8|可|starter-seedling-config 的 nameByGender 舊式|生父三位人選（Antigravity，須避開招募池）、少主名字、是否仍 7 歲|
 |12|生父不在名冊|加一個共用查法「名冊 → generals.json 模板」（GS:1405 `adultTemplateOf`），改下面第五節列的 6 處；血統圖登記生父人物記錄|100|11|可（舊少主父親在名冊，行為不變）|無|生父算不算「祖先」進血親禁婚（建議算）|
 |13|成年版／少年版衝突|見按第四節：付費池抽到少年同 id 時結果卡的提示、教官不可與學員同 id；機率不改|80|8|可|無|第四節方案|
-|14|少年結業恢復成年值|恢復成年能力只接在舊培育（NurtureService.ts `_promoteIfYouth`），學府結業路徑沒看到呼叫（讀碼推論）；補接 promoteYouthToAdult|40|2|可|無|確認是否要恢復|
-|15|第一年不打年終守城|新流程第 1 年第 4 季跳過（L:9201），典禮同跳|45|1|可|無|使用者確認（生父人選若是夏侯惇等更需要）|
+|14|少年結業恢復成年值|血量與適性結業時已補（`settleAcademyVitals`）；五維的完整還原只接在舊培育（`_promoteIfYouth`）|30|2|可|無|五維要不要也還原|
+|15|第一年不打年終守城|新流程第 1 年第 4 季跳過（`_isYearEndDefenseDue`），典禮同跳；不跳的話少年未結業會直接判輸|45|1|可|無|使用者確認（生父人選若是夏侯惇等更需要）|
 |16|學府念完過一年|結業後 pendingAcademyYearSeasons=4，逐季呼叫 L:9144 那層（不能只叫 GS:9336）；中斷續跑；排在期末加點之後；修典禮學府分窗|125|欄位經 Duet|可；academyTakesOneYear|「外界時間靜止」文案與語系|年度摘要版面|
 |17|守城代守＋離開類保護|修業年的守城由城裡代守；欠薪不下野、傭兵試用日不扣、掛著任務不過期|55|16|同上|無|代守勝敗與獎勵（使用者）|
 |18|生活主畫面與過一季|春夏秋冬能在生活層過季、逛街、工作；帶逛改路人或少年（D/life-street-open.json openAfterFirstBattle，否則秋前逛不了）|180|4|可|家臣帶逛首訪舊分支|劇本春夏做到哪|
@@ -51,7 +74,7 @@
 |21|切換|開關轉正、刪舊、新檔真點擊走到第二年春、直橫截圖、舊檔讀檔驗收|90|全部|切換|上表刪除欄|使用者點頭|
 
 **工時合計約 2,075 分（約 35 小時代理工時）**。不含台詞撰寫、立繪與 Q 版圖、生活層六人作息與交情、六選一畫面（約 90 分，未定案）、線索框架 260 分。
-先做三件：①工項 1＋2（新開局能用 `?firstYear=1` 開出六少年、沒有十將）②工項 5＋6＋7（黃巾仗與代打，最大不確定）③工項 8＋11＋12（打贏後送人與少主）。阿米演出排在 8 之後。
+施工順序以第零節為準。
 
 ## 四、成年版與少年版：名冊會不會打架
 
@@ -85,7 +108,7 @@
 |學府血脈爆發、祖位星|AcademyFlowController `_ancestorRecord`、AcademyInheritAndMarks.ts:176|名冊與教官卡都沒有就沒有加成|共用查法|
 |血親判定|LifeBonds.ts:180、ClanMarriageRule.ts:31|以 id 比對，有效|不改|
 
-生父人選注意：若選的是宿命池或其他招募池抽得到的人，之後他會「回來」入冊並顯示為父親。建議選三位都不在招募池的；否則要決定這算不算劇情。
+生父人選（裁定）：三位都要避開招募池（宿命、名將、紅顏、教官、限定），免得之後抽到父親本人。
 
 ## 六、關鍵風險與要問的事
 
@@ -97,12 +120,9 @@
 5. 出戰上限讀到的是戰鬥紀錄檢查 ≤3（S/shared/battle/BattleInputLog.ts:58），與「帶隊＋1～2 位」相符。
 
 要問
-- A 十連現在可免費無限重轉，名帖演出要保留重轉嗎（保留＝「抽獎順序不動」）。建議保留，放在十封看完後。
-- B 「之後招募頁單抽＝信袋」是否含紅顏池、教官池、限定池。建議只套名將招募。
 - C 少主收養時幾歲（先前定 7 歲、滿 15 入學）。建議維持 7。
-- D 抽到的宿命名將是否自動當主將。建議是。
+- D 抽到的宿命名將是否自動當主將（黃巾戰後帶隊原定是六少年）。建議否。
 - E 第一年是否跳過年終守城與典禮。建議跳過。
-- F storyFlow、pendingAcademyYearSeasons 兩欄先給 Duet。
 
 ## 附錄：阿米出現處（zh-TW 鍵在 assets/resources/i18n/zh-TW.json:行；en／ja／zh-CN 同鍵）
 
@@ -140,46 +160,7 @@
 三步生活引導（LifeFirstGuide，zh-TW:7180-7183）沒有阿米。
 
 
-## R30：第一年不寫死洛陽（城名用玩家自選的出生城）
+## R30：第一年不寫死洛陽（裁定：州主城當出生城，城名一律用變數）
 
-### R30 盤點：寫死「洛陽」（origin/cloud/stack-1228-a @ 1a11c96c4d）
-
-路徑省略 `assets/`。結論：第一年誤用共 3 處畫面（街景標題、城市地圖標題、大廳城池卡），另有 2 處不顯示城名的寫死預設。
-
-| 檔:行 | 原文 | 第一年看得到 | 該換 | 做法 |
-|---|---|---|---|---|
-| scripts/ui/life/cocos/LifeProtoScene.ts:43,4965 | `${cityNameJson.name}・${place}`（=洛陽・市井大街） | 會（出去逛逛頂欄） | 換 | 改用 homeCityName() |
-| scripts/ui/life/cocos/LifeCityMapPanel.ts:9,353 | `${this.city.name}城`（=洛陽城） | 會（城市地圖） | 換 | 標題改 homeCityName()；分區、景點資料照用 |
-| resources/data/life-city-map.luoyang.json:3-4 | cityId luoyang、name 洛陽 | 經上兩列顯示 | 資料不改 | 當共用城市骨架，只是不再讀它的 name |
-| scripts/ui/scenes/LobbyScene.ts:3115-3116 | 城池卡起點＝profiles[0]（洛陽） | 會（大廳城卡） | 換 | 起點改出生城；沒有該城 profile 時蓋掉 cityName、藏「換城」 |
-| resources/data/city-profiles.provisional.json:6-7,27 | 只有洛陽、許昌兩城 | 同上 | 資料不改 | 補各出生城 profile 另案（特產、物價需企劃） |
-| i18n 四語 `ui.cityHub.name.luoyang`（zh-TW.json:5784） | 洛陽／Luoyang | 同上 | 鍵保留 | 出生城名改走 `world.city.<id>` |
-| scripts/ui/life/LifeMarketRunner.ts:42（呼叫端沒帶 cityId） | 退回第一座（洛陽）物價 | 只影響數值 | 建議換 | 傳出生城；無 profile 仍退回第一座 |
-| resources/data/street-passerby-backfill.provisional.json:5（用在 LifeProtoScene.ts:3917） | defaultCityId luoyang | 只影響路人數 | 可不動 | 不顯示城名 |
-
-## 不用換
-| 類別 | 位置 | 理由 |
-|---|---|---|
-| 地圖城點 | world-geo.v1.json、world-city-*owner*.json、CityZhNames.ts:7、`world.city.luoyang` | 真正的洛陽城 |
-| 洛陽太學 | Academy*/Luoyang* 程式、academy-*.json、`ui.academy.*`、ACAD* parts、NurtureSkillDefs | 學府名；解鎖要第 4 年（academy-school-unlock.json:8），鎖住的名稱第一年可能看到但屬地名 |
-| 歷練卡 | outing-cards.json:424,450「洛陽清匪」 | 地點是司隸洛陽，非玩家城 |
-| 角色台詞 | lord-lines、lobby-lines、season/autumn、gift、sun-jian、hall-chat、npc-pool elder:54,690／innkeeper:718、storytelling | 談史事或「別處的洛陽」；出生在司隸的玩家聽「走過洛陽」略怪，可接受 |
-| 史事／成語／列傳 | SeasonChronicle.ts:126、ChronicleText.ts:34、generals*.json、紙貴洛陽 | 史實 |
-| 未上畫面／非成品 | SeasonShowDemoData.ts:18（UI 無引用）、tests、docs、scratch、artifacts | 玩家看不到 |
-
-## 出生城怎麼取
-- **沒有「出生城」欄位**。開局只選州與出身：`GameSession._playerSeatId`（GameSession.ts:1483，getter 5827；存檔 `playerSeatId`，PlayerSaveService.ts:462）、`playerOriginId`。
-- 有效州：`session.playerHallMapSeat`（GameSession.ts:5831）；舊檔沒選過退回出身對應州，再退荊州。
-- 主城：`resources/data/world-city-start-owner.v1.json` 的 `playerCities[州][0]`（檔內註明第一座是主城）。讀表模組 `core/world/CityStartOwners.ts`，目前沒有匯出取主城的函式。此表不受 worldTableOn 開關影響即可直接查。
-- **沒有現成的「取出生城顯示名」函式**。可用零件：`cityZhFallback(id)`（CityZhNames.ts 末段）＋ `tr('world.city.<id>')`。`pickHomeCity`（ui/world/WorldMapPortrait.ts:64）只吃大地圖的歸屬資料，不適合。
-- 建議在 CityStartOwners.ts 加：
-  `homeCityId(seat) = TABLE.playerCities[seat]?.[0] ?? 'xiangyang'`
-  `homeCityName(seat, t) = t('world.city.' + id, cityZhFallback(id))`
-- 各州主城：司隸洛陽、豫許昌、兗陳留、徐下邳、青臨淄、冀鄴、幽薊城、并晉陽、涼武威、益成都、荊襄陽、揚建業、交番禺。
-
-## 要總 PM 知道
-- 玩家選的是州不是城；「自選出生城」目前等於該州主城。選司隸者出生城就是洛陽（顯示洛陽正確），但開局表另把洛陽列給董卓（playerCities 會覆寫）。
-- 同類問題（非洛陽）：LobbyCityHubController.ts:93-97 寫死 `新野／荊州／蜀漢舊部`，城卡的陣營欄仍顯示它，建議一併處理。
-
-## 工時（粗估）
-helper＋測試 10、街景與城市地圖標題 10、大廳城卡 20、市場 cityId 5、實機看四語 10 ＝ **約 55 分鐘**（不含補各城 profile；新野欄位另加約 10 分鐘）。
+補丁與盤點在 docs/patches/no-hardcoded-luoyang-1228a.{md,patch}（基於 45816127bf）。01c750fbdf 還沒有 `homeCityName`，即未進疊層；直接 `git apply --check` 過不了，需重套。
+之後本工單新增的畫面字凡提到城名，一律用 `homeCityName()` 代入，不寫死。
