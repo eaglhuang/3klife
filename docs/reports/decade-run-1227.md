@@ -77,7 +77,7 @@
 | 40 | 11春 | 5653 | 3000 | 10／9 | 10 歲 已畢業、可出戰 | 17 歲 |  |
 
 ## 存檔大小（Duet 量測工具，PR #5417）
-十年後整份 93.9KB；最大是 roster 30.5KB、generalMind 28.5KB、rivals 11.9KB、journalEntries 10.8KB。lifeProfile＋lordDict 0（沒走生活圈）。最大分片 4.0KB（上限 256KB）。玩家實際操作會更大，這是下限。
+十年後整份約 93KB；最大是 roster 約 31KB、generalMind 約 28KB、rivals 11.9KB、journalEntries 10.8KB。lifeProfile＋lordDict 0（沒走生活圈）。最大分片 4.0KB（上限 256KB）。玩家實際操作會更大，這是下限。
 
 ## 限制
 - 不是點畫面走的；「按了沒反應」那類只能靠讀碼，沒實機驗。
