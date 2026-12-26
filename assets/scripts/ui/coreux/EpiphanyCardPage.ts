@@ -28,10 +28,10 @@ export class EpiphanyCardPage {
 
     private _timer: ReturnType<typeof setTimeout> | null = null;
     private _shownAt: number | null = null;
-    private _wasShown = false;
+    private _answered = false;
 
-    /** 這次詢問的小卡有沒有真的露出過 */
-    public get wasShown(): boolean { return this._wasShown; }
+    /** 這次詢問玩家有沒有按過「學」或「先不要」 */
+    public get answered(): boolean { return this._answered; }
 
     /** 宿主要走了：不再等，當作沒回答 */
     public cancel(): void { this._close(false); }
@@ -39,7 +39,7 @@ export class EpiphanyCardPage {
     public ask(view: EpiphanyCardView): Promise<boolean> {
         this._close(false);
         this._view = view;
-        this._wasShown = false;
+        this._answered = false;
         return new Promise((resolve) => {
             this._resolve = resolve;
             this._timer = setTimeout(() => this._open(), EPIPHANY_SHOW_DELAY_MS);
@@ -49,6 +49,7 @@ export class EpiphanyCardPage {
     public act(action: string): void {
         if (action !== 'yes' && action !== 'no') return;
         if (action === 'yes' && !acceptEpiphanyYes(this._shownAt, Date.now(), this._onTop())) return;
+        this._answered = this._resolve !== null;
         this._close(action === 'yes');
     }
 
@@ -59,7 +60,6 @@ export class EpiphanyCardPage {
         this._page.show();
         this._page.render();
         this._shownAt = Date.now();
-        this._wasShown = true;
         this._raise();
         // 俘虜頁、典禮、提親等窗會自己往上抬；開著時每幀壓回最上層
         director.on(Director.EVENT_BEFORE_DRAW, this._raise, this);
