@@ -3,6 +3,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { timeLimitNoticeOf } from '../assets/scripts/core/systems/TimeLimitNotice';
+import { guideCardBottomPx, setNeedDeployHintGuideBottom, setNeedDeployHintTimeLimitBottom } from '../assets/scripts/ui/components/NeedDeployHintComposite';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 
 export function createTimeLimitNoticeSuite(): TestSuite {
@@ -30,6 +31,18 @@ export function createTimeLimitNoticeSuite(): TestSuite {
         battle.configureTurnLimit(10, 'player-win');
         assert.equals(null, battle.getDisplayTurnLimit());
         battle.beginBattle();
+    });
+
+    suite.test('提示條讓到教學卡與展開框兩者較低的那一個下面，收起後歸位', () => {
+        setNeedDeployHintGuideBottom(null);
+        setNeedDeployHintTimeLimitBottom(160);
+        assert.equals(160, guideCardBottomPx());
+        setNeedDeployHintGuideBottom(200);
+        assert.equals(200, guideCardBottomPx());
+        setNeedDeployHintGuideBottom(null);
+        assert.equals(160, guideCardBottomPx());
+        setNeedDeployHintTimeLimitBottom(null);
+        assert.equals(null, guideCardBottomPx());
     });
 
     return suite;

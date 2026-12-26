@@ -28,6 +28,7 @@ import { BattleLogComposite } from './BattleLogComposite';
 import { BattleResourceBar } from './BattleResourceBar';
 import { BattleScenePanel } from './BattleScenePanel';
 import { BattleSupportRowComposite } from './BattleSupportRowComposite';
+import { isGuideCardOpen, setNeedDeployHintTimeLimitBottom } from './NeedDeployHintComposite';
 import { PremiumGlassPanel } from './PremiumGlassPanel';
 import { StrategistHudComposite } from './StrategistHudComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
@@ -122,6 +123,7 @@ export class BattlePhoneHud extends Component {
         this._unsubHelp?.();
         this._unsubHelp = null;
         this._host = null;
+        setNeedDeployHintTimeLimitBottom(null);
         resetBattlePhoneFrame();
     }
 
@@ -149,6 +151,7 @@ export class BattlePhoneHud extends Component {
 
     private _switch(next: BattlePhoneFrame | null): void {
         this._openPanel('none');
+        setNeedDeployHintTimeLimitBottom(null);
         // destroy() 要到影格結束才生效，先移出父節點，重建時 _child 才不會撿回這批快銷毀的節點
         this._drop(this._base);
         this._drop(this._overlay);
@@ -352,11 +355,12 @@ export class BattlePhoneHud extends Component {
         else if (this._limitTurn !== turn) this._limitLeftSec = TIME_LIMIT_OPEN_SEC;
         this._limitTurn = turn;
         // 奧義演出藏起介面、說明卡或面板開著：先不展開，等看得到再開始倒數
-        const covered = this._panel !== 'none' || (base.getComponent(UIOpacity)?.opacity ?? 255) < 255 || this._find(UnitInfoComposite)?.isVisible === true;
+        const covered = this._panel !== 'none' || (base.getComponent(UIOpacity)?.opacity ?? 255) < 255 || this._find(UnitInfoComposite)?.isVisible === true
+            || (frame.layout.orientation === 'landscape' && isGuideCardOpen());
         const open = !!limit && this._limitLeftSec > 0 && !covered;
         const old = base.getChildByName('TimeLimit');
         if (old) old.active = open;
-        if (!open) return;
+        if (!open) { setNeedDeployHintTimeLimitBottom(null); return; }
         this._limitLeftSec -= TICK_SEC;
         this._drawTimeLimit(frame, limit!);
     }
@@ -370,6 +374,7 @@ export class BattlePhoneHud extends Component {
         const bars = frame.layout.bars;
         const h = 78;
         const r: PhoneRect = portrait ? { x: bars.x, y: bars.y + bars.h + 8, w: bars.w, h } : { x: sr.x + sr.w / 2 - 118, y: sr.y + sr.h + 8, w: 236, h };
+        setNeedDeployHintTimeLimitBottom(r.y + r.h);
         const box = this._node('TimeLimit', this._base!, frame, r);
         const local: PhoneRect = { x: 0, y: 0, w: r.w, h };
         this._glass(box, frame, local, local);
