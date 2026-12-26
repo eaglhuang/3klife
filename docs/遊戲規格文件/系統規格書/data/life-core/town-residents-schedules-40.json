@@ -1,0 +1,1683 @@
+{
+  "meta": {
+    "pack": "街坊與路人-40位一天作息表",
+    "version": "1.0.0",
+    "date": "2026-12-27",
+    "specRef": "20261227-0530-Claude-蔡文姬孫尚香審圖_修三處.md",
+    "count": 40,
+    "periods": [
+      "卯時",
+      "辰時",
+      "午時",
+      "申時",
+      "酉時",
+      "戌時"
+    ],
+    "notes": "全數採用通用地點代碼（locationCode）與通用場所名稱，不寫死任何單一城名；每位含 3~5 個時段、在做什麼、可能會遇到誰（meets）。"
+  },
+  "schedules": [
+    {
+      "id": "npc_01",
+      "name": "陳伯",
+      "role": "烤餅攤主",
+      "category": "本地商販",
+      "home": "大街後巷小土屋",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "陳記胡麻餅攤",
+          "activity": "生爐和麵，烤出第一鍋胡麻餅",
+          "meets": [
+            "彭豆腐娘",
+            "田屠夫"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "陳記胡麻餅攤",
+          "activity": "吆喝賣熱餅，留一塊焦邊餅給熟客",
+          "meets": [
+            "玩家",
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "陳記胡麻餅攤",
+          "activity": "補麵粉與柴火，順便照顧腳邊大黃犬",
+          "meets": [
+            "程小虎",
+            "林嫂"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "陳記胡麻餅攤",
+          "activity": "慢慢收攤擦拭烤爐，和熟客閒聊兩句",
+          "meets": [
+            "黃月英",
+            "蔡小娘"
+          ]
+        },
+        {
+          "period": "戌時",
+          "location": "home_alley",
+          "place": "大街後巷小土屋",
+          "activity": "關上院門歇息，把大黃犬叫回屋簷下",
+          "meets": [
+            "胡更夫"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_02",
+      "name": "阿米",
+      "role": "驛站小信差",
+      "category": "官驛雜役",
+      "home": "驛站側邊值房",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "城中官驛站",
+          "activity": "清點木牘與竹簡，背起大信袋出發",
+          "meets": [
+            "鄧老栓",
+            "何管事"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "滿城小跑送信，氣喘吁吁卻一直笑著",
+          "meets": [
+            "趙雲",
+            "陳伯"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "停下來喝口溫水，順手補一針磨破的鞋頭",
+          "meets": [
+            "郭嘉",
+            "曹老鞋匠",
+            "杜小二"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_street",
+          "place": "城中官驛站",
+          "activity": "繳回回執木牘，整理明日要送的信袋",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_03",
+      "name": "林嫂",
+      "role": "雜貨鋪老闆娘",
+      "category": "本地商販",
+      "home": "鋪子後進偏房",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "林記百物鋪",
+          "activity": "準備雜貨鋪老闆娘當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "林記百物鋪",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "林記百物鋪",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "魯肅"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "林記百物鋪",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_04",
+      "name": "周鐵匠",
+      "role": "打鐵師傅",
+      "category": "工匠",
+      "home": "鐵爐旁磚房",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_smith",
+          "place": "周氏鐵爐",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_smith",
+          "place": "周氏鐵爐",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "黃月英"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_smith",
+          "place": "周氏鐵爐",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_05",
+      "name": "宋木匠",
+      "role": "木匠師傅",
+      "category": "工匠",
+      "home": "木作坊西院",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_carpenter",
+          "place": "宋記木作坊",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_carpenter",
+          "place": "宋記木作坊",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "黃月英"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_carpenter",
+          "place": "宋記木作坊",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_06",
+      "name": "吳掌櫃",
+      "role": "茶館掌櫃",
+      "category": "本地商販",
+      "home": "茶館閣樓",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "準備茶館掌櫃當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "郭嘉"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_07",
+      "name": "方老漢",
+      "role": "茶館常客",
+      "category": "在地長者",
+      "home": "巷口老槐樹旁",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館（常坐角位）",
+          "activity": "活動筋骨或掃淨門前落葉",
+          "meets": [
+            "馬大爺"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館（常坐角位）",
+          "activity": "坐著乘涼看人來人往，聊點陳年舊事",
+          "meets": [
+            "郭嘉",
+            "方老漢"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "慢悠悠散步回家，順路跟街坊打招呼",
+          "meets": [
+            "陳伯"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_08",
+      "name": "馬大爺",
+      "role": "退休老卒",
+      "category": "在地長者",
+      "home": "城牆根矮屋",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mil_range",
+          "place": "校場邊石墩",
+          "activity": "活動筋骨或掃淨門前落葉",
+          "meets": [
+            "馬大爺"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mil_range",
+          "place": "校場邊石墩",
+          "activity": "坐著乘涼看人來人往，聊點陳年舊事",
+          "meets": [
+            "趙雲",
+            "方老漢"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "慢悠悠散步回家，順路跟街坊打招呼",
+          "meets": [
+            "陳伯"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_09",
+      "name": "許婆",
+      "role": "漿洗縫補婦",
+      "category": "手工居民",
+      "home": "水井東邊泥屋",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "井邊縫補角",
+          "activity": "提井水備料，開始一天的漿洗縫補活",
+          "meets": [
+            "許婆",
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "井邊縫補角",
+          "activity": "曬布補衣，偶爾幫路過少年縫好破袖",
+          "meets": [
+            "孫尚香",
+            "程小虎"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "home_alley",
+          "place": "水井東邊泥屋",
+          "activity": "收起針線竹筐，返家準備晚食",
+          "meets": [
+            "林嫂"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_10",
+      "name": "何管事",
+      "role": "傭兵公會管事",
+      "category": "行會執事",
+      "home": "行會內院耳房",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_guild",
+          "place": "城中行會",
+          "activity": "掛出今日差事木牌並盤點物資",
+          "meets": [
+            "陸車夫",
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_guild",
+          "place": "城中行會",
+          "activity": "核對往來貨單與帳冊，嚴格驗收",
+          "meets": [
+            "魯肅",
+            "王帳房"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_guild",
+          "place": "城中行會",
+          "activity": "發放工錢與上鎖巡視倉庫窗門",
+          "meets": [
+            "鄭倉管",
+            "胡更夫"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_11",
+      "name": "高瘦書生",
+      "role": "代寫書信文士",
+      "category": "文人",
+      "home": "城北舊書齋",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "茶館門廊書攤",
+          "activity": "擺好筆墨竹簡，準備教學或代寫家書",
+          "meets": [
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "一邊替百姓潤稿一邊翻閱舊典籍",
+          "meets": [
+            "蔡文姬",
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_teahouse",
+          "place": "茶館門廊書攤",
+          "activity": "收拾課卷或書攤，在巷口緩步返家",
+          "meets": [
+            "程小虎"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_12",
+      "name": "石大嫂",
+      "role": "蔬菜攤主",
+      "category": "本地商販",
+      "home": "城外菜圃草屋",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "石家鮮蔬攤",
+          "activity": "準備蔬菜攤主當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "石家鮮蔬攤",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "石家鮮蔬攤",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "石家鮮蔬攤",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_13",
+      "name": "田屠夫",
+      "role": "肉鋪師傅",
+      "category": "本地商販",
+      "home": "市集後街",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "田記肉案",
+          "activity": "準備肉鋪師傅當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "田記肉案",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "田記肉案",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "田記肉案",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_14",
+      "name": "羅藥師",
+      "role": "坐堂郎中",
+      "category": "醫藥",
+      "home": "藥鋪後堂",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_clinic",
+          "place": "濟生藥鋪",
+          "activity": "把藥材攤在竹匾上日曬通風",
+          "meets": [
+            "游醫方先生"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_clinic",
+          "place": "濟生藥鋪",
+          "activity": "坐堂把脈抓藥，叮囑街坊多歇息少受涼",
+          "meets": [
+            "黃月英",
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_clinic",
+          "place": "濟生藥鋪",
+          "activity": "收進曬好的草藥並記錄今日藥方",
+          "meets": [
+            "蔡文姬"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_15",
+      "name": "杜小二",
+      "role": "茶館跑堂",
+      "category": "服務雜役",
+      "home": "茶館柴房通鋪",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "掃地擦桌、生火燒滾茶水",
+          "meets": [
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "忙著端茶跑腿，邊聽說書邊躲掌櫃眼神",
+          "meets": [
+            "梁老伯",
+            "郭嘉"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "收檢茶碗與清點今日銅錢",
+          "meets": [
+            "阿米"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_16",
+      "name": "梁老伯",
+      "role": "說書先生",
+      "category": "藝文",
+      "home": "客棧長租小間",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館講台",
+          "activity": "喝茶潤嗓、構思今日要講的新段子",
+          "meets": [
+            "杜小二"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館講台",
+          "activity": "拍響醒木開講前朝舊聞，引來滿堂喝采",
+          "meets": [
+            "蔡文姬",
+            "方老漢"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館講台",
+          "activity": "講完收尾，在關鍵處故意留個懸念明天說",
+          "meets": [
+            "吳掌櫃",
+            "蔡文姬"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_17",
+      "name": "楊陶匠",
+      "role": "陶碗窯工",
+      "category": "工匠",
+      "home": "城邊土窯旁",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_carpenter",
+          "place": "楊家瓦缶鋪",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_carpenter",
+          "place": "楊家瓦缶鋪",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "魯肅"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_carpenter",
+          "place": "楊家瓦缶鋪",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_18",
+      "name": "陸車夫",
+      "role": "貨運車夫",
+      "category": "交通運輸",
+      "home": "車行馬棚旁",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_guild",
+          "place": "城門車行",
+          "activity": "餵飽牲口、檢查車輪與套車",
+          "meets": [
+            "秦馬夫"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "往返市集與貨棧運送貨物，順帶分享路況",
+          "meets": [
+            "魯肅",
+            "何管事"
+          ]
+        },
+        {
+          "period": "戌時",
+          "location": "mkt_guild",
+          "place": "城門車行",
+          "activity": "卸貨歇車並加固鬆脫木楔",
+          "meets": [
+            "宋木匠"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_19",
+      "name": "白衣琴師（柳先生）",
+      "role": "退隱樂師",
+      "category": "在野名士",
+      "home": "清靜巷弄尾院",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "靜巷小院",
+          "activity": "調琴研墨或整理手頭草藥／畫作",
+          "meets": [
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "靜巷小院",
+          "activity": "靜觀風雲與往來行人，偶爾指點一兩句心得",
+          "meets": [
+            "附近攤販",
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_street",
+          "place": "靜巷",
+          "activity": "散步買菜或收起隨身器物靜思",
+          "meets": [
+            "阿芸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_20",
+      "name": "程小虎",
+      "role": "頑皮街童",
+      "category": "孩童",
+      "home": "東邊小土房",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "偷偷溜出來追看門大黃犬與玩草球",
+          "meets": [
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "陳記胡麻餅攤",
+          "activity": "蹲在烤餅攤邊吸鼻子聞香氣",
+          "meets": [
+            "陳伯",
+            "蔡小娘"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "home_alley",
+          "place": "東邊小土房",
+          "activity": "被大人喊回家背書與吃晚食",
+          "meets": [
+            "嚴教諭"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_21",
+      "name": "阿芸",
+      "role": "賣花姑娘",
+      "category": "本地商販",
+      "home": "城邊溪畔小屋",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "巷口花籃",
+          "activity": "準備賣花姑娘當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "巷口花籃",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "巷口花籃",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "巷口花籃",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_22",
+      "name": "鄭倉管",
+      "role": "糧行老管事",
+      "category": "商行執事",
+      "home": "貨棧耳房",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_guild",
+          "place": "魯氏分棧",
+          "activity": "量斗驗糧、擺放算籌核對出入",
+          "meets": [
+            "何管事",
+            "魯肅"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_guild",
+          "place": "魯氏分棧",
+          "activity": "替小販結算並登記陳年帳目",
+          "meets": [
+            "魯肅",
+            "林嫂"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_guild",
+          "place": "魯氏分棧",
+          "activity": "歸整竹簡與封好倉門",
+          "meets": [
+            "韓鹽販"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_23",
+      "name": "胡更夫",
+      "role": "守夜更夫",
+      "category": "城防雜役",
+      "home": "鼓樓下值屋",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "home_alley",
+          "place": "鼓樓下值屋",
+          "activity": "拉上布簾補眠休息",
+          "meets": []
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_street",
+          "place": "鼓樓下",
+          "activity": "檢查竹梆與燈籠清油，準備出巡",
+          "meets": [
+            "鄧老栓"
+          ]
+        },
+        {
+          "period": "戌時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "沿街敲竹梆提醒各戶注意門火",
+          "meets": [
+            "陳伯",
+            "黃月英"
+          ]
+        },
+        {
+          "period": "子時",
+          "location": "mkt_teahouse",
+          "place": "茶巷口",
+          "activity": "背風處稍歇喘氣，留意夜裡有無異動",
+          "meets": [
+            "黃月英"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_24",
+      "name": "曹老鞋匠",
+      "role": "草鞋與皮靴匠",
+      "category": "工匠",
+      "home": "攤後小棚",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "巷口鞋攤",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "巷口鞋攤",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "路過街坊"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "巷口鞋攤",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_25",
+      "name": "孫漁翁",
+      "role": "城邊釣客",
+      "category": "在地長者",
+      "home": "渡口蘆葦棚",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_water",
+          "place": "城外溪邊渡口",
+          "activity": "活動筋骨或掃淨門前落葉",
+          "meets": [
+            "馬大爺"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_water",
+          "place": "城外溪邊渡口",
+          "activity": "坐著乘涼看人來人往，聊點陳年舊事",
+          "meets": [
+            "郭嘉",
+            "方老漢"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "慢悠悠散步回家，順路跟街坊打招呼",
+          "meets": [
+            "陳伯"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_26",
+      "name": "王帳房",
+      "role": "市集代算師",
+      "category": "商行執事",
+      "home": "中街租屋",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_guild",
+          "place": "行會邊木桌",
+          "activity": "量斗驗糧、擺放算籌核對出入",
+          "meets": [
+            "何管事",
+            "魯肅"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_guild",
+          "place": "行會邊木桌",
+          "activity": "替小販結算並登記陳年帳目",
+          "meets": [
+            "魯肅",
+            "林嫂"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_guild",
+          "place": "行會邊木桌",
+          "activity": "歸整竹簡與封好倉門",
+          "meets": [
+            "韓鹽販"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_27",
+      "name": "范獵戶",
+      "role": "進城賣皮獵人",
+      "category": "流動行商",
+      "home": "城外山坳獵寮",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "城門臨時席攤",
+          "activity": "挑擔或擺起臨時席攤，招呼好奇路人",
+          "meets": [
+            "鄧老栓"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "停腳喝碗粗茶，與客人交換遠方局勢風聲",
+          "meets": [
+            "孫尚香",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "城門臨時席攤",
+          "activity": "收攏貨品準備返山或回客棧歇腳",
+          "meets": [
+            "林嫂"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_28",
+      "name": "彭豆腐娘",
+      "role": "磨豆腐小販",
+      "category": "本地商販",
+      "home": "西角石磨院",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "彭家石磨攤",
+          "activity": "準備磨豆腐小販當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "彭家石磨攤",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "魯肅"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "彭家石磨攤",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "彭家石磨攤",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_29",
+      "name": "沈染匠",
+      "role": "布匹染坊主人",
+      "category": "工匠",
+      "home": "染坊後院",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_carpenter",
+          "place": "沈氏染坊",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_carpenter",
+          "place": "沈氏染坊",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "黃月英"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_carpenter",
+          "place": "沈氏染坊",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_30",
+      "name": "顧貨郎",
+      "role": "搖鼓雜貨販",
+      "category": "流動行商",
+      "home": "四海為家（住客棧）",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "貨郎擔子",
+          "activity": "挑擔或擺起臨時席攤，招呼好奇路人",
+          "meets": [
+            "鄧老栓"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "停腳喝碗粗茶，與客人交換遠方局勢風聲",
+          "meets": [
+            "郭嘉",
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "貨郎擔子",
+          "activity": "收攏貨品準備返山或回客棧歇腳",
+          "meets": [
+            "林嫂"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_31",
+      "name": "嚴教諭",
+      "role": "里中私塾先生",
+      "category": "文人",
+      "home": "學堂後房",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "巷尾蒙學堂",
+          "activity": "擺好筆墨竹簡，準備教學或代寫家書",
+          "meets": [
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "一邊替百姓潤稿一邊翻閱舊典籍",
+          "meets": [
+            "蔡文姬",
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_teahouse",
+          "place": "巷尾蒙學堂",
+          "activity": "收拾課卷或書攤，在巷口緩步返家",
+          "meets": [
+            "程小虎"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_32",
+      "name": "蔡小娘",
+      "role": "茶食糕點攤",
+      "category": "本地商販",
+      "home": "市集側巷",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "蔡家棗糕籠",
+          "activity": "準備茶食糕點攤當日貨料與生火開攤",
+          "meets": [
+            "彭豆腐娘",
+            "石大嫂"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "蔡家棗糕籠",
+          "activity": "開門迎客，忙著招呼早市熟客",
+          "meets": [
+            "陳伯",
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "蔡家棗糕籠",
+          "activity": "交易最熱鬧的時辰，邊忙邊聽街坊新聞",
+          "meets": [
+            "林嫂",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "蔡家棗糕籠",
+          "activity": "清點銅錢、擦洗器具準備收攤",
+          "meets": [
+            "王帳房"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_33",
+      "name": "秦馬夫",
+      "role": "馬廄照料人",
+      "category": "軍民雜役",
+      "home": "馬廄閣樓",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mil_range",
+          "place": "城門驛馬廄",
+          "activity": "刷洗馬毛並更換乾淨草料與井水",
+          "meets": [
+            "趙雲"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mil_range",
+          "place": "城門驛馬廄",
+          "activity": "整理鞍具與檢視馬廄欄門",
+          "meets": [
+            "馬大爺"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mil_range",
+          "place": "城門驛馬廄",
+          "activity": "關好廄門並巡查夜間草料",
+          "meets": [
+            "鄧老栓"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_34",
+      "name": "鄧老栓",
+      "role": "守門老差役",
+      "category": "城防雜役",
+      "home": "城門內側小屋",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_street",
+          "place": "城門值亭",
+          "activity": "檢查城門出入木牌與值亭物件",
+          "meets": [
+            "秦馬夫"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "城門值亭",
+          "activity": "留意往來行旅與提醒少年別翻牆",
+          "meets": [
+            "孫尚香",
+            "范獵戶"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "交班後進茶館喝口熱茶歇腳",
+          "meets": [
+            "吳掌櫃",
+            "胡更夫"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_35",
+      "name": "毛竹編",
+      "role": "竹器手藝人",
+      "category": "工匠",
+      "home": "竹棚側屋",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_carpenter",
+          "place": "毛氏竹編棚",
+          "activity": "檢查工具與原料，開工打理手藝活",
+          "meets": [
+            "周鐵匠",
+            "宋木匠"
+          ]
+        },
+        {
+          "period": "辰時",
+          "location": "mkt_carpenter",
+          "place": "毛氏竹編棚",
+          "activity": "專心修補與製作街坊訂購的器具",
+          "meets": [
+            "黃月英"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "歇口氣喝碗粗茶，和同業聊材質與天氣",
+          "meets": [
+            "吳掌櫃",
+            "附近攤販"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_carpenter",
+          "place": "毛氏竹編棚",
+          "activity": "完成尾工、清掃木屑與雜物收攤",
+          "meets": [
+            "毛竹編"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_36",
+      "name": "溫畫師",
+      "role": "肖像與山水畫師",
+      "category": "在野名士",
+      "home": "客棧偏廂",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_teahouse",
+          "place": "靜巷畫廊攤",
+          "activity": "調琴研墨或整理手頭草藥／畫作",
+          "meets": [
+            "孫尚香"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "靜巷畫廊攤",
+          "activity": "靜觀風雲與往來行人，偶爾指點一兩句心得",
+          "meets": [
+            "附近攤販",
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_street",
+          "place": "靜巷",
+          "activity": "散步買菜或收起隨身器物靜思",
+          "meets": [
+            "阿芸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_37",
+      "name": "韓鹽販",
+      "role": "遠行商旅",
+      "category": "流動行商",
+      "home": "四處行商",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_guild",
+          "place": "行會停腳客商",
+          "activity": "挑擔或擺起臨時席攤，招呼好奇路人",
+          "meets": [
+            "鄧老栓"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_teahouse",
+          "place": "論道茶館",
+          "activity": "停腳喝碗粗茶，與客人交換遠方局勢風聲",
+          "meets": [
+            "郭嘉",
+            "魯肅"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_guild",
+          "place": "行會停腳客商",
+          "activity": "收攏貨品準備返山或回客棧歇腳",
+          "meets": [
+            "林嫂"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_38",
+      "name": "蘇阿婆",
+      "role": "看廟與掃街阿婆",
+      "category": "在地長者",
+      "home": "小祠旁偏舍",
+      "slots": [
+        {
+          "period": "卯時",
+          "location": "mkt_street",
+          "place": "街角土地小祠",
+          "activity": "活動筋骨或掃淨門前落葉",
+          "meets": [
+            "馬大爺"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_street",
+          "place": "街角土地小祠",
+          "activity": "坐著乘涼看人來人往，聊點陳年舊事",
+          "meets": [
+            "路過街坊",
+            "方老漢"
+          ]
+        },
+        {
+          "period": "申時",
+          "location": "mkt_street",
+          "place": "街坊大街",
+          "activity": "慢悠悠散步回家，順路跟街坊打招呼",
+          "meets": [
+            "陳伯"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_39",
+      "name": "游醫方先生",
+      "role": "行腳採藥人",
+      "category": "在野名士",
+      "home": "山中藥廬",
+      "slots": [
+        {
+          "period": "辰時",
+          "location": "mkt_clinic",
+          "place": "藥鋪門前臨時攤",
+          "activity": "調琴研墨或整理手頭草藥／畫作",
+          "meets": [
+            "蔡文姬"
+          ]
+        },
+        {
+          "period": "午時",
+          "location": "mkt_clinic",
+          "place": "藥鋪門前臨時攤",
+          "activity": "靜觀風雲與往來行人，偶爾指點一兩句心得",
+          "meets": [
+            "附近攤販",
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_street",
+          "place": "靜巷",
+          "activity": "散步買菜或收起隨身器物靜思",
+          "meets": [
+            "阿芸"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_40",
+      "name": "怪茶販老翁",
+      "role": "神祕在野方士（左慈伏筆）",
+      "category": "在野奇人",
+      "home": "無人知曉",
+      "slots": [
+        {
+          "period": "申時",
+          "location": "mkt_teahouse",
+          "place": "茶巷深處臨時茶攤",
+          "activity": "慢悠悠支起小茶壺，燒一壺聞不出名字的清茶",
+          "meets": [
+            "吳掌櫃"
+          ]
+        },
+        {
+          "period": "酉時",
+          "location": "mkt_teahouse",
+          "place": "茶巷深處臨時茶攤",
+          "activity": "笑瞇瞇看著路人，偶爾對有緣人說半句謎語",
+          "meets": [
+            "玩家",
+            "郭嘉"
+          ]
+        },
+        {
+          "period": "戌時",
+          "location": "mkt_street",
+          "place": "茶巷尾",
+          "activity": "趁著晚風收好茶罐，轉眼消失在巷口人影裡",
+          "meets": [
+            "胡更夫"
+          ]
+        }
+      ]
+    }
+  ]
+}
