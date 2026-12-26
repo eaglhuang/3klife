@@ -1,0 +1,251 @@
+From 0418e7ac45e5cc1fcf1bbc50c74e45f72ad2b2a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 10:23:35 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E7=9B=B4=E6=8B=BF=E5=A4=A7?=
+ =?UTF-8?q?=E5=BB=B3=20Q=20=E7=89=88=E6=AD=A6=E5=B0=87=E6=94=BE=E5=A4=A7?=
+ =?UTF-8?q?=201.4=20=E5=80=8D=E3=80=81=E5=90=8D=E5=AD=97=E8=B7=9F=E8=91=97?=
+ =?UTF-8?q?=E6=94=BE=E5=A4=A7=E3=80=81=E5=85=A9=E4=BA=BA=E4=B8=8D=E9=87=8D?=
+ =?UTF-8?q?=E7=96=8A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../core/systems/HallPortraitLayout.ts        | 41 ++++++++++++
+ .../core/systems/HallPortraitLayout.ts.meta   |  9 +++
+ .../scripts/ui/components/HallStageCrowd.ts   | 21 ++++---
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  |  4 +-
+ tests/HallPortraitLayout.test.ts              | 62 +++++++++++++++++++
+ 5 files changed, 126 insertions(+), 11 deletions(-)
+ create mode 100644 assets/scripts/core/systems/HallPortraitLayout.ts
+ create mode 100644 assets/scripts/core/systems/HallPortraitLayout.ts.meta
+ create mode 100644 tests/HallPortraitLayout.test.ts
+
+diff --git a/assets/scripts/core/systems/HallPortraitLayout.ts b/assets/scripts/core/systems/HallPortraitLayout.ts
+new file mode 100644
+index 000000000..065d538ab
+--- /dev/null
++++ b/assets/scripts/core/systems/HallPortraitLayout.ts
+@@ -0,0 +1,41 @@
++/**
++ * HallPortraitLayout — 直拿大廳的小人尺寸與站位（使用者 iPhone 實機回報 1226）。
++ * 純函式：放大 1.4 倍、名字跟著放大、兩人不重疊；橫拿原樣。
++ */
++import type { HallWanderData } from '../../shared/lobby/wanderSupport';
++
++export const HALL_PORTRAIT_ACTOR_SCALE = 1.4;
++export const HALL_PORTRAIT_TAG_FONT = 48;
++/** 小人圖寬上限（放大前） */
++export const HALL_ACTOR_MAX_WIDTH = 140;
++const SPREAD_X = 1.25;
++const MAX_STAGE_X = 430;
++const MIN_DISTANCE = 260;
++const FLOOR_X0 = 540;
++const FLOOR_X1 = 1380;
++
++/** 直拿的站位：身高放大，左右拉開一些但不出畫面 */
++export function hallPortraitPlacement<T extends { height: number; stageX: number }>(p: T): T {
++    return {
++        ...p,
++        height: p.height * HALL_PORTRAIT_ACTOR_SCALE,
++        stageX: Math.max(-MAX_STAGE_X, Math.min(MAX_STAGE_X, p.stageX * SPREAD_X)),
++    };
++}
++
++export function hallActorSize(origW: number, origH: number, height: number, portrait: boolean): { width: number; height: number } {
++    const cap = HALL_ACTOR_MAX_WIDTH * (portrait ? HALL_PORTRAIT_ACTOR_SCALE : 1);
++    return { width: Math.min(origW * (height / Math.max(1, origH)), cap), height };
++}
++
++/** 直拿走動：骨架跟著放大、彼此目標拉開、地板左右收窄（放大後不走出畫面） */
++export function hallPortraitWander(data: HallWanderData): HallWanderData {
++    const clampX = (x: number): number => Math.max(FLOOR_X0, Math.min(FLOOR_X1, x));
++    return {
++        ...data,
++        generalScale: data.generalScale * HALL_PORTRAIT_ACTOR_SCALE,
++        minDistance: Math.max(data.minDistance, MIN_DISTANCE),
++        floor: { ...data.floor, x0: clampX(data.floor.x0), x1: clampX(data.floor.x1) },
++        floorPolygon: data.floorPolygon?.map((p) => ({ x: clampX(p.x), y: p.y })),
++    };
++}
+diff --git a/assets/scripts/core/systems/HallPortraitLayout.ts.meta b/assets/scripts/core/systems/HallPortraitLayout.ts.meta
+new file mode 100644
+index 000000000..d142f71a0
+--- /dev/null
++++ b/assets/scripts/core/systems/HallPortraitLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9fd56c31-16f4-4573-a146-616836723fbe",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/HallStageCrowd.ts b/assets/scripts/ui/components/HallStageCrowd.ts
+index c56e8d90b..0cca4d5b5 100644
+--- a/assets/scripts/ui/components/HallStageCrowd.ts
++++ b/assets/scripts/ui/components/HallStageCrowd.ts
+@@ -38,6 +38,8 @@ import {
+     wanderToStage,
+ } from '../../shared/lobby/wanderSupport';
+ 
++import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement } from '../../core/systems/HallPortraitLayout';
++
+ const { ccclass } = _decorator;
+ 
+ const CONTENT_TAG = 'lobby-hall-crowd';
+@@ -47,8 +49,6 @@ const MARK_COLOR = new Color(255, 224, 136, 255);
+ /** 名牌防疊：每列錯開高度與最多列數 */
+ const TAG_ROW_HEIGHT = 20;
+ const TAG_MAX_ROWS = 4;
+-/** 直屏名牌字級：390px 寬手機上約 12px（總 PM 12/17） */
+-const PORTRAIT_TAG_FONT = 34;
+ const SKELETON_BOX = { width: 420, height: 1300 };
+ 
+ /** 場上的一位武將：Spine 武將會走動（skeleton 非 null），靜態小人固定站著當障礙物 */
+@@ -268,7 +268,7 @@ export class HallStageCrowd extends Component {
+             const w = a.tag.getComponent(UITransform)?.width ?? 80;
+             boxes.push({ id: a.id, x: a.tag.position.x, y: a.tag.position.y, width: w });
+         });
+-        const rowHeight = TAG_ROW_HEIGHT;
++        const rowHeight = peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT + 6 : TAG_ROW_HEIGHT;
+         const rows = staggerTagRows(boxes, { rowHeight, maxRows: TAG_MAX_ROWS });
+         this._actors.forEach((a) => {
+             if (!a.tag.isValid || !a.tag.active) return;
+@@ -318,7 +318,9 @@ export class HallStageCrowd extends Component {
+ 
+     // ─────────────────────────── 生成 ───────────────────────────
+ 
+-    private async _spawn(placement: HallStagePlacement, index: number, arrive: boolean): Promise<CrowdActor | null> {
++    private async _spawn(raw: HallStagePlacement, index: number, arrive: boolean): Promise<CrowdActor | null> {
++        const portrait = peekOrientation() === 'portrait';
++        const placement = portrait ? hallPortraitPlacement(raw) : raw;
+         const decor = this._decor;
+         if (!decor) return null;
+         const token = this._showToken;
+@@ -347,15 +349,14 @@ export class HallStageCrowd extends Component {
+             }
+             const origW = frame.originalSize.width;
+             const origH = frame.originalSize.height;
+-            const targetH = placement.height;
+-            // 3Q 小人最大寬度約束在 140px，防止橫向穿模與過度膨脹
+-            const targetW = Math.min(origW * (targetH / Math.max(1, origH)), 140);
+-            body.getComponent(UITransform)!.setContentSize(targetW, targetH);
++            // 3Q 小人寬度有上限，防止橫向穿模與過度膨脹
++            const size = hallActorSize(origW, origH, placement.height, portrait);
++            body.getComponent(UITransform)!.setContentSize(size.width, size.height);
+             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+         }
+ 
+         // 名牌等小人載完、站位算好才建立（#2107-3）：先建會停在原點，載入慢時幾張名牌疊在畫面中間
+-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
++        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
+         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
+         const pose = hallStageCrowdPose(placement, placement.height, decor, index);
+         const data = this._wanderData;
+@@ -425,7 +426,7 @@ export class HallStageCrowd extends Component {
+         }
+         this.node.addChild(body);
+ 
+-        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
++        const tag = this._makeLabel(`tag-${placement.generalId}`, this._tagText(placement), peekOrientation() === 'portrait' ? HALL_PORTRAIT_TAG_FONT : landscapeFontSize(16), TAG_COLOR);
+         const mark = placement.hasTaskMark ? this._makeMark(placement, decor) : null;
+         // 輪替進場的人先放在場外，走動模擬接手後自己走進來；第一批直接站在站位上
+         const at = arrive
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 3cd64b11d..d91ba866e 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -39,6 +39,7 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
+ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
++import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+ import { HallStageCrowd } from '../components/HallStageCrowd';
+ import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
+ import type { HallPairPoint } from '../../core/systems/HallPairTalk';
+@@ -1111,7 +1112,8 @@ export class LobbyHallScreenBinder {
+ 
+     private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
+         const opt = this._landscapeStageOptions(designHeight);
+-        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
++        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
++        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
+     }
+ 
+     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */
+diff --git a/tests/HallPortraitLayout.test.ts b/tests/HallPortraitLayout.test.ts
+new file mode 100644
+index 000000000..2c5af43ed
+--- /dev/null
++++ b/tests/HallPortraitLayout.test.ts
+@@ -0,0 +1,62 @@
++import { TestSuite, assert } from './TestRunner';
++import { HALL_PORTRAIT_TAG_FONT, hallActorSize, hallPortraitPlacement, hallPortraitWander } from '../assets/scripts/core/systems/HallPortraitLayout';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const json = (p: string): any => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/hall-map', p), 'utf8'));
++
++/** 直拿兩支手機的可見畫布（寬固定 1080） */
++const PHONES = [[390, 844], [375, 812]].map(([w, h]) => ({ name: `${w}x${h}`, w: 1080, h: Math.round(1080 * h / w) }));
++/** 推進一季／出去逛逛那排的上緣（離畫面底） */
++const ACTION_ROW_TOP = 166 + 120;
++/** 寬／高：趙雲 236×512、張飛 279×467 */
++const ART = [{ w: 236, h: 512 }, { w: 279, h: 467 }];
++
++export function createHallPortraitLayoutSuite(): TestSuite {
++    const suite = new TestSuite('HallPortraitLayout');
++    const spots = json('hall-stage-spots.json');
++    const drop = json('hall-theme.json').portrait?.artFit?.crowdDropRatio ?? 0.05;
++    const placed = (id: string): { stageX: number; stageY: number; height: number } => {
++        const s = spots.spots.find((x: any) => x.id === id);
++        return hallPortraitPlacement({ stageX: s.footX - 960, stageY: 540 - s.footY, height: s.height });
++    };
++
++    suite.test('放大 1.4 倍：圖高、寬上限、名字', () => {
++        const before = hallActorSize(279, 467, 216, false);
++        const after = hallActorSize(279, 467, 216 * 1.4, true);
++        assert.isTrue(Math.abs(after.height / before.height - 1.4) < 0.001 && Math.abs(after.width / before.width - 1.4) < 0.001);
++        assert.isTrue(HALL_PORTRAIT_TAG_FONT >= 34 * 1.4);
++    });
++
++    suite.test('前三個站位的小人兩兩不重疊、不出畫面', () => {
++        const actors = spots.fillOrder.slice(0, 3).map((id: string) => placed(id));
++        for (const a of ART) for (const b of ART) for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
++            const wa = hallActorSize(a.w, a.h, actors[i].height, true).width;
++            const wb = hallActorSize(b.w, b.h, actors[j].height, true).width;
++            assert.isTrue(Math.abs(actors[i].stageX - actors[j].stageX) >= (wa + wb) / 2, `spot ${i}/${j}`);
++        }
++        for (const s of spots.spots) assert.isTrue(Math.abs(placed(s.id).stageX) + 98 <= 540, s.id);
++    });
++
++    suite.test('走動：目標拉開到最寬小人之上、走到最邊與最低都不出畫面、不蓋推進一季那排', () => {
++        const data = hallPortraitWander(json('hall-wander.json'));
++        assert.isTrue(data.minDistance * 0.72 >= 181);
++        assert.isTrue(data.floor.x0 - 960 - 98 >= -540 && data.floor.x1 - 960 + 98 <= 540);
++        for (const p of data.floorPolygon ?? []) assert.isTrue(Math.abs(p.x - 960) + 98 <= 540);
++        const lowestFoot = 540 - data.floor.y1;
++        for (const phone of PHONES) {
++            const tagBottom = lowestFoot - phone.h * drop - 20 - (HALL_PORTRAIT_TAG_FONT + 6) / 2 - 3 * (HALL_PORTRAIT_TAG_FONT + 6);
++            assert.isTrue(tagBottom > -phone.h / 2 + ACTION_ROW_TOP, phone.name);
++        }
++    });
++
++    suite.test('元件接線：直拿用放大站位與走動，橫拿原樣', () => {
++        const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts', p), 'utf8');
++        const crowd = read('ui/components/HallStageCrowd.ts');
++        assert.isTrue(crowd.includes('const placement = portrait ? hallPortraitPlacement(raw) : raw;'));
++        assert.isTrue(crowd.includes('hallActorSize(origW, origH, placement.height, portrait)'));
++        assert.isTrue(read('ui/core/LobbyHallScreenBinder.ts').includes('hallPortraitWander(data)'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
