@@ -6,5 +6,22 @@
   "gacha.support.rates.exchange.title": "Exchange",
   "gacha.support.rates.exchange": "Every 200 pulls: pick 1 SSR, repeatable. Page not open yet",
   "gacha.support.rates.oldpulls.title": "Past pulls",
-  "gacha.support.rates.oldpulls": "Only early logged pulls count, not later pre-update ones"
+  "gacha.support.rates.oldpulls": "Only early logged pulls count, not later pre-update ones",
+  "ui.support_exchange.title": "Instructor Trade",
+  "ui.support_exchange.total": "{0} pulls total",
+  "ui.support_exchange.cost": "{0} pulls",
+  "ui.support_exchange.need": "{0} more pulls",
+  "ui.support_exchange.redeem": "Redeem",
+  "ui.support_exchange.dup_break": "Owned: Legacy +1 (now Legacy {0})",
+  "ui.support_exchange.dup_credit": "Owned, Legacy maxed: +{0} credits instead",
+  "ui.support_exchange.cost_change": "Pull total {0} → {1}",
+  "ui.support_exchange.yes": "✓ Redeem",
+  "ui.support_exchange.no": "✕ Cancel",
+  "ui.support_exchange.no_credit": "Not enough pulls",
+  "ui.support_exchange.settled": "Your last traded card is already in the album. No new trade made.",
+  "ui.support_exchange.failed": "Trade not completed. Try again.",
+  "ui.reward.title.exchange": "Redeemed",
+  "ui.reward.source.exchange": "From Instructor Trade",
+  "gacha.support.rates.exchange.open": "Every 200 pulls: pick 1 SSR, repeatable",
+  "ui.support_exchange.unavailable": "Can’t trade now. Try again later."
 }
