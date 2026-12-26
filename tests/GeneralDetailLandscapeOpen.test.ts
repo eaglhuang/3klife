@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { generalDetailLayout, statsRects } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
+import { bondRects, clipText, generalDetailLayout, infoRects, statsRects, WIDE_INFO, wideLineageRects, widePickerRects } from '../assets/scripts/ui/general-detail/GeneralDetailLayout';
 
 const read = (file: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui', file), 'utf8');
 
@@ -27,6 +27,30 @@ export function createGeneralDetailLandscapeOpenSuite(): TestSuite {
             const L = generalDetailLayout(w, h);
             for (const r of statsRects(L).stats) assert.isTrue(r.h * L.scale >= 44 && r.w * L.scale >= 44, `${w}x${h} ${r.h * L.scale}`);
         }
+    });
+
+    suite.test('橫拿有資料分頁：分頁鈕、子分頁、英靈卡鈕、看全部關係都 44 css 以上，內容塞得下', () => {
+        for (const [w, h] of [[812, 375], [844, 390], [932, 430]]) {
+            const L = generalDetailLayout(w, h);
+            const tall = (r: { w: number; h: number }): boolean => Math.min(r.w, r.h) * L.scale >= 44;
+            const info = infoRects(L);
+            assert.equals(6, L.tabs.length);
+            assert.equals(null, info.old);
+            const line = wideLineageRects(info.body, 4, 5);
+            const pick = widePickerRects(info.body, 6);
+            assert.isTrue([...L.tabs, ...info.subs, line.buttons, bondRects(L).all, ...pick.rows, ...pick.foot].every(tall), `${w}x${h}`);
+            const bottom = info.body.y + info.body.h;
+            assert.isTrue(info.subs[3].y + info.subs[3].h <= L.panel.y + L.panel.h);
+            assert.isTrue(line.genes[4].y + line.genes[4].h <= line.spirit.y && line.spirit.y + line.spirit.h <= line.buttons.y);
+            assert.isTrue(pick.rows[5].y + pick.rows[5].h <= pick.foot[0].y && pick.foot[4].x + pick.foot[4].w <= info.body.x + info.body.w + 0.01);
+            assert.isTrue(info.body.y + WIDE_INFO.headH + 7 * WIDE_INFO.aptStep <= bottom - WIDE_INFO.preferH, '七種兵種放不下');
+            assert.isTrue(WIDE_INFO.small * L.scale >= 14);
+        }
+    });
+
+    suite.test('生平只放開頭，剪掉的收成刪節號；短的原樣', () => {
+        assert.equals('一二三四…', clipText('一二三四五六', 90, 30, 2));
+        assert.equals('一二三四', clipText('一二三四', 90, 30, 2));
     });
 
     return suite;

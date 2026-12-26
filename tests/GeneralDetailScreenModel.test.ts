@@ -70,7 +70,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
                 tidy('框上資訊', [...v.stars, v.rarity, v.rank, v.name, v.line, v.power], v.frame);
                 tidy('右側鈕', [...v.side, v.next, v.prev], all);
                 const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
-                tidy('資料頁', [...info.subs, info.body, info.old], tallRects(L).lifePanel);
+                tidy('資料頁', [...info.subs, info.body, ...(info.old ? [info.old] : [])], tallRects(L).lifePanel);
                 tidy('兵種適性', v.aptitudes, v.frame);
                 assert.isTrue(Math.min(v.art.y + v.art.h, v.clip.y + v.clip.h) - v.art.y >= L.h * 0.6, '立繪不到六成');
             }
@@ -96,10 +96,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
         });
     }
 
-    suite.test('能力：六項照順序，運氣沒公開就寫問號；兵種適性合成一行，沒資料不列', () => {
+    suite.test('能力：六項照順序，運氣沒公開就寫未知；兵種適性合成一行，沒資料不列', () => {
         const view = buildStats(ctx({ str: 92, lea: 88, int: 76, pol: 65, cha: 84, luk: 50, troopAptitude: { CAVALRY: 'S', INFANTRY: 'A', ARCHER: '—' } }));
         assert.equals('武力 統率 智力 政治 魅力 運氣', view.stats.map((s) => s.label).join(' '));
-        assert.equals('278 266 230 196 254 ???', view.stats.map((s) => s.value).join(' '));
+        assert.equals('278 266 230 196 254 未知', view.stats.map((s) => s.value).join(' '));
         assert.equals('騎兵 S・步兵 A', view.troopsText);
         assert.equals('', buildStats(ctx({ troopAptitude: {} })).troopsText);
         assert.equals('', view.capNote);
@@ -197,10 +197,10 @@ export function createGeneralDetailModelSuite(): TestSuite {
         for (const [w, h] of [[780, 1688], [1080, 2400], [768, 1024]]) {
             const L = generalDetailLayout(w, h);
             const info = infoRects({ ...L, panel: tallRects(L).lifePanel });
-            assert.isTrue(info.subs.every((r) => r.h >= 44) && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
+            assert.isTrue(info.subs.every((r) => r.h >= 44) && !!info.old && info.old.h >= 44, `${w}×${h} 按鈕太矮`);
             assert.equals(6, heroRects(L).side.length);
             const body = info.body;
-            assert.isTrue(body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
+            assert.isTrue(!!info.old && body.y + body.h <= info.old.y, `${w}×${h} 內容區蓋到舊版頁鈕`);
             assert.isTrue(aptitudeHeight({ troops: 7, terrain: 5, weather: 6 }) <= body.h, `${w}×${h} 適性超出內容區`);
         }
     });
