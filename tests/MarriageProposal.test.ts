@@ -225,5 +225,32 @@ export function createMarriageProposalSuite(): TestSuite {
         }
     });
 
+    suite.test('白瓷釉小窗版面：按鈕高 ≥ 44 css、內文 ≥ 16 css、按鈕字 ≥ 14 css、標籤 ≥ 12 css（1 css ≈ 2.88 design px）', () => {
+        const CSS = 2.88;
+        type N = { type?: string; id?: string; height?: number; styleSlot?: string; children?: N[] };
+        const layout = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'assets/resources/ui-spec/layouts/marriage-proposal-main.json'), 'utf8')) as { root: N };
+        const skin = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'assets/resources/ui-spec/skins/marriage-proposal-screen.skin.json'), 'utf8')) as {
+            slots: Record<string, { fontSize?: number }>;
+        };
+        const walk = (node: N, cb: (n: N) => void): void => { cb(node); for (const c of node.children ?? []) walk(c, cb); };
+        let buttons = 0;
+        let labels = 0;
+        walk(layout.root, (n) => {
+            if (n.type === 'button') {
+                buttons++;
+                assert.isTrue((n.height ?? 0) >= 44 * CSS, `${n.id} 高度不足 44 css`);
+            }
+            if (n.type === 'label') {
+                labels++;
+                assert.isTrue(!!n.styleSlot && !!skin.slots[n.styleSlot], `${n.id} 的 styleSlot 不存在於皮膚`);
+            }
+        });
+        assert.isTrue(buttons >= 5 && labels >= 8, '版面節點數不對');
+        const minCss: Record<string, number> = { 'mp.label.body': 16, 'mp.label.button': 14, 'mp.label.stats': 12, 'mp.label.title': 12 };
+        for (const [slot, css] of Object.entries(minCss)) {
+            assert.isTrue((skin.slots[slot]?.fontSize ?? 0) >= css * CSS, `${slot} 字級不足 ${css} css`);
+        }
+    });
+
     return suite;
 }
