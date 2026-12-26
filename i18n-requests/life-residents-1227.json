@@ -1,107 +1,12 @@
-[
-  {
-    "key": "life.resident.npc_01.name",
-    "zhTW": "陳伯",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "烤餅攤主；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_02.name",
-    "zhTW": "阿米",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "驛站小信差；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_03.name",
-    "zhTW": "林嫂",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "雜貨鋪老闆娘；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_09.name",
-    "zhTW": "許婆",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "漿洗縫補婦；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_12.name",
-    "zhTW": "石大嫂",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "蔬菜攤主；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_13.name",
-    "zhTW": "田屠夫",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "肉鋪師傅；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_20.name",
-    "zhTW": "程小虎",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "頑皮街童；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_21.name",
-    "zhTW": "阿芸",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "賣花姑娘；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_23.name",
-    "zhTW": "胡更夫",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "守夜更夫；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_24.name",
-    "zhTW": "曹老鞋匠",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "草鞋與皮靴匠；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_28.name",
-    "zhTW": "彭豆腐娘",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "磨豆腐小販；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_30.name",
-    "zhTW": "顧貨郎",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "搖鼓雜貨販；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_32.name",
-    "zhTW": "蔡小娘",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "茶食糕點攤；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_34.name",
-    "zhTW": "鄧老栓",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "守門老差役；缺譯前非繁中不顯示名字"
-  },
-  {
-    "key": "life.resident.npc_38.name",
-    "zhTW": "蘇阿婆",
-    "screen": "市井大街・街坊名字牌",
-    "maxWidth": 160,
-    "note": "看廟與掃街阿婆；缺譯前非繁中不顯示名字"
-  }
-]
+{
+  "task": "life-residents-1227",
+  "requests": [
+    {
+      "key": "ui.life.street_dog.bark",
+      "zhTW": "汪！",
+      "screen": "life_street",
+      "maxWidth": 4,
+      "note": "大街大黃犬被點到時冒的叫聲；非 zh-TW 沒譯文就只晃、不出字"
+    }
+  ]
+}

@@ -3560,7 +3560,8 @@ export class LifeProtoScene extends Component {
         const key = list.map((r) => r.id).join() + '|' + locale + '|' + Math.round(d);
         if (key === this.residents?.key) return false;
         this.residents?.destroy();
-        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'), this.residentTalk());
+        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'), this.residentTalk(),
+            (key) => services().i18n.t(key));
         const minor = hasMinorResident(list);
         this.civilians.blocked = (i) => minor && passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i));
         return true;

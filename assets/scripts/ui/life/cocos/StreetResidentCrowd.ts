@@ -13,6 +13,8 @@ import { PasserbyTalkLayer, type PasserbyTalkHost } from '../../civilian/Passerb
 import { PASSERBY_ZH_LOCALE } from '../../civilian/PasserbyZhOnly';
 import type { PasserbyTalkConfig, TalkRect } from '../../civilian/PasserbyTalkModel';
 import { residentHeadPath, residentOccupation } from '../StreetResidents';
+import { STREET_DOG_BARK_KEY, streetDogBark } from '../StreetDogModel';
+import { StreetDogView } from './StreetDogView';
 
 export interface ResidentTalkSetup {
     lines: PasserbyLineService;
@@ -26,6 +28,7 @@ export class StreetResidentCrowd {
     public readonly count: number;
     private talk: PasserbyTalkLayer | null = null;
     private bubbles: Node | null = null;
+    private dog: StreetDogView | null = null;
 
     constructor(
         public readonly key: string,
@@ -36,6 +39,7 @@ export class StreetResidentCrowd {
         locale: string,
         ring: Color,
         talk: ResidentTalkSetup | null = null,
+        translate: (key: string) => string = () => STREET_DOG_BARK_KEY,
     ) {
         this.count = list.length;
         this.layer = CivilianStreetLayer.create(parent, diameter, 0, below, () => '',
@@ -54,6 +58,9 @@ export class StreetResidentCrowd {
             this.talk = new PasserbyTalkLayer(bubbles, this.layer, talk.lines, talk.cfg, talk.host, (i) => residentOccupation(list[i].id));
             this.talk.setOnStreet(talk.onStreet);
         }
+        // 大黃犬：站在第一位路人旁（不避讓；路人會走動）
+        const first = this.layer.rectOf(0);
+        this.dog = new StreetDogView(parent, diameter, streetDogBark(translate), first.x + diameter * 1.3, first.y);
         if (locale !== PASSERBY_ZH_LOCALE) return;
         list.forEach((r, i) => this.addName(i, r.name, diameter));
     }
@@ -83,10 +90,12 @@ export class StreetResidentCrowd {
     public tick(dt: number): void {
         this.layer.tick(dt);
         this.talk?.tick(dt);
+        this.dog?.tick(dt);
     }
 
     /** 點到街坊就冒一句；沒點到回 false */
     public tap(x: number, y: number): boolean {
+        if (this.dog?.tap(x, y)) return true;
         return this.talk?.tap(x, y) ?? false;
     }
 
@@ -105,6 +114,7 @@ export class StreetResidentCrowd {
 
     public destroy(): void {
         this.talk?.dispose();
+        this.dog?.destroy();
         this.bubbles?.destroy();
         this.layer.destroy();
     }
