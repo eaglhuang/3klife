@@ -10,5 +10,7 @@
   "sceneGambit.replace.title": "要带任务战法吗？",
   "sceneGambit.replace.body": "本关地利是【{0}】。任务战法【{1}】发动成功会取代它。",
   "sceneGambit.replace.use": "带任务战法",
-  "sceneGambit.replace.keep": "保留本关地利"
+  "sceneGambit.replace.keep": "保留本关地利",
+  "ui.lobby.lead.replaced": "主将改由{0}担任。",
+  "ui.lobby.lead.choose": "请选主将"
 }

@@ -10,5 +10,7 @@
   "sceneGambit.replace.title": "任務戦法を使う？",
   "sceneGambit.replace.body": "地の利は【{0}】。任務戦法【{1}】が発動すると置き換わる。",
   "sceneGambit.replace.use": "使う",
-  "sceneGambit.replace.keep": "地の利維持"
+  "sceneGambit.replace.keep": "地の利維持",
+  "ui.lobby.lead.replaced": "主将は{0}に交代。",
+  "ui.lobby.lead.choose": "主将選択"
 }
