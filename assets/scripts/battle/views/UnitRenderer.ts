@@ -298,6 +298,11 @@ const GENERAL_NAME_FONT = 24;
 const VITALITY_RING_RADIUS = 24;
 /** 命中點／特效瞄準的身體中心高度（畫面像素）：單位站位點在腳底，特效要打在身體上。 */
 const HIT_BODY_Y = 26;
+/** 奧義震飛：往後退的距離、拋高（單位高度倍數）、上升與落下秒數 */
+const ULT_BLAST_BACK = 0.35;
+const ULT_BLAST_LIFT = 0.9;
+const ULT_BLAST_UP_SEC = 0.18;
+const ULT_BLAST_DOWN_SEC = 0.22;
 /** 放招光環以施放者身體中心為圓心（畫面像素，由腳底往上）。 */
 const CAST_BODY_Y = 34;
 /** 放招備援反應等待多久（秒）：這段時間內該單位若有真正的受擊就由受擊接手。 */
@@ -2246,6 +2251,41 @@ export class UnitRenderer extends Component {
   }
 
   /** 奧義 cut-in 結束的出手頓幀（UltReleaseBeat）：頓住骨架動畫、全場微震、白閃；秒數與等級全在 battle-juice.json。純表現。 */
+  /** 奧義命中爆發的那一刻：全場重震＋白閃（減少動態時不震） */
+  public playUltImpact(): void {
+    try {
+      const cfg = getBattleJuice();
+      if (cfg.cameraShake.enabled && !loadReduceMotionPref()) services().effect.playHitCameraShake('heavy');
+      this.castJuice.playReleaseFlash(0.12, 0.55);
+    } catch (error) { console.warn('[UnitRenderer] 奧義爆發震動略過', error); }
+  }
+
+  /**
+   * 奧義命中爆發：小兵往後上方震飛再落回原格，腳下炸出衝擊波與碎屑。
+   * 動的是單位節點（受擊彈退動的是它的子節點 Visual，兩者不打架）；小兵圖每幀跟著單位節點投影。
+   */
+  public async playUltBlast(unitId: string): Promise<void> {
+    const node = this.unitViews.get(unitId)?.worldNode;
+    const unit = this.findUnitById(unitId);
+    if (!node?.isValid || !unit) return;
+    const p = this.overlayPoint(node.worldPosition);
+    if (p) {
+      this.juiceFx.playUltBurst(p.x, p.y + HIT_BODY_Y, hitSparkDir(unit.faction));
+      this.juiceFx.playShards(p.x, p.y + HIT_BODY_Y, false);
+    }
+    if (loadReduceMotionPref()) return;
+    const home = node.position.clone();
+    const back = (this.getBoardForwardVector(unit.faction) || new Vec3(0, 0, 1)).clone().multiplyScalar(-ULT_BLAST_BACK);
+    const apex = home.clone().add(back).add3f(0, this.unitHeight * ULT_BLAST_LIFT, 0);
+    Tween.stopAllByTarget(node);
+    tween(node)
+      .to(ULT_BLAST_UP_SEC, { position: apex }, { easing: 'quadOut' })
+      .to(ULT_BLAST_DOWN_SEC, { position: home }, { easing: 'quadIn' })
+      .start();
+    await this.waitSeconds(ULT_BLAST_UP_SEC + ULT_BLAST_DOWN_SEC);
+    if (node.isValid) node.setPosition(home);
+  }
+
   public playUltReleaseBeat(beat: UltReleaseBeat): void {
     try {
       if (beat.hitStopSec > 0) this.spineUnits.hitStopAll(beat.hitStopSec);
