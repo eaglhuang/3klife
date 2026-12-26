@@ -1,0 +1,83 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index cd40bd5f9..7d54c9fad 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -406,7 +406,7 @@ export { rivalResultOf };
+ /** 本回合師承共鳴加成：有加成（resonance 且 bonusPct > 100）才回傳欄位，沒有就不帶 */
+ function mentorBonusFieldsOf(next: Readonly<AcademyStateSnapshot>): { mentorBonusPct?: number } {
+     const glow = resolveMentorResonanceGlow(next.lastTrainMentorEffect);
+-    return glow.visible && glow.bonusPct > 100 ? { mentorBonusPct: glow.bonusPct } : {};
++    return glow.visible && glow.bonusPct > 100 ? { mentorBonusPct: glow.bonusPct - 100 } : {};
+ }
+ 
+ function settleOf(prev: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, recovered: boolean): AcademySettleSummary {
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index d0e3626bf..152e8f42c 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -509,7 +509,7 @@ export interface AcademySettleSummary {
+     chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
+     /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
+     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
+-    /** 本回合師承共鳴加成百分比（例 186）；沒有師承加成時為 undefined，結算不顯示 */
++    /** 本回合師承共鳴多出的百分比（例 86）；沒有師承加成時為 undefined，結算不顯示 */
+     mentorBonusPct?: number;
+     pointsBefore: number;
+     pointsAfter: number;
+@@ -637,7 +637,7 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
+     const gains = settle.gains.filter((g) => g.delta > 0)
+         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
+     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
+-    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, settle.mentorBonusPct));
++    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, `+${settle.mentorBonusPct}`));
+     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
+     if (settle.awaken) {
+         lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
+diff --git a/assets/scripts/ui/core/AcademyStageView.ts b/assets/scripts/ui/core/AcademyStageView.ts
+index 4309897ff..c9e334b8f 100644
+--- a/assets/scripts/ui/core/AcademyStageView.ts
++++ b/assets/scripts/ui/core/AcademyStageView.ts
+@@ -279,9 +279,9 @@ export function stageModel(input: Readonly<StageInput>, lookup: AcademyFlowTextL
+         })),
+         courses,
+         hint,
+-        resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '',
++        resonanceHint: resonance.visible ? t('ui.academy.friendship_ready', `+${resonance.bonusPct - 100}`) : '',
+         help: academyHelpModel('stage', lookup, input.helpOpen === 'stage'),
+-        guideText: (resonance.visible ? t('ui.academy.friendship_ready', resonance.bonusPct) : '') || hint || t('ui.academy.ux.guide_default'),
++        guideText: (resonance.visible ? t('ui.academy.friendship_ready', `+${resonance.bonusPct - 100}`) : '') || hint || t('ui.academy.ux.guide_default'),
+     };
+ }
+ 
+diff --git a/tests/AcademyFlowWire.test.ts b/tests/AcademyFlowWire.test.ts
+index 9b35d55f5..797198fd7 100644
+--- a/tests/AcademyFlowWire.test.ts
++++ b/tests/AcademyFlowWire.test.ts
+@@ -72,11 +72,11 @@ export function createAcademyFlowWireSuite(): TestSuite {
+ 
+     suite.test('師承共鳴加成：有加成時結算增量下方顯示實際百分比；沒有加成就不顯示', () => {
+         const base = { turn: 1, gains: [{ key: 'str' as const, delta: 37 }], energyBefore: 100, energyAfter: 80, recovered: false, crashWarning: 0, pointsBefore: 20, pointsAfter: 21, hintsGained: [], chronicles: [] };
+-        const withBonus = settleText((k) => k, { ...base, mentorBonusPct: 186 });
+-        assert.isTrue(withBonus.indexOf('含師承共鳴加成 186%') >= 0, withBonus);
++        const withBonus = settleText((k) => k, { ...base, mentorBonusPct: 86 });
++        assert.isTrue(withBonus.indexOf('含師承共鳴加成 +86%') >= 0, withBonus);
+         const lines = withBonus.split('\n');
+         const gainIdx = lines.findIndex((l) => l.indexOf('+37') >= 0);
+-        assert.equals('含師承共鳴加成 186%', lines[gainIdx + 1], withBonus);
++        assert.equals('含師承共鳴加成 +86%', lines[gainIdx + 1], withBonus);
+         const noBonus = settleText((k) => k, base);
+         assert.equals(false, /師承共鳴/.test(noBonus), noBonus);
+     });
+diff --git a/tests/AcademyStageView.test.ts b/tests/AcademyStageView.test.ts
+index 34cf9f357..fa7c8dd17 100644
+--- a/tests/AcademyStageView.test.ts
++++ b/tests/AcademyStageView.test.ts
+@@ -111,7 +111,7 @@ export function createAcademyStageViewSuite(): TestSuite {
+     suite.test('結算中的師承共鳴顯示提示（承接 PR #3445）', () => {
+         const effect = { generalId: 'm0', name: '教官', position: 'int' as const, bondGain: 5, bondAfter: 85, resonance: true, bonusPct: 165 };
+         const model = stageModel({ snapshot: snap({ lastTrainMentorEffect: effect }), cards: [], selected: null, mode: 'settling' }, same);
+-        assert.isTrue(model.resonanceHint.indexOf('165') >= 0);
++        assert.isTrue(model.resonanceHint.indexOf('+65') >= 0 && model.resonanceHint.indexOf('165') < 0, model.resonanceHint);
+         assert.equals('', model.hint);
+     });
+ 
