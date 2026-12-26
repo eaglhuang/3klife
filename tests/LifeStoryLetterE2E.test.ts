@@ -5,6 +5,7 @@
  * 結算寫進一份記憶體存檔（同 recordLifeStory），再用 buildThreads 讀信串。
  * cc 由測試用 stub 提供，節點只到「能演」的程度。
  */
+import { asAdults } from './AdultFixture';
 import { TestSuite, assert } from './TestRunner';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
 import type { StoryHostActor } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
@@ -212,5 +213,5 @@ export function createLifeStoryLetterE2ESuite(): TestSuite {
         console.log(`[LetterE2E] 第一封秒數 ${times.map((t) => t.toFixed(1)).join(', ')}`);
     });
 
-    return suite;
+    return asAdults(suite);
 }
