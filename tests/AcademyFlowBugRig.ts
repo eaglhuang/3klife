@@ -19,14 +19,14 @@ class FakePort implements AcademyRecordPort {
 export interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
 const newHost = (): FakeHost => ({ node: { active: false }, last: null });
 
-export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage?: boolean; stage?: AcademyFlowDeps<FakeHost>['stage'] } = {}) {
+export async function academyFlowBugRig(opts: { replace?: boolean } = {}) {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
     const session = newHost();
     const replace = newHost();
     const toasts: string[] = [];
-    const page: { texts: Record<string, string>; actives: Record<string, boolean>; press: ((action: string) => void) | null } = { texts: {}, actives: {}, press: null };
+    const page: { texts: Record<string, string>; press: ((action: string) => void) | null } = { texts: {}, press: null };
     const roster: AcademyChildLike[] = [{ id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 }];
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/academy-support-cards.json'), 'utf8')) as { cards: SupportCardV1[] };
     const card = supportCardAsMentorCard(raw.cards.find((c) => c.cardId === 'SUP_SIMA_HUI')!, 0);
@@ -36,8 +36,7 @@ export async function academyFlowBugRig(opts: { replace?: boolean; noReplacePage
         mountSessionHost: async () => session,
         ...(opts.replace ? { mountTacticReplaceHost: async () => replace } : {}),
         tacticName: (id) => `名:${id}`,
-        ...(opts.noReplacePage ? {} : { replacePage: { render: (view, press) => { page.texts = view.texts; page.actives = view.actives; page.press = press; }, hide: () => { page.press = null; } } }),
-        ...(opts.stage ? { stage: opts.stage } : {}),
+        replacePage: { render: (view, press) => { page.texts = view.texts; page.press = press; }, hide: () => { page.press = null; } },
         studentPersonality: () => 'Loyal',
         apply: (host, view) => { host.last = view; },
         bringToFront: (host) => { host.node.active = true; },

@@ -83,8 +83,6 @@ async function playToGraduation(r: Rig, afterTurn?: () => Promise<void>): Promis
             await r.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${Array.from({ length: Math.min(3, hand) }, (_, k) => k).join(',')}` });
             continue;
         }
-        // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
-        if ((r.session.academyRecord!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await r.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
         await r.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         await r.ctrl.confirm();
         if (afterTurn) await afterTurn();

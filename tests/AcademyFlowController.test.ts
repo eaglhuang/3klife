@@ -159,8 +159,6 @@ async function stepTo(h: Harness, kind: string): Promise<void> {
             const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         } else {
-            // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
-            if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
             await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         }
     }
@@ -217,8 +215,6 @@ async function playTurns(h: Harness, n: number): Promise<void> {
             await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
         }
         for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
-        // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
-        if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
         await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
         await h.ctrl.confirm();
     }
@@ -1507,8 +1503,6 @@ export function createAcademyFlowControllerSuite(): TestSuite {
                     const picks = Array.from({ length: Math.min(3, hand) }, (_, k) => k);
                     await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: hand === 0 ? 'SKIP' : `DEBATE:${picks.join(',')}` });
                 } else {
-                    // 有待收新牌時修習會先被攔下問玩家（AcademyPendingCardGuard1226）；這裡代答放棄
-                    if ((h.port.record!.committed.gimmickStatePayload as { pendingCard?: unknown }).pendingCard) await h.ctrl.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
                     await h.ctrl.act({ actionType: 'TRAIN', targetStat: 'int' });
                     await h.ctrl.confirm();
                 }

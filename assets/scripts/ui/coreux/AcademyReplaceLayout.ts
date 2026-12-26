@@ -50,10 +50,7 @@ export function academyReplaceScreen(
     const labelH = Math.ceil(FONT * UX_LINE);
     const hintH = textH(t.tacticReplaceHint, FONT);
     const listH = rows.length * (TAP + GAP);
-    // 待收新牌的決定視窗多一顆「先不決定」：返回用它，放棄鈕降成次要色
-    const cancel = view.actives.tacticReplaceCancel === true;
-    const cancelH = cancel ? TAP + GAP : 0;
-    const fixed = PAD * 2 + titleH + newH + GAP + TAP + cancelH;
+    const fixed = PAD * 2 + titleH + newH + GAP + TAP;
     // 高度夠才放說明與欄位名；矮畫面（橫拿、畫布停住）讓給清單
     const showHint = fixed + hintH + labelH + GAP * 2 + listH <= safe.h;
     const showLabel = showHint || fixed + labelH + GAP + listH <= safe.h;
@@ -89,12 +86,9 @@ export function academyReplaceScreen(
         y += TAP + GAP;
     }
 
-    const by = py + panelH - PAD - TAP - cancelH;
+    const by = py + panelH - PAD - TAP;
     const side = pages > 1 ? ARROW_W + GAP : 0;
-    items.push({ k: 'button', name: 'AcademyReplaceGiveUp', action: 'giveUp', style: cancel ? 'row' : 'gold', paint: cancel ? ROW : MAIN, label: t.tacticReplaceGiveUpLabel, size: FONT + 1, x: x + side, y: by, w: innerW - side * 2, h: TAP });
-    if (cancel) {
-        items.push({ k: 'button', name: 'AcademyReplaceCancel', action: 'cancel', style: 'gold', paint: MAIN, label: t.tacticReplaceCancelLabel, size: FONT + 1, x, y: by + cancelH, w: innerW, h: TAP });
-    }
+    items.push({ k: 'button', name: 'AcademyReplaceGiveUp', action: 'giveUp', style: 'gold', paint: MAIN, label: t.tacticReplaceGiveUpLabel, size: FONT + 1, x: x + side, y: by, w: innerW - side * 2, h: TAP });
     if (pages > 1) {
         items.push({ k: 'button', name: 'AcademyReplacePrev', action: 'page:-1', style: 'dark', paint: ARROW, label: '‹', size: 22, disabled: at <= 0, x, y: by, w: ARROW_W, h: TAP });
         items.push({ k: 'button', name: 'AcademyReplaceNext', action: 'page:1', style: 'dark', paint: ARROW, label: '›', size: 22, disabled: at >= pages - 1, x: x + innerW - ARROW_W, y: by, w: ARROW_W, h: TAP });
