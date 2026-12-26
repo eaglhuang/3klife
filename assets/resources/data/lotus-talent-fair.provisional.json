@@ -1,8 +1,9 @@
 {
-  "_status": "provisional — PM 暫定，待定案",
+  "_status": "provisional — PM 暫定；表演獎勵為總PM 12/27 暫定",
   "hanchiPerformance": {
-    "participantAllStatBonus": 2,
-    "championAllStatBonus": 5,
+    "participantAllStatBonus": 3,
+    "championAllStatBonus": 8,
+    "yearPowerCap": 96,
     "championMark": "shiming",
     "entriesPerSeason": 1
   },
