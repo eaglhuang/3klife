@@ -469,6 +469,7 @@ import { effectiveLayerChildren, isPopupCovered, planEntryAboveBase, planPopupsA
 import { isLobbyFirstYearTutorial } from '../core/LobbyPopupGuards';
 import { LobbyScreenRetention } from './LobbyScreenRetention';
 import { LordInteractionHost } from '../components/LordInteractionHost';
+import { lordVisitStoreOf } from '../core/LordVisitStore';
 import { LordLineService } from '../../core/dialogue/LordLineService';
 import { applyPlayerDeltaTo, applyNationDeltaToWorld } from '../core/LordInteractionResources';
 import { lordProfileOf } from '../core/LordPersonality';
@@ -4026,10 +4027,25 @@ export class LobbyScene extends Component {
                 }
                 return best?.id ?? null;
             },
+            pendingStore: () => lordVisitStoreOf(services().session.clanUuid),
             // PROG-2-11844：季報開著、或新手首年期間，來訪面板不顯示（避免疊在小報／季報上擋住關閉鈕）
             isManagedPopupOpen: () => services().ui.isOpen(UIID.SeasonReport),
             isFirstYearTutorial: () => isLobbyFirstYearTutorial(services().session),
         });
+    }
+
+    /** 諸侯來訪被別的窗擋下：這一步先記著，之後由 _retryLordVisit 補開 */
+    private _showLordVisit(): Promise<void> {
+        const host = this._lordInteractionHost;
+        if (!host) return Promise.resolve();
+        // 被別的窗擋下（或面板自己讓位給季節事件、季報）時報告還在，之後由 _retryLordVisit 補開
+        return this._windows.blocked('lord') ? Promise.resolve() : host.showPending();
+    }
+
+    private _retryLordVisit(): void {
+        // 看存放處而不是記旗標：大廳重建（轉向、戰場回來）後沒抉擇的來訪一樣補得開
+        if (!this._lordInteractionHost?.hasPending() || this._advancingSeason || this._seasonPopupQueue !== null) return;
+        if (isHallIdle(this._activeCanvasHostNames())) void this._showLordVisit();
     }
 
     /** 開場商品：有別的窗開著就排隊 */
@@ -7050,6 +7066,7 @@ export class LobbyScene extends Component {
         this._pumpAutoPopups();
         this._yearReport?.flush();
         this._windows.flush();
+        this._retryLordVisit();
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
         const panel = this._year1Panel;
@@ -9127,7 +9144,7 @@ export class LobbyScene extends Component {
             const queue = new SeasonPopupQueue();
             for (const kind of planSeasonFrontPopups({ showLordVisit: this._lordInteractionHost?.hasPending() === true })) queue.enqueue(kind);
             this._seasonPopupQueue = queue;
-            const runStep = (_kind: SeasonPopupKind): Promise<void> => this._lordInteractionHost?.showPending() ?? Promise.resolve();
+            const runStep = (_kind: SeasonPopupKind): Promise<void> => this._showLordVisit();
             const drain = async (): Promise<void> => {
                 for (let entry = queue.next(); entry; entry = queue.next()) {
                     // A scene change resolves the open popup; the rest has no lobby left to show on

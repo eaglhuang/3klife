@@ -160,7 +160,8 @@ export function createSeasonPopupQueueSuite(): TestSuite {
 
     suite.test('LobbyScene 接線：佇列只剩 lord-visit，呼叫宿主 showPending，並用 hasPending 決定要不要排', () => {
         const lobby = readLobbySceneSources();
-        assert.isTrue(/const runStep = [\s\S]{0,200}showPending\(\)/.test(lobby));
+        assert.isTrue(/const runStep = [\s\S]{0,200}_showLordVisit\(\)/.test(lobby));
+        assert.isTrue(/private _showLordVisit\(\)[\s\S]{0,400}showPending\(\)/.test(lobby));
         assert.isTrue(/showLordVisit: this\._lordInteractionHost\?\.hasPending\(\) === true/.test(lobby));
     });
 

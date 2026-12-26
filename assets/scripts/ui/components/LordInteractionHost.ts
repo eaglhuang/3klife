@@ -6,12 +6,15 @@ import type { FactionStatTable, FloatLine, InteractionView, LordProfile, PlayerD
 import { LordInteractionFlow, type LordInteractionViewPort } from '../core/LordInteractionFlow';
 import { hasBlockingPopup, LordInteractionGate } from '../core/LordInteractionGate';
 import { LordVisitPending } from '../core/LordVisitPending';
+import { dropChosenLordEvent, dropSupersededLordReports, toPendingLordReport, type PendingLordReport } from '../core/LordVisitStore';
 import { LordInteractionPanel, mountLordInteractionPanelRuntime } from './LordInteractionPanel';
 
 const { ccclass, property } = _decorator;
 
 /** 宿主綁定：由場景提供台詞服務、玩家資源套用、名稱與個性查詢。 */
 export interface LordInteractionHostBinding {
+    /** 還沒抉擇的來訪放哪裡（畫面元件外面，重建不丟） */
+    pendingStore?: () => PendingLordReport[];
     lines: LordLineService;
     table: FactionStatTable;
     nameOf: (factionId: string) => string;
@@ -49,7 +52,7 @@ export class LordInteractionHost extends Component {
     private _bound = false;
     private _gate: LordInteractionGate | null = null;
     /** 還沒顯示的季報：收到先存起來，輪到佇列的 lord-visit 才交給流程（PROG-2-11845） */
-    private _visits: LordVisitPending<SeasonWorldReport> | null = null;
+    private _visits: LordVisitPending<PendingLordReport> | null = null;
 
     /** 綁定並開始監聽季報。只會生效一次，重複呼叫忽略。沒有編輯器接的面板時改用程式建立。 */
     public bind(binding: LordInteractionHostBinding): void {
@@ -83,7 +86,10 @@ export class LordInteractionHost extends Component {
                 this._visits?.settle();
             },
         };
+        const own: PendingLordReport[] = [];
+        const store = binding.pendingStore ?? (() => own);
         this._flow = new LordInteractionFlow({
+            onChosen: (eventId) => { dropChosenLordEvent(store(), eventId); },
             table: binding.table,
             nameOf: binding.nameOf,
             profileOf: binding.profileOf,
@@ -95,7 +101,8 @@ export class LordInteractionHost extends Component {
             view: port,
             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
         });
-        this._visits = new LordVisitPending<SeasonWorldReport>({
+        this._visits = new LordVisitPending<PendingLordReport>({
+            store,
             isFirstYear: () => binding.isFirstYearTutorial?.() ?? false,
             isBlocked,
             canPresent: () => this._flow !== null && this.panel !== null,
@@ -110,7 +117,9 @@ export class LordInteractionHost extends Component {
             },
         });
         this._unsubscribe = services().event.on(EVENT_WORLD_SEASON_REPORT, (report: SeasonWorldReport) => {
-            this._visits?.push(report);
+            const pending = toPendingLordReport(report);
+            dropSupersededLordReports(store(), report.season);
+            if (pending) this._visits?.push(pending);
         });
         // 宿主常駐啟用：flow 的延遲排程與 update() 都掛在這裡，不會因面板收起被暫停
         this.node.active = true;
