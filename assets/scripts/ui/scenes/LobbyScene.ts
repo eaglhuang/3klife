@@ -857,6 +857,13 @@ export class LobbyScene extends Component {
     private _deckSelect: DeckSelectController<UIScreenPreviewHost> | null = null;
     private _leadSelect: LeadSelectController<UIScreenPreviewHost> | null = null;
     private readonly _sessionEventUnsubscribers: Array<() => void> = [];
+
+    /** 訂閱語系切換，大廳銷毀時退訂（i18n 是全域單例，不退會一直累積） */
+    private _subscribeLocaleForLobby(handler: () => void): () => void {
+        const off = services().i18n.onLocaleChanged(handler);
+        this._sessionEventUnsubscribers.push(off);
+        return off;
+    }
     private _spiritFamilyOverviewHost: UIScreenPreviewHost | null = null;
     private _hallThemeFrame: HallThemeFrame | null = null;
     private _bloodlineMirrorLoadingHost: UIScreenPreviewHost | null = null;
@@ -2334,7 +2341,7 @@ export class LobbyScene extends Component {
             onChange: (ledger) => { void this._academyFlow?.recordBorrowLedger(ledger); },
         }) : null;
         const formationPage = new AcademyFormationPage();
-        const enrollPage = new AcademyEnrollPage({ lookup: (key) => services().i18n.t(key), onLocaleChanged: (handler) => services().i18n.onLocaleChanged(handler) });
+        const enrollPage = new AcademyEnrollPage({ lookup: (key) => services().i18n.t(key), onLocaleChanged: (handler) => this._subscribeLocaleForLobby(handler) });
         this._academyFlow = new AcademyFlowController<UIScreenPreviewHost>({
             // 學府台詞（PROG-2-11573／11578）：沒接就不顯示台詞；性格取入學武將，查不到回空字串由選句器退回預設
             lineBank: this._academyLines,
