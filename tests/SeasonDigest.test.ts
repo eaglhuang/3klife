@@ -40,7 +40,7 @@ export function createSeasonDigestSuite(): TestSuite {
     const suite = new TestSuite('SeasonDigest（PROG-2-10068：首年前 2 季季報精簡）');
 
     suite.test('前 2 次換季（Y1 春、夏）走精簡流程；第 3 季起恢復完整流程', () => {
-        assert.isFalse(isEarlyQuietSeason(0), '開局還沒換季');
+        assert.isTrue(isEarlyQuietSeason(0), '第 1 年第 1 季首登也不彈季報');
         assert.isTrue(isEarlyQuietSeason(1));
         assert.isTrue(isEarlyQuietSeason(2));
         for (const total of [3, 4, 5, 8, 40]) assert.isFalse(isEarlyQuietSeason(total), `第 ${total} 季`);
