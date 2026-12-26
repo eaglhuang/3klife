@@ -6,7 +6,7 @@
  *   用到：meta 的 uuid 出現在別的檔；或資源路徑字串（含 /spriteFrame、/texture、副檔名）出現。
  *   待人工看：可能被字串組出來或整夾載入（樣板字串、'目錄/' + 名稱、目錄字串、只寫檔名）。
  *   可刪清單：以上都沒有。
- * tools_node／tests 裡的引用不算「用到」，但會另外註記。
+ * 只有 tools_node／tests 引用的列待人工（刪了測試可能紅）。
  *
  * 限制：引用它的版面／資料檔本身沒人用時，圖仍算「用到」（寧可少報）。
  *
@@ -25,6 +25,7 @@ const IMAGE = /\.(png|jpe?g|webp)$/i;
 const TEXT = /\.(ts|js|json|scene|prefab|anim|mtl|effect|plist|atlas|fnt|pmtl|animgraph|txt)$/i;
 const CODE = /\.(ts|js)$/i;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+const FILE_NAME = /[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)\b/gi;
 const TOKEN = /[^\s"'`,()\[\]{}<>:;=+|\\?&#$*]+/g;
 
 function walk(dir, out = []) {
@@ -96,17 +97,35 @@ function scan(root) {
     const uuids = new Set();
     const patterns = new Set();
     const literals = new Set();
+    const fileNames = new Set();
     for (const file of assets.filter((f) => TEXT.test(f) && !f.endsWith('.meta'))) {
         const text = fs.readFileSync(file, 'utf8');
         addTokens(text, refs);
+        for (const n of text.match(FILE_NAME) || []) fileNames.add(n);
         for (const id of text.match(UUID) || []) uuids.add(id);
         for (const m of text.matchAll(/(["'`])([^"'`\n]{3,200})\1/g)) literals.add(m[2].replace(/\/$/, ''));
         if (CODE.test(file)) for (const p of dynamicPatterns(text)) patterns.add(p);
         for (const p of placeholderPatterns(text)) patterns.add(p);
     }
+    // 別張圖的 meta 指到這張（redirect、spriteFrame 貼圖）；BMFont 用相對檔名指到圖
+    const metaUsers = new Map();
+    const fontPages = new Set();
+    for (const file of assets) {
+        if (file.endsWith('.meta')) {
+            for (const id of fs.readFileSync(file, 'utf8').match(UUID) || []) {
+                if (!metaUsers.has(id)) metaUsers.set(id, new Set());
+                metaUsers.get(id).add(file);
+            }
+        } else if (/\.fnt$/i.test(file)) {
+            for (const m of fs.readFileSync(file, 'utf8').matchAll(/file="([^"]+)"/g)) fontPages.add(rel(path.resolve(path.dirname(file), m[1])));
+        }
+    }
     const sideRefs = new Set();
     for (const file of [...walk(path.join(root, 'tools_node')), ...walk(path.join(root, 'tests'))]) {
-        if (TEXT.test(file) && fs.statSync(file).size < 2e6) addTokens(fs.readFileSync(file, 'utf8'), sideRefs);
+        if (!TEXT.test(file) || fs.statSync(file).size >= 2e6) continue;
+        const text = fs.readFileSync(file, 'utf8');
+        addTokens(text, sideRefs);
+        for (const n of text.match(FILE_NAME) || []) fileNames.add(n);
     }
     // 樣板裡的目錄常是常數（`${DIR}/${id}`）：開頭或結尾是變數的樣式比對路徑尾段
     const dynamic = [...patterns].map((p) => ({ p, re: new RegExp(`(?:^|/)${p}$`) }));
@@ -125,17 +144,24 @@ function scan(root) {
         const full = name.replace(IMAGE, '');
         const item = { path: name, bytes, status: 'unused', reason: '' };
         if (ids.some((id) => uuids.has(id))) return Object.assign(item, { status: 'used', reason: 'uuid' });
+        if (ids.some((id) => [...(metaUsers.get(id) || [])].some((other) => other !== meta))) return Object.assign(item, { status: 'used', reason: '別的 meta 指到它' });
+        if (fontPages.has(name)) return Object.assign(item, { status: 'used', reason: 'fnt 字型頁' });
         if (refs.has(key) || refs.has(full)) return Object.assign(item, { status: 'used', reason: '路徑字串' });
         const base = key.slice(key.lastIndexOf('/') + 1);
         const dir = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : '';
         const hit = dynamic.find((d) => d.re.test(key));
         if (hit) return Object.assign(item, { status: 'manual', reason: `可能由樣板組出：${hit.p.replace(/\\/g, '').split('[^/]*').join('{…}')}` });
         if (dir.includes('/') && literals.has(dir)) return Object.assign(item, { status: 'manual', reason: `目錄字串：${dir}` });
-        if (base.length >= 4 && literals.has(base)) return Object.assign(item, { status: 'manual', reason: `有字串等於檔名：${base}` });
+        if (base.length >= 3 && literals.has(base)) return Object.assign(item, { status: 'manual', reason: `有字串等於檔名：${base}` });
+        // 資料寫相對路徑：'battle/action_icon_duel' 指 sprites/battle/…
+        const part = [...key.matchAll(/\//g)].map((m) => key.slice(m.index + 1)).find((t) => t.includes('/') && literals.has(t));
+        if (part) return Object.assign(item, { status: 'manual', reason: `有字串等於路徑尾段：${part}` });
         // help_brag_battle ← 資料裡的 id「brag_battle」
         const tail = [...base.matchAll(/_/g)].map((m) => base.slice(m.index + 1)).find((t) => t.length >= 6 && literals.has(t));
         if (tail) return Object.assign(item, { status: 'manual', reason: `名稱後段等於資料字串：${tail}` });
-        if (sideRefs.has(key) || sideRefs.has(full)) item.reason = '只有工具／測試引用';
+        if (sideRefs.has(key) || sideRefs.has(full)) return Object.assign(item, { status: 'manual', reason: '只有工具／測試引用' });
+        const fileName = name.slice(name.lastIndexOf('/') + 1);
+        if (fileNames.has(fileName)) return Object.assign(item, { status: 'manual', reason: `有檔案寫到檔名：${fileName}` });
         return item;
     });
 }
