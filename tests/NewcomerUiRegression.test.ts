@@ -52,10 +52,9 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
     suite.test('真載入不使用範例 42% 與繼續觀測，輪播後也要重套進度', () => {
         const src = read('assets/scripts/ui/scenes/LoadingScene.ts');
         assert.contains(src, 'sceneLoadingProgressText(completedCount, totalCount)');
-        assert.contains(src, 'PrimaryActionButton: false');
-        assert.contains(src, 'const entry = carousel.next();');
         assert.contains(src, 'this._refreshSceneLoadingProgress();');
-        assert.contains(src, 'hostNode.active = false');
+        assert.contains(src, 'this.schedule(');
+        assert.isFalse(src.includes('BLOODLINE_MIRROR_LOADING_SCREEN_ID'), '載入頁不再借命鏡版型');
     });
     suite.test('宿命台詞不壓住第二排卡片，稱號字級不縮回 22', () => {
         const layout = JSON.parse(read('assets/resources/ui-spec/layouts/destiny-opening-main.json'));
