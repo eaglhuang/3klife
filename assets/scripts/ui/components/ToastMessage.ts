@@ -6,7 +6,7 @@ import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
 import { mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
-import { balancedLines } from '../core/OnboardingCardLogic';
+import { onboardingLines } from '../core/OnboardingCardLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { topScreenMaterial } from '../core/MaterialPlateLogic';
 import { isLobbyPanelNode } from '../core/FullscreenPageGate';
@@ -34,7 +34,7 @@ export interface ToastOptions {
 }
 
 const TOAST_FONT_CSS = 16;
-const TOAST_WIDTH_CSS = { portrait: 340, landscape: 460 } as const;
+const TOAST_WIDTH_CSS = 340;
 const TOAST_PAD = 40;
 const TOAST_BOARD_GAP = 20;
 
@@ -52,9 +52,8 @@ function findShown(node: Node, name: string): Node | null {
 const POPUP_NAME = /(Popup|Overlay|Modal|Dialog)$/;
 /** 安全區與找空白的範圍（css px） */
 const PAGE_TOP_CSS = { portrait: 47, landscape: 6 } as const;
-const PAGE_GAP_CSS = 10;
+const PAGE_GAP_CSS = 4;
 const PAGE_CHECK_SEC = 0.25;
-const PAGE_MOVE_MIN = 12;
 
 interface QueuedToast {
   message: string;
@@ -73,8 +72,6 @@ export class ToastMessage extends UIPreviewBuilder {
   private _spot: { level: ToastLevel; center: boolean } = { level: 'normal', center: false };
   /** 提示目前避開的整頁或視窗；null＝沒有 */
   private _pinnedTo: Node | null = null;
-  /** 停留結束、開始淡出後就不再挪 */
-  private _followUntilMs = 0;
   /** 重要提示的全螢幕暗幕（點擊可提前收掉）；第一次用到才建立，之後重用 */
   private _dim: Node | null = null;
   /** 每個底色元件原本的透明度（中央提示會暫時改成不透明，之後要還原） */
@@ -249,7 +246,6 @@ export class ToastMessage extends UIPreviewBuilder {
     this.schedule(this._followPage, PAGE_CHECK_SEC);
     this._setPanelOpaque(rootNode, center);
     const hold = important ? importantHoldSec(duration) : toastHoldSec(duration);
-    this._followUntilMs = Date.now() + hold * 1000;
     if (important) this._showDim(rootNode);
     else this._hideDim();
 
@@ -284,14 +280,9 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 提示還在時開了或關了整頁：位置跟著換 */
   private readonly _followPage = (): void => {
     const root = this.node.getChildByName('ToastRoot');
-    if (!root || !this._rootBasePos || Date.now() >= this._followUntilMs) return;
-    const before = this._rootBasePos;
+    if (!root || this._topPage() === this._pinnedTo) return;
+    this._stopRise();
     this._placeRoot(root, this._spot.level, this._spot.center);
-    // 整頁關掉後目標條會晚一點才回來，所以每次都重算；差一點點就不動，免得抖
-    if (Math.abs(before.x - this._rootBasePos.x) + Math.abs(before.y - this._rootBasePos.y) < PAGE_MOVE_MIN) {
-      this._rootBasePos = before;
-      root.setPosition(before);
-    }
   };
 
   /** 蓋在最上面的整頁或視窗 */
@@ -305,7 +296,7 @@ export class ToastMessage extends UIPreviewBuilder {
   }
 
   /** 整頁開著時：頁首列下方的空白處；沒開或讀不到內容回傳 null */
-  private _belowPageHeader(root: Node, scale: number): { x: number; y: number } | null {
+  private _belowPageHeader(root: Node, scale: number): number | null {
     const page = this._topPage();
     this._pinnedTo = null;
     const own = this.node.getComponent(UITransform);
@@ -315,11 +306,10 @@ export class ToastMessage extends UIPreviewBuilder {
     this._collectObstacles(page, own, found);
     const css = Math.max(0.01, currentScreenCssScale());
     const topCss = own.height > own.width ? PAGE_TOP_CSS.portrait : PAGE_TOP_CSS.landscape;
-    const at = toastBelowHeader(found, { width: bar.width * scale, height: bar.height * scale },
-      { width: own.width, top: topCss / css, bottom: own.height, gap: PAGE_GAP_CSS / css });
+    const at = toastBelowHeader(found, bar.height * scale, topCss / css, own.height, PAGE_GAP_CSS / css);
     if (at === null) return null;
     this._pinnedTo = page;
-    return { x: at.x - own.width * own.anchorX, y: own.height * (1 - own.anchorY) - at.y };
+    return own.height * (1 - own.anchorY) - at;
   }
 
   private _collectObstacles(node: Node, own: UITransform, out: ToastObstacle[]): void {
@@ -329,13 +319,10 @@ export class ToastMessage extends UIPreviewBuilder {
     if (ui && solid) {
       const box = ui.getBoundingBoxToWorld();
       const edge = own.height * (1 - own.anchorY);
-      const topRight = own.convertToNodeSpaceAR(new Vec3(box.x + box.width, box.y + box.height, 0));
-      const bottomLeft = own.convertToNodeSpaceAR(new Vec3(box.x, box.y, 0));
-      const top = edge - topRight.y;
-      const bottom = edge - bottomLeft.y;
-      const start = own.width * own.anchorX;
+      const top = edge - own.convertToNodeSpaceAR(new Vec3(box.x, box.y + box.height, 0)).y;
+      const bottom = edge - own.convertToNodeSpaceAR(new Vec3(box.x, box.y, 0)).y;
       // 佔掉半個畫面的是遮罩或點擊層，不是內容
-      if (bottom - top < own.height / 2) out.push({ left: start + bottomLeft.x, right: start + topRight.x, top, bottom });
+      if (bottom - top < own.height / 2) out.push({ top, bottom });
     }
     for (const child of node.children) this._collectObstacles(child, own, out);
   }
@@ -348,10 +335,9 @@ export class ToastMessage extends UIPreviewBuilder {
     // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
     const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT, isAcademyMobileToastOn());
     const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
-    const { x, y } = this._belowPageHeader(root, scale)
-      ?? { x: o.x, y: level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y };
+    const y = this._belowPageHeader(root, scale) ?? (level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y);
     const base = this._rootBasePos ?? root.position.clone();
-    this._rootBasePos = new Vec3(x, y, base.z);
+    this._rootBasePos = new Vec3(o.x, y, base.z);
     root.setPosition(this._rootBasePos);
     root.setScale(scale, scale, 1);
   }
@@ -375,8 +361,8 @@ export class ToastMessage extends UIPreviewBuilder {
     const css = Math.max(0.01, currentScreenCssScale());
     const font = Math.max(24, Math.ceil(TOAST_FONT_CSS / css));
     const lineHeight = Math.ceil(font * 1.4);
-    const width = Math.min(host.width - 48, Math.max(800, Math.ceil((host.height > host.width ? TOAST_WIDTH_CSS.portrait : TOAST_WIDTH_CSS.landscape) / css)));
-    const lines = balancedLines(message, width - TOAST_PAD * 2, font);
+    const width = Math.min(host.width - 48, Math.max(800, Math.ceil(TOAST_WIDTH_CSS / css)));
+    const lines = onboardingLines(message, width - TOAST_PAD * 2, font);
     const height = Math.max(112, lines.split('\n').length * lineHeight + TOAST_PAD);
     bar.setContentSize(width, height);
     text.setContentSize(width - TOAST_PAD * 2, height);

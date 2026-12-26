@@ -86,32 +86,21 @@ export function createToastPlacementSuite(): TestSuite {
         assert.equals(100, toastBelowBoard(100, 160, 600, 400, 20));
     });
 
-    const wide = (top: number, bottom: number, left = 0, right = 1080): { left: number; right: number; top: number; bottom: number } => ({ left, right, top, bottom });
-    const phone = { width: 1080, top: 135, bottom: 1920, gap: 12 };
-
     suite.test('整頁開著：停在頁首列正下方；同一排的返回鈕也算頁首', () => {
-        const at = toastBelowHeader([wide(150, 210), wide(140, 250), wide(700, 800)], { width: 980, height: 100 }, phone)!;
-        assert.equals(250 + 12 + 50, at.y);
-        assert.equals(540, at.x);
+        assert.equals(200 + 10 + 50, toastBelowHeader([{ top: 100, bottom: 160 }, { top: 90, bottom: 200 }, { top: 600, bottom: 700 }], 100, 0, 1920, 10));
     });
 
-    suite.test('標題下方放不下：改到最近的空白，不蓋任何文字或按鈕，也不進安全區', () => {
-        const rows = [wide(500, 560), wide(570, 900), wide(910, 1300)];
-        const { y } = toastBelowHeader(rows, { width: 980, height: 112 }, phone)!;
-        for (const r of rows) assert.isTrue(y + 56 <= r.top || y - 56 >= r.bottom, `${y}`);
-        assert.isTrue(y - 56 >= 135 && y < 500, `${y}`);
-    });
-
-    suite.test('橫拿左文右鈕：置中放不下時靠左，兩邊都不蓋', () => {
-        const rows = [wide(20, 60, 1000, 1340), wide(70, 180, 900, 1440), wide(230, 420, 40, 1200), wide(420, 640, 1310, 2300), wide(680, 900, 1310, 2300), wide(930, 1060, 1310, 2300)];
-        const at = toastBelowHeader(rows, { width: 1100, height: 120 }, { width: 2340, top: 17, bottom: 1080, gap: 28 })!;
-        for (const r of rows) assert.isTrue(at.x + 550 <= r.left || at.x - 550 >= r.right || at.y + 60 <= r.top || at.y - 60 >= r.bottom, `${at.x},${at.y}`);
-        assert.isTrue(at.x < 1170);
+    suite.test('標題下方放不下：改到最近的空白，不蓋任何文字或按鈕', () => {
+        const rows = [{ top: 500, bottom: 560 }, { top: 570, bottom: 900 }, { top: 910, bottom: 1300 }];
+        const at = toastBelowHeader(rows, 112, 135, 1920, 12)!;
+        for (const r of rows) assert.isTrue(at + 56 <= r.top || at - 56 >= r.bottom, `${at}`);
+        assert.isTrue(at - 56 >= 135, '不進安全區');
+        assert.isTrue(at < 500, '選離標題最近的一側');
     });
 
     suite.test('整頁都塞滿時貼著頁首列；沒有內容時沿用一般位置', () => {
-        assert.equals(200 + 12 + 50, toastBelowHeader([wide(140, 200), wide(205, 1920)], { width: 980, height: 100 }, phone)!.y);
-        assert.equals(null, toastBelowHeader([], { width: 980, height: 100 }, phone));
+        assert.equals(160 + 10 + 50, toastBelowHeader([{ top: 0, bottom: 160 }, { top: 165, bottom: 1920 }], 100, 0, 1920, 10));
+        assert.equals(null, toastBelowHeader([], 100, 0, 1920, 10));
     });
 
     return suite;

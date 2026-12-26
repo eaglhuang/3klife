@@ -37,7 +37,7 @@ export function createGeneralListLandscapeSuite(): TestSuite {
             for (let i = 0; i < 6; i++) {
                 const cell = rosterStatCell(i, w);
                 assert.isTrue(cell.width >= 60, `寬 ${cell.width}`);
-                assert.isTrue(cell.left + cell.width <= w - 30, `格 ${i} 壓到框角花`);
+                assert.isTrue(cell.left + cell.width <= w, `格 ${i}`);
                 if (i > 0) {
                     const before = rosterStatCell(i - 1, w);
                     assert.isTrue(cell.left - 44 >= before.left + before.width, `格 ${i} 圖示蓋到前一格`);

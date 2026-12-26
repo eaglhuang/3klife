@@ -58,10 +58,9 @@ export function rosterGridHeight(count: number, g: RosterGrid): number {
 }
 
 /** 能力六格：頭像右邊起平均分，圖示在左、數字在右，不互相蓋 */
-export function rosterStatCell(index: number, cardW: number, textOnly = false): { left: number; width: number } {
-    const cell = (cardW - 230) / 6; // 右邊 30 留給框角花
-    const icon = textOnly ? 4 : 44;
-    return { left: 200 + index * cell + icon, width: cell - icon - 4 };
+export function rosterStatCell(index: number, cardW: number): { left: number; width: number } {
+    const cell = (cardW - 212) / 6;
+    return { left: 200 + index * cell + 44, width: cell - 48 };
 }
 
 /** 排序鈕寬：平均分滿整排 */
