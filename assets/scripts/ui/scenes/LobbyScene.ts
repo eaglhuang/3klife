@@ -6427,6 +6427,11 @@ export class LobbyScene extends Component {
             onAdvanceSeason: () => { void this._onClickAdvanceSeason(); },
             onDock: dock,
             onPanel: (id) => panels[id](),
+            // 名牌顯示「請選主將」時點它直接開出征編組，在那裡指定主帥就是主將
+            onNameplate: () => {
+                const session = services().session;
+                if (!session.roster.some((g) => g.id === session.leadGeneralId)) this._openSortieSetupFromLobby();
+            },
             // 牆上每張任務卡開對應任務、頁尾開整面牆（PROG-2-9123）
             onWallRow: (wall, rowIndex) => this._onClickLobbyWallRow(wall, rowIndex),
             onWallExpand: (wall) => this._openHallBoard(this._hallBoardOfWall(wall)),

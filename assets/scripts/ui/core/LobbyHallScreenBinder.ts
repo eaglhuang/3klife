@@ -125,6 +125,8 @@ export interface LobbyHallScreenDeps {
     readonly fxConfig: HallSeasonFxConfig | null;
     /** 右下角「推進一季」鈕（PROG-2-9953，手機拇指位置）（PROG-2-9116：大廳不會關閉，原本的返回鈕沒有作用，改成換季入口） */
     readonly onAdvanceSeason: () => void;
+    /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
+    readonly onNameplate?: () => void;
     readonly onDock: (id: LobbyHallDockId) => void;
     /** 場景面板點擊；未提供時面板不接點擊 */
     readonly onPanel?: (id: LobbyHallPanelId) => void;
@@ -226,6 +228,7 @@ export class LobbyHallScreenBinder {
         this._applier = new LobbyHallThemeApplier(new LobbyHallThemeNodeView(_screenRoot));
         this._fitBackground();
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
+        this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
         const onPanel = _deps.onPanel;
         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
@@ -962,6 +965,14 @@ export class LobbyHallScreenBinder {
             if (onWallRow) rows.forEach((rowNode, index) => bindChild(rowNode, () => onWallRow(id, index)));
             if (onWallExpand && footer) bindChild(footer, () => onWallExpand(id));
         }
+    }
+
+    private _bindNameplate(): void {
+        const onNameplate = this._deps.onNameplate;
+        const box = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_5');
+        if (!onNameplate || !box) return;
+        box.off(Node.EventType.TOUCH_END);
+        box.on(Node.EventType.TOUCH_END, withTapSfx(onNameplate));
     }
 
     private _bindTap(ucufId: string, handler: () => void): void {

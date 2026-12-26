@@ -2,6 +2,7 @@
  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
  */
 import * as fs from 'fs';
+import { Node } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -39,6 +40,9 @@ async function captureLead(others: GeneralConfig[], rolls: number[]): Promise<Ga
 const IMPRISON = [0.5, 0.9, 0.9];
 const notices = (session: GameSession): string[] => session.consumeTallyNotices().filter((line) => line.includes('主將改由'));
 
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
+
 export function createLeadReplacementSuite(): TestSuite {
     const suite = new TestSuite('LeadReplacement (主將沒了自動換人)');
 
@@ -67,6 +71,22 @@ export function createLeadReplacementSuite(): TestSuite {
         const none = await captureLead([person('hired', { isMercenary: true }), person('mentor', { isMentorCard: true })], IMPRISON);
         assert.isTrue(none.leadGeneralId === null);
         assert.equals(0, notices(none).length);
+    });
+
+    suite.test('點名牌：大廳畫面把點擊交給宿主', () => {
+        const root = new Node('LobbyHallScreen');
+        const box = new Node('LobbyHallScreen_div_5');
+        root.children.push(box);
+        let taps = 0;
+        new LobbyHallScreenBinder(root, {
+            themeConfig: null, fxConfig: null,
+            onAdvanceSeason: () => undefined, onDock: () => undefined,
+            onNameplate: () => { taps += 1; },
+        });
+        box.emit(Node.EventType.TOUCH_END);
+        assert.equals(1, taps);
+        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        assert.isTrue(/onNameplate: \(\) => \{[\s\S]{0,200}_openSortieSetupFromLobby\(\)/.test(lobby));
     });
 
     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
