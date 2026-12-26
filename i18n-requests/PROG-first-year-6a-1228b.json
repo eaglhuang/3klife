@@ -7,6 +7,13 @@
       "screen": "黃巾劇情戰的編制與選主將畫面",
       "maxWidth": 360,
       "note": "四語草稿供翻譯組參考。en: Only a warrior youth can lead this battle／ja: この戦いは武勇に長けた少年だけが率いられます／zh-CN: 这一战只能由武力型少年带队"
+    },
+    {
+      "key": "sortie.firstYear.noOne",
+      "zhTW": "目前沒有人能出戰",
+      "screen": "大廳按出戰時的提示（第一年新流程）",
+      "maxWidth": 360,
+      "note": "四語草稿供翻譯組參考。en: No one can march right now／ja: 今は出陣できる者がいません／zh-CN: 目前没有人能出战"
     }
   ]
 }

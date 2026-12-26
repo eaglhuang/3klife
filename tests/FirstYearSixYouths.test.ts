@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
 /**
  * FirstYearSixYouths.test.ts — 第一年改造工項 1＋2（開關、六少年開局）
  * 鎖住：開關開＝只有六少年、趙雲帶隊、不登記義子、存讀檔後仍成立且不靠新存檔欄位；開關關＝原本的開局。
@@ -18,6 +19,7 @@ import { STARTER_GENERAL_IDS } from '../assets/scripts/core/services/StarterRost
 import { fixture } from './LobbyOpeningPanels.test';
 import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
 import { LeadSelectController } from '../assets/scripts/ui/core/LeadSelectController';
+import { parseStageSeasonSchedule } from '../assets/scripts/core/systems/StageSeasonSchedule';
 import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview, visibleStages } from '../assets/scripts/core/systems/FirstYearFlow';
 
 const readJson = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
@@ -46,6 +48,11 @@ const same = (expected: unknown, actual: unknown): void => assert.equals(JSON.st
 
 const YELLOW = 'yellow-turban-outskirts';
 const encounterData = (): EncounterConfig[] => (readJson('encounters') as { encounters: EncounterConfig[] }).encounters;
+
+const toSeason = async (session: any, season: number): Promise<void> => {
+    const snap = session.createSnapshot();
+    await session.applySnapshot({ ...snap, gameTime: { ...snap.gameTime, currentSeason: season } });
+};
 
 export function createFirstYearSixYouthsSuite(): TestSuite {
     const suite = new TestSuite('FirstYearSixYouths');
@@ -356,6 +363,77 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
         assert.isTrue(lobby.includes('return visibleStages(this._lobbyEncounters, services().session.isReworkSave());'));
         assert.equals(3, lobby.split('_lobbyEncounters').length - 1, '原始清單只給宣告、指派與過濾用');
     });
+
+    /** 用真的大廳方法跑出征流程；services 的 session／scene／event 暫時換掉 */
+    const withLobby = async (session: GameSession, run: (scene: any, launched: string[], toasts: string[]) => Promise<void>): Promise<void> => {
+        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+        const { services } = require('../assets/scripts/core/managers/ServiceLoader');
+        const real = services() as any;
+        const launched: string[] = [];
+        const toasts: string[] = [];
+        const fakes: Record<string, unknown> = {
+            session,
+            scene: { switchScene: (_name: string, params: { encounterId: string }) => { launched.push(params.encounterId); } },
+            event: { emit: (name: string, data: { message: string }) => { if (name === 'SHOW_TOAST') toasts.push(data.message); } },
+        };
+        const before = new Map(Object.keys(fakes).map((k) => [k, Object.getOwnPropertyDescriptor(real, k)]));
+        for (const [key, value] of Object.entries(fakes)) Object.defineProperty(real, key, { configurable: true, value });
+        const scene = Object.create(LobbyScene.prototype);
+        Object.assign(scene, {
+            _lobbyEncounters: encounterData().filter((e) => !e.extreme && e.battleKind !== 'defense'),
+            _yearEndPrep: null, _quickOffer: null, _quickSortiePopup: null, _sortieHint: null, _scoutPanel: {},
+            _stageSeasonSchedule: parseStageSeasonSchedule(readJson('stage-season-schedule')),
+            _ensureWeatherSeasonTable: async () => undefined,
+            _askScoutBeforeSortie: async () => true,
+            _resolveEncounterWeather: () => 'SUNNY',
+            _resolveSceneGambit: async () => undefined,
+        });
+        try {
+            await run(scene, launched, toasts);
+        } finally {
+            for (const [key, descriptor] of before) {
+                if (descriptor) Object.defineProperty(real, key, descriptor);
+                else delete real[key];
+            }
+        }
+    };
+
+    suite.test('打贏黃巾關前：春季照一般關、秋季起只回黃巾關；舊存檔照舊', () => withFlag(true, async () => {
+        const session = await newSix();
+        await withLobby(session, async (scene) => {
+            assert.equals(scene._currentEncounter().id, 'encounter-001');
+            await toSeason(session, 3);
+            assert.equals(scene._currentEncounter().id, YELLOW);
+            await session.applySnapshot({ ...session.createSnapshot(), clearedStageIds: [YELLOW] });
+            assert.equals(scene._currentEncounter().id, 'encounter-001');
+        });
+        const old = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
+        await withFlag(false, async () => { await old.startNewGameWithStarters(5, generals); });
+        await withLobby(old, async (scene) => { assert.equals(scene._currentEncounter().id, 'encounter-001'); });
+    }));
+
+    suite.test('停在黃巾關時去打別關（BOSS）：特許跟著實際開打的關走', () => withFlag(true, async () => {
+        const session = await newSix();
+        await withLobby(session, async (scene) => {
+            session.setStoryStage(STORY);
+            const boss = encounterData().find((e) => e.id === 'extreme-lu-bu')!;
+            const params = scene._buildBattleEntryParams(undefined, boss);
+            assert.isTrue(session.getBattleConfig(params.playerGeneralId, 'player' as GeneralConfig['faction']) === null);
+            assert.equals(session.getSortieGenerals().length, 0);
+        });
+    }));
+
+    suite.test('六少年不能打一般關：按出戰不進戰場（否則戰場會拿成年版頂替）', () => withFlag(true, async () => {
+        const session = await newSix();
+        await withLobby(session, async (scene, launched, toasts) => {
+            await scene._startBattle();
+            assert.equals(launched.join(), '');
+            assert.equals(toasts.length, 1);
+            await toSeason(session, 3);
+            await scene._startBattle();
+            assert.equals(launched.join(), YELLOW);
+        });
+    }));
 
     return suite;
 }

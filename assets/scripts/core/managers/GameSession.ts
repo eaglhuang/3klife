@@ -10873,6 +10873,11 @@ export class GameSession implements AcademyRecordPort {
         this._storyStage = stage ?? null;
     }
 
+    /** 新流程存檔：帶隊者過不了出戰資格就不能開打（否則戰場退回 data/generals 的成年版）。其他存檔一律 false */
+    public isReworkSortieBarred(leadId: string): boolean {
+        return this.isReworkSave() && !this.checkSortieDeployable(leadId).eligible;
+    }
+
     /** 劇情關只有武力型少年能帶隊 */
     public isNonMartialStoryLead(generalId: string): boolean {
         return this._storyExemptIds().includes(generalId) && !firstYearFlowConfig().martialLeadIds.includes(generalId);

@@ -4640,6 +4640,8 @@ export class LobbyScene extends Component {
             this._refreshExtremeTask();
             return;
         }
+        // 先擋再計次
+        if (this._blockReworkSortie(encounter)) return;
         const started = await session.startExtremeTask(Date.now());
         if (!started.ok) {
             this._extremeTaskMessage = '本週次數已用完，也沒有極限挑戰令';
@@ -12458,6 +12460,7 @@ export class LobbyScene extends Component {
         }
         const quick = this._quickOffer;
         this._quickOffer = null;
+        if (this._blockReworkSortie(this._currentEncounter())) return;
         await this._ensureWeatherSeasonTable();
         if (!(await this._askScoutBeforeSortie(quick))) return;
         const popup = this._quickSortiePopup;
@@ -12473,6 +12476,20 @@ export class LobbyScene extends Component {
         }
         void this._sortieHint?.complete();
         services().scene.switchScene(SceneName.Battle, params);
+    }
+
+    /** 第一年新流程：這一關沒有人能出戰就不開打，提示原因並回 true；其他存檔一律 false */
+    private _blockReworkSortie(encounter: EncounterConfig | undefined): boolean {
+        const session = services().session;
+        session.setStoryStage(encounter);
+        if (!session.isReworkSave()) return false;
+        const leadId = session.resolveLeadGeneralId(encounter?.playerGeneralId ?? '');
+        if (!session.isReworkSortieBarred(leadId)) return false;
+        const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
+            ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
+            : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
+        services().event.emit('SHOW_TOAST', { message, duration: 3 });
+        return true;
     }
 
     /**
@@ -12563,6 +12580,8 @@ export class LobbyScene extends Component {
     }
 
     private _buildBattleEntryParams(battleTactic?: BattleTactic, encounter: EncounterConfig | undefined = this._currentEncounter()): IBattleEntryParams {
+        // 出戰特許跟著實際開打的這一關走（BOSS、守城帶入自己的關，不沿用大廳目前關卡）
+        services().session.setStoryStage(encounter);
         if (!encounter) {
             return {
                 ...DEFAULT_BATTLE_ENTRY_PARAMS,
