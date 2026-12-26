@@ -128,6 +128,7 @@
 .choices img{width:68px;height:68px;object-fit:contain}
 .obj{position:absolute;left:var(--x);bottom:var(--b,var(--floor));height:var(--hh);translate:-50% 0;rotate:var(--r,0deg);filter:drop-shadow(0 6px 5px #0006);pointer-events:none}
 .faded{opacity:.55}
+.actor.down.foe{rotate:74deg}.actor.down.back{bottom:calc(var(--floor) + var(--h)*.04)}
 .table9{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--floor) - 6%);height:calc(var(--h)*.36);z-index:5;pointer-events:none}
 .obj.top9{z-index:6}
 .walk{position:absolute;inset:0;animation:walkoff 7s 1.2s ease-in-out both}@keyframes walkoff{to{translate:9% 0}}
@@ -160,8 +161,8 @@
 .cell.chg .mini9{animation:chg 1s ease-in-out 3;border-color:#E3A91F;border-width:4px}@keyframes chg{50%{box-shadow:0 0 16px 6px #ffc94a}}.cell.end:not(:nth-child(3n))::after{content:none}
 @media (orientation:landscape){
  .week{right:auto;width:420px}.week span{height:28px;font-size:14px}.ago{top:40px}.bowls{top:var(--st);right:calc(var(--sr) + 56px);height:52px}.bowls>img{top:5px}.bowls .head{top:9px}.tag{top:12px!important}
- .choices{left:22%;right:22%;bottom:calc(var(--sb) + 62px)}.choices button{height:74px;font-size:15px;flex-direction:row}.choices img{width:44px;height:44px}
- .word{top:38px;font-size:18px;padding:6px 20px 10px}.face{width:44px;height:44px}
+ .choices{left:18%;right:24%;bottom:calc(var(--sb) + 8px)}.choices button{height:74px;font-size:15px;flex-direction:row}.choices img{width:44px;height:44px}
+ .word{top:56px;font-size:18px;padding:6px 20px 10px}.face{width:44px;height:44px}
  .recap{padding-bottom:8px;padding-right:190px;padding-left:calc(var(--sl) + 66px)}.recap h2{font-size:14px}.line{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}.cell:not(:nth-child(3n))::after{content:none}.cell.end{grid-column:3/5}
  .pair button{height:30px;width:40px}.pair img{width:22px;height:22px}
 }
@@ -175,7 +176,7 @@
 </section></div>
 <script id="imgs" type="application/json">{"arena":"C/mil_arena@900","gate":"C/mil_city@900","camp":"C/mil_barracks@900","tavern":"C/mkt_tavern@900","inn":"C/mkt_inn@900",
 "zf":"H/zhang_fei_chibi@360","zy":"H/zhao_yun_chibi@360","zfA":"V/zhang_fei_avatar@128","zyA":"V/zhao_yun_avatar@128",
-"wine":"I/item_dukang_wine@220","wood":"I/item_lumber@220","horse":"I/gear_dapple_horse@220","spear":"I/gear_refined_steel_spear@256"}</script>
+"wine":"I/item_dukang_wine@220","wood":"L/../icons/academy/academy_training_strength@220","horse":"I/gear_dapple_horse@220","spear":"I/gear_refined_steel_spear@256"}</script>
 <script src="kit.js"></script>
 <script>
 // ── 表情、睡覺用的圖：沿用 e9 已畫好的那一套 ──
@@ -215,7 +216,7 @@ const obj=(k,x,hh,r=0,b='',cls='')=>`<img class="obj ${cls}" src="${src(k)}" sty
 const mood=(f,x,d=.4,up='')=>`<div class="mood" style="--x:${x};--d:${d}s${up?';bottom:calc(var(--floor) + var(--h)*'+up+')':''}">${face(f)}</div>`;
 const word=t=>`<div class="word" data-pc="panel">${t}</div>`;
 // 練功的木樁：練得越多，刻痕越多（用木料圖）
-const posts=(x,n,faded)=>obj('wood',x,'11%',0,'',faded?'faded':'')+(n>1?obj('wood',x,'11%',0,'calc(var(--floor) + 8%)',faded?'faded':''):'');
+const posts=(x,n,faded)=>obj('wood',x,'11%',0,'',faded?'faded':'')+(n>1?obj('wood',`calc(${x} + 7vh)`,'9%',0,'calc(var(--floor) + 4%)',faded?'faded':''):'');
 const jars=(x,n)=>[...Array(n)].map((_,i)=>obj('wine',`calc(${x} + ${(i%3-1)*40+(i>2?20:0)}px)`,'8%',[-78,12,84,-20,70][i],i>2?'calc(var(--floor) + 3%)':'')).join('');
 const sleeper=(x,q)=>`<div class="sleeper" style="--x:${x};width:44%">${img('bed','bed')}<img class="quilt" src="${src(q)}" alt="">${img('hair','quilt')}</div>`+[0,1].map(n=>`<span class="zz" style="--x:${x};animation-delay:${n*1.5}s">z</span>`).join('');
 
@@ -236,11 +237,11 @@ function scene(d){
    :['camp','dusk',zf('28%')+posts('50%',2,1)+zy('68%','off')+mood('glum','28%',1.6)];
  case 5:return ['camp','night',zf('28%')+zy(bond(5)>=2?'70%':'84%',bond(5)>=2?'':'far')+(bond(5)>=3?obj('wine','50%','9%',0,'','faded'):'')+(n?posts('10%',n,1):'')];
  case 6:if(A(2)){const near=bond(6)>=2;return ['arena','morning',zf(near?'24%':'21%','slump')+zy(near?'76%':'80%',near?'slump':'slump far')+jars('50%',5)+mood('sleepy',near?'24%':'21%')+mood('sleepy',near?'76%':'80%',.8,near?'':'.95')]}
-  return ['arena','morning',zf('24%','hop')+obj('wood','50%','17%',0,'calc(var(--floor) - 4%)')+obj('wood','50%','17%',0,'calc(var(--floor) + 7%)')+(bond(6)>=2?zy('78%','in')+mood('happy','78%',1.4):`<div class="actor far" style="--x:82%">${img('zy')}</div>`+mood('glum','82%',1.2,'.92'))+mood('fire','24%')];
+  return ['arena','morning',zf('24%','hop')+obj('wood','45%','13%',0,'calc(var(--floor) - 4%)')+obj('wood','58%','10%',0,'calc(var(--floor) + 4%)')+(bond(6)>=2?zy('78%','in')+mood('happy','78%',1.4):`<div class="actor far" style="--x:82%">${img('zy')}</div>`+mood('glum','82%',1.2,'.92'))+mood('fire','24%')];
  default:switch(ending()){
-  case 'drunk':return ['inn','night',sleeper('26%','q1')+sleeper('74%','q2')+[0,1,2,3,4].map(i=>obj('wine',(18+i*16)+'%','6%',[-80,10,86,-15,72][i],'calc(var(--floor) - 9%)')).join('')+word('兩個都睡過頭')];
+  case 'drunk':return ['inn','night',zy('62%','down back')+zf('38%','down',false)+mood('sleepy','19%',.4,'.45')+mood('sleepy','81%',.9,'.52')+['22%','78%'].map((x,i)=>`<span class="zz" style="--x:${x};animation-delay:${i*1.5}s">z</span>`).join('')+[0,1,2,3,4].map(i=>obj('wine',(18+i*16)+'%','6%',[-80,10,86,-15,72][i],'calc(var(--floor) - 9%)')).join('')+word('兩個都睡過頭')];
   case 'alone':return ['arena','dusk',zf('50%','')+obj('spear','82%','7%',86,'calc(var(--floor) - 2%)','faded')+mood('glum','50%',1)+word('贏了，一個人')];
-  case 'drink':return ['tavern','dusk',zf('calc(50% - min(19vw,24vh))','',false)+zy('calc(50% + min(19vw,24vh))')+`<img class="table9" src="${src('table')}" alt="">`+obj('bowl','calc(50% - min(16vw,14vh))','6%',0,'calc(var(--floor) + var(--h)*.19)','top9')+obj('wine','50%','11%',0,'calc(var(--floor) + var(--h)*.19)','top9')+obj('bowl','calc(50% + min(16vw,14vh))','6%',0,'calc(var(--floor) + var(--h)*.19)','top9')+mood('happy','calc(50% - min(19vw,24vh))')+mood('happy','calc(50% + min(19vw,24vh))',.7)+word('平手，喝一碗')];
+  case 'drink':return ['tavern','dusk',zf('calc(50% - min(19vw,24vh))','',false)+zy('calc(50% + min(19vw,24vh))')+obj('bowl','calc(50% - min(11vw,10vh))','5%',0,'calc(var(--floor) - 6%)','top9')+obj('wine','50%','13%',0,'calc(var(--floor) - 6%)','top9')+obj('bowl','calc(50% + min(11vw,10vh))','5%',0,'calc(var(--floor) - 6%)','top9')+mood('happy','calc(50% - min(19vw,24vh))')+mood('happy','calc(50% + min(19vw,24vh))',.7)+word('平手，喝一碗')];
   default:return ['arena','dusk',obj('spear','14%','24%',74,'calc(var(--floor) - 7%)')+obj('spear','26%','24%',96,'calc(var(--floor) - 7%)')+`<div class="walk">${zf('calc(50% - min(10vw,11vh))','lean',false)}${zy('calc(50% + min(10vw,11vh))','lean')}</div>`+mood('tender','calc(50% - min(15vw,13vh))')+mood('tender','calc(50% + min(15vw,13vh))',.7)+word('扶著走，下次再比')];
  }}
 }
