@@ -205,6 +205,16 @@ export function createGeneralDetailModelSuite(): TestSuite {
         }
     });
 
+    suite.test('直屏送禮、更多兩顆圓鈕不壓到下方內容格，手指點得到', () => {
+        for (const [w, h] of [[375, 812], [390, 844], [430, 932], [768, 1024]]) {
+            const L = generalDetailLayout(w, h);
+            const R = tallRects(L);
+            assert.isTrue(R.gift.y >= R.nth.y + R.nth.h && R.gift.y + R.gift.h <= R.more.y, `${w}×${h} 疊到`);
+            assert.isTrue(R.more.y + R.more.h <= R.lifePanel.y, `${w}×${h} 壓到內容格`);
+            assert.isTrue(Math.min(R.gift.h, R.more.h) * L.scale >= 44, `${w}×${h} 太小`);
+        }
+    });
+
     suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {
         const files = ['PROG-2-12426.json', 'PROG-2-12473.json', 'PROG-2-12783.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
         const requests = new Map(files.flatMap((file) => file.requests).map((r) => [r.key, r.zhTW] as const));

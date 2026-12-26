@@ -362,7 +362,8 @@ export function tallRects(L: GeneralDetailLayout): TallRects {
         shade: { x: 0, y: L.h - 620, w: L.w, h: 620 },
         banner: at(28, 30, 112, 316), title: at(150, 46, 56, 124), back: at(682, 20, 122, 122),
         prev: at(20, 374, 90, 90), next: at(116, 374, 90, 90), nth: at(20, 466, 186, 36),
-        gift: at(24, 520, 112, 112), more: at(24, 660, 112, 112), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
+        // 兩顆都要在下方內容格（lifePanel）上緣之前收完，才不會壓到標題
+        gift: at(30, 508, 98, 98), more: at(30, 612, 98, 98), stage: low(20, 980, 130, 130), life: low(16, 1116, 134, 134),
         rail: each(RAIL_PER_PAGE, (i) => at(648, 206 + i * 192, 132, 132)),
         caps: each(RAIL_PER_PAGE, (i) => at(618, 334 + i * 192, 192, 46)),
         faces: each(RAIL_FACES, (i) => at(642, 204 + i * 244, 128, 128)),

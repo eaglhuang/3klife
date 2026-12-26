@@ -275,6 +275,13 @@
       "note": "資料頁身分；成長曲線小標"
     },
     {
+      "key": "ui.general.ux.id_no_office",
+      "zhTW": "未任官",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "資料頁身分；武將沒有官職時的值"
+    },
+    {
       "key": "ui.general.ux.id_unknown",
       "zhTW": "未知",
       "screen": "general",
