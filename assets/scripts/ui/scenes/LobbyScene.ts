@@ -1189,18 +1189,19 @@ export class LobbyScene extends Component {
             () => this._mountYear1Goals(),
             () => this._mountTodayThree(),
             async () => { await this._mountLobbyMissionDetailDialogPanel(); this._registerOwnedUi(UIID.LobbyMissionDetailDialog, this._createLobbyMissionDetailDialogController()); },
-            () => this._mountRedFaceShowcase(),
+            // 紅顏展示只有「這次進大廳要自動開」才擋在載入前，其餘排到背景、點到再補建
+            ...(services().session.shouldShowOpeningRedFace ? [() => this._mountRedFaceShowcase()] : []),
             ...(openingFirst ? [] : [() => this._mountOpeningPanels()]),
             () => this._mountDaughterRoutePopup(),
             () => this._mountMarriageProposalPopup(),
             () => this._mountPrisonerPopup(),
-            () => this._mountDuplicatePullPopup(),
         ];
         // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
         // 大廳預先掛載數從 10 月的 6 個長到 60 多個，全部擋在載入遮罩前會讓進大廳越來越慢。
         this._deferredMounts = [
             // 點開才用的選將／出陣／人物介紹／圖鑑類（PROG-2-9046）：排最前面，大廳出現後最先補齊；
             // UIManager 控制器掛好才註冊，註冊前被點到時 open 回傳 false，不會當機
+            { id: 'DuplicatePullPopup', run: () => this._bag.ensureDuplicatePullPopup() },
             { id: 'RankUnlockPopup', run: () => this._mountRankUnlockPopup() },
             { id: 'DeckSelect', run: () => this._mountDeckSelect() },
             { id: 'LeadSelect', run: () => this._mountLeadSelect() },
@@ -1253,6 +1254,8 @@ export class LobbyScene extends Component {
             { id: 'DestinyShop', run: () => this._mountDestinyShop() },
             { id: 'YearReport', run: () => this._mountYearReport() },
         ];
+        // 條件項目事後插到最前面（在陣列裡展開條件陣列，完整型別檢查會推不出型別）
+        if (!services().session.shouldShowOpeningRedFace) this._deferredMounts.unshift({ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() });
         for (let index = 0; index < mounts.length; index++) {
             const mount = mounts[index];
             // 單一面板掛載失敗（舊存檔資料、畫面規格載入錯誤）只記錄並跳過，
@@ -3830,7 +3833,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
             { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
             { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
-            { buttonId: 'btnOpenRedFace', handler: leave(() => this.openRedFaceShowcase()) },
+            { buttonId: 'btnOpenRedFace', handler: leave(() => this._openRedFaceOnDemand()) },
         ]);
         const toast = (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 2.5 });
         const ui = this._domestic = new DomesticScreenBinder(new DomesticMainModel(deps, domestic), {
@@ -5557,6 +5560,12 @@ export class LobbyScene extends Component {
         // 新手引導與開場信件要壓在展示之上
         this._openingPanels?.refreshOnboarding();
         this._openingPanels?.refreshOpeningLetter();
+    }
+
+    /** 手動開紅顏展示：背景還沒掛到就先補建 */
+    private _openRedFaceOnDemand(): void {
+        if (this._redFaceHost) this.openRedFaceShowcase();
+        else void this._mountScheduler?.demand('RedFaceShowcase').then(() => { if (this.node?.isValid) this.openRedFaceShowcase(); }).catch(() => undefined);
     }
 
     public openRedFaceShowcase(): void {
@@ -8222,10 +8231,6 @@ export class LobbyScene extends Component {
     }
 
     /** DUP-01: duplicate pull popup (rebirth / infusion). Choice logic lives in DuplicatePullPopupController. */
-    private async _mountDuplicatePullPopup(): Promise<void> {
-        await this._bag.mountDuplicatePullPopup();
-    }
-
     /** DUP-01: ask the player to route each duplicate pull; resolves with one choice per entry. */
     public askDuplicatePullRoutes(entries: DuplicatePullEntry[]): Promise<DuplicatePullChoice[]> {
         return this._bag.askDuplicatePullRoutes(entries);
@@ -10758,6 +10763,12 @@ export class LobbyScene extends Component {
         bindGachaPoolDetail((name) => host.binder?.getNode(name) ?? null, () => { void this._showGachaPoolDetail(); }, this);
         this._syncInstructorRateButton(host, pool);
         void this._applyGachaApiTexts(pool);
+        // 紅顏池的展示列靠紅顏展示那批資料：還沒掛到就先補建，好了再畫一次
+        if (pool.section && !this._gachaRedFace) {
+            void this._mountScheduler?.demand('RedFaceShowcase').then(() => {
+                if (this.node?.isValid && this._gachaRedFace && this._gachaHost === host) this._onGachaPoolShown(host, pool);
+            }).catch(() => undefined);
+        }
         if (pool.section && this._gachaRedFace && host.binder) {
             for (let i = 0; i < RED_FACE_SHOW_MAX_ROWS; i++) {
                 const button = host.binder.getButton(RED_FACE_SECTION_ROW_BUTTON(i));
