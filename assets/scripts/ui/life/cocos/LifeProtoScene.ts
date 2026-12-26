@@ -12,7 +12,7 @@
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
-import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -134,7 +134,8 @@ import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeM
 import { LifeDuo100Player } from './LifeDuo100Player';
 import { setMaterialScope } from '../../core/MaterialPlateLogic';
 import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
-import type { UiButtonView } from '../../kit/UiKitTypes';
+import type { UiButtonId, UiButtonView } from '../../kit/UiKitTypes';
+import { uiNode } from '../../kit/UiKitNodes';
 import { LifeChatter, pickPairLines, sceneLineText, unwrapPairFile, type ChatterLine, type LifeChatterHost } from '../../../core/life/LifeChatter';
 import { PairDialogueService } from '../../../core/dialogue/PairDialogueService';
 import { LifeChatVoice } from '../../../core/life/LifeChatLine';
@@ -261,7 +262,7 @@ import type { ShopTier } from '../LifeShopGameLogic';
 import { claimShopReward, settleShopPlay } from '../LifeShopGameSettle';
 import type { ShopSettlePorts, ShopSettleResult } from '../LifeShopGameSettle';
 import practiceSpotsJson from '../../../../resources/data/life-practice-hotspots.json';
-import { venueListButtonRect, venueListSheet } from '../LifeVenueSpotLayout';
+import { venueListButtonRect, venueMenuSheet } from '../LifeVenueSpotLayout';
 import { LIFE_VENUE_HOTSPOT_ZH } from './LifeVenueHotspotZh';
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import { figureStoryPlan } from './LifeFigureStoryPlan';
@@ -820,6 +821,8 @@ export class LifeProtoScene extends Component {
     /** 直拿店內的熱點全收進這裡：「這裡能做什麼」圓鈕與它清單裡的項目 */
     private spotListBtn: Node | null = null;
     private spotListLabel: Label | null = null;
+    /** 圓鈕目前的矩形（小面板貼著它展開）；圓鈕沒顯示是 null */
+    private spotListRect: FindRect | null = null;
     private spotListRest: PracticeSpot[] = [];
     /** 開著的「這裡能做什麼」清單的收合；沒開是 null */
     private closeSpotList: (() => void) | null = null;
@@ -4271,8 +4274,11 @@ export class LifeProtoScene extends Component {
         const h = this.h;
         this.refreshWorkButton();
         const work = this.workListed ? this.workLabel?.string.replace('\n', '　') ?? '' : '';
-        const L = venueListSheet(w, h, this.spotListRest.length + (work ? 1 : 0));
+        const anchor = this.spotListRect;
+        if (!anchor) return;
+        const S = venueMenuSheet(w, h, this.spotListRest.length + (work ? 1 : 0), anchor);
         const font = Math.round(18 * unitOf(w, h));
+        const u = unitOf(w, h);
         const panel = newUiNode(SHOP_PANEL, this.node);
         const close = (): void => {
             offBack();
@@ -4282,34 +4288,61 @@ export class LifeProtoScene extends Component {
         // 返回鍵只收清單
         const offBack = bindUiBackRequested(services().event, () => { close(); return true; });
         this.closeSpotList = close;
-        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 120));
+        // 整屏透明只負責「點外面就收」；壓暗拿掉，場景看得到。圓鈕在它上面，再點圓鈕也是收
+        const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 0));
         placeBox(scrim, -w / 2, -h / 2, w, h);
         onTapButton(scrim, close);
-        const card = makeBox(panel, 'Card', new Color(244, 238, 228, 235));
-        placeBox(card, L.panel.x, L.panel.y, L.panel.w, L.panel.h);
+        // 白瓷釉底＋細金邊（金邊是外層一塊金色，白底內縮一點）
+        const gold = makeBox(panel, 'GoldEdge', new Color(201, 166, 98, 255));
+        placeBox(gold, S.panel.x, S.panel.y, S.panel.w, S.panel.h);
+        onTapButton(gold, () => undefined);
+        const edge = Math.max(1, Math.round(1.5 * u));
+        const card = makeBox(panel, 'Card', new Color(250, 247, 240, 255));
+        placeBox(card, S.panel.x + edge, S.panel.y + edge, S.panel.w - edge * 2, S.panel.h - edge * 2);
         onTapButton(card, () => undefined);
-        const text = (parent: Node, r: FindRect, value: string, color: Color): void => {
-            const lb = makeLabel(parent, 'Text', font, color);
-            fitLabel(lb, r.w, r.h, 6);
-            lb.string = value;
-        };
-        text(card, L.title, this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']), new Color(18, 34, 60, 255));
-        // 標題放在底板上緣（文字是底板的子節點，跟著底板的字色）
-        card.getChildByName('Text')!.setPosition(L.title.x - L.panel.x, L.title.y - L.panel.y, 0);
         MaterialPlate.attach(card, { material: 'porcelain', kind: 'info' });
-        const button = (name: string, r: FindRect, value: string, kind: 'main' | 'sub', onTap: () => void): void => {
-            const box = makeBox(panel, name, new Color(70, 110, 170, 235));
-            placeBox(box, r.x, r.y, r.w, r.h);
-            text(box, r, value, new Color(255, 255, 255, 255));
-            onTapButton(box, () => { close(); onTap(); });
-            MaterialPlate.attach(box, { material: 'porcelain', kind });
+        const title = makeLabel(card, 'Title', font, new Color(18, 34, 60, 255));
+        fitLabel(title, S.title.w, S.title.h, 0);
+        title.node.setPosition(S.title.x - S.panel.x - edge + S.title.w / 2, S.title.y - S.panel.y - edge + S.title.h / 2, 0);
+        title.string = this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']);
+        // 項目放在可視窗裡：clip 只露出可視窗，content 的中心在可視窗中心，超過時拖曳上下捲
+        const clip = newUiNode('Clip', card);
+        placeBox(clip, S.view.x - S.panel.x - edge, S.view.y - S.panel.y - edge, S.view.w, S.view.h);
+        clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+        const content = uiNode(clip, 'Content');
+        const cx = S.view.w / 2;
+        const cy = S.view.h / 2;
+        const maxScroll = Math.max(0, S.contentH - S.view.h);
+        let scroll = 0;
+        const place = (): void => { content.setPosition(cx, cy + scroll, 0); };
+        place();
+        const actions = new Map<string, () => void>();
+        const addItem = (i: number, label: string, onTap: () => void): void => {
+            const id: UiButtonId = `life.venue_spot.item${i}`;
+            actions.set(id, onTap);
+            const r = S.items[i];
+            const btn = mountUiButton(content, { id, role: 'tertiary', text: { literal: label } }, (ev) => {
+                if (ev.type !== 'press') return;
+                const act = actions.get(ev.id);
+                close();
+                act?.();
+            });
+            // kit 的位置以父節點中心為原點；content 中心＝可視窗中心
+            btn.place(r.x + r.w / 2 - S.view.x - cx, r.y + r.h / 2 - S.view.y - cy, r.w, r.h);
         };
-        this.spotListRest.forEach((sp, i) => button('Btn' + i, L.items[i], this.t(sp.labelKey), 'sub', () => this.openSpot(sp)));
-        if (work) button('Work', L.items[this.spotListRest.length], work, 'sub', () => this.onWorkTap());
-        button('Close', L.close, this.t('life.street_shop.close'), 'main', () => undefined);
+        this.spotListRest.forEach((sp, i) => addItem(i, this.t(sp.labelKey), () => this.openSpot(sp)));
+        if (work) addItem(this.spotListRest.length, work, () => this.onWorkTap());
+        if (S.scrollable) {
+            // 拖曳捲動（卡上任何位置都可拖）；位置夾在 0～maxScroll
+            card.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
+                scroll = Math.max(0, Math.min(maxScroll, scroll - e.getUIDelta().y));
+                place();
+            });
+        }
     }
 
     private hideSpotList(): void {
+        this.spotListRect = null;
         if (this.spotListBtn?.isValid) this.spotListBtn.active = false;
     }
 
@@ -4318,6 +4351,7 @@ export class LifeProtoScene extends Component {
         const label = this.spotListLabel;
         if (!btn?.isValid || !label) return;
         btn.active = !!r;
+        this.spotListRect = r;
         if (!r) return;
         placeBox(btn, r.x, r.y, r.w, r.h);
         const g = btn.getComponent(Graphics)!;
