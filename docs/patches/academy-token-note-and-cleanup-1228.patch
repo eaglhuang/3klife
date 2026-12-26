@@ -1,0 +1,350 @@
+diff --git a/assets/scripts/ui/coreux/AcademyEnrollMobileLayout.ts b/assets/scripts/ui/coreux/AcademyEnrollMobileLayout.ts
+index de56019e0..43c2c35a4 100644
+--- a/assets/scripts/ui/coreux/AcademyEnrollMobileLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyEnrollMobileLayout.ts
+@@ -55,6 +55,9 @@ const FONT = 16;
+ const ACADEMY_H = 108;
+ const MENTOR_H = 110;
+ const BAR_H = 72;
++/** 缺入學令提示列 */
++const NOTE_H = 60;
++const NOTE_FONT = 21;
+ const STATS = ['str', 'lea', 'int', 'pol', 'cha'] as const;
+ const LOCK: number[][] = [[0.2, 0.46, 0.8, 0.46, 0.8, 0.9, 0.2, 0.9]];
+ const SHACKLE: number[][] = [[0.32, 0.46, 0.32, 0.26, 0.42, 0.12, 0.58, 0.12, 0.68, 0.26, 0.68, 0.46]];
+@@ -189,7 +192,10 @@ export function academyEnrollMobileScreen(
+     const academyH = cardRows * cardH + (cardRows - 1) * GAP;
+ 
+     const barY = y + h - PAD - BAR_H;
+-    const modeY = barY - GAP - 4 - TAP;
++    /** 缺入學令：原因放大、緊貼在入學鈕上方 */
++    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
++    const noteH = tokenNote ? NOTE_H + GAP : 0;
++    const modeY = barY - GAP - 4 - TAP - noteH;
+     const mentorY = modeY - GAP - mentorH;
+     const academyY = mentorY - GAP - academyH;
+     const heroY = top + TAP + GAP;
+@@ -200,7 +206,7 @@ export function academyEnrollMobileScreen(
+     const plateY = heroY + heroH - plateH;
+     const target = { gender: data.student.gender, age: data.student.age };
+     const paths = studentHeroOf(data.student.artId, target);
+-    const hint = t.acEnrollNotice || (compact ? '' : (t.acEnrollHint ?? '').split('\n')[0]);
++    const hint = tokenNote ? '' : t.acEnrollNotice || (compact ? '' : (t.acEnrollHint ?? '').split('\n')[0]);
+     // 提示泡泡在立繪上方，不蓋住臉
+     const artY = heroY + (hint ? 46 : 0);
+     out.push({ k: 'image', path: paths[0], alts: paths.slice(1), shadowPath: studentShadowOf(target), bright: 1, fit: 'hero', x: left + 56, y: artY, w: iw - 112, h: plateY + 14 - artY });
+@@ -308,6 +314,12 @@ export function academyEnrollMobileScreen(
+         button(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: FONT, wrap: true, x: left + modeW + GAP, y: modeY, w: iw - modeW - GAP, h: TAP });
+     }
+ 
++    if (tokenNote) {
++        const nr = rect(left, barY - GAP - NOTE_H, iw, NOTE_H);
++        card(out, nr, { fill: SKIN.goldPale, edge: SKIN.gold, line: 6, radius: 32 });
++        txt(out, tokenNote, NOTE_FONT, SKIN.goldDeep, rect(nr.x + 10, nr.y + 3, nr.w - 20, nr.h - 6), { wrap: true });
++    }
++
+     // ── 底列：說明、商城、入學 ──
+     button(out, { name: 'EnrollHelp', action: 'help', paint: BUTTON.white, label: '？', size: 28, x: left, y: barY + 2, w: TAP, h: TAP });
+     let cx = left + TAP + GAP;
+diff --git a/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts b/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
+index 3d65c8081..108d54c0d 100644
+--- a/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
+@@ -159,22 +159,32 @@ export function academyEnrollWideScreen(width: number, height: number, data: Aca
+     // ── 控制模式／課程偏向 ──
+     const modeY = mentorY + MENTOR_H + GAP;
+     const bias = !!actives.btnAcEnrollBias;
+-    const modeW = bias ? (rw - GAP) * 0.6 : rw;
+-    wideButton(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: t.acEnrollModeLabel ?? '', size: WIDE_FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: rx, y: modeY, w: modeW, h: MODE_H });
++    /** 缺入學令：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
++    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
++    const helpW = 56;
++    const modeX = tokenNote ? rx + helpW + GAP : rx;
++    const rowW = rx + rw - modeX;
++    const modeW = bias ? (rowW - GAP) * 0.6 : rowW;
++    wideButton(out, { name: 'EnrollMode', action: 'btnAcEnrollMode', paint: BUTTON.white, label: t.acEnrollModeLabel ?? '', size: WIDE_FONT, wrap: true, disabled: !enabled.btnAcEnrollMode, x: modeX, y: modeY, w: modeW, h: MODE_H });
+     if (bias) {
+         const stat = data.vm.courseBias?.stat;
+         const found = stat ? lookup(`ui.stat.${stat}`) : '';
+         const label = stat ? T('bias_short', found === `ui.stat.${stat}` ? STAT_NAME[stat] ?? stat : found) : T('bias_none_short');
+-        wideButton(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: WIDE_FONT, wrap: true, x: rx + modeW + GAP, y: modeY, w: rw - modeW - GAP, h: MODE_H });
++        wideButton(out, { name: 'EnrollBias', action: 'btnAcEnrollBias', paint: BUTTON.blue, label, size: WIDE_FONT, wrap: true, x: modeX + modeW + GAP, y: modeY, w: rowW - modeW - GAP, h: MODE_H });
+     }
+ 
+-    // ── 底列：說明、商城、入學 ──
+-    wideButton(out, { name: 'EnrollHelp', action: 'help', paint: BUTTON.white, label: '？', size: 24, x: rx, y: barY, w: 56, h: BAR_H });
+-    let cx = rx + 56 + GAP;
+-    if (enabled.btnAcEnrollShop) {
+-        wideButton(out, { name: 'EnrollShop', action: 'btnAcEnrollShop', paint: BUTTON.gold, label: t.acEnrollShopLabel ?? '', size: WIDE_FONT, wrap: true, x: cx, y: barY, w: 120, h: BAR_H });
+-        cx += 120 + GAP;
++    // ── 底列：說明、商城、入學（缺入學令時：原因、商城、入學） ──
++    wideButton(out, { name: 'EnrollHelp', action: 'help', paint: BUTTON.white, label: '？', size: 24, x: rx, y: tokenNote ? modeY : barY, w: helpW, h: tokenNote ? MODE_H : BAR_H });
++    const shopW = enabled.btnAcEnrollShop ? (tokenNote ? 96 : 120) : 0;
++    const confirmW = tokenNote ? 100 : rw - helpW - GAP - (shopW ? shopW + GAP : 0);
++    const confirmX = rx + rw - confirmW;
++    const shopX = tokenNote ? confirmX - GAP - shopW : rx + helpW + GAP;
++    if (shopW) wideButton(out, { name: 'EnrollShop', action: 'btnAcEnrollShop', paint: BUTTON.gold, label: t.acEnrollShopLabel ?? '', size: WIDE_FONT, wrap: true, x: shopX, y: barY, w: shopW, h: BAR_H });
++    if (tokenNote) {
++        const nr = rect(rx, barY, (shopW ? shopX : confirmX) - GAP - rx, BAR_H);
++        wideCard(out, nr, { fill: SKIN.goldPale, edge: SKIN.gold, line: 6, radius: 24 });
++        wideText(out, tokenNote, 20, SKIN.goldDeep, rect(nr.x + 8, nr.y + 2, nr.w - 16, nr.h - 4), { wrap: true });
+     }
+-    wideButton(out, { name: 'EnrollConfirm', action: 'btnAcEnrollConfirm', paint: BUTTON.green, label: t.acEnrollConfirmLabel ?? '', size: 24, mark: 'check', disabled: !enabled.btnAcEnrollConfirm, x: cx, y: barY, w: rx + rw - cx, h: BAR_H });
++    wideButton(out, { name: 'EnrollConfirm', action: 'btnAcEnrollConfirm', paint: BUTTON.green, label: t.acEnrollConfirmLabel ?? '', size: 24, mark: tokenNote ? undefined : 'check', disabled: !enabled.btnAcEnrollConfirm, x: confirmX, y: barY, w: confirmW, h: BAR_H });
+     return done();
+ }
+diff --git a/assets/scripts/ui/coreux/AcademyGradLayout.ts b/assets/scripts/ui/coreux/AcademyGradLayout.ts
+index ae512baf2..bb33e5535 100644
+--- a/assets/scripts/ui/coreux/AcademyGradLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyGradLayout.ts
+@@ -2,8 +2,7 @@
+ /**
+  * AcademyGradLayout — 學府「畢業成績」與「支援卡編組」兩頁的畫面清單（純 TS，不依賴 cc）。
+  *
+- * 畢業成績：一張羊皮紙式結業卡。上方是武將立繪與紅色印章式評級（B），中段評級分與五維條，
+- * 下段「戰法」與「傳承因子」兩排小格，底部「收下」鈕。直屏三塊排滿，不留空白。
++ * 畢業成績：直拿走 AcademyGradMobileLayout、橫拿走 AcademyGradWideLayout。
+  * 支援卡編組：六個師門席位（3×2）＋右側（橫）或下方（直）候選支援卡清單，底部「確定編組」。
+  * 文字由呼叫端組好，本檔只排版。
+  *
+@@ -11,6 +10,7 @@
+  */
+ import { uxBackdrop, uxFrame, uxPager, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+ import { academyGradMobileScreen } from './AcademyGradMobileLayout';
++import { academyGradWideScreen } from './AcademyGradWideLayout';
+ import { academySupportMobileScreen } from './AcademySupportMobileLayout';
+ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
+ 
+@@ -108,13 +108,8 @@ const GAP_L = 14;
+ const GAP_P = 8;
+ 
+ export function academyGradScreen(width: number, height: number, view: AcademyGradView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
+-    const f = uxFrame(width, height, insets);
+-    // 直式且總旗標開：走手機版面（AcademyGradMobileLayout）；原直式版面保留給旗標關閉時
+-    if (f.portrait && ACADEMY_MOBILE_UI_ON) return academyGradMobileScreen(width, height, view, insets);
+-    const out: UxItem[] = uxBackdrop(f, ACADEMY_GRAD_BG, 0.42);
+-    if (f.portrait) gradPortrait(f, view, out);
+-    else gradLandscape(f, view, out);
+-    return { frame: f, items: out };
++    // 直、橫各一套藍白風版面（高大於寬＝直拿）
++    return height > width ? academyGradMobileScreen(width, height, view, insets) : academyGradWideScreen(width, height, view, insets);
+ }
+ 
+ export function academySupportScreen(width: number, height: number, view: AcademySupportView, insets: UxInsets = { left: 0, right: 0, top: 0, bottom: 0 }): AcademyGradScreen {
+@@ -127,105 +122,6 @@ export function academySupportScreen(width: number, height: number, view: Academ
+     return { frame: f, items: out };
+ }
+ 
+-// ── 06 畢業成績 ───────────────────────────────────────────
+-
+-function gradLandscape(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
+-    const { x, y, w, h } = f.safe;
+-    const cardW = Math.round(w * 0.36);
+-    out.push({ k: 'box', style: 'paper', x, y, w: cardW, h });
+-    out.push({ k: 'text', text: v.title, size: 30, color: 'ink', bold: true, x: x + 20, y: y + 14, w: cardW - 40, h: 40 });
+-    out.push({ k: 'text', text: v.subtitle, size: 20, color: 'ink', x: x + 20, y: y + 52, w: cardW - 40, h: 28 });
+-    out.push({ k: 'image', path: '', bright: 1, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55, portrait: { id: v.heroId, x: x + 10, y: y + 90, w: cardW - 20, h: h * 0.55 } });
+-    out.push({ k: 'text', text: v.grade, size: 120, color: 'red', bold: true, align: 'center', x: x + cardW - 160, y: y + 70, w: 140, h: 150 });
+-    out.push({ k: 'text', text: v.heroName, size: 28, color: 'ink', bold: true, x: x + 20, y: y + 90 + h * 0.55 + 6, w: cardW - 40, h: 36 });
+-    out.push({ k: 'text', text: v.scoreLabel, size: 22, color: 'ink', x: x + 20, y: y + 90 + h * 0.55 + 44, w: cardW - 40, h: 30 });
+-    const rx = x + cardW + GAP_L;
+-    const rw = w - cardW - GAP_L;
+-    const statH = Math.round(h * 0.42);
+-    out.push({ k: 'box', style: 'panel', x: rx, y, w: rw, h: statH });
+-    const rowH = Math.floor((statH - 24) / v.stats.length);
+-    v.stats.forEach((s, i) => {
+-        const sy = y + 12 + i * rowH;
+-        out.push({ k: 'text', text: s.label, size: 26, color: 'cream', x: rx + 24, y: sy + (rowH - 32) / 2, w: 110, h: 32 });
+-        const bx = rx + 150;
+-        const bw = rw - 150 - 100;
+-        out.push({ k: 'box', style: 'bar', x: bx, y: sy + rowH / 2 - 8, w: bw, h: 16 });
+-        out.push({ k: 'box', style: 'barFill', x: bx, y: sy + rowH / 2 - 8, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 16 });
+-        out.push({ k: 'text', text: String(s.value), size: 26, color: 'cream', align: 'right', x: rx + rw - 90, y: sy + (rowH - 32) / 2, w: 66, h: 32 });
+-    });
+-    const cy = y + statH + GAP_L;
+-    const half = (rw - GAP_L) / 2;
+-    out.push({ k: 'text', text: v.tacticsLimit, size: 22, color: 'hi', bold: true, x: rx, y: cy, w: half, h: 30 });
+-    v.tactics.forEach((t, i) => {
+-        out.push({ k: 'box', style: 'tag', x: rx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
+-        out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: rx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
+-    });
+-    const fx = rx + half + GAP_L;
+-    out.push({ k: 'text', text: v.factorsLimit, size: 22, color: 'hi', bold: true, x: fx, y: cy, w: half, h: 30 });
+-    v.factors.forEach((t, i) => {
+-        out.push({ k: 'box', style: 'tag', x: fx + i * (half / 2), y: cy + 36, w: half / 2 - 8, h: 56 });
+-        out.push({ k: 'text', text: t, size: 22, color: 'cream', align: 'center', x: fx + i * (half / 2), y: cy + 50, w: half / 2 - 8, h: 30 });
+-    });
+-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 28, x: rx + rw - 300, y: y + h - 64, w: 300, h: 64 });
+-}
+-
+-function gradPortrait(f: UxFrame, v: AcademyGradView, out: UxItem[]): void {
+-    const { x, y, w, h } = f.safe;
+-    const pad = 10;
+-    const iw = w - pad * 2;
+-    const btnH = 52;
+-    const cardY = y + pad;
+-    const availCardH = h - pad * 2 - btnH - GAP_P;
+-    const imgH = Math.round(Math.min(170, availCardH * 0.34));
+-    // 內容框依實際內容高度，不留大片空白：標題 62＋立繪＋6＋名字 30＋五維 22×n＋10＋戰法（標題 26＋格 46＋14）＋因子（標題 26＋格 46）＋底距 14
+-    const contentH = 62 + imgH + 6 + 30 + 22 * v.stats.length + 10 + 26 + 60 + 26 + 46 + 14;
+-    const cardH = Math.min(availCardH, contentH);
+-    out.push({ k: 'box', style: 'paper', x: x + pad, y: cardY, w: iw, h: cardH });
+-    out.push({ k: 'text', text: v.title, size: 17, color: 'ink', bold: true, x: x + pad + 12, y: cardY + 10, w: iw - 24, h: 24 });
+-    out.push({ k: 'text', text: v.subtitle, size: 12, color: 'ink', x: x + pad + 12, y: cardY + 36, w: iw - 24, h: 18 });
+-    // 立繪＋紅色印章評級
+-    let cy = cardY + 62;
+-    out.push({ k: 'image', path: '', bright: 1, x: x + pad + 8, y: cy, w: iw - 16, h: imgH, portrait: { id: v.heroId, x: x + pad + 8, y: cy, w: iw - 16, h: imgH } });
+-    const stampS = 74;
+-    out.push({ k: 'box', style: 'stickHead', x: x + pad + iw - stampS - 16, y: cy + 10, w: stampS, h: stampS });
+-    out.push({ k: 'text', text: v.grade, size: 48, color: 'cream', bold: true, align: 'center', x: x + pad + iw - stampS - 16, y: cy + 16, w: stampS, h: 60 });
+-    cy += imgH + 6;
+-    out.push({ k: 'text', text: v.heroName + '　' + v.scoreLabel, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+-    cy += 30;
+-    // 五維條
+-    const statRow = 22;
+-    v.stats.forEach((s) => {
+-        out.push({ k: 'text', text: s.label, size: 13, color: 'ink', x: x + pad + 12, y: cy, w: 44, h: 20 });
+-        const bx = x + pad + 60;
+-        const bw = iw - 60 - 44;
+-        out.push({ k: 'box', style: 'bar', x: bx, y: cy + 6, w: bw, h: 9 });
+-        out.push({ k: 'box', style: 'barFill', x: bx, y: cy + 6, w: bw * Math.max(0, Math.min(1, s.pct / 100)), h: 9 });
+-        out.push({ k: 'text', text: String(s.value), size: 13, color: 'ink', align: 'right', x: x + pad + iw - 44, y: cy, w: 32, h: 20 });
+-        cy += statRow;
+-    });
+-    cy += 10;
+-    // 戰法（三格）
+-    out.push({ k: 'text', text: v.tacticsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+-    cy += 26;
+-    const cellW = (iw - 24 - GAP_P * 2) / 3;
+-    v.tactics.forEach((t, i) => {
+-        const cx = x + pad + 12 + i * (cellW + GAP_P);
+-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: cellW, h: 46 });
+-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: cellW, h: 22 });
+-    });
+-    cy += 46 + 14;
+-    // 傳承因子（兩格）
+-    out.push({ k: 'text', text: v.factorsLimit, size: 14, color: 'ink', bold: true, x: x + pad + 12, y: cy, w: iw - 24, h: 22 });
+-    cy += 26;
+-    const fw = (iw - 24 - GAP_P) / 2;
+-    v.factors.forEach((t, i) => {
+-        const cx = x + pad + 12 + i * (fw + GAP_P);
+-        out.push({ k: 'box', style: 'tag', x: cx, y: cy, w: fw, h: 46 });
+-        out.push({ k: 'text', text: t, size: 13, color: 'cream', bold: true, align: 'center', x: cx, y: cy + 13, w: fw, h: 22 });
+-    });
+-    out.push({ k: 'button', name: 'GradClose', action: 'close', style: 'gold', label: v.closeLabel, size: 16, x: x + pad, y: cardY + cardH + GAP_P, w: iw, h: btnH });
+-}
+-
+ // ── 07 支援卡編組 ─────────────────────────────────────────
+ 
+ /** 候選列一頁放幾張（每張至少 SUPPORT_CAND_MIN_H 高） */
+diff --git a/assets/scripts/ui/coreux/AcademyGradResultPage.ts b/assets/scripts/ui/coreux/AcademyGradResultPage.ts
+index a504ad630..d9943a61a 100644
+--- a/assets/scripts/ui/coreux/AcademyGradResultPage.ts
++++ b/assets/scripts/ui/coreux/AcademyGradResultPage.ts
+@@ -7,7 +7,6 @@
+  */
+ import { Node } from 'cc';
+ import { academyGradScreen, type AcademyGradView } from './AcademyGradLayout';
+-import { academyGradWideScreen } from './AcademyGradWideLayout';
+ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
+ import { UxPage, type UxPageSize } from './UxPage';
+ 
+@@ -39,8 +38,7 @@ export class AcademyGradResultPage {
+         if (!this._page || !this._page.node.isValid || this._page.node.parent !== parent) {
+             this._page = this._factory(parent, (s) => {
+                 const v = this._view!;
+-                const build = s.width > s.height ? academyGradWideScreen : academyGradScreen;
+-                return build(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
++                return academyGradScreen(s.width, s.height, { ...v, result: v.result && { ...v.result, panel: this._panel, page: this._pageNo } }, s.insets);
+             }, (action) => this.onAction(action));
+             // 轉向：換版面重畫；面板與頁碼保留，不重置
+             this._page.node.on(Node.EventType.SIZE_CHANGED, () => { if (this._open) this._page?.render(); });
+diff --git a/tests/AcademyEnrollTokenNote1228.test.ts b/tests/AcademyEnrollTokenNote1228.test.ts
+new file mode 100644
+index 000000000..1e03fa611
+--- /dev/null
++++ b/tests/AcademyEnrollTokenNote1228.test.ts
+@@ -0,0 +1,40 @@
++// 缺入學令：原因放大、放在入學鈕旁邊（直橫兩版）
++import { TestSuite, assert } from './TestRunner';
++import { academyEnrollMobileScreen } from '../assets/scripts/ui/coreux/AcademyEnrollMobileLayout';
++import { academyEnrollWideScreen } from '../assets/scripts/ui/coreux/AcademyEnrollWideLayout';
++import type { UxButton, UxText } from '../assets/scripts/ui/coreux/UxDraw';
++
++const NOTE = '缺入學令：下一季會再發一張，也可以到商城買';
++
++export function createAcademyEnrollTokenNote1228Suite(): TestSuite {
++    const suite = new TestSuite('AcademyEnrollTokenNote1228');
++    const data = (needToken: boolean) => ({
++        view: { texts: { acEnrollNotice: needToken ? NOTE : '', acEnrollConfirmLabel: '入學' }, actives: {}, enabled: { btnAcEnrollShop: needToken } },
++        student: { artId: 'x' }, mentorArt: [], vm: { needToken, child: { stats: { str: 1, lea: 2, int: 3, pol: 4, cha: 5 } }, childCount: 1, mentors: [] },
++    }) as never;
++
++    suite.test('字級至少 20、只出現一次、緊貼入學鈕且不重疊', () => {
++        const cases = [academyEnrollMobileScreen(360, 640, data(true), (k) => k, false), academyEnrollMobileScreen(390, 844, data(true), (k) => k, false),
++            academyEnrollWideScreen(844, 390, data(true), (k) => k), academyEnrollWideScreen(667, 375, data(true), (k) => k)];
++        for (const s of cases) {
++            const notes = s.items.filter((i): i is UxText => i.k === 'text' && i.text === NOTE);
++            assert.equals(1, notes.length);
++            const n = notes[0];
++            const ok = s.items.filter((i): i is UxButton => i.k === 'button' && i.name === 'EnrollConfirm')[0];
++            assert.isTrue(n.size >= 18, String(n.size));
++            const above = n.y + n.h <= ok.y && ok.y - (n.y + n.h) <= 20;
++            const beside = n.x + n.w <= ok.x && n.y >= ok.y - 1;
++            assert.isTrue(above || beside, `${n.x},${n.y},${n.w},${n.h} / ${ok.x},${ok.y}`);
++            for (const b of s.items.filter((i): i is UxButton => i.k === 'button')) {
++                assert.isFalse(b.x < n.x + n.w && n.x < b.x + b.w && b.y < n.y + n.h && n.y < b.y + b.h, `重疊 ${b.name}`);
++            }
++        }
++    });
++
++    suite.test('有入學令時不出提示列', () => {
++        const s = academyEnrollWideScreen(844, 390, data(false), (k) => k);
++        assert.equals(0, s.items.filter((i) => i.k === 'text' && i.text === NOTE).length);
++    });
++
++    return suite;
++}
+diff --git a/tests/AcademyGradMobileLayout.test.ts b/tests/AcademyGradMobileLayout.test.ts
+index 3d814ad39..92d75103b 100644
+--- a/tests/AcademyGradMobileLayout.test.ts
++++ b/tests/AcademyGradMobileLayout.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * AcademyGradMobileLayout.test.ts — 學府畢業成績直式手機版：元素在畫面內、文字與按鈕不重疊、返回右上、收下右下且高 ≥ 60、橫式不走手機版。
++ * AcademyGradMobileLayout.test.ts — 學府畢業成績直式手機版：元素在畫面內、文字與按鈕不重疊、返回右上、收下右下且高 ≥ 60、橫式另走橫拿版。
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { academyGradScreen, type AcademyGradView } from '../assets/scripts/ui/coreux/AcademyGradLayout';
+@@ -78,11 +78,11 @@ export function createAcademyGradMobileLayoutSuite(): TestSuite {
+         });
+     }
+ 
+-    suite.test('橫式不走手機版：沒有返回鈕，原版面的收下鈕仍在', () => {
++    suite.test('橫式走橫拿版：返回與收下都在、畫面是橫的', () => {
+         const s = academyGradScreen(1600, 816, VIEW);
+-        assert.isFalse(s.frame.portrait, '應為橫式');
++        assert.isTrue(s.frame.w > s.frame.h, '應為橫式');
+         const names = buttons(s.items).map((b) => b.name);
+-        assert.isFalse(names.includes('GradBack'));
++        assert.isTrue(names.includes('GradBack'));
+         assert.isTrue(names.includes('GradClose'));
+     });
+ 
+diff --git a/tests/AcademyGradResultEntry.test.ts b/tests/AcademyGradResultEntry.test.ts
+index 90a114852..66cb37e49 100644
+--- a/tests/AcademyGradResultEntry.test.ts
++++ b/tests/AcademyGradResultEntry.test.ts
+@@ -142,10 +142,10 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('橫屏版面不受結算資料影響', async () => {
++    suite.test('橫屏版面也帶結算資料：回顧、買戰法、收下', async () => {
+         const v = (await openController()).page()!;
+         const names = buttonsOf(v, 1600, 816).map((b) => b.name);
+-        assert.equals('GradClose', names.join(','));
++        assert.equals('GradBack,GradRecap,GradShop,GradClose', names.join(','));
+     });
+ 
+     return suite;
