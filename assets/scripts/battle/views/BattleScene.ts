@@ -249,10 +249,10 @@ export class BattleScene extends Component {
       services().scene.switchScene(params.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
     }, costText);
     // 「先不打」也會讓等待結束（遮罩收起），換場還沒完成前本節點仍有效，所以要另外記
-    if (left || !this.isValid) return false;
-    coverDeadline.resume();
+    coverDeadline.resume(); // 離場也要恢復，下一個畫面的逾時保底才會啟動
     const hidden = this._startupOpacity;
     if (hidden) hidden.opacity = 0;
+    if (left || !this.isValid) return false;
     const canvas = this.getCanvasNode();
     if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
     SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
