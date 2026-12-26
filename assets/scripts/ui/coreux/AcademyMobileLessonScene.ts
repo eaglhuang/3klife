@@ -4,6 +4,7 @@
  * 時間軸與分配在 AcademyLessonTimeline／AcademyLessonSplit（純函式）；這裡只負責畫面。
  * 外觀「生活模擬風」（使用者定案 2026-12-24，色票／圓角在 AcademyMobileSkin，與選課頁一致）：
  * 上方白色課名卡、學員頭上心情泡泡與想的課、下方人物狀態卡（結算成果）、左下加速右下跳過的亮面膠囊鈕。
+ * 有教官彩圈時先播爆發三段演出（AcademyBurstScene），播完接本場景。
  * 單一 tween 推進時間，每幀只改節點的位置／縮放／角度／透明度，不重建節點、不換圖。
  * 各課動作、道具剪影、大成功與失手反應在 AcademyLessonActs（資料）與 LessonActRig（節點）。
  *
@@ -26,12 +27,13 @@ import {
 import { statIconPath } from './AcademyMobileLayout';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
 import { LessonActRig } from './AcademyMobileFx';
+import { burstPlanOf, openAcademyBurst } from './AcademyBurstScene';
 import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import {
-    LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_ENTER_END_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
-    lessonFloatHalfWidth, lessonParticlesAt, lessonStageLayout, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats,
+    LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
+    lessonFloatHalfWidth, lessonStageLayout, lessonPhaseAt, placeLessonFloats,
 } from './AcademyLessonTimeline';
-import type { LessonFloatBox, LessonParticle, LessonPoint } from './AcademyLessonTimeline';
+import type { LessonFloatBox } from './AcademyLessonTimeline';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
 import type { GlyphName } from './AcademyMobileSkin';
 import { uxTextWidth } from './UxDraw';
@@ -64,8 +66,6 @@ interface Actor {
     homeX: number;
     homeY: number;
     h: number;
-    aura: Node | null;
-    auraOp: UIOpacity | null;
     op: UIOpacity;
     star: Node;
     starOp: UIOpacity;
@@ -178,55 +178,33 @@ function mkLabel(parent: Node, name: string, text: string, size: number, color: 
     return l;
 }
 
-const SPARK_COLORS = [rgbOf(SKIN.gold), rgbOf(SKIN.mood.LOW)];
-const PAPER_COLORS = [rgbOf(SKIN.coral), rgbOf(SKIN.pink), rgbOf(SKIN.sky), rgbOf(SKIN.gold)];
-const FIREWORK_COLORS = [rgbOf(SKIN.gold), rgbOf(SKIN.pink)];
-/** 彩虹弧：五維色（由外而內） */
-const RAINBOW_COLORS = [SKIN.stat.str, SKIN.stat.cha, SKIN.gold, SKIN.stat.pol, SKIN.stat.lea, SKIN.stat.int].map(rgbOf);
-
-interface RainbowArc { x: number; y: number; r: number; alpha: number }
-
-/** 爆竹／煙火／彩虹光弧的畫法全集中在這裡（暫用 Graphics，換正式貼圖時只改這個函式） */
-function drawLessonParticles(g: Graphics, list: readonly LessonParticle[], arc: RainbowArc): void {
-    g.clear();
-    const paint = (c: number[], alpha: number): Color => new Color(c[0], c[1], c[2], Math.max(0, Math.min(255, Math.round(alpha * 255))));
-    if (arc.alpha > 0) {
-        // 開放弧線（25°～155°），掛在天上，不圍住任何頭像
-        g.lineWidth = 12;
-        RAINBOW_COLORS.forEach((c, i) => {
-            g.strokeColor = paint(c, arc.alpha * 0.6);
-            const r = arc.r - i * 11;
-            for (let k = 0; k <= 24; k++) {
-                const a = ((25 + (130 * k) / 24) * Math.PI) / 180;
-                const x = arc.x + Math.cos(a) * r;
-                const y = arc.y + Math.sin(a) * r;
-                if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
-            }
-            g.stroke();
-        });
-    }
-    for (const p of list) {
-        const table = p.kind === 'paper' ? PAPER_COLORS : p.kind === 'spark' ? SPARK_COLORS : FIREWORK_COLORS;
-        g.fillColor = paint(table[p.color % table.length], p.alpha);
-        if (p.kind === 'paper') {
-            const cx = Math.cos(p.angle) * p.size;
-            const cy = Math.sin(p.angle) * p.size;
-            g.moveTo(p.x + cx, p.y + cy);
-            g.lineTo(p.x - cy * 0.5, p.y + cx * 0.5);
-            g.lineTo(p.x - cx, p.y - cy);
-            g.lineTo(p.x + cy * 0.5, p.y - cx * 0.5);
-            g.close();
-        } else {
-            g.circle(p.x, p.y, p.size);
-        }
-        g.fill();
-    }
-}
-
 const easeOut = (t: number): number => 1 - (1 - t) * (1 - t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/** 上課演出：有爆發就先播爆發（跳過＝整段略過），再接上課場景；onDone 只呼叫一次，dispose 後不回呼 */
 export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, onDone: () => void): LessonSceneHandle {
+    const plan = burstPlanOf(input);
+    if (!plan) return openLessonStage(parent, input, onDone, 1);
+    let lesson: LessonSceneHandle | null = null;
+    let closed = false;
+    const burst = openAcademyBurst(parent, input, plan, (end) => {
+        if (closed) return;
+        if (end.skipped) { closed = true; onDone(); } else lesson = openLessonStage(parent, input, onDone, end.speed);
+    });
+    return {
+        skip(): void {
+            if (closed) return;
+            if (lesson) lesson.skip(); else { closed = true; burst.dispose(); onDone(); }
+        },
+        dispose(): void {
+            closed = true;
+            burst.dispose();
+            lesson?.dispose();
+        },
+    };
+}
+
+function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => void, speed: number): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : DEFAULT_W;
     const H = parentUi && parentUi.height > 0 ? parentUi.height : DEFAULT_H;
@@ -237,6 +215,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     let reached = false;
     let holdMs = 0;
     const clock = new LessonClock(() => { reached = true; });
+    clock.setSpeed(speed);
     const hasBurst = !input.failed && input.split.mentors.some((m) => m.burst && m.amount > 0);
 
     const loadFrame = (paths: readonly string[]): Promise<SpriteFrame | null> => {
@@ -290,17 +269,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         // 陪練沒有替代畫面：圖都載不到就整個不畫（節點先停用，載到圖才啟用），不畫問號或色塊
         if (!student) node.active = false;
         else studentNode = node;
-        let aura: Node | null = null;
-        let auraOp: UIOpacity | null = null;
-        if (burst) {
-            aura = mk(node, 'Aura', h, h, 0, h * 0.5);
-            const ag = aura.addComponent(Graphics);
-            const cols = [SKIN.stat.cha, SKIN.gold, SKIN.stat.pol, SKIN.stat.lea, SKIN.stat.int].map((c) => hex(c + '40'));
-            cols.forEach((c, i) => { ag.fillColor = c; ag.circle(0, 0, h * (0.52 - i * 0.05)); ag.fill(); });
-            auraOp = aura.addComponent(UIOpacity);
-            auraOp.opacity = 0;
-            aura.setSiblingIndex(0);
-        }
         // 成果時的星光（畫一次，之後只改透明度與縮放）
         const star = mk(node, 'Star', h * 0.2, h * 0.2, 0, h * 0.95);
         const starOp = star.addComponent(UIOpacity);
@@ -314,7 +282,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         }
         sg.close();
         sg.fill();
-        const actor: Actor = { root: node, id, burst, homeX: x, homeY: groundY, h, aura, auraOp, op, star, starOp };
+        const actor: Actor = { root: node, id, burst, homeX: x, homeY: groundY, h, op, star, starOp };
         const addSprite = (frame: SpriteFrame, w: number, ht: number, y: number, dx = 0, color?: Color): void => {
             const sp = mk(node, 'Art', w, ht, dx, y);
             sp.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
@@ -323,7 +291,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             s.spriteFrame = frame;
             if (color) s.color = color;
             node.active = true;
-            // 星光與蓄勢光環之後、依加入順序疊（剪影的金邊先加、在本體底下）
+            // 星光之後、依加入順序疊（剪影的金邊先加、在本體底下）
             sp.setSiblingIndex(node.children.length - 1);
         };
         if (student) {
@@ -398,33 +366,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     });
     // 背景和學員都好了才開演（太久由 lateStart 先開）
     void Promise.all([sceneReady, studentReady]).catch(() => undefined).then(() => startShow());
-
-    // ── 閃光（蓄勢爆發：暖金色、低透明度，不做白閃）──
-    // 閃光：UIOpacity 套在 Graphics 上實測無效（整片不透明），所以把透明度直接寫進 fillColor 的 alpha 重畫
-    const flash = mk(root, 'Flash', W, H, 0, 0);
-    const flashG = flash.addComponent(Graphics);
-    const flashRgb = hex(SKIN.goldPale);
-    let flashAlpha = 0;
-    const paintFlash = (alpha: number): void => {
-        flashG.clear();
-        if (alpha > 0) {
-            flashG.fillColor = new Color(flashRgb.r, flashRgb.g, flashRgb.b, alpha);
-            flashG.rect(-W / 2, -H / 2, W, H);
-            flashG.fill();
-        }
-        flashAlpha = alpha;
-    };
-    flash.active = false;
-
-    // ── 爆竹／煙火粒子層（單一 Graphics 節點）──
-    const fx = mk(root, 'Particles', W, H).addComponent(Graphics);
-    let fxDirty = false;
-    const burstActors = actors.filter((a) => a !== student && a.burst && hasBurst);
-    const heads: LessonPoint[] = burstActors.map((a) => ({ x: a.homeX + a.h * 0.2, y: a.homeY + a.h * 0.88 }));
-    const sky: LessonPoint[] = [{ x: -W * 0.24, y: H * 0.2 }, { x: W * 0.22, y: H * 0.26 }];
-    const arcR = lay.arcR;
-    // 弧的兩端落在最高的頭上方
-    const arcY = groundY + studentH + 50 - arcR * Math.sin((25 * Math.PI) / 180);
 
     // ── 上方課名卡（白底圓角：課色圓章＋課名）──
     const statKey: AcademyStatKey = input.stat in SKIN.stat ? input.stat : 'str';
@@ -519,7 +460,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         }
     };
 
-    // ── 失敗與蓄勢字樣（膠囊字牌）──
+    // ── 失敗字樣（膠囊字牌）──
     const failedTextOf = (): string => input.tr('ui.academy.mobile.missed', '這次沒練成');
     const badgeW = Math.min(viewW - 40, 260);
     const badge = (name: string, fill: string, y: number): { op: UIOpacity; label: Label; node: Node } => {
@@ -535,10 +476,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     const failLabel = failed.label;
     const failOp = failed.op;
     failed.node.active = input.failed;
-    const burst = badge('BurstText', SKIN.goldPale, H / 2 - inset.top - (8 + TITLE_H + 30) * u);
-    const burstLabel = burst.label;
-    const burstOp = burst.op;
-    burst.node.active = hasBurst;
 
     // ── 人物狀態卡（成果）──
     // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
@@ -685,7 +622,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     function relabel(): void {
         if (!alive) return;
         failLabel.string = failedTextOf();
-        burstLabel.string = input.tr('ui.academy.mobile.burst', '蓄勢爆發');
         statLabel.string = headTextOf();
         if (extraLabel) extraLabel.string = extraTextOf();
         if (moodLabel) moodLabel.string = moodTextOf();
@@ -702,17 +638,7 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
     let rollAt = -1e9;
     function render(): void {
         const ms = clock.sceneMs;
-        const ph = lessonPhaseAt(ms, hasBurst);
-        if (ph.burstT >= 0) {
-            flash.active = true;
-            const a = Math.max(0, Math.min(255, Math.round(Math.sin(ph.burstT * Math.PI) * 45)));
-            if (a !== flashAlpha) paintFlash(a);
-            setOp(burstOp, Math.sin(ph.burstT * Math.PI) * 255);
-        } else {
-            flash.active = false;
-            if (flashAlpha !== 0) paintFlash(0);
-            setOp(burstOp, ph.phase === 'enter' ? (1 - ph.t) * 255 : 0);
-        }
+        const ph = lessonPhaseAt(ms);
         for (let idx = 0; idx < actors.length; idx++) {
             const a = actors[idx];
             const rig = rigs[idx];
@@ -724,32 +650,12 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
             const pz = rig.pose(ms);
             const dx = side * pz.dx * a.h;
             const dy = pz.dy * a.h;
-            let rot = -side * pz.lean;
-            if (ph.phase === 'burst' && a.burst && hasBurst) {
-                setOp(a.op, 255 * (0.3 + 0.7 * ph.t));
-                rot = Math.sin(ph.t * 40) * 6;
-            }
             a.root.setPosition(a.homeX + dx, a.homeY + dy, 0);
-            a.root.setRotationFromEuler(0, 0, rot);
-            let sc = 1;
-            if (ph.phase === 'burst' && a.burst && hasBurst) sc = 1 + 0.12 * Math.abs(Math.sin(ph.t * 20));
-            else if (a.burst && hasBurst && ph.phase === 'enter') sc = lerp(1.12, 1, ph.t);
-            a.root.setScale(sc * pz.sx, sc * pz.sy, 1);
-            if (a.auraOp) {
-                const on = hasBurst && (ph.phase === 'burst' || (ph.phase === 'enter' && ph.t < 0.6));
-                setOp(a.auraOp, on ? (ph.phase === 'burst' ? ph.t : 1 - ph.t / 0.6) * 255 : 0);
-                if (a.aura) a.aura.setRotationFromEuler(0, 0, ms * 0.12);
-            }
+            a.root.setRotationFromEuler(0, 0, -side * pz.lean);
+            a.root.setScale(pz.sx, pz.sy, 1);
             setOp(a.starOp, pz.star * 255);
             const ss = 0.6 + 0.6 * pz.star;
             a.star.setScale(ss, ss, 1);
-        }
-        const parts = lessonParticlesAt(ms, heads, sky);
-        const arcA = lessonRainbowAlpha(ms, burstActors.length);
-        if (parts.length > 0 || arcA > 0 || fxDirty) {
-            // 完全沒有粒子時只清一次，之後不再重畫
-            fxDirty = parts.length > 0 || arcA > 0;
-            drawLessonParticles(fx, parts, { x: lay.badgeX, y: arcY, r: arcR, alpha: arcA });
         }
         for (let i = 0; i < chunkViews.length; i++) {
             const c = chunkViews[i];
@@ -785,8 +691,8 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         const showBar = ph.phase === 'act' || ph.phase === 'settle' || ph.phase === 'done';
         setOp(barOp, showBar ? (ph.phase === 'act' ? 255 * Math.min(1, ph.t * 8) : 255) : 0);
         setOp(moodOp, showBar && ph.phase !== 'act' ? 255 : 0);
-        // 心情表情在結算時換成訓練後的；蓄勢爆發字牌退場前泡泡先不出現
-        setOp(bubblesOp, ms >= (hasBurst ? LESSON_ENTER_END_MS : 0) ? 255 : 0);
+        // 心情表情在結算時換成訓練後的
+        setOp(bubblesOp, 255);
         const after = ph.phase === 'settle' || ph.phase === 'done';
         setOp(faceBeforeOp, after ? 0 : 255);
         setOp(faceAfterOp, after ? 255 : 0);
@@ -839,7 +745,6 @@ export function openAcademyLessonScene(parent: Node, input: LessonSceneInput, on
         Tween.stopAllByTarget(driver);
         Tween.stopAllByTarget(rootOp);
         if (offLocale) { try { offLocale(); } catch { /* 服務已拆除 */ } offLocale = null; }
-        if (fx.isValid) fx.clear();
         if (root.isValid) root.destroy();
         try { services().resource.releaseByTag(tag); } catch { /* 服務已拆除 */ }
     }

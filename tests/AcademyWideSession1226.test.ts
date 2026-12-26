@@ -304,7 +304,6 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         assert.equals(0, tall.barX);
         assert.equals(2337 * 0.42, tall.studentH);
         assert.equals(-540 + 87 * u, tall.speedX);
-        assert.equals(1080 * 0.46, tall.arcR);
     });
 
     return suite;

@@ -3,7 +3,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, fitChunksToGain, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
-import { LESSON_MAX_PARTICLES, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonFloatHalfWidth, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import { LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonFloatHalfWidth, lessonPhaseAt, placeLessonFloats } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import {
     LESSON_ACT_FX_COUNT, LESSON_REACT_FX_COUNT, createLessonActPose, createLessonFxPose,
     lessonActFxAt, lessonActPoseAt, lessonPropSpec, lessonReactFxAt, lessonReactShapes,
@@ -66,18 +66,15 @@ export function createAcademyLessonSceneSuite(): TestSuite {
     });
 
     suite.test('時間軸：階段邊界與倍速', () => {
-        assert.equals('burst', lessonPhaseAt(0, true).phase);
-        assert.equals('burst', lessonPhaseAt(399, true).phase);
-        assert.equals('enter', lessonPhaseAt(400, true).phase);
-        assert.equals('act', lessonPhaseAt(900, true).phase);
-        assert.equals('settle', lessonPhaseAt(2400, true).phase);
-        assert.equals('done', lessonPhaseAt(2800, true).phase);
-        assert.isTrue(lessonPhaseAt(100, true).burstT >= 0);
-        assert.equals(-1, lessonPhaseAt(100, false).burstT);
-        assert.equals(-1, lessonPhaseAt(500, true).burstT);
-        assert.equals(0, lessonPhaseAt(900, true).actIndex);
-        assert.equals(2, lessonPhaseAt(2399, true).actIndex);
-        assert.equals(-1, lessonPhaseAt(500, true).actIndex);
+        assert.equals('ready', lessonPhaseAt(0).phase);
+        assert.equals('ready', lessonPhaseAt(399).phase);
+        assert.equals('enter', lessonPhaseAt(400).phase);
+        assert.equals('act', lessonPhaseAt(900).phase);
+        assert.equals('settle', lessonPhaseAt(2400).phase);
+        assert.equals('done', lessonPhaseAt(2800).phase);
+        assert.equals(0, lessonPhaseAt(900).actIndex);
+        assert.equals(2, lessonPhaseAt(2399).actIndex);
+        assert.equals(-1, lessonPhaseAt(500).actIndex);
         const c = new LessonClock(() => {});
         c.setSpeed(2);
         c.advance(1000);
@@ -113,20 +110,6 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         c.advance(5000);
         c.skip();
         assert.equals(0, k);
-    });
-
-    suite.test('粒子：上限、沒有爆發就沒有、演完清空；彩虹需 3 人', () => {
-        const heads = Array.from({ length: 5 }, (_, i) => ({ x: i * 10, y: 0 }));
-        const sky = [{ x: 0, y: 100 }, { x: 50, y: 120 }, { x: 90, y: 90 }];
-        for (let ms = 0; ms <= 2800; ms += 10) {
-            assert.isTrue(lessonParticlesAt(ms, heads, sky).length <= LESSON_MAX_PARTICLES, `ms=${ms}`);
-            assert.equals(0, lessonParticlesAt(ms, [], sky).length);
-        }
-        assert.isTrue(lessonParticlesAt(200, heads, sky).every((p) => p.kind === 'spark'));
-        assert.isTrue(lessonParticlesAt(700, heads, sky).some((p) => p.kind === 'paper'));
-        assert.equals(0, lessonParticlesAt(2800, heads, sky).length);
-        assert.equals(0, lessonRainbowAlpha(2800, 2));
-        assert.equals(1, lessonRainbowAlpha(2800, 3));
     });
 
     suite.test('數字：調整到實際增量（上限截掉時）加總恰等於 gain', () => {

@@ -1,11 +1,12 @@
 // @spec-source → 學府手機版訓練畫面（doc_spec_0302 第 6 節，使用者裁定 2026-12-23）
 /**
  * AcademyLessonTimeline — 上課演出的時間軸與控制器（純函式／純邏輯，不依賴 cc）。
- * 1 倍速總長 LESSON_SCENE_MS：0～400 蓄勢爆發、400～900 切場景入場、900～2400 動作三次並噴數字、2400～2800 結算條。
+ * 1 倍速總長 LESSON_SCENE_MS：0～400 站定、400～900 切場景入場、900～2400 動作三次並噴數字、2400～2800 結算條。
+ * 爆發三段演出另在 AcademyBurstTimeline。
  */
 import { LESSON_SCENE_MS } from './AcademyMobileTypes';
 
-export const LESSON_BURST_END_MS = 400;
+export const LESSON_READY_END_MS = 400;
 export const LESSON_ENTER_END_MS = 900;
 export const LESSON_ACT_END_MS = 2400;
 export const LESSON_ACT_COUNT = 3;
@@ -16,7 +17,7 @@ export const LESSON_CHUNK_RISE_MS = 800;
 /** 數字出現的時間窗（演出時間，毫秒）：在動作段前半依序噴出，確保 2400 前全部飛完 */
 export const LESSON_CHUNK_WINDOW_MS = 500;
 
-export type LessonPhaseName = 'burst' | 'enter' | 'act' | 'settle' | 'done';
+export type LessonPhaseName = 'ready' | 'enter' | 'act' | 'settle' | 'done';
 
 export interface LessonPhaseState {
     phase: LessonPhaseName;
@@ -24,8 +25,6 @@ export interface LessonPhaseState {
     t: number;
     /** 全程進度 0～1 */
     total: number;
-    /** 蓄勢爆發閃光進度 0～1；沒有 burst 或不在 0～400 為 -1 */
-    burstT: number;
     /** 目前第幾次動作（0..2），不在動作段為 -1 */
     actIndex: number;
     /** 該次動作內進度 0～1 */
@@ -37,13 +36,13 @@ function clamp01(v: number): number {
 }
 
 /** 演出時間（毫秒，已含倍速）對應的階段狀態 */
-export function lessonPhaseAt(sceneMs: number, hasBurst: boolean): LessonPhaseState {
+export function lessonPhaseAt(sceneMs: number): LessonPhaseState {
     const ms = Number.isFinite(sceneMs) ? Math.max(0, sceneMs) : 0;
     const total = clamp01(ms / LESSON_SCENE_MS);
     let phase: LessonPhaseName;
     let t: number;
-    if (ms < LESSON_BURST_END_MS) { phase = 'burst'; t = ms / LESSON_BURST_END_MS; }
-    else if (ms < LESSON_ENTER_END_MS) { phase = 'enter'; t = (ms - LESSON_BURST_END_MS) / (LESSON_ENTER_END_MS - LESSON_BURST_END_MS); }
+    if (ms < LESSON_READY_END_MS) { phase = 'ready'; t = ms / LESSON_READY_END_MS; }
+    else if (ms < LESSON_ENTER_END_MS) { phase = 'enter'; t = (ms - LESSON_READY_END_MS) / (LESSON_ENTER_END_MS - LESSON_READY_END_MS); }
     else if (ms < LESSON_ACT_END_MS) { phase = 'act'; t = (ms - LESSON_ENTER_END_MS) / (LESSON_ACT_END_MS - LESSON_ENTER_END_MS); }
     else if (ms < LESSON_SCENE_MS) { phase = 'settle'; t = (ms - LESSON_ACT_END_MS) / (LESSON_SCENE_MS - LESSON_ACT_END_MS); }
     else { phase = 'done'; t = 1; }
@@ -54,7 +53,7 @@ export function lessonPhaseAt(sceneMs: number, hasBurst: boolean): LessonPhaseSt
         actIndex = Math.min(LESSON_ACT_COUNT - 1, Math.floor(x));
         actT = x - actIndex;
     }
-    return { phase, t: clamp01(t), total, burstT: hasBurst && phase === 'burst' ? clamp01(t) : -1, actIndex, actT: clamp01(actT) };
+    return { phase, t: clamp01(t), total, actIndex, actT: clamp01(actT) };
 }
 
 export type LessonChunkPhase = 'wait' | 'rise' | 'fly' | 'gone';
@@ -96,7 +95,7 @@ export class LessonClock {
     private _done = false;
     private _disposed = false;
 
-    constructor(private readonly _onDone: () => void) {}
+    constructor(private readonly _onDone: () => void, private readonly _endMs: number = LESSON_SCENE_MS) {}
 
     get sceneMs(): number { return this._ms; }
     get speed(): number { return this._speed; }
@@ -111,14 +110,14 @@ export class LessonClock {
     advance(realDtMs: number): boolean {
         if (this._disposed || this._done) return false;
         const dt = Number.isFinite(realDtMs) ? Math.max(0, realDtMs) : 0;
-        this._ms = Math.min(LESSON_SCENE_MS, this._ms + dt * this._speed);
-        if (this._ms >= LESSON_SCENE_MS) this._finish();
+        this._ms = Math.min(this._endMs, this._ms + dt * this._speed);
+        if (this._ms >= this._endMs) this._finish();
         return !this._done;
     }
 
     skip(): void {
         if (this._disposed || this._done) return;
-        this._ms = LESSON_SCENE_MS;
+        this._ms = this._endMs;
         this._finish();
     }
 
@@ -131,92 +130,6 @@ export class LessonClock {
         this._done = true;
         this._onDone();
     }
-}
-
-// ── 爆竹／煙火粒子（純計算；畫法集中在場景的 drawLessonParticles，方便日後換正式貼圖）──
-
-/** 同時存在的粒子上限（與「+數字」節點分開計） */
-export const LESSON_MAX_PARTICLES = 120;
-const FUSE_SPARKS = 8;
-const PAPER_PER_HEAD = 28;
-const FIREWORK_RAYS = 18;
-const PAPER_LIFE_MS = 1000;
-const FIREWORK_LIFE_MS = 800;
-const FIREWORK_START_MS = [600, 850];
-
-export interface LessonPoint { x: number; y: number }
-
-export interface LessonParticle {
-    kind: 'spark' | 'paper' | 'firework';
-    x: number;
-    y: number;
-    size: number;
-    /** 弧度 */
-    angle: number;
-    /** 色票索引（由畫圖函式決定實際顏色） */
-    color: number;
-    /** 0～1 */
-    alpha: number;
-}
-
-/** 固定的偽亂數 0～1（同一顆粒子每幀軌跡一致） */
-function noise(i: number): number {
-    const v = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
-    return v - Math.floor(v);
-}
-
-/**
- * 演出時間 sceneMs 的全部粒子。heads＝蓄勢爆發陪練的頭部位置（最多取 3 個），沒有就沒有任何粒子；
- * sky＝煙花綻放點（最多取 2 個）。0～400 引信火花；400 起紅紙屑飛散；600 起煙花。
- */
-export function lessonParticlesAt(sceneMs: number, heads: readonly LessonPoint[], sky: readonly LessonPoint[]): LessonParticle[] {
-    const out: LessonParticle[] = [];
-    const hs = heads.slice(0, 3);
-    if (hs.length === 0) return out;
-    if (sceneMs >= 0 && sceneMs < LESSON_BURST_END_MS) {
-        hs.forEach((p, h) => {
-            for (let i = 0; i < FUSE_SPARKS; i++) {
-                const t = (sceneMs / 220 + i / FUSE_SPARKS) % 1;
-                const a = (i / FUSE_SPARKS) * Math.PI * 2 + h;
-                out.push({ kind: 'spark', x: p.x + Math.cos(a) * 26 * t, y: p.y + Math.sin(a) * 26 * t, size: 6 * (1 - t) + 2, angle: a, color: i % 2, alpha: 1 - t * 0.5 });
-            }
-        });
-    }
-    const paperT = (sceneMs - LESSON_BURST_END_MS) / PAPER_LIFE_MS;
-    if (paperT >= 0 && paperT < 1) {
-        const sec = (paperT * PAPER_LIFE_MS) / 1000;
-        hs.forEach((p, h) => {
-            for (let i = 0; i < PAPER_PER_HEAD; i++) {
-                const k = h * 100 + i;
-                const a = noise(k) * Math.PI * 2;
-                const v = 120 + noise(k + 1) * 260;
-                out.push({
-                    kind: 'paper',
-                    x: p.x + Math.cos(a) * v * sec,
-                    y: p.y + Math.sin(a) * v * sec + 140 * sec - 420 * sec * sec,
-                    size: 8 + noise(k + 2) * 8,
-                    angle: a + sec * (4 + noise(k + 3) * 6),
-                    color: i % 4,
-                    alpha: paperT < 0.7 ? 1 : (1 - paperT) / 0.3,
-                });
-            }
-        });
-    }
-    sky.slice(0, 2).forEach((p, f) => {
-        const t = (sceneMs - FIREWORK_START_MS[f]) / FIREWORK_LIFE_MS;
-        if (t < 0 || t >= 1) return;
-        const r = 130 * (1 - (1 - t) * (1 - t));
-        for (let i = 0; i < FIREWORK_RAYS; i++) {
-            const a = (i / FIREWORK_RAYS) * Math.PI * 2;
-            out.push({ kind: 'firework', x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r - 60 * t * t, size: 7 * (1 - t) + 2, angle: a, color: f, alpha: 1 - t });
-        }
-    });
-    return out.slice(0, LESSON_MAX_PARTICLES);
-}
-
-/** 天上彩虹光弧的透明度：蓄勢爆發陪練 3 人以上才有，1400 起柔和淡入 */
-export function lessonRainbowAlpha(sceneMs: number, burstCount: number): number {
-    return burstCount >= 3 ? clamp01((sceneMs - 1400) / 500) : 0;
 }
 
 // ── 飄字（+N）的字寬夾限與同時段錯開（純計算；場景只負責把結果套到節點）──
@@ -313,9 +226,8 @@ export interface LessonStageLayout {
     /** 人物中心 x 占畫面寬的比例 */
     studentFrac: number;
     mentorFracs: number[];
-    /** 蓄勢／失手字牌與彩虹弧的中心 x、弧半徑 */
+    /** 失手字牌的中心 x */
     badgeX: number;
-    arcR: number;
 }
 
 export function lessonStageLayout(
@@ -337,7 +249,7 @@ export function lessonStageLayout(
             studentH: H * 0.42, mentorH: H * (many <= 1 ? 0.37 : 0.32),
             studentFrac: many > 0 ? 0.36 : 0.5,
             mentorFracs: many === 1 ? [0.6] : many === 2 ? [0.6, 0.74] : [0.6, 0.72, 0.84],
-            badgeX: centerX, arcR: W * 0.46,
+            badgeX: centerX,
         };
     }
     const barW = o.barW((W - inset.left - inset.right) / u);
@@ -350,6 +262,6 @@ export function lessonStageLayout(
         studentH: H * 0.5, mentorH: H * (many <= 1 ? 0.43 : 0.36),
         studentFrac: many > 0 ? 0.17 : 0.25,
         mentorFracs: many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41],
-        badgeX: -W / 4, arcR: H * 0.6,
+        badgeX: -W / 4,
     };
 }
