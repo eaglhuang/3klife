@@ -26,7 +26,7 @@ export function createAcademyGraduateHpSuite(): TestSuite {
     });
 
     suite.test('沒結業、名將卡面血量、原血量較高者都不動', () => {
-        for (const g of [grad({ academyGradSettled: undefined }), grad({ hiddenFlags: [] }), grad({ hp: 1690 })]) {
+        for (const g of [grad({ academyGradSettled: undefined, graduationRating: undefined }), grad({ hiddenFlags: [] }), grad({ hp: 1690 })]) {
             assert.isTrue(settleAcademyVitals(g) === g);
         }
     });
@@ -38,6 +38,22 @@ export function createAcademyGraduateHpSuite(): TestSuite {
         assert.equals(1000, next.hp);
         assert.equals('S', next.troopAptitude.CAVALRY);
         assert.equals('S', next.troopAptitude.INFANTRY);
+    });
+
+    suite.test('結業後期末加點：血量當下就跟著重算', async () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([settleAcademyVitals(grad())]));
+        session.setAutoSave(false);
+        const kid = session.roster.find((g) => g.id === 'kid')!;
+        await session.saveAcademyFinalAllocGeneral({ ...kid, str: 315, lea: 267 } as GeneralConfig);
+        assert.isTrue(session.roster.find((g) => g.id === 'kid')!.hp > expected);
+    });
+
+    suite.test('投靠少年：成年版資料比讀檔晚到，注入時補算', () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([grad({ hiddenFlags: ['needs-academy'], hp: 750, youth: { enrollAge: 15, adultAge: 28 } })]));
+        session.setGeneralTemplates([{ id: 'kid', hp: 1000 } as unknown as GeneralConfig]);
+        assert.equals(1000, session.roster.find((g) => g.id === 'kid')!.hp);
     });
 
     suite.test('舊存檔已結業的少主，讀檔後血量就是對的（不加欄位）', async () => {

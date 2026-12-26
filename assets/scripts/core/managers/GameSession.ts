@@ -2068,7 +2068,8 @@ export class GameSession implements AcademyRecordPort {
     /** 期末加點寫回（PROG-2-12508）：用套好加點與奧義的武將覆蓋名冊並存檔；查無武將回 false */
     public async saveAcademyFinalAllocGeneral(general: GeneralConfig): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === general.id)) return false;
-        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g)));
+        const settled = settleAcademyVitals(general, this.adultTemplateOf(general.id)); // 加點後血量跟著重算
+        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? settled : g)));
         if (this._autoSave && this._save) await this.save();
         return true;
     }

@@ -250,7 +250,8 @@ const gradeRank = (grade: string | undefined): number => APTITUDE_ORDER.indexOf(
  */
 export function settleAcademyVitals(general: GeneralConfig, adult?: GeneralConfig): GeneralConfig {
     const g = general as BattleRosterGeneral & { academyGradSettled?: boolean; youth?: unknown; fate?: unknown; unveiledSeason?: number };
-    if (g.academyGradSettled !== true) return general;
+    // 更舊的學府生只有結業評等、沒有 academyGradSettled
+    if (g.academyGradSettled !== true && !g.graduationRating) return general;
     const offspring = !!g.fate || g.unveiledSeason !== undefined || !!g.hiddenFlags?.some((f) => f === 'seedling' || f === 'mystery-phase');
     let hp = g.hp;
     const next = { ...general } as GeneralConfig & Record<string, unknown>;
