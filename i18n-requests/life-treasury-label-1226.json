@@ -1,0 +1,33 @@
+{
+  "task": "life-treasury-label-1226",
+  "requests": [
+    {
+      "key": "life.letters.btn.gift_treasury",
+      "zhTW": "送府庫黃金 {0}",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "寫信送錢按鈕；扣府庫黃金。{0}=數量"
+    },
+    {
+      "key": "life.letters.reply.gift_treasury",
+      "zhTW": "已送府庫黃金 {0} 到{1}的私房錢（一封只能送一次）",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "寫信送錢後的回條。{0}=數量 {1}=武將名"
+    },
+    {
+      "key": "life.listing_board.row_treasury",
+      "zhTW": "{0}　{1}　{2} 份　每份府庫黃金 {3}",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "市集看板可買進的列。{0}=賣家 {1}=品名 {2}=份數 {3}=單價"
+    },
+    {
+      "key": "life.listing_board.bought_treasury",
+      "zhTW": "已買進，付出府庫黃金 {0}",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "買進成功訊息。{0}=總價"
+    }
+  ]
+}

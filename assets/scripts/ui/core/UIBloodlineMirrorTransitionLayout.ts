@@ -158,6 +158,20 @@ export function applyMirrorTransitionLayout(binder: UITemplateBinder): void {
     if (plate) plate.enabled = false;
 }
 
+/** 直版的命鏡、命紋兩欄並排；命紋欄沒字時把命鏡欄拉成整排置中，不留半邊空白 */
+export function fillMirrorRow(binder: UITemplateBinder, crestText: string): void {
+    const size = view.getVisibleSize();
+    if (size.height <= size.width) return;
+    const frames = mirrorTransitionFrames(size.width, size.height);
+    const node = binder.getNode('MirrorLabel');
+    if (!node) return;
+    const { x, w } = frames.MirrorLabel;
+    // 同一頁會重複使用（覺醒後接灌注）：命紋欄又有字時要還原成半寬
+    const right = crestText === '' ? frames.CrestLabel.x + frames.CrestLabel.w : x + w;
+    node.getComponent(UITransform)?.setContentSize(right - x, frames.MirrorLabel.h);
+    node.setPosition((x + right) / 2 - size.width / 2, node.position.y, 0);
+}
+
 /** Page-only: the beige lock plate is hidden; unowned texts become pale gold with a dark outline */
 export const MIRROR_UNOWNED_TEXT_COLOR = new Color(244, 228, 178, 255);
 export const MIRROR_UNOWNED_OUTLINE_COLOR = new Color(10, 8, 6, 255);

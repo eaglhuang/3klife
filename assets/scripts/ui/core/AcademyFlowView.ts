@@ -509,7 +509,7 @@ export interface AcademySettleSummary {
     chronicles: { kind?: AcademyChronicleKind; title: string; turn: number; description?: string }[];
     /** 這一步剛天賦覺醒時的效果（PROG-2-11312）；沒覺醒為 undefined */
     awaken?: { stat: AcademyStatKey; skillPoints: number; trainGainPct: number };
-    /** 本回合師承共鳴加成百分比（例 186）；沒有師承加成時為 undefined，結算不顯示 */
+    /** 本回合師承共鳴多出的百分比（例 86）；沒有師承加成時為 undefined，結算不顯示 */
     mentorBonusPct?: number;
     pointsBefore: number;
     pointsAfter: number;
@@ -637,7 +637,7 @@ export function settleText(lookup: AcademyFlowTextLookup, settle: Readonly<Acade
     const gains = settle.gains.filter((g) => g.delta > 0)
         .map((g) => academyTextOf(lookup, `${K}settle.gain`, statLabelText(lookup, g.key), g.delta));
     lines.push(gains.length > 0 ? gains.join('　') : academyTextOf(lookup, `${K}settle.no_gain`));
-    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, settle.mentorBonusPct));
+    if (settle.mentorBonusPct !== undefined) lines.push(academyTextOf(lookup, `${K}settle.mentor_bonus`, `+${settle.mentorBonusPct}`));
     lines.push(academyTextOf(lookup, `${K}settle.energy`, settle.energyBefore, settle.energyAfter));
     if (settle.awaken) {
         lines.push(academyTextOf(lookup, `${K}settle.awaken`, statLabelText(lookup, settle.awaken.stat), settle.awaken.skillPoints, settle.awaken.trainGainPct - 100));
@@ -970,7 +970,6 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
         ownedIds,
         secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
         purchasesThisSeason: 0,
-        spentThisSeason: 0,
         turn: s.currentTurn,
         // 速學／敏學：折學費（買完由控制器寫回，換季點數歸零）
         quickLearn: s.quickLearn,
@@ -1014,7 +1013,7 @@ function prayerTexts(lookup: AcademyFlowTextLookup, view: AcademyGoddessPrayerVi
 }
 
 /** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */
-function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
+export function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
     const localized = lookup(key);
     return localized === key ? fallback : localized;
 }

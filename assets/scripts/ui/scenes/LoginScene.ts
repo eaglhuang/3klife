@@ -1,6 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { installOrientationAuto, installOrientationDebugHook } from '../core/OrientationManager';
-import { _decorator, Color, Component, Label, Node, UITransform, Widget } from 'cc';
+import { _decorator, Color, Component, director, Label, Node, UITransform, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { installUiClickSfx } from '../../core/systems/UiClickSfx';
 import { installTapGuard } from '../../core/systems/TapGuard';
@@ -17,6 +17,7 @@ import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { showSaveReattachedNotice, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
 import { formatQaBattleErrors, isQaBattleRequested } from '../../core/systems/QaBattleEntry';
 import { OrientationDemoPanel } from '../dev/OrientationDemoPanel';
+import { LOBBY_WARMUP_DELAY_SEC, startLobbyWarmup } from '../../core/systems/LobbyWarmup';
 
 const { ccclass } = _decorator;
 
@@ -136,7 +137,18 @@ export class LoginScene extends Component {
         hostNode.active = true;
         this._finishWebBoot();
         void this._notifyIfSaveRecovered();
+        this.scheduleOnce(this._warmUpLobby, LOBBY_WARMUP_DELAY_SEC);
     }
+
+    /** 標題已可按：背景先抓大廳要用的東西，停在標題的時間不浪費 */
+    private _warmUpLobby = (): void => {
+        startLobbyWarmup({
+            preloadScene: (done) => director.preloadScene(SceneName.Lobby, done),
+            preloadJson: (paths, done) => services().resource.preloadJson(paths, done),
+            loadLocale: () => services().i18n.ensureLoaded(),
+            warn: (message, error) => console.warn(message, error),
+        });
+    };
 
     /** 主存檔壞掉、已改讀備份時，在標題告知玩家（PROG-2-11150）；讀不到存檔或 API 未就緒就略過 */
     private async _notifyIfSaveRecovered(): Promise<void> {
@@ -183,6 +195,8 @@ export class LoginScene extends Component {
 
     /** 點擊「開始遊戲」按鈕 → SceneManager 攔截，導向 LoadingScene，再由 Loading 切入 LobbyScene */
     public onClickStart() {
+        // 還沒開始預載就按了開始：不必再排，LoadingScene 會照原流程載
+        this.unschedule(this._warmUpLobby);
         // ✅ 正確流程：Login → LoadingScene（中繼清理） → LobbyScene（大廳）
         services().scene.switchScene(SceneName.Lobby);
 

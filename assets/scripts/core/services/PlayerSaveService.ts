@@ -801,6 +801,45 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
     return isEmpty ? undefined : slice;
 }
 
+/** 本版認得的頂層欄位。型別要求和 PlayerSaveSnapshot 一一對應，新增欄位忘了列會編譯失敗 */
+const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+    schemaVersion: true, saveVersion: true, randomState: true, savedAt: true, gameTime: true, roster: true, nurture: true, deck: true, leadGeneralId: true,
+    discoveryLevel: true, discoveryExp: true, inventory: true, oracleCount: true, military: true, economy: true, marketListings: true,
+    generalProductStock: true, generalSeasonProductSeason: true, prison: true, clearedStageIds: true, favoriteGeneralIds: true, hallAssignments: true,
+    dynamicRelations: true, relationEventKeys: true, npcPlayerId: true, npcMemory: true, lifeEncounter: true, lifePractice: true, streetEncounter: true,
+    generalMind: true, legacyCount: true, legendaryMentoringUsedIds: true, firstMeetGeneralIds: true, itemMeta: true, rewardMeta: true, questState: true,
+    collectionState: true, storyMeta: true, occupancy: true, lifeSkills: true, groceryMarket: true, allyAid: true, familyState: true, officerState: true,
+    sandtableMarkersPlaced: true, sandtableMarkerTerritories: true, governanceAssignments: true, autoGovernance: true, magistrateUid: true,
+    territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, territoryUpgradePending: true, farewellLetters: true,
+    loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
+    playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
+    wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, familySystemUnlocked: true,
+    matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
+    clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
+    idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
+    lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
+    hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
+    inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
+    domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
+    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, playerOriginId: true, playerSeatId: true,
+    hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
+    year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
+    milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
+    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true,
+    breedingBirthRecords: true, bloodlineChildLedger: true, findInquiries: true, funState: true, swornPacts: true, commandOutbox: true,
+    bloodlineGrowthEvents: true, annualRanking: true, honorWall: true, friendships: true, friendshipPairs: true, friendshipActionLog: true,
+    payrollGiftLog: true,
+};
+
+/**
+ * 不認得的頂層區塊（較新版本寫的）：只原樣保留、不解讀，讓舊版存檔時帶回去。
+ * 存檔是純 JSON；危險鍵名一律不帶。大小不另設限，算在整份存檔裡。
+ */
+export function unknownSaveFields(raw: object): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(raw).filter(([key]) => !Object.prototype.hasOwnProperty.call(KNOWN_SAVE_ROOTS, key)
+        && key !== '__proto__' && key !== 'constructor' && key !== 'prototype'));
+}
+
 /** 驗證讀回的資料；格式不符時拋錯，避免壞檔被當成新遊戲默默覆蓋 */
 /** NPC 記憶欄位（NPC-09）：沒有合法擁有者 id 就都不寫；記憶與擁有者不符時只保留 id，記憶由讀檔端重建 */
 function npcSaveFields(snapshot: Partial<PlayerSaveSnapshot>): Pick<PlayerSaveSnapshot, 'npcPlayerId' | 'npcMemory'> {
@@ -860,6 +899,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         throw new Error('[PlayerSaveService] 存檔 generalSeasonProductSeason 不是非負整數');
     }
     return {
+        ...unknownSaveFields(snapshot),
         schemaVersion: snapshot.schemaVersion,
         saveVersion: saveVersionOf(snapshot),
         ...(snapshot.randomState !== undefined ? { randomState: validateRandomState(snapshot.randomState) } : {}),
@@ -1229,15 +1269,25 @@ export class PlayerSaveService {
         if (this.saveBlocked) return false;
         try {
             await this._ensureReady();
-            const job = this._writing.then(async () => {
-                if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
-            });
-            this._writing = job.catch(() => undefined);
-            await job;
+            await this._compareRev();
         } catch {
             return false;
         }
         return !this.saveBlocked;
+    }
+
+    /**
+     * 讀版本戳並和本分頁記得的那份比對，不同就停止存檔。回傳讀到的版本戳。
+     * 排在存檔佇列後面，自己正在寫的那筆不會被誤認成別的分頁。
+     */
+    private _compareRev(): Promise<number> {
+        const job = this._writing.then(async () => {
+            const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+            if (this._seenRev !== null && rev !== this._seenRev) this._staleTab = true;
+            return rev;
+        });
+        this._writing = job.catch(() => undefined);
+        return job;
     }
 
     /** 名冊快取（localStorage，同步寫入）是否不可覆寫；放棄舊檔、重新開始之後清快取要放行 */
@@ -1328,8 +1378,9 @@ export class PlayerSaveService {
     public async load(): Promise<PlayerSaveSnapshot | null> {
         await this._ensureReady();
         if (this._halfCleared) throw new Error('[PlayerSaveService] 舊檔只清掉一部分，請重新放棄或重新開啟遊戲');
-        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的
-        const rev = revOf(await this._adapter.get<unknown>(this._revKey));
+        // 先讀版本戳再讀主檔：中間被別的分頁寫入時寧可判成舊的。
+        // 重讀時版本戳變了代表別的分頁寫過：照樣讀出給畫面用，但本分頁停存（舊版程式重讀新版存檔會削掉它不認得的數值）
+        const rev = await this._compareRev();
         const snapshot = await this._readMain();
         this._readRev = rev;
         if (this._seenRev === null) this._seenRev = rev;

@@ -18,6 +18,7 @@ export const FIND_BUTTON_HIDE_PAGES: readonly string[] = [
     'LifeShopPanel',
     'ShopRoster',
     'CookingShopPanel',
+    'LifeWeekStory',
     // 蓋版的來信頁不浮找人鈕（仍列在下面的可關頁面裡）
     'LifeLettersPage',
 ];

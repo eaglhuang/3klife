@@ -29,11 +29,11 @@
             "repeatSpanRatio": 0.55,
             "stops": [
               {
-                "color": "rgba(255,170,80,.18)",
+                "color": "rgba(80,60,51,.63)",
                 "offset": 0
               },
               {
-                "color": "transparent",
+                "color": "rgba(10,16,40,.55)",
                 "offset": 0.55
               }
             ]
@@ -56,14 +56,14 @@
         },
         "stops": [
           {
-            "color": "rgba(255,170,80,.18)",
+            "color": "rgba(80,60,51,.63)",
             "offset": 0,
-            "opacity": 0.18
+            "opacity": 1
           },
           {
-            "color": "#000000",
+            "color": "rgba(10,16,40,.55)",
             "offset": 0.55,
-            "opacity": 0
+            "opacity": 1
           }
         ]
       }
@@ -1834,7 +1834,7 @@
     },
     "auto.lobby-hall-screen.lobbyhallscreen_div_53": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_bg/lobby_hall_map_preview",
+      "path": "sprites/ui_bg/lobby_hall_map_preview_lite",
       "expectedWidth": 460,
       "expectedHeight": 330
     },
@@ -3758,7 +3758,7 @@
           "slotCount": 1
         },
         {
-          "atlasId": "ui_bg/lobby_hall_map_preview",
+          "atlasId": "ui_bg/lobby_hall_map_preview_lite",
           "slotCount": 1
         }
       ],

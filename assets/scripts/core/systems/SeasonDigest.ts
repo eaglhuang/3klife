@@ -19,7 +19,7 @@ export const EARLY_QUIET_BOND_ROWS = 3;
 /** 信箱紀要最多保留幾則，超過丟最舊的 */
 export const SEASON_DIGEST_LIMIT = 12;
 
-export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news';
+export type SeasonDigestKind = 'mission' | 'chronicle' | 'daily' | 'offer' | 'report' | 'news' | 'wrap';
 
 export interface SeasonDigestNote {
     /** `<kind>-<season>`：同一季同一種只會有一則 */
@@ -67,6 +67,11 @@ export const SEASON_DIGEST_BODY_LINES = 8;
 export function buildSheetDigestNote(kind: 'report' | 'news', season: number, seasonLabel: string, lines: readonly string[]): SeasonDigestNote {
     const body = lines.join('\n').split('\n').filter((line) => line.length > 0).slice(0, SEASON_DIGEST_BODY_LINES);
     return { id: `${kind}-${season}`, season, kind, args: [seasonLabel, body.join('\n')], read: false };
+}
+
+/** 換季合一頁的本季摘要：args = [季別文字, JSON 的 [文字鍵, ...參數][]]；顯示時才翻譯，換語言跟著換 */
+export function buildWrapDigestNote(season: number, seasonLabel: string, lines: readonly (readonly string[])[]): SeasonDigestNote {
+    return { id: `wrap-${season}`, season, kind: 'wrap', args: [seasonLabel, JSON.stringify(lines)], read: false };
 }
 
 /**
@@ -148,7 +153,7 @@ export function normalizeSeasonDigest(raw: unknown): SeasonDigestNote[] {
         if (!item || typeof item !== 'object') continue;
         const v = item as Partial<SeasonDigestNote>;
         if (typeof v.id !== 'string' || v.id.length === 0) continue;
-        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer' && v.kind !== 'report' && v.kind !== 'news') continue;
+        if (v.kind !== 'mission' && v.kind !== 'chronicle' && v.kind !== 'daily' && v.kind !== 'offer' && v.kind !== 'report' && v.kind !== 'news' && v.kind !== 'wrap') continue;
         if (!Number.isInteger(v.season) || (v.season as number) < 0) continue;
         const args = Array.isArray(v.args) ? v.args.filter((a): a is string => typeof a === 'string') : [];
         if (out.some((existing) => existing.id === v.id)) continue;

@@ -1,6 +1,7 @@
 /**
  * LifeStoryTheater.test.ts — 四種小劇場由正式排程觸發（真的 LifeStoryHost，不用 debug 捷徑）
  */
+import { asAdults } from './AdultFixture';
 import { TestSuite, assert } from './TestRunner';
 import { LifeStoryHost } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
 import type { StoryHostActor } from '../assets/scripts/ui/life/cocos/LifeStoryHost';
@@ -190,5 +191,5 @@ export function createLifeStoryTheaterSuite(): TestSuite {
         assert.equals(0, perf.skip().length, '收場後再按沒有動作');
     });
 
-    return suite;
+    return asAdults(suite);
 }

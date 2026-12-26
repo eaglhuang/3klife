@@ -60,6 +60,8 @@ export interface ShopBonusOutcome {
 export interface ShopSettlePorts {
     practice(generalId: string, skillId: string, exp: number): Promise<ApplyPracticeOutcome>;
     claim(bundleId: string, grantKey: string, sourceRef: string): Promise<ShopRewardOutcome>;
+    /** 沒有對應技能的店（裁縫、雜貨鋪）扣一次本季次數；false＝用完（GameSession.consumeShopPlayQuota） */
+    quota(generalId: string): boolean;
     /** 採買成功入帳後通知宿主（主公小事 trade，每次玩法一筆；可省略） */
     lordDeed?(): void;
 }
@@ -73,6 +75,8 @@ export interface ShopSettleResult {
     practice: ApplyPracticeOutcome | null;
     /** refused＝練習未入帳（次數用完或存檔被拒），此時不領獎勵 */
     refused: boolean;
+    /** 沒有對應技能的店本季次數用完（有技能的店看 practice.reason） */
+    quotaExhausted?: boolean;
     reward: ShopRewardOutcome | null;
     /** 連擊與每日首次加成（沒有加成設定、或獎勵沒入帳時為 null） */
     bonus: ShopBonusOutcome | null;
@@ -90,6 +94,7 @@ const SHARED_STREAK = new ShopStreak();
 /**
  * 結算一次店面小玩法。playId 必須每次玩法都不同（作為 reward.claim 的 grantKey，防止同一次重複入帳）。
  * generalId 為空（名冊與場景都沒有武將）時視為無法練習：不寫熟練度、也不領獎勵。
+ * 每家店都吃每季次數：有技能的店在練習時扣，沒有技能的店（裁縫、雜貨鋪）走 ports.quota。
  */
 export async function settleShopPlay(
     ports: ShopSettlePorts,
@@ -105,6 +110,9 @@ export async function settleShopPlay(
         if (!generalId) return { tier, practice, refused: true, reward: null, bonus: null };
         practice = await ports.practice(generalId, def.skill, gain.prof);
         if (!practice.ok) return { tier, practice, refused: true, reward: null, bonus: null };
+    } else if (!def.skill) {
+        if (!generalId) return { tier, practice, refused: true, reward: null, bonus: null };
+        if (!ports.quota(generalId)) return { tier, practice, refused: true, quotaExhausted: true, reward: null, bonus: null };
     }
     const reward = await ports.claim(gain.bundleId, `life_shop:${def.sceneId}:${playId}`, def.sceneId);
     // 採買成功（入帳、非 bad 檔）才計一筆主公小事 trade

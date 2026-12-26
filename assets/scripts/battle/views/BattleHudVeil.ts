@@ -10,7 +10,7 @@ import { activeBattlePhoneFrame, moveToPhoneRect } from '../../ui/core/BattlePho
 import { makeFxSprite, ultFxFrame, type FxSprite } from '../../ui/core/UltFxFrames';
 
 /** 演出中仍要看得到的節點（單位、傷害字、奧義演出、相機與底圖） */
-const KEEP = /^(UnitOverlayRoot|UltCutinOverlay|UltLandingFx|BattleHudVeilShade|.*Camera.*|.*Background.*|.*Bg)$/;
+const KEEP = /^(UnitOverlayRoot|UltCutinOverlay|UltLandingFx|DuelStageOverlay|DuelSkipButton|BattleHudVeilShade|.*Camera.*|.*Background.*|.*Bg)$/;
 export const HUD_FADE_BACK_SECONDS = 0.15;
 /** 直拿時操作區底下是上下顛倒的地面倒影，介面藏起來就會露出來：用約六成黑壓住 */
 const SHADE_ALPHA = Math.round(255 * 0.6);

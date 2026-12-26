@@ -1,0 +1,9 @@
+{
+  "task": "build-update-1226f",
+  "requests": [
+    { "key": "ui.build_update.title", "zhTW": "有新版本了", "screen": "lobby", "maxWidth": 12, "note": "遊戲開著時網站換版的提示標題" },
+    { "key": "ui.build_update.body", "zhTW": "重新整理就能換成最新版。", "screen": "lobby", "maxWidth": 24, "note": "提示內文" },
+    { "key": "ui.build_update.reload", "zhTW": "重新整理", "screen": "lobby", "maxWidth": 8, "note": "按鈕：重新載入網頁" },
+    { "key": "ui.build_update.later", "zhTW": "稍後", "screen": "lobby", "maxWidth": 6, "note": "按鈕：先不更新" }
+  ]
+}

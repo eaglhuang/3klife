@@ -39,6 +39,14 @@ import { HallSunBeamLayer } from '../components/HallSunBeamLayer';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
 import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
 import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+import { uiPx } from '../kit/UiKitNodes';
+import { landscapeTalkPlace, type LandscapeTalkPlace } from '../../shared/LandscapeTalkPlace';
+import { talkDialogLayout } from '../../shared/TalkDialogLayout';
+import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
+import { talkSeconds } from '../../shared/TalkDialogLayout';
+import { UiRunningBar } from '../kit/UiRunningBar';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -118,6 +126,8 @@ export interface LobbyHallStageDepsInput {
     readonly wander?: HallWanderData | null;
     /** 點到武將時決定泡泡內容；回傳 null 就不開泡泡 */
     readonly onActorTap?: (generalId: string) => HallActorTapView | null;
+    /** 舞台互聊前問一次：大廳上方開著面板、開場中就不說 */
+    readonly canPairTalk?: () => boolean;
 }
 
 export interface LobbyHallScreenDeps {
@@ -214,6 +224,7 @@ export class LobbyHallScreenBinder {
     /** 「交給你」要做什麼；泡泡收起時清空 */
     private _bubbleAccept: (() => void) | null = null;
     private _bubbleDecline: (() => void) | null = null;
+    private _talkButtons: UiButtonHandle[] = [];
     private _map: HallMapTurnPlayer | null = null;
     /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
     private _mapOwners: HallMapOwnerLayer | null = null;
@@ -440,8 +451,9 @@ export class LobbyHallScreenBinder {
 
     /** 同步幕府大廳頂列資源、官職主將與季節時辰 */
     /** Top bar value label of a resource; reward numbers fly to it */
-    resourceNode(res: 'gold' | 'silver' | 'gems' | 'grain' | 'troops'): Node | null {
-        const name = { gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' }[res];
+    resourceNode(res: string): Node | null {
+        const name = ({ gold: 'LobbyHallScreen_span_1', silver: 'LobbyHallScreen_silver_value', gems: 'LobbyHallScreen_span_2', grain: 'LobbyHallScreen_span_3', troops: 'LobbyHallScreen_span_4' } as Partial<Record<string, string>>)[res];
+        if (!name) return null; // 頂欄沒有的資源（士氣、盲盒、知識）不飛
         const node = this._findDescendantByName(this._screenRoot, name);
         return node?.activeInHierarchy ? node : null;
     }
@@ -593,9 +605,22 @@ export class LobbyHallScreenBinder {
     }
 
     private readonly _strips = new Map<LobbyHallWallId, HallActiveMissionStrip>();
+    /** 直拿牆面藏著，兩面牆的進行中任務合成一條可點開的小條（使用者實機回報 1226） */
+    private _runningBar: UiRunningBar | null = null;
+    private readonly _pinned = new Map<LobbyHallWallId, PinnedMissionView>();
 
     /** 牆下緣置頂進行中任務（小頭像＋剩餘季數，最多 3 個，其餘「+N」；PROG-2-9966） */
     setActiveMissions(id: LobbyHallWallId, view: PinnedMissionView): void {
+        this._pinned.set(id, view);
+        if (peekOrientation() === 'portrait') {
+            for (const strip of this._strips.values()) strip.node.active = false;
+            this._runningBar ??= new UiRunningBar(this._screenRoot, (missionId) => this._deps.onWallActive?.(missionId));
+            const all = Array.from(this._pinned.values()).flatMap((v) => v.items);
+            const more = Array.from(this._pinned.values()).reduce((n, v) => n + v.more, 0);
+            this._runningBar.set(all.map((item) => ({ id: item.missionId, name: item.generalName, seasonsLeft: item.seasonsLeft })), more);
+            return;
+        }
+        this._runningBar?.set([]);
         let strip = this._strips.get(id);
         if (!strip) {
             const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
@@ -608,6 +633,8 @@ export class LobbyHallScreenBinder {
 
     /** 某任務在牆上置頂的晶片節點（派出泡泡定位用）；沒有回 null */
     activeChipOf(missionId: string): Node | null {
+        const inBar = this._runningBar?.nodeOf(missionId);
+        if (inBar) return inBar;
         for (const strip of this._strips.values()) {
             const node = strip.chipNodeOf(missionId);
             if (node) return node;
@@ -799,7 +826,7 @@ export class LobbyHallScreenBinder {
         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
         if (!bubble) return;
         // 選項列＝有兩個以上子節點的那一列（執行期另插的陰影等節點沒有子節點）
-        const choiceRow = bubble.children.filter(child => child.children.length >= 2).pop();
+        const choiceRow = bubble.children.filter(child => child.children.length >= 2 && child.name !== UI_TALK_BACK && !child.name.startsWith('UiButton:')).pop();
         // 設計稿的示範對話不該一直掛在畫面上
         bubble.active = false;
         this._syncBubbleShadow(bubble, false);
@@ -856,6 +883,7 @@ export class LobbyHallScreenBinder {
 
     /** 外面要開其他面板（或子選單蓋上來）時呼叫：收起泡泡並放行武將 */
     hideBubble(): void {
+        this._runningBar?.close();
         this._closeBubble();
     }
 
@@ -864,9 +892,10 @@ export class LobbyHallScreenBinder {
         const content = input.onActorTap?.(generalId) ?? null;
         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
         if (!content || !bubble) return undefined;
-        const [nameLabel, textLabel] = bubble.children;
-        const choiceRow = bubble.children.filter(child => child.children.length >= 2).pop();
-        setText(nameLabel, `${content.name}：`);
+        const parts = bubble.children.filter(child => child.name !== UI_TALK_BACK && !child.name.startsWith('UiButton:'));
+        const [nameLabel, textLabel] = parts;
+        const choiceRow = parts.filter(child => child.children.length >= 2).pop();
+        setText(nameLabel, content.name);
         setText(textLabel, content.text);
         if (choiceRow) {
             choiceRow.active = !!content.volunteer;
@@ -882,15 +911,67 @@ export class LobbyHallScreenBinder {
         if (opened.previous && opened.previous !== generalId) this._crowd?.releaseActor(opened.previous);
         this._bubbleAccept = content.volunteer?.onAccept ?? null;
         this._bubbleDecline = content.volunteer?.onDecline ?? null;
-        const seconds = content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2);
+        const seconds = Math.max(content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2), talkSeconds(content.text));
         bubble.active = true;
         // 設計稿的泡泡夾在勢力圖等元件之間，跟著頭頂移動後會被蓋住，開啟時拉到最上層並同步陰影
         bubble.setSiblingIndex(bubble.parent ? bubble.parent.children.length - 1 : 0);
-        this._syncBubbleShadow(bubble, true);
-        this._placeBubbleAbove(bubble, generalId);
+        // 原設計稿的影子是舊尺寸的，穿了新版面就不顯示
+        this._syncBubbleShadow(bubble, false);
+        const place = this._landscapeTalk(bubble, generalId, content.text, !!content.volunteer);
+        dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, place?.maxWidth ?? bubble.parent?.getComponent(UITransform)?.width ?? 0,
+            content.text, generalId, () => loadGeneralAvatar(generalId));
+        this._porcelainChoices(bubble, choiceRow ?? null, place, content.text);
+        if (place) this._pinBubble(bubble, place.hCenter, place.top);
+        else this._placeBubbleAbove(bubble, generalId);
         if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
         this._bubbleTimer = setTimeout(() => this._expireBubble(opened.token), seconds * 1000);
         return seconds;
+    }
+
+    /** 橫拿的對白框位置；直拿或找不到人回 null（走原本的定位） */
+    private _landscapeTalk(bubble: Node, generalId: string, text: string, hasChoices: boolean): LandscapeTalkPlace | null {
+        if (peekOrientation() === 'portrait') return null;
+        const head = this._crowd?.headPositionOf(generalId);
+        const parent = bubble.parent?.getComponent(UITransform);
+        if (!head || !parent) return null;
+        return landscapeTalkPlace(parent.width, parent.height, uiPx(1), head.x, parent.height / 2 - head.y, text, hasChoices);
+    }
+
+    /** 橫拿的兩顆選項改用共用白瓷鈕（原本的字放大顯示會糊、看起來像不能按）；直拿收起、沿用原本的 */
+    private _porcelainChoices(bubble: Node, choiceRow: Node | null, place: LandscapeTalkPlace | null, text: string): void {
+        const show = !!place && !!choiceRow?.active;
+        for (const b of this._talkButtons) b.node.active = show;
+        if (!show || !place || !choiceRow) return;
+        const box = talkDialogLayout(place.maxWidth, uiPx(1), text, true);
+        const labels = choiceRow.children.slice(0, 2).map((c) => (c.getComponent(Label) ?? c.children[0]?.getComponent(Label))?.string ?? '');
+        const gap = uiPx(10);
+        const w = (box.choices!.w - gap) / 2;
+        labels.forEach((label, i) => {
+            const view = { id: (i === 0 ? 'hall.talk_accept' : 'hall.talk_decline') as `${string}.${string}`, role: i === 0 ? 'primary' as const : 'secondary' as const, text: { literal: label } };
+            let button = this._talkButtons[i];
+            if (!button || !button.node.isValid) {
+                button = this._talkButtons[i] = mountUiButton(bubble, view, () => this._choose(i === 0));
+            } else button.update(view);
+            button.node.active = true;
+            button.place((i === 0 ? -1 : 1) * (w + gap) / 2, box.choices!.y, w, box.choices!.h - uiPx(4));
+        });
+        choiceRow.active = false;
+    }
+
+    private _choose(accept: boolean): void {
+        const action = accept ? this._bubbleAccept : this._bubbleDecline;
+        this._closeBubble();
+        action?.();
+    }
+
+    private _pinBubble(bubble: Node, hCenter: number, top: number): void {
+        const widget = bubble.getComponent(Widget);
+        if (!widget) return;
+        widget.isAbsoluteHorizontalCenter = true;
+        widget.isAbsoluteTop = true;
+        widget.horizontalCenter = hCenter;
+        widget.top = top;
+        widget.updateAlignment();
     }
 
     /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內並避開啟用中的天下勢力圖 */
@@ -904,8 +985,9 @@ export class LobbyHallScreenBinder {
         const halfW = size.width / 2;
         const maxH = parentSize.width / 2 - halfW - margin;
         let hCenter = Math.max(-maxH, Math.min(maxH, head.x));
-        // 泡泡下緣貼在頭頂標記上方；上緣離畫面頂至少留一個邊距
-        let top = Math.max(margin, parentSize.height / 2 - (head.y + size.height));
+        // 泡泡下緣在全場最高那顆頭之上（不蓋到旁邊的人與名牌）；上緣離畫面頂至少留一個邊距
+        const clear = this._crowd?.topHeadY?.() ?? null;
+        let top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
 
         const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
         const sandboxTrans = sandbox?.active ? sandbox.getComponent(UITransform) : null;
@@ -1075,6 +1157,7 @@ export class LobbyHallScreenBinder {
         const crowd = node.addComponent(HallStageCrowd);
         crowd.configure(input.decor);
         crowd.configureWander(this._landscapeWander(input.wander ?? null, input.layout.canvas.height), input.layout.canvas, (generalId) => this._openActorBubble(generalId, input));
+        crowd.canPairTalk = input.canPairTalk ?? null;
         this._crowd = crowd;
         // 設計稿的示意名牌（npc-sample-N）只是版面樣本；真人群上場就關掉，免得與人群名牌疊字
         for (let i = 1; ; i++) {
@@ -1108,7 +1191,8 @@ export class LobbyHallScreenBinder {
 
     private _landscapeWander(data: HallWanderData | null, designHeight: number): HallWanderData | null {
         const opt = this._landscapeStageOptions(designHeight);
-        return data && opt ? clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt)) : data;
+        if (data && opt) return clampWalkFloor(data, landscapeMaxFootY(view.getVisibleSize().height, opt));
+        return data && peekOrientation() === 'portrait' ? hallPortraitWander(data) : data;
     }
 
     /** 放在沙盤群組後面（場景元素之上、頂欄與面板之下）；找不到沙盤時掛在根節點 */

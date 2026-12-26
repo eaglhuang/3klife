@@ -46,7 +46,7 @@ export function mentorGuidanceHint(mentorTickets: number): string {
 export const NURTURE_UNLOCK_RANK = 2;
 
 /** 解鎖提示的按鈕與文案（PROG-2-9167，使用者裁決 91） */
-export const MENTOR_UNLOCK_PROMPT_TEXT = '培育入學要帶教官，先去教官池抽教官';
+export const MENTOR_UNLOCK_PROMPT_TEXT = '學府入學要帶教官，先去教官池抽教官';
 export const MENTOR_UNLOCK_PROMPT_BUTTON_LABEL = '去教官池抽教官';
 
 /**

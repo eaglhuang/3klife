@@ -21,7 +21,7 @@ class FakePort implements AcademyRecordPort {
 
 interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
 
-async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
+async function harness(extra: Partial<AcademyFlowDeps<FakeHost>> = {}): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -50,7 +50,7 @@ async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port:
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
     };
-    const ctrl = new AcademyFlowController<FakeHost>(deps);
+    const ctrl = new AcademyFlowController<FakeHost>({ ...deps, ...extra });
     await ctrl.mount();
     await ctrl.openEnroll();
     await ctrl.enroll();
@@ -72,11 +72,11 @@ export function createAcademyFlowWireSuite(): TestSuite {
 
     suite.test('師承共鳴加成：有加成時結算增量下方顯示實際百分比；沒有加成就不顯示', () => {
         const base = { turn: 1, gains: [{ key: 'str' as const, delta: 37 }], energyBefore: 100, energyAfter: 80, recovered: false, crashWarning: 0, pointsBefore: 20, pointsAfter: 21, hintsGained: [], chronicles: [] };
-        const withBonus = settleText((k) => k, { ...base, mentorBonusPct: 186 });
-        assert.isTrue(withBonus.indexOf('含師承共鳴加成 186%') >= 0, withBonus);
+        const withBonus = settleText((k) => k, { ...base, mentorBonusPct: 86 });
+        assert.isTrue(withBonus.indexOf('含師承共鳴加成 +86%') >= 0, withBonus);
         const lines = withBonus.split('\n');
         const gainIdx = lines.findIndex((l) => l.indexOf('+37') >= 0);
-        assert.equals('含師承共鳴加成 186%', lines[gainIdx + 1], withBonus);
+        assert.equals('含師承共鳴加成 +86%', lines[gainIdx + 1], withBonus);
         const noBonus = settleText((k) => k, base);
         assert.equals(false, /師承共鳴/.test(noBonus), noBonus);
     });
@@ -131,6 +131,14 @@ export function createAcademyFlowWireSuite(): TestSuite {
         rec.committed.talentAwakenEffect = effect;
         await reopenAsUnconfirmed(h2, (s) => { s.talentAwakenEffect = effect; });
         assert.equals(false, h2.session.last!.texts.acSessLog.indexOf('天賦覺醒') >= 0);
+    });
+
+    suite.test('第一次入學：歡迎改放台詞列、不開導覽框；之後的步驟照舊', async () => {
+        const h = await harness({ firstAdmission: () => true });
+        const v = h.session.last!;
+        assert.equals(false, v.actives.acGuideBox);
+        assert.equals('welcome', (h.port.record!.committed.academyGuide?.seenStepIds ?? []).join(','));
+        assert.isTrue(v.texts.acSessLog.indexOf('我是阿米') >= 0 || Object.values(v.texts).some((t) => t.indexOf('我是阿米') >= 0), '台詞列看得到阿米的歡迎');
     });
 
     suite.test('阿米導覽：入學第 1 回合顯示歡迎，按「知道了」記進存檔並收起；下一步等到第 2 回合', async () => {

@@ -33,7 +33,7 @@ export interface AcademyEmptyGuardViewState {
     /** 導流按鈕文字鍵值 */
     actionButtonTextKey?: string;
     /** 導流目標路由代碼（nurture＝回府培育，即子嗣頁） */
-    actionRedirectRoute?: 'matchmaker' | 'nurture' | 'marriage';
+    actionRedirectRoute?: 'matchmaker' | 'shrine' | 'marriage';
 }
 
 /**
@@ -73,15 +73,15 @@ export function buildAcademyEmptyGuardViewState(query: AcademyEmptyGuardQuery): 
     return {
         canOpenEnrollView: false,
         titleKey: 'ui.academy.empty_guard.too_young_title',
-        messageKey: 'ui.academy.empty_guard.too_young_seasons_desc',
+        messageKey: 'ui.academy.empty_guard.too_young_home_desc',
         messageParams: {
             currentAge: Math.round(maxAge * 10) / 10,
             minAge,
             yearsRemaining,
             seasonsRemaining,
         },
-        actionButtonTextKey: 'ui.academy.empty_guard.btn_go_nurture',
-        actionRedirectRoute: 'nurture',
+        actionButtonTextKey: 'ui.academy.empty_guard.btn_go_family',
+        actionRedirectRoute: 'shrine',
     };
 }
 /** 名冊中判斷入學候選所需的最小欄位 */

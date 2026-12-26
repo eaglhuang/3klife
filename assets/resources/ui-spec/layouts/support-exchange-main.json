@@ -1,0 +1,22 @@
+{
+  "id": "support-exchange-main",
+  "version": 1,
+  "canvas": { "fitWidth": true, "fitHeight": true, "safeArea": true, "safeAreaConstrained": true, "designWidth": 1920, "designHeight": 1080 },
+  "root": { "type": "container", "name": "SupportExchangeRoot", "widget": { "top": 0, "bottom": 0, "left": 0, "right": 0 }, "children": [] },
+  "metrics": {
+    "gap": 8,
+    "totalHeight": 28,
+    "totalWidth": 160,
+    "cardPadding": 8,
+    "artSize": 64,
+    "nameHeight": 26,
+    "rarityHeight": 20,
+    "costHeight": 22,
+    "buttonHeight": 48,
+    "rowGap": 4,
+    "columnsPortrait": 2,
+    "columnsLandscape": 4,
+    "font": { "title": 24, "total": 16, "name": 18, "rarity": 14, "cost": 16 },
+    "cardMaterial": "panel"
+  }
+}

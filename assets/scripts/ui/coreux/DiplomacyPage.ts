@@ -23,6 +23,8 @@ export interface DiplomacyHost extends DiplomacyDeps {
     /** 這一頁關掉後打開征伐，停在同一位諸侯 */
     openCampaign: (nationId: string) => void;
     lookup?: UxLookup;
+    /** 天下征戰開局表開著時的各勢力城數 */
+    cityCounts?: () => Readonly<Record<string, number>> | undefined;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
 }
@@ -78,7 +80,7 @@ export class DiplomacyPage {
         if (this._allied) return alliedScene(width, height, this._allied, host.leader(this._allied.nationId), t, insets);
         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
         const board = diplomacyBoard(width, height, {
-            nations: host.world().nations, leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
+            nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
             gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note,
         }, t, insets);
         this._drag.setArea(board.list, board.frame.scale);

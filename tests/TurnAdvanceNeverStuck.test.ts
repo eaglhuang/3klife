@@ -5,6 +5,7 @@
  * 涵蓋：共用逾時工具、戰鬥動畫佇列單一任務卡死、單挑演出卡死、奧義 cut-in 旗標卡死、階段執行丟錯、
  * 回合收尾丟錯。時間以 FakeClock（scheduleOnce）與縮短後的真實時間上限驅動。
  */
+import { SkillSourceType } from '../assets/scripts/shared/SkillRuntimeContract';
 import { TestSuite, assert } from './TestRunner';
 import { awaitWithTimeout } from '../assets/scripts/core/utils/AwaitGuard';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
@@ -17,6 +18,7 @@ import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/batt
 import { BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from '../assets/scripts/battle/views/BattlePresentationTiming';
 import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
 // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
+const { setBattleTimeScale } = require('../assets/scripts/core/systems/BattleTimeScale');
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -77,6 +79,25 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
         });
     });
 
+    suite.test('奧義連放兩招：第一張特寫收掉後旗標仍亮著，第二張播完才放', async () => {
+        const ctx = createBattleSceneContext();
+        ctx.hud = { node: { isValid: true, parent: { isValid: true } } } as any;
+        const bridge = new BattleUIBridge(ctx, { isValid: true, scheduleOnce() {} } as any) as any;
+        const seen: boolean[] = [];
+        Object.assign(bridge, {
+            ultCutin: { mayPlay: () => true, play: async () => { seen.push(ctx.isUltCutinActive === true); return 'skipped'; } },
+            hudVeil: { hide() {}, show() {} }, highlights: { observePlayerSkill() {} }, _hideTileBuffInfo() {},
+            _castNameOf: (id: string) => id, _ultLandingSide: () => Faction.Enemy,
+            _playUltReleaseBeat: async () => {}, _presentGeneralSkillUsed() {}, _enqueueEnemyUltTelegraph() {},
+        });
+        const cast = (skillId: string) => bridge._onGeneralSkillUsed({ faction: Faction.Player, sourceType: SkillSourceType.Ultimate, skillId, casterGeneralId: 'g' });
+        cast('a'); cast('b');
+        for (let i = 0; i < 20 && seen.length < 2; i++) await sleep(5);
+        await sleep(20);
+        assert.equals('true,true', seen.join(), '兩張特寫播放時旗標都要亮著');
+        assert.isFalse(ctx.isUltCutinActive === true, '全部播完要放掉');
+    });
+
     suite.test('戰鬥動畫佇列：任務丟錯不影響後面的任務', async () => {
         const ctx = createBattleSceneContext();
         const bridge = new BattleUIBridge(ctx, { isValid: true } as any) as any;
@@ -132,6 +153,20 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
         clock.advance(BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec + 5);
         assert.isFalse(ctx.isAdvancingTurn);
         assert.isFalse(ctx.isDuelPanelActive);
+    });
+
+    suite.test('演出上限算實際秒數：×2 速時不會只剩一半時間', () => {
+        const { ctx, clock, flow } = setupFlow();
+        setBattleTimeScale(2);
+        try {
+            flow.onEndTurn();
+            ctx.isUltCutinActive = true;
+            // FakeClock 走的是遊戲秒：×2 時實際 40 秒＝遊戲 80 秒
+            clock.advance((BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec - 5) * 2);
+            assert.isTrue(ctx.isAdvancingTurn, '實際時間還沒到上限');
+            clock.advance(60);
+            assert.isFalse(ctx.isAdvancingTurn);
+        } finally { setBattleTimeScale(1); }
     });
 
     suite.test('回合階段執行丟錯：略過該階段，狀態機不卡在結算中', () => {

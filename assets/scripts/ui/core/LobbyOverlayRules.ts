@@ -10,6 +10,13 @@
 
 import { STREET_ENTRY_LAYOUT, entryButtonLayout, honorBottomLandscape, type LobbyRect } from './LobbyEntryLayout';
 
+/** 任務板、任務詳情、進行中這幾頁開著時逛逛鈕要收起（v63：鈕和任務卡疊在一起，想點逛逛卻點到卡） */
+const MISSION_SCREEN_NODES: ReadonlySet<string> = new Set(['HallBoardHost', 'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen']);
+
+export function missionScreenOpen(children: ReadonlyArray<{ readonly name: string; readonly activeInHierarchy: boolean }>): boolean {
+    return children.some((c) => MISSION_SCREEN_NODES.has(c.name) && c.activeInHierarchy);
+}
+
 /** 讓出去逛逛鈕暫時隱藏的理由登記簿：任何一個理由還在，鈕就收起 */
 export class StreetEntryGate {
     private readonly _reasons = new Set<string>();
@@ -60,9 +67,9 @@ export const PORTRAIT_ACTION_ROW_BOTTOM = 166;
 export const PORTRAIT_ACTION_ROW_HEIGHT = 120;
 const MAILBOX_GAP = 16;
 
-/** 入口鈕大小：橫屏與「出去逛逛」同高，手機上好按；直屏維持原尺寸 */
+/** 入口鈕大小：橫屏與「出去逛逛」同高；寬度讓「季報信箱 9」在手機上排得成一行 */
 export function mailboxEntrySize(portrait: boolean): { width: number; height: number } {
-    return portrait ? { width: 150, height: 56 } : { width: 200, height: STREET_ENTRY_LAYOUT.height };
+    return portrait ? { width: 270, height: 56 } : { width: 230, height: STREET_ENTRY_LAYOUT.height };
 }
 
 /** 橫屏：排在「出去逛逛」左邊同一列，不疊在它上面，也不碰上方的榮譽牆鈕與下方的推進一季 */

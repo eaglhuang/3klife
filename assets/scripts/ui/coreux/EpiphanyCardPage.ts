@@ -28,10 +28,18 @@ export class EpiphanyCardPage {
 
     private _timer: ReturnType<typeof setTimeout> | null = null;
     private _shownAt: number | null = null;
+    private _answered = false;
+
+    /** 這次詢問玩家有沒有按過「學」或「先不要」 */
+    public get answered(): boolean { return this._answered; }
+
+    /** 宿主要走了：不再等，當作沒回答 */
+    public cancel(): void { this._close(false); }
 
     public ask(view: EpiphanyCardView): Promise<boolean> {
         this._close(false);
         this._view = view;
+        this._answered = false;
         return new Promise((resolve) => {
             this._resolve = resolve;
             this._timer = setTimeout(() => this._open(), EPIPHANY_SHOW_DELAY_MS);
@@ -41,6 +49,7 @@ export class EpiphanyCardPage {
     public act(action: string): void {
         if (action !== 'yes' && action !== 'no') return;
         if (action === 'yes' && !acceptEpiphanyYes(this._shownAt, Date.now(), this._onTop())) return;
+        this._answered = this._resolve !== null;
         this._close(action === 'yes');
     }
 

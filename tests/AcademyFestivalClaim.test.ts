@@ -123,19 +123,21 @@ export function createAcademyFestivalClaimSuite(): TestSuite {
         assert.isFalse(buildKnowledgeLedgerView(createKnowledgeLedger()).income.some((r) => r.group === 'festival'));
     });
 
-    suite.test('名單：學員五維＝現值÷500×100；對手浮動 ±10% 且固定；對手心情不跟著學員走', () => {
+    suite.test('名單：學員五維＝現值÷500×100；對手五維固定基準 46 浮動 ±10%、不跟著學員走；對手心情不跟著學員走', () => {
         const s = snapshot();
         const field = academyFestivalFieldOf(s, cast(s));
         assert.equals(8, field.length);
         assert.equals(70, field[0].stats.cha);
         assert.equals(80, field[0].mood);
         for (const c of field.slice(1)) {
-            assert.inRange(c.stats.cha, 70 * 0.9 - 1e-9, 70 * 1.1 + 1e-9);
+            for (const v of Object.values(c.stats)) assert.inRange(v, 46 * 0.9 - 1e-9, 46 * 1.1 + 1e-9);
             assert.inRange(c.mood, 50, 70);
         }
         assert.equals(JSON.stringify(field), JSON.stringify(academyFestivalFieldOf(reload(s), cast(s))));
         const sad = academyFestivalFieldOf({ ...s, mood: 10 }, cast(s));
         assert.equals(JSON.stringify(field.slice(1)), JSON.stringify(sad.slice(1)));
+        const strong = academyFestivalFieldOf({ ...s, stats: { str: 500, int: 500, lea: 500, pol: 500, cha: 500 } }, cast(s));
+        assert.equals(JSON.stringify(field.slice(1)), JSON.stringify(strong.slice(1)));
     });
 
     const balanceOf = (s: AcademyStateSnapshot): number => readSnapshotKnowledgeLedger(s).balance;

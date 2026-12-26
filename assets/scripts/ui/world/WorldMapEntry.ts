@@ -14,6 +14,7 @@ import type { SeasonParadeLayer } from './SeasonParadeLayer';
 import type { ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { nationName } from './anim/WorldMapNationNames';
 import { applyCityOwnerChange, nationOfActor, parseCityOwnerOverrides, resolveCityOwners } from './anim/WorldMapCityOwners';
+import { publishedWorldTable } from '../../core/world/CityStartOwners';
 import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../core/world/CityOwnerHistory';
 import { recentEventLines, type CityEventRecord } from '../../core/world/CityRecentEvents';
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
@@ -195,7 +196,8 @@ export class WorldMapEntry {
      * 回傳是否真的換了主（沒資料、勢力不認得、歸屬沒變都回 false）。
      */
     applyCityOwnerChange(cityId: string, nationId: string): boolean {
-        if (!this._geo) return false;
+        // 開局城主表開著時，城主只認那張表
+        if (!this._geo || publishedWorldTable()) return false;
         const provinceNation: Record<string, string> = {};
         for (const m of this._marks) {
             const nation = this._nationByColor.get(m.color.toUpperCase());
@@ -264,7 +266,14 @@ export class WorldMapEntry {
         const nationColors = this._nationColors();
         const cityOwners: Record<string, { colorHex: string; name?: string; nationId?: string }> = {};
         let provinceColors = rawProvinceColors;
-        if (this._geo) {
+        const table = publishedWorldTable();
+        if (table) {
+            provinceColors = {};
+            for (const [pid, id] of Object.entries(table.provinceOwner)) if (nationColors[id]) provinceColors[pid] = nationColors[id];
+            for (const [cityId, id] of Object.entries(table.cityOwner)) {
+                if (nationColors[id]) cityOwners[cityId] = { colorHex: nationColors[id], name: nationName(id), nationId: id };
+            }
+        } else if (this._geo) {
             const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
             provinceColors = { ...rawProvinceColors, ...r.provinceColors };
             for (const c of this._geo.cities) {
@@ -285,6 +294,8 @@ export class WorldMapEntry {
     /** 逐城持有勢力（與 _applyMarks 同一套規則）；流亡判定用。 */
     private _cityNationOf(provinceNation: Record<string, string>, nationColors: Record<string, string>): Record<string, string> {
         if (!this._geo) return {};
+        const table = publishedWorldTable();
+        if (table) return { ...table.cityOwner };
         const r = resolveCityOwners(this._geo.cities, provinceNation, nationColors, this._cityOverrides, this._cityForced);
         return r.cityNation;
     }

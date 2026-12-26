@@ -44,7 +44,8 @@ export function createHallRotateGate1226Suite(): TestSuite {
     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.contains(scene, "if (move !== 'rules') return move === 'switch';");
-        assert.contains(scene, 'flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
+        assert.contains(scene, 'flowBusy: this._isHallFlowBusy(),');
+        assert.contains(scene, 'return !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null');
         assert.contains(scene, 'hallShown: this._ready,');
     });
     suite.test('跨年查詢中、兩步彈窗之間轉手機：不重載；走完後補轉放行', () => {

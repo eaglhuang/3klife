@@ -676,7 +676,7 @@ async function main() {
      */
     const BLOCKING_POPUP_RULES = [
         { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
-        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+        { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }, { name: '^SeasonNewsPopup$' }] },
         { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
     ];
     const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
@@ -876,6 +876,12 @@ async function main() {
     const openSub = async (cat, textRe) => {
         if (!(await clickButton('^' + cat + '$'))) return null;
         await delay(1200);
+        // 第一次送人上學時，點「培育」會直接開入學畫面：要的就是學府就算到了，否則先關掉再點子選單
+        if (cat === 'BtnCatNurture' && (await listButtons()).some((n) => /AcEnrollBack$/.test(n))) {
+            if (textRe.includes('學府')) return 'academy-shortcut';
+            await clickButton('^(?:[Bb]tn)?AcEnrollBack$');
+            await delay(800);
+        }
         const hit = await clickByText('^BtnSub', textRe);
         if (hit) return hit;
         // 底欄分類鈕是開關：上一步（例如太守府尚未解鎖時按了鎖著的子選單）留下展開的子選單時，這一下會把它收起來；再按一次重新展開
@@ -1266,7 +1272,7 @@ async function main() {
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
-            { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }] },
             // 換季自動演（季末演出）開的天下大地圖（WorldMapPanel，全螢幕 1920x1080 吃點擊）：玩家按右上「關閉」（節點 close、TOUCH_END 非 cc.Button）；
             // 季報還蓋在上面時點不到，會被當成被擋住、等季報先關。只認這個已知節點，不強制移除任何節點
             { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
@@ -1649,7 +1655,7 @@ async function main() {
             rec.detail.seasonAfter = after.text;
             if (after.ordinal !== before.ordinal + 1) throw new Error(`頂欄季別沒有前進一季：點之前「${before.text}」，彈窗全關後「${after.text || '讀不到'}」`);
             // 驗證 2：沒有顯示中的彈窗宿主、沒有 __ui-backdrop 壓在大廳之上
-            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
+            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonStoryHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
             const backdrops = await rm.backdropsOver('lobby-hall-screen.back');
             rec.detail.backdrops = backdrops;
             await shot(rec, 'lobby-after-advance');

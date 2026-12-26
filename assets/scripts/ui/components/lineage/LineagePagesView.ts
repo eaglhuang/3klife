@@ -11,7 +11,9 @@
  */
 import { Button, Graphics, Label, Node, UITransform } from 'cc';
 import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
-import { lifeColor, qHeadPath, roundHead, type LifeColorName } from '../../life/cocos/LifeLayerUi';
+import { GeneralArtView } from '../GeneralArtView';
+import { generalIdByName } from '../../core/GeneralAvatarLoader';
+import { lifeColor, roundHead, type LifeColorName } from '../../life/cocos/LifeLayerUi';
 import { isDojoVisitPort } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoVisitStore } from '../../../core/api/dojo/DojoSnapshotPort';
 import type { DojoSnapshotPort } from '../../../core/api/dojo/DojoSnapshotPort';
@@ -262,14 +264,21 @@ function dressPill(node: Node, kind: 'main' | 'sub' | 'plate'): void {
     dressLineageTitan(node, kind, node.children.filter((c) => c.name.startsWith('Head_')).map((c) => c.name));
 }
 
-/** 道場列左側的道場主頭像；名冊找不到這個人就只有圓底。同一人不重畫 */
+/** 道場列左側的道場主頭像：走全遊戲共用讀取器，沒圖顯示共用暫代像。同一人不重畫 */
 function paintRowHead(row: Node, ownerName: string, d: number, x: number): void {
     const name = `Head_${ownerName}_${Math.round(d)}`;
     for (const child of row.children) if (child.name.startsWith('Head_') && child.name !== name) child.destroy();
     let head = row.getChildByName(name);
     if (!head) {
         const person = services().session.roster.find((g) => g.name === ownerName);
-        head = roundHead(row, name, d, person ? qHeadPath(person.id, null) : null, person?.gender === '女');
+        head = roundHead(row, name, d, null, person?.gender === '女');
+        const art = new Node('Art');
+        art.layer = head.layer;
+        art.addComponent(UITransform).setContentSize(d * 0.86, d * 0.86);
+        head.addChild(art);
+        const view = art.addComponent(GeneralArtView);
+        // 道場主多半還沒招募到，名冊沒有就查武將索引；索引也沒有就用名字出暫代像
+        void generalIdByName(ownerName).then((id) => { if (art.isValid) void view.show(id ?? ownerName, 'avatar'); });
     }
     head.setPosition(x, 0, 0);
 }

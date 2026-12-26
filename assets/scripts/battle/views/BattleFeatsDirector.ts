@@ -17,6 +17,7 @@ import {
     type FeatConfig, type FeatDef, type FeatResult,
 } from '../../core/systems/BattleFeats';
 import { battleTr } from '../../core/managers/BattleTr';
+import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
 import { BattleFeatsPanel } from './BattleFeatsPanel';
 import type { BattleSceneContext } from './BattleUIBridge';
 
@@ -191,6 +192,22 @@ export class BattleFeatsDirector {
 
     /** 目前的戰功清單文字（手機版放進「戰況」） */
     public get rows(): readonly string[] { return this.lastRows; }
+
+    /** 手機「戰況」用的結構化目標；勾＝照目前戰況打贏就拿得到 */
+    public goals(turn: number, generalHpRatio: number): BattleStatusGoal[] {
+        if (!this.config) return [];
+        const claimed = this.claimedKeys();
+        return this.feats.map((def) => {
+            const met = this.tracker.achievedAtEnd(def, { wonByPlay: true, turn, generalHpRatio });
+            // 取勝型目標除了主將生命會回復，其餘一旦不符就回不來
+            const lost = !met && def.rule.startsWith('win') && def.rule !== 'winGeneralHpPercent';
+            return {
+                name: featName(def), silver: def.silver, aim: isAimFeat(def),
+                state: met ? 'met' : lost ? 'failed' : 'unmet',
+                claimed: claimed.has(featGrantKey(this.encounterKey(), this.seasonKey(), def.id)),
+            };
+        });
+    }
     private lastRows: string[] = [];
 
     private refresh(open: boolean): void {

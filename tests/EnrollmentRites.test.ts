@@ -107,7 +107,7 @@ export function createEnrollmentRitesSuite(): TestSuite {
 
     suite.test('NurtureService：親手培育只辦一次開蒙，第 24 回合辦加冠', () => {
         const dad = g({ id: 'dad', name: '趙雲', troopAptitude: { CAVALRY: 'S' } });
-        const pupil = chooseFate(unveilGeneral({ id: 'kid', name: '趙統', faction: 'shu', gender: '男', age: 5, status: 'Mystery', hp: 800, str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [], fatherId: 'dad', motherId: '', troopAptitude: { CAVALRY: 'A' } } as unknown as UnveilingGeneral).general, 'accept');
+        const pupil = chooseFate(unveilGeneral({ id: 'kid', name: '趙統', faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800, str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30, hiddenFlags: ['mystery-phase'], genes: [], fatherId: 'dad', motherId: '', troopAptitude: { CAVALRY: 'A' } } as unknown as UnveilingGeneral).general, 'accept');
         const store = new InMemoryRosterStore([dad, pupil as unknown as GeneralConfig]);
         const service = new NurtureService(store, { random: () => 0.9, requireNurtureMode: false, currentSeason: () => 3 });
         service.start('kid', []);

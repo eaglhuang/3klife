@@ -12,7 +12,7 @@ import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 /** 接法同 LobbySeasonPopups 的 canOpen 與 LobbyScene 的 holdWindow */
 async function fixture() {
     const open = new Set<string>();
-    const flow = { busy: false, openingDone: true };
+    const flow = { busy: false, openingDone: true, manual: false };
     const queue = new LobbyWindowQueue(() => [...open, ...(host.node.active ? ['chronicle'] : [])]);
     const state: SeasonChronicleState = { season: 0, trend: '天下大勢', gossip: [], encounterId: null, encounterChoice: null, read: false };
     const host = { node: { active: false }, binder: null };
@@ -24,8 +24,8 @@ async function fixture() {
         resolve: async () => ({ ok: true as const, line: '' }),
         toast: () => undefined,
         canOpen: () => flow.openingDone
-            && (popup.isOpen || !queue.hold('chronicle', () => { popup.refreshAvailability(); }, flow.busy)),
-        onOpened: () => { count.opened++; },
+            && (popup.isOpen || !queue.hold('chronicle', () => { popup.refreshAvailability(); }, !flow.manual && flow.busy)),
+        onOpened: () => { flow.manual = false; count.opened++; },
     });
     await popup.mount();
     return { popup, host, queue, open, flow, count };
@@ -85,6 +85,27 @@ export function createLobbyChronicleQueue1226Suite(): TestSuite {
         assert.isTrue(f.host.node.active);
     });
 
+    suite.test('信箱手動開：換季序列進行中也立刻開；自動開仍讓路', async () => {
+        const f = await fixture();
+        f.flow.busy = true;
+        assert.isFalse(f.popup.open());
+        f.flow.manual = true;
+        assert.isTrue(f.popup.open());
+        assert.isTrue(f.host.node.active);
+        assert.isFalse(f.flow.manual, '開出後清掉手動記號');
+    });
+
+    suite.test('信箱手動開但有別的窗開著：仍一次一窗，那個窗關掉就補開', async () => {
+        const f = await fixture();
+        f.flow.busy = true;
+        f.open.add('marriage');
+        f.flow.manual = true;
+        assert.isFalse(f.popup.open());
+        f.open.clear();
+        f.queue.flush();
+        assert.isTrue(f.host.node.active, '序列還沒跑完也補開');
+    });
+
     suite.test('紅顏展示、俘虜、季報：俘虜頁先處理，之後一次只出一個', async () => {
         const f = await fixture();
         const lobby = { ready: false };
@@ -132,9 +153,10 @@ export function createLobbyChronicleQueue1226Suite(): TestSuite {
     });
 
     suite.test('大廳接線：季報 canOpen 走排隊、頓悟小卡算開著的窗、紅顏自動展示排隊', () => {
-        const lobby = readLobbySceneSources();
-        assert.isTrue(lobby.includes(`(popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); }))`));
-        assert.isTrue(lobby.includes(`id === 'chronicle' && scene._entryPopupsBusy()`));
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        assert.isTrue(lobby.includes(`(popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); }, chronicleManual.pending))`));
+        assert.isTrue(lobby.includes('chronicleManual.pending = true;\n    popup.open();'), '只有信箱入口設手動記號');
+        assert.isTrue(lobby.includes(`id === 'chronicle' && !manual && scene._entryPopupsBusy()`));
         assert.isTrue(lobby.includes(`if (this._epiphanyCard?.asking === true) ids.push('epiphany');`));
         assert.isTrue(lobby.includes(`else this._autoOpenRedFaceShowcase();`));
         assert.isTrue(lobby.includes(`this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), busy)`));

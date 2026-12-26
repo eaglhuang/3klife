@@ -49,7 +49,6 @@ export class UISpecLoader {
     private _paletteLoaded = false;
     /** 主題服務（全 skin 共用）；登錄表載入失敗時維持未就緒，skin 沿用原樣 */
     private _themeService: ThemeService | null = null;
-    private _themeRegistryLoaded = false;
 
     // ── 載入方法 ────────────────────────────────────────────────
 
@@ -229,9 +228,13 @@ export class UISpecLoader {
     }
 
     /** 取得（必要時載入）主題服務；缺登錄表時回 null，畫面沿用原 skin。 */
-    async getThemeService(): Promise<ThemeService | null> {
-        if (this._themeRegistryLoaded) return this._themeService;
-        this._themeRegistryLoaded = true;
+    getThemeService(): Promise<ThemeService | null> {
+        return this._themeJob ??= this._loadThemeService();
+    }
+
+    private _themeJob: Promise<ThemeService | null> | null = null;
+
+    private async _loadThemeService(): Promise<ThemeService | null> {
         try {
             const registry = await this._rm.loadJson<ThemeRegistry>('ui-spec/themes/theme-registry', { tags: ['UISpec'] });
             const service = new ThemeService(asset => this._rm.releaseAsset(asset.path));

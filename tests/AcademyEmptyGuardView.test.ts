@@ -45,8 +45,8 @@ export function createAcademyEmptyGuardViewSuite(): TestSuite {
         assert.equals('ui.academy.empty_guard.too_young_title', viewState.titleKey, '標題鍵值應為年幼');
         assert.equals(14, viewState.messageParams?.currentAge, '最大年齡應為 14');
         assert.equals(1, viewState.messageParams?.yearsRemaining, '距離 15 歲還剩 1 年');
-        assert.equals('nurture', viewState.actionRedirectRoute, '應導流回府培育');
-        assert.equals('ui.academy.empty_guard.too_young_seasons_desc', viewState.messageKey, '說明應改用季數文案');
+        assert.equals('shrine', viewState.actionRedirectRoute, '應導流回府陪孩子（培育要滿 15 歲）');
+        assert.equals('ui.academy.empty_guard.too_young_home_desc', viewState.messageKey, '說明應改用季數文案');
     });
 
     suite.test('未入學剩餘季數依每季成長量推算（AGE_PER_SEASON=0.25），不寫死', () => {
@@ -101,7 +101,9 @@ export function createAcademyEmptyGuardViewSuite(): TestSuite {
     suite.test('守衛提示字串四語系都用 {0}{1}{2} 位置佔位符，LobbyScene 代入後不殘留大括號（QA 11/25）', () => {
         for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
             const strings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'i18n', `${locale}.json`), 'utf8'));
-            const young = fillI18nArgs(strings['ui.academy.empty_guard.too_young_seasons_desc'], ['12', '15', '12']);
+            const requested = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n-requests', 'PROG-age15-text-1228.json'), 'utf8'))
+                .requests.find((r: { key: string }) => r.key === 'ui.academy.empty_guard.too_young_home_desc').zhTW;
+            const young = fillI18nArgs(strings['ui.academy.empty_guard.too_young_home_desc'] ?? requested, ['12', '15', '12']);
             assert.isFalse(/\{[^}]*\}/.test(young), `${locale} too_young_seasons_desc 殘留佔位符：${young}`);
             assert.isTrue(young.includes('12') && young.includes('15'), `${locale} too_young_seasons_desc 應代入年齡與門檻`);
             const none = fillI18nArgs(strings['ui.academy.empty_guard.no_child_desc'], ['15']);

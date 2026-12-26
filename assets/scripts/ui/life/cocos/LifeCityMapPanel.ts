@@ -5,6 +5,7 @@
  * 缺美術時用色塊占位；status:'preparing' 的景點顯示「籌備中」，仍可點進景點頁。
  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
  */
+import { mapFillerExcluded } from './LifeCityAbsent';
 import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
@@ -16,6 +17,9 @@ import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
+import { districtSceneOf } from '../DistrictScenes';
+import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
+import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
 import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
 import type { MapWeatherState } from './LifeMapWeather';
 import type { MapCam } from '../LifeMarketMapModel';
@@ -62,7 +66,8 @@ const C_GRAY = lifeColor('lifeGray');
 
 /** 第一、二層重要武將多久看一次有沒有換地點 */
 const PEOPLE_CHECK_SEC = 1;
-const MARKET_DISTRICT = 'market';
+/** 城市圖季節序（0 春起）→ 積木染色 */
+const DISTRICT_SEASONS: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
 
 const DISTRICTS = (districtsJson as unknown as { districts: LifeDistrict[] }).districts;
 
@@ -116,6 +121,8 @@ export class LifeCityMapPanel extends Component {
     private artToken = 0;
     /** 市井區地圖看到哪裡；進景點再回來時接著看 */
     private marketCam: MapCam | null = null;
+    /** marketCam 是哪一區的 */
+    private camZone = '';
     /** 灰階暫代區（開關打開才進得去） */
     private grayId = '';
     private market: LifeMarketMapView | null = null;
@@ -234,8 +241,9 @@ export class LifeCityMapPanel extends Component {
             else this.renderWorld();
             return;
         }
-        if (this.st.level === 'district' && this.zoneId === 'mkt') {
-            this.renderMarket();
+        const open = this.st.level === 'district' ? this.openDistrict(this.zoneId) : null;
+        if (open) {
+            this.renderDistrictMap(open.district, open.scene);
             return;
         }
         const { w, h } = this;
@@ -439,15 +447,23 @@ export class LifeCityMapPanel extends Component {
         }
     }
 
-    /** 市井區：整張分區地圖，可拖曳縮放；點店家進景點頁，點小人開圓形選單與狀態卡 */
-    private renderMarket(): void {
+    /** 這一區有拼裝畫面就回它；沒有排列資料或沒開放的區走清單面板 */
+    private openDistrict(zoneId: string): { district: LifeDistrict; scene: DistrictScene } | null {
+        const district = DISTRICTS.find((d) => d.zoneId === zoneId && d.ready);
+        const scene = district ? districtSceneOf(zoneId) : null;
+        return district && scene ? { district, scene } : null;
+    }
+
+    /** 分區地圖（市井、軍營、住宅共用）：可拖曳縮放；點建築進景點頁，點小人開圓形選單與狀態卡 */
+    private renderDistrictMap(district: LifeDistrict, scene: DistrictScene): void {
         const { w, h } = this;
+        // 換了區，鏡頭從頭看
+        if (this.camZone !== district.zoneId) { this.marketCam = null; this.camZone = district.zoneId ?? ''; }
         const barH = h * (h > w ? 0.09 : 0.13);
         // 底下留一個找人鈕的高度，地圖可以推上來，右下角的建築才點得到
         const padBottom = findButtonSize(w, h).h;
-        const district = DISTRICTS.find((d) => d.id === MARKET_DISTRICT)!;
         const all = this.people();
-        const here = all.filter((p) => inDistrict(district, p.sceneId) && !!p.avatar);
+        const here = all.filter((p) => inDistrict(district, p.sceneId) && !!p.avatar).slice(0, DISTRICT_PEOPLE_MAX);
         const layer = this.host.layer;
         // 底部導覽條：全城 ▸ 商店街＋看到哪一段
         const nav = this.bottomPill(`${this.tr('life.layers.whole_city', '全城')} ▸ ${this.tr(district.titleKey, district.zh)}`);
@@ -465,6 +481,8 @@ export class LifeCityMapPanel extends Component {
         };
         this.market = LifeMarketMapView.mount(this.content, { w, h: h - barH, cam: this.marketCam, padBottom }, {
             tr: (k, zh) => this.tr(k, zh),
+            scene,
+            season: this.districtSeason(),
             weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
@@ -478,7 +496,7 @@ export class LifeCityMapPanel extends Component {
             onScroll,
             heads: layer ? {
                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
-                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id)),
+                elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
                 slot: layer.slot(),
             } : undefined,
             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,
@@ -488,6 +506,11 @@ export class LifeCityMapPanel extends Component {
             this.st = navStart();
             this.render();
         }, this.tr(district.titleKey, district.zh));
+    }
+
+    private districtSeason(): DistrictSeason {
+        const i = this.host.weather?.().seasonIndex ?? 1;
+        return DISTRICT_SEASONS[((i % 4) + 4) % 4];
     }
 
     private openPerson(id: string, at: { x: number; y: number; r: number; root: Node }, person: LayerPerson | null, barH: number): void {
@@ -506,7 +529,7 @@ export class LifeCityMapPanel extends Component {
         // 狀態卡放在找人鈕上面；選單收掉時一起收
         this.card = personCard(this.content, {
             name,
-            doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName('mkt') } as LayerPerson),
+            doing: person ? this.doingOf(person) : this.doingOf({ activity: 'idle', place: this.zoneName(this.zoneId) } as LayerPerson),
             avatar: person ? person.avatar : cast ? `${cast.path}/texture` : null,
             female: person ? person.female : !!cast?.female,
             activity: person?.activity,

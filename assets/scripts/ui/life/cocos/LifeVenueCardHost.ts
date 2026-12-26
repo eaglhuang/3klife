@@ -20,6 +20,7 @@ import type { Rect } from '../LifeFindButtonLayout';
 import { venueCardLayout, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { cropFace, fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+import { isLineBlockedFor } from '../../../core/systems/AdultGate';
 
 export const VENUE_CARD_ZH: Readonly<Record<string, string>> = {
     'life.card.doing.drink': '喝酒中',
@@ -158,6 +159,8 @@ export class LifeVenueCardHost {
         const picked = pickLifeLine(rulesJson as unknown as LinePickRules, this.contextOf(id, realId, friendship),
             (kind, lastId) => source.pick(realId, kind, friendship, lastId), this.last[realId] ?? null);
         if (!picked) return '';
+        // 未成年抽到喝酒句就當沒抽到，呼叫端退回一般句
+        if (isLineBlockedFor(realId, picked.text)) return '';
         this.last[realId] = picked;
         return picked.text;
     }

@@ -10,6 +10,7 @@
  *  - 圖載入後水平夾在可見畫面內（左右各留 3%），影子與泡泡跟著新位置。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
+import { isAdultId } from '../../../core/systems/AdultGate';
 import { REST_POSE } from '../LifeMiniModel';
 import type { MiniStageActor } from './LifeMiniPlayer';
 import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
@@ -137,7 +138,8 @@ export class LifeVenueFigureLayer {
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
-        const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {});
+        const realIdOf = new Map(entries.map((e) => [e.id, e.sortKey]));
+        const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {}, (id) => isAdultId(realIdOf.get(id) ?? id));
         this.doings = doings;
         // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
         const speaker = talks.length > 0 ? undefined : bySortKey.get(placed[0].id)?.id;
@@ -364,6 +366,7 @@ export class LifeVenueFigureLayer {
 
     /** 持物／桌上道具：蓋在身體前面；站著的人身前補一張小桌，手上的東西跟著上下晃 */
     private addProp(group: Node, prop: VenueDoingProp, at: { cx: number; headY: number; fh: number }, amp: number, phase: number, token: number): void {
+        if (!prop.icon) return; // 吃東西：不畫桌子與白碗
         const seated = !!group.getChildByName('Table');
         const footY = group.getChildByName('Shadow')?.position.y ?? at.headY - at.fh;
         const onTable = prop.on === 'table';
@@ -373,7 +376,7 @@ export class LifeVenueFigureLayer {
         const half = this.viewHalfW - s / 2;
         const x = Math.max(-half, Math.min(half, onTable ? at.cx : at.cx + at.fh * 0.2));
         const y = onTable ? tableTop - s * 0.18 : footY + at.fh * 0.22;
-        const n = prop.icon ? this.addImage(group, 'Prop', prop.icon, x - s / 2, y, s, token) : this.addBowl(group, x, tableTop, s);
+        const n = this.addImage(group, 'Prop', prop.icon, x - s / 2, y, s, token);
         if (!onTable) {
             this.bodies.push(n);
             tween(n).delay(phase).by(0.3, { position: new Vec3(0, amp * 1.6, 0) }, { easing: 'sineInOut' }).by(0.3, { position: new Vec3(0, -amp * 1.6, 0) }, { easing: 'sineInOut' }).delay(0.5).union().repeatForever().start();
@@ -558,6 +561,20 @@ export class LifeVenueFigureLayer {
                 if (!pose && mark?.isValid) mark.destroy();
             },
         };
+    }
+
+    /** 店內台詞泡泡正掛著 */
+    public get talking(): boolean { return !!this.bubble?.isValid; }
+
+    /** 頭上說話泡泡的錨點：掛在最上層的泡泡容器，不被別人的身體蓋住。沒畫出來的人回 null */
+    public speechAnchor(id: string): Node | null {
+        const f = this.figures.get(id);
+        const root = this.bubbleRoot;
+        if (!f || !root?.isValid) return null;
+        const name = `Speech_${id}`;
+        const mark = root.getChildByName(name) ?? newUiNode(name, root);
+        mark.setPosition(f.cx, f.headY, 0);
+        return mark;
     }
 
     /** 兩人誰在左邊：回傳 a 面向 b 的方向 */

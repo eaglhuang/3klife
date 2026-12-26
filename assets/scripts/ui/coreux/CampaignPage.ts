@@ -22,6 +22,8 @@ export interface CampaignHost extends CampaignDeps {
     /** 這一頁關掉後打開外交，停在同一位諸侯 */
     openDiplomacy: (nationId: string) => void;
     lookup?: UxLookup;
+    /** 天下征戰開局表開著時的各勢力城數 */
+    cityCounts?: () => Readonly<Record<string, number>> | undefined;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
 }
@@ -74,10 +76,10 @@ export class CampaignPage {
         const { _host: host, _t: t } = this;
         if (this._result) {
             this._drag.setArea(null, 1);
-            return campaignResultScreen(width, height, this._result, host.leader(this._result.nationId), t, insets);
+            return campaignResultScreen(width, height, this._result, host.leader(this._result.nationId), t, insets, !!host.cityCounts?.());
         }
         const board = campaignBoard(width, height, {
-            nations: host.world().nations, leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
+            nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
             squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note,
         }, t, insets);
         // 確認窗開著時，後面的頭像列不能捲

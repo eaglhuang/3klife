@@ -34,20 +34,31 @@
         "type": "panel",
         "name": "SummerEventPopupPanel",
         "widget": {
-          "left": "20%",
-          "right": "20%",
-          "top": "14%",
-          "bottom": "14%"
+          "left": "14%",
+          "right": "14%",
+          "top": "7%",
+          "bottom": "7%"
         },
         "skinSlot": "academy.summerpopup.panel.bg",
         "children": [
+          {
+            "type": "panel",
+            "name": "SummerEventBand",
+            "widget": {
+              "left": 0,
+              "right": 0,
+              "top": "2%",
+              "bottom": "86%"
+            },
+            "skinSlot": "academy.summerpopup.band.bg"
+          },
           {
             "type": "label",
             "name": "SummerEventHeading",
             "widget": {
               "left": "5%",
               "right": "5%",
-              "top": "4%",
+              "top": "2%",
               "bottom": "86%"
             },
             "id": "summerEventHeading",
@@ -60,7 +71,7 @@
             "widget": {
               "left": "5%",
               "right": "5%",
-              "top": "14%",
+              "top": "15%",
               "bottom": "72%"
             },
             "id": "summerEventTitle",
@@ -73,8 +84,8 @@
             "widget": {
               "left": "5%",
               "right": "5%",
-              "top": "26%",
-              "bottom": "50%"
+              "top": "29%",
+              "bottom": "45%"
             },
             "id": "summerEventLine",
             "text": "",
@@ -86,8 +97,8 @@
             "widget": {
               "left": "5%",
               "right": "55%",
-              "top": "54%",
-              "bottom": "40%"
+              "top": "56%",
+              "bottom": "35%"
             },
             "id": "summerEventStatsTitle",
             "text": "",
@@ -99,8 +110,8 @@
             "widget": {
               "left": "45%",
               "right": "5%",
-              "top": "54%",
-              "bottom": "40%"
+              "top": "56%",
+              "bottom": "35%"
             },
             "id": "summerEventStats",
             "text": "",
@@ -112,8 +123,8 @@
             "widget": {
               "left": "5%",
               "right": "55%",
-              "top": "62%",
-              "bottom": "32%"
+              "top": "66%",
+              "bottom": "25%"
             },
             "id": "summerEventMoodTitle",
             "text": "",
@@ -125,8 +136,8 @@
             "widget": {
               "left": "45%",
               "right": "5%",
-              "top": "62%",
-              "bottom": "32%"
+              "top": "66%",
+              "bottom": "25%"
             },
             "id": "summerEventMood",
             "text": "",
@@ -138,8 +149,8 @@
             "widget": {
               "left": "35%",
               "right": "35%",
-              "top": "78%",
-              "bottom": "8%"
+              "top": "79%",
+              "bottom": "4%"
             },
             "id": "summerEventConfirm",
             "skinSlot": "academy.summerpopup.confirm.bg",

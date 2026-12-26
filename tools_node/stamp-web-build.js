@@ -91,6 +91,7 @@ function stampWebBuild(dir, id) {
         function start(id) {
             if (started) return;
             started = true;
+            window.__3KLIFE_BUILD_ID__ = id; // 遊戲內比對 version.json 用（1226-f）
             System.import('./index.' + id + '.js').catch(function (err) { console.error(err); });
         }
         var timer = setTimeout(function () { start(baked); }, 3000);

@@ -6,7 +6,6 @@
  * 橫拿：狀態卡左下，互動鈕右側 2×3。兩者都不壓 obstacles（畫面上的鈕）。
  */
 import { rectsOverlap, unitOf, type Rect } from './LifeFindButtonLayout';
-import { mailEnvelopeSize } from './LifeMailEnvelopeLayout';
 import { RADIAL_ACTIONS, RADIAL_D_CSS, type RadialLayout } from './LifeRadialMenuModel';
 
 const MARGIN = 14;
@@ -78,11 +77,18 @@ export function venueCardLayout(w: number, h: number, obstacles: readonly Rect[]
     return { card, radial: { d, buttons }, blockTop: portrait ? block.y + block.h : card.y + card.h };
 }
 
-/** 卡開著時的信封：頁首列下方右側；壓到互動鈕就往左讓。headerBottom＝頁首列最下緣 */
-export function venueEnvelopeRect(w: number, h: number, headerBottom: number, avoid: readonly Rect[]): Rect {
+/** 店內信封的觸控邊長（u＝CSS px） */
+export const VENUE_ENVELOPE_U = 44;
+
+/**
+ * 店內的信封：右上「跳過」鈕正下方（沒有跳過鈕就靠右）；壓到 avoid 就往左讓。
+ * headerBottom＝頁首列（含跳過鈕）最下緣；skip＝跳過鈕（畫面座標，中心為原點）
+ */
+export function venueEnvelopeRect(w: number, h: number, headerBottom: number, avoid: readonly Rect[], skip: Rect | null = null): Rect {
     const u = unitOf(w, h);
-    const size = mailEnvelopeSize(w, h);
-    const out: Rect = { x: w / 2 - MARGIN * u - size.w, y: headerBottom - GAP * u - size.h, w: size.w, h: size.h };
+    const s = VENUE_ENVELOPE_U * u;
+    const x = skip ? Math.min(w / 2 - s, skip.x + (skip.w - s) / 2) : w / 2 - MARGIN * u - s;
+    const out: Rect = { x, y: headerBottom - GAP * u - s, w: s, h: s };
     for (;;) {
         const hit = avoid.find((o) => rectsOverlap(out, o));
         if (!hit) return out;

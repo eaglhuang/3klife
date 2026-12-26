@@ -1,0 +1,33 @@
+{
+  "task": "mission-tactic-hold-bowang",
+  "requests": [
+    {
+      "key": "sceneGambit.held.title",
+      "zhTW": "任務戰法先留著",
+      "screen": "lobby_modal",
+      "maxWidth": 12,
+      "note": "博望坡出戰前的說明窗標題"
+    },
+    {
+      "key": "sceneGambit.held.body",
+      "zhTW": "這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。",
+      "screen": "lobby_modal",
+      "maxWidth": 40,
+      "note": "{0}=戰法名；草稿"
+    },
+    {
+      "key": "sceneGambit.held.ok",
+      "zhTW": "知道了",
+      "screen": "lobby_modal",
+      "maxWidth": 8,
+      "note": "按鈕"
+    },
+    {
+      "key": "sceneGambit.held.toggle",
+      "zhTW": "任務戰法：這一關先留著",
+      "screen": "sortie_setup",
+      "maxWidth": 14,
+      "note": "博望坡編制頁，取代勾選列；草稿"
+    }
+  ]
+}

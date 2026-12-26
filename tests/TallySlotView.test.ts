@@ -1,4 +1,5 @@
 // @spec-source → 武將人物介面規格書.md (doc_ui_0012) §9；兵種（虎符）系統.md (doc_spec_0012) §G；UI-2-0170
+import { BASIC_TROOP_FLAGS, BASIC_UNIT_TROOP_COST } from '../assets/scripts/core/systems/BasicTroopRules';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -32,6 +33,7 @@ function battleWithSortie(): BattleController {
     const ctrl = new BattleController();
     const unitOf = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000 });
     ctrl.initBattle(unitOf('p', Faction.Player), unitOf('e', Faction.Enemy));
+    ctrl.applyBasicTroopRules(); // 同正式開戰
     ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 10000, food: 500 });
     return ctrl;
 }
@@ -119,11 +121,11 @@ export function createTallySlotViewSuite(): TestSuite {
 
     suite.test('帶虎符只換扣兵值：品階各扣其價，糧耗與精銳名額同不帶虎符（裁決 2026-12-08）', () => {
         const plain = actualDeduction(TroopType.Infantry, false, null);
-        assert.equals(UNIT_TROOP_COST.INFANTRY, plain.troops, '不帶虎符照兵種表');
+        assert.equals(BASIC_TROOP_FLAGS.deployCost ? BASIC_UNIT_TROOP_COST.INFANTRY : UNIT_TROOP_COST.INFANTRY, plain.troops, '不帶虎符照兵種表');
         for (const quality of ['R', 'SR', 'SSR', 'UR']) {
             const spent = actualDeduction(TroopType.Infantry, false, quality);
             assert.equals(TALLY_TROOP_COST[quality], spent.troops, quality);
-            assert.equals(plain.food, spent.food, `${quality} 糧耗不變`);
+            assert.equals(BASIC_TROOP_FLAGS.deployCost ? 10 : plain.food, spent.food, `${quality} 虎符糧耗照舊`);
         }
         assert.equals(TALLY_TROOP_COST.R, actualDeduction(TroopType.Infantry, false, '?').troops, '不認得的品階視為 R');
         const cost = getDeployCost({ troopType: 'infantry', tallyTier: 'UR' });
@@ -161,7 +163,8 @@ export function createTallySlotViewSuite(): TestSuite {
     suite.test('普通兵沒有比較便宜時不改派（器械）', () => {
         const ctrl = battleWithSortie();
         setPool(ctrl, 100);
-        assert.isFalse(!!describeCardDeploy(ctrl.getSortieState()!, 'engineer', 'R').plain);
+        // 器械普通兵比虎符 R 1200 便宜才改派（甲案 980 會，丁案 1400、舊成本 1500 不改派）
+        assert.equals(BASIC_TROOP_FLAGS.deployCost && BASIC_UNIT_TROOP_COST.SIEGE < 1200, !!describeCardDeploy(ctrl.getSortieState()!, 'engineer', 'R').plain);
     });
 
     suite.test('四語系都有普通兵標示字串', () => {

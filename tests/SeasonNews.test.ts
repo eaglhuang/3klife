@@ -8,8 +8,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
+import type { SeasonNewsView } from '../assets/scripts/ui/components/SeasonNewsPopup';
 import {
     DEFAULT_SEASON_NEWS_RULES,
+    WORLD_NEWS_KIND,
     SEASON_NEWS_TYPES,
     buildSeasonNews,
     collectSeasonNewsFacts,
@@ -97,23 +99,19 @@ export function createSeasonNewsSuite(): TestSuite {
         same(JSON.parse(JSON.stringify(buildSeasonNews([], rules, ctxOf()))), JSON.parse(JSON.stringify(buildSeasonNews([], rules, { ...ctxOf(), worldNews: [] }))));
     });
 
-    suite.test('緊湊排法：各行由上往下不重疊，不壓到報頭分隔線與吐槽框', () => {
+    suite.test('小報閱讀頁：刊頭期號、天下大事在前、家內消息加◆、吐槽者帶頭像', () => {
         // 小報元件會拉進 services，延後載入
-        const { compactNewsLayout } = require('../assets/scripts/ui/components/SeasonNewsPopup') as { compactNewsLayout(h: number, w: number): { home: Row[]; caption: Row; world: Row[]; size: number } };
-        type Row = { fy: number; fh: number };
-        for (let h = 0; h <= 3; h++) for (let w = 1; w <= 3; w++) {
-            const plan = compactNewsLayout(h, w);
-            const rows = [...plan.home, plan.caption, ...plan.world];
-            assert.equals(h + 1 + w, rows.length);
-            let floor = 0.7501;
-            for (const r of rows) {
-                assert.isTrue(r.fy + r.fh / 2 <= floor + 1e-9, `${h}/${w} 重疊`);
-                assert.isTrue(plan.size * 1.3 <= r.fh, `${h}/${w} 字比行高`);
-                floor = r.fy - r.fh / 2;
-            }
-            assert.isTrue(floor >= 0.2899, `${h}/${w} 壓到吐槽框`);
-            assert.isTrue(plan.size >= 0.033, `${h}/${w} 字太小`);
-        }
+        const { seasonNewsReading } = require('../assets/scripts/ui/components/SeasonNewsPopup') as typeof import('../assets/scripts/ui/components/SeasonNewsPopup');
+        const data = seasonNewsReading({
+            headlines: [{ kind: 'x', key: 'a', names: [], more: 0 }, { kind: WORLD_NEWS_KIND, key: 'b', names: [], more: 0 }],
+            issueNo: 3, seasonLabel: '春', roasterId: 'g1', roastLine: '哼',
+        } as unknown as SeasonNewsView, (key, ...args) => [key, ...args].join('|'), '天下大事', '返回', () => '甲');
+        assert.equals('ui.seasonNews.edition|3|春', data.sub);
+        const rows = data.columns[0].rows;
+        assert.equals('world,world0,home0,roast', rows.map((r) => r.id).join());
+        assert.isTrue(rows[2].text.startsWith('◆ '));
+        assert.equals('g1|甲|哼', `${rows[3].head}|${rows[3].name}|${rows[3].text}`);
+        assert.equals('BtnClose', data.back.node);
     });
 
     suite.test('天下大事的句子與演出相同，挑法沿用頭條規則；別季或別份存檔取不到', () => {
@@ -243,7 +241,7 @@ export function createSeasonNewsSuite(): TestSuite {
         assert.isTrue(afterNews > 0 && lobby.indexOf('this._startAutoPopups(frontShown, flow.openChronicle);', afterNews) > afterNews);
         assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報照舊收信箱');
         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
-        assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
+        assert.isTrue(popup.includes('mountReadingPage'), '版面用共用閱讀頁（尺寸重排由它負責）');
     });
 
     suite.test('TC-NEWS-09 連續兩季（無事可報）頭條與吐槽不一字不差：相鄰兩期沒有任何相同的頭條行，吐槽句也不同', () => {

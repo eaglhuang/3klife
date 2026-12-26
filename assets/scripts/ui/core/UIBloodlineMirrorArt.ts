@@ -2,13 +2,14 @@
  * UIBloodlineMirrorArt — 命鏡轉場載入的正式圖（背景、武將立繪）。
  *
  * 圖都是非阻塞載入：畫面先用 layout 既有的背景與文字，圖到了才換上去，不擋進度。
- * 未持有武將：立繪壓成暗色剪影，外圍加一圈淡金邊；沒有立繪的武將退到半身像或頭像。
- * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並 releaseByTag 釋放資源。
+ * 未持有武將：圖壓成暗色剪影，外圍加一圈淡金邊。武將圖的挑選在 UIBloodlineMirrorHeroFeed。
+ * 離開場景時由 releaseMirrorLoadingArt 清掉 sprite 並歸還資源。
  */
 import { Color, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform, Widget, resources, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { avatarCandidates, bustCandidates, loadFirstAvailableArtCandidate, portraitCandidates } from '../../core/systems/GeneralArtPaths';
+import { avatarCandidates, bustCandidates, portraitCandidates } from '../../core/systems/GeneralArtPaths';
 import { coverFitSize } from './LoadingBackgroundFit';
+import type { MirrorArtHold } from './UIBloodlineMirrorHeroFeed';
 import type { UITemplateBinder } from './UITemplateBinder';
 
 export const MIRROR_LOADING_ART_TAG = 'BloodlineMirrorLoading';
@@ -36,7 +37,6 @@ const VIGNETTE_COLOR = new Color(12, 10, 8, 18);
 const VIGNETTE_RINGS = 10;
 const VIGNETTE_RING_STEP = 0.03;
 
-const seqByBinder = new WeakMap<object, number>();
 const bgSeqByBinder = new WeakMap<object, number>();
 
 /** Art used on this page, best first: full body, bust, avatar */
@@ -53,14 +53,6 @@ function isBundled(path: string): boolean {
 /** Generals without any art are left out of the rotation */
 export function hasMirrorArt(generalId: string, exists: (path: string) => boolean = isBundled): boolean {
     return mirrorArtCandidates(generalId).some(exists);
-}
-
-async function loadArt(path: string): Promise<SpriteFrame | null> {
-    try {
-        return await services().resource.loadSpriteFrame(path, { tags: [MIRROR_LOADING_ART_TAG] });
-    } catch {
-        return null;
-    }
 }
 
 function isPortraitView(): boolean {
@@ -102,14 +94,14 @@ function ensureVignette(bg: Node): void {
 }
 
 /** 依直拿／橫拿換背景，cover 填滿畫面並壓暗 */
-export async function applyMirrorLoadingBackground(binder: UITemplateBinder): Promise<void> {
+export async function applyMirrorLoadingBackground(binder: UITemplateBinder, hold: MirrorArtHold): Promise<void> {
     const node = binder.getNode(BG_NODE);
     if (!node) return;
     // a newer call (after a rotation) wins; an older one must not overwrite its background
     const seq = (bgSeqByBinder.get(binder) ?? 0) + 1;
     bgSeqByBinder.set(binder, seq);
     ensureVignette(node);
-    const frame = await loadArt(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
+    const frame = await hold.load(isPortraitView() ? BG_PORTRAIT : BG_LANDSCAPE);
     if (!frame || !node.isValid || bgSeqByBinder.get(binder) !== seq) return;
     const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
     sprite.spriteFrame = frame;
@@ -136,22 +128,10 @@ function childOf(parent: Node, name: string): Node {
     return child;
 }
 
-/** 套上一位武將的立繪；已持有用原色，未持有用剪影加淡金邊。立繪缺就用半身像或頭像；都沒有就不顯示。 */
-export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, generalId: string, owned: boolean): Promise<void> {
+/** 套上一位武將的圖；已持有用原色，未持有用剪影加淡金邊。還沒有任何圖時維持畫面現狀。 */
+export function showMirrorLoadingHero(binder: UITemplateBinder, frame: SpriteFrame | null, owned: boolean): void {
     const hero = binder.getNode(HERO_NODE);
-    if (!hero) return;
-    const seq = (seqByBinder.get(binder) ?? 0) + 1;
-    seqByBinder.set(binder, seq);
-    const frame = await loadFirstAvailableArtCandidate(mirrorArtCandidates(generalId), loadArt);
-    if (!hero.isValid || seqByBinder.get(binder) !== seq) return;
-    if (!frame) {
-        // no placeholder rectangle: hide the previous hero instead
-        for (const name of [PORTRAIT_NODE, RIM_NODE]) {
-            const child = hero.getChildByName(name);
-            if (child) child.active = false;
-        }
-        return;
-    }
+    if (!hero?.isValid || !frame) return;
 
     const portrait = childOf(hero, PORTRAIT_NODE);
     const rim = childOf(hero, RIM_NODE);
@@ -181,16 +161,14 @@ export async function applyMirrorLoadingPortrait(binder: UITemplateBinder, gener
     rim.setPosition(0, 0, 0);
 }
 
-/** 離開場景前：先把 sprite 脫鉤，再 releaseByTag（同步，不能 await 在中間） */
-export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined): void {
+/** 離開場景前：先把 sprite 脫鉤，再歸還借的圖（同步，不能 await 在中間） */
+export function releaseMirrorLoadingArt(binder: UITemplateBinder | null | undefined, hold?: MirrorArtHold | null): void {
     const hero = binder?.getNode(HERO_NODE);
     for (const node of [binder?.getNode(BG_NODE), hero?.getChildByName(PORTRAIT_NODE), hero?.getChildByName(RIM_NODE)]) {
         const sprite = node?.isValid ? node.getComponent(Sprite) : null;
         if (sprite) sprite.spriteFrame = null;
     }
-    if (binder) {
-        seqByBinder.delete(binder);
-        bgSeqByBinder.delete(binder);
-    }
+    if (binder) bgSeqByBinder.delete(binder);
+    hold?.release();
     services().resource.releaseByTag(MIRROR_LOADING_ART_TAG);
 }

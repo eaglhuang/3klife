@@ -389,6 +389,8 @@ export function createBattleRosterSuite(): TestSuite {
         const childId = breeding.breed('dad', 'mom').child!.id;
         for (let i = 0; i < 20; i++) await session.advanceSeason();
         new UnveilingService(store, () => 0.5).choose(childId, 'accept');
+        // 滿 15 歲才能培育
+        for (let i = 0; i < 42; i++) await session.advanceSeason();
 
         const nurture = new NurtureService(store, {
             random: seeded(13),
@@ -408,7 +410,11 @@ export function createBattleRosterSuite(): TestSuite {
         }
         nurture.graduate(childId);
 
-        // 畢業後可出戰，主將設為他
+        // 培育畢業還要念學府
+        assert.equals('not-graduated', session.checkDeployable(childId).reasons.join(','));
+        store.replaceAll(store.getAll().map((g) => (g.id === childId ? { ...g, academyGradSettled: true } : g)));
+
+        // 學府結業後可出戰，主將設為他
         assert.isTrue(session.checkDeployable(childId).eligible);
         assert.isTrue(await session.setLeadGeneral(childId));
         const config = session.getBattleConfig(childId, 'player' as never)!;

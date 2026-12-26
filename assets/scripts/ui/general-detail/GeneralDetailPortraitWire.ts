@@ -14,16 +14,17 @@ import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
 import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
+import { loyaltyGaugeOf } from '../../core/systems/LoyaltyGauge';
+import type { LobbyLeaderboardOpenPayload } from '../components/LobbyLeaderboardComposite';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
 import { resolveStat } from '../components/general-detail/GeneralDetailFormatters';
 import { loadTacticDefinitionMap, loadUltimateDefinitionMap } from '../components/general-detail/SkillDefinitionCache';
-import { buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
+import { brewlessRows, buildSkillRows, type LifeSkillRow } from '../life/LifeSkillPresenter';
 import { GeneralDetailScreen, type GeneralDetailHandlers } from './GeneralDetailScreen';
 import { openGeneralRelationPage } from '../life/cocos/LifeRelationPage';
-import { openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
-import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+import { openStreetEntry, openStreetLifeProfile } from '../life/cocos/LifeStreetEntry';
 import { generalDetailText } from './GeneralDetailUxText';
 import { relationTypeLabelOf } from './GeneralRelationText';
 import { SKIN } from './GeneralDetailSkin';
@@ -41,6 +42,8 @@ export interface GeneralDetailPortraitHost {
     show(config: GeneralConfig): Promise<void>;
     /** 切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     showEquipSlotForPortrait(): Promise<Node | null>;
+    /** 舊畫面收回總覽分頁 */
+    resetLegacyTab(): Promise<void>;
 }
 
 interface Open {
@@ -132,6 +135,7 @@ function contextOf(): GeneralDetailContext | null {
         total: at >= 0 ? roster.length : 0,
         lookup: (key, ...args) => services().i18n.t(key, ...args.map(String)),
         currentSeasonId: pvpSeasonIdOf(session.gameTime.totalSeasonsElapsed),
+        loyalty: at >= 0 ? loyaltyGaugeOf(session.tallyLoyalty[general.id]) : undefined,
         nameOf: (id) => session.roster.find((g) => g.id === id)?.name ?? session.adultTemplateOf(id)?.name ?? String(id),
         inRoster: (id) => roster.some((g) => g.id === id),
         table: services().historicalPairTable(),
@@ -161,7 +165,8 @@ function handlersOf(): GeneralDetailHandlers {
             if (page === 'gear') void attachEquip(open);
         },
         onMore: () => {
-            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來
+            // 藏起新畫面露出舊畫面；舊畫面的返回鈕再叫回來。裝備頁借走的內容要先還回去
+            screen.detachEmbed();
             screen.node.active = false;
             screen.setDwellVisible(false);
             open.host.onRequestCloseIntercept = () => {
@@ -169,13 +174,16 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.node.active = true;
                 screen.setDwellVisible(true);
                 screen.refresh();
+                // 裝備頁借的是舊畫面內容：在舊畫面換過分頁就要重接；其他頁把舊畫面收回總覽
+                if (screen.page === 'gear') void attachEquip(open);
+                else void open.host.resetLegacyTab();
                 return true;
             };
         },
         // 沒有任何關係時的鈕：開大街（同大廳「生活」鈕的入口），找不到畫布就不動作
         onGoLife: () => {
             const canvas = director.getScene()?.getChildByName('Canvas');
-            if (canvas) LifeProtoEntry.openStreet(canvas);
+            if (canvas) openStreetEntry(canvas);
         },
         onOpenRelations: () => {
             const lookup = (key: string, ...args: Array<string | number>) => services().i18n.t(key, ...args.map(String));
@@ -202,6 +210,11 @@ function handlersOf(): GeneralDetailHandlers {
                     button: { fill: SKIN.color.picked, edge: '#ffffff', line: 4, radius: 28, text: SKIN.color.ink },
                 },
             });
+        },
+        // 排行榜開啟時會自己排到最上層，不必先收詳情
+        onLeaderboard: () => {
+            const payload: LobbyLeaderboardOpenPayload = { roster: services().session.roster, metric: 'damage' };
+            void services().ui.open(UIID.LobbyLeaderboard, payload);
         },
         onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: (id) => openGiftPanel(open, id),
@@ -273,7 +286,7 @@ function lifeRowsOf(general: GeneralConfig): LifeSkillRow[] {
     const stats = lifeStatsOf(general);
     const exps: Record<string, number> = {};
     for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(general.id, s.id, stats);
-    return buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id));
+    return brewlessRows(general.id, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(general.id, s.id, stats)).map((s) => s.id)));
 }
 
 function lifeStatsOf(general: GeneralConfig): Record<string, number> {

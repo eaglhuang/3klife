@@ -40,7 +40,7 @@ export interface CityQHeadOptions {
     readonly bounce?: boolean;
 }
 
-/** 沒有全身圖的平民路人不上街 */
+/** 本地平民：沒有全身圖，平常不抽；名人不夠補位時才用他們的頭像補上 */
 const CIVILIANS = ['drunkard', 'scholar', 'blacksmith'];
 const ACT_TICK_SEC = 1.5;
 const norm = (id: string): string => id.replace(/_/g, '-');
@@ -132,7 +132,8 @@ export class LifeCityQHeadLayer extends Component {
         const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
         const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
         const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
-        const cast = mine.concat(extra).slice(0, roads.count);
+        const locals = all.filter((c) => CIVILIANS.indexOf(c.id) >= 0 && taken.indexOf(norm(c.id)) < 0);
+        const cast = mine.concat(extra, locals).slice(0, roads.count);
         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
         const crowd = newUiNode('Crowd', this.node);
         this.signNode = newUiNode('Signs', this.node);

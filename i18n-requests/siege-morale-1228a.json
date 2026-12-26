@@ -1,0 +1,12 @@
+{
+  "task": "siege-morale-1228a",
+  "requests": [
+    {
+      "key": "battle.siege.morale_banner",
+      "zhTW": "守軍被圍 {0} 回合，人心惶惶",
+      "screen": "battle",
+      "maxWidth": 36,
+      "note": "圍城戰開場提示。{0}＝被圍回合數。"
+    }
+  ]
+}

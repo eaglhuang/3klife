@@ -68,6 +68,7 @@ export interface DelegateSortieConfig {
     losingShareRate: number;
 }
 
+
 export const DEFAULT_DELEGATE_SORTIE: DelegateSortieConfig = { enabled: true, clashAttritionRate: 0.5, losingShareRate: 0.35 };
 
 /** 壞欄位逐欄退回預設，比例夾在 0~1 */

@@ -1,106 +1,15 @@
 // @spec-source → 日報與派人出去新畫面（PROG-2-12399），設計圖 橫式／直式 15～17
 /**
- * DailyDispatchLayout — 日報與派遣排版（純 TS）：橫屏左事右人，直屏上事下人。
+ * DailyDispatchLayout — 派遣頁排版（純 TS）：橫屏左事右人，直屏上事下人。日報第一頁改用共用閱讀頁（DailyReading）。
  * Unity 對照：等同兩份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import type { DailyView, DispatchJobView, DispatchPersonView } from './DailyDispatchModel';
+import type { DispatchJobView, DispatchPersonView } from './DailyDispatchModel';
 import type { DailyDispatchT } from './DailyDispatchText';
 import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
-export const DAILY_BG = 'life/scenes/gov_hall';
 export const DISPATCH_BG = 'life/scenes/gov_strategy';
 /** 一次看得到幾位人選 */
 export const DISPATCH_PEOPLE_PER_PAGE = 3;
-
-interface PaperLine { head: string | null; name: string; text: string }
-
-/** 一張紙：標題加幾則，平均分配高度；字太多才縮小 */
-function drawPaper(f: UxFrame, out: UxItem[], r: UxRect, title: string, lines: readonly PaperLine[]): void {
-    const p = f.portrait;
-    const padX = p ? 14 : 34;
-    const padY = p ? 8 : 16;
-    const titleH = p ? 28 : 56;
-    out.push({ k: 'box', style: 'paper', ...r });
-    out.push({ k: 'text', text: title, size: p ? 18 : 40, bold: true, color: 'ink', x: r.x + padX, y: r.y + padY, w: r.w - padX * 2, h: titleH });
-    const top = r.y + padY + titleH;
-    const each = Math.min((r.h - padY * 2 - titleH) / Math.max(1, lines.length), p ? 130 : 240);
-    const head = Math.min(p ? 52 : 100, each - (p ? 6 : 12));
-    lines.forEach((line, i) => {
-        const y = top + each * i;
-        if (i > 0) out.push({ k: 'box', style: 'line', x: r.x + padX, y, w: r.w - padX * 2, h: p ? 1 : 2 });
-        if (line.head !== null) out.push({ k: 'head', id: line.head, x: r.x + padX, y: y + (each - head) / 2, w: head, h: head });
-        const x = r.x + padX + (line.head !== null ? head + (p ? 11 : 22) : 0);
-        const w = r.x + r.w - padX - x;
-        const nameH = line.name ? (p ? 21 : 46) : 0;
-        const fit = uxFitText(line.text, w, each - nameH - (p ? 6 : 10), p ? 15 : 32, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
-        const ty = y + (each - nameH - fit.height) / 2;
-        if (line.name) out.push({ k: 'text', text: line.name, size: p ? 15 : 34, bold: true, color: 'ink', x, y: ty, w, h: nameH });
-        out.push({ k: 'text', text: line.text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x, y: ty + nameH, w, h: fit.height });
-    });
-}
-
-export function dailyScreen(width: number, height: number, view: DailyView, t: DailyDispatchT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
-    const f = uxFrame(width, height, insets);
-    const p = f.portrait;
-    const out = uxBackdrop(f, DAILY_BG);
-    const top = uxHeader(f, out, { back: t('life.panel.backToLobby'), backName: 'BtnDailyBack', title: t('UI_DAILY_REPORT_NEWS_HEADER'), sub: t('ui.mailbox.note.dailySub') });
-    const { x, y, w, h } = f.safe;
-    const pad = p ? 12 : 28;
-    const gap = p ? 11 : 24;
-    const btnH = p ? 62 : 106;
-    const btnY = y + h - (p ? 18 : 20) - btnH;
-    // 消息超過一頁才有翻頁鈕。高度很緊（不然長句放不下）：直屏放在頁首右側、標題讓位，橫屏擠進底下那排按鈕
-    const pager = view.pages > 1;
-    const bottom = btnY - (p ? 14 : 16);
-    const body = { x: x + pad, y: top, w: w - pad * 2, h: bottom - top };
-    const arrowW = p ? UX_MIN.portrait.tap : btnH;
-    const numW = p ? 44 : 110;
-    const pagerW = arrowW * 2 + numW;
-    const drawPager = (px: number, py: number, ph: number): void => {
-        out.push({ k: 'button', name: 'BtnDailyPrev', action: 'news:-1', style: 'dark', label: '‹', size: p ? 22 : 44, disabled: view.page <= 0, x: px, y: py, w: arrowW, h: ph });
-        out.push({ k: 'text', text: `${view.page + 1}/${view.pages}`, size: p ? 16 : 34, color: 'cream', align: 'center', x: px + arrowW, y: py, w: numW, h: ph });
-        out.push({ k: 'button', name: 'BtnDailyNext', action: 'news:1', style: 'dark', label: '›', size: p ? 22 : 44, disabled: view.page >= view.pages - 1, x: px + arrowW + numW, y: py, w: arrowW, h: ph });
-    };
-    if (pager && p) {
-        const px = x + w - 8 - pagerW;
-        for (const item of out) {
-            if (item.k === 'text' && item.y < top && item.x + item.w > px - 8) item.w = px - 8 - item.x;
-        }
-        drawPager(px, y + (top - y - UX_MIN.portrait.tap) / 2, UX_MIN.portrait.tap);
-    }
-    const papers: Array<{ title: string; lines: PaperLine[]; weight: number }> = [];
-    if (view.news.length > 0) {
-        papers.push({ title: t('ui.daily.news'), lines: view.news.map((n) => ({ head: n.generalId || null, name: n.name, text: n.text })), weight: p ? 1 + view.news.length : 1.5 });
-    }
-    if (view.night.length > 0) {
-        papers.push({ title: t('ui.daily.night'), lines: view.night.map((text) => ({ head: null, name: '', text })), weight: p ? 1 + view.night.length * 0.7 : 1 });
-    }
-    if (papers.length === 0) out.push({ k: 'text', text: t('ui.daily.none'), size: p ? 18 : 40, color: 'cream', align: 'center', ...body });
-    const total = papers.reduce((n, paper) => n + paper.weight, 0);
-    const span = (p ? body.h : body.w) - gap * (papers.length - 1);
-    let at = p ? body.y : body.x;
-    for (const paper of papers) {
-        const size = span * paper.weight / total;
-        drawPaper(f, out, p ? { x: body.x, y: at, w: body.w, h: size } : { x: at, y: body.y, w: size, h: body.h }, paper.title, paper.lines);
-        at += size + gap;
-    }
-
-    const buttons = [
-        { name: 'btnClose', action: 'back', label: t('UI_DAILY_REPORT_CLOSE'), grow: 1 },
-        ...(view.revenge ? [{ name: 'btnRevenge', action: 'revenge', label: t('ui.daily.revenge'), grow: 1 }] : []),
-        { name: 'btnOpenJournalHub', action: 'jobs', label: t('ui.daily.dispatch'), grow: 1.4 },
-    ];
-    const side = pager && !p ? pagerW + gap : 0;
-    if (side) drawPager(body.x, btnY, btnH);
-    const unit = (body.w - side - gap * (buttons.length - 1)) / buttons.reduce((n, b) => n + b.grow, 0);
-    let bx = body.x + side;
-    for (const b of buttons) {
-        const bw = unit * b.grow;
-        out.push({ k: 'button', name: b.name, action: b.action, style: b.action === 'jobs' ? 'gold' : 'dark', label: b.label, size: p ? 18 : 40, x: bx, y: btnY, w: bw, h: btnH });
-        bx += bw + gap;
-    }
-    return { frame: f, items: out };
-}
 
 export interface DispatchView {
     jobs: readonly DispatchJobView[];

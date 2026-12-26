@@ -17,6 +17,13 @@ export interface MoraleCarrier {
   moraleTurns: number;
   /** 士氣下限（義兄弟同陣整場常駐，PROG-2-10204 後續）：計時結束時回到此值而非 0；未設視為 0 */
   moraleFloor?: number;
+  /** 圍城扣減（≤0）：靜止值＝下限＋它，鼓舞也是加在它上面；未設視為 0 */
+  moraleSiege?: number;
+}
+
+/** 沒有鼓舞時士氣停在哪 */
+function restingMorale(unit: MoraleCarrier): number {
+  return (unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
 }
 
 /**
@@ -35,7 +42,7 @@ export function castMorale(unit: MoraleCarrier, bonus: number): void {
     unit.moraleTurns = MORALE_DURATION_TURNS;
     return;
   }
-  unit.morale = Math.max(bonus, unit.moraleFloor ?? 0);
+  unit.morale = Math.max(bonus, unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
   unit.moraleTurns = MORALE_DURATION_TURNS;
 }
 
@@ -54,7 +61,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
   }
   unit.moraleTurns -= 1;
   if (unit.moraleTurns === 0) {
-    unit.morale = unit.moraleFloor ?? 0;
+    unit.morale = restingMorale(unit);
     return false;
   }
   return true;
@@ -62,7 +69,7 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
 
 /** 單位退場（陣亡或移出戰場）時清除士氣與計時（PROG-2-0770 PM 裁決 05:16） */
 export function clearMorale(unit: MoraleCarrier): void {
-  unit.morale = 0;
+  unit.morale = unit.moraleSiege ?? 0;
   unit.moraleTurns = 0;
 }
 
@@ -82,5 +89,5 @@ export function advanceMoraleOf(units: Iterable<MoraleCarrier>, faction: Faction
  */
 export function applyMoraleFloor(unit: MoraleCarrier, floor: number): void {
   unit.moraleFloor = Math.max(unit.moraleFloor ?? 0, floor);
-  unit.morale = Math.max(unit.morale, unit.moraleFloor);
+  unit.morale = Math.max(unit.morale, restingMorale(unit));
 }

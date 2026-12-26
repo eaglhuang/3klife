@@ -150,7 +150,7 @@ export function createMarriageVitalitySuite(): TestSuite {
 
     suite.test('PROG-2-9184 效果接線：earlyTrainingBonus 前 6 回合放大訓練量、第 7 回合失效，且 initialBonusTp 入學即加值', () => {
         const child = makeGeneral('c_nurture', '男', {
-            age: 6,
+            age: 15,
             earlyTrainingBonus: 0.12,
             initialBonusTp: 20,
             earlyAwakenBonusPct: 0.05,
@@ -168,7 +168,7 @@ export function createMarriageVitalitySuite(): TestSuite {
 
         const baseSession = createNurtureSession({
             sessionId: 's_base',
-            child: makeGeneral('c_base', '男', { age: 6 }),
+            child: makeGeneral('c_base', '男', { age: 15 }),
             mentors: [],
             startSeason: 1,
             random: () => 0.5,
@@ -185,7 +185,7 @@ export function createMarriageVitalitySuite(): TestSuite {
     suite.test('PROG-2-9184 效果接線：earlyAwakenBonusPct 前 12 回合提升覺醒率，第 13 回合失效', () => {
         const child = {
             ...makeGeneral('c_awaken', '男', {
-                age: 6,
+                age: 15,
                 earlyAwakenBonusPct: 0.05,
                 genes: [{ id: 'gene_str', level: 2, isLocked: true }],
             }),
@@ -203,7 +203,7 @@ export function createMarriageVitalitySuite(): TestSuite {
 
         // 驗證超過第 12 回合後不觸發：直接測 rollNurtureAwakening 無 extraAwakenChance 時 0.11 不觸發
         const noBonus = rollNurtureAwakening(
-            makeGeneral('c_awaken_late', '男', { age: 6, genes: [{ id: 'gene_str', level: 2, isLocked: true }] }),
+            makeGeneral('c_awaken_late', '男', { age: 15, genes: [{ id: 'gene_str', level: 2, isLocked: true }] }),
             { discoveryLevel: 3, mentorRank: 0, mentorOnSlot: false, luk: 0, extraAwakenChance: 0, random: () => 0.11 },
         );
         assert.equals(null, noBonus);

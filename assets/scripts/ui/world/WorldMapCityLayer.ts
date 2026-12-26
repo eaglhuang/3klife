@@ -12,6 +12,7 @@ import { Color, Graphics, Label, Node, Sprite, SpriteFrame, UITransform } from '
 import type { CityTier, WorldCity, WorldGeo } from './anim/WorldMapContracts';
 import { cityName } from './anim/WorldMapCityNames';
 import { CITY_NAME_ZOOM, placeBoxes, placePlatesClear, plateNeedsDarkText, provinceOwner } from './WorldMapProvinceLabels';
+import { publishedWorldTable } from '../../core/world/CityStartOwners';
 import { pickHomeCity, portraitLabelMinZoom } from './WorldMapPortrait';
 import { fitCityLabels, fitPlates, markRects, zoomLevel, zoomOfLevel, type CityLabelIn, type FitRect } from './WorldMapLabelFit';
 import { provinceByRange, provinceLabelAt, type ProvinceLabelBox, type ProvinceRangePt } from './WorldMapTapRules';
@@ -461,7 +462,7 @@ export class WorldMapCityLayer {
             const p = geo.project(seed.lon, seed.lat);
             slot.x = (p.x - 0.5) * this._mapW;
             slot.y = (0.5 - p.y) * this._mapH;
-            const owner = provinceOwner(geo.cities.filter((c) => c.province === seed.id).map((c) => c.id), this._owners);
+            const owner = provinceOwner(geo.cities.filter((c) => c.province === seed.id).map((c) => c.id), this._owners, publishedWorldTable()?.provinceOwner[seed.id]);
             slot.name.string = seed.name;
             slot.owner.string = owner?.name ?? '';
             // 「我軍」沒有固定君主臉
@@ -570,7 +571,7 @@ export class WorldMapCityLayer {
         });
         const mine = this._provinces.map((slot) => {
             const ids = (this._geo?.cities ?? []).filter((c) => c.province === slot.id).map((c) => c.id);
-            return provinceOwner(ids, this._owners)?.nationId === 'player';
+            return provinceOwner(ids, this._owners, publishedWorldTable()?.provinceOwner[slot.id])?.nationId === 'player';
         });
         const order = this._provinces.map((_, i) => i).sort((a, b) => Number(mine[b]) - Number(mine[a]) || a - b);
         const sized = order.map((i) => ({ ...base[i], w: base[i].w + (mine[i] ? 8 * s : 0), h: base[i].h + (mine[i] ? 8 * s : 0) }));

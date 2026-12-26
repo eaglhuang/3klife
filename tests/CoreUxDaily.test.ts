@@ -3,7 +3,8 @@ import { DISPATCH_JOB_CATALOG } from '../assets/scripts/core/systems/DispatchCat
 import type { DispatchState } from '../assets/scripts/core/systems/DispatchJobs';
 import { dispatchRewardAmount } from '../assets/scripts/core/systems/DispatchJobs';
 import { dispatchQualityOf } from '../assets/scripts/core/systems/DispatchQuality';
-import { dailyScreen, dispatchScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
+import { dailyReading } from '../assets/scripts/ui/coreux/DailyReading';
+import { dispatchScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
 import { dailyView, dispatchGeneralFrom, dispatchGoLabel, dispatchJobViews, dispatchPersonViews, rankDispatchCandidates, type DailyReportSource, type DispatchCandidate } from '../assets/scripts/ui/coreux/DailyDispatchModel';
 import { DAILY_DISPATCH_TEXT, dailyDispatchText } from '../assets/scripts/ui/coreux/DailyDispatchText';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
@@ -74,8 +75,10 @@ export function createCoreUxDailySuite(): TestSuite {
         const ids = DISPATCH_JOB_CATALOG.map((j) => j.jobId);
         for (const size of UX_TEST_SIZES) {
             for (const r of reports) {
-                const s = dailyScreen(size.w, size.h, dailyView(r), t, size.insets);
-                assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
+                const data = dailyReading(dailyView(r), t);
+                assert.equals('btnClose', data.back.node);
+                assert.equals('btnOpenJournalHub', data.buttons[data.buttons.length - 1].node);
+                assert.equals(String(dailyView(r).revenge), String(data.buttons.some((b) => b.node === 'btnRevenge')), '復仇取回有資格時一定要在');
             }
             for (const state of [NONE, running(ids[4]), running(ids[0], ids[3])]) {
                 for (const jobId of ['', ids[1], ids[2]]) {

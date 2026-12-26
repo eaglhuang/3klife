@@ -1,0 +1,85 @@
+// @spec-source → 天下征戰 S0：城主統一顯示（docs/design/conquest-phase1-assessment.md §1）
+/**
+ * CityStartOwners — 天下征戰開局城主表（純 TS）。只管「畫面上這座城是誰的」，不讀寫存檔、不改任何規則。
+ * 開關 worldTableOn 預設關：關著時 worldTableView 回 null，各畫面走原本的程式。
+ * Unity 對照：一份 ScriptableObject 開局表＋查詢函式。
+ */
+import table from '../../../resources/data/world-city-start-owner.v1.json';
+import { PLAYER_OWNER_ID } from '../systems/HallMapOwnership';
+
+export interface WorldTableView {
+    /** 城 id → 勢力 id（玩家是 'player'）；沒有主人的城不列 */
+    readonly cityOwner: Readonly<Record<string, string>>;
+    /** 州 id → 勢力 id：多數持有者；玩家根據地州只要有玩家的城就算玩家 */
+    readonly provinceOwner: Readonly<Record<string, string>>;
+    /** 勢力 id → 城數 */
+    readonly cityCount: Readonly<Record<string, number>>;
+}
+
+interface Table {
+    readonly worldTableOn: boolean;
+    readonly cities: Readonly<Record<string, Readonly<Record<string, string>>>>;
+    readonly playerCities: Readonly<Record<string, readonly string[]>>;
+    readonly seatChanges: Readonly<Record<string, Readonly<Record<string, string>>>>;
+}
+
+const TABLE = table as unknown as Table;
+
+/** 開關：資料檔的 worldTableOn，或網址 ?worldTableOn=1（預覽驗收用） */
+export function worldTableOn(): boolean {
+    if (TABLE.worldTableOn === true) return true;
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    return /[?&]worldTableOn=1(&|$)/.test(search);
+}
+
+/** 照開局表算某個根據地的全圖歸屬；fallen 是已滅亡的勢力（牠的城畫成無主） */
+export function buildWorldTableView(seat: string, fallen: ReadonlySet<string> = new Set()): WorldTableView {
+    const mine = new Set(TABLE.playerCities[seat] ?? []);
+    const changes = TABLE.seatChanges[seat] ?? {};
+    const cityOwner: Record<string, string> = {};
+    const provinceOwner: Record<string, string> = {};
+    const cityCount: Record<string, number> = {};
+    for (const [province, cities] of Object.entries(TABLE.cities)) {
+        const here: Record<string, number> = {};
+        for (const [city, start] of Object.entries(cities)) {
+            const owner = mine.has(city) ? PLAYER_OWNER_ID : changes[city] ?? start;
+            if (fallen.has(owner)) continue;
+            cityOwner[city] = owner;
+            cityCount[owner] = (cityCount[owner] ?? 0) + 1;
+            here[owner] = (here[owner] ?? 0) + 1;
+        }
+        const top = Object.keys(here).sort((a, b) => here[b] - here[a] || (a < b ? -1 : 1))[0];
+        const win = province === seat && here[PLAYER_OWNER_ID] ? PLAYER_OWNER_ID : top;
+        if (win) provinceOwner[province] = win;
+    }
+    return { cityOwner, provinceOwner, cityCount };
+}
+
+/** 開關關著回 null */
+export function worldTableView(seat: string, fallen?: ReadonlySet<string>): WorldTableView | null {
+    return worldTableOn() ? buildWorldTableView(seat, fallen) : null;
+}
+
+/** 開關開著時各勢力的城數（畫面原本寫「領地 N 塊」的地方改顯示它）；關著回 undefined */
+export function worldTableCityCounts(seat: string, nations: readonly { id: string; fallen?: boolean }[]): Readonly<Record<string, number>> | undefined {
+    return worldTableView(seat, new Set(nations.filter((n) => n.fallen).map((n) => n.id)))?.cityCount;
+}
+
+let published: WorldTableView | null = null;
+
+/** 大廳更新勢力圖時交出目前的歸屬，大地圖讀同一份；回傳原值方便接著用 */
+export function publishWorldTable(view: WorldTableView | null): WorldTableView | null {
+    published = view;
+    return view;
+}
+
+export function publishedWorldTable(): WorldTableView | null {
+    return published;
+}
+
+/** 開關開著時，推演出來的「攻下／倒戈」和開局表對不上，不顯示；關著時原樣交回同一個陣列 */
+export function withoutSimulatedCaptures<T extends { kind: string } | { event: { kind: string } }>(events: T[]): T[] {
+    // 換季分級後的事件種類在 event.kind，原始事件在 kind
+    const kindOf = (e: T): string => { const x = e as { kind?: string; event?: { kind: string } }; return x.event?.kind ?? x.kind ?? ''; };
+    return worldTableOn() ? events.filter((e) => kindOf(e) !== 'city_captured' && kindOf(e) !== 'defection') : events;
+}

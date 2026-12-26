@@ -76,7 +76,7 @@ export class Ds3LifeSkillCard {
             cell.label.node.setPosition(p.x, p.labelY, 0);
             cell.label.node.getComponent(UITransform)!.setContentSize(p.w, 20);
             const hobby = row.hobby ? ` ${t('life.skill.panel.hobby')}` : '';
-            cell.label.string = `${t(row.nameKey)} ${t(row.levelNameKey)}${hobby}`;
+            cell.label.string = `${row.nameText ?? t(row.nameKey)} ${t(row.levelNameKey)}${hobby}`;
             cell.label.color = row.hobby ? FILL_HOBBY : TEXT;
             cell.track.setPosition(p.x, p.barY, 0);
             cell.track.getComponent(UITransform)!.setContentSize(p.w, SKILL_CARD.barH);

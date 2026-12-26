@@ -350,5 +350,10 @@
   "ui.academy.flow.pendingcard.give_up": "Drop it",
   "ui.academy.flow.pendingcard.give_up_confirm": "Tap again to drop",
   "ui.academy.flow.pendingcard.cancel": "Decide later",
-  "ui.academy.flow.pendingcard.blocked": "New card pending: swap or drop it in your hand first."
+  "ui.academy.flow.pendingcard.blocked": "New card pending: swap or drop it in your hand first.",
+  "ui.academy.mobile.start": "Start",
+  "ui.academy.mobile.lock_debate": "Debate first",
+  "ui.academy.mobile.lock_event": "Event first",
+  "ui.academy.mobile.lock_graduated": "Graduated",
+  "ui.academy.mobile.preview_mentor": "Instructor +{0}%"
 }

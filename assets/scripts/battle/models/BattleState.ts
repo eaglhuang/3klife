@@ -308,7 +308,14 @@ export class BattleState {
     return faction === Faction.Player ? this.playerGeneral : this.enemyGeneral;
   }
 
+  /** 守方（siegeDefender）開場士氣扣多少；0＝沒圍城。開戰前由控制器設定 */
+  public siegeMoralePenalty = 0;
+
   public addUnit(unit: TroopUnit): void {
+    if (this.siegeMoralePenalty > 0 && unit.faction === (this.siegeDefender ?? Faction.Enemy)) {
+      unit.moraleSiege = -this.siegeMoralePenalty;
+      if (unit.moraleTurns <= 0) unit.morale = unit.moraleFloor + unit.moraleSiege;
+    }
     // 戰中升階的全隊移動力加成：之後才上場的部隊也吃得到（PROG-2-9394）
     const ascendMove = this.ascensionMoveBonus.get(unit.faction) ?? 0;
     if (ascendMove > 0 && !this.units.has(unit.id)) unit.applyMoveRangeDelta(ascendMove);

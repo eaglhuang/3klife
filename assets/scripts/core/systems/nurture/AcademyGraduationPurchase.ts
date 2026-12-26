@@ -6,7 +6,7 @@
  * - 結業保留「自動學一個 tier1（small）戰法」，不花點。
  * - 進階戰法與更高檔位，用學識點購買。
  * - 奧義不在學府結業取得，也不能用點數買；教學來源只走傳承師／道場。
- * - 購買用累計計價（越買越貴）加單季上限，不做一次直購到頂。
+ * - 購買用累計計價（越買越貴），不設每季花費上限，不做一次直購到頂。
  * - 提示折扣依提示級數；未提示不給折扣。
  *
  * 本檔不寫存檔、不接 UI；只回傳規劃結果與扣點結果。檔位與奧義表在 academy-tactic-tiers.json。
@@ -20,7 +20,6 @@ import {
     cumulativeLearnPrice,
     quoteTacticPrice,
     spendPoints,
-    withinSeasonCap,
     type AcademySkillPointLedger,
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
@@ -99,23 +98,20 @@ export function planGraduationTactics(
 
 export type AcademyTacticPurchaseResult =
     | { ok: true; ledger: AcademySkillPointLedger; price: number }
-    | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
+    | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'invalid-amount' };
 
 export { SEASON_DISCOUNT_MAX_PCT, applySeasonDiscount, tacticBlockReason };
 
 /**
- * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 單季上限 → 扣點。
+ * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 扣點。
  * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣；不傳 seasonDiscountPct 時行為與舊版相同。
  */
 export function purchaseTactic(
     ledger: AcademySkillPointLedger,
     tier: AcademySkillTier,
-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
+    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
 ): AcademyTacticPurchaseResult {
     const price = quoteTacticPrice(tier, options);
-    if (!withinSeasonCap(options.spentThisSeason, price)) {
-        return { ok: false, ledger, price, reason: 'season-cap' };
-    }
     const paid = spendPoints(ledger, price);
     if (!paid.ok) {
         return { ok: false, ledger, price, reason: paid.reason };
@@ -123,8 +119,8 @@ export function purchaseTactic(
     return { ok: true, ledger: paid.ledger, price };
 }
 
-/** 買戰法失敗的原因鍵：insufficient 餘額不足、season-cap 單季上限、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
-export type TacticPurchaseFailReason = 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned';
+/** 買戰法失敗的原因鍵：insufficient 餘額不足、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
+export type TacticPurchaseFailReason = 'insufficient' | 'invalid-amount' | 'secret' | 'learned';
 
 export type TacticKnowledgePurchaseResult =
     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
@@ -132,7 +128,7 @@ export type TacticKnowledgePurchaseResult =
 
 /**
  * 以統一學識點帳本購買一個戰法（Lv1）：先擋奧義與已學會（不扣點、帳本原物件不變），
- * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
+ * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
  */
 export function purchaseTacticFromKnowledge(
     ledger: AcademyKnowledgeLedger,
@@ -140,7 +136,6 @@ export function purchaseTacticFromKnowledge(
     tier: AcademySkillTier,
     options: {
         purchasesThisSeason: number;
-        spentThisSeason: number;
         hintLevel?: number;
         seasonDiscountPct?: number;
         turn?: number;
@@ -155,9 +150,6 @@ export function purchaseTacticFromKnowledge(
         return { ok: false, ledger, price: 0, reason: blocked };
     }
     const price = quoteTacticPrice(tier, options);
-    if (!withinSeasonCap(options.spentThisSeason, price)) {
-        return { ok: false, ledger, price, reason: 'season-cap' };
-    }
     const paid = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
     if (!paid.ok) {
         return { ok: false, ledger, price, reason: paid.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };

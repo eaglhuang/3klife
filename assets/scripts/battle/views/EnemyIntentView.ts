@@ -70,7 +70,12 @@ export class EnemyIntentView {
     }
 
     /** 手機版用：短句（常駐）與完整句（戰況面板）；沒有預告時皆為空字串 */
-    public get texts(): { short: string; full: string; compact: string } { return { short: this._shortText, full: this._fullText, compact: this._compactText }; }
+    /** 這次預告是誰推的 */
+    private _signer: { generalId: string; name: string; int: number } | null = null;
+
+    public get texts(): { short: string; full: string; compact: string; signer?: { generalId: string; name: string; int: number } } {
+        return { short: this._shortText, full: this._fullText, compact: this._compactText, ...(this._signer ? { signer: this._signer } : {}) };
+    }
 
     public dispose(): void {
         for (const unsubscribe of this._unsubscribes.splice(0)) unsubscribe();
@@ -83,6 +88,7 @@ export class EnemyIntentView {
     private _render(): void {
         this._shortText = '';
         this._compactText = '';
+        this._signer = null;
         const text = this._text();
         this._fullText = text;
         if (!text) {
@@ -134,11 +140,11 @@ export class EnemyIntentView {
         const revealed = !!ctrl?.state.ougi.revealIntent.has(Faction.Player);
         if (!ctrl || !planned || !general || (ctrl.state.visionRadius !== null && !revealed)) return '';
         const staff = services().session.getSortieSupportSummary(general.id).strategist;
-        const advisor = pickEnemyIntentAdvisor([
-            { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int },
-            staff ? { name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null,
-        ]);
+        const lead = { name: battleGeneralDisplayName(general.id, general.name, battleTr), int: general.int };
+        const aide = staff ? { name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
+        const advisor = pickEnemyIntentAdvisor([lead, aide]);
         if (!advisor) return '';
+        this._signer = { generalId: advisor === aide ? staff!.id : general.id, name: advisor.name, int: advisor.int };
         const depth = GAME_CONFIG.GRID_DEPTH - 1;
         const candidateLanes: number[] = [];
         for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {

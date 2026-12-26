@@ -5,11 +5,13 @@
  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
  */
 import type { Node } from 'cc';
+import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
+import { dailyReading } from './DailyReading';
 import type { DispatchState } from '../../core/systems/DispatchJobs';
-import { dailyScreen, DISPATCH_PEOPLE_PER_PAGE, dispatchScreen } from './DailyDispatchLayout';
+import { DISPATCH_PEOPLE_PER_PAGE, dispatchScreen } from './DailyDispatchLayout';
 import { dailyView, dispatchGoLabel, dispatchJobViews, dispatchPersonViews, type DailyReportSource, type DispatchCandidate } from './DailyDispatchModel';
 import { dailyDispatchText, type DailyDispatchT } from './DailyDispatchText';
-import type { UxFrame, UxItem } from './UxDraw';
+import { uxFrame, type UxFrame, type UxItem } from './UxDraw';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxLookup } from './UxText';
 
@@ -46,6 +48,7 @@ export class DailyDispatchPage {
     private _personId = '';
     private _peoplePage = 0;
     private _newsPage = 0;
+    private _reading: ReadingPageHandle | null = null;
 
     constructor(parent: Node, private readonly _host: DailyDispatchHost, name = 'DailyDispatchPage') {
         this._t = dailyDispatchText(_host.lookup);
@@ -76,6 +79,7 @@ export class DailyDispatchPage {
 
     public close(): void {
         if (!this.isOpen) return;
+        this._closeReading();
         this._page.hide();
         this._host.onClosed?.();
     }
@@ -101,7 +105,12 @@ export class DailyDispatchPage {
 
     private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
         const t = this._t;
-        if (this._step === 'daily') return dailyScreen(width, height, dailyView(this._host.report(), this._newsPage), t, insets);
+        if (this._step === 'daily') {
+            // 第一頁是共用閱讀頁，舊畫法這一步不畫東西
+            this._drawReading();
+            return { frame: uxFrame(width, height, insets), items: [] };
+        }
+        this._closeReading();
         const who = this._people.find((c) => c.id === this._personId);
         return dispatchScreen(width, height, {
             back: this._direct ? t('life.panel.backToLobby') : t('ui.dispatch.back'),
@@ -109,6 +118,21 @@ export class DailyDispatchPage {
             jobId: this._jobId, people: dispatchPersonViews(this._people, t), personId: this._personId, page: this._peoplePage,
             go: who ? dispatchGoLabel(this._jobId, who, t) : null,
         }, t, insets);
+    }
+
+    private _drawReading(): void {
+        if (this._reading) { this._reading.refresh(); return; }
+        this._reading = mountReadingPage(this.node, {
+            key: 'dailyDispatch',
+            title: () => this._t('UI_DAILY_REPORT_NEWS_HEADER'),
+            data: () => dailyReading(dailyView(this._host.report(), this._newsPage), this._t),
+            onAction: (action) => this._act(action),
+        });
+    }
+
+    private _closeReading(): void {
+        this._reading?.destroy();
+        this._reading = null;
     }
 
     private _act(action: string): void {

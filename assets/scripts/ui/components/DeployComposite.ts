@@ -15,6 +15,7 @@ import {
   deployShortToast,
   cardDeployRequest,
   describeCardDeploy,
+  describeDeployShortfall,
   foodShortMessage,
   resourceSnapshot,
 } from '../../core/systems/SortieDeployScripts';
@@ -90,6 +91,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   private selectedUnitName = '';
   /** 目前選的虎符 id（TRP-13）；選一般兵種時為 null */
   private selectedTally: TallyDeployRef | null = null;
+  /** 目前選的是鄉勇卡 */
+  private selectedMilitia = false;
   private selectedLane = 0;
   /** 改派二次確認：上一次被擋的目標（DEP-10 A 案） */
   private redirectPrompt: RedirectPrompt | null = null;
@@ -174,7 +177,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
       this.resourceBar?.setPreview(null);
       return;
     }
-    this.resourceBar.setPreview(checkDeploy(sortie, cardDeployRequest(sortie, type, this._selectedTallyTier())).cost);
+    const request = this.selectedMilitia ? { troopType: type, militia: true } : cardDeployRequest(sortie, type, this._selectedTallyTier());
+    this.resourceBar.setPreview(checkDeploy(sortie, request).cost);
     // 點選後沒有「取消選取」的入口，數秒後自動收掉預覽線
     this.scheduleOnce(this._clearSelectionPreview, 4);
   }
@@ -196,13 +200,15 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     if (!host?.isValid || !sortie) return;
     const type = data.unitType as TroopType;
     const ref = tallyDeployRefOf(data);
-    const sf = describeCardDeploy(sortie, type, ref ? ref.quality ?? 'R' : null);
+    const sf = data.militia
+      ? describeDeployShortfall(sortie, { troopType: type, militia: true })
+      : describeCardDeploy(sortie, type, ref ? ref.quality ?? 'R' : null);
     if (sf.kind === 'ok') return;
     if (!this.shortSheet?.isValid) this.shortSheet = DeployShortSheet.mount(host);
     const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
     const unit = sf.plain ? t('battle.deploy.plain.name', this.troopName(type)) : this.troopName(type);
     const help = this.ctrl?.getDeployHelpContext?.() ?? { canRetreat: false, canPromote: false };
-    const suggestion = suggestLowCostDeploy(sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
+    const suggestion = data.militia ? null : suggestLowCostDeploy(sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
     const redirect = suggestion
       ? (() => {
           const cost = checkDeploy(sortie, { troopType: suggestion }).cost;
@@ -231,6 +237,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
           this.selectedType = suggestion as TroopType;
           this.selectedUnitName = '';
           this.selectedTally = null;
+          this.selectedMilitia = false;
           this.shortSheet?.hide();
           this.setSelectionPreview(this.selectedType);
           this.showToast(t('battle.deploy.redirected', redirect.troopName));
@@ -483,6 +490,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedType = payload.data.unitType as TroopType;
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
+        this.selectedMilitia = payload.data.militia === true;
         this.updateSelectionLabels();
         this.shortSheet?.hide();
         this.setSelectionPreview(this.selectedType);
@@ -511,6 +519,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
         this.selectedType = payload.data.unitType as TroopType;
         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
         this.selectedTally = tallyDeployRefOf(payload.data);
+        this.selectedMilitia = payload.data.militia === true;
         this.updateSelectionLabels();
         this.setSelectionPreview(this.selectedType);
         // 本回合已達部署上限就不開始拖曳，直接提示（與 tryDeployTroop 的 limit 同一判斷）
@@ -684,7 +693,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     if (this.infoRow && !this.infoRow.active) {
       return;
     }
-    const cost = getFieldDeployFoodCost(this.selectedType);
+    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally);
     if (this.costLabel) {
       this.costLabel.string = `費用：${cost} 糧草`;
     }
@@ -705,7 +714,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
   }
 
   /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種與改派普通兵回傳 undefined */
-  private _tallyOptions(): { tally: TallyDeployRef } | undefined {
+  private _tallyOptions(): { tally: TallyDeployRef } | { militia: true } | undefined {
+    if (this.selectedMilitia) return { militia: true };
     return this.selectedTally && !this._deploysPlain() ? { tally: this.selectedTally } : undefined;
   }
 
@@ -767,7 +777,10 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     const sortie = type ? this.ctrl?.getSortieState?.() ?? null : null;
     if (sortie && type && (reason === 'troops-short' || reason === 'field-limit' || reason === 'food-short' || reason === undefined)) {
       const tier = type === this.selectedType ? this._selectedTallyTier() : null;
-      const call = deployShortToast(describeCardDeploy(sortie, type, tier), this.troopName(type));
+      const shortfall = this.selectedMilitia && type === this.selectedType
+        ? describeDeployShortfall(sortie, { troopType: type, militia: true })
+        : describeCardDeploy(sortie, type, tier);
+      const call = deployShortToast(shortfall, this.troopName(type));
       if (call) return t(call.key, ...call.args);
     }
     if (reason === 'troops-short') return t('battle.deploy.sheet.title.troops');

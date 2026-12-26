@@ -1,4 +1,7 @@
 import { appendLogTr } from './BattleLogAppend';
+import { battleGeneralDisplayName } from '../shared/BattleLogLabel';
+import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 
 // @spec-source → 見 docs/cross-reference-index.md
@@ -18,7 +21,7 @@ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { services } from "../../core/managers/ServiceLoader";
 import { BATTLE_ART_TAG } from "../../core/systems/GeneralArtPaths";
 import { installBattleSfxGate, uninstallBattleSfxGate, startBattleBgm } from "../shared/BattleAudio";
-import { tallyBattleInfoOf } from "../../core/systems/TigerTallyStar";
+import { bindBattleTallyInfo } from "../../core/systems/TigerTallyStar";
 import type { TigerTallyCard } from "../../core/models/TigerTallyCard";
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, formatBattleEntryLog, formatBattleStageTitle } from '../../shared/BattleEntryParams';
 import { SceneName } from "../../shared/CommonEnums";
@@ -281,10 +284,7 @@ export class BattleScene extends Component {
       this.ctrl = new BattleController();
       this._exposeQaBattleReadout();
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
-      this.ctrl.tallyInfoOf = (tallyId) => {
-        const card = services().session.tallyCards[tallyId];
-        return card ? tallyBattleInfoOf(card) : null;
-      };
+      bindBattleTallyInfo(this.ctrl, services().session);
       // 史實合攻（PROG-2-1065）：部隊來源武將的史實關係表；載入失敗時不觸發史實合攻
       await services().loadHistoricalPairs();
       this.ctrl.historicalPairs = services().historicalPairTable();
@@ -353,6 +353,7 @@ export class BattleScene extends Component {
       this.ctrl.bindRelationEvents(`battle:${this.currentEncounterId}`, services().session.relationEvents);
       // 守城戰（PROG-2-9425）：攻城戰法的守方換成玩家，護城河與城牆加成鏡像到我方
       this.ctrl.configureSiegeDefender(siegeDefenderOf(encounter?.battleKind));
+      if (this.ctrl.configureSiegeMorale(battleParams.defenderSiegeTurns) > 0) services().event.emit('SHOW_TOAST', { message: battleTr('battle.siege.morale_banner', '守軍被圍 {0} 回合，人心惶惶', battleParams.defenderSiegeTurns!), duration: 3 });
       this.ctrl.initBattle(
         pg,
         eg,
@@ -362,6 +363,8 @@ export class BattleScene extends Component {
         difficulty,
         enemyScale?.difficulty.difficultyBonus ?? 0,
       );
+      // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
+      this.ctrl.applyBasicTroopRules();
       // QA 直進入口可指定主將開場生命（PROG-2-9391）；正式入口不帶參數，這行不會動任何東西
       applyQaGeneralStartHp(battleParams, pg, eg);
       // QA 直進入口可指定我方奧義並補滿 SP（拍片／實點用）；正式入口不帶參數
@@ -443,6 +446,7 @@ export class BattleScene extends Component {
       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
       await this._qaGrantTallyCards();
       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
+      if (this.ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
       configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
@@ -498,13 +502,28 @@ export class BattleScene extends Component {
       // 手機版面（手機戰場版面規格-1222）：平板與電腦不受影響
       if (canvas) {
         BattlePhoneHud.mount(canvas, {
-          featRows: () => this.battleUIBridge?.featRows ?? [],
+          featGoals: () => this.battleUIBridge?.featGoals() ?? [],
+          campCapture: () => Array.from(this.ctrl?.state.tileEffects.values() ?? []).some((effect) => effect.state === 'scene-camp'),
+          strategist: () => {
+            const general = this.ctrl?.state.playerGeneral;
+            const staff = general ? services().session.getSortieSupportSummary(general.id).strategist : null;
+            return staff ? { generalId: staff.id, name: battleGeneralDisplayName(staff.id, staff.name, battleTr), int: staff.int ?? staff.stats?.int ?? 0 } : null;
+          },
+          intel: () => services().session.intel,
           intent: () => this.enemyIntentView?.texts ?? { short: '', full: '', compact: '' },
           atHome: () => this._phoneBoard?.atHome ?? true,
           goHome: () => this._phoneBoard?.goHome(),
           commander: () => {
             const general = this.ctrl?.state.playerGeneral;
             return general ? { generalId: general.id, name: general.name } : null;
+          },
+          generalLook: (id) => {
+            const player = this.ctrl?.state.playerGeneral;
+            const unit = [player, this.ctrl?.state.enemyGeneral].find((g) => g?.id === id);
+            if (unit) return { rarityTier: unit.rarityTier, rank: unit.generalRank, gender: unit.gender };
+            const support = player ? services().session.getSortieSupportSummary(player.id) : null;
+            const config = [support?.strategist, support?.deputy].find((g) => g?.id === id);
+            return config ? { rarityTier: config.rarityTier, rank: config.generalRank ?? 0, gender: config.gender } : null;
           },
           enemyCommander: () => {
             const general = this.ctrl?.state.enemyGeneral;
@@ -823,6 +842,7 @@ export class BattleScene extends Component {
   }
 
   onDestroy(): void {
+    setMatchDeployCost(null); // 離開戰場：畫面成本回到出貨旗標
     this._phoneBoard?.dispose();
     this._phoneBoard = null;
     this._portraitPan?.detach();

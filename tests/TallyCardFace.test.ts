@@ -1,6 +1,7 @@
 /**
  * TallyCardFace — 虎符卡面與卡圖備援（doc_spec_0355；PROG-2-2041）
  */
+import { BASIC_TROOP_FLAGS, BASIC_UNIT_TROOP_COST } from '../assets/scripts/core/systems/BasicTroopRules';
 import { assert, TestSuite } from './TestRunner';
 import {
     TALLY_CARD_ART_FALLBACK, buildTallyCardFace, findIncompleteTallyCardConfigs, resolveTallyCardArt, tallyResonancePercent,
@@ -25,7 +26,7 @@ export function createTallyCardFaceSuite(): TestSuite {
     suite.test('§1 四欄與星級共鳴', () => {
         assert.equals('0,50,100', [1, 3, 5].map(tallyResonancePercent).join(','));
         const face = buildTallyCardFace({ campId: 'baier', campName: '白毦兵', troopType: 'engineer', star: 3, tacticName: '白毦護主' });
-        assert.equals('投入兵力 1,500', face.troopLabel);
+        assert.equals(BASIC_TROOP_FLAGS.deployCost ? `投入兵力 ${BASIC_UNIT_TROOP_COST.SIEGE.toLocaleString('en-US')}` : '投入兵力 1,500', face.troopLabel);
         assert.equals('糧耗 30 斛/次', face.grainLabel);
         assert.equals('共鳴倍率 +50%', face.resonanceLabel);
         assert.equals('全場限調遣 1 隊', face.limitLabel);
@@ -33,11 +34,11 @@ export function createTallyCardFaceSuite(): TestSuite {
 
     suite.test('投入兵力＝實際扣兵值：依兵種表、民兵依民兵值，與 getDeployCost 一致（PROG-2-11133）', () => {
         const label = (troopType: string, militia?: boolean) => buildTallyCardFace({ campId: 'c', campName: 'C', troopType, militia, star: 1, tacticName: 'T' }).troopLabel;
-        assert.equals(`投入兵力 ${UNIT_TROOP_COST.INFANTRY}`, label('infantry'));
-        assert.equals('投入兵力 1,200', label('cavalry'));
-        assert.equals(`投入兵力 ${MILITIA_TROOP_COST}`, label('cavalry', true));
+        assert.equals(`投入兵力 ${BASIC_TROOP_FLAGS.deployCost ? BASIC_UNIT_TROOP_COST.INFANTRY : UNIT_TROOP_COST.INFANTRY}`, label('infantry'));
+        assert.equals(BASIC_TROOP_FLAGS.deployCost ? `投入兵力 ${BASIC_UNIT_TROOP_COST.CAVALRY.toLocaleString('en-US')}` : '投入兵力 1,200', label('cavalry'));
+        assert.equals(`投入兵力 ${BASIC_TROOP_FLAGS.deployCost ? 1 : MILITIA_TROOP_COST}`, label('cavalry', true));
         for (const troopType of ['infantry', 'archer', 'pikeman', 'shield', 'cavalry', 'navy', 'engineer', 'medic']) {
-            assert.equals(`投入兵力 ${getDeployCost({ troopType }).troopCost.toLocaleString('en-US')}`, tallyTroopLabelOf(troopType));
+            assert.equals(`投入兵力 ${getDeployCost({ troopType }, BASIC_TROOP_FLAGS.deployCost).troopCost.toLocaleString('en-US')}`, tallyTroopLabelOf(troopType));
         }
     });
 

@@ -124,6 +124,11 @@ export function hasLifeBubble(anchor: Node): boolean {
     return !!anchor.getChildByName?.(BUBBLE_NODE_NAME)?.isValid || !!anchor.getChildByName?.('LifeStoryBubble')?.isValid;
 }
 
+/** 畫面上現在有沒有任何頭上泡泡 */
+export function anyLifeBubbleShown(): boolean {
+    return painted.some((p) => p.box.isValid && p.box.activeInHierarchy !== false);
+}
+
 /** 收掉掛在 anchor 上的頭上泡泡與劇情泡泡 */
 export function removeLifeBubbles(anchor: Node): void {
     for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
@@ -151,6 +156,7 @@ export function removeLifeHeadBubble(key: string): void {
  */
 export function showLifeHeadBubble(
     anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
+    seconds = LIFE_HEAD_BUBBLE_SEC,
 ): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
@@ -179,7 +185,7 @@ export function showLifeHeadBubble(
 
     shown.set(key, box);
     tween(box)
-        .delay(LIFE_HEAD_BUBBLE_SEC)
+        .delay(seconds)
         .call(() => {
             if (shown.get(key) === box) shown.delete(key);
             if (box.isValid) box.destroy();

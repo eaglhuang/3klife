@@ -13,6 +13,7 @@
  */
 import type { GeneralConfig, GeneralDetailStorySlot } from '../../core/models/GeneralUnit';
 import { fillBreedText, type BreedTextLookup } from './BreedingTexts';
+import { FATE_LORE_FLAGS, visibleFateLines } from '../../core/config/FateLoreVisibility';
 
 /** 開窗固定格數，對應 layout 的 vignetteCell0~vignetteCell5 */
 export const BLOODLINE_VIGNETTE_CELL_COUNT = 6;
@@ -82,10 +83,10 @@ export function bloodlineVignetteViewOf(source: VignetteSource, lookup: BreedTex
     const cells = ordered.map((cell, index): BloodlineVignetteCell => {
         const unlocked = index < unlockedCount;
         const label = vignetteText(lookup, `ui.bloodline.vignette.slot.${cell.slot}`);
-        const body = unlocked ? cell.text.trim() : vignetteText(lookup, 'ui.bloodline.vignette.locked', String(index + 1));
+        const body = unlocked ? cell.text.trim() : vignetteText(lookup, 'ui.bloodline.vignette.locked', String(index + 1)).replace(FATE_LORE_FLAGS.visible ? '' : '或命紋覺醒', '');
         return { slot: cell.slot, unlocked, line: vignetteText(lookup, 'ui.bloodline.vignette.cell', String(index + 1), label, body) };
     });
-    const rumor = source.bloodlineRumor?.trim();
+    const rumor = visibleFateLines([source.bloodlineRumor?.trim() ?? ''])[0];
     return {
         title: vignetteText(lookup, 'ui.bloodline.vignette.title', source.name ?? ''),
         rumor: rumor || vignetteText(lookup, 'ui.bloodline.vignette.no_rumor'),

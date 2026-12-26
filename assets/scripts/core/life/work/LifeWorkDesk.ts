@@ -2,6 +2,7 @@
  * LifeWorkDesk — 打工的唯一結算入口：檢查能不能打工 → 判定結果 → 發工錢 → 記次數、加技能經驗並存檔。
  * 純邏輯，不依賴 cc。每個場景建一個；畫面只要呼叫 work()，再照結果播動作、台詞與發事件。
  */
+import { isAdultId } from '../../systems/AdultGate';
 import type { EnergyLevel } from '../LifeEnergy';
 import { consumePracticeQuota, practiceRemaining } from '../LifeSkillPracticeQuota';
 import type { PracticeQuotaConfig, PracticeQuotaState } from '../LifeSkillPracticeQuota';
@@ -66,6 +67,8 @@ export class LifeWorkDesk {
     public blockOf(req: LifeWorkRequest): LifeWorkBlock | null {
         const id = req.worker.generalId;
         if (!workJobOf(req.venueId, this.file) || !id) return 'no_job';
+        // 未成年不能進酒館打工
+        if (req.venueId === 'mkt_tavern' && !isAdultId(id)) return 'no_job';
         if (!this.port.purse.ready) return 'closed';
         if (this.port.isBusy(id)) return 'busy';
         if (req.energy === 'exhausted') return 'tired';

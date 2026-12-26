@@ -149,7 +149,8 @@ export function createCoreUxDiplomacySuite(): TestSuite {
     suite.test('翻譯申請檔與備援表同值', () => {
         const root = path.join(__dirname, '..');
         const asked = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/PROG-2-12424.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
-        const known = JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n/zh-TW.json'), 'utf8')) as Record<string, string>;
+        // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
+        const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
         for (const [key, text] of Object.entries(RIVAL_TEXT)) assert.equals(text, want.get(key) ?? known[key], key);
     });

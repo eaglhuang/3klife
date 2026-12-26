@@ -8,7 +8,7 @@
  * Unity 對照：CardDatabase（ScriptableObject），戰鬥場景與選卡場景共用同一個資產。
  */
 import { TroopType } from './Constants';
-import { getFieldDeployFoodCost } from '../systems/SortieDeploy';
+import { getFieldDeployFoodCost, getMilitiaCombatStats } from '../systems/SortieDeploy';
 import { resolveTallyTier } from '../systems/TallyCardStyle';
 import type {
   BattleSkillTargetMode,
@@ -495,4 +495,17 @@ export function bindHeldTallyInstances(
         // 卡面乙版（PROG-2-10131）：品階與星級以持有卡為準
         return { ...card, instanceUid: instance.uid, qualityTier: instance.quality, starLevel: instance.stars };
     });
+}
+
+/** 鄉勇常駐卡（1227-b）：先用步兵圖；攻防是步兵的 40%、生命全額 */
+export function buildMilitiaHandCard(name: string): TallyCardData {
+    const stats = { hp: 120, ...getMilitiaCombatStats({ attack: 35, defense: 25 }) };
+    return {
+        unitType: 'infantry', militia: true, unitName: name, unitSub: '',
+        atk: stats.attack, def: stats.defense, hp: stats.hp, spd: 1,
+        cost: getFieldDeployFoodCost('infantry', true),
+        rarity: 'normal', rarityLabel: '', stars: '★', starLevel: 1, collectionState: 'ACQUIRED',
+        artResource: resolveTallyCardArtResource(TroopType.Infantry),
+        traits: [], abilities: [], desc: '',
+    };
 }

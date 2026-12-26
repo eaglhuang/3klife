@@ -49,3 +49,20 @@ export function sceneGambitNotice(outcome: SceneGambitOutcome): string {
     const stat = outcome.reason === 'int' ? '主將智力' : '情報';
     return `${stat} ${outcome.current}，未達 ${outcome.required}，【${label}】留待下一場`;
 }
+
+const HELD_TEXTS = {
+    title: '任務戰法先留著',
+    body: '這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。',
+    ok: '知道了',
+    toggle: '任務戰法：這一關先留著',
+} as const;
+
+/** 本關不發動任務戰法時的一句說明（i18n 鍵 sceneGambit.held.*） */
+export function gambitHeldTexts(lookup: (key: string) => string, tactic: BattleTactic): Record<keyof typeof HELD_TEXTS, string> {
+    const t = (key: keyof typeof HELD_TEXTS): string => {
+        const i18nKey = `sceneGambit.held.${key}`;
+        const found = lookup(i18nKey);
+        return (found && found !== i18nKey ? found : HELD_TEXTS[key]).replace('{0}', battleTacticLabel(tactic));
+    };
+    return { title: t('title'), body: t('body'), ok: t('ok'), toggle: t('toggle') };
+}
