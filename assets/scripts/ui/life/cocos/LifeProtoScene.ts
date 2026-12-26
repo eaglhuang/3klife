@@ -11,6 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
@@ -798,6 +799,8 @@ export class LifeProtoScene extends Component {
     private spotListBtn: Node | null = null;
     private spotListLabel: Label | null = null;
     private spotListRest: PracticeSpot[] = [];
+    /** 開著的「這裡能做什麼」清單的收合；沒開是 null */
+    private closeSpotList: (() => void) | null = null;
     private walletHud: WalletHud | null = null;
     private topBar: LifeStreetTopBar | null = null;
     private talk: LifeStreetStory | null = null;
@@ -4210,7 +4213,14 @@ export class LifeProtoScene extends Component {
         const L = venueListSheet(w, h, this.spotListRest.length + (work ? 1 : 0));
         const font = Math.round(18 * unitOf(w, h));
         const panel = newUiNode(SHOP_PANEL, this.node);
-        const close = (): void => { if (panel.isValid) panel.destroy(); };
+        const close = (): void => {
+            offBack();
+            if (this.closeSpotList === close) this.closeSpotList = null;
+            if (panel.isValid) panel.destroy();
+        };
+        // 返回鍵只收清單
+        const offBack = bindUiBackRequested(services().event, () => { close(); return true; });
+        this.closeSpotList = close;
         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 120));
         placeBox(scrim, -w / 2, -h / 2, w, h);
         onTapButton(scrim, close);
@@ -5815,6 +5825,7 @@ export class LifeProtoScene extends Component {
             this.w = cs.width;
             this.h = cs.height;
             this.streetActs.stopAll();
+            this.closeSpotList?.();
             this.relayout();
             this.reseatActors();
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
@@ -6944,6 +6955,7 @@ export class LifeProtoScene extends Component {
      * 節點已銷毀（isValid 為 false）的頭像不還池、不再碰節點；貼圖 decRef 每張只做一次。
      */
     public onDestroy(): void {
+        this.closeSpotList?.();
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
