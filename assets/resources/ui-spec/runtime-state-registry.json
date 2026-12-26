@@ -76,13 +76,6 @@
       "defaultState": "smoke-zhang-fei"
     },
     {
-      "screenId": "lobby-main-screen",
-      "screenVersion": 2,
-      "provider": "declarative-content",
-      "contentSource": "lobby-main-states-v1",
-      "defaultState": "smoke-default"
-    },
-    {
       "screenId": "lobby-mission-detail-dialog-screen",
       "screenVersion": 1,
       "provider": "declarative-content",

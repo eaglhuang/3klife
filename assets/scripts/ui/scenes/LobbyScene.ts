@@ -32,7 +32,6 @@ import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
 import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgress';
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
-import { isUsableLobbyLeadFrame, presentLobbyLead } from '../core/LobbyLeadPresentation';
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
@@ -404,7 +403,6 @@ import { sceneArtPath } from '../../core/life/LifeSceneArt';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { battleTr } from '../../core/managers/BattleTr';
-import { pendingPrisonerBadgeView } from '../core/PendingPrisonerBadge';
 import { isOnboardingComplete } from '../../core/systems/OnboardingTutorial';
 import { prisonMenuView } from '../core/LobbyPrisonEntry';
 import { PrisonCellPanel, type PrisonCellButtonBinding } from '../core/PrisonCellPanel';
@@ -584,10 +582,12 @@ const FIND_ABOVE_BOTTOM_ROW = 0.16;
 /** 這次執行裡已經收過信箱的日報日期（大廳重載也要記得） */
 let quietDailyFiled = '';
 
+const LOBBY_HIDDEN_TIMEOUT_MS = 45000;
+
 /** 阻擋掛載一定會建的畫面（順序無關）；少列只是少省一趟，不影響掛載。條件式彈窗與點開才建的不列 */
 function lobbyBlockingScreens(orientation: string): string[] {
     return [
-        'lobby-main-screen', orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
+        orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
         'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
         'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
         'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
@@ -602,6 +602,7 @@ export class LobbyScene extends Component {
     /** 武將資料載入（只發一次）；開場優先時提早與面板掛載並行，宿命轉蛋只等它（PROG-2-2223） */
     private _generalsLoad: Promise<GeneralConfig[]> | null = null;
     private _lobbyLoadingHint: Node | null = null;
+    private _hiddenWatchdog: ReturnType<typeof setTimeout> | undefined;
     private _encounters: EncounterConfig[] = [];
     /** 一年六關按季開放的排程（PROG-2-9421）；載入失敗時為 null，代表不設季節閘門 */
     private _stageSeasonSchedule: StageSeasonSchedule | null = null;
@@ -652,7 +653,8 @@ export class LobbyScene extends Component {
     private _detailFindButton: LifeFindButtonHandle | null = null;
     /** Whether the lineage dojo page is currently shown inside the detail panel */
     private _detailDojoPageShown = false;
-    private _lobbyMainHost: UIScreenPreviewHost | null = null;
+    /** UIID.LobbyMain 的空節點：只當城池層（季節 HUD、城池底欄）的開關，沒有自己的畫面 */
+    private _cityLayerNode: Node | null = null;
     private _gachaHost: UIScreenPreviewHost | null = null;
     private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
     /** 府庫常駐小條（PROG-2-10838） */
@@ -903,7 +905,6 @@ export class LobbyScene extends Component {
     private _yearReport: YearReportController<{ node: Node }> | null = null;
     private _prisoner: PrisonerDisposalController | null = null;
     private _prisonerArt: BigImageHandle<SpriteFrame> | null = null;
-    private _pendingBadgeSeq = 0;
     /** 監獄列表彈窗與大廳入口（PROG-2-11639）：列表、三鈕規則都在 PrisonCellPanel */
     private _prisonCell: PrisonCellPanel<UIScreenPreviewHost> | null = null;
     /** 官職晉升解鎖彈窗（PROG-2-9151）：晉升後列出新開放的功能與下一階預告 */
@@ -1129,7 +1130,7 @@ export class LobbyScene extends Component {
     }
 
     async start() {
-        SceneLoadProgress.begin('正在準備大廳');
+        SceneLoadProgress.begin('正在準備大廳', 100);
         try {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
@@ -1148,7 +1149,7 @@ export class LobbyScene extends Component {
         this._offLobbyBridges = [
             bindLobbyShowToast(services().event),
             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
-            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._showSaveApplyRetry(); }),
+            services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._setLobbyHidden(false); this._showSaveApplyRetry(); }),
         ];
         void this._loadLimitedPoolSchedule();
         // 為 LobbyScene 大背板生成穩定的組件背景
@@ -1174,7 +1175,7 @@ export class LobbyScene extends Component {
             this._refreshDetailFindButton();
         }
 
-        installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
+        installSavePausedHint(() => { const blocked = services().saveBlocked; if (blocked) this._setLobbyHidden(false); return blocked; }, () => this._savePausedText(), {
             stale: () => services().saveStaleTab,
             copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
             reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
@@ -1193,7 +1194,7 @@ export class LobbyScene extends Component {
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
         this._fromRotate = consumeOrientationReload();
         const mounts: Array<() => Promise<void>> = [
-            () => this._mountLobbyMainHub(),
+            () => this._mountCityLayer(),
             () => this._mountLobbyBackdrop(),
             () => this._mountSecondaryMainHubs(),
             () => this._mountSeasonHud(),
@@ -1279,6 +1280,8 @@ export class LobbyScene extends Component {
         if (!services().session.shouldShowOpeningRedFace) this._deferredMounts.unshift({ id: 'RedFaceShowcase', run: () => this._mountRedFaceShowcase() });
         await prefetchScreenSpecs(services().specLoader, lobbyBlockingScreens(peekOrientation()), peekOrientation());
         if (!this.node?.isValid) return;
+        // 掛面板期間整個大廳不顯示，只留載入條；開場故事要邊看邊載，不蓋
+        if (!openingFirst) this._setLobbyHidden(true);
         for (let index = 0; index < mounts.length; index++) {
             const mount = mounts[index];
             // 單一面板掛載失敗（舊存檔資料、畫面規格載入錯誤）只記錄並跳過，
@@ -1294,6 +1297,8 @@ export class LobbyScene extends Component {
             if (!this.node?.isValid) return;
             if (openingFirst) this._keepOpeningOnTop();
             this._keepTodayThreeOnTop();
+            // 掛面板佔前 80%，其後讀資料到大廳開好
+            SceneLoadProgress.report(Math.floor(((index + 1) / mounts.length) * 80), 100);
         }
         if (!this.node?.isValid) return;
         await this._ensureAnnualRankingConfig();
@@ -1305,7 +1310,6 @@ export class LobbyScene extends Component {
         this._lobbyLoadingHint?.destroy();
         this._lobbyLoadingHint = null;
         this._openingPanels?.refreshOnboarding();
-        this._refreshPendingPrisonerBadge();
         this._refreshPopupAvailability();
         // 轉手機重載大廳：還沒收下的換季頁補開
         this._seasonWrap.show();
@@ -1408,12 +1412,6 @@ export class LobbyScene extends Component {
         this._bindYearEndReward();
         void this._fillVacantLead();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
-        SceneLoadProgress.complete();
-        // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
-        this._openingPanels?.refreshOpeningLetter();
-        // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
-        if (entryAction === 'openNow') this._openDailyReportIfPending();
-        else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
         const offerPopup = this._wishOffer.openingOfferPopup;
         if (entryAction === 'mailbox') this._wishOffer.fileQuietOfferNote(); // 戰後靜默閘：紅顏來信收進信箱
@@ -1431,6 +1429,13 @@ export class LobbyScene extends Component {
 
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
+        this._setLobbyHidden(false);
+        SceneLoadProgress.complete();
+        // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
+        this._openingPanels?.refreshOpeningLetter();
+        // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
+        if (entryAction === 'openNow') this._openDailyReportIfPending();
+        else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
         // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
         this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
             t: (key) => services().i18n.t(key),
@@ -1442,6 +1447,8 @@ export class LobbyScene extends Component {
         void this._startQaFamily();
         void this._runDeferredMounts();
         } catch (error) {
+            // 大廳開好前就失敗：不亮出半成品，停在載入頁（失敗字樣＋重新載入鈕）
+            clearTimeout(this._hiddenWatchdog);
             SceneLoadProgress.fail();
             UCUFLogger.error(LogCategory.LIFECYCLE, '[LobbyScene] 初始化失敗', error);
         }
@@ -1593,6 +1600,8 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        clearTimeout(this._hiddenWatchdog);
+        SceneLoadProgress.block(false);
         this._outingFlow?.dispose();
         clearReturnFromBattle();
         // 還沒回答就離開大廳：立刻收掉，提議放回去
@@ -5878,6 +5887,16 @@ export class LobbyScene extends Component {
     }
 
     /** 開場走完但大廳還沒掛完時的整備提示，避免黑畫面（PROG-2-2223）；大廳掛完即移除。 */
+    private _setLobbyHidden(hidden: boolean): void {
+        if (!this.node?.isValid) return;
+        const opacity = this.node.getComponent(UIOpacity) ?? (hidden ? this.node.addComponent(UIOpacity) : null);
+        if (opacity) opacity.opacity = hidden ? 0 : 255;
+        SceneLoadProgress.block(hidden);
+        clearTimeout(this._hiddenWatchdog);
+        // 讀檔卡住不回應時不能一直黑著：給重新載入鈕；之後載完仍照常亮出
+        if (hidden) this._hiddenWatchdog = setTimeout(() => SceneLoadProgress.fail(), LOBBY_HIDDEN_TIMEOUT_MS);
+    }
+
     private _showLobbyLoadingHint(): void {
         if (this._lobbyLoadingHint || this._openingUiReady) return;
         const node = new Node('LobbyLoadingHint');
@@ -6934,7 +6953,6 @@ export class LobbyScene extends Component {
         }
         // 新手引導未看完時維持在大堂之上（PROG-2-2222：大堂改在開場結束才開，不能蓋住引導）
         this._openingPanels?.refreshOnboarding();
-        this._refreshPendingPrisonerBadge();
         // 大堂剛啟用的這一幀 Widget 尚未對齊，下一幀再定位一次聚焦框（PROG-2-2226）
         this.scheduleOnce(() => { this._openingPanels?.refreshOnboarding(); }, 0);
         this._sortieHint?.refresh();
@@ -8450,7 +8468,6 @@ export class LobbyScene extends Component {
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshPrisonerPopup();
-        this._refreshPendingPrisonerBadge();
     }
 
     private _closePrisonerPopup(): void {
@@ -8462,43 +8479,7 @@ export class LobbyScene extends Component {
         this._prisonerArt?.release();
         this._prisonerArt = null;
         // 按「稍後」：俘虜仍在待處置清單（已存檔），大廳留縮圖提醒（PROG-2-12381）
-        this._refreshPendingPrisonerBadge();
         this._afterPrisonerClosed();
-    }
-
-    /** 待處理俘虜縮圖：頭像＋紅點（多位加人數），點了重開俘虜處置；清單空或教學中不顯示 */
-    private _bindPendingPrisonerBadge(binder: UITemplateBinder): void {
-        const entry = binder.getButton('btnPendingPrisoner');
-        if (!entry) return;
-        entry.node.off(Button.EventType.CLICK);
-        entry.node.on(Button.EventType.CLICK, () => { this._openPrisonerPopupIfPending(); }, this);
-        const dot = binder.getLabel('pendingPrisonerDot');
-        if (dot) dot.color = new Color(229, 57, 47, 255);
-        this._refreshPendingPrisonerBadge();
-    }
-
-    private _refreshPendingPrisonerBadge(): void {
-        const binder = this._lobbyMainHost?.binder;
-        const entry = binder?.getButton('btnPendingPrisoner');
-        if (!binder || !entry) return;
-        const session = services().session;
-        const view = pendingPrisonerBadgeView({
-            pending: session.prison.pending,
-            onboardingDone: isOnboardingComplete(session.onboarding),
-            popupOpen: this._prisonerHost?.node.active === true,
-        });
-        entry.node.active = view.visible;
-        if (!view.visible) return;
-        const dot = binder.getLabel('pendingPrisonerDot');
-        if (dot) dot.string = view.dotText;
-        const sprite = binder.getSprite('pendingPrisonerAvatar');
-        const key = view.leadTargetId;
-        if (!sprite || !key) return;
-        const seq = (this._pendingBadgeSeq = (this._pendingBadgeSeq ?? 0) + 1);
-        void loadGeneralAvatar(key).then((frame) => {
-            if (!frame || seq !== this._pendingBadgeSeq || !sprite.isValid) return;
-            sprite.spriteFrame = frame;
-        });
     }
 
     /**
@@ -8873,7 +8854,6 @@ export class LobbyScene extends Component {
 
     private _refreshLeadSelect(): void {
         this._leadSelect?.refresh();
-        this._refreshLobbyLeadPortrait();
     }
 
     /**
@@ -9544,139 +9524,12 @@ export class LobbyScene extends Component {
         }
     }
 
-    private async _mountLobbyMainHub(): Promise<void> {
-        const restored = this._retention.take('LobbyMainHost', this.node);
-        const hostNode = restored ?? this.node.getChildByName('LobbyMainHost') ?? new Node('LobbyMainHost');
-        hostNode.active = false; // 先隱藏，避免 showScreen 期間閃屏
-        hostNode.layer = this.node.layer;
-        if (!hostNode.parent) {
-            hostNode.parent = this.node;
-        }
-
-        this._ensureWidget(hostNode);
-        const backgroundIndex = this.node.getChildByName('Background')?.getSiblingIndex() ?? -1;
-        hostNode.setSiblingIndex(Math.max(backgroundIndex + 1, 0));
-
-        this._lobbyMainHost = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
-        if (!restored || !this._lobbyMainHost.binder) await this._lobbyMainHost.showScreen('lobby-main-screen');
-
-        this._configureLobbyMainHub(this._lobbyMainHost.binder);
-        hostNode.active = false;
-        this._retention.register('LobbyMainHost', hostNode);
-    }
-
-    /** 大廳底部 dock（設計稿：出征編組／出　戰／訓練）：版面轉換只留下空按鈕，這裡補文字並接到既有流程 */
-    private _bindLobbyDock(binder: UITemplateBinder): void {
-        const dock: Array<[string, string, () => void]> = [
-            ['LobbyMainScreen_button_1', '出征編組', () => this._openSortieSetupFromLobby()],
-            ['LobbyMainScreen_button_2', '出　戰', () => this.onClickEnterBattle()],
-            ['LobbyMainScreen_button_3', '訓練', () => this._openNurtureFlow()],
-        ];
-        for (const [id, text, handler] of dock) {
-            const button = binder.getButton(id);
-            if (!button) continue;
-            let label = button.node.getComponentInChildren(Label);
-            if (!label) {
-                const labelNode = new Node('DockLabel');
-                labelNode.layer = button.node.layer;
-                button.node.addChild(labelNode);
-                const size = button.node.getComponent(UITransform)?.contentSize;
-                const transform = labelNode.addComponent(UITransform);
-                if (size) transform.setContentSize(size);
-                label = labelNode.addComponent(Label);
-                label.fontSize = 28;
-                label.lineHeight = 32;
-                label.color = new Color(255, 236, 200, 255);
-                label.horizontalAlign = Label.HorizontalAlign.CENTER;
-                label.verticalAlign = Label.VerticalAlign.CENTER;
-            }
-            label.string = text;
-            button.node.off(Button.EventType.CLICK);
-            button.node.on(Button.EventType.CLICK, handler, this);
-        }
-    }
-
-    private _configureLobbyMainHub(binder: UITemplateBinder | null): void {
-        const generalsButton = binder?.getButton('btnGenerals');
-        const battleButton = binder?.getButton('btnBattle');
-        const shopButton = binder?.getButton('btnShop');
-        const gachaButton = binder?.getButton('btnGacha');
-        const supportCardButton = binder?.getButton('btnSupportCard');
-        const floodBattleButton = binder?.getButton('btnFloodBattle');
-        const spiritFamilyOverviewButton = binder?.getButton('DispatchBoardActionButton');
-
-        if (!binder || !generalsButton || !battleButton || !shopButton || !gachaButton || !supportCardButton || !floodBattleButton) {
-            UCUFLogger.error(LogCategory.LIFECYCLE, '[LobbyScene] lobby-main-screen 缺少 btnGenerals / btnBattle / btnShop / btnGacha / btnSupportCard / btnFloodBattle 綁定');
-            return;
-        }
-
-        generalsButton.node.off(Button.EventType.CLICK, this.onClickGeneralList, this);
-        generalsButton.node.on(Button.EventType.CLICK, this.onClickGeneralList, this);
-
-        battleButton.node.off(Button.EventType.CLICK, this.onClickEnterBattle, this);
-        battleButton.node.on(Button.EventType.CLICK, this.onClickEnterBattle, this);
-
-        shopButton.node.off(Button.EventType.CLICK, this.onClickShopMain, this);
-        shopButton.node.on(Button.EventType.CLICK, this.onClickShopMain, this);
-
-        gachaButton.node.off(Button.EventType.CLICK, this.onClickGachaMain, this);
-        gachaButton.node.on(Button.EventType.CLICK, this.onClickGachaMain, this);
-
-        supportCardButton.node.off(Button.EventType.CLICK, this.onClickSupportCard, this);
-        supportCardButton.node.on(Button.EventType.CLICK, this.onClickSupportCard, this);
-
-        floodBattleButton.node.off(Button.EventType.CLICK, this.onClickFloodBattle, this);
-        floodBattleButton.node.on(Button.EventType.CLICK, this.onClickFloodBattle, this);
-
-        if (spiritFamilyOverviewButton) {
-            spiritFamilyOverviewButton.node.off(Button.EventType.CLICK, this.onClickSpiritFamilyOverview, this);
-            spiritFamilyOverviewButton.node.on(Button.EventType.CLICK, this.onClickSpiritFamilyOverview, this);
-            spiritFamilyOverviewButton.node.active = familyOverviewHotspotVisible(services().session.familySystemUnlocked);
-        }
-
-        this._bindLobbyDock(binder);
-        this._bindPendingPrisonerBadge(binder);
-        this._refreshLobbyLeadPortrait();
-
-        binder.setTexts({
-            HeroWallTitle: '世家巡檢',
-            DailyTitle: '今日世家總覽',
-            DailyBody: '從君主層統覽麾下所有世家、主卡狀態與家族深度，再決定要進入哪一支。',
-            DispatchBoardTitle: '世家總覽入口',
-            DispatchBoardBody: '先看總覽，再進各家的英靈陳列室；武將命頁只在已形成分支時提供捷徑。',
-            DispatchBoardActionLabel: '前往世家總覽',
-        });
-    }
-
-    /** 大廳範例立繪不可冒充玩家主將；清空舊圖後才非同步載入。 */
-    private _refreshLobbyLeadPortrait(retried = false): void {
-        const binder = this._lobbyMainHost?.binder;
-        if (!binder) return;
-        const id = services().session.leadGeneralId;
-        const general = services().session.roster.find(g => g.id === id);
-        const root = binder.getNode('LobbyMainScreen_div_21');
-        const portrait = root?.getChildByName('skinLayer_LobbyMainScreen_div_21_LobbyMainScreen_img_2');
-        const sprite = portrait?.getComponent(Sprite);
-        // 顯示前守衛（PROG-2-12481）：上一輪掛的 SpriteFrame 若已被別處銷毀，先清掉，避免每幀 fillBuffers 拋錯
-        if (sprite?.spriteFrame && !isUsableLobbyLeadFrame(sprite.spriteFrame)) sprite.spriteFrame = null;
-        bindAvatarTalk(portrait, id);
-        void presentLobbyLead(general ?? null, {
-            setTexts: texts => binder.setTexts(texts),
-            setFrame: frame => {
-                if (!sprite) return;
-                if (frame && !isUsableLobbyLeadFrame(frame)) {
-                    // 載入回來的 frame 已失效：清空並只重跑一次，避免無限迴圈
-                    sprite.spriteFrame = null;
-                    if (!retried) this._refreshLobbyLeadPortrait(true);
-                    return;
-                }
-                sprite.spriteFrame = frame;
-            },
-            setVisible: visible => { if (portrait) portrait.active = visible; },
-            load: loadGeneralPortrait,
-            isCurrent: () => !!portrait?.isValid && binder === this._lobbyMainHost?.binder
-                && id === services().session.leadGeneralId,
-        }).catch(error => UCUFLogger.warn(LogCategory.UI, '[LobbyScene] 主將立繪載入失敗', error));
+    private async _mountCityLayer(): Promise<void> {
+        const node = this.node.getChildByName('LobbyMainHost') ?? new Node('LobbyMainHost');
+        node.layer = this.node.layer;
+        if (!node.parent) node.parent = this.node;
+        node.active = false;
+        this._cityLayerNode = node;
     }
 
     /** 百寶閣：精元買道具（經濟系統 §道具定價，PROG-2-2120） */
@@ -9860,7 +9713,6 @@ export class LobbyScene extends Component {
         if (!restored || !host.binder) await host.showScreen(screenId);
         // 名門求親自己依寬度排版，整頁縮放會讓字小於下限
         if (scalable && !host.hasPortraitVariant && hostName !== 'MarriageProposalHost') fitLandscapeHost(hostNode);
-        SceneLoadProgress.step();
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
         host.onOrientationRebuilt = () => {
@@ -11127,13 +10979,6 @@ export class LobbyScene extends Component {
     private _refreshWalletPreviewState(): void {
         const wallet = this._localGachaService.getWalletSnapshot();
         const hold = this._rewardScreen?.hold;
-        const gemText = `玉 ${(hold?.shown('gems', wallet.gems) ?? wallet.gems).toLocaleString('zh-TW')}`;
-        const goldText = `金 ${(hold?.shown('gold', wallet.gold) ?? wallet.gold).toLocaleString('zh-TW')}`;
-
-        this._lobbyMainHost?.binder?.setTexts({
-            ResourceGold: goldText,
-            ResourceGem: gemText,
-        });
 
         // 轉蛋畫面頂部資源列：全部可消耗資源；該池的「我的餘額」由 _applyGachaApiTexts 依池填（PROG-2-9117）
         // 結果畫面共用同一個宿主，只有轉蛋主畫面（有十連鈕）才畫資源列
@@ -11201,28 +11046,22 @@ export class LobbyScene extends Component {
     }
 
     private _createLobbyMainController(): IUIManagedController {
-        if (!this._lobbyMainHost) {
-            throw new Error('[LobbyScene] LobbyMainHost 尚未初始化，無法註冊至 UIManager');
+        const layer = this._cityLayerNode;
+        if (!layer) {
+            throw new Error('[LobbyScene] 城池層尚未建立，無法註冊至 UIManager');
         }
 
         return {
-            node: this._lobbyMainHost.node,
+            node: layer,
             show: async () => {
                 // 新玩家開場（intro／宿命轉蛋／名將登場）未走完前不顯示大廳，開場面板維持最上層；走完由 _advanceOpening 再開（PROG-2-1620）
                 if (this._isOpeningInProgress()) {
-                    this._lobbyMainHost!.node.active = false;
+                    layer.active = false;
                     return;
                 }
-                this._lobbyMainHost!.node.active = true;
-                this._bringNodeToFront(this._lobbyMainHost!.node);
-                await this._lobbyMainHost!.showScreen('lobby-main-screen');
-                this._configureLobbyMainHub(this._lobbyMainHost!.binder);
+                layer.active = true;
+                this._bringNodeToFront(layer);
                 this._refreshWalletPreviewState();
-                // 城池主視覺取代舊的寫死頂列、底部導覽列、dock 與不能點的裝飾導覽（PROG-2-1148）
-                this._lobbyMainHost!.binder?.setActives({
-                    GameplayNavigation: false, LobbyMainScreen_div_3: false, LobbyMainScreen_div_47: false,
-                    LobbyMainScreen_nav_1: false, LobbyMainScreen_div_43: false,
-                });
                 const seasonHudHost = this._seasonHud?.host;
                 if (seasonHudHost) {
                     seasonHudHost.node.active = true;
@@ -11258,13 +11097,12 @@ export class LobbyScene extends Component {
                 this._raisePopupsAboveHall();
                 // 大廳 HUD 拉到最前後，新手教學／開場信件要再壓回最上層，不能被大廳蓋住（PROG-2-1624）
                 this._openingPanels?.refreshOnboarding();
-                this._refreshPendingPrisonerBadge();
-                this._openingPanels?.refreshOpeningLetter();
+                        this._openingPanels?.refreshOpeningLetter();
                 this._refreshPopupAvailability();
                 if (this._seasonChroniclePopup?.isOpen) this._bringNodeToFront(this._seasonChroniclePopup.host!.node);
             },
             hide: () => {
-                this._lobbyMainHost!.node.active = false;
+                layer.active = false;
                 const seasonHudHost = this._seasonHud?.host;
                 if (seasonHudHost) {
                     seasonHudHost.node.active = false;
@@ -11709,16 +11547,7 @@ export class LobbyScene extends Component {
     }
 
     private _openGeneralListFromSmokeEntry(_source: GeneralDetailEntrySmokeSource): void {
-        const host = this._lobbyMainHost;
-        const button = host?.binder?.getButton('btnGenerals') ?? null;
-        if (!host || !button) {
-            throw new Error('[LobbyScene] 正式入口 smoke route 找不到 lobby-main btnGenerals');
-        }
-
-        host.node.active = true;
-        this._bringNodeToFront(host.node);
-        this._configureLobbyMainHub(host.binder);
-        button.node.emit(Button.EventType.CLICK, button);
+        this.onClickGeneralList();
     }
 
     public async previewCharacterDs3Smoke(previewVariant = ''): Promise<void> {

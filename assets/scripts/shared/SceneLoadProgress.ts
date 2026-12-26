@@ -66,6 +66,8 @@ export const SCENE_LOAD_PROGRESS_CSS = `
 `;
 
 let root: HTMLDivElement | null = null;
+/** 大廳隱藏期間擋住點擊與畫面的整頁黑底（畫布看不見時仍收得到觸控） */
+let blocker: HTMLDivElement | null = null;
 let label: HTMLDivElement | null = null;
 let fill: HTMLDivElement | null = null;
 function render(): void {
@@ -102,6 +104,15 @@ export const SceneLoadProgress = {
     },
     /** 目前階段改縮到角落小條（例如開場旁白已出現、大廳仍在後面整備） */
     minimize(): void { if (!sceneLoadState.active) return; sceneLoadState.compact = true; render(); },
+    /** 開關整頁擋板；進度條與重試鈕疊在擋板上面 */
+    block(on: boolean): void {
+        if (typeof document === 'undefined' || !document.body) return;
+        if (!on) { blocker?.remove(); blocker = null; return; }
+        if (blocker) return;
+        blocker = document.createElement('div'); blocker.id = 'scene-load-block';
+        blocker.style.cssText = 'position:fixed;inset:0;background:#000;z-index:2147483646;touch-action:none';
+        document.body.appendChild(blocker);
+    },
     complete(): void {
         sceneLoadState.active = false;
         root?.remove(); root = null; label = null; fill = null;
