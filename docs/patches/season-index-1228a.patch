@@ -1,0 +1,90 @@
+diff --git a/assets/scripts/ui/life/DistrictAssembly.ts b/assets/scripts/ui/life/DistrictAssembly.ts
+index 62bc18bc1..2c5ddafc5 100644
+--- a/assets/scripts/ui/life/DistrictAssembly.ts
++++ b/assets/scripts/ui/life/DistrictAssembly.ts
+@@ -96,6 +96,12 @@ export function multiplyTint(a: string | null, b: string | null): string | null
+     return '#' + [0, 1, 2].map((i) => ((part(a, i) * part(b, i) / 255 + 0.5) | 0).toString(16).padStart(2, '0')).join('');
+ }
+ 
++/** 遊戲季節（1 春～4 冬，同 GameClock.currentSeason）→ 分區地圖的季節名 */
++export function districtSeasonOfIndex(seasonIndex: number): DistrictSeason {
++    const seasons: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
++    return seasons[(((Math.floor(seasonIndex) - 1) % 4) + 4) % 4];
++}
++
+ /** 照畫的先後排好：地面 → 影子 → 積木（遠的先畫；同一條底線依層次） */
+ export function composeDistrict(layout: DistrictLayout, catalog: DistrictCatalog, season: DistrictSeason): DistrictDraw[] {
+     const pieceOf = (id: string): DistrictPiece => {
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index cd3575434..6bab16352 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -17,6 +17,7 @@ import type { CityMapData, CityNavState, CitySpot, CitySpotAction } from '../../
+ import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+ import { ArtRefKeeper } from '../ArtRefKeeper';
+ import { LifeMarketMapView } from './LifeMarketMapView';
++import { districtSeasonOfIndex } from '../DistrictAssembly';
+ import { districtSceneOf } from '../DistrictScenes';
+ import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
+ import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
+@@ -66,7 +67,6 @@ const C_CLEAR = lifeColor('lifeWhite', 0);
+ /** 第一、二層重要武將多久看一次有沒有換地點 */
+ const PEOPLE_CHECK_SEC = 1;
+ /** 城市圖季節序（0 春起）→ 積木染色 */
+-const DISTRICT_SEASONS: readonly DistrictSeason[] = ['spring', 'summer', 'autumn', 'winter'];
+ 
+ const DISTRICTS = (districtsJson as unknown as { districts: LifeDistrict[] }).districts;
+ 
+@@ -492,8 +492,7 @@ export class LifeCityMapPanel extends Component {
+     }
+ 
+     private districtSeason(): DistrictSeason {
+-        const i = this.host.weather?.().seasonIndex ?? 1;
+-        return DISTRICT_SEASONS[((i % 4) + 4) % 4];
++        return districtSeasonOfIndex(this.host.weather?.().seasonIndex ?? 1);
+     }
+ 
+     private openPerson(id: string, at: { x: number; y: number; r: number; root: Node }, person: LayerPerson | null, barH: number): void {
+diff --git a/tests/SeasonIndexBase.test.ts b/tests/SeasonIndexBase.test.ts
+new file mode 100644
+index 000000000..695c70f5c
+--- /dev/null
++++ b/tests/SeasonIndexBase.test.ts
+@@ -0,0 +1,37 @@
++// 季節編號 1 春～4 冬（GameClock.currentSeason）在各畫面的對照
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++import themeJson from '../assets/resources/data/hall-map/hall-theme.json';
++import { districtSeasonOfIndex } from '../assets/scripts/ui/life/DistrictAssembly';
++import { seasonOfQuarter } from '../assets/scripts/core/life/LifeClock';
++import { resolveHallTheme, type HallThemeConfig } from '../assets/scripts/core/systems/HallTheme';
++import { resolveAmbientPlan } from '../assets/scripts/core/systems/AmbientWeatherFx';
++
++const FOUR = ['spring', 'summer', 'autumn', 'winter'];
++
++export function createSeasonIndexBaseSuite(): TestSuite {
++    const suite = new TestSuite('季節編號起算');
++
++    suite.test('分區地圖：1～4＝春夏秋冬', () => {
++        assert.equals(FOUR.join(), [1, 2, 3, 4].map(districtSeasonOfIndex).join());
++        const panel = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeCityMapPanel.ts'), 'utf8');
++        assert.contains(panel, 'return districtSeasonOfIndex(this.host.weather?.().seasonIndex ?? 1);');
++    });
++
++    suite.test('大街：第 1～4 季＝春夏秋冬', () => {
++        assert.equals(FOUR.join(), [1, 2, 3, 4].map(seasonOfQuarter).join());
++    });
++
++    suite.test('大廳背景：1～4＝春夏秋冬', () => {
++        const themes = [1, 2, 3, 4].map((seasonIndex) => resolveHallTheme({ seasonIndex, hour: 12, portrait: false }, themeJson as unknown as HallThemeConfig));
++        assert.equals(FOUR.join(), themes.map((t) => t.season).join());
++    });
++
++    suite.test('粒子：晴天時春櫻、秋楓，夏冬沒有', () => {
++        const dry = [1, 2, 3, 4].map((seasonIndex) => resolveAmbientPlan({ weather: 'clear', seasonIndex, dateKey: '2026-01-01' }).effects.join('+'));
++        assert.equals('sakura||maple|', dry.join('|'));
++    });
++
++    return suite;
++}
