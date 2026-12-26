@@ -1,0 +1,721 @@
+From 60b5e070f7f81954c49cd806ef75093573a8666b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:06:21 +0000
+Subject: [PATCH 1/3] =?UTF-8?q?fix(life):=20=E6=94=B6=E8=B3=BC=E3=80=81?=
+ =?UTF-8?q?=E9=9B=9C=E8=B2=A8=E9=8B=AA=E3=80=81=E5=9C=B0=E9=BB=9E=E5=81=B6?=
+ =?UTF-8?q?=E9=81=87=E4=B8=89=E9=9D=A2=E6=9D=BF=E8=B7=91=E4=BD=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+收購與偶遇的根節點沒移到左下；雜貨鋪、偶遇按中心錨點寫座標。
+偶遇選項掉出底板、與離開鈕重疊，面板加高重排；雜貨鋪列表放不下時分頁。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/ui/life/cocos/GroceryShopPanel.ts |  78 ++++++---
+ .../ui/life/cocos/LifeEncounterPanel.ts       |  21 +--
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   |   2 +
+ tests/LifePanelGeometry.test.ts               | 161 ++++++++++++++++++
+ 4 files changed, 231 insertions(+), 31 deletions(-)
+ create mode 100644 tests/LifePanelGeometry.test.ts
+
+diff --git a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+index 928ef3e46..c83d8795b 100644
+--- a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
++++ b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+@@ -12,7 +12,9 @@ import { tapGuard } from '../../../core/systems/TapGuardCore';
+ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
+ import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+-import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, onTapButton, placeBox, setBoxColor } from './LifeUiKit';
++import { makePager, type Pager } from './LifeListingBoardPanel';
++import { pageRange } from '../LifeListingBoardModel';
+ import type { Translate } from './LifePanelView';
+ 
+ const C_SCRIM = new Color(0, 0, 0, 150);
+@@ -45,6 +47,16 @@ export interface GroceryShopPanelDeps {
+ 
+ interface RowNodes { root: Node; name: Label; info: Label; btn: Node; btnLabel: Label }
+ 
++const ROW_H = 64;
++const ROW_GAP = 8;
++const PAGER_H = 60;
++
++/** 以父節點中心為原點擺放（cx、cy 是子節點中心）；節點錨點都在左下 */
++function placeAt(n: Node, cx: number, cy: number, w: number, h: number): void {
++    const p = n.parent!.getComponent(UITransform)!;
++    placeBox(n, p.width / 2 + cx - w / 2, p.height / 2 + cy - h / 2, w, h);
++}
++
+ const { ccclass } = _decorator;
+ 
+ @ccclass('GroceryShopPanel')
+@@ -58,6 +70,9 @@ export class GroceryShopPanel extends Component {
+     private practiceRoot!: Node;
+     private msg!: Label;
+     private silverLabel!: Label;
++    private pager!: Pager;
++    private page = 0;
++    private perPage = 1;
+ 
+     /** 建立面板（掛在 parent 底下，全螢幕遮罩＋中央面板） */
+     public static open(parent: Node, deps: GroceryShopPanelDeps): GroceryShopPanel {
+@@ -78,27 +93,29 @@ export class GroceryShopPanel extends Component {
+         const pt = root.parent?.getComponent(UITransform);
+         const W = pt ? pt.width : 1280;
+         const H = pt ? pt.height : 720;
+-        placeBox(root, 0, 0, W, H);
+-        makeBox(root, 'Scrim', C_SCRIM);
++        placeBox(root, -W * (pt ? pt.anchorX : 0), -H * (pt ? pt.anchorY : 0), W, H);
++        const scrim = makeBox(root, 'Scrim', C_SCRIM);
++        placeBox(scrim, 0, 0, W, H);
++        onTapButton(scrim, () => undefined); // 吃掉點擊，不穿到後面大街
+         const pw = W * 0.6;
+         const ph = H * 0.8;
+         const panel = makeBox(root, 'Panel', C_PANEL);
+-        placeBox(panel, 0, 0, pw, ph);
++        placeAt(panel, 0, 0, pw, ph);
+         const t = this.deps.t;
+ 
+         const title = makeLabel(panel, 'Title', 36, C_TEXT);
+-        placeBox(title.node, 0, ph * 0.42, pw * 0.9, 56);
++        placeAt(title.node, 0, ph * 0.42, pw * 0.9, 56);
+         title.string = t('life.grocery.title');
+ 
+         this.silverLabel = makeLabel(panel, 'Silver', PHONE_MIN_FONT, C_SUB, 'right');
+-        placeBox(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
++        placeAt(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
+ 
+         TABS.forEach((id, i) => {
+             const btn = makeBox(panel, `Tab_${id}`, C_TAB);
+             const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+             lb.string = t(`life.grocery.tab.${id}`);
+             const x = -pw * 0.3 + i * pw * 0.3;
+-            placeBox(btn, x, ph * 0.32, pw * 0.27, 60);
++            placeAt(btn, x, ph * 0.32, pw * 0.27, 60);
+             placeBox(lb.node, 0, 0, pw * 0.27, 60);
+             btn.on(Node.EventType.TOUCH_END, () => this.showTab(id));
+             this.tabBtns.push(btn);
+@@ -106,33 +123,51 @@ export class GroceryShopPanel extends Component {
+         });
+ 
+         this.listRoot = newUiNode('List', panel);
+-        placeBox(this.listRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
++        placeAt(this.listRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
+ 
+         this.practiceRoot = newUiNode('Practice', panel);
+-        placeBox(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
++        placeAt(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
+         const hint = makeLabel(this.practiceRoot, 'Hint', PHONE_MIN_FONT, C_SUB);
+-        placeBox(hint.node, 0, ph * 0.12, pw * 0.8, 60);
++        placeAt(hint.node, 0, ph * 0.12, pw * 0.8, 60);
+         hint.string = t('life.grocery.practice_hint');
+         const pbtn = makeBox(this.practiceRoot, 'PracticeBtn', C_BTN);
+         const plb = makeLabel(pbtn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         plb.string = t('life.grocery.practice_btn');
+-        placeBox(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
++        placeAt(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
+         placeBox(plb.node, 0, 0, pw * 0.4, 68);
+         pbtn.on(Node.EventType.TOUCH_END, () => this.deps.onPractice());
+ 
+         this.msg = makeLabel(panel, 'Msg', PHONE_MIN_FONT, C_SUB);
+-        placeBox(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
++        placeAt(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
+ 
+         const close = makeBox(panel, 'Close', C_CLOSE);
+         const cl = makeLabel(close, 'Text', PHONE_MIN_FONT, C_TEXT);
+         cl.string = t('life.grocery.close');
+-        placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
++        placeAt(close, 0, -ph * 0.46, pw * 0.25, 60);
+         placeBox(cl.node, 0, 0, pw * 0.25, 60);
+         close.on(Node.EventType.TOUCH_END, () => this.deps.onClose());
++
++        // 翻頁列放在訊息列上方；列表放不下的品項與作品分頁看
++        const pagerBottom = -ph * 0.4 + 26;
++        this.pager = makePager(panel, pw * 0.25, ph / 2 + pagerBottom, pw * 0.5, PAGER_H, (delta) => {
++            this.page += delta;
++            this.refresh();
++        });
++        const room = ph * (-0.06 + 0.33) - (pagerBottom + PAGER_H); // 列表上緣到翻頁列上緣
++        this.perPage = Math.max(1, Math.floor((room + ROW_GAP) / (ROW_H + ROW_GAP)));
++    }
++
++    /** 這一頁要畫的那幾件；順便更新翻頁列 */
++    private pageOf<T>(all: readonly T[]): T[] {
++        const range = pageRange(all.length, this.perPage, this.page);
++        this.page = range.page;
++        this.pager.show(range.page, range.pageCount);
++        return all.slice(range.start, range.end);
+     }
+ 
+     public showTab(id: GroceryTabId): void {
+         this.tab = id;
++        this.page = 0;
+         TABS.forEach((tid, i) => {
+             setBoxColor(this.tabBtns[i], tid === id ? C_TAB_ON : C_TAB);
+         });
+@@ -147,11 +182,12 @@ export class GroceryShopPanel extends Component {
+         this.silverLabel.string = `${t('life.wallet.silver')}：${this.deps.controller.silver}`;
+         if (this.tab === 'buy') this.renderBuy();
+         else if (this.tab === 'sell') this.renderSell();
++        else this.pager.show(0, 1);
+     }
+ 
+     private renderBuy(): void {
+         const t = this.deps.t;
+-        const rows: GroceryBuyRow[] = this.deps.controller.buyRows(this.deps.buyFilter);
++        const rows: GroceryBuyRow[] = this.pageOf(this.deps.controller.buyRows(this.deps.buyFilter));
+         rows.forEach((r, i) => {
+             const row = this.rowAt(i);
+             row.name.string = r.special ? `${t(r.nameKey)}  【${t('life.grocery.tag.special')}】` : t(r.nameKey);
+@@ -166,7 +202,7 @@ export class GroceryShopPanel extends Component {
+ 
+     private renderSell(): void {
+         const t = this.deps.t;
+-        const rows: GroceryWorkRow[] = this.deps.controller.sellRows();
++        const rows: GroceryWorkRow[] = this.pageOf(this.deps.controller.sellRows());
+         if (rows.length === 0) {
+             this.hideRowsFrom(0);
+             this.msg.string = t('life.grocery.sell_empty');
+@@ -216,18 +252,18 @@ export class GroceryShopPanel extends Component {
+         const pt = this.listRoot.getComponent(UITransform);
+         const W = pt ? pt.width : 600;
+         const H = pt ? pt.height : 400;
+-        const rh = 64;
+-        const y = H / 2 - rh / 2 - i * (rh + 8);
+-        placeBox(root, 0, y, W, rh);
++        const rh = ROW_H;
++        const y = H / 2 - rh / 2 - i * (rh + ROW_GAP);
++        placeAt(root, 0, y, W, rh);
+         const bg = makeBox(root, 'Bg', C_ROW);
+         placeBox(bg, 0, 0, W, rh);
+         const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
+-        placeBox(name.node, -W * 0.3, 0, W * 0.4, rh);
++        placeAt(name.node, -W * 0.3, 0, W * 0.4, rh);
+         const info = makeLabel(root, 'Info', PHONE_MIN_FONT, C_SUB, 'right');
+-        placeBox(info.node, W * 0.12, 0, W * 0.3, rh);
++        placeAt(info.node, W * 0.12, 0, W * 0.3, rh);
+         const btn = makeBox(root, 'Btn', C_BTN);
+         const btnLabel = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+-        placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
++        placeAt(btn, W * 0.36, 0, W * 0.18, rh - 12);
+         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
+         return { root, name, info, btn, btnLabel };
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts b/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
+index 8de928b2c..ed6256eb9 100644
+--- a/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeEncounterPanel.ts
+@@ -9,7 +9,7 @@
+  *  - 結算結果交給 onOutcome，好感與銀兩由呼叫端套用（這裡不碰友誼服務或錢包）。
+  * 掛載點：尚未接進 LifeProtoScene（該檔被別張卡鎖住），接線見 PR 說明。
+  */
+-import { _decorator, Color, Component, Label, Node } from 'cc';
++import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import encounterJson from '../../../../resources/data/life-encounter-events.json';
+ import {
+     LifeEncounterModel, fillEncounterName, validateEncounterData,
+@@ -31,7 +31,7 @@ const C_GOLD = new Color(255, 214, 120, 255);
+ const ENCOUNTER_DATA = encounterJson as unknown as EncounterData;
+ 
+ const PANEL_W = 720;
+-const PANEL_H = 460;
++const PANEL_H = 580; // 台詞、回應、提示、三個選項、離開鈕由上往下排得下
+ const BTN_H = 64;
+ const BTN_GAP = 16;
+ const MAX_CHOICES = 3;
+@@ -69,23 +69,24 @@ export class LifeEncounterPanel extends Component {
+         if (opts.model) this.model = opts.model;
+ 
+         const root = newUiNode('LifeEncounterPanelRoot', parent);
+-        placeBox(root, 0, 0, PANEL_W, PANEL_H);
++        const pui = parent.getComponent(UITransform)!;
++        placeBox(root, pui.width * (0.5 - pui.anchorX) - PANEL_W / 2, pui.height * (0.5 - pui.anchorY) - PANEL_H / 2, PANEL_W, PANEL_H);
+ 
+         const scrim = makeBox(root, 'Scrim', C_SCRIM);
+-        placeBox(scrim, 0, 0, 4000, 4000);
++        placeBox(scrim, PANEL_W / 2 - 2000, PANEL_H / 2 - 2000, 4000, 4000);
+         scrim.on(Node.EventType.TOUCH_END, () => undefined);
+ 
+         const panel = makeBox(root, 'Panel', C_PANEL);
+         placeBox(panel, 0, 0, PANEL_W, PANEL_H);
+ 
+-        this.lineLb = this.addText(panel, 'Line', 0, 150, PANEL_W - 60, 110, 26, C_TEXT);
+-        this.replyLb = this.addText(panel, 'Reply', 0, 10, PANEL_W - 60, 70, 22, C_SUB);
+-        this.hintLb = this.addText(panel, 'Hint', 0, -48, PANEL_W - 60, 40, 20, C_GOLD);
++        this.lineLb = this.addText(panel, 'Line', 30, 452, PANEL_W - 60, 110, 26, C_TEXT);
++        this.replyLb = this.addText(panel, 'Reply', 30, 374, PANEL_W - 60, 70, 22, C_SUB);
++        this.hintLb = this.addText(panel, 'Hint', 30, 328, PANEL_W - 60, 40, 20, C_GOLD);
+ 
+         for (let i = 0; i < MAX_CHOICES; i++) {
+             const btn = makeBox(panel, `Choice${i}`, C_BTN);
+-            const y = -100 - i * (BTN_H + BTN_GAP);
+-            placeBox(btn, 0, y, PANEL_W - 80, BTN_H);
++            const y = 256 - i * (BTN_H + BTN_GAP);
++            placeBox(btn, 40, y, PANEL_W - 80, BTN_H);
+             const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
+             fitLabel(lb, PANEL_W - 80, BTN_H, 16);
+             btn.active = false;
+@@ -95,7 +96,7 @@ export class LifeEncounterPanel extends Component {
+         }
+ 
+         const closeBtn = makeBox(panel, 'Close', C_CLOSE);
+-        placeBox(closeBtn, 0, -PANEL_H / 2 + 44, 200, 56);
++        placeBox(closeBtn, (PANEL_W - 200) / 2, 20, 200, 56);
+         this.closeLb = makeLabel(closeBtn, 'Text', PHONE_MIN_FONT, C_TEXT);
+         fitLabel(this.closeLb, 200, 56, 12);
+         this.closeLb.string = this.t('life.encounter.close');
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index ce9be261d..c1eec3423 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -5593,6 +5593,7 @@ export class LifeProtoScene extends Component {
+         this.pageReopeners[MARKET_SELL_PANEL] = () => this.openMarketSell();
+         const root = newUiNode(MARKET_SELL_PANEL, this.node);
+         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
++        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
+         const panel = root.addComponent(LifeMarketSellPanel);
+         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
+         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
+@@ -5621,6 +5622,7 @@ export class LifeProtoScene extends Component {
+             const fresh = newUiNode(ENCOUNTER_PANEL, this.node);
+             root = fresh;
+             fresh.getComponent(UITransform)!.setContentSize(this.w, this.h);
++            fresh.setPosition(-this.w / 2, -this.h / 2, 0);
+             const panel = fresh.addComponent(LifeEncounterPanel);
+             panel.build(fresh, {
+                 t: this.t,
+diff --git a/tests/LifePanelGeometry.test.ts b/tests/LifePanelGeometry.test.ts
+new file mode 100644
+index 000000000..3f6818828
+--- /dev/null
++++ b/tests/LifePanelGeometry.test.ts
+@@ -0,0 +1,161 @@
++// 生活圈三個面板（收購、雜貨鋪、地點偶遇）的幾何：直 390×844／橫 844×390 對應的設計尺寸下，
++// 可點節點都要在畫面內、在底板內、彼此不重疊。用假的 cc 節點算座標（錨點＋位置逐層累加）。
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++const SIZES: readonly [number, number][] = [[1080, 2337], [2337, 1080]];
++
++/** 暫時換掉 cc 替身缺的部分與服務層；結束後全部還原 */
++async function withFakeCc(services: Record<string, unknown>, run: (cc: any) => Promise<void>): Promise<void> {
++    const cc = require('cc');
++    const NP = cc.Node.prototype;
++    class UT {
++        node: any; width = 100; height = 100; anchorX = 0.5; anchorY = 0.5;
++        setContentSize(w: number, h: number): void { this.width = w; this.height = h; }
++        setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y; }
++        get contentSize(): { width: number; height: number } { return { width: this.width, height: this.height }; }
++    }
++    const patches: [any, string, unknown][] = [
++        [cc, 'UITransform', UT],
++        [cc, 'Color', class {}],
++        [cc, 'Texture2D', class { static PixelFormat = { RGBA8888: 0 }; reset(): void {} uploadData(): void {} addRef(): void {} decRef(): void {} }],
++        [NP, 'addChild', function (this: any, c: any) { if (c.parent !== this) { this.children.push(c); c.parent = this; } }],
++        [NP, 'setPosition', function (this: any, x: number, y: number) { this.position = { x, y }; }],
++        [NP, 'once', function () {}],
++        [NP, 'destroy', function () {}],
++    ];
++    const saved = patches.map(([o, k]) => [o, k, Object.getOwnPropertyDescriptor(o, k)] as const);
++    for (const [o, k, v] of patches) Object.defineProperty(o, k, { value: v, configurable: true, writable: true });
++    const sv = require('../assets/scripts/core/managers/ServiceLoader').services();
++    const savedSv = Object.keys(services).map((k) => [k, Object.getOwnPropertyDescriptor(sv, k)] as const);
++    for (const k of Object.keys(services)) Object.defineProperty(sv, k, { get: () => services[k], configurable: true });
++    try {
++        await run(cc);
++    } finally {
++        for (const [o, k, d] of saved) { if (d) Object.defineProperty(o, k, d); else delete o[k]; }
++        for (const [k, d] of savedSv) { if (d) Object.defineProperty(sv, k, d); else delete sv[k]; }
++    }
++}
++
++/** 畫面中心為原點的場景根節點（同 LifeProtoScene） */
++function sceneRoot(cc: any, w: number, h: number): any {
++    const root = new cc.Node('life');
++    root.addComponent(cc.UITransform).setContentSize(w, h);
++    return root;
++}
++
++interface Box { name: string; x0: number; y0: number; x1: number; y1: number }
++
++/** 看得到的可點節點與底板（遮罩只擋點擊、不算） */
++function collect(cc: any, root: any): { taps: Box[]; plate: Box } {
++    const taps: Box[] = [];
++    let plate: Box | null = null;
++    const walk = (n: any, ox: number, oy: number, path: string): void => {
++        if (n.active === false) return;
++        const ui = n.getComponent(cc.UITransform);
++        const x = ox + (n.position?.x ?? 0);
++        const y = oy + (n.position?.y ?? 0);
++        const name = `${path}/${n.name}`;
++        if (ui) {
++            const box = { name, x0: x - ui.width * ui.anchorX, y0: y - ui.height * ui.anchorY, x1: x + ui.width * (1 - ui.anchorX), y1: y + ui.height * (1 - ui.anchorY) };
++            if (n.name === 'Card' || n.name === 'Panel') plate = box;
++            else if (n.name !== 'Scrim' && (n._events.get('touch-end') ?? []).length > 0) taps.push(box);
++        }
++        for (const c of n.children) walk(c, x, y, name);
++    };
++    walk(root, 0, 0, '');
++    if (!plate) throw new Error('找不到底板');
++    return { taps, plate };
++}
++
++function problems(cc: any, root: any, w: number, h: number): string[] {
++    const { taps, plate } = collect(cc, root);
++    const out: string[] = [];
++    const inside = (a: Box, b: Box): boolean => a.x0 >= b.x0 - 0.5 && a.y0 >= b.y0 - 0.5 && a.x1 <= b.x1 + 0.5 && a.y1 <= b.y1 + 0.5;
++    const screen = { name: 'screen', x0: -w / 2, y0: -h / 2, x1: w / 2, y1: h / 2 };
++    if (!inside(plate, screen)) out.push(`底板出畫面 x ${plate.x0}..${plate.x1} y ${plate.y0}..${plate.y1}`);
++    for (const t of taps) {
++        if (!inside(t, screen)) out.push(`出畫面 ${t.name}`);
++        if (!inside(t, plate)) out.push(`出底板 ${t.name}`);
++    }
++    for (let i = 0; i < taps.length; i++) {
++        for (let j = i + 1; j < taps.length; j++) {
++            const a = taps[i];
++            const b = taps[j];
++            if (a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5) out.push(`重疊 ${a.name} × ${b.name}`);
++        }
++    }
++    assert.isTrue(taps.length > 0, '沒有任何可點節點');
++    return out;
++}
++
++const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 10));
++
++export function createLifePanelGeometrySuite(): TestSuite {
++    const suite = new TestSuite('生活面板幾何');
++
++    suite.test('雜貨鋪收購：直橫的可點節點都在畫面與底板內、不重疊', async () => {
++        const api = { cmd: async () => ({ ok: true, result: { silver: 0, prices: [], rows: [], items: [] } }) };
++        await withFakeCc({ api }, async (cc) => {
++            const proto = require('../assets/scripts/ui/life/cocos/LifeProtoScene').LifeProtoScene.prototype;
++            for (const [w, h] of SIZES) {
++                const root = sceneRoot(cc, w, h);
++                proto.openMarketSell.call({ node: root, w, h, t: (k: string) => k, pageReopeners: {}, pageClosers: {}, openSkillPractice() {} });
++                await tick();
++                const card = root.getChildByName('LifeMarketSell').getChildByName('Card');
++                const rows = card.children.filter((c: any) => /^Row\d/.test(c.name));
++                const guide = [card.getChildByName('GuideBtn'), card.getChildByName('GuideHit')];
++                // 有貨：列都在、引導鈕不在
++                rows.forEach((r: any) => { r.active = true; });
++                guide.forEach((g: any) => { g.active = false; });
++                assert.equals('', problems(cc, root, w, h).join('；'), `有貨 ${w}x${h}`);
++                rows.forEach((r: any) => { r.active = false; });
++                guide.forEach((g: any) => { g.active = true; });
++                assert.equals('', problems(cc, root, w, h).join('；'), `空庫房 ${w}x${h}`);
++            }
++        });
++    });
++
++    suite.test('雜貨鋪：買、賣（很多作品要翻頁）、練手藝三頁都在畫面與底板內、不重疊', async () => {
++        await withFakeCc({}, async (cc) => {
++            const { GroceryShopPanel } = require('../assets/scripts/ui/life/cocos/GroceryShopPanel');
++            const many = Array.from({ length: 30 }, (_, i) => ({ uid: `u${i}`, itemId: `i${i}`, recipeId: 'r', quality: 'q', nameKey: `n${i}`, price: 1, arrow: '', sellable: true, special: false }));
++            const controller = { silver: 0, buyRows: () => many.slice(0, 8), sellRows: () => many };
++            for (const [w, h] of SIZES) {
++                const root = sceneRoot(cc, w, h);
++                const panel = GroceryShopPanel.open(root, { t: (k: string) => k, controller, workName: (u: string) => u, onPractice() {}, onClose() {} });
++                for (const tab of ['buy', 'sell', 'practice']) {
++                    panel.showTab(tab);
++                    assert.equals('', problems(cc, root, w, h).join('；'), `${tab} ${w}x${h}`);
++                }
++                // 賣的 30 件翻頁看得完
++                panel.showTab('sell');
++                const seen = new Set<string>();
++                const plate = root.getChildByName('GroceryShopPanel').getChildByName('Panel');
++                const next = plate.getChildByName('Pager').getChildByName('Next');
++                for (let p = 0; p < 30; p++) {
++                    for (const r of plate.getChildByName('List').children) if (r.active !== false) seen.add(r.getChildByName('Name').components?.string ?? r.getChildByName('Name').getComponent(cc.Label).string);
++                    next.emit('touch-end');
++                }
++                assert.equals(30, seen.size, `翻頁看到的件數 ${w}x${h}`);
++            }
++        });
++    });
++
++    suite.test('地點偶遇：三個選項與離開鈕在畫面與底板內、不重疊', async () => {
++        const { LifeEncounterModel } = require('../assets/scripts/ui/life/LifeEncounterModel');
++        const model = new LifeEncounterModel(require('../assets/resources/data/life-encounter-events.json'));
++        await withFakeCc({ session: { lifeEncounterModel: model, roster: [] } }, async (cc) => {
++            const proto = require('../assets/scripts/ui/life/cocos/LifeProtoScene').LifeProtoScene.prototype;
++            for (const [w, h] of SIZES) {
++                const root = sceneRoot(cc, w, h);
++                proto.openEncounter.call({ node: root, w, h, t: (k: string) => k, encounterSilverPort: () => ({}), encounterNotAppliedText: () => '' }, 'none');
++                const panel = root.getChildByName('LifeEncounter').getChildByName('LifeEncounterPanelRoot').getChildByName('Panel');
++                panel.children.forEach((c: any) => { c.active = true; });
++                assert.equals('', problems(cc, root, w, h).join('；'), `${w}x${h}`);
++            }
++        });
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
+
+From b4d1e8e55de16782d2624848b4eccc08ac3459dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:06:40 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?fix(battle):=20=E6=8C=89=E5=85=88=E4=B8=8D?=
+ =?UTF-8?q?=E6=89=93=E5=BE=8C=E8=88=8A=20start()=20=E4=B8=8D=E5=86=8D?=
+ =?UTF-8?q?=E7=B9=BC=E7=BA=8C=E8=BC=89=E5=85=A5=E3=80=81=E4=B8=8D=E8=B7=B3?=
+ =?UTF-8?q?=E9=87=8D=E8=BC=89=E9=9D=A2=E6=9D=BF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/battle/views/BattleRotateGate.ts  |  6 ++-
+ assets/scripts/battle/views/BattleScene.ts    | 12 +++--
+ tests/BattleLeaveBeforeStart.test.ts          | 46 +++++++++++++++++++
+ 3 files changed, 59 insertions(+), 5 deletions(-)
+ create mode 100644 tests/BattleLeaveBeforeStart.test.ts
+
+diff --git a/assets/scripts/battle/views/BattleRotateGate.ts b/assets/scripts/battle/views/BattleRotateGate.ts
+index 7a94d7b8d..84a2f2b63 100644
+--- a/assets/scripts/battle/views/BattleRotateGate.ts
++++ b/assets/scripts/battle/views/BattleRotateGate.ts
+@@ -62,7 +62,6 @@ export class BattleRotateGate extends Component {
+   private _width = 0;
+   /** 每場一個新實例＝新場狀態；進場時的「仍要繼續」次數，之後變大代表本場按過 */
+   private _continueCountAtAttach = getContinueAnywayCount();
+-  /** 本場按過「先不打」 */
+   private _dismissed = false;
+   private _probe: RotateGateBattleProbe | null = null;
+ 
+@@ -71,6 +70,11 @@ export class BattleRotateGate extends Component {
+     this._probe = probe;
+   }
+ 
++  /** 本場按過「先不打」 */
++  public get dismissed(): boolean {
++    return this._dismissed;
++  }
++
+   public get blocking(): boolean {
+     return this._cover?.active === true;
+   }
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 2bfc0cd47..52a58e1b5 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -227,8 +227,9 @@ export class BattleScene extends Component {
+   }
+ 
+   /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
+-  private async _waitForLandscape(): Promise<void> {
+-    if (!this._rotateGate?.blocking) return;
++  /** 回 false＝玩家按了「先不打」或場景已銷毀，start() 不可再往下 */
++  private async _waitForLandscape(): Promise<boolean> {
++    if (!this._rotateGate?.blocking) return true;
+     // 提醒頁等轉橫時先收起載入進度條（開場就 begin 了，會露出 0%）；轉橫後再接上
+     SceneLoadProgress.complete();
+     // 攻城戰進場前大廳已扣主將壽命（LobbyScene._enterBattle），離場不退，要先講清楚
+@@ -249,9 +250,12 @@ export class BattleScene extends Component {
+     coverDeadline.resume();
+     const hidden = this._startupOpacity;
+     if (hidden) hidden.opacity = 0;
++    // 離場中（換場還沒完成）isValid 仍是 true，要一併看「先不打」
++    if (!this.isValid || this._rotateGate.dismissed) return false;
+     const canvas = this.getCanvasNode();
+     if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
+     SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
++    return true;
+   }
+ 
+   async start(): Promise<void> {
+@@ -268,7 +272,7 @@ export class BattleScene extends Component {
+       services().initialize(this.node);
+       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
+       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
+-      await this._waitForLandscape();
++      if (!(await this._waitForLandscape())) return;
+       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
+       installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
+       // ensureGlobalDevOverlay(); // 解耦移除
+@@ -794,7 +798,7 @@ export class BattleScene extends Component {
+       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ✅ start() 全部完成");
+     } catch (e) {
+       SceneLoadProgress.fail();
+-      coverDeadline.fail(); // 不用等上限，直接給「重試／重新整理」
++      if (this.isValid) coverDeadline.fail(); // 不用等上限，直接給「重試／重新整理」；已離場就不跳
+       UCUFLogger.error(LogCategory.BATTLE, "[BattleScene] ❌ start() 發生錯誤:", e);
+       this._signalCaptureErrorIfNeeded(e);
+       // 失敗也不曝光範例 HUD；顯示可理解的錯誤，避免永久黑畫面。
+diff --git a/tests/BattleLeaveBeforeStart.test.ts b/tests/BattleLeaveBeforeStart.test.ts
+new file mode 100644
+index 000000000..936ed1242
+--- /dev/null
++++ b/tests/BattleLeaveBeforeStart.test.ts
+@@ -0,0 +1,46 @@
++// 直拿按「先不打」後，離場中的舊 start() 不得繼續載入，也不得叫出「重試／重新整理」面板
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export function createBattleLeaveBeforeStartSuite(): TestSuite {
++    const suite = new TestSuite('戰場先不打');
++    suite.test('按「先不打」後 start() 就停，不再往下載入', async () => {
++        const { BattleScene } = require('../assets/scripts/battle/views/BattleScene');
++        const sv = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const calls: string[] = [];
++        const fakes: Record<string, unknown> = {
++            initialize: () => undefined,
++            i18n: { ensureLoaded: async () => undefined, t: (k: string) => k },
++            scene: { switchScene: (name: string) => { calls.push(`switch:${name}`); } },
++        };
++        const saved = Object.keys(fakes).map((k) => [k, Object.getOwnPropertyDescriptor(sv, k)] as const);
++        for (const k of Object.keys(fakes)) Object.defineProperty(sv, k, { get: () => fakes[k], configurable: true });
++        const g = globalThis as { __coverDeadline?: unknown };
++        const before = g.__coverDeadline;
++        g.__coverDeadline = { arm() {}, done() {}, fail: () => calls.push('fail'), hold: () => calls.push('hold'), resume: () => calls.push('resume'), retry() {} };
++        try {
++            const gate = {
++                blocking: true,
++                dismissed: false,
++                waitForLandscape: async (onBack: () => void) => { gate.dismissed = true; onBack(); },
++                release() {},
++            };
++            const scene: any = Object.create(BattleScene.prototype);
++            Object.assign(scene, {
++                _rotateGate: gate, _startupGate: null, _startupOpacity: { opacity: 0 }, node: { isValid: true },
++                gridDebugLabel: null, showGridDebug: false,
++                _isBattleCaptureMode: () => false, _resolveBattleParams: () => ({ encounterId: 'x', entrySource: 'lobby' }), getCanvasNode: () => null,
++                _exposeQaBattleReadout: () => { calls.push('loading'); throw new Error('不該載入'); },
++            });
++            // isValid 在引擎裡是元件自帶的唯讀屬性；離場還沒換場時仍是 true
++            Object.defineProperty(scene, 'isValid', { value: true });
++            await scene.start();
++            assert.equals('hold,switch:LobbyScene,resume', calls.join(','));
++            assert.equals(0, scene._startupOpacity.opacity, '戰場畫面不可露出來');
++        } finally {
++            for (const [k, d] of saved) { if (d) Object.defineProperty(sv, k, d); else delete sv[k]; }
++            g.__coverDeadline = before;
++        }
++    });
++    return suite;
++}
+-- 
+2.43.0
+
+
+From 5d706671287ea860f38a06f0e17a7bf9aadb1760 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:06:44 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?fix(world-map):=20=E6=B5=81=E4=BA=A1?=
+ =?UTF-8?q?=E5=B0=8F=E9=A0=AD=E5=83=8F=E8=BC=89=E5=A5=BD=E5=BE=8C=E8=A3=9C?=
+ =?UTF-8?q?=E4=B8=8A=EF=BC=8C=E6=B8=85=E8=87=89=E6=99=82=E4=B8=80=E4=BD=B5?=
+ =?UTF-8?q?=E6=8B=BF=E6=8E=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/world/WorldMapCityLayer.ts | 15 +++++++--
+ tests/WorldMapExileFace.test.ts              | 32 ++++++++++++++++++++
+ 2 files changed, 44 insertions(+), 3 deletions(-)
+ create mode 100644 tests/WorldMapExileFace.test.ts
+
+diff --git a/assets/scripts/ui/world/WorldMapCityLayer.ts b/assets/scripts/ui/world/WorldMapCityLayer.ts
+index 949557e8c..c5f7296d9 100644
+--- a/assets/scripts/ui/world/WorldMapCityLayer.ts
++++ b/assets/scripts/ui/world/WorldMapCityLayer.ts
+@@ -111,7 +111,7 @@ export class WorldMapCityLayer {
+     private _exiled: ReadonlySet<string> = new Set();
+     /** 流亡標記：原城 id → 流亡君主勢力 id（小頭像用）；畫在原城上 */
+     private _exileHeads = new Map<string, string>();
+-    private _exileNodes: { node: Node; face: Sprite; label: Label; cityId: string }[] = [];
++    private _exileNodes: { node: Node; face: Sprite; label: Label; cityId: string; nationId: string }[] = [];
+     /** 本次畫出的流亡標記方框（點擊判定用） */
+     private _exileRects: ExileSpot[] = [];
+     private _events: ReadonlySet<string> = new Set();
+@@ -215,11 +215,19 @@ export class WorldMapCityLayer {
+         for (const slot of this._provinces) {
+             if (slot.nationId && !slot.face.spriteFrame) this._applyFace(slot);
+         }
++        for (const slot of this._exileNodes) {
++            if (slot.node.active && slot.nationId && !slot.face.spriteFrame) this._applyExileFace(slot);
++        }
+     }
+ 
+     /** 頭像貼圖要釋放前先拿掉引用。 */
+     public clearFaces(): void {
+         for (const slot of this._provinces) slot.face.spriteFrame = null;
++        for (const slot of this._exileNodes) slot.face.spriteFrame = null;
++    }
++
++    private _applyExileFace(slot: { face: Sprite; nationId: string }): void {
++        slot.face.spriteFrame = this._faceSource && slot.nationId ? this._faceSource(slot.nationId, slot.face) : null;
+     }
+ 
+     private _applyFace(slot: ProvinceSlot): void {
+@@ -705,16 +713,17 @@ export class WorldMapCityLayer {
+                 textNode.setPosition(EXILE_PLATE_W / 2 - 18, 0, 0);
+                 node.addChild(textNode);
+                 this._host.addChild(node);
+-                slot = { node, face, label, cityId: '' };
++                slot = { node, face, label, cityId: '', nationId: '' };
+                 this._exileNodes.push(slot);
+             }
+             slot.cityId = p.city.id;
++            slot.nationId = nationId;
+             slot.node.active = true;
+             const at = this._exileSpot(p, s, placed);
+             placed.push(at);
+             slot.node.setPosition(at.x, at.y, 0);
+             slot.node.setScale(s, s, 1);
+-            slot.face.spriteFrame = this._faceSource && nationId ? this._faceSource(nationId, slot.face) : null;
++            this._applyExileFace(slot);
+         }
+         for (let i = todo.length; i < this._exileNodes.length; i++) this._exileNodes[i].node.active = false;
+         this._exileRects = placed;
+diff --git a/tests/WorldMapExileFace.test.ts b/tests/WorldMapExileFace.test.ts
+new file mode 100644
+index 000000000..49f3735d8
+--- /dev/null
++++ b/tests/WorldMapExileFace.test.ts
+@@ -0,0 +1,32 @@
++// 流亡君主小頭像第一次畫時貼圖還沒載到：refreshFaces 要補上，clearFaces 要拿掉
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export function createWorldMapExileFaceSuite(): TestSuite {
++    const suite = new TestSuite('大地圖流亡頭像');
++    suite.test('頭像晚到會補上，清臉時一起拿掉', () => {
++        const { WorldMapCityLayer } = require('../assets/scripts/ui/world/WorldMapCityLayer');
++        // 只驗這兩個方法，不建整個圖層
++        const layer: any = Object.create(WorldMapCityLayer.prototype);
++        const holder = { spriteFrame: null as unknown };
++        const idle = { spriteFrame: null as unknown };
++        let frame: unknown = null;
++        Object.assign(layer, {
++            _provinces: [],
++            _exileNodes: [
++                { node: { active: true }, face: holder, nationId: 'wu' },
++                { node: { active: false }, face: idle, nationId: 'shu' },
++            ],
++            _faceSource: () => frame,
++        });
++        layer.refreshFaces();
++        assert.isTrue(holder.spriteFrame === null, '還沒載到');
++        frame = {};
++        layer.refreshFaces();
++        assert.isTrue(holder.spriteFrame === frame, '載到後補上');
++        assert.isTrue(idle.spriteFrame === null, '沒顯示的標記不載');
++        layer.clearFaces();
++        assert.isTrue(holder.spriteFrame === null, '釋放貼圖前拿掉');
++    });
++    return suite;
++}
+-- 
+2.43.0
+
