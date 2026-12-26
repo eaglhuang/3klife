@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; dlim?: number; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; dlim?: number; noGen?: boolean; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -217,6 +217,7 @@ import { igniteUnit } from '../../assets/scripts/battle/runtime/BurnIgnite';
 
 const Sortie = require('../../assets/scripts/core/systems/SortieDeploy');
 // 虎符加強案 hitN：虎符部隊每次攻擊多打 N 下（沿用連射類被動的算法）
+const TallyPassive = require('../../assets/scripts/battle/shared/TallyPassive');
 { const Passive = require('../../assets/scripts/battle/shared/TallyPassive'); const orig = Passive.extraAttackHitsOf; Object.defineProperty(Passive, 'extraAttackHitsOf', { value: (u: any, ...x: any[]): number => { if (u.simExtraHits && process.env.HITLOG) process.stderr.write('H'); return orig(u, ...x) + (u.simExtraHits ?? 0); }, configurable: true }); }
 const Morale = require('../../assets/scripts/battle/shared/Morale');
 const ORIG = {
@@ -375,6 +376,7 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 const tm = c.turnManager; let base = tm.playerDeployLimit; tm.simLimit = true;
                 Object.defineProperty(tm, 'playerDeployLimit', { get: () => c.playerGeneralUnitId ? base - spec.dlim! : base, set: (v: number) => { base = v; }, configurable: true });
             }
+            if (spec.noGen) { c.tryDelegateGeneralSortie = (): null => null; (ctrl as any).tryDelegateGeneralSortie = c.tryDelegateGeneralSortie; }
             ctrl.runDeputyAutoCast();
             if (spec.real && !spec.manual) {
                 // 整個代打回合都走遊戲的 runPlayerDelegateDeployPhase（放招、派兵、留出兵口、出陣）
@@ -430,6 +432,16 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                         const r = ctrl.tryDeployTroop(card.type, lane, undefined, { tally: { cardUid: `sim-${idx}`, templateId: card.templateId, quality: card.quality } });
                         if (r.ok) { ok = true; t += 1; const u: any = r.unit;
                             const b = /^(x|mor|sp|hit|xhit)(\d+)$/.exec(spec.buff ?? '');
+                            const sp = /^(?:spec(\d))(?:x(\d+))?$/.exec(spec.buff ?? '');
+                            if (sp) {
+                                const map = TallyPassive.TALLY_PASSIVE_BY_TEMPLATE as any; const lv = Number(sp[1]);
+                                const tid = u.tallyTemplateId ?? card.templateId; const key = `sim${lv}-${card.type}-${tid}`; const base = map[tid] ?? {};
+                                const extra = card.type === TroopType.Cavalry ? { chargeDamage: { perCell: lv === 1 ? 0.25 : 0.5, maxCells: 4 } }
+                                    : card.type === TroopType.Archer ? {} : { physicalDamageTaken: (base.physicalDamageTaken ?? 1) * (lv === 1 ? 0.5 : 0.3) };
+                                map[key] = { ...base, ...extra }; u.tallyTemplateId = key;
+                                if (card.type === TroopType.Archer) u.attackRange += lv;
+                                if (sp[2]) { const k = Number(sp[2]) / 100; u.tallyStarMultiplier *= k; u.maxHp = Math.round(u.maxHp * k); u.currentHp = u.maxHp; }
+                            }
                             if (b?.[1] === 'x') { const k = Number(b[2]) / 100; u.tallyStarMultiplier *= k; u.maxHp = Math.round(u.maxHp * k); u.currentHp = u.maxHp; }
                             if (b?.[1] === 'mor') Morale.applyMoraleFloor(u, Number(b[2]));
                             if (b?.[1] === 'sp') pg.addSp(Number(b[2]));
