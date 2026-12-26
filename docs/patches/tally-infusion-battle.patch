@@ -1,0 +1,66 @@
+From 894a555ec15689624f95139e1b3a92cb4f14320e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:36:06 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E8=99=8E=E7=AC=A6=E7=81=8C?=
+ =?UTF-8?q?=E6=B3=A8=E5=B1=A4=E7=B4=9A=E5=B8=B6=E9=80=B2=E6=88=B0=E5=A0=B4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/battle/views/BattleScene.ts |  2 +-
+ tests/TallyInfusionBattle.test.ts          | 27 ++++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+ create mode 100644 tests/TallyInfusionBattle.test.ts
+
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 4fe56e7ce..feb5ba2d8 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -284,7 +284,7 @@ export class BattleScene extends Component {
+       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
+       this.ctrl.tallyInfoOf = (tallyId) => {
+         const card = services().session.tallyCards[tallyId];
+-        return card ? tallyBattleInfoOf(card) : null;
++        return card ? tallyBattleInfoOf(card, services().session.tallyInfusionLevelOf(card.templateId)) : null;
+       };
+       // 史實合攻（PROG-2-1065）：部隊來源武將的史實關係表；載入失敗時不觸發史實合攻
+       await services().loadHistoricalPairs();
+diff --git a/tests/TallyInfusionBattle.test.ts b/tests/TallyInfusionBattle.test.ts
+new file mode 100644
+index 000000000..b2635db00
+--- /dev/null
++++ b/tests/TallyInfusionBattle.test.ts
+@@ -0,0 +1,27 @@
++import { TestSuite, assert } from './TestRunner';
++import { tallyBattleInfoOf } from '../assets/scripts/core/systems/TigerTallyStar';
++import { tallyInfusionLevelOf } from '../assets/scripts/core/systems/DuplicatePullRouting';
++import { tallyInfusionStatMultiplier } from '../assets/scripts/core/systems/TallyInfusionBonus';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++
++export function createTallyInfusionBattleSuite(): TestSuite {
++    const suite = new TestSuite('TallyInfusionBattle');
++
++    suite.test('灌注帳本的層級帶得進戰場虎符資訊', () => {
++        const card = { uid: 'tally-death-g-1', templateId: 'zhao-yun', sourceGeneralUid: 'g', stars: 1, battleExp: 0 } as any;
++        const records = [{ kind: 'INFUSION_RECORD', templateId: 'zhao-yun', cardHash: 'a#1', timestamp: 1, linkedTallyLevel: 2 }] as any[];
++        const info = tallyBattleInfoOf(card, tallyInfusionLevelOf(records, card.templateId));
++        assert.equals(2, info.infusionLevel);
++        assert.equals(1.12, Math.round(tallyInfusionStatMultiplier(info.infusionLevel) * 100) / 100);
++    });
++
++    suite.test('戰場場景建虎符資訊時一定帶灌注層級', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/BattleScene.ts'), 'utf8');
++        assert.isTrue(scene.includes('tallyBattleInfoOf(card, services().session.tallyInfusionLevelOf(card.templateId))'));
++        assert.isFalse(/tallyBattleInfoOf\(card\)/.test(scene), '不可只傳卡片');
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
