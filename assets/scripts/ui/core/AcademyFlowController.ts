@@ -129,6 +129,7 @@ import { ACADEMY_GROWTH_RULES, clampMood, moodTierOf } from '../../core/systems/
 import { academyCalendarOf } from '../../core/systems/nurture/AcademyCalendar';
 import type { SupportBondMentor } from '../../core/systems/nurture/AcademySupportBondChain';
 import { applyAcademyStep, type AcademyStepOutput } from '../../core/systems/nurture/AcademyStepRule';
+import { academyPendingCardView, academyWouldOverwritePendingCard } from './AcademyPendingCardGuard';
 import { SUPPORT_MENTOR_UID_PREFIX } from '../../core/systems/SupportCardMentorBridge';
 import { selectAcademyLine, type AcademyLineEvent } from '../../core/dialogue/AcademyLineSelector';
 import type { AcademyLineBank, AcademyLineLocale } from '../../core/dialogue/AcademyLineBank';
@@ -556,6 +557,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 換法視窗目前列出的戰法（列序＝按鈕序） */
     private _replaceCurrent: readonly string[] = [];
 
+    /** 待收新牌的決定視窗開著時：被攔下的原動作（只放記憶體）；null＝沒開 */
+    private _drawGuard: { action: AcademyActionPayload; cardId: string; confirmGiveUp: boolean; view: AcademyTacticReplaceViewState } | null = null;
+    /** QA 快進中：不攔抽牌（沒有人可以回答視窗） */
+    private _qaRunning = false;
+
     constructor(private readonly _deps: AcademyFlowDeps<H>) {
         this._manager = new AcademyAntiSLManager(this._store, YINGCHUAN_GIMMICK);
     }
@@ -703,6 +709,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._hideReview();
         this._formation = null;
         this._replace = null;
+        this._drawGuard = null;
         this._hideReplace();
         this._summerEventOpen = false;
         for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost, this._eventHost, this._midtermHost]) if (extra) extra.node.active = false;
@@ -1631,6 +1638,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         });
         this._deps.apply(this._sessionHost, view);
         this._deps.stage?.render(this._sessionHost, { snapshot: snap, cards: getAcademyCourseCards(snap), selected: this._selected, mode: this._mode });
+        // 修業頁重畫後，決定視窗仍要蓋在上面
+        this._renderDrawGuard();
     }
 
     /**
@@ -1643,6 +1652,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._busy || !allowed) return false;
         const before = this._store.read();
         if (!before) return false;
+        if (this._holdForPendingCard(before, action)) return false;
         this._markOnboardingForAction(action, this._onboardingHint(before.committed));
         this._busy = true;
         this._line = '';
@@ -1767,6 +1777,64 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
         }
         return true;
+    }
+
+    /**
+     * 待收新牌快被蓋掉：原動作先不做，開決定視窗（回 true＝攔下了）。
+     * 沒有全螢幕頁可開就只提示，玩家到手牌面板換牌或放棄。
+     */
+    private _holdForPendingCard(record: NonNullable<ReturnType<AcademyRecordCache['read']>>, action: AcademyActionPayload): boolean {
+        if (this._qaRunning || !academyWouldOverwritePendingCard(record, action, this._supportBondMentors())) return false;
+        const g = yingchuanStateOf(record.committed);
+        if (!this._deps.replacePage) {
+            this._deps.toast(this._t('pendingcard.blocked'));
+            return true;
+        }
+        this._drawGuard = { action, cardId: g.pendingCard!.id, confirmGiveUp: false, view: academyPendingCardView(g, this._lookup, false) };
+        this._renderDrawGuard();
+        return true;
+    }
+
+    /** 畫（或抬回最上層）決定視窗；待收牌已經不是那一張就收掉 */
+    private _renderDrawGuard(): void {
+        const guard = this._drawGuard;
+        if (!guard) return;
+        const snap = this._snapshot();
+        if (this._mode !== 'idle' || !snap || yingchuanStateOf(snap as AcademyStateSnapshot).pendingCard?.id !== guard.cardId) {
+            this._closeDrawGuard();
+            return;
+        }
+        this._deps.replacePage?.render(guard.view, (press) => this._pressDrawGuard(guard, press));
+    }
+
+    private _closeDrawGuard(): void {
+        this._drawGuard = null;
+        this._deps.replacePage?.hide();
+    }
+
+    /** cancel＝原動作取消、牌保留；giveUp 要按兩次；item<i>＝換掉第 i 張 */
+    private _pressDrawGuard(guard: NonNullable<AcademyFlowController<H>['_drawGuard']>, press: string): void {
+        if (guard !== this._drawGuard || this._busy) return;
+        if (press === 'cancel') {
+            this._closeDrawGuard();
+            this._refreshSession();
+        } else if (press === 'giveUp' && !guard.confirmGiveUp) {
+            const snap = this._snapshot();
+            if (!snap) return;
+            guard.confirmGiveUp = true;
+            guard.view = academyPendingCardView(yingchuanStateOf(snap as AcademyStateSnapshot), this._lookup, true);
+            this._renderDrawGuard();
+        } else if (press === 'giveUp') {
+            void this._decideThenResume(guard.action, 'DECLINE');
+        } else if (press.startsWith('item')) {
+            void this._decideThenResume(guard.action, `DISCARD:${Number(press.slice(4))}`);
+        }
+    }
+
+    /** 先送玩家的決定，成功才自動接著做原本那個動作 */
+    private async _decideThenResume(action: AcademyActionPayload, option: string): Promise<void> {
+        this._closeDrawGuard();
+        if (await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: option })) await this.act(action);
     }
 
     /**
@@ -2928,12 +2996,13 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!this._deps.isActive()) await this._loadMentors();
         if (!this._deps.isActive() && !(await this.enroll({ qa: true }))) return { completedTurns: 0, steps: 0, stoppedBy: 'no-record' };
         if (!this._sessionHost?.node.active) await this.openSession();
+        this._qaRunning = true;
         const result = await fastForwardAcademy({
             snapshot: () => this._snapshot(),
             mode: () => this._mode,
             act: (action) => this.act(action),
             confirm: () => this.confirm(),
-        }, turns, YINGCHUAN_GIMMICK);
+        }, turns, YINGCHUAN_GIMMICK).finally(() => { this._qaRunning = false; });
         await this.openSession();
         // 回合滿要自動開結業窗：祈禱面板在 QA 快進沒人按確定，等於擋住結業；這裡代按，沒擋住但沒觸發過就補觸發
         if (this._prayer) await this.dismissPrayer();
