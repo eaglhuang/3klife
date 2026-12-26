@@ -1,0 +1,282 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index d2a5ae1611..426e1bcfd8 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10823,6 +10823,11 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) await this.save();
+     }
+ 
++    /** 已記過典禮分數的最後一年；沒有回 0（讀回舊檔後不補開還沒發生的典禮） */
++    public get lastCeremonyYear(): number {
++        return this._lastCeremonyScore?.year ?? 0;
++    }
++
+     /** 典禮賞賜入帳的銀兩不算明年的「年收入」：從本年計數扣回，避免獎金反過來墊高下年分數 */
+     public excludeFromYearSilverIncome(amount: number): void {
+         if (Number.isFinite(amount) && amount > 0) this._yearSilverIncome = Math.max(0, this._yearSilverIncome - amount);
+diff --git a/assets/scripts/core/systems/YearEndSettlement.ts b/assets/scripts/core/systems/YearEndSettlement.ts
+new file mode 100644
+index 0000000000..f5fa91e221
+--- /dev/null
++++ b/assets/scripts/core/systems/YearEndSettlement.ts
+@@ -0,0 +1,46 @@
++/**
++ * YearEndSettlement — 年終賞賜在歲末結算當下就入帳，典禮只負責顯示（賞賜不可消失）。
++ * 入帳仍走 grantKey 防重領；這裡只把本次結果放在模組層，畫面重建後典禮補開、顯示同一份金額。
++ * 不進存檔：關掉遊戲後錢已入帳，只是不重播典禮。
++ */
++import type { YearEndRankingResult } from './YearEndRankingService';
++import type { YearEndClaimOutcome } from './YearEndCeremonyReward';
++
++export type YearEndCredit = (result: YearEndRankingResult) => Promise<YearEndClaimOutcome>;
++
++export interface YearEndSettlement {
++    readonly year: number;
++    readonly result: YearEndRankingResult;
++    readonly claim: Promise<YearEndClaimOutcome>;
++    /** 典禮已經播完（或跳過），重建畫面後不再重播 */
++    watched: boolean;
++}
++
++/** 以家族識別分開，開新局不會串到上一局 */
++const byGame = new Map<string, YearEndSettlement>();
++
++/** 每次歲末結算都重算、重送（讀回舊檔重跑同一年也要發；沒回滾的話 grantKey 會擋掉重複） */
++export function settleYearEnd(gameId: string, year: number, build: () => YearEndRankingResult, credit: YearEndCredit): YearEndSettlement {
++    const result = build();
++    const entry: YearEndSettlement = { year, result, claim: credit(result), watched: false };
++    byGame.set(gameId, entry);
++    return entry;
++}
++
++export function yearEndSettlementOf(gameId: string): YearEndSettlement | null {
++    return byGame.get(gameId) ?? null;
++}
++
++/** 還沒看完典禮的年份；沒有回 0 */
++export function unwatchedCeremonyYear(gameId: string): number {
++    const held = byGame.get(gameId);
++    return held && !held.watched ? held.year : 0;
++}
++
++/** 「收下賞賜」要顯示的結果：先用結算當下那次；那次沒全部入帳就再領一次（grantKey 不會重發），金額合併 */
++export async function collectYearEndOutcome(entry: YearEndSettlement | null, result: YearEndRankingResult, credit: YearEndCredit): Promise<YearEndClaimOutcome> {
++    const first = entry && entry.year === result.year ? await entry.claim : null;
++    if (first?.ok) return first;
++    const retry = await credit(result);
++    return first ? { ...retry, alreadyClaimed: false, silver: first.silver + retry.silver, gems: first.gems + retry.gems } : retry;
++}
+diff --git a/assets/scripts/core/systems/YearEndSettlement.ts.meta b/assets/scripts/core/systems/YearEndSettlement.ts.meta
+new file mode 100644
+index 0000000000..12203cfa7a
+--- /dev/null
++++ b/assets/scripts/core/systems/YearEndSettlement.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "6315a9c0-161b-4d40-85ff-75d9134d4da7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3d04d3ce64..22e384dda7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -139,6 +139,7 @@ import type { YearReport } from '../../core/systems/YearReport';
+ import { YearReportController } from '../core/YearReportController';
+ import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
+ import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
++import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+ import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
+@@ -1311,6 +1312,7 @@ export class LobbyScene extends Component {
+ 
+         this._ready = true;
+         this._startLobbyWire();
++        this._bindYearEndReward();
+         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
+         SceneLoadProgress.complete();
+         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
+@@ -1381,6 +1383,7 @@ export class LobbyScene extends Component {
+         if (scheduler.cancelled || !this.node?.isValid) return;
+         if (ownsProgress()) SceneLoadProgress.complete();
+         this._keepOpeningOnTop();
++        this._reopenUnwatchedCeremony();
+         // 年終守城打完回到大廳（PROG-2-9426）：季報窗等背景面板掛好了才自動換年
+         void this._resumeYearEndRollover();
+     }
+@@ -8780,6 +8783,23 @@ export class LobbyScene extends Component {
+         await this._resumeYearEndRollover();
+     }
+ 
++    /** 賞賜在歲末結算當下入帳：掛在大廳就緒時，不等背景的年報面板 */
++    private _bindYearEndReward(): void {
++        this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.YearEnded, (payload?: unknown) => {
++            const year = (payload as YearReport | undefined)?.year ?? 0;
++            if (year > 0) seasonPanels.settleYearEndReward(this._seasonPanelsCtx, year);
++        }));
++    }
++
++    /** 畫面重建前還沒看完的典禮：背景面板掛好後補開（有別的窗開著就排隊） */
++    private _reopenUnwatchedCeremony(): void {
++        const session = services().session;
++        const year = unwatchedCeremonyYear(session.clanUuid);
++        if (year <= 0 || year > session.lastCeremonyYear) return;
++        this._pendingCeremonyYear = year;
++        this._openYearEndCeremony();
++    }
++
+     /** 年終守城打完回到大廳時還停在第 4 季：自動換到下一年（勝敗都換，PROG-2-9426） */
+     private async _resumeYearEndRollover(): Promise<void> {
+         const session = services().session;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index 85d9e8e273..1ac5e5cb92 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -14,6 +14,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
+ import { openYearEndPages } from '../../coreux/YearEndPages';
+ import type { YearEndSource } from '../../coreux/YearEndModel';
+ import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
++import { collectYearEndOutcome, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
+ import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
+ import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
+ import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
+@@ -230,6 +231,26 @@ export function ensureCeremonyClip(name: string): void {
+     assetManager.loadBundle('audio', (err, bundle) => { if (!err && bundle) loadClip(bundle); });
+ }
+ 
++/** 歲末結算當下就算榜、入帳；之後開典禮拿同一份結果 */
++export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number): YearEndSettlement {
++    const session = services().session;
++    return settleYearEnd(session.clanUuid, year, () => {
++        const { scoreInput, context } = session.yearEndScoreInputs();
++        const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
++        const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
++        void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
++        return result;
++    }, creditYearEndReward);
++}
++
++async function creditYearEndReward(result: YearEndRankingResult) {
++    const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
++    services().session.excludeFromYearSilverIncome(outcome.silver);
++    // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
++    if (outcome.silver > 0) await services().session.save().catch(() => undefined);
++    return outcome;
++}
++
+ /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
+ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+     const host = ctx.ceremonyHost;
+@@ -238,14 +259,13 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+     if (!host || !panel || year <= 0) return false;
+     ctx.pendingCeremonyYear = 0;
+     const session = services().session;
+-    const { scoreInput, context } = session.yearEndScoreInputs();
+-    const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
++    const held = yearEndSettlementOf(session.clanUuid);
++    const settlement = held?.year === year ? held : settleYearEndReward(ctx, year);
++    const result = settlement.result;
+     // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
+     session.recordYear1Sprint(year, result.playerRank);
+     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
+     ctx.ceremonyResult = result;
+-    const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
+-    void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
+     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
+     panel.setCrowd(
+         pickCeremonyCrowd(session.roster, (id) => session.bondAffinityOf(id), ceremonyCrowdConfig),
+@@ -265,6 +285,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+     );
+     const pages = yearEndPagesSource(year);
+     panel.setOnFinished(() => {
++        settlement.watched = true;
+         // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
+         session.noteLifeAward(fameChampionIds(fameBoards));
+         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
+@@ -344,12 +365,11 @@ export async function claimYearEndCeremonyReward(ctx: LobbySeasonPanelsContext):
+     if (!result || !panel || ctx.ceremonyClaiming) return;
+     ctx.ceremonyClaiming = true;
+     try {
+-        const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
++        const outcome = await collectYearEndOutcome(yearEndSettlementOf(services().session.clanUuid), result, creditYearEndReward);
+         if (!outcome.ok) {
+             panel.showClaimMessage(ctx.panelT('ui.ceremony.claim_failed'));
+             return;
+         }
+-        services().session.excludeFromYearSilverIncome(outcome.silver);
+         panel.showClaimMessage(outcome.alreadyClaimed
+             ? ctx.panelT('ui.ceremony.claimed_again')
+             : ctx.panelT('ui.ceremony.claimed', String(outcome.silver), String(outcome.silverBalance ?? ''), String(outcome.gems)));
+diff --git a/tests/YearEndSettlement.test.ts b/tests/YearEndSettlement.test.ts
+new file mode 100644
+index 0000000000..7d795a8f91
+--- /dev/null
++++ b/tests/YearEndSettlement.test.ts
+@@ -0,0 +1,62 @@
++/**
++ * 年終賞賜結算當下入帳：同年只入一次、畫面重建補開、入帳失敗可重領、不同局分開。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { collectYearEndOutcome, settleYearEnd, unwatchedCeremonyYear, yearEndSettlementOf } from '../assets/scripts/core/systems/YearEndSettlement';
++import type { YearEndClaimOutcome } from '../assets/scripts/core/systems/YearEndCeremonyReward';
++import type { YearEndRankingResult } from '../assets/scripts/core/systems/YearEndRankingService';
++
++const result = (year: number) => ({ year, playerRank: 1 }) as unknown as YearEndRankingResult;
++const outcome = (ok: boolean, silver: number): YearEndClaimOutcome => ({ ok, alreadyClaimed: false, silver, gems: 1, silverBalance: null });
++
++export function createYearEndSettlementSuite(): TestSuite {
++    const suite = new TestSuite('YearEndSettlement (年終賞賜不可消失)');
++
++    suite.test('結算當下就入帳；收下只顯示那次結果，不重送', async () => {
++        let credited = 0;
++        const entry = settleYearEnd('a', 1, () => result(1), async () => { credited++; return outcome(true, 500); });
++        assert.equals(1, credited);
++        assert.isTrue(entry === yearEndSettlementOf('a'));
++        const shown = await collectYearEndOutcome(entry, entry.result, async () => { credited++; return outcome(true, 0); });
++        assert.equals(500, shown.silver);
++        assert.equals(1, credited);
++    });
++
++    suite.test('讀回舊檔重跑同一年：重新算榜、重新送入帳', () => {
++        let built = 0, credited = 0;
++        const run = () => settleYearEnd('r', 1, () => { built++; return result(1); }, async () => { credited++; return outcome(true, 500); });
++        run();
++        run();
++        assert.equals('2,2', [built, credited].join());
++    });
++
++    suite.test('沒看完的典禮補得開，看完就不重播；別局看不到', () => {
++        const entry = settleYearEnd('b', 2, () => result(2), async () => outcome(true, 1));
++        assert.equals(2, unwatchedCeremonyYear('b'));
++        assert.equals(0, unwatchedCeremonyYear('other'));
++        assert.isTrue(yearEndSettlementOf('other') === null);
++        entry.watched = true;
++        assert.equals(0, unwatchedCeremonyYear('b'));
++    });
++
++    suite.test('結算時沒全部入帳：收下時再領一次，金額合併', async () => {
++        const entry = settleYearEnd('c', 3, () => result(3), async () => outcome(false, 100));
++        const shown = await collectYearEndOutcome(entry, entry.result, async () => outcome(true, 40));
++        assert.isTrue(shown.ok);
++        assert.equals(140, shown.silver);
++    });
++
++    suite.test('接線：歲末事件就入帳、重建補開、播完記號', () => {
++        const read = (file: string) => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/scenes', file), 'utf8');
++        const scene = read('LobbyScene.ts');
++        assert.isTrue(scene.includes('seasonPanels.settleYearEndReward(this._seasonPanelsCtx, year)'));
++        assert.isTrue(/_startLobbyWire\(\);\s*this\._bindYearEndReward\(\);/.test(scene), '入帳訂閱要在大廳就緒時掛上');
++        assert.isTrue(/_keepOpeningOnTop\(\);\s*this\._reopenUnwatchedCeremony\(\);/.test(scene), '背景面板掛好後要補開');
++        assert.isTrue(/year > session\.lastCeremonyYear\) return;\s*this\._pendingCeremonyYear = year;\s*this\._openYearEndCeremony\(\);/.test(scene));
++        assert.isTrue(read('lobby/LobbySeasonPanels.ts').includes('settlement.watched = true'));
++    });
++
++    return suite;
++}
