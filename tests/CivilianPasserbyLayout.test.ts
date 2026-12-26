@@ -29,10 +29,11 @@ export function createCivilianPasserbyLayoutSuite(): TestSuite {
         }
     });
 
-    suite.test('尺寸：仍不超過 48 CSS px（短邊 390 為準）', () => {
-        for (const [w, h] of SIZES) {
-            const cap = (48 * Math.min(w, h)) / 390;
-            assert.isTrue(passerbyDiameter(w, h) <= cap + 1e-9, `${w}x${h} 超過 48px`);
+    suite.test('尺寸：實拍畫面（直 390x844、橫 844x390）是武將圓框的 0.85～0.95 倍', () => {
+        // 武將圓框實拍直徑（CSS px）
+        for (const [w, h, general] of [[390, 844, 70], [844, 390, 32]]) {
+            const rel = passerbyDiameter(w, h) / general;
+            assert.isTrue(rel >= 0.85 && rel <= 0.95, `${w}x${h} 比例 ${rel}`);
         }
     });
 

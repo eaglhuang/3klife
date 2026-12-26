@@ -98,14 +98,11 @@ export function createLifeStreetRotateSuite(): TestSuite {
         assert.equals(first, JSON.stringify([overlays(844, 390), streetRects(844, 390, 6)]));
     });
 
-    suite.test('路人頭像直徑：仍不超過 48 CSS px（短邊 390 為準），且不大於武將大頭', () => {
-        // 直拿：武將大頭夠大，路人維持 48 CSS px
-        assert.equals(48, passerbyDiameter(390, 844));
-        // 橫拿：畫面高小，武將大頭跟著變小，路人依武將大頭的 0.9 倍收斂
-        assert.isTrue(passerbyDiameter(844, 390) <= 0.9 * bigHeadSize(390) + 1e-9);
-        assert.isTrue(passerbyDiameter(844, 390) < 48);
-        assert.isTrue(passerbyDiameter(1688, 780) <= 0.9 * bigHeadSize(780) + 1e-9);
-        assert.isTrue(passerbyDiameter(1688, 780) <= 96);
+    suite.test('路人頭像直徑：直橫皆跟著武將大頭，略小', () => {
+        for (const [w, h] of [[390, 844], [844, 390], [1688, 780]]) {
+            const rel = passerbyDiameter(w, h) / bigHeadSize(h);
+            assert.isTrue(rel > 0.9 && rel < 1, `${w}x${h} 比例 ${rel}`);
+        }
     });
 
     return suite;

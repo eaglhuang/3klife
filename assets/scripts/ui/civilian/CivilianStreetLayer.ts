@@ -21,8 +21,11 @@ export const CIVILIAN_STREET = {
     /** 同一畫面路人上限（直拿 6、橫拿 8；多了會壓住武將與店名） */
     maxVisiblePortrait: 6,
     maxVisibleLandscape: 8,
-    /** 路人大頭不得大於武將大頭：上限為武將大頭（bigHeadSize）的這個比例（略小） */
-    underGeneralRel: 0.9,
+    /**
+     * 路人大頭直徑＝bigHeadSize 的這個比例。武將畫面上的圓框約為 bigHeadSize × 1.06～1.12
+     * （描邊與節點縮放，實拍直 70、橫 32），所以這樣是武將的 0.87～0.93 倍。
+     */
+    headRel: 0.98,
     /** 步速：每秒走地面帶寬度的比例 */
     speedRel: 0.035,
     /** 路人中心離地面底緣的高度占直徑的倍數 */
@@ -33,10 +36,9 @@ export const CIVILIAN_STREET = {
     laneRel: 0.55,
 } as const;
 
-/** 路人頭像直徑：48 CSS px（畫面短邊 / 390），且不大於武將大頭（直拿、橫拿皆然） */
-export function passerbyDiameter(viewW: number, viewH: number): number {
-    const byCss = (48 * Math.max(1, Math.min(viewW, viewH))) / 390;
-    return Math.min(byCss, CIVILIAN_STREET.underGeneralRel * bigHeadSize(viewH));
+/** 路人頭像直徑：跟著武將大頭走（直拿、橫拿同一比例） */
+export function passerbyDiameter(_viewW: number, viewH: number): number {
+    return CIVILIAN_STREET.headRel * bigHeadSize(viewH);
 }
 
 /** 依畫面方向的路人上限（純函式）：橫拿（寬 > 高）8 位，直拿 6 位 */
