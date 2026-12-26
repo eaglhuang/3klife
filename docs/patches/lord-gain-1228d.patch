@@ -1,61 +1,65 @@
 diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
-index db0e471de..cca7cbc9b 100644
+index db0e471de..32f899612 100644
 --- a/assets/resources/data/lord-brain.v1.json
 +++ b/assets/resources/data/lord-brain.v1.json
-@@ -62,14 +62,14 @@
-   "war": {
--    "minFoodSeasons": 1,
-+    "minFoodSeasons": 2,
-     "minTroopRatio": 1,
+@@ -65,5 +65,6 @@
      "maxFatigue": 60,
 -    "restSeasonsAfterWar": 2,
 +    "restSeasonsAfterWar": 6,
++    "loserRestSeasons": 10,
      "needJustCause": true,
 -    "maxSimultaneousWars": 5
 +    "maxSimultaneousWars": 4
    },
-   "pace": {
--    "minSeasons": 3,
-+    "minSeasons": 6,
-     "boldMinSeasons": 2,
+@@ -71,4 +72,4 @@
+     "minSeasons": 3,
+-    "boldMinSeasons": 2,
 -    "boldAggression": 80,
--    "boldCities": 7,
++    "boldMinSeasons": 3,
 +    "boldAggression": 90,
-+    "boldCities": 99,
-     "maxSeasons": 8,
-@@ -78,9 +78,9 @@
+     "boldCities": 7,
+@@ -78,3 +79,3 @@
    "exec": {
 -    "defenseBonus": 1.6,
--    "roundWinRatio": 1.3,
 +    "defenseBonus": 1.2,
-+    "roundWinRatio": 1.5,
-     "loserLoss": 0.3,
-     "winnerLoss": 0.15,
--    "captureShare": 0.7,
-+    "captureShare": 0.5,
+     "roundWinRatio": 1.3,
+@@ -84,3 +85,3 @@
      "minWarTroops": 500,
 -    "maxWarSeasons": 3,
-+    "maxWarSeasons": 4,
++    "maxWarSeasons": 6,
      "besiegeBonus": 1.1,
-@@ -95,3 +95,3 @@
+@@ -95,3 +96,3 @@
      "truceSeasons": 2,
 -    "borderFriction": 35,
-+    "borderFriction": 50,
++    "borderFriction": 18,
      "fatiguePerWar": 10,
-@@ -107,5 +107,8 @@
+@@ -104,7 +105,9 @@
+     "envoyMaxGrudge": 40,
+-    "upkeepFood": 0.02,
++    "upkeepFood": 0.03,
+     "desertShare": 3,
      "desertCap": 0.2,
 -    "garrisonShare": 0.65,
 -    "cityTroops": 300,
--    "cityFood": 150,
-+    "surrenderShare": 0.25,
-+    "dominoRatio": 1.2,
-+    "siegeEase": 0,
-+    "garrisonShare": 0.35,
-+    "cityTroops": 500,
-+    "cityFood": 250,
-     "cityGold": 0
++    "surrenderShare": 0.75,
++    "dominoRatio": 1.8,
++    "garrisonShare": 0.5,
++    "cityTroops": 100,
+     "cityFood": 150,
+diff --git a/assets/scripts/shared/lords/LordOptions.ts b/assets/scripts/shared/lords/LordOptions.ts
+index 80f20cc95..5209f2416 100644
+--- a/assets/scripts/shared/lords/LordOptions.ts
++++ b/assets/scripts/shared/lords/LordOptions.ts
+@@ -88,3 +88,6 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
+     const foodNeed = Math.ceil(free * x.foodPerTroop);
+-    if (rested && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
++    // 打輸的一方要休養：丟城的守方、退兵的攻方在幾季內不能主動開戰（好戰的也一樣）
++    const licking = s.worldWars.some((w) => w.endSeason !== undefined && s.season - w.endSeason < war.loserRestSeasons
++        && (w.outcome === 'captured' ? w.defenderId === lordId : (w.outcome === 'repelled' || w.outcome === 'withdrawn') && w.attackerId === lordId));
++    if (rested && !licking && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
+         && free >= x.minWarTroops && lord.food >= foodNeed * war.minFoodSeasons) {
 diff --git a/assets/scripts/shared/lords/WorldRules.ts b/assets/scripts/shared/lords/WorldRules.ts
-index 130e2ed6e..2c6b714df 100644
+index 130e2ed6e..25988a382 100644
 --- a/assets/scripts/shared/lords/WorldRules.ts
 +++ b/assets/scripts/shared/lords/WorldRules.ts
 @@ -146,3 +146,17 @@ function officerCasualties(d: Draft, w: WorldWar, captorId: string, random: () =
@@ -95,7 +99,7 @@ index 130e2ed6e..2c6b714df 100644
 @@ -187,3 +205,3 @@ function fight(d: Draft, w: Mutable<WorldWar>, besieging: boolean, random: () =>
  
 -    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * x.captureShare) { capture(d, w, events, rules); return; }
-+    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * (x.captureShare + x.siegeEase * (w.rounds.length - 1))) { capture(d, w, events, rules, map); return; }
++    if (attackerWins && city.garrison + allied('defender') < w.attackerTroops * x.captureShare) { capture(d, w, events, rules, map); return; }
      if (w.attackerTroops < x.minWarTroops) {
 @@ -343,3 +361,3 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
          if (d.worldCities[w.cityId]?.ownerId !== w.defenderId) { endWar(d, w, 'withdrawn', events, rules); continue; }
@@ -103,11 +107,40 @@ index 130e2ed6e..2c6b714df 100644
 +        fight(d, w, besieged.has(w.warId), random, events, rules, map);
      }
 diff --git a/assets/scripts/shared/lords/WorldState.ts b/assets/scripts/shared/lords/WorldState.ts
-index 1c1b01c92..687ea24a0 100644
+index 1c1b01c92..2f87f837f 100644
 --- a/assets/scripts/shared/lords/WorldState.ts
 +++ b/assets/scripts/shared/lords/WorldState.ts
+@@ -39,3 +39,3 @@ export interface LordRules {
+         readonly minFoodSeasons: number; readonly minTroopRatio: number; readonly maxFatigue: number;
+-        readonly restSeasonsAfterWar: number; readonly needJustCause: boolean; readonly maxSimultaneousWars: number;
++        readonly restSeasonsAfterWar: number; readonly loserRestSeasons: number; readonly needJustCause: boolean; readonly maxSimultaneousWars: number;
+     };
 @@ -50,3 +50,3 @@ export interface LordRules {
          readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number; readonly envoyCooldown: number;
 -        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
-+        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly surrenderShare: number; readonly dominoRatio: number; readonly siegeEase: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
++        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly surrenderShare: number; readonly dominoRatio: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
      };
+diff --git a/tests/LordWorld.test.ts b/tests/LordWorld.test.ts
+index 4801b45d5..dffe96558 100644
+--- a/tests/LordWorld.test.ts
++++ b/tests/LordWorld.test.ts
+@@ -111,2 +111,14 @@ export function createLordWorldSuite(): TestSuite {
+ 
++    suite.test('打輸要休養：退兵的攻方、丟城的守方在期限內不能宣戰，好戰的也一樣；過期就解除', () => {
++        const rest: LordRules = { ...rules, war: { ...rules.war, loserRestSeasons: 3 } };
++        const base = duel(100, { season: 20, lords: { a: lord('a', { warAnyway: true }), b: lord('b') } });
++        const war = { warId: 'w', attackerId: 'a', defenderId: 'b', cityId: 'b1', startSeason: 15, attackerTroops: 0, officerIds: [], allies: [], rounds: [] };
++        const can = (endSeason: number, outcome: 'captured' | 'repelled', attackerId = 'a'): boolean =>
++            lordOptions({ ...base, worldWars: [{ ...war, attackerId, defenderId: attackerId === 'a' ? 'b' : 'a', endSeason, outcome }] }, 'a', LINE, rest).some((o) => o.kind === 'declareWar');
++        assert.isFalse(can(18, 'repelled'), '剛退兵');
++        assert.isFalse(can(18, 'captured', 'b'), '剛丟城');
++        assert.isTrue(can(18, 'captured'), '打贏不用休養');
++        assert.isTrue(can(17, 'repelled'), '過期解除');
++    });
++
+     suite.test('勢均力敵：僵持跨季，四季打不下來就退兵並休養', () => {
+@@ -336,3 +348,3 @@ export function createLordWorldSuite(): TestSuite {
+     suite.test('正式數值：好戰的、城多的確實比一般人早出兵；warAnyway 不打無仇的玩家', () => {
+-        assert.isTrue(DATA.pace.boldMinSeasons < DATA.pace.minSeasons);
++        assert.isTrue(DATA.pace.boldMinSeasons <= DATA.pace.minSeasons); // 好戰的另外不吃打完的休養期（下面驗）
+         const has = (over: Partial<WorldLord>): boolean => {
