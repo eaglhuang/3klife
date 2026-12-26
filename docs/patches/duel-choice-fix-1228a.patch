@@ -1,0 +1,115 @@
+diff --git a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+index 5fd8fbb4b..27d23d2ff 100644
+--- a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
++++ b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+@@ -10,7 +10,7 @@ import {
+   DUEL_CHOICE_RULES, autoDuelReply, declineCostOf, duelPercent,
+   type DuelChoiceReply, type DuelChoiceRequest, type DuelInitiator, type DuelResolution,
+ } from "../../core/systems/DuelChoice";
+-import { shiftMorale } from "../shared/Morale";
++import { penalizeMorale } from "../shared/Morale";
+ import { type BattleResult, BATTLE_FRONT_DEPTH } from "../BattleTypes";
+ import { DUEL_FLEE_HP, DUEL_FLEE_SQUAD_LOSS_RATIO, DUEL_WINNER_BUFF_TURNS, DUEL_WINNER_CRIT_BONUS } from "../shared/DuelOutcome";
+ import { duelVictoryBuffTurns } from "../shared/DuelVictoryBuff";
+@@ -83,7 +83,7 @@ export class BattleGeneralDuelFlow {
+   public lastDuelWinner: Faction | null = null;
+   private pendingChoice: DuelChoiceRequest | null = null;
+   private choiceSerial = 0;
+-  /** 我方主動那一問，同一回合只問一次 */
++  /** 我方主動那一問一場只問一次；記回合是為了同一回合不接著叫陣。-1＝還沒問過 */
+   private askedTurn = -1;
+   private enemyCalledOut = false;
+   /** 玩家（或代打）每次的選擇，照發生順序；同樣的輸入照著回覆就能重現 */
+@@ -257,10 +257,11 @@ export class BattleGeneralDuelFlow {
+     if (!mine || !foe || mine.isDead() || foe.isDead()) return null;
+     const turn = services().battle.getSnapshot().turn;
+     let initiator: DuelInitiator;
+-    if (playerFacing && this.askedTurn !== turn) {
++    if (state.battleEndAnnounced) return null;
++    if (playerFacing && this.askedTurn < 0) {
+       initiator = "player";
+       this.askedTurn = turn;
+-    } else if (!this.enemyCalledOut && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
++    } else if (!this.enemyCalledOut && this.askedTurn !== turn && turn >= DUEL_CHOICE_RULES.enemyCallOutFromTurn
+       && !(this.context.isEnemyForcedToAcceptDuel?.() ?? false)
+       && duelPercent(this.estimateDuelOdds(Faction.Enemy)) >= DUEL_CHOICE_RULES.enemyCallOutMinPercent
+       && enemyWilling()) {
+@@ -324,7 +325,7 @@ export class BattleGeneralDuelFlow {
+ 
+     // 拒戰方（不分敵我）場上部隊掉士氣
+     this.context.state.units.forEach((unit) => {
+-      if (unit.faction === defenderFaction) shiftMorale(unit, -DUEL_CHOICE_RULES.declineMoraleCost);
++      if (unit.faction === defenderFaction) penalizeMorale(unit, DUEL_CHOICE_RULES.declineMoraleCost);
+     });
+     svc.event.emit(EVENT_NAMES.GeneralDuelRejected, {
+       rejectedFaction: defenderFaction,
+diff --git a/assets/scripts/battle/shared/Morale.ts b/assets/scripts/battle/shared/Morale.ts
+index bcb12d729..68f3fab32 100644
+--- a/assets/scripts/battle/shared/Morale.ts
++++ b/assets/scripts/battle/shared/Morale.ts
+@@ -54,6 +54,12 @@ export function shiftMorale(unit: MoraleCarrier, delta: number): void {
+   unit.moraleTurns = MORALE_DURATION_TURNS;
+ }
+ 
++/** 只扣士氣：身上有計時中的士氣就照原本剩餘回合（扣分不能變成幫增益延長），沒有才開一段新的 */
++export function penalizeMorale(unit: MoraleCarrier, cost: number): void {
++  if (unit.moraleTurns <= 0) shiftMorale(unit, -cost);
++  else unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
++}
++
+ /** 單位回合頭遞減；歸零時士氣清為 0。回傳遞減後是否仍有效。 */
+ export function advanceMorale(unit: MoraleCarrier): boolean {
+   if (unit.moraleTurns <= 0) {
+diff --git a/tests/BattleTurnFlowI18nKeys.test.ts b/tests/BattleTurnFlowI18nKeys.test.ts
+index 5fcb4587d..a69f9688f 100644
+--- a/tests/BattleTurnFlowI18nKeys.test.ts
++++ b/tests/BattleTurnFlowI18nKeys.test.ts
+@@ -63,7 +63,8 @@ export function createBattleTurnFlowI18nKeysSuite(): TestSuite {
+         for (const locale of LOCALES) {
+             const table = tableFor(locale);
+             // 翻譯併入前的新鍵：先登記在 i18n-requests/，四語由翻譯經理併入
+-            const requested = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), 'i18n-requests', 'duel-choice-1228a.json'), 'utf8') as string) as { requests: { key: string }[] }).requests.map((r) => r.key));
++            const file = path.join(process.cwd(), 'i18n-requests', 'duel-choice-1228a.json');
++            const requested = new Set<string>(fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8') as string) as { requests: { key: string }[] }).requests.map((r) => r.key) : []);
+             const missing = keys.filter((key) => !(key in table) && !requested.has(key));
+             assert.equals(
+                 0,
+diff --git a/tests/DuelAcceptanceRules.test.ts b/tests/DuelAcceptanceRules.test.ts
+index 751813511..2f0edec7f 100644
+--- a/tests/DuelAcceptanceRules.test.ts
++++ b/tests/DuelAcceptanceRules.test.ts
+@@ -159,5 +159,34 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('戰鬥已結束不再問也不叫陣', () => {
++        const ctrl = duelBattle(1, 1, 1, 1);
++        ctrl.state.battleEndAnnounced = true;
++        assert.equals(null, ctrl['duelFlow'].offerDuelChoice(true, () => true));
++    });
++
++    suite.test('我方那一問一場只問一次；同一回合不接著叫陣；扣士氣不延長原有增益', () => {
++        const ctrl = duelBattle(1, 1, 1, 1);
++        const flow = ctrl['duelFlow'];
++        const battle = services().battle;
++        const original = battle.getSnapshot;
++        let turn = 3;
++        battle.getSnapshot = () => ({ ...original.call(battle), turn });
++        try {
++            ctrl.answerDuelChoice(flow.offerDuelChoice(true, () => true)!.id, 'decline');
++            assert.equals(null, flow.offerDuelChoice(true, () => true), '同回合');
++            turn = 4;
++            const call = flow.offerDuelChoice(true, () => true)!;
++            assert.equals('enemy', call.initiator);
++            const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
++            mine.morale = 20; mine.moraleTurns = 1;
++            ctrl.answerDuelChoice(call.id, 'decline');
++            assert.equals(15, mine.morale);
++            assert.equals(1, mine.moraleTurns);
++        } finally {
++            battle.getSnapshot = original;
++        }
++    });
++
+     return suite;
+ }
