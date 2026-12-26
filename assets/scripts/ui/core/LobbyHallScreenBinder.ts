@@ -2,7 +2,7 @@
 /**
  * LobbyHallScreenBinder — 把 lobby-hall-screen 的 runtime 行為接到已建好的畫面上。
  *
- * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與場景面板（世家，UI-2-0152），點擊轉成注入的動作
+ * - 以 _ucufId 找右下角推進一季鈕、底部五鈕與名牌等點擊區，點擊轉成注入的動作
  *   （畫面轉出的是 panel，不是 Button，所以直接聽 TOUCH_END）。
  * - 依季節序號與當地小時解析主題（HallTheme），交給 LobbyHallThemeApplier／LobbyHallThemeNodeView 套到節點。
  * - 在畫面根節點下加一層季節粒子（HallSeasonFxLayer），換季時重撒。
@@ -76,11 +76,6 @@ export type LobbyHallDockId = 'sortie' | 'generals' | 'domestic' | 'training' | 
 
 export const LOBBY_HALL_DOCK_IDS: readonly LobbyHallDockId[] = ['sortie', 'generals', 'domestic', 'training', 'shop'];
 
-/** 場景面板：設計稿 data-ucuf-id 的後綴 */
-export type LobbyHallPanelId = 'clan';
-
-export const LOBBY_HALL_PANEL_IDS: readonly LobbyHallPanelId[] = ['clan'];
-
 /** 人群 tick 間隔（秒）；點位 60 秒才輪換，這裡只是檢查頻率 */
 export const STAGE_TICK_SEC = 5;
 
@@ -118,8 +113,6 @@ export interface LobbyHallScreenDeps {
     /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
     readonly onNameplate?: () => void;
     readonly onDock: (id: LobbyHallDockId) => void;
-    /** 場景面板點擊；未提供時面板不接點擊 */
-    readonly onPanel?: (id: LobbyHallPanelId) => void;
     /** 點進行中任務條裡的一件（PROG-2-9966）：開該任務詳情 */
     readonly onRunningMission?: (missionId: string) => void;
     /** 人群設定；設定檔沒載到時為 null，不建人群層 */
@@ -145,9 +138,6 @@ export interface LobbyHallTopbarView {
     /** 橫屏名牌上行：玩家勢力名 */
     factionName?: string;
     timeLabel?: string;
-    /** 世家總覽卡片兩行字（取代設計稿示意文字） */
-    clanSubtitle?: string;
-    clanLine?: string;
 }
 
 /** 節點本身或第一個子節點上的 Label 套字；找不到 Label 時不動 */
@@ -216,8 +206,6 @@ export class LobbyHallScreenBinder {
         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
         this._bindNameplate();
         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
-        const onPanel = _deps.onPanel;
-        if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
         this._bindTap('lobby-hall-screen.sandbox', () => this._worldMap.open());
         // 換季自動演季末天下（PROG-2-12294）：地圖資料載入後才掛 sink
         try {
@@ -279,7 +267,7 @@ export class LobbyHallScreenBinder {
     }
 
     /** 橫屏版面：左右兩側的版面名稱（用節點名找；這些節點的左右邊距要不小於安全區） */
-    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_div_67', 'LobbyHallScreen_div_16'];
+    private static readonly SIDE_NODES: readonly string[] = ['LobbyHallScreen_div_3', 'LobbyHallScreen_div_16'];
     /** 節點名 → 版面原始左右邊距（避免重複套用時越加越大） */
     private readonly _sideBase = new Map<string, { left: number; right: number }>();
     private readonly _fontBase = new Map<Node, number>();
@@ -370,12 +358,6 @@ export class LobbyHallScreenBinder {
         dock.getComponent(Widget)?.updateAlignment();
     }
 
-    /** 顯示或隱藏場景面板（例如家族系統未解鎖時隱藏世家） */
-    setPanelVisible(id: LobbyHallPanelId, visible: boolean): void {
-        const node = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
-        if (node) node.active = visible;
-    }
-
     /** 依節點名稱深度優先尋找子孫節點 */
     /** 直屏名牌：主將名在上（大字、粗體、單行截斷）、官職行在下（小字），兩行互不重疊 */
     private _stackPortraitNameplate(): void {
@@ -460,8 +442,6 @@ export class LobbyHallScreenBinder {
             }
             this._syncLeadAvatar();
         }
-        if (view.clanSubtitle !== undefined) applyField('LobbyHallScreen_div_70', view.clanSubtitle);
-        if (view.clanLine !== undefined) applyField('LobbyHallScreen_div_71', view.clanLine);
         if (view.timeLabel !== undefined) {
             applyField('LobbyHallScreen_div_10', view.timeLabel, 'lobby-hall-screen.hall-time');
         }

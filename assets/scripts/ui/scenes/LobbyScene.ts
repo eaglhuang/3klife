@@ -59,7 +59,7 @@ import { MindRequestPanel } from '../components/mind/MindRequestPanel';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from '../kit/UiRotationCover';
 import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
-import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId } from '../core/LobbyHallScreenBinder';
+import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
 import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
 import { LobbyBackdrop } from '../core/LobbyBackdrop';
 import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
@@ -494,9 +494,8 @@ import { showLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
-import { buildSpiritFamilyOverviewRows, lobbyClanCardTexts, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
+import { buildSpiritFamilyOverviewRows, spiritFamilyOverviewSummaryTexts } from '../core/SpiritFamilyOverviewSummary';
 import { buildMirrorFateStrip } from '../../core/systems/MirrorFateStrip';
-import { familyOverviewHotspotVisible } from '../../core/systems/FamilyOverviewHotspot';
 import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, LoadingTipsContent, pickLoadingTips } from '../../core/systems/LoadingTips';
 import { provisionalTeachingSpirit } from '../../core/systems/TeachingSpiritProvisional';
 import { UITemplateBinder } from '../core/UITemplateBinder';
@@ -6281,7 +6280,7 @@ export class LobbyScene extends Component {
     /** 目前任務牆用的 hub：任務牆換成任務服務的真實任務（PROG-2-9148）；還沒就緒時三面牆都是空的，不顯示任何設計稿任務 */
     private _hallMissionHub(base: LobbyHub): LobbyHub {
         const service = services().session.missionService;
-        if (service) return boardToHub(base, service, this._wallOfTheme());
+        if (service) return boardToHub(base, service, this._wallOfTheme(), (key, ...args) => services().i18n.t(key, ...args));
         const empty = { Tasks: [], Last_Refresh_At: '' };
         return { ...base, Mission_Boards: { Military: empty, Domestic: empty, Expedition: empty } };
     }
@@ -6577,17 +6576,12 @@ export class LobbyScene extends Component {
             this._refreshCityHub();
             this._openCategoryShortcut();
         };
-        // 場景面板（UI-2-0152）：世家總覽
-        const panels: Record<LobbyHallPanelId, () => void> = {
-            clan: () => this.onClickSpiritFamilyOverview(),
-        };
         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
             themeConfig,
             fxConfig,
             // 大廳不會關閉，右上角原本的「返回」沒有作用；改成換季入口（PROG-2-9116）
             onAdvanceSeason: () => { void this._onClickAdvanceSeason(); },
             onDock: dock,
-            onPanel: (id) => panels[id](),
             // 名牌顯示「請選主將」時點它直接開出征編組，在那裡指定主帥就是主將
             onNameplate: () => {
                 const session = services().session;
@@ -6885,7 +6879,6 @@ export class LobbyScene extends Component {
         this._refreshLobbyHallSeason();
         this._refreshLobbyHallTopbar();
         this._refreshLobbyHallMissions();
-        this._lobbyHall?.setPanelVisible('clan', familyOverviewHotspotVisible(services().session.familySystemUnlocked));
         this._lobbyHall?.openStage();
         if (this._pendingHallMapTurn) {
             this._lobbyHall?.playMapTurn(this._pendingHallMapTurn);
@@ -7026,7 +7019,6 @@ export class LobbyScene extends Component {
         const isNight = this._hallThemeConfig
             ? resolveHallSceneTheme({ seasonIndex: session.gameTime.currentSeason, hour }, this._hallThemeConfig).daypart === 'night'
             : (hour >= 18 || hour < 6);
-        const clanCard = lobbyClanCardTexts(buildSpiritFamilyOverviewRows(Object.values(session.inventoryViews.spiritCards), (templateId) => this._generals.find((g) => g.id === templateId)?.name));
         // Rewards still on screen are not counted yet; their numbers roll in when collected
         const hold = this._rewardScreen?.hold;
         const shown = (res: RewardResource, actual: number): number => hold?.shown(res, actual) ?? actual;
@@ -7040,8 +7032,6 @@ export class LobbyScene extends Component {
             portraitLeadName: leadName,
             portraitOfficerLine: `官職 ${rankName} · ${this._academyText('world.nation.player', '我軍')}`,
             factionName: this._academyText('world.nation.player', '我軍'),
-            clanSubtitle: clanCard.subtitle,
-            clanLine: clanCard.line,
             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
         });
         this._moreButton?.refresh();
