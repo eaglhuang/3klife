@@ -1,0 +1,854 @@
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index e3e9299d3..eddbb7d09 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -5,6 +5,7 @@ import type { ChildPanelBase } from '../core/ChildPanelBase';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import { UIID } from '../../core/config/UIConfig';
+ import { services } from '../../core/managers/ServiceLoader';
++import { syncLineageCompareEntry } from '../coreux/LineageCompareEntry';
+ import {
+     buildGeneralDetailOverviewContentState,
+     type GeneralDetailOverviewContentState,
+@@ -334,6 +335,7 @@ export class GeneralDetailComposite extends CompositePanel {
+         this._syncDs3TabVisualState();
+         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
+         syncGearPageSkin(this.node, tab);
++        this._syncLineageEntry();
+         this.onDs3TabSwitched?.(tab);
+     }
+ 
+@@ -451,6 +453,11 @@ export class GeneralDetailComposite extends CompositePanel {
+         });
+     }
+ 
++    /** 血統分頁的「和爸媽比一比」 */
++    private _syncLineageEntry(): void {
++        syncLineageCompareEntry(this.node, this._activeTab === 'Bloodline', this._currentConfig, () => services().session.roster);
++    }
++
+     private _applyCurrentData(): void {
+         if (!this._currentConfig) {
+             return;
+@@ -463,6 +470,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             overview,
+         });
+         this._syncSpiritFamilyShortcut();
++        this._syncLineageEntry();
+     }
+ 
+     /** DS3 左欄：立繪與立繪下方稱號隨武將更換（PROG-2-1687） */
+diff --git a/assets/scripts/ui/core/LineageCompareModel.ts b/assets/scripts/ui/core/LineageCompareModel.ts
+new file mode 100644
+index 000000000..85a61d8e6
+--- /dev/null
++++ b/assets/scripts/ui/core/LineageCompareModel.ts
+@@ -0,0 +1,164 @@
++/**
++ * LineageCompareModel — 「親子比一比」要顯示什麼（純邏輯，不依賴 cc）。
++ * 規格：docs/reports/lineage-compare-spec.md。不寫任何存檔欄位；因子與兵種「誰傳」只能用現在的資料推測。
++ */
++import type { GeneralConfig, GeneralGeneConfig } from '../../core/models/GeneralUnit';
++import { percentStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
++import { isLukVisible } from '../../core/systems/LuckVisibility';
++import { factorMaskView } from '../../core/systems/FactorMask';
++
++export const COMPARE_STATS: readonly LayeredStatKey[] = ['str', 'int', 'lea', 'pol', 'cha'];
++export const COMPARE_TROOPS: readonly string[] = ['CAVALRY', 'ARCHER', 'INFANTRY', 'SIEGE'];
++/** 兩邊占比差不到這個值＝爹娘各像一半 */
++export const LIKE_TIE = 0.02;
++const GRADES: readonly string[] = ['D', 'C', 'B', 'A', 'S'];
++
++export type CompareSide = 'father' | 'mother' | 'both';
++export type FactorFrom = CompareSide | 'other';
++
++export interface CompareStatRow {
++    readonly key: LayeredStatKey | 'luk';
++    readonly father: number | null;
++    readonly child: number | null;
++    readonly mother: number | null;
++    /** 高過父母兩人時，超過較高那位多少 */
++    readonly over: number | null;
++    /** 運氣未揭露 */
++    readonly hidden?: { readonly father: boolean; readonly child: boolean; readonly mother: boolean };
++}
++export interface CompareTroopRow {
++    readonly code: string;
++    readonly father: string | null;
++    readonly child: string | null;
++    readonly mother: string | null;
++    readonly over: boolean;
++    readonly from: CompareSide | null;
++    /** 比出生規則給得出的還高 */
++    readonly trained: boolean;
++}
++export interface CompareFactorRow {
++    /** null＝玩家還沒發現 */
++    readonly name: string | null;
++    readonly level: number | null;
++    readonly from: FactorFrom | null;
++    readonly starUp: boolean;
++}
++export interface LineageCompare {
++    readonly mystery: boolean;
++    readonly like: CompareSide | null;
++    readonly surpass: readonly LayeredStatKey[];
++    /** 沒有超過項目時：離爹娘最近的那一項 */
++    readonly growing: LayeredStatKey | null;
++    readonly stats: readonly CompareStatRow[];
++    readonly troops: readonly CompareTroopRow[];
++    readonly factors: readonly CompareFactorRow[];
++}
++
++const stat = (g: GeneralConfig | undefined, key: LayeredStatKey): number | null => {
++    const v = g ? percentStatOf(g, key) : undefined;
++    return typeof v === 'number' && Number.isFinite(v) ? v : null;
++};
++const grade = (g: GeneralConfig | undefined, code: string): string | null => {
++    const v = g?.troopAptitude?.[code];
++    return v && GRADES.indexOf(v) >= 0 ? v : null;
++};
++
++/** 三人各自的五維占比；缺任一項就不算 */
++function shares(g: GeneralConfig | undefined): number[] | null {
++    const values = COMPARE_STATS.map((k) => stat(g, k));
++    if (values.some((v) => v === null)) return null;
++    const sum = (values as number[]).reduce((a, b) => a + b, 0);
++    return sum > 0 ? (values as number[]).map((v) => v / sum) : null;
++}
++
++/** 孩子比較像誰；缺一位父母就不下結論 */
++export function likeWhom(child: GeneralConfig, father?: GeneralConfig, mother?: GeneralConfig): CompareSide | null {
++    const c = shares(child);
++    const f = shares(father);
++    const m = shares(mother);
++    if (!c || !f || !m) return null;
++    const gap = (p: number[]): number => c.reduce((a, v, i) => a + Math.abs(v - p[i]), 0);
++    const df = gap(f);
++    const dm = gap(m);
++    if (Math.abs(df - dm) < LIKE_TIE) return 'both';
++    return df < dm ? 'father' : 'mother';
++}
++
++function higherSide(father: string | null, mother: string | null): CompareSide | null {
++    const f = father ? GRADES.indexOf(father) : -1;
++    const m = mother ? GRADES.indexOf(mother) : -1;
++    if (f < 0 && m < 0) return null;
++    return f === m ? 'both' : f > m ? 'father' : 'mother';
++}
++
++/** 出生規則：較高者降一階，下限 C、上限 A */
++function bornGrade(father: string, mother: string): number {
++    const top = Math.max(GRADES.indexOf(father), GRADES.indexOf(mother));
++    return Math.max(1, Math.min(3, top - 1));
++}
++
++const geneOf = (g: GeneralConfig | undefined, id: string): GeneralGeneConfig | undefined => g?.genes?.find((x) => x.id === id);
++
++export function buildLineageCompare(
++    child: GeneralConfig, father: GeneralConfig | undefined, mother: GeneralConfig | undefined,
++    playerLevel: number, nameOfGene: (gene: GeneralGeneConfig) => string,
++): LineageCompare {
++    const flags = (child as { hiddenFlags?: readonly string[] }).hiddenFlags ?? [];
++    const mystery = (child as { status?: string }).status === 'Mystery' || flags.indexOf('mystery-phase') >= 0;
++    const empty: LineageCompare = { mystery, like: null, surpass: [], growing: null, stats: [], troops: [], factors: [] };
++    if (mystery) return empty;
++
++    const stats: CompareStatRow[] = COMPARE_STATS.map((key) => {
++        const f = stat(father, key);
++        const c = stat(child, key);
++        const m = stat(mother, key);
++        const over = c !== null && f !== null && m !== null && c > Math.max(f, m) ? c - Math.max(f, m) : null;
++        return { key, father: f, child: c, mother: m, over };
++    });
++    const surpass = stats.filter((r) => r.over !== null).map((r) => r.key as LayeredStatKey);
++    let growing: LayeredStatKey | null = null;
++    if (surpass.length === 0) {
++        let best = Infinity;
++        for (const r of stats) {
++            if (r.child === null || (r.father === null && r.mother === null)) continue;
++            const gap = Math.max(r.father ?? 0, r.mother ?? 0) - r.child;
++            if (gap < best) { best = gap; growing = r.key as LayeredStatKey; }
++        }
++    }
++    const luk = (g: GeneralConfig | undefined): { value: number | null; hidden: boolean } => {
++        if (!g) return { value: null, hidden: false };
++        const open = isLukVisible({ isVisible: (g as { lukVisible?: boolean }).lukVisible });
++        const v = (g as { luk?: number }).luk;
++        return { value: open && typeof v === 'number' ? v : null, hidden: !open };
++    };
++    const [lf, lc, lm] = [luk(father), luk(child), luk(mother)];
++    // 運氣只列出來，不參與任何比較
++    stats.push({ key: 'luk', father: lf.value, child: lc.value, mother: lm.value, over: null, hidden: { father: lf.hidden, child: lc.hidden, mother: lm.hidden } });
++
++    const troops: CompareTroopRow[] = COMPARE_TROOPS.map((code) => {
++        const f = grade(father, code);
++        const c = grade(child, code);
++        const m = grade(mother, code);
++        const both = !!f && !!m && !!c;
++        return {
++            code, father: f, child: c, mother: m,
++            over: both && GRADES.indexOf(c!) > Math.max(GRADES.indexOf(f!), GRADES.indexOf(m!)),
++            from: c ? higherSide(f, m) : null,
++            trained: both && GRADES.indexOf(c!) > bornGrade(f!, m!),
++        };
++    });
++
++    const factors: CompareFactorRow[] = (child.genes ?? []).map((gene) => {
++        // 還沒發現的因子不露名字、星數與來源
++        if (!factorMaskView(gene, playerLevel).revealed || gene.isLocked) return { name: null, level: null, from: null, starUp: false };
++        const id = gene.id ?? '';
++        const f = id ? geneOf(father, id) : undefined;
++        const m = id ? geneOf(mother, id) : undefined;
++        // 少一位父母時，找不到的來源不能斷定是隔代
++        const from: FactorFrom | null = f && m ? 'both' : f ? 'father' : m ? 'mother' : father && mother ? 'other' : null;
++        const parentBest = Math.max(f?.level ?? -1, m?.level ?? -1);
++        return { name: nameOfGene(gene), level: gene.level ?? null, from, starUp: parentBest >= 0 && (gene.level ?? 0) > parentBest };
++    });
++
++    return { mystery, like: likeWhom(child, father, mother), surpass, growing, stats, troops, factors };
++}
+diff --git a/assets/scripts/ui/coreux/LineageCompareEntry.ts b/assets/scripts/ui/coreux/LineageCompareEntry.ts
+new file mode 100644
+index 000000000..85c303e94
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LineageCompareEntry.ts
+@@ -0,0 +1,36 @@
++/**
++ * LineageCompareEntry — 武將資訊血統分頁右下角的「和爸媽比一比」鈕。
++ * 名冊裡找不到任何一位父母就不出現；換分頁或換人時由宿主重新呼叫。
++ */
++import type { Node } from 'cc';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
++import { openLineageCompare, type LineageFamily } from './LineageComparePopup';
++import type { GeneralConfig } from '../../core/models/GeneralUnit';
++
++const BUTTONS = new WeakMap<Node, UiButtonHandle>();
++
++/** 由名冊找出父母；一位都找不到回 null */
++export function lineageFamilyOf(child: GeneralConfig, roster: readonly GeneralConfig[]): LineageFamily | null {
++    const ids = child as { fatherId?: string; motherId?: string };
++    const find = (id?: string): GeneralConfig | undefined => (id ? roster.find((g) => g.id === id) : undefined);
++    const father = find(ids.fatherId);
++    const mother = find(ids.motherId);
++    return father || mother ? { child, father, mother } : null;
++}
++
++export function syncLineageCompareEntry(host: Node, onBloodlineTab: boolean, child: GeneralConfig | null | undefined, roster: () => readonly GeneralConfig[]): void {
++    BUTTONS.get(host)?.destroy();
++    BUTTONS.delete(host);
++    const family = onBloodlineTab && child ? lineageFamilyOf(child, roster()) : null;
++    if (!family) return;
++    const button = mountUiButton(host, { id: 'lineage.entry', role: 'secondary', text: { key: 'ui.lineage_compare.entry', zhTW: '和爸媽比一比' } },
++        (event) => { if (event.type === 'press') openLineageCompare(host, family); });
++    const size = uiHostSize(host);
++    const insets = uiHostInsets(host);
++    const w = uiPx(168);
++    const h = uiPx(48);
++    button.place(size.width / 2 - insets.right - w / 2 - uiPx(12), -size.height / 2 + insets.bottom + h / 2 + uiPx(12), w, h);
++    button.node.setSiblingIndex(host.children.length - 1);
++    BUTTONS.set(host, button);
++}
+diff --git a/assets/scripts/ui/coreux/LineageComparePopup.ts b/assets/scripts/ui/coreux/LineageComparePopup.ts
+new file mode 100644
+index 000000000..bcd01b375
+--- /dev/null
++++ b/assets/scripts/ui/coreux/LineageComparePopup.ts
+@@ -0,0 +1,164 @@
++/**
++ * LineageComparePopup — 「親子比一比」彈窗（共用彈窗外框＋捲動表格）。
++ * 直拿：頭像、像誰、五維、兵種、因子一欄往下捲；橫拿：左欄頭像與像誰固定，右欄表格可捲。字級 18 起。
++ */
++import { Label, Node } from 'cc';
++import { GeneralArtView } from '../components/GeneralArtView';
++import { MaterialPlate } from '../components/MaterialPlate';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { buildLineageCompare, type CompareSide, type FactorFrom, type LineageCompare } from '../core/LineageCompareModel';
++import { factorDetailVisible } from '../../core/systems/FamilyMilestone';
++import { factorDisplayName } from '../../core/utils/PlayerFacingText';
++import { TROOP_APTITUDE_LABEL_ZH } from '../../core/systems/AptitudeView';
++import type { GeneralConfig } from '../../core/models/GeneralUnit';
++import { services } from '../../core/managers/ServiceLoader';
++
++const FONT = 18;
++const ROW = 44;
++const FACE = 72;
++/** 名字超過這麼多字用「…」，不縮字 */
++const NAME_MAX = 5;
++
++const t = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(`ui.lineage_compare.${key}`, zh, ...args);
++const STAT_ZH: Readonly<Record<string, string>> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力', luk: '運氣' };
++const statName = (key: string): string => t(`stat_${key}`, STAT_ZH[key] ?? key);
++const clip = (s: string): string => (s.length > NAME_MAX ? `${s.slice(0, NAME_MAX)}…` : s);
++const fromText = (from: FactorFrom | CompareSide | null): string => {
++    if (from === 'father') return t('from_father', '爹傳');
++    if (from === 'mother') return t('from_mother', '娘傳');
++    if (from === 'both') return t('from_both', '爹娘都有');
++    return from === 'other' ? t('from_other', '隔代或突變') : '—';
++};
++
++export interface LineageFamily { readonly child: GeneralConfig; readonly father?: GeneralConfig; readonly mother?: GeneralConfig }
++
++/** 一格字：x 是左緣、y 是上緣（往下為負），回傳 Label */
++function cell(parent: Node, text: string, x: number, y: number, w: number, h: number, bold = false, wrap = false): Label {
++    const label = uiLabel(parent, 'Cell');
++    uiWrite(label, text, { x: x + w / 2, y: y - h / 2, w, h }, FONT, wrap);
++    uiInk(label, uiMaterial(parent), bold);
++    return label;
++}
++
++function plate(parent: Node, name: string, x: number, y: number, w: number, h: number, kind: 'sub' | 'panel'): void {
++    const node = uiNode(parent, name);
++    uiPlace(node, { x: x + w / 2, y: y - h / 2, w, h });
++    MaterialPlate.attach(node, { kind, material: uiMaterial(parent), width: w, height: h });
++}
++
++/** 三個頭像＋名字；回傳用掉的高度 */
++function faces(parent: Node, family: LineageFamily, x: number, y: number, width: number): number {
++    const col = width / 3;
++    const size = Math.min(uiPx(FACE), col * 0.92);
++    const line = uiPx(FONT * 1.5);
++    [family.father, family.child, family.mother].forEach((g, i) => {
++        const cx = x + col * i + col / 2;
++        if (g) {
++            const art = uiNode(parent, `Face_${i}`);
++            uiPlace(art, { x: cx, y: y - size / 2, w: size, h: size });
++            void art.addComponent(GeneralArtView).show(g.id, 'avatar').catch(() => undefined);
++        }
++        const age = i === 1 && typeof g?.age === 'number' ? ` ${t('age', '{0}歲', String(g.age))}` : '';
++        cell(parent, g ? `${clip(g.name ?? '')}${age}` : '—', x + col * i, y - size, col, line, i === 1);
++    });
++    return size + line;
++}
++
++/** 「像誰」與超過父母的摘要；回傳用掉的高度 */
++function verdict(parent: Node, model: LineageCompare, x: number, y: number, width: number): number {
++    const lines: string[] = [];
++    if (model.like) lines.push(model.like === 'father' ? t('like_father', '比較像爹') : model.like === 'mother' ? t('like_mother', '比較像娘') : t('like_both', '爹娘各像一半'));
++    if (model.surpass.length > 0) lines.push(t('surpass', '超過父母：{0}', model.surpass.map(statName).join('、')));
++    else if (model.growing) lines.push(t('growing', '還在長大，離爹娘最近的是{0}', statName(model.growing)));
++    if (model.mystery) lines.push(t('mystery', '開獎後才看得到'));
++    if (lines.length === 0) return 0;
++    const line = uiPx(FONT * 2.6);
++    const h = line * lines.length;
++    plate(parent, 'Verdict', x, y, width, h, 'panel');
++    lines.forEach((s, i) => cell(parent, s, x + width * 0.04, y - line * i, width * 0.92, line, i === 0, true));
++    return h + uiPx(8);
++}
++
++/** 五維、兵種、因子三張表；回傳用掉的高度 */
++function tables(parent: Node, model: LineageCompare, x: number, y: number, width: number, showStars: boolean): number {
++    const row = uiPx(ROW);
++    // 項目、父、孩子、母、誰傳
++    const share = [0.18, 0.22, 0.24, 0.22, 0.14];
++    const left = share.map((_, i) => x + width * share.slice(0, i).reduce((a, b) => a + b, 0));
++    const widths = share.map((s) => width * s);
++    let used = 0;
++    const line = (texts: readonly string[], bold: boolean): void => {
++        texts.forEach((s, i) => { if (s !== '') cell(parent, s, left[i], y - used, widths[i], row, bold || i === 2); });
++        used += row;
++    };
++    const head = (first: string, last: string): void => {
++        line([first, t('father', '父'), t('child', '孩子'), t('mother', '母'), last], true);
++    };
++    const shade = (rows: number): void => plate(parent, 'ChildColumn', left[2], y - used, widths[2], row * rows, 'sub');
++
++    shade(model.stats.length + 1);
++    head(t('head_stat', '五維'), '');
++    for (const r of model.stats) {
++        const show = (v: number | null, side: 'father' | 'child' | 'mother'): string => (r.hidden?.[side] ? '???' : v === null ? '—' : String(v));
++        const over = r.over === null ? '' : ` ▲+${r.over}`;
++        line([statName(r.key), show(r.father, 'father'), `${show(r.child, 'child')}${over}`, show(r.mother, 'mother'), ''], false);
++    }
++    used += uiPx(8);
++    shade(model.troops.length + 1);
++    head(t('head_troop', '兵種'), t('head_from', '誰傳'));
++    for (const r of model.troops) {
++        const source = r.trained ? t('trained', '後天練的') : fromText(r.from);
++        line([t(`troop_${r.code.toLowerCase()}`, TROOP_APTITUDE_LABEL_ZH[r.code] ?? r.code), r.father ?? '—', `${r.child ?? '—'}${r.over ? ' ▲' : ''}`, r.mother ?? '—', source], false);
++    }
++    used += uiPx(8);
++    if (model.factors.length === 0) return used;
++    cell(parent, t('head_factor', '因子'), x, y - used, width * 0.55, row, true);
++    cell(parent, t('head_from_guess', '誰傳（推測）'), x + width * 0.55, y - used, width * 0.45, row, true);
++    used += row;
++    for (const f of model.factors) {
++        const stars = showStars && f.level ? ` ★${f.level}` : '';
++        cell(parent, f.name === null ? '???' : `${f.name}${stars}`, x, y - used, width * 0.55, row);
++        const up = f.starUp && showStars ? `・${t('star_up', '升星')}` : '';
++        cell(parent, f.from === null ? '—' : `${fromText(f.from)}${up}`, x + width * 0.55, y - used, width * 0.45, row);
++        used += row;
++    }
++    return used;
++}
++
++export function openLineageCompare(host: Node, family: LineageFamily): void {
++    const session = services().session;
++    const model = buildLineageCompare(family.child, family.father, family.mother, session.discoveryLevel,
++        (gene) => gene.displayName || factorDisplayName(gene.id ?? '', (id) => session.factorDictionary?.get(id)?.displayName));
++    const showStars = factorDetailVisible(session.displayStage);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'lineage_compare', size: 'full', title: { key: 'ui.lineage_compare.title', zhTW: '親子比一比' },
++        buttons: [{ id: 'lineage.close', role: 'primary', text: { key: 'ui.lineage_compare.close', zhTW: '知道了' } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'lineage.close')) popup.destroy();
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const wide = width > height;
++        const fixed = wide ? Math.max(uiPx(260), width * 0.34) : width;
++        const scroll = uiScroll(body, 'Table');
++        if (wide) {
++            const used = faces(body, family, -width / 2, height / 2, fixed);
++            verdict(body, model, -width / 2, height / 2 - used - uiPx(8), fixed);
++        }
++        const tableW = wide ? width - fixed - uiPx(12) : width;
++        let used = 0;
++        if (!wide) {
++            used += faces(scroll.content, family, -tableW / 2, 0, tableW) + uiPx(8);
++            used += verdict(scroll.content, model, -tableW / 2, -used, tableW);
++        }
++        if (!model.mystery) used += tables(scroll.content, model, -tableW / 2, -used, tableW, showStars);
++        uiScrollSize(scroll, { x: wide ? width / 2 - tableW / 2 : 0, y: 0, w: tableW, h: height }, used);
++    }
++    const first = popup.contentSize();
++    if (first.width > 0) draw(first.width, first.height);
++}
+diff --git a/i18n-requests/lineage-compare-1228a.json b/i18n-requests/lineage-compare-1228a.json
+new file mode 100644
+index 000000000..314ca9154
+--- /dev/null
++++ b/i18n-requests/lineage-compare-1228a.json
+@@ -0,0 +1,243 @@
++{
++  "task": "lineage-compare-1228a",
++  "requests": [
++    {
++      "key": "ui.lineage_compare.title",
++      "zhTW": "親子比一比",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.entry",
++      "zhTW": "和爸媽比一比",
++      "screen": "lineage-compare",
++      "maxWidth": 20,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.close",
++      "zhTW": "知道了",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.father",
++      "zhTW": "父",
++      "screen": "lineage-compare",
++      "maxWidth": 6,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.child",
++      "zhTW": "孩子",
++      "screen": "lineage-compare",
++      "maxWidth": 6,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.mother",
++      "zhTW": "母",
++      "screen": "lineage-compare",
++      "maxWidth": 6,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.age",
++      "zhTW": "{0}歲",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.like_father",
++      "zhTW": "比較像爹",
++      "screen": "lineage-compare",
++      "maxWidth": 20,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.like_mother",
++      "zhTW": "比較像娘",
++      "screen": "lineage-compare",
++      "maxWidth": 20,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.like_both",
++      "zhTW": "爹娘各像一半",
++      "screen": "lineage-compare",
++      "maxWidth": 24,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.surpass",
++      "zhTW": "超過父母：{0}",
++      "screen": "lineage-compare",
++      "maxWidth": 40,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.growing",
++      "zhTW": "還在長大，離爹娘最近的是{0}",
++      "screen": "lineage-compare",
++      "maxWidth": 60,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.mystery",
++      "zhTW": "開獎後才看得到",
++      "screen": "lineage-compare",
++      "maxWidth": 30,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_str",
++      "zhTW": "武力",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_int",
++      "zhTW": "智力",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_lea",
++      "zhTW": "統率",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_pol",
++      "zhTW": "政治",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_cha",
++      "zhTW": "魅力",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.stat_luk",
++      "zhTW": "運氣",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.troop_cavalry",
++      "zhTW": "騎兵",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.troop_archer",
++      "zhTW": "弓兵",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.troop_infantry",
++      "zhTW": "步兵",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.troop_siege",
++      "zhTW": "機械",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.head_stat",
++      "zhTW": "五維",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.head_troop",
++      "zhTW": "兵種",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.head_factor",
++      "zhTW": "因子",
++      "screen": "lineage-compare",
++      "maxWidth": 10,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.head_from",
++      "zhTW": "誰傳",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.head_from_guess",
++      "zhTW": "誰傳（推測）",
++      "screen": "lineage-compare",
++      "maxWidth": 16,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.from_father",
++      "zhTW": "爹傳",
++      "screen": "lineage-compare",
++      "maxWidth": 10,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.from_mother",
++      "zhTW": "娘傳",
++      "screen": "lineage-compare",
++      "maxWidth": 10,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.from_both",
++      "zhTW": "爹娘都有",
++      "screen": "lineage-compare",
++      "maxWidth": 12,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.from_other",
++      "zhTW": "隔代或突變",
++      "screen": "lineage-compare",
++      "maxWidth": 16,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.star_up",
++      "zhTW": "升星",
++      "screen": "lineage-compare",
++      "maxWidth": 8,
++      "note": "親子能力並排比較頁。"
++    },
++    {
++      "key": "ui.lineage_compare.trained",
++      "zhTW": "後天練的",
++      "screen": "lineage-compare",
++      "maxWidth": 12,
++      "note": "親子能力並排比較頁。"
++    }
++  ]
++}
+diff --git a/i18n-requests/lineage-compare-1228a.translations.json b/i18n-requests/lineage-compare-1228a.translations.json
+new file mode 100644
+index 000000000..3cc656e5b
+--- /dev/null
++++ b/i18n-requests/lineage-compare-1228a.translations.json
+@@ -0,0 +1,114 @@
++{
++  "task": "lineage-compare-1228a",
++  "note": "Translator-ready zh-CN/en/ja texts for the request in lineage-compare-1228a.json.",
++  "translations": {
++    "en": {
++      "ui.lineage_compare.title": "Parents and child",
++      "ui.lineage_compare.entry": "Compare with parents",
++      "ui.lineage_compare.close": "Got it",
++      "ui.lineage_compare.father": "Father",
++      "ui.lineage_compare.child": "Child",
++      "ui.lineage_compare.mother": "Mother",
++      "ui.lineage_compare.age": "Age {0}",
++      "ui.lineage_compare.like_father": "Takes after Dad",
++      "ui.lineage_compare.like_mother": "Takes after Mum",
++      "ui.lineage_compare.like_both": "Half Dad, half Mum",
++      "ui.lineage_compare.surpass": "Beats both parents: {0}",
++      "ui.lineage_compare.growing": "Still growing; closest to the parents in {0}",
++      "ui.lineage_compare.mystery": "Shown after the reveal",
++      "ui.lineage_compare.stat_str": "Might",
++      "ui.lineage_compare.stat_int": "Intellect",
++      "ui.lineage_compare.stat_lea": "Command",
++      "ui.lineage_compare.stat_pol": "Politics",
++      "ui.lineage_compare.stat_cha": "Charm",
++      "ui.lineage_compare.stat_luk": "Luck",
++      "ui.lineage_compare.troop_cavalry": "Cavalry",
++      "ui.lineage_compare.troop_archer": "Archers",
++      "ui.lineage_compare.troop_infantry": "Infantry",
++      "ui.lineage_compare.troop_siege": "Siege",
++      "ui.lineage_compare.head_stat": "Stats",
++      "ui.lineage_compare.head_troop": "Troops",
++      "ui.lineage_compare.head_factor": "Factors",
++      "ui.lineage_compare.head_from": "From",
++      "ui.lineage_compare.head_from_guess": "From (guess)",
++      "ui.lineage_compare.from_father": "Dad",
++      "ui.lineage_compare.from_mother": "Mum",
++      "ui.lineage_compare.from_both": "Both",
++      "ui.lineage_compare.from_other": "Elder or new",
++      "ui.lineage_compare.star_up": "Star up",
++      "ui.lineage_compare.trained": "Trained"
++    },
++    "zh-CN": {
++      "ui.lineage_compare.title": "亲子比一比",
++      "ui.lineage_compare.entry": "和爸妈比一比",
++      "ui.lineage_compare.close": "知道了",
++      "ui.lineage_compare.father": "父",
++      "ui.lineage_compare.child": "孩子",
++      "ui.lineage_compare.mother": "母",
++      "ui.lineage_compare.age": "{0}岁",
++      "ui.lineage_compare.like_father": "比较像爹",
++      "ui.lineage_compare.like_mother": "比较像娘",
++      "ui.lineage_compare.like_both": "爹娘各像一半",
++      "ui.lineage_compare.surpass": "超过父母：{0}",
++      "ui.lineage_compare.growing": "还在长大，离爹娘最近的是{0}",
++      "ui.lineage_compare.mystery": "开奖后才看得到",
++      "ui.lineage_compare.stat_str": "武力",
++      "ui.lineage_compare.stat_int": "智力",
++      "ui.lineage_compare.stat_lea": "统率",
++      "ui.lineage_compare.stat_pol": "政治",
++      "ui.lineage_compare.stat_cha": "魅力",
++      "ui.lineage_compare.stat_luk": "运气",
++      "ui.lineage_compare.troop_cavalry": "骑兵",
++      "ui.lineage_compare.troop_archer": "弓兵",
++      "ui.lineage_compare.troop_infantry": "步兵",
++      "ui.lineage_compare.troop_siege": "机械",
++      "ui.lineage_compare.head_stat": "五维",
++      "ui.lineage_compare.head_troop": "兵种",
++      "ui.lineage_compare.head_factor": "因子",
++      "ui.lineage_compare.head_from": "谁传",
++      "ui.lineage_compare.head_from_guess": "谁传（推测）",
++      "ui.lineage_compare.from_father": "爹传",
++      "ui.lineage_compare.from_mother": "娘传",
++      "ui.lineage_compare.from_both": "爹娘都有",
++      "ui.lineage_compare.from_other": "隔代或突变",
++      "ui.lineage_compare.star_up": "升星",
++      "ui.lineage_compare.trained": "后天练的"
++    },
++    "ja": {
++      "ui.lineage_compare.title": "親子比べ",
++      "ui.lineage_compare.entry": "両親と比べる",
++      "ui.lineage_compare.close": "わかった",
++      "ui.lineage_compare.father": "父",
++      "ui.lineage_compare.child": "子",
++      "ui.lineage_compare.mother": "母",
++      "ui.lineage_compare.age": "{0}歳",
++      "ui.lineage_compare.like_father": "父親似",
++      "ui.lineage_compare.like_mother": "母親似",
++      "ui.lineage_compare.like_both": "両親に半分ずつ似ている",
++      "ui.lineage_compare.surpass": "両親超え：{0}",
++      "ui.lineage_compare.growing": "成長中。両親に一番近いのは{0}",
++      "ui.lineage_compare.mystery": "お披露目の後に見られます",
++      "ui.lineage_compare.stat_str": "武力",
++      "ui.lineage_compare.stat_int": "知力",
++      "ui.lineage_compare.stat_lea": "統率",
++      "ui.lineage_compare.stat_pol": "政治",
++      "ui.lineage_compare.stat_cha": "魅力",
++      "ui.lineage_compare.stat_luk": "運",
++      "ui.lineage_compare.troop_cavalry": "騎兵",
++      "ui.lineage_compare.troop_archer": "弓兵",
++      "ui.lineage_compare.troop_infantry": "歩兵",
++      "ui.lineage_compare.troop_siege": "兵器",
++      "ui.lineage_compare.head_stat": "能力",
++      "ui.lineage_compare.head_troop": "兵種",
++      "ui.lineage_compare.head_factor": "因子",
++      "ui.lineage_compare.head_from": "由来",
++      "ui.lineage_compare.head_from_guess": "由来（推測）",
++      "ui.lineage_compare.from_father": "父から",
++      "ui.lineage_compare.from_mother": "母から",
++      "ui.lineage_compare.from_both": "両親とも",
++      "ui.lineage_compare.from_other": "隔世か突然変異",
++      "ui.lineage_compare.star_up": "星上昇",
++      "ui.lineage_compare.trained": "修練の成果"
++    }
++  }
++}
+diff --git a/tests/LineageCompare.test.ts b/tests/LineageCompare.test.ts
+new file mode 100644
+index 000000000..3585d1771
+--- /dev/null
++++ b/tests/LineageCompare.test.ts
+@@ -0,0 +1,57 @@
++// 親子比一比：像誰、超過父母、兵種與因子的來源推測、未開獎與未發現不露數值
++import { TestSuite, assert } from './TestRunner';
++import { buildLineageCompare, likeWhom } from '../assets/scripts/ui/core/LineageCompareModel';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const who = (id: string, stats: number[], extra: Record<string, unknown> = {}): GeneralConfig => ({
++    id, name: id, str: stats[0], int: stats[1], lea: stats[2], pol: stats[3], cha: stats[4], ...extra,
++} as unknown as GeneralConfig);
++
++const FATHER = who('f', [80, 40, 60, 40, 40], { troopAptitude: { CAVALRY: 'A', ARCHER: 'C' }, genes: [{ id: 'fire', level: 2 }, { id: 'guard', level: 2 }] });
++const MOTHER = who('m', [30, 80, 40, 70, 60], { troopAptitude: { CAVALRY: 'C', ARCHER: 'C' }, genes: [{ id: 'guard', level: 1 }] });
++const CHILD = who('c', [40, 85, 30, 40, 35], { troopAptitude: { CAVALRY: 'B', ARCHER: 'A' }, genes: [{ id: 'fire', level: 2 }, { id: 'guard', level: 3 }, { id: 'new', level: 1 }] });
++const build = (child: GeneralConfig, f?: GeneralConfig, m?: GeneralConfig, level = 999) => buildLineageCompare(child, f, m, level, (g) => g.id ?? '');
++
++export function createLineageCompareSuite(): TestSuite {
++    const suite = new TestSuite('LineageCompare');
++
++    suite.test('比占比決定像誰；缺一位父母不下結論', () => {
++        assert.equals('mother', likeWhom(CHILD, FATHER, MOTHER));
++        assert.equals('both', likeWhom(FATHER, FATHER, FATHER));
++        assert.equals(null, likeWhom(CHILD, FATHER, undefined));
++    });
++
++    suite.test('超過兩人才標；沒有就指出離爹娘最近的一項；運氣未揭露不露值', () => {
++        const d = build(CHILD, FATHER, MOTHER);
++        assert.equals('int', d.surpass.join());
++        assert.equals(5, d.stats[1].over);
++        assert.equals(null, d.growing);
++        const low = build(who('k', [10, 70, 10, 10, 10]), FATHER, MOTHER);
++        assert.equals('int', low.growing);
++        const luk = d.stats[d.stats.length - 1];
++        assert.equals('luk,null,true', [luk.key, String(luk.child), String(luk.hidden?.child)].join());
++    });
++
++    suite.test('兵種：較高的那位傳；比出生規則高算後天練的', () => {
++        const d = build(CHILD, FATHER, MOTHER);
++        const [cav, arch] = d.troops;
++        assert.equals('father,false,false', [cav.from, cav.over, cav.trained].join());
++        assert.equals('both,true,true', [arch.from, arch.over, arch.trained].join());
++        assert.equals(null, d.troops[3].from);
++    });
++
++    suite.test('因子來源用現在資料推測；少一位父母不說是隔代', () => {
++        const d = build(CHILD, FATHER, MOTHER);
++        assert.equals('father:false,both:true,other:false', d.factors.map((f) => `${f.from}:${f.starUp}`).join());
++        assert.equals(null, build(CHILD, FATHER, undefined).factors[2].from);
++    });
++
++    suite.test('未發現的因子不露名字；未開獎整頁不露數值', () => {
++        const hidden = build(who('h', [1, 1, 1, 1, 1], { genes: [{ id: 'x', level: 3, isLocked: true }] }), FATHER, MOTHER);
++        assert.equals('null,null,null', [hidden.factors[0].name, hidden.factors[0].level, hidden.factors[0].from].map(String).join());
++        const egg = build(who('e', [9, 9, 9, 9, 9], { status: 'Mystery' }), FATHER, MOTHER);
++        assert.equals('true,0,0,0', [egg.mystery, egg.stats.length, egg.troops.length, egg.factors.length].join());
++    });
++
++    return suite;
++}
