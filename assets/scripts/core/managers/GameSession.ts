@@ -12012,13 +12012,13 @@ export class GameSession implements AcademyRecordPort {
     private _beautyContestInput(): { rivals: BeautyRivalEntry[]; player?: BeautyCandidate } {
         const rivals: BeautyRivalEntry[] = this._rivals.nations.filter((n) => !n.fallen && n.officerRoster).map((n) => ({
             nationId: n.id,
-            candidates: (n.officerRoster?.officers ?? []).map((o) => ({
+            candidates: (n.officerRoster?.officers ?? []).filter((o) => this.isAdultGeneral(o.generalId)).map((o) => ({
                 generalId: o.generalId,
                 female: this._generalTemplates.find((g) => g.id === o.generalId)?.gender === '女',
                 skills: deriveStartSkills(DEFAULT_LIFE_SKILLS, { ...o.baseStats }).levels,
             })),
         }));
-        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女').map((general) => percentView(general)).map((g) => ({
+        const playerCandidates: BeautyCandidate[] = this._roster.getAll().filter((g) => g.gender === '女' && isAdultAge(g.age)).map((general) => percentView(general)).map((g) => ({
             generalId: g.id,
             female: true,
             skills: this._lifeSkills.levels(g.id, { str: g.str ?? 0, int: g.int ?? 0, lea: g.lea ?? 0, pol: g.pol ?? 0, cha: g.cha ?? 0 }),

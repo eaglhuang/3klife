@@ -922,7 +922,7 @@ export class LifeStoryHost {
     /** onStageOnly＝false：別的場景裡沒顯示的人也算（手動看戲會先帶玩家過去） */
     private theaterFree(list: readonly StoryHostActor[], onStageOnly: boolean): StoryHostActor[] {
         const atSec = this.clock.atSec;
-        return list.filter((a) => !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
+        return list.filter((a) => isAdultId(a.realId) && !a.busy && (!onStageOnly || a.onStage !== false) && !!a.root && a.root.isValid && !this.director.actorBlocked(a.realId, atSec));
     }
 
     private theaterAt(ready: readonly TheaterEntry[], sceneId: string, here: readonly StoryHostActor[], rng: () => number) {

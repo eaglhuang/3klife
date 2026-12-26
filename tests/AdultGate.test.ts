@@ -11,6 +11,8 @@ import { isAdultAge } from '../assets/scripts/core/systems/AdultGate';
 import { PairDialogueService } from '../assets/scripts/core/dialogue/PairDialogueService';
 import { DRINKING_BEHAVIORS, pickOfflineBehavior } from '../assets/scripts/core/systems/OfflinePersonalityBehavior';
 import { DRINKING_EVENTS, rollSeasonPersonalityEvents } from '../assets/scripts/core/systems/SeasonPersonalityEvents';
+import { normalizeLifeStoryRules, planLifeStory } from '../assets/scripts/core/life/LifeStoryPlanner';
+import { LifeHappeningLog } from '../assets/scripts/core/life/LifeHappening';
 import { assignVenueDoings } from '../assets/scripts/ui/life/LifeVenueDoings';
 import { activityOf } from '../assets/scripts/ui/life/LifeStreetModel';
 import { routineAgeOf } from '../assets/scripts/core/life/LifeRoutine';
@@ -182,6 +184,29 @@ export function createAdultGateSuite(): TestSuite {
             const cfg = { sleepScenes: [], sleepSlots: [], activityByScene: { mkt_tavern: 'drink' }, defaultActivity: 'stroll' } as never;
             assert.equals(ok ? 'drink' : 'stroll', activityOf(cfg, 'mkt_tavern', 1, adult()));
         }
+    });
+
+    suite.test('大街故事：酒、醉、吃醋不演未成年', () => {
+        const rules = normalizeLifeStoryRules(json('life-story-rules') as never);
+        const sensitive = rules.rules.filter((r) => r.kind === 'drink' || r.kind === 'drunk' || r.kind === 'jealous').map((r) => r.id);
+        for (const [age, ok] of AGES) {
+            const only = { ...rules, rules: rules.rules.filter((r) => r.id === 'drink_tavern') };
+            const ctx = {
+                actors: [{ id: 'a', personality: 'Playful', mood: 0, needs: { hunger: 50, sleep: 50, fun: 50, social: 0 }, sceneId: 'mkt_tavern', busy: false, short: false }],
+                affinityOf: () => 0, openScenes: ['mkt_tavern'], season: 1, slotSeq: 1, atSec: 0,
+                pairBlocked: () => false, actorBlocked: () => false, isAdult: () => isAdultAge(age),
+            } as never;
+            const plan = planLifeStory('small', ctx, new LifeHappeningLog(), only, () => 0);
+            assert.equals(ok, plan !== null, String(age));
+        }
+        assert.isTrue(sensitive.includes('drink_tavern') && sensitive.includes('jealous_after_gift'));
+    });
+
+    suite.test('劇場與美女大會只給成年人', () => {
+        assert.isTrue(read('assets/scripts/ui/life/cocos/LifeStoryHost.ts').includes('isAdultId(a.realId) && !a.busy'));
+        const session = read('assets/scripts/core/managers/GameSession.ts');
+        assert.isTrue(session.includes('.filter((o) => this.isAdultGeneral(o.generalId))'));
+        assert.isTrue(session.includes("g.gender === '女' && isAdultAge(g.age)"));
     });
 
     suite.test('配偶寫入點都在過了判定的方法裡（新增提親入口沒過判定就紅）', () => {
