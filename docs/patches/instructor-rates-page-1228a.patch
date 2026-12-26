@@ -1,0 +1,223 @@
+From 254afc494776bb606eea0b517e48907b9be38ca0 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:15:16 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20=E6=95=99=E5=AE=98=E6=B1=A0=E5=85=AC?=
+ =?UTF-8?q?=E9=96=8B=E6=A9=9F=E7=8E=87=E9=A0=81=E7=9B=B4=E6=8E=A5=E8=AE=80?=
+ =?UTF-8?q?=E7=8D=8E=E6=B1=A0=E8=A8=AD=E5=AE=9A=E3=80=81=E8=A3=9C=20200=20?=
+ =?UTF-8?q?=E6=8A=BD=E5=85=8C=E6=8F=9B=E8=AA=AA=E6=98=8E=EF=BC=8C=E5=85=A5?=
+ =?UTF-8?q?=E5=8F=A3=E7=B6=AD=E6=8C=81=E9=97=9C=E9=96=89=EF=BC=881228-a?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/core/gacha/InstructorRatePage.ts  | 38 +++++++++++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 15 ++++-
+ i18n-requests/1228-a-instructor-rates.json    | 26 ++++++++
+ tests/InstructorRatesPool1228a.test.ts        | 60 +++++++++++++++++++
+ 4 files changed, 134 insertions(+), 5 deletions(-)
+ create mode 100644 i18n-requests/1228-a-instructor-rates.json
+ create mode 100644 tests/InstructorRatesPool1228a.test.ts
+
+diff --git a/assets/scripts/core/gacha/InstructorRatePage.ts b/assets/scripts/core/gacha/InstructorRatePage.ts
+index f9a271b88..4583f79da 100644
+--- a/assets/scripts/core/gacha/InstructorRatePage.ts
++++ b/assets/scripts/core/gacha/InstructorRatePage.ts
+@@ -2,10 +2,12 @@
+ /**
+  * InstructorRatePage — 教官池「機率說明頁」的資料與版面規則（純函式，不依賴 cc、不碰存檔）。
+  *
+- * 數字全部來自 getPublicRateView(rules, pool) 與 instructor-gacha-rules.json，這裡不寫任何機率或抽數常數。
+- * 公布的是基礎機率（不含天井）；入口預設關閉（見 instructorRatePageEnabled），
+- * 因為線上教官池（POOL_SUPPORT）目前還沒接新規則，現在公開會對玩家講錯數字。
++ * 線上教官池：數字全部來自獎池設定 POOL_SUPPORT（buildSupportPoolRatePage，與抽卡同一份資料）。
++ * 新抽卡路徑（測試旗標）：來自 instructor-gacha-rules.json（buildInstructorRatePage）。這裡不寫任何機率或抽數常數。
++ * 入口預設關閉（見 instructorRatePageEnabled）。
+  */
++import type { RewardPoolView } from '../../shared/api/ApiCommands';
++import { buildRateTableRows, RATE_EXTRA_POOL_ID } from './GachaRateTable';
+ import type { InstructorCardEntry } from './InstructorCardCatalog';
+ import { getPublicRateView, jadePriceOf, pullsUntilPity, type InstructorGachaRules } from './InstructorGachaRules';
+ import { gachaListCharsPerLine, gachaListModalSize, gachaListRowHeight } from './GachaListModalSize';
+@@ -53,6 +55,9 @@ export const INSTRUCTOR_RATE_TEXT: Record<string, string> = {
+     'instructor.gacha.cost.rule': '先用教官券，不夠的抽數用靈玉補',
+     'instructor.gacha.cost.price': '單抽 {0} 靈玉・十連 {1} 靈玉',
+     'instructor.gacha.duplicate.rule': '重複抽到升一星，滿星轉成碎片',
++    'instructor.gacha.exchange.title': '累計兌換',
++    'instructor.gacha.exchange.rule': '每 {0} 抽可換一張自選 SSR 卡（可重複）',
++    'instructor.gacha.exchange.closed': '兌換頁尚未開放',
+ };
+ 
+ function fill(template: string, args: string[]): string {
+@@ -108,6 +113,33 @@ export function buildInstructorRatePage(rules: InstructorGachaRules, pool: Instr
+     };
+ }
+ 
++/** 獎池設定裡「每累計幾抽可兌換」；沒設定回 null */
++export function exchangeEveryOf(poolsConfig: unknown, poolId: string = RATE_EXTRA_POOL_ID): number | null {
++    const pools = (poolsConfig as { pools?: Array<{ id?: string; tallies?: Array<{ creditEvery?: number }> }> } | null)?.pools;
++    const every = pools?.find((p) => p.id === poolId)?.tallies?.[0]?.creditEvery;
++    return typeof every === 'number' && every > 0 ? every : null;
++}
++
++/** 線上教官池的說明頁：機率表與保底用抽卡同一份獎池視圖，兌換抽數讀獎池設定 */
++export function buildSupportPoolRatePage(
++    view: RewardPoolView,
++    exchangeEvery: number | null,
++    nameOf: (nameKey: string | null, entryId: string) => string,
++    textOf: RateTextOf,
++): InstructorRatePageView {
++    const rows = buildRateTableRows(view, nameOf, textOf);
++    if (exchangeEvery !== null) {
++        rows.push({ title: text(textOf, 'instructor.gacha.exchange.title'), detail: text(textOf, 'instructor.gacha.exchange.rule', String(exchangeEvery)) });
++        rows.push({ title: text(textOf, 'instructor.gacha.exchange.closed'), detail: '' });
++    }
++    return {
++        entryLabel: text(textOf, 'instructor.gacha.rates.entry'),
++        title: text(textOf, 'instructor.gacha.rates.title'),
++        summary: text(textOf, 'instructor.gacha.rates.summary'),
++        rows,
++    };
++}
++
+ // ── 版面檢查（純計算，供測試與執行期共用）──────────────
+ 
+ export interface RateViewport { name: string; width: number; height: number }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 71936a0a7..7693ee489 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -369,7 +369,7 @@ import { gachaPityTargetKey, pityProgressLine } from '../../core/systems/GachaPo
+ import { buildPoolDetailRows, checkGachaAffordable, describeGachaSpend, planGachaButton, syncMainPoolCosts, type GachaButtonKind } from '../../core/gacha/GachaButtonRules';
+ import { GachaSpendConfirmGate } from '../../core/gacha/GachaSpendConfirmGate';
+ import { describeRedFacePayment, pickRedFaceCurrency } from '../../core/systems/GachaCurrency';
+-import { buildInstructorRatePage, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
++import { buildInstructorRatePage, buildSupportPoolRatePage, exchangeEveryOf, instructorRatePageEnabled } from '../../core/gacha/InstructorRatePage';
+ import { cardsInPool, type InstructorCardsFile } from '../../core/gacha/InstructorCardCatalog';
+ import type { InstructorGachaRules } from '../../core/gacha/InstructorGachaRules';
+ import { bindGachaPoolDetail, syncInstructorRateEntry, setGachaTexts, textLabelOf, updateGachaWalletStrip, raiseGachaWalletStrip, createGachaPlainButton } from '../core/GachaScreenExtras';
+@@ -10928,8 +10928,19 @@ export class LobbyScene extends Component {
+         this.scheduleOnce(apply, 0.4);
+     }
+ 
+-    /** 教官池機率說明頁：機率、單張機率、天井與剩餘抽數、十連保底、費用、重複升星與碎片；數字全來自規則檔 */
++    /** 教官池機率說明頁：線上池讀獎池設定；新抽卡路徑讀規則檔 */
+     private async _showInstructorRatePage(): Promise<void> {
++        // 線上教官池：直接讀獎池設定；下面的規則檔只給新抽卡路徑（測試旗標）
++        if (!this._getInstructorGacha().enabled()) {
++            const [view, poolsConfig] = await Promise.all([
++                this._gachaRewardPort?.disclosure(MENTOR_POOL_ID) ?? null,
++                this._loadDataJson<unknown>('data/gacha-reward-pools'),
++            ]);
++            if (!view || !poolsConfig) { this._showToast('機率資料載入失敗。'); return; }
++            const live = buildSupportPoolRatePage(view, exchangeEveryOf(poolsConfig), (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args));
++            showGachaInfoModal(live.title, live.summary, live.rows);
++            return;
++        }
+         const [rules, cards] = await Promise.all([
+             this._loadDataJson<InstructorGachaRules>('data/instructor-gacha-rules'),
+             this._loadDataJson<InstructorCardsFile>('data/instructor-cards'),
+diff --git a/i18n-requests/1228-a-instructor-rates.json b/i18n-requests/1228-a-instructor-rates.json
+new file mode 100644
+index 000000000..e4c336f36
+--- /dev/null
++++ b/i18n-requests/1228-a-instructor-rates.json
+@@ -0,0 +1,26 @@
++{
++  "task": "1228-a-instructor-rates",
++  "requests": [
++    {
++      "key": "instructor.gacha.exchange.title",
++      "zhTW": "累計兌換",
++      "screen": "instructor-gacha-rates",
++      "maxWidth": 6,
++      "note": "教官池機率頁：兌換規則列標題。"
++    },
++    {
++      "key": "instructor.gacha.exchange.rule",
++      "zhTW": "每 {0} 抽可換一張自選 SSR 卡（可重複）",
++      "screen": "instructor-gacha-rates",
++      "maxWidth": 24,
++      "note": "{0} 是累計抽數（獎池設定）。"
++    },
++    {
++      "key": "instructor.gacha.exchange.closed",
++      "zhTW": "兌換頁尚未開放",
++      "screen": "instructor-gacha-rates",
++      "maxWidth": 10,
++      "note": "兌換功能未開放的說明。"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/InstructorRatesPool1228a.test.ts b/tests/InstructorRatesPool1228a.test.ts
+new file mode 100644
+index 000000000..018344bf1
+--- /dev/null
++++ b/tests/InstructorRatesPool1228a.test.ts
+@@ -0,0 +1,60 @@
++// @spec-source → 1228-a 教官池公開機率頁直接讀獎池設定
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { buildSupportPoolRatePage, exchangeEveryOf, instructorRatePageEnabled } from '../assets/scripts/core/gacha/InstructorRatePage';
++import { supportCardItemMembers } from '../assets/scripts/core/gacha/SupportCardGachaView';
++import { poolViewOf } from '../assets/scripts/shared/reward/RewardDisclosure';
++import { buildRewardPools } from '../assets/scripts/shared/reward/RewardRoster';
++import { normalizeSupportCards } from '../assets/scripts/shared/support/SupportCardConfig';
++
++const ROOT = path.join(__dirname, '..');
++const read = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
++
++function pageFrom(config: any) {
++    const cards = normalizeSupportCards(read('assets/resources/data/academy-support-cards.json'));
++    const pool = buildRewardPools(config, [], supportCardItemMembers(cards.cards)).find((p) => p.id === 'POOL_SUPPORT')!;
++    return buildSupportPoolRatePage(poolViewOf(pool, true, {}), exchangeEveryOf(config), (_k, id) => id, (key) => key);
++}
++
++export function createInstructorRatesPool1228aSuite(): TestSuite {
++    const suite = new TestSuite('InstructorRatesPool 教官池公開機率頁（1228-a）');
++    const textOf = (config: any): string => pageFrom(config).rows.map((r) => `${r.title}｜${r.detail}`).join('\n');
++
++    suite.test('機率、保底、兌換抽數與獎池設定一致', () => {
++        const config = read('assets/resources/data/gacha-reward-pools.json');
++        const pool = config.pools.find((p: any) => p.id === 'POOL_SUPPORT');
++        const all = textOf(config);
++        for (const tier of Object.keys(pool.tierRates)) {
++            assert.contains(all, `${tier} 共 ${Math.round(pool.tierRates[tier] * 100)}%`);
++        }
++        assert.contains(all, `每 ${pool.tallies[0].creditEvery} 抽可換一張自選 SSR 卡`);
++        assert.contains(all, '兌換頁尚未開放');
++        for (const ladder of pool.pity) assert.contains(all, `第 ${ladder.hard.count} 抽必出`);
++    });
++
++    suite.test('改獎池設定，頁面跟著變（沒有另寫一份數字）', () => {
++        const config = read('assets/resources/data/gacha-reward-pools.json');
++        const pool = config.pools.find((p: any) => p.id === 'POOL_SUPPORT');
++        pool.tierRates = { R: 0.6, SR: 0.3, SSR: 0.1 };
++        pool.tallies[0].creditEvery = 120;
++        const all = textOf(config);
++        assert.contains(all, 'SSR 共 10%');
++        assert.contains(all, 'SR 共 30%');
++        assert.contains(all, '每 120 抽可換');
++        delete pool.tallies;
++        assert.isFalse(textOf(config).includes('抽可換'));
++    });
++
++    suite.test('入口仍預設關閉；線上路徑讀獎池、不讀規則檔', () => {
++        assert.isFalse(instructorRatePageEnabled(''));
++        const src = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        const body = src.slice(src.indexOf('private async _showInstructorRatePage'));
++        const live = body.slice(0, body.indexOf('data/instructor-gacha-rules'));
++        assert.contains(live, 'if (!this._getInstructorGacha().enabled())');
++        assert.contains(live, 'disclosure(MENTOR_POOL_ID)');
++        assert.contains(live, 'buildSupportPoolRatePage(');
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
