@@ -1,0 +1,1184 @@
+diff --git a/assets/resources/data/city-profiles.provisional.json b/assets/resources/data/city-profiles.provisional.json
+index b19c66d9f1..5880950c1e 100644
+--- a/assets/resources/data/city-profiles.provisional.json
++++ b/assets/resources/data/city-profiles.provisional.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "city-profiles.v1",
+   "provisional": true,
+-  "_note": "暫定資料。洛陽、許昌以外 22 城（冀、兗、徐、荊、揚）取自企劃草案，priceOffset 為草案倍率、待統一訂定；特產只用市場現有商品 id。",
++  "_note": "暫定資料。洛陽、許昌以外 51 城取自企劃五州、六州草案，priceOffset 為草案倍率、待統一訂定；特產只用市場現有商品 id。",
+   "cities": [
+     {
+       "cityId": "luoyang",
+@@ -41,7 +41,7 @@
+       "name": "鄴",
+       "region": "hebei_ji",
+       "terrainSkin": "loess_north",
+-      "adjacency": ["nanpi", "julu", "puyang"],
++      "adjacency": ["nanpi", "julu", "puyang", "changzi"],
+       "specialties": ["good_farming", "good_weaving"],
+       "priceOffset": { "arms": 0.9, "food": 0.85 },
+       "facilityOwnerSeeds": ["ye:craft_workshop", "ye:gov_stargazing"],
+@@ -57,7 +57,7 @@
+       "name": "南皮",
+       "region": "hebei_ji",
+       "terrainSkin": "coastal_plain",
+-      "adjacency": ["ye", "julu"],
++      "adjacency": ["ye", "julu", "zhuo", "donglai"],
+       "specialties": ["good_farming"],
+       "priceOffset": { "arms": 1.0, "food": 0.9 },
+       "facilityOwnerSeeds": ["nanpi:mkt_guild", "nanpi:craft_workshop"],
+@@ -72,7 +72,7 @@
+       "name": "中山",
+       "region": "hebei_ji",
+       "terrainSkin": "loess_north",
+-      "adjacency": ["julu"],
++      "adjacency": ["julu", "zhuo", "jinyang"],
+       "specialties": ["good_smithing", "good_cooking_brew"],
+       "priceOffset": { "arms": 0.88, "food": 1.02 },
+       "facilityOwnerSeeds": ["zhongshan:craft_workshop", "zhongshan:mkt_smithy"],
+@@ -134,7 +134,7 @@
+       "name": "東平",
+       "region": "central_plains",
+       "terrainSkin": "loess_north",
+-      "adjacency": ["puyang", "rencheng"],
++      "adjacency": ["puyang", "rencheng", "linzi"],
+       "specialties": ["good_farming", "good_pottery"],
+       "rareSpecialty": "good_weaving",
+       "priceOffset": { "arms": 1.02, "food": 0.9 },
+@@ -197,7 +197,7 @@
+       "name": "郯",
+       "region": "east_xu",
+       "terrainSkin": "river_plain",
+-      "adjacency": ["xiapi", "pengcheng"],
++      "adjacency": ["xiapi", "pengcheng", "beihai"],
+       "specialties": ["good_woodcutting"],
+       "rareSpecialty": "good_herbal",
+       "priceOffset": { "arms": 1.03, "food": 0.95 },
+@@ -228,7 +228,7 @@
+       "name": "襄陽",
+       "region": "jing_south",
+       "terrainSkin": "river_plain",
+-      "adjacency": ["wan", "jiangling", "chaisang"],
++      "adjacency": ["wan", "jiangling", "chaisang", "hanzhong"],
+       "specialties": ["good_farming", "good_woodcutting"],
+       "priceOffset": { "arms": 0.94, "food": 0.85 },
+       "facilityOwnerSeeds": ["xiangyang:mkt_teahouse"],
+@@ -244,7 +244,7 @@
+       "name": "江陵",
+       "region": "jing_south",
+       "terrainSkin": "river_delta",
+-      "adjacency": ["xiangyang", "changsha", "chaisang"],
++      "adjacency": ["xiangyang", "changsha", "chaisang", "jiangzhou"],
+       "specialties": ["good_fishing", "good_weaving"],
+       "priceOffset": { "arms": 0.96, "food": 0.87 },
+       "facilityOwnerSeeds": ["jiangling:mkt_guild", "jiangling:craft_workshop"],
+@@ -274,7 +274,7 @@
+       "name": "長沙",
+       "region": "jing_south",
+       "terrainSkin": "southern_hills",
+-      "adjacency": ["jiangling", "chaisang"],
++      "adjacency": ["jiangling", "chaisang", "cangwu"],
+       "specialties": ["good_tea_roast", "good_pottery"],
+       "rareSpecialty": "good_herbal",
+       "priceOffset": { "arms": 1.05, "food": 0.9 },
+@@ -375,6 +375,450 @@
+       ],
+       "governance": { "baseTaxRate": 0.06, "baseStability": 45 },
+       "provisional": true
++    },
++    {
++      "cityId": "linzi",
++      "name": "臨淄",
++      "region": "east_qing",
++      "terrainSkin": "coastal_plain",
++      "adjacency": ["dongping", "beihai", "donglai"],
++      "specialties": ["good_weaving", "good_smithing"],
++      "priceOffset": { "arms": 0.94, "food": 0.91 },
++      "facilityOwnerSeeds": ["linzi:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.11, "baseStability": 62 },
++      "provisional": true
++    },
++    {
++      "cityId": "beihai",
++      "name": "北海",
++      "region": "east_qing",
++      "terrainSkin": "coastal_plain",
++      "adjacency": ["linzi", "donglai", "tan"],
++      "specialties": ["good_fishing"],
++      "rareSpecialty": "good_calligraphy",
++      "priceOffset": { "arms": 1.04, "food": 0.93 },
++      "facilityOwnerSeeds": ["beihai:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "donglai",
++      "name": "東萊",
++      "region": "east_qing",
++      "terrainSkin": "coastal_plain",
++      "adjacency": ["linzi", "beihai", "nanpi"],
++      "specialties": ["good_fishing"],
++      "priceOffset": { "arms": 1.06, "food": 0.96 },
++      "facilityOwnerSeeds": ["donglai:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "jicheng",
++      "name": "薊城",
++      "region": "north_you",
++      "terrainSkin": "frontier_north",
++      "adjacency": ["zhuo", "yangle", "liucheng"],
++      "specialties": ["good_hunting"],
++      "priceOffset": { "arms": 0.93, "food": 1.02 },
++      "facilityOwnerSeeds": ["jicheng:mil_range", "jicheng:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "zhuo",
++      "name": "涿",
++      "region": "north_you",
++      "terrainSkin": "loess_north",
++      "adjacency": ["jicheng", "nanpi", "zhongshan"],
++      "specialties": ["good_farming"],
++      "rareSpecialty": "good_smithing",
++      "priceOffset": { "arms": 0.96, "food": 0.95 },
++      "facilityOwnerSeeds": ["zhuo:mkt_street", "zhuo:mkt_smithy"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "yangle",
++      "name": "陽樂",
++      "region": "north_you",
++      "terrainSkin": "frontier_north",
++      "adjacency": ["jicheng", "xiangping", "liucheng"],
++      "specialties": ["good_hunting", "good_woodcutting"],
++      "priceOffset": { "arms": 0.98, "food": 1.05 },
++      "facilityOwnerSeeds": ["yangle:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 50 },
++      "provisional": true
++    },
++    {
++      "cityId": "xiangping",
++      "name": "襄平",
++      "region": "north_you",
++      "terrainSkin": "frontier_north",
++      "adjacency": ["yangle"],
++      "specialties": ["good_hunting", "good_woodcutting"],
++      "priceOffset": { "arms": 0.97, "food": 1.08 },
++      "facilityOwnerSeeds": ["xiangping:mkt_smithy", "xiangping:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 54 },
++      "provisional": true
++    },
++    {
++      "cityId": "liucheng",
++      "name": "柳城",
++      "region": "steppe_frontier",
++      "terrainSkin": "steppe_grass",
++      "adjacency": ["jicheng", "yangle"],
++      "specialties": ["good_hunting"],
++      "priceOffset": { "arms": 1.02, "food": 1.12 },
++      "facilityOwnerSeeds": ["liucheng:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.07, "baseStability": 46 },
++      "provisional": true
++    },
++    {
++      "cityId": "jinyang",
++      "name": "晉陽",
++      "region": "north_bing",
++      "terrainSkin": "frontier_north",
++      "adjacency": ["zhongshan", "pingyang", "changzi", "yanmen"],
++      "specialties": ["good_smithing"],
++      "priceOffset": { "arms": 0.87, "food": 1.03 },
++      "facilityOwnerSeeds": ["jinyang:mkt_smithy", "jinyang:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "pingyang",
++      "name": "平陽",
++      "region": "north_bing",
++      "terrainSkin": "loess_north",
++      "adjacency": ["jinyang", "changzi", "meixi"],
++      "specialties": ["good_farming", "good_pottery"],
++      "priceOffset": { "arms": 0.94, "food": 0.95 },
++      "facilityOwnerSeeds": ["pingyang:mkt_guild", "pingyang:mkt_carpenter"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 54 },
++      "provisional": true
++    },
++    {
++      "cityId": "changzi",
++      "name": "長子",
++      "region": "north_bing",
++      "terrainSkin": "loess_north",
++      "adjacency": ["jinyang", "pingyang", "ye"],
++      "specialties": ["good_woodcutting", "good_farming"],
++      "priceOffset": { "arms": 0.95, "food": 0.96 },
++      "facilityOwnerSeeds": ["changzi:mkt_carpenter", "changzi:mkt_smithy"],
++      "roamingNpcs": [
++        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 55 },
++      "provisional": true
++    },
++    {
++      "cityId": "yanmen",
++      "name": "雁門",
++      "region": "north_bing",
++      "terrainSkin": "frontier_north",
++      "adjacency": ["jinyang", "xianbeizhai"],
++      "specialties": ["good_horse_care"],
++      "priceOffset": { "arms": 0.89, "food": 1.1 },
++      "facilityOwnerSeeds": ["yanmen:mil_range", "yanmen:mkt_smithy"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 50 },
++      "provisional": true
++    },
++    {
++      "cityId": "meixi",
++      "name": "美稷",
++      "region": "steppe_frontier",
++      "terrainSkin": "steppe_grass",
++      "adjacency": ["pingyang", "xianbeizhai"],
++      "specialties": ["good_hunting"],
++      "priceOffset": { "arms": 1.0, "food": 1.14 },
++      "facilityOwnerSeeds": ["meixi:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.06, "baseStability": 45 },
++      "provisional": true
++    },
++    {
++      "cityId": "xianbeizhai",
++      "name": "鮮卑寨",
++      "region": "steppe_frontier",
++      "terrainSkin": "steppe_grass",
++      "adjacency": ["yanmen", "meixi"],
++      "specialties": ["good_hunting"],
++      "priceOffset": { "arms": 1.08, "food": 1.18 },
++      "facilityOwnerSeeds": ["xianbeizhai:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.05, "baseStability": 44 },
++      "provisional": true
++    },
++    {
++      "cityId": "wuwei",
++      "name": "武威",
++      "region": "west_liang",
++      "terrainSkin": "desert_loess",
++      "adjacency": ["jincheng", "tianshui", "qiangying"],
++      "specialties": ["good_jade_carving"],
++      "priceOffset": { "arms": 0.92, "food": 1.06 },
++      "facilityOwnerSeeds": ["wuwei:mkt_guild", "wuwei:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 54 },
++      "provisional": true
++    },
++    {
++      "cityId": "tianshui",
++      "name": "天水",
++      "region": "west_liang",
++      "terrainSkin": "desert_loess",
++      "adjacency": ["wuwei", "jincheng", "anding", "hanzhong"],
++      "specialties": ["good_woodcutting"],
++      "priceOffset": { "arms": 0.9, "food": 1.02 },
++      "facilityOwnerSeeds": ["tianshui:mil_range", "tianshui:mkt_smithy"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "jincheng",
++      "name": "金城",
++      "region": "west_liang",
++      "terrainSkin": "desert_loess",
++      "adjacency": ["wuwei", "tianshui", "qiangying"],
++      "specialties": ["good_smithing"],
++      "priceOffset": { "arms": 0.91, "food": 1.08 },
++      "facilityOwnerSeeds": ["jincheng:mil_range", "jincheng:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 50 },
++      "provisional": true
++    },
++    {
++      "cityId": "anding",
++      "name": "安定",
++      "region": "west_liang",
++      "terrainSkin": "desert_loess",
++      "adjacency": ["tianshui"],
++      "specialties": ["good_hunting"],
++      "priceOffset": { "arms": 0.95, "food": 1.05 },
++      "facilityOwnerSeeds": ["anding:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 52 },
++      "provisional": true
++    },
++    {
++      "cityId": "qiangying",
++      "name": "羌營",
++      "region": "west_liang",
++      "terrainSkin": "desert_loess",
++      "adjacency": ["wuwei", "jincheng"],
++      "specialties": ["good_hunting"],
++      "rareSpecialty": "good_herbal",
++      "priceOffset": { "arms": 1.06, "food": 1.15 },
++      "facilityOwnerSeeds": ["qiangying:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.05, "baseStability": 44 },
++      "provisional": true
++    },
++    {
++      "cityId": "chengdu",
++      "name": "成都",
++      "region": "bashu_yi",
++      "terrainSkin": "basin_green",
++      "adjacency": ["jianguan", "jiangzhou", "jianning"],
++      "specialties": ["good_weaving", "good_farming"],
++      "priceOffset": { "arms": 0.96, "food": 0.85 },
++      "facilityOwnerSeeds": ["chengdu:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 70 },
++      "provisional": true
++    },
++    {
++      "cityId": "hanzhong",
++      "name": "漢中",
++      "region": "bashu_yi",
++      "terrainSkin": "mountain_valley",
++      "adjacency": ["jianguan", "tianshui", "xiangyang"],
++      "specialties": ["good_farming", "good_woodcutting"],
++      "rareSpecialty": "good_herbal",
++      "priceOffset": { "arms": 0.94, "food": 0.9 },
++      "facilityOwnerSeeds": ["hanzhong:mkt_clinic", "hanzhong:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 62 },
++      "provisional": true
++    },
++    {
++      "cityId": "jiangzhou",
++      "name": "江州",
++      "region": "bashu_yi",
++      "terrainSkin": "basin_green",
++      "adjacency": ["chengdu", "jiangling", "jianning"],
++      "specialties": ["good_fishing"],
++      "priceOffset": { "arms": 1.0, "food": 0.88 },
++      "facilityOwnerSeeds": ["jiangzhou:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "jianning",
++      "name": "建寧",
++      "region": "bashu_yi",
++      "terrainSkin": "tropical_jungle",
++      "adjacency": ["chengdu", "jiangzhou", "nanzhai"],
++      "specialties": ["good_herbal"],
++      "priceOffset": { "arms": 1.08, "food": 0.96 },
++      "facilityOwnerSeeds": ["jianning:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 52 },
++      "provisional": true
++    },
++    {
++      "cityId": "jianguan",
++      "name": "劍閣",
++      "region": "bashu_yi",
++      "terrainSkin": "mountain_valley",
++      "adjacency": ["chengdu", "hanzhong"],
++      "specialties": ["good_woodcutting"],
++      "priceOffset": { "arms": 0.92, "food": 1.06 },
++      "facilityOwnerSeeds": ["jianguan:mil_range"],
++      "roamingNpcs": [
++        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 64 },
++      "provisional": true
++    },
++    {
++      "cityId": "nanzhai",
++      "name": "南蠻寨",
++      "region": "nanman_south",
++      "terrainSkin": "tropical_jungle",
++      "adjacency": ["jianning", "longbian"],
++      "specialties": ["good_woodcutting", "good_herbal"],
++      "priceOffset": { "arms": 1.18, "food": 1.04 },
++      "facilityOwnerSeeds": ["nanzhai:mkt_street"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.05, "baseStability": 45 },
++      "provisional": true
++    },
++    {
++      "cityId": "panyu",
++      "name": "番禺",
++      "region": "south_jiao",
++      "terrainSkin": "tropical_coast",
++      "adjacency": ["cangwu", "hepu", "longbian"],
++      "specialties": ["good_jade_carving"],
++      "priceOffset": { "arms": 1.1, "food": 0.9 },
++      "facilityOwnerSeeds": ["panyu:mkt_guild", "panyu:mkt_teahouse"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
++      "provisional": true
++    },
++    {
++      "cityId": "longbian",
++      "name": "龍編",
++      "region": "south_jiao",
++      "terrainSkin": "tropical_jungle",
++      "adjacency": ["panyu", "hepu", "nanzhai"],
++      "specialties": ["good_farming", "good_woodcutting"],
++      "priceOffset": { "arms": 1.14, "food": 0.88 },
++      "facilityOwnerSeeds": ["longbian:mkt_street", "longbian:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 56 },
++      "provisional": true
++    },
++    {
++      "cityId": "hepu",
++      "name": "合浦",
++      "region": "south_jiao",
++      "terrainSkin": "tropical_coast",
++      "adjacency": ["panyu", "longbian", "cangwu"],
++      "specialties": ["good_fishing"],
++      "priceOffset": { "arms": 1.12, "food": 0.92 },
++      "facilityOwnerSeeds": ["hepu:mkt_guild"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.09, "baseStability": 58 },
++      "provisional": true
++    },
++    {
++      "cityId": "cangwu",
++      "name": "蒼梧",
++      "region": "south_jiao",
++      "terrainSkin": "southern_hills",
++      "adjacency": ["panyu", "hepu", "changsha"],
++      "specialties": ["good_woodcutting", "good_herbal"],
++      "priceOffset": { "arms": 1.09, "food": 0.94 },
++      "facilityOwnerSeeds": ["cangwu:mkt_clinic"],
++      "roamingNpcs": [
++        { "role": "peddler", "titleKey": "npc.role.peddler" }
++      ],
++      "governance": { "baseTaxRate": 0.08, "baseStability": 56 },
++      "provisional": true
+     }
+   ]
+ }
+diff --git a/assets/resources/data/origin/origin-region-copy.json b/assets/resources/data/origin/origin-region-copy.json
+index ef22dda14e..f5590f9990 100644
+--- a/assets/resources/data/origin/origin-region-copy.json
++++ b/assets/resources/data/origin/origin-region-copy.json
+@@ -6,67 +6,106 @@
+     "sili": {
+       "intro": "天子腳下，大官多，規矩也多。",
+       "famous": "官俸和人望",
+-      "scene": "gov_hall"
++      "scene": "gov_hall",
++      "special": "特別在哪：天下舊都，街坊熱鬧、工匠與寶物商最多，去哪都方便。",
++      "trouble": "先遇到的麻煩：四面都是強大鄰居，開局容易成為眾矢之的。",
++      "play": "適合玩法：喜歡大場面、早早就想周旋諸侯與經營全套市井的玩家。"
+     },
+     "yu": {
+       "intro": "在天下正中間，田多人也多。",
+       "famous": "糧食和兵員",
+-      "scene": "out_farm"
++      "scene": "out_farm",
++      "special": "特別在哪：中原糧倉又靠近洛陽，種田、買賣、招人都很均衡。",
++      "trouble": "先遇到的麻煩：地勢平緩無天險，鄰近勢力一強就得趕快備防。",
++      "play": "適合玩法：第一次玩、想穩穩體驗內政與擴張節奏的玩家。"
+     },
+     "yan": {
+       "intro": "一望過去都是田，秋天最熱鬧。",
+       "famous": "糧食",
+-      "scene": "out_orchard"
++      "scene": "out_orchard",
++      "special": "特別在哪：四通八達的商旅要衝，文人多、紙墨與書畫便宜。",
++      "trouble": "先遇到的麻煩：鄰居太多太雜，外交稍微沒談好就會兩面受敵。",
++      "play": "適合玩法：喜歡靠結盟、派使者、抓時機撿便宜的玩家。"
+     },
+     "xu": {
+       "intro": "靠海曬鹽，做買賣的人不少。",
+       "famous": "鹽",
+-      "scene": "out_ferry"
++      "scene": "out_ferry",
++      "special": "特別在哪：河網肥沃、糧食便宜，東靠海運西接中原。",
++      "trouble": "先遇到的麻煩：兵家必爭之地，前期特別容易捲進大混戰。",
++      "play": "適合玩法：喜歡早打仗、享受守城反擊與搶地盤的玩家。"
+     },
+     "qing": {
+       "intro": "出門就是海，天天有魚吃。",
+       "famous": "鹽和魚",
+-      "scene": "out_river"
++      "scene": "out_river",
++      "special": "特別在哪：老牌工商大城，絲織與鍛造都不錯，學風興盛。",
++      "trouble": "先遇到的麻煩：周邊強豪盯著這塊肥肉，軍力起手不算頂尖。",
++      "play": "適合玩法：喜歡先培養人才、搞好經濟再向外突圍的玩家。"
+     },
+     "ji": {
+       "intro": "地方大、人丁旺，騎馬的人多。",
+       "famous": "騎兵",
+-      "scene": "out_steppe"
++      "scene": "out_steppe",
++      "special": "特別在哪：河北富城，糧多絲多兵甲便宜，底子非常厚實。",
++      "trouble": "先遇到的麻煩：北方騎兵威脅大，得先顧好邊境再南下爭霸。",
++      "play": "適合玩法：喜歡慢慢囤資源、組大軍堂堂正正推過去的玩家。"
+     },
+     "you": {
+       "intro": "最北邊，冬天很冷，馬很壯。",
+       "famous": "戰馬",
+-      "scene": "mil_beacon"
++      "scene": "mil_beacon",
++      "special": "特別在哪：邊塞騎兵重鎮，好馬跟皮毛便宜又容易買到。",
++      "trouble": "先遇到的麻煩：糧草偏貴，冬天補給更要精打細算。",
++      "play": "適合玩法：喜歡快攻騎兵、愛跟塞外勢力周旋的硬派玩家。"
+     },
+     "bing": {
+       "intro": "山多風大，人人會騎馬。",
+       "famous": "騎兵和兵員",
+-      "scene": "mtn_fort"
++      "scene": "mtn_fort",
++      "special": "特別在哪：鐵礦與兵甲天下聞名，打造裝備既便宜又好。",
++      "trouble": "先遇到的麻煩：耕地有限容易缺糧，背後還有草原部落虎視眈眈。",
++      "play": "適合玩法：喜歡練精兵打硬仗、靠武力說話的玩家。"
+     },
+     "liang": {
+       "intro": "草原很遠很寬，商隊來來去去。",
+       "famous": "戰馬和皮毛",
+-      "scene": "out_steppe"
++      "scene": "out_steppe",
++      "special": "特別在哪：西涼馬市樞紐，良馬與遠方奇貨常在這裡流通。",
++      "trouble": "先遇到的麻煩：離中原遠、糧食偏貴，還得應付周邊羌氐部族。",
++      "play": "適合玩法：喜歡跑遠途商隊、組全騎兵一路殺進關中的玩家。"
+     },
+     "jing": {
+       "intro": "江邊大城，船和田都有。",
+       "famous": "水軍和糧食",
+-      "scene": "out_ferry"
++      "scene": "out_ferry",
++      "special": "特別在哪：南北水陸樞紐，名士雲集、民心穩定、糧足木多。",
++      "trouble": "先遇到的麻煩：往北往東都有強敵，遲早得決定先幫誰或先打誰。",
++      "play": "適合玩法：喜歡平衡發展、玩外交與水陸雙線戰略的玩家。"
+     },
+     "yang": {
+       "intro": "到處是水，出門先找船。",
+       "famous": "船",
+-      "scene": "out_river"
++      "scene": "out_river",
++      "special": "特別在哪：長江水鄉，造船與茶絲繁華，守住大江就不容易被攻破。",
++      "trouble": "先遇到的麻煩：缺好馬也缺北方鐵甲，跨江北上比較吃力。",
++      "play": "適合玩法：喜歡穩守江東、先富起來再找機會反撲的玩家。"
+     },
+     "yi": {
+       "intro": "四面是山，裡面卻很好過日子。",
+       "famous": "蜀錦",
+-      "scene": "mkt_tailor"
++      "scene": "mkt_tailor",
++      "special": "特別在哪：天府之國，糧食最便宜、城防安穩、錦緞值錢。",
++      "trouble": "先遇到的麻煩：山路難走、戰馬難求，前期出兵伐外比較耗時間。",
++      "play": "適合玩法：喜歡悠閒經營種田、等家底滿了再出蜀統一天下的玩家。"
+     },
+     "jiao": {
+       "intro": "最南邊，天氣熱，稀奇東西多。",
+       "famous": "香料和珠寶",
+-      "scene": "mkt_street"
++      "scene": "mkt_street",
++      "special": "特別在哪：南海港城，香料與稀奇寶物極多，遠離中原戰火。",
++      "trouble": "先遇到的麻煩：兵刃貴、地處邊陲，前期要跑很久才打得到大勢力。",
++      "play": "適合玩法：喜歡自由探索、囤貨發財、不受中原催促的慢玩玩家。"
+     }
+   },
+   "origins": {
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 1847f7ce4f..b5b6308337 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -287,16 +287,19 @@ const DEFAULT_TRANSLATE: CityHubTranslate = (_key, fallback) => fallback;
+ /** 地域圈與特產的預設中文（畫面用 i18n key 覆寫）；未知 id 不顯示原始代碼 */
+ const REGION_FALLBACK: Readonly<Record<string, string>> = {
+     central_plains: '中原', hebei_ji: '河北', east_xu: '徐方', jing_south: '荊楚', jiangdong_yang: '江東',
++    east_qing: '青齊', north_you: '幽燕', north_bing: '并州', west_liang: '西涼', bashu_yi: '巴蜀',
++    south_jiao: '嶺南', steppe_frontier: '塞外', nanman_south: '南中',
+ };
+ const SPECIALTY_FALLBACK: Readonly<Record<string, string>> = {
+     good_smithing: '打鐵', good_jade_carving: '琢玉', good_farming: '耕種', good_paper_making: '造紙',
+     good_weaving: '紡織', good_woodcutting: '伐木', good_herbal: '藥材', good_cooking_brew: '釀造',
+-    good_fishing: '捕魚', good_tea_roast: '製茶', good_pottery: '製陶', good_hunting: '狩獵',
++    good_fishing: '捕魚', good_tea_roast: '製茶', good_pottery: '製陶', good_hunting: '狩獵', good_horse_care: '養馬',
+ };
+ 
+ /** 畫面上同一個詞已有翻譯鍵的直接沿用，不另開鍵 */
+ const SHARED_KEY: Readonly<Record<string, string>> = {
+     'ui.cityHub.region.jiangdong_yang': 'ui.outing.place.jiangdong',
++    'ui.cityHub.region.north_bing': 'world.province.bing',
+     'ui.cityHub.specialty.good_hunting': 'life.skill.hunting',
+ };
+ const sharedKey = (key: string): string => SHARED_KEY[key] ?? key;
+diff --git a/assets/scripts/ui/coreux/OriginPickLayout.ts b/assets/scripts/ui/coreux/OriginPickLayout.ts
+index c8bf7a05cf..545e6665d9 100644
+--- a/assets/scripts/ui/coreux/OriginPickLayout.ts
++++ b/assets/scripts/ui/coreux/OriginPickLayout.ts
+@@ -8,7 +8,7 @@
+ import { ORIGIN_REGION_COPY, type OriginPickT } from './OriginPickText';
+ import { uxConfirm } from './UxConfirm';
+ import {
+-    UX_MIN, uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth,
++    UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxFrame, uxLineCount, uxSay, uxTextWidth,
+     type UxFrame, type UxInsets, type UxItem, type UxRect,
+ } from './UxDraw';
+ import { ORIGIN_REGIONS, originsForRegion, regionById, type OriginPickStage, type OriginRegionDef } from '../../core/systems/OriginRegionPick';
+@@ -111,23 +111,32 @@ function regionStep(f: UxFrame, out: UxItem[], v: OriginPickView, t: OriginPickT
+     const cw = card.w - cp * 2;
+     let y = card.y + cp;
+     const scene = ORIGIN_REGION_COPY.regions[v.regionId]?.scene;
+-    const imgH = p ? Math.min(110, card.h * 0.3) : Math.min(300, card.h * 0.38);
+-    if (scene) out.push({ k: 'image', path: SCENE_DIR + scene, bright: 1, framed: true, x: card.x + cp, y, w: cw, h: imgH });
+-    y += imgH + (p ? 6 : 14);
+     const nameH = p ? UX_MIN.portrait.tap : UX_MIN.landscape.tap;
++    const buttonH = p ? UX_MIN.portrait.tap + 6 : 120;
++    const textBottom = card.y + card.h - cp - buttonH - (p ? 8 : 16);
++    const famous = t('ui.origin.flow.famous', t(`ui.origin.region.${v.regionId}.famous`));
++    const birth = (['special', 'trouble', 'play'] as const).map((k) => t(`ui.origin.region.${v.regionId}.${k}`));
++    const body = [t(`ui.origin.region.${v.regionId}.intro`), famous, ...birth].join('\n');
++    const min = p ? UX_MIN.portrait.font : UX_MIN.landscape.font;
++    // 文字優先：場景圖讓出高度給出生城介紹，剩不到 minImg 就整張不放
++    const imgMax = p ? Math.min(110, card.h * 0.3) : Math.min(300, card.h * 0.38);
++    const imgGap = p ? 6 : 14;
++    const nameGap = p ? 4 : 10;
++    const rest = textBottom - y - nameH - nameGap;
++    const imgRoom = Math.min(imgMax, rest - imgGap - Math.ceil(uxLineCount(body, min, cw) * min * UX_LINE));
++    const imgH = scene && imgRoom >= (p ? 60 : 120) ? imgRoom : 0;
++    if (imgH > 0) {
++        out.push({ k: 'image', path: SCENE_DIR + scene, bright: 1, framed: true, x: card.x + cp, y, w: cw, h: imgH });
++        y += imgH + imgGap;
++    }
+     const arrow = p ? 52 : 110;
+     const region = regionById(v.regionId, regionsOf());
+     out.push({ k: 'button', name: 'BtnRegionPrev', action: 'region:step:-1', style: 'dark', icon: 'left', x: card.x + cp, y, w: arrow, h: nameH });
+     out.push({ k: 'text', text: region ? t(region.nameKey) : '', size: p ? 24 : 56, bold: true, color: 'hi', align: 'center', x: card.x + cp + arrow, y, w: cw - arrow * 2, h: nameH });
+     out.push({ k: 'button', name: 'BtnRegionNext', action: 'region:step:1', style: 'dark', icon: 'right', x: card.x + card.w - cp - arrow, y, w: arrow, h: nameH });
+     y += nameH + (p ? 4 : 10);
+-    const buttonH = p ? UX_MIN.portrait.tap + 6 : 120;
+-    const textBottom = card.y + card.h - cp - buttonH - (p ? 8 : 16);
+-    const intro = t(`ui.origin.region.${v.regionId}.intro`);
+-    const famous = t('ui.origin.flow.famous', t(`ui.origin.region.${v.regionId}.famous`));
+-    const body = `${intro}\n${famous}`;
+-    const fit = uxFitText(body, cw, Math.max(0, textBottom - y), p ? 15 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+-    out.push({ k: 'text', text: body, size: fit.size, color: 'cream', wrap: true, valign: 'top', x: card.x + cp, y, w: cw, h: Math.max(fit.height, textBottom - y) });
++    const fit = uxFitText(body, cw, Math.max(0, textBottom - y), p ? 15 : 34, min);
++    out.push({ k: 'text', text: body, size: fit.size, color: 'cream', wrap: true, valign: 'top', x: card.x + cp, y, w: cw, h: Math.max(0, textBottom - y) });
+     out.push({ k: 'button', name: 'BtnRegionSettle', action: 'next', style: 'gold', label: t('ui.origin.flow.settle', region ? t(region.nameKey) : ''), size: p ? 19 : 42, x: card.x + cp, y: card.y + card.h - cp - buttonH, w: cw, h: buttonH });
+ }
+ 
+diff --git a/assets/scripts/ui/coreux/OriginPickText.ts b/assets/scripts/ui/coreux/OriginPickText.ts
+index 057278ba8e..8399e3cdfc 100644
+--- a/assets/scripts/ui/coreux/OriginPickText.ts
++++ b/assets/scripts/ui/coreux/OriginPickText.ts
+@@ -7,7 +7,7 @@ import copyRaw from '../../../resources/data/origin/origin-region-copy.json';
+ import { uxText, type UxLookup } from './UxText';
+ 
+ export interface OriginRegionCopy {
+-    readonly regions: Readonly<Record<string, { intro: string; famous: string; scene: string }>>;
++    readonly regions: Readonly<Record<string, { intro: string; famous: string; scene: string; special: string; trouble: string; play: string }>>;
+     readonly origins: Readonly<Record<string, { scene: string; picker: string; line: string; line2?: string; intro?: string; slip?: string }>>;
+ }
+ 
+@@ -51,8 +51,8 @@ export function originPickText(lookup?: UxLookup): OriginPickT {
+ }
+ 
+ function copyFallback(key: string): string | null {
+-    let m = /^ui\.origin\.region\.([a-z]+)\.(intro|famous)$/.exec(key);
+-    if (m) return ORIGIN_REGION_COPY.regions[m[1]]?.[m[2] as 'intro' | 'famous'] ?? null;
++    let m = /^ui\.origin\.region\.([a-z]+)\.(intro|famous|special|trouble|play)$/.exec(key);
++    if (m) return ORIGIN_REGION_COPY.regions[m[1]]?.[m[2] as 'intro' | 'famous' | 'special' | 'trouble' | 'play'] ?? null;
+     m = /^ui\.origin\.([a-z-]+)\.(picker|line)$/.exec(key);
+     if (m) return ORIGIN_REGION_COPY.origins[m[1]]?.[m[2] as 'picker' | 'line'] ?? null;
+     return null;
+diff --git a/i18n-requests/city-profiles-6provinces-1228b.json b/i18n-requests/city-profiles-6provinces-1228b.json
+new file mode 100644
+index 0000000000..259b9285d1
+--- /dev/null
++++ b/i18n-requests/city-profiles-6provinces-1228b.json
+@@ -0,0 +1,334 @@
++{
++  "task": "city-profiles-6provinces-1228b",
++  "requests": [
++    {
++      "key": "ui.cityHub.region.east_qing",
++      "zhTW": "青齊",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "青州城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.north_you",
++      "zhTW": "幽燕",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "幽州城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.west_liang",
++      "zhTW": "西涼",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "涼州城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.bashu_yi",
++      "zhTW": "巴蜀",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "益州城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.south_jiao",
++      "zhTW": "嶺南",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "交州城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.steppe_frontier",
++      "zhTW": "塞外",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "草原城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.region.nanman_south",
++      "zhTW": "南中",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "南中城的地域圈(暫定詞);目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.cityHub.specialty.good_horse_care",
++      "zhTW": "養馬",
++      "screen": "lobby_city_hub",
++      "maxWidth": 6,
++      "note": "特產短名;目前換城只看得到洛陽、許昌,先備鍵"
++    },
++    {
++      "key": "ui.origin.region.sili.special",
++      "zhTW": "特別在哪：天下舊都，街坊熱鬧、工匠與寶物商最多，去哪都方便。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,司隸出生城洛陽的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.sili.trouble",
++      "zhTW": "先遇到的麻煩：四面都是強大鄰居，開局容易成為眾矢之的。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,司隸出生城洛陽的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.sili.play",
++      "zhTW": "適合玩法：喜歡大場面、早早就想周旋諸侯與經營全套市井的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,司隸出生城洛陽的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yu.special",
++      "zhTW": "特別在哪：中原糧倉又靠近洛陽，種田、買賣、招人都很均衡。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,豫州出生城許昌的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yu.trouble",
++      "zhTW": "先遇到的麻煩：地勢平緩無天險，鄰近勢力一強就得趕快備防。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,豫州出生城許昌的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yu.play",
++      "zhTW": "適合玩法：第一次玩、想穩穩體驗內政與擴張節奏的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,豫州出生城許昌的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.ji.special",
++      "zhTW": "特別在哪：河北富城，糧多絲多兵甲便宜，底子非常厚實。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,冀州出生城鄴的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.ji.trouble",
++      "zhTW": "先遇到的麻煩：北方騎兵威脅大，得先顧好邊境再南下爭霸。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,冀州出生城鄴的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.ji.play",
++      "zhTW": "適合玩法：喜歡慢慢囤資源、組大軍堂堂正正推過去的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,冀州出生城鄴的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yan.special",
++      "zhTW": "特別在哪：四通八達的商旅要衝，文人多、紙墨與書畫便宜。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,兗州出生城陳留的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yan.trouble",
++      "zhTW": "先遇到的麻煩：鄰居太多太雜，外交稍微沒談好就會兩面受敵。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,兗州出生城陳留的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yan.play",
++      "zhTW": "適合玩法：喜歡靠結盟、派使者、抓時機撿便宜的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,兗州出生城陳留的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.xu.special",
++      "zhTW": "特別在哪：河網肥沃、糧食便宜，東靠海運西接中原。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,徐州出生城下邳的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.xu.trouble",
++      "zhTW": "先遇到的麻煩：兵家必爭之地，前期特別容易捲進大混戰。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,徐州出生城下邳的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.xu.play",
++      "zhTW": "適合玩法：喜歡早打仗、享受守城反擊與搶地盤的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,徐州出生城下邳的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.qing.special",
++      "zhTW": "特別在哪：老牌工商大城，絲織與鍛造都不錯，學風興盛。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,青州出生城臨淄的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.qing.trouble",
++      "zhTW": "先遇到的麻煩：周邊強豪盯著這塊肥肉，軍力起手不算頂尖。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,青州出生城臨淄的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.qing.play",
++      "zhTW": "適合玩法：喜歡先培養人才、搞好經濟再向外突圍的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,青州出生城臨淄的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.you.special",
++      "zhTW": "特別在哪：邊塞騎兵重鎮，好馬跟皮毛便宜又容易買到。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,幽州出生城薊城的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.you.trouble",
++      "zhTW": "先遇到的麻煩：糧草偏貴，冬天補給更要精打細算。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,幽州出生城薊城的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.you.play",
++      "zhTW": "適合玩法：喜歡快攻騎兵、愛跟塞外勢力周旋的硬派玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,幽州出生城薊城的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.bing.special",
++      "zhTW": "特別在哪：鐵礦與兵甲天下聞名，打造裝備既便宜又好。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,并州出生城晉陽的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.bing.trouble",
++      "zhTW": "先遇到的麻煩：耕地有限容易缺糧，背後還有草原部落虎視眈眈。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,并州出生城晉陽的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.bing.play",
++      "zhTW": "適合玩法：喜歡練精兵打硬仗、靠武力說話的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,并州出生城晉陽的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.liang.special",
++      "zhTW": "特別在哪：西涼馬市樞紐，良馬與遠方奇貨常在這裡流通。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,涼州出生城武威的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.liang.trouble",
++      "zhTW": "先遇到的麻煩：離中原遠、糧食偏貴，還得應付周邊羌氐部族。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,涼州出生城武威的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.liang.play",
++      "zhTW": "適合玩法：喜歡跑遠途商隊、組全騎兵一路殺進關中的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,涼州出生城武威的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yi.special",
++      "zhTW": "特別在哪：天府之國，糧食最便宜、城防安穩、錦緞值錢。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,益州出生城成都的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yi.trouble",
++      "zhTW": "先遇到的麻煩：山路難走、戰馬難求，前期出兵伐外比較耗時間。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,益州出生城成都的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yi.play",
++      "zhTW": "適合玩法：喜歡悠閒經營種田、等家底滿了再出蜀統一天下的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,益州出生城成都的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jing.special",
++      "zhTW": "特別在哪：南北水陸樞紐，名士雲集、民心穩定、糧足木多。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,荊州出生城襄陽的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jing.trouble",
++      "zhTW": "先遇到的麻煩：往北往東都有強敵，遲早得決定先幫誰或先打誰。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,荊州出生城襄陽的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jing.play",
++      "zhTW": "適合玩法：喜歡平衡發展、玩外交與水陸雙線戰略的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,荊州出生城襄陽的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yang.special",
++      "zhTW": "特別在哪：長江水鄉，造船與茶絲繁華，守住大江就不容易被攻破。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,揚州出生城建業的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yang.trouble",
++      "zhTW": "先遇到的麻煩：缺好馬也缺北方鐵甲，跨江北上比較吃力。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,揚州出生城建業的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.yang.play",
++      "zhTW": "適合玩法：喜歡穩守江東、先富起來再找機會反撲的玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,揚州出生城建業的介紹「適合玩法」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jiao.special",
++      "zhTW": "特別在哪：南海港城，香料與稀奇寶物極多，遠離中原戰火。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,交州出生城番禺的介紹「特別在哪」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jiao.trouble",
++      "zhTW": "先遇到的麻煩：兵刃貴、地處邊陲，前期要跑很久才打得到大勢力。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,交州出生城番禺的介紹「先遇到的麻煩」;白話、句首標籤保留"
++    },
++    {
++      "key": "ui.origin.region.jiao.play",
++      "zhTW": "適合玩法：喜歡自由探索、囤貨發財、不受中原催促的慢玩玩家。",
++      "screen": "origin_pick",
++      "maxWidth": 48,
++      "note": "開局選地區頁,交州出生城番禺的介紹「適合玩法」;白話、句首標籤保留"
++    }
++  ]
++}
+diff --git a/tests/OriginRegionPick.test.ts b/tests/OriginRegionPick.test.ts
+index 3cfcc3a648..e131a21b88 100644
+--- a/tests/OriginRegionPick.test.ts
++++ b/tests/OriginRegionPick.test.ts
+@@ -11,7 +11,7 @@ import {
+ import { PLAYER_ORIGIN_DEFS } from '../assets/scripts/core/systems/PlayerOriginPick';
+ import { ORIGIN_REGION_COPY, originPickText } from '../assets/scripts/ui/coreux/OriginPickText';
+ import { originPickScreen, spreadRegions } from '../assets/scripts/ui/coreux/OriginPickLayout';
+-import { UX_MIN, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
++import { UX_MIN, uxFitText, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+ 
+ const SIZES: readonly [string, number, number][] = [['橫屏 1920×1080', 1920, 1080], ['橫屏 844×390', 844, 390], ['直屏 1080×1920', 1080, 1920], ['直屏 390×844', 390, 844]];
+ 
+@@ -121,6 +121,16 @@ export function createOriginRegionPickSuite(): TestSuite {
+         assert.isTrue(t('ui.origin.region.yu.intro').length > 0);
+     });
+ 
++    suite.test('13 州出生城三行介紹：第 1 步畫面上看得到、橫直屏放得下', () => {
++        for (const [label, w, h] of SIZES) for (const r of ORIGIN_REGIONS) {
++            const { frame, items } = originPickScreen(w, h, { stage: 'region', regionId: r.id, originId: originsForRegion(r.id)[0].id }, t, PLAYER_ORIGIN_DEFS);
++            const body = items.find((i): i is Extract<UxItem, { k: 'text' }> => i.k === 'text' && i.text.includes('特別在哪：'));
++            assert.isTrue(!!body && body.text.includes('先遇到的麻煩：') && body.text.includes('適合玩法：'), `${label}/${r.id} 缺介紹`);
++            const min = frame.portrait ? UX_MIN.portrait.font : UX_MIN.landscape.font;
++            assert.isTrue(uxFitText(body!.text, body!.w, body!.h, body!.size, min).fits, `${label}/${r.id} 放不下`);
++        }
++    });
++
+     suite.test('州按鈕在地圖上不重疊、都在範圍內（橫直屏）', () => {
+         for (const [area, size] of [
+             [{ x: 0, y: 0, w: 920, h: 640 }, { w: 130, h: UX_MIN.landscape.tap }],
+diff --git a/tests/PlayerHomeCity.test.ts b/tests/PlayerHomeCity.test.ts
+index 4104b6cdce..1939bae4f0 100644
+--- a/tests/PlayerHomeCity.test.ts
++++ b/tests/PlayerHomeCity.test.ts
+@@ -59,10 +59,11 @@ export function createPlayerHomeCitySuite(): TestSuite {
+         assert.equals('豫州・主城　領地 1', hub(session, { city: xuchang }).texts.cityRegion);
+         assert.equals('洛陽', hub(session, { city: luoyang }).texts.cityName);
+         assert.equals('xuchang', cityProfileOrFirst(cities, homeCityId(session.playerHallMapSeat))?.cityId);
+-        assert.equals('luoyang', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId, '沒資料仍退回第一座');
++        assert.equals('chengdu', cityProfileOrFirst(cities, homeCityId('yi'))?.cityId);
++        assert.equals('luoyang', cityProfileOrFirst(cities, 'changan')?.cityId, '沒資料仍退回第一座');
+     });
+ 
+-    suite.test('沒城市資料的州：換城輪看洛陽、許昌再回自己的城', () => {
++    suite.test('自己的城不在輪看清單：換城輪看洛陽、許昌再回自己的城', () => {
+         const session = sessionAt('yi');
+         let viewed: string | null = null;
+         const seen: string[] = [];
+@@ -99,22 +100,22 @@ export function createPlayerHomeCitySuite(): TestSuite {
+     });
+ 
+     suite.test('暫代城清單：沒城市資料的州主城（物價暫用洛陽），資料補上就消失', () => {
+-        const now = placeholderCityIds();
+-        assert.equals('chengdu,jicheng,jinyang,linzi,panyu,wuwei', [...now].sort().join(), '青幽并涼益交還沒資料');
++        assert.equals(0, placeholderCityIds().length, '13 州主城都有自己的資料');
+         const cities = (parseCityProfileFile(cityProfiles) as { cities: { cityId: string }[] }).cities;
+-        for (const id of now) assert.equals('luoyang', cityProfileOrFirst(cities as never, id)!.cityId, `${id} 暫代洛陽`);
+-        const filled = [...cities, ...now.map((cityId) => ({ cityId }))];
+-        assert.equals(0, placeholderCityIds(filled).length);
++        const without = placeholderCityIds(cities.filter((c) => c.cityId !== 'chengdu'));
++        assert.equals('chengdu', without.join());
++        assert.equals('luoyang', cityProfileOrFirst(cities.filter((c) => c.cityId !== 'chengdu') as never, 'chengdu')!.cityId, '缺資料時暫代洛陽');
+     });
+ 
+-    suite.test('五州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
++    suite.test('十一州資料併入：通過驗證；主城用自己的資料；特產都是市場有的商品', () => {
+         assert.isTrue(parsed.ok);
+-        assert.equals(24, cities.length);
+-        for (const seat of ['ji', 'yan', 'xu', 'jing', 'yang']) {
++        assert.equals(53, cities.length, '開局城主表 61 城,司隸 5 城與豫州 3 城草案未提供');
++        for (const seat of ['sili', 'yu', 'qing', 'ji', 'you', 'bing', 'liang', 'yi', 'yan', 'xu', 'jing', 'yang', 'jiao']) {
+             assert.equals(homeCityId(seat), cityProfileOrFirst(cities, homeCityId(seat))?.cityId);
+         }
+         const goods = new Set((marketGoods.goods as { id: string }[]).map((g) => g.id));
+         for (const c of cities) {
++            assert.isTrue(c.specialties.length > 0, `${c.cityId} 沒有特產`);
+             for (const id of [...c.specialties, ...(c.rareSpecialty ? [c.rareSpecialty] : [])]) assert.isTrue(goods.has(id), `${c.cityId} ${id}`);
+         }
+     });
