@@ -20,6 +20,7 @@ import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentSha
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
+import { academyWideOverlayScreen, type AcademyShopSpend } from './AcademyWideOverlayLayout';
 import { academyWideSessionScreen } from './AcademyWideSessionLayout';
 import { academySessionPageView, sessionText, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
@@ -120,6 +121,29 @@ export function openAcademySessionPage(
 
     /** 手機版狀態：選單展開、這一刻是否走手機版、按下訓練時的快照、上課演出 */
     let menuOpen = false;
+    /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
+    let buyFrom: number | null = null;
+    let spend: AcademyShopSpend | undefined;
+    let spendClock: { t: number } | null = null;
+    const stopSpend = (): void => {
+        if (spendClock) Tween.stopAllByTarget(spendClock);
+        spendClock = null;
+        spend = undefined;
+        buyFrom = null;
+    };
+    const syncSpend = (knowledge: number): void => {
+        if (buyFrom === null || knowledge >= buyFrom) return;
+        const current: AcademyShopSpend = { amount: buyFrom - knowledge, t: 0 };
+        buyFrom = null;
+        spend = current;
+        const clk = spendClock = { t: 0 };
+        tween(clk).to(0.9, { t: 1 }, { onUpdate: () => {
+            if (spendClock !== clk) return;
+            current.t = clk.t;
+            if (clk.t >= 1) stopSpend();
+            page.render();
+        } }).start();
+    };
     let mobileNow = false;
     /** 手機版覆蓋面板（商店、選單、清談手牌、外出結果、說明）這一刻是否走手機版 */
     let overlayNow = false;
@@ -285,6 +309,17 @@ export function openAcademySessionPage(
                 return panelScreen;
             }
         }
+        if (!portraitNow && ACADEMY_MOBILE_UI_ON && input.extra?.mobile) {
+            // 橫拿的商店與清談手牌走新版整頁；沒有這兩種面板回 null
+            if (input.extra.shop) syncSpend(input.extra.mobile.knowledge);
+            const wide = academyWideOverlayScreen(width, height, insets, input.extra, input.extra.mobile, { art: MOBILE_ART, lookup: host.lookup, spend });
+            if (wide) {
+                if (flow.lessonActive) disposeLesson();
+                disposeMobileFx();
+                menuOpen = false;
+                return wide;
+            }
+        }
         if (!mobileNow) {
             // 旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
             if (flow.lessonActive) disposeLesson();
@@ -381,6 +416,8 @@ export function openAcademySessionPage(
         }
         // 任何會改狀態的動作都先取消進行中的結算動畫（連點、休息、換頁）
         cancelFx();
+        stopSpend();
+        if (action.startsWith('shopbuy:')) buyFrom = host.load().extra?.mobile?.knowledge ?? null;
         if (trainPressOf(action) === 'train') {
             flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load()) : null);
         }
@@ -390,7 +427,7 @@ export function openAcademySessionPage(
     // 開著時轉手機，大廳要跟著換設計尺寸，本頁才換得了版面；頁面開著期間大廳不重載，進度不丟
     markWidePage(page.node);
     // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
-    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); setAcademyMobileToastOn(false); });
+    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); stopSpend(); setAcademyMobileToastOn(false); });
     page.show();
     host.bringToFront?.(page.node);
     page.render();

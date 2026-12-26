@@ -1,0 +1,9 @@
+{
+  "task": "academy-wide-hand-1226",
+  "requests": [
+    { "key": "ui.academy.mobile.hand_picked", "zhTW": "已選 {0}/{1}", "screen": "academy-session", "maxWidth": 8, "note": "橫拿清談手牌「出牌」鈕第二行：已選張數／要選張數。英日簡由翻譯管理員補。" },
+    { "key": "ui.academy.mobile.card_sky", "zhTW": "天時", "screen": "academy-session", "maxWidth": 6, "note": "清談手牌類型名稱（天時），寫在牌面類型圖示下。英日簡由翻譯管理員補。" },
+    { "key": "ui.academy.mobile.card_earth", "zhTW": "地利", "screen": "academy-session", "maxWidth": 6, "note": "清談手牌類型名稱（地利）。英日簡由翻譯管理員補。" },
+    { "key": "ui.academy.mobile.card_people", "zhTW": "人和", "screen": "academy-session", "maxWidth": 6, "note": "清談手牌類型名稱（人和）。英日簡由翻譯管理員補。" }
+  ]
+}

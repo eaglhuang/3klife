@@ -12,6 +12,7 @@ import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { services } from '../../core/managers/ServiceLoader';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
+import { MaterialPlate } from '../components/MaterialPlate';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
 import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
@@ -42,6 +43,8 @@ export class UxPainter {
     private readonly _images: ImageSlot[] = [];
     private readonly _framed: ImageSlot[] = [];
     private readonly _buttons: ButtonSlot[] = [];
+    /** 套材質的按鈕另放一池：材質會關掉節點原本的畫法，不能和一般按鈕混用節點 */
+    private readonly _plates: ButtonSlot[] = [];
     private _frame: UxFrame | null = null;
 
     constructor(parent: Node, private readonly _onAction: (action: string) => void) {
@@ -53,7 +56,7 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
-        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, dot: 0, icon: 0, shape: 0 };
+        const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, dot: 0, icon: 0, shape: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
             switch (item.k) {
@@ -64,7 +67,7 @@ export class UxPainter {
                 case 'head': slot = this._head(used.head++, item); break;
                 case 'icon': slot = this._icon(used.icon++, item); break;
                 case 'image': slot = this._image(item.framed ? used.framed++ : used.image++, item); break;
-                case 'button': slot = this._button(used.button++, item); break;
+                case 'button': slot = item.material ? this._button(used.plate++, item, this._plates) : this._button(used.button++, item, this._buttons); break;
             }
             slot.node.active = true;
             this._place(slot.node, item.x, item.y, item.w, item.h);
@@ -79,6 +82,7 @@ export class UxPainter {
         this._heads.slice(used.head).forEach((slot) => this._dropHead(slot));
         this._hide(this._icons, used.icon);
         this._hide(this._buttons, used.button);
+        this._hide(this._plates, used.plate);
         for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed]] as const) {
             this._hide(pool, n);
             pool.slice(n).forEach((slot) => this._releaseImage(slot));
@@ -642,8 +646,8 @@ export class UxPainter {
         for (const rim of slot.rims) { rim.spriteFrame = null; rim.node.active = false; }
     }
 
-    private _button(i: number, item: UxButton): ButtonSlot {
-        let slot = this._buttons[i];
+    private _button(i: number, item: UxButton, pool: ButtonSlot[]): ButtonSlot {
+        let slot = pool[i];
         if (!slot) {
             const node = this._child(item.name, this.node);
             const g = node.addComponent(Graphics);
@@ -658,7 +662,7 @@ export class UxPainter {
             tune.duration = 0.1;
             const created: ButtonSlot = { node, g, button, label, sub, action: '', disabled: false };
             node.on(Button.EventType.CLICK, () => { if (!created.disabled) this._onAction(created.action); });
-            slot = this._buttons[i] = created;
+            slot = pool[i] = created;
         }
         const portrait = this._frame!.portrait;
         const base = UX_BUTTON[item.style];
@@ -700,6 +704,7 @@ export class UxPainter {
         if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
         this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
+        if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: 'porcelain', disabled: !!item.disabled });
         return slot;
     }
 

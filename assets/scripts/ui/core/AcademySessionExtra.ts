@@ -105,7 +105,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
     }
     const cards: SessionPanelButton[] = [];
     for (let i = 0; i < CARD_SLOTS; i++) {
-        if (a[`btnAcCard${i}`]) cards.push({ ...button(view, `card:${i}`, textOf(view, `acCardLabel${i}`), `btnAcCard${i}`) });
+        if (a[`btnAcCard${i}`]) cards.push({ ...button(view, `card:${i}`, textOf(view, `acCardLabel${i}`), `btnAcCard${i}`), kind: view.pageTexts?.[`acCardKind${i}`] ?? '' });
     }
     const debate = a.btnAcDebate === true;
     const decline = a.btnAcDecline === true;

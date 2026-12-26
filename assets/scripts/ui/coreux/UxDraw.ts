@@ -6,6 +6,7 @@
  *
  * Unity 對照：像 IMGUI 的指令清單，Painter 再把它對應到物件池裡的節點。
  */
+import type { MaterialKind } from '../core/MaterialPlateLogic';
 import type { BondRingTier } from '../../core/systems/nurture/AcademyBondRing';
 
 export interface UxInsets { left: number; right: number; top: number; bottom: number }
@@ -53,6 +54,8 @@ export interface UxButton extends UxRect {
     paint?: UxPaintSpec & { text: string; sub?: string };
     /** 停用時的顏色；沒給＝全遊戲共用的停用樣式 */
     offPaint?: UxPaintSpec & { text: string; sub?: string };
+    /** 套共用材質（MaterialPlate 的白瓷 porcelain）；材質圖載到前或載不到時照 paint 畫。沒給＝與原本相同 */
+    material?: MaterialKind;
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */
