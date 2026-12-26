@@ -1,0 +1,187 @@
+{
+  "task": "season-wrap-stage2",
+  "requests": [
+    {
+      "key": "ui.season_wrap.title",
+      "zhTW": "{0}・本季結算",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.accept",
+      "zhTW": "收下",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.line",
+      "zhTW": "{0}",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.pair",
+      "zhTW": "{0}：{1}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.money",
+      "zhTW": "入帳",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.highlight",
+      "zhTW": "亮點",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.annual",
+      "zhTW": "年度",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.battle",
+      "zhTW": "戰報與政務",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.people",
+      "zhTW": "人事",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.world",
+      "zhTW": "天下",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.section.pending",
+      "zhTW": "待決",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.res.gold",
+      "zhTW": "黃金 +{0}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.res.silver",
+      "zhTW": "銀兩 +{0}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.res.grain",
+      "zhTW": "糧草 +{0}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.res.troops",
+      "zhTW": "兵力 +{0}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.res.gems",
+      "zhTW": "寶玉 +{0}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.income",
+      "zhTW": "季收入",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.mission",
+      "zhTW": "大廳任務：成 {0}、敗 {1}",
+      "screen": "lobby",
+      "maxWidth": 32,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.domestic",
+      "zhTW": "內政成果",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.arrears",
+      "zhTW": "欠薪提醒",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.sheet",
+      "zhTW": "人口與民心",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.news",
+      "zhTW": "季末小報",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.chronicle",
+      "zhTW": "三國季報已收進信箱",
+      "screen": "lobby",
+      "maxWidth": 18,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.annual",
+      "zhTW": "年度總結：離世 {0}、可退隱 {1}、未婚 {2}",
+      "screen": "lobby",
+      "maxWidth": 52,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.red_face",
+      "zhTW": "紅顏來訪",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    },
+    {
+      "key": "ui.season_wrap.go",
+      "zhTW": "去看看",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "換季合一頁"
+    }
+  ]
+}
