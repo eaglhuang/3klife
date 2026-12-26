@@ -1,5 +1,6 @@
 // 大廳轉向閘門（12/26 實拍：進大廳後背景面板還沒掛完就轉手機，停在舊版面）
 import { readFileSync } from 'fs';
+import { streetEntryPlacement } from '../assets/scripts/core/systems/HallLandscapeChrome';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { decideHallRotation, mayApplyHallOrientation, type HallRotationState } from '../assets/scripts/ui/core/ScreenOrientationTier';
@@ -31,6 +32,14 @@ export function createHallRotateGate1226Suite(): TestSuite {
         assert.equals('rules', decideHallRotation({ ...IDLE, flowBusy: true, activeHostNames: names }));
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
         assert.contains(scene, "if (name === 'SeasonEventHost') return true;");
+    });
+    suite.test('逛逛鈕：就地轉回直拿要還原直拿位置與大小（原本停在橫拿的縮放，蓋住推進一季）', () => {
+        assert.equals('landscape', streetEntryPlacement(false, true));
+        assert.equals('landscape', streetEntryPlacement(false, false));
+        assert.equals('portrait', streetEntryPlacement(true, true));
+        assert.equals('keep', streetEntryPlacement(true, false));
+        const entry = readFileSync(join(__dirname, '../assets/scripts/ui/life/cocos/LifeStreetEntry.ts'), 'utf8');
+        assert.contains(entry, 'streetEntryPlacement(isPortrait(), this.builtPortrait)');
     });
     suite.test('場景接線：閘門先問 decideHallRotation，佇列與換季狀態算忙碌', () => {
         const scene = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
