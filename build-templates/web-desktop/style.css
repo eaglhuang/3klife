@@ -53,24 +53,15 @@ html, body {
   --safe-left: 0px;
 }
 
-/* 啟動底圖：與 #GameDiv 同樣鋪滿視窗，標題掛好後移除（PROG-2-2240） */
+/* 啟動底色：與 #GameDiv 同樣鋪滿視窗，標題掛好後移除（PROG-2-2240）。
+   只鋪純色：底圖上印的標誌位置和遊戲標題不同，淡出時會疊成兩個。 */
 #web-boot-backdrop {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #0d0a06 url("boot-bg.jpg") center / cover no-repeat;
+  background: #0d0a06;
   z-index: 2147483645;
   pointer-events: none;
   transition: opacity .35s ease-out;
-}
-
-/* 直拿時橫式啟動圖用 cover 會把標題左右切掉：改固定寬度置中，邊緣漸層融進底色 */
-@media (orientation: portrait) {
-  #web-boot-backdrop {
-    background:
-      linear-gradient(to bottom, #0d0a06 calc(50% - 53vw), transparent calc(50% - 30vw), transparent calc(50% + 24vw), #0d0a06 calc(50% + 53vw)),
-      linear-gradient(to right, #0d0a06, transparent 12%, transparent 95%, #0d0a06),
-      #0d0a06 url("boot-bg.jpg") center / 180vw auto no-repeat;
-  }
 }

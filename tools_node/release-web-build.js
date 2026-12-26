@@ -32,7 +32,7 @@ const DEFAULTS = {
   owner: 'ClaudeCode_claude-haiku-5-5',
   timeoutMinutes: 40,
 };
-const WEB_FILES = ['index.html', 'favicon.ico', 'manifest.webmanifest', 'responsive-frame.js', 'boot-bg.jpg'];
+const WEB_FILES = ['index.html', 'favicon.ico', 'manifest.webmanifest', 'responsive-frame.js'];
 const { checkWebBuildDir } = require('./web-build-guard.js');
 
 function parseArgs(argv) {

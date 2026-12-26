@@ -1,0 +1,15 @@
+{
+  "task": "onboarding-got-it-1227c",
+  "note": "Translator-ready zh-CN/en/ja texts for the request in onboarding-got-it-1227c.json.",
+  "translations": {
+    "en": {
+      "ui.onboarding.got_it": "Got it"
+    },
+    "zh-CN": {
+      "ui.onboarding.got_it": "知道了"
+    },
+    "ja": {
+      "ui.onboarding.got_it": "わかった"
+    }
+  }
+}

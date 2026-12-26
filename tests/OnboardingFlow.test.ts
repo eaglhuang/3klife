@@ -65,14 +65,14 @@ export function createOnboardingFlowSuite(): TestSuite {
         assert.isFalse(controller.shouldShow());
     });
 
-    suite.test('首次進入只出一張卡（最後一段），鈕是開始遊戲、不顯示進度', async () => {
+    suite.test('首次進入只出一張卡（最後一段），鈕是知道了、不顯示進度', async () => {
         const session = await makeSession(new MemoryStorageAdapter());
         const controller = makeController(session);
         assert.isTrue(controller.shouldShow());
         const view = controller.getFlowView();
         assert.equals(ONBOARDING_SEGMENTS[2].text, view.texts.tutorialText);
         assert.equals('', view.texts.tutorialStep);
-        assert.equals('開始遊戲', view.texts.btnNextTutorialLabel);
+        assert.equals('知道了', view.texts.btnNextTutorialLabel);
         assert.isTrue(view.actives.tutorialCard);
         assert.isTrue(view.enabled.btnNextTutorial);
     });
@@ -130,7 +130,7 @@ export function createOnboardingFlowSuite(): TestSuite {
         const translated = new OnboardingFlowController({ ...base, t: key => (key === 'ui.onboarding.legacy.text' ? 'EN-LEGACY' : key) });
         const view = translated.getFlowView().texts;
         assert.equals('EN-LEGACY', view.tutorialText);
-        assert.equals('開始遊戲', view.btnNextTutorialLabel);
+        assert.equals('知道了', view.btnNextTutorialLabel);
         assert.equals('▲ 武將', view.tutorialPointer);
         const fallback = new OnboardingFlowController(base).getFlowView().texts;
         assert.equals(ONBOARDING_SEGMENTS[2].text, fallback.tutorialText);

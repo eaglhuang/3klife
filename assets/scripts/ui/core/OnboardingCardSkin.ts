@@ -5,7 +5,7 @@
  */
 import { Label, Node, UITransform, view, Widget } from 'cc';
 import { MaterialPlate } from '../components/MaterialPlate';
-import { onboardingCardMetrics, onboardingCardRows, onboardingCardShift, onboardingLines } from './OnboardingCardLogic';
+import { onboardingCardMetrics, onboardingCardPosition, onboardingCardRows, onboardingLines } from './OnboardingCardLogic';
 import { currentScreenCssScale } from './ReadableText';
 import type { UITemplateBinder } from './UITemplateBinder';
 
@@ -27,6 +27,9 @@ export function dressOnboardingCard(binder: UITemplateBinder): void {
         const label = node?.getComponent(Label);
         const box = node?.getComponent(UITransform);
         if (!node || !label || !box) continue;
+        // 沒有字的列不佔高度
+        node.active = label.string.trim() !== '';
+        if (!node.active) continue;
         free(node);
         label.fontSize = metrics.font;
         label.lineHeight = metrics.lineHeight;
@@ -52,7 +55,7 @@ export function dressOnboardingCard(binder: UITemplateBinder): void {
     }
     caption?.getComponent(Widget)?.updateAlignment();
 
-    const placed = onboardingCardRows(heights);
+    const placed = onboardingCardRows(heights, metrics.pad, metrics.gap);
     size.setContentSize(metrics.width, placed.height);
     rows.forEach((node, i) => node.setPosition(0, placed.centers[i], 0));
     card.getComponent(Widget)?.updateAlignment();
@@ -61,7 +64,7 @@ export function dressOnboardingCard(binder: UITemplateBinder): void {
     MaterialPlate.attach(button, { kind: 'main', height: metrics.buttonArtHeight });
 }
 
-/** 紅框定位後呼叫：卡片蓋住目標就移開，沒有目標就回正中央。紅框與卡片同一個父節點，座標可直接比 */
+/** 紅框定位後呼叫：直拿卡片蓋住目標就移開、否則置中；橫拿貼上緣。紅框與卡片同一個父節點，座標可直接比 */
 export function moveOnboardingCardClear(binder: UITemplateBinder | null): void {
     const card = binder?.getNode('tutorialCard');
     const frame = binder?.getNode('tutorialHighlight');
@@ -70,7 +73,7 @@ export function moveOnboardingCardClear(binder: UITemplateBinder | null): void {
     const widget = card?.getComponent(Widget);
     if (!card || !size || !host || !widget) return;
     const target = frame?.active ? frame.getComponent(UITransform) : null;
-    const shift = onboardingCardShift(
+    const shift = onboardingCardPosition(
         { w: host.width, h: host.height },
         { w: size.width, h: size.height },
         frame && target ? { x: frame.position.x, y: frame.position.y, w: target.width, h: target.height } : null,
