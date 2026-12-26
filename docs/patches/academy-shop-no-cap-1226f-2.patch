@@ -1,0 +1,201 @@
+From c512e5550d62e8466ce1e9f4682eeeb422a5d0f3 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 07:24:24 +0000
+Subject: [PATCH] =?UTF-8?q?fix(academy):=20=E8=B3=BC=E8=B2=B7=E5=A4=B1?=
+ =?UTF-8?q?=E6=95=97=E6=8F=90=E7=A4=BA=E4=B8=8D=E5=86=8D=E6=8F=90=E5=AD=A3?=
+ =?UTF-8?q?=E8=8A=B1=E8=B2=BB=E4=B8=8A=E9=99=90=EF=BC=8C=E6=B8=85=E6=8E=89?=
+ =?UTF-8?q?=E9=81=8E=E6=99=82=E8=A8=BB=E8=A7=A3=EF=BC=881226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+接在取消兌換上限之後。主翻譯表不動，改用新鍵並附翻譯申請。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../core/systems/nurture/AcademyKnowledgeLedger.ts   |  4 ++--
+ .../systems/nurture/AcademySeasonEndViewModel.ts     |  1 -
+ .../core/systems/nurture/AcademySkillPointLedger.ts  |  1 -
+ assets/scripts/ui/core/AcademyGraduationView.ts      | 11 +++++++++--
+ assets/scripts/ui/core/AcademyKnowledgeShopView.ts   |  2 +-
+ assets/scripts/ui/coreux/AcademyShopMobileLayout.ts  |  2 +-
+ i18n-requests/academy-shop-no-cap-1226f.json         | 12 ++++++++++++
+ tests/AcademyGraduationPurchase.test.ts              |  4 ++--
+ tests/AcademyGraduationUi.test.ts                    |  6 +++++-
+ 9 files changed, 32 insertions(+), 11 deletions(-)
+ create mode 100644 i18n-requests/academy-shop-no-cap-1226f.json
+
+diff --git a/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts b/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
+index ec2c4f038..c4ac81146 100644
+--- a/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
++++ b/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
+@@ -62,7 +62,7 @@ export type FacilityUpgradeResult =
+     | { ok: true; ledger: AcademyKnowledgeLedger; level: number; price: number }
+     | { ok: false; ledger: AcademyKnowledgeLedger; level: number; price: number; reason: 'invalid-level' | 'max-level' | 'insufficient' };
+ 
+-/** 買戰法結果（沿用 purchaseTactic 的計價與上限判定，成功時同步記入統一明細）。 */
++/** 買戰法結果（沿用 purchaseTactic 的計價，成功時同步記入統一明細）。 */
+ export type KnowledgeTacticPurchaseResult =
+     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
+     | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'invalid-amount' | 'secret' | 'learned' };
+@@ -213,7 +213,7 @@ export function upgradeFacilityWithKnowledge(
+ }
+ 
+ /**
+- * 買戰法（Lv1）：價格與上限判定與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
++ * 買戰法（Lv1）：價格與 purchaseTactic 相同（共用 quoteTacticPrice，含選填 seasonDiscountPct），
+  * 扣點走 spendKnowledge（用途 tactic），成功時同步記入統一明細。
+  * AcademyGraduationPurchase.purchaseTacticFromKnowledge 轉呼叫本函式。
+  */
+diff --git a/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts b/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
+index cd0e92a18..4a4a79374 100644
+--- a/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
++++ b/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
+@@ -13,7 +13,6 @@ import { knowsTactic } from '../InspiredTacticMap';
+ import { purchaseTacticFromKnowledge } from './AcademyGraduationPurchase';
+ import { readKnowledgeLedger } from './AcademyKnowledgeLedger';
+ import {
+-    ACADEMY_SKILL_POINT_CONFIG,
+     type AcademySkillPointLedger,
+     type AcademySkillTier,
+ } from './AcademySkillPointLedger';
+diff --git a/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts b/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
+index 2248112b7..b3832e8a7 100644
+--- a/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
++++ b/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
+@@ -34,7 +34,6 @@ export interface AcademySkillPointConfig {
+     ceilingRatio: number;
+     /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
+     cumulativeStepPct: number;
+-    /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
+     maxSkillLevel: number;
+ }
+ 
+diff --git a/assets/scripts/ui/core/AcademyGraduationView.ts b/assets/scripts/ui/core/AcademyGraduationView.ts
+index cd1be9ffd..b77906c42 100644
+--- a/assets/scripts/ui/core/AcademyGraduationView.ts
++++ b/assets/scripts/ui/core/AcademyGraduationView.ts
+@@ -28,7 +28,7 @@ export const ACADEMY_GRADUATION_FALLBACK_ZH_TW: Readonly<Record<string, string>>
+     'ui.academy.graduation.shop_row': '{0}　學費 {1}',
+     'ui.academy.graduation.shop_row_blocked': '{0}　學費 {1}（點數不足）',
+     'ui.academy.graduation.shop_empty': '目前沒有可買的戰法',
+-    'ui.academy.graduation.shop_buy_failed': '學識點不足，或已達本季花費上限',
++    'ui.academy.graduation.shop_buy_failed': '學識點不足',
+     'ui.academy.graduation.shop_grant_failed': '戰法沒有學成，學識點沒有扣',
+     'ui.academy.graduation.house': '家學 Lv.{0}（本次 +{1} 點，累計 {2} 點）',
+     'ui.academy.graduation.house_up': '家學升到 Lv.{0}！解鎖：{1}',
+@@ -135,6 +135,11 @@ export function academyGraduationFailedText(lookup: AcademyGraduationTextLookup
+ }
+ 
+ /** 買戰法區最多同時列出幾列（畫面上的購買鈕數量） */
++/** 等併入主表的新鍵（i18n-requests/academy-shop-no-cap-1226f.json）。舊鍵 shop_buy_failed 的主表字仍寫著已取消的上限，不再使用。 */
++export const ACADEMY_GRADUATION_PENDING_ZH_TW: Readonly<Record<string, string>> = {
++    'ui.academy.graduation.shop_buy_failed_points': '學識點不足，沒有買成',
++};
++
+ export const ACADEMY_GRADUATION_SHOP_ROWS = 4;
+ 
+ export interface AcademyGraduationShopView {
+@@ -171,7 +176,9 @@ export function academyCeremonyText(model: Readonly<GraduationCeremonyModel>, lo
+ }
+ 
+ export function academyShopBuyFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+-    return textOf(lookup, 'ui.academy.graduation.shop_buy_failed');
++    const key = 'ui.academy.graduation.shop_buy_failed_points';
++    const text = lookup(key);
++    return text && text !== key ? text : ACADEMY_GRADUATION_PENDING_ZH_TW[key];
+ }
+ 
+ export function academyShopGrantFailedText(lookup: AcademyGraduationTextLookup = IDENTITY_LOOKUP): string {
+diff --git a/assets/scripts/ui/core/AcademyKnowledgeShopView.ts b/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
+index 1a179cfcb..a6c4119da 100644
+--- a/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
++++ b/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
+@@ -29,7 +29,7 @@ import {
+     type KnowledgeShopState,
+     type KnowledgeSpendRow,
+ } from '../../core/systems/nurture/AcademyKnowledgeShop';
+-import { ACADEMY_SKILL_POINT_CONFIG, hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
++import { hintDiscountPct, tacticBlockReason, type AcademySkillTier } from '../../core/systems/nurture/AcademySkillPointLedger';
+ import { quickLearnDiscountPct, type AcademyQuickLearnTraitState } from '../../core/systems/nurture/AcademyQuickLearnTrait';
+ import { ACADEMY_TACTIC_SLOTS } from '../../core/systems/nurture/AcademyTypes';
+ import {
+diff --git a/assets/scripts/ui/coreux/AcademyShopMobileLayout.ts b/assets/scripts/ui/coreux/AcademyShopMobileLayout.ts
+index f98aae583..6d337f16c 100644
+--- a/assets/scripts/ui/coreux/AcademyShopMobileLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyShopMobileLayout.ts
+@@ -65,7 +65,7 @@ export function academyShopMobileItems(f: UxFrame, shop: SessionShopInput, backL
+         });
+         listTop += TAP + GAP;
+     }
+-    // 季節行（折扣、本季花費）占全寬一行，不與返回鈕搶寬
++    // 季節行（折扣）占全寬一行，不與返回鈕搶寬
+     // 季節行可能兩行（留 2 行高，不截字）
+     items.push({ k: 'text', text: shop.seasonLine, size: FONT, color: 'cream', align: 'left', wrap: true, valign: 'top', x, y: listTop, w: iw, h: SEASON_H });
+     listTop += SEASON_H + GAP;
+diff --git a/i18n-requests/academy-shop-no-cap-1226f.json b/i18n-requests/academy-shop-no-cap-1226f.json
+new file mode 100644
+index 000000000..fb00d0c0c
+--- /dev/null
++++ b/i18n-requests/academy-shop-no-cap-1226f.json
+@@ -0,0 +1,12 @@
++{
++  "task": "academy-shop-no-cap-1226f",
++  "requests": [
++    {
++      "key": "ui.academy.graduation.shop_buy_failed_points",
++      "zhTW": "學識點不足，沒有買成",
++      "screen": "academy-graduation",
++      "maxWidth": 12,
++      "note": "取代 shop_buy_failed（原文提到已取消的每季花費上限）。併入主表後舊鍵可刪。英日簡由翻譯管理員補。"
++    }
++  ]
++}
+diff --git a/tests/AcademyGraduationPurchase.test.ts b/tests/AcademyGraduationPurchase.test.ts
+index f89028c3b..470292e3e 100644
+--- a/tests/AcademyGraduationPurchase.test.ts
++++ b/tests/AcademyGraduationPurchase.test.ts
+@@ -1,6 +1,6 @@
+ /**
+  * AcademyGraduationPurchase 單元測試：結業規劃（tier1 自動學、奧義排除、無檔位暫不提供）與學識點購買
+- * （累計計價、提示折扣、單季上限、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
++ * （累計計價、提示折扣、扣點）。PM 裁定 12/07（暫定，傳承專家代裁）。
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import {
+@@ -108,7 +108,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
+ 
+     suite.test('購買：累計計價，同季第二次更貴（small 第 2 次 17）', () => {
+         const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1});
+-        assert.isTrue(r.ok, '單季花 15、上限 40，第 2 次 17 應可買');
++        assert.isTrue(r.ok, '第 2 次 17 應可買');
+         assert.equals(17, r.price, '第 2 次價格 17');
+     });
+ 
+diff --git a/tests/AcademyGraduationUi.test.ts b/tests/AcademyGraduationUi.test.ts
+index 5b7c8033d..7100fa6ff 100644
+--- a/tests/AcademyGraduationUi.test.ts
++++ b/tests/AcademyGraduationUi.test.ts
+@@ -16,7 +16,7 @@ import houseZhTW from '../assets/resources/i18n/parts/HOUSEUI.zh-TW.json';
+ import houseZhCN from '../assets/resources/i18n/parts/HOUSEUI.zh-CN.json';
+ import houseEn from '../assets/resources/i18n/parts/HOUSEUI.en.json';
+ import houseJa from '../assets/resources/i18n/parts/HOUSEUI.ja.json';
+-import { ACADEMY_GRADUATION_FALLBACK_ZH_TW } from '../assets/scripts/ui/core/AcademyGraduationView';
++import { ACADEMY_GRADUATION_FALLBACK_ZH_TW, academyShopBuyFailedText } from '../assets/scripts/ui/core/AcademyGraduationView';
+ import { ACADEMY_TACTIC_TIER_TABLE } from '../assets/scripts/core/systems/nurture/AcademyGraduationPurchase';
+ import { createKnowledgeLedger, earnKnowledge, type AcademyKnowledgeLedger } from '../assets/scripts/core/systems/nurture/AcademyKnowledgeLedger';
+ import { previewSeasonBuyFromSnapshot } from '../assets/scripts/core/systems/nurture/AcademySkillBuyEntry';
+@@ -253,6 +253,10 @@ export function createAcademyGraduationUiSuite(): TestSuite {
+         assert.isFalse(texts.academyGradShopBalance.includes('100'));
+     });
+ 
++    suite.test('購買失敗提示不再提季上限；主表未併入時用繁中備援', () => {
++        assert.equals('學識點不足，沒有買成', academyShopBuyFailedText((k) => k));
++    });
++
+     suite.test('四語系：結業買戰法與結算文案鍵齊全', () => {
+         const keys = Object.keys(ACADEMY_GRADUATION_FALLBACK_ZH_TW);
+         for (const [name, table] of [['zh-TW', { ...zhTW, ...houseZhTW }], ['zh-CN', { ...zhCN, ...houseZhCN }], ['en', { ...en, ...houseEn }], ['ja', { ...ja, ...houseJa }]] as const) {
+-- 
+2.43.0
+
