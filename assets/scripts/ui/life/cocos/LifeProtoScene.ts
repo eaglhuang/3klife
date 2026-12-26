@@ -1797,7 +1797,8 @@ export class LifeProtoScene extends Component {
         if (this.lifeWeekWait > 0 || !this.built || !this.opts.visit) return;
         this.lifeWeekWait = 0.5;
         void this.lifeWeek.load();
-        const week = this.lifeWeek.isOpen || this.showBadge ? null : this.lifeWeek.available();
+        const week = this.lifeWeek.isOpen || this.showBadge
+            ? null : this.lifeWeek.available(this.actors.map((x) => this.realIdOfActor(x.id)));
         const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
         const a = canWatchStory(this.slotSkipState())
             ? this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && cast.indexOf(this.realIdOfActor(x.id)) >= 0)

@@ -3,7 +3,7 @@
  * LifeWeekView — 把目前這一幕翻成版面要的資料（純 TS，不 import cc）：查翻譯、道具圖、按鈕。
  */
 import { LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekScene } from '../../core/life/LifeWeekPlay';
-import { lifeWeekLabelKey, type LifeWeek, type LifeWeekProp } from '../../core/life/LifeWeek';
+import { lifeWeekLabelKey, type LifeWeek, type LifeWeekProp, type LifeWeekSay } from '../../core/life/LifeWeek';
 import { LIFE_WEEK_LEAVE, type LifeWeekPageView, type LifeWeekStageProp } from './LifeWeekLayout';
 
 /** data/life-weeks/art.json */
@@ -16,6 +16,9 @@ export interface LifeWeekViewPorts {
     /** 查不到回原鍵 */
     t(key: string, ...args: string[]): string;
     genderOf(generalId: string): 'male' | 'female';
+    nameOf(generalId: string): string;
+    /** 台詞庫那一句 */
+    sayText(generalId: string, say: LifeWeekSay): string;
 }
 
 export const LIFE_WEEK_ZH_TEXT: Readonly<Record<string, string>> = {
@@ -27,6 +30,7 @@ export const LIFE_WEEK_ZH_TEXT: Readonly<Record<string, string>> = {
     'ui.life_week.badge': '有故事',
     'ui.life_week.yesterday': '昨天：{0}',
     'ui.life_week.earlier': '前幾天：{0}',
+    'ui.life_week.says': '{0}說：「{1}」',
 };
 
 export function lifeWeekText(ports: Pick<LifeWeekViewPorts, 't'>, key: string, ...args: string[]): string {
@@ -62,6 +66,10 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
         actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
         caption: captionKey ? tr(captionKey) : '',
+        lines: (screen?.says ?? []).map((say) => {
+            const id = week.cast[say.who].generalId;
+            return tr('ui.life_week.says', ports.nameOf(id), ports.sayText(id, say));
+        }),
         buttons,
         leave: tr('ui.life_week.leave'),
     };

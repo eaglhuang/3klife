@@ -30,6 +30,18 @@ export interface LifeWeekProp {
     readonly when?: Condition;
 }
 
+/** 武將開口：引用台詞庫裡那位本人的一句（不放文字） */
+export interface LifeWeekSay {
+    readonly who: string;
+    /** greet／request／thanks／mission_done／mission_fail＝affinity-lines；skill＝life-skill-lines */
+    readonly lib: 'greet' | 'request' | 'thanks' | 'mission_done' | 'mission_fail' | 'skill';
+    readonly stage?: 'stranger' | 'acquaint' | 'friend' | 'close';
+    readonly index?: number;
+    readonly skill?: string;
+    readonly part?: 'start' | 'good' | 'fail_or_idle';
+    readonly when?: Condition;
+}
+
 export interface LifeWeekVariant {
     readonly when?: Condition;
     readonly sceneId: string;
@@ -38,6 +50,7 @@ export interface LifeWeekVariant {
     readonly props?: readonly LifeWeekProp[];
     readonly fx?: string;
     readonly captionKey?: string;
+    readonly says?: readonly LifeWeekSay[];
 }
 
 export interface LifeWeekOption {
@@ -85,9 +98,21 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isList = (v: unknown): v is unknown[] => Array.isArray(v) && v.length > 0;
 
+const STAGED = ['greet', 'request', 'thanks'];
+/** 一個畫面最多幾句開口（橫式再多會擠掉舞台） */
+export const LIFE_WEEK_MAX_SAYS = 2;
+const isSay = (s: unknown): boolean => {
+    if (!isObj(s) || !isStr(s.who) || !isStr(s.lib)) return false;
+    if (s.lib === 'skill') return isStr(s.skill) && ['start', 'good', 'fail_or_idle'].indexOf(s.part as string) >= 0;
+    if (s.lib !== 'mission_done' && s.lib !== 'mission_fail' && STAGED.indexOf(s.lib) < 0) return false;
+    if (STAGED.indexOf(s.lib) >= 0 && ['stranger', 'acquaint', 'friend', 'close'].indexOf(s.stage as string) < 0) return false;
+    return isNum(s.index) && s.index >= 0;
+};
+
 const isVariant = (v: unknown): boolean => isObj(v) && isStr(v.sceneId) && isStr(v.time)
     && isList(v.actors) && v.actors.every((a) => isObj(a) && isStr(a.who) && isNum(a.x) && (a.pose === undefined || Array.isArray(a.pose)))
-    && (v.props === undefined || (Array.isArray(v.props) && v.props.every((p) => isObj(p) && isStr(p.icon) && isNum(p.x) && isNum(p.h))));
+    && (v.props === undefined || (Array.isArray(v.props) && v.props.every((p) => isObj(p) && isStr(p.icon) && isNum(p.x) && isNum(p.h))))
+    && (v.says === undefined || (Array.isArray(v.says) && v.says.length <= LIFE_WEEK_MAX_SAYS && v.says.every(isSay)));
 
 const isOption = (o: unknown): boolean => isObj(o) && isStr(o.id) && isStr(o.labelKey) && isStr(o.icon) && isNum(o.meter);
 
@@ -108,6 +133,9 @@ export function normalizeLifeWeek(raw: unknown): LifeWeek | null {
     if (!isList(days) || !days.every(isDay) || !isList(endings) || !endings.every(isEnding)) return null;
     const known = (who: unknown): boolean => who === undefined || Object.keys(cast).indexOf(who as string) >= 0;
     if (!(days as LifeWeekDay[]).every((d) => (d.choice?.options ?? []).every((o) => known(o.genderOf)))) return null;
+    const variants = (days as LifeWeekDay[]).reduce<LifeWeekVariant[]>((all, d) => all.concat(d.variants), [])
+        .concat((endings as LifeWeekEnding[]).reduce<LifeWeekVariant[]>((all, e) => all.concat(e.variants), []));
+    if (!variants.every((v) => (v.says ?? []).every((s) => known(s.who)))) return null;
     return raw as unknown as LifeWeek;
 }
 
@@ -157,6 +185,7 @@ function screenOf(variants: readonly LifeWeekVariant[], facts: ConditionFacts): 
         ...v,
         actors: v.actors.filter((a) => lifeWeekWhen(a.when, facts)),
         props: (v.props ?? []).filter((p) => lifeWeekWhen(p.when, facts)),
+        says: (v.says ?? []).filter((s) => lifeWeekWhen(s.when, facts)),
     };
 }
 
@@ -235,7 +264,36 @@ export function lifeWeekTextKeys(week: LifeWeek, genderOfWho: (who: string) => '
     return keys.filter((k, i) => keys.indexOf(k) === i);
 }
 
+/** 台詞庫檔（data/<dir>/<語系>/<name>） */
+export function lifeWeekSayFile(say: LifeWeekSay): { dir: string; name: string } {
+    return say.lib === 'skill' ? { dir: 'life-skill-lines', name: say.skill ?? '' } : { dir: 'affinity-lines', name: say.lib };
+}
+
+/** 從台詞庫檔取那一句；沒有回空字串 */
+export function lifeWeekSayText(file: unknown, generalId: string, say: LifeWeekSay): string {
+    const mine = isObj(file) ? file[generalId] : undefined;
+    let line: unknown;
+    if (say.lib === 'skill') line = isObj(mine) ? mine[say.part ?? ''] : undefined;
+    else {
+        const list = say.lib === 'mission_done' || say.lib === 'mission_fail' ? mine : isObj(mine) ? mine[say.stage ?? ''] : undefined;
+        line = Array.isArray(list) ? list[say.index ?? 0] : undefined;
+    }
+    return typeof line === 'string' ? line.trim() : '';
+}
+
+/** 故事裡引用到的全部台詞 */
+export function lifeWeekSays(week: LifeWeek): Array<{ say: LifeWeekSay; generalId: string }> {
+    const variants = week.days.reduce<LifeWeekVariant[]>((all, d) => all.concat(d.variants), [])
+        .concat(week.endings.reduce<LifeWeekVariant[]>((all, e) => all.concat(e.variants), []));
+    return variants.reduce<Array<{ say: LifeWeekSay; generalId: string }>>(
+        (all, v) => all.concat((v.says ?? []).map((say) => ({ say, generalId: week.cast[say.who].generalId }))), []);
+}
+
 export interface LifeWeekRoster {
+    /** 是否在自己名冊；有給時，故事至少要有一位是自己的（其餘可以是街上訪客） */
+    owned?(generalId: string): boolean;
+    /** 引用的台詞查得到；有給時缺一句整則不出現 */
+    hasSay?(generalId: string, say: LifeWeekSay): boolean;
     season: number;
     /** 在隊且可出場（被俘、已故回 false） */
     available(generalId: string): boolean;
@@ -252,6 +310,10 @@ export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean 
     if (week.requires.seasons.indexOf(roster.season) < 0) return false;
     const ids = Object.keys(week.cast).map((k) => week.cast[k].generalId);
     if (!ids.every((id) => roster.available(id) && (roster.ageOf(id) ?? 0) >= week.requires.minAge)) return false;
+    const owned = roster.owned;
+    if (owned && !ids.some((id) => owned(id))) return false;
+    const hasSay = roster.hasSay;
+    if (hasSay && !lifeWeekSays(week).every((x) => hasSay(x.generalId, x.say))) return false;
     const facts: ConditionFacts = { getFlag: (k) => roster.flag(k), getNumber: (f) => (f === 'season' ? roster.season : undefined) };
     if (!lifeWeekWhen(week.requires.when, facts)) return false;
     return lifeWeekTextKeys(week, (who) => roster.genderOf(week.cast[who].generalId)).every((k) => roster.hasText(k));

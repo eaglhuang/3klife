@@ -7,7 +7,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
-import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
+import { isLifeWeekOpen, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
 import {
     isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
     LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
@@ -18,7 +18,7 @@ import { lifeWeekPageView, type LifeWeekArt } from '../assets/scripts/ui/coreux/
 const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
 const week = normalizeLifeWeek(read('assets/resources/data/life-weeks/zf_zy.json')) as LifeWeek;
 const art = read('assets/resources/data/life-weeks/art.json') as LifeWeekArt;
-const ports = { t: (key: string) => key, genderOf: () => 'male' as const };
+const ports = { t: (key: string) => key, genderOf: () => 'male' as const, nameOf: (id: string) => id, sayText: () => '一句台詞' };
 
 const roster = (age: number): LifeWeekRoster => ({
     season: 1, available: () => true, ageOf: () => age, genderOf: () => 'male', flag: () => false, hasText: () => true,
@@ -81,6 +81,39 @@ export function createLifeWeekPlaySuite(): TestSuite {
         assert.equals('zf_zy', nextLifeWeek([week], roster(18), {})?.id);
         assert.isFalse(isLifeWeekSeen(week, {}));
         assert.equals(null, nextLifeWeek([week], roster(18), { [lifeWeekEndFlag('zf_zy', 'drunk')]: true }));
+    });
+
+    suite.test('武將開口：引用台詞庫那一句；缺句整則不出現；形狀不對讀不進來', () => {
+        const raw = JSON.parse(JSON.stringify(read('assets/resources/data/life-weeks/zf_zy.json'))) as { days: Array<{ variants: Array<Record<string, unknown>> }> };
+        raw.days[0].variants[0].says = [{ who: 'a', lib: 'greet', stage: 'friend', index: 0 }, { who: 'b', lib: 'skill', skill: 'fishing', part: 'start' }];
+        const spoken = normalizeLifeWeek(raw) as LifeWeek;
+        const refs = lifeWeekSays(spoken);
+        assert.equals(2, refs.length);
+        for (const { say, generalId } of refs) {
+            const { dir, name } = lifeWeekSayFile(say);
+            for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
+                assert.isTrue(lifeWeekSayText(read(`assets/resources/data/${dir}/${lang}/${name}.json`), generalId, say).length > 0, `${lang} ${generalId}`);
+            }
+        }
+        const view = lifeWeekPageView(spoken, lifeWeekScene(spoken, startLifeWeek())!, art, ports);
+        assert.equals(2, view.lines.length);
+        for (const [w, h] of [[375, 812], [812, 375]]) {
+            const { frame, items } = lifeWeekScreen(w, h, view);
+            assert.isTrue(items.every((i) => i.y >= 0 && i.y + i.h <= frame.h + 1e-6), `${w}x${h}`);
+        }
+        assert.isTrue(isLifeWeekOpen(spoken, { ...roster(18), hasSay: () => true }));
+        assert.isFalse(isLifeWeekOpen(spoken, { ...roster(18), hasSay: () => false }));
+        raw.days[0].variants[0].says = [0, 1, 2].map((index) => ({ who: 'a', lib: 'greet', stage: 'friend', index }));
+        assert.equals(null, normalizeLifeWeek(raw), '一個畫面最多兩句');
+        raw.days[0].variants[0].says = [{ who: 'nobody', lib: 'greet', stage: 'friend', index: 0 }];
+        assert.equals(null, normalizeLifeWeek(raw));
+        raw.days[0].variants[0].says = [{ who: 'a', lib: 'greet', index: 0 }];
+        assert.equals(null, normalizeLifeWeek(raw));
+    });
+
+    suite.test('訪客可當配角，但至少一位要在自己名冊', () => {
+        assert.isTrue(isLifeWeekOpen(week, { ...roster(18), owned: (id) => id === 'zhao-yun' }));
+        assert.isFalse(isLifeWeekOpen(week, { ...roster(18), owned: () => false }));
     });
 
     suite.test('看完用 story.trigger 記旗標，存檔讀回仍在；不加存檔欄位', async () => {

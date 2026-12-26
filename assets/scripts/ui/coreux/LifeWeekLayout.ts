@@ -19,6 +19,8 @@ export interface LifeWeekPageView {
     readonly actors: readonly LifeWeekStageActor[];
     readonly props: readonly LifeWeekStageProp[];
     readonly caption: string;
+    /** 武將開口（含名字）；畫在旁白上面 */
+    readonly lines: readonly string[];
     /** 下方的鈕（選項最多兩顆；沒有選項時一顆「下一天」／「看完了」） */
     readonly buttons: ReadonlyArray<{ readonly action: string; readonly label: string }>;
     readonly leave: string;
@@ -39,8 +41,10 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
     const backH = p ? 48 : 106;
     const btnH = p ? 56 : 120;
     const capSize = p ? 16 : 32;
-    const captionH = view.caption ? uxFitText(view.caption, w - pad * 2, p ? 72 : 110, capSize, p ? 13 : 29).height : 0;
-    const panelH = pad * 2 + btnH + (captionH ? captionH + pad / 2 : 0);
+    const texts = view.caption ? [...view.lines, view.caption] : [...view.lines];
+    const fitted = texts.map((t) => uxFitText(t, w - pad * 2, p ? 72 : 110, capSize, p ? 13 : 29));
+    const textH = fitted.reduce((sum, t) => sum + t.height + pad / 2, 0);
+    const panelH = pad * 2 + btnH + textH;
     const panel: UxRect = { x, y: y + h - panelH, w, h: panelH };
     const stage: UxRect = { x, y: y + headH, w, h: panel.y - y - headH };
     const size = Math.min(p ? 96 : 220, stage.h * 0.42);
@@ -73,7 +77,11 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
         });
     }
     items.push({ k: 'box', style: 'panel', x: panel.x, y: panel.y, w: panel.w, h: panel.h });
-    if (view.caption) items.push({ k: 'text', text: view.caption, size: capSize, color: 'cream', wrap: true, x: x + pad, y: panel.y + pad, w: w - pad * 2, h: captionH });
+    let textY = panel.y + pad;
+    texts.forEach((t, i) => {
+        items.push({ k: 'text', text: t, size: fitted[i].size, color: 'cream', wrap: true, x: x + pad, y: textY, w: w - pad * 2, h: fitted[i].height });
+        textY += fitted[i].height + pad / 2;
+    });
     const n = view.buttons.length;
     const bw = (w - pad * (n + 1)) / Math.max(1, n);
     view.buttons.forEach((b, i) => {
