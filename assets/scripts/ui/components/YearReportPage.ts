@@ -7,7 +7,7 @@ import { DeferredRebuild } from '../core/DeferredRebuild';
 import { currentScreenCssScale } from '../core/ReadableText';
 import type { YearReportPageModel } from '../core/YearReportController';
 import { YEAR_REPORT_CSS as CSS, yearReportLayout, type YearReportBox } from '../core/YearReportLayout';
-import { AvatarFrame } from './AvatarFrame';
+import { AvatarFrame, type AvatarFrameView } from './AvatarFrame';
 import { MaterialPlate } from './MaterialPlate';
 
 const ROOT = 'YearReportPage';
@@ -17,6 +17,11 @@ const DOWN = '#8E2436';
 const BACKDROP = '#F4F8F8';
 
 export interface YearReportPagePerson { rarityTier?: string | null; gender?: string | null }
+
+/** 年報列的頭像框內容：不畫頭像下方的小名字（句子裡已有名字），其餘沿用人物資料 */
+export function yearReportAvatarView(generalId: string, person: YearReportPagePerson | undefined): AvatarFrameView {
+    return { generalId, ...person, name: null };
+}
 
 function child(parent: Node, name: string, box: YearReportBox): Node {
     const node = new Node(name);
@@ -124,7 +129,7 @@ export function renderYearReportPage(
                 if (row.personId) {
                     const frame = new AvatarFrame(cell, avatar);
                     frame.node.setPosition(avatarX, 0, 0);
-                    frame.render({ generalId: row.personId, ...personOf(row.personId) });
+                    frame.render(yearReportAvatarView(row.personId, personOf(row.personId)));
                 } else {
                     icon(cell, row.icon ?? 'people', avatarX, avatar);
                 }
