@@ -10,6 +10,7 @@
  *  - 亂數由呼叫端傳入，方便測試重現。
  */
 import { isAdultId, isLineBlockedFor } from '../../core/systems/AdultGate';
+import { stableHash } from './StreetVisitorPool';
 
 const MINOR_BARRED_BUILDINGS: readonly string[] = ['wine', 'tavern'];
 
@@ -768,4 +769,11 @@ export class LifeCityQHeadModel {
         }
         return { id: a.id, state: a.state, x, y: a.y + a.oy, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
     }
+}
+
+/** 街上補位的排序：只看種子（季｜時段｜區）與人物 id，同樣的時候進同一區是同一批人 */
+export function cityFillerOrder<T extends { readonly id: string }>(pool: readonly T[], seed: string): T[] {
+    return pool.map((c) => ({ c, k: stableHash(`${seed}|${c.id}`) }))
+        .sort((a, b) => a.k - b.k || (a.c.id < b.c.id ? -1 : 1))
+        .map((v) => v.c);
 }

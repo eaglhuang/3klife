@@ -90,6 +90,8 @@ export interface CityMapHost {
 export interface CityLayerHost {
     people(): LayerPerson[];
     slot(): LifeSlot;
+    /** 絕對季序：街上補位人選的種子 */
+    seasonSeq(): number;
     /** 圓形選單需要的翻譯與真實編號 */
     t(key: string, ...args: string[]): string;
     realIdOf(id: string): string;
@@ -477,6 +479,7 @@ export class LifeCityMapPanel extends Component {
             heads: layer ? {
                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
                 elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
+                fillSeed: `${layer.seasonSeq()}|${layer.slot()}|${district.zoneId}`,
                 slot: layer.slot(),
             } : undefined,
             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,

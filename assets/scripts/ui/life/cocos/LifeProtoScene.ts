@@ -2582,6 +2582,7 @@ export class LifeProtoScene extends Component {
                 layer: {
                     people: () => this.layerPeople(),
                     slot: () => slotOfSeq(this.slotSeq),
+                    seasonSeq: () => this.absSeason(),
                     t: (key, ...args) => this.t(key, ...args),
                     realIdOf: (id) => this.realIdOfActor(id),
                     showLeads: () => this.showSpots().map((s) => s.leadLifeId),
