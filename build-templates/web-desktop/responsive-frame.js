@@ -67,10 +67,16 @@
         root.style.setProperty('--sai-bottom', insets.bottom + 'px');
     }
 
-    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；網址 ?fullbleed=1 打開。
+    // 本機或區網網址（開發、驗收用的伺服器）；公開版網域一律不算。
+    function isDevHost(hostname) {
+        return /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(hostname || '');
+    }
+
+    // 橫拿背景鋪滿的開關（style.css 的 html.full-bleed）。預設關；本機或區網網址加 ?fullbleed=1 打開，公開版忽略。
     function applyFullBleedSwitch(browserWindow) {
         const root = browserWindow.document && browserWindow.document.documentElement;
         const search = (browserWindow.location && browserWindow.location.search) || '';
+        if (!isDevHost(browserWindow.location && browserWindow.location.hostname)) return;
         if (root && root.classList && /[?&]fullbleed=1(&|$)/.test(search)) root.classList.add('full-bleed');
     }
 

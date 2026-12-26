@@ -49,7 +49,7 @@ const NAMES = ['學堂', '育嬰房', '琴房', '缺圖的段', '棋室', '藏�
 const HUB: HubSection[] = SCENES.map((scene, i) => ({
     id: `demo${i}`,
     title: lit(NAMES[i]),
-    art: { portrait: { id: scene, aspect: 3 / 4 }, landscape: { id: scene, aspect: 812 / 300 } },
+    art: { portrait: { id: scene, aspect: 3 / 4 }, landscape: { id: scene, aspect: 1.05 } },
     entrances: [{
         id: `hub.demo${i}`, title: lit(i === 2 ? 'Conservatory of Music' : NAMES[i]),
         hit: { portrait: { x: 0.15, y: 0.4, width: 0.7, height: 0.45 }, landscape: { x: 0.3, y: 0.3, width: 0.4, height: 0.6 } },
