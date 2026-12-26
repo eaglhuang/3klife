@@ -54,6 +54,7 @@ export interface LobbySeasonPanelsContext {
     mountPreviewScreenHost(hostName: string, screenId: string, bindings?: ScreenButtonBinding[], retain?: boolean): Promise<UIScreenPreviewHost>;
     showToast(message: string): void;
     runCityHubAction(action: LobbyActionId): void;
+    openNurtureHub(): void;
     bringNodeToFront(node: Node): void;
     isOpeningInProgress(): boolean;
     showLockReason(action: string, lock: LobbyActionLock): void;
@@ -230,6 +231,11 @@ export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     const lock = lobbyActionLock(action, session.officerState.currentTier);
     if (lock.locked) {
         ctx.showLockReason(action, lock);
+        return;
+    }
+    // 培育沒有子選單：「前往」一律開培育院整頁（不走舊的培育流程）
+    if (action === 'nurture') {
+        ctx.openNurtureHub();
         return;
     }
     ctx.runCityHubAction(action);

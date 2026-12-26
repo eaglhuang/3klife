@@ -255,6 +255,9 @@ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
 import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
+import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
 import { MentorHoldingsController } from '../core/MentorHoldingsController';
@@ -551,7 +554,7 @@ import type { EpiphanyCardView } from '../coreux/EpiphanyCardLayout';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
-import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
+import { anyAcademyHostOpen, hostNeedsScaleFit, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { AcademyReplacePage } from '../coreux/AcademyReplacePage';
 import { AcademyProgressReviewPage } from '../coreux/AcademyProgressReviewPage';
@@ -594,6 +597,9 @@ function lobbyBlockingScreens(orientation: string): string[] {
         'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
     ];
 }
+
+/** 多久看一次培育院開出去的功能頁關了沒（秒） */
+const NURTURE_RETURN_TICK = 0.2;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -2902,13 +2908,79 @@ export class LobbyScene extends Component {
         return true;
     }
 
-    /** 第一次送人上學：底列「培育」一下就到入學畫面 */
-    private _openCategoryShortcut(): void {
+    /** 底欄／分類鈕「培育」：第一次送人上學直接到入學畫面，其他開培育院整頁 */
+    private _openNurtureEntry(): void {
         const { session } = services();
+        this._collapseCityHubSubMenu();
         const tokens = session.itemCount(ADMISSION_TOKEN_ID);
-        if (categoryShortcut(this._cityHubCategory, this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+        if (categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
             this._openAcademyFlow();
+            return;
         }
+        this._openNurtureHub();
+    }
+
+    /** 從培育院開功能：記住開之前畫面上有什麼，新開的頁面全關掉後回培育院同一段 */
+    private _enterFromNurtureHub(action: NurtureHubAction): void {
+        this._closeNurtureHub();
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const shown = (): Node[] => [...canvas.children, ...(canvas === this.node ? [] : this.node.children)]
+            .filter((node) => node.isValid && node.activeInHierarchy && node.name !== 'ToastContainer');
+        const before = new Set(shown());
+        const watch = watchHubReturn();
+        const tick = (): void => {
+            const open = services().ui.isOpen(UIID.GeneralList) || shown().some((node) => !before.has(node));
+            const next = watch.step(open, NURTURE_RETURN_TICK);
+            if (next === 'wait') return;
+            this._stopNurtureReturn();
+            if (next === 'reopen') this._openNurtureHub(action);
+        };
+        this._nurtureReturn = tick;
+        this.schedule(tick, NURTURE_RETURN_TICK);
+        this._runCityHubAction(action);
+    }
+
+    private _stopNurtureReturn(): void {
+        if (this._nurtureReturn) this.unschedule(this._nurtureReturn);
+        this._nurtureReturn = null;
+    }
+
+    private _openNurtureHub(openAt?: string): void {
+        const parent = this._lobbyHallHost?.node.parent ?? this.node;
+        this._closeNurtureHub();
+        this._closeSecondaryOverlayHosts();
+        this._nurtureHub = mountNurtureHub(parent, {
+            read: () => {
+                const { session } = services();
+                const wallet = this._localGachaService.getWalletSnapshot();
+                const academy = session.academyRecord;
+                const tier = session.officerState.currentTier;
+                return {
+                    unveilCount: countPendingFate(session.roster),
+                    academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
+                    shrineReady: session.canClaimShrineOffering(Date.now()),
+                    lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
+                    gold: wallet.gold,
+                    gems: wallet.gems,
+                    food: session.military.food,
+                    missionCount: peekOrientation() === 'portrait' ? portraitMissionBadgeCount(this._portraitMissionSections()) : 0,
+                    menuDot: this._coreUxWire().hasDot(),
+                };
+            },
+            enter: (action) => this._enterFromNurtureHub(action),
+            dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
+            menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
+            back: () => this._closeNurtureHub(),
+        }, openAt);
+        this._holdBanners('nurture-hub', true);
+        this._bringNodeToFront(this._nurtureHub.node);
+    }
+
+    private _closeNurtureHub(): void {
+        if (!this._nurtureHub) return;
+        this._nurtureHub.destroy();
+        this._nurtureHub = null;
+        this._holdBanners('nurture-hub', false);
     }
 
     private _isFirstAdmission(): boolean {
@@ -3145,9 +3217,10 @@ export class LobbyScene extends Component {
         this._cityHubHost = await this._mountPreviewScreenHost('CityHubHost', 'lobby-city-hub-screen', [
             { buttonId: 'btnCitySwitch', handler: () => this._onCitySwitchTap() },
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
+                this._stopNurtureReturn();
+                if (c.id === 'nurture') { this._openNurtureEntry(); return; }
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
-                this._openCategoryShortcut();
             } })),
             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
                 const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
@@ -4884,6 +4957,7 @@ export class LobbyScene extends Component {
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
             showToast: (message) => scene._showToast(message),
             runCityHubAction: (action) => scene._runCityHubAction(action),
+            openNurtureHub: () => scene._openNurtureHub(),
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             isOpeningInProgress: () => scene._isOpeningInProgress(),
             showLockReason: (action, lock) => scene._showLockReason(action, lock),
@@ -6598,14 +6672,16 @@ export class LobbyScene extends Component {
             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
         };
         const dock = (id: LobbyHallDockId): void => {
+            this._stopNurtureReturn();
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
             // 底欄第三格是「任務」（內政收進 ☰），直橫同一套：直接開任務榜，不展開城池子選單
             if (id === 'domestic') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
+            if (dockCategory[id] === 'nurture') { this._openNurtureEntry(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
-            this._openCategoryShortcut();
         };
+        this._lobbyDock = dock;
         this._lobbyHall = new LobbyHallScreenBinder(host.node, {
             themeConfig,
             fxConfig,
@@ -7071,6 +7147,10 @@ export class LobbyScene extends Component {
     /** 大廳 ☰「更多」整頁（橫直屏共用）：☰ 鈕與接線（PROG-2-12439） */
     private _moreButton: LobbyMoreButton | null = null;
     private _coreUx: LobbyCoreUxWire | null = null;
+    /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
+    private _nurtureHub: NurtureHubHandle | null = null;
+    private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
+    private _nurtureReturn: (() => void) | null = null;
 
     /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {
@@ -9740,13 +9820,12 @@ export class LobbyScene extends Component {
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
         // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
-        const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        const portraitAtMount = peekOrientation() === 'portrait';
         host.landscapeOnly = landscapeOnly;
         const academy = isAcademyHostName(hostName);
         if (academy) host.rebuildWhileReloadDeferred = () => !!this._academySessionPage || anyAcademyHostOpen(this.node.children);
         if (!restored || !host.binder) await host.showScreen(screenId);
-        // 名門求親自己依寬度排版，整頁縮放會讓字小於下限
-        if (scalable && !host.hasPortraitVariant && hostName !== 'MarriageProposalHost') fitLandscapeHost(hostNode);
+        if (hostNeedsScaleFit(hostName, portraitAtMount, tierOf(hostName), host.hasPortraitVariant)) fitLandscapeHost(hostNode);
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
         host.onOrientationRebuilt = () => {

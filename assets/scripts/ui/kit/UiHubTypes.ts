@@ -35,6 +35,10 @@ export interface HubEntrance {
     /** 掛牌第二行，例如「2 件完成」 */
     status?: { text: UiText; tone: 'normal' | 'ready' | 'busy' };
     badge?: HubBadge;
+    /** 掛牌下緣的進度格，例如本季第 2／4 週 */
+    pips?: { now: number; total: number };
+    /** 只擺著看、按了沒反應（敬請期待） */
+    inert?: boolean;
     /** 不給＝open */
     gate?: HubGate;
 }
@@ -50,6 +54,9 @@ export interface HubPerson {
     bubble?: UiText;
 }
 
+/** 段首接縫上的建築過渡（直拿）；橫拿一律廊柱 */
+export type HubSeam = 'eave' | 'moongate' | 'steps' | 'mist';
+
 export interface HubSection {
     /** 全遊戲穩定代號 */
     id: string;
@@ -58,6 +65,7 @@ export interface HubSection {
     /** 一段一功能；同功能有多個入口才放多個，第一個是主入口 */
     entrances: HubEntrance[];
     people?: HubPerson[];
+    seam?: HubSeam;
     /** 整段鎖住；入口自己的鎖仍各自有效 */
     gate?: HubGate;
 }

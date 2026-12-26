@@ -13,7 +13,7 @@
  */
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
-import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, type MobileArt } from './AcademyMobileLayout';
+import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
@@ -55,7 +55,7 @@ export interface AcademySessionPageHost {
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
-    /** 提示條（橫拿心情只剩表情臉時，點臉寫出心情） */
+    /** 提示條（點了不能選的課，寫出原因） */
     toast?: (message: string) => void;
     bringToFront?: (node: Node) => void;
 }
@@ -161,6 +161,8 @@ export function openAcademySessionPage(
     let rainbowFx: MobileRainbowFx | null = null;
     /** 上課前的五圍（結算卡算增加量） */
     let settleFrom: MobileTrainPre['mobile']['stats'] | undefined;
+    /** 剛結算那堂課裡陪練帶來的增加量（結算細條用） */
+    let settleBonus = 0;
 
     const flowLookup = (key: string): string => host.lookup(key) ?? key;
     const text = sessionTextLookup(flowLookup);
@@ -189,6 +191,8 @@ export function openAcademySessionPage(
         settleFrom = pre.mobile.stats;
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
+        const split = splitLessonGain(pre.stat, total, pre.base, pre.mentors);
+        settleBonus = Math.max(0, split.total - split.base);
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
             studentArtId: post.studentArtId,
@@ -197,8 +201,9 @@ export function openAcademySessionPage(
             studentAge: post.studentAge,
             stat: pre.stat,
             title: pre.name,
+            plaque: lessonPlaque(host.lookup, pre.stat, pre.name, pre.mobile.facilityLevel ?? 0),
             failed,
-            split: splitLessonGain(pre.stat, total, pre.base, pre.mentors),
+            split,
             extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),
             before: pre.before,
             after,
@@ -335,7 +340,7 @@ export function openAcademySessionPage(
             const ex = input.extra;
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
             const view = academySessionPageView(input, host.lookup);
-            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom };
+            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom, settleBonus };
             let screen;
             if (portraitNow) {
                 screen = academyMobileScreen(width, height, view, ex, shown, insets, common);
@@ -381,12 +386,6 @@ export function openAcademySessionPage(
     }, (action) => {
         // 手機版的空操作（面板底下的擋點擊層）
         if (action === 'noop') return;
-        // 點心情臉：只出提示，不動修業狀態與進行中的動畫
-        if (action === 'mood') {
-            const mood = host.load().extra?.mood;
-            if (mood) host.toast?.(mood.label);
-            return;
-        }
         // 外出結果小視窗開著：只有「？」與關閉有反應，其他按鈕（含季事件面板）等關閉後才輪到
         if (host.load().extra?.outingResult) {
             if (action === 'outinghelp' || action === 'outingresult') { host.onAct(action); page.render(); }
