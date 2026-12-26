@@ -132,7 +132,9 @@ import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHE
 import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { LifeDuo100Player } from './LifeDuo100Player';
-import { LifeChatter, sceneLineText, type LifeChatterHost } from '../../../core/life/LifeChatter';
+import { LifeChatter, pickPairLines, sceneLineText, unwrapPairFile, type ChatterLine, type LifeChatterHost } from '../../../core/life/LifeChatter';
+import { PairDialogueService } from '../../../core/dialogue/PairDialogueService';
+import { createResourcesLifeSkillLineLoader } from '../../../core/dialogue/LifeSkillLineLoader';
 import duo100Json from '../../../../resources/data/life-duo100.json';
 import streetActsJson from '../../../../resources/data/street-acts.json';
 import { duo100PersonOf, duo100QuotaAllows, duo100QuotaUse, pickDuo100, type Duo100Item, type Duo100Person, type Duo100Quota } from '../../../core/life/LifeDuo100';
@@ -4011,7 +4013,8 @@ export class LifeProtoScene extends Component {
 
     private onSwitched(r: SceneSwitchResult): void {
         this.leaveShop();
-        this.chatter.stop();
+        this.chatter.reset();
+        this.releasePairTalk();
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
@@ -6262,9 +6265,37 @@ export class LifeProtoScene extends Component {
         if (speaker && !player.ask()) this.stopMini();
     }
 
-    /** 打工／練習後冒一句：畫面端（節奏在 core/life/LifeChatter） */
+    /** 打工／練習後冒一句、同店兩人閒聊：畫面端（節奏在 core/life/LifeChatter） */
     private readonly chatter = new LifeChatter(this.chatterHost());
     private chatterQuiet = false;
+    /** 兩人閒聊語系檔：店裡要聊時才載，離店釋放 */
+    private pairTalk: { svc: PairDialogueService; locale: string } | null = null;
+    private pairLastId: string | null = null;
+
+    private chatterPairLines(): ChatterLine[] | null {
+        const locale = services().i18n.currentLocale;
+        if (this.pairTalk && this.pairTalk.locale !== locale) this.releasePairTalk();
+        if (!this.pairTalk) {
+            const raw = createResourcesLifeSkillLineLoader();
+            const svc = new PairDialogueService({
+                loader: { load: async (path) => unwrapPairFile(await raw.load(path)), release: (path) => raw.release(path) },
+                locale: () => locale,
+            });
+            this.pairTalk = { svc, locale };
+        }
+        const svc = this.pairTalk.svc;
+        // 載入中就離店：載完立刻放掉
+        void svc.ensure().then(() => { if (this.pairTalk?.svc !== svc) svc.releaseAll(); });
+        const people = (this.venueFigures?.shownIds() ?? []).map((id) => ({ actorId: id, realId: this.realIdOfActor(id) }));
+        const got = pickPairLines(people, svc, Math.random, this.pairLastId);
+        if (got) this.pairLastId = got.lineId;
+        return got?.lines ?? null;
+    }
+
+    private releasePairTalk(): void {
+        this.pairTalk?.svc.releaseAll();
+        this.pairTalk = null;
+    }
 
     private chatterHost(): LifeChatterHost {
         const actorOf = (id: string): Actor | undefined => this.actors.find((x) => x.id === id);
@@ -6292,6 +6323,8 @@ export class LifeProtoScene extends Component {
                 if (this.chatterQuiet && this.venueFigures && !this.mini) this.venueFigures.quiet = false;
                 this.chatterQuiet = false;
             },
+            pairReady: () => this.isShopInterior() && (this.venueFigures?.shownIds().length ?? 0) >= 2,
+            pairLines: () => this.chatterPairLines(),
         };
     }
 
@@ -6913,6 +6946,7 @@ export class LifeProtoScene extends Component {
         step('festivalArt.release', () => this.festivalArt.release());
         step('mini.stop', () => this.stopMini());
         step('chatter.stop', () => this.chatter.stop());
+        step('pairTalk.release', () => this.releasePairTalk());
         step('venueFigures.hide', () => this.venueFigures?.hide());
         step('venueCard.destroy', () => { this.venueCard?.destroy(); this.venueCard = null; });
         step('streetActs.stopAll', () => this.streetActs.stopAll());
