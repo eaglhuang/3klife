@@ -1,0 +1,125 @@
+From ad788725cefcd79922b48c7518ced8daf8270055 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:37:14 +0000
+Subject: [PATCH] =?UTF-8?q?fix:=20=E5=B0=91=E4=B8=BB=E6=BB=BF=2015=20?=
+ =?UTF-8?q?=E6=AD=B2=E8=B7=B3=E5=8F=8A=E5=86=A0=E5=85=A5=E5=AD=B8=E5=BD=88?=
+ =?UTF-8?q?=E7=AA=97=EF=BC=8C=E5=B0=91=E4=B8=BB=E6=B5=81=E7=A8=8B=E5=88=97?=
+ =?UTF-8?q?=E7=82=BA=E5=87=BA=E5=8C=85=E5=BF=85=E8=B7=91=E6=B8=AC=E8=A9=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/systems/LineageMilestones.ts |  2 +-
+ package.json                                     |  1 +
+ tests/NextGenerationE2E.test.ts                  |  4 ++++
+ tests/run-release-gate.ts                        | 10 ++++++++++
+ tools_node/release-web-build.js                  | 12 +++++++++++-
+ 5 files changed, 27 insertions(+), 2 deletions(-)
+ create mode 100644 tests/run-release-gate.ts
+
+diff --git a/assets/scripts/core/systems/LineageMilestones.ts b/assets/scripts/core/systems/LineageMilestones.ts
+index ec75072bd..d500e72f5 100644
+--- a/assets/scripts/core/systems/LineageMilestones.ts
++++ b/assets/scripts/core/systems/LineageMilestones.ts
+@@ -113,7 +113,7 @@ export function applyGraspChoice<T extends LineageGeneral>(general: T, itemId: G
+ export function comingOfAgeCrossings(before: readonly LineageGeneral[], after: readonly LineageGeneral[]): string[] {
+     const previous = new Map(before.map((g) => [g.id, g.age]));
+     return after
+-        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined || g.youth !== undefined))
++        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined || g.youth !== undefined || !!(g as { hiddenFlags?: string[] }).hiddenFlags?.includes('seedling')))
+         .filter((g) => {
+             const was = previous.get(g.id);
+             return typeof was === 'number' && typeof g.age === 'number' && was < LINEAGE_TUNING.comingOfAgeAge && g.age >= LINEAGE_TUNING.comingOfAgeAge;
+diff --git a/package.json b/package.json
+index 314f17562..68a80da18 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,7 @@
+     "test": "node tools_node/run-tests.js",
+     "test:battle-skill-smoke": "ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/run-battle-skill-smoke.ts",
+     "test:unit": "ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/run-cli.ts",
++    "test:release": "ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/run-release-gate.ts",
+     "test:determinism": "node tools_node/run-replay-determinism.js",
+     "test:contract": "npm --prefix server-cf run test:contract",
+     "test:watch": "node tools_node/watch-tests.js",
+diff --git a/tests/NextGenerationE2E.test.ts b/tests/NextGenerationE2E.test.ts
+index 7b5dcf187..6e2d3ee6a 100644
+--- a/tests/NextGenerationE2E.test.ts
++++ b/tests/NextGenerationE2E.test.ts
+@@ -230,6 +230,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
+             assert.isFalse(s.session.checkDeployable(id).eligible);
+         });
+         await step('長到 15 歲', () => growTo(s, id, 15));
++        await step('及冠入學彈窗排到少主', () => {
++            assert.equals('coming-of-age', s.session.pendingLineageMilestone?.kind);
++            assert.equals(id, s.session.pendingLineageMilestone?.generalId);
++        });
+         await step('沒念學府仍不能出戰', () => assert.equals('not-graduated', s.session.checkDeployable(id).reasons.join(',')));
+         await step('學府結業', () => attendAcademy(s, id));
+         await leadAndFight(s, id);
+diff --git a/tests/run-release-gate.ts b/tests/run-release-gate.ts
+new file mode 100644
+index 000000000..cb51cf29a
+--- /dev/null
++++ b/tests/run-release-gate.ts
+@@ -0,0 +1,10 @@
++/** 每次出包必跑：下一代整條路（含少主 7 歲→15 歲入學府→結業→出戰）。npm run test:release */
++import { TestRunner } from './TestRunner';
++import { createNextGenerationE2ESuite } from './NextGenerationE2E.test';
++
++void (async () => {
++    const runner = new TestRunner();
++    runner.register(createNextGenerationE2ESuite());
++    const summary = await runner.runAll();
++    process.exit(summary.failed > 0 || summary.passed === 0 ? 1 : 0);
++})();
+diff --git a/tools_node/release-web-build.js b/tools_node/release-web-build.js
+index 8e68b7c7d..9e2a78036 100644
+--- a/tools_node/release-web-build.js
++++ b/tools_node/release-web-build.js
+@@ -3,7 +3,7 @@
+  * release-web-build.js — 試玩版網頁（web-desktop）一鍵建置的實際邏輯。
+  * 由 tools_node/release-web-build.ps1 轉呼叫（PowerShell 5.1 讀無 BOM 的中文會亂碼，所以中文邏輯放這裡）。
+  *
+- * 流程：取建置鎖 → 建分離工作樹 → npm ci --prefer-offline → 複製 Spine（只複製）→
++ * 流程：取建置鎖 → 建分離工作樹 → npm ci --prefer-offline → 出包必跑測試（test:release）→ 複製 Spine（只複製）→
+  *       分離啟動 Cocos CLI（輸出導向檔案）→ 以 index.html 判定完成 → 驗四檔 → 蓋章 → 複製到 play-<Tag> →
+  *       釋放鎖 → 移除工作樹（不加 --force）。
+  *
+@@ -139,6 +139,14 @@ function installPackages(ctx) {
+   ok('npm ci 完成');
+ }
+ 
++/** 出包必跑的流程測試；紅了就不建置 */
++function runReleaseGate(ctx) {
++  const logFile = path.join(ctx.logDir, 'release-gate.log');
++  const code = runLogged('npm', ['run', 'test:release'], ctx.worktree, logFile, true);
++  if (code !== 0) fail(`出包必跑測試失敗（exit=${code}），詳見 ${logFile}`);
++  ok('出包必跑測試通過');
++}
++
+ function checkWorktreeLinks(ctx) {
+   const r = cp.spawnSync('node', ['tools_node/check-worktree-links.js'], { cwd: ctx.worktree, encoding: 'utf8', windowsHide: true });
+   if (r.status === 0) { ok('工作樹連結檢查通過'); return; }
+@@ -268,6 +276,7 @@ function printPlan(ctx) {
+   dry(`建工作樹：git -C ${ctx.mainRepo} worktree add --detach ${path.join(ctx.worktreeRoot, `web-build-${ctx.tag}`)} ${ctx.sha}`);
+   dry('npm ci --prefer-offline（工作樹內）');
+   dry('檢查工作樹套件連結：node tools_node/check-worktree-links.js');
++  dry('出包必跑測試：npm run test:release');
+   dry(`複製 Spine：${path.join(ctx.mainRepo, 'assets\\resources\\spine')} → 工作樹（只複製，不連結）`);
+   dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=web-desktop;...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
+   dry(`驗 build\\web-desktop：${WEB_FILES.join('、')}`);
+@@ -301,6 +310,7 @@ async function main() {
+     addWorktree(ctx);
+     installPackages(ctx);
+     checkWorktreeLinks(ctx);
++    runReleaseGate(ctx);
+     copySpine(ctx);
+     const exited = startCocos(ctx);
+     await waitCocos(ctx, exited);
+-- 
+2.43.0
+
