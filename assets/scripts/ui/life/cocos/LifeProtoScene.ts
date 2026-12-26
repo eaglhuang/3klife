@@ -133,6 +133,9 @@ import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHE
 import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
 import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
 import { LifeDuo100Player } from './LifeDuo100Player';
+import { setMaterialScope } from '../../core/MaterialPlateLogic';
+import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
+import type { UiButtonView } from '../../kit/UiKitTypes';
 import { LifeChatter, pickPairLines, sceneLineText, unwrapPairFile, type ChatterLine, type LifeChatterHost } from '../../../core/life/LifeChatter';
 import { PairDialogueService } from '../../../core/dialogue/PairDialogueService';
 import { LifeChatVoice } from '../../../core/life/LifeChatLine';
@@ -862,10 +865,8 @@ export class LifeProtoScene extends Component {
     private mindPanel: MindRequestPanel | null = null;
     private letters: LifeLettersPage | null = null;
     private mailBtn: Node | null = null;
-    private mailIcon: Node | null = null;
-    private mailIconGfx: Graphics | null = null;
-    private mailDot: Node | null = null;
-    private mailDotGfx: Graphics | null = null;
+    private mailUi: UiButtonHandle | null = null;
+    private mailUnread = false;
     private mailKey = '';
     private mailAcc = 0;
     private statsLabel!: Label;
@@ -2255,13 +2256,13 @@ export class LifeProtoScene extends Component {
             lookup: (key, ...args) => services().i18n.t(key, ...args),
             onFind: (generalId) => { this.visitGeneral(generalId); },
         }, this.node);
-        this.mailBtn = makeBox(this.node, 'LifeMailEnvelope', new Color(120, 70, 30, 245));
-        this.mailIcon = newUiNode('Icon', this.mailBtn);
-        this.mailIconGfx = this.mailIcon.addComponent(Graphics);
-        this.mailDot = newUiNode('MailDot', this.mailBtn);
-        this.mailDotGfx = this.mailDot.addComponent(Graphics);
+        // 和大廳信箱同一顆共用按鈕（白瓷釉細金邊）
+        this.mailUnread = false;
+        this.mailUi = mountUiButton(this.node, this.mailView(false), () => this.onMailTap());
+        this.mailBtn = this.mailUi.node;
+        this.mailBtn.name = 'LifeMailEnvelope';
+        setMaterialScope(this.mailBtn, 'porcelain');
         this.mailBtn.active = false;
-        onTapButton(this.mailBtn, () => this.onMailTap());
         this.refreshMailEntry();
     }
 
@@ -2345,10 +2346,16 @@ export class LifeProtoScene extends Component {
     /** 每秒（與開關頁時）刷新紅點；紅點＝有待回應請求或未讀紀要 */
     private refreshMailEntry(): void {
         const panel = this.mindPanel;
-        if (!panel || !this.mailDot) return;
+        if (!panel || !this.mailUi) return;
         const unread = panel.mailState.unread > 0
             || buildThreads(this.letterSource(), this.letterLines()).some((t) => LETTER_READ.unread(t) > 0);
-        if (this.mailDot.active !== unread) this.mailDot.active = unread;
+        if (this.mailUnread === unread) return;
+        this.mailUnread = unread;
+        this.mailUi.update(this.mailView(unread));
+    }
+
+    private mailView(unread: boolean): UiButtonView {
+        return { id: 'life.mail.entry', role: 'secondary', text: { key: 'life.mail.entry', zhTW: '信箱' }, ...(unread ? { badge: { kind: 'dot' as const } } : {}) };
     }
 
     /** 每次找人鈕刷新時同步：位置（直式較大、避開找人鈕與開著的頁面）、顯示條件（找人鈕顯示、信箱沒開、放得下） */
@@ -2361,47 +2368,16 @@ export class LifeProtoScene extends Component {
         const box = shop ? { ...this.venueEnvelope(), fits: true }
             : layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
         const show = this.findShown && box.fits && !this.mindPanelOpen() && !this.festivalGame.busy;
-        const key = `${box.x}|${box.y}|${box.w}|${shop}`;
+        const key = `${box.x}|${box.y}|${box.w}`;
         if (key !== this.mailKey) {
             this.mailKey = key;
-            placeBox(btn, box.x, box.y, box.w, box.h);
-            // 店內不要大棕框，只留小信封
-            btn.getComponent(Sprite)!.color = new Color(120, 70, 30, shop ? 0 : 245);
-            this.drawMailIcon(box.w, box.h);
+            // kit 的 place 以中心為原點，box 是左下角
+            this.mailUi?.place(box.x + box.w / 2, box.y + box.h / 2, box.w, box.h);
         }
         const toggled = btn.active !== show;
         if (toggled) btn.active = show;
         this.mailRect = show ? box : null;
         if (toggled) this.layoutSlotSkip();
-    }
-
-    /** 信封圖示（直式筆畫較粗）與紅點；尺寸變了才重畫 */
-    private drawMailIcon(w: number, h: number): void {
-        const icon = this.mailIcon;
-        const iconGfx = this.mailIconGfx;
-        const dot = this.mailDot;
-        const dotGfx = this.mailDotGfx;
-        if (!icon || !iconGfx || !dot || !dotGfx) return;
-        const pad = w * 0.16;
-        const iw = w - pad * 2;
-        const ih = iw * 0.72;
-        placeBox(icon, pad, (h - ih) / 2, iw, ih);
-        iconGfx.clear();
-        iconGfx.fillColor = new Color(255, 240, 200, 255);
-        iconGfx.rect(0, 0, iw, ih);
-        iconGfx.fill();
-        iconGfx.strokeColor = new Color(120, 70, 30, 255);
-        iconGfx.lineWidth = Math.max(2, ih * 0.08);
-        iconGfx.moveTo(0, ih);
-        iconGfx.lineTo(iw / 2, ih * 0.45);
-        iconGfx.lineTo(iw, ih);
-        iconGfx.stroke();
-        const d = w * 0.3;
-        placeBox(dot, w - d, h - d, d, d);
-        dotGfx.clear();
-        dotGfx.fillColor = new Color(235, 50, 40, 255);
-        dotGfx.circle(d / 2, d / 2, d / 2);
-        dotGfx.fill();
     }
 
     /** 找人「帶我去」與之後信箱共用：正式武將 id（如 zhang-fei）→ 找出他目前場所並切過去；回傳是否成功 */
@@ -6967,7 +6943,7 @@ export class LifeProtoScene extends Component {
         };
         step('bubbleView.clear', () => setBubbleView(null));
         step('findBtn.destroy', () => this.findBtn?.destroy());
-        step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailIcon = null; this.mailDot = null; });
+        step('mindPanel.clear', () => { this.mindPanel = null; this.letters = null; this.mailBtn = null; this.mailUi = null; });
         step('workResult.hold', () => { if (this.unshownWork) holdUnshownWork(this.unshownWork); this.unshownWork = null; });
         step('workAct.cancel', () => this.cancelWork());
         step('workBtn.destroy', () => { if (this.workBtn && this.workBtn.isValid) this.workBtn.destroy(); this.workBtn = null; this.workLabel = null; });
