@@ -1,0 +1,1796 @@
+From ddd192c42fc75c01cb8f8d463a0db1b89da6045c Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:37:44 +0000
+Subject: [PATCH] =?UTF-8?q?feat(life):=20=E7=94=9F=E6=B4=BB=E5=9C=88?=
+ =?UTF-8?q?=E5=8F=AA=E7=94=A8=E9=8A=80=E5=85=A9=EF=BC=9A=E5=93=81=E8=8C=B6?=
+ =?UTF-8?q?=E3=80=81=E5=90=83=E9=A3=9F=E3=80=81=E5=AF=AB=E4=BF=A1=E3=80=81?=
+ =?UTF-8?q?=E5=AF=84=E5=94=AE=E8=B2=B7=E8=B3=A3=E9=83=BD=E8=B5=B0=E5=AE=B6?=
+ =?UTF-8?q?=E6=97=8F=E9=8A=80=E5=85=A9=EF=BC=8C=E6=8B=BF=E6=8E=89=E5=BA=9C?=
+ =?UTF-8?q?=E5=BA=AB=E9=87=91=E7=B3=A7=E5=85=8C=E6=8F=9B=E5=85=A5=E5=8F=A3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../resources/data/life-first-visit-hint.json |  8 +-
+ assets/resources/data/life-shop-consume.json  |  6 +-
+ assets/resources/data/life-silver-prices.json |  7 ++
+ .../data/life-silver-prices.json.meta         | 11 +++
+ .../core/economy/EconomyWalletModel.ts        | 16 +++-
+ .../core/economy/PlayerMarketListing.ts       | 48 ++++++-----
+ assets/scripts/core/life/ShopConsume.ts       | 16 ++--
+ assets/scripts/core/managers/GameSession.ts   | 49 +++++++----
+ .../shared/economy/CurrencyExchange.ts        | 12 ---
+ assets/scripts/ui/life/LifeChatModel.ts       | 36 ++++----
+ .../scripts/ui/life/LifeListingBoardModel.ts  |  5 +-
+ assets/scripts/ui/life/LifeMarketRunner.ts    | 12 +--
+ .../ui/life/LifeMarketSellPanelModel.ts       |  7 +-
+ assets/scripts/ui/life/LifeShopEntryKinds.ts  |  2 -
+ .../scripts/ui/life/cocos/LifeLettersPage.ts  | 12 +--
+ assets/scripts/ui/life/cocos/LifeLettersZh.ts |  9 +-
+ .../ui/life/cocos/LifeListingBoardPanel.ts    | 43 +++++-----
+ .../ui/life/cocos/LifePlayerListPanel.ts      |  3 +-
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   | 67 +++------------
+ assets/scripts/ui/life/cocos/LifeSilverZh.ts  |  6 ++
+ .../ui/life/cocos/LifeSilverZh.ts.meta        |  9 ++
+ .../scripts/ui/life/cocos/LifeTreasuryBar.ts  | 38 +++------
+ i18n-requests/1228-a-life-silver.json         | 82 +++++++++++++++++++
+ tests/LifeChatModel.test.ts                   | 21 +++--
+ tests/LifeCurrencyExchange.test.ts            | 20 +----
+ tests/LifeListingBoardModel.test.ts           |  4 +-
+ tests/LifeShopConsume.test.ts                 | 22 ++---
+ tests/LifeShopConsumeTable.test.ts            |  4 +-
+ tests/LifeShopEntryKinds.test.ts              |  9 +-
+ tests/LifeStorySave.test.ts                   | 29 ++++---
+ tests/MarketPlayerListing.test.ts             | 35 ++++----
+ tests/MarketPlayerListingE2E.test.ts          | 47 +++++++----
+ tests/SlowSaveDoubleTapMarket.test.ts         | 19 +++--
+ tests/helpers/slowSaveRig.ts                  |  2 +-
+ 34 files changed, 404 insertions(+), 312 deletions(-)
+ create mode 100644 assets/resources/data/life-silver-prices.json
+ create mode 100644 assets/resources/data/life-silver-prices.json.meta
+ create mode 100644 assets/scripts/ui/life/cocos/LifeSilverZh.ts
+ create mode 100644 assets/scripts/ui/life/cocos/LifeSilverZh.ts.meta
+ create mode 100644 i18n-requests/1228-a-life-silver.json
+
+diff --git a/assets/resources/data/life-first-visit-hint.json b/assets/resources/data/life-first-visit-hint.json
+index 50dc0d8f6..bcdbd77d7 100644
+--- a/assets/resources/data/life-first-visit-hint.json
++++ b/assets/resources/data/life-first-visit-hint.json
+@@ -20,28 +20,28 @@
+       "life.first_hint.step_1": "阿米提醒：先看看街上的武將在忙什麼，點一下就知道啦。",
+       "life.first_hint.step_2": "缺料就去雜貨鋪買點材料，練技能要用的。",
+       "life.first_hint.step_3": "讓武將去練技能，做出成品，成品才值錢喔。",
+-      "life.first_hint.step_4": "成品拿到市集掛單，換成錢，府庫就有進帳啦！",
++      "life.first_hint.step_4": "成品拿到市集掛單，換成銀兩，收進家裡的銀庫啦！",
+       "life.first_hint.skip": "略過"
+     },
+     "zh-CN": {
+       "life.first_hint.step_1": "阿米提醒：先看看街上的武将在忙什么，点一下就知道啦。",
+       "life.first_hint.step_2": "缺料就去杂货铺买点材料，练技能要用的。",
+       "life.first_hint.step_3": "让武将去练技能，做出成品，成品才值钱哦。",
+-      "life.first_hint.step_4": "成品拿到市集挂单，换成钱，府库就有进账啦！",
++      "life.first_hint.step_4": "成品拿到市集挂单，换成银两，收进家里的银库啦！",
+       "life.first_hint.skip": "略过"
+     },
+     "en": {
+       "life.first_hint.step_1": "Ami says: take a look around and see what the folks on the street are up to. Tap one to find out.",
+       "life.first_hint.step_2": "Running low on materials? Stop by the grocer's for supplies.",
+       "life.first_hint.step_3": "Send a general to practice a skill and make a finished product. Finished goods are worth the coin.",
+-      "life.first_hint.step_4": "Post your goods at the market to sell them. The coins go straight into the treasury!",
++      "life.first_hint.step_4": "Post your goods at the market to sell them. The silver goes straight into the family purse!",
+       "life.first_hint.skip": "Skip"
+     },
+     "ja": {
+       "life.first_hint.step_1": "アミより：通りの武将たちが何をしているか見てみよう。タップすると分かるよ。",
+       "life.first_hint.step_2": "材料が足りなければ雑貨屋で買おう。",
+       "life.first_hint.step_3": "武将に技能を練習させて完成品を作ろう。完成品は価値があるよ。",
+-      "life.first_hint.step_4": "完成品は市場に出品してお金に換えよう。お金は府庫に入るよ！",
++      "life.first_hint.step_4": "完成品は市場に出品してお金に換えよう。銀は家の蔵に入るよ！",
+       "life.first_hint.skip": "スキップ"
+     }
+   }
+diff --git a/assets/resources/data/life-shop-consume.json b/assets/resources/data/life-shop-consume.json
+index 4c2b8b803..f35d00e62 100644
+--- a/assets/resources/data/life-shop-consume.json
++++ b/assets/resources/data/life-shop-consume.json
+@@ -1,17 +1,17 @@
+ {
+   "schema": "life-shop-consume.v1",
+   "status": "provisional",
+-  "note": "生活圈店面消費模板（PM 12/18）：花費、效果、每季次數上限、店型（food 吃東西／tea 品茶）。友誼不變。金幣＝黃金。數值 provisional，PM 可改。",
++  "note": "生活圈店面消費模板（PM 12/18）：花費、效果、每季次數上限、店型（food 吃東西／tea 品茶）。友誼不變。花費是家族銀兩（1228-a）。數值 provisional，PM 可改。",
+   "shops": {
+     "mkt_grocery": {
+       "kind": "food",
+-      "goldCost": 15,
++      "silverCost": 25,
+       "moodDelta": 1,
+       "perSeasonLimit": 3
+     },
+     "mkt_teahouse": {
+       "kind": "tea",
+-      "goldCost": 10,
++      "silverCost": 20,
+       "moodDelta": 1,
+       "perSeasonLimit": 3
+     }
+diff --git a/assets/resources/data/life-silver-prices.json b/assets/resources/data/life-silver-prices.json
+new file mode 100644
+index 000000000..bddde8475
+--- /dev/null
++++ b/assets/resources/data/life-silver-prices.json
+@@ -0,0 +1,7 @@
++{
++  "schema": "life-silver-prices.v1",
++  "note": "生活圈改收家族銀兩（1228-a，依 docs/reports/life-silver-prices-1227.md）。店面消費價在 life-shop-consume.json。私房錢仍是原單位。consignSilverPerGold：寄售掛單存的單價（原單位）乘這個倍率＝玩家看到並付的銀兩。",
++  "letterGiftSilver": 20,
++  "letterGiftPersonalGain": 20,
++  "consignSilverPerGold": 2
++}
+diff --git a/assets/resources/data/life-silver-prices.json.meta b/assets/resources/data/life-silver-prices.json.meta
+new file mode 100644
+index 000000000..9a38bf726
+--- /dev/null
++++ b/assets/resources/data/life-silver-prices.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "9e550a59-07bd-4142-9a54-5bbcae664ce0",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/economy/EconomyWalletModel.ts b/assets/scripts/core/economy/EconomyWalletModel.ts
+index 7a320aacc..140e79cbb 100644
+--- a/assets/scripts/core/economy/EconomyWalletModel.ts
++++ b/assets/scripts/core/economy/EconomyWalletModel.ts
+@@ -49,7 +49,10 @@ export interface WalletDelta {
+ }
+ 
+ /** 消耗分類（之後要加再擴列）。 */
+-export type WalletConsumptionKind = 'grain-salary' | 'market-tax';
++export type WalletConsumptionKind = 'grain-salary' | 'market-tax' | 'consign-to-silver';
++
++/** 玩家寄售掛單的賣方代號：所得改發家族銀兩，不記任何黃金帳 */
++export const PLAYER_SELLER_ID = 'player';
+ 
+ /** 經濟錢包參數（資料檔 assets/resources/data/economy-wallet.provisional.json，全部 provisional）。 */
+ export interface EconomyWalletParams {
+@@ -86,7 +89,7 @@ export type WalletApplyResult =
+ 
+ const CURRENCIES: readonly EconomyCurrency[] = ['gold', 'grain'];
+ const EXTERNAL_SOURCES: readonly ExternalInjectionSource[] = ['specialty-npc', 'commerce-tax'];
+-const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary', 'market-tax'];
++const CONSUMPTION_KINDS: readonly WalletConsumptionKind[] = ['grain-salary', 'market-tax', 'consign-to-silver'];
+ 
+ /** 驗證單筆 delta；合法回傳 null，否則回傳拒絕原因。 */
+ export function validateWalletDelta(entry: WalletDelta): WalletRefuseReason | null {
+@@ -209,12 +212,19 @@ export function buildSaleDeltas(input: SaleSettlementInput): { ok: true; batch:
+     // 稅金先從成交價扣除，剩餘部分再依 saleTreasuryShare 分帳。
+     const taxPart = Math.round(input.price * taxRate);
+     const net = input.price - taxPart;
+-    const treasuryPart = Math.round(net * input.treasuryShare);
++    const fromPlayer = input.sellerId === PLAYER_SELLER_ID;
++    const treasuryPart = fromPlayer ? 0 : Math.round(net * input.treasuryShare);
+     const sellerPart = net - treasuryPart;
+     const base = { eventId: input.eventId, currency: 'gold' as const, timestamp: input.timestamp };
+     const batch: WalletDelta[] = [
+         { ...base, account: { kind: 'personal', generalId: input.buyerId }, delta: -input.price, reason: `購入 ${input.itemLabel}` },
+     ];
++    if (fromPlayer) {
++        // 買方付的黃金過府庫即回收（府庫淨 0）；呼叫端依 sellerPart 換算發家族銀兩
++        batch.push({ ...base, account: { kind: 'treasury' }, delta: input.price, reason: `寄售貨款過帳：${input.itemLabel}` });
++        batch.push({ ...base, account: { kind: 'treasury' }, delta: -input.price, reason: `寄售貨款改發銀兩：${input.itemLabel}`, consumption: 'consign-to-silver' });
++        return { ok: true, batch, treasuryPart, sellerPart, taxPart };
++    }
+     if (treasuryPart + taxPart > 0) {
+         batch.push({ ...base, account: { kind: 'treasury' }, delta: treasuryPart + taxPart, reason: `販賣所得入府庫：${input.itemLabel}` });
+     }
+diff --git a/assets/scripts/core/economy/PlayerMarketListing.ts b/assets/scripts/core/economy/PlayerMarketListing.ts
+index 66b06fa92..e2c2b0f25 100644
+--- a/assets/scripts/core/economy/PlayerMarketListing.ts
++++ b/assets/scripts/core/economy/PlayerMarketListing.ts
+@@ -9,11 +9,12 @@
+  *   - 玩家買進以府庫黃金全額付給賣家（賣家個人錢包＋全額；府庫扣全額），不走八二分帳。
+  *   - 玩家不能買自己的掛單。
+  */
++import silverPrices from '../../../resources/data/life-silver-prices.json';
+ import type { EconomySaveSlice, MarketListing } from '../shared-base/SharedBaseTypes';
+ import { createListing } from './MarketListingModel';
+-import { buildSaleDeltas } from './EconomyWalletModel';
++import { buildSaleDeltas, PLAYER_SELLER_ID } from './EconomyWalletModel';
+ 
+-export const PLAYER_SELLER_ID = 'player';
++export { PLAYER_SELLER_ID };
+ 
+ export type PlayerListRefuse = 'bad-count' | 'bad-price' | 'no-stock' | 'bad-season' | 'missing-field';
+ 
+@@ -92,19 +93,25 @@ export type PlayerBuyRefuse =
+     | 'already-settled'
+     | 'self-listing'
+     | 'no-treasury'
+-    | 'insufficient-gold';
++    | 'insufficient-silver';
+ 
+ export type PlayerBuyResult =
+     | { ok: true; listings: MarketListing[]; economy: EconomySaveSlice; price: number; itemId: string; count: number }
+     | { ok: false; reason: PlayerBuyRefuse };
+ 
++/** 掛單存的是原單位單價；玩家看到並付的銀兩＝乘上設定檔倍率 */
++export function consignSilverOf(gold: number): number {
++    return gold * silverPrices.consignSilverPerGold;
++}
++
+ /**
+- * 府庫黃金買進一筆掛單：府庫扣全額、賣家錢包加全額，掛單標記為玩家買進成交。
+- * 守恆：府庫減少量 = 賣家增加量 = 價格。失敗時回傳原因，呼叫端保留原狀態。
++ * 家族銀兩買進一筆掛單：賣家私房加原單位全額，掛單標記為玩家買進成交。府庫不動。
++ * 銀兩由呼叫端走家族帳本扣；這裡只查夠不夠。失敗時回傳原因，呼叫端保留原狀態。
+  */
+-export function planTreasuryPurchase(input: {
++export function planSilverPurchase(input: {
+     listings: readonly MarketListing[];
+     economy: EconomySaveSlice | null;
++    silverBalance: number;
+     listingId: string;
+     settledSeason: number;
+ }): PlayerBuyResult {
+@@ -113,8 +120,9 @@ export function planTreasuryPurchase(input: {
+     if (target.settledAt !== null || target.buyerId !== null) return { ok: false, reason: 'already-settled' };
+     if (target.sellerId === PLAYER_SELLER_ID) return { ok: false, reason: 'self-listing' };
+     if (!input.economy) return { ok: false, reason: 'no-treasury' };
+-    const price = target.count * target.unitPriceGold;
+-    if (input.economy.treasury.gold < price) return { ok: false, reason: 'insufficient-gold' };
++    const gold = target.count * target.unitPriceGold;
++    const price = consignSilverOf(gold);
++    if (input.silverBalance < price) return { ok: false, reason: 'insufficient-silver' };
+ 
+     const listings = input.listings.map((listing) =>
+         listing.id === input.listingId
+@@ -124,32 +132,30 @@ export function planTreasuryPurchase(input: {
+     const sellerGold = input.economy.personalGold[target.sellerId] ?? 0;
+     const economy: EconomySaveSlice = {
+         ...input.economy,
+-        treasury: { ...input.economy.treasury, gold: input.economy.treasury.gold - price },
+-        personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + price },
++        personalGold: { ...input.economy.personalGold, [target.sellerId]: sellerGold + gold },
+     };
+     return { ok: true, listings, economy, price, itemId: target.itemId, count: target.count };
+ }
+ 
+ /**
+- * 玩家寄售成交的實際分帳合計：與成交時同一支 buildSaleDeltas，逐筆算。
+- * NPC 買家（npc:）不收交易稅，武將買家收 marketTaxRate（同 sellMarketListing／runMarketTradeSlot）。
++ * 玩家寄售成交實得的家族銀兩：稅後全額（與成交時同一支 buildSaleDeltas，逐筆算）× 倍率，府庫不分。
++ * NPC 買家（npc:）不收交易稅，武將買家收 marketTaxRate。
+  */
+-export function playerSaleSplit(
++export function playerSaleSilver(
+     sales: readonly { price: number; buyerId: string | null }[],
+-    treasuryShare: number,
+     taxRate: number,
+-): { count: number; treasury: number; seller: number } {
+-    const total = { count: 0, treasury: 0, seller: 0 };
++): { count: number; silver: number } {
++    let count = 0;
++    let gold = 0;
+     for (const sale of sales) {
+         const buyerId = sale.buyerId ?? '';
+         const split = buildSaleDeltas({
+             eventId: 'preview', buyerId, sellerId: PLAYER_SELLER_ID, price: sale.price, timestamp: 0,
+-            treasuryShare, taxRate: buyerId.startsWith('npc:') ? 0 : taxRate, itemLabel: '',
++            treasuryShare: 0, taxRate: buyerId.startsWith('npc:') ? 0 : taxRate, itemLabel: '',
+         });
+         if (split.ok !== true) continue;
+-        total.count += 1;
+-        total.treasury += split.treasuryPart;
+-        total.seller += split.sellerPart;
++        count += 1;
++        gold += split.sellerPart;
+     }
+-    return total;
++    return { count, silver: consignSilverOf(gold) };
+ }
+diff --git a/assets/scripts/core/life/ShopConsume.ts b/assets/scripts/core/life/ShopConsume.ts
+index 0945d9bc7..3efac23f2 100644
+--- a/assets/scripts/core/life/ShopConsume.ts
++++ b/assets/scripts/core/life/ShopConsume.ts
+@@ -3,12 +3,12 @@
+  *
+  * 純邏輯，不碰畫面與錢包實作：呼叫端傳入錢包埠（餘額／扣款）與目前次數、心情。
+  * 規則來源：assets/resources/data/life-shop-consume.json（可調，不寫死在程式）。
+- * 友誼不變（裁示）。金幣＝黃金（gold）。
++ * 友誼不變（裁示）。花費是家族銀兩（1228-a）。
+  */
+ 
+ export interface ShopConsumeRule {
+-    /** 花費黃金 */
+-    readonly goldCost: number;
++    /** 花費銀兩 */
++    readonly silverCost: number;
+     /** 該武將心情增減（心情 −50～+50） */
+     readonly moodDelta: number;
+     /** 每武將每季最多次數 */
+@@ -20,14 +20,14 @@ export interface ShopConsumeWallet {
+     spend(currency: string, amount: number): boolean;
+ }
+ 
+-export const SHOP_CONSUME_CURRENCY = 'gold';
++export const SHOP_CONSUME_CURRENCY = 'silver';
+ export const LIFE_MOOD_MIN = -50;
+ export const LIFE_MOOD_MAX = 50;
+ 
+ export type ShopConsumeRefuse = 'no-rule' | 'limit' | 'poor' | 'spend-failed';
+ 
+ export type ShopConsumeResult =
+-    | { readonly ok: true; readonly goldSpent: number; readonly moodDelta: number; readonly newMood: number; readonly count: number }
++    | { readonly ok: true; readonly silverSpent: number; readonly moodDelta: number; readonly newMood: number; readonly count: number }
+     | { readonly ok: false; readonly reason: ShopConsumeRefuse };
+ 
+ export function clampMood(v: number): number {
+@@ -44,11 +44,11 @@ export function consumeAtShop(input: {
+     const { rule } = input;
+     if (!rule) return { ok: false, reason: 'no-rule' };
+     if (input.countSoFar >= rule.perSeasonLimit) return { ok: false, reason: 'limit' };
+-    if (input.wallet.balance(SHOP_CONSUME_CURRENCY) < rule.goldCost) return { ok: false, reason: 'poor' };
+-    if (!input.wallet.spend(SHOP_CONSUME_CURRENCY, rule.goldCost)) return { ok: false, reason: 'spend-failed' };
++    if (input.wallet.balance(SHOP_CONSUME_CURRENCY) < rule.silverCost) return { ok: false, reason: 'poor' };
++    if (!input.wallet.spend(SHOP_CONSUME_CURRENCY, rule.silverCost)) return { ok: false, reason: 'spend-failed' };
+     return {
+         ok: true,
+-        goldSpent: rule.goldCost,
++        silverSpent: rule.silverCost,
+         moodDelta: rule.moodDelta,
+         newMood: clampMood(input.mood + rule.moodDelta),
+         count: input.countSoFar + 1,
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 309df205a..df2ebde6e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -465,7 +465,7 @@ import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guard
+ import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
+ import { planMerchantListings, type NpcMerchantConfig, type NpcMerchantGood } from '../economy/NpcMerchantListing';
+ import npcMerchantData from '../../../resources/data/npc-merchant-listings.json';
+-import { planPlayerListing, planPlayerDelist, planTreasuryPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse, playerSaleSplit } from '../economy/PlayerMarketListing';
++import { planPlayerListing, planPlayerDelist, planSilverPurchase, PLAYER_SELLER_ID, type PlayerListRefuse, type PlayerBuyRefuse, type PlayerDelistRefuse, playerSaleSilver } from '../economy/PlayerMarketListing';
+ import type { MarketHost } from '../api/localserver/MarketCommands';
+ import type { EconomyWalletParams } from '../economy/EconomyWalletModel';
+ import economyWalletData from '../../../resources/data/economy-wallet.provisional.json';
+@@ -9816,6 +9816,7 @@ export class GameSession implements AcademyRecordPort {
+         if (!api) return { bought: 0, gold: 0 };
+         const params = parseNpcMarketBuyParams(npcMarketBuyData);
+         this.splitBoardPlayerLots();
++        const openBefore = new Set(this._marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === null).map((l) => l.id));
+         const host = this.marketHost;
+         const season = this._clock.state.totalSeasonsElapsed;
+         // 收藏家先買（每季最多 1 件高價成品，算在本季件數上限內）
+@@ -9859,16 +9860,21 @@ export class GameSession implements AcademyRecordPort {
+         // 季末成交提示：收藏家上門、玩家寄售實得（季序剛換，本季成交的玩家單就是這次賣掉的）
+         const notices: string[] = [];
+         if (collected.bought > 0) notices.push(services().i18n.tr('life.market.collector_visit', '有人上門求作品'));
+-        const sale = playerSaleSplit(
+-            this._marketListings.filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === season)
+-                .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
+-            SALE_WALLET_PARAMS.saleTreasuryShare, SALE_WALLET_PARAMS.marketTaxRate ?? 0,
+-        );
+-        if (sale.count > 0) {
+-            notices.push(services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller)));
++        const soldOwn = this._marketListings.filter((l) => openBefore.has(l.id) && l.settledAt !== null)
++            .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId }));
++        const sale = playerSaleSilver(soldOwn, SALE_WALLET_PARAMS.marketTaxRate ?? 0);
++        if (sale.silver > 0) {
++            const paid = await api.cmd('wallet.earn', { currency: 'silver', amount: sale.silver, reason: 'life-consign-sale' });
++            if (paid.ok === true) notices.push(services().i18n.tr('life.market.consign_sold_silver', '寄售成交：得銀兩 {0}', String(sale.silver)));
++            else console.warn('[GameSession] 寄售銀兩入帳失敗 ' + String(sale.silver));
+         }
+         if (notices.length > 0) services().event.emit('SHOW_TOAST', { message: notices.join('\n'), duration: 4 });
+-        return { bought: settled.bought + collected.bought, gold: settled.gold + collected.gold };
++        // 回傳值只算進府庫帳的成交（季報那行寫的是黃金）；玩家寄售改收銀兩，上面另行提示
++        const ownGold = soldOwn.reduce((sum, l) => sum + l.price, 0);
++        return {
++            bought: Math.max(0, settled.bought + collected.bought - soldOwn.length),
++            gold: Math.max(0, settled.gold + collected.gold - ownGold),
++        };
+     }
+ 
+     /**
+@@ -10103,21 +10109,36 @@ export class GameSession implements AcademyRecordPort {
+         const api = this._itemApi;
+         if (!api) return { ok: false, reason: 'no-api' };
+         const season = this._clock.state.totalSeasonsElapsed;
+-        const plan = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
++        const plan = planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: this.silverLedger.silverBalance(), listingId, settledSeason: season });
+         if (plan.ok === false) return { ok: false, reason: plan.reason };
+         const granted = await api.cmd('item.grant', { itemId: plan.itemId, qty: plan.count, source: 'SHOP' });
+         if (granted.ok !== true) return { ok: false, reason: 'grant-failed' };
+         // 等入庫的期間府庫與掛單可能變了：用現在的狀態重算，不能成交就把貨退掉
+-        const latest = planTreasuryPurchase({ listings: this._marketListings, economy: this._economy, listingId, settledSeason: season });
++        const latest = planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: this.silverLedger.silverBalance(), listingId, settledSeason: season });
+         if (latest.ok === false) {
+             const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
+             if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
+             return { ok: false, reason: latest.reason };
+         }
+-        this._economy = latest.economy;
+-        this._marketListings = latest.listings;
++        // 扣銀兩走共通 API（wallet.spend）：銀兩不足回錯誤且不扣
++        const paid = await api.cmd('wallet.spend', { currency: 'silver', amount: latest.price, reason: 'life-consign-buy' });
++        // 等扣款的期間掛單可能被別人買走：再算一次（錢已扣，不再查餘額）
++        const settle = paid.ok === true
++            ? planSilverPurchase({ listings: this._marketListings, economy: this._economy, silverBalance: latest.price, listingId, settledSeason: season })
++            : null;
++        if (!settle || settle.ok === false) {
++            if (paid.ok === true) {
++                const back = await api.cmd('wallet.earn', { currency: 'silver', amount: latest.price, reason: 'life-consign-refund' });
++                if (back.ok !== true) console.warn('[GameSession] 買進取消但退款失敗 ' + String(latest.price));
++            }
++            const refund = await api.cmd('item.consume', { itemId: plan.itemId, qty: plan.count, sink: 'REFUND' });
++            if (refund.ok !== true) console.warn('[GameSession] 買進取消但退貨失敗 ' + plan.itemId);
++            return { ok: false, reason: settle && settle.ok === false ? settle.reason : 'insufficient-silver' };
++        }
++        this._economy = settle.economy;
++        this._marketListings = settle.listings;
+         await this._autoSaveAfterTallyChange();
+-        return { ok: true, price: latest.price };
++        return { ok: true, price: settle.price };
+     }
+ 
+     /** 本季應領薪的武將（與季末發薪同一套篩選：傭兵、陣亡、傳承師不列入）；供府庫總覽與欠薪徽章（PROG-2-10838） */
+diff --git a/assets/scripts/shared/economy/CurrencyExchange.ts b/assets/scripts/shared/economy/CurrencyExchange.ts
+index a0134f32c..f29e340e8 100644
+--- a/assets/scripts/shared/economy/CurrencyExchange.ts
++++ b/assets/scripts/shared/economy/CurrencyExchange.ts
+@@ -74,18 +74,6 @@ export function silverToGold(
+     return { gold, remainder: silver - gold * cfg.silverPerGold };
+ }
+ 
+-/**
+- * 畫面用的「約合黃金」提示：銀兩換得出至少 1 黃金才有值，否則回 null（畫面不顯示）。
+- * 只讀目前生效的比率，不存檔；改參數後畫面下次重算就跟著變。
+- */
+-export function silverGoldHint(
+-    silver: number,
+-    cfg: CurrencyExchangeConfigV1 = getCurrencyExchangeConfig(),
+-): { gold: number; remainder: number } | null {
+-    const r = silverToGold(silver, cfg);
+-    return r && r.gold >= 1 ? r : null;
+-}
+-
+ /** 扣款：餘額不足整筆拒絕（回原餘額、ok=false）；通過回扣後餘額。 */
+ export function trySpend(balance: number, amount: number): { ok: boolean; balance: number } {
+     if (!Number.isInteger(amount) || amount <= 0 || !Number.isInteger(balance) || balance < 0) {
+diff --git a/assets/scripts/ui/life/LifeChatModel.ts b/assets/scripts/ui/life/LifeChatModel.ts
+index 0c8b07fb5..e4f6e402b 100644
+--- a/assets/scripts/ui/life/LifeChatModel.ts
++++ b/assets/scripts/ui/life/LifeChatModel.ts
+@@ -5,6 +5,7 @@
+  * 資料來源走 LifeChatSource，之後換成 lifeLetters 只要換這個介面的實作。
+  * 已讀只放記憶體。
+  */
++import silverPrices from '../../../resources/data/life-silver-prices.json';
+ import rulesJson from '../../../resources/data/life-story-rules.json';
+ import { lifeLetterReplyOf, type LifeLetterRef, type LifeLetterReply, type LifeStoryState } from '../../core/life/LifeStorySave';
+ import type { LifeHappening } from '../../core/life/LifeHappening';
+@@ -205,25 +206,22 @@ export class LifeLetterReplies {
+     }
+ }
+ 
+-/** 送點錢：固定小額（府庫黃金 → 寫信武將的私房錢） */
+-export const LETTER_GIFT_GOLD = 20;
++/** 送點錢：固定小額（家族銀兩 → 寫信武將的私房錢） */
++export const LETTER_GIFT_SILVER = silverPrices.letterGiftSilver;
++export const LETTER_GIFT_PERSONAL = silverPrices.letterGiftPersonalGain;
+ 
+-export type LetterGiftRefuse = 'no-treasury' | 'bad-amount' | 'insufficient-treasury';
++export type LetterGiftRefuse = 'no-treasury' | 'bad-amount' | 'insufficient-silver';
+ export type LetterGiftPlan = { ok: true; economy: EconomySaveSlice } | { ok: false; reason: LetterGiftRefuse };
+ 
+-/** 府庫不足一毛都不扣；府庫還沒建立（首次發薪前）也不收不付 */
+-export function planLetterGift(economy: EconomySaveSlice | null, generalId: string, gold: number): LetterGiftPlan {
++/** 銀兩不足一毛都不扣；私房錢帳還沒建立（首次發薪前）也不收不付。扣銀兩由呼叫端走家族帳本 */
++export function planLetterGift(economy: EconomySaveSlice | null, generalId: string, silverCost: number, gain: number, silverBalance: number): LetterGiftPlan {
+     if (!economy) return { ok: false, reason: 'no-treasury' };
+-    if (!generalId || !Number.isFinite(gold) || gold <= 0) return { ok: false, reason: 'bad-amount' };
+-    if (economy.treasury.gold < gold) return { ok: false, reason: 'insufficient-treasury' };
++    if (!generalId || !Number.isFinite(silverCost) || silverCost <= 0 || !Number.isFinite(gain) || gain <= 0) return { ok: false, reason: 'bad-amount' };
++    if (silverBalance < silverCost) return { ok: false, reason: 'insufficient-silver' };
+     const held = economy.personalGold[generalId] ?? 0;
+     return {
+         ok: true,
+-        economy: {
+-            ...economy,
+-            treasury: { ...economy.treasury, gold: economy.treasury.gold - gold },
+-            personalGold: { ...economy.personalGold, [generalId]: held + gold },
+-        },
++        economy: { ...economy, personalGold: { ...economy.personalGold, [generalId]: held + gain } },
+     };
+ }
+ 
+@@ -233,22 +231,28 @@ export function letterReplyOf(bubble: LifeChatBubble, memory: LifeLetterReplies)
+ 
+ export interface LetterReplySession {
+     readonly economySlice: EconomySaveSlice | null;
+-    /** 標記與府庫扣款一起寫進記憶體；回過或那件事已不在回 false，兩者都不動 */
++    /** 標記與私房入帳一起寫進記憶體；回過或那件事已不在回 false，兩者都不動 */
+     replyLifeLetter(ref: LifeLetterRef, reply: LetterReply, economy?: EconomySaveSlice): boolean;
+     commitEconomySlice(next: EconomySaveSlice): void;
+     save(): Promise<unknown>;
+ }
+ 
++/** 家族銀兩走共用錢包（services().wallet），不直接碰帳本 */
++export interface LetterReplyWallet {
++    balance(currency: string): number;
++    spend(currency: string, amount: number): boolean;
++}
++
+ export type LetterReplyResult = { ok: true } | { ok: false; reason: LetterGiftRefuse | 'replied' };
+ 
+ /** 回一封信：先改記憶體（標記與扣款同一步），再存一次檔；存檔失敗只記警告，兩者一起留到下次存 */
+ export async function replyToLetter(
+-    session: LetterReplySession, bubble: LifeChatBubble, reply: LetterReply, memory: LifeLetterReplies,
++    session: LetterReplySession, bubble: LifeChatBubble, reply: LetterReply, memory: LifeLetterReplies, wallet: LetterReplyWallet,
+ ): Promise<LetterReplyResult> {
+     if (letterReplyOf(bubble, memory) !== null) return { ok: false, reason: 'replied' };
+     let economy: EconomySaveSlice | undefined;
+     if (reply === 'gift') {
+-        const plan = planLetterGift(session.economySlice, bubble.speakerId, LETTER_GIFT_GOLD);
++        const plan = planLetterGift(session.economySlice, bubble.speakerId, LETTER_GIFT_SILVER, LETTER_GIFT_PERSONAL, wallet.balance('silver'));
+         if ('reason' in plan) return { ok: false, reason: plan.reason };
+         economy = plan.economy;
+     }
+@@ -257,6 +261,8 @@ export async function replyToLetter(
+     } else if (economy) {
+         session.commitEconomySlice(economy);
+     }
++    // 餘額上面剛查過、中間沒有 await，這裡扣得到
++    if (economy) wallet.spend('silver', LETTER_GIFT_SILVER);
+     memory.mark(bubble.id, reply);
+     try {
+         await session.save();
+diff --git a/assets/scripts/ui/life/LifeListingBoardModel.ts b/assets/scripts/ui/life/LifeListingBoardModel.ts
+index b4d23d21b..ac2b4a8cd 100644
+--- a/assets/scripts/ui/life/LifeListingBoardModel.ts
++++ b/assets/scripts/ui/life/LifeListingBoardModel.ts
+@@ -6,6 +6,7 @@
+  *  - 文字全部經 t() 取 i18n 鍵，本檔不寫死玩家可見字串。
+  *  - 不修改輸入。
+  */
++import { consignSilverOf } from '../../core/economy/PlayerMarketListing';
+ import { buildMarketListingBoard, type ListingBoardLabels, type ListingBoardView, type MarketListingBoardParams } from '../../core/economy/MarketListingBoard';
+ import type { MarketListing } from '../../core/shared-base/SharedBaseTypes';
+ 
+@@ -49,7 +50,7 @@ export function buildSeasonSummaryText(
+     if (sold.length === 0) return t('life.listing_board.summary_none');
+     const units = sold.reduce((sum, listing) => sum + listing.count, 0);
+     const gold = sold.reduce((sum, listing) => sum + listing.count * listing.unitPriceGold, 0);
+-    return t('life.listing_board.summary', String(sold.length), String(units), String(gold));
++    return t('life.listing_board.summary_silver', String(sold.length), String(units), String(consignSilverOf(gold)));
+ }
+ 
+ /**
+@@ -113,5 +114,5 @@ export function formatListingRowText(
+     row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number },
+     t: ListingBoardTranslate,
+ ): string {
+-    return t('life.listing_board.row', row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
++    return t('life.listing_board.row_silver', row.sellerLabel, row.itemLabel, String(row.count), String(consignSilverOf(row.unitPriceGold)));
+ }
+diff --git a/assets/scripts/ui/life/LifeMarketRunner.ts b/assets/scripts/ui/life/LifeMarketRunner.ts
+index 9030c089f..185896821 100644
+--- a/assets/scripts/ui/life/LifeMarketRunner.ts
++++ b/assets/scripts/ui/life/LifeMarketRunner.ts
+@@ -6,6 +6,7 @@
+  *   - runLifeSkillUpPraise：練習後技能升階時，路人可能稱讚一句；回傳台詞或 null。
+  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
+  */
++import { CONSIGN_SOLD_ZH } from './cocos/LifeSilverZh';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { cityProfileOrFirst, parseCityProfileFile } from '../../core/city/CityProfile';
+ import type { CityProfile } from '../../core/city/CityProfile';
+@@ -13,7 +14,7 @@ import { createSeededRng, parseTradeDecisionParams } from '../../core/economy/Ge
+ import type { TradeGeneral, TradeGoodRef, TradeCityProfile, TradeDecisionParams } from '../../core/economy/GeneralTradeDecision';
+ import { parseEconomyWalletParams } from '../../core/economy/EconomyWalletModel';
+ import { runMarketTradeSlot } from '../../core/economy/MarketTradeTick';
+-import { PLAYER_SELLER_ID, playerSaleSplit } from '../../core/economy/PlayerMarketListing';
++import { PLAYER_SELLER_ID, playerSaleSilver } from '../../core/economy/PlayerMarketListing';
+ import { parseNpcMarketBuyParams, playerUnitsLeft } from '../../core/economy/NpcMarketBuyer';
+ import { parseSeasonalPriceConfig } from '../../core/economy/SeasonalPriceDrift';
+ import { createStreetPraiseState } from '../../core/dialogue/StreetPraise';
+@@ -143,10 +144,11 @@ export function runLifeMarketSlot(input: {
+         session.settleBoardListings(out.newRecords);
+     }
+ 
+-    // 玩家寄售在這個時段賣掉：講清楚入府庫與自己得多少（優先於街頭稱讚）
+-    const sale = playerSaleSplit(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.saleTreasuryShare, WALLET.marketTaxRate ?? 0);
+-    if (sale.count > 0) {
+-        return services().i18n.tr('life.market.consign_sold', 'life.market.consign_sold', String(sale.treasury), String(sale.seller));
++    // 玩家寄售在這個時段賣掉：稅後全額換成家族銀兩入帳，並講清楚得多少（優先於街頭稱讚）
++    const sale = playerSaleSilver(out.newRecords.filter((r) => r.sellerId === PLAYER_SELLER_ID), WALLET.marketTaxRate ?? 0);
++    if (sale.silver > 0) {
++        services().wallet.credit('silver', sale.silver);
++        return services().i18n.tr('life.market.consign_sold_silver', CONSIGN_SOLD_ZH, String(sale.silver));
+     }
+ 
+     let text: string | null = null;
+diff --git a/assets/scripts/ui/life/LifeMarketSellPanelModel.ts b/assets/scripts/ui/life/LifeMarketSellPanelModel.ts
+index 35e7d44ba..e4cc5cc7a 100644
+--- a/assets/scripts/ui/life/LifeMarketSellPanelModel.ts
++++ b/assets/scripts/ui/life/LifeMarketSellPanelModel.ts
+@@ -6,7 +6,6 @@
+  * 這裡不算錢，只決定能不能按（持有量 > 0 才能賣）與要顯示哪一句 i18n。
+  * 文字全走 i18n key（t 由外部注入），玩家可見字不寫死中文。
+  */
+-import { silverGoldHint } from '../../shared/economy/CurrencyExchange';
+ import type { MarketSellRow } from './LifeMarketSellController';
+ 
+ export type MarketSellTranslate = (key: string, ...args: string[]) => string;
+@@ -54,11 +53,9 @@ export function marketSellEmptyText(rows: readonly MarketSellRow[], t: MarketSel
+     return rows.length === 0 ? t('life.market_sell.empty') : '';
+ }
+ 
+-/** 目前銀兩；夠換 1 黃金以上時後面補「（≈ 黃金 N）」，比率讀 CurrencyExchange 生效設定（不存檔）。 */
++/** 目前銀兩。 */
+ export function marketSellSilverText(balance: number, t: MarketSellTranslate): string {
+-    const base = t('life.market_sell.silver_now', String(balance));
+-    const hint = silverGoldHint(balance);
+-    return hint ? `${base}（≈ ${t('UI_SHOP_TAB_GOLD')} ${String(hint.gold)}）` : base;
++    return t('life.market_sell.silver_now', String(balance));
+ }
+ 
+ /** 賣出成功的一句話（賣了幾個、入帳多少）。 */
+diff --git a/assets/scripts/ui/life/LifeShopEntryKinds.ts b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+index 660a89117..5f376ace0 100644
+--- a/assets/scripts/ui/life/LifeShopEntryKinds.ts
++++ b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+@@ -37,7 +37,6 @@ export const SHOP_ENTRY_ICON: Readonly<Record<string, string>> = {
+     work_play: 'life/skill-art/carpentry',
+     trade_shop: 'life/skill-art/trading',
+     trade_talk: 'life/skill-art/music_tea',
+-    bank_exchange: 'life/skill-art/appraisal',
+     bank_talk: 'life/skill-art/music_tea',
+     horse_market: 'life/skill-art/horse_care',
+     stable: 'life/skill-art/horse_care',
+@@ -114,7 +113,6 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
+             out.push({ id: 'trade_talk', kind: 'extra' });
+         }
+         if (f.bank) {
+-            out.push({ id: 'bank_exchange', kind: 'extra' });
+             out.push({ id: 'bank_talk', kind: 'extra' });
+         }
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeLettersPage.ts b/assets/scripts/ui/life/cocos/LifeLettersPage.ts
+index 4c53f383c..5eb36c7d4 100644
+--- a/assets/scripts/ui/life/cocos/LifeLettersPage.ts
++++ b/assets/scripts/ui/life/cocos/LifeLettersPage.ts
+@@ -4,7 +4,7 @@
+  */
+ import { Color, Graphics, Node, resources, Texture2D } from 'cc';
+ import {
+-    buildThreads, chatWindowStart, layoutLifeChat, LETTER_GIFT_GOLD, letterReplyOf, sortThreads, textLines,
++    buildThreads, chatWindowStart, layoutLifeChat, LETTER_GIFT_SILVER, letterReplyOf, sortThreads, textLines,
+     type LetterReply, type LetterReplyResult, type LifeChatBubble, type LifeChatLines, type LifeChatReadMemory, type LifeChatSource,
+     type LifeChatThread, type LifeLetterReplies,
+ } from '../LifeChatModel';
+@@ -231,7 +231,7 @@ export class LifeLettersPage extends LifePageBase {
+         const done = letterReplyOf(b, this.host.replies);
+         if (done) {
+             const msg = done === 'ack' ? this.zh('life.letters.reply.ack')
+-                : done === 'gift' ? this.zh('life.letters.reply.gift_treasury', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId))
++                : done === 'gift' ? this.zh('life.letters.reply.gift_silver', String(LETTER_GIFT_SILVER), this.host.nameOf(b.speakerId))
+                 : this.zh('life.letters.reply.recall');
+             this.text(`Replied_${i}`, msg, x, y, w, lineH, font * 0.9, C_EDGE, 'left');
+             return;
+@@ -242,7 +242,7 @@ export class LifeLettersPage extends LifePageBase {
+             this.notice = '';
+             this.send(b, 'ack', () => this.render());
+         });
+-        this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift_treasury', String(LETTER_GIFT_GOLD)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
++        this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift_silver', String(LETTER_GIFT_SILVER)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
+         this.button(`Reply_${i}_recall`, this.zh('life.letters.btn.recall'), x + (bw + gap) * 2, y, bw, btnH, false, () => {
+             this.send(b, 'recall', () => {
+                 this.close();
+@@ -254,11 +254,11 @@ export class LifeLettersPage extends LifePageBase {
+     private gift(b: LifeChatBubble): void {
+         this.send(b, 'gift', (result) => {
+             if (result && 'reason' in result) {
+-                this.notice = result.reason === 'replied' ? '' : this.zh(`life.letters.gift_refuse.${result.reason.replace(/-/g, '_')}`, String(LETTER_GIFT_GOLD));
++                this.notice = result.reason === 'replied' ? '' : this.zh(`life.letters.gift_refuse.${result.reason.replace(/-/g, '_')}`, String(LETTER_GIFT_SILVER));
+             } else {
+                 this.notice = result
+-                    ? this.zh('life.letters.reply.gift_treasury', String(LETTER_GIFT_GOLD), this.host.nameOf(b.speakerId))
+-                    : this.zh('life.letters.gift_refuse.bad_amount', String(LETTER_GIFT_GOLD));
++                    ? this.zh('life.letters.reply.gift_silver', String(LETTER_GIFT_SILVER), this.host.nameOf(b.speakerId))
++                    : this.zh('life.letters.gift_refuse.bad_amount', String(LETTER_GIFT_SILVER));
+             }
+             this.render();
+         });
+diff --git a/assets/scripts/ui/life/cocos/LifeLettersZh.ts b/assets/scripts/ui/life/cocos/LifeLettersZh.ts
+index 5e86e4865..5b747611f 100644
+--- a/assets/scripts/ui/life/cocos/LifeLettersZh.ts
++++ b/assets/scripts/ui/life/cocos/LifeLettersZh.ts
+@@ -12,14 +12,11 @@ export const LIFE_LETTERS_ZH: Readonly<Record<string, string>> = {
+     'life.letters.empty': '還沒有消息',
+     'life.letters.empty_mail': '武將們還沒寫信來',
+     'life.letters.btn.ack': '知道了',
+-    'life.letters.btn.gift': '送 {0} 金',
+-    'life.letters.btn.gift_treasury': '送府庫黃金 {0}',
++    'life.letters.btn.gift_silver': '送 {0} 銀',
+     'life.letters.btn.recall': '叫他回來',
+     'life.letters.reply.ack': '已知道了',
+-    'life.letters.reply.gift': '已送 {0} 金到{1}的私房錢（一封只能送一次）',
+-    'life.letters.reply.gift_treasury': '已送府庫黃金 {0} 到{1}的私房錢（一封只能送一次）',
++    'life.letters.reply.gift_silver': '已花 {0} 銀，{1}的私房錢增加了（一封只能送一次）',
+     'life.letters.reply.recall': '已派人去找他',
+-    'life.letters.gift_refuse.insufficient_treasury': '府庫黃金不夠，送不出 {0} 金（沒有扣款）',
+-    'life.letters.gift_refuse.no_treasury': '府庫還沒開帳，首次發薪前不能送錢',
++    'life.letters.gift_refuse.insufficient_silver': '銀兩不夠，要 {0} 銀（沒有扣款）',
+     'life.letters.gift_refuse.bad_amount': '送不出（金額不對）',
+ };
+diff --git a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+index 1f73292fa..3b7f15e63 100644
+--- a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+@@ -9,6 +9,7 @@
+  *  - 單頁 LISTING_VISIBLE_ROWS 列，其餘用標題列右側的翻頁鈕看。
+  *  - 文字全走 i18n 鍵（t 由 open() 注入）。
+  */
++import { CONSIGN_SOLD_ZH, SILVER_BOARD_ZH } from './LifeSilverZh';
+ import { tapGuard } from '../../../core/systems/TapGuardCore';
+ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+@@ -16,7 +17,7 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
+ import { DEFAULT_LIFE_GOODS } from '../../../core/economy/LifeProductStock';
+ import { buildListingBoardLabels, buildListingBoardScreen, formatListingRowText, type ListingBoardQueryResult, type ListingBoardTranslate } from '../LifeListingBoardModel';
+ import { parseMarketListingBoardParams } from '../../../core/economy/MarketListingBoard';
+-import { listingRootId, playerSaleSplit, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
++import { listingRootId, playerSaleSilver, PLAYER_SELLER_ID } from '../../../core/economy/PlayerMarketListing';
+ import { GachaSpendConfirmGate } from '../../../core/gacha/GachaSpendConfirmGate';
+ import { touchAreaRect } from '../LifeLayoutMetrics';
+ import walletJson from '../../../../resources/data/economy-wallet.provisional.json';
+@@ -42,7 +43,7 @@ const BUY_REASON_ZH: Record<string, string> = {
+     'already-settled': '這筆已經成交',
+     'self-listing': '不能買自己的掛單',
+     'no-treasury': '府庫還沒蓋，先到內政蓋一間',
+-    'insufficient-gold': '府庫黃金不足',
++    'insufficient-silver': '銀兩不足',
+     'grant-failed': '買進失敗，請再試一次',
+     'no-api': '目前無法交易',
+ };
+@@ -147,41 +148,42 @@ export class LifeListingBoardPanel extends Component {
+     }
+ 
+     /** i18n 鍵未補時用白話 fallback。 */
++    /** 銀兩列與摘要的新鍵併進總檔前，用中文後備（鍵見 i18n-requests/1228-a-life-silver.json） */
++    private readonly boardText: ListingBoardTranslate = (key, ...args) => {
++        const v = this.t(key, ...args);
++        const zh = SILVER_BOARD_ZH[key];
++        return v === key && zh ? zh.replace(/\{(\d+)\}/g, (_m, n: string) => args[Number(n)] ?? '') : v;
++    };
++
+     private text(key: string, fallback: string, arg?: string): string {
+         const v = arg === undefined ? this.t(key) : this.t(key, arg);
+         return v === key ? fallback : v;
+     }
+ 
+-    private treasuryRowText(row: { sellerLabel: string; itemLabel: string; count: number; unitPriceGold: number }): string {
+-        const key = 'life.listing_board.row_treasury';
+-        const v = this.t(key, row.sellerLabel, row.itemLabel, String(row.count), String(row.unitPriceGold));
+-        return v === key ? `${row.sellerLabel}　${row.itemLabel}　${row.count} 份　每份府庫黃金 ${row.unitPriceGold}` : v;
+-    }
+-
+-    private consignText(treasury: number, seller: number): string {
+-        const key = 'life.market.consign_sold';
+-        const v = this.t(key, String(treasury), String(seller));
+-        return v === key ? `寄售成交：入府庫 ${treasury}、你得 ${seller}` : v;
++    private consignText(silver: number): string {
++        const key = 'life.market.consign_sold_silver';
++        const v = this.t(key, String(silver));
++        return v === key ? CONSIGN_SOLD_ZH.replace('{0}', String(silver)) : v;
+     }
+ 
+     private async refresh(): Promise<void> {
+         const res = await services().api.cmd<ListingBoardQueryResult>('market.list.query', {});
+         const data: ListingBoardQueryResult = isApiFail(res) ? { listings: [], settled: [], season: 0 } : res.result;
+         const params = parseMarketListingBoardParams(boardJson);
+-        const t = this.t;
++        const t = this.boardText;
+         // 武將名由名冊（session.roster）查；查無時模型改用通用稱呼，不露出內部 id
+         const labels = buildListingBoardLabels(services().session.roster, t, productNameOfItem);
+         const screen = buildListingBoardScreen(data, labels, params, t, LISTING_VISIBLE_ROWS, PLAYER_SELLER_ID, this.page);
+         this.page = screen.page;
+         this.pager.show(screen.page, screen.pageCount);
+ 
+-        // 本季寄售成交的實際分帳（入府庫／你得）
+-        const sale = playerSaleSplit(
++        // 本季寄售成交實得的家族銀兩
++        const sale = playerSaleSilver(
+             (data.settled ?? []).filter((l) => l.sellerId === PLAYER_SELLER_ID && l.settledAt === data.season)
+                 .map((l) => ({ price: l.count * l.unitPriceGold, buyerId: l.buyerId })),
+-            walletJson.saleTreasuryShare, walletJson.marketTaxRate,
++            walletJson.marketTaxRate,
+         );
+-        const saleText = sale.count === 0 ? '' : this.consignText(sale.treasury, sale.seller);
++        const saleText = sale.count === 0 ? '' : this.consignText(sale.silver);
+         this.summaryLb.string = [screen.summaryText, saleText].filter((s) => s.length > 0).join('　');
+         this.emptyLb.string = screen.emptyText;
+         this.moreLb.string = [screen.moreText, this.statusMsg].filter((s) => s.length > 0).join('　');
+@@ -200,8 +202,7 @@ export class LifeListingBoardPanel extends Component {
+             this.rowNodes[i].active = row !== undefined;
+             if (row) {
+                 const own = playerIds.has(row.listingId);
+-                // 別人的掛單是用府庫黃金買，字面要寫清楚
+-                this.rowLbs[i].string = own ? formatListingRowText(row, t) : this.treasuryRowText(row);
++                this.rowLbs[i].string = formatListingRowText(row, t);
+                 this.rowListingIds[i] = row.listingId;
+                 this.rowOwn[i] = own;
+                 this.buyLbs[i].string = own ? this.text('life.listing_board.delist', '下架') : this.buyText();
+@@ -210,13 +211,13 @@ export class LifeListingBoardPanel extends Component {
+         }
+     }
+ 
+-    /** 買進一筆掛單：府庫黃金付款（核心扣款，失敗不改狀態）。 */
++    /** 買進一筆掛單：家族銀兩付款（核心扣款，失敗不改狀態）。 */
+     private async buy(index: number): Promise<void> {
+         const listingId = this.rowListingIds[index];
+         if (!listingId) return;
+         const res = await services().session.buyMarketListing(listingId);
+         if (res.ok === false && res.reason === 'busy') return;
+-        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_treasury', `已買進，付出府庫黃金 ${res.price}`, String(res.price));
++        if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_silver', `已買進，付出 ${res.price} 銀兩`, String(res.price));
+         else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
+         await this.refresh();
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+index a6b144434..72cba5f2a 100644
+--- a/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifePlayerListPanel.ts
+@@ -7,6 +7,7 @@
+  *  - 扣貨與掛單寫入都在 GameSession.listPlayerGoods；這裡只畫與送命令。
+  *  - 文字走 i18n 鍵，未補的鍵用白話 fallback（新鍵交翻譯管理員）。
+  */
++import { consignSilverOf } from '../../../core/economy/PlayerMarketListing';
+ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { marketSeasonUnitCap, parseNpcMarketBuyParams } from '../../../core/economy/NpcMarketBuyer';
+@@ -92,7 +93,7 @@ export class LifePlayerListPanel extends Component {
+             const g = this.goods[i];
+             this.rowRoots[i].active = g !== undefined;
+             if (!g) continue;
+-            this.rowLbs[i].string = `${g.name}　單價 ${g.basePrice}　庫房 ${g.count}`;
++            this.rowLbs[i].string = `${g.name}　單價 ${consignSilverOf(g.basePrice)} 銀兩　庫房 ${g.count}`;
+             this.qtyLbs[i].string = String(this.qty.get(g.goodId) ?? 1);
+         }
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 4e0799bd6..f2b92769d 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -301,8 +301,6 @@ import lifeStorytellerJson from '../../../../resources/data/life-storyteller-lis
+ import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
+ import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
+ import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
+-import { bankExchangeRateOf, type BankExchangeDirection } from '../../../core/economy/BankExchangeModel';
+-import lifeGoldGrainRateJson from '../../../../resources/data/gold-grain-rate.provisional.json';
+ 
+ /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
+ function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
+@@ -461,10 +459,6 @@ const SLOT_COUNT = 7;
+ /** 找人鈕要避開的頁面按鈕節點名（關閉、返回、主要操作鈕；面板本體不算） */
+ const FIND_AVOID_BUTTON_NAMES: readonly string[] = ['Close', 'Back', 'EmptyBack', 'Confirm', 'Sell', 'Give', 'SellOne', 'SellAll', 'Buy', 'Enter', 'Here', 'Go', 'GuideBtn', 'PracticeBtn', 'Btn'];
+ const SHOP_PANEL = 'LifeShopPanel';
+-/** 錢莊兌換失敗原因的備用文字（i18n 缺鍵時用） */
+-const BANK_EXCHANGE_REASON_ZH: Record<string, string> = {
+-    'invalid-amount': '數量不對', 'insufficient-gold': '府庫黃金不足', 'insufficient-food': '府庫糧草不足', 'granary-full': '糧倉裝不下', 'no-treasury': '府庫還沒蓋，先到內政蓋一間',
+-};
+ /** 店面小玩法面板的節點名（LifeShopGamePanel.open 建立時使用同名根節點） */
+ const SHOP_GAME_PANEL = 'LifeShopGame';
+ /** 雜貨鋪收購面板與地點偶遇面板的節點名；偶遇只掛在有偶遇資料的地點 */
+@@ -2346,7 +2340,7 @@ export class LifeProtoScene extends Component {
+             lines: this.letterLines(),
+             memory: LETTER_READ,
+             replies: LETTER_REPLIES,
+-            answer: (bubble, reply) => replyToLetter(services().session, bubble, reply, LETTER_REPLIES),
++            answer: (bubble, reply) => replyToLetter(services().session, bubble, reply, LETTER_REPLIES, services().wallet),
+             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(this.lifeIdOf(id)),
+             nowSeason: () => this.absSeason(),
+             markRequestRead: (id) => services().session.markMindRequestRead(id),
+@@ -2607,7 +2601,7 @@ export class LifeProtoScene extends Component {
+                 onEnter: (id) => { this.enterScene(id); },
+                 money: () => {
+                     const session = services().session;
+-                    return `${this.t('UI_SHOP_TAB_GOLD')} ${this.groceryWalletPort().balance('gold')}\n${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
++                    return `${this.t('ui.resource.silver')} ${session.silverLedger.silverBalance()}`;
+                 },
+             }, () => this.topBar?.setVisible(true));
+             this.topBar?.setVisible(false); // 地圖自己有地名、時辰與錢數
+@@ -3520,7 +3514,7 @@ export class LifeProtoScene extends Component {
+             countSoFar: this.consumeCounts.get(key) ?? 0,
+             mood: st?.mood ?? 0,
+         });
+-        UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { goldSpent: r.goldSpent, newMood: r.newMood, count: r.count } : { reason: (r as { reason?: string }).reason }) })}`);
++        UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { silverSpent: r.silverSpent, newMood: r.newMood, count: r.count } : { reason: (r as { reason?: string }).reason }) })}`);
+         if (!r.ok) {
+             const reason = (r as { reason?: string }).reason;
+             const msg = reason === 'poor'
+@@ -3531,7 +3525,7 @@ export class LifeProtoScene extends Component {
+         }
+         this.consumeCounts.set(key, r.count);
+         if (st) st.mood = r.newMood;
+-        services().event.emit('SHOW_TOAST', { message: this.tr('life.shop.consume.done', '花了 {0} 金，心情 +{1}', String(r.goldSpent), String(r.moodDelta)), duration: 2.5 });
++        services().event.emit('SHOW_TOAST', { message: this.tr('life.shop.consume.done_silver', '花了 {0} 銀，心情 +{1}', String(r.silverSpent), String(r.moodDelta)), duration: 2.5 });
+         this.refreshWalletHud();
+     }
+ 
+@@ -4911,7 +4905,6 @@ export class LifeProtoScene extends Component {
+         const session = services().session;
+         const shop = sceneId === GROCERY_SCENE_ID;
+         const port = this.groceryWalletPort();
+-        const gold = port.balance('gold');
+         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
+         const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.viewQuarter())) + 1;
+         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
+@@ -4919,7 +4912,7 @@ export class LifeProtoScene extends Component {
+             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
+             title: `${(cityNameJson as { name: string }).name}・${place}`,
+             subtitle: `${this.t('ui.season.display', String(session.gameTime.currentYear), this.t(`life.panel.season.${season}`))}　${this.t(`life.panel.slot.${slotOfSeq(this.slotSeq) - 1}`)}`,
+-            money: `${this.t('UI_SHOP_TAB_GOLD')} ${gold}　　${this.t('ui.resource.silver')} ${silver}`,
++            money: `${this.t('ui.resource.silver')} ${silver}`,
+         });
+     }
+ 
+@@ -5074,7 +5067,7 @@ export class LifeProtoScene extends Component {
+             const verb = rule.kind === 'tea'
+                 ? this.tr('life.shop.consume.verb.tea', '品茶')
+                 : this.tr('life.shop.consume.verb.food', '吃東西');
+-            const label = this.tr('life.shop.consume.menu', '花 {0} 金{1}（心情+{2}）', String(rule.goldCost), verb, String(rule.moodDelta));
++            const label = this.tr('life.shop.consume.menu_silver', '花 {0} 銀{1}（心情+{2}）', String(rule.silverCost), verb, String(rule.moodDelta));
+             out.push({ id: 'consume', label, onTap: () => this.consumeAtVenue(a, venueId) });
+         }
+         const cooking = cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId);
+@@ -5097,51 +5090,11 @@ export class LifeProtoScene extends Component {
+             out.push({ id: 'trade_talk', label: this.tOrZh('life.market_trade.talk', '進去談買賣'), onTap: () => this.onMarketTalkHook() });
+         }
+         if (bankExchangeRuleOf(venueId)) {
+-            out.push({ id: 'bank_exchange', label: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'), onTap: () => this.showBankRateReference() });
+             out.push({ id: 'bank_talk', label: this.tOrZh('life.bank.talk', '進去談事'), onTap: () => this.onBankTalkHook() });
+         }
+         return out;
+     }
+ 
+-    /** 換錢：府庫金糧兌換面板。匯率取平時區間中間值（整數 11 糧/金）；成交會寫進存檔（府庫黃金與糧草）。 */
+-    private showBankRateReference(note?: string): void {
+-        const range = (lifeGoldGrainRateJson as { normalGrainPerGold: { min: number; max: number } }).normalGrainPerGold;
+-        const rate = bankExchangeRateOf(range);
+-        const session = services().session;
+-        const gold = session.treasuryGold ?? 0;
+-        const food = session.military.food;
+-        const cap = session.military.foodCap;
+-        const body = this.tOrZh('life.bank.exchange_body', '參考行情：1 金 ≈ {0} 糧（平時 {1}～{2}）。\n府庫黃金 {3}，府庫糧草 {4} / {5}。')
+-            .replace('{0}', String(rate)).replace('{1}', String(range.min)).replace('{2}', String(range.max))
+-            .replace('{3}', String(gold)).replace('{4}', String(food)).replace('{5}', String(cap));
+-        const exchange = (direction: BankExchangeDirection, amount: number): void => {
+-            const r = session.exchangeTreasuryGoldFood(direction, amount, rate);
+-            if (r.ok) void session.save();
+-            const msg = r.ok
+-                ? this.tOrZh('life.bank.exchange_done', '兌換完成：府庫黃金 {0}（{1}），府庫糧草 {2}。')
+-                    .replace('{0}', String(r.gold)).replace('{1}', (r.goldDelta > 0 ? '+' : '') + String(r.goldDelta)).replace('{2}', String(r.food))
+-                : this.failBankExchangeText(r as { reason?: string });
+-            this.showBankRateReference(msg);
+-            services().event.emit('SHOW_TOAST', { message: msg, duration: 3 });
+-        };
+-        this.openInfoPanel(SHOP_PANEL, {
+-            title: this.tOrZh('life.bank.exchange', '換錢（金幣⇄糧草）'),
+-            body: note ? `${note}\n${body}` : body,
+-            buttons: [
+-                { label: this.tOrZh('life.bank.exchange_gold', '用 10 金換糧'), onTap: () => exchange('goldToFood', 10) },
+-                { label: this.tOrZh('life.bank.exchange_food', '用 110 糧換金'), onTap: () => exchange('foodToGold', 110) },
+-                { label: this.t('life.street_shop.close') },
+-            ],
+-        });
+-    }
+-
+-    /** 錢莊兌換失敗的說明文字（原因鍵走 i18n，缺鍵用備用文字） */
+-    private failBankExchangeText(r: { reason?: string }): string {
+-        const reason = r.reason ?? 'invalid-amount';
+-        const zh = BANK_EXCHANGE_REASON_ZH[reason] ?? reason;
+-        return this.tOrZh('life.bank.exchange_fail', '兌換失敗：{0}。').replace('{0}', this.tOrZh(`life.bank.reason.${reason}`, zh));
+-    }
+-
+     /** 進去談事：最簡佔位對話，不接府庫；玩法本體之後再做 */
+     private onBankTalkHook(): void {
+         this.openInfoPanel(SHOP_PANEL, {
+@@ -5511,7 +5464,7 @@ export class LifeProtoScene extends Component {
+         if (choices.length === 0) { this.openShopEntry(venueId); return; }
+         this.openInfoPanel(SHOP_PANEL, {
+             title: this.t(`life.scene.${venueId}`),
+-            body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held', '持有金幣 {0} 金', String(this.groceryWalletPort().balance('gold')))}`,
++            body: `${this.tr('life.shop.choice.body', '要做什麼？')}\n${this.tr('life.wallet.held_silver', '持有銀兩 {0}', String(this.groceryWalletPort().balance('silver')))}`,
+             buttons: [...choices, { label: this.t('life.street_shop.close') }],
+         });
+     }
+@@ -5526,12 +5479,12 @@ export class LifeProtoScene extends Component {
+             this.cookingPanel = null;
+             if (!result) return;
+             this.applyCookingReward(present?.id ?? null, generalId, cookingRewardOf(result, cfg));
+-        }, () => this.groceryWalletPort().balance('gold'), lifeHintStorage(), find);
++        }, () => this.groceryWalletPort().balance('silver'), lifeHintStorage(), find);
+     }
+ 
+     /** 烹飪獎勵入帳：金幣走錢包、心情走該武將狀態（夾在 ±50）、烹飪經驗走 applyLifeSkillPractice */
+     private applyCookingReward(actorId: string | null, generalId: string | undefined, reward: { gold: number; mood: number; exp: number }): void {
+-        if (reward.gold > 0) services().wallet.credit('gold', reward.gold);
++        if (reward.gold > 0) services().wallet.credit('silver', reward.gold);
+         const st = actorId ? this.states.find((s) => s.generalId === actorId) : undefined;
+         if (st && reward.mood !== 0) st.mood = clampMood((st.mood ?? 0) + reward.mood);
+         if (generalId && reward.exp > 0) {
+@@ -5539,7 +5492,7 @@ export class LifeProtoScene extends Component {
+         }
+         this.refreshWalletHud();
+         services().event.emit('SHOW_TOAST', {
+-            message: this.tOrZh('life.cooking.reward', '金 +{0}，心情 +{1}，烹飪經驗 +{2}')
++            message: this.tOrZh('life.cooking.reward_silver', '銀兩 +{0}，心情 +{1}，烹飪經驗 +{2}')
+                 .replace('{0}', String(reward.gold)).replace('{1}', String(reward.mood)).replace('{2}', String(reward.exp)),
+             duration: 2.5,
+         });
+diff --git a/assets/scripts/ui/life/cocos/LifeSilverZh.ts b/assets/scripts/ui/life/cocos/LifeSilverZh.ts
+new file mode 100644
+index 000000000..b56d5af15
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeSilverZh.ts
+@@ -0,0 +1,6 @@
++/** 生活圈銀兩新字串的中文後備（鍵併入總檔前用；見 i18n-requests/1228-a-life-silver.json） */
++export const CONSIGN_SOLD_ZH = '寄售成交：得銀兩 {0}';
++export const SILVER_BOARD_ZH: Readonly<Record<string, string>> = {
++    'life.listing_board.summary_silver': '當季成交 {0} 筆（共 {1} 份），總計 {2} 銀兩',
++    'life.listing_board.row_silver': '{0}　{1}　{2} 份　每份 {3} 銀兩',
++};
+diff --git a/assets/scripts/ui/life/cocos/LifeSilverZh.ts.meta b/assets/scripts/ui/life/cocos/LifeSilverZh.ts.meta
+new file mode 100644
+index 000000000..b92a12748
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeSilverZh.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "a7c27c8f-01e4-498c-b454-ad04281406a2",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeTreasuryBar.ts b/assets/scripts/ui/life/cocos/LifeTreasuryBar.ts
+index 27e18209b..6f584aefe 100644
+--- a/assets/scripts/ui/life/cocos/LifeTreasuryBar.ts
++++ b/assets/scripts/ui/life/cocos/LifeTreasuryBar.ts
+@@ -1,16 +1,15 @@
+ /**
+- * LifeTreasuryBar — 生活圈右上角府庫條（精簡版）：黃金、銀兩兩個數字；有欠薪時在左側同一列補小紅點與季數。
++ * LifeTreasuryBar — 生活圈右上角府庫條（精簡版）：只顯示銀兩（1228-a：生活圈只看到一種錢）；有欠薪時在左側同一列補小紅點與季數。
+  *
+- * - 數值來源與大廳府庫條相同：黃金讀錢包 wallet 的 gold（生活圈實際扣的那本），銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
++ * - 數值來源與大廳府庫條相同：銀兩讀 session.silverLedger；欠薪判定沿用 PayrollStatusView 的 rosterArrearsBadgeView。不另存一份。
+  * - 版面：LifeLayoutMetrics.treasuryBarLayout 純函式；位置貼在時段徽章（ResolvedLifeLayout.slotBadge）正下方、右緣對齊，不蓋徽章。
+  * - 數字變動：每幀比對上一次的值；變動時短暫放大並變色（增＝綠黃、減＝紅），不影響其他邏輯。
+  * - 只顯示，不算數。讀取設定失敗（season-payroll／payroll-status-ui）就不掛，不靜默補值。
+- * - 文字全走 i18n（沿用既有鍵 UI_SHOP_TAB_GOLD、ui.resource.silver、ui.payroll.badge.owed）。
++ * - 文字全走 i18n（沿用既有鍵 ui.resource.silver、ui.payroll.badge.owed）。
+  */
+ import { _decorator, Color, Component, Graphics, Label, Layers, Node, UITransform } from 'cc';
+ import { type ArrearsBadgeView, parsePayrollStatusUiParams, rosterArrearsBadgeView, type PayrollStatusUiParams } from '../../../core/economy/PayrollStatusView';
+ import { parseSeasonPayrollConfig, type SeasonPayrollConfig } from '../../../core/economy/SeasonPayrollRule';
+-import { silverGoldHint } from '../../../shared/economy/CurrencyExchange';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import {
+     treasuryBarLayout, treasuryChangeKind, treasuryPulseScale, type Rect,
+@@ -42,7 +41,6 @@ export class LifeTreasuryBar extends Component {
+     private config: SeasonPayrollConfig | null = null;
+     private params: PayrollStatusUiParams | null = null;
+ 
+-    private prevGold: number | null = null;
+     private prevSilver: number | null = null;
+     private pulseElapsed = PULSE_SECONDS;
+     private pulseColor = NORMAL_COLOR;
+@@ -97,19 +95,12 @@ export class LifeTreasuryBar extends Component {
+         this.applyLayout();
+     }
+ 
+-    private barText(gold: number | null, silver: number): string {
+-        const t = (key: string): string => services().i18n.t(key);
+-        // 銀兩夠換 1 黃金以上才補「約合」：比率讀 CurrencyExchange 生效設定（企劃可改），存檔不存比率
+-        const hint = silverGoldHint(silver);
+-        const approx = hint ? `（≈ ${t('UI_SHOP_TAB_GOLD')} ${String(hint.gold)}）` : '';
+-        return `${t('UI_SHOP_TAB_GOLD')} ${gold === null ? '—' : String(gold)}  ${t('ui.resource.silver')} ${String(silver)}${approx}`;
++    private barText(silver: number): string {
++        return `${services().i18n.t('ui.resource.silver')} ${String(silver)}`;
+     }
+ 
+-    private readValues(): { gold: number | null; silver: number } {
+-        const session = services().session;
+-        let gold = 0;
+-        try { gold = services().wallet.balance('gold'); } catch { /* 未綁權威錢包時當 0 */ }
+-        return { gold, silver: session.silverLedger.silverBalance() };
++    private readValues(): { silver: number } {
++        return { silver: services().session.silverLedger.silverBalance() };
+     }
+ 
+     /** 欠薪文字（沒有欠薪回傳 null）：沿用既有鍵 ui.payroll.badge.owed */
+@@ -121,8 +112,8 @@ export class LifeTreasuryBar extends Component {
+     private applyLayout(): void {
+         if (!this.frame || !this.barBox || !this.barLabel || !this.arrearsBox || !this.arrearsDot || !this.arrearsLabel) return;
+         const { viewW, viewH, badge } = this.frame;
+-        const { gold, silver } = this.readValues();
+-        const text = this.barText(gold, silver);
++        const { silver } = this.readValues();
++        const text = this.barText(silver);
+         const owed = this.owedText();
+         const L = treasuryBarLayout(badge, viewW, viewH, text, owed);
+         this.laidOutRects = { bar: L.bar, arrears: owed !== null ? L.arrears : null };
+@@ -178,15 +169,12 @@ export class LifeTreasuryBar extends Component {
+             this.arrearsTimer = 0;
+             this.refreshArrears();
+         }
+-        const { gold, silver } = this.readValues();
+-        const goldKind = treasuryChangeKind(this.prevGold, gold);
+-        const silverKind = treasuryChangeKind(this.prevSilver, silver);
+-        if (goldKind !== 'none' || silverKind !== 'none') {
+-            const kind = goldKind !== 'none' ? goldKind : silverKind;
++        const { silver } = this.readValues();
++        const kind = treasuryChangeKind(this.prevSilver, silver);
++        if (kind !== 'none') {
+             this.pulseColor = kind === 'up' ? UP_COLOR : DOWN_COLOR;
+             this.pulseElapsed = 0;
+         }
+-        this.prevGold = gold;
+         this.prevSilver = silver;
+ 
+         if (this.pulseElapsed < PULSE_SECONDS) {
+@@ -199,7 +187,7 @@ export class LifeTreasuryBar extends Component {
+             this.barLabel.color = NORMAL_COLOR;
+         }
+ 
+-        const text = this.barText(gold, silver);
++        const text = this.barText(silver);
+         if (text !== this.laidOutText || this.owedText() !== this.laidOutOwed) this.applyLayout();
+     }
+ 
+diff --git a/i18n-requests/1228-a-life-silver.json b/i18n-requests/1228-a-life-silver.json
+new file mode 100644
+index 000000000..e8352a3e2
+--- /dev/null
++++ b/i18n-requests/1228-a-life-silver.json
+@@ -0,0 +1,82 @@
++{
++  "task": "1228-a 生活圈改銀兩",
++  "requests": [
++    {
++      "key": "life.shop.consume.menu_silver",
++      "zhTW": "花 {0} 銀{1}（心情+{2}）",
++      "screen": "生活圈店面消費鈕",
++      "maxWidth": 220,
++      "note": "{0}銀兩 {1}吃東西／品茶 {2}心情"
++    },
++    {
++      "key": "life.shop.consume.done_silver",
++      "zhTW": "花了 {0} 銀，心情 +{1}",
++      "screen": "生活圈提示",
++      "maxWidth": 260,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.wallet.held_silver",
++      "zhTW": "持有銀兩 {0}",
++      "screen": "生活圈店面面板",
++      "maxWidth": 220,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.cooking.reward_silver",
++      "zhTW": "銀兩 +{0}，心情 +{1}，烹飪經驗 +{2}",
++      "screen": "烹飪結算提示（功能目前關閉）",
++      "maxWidth": 320,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.listing_board.summary_silver",
++      "zhTW": "當季成交 {0} 筆（共 {1} 份），總計 {2} 銀兩",
++      "screen": "寄售看板摘要",
++      "maxWidth": 420,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.listing_board.row_silver",
++      "zhTW": "{0}　{1}　{2} 份　每份 {3} 銀兩",
++      "screen": "寄售看板列",
++      "maxWidth": 420,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.listing_board.bought_silver",
++      "zhTW": "已買進，付出 {0} 銀兩",
++      "screen": "寄售看板狀態列",
++      "maxWidth": 300,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.letters.btn.gift_silver",
++      "zhTW": "送 {0} 銀",
++      "screen": "來信回覆鈕",
++      "maxWidth": 160,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.letters.reply.gift_silver",
++      "zhTW": "已花 {0} 銀，{1}的私房錢增加了（一封只能送一次）",
++      "screen": "來信回覆結果",
++      "maxWidth": 420,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.letters.gift_refuse.insufficient_silver",
++      "zhTW": "銀兩不夠，要 {0} 銀（沒有扣款）",
++      "screen": "來信拒絕提示",
++      "maxWidth": 360,
++      "note": "生活圈改收銀兩"
++    },
++    {
++      "key": "life.market.consign_sold_silver",
++      "zhTW": "寄售成交：得銀兩 {0}",
++      "screen": "寄售看板、季末與時段提示",
++      "maxWidth": 320,
++      "note": "{0}銀兩"
++    }
++  ]
++}
+diff --git a/tests/LifeChatModel.test.ts b/tests/LifeChatModel.test.ts
+index e29d01123..83b68b088 100644
+--- a/tests/LifeChatModel.test.ts
++++ b/tests/LifeChatModel.test.ts
+@@ -1,6 +1,6 @@
+ /** LifeChatModel.test.ts — 讀信畫面：句子對應、分串、未讀、排版不出界 */
+ import {
+-    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LETTER_GIFT_GOLD, LifeChatReadMemory, LifeLetterReplies,
++    buildThreads, chatWindowStart, layoutLifeChat, lineForEvent, LETTER_GIFT_PERSONAL, LETTER_GIFT_SILVER, LifeChatReadMemory, LifeLetterReplies,
+     planLetterGift, type LifeChatLines, type LifeChatSource,
+ } from '../assets/scripts/ui/life/LifeChatModel';
+ import { ECONOMY_SAVE_DEFAULT, type EconomySaveSlice } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+@@ -95,17 +95,20 @@ export function createLifeLetterGiftSuite(): TestSuite {
+         personalGold: { 'guan-yu': 5 },
+     });
+ 
+-    suite.test('送點錢：府庫扣固定金額、私房錢加同額；府庫不足一毛不扣', () => {
+-        const ok = planLetterGift(econ(100), 'guan-yu', LETTER_GIFT_GOLD);
++    suite.test('送點錢：花家族銀兩、私房錢照舊 +20、府庫不動；銀兩不足一毛不扣', () => {
++        assert.equals(20, LETTER_GIFT_SILVER);
++        assert.equals(20, LETTER_GIFT_PERSONAL);
++        const plan = (e: EconomySaveSlice | null, id: string, silver: number) => planLetterGift(e, id, LETTER_GIFT_SILVER, LETTER_GIFT_PERSONAL, silver);
++        const ok = plan(econ(100), 'guan-yu', 20);
+         assert.isTrue(ok.ok === true);
+         if (ok.ok) {
+-            assert.isTrue(ok.economy.treasury.gold === 100 - LETTER_GIFT_GOLD);
+-            assert.isTrue(ok.economy.personalGold['guan-yu'] === 5 + LETTER_GIFT_GOLD);
++            assert.equals(100, ok.economy.treasury.gold);
++            assert.equals(5 + LETTER_GIFT_PERSONAL, ok.economy.personalGold['guan-yu']);
+         }
+-        const low = planLetterGift(econ(LETTER_GIFT_GOLD - 1), 'guan-yu', LETTER_GIFT_GOLD);
+-        assert.isTrue(low.ok === false && low.reason === 'insufficient-treasury');
+-        assert.isTrue(planLetterGift(null, 'guan-yu', LETTER_GIFT_GOLD).ok === false);
+-        assert.isTrue(planLetterGift(econ(100), '', LETTER_GIFT_GOLD).ok === false);
++        const low = plan(econ(100), 'guan-yu', 19);
++        assert.isTrue(low.ok === false && low.reason === 'insufficient-silver');
++        assert.isTrue(plan(null, 'guan-yu', 100).ok === false);
++        assert.isTrue(plan(econ(100), '', 100).ok === false);
+     });
+ 
+     suite.test('同一封只能回一次：回覆狀態記下後就不再出鈕', () => {
+diff --git a/tests/LifeCurrencyExchange.test.ts b/tests/LifeCurrencyExchange.test.ts
+index 9671b9da1..17d8f1f19 100644
+--- a/tests/LifeCurrencyExchange.test.ts
++++ b/tests/LifeCurrencyExchange.test.ts
+@@ -9,7 +9,7 @@ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import {
+     CURRENCY_EXCHANGE_SCHEMA, DEFAULT_CURRENCY_EXCHANGE, SHOP_CURRENCY, TREASURY_CURRENCY,
+-    getCurrencyExchangeConfig, goldToSilver, silverGoldHint, normalizeCurrencyExchangeConfig, setCurrencyExchangeConfig, silverToGold, trySpend,
++    getCurrencyExchangeConfig, goldToSilver, normalizeCurrencyExchangeConfig, setCurrencyExchangeConfig, silverToGold, trySpend,
+ } from '../assets/scripts/shared/economy/CurrencyExchange';
+ import { marketSellSilverText } from '../assets/scripts/ui/life/LifeMarketSellPanelModel';
+ import {
+@@ -116,21 +116,9 @@ export function createLifeCurrencyExchangeSuite(): TestSuite {
+         assert.equals(3, q.left);
+     });
+ 
+-    suite.test('畫面提示讀生效比率：改參數後「約合黃金」跟著變，不夠 1 金不顯示', () => {
+-        const before = getCurrencyExchangeConfig();
+-        try {
+-            setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, provisional: true, silverPerGold: 100 });
+-            assert.isTrue(silverGoldHint(99) === null, '99 銀兩不夠 1 金，不顯示');
+-            assert.isTrue(silverGoldHint(250)?.gold === 2, '100 比率：250 銀兩約 2 金');
+-            const t = (key: string, ...a: string[]): string => (key === 'UI_SHOP_TAB_GOLD' ? '黃金' : `銀兩 ${a[0]}`);
+-            assert.isTrue(marketSellSilverText(250, t) === '銀兩 250（≈ 黃金 2）', '雜貨鋪銀兩列補約合黃金');
+-            assert.isTrue(marketSellSilverText(50, t) === '銀兩 50', '不足 1 金維持原樣');
+-            setCurrencyExchangeConfig({ schema: CURRENCY_EXCHANGE_SCHEMA, provisional: true, silverPerGold: 50 });
+-            assert.isTrue(silverGoldHint(250)?.gold === 5, '改成 50 比率：250 銀兩約 5 金');
+-            assert.isTrue(marketSellSilverText(250, t) === '銀兩 250（≈ 黃金 5）', '雜貨鋪銀兩列跟著新比率');
+-        } finally {
+-            setCurrencyExchangeConfig(before);
+-        }
++    suite.test('雜貨鋪銀兩列只顯示銀兩，不再附約合黃金', () => {
++        const t = (key: string, ...a: string[]): string => `銀兩 ${a[0] ?? key}`;
++        assert.isTrue(marketSellSilverText(250, t) === '銀兩 250');
+     });
+ 
+     suite.test('存檔不存匯率：存檔服務與家族存檔欄位都不含 silverPerGold', () => {
+diff --git a/tests/LifeListingBoardModel.test.ts b/tests/LifeListingBoardModel.test.ts
+index c1cf1a8e7..78971b196 100644
+--- a/tests/LifeListingBoardModel.test.ts
++++ b/tests/LifeListingBoardModel.test.ts
+@@ -47,7 +47,7 @@ export function createLifeListingBoardModelSuite(): TestSuite {
+             listing({ id: 'b', settledAt: 6, count: 3, unitPriceGold: 5 }),
+             listing({ id: 'c', settledAt: 5, count: 9, unitPriceGold: 9 }),
+         ];
+-        assert.equals('life.listing_board.summary|2|5|35', buildSeasonSummaryText(settled, 6, t));
++        assert.equals('life.listing_board.summary_silver|2|5|70', buildSeasonSummaryText(settled, 6, t));
+     });
+ 
+     suite.test('成交摘要：本季無成交時回空狀態摘要', () => {
+@@ -90,7 +90,7 @@ export function createLifeListingBoardModelSuite(): TestSuite {
+ 
+     suite.test('列文字：賣家、品名、數量、單價依序組裝', () => {
+         const screen = buildListingBoardScreen({ listings: [listing({ id: 'a' })], settled: [], season: 6 }, LABELS, params, t);
+-        assert.equals('life.listing_board.row|甲|工藝品|3|20', formatListingRowText(screen.view.rows[0], t));
++        assert.equals('life.listing_board.row_silver|甲|工藝品|3|40', formatListingRowText(screen.view.rows[0], t));
+     });
+ 
+     suite.test('名稱查詢：武將名由名冊查出，列文字顯示名字而非 id', () => {
+diff --git a/tests/LifeShopConsume.test.ts b/tests/LifeShopConsume.test.ts
+index af2a237dc..720f1bb94 100644
+--- a/tests/LifeShopConsume.test.ts
++++ b/tests/LifeShopConsume.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * LifeShopConsume.test.ts — 生活圈店面消費（PM 12/18：食物店＝花 15 金、心情 +1、每季 3 次）
++ * LifeShopConsume.test.ts — 生活圈店面消費（PM 12/18：食物店＝花 25 銀、心情 +1、每季 3 次）
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { consumeAtShop, clampMood, type ShopConsumeWallet } from '../assets/scripts/core/life/ShopConsume';
+@@ -7,29 +7,29 @@ import { consumeAtShop, clampMood, type ShopConsumeWallet } from '../assets/scri
+ function wallet(gold: number): ShopConsumeWallet & { gold: number } {
+     const w = {
+         gold,
+-        balance(c: string) { return c === 'gold' ? w.gold : 0; },
+-        spend(c: string, amt: number) { if (c !== 'gold' || w.gold < amt) return false; w.gold -= amt; return true; },
++        balance(c: string) { return c === 'silver' ? w.gold : 0; },
++        spend(c: string, amt: number) { if (c !== 'silver' || w.gold < amt) return false; w.gold -= amt; return true; },
+     };
+     return w;
+ }
+ 
+-const FOOD = { goldCost: 15, moodDelta: 1, perSeasonLimit: 3 };
++const FOOD = { silverCost: 25, moodDelta: 1, perSeasonLimit: 3 };
+ 
+ export function createLifeShopConsumeSuite(): TestSuite {
+     const suite = new TestSuite('LifeShopConsume（店面消費）');
+ 
+-    suite.test('成功：扣 15 金、心情 +1、次數 +1', () => {
++    suite.test('成功：扣 25 銀、心情 +1、次數 +1', () => {
+         const w = wallet(100);
+         const r = consumeAtShop({ rule: FOOD, wallet: w, countSoFar: 0, mood: 0 });
+         assert.isTrue(r.ok);
+         if (!r.ok) return;
+-        assert.equals(r.goldSpent, 15);
++        assert.equals(r.silverSpent, 25);
+         assert.equals(r.newMood, 1);
+         assert.equals(r.count, 1);
+-        assert.equals(w.gold, 85);
++        assert.equals(w.gold, 75);
+     });
+ 
+-    suite.test('每季第 4 次被擋（limit），不扣金', () => {
++    suite.test('每季第 4 次被擋（limit），不扣銀', () => {
+         const w = wallet(100);
+         const r = consumeAtShop({ rule: FOOD, wallet: w, countSoFar: 3, mood: 0 });
+         assert.equals(r.ok, false);
+@@ -37,11 +37,11 @@ export function createLifeShopConsumeSuite(): TestSuite {
+         assert.equals(w.gold, 100);
+     });
+ 
+-    suite.test('金幣不足回 poor，不扣金、不加心情', () => {
+-        const w = wallet(14);
++    suite.test('銀兩不足回 poor，不扣銀、不加心情', () => {
++        const w = wallet(24);
+         const r = consumeAtShop({ rule: FOOD, wallet: w, countSoFar: 0, mood: 0 });
+         assert.equals(!r.ok && r.reason, 'poor');
+-        assert.equals(w.gold, 14);
++        assert.equals(w.gold, 24);
+     });
+ 
+     suite.test('沒有消費規則的店回 no-rule', () => {
+diff --git a/tests/LifeShopConsumeTable.test.ts b/tests/LifeShopConsumeTable.test.ts
+index c4884aadb..453ad3211 100644
+--- a/tests/LifeShopConsumeTable.test.ts
++++ b/tests/LifeShopConsumeTable.test.ts
+@@ -12,9 +12,9 @@ export function createLifeShopConsumeTableSuite(): TestSuite {
+     const suite = new TestSuite('LifeShopConsumeTable（店面消費表）');
+ 
+     suite.test('每列花費與心情為正、季上限為正整數', () => {
+-        const shops = (JSON.parse(fs.readFileSync(DATA, 'utf8')) as { shops: Record<string, { goldCost: number; moodDelta: number; perSeasonLimit: number }> }).shops;
++        const shops = (JSON.parse(fs.readFileSync(DATA, 'utf8')) as { shops: Record<string, { silverCost: number; moodDelta: number; perSeasonLimit: number }> }).shops;
+         for (const [id, s] of Object.entries(shops)) {
+-            assert.isTrue(s.goldCost > 0, `${id} goldCost 必須為正`);
++            assert.isTrue(s.silverCost > 0, `${id} silverCost 必須為正`);
+             assert.isTrue(s.moodDelta > 0, `${id} moodDelta 必須為正`);
+             assert.isTrue(Number.isInteger(s.perSeasonLimit) && s.perSeasonLimit > 0, `${id} perSeasonLimit 必須為正整數`);
+         }
+diff --git a/tests/LifeShopEntryKinds.test.ts b/tests/LifeShopEntryKinds.test.ts
+index 7eeaf5b0b..3466684a5 100644
+--- a/tests/LifeShopEntryKinds.test.ts
++++ b/tests/LifeShopEntryKinds.test.ts
+@@ -192,7 +192,7 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
+         assert.isTrue(ps.indexOf('console.warn(`[shopEntry] ${venueId} 按鈕與入口清單不一致`);') >= 0, '按鈕與清單不一致會回報');
+         const kinds = read('assets/scripts/ui/life/LifeShopEntryKinds.ts');
+         // work_labor 已於 46069cfaeb 停用（改由來打工鈕接進工作店），場景不再產生該按鈕，故不列入兩邊對照
+-        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_play','trade_shop', 'trade_talk', 'bank_exchange', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
++        for (const id of ['consume', 'cooking', 'story_listen', 'story_enter', 'work_play','trade_shop', 'trade_talk', 'bank_talk', 'market_sell', 'listing_board', 'horse_market', 'stable', 'play', 'look']) {
+             assert.isTrue(ps.indexOf(`'${id}'`) >= 0 && kinds.indexOf(`'${id}'`) >= 0, `id ${id} 兩邊都要有`);
+         }
+     });
+@@ -200,10 +200,10 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
+     return suite;
+ }
+ 
+-/** 四語真實標籤：從 i18n 讀，{0}/{1}/{2} 代入雜貨鋪真實設定（life-shop-consume.json：15 金、食物、心情 +1） */
++/** 四語真實標籤：從 i18n 讀，{0}/{1}/{2} 代入雜貨鋪真實設定（life-shop-consume.json：25 銀、食物、心情 +1） */
+ const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'];
+ const I18N = (lang: string): Record<string, string> => JSON.parse(read(`assets/resources/i18n/${lang}.json`));
+-const CONSUME_CFG = JSON.parse(read('assets/resources/data/life-shop-consume.json')).shops.mkt_grocery as { goldCost: number; moodDelta: number };
++const CONSUME_CFG = JSON.parse(read('assets/resources/data/life-shop-consume.json')).shops.mkt_grocery as { silverCost: number; moodDelta: number };
+ function groceryLabels(lang: string): Record<string, string> {
+     const t = I18N(lang);
+     const need = (k: string): string => {
+@@ -211,7 +211,8 @@ function groceryLabels(lang: string): Record<string, string> {
+         return t[k];
+     };
+     const verb = need('life.shop.consume.verb.food');
+-    const menu = need('life.shop.consume.menu').replace('{0}', String(CONSUME_CFG.goldCost)).replace('{1}', verb).replace('{2}', String(CONSUME_CFG.moodDelta));
++    // 銀兩新鍵併入總檔前，用舊鍵的長度量版面（只差一個幣名字）
++    const menu = (t['life.shop.consume.menu_silver'] ?? need('life.shop.consume.menu')).replace('{0}', String(CONSUME_CFG.silverCost)).replace('{1}', verb).replace('{2}', String(CONSUME_CFG.moodDelta));
+     return {
+         play: need('life.shop_game.play'), look: need('life.shop_game.enter'),
+         market_sell: need('life.market_sell.title'), listing_board: need('life.listing_board.title'), consume: menu,
+diff --git a/tests/LifeStorySave.test.ts b/tests/LifeStorySave.test.ts
+index deb16e731..e129d89b1 100644
+--- a/tests/LifeStorySave.test.ts
++++ b/tests/LifeStorySave.test.ts
+@@ -17,7 +17,7 @@ import type { LifeHappening, LifeHappeningKind } from '../assets/scripts/core/li
+ import { isLifeBondsEnabled, lifeBondsHeldBackRoots, setLifeBondsEnabled } from '../assets/scripts/core/life/LifeBonds';
+ import { validateSyncFullSaveKeys, validateSyncPatchValues } from '../server/schema/sync06-patch-whitelist';
+ import {
+-    buildThreads, LETTER_GIFT_GOLD, letterReplyOf, LifeLetterReplies, replyToLetter, type LifeChatBubble, type LifeChatLines,
++    buildThreads, LETTER_GIFT_PERSONAL, LETTER_GIFT_SILVER, letterReplyOf, LifeLetterReplies, replyToLetter, type LifeChatBubble, type LifeChatLines,
+ } from '../assets/scripts/ui/life/LifeChatModel';
+ import { ECONOMY_SAVE_DEFAULT } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+ import rules from '../assets/resources/data/life-story-rules.json';
+@@ -467,41 +467,44 @@ export function createLifeStorySyncSuite(): TestSuite {
+         const memory = new LifeLetterReplies();
+         const first = lettersOf(s).find((b) => b.speakerId === 'g_a')!;
+         const snapshots: any[] = [];
++        let silver = 100;
++        const purse = { balance: () => silver, spend: (_c: string, n: number) => { if (silver < n) return false; silver -= n; return true; } };
+         const spy = {
+             get economySlice() { return s.economySlice; },
+             replyLifeLetter: s.replyLifeLetter.bind(s),
+             commitEconomySlice: s.commitEconomySlice.bind(s),
+             save: async () => { snapshots.push(await s.save()); },
+         };
+-        assert.isTrue((await replyToLetter(spy, first, 'gift', memory)).ok);
++        assert.isTrue((await replyToLetter(spy, first, 'gift', memory, purse)).ok);
+         assert.equals(1, snapshots.length);
+-        assert.equals(100 - LETTER_GIFT_GOLD, snapshots[0].economy.treasury.gold);
++        assert.equals(100, snapshots[0].economy.treasury.gold);
++        assert.equals(100 - LETTER_GIFT_SILVER, silver);
+         assert.equals('gift', snapshots[0].lifeStory.big[0].ra);
+         assert.equals('gift', snapshots[0].lifeStory.pairs['g_a|g_b'][0].ra);
+         const r = await reload(adapter);
+         const same = lettersOf(r).filter((b) => b.speakerId === 'g_a');
+         assert.equals(2, same.length);
+         assert.isTrue(same.every((b) => letterReplyOf(b, new LifeLetterReplies()) === 'gift'));
+-        for (const b of same) assert.isTrue((await replyToLetter(r, b, 'gift', new LifeLetterReplies())).ok === false);
++        for (const b of same) assert.isTrue((await replyToLetter(r, b, 'gift', new LifeLetterReplies(), purse)).ok === false);
+         // 畫面拿舊泡泡再按一次也不扣
+-        assert.isTrue((await replyToLetter(r, first, 'gift', new LifeLetterReplies())).ok === false);
+-        assert.equals(100 - LETTER_GIFT_GOLD, r.economySlice!.treasury.gold);
+-        assert.equals(LETTER_GIFT_GOLD, r.economySlice!.personalGold['g_a']);
++        assert.isTrue((await replyToLetter(r, first, 'gift', new LifeLetterReplies(), purse)).ok === false);
++        assert.equals(100, r.economySlice!.treasury.gold);
++        assert.equals(LETTER_GIFT_PERSONAL, r.economySlice!.personalGold['g_a']);
+         assert.isTrue(lettersOf(r).filter((b) => b.speakerId === 'g_b').every((b) => b.replied === null));
+         // pairs 被新事件擠掉後，big 副本仍記得
+         [3, 4, 5].forEach((season) => r.recordLifeStory(pairEv('g_a', 'g_b', season)));
+         assert.isTrue(lettersOf(r).some((b) => b.ref!.season === 2 && b.speakerId === 'g_a' && b.replied === 'gift'));
+     });
+ 
+-    suite.test('知道了、叫他回來也記進存檔；府庫不足不記', async () => {
++    suite.test('知道了、叫他回來也記進存檔；銀兩不足不記', async () => {
+         // 要雙方都有台詞，用真的規則 id
+         const { s, adapter } = await withLetters([{ ...pairEv('g_a', 'g_b', 1), extra: { ruleId: rules.rules[0].id } }]);
+         const of = (g: GameSession, id: string): LifeChatBubble => lettersOf(g).find((b) => b.speakerId === id)!;
+-        assert.isTrue((await replyToLetter(s, of(s, 'g_a'), 'ack', new LifeLetterReplies())).ok);
+-        s.commitEconomySlice({ ...s.economySlice!, treasury: { gold: 0, grain: 0 } });
+-        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'gift', new LifeLetterReplies())).ok === false);
++        const purse = { balance: () => 0, spend: () => false };
++        assert.isTrue((await replyToLetter(s, of(s, 'g_a'), 'ack', new LifeLetterReplies(), purse)).ok);
++        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'gift', new LifeLetterReplies(), purse)).ok === false);
+         assert.equals(null, of(s, 'g_b').replied);
+-        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'recall', new LifeLetterReplies())).ok);
++        assert.isTrue((await replyToLetter(s, of(s, 'g_b'), 'recall', new LifeLetterReplies(), purse)).ok);
+         const r = await reload(adapter);
+         assert.equals('ack', of(r, 'g_a').replied);
+         assert.equals('recall', of(r, 'g_b').replied);
+@@ -511,7 +514,7 @@ export function createLifeStorySyncSuite(): TestSuite {
+         const { s } = await withLetters([pairEv('g_a', 'g_b', 1), pairEv('g_a', 'g_b', 1)]);
+         const mine = (): LifeChatBubble[] => lettersOf(s).filter((b) => b.speakerId === 'g_a' && b.id.indexOf('g_a#') === 0);
+         assert.equals(2, mine().length);
+-        await replyToLetter(s, mine()[0], 'ack', new LifeLetterReplies());
++        await replyToLetter(s, mine()[0], 'ack', new LifeLetterReplies(), { balance: () => 0, spend: () => false });
+         assert.equals('ack', mine()[0].replied);
+         assert.equals(null, mine()[1].replied);
+         const story = JSON.parse(JSON.stringify(s.lifeStory));
+diff --git a/tests/MarketPlayerListing.test.ts b/tests/MarketPlayerListing.test.ts
+index 9e07ac85b..87ce74e14 100644
+--- a/tests/MarketPlayerListing.test.ts
++++ b/tests/MarketPlayerListing.test.ts
+@@ -7,7 +7,7 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { createListing } from '../assets/scripts/core/economy/MarketListingModel';
+-import { planPlayerListing, planTreasuryPurchase, PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
++import { planPlayerListing, planSilverPurchase, PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+ import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+ 
+ function listingOf(id: string, sellerId = 'general-a', count = 3, unitPriceGold = 20): MarketListing {
+@@ -21,7 +21,7 @@ function economyWith(gold: number, sellerGold = 0): EconomySaveSlice {
+ }
+ 
+ export function createPlayerMarketListingSuite(): TestSuite {
+-    const suite = new TestSuite('PlayerMarketListing (玩家上架／府庫黃金買進 PROG-2-12510)');
++    const suite = new TestSuite('PlayerMarketListing (玩家上架／家族銀兩買進 PROG-2-12510)');
+ 
+     suite.test('上架：庫存不足、數量或單價不合法皆拒絕', () => {
+         const base = { listingId: 'player:3:1', itemId: 'tea', season: 3 };
+@@ -44,36 +44,29 @@ export function createPlayerMarketListingSuite(): TestSuite {
+         assert.equals(3, res.listing.createdSeason);
+     });
+ 
+-    suite.test('府庫買進：府庫扣全額、賣家加全額，掛單標記成交（守恆）', () => {
++    suite.test('銀兩買進：付兩倍標價、府庫不動、賣家私房加原單位全額，掛單標記成交', () => {
+         const listings = [listingOf('L1', 'general-a', 3, 20)];
+-        const res = planTreasuryPurchase({ listings, economy: economyWith(100, 5), listingId: 'L1', settledSeason: 4 });
++        const res = planSilverPurchase({ listings, economy: economyWith(100, 5), silverBalance: 120, listingId: 'L1', settledSeason: 4 });
+         assert.equals(true, res.ok);
+         if (!res.ok) return;
+-        assert.equals(60, res.price);
+-        assert.equals(40, res.economy.treasury.gold);
++        assert.equals(120, res.price);
++        assert.equals(100, res.economy.treasury.gold);
+         assert.equals(65, res.economy.personalGold['general-a']);
+         assert.equals(4, res.listings[0].settledAt as number);
+         assert.equals(PLAYER_SELLER_ID, res.listings[0].buyerId as string);
+-        // 守恆：府庫減少量 = 賣家增加量
+-        assert.equals(100 - 40, 65 - 5);
+         // 輸入不被修改
+         assert.equals(null, listings[0].settledAt);
+     });
+ 
+-    suite.test('府庫買進拒絕：找不到、已成交、府庫未建、黃金不足、買自己的掛單', () => {
++    suite.test('銀兩買進拒絕：找不到、已成交、未開帳、銀兩不足、買自己的掛單', () => {
+         const listings = [listingOf('L1')];
+-        const missing = planTreasuryPurchase({ listings, economy: economyWith(100), listingId: 'NOPE', settledSeason: 4 });
+-        assert.equals('not-found', (missing as { reason: string }).reason);
+-        const settled = [{ ...listingOf('L2'), settledAt: 2, buyerId: 'x' }];
+-        const done = planTreasuryPurchase({ listings: settled, economy: economyWith(100), listingId: 'L2', settledSeason: 4 });
+-        assert.equals('already-settled', (done as { reason: string }).reason);
+-        const noTreasury = planTreasuryPurchase({ listings, economy: null, listingId: 'L1', settledSeason: 4 });
+-        assert.equals('no-treasury', (noTreasury as { reason: string }).reason);
+-        const poor = planTreasuryPurchase({ listings, economy: economyWith(10), listingId: 'L1', settledSeason: 4 });
+-        assert.equals('insufficient-gold', (poor as { reason: string }).reason);
+-        const own = [listingOf('L3', PLAYER_SELLER_ID)];
+-        const self = planTreasuryPurchase({ listings: own, economy: economyWith(100), listingId: 'L3', settledSeason: 4 });
+-        assert.equals('self-listing', (self as { reason: string }).reason);
++        const buy = (list: MarketListing[], economy: EconomySaveSlice | null, listingId: string, silverBalance = 1000) =>
++            planSilverPurchase({ listings: list, economy, silverBalance, listingId, settledSeason: 4 }) as { reason: string };
++        assert.equals('not-found', buy(listings, economyWith(100), 'NOPE').reason);
++        assert.equals('already-settled', buy([{ ...listingOf('L2'), settledAt: 2, buyerId: 'x' }], economyWith(100), 'L2').reason);
++        assert.equals('no-treasury', buy(listings, null, 'L1').reason);
++        assert.equals('insufficient-silver', buy(listings, economyWith(100), 'L1', 119).reason);
++        assert.equals('self-listing', buy([listingOf('L3', PLAYER_SELLER_ID)], economyWith(100), 'L3').reason);
+     });
+ 
+     return suite;
+diff --git a/tests/MarketPlayerListingE2E.test.ts b/tests/MarketPlayerListingE2E.test.ts
+index 018f1eea9..958679ffd 100644
+--- a/tests/MarketPlayerListingE2E.test.ts
++++ b/tests/MarketPlayerListingE2E.test.ts
+@@ -1,5 +1,5 @@
+-import { playerSaleSplit } from '../assets/scripts/core/economy/PlayerMarketListing';
+-import { buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
++import { playerSaleSilver } from '../assets/scripts/core/economy/PlayerMarketListing';
++import { applyWalletDeltas, buildSaleDeltas } from '../assets/scripts/core/economy/EconomyWalletModel';
+ /**
+  * MarketPlayerListingE2E.test.ts — 玩家上架／府庫黃金買進走真實背包路徑（PROG-2-12510）
+  *
+@@ -13,6 +13,8 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import familyJson from '../assets/resources/data/family-config.json';
+ import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
+ import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
+ import { PLAYER_SELLER_ID } from '../assets/scripts/core/economy/PlayerMarketListing';
+@@ -42,7 +44,8 @@ function makeRig(adapter: MemoryStorageAdapter = new MemoryStorageAdapter()): Ri
+     session.setRosterStore(new InMemoryRosterStore([]));
+     session.setSaveService(store);
+     session.setRandomSource(() => 0.4);
+-    bundle.setWallet(new FakeWallet());
++    session.configureFamily(familyJson);
++    bundle.setWallet(new SilverRoutedWallet(new FakeWallet(), session.silverLedger));
+     bundle.setItemAuthority(session.itemAuthority());
+     session.setItemApi(bundle.api);
+     return { session, api: bundle.api };
+@@ -138,32 +141,39 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
+         assert.equals(1, rig.session.marketListings.length);
+     });
+ 
+-    suite.test('buyMarketListing：府庫扣款、賣家加錢、貨入庫、掛單成交', async () => {
++    suite.test('buyMarketListing：扣家族銀兩兩倍標價、府庫不動、賣家加私房、貨入庫、掛單成交', async () => {
+         const rig = makeRig();
+         inject(rig.session, { treasury: { gold: 100, grain: 0 }, personalGold: { gen_x: 5 } }, [{ ...OTHER }]);
++        const before = rig.session.silverLedger.silverBalance();
+         const res = await rig.session.buyMarketListing('npc:1');
+         assert.equals(true, res.ok);
+-        assert.equals(60, (res as { price: number }).price);
+-        assert.equals(40, rig.session.treasuryGold as number);
++        assert.equals(120, (res as { price: number }).price);
++        assert.equals(before - 120, rig.session.silverLedger.silverBalance());
++        assert.equals(100, rig.session.treasuryGold as number);
++        assert.equals(65, rig.session.economySlice!.personalGold['gen_x']);
+         assert.equals(2, await countOf(rig));
+         assert.equals(true, rig.session.marketListings[0].settledAt !== null);
+     });
+ 
+-    suite.test('buyMarketListing：黃金不足、府庫未建、重複購買皆不入庫、狀態不變', async () => {
++    suite.test('buyMarketListing：銀兩不足、未開帳、重複購買皆不入庫、狀態不變', async () => {
+         const rig = makeRig();
+-        inject(rig.session, { treasury: { gold: 10, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
++        inject(rig.session, { treasury: { gold: 500, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
++        const all = rig.session.silverLedger.silverBalance();
++        rig.session.silverLedger.spendSilver(all - 119);
+         const poor = await rig.session.buyMarketListing('npc:1');
+-        assert.equals('insufficient-gold', (poor as { reason: string }).reason);
++        assert.equals('insufficient-silver', (poor as { reason: string }).reason);
+         assert.equals(0, await countOf(rig));
+-        assert.equals(10, rig.session.treasuryGold as number);
++        assert.equals(119, rig.session.silverLedger.silverBalance());
+         inject(rig.session, null, [{ ...OTHER }]);
+         const none = await rig.session.buyMarketListing('npc:1');
+         assert.equals('no-treasury', (none as { reason: string }).reason);
++        rig.session.silverLedger.creditSilver(500);
+         inject(rig.session, { treasury: { gold: 500, grain: 0 }, personalGold: {} }, [{ ...OTHER }]);
+         assert.equals(true, (await rig.session.buyMarketListing('npc:1')).ok);
+         const again = await rig.session.buyMarketListing('npc:1');
+         assert.equals('already-settled', (again as { reason: string }).reason);
+         assert.equals(2, await countOf(rig));
++        assert.equals(499, rig.session.silverLedger.silverBalance());
+     });
+ 
+     suite.test('下架：分季拆單只退未成交筆（掛出＝已售＋退回），連按只退一次，讀檔後仍守恆', async () => {
+@@ -204,15 +214,18 @@ export function createMarketPlayerListingE2ESuite(): TestSuite {
+         assert.equals(0, await countOf(rig));
+     });
+ 
+-    suite.test('寄售成交顯示的入府庫／你得＝實際分帳：NPC 不收稅、武將收稅', () => {
+-        const npc = playerSaleSplit([{ price: 100, buyerId: 'npc:collector' }], 0.8, 0.05);
+-        assert.equals(80, npc.treasury);
+-        assert.equals(20, npc.seller);
+-        const general = playerSaleSplit([{ price: 100, buyerId: 'g1' }], 0.8, 0.05);
++    suite.test('寄售成交：稅後全額×2 進銀兩、府庫與私房不動；NPC 不收稅、武將收稅', () => {
++        assert.equals(200, playerSaleSilver([{ price: 100, buyerId: 'npc:collector' }], 0.05).silver);
++        assert.equals(190, playerSaleSilver([{ price: 100, buyerId: 'g1' }], 0.05).silver);
+         const real = buildSaleDeltas({ eventId: 'x', buyerId: 'g1', sellerId: 'player', price: 100, timestamp: 0, treasuryShare: 0.8, taxRate: 0.05, itemLabel: '' });
+         if (real.ok !== true) throw new Error('split');
+-        assert.equals(real.treasuryPart, general.treasury);
+-        assert.equals(real.sellerPart, general.seller);
++        assert.equals(0, real.treasuryPart);
++        assert.equals(95, real.sellerPart);
++        const applied = applyWalletDeltas({ treasury: { gold: 7, grain: 0 }, personalGold: { g1: 100 } }, real.batch);
++        if (applied.ok !== true) throw new Error(applied.reason);
++        assert.equals(7, applied.state.treasury.gold);
++        assert.equals(0, applied.state.personalGold.g1);
++        assert.equals(undefined, applied.state.personalGold.player);
+     });
+ 
+     return suite;
+diff --git a/tests/SlowSaveDoubleTapMarket.test.ts b/tests/SlowSaveDoubleTapMarket.test.ts
+index 116363b82..69618d56e 100644
+--- a/tests/SlowSaveDoubleTapMarket.test.ts
++++ b/tests/SlowSaveDoubleTapMarket.test.ts
+@@ -3,6 +3,8 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { slowSaveRig } from './helpers/slowSaveRig';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import familyJson from '../assets/resources/data/family-config.json';
+ import { DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
+ import type { EconomySaveSlice, MarketListing } from '../assets/scripts/core/shared-base/SharedBaseTypes';
+ 
+@@ -13,11 +15,13 @@ const listing = (id: string): MarketListing => ({ id, sellerId: 'gen_x', itemId:
+ 
+ async function rig(gold = 1000) {
+     const r = slowSaveRig();
++    r.session.configureFamily(familyJson);
++    r.bundle.setWallet(new SilverRoutedWallet(null, r.session.silverLedger));
+     await r.session.save();
+     const s = r.session as any;
+     s._economy = { treasury: { gold, grain: 0 }, personalGold: {} } as unknown as EconomySaveSlice;
+     s._marketListings = [listing('npc:1')];
+-    return { ...r, s, gold: (): number => s._economy.treasury.gold };
++    return { ...r, s, gold: (): number => s._economy.treasury.gold, silver: (): number => r.session.silverLedger.silverBalance() };
+ }
+ 
+ export function createSlowSaveDoubleTapMarketSuite(): TestSuite {
+@@ -31,7 +35,8 @@ export function createSlowSaveDoubleTapMarketSuite(): TestSuite {
+         assert.isTrue(a.ok);
+         assert.isFalse(b.ok);
+         assert.equals(2, r.session.itemCount(ITEM_ID));
+-        assert.equals(940, r.gold());
++        assert.equals(familyJson.startingSilver - 120, r.silver());
++        assert.equals(1000, r.gold());
+     });
+ 
+     suite.test('等待期間府庫的其他收入不被蓋掉', async () => {
+@@ -41,18 +46,20 @@ export function createSlowSaveDoubleTapMarketSuite(): TestSuite {
+         r.s._economy = { ...r.s._economy, treasury: { ...r.s._economy.treasury, gold: r.gold() + 500 } };
+         assert.isTrue((await buying).ok);
+         await saving;
+-        assert.equals(1440, r.gold());
++        assert.equals(1500, r.gold());
++        assert.equals(familyJson.startingSilver - 120, r.silver());
+     });
+ 
+-    suite.test('等待期間府庫被花光：不成交，入庫的貨退回', async () => {
++    suite.test('等待期間銀兩被花光：不成交，入庫的貨退回', async () => {
+         const r = await rig();
+         const saving = r.startSlowSave();
+         const buying = r.session.buyMarketListing('npc:1');
+-        r.s._economy = { ...r.s._economy, treasury: { ...r.s._economy.treasury, gold: 10 } };
++        r.session.silverLedger.spendSilver(familyJson.startingSilver - 10);
+         assert.isFalse((await buying).ok);
+         await saving;
+         assert.equals(0, r.session.itemCount(ITEM_ID));
+-        assert.equals(10, r.gold());
++        assert.equals(10, r.silver());
++        assert.equals(1000, r.gold());
+         assert.equals(null, r.s._marketListings[0].settledAt);
+     });
+ 
+diff --git a/tests/helpers/slowSaveRig.ts b/tests/helpers/slowSaveRig.ts
+index 1ada233f7..bab39ff68 100644
+--- a/tests/helpers/slowSaveRig.ts
++++ b/tests/helpers/slowSaveRig.ts
+@@ -34,5 +34,5 @@ export function slowSaveRig(roster: GeneralConfig[] = []) {
+         storage.delayMs = SLOW_WRITE_MS;
+         return session.save().then(() => { storage.delayMs = 0; });
+     };
+-    return { session, api: bundle.api, startSlowSave };
++    return { session, bundle, api: bundle.api, startSlowSave };
+ }
+-- 
+2.43.0
+
