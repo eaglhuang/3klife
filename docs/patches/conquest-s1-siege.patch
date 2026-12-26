@@ -1,0 +1,300 @@
+diff --git a/assets/resources/data/world-siege-rules.v1.json b/assets/resources/data/world-siege-rules.v1.json
+new file mode 100644
+index 000000000..11a7bbcce
+--- /dev/null
++++ b/assets/resources/data/world-siege-rules.v1.json
+@@ -0,0 +1,4 @@
++{
++  "$note": "天下征戰包圍規則參數（總PM 2026-12-26 定案）。homeGroupMax：主城這一群含主城超過這個數就不算被圍。",
++  "homeGroupMax": 3
++}
+diff --git a/assets/resources/data/world-siege-rules.v1.json.meta b/assets/resources/data/world-siege-rules.v1.json.meta
+new file mode 100644
+index 000000000..8b8e8b1bb
+--- /dev/null
++++ b/assets/resources/data/world-siege-rules.v1.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "2753b8f6-267e-4b19-9985-392f030d6feb",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/world/SiegeRules.ts b/assets/scripts/core/world/SiegeRules.ts
+new file mode 100644
+index 000000000..3b83385c2
+--- /dev/null
++++ b/assets/scripts/core/world/SiegeRules.ts
+@@ -0,0 +1,145 @@
++// @spec-source → 天下征戰包圍規則（總PM 2026-12-26 定案；docs/design/conquest-phase1-assessment.md §5）
++/**
++ * SiegeRules — 被圍判定（純 TS，敵我同一套）。不讀寫存檔、不接畫面、不改戰鬥。
++ * Unity 對照：一個靜態規則類別，輸入城主表與邦交查詢，輸出被圍名單。
++ *
++ * 規則：
++ * - 同一勢力路路相連的城是一群。
++ * - 一般群（不含主城）：群外鄰城沒有任何願意通商的勢力 → 被圍。
++ * - 主城群：含主城不超過 homeGroupMax 座，且群外每一座鄰城都在交戰中的敵人手上、沒有通商對象 → 被圍；
++ *   群再大就不算圍。中立（沒交戰）的鄰城擋在旁邊也不算。
++ * - 下一季才生效：第一次符合只預警，上季末與本季末都符合（且城主沒換）才算被圍。
++ */
++import rules from '../../../resources/data/world-siege-rules.v1.json';
++
++export interface SiegeWorld {
++    /** 城 id → 相鄰城 id（雙向） */
++    readonly adjacency: Readonly<Record<string, readonly string[]>>;
++    /** 城 id → 勢力 id；沒有主人的城不列或填 'none' */
++    readonly owners: Readonly<Record<string, string>>;
++    /** 勢力 id → 主城 id；已無主城的勢力不列 */
++    readonly homes: Readonly<Record<string, string>>;
++    /** partner 願不願意跟 nation 通商（沒交戰且結盟或友好、或停戰期內） */
++    trades(nation: string, partner: string): boolean;
++    atWar(a: string, b: string): boolean;
++}
++
++/** 城 id → 當時的城主；上一季末符合被圍條件的城 */
++export type SiegeMarks = Readonly<Record<string, string>>;
++
++export interface SiegeSeason {
++    /** 本季生效被圍（士氣、存糧照被圍結算） */
++    readonly besieged: readonly string[];
++    /** 本季只預警：下一季末還是這樣就被圍 */
++    readonly warned: readonly string[];
++    /** 下一季傳回來的記錄（要跟著存檔） */
++    readonly marks: SiegeMarks;
++}
++
++/** 解圍辦法：打下這座鄰城，或讓這個勢力願意通商 */
++export type SiegeRelief = { readonly kind: 'capture'; readonly cityId: string } | { readonly kind: 'peace'; readonly nationId: string };
++
++export const HOME_GROUP_MAX: number = rules.homeGroupMax;
++
++const NO_OWNER = 'none';
++
++export function adjacencyOf(roads: readonly { from: string; to: string }[]): Record<string, string[]> {
++    const out: Record<string, string[]> = {};
++    const link = (a: string, b: string): void => {
++        const list = out[a] ?? (out[a] = []);
++        if (!list.includes(b)) list.push(b);
++    };
++    for (const r of roads) { link(r.from, r.to); link(r.to, r.from); }
++    return out;
++}
++
++/** 和 cityId 同勢力、路路相連的一群（含自己）；無主城回空 */
++export function groupOf(world: SiegeWorld, cityId: string): string[] {
++    const owner = world.owners[cityId];
++    if (!owner || owner === NO_OWNER) return [];
++    const seen = new Set([cityId]);
++    const queue = [cityId];
++    while (queue.length) {
++        for (const next of world.adjacency[queue.pop()!] ?? []) {
++            if (!seen.has(next) && world.owners[next] === owner) { seen.add(next); queue.push(next); }
++        }
++    }
++    return Array.from(seen);
++}
++
++function outerCities(world: SiegeWorld, group: readonly string[]): string[] {
++    const inside = new Set(group);
++    return Array.from(new Set(group.flatMap((c) => world.adjacency[c] ?? []))).filter((c) => !inside.has(c)).sort();
++}
++
++function groupBesieged(world: SiegeWorld, group: readonly string[], homeGroupMax: number): boolean {
++    const owner = world.owners[group[0]];
++    const outer = outerCities(world, group).map((c) => world.owners[c] ?? NO_OWNER);
++    if (outer.some((o) => o !== NO_OWNER && world.trades(owner, o))) return false;
++    const home = world.homes[owner];
++    if (!home || !group.includes(home)) return true;
++    if (group.length > homeGroupMax) return false;
++    return outer.length > 0 && outer.every((o) => o !== NO_OWNER && world.atWar(owner, o));
++}
++
++/** 照目前局面，哪些城符合被圍條件（還沒算下一季才生效） */
++export function besiegedNow(world: SiegeWorld, homeGroupMax = HOME_GROUP_MAX): string[] {
++    const done = new Set<string>();
++    const out: string[] = [];
++    for (const cityId of Object.keys(world.owners).sort()) {
++        if (done.has(cityId)) continue;
++        const group = groupOf(world, cityId);
++        group.forEach((c) => done.add(c));
++        if (group.length && groupBesieged(world, group, homeGroupMax)) out.push(...group);
++    }
++    return out.sort();
++}
++
++/** 季末結算一次：previous 是上一季回傳的 marks（第一季給空物件） */
++export function advanceSiege(world: SiegeWorld, previous: SiegeMarks, homeGroupMax = HOME_GROUP_MAX): SiegeSeason {
++    const besieged: string[] = [];
++    const warned: string[] = [];
++    const marks: Record<string, string> = {};
++    for (const cityId of besiegedNow(world, homeGroupMax)) {
++        const owner = world.owners[cityId];
++        marks[cityId] = owner;
++        (previous[cityId] === owner ? besieged : warned).push(cityId);
++    }
++    return { besieged, warned, marks };
++}
++
++/** 打下 cityId 之後的局面：出征開打當下就和原城主交戰（不再通商），所以原本中立的其他鄰城會變成敵城 */
++function afterCapture(world: SiegeWorld, cityId: string, attacker: string): SiegeWorld {
++    const loser = world.owners[cityId] ?? NO_OWNER;
++    const foes = (a: string, b: string): boolean => loser !== NO_OWNER && ((a === attacker && b === loser) || (a === loser && b === attacker));
++    return {
++        ...world,
++        owners: { ...world.owners, [cityId]: attacker },
++        atWar: (a, b) => foes(a, b) || world.atWar(a, b),
++        trades: (a, b) => !foes(a, b) && world.trades(a, b),
++    };
++}
++
++/**
++ * 預警與城卡用：哪一步做了，這座城就不再符合被圍條件。
++ * 每個辦法都實際套一次同一支判定，不另寫第二套規則。
++ */
++export function siegeReliefs(world: SiegeWorld, cityId: string, homeGroupMax = HOME_GROUP_MAX): SiegeRelief[] {
++    const group = groupOf(world, cityId);
++    if (!group.length || !groupBesieged(world, group, homeGroupMax)) return [];
++    const owner = world.owners[cityId];
++    const outer = outerCities(world, group);
++    const holders = Array.from(new Set(outer.map((c) => world.owners[c] ?? NO_OWNER))).filter((n) => n !== NO_OWNER).sort();
++    const free = (w: SiegeWorld): boolean => !groupBesieged(w, groupOf(w, cityId), homeGroupMax);
++    const captures: SiegeRelief[] = outer
++        .filter((c) => free(afterCapture(world, c, owner)))
++        .map((c) => ({ kind: 'capture', cityId: c }));
++    const peaces: SiegeRelief[] = holders
++        .filter((n) => free({
++            ...world,
++            trades: (a, b) => (a === owner && b === n) || world.trades(a, b),
++            atWar: (a, b) => !((a === owner && b === n) || (a === n && b === owner)) && world.atWar(a, b),
++        }))
++        .map((n) => ({ kind: 'peace', nationId: n }));
++    return [...captures, ...peaces];
++}
+diff --git a/assets/scripts/core/world/SiegeRules.ts.meta b/assets/scripts/core/world/SiegeRules.ts.meta
+new file mode 100644
+index 000000000..14c8b9750
+--- /dev/null
++++ b/assets/scripts/core/world/SiegeRules.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "6f955db9-eb60-4521-90ec-cda858c1165b",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/SiegeRules.test.ts b/tests/SiegeRules.test.ts
+new file mode 100644
+index 000000000..4b014d49d
+--- /dev/null
++++ b/tests/SiegeRules.test.ts
+@@ -0,0 +1,101 @@
++/** 天下征戰包圍規則：敵我同一套、主城群上限、下一季才生效、解圍辦法 */
++import { assert, TestSuite } from './TestRunner';
++import { adjacencyOf, advanceSiege, besiegedNow, groupOf, HOME_GROUP_MAX, siegeReliefs, type SiegeWorld } from '../assets/scripts/core/world/SiegeRules';
++import * as fs from 'fs';
++import * as path from 'path';
++
++/** 直線加一圈：鄰居用 'a-b' 寫 */
++function world(edges: string, owners: Record<string, string>, opts: { homes?: Record<string, string>; war?: string[]; trade?: string[] } = {}): SiegeWorld {
++    const pair = (list: string[] | undefined, a: string, b: string): boolean => (list ?? []).some((x) => x === `${a}-${b}` || x === `${b}-${a}`);
++    return {
++        adjacency: adjacencyOf(edges.split(' ').map((e) => ({ from: e.split('-')[0], to: e.split('-')[1] }))),
++        owners, homes: opts.homes ?? {},
++        atWar: (a, b) => pair(opts.war, a, b),
++        trades: (a, b) => pair(opts.trade, a, b),
++    };
++}
++
++export function createSiegeRulesSuite(): TestSuite {
++    const suite = new TestSuite('SiegeRules（天下征戰包圍規則）');
++
++    suite.test('參數：主城群上限 3', () => { assert.equals(3, HOME_GROUP_MAX); });
++
++    suite.test('主城單城：鄰城全是交戰敵人才算；有一座沒交戰就不算', () => {
++        const owners = { h: 'p', x: 'e', y: 'f' };
++        assert.equals('h', besiegedNow(world('h-x h-y', owners, { homes: { p: 'h', e: 'x', f: 'y' }, war: ['p-e', 'p-f'] })).filter((c) => c === 'h').join());
++        assert.equals(false, besiegedNow(world('h-x h-y', owners, { homes: { p: 'h', e: 'x', f: 'y' }, war: ['p-e'] })).includes('h'));
++    });
++
++    suite.test('主城群 3 座算圍、4 座不算', () => {
++        const three = world('h-a a-b b-x', { h: 'p', a: 'p', b: 'p', x: 'e' }, { homes: { p: 'h', e: 'x' }, war: ['p-e'] });
++        assert.equals('a,b,h', besiegedNow(three).filter((c) => c !== 'x').join());
++        const four = world('h-a a-b b-c c-x', { h: 'p', a: 'p', b: 'p', c: 'p', x: 'e' }, { homes: { p: 'h', e: 'x' }, war: ['p-e'] });
++        assert.equals('', besiegedNow(four).filter((c) => c !== 'x').join());
++    });
++
++    suite.test('一般群：走不到主城且沒有通商鄰國就算（不必交戰）；有通商就不算', () => {
++        const owners = { h: 'p', m: 'e', a: 'p' };
++        const homes = { p: 'h', e: 'm' };
++        assert.isTrue(besiegedNow(world('h-m m-a', owners, { homes })).includes('a'));
++        assert.equals(false, besiegedNow(world('h-m m-a', owners, { homes, trade: ['p-e'] })).includes('a'));
++    });
++
++    suite.test('敵我同一支：把兩邊勢力對調，結果跟著對調', () => {
++        const edges = 'h-x h-y';
++        const a = world(edges, { h: 'p', x: 'e', y: 'e' }, { homes: { p: 'h', e: 'x' }, war: ['p-e'] });
++        const b = world(edges, { h: 'e', x: 'p', y: 'p' }, { homes: { e: 'h', p: 'x' }, war: ['p-e'] });
++        assert.equals(besiegedNow(a).join(), besiegedNow(b).join());
++    });
++
++    suite.test('下一季才生效：第一季只預警、第二季算圍、城主換了重新預警', () => {
++        const w = world('h-x', { h: 'p', x: 'e' }, { homes: { p: 'h', e: 'x' }, war: ['p-e'] });
++        const first = advanceSiege(w, {});
++        assert.equals('h,x', first.warned.join());
++        assert.equals('', first.besieged.join());
++        assert.equals('h,x', advanceSiege(w, first.marks).besieged.join());
++        assert.equals('h,x', advanceSiege(w, { h: 'e', x: 'p' }).warned.join(), '舊記錄城主不同');
++    });
++
++    suite.test('中間解圍一季，之後再被圍要重新預警', () => {
++        const war = world('h-x', { h: 'p', x: 'e' }, { homes: { p: 'h', e: 'x' }, war: ['p-e'] });
++        const peace = world('h-x', { h: 'p', x: 'e' }, { homes: { p: 'h', e: 'x' }, trade: ['p-e'] });
++        const gap = advanceSiege(peace, advanceSiege(war, {}).marks);
++        assert.equals('h,x', advanceSiege(war, gap.marks).warned.join());
++    });
++
++    suite.test('解圍辦法：列得出打哪座、跟誰和；照做之後真的不算圍', () => {
++        const owners = { h: 'p', x: 'e', y: 'f', z: 'g' };
++        const w = world('h-x h-y y-z', owners, { homes: { p: 'h', e: 'x', g: 'z' }, war: ['p-e', 'p-f'] });
++        const list = siegeReliefs(w, 'h');
++        assert.equals('capture:y,peace:e,peace:f', list.map((r) => `${r.kind}:${r.kind === 'capture' ? r.cityId : r.nationId}`).join(),
++            'x 打下來後身邊只剩交戰的 y，仍算圍；y 打下來後鄰著沒交戰的 z，解圍');
++        assert.equals(false, besiegedNow({ ...w, owners: { ...owners, y: 'p' } }).includes('h'));
++        assert.equals(0, siegeReliefs(w, 'z').length, '沒被圍的城沒有辦法可列');
++    });
++
++    suite.test('解圍辦法：打下某座會同時跟那家開戰，開戰後仍被圍的不列', () => {
++        const w = world('h-n n-a h-m', { h: 'p', a: 'p', n: 'e', m: 'e' }, { homes: { p: 'h', e: 'm' } });
++        assert.isTrue(besiegedNow(w).includes('a'), 'a 是走不到主城的孤城');
++        assert.equals(false, siegeReliefs(w, 'a').some((r) => r.kind === 'capture' && r.cityId === 'n'), '打下 n 後 m 變交戰敵城，整群 3 座仍被圍');
++        assert.isTrue(siegeReliefs(w, 'a').some((r) => r.kind === 'peace' && r.nationId === 'e'));
++    });
++
++    suite.test('解圍辦法：經無主城接回主城也要列得出來', () => {
++        const w = world('h-o o-a h-b b-c c-d', { h: 'p', o: 'none', a: 'p', b: 'p', c: 'p', d: 'e' }, { homes: { p: 'h', e: 'd' }, war: ['p-e'] });
++        assert.equals('capture:o', siegeReliefs(w, 'a').map((r) => (r.kind === 'capture' ? `capture:${r.cityId}` : `peace:${r.nationId}`)).join());
++    });
++
++    suite.test('真實地圖：徐州開局（下邳、郯是玩家）只對陶謙交戰，彭城不算圍', () => {
++        const geo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/world-geo.v1.json'), 'utf8')) as { roads: { from: string; to: string }[] };
++        const adjacency = adjacencyOf(geo.roads);
++        const owners = { pengcheng: 'taoqian', xiapi: 'player', tan: 'player', qiao: 'sunjian' };
++        const w: SiegeWorld = {
++            adjacency, owners, homes: { taoqian: 'pengcheng', player: 'xiapi', sunjian: 'qiao' },
++            atWar: (a, b) => [a, b].includes('player') && [a, b].includes('taoqian'), trades: () => false,
++        };
++        assert.equals('pengcheng', groupOf(w, 'pengcheng').join());
++        assert.equals(false, besiegedNow(w).includes('pengcheng'));
++    });
++
++    return suite;
++}
