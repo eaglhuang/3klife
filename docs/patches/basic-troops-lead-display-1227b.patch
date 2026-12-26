@@ -1,0 +1,150 @@
+From 4ee757169d0a0f78efc7f37c6a0bed2d878d5663 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 10:09:06 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E4=B8=BB=E5=B0=87=E5=BF=AB?=
+ =?UTF-8?q?=E8=A6=BD=E9=A1=AF=E7=A4=BA=E7=B5=B1=E7=8E=87=E5=8A=A0=E6=88=90?=
+ =?UTF-8?q?=E8=88=87=E5=A3=AB=E6=B0=A3=E4=B8=8B=E9=99=90=EF=BC=881227-b?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../battle/controllers/BattleController.ts     |  7 +++++++
+ assets/scripts/battle/views/BattleUIBridge.ts  | 12 +++++++++++-
+ i18n-requests/basic-troops-1227b.json          | 14 ++++++++++++++
+ .../basic-troops-1227b.translations.json       | 18 +++++++++++++++---
+ tests/BasicTroopRules.test.ts                  |  9 +++++++++
+ 5 files changed, 56 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 83b428292..e9f47dd3f 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 見 docs/cross-reference-index.md
++import { leadMoraleFloor, scaleByLead } from '../../core/systems/BasicTroopRules';
+ import { BASIC_DEPLOY_PER_TURN, BASIC_TROOP_FLAGS, setMatchDeployCost, type BasicTroopRuleFlags } from '../../core/systems/BasicTroopRules';
+ import { ascensionOf, awardBattleFame, type BattleAscendedEvent } from "../runtime/BattleAscensionRuntime";
+ import { BattleFameSource } from "../shared/InBattleAscension";
+@@ -387,6 +388,12 @@ export class BattleController {
+     return this.sortie !== null && this.basicTroopRules.deployCost;
+   }
+ 
++  /** 主將給小兵的統率加成（百分比）與士氣下限；本場沒開回 null */
++  public get playerLeadBonus(): { percent: number; morale: number } | null {
++    const g = this.basicTroopRules.leadStats ? this.state.getGeneral(Faction.Player) : null;
++    return g ? { percent: (scaleByLead(1000, g.lea) - 1000) / 10, morale: leadMoraleFloor(g.str, g.int) } : null;
++  }
++
+   public initBattle(
+     playerGeneral: GeneralUnit,
+     enemyGeneral: GeneralUnit,
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 636e798dd..8ac85d42f 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -1170,7 +1170,7 @@ export class BattleUIBridge {
+     if (!row.onActivate) row.onActivate = (role) => this._onSupportActivate(role);
+     this._lastSupportEnv = environmentText;
+     row.setSlots({
+-      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: this._generalBuffLabels('player') } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
++      strategist: { role: 'strategist', commander: true, general: commander ? { ...commander, buffs: [...this._leadBonusLabels(), ...this._generalBuffLabels('player')] } : null, environmentText, gaps: this._loadoutGaps.map((g) => counterTagLabel(g, hlTranslate)), ...activeOf('strategist') },
+       staff: { role: 'staff', general: infoOf(support.strategist), tacticCapBonus: support.strategistBonus.maxTacticBonus, tacticStartBonus: support.strategistBonus.startTacticBonus, ...activeOf('staff') },
+       logistics: { role: 'logistics', general: infoOf(support.deputy), foodCapBonus: support.deputyBonus.foodCapBonus, ...activeOf('logistics') },
+       reserve: { role: 'reserve' },
+@@ -3343,6 +3343,16 @@ export class BattleUIBridge {
+   }
+ 
+   /** 主將在棋盤上的化身單位（player-general-*／enemy-general-*）身上的狀態，例「疾行(2)」（PROG-2-1872） */
++  /** 主將快覽要看得出給小兵的加成（1227-b） */
++  private _leadBonusLabels(): string[] {
++    const bonus = this.ctx.ctrl?.playerLeadBonus;
++    if (!bonus) return [];
++    const out: string[] = [];
++    if (bonus.percent !== 0) out.push(hlTranslate('battle.lead.bonus', '統率加成 {0}%', `${bonus.percent > 0 ? '+' : ''}${bonus.percent}`));
++    if (bonus.morale > 0) out.push(hlTranslate('battle.lead.morale', '士氣+{0}', String(bonus.morale)));
++    return out;
++  }
++
+   private _generalBuffLabels(side: 'player' | 'enemy'): string[] {
+     const state = this.ctx.ctrl?.state;
+     if (!state) return [];
+diff --git a/i18n-requests/basic-troops-1227b.json b/i18n-requests/basic-troops-1227b.json
+index bb6322e64..27603e6cf 100644
+--- a/i18n-requests/basic-troops-1227b.json
++++ b/i18n-requests/basic-troops-1227b.json
+@@ -7,6 +7,20 @@
+       "screen": "battle",
+       "maxWidth": 8,
+       "note": "戰場手牌常駐卡與該部隊的名字（便宜、戰力低的小兵）。"
++    },
++    {
++      "key": "battle.lead.bonus",
++      "zhTW": "統率加成 {0}%",
++      "screen": "battle",
++      "maxWidth": 16,
++      "note": "主將快覽增益列。{0}＝帶正負號的百分比。"
++    },
++    {
++      "key": "battle.lead.morale",
++      "zhTW": "士氣+{0}",
++      "screen": "battle",
++      "maxWidth": 10,
++      "note": "主將快覽增益列。{0}＝10 或 20。"
+     }
+   ]
+ }
+diff --git a/i18n-requests/basic-troops-1227b.translations.json b/i18n-requests/basic-troops-1227b.translations.json
+index e40f2358a..5b37d421c 100644
+--- a/i18n-requests/basic-troops-1227b.translations.json
++++ b/i18n-requests/basic-troops-1227b.translations.json
+@@ -2,8 +2,20 @@
+   "task": "basic-troops-1227b",
+   "note": "Translator-ready zh-CN/en/ja texts for the requests in basic-troops-1227b.json. Keys must match requests; zhTW stays in the request file.",
+   "translations": {
+-    "zh-CN": { "battle.unit.militia": "乡勇" },
+-    "en": { "battle.unit.militia": "Militia" },
+-    "ja": { "battle.unit.militia": "郷勇" }
++    "zh-CN": {
++      "battle.unit.militia": "乡勇",
++      "battle.lead.bonus": "统率加成 {0}%",
++      "battle.lead.morale": "士气+{0}"
++    },
++    "en": {
++      "battle.unit.militia": "Militia",
++      "battle.lead.bonus": "Leadership {0}%",
++      "battle.lead.morale": "Morale +{0}"
++    },
++    "ja": {
++      "battle.unit.militia": "郷勇",
++      "battle.lead.bonus": "統率ボーナス {0}%",
++      "battle.lead.morale": "士気+{0}"
++    }
+   }
+ }
+diff --git a/tests/BasicTroopRules.test.ts b/tests/BasicTroopRules.test.ts
+index 0eccb7cec..f2c46dc9e 100644
+--- a/tests/BasicTroopRules.test.ts
++++ b/tests/BasicTroopRules.test.ts
+@@ -143,6 +143,15 @@ export function createBasicTroopRulesSuite(): TestSuite {
+         assert.isTrue(read('ui/components/DeployComposite.ts').includes('if (this.selectedMilitia) return { militia: true };'));
+     });
+ 
++    suite.test('主將快覽：統率加成與士氣下限；沒開就沒有', () => {
++        assert.equals('10,20', Object.values(battle(ON).playerLeadBonus!).join());
++        assert.equals(null, battle({ deployCost: true, leadStats: false }).playerLeadBonus);
++        assert.equals(null, battle(ON, { tutorial: true }).playerLeadBonus);
++        setMatchDeployCost(null);
++        const bridge: string = require('fs').readFileSync(require('path').join(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
++        assert.isTrue(bridge.includes('buffs: [...this._leadBonusLabels(), ...this._generalBuffLabels('));
++    });
++
+     suite.test('正式開戰接線', () => {
+         const fs = require('fs') as typeof import('fs');
+         for (const file of ['BattleScene.ts', 'BattleSceneFlow.ts']) {
+-- 
+2.43.0
+
