@@ -3,7 +3,8 @@
     "pack": "核心-3-第二輯-61-120",
     "title": "武將大事紀 61～120 種（全唯一 60/60、後續 120/120 唯一）",
     "count": 60,
-    "rules": "零台詞、不寫數字數值、涵蓋仕途羈絆家庭健康成長奇遇六類各10、無簡體字、無時代違禁詞"
+    "rules": "零台詞、不寫數字數值、涵蓋仕途羈絆家庭健康成長奇遇六類各10、無簡體字、無時代違禁詞",
+    "wantMeetSchema": "10 fixed enum codes: SELF, SPOUSE, CHILD, FAMILY, SWORN, FRIEND, COMRADE, COLLEAGUE, RIVAL, TOWNSFOLK"
   },
   "milestones": [
     {
@@ -18,13 +19,13 @@
           "choice": "逐倉巡看通風窗",
           "desc": "傍晚提燈把每間倉庫通風口查了一遍，確認不漏夜露。",
           "nextPlace": "mil_granary",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "帶新穀試熬一鍋粥",
           "desc": "請倉吏端碗熱粥分給守倉兵卒，嘗出今年收成成色。",
           "nextPlace": "mil_barracks",
-          "wantMeet": "兵卒"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -40,13 +41,13 @@
           "choice": "冒風細量堤腳水位",
           "desc": "沿著青石標尺逐段記下水痕，把最矮一截先加堆沙袋。",
           "nextPlace": "out_river",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "召集鄉里查修水閘",
           "desc": "傍晚在堤亭和各鄉木匠核對閘門木栓，備妥應急工具。",
           "nextPlace": "gov_office",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -62,13 +63,13 @@
           "choice": "對照舊例再審兩遍",
           "desc": "挑出兩處容易混淆的地名寫清楚，以免傳令兵跑錯岔路。",
           "nextPlace": "gov_library",
-          "wantMeet": "謀士"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "親自目送傳令騎出",
           "desc": "站在府門看著駿馬揚塵而去，這才長舒一口氣回堂歇息。",
           "nextPlace": "mil_city",
-          "wantMeet": "斥候"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -84,13 +85,13 @@
           "choice": "坐下聽兩邊慢慢講",
           "desc": "先請雙方各喝一口溫水消火，理出其實是誤認了卸貨時辰。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "商人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "順手畫條讓行粉線",
           "desc": "拿塊白堊在路邊劃清楚卸貨界線，隔日整條街順暢多了。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -98,7 +99,7 @@
       "id": "hm_65",
       "category": "仕途",
       "trigger": "接手修繕老舊烽火臺",
-      "chronicle": "換上乾松柴與新防風紗燈，山頂訊號重新變得明亮清楚。",
+      "chronicle": "換上乾松柴與新防風風燈，山頂訊號重新變得明亮清楚。",
       "routineChange": "旬末會固定排一天去城牆高處眺望。",
       "prelude": "巡邊報來舊烽火臺木梯鬆動，冬夜一旦有警恐怕延誤舉煙。",
       "aftermaths": [
@@ -106,13 +107,13 @@
           "choice": "親自背柴爬上高臺",
           "desc": "踩過每一級修好的木梯試穩，確認風大時火種也能護妥。",
           "nextPlace": "mil_beacon",
-          "wantMeet": "兵卒"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "重編交班口令木牌",
           "desc": "在牆邊釘上整齊的輪值掛鉤，讓每位哨兵交接一目了然。",
           "nextPlace": "mil_city",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -128,13 +129,13 @@
           "choice": "先走一遍迎賓路線",
           "desc": "確認沿街石板乾淨無礙，順手請驛館把房間薰上淡艾香。",
           "nextPlace": "mkt_inn",
-          "wantMeet": "使者"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "核對贈禮竹簡清單",
           "desc": "仔細把各地特產封裝妥當，附上親筆寫好的風物說明簡。",
           "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -150,13 +151,13 @@
           "choice": "逐一重新穿繩編號",
           "desc": "花了一整天把舊案編回原序，意外發現一筆早被遺忘的功勞。",
           "nextPlace": "gov_library",
-          "wantMeet": "文官"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "挑出破損卷冊補寫",
           "desc": "拿著乾淨竹片把字跡模糊的段落謄清，免得日後再無可考。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -172,13 +173,13 @@
           "choice": "挨排看過靴帶綁緊",
           "desc": "順手幫兩名新手重整鬆掉的護腕，整個隊列頓時有了精神。",
           "nextPlace": "mil_arena",
-          "wantMeet": "新兵"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "陪眾人跑完繞場圈",
           "desc": "沒有只站高臺發令，親自領頭跑完這圈拉近了彼此距離。",
           "nextPlace": "mil_range",
-          "wantMeet": "教官"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -194,13 +195,13 @@
           "choice": "從頭重新對了一遍",
           "desc": "熬到雞鳴前終於找出漏登記的那份雜貨單，心口大石頓時落地。",
           "nextPlace": "gov_office",
-          "wantMeet": "書吏"
+          "wantMeet": "TOWNSFOLK"
         },
         {
-          "choice": "隔早低調找對方核",
+          "choice": "隔天一早低調找對方核對",
           "desc": "私下把舊單攤給經手人看，既保住對方體面也補齊了公帳。",
-          "nextPlace": "mkt_grocery",
-          "wantMeet": "同僚"
+          "nextPlace": "gov_office",
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -216,13 +217,13 @@
           "choice": "捲起褲腳下田看土",
           "desc": "親手抓一把泥土捏試濕度，才明白低窪處與高坡需分開輪灌。",
           "nextPlace": "out_farm",
-          "wantMeet": "農夫"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "回堂畫出簡易水路",
           "desc": "把各田位置繪在粗紙上標清楚先後順序，讓眾人照表公平取水。",
           "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -238,13 +239,13 @@
           "choice": "一起慢吹剛上的漆",
           "desc": "兩人對著木匣不停扇風等漆乾，滿屋子都是淡淡生漆與松香。",
           "nextPlace": "home_general",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "趁晨光試撥第一個音",
           "desc": "清亮琴音在安靜小院響起，兩人相視大笑忘了整夜沒闔眼。",
           "nextPlace": "home_garden",
-          "wantMeet": "知音"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -260,13 +261,13 @@
           "choice": "合撐一把大油紙傘",
           "desc": "擠在屋簷角分著嚼冷乾糧，聽著雨聲竟聊出許多平日沒說的心事。",
           "nextPlace": "mil_city",
-          "wantMeet": "戰友"
+          "wantMeet": "COMRADE"
         },
         {
           "choice": "天亮前一起煮薑湯",
           "desc": "借來守門小泥爐熬起暖辣薑湯，換班時兩人精神都格外抖擻。",
           "nextPlace": "mil_barracks",
-          "wantMeet": "同袍"
+          "wantMeet": "COMRADE"
         }
       ]
     },
@@ -282,13 +283,13 @@
           "choice": "追到巷口親手交還",
           "desc": "對方愣了一下才鄭重拱手接回，兩人難得平平靜靜走了半條街。",
           "nextPlace": "mkt_street",
-          "wantMeet": "宿敵"
+          "wantMeet": "RIVAL"
         },
         {
           "choice": "擦去沙塵託人帶回",
           "desc": "用素帕包得端整轉交對方親隨，隔日案頭卻多了一小包謝謝的炒豆。",
           "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -304,13 +305,13 @@
           "choice": "熱心幫忙猜出菜名",
           "desc": "兩個人手舞足蹈點好一桌熱菜，越聊越投機從傍晚坐到熄燈。",
           "nextPlace": "mkt_inn",
-          "wantMeet": "旅人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "送份城內小地圖冊",
           "desc": "隨手畫下幾處好吃又實惠的鋪子，讓遠方朋友少走許多冤枉路。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "友人"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -323,16 +324,16 @@
       "prelude": "投壺比賽到最後一箭只差半寸，眾人起鬨著看誰來買這桌飯錢。",
       "aftermaths": [
         {
-          "choice": "爽快帶去吃招牌麵",
+          "choice": "爽快帶去吃熱湯餅",
           "desc": "一邊喊著這頓算請客，一邊偷夾對方碗裡最後一片厚切脆筍。",
           "nextPlace": "mkt_tavern",
-          "wantMeet": "老友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "約好下月原場再戰",
           "desc": "拿炭筆在桌角假裝記下戰績，兩人相約下回非得把面子贏回來。",
           "nextPlace": "mkt_street",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -348,42 +349,42 @@
           "choice": "趁夜抱去木匠鋪補",
           "desc": "請老師傅削條合手木楔牢牢嵌好，順手纏上耐磨細麻繩。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "親手打磨光滑木刺",
           "desc": "在廊下慢慢用細砂石磨平毛邊，隔日見好友揮得順手心裡暗喜。",
           "nextPlace": "home_general",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
     {
       "id": "hm_77",
       "category": "羈絆",
-      "trigger": "與後輩分享一次失敗經驗",
+      "trigger": "與同僚分享一次失誤經驗",
       "chronicle": "沒有擺出架子說教，反而坦率講起當年糗事讓對方鬆了口氣。",
-      "routineChange": "後輩遇事越來越常主動過來請教。",
-      "prelude": "剛上任的年輕人因一場小失誤低著頭發呆，連飯菜冷了都沒動筷。",
+      "routineChange": "同僚遇事越來越常主動過來商議。",
+      "prelude": "年輕同僚因一場小失誤低著頭發呆，連飯菜冷了都沒動筷。",
       "aftermaths": [
         {
           "choice": "邀去桃林散步聊天",
-          "desc": "緩緩講出自己年輕時也曾跑錯路，對方聽完眼睛重新亮了起來。",
+          "desc": "緩緩講起當年也曾跑錯路，同僚聽完眼神重新亮了起來。",
           "nextPlace": "out_peach",
-          "wantMeet": "後輩"
+          "wantMeet": "COLLEAGUE"
         },
         {
-          "choice": "陪對方重推一遍步驟",
-          "desc": "拿樹枝在沙地重新畫出細節，很快就把卡住的心結拆解開來。",
-          "nextPlace": "edu_academy",
-          "wantMeet": "學生"
+          "choice": "陪著重推一遍步驟",
+          "desc": "拿樹枝在沙地重新畫出細節，很快把卡住的心結拆開。",
+          "nextPlace": "gov_office",
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
     {
       "id": "hm_78",
       "category": "羈絆",
-      "trigger": "合寫一副春節賀歲門聯",
+      "trigger": "合寫一副春節賀歲桃符",
       "chronicle": "一人研墨一人揮毫，雖然字跡略歪卻是全府最有人情味的一對。",
       "routineChange": "每到換季都會約著一起整理院門。",
       "prelude": "除夕前買來的紅紙還空白鋪在案頭，院裡大夥七嘴八舌爭著想詞句。",
@@ -392,13 +393,13 @@
           "choice": "合作接龍寫完上下聯",
           "desc": "上聯剛寫完下聯就歪了一筆，大夥反而笑著說這叫獨一無二。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "一起搬凳貼上大門",
           "desc": "一人扶梯一人仰頭看有沒有貼正，忙了半晌才端正掛上門框。",
           "nextPlace": "home_general",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -406,7 +407,7 @@
       "id": "hm_79",
       "category": "羈絆",
       "trigger": "為同袍送行至十里長亭",
-      "chronicle": "沒有多餘傷感叮囑，只在行囊裡默默塞了一小包家鄉炒茶。",
+      "chronicle": "沒有多餘傷感叮囑，只在行囊裡默默塞了一小包家鄉乾茶。",
       "routineChange": "偶爾會站在城門方向數算回程日子。",
       "prelude": "遠赴邊郡調任的調令已下，曾經並肩操練的同袍即將天亮動身。",
       "aftermaths": [
@@ -414,13 +415,13 @@
           "choice": "晨霧中敬上一碗清茶",
           "desc": "端起粗碗碰一下便痛快飲盡，彼此心裡明白來日一定還有重逢。",
           "nextPlace": "out_forest",
-          "wantMeet": "戰友"
+          "wantMeet": "COMRADE"
         },
         {
           "choice": "一路送到渡口看開船",
           "desc": "看著渡船漸漸融入清晨河霧，揮手直到帆影完全看不見才折返。",
           "nextPlace": "out_river",
-          "wantMeet": "同袍"
+          "wantMeet": "COMRADE"
         }
       ]
     },
@@ -435,14 +436,14 @@
         {
           "choice": "端盤自家鮮果去拜訪",
           "desc": "兩家站在門檻邊把這幾年的經歷一口氣說完，越聊越覺有緣。",
-          "nextPlace": "mkt_grocery",
-          "wantMeet": "舊識"
+          "nextPlace": "home_garden",
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "相約隔日茶館敘舊",
           "desc": "約好重溫當年愛下的舊棋局，讓平淡的日子多了份溫熱期待。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "老友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -458,15 +459,16 @@
           "choice": "拿張舊紙一起動手折",
           "desc": "放進水窪裡輕吹一口氣，紙船打著轉向前飄把孩子樂得直拍手。",
           "nextPlace": "home_garden",
-          "wantMeet": "孩童"
+          "wantMeet": "CHILD"
         },
         {
           "choice": "陪孩子去河邊放紙船",
           "desc": "傍晚牽著小手走到淺水邊，看彩色紙船緩緩順著清溪遠去。",
           "nextPlace": "out_river",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
-      ]
+      ],
+      "condition": "has_child"
     },
     {
       "id": "hm_82",
@@ -480,13 +482,13 @@
           "choice": "翻出木楔自己敲穩當",
           "desc": "趴在桌底下量準高低打進木條，起身敲兩下桌面穩如泰山。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "帶去木匠鋪換新桌腳",
           "desc": "請老師傅順帶拋光邊角磨圓，回來擺上飯廳頓時像換了張新桌。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -502,13 +504,13 @@
           "choice": "親自揮鍬挖坑埋樹苗",
           "desc": "細心把樹根扶直覆土壓實，還在旁邊插根細竹竿幫忙擋風扶正。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "請教園丁怎麼護新苗",
           "desc": "繞去果園問清楚防蟲與修枝要領，把訣竅一一記在隨身小簡上。",
           "nextPlace": "out_orchard",
-          "wantMeet": "園丁"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -524,35 +526,35 @@
           "choice": "早早泡米細火慢熬",
           "desc": "不時攪拌鍋底防黏焦，端出來米湯濃稠帶著溫熱紅棗香氣。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "加切幾片清爽嫩薑絲",
           "desc": "微辣暖胃的香氣飄滿前廳，連平日挑食的小童都捧著碗喝個精光。",
-          "nextPlace": "mkt_grocery",
-          "wantMeet": "廚夫"
+          "nextPlace": "home_general",
+          "wantMeet": "FAMILY"
         }
       ]
     },
     {
       "id": "hm_85",
       "category": "家庭",
-      "trigger": "陪家人挑齊過冬新棉衣",
+      "trigger": "陪家人挑齊過冬新厚袍",
       "chronicle": "厚薄與顏色都選得稱心，走在冷風裡覺得整顆心都暖和起來。",
       "routineChange": "換季時開始記得提早查看家中衣櫃。",
       "prelude": "秋風轉緊早晚寒意加重，家人翻出去年舊袍發現袖口都略短了一寸。",
       "aftermaths": [
         {
           "choice": "逛遍裁縫鋪細摸布料",
-          "desc": "挑中軟和又擋風的厚棉布，叮囑師傅在領口多留一圈保暖包邊。",
+          "desc": "挑中軟和又擋風的厚絮布，叮囑師傅在領口多留一圈保暖包邊。",
           "nextPlace": "mkt_tailor",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "順道買回暖手軟布帕",
           "desc": "替每個人多挑一塊耐洗吸汗的帕子，冬日出門揣在袖裡格外舒坦。",
           "nextPlace": "mkt_street",
-          "wantMeet": "商家"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -568,15 +570,16 @@
           "choice": "坐在床沿講有趣舊事",
           "desc": "壓低嗓音編起雷公追雲的搞笑故事，孩子聽著聽著竟忘了怕雷。",
           "nextPlace": "home_nursery",
-          "wantMeet": "孩童"
+          "wantMeet": "CHILD"
         },
         {
-          "choice": "點起暖黃紗燈陪守著",
+          "choice": "點起暖黃風燈陪守著",
           "desc": "溫柔光暈驅散角落暗影，孩子握緊衣角沒過多久便平穩睡著。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
-      ]
+      ],
+      "condition": "has_child"
     },
     {
       "id": "hm_87",
@@ -590,20 +593,20 @@
           "choice": "吹乾紙頁細讀每行字",
           "desc": "讀著上輩人對這座城的初印象，忽然明白許多習慣從何而來。",
           "nextPlace": "home_general",
-          "wantMeet": "長輩"
+          "wantMeet": "SELF"
         },
         {
           "choice": "請家人補寫最新一頁",
           "desc": "在末尾空紙上添了幾句當下日常，把這份溫熱記憶繼續往下傳。",
-          "nextPlace": "gov_library",
-          "wantMeet": "家人"
+          "nextPlace": "home_general",
+          "wantMeet": "FAMILY"
         }
       ]
     },
     {
       "id": "hm_88",
       "category": "家庭",
-      "trigger": "與家人完成一次週末大掃除",
+      "trigger": "與家人完成一次休沐日大掃除",
       "chronicle": "屋裡屋外擦拭得明亮乾爽，連窗台落葉都清得乾乾淨淨。",
       "routineChange": "日常東西用完開始習慣放回原位。",
       "prelude": "趁著難得的晴朗早晨，全家一拍即合決定把堆了一季的角落清乾淨。",
@@ -612,15 +615,16 @@
           "choice": "領頭擦高處窗櫺樑角",
           "desc": "站穩木凳把積年舊灰仔細拭去，陽光一照整座廳堂瞬間亮了起來。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
-          "choice": "分工曬被拍鬆舊棉墊",
+          "choice": "分工曬被拍鬆舊絮墊",
           "desc": "竹竿掛滿散發日頭香氣的被褥，晚上鑽進被窩睡得格外香甜。",
           "nextPlace": "home_garden",
-          "wantMeet": "孩童"
+          "wantMeet": "CHILD"
         }
-      ]
+      ],
+      "condition": "has_child"
     },
     {
       "id": "hm_89",
@@ -634,13 +638,13 @@
           "choice": "沿著竹徑慢慢散步走",
           "desc": "聽著竹葉摩挲沙沙作響，一家人邊走邊猜前面轉角藏著什麼野花。",
           "nextPlace": "out_bamboo",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
-          "choice": "帶點餅乾坐亭裡歇腳",
+          "choice": "帶點乾餅坐亭裡歇腳",
           "desc": "微涼山風吹散所有疲憊，彼此笑說以後每季都要來坐上一回。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -656,13 +660,13 @@
           "choice": "分裝一份回謝鄰里",
           "desc": "把乾棗與栗子裝進小布袋送給街坊，讓大家一起嘗口遠方心意。",
           "nextPlace": "mkt_street",
-          "wantMeet": "鄰居"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "連夜提筆回寫平安信",
-          "desc": "細細寫下近來城裡見聞與生活趣事，封好口託人隔早帶上驛道。",
+          "desc": "細細寫下近來城裡見聞與生活趣事，封好口託人隔天一早帶上驛道。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -670,43 +674,43 @@
       "id": "hm_91",
       "category": "健康",
       "trigger": "順利改掉連夜熬工的習慣",
-      "chronicle": "早睡半個時辰後清晨眼神清爽多了，白天辦事效率反倒更高。",
+      "chronicle": "早睡一會兒後清晨眼神清爽多了，白天辦事效率反倒更高。",
       "routineChange": "入夜吹燈前不再強撐著翻閱公文。",
       "prelude": "連著幾日眼睛發酸發澀，走在陽光下居然差點沒看清遠處石牌。",
       "aftermaths": [
         {
           "choice": "把晚間工作挪到清晨",
-          "desc": "提早歇息養足精神，隔早醒來頭腦清楚，三兩下就理完舊帳。",
+          "desc": "提早歇息養足精神，隔天一早醒來頭腦清楚，三兩下就理完舊帳。",
           "nextPlace": "home_general",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "睡前泡壺溫熱菊花水",
           "desc": "淡淡花香讓緊繃神經鬆弛下來，躺上床沒多久便沉沉安睡。",
           "nextPlace": "mkt_pharmacy",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
     {
       "id": "hm_92",
       "category": "健康",
-      "trigger": "第一次學會整套清晨伸展操",
+      "trigger": "第一次學會整套清晨活動筋骨",
       "chronicle": "做完肩膀鬆快得像卸掉兩副重甲，整天走路都挺直不少。",
-      "routineChange": "早起洗臉前會固定活動關節一刻鐘。",
+      "routineChange": "早起洗臉前會固定活動關節。",
       "prelude": "久坐案頭幾個月後肩頸硬得像木板，轉頭聽見自己脖子喀啦一響。",
       "aftermaths": [
         {
-          "choice": "跟著老教頭學拉筋步",
+          "choice": "跟著老教頭學舒展步",
           "desc": "初試動作雖然僵硬滑稽，連做幾天後舉手投足果然輕盈許多。",
           "nextPlace": "mil_arena",
-          "wantMeet": "教官"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "約上同僚一起早起練",
           "desc": "大夥互相喊著節奏笑成一片，養生這件事頓時變得有趣又容易堅持。",
-          "nextPlace": "home_garden",
-          "wantMeet": "同僚"
+          "nextPlace": "mil_arena",
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -722,13 +726,13 @@
           "choice": "乖乖照藥方按時溫飲",
           "desc": "雖然苦得皺起眉頭，老老實實喝完兩副後精神終於重新振作起來。",
           "nextPlace": "mkt_clinic",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "趁病癒去澡堂暖個身",
           "desc": "溫熱艾草水洗去殘餘寒氣，出來吹口清風整個人像重新活過來。",
           "nextPlace": "mkt_bath",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -744,13 +748,13 @@
           "choice": "老實敷藥抬高腳歇息",
           "desc": "趁這幾天安靜翻完幾本一直沒空看的書，意外收穫了難得清閒。",
           "nextPlace": "home_general",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "請木匠削把合手木拐",
           "desc": "雖然只撐了幾天就能丟開，卻深深記住日後切莫急躁搶快。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -766,13 +770,13 @@
           "choice": "把冷果收進高處木櫃",
           "desc": "眼不見為淨果然管用，幾天下來夜間睡眠明顯安穩深沉許多。",
           "nextPlace": "home_general",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "拜訪藥鋪請教調脾胃",
-          "desc": "帶回一小包陳皮山楂片，飯後泡茶喝覺得整個人舒坦輕鬆。",
+          "desc": "帶回一小包陳皮乾棗，飯後泡茶喝覺得整個人舒坦輕鬆。",
           "nextPlace": "mkt_pharmacy",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -788,13 +792,13 @@
           "choice": "沿著大街慢慢逛一圈",
           "desc": "看看各家燈火依次亮起，吹過清風再回家腦袋清晰又舒服。",
           "nextPlace": "mkt_street",
-          "wantMeet": "鄰居"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "改往城外河岸聽水聲",
           "desc": "平靜水面倒映暮霞，走回府時覺得整個人輕快得像沒帶煩惱。",
           "nextPlace": "out_river",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -810,13 +814,13 @@
           "choice": "請醫館幫忙備妥艾包",
           "desc": "溫熱布包貼在酸處格外舒暢，歇息半晌後終於能直起背脊。",
           "nextPlace": "mkt_clinic",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         },
         {
-          "choice": "回家自己學習捲艾條",
+          "choice": "回家自己學習捲艾包",
           "desc": "一邊聞著淡淡草香一邊慢慢捲好，往後隨手都能替自己或家人備用。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -832,13 +836,13 @@
           "choice": "去裁縫鋪添雙厚鞋墊",
           "desc": "軟實布墊墊進去果然舒服，第二天走完一整圈巡邏都不覺磨腳。",
           "nextPlace": "mkt_tailor",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "學著輪流交替鬆腳踝",
           "desc": "靠牆站著輕轉腳腕活絡血氣，簡單小招數卻帶來意外大改變。",
           "nextPlace": "mil_barracks",
-          "wantMeet": "戰友"
+          "wantMeet": "COMRADE"
         }
       ]
     },
@@ -854,13 +858,13 @@
           "choice": "清晨獨自登坡看雲海",
           "desc": "站在山腰看著薄霧慢慢散開，許多原本煩心的瑣事忽然變得很小。",
           "nextPlace": "out_forest",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "摘兩片松針煮水洗臉",
-          "desc": "清冽香氣讓人瞬間精神百倍，下山時步伐比上山輕快兩倍。",
-          "nextPlace": "out_bamboo",
-          "wantMeet": "路人"
+          "desc": "清冽香氣讓人瞬間精神百倍，下山時步伐比上山輕快許多。",
+          "nextPlace": "out_forest",
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -876,13 +880,13 @@
           "choice": "天天去菜攤挑嫩鮮蔬",
           "desc": "逐漸學會分辨哪種白菜最甜、哪種春筍最嫩，連買菜都成了樂趣。",
           "nextPlace": "mkt_street",
-          "wantMeet": "攤販"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "在院子裡自種小香蔥",
           "desc": "摘一把剛長出來的新蔥拌豆腐，簡單卻好吃到讓人忍不住笑出來。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -898,13 +902,13 @@
           "choice": "逐章寫下重點短評",
           "desc": "把每一段道理用自己的白話記下來，日後翻閱果然一目了然。",
           "nextPlace": "gov_library",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "找學府教官請教疑惑",
           "desc": "一問一答間打通最後兩個關節，豁然開朗得忍不住拍案稱妙。",
           "nextPlace": "edu_academy",
-          "wantMeet": "教官"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -920,13 +924,13 @@
           "choice": "對著院中木樁先演練",
           "desc": "反覆練了三遍找到順暢節奏，上場時果然順順當當說完了重點。",
           "nextPlace": "home_garden",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "眼神只盯著熟識好友",
           "desc": "看著對方微笑點頭心定許多，講完後四周居然響起真誠掌聲。",
           "nextPlace": "gov_hall",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -942,13 +946,13 @@
           "choice": "鋪張廢紙慢慢練橫豎",
           "desc": "寫出來的名字歪歪扭扭可愛極了，卻練出了平時少有的耐心。",
           "nextPlace": "home_general",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "飯桌試著換手夾嫩豆",
           "desc": "滑掉三顆終於夾穩一顆，開心程度竟不亞於打贏一場小演練。",
           "nextPlace": "mkt_tavern",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -964,13 +968,13 @@
           "choice": "控制力道來回平推",
           "desc": "手臂痠得微微發抖也沒急躁，總算磨出平順整齊的漂亮刃線。",
           "nextPlace": "mkt_smithy",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "試切竹枝驗收成果",
           "desc": "一刀俐落齊整切斷細竹，連鐵匠都挑起眉點頭誇讚有天分。",
           "nextPlace": "out_bamboo",
-          "wantMeet": "師傅"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -983,16 +987,16 @@
       "prelude": "夜巡時聽老斥候說懂星象才不怕迷路，頓時生起好奇想認真記牢。",
       "aftermaths": [
         {
-          "choice": "跟著老斥候認北極星",
+          "choice": "跟著老斥候認北辰",
           "desc": "從斗勺兩端順線望過去，第一次清晰找到那個不動的亮點。",
           "nextPlace": "mil_beacon",
-          "wantMeet": "斥候"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "回書肆買本星圖細對",
           "desc": "對照圖紙把四季星位記牢，順便覺得浩瀚夜空讓人心胸更開闊。",
           "nextPlace": "mkt_bookshop",
-          "wantMeet": "文官"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1008,13 +1012,13 @@
           "choice": "推開門窗靜坐換思路",
           "desc": "放棄原本死磕的進攻路線，退一步試著留活氣居然柳暗花明。",
           "nextPlace": "home_general",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "拎著棋盤找老翁復驗",
           "desc": "把解法擺在石桌演了一遍，老翁捋鬍連點三下頭直誇想得妙。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "老翁"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1030,13 +1034,13 @@
           "choice": "深吸一口氣記下意見",
           "desc": "等冷靜下來再回頭翻看，才發現那三條建議真的讓方案穩妥許多。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
-          "choice": "隔日主動道謝並送上",
+          "choice": "隔天主動道謝並遞新稿",
           "desc": "把改好的新版攤開請對方再看，對方露出難得柔和的欣賞笑容。",
           "nextPlace": "gov_hall",
-          "wantMeet": "長官"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1052,13 +1056,13 @@
           "choice": "沿著城牆內圈走一輪",
           "desc": "把每個路口的老樹與鋪子記成標記，不到半天整座城已瞭然於胸。",
           "nextPlace": "mil_city",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "手繪一張簡易走巷圖",
           "desc": "標出雨天不積水的小路與近便茶攤，順手還借給剛來的新同僚看。",
           "nextPlace": "mkt_street",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1074,13 +1078,13 @@
           "choice": "逐一聞記艾草與蒼朮",
           "desc": "閉上眼都能分辨誰清涼誰溫辛，掌櫃笑稱耳朵鼻子都挺靈光。",
           "nextPlace": "mkt_pharmacy",
-          "wantMeet": "大夫"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "跟著去郊外坡地實認",
           "desc": "親眼見到活生生長在泥土裡的樣子，印象立刻比光看圖畫深刻十倍。",
           "nextPlace": "out_forest",
-          "wantMeet": "藥農"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1096,13 +1100,13 @@
           "choice": "坦誠道歉化解小疙瘩",
           "desc": "主動遞上熱茶把心結說開，兩人反而比從前更加信任彼此。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "寫個小紙條貼在案邊",
-          "desc": "提醒自己「先問清楚再動怒」，每次抬頭看到都不禁會心一笑。",
+          "desc": "提醒自己提醒自己先問清再動怒，每次抬頭看到都不禁會心一笑。",
           "nextPlace": "gov_office",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1118,13 +1122,13 @@
           "choice": "照著短句抄進筆記裡",
           "desc": "字體工整灑脫很有韻味，夾回新書繼續陪著自己走過接下來的日子。",
           "nextPlace": "mkt_bookshop",
-          "wantMeet": "文官"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "拿去請教書肆老掌櫃",
           "desc": "老掌櫃認出那是當年遊學書生留的物，順便講起一段動人舊聞。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "掌櫃"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1140,13 +1144,13 @@
           "choice": "撈起沖淨擺在案頭",
           "desc": "每次批閱公文疲倦時摸摸涼滑石面，都覺得像又去河邊吹了陣風。",
           "nextPlace": "out_river",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "拿給愛雅石的好友賞",
           "desc": "兩人對著紋路猜了半天是山還是雲，最後一致決定叫它小雲山。",
           "nextPlace": "home_general",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1162,13 +1166,13 @@
           "choice": "靜立廊柱後聽完整曲",
           "desc": "最後一音散去彼此微笑點頭致意，無須多言卻覺得心靈安靜下來。",
           "nextPlace": "edu_temple",
-          "wantMeet": "琴師"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "輕手買壺清茶置案邊",
           "desc": "等一曲終了再走近道謝，琴師舉杯笑謝，臨走前贈了一句選弦心得。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "隱士"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1184,35 +1188,35 @@
           "choice": "細心綁上顯眼小布條",
           "desc": "提醒採果的年輕夥計小心別碰撞，既護住了蜂群也護住了大家安全。",
           "nextPlace": "out_orchard",
-          "wantMeet": "園丁"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "安靜站在遠處觀一會",
           "desc": "看著蜜蜂整齊進出忙著採粉，忽然覺得世間萬物各有各的忙碌節奏。",
           "nextPlace": "out_peach",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
     {
       "id": "hm_115",
       "category": "奇遇",
-      "trigger": "替迷路的白羽信鴿指回方向",
+      "trigger": "替迷路的白羽傳信雀鳥指回方向",
       "chronicle": "看著牠振翅繞了一圈再朝南方飛去，心裡莫名湧起一陣好心情。",
       "routineChange": "偶爾抬頭看見飛鳥會多看兩眼。",
-      "prelude": "傍晚在城牆垛口發現一隻微濕的信鴿縮在牆角，似乎被急風吹偏了路。",
+      "prelude": "傍晚在城牆垛口發現一隻微濕的傳信雀鳥縮在牆角，似乎被急風吹偏了路。",
       "aftermaths": [
         {
           "choice": "撒點乾燥碎麥給牠吃",
-          "desc": "歇足力氣後信鴿輕抖羽毛精神抖擻，繞著城樓飛一圈像在道謝。",
+          "desc": "歇足力氣後傳信雀鳥輕抖羽毛精神抖擻，繞著城樓飛一圈像在道謝。",
           "nextPlace": "mil_beacon",
-          "wantMeet": "斥候"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "抱到避風屋簷烘乾羽",
-          "desc": "確認腳上細竹筒完好無損，隔早放晴時看著牠箭一般直衝藍天。",
+          "desc": "確認腳上細竹筒完好無損，隔天一早放晴時看著牠箭一般直衝藍天。",
           "nextPlace": "mil_city",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1228,13 +1232,13 @@
           "choice": "安靜站住許個平實願",
           "desc": "只盼身邊家人與同袍歲歲平安，說出口那一刻覺得夜風格外溫柔。",
           "nextPlace": "home_garden",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "急忙喊出同僚一起看",
           "desc": "大家擠在廊階仰頭數著餘光，這段小插曲成了接下來幾天的開心話題。",
           "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1242,21 +1246,21 @@
       "id": "hm_117",
       "category": "奇遇",
       "trigger": "無意間撞見全城最隱蔽的美味餅攤",
-      "chronicle": "藏在裁縫鋪後巷的這一口焦香芝麻餅，瞬間成了私藏寶地。",
+      "chronicle": "藏在裁縫鋪後巷的這一口焦香胡麻餅，瞬間成了私藏寶地。",
       "routineChange": "隔幾天總會故意繞遠半條街來買餅。",
       "prelude": "抄近路穿過窄巷時忽然飄來一股酥香，轉彎竟看見一座只擺兩張凳的小爐。",
       "aftermaths": [
         {
           "choice": "坐下現吃剛出爐熱餅",
-          "desc": "咬下去脆得喀嚓作響，老闆笑說只在午後出爐賣完就收攤。",
+          "desc": "咬下去脆得喀嚓作響，掌櫃笑說只在午後出爐賣完就收攤。",
           "nextPlace": "mkt_street",
-          "wantMeet": "攤販"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "買回一疊分給同僚吃",
           "desc": "大夥驚為天人逼問到底藏在哪條巷，瞬間成了整座府裡的搶手情報。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -1272,13 +1276,13 @@
           "choice": "撥開刨花雙手奉還",
           "desc": "老木匠如獲至寶笑出滿臉皺紋，硬塞了一隻順手削的木陀螺作謝。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "工匠"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "坐旁邊看師傅刻收尾",
           "desc": "學到幾個握刀運轉的小細節，覺得耐心打磨的手藝真有魅力。",
-          "nextPlace": "mkt_street",
-          "wantMeet": "匠人"
+          "nextPlace": "mkt_carpenter",
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1294,13 +1298,13 @@
           "choice": "屏住呼吸試著學吹一聲",
           "desc": "音色雖差了十萬八千里，遠處鳥兒居然好奇歪頭回了兩聲啾啾。",
           "nextPlace": "out_bamboo",
-          "wantMeet": "自己"
+          "wantMeet": "SELF"
         },
         {
           "choice": "掏出小簡記下林間位置",
           "desc": "日後帶著親近好友重訪此處，坐在石頭上安靜聽風也成了一樁美事。",
           "nextPlace": "out_forest",
-          "wantMeet": "好友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1316,15 +1320,16 @@
           "choice": "默默在窗台留點軟草",
           "desc": "沒幾日兩隻燕子便愉快築好新家，每天早晚在院上畫著輕快弧線。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "提醒家裡小童安靜觀看",
           "desc": "孩子睜大眼睛踮腳遠眺，學會了安靜欣賞生命而不去伸手打擾。",
           "nextPlace": "home_garden",
-          "wantMeet": "孩童"
+          "wantMeet": "CHILD"
         }
-      ]
+      ],
+      "condition": "has_child"
     }
   ]
 }

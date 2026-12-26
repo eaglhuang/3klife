@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "pack": "天下征戰-61城守將表",
+    "title": "61 城開局守將表（首批 12 城試稿：每州最重要名城 1 座）",
+    "batch": "1/5 (12/61)",
+    "rules": "所有守將名字皆存在於 assets/resources/data/generals.json；君主坐鎮首都且不可俘虜；不寫台詞、不寫戰力數字；被圍反應傾向分：剛烈死守 / 謹慎談降 / 狡黠密信 / 穩健固守"
+  },
+  "defenders": [
+    {
+      "cityId": "luoyang",
+      "cityName": "洛陽",
+      "province": "司隸",
+      "defender": "董卓",
+      "isLord": true,
+      "capturable": false,
+      "personality": "豪橫多疑",
+      "siegeTendency": "剛烈死守",
+      "grudgeNotes": "與袁紹、曹操舊有嫌隙；若被舊部或聯盟合圍會更加躁怒嚴防。"
+    },
+    {
+      "cityId": "xuchang",
+      "cityName": "許昌",
+      "province": "豫州",
+      "defender": "荀彧",
+      "isLord": false,
+      "capturable": true,
+      "personality": "沉穩忠直",
+      "siegeTendency": "穩健固守",
+      "grudgeNotes": "與荀攸為同族知己；重視百姓安穩，糧盡時較願談體面保城而不屠戮。"
+    },
+    {
+      "cityId": "chenliu",
+      "cityName": "陳留",
+      "province": "兗州",
+      "defender": "夏侯惇",
+      "isLord": false,
+      "capturable": true,
+      "personality": "剛烈忠勇",
+      "siegeTendency": "剛烈死守",
+      "grudgeNotes": "對曹操忠心極深；若遇關羽等猛將陣前對峙反而激發高昂戰意。"
+    },
+    {
+      "cityId": "xiapi",
+      "cityName": "下邳",
+      "province": "徐州",
+      "defender": "張遼",
+      "isLord": false,
+      "capturable": true,
+      "personality": "鎮靜重義",
+      "siegeTendency": "穩健固守",
+      "grudgeNotes": "敬重英雄氣度；若與關羽等重情義將領對話，較容易體面商議退路。"
+    },
+    {
+      "cityId": "linzi",
+      "cityName": "臨淄",
+      "province": "青州",
+      "defender": "孔融",
+      "isLord": true,
+      "capturable": false,
+      "personality": "儒雅耿直",
+      "siegeTendency": "謹慎談降",
+      "grudgeNotes": "重名望與讀書人情面，對無禮挑釁極反感；被圍時憂心城中士民。"
+    },
+    {
+      "cityId": "ye",
+      "cityName": "鄴",
+      "province": "冀州",
+      "defender": "袁紹",
+      "isLord": true,
+      "capturable": false,
+      "personality": "重視體面",
+      "siegeTendency": "穩健固守",
+      "grudgeNotes": "與曹操早年相識後轉競爭；被切斷後路時容易在死守與求援間猶豫。"
+    },
+    {
+      "cityId": "ji",
+      "cityName": "薊城",
+      "province": "幽州",
+      "defender": "公孫瓚",
+      "isLord": true,
+      "capturable": false,
+      "personality": "剛硬果決",
+      "siegeTendency": "剛烈死守",
+      "grudgeNotes": "與袁紹宿怨深重；即使被圍也不輕易低頭，常偏好發動突圍一戰。"
+    },
+    {
+      "cityId": "jinyang",
+      "cityName": "晉陽",
+      "province": "并州",
+      "defender": "呂布",
+      "isLord": true,
+      "capturable": false,
+      "personality": "傲氣好勝",
+      "siegeTendency": "剛烈死守",
+      "grudgeNotes": "好強不願示弱；與董卓、張飛等人碰頭容易點燃正面猛烈衝突。"
+    },
+    {
+      "cityId": "wuwei",
+      "cityName": "武威",
+      "province": "涼州",
+      "defender": "馬騰",
+      "isLord": true,
+      "capturable": false,
+      "personality": "豪爽重信",
+      "siegeTendency": "穩健固守",
+      "grudgeNotes": "與韓遂時合時分；重視西涼部眾安危，遇舊友勸說會仔細斟酌。"
+    },
+    {
+      "cityId": "chengdu",
+      "cityName": "成都",
+      "province": "益州",
+      "defender": "劉璋",
+      "isLord": true,
+      "capturable": false,
+      "personality": "溫吞謹慎",
+      "siegeTendency": "謹慎談降",
+      "grudgeNotes": "不喜連年苦戰，最擔心百姓受苦；外援斷絕時容易動搖求穩。"
+    },
+    {
+      "cityId": "jianye",
+      "cityName": "建業",
+      "province": "揚州",
+      "defender": "孫權",
+      "isLord": true,
+      "capturable": false,
+      "personality": "沉穩擅衡",
+      "siegeTendency": "穩健固守",
+      "grudgeNotes": "善倚賴周瑜、張昭等人協同守禦；被圍時會優先調動長江防線救援。"
+    },
+    {
+      "cityId": "xiangyang",
+      "cityName": "襄陽",
+      "province": "荊州",
+      "defender": "劉表",
+      "isLord": true,
+      "capturable": false,
+      "personality": "穩重好名",
+      "siegeTendency": "謹慎談降",
+      "grudgeNotes": "重文化與地方安定；與孫氏有舊隙，面對大軍圍城會先派使者斡旋。"
+    }
+  ]
+}

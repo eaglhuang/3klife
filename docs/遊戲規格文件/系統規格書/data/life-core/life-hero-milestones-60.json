@@ -4,7 +4,9 @@
     "title": "武將大事紀 60 種（前情 60/60 唯一、後續 120/120 唯一、短句 choice）",
     "count": 60,
     "rules": "零台詞、不寫數字數值、涵蓋升官結義受傷出師買房等、無簡體字",
-    "i18nNote": "翻譯鍵建議使用 life.milestone.{id}；後續若需每筆完全獨立無共用，可再逐批細化。"
+    "i18nNote": "翻譯鍵建議使用 life.milestone.{id}；後續若需每筆完全獨立無共用，可再逐批細化。",
+    "wantMeetSchema": "10 fixed enum codes: SELF, SPOUSE, CHILD, FAMILY, SWORN, FRIEND, COMRADE, COLLEAGUE, RIVAL, TOWNSFOLK",
+    "adultRule": "hm_16, hm_17, hm_18 (定情/提親/成親) require both sides age >= 18 and not currently in academy."
   },
   "milestones": [
     {
@@ -19,13 +21,13 @@
           "choice": "提早跨進官署",
           "desc": "隔天提早跨進官署，照著新印冊核對頭一日差事。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "帶著剛領的印信回家",
           "desc": "傍晚帶著剛領的印信回家，穩妥放進案頭木匣。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -41,13 +43,13 @@
           "choice": "先繞去糧倉清點實數",
           "desc": "隔天先繞去糧倉清點實數，確認城內底氣。",
           "nextPlace": "mil_granary",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "午後走進大街看市井",
           "desc": "午後走進大街看市井氣色，聽聽百姓最近缺什麼。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -63,13 +65,13 @@
           "choice": "清晨到校場多揮了一",
           "desc": "隔日清晨到校場多揮了一輪木槍，把喜悅化成幹勁。",
           "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "上最要好的舊友去酒",
           "desc": "約上最要好的舊友去酒肆碰一碗，低調慶賀這份肯定。",
           "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -85,13 +87,13 @@
           "choice": "難得不去衙門",
           "desc": "隔天難得不去衙門，到茶館慢慢喝完一整壺早茶。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "順著河畔緩步散心",
           "desc": "順著河畔緩步散心，把先前緊繃的步調徹底放慢。",
           "nextPlace": "out_river",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -107,13 +109,13 @@
           "choice": "登上邊城垛口",
           "desc": "隔天登上邊城垛口，親自記熟四面視野與風口。",
           "nextPlace": "mil_city",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "回家寫下一封報平安",
           "desc": "回家寫下一封報平安短箋，託商隊捎回舊居。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -129,13 +131,13 @@
           "choice": "走到學府廊下",
           "desc": "隔天走到學府廊下，陪年輕後輩聊聊當年遇過的關卡。",
           "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "幾位老友到茶館敘舊",
           "desc": "約幾位老友到茶館敘舊，終於不必盯著更漏趕議事。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -151,13 +153,13 @@
           "choice": "先回廳堂將此行對方",
           "desc": "隔天先回廳堂將此行對方口風與態度逐一稟報。",
           "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "回家把沿途見聞補進",
           "desc": "晚間回家把沿途見聞補進隨身筆記，免得日後忘記細節。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -173,13 +175,13 @@
           "choice": "上街巡看",
           "desc": "隔天上街巡看，收穫比平常多了好幾聲熱情的問候。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "寺廟靜坐片刻",
           "desc": "去寺廟靜坐片刻，提醒自己愈得好評愈要守住分寸。",
           "nextPlace": "edu_temple",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -195,13 +197,13 @@
           "choice": "先啃最難的那捆",
           "desc": "隔天早早進衙門拆開第一捆積塵卷宗，從最難的先做。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "先查前人怎麼做",
           "desc": "去書庫查閱多年前的舊章法，看看前人怎麼處理這樁事。",
           "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -217,13 +219,13 @@
           "choice": "走到河畔坐著看水波",
           "desc": "隔天走到河畔坐著看水波，半件公事都不許擠進腦袋。",
           "nextPlace": "out_river",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "睡到日上三竿",
           "desc": "睡到日上三竿，再慢悠悠去茶館點一碟茶點發呆。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -239,13 +241,13 @@
           "choice": "經過那條街",
           "desc": "隔天經過那條街，忍不住多往人群裡望了一眼。",
           "nextPlace": "mkt_street",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "去茶館歇腳",
           "desc": "順道去茶館歇腳，心想若再碰上或許能聊聊。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -261,13 +263,13 @@
           "choice": "傍晚果然順路又去酒",
           "desc": "隔日傍晚果然順路又去酒肆坐了一下，笑談昨日糗事。",
           "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "雜貨鋪挑一碟鹹香鹽豆",
           "desc": "去雜貨鋪挑一碟鹹香鹽豆，備著下回對飲時佐酒。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -283,13 +285,13 @@
           "choice": "去茶館靠窗找張安靜",
           "desc": "隔天去茶館靠窗找張安靜桌子，續上昨夜還沒說完的想法。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "回家把對方提點的關",
           "desc": "回家把對方提點的關鍵寫在竹簡側邊，留著隨時查看。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -305,13 +307,13 @@
           "choice": "一起去校場複檢甲冑",
           "desc": "隔天一起去校場複檢甲冑裂痕，確認雙雙安然無恙。",
           "nextPlace": "mil_arena",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "各自去醫館換完新布條",
           "desc": "傍晚各自去醫館換完新布條，再並肩慢慢走回府。",
           "nextPlace": "mkt_clinic",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -327,13 +329,13 @@
           "choice": "帶著那份盟書回家",
           "desc": "隔天帶著那份盟書回家，鄭重收進最要緊的木匣。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "結義手足去河畔吹風",
           "desc": "約結義手足去河畔吹風，笑說從此再大風浪都不怕。",
           "nextPlace": "out_river",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -349,15 +351,16 @@
           "choice": "去茶館等對方",
           "desc": "隔天午後繞去茶館窗邊坐坐，盼著再次碰面。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "挑件素雅小物",
           "desc": "上街替對方挑了一件不顯張揚的雅緻小禮。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
-      ]
+      ],
+      "minAge": 18
     },
     {
       "id": "hm_17",
@@ -371,15 +374,16 @@
           "choice": "去布莊挑選喜氣素雅",
           "desc": "隔天去布莊挑選喜氣素雅的錦布準備裁製新衣。",
           "nextPlace": "mkt_tailor",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "回家與長輩商量吉日",
           "desc": "回家與長輩商量吉日與宴客名單。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
-      ]
+      ],
+      "minAge": 18
     },
     {
       "id": "hm_18",
@@ -393,15 +397,16 @@
           "choice": "一起上早市挑些家用",
           "desc": "隔天一起上早市挑些家用。",
           "nextPlace": "mkt_street",
-          "wantMeet": "家人"
+          "wantMeet": "SPOUSE"
         },
         {
           "choice": "把新添的物件一一歸位",
           "desc": "在家把新添的物件一一歸位。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "SPOUSE"
         }
-      ]
+      ],
+      "minAge": 18
     },
     {
       "id": "hm_19",
@@ -415,13 +420,13 @@
           "choice": "約喝一盞和解茶",
           "desc": "隔天主動邀往日對手去茶館平靜坐下聊兩句。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "大方點頭致意",
           "desc": "在大街上碰見時不再皺眉，自然側身微笑打招呼。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -437,13 +442,13 @@
           "choice": "到城門邊多站一會兒",
           "desc": "隔天到城門邊多站一會兒，望著舊友離去的方向。",
           "nextPlace": "mil_city",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "回家寫封短信",
           "desc": "回家寫封短信，打算託人捎給遠行的舊友。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -459,13 +464,13 @@
           "choice": "添置新碗盞",
           "desc": "隔天一早興沖沖跑去雜貨鋪挑齊新家用的碗筷。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "端詳自家小院",
           "desc": "傍晚在家裡慢慢繞了新院子兩圈，越看越踏實。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -481,13 +486,13 @@
           "choice": "補齊窗框木料",
           "desc": "隔天到木匠鋪再挑兩條防風的細實木條備用。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "院中晾曬收尾",
           "desc": "午後趁著放晴在家中院子把牆邊工具全部收整好。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -503,13 +508,13 @@
           "choice": "託人到早市多買些新",
           "desc": "隔日託人到早市多買些新鮮菜蔬補身子。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "守在搖籃旁聽著孩子",
           "desc": "傍晚守在搖籃旁聽著孩子安穩的呼吸聲。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -525,13 +530,13 @@
           "choice": "午後準時站在學府門口",
           "desc": "隔天午後準時站在學府門口，等著聽孩子講第一天的趣事。",
           "nextPlace": "edu_academy",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "書坊多買兩卷空白習",
           "desc": "去書坊多買兩卷空白習字紙備著回家練字。",
           "nextPlace": "mkt_bookshop",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -547,13 +552,13 @@
           "choice": "添購新房布品",
           "desc": "隔天去布莊挑選厚實耐用的新被套與桌巾。",
           "nextPlace": "mkt_tailor",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "整理廳堂座位",
           "desc": "傍晚在家把圓凳多擺出一張，準備迎接新家人。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -569,13 +574,13 @@
           "choice": "早市多買些新鮮菜蔬",
           "desc": "隔日早市多買些新鮮菜蔬準備開伙。",
           "nextPlace": "mkt_street",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "帶孩子或親友到河邊",
           "desc": "傍晚帶孩子或親友到河邊散散心。",
           "nextPlace": "out_river",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -591,13 +596,13 @@
           "choice": "陪剛到的家眷認認城",
           "desc": "隔天陪剛到的家眷認認城裡的街。",
           "nextPlace": "mkt_street",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "一整天待在家中好好",
           "desc": "一整天待在家中好好陪著家人。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -613,13 +618,13 @@
           "choice": "去雜貨鋪挑一隻結實",
           "desc": "隔天去雜貨鋪挑一隻結實竹籃當作牠的專屬小窩。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "在自家院子拿草穗逗",
           "desc": "傍晚在自家院子拿草穗逗著新夥伴玩了許久。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -635,13 +640,13 @@
           "choice": "去木匠鋪再取一小塊",
           "desc": "隔天去木匠鋪再取一小塊保養用的乾布與木蠟。",
           "nextPlace": "mkt_carpenter",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "裡替修妥的舊物挑個",
           "desc": "在家裡替修妥的舊物挑個乾爽又亮眼的新角落。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -657,13 +662,13 @@
           "choice": "添備大號餐具",
           "desc": "隔天先去雜貨鋪補齊一組能坐滿整桌的素瓷盤。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "收拾團圓杯盤",
           "desc": "散席後在家中一邊回味笑聲一邊慢條斯理擦淨桌案。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -679,13 +684,13 @@
           "choice": "去醫館換敷布",
           "desc": "隔天按時前往醫館請大夫重新包紮查看恢復狀況。",
           "nextPlace": "mkt_clinic",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "院落靜養歇息",
           "desc": "聽勸留在家中院子曬曬暖陽，暫停這幾日的重活。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -701,13 +706,13 @@
           "choice": "竹林緩步透氣",
           "desc": "隔日午後到竹林外圍慢慢散步半圈，呼吸清新涼風。",
           "nextPlace": "out_bamboo",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "邀友輕鬆喝茶",
           "desc": "約上熟友去茶館安靜坐一下午，聊點不必費心的事。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -723,13 +728,13 @@
           "choice": "書庫靜坐翻卷",
           "desc": "隔天乖乖把跑跳放一旁，坐在書庫整理兵書筆記。",
           "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "早早回府歇腳",
           "desc": "午後提早回家抬高腳踝好好冰敷，準時熄燈歇息。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -745,13 +750,13 @@
           "choice": "藥鋪補兩帖湯",
           "desc": "隔天上藥鋪再抓兩包溫潤草藥，免得寒氣又反覆。",
           "nextPlace": "mkt_pharmacy",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "家中加衣暖睡",
           "desc": "乖乖躲在暖和屋裡多喝溫水，補回虧欠的好眠。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -767,13 +772,13 @@
           "choice": "乖乖坐在家中廊下擺",
           "desc": "隔天乖乖坐在家中廊下擺開殘局，獨自研究兩種走法。",
           "nextPlace": "home_garden",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "請好友到家裡坐坐",
           "desc": "請好友到家裡坐坐，兩人隔著棋盤安靜消磨一下午。",
           "nextPlace": "home_general",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -789,13 +794,13 @@
           "choice": "回校場活動筋骨",
           "desc": "隔天回校場活動筋骨。",
           "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "朋友到酒肆慶祝身子",
           "desc": "約朋友到酒肆慶祝身子大好。",
           "nextPlace": "mkt_tavern",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -811,13 +816,13 @@
           "choice": "早起到河邊走走",
           "desc": "隔天早起到河邊走走。",
           "nextPlace": "out_river",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "天一黑就熄燈歇下",
           "desc": "天一黑就熄燈歇下。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -833,13 +838,13 @@
           "choice": "早起轉肩活血",
           "desc": "隔天早晨在院子裡照著新學法子伸展肩背輕鬆許多。",
           "nextPlace": "home_garden",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "找同僚切磋秘訣",
           "desc": "午後到衙門與同僚分享哪幾個動作最能舒緩久坐。",
           "nextPlace": "gov_office",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         }
       ]
     },
@@ -855,13 +860,13 @@
           "choice": "回醫館復診問",
           "desc": "隔天依約再去醫館讓老醫者看看氣色進步了多少。",
           "nextPlace": "mkt_clinic",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "改照新方作息",
           "desc": "回家照著醫囑把晚間點心換成溫熱淡粥，整晚安穩。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -877,13 +882,13 @@
           "choice": "河畔慢步養生",
           "desc": "隔天清晨沿著河畔不疾不徐散步，享受難得悠閒。",
           "nextPlace": "out_river",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "院中泡溫菊茶",
           "desc": "在家裡廊下曬太陽泡茶，笑看年輕一輩奔忙的身影。",
           "nextPlace": "home_garden",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -899,13 +904,13 @@
           "choice": "去工坊試新手感",
           "desc": "隔日到熟識店家或學府大方展示穩定下來的新手藝。",
           "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "傍晚茶攤放鬆",
           "desc": "傍晚去茶攤歇口氣，心裡終於卸下這陣子的緊繃。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -921,13 +926,13 @@
           "choice": "去店鋪或校場大方試",
           "desc": "隔天去店鋪或校場大方試一次新手法。",
           "nextPlace": "mkt_smithy",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "回家把筆記整理成清",
           "desc": "回家把筆記整理成清楚條列留給後人。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -943,13 +948,13 @@
           "choice": "到城門口送徒弟一程",
           "desc": "隔天到城門口送徒弟一程。",
           "nextPlace": "mil_city",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "回家收好徒弟留下的",
           "desc": "回家收好徒弟留下的舊課業。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -965,13 +970,13 @@
           "choice": "校場復盤佈陣",
           "desc": "隔天與陣中同僚一起回顧敵方漏洞，記錄下應對法。",
           "nextPlace": "mil_arena",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "茶館回想細節",
           "desc": "去茶館與同袍復想今日的細節。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -987,13 +992,13 @@
           "choice": "到學府找人討教哪裡",
           "desc": "隔天到學府找人討教哪裡出了差錯。",
           "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "回家把這回的疏漏一",
           "desc": "回家把這回的疏漏一條條記下來。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1009,13 +1014,13 @@
           "choice": "再到市集打聽行情",
           "desc": "隔天再到市集打聽行情。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "朋友到茶館聊聊這次",
           "desc": "約朋友到茶館聊聊這次的眼光。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1031,13 +1036,13 @@
           "choice": "送學府互相借",
           "desc": "隔天帶到學府給熟識同僚翻閱，互相交流心得。",
           "nextPlace": "edu_academy",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "燈下開新一冊",
           "desc": "回家在燈下整理新一冊筆記。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1053,13 +1058,13 @@
           "choice": "到茶館試著和眾人多",
           "desc": "隔天到茶館試著和眾人多聊幾句。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "回家把心得一條條寫",
           "desc": "回家把心得一條條寫在簡冊上。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1075,13 +1080,13 @@
           "choice": "上街走過東市",
           "desc": "隔天上街走過東市，聽見熟人用新稱號招呼便微笑點頭。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "回家和家人輕鬆說起",
           "desc": "回家和家人輕鬆說起這個有趣稱號的來由。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -1097,13 +1102,13 @@
           "choice": "進廳堂向主公呈上這",
           "desc": "隔天進廳堂向主公呈上這一路整理好的簡明見聞。",
           "nextPlace": "gov_hall",
-          "wantMeet": "同僚"
+          "wantMeet": "COLLEAGUE"
         },
         {
           "choice": "朋友去茶館坐坐",
           "desc": "約朋友去茶館坐坐，一口氣講完五站裡最精彩的小轉折。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1119,13 +1124,13 @@
           "choice": "帶著舊冊到藏書處請",
           "desc": "隔天帶著舊冊到藏書處請教來歷。",
           "nextPlace": "gov_library",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "回家靜坐臨摹其中一頁",
           "desc": "回家靜坐臨摹其中一頁。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1141,13 +1146,13 @@
           "choice": "再探那條山路",
           "desc": "隔天順路再去那條村道看看小羊與牧童是否平安。",
           "nextPlace": "out_forest",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "茶館分享趣事",
           "desc": "去茶館將這件趣事說給友人聽。",
           "nextPlace": "mkt_teahouse",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1163,13 +1168,13 @@
           "choice": "把贏來的小兔紙燈掛",
           "desc": "隔天把贏來的小兔紙燈掛在自家窗邊最顯眼處。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         },
         {
           "choice": "書坊翻幾本舊典故冊",
           "desc": "去書坊翻幾本舊典故冊，悄悄幫明年的燈謎暖身。",
           "nextPlace": "mkt_bookshop",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1185,13 +1190,13 @@
           "choice": "特地帶上謝意去拜訪",
           "desc": "隔天特地帶上謝意去拜訪那位有緣人。",
           "nextPlace": "mkt_inn",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "寺廟靜坐片刻感謝一",
           "desc": "去寺廟靜坐片刻感謝一路平安順遂。",
           "nextPlace": "edu_temple",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1207,13 +1212,13 @@
           "choice": "早市再訪商隊",
           "desc": "隔天去早市打聽這支遠方商隊還會停留幾日。",
           "nextPlace": "mkt_street",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         },
         {
           "choice": "驛館打聽商路",
           "desc": "去驛館打聽遠方商路消息。",
           "nextPlace": "mkt_inn",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         }
       ]
     },
@@ -1229,13 +1234,13 @@
           "choice": "約舊友到客棧再敘",
           "desc": "隔日約舊友到客棧再敘。",
           "nextPlace": "mkt_inn",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "回家把重逢的喜悅寫",
           "desc": "回家把重逢的喜悅寫進隨手札記。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1251,13 +1256,13 @@
           "choice": "約朋友一起走一趟那",
           "desc": "隔天約朋友一起走一趟那條小徑。",
           "nextPlace": "out_bamboo",
-          "wantMeet": "朋友"
+          "wantMeet": "FRIEND"
         },
         {
           "choice": "回家在舊圖上補畫這",
           "desc": "回家在舊圖上補畫這條清靜小路。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     },
@@ -1273,13 +1278,13 @@
           "choice": "刻意從後巷繞過茶館",
           "desc": "隔天刻意從後巷繞過茶館。",
           "nextPlace": "mkt_street",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "回家向家人說明當年",
           "desc": "回家向家人說明當年實情。",
           "nextPlace": "home_general",
-          "wantMeet": "家人"
+          "wantMeet": "FAMILY"
         }
       ]
     },
@@ -1295,13 +1300,13 @@
           "choice": "一早便去靶場外圍試",
           "desc": "隔天一早便去靶場外圍試騎慢跑兩圈，人馬默契極佳。",
           "nextPlace": "mil_range",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "去市集買一把更順手",
           "desc": "順道去市集買一把更順手的新馬刷，準備天天伺候好牠。",
           "nextPlace": "mkt_grocery",
-          "wantMeet": "路人"
+          "wantMeet": "TOWNSFOLK"
         }
       ]
     },
@@ -1317,13 +1322,13 @@
           "choice": "到河畔看看天色",
           "desc": "隔天到河畔看看天色，盼著再見一次。",
           "nextPlace": "out_river",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         },
         {
           "choice": "回家把雙虹的顏色記",
           "desc": "回家把雙虹的顏色記在畫紙角落。",
           "nextPlace": "home_general",
-          "wantMeet": "獨自"
+          "wantMeet": "SELF"
         }
       ]
     }
