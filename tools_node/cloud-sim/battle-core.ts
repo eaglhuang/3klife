@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; dlim?: number; manual?: 'plain' | 'tally' | 'late'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -370,6 +370,11 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
         for (; turn <= 31 && !ended; turn += 1) {
             if (!spec.late && !stage && !(spec.cityTroops! > 3000)) assertOfficialTurn(ctrl);
             // 遊戲是畫面更新副將列時（可下指令階段）檢查一次；finalizeEnemyTurn 內那次因流程仍鎖著，放不出來
+            // dlim＝主將在場上時，每回合出兵上限少 N（離場恢復）
+            if (spec.dlim && !c.turnManager.simLimit) {
+                const tm = c.turnManager; let base = tm.playerDeployLimit; tm.simLimit = true;
+                Object.defineProperty(tm, 'playerDeployLimit', { get: () => c.playerGeneralUnitId ? base - spec.dlim! : base, set: (v: number) => { base = v; }, configurable: true });
+            }
             ctrl.runDeputyAutoCast();
             if (spec.real && !spec.manual) {
                 // 整個代打回合都走遊戲的 runPlayerDelegateDeployPhase（放招、派兵、留出兵口、出陣）
