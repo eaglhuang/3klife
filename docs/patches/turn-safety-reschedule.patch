@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
-index 20abc5c29..a632aec11 100644
+index 20abc5c29..02790580d 100644
 --- a/assets/scripts/battle/views/TurnFlowManager.ts
 +++ b/assets/scripts/battle/views/TurnFlowManager.ts
 @@ -153,6 +153,7 @@ export class TurnFlowManager {
@@ -28,15 +28,7 @@ index 20abc5c29..a632aec11 100644
            return;
          }
          UCUFLogger.warn(LogCategory.BATTLE, '[TurnFlowManager] isAdvancingTurn safety-reset（超時 20s），強制解鎖');
-@@ -275,6 +276,7 @@ export class TurnFlowManager {
-         isAdvancingTurn: c.isAdvancingTurn,
-         waitingDuelPlacement: c.ctrl.isWaitingDuelPlacement,
-         duelPanelActive: c.isDuelPanelActive,
-+        ultCutinActive: c.isUltCutinActive === true,
-       })) { this.scheduleAutoPlayEndTurn(); return; }
-       if (this._pauseForKeyMoment()) return;
-       this._autoPlayEndTurnNow();
-@@ -350,7 +352,7 @@ export class TurnFlowManager {
+@@ -350,7 +351,7 @@ export class TurnFlowManager {
      this._autoPauseClose = close;
      const watch = (): void => {
        if (this._autoPauseClose !== close || !this.scene.isValid) return;
@@ -45,24 +37,6 @@ index 20abc5c29..a632aec11 100644
        close();
        // 自動代打被關掉但戰鬥未結束：照「我來指揮」收尾（例如叫陣仍要讓玩家選）
        settle(this.ctx.ctrl?.state.battleEndAnnounced ? () => { this.ctx.isDuelPanelActive = false; this._duelDecisionPending = false; } : onTakeOver);
-diff --git a/assets/scripts/core/systems/AutoPlay.ts b/assets/scripts/core/systems/AutoPlay.ts
-index 37399c05b..5fbf139f5 100644
---- a/assets/scripts/core/systems/AutoPlay.ts
-+++ b/assets/scripts/core/systems/AutoPlay.ts
-@@ -43,9 +43,11 @@ export interface AutoPlayEndTurnState {
-     isAdvancingTurn: boolean;
-     waitingDuelPlacement: boolean;
-     duelPanelActive: boolean;
-+    /** 奧義特寫播放中（或排隊中） */
-+    ultCutinActive?: boolean;
- }
- 
--/** 現在是否該替玩家按結束回合：自動代打中、戰鬥沒結束、回合沒在推進、沒在等出陣或單挑 */
-+/** 現在是否該替玩家按結束回合：自動代打中、戰鬥沒結束、回合沒在推進、沒在等出陣或單挑、沒有奧義特寫 */
- export function shouldAutoEndTurn(s: AutoPlayEndTurnState): boolean {
--    return s.active && !s.battleEnded && !s.isAdvancingTurn && !s.waitingDuelPlacement && !s.duelPanelActive;
-+    return s.active && !s.battleEnded && !s.isAdvancingTurn && !s.waitingDuelPlacement && !s.duelPanelActive && !s.ultCutinActive;
- }
 diff --git a/tests/AutoEndTurnHint.test.ts b/tests/AutoEndTurnHint.test.ts
 index 391c32568..27663fc6d 100644
 --- a/tests/AutoEndTurnHint.test.ts
@@ -227,10 +201,10 @@ index 42e47b60a..341aa368c 100644
      const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
 diff --git a/tests/TurnSafetyReschedule.test.ts b/tests/TurnSafetyReschedule.test.ts
 new file mode 100644
-index 000000000..b36c4779a
+index 000000000..969663eaf
 --- /dev/null
 +++ b/tests/TurnSafetyReschedule.test.ts
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,42 @@
 +// @spec-source → 回合逾時保底：回呼裡重排同一個函式會被引擎丟掉
 +import { TroopType } from '../assets/scripts/shared/CommonEnums';
 +import { TestSuite, assert } from './TestRunner';
@@ -241,7 +215,7 @@ index 000000000..b36c4779a
 +import { services } from '../assets/scripts/core/managers/ServiceLoader';
 +const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 +
-+function setup(autoPlay = false) {
++function setup() {
 +    services().initialize();
 +    const ctrl = new BattleController();
 +    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -249,7 +223,7 @@ index 000000000..b36c4779a
 +    ctrl.deployTroop(TroopType.Infantry, 1);
 +    const clock = new EngineLikeClock();
 +    const ctx: any = { ctrl, isAdvancingTurn: false, isDuelPanelActive: false, isUltCutinActive: false, isDrainingCombatVisual: false };
-+    const bridge = { isAutoPlayActive: autoPlay, refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
++    const bridge = { refreshBattleViews() {}, hideEnemyThinkingPanel() {}, showEnemyThinkingPanel() {}, playTurnBanner() {} };
 +    const flow = new TurnFlowManager(ctx, clock.scene as any, bridge as any);
 +    return { ctrl, ctx, clock, flow, turn: () => services().battle.getSnapshot().turn };
 +}
@@ -270,19 +244,6 @@ index 000000000..b36c4779a
 +            assert.equals(before + 1, turn());
 +        });
 +    }
-+
-+    suite.test('代打中有奧義特寫：不按結束回合，特寫結束後才推進', () => {
-+        const { ctx, clock, flow, turn } = setup(true);
-+        const before = turn();
-+        ctx.isUltCutinActive = true;
-+        flow.scheduleAutoPlayEndTurn();
-+        clock.advance(10);
-+        assert.isFalse(ctx.isAdvancingTurn);
-+        assert.equals(before, turn());
-+        ctx.isUltCutinActive = false;
-+        clock.advance(1.5);
-+        assert.isTrue(ctx.isAdvancingTurn || turn() > before, '特寫結束後應推進');
-+    });
 +
 +    return suite;
 +}
