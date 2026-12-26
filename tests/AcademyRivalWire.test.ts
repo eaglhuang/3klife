@@ -28,7 +28,7 @@ export function createAcademyRivalWireSuite(): TestSuite {
 
     suite.test('五維很高贏、很低輸；結果帶台詞鍵', () => {
         const t = ACADEMY_GROWTH_RULES.midtermGoal.turn;
-        const win = rivalResultOf(snap(t, 100), ended(t, 150))!;
+        const win = rivalResultOf(snap(t, 100), ended(t, 500))!;
         const lose = rivalResultOf(snap(t, 100), ended(t, 10))!;
         assert.equals('win', win.outcome);
         assert.equals('lose', lose.outcome);
@@ -37,7 +37,7 @@ export function createAcademyRivalWireSuite(): TestSuite {
 
     suite.test('結算文字帶出勁敵比分與台詞；沒有勁敵時不多一行', () => {
         const t = ACADEMY_GROWTH_RULES.midtermGoal.turn;
-        const rival = rivalResultOf(snap(t, 100), ended(t, 150))!;
+        const rival = rivalResultOf(snap(t, 100), ended(t, 500))!;
         const base = { turn: t, gains: [], energyBefore: 50, energyAfter: 40, chronicles: [], pointsBefore: 0, pointsAfter: 0, hintsGained: [], recovered: false, crashWarning: 0 } as unknown as AcademySettleSummary;
         const withRival = settleText((k) => k, { ...base, rival });
         assert.isTrue(withRival.indexOf(rival.lineKey) >= 0, '含台詞鍵');

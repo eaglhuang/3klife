@@ -23,12 +23,17 @@ export const SESSION_HELP_FALLBACK_ZH: Readonly<Record<string, string>> = {
     'ui.academy.session.help_close': '知道了',
 };
 
+/** 等併入主表的新鍵（i18n-requests/academy-focus-tip-1227.json） */
+export const SESSION_HELP_PENDING_ZH: Readonly<Record<string, string>> = {
+    'ui.academy.help.session.focus_tip': '勁敵比試看五維總分：專精幾科通常比平均練有利。',
+};
+
 /** 語系查無時改用中文後備字；查到的譯文原樣回傳 */
 export function sessionTextLookup(lookup: AcademyFlowTextLookup): AcademyFlowTextLookup {
     return (key: string) => {
         const localized = lookup(key);
         if (localized && localized !== key) return localized;
-        return SESSION_HELP_FALLBACK_ZH[key] ?? key;
+        return SESSION_HELP_FALLBACK_ZH[key] ?? SESSION_HELP_PENDING_ZH[key] ?? key;
     };
 }
 
@@ -59,5 +64,7 @@ export function sessionHelpModel(lookup: AcademyFlowTextLookup, open: boolean, n
     const text = sessionTextLookup(lookup);
     const ring = academyTextOf(text, n.ringBonusOn ? 'ui.academy.help.session.ring_on' : 'ui.academy.help.session.ring_off');
     const multiplier = (n.bonusPct / 100).toFixed(2);
-    return academyHelpModel('session', text, open, n.rainbowBond, multiplier, n.singleBond, n.doubleBond, ring);
+    const model = academyHelpModel('session', text, open, n.rainbowBond, multiplier, n.singleBond, n.doubleBond, ring);
+    // 這句放最前面：面板字太多時尾端會被裁掉
+    return { ...model, body: `${academyTextOf(text, 'ui.academy.help.session.focus_tip')}\n${model.body}` };
 }

@@ -2,7 +2,7 @@
 /**
  * AcademyRival — 同窗勁敵（純邏輯，不依賴 cc，不接畫面／Flow）。
  *
- * 勁敵五維 = 基礎值 + 每回合成長 × 回合數（上限 statCap）；分數 = 五維總和 + 考試加成。
+ * 勁敵五維 = 基礎值 + 每回合成長 × 回合數（上限：勁敵自己的 statCap，沒寫用共用值）；分數 = 五維總和 + 考試加成。
  * 玩家分數與勁敵分數相差在 drawMargin 內視為平手。數值全在 academy-rivals.json。
  */
 import rivalsJson from '../../../../resources/data/academy-rivals.json';
@@ -20,6 +20,8 @@ export interface AcademyRivalDef {
     id: string;
     nameKey: string;
     introKey: string;
+    /** 這位勁敵自己的單項上限；沒寫就用共用的 statCap。 */
+    statCap?: number;
     curve: Record<AcademyStatKey, AcademyRivalCurve>;
     lineKeys: Record<string, string>;
     /** 台詞池（勝利 4／落敗 4／平手 2 句，鍵為 i18n 鍵）；畫面未接，純資料。 */
@@ -59,7 +61,7 @@ export function rivalStatsAtRound(schoolId: string, round: number): AcademyStats
     const rival = getAcademyRival(schoolId);
     if (!rival) return null;
     const r = Math.max(0, Math.floor(Number.isFinite(round) ? round : 0));
-    const cap = ACADEMY_RIVAL_RULES.statCap;
+    const cap = rival.statCap ?? ACADEMY_RIVAL_RULES.statCap;
     const out = {} as AcademyStats;
     for (const k of ACADEMY_STAT_KEYS) {
         const c = rival.curve[k];
