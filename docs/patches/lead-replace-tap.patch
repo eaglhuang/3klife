@@ -1,0 +1,97 @@
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 0c777cb73..a7d1d4a62 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -125,6 +125,8 @@ export interface LobbyHallScreenDeps {
+     readonly fxConfig: HallSeasonFxConfig | null;
+     /** 右下角「推進一季」鈕（PROG-2-9953，手機拇指位置）（PROG-2-9116：大廳不會關閉，原本的返回鈕沒有作用，改成換季入口） */
+     readonly onAdvanceSeason: () => void;
++    /** 點名牌（主將名／官職行）：宿主在沒有主將時開選人畫面 */
++    readonly onNameplate?: () => void;
+     readonly onDock: (id: LobbyHallDockId) => void;
+     /** 場景面板點擊；未提供時面板不接點擊 */
+     readonly onPanel?: (id: LobbyHallPanelId) => void;
+@@ -226,6 +228,7 @@ export class LobbyHallScreenBinder {
+         this._applier = new LobbyHallThemeApplier(new LobbyHallThemeNodeView(_screenRoot));
+         this._fitBackground();
+         this._bindTap('lobby-hall-screen.back', () => _deps.onAdvanceSeason());
++        this._bindNameplate();
+         for (const id of LOBBY_HALL_DOCK_IDS) this._bindTap(`lobby-hall-screen.dock-${id}`, () => _deps.onDock(id));
+         const onPanel = _deps.onPanel;
+         if (onPanel) for (const id of LOBBY_HALL_PANEL_IDS) this._bindTap(`lobby-hall-screen.${id}`, () => onPanel(id));
+@@ -964,6 +967,14 @@ export class LobbyHallScreenBinder {
+         }
+     }
+ 
++    private _bindNameplate(): void {
++        const onNameplate = this._deps.onNameplate;
++        const box = this._findDescendantByName(this._screenRoot, 'LobbyHallScreen_div_5');
++        if (!onNameplate || !box) return;
++        box.off(Node.EventType.TOUCH_END);
++        box.on(Node.EventType.TOUCH_END, withTapSfx(onNameplate));
++    }
++
+     private _bindTap(ucufId: string, handler: () => void): void {
+         const node = findUcufNode(this._screenRoot, ucufId);
+         if (!node) return;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 1df95070f..c766be22a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6420,6 +6420,11 @@ export class LobbyScene extends Component {
+             onAdvanceSeason: () => { void this._onClickAdvanceSeason(); },
+             onDock: dock,
+             onPanel: (id) => panels[id](),
++            // 名牌顯示「請選主將」時點它直接開出征編組，在那裡指定主帥就是主將
++            onNameplate: () => {
++                const session = services().session;
++                if (!session.roster.some((g) => g.id === session.leadGeneralId)) this._openSortieSetupFromLobby();
++            },
+             // 牆上每張任務卡開對應任務、頁尾開整面牆（PROG-2-9123）
+             onWallRow: (wall, rowIndex) => this._onClickLobbyWallRow(wall, rowIndex),
+             onWallExpand: (wall) => this._openHallBoard(this._hallBoardOfWall(wall)),
+diff --git a/tests/LeadReplacement.test.ts b/tests/LeadReplacement.test.ts
+index 0918e290f..a41c2626f 100644
+--- a/tests/LeadReplacement.test.ts
++++ b/tests/LeadReplacement.test.ts
+@@ -2,6 +2,7 @@
+  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
+  */
+ import * as fs from 'fs';
++import { Node } from 'cc';
+ import { assert, TestSuite } from './TestRunner';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -39,6 +40,9 @@ async function captureLead(others: GeneralConfig[], rolls: number[]): Promise<Ga
+ const IMPRISON = [0.5, 0.9, 0.9];
+ const notices = (session: GameSession): string[] => session.consumeTallyNotices().filter((line) => line.includes('主將改由'));
+ 
++// eslint-disable-next-line @typescript-eslint/no-var-requires
++const { LobbyHallScreenBinder } = require('../assets/scripts/ui/core/LobbyHallScreenBinder');
++
+ export function createLeadReplacementSuite(): TestSuite {
+     const suite = new TestSuite('LeadReplacement (主將沒了自動換人)');
+ 
+@@ -69,6 +73,22 @@ export function createLeadReplacementSuite(): TestSuite {
+         assert.equals(0, notices(none).length);
+     });
+ 
++    suite.test('點名牌：大廳畫面把點擊交給宿主', () => {
++        const root = new Node('LobbyHallScreen');
++        const box = new Node('LobbyHallScreen_div_5');
++        root.children.push(box);
++        let taps = 0;
++        new LobbyHallScreenBinder(root, {
++            themeConfig: null, fxConfig: null,
++            onAdvanceSeason: () => undefined, onDock: () => undefined,
++            onNameplate: () => { taps += 1; },
++        });
++        box.emit(Node.EventType.TOUCH_END);
++        assert.equals(1, taps);
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.isTrue(/onNameplate: \(\) => \{[\s\S]{0,200}_openSortieSetupFromLobby\(\)/.test(lobby));
++    });
++
+     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
+         const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+         assert.equals(2, lobby.split("tr('ui.lobby.lead.choose', '請選主將')").length - 1);
