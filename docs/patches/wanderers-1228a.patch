@@ -1,0 +1,147 @@
+From ff7c837d28485085ee38dd5c0fb0755615a4cae4 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:02:12 +0000
+Subject: [PATCH] =?UTF-8?q?feat(life):=20=E9=81=8A=E6=AD=B7=E5=9E=8B?=
+ =?UTF-8?q?=E4=BA=BA=E7=89=A9=EF=BC=88=E5=B7=A6=E6=85=88=E3=80=81=E8=8F=AF?=
+ =?UTF-8?q?=E4=BD=97=E3=80=81=E4=BA=8E=E5=90=89=EF=BC=89=E5=90=8C=E4=B8=80?=
+ =?UTF-8?q?=E5=AD=A3=E5=8F=AA=E5=9C=A8=E4=B8=80=E5=BA=A7=E5=9F=8E?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/resources/data/life-wanderers.json     |  6 +++
+ .../resources/data/life-wanderers.json.meta   | 11 +++++
+ assets/scripts/core/life/LifeWanderers.ts     | 19 ++++++++
+ .../scripts/core/life/LifeWanderers.ts.meta   |  9 ++++
+ tests/LifeWanderers.test.ts                   | 44 +++++++++++++++++++
+ 5 files changed, 89 insertions(+)
+ create mode 100644 assets/resources/data/life-wanderers.json
+ create mode 100644 assets/resources/data/life-wanderers.json.meta
+ create mode 100644 assets/scripts/core/life/LifeWanderers.ts
+ create mode 100644 assets/scripts/core/life/LifeWanderers.ts.meta
+ create mode 100644 tests/LifeWanderers.test.ts
+
+diff --git a/assets/resources/data/life-wanderers.json b/assets/resources/data/life-wanderers.json
+new file mode 100644
+index 000000000..9c31d90d0
+--- /dev/null
++++ b/assets/resources/data/life-wanderers.json
+@@ -0,0 +1,6 @@
++{
++  "schema": "life-wanderers.v1",
++  "note": "遊歷型人物：不屬於任何勢力，可在各城出現；同一人同一季只在一座城（由季數＋人物代號算出，不存檔）。名單只列確定的；管輅等沒有武將資料的不列。cities 對齊 life-city-map.<cityId>.json。",
++  "ids": ["zuo-ci", "hua-tuo", "yu-ji"],
++  "cities": ["luoyang", "xuchang", "jianye"]
++}
+diff --git a/assets/resources/data/life-wanderers.json.meta b/assets/resources/data/life-wanderers.json.meta
+new file mode 100644
+index 000000000..af37fc3fa
+--- /dev/null
++++ b/assets/resources/data/life-wanderers.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "4a8580b5-d3b4-43dc-8300-ef5d4c3d5639",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/life/LifeWanderers.ts b/assets/scripts/core/life/LifeWanderers.ts
+new file mode 100644
+index 000000000..23680d25b
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWanderers.ts
+@@ -0,0 +1,19 @@
++/**
++ * LifeWanderers — 遊歷型人物此刻在哪座城（純函式，不存檔）。
++ * 同一人同一季只在一座城；換季重新算。畫面不在這裡。
++ */
++import data from '../../../resources/data/life-wanderers.json';
++import { hashSeed } from './LifeSeedRng';
++
++export const WANDERER_IDS: readonly string[] = data.ids;
++export const WANDERER_CITIES: readonly string[] = data.cities;
++
++export function wandererCityOf(id: string, seasonsElapsed: number): string | null {
++    if (WANDERER_IDS.indexOf(id) < 0) return null;
++    return WANDERER_CITIES[hashSeed(`${seasonsElapsed}|${id}`) % WANDERER_CITIES.length];
++}
++
++/** 這一季在這座城的遊歷人物；away＝已在玩家麾下、被俘等不該另外出現的人 */
++export function wanderersInCity(cityId: string, seasonsElapsed: number, away: ReadonlySet<string> = new Set<string>()): string[] {
++    return WANDERER_IDS.filter((id) => !away.has(id) && wandererCityOf(id, seasonsElapsed) === cityId);
++}
+diff --git a/assets/scripts/core/life/LifeWanderers.ts.meta b/assets/scripts/core/life/LifeWanderers.ts.meta
+new file mode 100644
+index 000000000..6dd8091b6
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWanderers.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "4ea6dc5c-5c5c-4afd-b67f-30cfd83114c5",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/LifeWanderers.test.ts b/tests/LifeWanderers.test.ts
+new file mode 100644
+index 000000000..81f85e1f8
+--- /dev/null
++++ b/tests/LifeWanderers.test.ts
+@@ -0,0 +1,44 @@
++// 遊歷型人物：同一人同一時間只在一座城
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { WANDERER_CITIES, WANDERER_IDS, wandererCityOf, wanderersInCity } from '../assets/scripts/core/life/LifeWanderers';
++
++const DATA = path.resolve(__dirname, '../assets/resources/data');
++const read = (name: string): any => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
++
++export function createLifeWanderersSuite(): TestSuite {
++    const suite = new TestSuite('LifeWanderers（遊歷型人物）');
++
++    suite.test('名單都是武將、不屬於任何勢力；城市都有城圖', () => {
++        const generals = read('generals.json');
++        const list: Array<{ id: string; faction: string }> = Array.isArray(generals) ? generals : generals.data;
++        const nations = JSON.stringify(read('rival-rosters.json').nations);
++        const kin = read('life-city-kin.json').members;
++        for (const id of WANDERER_IDS) {
++            assert.equals('neutral', list.find((g) => g.id === id)?.faction, id);
++            assert.isTrue(nations.indexOf(`"${id}"`) < 0 && !kin[id], `${id} 屬於某勢力`);
++        }
++        for (const city of WANDERER_CITIES) assert.isTrue(fs.existsSync(path.join(DATA, `life-city-map.${city}.json`)), city);
++    });
++
++    suite.test('每一季每人剛好在一座城，算法固定，長期三城都到得了', () => {
++        const seen = new Set<string>();
++        for (let season = 0; season < 40; season++) {
++            for (const id of WANDERER_IDS) {
++                const here = WANDERER_CITIES.filter((c) => wanderersInCity(c, season).indexOf(id) >= 0);
++                assert.equals(wandererCityOf(id, season), here.join());
++                seen.add(`${id}@${here[0]}`);
++            }
++        }
++        assert.equals(WANDERER_IDS.length * WANDERER_CITIES.length, seen.size);
++    });
++
++    suite.test('不在名單的人沒有城；已在麾下的不另外出現', () => {
++        assert.equals(null, wandererCityOf('cao-cao', 3));
++        const city = wandererCityOf('zuo-ci', 3)!;
++        assert.equals(-1, wanderersInCity(city, 3, new Set(['zuo-ci'])).indexOf('zuo-ci'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
