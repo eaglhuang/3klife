@@ -28,6 +28,11 @@ export function createRuleVerReleasedListSuite(): TestSuite {
         assert.equals('2,1', keptRuleVers(2, 3, []).join(','));
     });
 
+    suite.test('v61 公開 34 後：伺服器 34 收 34、30、28（總PM 12/26 12:15）', () => {
+        assert.equals('34,30,28', keptRuleVers(34).join(','));
+        assert.isTrue(RELEASED_RULE_VERS.indexOf(34) >= 0);
+    });
+
     suite.test('沒傳清單時與舊行為相同（數字往回算）', () => {
         assert.equals('30,29,28', keptRuleVers(30, 3, []).join(','));
         assert.isTrue(Array.isArray(RELEASED_RULE_VERS));
