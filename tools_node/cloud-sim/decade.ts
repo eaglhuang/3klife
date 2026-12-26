@@ -9,6 +9,7 @@ import { BreedingService } from '../../assets/scripts/core/services/BreedingServ
 import { NurtureService } from '../../assets/scripts/core/services/NurtureService';
 import { UnveilingService } from '../../assets/scripts/core/services/UnveilingService';
 import { STARTER_CORE_GENERAL_ID } from '../../assets/scripts/core/services/StarterRosterService';
+import { battleStatOf } from '../../assets/scripts/core/systems/StatLayers';
 import { listDeployable } from '../../assets/scripts/core/systems/BattleRoster';
 const ROOT = path.join(__dirname, '..', '..');
 const generals = JSON.parse(readFileSync(path.join(ROOT, 'assets/resources/data/generals.json'), 'utf8'));
@@ -46,7 +47,7 @@ const generals = JSON.parse(readFileSync(path.join(ROOT, 'assets/resources/data/
                 let turns = 0;
                 while (nurture.getSession(childId) && (nurture.getSession(childId) as any).status !== 'completed' && turns < 80) {
                     const ses: any = nurture.getSession(childId); let ok = false;
-                    for (const a of ['str', 'int', 'lea', 'rest'] as any[]) { try { nurture.train(childId, ses.vigor < 30 ? 'rest' : a); ok = true; break; } catch (e: any) { if (!(act as any).err) { console.log('  train 錯', e.message); (act as any).err = 1; } } }
+                    for (const a of [(['str', 'int', 'lea', 'pol', 'cha'] as any[])[turns % 5], 'rest' as any]) { try { nurture.train(childId, ses.vigor < 30 ? 'rest' : a); ok = true; break; } catch (e: any) { if (!(act as any).err) { console.log('  train 錯', e.message); (act as any).err = 1; } } }
                     if (!ok) break; turns += 1;
                 }
                 try { nurture.graduate(childId); graduatedAt = session.gameTime.totalSeasonsElapsed; const g: any = roster.getAll().find((x: any) => x.id === childId); console.log('  畢業 S' + graduatedAt, '年齡', g.age, '評等', g.graduationRating, '回合', turns, '出戰', JSON.stringify(session.checkDeployable(childId))); } catch (e: any) { console.log('  畢業失敗', e.message, '回合', turns); }
@@ -69,7 +70,8 @@ const generals = JSON.parse(readFileSync(path.join(ROOT, 'assets/resources/data/
         breeding.advanceSeason(); act(); row(n);
     }
     if (childId) {
-        const pick = (id: string) => { const g: any = roster.getAll().find((x: any) => x.id === id); return g && JSON.stringify({ id: g.id, age: g.age, str: g.str, int: g.int, lea: g.lea, pol: g.pol, cha: g.cha, luk: g.luk, ep: g.ep, hp: g.maxHp, 適性: g.troopAptitude ?? g.aptitude, 戰法: g.learnedTactics, 因子: (g.genes ?? g.factors ?? []).length }); };
+        const pick = (id: string) => { const g: any = roster.getAll().find((x: any) => x.id === id); const b = (k: any) => Math.round(battleStatOf(g, k) ?? 0);
+            return g && JSON.stringify({ id: g.id, age: g.age, 戰場武: b('str'), 智: b('int'), 統: b('lea'), 政: b('pol'), 魅: b('cha'), luk: g.luk, ep: g.ep, hp: g.maxHp, 適性: g.troopAptitude ?? g.aptitude, 戰法: g.learnedTactics, 因子: (g.genes ?? g.factors ?? []).length }); };
         console.log('比較', pick(childId), '\n父', pick('zhang-fei'), '\n母', pick('diao-chan'), '\n幼苗', pick('child_starter_seedling'));
         const sd = nurture.checkStart('child_starter_seedling', []); console.log('幼苗能否培育', sd.reasons.join(','));
     }
