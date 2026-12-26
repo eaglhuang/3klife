@@ -2,7 +2,7 @@
  * WorldMapTopBarRaster.test.ts — 大地圖按鈕版面、指標追蹤、遮罩去雜點（PROG-2-12376）
  */
 import { assert, TestSuite } from './TestRunner';
-import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost, coverFit, containFit, homeZoom, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
+import { layoutTopBar, PointerTracker, MIN_TAP_PT, buttonMetrics, cityLabelBoost, coverFit, containFit, type BtnRect } from '../assets/scripts/ui/world/WorldMapTopBar';
 import { CITY_NAME_ZOOM, placeBoxes, provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -52,13 +52,11 @@ export function createWorldMapTopBarRasterSuite(): TestSuite {
         assert.equals(true, 1280 * all <= 2338 && 960 * all <= 1080 - 160 + 0.01, '全圖塞得下');
     });
 
-    suite.test('打開大地圖：直式看得到整張圖的寬（東側各州不被裁），橫式不變', () => {
+    suite.test('打開大地圖：直式一倍＝高度填滿（左右拖著看），不留黑邊', () => {
         for (const H of [1640, 2338]) {
             const cover = coverFit(1080, H, 160, 1280, 960);
-            assert.equals(true, Math.abs(1280 * cover * homeZoom(1080, H, cover, 1280) - 1080) < 0.01, `高 ${H}`);
+            assert.equals(true, Math.abs(960 * cover - (H - 160)) < 0.01 && 1280 * cover >= 1080, `高 ${H}`);
         }
-        assert.equals(1, homeZoom(2338, 1080, coverFit(2338, 1080, 160, 1280, 960), 1280));
-        assert.equals(1, homeZoom(1920, 1080, coverFit(1920, 1080, 100, 1280, 960), 1280));
     });
 
     suite.test('州牌：多數持有者；重疊的牌子往下讓開', () => {
