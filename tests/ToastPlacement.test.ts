@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
+import { toastBelowHeader, ACADEMY_MOBILE_PORTRAIT_TOP_RATIO, TOAST_PLACEMENT, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, setAcademyMobileToastOn, toastLevelOf, toastBelowBoard, toastOffsetFromCenter } from '../assets/scripts/core/systems/ToastPlacement';
 
 export function createToastPlacementSuite(): TestSuite {
     const suite = new TestSuite('ToastPlacement (提示位置與重要等級 PROG-2-10311)');
@@ -84,6 +84,23 @@ export function createToastPlacementSuite(): TestSuite {
     suite.test('normal toast moves right below a board it would cover, and only then', () => {
         assert.equals(400 - 20 - 80, toastBelowBoard(520, 160, 600, 400, 20));
         assert.equals(100, toastBelowBoard(100, 160, 600, 400, 20));
+    });
+
+    suite.test('整頁開著：停在頁首列正下方；同一排的返回鈕也算頁首', () => {
+        assert.equals(200 + 10 + 50, toastBelowHeader([{ top: 100, bottom: 160 }, { top: 90, bottom: 200 }, { top: 600, bottom: 700 }], 100, 0, 1920, 10));
+    });
+
+    suite.test('標題下方放不下：改到最近的空白，不蓋任何文字或按鈕', () => {
+        const rows = [{ top: 500, bottom: 560 }, { top: 570, bottom: 900 }, { top: 910, bottom: 1300 }];
+        const at = toastBelowHeader(rows, 112, 135, 1920, 12)!;
+        for (const r of rows) assert.isTrue(at + 56 <= r.top || at - 56 >= r.bottom, `${at}`);
+        assert.isTrue(at - 56 >= 135, '不進安全區');
+        assert.isTrue(at < 500, '選離標題最近的一側');
+    });
+
+    suite.test('整頁都塞滿時貼著頁首列；沒有內容時沿用一般位置', () => {
+        assert.equals(160 + 10 + 50, toastBelowHeader([{ top: 0, bottom: 160 }, { top: 165, bottom: 1920 }], 100, 0, 1920, 10));
+        assert.equals(null, toastBelowHeader([], 100, 0, 1920, 10));
     });
 
     return suite;

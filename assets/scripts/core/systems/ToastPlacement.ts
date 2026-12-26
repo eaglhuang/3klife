@@ -3,7 +3,8 @@
  * ToastPlacement — 全遊戲提示（toast）的位置與等級設定（純邏輯，不依賴 cc）。
  *
  * 一處設定：所有 SHOW_TOAST 都由 ToastMessage 顯示，位置與等級規則都在這裡。
- * - 一般提示（normal）：畫面中上方（離頂端約 28% 高度）、水平置中，彈窗開著也不挪位。
+ * - 一般提示（normal）：畫面中上方（離頂端約 28% 高度）、水平置中。
+ * - 整頁或彈窗開著：不分等級，停在頁首列正下方的空白處，不蓋標題、內文與按鈕（toastBelowHeader）。
  * - 重要提示（important）：整個畫面蓋半透明黑幕，提示停在畫面中央；點一下或時間到消失。
  * 位置一律用「畫面比例」，不寫死像素與橫式，日後改直式只換這份資料。
  *
@@ -88,6 +89,40 @@ export const TOAST_KEEP_CLEAR: readonly string[] = ['Year1GoalsCard'];
 export function toastBelowBoard(preferredY: number, toastHeight: number, boardTop: number, boardBottom: number, gap: number): number {
     const overlaps = preferredY - toastHeight / 2 < boardTop + gap && preferredY + toastHeight / 2 > boardBottom - gap;
     return overlaps ? boardBottom - gap - toastHeight / 2 : preferredY;
+}
+
+/** 畫面上一塊文字或按鈕的上下緣；y 從容器頂端往下算 */
+export interface ToastObstacle { top: number; bottom: number }
+
+/**
+ * 整頁或彈窗開著時提示中心的位置（從容器頂端往下算）：離頁首列底最近、放得下整條提示的空白處。
+ * 完全沒有空白就貼著頁首列底；沒有任何文字或按鈕回傳 null（沿用一般位置）。
+ */
+export function toastBelowHeader(obstacles: readonly ToastObstacle[], toastHeight: number, areaTop: number, areaBottom: number, gap: number): number | null {
+    const rows = obstacles
+        .map((o) => ({ top: Math.max(areaTop, o.top), bottom: Math.min(areaBottom, o.bottom) }))
+        .filter((o) => o.bottom > o.top)
+        .sort((a, b) => a.top - b.top);
+    if (rows.length === 0) return null;
+    // 頁首列＝最上面那塊，加上跟它同一排的（返回鈕、資源數字）
+    const first = rows[0];
+    const middle = (first.top + first.bottom) / 2;
+    const header = rows.reduce((low, o) => (o.top <= middle ? Math.max(low, o.bottom) : low), first.bottom);
+    const need = toastHeight + gap * 2;
+    const wanted = header + gap + toastHeight / 2;
+    let best: number | null = null;
+    let from = areaTop;
+    const consider = (to: number): void => {
+        if (to - from < need) return;
+        const at = Math.min(to - gap - toastHeight / 2, Math.max(from + gap + toastHeight / 2, wanted));
+        if (best === null || Math.abs(at - wanted) < Math.abs(best - wanted)) best = at;
+    };
+    for (const o of rows) {
+        consider(o.top);
+        from = Math.max(from, o.bottom);
+    }
+    consider(areaBottom);
+    return best ?? wanted;
 }
 
 /** 重要提示實際停留秒數（不少於下限；未指定用預設） */

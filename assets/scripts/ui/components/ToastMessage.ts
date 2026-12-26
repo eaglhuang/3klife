@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
-import { _decorator, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
+import { _decorator, Button, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
 import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
-import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, toastBelowBoard, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
+import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
 import { SolidBackground } from './SolidBackground';
@@ -9,6 +9,7 @@ import { mergeHeldToasts, ToastQueue } from '../core/ToastQueue';
 import { onboardingLines } from '../core/OnboardingCardLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { topScreenMaterial } from '../core/MaterialPlateLogic';
+import { isLobbyPanelNode } from '../core/FullscreenPageGate';
 import { MaterialPlate } from './MaterialPlate';
 
 const { ccclass } = _decorator;
@@ -47,6 +48,13 @@ function findShown(node: Node, name: string): Node | null {
   return null;
 }
 
+/** 不在大廳名單內、但會蓋住畫面的視窗 */
+const POPUP_NAME = /(Popup|Overlay|Modal|Dialog)$/;
+/** 安全區與找空白的範圍（css px） */
+const PAGE_TOP_CSS = { portrait: 47, landscape: 6 } as const;
+const PAGE_GAP_CSS = 4;
+const PAGE_CHECK_SEC = 0.25;
+
 interface QueuedToast {
   message: string;
   duration?: number;
@@ -61,6 +69,9 @@ export class ToastMessage extends UIPreviewBuilder {
   /** 上浮消失的位移 tween 與 ToastRoot 原位（主戰場UI §4.1，PROG-2-1894） */
   private riseTween: Tween<Node> | null = null;
   private _rootBasePos: Vec3 | null = null;
+  private _spot: { level: ToastLevel; center: boolean } = { level: 'normal', center: false };
+  /** 提示目前避開的整頁或視窗；null＝沒有 */
+  private _pinnedTo: Node | null = null;
   /** 重要提示的全螢幕暗幕（點擊可提前收掉）；第一次用到才建立，之後重用 */
   private _dim: Node | null = null;
   /** 每個底色元件原本的透明度（中央提示會暫時改成不透明，之後要還原） */
@@ -229,14 +240,17 @@ export class ToastMessage extends UIPreviewBuilder {
     if (!this._rootBasePos) this._rootBasePos = rootNode.position.clone();
     const important = options?.level === 'important';
     const center = !important && options?.placement === 'center';
-    this._placeRoot(rootNode, important ? 'important' : 'normal', center);
+    this._spot = { level: important ? 'important' : 'normal', center };
+    this._placeRoot(rootNode, this._spot.level, center);
+    this.unschedule(this._followPage);
+    this.schedule(this._followPage, PAGE_CHECK_SEC);
     this._setPanelOpaque(rootNode, center);
     const hold = important ? importantHoldSec(duration) : toastHoldSec(duration);
     if (important) this._showDim(rootNode);
     else this._hideDim();
 
-    // 一般提示：停留後同時淡出並上浮（§4.1）；重要提示只淡出，不上浮；中央提示也不上浮（避免飄進資源列）
-    if (!important && !center) {
+    // 一般提示：停留後同時淡出並上浮（§4.1）；重要提示只淡出，不上浮；中央提示也不上浮（避免飄進資源列）；整頁開著也不上浮（避免飄到標題上）
+    if (!important && !center && !this._pinnedTo) {
       this.riseTween = tween(rootNode)
         .delay(hold)
         .by(TOAST_FADE_SEC, { position: new Vec3(0, TOAST_RISE_PX, 0) })
@@ -263,18 +277,68 @@ export class ToastMessage extends UIPreviewBuilder {
     this.node.active = false;
   }
 
-  /** 放 ToastRoot：位置由比例設定（ToastPlacement）決定，彈窗開著也不挪位 */
+  /** 提示還在時開了或關了整頁：位置跟著換 */
+  private readonly _followPage = (): void => {
+    const root = this.node.getChildByName('ToastRoot');
+    if (!root || this._topPage() === this._pinnedTo) return;
+    this._stopRise();
+    this._placeRoot(root, this._spot.level, this._spot.center);
+  };
+
+  /** 蓋在最上面的整頁或視窗 */
+  private _topPage(): Node | null {
+    const siblings = this.node.parent?.children ?? [];
+    for (let i = siblings.length - 1; i >= 0; i--) {
+      const node = siblings[i];
+      if (node !== this.node && node.activeInHierarchy && (isLobbyPanelNode(node.name) || POPUP_NAME.test(node.name))) return node;
+    }
+    return null;
+  }
+
+  /** 整頁開著時：頁首列下方的空白處；沒開或讀不到內容回傳 null */
+  private _belowPageHeader(root: Node, scale: number): number | null {
+    const page = this._topPage();
+    this._pinnedTo = null;
+    const own = this.node.getComponent(UITransform);
+    const bar = root.getComponent(UITransform);
+    if (!page || !own || !bar) return null;
+    const found: ToastObstacle[] = [];
+    this._collectObstacles(page, own, found);
+    const css = Math.max(0.01, currentScreenCssScale());
+    const topCss = own.height > own.width ? PAGE_TOP_CSS.portrait : PAGE_TOP_CSS.landscape;
+    const at = toastBelowHeader(found, bar.height * scale, topCss / css, own.height, PAGE_GAP_CSS / css);
+    if (at === null) return null;
+    this._pinnedTo = page;
+    return own.height * (1 - own.anchorY) - at;
+  }
+
+  private _collectObstacles(node: Node, own: UITransform, out: ToastObstacle[]): void {
+    if (!node.active || node.getComponent(UIOpacity)?.opacity === 0) return;
+    const ui = node.getComponent(UITransform);
+    const solid = !!node.getComponent(Label)?.string.trim() || !!node.getComponent(Button);
+    if (ui && solid) {
+      const box = ui.getBoundingBoxToWorld();
+      const edge = own.height * (1 - own.anchorY);
+      const top = edge - own.convertToNodeSpaceAR(new Vec3(box.x, box.y + box.height, 0)).y;
+      const bottom = edge - own.convertToNodeSpaceAR(new Vec3(box.x, box.y, 0)).y;
+      // 佔掉半個畫面的是遮罩或點擊層，不是內容
+      if (bottom - top < own.height / 2) out.push({ top, bottom });
+    }
+    for (const child of node.children) this._collectObstacles(child, own, out);
+  }
+
+  /** 放 ToastRoot：整頁開著時在頁首列下方，否則由比例設定（ToastPlacement）決定 */
   private _placeRoot(root: Node, level: ToastLevel, center = false): void {
     const widget = root.getComponent(Widget);
     if (widget) widget.enabled = false;
     const size = this.node.getComponent(UITransform)?.contentSize;
     // 中央提示：畫面正中（棋盤與底排之間），不走頂部偏移
     const o = center ? { x: 0, y: 0 } : toastOffsetFromCenter(level, size?.width ?? 0, size?.height ?? 0, TOAST_PLACEMENT, isAcademyMobileToastOn());
-    const y = level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y;
+    const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
+    const y = this._belowPageHeader(root, scale) ?? (level === 'normal' && !center ? this._clearOfBoards(root, o.y) : o.y);
     const base = this._rootBasePos ?? root.position.clone();
     this._rootBasePos = new Vec3(o.x, y, base.z);
     root.setPosition(this._rootBasePos);
-    const scale = level === 'important' ? TOAST_PLACEMENT.importantScale : 1;
     root.setScale(scale, scale, 1);
   }
 
