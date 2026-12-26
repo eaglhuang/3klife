@@ -5578,7 +5578,7 @@ export class LobbyScene extends Component {
                 if (this._openingPanels?.openDestiny()) return;
                 // 重掛仍開不起來（例如轉蛋設定缺失）：不讓玩家卡在空畫面，照舊顯示大廳（PROG-2-1620）
                 this._openingUnavailable = true;
-                this._mindPanel?.refresh();
+                this._syncOpeningOverlays();
                 this._hideDestinyPrelude();
                 void services().ui.open(UIID.LobbyMain);
             });
@@ -5651,8 +5651,8 @@ export class LobbyScene extends Component {
         } else {
             this._resumeOpening();
         }
-        // 信箱入口可能比開場先掛好：依目前幕重算要不要藏
-        this._mindPanel?.refresh();
+        // 浮動入口可能比開場先掛好：依目前幕重算要不要藏
+        this._syncOpeningOverlays();
     }
 
     /** 推進新玩家開場並記下目前幕（PROG-2-1371），之後才處理該幕的畫面。 */
@@ -5687,14 +5687,20 @@ export class LobbyScene extends Component {
         return !this._openingUnavailable && (this._openingFlow?.current() ?? null) !== null;
     }
 
-    /** 新玩家還在開場（含流程尚未建好的那一段）時，季報信箱入口要藏 */
+    /** 大廳浮動入口（季報信箱、出去逛逛）依開場狀態收起或放回 */
+    private _syncOpeningOverlays(): void {
+        streetEntryGate.set('new-player-opening', this._hideMailboxForOpening());
+        this._mindPanel?.refresh();
+    }
+
+    /** 新玩家還在開場（含流程尚未建好的那一段）時，浮動入口要藏 */
     private _hideMailboxForOpening(): boolean {
         return this._isOpeningInProgress() || (this._isNewPlayer && !this._openingFlow);
     }
 
     /** 把目前幕寫進存檔；開場結束時寫入 null，讀檔後就不再接續。 */
     private _recordOpeningPhase(): void {
-        this._mindPanel?.refresh();
+        this._syncOpeningOverlays();
         void services().session.setOpeningPhase(this._openingFlow?.current()?.id ?? null).catch(() => undefined);
     }
 
