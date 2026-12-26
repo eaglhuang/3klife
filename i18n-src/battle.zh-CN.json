@@ -172,5 +172,6 @@
   "battle.intent.compact.blind": "猜不出来",
   "battle.intent.compact.none": "猜：不增兵",
   "battle.intent.compact.lanes": "猜：第{0}路",
-  "battle.guide.step.deploy_landscape": "① 从左侧选张兵卡，拖上中路绿格！"
+  "battle.guide.step.deploy_landscape": "① 从左侧选张兵卡，拖上中路绿格！",
+  "battle.hud.reserve_spent": "援军已派完"
 }

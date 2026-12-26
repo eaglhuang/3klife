@@ -223,5 +223,6 @@
   "ui.voice.self.female.Wise": "わたくし",
   "ui.voice.self.female.Loyal": "わたくし",
   "ui.voice.self.female.Playful": "あたし",
-  "ui.rank.level": "将階 {0}・{1}"
+  "ui.rank.level": "将階 {0}・{1}",
+  "ui.general.ux.id_no_office": "無官"
 }

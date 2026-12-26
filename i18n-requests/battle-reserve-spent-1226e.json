@@ -1,0 +1,12 @@
+{
+  "task": "battle-reserve-spent-1226e",
+  "requests": [
+    {
+      "key": "battle.hud.reserve_spent",
+      "zhTW": "援軍已派完",
+      "screen": "battle",
+      "maxWidth": 5,
+      "note": "手機戰場血條格：帶出來的兵全派出後取代「兵 0」"
+    }
+  ]
+}
