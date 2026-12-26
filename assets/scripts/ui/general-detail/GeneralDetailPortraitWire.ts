@@ -14,6 +14,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { starUpAutoOpens } from '../../core/systems/StarUpBatch';
 import { pvpSeasonIdOf } from '../../core/systems/BattleSeasonStats';
+import { loyaltyGaugeOf } from '../../core/systems/LoyaltyGauge';
+import type { LobbyLeaderboardOpenPayload } from '../components/LobbyLeaderboardComposite';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { ownedLivingGenerals } from '../core/OwnedRosterSource';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
@@ -116,6 +118,7 @@ function contextOf(): GeneralDetailContext | null {
         total: at >= 0 ? roster.length : 0,
         lookup: (key, ...args) => services().i18n.t(key, ...args.map(String)),
         currentSeasonId: pvpSeasonIdOf(session.gameTime.totalSeasonsElapsed),
+        loyalty: at >= 0 ? loyaltyGaugeOf(session.tallyLoyalty[general.id]) : undefined,
         nameOf: (id) => session.roster.find((g) => g.id === id)?.name ?? session.adultTemplateOf(id)?.name ?? String(id),
         inRoster: (id) => roster.some((g) => g.id === id),
         table: services().historicalPairTable(),
@@ -186,6 +189,11 @@ function handlersOf(): GeneralDetailHandlers {
                     button: { fill: SKIN.color.picked, edge: '#ffffff', line: 4, radius: 28, text: SKIN.color.ink },
                 },
             });
+        },
+        // 排行榜開啟時會自己排到最上層，不必先收詳情
+        onLeaderboard: () => {
+            const payload: LobbyLeaderboardOpenPayload = { roster: services().session.roster, metric: 'damage' };
+            void services().ui.open(UIID.LobbyLeaderboard, payload);
         },
         onLifeProfile: (id) => openLifeProfileFromDetail(open, id),
         onGift: (id) => openGiftPanel(open, id),
