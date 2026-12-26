@@ -1,0 +1,1556 @@
+diff --git a/assets/resources/data/newbie/teahouse-opening.json b/assets/resources/data/newbie/teahouse-opening.json
+index 64ed0ee401..8232f99c14 100644
+--- a/assets/resources/data/newbie/teahouse-opening.json
++++ b/assets/resources/data/newbie/teahouse-opening.json
+@@ -12,7 +12,7 @@
+       "title": "在茶館醒來，發現房間裡的開場信",
+       "trigger": { "type": "newGameStart" },
+       "next": "tea_02_ami_enter",
+-      "hooks": ["TeahouseRoom.enter", "OpeningLetterHost.showInRoom"],
++      "hooks": ["TeahouseRoom.enter", "OpeningLetter.showInRoom"],
+       "textKeys": [
+         "copy.letter.opening.title",
+         "copy.letter.opening.body",
+diff --git a/assets/resources/data/screen-orientation-tiers.json b/assets/resources/data/screen-orientation-tiers.json
+index 959a197c14..c0670cf147 100644
+--- a/assets/resources/data/screen-orientation-tiers.json
++++ b/assets/resources/data/screen-orientation-tiers.json
+@@ -36,7 +36,6 @@
+     "DaughterRouteHost": "portrait",
+     "MarriageProposalHost": "portrait",
+     "PrisonerPopupHost": "portrait",
+-    "OpeningLetterHost": "portrait",
+     "OnboardingTutorialHost": "portrait",
+     "LobbyMissionDetailDialogComposite": "portrait",
+     "SpiritCodexHost": "portrait",
+diff --git a/assets/resources/ui-spec/layouts/opening-letter-main.json b/assets/resources/ui-spec/layouts/opening-letter-main.json
+deleted file mode 100644
+index 6fa5000668..0000000000
+--- a/assets/resources/ui-spec/layouts/opening-letter-main.json
++++ /dev/null
+@@ -1,103 +0,0 @@
+-{
+-  "id": "opening-letter-main",
+-  "version": 1,
+-  "canvas": {
+-    "fitWidth": true,
+-    "fitHeight": true,
+-    "safeArea": true,
+-    "safeAreaConstrained": true,
+-    "designWidth": 1920,
+-    "designHeight": 1080
+-  },
+-  "root": {
+-    "type": "container",
+-    "name": "OpeningLetterRoot",
+-    "widget": {
+-      "top": 0,
+-      "bottom": 0,
+-      "left": 0,
+-      "right": 0
+-    },
+-    "children": [
+-      {
+-        "type": "panel",
+-        "name": "LetterBackdrop",
+-        "id": "letterBackdrop",
+-        "widget": {
+-          "top": 0,
+-          "bottom": 0,
+-          "left": 0,
+-          "right": 0
+-        },
+-        "skinSlot": "letter.backdrop.bg"
+-      },
+-      {
+-        "type": "panel",
+-        "name": "LetterCard",
+-        "id": "letterCard",
+-        "widget": {
+-          "hCenter": true,
+-          "vCenter": true
+-        },
+-        "width": 960,
+-        "height": 640,
+-        "skinSlot": "letter.card.bg",
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "LetterTitle",
+-            "id": "openingLetterTitle",
+-            "widget": {
+-              "top": 24,
+-              "left": 48,
+-              "right": 48
+-            },
+-            "height": 48,
+-            "text": "",
+-            "styleSlot": "letter.label.title"
+-          },
+-          {
+-            "type": "label",
+-            "name": "LetterBody",
+-            "id": "openingLetterBody",
+-            "widget": {
+-              "top": 96,
+-              "left": 56,
+-              "right": 56
+-            },
+-            "height": 440,
+-            "text": "",
+-            "styleSlot": "letter.label.body"
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnCloseOpeningLetter",
+-            "id": "btnCloseOpeningLetter",
+-            "widget": {
+-              "bottom": 28,
+-              "hCenter": true
+-            },
+-            "width": 240,
+-            "height": 64,
+-            "skinSlot": "letter.button.confirm.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnCloseOpeningLetterLabel",
+-                "id": "btnCloseOpeningLetterLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 56,
+-                "text": "關閉",
+-                "styleSlot": "letter.label.button"
+-              }
+-            ]
+-          }
+-        ]
+-      }
+-    ]
+-  }
+-}
+diff --git a/assets/resources/ui-spec/layouts/opening-letter-main.json.meta b/assets/resources/ui-spec/layouts/opening-letter-main.json.meta
+deleted file mode 100644
+index d6bb1b3cc8..0000000000
+--- a/assets/resources/ui-spec/layouts/opening-letter-main.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "3cc8e046-b1e7-45fe-9e6f-6ef86d60a95b",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json b/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json
+deleted file mode 100644
+index 0f5c082871..0000000000
+--- a/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json
++++ /dev/null
+@@ -1,104 +0,0 @@
+-{
+-  "id": "opening-letter-main.portrait",
+-  "version": 1,
+-  "canvas": {
+-    "fitWidth": true,
+-    "fitHeight": true,
+-    "safeArea": true,
+-    "safeAreaConstrained": true,
+-    "designWidth": 1080,
+-    "designHeight": 1920
+-  },
+-  "root": {
+-    "type": "container",
+-    "name": "OpeningLetterRoot",
+-    "widget": {
+-      "top": 0,
+-      "bottom": 0,
+-      "left": 0,
+-      "right": 0
+-    },
+-    "children": [
+-      {
+-        "type": "panel",
+-        "name": "LetterBackdrop",
+-        "id": "letterBackdrop",
+-        "widget": {
+-          "top": 0,
+-          "bottom": 0,
+-          "left": 0,
+-          "right": 0
+-        },
+-        "skinSlot": "letter.backdrop.bg"
+-      },
+-      {
+-        "type": "panel",
+-        "name": "LetterCard",
+-        "id": "letterCard",
+-        "widget": {
+-          "hCenter": true,
+-          "vCenter": true
+-        },
+-        "width": 1000,
+-        "height": 1400,
+-        "skinSlot": "letter.card.bg",
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "LetterTitle",
+-            "id": "openingLetterTitle",
+-            "widget": {
+-              "top": 30,
+-              "left": 40,
+-              "right": 40
+-            },
+-            "height": 48,
+-            "text": "",
+-            "styleSlot": "letter.label.title"
+-          },
+-          {
+-            "type": "label",
+-            "name": "LetterBody",
+-            "id": "openingLetterBody",
+-            "widget": {
+-              "top": 96,
+-              "left": 56,
+-              "right": 56
+-            },
+-            "height": 1120,
+-            "text": "",
+-            "styleSlot": "letter.label.body"
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnCloseOpeningLetter",
+-            "id": "btnCloseOpeningLetter",
+-            "widget": {
+-              "bottom": 28,
+-              "hCenter": true
+-            },
+-            "width": 360,
+-            "height": 88,
+-            "skinSlot": "letter.button.confirm.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnCloseOpeningLetterLabel",
+-                "id": "btnCloseOpeningLetterLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 56,
+-                "fontSize": 28,
+-                "text": "關閉",
+-                "styleSlot": "letter.label.button"
+-              }
+-            ]
+-          }
+-        ]
+-      }
+-    ]
+-  }
+-}
+diff --git a/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json.meta b/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json.meta
+deleted file mode 100644
+index c69a4525b2..0000000000
+--- a/assets/resources/ui-spec/layouts/opening-letter-main.portrait.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "b8cf811c-6330-4411-9805-8e21d11b4bf6",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/screens/opening-letter-screen.json b/assets/resources/ui-spec/screens/opening-letter-screen.json
+deleted file mode 100644
+index 13bdf477a5..0000000000
+--- a/assets/resources/ui-spec/screens/opening-letter-screen.json
++++ /dev/null
+@@ -1,18 +0,0 @@
+-{
+-  "id": "opening-letter-screen",
+-  "version": 1,
+-  "uiId": "OpeningLetter",
+-  "layer": "Popup",
+-  "bundle": "lobby_ui",
+-  "layout": "opening-letter-main",
+-  "layoutPortrait": "opening-letter-main.portrait",
+-  "skin": "opening-letter-screen.skin",
+-  "validation": {
+-    "devices": [
+-      "phone-16-9",
+-      "phone-19_5-9",
+-      "tablet-4-3"
+-    ],
+-    "allowMissingSkin": false
+-  }
+-}
+diff --git a/assets/resources/ui-spec/screens/opening-letter-screen.json.meta b/assets/resources/ui-spec/screens/opening-letter-screen.json.meta
+deleted file mode 100644
+index 103f99e1c7..0000000000
+--- a/assets/resources/ui-spec/screens/opening-letter-screen.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "9a5f10d8-a8dd-4e8d-91da-a0b64c8df972",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/skins/opening-letter-screen.skin.json b/assets/resources/ui-spec/skins/opening-letter-screen.skin.json
+deleted file mode 100644
+index e975b126b4..0000000000
+--- a/assets/resources/ui-spec/skins/opening-letter-screen.skin.json
++++ /dev/null
+@@ -1,111 +0,0 @@
+-{
+-  "id": "opening-letter-screen.skin",
+-  "version": 1,
+-  "bundle": "lobby_ui",
+-  "atlasPolicy": "lobby_ui",
+-  "slots": {
+-    "letter.backdrop.bg": {
+-      "kind": "color-rect",
+-      "color": "backgroundDeep",
+-      "alpha": 200
+-    },
+-    "letter.card.bg": {
+-      "kind": "color-rect",
+-      "color": "backgroundDeep",
+-      "alpha": 246
+-    },
+-    "letter.slot.bg": {
+-      "kind": "color-rect",
+-      "color": "backgroundMid",
+-      "alpha": 230
+-    },
+-    "letter.button.bg": {
+-      "kind": "color-rect",
+-      "color": "primary",
+-      "alpha": 160
+-    },
+-    "letter.button.confirm.bg": {
+-      "kind": "color-rect",
+-      "color": "primary",
+-      "alpha": 220
+-    },
+-    "letter.label.title": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 32,
+-      "lineHeight": 40,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "CLAMP"
+-    },
+-    "letter.label.name": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 30,
+-      "lineHeight": 38,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.ep": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 28,
+-      "lineHeight": 36,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.stats": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "secondaryLight",
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.chip": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 26,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.meta": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 18,
+-      "lineHeight": 24,
+-      "color": "secondaryLight",
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.body": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 22,
+-      "lineHeight": 30,
+-      "color": "secondaryLight",
+-      "overflow": "SHRINK",
+-      "verticalAlign": "TOP"
+-    },
+-    "letter.label.log": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 20,
+-      "lineHeight": 26,
+-      "color": "secondaryLight",
+-      "overflow": "SHRINK"
+-    },
+-    "letter.label.button": {
+-      "kind": "label-style",
+-      "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "secondaryLight",
+-      "isBold": true,
+-      "overflow": "CLAMP"
+-    }
+-  }
+-}
+diff --git a/assets/resources/ui-spec/skins/opening-letter-screen.skin.json.meta b/assets/resources/ui-spec/skins/opening-letter-screen.skin.json.meta
+deleted file mode 100644
+index e1130b501c..0000000000
+--- a/assets/resources/ui-spec/skins/opening-letter-screen.skin.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "f4b67ab5-74f0-419e-bbf9-1f5311dbe87d",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 51c65520f1..c2e5f84386 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -5318,7 +5318,11 @@ export class GameSession implements AcademyRecordPort {
+             }
+         }
+         this._roster.replaceAll(normalizeRosterRoles(initialRoster));
+-        if (!await this.setLeadGeneral(coreId)) throw new Error('[GameSession] 無法設定初始核心主將');
++        if (!this.checkDeployable(coreId).eligible) throw new Error('[GameSession] 無法設定初始核心主將');
++        this._leadGeneralId = coreId;
++        // 1227-c：自動存檔照發但不等（本機儲存卡住時開局要能走完）；開局呼叫端接著會再存一次並處理失敗
++        if (this._autoSave && this._save) void this.save().catch(() => undefined);
++        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, coreId);
+         this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
+     }
+ 
+diff --git a/assets/scripts/ui/components/UIOpeningLetterPanel.ts b/assets/scripts/ui/components/UIOpeningLetterPanel.ts
+deleted file mode 100644
+index 464c28329f..0000000000
+--- a/assets/scripts/ui/components/UIOpeningLetterPanel.ts
++++ /dev/null
+@@ -1,48 +0,0 @@
+-// @spec-source → 正式版劇本文案 §2.1（開場信件）；大廳系統 開場信件先做簡易面板（PROG-2-1302，COPY-02 面板）
+-/**
+- * UIOpeningLetterPanel — 開場信件的簡易面板（cc 元件，已讀狀態與段落切分在 OpeningLetter）
+- *
+- * 版面只有三樣：標題、本文、關閉鈕。Win95 視覺風格另卡處理。
+- * 標題與本文由呼叫端傳入（i18n 查表後的字串），本元件不自己查字串。
+- * 按下關閉後呼叫 onClose，由上層把已讀狀態寫進存檔。
+- *
+- * Unity 對照：像一個簡單的 Dialog Prefab，Title 與 Body 由外部 Set，關閉按鈕綁一個 callback。
+- */
+-import { _decorator, Button, Component, Label } from 'cc';
+-import { splitLetterParagraphs } from '../../core/systems/OpeningLetter';
+-
+-const { ccclass, property } = _decorator;
+-
+-@ccclass('UIOpeningLetterPanel')
+-export class UIOpeningLetterPanel extends Component {
+-
+-    @property(Label)
+-    titleLabel: Label | null = null;
+-
+-    @property(Label)
+-    bodyLabel: Label | null = null;
+-
+-    @property(Button)
+-    closeButton: Button | null = null;
+-
+-    private _onClose: (() => void) | null = null;
+-
+-    /** 開啟面板；body 為整段本文，段落以空行分隔。 */
+-    show(title: string, body: string, onClose: () => void): void {
+-        this._onClose = onClose;
+-        if (this.titleLabel) this.titleLabel.string = title;
+-        if (this.bodyLabel) this.bodyLabel.string = splitLetterParagraphs(body).join('\n\n');
+-        this.node.active = true;
+-        // 先 off 再 on，同一面板重複開啟時不會疊加多個監聽
+-        this.closeButton?.node.off(Button.EventType.CLICK, this.handleClose, this);
+-        this.closeButton?.node.on(Button.EventType.CLICK, this.handleClose, this);
+-    }
+-
+-    private handleClose(): void {
+-        this.closeButton?.node.off(Button.EventType.CLICK, this.handleClose, this);
+-        this.node.active = false;
+-        const callback = this._onClose;
+-        this._onClose = null;
+-        callback?.();
+-    }
+-}
+diff --git a/assets/scripts/ui/components/UIOpeningLetterPanel.ts.meta b/assets/scripts/ui/components/UIOpeningLetterPanel.ts.meta
+deleted file mode 100644
+index 58ed5d8832..0000000000
+--- a/assets/scripts/ui/components/UIOpeningLetterPanel.ts.meta
++++ /dev/null
+@@ -1,9 +0,0 @@
+-{
+-  "ver": "4.0.24",
+-  "importer": "typescript",
+-  "imported": true,
+-  "uuid": "2ed13f02-5c14-4c35-8277-1c9da67f421c",
+-  "files": [],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/scripts/ui/core/DestinyOpeningController.ts b/assets/scripts/ui/core/DestinyOpeningController.ts
+index a041e77d50..179d7e3dff 100644
+--- a/assets/scripts/ui/core/DestinyOpeningController.ts
++++ b/assets/scripts/ui/core/DestinyOpeningController.ts
+@@ -21,6 +21,56 @@ import {
+ import type { StarterGeneralId } from '../../core/services/StarterRosterService';
+ import { getStarterYouthConfig, type YouthCareer } from '../../core/services/StarterYouthService';
+ 
++/** 開場按鈕等存檔／API 的上限與背景重試間隔（1227-c）：本機儲存卡住時按了要能往下走 */
++export const SAVE_TIMING = { waitMs: 1500, rollWaitMs: 3000, retryMs: [3000, 10000, 30000] };
++
++/** 最多等 waitMs：期限內照原樣（失敗會丟出）；逾時回 fallback 往下走，之後才失敗交給 onLate */
++export function within<T>(task: Promise<T>, waitMs: number, fallback: T, onLate: (error: unknown) => void): Promise<T> {
++    return new Promise<T>((resolve, reject) => {
++        let late = false;
++        const timer = setTimeout(() => { late = true; resolve(fallback); }, waitMs);
++        task.then(
++            value => { clearTimeout(timer); resolve(value); },
++            error => { clearTimeout(timer); if (late) onLate(error); else reject(error); },
++        );
++    });
++}
++
++/**
++ * 存檔但不讓按鈕死住：最多等 waitMs。期限內成功就回來；期限內失敗照舊丟給呼叫端（retryFailure 時改走背景重試）。
++ * 逾時就回來，背景按 retryMs 重試；每次重新呼叫 save()（取當下進度），寫入端依序寫，舊快照蓋不掉新的。
++ * 任一次成功就停；次數用完呼叫 giveUp。
++ */
++export function saveOrMoveOn(save: () => Promise<unknown>, giveUp: (error: unknown) => void, retryFailure = false): Promise<void> {
++    return new Promise<void>((resolve, reject) => {
++        let saved = false;
++        let moved = false;
++        let tries = 0;
++        const moveOn = (): void => { if (!moved) { moved = true; resolve(); } };
++        const attempt = (): void => {
++            const delay = SAVE_TIMING.retryMs[tries++];
++            let handled = false;
++            const retry = (error: unknown): void => {
++                if (handled || saved) return;
++                handled = true;
++                if (delay === undefined) giveUp(error);
++                else setTimeout(() => { if (!saved) attempt(); }, delay);
++            };
++            const timer = setTimeout(() => { moveOn(); retry(new Error('存檔逾時')); }, SAVE_TIMING.waitMs);
++            new Promise<unknown>(done => done(save())).then(
++                () => { saved = true; clearTimeout(timer); moveOn(); },
++                error => {
++                    clearTimeout(timer);
++                    if (!moved && !retryFailure) { moved = true; reject(error); return; }
++                    moveOn();
++                    retry(error);
++                },
++            );
++        };
++        attempt();
++    });
++}
++
+ /** 少年名將三選一的一個選項（PROG-2-9194） */
+ export interface StarterYouthOption {
+     id: string;
+@@ -135,7 +185,10 @@ export class DestinyOpeningController {
+     public async rollAsync(): Promise<boolean> {
+         if (this._busy) return false;
+         const rules = this._rules();
+-        const ids = this._deps.rollRound ? await this._deps.rollRound().catch(() => null) : null;
++        // API 命令排隊執行：前面的存檔卡住時這裡也不會回，逾時改用本機抽法
++        const ids = this._deps.rollRound
++            ? await within(this._deps.rollRound(), SAVE_TIMING.rollWaitMs, null, () => undefined).catch(() => null)
++            : null;
+         if (ids && ids.length === rules.pickCount && new Set(ids).size === ids.length
+             && ids.filter(isDestinyStar).length === Math.min(rules.guaranteedCount, rules.guaranteedIds.length)) {
+             return this._apply(rollDestinyGacha(this._state, ids, { ...rules, firstPickOnly: true }, this._deps.random));
+@@ -182,7 +235,10 @@ export class DestinyOpeningController {
+             this._startedId = coreId;
+             this._beautyId = beautyId;
+             if (this._deps.onNewGame) {
+-                try { await this._deps.onNewGame(coreId); } catch (error) { this._reportError('開局禮物發放失敗', error); }
++                const giftFailed = (error: unknown): void => this._reportError('開局禮物發放失敗', error);
++                try {
++                    await within(Promise.resolve(this._deps.onNewGame(coreId)), SAVE_TIMING.waitMs, undefined, giftFailed);
++                } catch (error) { giftFailed(error); }
+             }
+             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
+         } catch (error) {
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 25ae2e9956..0430c38ad6 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -4,7 +4,7 @@ import type { GameSession } from '../../core/managers/GameSession';
+ import type { GachaConfig } from '../../core/models/GachaConfig';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
+-import { DestinyOpeningController, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
++import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
+ import { OnboardingFlowController } from './OnboardingFlowController';
+ import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
+ import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
+@@ -61,8 +61,8 @@ export interface LobbyOpeningPanelPorts {
+     showToast?: (message: string) => void;
+     /** 開場信件的標題與本文（已查好 i18n 的字串） */
+     openingLetterText?: () => { title: string; body: string; button?: string };
+-    /** 開場信整頁（字級固定、可捲）；沒給就用版型面板 */
+-    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => LetterPage;
++    /** 開場信整頁（字級固定、可捲）；沒給就不出信 */
++    openingLetterPage?: (text: { title: string; body: string; button?: string }, onClose: () => void) => LetterPage;
+     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
+     onOverlayChanged?: () => void;
+     warn: (message: string, error?: unknown) => void;
+@@ -71,13 +71,20 @@ export interface LobbyOpeningPanelPorts {
+     onOnboardingRefreshed?: () => void;
+ }
+ 
++/** 背景重試用完仍沒存到時的提示（鍵見 i18n-requests/save-retry-1227c.json） */
++function saveRetryFailedText(): string {
++    try { return services().i18n.tr('ui.save.retry_failed', SAVE_RETRY_FAILED_ZH); } catch { return SAVE_RETRY_FAILED_ZH; }
++}
++const SAVE_RETRY_FAILED_ZH = '存檔沒有成功，之後自動存檔時會再試一次';
++
+ type LetterPage = { readonly node?: Node; front(): void; destroy(): void };
+ 
+ /** 大廳開場面板接線；Scene 保留 Cocos 掛載與公開入口。 */
+ export class LobbyOpeningPanels {
+     private _onboarding: OnboardingFlowController | null = null;
+     private _onboardingHost: LobbyOpeningPanelHost | null = null;
+-    private _openingLetterHost: LobbyOpeningPanelHost | null = null;
++    /** 語系載好、可以出信了（mountOpeningLetter 之後） */
++    private _letterMounted = false;
+     private _letterPage: LetterPage | null = null;
+     private _destiny: DestinyOpeningController | null = null;
+     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
+@@ -89,15 +96,14 @@ export class LobbyOpeningPanels {
+ 
+     constructor(private readonly _ports: LobbyOpeningPanelPorts) {}
+ 
+-    /** 目前顯示中的開場面板節點（信件、宿命轉蛋、新手引導），供宿主維持最上層（PROG-2-2223）。 */
++    /** 目前顯示中的開場面板節點（宿命轉蛋、新手引導、開場信整頁），由下到上，供宿主維持最上層（PROG-2-2223）。 */
+     public activeHostNodes(): Node[] {
+-        const nodes = [this._openingLetterHost, this._onboardingHost]
+-            .filter((host): host is LobbyOpeningPanelHost => host !== null && host.node.active)
+-            .map(host => host.node);
+-        // 整頁信與開信宿主同層：宿主全空卻擋點擊，重排層序時整頁要緊跟著蓋回它上面（1227-c）
++        const nodes: Node[] = [];
++        if (this._destinyNode?.active && !this._destinyAdvanced) nodes.push(this._destinyNode);
++        if (this._onboardingHost?.node.active) nodes.push(this._onboardingHost.node);
++        // 信是整頁彈窗，排最後：其他開場面板（含擋點擊的底板）不可蓋住它（1227-c）
+         const page = this._letterPage?.node;
+-        if (page && this._openingLetterHost?.node.active) nodes.splice(1, 0, page);
+-        if (this._destinyNode?.active && !this._destinyAdvanced) nodes.splice(1, 0, this._destinyNode);
++        if (page?.active) nodes.push(page);
+         return nodes;
+     }
+ 
+@@ -109,7 +115,7 @@ export class LobbyOpeningPanels {
+     public async mountOnboarding(): Promise<void> {
+         this._onboarding = new OnboardingFlowController({
+             // 結算畫面還開著時不出引導，避免疊在結算上（PROG-2-2236）
+-            ready: () => (this._ports.lobbyReady?.() ?? true)
++            ready: () => (this._ports.lobbyReady?.() ?? true) && this._letterPage === null
+                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
+             state: () => this._ports.session().onboarding,
+             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
+@@ -167,44 +173,39 @@ export class LobbyOpeningPanels {
+     }
+ 
+     /**
+-     * 開場信件面板（PROG-2-1305）。新局在第一幕後由 openLetterThen 開信，關信後才接下一步
++     * 開場信件（PROG-2-1305）。新局在第一幕後由 openLetterThen 開信，關信後才接下一步
+      * （PROG-2-2222：信 → 六名將登場 → 宿命轉蛋）；舊玩家未讀照常顯示。已讀後不再自動開；關閉時記為已讀並存檔。
++     * 信只有整頁彈窗一個節點，沒有底下的版型宿主（1227-c）。
+      */
+     public async mountOpeningLetter(): Promise<void> {
+-        this._openingLetterHost = await this._ports.mountHost('OpeningLetterHost', 'opening-letter-screen', [
+-            { buttonId: 'btnCloseOpeningLetter', handler: () => { void this.closeOpeningLetter(); } },
+-        ]);
++        this._letterMounted = true;
+         this.refreshOpeningLetter();
+     }
+ 
+     public refreshOpeningLetter(): void {
+-        const host = this._openingLetterHost;
+-        if (!host) return;
++        if (!this._letterMounted) return;
+         const ready = this._afterLetter !== null || (!this._ports.isNewPlayer() && (this._ports.lobbyReady?.() ?? true));
+-        const show = ready && shouldShowOpeningLetter(this._ports.session().openingLetter);
+-        host.node.active = show;
+-        this._ports.onOverlayChanged?.();
+-        if (!show) { this._closeLetterPage(); return; }
+-        this._ports.bringToFront(host.node);
+-        if (host.binder) {
+-            const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
+-            // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
+-            host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
+-        }
+-        if (this._letterPage) {
+-            // 轉向重建會把版型面板的子節點長回來：再藏一次
+-            for (const child of host.node.children ?? []) child.active = false;
+-            this._letterPage.front();
++        if (!ready || !shouldShowOpeningLetter(this._ports.session().openingLetter)) {
++            this._closeLetterPage();
++            this._ports.onOverlayChanged?.();
++            return;
+         }
+-        else if (this._ports.openingLetterPage) {
++        if (this._letterPage) this._letterPage.front();
++        else {
++            // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定）
+             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
+-            this._letterPage = this._ports.openingLetterPage(host.node, text, () => { void this.closeOpeningLetter(); });
++            try {
++                this._letterPage = this._ports.openingLetterPage?.(text, () => { void this.closeOpeningLetter(); }) ?? null;
++            } catch (error) {
++                this._ports.warn('[LobbyScene] 開場信件顯示失敗', error);
++            }
++            // 引導卡等信讀完才出（它的底板會擋住整個畫面）
++            if (this._letterPage && this._onboardingHost?.node.active) this.refreshOnboarding();
+         }
++        this._ports.onOverlayChanged?.();
+     }
+ 
+     public async closeOpeningLetter(): Promise<void> {
+-        const host = this._openingLetterHost;
+-        if (host) host.node.active = false;
+         this._closeLetterPage();
+         // 已讀旗標在呼叫當下就改好；不等存檔寫完，本機儲存卡住時按了也要往下走
+         const failed = (error: unknown): void => this._ports.warn('[LobbyScene] 開場信件已讀存檔失敗', error);
+@@ -216,6 +217,7 @@ export class LobbyOpeningPanels {
+         const next = this._afterLetter;
+         this._afterLetter = null;
+         this._ports.onOverlayChanged?.();
++        if (this._onboarding) this.refreshOnboarding();
+         next?.();
+     }
+ 
+@@ -246,7 +248,13 @@ export class LobbyOpeningPanels {
+             // 出身禮物：選出身那步只記 id，新局開好（被 startNewGame 洗過）之後才發，且每次開新局只發一次
+             onNewGame: () => grantPlayerOriginGift(session.playerOriginId),
+             onStarted: async () => {
+-                if (session.hasSaveService) await session.save();
++                // 期限內失敗照舊（提示、按確定重試）；卡住就往下，背景重試每次存當下進度
++                if (session.hasSaveService) {
++                    await saveOrMoveOn(() => session.save(), error => {
++                        this._ports.warn('[LobbyScene] 開局存檔重試仍失敗', error);
++                        this._ports.showToast?.(saveRetryFailedText());
++                    });
++                }
+                 const beautyId = this._destiny?.beautyId;
+                 const beautyName = beautyId ? this._ports.generals().find(g => g.id === beautyId)?.name : null;
+                 if (beautyName) {
+@@ -264,13 +272,14 @@ export class LobbyOpeningPanels {
+ 
+     /**
+      * 新局開信，讀完關掉才執行 next（PROG-2-2222：信之後接六名將登場）。
+-     * 信已讀或面板沒掛上時直接執行 next，不讓開場卡住。
++     * 信已讀、還沒掛或畫不出來時直接執行 next，不讓開場卡住。
+      */
+     public openLetterThen(next: () => void): void {
+-        if (this._openingLetterHost && shouldShowOpeningLetter(this._ports.session().openingLetter)) {
++        if (this._letterMounted && shouldShowOpeningLetter(this._ports.session().openingLetter)) {
+             this._afterLetter = next;
+             this.refreshOpeningLetter();
+-            return;
++            if (this._letterPage) return;
++            this._afterLetter = null;
+         }
+         next();
+     }
+diff --git a/assets/scripts/ui/coreux/OriginRegionOpening.ts b/assets/scripts/ui/coreux/OriginRegionOpening.ts
+index ceccfa43f1..47e9c6f03a 100644
+--- a/assets/scripts/ui/coreux/OriginRegionOpening.ts
++++ b/assets/scripts/ui/coreux/OriginRegionOpening.ts
+@@ -2,12 +2,13 @@
+ /**
+  * OriginRegionOpening — 「先選地區、再選出身」的接線（不改 LobbyScene 本體）。
+  *
+- * - 選定：寫出身與根據地（分開存），存檔後才回呼接開場；開局禮物改在新局開好後才發（見 DestinyOpeningController.onNewGame）。
++ * - 選定：寫出身與根據地（分開存），發出存檔後接開場（最多等一下，不等死）；開局禮物改在新局開好後才發（見 DestinyOpeningController.onNewGame）。
+  * - 沒有跳過。舊存檔（只有出身、沒有根據地欄位）照舊用出身推根據地，不受影響。
+  * - LobbyScene 只需在 _finishIntro 呼叫 openOriginRegionPick 一行（等輪到改大廳檔時接上；也要略過已選過出身的舊檔）。
+  */
+ import type { Node } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
++import { saveOrMoveOn } from '../core/DestinyOpeningController';
+ import { OriginPickPage } from './OriginPickPage';
+ 
+ /** 這個存檔是否還沒選過出身（新局，或舊檔開場尚未播完）；已選過的不再問 */
+@@ -21,9 +22,8 @@ export function openOriginRegionPick(parent: Node, done: () => void): OriginPick
+         session.setPlayerOriginId(result.playerOriginId);
+         session.setPlayerSeatId(result.seatId);
+         // 只記出身與根據地；禮物等新局開好才發（DestinyOpeningController.onNewGame），否則會被 startNewGame 洗掉
+-        void Promise.resolve()
+-            .then(() => session.save())
+-            .catch(() => undefined)
++        // 存檔卡住也往下（1227-c）；失敗或逾時在背景重試，出身與根據地仍在記憶體，之後任何一次存檔都會帶上
++        void saveOrMoveOn(() => session.save(), error => console.warn('[OriginRegionOpening] 出身存檔重試仍失敗', error), true)
+             .then(done);
+     }, (key, ...args) => { try { return services().i18n.t(key, ...args); } catch { return key; } });
+     page.open();
+diff --git a/assets/scripts/ui/life/cocos/LifeDevOpen.ts b/assets/scripts/ui/life/cocos/LifeDevOpen.ts
+index 2dbcb5db12..89cb6c7b36 100644
+--- a/assets/scripts/ui/life/cocos/LifeDevOpen.ts
++++ b/assets/scripts/ui/life/cocos/LifeDevOpen.ts
+@@ -25,7 +25,7 @@ import { installBigImageProbe } from '../../../core/bigimage/BigImageProbe';
+ const LAYER_NODE = 'LifeProtoLayer';
+ const WAIT_SECONDS = 10;
+ /** 日報、季報、提示類節點：帶旗標時每幀壓掉 */
+-const QUIET_NAME = /Report|^Daily|Season(Event|Chronicle|Pass)Host|Ami[A-Z_]|^Ami|Guide|Tip|Hint|Toast|Bubble|OpeningLetter|OfferPopup/;
++const QUIET_NAME = /Report|^Daily|Season(Event|Chronicle|Pass)Host|Ami[A-Z_]|^Ami|Guide|Tip|Hint|Toast|Bubble|openingLetter|OfferPopup/;
+ /** 不能被壓掉的節點（我們自己要開的面板、入口鈕） */
+ const KEEP_NAME = /^(LifeSkillPractice|LifeProtoEntryButton|LifeProtoLayer)/;
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0ed2d2fe73..41277ae7d9 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -4343,7 +4343,6 @@ export class LobbyScene extends Component {
+                     // 宿命轉蛋是選核心主將前的強制步驟：遮罩下的大廳按鈕不能點
+                     if (screen === 'destiny-opening-screen') host.node.addComponent(BlockInputEvents);
+                     this._rebuildOpeningHost(host, () => {
+-                        if (screen === 'opening-letter-screen') this._openingPanels?.refreshOpeningLetter();
+                         if (screen === 'onboarding-tutorial-screen') this._openingPanels?.refreshOnboarding();
+                     });
+                     return host;
+@@ -4366,11 +4365,8 @@ export class LobbyScene extends Component {
+                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
+                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
+                 openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
+-                openingLetterPage: (host, text, onClose) => {
+-                    // 版型面板只留節點（彈窗判定看它），畫面換成整頁；掛在同層，面板轉向重建不會把信拆掉
+-                    for (const child of host.children) child.active = false;
+-                    return mountOpeningLetterPage(host.parent ?? host, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose);
+-                },
++                // 整頁彈窗直接掛在大廳節點，轉向由彈窗自己重排
++                openingLetterPage: (text, onClose) => mountOpeningLetterPage(this.node, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose),
+                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
+                 // 幕府大堂開著時城市畫面被整個蓋住：改框大堂上的同功能入口（PROG-2-2226）
+                 focusTutorial: (host) => {
+diff --git a/docs/cross-ref/code/ui-spec-json.md b/docs/cross-ref/code/ui-spec-json.md
+index 111f1b4f56..1f02ad8379 100644
+--- a/docs/cross-ref/code/ui-spec-json.md
++++ b/docs/cross-ref/code/ui-spec-json.md
+@@ -66,7 +66,6 @@
+ | nurture-session-screen | nurture-session-main.json | nurture-session-default.json | nurture-session-screen.json | lobby_ui | （程式未引用） |
+ | onboarding-tutorial-screen | onboarding-tutorial-main.json | onboarding-tutorial-screen.skin.json | onboarding-tutorial-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
+ | opening-intro-screen | opening-intro-main.json | opening-intro-screen.skin.json | opening-intro-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+-| opening-letter-screen | opening-letter-main.json | opening-letter-screen.skin.json | opening-letter-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
+ | prisoner-popup-screen | prisoner-popup-main.json | prisoner-popup-screen.skin.json | prisoner-popup-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+ | rank-progress-screen | rank-progress-main.json | rank-progress-default.json | rank-progress-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+ | recruit-hall-screen | recruit-hall-main.json | recruit-hall-screen.skin.json | recruit-hall-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+diff --git a/i18n-requests/save-retry-1227c.json b/i18n-requests/save-retry-1227c.json
+new file mode 100644
+index 0000000000..b451faffe2
+--- /dev/null
++++ b/i18n-requests/save-retry-1227c.json
+@@ -0,0 +1,12 @@
++{
++  "task": "save-retry-1227c",
++  "requests": [
++    {
++      "key": "ui.save.retry_failed",
++      "zhTW": "存檔沒有成功，之後自動存檔時會再試一次",
++      "screen": "opening",
++      "maxWidth": 20,
++      "note": "開場確定後背景重試存檔都失敗時的提示"
++    }
++  ]
++}
+diff --git a/tests/LetterStuck1227c.test.ts b/tests/LetterStuck1227c.test.ts
+index d481c7c2e3..d8ff4efaef 100644
+--- a/tests/LetterStuck1227c.test.ts
++++ b/tests/LetterStuck1227c.test.ts
+@@ -1,12 +1,19 @@
+ /**
+- * 1227-c：開場信「啟動宿命轉蛋」按了沒反應。用真的 LobbyOpeningPanels、整頁信（UiPopup／UiButton）
+- * 與 LobbyScene 的開場重排（_keepOpeningOnTop），照 Cocos 規則（同層最上面的擋點擊節點吃掉觸控）點點看。
++ * 1227-c：開場信「啟動宿命轉蛋」按了沒反應。用真的 LobbyScene 接線與整頁信（UiPopup／UiButton），
++ * 照 Cocos 規則（最上面收點擊的節點吃掉觸控）點點看；另驗存檔永不回應時開場按鈕仍往下。
+  */
+ import { BlockInputEvents, Node, UITransform } from 'cc';
+-import { mountOpeningLetterPage } from '../assets/scripts/ui/components/OpeningLetterPage';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { UxPage } from '../assets/scripts/ui/coreux/UxPage';
++import { openOriginRegionPick } from '../assets/scripts/ui/coreux/OriginRegionOpening';
++import { DestinyOpeningController, SAVE_TIMING, saveOrMoveOn } from '../assets/scripts/ui/core/DestinyOpeningController';
+ import { LobbyOpeningPanels, type LobbyOpeningPanelPorts } from '../assets/scripts/ui/core/LobbyOpeningPanels';
+ import { assert, TestSuite } from './TestRunner';
+ import { withNodes } from './UiKit.test';
++import { fixture } from './LobbyOpeningPanels.test';
+ 
+ type Loose = Record<string, any>;
+ 
+@@ -35,118 +42,234 @@ function make(parent: Node, name: string): Node {
+     node.parent = parent;
+     return node;
+ }
+-const find = (root: Node, name: string): Node | null =>
+-    root.name === name ? root : root.children.reduce<Node | null>((hit, c) => hit ?? find(c, name), null);
+-
+-interface Rig {
+-    scene: Node; letterHost: Node; panels: LobbyOpeningPanels; next: number[];
+-    /** 同層由上往下第一個啟用中的擋點擊節點 */
+-    hit(): Node | undefined;
+-    /** 玩家點按鈕：整頁沒在最上面就什麼事都不會發生 */
+-    press(): Promise<void>;
+-    keepOnTop(): void;
+-    dispose(): void;
++/** 照 Cocos 規則找最上面收得到點擊的節點：後面的兄弟、子節點優先；擋點擊或有觸控監聽才算 */
++function topReceiver(node: Node): Node | null {
++    for (const child of [...node.children].reverse()) {
++        if (!child.active) continue;
++        const hit = topReceiver(child);
++        if (hit) return hit;
++        const listens = (child as unknown as { _events: Map<string, unknown[]> })._events;
++        if (child.getComponent(BlockInputEvents) || listens.get(Node.EventType.TOUCH_END)?.length) return child;
++    }
++    return null;
+ }
++const names = (node: Node): string[] => node.children.reduce<string[]>((all, c) => all.concat(c.name, names(c)), []);
++const flush = async (): Promise<void> => { for (let i = 0; i < 20; i++) await new Promise<void>(r => setImmediate(r)); };
++const sleep = (ms: number): Promise<void> => new Promise<void>(r => setTimeout(r, ms));
++const never = (): Promise<never> => new Promise<never>(() => undefined);
+ 
+-function rig(save: () => Promise<void> = async () => undefined): Rig {
+-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+-    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+-    const scene = new Node('Canvas');
+-    scene.addComponent(UITransform).setContentSize(1080, 2338);
+-    let seen = false;
+-    const ports = {
+-        session: () => ({ get openingLetter() { return { seen }; }, markOpeningLetterSeen: () => { seen = true; return save(); } }),
+-        isNewPlayer: () => true,
+-        lobbyReady: () => false,
+-        bringToFront: (node: Node) => lobby._bringNodeToFront(node),
+-        openingLetterText: () => ({ title: '信', body: '內文', button: '啟動宿命轉蛋' }),
+-        openingLetterPage: (host: Node, text: { title: string; body: string; button: string }, onClose: () => void) => {
+-            for (const c of host.children) c.active = false;
+-            return mountOpeningLetterPage(host.parent!, text, onClose);
+-        },
+-        warn: () => undefined,
+-    } as unknown as LobbyOpeningPanelPorts;
+-    const panels = new LobbyOpeningPanels(ports);
+-    const lobby = Object.create(LobbyScene.prototype) as Loose;
+-    Object.defineProperty(lobby, 'node', { value: scene });
+-    Object.assign(lobby, { _openingPanels: panels, _introHost: null, _showcaseHost: null, _youthPickHost: null, _lordInteractionHost: null });
+-    const letterHost = make(scene, 'OpeningLetterHost');
+-    letterHost.addComponent(BlockInputEvents);
+-    make(letterHost, 'LegacyPanel');
+-    letterHost.active = false;
+-    Object.assign(panels, { _openingLetterHost: { node: letterHost, binder: null } });
+-    const next: number[] = [];
+-    panels.openLetterThen(() => next.push(1));
+-    const hit = (): Node | undefined => [...scene.children].reverse().find((c) => c.active && !!c.getComponent(BlockInputEvents));
+-    return {
+-        scene, letterHost, panels, next, hit,
+-        press: async () => {
+-            const top = hit();
+-            const button = top && find(top, 'BtnCloseOpeningLetter');
+-            button?.emit(Node.EventType.TOUCH_START);
+-            button?.emit(Node.EventType.TOUCH_END);
+-            await Promise.resolve();
+-        },
+-        keepOnTop: () => lobby._keepOpeningOnTop(),
+-        dispose: () => scene.destroy(),
++/** 縮短等待與重試，跑完還原 */
++async function quick(run: () => Promise<void>): Promise<void> {
++    const old = { ...SAVE_TIMING };
++    Object.assign(SAVE_TIMING, { waitMs: 15, rollWaitMs: 15, retryMs: [5, 5] });
++    try { await run(); } finally { Object.assign(SAVE_TIMING, old); }
++}
++
++function makeSession(save: () => Promise<void> = async () => undefined): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService({ save, load: async () => null, lastLoadRecoveredFromBackup: () => false });
++    return session;
++}
++
++async function withServices(session: GameSession, run: () => Promise<void>): Promise<void> {
++    const original = ServiceLoader.getInstance;
++    const fake = {
++        session,
++        i18n: { t: (k: string) => k, tr: (_k: string, zh: string) => zh, setLocale: async () => undefined, locale: 'zh-TW', onLocaleChanged: () => () => undefined, getFont: () => null },
++        event: { emit: () => undefined, on: () => undefined, off: () => undefined },
+     };
++    ServiceLoader.getInstance = (() => fake) as never;
++    try { await run(); } finally { ServiceLoader.getInstance = original; }
++}
++
++/**
++ * 真的 LobbyScene 接線：_mountOpeningPanels、_getOpeningPanels 的接口、_enterOpeningPhase、_keepOpeningOnTop。
++ * 只換掉讀版型（_mountPreviewScreenHost，照樣掛一個擋點擊的宿主）與和信無關的掛載。
++ */
++async function withLobby(isNewPlayer: boolean, run: (r: { scene: Node; lobby: Loose; hosts: string[] }) => Promise<void>): Promise<void> {
++    const session = makeSession();
++    session.setPlayerOriginId('jingzhou');
++    await withTree(() => withServices(session, async () => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = new Node('Canvas');
++        scene.addComponent(UITransform).setContentSize(1080, 2338);
++        const hosts: string[] = [];
++        const lobby = Object.create(LobbyScene.prototype) as Loose;
++        Object.defineProperty(lobby, 'node', { value: scene });
++        Object.assign(lobby, {
++            _openingPanels: null, _introHost: null, _showcaseHost: null, _youthPickHost: null, _lordInteractionHost: null,
++            _openingFlow: null, _isNewPlayer: isNewPlayer, _openingUiReady: !isNewPlayer, _originPick: null, _generals: [],
++            _mountDestinyOpening: async () => undefined, _mountOpeningIntro: async () => undefined,
++            _refreshPopupAvailability: () => undefined, scheduleOnce: () => undefined, _focusTutorialTarget: () => undefined,
++            _mountPreviewScreenHost: async (name: string) => {
++                hosts.push(name);
++                const node = make(scene, name);
++                node.addComponent(BlockInputEvents);
++                node.active = false;
++                return { node, binder: null };
++            },
++        });
++        await lobby._mountOpeningPanels();
++        try { await run({ scene, lobby, hosts }); } finally { scene.destroy(); }
++    }));
++}
++
++async function press(scene: Node): Promise<void> {
++    const button = topReceiver(scene);
++    button?.emit(Node.EventType.TOUCH_START);
++    button?.emit(Node.EventType.TOUCH_END);
++    await flush();
+ }
+ 
+ export function createLetterStuck1227cSuite(): TestSuite {
+     const suite = new TestSuite('LetterStuck1227c（開場信按鈕卡死）');
++    const TOP = 'BtnCloseOpeningLetter';
+ 
+-    suite.test('大廳還在掛載（沒好）就按：直接往下一步，不用等大廳', () => withTree(async () => {
+-        const r = rig();
+-        assert.equals('UiPopup:openingLetter', r.hit()?.name);
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('全新存檔：信出現後最上層收點擊的就是信頁按鈕，沒有信件宿主；轉向後仍是；按下往下一步且不重出', () => withLobby(true, async ({ scene, lobby, hosts }) => {
++        let showcase = 0;
++        lobby._showInitialShowcase = async () => { showcase++; };
++        lobby._enterOpeningPhase('showcase');
++        assert.equals(TOP, topReceiver(scene)?.name);
++        assert.isFalse(hosts.includes('OpeningLetterHost') || names(scene).includes('OpeningLetterHost'));
++        // 之後才掛好的大廳面板，再照大廳的重排
++        make(scene, 'LobbyHallHost').addComponent(BlockInputEvents);
++        lobby._keepOpeningOnTop();
++        assert.equals(TOP, topReceiver(scene)?.name);
++        // 直橫轉向：彈窗跟著尺寸重排，開場宿主重建後大廳再重排一次
++        scene.getComponent(UITransform)!.setContentSize(2338, 1080);
++        scene.emit(Node.EventType.SIZE_CHANGED);
++        const rotating = { rebuildWhileHidden: false, rebuildWhileVisible: false, onOrientationRebuilt: null as null | (() => void) };
++        lobby._rebuildOpeningHost(rotating, () => lobby._openingPanels.refreshOpeningLetter());
++        rotating.onOrientationRebuilt!();
++        assert.equals(TOP, topReceiver(scene)?.name);
++        await press(scene);
++        assert.equals(1, showcase);
++        lobby._openingPanels.refreshOpeningLetter();
++        assert.isFalse(names(scene).includes(TOP), '已讀不重出');
+     }));
+ 
+-    suite.test('掛完一個面板後重排開場層序：整頁信仍在空宿主之上、按得到', () => withTree(async () => {
+-        const r = rig();
+-        make(r.scene, 'LobbyHallHost').active = false;
+-        r.keepOnTop();
+-        r.keepOnTop();
+-        assert.equals('UiPopup:openingLetter', r.hit()?.name);
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('舊玩家未讀且引導沒看完：引導底板不可蓋住信，信讀完引導才出', () => withLobby(false, async ({ scene, lobby }) => {
++        lobby._openingPanels.refreshOpeningLetter();
++        assert.equals(TOP, topReceiver(scene)?.name);
++        // 大廳每 0.3 秒會重整一次引導（_tickRotateGate），單獨重整也不可蓋住信
++        lobby._openingPanels.refreshOnboarding();
++        assert.equals(TOP, topReceiver(scene)?.name);
++        lobby._keepOpeningOnTop();
++        assert.equals(TOP, topReceiver(scene)?.name);
++        await press(scene);
++        assert.equals('OnboardingTutorialHost', topReceiver(scene)?.name);
+     }));
+ 
+-    suite.test('轉向重建把版型面板長回來：再藏掉，重排後仍按得到', () => withTree(async () => {
+-        const r = rig();
+-        const rebuilt = make(r.letterHost, 'LegacyPanelRebuilt');
+-        r.panels.refreshOpeningLetter();
+-        r.keepOnTop();
+-        assert.isFalse(rebuilt.active);
+-        assert.equals('UiPopup:openingLetter', r.hit()?.name);
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('宿命確定：存檔永不回應（含開局中的自動存檔）照樣往下', () => quick(async () => {
++        let calls = 0;
++        const session = makeSession(() => { calls++; return never(); });
++        const f = fixture(true, true, session);
++        await f.panels.mountDestiny();
++        f.panels.openDestiny();
++        await flush();
++        f.click('DestinyOpeningHost', 'btnDestinyConfirm');
++        await sleep(120); await flush();
++        assert.isTrue(f.events.includes('destiny-locked'));
++        assert.isFalse(f.hosts.get('DestinyOpeningHost')!.node.active);
++        assert.isTrue(calls > 1, '背景有重試');
+     }));
+ 
+-    suite.test('已讀存檔永遠不回應：照樣往下一步', () => withTree(async () => {
+-        const r = rig(() => new Promise<void>(() => undefined));
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('宿命確定：存檔期限內失敗照舊留在宿命池，再按確定成功', () => quick(async () => {
++        let calls = 0;
++        // 第 1 次是開局中的自動存檔，第 2 次是確定後的存檔
++        const session = makeSession(() => ++calls <= 2 ? Promise.reject(new Error('quota')) : Promise.resolve());
++        const f = fixture(true, true, session);
++        await f.panels.mountDestiny();
++        f.panels.openDestiny();
++        await flush();
++        f.click('DestinyOpeningHost', 'btnDestinyConfirm'); await flush();
++        assert.isFalse(f.events.includes('destiny-locked'));
++        f.click('DestinyOpeningHost', 'btnDestinyConfirm'); await flush();
++        assert.isTrue(f.events.includes('destiny-locked'));
+     }));
+ 
+-    suite.test('存檔失敗照樣往下；連按兩下只走一次', () => withTree(async () => {
+-        const r = rig(() => Promise.reject(new Error('quota')));
+-        await r.press();
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('選出身：存檔永不回應照樣往下', () => quick(async () => {
++        const session = makeSession(never);
++        await withTree(() => withServices(session, async () => {
++            const widget = (require('cc') as { Widget: { prototype: Loose } }).Widget.prototype;
++            widget.updateAlignment = () => undefined;
++            // 只驗按鈕流程，不畫畫面
++            const render = UxPage.prototype.render;
++            UxPage.prototype.render = () => undefined;
++            const scene = new Node('Canvas');
++            let done = 0;
++            const page = openOriginRegionPick(scene, () => { done++; });
++            page.act('next'); page.act('next');
++            await sleep(80);
++            assert.equals(1, done);
++            assert.isTrue(!!session.playerOriginId);
++            scene.destroy();
++            UxPage.prototype.render = render;
++        }));
+     }));
+ 
+-    suite.test('場景銷毀後重開：舊整頁不殘留，新的一頁按得到', () => withTree(async () => {
+-        rig().dispose();
+-        const r = rig();
+-        await r.press();
+-        assert.equals(1, r.next.length);
+-        r.dispose();
++    suite.test('重試：第一次失敗第二次成功，存的是當下進度，成功後不再存、不報錯', () => quick(async () => {
++        const saved: string[] = [];
++        let progress = 'old';
++        let gaveUp = 0;
++        await saveOrMoveOn(async () => {
++            saved.push(progress);
++            if (saved.length === 1) { progress = 'new'; throw new Error('quota'); }
++        }, () => { gaveUp++; }, true);
++        await sleep(60);
++        assert.equals('old,new', saved.join());
++        assert.equals(0, gaveUp);
++    }));
++
++    suite.test('重試：第一次永不回應就往下、第二次成功；一直失敗才通知', () => quick(async () => {
++        let calls = 0;
++        let gaveUp = 0;
++        await saveOrMoveOn(() => ++calls === 1 ? never() : Promise.resolve(), () => { gaveUp++; });
++        await sleep(60);
++        assert.equals(2, calls);
++        assert.equals(0, gaveUp);
++        calls = 0;
++        await saveOrMoveOn(() => { calls++; return Promise.reject(new Error('quota')); }, () => { gaveUp++; }, true);
++        await sleep(60);
++        assert.equals(3, calls);
++        assert.equals(1, gaveUp);
++    }));
++
++    suite.test('存檔卡住把 API 佇列堵住：抽宿命池改本機抽、開局禮物不等', () => quick(async () => {
++        const session = makeSession();
++        const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8'));
++        const pools = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/gacha-config.json'), 'utf8'));
++        let started = 0;
++        const c = new DestinyOpeningController({
++            config: () => pools.find((p: { poolId: string }) => p.poolId === 'destiny-pool'),
++            generals: () => generals, session, random: () => 0.3, seed: () => 1,
++            rollRound: never, onNewGame: never, onStarted: () => { started++; },
++        });
++        let rolled = false;
++        void c.rollAsync().then(ok => { rolled = ok; });
++        await sleep(60);
++        assert.isTrue(rolled);
++        void c.confirm();
++        await sleep(60);
++        assert.equals(1, started);
++    }));
++
++    suite.test('已讀存檔永遠不回應或失敗：照樣往下；連按兩下只走一次', () => withTree(async () => {
++        for (const save of [never, () => Promise.reject(new Error('quota'))]) {
++            const panels = new LobbyOpeningPanels({
++                session: () => ({ openingLetter: { seen: false }, markOpeningLetterSeen: save }),
++                isNewPlayer: () => true, warn: () => undefined,
++                openingLetterPage: () => ({ front: () => undefined, destroy: () => undefined }),
++            } as unknown as LobbyOpeningPanelPorts);
++            await panels.mountOpeningLetter();
++            let next = 0;
++            panels.openLetterThen(() => { next++; });
++            await panels.closeOpeningLetter();
++            await panels.closeOpeningLetter();
++            assert.equals(1, next);
++        }
+     }));
+ 
+     suite.test('教學框（同字按鈕）：存檔卡住時按下卡片立刻收掉', () => withTree(async () => {
+diff --git a/tests/LobbyOpeningPanels.test.ts b/tests/LobbyOpeningPanels.test.ts
+index 32ca464ecb..ea6e19f64a 100644
+--- a/tests/LobbyOpeningPanels.test.ts
++++ b/tests/LobbyOpeningPanels.test.ts
+@@ -1,4 +1,5 @@
+ import { readFileSync } from 'fs';
++import { fakeLetterPage } from './helpers/fakeLetterPage';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { LobbyOpeningPanels, type LobbyOpeningPanelPorts, type LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
+@@ -55,6 +56,7 @@ export function fixture(hasPool = true, isNewPlayer = true, loadedSession?: Game
+         },
+         closeDestinyPool: () => { const h = hosts.get('DestinyOpeningHost'); if (h) h.node.active = false; },
+     };
++    ports.openingLetterPage = fakeLetterPage(hosts);
+     const panels = new LobbyOpeningPanels(ports);
+     const click = (host: string, id: string) => {
+         const binding = hosts.get(host)?.bindings.find(b => b.buttonId === id);
+@@ -90,7 +92,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         f.panels.refreshOnboarding();
+         await f.panels.nextTutorial();
+         await f.panels.mountDestiny();
+-        assert.equals(0, f.hosts.size);
++        assert.equals('OpeningLetterPage', [...f.hosts.keys()].join(), '只有信頁替身的紀錄');
+         assert.isTrue(f.events[0].includes('找不到 destiny-pool'));
+         // 開不起來時回 false，大廳據此照舊顯示（PROG-2-1620）
+         assert.isFalse(f.panels.openDestiny());
+@@ -143,7 +145,8 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         let saveCount = 0;
+         const save = f.session.save.bind(f.session);
+         f.session.save = async () => {
+-            if (++saveCount === 1) await new Promise<void>(resolve => { release = resolve; });
++            // 第 1 次是開局中的自動存檔（不等，1227-c），第 2 次是確定後的存檔
++            if (++saveCount === 2) await new Promise<void>(resolve => { release = resolve; });
+             return save();
+         };
+         await f.panels.mountOnboarding();
+@@ -236,7 +239,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         await flush();
+         assert.isTrue(f.hosts.get('DestinyOpeningHost')!.node.active);
+         assert.isFalse(f.hosts.get('OnboardingTutorialHost')!.node.active);
+-        assert.isTrue(f.hosts.get('DestinyOpeningHost')!.texts.destinyMessage.includes('開局失敗'));
++        assert.isTrue(f.hosts.get('DestinyOpeningHost')!.texts.destinyMessage.includes('存檔失敗'));
+         assert.equals(0, f.events.filter(e => e.startsWith('beauty:')).length);
+         fail = false;
+         f.click('DestinyOpeningHost', 'btnDestinyConfirm');
+@@ -413,14 +416,14 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         const f = fixture();
+         await f.panels.mountOpeningLetter();
+         await f.panels.mountDestiny();
+-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
+         let nextCalls = 0;
+         f.panels.openLetterThen(() => { nextCalls++; });
+-        assert.isTrue(f.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isTrue(f.hosts.get('OpeningLetterPage')!.node.active);
+         assert.equals(0, nextCalls, '信沒關前不接下一步');
+         assert.isFalse(f.hosts.has('DestinyOpeningHost'), '信之後不是直接進轉蛋');
+         await f.panels.closeOpeningLetter();
+-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
+         assert.equals(1, nextCalls);
+         await f.panels.closeOpeningLetter();
+         assert.equals(1, nextCalls, '重複關信不重複接續');
+@@ -433,7 +436,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         let nextCalls = 0;
+         f.panels.openLetterThen(() => { nextCalls++; });
+         assert.equals(1, nextCalls);
+-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
+     });
+ 
+     suite.test('新手引導等大廳掛完才出現：宿命鎖定後 lobbyReady 為 false 時不顯示（PROG-2-2223）', async () => {
+@@ -459,8 +462,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         assert.equals(0, f.panels.activeHostNodes().length);
+         f.panels.openLetterThen(() => undefined);
+         const nodes = f.panels.activeHostNodes();
+-        assert.equals(1, nodes.length);
+-        assert.isTrue(nodes[0] === f.hosts.get('OpeningLetterHost')!.node);
++        assert.isTrue(nodes.length === 1 && nodes[0] === f.hosts.get('OpeningLetterPage')!.node);
+         await f.panels.closeOpeningLetter();
+         assert.isTrue(f.panels.openDestiny());
+         await flush();
+@@ -473,7 +475,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         await f.panels.mountDestiny();
+         assert.isTrue(f.panels.openDestiny());
+         assert.isTrue(f.hosts.get('DestinyOpeningHost')!.node.active);
+-        assert.isFalse(f.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(f.hosts.get('OpeningLetterPage')!.node.active);
+     });
+ 
+     suite.test('按確定十位全收：收掉宿命池畫面、送 locked 並放行教學（PROG-2-2243）', async () => {
+@@ -496,7 +498,7 @@ export function createLobbyOpeningPanelsSuite(): TestSuite {
+         let lobbyReady = false;
+         f.ports.lobbyReady = () => lobbyReady;
+         await f.panels.mountOpeningLetter();
+-        const host = f.hosts.get('OpeningLetterHost')!;
++        const host = f.hosts.get('OpeningLetterPage')!;
+         assert.isFalse(host.node.active, '載入未完成前不可提前彈出開場信件');
+         lobbyReady = true;
+         f.panels.refreshOpeningLetter();
+diff --git a/tests/OpeningLetterLobby.test.ts b/tests/OpeningLetterLobby.test.ts
+index d434f4bf5b..44b9bda1a2 100644
+--- a/tests/OpeningLetterLobby.test.ts
++++ b/tests/OpeningLetterLobby.test.ts
+@@ -6,6 +6,7 @@
+  *
+  * Unity 對照：EditMode Test 驗證 Presenter 的顯示條件，不實例化 Scene。
+  */
++import { fakeLetterPage } from './helpers/fakeLetterPage';
+ import { assert, TestSuite } from './TestRunner';
+ import { LobbyOpeningPanels, LobbyOpeningPanelPorts, LobbyOpeningPanelHost } from '../assets/scripts/ui/core/LobbyOpeningPanels';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -44,6 +45,7 @@ async function fixture(session: GameSession, isNewPlayer: boolean) {
+         refreshSeasonHud: () => undefined,
+         notifyBeauty: () => undefined,
+         advanceOpening: () => undefined,
++        openingLetterPage: fakeLetterPage(hosts),
+         openingLetterText: () => ({ title: '標題', body: '第一段\n\n第二段', button: '啟動宿命轉蛋' }),
+         warn: () => undefined,
+     } as unknown as LobbyOpeningPanelPorts;
+@@ -58,25 +60,25 @@ export function createOpeningLetterLobbySuite(): TestSuite {
+     suite.test('返回玩家未讀時開啟，並帶入標題與本文', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         const { hosts } = await fixture(session, false);
+-        const host = hosts.get('OpeningLetterHost')!;
++        const host = hosts.get('OpeningLetterPage')!;
+         assert.isTrue(host.node.active);
+-        assert.equals('標題', host.texts.openingLetterTitle);
+-        assert.equals('第一段\n\n第二段', host.texts.openingLetterBody);
++        assert.equals('標題', host.texts.title);
++        assert.equals('第一段\n\n第二段', host.texts.body);
+         // 信裡寫「就按下：啟動宿命轉蛋」，按鈕字要對得上
+-        assert.equals('啟動宿命轉蛋', host.texts.btnCloseOpeningLetterLabel);
++        assert.equals('啟動宿命轉蛋', host.texts.button);
+     });
+ 
+     suite.test('新局在宿命開局開始前不開啟', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         const { hosts } = await fixture(session, true);
+-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
+     });
+ 
+     suite.test('關閉後隱藏並記為已讀；已讀的存檔讀回不再自動開', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const session = await makeSession(adapter);
+         const { panels, hosts } = await fixture(session, false);
+-        const host = hosts.get('OpeningLetterHost')!;
++        const host = hosts.get('OpeningLetterPage')!;
+         await panels.closeOpeningLetter();
+         assert.isFalse(host.node.active);
+         assert.isTrue(session.openingLetter.seen);
+@@ -84,14 +86,14 @@ export function createOpeningLetterLobbySuite(): TestSuite {
+         const restored = await makeSession(adapter);
+         assert.isTrue(await restored.load());
+         const again = await fixture(restored, false);
+-        assert.isFalse(again.hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(again.hosts.get('OpeningLetterPage')!.node.active);
+     });
+ 
+     suite.test('已讀的 session 掛載時不自動開', async () => {
+         const session = await makeSession(new MemoryStorageAdapter());
+         await session.markOpeningLetterSeen();
+         const { hosts } = await fixture(session, false);
+-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
+     });
+ 
+     return suite;
+diff --git a/tests/OpeningLetterPage.test.ts b/tests/OpeningLetterPage.test.ts
+index f574889fa8..409debb758 100644
+--- a/tests/OpeningLetterPage.test.ts
++++ b/tests/OpeningLetterPage.test.ts
+@@ -26,15 +26,14 @@ export function createOpeningLetterPageSuite(): TestSuite {
+             isNewPlayer: () => false,
+             bringToFront: () => undefined,
+             openingLetterText: () => ({ title: '信', body: '內文', button: '好' }),
+-            openingLetterPage: (_host: unknown, _text: unknown, onClose: () => void) => {
++            openingLetterPage: (_text: unknown, onClose: () => void) => {
+                 log.push('mount');
+                 close = onClose;
+                 return { front: () => log.push('front'), destroy: () => log.push('destroy') };
+             },
+         } as unknown as LobbyOpeningPanelPorts;
+         const panels = new LobbyOpeningPanels(ports);
+-        Object.assign(panels, { _openingLetterHost: { node: { active: false }, binder: null } });
+-        panels.refreshOpeningLetter();
++        await panels.mountOpeningLetter();
+         panels.refreshOpeningLetter();
+         close();
+         await Promise.resolve();
+diff --git a/tests/SeasonChronicleOnboarding.test.ts b/tests/SeasonChronicleOnboarding.test.ts
+index 3ca3b5c7da..78cd937a3f 100644
+--- a/tests/SeasonChronicleOnboarding.test.ts
++++ b/tests/SeasonChronicleOnboarding.test.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 新手開場規格書 §16.5、三國季報規格書 §一、§三；PROG-2-2208；Issue #2067
++import { fakeLetterPage } from './helpers/fakeLetterPage';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -134,6 +135,7 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
+             f.popup.refreshAvailability();
+         };
+         const panels = new LobbyOpeningPanels({
++            openingLetterPage: fakeLetterPage(hosts),
+             session: () => session, generals: () => [], isNewPlayer: () => false,
+             loadGachaConfig: async () => [],
+             mountHost: async (name) => {
+@@ -146,14 +148,14 @@ export function createSeasonChronicleOnboardingSuite(): TestSuite {
+         });
+         f.popup.open();
+         await panels.mountOpeningLetter();
+-        assert.isTrue(hosts.get('OpeningLetterHost')!.node.active);
++        assert.isTrue(hosts.get('OpeningLetterPage')!.node.active);
+         assert.isFalse(f.popup.isOpen);
+         await panels.closeOpeningLetter();
+         await panels.mountOnboarding();
+         assert.isTrue(hosts.get('OnboardingTutorialHost')!.node.active);
+         assert.isFalse(f.popup.isOpen);
+         await panels.nextTutorial();
+-        assert.isFalse(hosts.get('OpeningLetterHost')!.node.active);
++        assert.isFalse(hosts.get('OpeningLetterPage')!.node.active);
+         assert.isFalse(hosts.get('OnboardingTutorialHost')!.node.active);
+         assert.isTrue(f.popup.isOpen);
+         assert.equals(1, f.opened());
+diff --git a/tests/helpers/fakeLetterPage.ts b/tests/helpers/fakeLetterPage.ts
+new file mode 100644
+index 0000000000..e32b50a3a9
+--- /dev/null
++++ b/tests/helpers/fakeLetterPage.ts
+@@ -0,0 +1,10 @@
++/** 開場信整頁的替身（1227-c）：hosts 裡的 'OpeningLetterPage' 記開關與帶進來的字 */
++export function fakeLetterPage(hosts: Map<string, any>): any {
++    const record = { node: { active: false }, texts: {} as Record<string, string>, bindings: [] };
++    hosts.set('OpeningLetterPage', record);
++    return (text: Record<string, string>) => {
++        record.node.active = true;
++        record.texts = text;
++        return { node: record.node, front: () => undefined, destroy: () => { record.node.active = false; } };
++    };
++}
+diff --git a/tools_node/.ui-spec-snapshot.json b/tools_node/.ui-spec-snapshot.json
+index 20d8c4889a..8ada3881a3 100644
+--- a/tools_node/.ui-spec-snapshot.json
++++ b/tools_node/.ui-spec-snapshot.json
+@@ -327,10 +327,6 @@
+     "hash": "4b27e7c2b93acf9f",
+     "nodeCount": 1
+   },
+-  "layouts/opening-letter-main.json": {
+-    "hash": "6683016678ab5602",
+-    "nodeCount": 1
+-  },
+   "layouts/opening-offer-main.json": {
+     "hash": "1421c40c7f151f13",
+     "nodeCount": 1
+@@ -803,10 +799,6 @@
+     "hash": "0d75e5a4b55977a5",
+     "nodeCount": 1
+   },
+-  "skins/opening-letter-screen.skin.json": {
+-    "hash": "6857a190f7b2ddc5",
+-    "nodeCount": 1
+-  },
+   "skins/opening-offer-default.json": {
+     "hash": "2956014355ab06ac",
+     "nodeCount": 1
+@@ -1399,10 +1391,6 @@
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+   },
+-  "screens/opening-letter-screen.json": {
+-    "hash": "5c47879b91f26d8e",
+-    "nodeCount": 1
+-  },
+   "screens/opening-offer-screen.json": {
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+diff --git a/tools_node/ui-selfdraw-baseline.json b/tools_node/ui-selfdraw-baseline.json
+index b3d6c14971..652345e997 100644
+--- a/tools_node/ui-selfdraw-baseline.json
++++ b/tools_node/ui-selfdraw-baseline.json
+@@ -424,9 +424,6 @@
+       "B2": 4,
+       "K2": 3
+     },
+-    "assets/scripts/ui/components/UIOpeningLetterPanel.ts": {
+-      "K2": 1
+-    },
+     "assets/scripts/ui/components/UIScreenPreviewHost.ts": {
+       "K2": 5
+     },
