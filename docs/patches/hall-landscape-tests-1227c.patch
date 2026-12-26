@@ -1,12 +1,12 @@
 From 4d697848887e505fa6c85fae29ad6375eadd217c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 21:15:53 +0000
-Subject: [PATCH] =?UTF-8?q?test:=20=E6=A9=AB=E6=8B=BF=E5=A4=A7=E5=BB=B3?=
- =?UTF-8?q?=E6=8C=89=E9=88=95=E5=9C=A8=E7=95=AB=E9=9D=A2=E5=85=A7=E3=80=81?=
- =?UTF-8?q?=E4=B8=8D=E9=87=8D=E7=96=8A=E3=80=81=E5=90=8D=E7=89=8C=E4=B8=8D?=
- =?UTF-8?q?=E7=96=8A=E3=80=81=E7=B6=B2=E9=A0=81=E5=A4=96=E6=A1=86=E5=B7=A6?=
- =?UTF-8?q?=E5=8F=B3=E4=B8=80=E8=87=B4=EF=BC=88=E7=9B=AE=E5=89=8D=E9=83=A8?=
- =?UTF-8?q?=E5=88=86=E7=82=BA=E7=B4=85=EF=BC=89?=
+Subject: [PATCH 1/2] =?UTF-8?q?test:=20=E6=A9=AB=E6=8B=BF=E5=A4=A7?=
+ =?UTF-8?q?=E5=BB=B3=E6=8C=89=E9=88=95=E5=9C=A8=E7=95=AB=E9=9D=A2=E5=85=A7?=
+ =?UTF-8?q?=E3=80=81=E4=B8=8D=E9=87=8D=E7=96=8A=E3=80=81=E5=90=8D=E7=89=8C?=
+ =?UTF-8?q?=E4=B8=8D=E7=96=8A=E3=80=81=E7=B6=B2=E9=A0=81=E5=A4=96=E6=A1=86?=
+ =?UTF-8?q?=E5=B7=A6=E5=8F=B3=E4=B8=80=E8=87=B4=EF=BC=88=E7=9B=AE=E5=89=8D?=
+ =?UTF-8?q?=E9=83=A8=E5=88=86=E7=82=BA=E7=B4=85=EF=BC=89?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -223,6 +223,82 @@ index 000000000..65975ee7c
 +
 +    return suite;
 +}
+-- 
+2.43.0
+
+
+From 7b283971998b6c72b84e0e05b9f4a66b3b64f4d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:19:50 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?test:=20=E6=A9=AB=E6=8B=BF=E5=A4=A7?=
+ =?UTF-8?q?=E5=BB=B3=E6=B8=AC=E8=A9=A6=E6=8B=BF=E6=8E=89=E7=95=AB=E5=B8=83?=
+ =?UTF-8?q?=E9=8B=AA=E6=BB=BF=E9=82=A3=E7=B5=84=EF=BC=88=E5=A4=96=E6=A1=86?=
+ =?UTF-8?q?=E7=85=A7=E8=88=8A=E9=81=BF=E9=96=8B=E5=AE=89=E5=85=A8=E5=8D=80?=
+ =?UTF-8?q?=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/HallLandscapeInFrame1227c.test.ts | 20 ++++++++------------
+ 1 file changed, 8 insertions(+), 12 deletions(-)
+
+diff --git a/tests/HallLandscapeInFrame1227c.test.ts b/tests/HallLandscapeInFrame1227c.test.ts
+index 65975ee7c..2f8682405 100644
+--- a/tests/HallLandscapeInFrame1227c.test.ts
++++ b/tests/HallLandscapeInFrame1227c.test.ts
+@@ -59,14 +59,13 @@ function sideIcons(canvasH: number): R[] {
+     });
+ }
+ 
+-/** web=true：網頁外框（真的 responsive-frame 先扣掉安全區）；false：畫布鋪滿、按鈕自己避開（急件要求的做法） */
+-function layout(vw: number, vh: number, inset: number, web: boolean): { W: number; H: number; safeL: number; safeR: number; buttons: R[] } {
+-    const frameW = web ? readWebWidth(vw, vh, inset) : vw;
++/** 網頁外框照舊避開安全區：真的 responsive-frame 先扣掉左右安全區，引擎內安全區為 0 */
++function layout(vw: number, vh: number, inset: number): { W: number; H: number; safeL: number; safeR: number; buttons: R[] } {
++    const frameW = runShell(vw, vh, inset).engineW;
+     assert.equals(cc.ResolutionPolicy.FIXED_HEIGHT, pickResolutionPolicy(frameW, vh, DESIGN.width, DESIGN.height));
+     const H = DESIGN.height, W = frameW * H / vh;
+     const scale = cssPerDesignUnit(frameW, vh, DESIGN.width, DESIGN.height);
+-    const unit = web ? 0 : inset / scale;
+-    const safe = computeSafeInsets({ width: W, height: H }, { x: unit, y: 0, width: W - 2 * unit, height: H });
++    const safe = computeSafeInsets({ width: W, height: H }, { x: 0, y: 0, width: W, height: H });
+     const chrome = resolveHallLandscapeChrome(cfg, scale);
+     const text = resolveHallLandscapeText(cfg, scale);
+     const spec = (s: string): any => text.find((x) => x.name === `LobbyHallScreen_${s}`);
+@@ -127,9 +126,6 @@ function runShell(vw: number, vh: number, raw: number, stale?: number): { engine
+     const divLeft = parseFloat(vars('--sai-left'));
+     return { engineW, divLeft, divW: vw - divLeft - parseFloat(vars('--sai-right')) };
+ }
+-function readWebWidth(vw: number, vh: number, inset: number): number {
+-    return runShell(vw, vh, inset).engineW;
+-}
+ 
+ export function createHallLandscapeInFrame1227cSuite(): TestSuite {
+     const suite = new TestSuite('HallLandscapeInFrame1227c');
+@@ -139,16 +135,16 @@ export function createHallLandscapeInFrame1227cSuite(): TestSuite {
+         assert.equals(LANDSCAPE_DESIGN.height, DESIGN.height);
+     });
+ 
+-    for (const web of [true, false]) for (const [vw, vh] of VIEWS) for (const inset of SIDE_INSETS) {
+-        const at = `${web ? '網頁外框' : '鋪滿畫布'} ${vw}x${vh} 安全區${inset}`;
++    for (const [vw, vh] of VIEWS) for (const inset of SIDE_INSETS) {
++        const at = `${vw}x${vh} 安全區${inset}`;
+         suite.test(`按鈕整顆在畫面與安全區內：${at}`, () => {
+-            const v = layout(vw, vh, inset, web);
++            const v = layout(vw, vh, inset);
+             const bad = v.buttons.filter((b) => b.x < v.safeL - 0.5 || b.x + b.w > v.W - v.safeR + 0.5 || b.y < -0.5 || b.y + b.h > v.H + 0.5);
+             const out = bad.map((b) => `${b.name}[${Math.round(b.x)},${Math.round(b.x + b.w)}]`).join(' ');
+             assert.equals('', out, `超出 ${Math.round(v.safeL)}..${Math.round(v.W - v.safeR)}：${out}`);
+         });
+         suite.test(`按鈕互不重疊：${at}`, () => {
+-            const { buttons } = layout(vw, vh, inset, web);
++            const { buttons } = layout(vw, vh, inset);
+             const hits: string[] = [];
+             buttons.forEach((a, i) => buttons.slice(i + 1).forEach((b) => { if (overlap(a, b)) hits.push(`${a.name}×${b.name}`); }));
+             assert.equals('', hits.join(' '));
 -- 
 2.43.0
 
