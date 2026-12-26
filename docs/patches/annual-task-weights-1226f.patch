@@ -1,0 +1,68 @@
+From aee269ec4fb55892929f4b8168bc1cf49cfdc278 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:18:54 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ranking):=20=E6=94=BF=E7=B8=BE=E6=A6=9C?=
+ =?UTF-8?q?=E4=BB=BB=E5=8B=99=E6=AC=8A=E9=87=8D=E9=8D=B5=E5=90=8D=E6=94=B9?=
+ =?UTF-8?q?=E7=94=A8=E5=AF=A6=E9=9A=9B=E4=BB=BB=E5=8B=99=E4=BB=A3=E8=99=9F?=
+ =?UTF-8?q?=EF=BC=8C=E5=81=B5=E6=9F=A5=E6=81=A2=E5=BE=A9=201.6=20=E5=80=8D?=
+ =?UTF-8?q?=EF=BC=881226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../resources/data/annual-ranking-config.json |  6 +++---
+ tests/AnnualGovernanceTaskWeights.test.ts     | 21 +++++++++++++++++++
+ 2 files changed, 24 insertions(+), 3 deletions(-)
+ create mode 100644 tests/AnnualGovernanceTaskWeights.test.ts
+
+diff --git a/assets/resources/data/annual-ranking-config.json b/assets/resources/data/annual-ranking-config.json
+index 68f56d9de..77e4998c7 100644
+--- a/assets/resources/data/annual-ranking-config.json
++++ b/assets/resources/data/annual-ranking-config.json
+@@ -52,11 +52,11 @@
+       "maxQuarterScore": 800,
+       "maxAnnualScore": 3200,
+       "taskWeights": {
+-        "agriculture": 1,
++        "farming": 1,
+         "commerce": 1,
+-        "recruitment": 1,
++        "arms": 1,
+         "diplomacy": 1.6,
+-        "espionage": 1.6
++        "scouting": 1.6
+       },
+       "defaultTaskWeight": 1,
+       "effClampMin": 0.6,
+diff --git a/tests/AnnualGovernanceTaskWeights.test.ts b/tests/AnnualGovernanceTaskWeights.test.ts
+new file mode 100644
+index 000000000..dfa3fd892
+--- /dev/null
++++ b/tests/AnnualGovernanceTaskWeights.test.ts
+@@ -0,0 +1,21 @@
++/** 政績榜任務權重的鍵名必須就是內政任務代號，否則偵查之類會默默拿預設 1 倍（1226-f）。 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { DOMESTIC_TASK_IDS } from '../assets/scripts/core/systems/DomesticTasks';
++
++export function createAnnualGovernanceTaskWeightsSuite(): TestSuite {
++    const suite = new TestSuite('AnnualGovernanceTaskWeights');
++    const config = JSON.parse(readFileSync(join(process.cwd(), 'assets/resources/data/annual-ranking-config.json'), 'utf8'));
++    const weights: Record<string, number> = config.boards.find((b: { boardId: string }) => b.boardId === 'governance').taskWeights;
++
++    suite.test('每個內政任務代號都查得到權重，且沒有多餘的鍵', () => {
++        assert.equals([...DOMESTIC_TASK_IDS].sort().join(','), Object.keys(weights).sort().join(','));
++    });
++
++    suite.test('外交與偵查 1.6 倍，其餘 1 倍', () => {
++        for (const id of DOMESTIC_TASK_IDS) assert.equals(id === 'diplomacy' || id === 'scouting' ? 1.6 : 1, weights[id], id);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
