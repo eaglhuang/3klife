@@ -632,19 +632,6 @@ export class WorldMapCityLayer {
             }
             g.fill();
             g.stroke();
-            if (owner && (!this._portrait || named)) {
-                // 持有者旗：旗杆＋旗面，立在城的右上
-                const bx = p.x + r + 1;
-                const by = p.y + r;
-                g.strokeColor = INK;
-                g.lineWidth = 1.2;
-                g.moveTo(bx, by);
-                g.lineTo(bx, by + 12);
-                g.stroke();
-                g.fillColor = hexColor(owner.colorHex);
-                g.rect(bx, by + 6, 8, 6);
-                g.fill();
-            }
             if (this._exiled.has(p.city.id)) {
                 // 流亡標記：城的左上立杆，破布下垂（與右上的勢力旗分開）
                 const px = p.x - r - 1;
