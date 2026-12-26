@@ -1,0 +1,90 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 87ce2a02f0..26fd7fa9f2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1678,13 +1678,13 @@ export class LobbyScene extends Component {
+     private _destinyRollPrompt = '';
+     private _destinyRollPrompts = 0;
+ 
+-    /** 抽宿命池太久：沿用讀檔逾時的重試視窗字；重試過仍逾時多給「重新整理」（存檔佇列卡死時只有重載丟得掉） */
++    /** 抽宿命池太久：提示連線慢、可再等；等過一次仍逾時多給「重新整理」（存檔佇列卡死時只有重載丟得掉） */
+     private _askDestinyRollRetry(retried: boolean): Promise<void> {
+         // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+         const key = `lobby.destiny-roll-retry.${++this._destinyRollPrompts}`;
+         this._destinyRollPrompt = confirmModalNodeName(key);
+         return new Promise<void>((resolve) => {
+-            const retry = { label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve() };
++            const retry = { label: this._saveLoadText('ui.destiny_roll_slow.wait', '再等等'), primary: true, onClick: () => resolve() };
+             const reload = {
+                 label: this._saveLoadText('ui.save_paused.reload', '重新整理'),
+                 onClick: () => {
+@@ -1695,8 +1695,8 @@ export class LobbyScene extends Component {
+             showConfirmModal(this.node, {
+                 touch: true,
+                 key,
+-                title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
+-                body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
++                title: this._saveLoadText('ui.destiny_roll_slow.title', '連線較慢'),
++                body: this._saveLoadText('ui.destiny_roll_slow.body', '連線有點慢，正在等結果…'),
+                 buttons: retried ? [reload, retry] : [retry],
+             });
+         });
+diff --git a/i18n-requests/destiny-roll-slow-1227c.json b/i18n-requests/destiny-roll-slow-1227c.json
+new file mode 100644
+index 0000000000..b531aa4613
+--- /dev/null
++++ b/i18n-requests/destiny-roll-slow-1227c.json
+@@ -0,0 +1,8 @@
++{
++  "task": "destiny-roll-slow-1227c",
++  "requests": [
++    { "key": "ui.destiny_roll_slow.title", "zhTW": "連線較慢", "screen": "lobby", "maxWidth": 8, "note": "抽宿命池回應太久時的視窗標題。" },
++    { "key": "ui.destiny_roll_slow.body", "zhTW": "連線有點慢，正在等結果…", "screen": "lobby", "maxWidth": 24, "note": "抽宿命池回應太久時的視窗內文。" },
++    { "key": "ui.destiny_roll_slow.wait", "zhTW": "再等等", "screen": "lobby", "maxWidth": 4, "note": "同一視窗的亮色鈕：繼續等同一筆抽池結果。另一顆「重新整理」沿用 ui.save_paused.reload。" }
++  ]
++}
+diff --git a/tests/LetterStuck1227c.test.ts b/tests/LetterStuck1227c.test.ts
+index 8f17ca661e..d57823e443 100644
+--- a/tests/LetterStuck1227c.test.ts
++++ b/tests/LetterStuck1227c.test.ts
+@@ -2,7 +2,7 @@
+  * 1227-c：開場信「啟動宿命轉蛋」按了沒反應。用真的 LobbyScene 接線與整頁信（UiPopup／UiButton），
+  * 照 Cocos 規則（最上面收點擊的節點吃掉觸控）點點看；另驗存檔永不回應時開場按鈕仍往下。
+  */
+-import { BlockInputEvents, Button, Node, UITransform } from 'cc';
++import { BlockInputEvents, Button, Label, Node, UITransform } from 'cc';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -350,16 +350,22 @@ export function createLetterStuck1227cSuite(): TestSuite {
+         assert.isFalse(f.events.includes('destiny-locked'));
+     }));
+ 
+-    suite.test('大廳接線：抽池重試視窗第一次只有重試，之後多一顆重新整理且真的重載', () => withLobby(true, async ({ scene, lobby }) => {
++    suite.test('大廳接線：抽池重試視窗第一次只有再等等，之後多一顆重新整理且真的重載', () => withLobby(true, async ({ scene, lobby }) => {
+         const ask = lobby._openingPanels._ports.askDestinyRollRetry as (retried: boolean) => Promise<void>;
+         const modal = (): Node => scene.children.filter(c => c.name.includes('destiny-roll-retry')).pop()!;
+         const buttons = (): Node[] => modal().children[0].children.filter(c => c.name.startsWith('Button'));
+         const button = Button as unknown as Loose;
+         const oldButton = { Transition: button.Transition, EventType: button.EventType };
+         Object.assign(button, { Transition: { NONE: 0 }, EventType: { CLICK: 'click' } });
++        // Label 的 string 依序是標題、內文、各鈕
++        const texts = (node: Node): string[] => node.children.reduce<string[]>((all, c) => {
++            const text = (c.getComponent(Label) as unknown as { string?: string } | null)?.string;
++            return all.concat(text ? [text] : [], texts(c));
++        }, []);
+         let resumed = 0;
+         void ask(false).then(() => { resumed++; });
+         assert.equals(1, buttons().length);
++        assert.equals('連線較慢|連線有點慢，正在等結果…|再等等', texts(modal()).join('|'));
+         make(scene, 'DestinyPoolHost');
+         lobby._keepOpeningOnTop();
+         assert.equals(modal(), scene.children[scene.children.length - 1], '視窗蓋在開場畫面上');
+@@ -372,6 +378,7 @@ export function createLetterStuck1227cSuite(): TestSuite {
+         try {
+             void ask(true).then(() => { resumed++; });
+             assert.equals(2, buttons().length);
++            assert.equals('連線較慢|連線有點慢，正在等結果…|重新整理|再等等', texts(modal()).join('|'));
+             buttons()[0].emit(Button.EventType.CLICK);
+             await flush();
+             assert.equals(1, reloads);
