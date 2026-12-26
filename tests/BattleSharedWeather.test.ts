@@ -9,7 +9,8 @@ import seasonJson from '../assets/resources/data/battle-weather-season.json';
 import encountersJson from '../assets/resources/data/encounters.json';
 import { Weather } from '../assets/scripts/shared/CommonEnums';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, type BattleWeatherSeasonTable, type WeatherRollEncounter } from '../assets/scripts/core/systems/BattleWeatherRoll';
-import { battleSharedWeather, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
+import { battleSharedWeather, resolveBattleWeatherPreview, setBattleWeatherPreview, sharedBattleWeatherOn } from '../assets/scripts/core/systems/BattleSharedWeather';
+import { applyFirstYearEntry } from '../assets/scripts/ui/scenes/FirstYearEntry';
 import { currentWorldWeather, type WorldWeatherTable } from '../assets/scripts/core/systems/WorldWeather';
 
 const T = weatherJson as unknown as WorldWeatherTable;
@@ -28,13 +29,19 @@ function resolve(table: WorldWeatherTable, e: WeatherRollEncounter & { id: strin
 export function createBattleSharedWeatherSuite(): TestSuite {
     const suite = new TestSuite('BattleSharedWeather（戰場改讀共用天氣，預設關）');
 
-    suite.test('資料檔預設關；網址參數可開', () => {
+    suite.test('資料檔預設關；網址參數只給預覽版', () => {
         assert.isFalse(T.battleUsesSharedWeather === true);
-        assert.isFalse(sharedBattleWeatherOn(T));
+        assert.isTrue(resolveBattleWeatherPreview(true, '?battleWeatherShared=1'));
+        assert.isFalse(resolveBattleWeatherPreview(false, '?battleWeatherShared=1'), '公開版帶參數＝無效');
+        assert.isFalse(resolveBattleWeatherPreview(true, ''));
         const g = globalThis as { location?: unknown };
         const before = g.location;
         g.location = { search: '?battleWeatherShared=1' };
-        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { g.location = before; }
+        // 測試環境的 PREVIEW 是 false，等同公開版
+        try { applyFirstYearEntry(); assert.isFalse(sharedBattleWeatherOn(T)); } finally { g.location = before; }
+        setBattleWeatherPreview(true);
+        try { assert.isTrue(sharedBattleWeatherOn(T)); } finally { setBattleWeatherPreview(false); }
+        assert.isTrue(sharedBattleWeatherOn(ON), '資料檔開關照舊');
     });
 
     suite.test('開關關著：每一關、每個州、每季每天都和原本抽的完全一樣', () => {

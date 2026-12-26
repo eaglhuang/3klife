@@ -16,12 +16,6 @@ function config(withShade = true): HallThemeConfig {
         night: { startHour: 18, endHour: 6 },
         nightTint: { color: '#0A1028', alpha: 0.55, glowColor: '#FFAA50', glowAlpha: 0.18 },
         sunraySeasons: ['summer'],
-        seasonTint: {
-            spring: { color: '#FFAAC8', alpha: 0.35, blend: 'soft-light' },
-            summer: { color: '#78DC8C', alpha: 0.3, blend: 'soft-light' },
-            autumn: { color: '#FF8C28', alpha: 0.45, blend: 'soft-light' },
-            winter: { color: '#DCEBFF', alpha: 0.29, blend: 'screen' },
-        },
         festivals: { LANTERN: { backgroundPath: 'sprites/ui_bg/lantern_bg' } },
         ...(withShade ? { mainLobbyShade: { color: '#000000', alpha: 0.4 } } : {}),
     };

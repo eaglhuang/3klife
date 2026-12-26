@@ -2,7 +2,7 @@
  * BattlePhoneLayout.test.ts — 手機戰場版面：六種尺寸不重疊、夠大、不出安全區
  */
 import { assert, TestSuite } from './TestRunner';
-import { battlePhoneLayout, halfLineViewport, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, phoneTutorialPlan, phoneUnitInfoRect, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
+import { battlePhoneLayout, halfLineViewport, PHONE_MAIN_TOUCH, PHONE_MIN_GAP, PHONE_MIN_TOUCH, PHONE_ULT_BOX_H, PHONE_ULT_CIRCLE, phoneTutorialPlan, phoneUnitInfoRect, ultPlateRects, type PhoneInsets, type PhoneRect } from '../assets/scripts/core/systems/BattlePhoneLayout';
 
 const NOTCH_H: PhoneInsets = { left: 47, right: 47, top: 0, bottom: 21 };
 const NOTCH_V: PhoneInsets = { left: 0, right: 0, top: 47, bottom: 34 };
@@ -74,7 +74,7 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         // 橫拿（2026-12-25 改版）：左上我方塊、上中回合、右上敵方塊；右下結束回合最大
         assert.equals('47,6,208,60', text(a.bars));
         assert.equals('657,266,140,100', text(a.buttons.endTurn));
-        assert.equals('417,278,80,80', text(a.buttons.ultimate));
+        assert.equals('422,268,70,70', text(a.buttons.ultimate));
         assert.equals('163,226,408,142', text(a.officerPanel));
         assert.equals('168,70,340,30', text(a.toast));
         const p = battlePhoneLayout(390, 844, NOTCH_V)!;
@@ -82,6 +82,48 @@ export function createBattlePhoneLayoutSuite(): TestSuite {
         assert.equals('168,738,84,60', text(p.buttons.duel));
         assert.equals('260,738,118,60', text(p.buttons.endTurn));
         assert.equals('314,482,64,48', text(p.buttons.home));
+    });
+
+    suite.test('奧義格：圓徑 70、整格高 98（圈外名牌在下）、直拿格下緣仍是 b-4，與兵卡間距至少 8', () => {
+        for (const [w, h, inset] of SIZES.filter(([a, b]) => a < b)) {
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const ult = layout.buttons.ultimate!;
+            const b = h - inset.bottom;
+            assert.equals(70, ult.h, `${w}x${h} 圓徑`);
+            assert.equals(b - 4, ult.y + 98, `${w}x${h} 整格下緣要不動`);
+            for (const id of ['tally0', 'tally1', 'tally2', 'tally3'] as const) {
+                const card = layout.buttons[id]!;
+                if (!near(card, ult, 0)) continue;
+                assert.isTrue(card.y + card.h + PHONE_MIN_GAP <= ult.y, `${w}x${h} ${id} 與奧義圈太近`);
+            }
+        }
+    });
+
+    suite.test('奧義名牌：圓不被蓋、名牌上緣在圓下 2 內、招名與 SP 在名牌裡、SP 下緣到格下緣、不壓任何鄰格（直橫都測）', () => {
+        // 頭像直徑 = 70×0.8−8 = 48，半徑 24；名牌上緣要在頭像下緣之下，圓才露得完整
+        const FACE_R = 24;
+        for (const [w, h, inset] of SIZES) {
+            const tag = `${w}x${h}`;
+            const layout = battlePhoneLayout(w, h, inset)!;
+            const ult = layout.buttons.ultimate!;
+            const { plate, name, sp } = ultPlateRects(ult);
+            const screen: PhoneRect = { x: 0, y: 0, w, h };
+            const cy = ult.y + ult.h / 2;
+            assert.equals(PHONE_ULT_CIRCLE, ult.w, `${tag} 圓徑寬`);
+            assert.equals(PHONE_ULT_CIRCLE, ult.h, `${tag} 圓徑高`);
+            assert.isTrue(plate.y <= ult.y + ult.h + 2 + E, `${tag} 名牌上緣低於圓下緣+2`);
+            assert.isTrue(plate.y >= cy + FACE_R - E, `${tag} 名牌蓋到臉`);
+            const nameMid = name.y + name.h / 2;
+            assert.isTrue(nameMid >= plate.y && nameMid <= plate.y + plate.h, `${tag} 招名中心不在名牌範圍內`);
+            assert.isTrue(inside(name, plate) && inside(sp, plate), `${tag} 字行不在名牌內`);
+            const cell = ult.y + PHONE_ULT_BOX_H;
+            assert.isTrue(sp.y + sp.h >= cell - E, `${tag} SP 下緣高於按鈕格下緣`);
+            assert.isTrue(inside(plate, screen) && inside(sp, screen), `${tag} 名牌或 SP 超出畫面`);
+            for (const [id, r] of Object.entries(layout.buttons)) {
+                if (id === 'ultimate' || !r) continue;
+                assert.isTrue(!near(plate, r, 0), `${tag} 名牌壓到 ${id}`);
+            }
+        }
     });
 
     suite.test('平板與電腦不用手機版面', () => {

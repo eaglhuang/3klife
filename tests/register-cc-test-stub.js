@@ -198,7 +198,10 @@ const baseCcStub = {
   Texture2D: class {},
   Camera: class extends DummyComponent {},
   UIOpacity: class extends DummyComponent {},
-  Graphics: class extends DummyComponent { rect() {} fill() {} },
+  Graphics: class extends DummyComponent {
+    rect() {} fill() {} stroke() {} clear() {} roundRect() {} circle() {} ellipse() {} arc() {}
+    moveTo() {} lineTo() {} close() {} quadraticCurveTo() {} bezierCurveTo() {}
+  },
   Layers: { Enum: { DEFAULT: 0, UI_2D: 25 } },
   BlockInputEvents: class extends DummyComponent {},
   Animation: class extends DummyComponent {},

@@ -233,7 +233,7 @@ export function createSaveReopenRoundtripSuite(): TestSuite {
                 assert.isFalse(loadJuicePrefs().hitStop, `${when}：頓格`);
                 assert.isTrue(loadReduceMotionPref(), `${when}：減少動態`);
                 assert.isTrue(loadAutoPausePref(), `${when}：自動暫停`);
-                assert.equals('{"speed":2,"autoPlay":true}', JSON.stringify(loadBattleControlPrefs()), `${when}：戰鬥控制`);
+                assert.equals('{"speed":2,"autoPlay":true,"wholeBoard":false}', JSON.stringify(loadBattleControlPrefs()), `${when}：戰鬥控制`);
                 assert.isFalse(isSeasonAutoShowOn(), `${when}：季末自動演出`);
             };
             assert.isTrue(await open(adapter, []).load());

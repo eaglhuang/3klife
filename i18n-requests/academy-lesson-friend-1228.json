@@ -1,0 +1,6 @@
+{
+  "task": "academy-lesson-friend-1228",
+  "requests": [
+    { "key": "ui.academy.mobile.lesson.friendFloat", "zhTW": "+{0} 友情", "screen": "academy", "maxWidth": 10, "note": "上課演出：學員頭上的獨立藍字，{0} 是陪練帶來的增加量。" }
+  ]
+}

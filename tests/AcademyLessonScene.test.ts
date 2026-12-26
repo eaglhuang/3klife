@@ -3,7 +3,8 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { LESSON_BASE_SOURCE, LESSON_MAX_NUMBER_NODES, fitChunksToGain, planNumberChunks, splitLessonGain } from '../assets/scripts/ui/coreux/AcademyLessonSplit';
-import { LESSON_MAX_PARTICLES, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonFloatHalfWidth, lessonParticlesAt, lessonPhaseAt, lessonRainbowAlpha, placeLessonFloats } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
+import { LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonFloatHalfWidth, lessonPhaseAt, placeLessonFloats,
+    lessonFriendBonus, lessonFriendFloatAt, lessonStageLayout } from '../assets/scripts/ui/coreux/AcademyLessonTimeline';
 import {
     LESSON_ACT_FX_COUNT, LESSON_REACT_FX_COUNT, createLessonActPose, createLessonFxPose,
     lessonActFxAt, lessonActPoseAt, lessonPropSpec, lessonReactFxAt, lessonReactShapes,
@@ -66,18 +67,15 @@ export function createAcademyLessonSceneSuite(): TestSuite {
     });
 
     suite.test('時間軸：階段邊界與倍速', () => {
-        assert.equals('burst', lessonPhaseAt(0, true).phase);
-        assert.equals('burst', lessonPhaseAt(399, true).phase);
-        assert.equals('enter', lessonPhaseAt(400, true).phase);
-        assert.equals('act', lessonPhaseAt(900, true).phase);
-        assert.equals('settle', lessonPhaseAt(2400, true).phase);
-        assert.equals('done', lessonPhaseAt(2800, true).phase);
-        assert.isTrue(lessonPhaseAt(100, true).burstT >= 0);
-        assert.equals(-1, lessonPhaseAt(100, false).burstT);
-        assert.equals(-1, lessonPhaseAt(500, true).burstT);
-        assert.equals(0, lessonPhaseAt(900, true).actIndex);
-        assert.equals(2, lessonPhaseAt(2399, true).actIndex);
-        assert.equals(-1, lessonPhaseAt(500, true).actIndex);
+        assert.equals('ready', lessonPhaseAt(0).phase);
+        assert.equals('ready', lessonPhaseAt(399).phase);
+        assert.equals('enter', lessonPhaseAt(400).phase);
+        assert.equals('act', lessonPhaseAt(900).phase);
+        assert.equals('settle', lessonPhaseAt(2400).phase);
+        assert.equals('done', lessonPhaseAt(2800).phase);
+        assert.equals(0, lessonPhaseAt(900).actIndex);
+        assert.equals(2, lessonPhaseAt(2399).actIndex);
+        assert.equals(-1, lessonPhaseAt(500).actIndex);
         const c = new LessonClock(() => {});
         c.setSpeed(2);
         c.advance(1000);
@@ -113,20 +111,6 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         c.advance(5000);
         c.skip();
         assert.equals(0, k);
-    });
-
-    suite.test('粒子：上限、沒有爆發就沒有、演完清空；彩虹需 3 人', () => {
-        const heads = Array.from({ length: 5 }, (_, i) => ({ x: i * 10, y: 0 }));
-        const sky = [{ x: 0, y: 100 }, { x: 50, y: 120 }, { x: 90, y: 90 }];
-        for (let ms = 0; ms <= 2800; ms += 10) {
-            assert.isTrue(lessonParticlesAt(ms, heads, sky).length <= LESSON_MAX_PARTICLES, `ms=${ms}`);
-            assert.equals(0, lessonParticlesAt(ms, [], sky).length);
-        }
-        assert.isTrue(lessonParticlesAt(200, heads, sky).every((p) => p.kind === 'spark'));
-        assert.isTrue(lessonParticlesAt(700, heads, sky).some((p) => p.kind === 'paper'));
-        assert.equals(0, lessonParticlesAt(2800, heads, sky).length);
-        assert.equals(0, lessonRainbowAlpha(2800, 2));
-        assert.equals(1, lessonRainbowAlpha(2800, 3));
     });
 
     suite.test('數字：調整到實際增量（上限截掉時）加總恰等於 gain', () => {
@@ -172,6 +156,48 @@ export function createAcademyLessonSceneSuite(): TestSuite {
             assert.isTrue(!overlap, `${i} 與 ${j} 重疊`);
         }
         for (const s of spots) assert.isTrue(Math.abs(s.x) <= halfScreen, `出界 ${s.x}`);
+    });
+
+    const BAR = { barW: (v: number): number => Math.min(v - 20, 370), barH: 64, btnW: 150, btnH: 68, headroom: 200 };
+
+    suite.test('站位：直拿 1～5 位陪練格狀並排，每排三個、不重疊、不出界、不壓結算條', () => {
+        for (const [W, H] of [[1080, 1920], [1080, 2338], [720, 1280]]) {
+            const inset = { left: 0, right: 0, top: H * 0.05, bottom: H * 0.03 };
+            for (let n = 0; n <= 7; n++) {
+                const lay = lessonStageLayout(W, H, inset, { ...BAR, mentors: n });
+                assert.equals(Math.min(n, 5) + 1, lay.actors.length, `${W}x${H} ${n}`);
+                const rows = new Set(lay.actors.map((a) => a.y)).size;
+                assert.equals(Math.ceil(lay.actors.length / 3), rows, `${W}x${H} ${n} 排數`);
+                const barTop = lay.barY + 32 * lay.u;
+                const boxes = lay.actors.map((a) => {
+                    const w = Math.min(a.h * 1.2, a.maxW);
+                    return { l: a.x - w / 2, r: a.x + w / 2, b: a.y, t: a.y + a.h };
+                });
+                boxes.forEach((p, i) => {
+                    assert.isTrue(p.l >= -W / 2 && p.r <= W / 2 && p.b >= barTop && p.t <= H / 2 - inset.top - 200 * lay.u + 1e-6, `${W}x${H} ${n} 第 ${i} 個出界`);
+                    boxes.slice(i + 1).forEach((q) => assert.isTrue(!(p.l < q.r && q.l < p.r && p.b < q.t && q.b < p.t), `${W}x${H} ${n} 重疊`));
+                });
+                assert.equals(Math.max(...lay.actors.map((a) => a.y)), lay.actors[0].y, '學員在上排');
+            }
+        }
+    });
+
+    suite.test('站位：橫拿照舊一排、最多三位陪練', () => {
+        const lay = lessonStageLayout(1920, 1080, { left: 0, right: 0, top: 0, bottom: 0 }, { ...BAR, mentors: 5 });
+        assert.equals(4, lay.actors.length);
+        assert.isTrue(lay.actors.every((a) => a.y === lay.groundY));
+        assert.equals(540, lay.actors[0].h);
+    });
+
+    suite.test('友情彈字：份量不超過實際增量、失手沒有；出現後上升再淡出', () => {
+        assert.equals(4, lessonFriendBonus(false, 12, 4));
+        assert.equals(3, lessonFriendBonus(false, 3, 4));
+        assert.equals(0, lessonFriendBonus(true, 12, 4));
+        assert.equals(0, lessonFriendBonus(false, 0, 4));
+        assert.equals(0, lessonFriendFloatAt(1600).alpha);
+        assert.equals(1, lessonFriendFloatAt(2000).alpha);
+        assert.equals(0, lessonFriendFloatAt(LESSON_SCENE_MS).alpha);
+        assert.isTrue(lessonFriendFloatAt(2200).rise > lessonFriendFloatAt(1800).rise);
     });
 
     const STATS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
