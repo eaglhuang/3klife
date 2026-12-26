@@ -64,7 +64,7 @@ export function checkLifeWeek(raw: unknown, ctx: LifeWeekCheckContext): LifeWeek
 
     // 斷鏈
     const castKeys = Object.keys(week.cast);
-    for (const who of castKeys) if (!ctx.generals[week.cast[who].generalId]) bad('斷鏈', `cast.${who} 沒有這位武將`);
+    for (const who of castKeys) if (week.cast[who].generalId.charAt(0) !== '@' && !ctx.generals[week.cast[who].generalId]) bad('斷鏈', `cast.${who} 沒有這位武將`);
     const scene = (id: string): void => {
         if (ctx.sceneIds.indexOf(id) < 0) bad('斷鏈', `沒有場景 ${id}`);
         else if (!ctx.hasImage(`life/scenes/${id}`)) warnings.push(`素材：場景 ${id} 沒圖（走 fallbackSceneId）`);

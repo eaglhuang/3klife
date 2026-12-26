@@ -57,19 +57,24 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
         : scene.view.options.length
             ? scene.view.options.map((o) => ({ action: `${LIFE_WEEK_PICK}${o.id}`, label: labelOf(scene.view.day, o.id) }))
             : [{ action: LIFE_WEEK_NEXT, label: tr('ui.life_week.next') }];
-    const captionKey = scene.kind === 'ending' ? scene.view.shortKey : screen?.captionKey;
+    // 結局優先用那一幕自己的旁白，沒寫才用短句
+    const captionKey = scene.kind === 'ending' ? screen?.captionKey ?? scene.view.shortKey : screen?.captionKey;
+    const noteKey = previous && previous.daysAgo === 1
+        ? week.days.find((d) => d.day === previous.day)?.choice?.options.find((o) => o.id === previous.optionId)?.noteKey
+        : undefined;
+    const endingTitle = scene.kind === 'ending' && scene.view.titleKey ? tr(scene.view.titleKey) : '';
     return {
         bg: `life/scenes/${screen?.sceneId ?? week.fallbackSceneId}`,
         title: tr(week.titleKey),
-        dayLabel: scene.kind === 'ending' ? tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
+        dayLabel: scene.kind === 'ending' ? endingTitle || tr('ui.life_week.ending') : tr('ui.life_week.day', String(scene.view.day)),
         previous: previous ? tr(previous.daysAgo === 1 ? 'ui.life_week.yesterday' : 'ui.life_week.earlier', labelOf(previous.day, previous.optionId)) : '',
         actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
         caption: captionKey ? tr(captionKey) : '',
-        lines: (screen?.says ?? []).map((say) => {
+        lines: (noteKey ? [tr(noteKey)] : []).concat((screen?.says ?? []).map((say) => {
             const id = week.cast[say.who].generalId;
             return tr('ui.life_week.says', ports.nameOf(id), ports.sayText(id, say));
-        }),
+        })),
         buttons,
         leave: tr('ui.life_week.leave'),
     };

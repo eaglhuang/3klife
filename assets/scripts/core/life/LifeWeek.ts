@@ -60,6 +60,8 @@ export interface LifeWeekOption {
     readonly meter: number;
     /** 有寫＝依這個角色的性別在 labelKey 後接 .he／.she */
     readonly genderOf?: string;
+    /** 選完後，下一天畫面先顯示這句結果 */
+    readonly noteKey?: string;
 }
 
 export interface LifeWeekDay {
@@ -72,6 +74,7 @@ export interface LifeWeekEnding {
     readonly id: string;
     readonly when?: Condition;
     readonly shortKey: string;
+    readonly titleKey?: string;
     readonly meterShow: number | 'single';
     readonly variants: readonly LifeWeekVariant[];
 }
@@ -81,7 +84,7 @@ export interface LifeWeek {
     readonly id: string;
     readonly titleKey: string;
     readonly cast: Readonly<Record<string, { readonly generalId: string }>>;
-    readonly requires: { readonly minAge: number; readonly seasons: readonly number[]; readonly when?: Condition };
+    readonly requires: { readonly minAge: number; readonly maxAge?: number; readonly seasons: readonly number[]; readonly when?: Condition };
     readonly tags?: readonly string[];
     readonly meter: { readonly start: number; readonly min: number; readonly max: number };
     readonly fallbackSceneId: string;
@@ -231,6 +234,7 @@ export function isLifeWeekComplete(week: LifeWeek, picks: LifeWeekPicks): boolea
 export interface LifeWeekEndingView {
     readonly id: string;
     readonly shortKey: string;
+    readonly titleKey?: string;
     readonly meterShow: number | 'single';
     readonly screen: LifeWeekVariant | null;
     /** 結局畫面（第 days.length＋1 天）的「昨天／前天」小牌 */
@@ -243,7 +247,7 @@ export function lifeWeekEnding(week: LifeWeek, picks: LifeWeekPicks): LifeWeekEn
     const day = week.days.length + 1;
     const facts = lifeWeekFacts(week, picks, day);
     const e = week.endings.find((x) => lifeWeekWhen(x.when, facts));
-    return e ? { id: e.id, shortKey: e.shortKey, meterShow: e.meterShow, screen: screenOf(e.variants, facts), previous: previousPick(week, picks, day) } : null;
+    return e ? { id: e.id, shortKey: e.shortKey, titleKey: e.titleKey, meterShow: e.meterShow, screen: screenOf(e.variants, facts), previous: previousPick(week, picks, day) } : null;
 }
 
 export function lifeWeekLabelKey(option: LifeWeekOption, genderOfWho: (who: string) => 'male' | 'female'): string {
@@ -254,11 +258,15 @@ export function lifeWeekLabelKey(option: LifeWeekOption, genderOfWho: (who: stri
 export function lifeWeekTextKeys(week: LifeWeek, genderOfWho: (who: string) => 'male' | 'female'): string[] {
     const keys = [week.titleKey];
     for (const d of week.days) {
-        for (const o of d.choice?.options ?? []) keys.push(lifeWeekLabelKey(o, genderOfWho));
+        for (const o of d.choice?.options ?? []) {
+            keys.push(lifeWeekLabelKey(o, genderOfWho));
+            if (o.noteKey) keys.push(o.noteKey);
+        }
         for (const v of d.variants) if (v.captionKey) keys.push(v.captionKey);
     }
     for (const e of week.endings) {
         keys.push(e.shortKey);
+        if (e.titleKey) keys.push(e.titleKey);
         for (const v of e.variants) if (v.captionKey) keys.push(v.captionKey);
     }
     return keys.filter((k, i) => keys.indexOf(k) === i);
@@ -289,6 +297,41 @@ export function lifeWeekSays(week: LifeWeek): Array<{ say: LifeWeekSay; generalI
         (all, v) => all.concat((v.says ?? []).map((say) => ({ say, generalId: week.cast[say.who].generalId }))), []);
 }
 
+/** 角色代號「開局少年」與「同齡夥伴」：故事不綁定武將時用 */
+export const LIFE_WEEK_YOUTH = '@youth';
+export const LIFE_WEEK_PEER = '@peer';
+
+export const isLifeWeekDynamic = (week: LifeWeek): boolean =>
+    Object.keys(week.cast).some((k) => week.cast[k].generalId.charAt(0) === '@');
+
+/** 把代號換成實際武將 id */
+export function resolveLifeWeekCast(week: LifeWeek, youthId: string, peerId: string): LifeWeek {
+    const cast: Record<string, { generalId: string }> = {};
+    for (const k of Object.keys(week.cast)) {
+        const id = week.cast[k].generalId;
+        cast[k] = { generalId: id === LIFE_WEEK_YOUTH ? youthId : id === LIFE_WEEK_PEER ? peerId : id };
+    }
+    return { ...week, cast };
+}
+
+/**
+ * 開局少年＝名冊裡屬於少年候選、年齡仍在範圍內的那位；同齡夥伴＝候選清單的下一位（只在劇情裡出現，不改名冊）。
+ * 沒有少年（已長大或舊檔沒選過）回 null。
+ */
+export function lifeWeekYouthPair(candidates: readonly string[], ageOf: (id: string) => number | undefined,
+    maxAge: number, usable: (id: string) => boolean = () => true): { youthId: string; peerId: string; age: number } | null {
+    for (let i = 0; i < candidates.length; i++) {
+        const age = ageOf(candidates[i]);
+        if (age === undefined || age > maxAge) continue;
+        // 夥伴依序往下找還能出場的那位
+        for (let j = 1; j < candidates.length; j++) {
+            const peerId = candidates[(i + j) % candidates.length];
+            if (usable(peerId)) return { youthId: candidates[i], peerId, age };
+        }
+    }
+    return null;
+}
+
 export interface LifeWeekRoster {
     /** 是否在自己名冊；有給時，故事至少要有一位是自己的（其餘可以是街上訪客） */
     owned?(generalId: string): boolean;
@@ -309,7 +352,10 @@ export interface LifeWeekRoster {
 export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean {
     if (week.requires.seasons.indexOf(roster.season) < 0) return false;
     const ids = Object.keys(week.cast).map((k) => week.cast[k].generalId);
-    if (!ids.every((id) => roster.available(id) && (roster.ageOf(id) ?? 0) >= week.requires.minAge)) return false;
+    if (!ids.every((id) => {
+        const age = roster.ageOf(id) ?? 0;
+        return roster.available(id) && age >= week.requires.minAge && age <= (week.requires.maxAge ?? Infinity);
+    })) return false;
     const owned = roster.owned;
     if (owned && !ids.some((id) => owned(id))) return false;
     const hasSay = roster.hasSay;
