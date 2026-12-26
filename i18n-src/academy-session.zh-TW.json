@@ -33,5 +33,6 @@
   "ui.academy.mobile.hand_picked": "已選 {0}/{1}",
   "ui.academy.mobile.card_sky": "天時",
   "ui.academy.mobile.card_earth": "地利",
-  "ui.academy.mobile.card_people": "人和"
+  "ui.academy.mobile.card_people": "人和",
+  "ui.academy.help.session.focus_tip": "勁敵比試看五維總分：專精幾科通常比平均練有利。"
 }

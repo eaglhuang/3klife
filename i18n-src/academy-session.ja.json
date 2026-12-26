@@ -33,5 +33,6 @@
   "ui.academy.mobile.hand_picked": "選択 {0}/{1}",
   "ui.academy.mobile.card_sky": "天の時",
   "ui.academy.mobile.card_earth": "地の利",
-  "ui.academy.mobile.card_people": "人の和"
+  "ui.academy.mobile.card_people": "人の和",
+  "ui.academy.help.session.focus_tip": "好敵手戦は五能力の合計勝負。数科目に絞る方が均等より有利なことが多い。"
 }

@@ -1,0 +1,320 @@
+{
+  "task": "life-duo100-1226",
+  "requests": [
+    {
+      "key": "life.duo100.du_001.choice_good",
+      "zhTW": "幫忙扶起歪掉的木筐",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "du_001 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_001.result_good",
+      "zhTW": "兩人同時道謝，從此點頭相熟。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_001 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_001.choice_funny",
+      "zhTW": "一把扛起整個木筐",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "du_001 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_001.result_funny",
+      "zhTW": "自己伸手去扶卻差點絆到門檻，兩人愣了一下忍不住同時憋笑。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "du_001 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_006.choice_good",
+      "zhTW": "出聲提醒前方地滑",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "du_006 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_006.result_good",
+      "zhTW": "敵意未全消但稍稍緩和了尷尬。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_006 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_006.choice_funny",
+      "zhTW": "走過去探路",
+      "screen": "life",
+      "maxWidth": 5,
+      "note": "du_006 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_006.result_funny",
+      "zhTW": "結果自己先踩到水窪滑了一小步，對面硬是憋著沒笑轉身快走。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "du_006 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_022.choice_good",
+      "zhTW": "默默多點一壺各自喝各的",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "du_022 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_022.result_good",
+      "zhTW": "暫時沒吵起來，勉強維持和平。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_022 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_022.choice_funny",
+      "zhTW": "伸手搶最後一塊點心",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "du_022 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_022.result_funny",
+      "zhTW": "兩邊同時伸手抓起最後一塊點心，瞬間像雕像一樣僵持不動。",
+      "screen": "life",
+      "maxWidth": 27,
+      "note": "du_022 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_031.choice_good",
+      "zhTW": "主動替剛坐下的熟人挪一張空凳",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_031 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_031.result_good",
+      "zhTW": "自然聊開，從點頭之交更近一步。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "du_031 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_031.choice_funny",
+      "zhTW": "大力拍凳獻座",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "du_031 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_031.result_funny",
+      "zhTW": "沒看清凳子有顆小木屑差點彈起來，雙方忙著拍凳子笑成一團。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "du_031 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_033.choice_good",
+      "zhTW": "禮讓對方先借閱那捲孤本",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "du_033 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_033.result_good",
+      "zhTW": "大度舉動讓對方明顯愣住，神色緩和不少。",
+      "screen": "life",
+      "maxWidth": 19,
+      "note": "du_033 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_033.choice_funny",
+      "zhTW": "抓住書卷不放",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "du_033 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_033.result_funny",
+      "zhTW": "誰也不鬆手結果把封套滑進地上，兩人尷尬蹲下搶著吹掉封皮灰。",
+      "screen": "life",
+      "maxWidth": 29,
+      "note": "du_033 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_057.choice_good",
+      "zhTW": "在擁擠人群裡各自讓開一步",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "du_057 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_057.result_good",
+      "zhTW": "維持彼此體面，衝突沒有升級。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_057 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_057.choice_funny",
+      "zhTW": "猜對方方向搶先閃身",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "du_057 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_057.result_funny",
+      "zhTW": "兩人居然往同一個方向連續讓三次，像跳雙人小舞步一樣尷尬定格。",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "du_057 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_062.choice_good",
+      "zhTW": "分享剛聽來的季節傳聞",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_062 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_062.result_good",
+      "zhTW": "話匣子打開，越來越熟悉。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "du_062 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_062.choice_funny",
+      "zhTW": "壓低聲音賣關子講傳聞",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_062 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_062.result_funny",
+      "zhTW": "自己把傳聞裡的人名記反了，講到一半尷尬改口喝茶壓驚。",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "du_062 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_066.choice_good",
+      "zhTW": "幫忙接住差點滾落的紙傘",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "du_066 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_066.result_good",
+      "zhTW": "互相點頭致謝，初識順利。",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "du_066 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_066.choice_funny",
+      "zhTW": "幫忙撐開傘試試",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "du_066 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_066.result_funny",
+      "zhTW": "順手撐開才發現傘面畫隻大胖鴨，路邊兩人都忍不住微笑起來。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "du_066 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_095.choice_good",
+      "zhTW": "各自安靜結帳不刻意挑釁",
+      "screen": "life",
+      "maxWidth": 11,
+      "note": "du_095 二選一之一（變好，好感 +1）。原稿 choiceGood。"
+    },
+    {
+      "key": "life.duo100.du_095.result_good",
+      "zhTW": "保有分寸，沒有鬧出難看場子。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_095 選變好的結果。原稿 outcomeGood。"
+    },
+    {
+      "key": "life.duo100.du_095.choice_funny",
+      "zhTW": "替對方拿帽子",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "du_095 二選一之二（搞笑，好感 0）。原稿 choiceFunny。"
+    },
+    {
+      "key": "life.duo100.du_095.result_funny",
+      "zhTW": "結果發現彼此拿錯了對方的帽子，站在門口僵硬互換後各奔東西。",
+      "screen": "life",
+      "maxWidth": 29,
+      "note": "du_095 選搞笑的結果。原稿 outcomeFunny。"
+    },
+    {
+      "key": "life.duo100.du_001.intro",
+      "zhTW": "點頭讓路，微笑側身。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_001 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_006.intro",
+      "zhTW": "雙手抱胸冷看，皺眉轉身走開。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "du_006 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_022.intro",
+      "zhTW": "同時盯住茶壺，撇過頭不看。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "du_022 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_031.intro",
+      "zhTW": "舉杯微笑，點頭致意。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_031 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_033.intro",
+      "zhTW": "冷眼相對，同時伸手。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_033 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_057.intro",
+      "zhTW": "停步對望，微抬下巴。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_057 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_062.intro",
+      "zhTW": "點頭讓位，微笑舉杯。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_062 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_066.intro",
+      "zhTW": "鞠躬致意，側身讓行。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_066 情境旁白。原稿 actionA＋actionB。"
+    },
+    {
+      "key": "life.duo100.du_095.intro",
+      "zhTW": "冷哼轉頭，低頭喝酒。",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "du_095 情境旁白。原稿 actionA＋actionB。"
+    }
+  ]
+}
