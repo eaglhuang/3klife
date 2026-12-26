@@ -136,7 +136,8 @@ export function academyMobilePanelScreen(
         panel.buttons.forEach((b, i) => {
             fullButton(out, regions, `MobilePanel${i}`, b.action, i === 0 ? 'gold' : 'row', sessionClip(b.label, 18, w - 24), !b.enabled, x, bottom - btnsH + i * cardRowH, w, b.effect);
         });
-        backButton(out, regions, fr, panel.buttons[panel.buttons.length - 1]?.action ?? 'noop', T('back', '返回'));
+        // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
+        backButton(out, regions, fr, 'leave', T('back', '返回'));
         return { frame: fr.f, items: out, fx: [], regions };
     }
 
