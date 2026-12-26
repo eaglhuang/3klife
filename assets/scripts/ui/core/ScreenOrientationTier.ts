@@ -69,6 +69,23 @@ export function mayRotateDuringOpening(activeHostNames: readonly string[], rebui
     return top !== undefined && rebuildsInPlace(top);
 }
 
+export interface HallRotationState {
+    /** The hall page itself has been built and opened; background panels may still be mounting */
+    readonly hallShown: boolean;
+    readonly openingInProgress: boolean;
+    /** A season roll-over is running or event / reward windows are queued: a reload would drop them */
+    readonly flowBusy: boolean;
+    readonly activeHostNames: readonly string[];
+}
+
+/** hold＝按住舊版面；switch＝大廳閒置，換版面並重載；rules＝有東西開著或開場中，照原本的分級規則 */
+export type HallRotationMove = 'hold' | 'switch' | 'rules';
+
+export function decideHallRotation(s: HallRotationState): HallRotationMove {
+    if (s.openingInProgress || !isHallIdle(s.activeHostNames)) return 'rules';
+    return s.hallShown && !s.flowBusy ? 'switch' : 'hold';
+}
+
 /** Whether the lobby may reload for a rotation now: mounts finished, no opening step running, nothing but the hall on screen. */
 export function canReloadHall(mountsDone: boolean, openingInProgress: boolean, activeHostNames: readonly string[]): boolean {
     return mountsDone && !openingInProgress && isHallIdle(activeHostNames);
