@@ -1324,6 +1324,8 @@ export class LobbyScene extends Component {
             this._openMarriageProposalPopupIfPending();
         }
         this._askVictoryEpiphanyIfPending();
+        // 看小卡前關掉遊戲（或換場、轉向重載）：同一季還沒看過的補出
+        this._eventModals.story(services().session.pendingSeasonStories());
         this._bindSaveRecoveryToast();
         void this._applyGachaMentorJournal();
         // 新手樂趣 FUN-02／03／04（滿月酒、勝仗搭話、首次招募自我介紹；開場進行中不播，PROG-2-10185）

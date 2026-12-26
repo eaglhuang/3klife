@@ -11,7 +11,8 @@ import { services } from '../../../core/managers/ServiceLoader';
 import { EventModalCoordinator, type EventModalJob } from '../../../core/systems/EventModalCoordinator';
 import type { EventModalKind } from '../../../core/systems/EventModalQueue';
 import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
-import type { SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
+import { seasonStoryId, type SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
+import { isApiFail } from '../../../shared/api/ApiProtocol';
 import { seasonStoryCardModel } from '../../core/SeasonStoryCardModel';
 import { UCUFLogger, LogCategory } from '../../core/UCUFLogger';
 import { UISkinResolver } from '../../core/UISkinResolver';
@@ -82,7 +83,7 @@ export class LobbyEventModals {
         return this._enqueue('reward', null, { type: 'reward', notices: [notice] });
     }
 
-    /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起 */
+    /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起並記「看過」 */
     public story(cards: readonly SeasonStoryCard[] | undefined): void {
         if (this._disposed) return;
         for (const card of cards ?? []) {
@@ -94,11 +95,28 @@ export class LobbyEventModals {
             });
             const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
             const job: EventModalJob = {
-                present: () => surface.show(seasonStoryCardModel(card, tr)).then(() => undefined),
+                present: () => surface.show(seasonStoryCardModel(card, tr)).then((picked) => {
+                    // null＝換場、清佇列時被收掉，不算看過
+                    if (picked !== null) void this._recordStorySeen(card);
+                }),
                 isShowing: () => surface.active,
                 cancel: () => { surface.dismiss(); },
             };
             void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+        }
+    }
+
+    /** 看過紀錄走 story.trigger（既有 storyMeta）；失敗只記 log，下次進大廳同一季會再出 */
+    private async _recordStorySeen(card: SeasonStoryCard): Promise<void> {
+        try {
+            await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
+            const { api, session } = services();
+            const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });
+            if (isApiFail(done)) { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', done.reason); return; }
+            // story.trigger 只改記憶體，接著存檔
+            if (session.hasSaveService) await session.save();
+        } catch (error) {
+            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season story record failed', error);
         }
     }
 

@@ -1283,6 +1283,8 @@ async function main() {
             // 同一輪可能連續排好幾位諸侯來訪，每位都要按一次；Option0 點不動（被擋或沒反應）就依序改按 Option1、Option2
             { kind: 'lord-interaction', specs: [{ name: '^Option0$', under: '^LordInteractionHost$' }, { name: '^Option1$', under: '^LordInteractionHost$' }, { name: '^Option2$', under: '^LordInteractionHost$' }] },
             { kind: 'season-report-x', specs: [{ name: '.*', text: '^\\s*[Xx×]\\s*$', under: '^SeasonReportRoot$', button: true }] },
+            // 一次性季事件小卡（SeasonStoryHost）：只有收起／二選一鈕（TOUCH_END 節點），點了就收起
+            { kind: 'season-story', specs: [{ name: '^btnStoryOptionA$', under: '^SeasonStoryHost$' }, { name: '^btnStoryOptionB$', under: '^SeasonStoryHost$' }] },
             // 季度事件彈窗（SeasonEventHost）：先試主要按鈕 A（撥款）；被擋住或點不到就改試 B（婉拒，改日再說）
             { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
             { kind: 'chronicle-choice', specs: [{ name: '^SeasonChronicleEncounterA$' }, { name: '^SeasonChronicleEncounterB$' }] },
@@ -1326,7 +1328,7 @@ async function main() {
                     await shot(rec, `${shotTag}-${popups.length + 1}-${popup.kind}`);
                     let cap = null;
                     if (popupLog) {
-                        const host = { 'season-event': '^SeasonEventHost$', 'chronicle-choice': '^SeasonChronicleHost$', 'chronicle-close': '^SeasonChronicleHost$', 'year-report': '^YearReportHost$' }[popup.kind] || '^SeasonReportRoot$';
+                        const host = { 'season-story': '^SeasonStoryHost$', 'season-event': '^SeasonEventHost$', 'chronicle-choice': '^SeasonChronicleHost$', 'chronicle-close': '^SeasonChronicleHost$', 'year-report': '^YearReportHost$' }[popup.kind] || '^SeasonReportRoot$';
                         popupLog.push({ kind: popup.kind, texts: ((await rm.textsUnder(host)) || []).slice(0, 30) });
                     }
                     if (captured && popup.kind.startsWith('season-report')) { cap = { texts: await rm.textsUnder('^SeasonReportRoot$'), top: await readTopbar() }; captured.push(cap); }

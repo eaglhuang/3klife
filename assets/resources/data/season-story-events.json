@@ -1,5 +1,5 @@
 {
-  "_note": "一次性季事件（線索劇情小卡）。enabled=false 為總開關預設關。一列一事件，直接加列即可。season：1 春、2 夏、3 秋、4 冬。generalIds 依序取第一位在名冊者，空陣列＝不需武將，全缺就跳過。optionAKey／optionBKey 要就兩個都給（本版選項不做任何效果）。文字由 Antigravity 寫，不寫在本檔。",
+  "_note": "一次性季事件（線索劇情小卡）。enabled=false 為總開關預設關。一列一事件，直接加列即可。season：1 春、2 夏、3 秋、4 冬。generalIds 依序取第一位在名冊者，空陣列＝不需武將，全缺就跳過。optionAKey／optionBKey 要就兩個都給（本版選項不做任何效果）。文字由 Antigravity 寫，不寫在本檔。加一列時要在 story-config.json 加同名看過紀錄劇本 SEASON_STORY_<id>（測試會擋）。",
   "schemaVersion": 1,
   "enabled": false,
   "events": [

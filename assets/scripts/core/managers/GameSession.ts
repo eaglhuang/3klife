@@ -179,7 +179,7 @@ import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScen
 import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import seasonStoryData from '../../../resources/data/season-story-events.json';
-import { pickSeasonStoryEvents, type SeasonStoryCard, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
@@ -1313,6 +1313,17 @@ export class GameSession implements AcademyRecordPort {
     private _seasonStoryTable = seasonStoryData as SeasonStoryTable;
     public setSeasonStoryEvents(table: SeasonStoryTable): void {
         this._seasonStoryTable = table;
+    }
+
+    /** 本季還沒看過的一次性季事件小卡（進大廳時補出）；離世、退隱、被擒的武將不算在名冊 */
+    public pendingSeasonStories(): SeasonStoryCard[] {
+        const { currentYear, currentSeason } = this.gameTime;
+        return this._seasonStoriesAt(currentYear, currentSeason).filter((card) => !this._storyMeta.seen[seasonStoryId(card.id)]);
+    }
+
+    private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
+        return pickSeasonStoryEvents(this._seasonStoryTable, year, season,
+            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)));
     }
 
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
@@ -9546,9 +9557,8 @@ export class GameSession implements AcademyRecordPort {
         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
-        // 一次性季事件：只在過季進到該年該季時挑；離世、退隱、被擒的武將不算在名冊
-        const storyEvents = pickSeasonStoryEvents(this._seasonStoryTable, advance.current.currentYear, advance.current.currentSeason,
-            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)));
+        // 一次性季事件：進到該年該季時挑
+        const storyEvents = this._seasonStoriesAt(advance.current.currentYear, advance.current.currentSeason);
         // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
         if (advance.yearEnded) {
             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());

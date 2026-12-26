@@ -1,8 +1,9 @@
 /**
  * SeasonStoryEvents — 一次性季事件（指定遊戲年＋季出現一次的劇情小卡，純邏輯，不依賴 cc）
  *
- * 只在「過季進到該年該季」時挑出（GameSession.advanceSeason）。季數只往前走，所以天然一次，不存任何存檔欄位；
- * 小卡還沒看就關掉遊戲，或舊存檔已經過了那一季，就不再出現。
+ * 過季進到該年該季時挑出（GameSession.advanceSeason）；進大廳時本季還沒看過的再補一次（GameSession.pendingSeasonStories），
+ * 所以看卡前關掉遊戲，同一季重開仍看得到；過了那一季不補。
+ * 「看過」＝按掉小卡時 story.trigger 寫進既有的 storyMeta.seen（story-config.json 每列一筆同名劇本），不加存檔欄位。
  * 只給翻譯鍵：文字不寫在資料與這裡。選項目前沒有任何數值效果。
  */
 export const SEASON_STORY_SCHEMA_VERSION = 1;
@@ -32,6 +33,9 @@ export interface SeasonStoryTable {
 export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly generalId: string;
 }
+
+/** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
+export const seasonStoryId = (eventId: string): string => `SEASON_STORY_${eventId}`;
 
 /** 回傳錯誤清單，空陣列代表合格 */
 export function validateSeasonStoryEvents(raw: unknown): string[] {
