@@ -552,7 +552,7 @@ import type { EpiphanyCardView } from '../coreux/EpiphanyCardLayout';
 import { ACADEMY_SESSION_PORTRAIT_ON, openAcademySessionPage } from '../coreux/AcademySessionPage';
 import { ACADEMY_MOBILE_UI_ON } from '../coreux/AcademyMobileTypes';
 import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
-import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
+import { anyAcademyHostOpen, hostNeedsScaleFit, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { AcademyReplacePage } from '../coreux/AcademyReplacePage';
 import { AcademyProgressReviewPage } from '../coreux/AcademyProgressReviewPage';
@@ -9712,13 +9712,12 @@ export class LobbyScene extends Component {
 
         const host = hostNode.getComponent(UIScreenPreviewHost) ?? hostNode.addComponent(UIScreenPreviewHost);
         // 沒有直屏版面的畫面直拿時整頁縮放：建完版面、確認沒有直屏版面才套（有直屏版面的套了會縮太小）
-        const scalable = peekOrientation() === 'portrait' && tierOf(hostName) === 'scalable';
+        const portraitAtMount = peekOrientation() === 'portrait';
         host.landscapeOnly = landscapeOnly;
         const academy = isAcademyHostName(hostName);
         if (academy) host.rebuildWhileReloadDeferred = () => !!this._academySessionPage || anyAcademyHostOpen(this.node.children);
         if (!restored || !host.binder) await host.showScreen(screenId);
-        // 名門求親自己依寬度排版，整頁縮放會讓字小於下限
-        if (scalable && !host.hasPortraitVariant && hostName !== 'MarriageProposalHost') fitLandscapeHost(hostNode);
+        if (hostNeedsScaleFit(hostName, portraitAtMount, tierOf(hostName), host.hasPortraitVariant)) fitLandscapeHost(hostNode);
         this._bindScreenButtons(host, bindings);
         // 方向切換後畫面以直／橫變體重建：按鈕要重綁（只有有直屏變體且管理器啟用才會觸發）
         host.onOrientationRebuilt = () => {

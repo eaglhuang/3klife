@@ -1,5 +1,5 @@
 /**
- * 學府課程卡（UIUX 三點，2026-12-26）：直拿橫拿都是五張直式卡。
+ * 學府課程卡（UIUX 三點，2026-12-26）：直拿是五張直式卡；橫拿照分鏡是右下五顆訓練圓鈕（版面另測 AcademyWideSession1226）。
  * 失敗率>0 標紅籤；引擎擋住（清談／事件未完成）寫原因且按了彈一句；「開始」與「修習」連點只送一次；
  * 橫拿教官頭像走人物 id、目標列與教官名不截斷。畫布照實機的方向設計尺寸與縮放策略換算。
  */
@@ -75,9 +75,9 @@ const cards = (s: Screen): UxButton[] => buttons(s).filter((b) => /^(MobileCours
 export function createSuite(): TestSuite {
     const suite = new TestSuite('AcademyCourseCard1226', 1);
 
-    suite.test('直拿橫拿都是五張直式卡：≥44、字≥12 css px、不重疊、暫離在左下', () => {
+    suite.test('直拿五張直式卡：≥44、字≥12 css px、不重疊、暫離在左下', () => {
         const page = open(extra(0));
-        for (const [w, h] of SCREENS) {
+        for (const [w, h] of SCREENS.filter(([a, b]) => b > a)) {
             const tag = `${w}x${h}`;
             const s = page.screen(w, h);
             const k = s.frame.scale * s.css;
@@ -112,6 +112,7 @@ export function createSuite(): TestSuite {
             const page = open(extra(0, { blocked }));
             for (const [w, h] of SCREENS) {
                 const s = page.screen(w, h);
+                assert.equals(5, cards(s).length, `${w} 五堂課`);
                 for (const c of cards(s)) assert.isTrue(c.action.startsWith('blocked:') && !c.disabled && !!c.dim, `${w} ${c.name}`);
                 assert.equals(5, texts(s).filter((t) => t.text === label).length, `${w} 原因字`);
                 assert.isTrue(!!buttons(s).find((b) => b.name === 'MobileDecide' || b.name === 'WideTrain')!.disabled, `${w} 修習停用`);
