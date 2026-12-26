@@ -845,6 +845,7 @@
     "tactic.name.TAC_SHENJI_LIANNU",
     "tactic.name.TAC_JIUPIN_ZHONGZHENG",
     "tactic.name.TAC_TUQI_POZHEN",
-    "tactic.name.tactic_morale_rally"
+    "tactic.name.tactic_morale_rally",
+    "ui.year_report.confirm"
   ]
 }
