@@ -87,6 +87,7 @@ import { cycleMentorDeckSlot, mentorDeckCards, preferredMentorDeck, sanitizeMent
 import { findDeckDuplicatePersons } from '../../core/systems/nurture/AcademyInstructorDeck';
 import {
     academyNameOf,
+    academyTacticNameText,
     academyTextOf,
     debatePickCount,
     enrollView,
@@ -2523,7 +2524,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._replaceCurrent = pending.currentTactics;
         this._replace = createAcademyTacticReplaceController(data, onResolve);
         const lookup = this._lookup;
-        const nameOf = (id: string): string => kind === 'trait' ? academyTraitDisplayName(id, lookup) ?? id : this._deps.tacticName?.(id) ?? unnamedTacticName(id);
+        const nameOf = (id: string): string => kind === 'trait' ? academyTraitDisplayName(id, lookup) ?? id : academyTacticNameText(lookup, id, this._deps.tacticName);
         const named: AcademyFlowTextLookup = (key) => key.startsWith(TACTIC_NAME_KEY_PREFIX)
             ? nameOf(key.slice(TACTIC_NAME_KEY_PREFIX.length))
             : lookup(key);
