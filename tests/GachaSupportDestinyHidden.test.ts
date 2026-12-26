@@ -45,6 +45,16 @@ export function createGachaSupportDestinyHiddenSuite(): TestSuite {
         assert.isTrue(shop.progress().hidden);
         assert.equals('', shop.progress().lines.join(''));
     });
+    suite.test('教官池有兌換資格也換不了（兌換入口保持關閉）', () => {
+        for (const [poolId, open] of [[MENTOR_POOL_ID, false], ['gacha-general', true]] as const) {
+            let calls = 0;
+            const shop = new DestinyShopController({ credits: () => 2, pullsToNext: () => 50, exchange: () => { calls += 1; return { reason: null }; } });
+            shop.open(poolId, '測試池', [{ id: 'a', name: '甲' }]);
+            assert.equals(open, shop.getView().enabled.btnExchangeDestiny, poolId);
+            assert.isFalse(shop.exchange() as boolean);
+            assert.equals(0, calls);
+        }
+    });
     suite.test('天命商店：換回名將池仍顯示', () => {
         const shop = openShop('gacha-general');
         const view = shop.getView();

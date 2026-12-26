@@ -165,7 +165,7 @@ export class DestinyShopController {
     exchange(): boolean | Promise<boolean> {
         const current = this._resolve();
         // A redeem still in flight must not be sent twice.
-        if (!current || this._busy) return false;
+        if (!current || this._busy || hidesDestinyValue(this._poolId)) return false;
         const press = this._gate.press(current.id);
         if (press === 'ignored') return false;
         if (press === 'armed') {
@@ -220,7 +220,8 @@ export class DestinyShopController {
             btnCloseDestiny: true,
             btnPrevDestiny: list.length > 1,
             btnNextDestiny: list.length > 1,
-            btnExchangeDestiny: current !== null && credits > 0 && !this._busy,
+            // 教官池兌換入口保持關閉（版面等 UIUX）：累計照算，但這裡按不下去
+            btnExchangeDestiny: current !== null && credits > 0 && !this._busy && !hidesDestinyValue(this._poolId),
         };
         return { texts, actives, enabled };
     }

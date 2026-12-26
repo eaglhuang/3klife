@@ -10702,7 +10702,7 @@ export class LobbyScene extends Component {
         const rows = buildPoolDetailRows(dto, wallet);
         // 走共通 API 的池另附完整機率表（逐張機率與保底，機率說明；與抽樣同一份資料）
         const view = await this._gachaRewardPort?.disclosure(pool.poolId) ?? null;
-        if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId)));
+        if (view) rows.push(...buildRateTableRows(view, (nameKey, entryId) => this._gachaEntryName(nameKey, entryId), (key, ...args) => services().i18n.t(key, ...args)));
         showGachaInfoModal(`${dto.name} 詳情`, dto.sub, rows);
     }
 
