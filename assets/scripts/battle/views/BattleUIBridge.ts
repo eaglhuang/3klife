@@ -95,7 +95,8 @@ import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
 import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
-import { captiveCandidateIds, captureFirstAvailable } from '../../core/systems/EncounterCaptive';
+import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../../core/systems/EncounterCaptive';
+import { isExtremeStage } from '../../core/systems/ExtremeTaskBoard';
 import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
 import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
 import { resolveBattleSkillProfile } from '../skills/BattleSkillProfiles';
@@ -2832,11 +2833,17 @@ export class BattleUIBridge {
     const encounterId = this.ctx.encounterId;
     if (!egId && !encounterId) return;
     // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
-    void (encounterId ? loadEncounter(encounterId) : Promise.resolve(null))
-      .then((encounter) => captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
-        const config = await loadGeneralConfig(id);
-        return config ? services().session.capturePrisoner(config) : null;
-      }))
+    // 哪種戰鬥抓得到敵將由 data/capture-rules 決定；讀不到用同值的預設
+    const rules = services().resource.loadJson<unknown>('data/capture-rules', { tags: ['battle'] })
+      .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
+    void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
+      .then(([encounter, captureRules]) => {
+        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) return null;
+        return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {
+          const config = await loadGeneralConfig(id);
+          return config ? services().session.capturePrisoner(config) : null;
+        });
+      })
       .then((captured) => captured?.result ?? null)
       .then((record) => {
         if (!record) return;

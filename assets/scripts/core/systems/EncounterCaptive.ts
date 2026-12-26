@@ -9,6 +9,36 @@
 export interface CaptiveEncounterShape {
     enemyGeneralId?: string;
     captiveGeneralIds?: readonly string[];
+    battleKind?: string;
+    /** 世界大地圖戰役（目前沒有入口，之後接上時在遭遇資料標記） */
+    worldCampaign?: boolean;
+}
+
+export type CaptureBattleKind = 'field' | 'siege' | 'defense' | 'extreme' | 'worldCampaign';
+
+export type CaptureRules = Readonly<Record<CaptureBattleKind, boolean>>;
+
+/** 資料讀不到時的值：與 data/capture-rules.json 相同 */
+export const DEFAULT_CAPTURE_RULES: CaptureRules = Object.freeze({
+    field: false, siege: false, defense: false, extreme: false, worldCampaign: true,
+});
+
+export function parseCaptureRules(raw: unknown): CaptureRules {
+    const src = (raw as { enemyGeneralCapture?: Record<string, unknown> } | null | undefined)?.enemyGeneralCapture;
+    const out: Record<CaptureBattleKind, boolean> = { ...DEFAULT_CAPTURE_RULES };
+    for (const kind of Object.keys(out) as CaptureBattleKind[]) {
+        const value = src?.[kind];
+        if (typeof value === 'boolean') out[kind] = value;
+    }
+    return out;
+}
+
+/** 這一場算哪一種戰鬥；查不到遭遇當一般野戰 */
+export function captureBattleKindOf(encounter: CaptiveEncounterShape | null | undefined, extreme: boolean): CaptureBattleKind {
+    if (extreme) return 'extreme';
+    if (encounter?.worldCampaign) return 'worldCampaign';
+    const kind = encounter?.battleKind;
+    return kind === 'siege' || kind === 'defense' ? kind : 'field';
 }
 
 /** 這關打贏後可抓的武將 id，依優先順序；空陣列代表這關不出俘虜 */

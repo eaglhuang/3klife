@@ -4,7 +4,8 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
-import { captiveCandidateIds, captureFirstAvailable } from '../assets/scripts/core/systems/EncounterCaptive';
+import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../assets/scripts/core/systems/EncounterCaptive';
+import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
 import { pendingPrisonerBadgeView } from '../assets/scripts/ui/core/PendingPrisonerBadge';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -36,6 +37,42 @@ async function captureFor(session: GameSession, ids: string[]) {
 export function createEncounterCaptiveSuite(): TestSuite {
     const suite = new TestSuite('EncounterCaptive');
     const hulao = byId('encounter-001');
+
+    suite.test('俘虜開關：資料檔只開大地圖戰役，讀不到時用同值預設', () => {
+        const raw = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/capture-rules.json'), 'utf8'));
+        assert.equals(JSON.stringify(DEFAULT_CAPTURE_RULES), JSON.stringify(parseCaptureRules(raw)));
+        assert.equals('worldCampaign', Object.entries(parseCaptureRules(null)).filter(([, on]) => on).map(([k]) => k).join(','));
+        assert.isTrue(parseCaptureRules({ enemyGeneralCapture: { field: true } }).field, '改資料就能開');
+        assert.equals('field', captureBattleKindOf(undefined, false));
+        assert.equals('siege', captureBattleKindOf({ battleKind: 'siege' }, false));
+        assert.equals('defense', captureBattleKindOf({ battleKind: 'defense' }, false));
+        assert.equals('extreme', captureBattleKindOf({ battleKind: 'siege' }, true));
+        assert.equals('worldCampaign', captureBattleKindOf({ battleKind: 'siege', worldCampaign: true }, false));
+    });
+
+    suite.test('戰後抓敵將照開關：關著不進大牢，打開才抓', async () => {
+        const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
+        const run = async (field: boolean): Promise<string[]> => {
+            const captured: string[] = [];
+            const original = ServiceLoader.getInstance;
+            ServiceLoader.getInstance = (() => ({
+                resource: { loadJson: async (path: string) => path === 'data/capture-rules'
+                    ? { enemyGeneralCapture: { field } }
+                    : path === 'data/encounters' ? { encounters: [{ id: 'e1', battleKind: 'field', enemyGeneralId: 'lu-bu' }] }
+                        : generals },
+                session: { capturePrisoner: async (g: { id: string }) => { captured.push(g.id); return null; } },
+            })) as never;
+            try {
+                const bridge = Object.create(BattleUIBridge.prototype);
+                bridge.ctx = { eg: { id: 'lu-bu' }, encounterId: 'e1' };
+                bridge._captureEnemyGeneral();
+                await new Promise<void>((resolve) => setTimeout(resolve, 20));
+            } finally { ServiceLoader.getInstance = original; }
+            return captured;
+        };
+        assert.equals('', (await run(false)).join(','));
+        assert.equals('lu-bu', (await run(true)).join(','));
+    });
 
     suite.test('虎牢關：敵方大將仍是呂布，但俘虜名單首選張遼、呂布不在名單', () => {
         assert.equals('lu-bu', hulao.enemyGeneralId);
