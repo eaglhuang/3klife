@@ -1,0 +1,238 @@
+diff --git a/assets/scripts/core/systems/OpeningLetter.ts b/assets/scripts/core/systems/OpeningLetter.ts
+index 45c93c7d9..a963e9bd9 100644
+--- a/assets/scripts/core/systems/OpeningLetter.ts
++++ b/assets/scripts/core/systems/OpeningLetter.ts
+@@ -50,3 +50,13 @@ export function splitLetterParagraphs(body: string): string[] {
+         .map((paragraph) => paragraph.trim())
+         .filter((paragraph) => paragraph.length > 0);
+ }
++
++/** 開場信整頁的尺寸（css px）：內文 ≥18、按鈕高 ≥48，直橫同一套 */
++export const OPENING_LETTER_PAGE = { title: 22, body: 18, line: 27, button: 56, gap: 12, maxWidth: 640 } as const;
++
++/** 本文需要的高度（css px）。寬度打九折估行數、再多一行，寧可多留也不讓引擎把字縮小 */
++export function openingLetterTextHeight(paragraphs: readonly string[], widthCss: number, textWidth: (text: string, font: number) => number): number {
++    const usable = Math.max(OPENING_LETTER_PAGE.body, widthCss * 0.9);
++    const lines = paragraphs.reduce((sum, p) => sum + Math.max(1, Math.ceil(textWidth(p, OPENING_LETTER_PAGE.body) / usable)), 0);
++    return (lines + Math.max(0, paragraphs.length - 1) + 1) * OPENING_LETTER_PAGE.line;
++}
+diff --git a/assets/scripts/ui/components/OpeningLetterPage.ts b/assets/scripts/ui/components/OpeningLetterPage.ts
+new file mode 100644
+index 000000000..e38864111
+--- /dev/null
++++ b/assets/scripts/ui/components/OpeningLetterPage.ts
+@@ -0,0 +1,63 @@
++// @spec-source → 大廳系統 開場信件（PROG-2-1302）；1227-b 直拿字級
++/** OpeningLetterPage — 開場信整頁：字級固定、長信用捲的不縮字，確認鈕固定在底。 */
++import { Node } from 'cc';
++import { OPENING_LETTER_PAGE, openingLetterTextHeight, splitLetterParagraphs } from '../../core/systems/OpeningLetter';
++import { estimateTextWidth } from '../core/PremiumKitLogic';
++import { mountUiButton } from '../kit/UiButton';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { mountUiPopup } from '../kit/UiPopup';
++
++export interface OpeningLetterPageText { title: string; body: string; button: string }
++
++export interface OpeningLetterPageHandle {
++    /** 蓋回同層最上面（舊面板被提到前面之後用） */
++    front(): void;
++    destroy(): void;
++}
++
++export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText, onClose: () => void): OpeningLetterPageHandle {
++    let body: Node | null = null;
++    let width = 0;
++    let height = 0;
++    const draw = (): void => {
++        if (width <= 0 || !body) return;
++        body.destroyAllChildren();
++        const gap = uiPx(OPENING_LETTER_PAGE.gap);
++        const buttonH = uiPx(OPENING_LETTER_PAGE.button);
++        // 橫拿很寬時收窄，一行不要太長
++        const w = Math.min(width, uiPx(OPENING_LETTER_PAGE.maxWidth));
++        const titleH = uiPx(32);
++        const title = uiLabel(body, 'LetterTitle');
++        uiWrite(title, text.title, { x: 0, y: height / 2 - titleH / 2, w, h: titleH }, OPENING_LETTER_PAGE.title);
++        uiInk(title, uiMaterial(body), true);
++
++        const viewH = Math.max(0, height - titleH - buttonH - gap * 2);
++        const list = uiScroll(body, 'LetterScroll');
++        const paragraphs = splitLetterParagraphs(text.body);
++        const textH = uiPx(openingLetterTextHeight(paragraphs, w / uiPx(1), estimateTextWidth));
++        const label = uiLabel(list.content, 'LetterBody');
++        uiWrite(label, paragraphs.join('\n\n'), { x: 0, y: -textH / 2, w, h: textH }, OPENING_LETTER_PAGE.body, true);
++        label.lineHeight = Math.ceil(uiPx(OPENING_LETTER_PAGE.line));
++        label.horizontalAlign = 0;
++        label.verticalAlign = 0;
++        uiInk(label, uiMaterial(body), false);
++        uiScrollSize(list, { x: 0, y: height / 2 - titleH - gap - viewH / 2, w, h: viewH }, textH);
++
++        const button = mountUiButton(body, { id: 'openingLetter.close', role: 'primary', text: { literal: text.button } }, (event) => {
++            if (event.type === 'press') onClose();
++        });
++        // 自動測試靠這個名字點
++        button.node.name = 'BtnCloseOpeningLetter';
++        button.place(0, -height / 2 + buttonH / 2, w, buttonH);
++    };
++    const popup = mountUiPopup(parent, { key: 'openingLetter', size: 'full', title: { literal: '' }, close: { corner: false, mask: false }, back: false }, (event) => {
++        if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
++    });
++    body = uiNode(popup.content, 'OpeningLetterBody');
++    ({ width, height } = popup.contentSize());
++    draw();
++    return {
++        front: () => { if (popup.node.isValid) popup.node.setSiblingIndex(parent.children.length - 1); },
++        destroy: () => popup.destroy(),
++    };
++}
+diff --git a/assets/scripts/ui/components/OpeningLetterPage.ts.meta b/assets/scripts/ui/components/OpeningLetterPage.ts.meta
+new file mode 100644
+index 000000000..7fcbd7a90
+--- /dev/null
++++ b/assets/scripts/ui/components/OpeningLetterPage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "815c3ae7-13e2-4620-93c1-3f96effad06f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 5041b25d6..f8accdc50 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -61,6 +61,8 @@ export interface LobbyOpeningPanelPorts {
+     showToast?: (message: string) => void;
+     /** 開場信件的標題與本文（已查好 i18n 的字串） */
+     openingLetterText?: () => { title: string; body: string; button?: string };
++    /** 開場信整頁（字級固定、可捲）；沒給就用版型面板 */
++    openingLetterPage?: (host: Node, text: { title: string; body: string; button?: string }, onClose: () => void) => { front(): void; destroy(): void };
+     /** 開場面板完成顯示／退場後，通知宿主重查延後彈窗。 */
+     onOverlayChanged?: () => void;
+     warn: (message: string, error?: unknown) => void;
+@@ -74,6 +76,7 @@ export class LobbyOpeningPanels {
+     private _onboarding: OnboardingFlowController | null = null;
+     private _onboardingHost: LobbyOpeningPanelHost | null = null;
+     private _openingLetterHost: LobbyOpeningPanelHost | null = null;
++    private _letterPage: { front(): void; destroy(): void } | null = null;
+     private _destiny: DestinyOpeningController | null = null;
+     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
+     private _destinyNode: Node | null = null;
+@@ -174,18 +177,24 @@ export class LobbyOpeningPanels {
+         const show = ready && shouldShowOpeningLetter(this._ports.session().openingLetter);
+         host.node.active = show;
+         this._ports.onOverlayChanged?.();
+-        if (!show) return;
++        if (!show) { this._closeLetterPage(); return; }
+         this._ports.bringToFront(host.node);
+         if (host.binder) {
+             const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
+             // 信裡寫「就按下：XXX」，按鈕字要跟信對得上（字由語系鍵 copy.letter.opening.button 決定，12/22 起改中性字，見 i18n-requests/newbie-opening-1222.json）；沒給 button 就維持版面原字
+             host.binder.setTexts({ openingLetterTitle: text.title, openingLetterBody: text.body, ...(text.button ? { btnCloseOpeningLetterLabel: text.button } : {}) });
+         }
++        if (this._letterPage) this._letterPage.front();
++        else if (this._ports.openingLetterPage) {
++            const text = this._ports.openingLetterText?.() ?? { title: '', body: '' };
++            this._letterPage = this._ports.openingLetterPage(host.node, text, () => { void this.closeOpeningLetter(); });
++        }
+     }
+ 
+     public async closeOpeningLetter(): Promise<void> {
+         const host = this._openingLetterHost;
+         if (host) host.node.active = false;
++        this._closeLetterPage();
+         try {
+             await this._ports.session().markOpeningLetterSeen();
+         } catch (error) {
+@@ -197,6 +206,11 @@ export class LobbyOpeningPanels {
+         next?.();
+     }
+ 
++    private _closeLetterPage(): void {
++        this._letterPage?.destroy();
++        this._letterPage = null;
++    }
++
+     public async mountDestiny(): Promise<void> {
+         const config = await this._ports.loadGachaConfig();
+         const heroPool = (Array.isArray(config) ? config : []).find(pool => pool.poolId === DESTINY_POOL_ID);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 6dd0c98cd..e99df31af 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -143,6 +143,7 @@ import type { YearReport } from '../../core/systems/YearReport';
+ import { YearReportController } from '../core/YearReportController';
+ import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
+ import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
++import { mountOpeningLetterPage } from '../components/OpeningLetterPage';
+ import { seasonWrapOf } from '../../core/systems/SeasonWrapFill';
+ import { LobbySeasonWrap, seasonWrapSettleOf, type SeasonWrapAdvanceResult } from './lobby/LobbySeasonWrap';
+ import { mountSeasonWrapPage } from '../season-wrap/SeasonWrapPage';
+@@ -4294,6 +4295,11 @@ export class LobbyScene extends Component {
+                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
+                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
+                 openingLetterText: () => ({ title: services().i18n.t('copy.letter.opening.title'), body: openingLetterBodyWithFunLine(services().i18n.t('copy.letter.opening.body'), services().session.magistrateUid ?? ''), button: services().i18n.t('copy.letter.opening.button') }),
++                openingLetterPage: (host, text, onClose) => {
++                    // 版型面板只留節點（彈窗判定看它），畫面換成整頁；掛在同層，面板轉向重建不會把信拆掉
++                    for (const child of host.children) child.active = false;
++                    return mountOpeningLetterPage(host.parent ?? host, { ...text, button: text.button || services().i18n.t('ui.close') }, onClose);
++                },
+                 warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
+                 // 幕府大堂開著時城市畫面被整個蓋住：改框大堂上的同功能入口（PROG-2-2226）
+                 focusTutorial: (host) => {
+diff --git a/tests/OpeningLetterPage.test.ts b/tests/OpeningLetterPage.test.ts
+new file mode 100644
+index 000000000..f574889fa
+--- /dev/null
++++ b/tests/OpeningLetterPage.test.ts
+@@ -0,0 +1,46 @@
++// 開場信整頁（1227-b）：字級下限、長信不縮字、面板接上整頁
++import { TestSuite, assert } from './TestRunner';
++import { OPENING_LETTER_PAGE, openingLetterTextHeight } from '../assets/scripts/core/systems/OpeningLetter';
++import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
++import { LobbyOpeningPanels, type LobbyOpeningPanelPorts } from '../assets/scripts/ui/core/LobbyOpeningPanels';
++
++export function createOpeningLetterPageSuite(): TestSuite {
++    const suite = new TestSuite('OpeningLetterPage');
++
++    suite.test('內文至少 18、按鈕至少 48；高度隨字數與寬度長，不靠縮字', () => {
++        assert.isTrue(OPENING_LETTER_PAGE.body >= 18 && OPENING_LETTER_PAGE.button >= 48);
++        const short = openingLetterTextHeight(['短'], 300, estimateTextWidth);
++        const long = openingLetterTextHeight(['長'.repeat(200), '長'.repeat(200)], 300, estimateTextWidth);
++        assert.equals(2 * OPENING_LETTER_PAGE.line, short);
++        // 400 字、每行最多 15 字：至少 27 行
++        assert.isTrue(long >= 27 * OPENING_LETTER_PAGE.line);
++        assert.isTrue(openingLetterTextHeight(['長'.repeat(200)], 600, estimateTextWidth) < openingLetterTextHeight(['長'.repeat(200)], 300, estimateTextWidth));
++    });
++
++    suite.test('面板開信時掛整頁一次，再刷新只提到前面；按下後收掉並記已讀', async () => {
++        const log: string[] = [];
++        let close = (): void => undefined;
++        let seen = false;
++        const ports = {
++            session: () => ({ get openingLetter() { return { seen }; }, markOpeningLetterSeen: async () => { seen = true; } }),
++            isNewPlayer: () => false,
++            bringToFront: () => undefined,
++            openingLetterText: () => ({ title: '信', body: '內文', button: '好' }),
++            openingLetterPage: (_host: unknown, _text: unknown, onClose: () => void) => {
++                log.push('mount');
++                close = onClose;
++                return { front: () => log.push('front'), destroy: () => log.push('destroy') };
++            },
++        } as unknown as LobbyOpeningPanelPorts;
++        const panels = new LobbyOpeningPanels(ports);
++        Object.assign(panels, { _openingLetterHost: { node: { active: false }, binder: null } });
++        panels.refreshOpeningLetter();
++        panels.refreshOpeningLetter();
++        close();
++        await Promise.resolve();
++        assert.equals('mount,front,destroy', log.join());
++        assert.isTrue(seen);
++    });
++
++    return suite;
++}
