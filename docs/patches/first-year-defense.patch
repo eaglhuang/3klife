@@ -1,0 +1,122 @@
+From cc7703ef57d608fc7b07f0c82394a0ae2634a688 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:51:51 +0000
+Subject: [PATCH] =?UTF-8?q?feat(defense):=20=E9=A6=96=E5=B9=B4=E5=B9=B4?=
+ =?UTF-8?q?=E7=B5=82=E5=AE=88=E5=9F=8E=E6=B2=92=E6=89=93=E8=B4=8F=E6=99=82?=
+ =?UTF-8?q?=E4=B8=BB=E5=B0=87=E7=8D=B2=E9=87=8B=EF=BC=8C=E4=B8=8D=E6=89=A3?=
+ =?UTF-8?q?=E6=8A=BC=E4=B8=8D=E6=96=AC=E9=A6=96?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/GameSession.ts | 14 +++++---
+ tests/YearEndDefense.test.ts                | 37 +++++++++++++++++++++
+ 2 files changed, 47 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e42113f17..7807c706d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10676,7 +10676,9 @@ export class GameSession implements AcademyRecordPort {
+             this._tallyNotices.push(duelFallenSpec(dead.name ?? dead.id));
+             this._recordEpitaph(dead, 'battle');
+         }
+-        const captured = this._applyGeneralCaptures(roster, options);
++        // 首年年終守城沒打贏：我方主將不扣押、不斬首、不被招降（使用者 12/26 裁決）；其餘懲罰照舊
++        const spareOwnLead = !!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1;
++        const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
+         roster = captured.roster;
+ 
+         const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+@@ -10785,7 +10787,7 @@ export class GameSession implements AcademyRecordPort {
+      * 關押＝寫 captivity、卸下內政指派；釋放＝只出提示。無君主、教學戰、試用傭兵整筆忽略。
+      * 只回傳新名冊與提示列，存檔由呼叫端（recordBattle）負責。
+      */
+-    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions): { roster: GeneralConfig[]; notices: TallyLine[]; outcomes: CaptureOutcome[] } {
++    private _applyGeneralCaptures(roster: GeneralConfig[], options: RecordBattleOptions, spareOwnLead = false): { roster: GeneralConfig[]; notices: TallyLine[]; outcomes: CaptureOutcome[] } {
+         const records = options.generalCaptures ?? [];
+         if (records.length === 0) return { roster, notices: [], outcomes: [] };
+         const season = this._clock.state.totalSeasonsElapsed;
+@@ -10804,7 +10806,11 @@ export class GameSession implements AcademyRecordPort {
+         const ownCapturedIds = new Set(records.filter((r) => r.capturedFaction === Faction.Player).map((r) => r.capturedGeneralId));
+         const notices: TallyLine[] = [];
+         let next = roster;
+-        for (const outcome of outcomes) {
++        // 照樣擲完處置的骰再改判獲釋，亂數順序與其他年份相同
++        const applied = spareOwnLead
++            ? outcomes.map((o) => (ownCapturedIds.has(o.generalId) ? { ...o, verdict: 'released' as const } : o))
++            : outcomes;
++        for (const outcome of applied) {
+             notices.push(captureNoticeSpec(outcome.verdict, outcome.generalName, outcome.captorName));
+             if (ownCapturedIds.has(outcome.generalId)) this._noteLifeEvent([outcome.generalId], 'captured');
+             if (outcome.verdict === 'beheaded') {
+@@ -10830,7 +10836,7 @@ export class GameSession implements AcademyRecordPort {
+                 if (this._magistrateUid === outcome.generalId) this._magistrateUid = null;
+             }
+         }
+-        return { roster: next, notices, outcomes };
++        return { roster: next, notices, outcomes: applied };
+     }
+ 
+     /** 敵君主的魅力與運氣（勸降公式鏡射用）；沒注入武將配置時回傳 null，由 GeneralCaptivity 用保守值 */
+diff --git a/tests/YearEndDefense.test.ts b/tests/YearEndDefense.test.ts
+index 9dd49ae8a..d932add76 100644
+--- a/tests/YearEndDefense.test.ts
++++ b/tests/YearEndDefense.test.ts
+@@ -22,6 +22,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
+ import { PlayerSaveService, normalizeYearEndDefenseYear } from '../assets/scripts/core/services/PlayerSaveService';
+ import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { Faction } from '../assets/scripts/core/config/Constants';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+ import { readLobbySceneSources } from './helpers/readLobbySceneSources';
+@@ -48,6 +49,42 @@ function makeSession(adapter: MemoryStorageAdapter): GameSession {
+ export function createYearEndDefenseSuite(): TestSuite {
+     const suite = new TestSuite('YearEndDefense');
+ 
++    suite.test('首年年終守城輸了：主將獲釋、只扣民心；次年守城與平時戰鬥照抓；亂數用量相同', async () => {
++        const run = async (year: number, defense: boolean, result: 'enemy-win' | 'draw' | 'player-win') => {
++            const session = makeSession(new MemoryStorageAdapter());
++            session.setGeneralTemplates([{ id: 'lu-bu', name: 'lu-bu', cha: 90, luk: 80 } as unknown as GeneralConfig]);
++            const world = createRivalWorld();
++            await session.setRivals(withNations(world, (n) => (n.id === 'lvbu' ? { relation: -30 } : {})));
++            assert.isTrue(await session.setLeadGeneral('lead-1'));
++            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
++            assert.equals(year, session.gameTime.currentYear);
++            const rolls = [0.5, 0.9, 0.9];
++            let used = 0;
++            session.setRandomSource(() => (used < rolls.length ? rolls[used++] : (used++, 0.99)));
++            const morale = session.cityMorale;
++            await session.recordBattle(['lead-1'], result, {
++                ...(defense ? { defense: { moraleOnVictory: 2, playerGeneralsDown: false } } : {}),
++                generalCaptures: [{ capturedFaction: Faction.Player, capturedGeneralId: 'lead-1', capturedTemplateId: null,
++                    captorGeneralId: null, captorTemplateId: 'lu-bu', cause: 'troop', tutorial: false, turn: 3 }],
++            });
++            const lead = session.roster.find((g) => g.id === 'lead-1')!;
++            return { held: !!lead.captivity, lead: session.leadGeneralId, used, morale: session.cityMorale - morale };
++        };
++        const first = await run(1, true, 'enemy-win');
++        assert.isFalse(first.held);
++        assert.equals('lead-1', first.lead);
++        assert.isTrue(first.morale < 0, '民心照扣');
++        assert.isFalse((await run(1, true, 'draw')).held);
++        const second = await run(2, true, 'enemy-win');
++        assert.isTrue(second.held);
++        assert.equals(second.used, first.used);
++        assert.equals(second.morale, first.morale);
++        assert.isTrue((await run(1, false, 'enemy-win')).held, '平時戰鬥照抓');
++        const win1 = await run(1, true, 'player-win');
++        const win2 = await run(2, true, 'player-win');
++        assert.equals(win2.morale, win1.morale, '勝利獎勵不變');
++    });
++
+     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
+         const real = parseYearEndDefenseConfig(readData('year-end-defense.json'));
+         assert.equals(3, real.tiers.length);
+-- 
+2.43.0
+
