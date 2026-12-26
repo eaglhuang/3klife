@@ -118,7 +118,7 @@ export function buildHead(ctx: GeneralDetailContext): HeadView {
         // 稀有度和抽將結果卡同一套算法；遊戲沒有武將等級，成長看將階
         tags: [
             `${textOf(ctx)('rarity')} ${pullResultRarityLabel(commercialDisplayTier({ general: ctx.general, rarityTier: inferRarityTier(ctx.general) }))}`,
-            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0)),
+            textOf(ctx)('rank_tag', ctx.general.generalRank ?? 0, generalRankTitle(ctx.general.generalRank ?? 0, key => ctx.lookup?.(key) ?? key)),
         ],
     };
 }

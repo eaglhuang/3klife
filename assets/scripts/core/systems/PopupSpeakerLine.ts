@@ -45,7 +45,7 @@ export function popupSpeakerLine(
     const key = popupSpeakerLineKey(kind, profile.type ?? POPUP_SPEAKER_DEFAULT_TYPE);
     const template = translate(key);
     if (!template || template === key) return '';
-    return fillSlots(template, voiceSlots(profile));
+    return fillSlots(template, voiceSlots(profile, translate));
 }
 
 /**
@@ -61,7 +61,7 @@ export function popupSpeakerLineForGeneral(
     const key = `ui.popup_speaker.${kind}.by-id.${generalId}`;
     const template = translate(key);
     if (!template || template === key) return popupSpeakerLine(kind, profile, translate);
-    return fillSlots(template, voiceSlots(profile));
+    return fillSlots(template, voiceSlots(profile, translate));
 }
 
 /** 名冊多半沒填性格：依武將 id 穩定雜湊挑一型，同一人永遠同一型，不同人才有不同口吻 */

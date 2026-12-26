@@ -116,7 +116,7 @@ export function buildRetireReviewTexts(
     // 血統傳承 G2 §G：高 EP 老臣說太傅句；已退役的人不能結緣，不沿用季度戰報的結緣建議
     const gold = customGoldGeneOf(g);
     // 退役者必是老者：男老夫、女老身（SpeakerVoice）；占位 {2}
-    const retireSelf = selfOf({ gender: (g as { gender?: string }).gender, age: VOICE_ELDER_AGE });
+    const retireSelf = selfOf({ gender: (g as { gender?: string }).gender, age: VOICE_ELDER_AGE }, k => lookup(k));
     const farewell = gold
         ? lookup('ui.retire_review.farewell_gold', String(g.ep ?? 0), gold.displayName ?? '', retireSelf)
         : g.ep !== undefined && g.ep >= RETIRE_TUTOR_HIGH_EP
