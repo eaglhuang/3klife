@@ -5,6 +5,8 @@
 import { EventTouch, Graphics, Node } from 'cc';
 import type { Duo100Item } from '../../../core/life/LifeDuo100';
 import { MaterialPlate } from '../../components/MaterialPlate';
+import { setMaterialScope } from '../../core/MaterialPlateLogic';
+import { mountUiButton } from '../../kit/UiButton';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { duo100PoseAt, layoutDuo100Choice } from '../LifeDuo100Stage';
 import { REST_POSE } from '../LifeMiniModel';
@@ -93,22 +95,13 @@ export class LifeDuo100Player {
         const r = lay.caption;
         const box = newUiNode('LifeDuoCaption', this.o.panel().parent);
         placeBox(box, r.x, r.y, r.w, r.h);
-        this.paintBox(box, r.w, r.h);
+        // 旁白看板：材質墊底，不自畫圓角
+        MaterialPlate.attach(box, { kind: 'info', material: 'porcelain', width: r.w, height: r.h });
         const font = Math.min(r.h * 0.45, (r.w - r.h) / Math.max(1, text.length));
         const lb = makeButtonLabel(box, INK, text, r.w, r.h, font);
         lb.fontSize = font;
         lb.lineHeight = Math.round(font * 1.2);
         this.caption = box;
-    }
-
-    private paintBox(node: Node, w: number, h: number): void {
-        const g = node.addComponent(Graphics);
-        g.fillColor = FILL;
-        g.strokeColor = EDGE;
-        g.lineWidth = 2;
-        g.roundRect(0, 0, w, h, h * 0.18);
-        g.fill();
-        g.stroke();
     }
 
     private apply(t: number): void {
@@ -148,27 +141,25 @@ export class LifeDuo100Player {
         this.t = 0;
         this.clearEmotes();
         const host = this.o.panel();
-        const texts = this.o.item.choices.map((c) => this.text(c.textKey));
         const lay = this.layout();
         if (!lay.fits) { this.stop(); return; }
         const root = newUiNode('LifeDuoChoice', host.parent);
+        // 白瓷材質跟著這一組走，兩顆大鈕用共用按鈕
+        setMaterialScope(root, 'porcelain');
         this.panel = root;
-        // 旁邊空白：點一下略過
+        // 旁邊空白：點一下略過（kit 沒有整片略過元件，這裡保留，待 UIUX 加 allow）
         const blank = newUiNode('LifeDuoSkip', root);
         placeBox(blank, -host.w / 2, -host.h / 2, host.w, host.h);
         blank.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
         blank.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.stop(); });
-        for (let i = 0; i < lay.buttons.length && i < texts.length; i++) {
+        for (let i = 0; i < lay.buttons.length && i < this.o.item.choices.length; i++) {
             const r = lay.buttons[i];
-            const btn = newUiNode(`LifeDuoBtn_${i}`, root);
-            placeBox(btn, r.x, r.y, r.w, r.h);
-            this.paintBox(btn, r.w, r.h);
-            const lb = makeButtonLabel(btn, INK, texts[i], r.w, r.h, lay.font);
-            lb.fontSize = lay.font;
-            lb.lineHeight = Math.round(lay.font * 1.2);
-            btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
-            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.choose(i); });
-            MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
+            const c = this.o.item.choices[i];
+            const btn = mountUiButton(root, {
+                id: `life.duo100.${i}`, role: 'secondary', text: { key: c.textKey, zhTW: LIFE_DUO100_ZH[c.textKey] ?? '' },
+            }, (e) => { if (e.type === 'press') this.choose(i); });
+            // kit 的 place 以中心為原點，這裡的 r 是左下角
+            btn.place(r.x + r.w / 2, r.y + r.h / 2, r.w, r.h);
         }
     }
 
