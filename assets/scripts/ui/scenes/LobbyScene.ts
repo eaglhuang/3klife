@@ -1972,6 +1972,8 @@ export class LobbyScene extends Component {
             openDigest: (id) => { this._openDigestNote(id); },
         }, this.node);
         this._sessionEventUnsubscribers.push(services().event.on(GAME_SESSION_EVENTS.Loaded, () => { this._mindPanel?.refresh(); }));
+        // 入口剛掛在最上層：已開著的彈窗要抬回它上面
+        this._raisePopupsAboveHall();
     }
 
     /**
