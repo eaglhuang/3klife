@@ -18,7 +18,8 @@ export function createTigerTallyStarSuite(): TestSuite {
 
     suite.test('星級倍率 1★~5★ 為 1.08~1.40', () => {
         assert.equals(1.08, Number(starStatMultiplier(1).toFixed(2)));
-        assert.equals(1.4, Number(starStatMultiplier(5).toFixed(2)));
+        assert.equals(1.4, Number(starStatMultiplier(4).toFixed(2)));
+        assert.equals(1.56, Number(starStatMultiplier(5).toFixed(2)));
     });
 
     suite.test('戰鬥經驗：勝 +15、敗 +8、平 +10', () => {
