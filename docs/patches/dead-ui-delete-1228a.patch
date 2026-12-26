@@ -1,0 +1,317 @@
+diff --git a/assets/resources/ui-spec/runtime-state-registry.json b/assets/resources/ui-spec/runtime-state-registry.json
+index 7ae0cf320..6b0aa4f64 100644
+--- a/assets/resources/ui-spec/runtime-state-registry.json
++++ b/assets/resources/ui-spec/runtime-state-registry.json
+@@ -59,14 +59,6 @@
+         "limited-spotlight": "limited-spotlight"
+       }
+     },
+-    {
+-      "screenId": "general-detail-bloodline-v3-screen",
+-      "screenVersion": 4,
+-      "provider": "component-owned",
+-      "ownerComponent": "GeneralDetailComposite",
+-      "contentSource": "general-detail-overview-states-v1",
+-      "defaultState": "smoke-zhang-fei"
+-    },
+     {
+       "screenId": "general-detail-unified-screen",
+       "screenVersion": 1,
+diff --git a/tests/GeneralDetailDailyBoundary.test.ts b/tests/GeneralDetailDailyBoundary.test.ts
+index 355ec01a8..71382abd5 100644
+--- a/tests/GeneralDetailDailyBoundary.test.ts
++++ b/tests/GeneralDetailDailyBoundary.test.ts
+@@ -16,7 +16,7 @@ import { TestSuite, assert } from './TestRunner';
+ const UI_SPEC_DIR = path.resolve(__dirname, '../assets/resources/ui-spec');
+ 
+ /** 日常頁的 screen：只檢查這些 screen 指向的 layout 與 skin */
+-const DAILY_SCREENS = ['general-detail-bloodline-v3-screen', 'general-detail-unified-screen'];
++const DAILY_SCREENS = ['general-detail-unified-screen'];
+ 
+ const FORBIDDEN_KEY = /tween|anim|marquee|autoscroll|autoplay|loop|pulse|flicker|particle|breath/i;
+ const FORBIDDEN_NAME = /phantom|ghost|marquee|ticker|虛影|跑馬燈|幻影/i;
+diff --git a/tests/fixtures/bloodline-art-review-checklist.json b/tests/fixtures/bloodline-art-review-checklist.json
+index d03a3fe55..168115ec8 100644
+--- a/tests/fixtures/bloodline-art-review-checklist.json
++++ b/tests/fixtures/bloodline-art-review-checklist.json
+@@ -6,7 +6,6 @@
+       "bloodline-mirror-awakening-screen",
+       "bloodline-mirror-loading-screen",
+       "general-bloodline-vignette-screen",
+-      "general-detail-bloodline-v3-screen",
+       "spirit-card-detail-screen",
+       "spirit-codex-screen",
+       "spirit-tally-detail-screen"
+diff --git a/tools_node/.ui-spec-snapshot.json b/tools_node/.ui-spec-snapshot.json
+index 20d8c4889..91284d3ce 100644
+--- a/tools_node/.ui-spec-snapshot.json
++++ b/tools_node/.ui-spec-snapshot.json
+@@ -167,14 +167,6 @@
+     "hash": "f90955e72945c30b",
+     "nodeCount": 1
+   },
+-  "layouts/gacha-shop-ds3.json": {
+-    "hash": "c87b8580228a8480",
+-    "nodeCount": 1
+-  },
+-  "layouts/gacha-shop-ds3.layout.json": {
+-    "hash": "c87b8580228a8480",
+-    "nodeCount": 1
+-  },
+   "layouts/gear-slot-picker-main.json": {
+     "hash": "3fb1b48e98c79f25",
+     "nodeCount": 1
+@@ -183,10 +175,6 @@
+     "hash": "8fbe675a4326c439",
+     "nodeCount": 1
+   },
+-  "layouts/general-detail-bloodline-v3-main.json": {
+-    "hash": "4f6f8026807526fb",
+-    "nodeCount": 1
+-  },
+   "layouts/general-detail-main.json": {
+     "hash": "2b1a08d22b2eff81",
+     "nodeCount": 1
+@@ -659,18 +647,10 @@
+     "hash": "070b1d997e8e1f1f",
+     "nodeCount": 1
+   },
+-  "skins/gacha-shop-ds3.skin.json": {
+-    "hash": "9b0ae8aeabaf5631",
+-    "nodeCount": 1
+-  },
+   "skins/general-bloodline-vignette-default.json": {
+     "hash": "b456756d6cb30d4c",
+     "nodeCount": 1
+   },
+-  "skins/general-detail-bloodline-v3-default.json": {
+-    "hash": "f2a8324e96a06424",
+-    "nodeCount": 1
+-  },
+   "skins/general-detail-default.json": {
+     "hash": "348575a797d43c6f",
+     "nodeCount": 1
+@@ -1219,26 +1199,10 @@
+     "hash": "73b3a4c5d01b878e",
+     "nodeCount": 1
+   },
+-  "screens/gacha-shop-ds3.interaction.json": {
+-    "hash": "8896ade4d3cbbb0d",
+-    "nodeCount": 0
+-  },
+-  "screens/gacha-shop-ds3.json": {
+-    "hash": "a856aad42450c192",
+-    "nodeCount": 1
+-  },
+-  "screens/gacha-shop-ds3.runtime-version.json": {
+-    "hash": "ad9d1de251ce0529",
+-    "nodeCount": 0
+-  },
+   "screens/general-bloodline-vignette-screen.json": {
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+   },
+-  "screens/general-detail-bloodline-v3-screen.json": {
+-    "hash": "6e3f7a465402034d",
+-    "nodeCount": 1
+-  },
+   "screens/general-detail-screen.json": {
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+diff --git a/tools_node/capture-ui-screens.js b/tools_node/capture-ui-screens.js
+index c62a8814d..847746355 100644
+--- a/tools_node/capture-ui-screens.js
++++ b/tools_node/capture-ui-screens.js
+@@ -53,7 +53,6 @@ const targets = [
+     { id: 'GeneralDetailAptitude', screenId: 'general-detail-unified-screen', targetIndex: 16, uiVariant: 'unified', uiSourceDir: 'general-detail-aptitude', runtimeScreenId: 'GeneralDetailAptitude' },
+     { id: 'GeneralDetailAptitudeDs3', screenId: 'general-detail-unified-screen', targetIndex: 16, uiVariant: 'ds3', previewVariant: 'zhang-fei', uiSourceDir: 'character-ds3', runtimeScreenId: 'character-ds3-main' },
+     { id: 'GeneralDetailOverviewZhenJi', screenId: 'general-detail-unified-screen', targetIndex: 6, uiVariant: 'unified', previewVariant: 'zhen-ji', uiSourceDir: 'general-detail-overview', runtimeScreenId: 'GeneralDetailOverview' },
+-    { id: 'GeneralDetailBloodlineV3', screenId: 'general-detail-bloodline-v3-screen', targetIndex: 6, uiSourceDir: 'general-detail-bloodline-v3', runtimeScreenId: 'GeneralDetailBloodlineV3', hiddenAlias: true },
+     { id: 'SpiritTallyDetail', screenId: 'spirit-tally-detail-screen', targetIndex: 7, uiSourceDir: 'spirit-tally-detail', runtimeScreenId: 'SpiritTallyDetail' },
+     { id: 'GeneralList', screenId: 'general-list-screen', targetIndex: 8, uiSourceDir: 'general-list', runtimeScreenId: 'GeneralList' },
+     { id: 'GeneralListNpcDialogueDev', screenId: 'general-list-screen', targetIndex: 21, previewVariant: 'zhang-fei', uiSourceDir: 'general-list', runtimeScreenId: 'GeneralListNpcDialogueDev' },
+diff --git a/tools_node/check-general-detail-overview-regression.js b/tools_node/check-general-detail-overview-regression.js
+index fdae806a2..3bd83003a 100644
+--- a/tools_node/check-general-detail-overview-regression.js
++++ b/tools_node/check-general-detail-overview-regression.js
+@@ -4,8 +4,6 @@ const fs = require('fs');
+ const path = require('path');
+ 
+ const projectRoot = path.resolve(__dirname, '..');
+-const layoutPath = path.join(projectRoot, 'assets/resources/ui-spec/layouts/general-detail-bloodline-v3-main.json');
+-const skinPath = path.join(projectRoot, 'assets/resources/ui-spec/skins/general-detail-bloodline-v3-default.json');
+ const overviewContractPath = path.join(projectRoot, 'assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json');
+ const overviewFragmentPath = path.join(projectRoot, 'assets/resources/ui-spec/fragments/layouts/gd-tab-overview.json');
+ // unified-only 階段：OverviewShell 相容層已刪除，Overview 內容改由 OverviewChild + content contract 綁定。
+@@ -75,8 +73,6 @@ function collectPaths(node, prefix = '') {
+ }
+ 
+ const failures = [];
+-const layout = readJson(layoutPath);
+-const skin = readJson(skinPath);
+ const overviewContract = readJson(overviewContractPath);
+ const overviewFragment = readJson(overviewFragmentPath);
+ const unifiedLayout = readJson(unifiedLayoutPath);
+@@ -119,18 +115,10 @@ const htmlParitySummarySources = {
+ const htmlParitySummaryFields = Object.keys(htmlParitySummarySources);
+ 
+ // $ref 展開（解析後與靜態 JSON 行為一致）
+-resolveRefs(layout.root);
+ resolveRefs(overviewFragment);
+ 
+-const allPaths = new Set(collectPaths(layout.root));
+ const overviewFragmentPaths = new Set(collectPaths(overviewFragment));
+ 
+-function requirePath(nodePath) {
+-    if (!allPaths.has(`GeneralDetailBloodlineRoot/${nodePath}`)) {
+-        failures.push(`layout 缺少必要節點：GeneralDetailBloodlineRoot/${nodePath}`);
+-    }
+-}
+-
+ function requireContractPath(nodePath) {
+     const contractFields = overviewContract?.fields && typeof overviewContract.fields === 'object'
+         ? Object.values(overviewContract.fields)
+@@ -146,41 +134,6 @@ function requireUnifiedAlias(fieldKey, nodePath) {
+     }
+ }
+ 
+-// ─── 1. 血脈欄位 stretch widget 檢查 ─────────────────────────────────
+-const bloodlineFields = findNodeByName(layout.root, 'BloodlineSummaryFields');
+-if (!bloodlineFields?.widget || bloodlineFields.widget.left === undefined || bloodlineFields.widget.right === undefined) {
+-    failures.push('BloodlineSummaryFields 必須使用 left/right stretch widget，避免整組血脈欄位再次向左漂移');
+-}
+-
+-const awakeningGroup = findNodeByName(layout.root, 'AwakeningProgressGroup');
+-if (!awakeningGroup?.widget || awakeningGroup.widget.left !== 0 || awakeningGroup.widget.right !== 0) {
+-    failures.push('AwakeningProgressGroup 必須使用 left/right stretch widget，避免進度列與標籤寬度不一致');
+-}
+-
+-for (const name of ['BloodlineTitle', 'BloodlineName', 'AwakeningLabel', 'PersonalityLabel', 'PersonalityValue']) {
+-    const node = findNodeByName(layout.root, name);
+-    if (!node?.widget || node.widget.left !== 0 || node.widget.right !== 0) {
+-        failures.push(`${name} 必須保留 left/right stretch widget`);
+-    }
+-}
+-
+-// ─── 2. 摘要卡寬度守門 ──────────────────────────────────────────────
+-function parsePercent(value) {
+-    return typeof value === 'string' && value.endsWith('%') ? Number.parseFloat(value) : NaN;
+-}
+-const roleCard = findNodeByName(layout.root, 'RoleCard');
+-const roleCardPercent = parsePercent(roleCard?.width);
+-if (!(roleCardPercent >= 26)) {
+-    failures.push(`RoleCard 寬度應至少 26%（現為 ${roleCard?.width}），避免中間摘要卡再次擠壓到正文`);
+-}
+-const summaryCardPercents = ['CoreStatsCard', 'RoleCard', 'TraitCard']
+-    .map((name) => parsePercent(findNodeByName(layout.root, name)?.width));
+-if (summaryCardPercents.some((value) => Number.isNaN(value))) {
+-    failures.push('CoreStatsCard / RoleCard / TraitCard 寬度都應使用百分比');
+-} else if (summaryCardPercents.reduce((sum, value) => sum + value, 0) > 100) {
+-    failures.push(`三張摘要卡寬度總和 ${summaryCardPercents.join('% + ')}% 超過 100%`);
+-}
+-
+ // ─── 3. 摘要卡正文：HTML parity 格狀 / 條列節點 ─────────────────────
+ // OverviewChild 直接寫入的 OverviewSummaryModules 路徑，必須都存在於 unified fragment
+ for (const match of overviewChildCode.matchAll(/'(OverviewSummaryModules\/[^']+)'/g)) {
+@@ -195,93 +148,6 @@ for (const [fieldKey, sourceKey] of Object.entries(htmlParitySummarySources)) {
+     }
+ }
+ 
+-if (!skin.slots?.['gdv3.label.cardBodySummary']) {
+-    failures.push('skin 缺少 gdv3.label.cardBodySummary style');
+-}
+-
+-// ─── 4. Widget stretch 彈性尺寸檢查 ─────────────────────────────────
+-// 摘要卡 value labels 必須使用 Widget top+bottom 彈性拉伸，不可使用固定 height
+-for (const name of ['CoreStatsValue', 'RoleValue', 'TraitValue']) {
+-    const node = findNodeByName(layout.root, name);
+-    if (!node) continue;
+-    if (!node.widget || node.widget.top === undefined || node.widget.bottom === undefined) {
+-        failures.push(`${name} 必須使用 widget top+bottom 彈性拉伸，不可使用固定 height（防止文字超框回歸）`);
+-    }
+-    if (node.height !== undefined) {
+-        failures.push(`${name} 不應有固定 height（現為 ${node.height}），應由 widget top+bottom 自動計算`);
+-    }
+-}
+-
+-// BloodlineBody 也必須使用 Widget stretch
+-const bloodlineBody = findNodeByName(layout.root, 'BloodlineBody');
+-if (bloodlineBody) {
+-    if (!bloodlineBody.widget || bloodlineBody.widget.top === undefined || bloodlineBody.widget.bottom === undefined) {
+-        failures.push('BloodlineBody 必須使用 widget top+bottom 彈性拉伸');
+-    }
+-    if (bloodlineBody.height !== undefined) {
+-        failures.push(`BloodlineBody 不應有固定 height（現為 ${bloodlineBody.height}），應由 widget stretch 自動計算`);
+-    }
+-}
+-
+-// BloodlineCrestCarrier 也必須使用 Widget stretch
+-const crestCarrier = findNodeByName(layout.root, 'BloodlineCrestCarrier');
+-if (crestCarrier) {
+-    if (!crestCarrier.widget || crestCarrier.widget.top === undefined || crestCarrier.widget.bottom === undefined) {
+-        failures.push('BloodlineCrestCarrier 必須使用 widget top+bottom 彈性拉伸');
+-    }
+-}
+-
+-// ─── 5. 卡片不應使用 vertical layout（改用 Widget 定位） ─────────────
+-for (const cardName of ['CoreStatsCard', 'RoleCard', 'TraitCard', 'BloodlineSummaryCard', 'BloodlineCrestCard']) {
+-    const card = findNodeByName(layout.root, cardName);
+-    if (card?.layout) {
+-        failures.push(`${cardName} 不應使用 layout（改用 Widget 定位子節點），目前仍有 layout.type="${card.layout.type}"`);
+-    }
+-}
+-
+-// ─── 6. Layout 容器子節點溢出靜態檢查 ───────────────────────────────
+-function checkLayoutOverflow(node, path) {
+-    if (!node || !node.layout || !node.children) return;
+-    const isV = node.layout.type === 'vertical';
+-    const isH = node.layout.type === 'horizontal';
+-    if (!isV && !isH) return;
+-
+-    const containerSize = isV ? (node.height || 0) : (node.width || 0);
+-    if (typeof containerSize !== 'number' || containerSize <= 0) return;
+-
+-    const padStart = isV ? (node.layout.paddingTop || 0) : (node.layout.paddingLeft || 0);
+-    const padEnd = isV ? (node.layout.paddingBottom || 0) : (node.layout.paddingRight || 0);
+-    const spacing = node.layout.spacing || 0;
+-
+-    let totalChild = 0;
+-    let count = 0;
+-    for (const child of node.children) {
+-        const size = isV ? child.height : child.width;
+-        if (typeof size === 'number') {
+-            totalChild += size;
+-            count++;
+-        }
+-    }
+-    const totalSpacing = Math.max(0, count - 1) * spacing;
+-    const available = containerSize - padStart - padEnd;
+-    const required = totalChild + totalSpacing;
+-    if (required > available) {
+-        failures.push(
+-            `[靜態溢出] ${path} 子節點總尺寸 ${required}px 超出容器可用 ${available}px（溢出 ${required - available}px）`
+-        );
+-    }
+-}
+-
+-function walkAndCheck(node, path) {
+-    if (!node) return;
+-    const currentPath = path ? `${path}/${node.name}` : node.name;
+-    checkLayoutOverflow(node, currentPath);
+-    for (const child of node.children || []) {
+-        walkAndCheck(child, currentPath);
+-    }
+-}
+-walkAndCheck(layout.root, '');
+-
+ // ─── 7. 關鍵節點路徑與 content contract 綁定 ──────────────────────────────────
+ 
+ for (const nodePath of [
+@@ -291,7 +157,6 @@ for (const nodePath of [
+     'InfoContent/BloodlineOverviewModules/BloodlineRow/BloodlineUnifiedCard/BloodlineSummaryCard/BloodlineSummaryFields/BloodlineTitle',
+     'InfoContent/BloodlineOverviewModules/BloodlineRow/BloodlineUnifiedCard/BloodlineSummaryCard/BloodlineSummaryFields/PersonalityLabel'
+ ]) {
+-    requirePath(nodePath);
+     requireContractPath(nodePath);
+ }
+ 
