@@ -1,0 +1,162 @@
+diff --git a/assets/scripts/ui/coreux/AcademyMobilePanels.ts b/assets/scripts/ui/coreux/AcademyMobilePanels.ts
+index f425502f0..d9fbef6db 100644
+--- a/assets/scripts/ui/coreux/AcademyMobilePanels.ts
++++ b/assets/scripts/ui/coreux/AcademyMobilePanels.ts
+@@ -8,7 +8,7 @@
+  */
+ import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ import { sessionClip } from './AcademySessionLayout';
+-import { CONFIRM_RED } from './AcademyMobileSkin';
++import { BUTTON, CARD, CONFIRM_RED, SKIN, flat } from './AcademyMobileSkin';
+ import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames, type AcademyOutingScreen } from './AcademyOutingPageLayout';
+ import { academyShopMobileItems } from './AcademyShopMobileLayout';
+ import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
+@@ -72,6 +72,72 @@ function fullButton(out: UxItem[], regions: MobileRegion[], name: string, action
+     regions.push({ name, rect: rectOf(x, y, w, TAP) });
+ }
+ 
++/** 清談手牌的字級：直拿邏輯單位約等於 css px，一律不小於 18 */
++const HAND_FONT = 18;
++/** 手牌一列最矮高度：放不下時縮列高，不丟牌 */
++const HAND_ROW_MIN = 48;
++
++/** 藍白風（同直拿入學頁）的按鈕 */
++function skinButton(
++    out: UxItem[], regions: MobileRegion[], name: string, action: string, paint: typeof BUTTON.white, label: string,
++    r: UxRect, o: { disabled?: boolean; sub?: string; icon?: 'left' } = {},
++): void {
++    out.push({
++        k: 'button', name, action, style: 'row', paint, offPaint: BUTTON.off, label, size: HAND_FONT, disabled: o.disabled, icon: o.icon,
++        ...(o.sub ? { sub: o.sub, subSize: HAND_FONT } : {}), x: r.x, y: r.y, w: r.w, h: r.h,
++    });
++    regions.push({ name, rect: r });
++}
++
++/** 清談大會／待收新牌的手牌頁：標題卡、（有內容才出的）說明卡、手牌、底部按鈕 */
++function handScreen(
++    fr: ReturnType<typeof frameOf>, art: MobileArt, mobile: AcademyMobileData, ex: AcademySessionExtra,
++    panel: NonNullable<AcademySessionExtra['panel']>, backLabel: string,
++): AcademyMobileScreen {
++    const out: UxItem[] = [];
++    const regions: MobileRegion[] = [];
++    const { f, sx, sw, top, bottom, titleW } = fr;
++    const x = sx + PAD;
++    const w = sw - PAD * 2;
++    const stat = (ex.courses.find((c) => c.selected)?.stat as AcademyStatKey | undefined) ?? mobile.courses[0]?.stat ?? 'str';
++    const scenes = art.sceneOf(stat);
++    out.push({ k: 'box', style: 'cover', paint: flat(SKIN.sky, 0), x: 0, y: 0, w: f.w, h: f.h });
++    if (scenes.length > 0) out.push({ k: 'image', path: scenes[0], alts: scenes.slice(1), bright: 1, x: 0, y: 0, w: f.w, h: f.h });
++    out.push({ k: 'box', style: 'paper', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
++
++    const skinText = (text: string, r: UxRect): void => {
++        out.push({ k: 'text', text, size: HAND_FONT, color: 'ink', tint: SKIN.ink, bold: true, wrap: true, align: 'left', valign: 'middle', ...r });
++    };
++    out.push({ k: 'box', style: 'paper', paint: CARD, x, y: top, w: titleW - 4, h: TAP });
++    skinText(panel.title, rectOf(x + 10, top + 4, titleW - 24, TAP - 8));
++    // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
++    skinButton(out, regions, 'MobileBack', 'leave', BUTTON.blue, backLabel, rectOf(fr.backX, top, BACK_W, TAP), { icon: 'left' });
++
++    let cardsTop = top + TAP + GAP;
++    if (panel.body.trim()) {
++        const bodyH = 96;
++        out.push({ k: 'box', style: 'paper', paint: CARD, x, y: cardsTop, w, h: bodyH });
++        skinText(panel.body, rectOf(x + 12, cardsTop + 6, w - 24, bodyH - 12));
++        cardsTop += bodyH + GAP;
++    }
++    const cards = panel.cards ?? [];
++    const btnsH = panel.buttons.length * (TAP + GAP);
++    const step = Math.max(HAND_ROW_MIN + GAP, Math.min(TAP + GAP, Math.floor((bottom - btnsH - cardsTop) / Math.max(1, cards.length))));
++    cards.forEach((card: SessionPanelButton, i) => {
++        const rowH = step - GAP;
++        // 高度夠才放第二行（效果），矮畫面只留牌名那行
++        const sub = card.effect && rowH >= 56 ? sessionClip(card.effect, HAND_FONT, w - 24) : undefined;
++        skinButton(out, regions, `MobileCard${i}`, card.action, card.picked ? BUTTON.gold : BUTTON.white,
++            sessionClip(card.label.replace(/\n/g, '　'), HAND_FONT, w - 24), rectOf(x, cardsTop + i * step, w, rowH), { disabled: !card.enabled, sub });
++    });
++    panel.buttons.forEach((b, i) => {
++        const paint = b.confirming ? CONFIRM_RED : i === 0 ? BUTTON.green : BUTTON.white;
++        skinButton(out, regions, `MobilePanel${i}`, b.action, paint, sessionClip(b.label, HAND_FONT, w - 24),
++            rectOf(x, bottom - btnsH + i * (TAP + GAP), w, TAP), { disabled: !b.enabled, sub: b.effect });
++    });
++    return { frame: f, items: out, fx: [], regions };
++}
++
+ /** 覆蓋面板；沒有任何覆蓋時回 null */
+ export function academyMobilePanelScreen(
+     width: number, height: number, insets: UxInsets, view: AcademySessionPageView, ex: AcademySessionExtra, mobile: AcademyMobileData, opts: MobilePanelOptions,
+@@ -118,29 +184,7 @@ export function academyMobilePanelScreen(
+     if (ex.menu) return page(academyOutingMenuPage(width, height, insets, ex.menu, names));
+ 
+     const panel = ex.panel;
+-    if (panel && (panel.cards?.length ?? 0) > 0) {
+-        backdrop(out, fr.f, opts.art, mobile, ex);
+-        const cards = panel.cards ?? [];
+-        txt(out, panel.title, 20, 'cream', rectOf(x, top, titleW, TAP), { bold: true, align: 'left' });
+-        const bodyY = top + TAP + GAP;
+-        const bodyH = 96;
+-        out.push({ k: 'box', style: 'paper', x, y: bodyY, w, h: bodyH });
+-        const fit = uxFitText(panel.body, w - 24, bodyH - 12, 16, FONT);
+-        out.push({ k: 'text', text: panel.body, size: fit.size, color: 'ink', wrap: true, valign: 'top', align: 'left', x: x + 12, y: bodyY + 6, w: w - 24, h: bodyH - 12 });
+-        const cardRowH = TAP + GAP;
+-        const btnsH = panel.buttons.length * cardRowH;
+-        const cardsTop = bodyY + bodyH + GAP;
+-        const cardsFit = Math.max(0, Math.floor((bottom - btnsH - cardsTop) / cardRowH));
+-        cards.slice(0, cardsFit).forEach((c: SessionPanelButton, i) => {
+-            fullButton(out, regions, `MobileCard${i}`, c.action, c.picked ? 'gold' : 'row', sessionClip(c.label, 18, w - 24), !c.enabled, x, cardsTop + i * cardRowH, w, c.effect);
+-        });
+-        panel.buttons.forEach((b, i) => {
+-            fullButton(out, regions, `MobilePanel${i}`, b.action, i === 0 ? 'gold' : 'row', sessionClip(b.label, 18, w - 24), !b.enabled, x, bottom - btnsH + i * cardRowH, w, b.effect, b.confirming);
+-        });
+-        // 返回＝暫離（進度保留）：不可借用面板按鈕，否則會放棄新牌或略過清談
+-        backButton(out, regions, fr, 'leave', T('back', '返回'));
+-        return { frame: fr.f, items: out, fx: [], regions };
+-    }
++    if (panel && (panel.cards?.length ?? 0) > 0) return handScreen(fr, opts.art, mobile, ex, panel, T('back', '返回'));
+ 
+     return null;
+ }
+diff --git a/tests/AcademyDebateBlue1228.test.ts b/tests/AcademyDebateBlue1228.test.ts
+new file mode 100644
+index 000000000..c19ad6d44
+--- /dev/null
++++ b/tests/AcademyDebateBlue1228.test.ts
+@@ -0,0 +1,39 @@
++// 清談大會直拿：藍白風、空框不出、牌不丟、字不小於 18
++import { TestSuite, assert } from './TestRunner';
++import { academyMobilePanelScreen } from '../assets/scripts/ui/coreux/AcademyMobilePanels';
++
++export function createAcademyDebateBlue1228Suite(): TestSuite {
++    const suite = new TestSuite('AcademyDebateBlue1228');
++    const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
++    const card = (i: number) => ({ action: `card:${i}`, label: `策名${i}\n2★ 辯力 20`, effect: '', enabled: true, picked: i === 0 });
++    const screen = (body: string, h: number) => {
++        const panel = {
++            title: '清談大會：選 3 張策論牌（已選 0 張）', body, cards: [0, 1, 2, 3, 4].map(card),
++            buttons: [{ action: 'debate', label: '開講', enabled: false }, { action: 'skip', label: '略過', enabled: true }],
++        };
++        const ex = { panel, courses: [] } as never;
++        return academyMobilePanelScreen(375, h, NONE, {} as never, ex, { courses: [] } as never,
++            { art: { sceneOf: () => [] } as never, lookup: (k: string) => k, helpOpen: false, helpTitle: '', helpBody: '', helpClose: '' })!;
++    };
++
++    suite.test('沒有內容就不畫說明框；五張牌都在、不出畫面', () => {
++        for (const h of [640, 812]) {
++            const s = screen('', h);
++            const cards = s.regions.filter((r) => r.name.startsWith('MobileCard'));
++            assert.equals(5, cards.length, String(h));
++            for (const r of s.regions) assert.isTrue(r.rect.y + r.rect.h <= s.frame.h && r.rect.x + r.rect.w <= s.frame.w, `${h} ${r.name} ${JSON.stringify(r.rect)} ${s.frame.w}x${s.frame.h}`);
++            const panel0 = s.regions.find((r) => r.name === 'MobilePanel0')!;
++            assert.isTrue(cards[4].rect.y + cards[4].rect.h <= panel0.rect.y, '牌和底部按鈕不重疊');
++        }
++        assert.equals(screen('', 812).items.filter((i) => i.k === 'box').length + 1, screen('有紀錄', 812).items.filter((i) => i.k === 'box').length);
++    });
++
++    suite.test('不用舊棕樣式、字不小於 18', () => {
++        for (const item of screen('', 812).items) {
++            if (item.k === 'button') assert.isTrue(!!item.paint && (item.size ?? 0) >= 18, item.name);
++            if (item.k === 'text') assert.isTrue(item.size >= 18 && !!item.tint, item.text);
++        }
++    });
++
++    return suite;
++}
