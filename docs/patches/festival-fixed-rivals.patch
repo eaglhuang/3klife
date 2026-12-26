@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/core/systems/nurture/AcademyFestivalClaim.ts b/assets/scripts/core/systems/nurture/AcademyFestivalClaim.ts
+index 62baf7663..b68c6cf5a 100644
+--- a/assets/scripts/core/systems/nurture/AcademyFestivalClaim.ts
++++ b/assets/scripts/core/systems/nurture/AcademyFestivalClaim.ts
+@@ -2,7 +2,7 @@
+  * AcademyFestivalClaim — 風華祭排名賽接上修業快照：組 8 人名單、算結果、發一次獎（純函式，不依賴 cc、不寫存檔）。
+  *
+  * - 學員五維＝現值 ÷ 單項上限 × 100；心情取存檔值（缺值 60）。
+- * - 同團與對手：每人一個固定的實力浮動（學員五維 ±10%）；心情以 60 為底 ±10（不跟著學員心情走，心情好壞才有差）。
++ * - 同團與對手：五維以固定基準（ACADEMY_FESTIVAL_NPC_STAT_BASE）為中心、每人一個固定的實力浮動 ±10%，不跟著學員走；心情以 60 為底 ±10（不跟著學員心情走，心情好壞才有差）。
+  * - 種子只用入學根種子與學員 id：重整、重進都是同一場比賽。
+  * - 紀錄：開演前寫 {rank, rewardClaimed:false}（名次定案、還沒領），看完才發獎改 true；true 就原樣回傳，不重發。
+  * - 漏掉的比賽（已過第 31 回合仍未領）由流程在下次進學府或結業前補演。
+@@ -15,8 +15,10 @@ import { earnSnapshotKnowledge } from './AcademyKnowledgeLedger';
+ import { ACADEMY_GROWTH_RULES, clampMood } from './AcademyGrowthRules';
+ import { ACADEMY_STAT_CAP, ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStats } from './AcademyTypes';
+ 
+-/** 對手與同團的實力浮動（學員五維的 ±%） */
++/** 對手與同團的實力浮動（固定基準的 ±%） */
+ export const ACADEMY_FESTIVAL_NPC_STAT_SPREAD_PCT = 10;
++/** 對手五維基準（0–100）。固定值、不跟著學員走（使用者 1226 選定甲案：練得好就容易贏） */
++export const ACADEMY_FESTIVAL_NPC_STAT_BASE = 46;
+ /** 對手與同團的心情底值與浮動 */
+ export const ACADEMY_FESTIVAL_NPC_MOOD = 60;
+ export const ACADEMY_FESTIVAL_NPC_MOOD_SPREAD = 10;
+@@ -45,7 +47,7 @@ export function academyFestivalFieldOf(
+     const npcs = [...cast.teammates, ...cast.rivals].map((id, i): AcademyFestivalContestant => {
+         const factor = (100 + spread(ACADEMY_FESTIVAL_NPC_STAT_SPREAD_PCT, `stat-${i}`)) / 100;
+         const own = {} as AcademyStats;
+-        for (const key of ACADEMY_STAT_KEYS) own[key] = Math.min(100, stats[key] * factor);
++        for (const key of ACADEMY_STAT_KEYS) own[key] = Math.min(100, ACADEMY_FESTIVAL_NPC_STAT_BASE * factor);
+         return { id, stats: own, mood: clampMood(ACADEMY_FESTIVAL_NPC_MOOD + spread(ACADEMY_FESTIVAL_NPC_MOOD_SPREAD, `mood-${i}`)) };
+     });
+     return [{ id: snapshot.childId, stats, mood }, ...npcs];
+diff --git a/assets/scripts/core/systems/nurture/AcademyFestivalContest.ts b/assets/scripts/core/systems/nurture/AcademyFestivalContest.ts
+index 7f05ceeb2..bf375243d 100644
+--- a/assets/scripts/core/systems/nurture/AcademyFestivalContest.ts
++++ b/assets/scripts/core/systems/nurture/AcademyFestivalContest.ts
+@@ -4,7 +4,7 @@
+  * - 心情以 60 為中心收攏（只算偏離量的 35%）：同實力時心情 100 對 60 一對一約 70%、20 對 60 約 30%。
+  * - 8 人：學員（index 0）、3 位同團（1–3）、4 位對手（4–7）；共 4 回合（沿用 AcademyAutumnFestival）。
+  * - 每回合分數 = (70% × 五維分 + 30% × 心情) × (1 + 今日手感) × (1 + 回合運氣)。
+- *   · 五維分（0–100）= 魅力40、智力20、統率15、政治15、武力10 的加權平均；呼叫端須先把五維換算到 0–100。
++ *   · 五維分（0–100）= 魅力、智力、統率、政治、武力各 20 的平均；呼叫端須先把五維換算到 0–100。
+  *   · 運氣：每回合整數 -8%～+8%，由種子決定（同種子可重播）。
+  *   · 心情：存檔值向 60 收攏（60 + (心情−60)×35%）後計入，整場不變。
+  *   · 今日手感：每人每場抽一次整數 -14%～+14%，整場不變（使用者定案：同心情、實力高一成時一對一勝率 70%±2）。
+@@ -30,11 +30,11 @@ export const ACADEMY_FESTIVAL_MOOD_NEUTRAL = 60;
+ export const ACADEMY_FESTIVAL_MOOD_PULL_PCT = 35;
+ /** 五維權重（%，合計 100） */
+ export const ACADEMY_FESTIVAL_STAT_WEIGHT_PCT: Readonly<Record<AcademyStatKey, number>> = {
+-    cha: 40,
++    cha: 20,
+     int: 20,
+-    lea: 15,
+-    pol: 15,
+-    str: 10,
++    lea: 20,
++    pol: 20,
++    str: 20,
+ };
+ /** 運氣每回合上下限（%，整數均勻） */
+ export const ACADEMY_FESTIVAL_LUCK_PCT = 8;
+diff --git a/tests/AcademyFestivalClaim.test.ts b/tests/AcademyFestivalClaim.test.ts
+index ad088d82f..9b3d3aa48 100644
+--- a/tests/AcademyFestivalClaim.test.ts
++++ b/tests/AcademyFestivalClaim.test.ts
+@@ -123,19 +123,21 @@ export function createAcademyFestivalClaimSuite(): TestSuite {
+         assert.isFalse(buildKnowledgeLedgerView(createKnowledgeLedger()).income.some((r) => r.group === 'festival'));
+     });
+ 
+-    suite.test('名單：學員五維＝現值÷500×100；對手浮動 ±10% 且固定；對手心情不跟著學員走', () => {
++    suite.test('名單：學員五維＝現值÷500×100；對手五維固定基準 46 浮動 ±10%、不跟著學員走；對手心情不跟著學員走', () => {
+         const s = snapshot();
+         const field = academyFestivalFieldOf(s, cast(s));
+         assert.equals(8, field.length);
+         assert.equals(70, field[0].stats.cha);
+         assert.equals(80, field[0].mood);
+         for (const c of field.slice(1)) {
+-            assert.inRange(c.stats.cha, 70 * 0.9 - 1e-9, 70 * 1.1 + 1e-9);
++            for (const v of Object.values(c.stats)) assert.inRange(v, 46 * 0.9 - 1e-9, 46 * 1.1 + 1e-9);
+             assert.inRange(c.mood, 50, 70);
+         }
+         assert.equals(JSON.stringify(field), JSON.stringify(academyFestivalFieldOf(reload(s), cast(s))));
+         const sad = academyFestivalFieldOf({ ...s, mood: 10 }, cast(s));
+         assert.equals(JSON.stringify(field.slice(1)), JSON.stringify(sad.slice(1)));
++        const strong = academyFestivalFieldOf({ ...s, stats: { str: 500, int: 500, lea: 500, pol: 500, cha: 500 } }, cast(s));
++        assert.equals(JSON.stringify(field.slice(1)), JSON.stringify(strong.slice(1)));
+     });
+ 
+     const balanceOf = (s: AcademyStateSnapshot): number => readSnapshotKnowledgeLedger(s).balance;
+diff --git a/tests/AcademyFestivalContest.test.ts b/tests/AcademyFestivalContest.test.ts
+index 90fbbd7a0..fc2eed342 100644
+--- a/tests/AcademyFestivalContest.test.ts
++++ b/tests/AcademyFestivalContest.test.ts
+@@ -46,12 +46,12 @@ export function createAcademyFestivalContestSuite(): TestSuite {
+         assert.equals(8, ACADEMY_FESTIVAL_FIELD_SIZE);
+     });
+ 
+-    suite.test('五維權重：魅力40、智力20、統率15、政治15、武力10（全 100 → 100 分）', () => {
++    suite.test('五維權重：五項各 20（全 100 → 100 分）', () => {
+         assert.equals(100, festivalStatScore(flatStats(100)));
+         const onlyCha = { cha: 100, int: 0, lea: 0, pol: 0, str: 0 };
+-        assert.equals(40, festivalStatScore(onlyCha));
++        assert.equals(20, festivalStatScore(onlyCha));
+         const onlyStr = { cha: 0, int: 0, lea: 0, pol: 0, str: 100 };
+-        assert.equals(10, festivalStatScore(onlyStr));
++        assert.equals(20, festivalStatScore(onlyStr));
+     });
+ 
+     suite.test('同種子同輸入：逐回合分數完全一致（可重播）', () => {
