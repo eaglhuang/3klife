@@ -37,6 +37,10 @@ export function createRuleVerReleasedListSuite(): TestSuite {
         assert.equals('35,34,30', keptRuleVers(35).join(','));
     });
 
+    suite.test('v63 公開 37 後：伺服器 37 收 37、35、34（36 沒公開過）', () => {
+        assert.equals('37,35,34', keptRuleVers(37).join(','));
+    });
+
     suite.test('沒傳清單時與舊行為相同（數字往回算）', () => {
         assert.equals('30,29,28', keptRuleVers(30, 3, []).join(','));
         assert.isTrue(Array.isArray(RELEASED_RULE_VERS));
