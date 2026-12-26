@@ -1,0 +1,378 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index dbff51e356..8fb49454e1 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -361,7 +361,7 @@
+     },
+     {
+       "id": "yellow-turban-outskirts",
+-      "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定。",
++      "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
+       "firstYearStory": true,
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+@@ -370,7 +370,7 @@
+       "allowQuickResolve": "after-clear",
+       "difficulty": "easy",
+       "playerGeneralId": "zhao-yun",
+-      "enemyGeneralId": "zhang-liang-enemy",
++      "enemyGeneralId": "zhang-ning",
+       "backgroundId": "bg_normal_day",
+       "weather": "SUNNY",
+       "playerEquipment": [],
+@@ -383,8 +383,7 @@
+         ["plain", "plain", "plain", "forest", "plain", "plain", "plain", "plain"]
+       ],
+       "enemyInitialDeployment": [
+-        { "type": "infantry", "lane": 1 },
+-        { "type": "infantry", "lane": 3 }
++        { "type": "pikeman", "lane": 2 }
+       ]
+     }
+   ]
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index b14201b584..0fceb27844 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -18,6 +18,9 @@ export interface FirstYearFlowConfig {
+     martialLeadIds: readonly string[];
+ }
+ 
++/** 四季 1～4 的秋 */
++const AUTUMN = 3;
++
+ const SHIPPED = flowData as FirstYearFlowConfig;
+ let active: FirstYearFlowConfig = SHIPPED;
+ 
+@@ -62,6 +65,18 @@ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: re
+     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));
+ }
+ 
++/**
++ * 大廳挑「當前關卡」用的清單：新流程打贏劇情關之前，第一年春夏挑不到它，秋季起只剩它（敗北可重打；拖過第一年也一樣，才不會卡住）。
++ * 打贏後、舊存檔、開關關都原樣回傳。
++ */
++export function firstYearCurrentStages<T extends { id: string; firstYearStory?: boolean }>(
++    stages: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
++): readonly T[] {
++    const story = reworkSave ? stages.find((stage) => isFirstYearStoryStage(stage) && !cleared.has(stage.id)) : undefined;
++    if (!story) return stages;
++    return year === 1 && season < AUTUMN ? stages.filter((stage) => stage !== story) : [story];
++}
++
+ /** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */
+ export function firstYearStoryExemptIds(stage: { firstYearStory?: boolean } | null | undefined, reworkSave: boolean): readonly string[] {
+     return reworkSave && isFirstYearStoryStage(stage) ? active.youthIds : [];
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 2129b846e6..a015cedc65 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -153,7 +153,7 @@ import { uiString } from '../kit/UiKitNodes';
+ import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+-import { visibleStages } from '../../core/systems/FirstYearFlow';
++import { firstYearCurrentStages, visibleStages } from '../../core/systems/FirstYearFlow';
+ import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
+ import { DEFAULT_YEAR_END_DEFENSE, isYearEndDefenseDue, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
+ import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
+@@ -12468,10 +12468,13 @@ export class LobbyScene extends Component {
+         const cleared = new Set(services().session.clearedStageIds);
+         const season = services().session.gameTime.currentSeason;
+         // 一年六關按季開放（PROG-2-9421）：連環破前置與季節都要過；本季都打完時照舊回到清單第一關（可重打）
+-        const pending = this._encounters.find((e) => !cleared.has(e.id)
+-            && isStageUnlocked(e.id, this._encounters, cleared)
++        // 第一年新流程：黃巾關打贏前，秋季起只回這一關
++        const session = services().session;
++        const stages = firstYearCurrentStages(this._encounters, session.isReworkSave(), session.gameTime.currentYear, season, cleared);
++        const pending = stages.find((e) => !cleared.has(e.id)
++            && isStageUnlocked(e.id, stages, cleared)
+             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
+-        const current = pending ?? this._encounters[0];
++        const current = pending ?? stages[0];
+         services().session.setStoryStage(current);
+         return current;
+     }
+@@ -12482,7 +12485,8 @@ export class LobbyScene extends Component {
+         if (!schedule) return null;
+         const cleared = new Set(services().session.clearedStageIds);
+         const season = services().session.gameTime.currentSeason;
+-        const next = this._encounters.find((e) => !cleared.has(e.id) && isStageUnlocked(e.id, this._encounters, cleared));
++        const stages = firstYearCurrentStages(this._encounters, services().session.isReworkSave(), services().session.gameTime.currentYear, season, cleared);
++        const next = stages.find((e) => !cleared.has(e.id) && isStageUnlocked(e.id, stages, cleared));
+         if (!next || isStageSeasonOpen(schedule, next.id, season)) return null;
+         return seasonLockedHint(next.name, stageOpenSeason(schedule, next.id) ?? 5);
+     }
+diff --git a/tests/FirstYearAutoBattleSim.ts b/tests/FirstYearAutoBattleSim.ts
+new file mode 100644
+index 0000000000..56a0eb5283
+--- /dev/null
++++ b/tests/FirstYearAutoBattleSim.ts
+@@ -0,0 +1,133 @@
++/**
++ * FirstYearAutoBattleSim — 黃巾關委任代打的無頭整場模擬（工項 7；真的 GameSession＋BattleController）
++ * 照 BattleScene 的開戰順序接線、照 TurnFlowManager 的回合順序推進；演出與單挑面板略過（單挑照 autoReply 代答）。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import {
++    buildOrderLoyalty, configureBondMorale, createGeneral, loadBattleSkillMetadata, loadEnemyScale, loadEncounter,
++    playerPowerOfGeneral, resolveBattleSortieInput,
++} from '../assets/scripts/battle/views/BattleSceneLoader';
++import { resolveAiDifficulty } from '../assets/scripts/core/systems/AiSpCharge';
++import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams';
++
++const DATA = join(__dirname, '..', 'assets/resources');
++const readData = (path: string): any => JSON.parse(readFileSync(join(DATA, `${path}.json`), 'utf8'));
++export const YELLOW_TURBAN = 'yellow-turban-outskirts';
++
++export interface SimSetup {
++    seed: number;
++    lead: string;
++    companions: readonly string[];
++    /** true＝開局第一仗（教學規則，實際玩到的情況）；false＝先前已打贏過別關 */
++    tutorial: boolean;
++    /** 覆寫關卡欄位（試數值用） */
++    patch?: Partial<EncounterConfig>;
++}
++
++export interface SimResult {
++    result: string;
++    turns: number;
++    companions: string[];
++}
++
++function seeded(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = Math.imul(a ^ (a >>> 15), 1 | a);
++        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++/** 呼叫端要先打開第一年開關；結束後資料讀取與亂數還原 */
++export async function simulateStoryBattle(setup: SimSetup): Promise<SimResult> {
++    services().initialize();
++    const resource = services().resource as any;
++    const originalLoad = resource.loadJson;
++    resource.loadJson = async (path: string) => readData(path);
++    try {
++        const session = services().session;
++        const generals = readData('data/generals') as GeneralConfig[];
++        session.setRosterStore(new InMemoryRosterStore());
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(generals);
++        session.configureFamily(readData('data/family-config'));
++        session.setRandomSource(seeded(setup.seed));
++        await session.startNewGameWithStarters(setup.seed, generals);
++
++        const loaded = (await loadEncounter(YELLOW_TURBAN))!;
++        const encounter: EncounterConfig = { ...loaded, ...setup.patch };
++        session.setStoryStage(encounter);
++        await session.setLeadGeneral(setup.lead);
++        const [first, second] = setup.companions;
++        const check = second
++            ? session.setSortieSupport(first, second, setup.lead)
++            : session.setSortieSupport(null, first, setup.lead);
++        if (!check.ok) throw new Error(`隨行編制不合法 ${JSON.stringify(check)}`);
++
++        const ctrl = new BattleController();
++        ctrl.historicalPairs = null;
++        await services().loadHistoricalPairs();
++        ctrl.historicalPairs = services().historicalPairTable();
++        ctrl.dynamicRelations = session.dynamicRelations.snapshot();
++        await ctrl.loadData();
++        await Promise.all([services().loadSkills(), services().loadSeasonModifiers(), loadBattleSkillMetadata()]);
++
++        const difficulty = resolveAiDifficulty(undefined, encounter.difficulty);
++        const pg = await createGeneral(session.resolveLeadGeneralId(encounter.playerGeneralId), Faction.Player);
++        const enemyScale = await loadEnemyScale(encounter.id, difficulty, session.aiAdaptiveStreak, playerPowerOfGeneral(pg), encounter.enemyGeneralId);
++        const eg = await createGeneral(encounter.enemyGeneralId, Faction.Enemy, enemyScale);
++        ctrl.initBattle(pg, eg, encounter.terrain, encounter.weather as any, encounter.battleTactic, difficulty, enemyScale?.difficulty.difficultyBonus ?? 0);
++        ctrl.applyBasicTroopRules();
++        ctrl.tutorialBattle = setup.tutorial;
++        if (enemyScale) ctrl.configureAiDifficulty(enemyScale.difficulty);
++        ctrl.applyEnemyInitialDeployment(encounter.enemyInitialDeployment);
++        const sortie = resolveBattleSortieInput(pg, 'lobby')!;
++        ctrl.configureSortie(sortie.input, { preview: sortie.preview });
++        ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
++        ctrl.sortieLineupIds = [pg.id];
++        configureBondMorale(ctrl, encounter.battleKind, pg.id);
++
++        // 底排參謀官／後勤官的主動技與自動施放（BattleUIBridge._syncSupportRow 同一套接線）
++        const support = session.getSortieSupportSummary(pg.id);
++        const slots = (g: any) => g?.tacticSlots;
++        const who = (g: any) => (g ? { id: g.id, name: g.name } : null);
++        const cooldown = readData('data/battle-support-row').defaultActiveCooldownTurns;
++        ctrl.configureSupportActiveSkills({ strategist: slots(pg), staff: slots(support.strategist), logistics: slots(support.deputy) }, cooldown,
++            { strategist: who(pg), staff: who(support.strategist), logistics: who(support.deputy) });
++        ctrl.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
++        ctrl.runDeputyAutoCast();
++        ctrl.setDelegateEnabled(true);
++
++        const duel = (): void => {
++            const request = ctrl.offerDuelChoice();
++            if (request) ctrl.answerDuelChoice(request.id, request.autoReply);
++        };
++        let result = 'ongoing';
++        let turns = 0;
++        while (result === 'ongoing' && turns < 60) {
++            turns++;
++            result = ctrl.resolvePlayerTurn();
++            if (result === 'ongoing') { duel(); result = ctrl.resolveEnemyTurn(); }
++            if (!ctrl.state.battleEndAnnounced) { duel(); result = ctrl.finalizeEnemyTurn(); }
++        }
++        return {
++            result,
++            turns,
++            companions: [support.strategist?.id, support.deputy?.id].filter((id): id is string => !!id),
++        };
++    } finally {
++        resource.loadJson = originalLoad;
++        services().session.setRandomSource(Math.random);
++    }
++}
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index e242e10825..ca0d57284c 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -308,7 +308,7 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+         const stages = encounterData();
+         const stage = stages.find((e) => e.id === YELLOW)!;
+         same([YELLOW], stages.filter((e) => e.firstYearStory).map((e) => e.id));
+-        same(['field', 'bg_normal_day', 'SUNNY', 'zhang-liang-enemy', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
++        same(['field', 'bg_normal_day', 'SUNNY', 'zhang-ning', 'easy'], [stage.battleKind, stage.backgroundId, stage.weather, stage.enemyGeneralId, stage.difficulty]);
+         same(stages.find((e) => e.id === 'theme-night-ruxu')!.terrain, stage.terrain);
+         same([undefined, undefined, undefined], [stage.chainId, stage.extreme, stage.stageThemeId]);
+         assert.equals(YELLOW, stages[stages.length - 1].id);
+diff --git a/tests/FirstYearYellowTurban.test.ts b/tests/FirstYearYellowTurban.test.ts
+new file mode 100644
+index 0000000000..1018be175d
+--- /dev/null
++++ b/tests/FirstYearYellowTurban.test.ts
+@@ -0,0 +1,115 @@
++/**
++ * FirstYearYellowTurban.test.ts — 第一年改造工項 6 後半＋7
++ * 鎖住：黃巾關打贏前秋季「當前關卡」只回這關（真 LobbyScene＋GameSession）；委任代打固定種子打得贏。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
++import { parseStageSeasonSchedule } from '../assets/scripts/core/systems/StageSeasonSchedule';
++import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams';
++import { simulateStoryBattle, YELLOW_TURBAN } from './FirstYearAutoBattleSim';
++
++// 用 require：靜態匯入會把整個大廳拉進測試的型別檢查
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene') as { LobbyScene: new () => unknown };
++
++const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
++const OTHERS = ['huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang'];
++/** 2 人（趙雲＋1）5 組、3 人（趙雲＋2）10 組 */
++const TEAMS: string[][] = [...OTHERS.map((a) => [a]), ...OTHERS.flatMap((a, i) => OTHERS.slice(i + 1).map((b) => [a, b]))];
++const WEAKEST: string[][] = [['cai-yan'], ['huang-yue-ying'], ['huang-yue-ying', 'cai-yan']];
++
++async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
++    configureFirstYearFlow({ firstYearRework: on });
++    try { return await run(); } finally { configureFirstYearFlow(null); }
++}
++
++interface Lobby {
++    current(year: number, season: number, cleared?: string[]): Promise<string | undefined>;
++    hint(year: number, season: number, cleared?: string[]): Promise<string | null>;
++}
++
++/** 開一份新存檔，讓真的大廳挑當前關卡 */
++async function lobby(): Promise<Lobby> {
++    services().initialize();
++    const session = services().session;
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setGeneralTemplates(readJson('generals'));
++    session.configureFamily(readJson('family-config'));
++    await session.startNewGameWithStarters(5, readJson('generals'));
++    const scene = new LobbyScene() as any;
++    scene._lobbyEncounters = (readJson('encounters').encounters as EncounterConfig[]).filter((e) => !e.extreme && e.battleKind !== 'defense');
++    scene._stageSeasonSchedule = parseStageSeasonSchedule(readJson('stage-season-schedule'));
++    const base = session.createSnapshot();
++    const self: Lobby = {
++        hint: async (year, season, cleared = []) => {
++            await self.current(year, season, cleared);
++            return scene._seasonLockedNextHint();
++        },
++        current: async (year, season, cleared = []) => {
++            await session.applySnapshot({ ...base, gameTime: { ...base.gameTime, currentYear: year, currentSeason: season }, clearedStageIds: cleared } as typeof base);
++            return scene._currentEncounter()?.id;
++        },
++    };
++    return self;
++}
++
++async function losses(teams: string[][], seeds: number, tutorial: boolean, lead = 'zhao-yun'): Promise<string[]> {
++    const lost: string[] = [];
++    for (const companions of teams) {
++        for (let seed = 1; seed <= seeds; seed++) {
++            const r = await simulateStoryBattle({ seed, lead, companions, tutorial });
++            assert.equals(companions.length, r.companions.length);
++            if (r.result !== 'player-win') lost.push(`${companions.join('+')}#${seed}:${r.result}`);
++        }
++    }
++    return lost;
++}
++
++export function createFirstYearYellowTurbanSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearYellowTurban');
++
++    suite.test('新流程：第一年春夏挑不到黃巾關，秋季起只回它，打贏後恢復正常', () => withFlag(true, async () => {
++        const hall = await lobby();
++        for (const season of [1, 2]) {
++            assert.isFalse((await hall.current(1, season)) === YELLOW_TURBAN);
++            // 春季兩關先打完也一樣
++            assert.isFalse((await hall.current(1, season, ['encounter-001', 'encounter-002'])) === YELLOW_TURBAN);
++        }
++        for (const [year, season] of [[1, 3], [1, 4], [2, 1]]) assert.equals(YELLOW_TURBAN, await hall.current(year, season));
++        // 先前打贏過別關也仍只回黃巾
++        assert.equals(YELLOW_TURBAN, await hall.current(1, 3, ['encounter-001']));
++        assert.equals('encounter-001', await hall.current(1, 3, [YELLOW_TURBAN]));
++    }));
++
++    suite.test('黃巾關出現時不跳別關「某季開放」的提示', () => withFlag(true, async () => {
++        const hall = await lobby();
++        assert.isTrue((await hall.hint(2, 1, ['encounter-001', 'encounter-002'])) === null);
++        assert.isTrue((await hall.hint(1, 3, ['encounter-001', 'encounter-002'])) === null);
++    }));
++
++    suite.test('開關關：秋季照原本挑關', () => withFlag(false, async () => {
++        const hall = await lobby();
++        assert.equals('encounter-001', await hall.current(1, 3));
++        assert.isFalse((await hall.current(1, 3, ['encounter-001', 'encounter-002'])) === YELLOW_TURBAN);
++    }));
++
++    suite.test('代打：開局第一仗（實際路徑），2 人、3 人各組合固定種子全勝', () => withFlag(true, async () => {
++        assert.equals('', (await losses(TEAMS, 10, true)).join(','));
++        assert.equals('', (await losses(WEAKEST, 10, true, 'sun-shang-xiang')).join(','));
++    }));
++
++    suite.test('代打：先打過別關（無教學保護），最弱組合 60 場最多輸 1 場（主將陣亡，已知）', () => withFlag(true, async () => {
++        const lost = await losses(WEAKEST, 20, false);
++        assert.isTrue(lost.length <= 1, lost.join(','));
++    }));
++
++    return suite;
++}
