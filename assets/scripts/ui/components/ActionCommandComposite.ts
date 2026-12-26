@@ -623,7 +623,7 @@ export class ActionCommandComposite extends CompositePanel {
         }
         const dots = this._ultimateDots;
         dots.active = true;
-        dots.setPosition(0, -h * 0.36, 0);
+        dots.setPosition(0, -h * 0.42, 0);
         dots.setSiblingIndex(btn.children.length - 1);
         const g = dots.getComponent(Graphics)!;
         g.clear();

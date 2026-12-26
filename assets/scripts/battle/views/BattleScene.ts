@@ -514,6 +514,14 @@ export class BattleScene extends Component {
             const general = this.ctrl?.state.playerGeneral;
             return general ? { generalId: general.id, name: general.name } : null;
           },
+          generalLook: (id) => {
+            const player = this.ctrl?.state.playerGeneral;
+            const unit = [player, this.ctrl?.state.enemyGeneral].find((g) => g?.id === id);
+            if (unit) return { rarityTier: unit.rarityTier, rank: unit.generalRank, gender: unit.gender };
+            const support = player ? services().session.getSortieSupportSummary(player.id) : null;
+            const config = [support?.strategist, support?.deputy].find((g) => g?.id === id);
+            return config ? { rarityTier: config.rarityTier, rank: config.generalRank ?? 0, gender: config.gender } : null;
+          },
           enemyCommander: () => {
             const general = this.ctrl?.state.enemyGeneral;
             return general ? { generalId: general.id, name: general.name, hpRatio: general.maxHp > 0 ? general.currentHp / general.maxHp : 0 } : null;
