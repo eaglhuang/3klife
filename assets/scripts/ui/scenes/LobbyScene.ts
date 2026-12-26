@@ -4924,6 +4924,7 @@ export class LobbyScene extends Component {
             mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
             showToast: (message) => scene._showToast(message),
             runCityHubAction: (action) => scene._runCityHubAction(action),
+            openNurtureHub: () => scene._openNurtureHub(),
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             isOpeningInProgress: () => scene._isOpeningInProgress(),
             showLockReason: (action, lock) => scene._showLockReason(action, lock),
