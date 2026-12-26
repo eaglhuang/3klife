@@ -14,6 +14,8 @@ export interface WeatherScheduleEntry {
 /** encounters.json 中單一遭遇戰的設定結構 */
 export interface EncounterConfig {
   id: string;
+  /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
+  firstYearStory?: boolean;
   /** AI 難度（可選，PROG-2-0921）：easy / normal / hard / nightmare / hell；缺省為 normal */
   difficulty?: string;
   name: string;

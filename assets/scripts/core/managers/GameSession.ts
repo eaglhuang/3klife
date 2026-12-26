@@ -334,7 +334,7 @@ import {
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
 import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
 import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
-import { firstYearFlowConfig, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+import { firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
 import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
 import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
 import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
@@ -1195,6 +1195,8 @@ export class GameSession implements AcademyRecordPort {
     private _customFactors: FactorDefinition[] = [];
     private _deck: string[] = [];
     private _leadGeneralId: string | null = null;
+    /** 目前要打的關卡（只在記憶體）；新流程劇情關時六少年特許出戰 */
+    private _storyStage: { firstYearStory?: boolean } | null = null;
     /** 出征支援（參謀官 / 後勤官）；暫定只存在本次遊玩，不寫存檔 */
     private _sortieSupport: SortieSupport = { strategistUid: null, deputyUid: null };
     /** 編制預設（DEP-14）：主將 id → 參謀官 / 後勤官，會寫入存檔 */
@@ -5142,6 +5144,7 @@ export class GameSession implements AcademyRecordPort {
         this._clock = new GameClock();
         this._deck = [];
         this._leadGeneralId = null;
+        this._storyStage = null;
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = {};
         this._streetEnergyRuntime = {};
@@ -5350,7 +5353,7 @@ export class GameSession implements AcademyRecordPort {
         this.startNewGame(seed);
         this._openingLetter = letterBeforeNewGame;
         this._roster.replaceAll(normalizeRosterRoles(youths));
-        // 少年未結業、不能走 setLeadGeneral 的出戰檢查；守城劇情場的特許另接（工項 6）
+        // 少年未結業、不能走 setLeadGeneral 的出戰檢查（只有劇情關特許）
         this._leadGeneralId = leadId;
         if (this._autoSave && this._save) await this.save();
         this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, leadId);
@@ -6795,7 +6798,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 指定出戰主將；必須是目前可出戰的名冊武將，否則回傳 false 且不變 */
     public async setLeadGeneral(generalId: string | null): Promise<boolean> {
-        if (generalId !== null && !this.checkDeployable(generalId).eligible) {
+        if (generalId !== null && (!this.checkSortieDeployable(generalId).eligible || this.isNonMartialStoryLead(generalId))) {
             return false;
         }
         this._leadGeneralId = generalId;
@@ -8805,7 +8808,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 某主將出征時實際生效的支援與加成；失效的支援（不能出戰、與主將撞角色或血統）視為不派 */
     public getSortieSupportSummary(commanderUid: string): SortieSupportSummary {
-        const deployable = this.getDeployableGenerals();
+        const deployable = this.getSortieGenerals();
         const members = withCommanderMember(deployable.map(toSortieMember), commanderUid);
         const byId = new Map(deployable.map((g) => [g.id, battleView(g)]));
         const pick = (uid: string | null): GeneralConfig | null => (uid && uid !== commanderUid ? byId.get(uid) ?? null : null);
@@ -8815,6 +8818,10 @@ export class GameSession implements AcademyRecordPort {
         if (strategist && !fits(strategist, null)) strategist = null;
         let deputy = pick(this._sortieSupport.deputyUid);
         if (deputy && !fits(strategist, deputy)) deputy = null;
+        // 新流程劇情關至少帶一位隨行：兩格都空就由下一位少年當後勤官
+        if (!strategist && !deputy && this._storyExemptIds().includes(commanderUid)) {
+            deputy = deployable.map((g) => pick(g.id)).find((g) => !!g && fits(null, g)) ?? null;
+        }
         return {
             strategist,
             deputy,
@@ -8824,15 +8831,23 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _checkSortieSupport(commanderUid: string | null, strategistUid: string | null, deputyUid: string | null): SortieLoadoutCheck {
-        const members = withCommanderMember(this.getDeployableGenerals().map(toSortieMember), commanderUid);
+        const members = withCommanderMember(this.getSortieGenerals().map(toSortieMember), commanderUid);
         return validateSortieLoadout({ commanderUid: commanderUid ?? '', strategistUid, deputyUid }, members);
     }
 
     /** 進戰場的我軍主將：指定的主將還能出戰就用它，否則用 fallbackId（遭遇戰預設） */
     public resolveLeadGeneralId(fallbackId: string): string {
         const lead = this._leadGeneralId;
+        // 新流程不退回關卡寫死的主將
+        if (this.isReworkSave()) {
+            const rosterIds = this._roster.getAll().map((g) => g.id);
+            const canDeploy = (id: string): boolean => this.checkSortieDeployable(id).eligible;
+            if (this._storyExemptIds().length > 0) return firstYearStoryLeadId(lead, rosterIds, canDeploy);
+            if (lead && canDeploy(lead)) return lead;
+            return this.leadSubstitution()?.substitute.id ?? firstYearAbsentLeadId(lead, rosterIds);
+        }
         if (!lead) return fallbackId;
-        if (this.checkDeployable(lead).eligible) return lead;
+        if (this.checkSortieDeployable(lead).eligible) return lead;
         // 主將在名冊但不能出戰（任務中、受傷…）：改由其他可出戰武將出戰，不退回名冊外的關卡指定主將（PROG-2-10009）
         return this.leadSubstitution()?.substitute.id ?? fallbackId;
     }
@@ -8845,15 +8860,18 @@ export class GameSession implements AcademyRecordPort {
         const leadId = this._leadGeneralId;
         if (!leadId) return null;
         const lead = this._roster.getAll().find((g) => g.id === leadId);
-        if (!lead || this.checkDeployable(leadId).eligible) return null;
-        const substitute = pickStartingLead(this.getDeployableGenerals().filter((g) => g.id !== leadId));
-        return substitute ? { lead, substitute, reasons: this.checkDeployable(leadId).reasons } : null;
+        if (!lead || this.checkSortieDeployable(leadId).eligible) return null;
+        const others = this.getSortieGenerals().filter((g) => g.id !== leadId);
+        // 劇情關的替補要和實際帶隊一致（武力型優先）
+        const storyId = this._storyExemptIds().length > 0 ? this.resolveLeadGeneralId(leadId) : null;
+        const substitute = others.find((g) => g.id === storyId) ?? pickStartingLead(others);
+        return substitute ? { lead, substitute, reasons: this.checkSortieDeployable(leadId).reasons } : null;
     }
 
     /** 戰場建立我軍主將時查詢：名冊內可出戰才回傳戰場用設定，否則 null（沿用內建 / JSON 武將） */
     public getBattleConfig(generalId: string, faction: GeneralConfig['faction']): GeneralConfig | null {
         const general = this._roster.getAll().find((g) => g.id === generalId);
-        if (!general || !this.checkDeployable(generalId).eligible) {
+        if (!general || !this.checkSortieDeployable(generalId).eligible) {
             return null;
         }
         return buildBattleConfig(general, faction);
@@ -10834,6 +10852,36 @@ export class GameSession implements AcademyRecordPort {
         return checkDeployable(general, this._deployOptions());
     }
 
+    /**
+     * 出戰路徑（編制、進戰場）專用：劇情關的特許只在這兩支生效。
+     * 大廳任務、選主將、年終無人判定等一律用 getDeployableGenerals／checkDeployable。
+     */
+    public getSortieGenerals(): GeneralConfig[] {
+        return listDeployable(this._roster.getAll(), { ...this._deployOptions(), storyExemptIds: this._storyExemptIds() });
+    }
+
+    public checkSortieDeployable(generalId: string): DeployCheck {
+        const general = this._roster.getAll().find((g) => g.id === generalId);
+        if (!general) {
+            return { eligible: false, reasons: [] };
+        }
+        return checkDeployable(general, { ...this._deployOptions(), storyExemptIds: this._storyExemptIds() });
+    }
+
+    /** 大廳決定要打哪一關時告知；只有帶新流程劇情標記的關卡會改變出戰判定 */
+    public setStoryStage(stage: { firstYearStory?: boolean } | null | undefined): void {
+        this._storyStage = stage ?? null;
+    }
+
+    /** 劇情關只有武力型少年能帶隊 */
+    public isNonMartialStoryLead(generalId: string): boolean {
+        return this._storyExemptIds().includes(generalId) && !firstYearFlowConfig().martialLeadIds.includes(generalId);
+    }
+
+    private _storyExemptIds(): readonly string[] {
+        return firstYearStoryExemptIds(this._storyStage, this.isReworkSave());
+    }
+
     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
     private _deployOptions(): DeployOptions {
         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
@@ -11288,7 +11336,9 @@ export class GameSession implements AcademyRecordPort {
      * 不等多武將出戰；未出征或 ongoing 不記。回傳是否新增了任何關係（呼叫端負責存檔）。
      */
     private _recordBattleComrades(result: BattleResult, usedSortie: boolean): boolean {
-        const commander = this._leadGeneralId;
+        // 劇情關非武力型掛著主將時，實際上場的是代為帶隊者
+        const saved = this._leadGeneralId;
+        const commander = saved && this.isNonMartialStoryLead(saved) ? this.resolveLeadGeneralId(saved) : saved;
         if (!usedSortie || !commander || result === 'ongoing') return false;
         const support = this.getSortieSupportSummary(commander);
         const pairs = battleComradePairs(commander, [support.strategist?.id ?? null, support.deputy?.id ?? null]);
@@ -12011,6 +12061,7 @@ export class GameSession implements AcademyRecordPort {
         this._setCustomFactors(normalizeCustomFactors(snapshot.customFactors));
         this._deck = [...snapshot.deck];
         this._leadGeneralId = snapshot.leadGeneralId ?? null;
+        this._storyStage = null;
         this._sortieSupport = { strategistUid: null, deputyUid: null };
         this._sortiePresets = normalizeSortiePresets(snapshot.sortiePresets);
         this._breedingBirthRecords = normalizeBreedingBirthRecords(snapshot.breedingBirthRecords);

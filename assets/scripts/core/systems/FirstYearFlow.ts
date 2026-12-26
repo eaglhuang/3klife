@@ -14,6 +14,8 @@ export interface FirstYearFlowConfig {
     youthIds: readonly string[];
     /** 預設帶隊（須在 youthIds 內） */
     leadId: string;
+    /** 黃巾劇情戰可帶隊的武力型少年（須在 youthIds 內） */
+    martialLeadIds: readonly string[];
 }
 
 const SHIPPED = flowData as FirstYearFlowConfig;
@@ -48,4 +50,33 @@ export function isFirstYearReworkOn(): boolean {
 export function isSixYouthRoster(roster: readonly { id: string; hiddenFlags?: readonly string[] }[]): boolean {
     const ids = active.youthIds;
     return roster.filter((g) => ids.includes(g.id) && !!g.hiddenFlags?.includes(NEEDS_ACADEMY_FLAG)).length >= 2;
+}
+
+/** 劇情關：關卡資料帶新流程標記（encounters.json 的 firstYearStory，不是存檔欄位） */
+export function isFirstYearStoryStage(stage: { firstYearStory?: boolean } | null | undefined): boolean {
+    return stage?.firstYearStory === true;
+}
+
+/** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */
+export function firstYearStoryExemptIds(stage: { firstYearStory?: boolean } | null | undefined, reworkSave: boolean): readonly string[] {
+    return reworkSave && isFirstYearStoryStage(stage) ? active.youthIds : [];
+}
+
+/**
+ * 劇情關的帶隊：指定主將是能出戰的武力型就用他；否則依 leadId、martialLeadIds 找能出戰的武力型，
+ * 再退到任何能出戰的人。都不行也只回名冊內的人（或 leadId），不退回關卡寫死的主將。
+ */
+export function firstYearStoryLeadId(lead: string | null, rosterIds: readonly string[], canDeploy: (id: string) => boolean): string {
+    const { leadId, martialLeadIds } = active;
+    if (lead && martialLeadIds.includes(lead) && canDeploy(lead)) return lead;
+    return [leadId, ...martialLeadIds].find(canDeploy)
+        ?? (lead && canDeploy(lead) ? lead : undefined)
+        ?? rosterIds.find(canDeploy)
+        ?? firstYearAbsentLeadId(lead, rosterIds);
+}
+
+/** 沒有任何人能出戰時的退路：原主將 → 預設帶隊 → 名冊第一位 → leadId */
+export function firstYearAbsentLeadId(lead: string | null, rosterIds: readonly string[]): string {
+    const { leadId } = active;
+    return [lead, leadId].find((id): id is string => !!id && rosterIds.includes(id)) ?? rosterIds[0] ?? leadId;
 }

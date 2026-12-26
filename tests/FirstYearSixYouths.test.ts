@@ -14,6 +14,8 @@ import { DestinyOpeningController } from '../assets/scripts/ui/core/DestinyOpeni
 import type { GachaConfig } from '../assets/scripts/core/models/GachaConfig';
 import { STARTER_GENERAL_IDS } from '../assets/scripts/core/services/StarterRosterService';
 import { fixture } from './LobbyOpeningPanels.test';
+import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+import { LeadSelectController } from '../assets/scripts/ui/core/LeadSelectController';
 import { configureFirstYearFlow, isFirstYearReworkOn, resolveFirstYearPreview, setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
 
 const readJson = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
@@ -167,6 +169,134 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
             assert.isFalse(loaded.isReworkSave());
             assert.isFalse(loaded.isCivilianYear());
         });
+    });
+
+    const STORY = { firstYearStory: true };
+    const PLAIN = { firstYearStory: false };
+    const newSix = async (): Promise<GameSession> => {
+        const session = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
+        await session.startNewGameWithStarters(5, generals);
+        return session;
+    };
+    const withoutLead = async (session: GameSession, gone: string[]): Promise<void> => {
+        const snapshot = session.createSnapshot();
+        await session.applySnapshot({ ...snapshot, roster: snapshot.roster.filter((g) => !gone.includes(g.id)), leadGeneralId: undefined });
+    };
+
+    suite.test('劇情關：六少年特許出戰，趙雲帶隊＋隨行，戰場拿得到少年版', () => withFlag(true, async () => {
+        const session = await newSix();
+        assert.equals(session.getSortieGenerals().length, 0);
+        session.setStoryStage(STORY);
+        same(session.getSortieGenerals().map((g) => g.id).sort(), [...SIX].sort());
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'zhao-yun');
+        assert.isTrue(!!session.getBattleConfig('zhao-yun', 'player' as GeneralConfig['faction']));
+        const support = session.getSortieSupportSummary('zhao-yun');
+        assert.isTrue(!support.strategist && !!support.deputy && support.deputy.id !== 'zhao-yun', '預設帶一位隨行');
+        assert.isTrue(session.setSortieSupport('guo-jia', 'lu-su', 'zhao-yun').ok);
+        const full = session.getSortieSupportSummary('zhao-yun');
+        same([full.strategist?.id, full.deputy?.id], ['guo-jia', 'lu-su']);
+    }));
+
+    suite.test('其他關卡仍擋少年；離開劇情關、重新讀檔後特許失效', () => withFlag(true, async () => {
+        const session = await newSix();
+        for (const stage of [PLAIN, {}, null]) {
+            session.setStoryStage(STORY);
+            session.setStoryStage(stage);
+            assert.equals(session.getSortieGenerals().length, 0);
+            assert.isTrue(session.checkSortieDeployable('zhao-yun').reasons.includes('not-graduated'));
+            assert.isFalse(await session.setLeadGeneral('sun-shang-xiang'));
+            assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'zhao-yun');
+        }
+        session.setStoryStage(STORY);
+        await session.applySnapshot(session.createSnapshot());
+        assert.equals(session.getSortieGenerals().length, 0);
+    }));
+
+    suite.test('劇情關帶隊只限武力型；主將缺席有退路、不回 zhang-fei', () => withFlag(true, async () => {
+        const session = await newSix();
+        session.setStoryStage(STORY);
+        assert.isFalse(await session.setLeadGeneral('guo-jia'));
+        assert.isTrue(await session.setLeadGeneral('sun-shang-xiang'));
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'sun-shang-xiang');
+        await withoutLead(session, []);
+        session.setStoryStage(STORY);
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'zhao-yun');
+        await withoutLead(session, ['zhao-yun']);
+        session.setStoryStage(STORY);
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'sun-shang-xiang');
+        await withoutLead(session, ['sun-shang-xiang']);
+        session.setStoryStage(STORY);
+        assert.isTrue(SIX.includes(session.resolveLeadGeneralId('zhang-fei')));
+        session.setStoryStage(PLAIN);
+        assert.isTrue(SIX.includes(session.resolveLeadGeneralId('zhang-fei')));
+    }));
+
+    suite.test('特許只限出戰路徑：停在劇情關時，大廳任務、名單、選主將、年終無人判定照舊', () => withFlag(true, async () => {
+        const session = await newSix();
+        const snapshot = session.createSnapshot();
+        await session.applySnapshot({ ...snapshot, gameTime: { ...snapshot.gameTime, currentSeason: 4 } });
+        session.setStoryStage(STORY);
+        assert.equals(session.getSortieGenerals().length, SIX.length);
+        assert.equals(session.getDeployableGenerals().length, 0);
+        assert.isFalse(session.checkDeployable('zhao-yun').eligible);
+        const assigned = await session.autoAssignHallMission({ taskId: 'T1', AI_Assign_Enabled: true }, 'y1');
+        same(assigned, { ok: false, reason: 'no-candidate' });
+        assert.isTrue(session.forfeitUndefendedYearEnd() !== null);
+    }));
+
+    suite.test('劇情關主將受傷：提示的替補就是實際帶隊者', () => withFlag(true, async () => {
+        const session = await newSix();
+        const snapshot = session.createSnapshot();
+        await session.applySnapshot({ ...snapshot, roster: snapshot.roster.map((g) => (g.id === 'zhao-yun' ? { ...g, vitality: 0 } : g)) });
+        session.setStoryStage(STORY);
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'sun-shang-xiang');
+        assert.equals(session.leadSubstitution()?.substitute.id, 'sun-shang-xiang');
+    }));
+
+    suite.test('已結業的非武力型原為主將：編制畫面與實戰同一人；選主將點非武力型有提示', () => withFlag(true, async () => {
+        const session = await newSix();
+        const snapshot = session.createSnapshot();
+        const graduated = snapshot.roster.map((g) => (g.id === 'guo-jia' ? { ...g, academyGradSettled: true } : g));
+        await session.applySnapshot({ ...snapshot, roster: graduated, leadGeneralId: 'guo-jia' });
+        session.setStoryStage(STORY);
+        const controller = new SortieSetupController({ session, isTutorialBattle: () => false });
+        assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'zhao-yun');
+        assert.equals(controller.commander()?.id, 'zhao-yun');
+
+        await session.setLeadGeneral(null);
+        const toasts: string[] = [];
+        const lead = new LeadSelectController({
+            mountHost: async () => ({ node: { active: true }, binder: null }) as never,
+            deployable: () => session.getDeployableGenerals(),
+            leadId: () => session.leadGeneralId,
+            setLead: (id) => session.setLeadGeneral(id),
+            openSortie: () => undefined,
+            rejectedMessage: (id) => (session.isNonMartialStoryLead(id) ? 'martial-only' : null),
+            toast: (message) => { toasts.push(message); },
+            warn: () => undefined,
+        });
+        await lead.clickGeneral(0);
+        same(toasts, ['martial-only']);
+        assert.equals(session.leadGeneralId, null);
+    }));
+
+    suite.test('開關關：劇情標記沒有作用，主將解析照舊', async () => {
+        const save = new PlayerSaveService(new MemoryStorageAdapter());
+        await withFlag(true, async () => { await makeSession(save).startNewGameWithStarters(5, generals); });
+        await withFlag(false, async () => {
+            const session = makeSession(save);
+            await session.load();
+            session.setStoryStage(STORY);
+            assert.equals(session.getSortieGenerals().length, 0);
+            assert.isFalse(session.getSortieSupportSummary('zhao-yun').deputy !== null);
+            assert.equals(session.resolveLeadGeneralId('zhang-fei'), 'zhang-fei');
+        });
+        // 有可出戰武將的舊檔：兩格空著就是空著，不自動帶人
+        const old = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
+        await old.startNewGameWithStarters(5, generals);
+        old.setStoryStage(STORY);
+        assert.isTrue(old.getSortieGenerals().length > 1);
+        assert.equals(old.getSortieSupportSummary('zhang-fei').deputy, null);
     });
 
     return suite;

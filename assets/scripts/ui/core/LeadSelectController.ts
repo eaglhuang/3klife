@@ -20,6 +20,8 @@ export interface LeadSelectDeps<H extends MentorHoldingsHostLike> {
     leadId(): string | null;
     setLead(id: string | null): Promise<unknown>;
     openSortie(): void;
+    /** 指定被拒時要跟玩家說的原因；沒有就不提示 */
+    rejectedMessage?(id: string): string | null;
     toast(message: string, duration: number): void;
     warn(message: string, error: unknown): void;
 }
@@ -95,7 +97,11 @@ export class LeadSelectController<H extends MentorHoldingsHostLike> {
         const row = this._view().rows[slot];
         if (!row) return;
         try {
-            await this._deps.setLead(nextLeadId(this._deps.leadId(), row.id));
+            const next = nextLeadId(this._deps.leadId(), row.id);
+            if ((await this._deps.setLead(next)) === false && next) {
+                const reason = this._deps.rejectedMessage?.(next);
+                if (reason) this._deps.toast(reason, 2);
+            }
         } catch (error) {
             this._deps.warn('[LobbyScene] 主將存檔失敗', error);
             this._deps.toast('主將存檔失敗，請稍後再試', 2);

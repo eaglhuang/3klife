@@ -8833,6 +8833,7 @@ export class LobbyScene extends Component {
             leadId: () => services().session.leadGeneralId,
             setLead: (id) => { this._sortie?.clearRecommendation(); return services().session.setLeadGeneral(id); },
             openSortie: () => this._openSortieSetupFromLobby(),
+            rejectedMessage: (id) => (services().session.isNonMartialStoryLead(id) ? services().i18n.tr('sortie.firstYear.martialLead', '這一戰只能由武力型少年帶隊') : null),
             toast: (message, duration) => services().event.emit('SHOW_TOAST', { message, duration }),
             warn: (message, error) => UCUFLogger.warn(LogCategory.DATA, message, error),
         });
@@ -12489,14 +12490,19 @@ export class LobbyScene extends Component {
      * 全部通關或沒有可用關卡時回到清單第一關。獨立關卡（沒有 chainId）永遠視為已解鎖。
      */
     private _currentEncounter(): EncounterConfig | undefined {
-        if (this._yearEndPrep) return this._yearEndPrep;
+        if (this._yearEndPrep) {
+            services().session.setStoryStage(this._yearEndPrep);
+            return this._yearEndPrep;
+        }
         const cleared = new Set(services().session.clearedStageIds);
         const season = services().session.gameTime.currentSeason;
         // 一年六關按季開放（PROG-2-9421）：連環破前置與季節都要過；本季都打完時照舊回到清單第一關（可重打）
         const pending = this._encounters.find((e) => !cleared.has(e.id)
             && isStageUnlocked(e.id, this._encounters, cleared)
             && isStageSeasonOpen(this._stageSeasonSchedule, e.id, season));
-        return pending ?? this._encounters[0];
+        const current = pending ?? this._encounters[0];
+        services().session.setStoryStage(current);
+        return current;
     }
 
     /** 下一關被季節鎖住時的提示（PROG-2-9421）；沒有被季節鎖住的下一關時回傳 null */
@@ -12566,6 +12572,8 @@ export class LobbyScene extends Component {
         if (!encounter) {
             return {
                 ...DEFAULT_BATTLE_ENTRY_PARAMS,
+                // 新流程不用預設參數裡寫死的主將
+                ...(services().session.isReworkSave() ? { playerGeneralId: services().session.resolveLeadGeneralId('') } : {}),
                 entrySource: 'lobby',
                 selectedCardIds: services().session.deck,
                 battleTactic: battleTactic ?? DEFAULT_BATTLE_ENTRY_PARAMS.battleTactic,

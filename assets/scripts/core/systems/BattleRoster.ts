@@ -121,7 +121,7 @@ export interface DeployCheck {
 export interface DeployOptions {
     /** 不看學府結業（大廳任務不是出戰） */
     academyNotRequired?: boolean;
-    /** 劇情場特許不必學府結業的 id（六位少年第一年守城；接口，尚未接線） */
+    /** 劇情場特許不必學府結業的 id（第一年新流程劇情關的六位少年，GameSession.setStoryStage） */
     storyExemptIds?: readonly string[];
     /** 正在培育中的子嗣 id（培育期間不能出戰） */
     nurturingIds?: readonly string[];

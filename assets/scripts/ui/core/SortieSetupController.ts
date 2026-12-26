@@ -123,6 +123,12 @@ export interface SortieSetupDeps {
         /** 主將在名冊但不能出戰（例：大廳任務中）時的替補；未提供或沒有替補時當作主將正常（PROG-2-10009） */
         leadSubstitution?(): LeadSubstitution | null;
         setLeadGeneral(generalId: string | null): Promise<boolean>;
+        /** 新流程劇情關：這位不能帶隊（只能隨行） */
+        isNonMartialStoryLead?(generalId: string): boolean;
+        resolveLeadGeneralId?(fallbackId: string): string;
+        /** 出戰路徑的可出戰名單／資格（含劇情關特許）；未提供時用一般判定 */
+        getSortieGenerals?(): GeneralConfig[];
+        checkSortieDeployable?(generalId: string): DeployCheck;
         setDeck(ids: readonly string[], catalogIds?: readonly string[]): Promise<string[]>;
         /** 全名冊（含不能出戰者，底列要顯示原因）；未提供時只用可出戰名單 */
         readonly roster?: readonly GeneralConfig[];
@@ -263,6 +269,16 @@ export class SortieSetupController {
         return this._deps.lookup ? this._deps.lookup(key, ...args) : key;
     }
 
+    private _deployable(): GeneralConfig[] {
+        const session = this._deps.session;
+        return session.getSortieGenerals?.() ?? session.getDeployableGenerals();
+    }
+
+    private _deployCheck(generalId: string): DeployCheck {
+        const session = this._deps.session;
+        return session.checkSortieDeployable?.(generalId) ?? session.checkDeployable?.(generalId) ?? { eligible: true, reasons: [] };
+    }
+
     open(): void {
         this._notice = '';
         this._reasonLines = [];
@@ -270,9 +286,12 @@ export class SortieSetupController {
 
     /** 主將（必須仍可出戰），沒有指定或不能出戰時回傳 null */
     commander(): GeneralConfig | null {
-        const lead = this._deps.session.leadGeneralId;
+        const session = this._deps.session;
+        const saved = session.leadGeneralId;
+        // 劇情關非武力型掛著主將時，畫面顯示實戰會帶隊的人
+        const lead = saved && session.isNonMartialStoryLead?.(saved) ? session.resolveLeadGeneralId?.(saved) ?? saved : saved;
         if (lead) {
-            const deployable = this._deps.session.getDeployableGenerals().find((g) => g.id === lead);
+            const deployable = this._deployable().find((g) => g.id === lead);
             if (deployable) return deployable;
         }
         // 名冊外的首戰指定主將：lead 為空（或就是他）時視為主將（PROG-2-9913）
@@ -287,7 +306,7 @@ export class SortieSetupController {
         if (!commander) return [null];
         const support = this._effective(commander.id);
         const other = role === 'strategist' ? support.deputyUid : support.strategistUid;
-        const list = this._deps.session.getDeployableGenerals().filter((g) => g.id !== commander.id && g.id !== other);
+        const list = this._deployable().filter((g) => g.id !== commander.id && g.id !== other);
         return [null, ...list];
     }
 
@@ -390,7 +409,10 @@ export class SortieSetupController {
         const next = lineupAfterPick(role, id, before);
         if (!next || (id !== null && !this.pickCells(role).some((c) => c.id === id && c.pickable))) return false;
         const session = this._deps.session;
-        if (next.commander !== before.commander && !(await session.setLeadGeneral(next.commander))) return false;
+        if (next.commander !== before.commander && !(await session.setLeadGeneral(next.commander))) {
+            if (next.commander && session.isNonMartialStoryLead?.(next.commander)) this._notice = this._tr('sortie.firstYear.martialLead', '這一戰只能由武力型少年帶隊');
+            return false;
+        }
         const check = session.setSortieSupport(next.strategist, next.deputy, next.commander);
         if (!check.ok) {
             if (next.commander !== before.commander) await session.setLeadGeneral(before.commander);
@@ -653,7 +675,7 @@ export class SortieSetupController {
             this._notice = t('sortie.recommend.unavailable');
             return false;
         }
-        const generals = this._deps.session.getDeployableGenerals();
+        const generals = this._deployable();
         const cards = prebattle.cards();
         const toCandidate = (g: GeneralConfig): PreBattleCommanderCandidate => ({
             id: g.id,
@@ -718,7 +740,7 @@ export class SortieSetupController {
     }
 
     private _canBestLineup(): boolean {
-        return !this._deps.isTutorialBattle?.() && this._deps.best !== undefined && this._deps.prebattle?.weights != null && this._deps.session.getDeployableGenerals().length > 0;
+        return !this._deps.isTutorialBattle?.() && this._deps.best !== undefined && this._deps.prebattle?.weights != null && this._deployable().length > 0;
     }
 
     /** 底列的候選資料（NEW 置頂、不可出戰附最易解決的原因；dead 不列） */
@@ -750,7 +772,7 @@ export class SortieSetupController {
     }
 
     private _rosterGenerals(): readonly GeneralConfig[] {
-        return this._deps.session.roster ?? this._deps.session.getDeployableGenerals();
+        return this._deps.session.roster ?? this._deployable();
     }
 
     private _sortieRecords(): SortieRosterRecord[] {
@@ -766,7 +788,7 @@ export class SortieSetupController {
             units: unitsOf(g),
             skillTags: [],
             isNew: newIds.has(g.id),
-            deployCheck: session.checkDeployable ? session.checkDeployable(g.id) : { eligible: true, reasons: [] },
+            deployCheck: this._deployCheck(g.id),
         }));
     }
 
@@ -913,7 +935,7 @@ export class SortieSetupController {
         const commander = this.commander();
         const store = this._deps.presets;
         if (!commander || !store) return false;
-        const deployableIds = new Set(this._deps.session.getDeployableGenerals().map((g) => g.id));
+        const deployableIds = new Set(this._deployable().map((g) => g.id));
         const entry = normalizePresetV2(store.get()[commander.id], commander.id);
         const resolved = resolvePreset(entry, commander.id, deployableIds);
         const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));

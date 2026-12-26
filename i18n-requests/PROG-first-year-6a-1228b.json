@@ -1,0 +1,12 @@
+{
+  "task": "first-year-6a-1228b",
+  "requests": [
+    {
+      "key": "sortie.firstYear.martialLead",
+      "zhTW": "這一戰只能由武力型少年帶隊",
+      "screen": "黃巾劇情戰的編制與選主將畫面",
+      "maxWidth": 360,
+      "note": "四語草稿供翻譯組參考。en: Only a warrior youth can lead this battle／ja: この戦いは武勇に長けた少年だけが率いられます／zh-CN: 这一战只能由武力型少年带队"
+    }
+  ]
+}
