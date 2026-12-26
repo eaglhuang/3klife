@@ -313,6 +313,15 @@ export const ACADEMY_FLOW_PENDING_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.flow.outing_mood_down': '{0}，心情變差了',
     // 重大共鳴打斷（單一見證鈕）內文；PROG-2-academy-mobile-1224 申請中
     'ui.academy.int.resonance.body': '武將與您心意相通，請見證這一刻',
+    // 待收新牌的決定視窗（AcademyPendingCardGuard）
+    'ui.academy.flow.pendingcard.title': '先決定新得的策論牌',
+    'ui.academy.flow.pendingcard.hint': '點一張手牌換掉它，或放棄新牌；決定後照原本的安排繼續。',
+    'ui.academy.flow.pendingcard.new_label': '新牌',
+    'ui.academy.flow.pendingcard.current_label': '換掉哪一張',
+    'ui.academy.flow.pendingcard.give_up': '放棄新牌',
+    'ui.academy.flow.pendingcard.give_up_confirm': '再按一次，確定放棄',
+    'ui.academy.flow.pendingcard.cancel': '先不決定（返回）',
+    'ui.academy.flow.pendingcard.blocked': '新得的策論牌還沒處理，請先在手牌換掉或放棄。',
 };
 
 /** 查語系並代入 {0}{1}…；查無時退回 zh-TW 預設（lookup 回傳 key 本身視為查無） */

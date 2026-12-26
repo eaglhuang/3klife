@@ -1,0 +1,61 @@
+{
+  "task": "academy-pending-card-1226",
+  "requests": [
+    {
+      "key": "ui.academy.flow.pendingcard.title",
+      "zhTW": "先決定新得的策論牌",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "視窗標題。待收新牌還沒處理、下一步又會抽牌時跳出。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.hint",
+      "zhTW": "點一張手牌換掉它，或放棄新牌；決定後照原本的安排繼續。",
+      "screen": "academy",
+      "maxWidth": 40,
+      "note": "視窗說明一行。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.new_label",
+      "zhTW": "新牌",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "待收新牌前的欄位名。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.current_label",
+      "zhTW": "換掉哪一張",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "手牌清單的欄位名；後面可能接頁碼。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.give_up",
+      "zhTW": "放棄新牌",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "放棄待收新牌的按鈕。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.give_up_confirm",
+      "zhTW": "再按一次，確定放棄",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "放棄鈕按過一次後的字樣；再按才真的放棄。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.cancel",
+      "zhTW": "先不決定（返回）",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "取消原本的動作，新牌保留。"
+    },
+    {
+      "key": "ui.academy.flow.pendingcard.blocked",
+      "zhTW": "新得的策論牌還沒處理，請先在手牌換掉或放棄。",
+      "screen": "academy",
+      "maxWidth": 30,
+      "note": "快訊：沒有決定視窗可開時，提示玩家先處理待收牌。"
+    }
+  ]
+}
