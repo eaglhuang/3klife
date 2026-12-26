@@ -107,8 +107,11 @@ export class I18nSystem {
      */
     async ensureLoaded(): Promise<void> {
         if (this.isLoaded) return;
-        await this.setLocale(this._locale);
+        // 標題預載與 LoadingScene 可能同時呼叫：共用同一次載入，字型才不會重複 addRef
+        this._ensuring ??= this.setLocale(this._locale).finally(() => { this._ensuring = null; });
+        await this._ensuring;
     }
+    private _ensuring: Promise<void> | null = null;
 
     /**
      * 翻譯字串，支援 {0}{1} 佔位符。
