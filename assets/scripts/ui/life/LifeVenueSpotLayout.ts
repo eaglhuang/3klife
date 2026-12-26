@@ -2,7 +2,7 @@
  * LifeVenueSpotLayout — 直拿店內「這裡能做什麼」圓鈕版面（純函式，不依賴 cc、無中文）
  *
  * 座標＝畫面中心為原點、y 往上；Rect 的 x、y 是左下角。
- * 直拿店內不直接擺熱點，全部收進一顆圓鈕：靠右、盡量低，不壓人與鈕、不進畫面上方三分之一（返回、跳過在那裡）。
+ * 直拿店內不直接擺熱點，全部收進右下一顆圓鈕（不壓鈕與卡、不進畫面上方三分之一），點開是貼底滿寬清單。
  */
 import { rectsOverlap, type Rect } from './LifeFindButtonLayout';
 
@@ -38,10 +38,41 @@ function nearestFree(want: Rect, blockers: readonly Rect[], w: number, h: number
 }
 
 /**
- * buttons：畫面上的鈕、卡、頭像欄（絕不壓）；people：人（只有實在沒位置時例外，功能不能不見）。
- * d：圓鈕直徑；gap：與右緣、其他東西的間距。
+ * 圓鈕固定在右下角：信封左邊、底列正上方（各店同一位置，不隨人跑）。只讓開鈕、卡、頭像欄（buttons，含信封與底列）。
+ * mail＝信封預設位置；d：圓鈕直徑；gap：間距。
  */
-export function venueListButtonRect(w: number, h: number, buttons: readonly Rect[], people: readonly Rect[], d: number, gap: number): Rect | null {
-    const want: Rect = { x: w / 2 - d - gap, y: -h / 2 + gap, w: d, h: d };
-    return nearestFree(want, [...buttons, ...people], w, h, gap) ?? nearestFree(want, buttons, w, h, gap);
+export function venueListButtonRect(w: number, h: number, mail: Rect, buttons: readonly Rect[], d: number, gap: number): Rect | null {
+    const want: Rect = { x: mail.x - d - gap, y: mail.y, w: d, h: d };
+    return nearestFree(want, buttons, w, h, gap);
+}
+
+export interface VenueListSheet {
+    panel: Rect;
+    title: Rect;
+    /** 與項目同順序 */
+    items: Rect[];
+    close: Rect;
+}
+
+/** 清單面板：貼底滿寬、高度剛好包住內容；超過三項分兩欄（落單的最後一項佔滿寬）。u＝短邊/390（CSS px） */
+export function venueListSheet(w: number, h: number, count: number): VenueListSheet {
+    const u = Math.min(w, h) / 390;
+    const pad = 12 * u;
+    const gap = 8 * u;
+    const rowH = 52 * u;
+    const titleH = 36 * u;
+    const cols = count > 3 ? 2 : 1;
+    const rows = Math.ceil(count / cols);
+    const full = w - pad * 2;
+    const colW = (full - gap * (cols - 1)) / cols;
+    const height = pad * 2 + titleH + gap + rows * (rowH + gap) + rowH;
+    const bottom = -h / 2;
+    const top = bottom + height;
+    const title: Rect = { x: -w / 2 + pad, y: top - pad - titleH, w: full, h: titleH };
+    const items: Rect[] = [];
+    for (let i = 0; i < count; i++) {
+        const alone = i === count - 1 && i % cols === 0;
+        items.push({ x: -w / 2 + pad + (i % cols) * (colW + gap), y: title.y - (Math.floor(i / cols) + 1) * (rowH + gap), w: alone ? full : colW, h: rowH });
+    }
+    return { panel: { x: -w / 2, y: bottom, w, h: height }, title, items, close: { x: -w / 2 + pad, y: bottom + pad, w: full, h: rowH } };
 }
