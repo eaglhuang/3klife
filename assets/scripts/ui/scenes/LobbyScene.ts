@@ -114,6 +114,7 @@ import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWe
 import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
+import { confirmModalNodeName } from '../components/ConfirmModalLogic';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { installSavePausedHint } from '../components/SavePausedHint';
@@ -1670,6 +1671,34 @@ export class LobbyScene extends Component {
                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
                 buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve(true) }],
+            });
+        });
+    }
+
+    /** 目前的抽池重試視窗名（_keepOpeningOnTop 要把它蓋回最上層） */
+    private _destinyRollPrompt = '';
+    private _destinyRollPrompts = 0;
+
+    /** 抽宿命池太久：沿用讀檔逾時的重試視窗字；重試過仍逾時多給「重新整理」（存檔佇列卡死時只有重載丟得掉） */
+    private _askDestinyRollRetry(retried: boolean): Promise<void> {
+        // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+        const key = `lobby.destiny-roll-retry.${++this._destinyRollPrompts}`;
+        this._destinyRollPrompt = confirmModalNodeName(key);
+        return new Promise<void>((resolve) => {
+            const retry = { label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve() };
+            const reload = {
+                label: this._saveLoadText('ui.save_paused.reload', '重新整理'),
+                onClick: () => {
+                    // 重載成功就不再往下；失敗才回去再提示
+                    if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) resolve();
+                },
+            };
+            showConfirmModal(this.node, {
+                touch: true,
+                key,
+                title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
+                body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
+                buttons: retried ? [reload, retry] : [retry],
             });
         });
     }
@@ -4351,6 +4380,7 @@ export class LobbyScene extends Component {
                 advanceOpening: event => { this._advanceOpening(event); },
                 rollDestinyRound: () => this._rollDestinyRound(),
                 presentDestinyPool: (view, actions) => this._presentDestinyPool(view, actions),
+                askDestinyRollRetry: retried => this._askDestinyRollRetry(retried),
                 closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
@@ -5663,6 +5693,9 @@ export class LobbyScene extends Component {
         for (const node of nodes) {
             if (node?.active) this._bringNodeToFront(node);
         }
+        // 抽宿命池的重試視窗要蓋在開場畫面上，否則按不到
+        const retry = this.node.getChildByName?.(this._destinyRollPrompt);
+        if (retry) this._bringNodeToFront(retry);
     }
 
     /**
@@ -5846,7 +5879,7 @@ export class LobbyScene extends Component {
                 this._originPick = openOriginRegionPick(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, () => {
                     this._originPick = null;
                     show();
-                });
+                }, message => this._showToast(message));
             };
             if (resumed && needsOriginPick(services().session.playerOriginId)) pick();
             else if (this._openingPanels) this._openingPanels.openLetterThen(pick);
