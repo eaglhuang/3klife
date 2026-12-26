@@ -1,6 +1,14 @@
 {
   "$comment": "自畫底與自建按鈕的基準（check-ui-selfdraw.js）。只准往下調；allow 每筆要有理由，新增需 UIUX專家同意。notes 說明為何收進來：kind=ok 是圖形或手勢，kind=migrate 等共用元件放行後要換掉。",
-  "allow": [],
+  "allow": [
+    {
+      "file": "assets/scripts/ui/components/GeneralListComposite.ts",
+      "rules": [
+        "P1"
+      ],
+      "reason": "整頁擋點擊層，非自畫元件"
+    }
+  ],
   "notes": {
     "assets/scripts/ui/life/cocos/BondCeremonyView.ts": {
       "kind": "ok",
