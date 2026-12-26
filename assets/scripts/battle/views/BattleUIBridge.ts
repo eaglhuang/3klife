@@ -136,7 +136,7 @@ import { attackStyleFor } from '../shared/AttackStyle';
 import { planUnitAttack } from '../shared/TroopAttackRuntime';
 import type { AttackPlan } from '../shared/TroopAttackProfile';
 import { generalWeaponOf } from './AttackVfxPlayer';
-import { buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../shared/BattleSkillPresentation';
+import { battleSkillSourceLabel, buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../shared/BattleSkillPresentation';
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
@@ -1743,8 +1743,9 @@ export class BattleUIBridge {
     const plan = planSkillCast({ ultCutin: false, tacticFlash: !!tacticFlashOf(skillId, side) });
     const caster = data.faction === Faction.Player ? this.ctx.pg : this.ctx.eg;
     this._enqueueCombatVisual(`skill-cast:${skillId}`, async () => {
+      // 前面標「戰法」或「奧義」：奧義放完常接著放名字相近的戰法，不標會以為招名顯示錯
       if (plan.banner) {
-        this.skillBanner.push({ side, caster: data.generalName ?? caster?.name ?? '', names: [this._castNameOf(skillId, data.ultimateId)] });
+        this.skillBanner.push({ side, caster: data.generalName ?? caster?.name ?? '', names: [`${battleSkillSourceLabel(data.sourceType)}・${this._castNameOf(skillId, data.ultimateId)}`] });
       }
       if (plan.chargeSec > 0) {
         // PROG-2-9438：蓄力有聲（漸強），出手有重音；奧義走立繪分鏡另有音效，不經過這裡
