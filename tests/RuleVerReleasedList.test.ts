@@ -33,6 +33,10 @@ export function createRuleVerReleasedListSuite(): TestSuite {
         assert.isTrue(RELEASED_RULE_VERS.indexOf(34) >= 0);
     });
 
+    suite.test('v62 公開 35 後：伺服器 35 收 35、34、30（總PM 12/26 21:55）', () => {
+        assert.equals('35,34,30', keptRuleVers(35).join(','));
+    });
+
     suite.test('沒傳清單時與舊行為相同（數字往回算）', () => {
         assert.equals('30,29,28', keptRuleVers(30, 3, []).join(','));
         assert.isTrue(Array.isArray(RELEASED_RULE_VERS));
