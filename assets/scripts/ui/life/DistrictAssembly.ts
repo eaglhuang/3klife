@@ -12,7 +12,7 @@ import type { MarketMapFile, MarketShop } from './LifeMarketMapModel';
 export type DistrictLayer = 'ground' | 'nature' | 'shell' | 'deco' | 'landmark';
 export type DistrictSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 /** 圖還沒到時的素色幾何塊形狀 */
-export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot';
+export type DistrictShape = 'block' | 'house' | 'tree' | 'rock' | 'sign' | 'tower' | 'gate' | 'fence' | 'laundry' | 'plot' | 'range' | 'arena' | 'drill';
 
 export interface DistrictPiece {
     readonly layer: DistrictLayer;
@@ -162,17 +162,57 @@ export function districtSceneOfStreet(id: string, map: MarketMapFile & { readonl
     return { layout: { id, culture: 'han', width: map.width, height: map.height, ground, items: [], spots, roads: map.roads }, catalog };
 }
 
-/** 兩塊積木重疊超過較小那塊的一半（排列資料寫錯）；掛牆的招牌不算 */
-export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
-    const boxes = layout.items.filter((i) => !i.lift).map((i) => {
+interface Box { readonly name: string; readonly layer: DistrictLayer; readonly l: number; readonly r: number; readonly b: number; readonly t: number }
+
+/** 落地的積木外框；掛牆的招牌不算 */
+function standingBoxes(layout: DistrictLayout, catalog: DistrictCatalog): Box[] {
+    return layout.items.filter((i) => !i.lift).map((i) => {
         const k = i.scale ?? 1;
-        const w = catalog[i.piece].w * k;
-        return { name: `${i.piece}@${i.x},${i.base}`, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + catalog[i.piece].h * k };
+        const p = catalog[i.piece];
+        const w = p.w * k;
+        return { name: `${i.piece}@${i.x},${i.base}`, layer: p.layer, l: i.x - w / 2, r: i.x + w / 2, b: i.base, t: i.base + p.h * k };
     });
+}
+
+const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
+const area = (a: Box): number => (a.r - a.l) * (a.t - a.b);
+
+/** 排列資料寫錯：擺設碰到別的東西，或其他積木重疊超過較小那塊的一半 */
+export function districtOverlaps(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+    const boxes = standingBoxes(layout, catalog);
     const bad: string[] = [];
     boxes.forEach((a, n) => boxes.slice(n + 1).forEach((b) => {
-        const shared = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t, b.t) - Math.max(a.b, b.b));
-        if (shared > Math.min((a.r - a.l) * (a.t - a.b), (b.r - b.l) * (b.t - b.b)) / 2) bad.push(`${a.name} + ${b.name}`);
+        const limit = a.layer === 'deco' || b.layer === 'deco' ? 0 : Math.min(area(a), area(b)) / 2;
+        if (shared(a, b) > limit) bad.push(`${a.name} + ${b.name}`);
     }));
     return bad;
 }
+
+/** 線段有沒有碰到矩形（矩形已往外推半個路寬） */
+function crosses(x1: number, y1: number, x2: number, y2: number, l: number, r: number, b: number, t: number): boolean {
+    let from = 0;
+    let to = 1;
+    const clip = (p: number, q: number): boolean => {
+        if (p === 0) return q >= 0;
+        const u = q / p;
+        if (p < 0) from = Math.max(from, u);
+        else to = Math.min(to, u);
+        return from <= to;
+    };
+    return clip(x1 - x2, x1 - l) && clip(x2 - x1, r - x1) && clip(y1 - y2, y1 - b) && clip(y2 - y1, t - y1);
+}
+
+/** 擋路的東西：積木的腳（底邊往上一小段），以及可點建築連同上方的店名 */
+export function districtOnRoad(layout: DistrictLayout, catalog: DistrictCatalog): string[] {
+    const road = layout.road;
+    if (!road) return [];
+    const half = road.width / 2;
+    const boxes = standingBoxes(layout, catalog).map((x) => ({ ...x, t: Math.min(x.t, x.b + DISTRICT_FOOT) }));
+    for (const s of layout.spots) boxes.push({ name: `spot:${s.spot}`, layer: 'shell', l: s.x - s.w / 2, r: s.x + s.w / 2, b: s.base, t: Math.max(s.base + s.h, s.label[1] + DISTRICT_LABEL_HALF) });
+    const segments = layout.roads.edges.map(([a, b]) => [layout.roads.nodes[a], layout.roads.nodes[b]]);
+    return boxes.filter((x) => segments.some(([[ax, ay], [bx, by]]) => crosses(ax * layout.width, ay * layout.height, bx * layout.width, by * layout.height,
+        x.l - half, x.r + half, x.b - half, x.t + half))).map((x) => x.name);
+}
+
+export const DISTRICT_FOOT = 12;
+export const DISTRICT_LABEL_HALF = 14;

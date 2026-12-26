@@ -5,7 +5,7 @@ import piecesJson from '../assets/resources/data/district/pieces.json';
 import military from '../assets/resources/data/district/luoyang-military.json';
 import residence from '../assets/resources/data/district/luoyang-residence.json';
 import { districtSceneOf } from '../assets/scripts/ui/life/DistrictScenes';
-import { districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
+import { districtOnRoad, districtOverlaps, districtShops } from '../assets/scripts/ui/life/DistrictAssembly';
 import districtsJson from '../assets/resources/data/life-districts.json';
 import streetJson from '../assets/resources/data/life-market-street.json';
 import cityMap from '../assets/resources/data/life-city-map.luoyang.json';
@@ -64,15 +64,15 @@ export function createDistrictLayoutsSuite(): TestSuite {
         for (const id of ['well', 'laundry', 'plot']) assert.isTrue(count(residence, id) > 0, id);
     });
 
-    suite.test('招牌與擺設離建築邊有間距；店名在屋頂上方', () => {
+    suite.test('擺設、建築與店名都不壓在路上；寫錯要抓得到', () => {
         for (const layout of [military, residence] as unknown as DistrictLayout[]) {
-            for (const s of layout.spots) {
-                assert.isTrue(s.label[1] >= s.base + s.h || s.label[1] >= layout.height - 24, `${s.spot} 店名壓在建築上`);
-                for (const i of layout.items.filter((x) => CATALOG[x.piece].layer === 'deco' && x.base === s.base - 4)) {
-                    assert.isTrue(Math.abs(i.x - s.x) >= (s.w + CATALOG[i.piece].w) / 2 + 8, `${s.spot} 旁的 ${i.piece} 貼太近`);
-                }
-            }
+            assert.equals('', districtOnRoad(layout, CATALOG).join());
+            for (const s of layout.spots) assert.isTrue(s.label[1] >= s.base + s.h, `${s.spot} 店名壓在建築上`);
         }
+        const l = residence as unknown as DistrictLayout;
+        const [x, y] = l.roads.nodes.b1;
+        const bad = { ...l, spots: [], items: [{ piece: 'well', x: x * l.width, base: y * l.height - 6 }] };
+        assert.equals(1, districtOnRoad(bad, CATALOG).length);
     });
 
     return suite;
