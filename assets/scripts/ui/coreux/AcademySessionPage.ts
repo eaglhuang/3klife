@@ -20,6 +20,7 @@ import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentSha
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
+import { academyWideSessionScreen } from './AcademyWideSessionLayout';
 import { academySessionPageView, sessionText, type AcademySessionInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { SessionTrainFx, type TrainResultSnapshot, type TrainVerdict } from './AcademySessionTrainFx';
 import { AcademyTrainFlow, trainPressOf, type TrainDelta } from './AcademyTrainFlow';
@@ -120,6 +121,9 @@ export function openAcademySessionPage(
     let mobileNow = false;
     /** 手機版覆蓋面板（商店、選單、清談手牌、外出結果、說明）這一刻是否走手機版 */
     let overlayNow = false;
+    /** 這次重畫是不是直拿；上課演出照開演當下的方向排版，轉向就收掉 */
+    let portraitNow = true;
+    let lessonPortrait = true;
     let inDraw = false;
     /** 待處理的修習、上課演出（演出中顯示訓練前資料，播完才換新值）；狀態與順序見 AcademyTrainFlow */
     const flow = new AcademyTrainFlow<MobileTrainPre, AcademyMobileData>((msg, err) => console.warn(msg, err));
@@ -172,6 +176,7 @@ export function openAcademySessionPage(
             // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
+        lessonPortrait = portraitNow;
         flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { if (!inDraw) page.render(); });
     };
 
@@ -263,6 +268,7 @@ export function openAcademySessionPage(
     };
 
     const drawPage = (width: number, height: number, insets: UxPageSize['insets'], input: AcademySessionInput): { frame: UxFrame; items: UxItem[] } => {
+        if (flow.lessonActive && lessonPortrait !== portraitNow) disposeLesson();
         syncTrainResult(input);
         if (overlayNow && input.extra?.mobile) {
             // 手機版覆蓋面板：沿用舊面板的動作與資料；畫不出來（沒有覆蓋）才退回舊版面
@@ -278,7 +284,7 @@ export function openAcademySessionPage(
             }
         }
         if (!mobileNow) {
-            // 橫式、旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
+            // 旗標關、或這一刻只有舊版面畫得出的面板：停掉上課演出與動態，畫面與原本完全相同
             if (flow.lessonActive) disposeLesson();
             disposeMobileFx();
             menuOpen = false;
@@ -286,11 +292,19 @@ export function openAcademySessionPage(
         if (mobileNow && input.extra?.mobile) {
             const ex = input.extra;
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
-            const screen = academyMobileScreen(width, height, academySessionPageView(input, host.lookup), ex, shown, insets, {
-                art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom,
-            });
-            // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
-            setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
+            const view = academySessionPageView(input, host.lookup);
+            const common = { art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom };
+            let screen;
+            if (portraitNow) {
+                screen = academyMobileScreen(width, height, view, ex, shown, insets, common);
+                // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
+                setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
+            } else {
+                const help = sessionHelpModel(flowLookup, helpOpen);
+                screen = academyWideSessionScreen(width, height, view, ex, shown, insets, {
+                    ...common, helpOpen, helpTitle: help.title, helpBody: help.body, helpClose: text('ui.academy.session.help_close'),
+                });
+            }
             // 蓄勢爆發的淡七彩氣流：只在動畫節點上動，不重畫整頁；失敗不影響主畫面
             try {
                 rainbowFx ??= new MobileRainbowFx(page.node);
@@ -314,8 +328,10 @@ export function openAcademySessionPage(
 
     const page: UxPage = createPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
-        mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
-        setAcademyMobileToastOn(mobileNow);
+        portraitNow = portrait;
+        // 橫拿的說明面板畫在新版面裡；直拿的說明走覆蓋面板
+        mobileNow = academyMobileEligible(true, input.extra, portrait && helpOpen, ACADEMY_MOBILE_UI_ON);
+        setAcademyMobileToastOn(portrait && mobileNow);
         const ex = input.extra;
         overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
         inDraw = true;

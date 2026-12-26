@@ -67,16 +67,16 @@ export function academyMobileEligible(portrait: boolean, ex: AcademySessionExtra
     return true;
 }
 
-function rectOf(x: number, y: number, w: number, h: number): UxRect { return { x, y, w, h }; }
+export function rectOf(x: number, y: number, w: number, h: number): UxRect { return { x, y, w, h }; }
 
 /** 一行字：顏色給色碼（來自色票）；粗體、預設置中 */
-function txt(out: UxItem[], text: string, size: number, tint: string, r: UxRect, o: { align?: 'left' | 'center' | 'right'; outline?: string } = {}): void {
+export function txt(out: UxItem[], text: string, size: number, tint: string, r: UxRect, o: { align?: 'left' | 'center' | 'right'; outline?: string } = {}): void {
     if (!text) return;
     out.push({ k: 'text', text, size, color: 'ink', tint, outline: o.outline, bold: true, align: o.align ?? 'center', x: r.x, y: r.y, w: r.w, h: r.h });
 }
 
 /** 浮起來的白色面板：柔陰影＋圓角白底；wood＝上緣一條木色細邊 */
-function card(out: UxItem[], r: UxRect, wood = false, paint: UxPaintSpec = CARD): void {
+export function card(out: UxItem[], r: UxRect, wood = false, paint: UxPaintSpec = CARD): void {
     out.push({ k: 'box', style: 'paper', paint: flat(SKIN.shadow, paint.radius), ...rectOf(r.x + 1, r.y + 4, r.w - 2, r.h) });
     out.push({ k: 'box', style: 'paper', paint, ...r });
     if (wood) out.push({ k: 'box', style: 'paper', paint: flat(SKIN.wood), ...rectOf(r.x + 22, r.y + 3, r.w - 44, 4) });
@@ -106,12 +106,12 @@ function glossButton(out: UxItem[], b: UxButton): void {
 export function statIconPath(stat: AcademyStatKey): string {
     return statIconStem(stat) ?? '';
 }
-function statIcon(out: UxItem[], stat: AcademyStatKey, r: UxRect): void {
+export function statIcon(out: UxItem[], stat: AcademyStatKey, r: UxRect): void {
     out.push({ k: 'image', path: statIconPath(stat), bright: 1, fit: 'contain', ...r });
 }
 
 /** 陪練頭像：有圖路徑就畫圓底＋圖（自己持有貼圖引用，不受別處釋放影響） */
-function mentorHead(out: UxItem[], art: MobileArt, head: UxHead): void {
+export function mentorHead(out: UxItem[], art: MobileArt, head: UxHead): void {
     const paths = art.mentorHeadOf?.(head.id) ?? [];
     if (paths.length === 0) { out.push(head); return; }
     const r = rectOf(head.x, head.y, head.w, head.h);
@@ -425,7 +425,7 @@ function imageOf(paths: string[]): { path: string; alts?: string[] } {
 }
 
 /** 學生大圖：學員圖 → 本人立繪 → 壓暗的剪影底圖 */
-function studentImage(art: MobileArt, mobile: AcademyMobileData, r: UxRect): UxItem {
+export function studentImage(art: MobileArt, mobile: AcademyMobileData, r: UxRect): UxItem {
     const target = { gender: mobile.studentGender, age: mobile.studentAge };
     const paths = art.studentHeroOf(mobile.studentArtId ?? mobile.studentId, target);
     return { k: 'image', ...imageOf(paths), bright: 1, fit: 'hero', shadowPath: art.studentShadowOf(target), ...r };
@@ -602,7 +602,7 @@ const SHEET_STATS = 100;
 interface SheetPlan { title: string; body: string; bodyH: number; h: number }
 
 /** 內文第一行當卡片標題；卡高跟著內容長，最高到 maxH（再長才縮字） */
-function sheetPlan(text: string, shown: readonly string[], w: number, maxH: number): SheetPlan {
+export function sheetPlan(text: string, shown: readonly string[], w: number, maxH: number): SheetPlan {
     const lines = text.split('\n').filter((line) => shown.indexOf(line.trim()) < 0);
     const title = lines.length > 1 ? lines[0] : '';
     // 短行兩兩併在同一列（矮機型才放得下 16 像素的字）
@@ -620,7 +620,7 @@ function sheetPlan(text: string, shown: readonly string[], w: number, maxH: numb
 }
 
 /** 結算卡：名字配頭像＋回合標題、五屬性圖示（增加的跳數字）、其餘紀錄、全寬按鈕 */
-function confirmSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, plan: SheetPlan, top: number, sx: number, sw: number, opts: AcademyMobileOptions): void {
+export function confirmSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion[], panel: NonNullable<AcademySessionExtra['panel']>, mobile: AcademyMobileData, plan: SheetPlan, top: number, sx: number, sw: number, opts: AcademyMobileOptions, paint: UxButton['paint'] = BUTTON.green): void {
     const pad = 12;
     const x = sx + PAD;
     const w = sw - PAD * 2;
@@ -657,14 +657,14 @@ function confirmSheet(out: UxItem[], fx: MobileFxAnchor[], regions: MobileRegion
     const btn = panel.buttons[0];
     if (btn) {
         const br = rectOf(x + pad, top + h - 12 - TAP, w - pad * 2, TAP);
-        glossButton(out, { k: 'button', name: 'MobilePanel0', action: btn.action, style: 'gold', paint: BUTTON.green, mark: 'check', label: sessionClip(btn.label, 22, br.w - 60), size: 22, disabled: !btn.enabled, ...br });
+        glossButton(out, { k: 'button', name: 'MobilePanel0', action: btn.action, style: 'gold', paint, mark: 'check', label: sessionClip(btn.label, 22, br.w - 60), size: 22, disabled: !btn.enabled, ...br });
         regions.push({ name: 'panelBtn0', rect: br });
     }
     regions.push({ name: 'panel', rect: rectOf(x, top, w, h) });
 }
 
 /** 疊層開著時拿掉底下所有可點項（按鈕、帶 action 的圖、點擊區），畫面還看得到但點不到 */
-function stripUnderlying(out: UxItem[], regions: MobileRegion[]): void {
+export function stripUnderlying(out: UxItem[], regions: MobileRegion[]): void {
     for (let i = out.length - 1; i >= 0; i--) {
         const it = out[i];
         if (it.k === 'button' || BUTTON_DECO.has(it) || (it.k === 'image' && !!it.action)) out.splice(i, 1);
@@ -673,7 +673,7 @@ function stripUnderlying(out: UxItem[], regions: MobileRegion[]): void {
 }
 
 /** 選單：外出、食堂、夏訓、學識帳本（兩欄），點外面或「關閉」收起 */
-function menuSheet(out: UxItem[], regions: MobileRegion[], ex: AcademySessionExtra, f: UxFrame, barY: number, sx: number, sw: number, title: string, closeLabel: string): void {
+export function menuSheet(out: UxItem[], regions: MobileRegion[], ex: AcademySessionExtra, f: UxFrame, barY: number, sx: number, sw: number, title: string, closeLabel: string): void {
     const entries = (ex.entries ?? []).filter((e) => e.visible);
     const pad = 10;
     const cols = 2;
