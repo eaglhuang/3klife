@@ -1,0 +1,192 @@
+diff --git a/assets/scripts/core/life/LifeBondStages.ts b/assets/scripts/core/life/LifeBondStages.ts
+index 331fa0b62d..1fb47c6080 100644
+--- a/assets/scripts/core/life/LifeBondStages.ts
++++ b/assets/scripts/core/life/LifeBondStages.ts
+@@ -3,6 +3,7 @@
+  * No save access, no side effects, no display text. Thresholds live in resources/data/life-bond-stages.json.
+  * The input types are the contract for later save wiring.
+  */
++import { isAtLeast } from '../../shared/rules/AgeGate';
+ import stageData from '../../../resources/data/life-bond-stages.json';
+ import { isKnownKinPair } from './LifeBonds';
+ 
+@@ -118,7 +119,7 @@ function blockReason(f: BondStageFacts, next: number, cfg: BondStagesConfig): Bo
+     if (f.mentorPair) return 'mentor';
+     if (f.otherLineStage >= cfg.otherLineLockStage) return 'otherLine';
+     if (f.line === 'sworn') return next === 5 && f.inOtherPact ? 'inOtherPact' : null;
+-    if (!((a.age ?? 0) >= cfg.romanceMinAge && (b.age ?? 0) >= cfg.romanceMinAge)) return 'underage';
++    if (!(isAtLeast(a.age, cfg.romanceMinAge) && isAtLeast(b.age, cfg.romanceMinAge))) return 'underage';
+     if (a.female === b.female) return 'sameGender';
+     if (f.kin || isKnownKinPair(a.id, b.id)
+         || a.fatherId === b.id || a.motherId === b.id || b.fatherId === a.id || b.motherId === a.id
+diff --git a/assets/scripts/core/life/LifeBonds.ts b/assets/scripts/core/life/LifeBonds.ts
+index e9d73b21c1..7d6c1cf9ea 100644
+--- a/assets/scripts/core/life/LifeBonds.ts
++++ b/assets/scripts/core/life/LifeBonds.ts
+@@ -8,6 +8,7 @@
+  * 門檻在 resources/data/life-bonds.json（初版數值）。
+  * 玩家自己的姻緣（LifeMarriage／家眷名冊）是另一條線，本檔不碰。
+  */
++import { isAtLeast } from '../../shared/rules/AgeGate';
+ import lifeBondsData from '../../../resources/data/life-bonds.json';
+ import lifeBondsKinData from '../../../resources/data/life-bonds-kin.json';
+ 
+@@ -213,7 +214,7 @@ export function marryConfidants(
+     if (isLifeMourning(bonds, a.id, seasonIndex, cfg) || isLifeMourning(bonds, b.id, seasonIndex, cfg)) return { ok: false, reason: 'mourning' };
+     if (a.unavailable || b.unavailable) return { ok: false, reason: 'unavailable' };
+     // 年齡不明一律不放行
+-    if (!((a.age ?? 0) >= cfg.marriageMinAge && (b.age ?? 0) >= cfg.marriageMinAge)) return { ok: false, reason: 'underage' };
++    if (!(isAtLeast(a.age, cfg.marriageMinAge) && isAtLeast(b.age, cfg.marriageMinAge))) return { ok: false, reason: 'underage' };
+     if (a.female === b.female) return { ok: false, reason: 'sameGender' };
+     if (isKin(a, b)) return { ok: false, reason: 'kin' };
+     if (!(friendship >= cfg.confidantMinFriendship)) return { ok: false, reason: 'lowFriendship' };
+diff --git a/assets/scripts/core/life/MilestonePick.ts b/assets/scripts/core/life/MilestonePick.ts
+index 29e2c641fd..b33aa441c9 100644
+--- a/assets/scripts/core/life/MilestonePick.ts
++++ b/assets/scripts/core/life/MilestonePick.ts
+@@ -4,6 +4,7 @@
+  * 固定值 10 種與判斷方式照總PM 寄來的〈大事紀「想見誰」關係固定值〉（1226）。不讀存檔、不碰場景：
+  * 關係資料由呼叫端用 MilestonePickSources 注入（各欄位對應 GameSession 與血緣圖的既有查詢口）。
+  */
++import { isAtLeast } from '../../shared/rules/AgeGate';
+ import { friendshipTierOf } from '../services/FriendshipService';
+ import { isGeneralDead } from '../systems/GeneralAging';
+ import { isCaptive } from '../systems/GeneralCaptivity';
+@@ -64,7 +65,7 @@ function dynamicHas(me: string, x: string, src: MilestonePickSources, type: Dyna
+ 
+ /** 知己結親算配偶的年齡門檻（總PM 12/26）；沒有年齡視為不合格 */
+ export const LIFE_SPOUSE_ADULT_AGE = 18;
+-const isAdult = (p: MilestonePerson): boolean => (p.age ?? 0) >= LIFE_SPOUSE_ADULT_AGE;
++const isAdult = (p: MilestonePerson): boolean => isAtLeast(p.age, LIFE_SPOUSE_ADULT_AGE);
+ 
+ const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
+     || (src.lifeSpouseOf(me.id) === x.id && isAdult(me) && isAdult(x))
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 96542a0150..8bd80ab448 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -5,14 +5,12 @@
+  * 年齡要用**實際年齡**（名冊上的那一筆；少年版是 15 歲起），不要拿 generals.json 的成年模板去判。
+  * 新增提親、喝酒入口一律呼叫這裡；tests/AdultGate.test.ts 會掃配偶寫入點。
+  */
+-export const ADULT_ONLY_AGE = 18;
++import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/rules/AgeGate';
++
++export { ADULT_ONLY_AGE, isAdultAge };
+ /** 含酒的生活作品送禮標籤 */
+ export const WINE_GIFT_TAG = 'tag_wine';
+ 
+-export function isAdultAge(age: unknown): boolean {
+-    return typeof age === 'number' && Number.isFinite(age) && age >= ADULT_ONLY_AGE;
+-}
+-
+ let actualAgeSource: ((generalId: string) => number | undefined) | null = null;
+ 
+ /** GameSession 啟動時掛上；沒掛＝年齡不明＝不放行 */
+diff --git a/assets/scripts/shared/rules.meta b/assets/scripts/shared/rules.meta
+new file mode 100644
+index 0000000000..545af2147e
+--- /dev/null
++++ b/assets/scripts/shared/rules.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "c93c0b6f-00d1-47f0-8a60-37cc965014d7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/rules/AgeGate.ts b/assets/scripts/shared/rules/AgeGate.ts
+new file mode 100644
+index 0000000000..238a1529a3
+--- /dev/null
++++ b/assets/scripts/shared/rules/AgeGate.ts
+@@ -0,0 +1,15 @@
++/**
++ * AgeGate — 年齡門檻的純判定（零 import，遊戲端與伺服端都能引用）。
++ * 遊戲端一般走 core/systems/AdultGate（轉出本檔）。
++ */
++export const ADULT_ONLY_AGE = 18;
++
++/** 主閘：只認有限數字；年齡不明一律當未成年，不放行 */
++export function isAdultAge(age: unknown): boolean {
++    return typeof age === 'number' && Number.isFinite(age) && age >= ADULT_ONLY_AGE;
++}
++
++/** 門檻另有來源的婚戀判定（配表或模組常數）：沒有年齡當 0 */
++export function isAtLeast(age: number | null | undefined, min: number): boolean {
++    return (age ?? 0) >= min;
++}
+diff --git a/assets/scripts/shared/rules/AgeGate.ts.meta b/assets/scripts/shared/rules/AgeGate.ts.meta
+new file mode 100644
+index 0000000000..aa3d72aa0f
+--- /dev/null
++++ b/assets/scripts/shared/rules/AgeGate.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "35cfbea0-8344-42d2-9d47-fc9babdc6fbb",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/AgeGate.test.ts b/tests/AgeGate.test.ts
+new file mode 100644
+index 0000000000..985b375010
+--- /dev/null
++++ b/tests/AgeGate.test.ts
+@@ -0,0 +1,50 @@
++// AgeGate 抽出（R16）：邊界值與抽出前實跑結果逐一相同。
++import { TestSuite, assert } from './TestRunner';
++import { ADULT_ONLY_AGE, isAdultAge, isAtLeast } from '../assets/scripts/shared/rules/AgeGate';
++import * as gate from '../assets/scripts/core/systems/AdultGate';
++import { becomeConfidants, marryConfidants } from '../assets/scripts/core/life/LifeBonds';
++import { evaluateBondStage } from '../assets/scripts/core/life/LifeBondStages';
++import { pickMilestoneCompanion, type MilestonePickSources } from '../assets/scripts/core/life/MilestonePick';
++
++// [年齡, 主閘, 婚戀線]；婚戀線沿用原本的 (age ?? 0) >= 18，所以 Infinity、數字字串會過
++const CASES: ReadonlyArray<readonly [unknown, boolean, boolean]> = [
++    [-1, false, false], [0, false, false], [17, false, false], [17.999, false, false], [18, true, true], [19, true, true],
++    [undefined, false, false], [null, false, false], [NaN, false, false], [-Infinity, false, false], [Infinity, false, true],
++    ['17', false, false], ['18', false, true],
++];
++
++export function createAgeGateSuite(): TestSuite {
++    const suite = new TestSuite('AgeGate');
++
++    suite.test('主閘邊界；AdultGate 轉出同一個函式', () => {
++        assert.equals(18, ADULT_ONLY_AGE);
++        assert.isTrue(gate.isAdultAge === isAdultAge && gate.ADULT_ONLY_AGE === ADULT_ONLY_AGE);
++        for (const [age, adult] of CASES) {
++            assert.equals(adult, isAdultAge(age), String(age));
++            gate.setActualAgeSource(() => age as number);
++            assert.equals(adult, gate.isAdultId('g'), String(age));
++        }
++        gate.setActualAgeSource(null);
++    });
++
++    suite.test('結親、姻緣階段、大事紀配偶的邊界', () => {
++        const groom = { id: 'g_a', age: 25, female: false };
++        const made = becomeConfidants([], groom, { id: 'g_b', age: 25, female: true }, 100, 1);
++        if (!made.ok) throw new Error(made.reason);
++        for (const [raw, , ok] of CASES) {
++            const age = raw as number;
++            const bride = { id: 'g_b', age, female: true };
++            assert.equals(ok, isAtLeast(age, 18), String(raw));
++            assert.equals(ok, marryConfidants(made.bonds, groom, bride, 100, 2).ok, String(raw));
++            const stage = evaluateBondStage({ line: 'romance', a: groom, b: bride, currentStage: 0, otherLineStage: 0, friendship: 100, deeds: {} });
++            assert.equals(ok ? null : 'underage', stage.blocked, String(raw));
++            const src: MilestonePickSources = {
++                people: [bride], isOwnSide: () => true, affinity: () => 0, relationsOf: () => [], lordId: null, spouseIds: () => [],
++                swornBrothers: () => [], nemeses: () => [], historicalType: () => null, lifeSpouseOf: () => bride.id, ancestorDistance: () => null,
++            };
++            assert.equals(ok ? bride.id : null, pickMilestoneCompanion('SPOUSE', groom, src).personId, String(raw));
++        }
++    });
++
++    return suite;
++}
