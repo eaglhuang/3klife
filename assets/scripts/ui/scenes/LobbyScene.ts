@@ -3,7 +3,7 @@ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
-import { coverDeadline } from '../../shared/CoverDeadline';
+import { coverDeadline, lobbyCoverDeadline } from '../../shared/CoverDeadline';
 import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
 import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
@@ -206,7 +206,6 @@ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
 import { tryHallPairTalk } from '../core/HallPairTalkRunner';
 import { LobbyMountNoticeController } from '../core/LobbyMountNoticeController';
 import { LobbyRankingBoardController } from '../core/LobbyRankingBoardController';
-import { LobbyRankingBoardEntry } from '../core/LobbyRankingBoardEntry';
 import { LobbyRankingBoardView } from '../../core/systems/annual_ranking/LobbyRankingBoardView';
 import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../fun/FunLobbyDirector';
 import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
@@ -1129,6 +1128,8 @@ export class LobbyScene extends Component {
 
     async start() {
         SceneLoadProgress.begin('正在準備大廳', 100);
+        // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
+        lobbyCoverDeadline.arm();
         try {
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
@@ -1187,6 +1188,8 @@ export class LobbyScene extends Component {
             void this._loadGenerals().catch(() => undefined);
             await this._mountOpeningPanels();
             if (!this.node?.isValid) return;
+            // 開場已在畫面上、有得按：看劇情的時間不算卡住；大廳到演完還沒好會重新起算
+            if (this._isOpeningInProgress() && !this._destinyWaiting) lobbyCoverDeadline.done();
         }
         this._mountNotice.begin();
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
@@ -1432,6 +1435,7 @@ export class LobbyScene extends Component {
         if (!this._isOpeningInProgress()) this._openLobbyHall();
         this._setLobbyHidden(false);
         SceneLoadProgress.complete();
+        lobbyCoverDeadline.done();
         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
         this._openingPanels?.refreshOpeningLetter();
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
@@ -1451,6 +1455,7 @@ export class LobbyScene extends Component {
             // 大廳開好前就失敗：不亮出半成品，停在載入頁（失敗字樣＋重新載入鈕）
             clearTimeout(this._hiddenWatchdog);
             SceneLoadProgress.fail();
+            lobbyCoverDeadline.fail();
             UCUFLogger.error(LogCategory.LIFECYCLE, '[LobbyScene] 初始化失敗', error);
         }
     }
@@ -1601,6 +1606,7 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        lobbyCoverDeadline.done();
         clearTimeout(this._hiddenWatchdog);
         SceneLoadProgress.block(false);
         this._outingFlow?.dispose();
@@ -1663,9 +1669,15 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
+    /** 視窗在等玩家按：載入幕倒數暫停，按了接著數 */
+    private _waitingForPlayer<T>(answer: Promise<T>): Promise<T> {
+        lobbyCoverDeadline.hold();
+        return answer.then((value) => { lobbyCoverDeadline.resume(); return value; });
+    }
+
     /** 讀檔逾時：跳出提示，等玩家按「重試」才 resolve */
     private _waitSaveLoadRetry(): Promise<boolean> {
-        return new Promise<boolean>((resolve) => {
+        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key: 'lobby.save-load-timeout',
@@ -1674,7 +1686,7 @@ export class LobbyScene extends Component {
                 buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => { if (!coverDeadline.retry()) resolve(true); } }, // 整頁重來：原本的讀檔請求可能永遠不回
                     { label: this._saveLoadText('ui.save_paused.reload', '重新整理'), onClick: () => { if (!coverDeadline.retry()) resolve(true); } }],
             });
-        });
+        }));
     }
 
     /** 目前的抽池重試視窗名（_keepOpeningOnTop 要把它蓋回最上層） */
@@ -1716,7 +1728,7 @@ export class LobbyScene extends Component {
     private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
         // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
         const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
-        return new Promise((resolve) => {
+        return this._waitingForPlayer(new Promise<'retry' | 'restart'>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key,
@@ -1727,13 +1739,13 @@ export class LobbyScene extends Component {
                     { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
                 ],
             });
-        });
+        }));
     }
 
     /** 重新開始的二次確認 */
     private _confirmAbandonSave(): Promise<boolean> {
         const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
-        return new Promise((resolve) => {
+        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
             showConfirmModal(this.node, {
                 touch: true,
                 key,
@@ -1744,7 +1756,7 @@ export class LobbyScene extends Component {
                     { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
                 ],
             });
-        });
+        }));
     }
 
     /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
@@ -3603,7 +3615,6 @@ export class LobbyScene extends Component {
         });
         // 每 15 秒擲一次骰（機率與間隔在 controller），一分鐘內最多一句
         this.schedule(this._tickAvatarTalk, 15);
-        LobbyRankingBoardEntry.install(this.node, services().i18n.t('ui.lobbyranking.entry'), () => this._openRankingBoard());
     }
 
     private _avatarTalkFailed = false;
@@ -5708,17 +5719,29 @@ export class LobbyScene extends Component {
         await this._getOpeningPanels().mountDestiny();
     }
 
+    /** 宿命池要出現前的等待中（只有光字，沒有可按的東西） */
+    private _destinyWaiting = false;
+
+    private _destinyShown(): void {
+        if (!this._destinyWaiting) return;
+        this._destinyWaiting = false;
+        lobbyCoverDeadline.done();
+    }
+
     public openDestinyOpening(): void {
         // 抽籤、結果畫面準備期間先放「宿命降臨」光字，不讓玩家對著黑畫面空等（PROG-2-10064，稽核 B2）
         this._showDestinyPrelude();
-        if (this._openingPanels?.openDestiny()) return;
+        if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
         // 面板沒掛上（例如網路慢、轉蛋設定第一次沒載到）先重掛一次，不要直接跳過新手十連抽（issue #2099）
         void this._mountDestinyOpening()
             .catch(error => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 宿命轉蛋重掛失敗', error); })
             .then(() => {
-                if (this._openingPanels?.openDestiny()) return;
+                if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
                 // 重掛仍開不起來（例如轉蛋設定缺失）：不讓玩家卡在空畫面，照舊顯示大廳（PROG-2-1620）
                 this._openingUnavailable = true;
+                // 開場放不出來、大廳還在掛：回到有上限的等待
+                this._destinyWaiting = false;
+                if (!this._openingUiReady) lobbyCoverDeadline.arm();
                 this._syncOpeningOverlays();
                 this._hideDestinyPrelude();
                 void services().ui.open(UIID.LobbyMain);
@@ -5892,6 +5915,9 @@ export class LobbyScene extends Component {
                 this.openDestinyOpening();
                 return;
             }
+            // 停在「宿命降臨」光字等武將資料：沒有可按的東西，要有上限
+            this._destinyWaiting = true;
+            lobbyCoverDeadline.arm();
             void this._loadGenerals()
                 .then(generals => {
                     if (this._generals.length === 0) this._generals = generals;
@@ -5915,6 +5941,7 @@ export class LobbyScene extends Component {
 
     private _showLobbyLoadingHint(): void {
         if (this._lobbyLoadingHint || this._openingUiReady) return;
+        lobbyCoverDeadline.arm(); // 開場演完大廳還沒好：起算
         const node = new Node('LobbyLoadingHint');
         node.layer = this.node.layer;
         node.parent = this.node;

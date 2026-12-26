@@ -226,9 +226,9 @@ export class BattleScene extends Component {
     setRotateOverlaySuppressor(() => resultOpen() || battleEnded());
   }
 
-  /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始 */
-  private async _waitForLandscape(): Promise<void> {
-    if (!this._rotateGate?.blocking) return;
+  /** 直拿手機時停在這裡：載入、戰鬥計時與教學都等轉橫才開始。回傳 false＝玩家按了「先不打」，不要再往下開戰 */
+  private async _waitForLandscape(): Promise<boolean> {
+    if (!this._rotateGate?.blocking) return true;
     // 提醒頁等轉橫時先收起載入進度條（開場就 begin 了，會露出 0%）；轉橫後再接上
     SceneLoadProgress.complete();
     // 攻城戰進場前大廳已扣主將壽命（LobbyScene._enterBattle），離場不退，要先講清楚
@@ -243,15 +243,20 @@ export class BattleScene extends Component {
     if (shown) shown.opacity = 255;
     coverDeadline.hold(); // 停在請轉橫是等玩家，不算卡住
     // 按「先不打」就離場；這裡還沒開打，不算「戰後回大廳」
+    let left = false;
     await this._rotateGate.waitForLandscape(() => {
+      left = true;
       services().scene.switchScene(params.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
     }, costText);
-    coverDeadline.resume();
+    // 「先不打」也會讓等待結束（遮罩收起），換場還沒完成前本節點仍有效，所以要另外記
+    coverDeadline.resume(); // 離場也要恢復，下一個畫面的逾時保底才會啟動
     const hidden = this._startupOpacity;
     if (hidden) hidden.opacity = 0;
+    if (left || !this.isValid) return false;
     const canvas = this.getCanvasNode();
     if (canvas) this._startupGate = BattleStartupInputGate.attach(canvas);
     SceneLoadProgress.begin(battleTr('battle.scene.preparing', '正在準備戰鬥'), 7);
+    return true;
   }
 
   async start(): Promise<void> {
@@ -268,7 +273,7 @@ export class BattleScene extends Component {
       services().initialize(this.node);
       // 不經大廳直接進戰場（登入直進、試玩、直接載場景）時語系字串還沒載入，t(key) 會回傳鍵名（PROG-2-10124）；失敗只警告，與大廳一致
       await services().i18n.ensureLoaded().catch((e) => UCUFLogger.warn(LogCategory.BATTLE, "[BattleScene] 語系字串載入失敗", e));
-      await this._waitForLandscape();
+      if (!(await this._waitForLandscape())) return;
       installBattleSfxGate(); // PROG-2-9481：所有音效走同一個節流閘門
       installBattleButtonFeedback(this.getCanvasNode()); // PROG-2-11206：全部按鈕的點擊音與按壓回饋只在這裡掛
       // ensureGlobalDevOverlay(); // 解耦移除
@@ -793,6 +798,8 @@ export class BattleScene extends Component {
 
       UCUFLogger.info(LogCategory.BATTLE, "[BattleScene] ✅ start() 全部完成");
     } catch (e) {
+      // 場景已經離開（銷毀）：舊流程的失敗不可在下一個畫面跳出重載面板
+      if (!this.isValid) return;
       SceneLoadProgress.fail();
       coverDeadline.fail(); // 不用等上限，直接給「重試／重新整理」
       UCUFLogger.error(LogCategory.BATTLE, "[BattleScene] ❌ start() 發生錯誤:", e);
