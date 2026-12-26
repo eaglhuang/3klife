@@ -721,6 +721,7 @@ export class LobbyScene extends Component {
     private _dailyReport: DailyReportController | null = null;
     /** 全畫面頁（學府修業）開著時延後的日報，關閉後補開（FullscreenPageGate） */
     private _dailyReportDeferred = false;
+    private _dailyReportWaitsForWindow = false;
     /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
     private _subsidySettled = false;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
@@ -4025,6 +4026,9 @@ export class LobbyScene extends Component {
             this._dailyReportDeferred = true;
             return;
         }
+        // 要操作的窗開著：日報排隊，關窗後由 _tickOverlayRules 補開
+        this._dailyReportWaitsForWindow = Boolean(report) && this._choiceWindowOpen();
+        if (this._dailyReportWaitsForWindow) return;
         // 俘虜處置等決定型彈窗開著：日報不蓋上去，收進信箱（共用判斷在 LobbyPopupLayer.isDecisionPopupOpen，PROG-2-12442）
         if (report && !this._coreUxWire().openDaily()) this._quietDailyReport();
     }
@@ -6775,7 +6779,21 @@ export class LobbyScene extends Component {
         season: () => services().session.gameTime.totalSeasonsElapsed,
         bringNodeToFront: (node) => this._bringNodeToFront(node),
         holdBanners: (on) => this._holdBanners('eventModals', on),
+        isBlocked: () => this._choiceWindowOpen(),
     });
+
+    /**
+     * 要玩家操作的窗現在有沒有開著：有的話事件彈窗佇列（領獎、內政成果、季事件）與晨報都先排隊。
+     * 這些窗的按鈕不等佇列裡的畫面，所以窗內操作發的獎勵關窗後就出，不會互卡。
+     */
+    private _choiceWindowOpen(): boolean {
+        if (!this.node?.isValid) return false;
+        const hosts = [this._prisonerHost, this._daughterRouteHost, this._marriageProposalHost, this._jealousyHost, this._ceremonyHost, this._lineagePopup?.host];
+        return hosts.some((host) => host?.node?.isValid === true && host.node.active)
+            || this._lordInteractionHost?.panelVisible === true
+            || this._childGrowthPopup?.isOpen === true
+            || this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName('YearReportHost')?.active === true;
+    }
 
     /** 換季結算後播放每個有產出的內政項目（PROG-2-11293）；同季排隊中的合併成一張 */
     private _playDomesticSeasonCues(cues: ReadonlyArray<{ taskId: DomesticTaskId; label: string; resourceLabel: string; amount: number }>): void {
@@ -6967,6 +6985,7 @@ export class LobbyScene extends Component {
      */
     private readonly _tickOverlayRules = (): void => {
         this._pumpAutoPopups();
+        if (this._dailyReportWaitsForWindow && !this._choiceWindowOpen()) { this._dailyReportWaitsForWindow = false; this._openDailyReportIfPending(); }
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
         const panel = this._year1Panel;

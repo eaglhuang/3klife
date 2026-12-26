@@ -1,6 +1,7 @@
 /**
  * LobbyEventModals — every lobby event modal goes through one queue: season events,
- * domestic outcome shows and reward screens open one at a time.
+ * domestic outcome shows and reward screens open one at a time, and none opens while the lobby
+ * reports another window open (isBlocked).
  *
  * Presentation only. Effects, grants and saves stay where they were; this decides when a
  * window opens.
@@ -34,12 +35,15 @@ export interface LobbyEventModalsContext {
     bringNodeToFront(node: Node): void;
     /** Toasts wait while a window is open and play once the queue is empty */
     holdBanners?(on: boolean): void;
+    /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
+    isBlocked?(): boolean;
 }
 
 export class LobbyEventModals {
     private readonly _domestic = new DomesticOutcomeView();
     private readonly _coordinator = new EventModalCoordinator<LobbyModal>({
         jobFor: (_kind, payloads) => this._jobFor(payloads),
+        isBlocked: () => this._ctx.isBlocked?.() === true,
         onError: (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] event modal failed', error); },
     });
     private _ticking = false;
@@ -145,5 +149,7 @@ export class LobbyEventModals {
     private _tick(): void {
         this._coordinator.tick(Math.min(MAX_TICK_MS, game.deltaTime * 1000));
         if (this._coordinator.isIdle()) this._stopTicking();
+        // Toasts keep playing while the queue waits: they are the feedback of the window the player is in
+        else this._ctx.holdBanners?.(!this._coordinator.isHeld());
     }
 }

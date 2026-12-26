@@ -26,6 +26,8 @@ export interface EventModalCoordinatorDeps<P> {
     /** Builds the job for one queue entry; several payloads mean they were merged */
     jobFor(kind: EventModalKind, payloads: readonly P[]): EventModalJob;
     onError?(error: unknown): void;
+    /** 別的窗（俘虜處置等）開著：先不開下一則，等 tick 看到它關了再開。沒給就永遠不擋 */
+    isBlocked?(): boolean;
 }
 
 export class EventModalCoordinator<P> {
@@ -40,6 +42,11 @@ export class EventModalCoordinator<P> {
 
     public isIdle(): boolean {
         return this._queue.isIdle();
+    }
+
+    /** 有東西在排隊、但被別的窗擋著還沒上場 */
+    public isHeld(): boolean {
+        return !this._running && !this.isIdle() && this._deps.isBlocked?.() === true;
     }
 
     /** Resolves when this payload's modal is gone */
@@ -57,7 +64,10 @@ export class EventModalCoordinator<P> {
 
     public tick(deltaMs: number): void {
         const running = this._running;
-        if (!running) return;
+        if (!running) {
+            this._pump();
+            return;
+        }
         this._stalledMs = running.job.isShowing() ? 0 : this._stalledMs + Math.max(0, deltaMs);
         if (this._stalledMs < EVENT_MODAL_STALL_MS) return;
         this._cancel(running.job);
@@ -92,7 +102,7 @@ export class EventModalCoordinator<P> {
     }
 
     private _pump(): void {
-        if (this._disposed) return;
+        if (this._disposed || this._deps.isBlocked?.()) return;
         const entry = this._queue.next();
         if (!entry) return;
         this._stalledMs = 0;
