@@ -1,0 +1,149 @@
+diff --git a/assets/scripts/core/gacha/SupportExchange.ts b/assets/scripts/core/gacha/SupportExchange.ts
+index e0c3146722..ec3571709c 100644
+--- a/assets/scripts/core/gacha/SupportExchange.ts
++++ b/assets/scripts/core/gacha/SupportExchange.ts
+@@ -7,6 +7,7 @@
+  * 不重複發、不吃資格：先發卡、後扣資格；兩步的冪等鍵都綁「第幾次兌換」。中途斷掉時資格還在，
+  * 下一次同一個鍵：選同一張＝重放（不再發），只補扣；選別張＝鍵衝突，一樣只補扣上次那次並告知。
+  */
++import type { RewardMeta } from '../../shared/reward/RewardRules';
+ import type { IApiClient } from '../../shared/api/IApiClient';
+ import { isApiFail } from '../../shared/api/ApiProtocol';
+ import type { RewardGrantResult } from '../../shared/api/ApiCommands';
+@@ -139,6 +140,21 @@ export type SupportExchangeResult =
+     | { ok: true; /** 傳承 +1／學分 +N；新卡為 null */ note: string | null }
+     | { ok: false; reason: 'no-credit' | 'settled-previous' | 'failed' };
+ 
++/** 兌換扣抵累計的欄位（rewardMeta.pity 內；與 gacha-reward-pools.json 的 spentKey 一致） */
++export const SUPPORT_EXCHANGE_SPENT_KEY = 'gacha.support.exchanged';
++
++/**
++ * 讀檔時補扣「卡已發、資格還沒扣」的那一筆。
++ * 必須在讀檔當下做：發放紀錄只留最近若干筆，之後別的領獎多了就查不到，同一資格會再發一張。
++ * 沒有未完成的就回傳原物件。
++ */
++export function settlePendingSupportExchange(meta: RewardMeta): RewardMeta {
++    const spent = meta.pity[SUPPORT_EXCHANGE_SPENT_KEY] ?? 0;
++    const pending = `${SUPPORT_EXCHANGE_REF}:${spent + 1}`;
++    if (!meta.grants.some((g) => g.key === pending)) return meta;
++    return { ...meta, pity: { ...meta.pity, [SUPPORT_EXCHANGE_SPENT_KEY]: spent + 1 } };
++}
++
+ /** 兌換一次。呼叫端要自己擋連點（同一時間只跑一個）。 */
+ export async function exchangeSupportCard(api: IApiClient, cardId: string): Promise<SupportExchangeResult> {
+     const pity = await api.query<{ tallies?: Array<{ credits: number; spent: number }> }>('reward.pity', { poolId: SUPPORT_EXCHANGE_POOL });
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 14dae7559a..1e1c8b57d2 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { settlePendingSupportExchange } from '../gacha/SupportExchange';
+ import { InFlightLock } from '../systems/InFlightLock';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+@@ -11809,7 +11810,8 @@ export class GameSession implements AcademyRecordPort {
+         AnnualRankingManager.getInstance().restoreSaveData(snapshot.annualRanking);
+         this._honorWall = migrateHonorWallSaveSlice(snapshot.honorWall);
+         this._itemMeta = normalizeItemMeta(snapshot.itemMeta);
+-        this._rewardMeta = normalizeRewardMeta(snapshot.rewardMeta);
++        // 兌換到一半被中斷的教官卡，趁發放紀錄還在先補扣
++        this._rewardMeta = settlePendingSupportExchange(normalizeRewardMeta(snapshot.rewardMeta));
+         this._storyMeta = normalizeStoryMeta(snapshot.storyMeta);
+         this._oracleCount = snapshot.oracleCount ?? 0;
+         this._clearedStageIds = normalizeClearedStageIds(snapshot.clearedStageIds);
+diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
+index af1a9c0405..04bf96087f 100644
+--- a/tests/SupportExchange.test.ts
++++ b/tests/SupportExchange.test.ts
+@@ -10,11 +10,14 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import {
+     exchangeSupportCard, loadSupportExchange, supportExchangeBundleId, supportExchangeCards, supportExchangeConfirm,
+-    supportExchangeModel, supportExchangeProgress,
++    supportExchangeModel, supportExchangeProgress, settlePendingSupportExchange, SUPPORT_EXCHANGE_SPENT_KEY, SUPPORT_EXCHANGE_POOL,
+ } from '../assets/scripts/core/gacha/SupportExchange';
+ import { buildRewardPools } from '../assets/scripts/shared/reward/RewardRoster';
+ import { supportCardItemMembers } from '../assets/scripts/core/gacha/SupportCardGachaView';
+ import { supportExchangeLayout } from '../assets/scripts/ui/core/SupportExchangeLayout';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { REWARD_GRANT_LIMIT } from '../assets/scripts/shared/reward/RewardRules';
+ import { DEFAULT_ITEM_CONFIG, type HolderRef } from '../assets/scripts/shared/item/ItemConfig';
+ import { emptyItemMeta, type ItemMeta } from '../assets/scripts/shared/item/ItemRules';
+ import { emptyRewardMeta, type RewardMeta } from '../assets/scripts/shared/reward/RewardRules';
+@@ -62,6 +65,26 @@ function rig(pity: Record<string, number>) {
+     return { api: bundle.api, items, reward, load };
+ }
+ 
++/** 真的 GameSession＋存檔閘道（與遊戲同一條命令佇列） */
++function gameRig(storage: MemoryStorageAdapter) {
++    const store = new PlayerSaveService(storage);
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    bundle.setItemConfig(withSupportItems(DEFAULT_ITEM_CONFIG, cards, rules));
++    bundle.setRewardAuthority(session.rewardAuthority());
++    const base = normalizeRewardConfig(read('assets/resources/data/reward-config.json'));
++    const pools = buildRewardPools(read('assets/resources/data/gacha-reward-pools.json'), [], supportCardItemMembers(cards.cards));
++    // filler＝拿來塞滿發放紀錄的「別的領獎」
++    const filler = { ...base.bundles.find((b) => b.id === supportExchangeBundleId(SIMA))!, id: 'BUNDLE_TEST_FILLER', effects: [] };
++    bundle.setRewardConfig({ ...base, bundles: [...base.bundles, filler], pools: [...base.pools, ...pools] });
++    bundle.registerRewardEffect(SUPPORT_CARD_EFFECT_KIND, createSupportCardHandler(() => ({ cards, rules })));
++    return { session, bundle, store };
++}
++
+ export function createSupportExchangeSuite(): TestSuite {
+     const suite = new TestSuite('SupportExchange (教官兌換 1228-a)');
+ 
+@@ -133,6 +156,45 @@ export function createSupportExchangeSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('讀檔補扣：只補「卡已發、還沒扣」的那一筆，做過的不重扣', () => {
++        const pool = (read('assets/resources/data/gacha-reward-pools.json') as { pools: Array<{ id: string; tallies: Array<{ spentKey: string }> }> })
++            .pools.find((p) => p.id === SUPPORT_EXCHANGE_POOL)!;
++        assert.equals(SUPPORT_EXCHANGE_SPENT_KEY, pool.tallies[0].spentKey);
++        const grant = (key: string) => ({ key, kind: 'bundle' as const, refId: 'x', result: {} });
++        const pending = { ...emptyRewardMeta(), grants: [grant('support-exchange:1')] };
++        const once = settlePendingSupportExchange(pending);
++        assert.equals(1, once.pity[SUPPORT_EXCHANGE_SPENT_KEY]);
++        assert.isTrue(settlePendingSupportExchange(once) === once);
++        const clean = emptyRewardMeta();
++        assert.isTrue(settlePendingSupportExchange(clean) === clean);
++    });
++
++    suite.test('中斷 → 塞滿 200 筆其他領獎 → 回來：同一資格不會再發一張', async () => {
++        const storage = new MemoryStorageAdapter();
++        const first = gameRig(storage);
++        await first.session.save();
++        const meta = first.session.rewardAuthority().meta();
++        first.session.rewardAuthority().setMeta({ ...meta, pity: { 'gacha.support.pulls': 200 } });
++        // 只發了卡就關掉遊戲
++        await first.bundle.api.cmd('reward.claim', { bundleId: supportExchangeBundleId(SIMA), grantKey: 'support-exchange:1', source: { kind: 'shop', ref: 'support-exchange' } });
++        await first.session.save();
++
++        const back = gameRig(storage);
++        assert.isTrue(await back.session.load());
++        assert.equals(1, back.session.rewardAuthority().meta().pity[SUPPORT_EXCHANGE_SPENT_KEY], '讀檔當下就補扣');
++        for (let i = 0; i < REWARD_GRANT_LIMIT; i++) {
++            await back.bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_TEST_FILLER', grantKey: `filler:${i}`, source: { kind: 'shop', ref: 'filler' } });
++        }
++        assert.isFalse(back.session.rewardAuthority().meta().grants.some((g) => g.key === 'support-exchange:1'), '原紀錄已被擠掉');
++        const out = await exchangeSupportCard(back.bundle.api, SIMA);
++        assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
++        const count = await back.bundle.api.query<{ count: number }>('item.count', { itemId: SIMA_ITEM });
++        assert.equals(1, count.ok ? count.result.count : -1);
++        // 重複發卡會變成傳承 +1、張數仍是 1，所以傳承也要驗
++        const held = await back.bundle.api.query<{ limitBreak: number }>('item.instance', { itemId: SIMA_ITEM });
++        assert.equals(0, held.ok ? held.result.limitBreak : -1);
++    });
++
+     suite.test('版面：直版 2 欄、橫版 4 欄；卡不重疊、不出界，鈕高 ≥44，字 ≥14', () => {
+         for (const [w, h, land] of [[320, 560, false], [700, 220, true]] as const) {
+             const layout = supportExchangeLayout(w, h, 7, land);
