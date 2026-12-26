@@ -11,6 +11,7 @@
 import { BUTTON, CARD, SKIN, flat } from './AcademyMobileSkin';
 import { UX_LINE, uxBackdrop, uxFitText, uxFrame, uxLineCount, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { ACADEMY_FONT_MIN, academyFitLine as fitLine, academyWideShell } from './AcademyWidePageLayout';
+import { drawEventChoices, eventChoiceBlocks, eventChoicesHeight } from './AcademyMobileEventChoices';
 
 export type AcademyEventPageAction = 'opt0' | 'opt1' | 'opt2' | 'confirm';
 export type AcademyEventPageMode = 'pick' | 'direct';
@@ -29,6 +30,11 @@ export interface AcademyEventPageView {
     readonly confirmLabel: string;
     readonly studentPaths: readonly string[];
     readonly studentShadow: string;
+    /** 各選項結算後的實際效果（順序同 labels，多項用換行分開）；有給且直拿就走大立繪版面 */
+    readonly effects?: readonly string[];
+    /** 左上名牌的學員名字與小頭像 */
+    readonly studentName?: string;
+    readonly studentHead?: readonly string[];
 }
 
 const BG = 'life/scenes/edu_music';
@@ -80,6 +86,7 @@ export function academyEventPageLayout(
     width: number, height: number, view: Readonly<AcademyEventPageView>, insets: UxInsets = ZERO,
 ): { frame: UxFrame; items: UxItem[] } {
     if (width > height) return wideEventScreen(width, height, view, insets);
+    if (view.effects && view.mode === 'direct') return portraitHeroEventScreen(width, height, view, insets);
     return academyEventPageScreen(width, height, view, insets);
 }
 
@@ -154,6 +161,52 @@ function confirmButton(view: Readonly<AcademyEventPageView>, rect: UxRect): UxIt
         k: 'button', name: 'EventConfirm', action: 'confirm', style: 'gold', paint: BUTTON.green,
         label: view.confirmLabel, size: fitLine(view.confirmLabel, 24, rect.w - 32), disabled: view.picked === null, ...rect,
     };
+}
+
+/** 分鏡格 4：左上名牌、中央大立繪、下方情境框、全寬選項（左標題、右效果） */
+function portraitHeroEventScreen(
+    width: number, height: number, view: Readonly<AcademyEventPageView>, insets: UxInsets,
+): { frame: UxFrame; items: UxItem[] } {
+    const f = uxFrame(width, height, insets);
+    const { x, y, w, h } = f.safe;
+    const left = x + PAD;
+    const iw = w - PAD * 2;
+    const out: UxItem[] = uxBackdrop(f, BG, 0.85);
+    out.push({ k: 'box', style: 'cover', paint: flat(SKIN.mist, 0), x: 0, y: 0, w: f.w, h: f.h });
+
+    const effects = view.effects ?? [];
+    const buttons = view.labels.map((label, i) => ({ action: OPT_ACTIONS[i], label, enabled: true, effect: effects[i] ?? '' }));
+    const blocks = eventChoiceBlocks(buttons, iw);
+    const btnTop = y + h - PAD - eventChoicesHeight(blocks);
+
+    // 情境框：類別・標題一行＋情境敘述；立繪至少留 MIN_HERO
+    const heroTop = y + PAD + 56 + GAP;
+    const headline = [view.kicker, view.title].filter(Boolean).join('・');
+    const bodyMax = Math.max(48, btnTop - GAP - heroTop - MIN_HERO - 44);
+    const fit = uxFitText(view.scene, iw - 32, bodyMax, 18, FONT_MIN);
+    const bodyH = view.scene ? Math.min(bodyMax, fit.height) + 4 : 0;
+    const boxH = 8 + 28 + bodyH + 8;
+    const boxY = btnTop - GAP - boxH;
+
+    out.push({
+        k: 'image', path: view.studentPaths[0] ?? '', ...(view.studentPaths.length > 1 ? { alts: view.studentPaths.slice(1) } : {}),
+        shadowPath: view.studentShadow, bright: 1, fit: 'hero', x: left, y: heroTop, w: iw, h: Math.max(MIN_HERO, boxY - heroTop),
+    });
+
+    if (view.studentName) {
+        const head = view.studentHead ?? [];
+        const avatar = head.length > 0 ? 48 : 0;
+        const nameW = Math.min(iw, avatar + Math.ceil(uxTextWidth(view.studentName, 20)) + 36);
+        out.push({ k: 'box', style: 'paper', paint: CARD, x: left, y: y + PAD, w: nameW, h: 56 });
+        if (avatar) out.push({ k: 'image', path: head[0], ...(head.length > 1 ? { alts: head.slice(1) } : {}), bright: 1, fit: 'contain', x: left + 10, y: y + PAD + 4, w: avatar, h: avatar });
+        out.push({ k: 'text', text: view.studentName, size: fitLine(view.studentName, 20, nameW - avatar - 24), color: 'ink', tint: SKIN.ink, bold: true, align: 'center', x: left + 10 + avatar, y: y + PAD + 14, w: nameW - avatar - 20, h: 28 });
+    }
+
+    out.push({ k: 'box', style: 'paper', paint: CARD, x: left, y: boxY, w: iw, h: boxH });
+    out.push({ k: 'text', text: headline, size: fitLine(headline, 20, iw - 32), color: 'ink', tint: SKIN.tealDeep, bold: true, align: 'left', x: left + 16, y: boxY + 8, w: iw - 32, h: 26 });
+    if (view.scene) out.push({ k: 'text', text: view.scene, size: fit.size, color: 'ink', tint: SKIN.ink, wrap: true, align: 'left', valign: 'top', x: left + 16, y: boxY + 36, w: iw - 32, h: bodyH });
+    drawEventChoices(out, buttons, blocks, left, btnTop, iw, OPT_NAMES);
+    return { frame: f, items: out };
 }
 
 export function academyEventPageScreen(

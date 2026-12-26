@@ -98,6 +98,7 @@ export function academyMobileDataOf(input: AcademyMobileDataInput): AcademyMobil
         stats: ACADEMY_STAT_KEYS.map((stat) => ({ stat, name: nameOf(stat), value: s.stats[stat], grade: statGradeOf(s.stats[stat]) })),
         knowledge: readSnapshotKnowledgeLedger(s).balance,
         statCap: ACADEMY_STAT_CAP,
+        facilityLevel: s.facilityLevel ?? 0,
         courses,
         mentors,
     };

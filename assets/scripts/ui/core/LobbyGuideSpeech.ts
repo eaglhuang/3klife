@@ -24,6 +24,29 @@ export function guideSpeechTop(bottoms: ReadonlyArray<number | null>, fallback: 
     return top - height >= floor ? top : null;
 }
 
+/** 顯示中玩家展開今日三事：往下讓；讓不下就收起，等三事收起再出現 */
+function watchCards(hall: Node, cards: ReadonlyArray<Node | null>, mine: UiSpeechHandle, at: { x: number; top: number; width: number; height: number; fallback: number; gap: number; floor: number }, again: () => void): void {
+    let top = at.top;
+    const back = (): void => {
+        if (!hall.isValid) return;
+        if (!hall.activeInHierarchy) { tween(waiting).delay(0.5).call(back).start(); return; }
+        again();
+    };
+    const look = (): void => {
+        if (shown !== mine || !hall.isValid) return;
+        const next = guideSpeechTop(cards.map((card) => bottomOf(hall, card)), at.fallback, at.height, at.gap, at.floor);
+        if (next === null) {
+            mine.destroy();
+            shown = null;
+            tween(waiting).delay(0.5).call(back).start();
+            return;
+        }
+        if (next !== top) { top = next; mine.place(at.x, top, at.width); }
+        tween(waiting).delay(0.25).call(look).start();
+    };
+    tween(waiting).delay(0.25).call(look).start();
+}
+
 /** 大廳場景銷毀時呼叫：大廳畫面跨場景保留，等待中的重試要跟著停 */
 export function cancelLobbyGuideSpeech(): void {
     Tween.stopAllByTarget(waiting);
@@ -60,6 +83,7 @@ export function showLobbyGuideSpeech(hall: Node, cards: ReadonlyArray<Node | nul
         return mine;
     }
     mine.place(x, top, width);
+    if (landscape) watchCards(hall, cards, mine, { x, top, width, height, fallback, gap, floor: -size.height / 2 + uiPx(LANDSCAPE_DOCK) }, () => showLobbyGuideSpeech(hall, cards, message, seconds, face));
     return mine;
 }
 
