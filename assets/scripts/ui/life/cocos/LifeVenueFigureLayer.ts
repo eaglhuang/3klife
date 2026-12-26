@@ -547,6 +547,17 @@ export class LifeVenueFigureLayer {
         };
     }
 
+    /** 頭上說話泡泡的錨點：掛在最上層的泡泡容器，不被別人的身體蓋住。沒畫出來的人回 null */
+    public speechAnchor(id: string): Node | null {
+        const f = this.figures.get(id);
+        const root = this.bubbleRoot;
+        if (!f || !root?.isValid) return null;
+        const name = `Speech_${id}`;
+        const mark = root.getChildByName(name) ?? newUiNode(name, root);
+        mark.setPosition(f.cx, f.headY, 0);
+        return mark;
+    }
+
     /** 兩人誰在左邊：回傳 a 面向 b 的方向 */
     public facingOf(a: string, b: string): 1 | -1 {
         return (this.figures.get(a)?.cx ?? 0) <= (this.figures.get(b)?.cx ?? 0) ? 1 : -1;

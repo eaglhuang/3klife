@@ -151,6 +151,7 @@ export function removeLifeHeadBubble(key: string): void {
  */
 export function showLifeHeadBubble(
     anchor: Node | null, key: string, text: string, topY: number, emote?: CityEmote, onTap?: () => void,
+    seconds = LIFE_HEAD_BUBBLE_SEC,
 ): void {
     if (!anchor || !anchor.isValid || !text) return;
     removeLifeHeadBubble(key);
@@ -179,7 +180,7 @@ export function showLifeHeadBubble(
 
     shown.set(key, box);
     tween(box)
-        .delay(LIFE_HEAD_BUBBLE_SEC)
+        .delay(seconds)
         .call(() => {
             if (shown.get(key) === box) shown.delete(key);
             if (box.isValid) box.destroy();
