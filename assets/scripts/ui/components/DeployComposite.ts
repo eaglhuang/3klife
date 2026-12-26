@@ -693,7 +693,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     if (this.infoRow && !this.infoRow.active) {
       return;
     }
-    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally);
+    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally || this._deploysPlain());
     if (this.costLabel) {
       this.costLabel.string = `費用：${cost} 糧草`;
     }

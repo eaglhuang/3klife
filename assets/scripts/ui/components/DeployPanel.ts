@@ -686,7 +686,7 @@ export class DeployPanel extends UIPreviewBuilder implements IDeployRuntimeLike 
   }
 
   private updateSelectionLabel(): void {
-    const cost = getFieldDeployFoodCost(this.selectedType);
+    const cost = getFieldDeployFoodCost(this.selectedType, false, !this.selectedTally || this._deploysPlain());
     if (!this.selectionLabel) return;
 
     this.selectionLabel.string = [
