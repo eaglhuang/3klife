@@ -142,7 +142,7 @@ async function run() {
             if (!(await find(/^出戰$/))) { await sleep(5000); await clearPopups(); if (!(await find(/^出戰$/))) await tap('goal-go-again', /^前往$/); }
             await tap('sortie', /^出戰$/);
             await waitFor(/第 \d+ 回合/, 90);
-            await record('battle-start', {});
+            await record('battle-start', { labels: (await labels()).map((l) => l.text) });
             await sleep(20000); // 進場演出中按「自動」不會生效
             await tap('battle-auto', /^(自動|代打)$/);
             for (let i = 0; i < 2; i += 1) {
@@ -153,8 +153,9 @@ async function run() {
                 await tap('battle-auto-again', /^(自動|代打)$/);
             }
             await waitFor(/^(返回首頁|再來一場|重新挑戰)$/, 420);
-            await record('battle-result', { victory: !!(await find(/^再打一場|勝利/)) });
+            await record('battle-result', { victory: !!(await find(/勝利/)), labels: (await labels()).map((l) => l.text).slice(-40) });
             await tap('claim', /^返回首頁$/);
+            if (process.env.BATTLE_ONLY) { result.completed = true; return true; } // 只量首戰勝負
             await sleep(5000);
             // ── 戰後俘虜（有才處理） ──
             if (await find(/^戰後俘虜$/)) {
@@ -166,7 +167,24 @@ async function run() {
                 const check = { shown: !!(await title()), goldBefore: await gold() };
                 await sleep(15000); await record('epiphany-15s', {});
                 const no = await find(/^先不要$/);
+                if (no && process.env.EPI_LOG) { // 掛觸控紀錄：沒 start＝上面有東西蓋著；start 後 cancel＝被別的處理器搶走
+                    console.log('EPI hook', await page.evaluate(() => {
+                        window.__epi = []; const found = [];
+                        const walk = (n, path) => { const l = n.getComponent('cc.Label'); if (l && l.string === '先不要' && n.activeInHierarchy) found.push([n, path]); n.children.forEach((c) => walk(c, `${path}/${c.name}`)); };
+                        walk(cc.director.getScene(), '');
+                        const paths = [];
+                        for (const [n, path] of found) { let b = n; while (b && !b.getComponent('cc.Button')) b = b.parent; const t = b || n; paths.push(path);
+                            for (const e of ['touch-start', 'touch-end', 'touch-cancel', 'click']) t.on(e, () => window.__epi.push(`${e}@${t.name}`)); }
+                        // 只在本來就會收觸控的節點上多掛一筆（不改變誰能收），看第一下被誰收走
+                        const order = (n, path) => { if (n.activeInHierarchy && (n.hasEventListener('touch-start') || n.getComponent('cc.BlockInputEvents'))) { window.__listeners.push(path); n.on('touch-start', () => window.__epi.push(`hit:${path}`)); } n.children.forEach((c) => order(c, `${path}/${c.name}`)); };
+                        window.__listeners = []; order(cc.director.getScene(), '');
+                        for (const e of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(e, () => window.__epi.push(`dom:${e}`), true);
+                        return paths.join(' , ') || '找不到按鈕';
+                    }));
+                }
                 if (no) await tapAt('epiphany-no', no.x, no.y, '先不要');
+                if (no && process.env.EPI_LOG) console.log('EPI log', JSON.stringify(await page.evaluate(() => window.__epi)), 'closed', !(await title()), 'listeners', JSON.stringify(await page.evaluate(() => window.__listeners)));
+                if (no && process.env.EPI_LOG) { result.completed = true; return true; }
                 check.closedByNo = check.shown && !(await title());
                 check.goldAfter = await gold();
                 check.pass = check.closedByNo && check.goldBefore === check.goldAfter;
