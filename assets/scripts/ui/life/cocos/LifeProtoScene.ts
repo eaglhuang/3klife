@@ -286,7 +286,7 @@ import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '..
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
-import { shopkeeperSpeaker } from '../../../core/dialogue/ShopkeeperLines';
+import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
 import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
@@ -808,6 +808,7 @@ export class LifeProtoScene extends Component {
     private rosterBypass = false;
     /** 店主台詞服務：整段大街共用一份，記得同一店主最近幾句；離開大街時才釋放 */
     private shopLines: PasserbyLineService | null = null;
+    private shopGeneralLines: ShopkeeperGeneralLines | null = null;
     /** 每次換場景加一，晚到的店主台詞知道自己過期 */
     private shopGreetEpoch = 0;
     private btnSlot!: Node;
@@ -1378,11 +1379,16 @@ export class LifeProtoScene extends Component {
             this.sceneLineLeft = 4;
         };
         const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
-        // 武將在店裡先說，店主隔 2.5 秒後說（不同時冒兩句）
+        // 武將在店裡先說，店主隔 2.5 秒後對他說（12/17 店主檔有這家店的句就用，沒有退回路人池）
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
         if (present) {
             show(this.nextChatLine(present));
-            this.scheduleOnce(speak, 2.5);
+            const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
+            const sayToGeneral = (): void => {
+                void generalLines.line(this.realIdOfActor(present.id), venueId)
+                    .then((text) => (text ? show(text) : speak()));
+            };
+            this.scheduleOnce(sayToGeneral, 2.5);
         } else {
             speak();
         }
@@ -4138,7 +4144,7 @@ export class LifeProtoScene extends Component {
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
-        if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; }
+        if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; this.shopGeneralLines = null; }
         this.panMoved = 0;
         // 進出直式大街時世界寬度會變，重排一次
         const wantW = this.streetWorldW();

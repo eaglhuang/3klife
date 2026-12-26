@@ -25,6 +25,7 @@ import { GiftReactionService } from './GiftReactionService';
 import { RecruitLineService } from './RecruitLineService';
 import { AffinityLineService, type AffinityStageTable } from './AffinityLineService';
 import { PasserbyLineService } from './PasserbyLineService';
+import { ShopkeeperGeneralLines } from './ShopkeeperLines';
 import affinityStageConfig from '../../../resources/data/affinity-line-stages.json';
 
 /** 送完禮過多久沒再送，就把送禮台詞檔全部釋放 */
@@ -194,6 +195,11 @@ export class DialogueSystem {
     /** 市井大街路人台詞（PROG-2-12457）：進大街才開、按職業載入，離開由呼叫端 close。每次呼叫都是新的一份。 */
     public passerbyLineSource(locale: () => string, limits: { maxLoaded: number; recentLimit: number }): PasserbyLineService {
         return new PasserbyLineService({ loader: createResourcesLifeSkillLineLoader(), locale, ...limits });
+    }
+
+    /** 進店店主對武將說的句（12/17 店主檔）：每次呼叫都是新的一份。 */
+    public shopkeeperGeneralLineSource(): ShopkeeperGeneralLines {
+        return new ShopkeeperGeneralLines({ loader: createResourcesLifeSkillLineLoader() });
     }
 
     public prefetch(generalId: string, contextKey: string, scene?: string): void {
