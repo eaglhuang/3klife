@@ -26,29 +26,24 @@ export function exiledMarksOf(
 /**
  * 流亡君主的小頭像標記與說明（PROG-2-12301 後續，純邏輯）。
  *
- * - 原城＝所在州的州城（城表 capital=true，且該州恰好一座）；查不到就整個標記不畫。
- * - 投靠對象＝pledges（勢力 id → 投靠的勢力 id）；沒有真實紀錄就不畫，不猜、不給預設值。
- * - 兩者缺一即回傳 null（標記不顯示）。
+ * - 原城＝所在州的州城（城表 capital=true，且該州恰好一座）；查不到原城就整個標記不畫。
+ * - 標記只指向原城；說明只寫原城，不寫投靠對象（投靠紀錄目前沒有真實來源，不猜）。
  */
 export interface ExileNote {
     readonly nationId: string;
     /** 標記畫在這座城（原城） */
     readonly originCityId: string;
-    readonly pledgeNationId: string;
 }
 
 export function exileNotesOf(
     lords: readonly ExiledLord[],
     cities: ReadonlyArray<{ id: string; province: string; capital?: boolean }>,
-    pledges: Readonly<Record<string, string>>,
 ): ExileNote[] {
     const out: ExileNote[] = [];
     for (const lord of lords) {
         const origins = cities.filter((c) => c.province === lord.seatProvince && c.capital === true);
         if (origins.length !== 1) continue;
-        const pledge = pledges[lord.nationId];
-        if (!pledge || pledge === lord.nationId) continue;
-        out.push({ nationId: lord.nationId, originCityId: origins[0].id, pledgeNationId: pledge });
+        out.push({ nationId: lord.nationId, originCityId: origins[0].id });
     }
     return out;
 }
