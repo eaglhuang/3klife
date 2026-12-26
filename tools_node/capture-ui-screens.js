@@ -26,7 +26,6 @@ const sandboxGuard = require('./lib/chrome-sandbox-guard');
 const { createPageDiagnostics, collectBrowserViewportDiagnostics, summarizeDiagnostics, collectDiagnosticSamples, buildRuntimeResiduals, buildRuntimeStatus, collectTargetRuntimeGuard } = require('./lib/ui-capture-diagnostics');
 
 const targets = [
-    { id: 'LobbyMain', screenId: 'lobby-main-screen', targetIndex: 1, uiSourceDir: 'lobby-main', runtimeScreenId: 'LobbyMain' },
     { id: 'ShopMain', screenId: 'shop-main-screen', targetIndex: 2, uiSourceDir: 'shop-main', runtimeScreenId: 'ShopMain' },
     { id: 'GachaDs3Formal', screenId: 'gacha-ds3', targetIndex: 3, formalScreenId: 'gacha-ds3', captureMode: 'formal-html-to-ucuf', uiSourceDir: 'gacha-main', runtimeScreenId: 'gacha-ds3' },
     { id: 'Gacha', screenId: 'gacha-ds3', targetIndex: 3, uiSourceDir: 'gacha-main', runtimeScreenId: 'GachaMain' },

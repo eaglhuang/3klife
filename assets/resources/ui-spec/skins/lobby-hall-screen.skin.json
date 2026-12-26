@@ -1834,7 +1834,7 @@
     },
     "auto.lobby-hall-screen.lobbyhallscreen_div_53": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_bg/lobby_hall_map_preview",
+      "path": "sprites/ui_bg/lobby_hall_map_preview_lite",
       "expectedWidth": 460,
       "expectedHeight": 330
     },
@@ -3758,7 +3758,7 @@
           "slotCount": 1
         },
         {
-          "atlasId": "ui_bg/lobby_hall_map_preview",
+          "atlasId": "ui_bg/lobby_hall_map_preview_lite",
           "slotCount": 1
         }
       ],

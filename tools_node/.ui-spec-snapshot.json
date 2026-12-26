@@ -271,18 +271,6 @@
     "hash": "c07dc58e7338f6e2",
     "nodeCount": 1
   },
-  "layouts/lobby-main-main.json": {
-    "hash": "c4db64f9fe15446d",
-    "nodeCount": 1
-  },
-  "layouts/lobby-main-screen.json": {
-    "hash": "23755e7efbbd33d5",
-    "nodeCount": 1
-  },
-  "layouts/lobby-main-screen.layout.json": {
-    "hash": "23755e7efbbd33d5",
-    "nodeCount": 1
-  },
   "layouts/lobby-mission-detail-dialog-main.json": {
     "hash": "c07dc58e7338f6e2",
     "nodeCount": 1
@@ -761,14 +749,6 @@
   },
   "skins/lobby-leaderboard-default.json": {
     "hash": "0332671a6f023cb4",
-    "nodeCount": 1
-  },
-  "skins/lobby-main-default.json": {
-    "hash": "533e982e3958175b",
-    "nodeCount": 1
-  },
-  "skins/lobby-main-screen.skin.json": {
-    "hash": "27a56d38e825a1cb",
     "nodeCount": 1
   },
   "skins/lobby-mission-detail-dialog-default.json": {
@@ -1363,22 +1343,6 @@
     "hash": "6e3f7a465402034d",
     "nodeCount": 1
   },
-  "screens/lobby-main-screen.interaction.json": {
-    "hash": "7c461e8eb16dc3e4",
-    "nodeCount": 0
-  },
-  "screens/lobby-main-screen.json": {
-    "hash": "5eba3b751928e0af",
-    "nodeCount": 1
-  },
-  "screens/lobby-main-screen.local-tokens.json": {
-    "hash": "55d4ef37e32a8c88",
-    "nodeCount": 0
-  },
-  "screens/lobby-main-screen.runtime-version.json": {
-    "hash": "ad9d1de251ce0529",
-    "nodeCount": 0
-  },
   "screens/lobby-mission-detail-dialog-screen.json": {
     "hash": "6e3f7a465402034d",
     "nodeCount": 1
@@ -1693,10 +1657,6 @@
   },
   "contracts/lobby-leaderboard-content.schema.json": {
     "hash": "3789e24e37f586d4",
-    "nodeCount": 0
-  },
-  "contracts/lobby-main-content.schema.json": {
-    "hash": "02e6e93407eded8f",
     "nodeCount": 0
   },
   "contracts/lobby-mission-detail-dialog-content.schema.json": {
