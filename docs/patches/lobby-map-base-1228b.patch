@@ -1,0 +1,140 @@
+From 8f1cb95daaf0064120f550ad9769495e82e1e6d3 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:13:26 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E5=B0=8F=E5=9C=B0=E5=9C=96?=
+ =?UTF-8?q?=E5=9C=96=E7=89=87=E8=AE=80=E4=B8=8D=E5=88=B0=E6=99=82=E5=A2=8A?=
+ =?UTF-8?q?=E7=B4=94=E8=89=B2=E5=BA=95=EF=BC=8C=E4=B8=8D=E7=95=99=E7=A9=BA?=
+ =?UTF-8?q?=E7=99=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui-spec/layouts/lobby-hall-screen.json    |  7 ++++
+ .../layouts/lobby-hall-screen.layout.json     |  7 ++++
+ .../lobby-hall-screen.layout.portrait.json    | 11 ++++++
+ .../ui-spec/skins/lobby-hall-screen.skin.json |  4 ++
+ tests/LobbyMapBaseFallback.test.ts            | 37 +++++++++++++++++++
+ 5 files changed, 66 insertions(+)
+ create mode 100644 tests/LobbyMapBaseFallback.test.ts
+
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+index 62dc89c19..a596078aa 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+@@ -1546,6 +1546,13 @@
+                 "_ucufId": "lobby-hall-screen.sunrays",
+                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+               },
++              {
++                "type": "panel",
++                "name": "LobbyHallScreen_div_53_base",
++                "width": 460,
++                "height": 330,
++                "skinSlot": "auto.lobby-hall-screen.sandbox-base"
++              },
+               {
+                 "type": "panel",
+                 "name": "LobbyHallScreen_div_53",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+index 62dc89c19..a596078aa 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+@@ -1546,6 +1546,13 @@
+                 "_ucufId": "lobby-hall-screen.sunrays",
+                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+               },
++              {
++                "type": "panel",
++                "name": "LobbyHallScreen_div_53_base",
++                "width": 460,
++                "height": 330,
++                "skinSlot": "auto.lobby-hall-screen.sandbox-base"
++              },
+               {
+                 "type": "panel",
+                 "name": "LobbyHallScreen_div_53",
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index 4dd2b4b0f..5583b341c 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -1637,6 +1637,17 @@
+                 "_ucufId": "lobby-hall-screen.sunrays",
+                 "skinSlot": "auto.lobby-hall-screen.lobbyhallscreen_div_55"
+               },
++              {
++                "type": "panel",
++                "name": "LobbyHallScreen_div_53_base",
++                "width": 120,
++                "height": 120,
++                "skinSlot": "auto.lobby-hall-screen.sandbox-base",
++                "widget": {
++                  "top": 0,
++                  "left": 0
++                }
++              },
+               {
+                 "type": "panel",
+                 "name": "LobbyHallScreen_div_53",
+diff --git a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+index e6fc10e0b..16f720610 100644
+--- a/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/lobby-hall-screen.skin.json
+@@ -1832,6 +1832,10 @@
+       "horizontalAlign": "START",
+       "verticalAlign": "CENTER"
+     },
++    "auto.lobby-hall-screen.sandbox-base": {
++      "kind": "color-rect",
++      "color": "#4A5A46"
++    },
+     "auto.lobby-hall-screen.lobbyhallscreen_div_53": {
+       "kind": "sprite-frame",
+       "path": "sprites/ui_bg/lobby_hall_map_preview_lite",
+diff --git a/tests/LobbyMapBaseFallback.test.ts b/tests/LobbyMapBaseFallback.test.ts
+new file mode 100644
+index 000000000..8f5aa1def
+--- /dev/null
++++ b/tests/LobbyMapBaseFallback.test.ts
+@@ -0,0 +1,37 @@
++// @spec-source → 1228-b 大廳小地圖：圖讀不到時仍有底色
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++const ROOT = path.join(__dirname, '..', 'assets/resources/ui-spec');
++const read = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
++
++function siblingsOf(node: any, name: string): any[] | null {
++    const kids: any[] = node?.children ?? [];
++    if (kids.some((c) => c.name === name)) return kids;
++    for (const c of kids) {
++        const hit = siblingsOf(c, name);
++        if (hit) return hit;
++    }
++    return null;
++}
++
++export function createLobbyMapBaseFallbackSuite(): TestSuite {
++    const suite = new TestSuite('LobbyMapBaseFallback（小地圖底色）');
++
++    suite.test('三份版面：純色底墊在地圖圖片下面、同尺寸同位置', () => {
++        for (const f of ['lobby-hall-screen.json', 'lobby-hall-screen.layout.json', 'lobby-hall-screen.layout.portrait.json']) {
++            const layout = read(`layouts/${f}`);
++            const kids = siblingsOf(layout.root ?? layout, 'LobbyHallScreen_div_53')!;
++            const at = kids.findIndex((c) => c.name === 'LobbyHallScreen_div_53');
++            const base = kids[at - 1];
++            assert.equals('LobbyHallScreen_div_53_base', base.name, f);
++            assert.equals(`${kids[at].width}x${kids[at].height}`, `${base.width}x${base.height}`, f);
++            assert.equals(JSON.stringify(kids[at].widget ?? null), JSON.stringify(base.widget ?? null), f);
++        }
++        const slot = read('skins/lobby-hall-screen.skin.json').slots['auto.lobby-hall-screen.sandbox-base'];
++        assert.equals('color-rect', slot.kind);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
