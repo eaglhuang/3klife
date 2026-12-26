@@ -13,35 +13,7 @@
       "zhTW": "SSR 含保底約 {0}%",
       "screen": "gacha",
       "maxWidth": 14,
-      "note": "{0}＝長期實際百分比，例 5.55"
-    },
-    {
-      "key": "gacha.support.rates.exchange.title",
-      "zhTW": "累計兌換",
-      "screen": "gacha",
-      "maxWidth": 6,
-      "note": "公示列標題"
-    },
-    {
-      "key": "gacha.support.rates.exchange",
-      "zhTW": "每累計 200 抽可換一張自選 SSR，可重複；兌換頁尚未開放",
-      "screen": "gacha",
-      "maxWidth": 30,
-      "note": "公示內文；兌換頁還沒做，翻譯不可暗示現在能換"
-    },
-    {
-      "key": "gacha.support.rates.oldpulls.title",
-      "zhTW": "舊抽數",
-      "screen": "gacha",
-      "maxWidth": 6,
-      "note": "公示列標題"
-    },
-    {
-      "key": "gacha.support.rates.oldpulls",
-      "zhTW": "只計入早期紀錄的抽數；之後到本次改版前的不計",
-      "screen": "gacha",
-      "maxWidth": 30,
-      "note": "舊玩家累計抽數的但書"
+      "note": "{0}＝長期實際百分比，例 5.56"
     }
   ]
 }
