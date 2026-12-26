@@ -3088,6 +3088,13 @@ export class GameSession implements AcademyRecordPort {
         return { service: this._occupancy };
     }
 
+    /** 這位武將是不是學府學生（大事紀定情／提親／成親類要排除）。占用登記遇衝突會略過，所以學府紀錄也一起看 */
+    public isAcademyStudent(generalId: string): boolean {
+        const record = this._academyRecord;
+        return (isAcademyRecordActive(record) && record!.committed.childId === generalId)
+            || this._occupancy.recordsOfKind('academy').some((held) => held.personId === generalId);
+    }
+
     /** 登記表中被占用的武將 id（academy／mentorAssign）；任務牆、派遣、傭兵候選清單用它排除 */
     public occupiedGeneralIds(): Set<string> {
         return this._occupancy.registeredIds();
