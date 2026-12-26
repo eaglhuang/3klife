@@ -1,0 +1,145 @@
+From 49bb63ddd69a3c5dd1f98bf8645c12c0963c28a1 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:57:03 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?feat(battle):=20=E6=9C=80=E5=BE=8C=205=20?=
+ =?UTF-8?q?=E5=9B=9E=E5=90=88=E6=8F=90=E9=86=92=E3=80=8C=E6=99=82=E9=96=93?=
+ =?UTF-8?q?=E5=BF=AB=E5=88=B0=E4=BA=86=E3=80=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/battle/views/BattleUIBridge.ts | 19 +++++++++++-
+ .../scripts/core/systems/TimeUpJudgement.ts   | 10 ++++++
+ .../battle-time-running-out-1226e.json        |  7 +++++
+ tests/BattleTimeRunningOut.test.ts            | 31 +++++++++++++++++++
+ 4 files changed, 66 insertions(+), 1 deletion(-)
+ create mode 100644 i18n-requests/battle-time-running-out-1226e.json
+ create mode 100644 tests/BattleTimeRunningOut.test.ts
+
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 84371ddef..874fc5ad0 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -144,7 +144,7 @@ import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPic
+ import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
+ import { SkillNameBanner } from './SkillNameBanner';
+ import { selectDuelExchanges, type DuelExchange } from '../shared/DuelPresentationCore';
+-import { timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
++import { turnsLeftToWarn, timeUpVerdictLine, type TimeUpVerdict } from "../../core/systems/TimeUpJudgement";
+ import { AmiFreeRetryRunner, buildAmiCard, grantAmiTutor, shouldShowAmiTutor, skipSettlementForFreeRetry, type AmiDefeatInput, type AmiDeployRecord, type AmiGender } from "../../core/systems/AmiDefeatTutor";
+ import { FIRST_DEFEAT_CUE, FIRST_DEFEAT_FLAG_KEY, FIRST_DEFEAT_STORY_ID, failureHintFlagsOf, failureHintKeysOf, pickFailureHints, pickReinforcement, reinforcementCandidatesOf, shouldTriggerFirstDefeatReinforcement, type FirstDefeatTriggerContext } from "../../core/systems/FirstDefeatReinforcement";
+ import { FirstDefeatReinforcementOverlay, type FirstDefeatPresentCopy } from "./FirstDefeatReinforcementOverlay";
+@@ -1122,6 +1122,7 @@ export class BattleUIBridge {
+   }
+ 
+   private _poolEmptyNoticed = false;
++  private _timeWarnedTurn = 0;
+ 
+ 
+   private _onTurnPhaseChanged(snap: { turn: number; playerFood: number; phase?: TurnPhase }): void {
+@@ -1146,6 +1147,7 @@ export class BattleUIBridge {
+       c.deployRuntime?.showToast(fixedLineText(SORTIE_POOL_EXHAUSTED_LINE), 3);
+     }
+     this._poolEmptyNoticed = poolEmpty;
++    this._warnTimeRunningOut(snap.turn);
+     if (state && state.wisdomTriggerCount < this._wisdomTriggersLogged) this._wisdomTriggersLogged = 0;
+     if (state && state.wisdomTriggerCount > this._wisdomTriggersLogged) {
+       this._wisdomTriggersLogged = state.wisdomTriggerCount;
+@@ -1169,6 +1171,21 @@ export class BattleUIBridge {
+     this.refreshBattleViews();
+   }
+ 
++  /** 最後 5 回合每回合提醒一次（同一回合的重複事件不重跳）：讓玩家知道時限到了會怎樣；只顯示，不碰判定 */
++  private _warnTimeRunningOut(turn: number): void {
++    const battle = services().battle;
++    const outcome = battle.getTurnLimitOutcome();
++    const left = turnsLeftToWarn(turn, battle.getTurnLimit(), outcome);
++    if (left === null) { this._timeWarnedTurn = 0; return; }
++    if (this._timeWarnedTurn === turn) return;
++    this._timeWarnedTurn = turn;
++    const line = outcome === 'by-damage'
++      ? hlTranslate('battle.toast.time_running_out_damage', '時間快到了：剩 {0} 回合，到時比戰果', left)
++      : hlTranslate('battle.toast.time_running_out', '時間快到了：剩 {0} 回合，攻不下算輸', left);
++    this.appendLog(line);
++    this.ctx.deployRuntime?.showToast(line, 3, { level: 'important' });
++  }
++
+   /** 部署扣完兵與糧：上方數字當下更新 */
+   private _refreshFood(): void {
+     const food = services().battle.getSnapshot().playerFood;
+diff --git a/assets/scripts/core/systems/TimeUpJudgement.ts b/assets/scripts/core/systems/TimeUpJudgement.ts
+index 96c1892a6..a28945d2e 100644
+--- a/assets/scripts/core/systems/TimeUpJudgement.ts
++++ b/assets/scripts/core/systems/TimeUpJudgement.ts
+@@ -125,6 +125,16 @@ export function turnLabelText(turn: number, limit: number | null): string {
+     return limit && limit > 0 ? `第 ${Math.min(turn, limit)}/${limit} 回合` : `第 ${turn} 回合`;
+ }
+ 
++/** 最後幾回合開始提醒 */
++export const TIME_RUNNING_OUT_TURNS = 5;
++
++/** 含本回合剩幾回合；不用提醒（還早、守到最後算贏、資料不對）回傳 null */
++export function turnsLeftToWarn(turn: number, limit: number, outcome: string): number | null {
++    if (outcome === 'player-win' || !Number.isInteger(turn) || !Number.isInteger(limit) || limit <= 0) return null;
++    const left = limit - turn + 1;
++    return left >= 1 && left <= TIME_RUNNING_OUT_TURNS ? left : null;
++}
++
+ /** 開戰戰報的時限說明；沒有關卡時限時回傳 null */
+ export function turnLimitIntroLine(limit: number | undefined, rule: TimeUpRule | undefined): string | null {
+     if (!limit || limit <= 0) return null;
+diff --git a/i18n-requests/battle-time-running-out-1226e.json b/i18n-requests/battle-time-running-out-1226e.json
+new file mode 100644
+index 000000000..399465148
+--- /dev/null
++++ b/i18n-requests/battle-time-running-out-1226e.json
+@@ -0,0 +1,7 @@
++{
++  "task": "battle-time-running-out-1226e",
++  "requests": [
++    { "key": "battle.toast.time_running_out", "zhTW": "時間快到了：剩 {0} 回合，攻不下算輸", "screen": "battle", "maxWidth": 20, "note": "最後 5 回合提醒（時限到判撤兵）" },
++    { "key": "battle.toast.time_running_out_damage", "zhTW": "時間快到了：剩 {0} 回合，到時比戰果", "screen": "battle", "maxWidth": 20, "note": "最後 5 回合提醒（時限到比戰果的關卡）" }
++  ]
++}
+diff --git a/tests/BattleTimeRunningOut.test.ts b/tests/BattleTimeRunningOut.test.ts
+new file mode 100644
+index 000000000..60fe24de2
+--- /dev/null
++++ b/tests/BattleTimeRunningOut.test.ts
+@@ -0,0 +1,31 @@
++/** 最後 5 回合提醒「時間快到了」：判斷函式與接線守門（只顯示，不改勝負判定）。 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { turnsLeftToWarn } from '../assets/scripts/core/systems/TimeUpJudgement';
++import { GAME_CONFIG } from '../assets/scripts/core/config/Constants';
++
++export function createBattleTimeRunningOutSuite(): TestSuite {
++    const suite = new TestSuite('BattleTimeRunningOut');
++
++    suite.test('30 回合：第 25 回合不提醒，26～30 剩 5～1', () => {
++        assert.equals(30, GAME_CONFIG.TURN_LIMIT);
++        assert.equals(null, turnsLeftToWarn(25, 30, 'enemy-win'));
++        assert.equals('5,4,3,2,1', [26, 27, 28, 29, 30].map((t) => turnsLeftToWarn(t, 30, 'enemy-win')).join(','));
++        assert.equals(null, turnsLeftToWarn(31, 30, 'enemy-win'));
++    });
++
++    suite.test('守到最後算贏（教學、守城）不提醒；自訂時限與比戰果照提醒', () => {
++        assert.equals(null, turnsLeftToWarn(10, 10, 'player-win'));
++        assert.equals(5, turnsLeftToWarn(11, 15, 'enemy-win'));
++        assert.equals(1, turnsLeftToWarn(15, 15, 'by-damage'));
++    });
++
++    suite.test('戰場換回合時接上提示條與戰報，同回合不重跳', () => {
++        const bridge = readFileSync(join(process.cwd(), 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8').replace(/\r\n/g, '\n');
++        assert.isTrue(bridge.includes('this._warnTimeRunningOut(snap.turn);'));
++        assert.isTrue(/if \(this\._timeWarnedTurn === turn\) return;[\s\S]{0,600}this\.ctx\.deployRuntime\?\.showToast\(line, 3, \{ level: 'important' \}\);/.test(bridge));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
