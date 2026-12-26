@@ -16,11 +16,11 @@ export const LOBBY_MATERIAL = 'porcelain';
 
 const DOCK_IDS = ['sortie', 'generals', 'domestic', 'training', 'shop'];
 const HEADER_NODES = ['LobbyHallScreen_div_4', 'LobbyHallScreen_div_8'];
-/** Resource chip → its character label and the existing icon that replaces it (no gem icon exists). */
-const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon | null]> = [
+/** Resource chip → its character label and the existing icon that replaces it. */
+const CHIPS: ReadonlyArray<readonly [string, string, MissionIcon]> = [
     ['LobbyHallScreen_div_12', 'LobbyHallScreen_b_1', 'gold'],
     ['LobbyHallScreen_silver_chip', 'LobbyHallScreen_silver_name', 'silver'],
-    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', null],
+    ['LobbyHallScreen_div_13', 'LobbyHallScreen_b_2', 'gems'],
     ['LobbyHallScreen_div_14', 'LobbyHallScreen_b_3', 'grain'],
     ['LobbyHallScreen_div_15', 'LobbyHallScreen_b_4', 'troops'],
 ];
@@ -65,11 +65,7 @@ export function dressLobbyHall(screenRoot: Node): void {
     for (const [chipName, labelName, icon] of CHIPS) {
         const chip = byName(screenRoot, chipName);
         dressLobbyNode(chip, { kind: 'bare', keep: ['ResourceIcon'] });
-        if (!chip) continue;
-        if (icon) { void showResourceIcon(chip, labelName, icon); continue; }
-        // No icon for this one: the character keeps its place, with the same padding.
-        const caption = byName(chip, labelName);
-        if (caption?.parent) padChip(caption.parent, caption, caption);
+        if (chip) void showResourceIcon(chip, labelName, icon);
     }
     // A rebuilt column can coexist with the destroyed one until the frame ends: dress every match.
     for (const column of screenRoot.children.filter((child) => child.name === 'PortraitHudIcons')) {
@@ -148,7 +144,7 @@ function padChip(chip: Node, caption: Node, lead: Node): void {
     const side = Math.min(ICON_SIZE, size.height - 16);
     const left = -size.width * size.anchorX + CHIP_PAD;
     const middle = (0.5 - size.anchorY) * size.height;
-    leadBox.setContentSize(side, lead === caption ? leadBox.height : side);
+    leadBox.setContentSize(side, side);
     lead.setPosition(left + side * leadBox.anchorX, middle, 0);
     const value = chip.children.find((child) => child !== caption && child !== lead && !!child.getComponent(Label));
     const box = value?.getComponent(UITransform);

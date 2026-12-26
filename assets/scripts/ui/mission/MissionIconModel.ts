@@ -13,7 +13,7 @@ export const MISSION_ICONS = [
     'grain', 'troops', 'gold', 'silver', 'fame',
     'generalExp', 'officerExp', 'friend', 'time', 'energy',
     'scout', 'chestSmall', 'chestMedium', 'chestLarge', 'chestSecret',
-    'injured', 'relationDown',
+    'injured', 'relationDown', 'gems',
 ] as const;
 export type MissionIcon = typeof MISSION_ICONS[number];
 

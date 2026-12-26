@@ -31,6 +31,7 @@ const ICONS = [
     ['chestSecret', chest('#7a5aa8', '#5c4188', '#f6cf6a', ASK, 1.04)],
     ['injured', `<rect x="3" y="11" width="26" height="10" rx="5" transform="rotate(-35 16 16)" fill="#f3cfa0" ${K}/><path d="M16 12.500v7M12.500 16h7" stroke="#c0392b" stroke-width="2.600" stroke-linecap="round"/>`],
     ['relationDown', `<path d="M16 27Q4 19 4 11.5 4 6 9.500 6 14 6 16 10q2-4 6.500-4Q28 6 28 11.500 28 19 16 27z" fill="#8d93a8" ${K}/><path d="M17 9l-3 6 4 3-3 6" fill="none" ${K}/>`],
+    ['gems', `<circle cx="16" cy="5.2" r="2.6" fill="none" stroke="#2a180c" stroke-width="3.6"/><circle cx="16" cy="5.2" r="2.6" fill="none" stroke="#d9534a" stroke-width="1.8"/><circle cx="16" cy="17.5" r="7.85" fill="none" stroke="#2a180c" stroke-width="8.9"/><circle cx="16" cy="17.5" r="7.85" fill="none" stroke="#2f9e86" stroke-width="5.7"/><circle cx="16" cy="17.15" r="7.85" fill="none" stroke="#5fd0b0" stroke-width="3.5"/><g fill="#2f9e86"><circle cx="23.30" cy="20.22" r=".95"/><circle cx="19.02" cy="24.50" r=".95"/><circle cx="12.98" cy="24.50" r=".95"/><circle cx="8.70" cy="20.22" r=".95"/><circle cx="8.70" cy="14.18" r=".95"/><circle cx="12.98" cy="9.90" r=".95"/><circle cx="19.02" cy="9.90" r=".95"/><circle cx="23.30" cy="14.18" r=".95"/></g><path d="M7.64 14.46A8.9 8.9 0 0 1 14.76 8.69" fill="none" stroke="#eafff6" stroke-width="1.7" stroke-linecap="round"/>`],
 ];
 
 async function main() {
