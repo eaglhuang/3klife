@@ -1,0 +1,221 @@
+From d7e290affd59a801ec5299368db9029d2906d380 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:00:51 +0000
+Subject: [PATCH] =?UTF-8?q?fix(gambit):=20=E4=BB=BB=E5=8B=99=E6=88=B0?=
+ =?UTF-8?q?=E6=B3=95=E5=B8=B6=E5=8E=BB=E5=8D=9A=E6=9C=9B=E5=9D=A1=E4=B8=8D?=
+ =?UTF-8?q?=E7=99=BC=E5=8B=95=E3=80=81=E4=BF=9D=E7=95=99=E5=88=B0=E4=B8=8B?=
+ =?UTF-8?q?=E4=B8=80=E9=97=9C=EF=BC=8C=E5=87=BA=E6=88=B0=E6=99=82=E8=AA=AA?=
+ =?UTF-8?q?=E6=98=8E=E4=B8=80=E6=AC=A1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/encounters.json         |  1 +
+ assets/scripts/shared/BattleEntryParams.ts    |  2 ++
+ assets/scripts/ui/core/HallSceneGambitText.ts | 16 ++++++++++
+ assets/scripts/ui/scenes/LobbyScene.ts        | 20 ++++++++++++-
+ i18n-requests/mission-tactic-hold-bowang.json | 26 ++++++++++++++++
+ tests/SceneGambitTerrainConfirm.test.ts       | 30 ++++++++++++++++---
+ 6 files changed, 90 insertions(+), 5 deletions(-)
+ create mode 100644 i18n-requests/mission-tactic-hold-bowang.json
+
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 01c97ff25..742f50368 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -163,6 +163,7 @@
+     },
+     {
+       "id": "theme-ambush-bowang",
++      "holdSceneGambit": true,
+       "recommendedSlotCount": 3,
+       "name": "博望坡伏兵",
+       "chainId": "four-themes-chain",
+diff --git a/assets/scripts/shared/BattleEntryParams.ts b/assets/scripts/shared/BattleEntryParams.ts
+index f20d8fcbd..b791fa134 100644
+--- a/assets/scripts/shared/BattleEntryParams.ts
++++ b/assets/scripts/shared/BattleEntryParams.ts
+@@ -38,6 +38,8 @@ export interface EncounterConfig {
+   allowQuickResolve?: 'always' | 'after-clear' | 'never';
+   /** 極速決戰的敵方預備兵數（兵，PROG-2-9709）；沒填用 quick-resolve-config.json 的 defaultEnemyReserve，實際值再扣敵方已上場兵數 */
+   enemyReserve?: number;
++  /** 本關不發動任務戰法：不判定、不用掉，留到下一關 */
++  holdSceneGambit?: boolean;
+   /** 天氣條件（可選，預設 Clear） */
+   weather?: Weather | string;
+   /** 天氣排程（可選）；有值時每回合依排程切換天氣（PROG-2-0401） */
+diff --git a/assets/scripts/ui/core/HallSceneGambitText.ts b/assets/scripts/ui/core/HallSceneGambitText.ts
+index 36818b8eb..3ae1ce644 100644
+--- a/assets/scripts/ui/core/HallSceneGambitText.ts
++++ b/assets/scripts/ui/core/HallSceneGambitText.ts
+@@ -49,3 +49,19 @@ export function sceneGambitNotice(outcome: SceneGambitOutcome): string {
+     const stat = outcome.reason === 'int' ? '主將智力' : '情報';
+     return `${stat} ${outcome.current}，未達 ${outcome.required}，【${label}】留待下一場`;
+ }
++
++const HELD_TEXTS = {
++    title: '任務戰法先留著',
++    body: '這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。',
++    ok: '知道了',
++} as const;
++
++/** 本關不發動任務戰法時的一句說明（i18n 鍵 sceneGambit.held.*） */
++export function gambitHeldTexts(lookup: (key: string) => string, tactic: BattleTactic): Record<keyof typeof HELD_TEXTS, string> {
++    const t = (key: keyof typeof HELD_TEXTS): string => {
++        const i18nKey = `sceneGambit.held.${key}`;
++        const found = lookup(i18nKey);
++        return (found && found !== i18nKey ? found : HELD_TEXTS[key]).replace('{0}', battleTacticLabel(tactic));
++    };
++    return { title: t('title'), body: t('body'), ok: t('ok') };
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index e00f34f97..622fcd87a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -57,7 +57,7 @@ import { installAdaptiveResolution } from '../core/AdaptiveResolution';
+ import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId, type LobbyHallWallId } from '../core/LobbyHallScreenBinder';
+ import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
+ import { LobbyBackdrop } from '../core/LobbyBackdrop';
+-import { gambitReplacesTerrain, gambitReplaceTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
++import { gambitReplacesTerrain, gambitReplaceTexts, gambitHeldTexts, sceneGambitNotice } from '../core/HallSceneGambitText';
+ import type { HallSeasonFxConfig } from '../../core/systems/HallSeasonFx';
+ import type { HallStageDecor } from '../../core/systems/HallStageCrowdPose';
+ import type { HallMapEventCatalog } from '../../core/systems/HallMapEventMapper';
+@@ -12432,6 +12432,11 @@ export class LobbyScene extends Component {
+         const encounter = this._currentEncounter();
+         if (!encounter || isTutorialBattle(session.clearedStageIds)) return undefined;
+         const pending = session.pendingSceneGambit;
++        // 本關不發動任務戰法（博望坡）：不判定、不用掉，只告訴玩家原因
++        if (encounter.holdSceneGambit) {
++            if (pending && !pending.disarmed) await this._noticeGambitHeld(pending.tactic);
++            return undefined;
++        }
+         const terrain = encounter.battleTactic;
+         const leadId = session.resolveLeadGeneralId(encounter.playerGeneralId);
+         // 條件確定不足就不問（反正發動不了）；選保留地利：本場不判定，任務戰法留到下一場
+@@ -12443,6 +12448,19 @@ export class LobbyScene extends Component {
+         return outcome.kind === 'triggered' ? outcome.tactic : undefined;
+     }
+ 
++    private _noticeGambitHeld(tactic: BattleTactic): Promise<void> {
++        const texts = gambitHeldTexts((key) => services().i18n.t(key), tactic);
++        return new Promise((resolve) => {
++            showConfirmModal(this.node, {
++                touch: true,
++                key: 'lobby.gambit-held',
++                title: texts.title,
++                body: texts.body,
++                buttons: [{ label: texts.ok, primary: true, onClick: () => resolve() }],
++            });
++        });
++    }
++
+     /** 任務戰法會取代本關地利時先問；true＝照帶 */
+     private _askGambitReplacesTerrain(terrain: BattleTactic, tactic: BattleTactic): Promise<boolean> {
+         const texts = gambitReplaceTexts((key) => services().i18n.t(key), terrain, tactic);
+diff --git a/i18n-requests/mission-tactic-hold-bowang.json b/i18n-requests/mission-tactic-hold-bowang.json
+new file mode 100644
+index 000000000..0edbbbe7a
+--- /dev/null
++++ b/i18n-requests/mission-tactic-hold-bowang.json
+@@ -0,0 +1,26 @@
++{
++  "task": "mission-tactic-hold-bowang",
++  "requests": [
++    {
++      "key": "sceneGambit.held.title",
++      "zhTW": "任務戰法先留著",
++      "screen": "lobby_modal",
++      "maxWidth": 12,
++      "note": "博望坡出戰前的說明窗標題"
++    },
++    {
++      "key": "sceneGambit.held.body",
++      "zhTW": "這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。",
++      "screen": "lobby_modal",
++      "maxWidth": 40,
++      "note": "{0}=戰法名；草稿"
++    },
++    {
++      "key": "sceneGambit.held.ok",
++      "zhTW": "知道了",
++      "screen": "lobby_modal",
++      "maxWidth": 8,
++      "note": "按鈕"
++    }
++  ]
++}
+diff --git a/tests/SceneGambitTerrainConfirm.test.ts b/tests/SceneGambitTerrainConfirm.test.ts
+index 4cc8eab8b..18e1737d5 100644
+--- a/tests/SceneGambitTerrainConfirm.test.ts
++++ b/tests/SceneGambitTerrainConfirm.test.ts
+@@ -1,19 +1,21 @@
+ /**
+  * SceneGambitTerrainConfirm.test.ts — 任務戰法會取代本關地利時，出征前先問玩家
+  */
++import * as fs from 'fs';
+ import { assert, TestSuite } from './TestRunner';
+ import { BattleTactic } from '../assets/scripts/shared/CommonEnums';
+-import { gambitReplacesTerrain, gambitReplaceTexts } from '../assets/scripts/ui/core/HallSceneGambitText';
++import { gambitHeldTexts, gambitReplacesTerrain, gambitReplaceTexts } from '../assets/scripts/ui/core/HallSceneGambitText';
+ 
+ /* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
+ 
+ /** 用假的 session 跑大廳的場景戰法判定；回傳帶出的戰法、問了幾次、判定幾次 */
+-async function depart(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null, answer: boolean, blocked = false) {
++async function depart(terrain: BattleTactic | undefined, pending: { tactic: BattleTactic; disarmed?: boolean } | null, answer: boolean, blocked = false, hold = false) {
+     const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+     const { services } = require('../assets/scripts/core/managers/ServiceLoader');
+     const session = services().session as any;
+     let asked = 0;
+     let resolved = 0;
++    let held = 0;
+     const fakes: Record<string, unknown> = {
+         clearedStageIds: ['encounter-001', 'encounter-002', 'encounter-003'],
+         pendingSceneGambit: pending,
+@@ -27,10 +29,11 @@ async function depart(terrain: BattleTactic | undefined, pending: { tactic: Batt
+     for (const [key, value] of Object.entries(fakes)) Object.defineProperty(session, key, { configurable: true, value });
+     try {
+         const tactic = await LobbyScene.prototype._resolveSceneGambit.call({
+-            _currentEncounter: () => ({ id: 'x', battleTactic: terrain }),
++            _currentEncounter: () => ({ id: 'x', battleTactic: terrain, holdSceneGambit: hold }),
++            _noticeGambitHeld: async () => { held++; },
+             _askGambitReplacesTerrain: async () => { asked++; return answer; },
+         });
+-        return { tactic, asked, resolved };
++        return { tactic, asked, resolved, held };
+     } finally {
+         for (const key of Object.keys(fakes)) delete session[key];
+     }
+@@ -67,6 +70,25 @@ export function createSceneGambitTerrainConfirmSuite(): TestSuite {
+         assert.equals('0,1', `${r.asked},${r.resolved}`);
+     });
+ 
++    suite.test('不發動任務戰法的關卡：同戰法、不同戰法、智力不足都不問不判定（不消耗），只說明一次；沒帶或沒勾選不說', async () => {
++        for (const tactic of [BattleTactic.AmbushAttack, BattleTactic.FireAttack]) {
++            for (const blocked of [false, true]) {
++                const r = await depart(BattleTactic.AmbushAttack, { tactic }, true, blocked, true);
++                assert.equals('undefined,0,0,1', `${r.tactic},${r.asked},${r.resolved},${r.held}`);
++            }
++        }
++        for (const pending of [null, { tactic: BattleTactic.FireAttack, disarmed: true }]) {
++            const r = await depart(BattleTactic.AmbushAttack, pending, true, false, true);
++            assert.equals('0,0,0', `${r.asked},${r.resolved},${r.held}`);
++        }
++    });
++
++    suite.test('關卡資料：只有博望坡不發動任務戰法', () => {
++        const data = JSON.parse(fs.readFileSync('assets/resources/data/encounters.json', 'utf8')) as { encounters: { id: string; holdSceneGambit?: boolean }[] };
++        assert.equals('theme-ambush-bowang', data.encounters.filter((e) => e.holdSceneGambit).map((e) => e.id).join());
++        assert.equals('這一關照原本的戰場打，任務戰法【火攻】沒有用掉，下一關再用。', gambitHeldTexts((k) => k, BattleTactic.FireAttack).body);
++    });
++
+     suite.test('sceneGambitBlocked 與實際判定一致，且只讀', async () => {
+         const { GameSession } = require('../assets/scripts/core/managers/GameSession');
+         const session = new GameSession(1) as any;
+-- 
+2.43.0
+
