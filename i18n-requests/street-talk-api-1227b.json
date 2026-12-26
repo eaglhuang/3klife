@@ -16,6 +16,13 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.talk.3",
+      "zhTW": "兩人站在街邊聊了一會。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.greet.1",
       "zhTW": "對方向你點了點頭。",
       "screen": "life",
@@ -30,8 +37,29 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.greet.3",
+      "zhTW": "對方抬手回了個招呼。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.smile.1",
       "zhTW": "對方回了你一個微笑。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.smile.2",
+      "zhTW": "對方嘴角微微揚起。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.smile.3",
+      "zhTW": "對方眼中多了幾分笑意。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
@@ -44,8 +72,36 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.handshake.2",
+      "zhTW": "兩手一握，對方點了點頭。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.handshake.3",
+      "zhTW": "對方伸手回握，很是爽快。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.ask.1",
       "zhTW": "對方想了想，細細說來。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.ask.2",
+      "zhTW": "對方耐心地為你解說。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.ask.3",
+      "zhTW": "對方沉吟片刻，指點了幾句。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
@@ -58,8 +114,36 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.highfive.2",
+      "zhTW": "對方笑著迎上你的手掌。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.highfive.3",
+      "zhTW": "兩人擊掌，相視大笑。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.hug.1",
       "zhTW": "對方輕輕抱了抱你。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.hug.2",
+      "zhTW": "對方張開雙臂迎向你。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.hug.3",
+      "zhTW": "對方拍了拍你的背。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
@@ -72,8 +156,36 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.special.2",
+      "zhTW": "對方靠近了些，低聲說笑。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.special.3",
+      "zhTW": "不必多言，彼此都懂。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.pathead.1",
       "zhTW": "孩子仰起頭，笑彎了眼。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.pathead.2",
+      "zhTW": "孩子害羞地縮了縮脖子。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.pathead.3",
+      "zhTW": "孩子蹭了蹭你的掌心。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
@@ -86,8 +198,36 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.apologize.2",
+      "zhTW": "對方沉默片刻，嘆了口氣。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.apologize.3",
+      "zhTW": "對方擺擺手，不再追究。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.coldglare.1",
       "zhTW": "對方別過頭去。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.coldglare.2",
+      "zhTW": "對方冷哼一聲，走開半步。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.coldglare.3",
+      "zhTW": "對方抿著嘴，一言不發。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
@@ -100,6 +240,20 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.gift_like.2",
+      "zhTW": "對方愛不釋手，連聲道謝。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.gift_like.3",
+      "zhTW": "對方眼睛一亮，鄭重收下。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.gift_normal.1",
       "zhTW": "對方收下了禮物。",
       "screen": "life",
@@ -107,8 +261,36 @@
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
     },
     {
+      "key": "life.street_talk.line.gift_normal.2",
+      "zhTW": "對方點頭道謝，收進袖中。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.gift_normal.3",
+      "zhTW": "對方客氣地接了過去。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
       "key": "life.street_talk.line.gift_dislike.1",
       "zhTW": "對方勉強收下了禮物。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.gift_dislike.2",
+      "zhTW": "對方看了一眼，面露難色。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"
+    },
+    {
+      "key": "life.street_talk.line.gift_dislike.3",
+      "zhTW": "對方遲疑片刻才伸手接下。",
       "screen": "life",
       "maxWidth": 16,
       "note": "大街點人當場演出的隨包旁白台詞（第三人稱中性旁白，不帶人名；四語皆 30 字內、不用現代詞）。"

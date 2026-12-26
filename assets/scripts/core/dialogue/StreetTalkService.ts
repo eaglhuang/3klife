@@ -10,11 +10,12 @@
  */
 import type { NpcDialogueLocale, NpcDialogueRequest, NpcDialogueResponse } from '../services/NpcDialogueService';
 import { DialogueRequester, type DialogueFetchResult, type DialogueRequestPort } from './DialogueRequester';
-import type { DialogueBuildInput, DialogueRulesConfig, DialogueStateSource } from './DialogueContextBuilder';
+import { buildDialogueRequest, type DialogueBuildInput, type DialogueRulesConfig, type DialogueStateSource } from './DialogueContextBuilder';
 import { STREET_TALK_LINES_ZH } from './StreetTalkBundledLines';
 import { dialogueCacheKeyOf } from '../../shared/dialogue/DialogueKey';
 import { friendshipTierOf } from '../services/FriendshipService';
 import { isLineBlockedFor } from '../systems/AdultGate';
+import type { GiftTag } from './GiftReactionService';
 
 /** 中台開關：預設關，只用隨包台詞（打開與每日上限由使用者決定） */
 export const STREET_TALK_REMOTE_DEFAULT = false;
@@ -34,6 +35,20 @@ export type StreetTalkEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'questio
 export type StreetGiftTaste = 'like' | 'normal' | 'dislike';
 export const STREET_RECENT_TAGS = ['quarrel_recent', 'won_together', 'long_absent', 'gift_recent'] as const;
 export type StreetRecentTag = typeof STREET_RECENT_TAGS[number];
+export const STREET_SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export const STREET_PERIODS = ['morning', 'noon', 'evening', 'night'] as const;
+/** 地點只收這份清單（自由字串可能夾帶玩家名字）；清單外一律當大街 */
+export const STREET_PLACES = ['street', 'market', 'teahouse', 'garden', 'temple', 'gate', 'dock', 'palace', 'home', 'camp'] as const;
+export type StreetPlace = typeof STREET_PLACES[number];
+/** 未滿 18（或年齡不明）不能送的禮物標籤：酒 */
+export const STREET_MINOR_BLOCKED_GIFT_TAGS: readonly GiftTag[] = ['tag_wine'];
+
+export interface StreetGiftInfo {
+    /** 禮物標籤（giftLifeWork 的 reactionTag 同一套） */
+    tag?: GiftTag | null;
+    /** 情愛類信物 */
+    romantic?: boolean;
+}
 
 export interface StreetRelationFacts {
     /** 玩家與此人的交情（−100～100） */
@@ -44,15 +59,17 @@ export interface StreetRelationFacts {
 }
 
 export interface StreetEnvironment {
-    season?: 'spring' | 'summer' | 'autumn' | 'winter';
-    period?: 'morning' | 'noon' | 'evening' | 'night';
-    /** 場景代號（如 street）；不合代號格式就不送 */
-    place?: string;
+    season?: typeof STREET_SEASONS[number];
+    period?: typeof STREET_PERIODS[number];
+    /** 省略或不在 STREET_PLACES＝street */
+    place?: StreetPlace;
 }
 
 export interface StreetTalkOptions extends StreetEnvironment {
     /** action 為 gift 時：這份禮對他是喜歡／普通／討厭；省略＝普通 */
     giftTaste?: StreetGiftTaste;
+    /** action 為 gift 時：送的是什麼；未成年送酒或情愛類會 reject（畫面先用 canGift 濾掉） */
+    gift?: StreetGiftInfo;
     /** 最近互動標籤，最多取 3 個 */
     recentTags?: readonly StreetRecentTag[];
 }
@@ -81,6 +98,8 @@ export interface StreetTalkDeps {
     /** i18n 翻譯；回空字串或原鍵就用 zh-TW 底稿 */
     translate?: (key: string) => string;
     locale?: () => NpcDialogueLocale;
+    /** 目前的季節時段地點；talk 的參數優先 */
+    environment?: () => StreetEnvironment;
     remoteEnabled?: () => boolean;
     nowMs?: () => number;
     /** 逾時計時器（測試注入）；回傳取消函式 */
@@ -126,13 +145,26 @@ export function streetActionsOf(facts: Readonly<StreetRelationFacts>): StreetAct
     return out;
 }
 
-const PLACE_RE = /^[A-Za-z][A-Za-z_-]{0,31}$/;
+/** 這份禮能不能送這個人（禮物列用它過濾） */
+export function streetGiftAllowed(facts: Readonly<StreetRelationFacts>, gift: Readonly<StreetGiftInfo> | undefined): boolean {
+    if (facts.adult) return true;
+    // 未滿 18：不知道送什麼（沒給 gift 或沒給 tag；無標籤要明寫 null）就不放行
+    if (!gift || gift.tag === undefined || gift.romantic) return false;
+    return !(gift.tag && STREET_MINOR_BLOCKED_GIFT_TAGS.includes(gift.tag));
+}
+
+/** 值在清單內才回傳：送出內容只能是分類代碼 */
+function oneOf<T extends string>(list: readonly T[], value: unknown): T | undefined {
+    return list.find((v) => v === value);
+}
 
 type Arrived = Extract<DialogueFetchResult, { kind: 'line' }>;
 
 export class StreetTalkService {
     private readonly _requester: DialogueRequester;
     private readonly _meta = new Map<string, NpcDialogueResponse>();
+    /** 回來的句子不可用（太長、被擋）的快取鍵：同參數不再送（只在記憶體） */
+    private readonly _rejected = new Set<string>();
     private readonly _bundledTurn = new Map<string, number>();
 
     constructor(private readonly _deps: StreetTalkDeps) {
@@ -140,8 +172,11 @@ export class StreetTalkService {
         const port: DialogueRequestPort = {
             requestDialogue: async (request: NpcDialogueRequest) => {
                 const response = await _deps.port.requestDialogue(request);
-                if (!response.fallbackUsed && (response.text ?? '').trim()) {
-                    this._meta.set(dialogueCacheKeyOf(request), response);
+                const text = (response.text ?? '').trim();
+                if (!response.fallbackUsed && text) {
+                    const key = dialogueCacheKeyOf(request);
+                    this._meta.set(key, response);
+                    if (!this._usable(request.generalId, text)) this._rejected.add(key);
                 }
                 return response;
             },
@@ -159,23 +194,33 @@ export class StreetTalkService {
         return streetActionsOf(this._deps.relationOf(generalId));
     }
 
+    public canGift(generalId: string, gift: StreetGiftInfo): boolean {
+        return streetGiftAllowed(this._deps.relationOf(generalId), gift);
+    }
+
     /** 畫面先演動作，再等這裡的台詞；動作不在 actionsFor 內會 reject。 */
     public async talk(generalId: string, action: StreetActionId, options: StreetTalkOptions = {}): Promise<StreetTalkResult> {
         const facts = this._deps.relationOf(generalId);
         if (!streetActionsOf(facts).includes(action)) throw new Error(`[StreetTalk] action not available: ${action}`);
-        const taste: StreetGiftTaste = options.giftTaste ?? 'normal';
+        if (action === 'gift' && !streetGiftAllowed(facts, options.gift)) throw new Error('[StreetTalk] gift not allowed for minor');
+        const taste: StreetGiftTaste = oneOf(['like', 'normal', 'dislike'] as const, options.giftTaste) ?? 'normal';
         const common = {
             firstEver: false,
             bondChange: { delta: 0, persisted: false as const },
             emote: action === 'gift' ? GIFT_EMOTE[taste] : EMOTE_OF[action],
         };
         // 未滿 18 只用隨包：中台的年齡過濾上線前，客戶端擋不住新生成的句子
-        if (!facts.adult || !(this._deps.remoteEnabled?.() ?? STREET_TALK_REMOTE_DEFAULT)) return { ...common, ...this._bundled(generalId, action, taste) };
+        if (!facts.adult) return { ...common, ...this._bundled(generalId, action, taste) };
 
         try {
             const input = this._input(generalId, action, facts, taste, options);
             const stored = this._requester.peek(input);
+            // 手機快取不受中台開關影響（關掉或到每日上限時照樣用）
             if (stored && this._usable(generalId, stored)) return { ...common, line: stored, lineKey: null, source: 'cache' };
+            if (!(this._deps.remoteEnabled?.() ?? STREET_TALK_REMOTE_DEFAULT)) return { ...common, ...this._bundled(generalId, action, taste) };
+
+            const built = buildDialogueRequest(input, this._deps.source, this._deps.rules());
+            if (built.ok && this._rejected.has(built.cacheKey)) return { ...common, ...this._bundled(generalId, action, taste) };
 
             const pending = this._requester.fetch(input);
             const arrived = await this._withTimeout(pending);
@@ -219,9 +264,12 @@ export class StreetTalkService {
         if (action === 'gift') tags.giftTaste = taste;
         const recent = STREET_RECENT_TAGS.filter((t) => options.recentTags?.includes(t)).slice(0, 3);
         if (recent.length) tags.memoryTags = [...recent];
-        if (options.season) tags.season = options.season;
-        if (options.period) tags.period = options.period;
-        if (options.place && PLACE_RE.test(options.place)) tags.place = options.place;
+        const env = this._deps.environment?.() ?? {};
+        const season = oneOf(STREET_SEASONS, options.season ?? env.season);
+        const period = oneOf(STREET_PERIODS, options.period ?? env.period);
+        if (season) tags.season = season;
+        if (period) tags.period = period;
+        tags.place = oneOf(STREET_PLACES, options.place ?? env.place) ?? 'street';
         const locale = this._deps.locale?.();
         return { generalId, contextKey: CONTEXT_OF[action], maxChars: STREET_TALK_MAX_CHARS, interactionTags: tags, ...(locale ? { locale } : {}) };
     }
