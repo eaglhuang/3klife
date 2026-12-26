@@ -52,8 +52,8 @@ export function createLifeFigureStoryPracticeSuite(): TestSuite {
         assert.equals('做事,搭話', plan.labels.join(','));
     });
 
-    suite.test('煮菜入口不開：酒館的釀酒烹飪熱區不列為店內動作；豆腐熱區也不列', () => {
-        assert.isTrue(spotFor('mkt_tavern') !== 'skill_cooking_brew', '酒館的釀酒烹飪熱區不列為店內動作');
+    suite.test('煮菜入口不開：酒樓的釀酒烹飪熱區不列為店內動作；豆腐熱區也不列', () => {
+        assert.isTrue(spotFor('mkt_tavern') !== 'skill_cooking_brew', '酒樓的釀酒烹飪熱區不列為店內動作');
         const grocery = HOTSPOTS.find((h) => h.id === 'tofu');
         if (grocery) assert.isTrue(spotFor(grocery.sceneId) === null, '應為 null');
         const plan = figureStoryPlan(false, null, '做事', '搭話');

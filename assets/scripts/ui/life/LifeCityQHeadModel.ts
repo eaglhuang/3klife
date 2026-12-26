@@ -9,7 +9,7 @@
  *  - 只算狀態，不存檔、不給獎勵；畫面由 cocos/LifeCityQHeadLayer 依 views() 畫。
  *  - 亂數由呼叫端傳入，方便測試重現。
  */
-export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin';
+export type CityEmote = 'heart' | 'anger' | 'sweat' | 'exclaim' | 'question' | 'music' | 'sleep' | 'tear' | 'starry' | 'dizzy' | 'hungry' | 'coin' | 'fire' | 'snicker' | 'scroll';
 
 export interface CityLine { readonly key: string; readonly zh: string }
 export type CityPoint = readonly [number, number];
@@ -330,6 +330,14 @@ export class LifeCityQHeadModel {
         const r = this.pick(own.length > 0 ? own : this.file.poke);
         this.enter(a, 'poked', 0.7);
         this.show(a, r.emote, r.line);
+    }
+
+    /** 站住（圓形選單開著時）；屋裡、飛行中、被抓著不動 */
+    public stand(id: string, sec: number): void {
+        const a = this.find(id);
+        if (!a || a.state === 'held' || a.state === 'fly' || a.state === 'inside') return;
+        this.release(a);
+        this.enter(a, 'idle', sec);
     }
 
     /** 勸和：鬥嘴中的兩人各退一步。不影響好感 */

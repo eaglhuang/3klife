@@ -11,6 +11,7 @@
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import { lobbyActionLock, lockedActionToast } from '../../core/systems/OfficerFeatureUnlocks';
 import { PORTRAIT_GALLERY_PAGE_SIZE, PortraitGallery, PortraitGalleryItem } from './PortraitGallery';
+import { anyStatCapped, battleCapStarNote, powerStatDisplay, type LayeredStatKey } from '../../core/systems/StatLayers';
 
 export interface RecruitHallFlowView {
     texts: Record<string, string>;
@@ -50,7 +51,10 @@ export function recruitHallAccess(officerTier: number, officerExp?: number): Rec
 }
 
 function statLine(g: GeneralConfig): string {
-    return `武${g.str ?? 0} 智${g.int ?? 0} 統${g.lea ?? 0} 政${g.pol ?? 0} 魅${g.cha ?? 0}`;
+    const s = (key: LayeredStatKey): string => powerStatDisplay(g, key, undefined, 'star') ?? '0';
+    const line = `武${s('str')} 智${s('int')} 統${s('lea')} 政${s('pol')} 魅${s('cha')}`;
+    // detailMeta 是單行：超過上限標 *，說明接在行尾
+    return anyStatCapped([g]) ? `${line}　${battleCapStarNote()}` : line;
 }
 
 interface RecruitItem extends PortraitGalleryItem {

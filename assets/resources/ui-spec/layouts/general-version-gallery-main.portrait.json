@@ -1,0 +1,1169 @@
+{
+  "id": "general-version-gallery-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "GalleryRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "GalleryBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "nurture.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "GalleryPanel",
+        "id": "galleryPanel",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "width": 1080,
+        "height": 1920,
+        "skinSlot": "nurture.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "GalleryTitle",
+            "id": "galleryTitle",
+            "widget": {
+              "top": 48,
+              "left": 40
+            },
+            "width": 740,
+            "height": 72,
+            "styleSlot": "nurture.label.title",
+            "fontSize": 48
+          },
+          {
+            "type": "button",
+            "name": "BtnCloseGallery",
+            "id": "btnCloseGallery",
+            "widget": {
+              "top": 36,
+              "right": 40
+            },
+            "width": 240,
+            "height": 140,
+            "skinSlot": "nurture.button.rest.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "CloseGalleryLabel",
+                "id": "closeGalleryLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "width": 240,
+                "height": 56,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "關閉"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow0",
+            "id": "groupRow_0",
+            "widget": {
+              "top": 180,
+              "left": 40
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected0",
+                "id": "groupSelected_0",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup0",
+                "id": "btnGroup_0",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName0",
+                    "id": "groupName_0",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress0",
+                    "id": "groupProgress_0",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow1",
+            "id": "groupRow_1",
+            "widget": {
+              "top": 180,
+              "left": 580
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected1",
+                "id": "groupSelected_1",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup1",
+                "id": "btnGroup_1",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName1",
+                    "id": "groupName_1",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress1",
+                    "id": "groupProgress_1",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow2",
+            "id": "groupRow_2",
+            "widget": {
+              "top": 332,
+              "left": 40
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected2",
+                "id": "groupSelected_2",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup2",
+                "id": "btnGroup_2",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName2",
+                    "id": "groupName_2",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress2",
+                    "id": "groupProgress_2",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow3",
+            "id": "groupRow_3",
+            "widget": {
+              "top": 332,
+              "left": 580
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected3",
+                "id": "groupSelected_3",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup3",
+                "id": "btnGroup_3",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName3",
+                    "id": "groupName_3",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress3",
+                    "id": "groupProgress_3",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow4",
+            "id": "groupRow_4",
+            "widget": {
+              "top": 484,
+              "left": 40
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected4",
+                "id": "groupSelected_4",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup4",
+                "id": "btnGroup_4",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName4",
+                    "id": "groupName_4",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress4",
+                    "id": "groupProgress_4",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow5",
+            "id": "groupRow_5",
+            "widget": {
+              "top": 484,
+              "left": 580
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected5",
+                "id": "groupSelected_5",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup5",
+                "id": "btnGroup_5",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName5",
+                    "id": "groupName_5",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress5",
+                    "id": "groupProgress_5",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow6",
+            "id": "groupRow_6",
+            "widget": {
+              "top": 636,
+              "left": 40
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected6",
+                "id": "groupSelected_6",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup6",
+                "id": "btnGroup_6",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName6",
+                    "id": "groupName_6",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress6",
+                    "id": "groupProgress_6",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "GroupRow7",
+            "id": "groupRow_7",
+            "widget": {
+              "top": 636,
+              "left": 580
+            },
+            "width": 500,
+            "height": 140,
+            "children": [
+              {
+                "type": "panel",
+                "name": "GroupSelected7",
+                "id": "groupSelected_7",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "button",
+                "name": "BtnGroup7",
+                "id": "btnGroup_7",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 140,
+                "skinSlot": "nurture.button.rest.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "GroupName7",
+                    "id": "groupName_7",
+                    "widget": {
+                      "top": 12,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 52,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  },
+                  {
+                    "type": "label",
+                    "name": "GroupProgress7",
+                    "id": "groupProgress_7",
+                    "widget": {
+                      "top": 66,
+                      "left": 24
+                    },
+                    "width": 452,
+                    "height": 44,
+                    "styleSlot": "nurture.label.button",
+                    "fontSize": 38
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "SelectedName",
+            "id": "selectedName",
+            "widget": {
+              "top": 796,
+              "left": 40
+            },
+            "width": 1000,
+            "height": 56,
+            "styleSlot": "nurture.label.title",
+            "fontSize": 44
+          },
+          {
+            "type": "container",
+            "name": "Cell0",
+            "id": "cell_0",
+            "widget": {
+              "top": 876,
+              "left": 40
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg0",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName0",
+                "id": "cellName_0",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle0",
+                "id": "cellTitle_0",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState0",
+                "id": "cellState_0",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited0",
+                "id": "cellLimited_0",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "Cell1",
+            "id": "cell_1",
+            "widget": {
+              "top": 876,
+              "left": 580
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg1",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName1",
+                "id": "cellName_1",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle1",
+                "id": "cellTitle_1",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState1",
+                "id": "cellState_1",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited1",
+                "id": "cellLimited_1",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "Cell2",
+            "id": "cell_2",
+            "widget": {
+              "top": 1076,
+              "left": 40
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg2",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName2",
+                "id": "cellName_2",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle2",
+                "id": "cellTitle_2",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState2",
+                "id": "cellState_2",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited2",
+                "id": "cellLimited_2",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "Cell3",
+            "id": "cell_3",
+            "widget": {
+              "top": 1076,
+              "left": 580
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg3",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName3",
+                "id": "cellName_3",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle3",
+                "id": "cellTitle_3",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState3",
+                "id": "cellState_3",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited3",
+                "id": "cellLimited_3",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "Cell4",
+            "id": "cell_4",
+            "widget": {
+              "top": 1276,
+              "left": 40
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg4",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName4",
+                "id": "cellName_4",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle4",
+                "id": "cellTitle_4",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState4",
+                "id": "cellState_4",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited4",
+                "id": "cellLimited_4",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "container",
+            "name": "Cell5",
+            "id": "cell_5",
+            "widget": {
+              "top": 1276,
+              "left": 580
+            },
+            "width": 500,
+            "height": 180,
+            "children": [
+              {
+                "type": "panel",
+                "name": "CellBg5",
+                "widget": {
+                  "top": 0,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 180,
+                "skinSlot": "nurture.card.bg"
+              },
+              {
+                "type": "label",
+                "name": "CellName5",
+                "id": "cellName_5",
+                "widget": {
+                  "top": 14,
+                  "left": 20
+                },
+                "width": 440,
+                "height": 52,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellTitle5",
+                "id": "cellTitle_5",
+                "widget": {
+                  "top": 72,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 48,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellState5",
+                "id": "cellState_5",
+                "widget": {
+                  "top": 126,
+                  "left": 20
+                },
+                "width": 460,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "CellLimited5",
+                "id": "cellLimited_5",
+                "widget": {
+                  "top": 14,
+                  "right": 20
+                },
+                "width": 150,
+                "height": 44,
+                "styleSlot": "nurture.label.button",
+                "fontSize": 38,
+                "text": "限定"
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "DiffPanel",
+            "id": "diffPanel",
+            "widget": {
+              "top": 1476,
+              "left": 40
+            },
+            "width": 1000,
+            "height": 280,
+            "skinSlot": "nurture.card.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DiffTitle",
+                "id": "diffTitle",
+                "widget": {
+                  "top": 12,
+                  "left": 20
+                },
+                "width": 960,
+                "height": 48,
+                "styleSlot": "nurture.label.name",
+                "fontSize": 40
+              },
+              {
+                "type": "label",
+                "name": "DiffGenes",
+                "id": "diffGenes",
+                "widget": {
+                  "top": 70,
+                  "left": 20
+                },
+                "width": 960,
+                "height": 100,
+                "styleSlot": "nurture.label.body",
+                "fontSize": 38
+              },
+              {
+                "type": "label",
+                "name": "DiffTactics",
+                "id": "diffTactics",
+                "widget": {
+                  "top": 186,
+                  "left": 20
+                },
+                "width": 470,
+                "height": 44,
+                "styleSlot": "nurture.label.meta",
+                "fontSize": 38,
+                "text": "戰法：—"
+              },
+              {
+                "type": "label",
+                "name": "DiffPortrait",
+                "id": "diffPortrait",
+                "widget": {
+                  "top": 186,
+                  "left": 510
+                },
+                "width": 470,
+                "height": 44,
+                "styleSlot": "nurture.label.meta",
+                "fontSize": 38,
+                "text": "立繪：—"
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "GalleryLoreText",
+            "id": "sameNameLore",
+            "widget": {
+              "top": 1770,
+              "left": 40
+            },
+            "width": 1000,
+            "height": 140,
+            "styleSlot": "nurture.label.body",
+            "fontSize": 38
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -303,6 +303,9 @@ const ccStub = new Proxy(baseCcStub, {
 
 const originalLoad = Module._load;
 Module._load = function patchedLoad(request, parent, isMain) {
+  if (request === 'cc/env') {
+    return { DEV: false, EDITOR: false, PREVIEW: false };
+  }
   if (request === 'cc') {
     return ccStub;
   }

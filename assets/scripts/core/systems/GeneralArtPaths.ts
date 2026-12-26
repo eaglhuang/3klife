@@ -6,12 +6,27 @@
  * 這裡的預設值只在 JSON 還沒載入時墊底，內容與 JSON 相同（測試會比對）。
  */
 
+/** 全遊戲可讀取的武將圖種類：全身、戰鬥立繪、半身、頭像、Q 版全身、Q 頭、學生造型。 */
+export type GeneralArtKind = 'full' | 'battle' | 'bust' | 'avatar' | 'chibi' | 'qhead' | 'student';
+
+export const GENERAL_ART_KINDS: readonly GeneralArtKind[] = ['full', 'battle', 'bust', 'avatar', 'chibi', 'qhead', 'student'];
+
+export const GENERAL_ART_MANIFEST_JSON = 'data/general-art-manifest';
+
+/** 有哪些正式圖（tools_node/build-general-art-manifest.js 掃資料夾產生）；值是檔名用的武將 id（底線形式）。 */
+export interface GeneralArtManifest {
+    kinds: Partial<Record<GeneralArtKind, readonly string[]>>;
+}
+
 export interface GeneralArtPathConfig {
     portrait: readonly string[];
     battle: readonly string[];
     /** 半身像（劇情／演出用；每位武將都會有，缺圖時呼叫端退回立繪） */
     bust: readonly string[];
     avatar: readonly string[];
+    chibi: readonly string[];
+    qhead: readonly string[];
+    student: readonly string[];
     avatarPlaceholder: string;
     /** 舊 id → 名冊 id（PROG-2-2246）：同一人舊檔名已刪，支援卡等舊 id 改讀新圖 */
     aliases: Readonly<Record<string, string>>;
@@ -24,6 +39,9 @@ const DEFAULT_CONFIG: GeneralArtPathConfig = {
     battle: ['sprites/generals/{file}_battle'],
     bust: ['sprites/generals/bust/{file}_bust'],
     avatar: ['sprites/generals/avatars/{file}_avatar', 'sprites/ui_avatars/cropped/{file}_avatar'],
+    chibi: ['sprites/generals/chibi/{file}_chibi'],
+    qhead: ['sprites/generals/qhead/{file}_qhead'],
+    student: ['sprites/generals/students/{file}_student'],
     avatarPlaceholder: 'sprites/ui_avatars/unknown_avatar_{gender}',
     aliases: { 'huang-yueying': 'huang-yue-ying', 'cai-wenji': 'cai-yan', 'zhen-mi': 'zhen-ji' },
 };
@@ -42,6 +60,9 @@ export function configureGeneralArtPaths(raw: Partial<GeneralArtPathConfig> | nu
         battle: Array.isArray(raw.battle) && raw.battle.length ? raw.battle : DEFAULT_CONFIG.battle,
         bust: Array.isArray(raw.bust) && raw.bust.length ? raw.bust : DEFAULT_CONFIG.bust,
         avatar: Array.isArray(raw.avatar) && raw.avatar.length ? raw.avatar : DEFAULT_CONFIG.avatar,
+        chibi: Array.isArray(raw.chibi) && raw.chibi.length ? raw.chibi : DEFAULT_CONFIG.chibi,
+        qhead: Array.isArray(raw.qhead) && raw.qhead.length ? raw.qhead : DEFAULT_CONFIG.qhead,
+        student: Array.isArray(raw.student) && raw.student.length ? raw.student : DEFAULT_CONFIG.student,
         avatarPlaceholder: typeof raw.avatarPlaceholder === 'string' ? raw.avatarPlaceholder : DEFAULT_CONFIG.avatarPlaceholder,
         aliases: raw.aliases && typeof raw.aliases === 'object' ? raw.aliases : DEFAULT_CONFIG.aliases,
     };
@@ -86,6 +107,19 @@ export function bustCandidates(idOrPortraitKey: string): string[] {
 export function battleCandidates(idOrPortraitKey: string): string[] {
     const id = generalIdFromKey(idOrPortraitKey);
     return _config.battle.map((t) => fill(t, id));
+}
+
+/** 某一種武將圖的候選路徑（依序嘗試）。 */
+export function generalArtCandidates(idOrPortraitKey: string, kind: GeneralArtKind): string[] {
+    const id = generalIdFromKey(idOrPortraitKey);
+    const templates = kind === 'full' ? _config.portrait : _config[kind];
+    return templates.map((t) => fill(t, id));
+}
+
+/** 清單裡有沒有這位武將的這一種正式圖。 */
+export function manifestHasArt(manifest: GeneralArtManifest, idOrPortraitKey: string, kind: GeneralArtKind): boolean {
+    const stem = generalIdFromKey(idOrPortraitKey).replace(/-/g, '_');
+    return manifest.kinds[kind]?.includes(stem) ?? false;
 }
 
 /** 依序嘗試候選資源路徑，回傳第一個成功載入的資源。 */

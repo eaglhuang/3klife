@@ -4,6 +4,7 @@ import { _decorator, BlockInputEvents, Color, Component, Label, Node, sys, UITra
 import { battleTr } from '../../core/managers/BattleTr';
 import { getContinueAnywayCount } from '../../ui/core/OrientationManager';
 import { SolidBackground } from '../../ui/components/SolidBackground';
+import { supportsPortraitBattle } from '../../core/systems/BattlePhoneLayout';
 import { portraitBattleBlocksRotate } from '../shared/PortraitBattleCamera';
 
 const { ccclass } = _decorator;
@@ -19,9 +20,9 @@ const HINT_RATIO = 0.042;
 const BACK_W_RATIO = 0.42;
 const BACK_H_RATIO = 0.12;
 
-/** 只有直拿的手機／平板需要轉橫；桌面的窄視窗不擋 */
+/** 只有直拿的平板需要轉橫；手機有直拿版面、桌面的窄視窗都不擋 */
 export function needsRotate(frameWidth: number, frameHeight: number, isMobile: boolean): boolean {
-  return portraitBattleBlocksRotate(isMobile, frameWidth, frameHeight);
+  return portraitBattleBlocksRotate(isMobile, frameWidth, frameHeight) && !supportsPortraitBattle(frameWidth, frameHeight);
 }
 
 /** 轉橫整頁該不該顯示（純判斷）：結算頁開著或戰鬥已結束一律不顯示；同場按過「仍要繼續」或「先不打」也不再出現 */

@@ -15,7 +15,7 @@
  * 圖鑑則是對全部武將跑一次 Where(unlocked) 的清單。
  */
 import type { GeneralUltimateSlotConfig } from '../models/GeneralUnit';
-import { isUltimateSlotUnlocked } from './UltimateSlotUnlock';
+import { withInheritedUltimates, isUltimateSlotUnlocked } from './UltimateSlotUnlock';
 
 /** 單一奧義欄位目前的等級；未解鎖為 0，已解鎖缺欄位為 1 */
 export function ultimateLevelOf(
@@ -49,6 +49,7 @@ export interface UltimateCodexGeneral {
     id: string;
     rebirthCount?: number;
     ultimateSlots?: readonly GeneralUltimateSlotConfig[];
+    inheritedUltimates?: readonly { ultimateId: string; level?: number }[];
 }
 
 export interface UltimateCodexRow {
@@ -62,7 +63,7 @@ export interface UltimateCodexRow {
 export function buildUltimateCodex(generals: readonly UltimateCodexGeneral[]): UltimateCodexRow[] {
     const rows: UltimateCodexRow[] = [];
     for (const general of generals) {
-        for (const slot of general.ultimateSlots ?? []) {
+        for (const slot of withInheritedUltimates(general.ultimateSlots, general.inheritedUltimates)) {
             if (!isUltimateSlotUnlocked(slot, general.rebirthCount)) continue;
             rows.push({
                 generalId: general.id,

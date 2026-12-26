@@ -39,7 +39,7 @@ export function createGeneralQuickViewSuite(): TestSuite {
         assert.equals('⚔ 攻：970', t.gqAtk);
         assert.equals('🛡 防：880', t.gqDef);
         assert.equals('🐎 速：60', t.gqSpd);
-        assert.equals('🧠 智：75', t.gqInt);
+        assert.equals('🧠 智：227', t.gqInt);
         assert.equals('青龍偃月', t.gqSkill1);
         assert.equals('——', t.gqSkill2);
         assert.equals('——', t.gqSkill3);

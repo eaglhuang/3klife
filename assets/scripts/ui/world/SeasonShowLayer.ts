@@ -13,7 +13,7 @@ import { Color, Graphics, Label, Layers, Node, UITransform } from 'cc';
 import { createQHeadPool, QHeadView } from '../../shared/presentation/anim/cocos/QAnimCocosView';
 import type { QActorPool } from '../../shared/presentation/anim/QActorPool';
 import {
-    SeasonShowRunner, ShowGroup, ShowScript, SeasonShowStageTuning, dialogueFor,
+    SeasonShowRunner, ShowCard, ShowGroup, ShowScript, SeasonShowStageTuning, dialogueFor,
 } from '../../core/world/SeasonShowStage';
 import {
     DEFAULT_BATTLE_FX_TUNING, FxSlot, fxFrameAt, fxShouldRedraw, planBattleFx,
@@ -21,6 +21,10 @@ import {
 import { createCaptureTracker, type CaptureTracker, type CityCapture } from '../../core/world/SeasonShowCityCapture';
 import { drawBattleFx } from './anim/WorldMapBattleFxDraw';
 import { SegmentId } from '../../core/world/SeasonShowPlanner';
+import {
+    EventShowState, EventShowStepId, createEventShowState, currentEventShowStep, isEventShowDone,
+    tapEventShow, tickEventShow,
+} from '../../core/world/EventShowSteps';
 import { Headline } from '../../core/world/SeasonShowHeadlines';
 import { allShowTexts, fmt, kindKey, kindText } from '../../core/world/SeasonShowTexts';
 import { tr } from './anim/WorldMapI18n';
@@ -49,6 +53,8 @@ export interface SeasonShowHost {
     /** 目前地圖縮放（內容節點 scale），泡泡反向縮放用 */
     mapScale(): number;
     resetView(): void;
+    /** 事件演出清場：頂欄、按鈕、城標等由host淡出／還原；on=false 必定在離開演出時呼叫（可省略） */
+    setSceneCleared?(on: boolean): void;
 }
 
 export interface SeasonShowStartOptions {
@@ -148,6 +154,13 @@ export class SeasonShowLayer {
     private readonly _btnSpeedLabel: Label;
     private readonly _btnAck: Node;
     private readonly _plaques: Node[] = [];
+    /** 全螢幕點擊區：只在事件演出（closeup 骨架）中開啟，點一下前進一步 */
+    private readonly _tapArea: Node;
+    /** 目前這件 closeup 的逐步演出狀態；null＝沒在演 */
+    private _eventShow: EventShowState | null = null;
+    private _eventCard: ShowCard | null = null;
+    private _eventIdx = -1;
+    private _sceneCleared = false;
 
     private _runner: SeasonShowRunner | null = null;
     private _opts: SeasonShowStartOptions | null = null;
@@ -174,6 +187,9 @@ export class SeasonShowLayer {
         this._bubble.active = false;
 
         this._ui = mk(host.root, 'season_show_ui');
+        this._tapArea = mk(this._ui, 'event_tap_area', 0, 0);
+        this._tapArea.on(Node.EventType.TOUCH_END, () => this._tapEventShow());
+        this._tapArea.active = false;
         this._card = box(this._ui, 'card', 560, 118, new Color(46, 34, 24, 238), new Color(214, 188, 128, 255));
         this._cardTitle = label(this._card, '', 24, 0, 28, new Color(255, 232, 170, 255), 470);
         this._cardBody = label(this._card, '', 20, 0, -16, new Color(255, 244, 220, 255), 470);
@@ -244,6 +260,8 @@ export class SeasonShowLayer {
     stop(): void {
         // 換場景時節點與元件可能已被引擎先銷毀：每步獨立、失效就略過，_runner／狀態一定清掉，重複呼叫也安全
         runAllSafely([
+            // 所有離開路徑（跳過、播完、換段、收面板、銷毀）都經過這裡：先還原清場
+            () => this._endEventShow(),
             () => this._releaseHeads(),
             () => this._closeTalk(),
             () => { if (isAlive(this._marker) && isAlive(this._marker.node)) this._marker.clear(); },
@@ -313,7 +331,8 @@ export class SeasonShowLayer {
             this._beat = beat;
             this._showBeat(cur.id, beat);
         }
-        // 按鈕顯隱：S 級特寫不可略過本段；頭條只留「知道了」
+        this._stepEventShow(dt, cur.id);
+        // 按鈕顯隱：S 級特寫不可略過本段；頭條只留「知道了」；「全部略過」在特寫全程可按（含 S 級）
         const isHeadline = cur.id === 'headline';
         this._btnSeg.active = cur.skippable && !runner.staticMode;
         this._btnAll.active = !runner.staticMode && !isHeadline && cur.id !== 'exit';
@@ -327,6 +346,7 @@ export class SeasonShowLayer {
     private _enter(id: SegmentId): void {
         this._segId = id;
         this._beat = -1;
+        this._endEventShow();
         this._closeTalk();
         this._marker.clear();
         this._clearPlaques();
@@ -390,11 +410,17 @@ export class SeasonShowLayer {
             const c = s.closeups[beat];
             if (!c) return;
             this._fireCapture(c.eventId);
-            this._setCard(`${this._cityLabel(c.cityId)}　${kindText(c.kind)}`, t('season_show.closeup.detail'), c.grade === 'S' ? t('season_show.stamp.urgent') : '');
+            this._closeTalk();
+            // 特寫改依序出場（規格「每件事的步驟」）：清場 → 標題 → 第一位 → 對手 → 結果 → 面板；一次只出一個焦點
             const idx = this._live.findIndex((g) => g.group.eventId === c.eventId);
-            // 例外：S 級特寫的當事人台詞自動出現（§3A 第 3 點）；A 級仍要玩家點
-            if (idx >= 0 && c.grade === 'S') this.tapGroup(idx);
-            else this._closeTalk();
+            this._eventCard = c;
+            this._eventIdx = idx;
+            this._eventShow = createEventShowState({
+                hasOpponent: idx >= 0 && this._live[idx].group.sides.length >= 2,
+                hasMarch: false,
+            });
+            this._renderEventStep(currentEventShowStep(this._eventShow)!);
+            this._tapArea.active = true;
         } else if (id === 'rumor') {
             const r = s.rumorCards[beat];
             if (!r) return;
@@ -417,6 +443,91 @@ export class SeasonShowLayer {
     private _flushCaptures(): void {
         const rest = this._captures?.takeRest() ?? [];
         rest.forEach((c) => this._opts?.onCityCaptured?.(c));
+    }
+
+    /** 特寫逐步演出：每幀推進；步驟換了才重畫（自動計時或點一下） */
+    private _stepEventShow(dt: number, segId: SegmentId): void {
+        const ev = this._eventShow;
+        if (!ev) return;
+        if (segId !== 'closeup' || this._runner?.staticMode) {
+            this._endEventShow();
+            return;
+        }
+        const next = tickEventShow(ev, dt * 1000);
+        if (isEventShowDone(next)) {
+            this._endEventShow();
+            return;
+        }
+        const before = currentEventShowStep(ev);
+        const now = currentEventShowStep(next);
+        this._eventShow = next;
+        if (now && now !== before) this._renderEventStep(now);
+    }
+
+    /** 點一下：前進一步；最後一步之後點擊即還原介面 */
+    private _tapEventShow(): void {
+        const ev = this._eventShow;
+        if (!ev) return;
+        const next = tapEventShow(ev);
+        if (isEventShowDone(next)) {
+            this._endEventShow();
+            return;
+        }
+        this._eventShow = next;
+        this._renderEventStep(currentEventShowStep(next)!);
+    }
+
+    /** 一步用現有元素呈現：清場 → 標題 → 第一位 → 對手 → 結果章 → 面板（一次一個焦點） */
+    private _renderEventStep(id: EventShowStepId): void {
+        const c = this._eventCard;
+        if (!c) return;
+        const title = `${this._cityLabel(c.cityId)}　${kindText(c.kind)}`;
+        const urgent = c.grade === 'S' ? t('season_show.stamp.urgent') : '';
+        switch (id) {
+            case 'clear':
+                this._setCleared(true);
+                this._card.active = false;
+                this._stamp.active = false;
+                break;
+            case 'push':
+                this._card.active = true;
+                this._setCard(title, '', '');
+                break;
+            case 'firstActor':
+                // 例外：S 級特寫的當事人台詞自動出現（§3A 第 3 點）；其餘仍等玩家點
+                if (this._eventIdx >= 0 && c.grade === 'S') this.tapGroup(this._eventIdx);
+                break;
+            case 'march':
+            case 'opponent':
+                // 對手焦點由 _animateHeads 依 closeup 焦點放大；行軍目前特寫沒有資料，不會走到
+                break;
+            case 'result':
+                this._setCard(title, '', urgent);
+                break;
+            case 'panel':
+                this._setCard(title, t('season_show.closeup.detail'), urgent);
+                break;
+        }
+    }
+
+    /** 結束逐步演出：還原清場、收點擊區與字卡；離開任何段或跳過都走這裡 */
+    private _endEventShow(): void {
+        const was = this._eventShow !== null;
+        this._eventShow = null;
+        this._eventCard = null;
+        this._eventIdx = -1;
+        if (isAlive(this._tapArea)) this._tapArea.active = false;
+        if (was && isAlive(this._card)) {
+            this._card.active = false;
+            this._stamp.active = false;
+        }
+        this._setCleared(false);
+    }
+
+    private _setCleared(on: boolean): void {
+        if (this._sceneCleared === on) return;
+        this._sceneCleared = on;
+        this._host.setSceneCleared?.(on);
     }
 
     private _moreText(): string {
@@ -673,6 +784,7 @@ export class SeasonShowLayer {
         this._lastH = ui.height;
         const W = ui.width;
         const H = ui.height;
+        this._tapArea.getComponent(UITransform)?.setContentSize(W, H);
         this._card.setPosition(0, H / 2 - 120, 0);
         this._hint.node.setPosition(0, -H / 2 + 92, 0);
         const y = -H / 2 + 40;

@@ -158,6 +158,7 @@ export class GeneralRingAvatar {
     /** 收起時呼叫：停動畫並放開頭像，圖集留著共用 */
     public clear(): void {
         this._seq += 1;
+        if (this.node.isValid === false) return;
         this._spin(false);
         this._shownId = null;
         this._face.spriteFrame = null;

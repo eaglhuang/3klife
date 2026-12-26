@@ -16,5 +16,6 @@
   "instructor.album.unknown": "持有记录还没接进图鉴",
   "instructor.album.acq.instructor": "在教官池抽卡取得",
   "instructor.album.acq.heroine": "在红颜池取得，不在教官池",
-  "instructor.album.acq.other": "取得方式还没定"
+  "instructor.album.acq.other": "取得方式还没定",
+  "instructor.album.supportList": "支援卡"
 }

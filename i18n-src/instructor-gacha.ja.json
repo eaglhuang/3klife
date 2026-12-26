@@ -15,5 +15,7 @@
   "instructor.gacha.result.shard": "満星 欠片+{0}",
   "instructor.gacha.result.pity": "天井",
   "instructor.gacha.result.fail": "失敗。再試行を（二重課金なし）",
-  "instructor.gacha.result.summary": "欠片 +{0}"
+  "instructor.gacha.result.summary": "欠片 +{0}",
+  "instructor.gacha.cost.price": "1回 {0} 霊玉・10連 {1} 霊玉",
+  "instructor.gacha.cost.short": "券{0}"
 }

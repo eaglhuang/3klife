@@ -1,0 +1,139 @@
+/**
+ * LobbyEventModals — every lobby event modal goes through one queue: season events,
+ * domestic outcome shows and reward screens open one at a time.
+ *
+ * Presentation only. Effects, grants and saves stay where they were; this decides when a
+ * window opens.
+ */
+import { Canvas, director, Director, game, Node } from 'cc';
+import { services } from '../../../core/managers/ServiceLoader';
+import { EventModalCoordinator, type EventModalJob } from '../../../core/systems/EventModalCoordinator';
+import type { EventModalKind } from '../../../core/systems/EventModalQueue';
+import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
+import { UCUFLogger, LogCategory } from '../../core/UCUFLogger';
+import { UISkinResolver } from '../../core/UISkinResolver';
+import type { OutcomeCue } from '../../core/DomesticOutcomePlayback';
+import type { RewardScreen } from '../../core/RewardScreen';
+import { SeasonEventModalHost } from '../../core/SeasonEventModalHost';
+import { DomesticOutcomeView } from '../../components/DomesticOutcomeView';
+import { EventModalView } from '../../components/EventModalView';
+
+/** A tab switched away reports a huge delta; do not count it as time the modal was missing */
+const MAX_TICK_MS = 500;
+
+type LobbyModal =
+    | { readonly type: 'domestic'; readonly cue: OutcomeCue }
+    | { readonly type: 'reward'; readonly notices: readonly RewardNotice[] }
+    | { readonly type: 'custom'; readonly job: EventModalJob };
+
+export interface LobbyEventModalsContext {
+    /** The lobby scene node */
+    node(): Node;
+    rewards(): RewardScreen;
+    season(): number;
+    bringNodeToFront(node: Node): void;
+}
+
+export class LobbyEventModals {
+    private readonly _domestic = new DomesticOutcomeView();
+    private readonly _coordinator = new EventModalCoordinator<LobbyModal>({
+        jobFor: (_kind, payloads) => this._jobFor(payloads),
+        onError: (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] event modal failed', error); },
+    });
+    private _ticking = false;
+    private _disposed = false;
+
+    constructor(private readonly _ctx: LobbyEventModalsContext) {}
+
+    public isIdle(): boolean {
+        return this._coordinator.isIdle();
+    }
+
+    public whenIdle(): Promise<void> {
+        return this._coordinator.whenIdle();
+    }
+
+    /** Outcomes of one season that are still waiting are shown on a single card */
+    public domestic(cues: readonly OutcomeCue[]): void {
+        if (this._disposed) return;
+        for (const cue of cues) void this._enqueue('domestic-outcome', this._ctx.season(), { type: 'domestic', cue });
+    }
+
+    /** Already credited by the caller; the top bar holds the old values until the screen is collected */
+    public reward(...notices: ReadonlyArray<RewardNotice | null>): Promise<void> {
+        const real = notices.filter((notice): notice is RewardNotice => notice !== null);
+        // Late async callers: a destroyed component no longer has a node at all
+        if (real.length === 0 || this._disposed || !this._ctx.node()?.isValid) return Promise.resolve();
+        for (const notice of real) this._ctx.rewards().reserve(notice);
+        return this._enqueue('reward', null, { type: 'reward', notices: real });
+    }
+
+    /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
+    public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
+        const surface = new EventModalView(() => this._ctx.node(), {
+            rootName: 'SeasonEventHost',
+            optionNames: ['btnEventOptionA', 'btnEventOptionB'],
+            skins: new UISkinResolver(),
+            raise: (root) => this._ctx.bringNodeToFront(root),
+        });
+        return new SeasonEventModalHost({
+            surface,
+            respond,
+            enqueue: (job) => { void this._enqueue('season-event', this._ctx.season(), { type: 'custom', job }); },
+            onError: (error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season event resolve failed', error); },
+        });
+    }
+
+    public dispose(): void {
+        this._disposed = true;
+        this._stopTicking();
+        this._coordinator.dispose();
+        this._domestic.dispose();
+    }
+
+    private _enqueue(kind: EventModalKind, season: number | null, modal: LobbyModal): Promise<void> {
+        if (this._disposed) return Promise.resolve();
+        this._startTicking();
+        return this._coordinator.enqueue(kind, season, modal);
+    }
+
+    private _jobFor(payloads: readonly LobbyModal[]): EventModalJob {
+        const [first] = payloads;
+        if (first.type === 'custom') return first.job;
+        if (first.type === 'reward') {
+            const screen = this._ctx.rewards();
+            return {
+                present: () => Promise.all(first.notices.map((notice) => screen.show(notice, true))).then(() => undefined),
+                // Waiting for another reward screen to close counts as showing, so it is not dropped
+                isShowing: () => screen.node.isValid && (screen.isOpen || screen.isBusy),
+                cancel: () => { if (screen.node.isValid) screen.close(); },
+            };
+        }
+        const cues: OutcomeCue[] = [];
+        for (const modal of payloads) if (modal.type === 'domestic') cues.push(modal.cue);
+        const node = this._ctx.node();
+        const host = node.scene?.getComponentInChildren(Canvas)?.node ?? node;
+        return {
+            present: () => this._domestic.show(host, cues[0], cues.slice(1)),
+            isShowing: () => this._domestic.active,
+            cancel: () => { this._domestic.dismiss(); },
+        };
+    }
+
+    private _startTicking(): void {
+        if (this._ticking) return;
+        this._ticking = true;
+        director.on(Director.EVENT_BEFORE_UPDATE, this._tick, this);
+    }
+
+    private _stopTicking(): void {
+        if (!this._ticking) return;
+        this._ticking = false;
+        director.off(Director.EVENT_BEFORE_UPDATE, this._tick, this);
+    }
+
+    private _tick(): void {
+        this._coordinator.tick(Math.min(MAX_TICK_MS, game.deltaTime * 1000));
+        if (this._coordinator.isIdle()) this._stopTicking();
+    }
+}

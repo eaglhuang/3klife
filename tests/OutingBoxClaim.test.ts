@@ -160,5 +160,16 @@ export function createOutingBoxClaimSuite(): TestSuite {
         assert.equals(null, await bare.claimOutingBox('gold', 120, 'z'));
     });
 
+    suite.test('存檔失敗：入帳後存不進去回 null（呼叫端保留待領）；存檔恢復後同種子重送回同一量、不重複入帳', async () => {
+        const { session, wallet } = await rig();
+        const good = new PlayerSaveService(new MemoryStorageAdapter());
+        session.setSaveService({ save: async () => { throw new Error('disk full'); }, load: async () => null } as never);
+        assert.equals(null, await session.claimOutingBox('gold', 120, 'season9-fail'));
+        assert.equals(120, wallet.balance('gold'));
+        session.setSaveService(good);
+        assert.equals(120, await session.claimOutingBox('gold', 120, 'season9-fail'));
+        assert.equals(120, wallet.balance('gold'));
+    });
+
     return suite;
 }

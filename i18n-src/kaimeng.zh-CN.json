@@ -1,5 +1,5 @@
 {
   "ui.kaimeng.observer_name": "学府暂生",
-  "ui.kaimeng.observer_note": "学府暂生代为观礼书没书伙伴加成",
-  "ui.kaimeng.fail.observer_side": "学府暂生刀的代为观礼书拿的选为拜师书读方"
+  "ui.kaimeng.observer_note": "学府先生代为观礼，没有伙伴加成",
+  "ui.kaimeng.fail.observer_side": "学府先生只能代为观礼，不能选为拜师的一方"
 }

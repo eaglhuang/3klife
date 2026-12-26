@@ -1,11 +1,11 @@
 {
-  "world.event.barbarian_xiongnu_invasion.headline": "匈奴骑跟从北边压境书边州书粮仓哼搬走都读多收",
-  "world.event.barbarian_xiongnu_tribute.headline": "南匈奴书使者捧着皮毛和好马来朝贡书说单于只还大家做朋友收",
-  "world.event.barbarian_xianbei_plunder.headline": "鲜卑小股骑跟冲进边村书抢都粮食和几袋钱来够收",
-  "world.event.barbarian_qiang_peace_talks.headline": "羌比首领举着白旗来谈和书说今年冬天拿只在打都收",
-  "world.event.barbarian_shanyue_uprising.headline": "山越书寨法又拿听话都书费栈和尤突带比封都山虫收",
-  "world.event.barbarian_nanman_seven_captures.headline": "孟获又哼抓下都书这来经你第调几两书，放他走吗我",
-  "world.event.barbarian_nanman_seven_captures.choice.release": "请他吃顿饭书在放他恢笑",
-  "world.event.barbarian_nanman_seven_captures.choice.hold": "暂关起来书等他只通",
-  "world.event.barbarian_nanman_seven_captures.choice.ignore": "拿办他书让部准处办"
+  "world.event.barbarian_xiongnu_invasion.headline": "匈奴骑兵从北边压境，边州的粮仓被搬走了一半。",
+  "world.event.barbarian_xiongnu_tribute.headline": "南匈奴的使者捧着皮毛和良马来朝贡，说单于想跟大家做朋友。",
+  "world.event.barbarian_xianbei_plunder.headline": "鲜卑小股骑兵冲进边村，抢了粮食和几袋钱就跑。",
+  "world.event.barbarian_qiang_peace_talks.headline": "羌人首领举着白旗来谈和，说今年冬天不想再打了。",
+  "world.event.barbarian_shanyue_uprising.headline": "山越的寨子又不听话了，费栈和尤突带人封了山路。",
+  "world.event.barbarian_nanman_seven_captures.headline": "孟获又被抓住了，这已经是第好几次，要放他走吗？",
+  "world.event.barbarian_nanman_seven_captures.choice.release": "请他吃顿饭，再放他回去",
+  "world.event.barbarian_nanman_seven_captures.choice.hold": "先关起来，等他想通",
+  "world.event.barbarian_nanman_seven_captures.choice.ignore": "不理他，让部下处理"
 }

@@ -26,12 +26,14 @@ import type { YearEndRankingResult } from '../../../core/systems/YearEndRankingS
 import ceremonyRankingConfig from '../../../../resources/data/master/year-end-ranking-config.json';
 import ceremonyCrowdConfig from '../../../../resources/data/master/ceremony-crowd-lines.json';
 import { swornBrothersOf } from '../../../core/systems/SwornPact';
+import { fameChampionIds } from '../../../core/systems/YearEndCeremonyPodium';
 import { buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
 import { AnnualRankingManager } from '../../../core/systems/annual_ranking/AnnualRankingManager';
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
+import { dressYear1Card } from '../../core/LobbyMaterialSkin';
 
 /** Narrow view of LobbyScene used by the season panels (node roots, state slots, host services). */
 export interface LobbySeasonPanelsContext {
@@ -183,7 +185,10 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
-    const refresh = (): void => { applyGoLabel(); void ctx.settleYear1Goals(); };
+    const refresh = (): void => {
+        applyGoLabel();
+        void ctx.settleYear1Goals().then(() => dressYear1Card(nodeOf('year1GoalsCard'), nodeOf('btnY1Next')));
+    };
     ctx.sessionEventUnsubscribers.push(
         services().event.on(GAME_SESSION_EVENTS.Year1GoalsChanged, refresh),
         services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
@@ -258,6 +263,8 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     );
     const pages = yearEndPagesSource(year);
     panel.setOnFinished(() => {
+        // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
+        session.noteLifeAward(fameChampionIds(fameBoards));
         void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
         void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
         // 回顧與怪怪獎蓋在典禮上面，看完或跳過就露出「收下賞賜」（PROG-2-12406）
@@ -267,7 +274,8 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
         npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
         player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
     });
-    panel.setFameBoards(buildCeremonyFameBoards(ctx, year));
+    const fameBoards = buildCeremonyFameBoards(ctx, year);
+    panel.setFameBoards(fameBoards);
     panel.bindRankingResult(result, session.yearEndCeremonySeen);
     // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
     services().event.emit('TOAST_SUPPRESS', { on: true });

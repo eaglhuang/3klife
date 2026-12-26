@@ -144,6 +144,32 @@ export function createRewardLedgerSuite(): TestSuite {
         assert.equals(JSON.stringify(ledger), JSON.stringify(reload.rewardLedger));
     });
 
+    suite.test('reward.claim 先記領取紀錄再寫發放紀錄（setMeta 會觸發補存，紀錄要先在）', async () => {
+        const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const fs = require('fs') as typeof import('fs');
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const path = require('path') as typeof import('path');
+        bundle.setRewardConfig(normalizeRewardConfig(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'reward-config.json'), 'utf8'))));
+        const bag: Record<string, number> = {};
+        bundle.setWallet({
+            balance: (c: string) => bag[c] ?? 0,
+            spend: () => true,
+            snapshot: () => ({ ...bag }),
+            credit: (c: string, a: number) => { bag[c] = (bag[c] ?? 0) + a; },
+        } as unknown as Parameters<typeof bundle.setWallet>[0]);
+        const order: string[] = [];
+        let meta = { v: 1, seq: 0, grants: [] } as unknown as Parameters<NonNullable<ReturnType<GameSession['rewardAuthority']>['setMeta']>>[0];
+        bundle.setRewardAuthority({
+            meta: () => meta,
+            setMeta: (m) => { order.push('setMeta'); meta = m; },
+            recordLedger: () => { order.push('ledger'); },
+        } as ReturnType<GameSession['rewardAuthority']>);
+        await bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_SUPPORT_TICKET_TERM', grantKey: 'g:1', source: { kind: 'academy', ref: 'kid:12' },
+            ledger: { systemType: 'academy', sourceId: 'term:kid:12', tableVer: 1 } }, { idemKey: 'o1' });
+        assert.equals('ledger,setMeta', order.join(','));
+    });
+
     suite.test('守衛：只有 RewardLedger 模組、reward.claim 處理器與 GameSession 的存讀能寫 rewardLedger', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const fs = require('fs') as typeof import('fs');

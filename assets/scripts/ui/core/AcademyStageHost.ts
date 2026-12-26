@@ -11,7 +11,7 @@ import { avatarCandidates, avatarPlaceholderPath, bustCandidates, loadFirstAvail
 import type { AcademyStagePort } from './AcademyFlowController';
 import type { AcademyFlowTextLookup } from './AcademyFlowView';
 import { ACADEMY_FX_SOUNDS, stageModel, trainFxScript } from './AcademyStageView';
-import { academyIconCandidates, loadAcademyIcon } from './AcademyIconMap';
+import { academyIconCandidates, loadAcademyIcon, statIconStem } from './AcademyIconMap';
 import { AcademyStagePanel, type AcademyStageArt, type AcademyStageBinder } from './AcademyStagePanel';
 import { AcademyTrainFxLayer } from './AcademyTrainFxLayer';
 import { childNode } from './AcademyStageNodes';
@@ -68,7 +68,8 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
         },
         avatar: (mentorId) => load([...avatarCandidates(mentorId), avatarPlaceholderPath()]),
         // 學府圖示：缺圖回 null（不退到人物佔位），由面板保留文字
-        icon: (group, key) => loadAcademyIcon(academyIconCandidates(group, key), deps.loadSpriteFrame),
+        // 能力（stat）群組改讀五屬性共用圖示；其餘群組維持學府自己的對照表
+        icon: (group, key) => loadAcademyIcon(group === 'stat' ? [statIconStem(key) ?? ''].filter(Boolean) : academyIconCandidates(group, key), deps.loadSpriteFrame),
     };
     return {
         render(host, input) {

@@ -13,10 +13,10 @@
  */
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
-import { academyMobileEligible, academyMobileScreen, type MobileArt } from './AcademyMobileLayout';
+import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
-import { courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
@@ -29,6 +29,7 @@ import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
+import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
 /** 總開關：預設關 */
 export const ACADEMY_SESSION_COREUX_ON = false;
@@ -64,7 +65,9 @@ function amountOfDelta(text: string): number {
 }
 
 /** 手機版圖路徑：正式用 AcademyMobileArt */
-const MOBILE_ART: MobileArt = { sceneOf, courseIconOf, studentHeroOf, studentShadowOf, studentHeadOf };
+const MOBILE_ART: MobileArt = { sceneOf, courseIconOf, studentHeroOf, studentShadowOf, studentHeadOf,
+    mentorHeadOf: (id) => headOf(id).filter((p) => p.indexOf('unknown_avatar') < 0),
+};
 
 /** 按下訓練當下的快照：結算後陪練名單會變，演出要用訓練前的人與數字 */
 interface MobileTrainPre {
@@ -116,6 +119,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     /** 待處理的修習、上課演出（演出中顯示訓練前資料，播完才換新值）；狀態與順序見 AcademyTrainFlow */
     const flow = new AcademyTrainFlow<MobileTrainPre, AcademyMobileData>((msg, err) => console.warn(msg, err));
     let rainbowFx: MobileRainbowFx | null = null;
+    /** 上課前的五圍（結算卡算增加量） */
+    let settleFrom: MobileTrainPre['mobile']['stats'] | undefined;
 
     const flowLookup = (key: string): string => host.lookup(key) ?? key;
     const text = sessionTextLookup(flowLookup);
@@ -141,8 +146,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     /** 引擎已結算：用訓練前快照與引擎結果開演出；演出丟例外就當作播完（由 AcademyTrainFlow 處理） */
     const startLesson = (input: AcademySessionInput, pre: MobileTrainPre, failed: boolean, deltas: TrainDelta[]): void => {
         const post = input.extra?.mobile ?? pre.mobile;
+        settleFrom = pre.mobile.stats;
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
-        const T = (key: string, fallback: string): string => sessionText(host.lookup, `ui.academy.mobile.${key}`, fallback);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
@@ -158,7 +163,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             before: pre.before,
             after,
             cap: post.statCap,
-            texts: { skip: T('skip', '跳過'), speed: T('speed', '加速'), failed: T('missed', '這次沒練成'), burst: T('burst', '蓄勢爆發'), statName: pre.name },
+            tr: (key, fallback, ...args) => sessionText(host.lookup, key, fallback, ...args),
             // 心情：訓練前快照與結算後的心情都有才填入；缺一邊就不畫
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
@@ -277,8 +282,10 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             const ex = input.extra;
             const shown = flow.lessonActive && flow.frozen ? flow.frozen : ex.mobile!;
             const screen = academyMobileScreen(width, height, academySessionPageView(input, host.lookup), ex, shown, insets, {
-                art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive,
+                art: MOBILE_ART, lookup: host.lookup, menuOpen, hidePanel: flow.lessonActive, settleFrom,
             });
+            // 一般快訊避開心情泡泡／陪練頭像／說明卡／底部按鈕：放到角色下半身（版面算出的位置）
+            setAcademyMobileToastTopRatio(academyMobileToastTopRatio(width, height, insets));
             // 蓄勢爆發的淡七彩氣流：只在動畫節點上動，不重畫整頁；失敗不影響主畫面
             try {
                 rainbowFx ??= new MobileRainbowFx(page.node);
@@ -303,6 +310,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
     const page: UxPage = new UxPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
         mobileNow = academyMobileEligible(portrait, input.extra, helpOpen, ACADEMY_MOBILE_UI_ON);
+        setAcademyMobileToastOn(mobileNow);
         const ex = input.extra;
         overlayNow = !mobileNow && portrait && ACADEMY_MOBILE_UI_ON && !!ex?.mobile && !!ex && (helpOpen || !!ex.shop || !!ex.menu || !!ex.outingResult || (ex.panel?.cards?.length ?? 0) > 0);
         inDraw = true;
@@ -335,6 +343,8 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
             host.onClosed?.();
             return;
         }
+        // 離開結算卡或換一個動作：上一回合的增加量作廢
+        if (action === 'rest' || action === 'train' || action === 'confirm') settleFrom = undefined;
         if (action === 'rest' || action === 'train') {
             const view = academySessionPageView(host.load(), host.lookup);
             const enabledNow = action === 'rest' ? view.rest.enabled : view.train.enabled;
@@ -349,7 +359,7 @@ export function openAcademySessionPage(parent: Node, host: AcademySessionPageHos
         page.render();
     });
     // 頁面被銷毀（暫離、結業、流程關頁）時收掉演出與動態
-    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); });
+    page.node.on(Node.EventType.NODE_DESTROYED, () => { disposeLesson(); disposeMobileFx(); setAcademyMobileToastOn(false); });
     page.show();
     host.bringToFront?.(page.node);
     page.render();

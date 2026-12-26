@@ -33,6 +33,7 @@ import { surnameOf } from './VirtualAncestorGenerator';
 import { findTriggeredSynergy, synergyTpBonus } from './MentorSynergy';
 import { trainingGainBreakdown } from './TrainingGainFormula';
 import { getMarriageVitalityRules } from './MarriageVitality';
+import { percentStatOf } from './StatLayers';
 
 export const NURTURE_TOTAL_ROUNDS = 36;
 /** MCQ Q48：固定 6 教官槽，入學快照鎖定 */
@@ -235,9 +236,8 @@ function emptyStatRecord(): Record<TrainingKind, number> {
 }
 
 function statOf(general: GeneralConfig, key: TrainingKind): number {
-    const top = (general as unknown as Record<string, unknown>)[key];
-    if (typeof top === 'number') return top;
-    return general.stats?.[key] ?? 0;
+    // 未結業子嗣是百分制原值；退役教官快照若是大數值層，換回百分制
+    return percentStatOf(general, key) ?? 0;
 }
 
 /**

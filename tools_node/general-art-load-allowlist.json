@@ -1,0 +1,4 @@
+{
+  "$comment": "可以直接呼叫 GeneralArt.load／GeneralArtSlot 的檔（assets/scripts 相對路徑）：只給底層與特殊演出。畫面顯示武將圖一律用 ui/components/GeneralArtView（tests/GeneralArt.test.ts）。",
+  "files": []
+}

@@ -6,6 +6,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { TapEvent, TapGuard, TapNode } from '../assets/scripts/core/systems/TapGuardCore';
 import {
     EMPTY_GROCERY_MARKET, GroceryMarketSave, GroceryWalletPort, parseGroceryShopConfig, walletLines,
 } from '../assets/scripts/core/economy/GroceryShopModel';
@@ -54,6 +55,25 @@ function harness(silver: number, works: GroceryWorkView[] = [], rotated = false)
 
 export function createGroceryShopControllerSuite(): TestSuite {
     const suite = new TestSuite('GroceryShopController (雜貨鋪買賣副作用)');
+
+    suite.test('double tap on the buy button spends once', async () => {
+        const unguarded = harness(100000);
+        await Promise.all([unguarded.controller.buy('salt', 1), unguarded.controller.buy('salt', 1)]);
+        assert.equals(2, unguarded.grants.length, 'the controller itself does not deduplicate');
+
+        const h = harness(100000);
+        const guard = new TapGuard();
+        const button: TapNode = { name: 'Btn', activeInHierarchy: true, isValid: true };
+        const pending: Array<Promise<boolean>> = [];
+        for (let i = 0; i < 2; i++) {
+            const event: TapEvent = { type: 'touch-end' };
+            guard.intercept(button, event, () => {
+                if (event.type === 'touch-end') pending.push(guard.runExclusive(() => h.controller.buy('salt', 1)));
+            });
+        }
+        await Promise.all(pending);
+        assert.equals(1, h.grants.length);
+    });
 
     suite.test('買入：扣銀兩、入庫、存檔各一次', async () => {
         const h = harness(100000);

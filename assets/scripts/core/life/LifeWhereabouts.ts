@@ -144,8 +144,12 @@ export interface ItineraryEntry {
     /** 連續同一地點的最後一個時段 */
     endSlot: LifeSlot;
     sceneId: string;
+    /** 作息範本的活動文字鍵；改道到別處就沒有 */
+    activityKey?: string;
     /** 目前時段是否落在這一段 */
     current: boolean;
+    /** 今天已走過（只有 includePast 才會出現） */
+    past?: boolean;
 }
 
 export interface DayItineraryInput {
@@ -157,8 +161,34 @@ export interface DayItineraryInput {
     currentSlotSeq: number;
     /** 畫面正在用的目前地點（玩家指派、需求改道後的實際地點）；覆蓋目前這一段，沒給就用重算結果 */
     currentSceneId?: string | null;
+    /** 連今天走過的時段一起列（預設不列） */
+    includePast?: boolean;
+    /** 今天已走過的時段（slotSeq → sceneId）：實際事件的地點，有就蓋過公式算的地點（見 actualPastScenes） */
+    actualPast?: ReadonlyMap<number, string>;
     /** 逐時段算快照的函式；沒給就用 buildSnapshot（排程提供者注入時改走它，行程才跟著變） */
     snapshot?: (input: LifeSnapshotInput) => LifeSnapshot;
+}
+
+/** 一件實際發生過、有時段的事（只取季、時段序號、地點） */
+export interface ActualSpot {
+    season: number;
+    slotSeq: number;
+    sceneId: string;
+}
+
+/**
+ * 今天（currentSlotSeq 所在的生活日）已走過的時段 → 實際事件地點。
+ * 季不同、不是今天、或不是過去的時段都不算；同一時段有多件取最後一件（輸入依發生先後排）。
+ */
+export function actualPastScenes(spots: readonly ActualSpot[], season: number, currentSlotSeq: number): Map<number, string> {
+    const out = new Map<number, string>();
+    const day = dayOfSeq(currentSlotSeq);
+    spots.forEach((s) => {
+        if (s.season !== season || !s.sceneId) return;
+        if (s.slotSeq >= currentSlotSeq || dayOfSeq(s.slotSeq) !== day) return;
+        out.set(s.slotSeq, s.sceneId);
+    });
+    return out;
 }
 
 /**
@@ -178,16 +208,19 @@ export function dayItinerary(input: DayItineraryInput): ItineraryEntry[] {
         prev = snap;
         const choice = snap.choices[input.personId];
         if (!choice) { missing = true; break; }
-        if (seq < input.currentSlotSeq) continue; // 過去的時段不列
+        const past = seq < input.currentSlotSeq;
+        if (past && !input.includePast) continue; // 過去的時段預設不列
         const slot = slotOfSeq(seq);
         const current = seq === input.currentSlotSeq;
-        const sceneId = current && input.currentSceneId ? input.currentSceneId : choice.sceneId;
+        const actual = past ? input.actualPast?.get(seq) : undefined;
+        const sceneId = current && input.currentSceneId ? input.currentSceneId : (actual ?? choice.sceneId);
+        const activityKey = sceneId === choice.sceneId ? choice.activityKey : undefined;
         const last = out.length > 0 ? out[out.length - 1] : null;
-        if (last && last.sceneId === sceneId) {
+        if (last && last.sceneId === sceneId && last.activityKey === activityKey && !!last.past === past) {
             last.endSlot = slot;
             last.current = last.current || current;
         } else {
-            out.push({ slot, endSlot: slot, sceneId, current });
+            out.push({ slot, endSlot: slot, sceneId, current, ...(activityKey ? { activityKey } : {}), ...(past ? { past } : {}) });
         }
     }
     return missing ? [] : out;

@@ -156,8 +156,11 @@ export function buildBattleSkillUsedMessage(
   faction: Faction,
   sourceType?: SkillSourceType,
   generalName?: string,
+  /** 奧義名；有給就取代戰法名（多個奧義會共用同一個戰法殼） */
+  displayName?: string,
 ): string {
-  const presentation = getBattleSkillPresentation(skillId);
+  const base = getBattleSkillPresentation(skillId);
+  const presentation = displayName ? { ...base, name: displayName } : base;
   // AI武將強度 G-2（PROG-2-1469）：敵將有名字時改用敵將發動文案，奧義加全軍警示
   if (faction === Faction.Enemy && generalName) {
     return sourceType === SkillSourceType.Ultimate

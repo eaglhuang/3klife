@@ -36,8 +36,25 @@ export class EnemyAI {
   public iq: AiIqLevel | null = null;
   /** Profile 部署兵種偏好（E-3，PROG-2-1468）；null 時全兵種隨機 */
   public deployPreference: AiDeployPreference | null = null;
-  /** AI 持有的虎符兵種（PROG-2-1337，AiTallyPool 配發）；可部署時優先出這些兵種，無則照舊 */
-  public tallyTroopTypes: readonly TroopType[] = [];
+  /** 還沒出過第一隊的虎符兵種；出過就從這裡拿掉 */
+  private _tallyRemaining: readonly TroopType[] = [];
+  private _tallyTroopTypes: readonly TroopType[] = [];
+
+  /** AI 持有的虎符兵種（PROG-2-1337，AiTallyPool 配發）；每種只優先出第一隊，之後照一般方式挑兵（使用者 2026-12-22 裁定） */
+  public get tallyTroopTypes(): readonly TroopType[] { return this._tallyTroopTypes; }
+  public set tallyTroopTypes(types: readonly TroopType[]) {
+    this._tallyTroopTypes = types;
+    this._tallyRemaining = types;
+  }
+
+  /** 出兵預告用：照抄另一個 AI 目前的出兵設定，含虎符還剩哪些沒出；之後試算不影響來源 */
+  public copyDeploySettingsFrom(other: EnemyAI): void {
+    this.laneStrategy = other.laneStrategy;
+    this.iq = other.iq;
+    this.deployPreference = other.deployPreference;
+    this._tallyTroopTypes = other._tallyTroopTypes;
+    this._tallyRemaining = other._tallyRemaining;
+  }
 
   /**
    * 根據當前棋盤狀態與可用糧草決定本回合部署。
@@ -86,9 +103,12 @@ export class EnemyAI {
     const affordable = AI_USABLE_TYPES.filter((t) => TROOP_DEPLOY_COST[t] <= availableDp);
     if (affordable.length === 0) return null;
 
-    // 持有虎符的兵種先出（PROG-2-1337）：依配發順序取第一個買得起且可用的兵種
-    const tallyType = this.tallyTroopTypes.find((t) => affordable.includes(t));
-    if (tallyType) return tallyType;
+    // 持有虎符的兵種先出第一隊（PROG-2-1337）：依配發順序取第一個買得起、還沒出過的兵種
+    const tallyType = this._tallyRemaining.find((t) => affordable.includes(t));
+    if (tallyType) {
+      this._tallyRemaining = this._tallyRemaining.filter((t) => t !== tallyType);
+      return tallyType;
+    }
 
     // 統計玩家各兵種數量
     const counts = new Map<TroopType, number>();

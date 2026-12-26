@@ -2,6 +2,7 @@
 import { director } from "cc";
 import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
 import { SceneName } from "../config/Constants";
+import { tapGuard } from '../systems/TapGuardCore';
 import { uiScreenRetainCache } from '../../ui/core/CocosScreenRetainAdapter';
 
 export class SceneManager {
@@ -40,6 +41,7 @@ export class SceneManager {
         if (targetSceneName === SceneName.Lobby || targetSceneName === SceneName.Battle) {
             SceneLoadProgress.begin('正在準備載入場景');
         } else SceneLoadProgress.complete();
+        tapGuard.holdScene(); // released on the next scene launch
         director.loadScene(SceneName.Loading, (error: Error | null) => { if (error) SceneLoadProgress.fail(); });
     }
 

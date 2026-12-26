@@ -7,10 +7,11 @@ import { assert, TestSuite } from './TestRunner';
 import { LIFE_PLACE_CODES, decodeLifeProfile, encodeLifeProfile, type LifeProfile } from '../assets/scripts/shared/LifeProfileCodec';
 import {
     ENCOUNTER_LOG_LIMIT, LIFE_TIER_LIMITS, addLifeEvent, readLifeEncounters, recordLifeEncounters, applyLifeDeaths, effectiveStrength, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, nudgeTrait, putRelation,
-    readLifeProfile, reconcileGrudge, refuseTeamChance, relationBetween, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState,
+    noteLifePlace, readLifeProfile, reconcileGrudge, refuseTeamChance, relationBetween, topInteractionIds, updateLifeProfile, type KinContext, type LifeProfileState,
 } from '../assets/scripts/shared/LifeProfileStore';
 import { encounterAllowed } from '../assets/scripts/shared/LifeSchedule';
 import { record } from '../assets/scripts/shared/LordDeedsStore';
+import { decodeLordDict, encodeLordDict } from '../assets/scripts/shared/LordDeedsCodec';
 import { adaptRelationSeeds } from '../assets/scripts/shared/HeroRelationSeeds';
 import { NEW_SAVE_ROOTS, expandDeferredRoots } from '../assets/scripts/core/systems/SyncDeltaDefer';
 import { lifeKillersOfBattle } from '../assets/scripts/core/systems/LifeProfileBattle';
@@ -58,6 +59,79 @@ export function createLifeProfileStoreSuite(): TestSuite {
         updateLifeProfile(s, 'me', 'mid', (p) => addLifeEvent(p, { type: 'defeat', season: 2, target: 'third' }));
         assert.equals(original, s.lifeProfile!.p!['me~kept1'], '原字串保留');
         assert.equals('third', readLifeProfile(s, 'me')!.events[0].target, '新資料用新字典');
+    });
+
+    suite.test('不認得的大事代碼只略過那一筆，寫回時原片段保留', () => {
+        const dict = ['liu-bei', 'cao-cao'];
+        const raw = '1|f|B9|general|0*2|cooking|0S28N1|W1,Z2.1,E3,K4.0';
+        const p = decodeLifeProfile(raw, dict)!;
+        assert.equals('bigWin,kinDeath', p.events.map((e) => e.type).join(','), '認得的照讀');
+        assert.equals('Z2.1,E3', p.unknownEvents!.join(','), '未知片段留著');
+        assert.equals(1, p.relations.length, '關係完整');
+        assert.equals('general', p.job);
+        assert.equals(raw, encodeLifeProfile(p, dict), '往返不遺失');
+        assert.equals(0, decodeLifeProfile('1|c||||||Z1.9', dict)!.unknownEvents?.length ?? 0, '超出字典的未知片段不留');
+
+        const s: LifeProfileState = {};
+        updateLifeProfile(s, 'me', 'fine', (q) => {
+            putRelation(q, { target: 'liu-bei', kind: 'sworn', strength: 90, cause: 'N', season: 1 });
+            addLifeEvent(q, { type: 'bigWin', season: 1, target: 'liu-bei' });
+        });
+        s.lifeProfile!.p!.me += ',Z2.0';
+        updateLifeProfile(s, 'me', 'fine', (q) => addLifeEvent(q, { type: 'defeat', season: 3, target: 'cao-cao' }));
+        assert.isTrue(s.lifeProfile!.p!.me.endsWith('|W1.0,Z2.0,D3.1'), s.lifeProfile!.p!.me);
+        const back = readLifeProfile(s, 'me')!;
+        assert.equals(2, back.events.length);
+        assert.equals(1, back.relations.length);
+        assert.equals(undefined, s.lifeProfile!.p!['me~kept1'], '不當成壞檔');
+    });
+
+    suite.test('不認得的大事佔筆數名額：先丟輕的認得大事', () => {
+        const s: LifeProfileState = {};
+        updateLifeProfile(s, 'me', 'coarse', (q) => addLifeEvent(q, { type: 'bigWin', season: 1, target: '' }));
+        s.lifeProfile!.p!.me += ',Z2';
+        updateLifeProfile(s, 'me', 'coarse', (q) => addLifeEvent(q, { type: 'married', season: 3, target: '' }));
+        assert.isTrue(s.lifeProfile!.p!.me.endsWith('|Z2,M3'), s.lifeProfile!.p!.me);
+        updateLifeProfile(s, 'me', 'coarse', (q) => addLifeEvent(q, { type: 'childBorn', season: 4, target: '' }));
+        assert.isTrue(s.lifeProfile!.p!.me.endsWith('|M3,B4'), s.lifeProfile!.p!.me);
+    });
+
+    suite.test('不認得的新版字典：其他欄位沿用，原字串與原字典保留', () => {
+        const s: LifeProfileState = {};
+        updateLifeProfile(s, 'me', 'fine', (q) => {
+            q.job = 'general';
+            nudgeTrait(q, 'martial', 9);
+            noteLifePlace(q, 'mil_barracks');
+            putRelation(q, { target: 'liu-bei', kind: 'sworn', strength: 90, cause: 'N', season: 1 });
+            addLifeEvent(q, { type: 'bigWin', season: 1, target: 'liu-bei' });
+        });
+        const original = s.lifeProfile!.p!.me;
+        const newDict = `2${s.lordDict!.slice(1)}`;
+        s.lordDict = newDict;
+        const read = readLifeProfile(s, 'me')!;
+        assert.equals('general', read.job);
+        assert.equals(9, read.traits.martial);
+        assert.equals('mil_barracks', read.places[0].id);
+        assert.equals(original, s.lifeProfile!.p!.me, '只讀不改');
+        updateLifeProfile(s, 'me', 'fine', () => undefined);
+        assert.equals(original, s.lifeProfile!.p!['me~kept1'], '原字串保留');
+        assert.equals(newDict, s.lordDeeds!['lordDict~kept1'], '原字典保留');
+        assert.equals('general', readLifeProfile(s, 'me')!.job, '往返後仍在');
+    });
+
+    suite.test('守門：共用字典格式與指紋不可改（改了玩家的關係與大事會消失）', () => {
+        // 紅燈＝不要改下面的期望值。舊存檔靠這些值認字典；一變就換代，畫面上的關係與帶對象的大事全部清空。
+        const why = '改到字典格式／指紋：舊存檔的關係與大事會被清掉。還原改動，或先做舊格式讀取分支並請總 PM 裁定';
+        const ids = ['guan-yu', 'a%b|c,d;e', '_', 'liu-bei'];
+        const dict = '1|1j9atyk|guan-yu,a%25b%7Cc%2Cd%3Be,%5F,liu-bei';
+        assert.equals(dict, encodeLordDict(ids), why);
+        assert.equals(ids.join(' '), decodeLordDict(dict).ids.join(' '), why);
+        const s: LifeProfileState = { lordDict: dict, lifeProfile: { d: '4.nxvb2g', p: { me: '1|f|||||3S2iN1|W1.3' } } };
+        assert.equals('liu-bei', readLifeProfile(s, 'me')!.relations[0]?.target ?? '', why);
+        updateLifeProfile(s, 'me', 'fine', (q) => addLifeEvent(q, { type: 'defeat', season: 1, target: 'new-one' }));
+        assert.equals('guan-yu a%b|c,d;e _ liu-bei new-one', decodeLordDict(s.lordDict).ids.join(' '), `只能往後加。${why}`);
+        assert.equals('5.1gs65jj', s.lifeProfile!.d, why);
+        assert.equals(undefined, s.lifeProfile!.p!['me~kept1'], why);
     });
 
     suite.test('字典只增不改時，互動底層續寫不影響檔案', () => {

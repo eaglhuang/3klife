@@ -189,6 +189,10 @@ export class BattleFeatsDirector {
         return true;
     }
 
+    /** 目前的戰功清單文字（手機版放進「戰況」） */
+    public get rows(): readonly string[] { return this.lastRows; }
+    private lastRows: string[] = [];
+
     private refresh(open: boolean): void {
         if (!this.config || this.feats.length === 0) return;
         const claimed = this.claimedKeys();
@@ -205,6 +209,7 @@ export class BattleFeatsDirector {
             return `${ok ? '✔' : failed ? '✘' : '□'} ${text}`;
         });
         rows.push(battleTr('ui.feat.note', '打勝才發賞，每季限領一次'));
+        this.lastRows = rows;
         this.panel.show(this.config.layout, { chip: battleTr('ui.feat.chip', '戰功 {0}/{1}', done, this.feats.length), rows }, open);
     }
 

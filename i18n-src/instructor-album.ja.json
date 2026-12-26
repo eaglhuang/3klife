@@ -16,5 +16,6 @@
   "instructor.album.unknown": "所持記録未接続",
   "instructor.album.acq.instructor": "教官ガチャで入手",
   "instructor.album.acq.heroine": "紅顔で入手（教官外）",
-  "instructor.album.acq.other": "入手方法未定"
+  "instructor.album.acq.other": "入手方法未定",
+  "instructor.album.supportList": "サポカ"
 }

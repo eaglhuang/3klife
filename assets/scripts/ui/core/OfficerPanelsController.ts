@@ -29,6 +29,10 @@ export class OfficerPanelsController<H extends MentorHoldingsHostLike> {
 
     constructor(private readonly _deps: OfficerPanelsDeps<H>) {}
 
+    public get pageHost(): H | null {
+        return this._pageHost;
+    }
+
     public async mount(): Promise<void> {
         this._pageHost = await this._deps.mountHost('OfficerPageHost', 'lobby-officer-page-screen', [
             { buttonId: 'btnCloseOfficerPage', handler: () => this.setPageOpen(false) },

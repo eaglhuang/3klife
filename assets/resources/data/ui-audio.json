@@ -12,6 +12,10 @@
     "nurture.practice.success": { "clip": "buff", "volume": 0.7 },
     "nurture.practice.fail": { "clip": "", "volume": 0.5 },
     "nurture.level.up": { "clip": "buff", "volume": 0.9 },
-    "life.street.reaction": { "clip": "sfx_hit_wood", "volume": 0.25 }
+    "life.street.reaction": { "clip": "sfx_hit_wood", "volume": 0.25 },
+    "work.mini.success": { "clip": "", "volume": 0.5 },
+    "work.mini.big": { "clip": "", "volume": 0.6 },
+    "work.mini.miss": { "clip": "", "volume": 0.4 },
+    "work.mini.combo": { "clip": "", "volume": 0.4 }
   }
 }

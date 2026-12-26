@@ -15,6 +15,7 @@
 import { _decorator, Camera, Canvas, Color, Component, EventTouch, Graphics, Label, LabelOutline, Node, UITransform, Vec3 } from 'cc';
 import { EVENT_NAMES, Faction, GAME_CONFIG, TerrainType, TroopType } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
+import { activeBattlePhoneFrame } from '../../ui/core/BattlePhoneFrame';
 import { UI_EVENTS } from '../../ui/core/UIEvents';
 import { TroopTypeBadge } from '../../ui/shared/TroopTypeBadge';
 import type { BattleController } from '../controllers/BattleController';
@@ -230,6 +231,16 @@ export class DeployLaneHintView extends Component {
         this.renderCallout();
         this.keepPanelAboveChips(cellWidth);
     };
+
+    /** 手機直拿拖曳戰場時，路籤每幀跟著格子走（平常 0.25 秒更新一次就夠） */
+    protected lateUpdate(): void {
+        if (!this.troop || activeBattlePhoneFrame()?.layout.orientation !== 'portrait') return;
+        for (let lane = 0; lane < this.chips.length; lane++) {
+            const chip = this.chips[lane];
+            const point = chip.node.active ? this.cellPoint(lane) : null;
+            if (point) chip.node.setPosition(point);
+        }
+    }
 
     private renderChip(hint: LaneHint, cellWidth: number, open: boolean): void {
         const chip = this.chips[hint.lane];

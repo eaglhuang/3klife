@@ -4,7 +4,7 @@
  *  - 行為來源：時段行程（武將這時段的 activity，見 LifeStreetModel.activityOf）＋本時段有沒有打工（working）。
  *  - 鐵匠鋪：activity＝train 的人打鐵（上下敲）；打工中也打鐵。
  *  - 茶館：activity＝tea 的人兩兩配對聊天（面對面、輪流冒泡）；打工中的人端茶。
- *  - 酒館：activity＝drink 的人兩兩配對喝酒（舉杯搖晃）；打工中的人端酒。
+ *  - 酒樓：activity＝drink 的人兩兩配對喝酒（舉杯搖晃）；打工中的人端酒。
  *  - 其他店或沒有對應行程：idle（只畫人，不畫動作）。
  *  - 對話台詞只用現有句庫（life-duo-lines.json，指定店、兩人都對得上、沒停用）；沒有就只畫動作與圖示，不另外編台詞。
  *  - 配對依 id 排序、兩兩一對；落單的人仍有動作，沒有夥伴。
@@ -49,7 +49,7 @@ const ACT_BY_VENUE: Readonly<Record<string, { activity: string; act: ShopAct }>>
     mkt_tavern: { activity: 'drink', act: 'drink' },
 };
 
-/** 打工中在這些店會做的事（鐵匠鋪打工＝打鐵；茶館、酒館打工＝端茶、端酒） */
+/** 打工中在這些店會做的事（鐵匠鋪打工＝打鐵；茶館、酒樓打工＝端茶、端酒） */
 const WORK_ACT_BY_VENUE: Readonly<Record<string, ShopAct>> = {
     mkt_smithy: 'smith',
     mkt_teahouse: 'serve',

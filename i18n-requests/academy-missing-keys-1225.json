@@ -1,0 +1,40 @@
+{
+  "task": "academy-missing-keys-1225",
+  "requests": [
+    {
+      "key": "ui.academy.chronicle.tag.mood_turn",
+      "zhTW": "心情起伏",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "學府紀事的標籤文字，標示心情變化相關事件（心情事件的紀事類型名）。原為程式內嵌退回字：ui/core/AcademyChronicleText.ts CHRONICLE_TAG_ZH_TW；由 core/systems/nurture/AcademyTrainingEngine.ts 以語系鍵當參數傳入紀事。語氣簡短中性。"
+    },
+    {
+      "key": "ui.academy.flow.sess.ledger_turn_row",
+      "zhTW": "第 {0} 回合・{1}・{2} {3}（餘 {4}）",
+      "screen": "academy",
+      "maxWidth": 30,
+      "note": "學識帳本（學府課程帳本）每一列的文字。參數：{0} 回合數；{1} 收支種類名稱（kindKey 翻譯後）；{2} 分類名稱（categoryKey 翻譯後）；{3} 變動數量（正負數）；{4} 結算後餘額。用於 ui/core/AcademyFlowView.ts 帳本列表，數字照原樣顯示。"
+    },
+    {
+      "key": "ui.academy.flow.shop.bought",
+      "zhTW": "學會了：{0}（花 {1} 點）",
+      "screen": "academy",
+      "maxWidth": 18,
+      "note": "學府商店購買戰法成功後的回饋提示（toast）。參數：{0} 戰法名稱；{1} 花費點數（數字）。語氣為成功回饋。由 ui/core/AcademyFlowController.ts 的 shop.bought 呼叫。"
+    },
+    {
+      "key": "ui.academy.flow.shop.slot_full",
+      "zhTW": "戰法格已滿，先到戰法欄替換再買",
+      "screen": "academy",
+      "maxWidth": 22,
+      "note": "學府商店購買戰法時，戰法格已滿而進入待替換狀態的提示（toast）。無參數。語氣為提醒，指引使用者先到戰法欄替換。由 ui/core/AcademyFlowController.ts 的 shop.slot_full 呼叫。"
+    },
+    {
+      "key": "ui.academy.flow.shop.upgraded",
+      "zhTW": "學堂升到 {0} 級（花 {1} 點）",
+      "screen": "academy",
+      "maxWidth": 18,
+      "note": "學府商店升級學堂成功後的回饋提示（toast）。參數：{0} 升級後的學堂等級（數字）；{1} 花費點數（數字）。語氣為成功回饋。由 ui/core/AcademyFlowController.ts 的 shop.upgraded 呼叫。"
+    }
+  ]
+}

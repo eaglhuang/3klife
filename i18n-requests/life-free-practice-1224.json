@@ -1,0 +1,6 @@
+{
+  "task": "life-free-practice-1224",
+  "requests": [
+    { "key": "life.shop_game.free_practice", "zhTW": "免費練習", "screen": "life", "maxWidth": 4, "note": "打工店的小玩法入口鈕（旁邊另有打工賺錢鈕）。非打工店仍用 life.shop_game.play。" }
+  ]
+}

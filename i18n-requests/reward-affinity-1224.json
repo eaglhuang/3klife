@@ -1,0 +1,10 @@
+{
+  "task": "reward-affinity-1224",
+  "requests": [
+    { "key": "ui.reward.res.knowledge", "zhTW": "學識點", "screen": "reward-screen", "maxWidth": 12, "note": "獎勵資源名：學府的學識點" },
+    { "key": "ui.reward.res.affinity", "zhTW": "好感", "screen": "reward-screen", "maxWidth": 12, "note": "獎勵項目名：好感（沒有給武將名字時）" },
+    { "key": "ui.reward.affinity_of", "zhTW": "{0}的好感", "screen": "reward-screen", "maxWidth": 16, "note": "獎勵項目名：{0} 是武將名字，可增可減" },
+    { "key": "ui.reward.title.festival", "zhTW": "風華祭獎勵", "screen": "reward-screen", "maxWidth": 16, "note": "領獎畫面標題：學府風華祭" },
+    { "key": "ui.reward.source.festival", "zhTW": "風華祭的收穫", "screen": "reward-screen", "maxWidth": 40, "note": "領獎畫面來源說明：學府風華祭" }
+  ]
+}

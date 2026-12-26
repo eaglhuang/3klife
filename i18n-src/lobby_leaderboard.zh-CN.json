@@ -1,7 +1,7 @@
 {
-  "lobby.leaderboard.title": "战绩排营榜",
+  "lobby.leaderboard.title": "战绩排行榜",
   "lobby.leaderboard.metric.damage": "伤害总量",
   "lobby.leaderboard.metric.kills": "击杀数",
-  "lobby.leaderboard.metric.guardian": "守护供",
-  "lobby.leaderboard.empty": "暂无战绩"
+  "lobby.leaderboard.metric.guardian": "守护力",
+  "lobby.leaderboard.empty": "尚无战绩"
 }

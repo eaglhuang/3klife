@@ -49,7 +49,8 @@ export interface LessonSceneInput {
     before: number;
     after: number;
     cap: number;
-    texts: { skip: string; speed: string; failed: string; burst: string; statName: string };
+    /** 翻譯函式（照學府既有 sessionText 的寫法：鍵、zh 預設值、{0} 參數）；演出中語系切換時場景會重新呼叫 */
+    tr: (key: string, fallback: string, ...args: (string | number)[]) => string;
     /** 心情變化（選填）：訓練前後的心情；沒有就不畫。引擎目前只給心情的 id 與名稱，沒有上下順序 */
     mood?: { before: { id: string; label: string }; after: { id: string; label: string } };
 }

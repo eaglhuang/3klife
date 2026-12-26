@@ -1,0 +1,19 @@
+{
+  "task": "academy-overview-mobile-1224",
+  "requests": [
+    {
+      "key": "academy.grad.gains",
+      "zhTW": "本年收穫",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "收穫卡與子頁標題"
+    },
+    {
+      "key": "academy.grad.more",
+      "zhTW": "看全部",
+      "screen": "academy",
+      "maxWidth": 6,
+      "note": "收穫太長時打開全文"
+    }
+  ]
+}

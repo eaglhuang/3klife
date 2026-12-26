@@ -2922,7 +2922,7 @@
     },
     {
       "key": "life.throw.zone.tav",
-      "zhTW": "酒館茶館客棧",
+      "zhTW": "酒樓茶館客棧",
       "screen": "life",
       "maxWidth": 8,
       "note": "丟擲落點分類名稱。"

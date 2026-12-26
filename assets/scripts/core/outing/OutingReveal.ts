@@ -47,6 +47,14 @@ export function playerUnitFromTags(tags: string[]): UnitType | null {
     return null;
 }
 
+/** 武將主兵種（mainTroopTypeOf 的結果）→ 揭曉兵種；步兵視為槍兵，其餘沒有剋制關係回 null */
+export function unitOfTroop(troop: string | undefined): UnitType | null {
+    if (troop === 'cavalry') return 'cavalry';
+    if (troop === 'archer') return 'archer';
+    if (troop === 'infantry') return 'spear';
+    return null;
+}
+
 /** 剋制修正：+0.25 / -0.25 / 0 */
 export function counterModifier(player: UnitType | null, enemy: UnitType): number {
     if (!player) return 0;

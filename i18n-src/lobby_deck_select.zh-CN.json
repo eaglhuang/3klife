@@ -1,6 +1,6 @@
 {
-  "lobby.deck.select.title": "局动来选 0/4",
+  "lobby.deck.select.title": "手动已选 0/4",
   "lobby.deck.select.close": "关闭",
-  "lobby.deck.select.hint": "招选卡：点选加载或移除\n未选卡时使火预设卡组",
+  "lobby.deck.select.hint": "可选卡：点选加入或移除\n未选卡时使用预设卡组",
   "lobby.deck.select.card.empty": "－"
 }

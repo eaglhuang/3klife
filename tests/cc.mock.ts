@@ -3,6 +3,7 @@
  */
 
 export class Vec3 {
+    static readonly ZERO: Vec3 = new Vec3(0, 0, 0);
     constructor(public x = 0, public y = 0, public z = 0) {}
     static scaleAndAdd(out: Vec3, a: Vec3, b: Vec3, scale: number): Vec3 {
         out.x = a.x + b.x * scale; out.y = a.y + b.y * scale; out.z = a.z + b.z * scale;
@@ -15,6 +16,7 @@ export class Vec3 {
 export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
     declare static WHITE: Color;
+    multiply(other: Color): this { this.r = Math.round(this.r * other.r / 255); this.g = Math.round(this.g * other.g / 255); this.b = Math.round(this.b * other.b / 255); this.a = Math.round(this.a * other.a / 255); return this; }
     set(color: Color): this;
     set(r: number, g: number, b: number, a?: number): this;
     set(r: number | Color, g = 0, b = 0, a = 255): this {
@@ -22,6 +24,7 @@ export class Color {
         return this;
     }
     clone(): Color { return new Color(this.r, this.g, this.b, this.a); }
+    static fromHEX<T extends Color>(out: T, hex: string): T { return out.fromHEX(hex); }
     /** 與引擎相同：#RRGGBB 或 #RRGGBBAA */
     fromHEX(hex: string): this {
         const h = hex.replace("#", "");
@@ -34,6 +37,7 @@ export class Color {
 
 export class UITransform {
     width = 0; height = 0; anchorX = 0.5; anchorY = 0.5;
+    declare anchorPoint: { x: number; y: number };
     setContentSize(w: number, h: number): void { this.width = w; this.height = h; }
     getContentSize() { return { width: this.width, height: this.height }; }
     get contentSize() { return { width: this.width, height: this.height }; }
@@ -47,6 +51,9 @@ export class Label {
     static readonly HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 };
     static readonly VerticalAlign   = { TOP: 0, CENTER: 1, BOTTOM: 2 };
     static readonly Overflow        = { NONE: 0, CLAMP: 1, SHRINK: 2, RESIZE_HEIGHT: 3 };
+    useSystemFont = false;
+    enabled = true;
+    updateRenderData(_force?: boolean): void { /* mock */ }
     static readonly CacheMode       = { NONE: 0, BITMAP: 1, CHAR: 2 };
     isValid = true; string = ''; fontSize = 20; color = new Color(); horizontalAlign = 0; verticalAlign = 0; overflow = 0;
     isBold = false; font: any = null; lineHeight = 0; enableWrapText = false;
@@ -88,7 +95,7 @@ export class Layout {
 export class Button {
     static readonly EventType = { CLICK: 'click' };
     static readonly Transition = { NONE: 0, COLOR: 1, SPRITE: 2, SCALE: 3 };
-    transition = 0; interactable = true; enabled = true;
+    transition = 0; interactable = true; enabled = true; zoomScale = 1;
     declare target: any;
     declare normalSprite: any;
     declare pressedSprite: any;
@@ -106,10 +113,14 @@ export class Sprite {
     declare sizeMode: number;
     declare type: number;
     declare trim: boolean;
+    declare grayscale: boolean;
+    declare customMaterial: any;
+    declare fillRange: number;
     declare static SizeMode: any;
     declare static Type: any;
 }
-export class UIOpacity { opacity = 255; }
+export class UIOpacity { opacity = 255; isValid = true; }
+export class Event { type = ''; }
 /** 全螢幕攔截點擊（奧義 cut-in 疊層，PROG-2-2250） */
 export class BlockInputEvents { }
 export class Prefab { decRef(): void { /* mock */ } }
@@ -123,6 +134,8 @@ export class ProgressBar {
 export class Node {
     angle = 0;
     getWorldScale(): Vec3 { return new Vec3(1, 1, 1); }
+    declare worldPosition: Vec3;
+    declare worldScale: Vec3;
     isChildOf(_parent: any): boolean { return false; }
     /** 測試用：場景根（mock 不建場景，恆為 null） */
     declare scene: any;
@@ -152,6 +165,7 @@ export class Node {
         return cur;
     }
     emit(event: string, arg?: any): void { this.__emit(event, arg); }
+    dispatchEvent(event: { type: string }): void { this.__emit(event.type, event); }
     off(event: string, handler?: (arg?: any) => void, _target?: any): void {
         if (!handler) { this._handlers.delete(event); return; }
         const list = this._handlers.get(event);
@@ -180,6 +194,11 @@ export class Node {
         return this._components.find(c => c instanceof type) || null;
     }
 
+    getComponents<T = any>(type: (new (...args: any[]) => T) | string): T[] {
+        if (!type || typeof type !== 'function') return [];
+        return this._components.filter(c => c instanceof type) as T[];
+    }
+
     addChild(node: Node): void { node.parent = this; }
     insertChild(node: Node, _index: number): void { node.parent = this; }
     getChildByName(name: string): Node | null { return this.children.find(c => c.name === name) || null; }
@@ -190,6 +209,7 @@ export class Node {
         this.children = [];
     }
 
+    hasEventListener(_type: string): boolean { return false; }
     on(event: string, handler: (arg?: any) => void, _target?: any, _useCapture?: any): void {
         const list = this._handlers.get(event) ?? [];
         list.push(handler);
@@ -199,7 +219,7 @@ export class Node {
     once(event: string, handler: () => void, _target?: any): void { this.on(event, handler); }
 
     setPosition(_x: any, _y?: number, _z?: number): void {}
-    setWorldPosition(_pos: any): void {}
+    setWorldPosition(_pos: any, _y?: number, _z?: number): void {}
     setRotationFromEuler(_x: number, _y: number, _z: number): void {}
     setScale(_v: any, _y?: number, _z?: number): void {}
     get active(): boolean { return true; }
@@ -235,6 +255,9 @@ export class Component {
     public node = new Node();
     public isValid = true;
     scheduleOnce(fn: () => void, _delay: number): void { fn(); }
+    protected onDestroy(): void { /* mock：生命週期空實作，供子類 override */ }
+    schedule(_fn: (...args: any[]) => void, _interval?: number): void { /* mock */ }
+    unschedule(_fn: (...args: any[]) => void): void { /* mock */ }
     declare enabled: boolean;
     getComponent<T = any>(type: (new (...args: any[]) => T) | string): T | null { return this.node.getComponent(type); }
     addComponent<T = any>(type: (new (...args: any[]) => T) | string): T { return this.node.addComponent(type); }
@@ -245,7 +268,7 @@ export function instantiate(noP: any): Node {
     return new Node("New Instance");
 }
 
-export class Tween {
+export class Tween<T = any> {
     [key: string]: any;
     static stopAllByTarget(_target: any): void { /* mock */ }
 }
@@ -257,7 +280,7 @@ export function tween(_target: any) {
         union: () => tween(_target),
         repeatForever: () => tween(_target),
         call: (_fn?: () => void) => tween(_target),
-        start: () => {},
+        start: (): any => {},
     };
 }
 
@@ -290,6 +313,12 @@ export function isValid(value: unknown, _strict?: boolean): boolean { return val
 export const js = {
     getClassByName(_name: string): unknown { return null; },
 };
+
+/** 遊戲主迴圈替身（totalTime：毫秒；PremiumSheen 的全域時鐘用） */
+export const game = { totalTime: 0, frameTime: 16 };
+
+/** 螢幕替身（OutingPanel 讀 devicePixelRatio） */
+export const screen = { devicePixelRatio: 1, windowSize: { width: 412, height: 892 } };
 
 export const sys = {
     isBrowser: false,
@@ -480,9 +509,11 @@ export const view = {
     setDesignResolutionSize: (_w: number, _h: number, _policy?: number): void => undefined,
     getVisibleSize: () => ({ width: 1920, height: 1080 }),
     getScaleX: (): number => 1,
+    getScaleY: (): number => 1,
+    getViewportRect: () => ({ x: 0, y: 0, width: 1920, height: 1080 }),
     setResolutionPolicy: (_policy: number): void => undefined,
-    on: (_event: string, _cb: () => void): void => undefined,
-    off: (_event: string, _cb: () => void): void => undefined,
+    on: (_event: string, _cb: () => void, _target?: any): void => undefined,
+    off: (_event: string, _cb: () => void, _target?: any): void => undefined,
 };
 
 /** Spine 組件最小型別替身（只供 SpineGeneralOverlay 型別檢查；測試以執行期 stub 替換實作）。 */

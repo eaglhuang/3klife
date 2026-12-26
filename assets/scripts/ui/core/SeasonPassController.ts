@@ -4,6 +4,7 @@
  *
  * 一次看一級，左右切換 1~30 級；一鍵領取走宿主注入的 session。掛載、套 view 與提示都由宿主注入。
  */
+import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
     SEASON_PASS_EXP_PER_LEVEL,
     SEASON_PASS_MOCK_MAX_LEVEL,
@@ -97,7 +98,7 @@ export class SeasonPassController<H extends MentorHoldingsHostLike> {
             { buttonId: 'btnClosePass', handler: () => this.setOpen(false) },
             { buttonId: 'btnPrevPassTier', handler: () => this.turn(-1) },
             { buttonId: 'btnNextPassTier', handler: () => this.turn(1) },
-            { buttonId: 'btnClaimPass', handler: () => { void this.claimAll(); } },
+            { buttonId: 'btnClaimPass', handler: () => { void tapGuard.runExclusive(() => this.claimAll()); } },
             { buttonId: 'btnMockPassLevel', handler: () => { void this.levelUp(); } },
             { buttonId: 'btnMockPassPremium', handler: () => { void this.unlockPremium(); } },
         ]);

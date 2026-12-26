@@ -186,6 +186,9 @@ export function buildKnowledgeLedgerView(
         labelKey: incomeLabelKey(group),
         amount: incomeTotals.get(group) ?? 0,
     }));
+    // 風華祭一局一次，有入帳才多一列
+    const festival = incomeTotals.get('festival') ?? 0;
+    if (festival > 0) income.push({ group: 'festival', labelKey: incomeLabelKey('festival'), amount: festival });
     const yearEarned = income.reduce((sum, row) => sum + row.amount, 0);
 
     const spend: KnowledgeSpendRow[] = KNOWLEDGE_USES.map((use) => ({

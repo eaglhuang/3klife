@@ -1,0 +1,7 @@
+{
+  "task": "skillplay-mobile-1224",
+  "requests": [
+    { "key": "life.practice.reward.exp", "zhTW": "熟練度 +{0}", "screen": "life-practice-result", "maxWidth": 16, "note": "練習結算跳字；{0} 是數字" },
+    { "key": "life.practice.reward.skip", "zhTW": "點畫面任何地方跳過", "screen": "life-practice-result", "maxWidth": 20, "note": "結算跳字的提示" }
+  ]
+}

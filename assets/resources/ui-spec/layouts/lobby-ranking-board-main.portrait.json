@@ -1,0 +1,300 @@
+{
+  "id": "lobby-ranking-board-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "LobbyRankingBoardRoot",
+    "id": "lobbyRankingBoardRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "LrbBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "lrb.p.backdrop.bg"
+      },
+      {
+        "type": "panel",
+        "name": "LobbyRankingBoardCard",
+        "id": "portraitPopupCard",
+        "widget": {
+          "top": 184,
+          "bottom": 24,
+          "left": 24,
+          "right": 24
+        },
+        "skinSlot": "lrb.p.card.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "LrbBoardTitle",
+            "id": "lrbBoardTitle",
+            "height": 72,
+            "text": "",
+            "styleSlot": "lrb.p.label.title",
+            "width": 920,
+            "widget": {
+              "top": 48,
+              "hCenter": true
+            }
+          },
+          {
+            "type": "label",
+            "name": "LrbPage",
+            "id": "lrbPage",
+            "height": 52,
+            "text": "",
+            "styleSlot": "lrb.p.label.body",
+            "width": 920,
+            "widget": {
+              "top": 132,
+              "hCenter": true
+            }
+          },
+          {
+            "type": "label",
+            "name": "LrbNotice",
+            "id": "lrbNotice",
+            "height": 120,
+            "text": "",
+            "styleSlot": "lrb.p.label.note",
+            "width": 920,
+            "widget": {
+              "top": 196,
+              "hCenter": true
+            }
+          },
+          {
+            "type": "panel",
+            "name": "LrbRowPlate0",
+            "width": 960,
+            "height": 140,
+            "widget": {
+              "top": 348,
+              "hCenter": true
+            },
+            "skinSlot": "lrb.p.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "LrbRow0",
+                "id": "lrbRow0",
+                "height": 120,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 920,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "LrbRowPlate1",
+            "width": 960,
+            "height": 140,
+            "widget": {
+              "top": 504,
+              "hCenter": true
+            },
+            "skinSlot": "lrb.p.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "LrbRow1",
+                "id": "lrbRow1",
+                "height": 120,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 920,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "LrbRowPlate2",
+            "width": 960,
+            "height": 140,
+            "widget": {
+              "top": 660,
+              "hCenter": true
+            },
+            "skinSlot": "lrb.p.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "LrbRow2",
+                "id": "lrbRow2",
+                "height": 120,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 920,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "LrbRowPlate3",
+            "width": 960,
+            "height": 140,
+            "widget": {
+              "top": 816,
+              "hCenter": true
+            },
+            "skinSlot": "lrb.p.row.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "LrbRow3",
+                "id": "lrbRow3",
+                "height": 120,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 920,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "LrbEmpty",
+            "id": "lrbEmpty",
+            "height": 120,
+            "text": "",
+            "styleSlot": "lrb.p.label.body",
+            "width": 920,
+            "widget": {
+              "top": 400,
+              "hCenter": true
+            }
+          },
+          {
+            "type": "button",
+            "name": "BtnPrevBoard",
+            "id": "btnPrevBoard",
+            "width": 440,
+            "height": 128,
+            "skinSlot": "lrb.p.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnPrevBoardLabel",
+                "id": "btnPrevBoardLabel",
+                "height": 52,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 440,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ],
+            "widget": {
+              "bottom": 40,
+              "left": 40
+            }
+          },
+          {
+            "type": "button",
+            "name": "BtnNextBoard",
+            "id": "btnNextBoard",
+            "width": 440,
+            "height": 128,
+            "skinSlot": "lrb.p.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnNextBoardLabel",
+                "id": "btnNextBoardLabel",
+                "height": 52,
+                "text": "",
+                "styleSlot": "lrb.p.label.body",
+                "width": 440,
+                "widget": {
+                  "vCenter": true,
+                  "hCenter": true
+                }
+              }
+            ],
+            "widget": {
+              "bottom": 40,
+              "right": 40
+            }
+          }
+        ]
+      },
+      {
+        "type": "label",
+        "name": "LrbTitle",
+        "id": "lrbTitle",
+        "height": 72,
+        "text": "",
+        "styleSlot": "lrb.p.label.title",
+        "width": 780,
+        "widget": {
+          "top": 68,
+          "left": 48
+        }
+      },
+      {
+        "type": "button",
+        "name": "BtnClose",
+        "id": "btnClose",
+        "width": 128,
+        "height": 128,
+        "skinSlot": "lrb.p.button.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "PortraitCloseGlyph",
+            "id": "portraitCloseGlyph",
+            "height": 52,
+            "text": "✕",
+            "styleSlot": "lrb.p.label.body",
+            "width": 128,
+            "widget": {
+              "vCenter": true,
+              "hCenter": true
+            }
+          }
+        ],
+        "widget": {
+          "top": 32,
+          "right": 32
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "task": "save-restart-1225",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in save-restart-1225.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "save.reload.fail": "Reload failed. Close and reopen the game. Progress before reopening is lost."
+    },
+    "zh-CN": {
+      "save.reload.fail": "重新载入没有成功，请关掉再重新打开游戏。重开前玩的进度不会保存。"
+    },
+    "ja": {
+      "save.reload.fail": "再読込に失敗。ゲームを閉じて開き直してください。再開前の進度は保存されません。"
+    }
+  }
+}

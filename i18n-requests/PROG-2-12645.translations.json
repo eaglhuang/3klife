@@ -21,7 +21,7 @@
       "instructor.album.acq.heroine": "Heroine pool, not mentor pool",
       "instructor.album.acq.other": "Source undecided",
       "instructor.album.demo": "Test data, not your save",
-      "instructor.album.supportList": "Support Cards"
+      "instructor.album.supportList": "Support"
     },
     "zh-CN": {
       "instructor.album.title": "教官图鉴",
@@ -63,7 +63,7 @@
       "instructor.album.acq.heroine": "紅顔で入手（教官外）",
       "instructor.album.acq.other": "入手方法未定",
       "instructor.album.demo": "テスト用（非セーブ）",
-      "instructor.album.supportList": "サポートカード"
+      "instructor.album.supportList": "サポカ"
     }
   }
 }

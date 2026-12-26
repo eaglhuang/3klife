@@ -1,0 +1,19 @@
+{
+  "task": "life-major-capture-1225",
+  "requests": [
+    {
+      "key": "life.file.major.le_02",
+      "zhTW": "首任主帥凱旋",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    },
+    {
+      "key": "life.file.major.le_07",
+      "zhTW": "戰陣失手被俘",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "人生檔案頁人生大事標題（大事對照表）"
+    }
+  ]
+}

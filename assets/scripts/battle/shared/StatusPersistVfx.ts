@@ -40,8 +40,9 @@ export const LOOP_FADE_IN_SEC = 0.2;
 
 /** 持續表現表（純資料，之後可整表搬 JSON）。優先序直接引用 STATUS_ICON_DEFS 的 order，不另起一套排序。 */
 export const STATUS_PERSIST_VFX: Readonly<Partial<Record<StatusIconKind, PersistVfxDef>>> = Object.freeze({
-  'stun':       { motif: 'stun-stars',  group: 'stun',    particles: 3, tint: null,             fadeOutSec: 0.3 },
-  'rooted':     { motif: 'stun-stars',  group: 'stun',    particles: 3, tint: null,             fadeOutSec: 0.3 },
+  'stun':       { motif: 'stun-stars',  group: 'stun',    particles: 3, tint: [200, 206, 255], fadeOutSec: 0.3 },
+  'rooted':     { motif: 'stun-stars',  group: 'stun',    particles: 3, tint: [200, 206, 255], fadeOutSec: 0.3 },
+  'marked':     { motif: 'orbit-swirl', group: 'weaken',  particles: 3, tint: [255, 204, 204], fadeOutSec: 0.3 },
   'controlled': { motif: 'orbit-swirl', group: 'confuse', particles: 4, tint: [255, 218, 255], fadeOutSec: 0.3 },
   'weak':       { motif: 'droop-mist',  group: 'weaken',  particles: 4, tint: [228, 218, 238], fadeOutSec: 0.3 },
   'fear':       { motif: 'shiver',      group: 'weaken',  particles: 4, tint: [226, 226, 242], fadeOutSec: 0.3 },

@@ -32,6 +32,7 @@ import { PEDIGREE_SLOTS, PedigreeSlot, pedigreeSlotGeneration } from '../service
 import { FactorColor, FactorDictionary, resolveFactorColor } from './FactorInheritance';
 import type { RandomSource } from './GeneralAging';
 import { SeededRandom } from './SeededRandom';
+import { percentStatOf } from './StatLayers';
 
 export const VIRTUAL_ANCESTOR_PREFIX = 'V_PID_';
 export const VIRTUAL_ANCESTOR_EP_BASE = 48;
@@ -366,8 +367,8 @@ export function generateVirtualAncestry(
     // 主屬性回溯：祖輩（G2）必帶對應因子，依序放進還沒有這個因子的祖輩
     const grandparents = ancestors.filter((a) => a.generation === 2);
     const required: string[] = [];
-    if ((general.str ?? 0) > BACKTRACK_STAT_THRESHOLD) required.push(...STR_BACKTRACK_FACTORS);
-    if ((general.int ?? 0) > BACKTRACK_STAT_THRESHOLD) required.push(...INT_BACKTRACK_FACTORS);
+    if ((percentStatOf(general, 'str') ?? 0) > BACKTRACK_STAT_THRESHOLD) required.push(...STR_BACKTRACK_FACTORS);
+    if ((percentStatOf(general, 'int') ?? 0) > BACKTRACK_STAT_THRESHOLD) required.push(...INT_BACKTRACK_FACTORS);
     let cursor = 0;
     for (const id of required) {
         const color = pool.get(id) ?? colorOf(id);

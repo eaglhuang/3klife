@@ -12,8 +12,12 @@
  *  - 通用按時機練習（game='timing'）：沒有專屬小遊戲的生活技能共用，由 skillId 指定技能；
  *    節奏與成敗門檻由 life-skill-practice-mini.json 的 timing 區塊提供，台詞與存檔都以 skillId 為鍵。
  */
+import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, Label, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform, resources } from 'cc';
+import { LIGHT_REWARD_SEC, lightCountUp, practiceRewardGoods, practiceRewardTier } from '../../../core/life/skillplay/SkillPlayRewardTier';
+import { rewardNotice } from '../../../core/reward/RewardScreenLogic';
+import { RewardScreen } from '../../core/RewardScreen';
 import { HOWTO_KEYS, howToLines, markHowToSeen, shouldAutoShowHowTo } from '../LifeHowTo';
 import type { HintStorage } from '../LifeFirstVisitHint';
 import { howToTr, makeHowToHelpButton, openHowToCard } from './LifeHowToCard';
@@ -30,7 +34,8 @@ import type { PlayResult, SkillPlayEntry } from '../../../core/life/skillplay/Sk
 import { LifeSkillPlayView } from './LifeSkillPlayView';
 import type { ApplyPracticeWithGrant } from '../../../core/managers/GameSession';
 import { services } from '../../../core/managers/ServiceLoader';
-import { goodOfSkill, grantPracticeProductViaApi } from '../../../core/economy/LifeProductStock';
+import { goodOfSkill, grantPracticeProductViaApi, practiceProductName, productItemIdOf } from '../../../core/economy/LifeProductStock';
+import { itemNameKey } from '../../components/VictoryResultPresenter';
 import {
     heatAt, HeatTune, isHot, isStrikeGame, newPracticeRound, packCommitRound, packToggleRound, pickHerbPracticeRound, pourPracticeRound,
     practicePerformanceOf, remainingSec, setPracticeHolding, SMITH_HOT_MAX, SMITH_HOT_MIN, settlementProgress, practiceSkillIdOf,
@@ -50,7 +55,7 @@ import type { Translate } from './LifePanelView';
 import type { LifeSkillLineKind } from '../../../core/dialogue/LifeSkillLineService';
 import {
     PRACTICE_CLOSE_START_MIN_W_CSS, PRACTICE_TEXT_MIN_CSS, PRACTICE_TOUCH_MIN_CSS,
-    practiceChromeRects, practiceCssToDesign, practiceExpand, practiceRowAboveFits, practiceStageFit, practiceUnit,
+    practiceChromeRects, practiceCssToDesign, practiceExpand, practicePlayRect, practicePlayShrink, practiceRowAboveFits, practiceStageFit, practiceUnit,
 } from '../LifeSkillPracticeFit';
 import type { PracticeChrome, PracticeRect } from '../LifeSkillPracticeFit';
 import { uxFitText } from '../../coreux/UxDraw';
@@ -139,6 +144,13 @@ function isHeatGame(game: PracticeGameId | null): boolean {
 /** 結算頁高等級好處列數上限（個性、額外怪癖、內政、戰場、傳承） */
 const PERK_ROWS = 5;
 
+/** 練習成品的領獎列：鍵用實際入庫品項（ITEM_GOOD_*）的道具名鍵；中文名給翻譯缺鍵時退回用。查不到成品就用作品名鍵。 */
+function productRewardName(skillId: string, count: number, fallbackKey: string): { nameKey: string; nameZh: string; count: number } {
+    const good = goodOfSkill(skillId);
+    const nameKey = good ? itemNameKey(productItemIdOf(good.id)) : fallbackKey;
+    return { nameKey, nameZh: practiceProductName(skillId), count };
+}
+
 type Page = 'pick' | 'playing' | 'result';
 
 /** 開啟面板的參數：武將必填；game 有值則略過選項頁直接開始（場景熱區入口）。 */
@@ -164,6 +176,10 @@ export class LifeSkillPracticePanel extends Component {
     private quotaLb!: Label;
     private state: PracticeRoundState = newPracticeRound();
     private settled = false;
+    /** 結算輕量跳字（只演出，不發獎）；開著時吃掉點擊 */
+    private rewardFx: { node: Node; label: Label; total: number; elapsed: number } | null = null;
+    /** 統一領獎畫面（升級或成品）；開著時不可重開局、不可重複領 */
+    private rewardScreen: RewardScreen | null = null;
     private leaving = false;
     /** 本局是不是「純玩玩」：本季次數用完後照樣能玩，但不加熟練度、不出材料 */
     private casual = false;
@@ -174,6 +190,7 @@ export class LifeSkillPracticePanel extends Component {
 
     private titleLb!: Label;
     private timerLb!: Label;
+    private builtPlayRect: [number, number, number, number] | null = null;
     private hintLb!: Label;
     private heatTrack!: Node;
     private heatHot!: Node;
@@ -275,6 +292,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     public init(t: Translate, onClose: () => void, opts: PracticeOpenOptions): void {
+        tapGuard.markRapid(this.node); // practice mini-games need fast repeated taps
         this.t = withPlayFallback(t);
         this.onClose = onClose;
         this.howToStore = opts.storage ?? null;
@@ -471,8 +489,14 @@ export class LifeSkillPracticePanel extends Component {
             placeBox(n, rc.x, rc.y, rc.w, rc.h);
             if (lb) fitLabel(lb, rc.w, rc.h);
         };
-        put(this.titleLb.node, r.title, this.titleLb);
-        put(this.timerLb.node, r.timer, this.timerLb);
+        // 標題與計時的文字節點包在外框裡：要搬的是外框，搬文字節點會疊上外框原位（計時被關閉鈕蓋住）
+        put(this.titleLb.node.parent!, r.title);
+        put(this.timerLb.node.parent!, r.timer);
+        fitLabel(this.titleLb, r.title.w, r.title.h);
+        fitLabel(this.timerLb, r.timer.w, r.timer.h);
+        if (this.playView && this.builtPlayRect) {
+            this.playView.shrinkTo(practicePlayShrink(this.builtPlayRect, practicePlayRect(this.panelH, r)));
+        }
         put(this.howToBtn, r.help);
         put(this.closeStartBox, r.close);
         // 開局前關閉鈕的字至少 14 CSS px
@@ -615,12 +639,17 @@ export class LifeSkillPracticePanel extends Component {
         if (!text || (this.state.game === 'pack' && this.page !== 'result')) { this.bubbleBox.active = false; return; }
         if (this.page === 'result') this.place(this.bubbleBox, 0.05, 0.175, 0.9, 0.07);
         // 專屬玩法：狀態列在玩法區上緣，台詞改放最底，不蓋住杯數與爐火狀態
-        else if (this.playEntry) this.place(this.bubbleBox, 0.05, 0.005, 0.9, 0.07);
+        else if (this.playEntry) this.place(this.bubbleBox, 0.03, 0.003, 0.94, 0.088);
         else this.place(this.bubbleBox, 0.05, 0.66, 0.9, 0.08);
         const ui = this.bubbleBox.getComponent(UITransform)!;
         const lbUi = this.bubbleLb.node.getComponent(UITransform)!;
         placeBox(this.bubbleLb.node, 0, 0, ui.width, ui.height);
         fitLabel(this.bubbleLb, lbUi.width, lbUi.height, 12);
+        // 台詞字級以 CSS px 定（14），長句換行，放不下才縮
+        const fs = Math.round(practiceCssToDesign(PRACTICE_TEXT_MIN_CSS, this.unit, this.fit.scale));
+        this.bubbleLb.fontSize = fs;
+        this.bubbleLb.lineHeight = Math.round(fs * 1.15);
+        this.bubbleLb.enableWrapText = true;
         this.bubbleLb.string = text;
         this.bubbleBox.active = true;
     }
@@ -629,6 +658,9 @@ export class LifeSkillPracticePanel extends Component {
         this.resizeParent?.off(Node.EventType.SIZE_CHANGED, this.onParentResize, this);
         this.resizeParent = null;
         this.endPlay();
+        this.dismissExpGain();
+        this.rewardScreen?.destroy();
+        this.rewardScreen = null;
         this.releaseArt();
         this.leaveLines();
     }
@@ -732,7 +764,7 @@ export class LifeSkillPracticePanel extends Component {
         this.armHowTo(`skill:${entry.def.skillId}`);
         for (const n of [this.heatTrack, this.strikeBtn, this.stopBtn, this.holdBtn, this.progressBox, this.progressLb.node, this.tensionBox, ...this.packBtns, ...this.herbBtns]) n.active = false;
         this.showPage('playing');
-        this.playView = new LifeSkillPlayView(this.pages.playing!, [0.03, 0.09, 0.94, 0.56], entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
+        this.playView = new LifeSkillPlayView(this.pages.playing!, this.builtPlayRect = practicePlayRect(this.panelH, this.chrome!), entry, this.t, Math.random, (r) => this.settlePlay(entry, r));
         // 關閉鈕要蓋在「點一下開始」覆蓋層（StartTap）之上
         this.closeStartBox.setSiblingIndex(this.closeStartBox.parent!.children.length - 1);
         this.closeStartBox.active = true;
@@ -740,6 +772,8 @@ export class LifeSkillPracticePanel extends Component {
 
     /** 結算頁「再來一局」：同一個專屬玩法重開（每日配額用完時結算會顯示額度已滿，不會無限刷） */
     private playAgain(): void {
+        // 跳字還在演出就不能重開（防連點重複結算）
+        if (this.rewardFx || this.rewardScreen) return;
         if (this.lastPlayEntry) this.startPlay(this.lastPlayEntry, this.skillKey);
     }
 
@@ -765,7 +799,70 @@ export class LifeSkillPracticePanel extends Component {
         this.lastPlayResult = r;
         const result: PracticeResult = { game, outcome: r.outcome, bonusRatio: r.bonusRatio, exp: computePracticeExp(PRACTICE_CFG, game, r.outcome, r.bonusRatio) };
         this.endPlay();
-        this.settleWith(result);
+        const out = this.settleWith(result);
+        if (!out) return;
+        const tier = practiceRewardTier({ ok: out.ok, casual: false, gained: out.gained, leveledUp: out.leveledUp, productGrant: out.productGrant });
+        if (tier === 'light') this.showExpGain(out.gained);
+        else if (tier === 'full') this.showPracticeReward(out, r);
+    }
+
+    /** 升級或成品：走統一領獎畫面（只顯示，發放已在 settleWith 完成）；畫面開著時不再開第二個 */
+    private showPracticeReward(out: ApplyPracticeWithGrant, r: PlayResult): void {
+        if (this.rewardScreen) return;
+        const prod = out.productGrant ? playWorkOutput(this.skillKey, r, out.levelAfter) : null;
+        const goods = practiceRewardGoods({
+            leveledUp: out.leveledUp,
+            levelBefore: out.levelBefore,
+            levelAfter: out.levelAfter,
+            skillNameKey: findLifeSkillDef(DEFAULT_LIFE_SKILLS, this.skillKey)?.nameKey ?? '',
+            // 顯示名以實際入庫的品項為準（item.grant 的 goodId）：鍵用品項 id 的道具名鍵，翻譯缺鍵時退回成品表中文名；查不到成品才退回作品名
+            product: out.productGrant ? productRewardName(this.skillKey, out.productGrant.count, prod?.nameKey ?? '') : null,
+        });
+        const notice = rewardNotice('practice', {}, [], 'town', [], undefined, goods);
+        if (!notice) return;
+        const i18n = services().i18n;
+        const screen = new RewardScreen(this.node, {
+            tr: (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args),
+            onLocaleChanged: (handler) => i18n.onLocaleChanged(handler),
+        });
+        this.rewardScreen = screen;
+        void screen.show(notice).then(() => {
+            screen.destroy();
+            if (this.rewardScreen === screen) this.rewardScreen = null;
+        });
+    }
+
+    /** 輕量領獎：結算頁上方跳字約 1 秒，點任何地方跳過；畫面開著時會吃掉所有點擊，所以不能重開局或重複領 */
+    private showExpGain(total: number): void {
+        this.dismissExpGain();
+        const parent = this.pages.result;
+        if (!parent) return;
+        const ov = makeBox(parent, 'ExpGainOverlay', C_SCRIM);
+        this.place(ov, 0, 0, 1, 1);
+        ov.setSiblingIndex(ov.parent!.children.length - 1);
+        const label = this.text(ov, 'Gain', 0.1, 0.42, 0.8, 0.1, 44, C_FILL);
+        const ol = label.node.addComponent(LabelOutline);
+        ol.color = new Color(20, 24, 32, 255);
+        ol.width = 4;
+        const skip = this.text(ov, 'Skip', 0.1, 0.34, 0.8, 0.06, 24, C_SUB);
+        label.string = this.tf('life.practice.reward.exp', '熟練度 +{0}', '0');
+        skip.string = this.tf('life.practice.reward.skip', '點畫面任何地方跳過');
+        ov.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.dismissExpGain(); });
+        this.rewardFx = { node: ov, label, total, elapsed: 0 };
+    }
+
+    private dismissExpGain(): void {
+        if (this.rewardFx) this.rewardFx.node.destroy();
+        this.rewardFx = null;
+    }
+
+    private tickExpGain(dt: number): void {
+        const fx = this.rewardFx;
+        if (!fx) return;
+        fx.elapsed += dt;
+        const p = fx.elapsed / LIGHT_REWARD_SEC;
+        fx.label.string = this.tf('life.practice.reward.exp', '熟練度 +{0}', String(lightCountUp(fx.total, p)));
+        if (p >= 1) this.dismissExpGain();
     }
 
     /** 主按鈕：斟茶為加水，其餘為點擊紅熱條。 */
@@ -844,6 +941,7 @@ export class LifeSkillPracticePanel extends Component {
 
     public update(dt: number): void {
         this.fitChromeText();
+        this.tickExpGain(dt);
         // 玩法中（開局前與進行中）都看得到關閉鈕；結算後由結算頁的關閉鈕離開
         this.closeStartBox.active = this.page === 'playing' && !this.settled;
         if (this.playView && this.playEntry) {
@@ -901,7 +999,7 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 寫回存檔並顯示結算（舊機制與專屬玩法共用） */
-    private settleWith(result: PracticeResult): void {
+    private settleWith(result: PracticeResult): ApplyPracticeWithGrant | null {
         this.settled = true;
         const session = services().session;
         const skillId = this.skillKey;
@@ -910,7 +1008,7 @@ export class LifeSkillPracticePanel extends Component {
             this.lastPlayResult = null;
             this.showCasualResult(result.outcome);
             this.sayLine(result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
-            return;
+            return null;
         }
         const out = session.applyLifeSkillPractice(this.generalId, skillId, result);
         // 成品入庫走共用 API（item.grant），GameSession 只給入庫意圖
@@ -920,6 +1018,7 @@ export class LifeSkillPracticePanel extends Component {
         this.showResult(result.outcome, out);
         if (workNote) this.resultNote.string = workNote;
         this.sayLine(out.ok && result.outcome === 'success' ? 'good' : 'fail_or_idle', result.outcome);
+        return out;
     }
 
     /** 結束小卡評語：依技能與成敗挑一句（沒有專屬句的技能用通用句） */

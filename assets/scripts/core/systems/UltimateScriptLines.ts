@@ -14,21 +14,36 @@ import type { GeneralUltimateSlotConfig } from '../models/GeneralUnit';
 /** 5 轉解鎖的奧義欄位就是究極奧義（奧義系統 §J） */
 const FINAL_ULTIMATE_SLOT = 5;
 
-const SIGNATURE_CAST_LINES: Readonly<Record<string, string>> = {
-    'ult-zhao-yun-3': '長坂坡的英魂再現——七進七出，無人可擋！',
-    'ult-zhuge-liang-5': '丞相最後的計策……星辰隕落，敵軍盡滅。',
+/**
+ * 翻譯函式（與 battleTr 同簽名）：鍵未載入或缺譯時回傳繁中預設字串，佔位符 {0}{1} 由它代入。
+ * 不傳時回傳繁中原文（保留舊行為，測試與純邏輯呼叫端不受影響）。
+ */
+export type UltimateLineTr = (key: string, fallback: string, ...args: (string | number)[]) => string;
+
+const fillPlaceholders = (text: string, args: (string | number)[]): string =>
+    text.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+
+const plainLineTr: UltimateLineTr = (_key, fallback, ...args) => fillPlaceholders(fallback, args);
+
+/** 專屬句：奧義 id → [i18n 鍵, 繁中預設] */
+const SIGNATURE_CAST_LINES: Readonly<Record<string, readonly [string, string]>> = {
+    'ult-zhao-yun-3': ['battle.ult.sig.zhao_yun_3', '長坂坡的英魂再現——七進七出，無人可擋！'],
+    'ult-zhuge-liang-5': ['battle.ult.sig.zhuge_liang_5', '丞相最後的計策……星辰隕落，敵軍盡滅。'],
 };
 
-export function ultimateVitalityLowLine(generalName: string): string {
-    return `${generalName} 精力不足，無法發動奧義！`;
+export function ultimateVitalityLowLine(generalName: string, tr: UltimateLineTr = plainLineTr): string {
+    return tr('battle.log.ultimate_vitality_low', '{0} 精力不足，無法發動奧義！', generalName);
 }
 
 /** 施放句；這次施放沒有專屬句也不是究極奧義時回傳 null */
-export function ultimateCastLine(cast: { ultimateId: string; slot?: number; generalName: string; ultimateName?: string }): string | null {
+export function ultimateCastLine(
+    cast: { ultimateId: string; slot?: number; generalName: string; ultimateName?: string },
+    tr: UltimateLineTr = plainLineTr,
+): string | null {
     const signature = SIGNATURE_CAST_LINES[cast.ultimateId];
-    if (signature) return signature;
+    if (signature) return tr(signature[0], signature[1]);
     if (cast.slot !== FINAL_ULTIMATE_SLOT || !cast.ultimateName) return null;
-    return `這是${cast.generalName}的全力一擊——【${cast.ultimateName}】！！`;
+    return tr('battle.ult.final_strike', '這是{0}的全力一擊——【{1}】！！', cast.generalName, cast.ultimateName);
 }
 
 /** 這批轉生新解鎖的奧義；滿轉溢出沒有增加轉數，不算解鎖 */

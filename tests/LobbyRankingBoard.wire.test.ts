@@ -125,6 +125,28 @@ export function createLobbyRankingBoardControllerSuite(): TestSuite {
         assert.equals(true, flow.enabled.btnClose);
     });
 
+    suite.test('portrait layouts keep every id, slot and 14 css / 44 css minimum', () => {
+        const scale = 390 / 1080;
+        for (const name of ['lobby-ranking-board', 'prison-cell']) {
+            const screen = readJson(`assets/resources/ui-spec/screens/${name}-screen.json`);
+            assert.equals(`${name}-main.portrait`, screen.layoutPortrait);
+            const portrait = readJson(`assets/resources/ui-spec/layouts/${name}-main.portrait.json`);
+            const skin = readJson(`assets/resources/ui-spec/skins/${name}-screen.skin.json`);
+            const have = ids(portrait.root, new Set());
+            for (const id of ids(readJson(`assets/resources/ui-spec/layouts/${name}-main.json`).root, new Set())) {
+                if (id !== 'closePrisonLabel' && id !== 'btnCloseLabel' && id !== 'lrbCard' && id !== 'lrbButtonRow' && id !== 'prisonCellCard') assert.isTrue(have.has(id), `${name}: ${id}`);
+            }
+            assert.isTrue(have.has('portraitPopupCard'));
+            for (const slot of skinSlotRefs(portrait.root, new Set())) assert.isTrue(!!skin.slots[slot], slot);
+            const walk = (node: { type: string; name: string; height?: number; styleSlot?: string; children?: unknown[] }): void => {
+                if (node.type === 'button') assert.isTrue((node.height ?? 0) * scale >= 44, `${node.name} touch height`);
+                if (node.styleSlot) assert.isTrue(skin.slots[node.styleSlot].fontSize * scale >= 14, `${node.name} font`);
+                for (const child of node.children ?? []) walk(child as Parameters<typeof walk>[0]);
+            };
+            walk(portrait.root);
+        }
+    });
+
     suite.test('版面對齊：flow view 的每個 key 都有對應節點，節點 skinSlot 在 skin 內存在', () => {
         const layout = readJson('assets/resources/ui-spec/layouts/lobby-ranking-board-main.json');
         const screen = readJson('assets/resources/ui-spec/screens/lobby-ranking-board-screen.json');

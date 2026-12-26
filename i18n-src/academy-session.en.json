@@ -9,5 +9,22 @@
   "academy.stat_delta.cap_stat": "Stat maxed",
   "ui.academy.flow.canteen.short": "Canteen",
   "ui.academy.flow.canteen.effect_energy": "Energy +{0}",
-  "ui.academy.flow.canteen.effect_mood": "Mood +{0}"
+  "ui.academy.flow.canteen.effect_mood": "Mood +{0}",
+  "ui.academy.help.session.title": "Academy Guide",
+  "ui.academy.help.session.body": "Training raises the matching stat and its bar. Mood changes the gain %; if low, rest first. Friendship: a same-school Mentor at Rainbow bond ({0}) on their specialty course multiplies its gain by {1}. Bond rings: Single ({2}, thin silver), Double ({3}, twin gold), Rainbow ({0}, five colors). Single/Double training bonus: {4}.",
+  "ui.academy.help.session.ring_on": "Active, per settings",
+  "ui.academy.help.session.ring_off": "Not open yet; no bonus",
+  "ui.academy.session.train_failed": "Training failed: no gain",
+  "ui.academy.session.capped": "At cap; no gain this time",
+  "ui.academy.session.help_close": "Got It",
+  "ui.academy.flow.outing_mood_up": "{0}: Mood up",
+  "ui.academy.flow.outing_mood_down": "{0}: Mood down",
+  "ui.academy.mood_turn.UP_PRAISE.line": "A classmate praised your essay. Mood up!",
+  "ui.academy.mood_turn.UP_TEA.line": "A senior treated you to hot tea. Mood up!",
+  "ui.academy.mood_turn.UP_BOOK.line": "You found a great book on a shelf. Mood up!",
+  "ui.academy.mood_turn.UP_WEATHER.line": "Lovely weather today. Mood up!",
+  "ui.academy.mood_turn.DOWN_CALLED.line": "Called on in class, stumped. Mood down.",
+  "ui.academy.mood_turn.DOWN_QUARREL.line": "A petty spat with a classmate. Mood down.",
+  "ui.academy.mood_turn.DOWN_RAIN.line": "Sudden rain soaked your clothes. Mood down.",
+  "ui.academy.mood_turn.DOWN_PEN.line": "Your favorite brush is gone. Mood down."
 }

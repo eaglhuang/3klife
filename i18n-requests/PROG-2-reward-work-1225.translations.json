@@ -1,0 +1,24 @@
+{
+  "task": "PROG-2-reward-work-1225",
+  "note": "zh-CN/en/ja 翻譯，鍵與 PROG-2-reward-work-1225.json 對應；zhTW 留在請求檔。",
+  "translations": {
+    "zh-CN": {
+      "ui.reward.title.work": "打工所得",
+      "ui.reward.source.work": "武将打工赚到的",
+      "ui.reward.item.work_wage": "{0}的工钱 {1}，归本人",
+      "ui.reward.item.work_label": "打工工钱"
+    },
+    "en": {
+      "ui.reward.title.work": "Job Earnings",
+      "ui.reward.source.work": "Earned on the job",
+      "ui.reward.item.work_wage": "{0} keeps the {1} wage",
+      "ui.reward.item.work_label": "Wages"
+    },
+    "ja": {
+      "ui.reward.title.work": "アルバイト収入",
+      "ui.reward.source.work": "アルバイトで稼いだお金",
+      "ui.reward.item.work_wage": "{0}の給金 {1} は本人のもの",
+      "ui.reward.item.work_label": "給金"
+    }
+  }
+}

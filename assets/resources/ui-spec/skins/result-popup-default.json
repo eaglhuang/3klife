@@ -19,11 +19,11 @@
     },
     "popup.card.bg": {
       "kind": "color-rect",
-      "color": "#160F09",
+      "color": "#0D2952",
       "alpha": 245,
       "cornerRadius": 16,
       "borderWidth": 2,
-      "borderColor": "#8A6A2F",
+      "borderColor": "#D4AF37",
       "_doc": "PROG-2-10322：結算窗改戰場深漆底＋銅邊，同 battle-settings（PROG-2-10290）"
     },
     "popup.card.shadow": {
@@ -139,7 +139,7 @@
     },
     "popup.avatar.ring": {
       "kind": "color-rect",
-      "color": "#2E2422",
+      "color": "#0B2150",
       "alpha": 255,
       "cornerRadius": 84,
       "borderWidth": 4,
@@ -162,11 +162,11 @@
     },
     "popup.detail.bg": {
       "kind": "color-rect",
-      "color": "#241810",
+      "color": "#1A3F82",
       "alpha": 235,
       "cornerRadius": 12,
       "borderWidth": 2,
-      "borderColor": "#6B5226"
+      "borderColor": "#D4AF37"
     },
     "popup.scrollbar.track": {
       "kind": "color-rect",
@@ -182,11 +182,11 @@
     },
     "result.card.victory": {
       "kind": "color-rect",
-      "color": "#160F09",
+      "color": "#0D2952",
       "alpha": 255,
       "cornerRadius": 16,
       "borderWidth": 2,
-      "borderColor": "#8A6A2F",
+      "borderColor": "#D4AF37",
       "_doc": "PROG-2-11545：勝利結算卡底不透明，避免戰場 HUD 殘影透出"
     },
     "result.ornament": {
@@ -197,19 +197,19 @@
     },
     "result.loot.slot": {
       "kind": "color-rect",
-      "color": "#1C1410",
+      "color": "#0B2150",
       "alpha": 255,
       "cornerRadius": 12,
       "borderWidth": 3,
-      "borderColor": "#6B5226"
+      "borderColor": "#D4AF37"
     },
     "result.lv.badge": {
       "kind": "color-rect",
-      "color": "#1C1410",
+      "color": "#0B2150",
       "alpha": 240,
       "cornerRadius": 8,
       "borderWidth": 1,
-      "borderColor": "#6B5226"
+      "borderColor": "#D4AF37"
     },
     "result.label.victoryTitle": {
       "kind": "label-style",
@@ -332,7 +332,7 @@
     },
     "result.backdrop": {
       "kind": "color-rect",
-      "color": "#0D0907",
+      "color": "#071330",
       "alpha": 255,
       "cornerRadius": 0,
       "_doc": "PROG-2-11545：結算全螢幕不透明底，擋住戰場 HUD 殘影"

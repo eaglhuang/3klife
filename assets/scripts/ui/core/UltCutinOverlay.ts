@@ -17,7 +17,7 @@ import { slideEnterProgress } from '../../battle/shared/ReduceMotionGate';
 import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
-import { burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
+import { burstBaseSize, burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
 
 const { ccclass } = _decorator;
 
@@ -435,7 +435,8 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const dim = makeSolid(`${ULT_CUTIN_NODE}Dim`, layer, viewW, viewH, 0.5);
   dim.paint(new Color(0, 0, 0, 255));
   // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
-  const burstSize = viewH;
+  // 直拿時高遠大於寬，改跟寬走，否則整個畫面只剩一顆大圓
+  const burstSize = burstBaseSize(viewW, viewH);
   const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
   const flash = new Map<string, Solid>();
   // 閃光層一律是中央放射漸層（PROG-2-10912 收尾、PROG-2-11034 入場分鏡），邊緣羽化、不整屏

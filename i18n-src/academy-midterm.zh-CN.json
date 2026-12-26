@@ -1,10 +1,10 @@
 {
-  "ui.academy.midtermTarget.title": "期中考当标",
-  "ui.academy.midtermTarget.stat.desc": "五维起计，书 {0}书每读项至少 {1}",
-  "ui.academy.midtermTarget.skill.desc": "至少学会 {0} 门战办",
+  "ui.academy.midtermTarget.title": "期中考目标",
+  "ui.academy.midtermTarget.stat.desc": "五维合计要到 {0}，每一项至少 {1}",
+  "ui.academy.midtermTarget.skill.desc": "至少学会 {0} 门战法",
   "ui.academy.midtermTarget.result.stat.met": "五维过关：心情 {0}、学识点 {1}",
   "ui.academy.midtermTarget.result.stat.miss": "五维没过：心情 {0}、学识点 {1}",
-  "ui.academy.midtermTarget.result.skill.met": "战办过关：心情 {0}、学识点 {1}",
-  "ui.academy.midtermTarget.result.skill.miss": "战办没过：心情 {0}、学识点 {1}",
-  "ui.academy.midtermTarget.result.all.met": "两项全过书额外加码：心情 {0}、学识点 {1}"
+  "ui.academy.midtermTarget.result.skill.met": "战法过关：心情 {0}、学识点 {1}",
+  "ui.academy.midtermTarget.result.skill.miss": "战法没过：心情 {0}、学识点 {1}",
+  "ui.academy.midtermTarget.result.all.met": "两项全过，额外加码：心情 {0}、学识点 {1}"
 }

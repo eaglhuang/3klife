@@ -279,7 +279,12 @@ export function createDefenseBattleSuite(): TestSuite {
         const ctrl = controller(Faction.Player);
         for (const lane of [0, 1, 3, 4]) spawn(ctrl, TroopType.Shield, Faction.Player, lane, 1);
         const before = enemyEngineers(ctrl);
-        ctrl.resolvePlayerTurn(); ctrl.resolveEnemyTurn();
+        // 固定亂數：一般敵軍先出兵，若剛好佔住第 3 路的出兵格，工兵會改派別路（正常行為），這裡要驗的是沒被佔住的情況
+        const session = services().session;
+        const originalRandom = (session as any)._random as () => number;
+        let seed = 1;
+        session.setRandomSource(() => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; });
+        try { ctrl.resolvePlayerTurn(); ctrl.resolveEnemyTurn(); } finally { session.setRandomSource(originalRandom); }
         const fresh = [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.type === TroopType.Engineer);
         assert.equals(before + 1, fresh.length);
         assert.equals(2, fresh[fresh.length - 1].lane);

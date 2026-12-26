@@ -5,6 +5,7 @@
   "layer": "Popup",
   "bundle": "lobby_ui",
   "layout": "lobby-ranking-board-main",
+  "layoutPortrait": "lobby-ranking-board-main.portrait",
   "skin": "lobby-ranking-board-screen.skin",
   "validation": {
     "devices": [

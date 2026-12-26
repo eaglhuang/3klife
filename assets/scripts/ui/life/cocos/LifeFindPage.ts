@@ -17,6 +17,7 @@ import { isAvatarFramePickerEnabled, pickerCellFrameView } from '../../core/Avat
 import { pickerRarityTierOf } from '../../core/PickerRarity';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
 import { findSentence } from './LifeFindSentence';
+import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { makeBox, newUiNode, placeBox } from './LifeUiKit';
 import { streetTopBarH } from '../LifePortraitLayout';
 import { findCardButtonRect, findCardRect, findMapRect, findSideButtonH, findSideRect, findViewRect, type FindRect } from '../LifeFindPageLayout';
@@ -36,7 +37,11 @@ export interface FindHost {
     go: (sceneId: string, generalId: string) => void;
     /** 去茶館打聽一個人；沒有接存檔（開發原型）就不給鈕 */
     inquire?: (generalId: string) => void;
+    /** 開這個人的人生檔案（generalId 為生活層 id） */
+    openFile?: (generalId: string) => void;
     onClose: () => void;
+    /** 看戲：關掉找人頁後帶去有戲的地方；沒給就不放鈕 */
+    watchShow?: () => void;
 }
 
 const SWIPE_REL = 0.06;
@@ -118,7 +123,10 @@ export class LifeFindPage extends LifePageBase {
         const arrowW = portrait && more ? w * 0.08 : 0;
         const moreH = !portrait && more ? btnH * 0.9 : 0;
         const cw = (side.w - gap * 2 - arrowW) / cols;
-        const ch = (side.h - btnH - moreH - gap * 3) / rows;
+        // 看戲鈕：直式和「看全部的人」並排，橫式疊在它上面
+        const show = this.host.watchShow;
+        const showH = show && !portrait ? btnH + gap : 0;
+        const ch = (side.h - btnH - showH - moreH - gap * 3) / rows;
         const frameOn = isAvatarFramePickerEnabled();
         people.slice(win.start, win.end).forEach((p, i) => {
             const x = side.x + gap + (i % cols) * cw;
@@ -133,10 +141,16 @@ export class LifeFindPage extends LifePageBase {
         if (more) {
             const next = (): void => { this.topRow = win.end >= people.length ? 0 : this.topRow + 1; this.render(); };
             if (portrait) this.button('More', '›', side.x + side.w - gap - arrowW, side.y + btnH + gap * 2, arrowW, ch, false, next);
-            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + gap * 1.5, side.w - gap * 2, moreH * 0.75, false, next);
+            else this.button('More', this.tr('life.find.page.more', '下一排'), side.x + gap, side.y + btnH + showH + gap * 1.5, side.w - gap * 2, moreH * 0.75, false, next);
         }
-        this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, side.w - gap * 2, btnH, false,
+        const allW = show && portrait ? (side.w - gap * 3) / 2 : side.w - gap * 2;
+        this.button('All', this.tr('life.find.page.all', '看全部的人'), side.x + gap, side.y + gap, allW, btnH, false,
             () => { this.all = true; this.topRow = 0; this.query = ''; this.render(); });
+        if (show) {
+            const sx = portrait ? side.x + gap * 2 + allW : side.x + gap;
+            const sy = portrait ? side.y + gap : side.y + gap * 2 + btnH;
+            this.button('Show', this.tr('life.theater.watch', '看戲'), sx, sy, allW, btnH, true, () => { this.close(); show(); });
+        }
     }
 
     /**
@@ -173,19 +187,27 @@ export class LifeFindPage extends LifePageBase {
         // 不在街上的人不能去茶館打聽（人不在城裡），只寫在哪與何時回來
         const inquire = !cur.jump && !cur.away ? this.host.inquire : undefined;
         const btn = findCardButtonRect(cardR, gap);
-        const bw = cur.jump || inquire ? btn.w : 0;
+        const file = this.host.openFile;
+        const bw = cur.jump || inquire || file ? btn.w : 0;
+        // 有第二顆鈕時，人生檔案在上半、原本的鈕在下半
+        const second = !!file && !!(cur.jump || inquire);
+        const mainH = second ? btn.h * 0.47 : btn.h;
+        if (file) {
+            this.button('File', this.tr('life.file.open', LIFE_PROFILE_ZH['life.file.open']), btn.x, second ? btn.y + btn.h - mainH : btn.y, btn.w, mainH, false,
+                () => { this.close(); file(cur.generalId); });
+        }
         const tx = x + gap * 2 + size;
         const tw = x + cw - bw - gap * 2 - tx;
         this.text('Where', say.title, tx, y + ch * 0.48, tw, ch * 0.34, ch * 0.22, C_INK, 'left');
         this.text('Doing', say.sub, tx, y + ch * 0.16, tw, ch * 0.3, ch * 0.17, C_INK, 'left');
         const jump = cur.jump;
         if (inquire) {
-            this.button('Ask', this.tr('life.find.page.inquire', '去茶館打聽'), btn.x, btn.y, btn.w, btn.h, true,
+            this.button('Ask', this.tr('life.find.page.inquire', '去茶館打聽'), btn.x, btn.y, btn.w, mainH, true,
                 () => { inquire(cur.generalId); this.render(); });
         }
         if (!jump) return;
         const go = cur.level === 1 ? this.tr('life.find.page.go_area', '去這區看看') : this.tr('life.find.page.go', '過去找人');
-        this.button('Go', go, btn.x, btn.y, btn.w, btn.h, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
+        this.button('Go', go, btn.x, btn.y, btn.w, mainH, true, () => { this.close(); this.host.go(jump.sceneId, cur.generalId); });
     }
 
     private renderAll(): void {

@@ -15,5 +15,7 @@
   "instructor.gacha.result.shard": "滿星 碎片+{0}",
   "instructor.gacha.result.pity": "天井",
   "instructor.gacha.result.fail": "抽卡失敗，請再按一次（不會重複扣款）",
-  "instructor.gacha.result.summary": "碎片 +{0}"
+  "instructor.gacha.result.summary": "碎片 +{0}",
+  "instructor.gacha.cost.price": "單抽 {0} 靈玉・十連 {1} 靈玉",
+  "instructor.gacha.cost.short": "券{0}"
 }

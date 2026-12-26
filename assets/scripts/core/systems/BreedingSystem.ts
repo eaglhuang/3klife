@@ -59,6 +59,7 @@ import { inheritChildAptitudes } from './ChildAptitudeInheritance';
 import { evaluateMarriageVitality, type MarriageVitalityResult } from './MarriageVitality';
 import { applyClanTraditionSeed, getClanLineageRules, type ClanTradition } from './ClanTradition';
 import { inheritCareerMarks } from './nurture/AcademyInheritAndMarks';
+import { percentStatOf, type LayeredStatKey } from './StatLayers';
 
 export interface BreedingRulesConfig {
     /** 受孕後母方待產凍結季數（2026-11-20 裁決：2 季） */
@@ -189,6 +190,8 @@ export function baseStatTotalOf(father: GeneralConfig, mother: GeneralConfig): n
 }
 
 export function statOf(general: GeneralConfig, key: keyof GeneralStatsConfig): number {
+    // 遺傳一律用百分制戰鬥值（畢業生＝實力 ÷ 3.02、上限 120）；運氣不分層
+    if (key !== 'luk') return percentStatOf(general, key as LayeredStatKey) ?? 50;
     const top = (general as unknown as Record<string, unknown>)[key];
     if (typeof top === 'number') return top;
     return general.stats?.[key] ?? 50;

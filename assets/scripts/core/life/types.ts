@@ -74,7 +74,7 @@ export interface LifeSceneDef {
     openSlots: number[];
     /** 時段偏重（key 為時段字串）。 */
     slotBias?: Record<string, number>;
-    /** 夜貓武將才會多待的時段（例如酒館的第 7 時段）。 */
+    /** 夜貓武將才會多待的時段（例如酒樓的第 7 時段）。 */
     nightOwlSlots?: number[];
     capacity: number;
     /** 深夜仍營業的種類（只有這三類在第 7 時段有分數）。 */
@@ -248,6 +248,8 @@ export interface LifeChoice {
     generalId: string;
     sceneId: string;
     reason: LifeChoiceReason;
+    /** 作息範本套上時的活動文字鍵（LifeRoutine）；不存檔 */
+    activityKey?: string;
 }
 
 export interface LifeSnapshot {

@@ -16,6 +16,14 @@ export function createAcademyInterruptFitSuite(): TestSuite {
         assert.equals(hint.top + hint.height + 39, confirm.top);
     });
 
+    suite.test('提示換行時提示框加高，確定鈕往下讓', () => {
+        const v = view('短', 0);
+        v.texts!.interruptHint = '這是必經的修業關卡，按下即繼續';
+        const { AcademyInterruptHintLabel: hint, AcademyInterruptConfirm: confirm } = interruptCardFit(v).rows;
+        assert.equals(hint.height, 156);
+        assert.equals(hint.top + hint.height + 39, confirm.top);
+    });
+
     suite.test('三選項長內文：不超過原版高度，列不重疊', () => {
         const fit = interruptCardFit(view('長'.repeat(300), 3));
         assert.isTrue(fit.strokeHeight <= 1911, String(fit.strokeHeight));

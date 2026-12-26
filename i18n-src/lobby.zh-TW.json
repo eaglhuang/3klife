@@ -1,5 +1,8 @@
 {
   "ui.save_load_timeout.title": "存檔讀取逾時",
   "ui.save_load_timeout.body": "讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。",
-  "ui.save_load_timeout.retry": "重試"
+  "ui.save_load_timeout.retry": "重試",
+  "ui.eventModal.cost.gold": "花費黃金 {0}",
+  "ui.eventModal.cost.food": "花費糧草 {0}",
+  "ui.eventModal.cost.none": "不花資源"
 }

@@ -32,6 +32,7 @@ import { EnemyAI, AI_USABLE_TYPES } from "./EnemyAI";
 import { getAIDeployCount } from '../../core/systems/AiDeployCount';
 import { type BattleSkillProfile, isBattleSkillImplemented, resolveBattleSkillProfile, resolveBattleSkillTargetMode } from '../skills/BattleSkillProfiles';
 import { BattleSkillSourceTranslator } from '../skills/adapters/BattleSkillSourceTranslator';
+import { tickOugiEffects } from '../runtime/OugiTextEffects';
 import { BattleSkillDispatcher, type GeneralSkillCastOptions } from '../runtime/BattleSkillDispatcher';
 import { battleSkillDisplayName } from '../../shared/BattleSkillPresentation';
 import { stepDeputyAutoCast, type DeputyPersonality } from '../shared/DeputyAutoCast';
@@ -2000,12 +2001,10 @@ export class BattleController {
     const turn = services().battle.getSnapshot().turn;
     let seed = turn;
     const estimator = new EnemyAI(() => (seed = (seed * 9301 + 49297) % 233280) / 233280);
-    estimator.laneStrategy = this.enemyAi.laneStrategy;
-    estimator.iq = this.enemyAi.iq;
-    estimator.deployPreference = this.enemyAi.deployPreference;
-    estimator.tallyTroopTypes = this.enemyAi.tallyTroopTypes;
+    estimator.copyDeploySettingsFrom(this.enemyAi);
     const deployCount = getAIDeployCount({ difficultyBonus: this.state.aiDifficultyBonus }, turn);
-    const lanes = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    const planned = estimator.decideDeploy(this.state, this.turnManager.enemyFood, deployCount).map((d) => d.lane);
+    const lanes = this.state.ougi.reinforceLimit.has(Faction.Enemy) ? planned.slice(0, 1) : planned;
     services().event.emit(EVENT_NAMES.EnemyIntentChanged, { turn, lanes });
     return lanes;
   }
@@ -2461,6 +2460,15 @@ export class BattleController {
     if (this.enemyTacticPoints) this.enemyTacticPoints.current = Math.min(this.enemyTacticPoints.max, this.enemyTacticPoints.current + TACTIC_REGEN_PER_TURN);
     svc.battle.nextTurn();
     this.state.tickControlledUnits();
+    // 奧義文字效果的回合倒數與持續傷害
+    tickOugiEffects(this.state, (target, amount, faction) => {
+      this.combatResolver.applyUnitDamage(target, amount, faction, { attackerId: null, attackerLane: null, attackerDepth: null, damageSource: 'ougi-shock', allowDamageLink: false });
+      if (!target.isDead()) return;
+      if (target.id === this.playerGeneralUnitId) this.combatResolver.onGeneralUnitKilled(Faction.Player, svc);
+      else if (target.id === this.enemyGeneralUnitId) this.combatResolver.onGeneralUnitKilled(Faction.Enemy, svc);
+      this.combatResolver.onUnitKilled(target, null, svc);
+    });
+    this.turnManager.playerReinforceCap = this.state.ougi.reinforceLimit.has(Faction.Player) ? 1 : null;
     this.expireSummons(svc.battle.getSnapshot().turn);
     this.updateLastSpurtMode();
     this.burnLastSpurtStamina();

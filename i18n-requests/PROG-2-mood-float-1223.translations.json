@@ -3,16 +3,16 @@
   "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-2-mood-float-1223.json. Keys must match requests; zhTW stays in the request file.",
   "translations": {
     "en": {
-      "ui.academy.flow.outing_mood_up": "{0} - mood improved",
-      "ui.academy.flow.outing_mood_down": "{0} - mood dropped"
+      "ui.academy.flow.outing_mood_up": "{0}: Mood up",
+      "ui.academy.flow.outing_mood_down": "{0}: Mood down"
     },
     "zh-CN": {
       "ui.academy.flow.outing_mood_up": "{0}，心情变好了",
       "ui.academy.flow.outing_mood_down": "{0}，心情变差了"
     },
     "ja": {
-      "ui.academy.flow.outing_mood_up": "{0}、気分が良くなった",
-      "ui.academy.flow.outing_mood_down": "{0}、気分が沈んだ"
+      "ui.academy.flow.outing_mood_up": "{0}：気分が上向いた",
+      "ui.academy.flow.outing_mood_down": "{0}：気分が沈んだ"
     }
   }
 }

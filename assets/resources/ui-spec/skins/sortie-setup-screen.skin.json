@@ -11,18 +11,18 @@
     },
     "sortie.card.bg": {
       "kind": "color-rect",
-      "color": "#17120c",
+      "color": "#e9e2d4",
       "alpha": 246,
       "cornerRadius": 12,
-      "borderColor": "#8a6e1f",
+      "borderColor": "#5a3a22",
       "borderWidth": 2
     },
     "sortie.slot.bg": {
       "kind": "color-rect",
-      "color": "#1d1609",
+      "color": "#f6f2ea",
       "alpha": 240,
       "cornerRadius": 10,
-      "borderColor": "#8a6e1f",
+      "borderColor": "#c4984a",
       "borderWidth": 2
     },
     "sortie.button.bg": {
@@ -43,7 +43,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 32,
       "lineHeight": 40,
-      "color": "secondaryLight",
+      "color": "#8c5c16",
       "overflow": "CLAMP",
       "isBold": true
     },
@@ -52,7 +52,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 30,
       "lineHeight": 38,
-      "color": "secondaryLight",
+      "color": "#7a4d10",
       "overflow": "SHRINK",
       "isBold": true
     },
@@ -61,7 +61,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 28,
-      "color": "secondaryLight",
+      "color": "#2c2622",
       "overflow": "SHRINK"
     },
     "sortie.label.meta": {
@@ -69,7 +69,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 20,
       "lineHeight": 26,
-      "color": "#b8ad94",
+      "color": "#5e554a",
       "overflow": "SHRINK",
       "isBold": false
     },
@@ -78,7 +78,7 @@
       "font": "fonts/notosans_tc/notosans_tc",
       "fontSize": 22,
       "lineHeight": 30,
-      "color": "#d9d2bf",
+      "color": "#2c2622",
       "overflow": "CLAMP",
       "isBold": false
     },
@@ -101,18 +101,18 @@
     },
     "sortie.leader.frame": {
       "kind": "color-rect",
-      "color": "#1a1408",
+      "color": "#f4f0e8",
       "alpha": 235,
       "cornerRadius": 10,
-      "borderColor": "#d4af37",
+      "borderColor": "#6b4426",
       "borderWidth": 3
     },
     "sortie.advisor.bg": {
       "kind": "color-rect",
-      "color": "#120e07",
+      "color": "#f4f0e8",
       "alpha": 235,
       "cornerRadius": 10,
-      "borderColor": "#6a5418",
+      "borderColor": "#6b4426",
       "borderWidth": 2
     },
     "sortie.button.primary": {

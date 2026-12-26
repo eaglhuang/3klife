@@ -1,6 +1,6 @@
 {
   "id": "general-list-main.portrait",
-  "version": 4,
+  "version": 5,
   "canvas": {
     "fitWidth": true,
     "fitHeight": true,
@@ -248,18 +248,18 @@
                 "itemTemplate": {
                   "type": "panel",
                   "name": "Row",
-                  "height": 196,
+                  "height": 220,
                   "skinSlot": "general.row.bg",
                   "children": [
                     {
                       "type": "container",
                       "name": "AvatarBox",
                       "widget": {
-                        "left": 16,
-                        "top": 16
+                        "left": 12,
+                        "top": 20
                       },
-                      "width": 164,
-                      "height": 164,
+                      "width": 180,
+                      "height": 180,
                       "children": [
                         {
                           "type": "image",
@@ -268,8 +268,8 @@
                             "left": 0,
                             "top": 0
                           },
-                          "width": 164,
-                          "height": 164
+                          "width": 180,
+                          "height": 180
                         }
                       ]
                     },
@@ -453,7 +453,7 @@
         "name": "BtnBack",
         "widget": {
           "top": 24,
-          "left": 24
+          "right": 24
         },
         "width": 204,
         "height": 122,

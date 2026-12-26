@@ -30,8 +30,8 @@ interface Stats { str: number; int: number; lea: number; pol: number; cha: numbe
 
 /** 低：六維合計 180／人，父母合計 360（< 600，機率 0） */
 const LOW: Stats = { str: 40, int: 30, lea: 30, pol: 20, cha: 40, luk: 20 };
-/** 高：六維合計 1050／人，父母合計 2100（≥ 1100，機率 10%） */
-const HIGH: Stats = { str: 200, int: 200, lea: 200, pol: 200, cha: 200, luk: 50 };
+/** 高：六維合計 650／人（單項上限 120），父母合計 1300（≥ 1100，機率 10%） */
+const HIGH: Stats = { str: 120, int: 120, lea: 120, pol: 120, cha: 120, luk: 50 };
 
 function makeParent(id: string, gender: '男' | '女', stats: Stats, genes: GeneralConfig['genes']): BreedingGeneral {
     return {

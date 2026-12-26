@@ -27,6 +27,7 @@
     "outDir": "./temp/test-output"
   },
   "include": [
+    "types/cc-env.d.ts",
     "tests/**/*.ts"
   ],
   "exclude": [

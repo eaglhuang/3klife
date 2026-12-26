@@ -1,0 +1,359 @@
+{
+  "id": "destiny-shop-main.portrait",
+  "version": 1,
+  "canvas": {
+    "fitWidth": true,
+    "fitHeight": true,
+    "safeArea": true,
+    "safeAreaConstrained": true,
+    "designWidth": 1080,
+    "designHeight": 1920
+  },
+  "root": {
+    "type": "container",
+    "name": "DestinyShopRoot",
+    "widget": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "children": [
+      {
+        "type": "panel",
+        "name": "DestinyShopBackdrop",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "skinSlot": "dshop.backdrop.bg",
+        "width": 1080,
+        "height": 1920
+      },
+      {
+        "type": "label",
+        "name": "DshopTitle",
+        "id": "dshopTitle",
+        "widget": {
+          "top": 70,
+          "left": 190,
+          "right": 190
+        },
+        "height": 120,
+        "text": "",
+        "styleSlot": "dshop.p.label.title",
+        "width": 700
+      },
+      {
+        "type": "button",
+        "name": "BtnCloseDestiny",
+        "id": "btnCloseDestiny",
+        "widget": {
+          "top": 62,
+          "right": 30
+        },
+        "height": 132,
+        "skinSlot": "dshop.button.bg",
+        "children": [
+          {
+            "type": "label",
+            "name": "BtnCloseDestinyLabel",
+            "id": "closeDestinyLabel",
+            "widget": {
+              "vCenter": true,
+              "left": 0,
+              "right": 0
+            },
+            "height": 90,
+            "text": "✕",
+            "styleSlot": "dshop.p.label.button"
+          }
+        ],
+        "width": 132
+      },
+      {
+        "type": "label",
+        "name": "DshopEmptyHint",
+        "id": "dshopEmptyHint",
+        "widget": {
+          "top": 600,
+          "left": 80,
+          "right": 80
+        },
+        "height": 200,
+        "text": "",
+        "styleSlot": "dshop.p.label.body",
+        "width": 920
+      },
+      {
+        "type": "container",
+        "name": "DshopPanel",
+        "id": "dshopPanel",
+        "widget": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "width": 1080,
+        "height": 1920,
+        "children": [
+          {
+            "type": "container",
+            "name": "DshopArt",
+            "id": "dshopArt",
+            "widget": {
+              "top": 230,
+              "bottom": 930,
+              "left": 30,
+              "right": 30
+            },
+            "width": 1020,
+            "height": 760
+          },
+          {
+            "type": "button",
+            "name": "BtnPrevDestiny",
+            "id": "btnPrevDestiny",
+            "widget": {
+              "left": 40,
+              "bottom": 1270
+            },
+            "height": 150,
+            "skinSlot": "dshop.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnPrevDestinyLabel",
+                "id": "prevDestinyLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 90,
+                "text": "‹",
+                "styleSlot": "dshop.p.label.arrow"
+              }
+            ],
+            "width": 150
+          },
+          {
+            "type": "button",
+            "name": "BtnNextDestiny",
+            "id": "btnNextDestiny",
+            "widget": {
+              "right": 40,
+              "bottom": 1270
+            },
+            "height": 150,
+            "skinSlot": "dshop.button.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnNextDestinyLabel",
+                "id": "nextDestinyLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 90,
+                "text": "›",
+                "styleSlot": "dshop.p.label.arrow"
+              }
+            ],
+            "width": 150
+          },
+          {
+            "type": "label",
+            "name": "DshopPager",
+            "id": "dshopPager",
+            "widget": {
+              "bottom": 946,
+              "hCenter": true
+            },
+            "height": 80,
+            "text": "",
+            "styleSlot": "dshop.p.label.stats",
+            "width": 240
+          },
+          {
+            "type": "panel",
+            "name": "DshopTargetBox",
+            "widget": {
+              "bottom": 750,
+              "left": 40,
+              "right": 40
+            },
+            "width": 1000,
+            "height": 170,
+            "skinSlot": "dshop.slot.bg",
+            "children": [
+              {
+                "type": "container",
+                "name": "DshopAvatar",
+                "id": "dshopAvatar",
+                "widget": {
+                  "vCenter": true,
+                  "left": 40
+                },
+                "width": 140,
+                "height": 140
+              },
+              {
+                "type": "label",
+                "name": "DshopTarget",
+                "id": "dshopTarget",
+                "widget": {
+                  "vCenter": true,
+                  "left": 210,
+                  "right": 30
+                },
+                "height": 90,
+                "text": "",
+                "styleSlot": "dshop.p.label.name",
+                "width": 760
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "name": "DshopQuotaBox",
+            "widget": {
+              "bottom": 470,
+              "left": 40,
+              "right": 40
+            },
+            "width": 1000,
+            "height": 260,
+            "skinSlot": "dshop.slot.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "DshopCredits",
+                "id": "dshopCredits",
+                "widget": {
+                  "top": 20,
+                  "left": 30,
+                  "right": 30
+                },
+                "height": 80,
+                "text": "",
+                "styleSlot": "dshop.p.label.stats",
+                "width": 940
+              },
+              {
+                "type": "container",
+                "name": "DshopBar",
+                "id": "dshopBar",
+                "widget": {
+                  "top": 114,
+                  "hCenter": true
+                },
+                "width": 900,
+                "height": 48
+              },
+              {
+                "type": "label",
+                "name": "DshopQuota",
+                "id": "dshopQuota",
+                "widget": {
+                  "bottom": 24,
+                  "left": 30,
+                  "right": 30
+                },
+                "height": 60,
+                "text": "",
+                "styleSlot": "dshop.p.label.meta",
+                "width": 940
+              }
+            ]
+          },
+          {
+            "type": "label",
+            "name": "DshopRule",
+            "id": "dshopRule",
+            "widget": {
+              "bottom": 330,
+              "left": 60,
+              "right": 60
+            },
+            "height": 120,
+            "text": "",
+            "styleSlot": "dshop.p.label.meta",
+            "width": 960
+          },
+          {
+            "type": "button",
+            "name": "BtnExchangeDestiny",
+            "id": "btnExchangeDestiny",
+            "widget": {
+              "bottom": 150,
+              "left": 120,
+              "right": 120
+            },
+            "height": 170,
+            "skinSlot": "dshop.button.confirm.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnExchangeDestinyLabel",
+                "id": "exchangeDestinyLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 0,
+                  "right": 0
+                },
+                "height": 90,
+                "text": "兌換",
+                "styleSlot": "dshop.p.label.button"
+              }
+            ],
+            "width": 840
+          },
+          {
+            "type": "label",
+            "name": "DshopNotice",
+            "id": "dshopNotice",
+            "widget": {
+              "bottom": 34,
+              "left": 40,
+              "right": 40
+            },
+            "height": 100,
+            "text": "",
+            "styleSlot": "dshop.p.label.meta",
+            "width": 1000
+          },
+          {
+            "type": "label",
+            "name": "DshopPrevCaption",
+            "widget": {
+              "left": 20,
+              "bottom": 1200
+            },
+            "width": 190,
+            "height": 60,
+            "text": "上一位",
+            "styleSlot": "dshop.p.label.meta"
+          },
+          {
+            "type": "label",
+            "name": "DshopNextCaption",
+            "widget": {
+              "right": 20,
+              "bottom": 1200
+            },
+            "width": 190,
+            "height": 60,
+            "text": "下一位",
+            "styleSlot": "dshop.p.label.meta"
+          }
+        ]
+      }
+    ]
+  }
+}

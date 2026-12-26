@@ -5,6 +5,11 @@
  */
 export const LIFE_LORD_LINES_ZH: Readonly<Record<string, string>> = {
     'life.lord.ask': '主公要插手嗎？',
+    // 點泡泡的插手三選一（翻譯鍵見 i18n-requests/life-peek-1224.json）
+    'life.peek.title': '要插手嗎？',
+    'life.street.popup.greet': '打招呼',
+    'life.peek.cheer': '起鬨',
+    'life.peek.ignore': '裝沒看到',
     'life.lord.title_pair': '{a} 和 {b} 吵起來了！',
     'life.lord.affinity.up': '好感 +{n}',
     'life.lord.affinity.down': '好感 -{n}',
