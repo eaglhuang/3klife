@@ -1,0 +1,152 @@
+{
+  "task": "tally-equip",
+  "requests": [
+    {
+      "key": "ui.tally.slot.empty",
+      "zhTW": "尚未裝備虎符",
+      "screen": "general",
+      "maxWidth": 14,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.equip",
+      "zhTW": "裝備虎符",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.change",
+      "zhTW": "更換",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.unequip",
+      "zhTW": "卸下",
+      "screen": "general",
+      "maxWidth": 6,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.confiscate",
+      "zhTW": "強行沒收",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.season_used",
+      "zhTW": "本季已換過，下季才能再換",
+      "screen": "general",
+      "maxWidth": 30,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.locked",
+      "zhTW": "忠誠不受影響",
+      "screen": "general",
+      "maxWidth": 14,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.pick_title",
+      "zhTW": "挑選虎符",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.none",
+      "zhTW": "沒有可用的虎符",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.none_how",
+      "zhTW": "打勝仗或部將解甲時會取得虎符",
+      "screen": "general",
+      "maxWidth": 32,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.held_short",
+      "zhTW": "他人使用",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.held_by",
+      "zhTW": "裝在{0}",
+      "screen": "general",
+      "maxWidth": 16,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.rank",
+      "zhTW": "{0}・{1}",
+      "screen": "general",
+      "maxWidth": 14,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.confirm_equip",
+      "zhTW": "裝備虎符",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.confirm_change",
+      "zhTW": "更換虎符",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.confirm_unequip",
+      "zhTW": "卸下虎符",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.confirm_confiscate",
+      "zhTW": "強行沒收虎符",
+      "screen": "general",
+      "maxWidth": 14,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.yes",
+      "zhTW": "✓ 確認",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.no",
+      "zhTW": "✕ 取消",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.failed",
+      "zhTW": "沒有變更，請再試一次",
+      "screen": "general",
+      "maxWidth": 24,
+      "note": "虎符裝卸"
+    },
+    {
+      "key": "ui.tally.slot.loyalty",
+      "zhTW": "忠誠 {0} → {1}",
+      "screen": "general",
+      "maxWidth": 20,
+      "note": "虎符裝卸"
+    }
+  ]
+}

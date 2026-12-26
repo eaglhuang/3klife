@@ -851,6 +851,7 @@
     "ui.governor.ux.troops_cap",
     "battle.timelimit.foe_city",
     "ui.academy.mobile.start",
-    "ui.academy.mobile.preview_mentor"
+    "ui.academy.mobile.preview_mentor",
+    "ui.tally.slot.rank"
   ]
 }
