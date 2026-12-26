@@ -7,6 +7,7 @@
 import type { MailItem } from './MailboxModel';
 import { mailSummary, nextMail } from './MailboxModel';
 import type { MailboxT } from './MailboxText';
+import { porcelainMail } from './MailboxSkin';
 import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxPager, uxRows, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export const MAIL_BG = 'life/scenes/gov_office';
@@ -179,6 +180,11 @@ function drawOpen(f: UxFrame, out: UxItem[], area: UxRect, m: MailItem, next: Ma
 }
 
 export function mailboxScreen(width: number, height: number, view: MailboxView, t: MailboxT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+    const screen = mailboxDraft(width, height, view, t, insets);
+    return { frame: screen.frame, items: porcelainMail(screen.items) };
+}
+
+function mailboxDraft(width: number, height: number, view: MailboxView, t: MailboxT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
     const f = uxFrame(width, height, insets);
     const p = f.portrait;
     const out = uxBackdrop(f, MAIL_BG);

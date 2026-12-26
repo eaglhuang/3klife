@@ -258,5 +258,18 @@ export function createCoreUxMailboxSuite(): TestSuite {
         assert.equals('已譯', mailboxText(() => '已譯')('ui.mailbox.back'));
     });
 
+    suite.test('整頁白瓷：沒有深咖啡底，白底上的字用深色，標籤字維持淺色', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const drawn = mailboxScreen(w, h, { items: [life('g1'), ...notes()], openKey: 'life:g1', page: 0, answered: false, findable: true }, t).items;
+            drawn.forEach((d, i) => {
+                if (d.k === 'button') assert.isTrue(!!d.paint, d.name);
+                if (d.k === 'box' && (d.style === 'header' || d.style === 'paper')) assert.isTrue(!!d.paint, d.style);
+                if (d.k !== 'text' || (d.color !== 'cream' && d.color !== 'dim')) return;
+                const before = drawn[i - 1];
+                assert.equals(before?.k === 'box' && before.style === 'tag', !d.tint, d.text);
+            });
+        }
+    });
+
     return suite;
 }
