@@ -1,5 +1,6 @@
 // @spec-source → docs/ui-ux/ui-kit-interface.md (doc_other_4292)
 /** LobbyGuideSpeech — 大廳裡的一句傳令：擺在首年目標牌正下方，跟著大廳一起開關。 */
+import { LANDSCAPE_CARD_LEFT } from './Year1CardFit';
 import { Node, UITransform, Vec3 } from 'cc';
 import { mountUiSpeech, splitSpeaker, type UiSpeechFace, type UiSpeechHandle } from '../kit/UiSpeech';
 import { uiHostInsets, uiHostSize, uiPx } from '../kit/UiKitNodes';
@@ -23,7 +24,8 @@ export function showLobbyGuideSpeech(hall: Node, card: Node | null, message: str
     const gap = uiPx(8);
     const landscape = size.width > size.height;
     const width = landscape ? Math.min(uiPx(LANDSCAPE_WIDTH), size.width * 0.5) : size.width - uiPx(PORTRAIT_LEFT) - gap;
-    mine.place(landscape ? -width / 2 : -size.width / 2 + uiPx(PORTRAIT_LEFT), (bottomOf(hall, card) ?? size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP)) - gap, width);
+    // 橫拿靠左上（名牌、目標牌下面，讓開祭／圖鈕），不壓畫面中間
+    mine.place(landscape ? -size.width / 2 + LANDSCAPE_CARD_LEFT : -size.width / 2 + uiPx(PORTRAIT_LEFT), (bottomOf(hall, card) ?? size.height / 2 - uiHostInsets(hall).top - uiPx(landscape ? NO_CARD_TOP / 2 : NO_CARD_TOP)) - gap, width);
     return mine;
 }
 
