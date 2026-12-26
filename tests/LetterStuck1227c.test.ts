@@ -2,7 +2,7 @@
  * 1227-c：開場信「啟動宿命轉蛋」按了沒反應。用真的 LobbyScene 接線與整頁信（UiPopup／UiButton），
  * 照 Cocos 規則（最上面收點擊的節點吃掉觸控）點點看；另驗存檔永不回應時開場按鈕仍往下。
  */
-import { BlockInputEvents, Button, Node, UITransform } from 'cc';
+import { BlockInputEvents, Button, Label, Node, UITransform } from 'cc';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -350,16 +350,22 @@ export function createLetterStuck1227cSuite(): TestSuite {
         assert.isFalse(f.events.includes('destiny-locked'));
     }));
 
-    suite.test('大廳接線：抽池重試視窗第一次只有重試，之後多一顆重新整理且真的重載', () => withLobby(true, async ({ scene, lobby }) => {
+    suite.test('大廳接線：抽池重試視窗第一次只有再等等，之後多一顆重新整理且真的重載', () => withLobby(true, async ({ scene, lobby }) => {
         const ask = lobby._openingPanels._ports.askDestinyRollRetry as (retried: boolean) => Promise<void>;
         const modal = (): Node => scene.children.filter(c => c.name.includes('destiny-roll-retry')).pop()!;
         const buttons = (): Node[] => modal().children[0].children.filter(c => c.name.startsWith('Button'));
         const button = Button as unknown as Loose;
         const oldButton = { Transition: button.Transition, EventType: button.EventType };
         Object.assign(button, { Transition: { NONE: 0 }, EventType: { CLICK: 'click' } });
+        // Label 的 string 依序是標題、內文、各鈕
+        const texts = (node: Node): string[] => node.children.reduce<string[]>((all, c) => {
+            const text = (c.getComponent(Label) as unknown as { string?: string } | null)?.string;
+            return all.concat(text ? [text] : [], texts(c));
+        }, []);
         let resumed = 0;
         void ask(false).then(() => { resumed++; });
         assert.equals(1, buttons().length);
+        assert.equals('連線較慢|連線有點慢，正在等結果…|再等等', texts(modal()).join('|'));
         make(scene, 'DestinyPoolHost');
         lobby._keepOpeningOnTop();
         assert.equals(modal(), scene.children[scene.children.length - 1], '視窗蓋在開場畫面上');
@@ -372,6 +378,7 @@ export function createLetterStuck1227cSuite(): TestSuite {
         try {
             void ask(true).then(() => { resumed++; });
             assert.equals(2, buttons().length);
+            assert.equals('連線較慢|連線有點慢，正在等結果…|重新整理|再等等', texts(modal()).join('|'));
             buttons()[0].emit(Button.EventType.CLICK);
             await flush();
             assert.equals(1, reloads);
