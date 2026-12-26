@@ -43,3 +43,48 @@ export function placeBubble(speakerX: number, headY: number, w: number, h: numbe
     const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
     return { x, y, tipX, tipY: headY - 8 };
 }
+
+/** 擺不下時依序縮小的倍率 */
+const CLEAR_SCALES = [1, 0.85, 0.72] as const;
+
+/**
+ * 不蓋住 crowd（街坊、狗）的落點：往旁邊或往上挪，再不行就縮小；都擺不下回 null（那一則先不顯示）。
+ * 不往說話者頭頂以下擺（會蓋到自己的臉）。沒有 crowd 時同 placeBubble。
+ */
+export function placeBubbleClear(
+    speakerX: number, headY: number, w: number, h: number, view: BubbleView,
+    others: readonly BubbleRect[], crowd: readonly BubbleRect[],
+): (BubblePlacement & { scale: number }) | null {
+    if (!crowd.length) return { ...placeBubble(speakerX, headY, w, h, view, others), scale: 1 };
+    for (const scale of CLEAR_SCALES) {
+        const bw = w * scale;
+        const bh = h * scale;
+        const clampX = (v: number): number => Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN - bw, v));
+        const clampY = (v: number): number => Math.max(view.b + BUBBLE_MARGIN, Math.min(view.t - BUBBLE_MARGIN - bh, v));
+        const floor = Math.min(headY, clampY(headY));
+        const xs = [speakerX - bw / 2, speakerX - bw * 1.1, speakerX + bw * 0.1];
+        const ys = [headY];
+        crowd.forEach((c) => { xs.push(c.x - bw - STACK_GAP, c.x + c.w + STACK_GAP); ys.push(c.y + c.h + STACK_GAP); });
+        others.forEach((o) => ys.push(o.y + o.h + STACK_GAP));
+        let best: { x: number; y: number; cost: number } | null = null;
+        for (const rawX of xs) {
+            const x = clampX(rawX);
+            // 離說話者太遠，尾巴指不到
+            if (speakerX < x - bw * 0.25 || speakerX > x + bw * 1.25) continue;
+            for (const rawY of ys) {
+                const y = clampY(rawY);
+                if (y < floor) continue;
+                const box = { x, y, w: bw, h: bh };
+                if (crowd.some((c) => box.x < c.x + c.w && c.x < box.x + box.w && box.y < c.y + c.h && c.y < box.y + box.h)) continue;
+                if (others.some((o) => bubbleConflict(box, o))) continue;
+                const cost = Math.abs(x + bw / 2 - speakerX) + Math.abs(y - headY);
+                if (!best || cost < best.cost) best = { x, y, cost };
+            }
+        }
+        if (best) {
+            const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
+            return { x: best.x, y: best.y, tipX, tipY: headY - 8, scale };
+        }
+    }
+    return null;
+}

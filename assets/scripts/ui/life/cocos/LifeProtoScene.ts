@@ -6304,14 +6304,22 @@ export class LifeProtoScene extends Component {
 
     /** 玩家的大街：派人走動、安排雙人聊天；回傳哪些人由它指揮、走近時的走速 */
     /** 畫面上看得到的範圍（街的座標，扣掉頂欄）；小劇場拉近時用拉近後的範圍 */
-    private bubbleView(): { l: number; r: number; b: number; t: number; zoom: number; font: number } {
+    private bubbleView(): { l: number; r: number; b: number; t: number; zoom: number; font: number; crowd: TalkRect[] } {
         const z = this.storyZoom;
         const k = z ? STORY_ZOOM : 1;
         const px = z ? this.storyCamX(z.x) : this.panX;
         const py = z ? z.y * (1 - k) : 0;
         // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
         const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
-        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font };
+        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.residentBlocks() };
+    }
+
+    /** 街坊（含腳下名字牌）與大黃犬佔的框；不在大街上是空的 */
+    private residentBlocks(): TalkRect[] {
+        if (!this.residents || this.practiceSceneId !== STREET_SCENE_ID) return [];
+        const out = this.residents.rects().map((r) => ({ x: r.x, y: r.y - r.h * 0.2, w: r.w, h: r.h * 1.2 }));
+        const dog = this.residents.dogRect();
+        return dog ? out.concat(dog) : out;
     }
 
     private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
