@@ -75,9 +75,9 @@ export function createLifeStreetPasserbySkitSuite(): TestSuite {
         // 只填場景算站位要用的欄位；版面故意給 portrait=false（世界寬大於高時版面就是這樣）
         const self = Object.create(LifeProtoScene.prototype);
         Object.assign(self, {
-            w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true,
+            w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true, actors: [],
             layout: { portrait: false, ground: { x: -worldW / 2, y: -h / 2, w: worldW, h: h * 0.2 } },
-            civilians: { place: (band: Band, inside?: boolean) => { placed = { band, inside }; } },
+            civilians: { setMaxVisible: () => {}, place: (band: Band, inside?: boolean) => { placed = { band, inside }; } },
         });
         const spots = self.streetSpots([{ id: 'a', sceneId: 'mkt_street', shown: true }, { id: 'b', sceneId: 'mkt_street', shown: true }]);
         self.placePasserby();
