@@ -11,7 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
-import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, Tween, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
@@ -333,6 +333,7 @@ import { EMPTY_DUTY, offDutyScene, planDuty, shiftIconPath, type DutyBoard } fro
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
 import { venueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { VENUE_CAMERA_REST, VENUE_PAN_SEC, venueArtPointX, venueArtTransform } from '../LifeVenueCamera';
 import { FriendshipService, friendshipTierOf } from '../../../core/services/FriendshipService';
 import { createVenueFillCache, isShopOpenAt, pickBackfill, VENUE_FILL_MIN, venueFillOnEnter, type VenueFillCandidate, type VenueFillInput } from '../LifeVenueFill';
 import { BloodlineGraph } from '../../../core/services/BloodlineGraph';
@@ -4116,22 +4117,44 @@ export class LifeProtoScene extends Component {
         const r = this.isShopInterior()
             ? venueArtRect(venueSlotsJson as unknown as VenueSlotsFile, this.practiceSceneId, this.w, this.h)
             : { x: -ww / 2, y: -this.h / 2, w: ww, h: this.h };
-        placeBox(this.artNode, r.x, r.y, r.w, r.h);
-        this.artBaseY = r.y;
+        this.artBase = { x: r.x, y: r.y, w: r.w };
+        this.artNode.getComponent(UITransform)!.setContentSize(r.w, r.h);
+        this.applyVenueArtCamera(false);
         return r;
     }
 
-    private artBaseY = 0;
+    /** 底圖照小人層的鏡頭擺；animate 時平移與放大走短動畫（上移量立即到位） */
+    private applyVenueArtCamera(animate: boolean): void {
+        if (!this.artNode?.isValid) return;
+        const cam = this.venueFigures?.camera ?? VENUE_CAMERA_REST;
+        const to = venueArtTransform(this.artBase, cam);
+        Tween.stopAllByTarget(this.artNode);
+        if (!animate) {
+            this.artNode.setScale(to.scale, to.scale, 1);
+            this.artNode.setPosition(to.x, to.y, 0);
+            return;
+        }
+        this.artNode.setPosition(this.artNode.position.x, this.artNode.position.y + cam.dy - this.artCamDy, 0);
+        tween(this.artNode).to(VENUE_PAN_SEC, { position: new Vec3(to.x, to.y, 0), scale: new Vec3(to.scale, to.scale, 1) }, { easing: 'sineOut' }).start();
+    }
+
+    private artBase = { x: 0, y: 0, w: 1 };
+    private artCamDy = 0;
+    /** 最後點的店內小人（狀態卡的對象） */
+    private venueCardId: string | null = null;
     /** 開著的店內狀態卡版面；null＝沒開 */
     private venueCardAt: VenueCardLayout | null = null;
     private slotSkipRect: FindRect | null = null;
     private spotKey = '';
 
-    /** 開卡：底圖和小人一起上移讓位，信封改到右上；收卡復位 */
+    /** 開卡：底圖和小人一起上移讓位（橫拿靠右的人再左移），信封改到右上；收卡復位 */
     private onVenueCard(at: VenueCardLayout | null): void {
         this.venueCardAt = at;
-        const dy = this.venueFigures?.lift(at?.blockTop ?? null) ?? 0;
-        if (this.artNode?.isValid) this.artNode.setPosition(this.artNode.position.x, this.artBaseY + dy, 0);
+        const prevDx = this.venueFigures?.camera.dx ?? 0;
+        const prevDy = this.venueFigures?.camera.dy ?? 0;
+        const cam = this.venueFigures?.lift(at?.blockTop ?? null, this.venueCardId) ?? VENUE_CAMERA_REST;
+        this.artCamDy = prevDy;
+        this.applyVenueArtCamera(cam.dx !== 0 || prevDx !== 0);
         this.syncMailEntry();
     }
 
@@ -4141,7 +4164,10 @@ export class LifeProtoScene extends Component {
         const rects = this.venueFigures?.hitRects() ?? [];
         const faces = this.venueFigures?.faceRects() ?? [];
         const avoid = this.practiceSpotObstacles();
-        const key = JSON.stringify([rects, faces, avoid]);
+        // 熱點是畫在底圖上的東西，跟著底圖的平移與放大走
+        const artX = this.artNode.position.x;
+        const artScale = this.artNode.scale.x;
+        const key = JSON.stringify([rects, faces, avoid, artX, artScale]);
         if (key === this.spotKey) return;
         this.spotKey = key;
         // 放好一個就讓下一個避開它，熱點之間不互疊
@@ -4149,8 +4175,9 @@ export class LifeProtoScene extends Component {
         for (const ps of this.practiceSpots) {
             const base = ps.base;
             if (!base || !ps.node.active) continue;
+            const x = venueArtPointX(base.x + this.panX + base.w / 2, this.artBase.x, artX, artScale) - base.w / 2;
             const side = 44 * unitOf(this.w, this.h);
-            const to = placeSpot({ ...base, x: base.x + this.panX }, rects, this.w, this.h, faces, [...avoid, ...placed], side);
+            const to = placeSpot({ ...base, x }, rects, this.w, this.h, faces, [...avoid, ...placed], side);
             placed.push(to.hit);
             // 縮小過的木牌讓字跟著縮，不凸出牌外
             ps.label.overflow = to.node.w < base.w || to.node.h < base.h ? Label.Overflow.SHRINK : Label.Overflow.NONE;
@@ -4276,6 +4303,7 @@ export class LifeProtoScene extends Component {
         if (!a) return;
         // 一次一焦點：狀態卡出來就不冒泡
         this.venueFigures?.hush();
+        this.venueCardId = id;
         this.venueCardHost().open(id);
     }
 
