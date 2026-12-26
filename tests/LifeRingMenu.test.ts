@@ -1,0 +1,49 @@
+/** LifeRingMenu：依交情出動作、按鈕排位避讓、旁人讓位（純邏輯） */
+import { assert, TestSuite } from './TestRunner';
+import { circleHitsRect, circleInside, circlesHit, ringActions, ringLayout, ringPush } from '../assets/scripts/ui/life/LifeRingMenuModel';
+
+export function createLifeRingMenuSuite(): TestSuite {
+    const suite = new TestSuite('LifeRingMenu (點人環形選單)');
+
+    suite.test('依交情出動作，超過交情的不列，最多 6 顆', () => {
+        assert.equals('talk,gift,greet,smile', ringActions({ bond: 0 }).join());
+        assert.equals('talk,gift,greet,smile,handshake,ask', ringActions({ bond: 20 }).join());
+        assert.equals('talk,gift,greet,highfive,hug,handshake', ringActions({ bond: 40 }).join());
+        assert.equals('apologize,glare,gift', ringActions({ bond: -20 }).join());
+        assert.isTrue(ringActions({ bond: 0, family: true, ownChild: true }).indexOf('pat') >= 0);
+        assert.isTrue(ringActions({ bond: 0, family: true }).indexOf('pat') < 0);
+    });
+
+    suite.test('直橫與四邊四角：>=56px、不超框、不互疊、不蓋頭與名牌', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const area = { x: -w / 2, y: -h / 2 + 80, w, h: h - 140 };
+            for (const fx of [0.02, 0.5, 0.98]) for (const fy of [0.05, 0.5, 0.95]) {
+                const head = { x: area.x + 30 + (area.w - 60) * fx, y: area.y + 60 + (area.h - 90) * fy, r: 30 };
+                const name = { x: head.x - 39, y: head.y - 60, w: 78, h: 30 };
+                const { d, buttons } = ringLayout({ head, area, keepOut: [name], count: 6, unit: 1 });
+                const at = `${w}x${h} ${fx},${fy}`;
+                assert.isTrue(d >= 56, at);
+                assert.equals(6, buttons.length, at);
+                buttons.forEach((b, i) => {
+                    const c = { x: b.x, y: b.y, r: d / 2 };
+                    assert.isTrue(circleInside(c, area) && !circlesHit(c, head) && !circleHitsRect(c, name), `蓋到或超框 ${at}`);
+                    for (const o of buttons.slice(i + 1)) assert.isTrue(Math.hypot(o.x - b.x, o.y - b.y) >= d - 1e-6, `互疊 ${at}`);
+                });
+            }
+        }
+    });
+
+    suite.test('被蓋到的旁人讓開且不出界；沒蓋到的不動', () => {
+        const area = { x: -195, y: -340, w: 390, h: 700 };
+        const head = { x: 0, y: 0, r: 30 };
+        const layout = ringLayout({ head, area, keepOut: [], count: 6, unit: 1 });
+        const b = layout.buttons[0];
+        const shifts = ringPush(layout, head, area, [{ id: 'near', x: b.x, y: b.y, r: 24 }, { id: 'far', x: 0, y: -300, r: 24 }]);
+        assert.equals('near', shifts.map((s) => s.id).join());
+        const moved = { x: b.x + shifts[0].dx, y: b.y + shifts[0].dy, r: 24 };
+        assert.isTrue(circleInside(moved, area));
+        assert.isTrue(!layout.buttons.some((o) => circlesHit({ x: o.x, y: o.y, r: layout.d / 2 }, moved)));
+    });
+
+    return suite;
+}

@@ -1,0 +1,118 @@
+/**
+ * LifeRingMenuModel — 點人環形選單的純邏輯（不依賴 cc、無中文）：依交情出動作、按鈕排位、旁人讓位。
+ * 座標：任一平面，y 往上；unit＝1 CSS px 等於多少設計單位。
+ */
+export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare';
+
+export interface RingBondFacts { bond: number; family?: boolean; ownChild?: boolean }
+
+/** 門檻沿用友誼五階（20 相識、40 好友）與宿敵值 -20 */
+export const RING_ACQUAINTANCE = 20;
+export const RING_FRIEND = 40;
+export const RING_HOSTILE = -20;
+export const RING_MAX = 6;
+
+/** 超過交情的不列出；固定三顆先放，高階動作優先，最多 6 顆 */
+export function ringActions(f: RingBondFacts): RingActionId[] {
+    if (!f.family && f.bond <= RING_HOSTILE) return ['apologize', 'glare', 'gift'];
+    const out: RingActionId[] = ['talk', 'gift', 'greet'];
+    if (f.family) out.push('hug', ...(f.ownChild ? ['pat' as const] : []), 'highfive', 'handshake', 'smile');
+    else if (f.bond >= RING_FRIEND) out.push('highfive', 'hug', 'handshake', 'ask', 'smile');
+    else if (f.bond >= RING_ACQUAINTANCE) out.push('smile', 'handshake', 'ask');
+    else out.push('smile');
+    return out.slice(0, RING_MAX);
+}
+
+export interface RingRect { x: number; y: number; w: number; h: number } // 左下角＋寬高
+export interface RingCircle { x: number; y: number; r: number }
+export interface RingPoint { x: number; y: number }
+
+export const RING_D_CSS = 60;
+const RING_GAP_CSS = 6;
+
+export interface RingInput {
+    head: RingCircle;
+    area: RingRect;
+    /** 名牌、資訊條等不可蓋的區塊 */
+    keepOut: readonly RingRect[];
+    count: number;
+    unit: number;
+}
+
+export interface RingLayout { d: number; buttons: RingPoint[] }
+
+export function circleHitsRect(c: RingCircle, r: RingRect): boolean {
+    const dx = c.x - Math.max(r.x, Math.min(c.x, r.x + r.w));
+    const dy = c.y - Math.max(r.y, Math.min(c.y, r.y + r.h));
+    return dx * dx + dy * dy < c.r * c.r - 1e-6;
+}
+
+export function circlesHit(a: RingCircle, b: RingCircle): boolean {
+    return Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1e-6;
+}
+
+export function circleInside(c: RingCircle, a: RingRect): boolean {
+    return c.x - c.r >= a.x && c.x + c.r <= a.x + a.w && c.y - c.r >= a.y && c.y + c.r <= a.y + a.h;
+}
+
+/** 頭的周圍排一圈：先朝上，靠邊就轉向畫面內側；擺不下就加大半徑 */
+export function ringLayout(i: RingInput): RingLayout {
+    const d = RING_D_CSS * i.unit;
+    const gap = RING_GAP_CSS * i.unit;
+    const free = (p: RingPoint, taken: RingPoint[]): boolean => {
+        const c = { x: p.x, y: p.y, r: d / 2 };
+        return circleInside(c, i.area) && !circlesHit(c, i.head) && !i.keepOut.some((k) => circleHitsRect(c, k))
+            && !taken.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < d);
+    };
+    const min = i.head.r + d / 2 + gap;
+    for (let radius = min; radius <= min + d * 2.5; radius += 6 * i.unit) {
+        const step = 2 * Math.asin(Math.min(1, (d + gap) / (2 * radius)));
+        if (i.count * step > Math.PI * 2) continue;
+        for (let k = 0; k <= 36; k++) {
+            const turn = (k % 2 === 1 ? (k + 1) / 2 : -k / 2) * (Math.PI / 18);
+            const buttons: RingPoint[] = [];
+            for (let n = 0; n < i.count; n++) {
+                const a = Math.PI / 2 + turn + ((i.count - 1) / 2 - n) * step;
+                const p = { x: i.head.x + radius * Math.cos(a), y: i.head.y + radius * Math.sin(a) };
+                if (!free(p, buttons)) break;
+                buttons.push(p);
+            }
+            if (buttons.length === i.count) return { d, buttons };
+        }
+    }
+    // 保底：整個範圍掃格子，取離頭最近的空位
+    const cells: RingPoint[] = [];
+    for (let y = i.area.y + d / 2; y <= i.area.y + i.area.h - d / 2; y += d + gap) {
+        for (let x = i.area.x + d / 2; x <= i.area.x + i.area.w - d / 2; x += d + gap) cells.push({ x, y });
+    }
+    const near = (p: RingPoint): number => Math.hypot(p.x - i.head.x, p.y - i.head.y);
+    cells.sort((a, b) => near(a) - near(b));
+    const buttons: RingPoint[] = [];
+    for (const p of cells) if (buttons.length < i.count && free(p, buttons)) buttons.push(p);
+    return { d, buttons };
+}
+
+export interface RingNeighbor extends RingCircle { id: string }
+export interface RingShift { id: string; dx: number; dy: number }
+
+/** 被按鈕蓋到的旁人往外讓開（位移最小者優先）；沒位置就不動 */
+export function ringPush(layout: RingLayout, head: RingCircle, area: RingRect, neighbors: readonly RingNeighbor[]): RingShift[] {
+    const buttons = layout.buttons.map((b) => ({ x: b.x, y: b.y, r: layout.d / 2 }));
+    const covered = (c: RingCircle): boolean => buttons.some((b) => circlesHit(b, c));
+    const out: RingShift[] = [];
+    for (const n of neighbors) {
+        if (!covered(n)) continue;
+        const base = Math.atan2(n.y - head.y, n.x - head.x);
+        const from = Math.hypot(n.x - head.x, n.y - head.y);
+        let found: RingShift | null = null;
+        for (let extra = 0; !found && extra <= layout.d * 5; extra += layout.d / 6) {
+            for (let k = 0; !found && k <= 18; k++) {
+                const a = base + (k % 2 === 1 ? (k + 1) / 2 : -k / 2) * (Math.PI / 9);
+                const c = { x: head.x + (from + extra) * Math.cos(a), y: head.y + (from + extra) * Math.sin(a), r: n.r };
+                if (circleInside(c, area) && !covered(c) && !circlesHit(c, head)) found = { id: n.id, dx: c.x - n.x, dy: c.y - n.y };
+            }
+        }
+        if (found) out.push(found);
+    }
+    return out;
+}
