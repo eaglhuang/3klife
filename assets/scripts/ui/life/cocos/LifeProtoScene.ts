@@ -5593,6 +5593,7 @@ export class LifeProtoScene extends Component {
         this.pageReopeners[MARKET_SELL_PANEL] = () => this.openMarketSell();
         const root = newUiNode(MARKET_SELL_PANEL, this.node);
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
         const panel = root.addComponent(LifeMarketSellPanel);
         // 庫房沒成品時，空狀態的「去看生活技能」：面板先關閉，再開生活技能練習選項頁（PROG-2-11030 接線）
         panel.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, onGoSkills: () => this.openSkillPractice() });
@@ -5621,6 +5622,7 @@ export class LifeProtoScene extends Component {
             const fresh = newUiNode(ENCOUNTER_PANEL, this.node);
             root = fresh;
             fresh.getComponent(UITransform)!.setContentSize(this.w, this.h);
+            fresh.setPosition(-this.w / 2, -this.h / 2, 0);
             const panel = fresh.addComponent(LifeEncounterPanel);
             panel.build(fresh, {
                 t: this.t,

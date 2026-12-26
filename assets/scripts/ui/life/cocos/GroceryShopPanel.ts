@@ -12,7 +12,9 @@ import { tapGuard } from '../../../core/systems/TapGuardCore';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
-import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
+import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, onTapButton, placeBox, setBoxColor } from './LifeUiKit';
+import { makePager, type Pager } from './LifeListingBoardPanel';
+import { pageRange } from '../LifeListingBoardModel';
 import type { Translate } from './LifePanelView';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
@@ -45,6 +47,16 @@ export interface GroceryShopPanelDeps {
 
 interface RowNodes { root: Node; name: Label; info: Label; btn: Node; btnLabel: Label }
 
+const ROW_H = 64;
+const ROW_GAP = 8;
+const PAGER_H = 60;
+
+/** 以父節點中心為原點擺放（cx、cy 是子節點中心）；節點錨點都在左下 */
+function placeAt(n: Node, cx: number, cy: number, w: number, h: number): void {
+    const p = n.parent!.getComponent(UITransform)!;
+    placeBox(n, p.width / 2 + cx - w / 2, p.height / 2 + cy - h / 2, w, h);
+}
+
 const { ccclass } = _decorator;
 
 @ccclass('GroceryShopPanel')
@@ -58,6 +70,9 @@ export class GroceryShopPanel extends Component {
     private practiceRoot!: Node;
     private msg!: Label;
     private silverLabel!: Label;
+    private pager!: Pager;
+    private page = 0;
+    private perPage = 1;
 
     /** 建立面板（掛在 parent 底下，全螢幕遮罩＋中央面板） */
     public static open(parent: Node, deps: GroceryShopPanelDeps): GroceryShopPanel {
@@ -78,27 +93,29 @@ export class GroceryShopPanel extends Component {
         const pt = root.parent?.getComponent(UITransform);
         const W = pt ? pt.width : 1280;
         const H = pt ? pt.height : 720;
-        placeBox(root, 0, 0, W, H);
-        makeBox(root, 'Scrim', C_SCRIM);
+        placeBox(root, -W * (pt ? pt.anchorX : 0), -H * (pt ? pt.anchorY : 0), W, H);
+        const scrim = makeBox(root, 'Scrim', C_SCRIM);
+        placeBox(scrim, 0, 0, W, H);
+        onTapButton(scrim, () => undefined); // 吃掉點擊，不穿到後面大街
         const pw = W * 0.6;
         const ph = H * 0.8;
         const panel = makeBox(root, 'Panel', C_PANEL);
-        placeBox(panel, 0, 0, pw, ph);
+        placeAt(panel, 0, 0, pw, ph);
         const t = this.deps.t;
 
         const title = makeLabel(panel, 'Title', 36, C_TEXT);
-        placeBox(title.node, 0, ph * 0.42, pw * 0.9, 56);
+        placeAt(title.node, 0, ph * 0.42, pw * 0.9, 56);
         title.string = t('life.grocery.title');
 
         this.silverLabel = makeLabel(panel, 'Silver', PHONE_MIN_FONT, C_SUB, 'right');
-        placeBox(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
+        placeAt(this.silverLabel.node, pw * 0.2, ph * 0.42, pw * 0.4, 40);
 
         TABS.forEach((id, i) => {
             const btn = makeBox(panel, `Tab_${id}`, C_TAB);
             const lb = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
             lb.string = t(`life.grocery.tab.${id}`);
             const x = -pw * 0.3 + i * pw * 0.3;
-            placeBox(btn, x, ph * 0.32, pw * 0.27, 60);
+            placeAt(btn, x, ph * 0.32, pw * 0.27, 60);
             placeBox(lb.node, 0, 0, pw * 0.27, 60);
             btn.on(Node.EventType.TOUCH_END, () => this.showTab(id));
             this.tabBtns.push(btn);
@@ -106,33 +123,51 @@ export class GroceryShopPanel extends Component {
         });
 
         this.listRoot = newUiNode('List', panel);
-        placeBox(this.listRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
+        placeAt(this.listRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
 
         this.practiceRoot = newUiNode('Practice', panel);
-        placeBox(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
+        placeAt(this.practiceRoot, 0, -ph * 0.06, pw * 0.9, ph * 0.66);
         const hint = makeLabel(this.practiceRoot, 'Hint', PHONE_MIN_FONT, C_SUB);
-        placeBox(hint.node, 0, ph * 0.12, pw * 0.8, 60);
+        placeAt(hint.node, 0, ph * 0.12, pw * 0.8, 60);
         hint.string = t('life.grocery.practice_hint');
         const pbtn = makeBox(this.practiceRoot, 'PracticeBtn', C_BTN);
         const plb = makeLabel(pbtn, 'Text', PHONE_MIN_FONT, C_TEXT);
         plb.string = t('life.grocery.practice_btn');
-        placeBox(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
+        placeAt(pbtn, 0, -ph * 0.05, pw * 0.4, 68);
         placeBox(plb.node, 0, 0, pw * 0.4, 68);
         pbtn.on(Node.EventType.TOUCH_END, () => this.deps.onPractice());
 
         this.msg = makeLabel(panel, 'Msg', PHONE_MIN_FONT, C_SUB);
-        placeBox(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
+        placeAt(this.msg.node, 0, -ph * 0.4, pw * 0.9, 44);
 
         const close = makeBox(panel, 'Close', C_CLOSE);
         const cl = makeLabel(close, 'Text', PHONE_MIN_FONT, C_TEXT);
         cl.string = t('life.grocery.close');
-        placeBox(close, 0, -ph * 0.46, pw * 0.25, 60);
+        placeAt(close, 0, -ph * 0.46, pw * 0.25, 60);
         placeBox(cl.node, 0, 0, pw * 0.25, 60);
         close.on(Node.EventType.TOUCH_END, () => this.deps.onClose());
+
+        // 翻頁列放在訊息列上方；列表放不下的品項與作品分頁看
+        const pagerBottom = -ph * 0.4 + 26;
+        this.pager = makePager(panel, pw * 0.25, ph / 2 + pagerBottom, pw * 0.5, PAGER_H, (delta) => {
+            this.page += delta;
+            this.refresh();
+        });
+        const room = ph * (-0.06 + 0.33) - (pagerBottom + PAGER_H); // 列表上緣到翻頁列上緣
+        this.perPage = Math.max(1, Math.floor((room + ROW_GAP) / (ROW_H + ROW_GAP)));
+    }
+
+    /** 這一頁要畫的那幾件；順便更新翻頁列 */
+    private pageOf<T>(all: readonly T[]): T[] {
+        const range = pageRange(all.length, this.perPage, this.page);
+        this.page = range.page;
+        this.pager.show(range.page, range.pageCount);
+        return all.slice(range.start, range.end);
     }
 
     public showTab(id: GroceryTabId): void {
         this.tab = id;
+        this.page = 0;
         TABS.forEach((tid, i) => {
             setBoxColor(this.tabBtns[i], tid === id ? C_TAB_ON : C_TAB);
         });
@@ -147,11 +182,12 @@ export class GroceryShopPanel extends Component {
         this.silverLabel.string = `${t('life.wallet.silver')}：${this.deps.controller.silver}`;
         if (this.tab === 'buy') this.renderBuy();
         else if (this.tab === 'sell') this.renderSell();
+        else this.pager.show(0, 1);
     }
 
     private renderBuy(): void {
         const t = this.deps.t;
-        const rows: GroceryBuyRow[] = this.deps.controller.buyRows(this.deps.buyFilter);
+        const rows: GroceryBuyRow[] = this.pageOf(this.deps.controller.buyRows(this.deps.buyFilter));
         rows.forEach((r, i) => {
             const row = this.rowAt(i);
             row.name.string = r.special ? `${t(r.nameKey)}  【${t('life.grocery.tag.special')}】` : t(r.nameKey);
@@ -166,7 +202,7 @@ export class GroceryShopPanel extends Component {
 
     private renderSell(): void {
         const t = this.deps.t;
-        const rows: GroceryWorkRow[] = this.deps.controller.sellRows();
+        const rows: GroceryWorkRow[] = this.pageOf(this.deps.controller.sellRows());
         if (rows.length === 0) {
             this.hideRowsFrom(0);
             this.msg.string = t('life.grocery.sell_empty');
@@ -216,18 +252,18 @@ export class GroceryShopPanel extends Component {
         const pt = this.listRoot.getComponent(UITransform);
         const W = pt ? pt.width : 600;
         const H = pt ? pt.height : 400;
-        const rh = 64;
-        const y = H / 2 - rh / 2 - i * (rh + 8);
-        placeBox(root, 0, y, W, rh);
+        const rh = ROW_H;
+        const y = H / 2 - rh / 2 - i * (rh + ROW_GAP);
+        placeAt(root, 0, y, W, rh);
         const bg = makeBox(root, 'Bg', C_ROW);
         placeBox(bg, 0, 0, W, rh);
         const name = makeLabel(root, 'Name', PHONE_MIN_FONT, C_TEXT, 'left');
-        placeBox(name.node, -W * 0.3, 0, W * 0.4, rh);
+        placeAt(name.node, -W * 0.3, 0, W * 0.4, rh);
         const info = makeLabel(root, 'Info', PHONE_MIN_FONT, C_SUB, 'right');
-        placeBox(info.node, W * 0.12, 0, W * 0.3, rh);
+        placeAt(info.node, W * 0.12, 0, W * 0.3, rh);
         const btn = makeBox(root, 'Btn', C_BTN);
         const btnLabel = makeLabel(btn, 'Text', PHONE_MIN_FONT, C_TEXT);
-        placeBox(btn, W * 0.36, 0, W * 0.18, rh - 12);
+        placeAt(btn, W * 0.36, 0, W * 0.18, rh - 12);
         placeBox(btnLabel.node, 0, 0, W * 0.18, rh - 12);
         return { root, name, info, btn, btnLabel };
     }
