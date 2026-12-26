@@ -286,6 +286,8 @@ import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '..
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
+import { hasMinorResident, pickStreetResidents } from '../StreetResidents';
+import { StreetResidentCrowd } from './StreetResidentCrowd';
 import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
@@ -777,6 +779,7 @@ export class LifeProtoScene extends Component {
     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
     private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
+    private residents: StreetResidentCrowd | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -3482,10 +3485,28 @@ export class LifeProtoScene extends Component {
         const worldW = this.streetWorldW();
         const f = this.feetBand(worldW);
         const d = passerbyDiameter(this.w, this.h);
-        this.civilians.setMaxVisible(passerbyMaxVisible(this.w, this.h));
+        this.syncResidents();
+        // 街坊優先：路人與街坊合計不超過上限
+        this.civilians.setMaxVisible(passerbyMaxVisible(this.w, this.h) - (this.residents?.count ?? 0));
         const avoid = this.passerbyAvoidRects();
-        if (f) this.civilians.place({ x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom }, true, d, avoid);
-        else this.civilians.place(this.layout.ground, false, d, avoid);
+        const band = f ? { x: -worldW / 2, y: f.bottom, w: worldW, h: f.top - f.bottom } : this.layout.ground;
+        this.residents?.layer.place(band, !!f, d, avoid);
+        this.civilians.place(band, !!f, d, avoid.concat(this.residents?.rects() ?? []));
+    }
+
+    /** 依時段與季數換街坊（名單、直徑、語系沒變就不動）；回傳有沒有換 */
+    private syncResidents(): boolean {
+        if (!this.civilians) return false;
+        const list = pickStreetResidents(slotOfSeq(this.slotSeq), this.absSeason(), passerbyMaxVisible(this.w, this.h));
+        const locale = services().i18n.currentLocale;
+        const d = passerbyDiameter(this.w, this.h);
+        const key = list.map((r) => r.id).join() + '|' + locale + '|' + Math.round(d);
+        if (key === this.residents?.key) return false;
+        this.residents?.destroy();
+        this.residents = new StreetResidentCrowd(key, list, this.worldNode, this.actorLayer, d, locale, lifeColor('lifeTealDeep'));
+        const minor = hasMinorResident(list);
+        this.civilians.blocked = (i) => minor && passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i));
+        return true;
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
@@ -3999,6 +4020,7 @@ export class LifeProtoScene extends Component {
     /** 路人補位（進街、季度與時段刷新時）：街上武將＋路人數不足目標人數才補 */
     private backfillPasserby(): void {
         if (!this.civilians) return;
+        if (this.syncResidents()) this.placePasserby();
         const config = parseStreetPasserbyBackfillConfig(streetPasserbyJson);
         const walkingGenerals = this.actors.filter((a) => a.walker.phase === 'walk').length;
         // 早午晚人潮不同：直接設定此時段的可見路人數（多的隱藏、不足補建）
@@ -6046,6 +6068,7 @@ export class LifeProtoScene extends Component {
         this.tickWorkSend(dt);
         this.stepStoryZoom(dt);
         this.civilians?.tick(dt);
+        this.residents?.tick(dt);
         this.passerbyTalk?.tick(dt);
         this.anim.update(dt);
         this.syncWalkFigures(dt);

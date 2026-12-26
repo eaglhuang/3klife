@@ -54,6 +54,7 @@ export class PasserbyTalkLayer {
         private readonly lines: PasserbyLineService,
         private readonly cfg: PasserbyTalkConfig,
         private readonly host: PasserbyTalkHost,
+        private readonly occupationOf: (index: number) => string = (i) => passerbyOccupation(cfg, i),
     ) {
         for (let i = 0; i < cfg.maxBubbles; i++) {
             const node = new Node(`PasserbyBubble${i}`);
@@ -154,7 +155,7 @@ export class PasserbyTalkLayer {
         const epoch = this.epoch;
         const { slotSeq, slot } = this.host.clock();
         const text = await this.lines.line(
-            { id: String(index), occupation: passerbyOccupation(this.cfg, index), seed: index * 5 + 2 },
+            { id: String(index), occupation: this.occupationOf(index), seed: index * 5 + 2 },
             tapped ? tapLineKind(tapCount) : 'idle',
             passerbyMood(index, slotSeq, slot),
         );

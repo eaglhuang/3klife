@@ -76,6 +76,7 @@ export function createLifeStreetPasserbySkitSuite(): TestSuite {
         const self = Object.create(LifeProtoScene.prototype);
         Object.assign(self, {
             w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true, actors: [],
+            syncResidents: () => false,
             layout: { portrait: false, ground: { x: -worldW / 2, y: -h / 2, w: worldW, h: h * 0.2 } },
             civilians: { setMaxVisible: () => {}, place: (band: Band, inside?: boolean) => { placed = { band, inside }; } },
         });

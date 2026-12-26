@@ -1,0 +1,32 @@
+/**
+ * StreetResidents — 大街上放哪些街坊、用哪種職業的大頭與台詞（純函式，不依賴 cc）
+ *
+ *  - 名冊與作息一律來自 core/life/LifeTownResidents；這裡只挑大街（mkt_street）的；
+ *  - 人數超過上限時，指名的街坊（陳伯、阿米）先上；
+ *  - 職業借路人的 8 種大頭（npc_qheads），沒有相近職業的用小販。
+ */
+import { townResidentsAt, type TownResident } from '../../core/life/LifeTownResidents';
+
+const FEATURED_IDS: readonly string[] = ['npc_01', 'npc_02'];
+/** 未滿 18 歲的街坊（驛站小信差、街童） */
+const MINOR_IDS: readonly string[] = ['npc_02', 'npc_20'];
+const OCCUPATION_BY_ID: Readonly<Record<string, string>> = {
+    npc_02: 'student',
+    npc_20: 'student',
+    npc_23: 'patrol_soldier',
+    npc_34: 'patrol_soldier',
+};
+
+export function residentOccupation(id: string): string {
+    return OCCUPATION_BY_ID[id] ?? 'street_vendor';
+}
+
+export function pickStreetResidents(slot: number, seasonsElapsed: number, cap: number): TownResident[] {
+    const here = townResidentsAt(slot, seasonsElapsed).filter((r) => r.scene === 'mkt_street');
+    const featured = here.filter((r) => FEATURED_IDS.indexOf(r.id) >= 0);
+    return featured.concat(here.filter((r) => FEATURED_IDS.indexOf(r.id) < 0)).slice(0, Math.max(0, cap));
+}
+
+export function hasMinorResident(list: readonly TownResident[]): boolean {
+    return list.some((r) => MINOR_IDS.indexOf(r.id) >= 0);
+}

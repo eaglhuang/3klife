@@ -136,6 +136,8 @@ export class CivilianStreetLayer {
     /** 目前方向的人數上限，與最近一次設定的目標人數 */
     private cap = CIVILIAN_STREET.maxVisibleLandscape;
     private lastTarget = 0;
+    /** 這位此刻不能上場（例：街上有未成年街坊時的醉漢、歌女） */
+    public blocked: (index: number) => boolean = () => false;
 
     private constructor(
         private readonly node: Node,
@@ -265,11 +267,16 @@ export class CivilianStreetLayer {
         for (let i = 0; i < this.walkers.length || (n < want && i < want * 3 + 6); i++) {
             if (i >= this.walkers.length) this.addWalkers(1);
             const w = this.walkers[i];
-            w.wanted = !!w.art && n < want;
+            w.wanted = !!w.art && n < want && !this.blocked(i);
             if (w.wanted) n++;
             w.view.root.active = w.wanted && w.ready;
         }
         return n;
+    }
+
+    /** 第 index 位的節點（掛名字牌用） */
+    public nodeOf(index: number): Node | null {
+        return this.walkers[index]?.view.root ?? null;
     }
 
     /** 第 index 位路人用的 Q 圖檔名 */
