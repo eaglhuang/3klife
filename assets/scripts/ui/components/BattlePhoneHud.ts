@@ -30,6 +30,7 @@ import { BattleScenePanel } from './BattleScenePanel';
 import { BattleSupportRowComposite } from './BattleSupportRowComposite';
 import { isGuideCardOpen, setNeedDeployHintTimeLimitBottom } from './NeedDeployHintComposite';
 import { PremiumGlassPanel } from './PremiumGlassPanel';
+import { MaterialPlate } from './MaterialPlate';
 import { StrategistHudComposite } from './StrategistHudComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
 
@@ -746,6 +747,13 @@ export class BattlePhoneHud extends Component {
         label.node.setPosition(0, 0, 0);
         const local = { x: 0, y: 0, w: rect.w, h: rect.h };
         this._glass(box, frame, local, local);
+        // 字多又蓋在血條與按鈕上：玻璃和字之間墊共用深藍資訊板。一層透明度約八成，底下的字仍看得到，所以疊兩層
+        for (const name of ['Back', 'Back2']) {
+            const back = this._child(box, name);
+            back.setSiblingIndex(1);
+            (back.getComponent(UITransform) ?? back.addComponent(UITransform)).setContentSize(w * u, rect.h * u);
+            MaterialPlate.attach(back, { kind: 'info', material: 'titan' });
+        }
     }
 
     private _drawOfficers(frame: BattlePhoneFrame): void {
