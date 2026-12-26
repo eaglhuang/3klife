@@ -1,0 +1,1466 @@
+diff --git a/assets/scripts/ui/components/SeasonNewsPopup.ts b/assets/scripts/ui/components/SeasonNewsPopup.ts
+index f2fb8958a..a97677739 100644
+--- a/assets/scripts/ui/components/SeasonNewsPopup.ts
++++ b/assets/scripts/ui/components/SeasonNewsPopup.ts
+@@ -1,72 +1,15 @@
+-// @spec-source → 每季小報規格書 (doc_spec_1345)；PROG-2-10150
++// @spec-source → 每季小報規格書 (doc_spec_1345)；docs/ui-ux/spec-1227b.md 第四節
+ /**
+  * SeasonNewsPopup — 季末《本季大事記》小報（View 層）。
+- *
+- * - 內容由 SeasonNews 純邏輯備好：三行頭條＋一位武將的吐槽（頭像／對話框重用 PopupGeneralSpeaker）。
+- * - 全程式建構、只建一次：節點掛在宿主（Canvas）底下，之後每次顯示只換文字與頭像，關閉時隱藏不銷毀（物件重用）。
+- * - 版面一律用「小報底板尺寸的比例」；底板大小取可視尺寸的比例，宿主尺寸變了（SIZE_CHANGED）自動重排，不寫死座標。
+- * - 點任意處收起；show() 的 Promise 在收起時完成，呼叫端接著排下一個彈窗（換季彈窗佇列，見規格 §5）。
+- *
+- * Unity 對照：像一個掛在 Canvas 上、RectTransform 全用 anchor 比例的 NewspaperPanel prefab，Show() 回傳 awaitable。
++ * 版面是共用閱讀頁：刊頭＋期號、天下大事、「◆」家內消息、吐槽者頭像；按「返回」收起，
++ * show() 的 Promise 在收起時完成，呼叫端接著排下一個彈窗（換季彈窗佇列，見規格 §5）。
+  */
+-import { Color, Graphics, Label, Node, Tween, tween, UITransform, Vec3, Widget } from 'cc';
++import { Node, UITransform, Widget } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { formatSeasonNewsHeadline, WORLD_NEWS_KIND, type SeasonNewsHeadline } from '../../core/systems/SeasonNews';
+ import { tr } from '../world/anim/WorldMapI18n';
+-import { peekOrientation } from '../core/OrientationManager';
+-import { hidePopupSpeaker, showPopupSpeaker, type PopupSpeakerPlacement } from '../core/PopupGeneralSpeaker';
+-
+-/** 小報底板佔可視尺寸的比例 */
+-export const SEASON_NEWS_PAPER_RATIO = { width: 0.62, height: 0.78 } as const;
+-/** 直屏：依直屏寬度滿版重排（左右各留 3%），字級跟著放大；背景幾乎不透明，不透出大廳字 */
+-export const SEASON_NEWS_PAPER_RATIO_PORTRAIT = { width: 0.94, height: 0.62 } as const;
+-const SHADE_PORTRAIT = new Color(14, 10, 6, 244);
+-/** 頭條各行中心高度（底板高度比例，0＝底、1＝頂） */
+-const HEADLINE_Y = [0.68, 0.54, 0.40] as const;
+-/** 頭條行的行高與字級（底板高度比例） */
+-const HEADLINE_ROW = { fh: 0.12, size: 0.044 } as const;
+-/** 有天下大事時改用緊湊排法：自家頭條最多 3 行、天下大事最多 3 行，中間一行小標 */
+-const WORLD_ROWS = 3;
+-/** 緊湊排法的上下緣（底板高度比例）：報頭分隔線下方到吐槽框上方 */
+-const COMPACT_TOP = 0.75;
+-const COMPACT_BOTTOM = 0.29;
+-const SPEAKER_SLOT = 'news';
+-
+-export interface CompactNewsLayout {
+-    /** 各行中心高度與行高（底板高度比例） */
+-    home: { fy: number; fh: number }[];
+-    caption: { fy: number; fh: number };
+-    world: { fy: number; fh: number }[];
+-    /** 字級（底板高度比例） */
+-    size: number;
+-}
+-
+-/** 自家頭條句子長，留兩行高；天下大事與小標各一行高。行數少時不撐滿，從上往下排 */
+-export function compactNewsLayout(home: number, world: number): CompactNewsLayout {
+-    const unit = Math.min(0.06, (COMPACT_TOP - COMPACT_BOTTOM) / (home * 2 + 1 + world));
+-    let top = COMPACT_TOP;
+-    const take = (n: number): { fy: number; fh: number } => {
+-        const fh = unit * n;
+-        top -= fh;
+-        return { fy: top + fh / 2, fh };
+-    };
+-    const homeRows = Array.from({ length: home }, () => take(2));
+-    const caption = take(1);
+-    return { home: homeRows, caption, world: Array.from({ length: world }, () => take(1)), size: Math.min(0.044, unit / 1.35) };
+-}
+-const SPEAKER_PLACEMENT: PopupSpeakerPlacement = {
+-    avatarX: 0.12, avatarY: 0.17, avatarSize: 0.22,
+-    bubble: { x: 0.58, y: 0.17, width: 0.7, height: 0.2 },
+-};
+-
+-const SHADE = new Color(0, 0, 0, 150);
+-const PAPER_FILL = new Color(238, 224, 190, 255);
+-const PAPER_BORDER = new Color(96, 66, 30, 255);
+-const INK = new Color(48, 34, 20, 255);
+-const INK_SOFT = new Color(112, 88, 54, 255);
+-const ACCENT = new Color(168, 48, 36, 255);
+-/** 明確關閉鈕在底板比例中的位置與大小（點它等同點任意處） */
+-export const SEASON_NEWS_CLOSE_RECT = { fx: 0.84, fy: 0.035, fw: 0.26, fh: 0.07 } as const;
++import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
++import type { ReadingData, ReadingRow } from '../reading/ReadingPageModel';
+ 
+ export interface SeasonNewsView {
+     headlines: readonly SeasonNewsHeadline[];
+@@ -79,80 +22,54 @@ export interface SeasonNewsView {
+     roastLine: string;
+ }
+ 
+-type StopEvent = { propagationStopped?: boolean };
+-
+-interface PlacedLabel {
+-    node: Node;
+-    label: Label;
+-    /** 中心點與寬度（底板比例）、字級（底板高度比例） */
+-    fx: number;
+-    fy: number;
+-    fw: number;
+-    fh: number;
+-    size: number;
++/** 小報內容整理成閱讀頁資料：天下大事在前，家內消息前加「◆」 */
++export function seasonNewsReading(
++    view: Readonly<SeasonNewsView>, t: (key: string, ...args: string[]) => string, worldTitle: string, back: string, nameOf: (id: string) => string,
++): ReadingData {
++    const rows: ReadingRow[] = [];
++    const world = view.headlines.filter((h) => h.kind === WORLD_NEWS_KIND);
++    if (world.length) {
++        rows.push({ id: 'world', kind: 'heading', text: worldTitle });
++        world.forEach((h, i) => rows.push({ id: `world${i}`, text: formatSeasonNewsHeadline(h, t) }));
++    }
++    view.headlines.filter((h) => h.kind !== WORLD_NEWS_KIND).forEach((h, i) => rows.push({ id: `home${i}`, text: `◆ ${formatSeasonNewsHeadline(h, t)}` }));
++    if (view.roasterId) rows.push({ id: 'roast', head: view.roasterId, name: nameOf(view.roasterId) || undefined, text: view.roastLine });
++    return {
++        sub: t('ui.seasonNews.edition', String(view.issueNo), view.seasonLabel),
++        columns: [{ id: 'news', label: '', rows }],
++        back: { node: 'BtnClose', id: 'seasonNews.close', action: 'close', label: back },
++        buttons: [],
++    };
+ }
+ 
+ export class SeasonNewsPopup {
+     private _root: Node | null = null;
+-    private _paper!: Node;
+-    private _paperGraphics!: Graphics;
+-    private _shade!: Graphics;
+-    private _rules!: Graphics;
+-    private _masthead!: PlacedLabel;
+-    private _edition!: PlacedLabel;
+-    private _hint!: PlacedLabel;
+-    private _closeLabel!: PlacedLabel;
+-    private _closeBg!: Graphics;
+-    private _closeBgNode!: Node;
+-    private _rows: PlacedLabel[] = [];
+-    private _worldCaption!: PlacedLabel;
+-    private _worldRows: PlacedLabel[] = [];
+-    /** 目前這期的行數；world 為 0 時用原本三行的排法 */
+-    private _counts = { home: 0, world: 0 };
++    private _page: ReadingPageHandle | null = null;
+     private _resolve: (() => void) | null = null;
+-    private _host: Node | null = null;
+ 
+     get active(): boolean { return !!this._root?.isValid && this._root.active; }
+ 
+     /** 掛在 host（一般傳 Canvas 節點）最上層顯示；同時只會有一張，重複呼叫會先收起前一張 */
+     show(host: Node, view: Readonly<SeasonNewsView>): Promise<void> {
+         this.dismiss();
+-        const root = this._ensureBuilt(host);
+-        const t = (key: string, ...args: string[]) => services().i18n.t(key, ...args);
+-        this._masthead.label.string = t('ui.seasonNews.title');
+-        this._closeLabel.label.string = t('ui.close');
+-        this._edition.label.string = t('ui.seasonNews.edition', String(view.issueNo), view.seasonLabel);
+-        this._hint.label.string = t('ui.seasonNews.hint');
+-        const world = view.headlines.filter((h) => h.kind === WORLD_NEWS_KIND);
+-        const home = view.headlines.filter((h) => h.kind !== WORLD_NEWS_KIND);
+-        const put = (rows: PlacedLabel[], list: readonly SeasonNewsHeadline[]): void => rows.forEach((row, i) => {
+-            const headline = list[i];
+-            row.node.active = !!headline;
+-            row.label.string = headline ? `◆ ${formatSeasonNewsHeadline(headline, t)}` : '';
+-        });
+-        put(this._rows, home);
+-        put(this._worldRows, world);
+-        this._counts = { home: Math.min(home.length, this._rows.length), world: Math.min(world.length, this._worldRows.length) };
+-        this._worldCaption.node.active = world.length > 0;
+-        this._worldCaption.label.string = tr('ui.seasonNews.worldTitle', '天下大事');
++        const root = this._ensureRoot(host);
++        const i18n = services().i18n;
+         root.active = true;
+         root.setSiblingIndex(host.children.length - 1);
+-        this._layout();
+-        if (view.roasterId) {
+-            showPopupSpeaker(this._paper, SPEAKER_SLOT, { generalId: view.roasterId, line: view.roastLine }, SPEAKER_PLACEMENT);
+-        } else {
+-            hidePopupSpeaker(this._paper, SPEAKER_SLOT);
+-        }
+-        // 進場：小報由小放大，一次性
+-        Tween.stopAllByTarget(this._paper);
+-        this._paper.setScale(new Vec3(0.86, 0.86, 1));
+-        tween(this._paper).to(0.22, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
++        this._page = mountReadingPage(root, {
++            key: 'seasonNews',
++            title: () => i18n.t('ui.seasonNews.title'),
++            data: () => seasonNewsReading(view, (key, ...args) => i18n.t(key, ...args), tr('ui.seasonNews.worldTitle', '天下大事'), i18n.tr('ui.kit.back', '返回'),
++                (id) => services().session.roster.find((g) => g.id === id)?.name ?? ''),
++            onAction: () => this.dismiss(),
++        });
+         return new Promise<void>((resolve) => { this._resolve = resolve; });
+     }
+ 
+-    /** 收起（不銷毀節點，下次重用）並完成 show() 的 Promise */
++    /** 收起並完成 show() 的 Promise */
+     dismiss(): void {
+-        if (this._paper?.isValid) Tween.stopAllByTarget(this._paper);
++        this._page?.destroy();
++        this._page = null;
+         if (this._root?.isValid) this._root.active = false;
+         const done = this._resolve;
+         this._resolve = null;
+@@ -162,142 +79,23 @@ export class SeasonNewsPopup {
+     /** 場景離開時真正銷毀 */
+     dispose(): void {
+         this.dismiss();
+-        if (this._host?.isValid) this._host.off(Node.EventType.SIZE_CHANGED, this._layout, this);
+         if (this._root?.isValid) this._root.destroy();
+         this._root = null;
+-        this._host = null;
+     }
+ 
+-    private _ensureBuilt(host: Node): Node {
+-        if (this._root?.isValid && this._host === host) return this._root;
++    /** 外層節點固定叫 SeasonNewsPopup：彈窗判定與自動測試靠這個名字 */
++    private _ensureRoot(host: Node): Node {
++        if (this._root?.isValid && this._root.parent === host) return this._root;
+         if (this._root) this.dispose();
+-        const layer = host.layer;
+         const root = new Node('SeasonNewsPopup');
+-        root.layer = layer;
+-        root.addComponent(UITransform);
+-        // 吃掉點擊並收起：遮罩與底板都一樣，避免點穿到大廳
+-        root.on(Node.EventType.TOUCH_END, (event?: StopEvent) => { if (event) event.propagationStopped = true; this.dismiss(); });
++        root.layer = host.layer;
++        const size = host.getComponent(UITransform);
++        root.addComponent(UITransform).setContentSize(size?.width ?? 0, size?.height ?? 0);
+         const widget = root.addComponent(Widget);
+         widget.isAlignLeft = widget.isAlignRight = widget.isAlignTop = widget.isAlignBottom = true;
+         widget.left = widget.right = widget.top = widget.bottom = 0;
+-
+-        const shadeNode = this._child(root, 'Shade');
+-        this._shade = shadeNode.addComponent(Graphics);
+-
+-        const paper = this._child(root, 'Paper');
+-        this._paper = paper;
+-        this._paperGraphics = paper.addComponent(Graphics);
+-        this._rules = this._child(paper, 'Rules').addComponent(Graphics);
+-
+-        this._masthead = this._placed(paper, 'Masthead', 0.5, 0.9, 0.9, 0.13, 0.085, INK, Label.HorizontalAlign.CENTER);
+-        this._edition = this._placed(paper, 'Edition', 0.5, 0.815, 0.9, 0.06, 0.036, INK_SOFT, Label.HorizontalAlign.CENTER);
+-        this._rows = HEADLINE_Y.map((fy, i) => this._placed(paper, `Headline${i + 1}`, 0.5, fy, 0.86, HEADLINE_ROW.fh, HEADLINE_ROW.size, INK, Label.HorizontalAlign.LEFT));
+-        this._worldCaption = this._placed(paper, 'WorldCaption', 0.5, 0.5, 0.86, 0.05, 0.036, ACCENT, Label.HorizontalAlign.LEFT);
+-        this._worldRows = Array.from({ length: WORLD_ROWS }, (_v, i) => this._placed(paper, `WorldNews${i + 1}`, 0.5, 0.5, 0.86, 0.05, 0.036, INK, Label.HorizontalAlign.LEFT));
+-        this._hint = this._placed(paper, 'Hint', 0.36, 0.035, 0.6, 0.05, 0.034, INK_SOFT, Label.HorizontalAlign.CENTER);
+-        this._closeBgNode = this._child(paper, 'CloseBg');
+-        this._closeBg = this._closeBgNode.addComponent(Graphics);
+-        this._closeLabel = this._placed(paper, 'CloseLabel', SEASON_NEWS_CLOSE_RECT.fx, SEASON_NEWS_CLOSE_RECT.fy, SEASON_NEWS_CLOSE_RECT.fw, SEASON_NEWS_CLOSE_RECT.fh, 0.04, PAPER_FILL, Label.HorizontalAlign.CENTER);
+-        this._closeLabel.label.overflow = Label.Overflow.SHRINK;
+-
+         host.addChild(root);
+-        host.on(Node.EventType.SIZE_CHANGED, this._layout, this);
+         this._root = root;
+-        this._host = host;
+         return root;
+     }
+-
+-    private _child(parent: Node, name: string): Node {
+-        const node = new Node(name);
+-        node.layer = parent.layer;
+-        node.addComponent(UITransform);
+-        parent.addChild(node);
+-        return node;
+-    }
+-
+-    private _placed(parent: Node, name: string, fx: number, fy: number, fw: number, fh: number, size: number, color: Color, align: number): PlacedLabel {
+-        const node = this._child(parent, name);
+-        const label = node.addComponent(Label);
+-        label.color = color;
+-        label.overflow = Label.Overflow.SHRINK;
+-        label.enableWrapText = true;
+-        label.horizontalAlign = align;
+-        label.verticalAlign = Label.VerticalAlign.CENTER;
+-        const font = services().i18n.getFont('body');
+-        if (font) label.font = font;
+-        return { node, label, fx, fy, fw, fh, size };
+-    }
+-
+-    /** 依宿主可視尺寸重排：底板取比例大小，子節點全部用底板尺寸的比例定位 */
+-    private _layout(): void {
+-        if (!this._root?.isValid || !this._host?.isValid) return;
+-        const hostSize = this._host.getComponent(UITransform)?.contentSize;
+-        if (!hostSize || hostSize.width <= 0 || hostSize.height <= 0) return;
+-        const portrait = peekOrientation() === 'portrait';
+-        const ratio = portrait ? SEASON_NEWS_PAPER_RATIO_PORTRAIT : SEASON_NEWS_PAPER_RATIO;
+-        const w = Math.round(hostSize.width * ratio.width);
+-        const h = Math.round(hostSize.height * ratio.height);
+-
+-        this._root.getComponent(UITransform)!.setContentSize(hostSize.width, hostSize.height);
+-        this._shade.clear();
+-        this._shade.fillColor = portrait ? SHADE_PORTRAIT : SHADE;
+-        this._shade.rect(-hostSize.width / 2, -hostSize.height / 2, hostSize.width, hostSize.height);
+-        this._shade.fill();
+-
+-        this._paper.getComponent(UITransform)!.setContentSize(w, h);
+-        this._paperGraphics.clear();
+-        this._paperGraphics.fillColor = PAPER_FILL;
+-        this._paperGraphics.strokeColor = PAPER_BORDER;
+-        this._paperGraphics.lineWidth = Math.max(3, Math.round(h * 0.006));
+-        this._paperGraphics.roundRect(-w / 2, -h / 2, w, h, Math.round(h * 0.02));
+-        this._paperGraphics.fill();
+-        this._paperGraphics.stroke();
+-
+-        // 報頭下方一粗一細兩條分隔線
+-        const at = (fx: number, fy: number): [number, number] => [(fx - 0.5) * w, (fy - 0.5) * h];
+-        this._rules.clear();
+-        this._rules.strokeColor = ACCENT;
+-        this._rules.lineWidth = Math.max(3, Math.round(h * 0.007));
+-        const [lx0, ly0] = at(0.05, 0.775);
+-        const [lx1] = at(0.95, 0.775);
+-        this._rules.moveTo(lx0, ly0);
+-        this._rules.lineTo(lx1, ly0);
+-        this._rules.stroke();
+-        this._rules.lineWidth = Math.max(1, Math.round(h * 0.002));
+-        const [, ly1] = at(0.05, 0.765);
+-        this._rules.moveTo(lx0, ly1);
+-        this._rules.lineTo(lx1, ly1);
+-        this._rules.stroke();
+-
+-        const compact = this._counts.world > 0;
+-        if (compact) {
+-            const plan = compactNewsLayout(this._counts.home, this._counts.world);
+-            const place = (item: PlacedLabel, at: { fy: number; fh: number } | undefined): void => { if (at) Object.assign(item, at, { size: plan.size }); };
+-            this._rows.forEach((row, i) => place(row, plan.home[i]));
+-            place(this._worldCaption, plan.caption);
+-            this._worldRows.forEach((row, i) => place(row, plan.world[i]));
+-        } else {
+-            this._rows.forEach((row, i) => Object.assign(row, HEADLINE_ROW, { fy: HEADLINE_Y[i] }));
+-        }
+-        for (const item of [this._masthead, this._edition, this._hint, this._closeLabel, this._worldCaption, ...this._rows, ...this._worldRows]) {
+-            const [x, y] = at(item.fx, item.fy);
+-            item.node.setPosition(x, y, 0);
+-            item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h));
+-            // 直屏：頭條行拉高（可折兩行）、字級以寬度為準放大，閱讀才夠大
+-            const tall = portrait && !compact && this._rows.includes(item);
+-            if (tall) item.node.getComponent(UITransform)!.setContentSize(Math.round(item.fw * w), Math.round(item.fh * h * 1.1));
+-            item.label.fontSize = Math.max(14, Math.round(item.size * h));
+-            item.label.lineHeight = Math.round(item.label.fontSize * 1.3);
+-        }
+-
+-        // 明確關閉鈕：圓角底色，文字已在上面排好
+-        const [cx, cy] = at(SEASON_NEWS_CLOSE_RECT.fx, SEASON_NEWS_CLOSE_RECT.fy);
+-        const cw = Math.round(SEASON_NEWS_CLOSE_RECT.fw * w);
+-        const ch = Math.round(SEASON_NEWS_CLOSE_RECT.fh * h);
+-        this._closeBgNode.setPosition(cx, cy, 0);
+-        this._closeBg.clear();
+-        this._closeBg.fillColor = INK_SOFT;
+-        this._closeBg.roundRect(-cw / 2, -ch / 2, cw, ch, Math.round(ch * 0.3));
+-        this._closeBg.fill();
+-    }
+ }
+diff --git a/assets/scripts/ui/components/SeasonReportComposite.ts b/assets/scripts/ui/components/SeasonReportComposite.ts
+index e72a36d17..eda9763e7 100644
+--- a/assets/scripts/ui/components/SeasonReportComposite.ts
++++ b/assets/scripts/ui/components/SeasonReportComposite.ts
+@@ -2,35 +2,21 @@
+ /**
+  * SeasonReportComposite — 季結戰報彈窗（PROG-2-0963）
+  *
+- * 畫面規格：ui-spec/screens/season-report-screen.json。
+- * 列資料與文字由 SeasonReportPanel 純邏輯產生；這裡只負責 mount、套文字與關閉。
++ * 版面是共用閱讀頁（spec-1227b 第四節）；列資料由 SeasonReportReading 整理，這裡只開關與接返回。
+  *
+  * Unity 對照：像一個 Popup Prefab 的 Controller，資料由 Presenter 算好，這裡只 label.text = ... 並綁按鈕。
+  */
+-import { _decorator, Button, Layout, ScrollView, UITransform } from 'cc';
+-import { CompositePanel } from '../core/CompositePanel';
++import { _decorator, Component, UITransform, Widget } from 'cc';
+ import { bindPopupEscape } from '../core/PopupEscape';
+ import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
+ import { services } from '../../core/managers/ServiceLoader';
+-import type { UITemplateBinder } from '../core/UITemplateBinder';
+-import {
+-    buildSeasonReportPanelRows,
+-    buildSeasonReportPanelTexts,
+-    SEASON_REPORT_ACTIONS_LABEL_PATH,
+-    SEASON_REPORT_EMPTY_HINT_PATH,
+-    SEASON_REPORT_HALL_LABEL_PATH,
+-    SEASON_REPORT_PANEL_ROWS,
+-    SEASON_REPORT_POPULATION_LABEL_PATH,
+-    SEASON_REPORT_VOICES_LABEL_PATH,
+-    seasonReportLabelHeight,
+-} from '../../core/systems/SeasonReportPanel';
++import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
++import { seasonReportReading } from '../reading/SeasonReportReading';
+ import type { SeasonReportSection } from '../../core/systems/SeasonReportSections';
+ import type { QuarterlyBattleReportRow } from '../../core/systems/RetireReviewCopy';
+ 
+ const { ccclass } = _decorator;
+ 
+-const SCREEN_ID = 'season-report-screen';
+-
+ export interface SeasonReportOpenPayload {
+     /** 季結後的季節字串，例如「第 2 年 春季」；由呼叫端用 seasonText 算好 */
+     seasonLabel: string;
+@@ -47,87 +33,57 @@ export interface SeasonReportOpenPayload {
+     onRequestClose?: () => void;
+ }
+ 
+-const SCROLL_CONTENT_PATH = 'DialogCard/ScrollView/ScrollContent';
+-/** 文字區段標籤：有字就依字數撐高、沒字就隱藏（標籤是 CLAMP，不撐高會截字） */
+-const TEXT_SECTION_PATHS = [
+-    SEASON_REPORT_EMPTY_HINT_PATH,
+-    SEASON_REPORT_ACTIONS_LABEL_PATH,
+-    SEASON_REPORT_POPULATION_LABEL_PATH,
+-    SEASON_REPORT_VOICES_LABEL_PATH,
+-    SEASON_REPORT_HALL_LABEL_PATH,
+-] as const;
+-
+ @ccclass('SeasonReportComposite')
+-export class SeasonReportComposite extends CompositePanel {
++export class SeasonReportComposite extends Component {
+     public onRequestClose: (() => void) | null = null;
+ 
+-    private _templateBinder: UITemplateBinder | null = null;
+-    private _payload: SeasonReportOpenPayload | null = null;
+-    private _isMounted = false;
++    private _payload: SeasonReportOpenPayload = { seasonLabel: '', reports: [] };
++    private _page: ReadingPageHandle | null = null;
++    private _unbindEscape: (() => void) | null = null;
+ 
+     public async show(payload?: SeasonReportOpenPayload): Promise<void> {
+-        if (!this._isMounted) {
+-            await this.mount(SCREEN_ID);
+-            this._isMounted = true;
+-        }
+-
+         ensureTopmostPopupGuard(this.node);
+         this._payload = payload ?? { seasonLabel: '', reports: [] };
+         this.onRequestClose = payload?.onRequestClose ?? null;
+-
+-        this._applyTexts();
++        this._fill();
+         this.node.active = true;
+         this.node.setSiblingIndex(this.node.parent ? this.node.parent.children.length - 1 : 0);
++        // Esc 逃生（PROG-2-12495）：開著才關
++        this._unbindEscape ??= bindPopupEscape(() => this.node.active, () => this._close());
++        this._page?.destroy();
++        const i18n = services().i18n;
++        const session = services().session;
++        this._page = mountReadingPage(this.node, {
++            key: 'seasonReport',
++            title: () => i18n.tr('ui.season_report.title', '季度戰報'),
++            data: () => seasonReportReading(this._payload, {
++                back: i18n.tr('ui.kit.back', '返回'), hall: i18n.tr('ui.season_report.hall', '大廳任務'), bond: i18n.tr('ui.season_report.bond', '結緣名單'),
++            }, (name) => session.roster.find((g) => g.name === name)?.id, (key, ...args) => i18n.t(key, ...args)),
++            onAction: () => this._close(),
++        });
+     }
+ 
+     public hide(): void {
++        this._page?.destroy();
++        this._page = null;
+         this.node.active = false;
+     }
+ 
+-    protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+-        this._templateBinder = binder;
+-
+-        for (const id of ['overlayMask', 'btnClose']) {
+-            this._bindClick(id, () => this._close());
+-        }
+-        // Esc 逃生（PROG-2-12495）：開著才關，走 onRequestClose 或 hide
+-        this._unbindEscape?.();
+-        this._unbindEscape = bindPopupEscape(() => this.node.active, () => this._close());
+-    }
+-
+-    private _unbindEscape: (() => void) | null = null;
+-
+     protected onDestroy(): void {
+         this._unbindEscape?.();
+         this._unbindEscape = null;
++        this._page?.destroy();
++        this._page = null;
+     }
+ 
+-    private _applyTexts(): void {
+-        const payload = this._payload;
+-        if (!payload) return;
+-        const hallLines = payload.hallMissionLines ?? [];
+-        const sections = payload.sections ?? [];
+-        const texts = buildSeasonReportPanelTexts(payload.seasonLabel, payload.reports, hallLines, payload.rankPreviewLine ?? '', sections, (key, ...args) => services().i18n.t(key, ...args), payload.bondRowLimit);
+-        const binder = this._templateBinder;
+-        binder?.setTextsByPath(texts);
+-        if (!binder) return;
+-        for (const path of TEXT_SECTION_PATHS) {
+-            const node = binder.getNodeByPath(path);
+-            if (!node) continue;
+-            const text = texts[path] ?? '';
+-            node.active = text.length > 0;
+-            const transform = node.getComponent(UITransform);
+-            if (transform && text.length > 0) transform.setContentSize(transform.width, seasonReportLabelHeight(text));
+-        }
+-        // 精力行只列達標者：沒有的列整列隱藏，不留「—」占位
+-        const visibleRows = buildSeasonReportPanelRows(payload.reports, payload.bondRowLimit ?? SEASON_REPORT_PANEL_ROWS).length;
+-        for (let i = 0; i < SEASON_REPORT_PANEL_ROWS; i += 1) {
+-            const row = binder.getNodeByPath(`${SCROLL_CONTENT_PATH}/Row${i}`);
+-            if (row) row.active = i < visibleRows;
+-        }
+-        // 內容變多時由 ScrollView 捲動；重排讓內容高度跟著可見子節點
+-        binder.getNodeByPath(SCROLL_CONTENT_PATH)?.getComponent(Layout)?.updateLayout(true);
+-        binder.getNodeByPath('DialogCard/ScrollView')?.getComponent(ScrollView)?.scrollToTop(0);
++    /** 節點撐滿父層，閱讀頁才量得到畫面大小 */
++    private _fill(): void {
++        const size = this.node.parent?.getComponent(UITransform);
++        const own = this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform);
++        if (size) own.setContentSize(size.width, size.height);
++        const widget = this.node.getComponent(Widget) ?? this.node.addComponent(Widget);
++        widget.isAlignLeft = widget.isAlignRight = widget.isAlignTop = widget.isAlignBottom = true;
++        widget.left = widget.right = widget.top = widget.bottom = 0;
+     }
+ 
+     private _close(): void {
+@@ -137,10 +93,4 @@ export class SeasonReportComposite extends CompositePanel {
+         }
+         this.hide();
+     }
+-
+-    private _bindClick(id: string, handler: () => void): void {
+-        const button: Button | null = this._templateBinder?.getButton(id) ?? null;
+-        if (!button) return;
+-        button.node.on(Button.EventType.CLICK, handler, this);
+-    }
+ }
+diff --git a/assets/scripts/ui/coreux/DailyDispatchLayout.ts b/assets/scripts/ui/coreux/DailyDispatchLayout.ts
+index e654cc8ac..8acc6a870 100644
+--- a/assets/scripts/ui/coreux/DailyDispatchLayout.ts
++++ b/assets/scripts/ui/coreux/DailyDispatchLayout.ts
+@@ -1,107 +1,16 @@
+ // @spec-source → 日報與派人出去新畫面（PROG-2-12399），設計圖 橫式／直式 15～17
+ /**
+- * DailyDispatchLayout — 日報與派遣排版（純 TS）：橫屏左事右人，直屏上事下人。
++ * DailyDispatchLayout — 派遣頁排版（純 TS）：橫屏左事右人，直屏上事下人。日報第一頁改用共用閱讀頁（DailyReading）。
+  * Unity 對照：等同兩份 RectTransform 佈局，輸出給 UxPainter 畫。
+  */
+-import type { DailyView, DispatchJobView, DispatchPersonView } from './DailyDispatchModel';
++import type { DispatchJobView, DispatchPersonView } from './DailyDispatchModel';
+ import type { DailyDispatchT } from './DailyDispatchText';
+ import { UX_MIN, uxBackdrop, uxFitText, uxFrame, uxHeader, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+-export const DAILY_BG = 'life/scenes/gov_hall';
+ export const DISPATCH_BG = 'life/scenes/gov_strategy';
+ /** 一次看得到幾位人選 */
+ export const DISPATCH_PEOPLE_PER_PAGE = 3;
+ 
+-interface PaperLine { head: string | null; name: string; text: string }
+-
+-/** 一張紙：標題加幾則，平均分配高度；字太多才縮小 */
+-function drawPaper(f: UxFrame, out: UxItem[], r: UxRect, title: string, lines: readonly PaperLine[]): void {
+-    const p = f.portrait;
+-    const padX = p ? 14 : 34;
+-    const padY = p ? 8 : 16;
+-    const titleH = p ? 28 : 56;
+-    out.push({ k: 'box', style: 'paper', ...r });
+-    out.push({ k: 'text', text: title, size: p ? 18 : 40, bold: true, color: 'ink', x: r.x + padX, y: r.y + padY, w: r.w - padX * 2, h: titleH });
+-    const top = r.y + padY + titleH;
+-    const each = Math.min((r.h - padY * 2 - titleH) / Math.max(1, lines.length), p ? 130 : 240);
+-    const head = Math.min(p ? 52 : 100, each - (p ? 6 : 12));
+-    lines.forEach((line, i) => {
+-        const y = top + each * i;
+-        if (i > 0) out.push({ k: 'box', style: 'line', x: r.x + padX, y, w: r.w - padX * 2, h: p ? 1 : 2 });
+-        if (line.head !== null) out.push({ k: 'head', id: line.head, x: r.x + padX, y: y + (each - head) / 2, w: head, h: head });
+-        const x = r.x + padX + (line.head !== null ? head + (p ? 11 : 22) : 0);
+-        const w = r.x + r.w - padX - x;
+-        const nameH = line.name ? (p ? 21 : 46) : 0;
+-        const fit = uxFitText(line.text, w, each - nameH - (p ? 6 : 10), p ? 15 : 32, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+-        const ty = y + (each - nameH - fit.height) / 2;
+-        if (line.name) out.push({ k: 'text', text: line.name, size: p ? 15 : 34, bold: true, color: 'ink', x, y: ty, w, h: nameH });
+-        out.push({ k: 'text', text: line.text, size: fit.size, color: 'ink', wrap: true, valign: 'top', x, y: ty + nameH, w, h: fit.height });
+-    });
+-}
+-
+-export function dailyScreen(width: number, height: number, view: DailyView, t: DailyDispatchT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+-    const f = uxFrame(width, height, insets);
+-    const p = f.portrait;
+-    const out = uxBackdrop(f, DAILY_BG);
+-    const top = uxHeader(f, out, { back: t('life.panel.backToLobby'), backName: 'BtnDailyBack', title: t('UI_DAILY_REPORT_NEWS_HEADER'), sub: t('ui.mailbox.note.dailySub') });
+-    const { x, y, w, h } = f.safe;
+-    const pad = p ? 12 : 28;
+-    const gap = p ? 11 : 24;
+-    const btnH = p ? 62 : 106;
+-    const btnY = y + h - (p ? 18 : 20) - btnH;
+-    // 消息超過一頁才有翻頁鈕。高度很緊（不然長句放不下）：直屏放在頁首右側、標題讓位，橫屏擠進底下那排按鈕
+-    const pager = view.pages > 1;
+-    const bottom = btnY - (p ? 14 : 16);
+-    const body = { x: x + pad, y: top, w: w - pad * 2, h: bottom - top };
+-    const arrowW = p ? UX_MIN.portrait.tap : btnH;
+-    const numW = p ? 44 : 110;
+-    const pagerW = arrowW * 2 + numW;
+-    const drawPager = (px: number, py: number, ph: number): void => {
+-        out.push({ k: 'button', name: 'BtnDailyPrev', action: 'news:-1', style: 'dark', label: '‹', size: p ? 22 : 44, disabled: view.page <= 0, x: px, y: py, w: arrowW, h: ph });
+-        out.push({ k: 'text', text: `${view.page + 1}/${view.pages}`, size: p ? 16 : 34, color: 'cream', align: 'center', x: px + arrowW, y: py, w: numW, h: ph });
+-        out.push({ k: 'button', name: 'BtnDailyNext', action: 'news:1', style: 'dark', label: '›', size: p ? 22 : 44, disabled: view.page >= view.pages - 1, x: px + arrowW + numW, y: py, w: arrowW, h: ph });
+-    };
+-    if (pager && p) {
+-        const px = x + w - 8 - pagerW;
+-        for (const item of out) {
+-            if (item.k === 'text' && item.y < top && item.x + item.w > px - 8) item.w = px - 8 - item.x;
+-        }
+-        drawPager(px, y + (top - y - UX_MIN.portrait.tap) / 2, UX_MIN.portrait.tap);
+-    }
+-    const papers: Array<{ title: string; lines: PaperLine[]; weight: number }> = [];
+-    if (view.news.length > 0) {
+-        papers.push({ title: t('ui.daily.news'), lines: view.news.map((n) => ({ head: n.generalId || null, name: n.name, text: n.text })), weight: p ? 1 + view.news.length : 1.5 });
+-    }
+-    if (view.night.length > 0) {
+-        papers.push({ title: t('ui.daily.night'), lines: view.night.map((text) => ({ head: null, name: '', text })), weight: p ? 1 + view.night.length * 0.7 : 1 });
+-    }
+-    if (papers.length === 0) out.push({ k: 'text', text: t('ui.daily.none'), size: p ? 18 : 40, color: 'cream', align: 'center', ...body });
+-    const total = papers.reduce((n, paper) => n + paper.weight, 0);
+-    const span = (p ? body.h : body.w) - gap * (papers.length - 1);
+-    let at = p ? body.y : body.x;
+-    for (const paper of papers) {
+-        const size = span * paper.weight / total;
+-        drawPaper(f, out, p ? { x: body.x, y: at, w: body.w, h: size } : { x: at, y: body.y, w: size, h: body.h }, paper.title, paper.lines);
+-        at += size + gap;
+-    }
+-
+-    const buttons = [
+-        { name: 'btnClose', action: 'back', label: t('UI_DAILY_REPORT_CLOSE'), grow: 1 },
+-        ...(view.revenge ? [{ name: 'btnRevenge', action: 'revenge', label: t('ui.daily.revenge'), grow: 1 }] : []),
+-        { name: 'btnOpenJournalHub', action: 'jobs', label: t('ui.daily.dispatch'), grow: 1.4 },
+-    ];
+-    const side = pager && !p ? pagerW + gap : 0;
+-    if (side) drawPager(body.x, btnY, btnH);
+-    const unit = (body.w - side - gap * (buttons.length - 1)) / buttons.reduce((n, b) => n + b.grow, 0);
+-    let bx = body.x + side;
+-    for (const b of buttons) {
+-        const bw = unit * b.grow;
+-        out.push({ k: 'button', name: b.name, action: b.action, style: b.action === 'jobs' ? 'gold' : 'dark', label: b.label, size: p ? 18 : 40, x: bx, y: btnY, w: bw, h: btnH });
+-        bx += bw + gap;
+-    }
+-    return { frame: f, items: out };
+-}
+-
+ export interface DispatchView {
+     jobs: readonly DispatchJobView[];
+     /** 選中的任務；空字串＝還沒選 */
+diff --git a/assets/scripts/ui/coreux/DailyDispatchPage.ts b/assets/scripts/ui/coreux/DailyDispatchPage.ts
+index c5773dc5c..343cbb3a1 100644
+--- a/assets/scripts/ui/coreux/DailyDispatchPage.ts
++++ b/assets/scripts/ui/coreux/DailyDispatchPage.ts
+@@ -5,11 +5,13 @@
+  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
+  */
+ import type { Node } from 'cc';
++import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
++import { dailyReading } from './DailyReading';
+ import type { DispatchState } from '../../core/systems/DispatchJobs';
+-import { dailyScreen, DISPATCH_PEOPLE_PER_PAGE, dispatchScreen } from './DailyDispatchLayout';
++import { DISPATCH_PEOPLE_PER_PAGE, dispatchScreen } from './DailyDispatchLayout';
+ import { dailyView, dispatchGoLabel, dispatchJobViews, dispatchPersonViews, type DailyReportSource, type DispatchCandidate } from './DailyDispatchModel';
+ import { dailyDispatchText, type DailyDispatchT } from './DailyDispatchText';
+-import type { UxFrame, UxItem } from './UxDraw';
++import { uxFrame, type UxFrame, type UxItem } from './UxDraw';
+ import { UxPage, type UxPageSize } from './UxPage';
+ import type { UxLookup } from './UxText';
+ 
+@@ -46,6 +48,7 @@ export class DailyDispatchPage {
+     private _personId = '';
+     private _peoplePage = 0;
+     private _newsPage = 0;
++    private _reading: ReadingPageHandle | null = null;
+ 
+     constructor(parent: Node, private readonly _host: DailyDispatchHost, name = 'DailyDispatchPage') {
+         this._t = dailyDispatchText(_host.lookup);
+@@ -76,6 +79,7 @@ export class DailyDispatchPage {
+ 
+     public close(): void {
+         if (!this.isOpen) return;
++        this._closeReading();
+         this._page.hide();
+         this._host.onClosed?.();
+     }
+@@ -101,7 +105,12 @@ export class DailyDispatchPage {
+ 
+     private _draw({ width, height, insets }: UxPageSize): { frame: UxFrame; items: UxItem[] } {
+         const t = this._t;
+-        if (this._step === 'daily') return dailyScreen(width, height, dailyView(this._host.report(), this._newsPage), t, insets);
++        if (this._step === 'daily') {
++            // 第一頁是共用閱讀頁，舊畫法這一步不畫東西
++            this._drawReading();
++            return { frame: uxFrame(width, height, insets), items: [] };
++        }
++        this._closeReading();
+         const who = this._people.find((c) => c.id === this._personId);
+         return dispatchScreen(width, height, {
+             back: this._direct ? t('life.panel.backToLobby') : t('ui.dispatch.back'),
+@@ -111,6 +120,21 @@ export class DailyDispatchPage {
+         }, t, insets);
+     }
+ 
++    private _drawReading(): void {
++        if (this._reading) { this._reading.refresh(); return; }
++        this._reading = mountReadingPage(this.node, {
++            key: 'dailyDispatch',
++            title: () => this._t('UI_DAILY_REPORT_NEWS_HEADER'),
++            data: () => dailyReading(dailyView(this._host.report(), this._newsPage), this._t),
++            onAction: (action) => this._act(action),
++        });
++    }
++
++    private _closeReading(): void {
++        this._reading?.destroy();
++        this._reading = null;
++    }
++
+     private _act(action: string): void {
+         const at = action.indexOf(':');
+         const verb = at < 0 ? action : action.slice(0, at);
+diff --git a/assets/scripts/ui/coreux/DailyDispatchText.ts b/assets/scripts/ui/coreux/DailyDispatchText.ts
+index 8947e12cf..e7d784294 100644
+--- a/assets/scripts/ui/coreux/DailyDispatchText.ts
++++ b/assets/scripts/ui/coreux/DailyDispatchText.ts
+@@ -18,6 +18,7 @@ export const DAILY_DISPATCH_TEXT = Object.freeze({
+     'ui.hallMission.report.res.gold': '黃金',
+     'mission.proj.res.fame': '名聲',
+     'ui.mailbox.note.dailySub': '今天的消息',
++    'ui.kit.back': '返回',
+     'ui.daily.news': '大家在忙什麼',
+     'ui.daily.night': '昨夜的事',
+     'ui.daily.none': '今天沒有新消息',
+diff --git a/assets/scripts/ui/coreux/DailyReading.ts b/assets/scripts/ui/coreux/DailyReading.ts
+new file mode 100644
+index 000000000..72d1a31ad
+--- /dev/null
++++ b/assets/scripts/ui/coreux/DailyReading.ts
+@@ -0,0 +1,26 @@
++// @spec-source → docs/ui-ux/spec-1227b.md 第四節
++/** DailyReading — 日報第一頁的內容整理成閱讀頁資料（純 TS）。橫版左右兩欄、直版分頁籤由閱讀頁決定。 */
++import type { ReadingButton, ReadingColumn, ReadingData } from '../reading/ReadingPageModel';
++import type { DailyView } from './DailyDispatchModel';
++import type { DailyDispatchT } from './DailyDispatchText';
++
++export function dailyReading(view: DailyView, t: DailyDispatchT): ReadingData {
++    const columns: ReadingColumn[] = [];
++    if (view.news.length) {
++        columns.push({ id: 'news', label: t('ui.daily.news'), rows: view.news.map((n, i) => ({ id: `news${view.shown[i]}`, head: n.generalId || undefined, name: n.name || undefined, text: n.text })) });
++    }
++    if (view.night.length) {
++        columns.push({ id: 'night', label: t('ui.daily.night'), rows: view.night.map((text, i) => ({ id: `night${i}`, text })) });
++    }
++    const buttons: ReadingButton[] = [];
++    if (view.revenge) buttons.push({ node: 'btnRevenge', id: 'daily.revenge', action: 'revenge', label: t('ui.daily.revenge') });
++    buttons.push({ node: 'btnOpenJournalHub', id: 'daily.dispatch', action: 'jobs', label: t('ui.daily.dispatch'), primary: true });
++    return {
++        sub: t('ui.mailbox.note.dailySub'),
++        columns,
++        empty: t('ui.daily.none'),
++        pager: { page: view.page, pages: view.pages },
++        back: { node: 'btnClose', id: 'daily.back', action: 'back', label: t('ui.kit.back') },
++        buttons,
++    };
++}
+diff --git a/assets/scripts/ui/coreux/DailyReading.ts.meta b/assets/scripts/ui/coreux/DailyReading.ts.meta
+new file mode 100644
+index 000000000..c20b675ad
+--- /dev/null
++++ b/assets/scripts/ui/coreux/DailyReading.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "2d65aa47-f913-482d-8ecb-5b60d9aa01ca",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/kit/UiKitTypes.ts b/assets/scripts/ui/kit/UiKitTypes.ts
+index a91d0a483..1729fc27d 100644
+--- a/assets/scripts/ui/kit/UiKitTypes.ts
++++ b/assets/scripts/ui/kit/UiKitTypes.ts
+@@ -67,6 +67,8 @@ export interface UiPopupView {
+     /** 最多 3 顆，primary 最多 1 顆 */
+     buttons?: UiButtonView[];
+     close: { corner: boolean; mask: boolean };
++    /** 標題字級（css px）；沒給用內文＋2 */
++    titleCss?: number;
+     /** 左下返回；full 預設有 */
+     back?: boolean;
+     /** 有值才出現問號 */
+diff --git a/assets/scripts/ui/kit/UiPopup.ts b/assets/scripts/ui/kit/UiPopup.ts
+index f570fb9bb..b0ee37133 100644
+--- a/assets/scripts/ui/kit/UiPopup.ts
++++ b/assets/scripts/ui/kit/UiPopup.ts
+@@ -80,7 +80,7 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
+         mask.fill();
+         uiPlace(panel, l.panel);
+         MaterialPlate.attach(panel, { kind: 'panel', material });
+-        uiWrite(title, uiString(view.title), l.title, UI_KIT.bodyFont + 2);
++        uiWrite(title, uiString(view.title), l.title, view.titleCss ?? UI_KIT.bodyFont + 2);
+         uiInk(title, material);
+         uiPlace(content, l.content);
+         buttons.forEach((b, i) => b.place(l.buttons[i].x, l.buttons[i].y, l.buttons[i].w, l.buttons[i].h));
+diff --git a/assets/scripts/ui/reading.meta b/assets/scripts/ui/reading.meta
+new file mode 100644
+index 000000000..97d491262
+--- /dev/null
++++ b/assets/scripts/ui/reading.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "efd31bfa-ee52-4d6a-b69d-e255da2b61a7",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/reading/ReadingPage.ts b/assets/scripts/ui/reading/ReadingPage.ts
+new file mode 100644
+index 000000000..5f3594445
+--- /dev/null
++++ b/assets/scripts/ui/reading/ReadingPage.ts
+@@ -0,0 +1,144 @@
++// @spec-source → docs/ui-ux/spec-1227b.md 第四節
++/**
++ * ReadingPage — 日報、季度戰報、小報共用的閱讀頁：標題、（分頁籤）、捲動列、固定底列。
++ * 資料由呼叫端給；分頁與捲動位置存在這裡，轉向重畫時保留。
++ */
++import { Color, Graphics, Node, Vec2 } from 'cc';
++import { GeneralRingAvatar } from '../components/GeneralRingAvatar';
++import { mountUiButton } from '../kit/UiButton';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiPx, uiScroll, uiScrollSize, uiWrite, type UiScroll } from '../kit/UiKitNodes';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { READING, readingLayout, readingRowBox, type ReadingBox, type ReadingButton, type ReadingData } from './ReadingPageModel';
++
++export interface ReadingPageOptions {
++    /** 彈窗鍵，同鍵只開一個 */
++    readonly key: string;
++    readonly title: () => string;
++    readonly data: () => ReadingData;
++    readonly onAction: (action: string) => void;
++    /** 頭像上方要不要改由畫面自己畫（沒給就用共用大頭） */
++    readonly avatar?: (host: Node, generalId: string, size: number, x: number, y: number) => void;
++}
++
++export interface ReadingPageHandle {
++    readonly node: Node;
++    /** 資料變了就重畫 */
++    refresh(): void;
++    destroy(): void;
++}
++
++const LINE = new Color(120, 130, 136, 110);
++
++export function mountReadingPage(parent: Node, options: ReadingPageOptions): ReadingPageHandle {
++    let tab = 0;
++    const scroll = new Map<string, number>();
++    let lists: Array<{ id: string; list: UiScroll }> = [];
++    let body: Node | null = null;
++    let width = 0;
++    let height = 0;
++
++    const text = (host: Node, name: string, value: string, box: ReadingBox, font: number, bold: boolean, wrap = false): void => {
++        const label = uiLabel(host, name);
++        uiWrite(label, value, box, font, wrap);
++        if (wrap) label.horizontalAlign = 0;
++        uiInk(label, uiMaterial(host), bold);
++    };
++    const button = (spec: ReadingButton, box: ReadingBox, role: 'primary' | 'secondary' | 'tertiary', selected = false): void => {
++        const handle = mountUiButton(body!, { id: spec.id, role, selected, text: { literal: spec.label } }, (event) => {
++            if (event.type === 'press') options.onAction(spec.action);
++        });
++        handle.node.name = spec.node;
++        handle.place(box.x, box.y, box.w, box.h);
++    };
++
++    const fill = (content: Node, rows: ReadingData['columns'][number]['rows'], w: number): number => {
++        let used = 0;
++        rows.forEach((row, i) => {
++            const fit = readingRowBox(row, w, uiPx(1));
++            const node = uiNode(content, `Row_${row.id}`);
++            uiPlace(node, { x: 0, y: -used - fit.height / 2, w, h: fit.height });
++            used += fit.height;
++            const left = -w / 2;
++            const pad = (fit.face ? fit.face + uiPx(READING.gap) : 0);
++            if (row.head) {
++                if (options.avatar) options.avatar(node, row.head, fit.face, left + fit.face / 2, 0);
++                else {
++                    const avatar = new GeneralRingAvatar(node, fit.face);
++                    avatar.node.setPosition(left + fit.face / 2, 0, 0);
++                    avatar.render({ generalId: row.head, tier: 0, gain: 0, gainText: '' });
++                }
++            }
++            const x = pad / 2;
++            const blockTop = (fit.nameHeight + fit.textHeight) / 2;
++            if (row.name) text(node, 'Name', row.name, { x, y: blockTop - fit.nameHeight / 2, w: fit.textWidth, h: fit.nameHeight }, READING.name, true, true);
++            text(node, 'Text', fit.text, { x, y: blockTop - fit.nameHeight - fit.textHeight / 2, w: fit.textWidth, h: fit.textHeight },
++                row.kind === 'heading' ? READING.name : READING.text, row.kind === 'heading', true);
++            const next = rows[i + 1];
++            if (next && row.kind !== 'heading' && next.kind !== 'heading') {
++                const line = uiNode(node, 'Line').addComponent(Graphics);
++                line.node.setPosition(0, -fit.height / 2, 0);
++                line.strokeColor = LINE;
++                line.lineWidth = Math.max(1, uiPx(1));
++                line.moveTo(-w / 2, 0);
++                line.lineTo(w / 2, 0);
++                line.stroke();
++            }
++        });
++        return used;
++    };
++
++    const draw = (): void => {
++        if (width <= 0 || !body) return;
++        for (const { id, list } of lists) scroll.set(id, list.scroll.getScrollOffset?.().y ?? scroll.get(id) ?? 0);
++        body.destroyAllChildren();
++        const data = options.data();
++        const layout = readingLayout(width, height, uiPx(1), data, tab);
++        if (layout.sub) text(body, 'Sub', data.sub, layout.sub, READING.text, false);
++        layout.tabs.forEach((box, i) => {
++            const column = data.columns[i];
++            button({ node: `ReadingTab_${column.id}`, id: `reading.tab.${column.id}`, action: `tab:${i}`, label: column.label }, box, 'secondary', i === Math.min(tab, data.columns.length - 1));
++        });
++        lists = layout.columns.map(({ index, heading, body: box }) => {
++            const column = data.columns[index];
++            if (heading) text(body!, `Heading_${column.id}`, column.label, heading, READING.name, true);
++            const list = uiScroll(body!, `Column_${column.id}`);
++            const holder = uiNode(list.content, 'Rows');
++            const used = fill(holder, column.rows, box.w);
++            uiScrollSize(list, box, used);
++            const offset = Math.min(scroll.get(column.id) ?? 0, Math.max(0, used - box.h));
++            if (offset > 0) list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
++            return { id: column.id, list };
++        });
++        if (!data.columns.length && data.empty) text(body, 'Empty', data.empty, { x: 0, y: 0, w: width, h: uiPx(48) }, READING.name, false);
++        if (layout.pager && data.pager) {
++            const { page, pages } = data.pager;
++            if (page > 0) button({ node: 'BtnDailyPrev', id: 'reading.prev', action: 'news:-1', label: '‹' }, layout.pager.prev, 'secondary');
++            text(body, 'PageNo', `${page + 1}/${pages}`, layout.pager.page, READING.text, false);
++            if (page < pages - 1) button({ node: 'BtnDailyNext', id: 'reading.next', action: 'news:1', label: '›' }, layout.pager.next, 'secondary');
++        }
++        button(data.back, layout.back, 'tertiary');
++        data.buttons.forEach((spec, i) => button(spec, layout.buttons[i], spec.primary ? 'primary' : 'secondary'));
++    };
++
++    // 分頁籤只改這一頁自己的狀態，不往外送
++    const inner = options.onAction;
++    options = {
++        ...options,
++        onAction: (action) => {
++            if (!action.startsWith('tab:')) { inner(action); return; }
++            tab = Number(action.slice(4));
++            draw();
++        },
++    };
++
++    const popup: UiPopupHandle = mountUiPopup(parent, {
++        key: options.key, size: 'full', title: { literal: options.title() }, titleCss: READING.title,
++        close: { corner: false, mask: false }, back: false,
++    }, (event) => {
++        if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
++    });
++    body = uiNode(popup.content, 'ReadingBody');
++    ({ width, height } = popup.contentSize());
++    draw();
++    return { node: popup.node, refresh: draw, destroy: () => popup.destroy() };
++}
+diff --git a/assets/scripts/ui/reading/ReadingPage.ts.meta b/assets/scripts/ui/reading/ReadingPage.ts.meta
+new file mode 100644
+index 000000000..c426ef6b5
+--- /dev/null
++++ b/assets/scripts/ui/reading/ReadingPage.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "34707008-f182-4a3d-856b-c9b5bd7bc8b0",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/reading/ReadingPageModel.ts b/assets/scripts/ui/reading/ReadingPageModel.ts
+new file mode 100644
+index 000000000..f64af0392
+--- /dev/null
++++ b/assets/scripts/ui/reading/ReadingPageModel.ts
+@@ -0,0 +1,140 @@
++// @spec-source → docs/ui-ux/spec-1227b.md 第四節
++/**
++ * ReadingPageModel — 日報、季度戰報、小報共用「閱讀頁」的資料與版面算式（純 TS，不依賴 cc）。
++ * 尺寸單位 css px（呼叫端給 px＝1 css px 是幾個設計單位）。
++ */
++
++export const READING = { title: 24, name: 18, text: 16, avatar: 56, tab: 48, button: 56, pager: 44, back: 96, maxLines: 3, gap: 8, line: 21 } as const;
++
++export interface ReadingRow {
++    readonly id: string;
++    readonly kind?: 'row' | 'heading' | 'note';
++    /** 頭像的武將 id；沒有就不畫 */
++    readonly head?: string;
++    readonly name?: string;
++    readonly text: string;
++}
++
++export interface ReadingColumn { readonly id: string; readonly label: string; readonly rows: readonly ReadingRow[] }
++
++export interface ReadingButton {
++    /** 節點名（自動化與測試靠它點） */
++    readonly node: string;
++    /** 共用按鈕 id：「畫面.鈕名」 */
++    readonly id: `${string}.${string}`;
++    readonly action: string;
++    readonly label: string;
++    readonly primary?: boolean;
++}
++
++export interface ReadingData {
++    readonly sub: string;
++    /** 兩欄時：橫版左右並排、直版用分頁籤；空的欄不要放進來 */
++    readonly columns: readonly ReadingColumn[];
++    /** 左下「返回」 */
++    readonly back: ReadingButton;
++    /** 底列：次要鈕在前、主鈕最後 */
++    readonly buttons: readonly ReadingButton[];
++    readonly pager?: { readonly page: number; readonly pages: number };
++    /** 整頁沒內容時寫這句 */
++    readonly empty?: string;
++}
++
++const widthOf = (ch: string): number => (ch.charCodeAt(0) < 0x2e80 ? 0.55 : 1);
++
++/** 一行放 perLine 個全形字；最多 maxLines 行，放不下的尾端換成「…」 */
++export function readingClamp(text: string, perLine: number, maxLines: number = READING.maxLines): { text: string; lines: number } {
++    const limit = Math.max(1, perLine);
++    let lines = 1;
++    let used = 0;
++    let out = '';
++    for (const ch of Array.from(text)) {
++        const w = widthOf(ch);
++        if (ch === '\n' || used + w > limit) {
++            if (lines >= maxLines) return { text: `${Array.from(out).slice(0, -1).join('')}…`, lines };
++            lines += 1;
++            used = 0;
++        }
++        out += ch;
++        if (ch !== '\n') used += w;
++    }
++    return { text: out, lines };
++}
++
++export interface ReadingRowBox { readonly height: number; readonly face: number; readonly textWidth: number; readonly text: string; readonly textHeight: number; readonly nameHeight: number }
++
++export function readingRowBox(row: ReadingRow, width: number, px: number): ReadingRowBox {
++    const gap = READING.gap * px;
++    const face = row.head ? READING.avatar * px : 0;
++    const textWidth = width - (face ? face + gap : 0);
++    if (row.kind === 'heading') return { height: READING.tab * px * 0.75, face: 0, textWidth: width, text: row.text, textHeight: READING.tab * px * 0.75, nameHeight: 0 };
++    // 多留半個字，避免剛好滿行時引擎多折一行
++    const clamp = readingClamp(row.text, Math.floor(textWidth / (READING.text * px) - 0.5));
++    const textHeight = clamp.lines * READING.line * px;
++    const nameHeight = row.name ? 24 * px : 0;
++    return { height: Math.max(face, nameHeight + textHeight) + gap * 2, face, textWidth, text: clamp.text, textHeight, nameHeight };
++}
++
++export interface ReadingBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
++export interface ReadingLayout {
++    readonly sub: ReadingBox | null;
++    readonly tabs: readonly ReadingBox[];
++    /** 看得到的欄：index 指 data.columns */
++    readonly columns: ReadonlyArray<{ readonly index: number; readonly heading: ReadingBox | null; readonly body: ReadingBox }>;
++    readonly pager: { readonly prev: ReadingBox; readonly page: ReadingBox; readonly next: ReadingBox } | null;
++    readonly back: ReadingBox;
++    readonly buttons: readonly ReadingBox[];
++}
++
++/** 以內容區中心為原點、y 向上。tab＝直版目前看第幾欄 */
++export function readingLayout(width: number, height: number, px: number, data: ReadingData, tab: number): ReadingLayout {
++    const gap = READING.gap * px;
++    const w = width;
++    let top = height / 2;
++    let bottom = -height / 2;
++    const takeTop = (h: number): number => { const y = top - h / 2; top -= h + gap; return y; };
++    const takeBottom = (h: number): number => { const y = bottom + h / 2; bottom += h + gap; return y; };
++
++    const sub = data.sub ? { x: 0, y: takeTop(24 * px), w, h: 24 * px } : null;
++    const barY = takeBottom(READING.button * px);
++    const backW = READING.back * px;
++    const back = { x: -w / 2 + backW / 2, y: barY, w: backW, h: READING.button * px };
++    let pager: ReadingLayout['pager'] = null;
++    const paged = !!data.pager && data.pager.pages > 1;
++    const size = READING.pager * px;
++    const num = 56 * px;
++    const pagerW = size * 2 + num;
++    /** 橫版高度少：翻頁擠進底列、返回右邊；直版自己一列 */
++    const inBar = paged && width > height;
++    if (paged) {
++        const y = inBar ? barY : takeBottom(size);
++        const mid = inBar ? -w / 2 + backW + gap + pagerW / 2 : 0;
++        pager = {
++            prev: { x: mid - (num + size) / 2, y, w: size, h: size },
++            page: { x: mid, y, w: num, h: size },
++            next: { x: mid + (num + size) / 2, y, w: size, h: size },
++        };
++    }
++    const lead = backW + gap + (inBar ? pagerW + gap : 0);
++    const n = data.buttons.length;
++    const each = n ? (w - lead - gap * (n - 1)) / n : 0;
++    const buttons = data.buttons.map((_b, i) => ({ x: -w / 2 + lead + each / 2 + i * (each + gap), y: barY, w: each, h: READING.button * px }));
++
++    const side = data.columns.length > 1 && width > height;
++    const tabs: ReadingBox[] = [];
++    if (data.columns.length > 1 && !side) {
++        const y = takeTop(READING.tab * px);
++        const tw = (w - gap * (data.columns.length - 1)) / data.columns.length;
++        data.columns.forEach((_c, i) => tabs.push({ x: -w / 2 + tw / 2 + i * (tw + gap), y, w: tw, h: READING.tab * px }));
++    }
++
++    const shown = side ? data.columns.map((_c, i) => i) : data.columns.length ? [Math.min(Math.max(0, tab), data.columns.length - 1)] : [];
++    const colW = shown.length ? (w - gap * 2 * (shown.length - 1)) / shown.length : w;
++    const headingH = side ? 28 * px : 0;
++    const columns = shown.map((index, i) => {
++        const x = -w / 2 + colW / 2 + i * (colW + gap * 2);
++        const h = Math.max(0, top - bottom - headingH);
++        return { index, heading: headingH ? { x, y: top - headingH / 2, w: colW, h: headingH } : null, body: { x, y: bottom + h / 2, w: colW, h } };
++    });
++    return { sub, tabs, columns, pager, back, buttons };
++}
+diff --git a/assets/scripts/ui/reading/ReadingPageModel.ts.meta b/assets/scripts/ui/reading/ReadingPageModel.ts.meta
+new file mode 100644
+index 000000000..2870d8bd1
+--- /dev/null
++++ b/assets/scripts/ui/reading/ReadingPageModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "fb5f0c62-3232-47b5-a685-3bd8b2184006",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/assets/scripts/ui/reading/SeasonReportReading.ts b/assets/scripts/ui/reading/SeasonReportReading.ts
+new file mode 100644
+index 000000000..abdbe7a44
+--- /dev/null
++++ b/assets/scripts/ui/reading/SeasonReportReading.ts
+@@ -0,0 +1,58 @@
++// @spec-source → docs/ui-ux/spec-1227b.md 第四節
++/** SeasonReportReading — 季度戰報整理成閱讀頁資料（純 TS）。空區段不出；精力提示保留。 */
++import type { QuarterlyBattleReportRow } from '../../core/systems/RetireReviewCopy';
++import { buildSeasonReportPanelRows, buildSeasonReportPanelTexts, SEASON_REPORT_PANEL_ROWS, type SeasonReportTextLookup } from '../../core/systems/SeasonReportPanel';
++import { SEASON_QUIET_LINE, type SeasonReportSection } from '../../core/systems/SeasonReportSections';
++import type { ReadingData, ReadingRow } from './ReadingPageModel';
++
++export interface SeasonReportReadingInput {
++    readonly seasonLabel: string;
++    readonly reports: readonly QuarterlyBattleReportRow[];
++    readonly hallMissionLines?: readonly string[];
++    readonly rankPreviewLine?: string;
++    readonly sections?: readonly SeasonReportSection[];
++    readonly bondRowLimit?: number;
++}
++
++export interface SeasonReportReadingWords { readonly back: string; readonly hall: string; readonly bond: string }
++
++/** idOf：姓名 → 武將 id（拿得到才放頭像） */
++export function seasonReportReading(
++    input: SeasonReportReadingInput, words: SeasonReportReadingWords, idOf: (name: string) => string | undefined, lookup?: SeasonReportTextLookup,
++): ReadingData {
++    const rows: ReadingRow[] = [];
++    const heading = (id: string, text: string): void => { rows.push({ id, kind: 'heading', text }); };
++    for (const section of input.sections ?? []) {
++        if (!section.lines.length) continue;
++        heading(section.id, section.title);
++        section.lines.forEach((line, i) => {
++            const at = line.indexOf('：');
++            const name = section.id === 'voices' && at > 0 && at <= 8 ? line.slice(0, at) : '';
++            rows.push(name
++                ? { id: `${section.id}${i}`, head: idOf(name), name, text: line.slice(at + 1) }
++                : { id: `${section.id}${i}`, text: line });
++        });
++    }
++    const hall = input.hallMissionLines ?? [];
++    if (hall.length) {
++        heading('hall', words.hall);
++        hall.forEach((text, i) => rows.push({ id: `hall${i}`, text }));
++    }
++    const limit = Math.min(input.bondRowLimit ?? SEASON_REPORT_PANEL_ROWS, SEASON_REPORT_PANEL_ROWS);
++    const bond = buildSeasonReportPanelRows(input.reports, limit, lookup);
++    if (bond.length) {
++        heading('bond', words.bond);
++        const names = input.reports.filter((r) => r.bondRecommended).map((r) => r.generalName);
++        bond.forEach((row, i) => rows.push({ id: `bond${i}`, head: idOf(names[i]), name: `${names[i]}　${row.vitalityPct}%`, text: row.lineText }));
++        const hint = buildSeasonReportPanelTexts(input.seasonLabel, input.reports, [], '', [], lookup, limit)['DialogCard/FooterBar/HintLabel'];
++        if (hint) rows.push({ id: 'bondHint', kind: 'note', text: hint });
++    }
++    if (!rows.length) rows.push({ id: 'quiet', text: SEASON_QUIET_LINE });
++    if (input.rankPreviewLine) rows.push({ id: 'rank', kind: 'note', text: input.rankPreviewLine });
++    return {
++        sub: input.seasonLabel,
++        columns: [{ id: 'report', label: '', rows }],
++        back: { node: 'BtnClose', id: 'seasonReport.close', action: 'close', label: words.back },
++        buttons: [],
++    };
++}
+diff --git a/assets/scripts/ui/reading/SeasonReportReading.ts.meta b/assets/scripts/ui/reading/SeasonReportReading.ts.meta
+new file mode 100644
+index 000000000..add8289e6
+--- /dev/null
++++ b/assets/scripts/ui/reading/SeasonReportReading.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "96110462-b5cc-4fa7-9746-539970149500",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+\ No newline at end of file
+diff --git a/i18n-requests/reading-page-1227b.json b/i18n-requests/reading-page-1227b.json
+new file mode 100644
+index 000000000..957f8a7bc
+--- /dev/null
++++ b/i18n-requests/reading-page-1227b.json
+@@ -0,0 +1,26 @@
++{
++  "task": "reading-page-1227b",
++  "requests": [
++    {
++      "key": "ui.season_report.title",
++      "zhTW": "季度戰報",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "閱讀頁標題"
++    },
++    {
++      "key": "ui.season_report.hall",
++      "zhTW": "大廳任務",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "區段名"
++    },
++    {
++      "key": "ui.season_report.bond",
++      "zhTW": "結緣名單",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "區段名"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/CoreUxDaily.test.ts b/tests/CoreUxDaily.test.ts
+index ffb6efdce..34f7004b9 100644
+--- a/tests/CoreUxDaily.test.ts
++++ b/tests/CoreUxDaily.test.ts
+@@ -3,7 +3,8 @@ import { DISPATCH_JOB_CATALOG } from '../assets/scripts/core/systems/DispatchCat
+ import type { DispatchState } from '../assets/scripts/core/systems/DispatchJobs';
+ import { dispatchRewardAmount } from '../assets/scripts/core/systems/DispatchJobs';
+ import { dispatchQualityOf } from '../assets/scripts/core/systems/DispatchQuality';
+-import { dailyScreen, dispatchScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
++import { dailyReading } from '../assets/scripts/ui/coreux/DailyReading';
++import { dispatchScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
+ import { dailyView, dispatchGeneralFrom, dispatchGoLabel, dispatchJobViews, dispatchPersonViews, rankDispatchCandidates, type DailyReportSource, type DispatchCandidate } from '../assets/scripts/ui/coreux/DailyDispatchModel';
+ import { DAILY_DISPATCH_TEXT, dailyDispatchText } from '../assets/scripts/ui/coreux/DailyDispatchText';
+ import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
+@@ -74,8 +75,10 @@ export function createCoreUxDailySuite(): TestSuite {
+         const ids = DISPATCH_JOB_CATALOG.map((j) => j.jobId);
+         for (const size of UX_TEST_SIZES) {
+             for (const r of reports) {
+-                const s = dailyScreen(size.w, size.h, dailyView(r), t, size.insets);
+-                assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'));
++                const data = dailyReading(dailyView(r), t);
++                assert.equals('btnClose', data.back.node);
++                assert.equals('btnOpenJournalHub', data.buttons[data.buttons.length - 1].node);
++                assert.equals(String(dailyView(r).revenge), String(data.buttons.some((b) => b.node === 'btnRevenge')), '復仇取回有資格時一定要在');
+             }
+             for (const state of [NONE, running(ids[4]), running(ids[0], ids[3])]) {
+                 for (const jobId of ['', ids[1], ids[2]]) {
+diff --git a/tests/DailyReportRead.test.ts b/tests/DailyReportRead.test.ts
+index 2ed640c78..541b06661 100644
+--- a/tests/DailyReportRead.test.ts
++++ b/tests/DailyReportRead.test.ts
+@@ -2,7 +2,8 @@
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+ import { DailyReportController } from '../assets/scripts/ui/core/DailyReportController';
+-import { dailyScreen } from '../assets/scripts/ui/coreux/DailyDispatchLayout';
++import { dailyReading } from '../assets/scripts/ui/coreux/DailyReading';
++import { readingLayout } from '../assets/scripts/ui/reading/ReadingPageModel';
+ import { dailyView } from '../assets/scripts/ui/coreux/DailyDispatchModel';
+ import { DailyDispatchPage } from '../assets/scripts/ui/coreux/DailyDispatchPage';
+ import { dailyDispatchText } from '../assets/scripts/ui/coreux/DailyDispatchText';
+@@ -74,17 +75,11 @@ export function createDailyReportReadSuite(): TestSuite {
+         assert.equals(0, dailyView(report, -1).page);
+     });
+ 
+-    suite.test('翻頁鈕只在超過 3 則時出現；各種尺寸不出界、不重疊', () => {
+-        const names = (items: ReadonlyArray<{ k: string; name?: string }>) => items.filter((d) => d.k === 'button').map((d) => d.name);
+-        for (const size of UX_TEST_SIZES) {
+-            for (const [count, page] of [[3, 0], [4, 0], [7, 1], [7, 2]]) {
+-                const view = dailyView(setup(count).report, page);
+-                for (const revenge of [false, true]) {
+-                    const s = dailyScreen(size.w, size.h, { ...view, revenge }, t, size.insets);
+-                    assert.equals('', checkUxScreen(size, s.frame, s.items).join('\n'), `${size.w}x${size.h} ${count}/${page}`);
+-                    assert.equals(String(count > 3), String(names(s.items).includes('BtnDailyNext')));
+-                }
+-            }
++    suite.test('翻頁鈕只在超過 3 則時出現', () => {
++        for (const [count, page] of [[3, 0], [4, 0], [7, 1], [7, 2]]) {
++            const data = dailyReading(dailyView(setup(count).report, page), t);
++            const box = readingLayout(360, 640, 1, data, 0);
++            assert.equals(String(count > 3), String(box.pager !== null), `${count}/${page}`);
+         }
+     });
+ 
+diff --git a/tests/PlaytestBootAbort.test.ts b/tests/PlaytestBootAbort.test.ts
+index 26ba476e7..307404b97 100644
+--- a/tests/PlaytestBootAbort.test.ts
++++ b/tests/PlaytestBootAbort.test.ts
+@@ -61,7 +61,7 @@ export function createPlaytestBootAbortSuite(): TestSuite {
+         assert.contains(src, 'async function clearBlockingPopups(tag)');
+         assert.contains(src, 'const clearedPopups = await clearBlockingPopups(name)');
+         assert.contains(src, "name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$'");
+-        assert.contains(src, "name: '^SeasonNewsPopup$'");
++        assert.contains(src, "under: '^SeasonNewsPopup$'");
+         assert.contains(src, '[playtest] 清除擋路彈窗');
+         assert.contains(src, '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$');
+     });
+diff --git a/tests/ReadingPage.test.ts b/tests/ReadingPage.test.ts
+new file mode 100644
+index 000000000..1edd07439
+--- /dev/null
++++ b/tests/ReadingPage.test.ts
+@@ -0,0 +1,55 @@
++// 閱讀頁（spec-1227b 第四節）：版面尺寸與三個畫面的資料整理
++import { TestSuite, assert } from './TestRunner';
++import { READING, readingClamp, readingLayout, readingRowBox, type ReadingData } from '../assets/scripts/ui/reading/ReadingPageModel';
++import { seasonReportReading } from '../assets/scripts/ui/reading/SeasonReportReading';
++
++export function createReadingPageSuite(): TestSuite {
++    const suite = new TestSuite('ReadingPage');
++    const data: ReadingData = {
++        sub: '副標', columns: [{ id: 'a', label: '甲', rows: [] }, { id: 'b', label: '乙', rows: [] }],
++        back: { node: 'BtnClose', id: 'x.close', action: 'close', label: '返回' },
++        buttons: [{ node: 'B1', id: 'x.one', action: '1', label: '一' }, { node: 'B2', id: 'x.two', action: '2', label: '二', primary: true }],
++        pager: { page: 0, pages: 2 },
++    };
++
++    suite.test('直版用分頁籤高 48；橫版兩欄並排；返回在左下、底列高 56、翻頁鈕 ≥44、都在內容區內', () => {
++        for (const [w, h] of [[343, 660], [700, 270]]) {
++            const l = readingLayout(w, h, 1, data, 1);
++            const portrait = h > w;
++            assert.equals(portrait ? 2 : 0, l.tabs.length);
++            if (portrait) assert.equals(48, l.tabs[0].h);
++            assert.equals(portrait ? '1' : '0,1', l.columns.map((c) => c.index).join());
++            assert.equals(56, l.back.h);
++            assert.isTrue(l.back.x < l.buttons[0].x && l.buttons[0].x < l.buttons[1].x);
++            assert.isTrue(l.pager !== null && l.pager.prev.w >= 44);
++            const all = [l.back, ...l.buttons, ...l.tabs, ...l.columns.map((c) => c.body), l.pager!.prev, l.pager!.next];
++            for (const b of all) assert.isTrue(Math.abs(b.x) + b.w / 2 <= w / 2 + 0.01 && Math.abs(b.y) + b.h / 2 <= h / 2 + 0.01, `${w}x${h}`);
++            for (const c of l.columns) assert.isTrue(c.body.h >= 100 && c.body.y - c.body.h / 2 >= l.back.y + l.back.h / 2 && (!portrait || c.body.y - c.body.h / 2 >= l.pager!.page.y + l.pager!.page.h / 2), `${w}x${h} 捲動區`);
++        }
++    });
++
++    suite.test('列：頭像 56、內文最多三行，超過用刪節號', () => {
++        const long = '很'.repeat(200);
++        const box = readingRowBox({ id: 'r', head: 'g', name: '甲', text: long }, 343, 1);
++        assert.equals(56, box.face);
++        assert.equals(3 * READING.line, box.textHeight);
++        assert.isTrue(box.text.endsWith('…'));
++        assert.equals('短句', readingClamp('短句', 10).text);
++        assert.equals(2, readingClamp('一二三四五六', 3).lines);
++    });
++
++    suite.test('季度戰報：空區段不出、心聲帶頭像、精力提示保留', () => {
++        const words = { back: '返回', hall: '大廳任務', bond: '結緣名單' };
++        const full = seasonReportReading({
++            seasonLabel: '第 1 年 春', reports: [{ generalName: '趙雲', vitalityPct: 90, bondRecommended: true } as never],
++            sections: [{ id: 'actions', title: '本季行動', lines: [] }, { id: 'voices', title: '武將心聲', lines: ['趙雲：想出城'] }],
++        }, words, () => 'g1');
++        const rows = full.columns[0].rows;
++        assert.equals('voices,voices0,bond,bond0,bondHint', rows.map((r) => r.id).join());
++        assert.equals('g1|趙雲|想出城', `${rows[1].head}|${rows[1].name}|${rows[1].text}`);
++        const quiet = seasonReportReading({ seasonLabel: '', reports: [] }, words, () => undefined);
++        assert.equals('quiet', quiet.columns[0].rows.map((r) => r.id).join());
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonNews.test.ts b/tests/SeasonNews.test.ts
+index 707c88a6c..bdf0449ef 100644
+--- a/tests/SeasonNews.test.ts
++++ b/tests/SeasonNews.test.ts
+@@ -8,8 +8,10 @@ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { readLobbySceneSources } from './helpers/readLobbySceneSources';
++import type { SeasonNewsView } from '../assets/scripts/ui/components/SeasonNewsPopup';
+ import {
+     DEFAULT_SEASON_NEWS_RULES,
++    WORLD_NEWS_KIND,
+     SEASON_NEWS_TYPES,
+     buildSeasonNews,
+     collectSeasonNewsFacts,
+@@ -97,23 +99,19 @@ export function createSeasonNewsSuite(): TestSuite {
+         same(JSON.parse(JSON.stringify(buildSeasonNews([], rules, ctxOf()))), JSON.parse(JSON.stringify(buildSeasonNews([], rules, { ...ctxOf(), worldNews: [] }))));
+     });
+ 
+-    suite.test('緊湊排法：各行由上往下不重疊，不壓到報頭分隔線與吐槽框', () => {
++    suite.test('小報閱讀頁：刊頭期號、天下大事在前、家內消息加◆、吐槽者帶頭像', () => {
+         // 小報元件會拉進 services，延後載入
+-        const { compactNewsLayout } = require('../assets/scripts/ui/components/SeasonNewsPopup') as { compactNewsLayout(h: number, w: number): { home: Row[]; caption: Row; world: Row[]; size: number } };
+-        type Row = { fy: number; fh: number };
+-        for (let h = 0; h <= 3; h++) for (let w = 1; w <= 3; w++) {
+-            const plan = compactNewsLayout(h, w);
+-            const rows = [...plan.home, plan.caption, ...plan.world];
+-            assert.equals(h + 1 + w, rows.length);
+-            let floor = 0.7501;
+-            for (const r of rows) {
+-                assert.isTrue(r.fy + r.fh / 2 <= floor + 1e-9, `${h}/${w} 重疊`);
+-                assert.isTrue(plan.size * 1.3 <= r.fh, `${h}/${w} 字比行高`);
+-                floor = r.fy - r.fh / 2;
+-            }
+-            assert.isTrue(floor >= 0.2899, `${h}/${w} 壓到吐槽框`);
+-            assert.isTrue(plan.size >= 0.033, `${h}/${w} 字太小`);
+-        }
++        const { seasonNewsReading } = require('../assets/scripts/ui/components/SeasonNewsPopup') as typeof import('../assets/scripts/ui/components/SeasonNewsPopup');
++        const data = seasonNewsReading({
++            headlines: [{ kind: 'x', key: 'a', names: [], more: 0 }, { kind: WORLD_NEWS_KIND, key: 'b', names: [], more: 0 }],
++            issueNo: 3, seasonLabel: '春', roasterId: 'g1', roastLine: '哼',
++        } as unknown as SeasonNewsView, (key, ...args) => [key, ...args].join('|'), '天下大事', '返回', () => '甲');
++        assert.equals('ui.seasonNews.edition|3|春', data.sub);
++        const rows = data.columns[0].rows;
++        assert.equals('world,world0,home0,roast', rows.map((r) => r.id).join());
++        assert.isTrue(rows[2].text.startsWith('◆ '));
++        assert.equals('g1|甲|哼', `${rows[3].head}|${rows[3].name}|${rows[3].text}`);
++        assert.equals('BtnClose', data.back.node);
+     });
+ 
+     suite.test('天下大事的句子與演出相同，挑法沿用頭條規則；別季或別份存檔取不到', () => {
+@@ -243,7 +241,7 @@ export function createSeasonNewsSuite(): TestSuite {
+         assert.isTrue(afterNews > 0 && lobby.indexOf('this._startAutoPopups(frontShown, flow.openChronicle);', afterNews) > afterNews);
+         assert.isTrue(lobby.includes("this._openSeasonChronicle('season-advance')"), '季報照舊收信箱');
+         const popup = fs.readFileSync(path.join(root, 'assets/scripts/ui/components/SeasonNewsPopup.ts'), 'utf8');
+-        assert.isTrue(popup.includes('showPopupSpeaker') && popup.includes('SIZE_CHANGED') && popup.includes('SEASON_NEWS_PAPER_RATIO'), '應重用頭像元件並依尺寸重排');
++        assert.isTrue(popup.includes('mountReadingPage'), '版面用共用閱讀頁（尺寸重排由它負責）');
+     });
+ 
+     suite.test('TC-NEWS-09 連續兩季（無事可報）頭條與吐槽不一字不差：相鄰兩期沒有任何相同的頭條行，吐槽句也不同', () => {
+diff --git a/tools_node/playtest-online.js b/tools_node/playtest-online.js
+index 6403b9457..54d28c55e 100644
+--- a/tools_node/playtest-online.js
++++ b/tools_node/playtest-online.js
+@@ -676,7 +676,7 @@ async function main() {
+      */
+     const BLOCKING_POPUP_RULES = [
+         { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
+-        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
++        { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }, { name: '^SeasonNewsPopup$' }] },
+         { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
+     ];
+     const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
+@@ -1266,7 +1266,7 @@ async function main() {
+             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
+             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
+             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
+-            { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
++            { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }] },
+             // 換季自動演（季末演出）開的天下大地圖（WorldMapPanel，全螢幕 1920x1080 吃點擊）：玩家按右上「關閉」（節點 close、TOUCH_END 非 cc.Button）；
+             // 季報還蓋在上面時點不到，會被當成被擋住、等季報先關。只認這個已知節點，不強制移除任何節點
+             { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
