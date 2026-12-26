@@ -6,9 +6,13 @@ import { ResolutionPolicy } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
 import { academyMobilePanelScreen } from '../assets/scripts/ui/coreux/AcademyMobilePanels';
+import { AcademyProgressReviewPage } from '../assets/scripts/ui/coreux/AcademyProgressReviewPage';
+import { academyProgressReviewLayout } from '../assets/scripts/ui/coreux/AcademyProgressReviewLayout';
+import { academyProgressReviewView, buildAcademyProgressReviewViewModel } from '../assets/scripts/ui/core/AcademyProgressReviewView';
+import { redrawsOnResize } from '../assets/scripts/ui/core/SelfRedrawingScreens';
 import { academySessionScreen } from '../assets/scripts/ui/coreux/AcademySessionLayout';
 import { academySessionPageView, type AcademySessionExtra, type SessionMenuInput, type SessionOutingResult } from '../assets/scripts/ui/coreux/AcademySessionPageModel';
-import type { UxFrame, UxItem } from '../assets/scripts/ui/coreux/UxDraw';
+import { uxFitText, type UxFrame, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
 
 const LANDSCAPE: ReadonlyArray<readonly [number, number]> = [[812, 375], [892, 412], [718, 354], [798, 391]];
 const PORTRAIT: ReadonlyArray<readonly [number, number]> = [[360, 640], [375, 812], [412, 892]];
@@ -138,6 +142,46 @@ export function createAcademyOutingPage1226Suite(): TestSuite {
             }
         });
     }
+
+    suite.test('學府進度回顧：直拿、橫拿都是白瓷釉整頁，鈕≥44、字≥14，內容齊全', () => {
+        const view = academyProgressReviewView(buildAcademyProgressReviewViewModel({
+            currentTurn: 12, stats: { str: 412, lea: 390, int: 280, pol: 170, cha: 160 }, turnTotalHistory: [400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1350, 1412],
+        }), (k) => k);
+        for (const [w, h] of [...LANDSCAPE, ...PORTRAIT]) {
+            const c = canvas(w, h);
+            const s = academyProgressReviewLayout(c.width, c.height, view);
+            const tag = `回顧 ${w}x${h}`;
+            check(tag, s, c.css);
+            for (const [id, text] of Object.entries(view.texts)) {
+                if (id === 'academyProgressGap' && !view.actives.academyProgressGap) continue;
+                assert.isTrue(!text || shows(s, text), `${tag} 缺「${text}」`);
+            }
+            for (const i of s.items) {
+                if (i.k === 'text' && i.wrap) assert.isTrue(uxFitText(i.text, i.w, i.h, i.size, i.size).fits, `${tag} 「${i.text}」放不下`);
+                if (i.k === 'text' || i.k === 'button') assert.isTrue(i.y >= -0.5 && i.y + i.h <= s.frame.h + 0.5, `${tag} 出界`);
+            }
+        }
+    });
+
+    suite.test('回顧頁開著時轉手機會跟著重排；按確定通知流程', () => {
+        const node = { isValid: true, parent: null as unknown, destroy: () => undefined };
+        const parent = {};
+        node.parent = parent;
+        let act: (a: string) => void = () => undefined;
+        let pressed = 0;
+        const page = new AcademyProgressReviewPage(((_p: unknown, name: string, _d: unknown, onAction: (a: string) => void) => {
+            assert.isTrue(name.endsWith('Page'), '節點名要算整頁');
+            act = onAction;
+            return { node, show: () => undefined, render: () => undefined, hide: () => undefined };
+        }) as never);
+        page.render(parent as never, { texts: {}, actives: {}, enabled: {} }, () => { pressed++; }, () => undefined);
+        assert.isTrue(redrawsOnResize(node), '要登記轉向重畫');
+        act('confirm');
+        assert.equals(1, pressed);
+        page.hide();
+        act('confirm');
+        assert.equals(1, pressed, '收起後不再回呼');
+    });
 
     return suite;
 }

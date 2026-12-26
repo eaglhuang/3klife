@@ -341,6 +341,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     playPrayerFx?(host: H, plan: PrayerFxPlan, result: AcademyGoddessPrayerResult, onFinish: () => void): void;
     /** 進度評量面板宿主（#3922）：第 6、12、24、30 回合結束確認後跳出；沒掛宿主就不顯示 */
     mountProgressReviewHost?(bindings: AcademyButtonBinding[]): Promise<H>;
+    /** 進度評量整頁版（大廳用這個，不掛舊宿主）；press＝按下確定 */
+    reviewPage?: { render(view: AcademyFlowViewState, press: () => void): void; hide(): void };
     /** 入學前支援編組宿主（#3921）；要和 supportFormationInput 一起接才會出現 */
     mountSupportFormationHost?(bindings: AcademyButtonBinding[]): Promise<H>;
     /** 直式手機版支援編組畫面：每次編組畫面更新時帶資料與按鈕分派（action＝按鈕 id） */
@@ -695,6 +697,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (this._interruptHost) this._interruptHost.node.active = false;
         this._reviewOpen = false;
         this._pendingReviewTurn = null;
+        this._hideReview();
         this._formation = null;
         this._replace = null;
         this._hideReplace();
@@ -2288,8 +2291,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     /** 第 6、12、24、30 回合結束（確認結算）後開進度評量面板；期中、結業回合由 shouldShowProgressReview 排除 */
     private _maybeOpenProgressReview(settledTurn: number): void {
         const host = this._reviewHost;
+        const page = this._deps.reviewPage;
         const snap = this._snapshot();
-        if (!host || !snap || snap.graduated || !shouldShowProgressReview(settledTurn)) return;
+        if ((!host && !page) || !snap || snap.graduated || !shouldShowProgressReview(settledTurn)) return;
         // 有打斷待處理或夏訓選擇開著時，評量面板會蓋住它們：先記下，等打斷結束／選擇關掉再補開（M3）
         if (snap.pendingInterrupt || this._mode === 'interrupt' || this._summerSelectOpen) { this._pendingReviewTurn = settledTurn; return; }
         this._pendingReviewTurn = null;
@@ -2299,8 +2303,11 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             turnTotalHistory: snap.turnTotalHistory,
             midtermMissed: snap.midtermMissed,
         });
-        this._deps.apply(host, academyProgressReviewView(model, this._lookup));
+        const view = academyProgressReviewView(model, this._lookup);
         this._reviewOpen = true;
+        if (page) { page.render(view, () => this.closeProgressReview()); return; }
+        if (!host) return;
+        this._deps.apply(host, view);
         host.node.active = true;
         this._deps.bringToFront(host);
     }
@@ -2315,12 +2322,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 進度評量面板的確定鍵：只收起面板，不動存檔 */
     public closeProgressReview(): void {
-        const host = this._reviewHost;
-        if (!host || !this._reviewOpen) return;
+        if (!this._reviewOpen) return;
         pressAcademyProgressReviewConfirm(() => {
             this._reviewOpen = false;
-            host.node.active = false;
+            this._hideReview();
         });
+    }
+
+    private _hideReview(): void {
+        if (this._reviewHost) this._reviewHost.node.active = false;
+        this._deps.reviewPage?.hide();
     }
 
     /** 進度評量面板目前是否顯示 */

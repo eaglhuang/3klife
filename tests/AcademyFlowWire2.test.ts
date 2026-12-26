@@ -51,7 +51,7 @@ const ALWAYS_QUOTE: AcademyKidQuoteTriggerConfig = (() => {
 })();
 
 interface Opts {
-    review?: boolean;
+    review?: boolean; reviewPage?: boolean;
     summer?: boolean;
     formation?: boolean;
     /** 借用登記被規則擋下（宿主回 false） */
@@ -75,6 +75,8 @@ function zhaoPair(): MentorCard[] {
 }
 
 async function harness(opts: Opts = {}) {
+    /** 整頁版回顧（大廳實際接法）：記下最後一次畫面與是否開著 */
+    const page: { view: AcademyFlowViewState | null; press: () => void } = { view: null, press: () => undefined };
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll = newHost();
@@ -108,6 +110,7 @@ async function harness(opts: Opts = {}) {
         mountSessionHost: async (b) => { reg(b); return session; },
         ...(opts.summer ? { mountSummerEventHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return summerEvent; } } : {}),
         ...(opts.review ? { mountProgressReviewHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return review; } } : {}),
+        ...(opts.reviewPage ? { reviewPage: { render: (v: AcademyFlowViewState, p: () => void) => { page.view = v; page.press = p; }, hide: () => { page.view = null; } } } : {}),
         ...(opts.formation ? {
             mountSupportFormationHost: async (b: { buttonId: string; handler: () => void }[]) => { reg(b); return formation; },
             supportFormationInput: (_id: string, own: readonly { generalId: string }[]) => { seen.ownArgs.push(own.map((o) => o.generalId)); return formationInput; },
@@ -146,7 +149,7 @@ async function harness(opts: Opts = {}) {
     const ctrl = new AcademyFlowController<FakeHost>(deps);
     await ctrl.mount();
     await ctrl.openEnroll();
-    return { ctrl, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen, toasts };
+    return { ctrl, page, port, enroll, session, summerEvent, review, formation, replace, clickers, confirmed, unlocked, card, seen, toasts };
 }
 
 type H = Awaited<ReturnType<typeof harness>>;
@@ -243,6 +246,23 @@ export function createAcademyFlowWire2Suite(): TestSuite {
         await h2.ctrl.openFromMenu();
         assert.isTrue(await h2.ctrl.startSummerCamp('BALANCED'));
         assert.isFalse(h2.ctrl.summerEventOpen, '沒掛宿主不彈窗');
+    });
+
+    suite.test('進度評量整頁版：第 6 回合畫在全螢幕頁（不掛舊宿主），確定鍵與離開修業都收掉', async () => {
+        const h = await harness({ reviewPage: true });
+        assert.isTrue(await h.ctrl.enroll());
+        for (let i = 1; i <= 6; i++) await playTurn(h);
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
+        assert.equals('學府進度回顧', h.page.view?.texts.academyProgressTitle);
+        assert.isTrue(h.ctrl.progressReviewOpen);
+        h.page.press();
+        assert.isTrue(h.page.view === null, '確定後收起');
+        assert.isFalse(h.ctrl.progressReviewOpen);
+        for (let i = 7; i <= 12; i++) await playTurn(h);
+        for (let k = 0; k < 4 && h.ctrl.mode === 'interrupt'; k++) await h.ctrl.resolveInterrupt();
+        assert.isTrue(h.page.view !== null, '第 12 回合再開');
+        h.ctrl.closeAll();
+        assert.isTrue(h.page.view === null, '離開修業一併收掉');
     });
 
     suite.test('進度評量：沒掛宿主就不顯示、不報錯', async () => {

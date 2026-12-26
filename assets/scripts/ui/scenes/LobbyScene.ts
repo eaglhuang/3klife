@@ -535,6 +535,7 @@ import { applyInterruptCardFit } from '../core/AcademyInterruptFit';
 import { anyAcademyHostOpen, isAcademyHostName, redrawAcademyHost, rememberAcademyView } from '../core/AcademyRotateRedraw';
 import { AcademyFormationPage } from '../coreux/AcademyFormationPage';
 import { AcademyReplacePage } from '../coreux/AcademyReplacePage';
+import { AcademyProgressReviewPage } from '../coreux/AcademyProgressReviewPage';
 import { AcademyEnrollPage } from '../coreux/AcademyEnrollPage';
 import { academySessionInputOf } from '../coreux/AcademySessionPageModel';
 import type { UxPage } from '../coreux/UxPage';
@@ -645,6 +646,7 @@ export class LobbyScene extends Component {
     /** 校內事件／季事件的專用畫面（風華祭同一套配色） */
     private readonly _academyEventPage = new AcademyEventPage();
     private readonly _academyReplacePage = new AcademyReplacePage();
+    private readonly _academyReviewPage = new AcademyProgressReviewPage();
     private readonly _academyFestivalReward = new AcademyFestivalReward();
     /** 學府入學與 36 回合修業畫面（PROG-2-9189） */
     private _academyFlow: AcademyFlowController<UIScreenPreviewHost> | null = null;
@@ -2363,8 +2365,11 @@ export class LobbyScene extends Component {
             mountEventHost: (bindings) => this._mountPreviewScreenHost('AcademyEventHost', 'academy-event-screen', bindings),
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
             mountMidtermHost: (bindings) => this._mountPreviewScreenHost('AcademyMidtermHost', 'academy-midterm-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
-            // 進度評量、支援編組、換法三個視窗宿主（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
-            mountProgressReviewHost: (bindings) => this._mountPreviewScreenHost('AcademyProgressReviewHost', 'academy-progress-review-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
+            // 進度評量、支援編組、換法三個視窗（PROG-2-11726）：沒掛換法宿主，戰法格滿的季初機遇會一直待決
+            reviewPage: {
+                render: (view, press) => { this._academyReviewPage.render(this.node, view, press, (node) => this._bringNodeToFront(node)); },
+                hide: () => { this._academyReviewPage.hide(); },
+            },
             // 直式版面受 ACADEMY_MOBILE_UI_ON 控制：關閉時一律用原版（橫屏版面）
             mountSupportFormationHost: (bindings) => this._mountPreviewScreenHost('AcademySupportFormationHost', 'academy-support-formation-screen', bindings, true, !ACADEMY_MOBILE_UI_ON),
             // 直式手機版支援編組畫面（旗標關就維持原版）
