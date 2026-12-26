@@ -604,6 +604,7 @@ export class BattleUIBridge {
     this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultLanding.destroy();
+    this.hudVeil.show(0);
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
     const svc = services();
@@ -806,6 +807,7 @@ export class BattleUIBridge {
     // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
     this.skillBanner.destroy();
     this.ultLanding.destroy();
+    this.hudVeil.show(0);
     this.onBoardPlacement = null;
     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
     this.dotTickSfxThrottle.reset();
