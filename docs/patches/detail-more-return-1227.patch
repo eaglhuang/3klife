@@ -1,0 +1,98 @@
+From 59fe30cda5e379713dfe51686c3fcce15ba7fe3d Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:42:09 +0000
+Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E5=BE=9E=E6=AD=A6=E5=B0=87=E8=A9=B3?=
+ =?UTF-8?q?=E6=83=85=E3=80=8C=E6=9B=B4=E5=A4=9A=E3=80=8D=E8=BF=94=E5=9B=9E?=
+ =?UTF-8?q?=E5=BE=8C=E8=88=8A=E7=95=AB=E9=9D=A2=E6=94=B6=E5=9B=9E=E7=B8=BD?=
+ =?UTF-8?q?=E8=A6=BD=EF=BC=881227-a=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../ui/components/GeneralDetailComposite.ts   |  5 +++
+ .../GeneralDetailPortraitWire.ts              |  5 +++
+ tests/GeneralDetailMoreReturn1227.test.ts     | 31 +++++++++++++++++++
+ 3 files changed, 41 insertions(+)
+ create mode 100644 tests/GeneralDetailMoreReturn1227.test.ts
+
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index 4a31ae5cb..e3e9299d3 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -293,6 +293,11 @@ export class GeneralDetailComposite extends CompositePanel {
+         else await this.switchTab(tab);
+     }
+ 
++    /** 從「更多」回新畫面時把舊畫面收回總覽，下次再進不會停在上次那一頁（例如命） */
++    public async resetLegacyTab(): Promise<void> {
++        if (this._isDs3Active() && this._activeTab !== 'Overview') await this._switchToDs3Tab('Overview', null);
++    }
++
+     /** 直屏新畫面的裝備頁：切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
+     public async showEquipSlotForPortrait(): Promise<Node | null> {
+         if (!this._isDs3Active()) {
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index 50f46782c..b21be4cfc 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -41,6 +41,8 @@ export interface GeneralDetailPortraitHost {
+     show(config: GeneralConfig): Promise<void>;
+     /** 切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
+     showEquipSlotForPortrait(): Promise<Node | null>;
++    /** 舊畫面收回總覽分頁 */
++    resetLegacyTab(): Promise<void>;
+ }
+ 
+ interface Open {
+@@ -169,6 +171,9 @@ function handlersOf(): GeneralDetailHandlers {
+                 screen.node.active = true;
+                 screen.setDwellVisible(true);
+                 screen.refresh();
++                // 裝備頁借的是舊畫面內容：在舊畫面換過分頁就要重接；其他頁把舊畫面收回總覽
++                if (screen.page === 'gear') void attachEquip(open);
++                else void open.host.resetLegacyTab();
+                 return true;
+             };
+         },
+diff --git a/tests/GeneralDetailMoreReturn1227.test.ts b/tests/GeneralDetailMoreReturn1227.test.ts
+new file mode 100644
+index 000000000..0fcb7f5fe
+--- /dev/null
++++ b/tests/GeneralDetailMoreReturn1227.test.ts
+@@ -0,0 +1,31 @@
++/** 從「更多」返回後，舊畫面收回總覽；下次再進不會停在命頁（1227-a）。替身節點，不是真 Cocos。 */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const { GeneralDetailComposite } = require('../assets/scripts/ui/components/GeneralDetailComposite') as { GeneralDetailComposite: { prototype: object } };
++type Loose = Record<string, unknown>;
++
++export function createGeneralDetailMoreReturn1227Suite(): TestSuite {
++    const suite = new TestSuite('武將詳情更多返回 1227');
++    const reset = async (tab: string, ds3 = true): Promise<string> => {
++        const switched: string[] = [];
++        const panel = Object.create(GeneralDetailComposite.prototype) as Loose;
++        Object.assign(panel, { _activeTab: tab, _isDs3Active: () => ds3, _switchToDs3Tab: async (next: string) => { switched.push(next); } });
++        await (panel.resetLegacyTab as () => Promise<void>).call(panel);
++        return switched.join(',');
++    };
++
++    suite.test('停在命頁：收回總覽', async () => { assert.equals('Overview', await reset('Bloodline')); });
++    suite.test('本來就在總覽或舊版面：不動', async () => {
++        assert.equals('', await reset('Overview'));
++        assert.equals('', await reset('Bloodline', false));
++    });
++    suite.test('返回接線：裝備頁重接借用內容，其他頁收回總覽', () => {
++        const wire = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts'), 'utf8');
++        const more = wire.slice(wire.indexOf('onMore: () => {'), wire.indexOf('onGoLife'));
++        assert.isTrue(more.includes("if (screen.page === 'gear') void attachEquip(open);"));
++        assert.isTrue(more.includes('else void open.host.resetLegacyTab();'));
++    });
++    return suite;
++}
+-- 
+2.43.0
+
