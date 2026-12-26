@@ -1,6 +1,6 @@
 # 表演獎勵三檔（小／中／大幅）— 待總PM定
 
-狀態：提案，不改數值、不改程式。總PM 定案後再寫入 `assets/resources/data/lotus-talent-fair.provisional.json` 與規格。
+狀態：已由總PM 12/27 暫定（表演者 +3、魁首 +8、季賽年上限 96；全國魁首另算不佔上限、一生一次），現行值以規格 §7 為準。以下為定案前的提案原文。總PM 定案後再寫入 `assets/resources/data/lotus-talent-fair.provisional.json` 與規格。
 來源：`docs/遊戲規格文件/系統規格書/荷池才藝會與全國才女大會.md` 第 7 節（表演者 +2、魁首 +5，標暫定）。
 
 ## 1. 現況與來源
