@@ -228,6 +228,8 @@ export interface AcademyChildLike {
     status?: string;
     fatherId?: string;
     motherId?: string;
+    /** 名冊上已會的戰法（學府商店擋重複購買） */
+    learnedTactics?: readonly string[];
     str?: number;
     lea?: number;
     int?: number;
@@ -1319,7 +1321,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (!snap || !shop) return;
         let bought: KnowledgeShopBuyPayload | null = null;
         let upgraded: string | null = null;
-        dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page), {
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel(snap, shop.tab, shop.page, this._ownedTactics(snap.childId)), {
             onBuy: (payload) => { bought = payload; },
             onUpgrade: (payload) => { upgraded = payload.facilityId; },
             onPendingReplace: (pending) => { this._openShopReplace(nodeId, pending); },
@@ -1330,6 +1332,15 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         if (bought) this._applyShopBuy(bought);
         if (upgraded !== null) this._applyShopUpgrade(upgraded);
         this._refreshSession();
+    }
+
+    private _ownedTactics(childId: string): readonly string[] {
+        return this._deps.roster().find((g) => g.id === childId)?.learnedTactics ?? [];
+    }
+
+    /** 商店畫面要的狀態：頁籤、頁碼，加上這位武將名冊已會的戰法 */
+    private _shopView(childId: string): { tab: KnowledgeShopTab; page: number; ownedIds: readonly string[] } | null {
+        return this._shop ? { ...this._shop, ownedIds: this._ownedTactics(childId) } : null;
     }
 
     /** 升學堂一級：扣學識點、facilityLevel +1（既有欄位）並落盤；點數不足或已滿級不動 */
@@ -1606,7 +1617,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             ledgerOpen: this._ledgerOpen,
             outingOpen: this._outingOpen,
             summerSelectOpen: this._summerSelectOpen,
-            shop: this._shop,
+            shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
         // 新頁（coreux）要的內容跟舊畫面同一份 view 算出，apply 之前先備好，頁面重畫時直接讀
@@ -2574,7 +2585,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const learned = record.committed.learnedTactics ?? [];
         const kept = learned.filter((id) => id !== replaceId);
         let bought: KnowledgeShopBuyPayload | null = null;
-        dispatchKnowledgeShopTap(nodeId, academyShopViewModel({ ...record.committed, learnedTactics: kept }, tab, page), {
+        dispatchKnowledgeShopTap(nodeId, academyShopViewModel({ ...record.committed, learnedTactics: kept }, tab, page, this._ownedTactics(record.committed.childId)), {
             onBuy: (payload) => { bought = payload; },
             onUpgrade: () => undefined,
         });
@@ -2852,7 +2863,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             snapshot: snap, childName: child?.name ?? snap.childId, mode: this._mode, settle: this._settle,
             notice: this._notice, pickedCards: this._picked, interruptHosted: this._interruptHosted(), eventPageHosted: this._eventPageViewNow(snap) !== null,
             tacticName: (id) => this._deps.tacticName?.(id),
-            lineText: this._line, shop: this._shop,
+            lineText: this._line, shop: this._shopView(snap.childId),
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
         return academySessionExtraOf({

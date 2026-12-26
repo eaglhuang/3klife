@@ -547,7 +547,7 @@ export interface SessionViewModel {
     /** 夏訓方針選擇是否打開（flowwire：窗口可開時自動跳出，入口鈕也可打開） */
     summerSelectOpen?: boolean;
     /** 學識點商店：有值＝打開，帶目前頁籤與頁碼（flowwire；購買邏輯另卡，購買鈕先停用） */
-    shop?: { tab: KnowledgeShopTab; page: number } | null;
+    shop?: { tab: KnowledgeShopTab; page: number; ownedIds?: readonly string[] } | null;
     /** 女神祈禱結果面板：有值＝顯示（演出結束或沒有演出元件時由控制器帶入） */
     prayer?: { view: AcademyGoddessPrayerView; plan: PrayerFxPlan } | null;
 }
@@ -886,7 +886,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const shop = idle ? vm.shop ?? null : null;
     actives.acShopRoot = shop !== null;
     if (shop) {
-        const shopView = academyKnowledgeShopView(academyShopViewModel(s, shop.tab, shop.page), lookup, vm.tacticName);
+        const shopView = academyKnowledgeShopView(academyShopViewModel(s, shop.tab, shop.page, shop.ownedIds), lookup, vm.tacticName);
         Object.assign(texts, shopView.texts);
         Object.assign(actives, shopView.actives);
         Object.assign(enabled, shopView.enabled);
@@ -944,7 +944,7 @@ export function academySummerSelectModel(s: Readonly<AcademyStateSnapshot>): Aca
  * 學識點商店的輸入：帳本讀 knowledgeLedger；戰法候選＝師承提示候選在前，再接戰法檔位表（同結業商店），沒有檔位的不列。
  * 本季已買次數與花費目前沒有存檔欄位，先帶 0（購買邏輯接線時一起補）。
  */
-export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: KnowledgeShopTab, page: number): KnowledgeShopViewModel {
+export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: KnowledgeShopTab, page: number, ownedIds: readonly string[] = []): KnowledgeShopViewModel {
     const tiers = ACADEMY_TACTIC_TIER_TABLE.tiers;
     const hintCounts = s.academyHintCounts ?? {};
     const ids = Array.from(new Set([...(s.academyHintCandidates ?? []), ...Object.keys(tiers)])).filter((id) => tiers[id] !== undefined);
@@ -955,6 +955,7 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
         facilityLevel: s.facilityLevel ?? 0,
         tactics: ids.map((id) => ({ id, tier: tiers[id], hintLevel: hintLevelFor(hintCounts, id) })),
         learnedIds: s.learnedTactics ?? [],
+        ownedIds,
         secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
         purchasesThisSeason: 0,
         spentThisSeason: 0,
