@@ -14,7 +14,7 @@ import { styleBattleDialogButton } from './BattleDialogStyle';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
-import { audioToggleText, autoPauseToggleKey, computeSettingsPanelLayout, loadAutoPausePref, toggleAutoPausePref, hitStopToggleKey, loadJuicePrefs, loadReduceMotionPref, reduceMotionToggleKey, retreatButtonText, retreatClick, saveJuicePrefs, toggleHitStopPref, toggleReduceMotionPref } from '../../core/systems/BattleSettingsView';
+import { audioToggleText, autoPauseToggleKey, loadBattleControlPrefs, toggleWholeBoardPref, wholeBoardToggleKey, computeSettingsPanelLayout, loadAutoPausePref, toggleAutoPausePref, hitStopToggleKey, loadJuicePrefs, loadReduceMotionPref, reduceMotionToggleKey, retreatButtonText, retreatClick, saveJuicePrefs, toggleHitStopPref, toggleReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { applyJuicePrefs, parseBattleJuice, setBattleJuice } from '../../battle/shared/BattleJuice';
 import { currentRealPerDesign, readablePanelScale } from '../core/BattleReadableScale';
 
@@ -25,7 +25,7 @@ const SETTINGS_READABLE_TARGET = 0.6;
 /** 與 battle-settings-main.json 的 Body 版面一致：上下留白 20、標題列 52 */
 const SETTINGS_BODY_PAD = 20;
 const SETTINGS_HEADER_HEIGHT = 52;
-const SETTINGS_BTN_NAMES = ['BtnBgm', 'BtnSfx', 'BtnHitStop', 'BtnReduceMotion', 'BtnAutoPause', 'BtnRetreat', 'BtnResume'];
+const SETTINGS_BTN_NAMES = ['BtnBgm', 'BtnSfx', 'BtnHitStop', 'BtnReduceMotion', 'BtnAutoPause', 'BtnWholeBoard', 'BtnRetreat', 'BtnResume'];
 
 @ccclass('BattleSettingsComposite')
 export class BattleSettingsComposite extends CompositePanel {
@@ -35,6 +35,7 @@ export class BattleSettingsComposite extends CompositePanel {
     private _hitStopLabel: Label | null = null;
     private _reduceMotionLabel: Label | null = null;
     private _autoPauseLabel: Label | null = null;
+    private _wholeBoardLabel: Label | null = null;
     private _retreatLabel: Label | null = null;
     private _retreatArmedAt: number | null = null;
     /** 開關型按鈕的外觀（開＝金邊亮起）；單元測試的假節點沒有尺寸時為 null */
@@ -43,6 +44,7 @@ export class BattleSettingsComposite extends CompositePanel {
     private _hitStopStyle: BattleButtonStyle | null = null;
     private _reduceMotionStyle: BattleButtonStyle | null = null;
     private _autoPauseStyle: BattleButtonStyle | null = null;
+    private _wholeBoardStyle: BattleButtonStyle | null = null;
     private _unsubLocale: (() => void) | null = null;
     private _cardNode: Node | null = null;
     private _btnNodes: Node[] = [];
@@ -93,6 +95,7 @@ export class BattleSettingsComposite extends CompositePanel {
         this._hitStopLabel = binder.getNode('BtnHitStop')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._reduceMotionLabel = binder.getNode('BtnReduceMotion')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._autoPauseLabel = binder.getNode('BtnAutoPause')?.getChildByName('Label')?.getComponent(Label) ?? null;
+        this._wholeBoardLabel = binder.getNode('BtnWholeBoard')?.getChildByName('Label')?.getComponent(Label) ?? null;
         this._retreatLabel = binder.getNode('BtnRetreat')?.getChildByName('Label')?.getComponent(Label) ?? null;
         // 按鈕換成戰場統一的深漆銅邊外觀：音樂／音效／頓格是開關（開＝金邊），撤退偏紅邊，繼續戰鬥用金漆主按鈕
         this._bgmStyle = styleBattleDialogButton(binder.getNode('BtnBgm'), { variant: 'secondary' });
@@ -100,6 +103,7 @@ export class BattleSettingsComposite extends CompositePanel {
         this._hitStopStyle = styleBattleDialogButton(binder.getNode('BtnHitStop'), { variant: 'secondary' });
         this._reduceMotionStyle = styleBattleDialogButton(binder.getNode('BtnReduceMotion'), { variant: 'secondary' });
         this._autoPauseStyle = styleBattleDialogButton(binder.getNode('BtnAutoPause'), { variant: 'secondary' });
+        this._wholeBoardStyle = styleBattleDialogButton(binder.getNode('BtnWholeBoard'), { variant: 'secondary' });
         styleBattleDialogButton(binder.getNode('BtnRetreat'), { variant: 'danger' });
         styleBattleDialogButton(binder.getNode('BtnResume'), { variant: 'gold', captionKey: 'battle.settings.resume' });
         this._unsubLocale?.();
@@ -109,6 +113,7 @@ export class BattleSettingsComposite extends CompositePanel {
         binder.getNode('BtnHitStop')?.on(Button.EventType.CLICK, this._onHitStopClick, this);
         binder.getNode('BtnReduceMotion')?.on(Button.EventType.CLICK, this._onReduceMotionClick, this);
         binder.getNode('BtnAutoPause')?.on(Button.EventType.CLICK, this._onAutoPauseClick, this);
+        binder.getNode('BtnWholeBoard')?.on(Button.EventType.CLICK, this._onWholeBoardClick, this);
         binder.getNode('BtnRetreat')?.on(Button.EventType.CLICK, this._onRetreatClick, this);
         binder.getNode('BtnResume')?.on(Button.EventType.CLICK, this.hide, this);
     }
@@ -158,12 +163,19 @@ export class BattleSettingsComposite extends CompositePanel {
         if (this._reduceMotionLabel) this._reduceMotionLabel.string = t(reduceMotionToggleKey(reduceMotion));
         const autoPause = loadAutoPausePref();
         if (this._autoPauseLabel) this._autoPauseLabel.string = t(autoPauseToggleKey(autoPause));
+        const wholeBoard = loadBattleControlPrefs().wholeBoard;
+        if (this._wholeBoardLabel) {
+            const txt = t(wholeBoardToggleKey(wholeBoard));
+            // 翻譯還沒進來時退回中文字
+            this._wholeBoardLabel.string = txt === wholeBoardToggleKey(wholeBoard) ? (wholeBoard ? '看整盤：開' : '看整盤：關') : txt;
+        }
         if (this._retreatLabel) this._retreatLabel.string = retreatButtonText(this._retreatArmedAt !== null, t);
         this._bgmStyle?.setActive(!audio.isBgmMuted());
         this._sfxStyle?.setActive(!audio.isSfxMuted());
         this._hitStopStyle?.setActive(hitStop);
         this._reduceMotionStyle?.setActive(reduceMotion);
         this._autoPauseStyle?.setActive(autoPause);
+        this._wholeBoardStyle?.setActive(wholeBoard);
     }
 
     private _onBgmClick(): void {
@@ -197,6 +209,12 @@ export class BattleSettingsComposite extends CompositePanel {
     /** 自動代打關鍵時刻暫停開關：下一次檢查就讀到新值。 */
     private _onAutoPauseClick(): void {
         toggleAutoPausePref();
+        this._render();
+    }
+
+    /** 看整盤開關：存偏好並即時通知戰場鏡頭 */
+    private _onWholeBoardClick(): void {
+        toggleWholeBoardPref();
         this._render();
     }
 
