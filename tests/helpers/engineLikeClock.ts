@@ -12,6 +12,11 @@ export class EngineLikeClock {
             if (fn === this.running || this.queue.some((t) => t.fn === fn)) return;
             this.queue.push({ at: this.now + delay, fn });
         },
+        /** 取消後（含正在執行中的自己）可以重新排 */
+        unschedule: (fn: () => void): void => {
+            this.queue = this.queue.filter((t) => t.fn !== fn);
+            if (this.running === fn) this.running = null;
+        },
     };
     public advance(seconds: number): void {
         const end = this.now + seconds;

@@ -81,6 +81,8 @@ export class BondCeremonyView extends Component {
         this.index += 1;
         if (this.index >= this.shots.length) { this.showKeepsake(); return; }
         this.render();
+        // 引擎對「同一函式還在執行中」的再排只改間隔，先取消才排得上下一鏡（仍可用 unschedule(this.next) 取消）
+        this.unschedule(this.next);
         this.scheduleOnce(this.next, this.shots[this.index].sec);
     };
 

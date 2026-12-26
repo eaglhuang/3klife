@@ -5033,7 +5033,8 @@ export class LobbyScene extends Component {
                 return;
             }
             services().event.emit('SHOW_TOAST', { message: text, duration: 2.2 });
-            this.scheduleOnce(next, 2.4);
+            // 每次包新函式：引擎對「同一函式還在執行中」的再排只改間隔，下一則會掉
+            this.scheduleOnce(() => next(), 2.4);
         };
         next();
     }
