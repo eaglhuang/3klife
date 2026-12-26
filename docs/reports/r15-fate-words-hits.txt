@@ -1,0 +1,821 @@
+assets/scripts/core/systems/BloodlineBeast.ts:115 命紋靈獸：
+assets/scripts/core/systems/MirrorRarityAura.ts:46 命紋未全
+assets/scripts/core/systems/SageRemarkTemplates.ts:39 此子命格奇特，亮亦難斷其終。
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:195 命紋待啟
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:196 命紋傳聞
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:197 命紋顯現
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:198 命紋覺醒
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:199 命紋尚未顯形。
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:200 命紋輪廓已清晰浮現，仍保留一層內斂霧光。
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:202 命紋已與祖脈共鳴，外圈與中紋同步亮起。
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:203 血脈命紋
+assets/scripts/ui/components/GeneralDetailOverviewMapper.ts:880 命紋
+assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts:58 命紋已顯
+assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts:58 命紋未顯
+assets/scripts/ui/components/character-ds3/CharacterDs3BloodlineChild.ts:161 命紋靈獸
+assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts:73 命紋未定
+assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts:75 命紋顯現
+assets/scripts/ui/components/general-detail/GeneralDetailOverviewVisuals.ts:76 命紋覺醒
+assets/scripts/ui/core/BloodlineVignetteText.ts:30 （{0} 轉或命紋覺醒後解鎖）
+assets/scripts/ui/core/BloodlineVignetteText.ts:86 或命紋覺醒
+assets/scripts/ui/core/NurtureFlowController.ts:683 血脈命鏡 · 培育
+assets/scripts/ui/coreux/MingjingLoadingPageModel.ts:55 命鏡
+assets/scripts/ui/scenes/LoadingScene.ts:1466 將魂命鏡
+assets/scripts/ui/scenes/LobbyScene.ts:10951 [LobbyScene] 血脈命鏡提示載入失敗，保留預設文字
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.system.1] 血脈命鏡不只顯示傳承，也預示武將未來的覺醒方向。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.system.5] 未持有武將仍可在命鏡中現影，先看見命格，再決定是否招募。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.bloodline.1] 命紋伴靈不是寵物，而是古老血脈留下的象徵，會陪你一起成長。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.bloodline.3] 當命鏡兩側開始互相滲透，代表武將已接近真正的覺醒門檻。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.0] 尚未結識的名將，往往最先在命鏡中留下令人難忘的輪廓。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.1] 有些武將不必先擁有，只看命鏡中的一眼，就足以讓人想抽。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.2] 未納入麾下的名將，只能在命鏡中現影；真正的力量仍待你招募。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.4] 命鏡中最安靜的那道身影，往往是最不該錯過的血脈核心。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.5] 還沒得到的武將，也會先在命鏡裡告訴你他是怎樣的人。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.6] 某些名將只在命鏡邊緣一閃而過，像在等你喚出他的名字。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.7] 命格未開的武將，也許正是你家族缺少的那一道血脈。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.8] 未結識的英雄，命鏡只肯透露他的影子，不肯透露全部。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.9] 每一次招募，都可能讓命鏡多亮起一道沉睡已久的輪廓。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.10] 尚未得其紀念卡的名將，命鏡會替你記住他，直到你們相遇。
+assets/resources/ui-spec/content/bloodline-mirror-loading-tips-v1.json [.categories.tease.11] 有些血脈注定成雙，只擁有其中一位，命鏡總像少了半面。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.stateBadgeLabel] 命鏡載入
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.headerTitle] 血脈命鏡正在校準
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.headerSubtitle] 現世血緣與英靈命格開始對讀
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.rarityLabel] 稀有度: 命紋未定
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.mirrorLabel] 命鏡: 裂隙開啟
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.crestLabel] 命紋: 掃描中
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.tipBody] 先看看這位武將的命紋輪廓吧。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.spiritMarker] 英靈命相
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.storyCells.origin.body] 先以凡世身分與現世功名落點，建立武將與命鏡的第一層對照。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.storyCells.bloodline.body] 只顯示可公開的祖紋輪廓與流派線索，不直接揭露完整命紋。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.storyCells.trial.body] 命鏡以一次關鍵抉擇作為試煉門檻，提示即將被驗證的命格方向。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.loading.storyCells.awakening.body] 保留覺醒位，讓玩家知道後續將在此看到命格翻面的那一刻。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.stateBadgeLabel] 命鏡覺醒
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.headerTitle] 命紋已對焦
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.headerSubtitle] 英靈命相與現世武將完成重疊
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.rarityLabel] 稀有度: 命格顯現
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.mirrorLabel] 命鏡: 對焦完成
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.crestLabel] 命紋: 已揭露
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.tipBody] 命紋亮起了，主動技也能再進階。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.storyCells.bloodline.body] 正式揭露祖紋名稱與血脈支系，讓命格來源可以被閱讀。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.awakening.storyCells.trial.body] 交代突破命鏡所付出的代價，避免覺醒只像純數值提升。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.stateBadgeLabel] 命鏡升星
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.headerSubtitle] 命鏡將既有命紋推向更高層級的穩定結構
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.mirrorLabel] 命鏡: 星階重鑄
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.crestLabel] 命紋: 強化中
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.spiritMarker] 命鏡重鑄
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.storyCells.bloodline.body] 將已知命紋擴寫為更完整的祖紋體系與戰場傳承。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.storyCells.trial.body] 把升星成本與戰功試煉寫成合理的命格進階門檻。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.ascension.storyCells.future.body] 保留下一階命鏡或更高星階的預告，形成長線追求。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.headerTitle] 命鏡只開一隙
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.headerSubtitle] 尚未持有時，只能看到殘片級的英靈命相
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.mirrorLabel] 命鏡: 局部顯影
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.crestLabel] 命紋: 流言階段
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.tipBody] 尚未擁有這位武將，持有後就能看到完整命格。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.unownedMarkerFate] 命格未開
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.storyCells.bloodline.body] 以祖紋流言與旁證暗示方向，仍保留命紋核心未揭露。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.unowned-preview.storyCells.trial.body] 顯示需要通過的招募、命鏡或戰績條件，形成明確目標。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.headerTitle] 傳說命格常駐
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.headerSubtitle] 已持有並完整覺醒的傳說武將，命鏡只作展示
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.mirrorLabel] 命鏡: 長明
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.crestLabel] 命紋: 已覺醒
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.tipBody] 這位傳說武將的命格已完整顯現。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.progressLabel] 命格圓滿
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.primaryActionLabel] 查看命格
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.storyCells.origin.body] 回顧武將出身與成名之路，作為傳說命格的起點。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.storyCells.bloodline.body] 完整列出祖紋名稱與血脈支系，傳說級命格不再保留伏筆。
+assets/resources/ui-spec/content/bloodline-mirror-states-v1.json [.states.owned-legendary.storyCells.awakening.body] 以金色命紋定格覺醒瞬間，作為英靈常駐的形象。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-guan-yu.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-guan-yu.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-huang-zhong.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-huang-zhong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-gongsun-zan.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-gongsun-zan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-dong-bai.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.showcase-dong-bai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-cao.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-cao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bei.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bei.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bei.crestHint] 劉備命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-quan.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-quan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-quan.crestHint] 孫權命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-liang.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-liang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-liang.crestHint] 諸葛亮命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-yu.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-yu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-yu.crestHint] 周瑜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-yu.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-yu.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-fei.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-fei.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-yun.portraitModeHint] 人物識別
+血脈命鏡總覽
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-yun.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-bu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-bu.crestTitle] 命紋覺醒
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-yi.crestHint] 司馬懿命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dian-wei.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dian-wei.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dian-wei.crestHint] 典韋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-zhu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-zhu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-zhu.crestHint] 許褚命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-zhong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-zhong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-zhong.crestHint] 黃忠命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-chao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-chao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-chao.crestHint] 馬超命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-xun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-xun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-xun.crestHint] 陸遜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-taishi-ci.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-taishi-ci.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-taishi-ci.crestHint] 太史慈命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liao.crestHint] 張遼命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-huang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-huang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-huang.crestHint] 徐晃命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ren.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ren.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ren.crestHint] 曹仁命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-tong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-tong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-tong.crestHint] 龐統命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-jia.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-jia.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-jia.crestHint] 郭嘉命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-yu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-yu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-yu.crestHint] 荀彧命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jia-xu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jia-xu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jia-xu.crestHint] 賈詡命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-he.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-he.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-he.crestHint] 張郃命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-jin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-jin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-jin.crestHint] 于禁命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ang.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-ang.crestHint] 曹昂命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-dun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-dun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-dun.crestHint] 夏侯惇命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-yuan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-yuan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-yuan.crestHint] 夏侯淵命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-yan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-yan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-yan.crestHint] 魏延命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wei.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wei.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wei.crestHint] 姜維命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-ai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-ai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-ai.crestHint] 鄧艾命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhong-hui.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhong-hui.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhong-hui.crestHint] 鍾會命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-gai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-gai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-gai.crestHint] 黃蓋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-pu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-pu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-pu.crestHint] 程普命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-dang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-dang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-dang.crestHint] 韓當命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-ning.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-ning.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-ning.crestHint] 甘寧命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ling-tong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ling-tong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ling-tong.crestHint] 凌統命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-tai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-tai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhou-tai.crestHint] 周泰命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-sheng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-sheng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-sheng.crestHint] 徐盛命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ding-feng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ding-feng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ding-feng.crestHint] 丁奉命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-zhao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-zhao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-zhao.crestHint] 張昭命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-meng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-meng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-meng.crestHint] 呂蒙命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-ce.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-ce.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-ce.crestHint] 孫策命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jian.crestHint] 孫堅命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhuo.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhuo.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhuo.crestHint] 董卓命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shao.crestHint] 袁紹命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-biao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-biao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-biao.crestHint] 劉表命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-teng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-teng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-teng.crestHint] 馬騰命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-zan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-zan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-zan.crestHint] 公孫瓚命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tao-qian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tao-qian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tao-qian.crestHint] 陶謙命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-zhang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-zhang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-zhang.crestHint] 劉璋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-lu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-lu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-lu.crestHint] 張魯命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-sui.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-sui.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-sui.crestHint] 韓遂命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shu.crestHint] 袁術命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-kong-rong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-kong-rong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-kong-rong.crestHint] 孔融命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-yan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-yan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-yan.crestHint] 劉焉命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-pi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-pi.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-pi.crestHint] 曹丕命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xiu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xiu.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xiu.crestHint] 曹休命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-zhao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-zhao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-zhao.crestHint] 司馬昭命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sima-shi.crestHint] 司馬師命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-jin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-jin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-jin.crestHint] 諸葛瑾命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-ke.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-ke.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhuge-ke.crestHint] 諸葛恪命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-zhi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-zhi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-zhi.crestHint] 步騭命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ran.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ran.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ran.crestHint] 朱然命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-zhang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-zhang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-zhang.crestHint] 潘璋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-zhong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-zhong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-zhong.crestHint] 馬忠命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-feng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-feng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-feng.crestHint] 劉封命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-da.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-da.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-da.crestHint] 孟達命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-peng-yang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-peng-yang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-peng-yang.crestHint] 彭羕命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fa-zheng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fa-zheng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fa-zheng.crestHint] 法正命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-quan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-quan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-quan.crestHint] 黃權命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-yan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-yan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-yan.crestHint] 李嚴命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ping.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ping.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ping.crestHint] 王平命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi.crestHint] 張嶷命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-hua.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-hua.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-hua.crestHint] 廖化命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-xing.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-xing.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-xing.crestHint] 關興命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao.crestHint] 張苞命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-dai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-dai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-dai.crestHint] 馬岱命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hong.crestHint] 曹洪命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhang.crestHint] 曹璋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-man-chong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-man-chong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-man-chong.crestHint] 滿寵命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-shuang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-shuang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-shuang.crestHint] 王雙命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-huai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-huai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-huai.crestHint] 郭淮命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-tai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-tai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-tai.crestHint] 陳泰命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-pin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-pin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-pin.crestHint] 文聘命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-le-jin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-le-jin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-le-jin.crestHint] 樂進命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-dian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-dian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-dian.crestHint] 李典命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-qun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-qun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-qun.crestHint] 陳群命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-xin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-xin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-xin.crestHint] 華歆命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-lang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-lang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-lang.crestHint] 王朗命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-you.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-you.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xun-you.crestHint] 荀攸命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-yu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-yu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-yu.crestHint] 程昱命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ye.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ye.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ye.crestHint] 劉曄命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shao.crestHint] 孫邵命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gu-yong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gu-yong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gu-yong.crestHint] 顧雍命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-jun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-jun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-jun.crestHint] 朱治命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-fan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-fan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-fan.crestHint] 呂範命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-huan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-huan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-huan.crestHint] 孫桓命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-jun.crestHint] 孫峻命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-he-qi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-he-qi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-he-qi.crestHint] 賀齊命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-kang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-kang.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-kang.crestHint] 陸抗命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-huan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-huan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-huan.crestHint] 朱桓命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-yin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-yin.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-yin.crestHint] 陸胤命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-bing.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-bing.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cheng-bing.crestHint] 程秉命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-xuan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-xuan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-xuan.crestHint] 韓玄命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-xuan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-xuan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-xuan.crestHint] 金旋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-du.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-du.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-du.crestHint] 劉度命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-fan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-fan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-fan.crestHint] 趙範命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-chou.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-chou.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-chou.crestHint] 文醜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yan-liang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yan-liang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yan-liang.crestHint] 顏良命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao-enemy.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao-enemy.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-bao-enemy.crestHint] 張寶命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-jue.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-jue.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-jue.crestHint] 張角命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liang-enemy.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liang-enemy.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-liang-enemy.crestHint] 張梁命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-tuo.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-tuo.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-tuo.crestHint] 華佗命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-zhu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-zhu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-zhu.crestHint] 麋竺命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jian-yong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jian-yong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jian-yong.crestHint] 簡雍命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-qian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-qian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-qian.crestHint] 孫乾命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yin-mo.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yin-mo.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yin-mo.crestHint] 尹默命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-zhi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-zhi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-deng-zhi.crestHint] 鄧芝命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-yi.crestHint] 楊儀命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-yi.crestHint] 費禕命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-yun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-yun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-yun.crestHint] 董允命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shu.crestHint] 徐庶命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-de.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-de.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pang-de.crestHint] 龐德命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xiu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xiu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xiu.crestHint] 張繡命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-xian.crestHint] 張羨命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-bao.crestHint] 劉豹命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ke-bi-neng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ke-bi-neng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ke-bi-neng.crestHint] 軻比能命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-huo.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-huo.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-meng-huo.crestHint] 孟獲命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong.crestHint] 祝融命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-tugu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-tugu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-tugu.crestHint] 兀突骨命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ahui-nan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ahui-nan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ahui-nan.crestHint] 阿會喃命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-tu-na.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-tu-na.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-tu-na.crestHint] 董荼那命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-huan-san-jie.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-huan-san-jie.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jin-huan-san-jie.crestHint] 金環三結命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-tan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-tan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-tan.crestHint] 袁譚命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-shang.crestHint] 袁尚命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-xi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-xi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yuan-xi.crestHint] 袁熙命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-lan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-lan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-lan.crestHint] 高覽命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-gan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-gan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gao-gan.crestHint] 高幹命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-feng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-feng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-feng.crestHint] 田豐命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ju-shou.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ju-shou.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ju-shou.crestHint] 沮授命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-tu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-tu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-tu.crestHint] 郭圖命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-shen-pei.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-shen-pei.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-shen-pei.crestHint] 審配命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-zhao.crestHint] 董昭命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-hao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-hao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-han-hao.crestHint] 韓浩命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yi.crestHint] 王異命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xi-zhi-cai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xi-zhi-cai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xi-zhi-cai.crestHint] 戲志才命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mao-jie.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mao-jie.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mao-jie.crestHint] 毛玠命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-su.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-su.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-su.crestHint] 魯肅命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huo-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huo-yi.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huo-yi.crestHint] 霍弋命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-li.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-li.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liao-li.crestHint] 廖立命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-du-qiong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-du-qiong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-du-qiong.crestHint] 杜瓊命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-guan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-guan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-guan.crestHint] 費觀命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-luo-xian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-luo-xian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-luo-xian.crestHint] 羅憲命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wan.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-jiang-wan.crestHint] 蔣琬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gou-fu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gou-fu.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gou-fu.crestHint] 句扶命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-chen.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-chen.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-chen.crestHint] 劉諶命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-bao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-bao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-bao.crestHint] 朱褒命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-hui.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-hui.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-li-hui.crestHint] 李恢命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-zhi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-zhi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-zhi.crestHint] 陳祗命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi-shu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi-shu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-yi-shu.crestHint] 張翼（蜀）命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-tong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-tong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-tong.crestHint] 傅彤命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-liang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-liang.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-liang.crestHint] 馬良命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-suo.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-suo.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-suo.crestHint] 關索命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-fan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-fan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-fan.crestHint] 虞翻命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-wu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-wu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-wu.crestHint] 陳武命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-yi.crestHint] 孫翊命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-ji.crestHint] 朱績命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-quan-cong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-quan-cong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-quan-cong.crestHint] 全琮命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-dai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-dai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-dai.crestHint] 呂岱命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hu-zun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hu-zun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hu-zun.crestHint] 胡遵命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-ji.crestHint] 王基命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-li.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-li.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-li.crestHint] 孫禮命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-hun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-hun.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-hun.crestHint] 王渾命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-qin.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-qin.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wen-qin.crestHint] 文欽命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-yuan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-yuan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gongsun-yuan.crestHint] 公孫淵命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mu-lu-da-wang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mu-lu-da-wang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mu-lu-da-wang.crestHint] 木鹿大王命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-e-huan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-e-huan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-e-huan.crestHint] 鄂煥命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sha-mo-ke.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sha-mo-ke.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sha-mo-ke.crestHint] 沙摩柯命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-heng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-heng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-heng.crestHint] 禰衡命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-chou.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-chou.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-tian-chou.crestHint] 田疇命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-ning.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-ning.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-ning.crestHint] 管寧命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zuo-ci.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zuo-ci.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zuo-ci.crestHint] 左慈命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yu-ji.crestHint] 于吉命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ba.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ba.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-liu-ba.crestHint] 劉巴命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-qin-mi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-qin-mi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-qin-mi.crestHint] 秦宓命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yi-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yi-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yi-ji.crestHint] 伊籍命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fei-shi.crestHint] 費詩命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-nan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-nan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-nan.crestHint] 張南命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-shou.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-shou.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fu-shou.crestHint] 傅肜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-sheng.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-sheng.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-sheng.crestHint] 孫盛命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-zhao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-zhao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wei-zhao.crestHint] 韋昭命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xue-zong.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xue-zong.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xue-zong.crestHint] 薛綜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-yi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-yi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-yi.crestHint] 朱異命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-jun.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-jun.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-pan-jun.crestHint] 潘浚命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhi.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-zhi.crestHint] 曹植命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-kai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-kai.crestTitle] 命紋待啟
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lv-kai.crestHint] 呂凱命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-dao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-dao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-chen-dao.crestHint] 陳到命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-ban.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-ban.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-ban.crestHint] 吳班命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-hao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-hao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-hao.crestHint] 孫皓命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-diao-chan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-diao-chan.crestTitle] 命紋顯現
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-diao-chan.crestHint] 貂蟬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-da-qiao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-da-qiao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-da-qiao.crestHint] 大喬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiao-qiao.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiao-qiao.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiao-qiao.crestHint] 小喬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhen-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhen-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhen-ji.crestHint] 甄姬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shang-xiang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shang-xiang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-shang-xiang.crestHint] 孫尚香命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-yan.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-yan.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-yan.crestHint] 蔡琰命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-yue-ying.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-yue-ying.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-huang-yue-ying.crestHint] 黃月英命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-chun-hua.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-chun-hua.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhang-chun-hua.crestHint] 張春華命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xin-xian-ying.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xin-xian-ying.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xin-xian-ying.crestHint] 辛憲英命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-lian-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-lian-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bu-lian-shi.crestHint] 步練師命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-yin-ping.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-yin-ping.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guan-yin-ping.crestHint] 關銀屏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-ling-qi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-ling-qi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-lu-ling-qi.crestHint] 呂玲綺命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-yun-lu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-yun-lu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-ma-yun-lu.crestHint] 馬雲騄命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-bai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-bai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-dong-bai.crestHint] 董白命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fan-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fan-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-fan-shi.crestHint] 樊氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bian-fu-ren.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bian-fu-ren.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bian-fu-ren.crestHint] 卞夫人命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-guo-tai.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-guo-tai.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wu-guo-tai.crestHint] 吳國太命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-nu-wang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-nu-wang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-guo-nu-wang.crestHint] 郭女王命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yuan-ji.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yuan-ji.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-wang-yuan-ji.crestHint] 王元姬命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-shi.crestHint] 夏侯氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-ling-nv.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-ling-nv.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xiahou-ling-nv.crestHint] 夏侯令女命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-gan-shi.crestHint] 甘氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-mi-shi.crestHint] 糜氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-jie.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-jie.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-jie.crestHint] 曹節命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-ban.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-ban.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-ban.crestHint] 孫魯班命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-yu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-yu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-sun-lu-yu.crestHint] 孫魯育命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-e.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-e.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhao-e.crestHint] 趙娥命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-hui-yu.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-hui-yu.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-yang-hui-yu.crestHint] 羊徽瑜命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong-furen.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong-furen.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-zhu-rong-furen.crestHint] 祝融夫人命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bao-san-niang.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bao-san-niang.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-bao-san-niang.crestHint] 鮑三娘命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-man.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-man.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-hua-man.crestHint] 花鬘命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cai-shi.crestHint] 蔡氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hua.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hua.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-hua.crestHint] 曹華命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xian.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xian.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-cao-xian.crestHint] 曹憲命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shi.portraitModeHint] 總覽模式 / 血脈命鏡
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shi.crestTitle] 命紋傳聞
+assets/resources/ui-spec/content/general-detail-overview-states-v1.json [.states.smoke-xu-shi.crestHint] 徐氏命紋線索已建檔，仍待正式美術與世界觀校描。
+assets/resources/ui-spec/contracts/bloodline-mirror-state-content.schema.json [.description] 血脈命鏡 fullscreen-result 共用內容契約，對應 loading / awakening / ascen
+assets/resources/ui-spec/contracts/bloodline-mirror-state-content.schema.json [.fields.mirrorLabel.description] 命鏡狀態資訊。
+assets/resources/ui-spec/contracts/bloodline-mirror-state-content.schema.json [.fields.crestLabel.description] 命紋狀態資訊。
+assets/resources/ui-spec/contracts/bloodline-mirror-state-content.schema.json [.fields.crestState.description] 命紋內容狀態。
+assets/resources/ui-spec/contracts/bloodline-mirror-state-content.schema.json [.fields.unownedMarkerFate.description] 未持有標示「命格未開」（BML-07），隨 UnownedLayer 顯示。
+assets/resources/ui-spec/contracts/detail-split-content.schema.json [.description] detail-split 家族的內容契約。適用於武將詳細資料、血脈命鏡等具有多分頁結構的詳情畫面。
+assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json [.fields.crestTitle.description] 命紋 / 祖紋區標題。
+assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json [.fields.crestHint.description] 命紋 / 祖紋區提示。
+assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json [.fields.crestState.description] 命紋顯示狀態。
+assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json [.fields.crestGlyphPrimary.description] 命紋主 glyph，用於祖紋承載區中央。
+assets/resources/ui-spec/contracts/general-detail-overview-content.schema.json [.fields.crestGlyphSecondary.description] 命紋副標，用於 glyph 上方的族系提示。
+assets/resources/ui-spec/fragments/layouts/character-ds3-bloodline-content.json [.children.0.children.0.children.1.children.0.children.1.children.2.children.1.children.0.text] 命紋已顯
+assets/resources/ui-spec/fragments/layouts/character-ds3-bloodline-content.json [.children.0.children.0.children.1.children.1.children.0.text] 命紋靈獸
+assets/resources/ui-spec/fragments/layouts/character-ds3-bloodline-content.json [.children.0.children.0.children.9.children.1.children.1.children.2.children.0.text] 關羽英靈入命後，命紋共鳴方向向義氣傾斜，戰法「忠義」自動加成 +12%。此英靈已記錄三場以上的關鍵戰役，死亡快照完整。
+assets/resources/ui-spec/layouts/spirit-tally-detail-main.json [.root.children.3.children.4.text] 將魂命鏡

@@ -1,0 +1,364 @@
+From 6a9b3ec18670d11357aa41a3a7d36b3819af33ad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:04:40 +0000
+Subject: [PATCH] =?UTF-8?q?test:=20=E8=A3=9C=E9=A9=97=E6=94=B6=E6=B8=85?=
+ =?UTF-8?q?=E5=96=AE=E7=BC=BA=E7=9A=84=E6=B8=AC=E8=A9=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+R12 對白框不透明、R13 六位本人台詞與 nextChatLine 接線、R19 各消費入口不動黃金、
+R33 俘虜與出使不在城；StreetTalkApi 案例名改用清單編號（只改名稱）。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/LifeChatLine.test.ts     |  26 ++++++++
+ tests/LifeCityAbsent.test.ts   |  50 ++++++++++++++
+ tests/LifeSilverOnly.test.ts   | 116 +++++++++++++++++++++++++++++++++
+ tests/StreetTalkApi.test.ts    |  22 +++----
+ tests/TalkDialogLayout.test.ts |   9 +++
+ 5 files changed, 212 insertions(+), 11 deletions(-)
+ create mode 100644 tests/LifeCityAbsent.test.ts
+ create mode 100644 tests/LifeSilverOnly.test.ts
+
+diff --git a/tests/LifeChatLine.test.ts b/tests/LifeChatLine.test.ts
+index dce383e68..7b02821e1 100644
+--- a/tests/LifeChatLine.test.ts
++++ b/tests/LifeChatLine.test.ts
+@@ -37,6 +37,32 @@ export function createLifeChatLineSuite(): TestSuite {
+         assert.equals(greet.friend[0], v.line('guan-yu', 'chat', 60)!);
+     });
+ 
++    suite.test('R13 抽六位（含孫魯班）：大街閒聊挑到的是本人台詞', async () => {
++        const { v } = voice({ now: 'zh-TW' });
++        await v.prepare();
++        const books = ['greet', 'request', 'thanks'].map((k) => read(`data/affinity-lines/zh-TW/${k}`));
++        const linesOf = (id: string): string[] => books.flatMap((b) => Object.values(b[id] ?? {}).flat() as string[]);
++        const ids = ['sun-lu-ban', 'guan-yu', 'zhang-fei', 'cao-cao', 'zhuge-liang', 'sun-quan'];
++        for (const id of ids) {
++            const others = new Set(ids.filter((o) => o !== id).flatMap(linesOf));
++            for (const friendship of [0, 60]) {
++                const said = v.line(id, 'chat', friendship);
++                assert.isTrue(!!said && linesOf(id).includes(said), `${id} ${said}`);
++                assert.isFalse(others.has(said!), `${id} 說了別人的句子 ${said}`);
++            }
++        }
++    });
++
++    suite.test('R13 大街接線：nextChatLine 先說本人台詞，沒有才用通用句', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        const body = (name: string): string => {
++            const i = scene.indexOf(`private ${name}(`);
++            return i < 0 ? '' : scene.slice(i, scene.indexOf('\n    }', i));
++        };
++        assert.isTrue(body('nextChatLine').includes("return this.ownLine(this.realIdOfActor(a.id), 'chat') ?? this.t(actorChatKey(a.id, n));"));
++        assert.isTrue(body('ownLine').includes('return this.chatVoice.line(realId, occasion, FriendshipService.getInstance().get(realId));'));
++    });
++
+     suite.test('同一位短時間不重複', async () => {
+         const { v } = voice({ now: 'zh-TW' });
+         await v.prepare();
+diff --git a/tests/LifeCityAbsent.test.ts b/tests/LifeCityAbsent.test.ts
+new file mode 100644
+index 000000000..80d5007ed
+--- /dev/null
++++ b/tests/LifeCityAbsent.test.ts
+@@ -0,0 +1,50 @@
++/**
++ * LifeCityAbsent.test.ts — R33：我方被俘、出使的人不在城裡；分區補位避開城外的人與我方全員。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { captiveOrEnvoy, mapFillerExcluded, outsiderIds } from '../assets/scripts/ui/life/cocos/LifeCityAbsent';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++
++/** 暫時換掉 services().session，跑完還原（同步，不影響別的測試） */
++function withSession(fake: object, run: () => void): void {
++    const host = services() as unknown as { session: unknown };
++    const real = host.session;
++    host.session = fake;
++    try { run(); } finally { host.session = real; }
++}
++
++const session = {
++    rivals: createRivalWorld(),
++    heldPrisonerIds: () => ['cai-yan'],
++    roster: [{ id: 'guan-yu', captivity: { by: 'wei' } }, { id: 'zhao-yun' }, { id: 'ma-chao' }],
++    governanceAssignments: [{ generalUid: 'zhao-yun', task: 'diplomacy' }, { generalUid: 'ma-chao', task: 'farming' }],
++};
++
++export function createLifeCityAbsentSuite(): TestSuite {
++    const suite = new TestSuite('LifeCityAbsent（俘虜、出使不在城）');
++
++    suite.test('R33 我方被俘、出使回 away 與原因；其他人回 null', () => {
++        withSession(session, () => {
++            const captive = captiveOrEnvoy('guan-yu');
++            assert.equals(true, captive?.away);
++            assert.equals('life.where.place.captive', captive?.placeKey);
++            const envoy = captiveOrEnvoy('zhao-yun');
++            assert.equals(true, envoy?.away);
++            assert.equals('life.where.place.envoy', envoy?.placeKey);
++            assert.equals(null, captiveOrEnvoy('ma-chao'));
++            assert.equals(null, captiveOrEnvoy('nobody'));
++        });
++    });
++
++    suite.test('R33 分區補位避開：別國君臣、大牢俘虜、我方全員', () => {
++        withSession(session, () => {
++            const out = outsiderIds();
++            for (const id of ['cao-cao', 'sun-quan', 'cai-yan']) assert.equals(true, out.has(id), id);
++            const excluded = new Set(mapFillerExcluded());
++            for (const id of ['cao-cao', 'sun-quan', 'cai-yan', 'guan-yu', 'zhao-yun', 'ma-chao']) assert.equals(true, excluded.has(id), id);
++        });
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeSilverOnly.test.ts b/tests/LifeSilverOnly.test.ts
+new file mode 100644
+index 000000000..8446326c4
+--- /dev/null
++++ b/tests/LifeSilverOnly.test.ts
+@@ -0,0 +1,116 @@
++/**
++ * LifeSilverOnly.test.ts — R19：生活圈各消費入口只收家族銀兩，府庫黃金與轉蛋錢包的黃金都不動。
++ * 真 GameSession＋SilverRoutedWallet；寄售買賣另見 MarketPlayerListingE2E。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
++import { consumeAtShop, type ShopConsumeRule } from '../assets/scripts/core/life/ShopConsume';
++import { GroceryShopController } from '../assets/scripts/core/economy/GroceryShopController';
++import { EMPTY_GROCERY_MARKET, parseGroceryShopConfig, type GroceryMarketSave } from '../assets/scripts/core/economy/GroceryShopModel';
++import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
++import { LifeLetterReplies, replyToLetter } from '../assets/scripts/ui/life/LifeChatModel';
++import familyJson from '../assets/resources/data/family-config.json';
++
++const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
++const read = (name: string): any => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
++
++function rig() {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.configureFamily(familyJson);
++    (session as unknown as { _economy: unknown })._economy = { treasury: { gold: 700, grain: 0 }, personalGold: {} };
++    const goldCalls: string[] = [];
++    const gold: WalletAuthority = {
++        balance: () => 900,
++        spend: (c) => { goldCalls.push(`spend ${c}`); return true; },
++        credit: (c) => { goldCalls.push(`credit ${c}`); },
++        snapshot: () => ({ gold: 900 }),
++    };
++    const wallet = new SilverRoutedWallet(gold, session.silverLedger);
++    wallet.credit('silver', 100000);
++    const silver = (): number => session.silverLedger.silverBalance();
++    const untouched = (): void => {
++        assert.equals(700, session.treasuryGold as number);
++        assert.equals('', goldCalls.join());
++    };
++    return { session, wallet, silver, untouched };
++}
++
++export function createLifeSilverOnlySuite(): TestSuite {
++    const suite = new TestSuite('LifeSilverOnly（生活圈只收銀兩）');
++
++    suite.test('R19 茶食：茶館 20 銀、食物店 25 銀，黃金不動', () => {
++        const shops = read('life-shop-consume.json').shops as Record<string, ShopConsumeRule>;
++        assert.equals('mkt_grocery:25,mkt_teahouse:20', Object.keys(shops).sort().map((k) => `${k}:${shops[k].silverCost}`).join());
++        const r = rig();
++        for (const [id, rule] of Object.entries(shops)) {
++            const before = r.silver();
++            const out = consumeAtShop({ rule, wallet: r.wallet, countSoFar: 0, mood: 0 });
++            assert.isTrue(out.ok, id);
++            assert.equals(before - rule.silverCost, r.silver());
++        }
++        r.untouched();
++    });
++
++    suite.test('R19 寫信送點錢：扣 20 銀，府庫不動', async () => {
++        const r = rig();
++        const before = r.silver();
++        const bubble = { id: 'b1', speakerId: 'guan-yu', ref: undefined } as unknown as Parameters<typeof replyToLetter>[1];
++        const out = await replyToLetter(r.session, bubble, 'gift', new LifeLetterReplies(), r.wallet);
++        assert.isTrue(out.ok, JSON.stringify(out));
++        assert.equals(before - 20, r.silver());
++        r.untouched();
++    });
++
++    suite.test('R19 雜貨鋪：買東西扣銀兩、賣作品收銀兩，黃金不動', async () => {
++        const r = rig();
++        const cfg = parseGroceryShopConfig(read('grocery-shop.json'));
++        let save: GroceryMarketSave = EMPTY_GROCERY_MARKET;
++        const quality = Object.keys(cfg.workBasePrice)[0];
++        const shop = new GroceryShopController({
++            cfg: { ...cfg, rotation: undefined }, seasonCfg: parseSeasonalPriceConfig(read('seasonal-price-drift.provisional.json')),
++            wallet: r.wallet, season: () => 8, getSave: () => save, setSave: (s) => { save = s; },
++            grantItem: () => true, removeWork: () => true,
++            works: () => [{ uid: 'w1', recipeId: 'tofu', quality, heirloom: false }],
++        });
++        const before = r.silver();
++        const bought = await shop.buy(shop.buyRows()[0].itemId, 1);
++        assert.isTrue(bought.ok, JSON.stringify(bought));
++        const sold = shop.sell('w1');
++        assert.isTrue(sold.ok, JSON.stringify(sold));
++        assert.equals(before - (bought as { amount: number }).amount + (sold as { amount: number }).amount, r.silver());
++        r.untouched();
++    });
++
++    suite.test('R19 裁縫（小玩法，不收費）：三檔獎勵套件都不含黃金', () => {
++        const gain = read('life-shop-games.json').shops.mkt_tailor.gain as Record<string, { bundleId: string }>;
++        const text = fs.readFileSync(path.join(DATA, 'reward-config.json'), 'utf8');
++        const config = JSON.parse(text);
++        for (const { bundleId } of Object.values(gain)) {
++            const bundle = findBundle(config, bundleId);
++            assert.isTrue(!!bundle, bundleId);
++            assert.isFalse(/"gold"/.test(JSON.stringify(bundle)), bundleId);
++        }
++    });
++
++    return suite;
++}
++
++function findBundle(o: unknown, id: string): unknown {
++    if (!o || typeof o !== 'object') return null;
++    const rec = o as Record<string, unknown>;
++    if (rec[id]) return rec[id];
++    if (rec.bundleId === id || rec.id === id) return rec;
++    for (const v of Object.values(rec)) {
++        const found = findBundle(v, id);
++        if (found) return found;
++    }
++    return null;
++}
+diff --git a/tests/StreetTalkApi.test.ts b/tests/StreetTalkApi.test.ts
+index 77529cf1c..4ce8dd8b3 100644
+--- a/tests/StreetTalkApi.test.ts
++++ b/tests/StreetTalkApi.test.ts
+@@ -275,7 +275,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         ['語言', {}, { locale: 'ja' }, 'locale'],
+     ];
+     for (const [name, from, to, field] of CASES) {
+-        suite.test(`R02 只改「${name}」：快取鍵與實際送出內容都變`, async () => {
++        suite.test(`R03 只改「${name}」：快取鍵與實際送出內容都變`, async () => {
+             const a = await sendOnce(from);
+             const b = await sendOnce(to);
+             assert.isTrue(a.key !== b.key);
+@@ -285,7 +285,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         });
+     }
+ 
+-    suite.test('R02 九類欄位全部在送出內容裡；沒給地點時段也有值', async () => {
++    suite.test('R03 九類欄位全部在送出內容裡；沒給地點時段也有值', async () => {
+         const sent = flat((await sendOnce({ action: 'gift', options: BASE_OPTIONS })).body);
+         for (const f of ['generalId', 'interaction.relation', 'mood', 'interaction.action', 'interaction.giftTaste', 'interaction.memoryTags',
+             'interaction.season', 'interaction.period', 'interaction.place', 'age', 'interaction.ageBand', 'locale']) assert.isTrue(sent[f] !== undefined);
+@@ -297,7 +297,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         same(`${i.season},${i.period},${i.place}`, 'autumn,evening,street');
+     });
+ 
+-    suite.test('R03 手機快取→中台快取→現場產生：第二次送出 0 次；關掉中台仍讀手機快取', async () => {
++    suite.test('R04 手機快取→中台快取→現場產生：第二次送出 0 次；關掉中台仍讀手機快取', async () => {
+         let on = true;
+         const t = setup({ remoteEnabled: () => on });
+         const a = t.service.talk('zhang-fei', 'talk');
+@@ -314,7 +314,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         same(t.sent.length, 1);
+     });
+ 
+-    suite.test('R03 中台斷線：仍有隨包台詞、不給徽章', async () => {
++    suite.test('R04 中台斷線：仍有隨包台詞、不給徽章', async () => {
+         await withFakeXhr('down', async (wire) => {
+             const t = setup({ port: realPort() });
+             for (let n = 0; n < 2; n++) {
+@@ -327,14 +327,14 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         });
+     });
+ 
+-    suite.test('R03 逾時毫秒鎖 1200', async () => {
++    suite.test('R04 逾時毫秒鎖 1200', async () => {
+         const waits: number[] = [];
+         const t = setup({ startTimer: (fire, ms) => { waits.push(ms); void Promise.resolve().then(fire); return () => undefined; } });
+         same((await t.service.talk('zhang-fei', 'talk')).source, 'bundled');
+         same(waits.join(), '1200');
+     });
+ 
+-    suite.test('R03 超過 30 字的回句：同參數第二次送出 0 次（時限內與晚到都算）', async () => {
++    suite.test('R04 超過 30 字的回句：同參數第二次送出 0 次（時限內與晚到都算）', async () => {
+         const t = setup();
+         const a = t.service.talk('zhang-fei', 'talk');
+         t.replies[0]({ text: '長'.repeat(31) });
+@@ -363,7 +363,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         same(t.lateFirst.join(), 'false');
+     });
+ 
+-    suite.test('R02 夫妻／子女／結拜兩兩得不同鍵與不同送出內容', async () => {
++    suite.test('R03 夫妻／子女／結拜兩兩得不同鍵與不同送出內容', async () => {
+         const kinds = ['spouse', 'child', 'sworn'] as const;
+         const sent = [];
+         for (const kinship of kinds) sent.push(await sendOnce({ facts: { kinship } }));
+@@ -389,7 +389,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         same(t.sent.length, 1);
+     });
+ 
+-    suite.test('R05 未滿 18 送禮沒說送什麼就拒絕', async () => {
++    suite.test('R02 未滿 18 送禮沒說送什麼就拒絕', async () => {
+         const t = setup({ relationOf: () => facts({ adult: false }) });
+         for (const options of [{}, { gift: {} }]) {
+             let rejected = false;
+@@ -400,7 +400,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         assert.isTrue(setup().service.canGift('zhang-fei', {}));
+     });
+ 
+-    suite.test('R03 中台沒回：真計時器 1.2 秒後出隨包台詞', async () => {
++    suite.test('R04 中台沒回：真計時器 1.2 秒後出隨包台詞', async () => {
+         const t = setup({ startTimer: undefined });
+         const started = Date.now();
+         const r = await t.service.talk('zhang-fei', 'talk');
+@@ -410,7 +410,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         assert.isTrue(took >= 1150 && took < 2500);
+     });
+ 
+-    suite.test('R04 送出的完整內容沒有玩家名字或帳號', async () => {
++    suite.test('R05 送出的完整內容沒有玩家名字或帳號', async () => {
+         const secrets = ['ZzPlayerName', '假玩家阿明', 'acct-998877', 'zz@example.test', 'save-slot-4321'];
+         const session = {
+             playerName: secrets[0], lordName: secrets[1], accountId: secrets[2], email: secrets[3], saveId: secrets[4],
+@@ -452,7 +452,7 @@ function addStreetTalkAcceptance(suite: TestSuite): void {
+         ['交惡', { friendship: -20 }, 'apologize,coldGlare,gift', 'apologize,coldGlare,gift'],
+     ];
+     for (const [name, over, adult, minor] of LOCKED) {
+-        suite.test(`R05 ${name}：動作清單（成年／未滿 18）與送禮過濾`, async () => {
++        suite.test(`R02 ${name}：動作清單（成年／未滿 18）與送禮過濾`, async () => {
+             same(streetActionsOf(facts(over)).join(), adult);
+             same(streetActionsOf(facts({ ...over, adult: false })).join(), minor);
+             const t = setup({ relationOf: () => facts({ ...over, adult: false }) });
+diff --git a/tests/TalkDialogLayout.test.ts b/tests/TalkDialogLayout.test.ts
+index dad51e124..24957300d 100644
+--- a/tests/TalkDialogLayout.test.ts
++++ b/tests/TalkDialogLayout.test.ts
+@@ -34,6 +34,15 @@ export function createTalkDialogLayoutSuite(): TestSuite {
+         assert.isTrue(talkSeconds(LONG) > talkSeconds(LONG.slice(0, 20)));
+     });
+ 
++    suite.test('R12 對白框底色不透明：填底用的顏色 alpha＝255，且沒有整框調透明', () => {
++        const kit = read('ui/kit/UiTalkDialog.ts');
++        const alpha = /const PAPER = new Color\(\d+, \d+, \d+, (\d+)\)/.exec(kit);
++        assert.equals('255', alpha?.[1] ?? '');
++        assert.isTrue(/g\.fillColor = PAPER;[\s\S]*?g\.fill\(\)/.test(kit));
++        assert.equals(1, kit.split('.fillColor').length - 1);
++        assert.isFalse(/UIOpacity|\.opacity\b/.test(kit));
++    });
++
+     suite.test('大廳接線：點武將穿新版面、帶頭像、放在全場頭頂之上', () => {
+         const binder = read('ui/core/LobbyHallScreenBinder.ts');
+         assert.isTrue(binder.includes('dressTalkDialog(bubble, nameLabel, textLabel'));
+-- 
+2.43.0
+

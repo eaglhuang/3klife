@@ -1,0 +1,152 @@
+From c7cd4c164353848a9cfc09562aefc24eec295a04 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:02:29 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E5=88=86=E5=8D=80=E8=A1=97?=
+ =?UTF-8?q?=E6=99=AF=E8=A3=9C=E4=BA=BA=E4=B8=8D=E5=86=8D=E6=AF=8F=E6=AC=A1?=
+ =?UTF-8?q?=E4=BA=82=E6=8A=BD?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+補位人選改由「絕對季序｜時段｜區｜人物 id」雜湊排序，同一季同一時段進同一區是同一批人。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/life/LifeCityQHeadModel.ts   |  8 ++++++++
+ .../scripts/ui/life/cocos/LifeCityMapPanel.ts  |  3 +++
+ .../ui/life/cocos/LifeCityQHeadLayer.ts        |  8 +++++---
+ assets/scripts/ui/life/cocos/LifeProtoScene.ts |  1 +
+ tests/LifeCityQHeadModel.test.ts               | 18 +++++++++++++++++-
+ 5 files changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/assets/scripts/ui/life/LifeCityQHeadModel.ts b/assets/scripts/ui/life/LifeCityQHeadModel.ts
+index 2d193f521..49c30337b 100644
+--- a/assets/scripts/ui/life/LifeCityQHeadModel.ts
++++ b/assets/scripts/ui/life/LifeCityQHeadModel.ts
+@@ -10,6 +10,7 @@
+  *  - 亂數由呼叫端傳入，方便測試重現。
+  */
+ import { isAdultId, isLineBlockedFor } from '../../core/systems/AdultGate';
++import { stableHash } from './StreetVisitorPool';
+ 
+ const MINOR_BARRED_BUILDINGS: readonly string[] = ['wine', 'tavern'];
+ 
+@@ -769,3 +770,10 @@ export class LifeCityQHeadModel {
+         return { id: a.id, state: a.state, x, y: a.y + a.oy, hop, rot, squash, dir: a.dir, visible: a.state !== 'inside', emote: a.emote, line: a.line, quarrel: a.quarrel ? a.partner : null };
+     }
+ }
++
++/** 街上補位的排序：只看種子（季｜時段｜區）與人物 id，同樣的時候進同一區是同一批人 */
++export function cityFillerOrder<T extends { readonly id: string }>(pool: readonly T[], seed: string): T[] {
++    return pool.map((c) => ({ c, k: stableHash(`${seed}|${c.id}`) }))
++        .sort((a, b) => a.k - b.k || (a.c.id < b.c.id ? -1 : 1))
++        .map((v) => v.c);
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index 76d08d701..cd3575434 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -90,6 +90,8 @@ export interface CityMapHost {
+ export interface CityLayerHost {
+     people(): LayerPerson[];
+     slot(): LifeSlot;
++    /** 絕對季序：街上補位人選的種子 */
++    seasonSeq(): number;
+     /** 圓形選單需要的翻譯與真實編號 */
+     t(key: string, ...args: string[]): string;
+     realIdOf(id: string): string;
+@@ -477,6 +479,7 @@ export class LifeCityMapPanel extends Component {
+             heads: layer ? {
+                 people: here.map((p) => ({ id: p.id, path: p.avatar!.replace(/\/texture$/, ''), h: 1.35, female: p.female, name: { key: '', zh: p.name } })),
+                 elsewhere: all.map((p) => p.realId).concat(all.map((p) => p.id), mapFillerExcluded()),
++                fillSeed: `${layer.seasonSeq()}|${layer.slot()}|${district.zoneId}`,
+                 slot: layer.slot(),
+             } : undefined,
+             onPerson: layer ? (id, at) => this.openPerson(id, at, here.find((p) => p.id === id) ?? null, barH) : undefined,
+diff --git a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+index 51d7724ab..cf847c37e 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityQHeadLayer.ts
+@@ -14,7 +14,7 @@ import { DAILY_ACT_THOUGHTS, dailyActOf, planDailyActs } from '../LifeDailyActs'
+ import type { DailyActAssignment } from '../LifeDailyActs';
+ import type { LifeSlot } from '../../../core/life/types';
+ import { LifeDailyActIcons } from './LifeDailyActIcons';
+-import { LifeCityQHeadModel } from '../LifeCityQHeadModel';
++import { LifeCityQHeadModel, cityFillerOrder } from '../LifeCityQHeadModel';
+ import type { CityLine, CityQHeadFile, CityQView, CityRoads } from '../LifeCityQHeadModel';
+ import { paintCityEmote } from './LifeCityEmoteArt';
+ import { faceCropOf } from '../LifeActorHead';
+@@ -33,6 +33,8 @@ export interface CityQHeadOptions {
+     readonly people?: readonly CastEntry[];
+     /** 人在別處的武將（realId，底線或連字號皆可），不拿來湊熱鬧 */
+     readonly elsewhere?: readonly string[];
++    /** 補位人選的種子（季｜時段｜區） */
++    readonly fillSeed?: string;
+     readonly onTap?: (id: string) => void;
+     /** 給了才演日常小事件（LifeDailyActs） */
+     readonly slot?: LifeSlot;
+@@ -127,11 +129,11 @@ export class LifeCityQHeadLayer extends Component {
+         this.mapH = map.h;
+         const file = dataJson as unknown as CityQHeadFile;
+         const all = (dataJson as unknown as { cast: CastEntry[] }).cast;
+-        // 每次進來抽幾位上街，太多人會擠
++        // 補幾位上街，太多人會擠；同一季同一時段同一區是同一批人
+         const mine = this.opts.people ?? [];
+         const taken = mine.map((c) => norm(c.id)).concat((this.opts.elsewhere ?? []).map(norm));
+         const pool = all.filter((c) => CIVILIANS.indexOf(c.id) < 0 && taken.indexOf(norm(c.id)) < 0);
+-        const extra = pool.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((v) => v.c);
++        const extra = cityFillerOrder(pool, this.opts.fillSeed ?? '');
+         const locals = all.filter((c) => CIVILIANS.indexOf(c.id) >= 0 && taken.indexOf(norm(c.id)) < 0);
+         const cast = mine.concat(extra, locals).slice(0, roads.count);
+         this.model = new LifeCityQHeadModel(file, roads, map.w, map.h, cast.map((c) => c.id));
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 5f6b79ab2..92805577e 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -2582,6 +2582,7 @@ export class LifeProtoScene extends Component {
+                 layer: {
+                     people: () => this.layerPeople(),
+                     slot: () => slotOfSeq(this.slotSeq),
++                    seasonSeq: () => this.absSeason(),
+                     t: (key, ...args) => this.t(key, ...args),
+                     realIdOf: (id) => this.realIdOfActor(id),
+                     showLeads: () => this.showSpots().map((s) => s.leadLifeId),
+diff --git a/tests/LifeCityQHeadModel.test.ts b/tests/LifeCityQHeadModel.test.ts
+index 78221e32e..ec11f4c2b 100644
+--- a/tests/LifeCityQHeadModel.test.ts
++++ b/tests/LifeCityQHeadModel.test.ts
+@@ -4,7 +4,7 @@
+ import { TestSuite, assert } from './TestRunner';
+ import * as fs from 'fs';
+ import * as path from 'path';
+-import { LifeCityQHeadModel } from '../assets/scripts/ui/life/LifeCityQHeadModel';
++import { LifeCityQHeadModel, cityFillerOrder } from '../assets/scripts/ui/life/LifeCityQHeadModel';
+ import type { CityQHeadFile, CityQView, CityRoads } from '../assets/scripts/ui/life/LifeCityQHeadModel';
+ import { signBox } from '../assets/scripts/ui/life/LifeMarketMapModel';
+ import type { MarketMapFile } from '../assets/scripts/ui/life/LifeMarketMapModel';
+@@ -575,5 +575,21 @@ export function createLifeCityQHeadModelSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('補位人選不靠亂數：同季同時段同區相同，換季／時段／區會換人', () => {
++        const ids = FILE.cast.map((c) => ({ id: c.id }));
++        const pick = (seed: string, pool = ids): string => cityFillerOrder(pool, seed).slice(0, ROADS.count).map((c) => c.id).join();
++        const base = pick('3|2|market');
++        assert.equals(base, pick('3|2|market'));
++        assert.equals(base, pick('3|2|market', ids.slice().reverse()));
++        for (const other of ['4|2|market', '3|3|market', '3|2|temple']) assert.isTrue(pick(other) !== base, other);
++        assert.equals(ids.length, new Set(cityFillerOrder(ids, '3|2|market')).size);
++        const src = (f: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos', f), 'utf8');
++        const layer = src('LifeCityQHeadLayer.ts');
++        const init = layer.slice(layer.indexOf('private init('), layer.indexOf('const crowd ='));
++        assert.isTrue(init.includes('cityFillerOrder(pool, this.opts.fillSeed') && !init.includes('Math.random'));
++        assert.isTrue(src('LifeCityMapPanel.ts').includes('fillSeed: `${layer.seasonSeq()}|${layer.slot()}|${district.zoneId}`'));
++        assert.isTrue(src('LifeProtoScene.ts').includes('seasonSeq: () => this.absSeason(),'));
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+
