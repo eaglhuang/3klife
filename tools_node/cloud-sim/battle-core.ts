@@ -108,7 +108,7 @@ export interface BattleSpec {
     troopAttackBonus?: Partial<Record<string, number>>;
     cityTroops?: number;
     /** 戰場規格 1226：A＝出兵成本與每回合 5 支；B＝統率倍率與士氣；mode＝玩家出兵法；hard＝敵方軍糧（出兵量）加倍 */
-    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; manual?: 'plain' | 'tally'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
+    econ?: boolean; lead?: boolean; rush?: boolean; dfix?: string; real?: { deployCost: boolean; leadStats: boolean }; share?: number; clash?: number; force?: number; keep?: number; after?: number; press?: number; pressN?: number; manual?: 'plain' | 'tally'; early?: boolean; buff?: string; mode?: 'mix' | 'fill' | 'militia' | 'auto' | 'combo'; hard?: boolean;
     /** 補償選項（只在模擬）：food15＝敵每回合軍糧 10→15；init45＝敵起始軍糧 30→45；limit4＝玩家每回合上限 4 */
     comp?: string;
     /** 調法試算：lock＝第幾回合起主將才能出陣；pen＝第 1～3 回合出陣者生命只剩七成 */
@@ -376,6 +376,15 @@ export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
                 ctrl.enableDelegateFromGeneral();
                 if (spec.share) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: spec.share };
                 if (process.env.ULTLOG === '1') fs.appendFileSync('../o2/ult.log', `T${turn} q=${c.delegateQuality} sp=${pg.currentSp}/${pg.maxSp} can=${pg.canUseSkill()} skills=${c.canUsePlayerSkills()} enemies=${c.livingUnitsOf(Faction.Enemy).length}\n`);
+                if (spec.clash) c.delegateSortieConfig = { ...c.delegateSortieConfig, clashAttritionRate: spec.clash };
+                // force＝第 N 回合起，代打回合開頭不看時機直接出主將（之前照原規則）
+                if (spec.force && turn >= spec.force && !c.playerGeneralUnitId) { const cfg = c.delegateSortieConfig; c.delegateSortieConfig = { ...cfg, enabled: false }; ctrl.tryDelegateGeneralSortie(); c.delegateSortieConfig = cfg; }
+                // keep＝主將還沒出陣時留幾個空出兵口（遊戲現值 1）
+                if (spec.keep && spec.keep !== 1) c.mustKeepGeneralLane = (): boolean => !c.playerGeneralUnitId && !pg.isDead() && c.canPlayerGeneralDuel() && [0, 1, 2, 3, 4].filter((l) => !ctrl.state.getCell(l, 0)?.occupantId && !c.combatResolver.isCellMovementBlocked(l, 0)).length <= spec.keep!;
+                // after＝第 N 回合起才用 share 這個快輸門檻（之前 0.35），避開開場我方場上是 0
+                if (spec.after && turn < spec.after) c.delegateSortieConfig = { ...c.delegateSortieConfig, losingShareRate: 0.35 };
+                // press＝敵軍任一小兵推進到距我方出兵口 N 格內就出主將
+                if (spec.press && !c.playerGeneralUnitId && [...ctrl.state.units.values()].filter((u: any) => u.faction === Faction.Enemy && !u.isDead() && !String(u.id).includes('general') && u.depth <= spec.press!).length >= (spec.pressN ?? 1)) { const cfg = c.delegateSortieConfig; c.delegateSortieConfig = { ...cfg, enabled: false }; ctrl.tryDelegateGeneralSortie(); c.delegateSortieConfig = cfg; }
                 ctrl.runPlayerDelegateDeployPhase();
                 if (c.playerGeneralUnitId && !sortieTurn) sortieTurn = turn;
                 ctrl.disableDelegate();
