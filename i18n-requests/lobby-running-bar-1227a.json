@@ -1,0 +1,12 @@
+{
+  "task": "lobby-running-bar-1227a",
+  "requests": [
+    {
+      "key": "ui.hallMission.pinned.bar",
+      "zhTW": "進行中的任務 {0} 件",
+      "screen": "lobby",
+      "maxWidth": 32,
+      "note": "直拿大廳小條，點開列出每件任務。{0}＝件數。"
+    }
+  ]
+}

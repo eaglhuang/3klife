@@ -5,7 +5,9 @@
  * 資料與動作全由 host 回呼提供，面板不碰 GameSession。
  * Unity 對照：像一個 RuntimePanel（code-first UI），Presenter 是 LobbyScene 傳進來的 host 回呼。
  */
-import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
+import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
+import { uiPx } from '../../kit/UiKitNodes';
+import { Color, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
 import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
 import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
 import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
@@ -69,14 +71,6 @@ function makeLabel(parent: Node, name: string, text: string, size: number, color
     return label;
 }
 
-function fillRect(node: Node, w: number, h: number, color: Color): void {
-    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
-    g.clear();
-    g.fillColor = color;
-    g.rect(-w / 2, -h / 2, w, h);
-    g.fill();
-}
-
 /** 程式碼建的節點預設不在 UI 相機的圖層上，要整串跟著父節點的圖層才畫得出來 */
 function applyLayer(node: Node, layer: number): void {
     node.layer = layer;
@@ -86,9 +80,10 @@ function applyLayer(node: Node, layer: number): void {
 export class MindRequestPanel {
     public readonly entry: Node;
     public readonly panel: Node;
-    private readonly _badge: Label;
-    /** 未讀紅點（有待回應請求或未讀紀要時亮） */
-    private readonly _dot: Node;
+    /** 入口是共用按鈕（白瓷）；紅點用它的徽記（有待回應請求或未讀紀要時亮） */
+    private readonly _button: UiButtonHandle;
+    private _entryText = '';
+    private _entryUnread = false;
     private readonly _page: UxPage;
     private readonly _t: MailboxT;
     private _open = false;
@@ -104,25 +99,13 @@ export class MindRequestPanel {
         parent.addChild(this.entry);
         if (this._host.hideEntry) this.entry.active = false;
         this.entry.addComponent(UITransform).setContentSize(150, 56);
-        fillRect(this.entry, 150, 56, new Color(120, 70, 30, 230));
-        this._badge = makeLabel(this.entry, 'Text', digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry), 24, new Color(255, 240, 200, 255), 150, 56, 0, 0, HorizontalTextAlignment.CENTER);
-        this._dot = new Node('UnreadDot');
-        this.entry.addChild(this._dot);
-        this._dot.setPosition(66, 22, 0);
-        this._dot.addComponent(UITransform).setContentSize(22, 22);
-        const dotGraphics = this._dot.addComponent(Graphics);
-        dotGraphics.fillColor = new Color(235, 50, 40, 255);
-        dotGraphics.circle(0, 0, 11);
-        dotGraphics.fill();
-        this._dot.active = false;
+        this._button = mountUiButton(this.entry, this._entryView(digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry), false), () => { this.toggle(); });
         const widget = this.entry.addComponent(Widget);
         // 橫屏排在「出去逛逛」左邊同一列，直屏在推進一季那排上面；位置見 mailboxEntryAnchor
         widget.isAlignBottom = true; widget.isAlignRight = true;
         this._applyEntryAnchor(widget);
         // 換手機寬度或轉向時跟著重排，不會又疊回逛逛鈕上
         parent.on(Node.EventType.SIZE_CHANGED, () => { if (this.entry.isValid) this._applyEntryAnchor(); }, this.entry);
-        this.entry.addComponent(Button);
-        this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
 
         this._t = mailboxText(this._host.lookup);
         this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
@@ -192,11 +175,16 @@ export class MindRequestPanel {
 
     private _resizeEntry(size: { width: number; height: number }): void {
         const box = this.entry.getComponent(UITransform)!;
-        if (box.contentSize.width === size.width && box.contentSize.height === size.height) return;
-        fillRect(this.entry, size.width, size.height, new Color(120, 70, 30, 230));
-        box.setContentSize(size.width, size.height);
-        this._badge.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
-        this._dot.setPosition(size.width / 2 - 9, size.height / 2 - 6, 0);
+        // 手機上至少 44 css px 高，往上長（下緣由 Widget 釘住）
+        const height = Math.max(size.height, Math.ceil(uiPx(44)));
+        box.setContentSize(size.width, height);
+        this._button?.place(0, 0, size.width, height);
+    }
+
+    private _entryView(text: string, unread: boolean) {
+        this._entryText = text;
+        this._entryUnread = unread;
+        return { id: 'mind.mailbox' as const, role: 'secondary' as const, text: { literal: text }, ...(unread ? { badge: { kind: 'dot' as const } } : {}) };
     }
 
     public refresh(): void {
@@ -206,9 +194,10 @@ export class MindRequestPanel {
         const life = this._host.lifeLetters?.() ?? [];
         const counts = mindWaitingCounts(requests, notes);
         const unreadLife = unreadLifeLetters(life);
-        this._badge.string = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
         const state = mindMailState(requests, notes, life);
-        this._dot.active = state.unread > 0;
+        const text = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
+        const unread = state.unread > 0;
+        if (text !== this._entryText || unread !== this._entryUnread) this._button.update(this._entryView(text, unread));
         const show = state.hasMail && !this._host.hideEntry;
         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
         this.entry.active = show;
