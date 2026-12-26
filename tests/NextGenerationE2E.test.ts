@@ -9,6 +9,7 @@ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
 import { LocalGachaService } from '../assets/scripts/core/services/LocalGachaService';
 import { STARTER_CORE_GENERAL_ID } from '../assets/scripts/core/services/StarterRosterService';
 import { getStarterSeedlingConfig } from '../assets/scripts/core/services/StarterSeedlingService';
+import { isGuestMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
 import { MENTOR_POOL_ID, parseSupportCatalog } from '../assets/scripts/core/systems/MentorSupportCatalog';
 import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
@@ -56,7 +57,7 @@ const find = (s: ReturnType<typeof services>, id: string): any => s.session.rost
 export function createNextGenerationE2ESuite(): TestSuite {
     const suite = new TestSuite('NextGenerationE2E (下一代走到戰場)');
 
-    suite.test('親生子：新檔到打完一場', () => withFreshGame(async (s, generals) => {
+    const chain = (drawMentors: boolean) => () => withFreshGame(async (s, generals) => {
         const childId = await step('1 結緣', () => {
             const check = s.breeding.checkEligibility(STARTER_CORE_GENERAL_ID, MOTHER);
             assert.isTrue(check.ok, `不能結緣：${check.reasons.join(',')}`);
@@ -92,7 +93,7 @@ export function createNextGenerationE2ESuite(): TestSuite {
             assert.equals('accept', find(s, childId).fate.choice);
         });
 
-        await step('5 取得教官（開局教官券抽支援卡）', async () => {
+        if (drawMentors) await step('5 取得教官（開局教官券抽支援卡）', async () => {
             const catalog = parseSupportCatalog(data('mentor-support-cards.json'));
             // 轉蛋存讀與入冊照大廳的接法（LobbyScene._localGachaService／_applyGachaMentorJournal）
             const gacha = new LocalGachaService({
@@ -121,7 +122,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
             const check = s.nurture.checkStart(childId);
             assert.isTrue(check.eligible, `不能入學：${check.reasons.join(',')}`);
             flow.select(childId);
+            await flow.loadDeck();
+            assert.isTrue(flow.getView().enabled.btnStartNurture, '入學鈕不亮');
             await flow.startNurture();
+            if (!drawMentors) assert.isTrue(isGuestMentorCard({ uid: flow.deck[0] ?? '' }), '沒有教官卡時不是客卿任教');
             assert.isTrue(!!s.nurture.getSession(childId), `按入學後沒有開始：${flow.getView().texts.flowNotice}`);
         });
 
@@ -167,7 +171,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
             assert.isTrue(!!find(s, childId), '戰後孩子不見了');
             console.log(`      下一代出戰：${turns} 回合，${result}，派兵 ${deployed} 隊`);
         });
-    }));
+    });
+
+    suite.test('親生子：新檔到打完一場', chain(true));
+    suite.test('親生子：沒有任何教官卡也走得通（客卿名儒任教）', chain(false));
 
     // 待修（B 線備 status 補丁中）：開局 7 歲少主帶 mystery-phase 但沒有 status: 'Mystery'，永遠不開獎、不能培育出戰。
     // 補丁進來前這條記錄現況並通過；補丁進來後自動改走「要開得了獎」的斷言。

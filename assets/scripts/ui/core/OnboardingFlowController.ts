@@ -4,7 +4,7 @@
  *
  * 職責：
  *   - 首次進大廳且引導未完成時顯示；目前段落的文字與進度（1 / 3）
- *   - 按「下一步」→ GameSession.acknowledgeOnboarding() 存檔 → 下一段；第三段後關閉
+ *   - 只出一張卡（最後一段）；按「開始遊戲」一次把剩下的段落依序確認完、存檔、關閉（12/26 開場減點擊）
  *
  * 不負責開場流程本身（先做什麼、何時開獎）：那是 OPEN-01 開場流程控制器的範圍。
  *
@@ -57,13 +57,17 @@ export class OnboardingFlowController {
         return (this._deps.ready?.() ?? true) && !isOnboardingComplete(this._deps.state());
     }
 
-    /** 按下一步：確認目前段落。已完成或結果失敗時不動作，回傳 null。 */
+    /** 按開始：剩下的段落依序確認完（存檔格式不變）。已完成或任一步失敗回傳 null。 */
     public async next(): Promise<OnboardingResult | null> {
         if (!this.shouldShow()) return null;
-        const segment = currentOnboardingSegment(this._deps.state());
-        if (!segment) return null;
-        const result = await this._deps.acknowledge(segment.id);
-        return result.ok ? result : null;
+        let last: OnboardingResult | null = null;
+        for (let segment = currentOnboardingSegment(this._deps.state()); segment; segment = currentOnboardingSegment(this._deps.state())) {
+            const result = await this._deps.acknowledge(segment.id);
+            if (!result.ok) return null;
+            last = result;
+            if (result.completed) break;
+        }
+        return last;
     }
 
     /** 翻譯鍵缺席或未注入時回退繁中原文 */
@@ -74,18 +78,16 @@ export class OnboardingFlowController {
 
     /** 扁平 view：key 與 onboarding-tutorial-main.json 的節點 id 一一對應 */
     public getFlowView(): FlowViewState {
-        const state = this._deps.state();
-        const segment = currentOnboardingSegment(state);
-        const total = ONBOARDING_SEGMENTS.length;
-        const shown = Math.min(state.nextIndex + 1, total);
+        const open = currentOnboardingSegment(this._deps.state()) !== null;
+        const segment = open ? ONBOARDING_SEGMENTS[ONBOARDING_SEGMENTS.length - 1] : null;
         const action = segment ? ONBOARDING_ACTIONS[segment.id] : null;
         return {
             texts: {
                 tutorialText: segment ? this.tr(segment.key, segment.text) : '',
                 tutorialAction: action ? this.tr(action.textKey, action.text) : '',
                 tutorialPointer: action ? `▲ ${this.tr(action.labelKey, action.label)}` : '',
-                tutorialStep: segment ? `${shown} / ${total}` : '',
-                btnNextTutorialLabel: shown >= total ? this.tr('ui.onboarding.start', '開始遊戲') : this.tr('ui.onboarding.next', '下一步'),
+                tutorialStep: '',
+                btnNextTutorialLabel: this.tr('ui.onboarding.start', '開始遊戲'),
             },
             actives: {
                 tutorialCard: segment !== null,

@@ -21,7 +21,7 @@ class FakePort implements AcademyRecordPort {
 
 interface FakeHost { node: { active: boolean }; last: AcademyFlowViewState | null }
 
-async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
+async function harness(extra: Partial<AcademyFlowDeps<FakeHost>> = {}): Promise<{ ctrl: AcademyFlowController<FakeHost>; port: FakePort; session: FakeHost; clickers: Record<string, () => void>; fail: { on: boolean } }> {
     const port = new FakePort();
     const rig = standaloneAcademyRig(port);
     const enroll: FakeHost = { node: { active: true }, last: null };
@@ -50,7 +50,7 @@ async function harness(): Promise<{ ctrl: AcademyFlowController<FakeHost>; port:
         api: rig.api,
         isActive: () => isAcademyRecordActive(port.record),
     };
-    const ctrl = new AcademyFlowController<FakeHost>(deps);
+    const ctrl = new AcademyFlowController<FakeHost>({ ...deps, ...extra });
     await ctrl.mount();
     await ctrl.openEnroll();
     await ctrl.enroll();
@@ -131,6 +131,14 @@ export function createAcademyFlowWireSuite(): TestSuite {
         rec.committed.talentAwakenEffect = effect;
         await reopenAsUnconfirmed(h2, (s) => { s.talentAwakenEffect = effect; });
         assert.equals(false, h2.session.last!.texts.acSessLog.indexOf('天賦覺醒') >= 0);
+    });
+
+    suite.test('第一次入學：歡迎改放台詞列、不開導覽框；之後的步驟照舊', async () => {
+        const h = await harness({ firstAdmission: () => true });
+        const v = h.session.last!;
+        assert.equals(false, v.actives.acGuideBox);
+        assert.equals('welcome', (h.port.record!.committed.academyGuide?.seenStepIds ?? []).join(','));
+        assert.isTrue(v.texts.acSessLog.indexOf('我是阿米') >= 0 || Object.values(v.texts).some((t) => t.indexOf('我是阿米') >= 0), '台詞列看得到阿米的歡迎');
     });
 
     suite.test('阿米導覽：入學第 1 回合顯示歡迎，按「知道了」記進存檔並收起；下一步等到第 2 回合', async () => {

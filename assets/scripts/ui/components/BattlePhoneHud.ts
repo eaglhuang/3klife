@@ -10,7 +10,7 @@
  *
  * Unity 對照：依螢幕尺寸啟用的另一組 HUD Presenter，既有按鈕只改 RectTransform。
  */
-import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Mask, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
+import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
@@ -21,7 +21,7 @@ import {
     activeBattlePhoneFrame, fitToPhoneRect, measureBattlePhoneFrame, moveToPhoneRect, notifyBattlePhoneFrame, phoneRectToCanvas,
     resetBattlePhoneFrame, restorePhoneFits, setActiveBattlePhoneFrame, setBattlePhoneOverlayOpen, type BattlePhoneFrame,
 } from '../core/BattlePhoneFrame';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { AvatarFrame } from './AvatarFrame';
 import { BattleButtonStyle, type BattleButtonOptions } from './BattleButtonStyle';
 import { BattleHUDComposite } from './BattleHUDComposite';
 import { BattleLogComposite } from './BattleLogComposite';
@@ -55,6 +55,8 @@ export interface BattlePhoneHudHost {
     /** 部將列第一格 */
     commander(): { generalId: string; name: string } | null;
     /** 敵將頭像與剩餘血量比例；戰場還沒有敵將資料時回 null */
+    /** 頭像框要的稀有度、將階、性別；查不到回 null（框用銅色） */
+    generalLook?(id: string): { rarityTier?: string | null; rank: number; gender?: string | null } | null;
     enemyCommander(): { generalId: string; name: string; hpRatio: number } | null;
 }
 
@@ -74,8 +76,11 @@ const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tact
 
 const IVORY = new Color(244, 236, 218, 255);
 const GOLD = new Color(244, 206, 96, 255);
-/** 奧義鈕上的主將臉壓暗色（字寫在臉上） */
-const ULT_FACE_TINT = new Color(178, 178, 188, 255);
+/** 奧義鈕文字列：高度以鈕半徑的比例算（負值在中心下方） */
+const ULT_TEXT_ROWS = [['UltLabel', -0.52], ['SpPctLabel', -0.8]] as const;
+/** 奧義鈕上的頭像：直徑佔鈕的比例、中心往上移的量（以鈕直徑算） */
+const ULT_FACE_SCALE = 0.72;
+const ULT_FACE_LIFT = 0.12;
 const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
@@ -112,7 +117,7 @@ export class BattlePhoneHud extends Component {
     private _limitTurn = 0;
     private _limitLeftSec = 0;
     private readonly _hiddenScales = new Map<Node, Vec3>();
-    private readonly _faceOwner = new WeakMap<Node, string>();
+    private readonly _frames = new WeakMap<Node, AvatarFrame>();
     private _logBase: { node: Node; scale: Vec3 } | null = null;
     private _skill: { title: string; body: string } | null = null;
     /** 戰況面板停在「更多」頁 */
@@ -178,7 +183,12 @@ export class BattlePhoneHud extends Component {
         this._base = this._overlay = this._officerBtn = this._homeBtn = this._plates = null;
         this._drawSig = '';
         // 奧義鈕上的主將頭像是手機版才加的子節點，離開手機版時一起拿掉
-        this._drop(findNodeDeep(this._canvas, 'UltimateBtn')?.getChildByName('UltFace') ?? null);
+        const ult = findNodeDeep(this._canvas, 'UltimateBtn');
+        this._drop(ult?.getChildByName('UltFace') ?? null);
+        for (const [name] of ULT_TEXT_ROWS) {
+            const widget = ult?.getChildByName(name)?.getComponent(Widget);
+            if (widget) { widget.enabled = true; widget.updateAlignment(); }
+        }
         restorePhoneFits();
         for (const [name] of REUSED) findNodeDeep(this._canvas, name)?.getComponent(BattleButtonStyle)?.setPremiumSkin(null);
         setActiveBattlePhoneFrame(next);
@@ -480,7 +490,7 @@ export class BattlePhoneHud extends Component {
         const cmd = this._host!.enemyCommander();
         const ff = this._node('FoeFace', base, frame, top.foeFace);
         ff.active = cmd !== null;
-        if (cmd) this._face(ff, frame, top.foeFace.w, cmd.generalId, false, false);
+        if (cmd) this._face(ff, frame, top.foeFace.w, cmd.generalId, false);
     }
 
     /** 奧義鈕：底圖是主將頭像；滿了外圈發光，未滿變暗（沿用原按鈕的點擊） */
@@ -500,12 +510,31 @@ export class BattlePhoneHud extends Component {
         const lead = this._officers().find((v) => v.generalId === cmd.generalId);
         const ready = !!lead && lead.ready && !!lead.activeSkillName;
         const rect = frame.layout.buttons.ultimate;
-        this._face(face, frame, rect ? Math.min(rect.w, rect.h) : 80, cmd.generalId, ready, true);
+        const size = rect ? Math.min(rect.w, rect.h) : 80;
+        const half = (ult.getComponent(UITransform)?.height ?? 128) / 2;
+        face.setPosition(0, half * 2 * ULT_FACE_LIFT, 0);
+        this._face(face, frame, size * ULT_FACE_SCALE, cmd.generalId, ready);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
         op.opacity = ready ? 255 : 200;
-        // 滿了也把臉壓暗三成：招名直接寫在臉上，太亮會看不清；外圈照常發光
-        const pic = findNodeDeep(face, 'Pic')?.getComponent(Sprite);
-        if (pic) pic.color = ULT_FACE_TINT;
+        this._ultText(ult, face, size * frame.unitsPerPx);
+    }
+
+    /** 招名與精力壓在鈕的最下緣，讓主將的臉露出來；只墊下緣一小塊深色讓字看得清楚 */
+    private _ultText(ult: Node, face: Node, d: number): void {
+        const half = (ult.getComponent(UITransform)?.height ?? 128) / 2;
+        for (const [name, y] of ULT_TEXT_ROWS) {
+            const node = ult.getChildByName(name);
+            if (!node) continue;
+            const widget = node.getComponent(Widget);
+            if (widget) widget.enabled = false;
+            node.setPosition(0, half * y, 0);
+        }
+        const g = this._pen(this._child(face, 'TextShade'));
+        g.node.setSiblingIndex(face.children.length - 1);
+        g.fillColor = new Color(8, 14, 30, 200);
+        g.arc(0, -d * ULT_FACE_LIFT, d * 0.45, Math.PI + 0.42, Math.PI * 2 - 0.42, true);
+        g.close();
+        g.fill();
     }
 
     /** 橫拿左上只留主將一張頭像（點了開副將面板）；其餘副將收在面板裡 */
@@ -515,7 +544,7 @@ export class BattlePhoneHud extends Component {
         const face = this._child(node, 'Face');
         face.getComponent(UITransform)!.setContentSize(rect.w * frame.unitsPerPx, rect.h * frame.unitsPerPx);
         face.setPosition(0, 0, 0);
-        this._face(face, frame, rect.w, v.generalId, v.ready, v.commander);
+        this._face(face, frame, rect.w, v.generalId, v.ready);
         this._readyTag(node, frame, 0, (-rect.h / 2 + 7) * frame.unitsPerPx, v.ready);
     }
 
@@ -556,7 +585,7 @@ export class BattlePhoneHud extends Component {
             const face = this._child(cell, 'Face');
             face.getComponent(UITransform)!.setContentSize(size * u, size * u);
             face.setPosition(beside ? (-cellW / 2 + size / 2) * u : 0, beside ? 3 * u : ((rect.h - size) / 2) * u, 0);
-            this._face(face, frame, size, v.generalId, v.ready, v.commander);
+            this._face(face, frame, size, v.generalId, v.ready);
             const role = this._child(cell, 'Role');
             role.active = beside;
             if (beside) {
@@ -941,37 +970,21 @@ export class BattlePhoneHud extends Component {
         return node;
     }
 
-    /** 圓形頭像＋外圈；可發動時外圈加亮並多一圈光 */
-    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean, bold = false): void {
+    /** 武將頭像一律用共用頭像框（框色看稀有度、角落數字看將階）；可發動時框外多一圈金光 */
+    private _face(node: Node, frame: BattlePhoneFrame, sizePx: number, generalId: string, ready: boolean): void {
         const u = frame.unitsPerPx;
-        const d = (sizePx - 6) * u;
-        const holder = this._child(node, 'FaceMask');
-        holder.getComponent(UITransform)!.setContentSize(d, d);
-        if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
-        const pic = this._child(holder, 'Pic');
-        let sprite = pic.getComponent(Sprite);
-        if (!sprite) {
-            sprite = pic.addComponent(Sprite);
-            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        }
-        pic.getComponent(UITransform)!.setContentSize(d, d);
+        const d = (sizePx - 8) * u;
+        let avatar = this._frames.get(node);
+        if (!avatar) this._frames.set(node, avatar = new AvatarFrame(node, d));
+        avatar.resize(d);
+        const look = this._host!.generalLook?.(generalId) ?? null;
+        avatar.render({ generalId, rarityTier: look?.rarityTier, level: look?.rank, gender: look?.gender, name: null, nameOverlay: false });
         const ring = this._pen(this._child(node, 'FaceRing'));
-        if (ready) {
-            ring.lineWidth = 3 * u;
-            ring.strokeColor = new Color(255, 226, 130, 110);
-            ring.circle(0, 0, d / 2 + 4 * u);
-            ring.stroke();
-        }
-        ring.lineWidth = (bold ? 5 : 3) * u;
-        ring.strokeColor = ready || bold ? GOLD : PLATE_EDGE;
-        ring.circle(0, 0, d / 2 + u);
+        if (!ready) return;
+        ring.lineWidth = 3 * u;
+        ring.strokeColor = new Color(255, 226, 130, 170);
+        ring.circle(0, 0, d / 2 + 4 * u);
         ring.stroke();
-        const target = sprite;
-        if (this._faceOwner.get(pic) === generalId) return;
-        this._faceOwner.set(pic, generalId);
-        void loadGeneralAvatar(generalId).then((image) => {
-            if (image && target.isValid && this._faceOwner.get(pic) === generalId) target.spriteFrame = image;
-        }).catch(() => undefined);
     }
 
     /** r 以 within 左上角為原點 */

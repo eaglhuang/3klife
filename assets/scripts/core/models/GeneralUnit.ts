@@ -66,6 +66,8 @@ export class GeneralUnit {
   public readonly faction: Faction;
   /** 性別文字（設定檔原值，例如 男／女），虎符適性（TRP-13）用 */
   public readonly gender?: string;
+  /** 稀有度：只給頭像框決定框色 */
+  public readonly rarityTier?: GeneralDetailRarityTier;
   public readonly maxHp: number;
   public currentHp: number;
   
@@ -135,6 +137,7 @@ export class GeneralUnit {
     this.name = config.name;
     this.faction = config.faction;
     this.gender = config.gender;
+    this.rarityTier = config.rarityTier;
     this.maxHp = config.hp;
     this.currentHp = config.hp;
     this.maxSp = config.maxSp ?? 100;

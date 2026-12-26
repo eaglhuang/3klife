@@ -1013,7 +1013,7 @@ function prayerTexts(lookup: AcademyFlowTextLookup, view: AcademyGoddessPrayerVi
 }
 
 /** 導覽文字：語系有就用語系，沒有退回導覽資料檔的繁中 */
-function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
+export function guideTextOf(lookup: AcademyFlowTextLookup, key: string, fallback: string): string {
     const localized = lookup(key);
     return localized === key ? fallback : localized;
 }

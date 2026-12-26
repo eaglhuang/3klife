@@ -29,11 +29,11 @@
             "repeatSpanRatio": 0.55,
             "stops": [
               {
-                "color": "rgba(255,170,80,.18)",
+                "color": "rgba(80,60,51,.63)",
                 "offset": 0
               },
               {
-                "color": "transparent",
+                "color": "rgba(10,16,40,.55)",
                 "offset": 0.55
               }
             ]
@@ -56,14 +56,14 @@
         },
         "stops": [
           {
-            "color": "rgba(255,170,80,.18)",
+            "color": "rgba(80,60,51,.63)",
             "offset": 0,
-            "opacity": 0.18
+            "opacity": 1
           },
           {
-            "color": "#000000",
+            "color": "rgba(10,16,40,.55)",
             "offset": 0.55,
-            "opacity": 0
+            "opacity": 1
           }
         ]
       }

@@ -876,6 +876,12 @@ async function main() {
     const openSub = async (cat, textRe) => {
         if (!(await clickButton('^' + cat + '$'))) return null;
         await delay(1200);
+        // 第一次送人上學時，點「培育」會直接開入學畫面：要的就是學府就算到了，否則先關掉再點子選單
+        if (cat === 'BtnCatNurture' && (await listButtons()).some((n) => /AcEnrollBack$/.test(n))) {
+            if (textRe.includes('學府')) return 'academy-shortcut';
+            await clickButton('^(?:[Bb]tn)?AcEnrollBack$');
+            await delay(800);
+        }
         const hit = await clickByText('^BtnSub', textRe);
         if (hit) return hit;
         // 底欄分類鈕是開關：上一步（例如太守府尚未解鎖時按了鎖著的子選單）留下展開的子選單時，這一下會把它收起來；再按一次重新展開
