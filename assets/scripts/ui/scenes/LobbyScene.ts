@@ -10753,7 +10753,7 @@ export class LobbyScene extends Component {
 
     /** DUP-04: infuse a duplicate into the spirit card, then show the result on the mirror ascension page. */
     public async openBloodlineInfusionResult(card: SpiritCard, duplicateCardValue: number, generalId?: string): Promise<boolean> {
-        const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId);
+        const texts = await runMirrorInfusion(services().session, card, duplicateCardValue, generalId, (key, zhTW) => services().i18n.tr(key, zhTW));
         if (!texts) return false;
         await this._showBloodlineStageResult(UIID.BloodlineMirrorAscension, this._bloodlineMirrorAscensionHost, texts);
         return true;
