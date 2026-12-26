@@ -18,6 +18,11 @@ import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { ArtRefKeeper } from '../ArtRefKeeper';
 import { LifeMarketMapView } from './LifeMarketMapView';
 import { districtSceneOf } from '../DistrictScenes';
+import { liveDistrictMood } from '../DistrictMood';
+import type { DistrictMoodId, DistrictMoodSpec } from '../DistrictMood';
+import { hallDaypartOf } from '../../../core/systems/HallTheme';
+import moodsJson from '../../../../resources/data/district/moods.json';
+import hallThemeJson from '../../../../resources/data/hall-map/hall-theme.json';
 import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
 import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
 import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
@@ -465,6 +470,7 @@ export class LifeCityMapPanel extends Component {
             tr: (k, zh) => this.tr(k, zh),
             scene,
             season: this.districtSeason(),
+            mood: this.districtMood(),
             weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
@@ -489,6 +495,15 @@ export class LifeCityMapPanel extends Component {
             this.st = navStart();
             this.render();
         }, this.tr(district.titleKey, district.zh));
+    }
+
+    /** 季節同街景、雨同天氣粒子、夜同大廳的時辰判斷 */
+    private districtMood(): DistrictMoodSpec | null {
+        return liveDistrictMood(moodsJson as unknown as Record<DistrictMoodId, DistrictMoodSpec>, {
+            winter: this.districtSeason() === 'winter',
+            night: hallDaypartOf(new Date().getHours(), hallThemeJson.night) === 'night',
+            rain: this.weatherEffects().indexOf('rain') >= 0,
+        });
     }
 
     private districtSeason(): DistrictSeason {

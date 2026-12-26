@@ -13,6 +13,8 @@ import { clampCam, shopAt, SIGN_FONT, signAt, signBox, startCam, zoomAt } from '
 import type { MapCam, MapSize, MarketShop } from '../LifeMarketMapModel';
 import { composeDistrict, DISTRICT_PEOPLE_MAX, districtShops } from '../DistrictAssembly';
 import type { DistrictDraw, DistrictScene, DistrictSeason } from '../DistrictAssembly';
+import { districtWeather, tintDistrict } from '../DistrictMood';
+import type { DistrictMark, DistrictMoodSpec } from '../DistrictMood';
 import { drawDistrictShape } from './LifeDistrictShapes';
 import { services } from '../../../core/managers/ServiceLoader';
 import type { ResourceScope } from '../../../core/systems/ResourceScope';
@@ -28,6 +30,8 @@ export interface MarketMapHost {
     scene: DistrictScene;
     /** 季節染色；沒給當夏天 */
     season?: DistrictSeason;
+    /** 冬、夜、雨的染色與靜態標記；沒給就是平常樣子 */
+    mood?: DistrictMoodSpec | null;
     tr(key: string, zh: string): string;
     /** 景點的名字與是否籌備中 */
     spot(id: string): { name: string; preparing: boolean } | null;
@@ -100,7 +104,17 @@ export class LifeMarketMapView extends Component {
         base.fillColor = C_GROUND;
         base.rect(0, 0, mapW, mapH);
         base.fill();
-        for (const d of composeDistrict(layout, catalog, host.season ?? 'summer')) this.piece(d);
+        let draws = composeDistrict(layout, catalog, host.season ?? 'summer');
+        if (host.mood) draws = tintDistrict(draws, host.mood);
+        const marks = host.mood ? districtWeather(mapW, mapH, draws, host.mood) : [];
+        // 水窪貼在路面上，畫在影子和積木之前；積雪與燈光蓋在積木上。店名、人頭之後才掛，不會被蓋住
+        const puddles = marks.filter((m) => m.kind === 'puddle');
+        let wet = false;
+        for (const d of draws) {
+            if (!wet && d.kind !== 'ground' && d.kind !== 'road') { this.paint(puddles); wet = true; }
+            this.piece(d);
+        }
+        this.paint(marks.filter((m) => m.kind !== 'puddle'));
         this.weather = mountMapWeather(this.world, host.weather ?? [], view.w, view.h);
         const signs = this.shops.filter((s) => this.signText(s) !== '').map((s) => {
             const b = signBox(s, this.signText(s), this.size);
@@ -225,6 +239,21 @@ export class LifeMarketMapView extends Component {
     private onWheel(e: EventMouse): void {
         const p = this.toLocal(e);
         this.moveCam(zoomAt(this.cam, e.getScrollY() > 0 ? 1.12 : 1 / 1.12, p.x, p.y, this.view, this.size));
+    }
+
+    /** 靜態天候標記：一批畫在同一個 Graphics；燈光用兩圈淡圓做暈開 */
+    private paint(marks: readonly DistrictMark[]): void {
+        if (marks.length === 0) return;
+        const g = newUiNode('Mood', this.world).addComponent(Graphics);
+        for (const m of marks) {
+            const color = new Color().fromHEX(m.color);
+            for (const [scale, alpha] of m.kind === 'glow' ? [[1, 0.45], [0.55, 1]] : [[1, 1]]) {
+                color.a = Math.round(255 * m.alpha * alpha);
+                g.fillColor = color;
+                g.ellipse(m.x + m.w / 2, m.y + m.h / 2, (m.w / 2) * scale, (m.h / 2) * scale);
+                g.fill();
+            }
+        }
     }
 
     /** 一塊積木：有圖貼圖，沒圖畫幾何塊；左右翻用水平 -1 倍 */

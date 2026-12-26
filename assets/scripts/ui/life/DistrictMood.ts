@@ -84,3 +84,21 @@ export function districtWeather(width: number, height: number, draws: readonly D
     }
     return out;
 }
+
+/**
+ * 遊戲裡此刻的樣子：冬、夜、雨可以同時發生。染色只取一種（夜＞雨＞冬），疊乘會暗到看不清；
+ * 積雪、水窪、燈光照各自條件留著。雨雪粒子由天氣層（AmbientWeatherLayer，有上限、會動）畫，這裡不重畫固定的點與線。
+ */
+export function liveDistrictMood(
+    moods: Readonly<Record<DistrictMoodId, DistrictMoodSpec>>,
+    now: { winter: boolean; night: boolean; rain: boolean },
+): DistrictMoodSpec | null {
+    const tint = now.night ? moods.night.tint : now.rain ? moods.rain.tint : now.winter ? moods.winter.tint : null;
+    if (!tint) return null;
+    return {
+        tint,
+        caps: now.winter ? moods.winter.caps : undefined,
+        puddles: now.rain ? moods.rain.puddles : undefined,
+        glows: now.night ? moods.night.glows : undefined,
+    };
+}
