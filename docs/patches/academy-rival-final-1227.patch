@@ -1,43 +1,42 @@
-From 8e0f312f620952e1a7be812ad61f47d80e400ff8 Mon Sep 17 00:00:00 2001
+From 722f2740031a4f3fa20ee572b2844ef801bea5f8 Mon Sep 17 00:00:00 2001
 From: x <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 08:11:58 +0000
 Subject: [PATCH] =?UTF-8?q?feat(academy):=20=E6=BD=81=E5=B7=9D=E5=8B=81?=
- =?UTF-8?q?=E6=95=B5=E5=AE=9A=E6=A1=88=E5=80=BC=EF=BC=8C=E4=BF=AE=E6=A5=AD?=
- =?UTF-8?q?=E8=AA=AA=E6=98=8E=E5=8A=A0=E5=B0=88=E7=B2=BE=E6=8F=90=E7=A4=BA?=
- =?UTF-8?q?=EF=BC=881227-a=EF=BC=89?=
+ =?UTF-8?q?=E6=95=B5=E5=AE=9A=E6=A1=88=E5=80=BC=EF=BC=88=E4=B8=8A=E9=99=90?=
+ =?UTF-8?q?=E5=8F=AA=E6=BD=81=E5=B7=9D=E6=94=BE=E5=AF=AC=E5=88=B0=20450?=
+ =?UTF-8?q?=EF=BC=89=EF=BC=8C=E4=BF=AE=E6=A5=AD=E8=AA=AA=E6=98=8E=E5=8A=A0?=
+ =?UTF-8?q?=E5=B0=88=E7=B2=BE=E6=8F=90=E7=A4=BA=EF=BC=881227-a=EF=BC=89?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-期中 1009、期末 1526；單項上限 450（五校共用）。
-
 Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
 ---
- assets/resources/data/academy-rivals.json     | 24 +++++++++----------
- .../scripts/ui/coreux/AcademySessionHelp.ts   | 11 +++++++--
- i18n-requests/academy-focus-tip-1227.json     | 12 ++++++++++
- tests/AcademyRivalFinal1227.test.ts           | 24 +++++++++++++++++++
- tests/AcademyRivalWire.test.ts                |  4 ++--
- 5 files changed, 59 insertions(+), 16 deletions(-)
- create mode 100644 i18n-requests/academy-focus-tip-1227.json
+ assets/resources/data/academy-rivals.json     | 23 +++++-----
+ .../core/systems/nurture/AcademyRival.ts      |  6 ++-
+ .../scripts/ui/coreux/AcademySessionHelp.ts   | 11 ++++-
+ tests/AcademyRivalFinal1227.test.ts           | 42 +++++++++++++++++++
+ tests/AcademyRivalWire.test.ts                |  4 +-
+ 5 files changed, 69 insertions(+), 17 deletions(-)
  create mode 100644 tests/AcademyRivalFinal1227.test.ts
 
 diff --git a/assets/resources/data/academy-rivals.json b/assets/resources/data/academy-rivals.json
-index 0f23c9bce..27d059b91 100644
+index 0f23c9bce..e75a76ab2 100644
 --- a/assets/resources/data/academy-rivals.json
 +++ b/assets/resources/data/academy-rivals.json
-@@ -1,8 +1,8 @@
+@@ -1,6 +1,6 @@
  {
    "schemaVersion": 1,
 -  "_note": "同窗勁敵（純資料）。每間學府一位虛構勁敵；五維＝基礎值＋每回合成長；分數＝五維總和（對照期中期末門檻）。數值為 PM 暫定，待校準。",
 +  "_note": "同窗勁敵（純資料）。每間學府一位虛構勁敵；五維＝基礎值＋每回合成長；分數＝五維總和（對照期中期末門檻）。潁川曲線為 12/26 定案值（認真練期末約七成贏，見 cloud/A-sim 報告 26）；其他學府數值仍為暫定。",
    "drawMargin": 3,
--  "statCap": 150,
-+  "statCap": 450,
+   "statCap": 150,
    "exams": {
-     "midterm": {
-       "scoreBonus": 0
-@@ -18,24 +18,24 @@
+@@ -15,27 +15,28 @@
+     "ACAD_YINGCHUAN": {
+       "id": "RIVAL_YINGCHUAN",
+       "nameKey": "ui.academy.rival.yingchuan.name",
++      "statCap": 450,
        "introKey": "ui.academy.rival.yingchuan.intro",
        "curve": {
          "str": {
@@ -72,6 +71,37 @@ index 0f23c9bce..27d059b91 100644
          }
        },
        "lineKeys": {
+diff --git a/assets/scripts/core/systems/nurture/AcademyRival.ts b/assets/scripts/core/systems/nurture/AcademyRival.ts
+index e70fdcfb0..5b81411af 100644
+--- a/assets/scripts/core/systems/nurture/AcademyRival.ts
++++ b/assets/scripts/core/systems/nurture/AcademyRival.ts
+@@ -2,7 +2,7 @@
+ /**
+  * AcademyRival — 同窗勁敵（純邏輯，不依賴 cc，不接畫面／Flow）。
+  *
+- * 勁敵五維 = 基礎值 + 每回合成長 × 回合數（上限 statCap）；分數 = 五維總和 + 考試加成。
++ * 勁敵五維 = 基礎值 + 每回合成長 × 回合數（上限：勁敵自己的 statCap，沒寫用共用值）；分數 = 五維總和 + 考試加成。
+  * 玩家分數與勁敵分數相差在 drawMargin 內視為平手。數值全在 academy-rivals.json。
+  */
+ import rivalsJson from '../../../../resources/data/academy-rivals.json';
+@@ -20,6 +20,8 @@ export interface AcademyRivalDef {
+     id: string;
+     nameKey: string;
+     introKey: string;
++    /** 這位勁敵自己的單項上限；沒寫就用共用的 statCap。 */
++    statCap?: number;
+     curve: Record<AcademyStatKey, AcademyRivalCurve>;
+     lineKeys: Record<string, string>;
+     /** 台詞池（勝利 4／落敗 4／平手 2 句，鍵為 i18n 鍵）；畫面未接，純資料。 */
+@@ -59,7 +61,7 @@ export function rivalStatsAtRound(schoolId: string, round: number): AcademyStats
+     const rival = getAcademyRival(schoolId);
+     if (!rival) return null;
+     const r = Math.max(0, Math.floor(Number.isFinite(round) ? round : 0));
+-    const cap = ACADEMY_RIVAL_RULES.statCap;
++    const cap = rival.statCap ?? ACADEMY_RIVAL_RULES.statCap;
+     const out = {} as AcademyStats;
+     for (const k of ACADEMY_STAT_KEYS) {
+         const c = rival.curve[k];
 diff --git a/assets/scripts/ui/coreux/AcademySessionHelp.ts b/assets/scripts/ui/coreux/AcademySessionHelp.ts
 index c75188a4a..fedcd7fc7 100644
 --- a/assets/scripts/ui/coreux/AcademySessionHelp.ts
@@ -104,30 +134,12 @@ index c75188a4a..fedcd7fc7 100644
 +    // 這句放最前面：面板字太多時尾端會被裁掉
 +    return { ...model, body: `${academyTextOf(text, 'ui.academy.help.session.focus_tip')}\n${model.body}` };
  }
-diff --git a/i18n-requests/academy-focus-tip-1227.json b/i18n-requests/academy-focus-tip-1227.json
-new file mode 100644
-index 000000000..cbd00d2d2
---- /dev/null
-+++ b/i18n-requests/academy-focus-tip-1227.json
-@@ -0,0 +1,12 @@
-+{
-+  "task": "academy-rival-final-1227",
-+  "requests": [
-+    {
-+      "key": "ui.academy.help.session.focus_tip",
-+      "zhTW": "勁敵比試看五維總分：專精幾科通常比平均練有利。",
-+      "screen": "academy-session",
-+      "maxWidth": 48,
-+      "note": "修業頁右上「？」說明面板第一行。英日簡由翻譯管理員補。"
-+    }
-+  ]
-+}
 diff --git a/tests/AcademyRivalFinal1227.test.ts b/tests/AcademyRivalFinal1227.test.ts
 new file mode 100644
-index 000000000..f04b05a80
+index 000000000..95323b42f
 --- /dev/null
 +++ b/tests/AcademyRivalFinal1227.test.ts
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,42 @@
 +/** 潁川勁敵定案值與修業說明的專精提示（1227-a）。數值來源：cloud/A-sim 報告 26。 */
 +import { assert, TestSuite } from './TestRunner';
 +import { rivalScoreAtRound, rivalStatsAtRound } from '../assets/scripts/core/systems/nurture/AcademyRival';
@@ -143,6 +155,24 @@ index 000000000..f04b05a80
 +
 +    suite.test('單項上限放寬到 450：期末智不再被 150 截住', () => {
 +        assert.equals(445, rivalStatsAtRound('ACAD_YINGCHUAN', 36)!.int);
++    });
++
++    suite.test('其他四校：上限維持 150，每回合五維與改前相同', () => {
++        // 改前的曲線（base, perRound）依序 str／lea／int／pol／cha
++        const before: Record<string, number[][]> = {
++            ACAD_YOUZHOU: [[70, 2.4], [62, 2], [42, 1], [40, 0.9], [52, 1.4]],
++            ACAD_JIANGDONG: [[55, 1.6], [60, 1.9], [62, 2], [50, 1.4], [58, 1.8]],
++            ACAD_LUOYANG: [[48, 1.3], [50, 1.4], [55, 1.7], [68, 2.4], [66, 2.2]],
++            ACAD_LONGZHONG: [[44, 1.1], [58, 1.8], [78, 2.9], [64, 2.1], [48, 1.3]],
++        };
++        const keys = ['str', 'lea', 'int', 'pol', 'cha'] as const;
++        assert.equals(4, Object.keys(before).length);
++        for (const [school, curves] of Object.entries(before)) {
++            for (let round = 0; round <= 48; round++) {
++                const stats = rivalStatsAtRound(school, round)!;
++                keys.forEach((k, i) => assert.equals(Math.min(150, Math.round(curves[i][0] + curves[i][1] * round)), stats[k], `${school} ${k} ${round}`));
++            }
++        }
 +    });
 +
 +    suite.test('修業說明第一行是專精提示；主表未併入時用繁中', () => {
