@@ -113,7 +113,7 @@ export function applyGraspChoice<T extends LineageGeneral>(general: T, itemId: G
 export function comingOfAgeCrossings(before: readonly LineageGeneral[], after: readonly LineageGeneral[]): string[] {
     const previous = new Map(before.map((g) => [g.id, g.age]));
     return after
-        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined || g.youth !== undefined))
+        .filter((g) => !isDead(g) && (g.unveiledSeason !== undefined || g.fate !== undefined || g.youth !== undefined || !!(g as { hiddenFlags?: string[] }).hiddenFlags?.includes('seedling')))
         .filter((g) => {
             const was = previous.get(g.id);
             return typeof was === 'number' && typeof g.age === 'number' && was < LINEAGE_TUNING.comingOfAgeAge && g.age >= LINEAGE_TUNING.comingOfAgeAge;

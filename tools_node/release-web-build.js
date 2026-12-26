@@ -3,7 +3,7 @@
  * release-web-build.js — 試玩版網頁（web-desktop）一鍵建置的實際邏輯。
  * 由 tools_node/release-web-build.ps1 轉呼叫（PowerShell 5.1 讀無 BOM 的中文會亂碼，所以中文邏輯放這裡）。
  *
- * 流程：取建置鎖 → 建分離工作樹 → npm ci --prefer-offline → 複製 Spine（只複製）→
+ * 流程：取建置鎖 → 建分離工作樹 → npm ci --prefer-offline → 出包必跑測試（test:release）→ 複製 Spine（只複製）→
  *       分離啟動 Cocos CLI（輸出導向檔案）→ 以 index.html 判定完成 → 驗四檔 → 蓋章 → 複製到 play-<Tag> →
  *       釋放鎖 → 移除工作樹（不加 --force）。
  *
@@ -139,6 +139,14 @@ function installPackages(ctx) {
   ok('npm ci 完成');
 }
 
+/** 出包必跑的流程測試；紅了就不建置 */
+function runReleaseGate(ctx) {
+  const logFile = path.join(ctx.logDir, 'release-gate.log');
+  const code = runLogged('npm', ['run', 'test:release'], ctx.worktree, logFile, true);
+  if (code !== 0) fail(`出包必跑測試失敗（exit=${code}），詳見 ${logFile}`);
+  ok('出包必跑測試通過');
+}
+
 function checkWorktreeLinks(ctx) {
   const r = cp.spawnSync('node', ['tools_node/check-worktree-links.js'], { cwd: ctx.worktree, encoding: 'utf8', windowsHide: true });
   if (r.status === 0) { ok('工作樹連結檢查通過'); return; }
@@ -268,6 +276,7 @@ function printPlan(ctx) {
   dry(`建工作樹：git -C ${ctx.mainRepo} worktree add --detach ${path.join(ctx.worktreeRoot, `web-build-${ctx.tag}`)} ${ctx.sha}`);
   dry('npm ci --prefer-offline（工作樹內）');
   dry('檢查工作樹套件連結：node tools_node/check-worktree-links.js');
+  dry('出包必跑測試：npm run test:release');
   dry(`複製 Spine：${path.join(ctx.mainRepo, 'assets\\resources\\spine')} → 工作樹（只複製，不連結）`);
   dry(`分離啟動 Cocos：${ctx.creator} --project <工作樹> --build "platform=web-desktop;...;startScene=${ctx.startScene}"，輸出導向檔案，逾時 ${ctx.timeoutMinutes} 分鐘`);
   dry(`驗 build\\web-desktop：${WEB_FILES.join('、')}`);
@@ -301,6 +310,7 @@ async function main() {
     addWorktree(ctx);
     installPackages(ctx);
     checkWorktreeLinks(ctx);
+    runReleaseGate(ctx);
     copySpine(ctx);
     const exited = startCocos(ctx);
     await waitCocos(ctx, exited);

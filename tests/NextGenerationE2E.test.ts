@@ -230,6 +230,10 @@ export function createNextGenerationE2ESuite(): TestSuite {
             assert.isFalse(s.session.checkDeployable(id).eligible);
         });
         await step('長到 15 歲', () => growTo(s, id, 15));
+        await step('及冠入學彈窗排到少主', () => {
+            assert.equals('coming-of-age', s.session.pendingLineageMilestone?.kind);
+            assert.equals(id, s.session.pendingLineageMilestone?.generalId);
+        });
         await step('沒念學府仍不能出戰', () => assert.equals('not-graduated', s.session.checkDeployable(id).reasons.join(',')));
         await step('學府結業', () => attendAcademy(s, id));
         await leadAndFight(s, id);
