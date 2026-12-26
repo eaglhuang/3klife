@@ -43,6 +43,8 @@ export interface GeneralDetailPortraitHost {
     show(config: GeneralConfig): Promise<void>;
     /** 切到裝備分頁，回傳裝著裝備內容的舊節點（ContentSlot） */
     showEquipSlotForPortrait(): Promise<Node | null>;
+    /** 舊畫面收回總覽分頁 */
+    resetLegacyTab(): Promise<void>;
 }
 
 interface Open {
@@ -172,6 +174,9 @@ function handlersOf(): GeneralDetailHandlers {
                 screen.node.active = true;
                 screen.setDwellVisible(true);
                 screen.refresh();
+                // 裝備頁借的是舊畫面內容：在舊畫面換過分頁就要重接；其他頁把舊畫面收回總覽
+                if (screen.page === 'gear') void attachEquip(open);
+                else void open.host.resetLegacyTab();
                 return true;
             };
         },
