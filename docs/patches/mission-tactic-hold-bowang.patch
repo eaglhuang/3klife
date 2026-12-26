@@ -1,4 +1,4 @@
-From d7e290affd59a801ec5299368db9029d2906d380 Mon Sep 17 00:00:00 2001
+From 2b2394dfc5c7ed7cd0eea87f94a9cd8c458d1643 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 06:00:51 +0000
 Subject: [PATCH] =?UTF-8?q?fix(gambit):=20=E4=BB=BB=E5=8B=99=E6=88=B0?=
@@ -14,12 +14,14 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
 ---
  assets/resources/data/encounters.json         |  1 +
- assets/scripts/shared/BattleEntryParams.ts    |  2 ++
- assets/scripts/ui/core/HallSceneGambitText.ts | 16 ++++++++++
- assets/scripts/ui/scenes/LobbyScene.ts        | 20 ++++++++++++-
- i18n-requests/mission-tactic-hold-bowang.json | 26 ++++++++++++++++
- tests/SceneGambitTerrainConfirm.test.ts       | 30 ++++++++++++++++---
- 6 files changed, 90 insertions(+), 5 deletions(-)
+ assets/scripts/shared/BattleEntryParams.ts    |  2 +
+ assets/scripts/ui/core/HallSceneGambitText.ts | 17 +++++++
+ .../scripts/ui/core/SortieSetupController.ts  |  9 +++-
+ assets/scripts/ui/scenes/LobbyScene.ts        | 20 +++++++-
+ .../ui/scenes/lobby/LobbySortieSetup.ts       |  1 +
+ i18n-requests/mission-tactic-hold-bowang.json | 33 +++++++++++++
+ tests/SceneGambitTerrainConfirm.test.ts       | 46 +++++++++++++++++--
+ 8 files changed, 122 insertions(+), 7 deletions(-)
  create mode 100644 i18n-requests/mission-tactic-hold-bowang.json
 
 diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
@@ -48,10 +50,10 @@ index f20d8fcbd..b791fa134 100644
    weather?: Weather | string;
    /** 天氣排程（可選）；有值時每回合依排程切換天氣（PROG-2-0401） */
 diff --git a/assets/scripts/ui/core/HallSceneGambitText.ts b/assets/scripts/ui/core/HallSceneGambitText.ts
-index 36818b8eb..3ae1ce644 100644
+index 36818b8eb..bf4b2d613 100644
 --- a/assets/scripts/ui/core/HallSceneGambitText.ts
 +++ b/assets/scripts/ui/core/HallSceneGambitText.ts
-@@ -49,3 +49,19 @@ export function sceneGambitNotice(outcome: SceneGambitOutcome): string {
+@@ -49,3 +49,20 @@ export function sceneGambitNotice(outcome: SceneGambitOutcome): string {
      const stat = outcome.reason === 'int' ? '主將智力' : '情報';
      return `${stat} ${outcome.current}，未達 ${outcome.required}，【${label}】留待下一場`;
  }
@@ -60,6 +62,7 @@ index 36818b8eb..3ae1ce644 100644
 +    title: '任務戰法先留著',
 +    body: '這一關照原本的戰場打，任務戰法【{0}】沒有用掉，下一關再用。',
 +    ok: '知道了',
++    toggle: '任務戰法：這一關先留著',
 +} as const;
 +
 +/** 本關不發動任務戰法時的一句說明（i18n 鍵 sceneGambit.held.*） */
@@ -69,8 +72,42 @@ index 36818b8eb..3ae1ce644 100644
 +        const found = lookup(i18nKey);
 +        return (found && found !== i18nKey ? found : HELD_TEXTS[key]).replace('{0}', battleTacticLabel(tactic));
 +    };
-+    return { title: t('title'), body: t('body'), ok: t('ok') };
++    return { title: t('title'), body: t('body'), ok: t('ok'), toggle: t('toggle') };
 +}
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 7df1b0c34..79d056e4d 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -18,7 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import type { LeadSubstitution, SortieSupport, SortieSupportSummary } from '../../core/managers/GameSession';
+ import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
+ import type { PendingSceneGambit } from '../../core/systems/HallSceneGambit';
+-import { sceneGambitToggleText } from './HallSceneGambitText';
++import { gambitHeldTexts, sceneGambitToggleText } from './HallSceneGambitText';
+ import {
+     computeSortiePoolMax,
+     getDeputyFoodBonus,
+@@ -140,6 +140,8 @@ export interface SortieSetupDeps {
+      * 粗估勝率只比雙方主將數值，會顯示偏低的 45%，所以教學戰改顯示「穩贏」提示。未提供時一律走粗估勝率。
+      */
+     isTutorialBattle?: () => boolean;
++    /** 本場是否不發動任務戰法（博望坡）；是的話勾選列改顯示先留著，不能切換 */
++    holdSceneGambit?: () => boolean;
+     /**
+      * 首戰指定主將不在玩家名冊時（總PM 裁決 A，PROG-2-9913）：回傳該關指定的武將資料，讓他仍可被推薦、顯示為主將。
+      * 戰場會以關卡資料上陣；lead 留空讓戰場 fallback 到關卡指定主將。名冊內或沒有指定主將時回傳 null。
+@@ -358,7 +360,10 @@ export class SortieSetupController {
+             { id: 'combo', label: '', enabled: commander !== null },
+         ];
+         const gambit = this._deps.session.pendingSceneGambit;
+-        if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
++        if (gambit && this._deps.holdSceneGambit?.()) {
++            const held = gambitHeldTexts((key) => this._t(key), gambit.tactic);
++            items.push({ id: 'sceneGambit', label: held.toggle, enabled: false, reason: held.body });
++        } else if (gambit) items.push({ id: 'sceneGambit', label: sceneGambitToggleText(gambit.tactic, !gambit.disarmed), enabled: true });
+         return commander ? items : items.map((item) => ({ ...item, reason: this._tr('sortie.menu.needCommander', '先選主將才能用') }));
+     }
+ 
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
 index e00f34f97..622fcd87a 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
@@ -116,12 +153,24 @@ index e00f34f97..622fcd87a 100644
      /** 任務戰法會取代本關地利時先問；true＝照帶 */
      private _askGambitReplacesTerrain(terrain: BattleTactic, tactic: BattleTactic): Promise<boolean> {
          const texts = gambitReplaceTexts((key) => services().i18n.t(key), terrain, tactic);
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index c6c45d31b..522329067 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -79,6 +79,7 @@ export async function mountSortieSetup(ctx: LobbySortieSetupContext): Promise<vo
+     const sortie = new SortieSetupController({
+         session: services().session,
+         isTutorialBattle: () => isTutorialBattle(services().session.clearedStageIds),
++        holdSceneGambit: () => ctx.currentEncounter()?.holdSceneGambit === true,
+         bondHint: {
+             battleKind: () => ctx.currentEncounter()?.battleKind,
+             pairAffinity: (a, b) => services().session.pairAffinity(a, b),
 diff --git a/i18n-requests/mission-tactic-hold-bowang.json b/i18n-requests/mission-tactic-hold-bowang.json
 new file mode 100644
-index 000000000..0edbbbe7a
+index 000000000..0cd2c1995
 --- /dev/null
 +++ b/i18n-requests/mission-tactic-hold-bowang.json
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,33 @@
 +{
 +  "task": "mission-tactic-hold-bowang",
 +  "requests": [
@@ -145,11 +194,18 @@ index 000000000..0edbbbe7a
 +      "screen": "lobby_modal",
 +      "maxWidth": 8,
 +      "note": "按鈕"
++    },
++    {
++      "key": "sceneGambit.held.toggle",
++      "zhTW": "任務戰法：這一關先留著",
++      "screen": "sortie_setup",
++      "maxWidth": 14,
++      "note": "博望坡編制頁，取代勾選列；草稿"
 +    }
 +  ]
 +}
 diff --git a/tests/SceneGambitTerrainConfirm.test.ts b/tests/SceneGambitTerrainConfirm.test.ts
-index 4cc8eab8b..18e1737d5 100644
+index 4cc8eab8b..1cdbc8366 100644
 --- a/tests/SceneGambitTerrainConfirm.test.ts
 +++ b/tests/SceneGambitTerrainConfirm.test.ts
 @@ -1,19 +1,21 @@
@@ -190,7 +246,7 @@ index 4cc8eab8b..18e1737d5 100644
      } finally {
          for (const key of Object.keys(fakes)) delete session[key];
      }
-@@ -67,6 +70,25 @@ export function createSceneGambitTerrainConfirmSuite(): TestSuite {
+@@ -67,6 +70,41 @@ export function createSceneGambitTerrainConfirmSuite(): TestSuite {
          assert.equals('0,1', `${r.asked},${r.resolved}`);
      });
  
@@ -205,6 +261,22 @@ index 4cc8eab8b..18e1737d5 100644
 +            const r = await depart(BattleTactic.AmbushAttack, pending, true, false, true);
 +            assert.equals('0,0,0', `${r.asked},${r.resolved},${r.held}`);
 +        }
++    });
++
++    suite.test('編制頁：不發動的關卡，勾選列改顯示先留著且不能切換；一般關卡照舊', () => {
++        const { SortieSetupController } = require('../assets/scripts/ui/core/SortieSetupController');
++        const row = (hold: boolean) => SortieSetupController.prototype.menuItems.call({
++            _deps: { session: { pendingSceneGambit: { tactic: BattleTactic.FireAttack }, leadGeneralId: 'lead' }, holdSceneGambit: () => hold },
++            commander: () => ({ id: 'lead' }),
++            _bestUndo: null,
++            _t: (key: string) => key,
++            _tr: (_key: string, zh: string) => zh,
++        }).find((item: { id: string }) => item.id === 'sceneGambit');
++        const held = row(true);
++        assert.equals('任務戰法：這一關先留著,false', `${held.label},${held.enabled}`);
++        assert.isTrue(held.reason.includes('下一關再用'));
++        const normal = row(false);
++        assert.equals('任務戰法加成【火攻】：已勾選,true', `${normal.label},${normal.enabled}`);
 +    });
 +
 +    suite.test('關卡資料：只有博望坡不發動任務戰法', () => {
