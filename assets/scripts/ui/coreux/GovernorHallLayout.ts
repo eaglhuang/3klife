@@ -5,7 +5,6 @@
  *
  * Unity 對照：Presenter 加兩份 RectTransform 佈局，輸出給 UxPainter 畫。
  */
-import { troopCapOfLevel } from '../../core/systems/ResourceCap';
 import { MORALE_GROWTH_PIVOT, populationCapOf } from '../../core/systems/CityEconomy';
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { turnsToFullTroops, type GovernorSnapshot } from '../../core/systems/GovernorHallView';
@@ -128,11 +127,10 @@ function drawUpgrade(f: UxFrame, out: UxItem[], r: UxRect, s: GovernorHallState,
     const right = x + w;
     const size = p ? 14 : 33;
     const valueW = Math.ceil(uxTextWidth('100,000', size) + 4);
-    const toW = p ? 40 : 62;
+    const toW = p ? 40 : 76;
     const rows = [
         { label: t('ui.governor.ux.slots'), now: t('ui.governor.ux.slots_value', String(maxTaskSlotsForLevel(s.level))), then: t('ui.governor.ux.slots_value', String(maxTaskSlotsForLevel(target))) },
         { label: t('ui.governor.ux.population_cap'), now: num(populationCapOf(s.level)), then: num(populationCapOf(target)) },
-        { label: max ? t('ui.governor.ux.troops_cap') : t('ui.governor.ux.troops_cap_gain', num(troopCapOfLevel(target) - troopCapOfLevel(s.level))), now: num(troopCapOfLevel(s.level)), then: num(troopCapOfLevel(target)) },
     ];
     rows.forEach((row, i) => {
         const y = r.y + (p ? 38 : 88) + i * lineH;

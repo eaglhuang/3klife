@@ -10,7 +10,7 @@
  * 戰鬥結束與每回合結束時各呼叫一次純函式更新。
  */
 import { DEFAULT_CITY_TROOPS, DEFAULT_RECRUIT_REGEN, DEFAULT_SORTIE_FOOD, type SortieSummary } from './SortieDeploy';
-import { BASE_RESOURCE_CAPS, troopCapOfLevel } from './ResourceCap';
+import { BASE_RESOURCE_CAPS } from './ResourceCap';
 import { troopLossRules } from './CommandSortieLoss';
 
 export interface MilitaryReserve {
@@ -43,16 +43,15 @@ function intOr(value: unknown, fallback: number): number {
 }
 
 /** 舊存檔沒有這個欄位、或欄位壞掉時補起始值；目前值不超過上限 */
-export function normalizeMilitaryReserve(raw: unknown, territoryLevel = 1): MilitaryReserve {
-    // 上限是規則不是存檔狀態：依太守府等級現算，舊存檔的上限欄位一律不採用
-    const cityTroopsCap = troopCapOfLevel(territoryLevel);
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...STARTER_MILITARY, cityTroopsCap };
+export function normalizeMilitaryReserve(raw: unknown): MilitaryReserve {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...STARTER_MILITARY };
     const r = raw as Partial<MilitaryReserve>;
+    // 上限是規則不是存檔狀態：舊存檔的上限一律改用 ResourceCap 的值
+    const cityTroopsCap = DEFAULT_CITY_TROOPS_CAP;
     const foodCap = DEFAULT_FOOD_CAP;
     return {
         cityTroopsCap,
-        // 欄位缺漏補起始值而不是上限，高等級舊檔才不會憑空多兵
-        cityTroops: Math.min(cityTroopsCap, intOr(r.cityTroops, STARTER_MILITARY.cityTroops)),
+        cityTroops: Math.min(cityTroopsCap, intOr(r.cityTroops, cityTroopsCap)),
         recruitRegen: intOr(r.recruitRegen, STARTER_MILITARY.recruitRegen),
         foodCap,
         food: Math.min(foodCap, intOr(r.food, STARTER_MILITARY.food)),

@@ -2,12 +2,6 @@
 /** GovernorHallText — 太守府新畫面的繁中備援表；正式文字以四語系檔為準，申請檔 i18n-requests/PROG-2-12409.json 與此同值。 */
 import { uxText, type UxLookup, type UxT } from './UxText';
 
-/** 翻譯申請中（i18n-requests/troop-cap-1226e.json）：併入語系檔前先用中文 */
-const GOVERNOR_HALL_PENDING_ZH = {
-    'ui.governor.ux.troops_cap_gain': '兵源上限 +{0}',
-    'ui.governor.ux.troops_cap': '兵源上限',
-} as const;
-
 export const GOVERNOR_HALL_TEXT = {
     'life.panel.backToLobby': '回大廳',
     'ui.governor.title': '太守府',
@@ -37,7 +31,6 @@ export const GOVERNOR_HALL_TEXT = {
     'ui.governor.ux.slots': '內政一次能做',
     'ui.governor.ux.slots_value': '{0} 件',
     'ui.governor.ux.population_cap': '人口最多',
-    ...GOVERNOR_HALL_PENDING_ZH,
     'ui.governor.ux.to': '變成',
     'ui.governor.ux.when': '這一季過完才會升級。',
     'ui.governor.ux.cost': '黃金 {0}、糧草 {1}',

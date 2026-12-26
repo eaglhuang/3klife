@@ -881,7 +881,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         discoveryExp: normalizeDiscoveryExp(snapshot.discoveryExp),
         inventory: { ...normalizeInventory(snapshot.inventory) },
         oracleCount: normalizeDiscoveryExp(snapshot.oracleCount),
-        ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military, normalizeTerritoryLevel(snapshot.territoryLevel)) } : {}),
+        ...(snapshot.military !== undefined ? { military: normalizeMilitaryReserve(snapshot.military) } : {}),
         ...(snapshot.economy !== undefined ? { economy: normalizeEconomySlice(snapshot.economy) } : {}),
         ...(snapshot.marketListings !== undefined ? { marketListings: guardMarketListings(snapshot.marketListings) } : {}),
         ...(snapshot.generalProductStock !== undefined ? { generalProductStock: guardGeneralProductStock(snapshot.generalProductStock) } : {}),
