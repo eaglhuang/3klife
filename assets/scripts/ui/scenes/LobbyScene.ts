@@ -58,6 +58,7 @@ import { isChildSpeaker, pickChildLine } from '../../core/systems/HallChildLines
 import { MindRequestPanel } from '../components/mind/MindRequestPanel';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { createRotationCover, ROTATION_COVER_MAX_SEC, ROTATION_COVER_NAME } from '../kit/UiRotationCover';
+import { clearHeldOpeningNotices } from '../core/HeldOpeningNotices';
 import { computeSubMenuCenterX, LobbyHallScreenBinder, type HallActorTapView, type LobbyHallDockId, type LobbyHallPanelId } from '../core/LobbyHallScreenBinder';
 import { hallFestivalIdOf, mainLobbyBackdropOf, resolveHallTheme as resolveHallSceneTheme, type HallThemeConfig } from '../../core/systems/HallTheme';
 import { LobbyBackdrop } from '../core/LobbyBackdrop';
@@ -1190,6 +1191,7 @@ export class LobbyScene extends Component {
         this._mountNotice.begin();
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
         this._fromRotate = consumeOrientationReload();
+        if (!this._fromRotate) clearHeldOpeningNotices();
         const mounts: Array<() => Promise<void>> = [
             () => this._mountCityLayer(),
             () => this._mountLobbyBackdrop(),
@@ -7127,7 +7129,7 @@ export class LobbyScene extends Component {
     /** Installed before any mount: rotating during the opening must defer the scene reload, or the current step is lost.
      *  Top-layer-only rule (battle group): only the topmost open screen decides; opening steps still defer. */
     private _installReloadGate(): void {
-        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
+        const decide = (to?: 'portrait' | 'landscape'): boolean => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
             const names = this._hallHostNames();
@@ -7151,8 +7153,6 @@ export class LobbyScene extends Component {
                 flowBusy: this._isHallFlowBusy(),
                 activeHostNames: names,
             });
-            // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住
-            if (to && move === 'switch') this._coverForRotation(to);
             if (move !== 'rules') return move === 'switch';
             // 開場中不重載大廳（會丟掉目前步驟）；最上面那頁自己會換版面時才讓畫面跟著轉
             if (this._isOpeningInProgress()) return !!to && mayRotateDuringOpening(names, rebuilds);
@@ -7160,8 +7160,18 @@ export class LobbyScene extends Component {
             const allRedraw = names.filter((n) => !isHallIdle([n])).every(rebuilds);
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
+        };
+        this._canReloadHall = () => decide();
+        setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
+            const ok = decide(to);
+            // 換版面到重載完成之間，畫面上是舊方向版面被放大：先蓋住。蓋不蓋用跟能不能重載同一個判斷，
+            // 不會重載（例如開著確認窗、更新提示）就不蓋；關掉後由 flushPendingOrientationReload 補重載
+            if (to) this._coverForRotation(ok && decide() ? to : this._builtOrientation);
+            return ok;
         }));
     }
+
+    private _canReloadHall: () => boolean = () => false;
 
     private _rotationCover: Node | null = null;
     private _builtOrientation = peekOrientation();
@@ -7252,7 +7262,10 @@ export class LobbyScene extends Component {
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         if (!canvas?.isValid) return;
         const names = this._activeCanvasHostNames();
-        flushPendingOrientationReload();
+        // 蓋上之後才跳出確認窗、這次重載不成了：掀開，別蓋住它
+        if (this._rotationCover && !this._canReloadHall()) this._coverForRotation(this._builtOrientation);
+        // 確認窗剛關、這一拍補重載：一樣先蓋住，存檔到換場之間不露出放大的舊版面
+        if (flushPendingOrientationReload()) this._coverForRotation(peekOrientation());
         // 不是經 _mountPreviewScreenHost 掛的畫面（武將詳情等）：資料檔明列 scalable 的在這裡補縮放
         if (peekOrientation() === 'portrait') {
             for (const c of canvas.children) {
