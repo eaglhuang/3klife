@@ -1,0 +1,42 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b20ce52c01..1309a3f372 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9315,10 +9315,10 @@ export class GameSession implements AcademyRecordPort {
+         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
+         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
+         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
+-        // 新提親取代去年沒回覆的；同樣不消耗主亂數
++        // 沒回覆的提親留著，不擲新的（不讓選擇與聘禮被蓋掉）；擲新提親用獨立序列，不消耗主亂數
+         if (advance.yearEnded) {
+             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
+-            this._marriageProposal = rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
++            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
+         }
+         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
+         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;
+diff --git a/tests/MarriageProposal.test.ts b/tests/MarriageProposal.test.ts
+index 94dfae78ee..33dbcb481b 100644
+--- a/tests/MarriageProposal.test.ts
++++ b/tests/MarriageProposal.test.ts
+@@ -117,6 +117,20 @@ export function createMarriageProposalSuite(): TestSuite {
+         assert.equals(null, session.marriageProposal);
+     });
+ 
++    suite.test('沒回覆的提親跨年保留、不被蓋掉；回覆後下一個年末才有新的', async () => {
++        const { session } = build([person('a', '男', 30, 50)], 2);
++        for (let i = 0; i < 4; i++) await session.advanceSeason();
++        const first = session.marriageProposal;
++        assert.isTrue(first !== null);
++        for (let i = 0; i < 4; i++) await session.advanceSeason();
++        assert.equals(JSON.stringify(first), JSON.stringify(session.marriageProposal));
++        await session.respondMarriageProposal(false, () => undefined);
++        assert.equals(null, session.marriageProposal);
++        for (let i = 0; i < 4; i++) await session.advanceSeason();
++        assert.isTrue(session.marriageProposal !== null);
++        assert.isFalse(session.marriageProposal!.id === first!.id);
++    });
++
+     suite.test('應允：對象進名冊、收聘禮、提親清掉', async () => {
+         const roster = [person('a', '男', 20, 50)];
+         const { session, store } = build(roster, 2);
