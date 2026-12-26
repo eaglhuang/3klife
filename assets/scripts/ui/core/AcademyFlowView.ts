@@ -767,10 +767,13 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     actives.btnAcEventB = showEvent;
     enabled.btnAcEventA = showEvent;
     enabled.btnAcEventB = showEvent;
+    /** 手牌類型（天時／地利／人和），新版頁面畫類型圖示用；不是版面節點文字 */
+    const cardKinds: Record<string, string> = {};
     for (let i = 0; i < YINGCHUAN_HAND_LIMIT; i++) {
         const card = g.handCards[i];
         actives[`btnAcCard${i}`] = !showEvent && card !== undefined;
         texts[`acCardLabel${i}`] = card ? cardText(lookup, card, vm.pickedCards.indexOf(i) >= 0) : '';
+        cardKinds[`acCardKind${i}`] = card?.category ?? '';
         enabled[`btnAcCard${i}`] = idle && card !== undefined && (g.debatePending || g.pendingCard !== null);
     }
     const showDebate = idle && g.debatePending && !showEvent;
@@ -932,7 +935,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     // 疲勞（AcademyFatigue）：主畫面會覆寫精力行，所以合併後再接上；連續訓練 1 回合以上才顯示
     const fatigueText = academyFatigueText(lookup, s.academyFatigue);
     if (fatigueText && merged.acSessEnergy !== undefined) merged.acSessEnergy += `　${fatigueText}`;
-    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts };
+    return { texts: merged, actives, enabled, fills: { ...fills, ...home.fills }, highlight, pageTexts: { ...pageTexts, ...cardKinds } };
 }
 
 /** 夏訓方針選擇的資料（回合、精力、進行中／已完成狀態都讀快照） */
