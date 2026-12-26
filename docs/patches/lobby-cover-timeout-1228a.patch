@@ -1,0 +1,262 @@
+From 5baa4cf91693139bab82ba22490a2d318af1e629 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:17:49 +0000
+Subject: [PATCH] =?UTF-8?q?fix(load):=20=E5=A4=A7=E5=BB=B3=E6=8E=9B?=
+ =?UTF-8?q?=E8=BC=89=E5=89=8D=E6=AE=B5=E8=88=87=E6=96=B0=E6=89=8B=E9=96=8B?=
+ =?UTF-8?q?=E5=A0=B4=E8=B7=AF=E5=BE=91=E4=B9=9F=E6=9C=89=E8=BC=89=E5=85=A5?=
+ =?UTF-8?q?=E5=B9=95=E7=A1=AC=E4=B8=8A=E9=99=90?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ assets/scripts/shared/CoverDeadline.ts | 12 +++++++
+ assets/scripts/ui/scenes/LobbyScene.ts | 47 +++++++++++++++++++-----
+ tests/LobbyCoverDeadline.test.ts       | 49 ++++++++++++++++++++++++++
+ 3 files changed, 99 insertions(+), 9 deletions(-)
+ create mode 100644 tests/LobbyCoverDeadline.test.ts
+
+diff --git a/assets/scripts/shared/CoverDeadline.ts b/assets/scripts/shared/CoverDeadline.ts
+index 235799705..0a31ff80c 100644
+--- a/assets/scripts/shared/CoverDeadline.ts
++++ b/assets/scripts/shared/CoverDeadline.ts
+@@ -28,3 +28,15 @@ export const coverDeadline = {
+     /** 整頁重來；做不到回 false，呼叫端自己退回原本的重試 */
+     retry: (): boolean => { const p = page(); p?.retry(); return !!p; },
+ };
++
++/** 大廳自己的蓋幕：LoadingScene 換場成功就解除 scene，大廳掛面板卡住要另外數 */
++const LOBBY_COVER = 'lobby';
++
++export const lobbyCoverDeadline = {
++    arm: (): void => page()?.arm(LOBBY_COVER),
++    done: (): void => page()?.done(LOBBY_COVER),
++    fail: (): void => page()?.fail(LOBBY_COVER),
++    /** 讀檔視窗在等玩家按：暫停；按了接著數 */
++    hold: (): void => page()?.hold(LOBBY_COVER),
++    resume: (): void => page()?.resume(LOBBY_COVER),
++};
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 50a541b6f..c5fd6e154 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3,7 +3,7 @@ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+-import { coverDeadline } from '../../shared/CoverDeadline';
++import { coverDeadline, lobbyCoverDeadline } from '../../shared/CoverDeadline';
+ import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
+ import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, orientationReloadGaveUp, rebuildOnRotate } from '../core/OrientationSceneReload';
+ import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+@@ -1129,6 +1129,8 @@ export class LobbyScene extends Component {
+ 
+     async start() {
+         SceneLoadProgress.begin('正在準備大廳', 100);
++        // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
++        lobbyCoverDeadline.arm();
+         try {
+         installAdaptiveResolution();
+         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+@@ -1187,6 +1189,8 @@ export class LobbyScene extends Component {
+             void this._loadGenerals().catch(() => undefined);
+             await this._mountOpeningPanels();
+             if (!this.node?.isValid) return;
++            // 開場已在畫面上、有得按：看劇情的時間不算卡住；大廳到演完還沒好會重新起算
++            if (this._isOpeningInProgress() && !this._destinyWaiting) lobbyCoverDeadline.done();
+         }
+         this._mountNotice.begin();
+         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
+@@ -1432,6 +1436,7 @@ export class LobbyScene extends Component {
+         if (!this._isOpeningInProgress()) this._openLobbyHall();
+         this._setLobbyHidden(false);
+         SceneLoadProgress.complete();
++        lobbyCoverDeadline.done();
+         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
+         this._openingPanels?.refreshOpeningLetter();
+         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
+@@ -1451,6 +1456,7 @@ export class LobbyScene extends Component {
+             // 大廳開好前就失敗：不亮出半成品，停在載入頁（失敗字樣＋重新載入鈕）
+             clearTimeout(this._hiddenWatchdog);
+             SceneLoadProgress.fail();
++            lobbyCoverDeadline.fail();
+             UCUFLogger.error(LogCategory.LIFECYCLE, '[LobbyScene] 初始化失敗', error);
+         }
+     }
+@@ -1601,6 +1607,7 @@ export class LobbyScene extends Component {
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
++        lobbyCoverDeadline.done();
+         clearTimeout(this._hiddenWatchdog);
+         SceneLoadProgress.block(false);
+         this._outingFlow?.dispose();
+@@ -1663,9 +1670,15 @@ export class LobbyScene extends Component {
+         return text === key ? fallback : text;
+     }
+ 
++    /** 視窗在等玩家按：載入幕倒數暫停，按了接著數 */
++    private _waitingForPlayer<T>(answer: Promise<T>): Promise<T> {
++        lobbyCoverDeadline.hold();
++        return answer.then((value) => { lobbyCoverDeadline.resume(); return value; });
++    }
++
+     /** 讀檔逾時：跳出提示，等玩家按「重試」才 resolve */
+     private _waitSaveLoadRetry(): Promise<boolean> {
+-        return new Promise<boolean>((resolve) => {
++        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
+             showConfirmModal(this.node, {
+                 touch: true,
+                 key: 'lobby.save-load-timeout',
+@@ -1674,7 +1687,7 @@ export class LobbyScene extends Component {
+                 buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => { if (!coverDeadline.retry()) resolve(true); } }, // 整頁重來：原本的讀檔請求可能永遠不回
+                     { label: this._saveLoadText('ui.save_paused.reload', '重新整理'), onClick: () => { if (!coverDeadline.retry()) resolve(true); } }],
+             });
+-        });
++        }));
+     }
+ 
+     /** 目前的抽池重試視窗名（_keepOpeningOnTop 要把它蓋回最上層） */
+@@ -1716,7 +1729,7 @@ export class LobbyScene extends Component {
+     private _askSaveLoadFailed(): Promise<'retry' | 'restart'> {
+         // 鈕按下後視窗要到本幀結束才移除，key 帶次數避免拿到上一個正在銷毀的視窗
+         const key = `lobby.save-load-failed.${++this._saveLoadFailures}`;
+-        return new Promise((resolve) => {
++        return this._waitingForPlayer(new Promise<'retry' | 'restart'>((resolve) => {
+             showConfirmModal(this.node, {
+                 touch: true,
+                 key,
+@@ -1727,13 +1740,13 @@ export class LobbyScene extends Component {
+                     { label: this._saveLoadText('ui.save_load_failed.retry', '重試'), primary: true, onClick: () => resolve('retry') },
+                 ],
+             });
+-        });
++        }));
+     }
+ 
+     /** 重新開始的二次確認 */
+     private _confirmAbandonSave(): Promise<boolean> {
+         const key = `lobby.save-load-abandon.${this._saveLoadFailures}`;
+-        return new Promise((resolve) => {
++        return this._waitingForPlayer(new Promise<boolean>((resolve) => {
+             showConfirmModal(this.node, {
+                 touch: true,
+                 key,
+@@ -1744,7 +1757,7 @@ export class LobbyScene extends Component {
+                     { label: this._saveLoadText('ui.cancel', '取消'), primary: true, onClick: () => resolve(false) },
+                 ],
+             });
+-        });
++        }));
+     }
+ 
+     /** 放棄讀不出的舊檔並重新載入；備份沒寫成回 false。成功後不再返回（等重新載入或玩家重開遊戲） */
+@@ -5708,17 +5721,29 @@ export class LobbyScene extends Component {
+         await this._getOpeningPanels().mountDestiny();
+     }
+ 
++    /** 宿命池要出現前的等待中（只有光字，沒有可按的東西） */
++    private _destinyWaiting = false;
++
++    private _destinyShown(): void {
++        if (!this._destinyWaiting) return;
++        this._destinyWaiting = false;
++        lobbyCoverDeadline.done();
++    }
++
+     public openDestinyOpening(): void {
+         // 抽籤、結果畫面準備期間先放「宿命降臨」光字，不讓玩家對著黑畫面空等（PROG-2-10064，稽核 B2）
+         this._showDestinyPrelude();
+-        if (this._openingPanels?.openDestiny()) return;
++        if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
+         // 面板沒掛上（例如網路慢、轉蛋設定第一次沒載到）先重掛一次，不要直接跳過新手十連抽（issue #2099）
+         void this._mountDestinyOpening()
+             .catch(error => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 宿命轉蛋重掛失敗', error); })
+             .then(() => {
+-                if (this._openingPanels?.openDestiny()) return;
++                if (this._openingPanels?.openDestiny()) { this._destinyShown(); return; }
+                 // 重掛仍開不起來（例如轉蛋設定缺失）：不讓玩家卡在空畫面，照舊顯示大廳（PROG-2-1620）
+                 this._openingUnavailable = true;
++                // 開場放不出來、大廳還在掛：回到有上限的等待
++                this._destinyWaiting = false;
++                if (!this._openingUiReady) lobbyCoverDeadline.arm();
+                 this._syncOpeningOverlays();
+                 this._hideDestinyPrelude();
+                 void services().ui.open(UIID.LobbyMain);
+@@ -5892,6 +5917,9 @@ export class LobbyScene extends Component {
+                 this.openDestinyOpening();
+                 return;
+             }
++            // 停在「宿命降臨」光字等武將資料：沒有可按的東西，要有上限
++            this._destinyWaiting = true;
++            lobbyCoverDeadline.arm();
+             void this._loadGenerals()
+                 .then(generals => {
+                     if (this._generals.length === 0) this._generals = generals;
+@@ -5915,6 +5943,7 @@ export class LobbyScene extends Component {
+ 
+     private _showLobbyLoadingHint(): void {
+         if (this._lobbyLoadingHint || this._openingUiReady) return;
++        lobbyCoverDeadline.arm(); // 開場演完大廳還沒好：起算
+         const node = new Node('LobbyLoadingHint');
+         node.layer = this.node.layer;
+         node.parent = this.node;
+diff --git a/tests/LobbyCoverDeadline.test.ts b/tests/LobbyCoverDeadline.test.ts
+new file mode 100644
+index 000000000..ec8f4b8ae
+--- /dev/null
++++ b/tests/LobbyCoverDeadline.test.ts
+@@ -0,0 +1,49 @@
++// 大廳載入幕：看門狗開始之前與新手開場路徑也要有硬上限
++import { Node } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++
++/** 記下對頁面蓋幕面板的呼叫，跑完還原 */
++async function record(run: (calls: string[]) => Promise<void> | void): Promise<void> {
++    const g = globalThis as { __coverDeadline?: unknown };
++    const before = g.__coverDeadline;
++    const calls: string[] = [];
++    const note = (name: string) => (key: string): void => { calls.push(`${name}:${key}`); };
++    g.__coverDeadline = { arm: note('arm'), done: note('done'), fail: note('fail'), hold: note('hold'), resume: note('resume'), retry: () => undefined };
++    try { await run(calls); } finally { g.__coverDeadline = before; }
++}
++
++export function createLobbyCoverDeadlineSuite(): TestSuite {
++    const suite = new TestSuite('LobbyCoverDeadline（大廳載入幕硬上限）');
++
++    suite.test('大廳第一步之前就起算（之後哪一步卡住都在倒數）', () => record(async (calls) => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, { node: new Node('Lobby') }); // 測試引擎沒有畫面設定，第一步就丟錯
++        await scene.start();
++        assert.equals('arm:lobby,fail:lobby', calls.join(), '第一步就已起算');
++    }));
++
++    suite.test('開場演完大廳還沒好：起算；離開大廳就解除', () => record((calls) => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        Object.assign(scene, { node: new Node('Lobby'), _lobbyLoadingHint: null, _openingUiReady: false, _bringNodeToFront: () => undefined });
++        try { scene._showLobbyLoadingHint(); } catch { /* 測試替身畫不出字 */ }
++        assert.equals('arm:lobby', calls.join());
++    }));
++
++    suite.test('讀檔視窗等玩家時暫停，按了接著數；宿命池出現就解除', () => record(async (calls) => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const scene = Object.create(LobbyScene.prototype);
++        let press: (v: string) => void = () => undefined;
++        const waiting = scene._waitingForPlayer(new Promise<string>((r) => { press = r; }));
++        assert.equals('hold:lobby', calls.join());
++        press('retry');
++        assert.equals('retry', await waiting);
++        scene._destinyWaiting = true;
++        scene._destinyShown();
++        scene._destinyShown();
++        assert.equals('hold:lobby,resume:lobby,done:lobby', calls.join());
++    }));
++
++    return suite;
++}
+-- 
+2.43.0
+
