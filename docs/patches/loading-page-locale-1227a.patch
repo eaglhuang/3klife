@@ -53,10 +53,10 @@ index 0b3332b7f..59d1f9ab4 100644
      const percent = take(line);
      return { hero, panel, name, title, quote, hint, bar: barBox, percent, textLines };
 diff --git a/assets/scripts/ui/loading/LoadingHeroPage.ts b/assets/scripts/ui/loading/LoadingHeroPage.ts
-index e8bd6b729..09fd66f28 100644
+index 27cff3c38..8024ec18d 100644
 --- a/assets/scripts/ui/loading/LoadingHeroPage.ts
 +++ b/assets/scripts/ui/loading/LoadingHeroPage.ts
-@@ -83,7 +83,8 @@ export class LoadingHeroPage {
+@@ -105,7 +105,8 @@ export class LoadingHeroPage {
          const host = this.node.parent!;
          const inset = uiHostInsets(host);
          const px = uiPx(1);
@@ -66,7 +66,7 @@ index e8bd6b729..09fd66f28 100644
          const cx = (inset.left - inset.right) / 2;
          const cy = (inset.bottom - inset.top) / 2;
          return { full: { w: size.width, h: size.height }, css, at: (b) => ({ x: cx + b.x * px, y: cy + b.y * px, w: b.w * px, h: b.h * px }) };
-@@ -107,8 +108,8 @@ export class LoadingHeroPage {
+@@ -129,8 +130,8 @@ export class LoadingHeroPage {
          const shown = this._view;
          if (shown) {
              write('Name', shown.name, css.name, LOADING_HERO.name, true, false);
@@ -78,7 +78,7 @@ index e8bd6b729..09fd66f28 100644
          if (this._hint) {
              const hint = `${uiString({ key: 'ui.mingjing.loading.tip_label', zhTW: '小提示' })}：${this._hint}`;
 diff --git a/assets/scripts/ui/scenes/LoadingScene.ts b/assets/scripts/ui/scenes/LoadingScene.ts
-index 94394ad12..878cc1fa1 100644
+index 6502c8604..92d83f36e 100644
 --- a/assets/scripts/ui/scenes/LoadingScene.ts
 +++ b/assets/scripts/ui/scenes/LoadingScene.ts
 @@ -29,7 +29,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
@@ -90,7 +90,7 @@ index 94394ad12..878cc1fa1 100644
  import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, type LoadingTipsContent } from '../../core/systems/LoadingTips';
  import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
  import { battleTr } from '../../core/managers/BattleTr';
-@@ -1814,12 +1814,13 @@ export class LoadingScene extends Component {
+@@ -1813,12 +1813,13 @@ export class LoadingScene extends Component {
              this._loadingText = (id) => {
                  const general = (all ?? []).find((g) => g.id === id) ?? { id };
                  const text = loadingHeroText(general, lines);
@@ -103,9 +103,9 @@ index 94394ad12..878cc1fa1 100644
              this._mirrorLoadingShown = at(0);
 -            page.setHint(pickLoadingHint(tips));
 +            page.setHint(loadingHasText(services().i18n.currentLocale) ? pickLoadingHint(tips) : '');
-             feed.request(at(0).id);
-             this._paintMirrorHero();
-             if (entries.length > 1) feed.request(at(1).id);
+             const prepare = (i: number): void => page.prepare(at(i).id, mirrorHeroKind(at(i).id) ?? 'avatar');
+             // 目前這位的圖晚到：換上來，再去載下一位
+             page.onReady = (id) => {
 diff --git a/tests/LoadingHeroPage.test.ts b/tests/LoadingHeroPage.test.ts
 index 6f0c44856..e927efdf6 100644
 --- a/tests/LoadingHeroPage.test.ts
