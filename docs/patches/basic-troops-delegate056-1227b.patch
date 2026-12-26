@@ -1,0 +1,149 @@
+From ef16d9ee948b716d647e2ff6c9fc5068bb406a1f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:11:02 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E4=BB=A3=E6=89=93=E5=BF=AB?=
+ =?UTF-8?q?=E8=BC=B8=E9=96=80=E6=AA=BB=200.56=EF=BC=88=E5=8F=AA=E5=9C=A8?=
+ =?UTF-8?q?=E6=96=B0=E5=87=BA=E5=85=B5=E6=88=90=E6=9C=AC=E9=96=8B=E6=99=82?=
+ =?UTF-8?q?=EF=BC=89=E3=80=81=E4=B8=BB=E5=B0=87=E4=B8=8A=E4=B8=8D=E4=BA=86?=
+ =?UTF-8?q?=E5=A0=B4=E4=B8=8D=E7=95=99=E5=87=BA=E5=85=B5=E5=8F=A3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/resources/data/delegate-sortie.json    |  5 +--
+ .../battle/controllers/BattleController.ts    |  9 ++++--
+ .../scripts/core/systems/DelegateTactics.ts   |  7 +++-
+ tests/BasicTroopRules.test.ts                 | 32 +++++++++++++++++++
+ 4 files changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/assets/resources/data/delegate-sortie.json b/assets/resources/data/delegate-sortie.json
+index bd61fc93f..b346228f0 100644
+--- a/assets/resources/data/delegate-sortie.json
++++ b/assets/resources/data/delegate-sortie.json
+@@ -1,6 +1,7 @@
+ {
+-  "doc": "自動（委任）模式主將何時出陣單挑（PROG-2-10579，暫定規則，PM 可調）。主將不在開戰就衝：小兵交戰過半（雙方小兵血量損失佔雙方歷史最高血量合計 >= clashAttritionRate）或我方快輸（我方小兵血量佔雙方現存合計 <= losingShareRate）才出陣；原有主將血量門檻不變。算式在 core/systems/DelegateTactics。手動出陣不受影響。",
++  "doc": "自動（委任）模式主將何時出陣單挑（PROG-2-10579，暫定規則，PM 可調）。主將不在開戰就衝：小兵交戰過半（雙方小兵血量損失佔雙方歷史最高血量合計 >= clashAttritionRate）或我方快輸（我方小兵血量佔雙方現存合計 <= losingShareRate）才出陣；原有主將血量門檻不變。算式在 core/systems/DelegateTactics。新出兵成本開著時快輸門檻改用 basicCostLosingShareRate（上限 0.56）。手動出陣不受影響。",
+   "enabled": true,
+   "clashAttritionRate": 0.5,
+-  "losingShareRate": 0.35
++  "losingShareRate": 0.35,
++  "basicCostLosingShareRate": 0.56
+ }
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index e9f47dd3f..9fc648732 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -132,7 +132,7 @@ import {
+ } from '../../core/systems/DelegateAi';
+ import {
+   DEFAULT_DELEGATE_SORTIE, DELEGATE_SORTIE_CONFIG_PATH, parseDelegateSortieConfig, pickDelegateLaneSmart, pickDelegateSkillTarget,
+-  shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
++  shouldDelegateGeneralSortie, shouldDelegateSortieNow, type DelegateSortieConfig, type DelegateTroopHp,
+ } from '../../core/systems/DelegateTactics';
+ import { FormulaSystem } from '../../core/systems/FormulaSystem';
+ import { buildEnemyTacticCandidates } from '../shared/EnemyTacticCandidates';
+@@ -830,7 +830,9 @@ export class BattleController {
+   /** 新出兵成本下一回合能塞滿出兵口：主將還沒出陣時，代打留最後一個空的出兵口給主將 */
+   private mustKeepGeneralLane(): boolean {
+     const general = this.state.playerGeneral;
+-    if (!this.basicTroopRules.deployCost || !general || general.isDead() || this.playerGeneralUnitId || !this.canPlayerGeneralDuel()) return false;
++    if (!this.basicTroopRules.deployCost || !general || general.isDead() || this.playerGeneralUnitId) return false;
++    // 血量不到出陣門檻的主將上不了場，不必替他留口
++    if (!shouldDelegateGeneralSortie({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp })) return false;
+     let open = 0;
+     for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane += 1) {
+       if (!this.state.getCell(lane, 0)?.occupantId && !this.combatResolver.isCellMovementBlocked(lane, 0)) open += 1;
+@@ -1116,7 +1118,8 @@ export class BattleController {
+     if (!this.delegateQuality || !general || general.isDead()) return null;
+     // 時機（PROG-2-10579，暫定）：小兵交戰過半或我方快輸才出陣，不是一開戰就衝
+     const own = this.sampleTroopHp(Faction.Player), enemy = this.sampleTroopHp(Faction.Enemy);
+-    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, this.delegateSortieConfig)) return null;
++    const cfg = this.basicTroopRules.deployCost ? { ...this.delegateSortieConfig, losingShareRate: this.delegateSortieConfig.basicCostLosingShareRate } : this.delegateSortieConfig;
++    if (!shouldDelegateSortieNow({ canSortie: this.canPlayerGeneralDuel(), hp: general.currentHp, maxHp: general.maxHp, own, enemy }, cfg)) return null;
+     const lane = this.pickDelegateLane();
+     if (lane < 0 || this.startGeneralDuel() !== 'ok') return null;
+     return this.placeGeneralOnBoard(lane, 0);
+diff --git a/assets/scripts/core/systems/DelegateTactics.ts b/assets/scripts/core/systems/DelegateTactics.ts
+index 893dd3978..aa68abcbb 100644
+--- a/assets/scripts/core/systems/DelegateTactics.ts
++++ b/assets/scripts/core/systems/DelegateTactics.ts
+@@ -66,9 +66,13 @@ export interface DelegateSortieConfig {
+     clashAttritionRate: number;
+     /** 我方快輸：我方小兵現存血量佔雙方現存合計的比例低於等於此值就出陣 */
+     losingShareRate: number;
++    /** 新出兵成本開著時改用的快輸門檻（1227-b，四組亂數模擬定 0.56；再高到 0.62 代打勝率衝到 96，所以上限鎖在此） */
++    basicCostLosingShareRate: number;
+ }
+ 
+-export const DEFAULT_DELEGATE_SORTIE: DelegateSortieConfig = { enabled: true, clashAttritionRate: 0.5, losingShareRate: 0.35 };
++export const BASIC_COST_LOSING_SHARE_MAX = 0.56;
++
++export const DEFAULT_DELEGATE_SORTIE: DelegateSortieConfig = { enabled: true, clashAttritionRate: 0.5, losingShareRate: 0.35, basicCostLosingShareRate: 0.56 };
+ 
+ /** 壞欄位逐欄退回預設，比例夾在 0~1 */
+ export function parseDelegateSortieConfig(raw: unknown): DelegateSortieConfig {
+@@ -78,6 +82,7 @@ export function parseDelegateSortieConfig(raw: unknown): DelegateSortieConfig {
+         enabled: typeof r.enabled === 'boolean' ? r.enabled : DEFAULT_DELEGATE_SORTIE.enabled,
+         clashAttritionRate: rate(r.clashAttritionRate, DEFAULT_DELEGATE_SORTIE.clashAttritionRate),
+         losingShareRate: rate(r.losingShareRate, DEFAULT_DELEGATE_SORTIE.losingShareRate),
++        basicCostLosingShareRate: Math.min(BASIC_COST_LOSING_SHARE_MAX, rate(r.basicCostLosingShareRate, DEFAULT_DELEGATE_SORTIE.basicCostLosingShareRate)),
+     };
+ }
+ 
+diff --git a/tests/BasicTroopRules.test.ts b/tests/BasicTroopRules.test.ts
+index f2c46dc9e..5a7a8a605 100644
+--- a/tests/BasicTroopRules.test.ts
++++ b/tests/BasicTroopRules.test.ts
+@@ -1,6 +1,7 @@
+ /** 基本兵種出兵成本＋統率士氣（1227-b）：旗標關與原本相同、旗標開的數值、教學戰不套、代打留出兵口 */
+ import { buildMilitiaHandCard, tallyDeployRefOf } from '../assets/scripts/core/config/TallyCardCatalog';
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { parseDelegateSortieConfig } from '../assets/scripts/core/systems/DelegateTactics';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+@@ -107,6 +108,37 @@ export function createBasicTroopRulesSuite(): TestSuite {
+         setMatchDeployCost(null);
+     });
+ 
++    suite.test('代打：主將血量不到出陣門檻就不留口', () => {
++        const ctrl = battle(ON);
++        ctrl.enableDelegateFromGeneral();
++        const keep = (): boolean => (ctrl as any).mustKeepGeneralLane();
++        for (let lane = 0; lane < 4; lane += 1) spawn(ctrl, Faction.Player, lane);
++        assert.isTrue(keep());
++        const g = ctrl.state.playerGeneral!;
++        g.currentHp = Math.floor(g.maxHp * 0.4);
++        assert.isFalse(keep());
++        setMatchDeployCost(null);
++    });
++
++    suite.test('代打快輸門檻：新成本開著用 0.56、旗標關仍是 0.35；上限鎖 0.56', () => {
++        const json = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../assets/resources/data/delegate-sortie.json'), 'utf8'));
++        assert.equals('0.35,0.56', [parseDelegateSortieConfig(json).losingShareRate, parseDelegateSortieConfig(json).basicCostLosingShareRate].join());
++        assert.equals(0.56, parseDelegateSortieConfig({ basicCostLosingShareRate: 0.62 }).basicCostLosingShareRate);
++        const used = (flags: typeof ON | null): number => {
++            const ctrl = battle(flags);
++            ctrl.enableDelegateFromGeneral();
++            // 我方 1 隊、敵方 1 隊：佔比 0.5，介於兩個門檻之間
++            spawn(ctrl, Faction.Player, 0);
++            spawn(ctrl, Faction.Enemy, 1);
++            const own = (ctrl as any).sampleTroopHp(Faction.Player), foe = (ctrl as any).sampleTroopHp(Faction.Enemy);
++            const share = own.current / (own.current + foe.current);
++            assert.isTrue(share > 0.35 && share <= 0.56, `share ${share}`);
++            return (ctrl as any).tryDelegateGeneralSortie() ? 1 : 0;
++        };
++        assert.equals('1,0', [used(ON), used(null)].join());
++        setMatchDeployCost(null);
++    });
++
+     suite.test('畫面顯示的成本跟著本場實際扣的那一套（教學戰顯示舊價）', () => {
+         battle(ON);
+         assert.equals(1, getFieldDeployFoodCost('infantry', true));
+-- 
+2.43.0
+
