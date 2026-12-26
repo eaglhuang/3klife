@@ -1,4 +1,4 @@
-From e6961b46abf5a73af357cae458623bdb1fc0b894 Mon Sep 17 00:00:00 2001
+From 7f83d65c27eb4f2356e3b8c93704d88163a8cf7a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:19:37 +0000
 Subject: [PATCH] =?UTF-8?q?fix:=20=E5=AD=B8=E5=BA=9C=E7=B5=90=E6=A5=AD?=
@@ -12,15 +12,15 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
 ---
- assets/scripts/core/managers/GameSession.ts | 14 ++++-
- assets/scripts/core/systems/BattleRoster.ts | 39 ++++++++++++++
- tests/AcademyGraduateHp.test.ts             | 58 +++++++++++++++++++++
+ assets/scripts/core/managers/GameSession.ts | 17 ++++-
+ assets/scripts/core/systems/BattleRoster.ts | 40 +++++++++++
+ tests/AcademyGraduateHp.test.ts             | 74 +++++++++++++++++++++
  tests/NextGenerationE2E.test.ts             |  2 +
- 4 files changed, 111 insertions(+), 2 deletions(-)
+ 4 files changed, 130 insertions(+), 3 deletions(-)
  create mode 100644 tests/AcademyGraduateHp.test.ts
 
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index d87abe873..fb047b643 100644
+index d87abe873..072a6c7de 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -60,7 +60,7 @@ import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/Ha
@@ -56,7 +56,17 @@ index d87abe873..fb047b643 100644
          const result = academyGraduationWireResultOf(plan, stamped);
          // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
          await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
-@@ -5799,6 +5807,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -2060,7 +2068,8 @@ export class GameSession implements AcademyRecordPort {
+     /** 期末加點寫回（PROG-2-12508）：用套好加點與奧義的武將覆蓋名冊並存檔；查無武將回 false */
+     public async saveAcademyFinalAllocGeneral(general: GeneralConfig): Promise<boolean> {
+         if (!this._roster.getAll().some((g) => g.id === general.id)) return false;
+-        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? general : g)));
++        const settled = settleAcademyVitals(general, this.adultTemplateOf(general.id)); // 加點後血量跟著重算
++        this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === general.id ? settled : g)));
+         if (this._autoSave && this._save) await this.save();
+         return true;
+     }
+@@ -5799,6 +5808,7 @@ export class GameSession implements AcademyRecordPort {
      /** 注入武將配置（generals.json），供俘虜來投時依 uid 重建武將 */
      public setGeneralTemplates(generals: readonly GeneralConfig[]): void {
          this._generalTemplates = generals;
@@ -64,7 +74,7 @@ index d87abe873..fb047b643 100644
          registerBloodlineNames(generals);
      }
  
-@@ -11837,6 +11846,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11837,6 +11847,7 @@ export class GameSession implements AcademyRecordPort {
          if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
          this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
          this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
@@ -73,10 +83,10 @@ index d87abe873..fb047b643 100644
          this._pendingLifespanEvents = (snapshot.pendingLifespanDeaths ?? []).map((death) => ({ type: 'died', generalId: death.generalId, age: death.age }));
          // 讀檔後沒有記憶體中的季結前名冊；待季結死亡者還原為非陣亡，虎符結算才認得出「這次才死」（PROG-2-0223）
 diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
-index 5ba3491f7..488370ae1 100644
+index 5ba3491f7..ca682e18e 100644
 --- a/assets/scripts/core/systems/BattleRoster.ts
 +++ b/assets/scripts/core/systems/BattleRoster.ts
-@@ -239,6 +239,45 @@ function buildTacticSlots(general: BattleRosterGeneral): GeneralTacticSlotConfig
+@@ -239,6 +239,46 @@ function buildTacticSlots(general: BattleRosterGeneral): GeneralTacticSlotConfig
      return [...battleIntelligenceSlotsOf(general), ...common];
  }
  
@@ -91,7 +101,8 @@ index 5ba3491f7..488370ae1 100644
 + */
 +export function settleAcademyVitals(general: GeneralConfig, adult?: GeneralConfig): GeneralConfig {
 +    const g = general as BattleRosterGeneral & { academyGradSettled?: boolean; youth?: unknown; fate?: unknown; unveiledSeason?: number };
-+    if (g.academyGradSettled !== true) return general;
++    // 更舊的學府生只有結業評等、沒有 academyGradSettled
++    if (g.academyGradSettled !== true && !g.graduationRating) return general;
 +    const offspring = !!g.fate || g.unveiledSeason !== undefined || !!g.hiddenFlags?.some((f) => f === 'seedling' || f === 'mystery-phase');
 +    let hp = g.hp;
 +    const next = { ...general } as GeneralConfig & Record<string, unknown>;
@@ -124,10 +135,10 @@ index 5ba3491f7..488370ae1 100644
      if (ratio >= FATIGUE_THRESHOLD) return 1;
 diff --git a/tests/AcademyGraduateHp.test.ts b/tests/AcademyGraduateHp.test.ts
 new file mode 100644
-index 000000000..d26fb3b28
+index 000000000..c454539f4
 --- /dev/null
 +++ b/tests/AcademyGraduateHp.test.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,74 @@
 +/** 學府結業後血量照結業後能力重算（不帶 7 歲童年值上戰場） */
 +import { TestSuite, assert } from './TestRunner';
 +import { BATTLE_HP_BASE, BATTLE_HP_PER_LEA, BATTLE_HP_PER_STR, buildBattleConfig, settleAcademyVitals } from '../assets/scripts/core/systems/BattleRoster';
@@ -156,7 +167,7 @@ index 000000000..d26fb3b28
 +    });
 +
 +    suite.test('沒結業、名將卡面血量、原血量較高者都不動', () => {
-+        for (const g of [grad({ academyGradSettled: undefined }), grad({ hiddenFlags: [] }), grad({ hp: 1690 })]) {
++        for (const g of [grad({ academyGradSettled: undefined, graduationRating: undefined }), grad({ hiddenFlags: [] }), grad({ hp: 1690 })]) {
 +            assert.isTrue(settleAcademyVitals(g) === g);
 +        }
 +    });
@@ -168,6 +179,22 @@ index 000000000..d26fb3b28
 +        assert.equals(1000, next.hp);
 +        assert.equals('S', next.troopAptitude.CAVALRY);
 +        assert.equals('S', next.troopAptitude.INFANTRY);
++    });
++
++    suite.test('結業後期末加點：血量當下就跟著重算', async () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([settleAcademyVitals(grad())]));
++        session.setAutoSave(false);
++        const kid = session.roster.find((g) => g.id === 'kid')!;
++        await session.saveAcademyFinalAllocGeneral({ ...kid, str: 315, lea: 267 } as GeneralConfig);
++        assert.isTrue(session.roster.find((g) => g.id === 'kid')!.hp > expected);
++    });
++
++    suite.test('投靠少年：成年版資料比讀檔晚到，注入時補算', () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([grad({ hiddenFlags: ['needs-academy'], hp: 750, youth: { enrollAge: 15, adultAge: 28 } })]));
++        session.setGeneralTemplates([{ id: 'kid', hp: 1000 } as unknown as GeneralConfig]);
++        assert.equals(1000, session.roster.find((g) => g.id === 'kid')!.hp);
 +    });
 +
 +    suite.test('舊存檔已結業的少主，讀檔後血量就是對的（不加欄位）', async () => {
