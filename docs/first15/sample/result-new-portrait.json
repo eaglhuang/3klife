@@ -1,0 +1,410 @@
+{
+  "orient": "portrait",
+  "save": "new",
+  "build": "{\"id\":\"4950c9dd1\"}",
+  "startedAt": "2026-12-26T02:17:48.234Z",
+  "steps": [
+    {
+      "index": 1,
+      "name": "open",
+      "file": "steps/01-open.png",
+      "atSec": 7
+    },
+    {
+      "index": 2,
+      "name": "opening",
+      "file": "steps/02-opening.png",
+      "atSec": 14,
+      "tapped": "開始遊戲",
+      "changedRatio": 0.621,
+      "noChange": false
+    },
+    {
+      "index": 3,
+      "name": "opening",
+      "file": "steps/03-opening.png",
+      "atSec": 25,
+      "tapped": "啟動宿命轉蛋",
+      "changedRatio": 0.993,
+      "noChange": false
+    },
+    {
+      "index": 4,
+      "name": "opening",
+      "file": "steps/04-opening.png",
+      "atSec": 31,
+      "tapped": "就在豫州落腳",
+      "changedRatio": 0.617,
+      "noChange": false
+    },
+    {
+      "index": 5,
+      "name": "opening",
+      "file": "steps/05-opening.png",
+      "atSec": 38,
+      "tapped": "就說是士族子弟",
+      "changedRatio": 0.56,
+      "noChange": false
+    },
+    {
+      "index": 6,
+      "name": "opening",
+      "file": "steps/06-opening.png",
+      "atSec": 46,
+      "tapped": "就這樣",
+      "changedRatio": 0.949,
+      "noChange": false
+    },
+    {
+      "index": 7,
+      "name": "opening",
+      "file": "steps/07-opening.png",
+      "atSec": 57,
+      "tapped": "前往宿命轉蛋",
+      "changedRatio": 0.973,
+      "noChange": false
+    },
+    {
+      "index": 8,
+      "name": "opening",
+      "file": "steps/08-opening.png",
+      "atSec": 73,
+      "tapped": "確定 · 全部收下",
+      "changedRatio": 0.959,
+      "noChange": false
+    },
+    {
+      "index": 9,
+      "name": "opening",
+      "file": "steps/09-opening.png",
+      "atSec": 88,
+      "tapped": "【武將】趙雲：槍法超準，就是有點太愛護主",
+      "changedRatio": 0.959,
+      "noChange": false
+    },
+    {
+      "index": 10,
+      "name": "opening",
+      "file": "steps/10-opening.png",
+      "atSec": 103,
+      "tapped": "確定 · 全部收下",
+      "changedRatio": 0.995,
+      "noChange": false
+    },
+    {
+      "index": 11,
+      "name": "opening",
+      "file": "steps/11-opening.png",
+      "atSec": 113,
+      "tapped": "下一步",
+      "changedRatio": 0.111,
+      "noChange": false
+    },
+    {
+      "index": 12,
+      "name": "opening",
+      "file": "steps/12-opening.png",
+      "atSec": 124,
+      "tapped": "下一步",
+      "changedRatio": 0.056,
+      "noChange": false
+    },
+    {
+      "index": 13,
+      "name": "opening",
+      "file": "steps/13-opening.png",
+      "atSec": 136,
+      "tapped": "開始遊戲",
+      "changedRatio": 0.874,
+      "noChange": false
+    },
+    {
+      "index": 14,
+      "name": "opening",
+      "file": "steps/14-opening.png",
+      "atSec": 147,
+      "tapped": "點畫面任何地方收下",
+      "changedRatio": 0.964,
+      "noChange": false
+    },
+    {
+      "index": 15,
+      "name": "lobby-first",
+      "file": "steps/15-lobby-first.png",
+      "atSec": 159
+    },
+    {
+      "index": 16,
+      "name": "goal-go",
+      "file": "steps/16-goal-go.png",
+      "atSec": 167,
+      "tapped": "前往",
+      "changedRatio": 0.982,
+      "noChange": false
+    },
+    {
+      "index": 17,
+      "name": "sortie",
+      "file": "steps/17-sortie.png",
+      "atSec": 174,
+      "tapped": "出戰",
+      "changedRatio": 0.975,
+      "noChange": false
+    },
+    {
+      "index": 18,
+      "name": "battle-start",
+      "file": "steps/18-battle-start.png",
+      "atSec": 179
+    },
+    {
+      "index": 19,
+      "name": "battle-auto",
+      "file": "steps/19-battle-auto.png",
+      "atSec": 204,
+      "tapped": "自動",
+      "changedRatio": 0.631,
+      "noChange": false
+    },
+    {
+      "index": 20,
+      "name": "battle-result",
+      "file": "steps/20-battle-result.png",
+      "atSec": 234,
+      "victory": true
+    },
+    {
+      "index": 21,
+      "name": "claim",
+      "file": "steps/21-claim.png",
+      "atSec": 241,
+      "tapped": "返回首頁",
+      "changedRatio": 0.852,
+      "noChange": false
+    },
+    {
+      "index": 22,
+      "name": "captive-release",
+      "file": "steps/22-captive-release.png",
+      "atSec": 255,
+      "tapped": "放走",
+      "changedRatio": 0.104,
+      "noChange": false
+    },
+    {
+      "index": 23,
+      "name": "captive-confirm",
+      "file": "steps/23-captive-confirm.png",
+      "atSec": 262,
+      "tapped": "就放走",
+      "changedRatio": 0.981,
+      "noChange": false
+    },
+    {
+      "index": 24,
+      "name": "captive-confirm-8s",
+      "file": "steps/24-captive-confirm-8s.png",
+      "atSec": 271
+    },
+    {
+      "index": 25,
+      "name": "popup",
+      "file": "steps/25-popup.png",
+      "atSec": 280,
+      "tapped": "先不要",
+      "changedRatio": 0,
+      "noChange": true
+    },
+    {
+      "index": 26,
+      "name": "captive-back",
+      "file": "steps/26-captive-back.png",
+      "atSec": 288,
+      "tapped": "‹ 回大廳",
+      "changedRatio": 0.931,
+      "noChange": false
+    },
+    {
+      "index": 27,
+      "name": "popup",
+      "file": "steps/27-popup.png",
+      "atSec": 300,
+      "tapped": "先不要",
+      "changedRatio": 0.978,
+      "noChange": false
+    },
+    {
+      "index": 28,
+      "name": "lobby",
+      "file": "steps/28-lobby.png",
+      "atSec": 313
+    },
+    {
+      "index": 29,
+      "name": "street",
+      "file": "steps/29-street.png",
+      "atSec": 321,
+      "tapped": "出去逛逛",
+      "changedRatio": 0.981,
+      "noChange": false
+    },
+    {
+      "index": 30,
+      "name": "street-person",
+      "file": "steps/30-street-person.png",
+      "atSec": 336,
+      "tapped": "鮑三娘 頭像",
+      "changedRatio": 0.06,
+      "noChange": false
+    },
+    {
+      "index": 31,
+      "name": "street-person",
+      "file": "steps/31-street-person.png",
+      "atSec": 345,
+      "tapped": "蔡琰 頭像",
+      "changedRatio": 0.937,
+      "noChange": false
+    },
+    {
+      "index": 32,
+      "name": "chat",
+      "file": "steps/32-chat.png",
+      "atSec": 354,
+      "tapped": "閒聊",
+      "changedRatio": 0.004,
+      "noChange": false
+    },
+    {
+      "index": 33,
+      "name": "chat-after",
+      "file": "steps/33-chat-after.png",
+      "atSec": 356,
+      "bond": "交情 0"
+    },
+    {
+      "index": 34,
+      "name": "chat-leave",
+      "file": "steps/34-chat-leave.png",
+      "atSec": 364,
+      "tapped": "離開",
+      "changedRatio": 0.937,
+      "noChange": false
+    },
+    {
+      "index": 35,
+      "name": "street-back",
+      "file": "steps/35-street-back.png",
+      "atSec": 372,
+      "tapped": "‹ 回大廳",
+      "changedRatio": 0.982,
+      "noChange": false
+    },
+    {
+      "index": 36,
+      "name": "before-reload",
+      "file": "steps/36-before-reload.png",
+      "atSec": 385
+    },
+    {
+      "index": 37,
+      "name": "reload",
+      "file": "steps/37-reload.png",
+      "atSec": 391
+    },
+    {
+      "index": 38,
+      "name": "title-again",
+      "file": "steps/38-title-again.png",
+      "atSec": 396,
+      "tapped": "開始遊戲",
+      "changedRatio": 0.697,
+      "noChange": false
+    },
+    {
+      "index": 39,
+      "name": "popup",
+      "file": "steps/39-popup.png",
+      "atSec": 420,
+      "tapped": "婉拒",
+      "changedRatio": 0.999,
+      "noChange": false
+    },
+    {
+      "index": 40,
+      "name": "after-reload",
+      "file": "steps/40-after-reload.png",
+      "atSec": 434
+    }
+  ],
+  "stuck": [
+    {
+      "step": "popup",
+      "tapped": "先不要",
+      "file": "steps/25-popup.png"
+    }
+  ],
+  "consoleErrors": {
+    "Failed to load resource: net::ERR_CONNECTION_REFUSED": {
+      "count": 40,
+      "firstStep": "opening"
+    },
+    "Failed to load resource: the server responded with a status of 404 (Not Found)": {
+      "count": 2,
+      "firstStep": "battle-auto"
+    }
+  },
+  "unexpectedReloads": [],
+  "reopen": {
+    "kept": true,
+    "before": {
+      "topBar": [
+        "第 1 年 1 季",
+        "金 1,000",
+        "銀兩 900",
+        "玉 1,500",
+        "糧草 600",
+        "兵 2,716",
+        "第 1 年 1 季 · 夜",
+        "1,000",
+        "1,500",
+        "600",
+        "首年目標　第 2 步／共 6 步"
+      ],
+      "goal": "首年目標　第 2 步／共 6 步",
+      "storage": {
+        "CLIENT_DEVICE_ID": 21,
+        "server.deviceId": 36,
+        "server.seedPool": 20,
+        "3klife.battleControlPrefs": 17,
+        "ucuf.player-roster": 29630
+      }
+    },
+    "after": {
+      "topBar": [
+        "第 1 年 1 季",
+        "金 1,000",
+        "銀兩 900",
+        "玉 1,500",
+        "糧草 600",
+        "兵 2,716",
+        "第 1 年 1 季 · 夜",
+        "1,000",
+        "1,500",
+        "600",
+        "首年目標　第 2 步／共 6 步"
+      ],
+      "goal": "首年目標　第 2 步／共 6 步",
+      "storage": {
+        "CLIENT_DEVICE_ID": 21,
+        "server.deviceId": 36,
+        "server.seedPool": 20,
+        "3klife.battleControlPrefs": 17,
+        "ucuf.player-roster": 29630
+      }
+    }
+  },
+  "completed": true,
+  "failedAt": null,
+  "seconds": 434
+}
