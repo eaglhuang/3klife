@@ -59,7 +59,7 @@ export function createLifeStreetModelSuite(): TestSuite {
         assert.equals('sleep', activityOf(cfg, 'mkt_inn', 6));
         assert.equals('sleep', activityOf(cfg, 'mkt_inn', 7));
         assert.equals(cfg.defaultActivity, activityOf(cfg, 'mkt_inn', 3));
-        assert.equals('drink', activityOf(cfg, 'mkt_tavern', 5));
+        assert.equals('drink', activityOf(cfg, 'mkt_tavern', 5, true));
         assert.equals(cfg.defaultActivity, activityOf(cfg, 'mkt_street', 3));
     });
 

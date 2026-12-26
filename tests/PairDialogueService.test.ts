@@ -185,7 +185,7 @@ export function createPairDialogueServiceSuite(): TestSuite {
         for (const locale of PAIR_DIALOGUE_LOCALES) {
             const raw: unknown = JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${locale}.json`), 'utf8'));
             const loader = new FakeLoader({ [pairDialoguePath(locale)]: raw });
-            const svc = new PairDialogueService({ loader, locale: () => locale, random: seqRandom([0]) });
+            const svc = new PairDialogueService({ isAdult: () => true, loader, locale: () => locale, random: seqRandom([0]) });
             assert.isTrue(await svc.ensure(), `${locale} 載入失敗`);
             const file = readPairFile(locale);
             for (const key of Object.keys(file)) {
@@ -200,7 +200,7 @@ export function createPairDialogueServiceSuite(): TestSuite {
 
     suite.test('ensure 後可取句；順序對調（甲乙與乙甲皆可查）；無對話回 null', async () => {
         const loader = new FakeLoader({ 'data/pair-dialogues/zh-TW': SAMPLE });
-        const svc = new PairDialogueService({ loader, locale: () => 'zh-TW', random: seqRandom([0]) });
+        const svc = new PairDialogueService({ isAdult: () => true, loader, locale: () => 'zh-TW', random: seqRandom([0]) });
         assert.isFalse(svc.hasPair('cao-hong', 'cao-ren'));
         assert.isTrue(await svc.ensure());
         const pick = svc.pick('cao-ren', 'cao-hong');
@@ -214,7 +214,7 @@ export function createPairDialogueServiceSuite(): TestSuite {
 
     suite.test('同語系不重複載入；語系缺檔退回 zh-TW', async () => {
         const loader = new FakeLoader({ 'data/pair-dialogues/zh-TW': SAMPLE });
-        const svc = new PairDialogueService({ loader, locale: () => 'en' });
+        const svc = new PairDialogueService({ isAdult: () => true, loader, locale: () => 'en' });
         await svc.ensure();
         await svc.ensure();
         assert.equals(1, loader.loaded.length);
@@ -223,7 +223,7 @@ export function createPairDialogueServiceSuite(): TestSuite {
 
     suite.test('連點避開上一句（有第二組可選時）', async () => {
         const loader = new FakeLoader({ 'data/pair-dialogues/zh-TW': SAMPLE });
-        const svc = new PairDialogueService({ loader, locale: () => 'zh-TW', random: seqRandom([0]) });
+        const svc = new PairDialogueService({ isAdult: () => true, loader, locale: () => 'zh-TW', random: seqRandom([0]) });
         await svc.ensure();
         const first = svc.pick('cao-hong', 'cao-ren');
         const second = svc.pick('cao-hong', 'cao-ren', first!.lineId);
@@ -233,7 +233,7 @@ export function createPairDialogueServiceSuite(): TestSuite {
 
     suite.test('releaseAll 釋放已載入檔，之後 pick 回 null', async () => {
         const loader = new FakeLoader({ 'data/pair-dialogues/zh-TW': SAMPLE });
-        const svc = new PairDialogueService({ loader, locale: () => 'zh-TW' });
+        const svc = new PairDialogueService({ isAdult: () => true, loader, locale: () => 'zh-TW' });
         await svc.ensure();
         svc.releaseAll();
         assert.equals(1, loader.released.length);

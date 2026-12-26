@@ -23,6 +23,7 @@
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
 import { InFlightLock } from '../systems/InFlightLock';
+import { isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -1126,6 +1127,9 @@ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_
 type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
 
 export class GameSession implements AcademyRecordPort {
+    /** 掛上 AdultGate 的實際年齡來源（欄位初始化即執行） */
+    private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
+
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
     private _battleSerial = 0;
@@ -1804,6 +1808,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private async _runWineBanquet(wineId: string, hostId: string, guestId: string): Promise<BanquetResult> {
+        if (!this.isAdultGeneral(hostId) || !this.isAdultGeneral(guestId)) return { ok: false, reason: 'underage' };
         const service = FriendshipService.getInstance();
         const severed = this._swornState.severedPairs.includes(hostId < guestId ? hostId + '|' + guestId : guestId + '|' + hostId);
         const result = holdBanquet(this._inventory, wineId, hostId, guestId, service.getPair(hostId, guestId), severed, this._oathConfig);
@@ -2223,9 +2228,10 @@ export class GameSession implements AcademyRecordPort {
      * 先檢查幕府等級的配偶上限與重複，過了才入名冊並寫家族紀錄；失敗不改狀態。
      * hallLevel：幕府等級（目前遊戲內尚無此欄位，呼叫端傳入；預設 1）。
      */
-    public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' } {
+    public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible' } {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
+        if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
         this._enrollingSpouse = true;
@@ -2237,7 +2243,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 生成型配偶（首子系統配偶、媒人說親）：固定種子產生後納入；同 slot 永遠是同一人 */
-    public enrollGeneratedSpouse(slot: string, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached'; generalId?: string } {
+    public enrollGeneratedSpouse(slot: string, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible'; generalId?: string } {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
         const spouse = buildGeneratedSpouse({ slot, epRange: config.generatedSpouseEp });
@@ -2271,10 +2277,21 @@ export class GameSession implements AcademyRecordPort {
         return null;
     }
 
+    /** 實際年齡：名冊上有就用名冊那筆（少年版、子女）；不在名冊的才用模板（他國仕官、訪客）。查不到回 undefined */
+    public actualAgeOf(generalId: string): number | undefined {
+        const own = this._roster.getAll().find((g) => g.id === generalId);
+        return own ? own.age : this._generalTemplates.find((g) => g.id === generalId)?.age;
+    }
+
+    /** 能不能碰戀愛／喝酒內容（AdultGate：未滿 18 或年齡不明都是否） */
+    public isAdultGeneral(generalId: string): boolean {
+        return isAdultAge(this.actualAgeOf(generalId));
+    }
+
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId)) return null;
+        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
         return general?.gender === '女' ? config.bondAffinityToMarry : null;
@@ -2297,7 +2314,7 @@ export class GameSession implements AcademyRecordPort {
             rivalOrigin = this._rivalOfficerOrigin(generalId);
             general = rivalOrigin ? this._generalTemplates.find((g) => g.id === generalId) : undefined;
         }
-        if (!general || general.gender !== '女') return { ok: false, reason: 'not-eligible' };
+        if (!general || general.gender !== '女' || !isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(generalId)) return { ok: false, reason: 'duplicate', generalId };
         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
         const hallLevel = options.hallLevel ?? 1;
@@ -3296,6 +3313,8 @@ export class GameSession implements AcademyRecordPort {
         if (!work || work.heirloom) return null;
         const makerSkills = work.makers.map((m) => m.skillId);
         const tags = giftTagsOfSkills(makerSkills);
+        // 含酒的作品不能送未成年（作品留在帳本）
+        if (tags.includes(WINE_GIFT_TAG) && !this.isAdultGeneral(generalId)) return null;
         const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
         this._lifeWorks.take(workUid);
         // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。

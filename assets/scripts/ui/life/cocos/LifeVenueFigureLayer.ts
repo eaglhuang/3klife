@@ -10,6 +10,7 @@
  *  - 圖載入後水平夾在可見畫面內（左右各留 3%），影子與泡泡跟著新位置。
  *  - 節點每次 show 重建，hide 時釋放貼圖引用；show 以 token 擋掉過時的非同步載入。
  */
+import { isAdultId } from '../../../core/systems/AdultGate';
 import { REST_POSE } from '../LifeMiniModel';
 import type { MiniStageActor } from './LifeMiniPlayer';
 import { EventTouch, Color, Graphics, Node, resources, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform, Vec3 } from 'cc';
@@ -137,7 +138,8 @@ export class LifeVenueFigureLayer {
         const bubble = slots.bubbles?.[venueId];
         // 有兩人對話時由對話接管泡泡，背景泡泡不再冒
         const talks = plan?.talks ?? [];
-        const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {});
+        const realIdOf = new Map(entries.map((e) => [e.id, e.sortKey]));
+        const doings = assignVenueDoings(venueId, placed.map((p) => bySortKey.get(p.id)?.id ?? p.id), plan?.acts ?? {}, (id) => isAdultId(realIdOf.get(id) ?? id));
         this.doings = doings;
         // placed 依 y 由小到大，第一位就是實際畫出的人中最遠的那位（只有一人就是他）
         const speaker = talks.length > 0 ? undefined : bySortKey.get(placed[0].id)?.id;

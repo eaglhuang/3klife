@@ -16,6 +16,7 @@ import { normalizeLifeStoryRules, planLifeStoryWithCarried } from '../../../core
 import { emptyLifeStory, lastPairEvents } from '../../../core/life/LifeStorySave';
 import type { LifeStoryPairEvent, LifeStoryState } from '../../../core/life/LifeStorySave';
 import { whyOf } from '../../../core/life/LifeWhy';
+import { isAdultId } from '../../../core/systems/AdultGate';
 import rulesJson from '../../../../resources/data/life-story-rules.json';
 import theaterJson from '../../../../resources/data/life-theater-30.json';
 import theaterLinesJson from '../../../../resources/data/life-theater-lines.json';
@@ -471,7 +472,8 @@ export class LifeStoryHost {
                 short: isShortOfMoney(this.o.purseOf ? this.o.purseOf(a.realId) : null, this.log.recentOf(a.realId, 3).filter((e) => e.actorId === a.realId)) };
         });
         const ctx = buildStoryContext({
-            actors: buildStoryActors(sources),
+            // 酒樓裡的喝酒／醉酒劇情只挑成年人
+            actors: buildStoryActors(sources.filter((s) => s.sceneId !== 'mkt_tavern' || isAdultId(s.realId))),
             affinityOf: (a, b) => this.o.affinityOf(a, b),
             openScenes: this.o.openScenes(),
             season: this.o.season(),

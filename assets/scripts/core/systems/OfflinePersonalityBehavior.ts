@@ -14,6 +14,7 @@
  */
 import type { GeneralPersonality, GeneralPersonalityType, GeneralRecentLog } from '../models/GeneralUnit';
 import type { JournalEntryInput } from './JournalLog';
+import { isAdultAge } from './AdultGate';
 
 export type OfflineBehaviorId =
     | 'SEEK_RECRUIT' | 'SHORTEN_SURRENDER' | 'RAISE_AFFECTION'
@@ -63,6 +64,8 @@ const STAT_PERSONALITY: ReadonlyArray<readonly ['cha' | 'str' | 'int' | 'luk', G
 ];
 
 export const OFFLINE_BEHAVIOR_MIN_AGE = 15;
+/** 台詞裡有喝酒的行為：只給滿 18 */
+export const DRINKING_BEHAVIORS: readonly OfflineBehaviorId[] = ['DRINK_TRAINING', 'RAISE_AFFECTION'];
 /** 比派遣、季度大事低，名額不夠時先讓位 */
 export const OFFLINE_BEHAVIOR_JOURNAL_PRIORITY = 30;
 
@@ -102,7 +105,7 @@ export function offlineBehaviorJournalEntry(
     const r = random();
     const general = eligible[Math.min(eligible.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * eligible.length)))];
     const personality = offlinePersonalityOf(general);
-    const log = offlineBehaviorLog(personality, pickOfflineBehavior(personality, random), general.name ?? general.id, timestamp);
+    const log = offlineBehaviorLog(personality, pickOfflineBehavior(personality, random, isAdultAge(general.age)), general.name ?? general.id, timestamp);
     return {
         entryId: `OFFLINE_BEHAVIOR-${sequence}`,
         timestamp,
@@ -114,8 +117,8 @@ export function offlineBehaviorJournalEntry(
 }
 
 /** 依性格挑一個離線行為；random 回傳 [0,1)。 */
-export function pickOfflineBehavior(personality: GeneralPersonalityType, random: () => number): OfflineBehaviorId {
-    const pool = OFFLINE_BEHAVIORS[personality];
+export function pickOfflineBehavior(personality: GeneralPersonalityType, random: () => number, adult = false): OfflineBehaviorId {
+    const pool = OFFLINE_BEHAVIORS[personality].filter((b) => adult || !DRINKING_BEHAVIORS.includes(b.id));
     const r = random();
     const index = Math.min(pool.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * pool.length)));
     return pool[index].id;

@@ -54,9 +54,10 @@ export function filterStreetData(data: LifeData, venues: readonly string[]): Lif
 }
 
 /** 場景＋時段（1～7）→ WP2 符號系統的 activity id */
-export function activityOf(cfg: StreetConfig, sceneId: string, slot: number): string {
+export function activityOf(cfg: StreetConfig, sceneId: string, slot: number, adult = false): string {
     if (cfg.sleepScenes.includes(sceneId) && cfg.sleepSlots.includes(slot)) return 'sleep';
-    return cfg.activityByScene[sceneId] ?? cfg.defaultActivity;
+    const activity = cfg.activityByScene[sceneId] ?? cfg.defaultActivity;
+    return activity === 'drink' && !adult ? cfg.defaultActivity : activity;
 }
 
 /** 睡覺中的人原地不動，其餘會在門前走動 */

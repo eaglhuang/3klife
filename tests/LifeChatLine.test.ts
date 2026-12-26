@@ -1,6 +1,7 @@
 /**
  * LifeChatLine.test.ts — 大街閒聊先說本人台詞、交情分段、不重複、跟語系走。
  */
+import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
 import * as fs from 'fs';
 import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
@@ -66,8 +67,11 @@ export function createLifeChatLineSuite(): TestSuite {
         const pairs = read('data/pair-dialogues/zh-TW').data;
         const key = Object.keys(pairs)[0];
         const [a, b] = key.split('__');
-        assert.equals(pairs[key].lines[0].A, v.duo(a, b, 0, 0)!);
-        assert.equals(pairs[key].lines[0].B, v.duo(b, a, 1, 0)!);
+        setActualAgeSource(() => 30); // 這條測台詞內容，年齡另見 AdultGate.test
+        try {
+            assert.equals(pairs[key].lines[0].A, v.duo(a, b, 0, 0)!);
+            assert.equals(pairs[key].lines[0].B, v.duo(b, a, 1, 0)!);
+        } finally { setActualAgeSource(null); }
         assert.equals(null, v.line('nobody', 'chat', 0));
     });
 

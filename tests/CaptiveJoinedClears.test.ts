@@ -8,7 +8,7 @@ import * as path from 'path';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
 const captive = (id: string, gender: '男' | '女' = '男'): GeneralConfig =>
-    ({ id, name: id, gender, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
+    ({ id, name: id, gender, age: 25, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
 
 async function held(target: GeneralConfig, where: '大牢' | '待處置', random = 0.99): Promise<GameSession> {
     const s = new GameSession();
