@@ -1,0 +1,329 @@
+From 79ae474f4267633421bcca1243e7e4f97615fbec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:58:08 +0000
+Subject: [PATCH] =?UTF-8?q?feat(battle):=20=E9=84=89=E5=8B=87=E5=B8=B8?=
+ =?UTF-8?q?=E9=A7=90=E5=8D=A1=EF=BC=88=E6=89=8B=E7=89=8C=E5=A4=9A=E4=B8=80?=
+ =?UTF-8?q?=E5=BC=B5=EF=BC=8C=E6=B2=BF=E7=94=A8=E8=99=8E=E7=AC=A6=E5=8D=A1?=
+ =?UTF-8?q?=E9=9D=A2=E8=88=87=E6=8B=96=E6=94=BE=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../battle/controllers/BattleController.ts    |  5 ++++
+ assets/scripts/battle/views/BattleScene.ts    |  2 ++
+ .../scripts/battle/views/BattleSceneFlow.ts   |  4 +++-
+ assets/scripts/battle/views/BattleUIBridge.ts |  1 +
+ .../scripts/core/config/TallyCardCatalog.ts   | 15 +++++++++++-
+ assets/scripts/shared/TallyCardContract.ts    |  2 ++
+ .../scripts/ui/components/DeployComposite.ts  | 23 +++++++++++++++----
+ .../ui/components/TigerTallyComposite.ts      |  3 ++-
+ i18n-requests/basic-troops-1227b.json         | 12 ++++++++++
+ .../basic-troops-1227b.translations.json      |  9 ++++++++
+ tests/BasicTroopRules.test.ts                 | 23 +++++++++++++++++++
+ 11 files changed, 91 insertions(+), 8 deletions(-)
+ create mode 100644 i18n-requests/basic-troops-1227b.json
+ create mode 100644 i18n-requests/basic-troops-1227b.translations.json
+
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 620c25703..83b428292 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -382,6 +382,11 @@ export class BattleController {
+     this.applyTutorialRules();
+   }
+ 
++  /** 手牌要不要多一張鄉勇卡：本場用新成本、且有出征帳本 */
++  public get hasMilitiaCard(): boolean {
++    return this.sortie !== null && this.basicTroopRules.deployCost;
++  }
++
+   public initBattle(
+     playerGeneral: GeneralUnit,
+     enemyGeneral: GeneralUnit,
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 163731b15..16d036f0f 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1,4 +1,5 @@
+ import { appendLogTr } from './BattleLogAppend';
++import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+ import { setMatchDeployCost } from '../../core/systems/BasicTroopRules';
+ import { SceneLoadProgress } from '../../shared/SceneLoadProgress';
+ 
+@@ -446,6 +447,7 @@ export class BattleScene extends Component {
+       // 出戰名單：本場手牌虎符的來源武將 id + 主將，供義兄弟同陣士氣判定（PROG-2-10204）；與再戰共用同一函式（PROG-2-10490）
+       await this._qaGrantTallyCards();
+       const handLoadout = buildBattleHandLoadout(battleParams.selectedCardIds, pg.id, services().session.tallyCards);
++      if (this.ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
+       this.battleScenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
+       this.ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
+       configureBondMorale(this.ctrl, encounter?.battleKind, pg.id);
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index 0365b05cb..538c907d0 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 主戰場UI規格書.md (doc_ui_0001)、戰場部署系統.md (doc_spec_0040)；PROG-2-1429 依建檔紀錄補標出處
++import { buildMilitiaHandCard } from '../../core/config/TallyCardCatalog';
+ import { appendLogTr } from './BattleLogAppend';
+ import { IBattleHUDLike, IBattleLogLike, IBattleScenePanelLike, IDeployRuntimeLike } from '../../shared/interfaces/IBattleUIComponents';
+ import { playTurnBannerOn } from './TurnBannerPresenter';
+@@ -127,7 +128,8 @@ export class BattleSceneFlow {
+     ctrl.sortieLineupIds = handLoadout.sortieLineupIds;
+     configureBondMorale(ctrl, encounter?.battleKind, pg.id);
+     const scenePanel = this.ctx.getBattleScenePanel();
+-    scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
++    if (ctrl.hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard(battleTr('battle.unit.militia', '鄉勇')));
++      scenePanel?.setCards(localizeTallyCardLabels(handLoadout.cards, battleTr));
+     scenePanel?.setUltimateSkills(buildUltimateSkills(pg));
+     scenePanel?.setTacticSummary(buildTacticSummary(pg).label, ctrl.getPlayerTacticPointState());
+ 
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index ccc0dfe0c..636e798dd 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -981,6 +981,7 @@ export class BattleUIBridge {
+         status[type] = describeDeployShortfall(sortie, { troopType: type });
+         for (const tier of TALLY_TIERS) status[tallyStatusKey(type, tier)] = describeCardDeploy(sortie, type, tier);
+       }
++      status.militia = describeDeployShortfall(sortie, { troopType: 'infantry', militia: true });
+     }
+     // QA 驗收（?qaTally=mixed）：手牌前兩個不同兵種顯示缺兵；只覆寫卡面，不影響出陣判定（PROG-2-10881）
+     const qaMode = parseQaTallyMode((globalThis as any)?.window?.location?.search);
+diff --git a/assets/scripts/core/config/TallyCardCatalog.ts b/assets/scripts/core/config/TallyCardCatalog.ts
+index 9591c54a6..f34d0f41a 100644
+--- a/assets/scripts/core/config/TallyCardCatalog.ts
++++ b/assets/scripts/core/config/TallyCardCatalog.ts
+@@ -8,7 +8,7 @@
+  * Unity 對照：CardDatabase（ScriptableObject），戰鬥場景與選卡場景共用同一個資產。
+  */
+ import { TroopType } from './Constants';
+-import { getFieldDeployFoodCost } from '../systems/SortieDeploy';
++import { getFieldDeployFoodCost, getMilitiaCombatStats } from '../systems/SortieDeploy';
+ import { resolveTallyTier } from '../systems/TallyCardStyle';
+ import type {
+   BattleSkillTargetMode,
+@@ -496,3 +496,16 @@ export function bindHeldTallyInstances(
+         return { ...card, instanceUid: instance.uid, qualityTier: instance.quality, starLevel: instance.stars };
+     });
+ }
++
++/** 鄉勇常駐卡（1227-b）：先用步兵圖；攻防是步兵的 40%、生命全額 */
++export function buildMilitiaHandCard(name: string): TallyCardData {
++    const stats = { hp: 120, ...getMilitiaCombatStats({ attack: 35, defense: 25 }) };
++    return {
++        unitType: 'infantry', militia: true, unitName: name, unitSub: '',
++        atk: stats.attack, def: stats.defense, hp: stats.hp, spd: 1,
++        cost: getFieldDeployFoodCost('infantry', true),
++        rarity: 'normal', rarityLabel: '', stars: '★', starLevel: 1, collectionState: 'ACQUIRED',
++        artResource: resolveTallyCardArtResource(TroopType.Infantry),
++        traits: [], abilities: [], desc: '',
++    };
++}
+diff --git a/assets/scripts/shared/TallyCardContract.ts b/assets/scripts/shared/TallyCardContract.ts
+index 753785b5d..38baa6527 100644
+--- a/assets/scripts/shared/TallyCardContract.ts
++++ b/assets/scripts/shared/TallyCardContract.ts
+@@ -59,6 +59,8 @@ export interface TallyCardData {
+     source?: TallySourceInfo;
+     lore?: TallyLoreInfo;
+     tacticId?: string;
++    /** 鄉勇常駐卡：出陣帶 militia（攻防 40%），不是虎符 */
++    militia?: boolean;
+     /** 玩家持有的卡片實例 uid（PROG-2-0579）；出陣時以它查星級與戰後經驗，沒綁到持有卡時為 undefined */
+     instanceUid?: string;
+     battleSkillId?: string;
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index 42ac13332..7935afd05 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -15,6 +15,7 @@ import {
+   deployShortToast,
+   cardDeployRequest,
+   describeCardDeploy,
++  describeDeployShortfall,
+   foodShortMessage,
+   resourceSnapshot,
+ } from '../../core/systems/SortieDeployScripts';
+@@ -90,6 +91,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+   private selectedUnitName = '';
+   /** 目前選的虎符 id（TRP-13）；選一般兵種時為 null */
+   private selectedTally: TallyDeployRef | null = null;
++  /** 目前選的是鄉勇卡 */
++  private selectedMilitia = false;
+   private selectedLane = 0;
+   /** 改派二次確認：上一次被擋的目標（DEP-10 A 案） */
+   private redirectPrompt: RedirectPrompt | null = null;
+@@ -174,7 +177,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+       this.resourceBar?.setPreview(null);
+       return;
+     }
+-    this.resourceBar.setPreview(checkDeploy(sortie, cardDeployRequest(sortie, type, this._selectedTallyTier())).cost);
++    const request = this.selectedMilitia ? { troopType: type, militia: true } : cardDeployRequest(sortie, type, this._selectedTallyTier());
++    this.resourceBar.setPreview(checkDeploy(sortie, request).cost);
+     // 點選後沒有「取消選取」的入口，數秒後自動收掉預覽線
+     this.scheduleOnce(this._clearSelectionPreview, 4);
+   }
+@@ -196,13 +200,15 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     if (!host?.isValid || !sortie) return;
+     const type = data.unitType as TroopType;
+     const ref = tallyDeployRefOf(data);
+-    const sf = describeCardDeploy(sortie, type, ref ? ref.quality ?? 'R' : null);
++    const sf = data.militia
++      ? describeDeployShortfall(sortie, { troopType: type, militia: true })
++      : describeCardDeploy(sortie, type, ref ? ref.quality ?? 'R' : null);
+     if (sf.kind === 'ok') return;
+     if (!this.shortSheet?.isValid) this.shortSheet = DeployShortSheet.mount(host);
+     const t = (k: string, ...a: string[]): string => services().i18n.t(k, ...a);
+     const unit = sf.plain ? t('battle.deploy.plain.name', this.troopName(type)) : this.troopName(type);
+     const help = this.ctrl?.getDeployHelpContext?.() ?? { canRetreat: false, canPromote: false };
+-    const suggestion = suggestLowCostDeploy(sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
++    const suggestion = data.militia ? null : suggestLowCostDeploy(sortie, type, DEPLOY_SUGGESTION_CANDIDATES);
+     const redirect = suggestion
+       ? (() => {
+           const cost = checkDeploy(sortie, { troopType: suggestion }).cost;
+@@ -231,6 +237,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+           this.selectedType = suggestion as TroopType;
+           this.selectedUnitName = '';
+           this.selectedTally = null;
++          this.selectedMilitia = false;
+           this.shortSheet?.hide();
+           this.setSelectionPreview(this.selectedType);
+           this.showToast(t('battle.deploy.redirected', redirect.troopName));
+@@ -483,6 +490,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+         this.selectedType = payload.data.unitType as TroopType;
+         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
+         this.selectedTally = tallyDeployRefOf(payload.data);
++        this.selectedMilitia = payload.data.militia === true;
+         this.updateSelectionLabels();
+         this.shortSheet?.hide();
+         this.setSelectionPreview(this.selectedType);
+@@ -511,6 +519,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+         this.selectedType = payload.data.unitType as TroopType;
+         this.selectedUnitName = payload.data.unitName?.trim() || this.toTroopDisplayName(this.selectedType);
+         this.selectedTally = tallyDeployRefOf(payload.data);
++        this.selectedMilitia = payload.data.militia === true;
+         this.updateSelectionLabels();
+         this.setSelectionPreview(this.selectedType);
+         // 本回合已達部署上限就不開始拖曳，直接提示（與 tryDeployTroop 的 limit 同一判斷）
+@@ -705,7 +714,8 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+   }
+ 
+   /** 選到虎符時才帶入 tally 參數（TRP-13）；一般兵種與改派普通兵回傳 undefined */
+-  private _tallyOptions(): { tally: TallyDeployRef } | undefined {
++  private _tallyOptions(): { tally: TallyDeployRef } | { militia: true } | undefined {
++    if (this.selectedMilitia) return { militia: true };
+     return this.selectedTally && !this._deploysPlain() ? { tally: this.selectedTally } : undefined;
+   }
+ 
+@@ -767,7 +777,10 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     const sortie = type ? this.ctrl?.getSortieState?.() ?? null : null;
+     if (sortie && type && (reason === 'troops-short' || reason === 'field-limit' || reason === 'food-short' || reason === undefined)) {
+       const tier = type === this.selectedType ? this._selectedTallyTier() : null;
+-      const call = deployShortToast(describeCardDeploy(sortie, type, tier), this.troopName(type));
++      const shortfall = this.selectedMilitia && type === this.selectedType
++        ? describeDeployShortfall(sortie, { troopType: type, militia: true })
++        : describeCardDeploy(sortie, type, tier);
++      const call = deployShortToast(shortfall, this.troopName(type));
+       if (call) return t(call.key, ...call.args);
+     }
+     if (reason === 'troops-short') return t('battle.deploy.sheet.title.troops');
+diff --git a/assets/scripts/ui/components/TigerTallyComposite.ts b/assets/scripts/ui/components/TigerTallyComposite.ts
+index dfcdc155e..590cacc7a 100644
+--- a/assets/scripts/ui/components/TigerTallyComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyComposite.ts
+@@ -387,7 +387,7 @@ export class TigerTallyComposite extends CompositePanel {
+     private _applyGuardTicketBadge(cardNode: Node, slot: number, data: TallyCardData): void {
+         const name = `GuardTicketBadge${slot}`;
+         let badge = this._slotNode(name) ?? cardNode.getChildByName(name);
+-        const show = guardTicketApplies(this._guardTicketType, data.unitType);
++        const show = !data.militia && guardTicketApplies(this._guardTicketType, data.unitType);
+         if (!badge && !show) return;
+         if (!badge) {
+             badge = new Node(name);
+@@ -425,6 +425,7 @@ export class TigerTallyComposite extends CompositePanel {
+ 
+     /** 這張卡目前的出牌狀態：虎符卡讀自己品階那一格（含改派普通兵），一般兵種卡讀兵種格 */
+     private _statusOf(data: TallyCardData): DeployShortfall | null {
++        if (data.militia) return this._deployStatus.militia ?? null;
+         const tally = data.tacticId ? this._deployStatus[tallyStatusKey(data.unitType, resolveTallyTier(data))] : undefined;
+         return tally ?? this._deployStatus[data.unitType] ?? null;
+     }
+diff --git a/i18n-requests/basic-troops-1227b.json b/i18n-requests/basic-troops-1227b.json
+new file mode 100644
+index 000000000..bb6322e64
+--- /dev/null
++++ b/i18n-requests/basic-troops-1227b.json
+@@ -0,0 +1,12 @@
++{
++  "task": "basic-troops-1227b",
++  "requests": [
++    {
++      "key": "battle.unit.militia",
++      "zhTW": "鄉勇",
++      "screen": "battle",
++      "maxWidth": 8,
++      "note": "戰場手牌常駐卡與該部隊的名字（便宜、戰力低的小兵）。"
++    }
++  ]
++}
+diff --git a/i18n-requests/basic-troops-1227b.translations.json b/i18n-requests/basic-troops-1227b.translations.json
+new file mode 100644
+index 000000000..e40f2358a
+--- /dev/null
++++ b/i18n-requests/basic-troops-1227b.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "basic-troops-1227b",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in basic-troops-1227b.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": { "battle.unit.militia": "乡勇" },
++    "en": { "battle.unit.militia": "Militia" },
++    "ja": { "battle.unit.militia": "郷勇" }
++  }
++}
+diff --git a/tests/BasicTroopRules.test.ts b/tests/BasicTroopRules.test.ts
+index f653bba2b..1b1d5d52b 100644
+--- a/tests/BasicTroopRules.test.ts
++++ b/tests/BasicTroopRules.test.ts
+@@ -1,4 +1,5 @@
+ /** 基本兵種出兵成本＋統率士氣（1227-b）：旗標關與原本相同、旗標開的數值、教學戰不套、代打留出兵口 */
++import { buildMilitiaHandCard, tallyDeployRefOf } from '../assets/scripts/core/config/TallyCardCatalog';
+ import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+@@ -112,6 +113,28 @@ export function createBasicTroopRulesSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('鄉勇常駐卡：成本 1 兵 1 糧、步兵圖、有出征帳本且新成本開著才給', () => {
++        const ctrl = battle(ON);
++        assert.isTrue(ctrl.hasMilitiaCard);
++        const card = buildMilitiaHandCard('鄉勇');
++        assert.equals('infantry,true,1,14,10,120', [card.unitType, card.militia, card.cost, card.atk, card.def, card.hp].join());
++        assert.contains(card.artResource ?? '', 'infantry');
++        assert.equals(null, tallyDeployRefOf(card));
++        assert.isFalse(battle({ deployCost: false, leadStats: true }).hasMilitiaCard);
++        assert.isFalse(battle(ON, { tutorial: true }).hasMilitiaCard);
++        assert.isFalse(battle(null).hasMilitiaCard);
++        setMatchDeployCost(null);
++    });
++
++    suite.test('鄉勇卡接線：兩個開戰入口加進手牌、狀態列有自己的費用、出陣帶 militia', () => {
++        const fs = require('fs') as typeof import('fs');
++        const read = (p: string): string => fs.readFileSync(require('path').join(__dirname, '../assets/scripts', p), 'utf8');
++        for (const f of ['battle/views/BattleScene.ts', 'battle/views/BattleSceneFlow.ts']) assert.isTrue(read(f).includes("hasMilitiaCard) handLoadout.cards.push(buildMilitiaHandCard("), f);
++        assert.isTrue(read('battle/views/BattleUIBridge.ts').includes('status.militia = describeDeployShortfall('));
++        assert.isTrue(read('ui/components/TigerTallyComposite.ts').includes('if (data.militia) return this._deployStatus.militia ?? null;'));
++        assert.isTrue(read('ui/components/DeployComposite.ts').includes('if (this.selectedMilitia) return { militia: true };'));
++    });
++
+     suite.test('正式開戰接線', () => {
+         const fs = require('fs') as typeof import('fs');
+         for (const file of ['BattleScene.ts', 'BattleSceneFlow.ts']) {
+-- 
+2.43.0
+

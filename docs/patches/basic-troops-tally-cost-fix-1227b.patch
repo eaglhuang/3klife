@@ -1,0 +1,145 @@
+From e4e055b9171110064a6b2e1c98689110db7d3a6e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:39:08 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E8=99=8E=E7=AC=A6=E9=83=A8?=
+ =?UTF-8?q?=E9=9A=8A=E5=85=B5=E7=B3=A7=E7=B6=AD=E6=8C=81=E5=8E=9F=E5=80=BC?=
+ =?UTF-8?q?=EF=BC=88=E7=85=A7=E8=A6=8F=E6=A0=BC=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/systems/SortieDeploy.ts     | 12 ++++++++----
+ assets/scripts/ui/components/DeployComposite.ts |  2 +-
+ tests/BasicTroopRules.test.ts                   | 12 ++++++++++--
+ tests/TallyCardFace.test.ts                     |  2 +-
+ tests/TallyPanelUi.test.ts                      |  3 +--
+ tests/TallySlotView.test.ts                     |  2 +-
+ 6 files changed, 22 insertions(+), 11 deletions(-)
+
+diff --git a/assets/scripts/core/systems/SortieDeploy.ts b/assets/scripts/core/systems/SortieDeploy.ts
+index 8c35a89b5..b017f781c 100644
+--- a/assets/scripts/core/systems/SortieDeploy.ts
++++ b/assets/scripts/core/systems/SortieDeploy.ts
+@@ -342,7 +342,8 @@ export function getMilitiaCombatStats(base: { attack: number; defense: number })
+ /** 一隊的投入兵力、糧耗與是否算精銳；未知兵種比照步兵 */
+ export function getDeployCost(request: DeployRequest, basicCost = false): DeployCost {
+     const troopTable = basicCost ? BASIC_UNIT_TROOP_COST : UNIT_TROOP_COST;
+-    const foodTable = basicCost ? BASIC_DEPLOY_FOOD_COST : BASE_DEPLOY_FOOD_COST;
++    // 虎符部隊（帶 tallyTier）的兵、糧都不改：高消耗留給虎符
++    const foodTable = basicCost && !request.tallyTier ? BASIC_DEPLOY_FOOD_COST : BASE_DEPLOY_FOOD_COST;
+     if (request.militia) {
+         return basicCost
+             ? { troopCost: BASIC_MILITIA_TROOP_COST, foodCost: BASIC_MILITIA_FOOD_COST, isElite: false }
+@@ -374,9 +375,12 @@ export function getFieldDeployTroopCost(troopType: string, militia = false, tall
+     return getDeployCost({ troopType, militia, tallyTier }, shownDeployCost()).troopCost;
+ }
+ 
+-/** 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源 */
+-export function getFieldDeployFoodCost(troopType: string, militia = false): number {
+-    return getDeployCost({ troopType, militia }, shownDeployCost()).foodCost;
++/**
++ * 虎符出陣實際扣的糧草（PROG-2-11133）：虎符畫面的糧耗顯示共用；與部署扣糧同一來源。
++ * 預設是虎符出陣（舊糧值）；鄉勇或不帶虎符的普通兵（plain）才吃新出兵成本。
++ */
++export function getFieldDeployFoodCost(troopType: string, militia = false, plain = false): number {
++    return getDeployCost({ troopType, militia }, (militia || plain) && shownDeployCost()).foodCost;
+ }
+ 
+ // ── 出征編制 ───────────────────────────────────────────────────────────────
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index 7935afd05..4dd985792 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -693,7 +693,7 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     if (this.infoRow && !this.infoRow.active) {
+       return;
+     }
+-    const cost = getFieldDeployFoodCost(this.selectedType);
++    const cost = getFieldDeployFoodCost(this.selectedType, this.selectedMilitia, !this.selectedTally);
+     if (this.costLabel) {
+       this.costLabel.string = `費用：${cost} 糧草`;
+     }
+diff --git a/tests/BasicTroopRules.test.ts b/tests/BasicTroopRules.test.ts
+index 1b1d5d52b..0eccb7cec 100644
+--- a/tests/BasicTroopRules.test.ts
++++ b/tests/BasicTroopRules.test.ts
+@@ -57,6 +57,14 @@ export function createBasicTroopRulesSuite(): TestSuite {
+         assert.equals(700, getDeployCost({ troopType: 'engineer' }, true).troopCost);
+     });
+ 
++    suite.test('虎符部隊的兵、糧都不改；不帶虎符的普通兵才吃新價', () => {
++        assert.equals('1200,10', Object.values(getDeployCost({ troopType: 'infantry', tallyTier: 'R' }, true)).slice(0, 2).join());
++        assert.equals('200,4', Object.values(getDeployCost({ troopType: 'infantry' }, true)).slice(0, 2).join());
++        setMatchDeployCost(true);
++        assert.equals('10,4,1', [getFieldDeployFoodCost('infantry'), getFieldDeployFoodCost('infantry', false, true), getFieldDeployFoodCost('infantry', true)].join());
++        setMatchDeployCost(null);
++    });
++
+     suite.test('統率士氣：敵我同一條，倍率夾 0.85～1.15，武智給士氣下限；不動成本', () => {
+         assert.equals('1,1.1,0.9,1.15,0.85', [70, 90, 50, 120, 10].map((v) => Math.round(leadStatMultiplier(v) * 100) / 100).join());
+         assert.equals('0,10,20', [leadMoraleFloor(87, 88), leadMoraleFloor(88, 0), leadMoraleFloor(90, 90)].join());
+@@ -101,9 +109,9 @@ export function createBasicTroopRulesSuite(): TestSuite {
+ 
+     suite.test('畫面顯示的成本跟著本場實際扣的那一套（教學戰顯示舊價）', () => {
+         battle(ON);
+-        assert.equals(4, getFieldDeployFoodCost('infantry'));
++        assert.equals(1, getFieldDeployFoodCost('infantry', true));
+         battle(ON, { tutorial: true });
+-        assert.equals(10, getFieldDeployFoodCost('infantry'));
++        assert.equals(5, getFieldDeployFoodCost('infantry', true));
+         setMatchDeployCost(null);
+     });
+ 
+diff --git a/tests/TallyCardFace.test.ts b/tests/TallyCardFace.test.ts
+index d1940cfaa..9cfc55559 100644
+--- a/tests/TallyCardFace.test.ts
++++ b/tests/TallyCardFace.test.ts
+@@ -27,7 +27,7 @@ export function createTallyCardFaceSuite(): TestSuite {
+         assert.equals('0,50,100', [1, 3, 5].map(tallyResonancePercent).join(','));
+         const face = buildTallyCardFace({ campId: 'baier', campName: '白毦兵', troopType: 'engineer', star: 3, tacticName: '白毦護主' });
+         assert.equals(BASIC_TROOP_FLAGS.deployCost ? '投入兵力 700' : '投入兵力 1,500', face.troopLabel);
+-        assert.equals(BASIC_TROOP_FLAGS.deployCost ? '糧耗 14 斛/次' : '糧耗 30 斛/次', face.grainLabel);
++        assert.equals('糧耗 30 斛/次', face.grainLabel);
+         assert.equals('共鳴倍率 +50%', face.resonanceLabel);
+         assert.equals('全場限調遣 1 隊', face.limitLabel);
+     });
+diff --git a/tests/TallyPanelUi.test.ts b/tests/TallyPanelUi.test.ts
+index 639e74cfc..67b92818f 100644
+--- a/tests/TallyPanelUi.test.ts
++++ b/tests/TallyPanelUi.test.ts
+@@ -2,7 +2,6 @@
+ /**
+  * 虎符卡列正式面板的純邏輯：外框階對照表、按壓手勢判定、快覽內容、缺口徽章、列寬比例。
+  */
+-import { BASIC_TROOP_FLAGS } from '../assets/scripts/core/systems/BasicTroopRules';
+ import { TestSuite, assert } from './TestRunner';
+ import {
+     TALLY_FRAME_TIER_IDS,
+@@ -215,7 +214,7 @@ export function createTallyPanelUiSuite(): TestSuite {
+         const c = buildTallyPeek({ name: '陷陣營', unitType: 'infantry', tier: 'UR', starLevel: 5, shortfall: null, effectText: '突擊：首擊必中', pending: false }, t);
+         assert.equals('陷陣營', c.title);
+         assert.equals('投入兵力 1,500', c.lines[0]);
+-        assert.equals(BASIC_TROOP_FLAGS.deployCost ? '糧耗 4 斛／次' : '糧耗 10 斛／次', c.lines[1]);
++        assert.equals('糧耗 10 斛／次', c.lines[1]);
+         assert.equals('全場限調遣 1 隊', c.lines[2]);
+         assert.equals('突擊：首擊必中', c.lines[3]);
+         assert.equals(4, c.lines.length);
+diff --git a/tests/TallySlotView.test.ts b/tests/TallySlotView.test.ts
+index c97f61e35..b279cf6ae 100644
+--- a/tests/TallySlotView.test.ts
++++ b/tests/TallySlotView.test.ts
+@@ -125,7 +125,7 @@ export function createTallySlotViewSuite(): TestSuite {
+         for (const quality of ['R', 'SR', 'SSR', 'UR']) {
+             const spent = actualDeduction(TroopType.Infantry, false, quality);
+             assert.equals(TALLY_TROOP_COST[quality], spent.troops, quality);
+-            assert.equals(plain.food, spent.food, `${quality} 糧耗不變`);
++            assert.equals(BASIC_TROOP_FLAGS.deployCost ? 10 : plain.food, spent.food, `${quality} 虎符糧耗照舊`);
+         }
+         assert.equals(TALLY_TROOP_COST.R, actualDeduction(TroopType.Infantry, false, '?').troops, '不認得的品階視為 R');
+         const cost = getDeployCost({ troopType: 'infantry', tallyTier: 'UR' });
+-- 
+2.43.0
+
