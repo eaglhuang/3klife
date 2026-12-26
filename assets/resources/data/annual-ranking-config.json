@@ -52,11 +52,11 @@
       "maxQuarterScore": 800,
       "maxAnnualScore": 3200,
       "taskWeights": {
-        "agriculture": 1,
+        "farming": 1,
         "commerce": 1,
-        "recruitment": 1,
+        "arms": 1,
         "diplomacy": 1.6,
-        "espionage": 1.6
+        "scouting": 1.6
       },
       "defaultTaskWeight": 1,
       "effClampMin": 0.6,

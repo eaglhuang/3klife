@@ -10,7 +10,10 @@
  * 6. PR2 典禮演出腳本組裝、雙主持傳承、諸侯全息立繪彈幕、梯形大合照 DTO
  */
 
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { TestSuite, assert } from './TestRunner';
+import { DOMESTIC_TASK_IDS } from '../assets/scripts/core/systems/DomesticTasks';
 import { AnnualGeneralLedger } from '../assets/scripts/core/systems/annual_ranking/AnnualGeneralLedger';
 import { RankingBoardRegistry, IRankingBoardProvider } from '../assets/scripts/core/systems/annual_ranking/RankingBoardRegistry';
 import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
@@ -125,6 +128,19 @@ export function createAnnualRankingCoreSuite(): TestSuite {
       }
     }
   };
+
+  suite.test('正式設定的治理權重鍵名與內政任務 id 一致：刺探、外交 1.6，其餘 1', () => {
+    const real = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/annual-ranking-config.json'), 'utf8'));
+    const board = real.boards.find((b: BoardConfig) => b.boardId === 'governance') as BoardConfig;
+    assert.equals([...DOMESTIC_TASK_IDS].sort().join(','), Object.keys(board.taskWeights as Record<string, number>).sort().join(','));
+    const expected: Record<string, number> = { farming: 100, commerce: 100, diplomacy: 160, arms: 100, scouting: 160 };
+    for (const task of DOMESTIC_TASK_IDS) {
+      const ledger = new AnnualGeneralLedger(1);
+      AnnualRankingHook.recordGovernance({ generalId: 'g', quarter: 1, taskType: task, output: 100 }, ledger);
+      const score = new GovernanceRankingProvider().evaluate('g', ledger, {} as RankingContext, board);
+      assert.equals(expected[task], score, task);
+    }
+  });
 
   suite.test('TC-RNK-01: 年度結算、帳本歸零與歷年快照封存', () => {
     const ledger = new AnnualGeneralLedger(1);
