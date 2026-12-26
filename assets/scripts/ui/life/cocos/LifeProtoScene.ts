@@ -286,6 +286,7 @@ import { parseStreetPasserbyBackfillConfig, planStreetPasserbyVisible } from '..
 import { PasserbyTalkLayer } from '../../civilian/PasserbyTalkLayer';
 import { passerbyOccupation, rectsOverlap, type PasserbyTalkConfig, type TalkRect } from '../../civilian/PasserbyTalkModel';
 import { passerbyQHeadPath } from '../../civilian/PasserbyQHead';
+import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } from '../../civilian/PasserbyZhOnly';
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
@@ -1056,9 +1057,11 @@ export class LifeProtoScene extends Component {
         // 市井路人（P23-N04）：排在角色層底下，地面帶上緩步走動
         // 只放有現成 Q 圖的路人（使用者 12/22：灰圓圈拿掉，沒圖就不出現）
         if (STREET_PASSERBY_READY) {
+            // 醉漢、歌女只在繁中出現：其他語系不給圓牌字與頭像，節點不上場（不露出中文）
+            const locale = services().i18n.currentLocale;
             this.civilians = CivilianStreetLayer.create(this.worldNode, passerbyDiameter(this.w, this.h), undefined, this.actorLayer,
-                (i) => PASSERBY_TALK.glyph[passerbyOccupation(PASSERBY_TALK, i)] ?? '',
-                (i) => passerbyQHeadPath(passerbyOccupation(PASSERBY_TALK, i)), lifeColor('lifeTealDeep'));
+                (i) => { const occ = passerbyOccupation(PASSERBY_TALK, i); return passerbyShownIn(occ, locale) ? PASSERBY_TALK.glyph[occ] ?? '' : ''; },
+                (i) => { const occ = passerbyOccupation(PASSERBY_TALK, i); return passerbyShownIn(occ, locale) ? passerbyQHeadPath(occ) : null; }, lifeColor('lifeTealDeep'));
             this.placePasserby();
             this.buildPasserbyTalk();
             this.backfillPasserby();
@@ -5874,6 +5877,21 @@ export class LifeProtoScene extends Component {
         return this.opts.roster?.realIdOf[lifeId] ?? realGeneralKeyOf(lifeId);
     }
 
+    /** 未滿 18 歲的武將（花名冊查不到年齡當未成年） */
+    private isMinorActor(a: Actor): boolean {
+        const realId = this.realIdOfActor(a.id);
+        return isMinorAge(services().session.roster.find((g) => g.id === realId)?.age);
+    }
+
+    /** 街上可見的未成年武將水平位置（與路人同一座標） */
+    private minorStreetXs(): number[] {
+        const out: number[] = [];
+        this.actors.forEach((a) => {
+            if (a.view.root.active && a.sceneId === STREET_SCENE_ID && this.isMinorActor(a)) out.push(a.walker.x);
+        });
+        return out;
+    }
+
     /** 頭像來源：本人 → 孩子的父／母（只有孩子有血脈資料會借）→ null（畫面層用通用圖） */
     private headPickOf(lifeId: string): HeadPick {
         const realId = this.realIdOfActor(lifeId);
@@ -6825,10 +6843,13 @@ export class LifeProtoScene extends Component {
         // 只挑整個人（含頭上圖示與走位）都沒碰到武將、招牌、浮層按鈕的路人
         const avoid = this.passerbyAvoidRects();
         const left = -this.w / 2 - this.panX;
+        const minorXs = this.minorStreetXs();
         const free = people.shownIndexes().filter((i) => {
             const r = people.rectOf(i);
             const box = { x: r.x - r.w * 0.6, y: r.y, w: r.w * 2.2, h: r.h * 1.9 };
-            return !people.isBusy(i) && box.x >= left && box.x + box.w <= left + this.w && !avoid.some((a) => rectsOverlap(a, box));
+            // 醉漢、歌女不與未滿 18 歲的武將相鄰
+            const adultOk = passerbyFreeFromMinor(passerbyOccupation(PASSERBY_TALK, i), r.x + r.w / 2, minorXs, r.w);
+            return adultOk && !people.isBusy(i) && box.x >= left && box.x + box.w <= left + this.w && !avoid.some((a) => rectsOverlap(a, box));
         });
         const near = (a: number, b: number): boolean => {
             const p = people.rectOf(a);
@@ -6847,16 +6868,18 @@ export class LifeProtoScene extends Component {
             beats: pick.item.beats, beatSec: (pick.item.sec - 0.8) / pick.item.beats.length,
             reduceMotion: loadReduceMotionPref(), panel: () => null,
         });
+        // 片段裡有醉漢、歌女時，武將反應不配對未成年
+        const adultOnly = pick.who.some((i) => passerbyZhOnly(passerbyOccupation(PASSERBY_TALK, i)));
         this.mini = {
             player, street: false, scene: this.practiceSceneId, slotSeq: this.slotSeq, passerby: pick.who,
-            next: () => this.playPasserbyHero(pick.item, a),
+            next: () => this.playPasserbyHero(pick.item, a, adultOnly),
         };
         this.passerbySkitLastAt[pick.item.id] = this.weatherClock;
         this.passerbySkitWait = MINI_PASSERBY_GAP_SEC;
     }
 
     /** 片段演完：旁邊有同個性的閒著武將就做一下反應 */
-    private playPasserbyHero(item: MiniPasserbyItem, walker: number): void {
+    private playPasserbyHero(item: MiniPasserbyItem, walker: number, adultOnly = false): void {
         const hero = item.hero;
         const people = this.civilians;
         if (!hero || !people || !this.ambientStageClear()) return;
@@ -6865,6 +6888,7 @@ export class LifeProtoScene extends Component {
         const r = people.rectOf(walker);
         const x = r.x + r.w / 2;
         const who = this.freeStreetActors(field).find((o) => Math.abs(o.walker.x - x) <= field.bodyW(o.walker.y) * 3
+            && !(adultOnly && this.isMinorActor(o))
             && traitOf(file, this.realIdOfActor(o.id), personalityFrom(this.rosterPersonalityOf(o.id))) === hero.trait);
         if (!who) return;
         who.clip = 'idle';
