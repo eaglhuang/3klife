@@ -1,24 +1,21 @@
-From 6a9b3ec18670d11357aa41a3a7d36b3819af33ad Mon Sep 17 00:00:00 2001
+From 0482a48f81fa037ff6848a3bfa4c5bb490486557 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 18:04:40 +0000
+Date: Sat, 26 Dec 2026 18:38:18 +0000
 Subject: [PATCH] =?UTF-8?q?test:=20=E8=A3=9C=E9=A9=97=E6=94=B6=E6=B8=85?=
  =?UTF-8?q?=E5=96=AE=E7=BC=BA=E7=9A=84=E6=B8=AC=E8=A9=A6?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-R12 對白框不透明、R13 六位本人台詞與 nextChatLine 接線、R19 各消費入口不動黃金、
-R33 俘虜與出使不在城；StreetTalkApi 案例名改用清單編號（只改名稱）。
-
 Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
 ---
  tests/LifeChatLine.test.ts     |  26 ++++++++
- tests/LifeCityAbsent.test.ts   |  50 ++++++++++++++
+ tests/LifeCityAbsent.test.ts   |  63 ++++++++++++++++++
  tests/LifeSilverOnly.test.ts   | 116 +++++++++++++++++++++++++++++++++
  tests/StreetTalkApi.test.ts    |  22 +++----
  tests/TalkDialogLayout.test.ts |   9 +++
- 5 files changed, 212 insertions(+), 11 deletions(-)
+ 5 files changed, 225 insertions(+), 11 deletions(-)
  create mode 100644 tests/LifeCityAbsent.test.ts
  create mode 100644 tests/LifeSilverOnly.test.ts
 
@@ -61,16 +58,17 @@ index dce383e68..7b02821e1 100644
          await v.prepare();
 diff --git a/tests/LifeCityAbsent.test.ts b/tests/LifeCityAbsent.test.ts
 new file mode 100644
-index 000000000..80d5007ed
+index 000000000..a8aa6b711
 --- /dev/null
 +++ b/tests/LifeCityAbsent.test.ts
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,63 @@
 +/**
 + * LifeCityAbsent.test.ts — R33：我方被俘、出使的人不在城裡；分區補位避開城外的人與我方全員。
 + */
 +import { TestSuite, assert } from './TestRunner';
 +import { services } from '../assets/scripts/core/managers/ServiceLoader';
-+import { captiveOrEnvoy, mapFillerExcluded, outsiderIds } from '../assets/scripts/ui/life/cocos/LifeCityAbsent';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { mapFillerExcluded, outsiderIds } from '../assets/scripts/ui/life/cocos/LifeCityAbsent';
 +import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 +
 +/** 暫時換掉 services().session，跑完還原（同步，不影響別的測試） */
@@ -88,20 +86,32 @@ index 000000000..80d5007ed
 +    governanceAssignments: [{ generalUid: 'zhao-yun', task: 'diplomacy' }, { generalUid: 'ma-chao', task: 'farming' }],
 +};
 +
++/** 真的 GameSession.whereaboutsNowOf，只給它行蹤判定讀得到的欄位 */
++function whereabouts(generalId: string) {
++    const fake = Object.create(GameSession.prototype);
++    const fields: Record<string, unknown> = {
++        _roster: { getAll: () => session.roster },
++        governanceAssignments: session.governanceAssignments,
++        occupancyHost: { service: { query: () => [] } },
++        _clock: { state: { totalSeasonsElapsed: 0 } },
++        travel: undefined,
++    };
++    for (const [key, value] of Object.entries(fields)) Object.defineProperty(fake, key, { value, configurable: true });
++    return (fake as GameSession).whereaboutsNowOf(generalId);
++}
++
 +export function createLifeCityAbsentSuite(): TestSuite {
 +    const suite = new TestSuite('LifeCityAbsent（俘虜、出使不在城）');
 +
-+    suite.test('R33 我方被俘、出使回 away 與原因；其他人回 null', () => {
-+        withSession(session, () => {
-+            const captive = captiveOrEnvoy('guan-yu');
-+            assert.equals(true, captive?.away);
-+            assert.equals('life.where.place.captive', captive?.placeKey);
-+            const envoy = captiveOrEnvoy('zhao-yun');
-+            assert.equals(true, envoy?.away);
-+            assert.equals('life.where.place.envoy', envoy?.placeKey);
-+            assert.equals(null, captiveOrEnvoy('ma-chao'));
-+            assert.equals(null, captiveOrEnvoy('nobody'));
-+        });
++    suite.test('R33 我方被俘、出使回 away 與原因；其他人在城', () => {
++        const captive = whereabouts('guan-yu');
++        assert.equals(true, captive.away);
++        assert.equals('life.where.place.captive', captive.placeKey);
++        const envoy = whereabouts('zhao-yun');
++        assert.equals(true, envoy.away);
++        assert.equals('life.where.place.envoy', envoy.placeKey);
++        assert.equals(false, whereabouts('ma-chao').away);
++        assert.equals(false, whereabouts('nobody').away);
 +    });
 +
 +    suite.test('R33 分區補位避開：別國君臣、大牢俘虜、我方全員', () => {
