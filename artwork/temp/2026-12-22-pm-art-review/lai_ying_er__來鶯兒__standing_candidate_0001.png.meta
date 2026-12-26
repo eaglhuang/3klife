@@ -1,0 +1,45 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "5d341bbf-fc0a-4cd4-b50b-2e68a1c50651",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "5d341bbf-fc0a-4cd4-b50b-2e68a1c50651@6c48a",
+      "displayName": "lai_ying_er__來鶯兒__standing_candidate_0001",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "repeat",
+        "wrapModeT": "repeat",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "5d341bbf-fc0a-4cd4-b50b-2e68a1c50651",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "texture",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "5d341bbf-fc0a-4cd4-b50b-2e68a1c50651@6c48a"
+  }
+}
+
+
+
