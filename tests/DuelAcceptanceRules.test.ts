@@ -10,7 +10,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { autoDuelReply, duelPercent } from '../assets/scripts/core/systems/DuelChoice';
-import { castMorale } from '../assets/scripts/battle/shared/Morale';
+import { castMorale, hasMoraleBuffTimer } from '../assets/scripts/battle/shared/Morale';
 import { TestSuite, assert } from './TestRunner';
 
 function general(id: string, faction: Faction): GeneralUnit {
@@ -197,6 +197,16 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
         assert.equals(20, mine.morale);
         castMorale(mine, 30);
         assert.equals(20, mine.morale, '鼓舞生效中仍照舊只刷新回合');
+    });
+
+    suite.test('扣分後被別的招式改了士氣，就當成一般計時：鼓舞不再蓋掉它', () => {
+        const ctrl = duelBattle(1, 1, 1, 1);
+        ctrl.resolveDuelChallenge(Faction.Enemy, false);
+        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
+        assert.isFalse(hasMoraleBuffTimer(mine));
+        mine.morale = 100;
+        castMorale(mine, 20);
+        assert.equals(100, mine.morale);
     });
 
     return suite;

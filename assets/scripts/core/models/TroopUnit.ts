@@ -105,8 +105,8 @@ export class TroopUnit {
 
   /** 士氣剩餘回合（PROG-2-0770，暫定 3 回合）；0 表示無鼓舞 */
   public moraleTurns = 0;
-  /** 見 MoraleCarrier.moraleFromPenalty */
-  public moraleFromPenalty = false;
+  /** 見 MoraleCarrier.moralePenaltyValue */
+  public moralePenaltyValue?: number = undefined;
   /** 士氣下限（義兄弟同陣整場常駐）；計時結束時士氣回到此值，預設 0 */
   public moraleFloor = 0;
   /** 圍城守軍的士氣扣減（≤0，整場有效）；沒圍城是 0 */

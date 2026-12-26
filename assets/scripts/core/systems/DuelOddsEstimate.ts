@@ -73,7 +73,7 @@ export function estimateDuelOdds(side: DuelOddsSide, foe: DuelOddsSide, rules: D
     const firstDown = first.hp <= firstLine;
     const secondDown = second.hp <= secondLine;
     if (firstDown || secondDown) {
-        if (firstDown && secondDown) return 0.5;
+        if (firstDown && secondDown) return 0; // 結算沒有人贏
         return (sideFirst ? secondDown : firstDown) ? 1 : 0;
     }
     const firstAt = finishAt(first, second, secondLine, rules);
