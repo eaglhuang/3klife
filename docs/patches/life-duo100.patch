@@ -1,0 +1,3474 @@
+diff --git a/assets/resources/data/friendship-action-weights.json b/assets/resources/data/friendship-action-weights.json
+index 5f181917ca..343226e1f1 100644
+--- a/assets/resources/data/friendship-action-weights.json
++++ b/assets/resources/data/friendship-action-weights.json
+@@ -452,6 +452,24 @@
+       "perSeasonCap": 2,
+       "cooldownSeasons": 0
+     },
++    {
++      "actionId": "life_duo_good",
++      "label": "生活圈小互動：選得好（同一對每季最多 4 次）",
++      "tag": "life-pair",
++      "delta": 1,
++      "personalityAffected": false,
++      "perSeasonCap": 4,
++      "cooldownSeasons": 0
++    },
++    {
++      "actionId": "life_duo_met",
++      "label": "生活圈小互動：互動過（好感不變）",
++      "tag": "life-pair",
++      "delta": 0,
++      "personalityAffected": false,
++      "perSeasonCap": 4,
++      "cooldownSeasons": 0
++    },
+     {
+       "actionId": "life_auto_greet",
+       "label": "生活圈自動連續劇：打招呼（同一對每季最多 2 次）",
+diff --git a/assets/resources/data/life-duo100.json b/assets/resources/data/life-duo100.json
+new file mode 100644
+index 0000000000..dde18a3b81
+--- /dev/null
++++ b/assets/resources/data/life-duo100.json
+@@ -0,0 +1,106 @@
++{
++  "_note": "小互動 100（原稿：planning/antigravity life-mini-duo-100.json 97cb684805）。文字為繁中備援，翻譯鍵 life.duo.<id>.<good|goodOut|funny|funnyOut>。",
++  "placeAlias": { "edu_temple": "edu_academy", "out_peach": "home_garden" },
++  "items": [
++    {"id": "du_001", "place": "mkt_street", "rel": "stranger", "a": "點頭讓路", "b": "微笑側身", "good": "幫忙扶起歪掉的木筐", "goodOut": "兩人同時道謝，從此點頭相熟。", "funny": "一把扛起整個木筐", "funnyOut": "自己伸手去扶卻差點絆到門檻，兩人愣了一下忍不住同時憋笑。"},
++    {"id": "du_002", "place": "mkt_teahouse", "rel": "known", "a": "揮手招呼", "b": "舉杯示意", "good": "順手替兩人各加一盞熱茶", "goodOut": "相談甚歡，彼此默契更進一步。", "funny": "搶著當跑堂端茶", "funnyOut": "不小心倒錯成另一桌的淡茶，三人互相對望，尷尬笑成一片。"},
++    {"id": "du_003", "place": "mil_arena", "rel": "friend", "a": "擊掌喝采", "b": "拍肩大笑", "good": "提議多加一場輕鬆投壺", "goodOut": "氣氛高漲，友情更緊密。", "funny": "親自示範投壺", "funnyOut": "順手示範結果自己投偏飛出場外，兩人捧腹拍桌笑說剛剛不算。"},
++    {"id": "du_004", "place": "home_general", "rel": "spouse", "a": "輕輕擁抱", "b": "微笑拍背", "good": "替兩人多留一盞暖燈", "goodOut": "溫馨安心，家庭和睦感提升。", "funny": "幫忙調整燈罩", "funnyOut": "不小心把燈罩轉歪照出搞笑影子，兩人看著牆上大影子笑出聲。"},
++    {"id": "du_005", "place": "mkt_tavern", "rel": "sworn", "a": "用力擁抱", "b": "豪爽碰杯", "good": "多送一碟鹽豆下酒", "goodOut": "舊話重提笑聲不斷，義氣更篤。", "funny": "替兩人倒酒蓋杯", "funnyOut": "不小心把杯蓋扣反滴了一桌，兩人互相推卸到底是誰太盡興。"},
++    {"id": "du_006", "place": "mkt_street", "rel": "foe", "a": "雙手抱胸冷看", "b": "皺眉轉身走開", "good": "出聲提醒前方地滑", "goodOut": "敵意未全消但稍稍緩和了尷尬。", "funny": "走過去探路", "funnyOut": "結果自己先踩到水窪滑了一小步，對面硬是憋著沒笑轉身快走。"},
++    {"id": "du_007", "place": "edu_academy", "rel": "known", "a": "鞠躬請教", "b": "點頭指點", "good": "遞上乾淨的空白草紙", "goodOut": "互留好印象，課業交流變順。", "funny": "翻整疊紙挑一張", "funnyOut": "誤遞成畫滿小塗鴉的那一張，雙方紅著臉趕緊折起來當沒看見。"},
++    {"id": "du_008", "place": "out_river", "rel": "friend", "a": "握手重逢", "b": "拍肩問候", "good": "提議並肩吹風歇息片刻", "goodOut": "久別重逢心情格外暢快。", "funny": "建議脫帽吹風", "funnyOut": "風太大把兩人的草帽吹進同一堆草，兩人狼狽追帽子笑得比誰都大聲。"},
++    {"id": "du_009", "place": "mkt_smithy", "rel": "known", "a": "豎起大拇指", "b": "揮手笑應", "good": "幫忙把剛鍛好的器具排整齊", "goodOut": "互生敬佩，距離拉近一些。", "funny": "幫忙扶住木架", "funnyOut": "手一滑把木架碰得叮噹亂響，兩個人瞬間立正站好裝作鎮定。"},
++    {"id": "du_010", "place": "home_garden", "rel": "family", "a": "溫暖擁抱", "b": "微笑頷首", "good": "順手泡一壺溫熱菊茶", "goodOut": "滿院暖意，家人心更貼近。", "funny": "露一手自創泡茶法", "funnyOut": "忘了先放茶葉倒出兩杯純熱水，全家笑著誇今天的水特別清甜。"},
++    {"id": "du_011", "place": "mkt_bookshop", "rel": "stranger", "a": "鞠躬賠禮", "b": "擺手微笑", "good": "幫忙撿起不小心碰落的書卷", "goodOut": "化解小擦撞，彼此臉熟起來。", "funny": "搶撿同一卷書", "funnyOut": "兩個人蹲下去又輕輕撞到額頭，各自揉著額頭連說三次對不起。"},
++    {"id": "du_012", "place": "mil_barracks", "rel": "sworn", "a": "拍肩托背", "b": "握手確認", "good": "替兩人確認護具綁帶牢靠", "goodOut": "信任感倍增，彼此更有底氣。", "funny": "幫對方打個花俏的結", "funnyOut": "繩結打成一朵花，對方盯著護腕愣了三秒。"},
++    {"id": "du_013", "place": "mkt_grocery", "rel": "friend", "a": "招手讓位", "b": "擊掌感謝", "good": "推薦今日最實惠的小貨", "goodOut": "省力又開心，覺得同行很划算。", "funny": "自告奮勇挑乾梅", "funnyOut": "自己看走眼拿了一包最酸的乾梅，兩人各咬一口臉皺成同一個樣子。"},
++    {"id": "du_014", "place": "mkt_pharmacy", "rel": "stranger", "a": "輕輕拱手讓座", "b": "微笑致謝", "good": "遞一杯溫水給排隊久等的對方", "goodOut": "善意傳開，雙雙獲得好心情。", "funny": "幫忙遞藥籃", "funnyOut": "連自己拿錯別人的空藥籃都沒發現，交接時三人互相愣住趕緊換回。"},
++    {"id": "du_015", "place": "out_bamboo", "rel": "spouse", "a": "握手漫步", "b": "微笑倚近", "good": "悄悄移開路邊垂下的濕竹枝", "goodOut": "散步格外自在，感情愈發溫潤。", "funny": "拉彎竹枝讓對方先過", "funnyOut": "鬆手太快竹枝輕輕彈了一臉水珠，連忙掏出布巾賠笑幫忙擦乾淨。"},
++    {"id": "du_016", "place": "gov_office", "rel": "foe", "a": "冷臉遞卷", "b": "重重接過", "good": "協助指出卷宗內兩處共同誤字", "goodOut": "放下私怨先顧公事，關係微幅解凍。", "funny": "幫忙蓋章", "funnyOut": "不小心自己也把印章蓋成倒過來，兩人同時沉默三秒誰都不敢先笑。"},
++    {"id": "du_017", "place": "mkt_theater", "rel": "known", "a": "拍手叫好", "b": "點頭微笑", "good": "幫忙騰出視野更好的座位", "goodOut": "同享一場好戲，好感悄悄上升。", "funny": "帶頭鼓掌", "funnyOut": "掌聲拍太慢剛好獨響在最安靜處，整排觀眾齊齊轉頭，兩人瞬間臉紅。"},
++    {"id": "du_018", "place": "mil_city", "rel": "sworn", "a": "擊拳致意", "b": "拍肩接班", "good": "送來兩碗剛熱好的清湯", "goodOut": "夜守再冷也不覺得孤單。", "funny": "直接端碗喝湯", "funnyOut": "忘記帶湯匙只好直接端碗猛喝，被城風吹得湯氣糊滿一臉。"},
++    {"id": "du_019", "place": "mkt_inn", "rel": "friend", "a": "用力握手", "b": "微笑擁抱", "good": "替剛遠歸的兩人安排安靜角落", "goodOut": "卸下一路風塵，暢快敘舊。", "funny": "大力拍背相迎", "funnyOut": "一興奮拍背太重差點把茶噴出來，彼此忙著擦桌子反而笑更開心。"},
++    {"id": "du_020", "place": "out_peach", "rel": "known", "a": "揮手致意", "b": "鞠躬回禮", "good": "幫忙拍落肩上的落花與枯葉", "goodOut": "留下清爽端莊的好印象。", "funny": "幫對方看看髮髻", "funnyOut": "結果自己頭頂悄悄落了一整朵花，對方忍俊不禁指了指自己的髮髻。"},
++    {"id": "du_021", "place": "mkt_street", "rel": "friend", "a": "並肩揮手", "b": "拍肩笑問", "good": "順道陪對方買齊早市菜籃", "goodOut": "瑣碎差事變成輕鬆散步。", "funny": "拉著對方邊走邊聊", "funnyOut": "兩個人一路聊太歡忘記本來要買什麼，站在菜攤前大眼瞪小眼空手回家。"},
++    {"id": "du_022", "place": "mkt_teahouse", "rel": "foe", "a": "同時盯住茶壺", "b": "撇過頭不看", "good": "默默多點一壺各自喝各的", "goodOut": "暫時沒吵起來，勉強維持和平。", "funny": "伸手搶最後一塊點心", "funnyOut": "兩邊同時伸手抓起最後一塊點心，瞬間像雕像一樣僵持不動。"},
++    {"id": "du_023", "place": "gov_library", "rel": "known", "a": "點頭致敬", "b": "微笑示意", "good": "幫忙翻出對方找半天的舊卷", "goodOut": "節省大半時間，對方十分感激。", "funny": "一把抽出那卷書", "funnyOut": "抽書太順手連旁邊一疊全歪成斜塔，兩人手忙腳亂用雙手撐住書架。"},
++    {"id": "du_024", "place": "home_general", "rel": "family", "a": "輕拍肩膀", "b": "微笑遞巾", "good": "順手替對方整理歪掉的衣領", "goodOut": "細節裡的體貼讓心頭暖洋洋。", "funny": "用自己的布擦衣領", "funnyOut": "一邊整理一邊不小心蹭上點墨汁，只好乾脆再拿一塊濕布重新擦。"},
++    {"id": "du_025", "place": "mil_range", "rel": "friend", "a": "擊掌打氣", "b": "舉拳加油", "good": "幫忙校準略鬆的箭靶支架", "goodOut": "連射三箭都穩當，成就感滿滿。", "funny": "露一手連珠箭", "funnyOut": "太想表現結果把箭射到隔壁空草堆，好友拍胸口誇你保護靶心有功。"},
++    {"id": "du_026", "place": "mkt_tailor", "rel": "spouse", "a": "握手端詳", "b": "微笑轉身", "good": "幫對方挑出最襯氣色的素布", "goodOut": "兩人滿意點頭，決定做成同款家常衫。", "funny": "抱出最鮮豔的布來比", "funnyOut": "不小心拿到一整匹像燈籠一樣紅的布，想像一下穿出門模樣兩人都笑倒。"},
++    {"id": "du_027", "place": "out_forest", "rel": "sworn", "a": "拍背前行", "b": "揮手示意", "good": "一起標記清楚好走的回程小徑", "goodOut": "默契十足，出入山林更安心。", "funny": "摘野果請客", "funnyOut": "順手摘野果結果酸得兩人同時閉眼，彼此笑說這比敵軍表情還精采。"},
++    {"id": "du_028", "place": "mkt_pawn", "rel": "stranger", "a": "禮貌拱手", "b": "微頷點頭", "good": "協助對方留意差點遺落的憑據", "goodOut": "避免一場麻煩，獲得真誠謝意。", "funny": "翻口袋幫忙找憑據", "funnyOut": "把自己口袋裡的舊草稿掏出來遞錯，對方一臉茫然盯著買菜清單。"},
++    {"id": "du_029", "place": "edu_temple", "rel": "known", "a": "拱手點頭", "b": "鞠躬回禮", "good": "安靜幫忙扶穩被風吹斜的香爐蓋", "goodOut": "氛圍祥和，各自心境平靜不少。", "funny": "湊近香爐細看", "funnyOut": "不小心打出一記響亮噴嚏迴盪大殿，兩人連忙低頭憋笑裝作非常虔誠。"},
++    {"id": "du_030", "place": "mkt_street", "rel": "sworn", "a": "用力擁抱", "b": "擊掌笑鬧", "good": "一起幫路邊老伯推穩裝滿柴火的車", "goodOut": "贏得整條街誇獎，義氣名聲更亮。", "funny": "喊口號衝刺推車", "funnyOut": "推車起勁太猛差點衝進賣花攤，好在老伯笑著喊慢點慢點才煞住。"},
++    {"id": "du_031", "place": "mkt_tavern", "rel": "known", "a": "舉杯微笑", "b": "點頭致意", "good": "主動替剛坐下的熟人挪一張空凳", "goodOut": "自然聊開，從點頭之交更近一步。", "funny": "大力拍凳獻座", "funnyOut": "沒看清凳子有顆小木屑差點彈起來，雙方忙著拍凳子笑成一團。"},
++    {"id": "du_032", "place": "home_garden", "rel": "friend", "a": "隔籬揮手", "b": "微笑拍肩", "good": "一起修好被風吹歪的竹籬笆", "goodOut": "順手幫了大忙，友誼更牢固。", "funny": "幫籬笆多綁幾圈", "funnyOut": "繩子綁太緊把一叢小花擠成草球，兩人研究半天只好改稱新造型。"},
++    {"id": "du_033", "place": "mkt_bookshop", "rel": "foe", "a": "冷眼相對", "b": "同時伸手", "good": "禮讓對方先借閱那捲孤本", "goodOut": "大度舉動讓對方明顯愣住，神色緩和不少。", "funny": "抓住書卷不放", "funnyOut": "誰也不鬆手結果把封套滑進地上，兩人尷尬蹲下搶著吹掉封皮灰。"},
++    {"id": "du_034", "place": "mil_arena", "rel": "stranger", "a": "拱手切磋", "b": "點頭接招", "good": "切磋後誠懇誇讚對方站姿穩當", "goodOut": "英雄惜英雄，直接成為新朋友。", "funny": "擺個帥氣起手式", "funnyOut": "起手式帥氣過頭卻踩到自己的披風，圍觀的人一瞬間安靜到聽見風聲。"},
++    {"id": "du_035", "place": "out_river", "rel": "spouse", "a": "並肩握手", "b": "輕聲微笑", "good": "一起把摺好的紙船放進清流", "goodOut": "心照不宣的小儀式，倍感安穩。", "funny": "教對方摺紙船", "funnyOut": "紙船剛下水就打了個轉翻船，兩人笑著說下次摺個大一點的。"},
++    {"id": "du_036", "place": "mkt_clinic", "rel": "family", "a": "拍背安撫", "b": "握手點頭", "good": "順手幫忙把溫好的藥杯端到手上", "goodOut": "細心陪伴讓人安心不少。", "funny": "先替病人聞聞藥", "funnyOut": "聞到藥苦自己先忍不住皺起眉頭，病人反過來笑著勸別那麼怕苦。"},
++    {"id": "du_037", "place": "gov_hall", "rel": "known", "a": "端正鞠躬", "b": "微笑還禮", "good": "在議事前悄悄提醒對方衣襟折角", "goodOut": "對方十分感激，兩人默契提升。", "funny": "當場示範怎麼整衣", "funnyOut": "提醒完才發現自己腰帶反而繫反，兩人相視低笑趕緊各自轉身整理。"},
++    {"id": "du_038", "place": "mkt_carpenter", "rel": "friend", "a": "拍肩稱讚", "b": "豎大拇指", "good": "搭手扶穩剛裁好的長木板", "goodOut": "效率倍增，成品又平又穩。", "funny": "搶過刨刀試一刨", "funnyOut": "忘記看角度刨出一條像波浪的邊，好友立刻改口說這是水流紋。"},
++    {"id": "du_039", "place": "edu_academy", "rel": "stranger", "a": "點頭讓位", "b": "鞠躬致謝", "good": "分享一份整理工整的抄錄", "goodOut": "迅速拉近距離，留下極好印象。", "funny": "整捆舊筆記全塞過去", "funnyOut": "筆記背面寫著昨晚忘記買的菜名，對方看完一臉認真問蒜頭要幾顆。"},
++    {"id": "du_040", "place": "mkt_street", "rel": "known", "a": "揮手叫住", "b": "轉身笑問", "good": "順手遞回對方剛掉落的帕子", "goodOut": "一次小小照顧讓交情更深一層。", "funny": "撿起另一條帕子拔腿追人", "funnyOut": "追了半條街氣喘如牛才發現不是他的，兩人尷尬站在風裡各自擦汗。"},
++    {"id": "du_041", "place": "mil_granary", "rel": "sworn", "a": "擊拳問好", "b": "拍肩回應", "good": "合力把受潮的米袋搬到高木板", "goodOut": "默契絕佳，後勤穩當又安心。", "funny": "徒手扛起米袋", "funnyOut": "一不小心兩人身上沾滿白白的米粉，活像兩尊威風凜凜的雪人。"},
++    {"id": "du_042", "place": "mkt_teahouse", "rel": "friend", "a": "舉杯碰盞", "b": "微笑擊掌", "good": "點兩碟最對味的小點心慢聊", "goodOut": "一下午輕鬆愜意，友情升溫。", "funny": "連講三個趣事", "funnyOut": "聊得太投入忘記茶水已經涼透了，喝下第一口同時打了個小哆嗦。"},
++    {"id": "du_043", "place": "home_general", "rel": "spouse", "a": "微笑握手", "b": "輕輕擁抱", "good": "一起整理舊信件回味相識那天", "goodOut": "溫柔回憶湧上心頭，關係更穩。", "funny": "翻出舊速寫一起看", "funnyOut": "翻出一張當年畫得像芋頭的速寫，兩人笑到差點把茶盞碰歪。"},
++    {"id": "du_044", "place": "out_orchard", "rel": "family", "a": "拍肩示意", "b": "微笑點頭", "good": "挑最甜的一籃果實帶回家分食", "goodOut": "滿屋果香與笑聲，格外溫馨。", "funny": "搖樹採果", "funnyOut": "一顆圓果子從樹上正好滾在頭頂，大家笑說老天爺親自幫忙挑熟的。"},
++    {"id": "du_045", "place": "mkt_inn", "rel": "stranger", "a": "拱手問安", "b": "點頭微笑", "good": "主動指點通往大街最近的捷徑", "goodOut": "旅人十分感激，多了一份善緣。", "funny": "比手畫腳報路", "funnyOut": "講完左右方向自己卻瞬間糊塗，只好乾脆再陪他走半條街確認。"},
++    {"id": "du_046", "place": "mil_city", "rel": "foe", "a": "冷臉交接", "b": "點頭不語", "good": "留下一盞備用風燈避免對方摸黑", "goodOut": "無聲的善意讓冰山裂開一條小縫。", "funny": "瀟灑轉身告辭", "funnyOut": "轉身太帥氣撞到門邊的木盾牌，假裝沒事挺直背脊硬撐著走遠。"},
++    {"id": "du_047", "place": "mkt_theater", "rel": "friend", "a": "拍手大笑", "b": "擊掌叫絕", "good": "一起討論剛剛最精彩的轉身動作", "goodOut": "同好聊開心情飛揚。", "funny": "當場模仿台上身段", "funnyOut": "現場模仿一圈差點扭到小腿肚，好友連忙扶住笑到說不出話。"},
++    {"id": "du_048", "place": "out_farm", "rel": "known", "a": "揮手擦汗", "b": "微笑點頭", "good": "遞上一壺清涼井水解暑", "goodOut": "這壺水來得正好，好感大增。", "funny": "跳下田埂抄近路", "funnyOut": "一不留神踩進鬆軟田埂拔不出靴子，兩人合力拉靴子拉出一陣泥花。"},
++    {"id": "du_049", "place": "gov_office", "rel": "friend", "a": "拍肩打氣", "b": "握手致謝", "good": "幫對方分擔最後一疊核對工作", "goodOut": "準時一起收工，一路說笑回家。", "funny": "比賽誰核對得快", "funnyOut": "核對到一半發現兩人看的是同一份，互望一秒後哭笑不得重頭來過。"},
++    {"id": "du_050", "place": "mkt_grocery", "rel": "stranger", "a": "側身讓道", "b": "微笑頷首", "good": "幫忙撿回滾落桌邊的銅錢", "goodOut": "素昧平生的小善意格外暖心。", "funny": "追著銅錢撿", "funnyOut": "銅錢越追滾越遠差點滾進隔壁鋪，路邊小貓還熱情幫忙擋了一腳。"},
++    {"id": "du_051", "place": "out_bamboo", "rel": "sworn", "a": "擊拳立約", "b": "擁抱拍背", "good": "並肩在林間靜坐聽風聲", "goodOut": "不必多話也覺得十分踏實。", "funny": "提議比誰坐得久", "funnyOut": "安靜不到三息兩個人的肚子同時響，乾脆笑著起身直奔巷口吃麵。"},
++    {"id": "du_052", "place": "mkt_tailor", "rel": "known", "a": "豎大拇指", "b": "微笑回禮", "good": "幫忙按住被風吹亂的長布匹", "goodOut": "避免沾灰，對方連聲稱謝。", "funny": "抱起整匹布幫忙收", "funnyOut": "一不小心把自己轉成一捲布粽子，整間裁縫鋪笑聲掀翻屋簷。"},
++    {"id": "du_053", "place": "home_nursery", "rel": "family", "a": "輕手拍肩", "b": "微笑豎指噓", "good": "悄悄把門軸墊緊避免發出嘎吱聲", "goodOut": "孩子睡得香甜，全家鬆一口氣。", "funny": "踮腳悄悄離開", "funnyOut": "剛踮腳要出去就踩到一顆響木球，兩人瞬間石化盯著搖籃屏息。"},
++    {"id": "du_054", "place": "mkt_pharmacy", "rel": "friend", "a": "揮手問候", "b": "拍肩叮嚀", "good": "提醒對方按時歇息別再熬夜", "goodOut": "被關心的感覺讓心裡暖烘烘。", "funny": "擺長輩架子訓人早睡", "funnyOut": "結果自己講到一半先連打兩個呵欠，好友立刻把同一句勸告原封退回。"},
++    {"id": "du_055", "place": "mil_barracks", "rel": "known", "a": "握手致意", "b": "點頭回禮", "good": "順道幫忙把備用水囊裝滿", "goodOut": "軍營小事卻顯出十分靠得住。", "funny": "甩一甩水囊試漏", "funnyOut": "木塞沒塞緊甩起來噴了自己半身，被笑說提前自備自備消暑。"},
++    {"id": "du_056", "place": "out_peach", "rel": "spouse", "a": "牽手漫步", "b": "微笑靠肩", "good": "撿起一片完好花瓣夾進隨身書卷", "goodOut": "留住這季最柔美的小紀念。", "funny": "把花瓣撒向茶盞", "funnyOut": "花瓣剛好飄進茶杯裡轉了三圈，兩人微笑乾脆當作今日的花茶。"},
++    {"id": "du_057", "place": "mkt_street", "rel": "foe", "a": "停步對望", "b": "微抬下巴", "good": "在擁擠人群裡各自讓開一步", "goodOut": "維持彼此體面，衝突沒有升級。", "funny": "猜對方方向搶先閃身", "funnyOut": "兩人居然往同一個方向連續讓三次，像跳雙人小舞步一樣尷尬定格。"},
++    {"id": "du_058", "place": "edu_temple", "rel": "sworn", "a": "拱手並肩", "b": "拍肩微笑", "good": "一同祈願麾下眾人平安順遂", "goodOut": "心意相通，情義更加沉穩。", "funny": "上前添一把香", "funnyOut": "香煙一陣歪吹把兩人燻得同時閉眼，邊擦眼角邊笑說神明肯定聽見了。"},
++    {"id": "du_059", "place": "mkt_bookshop", "rel": "friend", "a": "擊掌相認", "b": "握手微笑", "good": "一起挑中兩本互相推薦的好書", "goodOut": "收穫滿滿，約好下回交換心得。", "funny": "一口氣買回兩本", "funnyOut": "興沖沖買回家發現書櫃早有一本，乾脆笑著當成紀念藏書多收一套。"},
++    {"id": "du_060", "place": "out_river", "rel": "stranger", "a": "揮手示意", "b": "點頭回禮", "good": "幫忙拉穩略微晃動的渡船跳板", "goodOut": "眾人安穩上船，互留美好印象。", "funny": "逞快跳上船", "funnyOut": "自己最後一腳差點沒踏穩跳板，船上陌生人齊齊伸手扶住笑開懷。"},
++    {"id": "du_061", "place": "mkt_street", "rel": "friend", "a": "揮手招呼", "b": "舉手擊掌", "good": "陪對方逛完新開的小攤", "goodOut": "滿載好物，越聊越投緣。", "funny": "抄小路趕去看雜耍", "funnyOut": "太貪看雜耍差點拐錯巷子，兩人繞一大圈才回到起點大笑。"},
++    {"id": "du_062", "place": "mkt_teahouse", "rel": "known", "a": "點頭讓位", "b": "微笑舉杯", "good": "分享剛聽來的季節傳聞", "goodOut": "話匣子打開，越來越熟悉。", "funny": "壓低聲音賣關子講傳聞", "funnyOut": "自己把傳聞裡的人名記反了，講到一半尷尬改口喝茶壓驚。"},
++    {"id": "du_063", "place": "mil_arena", "rel": "sworn", "a": "拍肩喝采", "b": "擊拳示意", "good": "替對方擦亮剛用完的木槍", "goodOut": "並肩操練默契十足。", "funny": "耍一招收槍花式", "funnyOut": "收槍太快差點甩到自己的草帽，結拜手足笑到雙手扶膝。"},
++    {"id": "du_064", "place": "home_general", "rel": "family", "a": "輕拍後背", "b": "微笑點頭", "good": "端出一盤切好的新鮮瓜果", "goodOut": "滿屋融融，備感貼心。", "funny": "親手切瓜分給大家", "funnyOut": "不小心切得大小差了一倍，大家搶最大的那塊笑鬧起來。"},
++    {"id": "du_065", "place": "mkt_tavern", "rel": "spouse", "a": "微笑握手", "b": "輕聲舉杯", "good": "點一份對方最愛的家常菜", "goodOut": "簡單一頓飯吃得特別溫暖。", "funny": "幫忙端菜上桌", "funnyOut": "誤把隔壁桌的芥醬菜端上來，同時嗆了一下連喝兩杯溫茶。"},
++    {"id": "du_066", "place": "mkt_street", "rel": "stranger", "a": "鞠躬致意", "b": "側身讓行", "good": "幫忙接住差點滾落的紙傘", "goodOut": "互相點頭致謝，初識順利。", "funny": "幫忙撐開傘試試", "funnyOut": "順手撐開才發現傘面畫隻大胖鴨，路邊兩人都忍不住微笑起來。"},
++    {"id": "du_067", "place": "gov_library", "rel": "foe", "a": "安靜對視", "b": "低頭避開", "good": "主動把用完的註解借對方看", "goodOut": "客氣接過，敵意悄悄淡了些。", "funny": "翻開附註一起看", "funnyOut": "翻開剛好夾著自己醜醜的塗鴉，瞬間搶回來臉紅到耳根。"},
++    {"id": "du_068", "place": "out_river", "rel": "known", "a": "揮手問好", "b": "點頭致謝", "good": "指點哪段河岸風平好歇腳", "goodOut": "對方受用，相處輕鬆自在。", "funny": "踢顆石子打水漂", "funnyOut": "邊說邊不小心踢到小石子濺水花，兩人同時退半步護住靴尖。"},
++    {"id": "du_069", "place": "mkt_smithy", "rel": "sworn", "a": "用力擁抱", "b": "拍肩大笑", "good": "替對方確認新修好的護腕尺寸", "goodOut": "合手穩當，彼此更加放心。", "funny": "幫忙戴上護腕", "funnyOut": "套反左右手揮起來像划船，鐵匠在旁也跟著笑出聲。"},
++    {"id": "du_070", "place": "edu_academy", "rel": "friend", "a": "擊掌加油", "b": "揮手道別", "good": "一起整理完散亂的課堂竹簡", "goodOut": "省時又整齊，心情清爽。", "funny": "一口氣抱起竹簡去收", "funnyOut": "綁繩結時不小心把兩卷捆一起，拉開時竹簡嘩啦啦滾滿桌面。"},
++    {"id": "du_071", "place": "mkt_grocery", "rel": "family", "a": "微笑擁抱", "b": "拍肩叮嚀", "good": "提走對方手裡最重的那一袋米", "goodOut": "默默分擔，家人笑容滿面。", "funny": "幫忙把菜塞進袋裡", "funnyOut": "不小心把蔥露在袋外一路拍臉，回家身上帶著清爽蔥香。"},
++    {"id": "du_072", "place": "mkt_pharmacy", "rel": "known", "a": "拱手致意", "b": "點頭微笑", "good": "讓出靠窗通風較好的長凳", "goodOut": "對方舒坦不少，連聲道謝。", "funny": "坐下試試長凳舒不舒服", "funnyOut": "自己一不小心坐歪滑了一吋，立刻裝沒事坐得筆直。"},
++    {"id": "du_073", "place": "out_bamboo", "rel": "friend", "a": "握手相迎", "b": "擊掌笑鬧", "good": "找片陰涼草地安靜對坐吹風", "goodOut": "壓力全消，友誼愈加清朗。", "funny": "搖竹枝製造涼風", "funnyOut": "頭頂葉子落下一隻小甲蟲，兩人彈跳半尺高又假裝冷靜。"},
++    {"id": "du_074", "place": "mil_barracks", "rel": "foe", "a": "冷淡擦肩", "b": "停步點頭", "good": "順手提醒對方鞍帶略鬆", "goodOut": "實事求是，彼此多了一分敬意。", "funny": "蹲下示範怎麼綁緊", "funnyOut": "講完才發現自己的綁腿也鬆了，默默蹲下重綁不再多看一眼。"},
++    {"id": "du_075", "place": "mkt_tailor", "rel": "spouse", "a": "輕輕擁抱", "b": "微笑頷首", "good": "替對方繫好新袍衣帶", "goodOut": "溫柔合身，彼此心裡甜甜的。", "funny": "搶著幫忙繫好", "funnyOut": "低頭太專心漏繫最後一條帶子，對看一秒笑著重新繫整齊。"},
++    {"id": "du_076", "place": "mkt_bookshop", "rel": "friend", "a": "揮手示意", "b": "拍肩推薦", "good": "找出對方尋覓許久的舊遊記", "goodOut": "喜出望外，直誇眼力真好。", "funny": "憑記憶抽一冊給對方", "funnyOut": "結果拿的是同系列最後一冊，趕緊又把第一冊補找回來。"},
++    {"id": "du_077", "place": "mkt_theater", "rel": "sworn", "a": "擊掌喊好", "b": "拍肩大笑", "good": "順手替對方多留一條長凳位", "goodOut": "同看熱鬧好戲，暢快一整晚。", "funny": "使勁拍手叫好", "funnyOut": "拍手太激動碰翻自己的炒豆布包，兩人邊彎腰撿邊笑到流淚。"},
++    {"id": "du_078", "place": "mil_city", "rel": "known", "a": "拱手交班", "b": "點頭致謝", "good": "提醒夜裡北面風大記得添衣", "goodOut": "細心叮嚀讓人覺得格外踏實。", "funny": "逆著風喊一聲道別", "funnyOut": "自己說完立刻被一陣風吹亂髮，趕緊按住頭盔笑著快步走下樓。"},
++    {"id": "du_079", "place": "mkt_inn", "rel": "stranger", "a": "點頭微笑", "b": "揮手讓路", "good": "幫忙把門口的重包袱抬進堂內", "goodOut": "素昧平生也能交到好感。", "funny": "一把提起竹籠", "funnyOut": "提太猛以為很重結果是空竹籠，差點舉過頭頂引來整堂微笑。"},
++    {"id": "du_080", "place": "home_garden", "rel": "spouse", "a": "握手並肩", "b": "微笑拍手", "good": "一起替新開的花盆換上鬆土", "goodOut": "滿手泥香，生活格外踏實。", "funny": "捏點泥巴逗對方", "funnyOut": "不小心一點泥巴點在對方鼻尖，對望一笑乾脆互相再點一點。"},
++    {"id": "du_081", "place": "out_peach", "rel": "sworn", "a": "拍背大笑", "b": "擊拳致意", "good": "在花樹下約定下季再來小聚", "goodOut": "豪情滿懷，留下美好期盼。", "funny": "高舉酒杯祝賀", "funnyOut": "舉杯慶祝卻不小心灑出幾滴在袖，兩人笑說連衣裳也要沾點春氣。"},
++    {"id": "du_082", "place": "gov_office", "rel": "known", "a": "端正拱手", "b": "微笑點頭", "good": "協助歸檔兩疊最雜亂的舊冊", "goodOut": "效率翻倍，彼此留下好口碑。", "funny": "自創分類法重排", "funnyOut": "分類完才發現反著放了一整排，悄悄轉正彼此默契保守秘密。"},
++    {"id": "du_083", "place": "mkt_pawn", "rel": "friend", "a": "揮手靠攏", "b": "拍肩耳語", "good": "一起細看銅器邊緣辨出真品", "goodOut": "省下冤枉錢，佩服彼此眼力。", "funny": "湊到最近處細看", "funnyOut": "看太近鼻子差點碰到銅面起霧，兩人同時往後退一步哈哈笑。"},
++    {"id": "du_084", "place": "mil_range", "rel": "stranger", "a": "點頭致意", "b": "拱手回禮", "good": "分享一把乾爽抹布擦拭弓把", "goodOut": "小小友善開啟一段新交情。", "funny": "試拉一下弓弦", "funnyOut": "一拉弓弦發出怪怪的嗡嗡低音，兩人認認真真研究半天是哪鬆了。"},
++    {"id": "du_085", "place": "out_farm", "rel": "family", "a": "拍肩慰勞", "b": "微笑擁抱", "good": "幫忙把剛摘好的青菜綁成整齊束", "goodOut": "收工特別快，晚餐格外香甜。", "funny": "幫忙趕雞", "funnyOut": "沒注意背後有隻花雞偷啄籃邊，全家追著小雞在田埂笑成一圈。"},
++    {"id": "du_086", "place": "mkt_clinic", "rel": "known", "a": "微笑點頭", "b": "拱手致謝", "good": "順手把門口垂下的竹簾撩高", "goodOut": "通風又敞亮，病患心情也變好。", "funny": "幫忙掛竹簾", "funnyOut": "竹簾沒掛穩輕輕蓋回自己頭頂，對方趕緊上前幫忙扶起忍笑。"},
++    {"id": "du_087", "place": "gov_hall", "rel": "friend", "a": "微笑擊掌", "b": "拍肩打氣", "good": "進堂前彼此確認簡冊沒拿漏", "goodOut": "萬無一失，展現絕佳搭檔感。", "funny": "翻開簡冊再清點", "funnyOut": "一翻開裡面居然夾著半塊脆餅，趕緊合起來裝作非常嚴肅。"},
++    {"id": "du_088", "place": "mkt_carpenter", "rel": "stranger", "a": "豎大拇指", "b": "點頭笑應", "good": "幫忙按住桌腳讓對方順利釘穩", "goodOut": "瞬間變熟，獲得真摯道謝。", "funny": "對著刨花吹一口氣", "funnyOut": "木屑飄進鼻孔害人連打了兩噴嚏，差點震歪剛放上去的墨斗。"},
++    {"id": "du_089", "place": "mil_granary", "rel": "known", "a": "拱手問好", "b": "拍肩示意", "good": "一起確認倉窗木栓扣得嚴密", "goodOut": "防潮穩妥，雙方都放心不少。", "funny": "順手把倉門鎖上", "funnyOut": "鎖完門才發現抹布還關在裡面，只好無奈再轉開鐵鎖拿出來。"},
++    {"id": "du_090", "place": "out_orchard", "rel": "spouse", "a": "牽手同行", "b": "微笑靠肩", "good": "挑幾顆熟透甜果一起回家分享", "goodOut": "平淡日常裡滿是溫柔幸福。", "funny": "專挑青的果子嘗", "funnyOut": "同時咬下一口酸的那顆五官皺起，相視笑著把甜的推給對方。"},
++    {"id": "du_091", "place": "home_nursery", "rel": "spouse", "a": "輕輕擁抱", "b": "微笑點頭", "good": "安靜輪流替熟睡孩子拉好小被", "goodOut": "滿室祥和，心底無比安穩。", "funny": "硬撐著陪守夜", "funnyOut": "不小心打呵欠大聲到自己嚇一跳，立刻捂嘴盯著搖籃一動不動。"},
++    {"id": "du_092", "place": "mkt_street", "rel": "known", "a": "招手打招呼", "b": "微笑回揮", "good": "順道提醒今日哪攤有新鮮貨", "goodOut": "實惠又開心，交情穩定升溫。", "funny": "講起今天街上的趣聞", "funnyOut": "講得太起勁錯過了自己要去的巷口，只好笑著回頭再走一遍。"},
++    {"id": "du_093", "place": "edu_temple", "rel": "family", "a": "拱手並肩", "b": "拍背溫笑", "good": "靜心祈求全家歲歲平安順遂", "goodOut": "心境安穩，家人格外親厚。", "funny": "學孩子蹦著起身", "funnyOut": "起身時衣角勾到草墊拖了一小步，趕緊端正擺好彼此憋笑出門。"},
++    {"id": "du_094", "place": "mkt_teahouse", "rel": "sworn", "a": "擊掌笑談", "b": "擁抱拍背", "good": "點一壺兩人當年最愛的陳茶", "goodOut": "往事如昨，義氣愈發濃厚。", "funny": "搶先坐到對方的老位子", "funnyOut": "才喝一半發現兩人各坐反了位置，笑稱反正都是同一間老茶館。"},
++    {"id": "du_095", "place": "mkt_tavern", "rel": "foe", "a": "冷哼轉頭", "b": "低頭喝酒", "good": "各自安靜結帳不刻意挑釁", "goodOut": "保有分寸，沒有鬧出難看場子。", "funny": "替對方拿帽子", "funnyOut": "結果發現彼此拿錯了對方的帽子，站在門口僵硬互換後各奔東西。"},
++    {"id": "du_096", "place": "out_forest", "rel": "stranger", "a": "拱手示警", "b": "點頭感謝", "good": "提醒前方樹根濕滑記得繞步", "goodOut": "避免摔倒，彼此印象非常好。", "funny": "比劃著示範怎麼走", "funnyOut": "比劃太大結果手肘輕輕磕到樹幹，揉著手肘硬擠出一個優雅微笑。"},
++    {"id": "du_097", "place": "home_general", "rel": "friend", "a": "拍肩迎門", "b": "握手微笑", "good": "泡上一壺暖茶並拿出自備小點", "goodOut": "像回家般自在，友誼長存。", "funny": "幫忙找茶罐", "funnyOut": "找茶罐找半天居然就在眼前桌上，好友笑著幫忙遞過去解救。"},
++    {"id": "du_098", "place": "mkt_street", "rel": "friend", "a": "揮手快跑", "b": "擊掌大笑", "good": "並肩去早市挑一件實用小物", "goodOut": "輕輕鬆鬆收穫滿滿好心情。", "funny": "拉對方去挑杯子", "funnyOut": "兩人竟然買了同一款模樣逗趣的茶杯，乾脆宣布這就是專屬搭檔標記。"},
++    {"id": "du_099", "place": "gov_library", "rel": "known", "a": "鞠躬還書", "b": "微笑點頭", "good": "順手把書卷外頭鬆線重新綁緊", "goodOut": "愛書之人最懂這份細心。", "funny": "幫忙打個特別牢的結", "funnyOut": "綁成一個特別複雜解不開的死結，兩個人對著那團線陷入沉思。"},
++    {"id": "du_100", "place": "out_river", "rel": "sworn", "a": "用力擁抱", "b": "拍肩舉拳", "good": "迎著晚風約定未來並肩走到底", "goodOut": "豪氣又溫暖，情分寫進心裡。", "funny": "擺個帥氣姿勢", "funnyOut": "同時擺好帥氣姿勢卻被飛鳥打斷，仰天大笑覺得這一天真夠棒。"}
++  ]
++}
+diff --git a/assets/resources/data/life-duo100.json.meta b/assets/resources/data/life-duo100.json.meta
+new file mode 100644
+index 0000000000..94d195038c
+--- /dev/null
++++ b/assets/resources/data/life-duo100.json.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "b4af4236-2c22-4eeb-b4d3-57b376b99be7",
++  "files": [".json"],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b20ce52c01..5e33f1a390 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -25,7 +25,7 @@
+ import { InFlightLock } from '../systems/InFlightLock';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
++import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, kinKindOf, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+ import type { EncounterRecord } from '../../shared/LifeSchedule';
+ import { bioUnlockNeed, type BioSection, type UnlockNeed } from '../../shared/LifeBiographyView';
+ import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
+@@ -79,6 +79,8 @@ import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally'
+ import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, OPENING_TRAVEL_TARGET_ID, type CountdownState } from '../systems/CountdownManager';
+ import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
+ import { AGE_PER_SEASON, ageGeneralsOneSeason, AgingEvent, GENERAL_STATUS_DEAD, isGeneralDead, RandomSource, RETIREMENT_AGE } from '../systems/GeneralAging';
++import type { DuoFacts, DuoRelation } from '../systems/LifeDuoModel';
++import { relationKindOf } from '../../ui/life/StreetPairMenuModel';
+ import { applyWarInjury } from '../systems/WarInjury';
+ import { settleStageSalvage } from '../systems/StageSalvageSettlement';
+ import type { SalvageTotals } from '../systems/StrategistHud';
+@@ -3812,6 +3814,30 @@ export class GameSession implements AcademyRecordPort {
+         };
+     }
+ 
++    /** 小互動 100 用：兩人的關係與能不能演（只讀） */
++    public duoFactsOf(a: string, b: string): DuoFacts {
++        const roster = this._roster.getAll();
++        const pool = roster.concat(this._generalTemplates);
++        const trainee = this._academyRecord && isAcademyRecordActive(this._academyRecord) ? this._academyRecord.committed.childId : null;
++        const person = (id: string) => {
++            const general = pool.find((g) => g.id === id);
++            return { alive: !!general && !isGeneralDead(general), student: id === trainee, age: general?.age };
++        };
++        const kin = kinKindOf(this._lifeKin(pool), a, b);
++        const lead = this._leadGeneralId ?? roster[0]?.id;
++        const bond = this.lifeTheaterBonds().bondOf(a, b);
++        const affinity = this.pairAffinity(a, b);
++        const rival = relationKindOf(affinity) === 'rival' || this.lifeTheaterBonds().killKin(a, b) || nemesesOf(this._swornState, a).indexOf(b) >= 0;
++        const relation: DuoRelation = rival ? 'foe'
++            // 主公與明媒正娶的配偶記在家族名單，不在家譜查詢裡
++            : kin === 'spouse' || (this.isSpouse(a) && b === lead) || (this.isSpouse(b) && a === lead) ? 'spouse'
++            : bond === 'oath' ? 'sworn'
++            : bond === 'family' ? 'family'
++            : relationKindOf(affinity) === 'friend' ? 'friend'
++            : affinity !== 0 || bond === 'mentor' || this._friendshipActions.hasPair(a, b) ? 'known' : 'stranger';
++        return { relation, a: person(a), b: person(b) };
++    }
++
+     /** 短劇用的身分查詢：只讀現有家譜、盟約、人生檔案，不寫入；回傳的物件可重複查多對 */
+     public lifeTheaterBonds(): { bondOf(a: string, b: string): 'family' | 'oath' | 'mentor' | null; killKin(a: string, b: string): boolean } {
+         const src: TheaterBondSource = {
+diff --git a/assets/scripts/core/systems/FriendshipActionEngine.ts b/assets/scripts/core/systems/FriendshipActionEngine.ts
+index 9f50b0e972..8778e075ad 100644
+--- a/assets/scripts/core/systems/FriendshipActionEngine.ts
++++ b/assets/scripts/core/systems/FriendshipActionEngine.ts
+@@ -132,6 +132,12 @@ export class FriendshipActionEngine {
+         return this._emit({ ...base, delta: actual, applied: actual !== 0, newValue: after, ...(actual === 0 ? { reason: 'no-change' as const } : {}) });
+     }
+ 
++    /** 紀錄裡這一對有沒有互動過（任一行為、任一季） */
++    public hasPair(a: string, b: string): boolean {
++        const prefix = `${[a, b].sort().join('|')}#`;
++        return Object.keys(this._log).some((key) => key.startsWith(prefix));
++    }
++
+     public snapshot(): FriendshipActionLog {
+         return JSON.parse(JSON.stringify(this._log)) as FriendshipActionLog;
+     }
+diff --git a/assets/scripts/core/systems/LifeDuoModel.ts b/assets/scripts/core/systems/LifeDuoModel.ts
+new file mode 100644
+index 0000000000..3b03e3fad1
+--- /dev/null
++++ b/assets/scripts/core/systems/LifeDuoModel.ts
+@@ -0,0 +1,82 @@
++/**
++ * LifeDuoModel — 小互動 100 的挑選規則（純邏輯，無 cc）。
++ * 年齡與身分在這裡擋，不靠資料標記：感情類兩人都要滿 18，其他滿 16；學府在讀生不進這套；年齡不明一律不挑。
++ */
++import type { MiniBeat } from '../../ui/life/LifeMiniModel';
++
++export type DuoRelation = 'stranger' | 'known' | 'friend' | 'spouse' | 'sworn' | 'foe' | 'family';
++
++export interface DuoItem {
++    id: string; place: string; rel: DuoRelation;
++    a: string; b: string;
++    good: string; goodOut: string; funny: string; funnyOut: string;
++}
++export interface DuoFile { placeAlias: Readonly<Record<string, string>>; items: readonly DuoItem[] }
++
++export interface DuoPerson { alive: boolean; student: boolean; age?: number }
++
++export const DUO_ROMANCE_MIN_AGE = 18;
++export const DUO_MIN_AGE = 16;
++/** 選得好時套用的好感行為（friendship-action-weights.json：+1、同一對每季 4 次） */
++export const DUO_GOOD_ACTION_ID = 'life_duo_good';
++/** 搞笑那邊：好感 0，只讓紀錄知道兩人互動過（之後算「認識」） */
++export const DUO_MET_ACTION_ID = 'life_duo_met';
++
++const ROMANCE_ACTION = /抱(?!胸)|牽手|親|吻|靠肩|依偎|倚/;
++const ROMANCE_TEXT = /情話|心動|臉紅|定情|愛慕|傾心/;
++
++/** 與感情有關：夫妻、親暱動作，或文字帶感情 */
++export function isRomanceDuo(item: DuoItem): boolean {
++    return item.rel === 'spouse' || ROMANCE_ACTION.test(item.a) || ROMANCE_ACTION.test(item.b)
++        || [item.good, item.goodOut, item.funny, item.funnyOut].some((text) => ROMANCE_TEXT.test(text));
++}
++
++export function duoAllowed(item: DuoItem, a: DuoPerson, b: DuoPerson): boolean {
++    const min = isRomanceDuo(item) ? DUO_ROMANCE_MIN_AGE : DUO_MIN_AGE;
++    return [a, b].every((p) => p.alive && !p.student && typeof p.age === 'number' && p.age >= min);
++}
++
++export function duoItemsFor(file: DuoFile, place: string, rel: DuoRelation, a: DuoPerson, b: DuoPerson): DuoItem[] {
++    return file.items.filter((i) => (i.place === place || file.placeAlias[i.place] === place) && i.rel === rel && duoAllowed(i, a, b));
++}
++
++export interface DuoFacts { relation: DuoRelation; a: DuoPerson; b: DuoPerson }
++export interface DuoPick { item: DuoItem; a: string; b: string }
++
++/** 在場的人裡挑一則；剛演過的不挑；沒有可演的回 null */
++export function pickDuo(
++    file: DuoFile, place: string, ids: readonly string[], factsOf: (a: string, b: string) => DuoFacts,
++    rnd: () => number, recent: readonly string[] = [],
++): DuoPick | null {
++    const all: DuoPick[] = [];
++    for (let x = 0; x < ids.length; x++) {
++        for (let y = x + 1; y < ids.length; y++) {
++            const facts = factsOf(ids[x], ids[y]);
++            for (const item of duoItemsFor(file, place, facts.relation, facts.a, facts.b)) {
++                if (recent.indexOf(item.id) < 0) all.push({ item, a: ids[x], b: ids[y] });
++            }
++        }
++    }
++    return all.length > 0 ? all[Math.min(all.length - 1, Math.floor(rnd() * all.length))] : null;
++}
++
++/** 手勢還沒有的動作用頭上小圖示代替 */
++export function duoIconOf(action: string, rel: DuoRelation = 'known'): string {
++    if (/冷|撇|哼|避|抱胸|走開/.test(action)) return 'anger';
++    if (ROMANCE_ACTION.test(action)) return 'heart';
++    if (/擊掌|擊拳|拍手|喝采|拇指|舉拳|加油|叫好/.test(action)) return 'starry';
++    if (/拍肩|拍背/.test(action)) return 'fire';
++    if (/揮手|招手|招呼|叫住/.test(action)) return 'exclaim';
++    if (/拱手|鞠躬|點頭|讓/.test(action)) return 'scroll';
++    return rel === 'foe' ? 'anger' : 'music';
++}
++
++export function duoBeats(item: DuoItem): MiniBeat[] {
++    const ia = duoIconOf(item.a, item.rel);
++    const ib = duoIconOf(item.b, item.rel);
++    return [
++        { a: ['fwd'], b: ['still'], ia, ib: '' },
++        { a: ['still'], b: ['squash'], ia: '', ib },
++        { a: ['hop'], b: ['hop'], ia, ib },
++    ];
++}
+diff --git a/assets/scripts/core/systems/LifeDuoModel.ts.meta b/assets/scripts/core/systems/LifeDuoModel.ts.meta
+new file mode 100644
+index 0000000000..6675962bfd
+--- /dev/null
++++ b/assets/scripts/core/systems/LifeDuoModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "5d6a86e6-d9ec-4814-8db0-aa24654d62a1",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/life/LifeMiniModel.ts b/assets/scripts/ui/life/LifeMiniModel.ts
+index e9bca88b5c..df698c2740 100644
+--- a/assets/scripts/ui/life/LifeMiniModel.ts
++++ b/assets/scripts/ui/life/LifeMiniModel.ts
+@@ -2,6 +2,7 @@
+  * LifeMiniModel.ts — 自主生活小互動的純邏輯（無 cc、無中文）：時段對應、依交情與個性挑人、三拍姿勢。
+  * 資料：resources/data/life-mini-interactions.json。零台詞；不給獎勵、不改好感、不記事、不存檔。
+  */
++import type { DuoItem } from '../../core/systems/LifeDuoModel';
+ import type { StoryPersonality } from './LifeStoryFlow';
+ 
+ export type MiniRelation = 'friend' | 'rival' | 'stranger';
+@@ -53,7 +54,11 @@ export function itemsAt(file: MiniFile, place: string, slot: number): MiniItem[]
+ }
+ 
+ export interface MiniPerson { id: string; personality: StoryPersonality }
+-export interface MiniPick { item: MiniItem; a: string; b: string; relation: MiniRelation; score: number }
++export interface MiniPick {
++    item: MiniItem; a: string; b: string; relation: MiniRelation; score: number;
++    /** 小互動 100：二選一（此時 item 只用 id 與 beats） */
++    duo?: DuoItem;
++}
+ 
+ /** 有交情（好友／對頭）的兩人優先 */
+ export function bondScore(relation: MiniRelation): number {
+diff --git a/assets/scripts/ui/life/cocos/LifeMiniPlayer.ts b/assets/scripts/ui/life/cocos/LifeMiniPlayer.ts
+index 2ace1c36b5..072a6840d2 100644
+--- a/assets/scripts/ui/life/cocos/LifeMiniPlayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeMiniPlayer.ts
+@@ -36,6 +36,8 @@ export interface MiniPlayerOpts {
+     reactions?: Readonly<Record<MiniChoice, MiniBeat>>;
+     reduceMotion: boolean;
+     panel: () => MiniPanelHost | null;
++    /** 二選一（小互動 100）：選項文字與選了之後的事（回傳是不是好結果）；有這個就不出三選一 */
++    duo?: { labels: readonly string[]; pick: (index: number) => boolean };
+     /** 一拍幾秒；沒給用 MINI_BEAT_SEC */
+     beatSec?: number;
+ }
+@@ -71,7 +73,9 @@ export class LifeMiniPlayer {
+         if (this.phase === 'done') return;
+         this.t += Math.max(0, Math.min(dt, 0.1));
+         if (this.phase === 'ask') {
+-            if (this.t >= MINI_ASK_SEC) { this.choose('ignore'); return; }
++            // 二選一沒有「不理」：等久一點沒選就收掉
++            if (this.o.duo) { if (this.t >= MINI_ASK_SEC * 2) { this.stop(); return; } }
++            else if (this.t >= MINI_ASK_SEC) { this.choose('ignore'); return; }
+             this.applyPose(this.beats.length - 1, 1);
+             return;
+         }
+@@ -89,7 +93,7 @@ export class LifeMiniPlayer {
+ 
+     /** 點泡泡：停住，跳出三選一；沒有版面就照常演完 */
+     public ask(): boolean {
+-        if (this.phase !== 'play' || !this.o.reactions) return false;
++        if (this.phase !== 'play' || !(this.o.reactions || this.o.duo)) return false;
+         const host = this.o.panel();
+         const lay = host ? layoutLordChoice(host.w, host.h, host.avoid) : null;
+         if (!host || !lay || !lay.fits) return false;
+@@ -99,6 +103,7 @@ export class LifeMiniPlayer {
+         this.t = 0;
+         const root = newUiNode('LifeMiniChoice', host.parent);
+         this.panel = root;
++        if (this.o.duo) { this.duoButtons(root, lay.buttons, lay.font); return true; }
+         for (let i = 0; i < CHOICES.length && i < lay.buttons.length; i++) {
+             const c = CHOICES[i];
+             const r = lay.buttons[i];
+@@ -125,6 +130,43 @@ export class LifeMiniPlayer {
+         return true;
+     }
+ 
++    /** 兩顆鈕合佔原本三顆的寬度，字放不下就縮小 */
++    private duoButtons(root: Node, three: readonly { x: number; y: number; w: number; h: number }[], font: number): void {
++        const first = three[0];
++        const last = three[three.length - 1];
++        const gap = three[1].x - first.x - first.w;
++        const w = (last.x + last.w - first.x - gap) / 2;
++        this.o.duo!.labels.slice(0, 2).forEach((text, i) => {
++            const btn = newUiNode(`LifeDuoBtn_${i}`, root);
++            placeBox(btn, first.x + i * (w + gap), first.y, w, first.h);
++            const g = btn.addComponent(Graphics);
++            g.fillColor = hexToColor(CHOICES[i].fill);
++            g.strokeColor = EDGE;
++            g.lineWidth = 2;
++            g.roundRect(0, 0, w, first.h, first.h * 0.18);
++            g.fill();
++            g.stroke();
++            const lb = makeLabel(btn, 'Text', font, INK);
++            lb.enableWrapText = true;
++            placeBox(lb.node, 4, 2, w - 8, first.h - 4);
++            lb.string = text;
++            btn.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
++            btn.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.chooseDuo(i); });
++        });
++    }
++
++    public chooseDuo(index: number): void {
++        if (this.phase !== 'ask' || !this.o.duo) return;
++        this.closePanel();
++        // 圖示看結果好不好（不是看左右）；一律不用愛心，任何年齡與關係都會走到這裡
++        const good = this.o.duo.pick(index);
++        const react: MiniBeat = { a: ['hop'], b: ['hop'], ia: good ? 'starry' : 'snicker', ib: good ? 'music' : 'sweat' };
++        this.beats = this.beats.concat([react]);
++        this.phase = 'react';
++        this.t = 0;
++        this.icons(react);
++    }
++
+     public choose(choice: MiniChoice): void {
+         if (this.phase !== 'ask' || !this.o.reactions) return;
+         this.closePanel();
+@@ -167,7 +209,7 @@ export class LifeMiniPlayer {
+             icon.setPosition(at.size / 2, at.size / 2, 0);
+             paintCityEmote(icon.addComponent(Graphics), emote as CityEmote, at.size * 0.34);
+             // 不能點的演出不收觸控，讓底下照常滑街、抓人
+-            if (this.o.reactions) {
++            if (this.o.reactions || this.o.duo) {
+                 box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
+                 box.on?.(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.ask(); });
+             }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 42edc960eb..1aad9757ed 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -128,6 +128,8 @@ import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHe
+ import { paintCityEmote } from './LifeCityEmoteArt';
+ import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
+ import miniJson from '../../../../resources/data/life-mini-interactions.json';
++import duoJson from '../../../../resources/data/life-duo100.json';
++import { DUO_GOOD_ACTION_ID, DUO_MET_ACTION_ID, duoBeats, pickDuo, type DuoFile, type DuoItem } from '../../../core/systems/LifeDuoModel';
+ import { itemsAt, miniBeats, pickMini, type MiniFile, type MiniPick, MINI_WEATHER_GAP_SEC, MINI_HABIT_GAP_SEC, dueHabit, habitsOf, pickTimedMini, pickWorkMini, timedItemsAt, type HabitSkip, weatherPoolOf } from '../LifeMiniModel';
+ import { demureOps, MINI_PASSERBY_GAP_SEC, passerbyItemsAt, periodOfSlot, pickPasserbySkit, traitOf, type MiniPasserbyItem } from '../LifeMiniModel';
+ import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeMiniPlayer';
+@@ -5840,7 +5842,7 @@ export class LifeProtoScene extends Component {
+             blocked,
+             walkSpeed: this.cfg.walk.speedPxPerSec,
+             rnd,
+-            scoreOf: (x, y) => this.pickMiniFor(STREET_SCENE_ID, [x, y])?.score ?? 0,
++            scoreOf: (x, y) => this.pickPlainMiniFor(STREET_SCENE_ID, [x, y])?.score ?? 0,
+             hold: !!this.mini?.street,
+         });
+         for (const e of step.events) this.playChat(e);
+@@ -5988,7 +5990,8 @@ export class LifeProtoScene extends Component {
+ 
+     // ───────────────────────────── 小互動 ─────────────────────────────
+ 
+-    private pickMiniFor(place: string, ids: readonly string[]): MiniPick | null {
++    /** 原本的三選一小互動；大街挑誰湊在一起也只看這個（交情分數不被小互動 100 蓋掉，也省下身分查詢） */
++    private pickPlainMiniFor(place: string, ids: readonly string[]): MiniPick | null {
+         const file = miniJson as unknown as MiniFile;
+         return pickMini(
+             itemsAt(file, place, slotOfSeq(this.slotSeq)),
+@@ -5998,6 +6001,41 @@ export class LifeProtoScene extends Component {
+         );
+     }
+ 
++    private pickMiniFor(place: string, ids: readonly string[]): MiniPick | null {
++        const duo = pickDuo(
++            duoJson as unknown as DuoFile, place, ids,
++            (a, b) => services().session.duoFactsOf(this.realIdOfActor(a), this.realIdOfActor(b)),
++            Math.random, this.miniRecent,
++        );
++        const plain = this.pickPlainMiniFor(place, ids);
++        // 兩邊都有時各半；只有一邊就演那一邊
++        if (!duo || (plain && Math.random() < 0.5)) return plain;
++        const beats = duoBeats(duo.item);
++        const rest = beats[0];
++        return {
++            a: duo.a, b: duo.b, relation: 'stranger', score: 0, duo: duo.item,
++            item: { id: duo.item.id, place, period: 'morning', roles: [], beats, reactions: { greet: rest, cheer: rest, ignore: rest } },
++        };
++    }
++
++    /** 小互動 100 的二選一：左右位置隨機；選得好兩人好感 +1（每季上限在行為表），搞笑不扣 */
++    private duoChoices(item: DuoItem, aId: string, bId: string): { labels: string[]; pick: (index: number) => boolean } {
++        const goodAt = Math.random() < 0.5 ? 0 : 1;
++        const text = (field: 'good' | 'goodOut' | 'funny' | 'funnyOut'): string => this.tr(`life.duo.${item.id}.${field}`, item[field]);
++        const labels = [text('funny'), text('funny')];
++        labels[goodAt] = text('good');
++        return {
++            labels,
++            pick: (index) => {
++                const good = index === goodAt;
++                // 搞笑那邊好感 0：只記下「互動過」
++                services().session.applyFriendshipAction(good ? DUO_GOOD_ACTION_ID : DUO_MET_ACTION_ID, this.realIdOfActor(aId), this.realIdOfActor(bId));
++                this.showHintLine(text(good ? 'goodOut' : 'funnyOut'));
++                return good;
++            },
++        };
++    }
++
+     private miniPanelHost(): MiniPanelHost {
+         const find = layoutFindButton(this.w, this.h, this.findAvoid);
+         return {
+@@ -6040,7 +6078,8 @@ export class LifeProtoScene extends Component {
+         const player = new LifeMiniPlayer({
+             a, b, facingA,
+             beats: play ? miniBeats(pick.item, pick.relation) : [],
+-            reactions: pick.item.reactions,
++            reactions: pick.duo ? undefined : pick.item.reactions,
++            duo: pick.duo ? this.duoChoices(pick.duo, pick.a, pick.b) : undefined,
+             reduceMotion: loadReduceMotionPref(),
+             panel: () => this.miniPanelHost(),
+         });
+diff --git a/i18n-requests/life-duo100-1226.json b/i18n-requests/life-duo100-1226.json
+new file mode 100644
+index 0000000000..75cacbe807
+--- /dev/null
++++ b/i18n-requests/life-duo100-1226.json
+@@ -0,0 +1,2805 @@
++{
++  "task": "life-duo100-1226",
++  "requests": [
++    {
++      "key": "life.duo.du_001.good",
++      "zhTW": "幫忙扶起歪掉的木筐",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_001.goodOut",
++      "zhTW": "兩人同時道謝，從此點頭相熟。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_001.funny",
++      "zhTW": "一把扛起整個木筐",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_001.funnyOut",
++      "zhTW": "自己伸手去扶卻差點絆到門檻，兩人愣了一下忍不住同時憋笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_002.good",
++      "zhTW": "順手替兩人各加一盞熱茶",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_002.goodOut",
++      "zhTW": "相談甚歡，彼此默契更進一步。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_002.funny",
++      "zhTW": "搶著當跑堂端茶",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_002.funnyOut",
++      "zhTW": "不小心倒錯成另一桌的淡茶，三人互相對望，尷尬笑成一片。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_003.good",
++      "zhTW": "提議多加一場輕鬆投壺",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_003.goodOut",
++      "zhTW": "氣氛高漲，友情更緊密。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_003.funny",
++      "zhTW": "親自示範投壺",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_003.funnyOut",
++      "zhTW": "順手示範結果自己投偏飛出場外，兩人捧腹拍桌笑說剛剛不算。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_004.good",
++      "zhTW": "替兩人多留一盞暖燈",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_004.goodOut",
++      "zhTW": "溫馨安心，家庭和睦感提升。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_004.funny",
++      "zhTW": "幫忙調整燈罩",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_004.funnyOut",
++      "zhTW": "不小心把燈罩轉歪照出搞笑影子，兩人看著牆上大影子笑出聲。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_005.good",
++      "zhTW": "多送一碟鹽豆下酒",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_005.goodOut",
++      "zhTW": "舊話重提笑聲不斷，義氣更篤。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_005.funny",
++      "zhTW": "替兩人倒酒蓋杯",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_005.funnyOut",
++      "zhTW": "不小心把杯蓋扣反滴了一桌，兩人互相推卸到底是誰太盡興。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_006.good",
++      "zhTW": "出聲提醒前方地滑",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_006.goodOut",
++      "zhTW": "敵意未全消但稍稍緩和了尷尬。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_006.funny",
++      "zhTW": "走過去探路",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_006.funnyOut",
++      "zhTW": "結果自己先踩到水窪滑了一小步，對面硬是憋著沒笑轉身快走。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_007.good",
++      "zhTW": "遞上乾淨的空白草紙",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_007.goodOut",
++      "zhTW": "互留好印象，課業交流變順。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_007.funny",
++      "zhTW": "翻整疊紙挑一張",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_007.funnyOut",
++      "zhTW": "誤遞成畫滿小塗鴉的那一張，雙方紅著臉趕緊折起來當沒看見。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_008.good",
++      "zhTW": "提議並肩吹風歇息片刻",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_008.goodOut",
++      "zhTW": "久別重逢心情格外暢快。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_008.funny",
++      "zhTW": "建議脫帽吹風",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_008.funnyOut",
++      "zhTW": "風太大把兩人的草帽吹進同一堆草，兩人狼狽追帽子笑得比誰都大聲。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_009.good",
++      "zhTW": "幫忙把剛鍛好的器具排整齊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_009.goodOut",
++      "zhTW": "互生敬佩，距離拉近一些。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_009.funny",
++      "zhTW": "幫忙扶住木架",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_009.funnyOut",
++      "zhTW": "手一滑把木架碰得叮噹亂響，兩個人瞬間立正站好裝作鎮定。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_010.good",
++      "zhTW": "順手泡一壺溫熱菊茶",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_010.goodOut",
++      "zhTW": "滿院暖意，家人心更貼近。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_010.funny",
++      "zhTW": "露一手自創泡茶法",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_010.funnyOut",
++      "zhTW": "忘了先放茶葉倒出兩杯純熱水，全家笑著誇今天的水特別清甜。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_011.good",
++      "zhTW": "幫忙撿起不小心碰落的書卷",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_011.goodOut",
++      "zhTW": "化解小擦撞，彼此臉熟起來。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_011.funny",
++      "zhTW": "搶撿同一卷書",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_011.funnyOut",
++      "zhTW": "兩個人蹲下去又輕輕撞到額頭，各自揉著額頭連說三次對不起。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_012.good",
++      "zhTW": "替兩人確認護具綁帶牢靠",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_012.goodOut",
++      "zhTW": "信任感倍增，彼此更有底氣。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_012.funny",
++      "zhTW": "幫對方打個花俏的結",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_012.funnyOut",
++      "zhTW": "繩結打成一朵花，對方盯著護腕愣了三秒。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_013.good",
++      "zhTW": "推薦今日最實惠的小貨",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_013.goodOut",
++      "zhTW": "省力又開心，覺得同行很划算。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_013.funny",
++      "zhTW": "自告奮勇挑乾梅",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_013.funnyOut",
++      "zhTW": "自己看走眼拿了一包最酸的乾梅，兩人各咬一口臉皺成同一個樣子。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_014.good",
++      "zhTW": "遞一杯溫水給排隊久等的對方",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_014.goodOut",
++      "zhTW": "善意傳開，雙雙獲得好心情。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_014.funny",
++      "zhTW": "幫忙遞藥籃",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_014.funnyOut",
++      "zhTW": "連自己拿錯別人的空藥籃都沒發現，交接時三人互相愣住趕緊換回。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_015.good",
++      "zhTW": "悄悄移開路邊垂下的濕竹枝",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_015.goodOut",
++      "zhTW": "散步格外自在，感情愈發溫潤。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_015.funny",
++      "zhTW": "拉彎竹枝讓對方先過",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_015.funnyOut",
++      "zhTW": "鬆手太快竹枝輕輕彈了一臉水珠，連忙掏出布巾賠笑幫忙擦乾淨。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_016.good",
++      "zhTW": "協助指出卷宗內兩處共同誤字",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_016.goodOut",
++      "zhTW": "放下私怨先顧公事，關係微幅解凍。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_016.funny",
++      "zhTW": "幫忙蓋章",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_016.funnyOut",
++      "zhTW": "不小心自己也把印章蓋成倒過來，兩人同時沉默三秒誰都不敢先笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_017.good",
++      "zhTW": "幫忙騰出視野更好的座位",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_017.goodOut",
++      "zhTW": "同享一場好戲，好感悄悄上升。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_017.funny",
++      "zhTW": "帶頭鼓掌",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_017.funnyOut",
++      "zhTW": "掌聲拍太慢剛好獨響在最安靜處，整排觀眾齊齊轉頭，兩人瞬間臉紅。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_018.good",
++      "zhTW": "送來兩碗剛熱好的清湯",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_018.goodOut",
++      "zhTW": "夜守再冷也不覺得孤單。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_018.funny",
++      "zhTW": "直接端碗喝湯",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_018.funnyOut",
++      "zhTW": "忘記帶湯匙只好直接端碗猛喝，被城風吹得湯氣糊滿一臉。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_019.good",
++      "zhTW": "替剛遠歸的兩人安排安靜角落",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_019.goodOut",
++      "zhTW": "卸下一路風塵，暢快敘舊。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_019.funny",
++      "zhTW": "大力拍背相迎",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_019.funnyOut",
++      "zhTW": "一興奮拍背太重差點把茶噴出來，彼此忙著擦桌子反而笑更開心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_020.good",
++      "zhTW": "幫忙拍落肩上的落花與枯葉",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_020.goodOut",
++      "zhTW": "留下清爽端莊的好印象。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_020.funny",
++      "zhTW": "幫對方看看髮髻",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_020.funnyOut",
++      "zhTW": "結果自己頭頂悄悄落了一整朵花，對方忍俊不禁指了指自己的髮髻。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_021.good",
++      "zhTW": "順道陪對方買齊早市菜籃",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_021.goodOut",
++      "zhTW": "瑣碎差事變成輕鬆散步。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_021.funny",
++      "zhTW": "拉著對方邊走邊聊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_021.funnyOut",
++      "zhTW": "兩個人一路聊太歡忘記本來要買什麼，站在菜攤前大眼瞪小眼空手回家。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_022.good",
++      "zhTW": "默默多點一壺各自喝各的",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_022.goodOut",
++      "zhTW": "暫時沒吵起來，勉強維持和平。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_022.funny",
++      "zhTW": "伸手搶最後一塊點心",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_022.funnyOut",
++      "zhTW": "兩邊同時伸手抓起最後一塊點心，瞬間像雕像一樣僵持不動。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_023.good",
++      "zhTW": "幫忙翻出對方找半天的舊卷",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_023.goodOut",
++      "zhTW": "節省大半時間，對方十分感激。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_023.funny",
++      "zhTW": "一把抽出那卷書",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_023.funnyOut",
++      "zhTW": "抽書太順手連旁邊一疊全歪成斜塔，兩人手忙腳亂用雙手撐住書架。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_024.good",
++      "zhTW": "順手替對方整理歪掉的衣領",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_024.goodOut",
++      "zhTW": "細節裡的體貼讓心頭暖洋洋。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_024.funny",
++      "zhTW": "用自己的布擦衣領",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_024.funnyOut",
++      "zhTW": "一邊整理一邊不小心蹭上點墨汁，只好乾脆再拿一塊濕布重新擦。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_025.good",
++      "zhTW": "幫忙校準略鬆的箭靶支架",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_025.goodOut",
++      "zhTW": "連射三箭都穩當，成就感滿滿。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_025.funny",
++      "zhTW": "露一手連珠箭",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_025.funnyOut",
++      "zhTW": "太想表現結果把箭射到隔壁空草堆，好友拍胸口誇你保護靶心有功。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_026.good",
++      "zhTW": "幫對方挑出最襯氣色的素布",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_026.goodOut",
++      "zhTW": "兩人滿意點頭，決定做成同款家常衫。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_026.funny",
++      "zhTW": "抱出最鮮豔的布來比",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_026.funnyOut",
++      "zhTW": "不小心拿到一整匹像燈籠一樣紅的布，想像一下穿出門模樣兩人都笑倒。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_027.good",
++      "zhTW": "一起標記清楚好走的回程小徑",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_027.goodOut",
++      "zhTW": "默契十足，出入山林更安心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_027.funny",
++      "zhTW": "摘野果請客",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_027.funnyOut",
++      "zhTW": "順手摘野果結果酸得兩人同時閉眼，彼此笑說這比敵軍表情還精采。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_028.good",
++      "zhTW": "協助對方留意差點遺落的憑據",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_028.goodOut",
++      "zhTW": "避免一場麻煩，獲得真誠謝意。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_028.funny",
++      "zhTW": "翻口袋幫忙找憑據",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_028.funnyOut",
++      "zhTW": "把自己口袋裡的舊草稿掏出來遞錯，對方一臉茫然盯著買菜清單。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_029.good",
++      "zhTW": "安靜幫忙扶穩被風吹斜的香爐蓋",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_029.goodOut",
++      "zhTW": "氛圍祥和，各自心境平靜不少。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_029.funny",
++      "zhTW": "湊近香爐細看",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_029.funnyOut",
++      "zhTW": "不小心打出一記響亮噴嚏迴盪大殿，兩人連忙低頭憋笑裝作非常虔誠。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_030.good",
++      "zhTW": "一起幫路邊老伯推穩裝滿柴火的車",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_030.goodOut",
++      "zhTW": "贏得整條街誇獎，義氣名聲更亮。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_030.funny",
++      "zhTW": "喊口號衝刺推車",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_030.funnyOut",
++      "zhTW": "推車起勁太猛差點衝進賣花攤，好在老伯笑著喊慢點慢點才煞住。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_031.good",
++      "zhTW": "主動替剛坐下的熟人挪一張空凳",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_031.goodOut",
++      "zhTW": "自然聊開，從點頭之交更近一步。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_031.funny",
++      "zhTW": "大力拍凳獻座",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_031.funnyOut",
++      "zhTW": "沒看清凳子有顆小木屑差點彈起來，雙方忙著拍凳子笑成一團。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_032.good",
++      "zhTW": "一起修好被風吹歪的竹籬笆",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_032.goodOut",
++      "zhTW": "順手幫了大忙，友誼更牢固。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_032.funny",
++      "zhTW": "幫籬笆多綁幾圈",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_032.funnyOut",
++      "zhTW": "繩子綁太緊把一叢小花擠成草球，兩人研究半天只好改稱新造型。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_033.good",
++      "zhTW": "禮讓對方先借閱那捲孤本",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_033.goodOut",
++      "zhTW": "大度舉動讓對方明顯愣住，神色緩和不少。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_033.funny",
++      "zhTW": "抓住書卷不放",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_033.funnyOut",
++      "zhTW": "誰也不鬆手結果把封套滑進地上，兩人尷尬蹲下搶著吹掉封皮灰。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_034.good",
++      "zhTW": "切磋後誠懇誇讚對方站姿穩當",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_034.goodOut",
++      "zhTW": "英雄惜英雄，直接成為新朋友。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_034.funny",
++      "zhTW": "擺個帥氣起手式",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_034.funnyOut",
++      "zhTW": "起手式帥氣過頭卻踩到自己的披風，圍觀的人一瞬間安靜到聽見風聲。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_035.good",
++      "zhTW": "一起把摺好的紙船放進清流",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_035.goodOut",
++      "zhTW": "心照不宣的小儀式，倍感安穩。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_035.funny",
++      "zhTW": "教對方摺紙船",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_035.funnyOut",
++      "zhTW": "紙船剛下水就打了個轉翻船，兩人笑著說下次摺個大一點的。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_036.good",
++      "zhTW": "順手幫忙把溫好的藥杯端到手上",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_036.goodOut",
++      "zhTW": "細心陪伴讓人安心不少。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_036.funny",
++      "zhTW": "先替病人聞聞藥",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_036.funnyOut",
++      "zhTW": "聞到藥苦自己先忍不住皺起眉頭，病人反過來笑著勸別那麼怕苦。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_037.good",
++      "zhTW": "在議事前悄悄提醒對方衣襟折角",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_037.goodOut",
++      "zhTW": "對方十分感激，兩人默契提升。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_037.funny",
++      "zhTW": "當場示範怎麼整衣",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_037.funnyOut",
++      "zhTW": "提醒完才發現自己腰帶反而繫反，兩人相視低笑趕緊各自轉身整理。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_038.good",
++      "zhTW": "搭手扶穩剛裁好的長木板",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_038.goodOut",
++      "zhTW": "效率倍增，成品又平又穩。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_038.funny",
++      "zhTW": "搶過刨刀試一刨",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_038.funnyOut",
++      "zhTW": "忘記看角度刨出一條像波浪的邊，好友立刻改口說這是水流紋。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_039.good",
++      "zhTW": "分享一份整理工整的抄錄",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_039.goodOut",
++      "zhTW": "迅速拉近距離，留下極好印象。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_039.funny",
++      "zhTW": "整捆舊筆記全塞過去",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_039.funnyOut",
++      "zhTW": "筆記背面寫著昨晚忘記買的菜名，對方看完一臉認真問蒜頭要幾顆。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_040.good",
++      "zhTW": "順手遞回對方剛掉落的帕子",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_040.goodOut",
++      "zhTW": "一次小小照顧讓交情更深一層。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_040.funny",
++      "zhTW": "撿起另一條帕子拔腿追人",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_040.funnyOut",
++      "zhTW": "追了半條街氣喘如牛才發現不是他的，兩人尷尬站在風裡各自擦汗。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_041.good",
++      "zhTW": "合力把受潮的米袋搬到高木板",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_041.goodOut",
++      "zhTW": "默契絕佳，後勤穩當又安心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_041.funny",
++      "zhTW": "徒手扛起米袋",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_041.funnyOut",
++      "zhTW": "一不小心兩人身上沾滿白白的米粉，活像兩尊威風凜凜的雪人。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_042.good",
++      "zhTW": "點兩碟最對味的小點心慢聊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_042.goodOut",
++      "zhTW": "一下午輕鬆愜意，友情升溫。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_042.funny",
++      "zhTW": "連講三個趣事",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_042.funnyOut",
++      "zhTW": "聊得太投入忘記茶水已經涼透了，喝下第一口同時打了個小哆嗦。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_043.good",
++      "zhTW": "一起整理舊信件回味相識那天",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_043.goodOut",
++      "zhTW": "溫柔回憶湧上心頭，關係更穩。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_043.funny",
++      "zhTW": "翻出舊速寫一起看",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_043.funnyOut",
++      "zhTW": "翻出一張當年畫得像芋頭的速寫，兩人笑到差點把茶盞碰歪。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_044.good",
++      "zhTW": "挑最甜的一籃果實帶回家分食",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_044.goodOut",
++      "zhTW": "滿屋果香與笑聲，格外溫馨。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_044.funny",
++      "zhTW": "搖樹採果",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_044.funnyOut",
++      "zhTW": "一顆圓果子從樹上正好滾在頭頂，大家笑說老天爺親自幫忙挑熟的。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_045.good",
++      "zhTW": "主動指點通往大街最近的捷徑",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_045.goodOut",
++      "zhTW": "旅人十分感激，多了一份善緣。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_045.funny",
++      "zhTW": "比手畫腳報路",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_045.funnyOut",
++      "zhTW": "講完左右方向自己卻瞬間糊塗，只好乾脆再陪他走半條街確認。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_046.good",
++      "zhTW": "留下一盞備用風燈避免對方摸黑",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_046.goodOut",
++      "zhTW": "無聲的善意讓冰山裂開一條小縫。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_046.funny",
++      "zhTW": "瀟灑轉身告辭",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_046.funnyOut",
++      "zhTW": "轉身太帥氣撞到門邊的木盾牌，假裝沒事挺直背脊硬撐著走遠。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_047.good",
++      "zhTW": "一起討論剛剛最精彩的轉身動作",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_047.goodOut",
++      "zhTW": "同好聊開心情飛揚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_047.funny",
++      "zhTW": "當場模仿台上身段",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_047.funnyOut",
++      "zhTW": "現場模仿一圈差點扭到小腿肚，好友連忙扶住笑到說不出話。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_048.good",
++      "zhTW": "遞上一壺清涼井水解暑",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_048.goodOut",
++      "zhTW": "這壺水來得正好，好感大增。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_048.funny",
++      "zhTW": "跳下田埂抄近路",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_048.funnyOut",
++      "zhTW": "一不留神踩進鬆軟田埂拔不出靴子，兩人合力拉靴子拉出一陣泥花。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_049.good",
++      "zhTW": "幫對方分擔最後一疊核對工作",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_049.goodOut",
++      "zhTW": "準時一起收工，一路說笑回家。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_049.funny",
++      "zhTW": "比賽誰核對得快",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_049.funnyOut",
++      "zhTW": "核對到一半發現兩人看的是同一份，互望一秒後哭笑不得重頭來過。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_050.good",
++      "zhTW": "幫忙撿回滾落桌邊的銅錢",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_050.goodOut",
++      "zhTW": "素昧平生的小善意格外暖心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_050.funny",
++      "zhTW": "追著銅錢撿",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_050.funnyOut",
++      "zhTW": "銅錢越追滾越遠差點滾進隔壁鋪，路邊小貓還熱情幫忙擋了一腳。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_051.good",
++      "zhTW": "並肩在林間靜坐聽風聲",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_051.goodOut",
++      "zhTW": "不必多話也覺得十分踏實。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_051.funny",
++      "zhTW": "提議比誰坐得久",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_051.funnyOut",
++      "zhTW": "安靜不到三息兩個人的肚子同時響，乾脆笑著起身直奔巷口吃麵。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_052.good",
++      "zhTW": "幫忙按住被風吹亂的長布匹",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_052.goodOut",
++      "zhTW": "避免沾灰，對方連聲稱謝。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_052.funny",
++      "zhTW": "抱起整匹布幫忙收",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_052.funnyOut",
++      "zhTW": "一不小心把自己轉成一捲布粽子，整間裁縫鋪笑聲掀翻屋簷。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_053.good",
++      "zhTW": "悄悄把門軸墊緊避免發出嘎吱聲",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_053.goodOut",
++      "zhTW": "孩子睡得香甜，全家鬆一口氣。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_053.funny",
++      "zhTW": "踮腳悄悄離開",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_053.funnyOut",
++      "zhTW": "剛踮腳要出去就踩到一顆響木球，兩人瞬間石化盯著搖籃屏息。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_054.good",
++      "zhTW": "提醒對方按時歇息別再熬夜",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_054.goodOut",
++      "zhTW": "被關心的感覺讓心裡暖烘烘。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_054.funny",
++      "zhTW": "擺長輩架子訓人早睡",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_054.funnyOut",
++      "zhTW": "結果自己講到一半先連打兩個呵欠，好友立刻把同一句勸告原封退回。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_055.good",
++      "zhTW": "順道幫忙把備用水囊裝滿",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_055.goodOut",
++      "zhTW": "軍營小事卻顯出十分靠得住。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_055.funny",
++      "zhTW": "甩一甩水囊試漏",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_055.funnyOut",
++      "zhTW": "木塞沒塞緊甩起來噴了自己半身，被笑說提前自備自備消暑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_056.good",
++      "zhTW": "撿起一片完好花瓣夾進隨身書卷",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_056.goodOut",
++      "zhTW": "留住這季最柔美的小紀念。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_056.funny",
++      "zhTW": "把花瓣撒向茶盞",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_056.funnyOut",
++      "zhTW": "花瓣剛好飄進茶杯裡轉了三圈，兩人微笑乾脆當作今日的花茶。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_057.good",
++      "zhTW": "在擁擠人群裡各自讓開一步",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_057.goodOut",
++      "zhTW": "維持彼此體面，衝突沒有升級。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_057.funny",
++      "zhTW": "猜對方方向搶先閃身",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_057.funnyOut",
++      "zhTW": "兩人居然往同一個方向連續讓三次，像跳雙人小舞步一樣尷尬定格。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_058.good",
++      "zhTW": "一同祈願麾下眾人平安順遂",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_058.goodOut",
++      "zhTW": "心意相通，情義更加沉穩。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_058.funny",
++      "zhTW": "上前添一把香",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_058.funnyOut",
++      "zhTW": "香煙一陣歪吹把兩人燻得同時閉眼，邊擦眼角邊笑說神明肯定聽見了。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_059.good",
++      "zhTW": "一起挑中兩本互相推薦的好書",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_059.goodOut",
++      "zhTW": "收穫滿滿，約好下回交換心得。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_059.funny",
++      "zhTW": "一口氣買回兩本",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_059.funnyOut",
++      "zhTW": "興沖沖買回家發現書櫃早有一本，乾脆笑著當成紀念藏書多收一套。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_060.good",
++      "zhTW": "幫忙拉穩略微晃動的渡船跳板",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_060.goodOut",
++      "zhTW": "眾人安穩上船，互留美好印象。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_060.funny",
++      "zhTW": "逞快跳上船",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_060.funnyOut",
++      "zhTW": "自己最後一腳差點沒踏穩跳板，船上陌生人齊齊伸手扶住笑開懷。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_061.good",
++      "zhTW": "陪對方逛完新開的小攤",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_061.goodOut",
++      "zhTW": "滿載好物，越聊越投緣。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_061.funny",
++      "zhTW": "抄小路趕去看雜耍",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_061.funnyOut",
++      "zhTW": "太貪看雜耍差點拐錯巷子，兩人繞一大圈才回到起點大笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_062.good",
++      "zhTW": "分享剛聽來的季節傳聞",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_062.goodOut",
++      "zhTW": "話匣子打開，越來越熟悉。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_062.funny",
++      "zhTW": "壓低聲音賣關子講傳聞",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_062.funnyOut",
++      "zhTW": "自己把傳聞裡的人名記反了，講到一半尷尬改口喝茶壓驚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_063.good",
++      "zhTW": "替對方擦亮剛用完的木槍",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_063.goodOut",
++      "zhTW": "並肩操練默契十足。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_063.funny",
++      "zhTW": "耍一招收槍花式",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_063.funnyOut",
++      "zhTW": "收槍太快差點甩到自己的草帽，結拜手足笑到雙手扶膝。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_064.good",
++      "zhTW": "端出一盤切好的新鮮瓜果",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_064.goodOut",
++      "zhTW": "滿屋融融，備感貼心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_064.funny",
++      "zhTW": "親手切瓜分給大家",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_064.funnyOut",
++      "zhTW": "不小心切得大小差了一倍，大家搶最大的那塊笑鬧起來。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_065.good",
++      "zhTW": "點一份對方最愛的家常菜",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_065.goodOut",
++      "zhTW": "簡單一頓飯吃得特別溫暖。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_065.funny",
++      "zhTW": "幫忙端菜上桌",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_065.funnyOut",
++      "zhTW": "誤把隔壁桌的芥醬菜端上來，同時嗆了一下連喝兩杯溫茶。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_066.good",
++      "zhTW": "幫忙接住差點滾落的紙傘",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_066.goodOut",
++      "zhTW": "互相點頭致謝，初識順利。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_066.funny",
++      "zhTW": "幫忙撐開傘試試",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_066.funnyOut",
++      "zhTW": "順手撐開才發現傘面畫隻大胖鴨，路邊兩人都忍不住微笑起來。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_067.good",
++      "zhTW": "主動把用完的註解借對方看",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_067.goodOut",
++      "zhTW": "客氣接過，敵意悄悄淡了些。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_067.funny",
++      "zhTW": "翻開附註一起看",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_067.funnyOut",
++      "zhTW": "翻開剛好夾著自己醜醜的塗鴉，瞬間搶回來臉紅到耳根。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_068.good",
++      "zhTW": "指點哪段河岸風平好歇腳",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_068.goodOut",
++      "zhTW": "對方受用，相處輕鬆自在。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_068.funny",
++      "zhTW": "踢顆石子打水漂",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_068.funnyOut",
++      "zhTW": "邊說邊不小心踢到小石子濺水花，兩人同時退半步護住靴尖。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_069.good",
++      "zhTW": "替對方確認新修好的護腕尺寸",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_069.goodOut",
++      "zhTW": "合手穩當，彼此更加放心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_069.funny",
++      "zhTW": "幫忙戴上護腕",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_069.funnyOut",
++      "zhTW": "套反左右手揮起來像划船，鐵匠在旁也跟著笑出聲。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_070.good",
++      "zhTW": "一起整理完散亂的課堂竹簡",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_070.goodOut",
++      "zhTW": "省時又整齊，心情清爽。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_070.funny",
++      "zhTW": "一口氣抱起竹簡去收",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_070.funnyOut",
++      "zhTW": "綁繩結時不小心把兩卷捆一起，拉開時竹簡嘩啦啦滾滿桌面。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_071.good",
++      "zhTW": "提走對方手裡最重的那一袋米",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_071.goodOut",
++      "zhTW": "默默分擔，家人笑容滿面。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_071.funny",
++      "zhTW": "幫忙把菜塞進袋裡",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_071.funnyOut",
++      "zhTW": "不小心把蔥露在袋外一路拍臉，回家身上帶著清爽蔥香。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_072.good",
++      "zhTW": "讓出靠窗通風較好的長凳",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_072.goodOut",
++      "zhTW": "對方舒坦不少，連聲道謝。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_072.funny",
++      "zhTW": "坐下試試長凳舒不舒服",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_072.funnyOut",
++      "zhTW": "自己一不小心坐歪滑了一吋，立刻裝沒事坐得筆直。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_073.good",
++      "zhTW": "找片陰涼草地安靜對坐吹風",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_073.goodOut",
++      "zhTW": "壓力全消，友誼愈加清朗。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_073.funny",
++      "zhTW": "搖竹枝製造涼風",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_073.funnyOut",
++      "zhTW": "頭頂葉子落下一隻小甲蟲，兩人彈跳半尺高又假裝冷靜。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_074.good",
++      "zhTW": "順手提醒對方鞍帶略鬆",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_074.goodOut",
++      "zhTW": "實事求是，彼此多了一分敬意。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_074.funny",
++      "zhTW": "蹲下示範怎麼綁緊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_074.funnyOut",
++      "zhTW": "講完才發現自己的綁腿也鬆了，默默蹲下重綁不再多看一眼。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_075.good",
++      "zhTW": "替對方繫好新袍衣帶",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_075.goodOut",
++      "zhTW": "溫柔合身，彼此心裡甜甜的。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_075.funny",
++      "zhTW": "搶著幫忙繫好",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_075.funnyOut",
++      "zhTW": "低頭太專心漏繫最後一條帶子，對看一秒笑著重新繫整齊。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_076.good",
++      "zhTW": "找出對方尋覓許久的舊遊記",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_076.goodOut",
++      "zhTW": "喜出望外，直誇眼力真好。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_076.funny",
++      "zhTW": "憑記憶抽一冊給對方",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_076.funnyOut",
++      "zhTW": "結果拿的是同系列最後一冊，趕緊又把第一冊補找回來。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_077.good",
++      "zhTW": "順手替對方多留一條長凳位",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_077.goodOut",
++      "zhTW": "同看熱鬧好戲，暢快一整晚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_077.funny",
++      "zhTW": "使勁拍手叫好",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_077.funnyOut",
++      "zhTW": "拍手太激動碰翻自己的炒豆布包，兩人邊彎腰撿邊笑到流淚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_078.good",
++      "zhTW": "提醒夜裡北面風大記得添衣",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_078.goodOut",
++      "zhTW": "細心叮嚀讓人覺得格外踏實。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_078.funny",
++      "zhTW": "逆著風喊一聲道別",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_078.funnyOut",
++      "zhTW": "自己說完立刻被一陣風吹亂髮，趕緊按住頭盔笑著快步走下樓。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_079.good",
++      "zhTW": "幫忙把門口的重包袱抬進堂內",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_079.goodOut",
++      "zhTW": "素昧平生也能交到好感。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_079.funny",
++      "zhTW": "一把提起竹籠",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_079.funnyOut",
++      "zhTW": "提太猛以為很重結果是空竹籠，差點舉過頭頂引來整堂微笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_080.good",
++      "zhTW": "一起替新開的花盆換上鬆土",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_080.goodOut",
++      "zhTW": "滿手泥香，生活格外踏實。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_080.funny",
++      "zhTW": "捏點泥巴逗對方",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_080.funnyOut",
++      "zhTW": "不小心一點泥巴點在對方鼻尖，對望一笑乾脆互相再點一點。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_081.good",
++      "zhTW": "在花樹下約定下季再來小聚",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_081.goodOut",
++      "zhTW": "豪情滿懷，留下美好期盼。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_081.funny",
++      "zhTW": "高舉酒杯祝賀",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_081.funnyOut",
++      "zhTW": "舉杯慶祝卻不小心灑出幾滴在袖，兩人笑說連衣裳也要沾點春氣。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_082.good",
++      "zhTW": "協助歸檔兩疊最雜亂的舊冊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_082.goodOut",
++      "zhTW": "效率翻倍，彼此留下好口碑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_082.funny",
++      "zhTW": "自創分類法重排",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_082.funnyOut",
++      "zhTW": "分類完才發現反著放了一整排，悄悄轉正彼此默契保守秘密。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_083.good",
++      "zhTW": "一起細看銅器邊緣辨出真品",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_083.goodOut",
++      "zhTW": "省下冤枉錢，佩服彼此眼力。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_083.funny",
++      "zhTW": "湊到最近處細看",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_083.funnyOut",
++      "zhTW": "看太近鼻子差點碰到銅面起霧，兩人同時往後退一步哈哈笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_084.good",
++      "zhTW": "分享一把乾爽抹布擦拭弓把",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_084.goodOut",
++      "zhTW": "小小友善開啟一段新交情。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_084.funny",
++      "zhTW": "試拉一下弓弦",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_084.funnyOut",
++      "zhTW": "一拉弓弦發出怪怪的嗡嗡低音，兩人認認真真研究半天是哪鬆了。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_085.good",
++      "zhTW": "幫忙把剛摘好的青菜綁成整齊束",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_085.goodOut",
++      "zhTW": "收工特別快，晚餐格外香甜。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_085.funny",
++      "zhTW": "幫忙趕雞",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_085.funnyOut",
++      "zhTW": "沒注意背後有隻花雞偷啄籃邊，全家追著小雞在田埂笑成一圈。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_086.good",
++      "zhTW": "順手把門口垂下的竹簾撩高",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_086.goodOut",
++      "zhTW": "通風又敞亮，病患心情也變好。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_086.funny",
++      "zhTW": "幫忙掛竹簾",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_086.funnyOut",
++      "zhTW": "竹簾沒掛穩輕輕蓋回自己頭頂，對方趕緊上前幫忙扶起忍笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_087.good",
++      "zhTW": "進堂前彼此確認簡冊沒拿漏",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_087.goodOut",
++      "zhTW": "萬無一失，展現絕佳搭檔感。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_087.funny",
++      "zhTW": "翻開簡冊再清點",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_087.funnyOut",
++      "zhTW": "一翻開裡面居然夾著半塊脆餅，趕緊合起來裝作非常嚴肅。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_088.good",
++      "zhTW": "幫忙按住桌腳讓對方順利釘穩",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_088.goodOut",
++      "zhTW": "瞬間變熟，獲得真摯道謝。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_088.funny",
++      "zhTW": "對著刨花吹一口氣",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_088.funnyOut",
++      "zhTW": "木屑飄進鼻孔害人連打了兩噴嚏，差點震歪剛放上去的墨斗。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_089.good",
++      "zhTW": "一起確認倉窗木栓扣得嚴密",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_089.goodOut",
++      "zhTW": "防潮穩妥，雙方都放心不少。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_089.funny",
++      "zhTW": "順手把倉門鎖上",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_089.funnyOut",
++      "zhTW": "鎖完門才發現抹布還關在裡面，只好無奈再轉開鐵鎖拿出來。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_090.good",
++      "zhTW": "挑幾顆熟透甜果一起回家分享",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_090.goodOut",
++      "zhTW": "平淡日常裡滿是溫柔幸福。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_090.funny",
++      "zhTW": "專挑青的果子嘗",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_090.funnyOut",
++      "zhTW": "同時咬下一口酸的那顆五官皺起，相視笑著把甜的推給對方。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_091.good",
++      "zhTW": "安靜輪流替熟睡孩子拉好小被",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_091.goodOut",
++      "zhTW": "滿室祥和，心底無比安穩。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_091.funny",
++      "zhTW": "硬撐著陪守夜",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_091.funnyOut",
++      "zhTW": "不小心打呵欠大聲到自己嚇一跳，立刻捂嘴盯著搖籃一動不動。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_092.good",
++      "zhTW": "順道提醒今日哪攤有新鮮貨",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_092.goodOut",
++      "zhTW": "實惠又開心，交情穩定升溫。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_092.funny",
++      "zhTW": "講起今天街上的趣聞",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_092.funnyOut",
++      "zhTW": "講得太起勁錯過了自己要去的巷口，只好笑著回頭再走一遍。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_093.good",
++      "zhTW": "靜心祈求全家歲歲平安順遂",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_093.goodOut",
++      "zhTW": "心境安穩，家人格外親厚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_093.funny",
++      "zhTW": "學孩子蹦著起身",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_093.funnyOut",
++      "zhTW": "起身時衣角勾到草墊拖了一小步，趕緊端正擺好彼此憋笑出門。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_094.good",
++      "zhTW": "點一壺兩人當年最愛的陳茶",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_094.goodOut",
++      "zhTW": "往事如昨，義氣愈發濃厚。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_094.funny",
++      "zhTW": "搶先坐到對方的老位子",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_094.funnyOut",
++      "zhTW": "才喝一半發現兩人各坐反了位置，笑稱反正都是同一間老茶館。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_095.good",
++      "zhTW": "各自安靜結帳不刻意挑釁",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_095.goodOut",
++      "zhTW": "保有分寸，沒有鬧出難看場子。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_095.funny",
++      "zhTW": "替對方拿帽子",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_095.funnyOut",
++      "zhTW": "結果發現彼此拿錯了對方的帽子，站在門口僵硬互換後各奔東西。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_096.good",
++      "zhTW": "提醒前方樹根濕滑記得繞步",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_096.goodOut",
++      "zhTW": "避免摔倒，彼此印象非常好。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_096.funny",
++      "zhTW": "比劃著示範怎麼走",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_096.funnyOut",
++      "zhTW": "比劃太大結果手肘輕輕磕到樹幹，揉著手肘硬擠出一個優雅微笑。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_097.good",
++      "zhTW": "泡上一壺暖茶並拿出自備小點",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_097.goodOut",
++      "zhTW": "像回家般自在，友誼長存。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_097.funny",
++      "zhTW": "幫忙找茶罐",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_097.funnyOut",
++      "zhTW": "找茶罐找半天居然就在眼前桌上，好友笑著幫忙遞過去解救。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_098.good",
++      "zhTW": "並肩去早市挑一件實用小物",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_098.goodOut",
++      "zhTW": "輕輕鬆鬆收穫滿滿好心情。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_098.funny",
++      "zhTW": "拉對方去挑杯子",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_098.funnyOut",
++      "zhTW": "兩人竟然買了同一款模樣逗趣的茶杯，乾脆宣布這就是專屬搭檔標記。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_099.good",
++      "zhTW": "順手把書卷外頭鬆線重新綁緊",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_099.goodOut",
++      "zhTW": "愛書之人最懂這份細心。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_099.funny",
++      "zhTW": "幫忙打個特別牢的結",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_099.funnyOut",
++      "zhTW": "綁成一個特別複雜解不開的死結，兩個人對著那團線陷入沉思。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_100.good",
++      "zhTW": "迎著晚風約定未來並肩走到底",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_100.goodOut",
++      "zhTW": "豪氣又溫暖，情分寫進心裡。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    },
++    {
++      "key": "life.duo.du_100.funny",
++      "zhTW": "擺個帥氣姿勢",
++      "screen": "life-duo",
++      "maxWidth": 16,
++      "note": "小互動選項"
++    },
++    {
++      "key": "life.duo.du_100.funnyOut",
++      "zhTW": "同時擺好帥氣姿勢卻被飛鳥打斷，仰天大笑覺得這一天真夠棒。",
++      "screen": "life-duo",
++      "maxWidth": 40,
++      "note": "選完後的結果句"
++    }
++  ]
++}
+diff --git a/tests/FriendshipActionEngine.test.ts b/tests/FriendshipActionEngine.test.ts
+index c11fac8659..512e907ac6 100644
+--- a/tests/FriendshipActionEngine.test.ts
++++ b/tests/FriendshipActionEngine.test.ts
+@@ -31,10 +31,10 @@ function newEngine() {
+ export function createFriendshipActionEngineSuite(): TestSuite {
+     const suite = new TestSuite('FriendshipActionEngine (友誼行為結算 PROG-2-9954)');
+ 
+-    suite.test('權重表可解析：48 項（含生活圈自動連續劇 3 項）、delta 整數且在 ±30 內', () => {
++    suite.test('權重表可解析：50 項（含生活圈自動連續劇 3 項、小互動 2 項）、delta 整數且在 ±30 內', () => {
+         const { table } = loadTable();
+         const defs = Object.values(table.actions);
+-        assert.equals(defs.length, 48);
++        assert.equals(defs.length, 50);
+         assert.isTrue(defs.every((d) => Number.isInteger(d.delta) && Math.abs(d.delta) <= 30));
+     });
+ 
+diff --git a/tests/LifeDuo.test.ts b/tests/LifeDuo.test.ts
+new file mode 100644
+index 0000000000..a50d872b87
+--- /dev/null
++++ b/tests/LifeDuo.test.ts
+@@ -0,0 +1,108 @@
++/**
++ * 小互動 100：年齡與學府生擋關、關係分類、挑選、二選一、好感每季上限。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import {
++    DUO_GOOD_ACTION_ID, DUO_MET_ACTION_ID, duoAllowed, duoBeats, duoItemsFor, isRomanceDuo, pickDuo,
++    type DuoFile, type DuoItem, type DuoPerson, type DuoRelation,
++} from '../assets/scripts/core/systems/LifeDuoModel';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const readJson = (file: string) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data', file), 'utf8'));
++const data = readJson('life-duo100.json') as DuoFile;
++const person = (age?: number, extra: Partial<DuoPerson> = {}): DuoPerson => ({ alive: true, student: false, age, ...extra });
++const rels: DuoRelation[] = ['stranger', 'known', 'friend', 'spouse', 'sworn', 'foe', 'family'];
++const places = Array.from(new Set(data.items.map((i) => i.place).concat(Object.values(data.placeAlias))));
++
++export function createLifeDuoSuite(): TestSuite {
++    const suite = new TestSuite('LifeDuo (小互動 100)');
++
++    suite.test('資料 100 則、編號不重複、七種關係都有、兩個結果都有字', () => {
++        assert.equals(100, data.items.length);
++        assert.equals(100, new Set(data.items.map((i) => i.id)).size);
++        assert.equals(7, new Set(data.items.map((i) => i.rel)).size);
++        for (const i of data.items) assert.isTrue(!!(i.a && i.b && i.good && i.goodOut && i.funny && i.funnyOut), i.id);
++    });
++
++    suite.test('守門：有人未滿 18 一律挑不到感情類；未滿 16、年齡不明、學府生、亡者什麼都挑不到', () => {
++        const romance = data.items.filter(isRomanceDuo);
++        assert.isTrue(romance.length >= data.items.filter((i) => i.rel === 'spouse').length);
++        for (const place of places) {
++            for (const rel of rels) {
++                for (const young of [0, 15, 16, 17]) {
++                    for (const [a, b] of [[person(young), person(30)], [person(30), person(young)]]) {
++                        const got = duoItemsFor(data, place, rel, a, b);
++                        assert.isFalse(got.some(isRomanceDuo), `${place} ${rel} ${young}`);
++                        if (young < 16) assert.equals(0, got.length);
++                    }
++                }
++                for (const bad of [person(undefined), person(30, { student: true }), person(30, { alive: false })]) {
++                    assert.equals(0, duoItemsFor(data, place, rel, person(30), bad).length);
++                }
++            }
++        }
++    });
++
++    suite.test('感情的判定不靠關係欄：親暱動作或字眼也算', () => {
++        const base: DuoItem = { id: 'x', place: 'p', rel: 'family', a: '點頭', b: '點頭', good: '好', goodOut: '好', funny: '笑', funnyOut: '笑' };
++        assert.isFalse(isRomanceDuo(base));
++        assert.isFalse(isRomanceDuo({ ...base, a: '雙手抱胸冷看' }));
++        for (const patch of [{ a: '輕輕擁抱' }, { b: '牽手漫步' }, { rel: 'spouse' as const }, { goodOut: '兩人臉紅了' }]) {
++            assert.isTrue(isRomanceDuo({ ...base, ...patch }));
++            assert.isFalse(duoAllowed({ ...base, ...patch }, person(17), person(40)));
++        }
++    });
++
++    suite.test('挑選：只挑符合關係的、剛演過的不挑、借景場所挑得到', () => {
++        const facts = () => ({ relation: 'stranger' as const, a: person(30), b: person(30) });
++        const picked = pickDuo(data, 'mkt_street', ['a', 'b'], facts, () => 0)!;
++        assert.equals('stranger', picked.item.rel);
++        const all = duoItemsFor(data, 'mkt_street', 'stranger', person(30), person(30)).map((i) => i.id);
++        assert.isTrue(pickDuo(data, 'mkt_street', ['a', 'b'], facts, () => 0, all) === null);
++        const temple = data.items.find((i) => i.place === 'edu_temple')!;
++        assert.isTrue(duoItemsFor(data, data.placeAlias.edu_temple, temple.rel, person(30), person(30)).some((i) => i.id === temple.id));
++        assert.equals(3, duoBeats(picked.item).length);
++    });
++
++    suite.test('session：沒互動過是陌生，互動過算認識；好感每季最多 +4；學府生與孩童標出來', () => {
++        const session = new GameSession();
++        const general = (id: string, age: number) => ({ id, name: id, age, str: 50 } as unknown as GeneralConfig);
++        session.setRosterStore(new InMemoryRosterStore([general('a', 30), general('b', 30), general('kid', 10)]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setFriendshipWeights(readJson('friendship-action-weights.json'));
++        assert.equals('stranger', session.duoFactsOf('a', 'b').relation);
++        assert.equals(10, session.duoFactsOf('a', 'kid').b.age);
++        assert.isFalse(session.duoFactsOf('a', 'nobody').b.alive);
++        const before = session.pairAffinity('a', 'b');
++        session.applyFriendshipAction(DUO_MET_ACTION_ID, 'a', 'b');
++        assert.equals(before, session.pairAffinity('a', 'b'));
++        assert.equals('known', session.duoFactsOf('a', 'b').relation);
++        const family = (session as unknown as { _family: { get(id: string): unknown } })._family;
++        const realGet = family.get.bind(family);
++        family.get = (id: string) => (id === 'b' ? { kind: 'spouse' } : realGet(id));
++        assert.equals('spouse', session.duoFactsOf('a', 'b').relation);
++        family.get = realGet;
++        for (let i = 0; i < 6; i++) session.applyFriendshipAction(DUO_GOOD_ACTION_ID, 'a', 'b');
++        assert.equals(before + 4, session.pairAffinity('a', 'b'));
++        assert.equals('known', session.duoFactsOf('b', 'a').relation);
++        (session as unknown as { _academyRecord: unknown })._academyRecord = { committed: { childId: 'b', graduated: false } };
++        assert.isTrue(session.duoFactsOf('a', 'b').b.student);
++    });
++
++    suite.test('選後圖示看結果、不用愛心；仇人不冒音符；大街湊人不受影響', () => {
++        const read = (file: string) => fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/life/cocos', file), 'utf8');
++        const player = read('LifeMiniPlayer.ts');
++        const choose = player.slice(player.indexOf('public chooseDuo'), player.indexOf('public choose(choice'));
++        assert.isFalse(choose.includes('heart'));
++        assert.isTrue(choose.includes('this.o.duo.pick(index)') && choose.includes('good ?'));
++        assert.isTrue(read('LifeProtoScene.ts').includes('this.pickPlainMiniFor(STREET_SCENE_ID, [x, y])?.score'));
++        for (const item of data.items.filter((i) => i.rel === 'foe')) assert.isTrue(duoBeats(item).every((b) => b.ia !== 'music' && b.ib !== 'music'), item.id);
++    });
++
++    return suite;
++}
