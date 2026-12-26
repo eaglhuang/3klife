@@ -22,6 +22,8 @@ const DARK_EDGE = '#4d4635';
 
 const cardsReskinned = new WeakSet<Node>();
 const glyphsWithIcon = new WeakSet<Node>();
+/** 未解鎖格收起來的部位字（右上角已經寫了部位） */
+const glyphsHidden = new WeakSet<Node>();
 interface CellText { name: string; size: number; color: string; w: number; h: number; wrap?: boolean }
 /**
  * 舊裝備內容的小字原本 13，放進分頁後看不清；放大並換亮色。直拿 1 單位約 0.62 css，字 20 約 12 css。
@@ -135,7 +137,8 @@ export function applyEquipCellLook(root: Node): void {
             const label = glyph.getComponent(Label);
             if (!showIcon) {
                 const gear = glyph.getChildByName('GearIcon');
-                if (gear?.active) { gear.active = false; if (label?.isValid) label.enabled = true; }
+                if (gear?.active) gear.active = false;
+                if (label?.enabled) { label.enabled = false; glyphsHidden.add(glyph); }
                 continue;
             }
             if (glyph.getChildByName('GearIcon')?.active) continue;
@@ -156,9 +159,10 @@ export function restoreEquipCellLook(root: Node): void {
             { color: hex(DARK_BOTTOM), offset: 1 },
         ], { cornerRadius: 10, borderWidth: 2, borderColor: hex(DARK_EDGE) });
         for (const glyph of findGlyphLabels(card)) {
+            const label = glyph.getComponent(Label);
+            if (glyphsHidden.has(glyph)) { glyphsHidden.delete(glyph); if (label) label.enabled = true; }
             if (!glyphsWithIcon.has(glyph)) continue;
             glyphsWithIcon.delete(glyph);
-            const label = glyph.getComponent(Label);
             ds3Icon(glyph, null, ICON_SIZE, 0, 0, (shown) => { if (label?.isValid) label.enabled = !shown; });
         }
     }
