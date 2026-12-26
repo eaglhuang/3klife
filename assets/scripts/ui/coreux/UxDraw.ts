@@ -56,6 +56,8 @@ export interface UxButton extends UxRect {
     offPaint?: UxPaintSpec & { text: string; sub?: string };
     /** 套共用材質（MaterialPlate 的白瓷 porcelain）；材質圖載到前或載不到時照 paint 畫。沒給＝與原本相同 */
     material?: MaterialKind;
+    /** 材質圖染色與字色（危險確認鈕用）；沒給＝原色 */
+    materialTint?: { plate: string; ink: string; shadow: string };
 }
 export type UxButtonMark = 'check' | 'cross' | 'ffwd';
 /** 有 mark 時標籤右移量與圖示邊長（設計單位）：Painter 與版面算寬度共用 */

@@ -21,6 +21,8 @@ export interface MaterialPlateOptions {
     kind: MaterialKind;
     /** Overrides the material of the screen scope. */
     material?: string;
+    /** Multiplies the art with this colour and replaces the ink (a red confirm button on the same art). */
+    tint?: { plate: string; ink: string; shadow: string };
     /** Visual size in design units when it differs from the node (a bigger touch area). */
     width?: number;
     height?: number;
@@ -29,6 +31,8 @@ export interface MaterialPlateOptions {
     /** Child names whose sprites are tinted with the ink colour (drawn glyphs). */
     ink?: readonly string[];
     disabled?: boolean;
+    /** css px per local unit, when an ancestor is scaled (UxPage painters). Defaults to the screen scale. */
+    cssScale?: number;
 }
 
 @ccclass('MaterialPlate')
@@ -37,6 +41,7 @@ export class MaterialPlate extends Component {
     private _pressed = false;
     private _listening = false;
     private _seq = 0;
+    private _tinted = false;
 
     static attach(node: Node, options: MaterialPlateOptions): MaterialPlate | null {
         const plate = node.getComponent(MaterialPlate) ?? node.addComponent(MaterialPlate);
@@ -68,7 +73,7 @@ export class MaterialPlate extends Component {
         if (!id) return;
         const seq = ++this._seq;
         const kit = await PremiumKit.load();
-        const spec = kit?.material(id);
+        const spec = tonedMaterial(kit?.material(id), this._opts);
         if (!kit || !spec || !this.node?.isValid) return;
         const state = this.state;
         const frame = await kit.materialFrame(id, this._opts.kind, state);
@@ -79,6 +84,10 @@ export class MaterialPlate extends Component {
         sprite.node.setSiblingIndex(0);
         sprite.type = Sprite.Type.SLICED;
         sprite.spriteFrame = frame;
+        const tone = this._opts.tint;
+        // Pooled nodes are reused: put the colour back once the tint is gone.
+        if (tone || this._tinted) sprite.color = hexColor(tone?.plate ?? '#ffffff');
+        this._tinted = !!tone;
         this._layout();
 
         const ink = materialInk(spec, this._opts.kind, state);
@@ -101,7 +110,7 @@ export class MaterialPlate extends Component {
             if (!kit || !plate.isValid) return;
             const region = kit.material(id)?.regions?.[this._opts.kind];
             // Design units per texture pixel for corners that must not stretch.
-            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * currentScreenCssScale());
+            const unit = 1 / (kit.manifest.kit.texturePxPerCssPx * (this._opts.cssScale ?? currentScreenCssScale()));
             const layout = region
                 ? layoutMaterialSprite(region, width, height, unit)
                 : slotLayout(plate.getComponent(Sprite)?.spriteFrame ?? null, width, height, unit);
@@ -175,6 +184,13 @@ export class MaterialPlate extends Component {
         this._pressed = pressed;
         void this.refresh();
     }
+}
+
+/** The material with the ink of the tinted plate; unchanged without a tint. */
+function tonedMaterial<T extends { inks: Record<string, { color: string; shadow: string }> } | null | undefined>(spec: T, opts: MaterialPlateOptions): T {
+    const tone = opts.tint;
+    if (!spec || !tone) return spec;
+    return { ...spec, inks: { ...spec.inks, [opts.kind]: { ...spec.inks[opts.kind], color: tone.ink, shadow: tone.shadow } } };
 }
 
 /** Premium-kit slot art has no shadow margin: three-slice art scales by height, nine-slice keeps its corners. */

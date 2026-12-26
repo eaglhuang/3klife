@@ -70,6 +70,11 @@ export const BUTTON = {
  */
 export const MAIN_GLAZE: ButtonPaint = { fill: '#1f6f8e', edge: '#d9b45a', line: 3, radius: PILL, text: '#fffaf0', sub: '#fffaf0' };
 
+/** 危險鈕按過一次後的「確定」樣式：紅底白字 */
+export const CONFIRM_RED: ButtonPaint = { fill: '#b8332e', edge: '#7c1d1a', line: 3, radius: PILL, text: '#ffffff', sub: '#ffffff' };
+/** 同上，套白瓷材質的鈕：把同一張白瓷圖染紅（MaterialPlate 的 tint），不另畫 */
+export const CONFIRM_TINT = { plate: '#d8403a', ink: '#ffffff', shadow: '#6b1512' } as const;
+
 /** 向量小圖示：折線座標是 0～1（左上原點）；line＝描線、fill＝填滿 */
 type GlyphDef = { line?: number[][]; fill?: number[][] };
 function ring(cx: number, cy: number, r: number, n = 20): number[] {

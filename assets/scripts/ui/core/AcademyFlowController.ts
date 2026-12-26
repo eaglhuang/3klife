@@ -533,6 +533,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 待收新牌的決定視窗開著時：被攔下的原動作（只放記憶體）；null＝沒開 */
     private _drawGuard: { action: AcademyActionPayload; cardId: string; confirmGiveUp: boolean; view: AcademyTacticReplaceViewState } | null = null;
+    /** 手牌面板「放棄新牌」按過一次時的那張待收牌 id：再按一次才丟；null＝沒按過 */
+    private _declineArmed: string | null = null;
     /** QA 快進中：不攔抽牌（沒有人可以回答視窗） */
     private _qaRunning = false;
 
@@ -594,7 +596,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             { buttonId: 'btnAcInterrupt', handler: () => { void this.resolveInterrupt(); } },
             { buttonId: 'btnAcDebate', handler: () => { void this.playDebate(); } },
             { buttonId: 'btnAcSkip', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); } },
-            { buttonId: 'btnAcDecline', handler: () => { void this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); } },
+            { buttonId: 'btnAcDecline', handler: () => { void this.tapDecline(); } },
             { buttonId: 'btnAcEventA', handler: () => { void this.pickEventOption('A'); } },
             { buttonId: 'btnAcEventB', handler: () => { void this.pickEventOption('B'); } },
             { buttonId: 'btnAcEventC', handler: () => { void this.pickEventOption('C'); } },
@@ -684,6 +686,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         this._formation = null;
         this._replace = null;
         this._drawGuard = null;
+        this._declineArmed = null;
         this._hideReplace();
         this._summerEventOpen = false;
         for (const extra of [this._reviewHost, this._formationHost, this._replaceHost, this._summerEventHost, this._eventHost, this._midtermHost]) if (extra) extra.node.active = false;
@@ -1179,6 +1182,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 外出／療養入口：只在可操作的回合打開選單（outingwire） */
     public openOuting(): void {
+        this._declineArmed = null;
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._outingOpen = true;
         this._markOnboarding('outing');
@@ -1236,6 +1240,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 夏訓入口鈕：打開方針選擇（flowwire 接 #3890） */
     public openSummerSelect(): void {
+        this._declineArmed = null;
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._summerSelectOpen = true;
         this._markOnboarding('summer');
@@ -1286,6 +1291,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 學識點商店入口（flowwire 接 #3871）：打開停在買戰法第一頁 */
     public openShop(): void {
+        this._declineArmed = null;
         if (this._mode !== 'idle' || this._busy || !this._snapshot()) return;
         this._shop = { tab: 'tactic', page: 0 };
         this._markOnboarding('shop');
@@ -1589,6 +1595,10 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             shop: this._shop,
             prayer: this._prayer?.panel ? { view: this._prayer.view, plan: this._prayer.plan } : null,
         }, this._lookup);
+        if (this._declineArmed !== null && yingchuanStateOf(snap as AcademyStateSnapshot).pendingCard?.id === this._declineArmed) {
+            view.texts.acDeclineLabel = this._t('pendingcard.give_up_confirm');
+            view.actives.btnAcDeclineConfirm = true;
+        }
         // 新頁（coreux）要的內容跟舊畫面同一份 view 算出，apply 之前先備好，頁面重畫時直接讀
         this._sessionExtra = academySessionExtraOf({
             view,
@@ -1615,6 +1625,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const before = this._store.read();
         if (!before) return false;
         if (this._holdForPendingCard(before, action)) return false;
+        this._declineArmed = null;
         this._markOnboardingForAction(action, this._onboardingHint(before.committed));
         this._busy = true;
         this._line = '';
@@ -1727,6 +1738,19 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._deps.stage?.playTrain(this._sessionHost, trained.fx, before.committed.stats, trained.after.stats, trained.names, reward);
         }
         return true;
+    }
+
+    /** 手牌面板的「放棄新牌」：第一次只把鈕換成確認字樣（紅底），再按一次才丟 */
+    public async tapDecline(): Promise<void> {
+        const snap = this._snapshot();
+        const pending = snap ? yingchuanStateOf(snap as AcademyStateSnapshot).pendingCard : null;
+        if (this._busy || this._mode !== 'idle' || !pending) return;
+        if (this._declineArmed !== pending.id) {
+            this._declineArmed = pending.id;
+            this._refreshSession();
+            return;
+        }
+        await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' });
     }
 
     /**
@@ -2002,6 +2026,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     }
 
     public toggleLedger(open?: boolean): void {
+        this._declineArmed = null;
         this._ledgerOpen = open ?? !this._ledgerOpen;
         if (this._ledgerOpen) this._markOnboarding('ledger');
         this._refreshSession();
@@ -2921,7 +2946,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             case 'interrupt': await this.resolveInterrupt(); return;
             case 'debate': await this.playDebate(); return;
             case 'skip': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'SKIP' }); return;
-            case 'decline': await this.act({ actionType: 'GIMMICK_INTERACT', selectedOptionId: 'DECLINE' }); return;
+            case 'decline': await this.tapDecline(); return;
             case 'prayerOk': await this.dismissPrayer(); return;
             case 'outinghelp': if (this._outingResult) { this._outingResult.helpOpen = !this._outingResult.helpOpen; this._refreshSession(); } return;
             case 'outingresult': this._outingResult = null; this._refreshSession(); return;
