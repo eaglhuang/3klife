@@ -1,0 +1,54 @@
+{
+  "task": "PROG-2-9911",
+  "requests": [
+    {
+      "key": "battle.timelimit.left",
+      "zhTW": "剩 {0} 回合",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "回合牌：時限快到，{0} 是剩餘回合數"
+    },
+    {
+      "key": "battle.timelimit.last",
+      "zhTW": "最後一回合",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "回合牌：最後一回合"
+    },
+    {
+      "key": "battle.timelimit.lose",
+      "zhTW": "時間到就算輸",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "回合牌第二行，小字"
+    },
+    {
+      "key": "battle.timelimit.goal",
+      "zhTW": "打下任一個就贏",
+      "screen": "battle",
+      "maxWidth": 14,
+      "note": "展開框標題；任一個＝下面列的敵城或敵將"
+    },
+    {
+      "key": "battle.timelimit.goal_last",
+      "zhTW": "這回合打下任一個才贏",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "展開框標題，最後一回合用"
+    },
+    {
+      "key": "battle.timelimit.foe_city",
+      "zhTW": "敵城",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "展開框列名"
+    },
+    {
+      "key": "battle.timelimit.foe_general",
+      "zhTW": "敵將",
+      "screen": "battle",
+      "maxWidth": 4,
+      "note": "展開框列名"
+    }
+  ]
+}
