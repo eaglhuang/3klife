@@ -166,21 +166,6 @@
             "styleSlot": "action.util.label"
           }
         ]
-      },
-      {
-        "type": "container",
-        "name": "UltimatePopup",
-        "id": "ultimatePopup",
-        "widget": {
-          "left": 8,
-          "bottom": 146
-        },
-        "width": 220,
-        "height": 0,
-        "skinSlot": "action.popup.bg",
-        "active": false,
-        "_doc": "奧義技能選擇彈窗。SP滿時點擊大圓觸發 → active:true + Tween高度展開(技能數×56+16)。點擊外部關閉。",
-        "children": []
       }
     ]
   },
