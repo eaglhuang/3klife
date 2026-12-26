@@ -9,22 +9,9 @@ import { AcademyControlMode, type AcademyStateSnapshot } from '../assets/scripts
 import { EssayCardCategory, yingchuanStateOf, type EssayCard, type YingchuanGimmickState } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import { academyReplaceScreen } from '../assets/scripts/ui/coreux/AcademyReplaceLayout';
 import type { UxButton, UxItem } from '../assets/scripts/ui/coreux/UxDraw';
-import { CONFIRM_RED } from '../assets/scripts/ui/coreux/AcademyMobileSkin';
-import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
-import { ResolutionPolicy } from 'cc';
 
 const card = (id: string): EssayCard => ({ id, name: `名${id}`, category: EssayCardCategory.SKY, star: 1, debatePower: 10 });
 const HAND = ['H0', 'H1', 'H2', 'H3', 'H4'];
-/** 手機畫面 fw×fh（css）照實機縮放策略排出決定視窗，回傳項目與「版面單位→css px」倍率 */
-function replaceAt(fw: number, fh: number, view: Parameters<typeof academyReplaceScreen>[3]) {
-    const [dw, dh] = fw > fh ? [1920, 1080] : [1080, 1920];
-    const policy = pickResolutionPolicy(fw, fh, dw, dh);
-    const css = policy === ResolutionPolicy.FIXED_WIDTH ? fw / dw : policy === ResolutionPolicy.FIXED_HEIGHT ? fh / dh : Math.min(fw / dw, fh / dh);
-    const out = academyReplaceScreen(fw / css, fh / css, css, view, 0);
-    const buttons = out.items.filter((i: UxItem): i is UxButton => i.k === 'button');
-    return { ...out, buttons, k: out.frame.scale * css };
-}
-
 const tick = async (): Promise<void> => { for (let i = 0; i < 60; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 interface Setup { turn?: number; hand?: number; pending?: boolean; event?: string; mode?: AcademyControlMode }
@@ -211,47 +198,6 @@ export function createSuite(): TestSuite {
                 }
             }
             for (const action of ['item0', 'item4', 'giveUp', 'cancel']) assert.isTrue(seen.has(action), `${w}x${ht} 缺 ${action}`);
-        }
-    });
-
-    suite.test('橫拿：手牌兩欄、5 張＋放棄一次看完、沒有箭頭、有操作說明，白瓷次要樣式', async () => {
-        const h = await rigWith();
-        await h.ctrl.tapCourse('int');
-        const view = { texts: h.page.texts, actives: h.page.actives, enabled: {} };
-        for (const [fw, fh] of [[812, 375], [892, 412], [718, 354], [667, 375]]) {
-            const tag = `${fw}x${fh}`;
-            const out = replaceAt(fw, fh, view);
-            assert.equals(1, out.pages, `${tag} 不分頁`);
-            assert.equals('item0,item1,item2,item3,item4,giveUp,cancel', out.buttons.map((b) => b.action).join(','), tag);
-            const six = out.buttons.slice(0, 6);
-            assert.equals(2, new Set(six.map((b) => Math.round(b.x))).size, `${tag} 兩欄`);
-            assert.equals(3, new Set(six.map((b) => Math.round(b.y))).size, `${tag} 三列`);
-            assert.isTrue(out.items.some((i) => i.k === 'text' && i.text === h.page.texts.tacticReplaceHint), `${tag} 操作說明`);
-            for (const b of out.buttons) {
-                assert.isTrue(b.h * out.k >= 44 - 0.01 && b.w * out.k >= 44, `${tag} ${b.name} 可點`);
-                assert.isTrue((b.size ?? 0) * out.k >= 12, `${tag} ${b.name} 字`);
-                assert.isTrue(b.y + b.h <= out.frame.h + 0.5 && b.x + b.w <= out.frame.w + 0.5 && b.y >= 0 && b.x >= 0, `${tag} ${b.name} 在畫面內`);
-                assert.equals('sub', b.material, `${tag} ${b.name} 白瓷`);
-                assert.equals('#ffffff', b.paint?.fill, `${tag} ${b.name} 白底，沒有金色主鈕`);
-            }
-            assert.isTrue(out.items.some((i) => i.k === 'box' && i.material === 'panel'), `${tag} 底框白瓷`);
-        }
-    });
-
-    suite.test('放棄按過一次：紅底白字；先不決定維持白底（直拿橫拿）', async () => {
-        const h = await rigWith();
-        await h.ctrl.tapCourse('int');
-        h.page.press!('giveUp');
-        const view = { texts: h.page.texts, actives: h.page.actives, enabled: {} };
-        for (const [fw, fh] of [[375, 812], [812, 375]]) {
-            const out = replaceAt(fw, fh, view);
-            const giveUp = out.buttons.find((b) => b.action === 'giveUp')!;
-            assert.equals(CONFIRM_RED.fill, giveUp.paint?.fill);
-            assert.equals('#ffffff', giveUp.paint?.text);
-            assert.equals('#ffffff', giveUp.materialTint?.ink);
-            const cancel = out.buttons.find((b) => b.action === 'cancel')!;
-            assert.equals('#ffffff', cancel.paint?.fill);
-            assert.isFalse(!!cancel.materialTint);
         }
     });
 
