@@ -4,8 +4,8 @@
  *
  * 核心（cutinCore）只回答「現在這一刻畫面該長怎樣」；這裡只負責把取樣結果畫出來：
  *   dim → 黑色暗幕、letterbox → 上下黑邊、imageKey / prev* → 分鏡圖與淡入前一格、
- *   scale / shake → 圖的縮放與震動、flash / burst → 閃白與爆發光、文字 → 底部武將名與奧義名。
- * 疊層是獨立的全螢幕節點，蓋在戰場最上層、攔截點擊（點一下跳到收尾爆發），播完自毀。
+ *   scale / shake → 圖的縮放與震動、flash → 閃白、收尾 → 刀光與立繪衝出（UltOutroTimeline）、文字 → 底部武將名與奧義名。
+ * 疊層是獨立的全螢幕節點，蓋在戰場最上層、攔截點擊（點一下直接結束特寫），播完自毀。
  * 時間用真實時鐘，不吃 dt：戰場暫停時 director 的 dt 被壓到幾乎為 0，疊層仍要照常播。
  *
  * Unity 對照：像一個 Timeline Director 掛在全螢幕 Canvas 上，Time.unscaledDeltaTime 驅動。
@@ -17,7 +17,8 @@ import { slideEnterProgress } from '../../battle/shared/ReduceMotionGate';
 import { battleSkillSourceLabel } from '../../shared/BattleSkillPresentation';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { PLACEHOLDER_CUTIN_IMAGE_KEY, collectFlashColors, computeSafeInsets, fitCutinTitle, flashColorKey, layoutBustSlot, layoutCutinText } from '../../shared/cutin/cutinSupport';
-import { burstBaseSize, burstGlowLayers, burstScaleAt, lightenChannel } from '../../shared/cutin/cutinBurstGlow';
+import { sampleOutro } from './UltOutroTimeline';
+import { makeFxSprite, ultFxFrame, type FxSprite } from './UltFxFrames';
 
 const { ccclass } = _decorator;
 
@@ -81,6 +82,11 @@ const SKILL_FONT = 0.052;
 /** 黑邊往畫面外多畫的比例：安全區讓畫布比螢幕小時，邊緣不漏圖 */
 const BAR_BLEED = 1;
 const TEXT_MARGIN = 24;
+/** 收尾刀光的傾角（度）與粗細（佔畫面短邊） */
+const BLADE_ANGLE = 20;
+const BLADE_THICKNESS = 0.09;
+/** 開場這段時間內的點擊不算跳過：避免按奧義鈕那一下順手跳掉 */
+const SKIP_GUARD_SECONDS = 0.15;
 /** 暫代演出的速度線在入場後淡出所需秒數 */
 const SPEED_FADE_SECONDS = 0.8;
 
@@ -109,56 +115,18 @@ function makeImage(name: string, layer: number): { node: Node; sprite: Sprite; o
   return { node, sprite, opacity };
 }
 
-/**
- * 純色節點（暗幕、閃白、黑邊、爆發光）。Graphics 的顏色在 fill() 當下就烘進頂點，
- * 事後改 fillColor 不會變色，所以換色時要清掉重畫；透明度則走 UIOpacity，不重畫。
- */
+/** 純色節點（暗幕、閃白、黑邊）。用 Sprite 不用 Graphics：Graphics 實機吃不到 UIOpacity，暗幕 0.68 會變成全黑 */
 interface Solid {
   node: Node;
   opacity: UIOpacity;
-  /** 換色（同色不重畫） */
+  /** 換色 */
   paint(color: Color): void;
 }
 
-function makeSolid(name: string, layer: number, width: number, height: number, anchorY: number, shape: 'rect' | 'circle' = 'rect'): Solid {
-  const node = makeNode(name, layer, width, height);
-  node.getComponent(UITransform)!.setAnchorPoint(0.5, anchorY);
-  const g = node.addComponent(Graphics);
-  const opacity = node.addComponent(UIOpacity);
-  opacity.opacity = 0;
-  let key = '';
-  const paint = (color: Color): void => {
-    const next = `${color.r},${color.g},${color.b}`;
-    if (next === key) return;
-    key = next;
-    g.clear();
-    if (shape === 'circle') {
-      // 爆光：多層柔光＋衝擊波環（PROG-2-9419），不再是硬邊平塗實心圓
-      for (const layer of burstGlowLayers(Math.min(width, height) / 2)) {
-        const c = new Color(
-          lightenChannel(color.r, layer.lighten),
-          lightenChannel(color.g, layer.lighten),
-          lightenChannel(color.b, layer.lighten),
-          Math.round(layer.alpha * 255),
-        );
-        g.circle(0, 0, layer.radius);
-        if (layer.kind === 'ring') {
-          g.lineWidth = layer.lineWidth ?? 1;
-          g.strokeColor = c;
-          g.stroke();
-        } else {
-          g.fillColor = c;
-          g.fill();
-        }
-      }
-      return;
-    }
-    g.fillColor = new Color(color.r, color.g, color.b, 255);
-    g.rect(-width / 2, -height * anchorY, width, height);
-    g.fill();
-  };
-  paint(new Color(255, 255, 255, 255));
-  return { node, opacity, paint };
+function makeSolid(name: string, layer: number, width: number, height: number, anchorY: number): Solid {
+  const fx = makeFxSprite(name, layer, width, height, ultFxFrame('flat'), new Color(255, 255, 255, 255));
+  fx.node.getComponent(UITransform)!.setAnchorPoint(0.5, anchorY);
+  return { node: fx.node, opacity: fx.opacity, paint: (color) => { fx.sprite.color = new Color(color.r, color.g, color.b, 255); } };
 }
 
 /** 放射漸層貼圖：執行期只生成一次並快取（64x64，小尺寸拉伸；不佔 CHAR 圖集） */
@@ -228,7 +196,12 @@ interface OverlayParts {
   dim: Solid;
   /** 每種閃光色一個節點（建立時畫一次，之後只調透明度）；key = flashColorKey */
   flash: Map<string, Solid>;
-  burst: Solid;
+  /** 收尾刀光：外層暖光、內層白芯 */
+  blade: { node: Node; glow: FxSprite; core: FxSprite };
+  /** 立繪衝出時的殘影 */
+  ghost: { node: Node; sprite: Sprite; opacity: UIOpacity };
+  /** 收尾秒數（未縮放） */
+  outroSeconds: number;
   barTop: Node;
   barBottom: Node;
   textRoot: Node;
@@ -262,6 +235,8 @@ export class UltCutinDriver extends Component {
   private _skipped = false;
   private _resolve: ((outcome: UltCutinOutcome) => void) | null = null;
   private _countedActive = false;
+  private _outroAt: number | null = null;
+  private _outroFrom: { x: number; y: number; hero: number; title: number; big: number } | null = null;
 
   public setup(player: CutinPlayer, parts: OverlayParts, frames: CutinFrameLookup, playCue: CutinCuePlayer | undefined, resolve: (outcome: UltCutinOutcome) => void): void {
     this._player = player;
@@ -281,10 +256,10 @@ export class UltCutinDriver extends Component {
     this._finish();
   }
 
-  /** 點一下：跳到收尾爆發（之後仍會接著播完收尾，再回到奧義特效） */
+  /** 點一下：直接收掉特寫，回戰場看傷害結算 */
   public requestSkip(): void {
-    if (!this._player || this._finished) return;
-    this._player.skip(nowSeconds() - this._startedAt);
+    if (!this._player || this._finished || nowSeconds() - this._startedAt < SKIP_GUARD_SECONDS) return;
+    this.forceFinish();
   }
 
   protected update(): void {
@@ -373,10 +348,51 @@ export class UltCutinDriver extends Component {
     speed.node.setPosition(ox + (1 - enter) * p.viewW * 0.25, oy, 0);
   }
 
+  /** 收尾：刀光掃過 → 招名淡出 → 立繪帶殘影衝出，暗幕退掉回到戰場。位置都從進收尾前的最後一格接著走 */
+  private _applyOutro(s: CutinSample, p: OverlayParts): void {
+    const now = nowSeconds();
+    this._outroAt ??= now;
+    if (!this._outroFrom) {
+      const cur = p.imageCur;
+      this._outroFrom = { x: cur.node.position.x, y: cur.node.position.y, hero: cur.opacity.opacity, title: p.textOpacity.opacity, big: p.placeholder?.opacity.opacity ?? 0 };
+      if (p.placeholder && cur.sprite.spriteFrame) {
+        const from = cur.node.getComponent(UITransform)!;
+        p.ghost.sprite.spriteFrame = cur.sprite.spriteFrame;
+        p.ghost.node.getComponent(UITransform)!.setContentSize(from.width, from.height);
+        p.ghost.node.angle = cur.node.angle;
+        p.ghost.node.setScale(cur.node.scale);
+      }
+    }
+    const from = this._outroFrom;
+    const o = sampleOutro(now - this._outroAt, p.outroSeconds, p.reduceMotion);
+    // 專屬分鏡是滿版圖，衝出去會露邊，只淡出；半身像才帶殘影衝出
+    const dash = p.placeholder ? o.dash * p.viewW : 0;
+    const slope = Math.tan(BLADE_ANGLE * Math.PI / 180);
+    p.imageCur.node.setPosition(from.x + dash, from.y + dash * slope, 0);
+    p.imageCur.opacity.opacity = Math.round(from.hero * o.heroAlpha);
+    const lag = dash * 0.6;
+    p.ghost.node.setPosition(from.x + lag, from.y + lag * slope, 0);
+    p.ghost.opacity.opacity = dash > 0 ? Math.round(from.hero * o.heroAlpha * 0.4) : 0;
+    p.imagePrev.opacity.opacity = 0;
+    p.textOpacity.opacity = Math.round(from.title * o.titleAlpha);
+    if (p.placeholder) p.placeholder.opacity.opacity = Math.round(from.big * o.titleAlpha);
+    if (p.speed) p.speed.opacity.opacity = 0;
+    p.dim.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.dim)) * 255);
+    for (const layer of p.flash.values()) layer.opacity.opacity = 0;
+    const bars = Math.max(0, Math.min(1, s.letterbox));
+    const barY = (bars + (bars > 0 ? BAR_BLEED : 0)) / (1 + BAR_BLEED);
+    p.barTop.setScale(1, barY, 1);
+    p.barBottom.setScale(1, barY, 1);
+    p.blade.node.setScale(Math.max(0.001, o.bladeSweep), 1, 1);
+    p.blade.glow.opacity.opacity = Math.round(o.bladeAlpha * 200);
+    p.blade.core.opacity.opacity = Math.round(o.bladeAlpha * 255);
+  }
+
   private _apply(s: CutinSample, p: OverlayParts): void {
     const shakeScale = p.viewH / REFERENCE_HEIGHT;
     const ox = s.shakeX * shakeScale;
     const oy = s.shakeY * shakeScale;
+    if (s.phase === 'outro' || s.phase === 'ended') { this._applyOutro(s, p); return; }
     // 前一格先畫在下面，當作淡入的底
     this._applyImage(p.imagePrev, s.prevImageKey, s.prevPanelAlpha, s.scale, ox, oy, p);
     if (p.placeholder) this._applyBust(p, s, ox, oy);
@@ -391,12 +407,6 @@ export class UltCutinDriver extends Component {
       p.placeholder.node.setPosition(ox, oy, 0);
     }
     if (p.speed) this._applySpeed(p, s, ox, oy);
-
-    // 爆發光：從中心放大並淡出
-    p.burst.paint(toColor(s.burstColor));
-    p.burst.opacity.opacity = Math.round(Math.max(0, Math.min(1, s.burstAlpha)) * 255);
-    const burstScale = burstScaleAt(s.burstProgress);
-    p.burst.node.setScale(burstScale, burstScale, 1);
 
     // 閃光：只有目前這個顏色的節點亮，其餘歸零；不重畫 Graphics（重畫會讓頂點 alpha 變 1，PROG-2-10829）
     const flashKey = flashColorKey(s.flashColor);
@@ -437,10 +447,22 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   const imageCur = makeImage(`${ULT_CUTIN_NODE}Cur`, layer);
   const dim = makeSolid(`${ULT_CUTIN_NODE}Dim`, layer, viewW, viewH, 0.5);
   dim.paint(new Color(0, 0, 0, 255));
-  // 爆光基準半徑跟螢幕「高」走（不是寬），寬螢幕才不會被放大到蓋滿（PROG-2-10829）
-  // 直拿時高遠大於寬，改跟寬走，否則整個畫面只剩一顆大圓
-  const burstSize = burstBaseSize(viewW, viewH);
-  const burst = makeSolid(`${ULT_CUTIN_NODE}Burst`, layer, burstSize, burstSize, 0.5, 'circle');
+  // 收尾刀光：放射漸層拉成細長條，兩頭自然收尖；從左下往右上掃，所以縮放以左端為準
+  const bladeLen = Math.sqrt(viewW * viewW + viewH * viewH) * 1.1;
+  const bladeThick = Math.min(viewW, viewH) * BLADE_THICKNESS;
+  const bladeNode = makeNode(`${ULT_CUTIN_NODE}Blade`, layer, 0, 0);
+  const bladePart = (name: string, thick: number, color: Color): FxSprite => {
+    const fx = makeFxSprite(`${ULT_CUTIN_NODE}${name}`, layer, bladeLen, thick, getRadialFlashFrame(), color);
+    fx.node.setPosition(bladeLen / 2, 0, 0);
+    bladeNode.addChild(fx.node);
+    return fx;
+  };
+  const bladeGlow = bladePart('BladeGlow', bladeThick, new Color(255, 180, 92, 255));
+  const bladeCore = bladePart('BladeCore', bladeThick * 0.3, new Color(255, 250, 232, 255));
+  const bladeRad = BLADE_ANGLE * Math.PI / 180;
+  bladeNode.angle = BLADE_ANGLE;
+  bladeNode.setPosition(-Math.cos(bladeRad) * bladeLen / 2, -Math.sin(bladeRad) * bladeLen / 2, 0);
+  const ghost = makeImage(`${ULT_CUTIN_NODE}Ghost`, layer);
   const flash = new Map<string, Solid>();
   // 閃光層一律是中央放射漸層（PROG-2-10912 收尾、PROG-2-11034 入場分鏡），邊緣羽化、不整屏
   const panelKeys = new Set(config.panels.map((p) => flashColorKey(p.flashColor ?? [1, 1, 1])));
@@ -528,13 +550,14 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     speedParts = makeSpeedLines(`${ULT_CUTIN_NODE}SpeedLines`, layer, viewW, viewH);
   }
 
-  // 由下往上：暗幕（蓋在戰場上）→ 前一格 → 目前這格（暫代時為半身像）→ 速度線 → 奧義名 → 爆發光 → 閃白 → 黑邊 → 文字
+  // 由下往上：暗幕（蓋在戰場上）→ 前一格 → 目前這格（暫代時為半身像）→ 速度線 → 奧義名 → 刀光 → 閃白 → 黑邊 → 文字
   root.addChild(dim.node);
   root.addChild(imagePrev.node);
+  root.addChild(ghost.node);
   root.addChild(imageCur.node);
   if (speedParts) root.addChild(speedParts.node);
   if (placeholderParts) root.addChild(placeholderParts.node);
-  root.addChild(burst.node);
+  root.addChild(bladeNode);
   for (const solid of flash.values()) root.addChild(solid.node);
   root.addChild(barTop.node);
   root.addChild(barBottom.node);
@@ -543,7 +566,9 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
   return {
     root, imageCur, imagePrev, dim,
     flash,
-    burst,
+    blade: { node: bladeNode, glow: bladeGlow, core: bladeCore },
+    ghost,
+    outroSeconds: 0,
     barTop: barTop.node, barBottom: barBottom.node,
     textRoot, textOpacity, nameLabel, skillLabel, textStrip,
     placeholder: placeholderParts,
@@ -552,6 +577,12 @@ function buildParts(parent: Node, config: CutinConfig, viewW: number, viewH: num
     reduceMotion,
     viewW, viewH, barMax, textHeight,
   };
+}
+
+/** 收尾實際秒數：重播與組合奧義會把整段壓短，收尾等比縮 */
+function outroSecondsOf(config: CutinConfig, played: number): number {
+  const full = config.intro.duration + config.panels.reduce((sum, p) => sum + p.hold, 0) + config.outro.duration;
+  return config.outro.duration * Math.min(1, full > 0 ? played / full : 1);
 }
 
 /**
@@ -586,6 +617,7 @@ export function playUltCutin(args: UltCutinPlayArgs): Promise<UltCutinOutcome> {
     const viewW = host?.width || visible.width || 1920;
     const viewH = host?.height || visible.height || 1080;
     const parts = buildParts(args.parent, args.config, viewW, viewH, !!args.placeholder, args.placeholderStyle, reduce);
+    parts.outroSeconds = outroSecondsOf(args.config, player.duration);
     args.parent.addChild(parts.root);
     parts.root.setPosition(new Vec3(0, 0, 0));
 

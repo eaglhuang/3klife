@@ -266,7 +266,7 @@ export function buildPlaceholderCutinConfig(generalId: string, generalName: stri
       },
     ],
     textOverlays: [{ panelIndex: 0, delay: 0.1, fadeIn: 0.133, generalName, skillName }],
-    outro: { duration: 0.35, flashFrames: 3, flashColor: [0.86, 0.94, 1], burstColor: [0.47, 0.75, 1], letterboxOut: 0.2 },
+    outro: { duration: 0.3, flashFrames: 3, flashColor: [0.86, 0.94, 1], letterboxOut: 0.12 },
     speed: 1,
     replay: { duration: 0.8, panelIndices: [0], playVoice: false },
     letterboxMax: 44 / 720,
