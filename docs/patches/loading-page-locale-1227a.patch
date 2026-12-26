@@ -1,0 +1,138 @@
+diff --git a/assets/scripts/ui/loading/LoadingHeroModel.ts b/assets/scripts/ui/loading/LoadingHeroModel.ts
+index 0b3332b7f..59d1f9ab4 100644
+--- a/assets/scripts/ui/loading/LoadingHeroModel.ts
++++ b/assets/scripts/ui/loading/LoadingHeroModel.ts
+@@ -29,6 +29,14 @@ export function loadingHeroText(
+     };
+ }
+ 
++/** 台詞、稱號、小提示只有繁中；其他語系整塊不顯示，不混中文 */
++export function loadingHasText(locale: string): boolean {
++    return locale === 'zh-TW';
++}
++
++/** 哪幾塊有字；沒有的塊不佔高度 */
++export interface LoadingHeroParts { readonly title: boolean; readonly quote: boolean; readonly hint: boolean }
++
+ /** 一次載入只挑一條；系統與歷史兩池，含藏起來的詞就跳過 */
+ export function pickLoadingHint(
+     content: { categories?: Partial<Record<string, readonly string[]>> } | null | undefined, random: () => number = Math.random,
+@@ -52,13 +60,19 @@ export interface LoadingHeroLayout {
+ }
+ 
+ /** width、height＝安全區內可用大小；回傳以它的中心為原點、y 向上 */
+-export function loadingHeroLayout(width: number, height: number): LoadingHeroLayout {
++export function loadingHeroLayout(
++    width: number, height: number, parts: LoadingHeroParts = { title: true, quote: true, hint: true },
++): LoadingHeroLayout {
+     const { line, pad, gap, bar } = LOADING_HERO;
+     const portrait = height >= width;
+     // 台詞與提示各最多三行；矮畫面退成兩行
+     const textLines = height >= 340 ? 3 : 2;
+     const nameH = 36;
+-    const panelH = pad * 2 + nameH + line + gap + textLines * line + gap + textLines * line + gap + bar + 4 + line;
++    const titleH = parts.title ? line : 0;
++    const quoteH = parts.quote ? textLines * line : 0;
++    const hintH = parts.hint ? textLines * line : 0;
++    const after = (size: number): number => (size ? size + gap : 0);
++    const panelH = pad * 2 + nameH + titleH + gap + after(quoteH) + after(hintH) + bar + 4 + line;
+     const panelW = portrait ? width - gap * 2 : Math.round(width * 0.56);
+     const h = portrait ? panelH : Math.min(panelH, height);
+     const panel = {
+@@ -77,9 +91,9 @@ export function loadingHeroLayout(width: number, height: number): LoadingHeroLay
+         return box;
+     };
+     const name = take(nameH);
+-    const title = take(line, gap);
+-    const quote = take(textLines * line, gap);
+-    const hint = take(textLines * line, gap);
++    const title = take(titleH, gap);
++    const quote = take(quoteH, quoteH ? gap : 0);
++    const hint = take(hintH, hintH ? gap : 0);
+     const barBox = take(bar, 4);
+     const percent = take(line);
+     return { hero, panel, name, title, quote, hint, bar: barBox, percent, textLines };
+diff --git a/assets/scripts/ui/loading/LoadingHeroPage.ts b/assets/scripts/ui/loading/LoadingHeroPage.ts
+index e8bd6b729..09fd66f28 100644
+--- a/assets/scripts/ui/loading/LoadingHeroPage.ts
++++ b/assets/scripts/ui/loading/LoadingHeroPage.ts
+@@ -83,7 +83,8 @@ export class LoadingHeroPage {
+         const host = this.node.parent!;
+         const inset = uiHostInsets(host);
+         const px = uiPx(1);
+-        const css = loadingHeroLayout((size.width - inset.left - inset.right) / px, (size.height - inset.top - inset.bottom) / px);
++        const parts = { title: !!this._view?.title, quote: !!this._view?.quote, hint: !!this._hint };
++        const css = loadingHeroLayout((size.width - inset.left - inset.right) / px, (size.height - inset.top - inset.bottom) / px, parts);
+         const cx = (inset.left - inset.right) / 2;
+         const cy = (inset.bottom - inset.top) / 2;
+         return { full: { w: size.width, h: size.height }, css, at: (b) => ({ x: cx + b.x * px, y: cy + b.y * px, w: b.w * px, h: b.h * px }) };
+@@ -107,8 +108,8 @@ export class LoadingHeroPage {
+         const shown = this._view;
+         if (shown) {
+             write('Name', shown.name, css.name, LOADING_HERO.name, true, false);
+-            write('Title', shown.title, css.title, LOADING_HERO.text, false, false);
+-            write('Quote', loadingClamp(shown.quote, css.quote.w, css.textLines, estimateTextWidth), css.quote, LOADING_HERO.text, true, true);
++            if (shown.title) write('Title', shown.title, css.title, LOADING_HERO.text, false, false);
++            if (shown.quote) write('Quote', loadingClamp(shown.quote, css.quote.w, css.textLines, estimateTextWidth), css.quote, LOADING_HERO.text, true, true);
+         }
+         if (this._hint) {
+             const hint = `${uiString({ key: 'ui.mingjing.loading.tip_label', zhTW: '小提示' })}：${this._hint}`;
+diff --git a/assets/scripts/ui/scenes/LoadingScene.ts b/assets/scripts/ui/scenes/LoadingScene.ts
+index 94394ad12..878cc1fa1 100644
+--- a/assets/scripts/ui/scenes/LoadingScene.ts
++++ b/assets/scripts/ui/scenes/LoadingScene.ts
+@@ -29,7 +29,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
+ import { sceneLoadingProgressText } from '../core/UIBloodlineMirrorLoading';
+ import { loadGachaLines } from '../core/GachaLines';
+ import { LoadingHeroPage } from '../loading/LoadingHeroPage';
+-import { loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
++import { loadingHasText, loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
+ import { BLOODLINE_MIRROR_LOADING_TIPS_PATH, type LoadingTipsContent } from '../../core/systems/LoadingTips';
+ import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
+ import { battleTr } from '../../core/managers/BattleTr';
+@@ -1814,12 +1814,13 @@ export class LoadingScene extends Component {
+             this._loadingText = (id) => {
+                 const general = (all ?? []).find((g) => g.id === id) ?? { id };
+                 const text = loadingHeroText(general, lines);
+-                return { ...text, name: battleGeneralDisplayName(id, text.name, battleTr) };
++                const local = loadingHasText(services().i18n.currentLocale) ? text : { ...text, title: '', quote: '' };
++                return { ...local, name: battleGeneralDisplayName(id, text.name, battleTr) };
+             };
+             let index = 0;
+             const at = (i: number) => entries[i % entries.length];
+             this._mirrorLoadingShown = at(0);
+-            page.setHint(pickLoadingHint(tips));
++            page.setHint(loadingHasText(services().i18n.currentLocale) ? pickLoadingHint(tips) : '');
+             feed.request(at(0).id);
+             this._paintMirrorHero();
+             if (entries.length > 1) feed.request(at(1).id);
+diff --git a/tests/LoadingHeroPage.test.ts b/tests/LoadingHeroPage.test.ts
+index 6f0c44856..e927efdf6 100644
+--- a/tests/LoadingHeroPage.test.ts
++++ b/tests/LoadingHeroPage.test.ts
+@@ -2,7 +2,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+-import { LOADING_HERO, loadingClamp, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
++import { LOADING_HERO, loadingClamp, loadingHasText, loadingHeroLayout, loadingHeroText, pickLoadingHint, type LoadingBox } from '../assets/scripts/ui/loading/LoadingHeroModel';
+ import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
+ 
+ export function createLoadingHeroPageSuite(): TestSuite {
+@@ -41,5 +41,16 @@ export function createLoadingHeroPageSuite(): TestSuite {
+         assert.isTrue(long.endsWith('…') && estimateTextWidth(long, 18) <= 600);
+     });
+ 
++    suite.test('其他語系沒有台詞稱號提示：那幾塊不佔位，名字與進度照舊', () => {
++        assert.isTrue(loadingHasText('zh-TW'));
++        assert.isFalse(loadingHasText('en') || loadingHasText('ja') || loadingHasText('zh-CN'));
++        const none = { title: false, quote: false, hint: false };
++        for (const [w, h] of [[375, 731], [718, 354]]) {
++            const l = loadingHeroLayout(w, h, none);
++            assert.isTrue(l.panel.h < loadingHeroLayout(w, h).panel.h / 2 && l.quote.h === 0 && l.hint.h === 0);
++            for (const b of [l.name, l.bar, l.percent]) assert.isTrue(Math.abs(b.y - l.panel.y) + b.h / 2 <= l.panel.h / 2 + 0.01, `${w}x${h}`);
++        }
++    });
++
+     return suite;
+ }
