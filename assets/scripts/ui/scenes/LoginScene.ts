@@ -12,6 +12,7 @@ import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
 import { TitleScreenBinder } from '../core/TitleScreenBinder';
 import { currentSearch, runQaBattleEntry } from './QaBattleEntryRunner';
 import { applyQaSaveEntry } from './QaSaveEntry';
+import { applyFirstYearEntry } from './FirstYearEntry';
 import { installQaTime } from '../../core/systems/QaTimeController';
 import { createApiSaveExportPort } from '../../core/services/PlayerSaveExport';
 import { showSaveReattachedNotice, showSaveRecoveryNotice } from '../core/SaveRecoveryNotice';
@@ -47,6 +48,7 @@ export class LoginScene extends Component {
         installQaTime(currentSearch());
         // QA 新手存檔（?qaSave=fresh，只在預覽模式有效）：隔離槽必須在任何讀檔之前啟用
         const qaSaveIsolated = applyQaSaveEntry();
+        applyFirstYearEntry();
         // 直橫屏切換示範（?demo=orientation，PROG-2-12281）：只掛示範畫面，不走標題與其他流程
         if (new URLSearchParams(currentSearch()).get('demo') === 'orientation') {
             this._mountOrientationDemo();

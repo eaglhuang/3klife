@@ -334,6 +334,7 @@ import {
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
 import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
 import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
+import { firstYearFlowConfig, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
 import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
 import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
 import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
@@ -2481,6 +2482,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 舊檔對帳：名冊上有少年版標記卻沒家族紀錄者，補登「開局義子特例」（9194 開局少年改為義子） */
     private _reconcileStarterAdoptees(): void {
+        // 第一年新流程的六少年只是投靠的孩子，不登記義子
+        if (isSixYouthRoster(this._roster.getAll())) return;
         for (const general of this._roster.getAll()) {
             if ((general as { youth?: unknown }).youth && general.id) this._family.seedStarterAdoptee(general.id, this._clock.state.totalSeasonsElapsed);
         }
@@ -5321,8 +5324,42 @@ export class GameSession implements AcademyRecordPort {
         this._mercenaries = createEmptyMercenaryBundle();
     }
 
+    /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
+    public isReworkSave(): boolean {
+        if (!isFirstYearReworkOn()) return false;
+        const roster = this._roster.getAll();
+        return roster.length === 0 || isSixYouthRoster(roster);
+    }
+
+    /** 新流程第一年：主公還是一般百姓 */
+    public isCivilianYear(): boolean {
+        return this.isReworkSave() && this._clock.state.currentYear === 1;
+    }
+
+    /** 新流程開局：只有六位少年（youth 版、不登記義子），沒有十將、紅顏、少主。切換日取代下面的舊開局。 */
+    private async _startNewGameWithSixYouths(seed: number, generals: readonly GeneralConfig[]): Promise<void> {
+        const { youthIds, leadId } = firstYearFlowConfig();
+        const youthConfig = getStarterYouthConfig();
+        const youths = youthIds.map((id) => {
+            const adult = generals.find((general) => general.id === id);
+            if (!adult) throw new Error(`[GameSession] 少年 ${id} 查無成年版資料`);
+            return buildStarterYouth(adult, youthConfig);
+        });
+        if (!youthIds.includes(leadId)) throw new Error(`[GameSession] 帶隊 ${leadId} 不在六少年內`);
+        const letterBeforeNewGame = carryOpeningLetterOnNewGame(this._openingLetter);
+        this.startNewGame(seed);
+        this._openingLetter = letterBeforeNewGame;
+        this._roster.replaceAll(normalizeRosterRoles(youths));
+        // 少年未結業、不能走 setLeadGeneral 的出戰檢查；守城劇情場的特許另接（工項 6）
+        this._leadGeneralId = leadId;
+        if (this._autoSave && this._save) await this.save();
+        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, leadId);
+        this._emit(GAME_SESSION_EVENTS.RosterChanged, this.roster);
+    }
+
     /** 開場流程選用：先驗證資料，再開新局並以六位名將替換名冊；既有 startNewGame 不變。 */
     public async startNewGameWithStarters(seed: number, generals: readonly GeneralConfig[], options: StarterRosterOptions = {}): Promise<void> {
+        if (isFirstYearReworkOn()) return this._startNewGameWithSixYouths(seed, generals);
         const starters = buildStarterRoster(generals, options);
         const coreId = options.coreGeneralId ?? STARTER_CORE_GENERAL_ID;
         const core = starters.find(general => general.id === coreId)!;

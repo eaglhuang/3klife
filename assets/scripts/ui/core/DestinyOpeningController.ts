@@ -8,6 +8,7 @@
  *
  * Unity 對照：Presenter。結果畫面的按鈕只呼叫這裡的方法，畫面層拿 view 重畫。
  */
+import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import type { GachaConfig } from '../../core/models/GachaConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import {
@@ -173,7 +174,8 @@ export class DestinyOpeningController {
     private async _startGame(): Promise<boolean> {
         this._busy = true;
         try {
-            const beautyId = this._deps.beauty?.() ?? null;
+            // 第一年新流程沒有開局紅顏（不抽，也就不顯示「已加入名冊」、不排通知）
+            const beautyId = isFirstYearReworkOn() ? null : this._deps.beauty?.() ?? null;
             const options = this.youthOptions();
             if (this._youthId === null && this._deps.pickYouth && options.length > 0) {
                 this._youthId = await this._deps.pickYouth(options);

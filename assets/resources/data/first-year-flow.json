@@ -1,0 +1,6 @@
+{
+  "firstYearRework": false,
+  "youthIds": ["zhao-yun", "huang-yue-ying", "guo-jia", "cai-yan", "lu-su", "sun-shang-xiang"],
+  "leadId": "zhao-yun",
+  "_note": "第一年改造開關（預設關）；驗收用網址參數 ?firstYear=1（僅預覽模式）。六少年名單與 life-weeks/index.json 一致。"
+}
