@@ -970,7 +970,6 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
         ownedIds,
         secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
         purchasesThisSeason: 0,
-        spentThisSeason: 0,
         turn: s.currentTurn,
         // 速學／敏學：折學費（買完由控制器寫回，換季點數歸零）
         quickLearn: s.quickLearn,

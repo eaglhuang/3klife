@@ -3036,24 +3036,11 @@
             "name": "ShopSeasonDiscount",
             "widget": {
               "left": "3%",
-              "right": "52%",
-              "top": "22%",
-              "bottom": "72%"
-            },
-            "id": "shopSeasonDiscount",
-            "text": "",
-            "styleSlot": "academy.ux.label.small"
-          },
-          {
-            "type": "label",
-            "name": "ShopSeasonSpent",
-            "widget": {
-              "left": "52%",
               "right": "3%",
               "top": "22%",
               "bottom": "72%"
             },
-            "id": "shopSeasonSpent",
+            "id": "shopSeasonDiscount",
             "text": "",
             "styleSlot": "academy.ux.label.small"
           },

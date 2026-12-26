@@ -3,7 +3,7 @@
  * AcademySeasonEndViewModel — 期末加點畫面的 view-model（純資料，不依賴 cc，不接 UI）。
  *
  * 每一列的價格與可買判斷都直接沿用 purchaseTacticFromKnowledge（AcademyGraduationPurchase.ts）的計價：
- * 累計計價 → 提示折扣 → 季折扣 → 單季上限 → 扣點（餘額讀 readKnowledgeLedger）。本檔不自行重寫計價公式。
+ * 累計計價 → 提示折扣 → 季折扣 → 扣點（餘額讀 readKnowledgeLedger）。本檔不自行重寫計價公式。
  * 奧義（secretIds）不可用學識點買，列為 blockedReason='secret'、價格 0。
  * 已學會（learnedIds）列為 blockedReason='learned'、價格 0。
  * 計價異常（invalid-amount）只標記該列為 blockedReason='invalid'，不丟錯、不影響其他列。
@@ -32,8 +32,6 @@ export interface SeasonEndInput {
     readonly ledger: AcademySkillPointLedger;
     /** 本季已買的次數（同季所有戰法共用，驅動累計計價）。 */
     readonly purchasesThisSeason: number;
-    /** 本季已花費的學識點（驅動單季上限）。 */
-    readonly spentThisSeason: number;
     readonly candidates: readonly SeasonEndCandidate[];
     /**
      * 奧義戰法 id：不可用學識點購買。
@@ -46,10 +44,10 @@ export interface SeasonEndInput {
 
 /**
  * 列不可買的原因。'none' 表示可買。
- * 判定順序：secret（奧義）→ learned（已學會）→ purchaseTactic 的 season-cap → insufficient；
+ * 判定順序：secret（奧義）→ learned（已學會）→ insufficient；
  * invalid 為計價異常，只影響該列。
  */
-export type SeasonEndBlockedReason = 'none' | 'insufficient' | 'season-cap' | 'secret' | 'learned' | 'invalid';
+export type SeasonEndBlockedReason = 'none' | 'insufficient' | 'secret' | 'learned' | 'invalid';
 
 export interface SeasonEndRow {
     readonly id: string;
@@ -63,12 +61,6 @@ export interface SeasonEndRow {
 export interface SeasonEndViewModel {
     /** 目前可用學識點。 */
     readonly balance: number;
-    /** 單季花費上限（來自 academy-skill-points.json 的 perSeasonSpendCap）。 */
-    readonly seasonCap: number;
-    /** 本季已花費。 */
-    readonly seasonSpent: number;
-    /** 本季剩餘可花額度（不為負數）。 */
-    readonly seasonRemaining: number;
     readonly rows: readonly SeasonEndRow[];
 }
 
@@ -79,7 +71,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
     // 奧義表由呼叫端傳入（見 SeasonEndInput.secretIds 註解），此處不讀 JSON。
     const secret = new Set<string>(input.secretIds);
     const learned = new Set<string>(input.learnedIds ?? []);
-    const seasonCap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
     const ledger = readKnowledgeLedger(input.ledger);
 
     const rows: SeasonEndRow[] = input.candidates.map((candidate): SeasonEndRow => {
@@ -92,7 +83,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
         // 只試算不入帳：以統一帳本跑一次購買判定，取得價格與可買原因，不採用回傳的新帳本。
         const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
             purchasesThisSeason: input.purchasesThisSeason,
-            spentThisSeason: input.spentThisSeason,
             hintLevel: candidate.hintLevel,
             seasonDiscountPct: candidate.seasonDiscountPct,
         });
@@ -114,9 +104,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
 
     return {
         balance: ledger.balance,
-        seasonCap,
-        seasonSpent: input.spentThisSeason,
-        seasonRemaining: Math.max(0, seasonCap - input.spentThisSeason),
         rows,
     };
 }

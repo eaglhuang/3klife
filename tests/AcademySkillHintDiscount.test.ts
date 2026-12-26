@@ -25,7 +25,6 @@ const vm = (hintLevel: number, facilityLevel = 0): KnowledgeShopViewModel => ({
     facilityLevel,
     tactics: [{ id: 'tactic-fire-scheme', tier: 'medium', hintLevel }],
     purchasesThisSeason: 0,
-    spentThisSeason: 0,
 });
 
 export function createAcademySkillHintDiscountSuite(): TestSuite {
@@ -50,7 +49,7 @@ export function createAcademySkillHintDiscountSuite(): TestSuite {
         assert.equals(21, row.price, 'Lv3 折 30% → 21');
         assert.equals(3, row.hintLevel, '列帶提示等級');
         const paid = purchaseTacticWithKnowledge(ledgerOf(200), 'tactic-fire-scheme', 'medium', {
-            purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 3, seasonDiscountPct: 0,
+            purchasesThisSeason: 0, hintLevel: 3, seasonDiscountPct: 0,
         });
         assert.isTrue(paid.ok, '可成交');
         assert.equals(row.price, paid.price, '預覽價＝實扣價');

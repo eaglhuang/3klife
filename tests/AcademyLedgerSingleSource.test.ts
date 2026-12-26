@@ -53,7 +53,7 @@ export function createAcademyLedgerSingleSourceSuite(): TestSuite {
     suite.test('買戰法與升學堂：從畫面讀到的餘額與扣款後一致（單帳本）', () => {
         const s = fresh();
         const l0 = readSnapshotKnowledgeLedger(s);
-        const bought = purchaseTacticWithKnowledge(l0, 'T1', 'small', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const bought = purchaseTacticWithKnowledge(l0, 'T1', 'small', { purchasesThisSeason: 0});
         assert.isTrue(bought.ok);
         if (!bought.ok) return;
         const after = { ...s, knowledgeLedger: bought.ledger };

@@ -4,7 +4,7 @@
  *
  * 價格與可買判斷仍由 AcademySeasonEndViewModel（→ purchaseTactic）負責；本檔只補：
  * - 主修屬性相關戰法的本季折扣（預覽價，只到季末）。
- * - 本季小結：本季獲得、本季已花、剩餘、戰法欄數。
+ * - 本季小結：本季獲得、餘額、戰法欄數。
  * 實際扣點：走統一帳本（purchaseTacticFromKnowledge → spendKnowledge），季折扣與本檔共用 applySeasonDiscount，預覽價＝實扣價。
  */
 import seasonBuyJson from '../../../../resources/data/academy-season-buy.json';
@@ -146,7 +146,7 @@ export function buySeasonTacticFromSnapshot(
     candidate: { readonly id: string; readonly tier: AcademySkillTier; readonly hintLevel?: number },
     _mainStat: AcademyStatKey | null,
     _tacticStatOf: (id: string) => AcademyStatKey | null,
-    options: { purchasesThisSeason: number; spentThisSeason: number; turn?: number },
+    options: { purchasesThisSeason: number; turn?: number },
 ): SeasonBuyPurchaseResult {
     const ledger = readSnapshotKnowledgeLedger(snapshot);
     const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
@@ -164,8 +164,6 @@ export function buySeasonTacticFromSnapshot(
 export interface SeasonBuySummary {
     /** 本季獲得的學識點（帳本累計獲得 − 季初累計獲得，不為負） */
     readonly earnedThisSeason: number;
-    readonly spentThisSeason: number;
-    readonly remainingCap: number;
     readonly balance: number;
     readonly learnedCount: number;
     readonly tacticSlotsMax: number;
@@ -178,14 +176,10 @@ export function seasonBuySummary(input: {
     /** 統一帳本或舊三欄帳本皆可（只讀 earned、balance）。 */
     ledger: Pick<AcademySkillPointLedger, 'balance' | 'earned'>;
     seasonStartEarned: number;
-    spentThisSeason: number;
-    seasonCap: number;
     learnedCount: number;
 }): SeasonBuySummary {
     return {
         earnedThisSeason: Math.max(0, input.ledger.earned - input.seasonStartEarned),
-        spentThisSeason: Math.max(0, input.spentThisSeason),
-        remainingCap: Math.max(0, input.seasonCap - input.spentThisSeason),
         balance: input.ledger.balance,
         learnedCount: Math.max(0, input.learnedCount),
         tacticSlotsMax: ACADEMY_TACTIC_SLOTS,

@@ -35,7 +35,6 @@ export interface AcademySkillPointConfig {
     /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
     cumulativeStepPct: number;
     /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
-    perSeasonSpendCap: number;
     maxSkillLevel: number;
 }
 
@@ -131,14 +130,6 @@ export function cumulativeLearnPrice(tier: AcademySkillTier, level: number, purc
     const base = skillLearnPrice(tier, level);
     const step = ACADEMY_SKILL_POINT_CONFIG.cumulativeStepPct;
     return Math.round((base * (100 + step * purchasesThisSeason)) / 100);
-}
-
-/**
- * PM 裁定 12/07 第 3 點：單季花費上限。已花 spentThisSeason、再買 price 之後仍不超過 perSeasonSpendCap 才回 true。
- */
-export function withinSeasonCap(spentThisSeason: number, price: number): boolean {
-    if (!Number.isFinite(spentThisSeason) || !Number.isFinite(price) || spentThisSeason < 0 || price < 0) return false;
-    return spentThisSeason + price <= ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
 }
 
 /**

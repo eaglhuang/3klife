@@ -40,7 +40,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         const base = cumulativeLearnPrice('medium', 1, 0);
         const price = applySeasonDiscount(base, pct);
         const r = purchaseTacticFromKnowledge(ledgerWith(100), 'T-A', 'medium', {
-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: pct, turn: 12,
+            purchasesThisSeason: 0, seasonDiscountPct: pct, turn: 12,
         });
         assert.isTrue(r.ok);
         if (!r.ok) return;
@@ -53,16 +53,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         assert.equals(12, last.turn);
     });
 
-    suite.test('結業購買：餘額不足與單季上限時帳本原物件不變', () => {
+    suite.test('結業購買：只看餘額，不足時帳本原物件不變', () => {
         const poor = ledgerWith(1);
-        const r1 = purchaseTacticFromKnowledge(poor, 'T', 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r1 = purchaseTacticFromKnowledge(poor, 'T', 'medium', { purchasesThisSeason: 0 });
         assert.isTrue(!r1.ok && r1.reason === 'insufficient');
         assert.isTrue(r1.ledger === poor, '帳本不變');
-        const rich = ledgerWith(500);
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        const r2 = purchaseTacticFromKnowledge(rich, 'T', 'small', { purchasesThisSeason: 0, spentThisSeason: cap });
-        assert.isTrue(!r2.ok && r2.reason === 'season-cap');
-        assert.isTrue(r2.ledger === rich);
+        const r2 = purchaseTacticFromKnowledge(ledgerWith(500), 'T', 'large', { purchasesThisSeason: 5 });
+        assert.isTrue(r2.ok, '同季買再多次，有點數就能買');
     });
 
     suite.test('季末預覽：價格已含主修折扣，預覽價＝實扣價', () => {
@@ -70,13 +67,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         const statOf = (id: string) => (id === 'M' ? 'int' as const : 'str' as const);
         const pct = seasonDiscountPctOf(5);
         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', statOf, {
-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            purchasesThisSeason: 0, secretIds: [],
             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }, { id: 'N', tier: 'medium', hintLevel: 2 }],
         });
         assert.equals(pct, rows[0].seasonDiscountPct);
         assert.equals(pct, rows[1].seasonDiscountPct, '季折扣依學堂等級，與戰法屬性無關');
         for (const row of rows) {
-            const bought = buySeasonTacticFromSnapshot(snapshot, row, 'int', statOf, { purchasesThisSeason: 0, spentThisSeason: 0 });
+            const bought = buySeasonTacticFromSnapshot(snapshot, row, 'int', statOf, { purchasesThisSeason: 0});
             assert.isTrue(bought.ok);
             if (!bought.ok) return;
             assert.equals(row.price, bought.price, `${row.id} 預覽價＝實扣價`);
@@ -94,11 +91,11 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         assert.isTrue(price < base);
         const snapshot = { knowledgeLedger: ledgerWith(price), academyPointsMigrated: true, facilityLevel: 5 };
         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            purchasesThisSeason: 0, secretIds: [],
             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }],
         });
         assert.isTrue(rows[0].affordable);
-        const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0});
         assert.isTrue(bought.ok);
         if (bought.ok) assert.equals(0, bought.knowledgeLedger.balance);
     });
@@ -106,13 +103,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     suite.test('單一來源：已遷移存檔以 knowledgeLedger 為準，舊 academyPoints 不影響餘額；未遷移舊檔讀舊點數', () => {
         const migrated = { knowledgeLedger: ledgerWith(5), academyPoints: { balance: 999, earned: 999, spent: 0 }, academyPointsMigrated: true };
         const rows = previewSeasonBuyFromSnapshot(migrated, null, () => null, {
-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            purchasesThisSeason: 0, secretIds: [],
             candidates: [{ id: 'L', tier: 'medium', hintLevel: 0 }],
         });
         assert.isTrue(!rows[0].affordable && rows[0].blockedReason === 'insufficient');
         const legacy = { academyPoints: { balance: 80, earned: 80, spent: 0 } };
         assert.equals(80, readSnapshotKnowledgeLedger(legacy).balance);
-        const bought = buySeasonTacticFromSnapshot(legacy, { id: 'L', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const bought = buySeasonTacticFromSnapshot(legacy, { id: 'L', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
         assert.isTrue(bought.ok);
         if (bought.ok) {
             assert.equals(80 - bought.price, bought.knowledgeLedger.balance);
@@ -123,7 +120,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     suite.test('買不起時不改帳：回傳原因，帳本與快照欄位不動', () => {
         const ledger = ledgerWith(1);
         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true };
-        const r = buySeasonTacticFromSnapshot(snapshot, { id: 'L', tier: 'medium', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r = buySeasonTacticFromSnapshot(snapshot, { id: 'L', tier: 'medium', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
         assert.isTrue(!r.ok && r.reason === 'insufficient');
         assert.equals(1, r.knowledgeLedger.balance);
         assert.equals(0, r.knowledgeLedger.spent);
@@ -131,7 +128,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     });
 
     suite.test('本季小結可直接吃統一帳本', () => {
-        const s = seasonBuySummary({ ledger: ledgerWith(30), seasonStartEarned: 10, spentThisSeason: 5, seasonCap: 60, learnedCount: 1 });
+        const s = seasonBuySummary({ ledger: ledgerWith(30), seasonStartEarned: 10, learnedCount: 1 });
         assert.equals(20, s.earnedThisSeason);
         assert.equals(30, s.balance);
     });
@@ -139,12 +136,12 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     suite.test('買戰法守門：奧義不可用學識點買，點數與帳本都不動', () => {
         const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
         const ledger = ledgerWith(2000);
-        const r = purchaseTacticFromKnowledge(ledger, secretId, 'large', { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const r = purchaseTacticFromKnowledge(ledger, secretId, 'large', { purchasesThisSeason: 0});
         assert.isTrue(!r.ok && r.reason === 'secret', '奧義回傳 secret');
         assert.isTrue(r.ledger === ledger, '帳本原物件不變');
         assert.equals(0, r.price);
         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true };
-        const b = buySeasonTacticFromSnapshot(snapshot, { id: secretId, tier: 'large', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const b = buySeasonTacticFromSnapshot(snapshot, { id: secretId, tier: 'large', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
         assert.isTrue(!b.ok && b.reason === 'secret', '快照購買同樣擋奧義');
         assert.equals(2000, b.knowledgeLedger.balance);
     });
@@ -152,16 +149,16 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     suite.test('買戰法守門：已學會的不可重買，回傳 learned 且不扣點', () => {
         const ledger = ledgerWith(500);
         const r = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
-            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: new Set(['T-HAVE']),
+            purchasesThisSeason: 0, learnedIds: new Set(['T-HAVE']),
         });
         assert.isTrue(!r.ok && r.reason === 'learned', '已學會回傳 learned');
         assert.isTrue(r.ledger === ledger, '帳本原物件不變');
         const r2 = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
-            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: ['T-HAVE'],
+            purchasesThisSeason: 0, learnedIds: ['T-HAVE'],
         });
         assert.isTrue(!r2.ok && r2.reason === 'learned', '陣列形式同樣擋');
         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true, learnedTactics: ['T-HAVE'] };
-        const b = buySeasonTacticFromSnapshot(snapshot, { id: 'T-HAVE', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
+        const b = buySeasonTacticFromSnapshot(snapshot, { id: 'T-HAVE', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
         assert.isTrue(!b.ok && b.reason === 'learned', '快照的 learnedTactics 也要擋');
         assert.equals(500, b.knowledgeLedger.balance);
     });
@@ -170,7 +167,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
         const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
         const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, learnedTactics: ['L-OWNED'] };
         const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, {
-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            purchasesThisSeason: 0, secretIds: [],
             candidates: [
                 { id: secretId, tier: 'large', hintLevel: 0 },
                 { id: 'L-OWNED', tier: 'small', hintLevel: 0 },
@@ -189,13 +186,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
             const facilityPct = seasonDiscountPctOf(level);
             const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, facilityLevel: level };
             const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
-                purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+                purchasesThisSeason: 0, secretIds: [],
                 candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
             });
             const base = cumulativeLearnPrice('medium', 1, 0);
             assert.equals(facilityPct, rows[0].seasonDiscountPct, `${level} 級預覽折扣`);
             assert.equals(applySeasonDiscount(base, facilityPct), rows[0].price, `${level} 級預覽價`);
-            const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0, spentThisSeason: 0 });
+            const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0});
             assert.isTrue(bought.ok);
             if (!bought.ok) return;
             assert.equals(rows[0].price, bought.price, `${level} 級預覽價＝實扣價`);
@@ -206,7 +203,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
     suite.test('學堂等級缺欄視為 0 級：無季折扣', () => {
         const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true };
         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
+            purchasesThisSeason: 0, secretIds: [],
             candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
         });
         assert.equals(0, rows[0].seasonDiscountPct);

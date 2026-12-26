@@ -70,7 +70,7 @@ function shopSnapshot(points: number): AcademyStateSnapshot {
 }
 
 function priceOf(snapshot: AcademyStateSnapshot, id: string): number {
-    const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0, candidates: CANDIDATES, secretIds: [] });
+    const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, { purchasesThisSeason: 0, candidates: CANDIDATES, secretIds: [] });
     return rows.find((r) => r.id === id)?.price ?? -1;
 }
 

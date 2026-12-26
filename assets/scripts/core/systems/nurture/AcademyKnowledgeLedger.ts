@@ -19,7 +19,6 @@ import {
     quoteTacticPrice,
     readAcademyPoints,
     tacticBlockReason,
-    withinSeasonCap,
     type AcademySkillPointLedger,
     type AcademySkillTier,
 } from './AcademySkillPointLedger';
@@ -66,7 +65,7 @@ export type FacilityUpgradeResult =
 /** 買戰法結果（沿用 purchaseTactic 的計價與上限判定，成功時同步記入統一明細）。 */
 export type KnowledgeTacticPurchaseResult =
     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
-    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned' };
+    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'invalid-amount' | 'secret' | 'learned' };
 
 /** 升學堂價格表（academy-knowledge-ledger.json）的型別。 */
 export interface AcademyKnowledgeConfig {
@@ -224,7 +223,6 @@ export function purchaseTacticWithKnowledge(
     tier: AcademySkillTier,
     options: {
         purchasesThisSeason: number;
-        spentThisSeason: number;
         hintLevel?: number;
         seasonDiscountPct?: number;
         /** 敏學折扣百分比（選填）；由 quickLearnDiscountPct 取得 */
@@ -239,11 +237,8 @@ export function purchaseTacticWithKnowledge(
     // 身分檢查與結業版（purchaseTacticFromKnowledge）共用 tacticBlockReason：擋奧義與已學會。
     const blocked = tacticBlockReason(tacticId, options);
     if (blocked) return { ok: false, ledger, price: 0, reason: blocked };
-    // 計價與上限判定同 purchaseTactic（共用 quoteTacticPrice／withinSeasonCap），扣點走 spendKnowledge。
+    // 計價同 purchaseTactic（共用 quoteTacticPrice），扣點走 spendKnowledge。
     const price = quoteTacticPrice(tier, options);
-    if (!withinSeasonCap(options.spentThisSeason, price)) {
-        return { ok: false, ledger, price, reason: 'season-cap' };
-    }
     const spent = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
     if (!spent.ok) {
         return { ok: false, ledger, price, reason: spent.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };

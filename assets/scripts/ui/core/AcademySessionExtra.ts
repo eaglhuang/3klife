@@ -142,7 +142,7 @@ function shopOf(view: AcademyFlowViewState): SessionShopInput | null {
     return {
         title: textOf(view, 'shopTitle'),
         balance: textOf(view, 'shopBalance'),
-        seasonLine: `${textOf(view, 'shopSeasonDiscount')}　${textOf(view, 'shopSeasonSpent')}`,
+        seasonLine: textOf(view, 'shopSeasonDiscount'),
         tabs: [
             tab('shopTabTactic', textOf(view, 'shopTabTacticLabel'), view.actives.shopTabTacticOn === true),
             tab('shopTabFacility', textOf(view, 'shopTabFacilityLabel'), view.actives.shopTabFacilityOn === true),

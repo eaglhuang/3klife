@@ -16,8 +16,7 @@ import {
     skillLearnPrice,
     spendPoints,
     withinCeiling,
-    withinSeasonCap,
-} from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+    } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
 
 export function createAcademySkillPointLedgerSuite(): TestSuite {
     const suite = new TestSuite('AcademySkillPointLedger');
@@ -227,14 +226,6 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
     suite.test('累計計價：已買次數須為非負整數，否則丟錯', () => {
         assert.throws(() => cumulativeLearnPrice('small', 1, -1), '負數次數應丟錯');
         assert.throws(() => cumulativeLearnPrice('small', 1, 1.5), '小數次數應丟錯');
-    });
-
-    suite.test('單季上限：已花 + 本次價格 ≤ perSeasonSpendCap 才合格；剛好等於上限合格，多 1 不合格', () => {
-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
-        assert.isTrue(withinSeasonCap(cap - 15, 15), '剛好到上限合格');
-        assert.isFalse(withinSeasonCap(cap - 15, 16), '超過上限一點不合格');
-        assert.isFalse(withinSeasonCap(-1, 10), '負數已花應不合格');
-        assert.isFalse(withinSeasonCap(0, Number.NaN), 'NaN 價格應不合格');
     });
 
     suite.test('折扣後學費：Lv2（−20%）與 Lv4（−40%）換算正確，55 × 60% = 33', () => {
