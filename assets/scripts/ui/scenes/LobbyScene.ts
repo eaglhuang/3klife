@@ -2,6 +2,7 @@ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { tapGuard } from '../../core/systems/TapGuardCore';
 import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
 import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
+import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
 import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
 import { LobbyMoreButton } from './lobby/LobbyMoreButton';
 import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
@@ -1392,6 +1393,12 @@ export class LobbyScene extends Component {
 
         // 核心架構合一：幕府政廳即為主大廳，登入後直接坐鎮大堂；新玩家開場走完才開（PROG-2-2222）
         if (!this._isOpeningInProgress()) this._openLobbyHall();
+        // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
+        this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
+            t: (key) => services().i18n.t(key),
+            canShow: () => !services().saveStaleTab && this._isHallSafeToReload(),
+            save: async () => { try { await services().session.save(); return true; } catch { return false; } },
+        });
         // QA 快進（PROG-2-9582）：只靠共通 API 與已載入的存檔，不等背景面板，所以在背景掛載之前就啟動
         this._installQaSortieHook();
         void this._startQaFamily();
@@ -1571,6 +1578,8 @@ export class LobbyScene extends Component {
         this._offBeforeSwitch = null;
         this._funDirectorStop?.();
         this._funDirectorStop = null;
+        this._offBuildUpdate?.();
+        this._offBuildUpdate = null;
         this._unwatchLobbyPanels();
         input.off(Input.EventType.KEY_UP, this._onEscapeKeyUp, this);
         for (const unbind of this._offLobbyBridges) unbind();
@@ -1584,6 +1593,8 @@ export class LobbyScene extends Component {
         detachCurrencyCheatPanel();
         detachRosterClearButton();
     }
+
+    private _offBuildUpdate: (() => void) | null = null;
 
     /** 同一時間只保留一個未完成的讀檔請求，逾時重試時不疊加新的 IndexedDB 讀取（PROG-2-12295） */
     private _saveLoadInFlight: Promise<boolean> | null = null;
@@ -7095,8 +7106,7 @@ export class LobbyScene extends Component {
         setOrientationReloadGate(withWidePageReturn(() => this._overlayChildren(), (to) => {
             // The reward screen hangs under the lobby node, not the canvas, so it must be counted here;
             // otherwise the design size changes under an open card and the orientation is never redone on close
-            const names = this._activeCanvasHostNames();
-            if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+            const names = this._hallHostNames();
             // Mission-family screens (reward card, mission detail, ...) lay themselves out again on a size change, so they
             // may stay open while the design size follows; the hall behind reloads once they are closed (flushPendingOrientationReload)
             const redrawing = new Set<string>();
@@ -7114,11 +7124,7 @@ export class LobbyScene extends Component {
             const move = decideHallRotation({
                 hallShown: this._ready,
                 openingInProgress: this._isOpeningInProgress(),
-                flowBusy: !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
-                    // 成長小事查詢中、換季彈窗兩步之間：畫面看似閒置，重載會丟掉記憶體裡的年報與典禮
-                    || this._seasonFlowPending || this._autoPopups !== null
-                    // 頓悟小卡延遲出現中重載會把這次提議洗掉
-                    || this._epiphanyCard?.asking === true,
+                flowBusy: this._isHallFlowBusy(),
                 activeHostNames: names,
             });
             if (move !== 'rules') return move === 'switch';
@@ -7129,6 +7135,28 @@ export class LobbyScene extends Component {
             if (to && this._hallMountsDone && allRedraw) return true;
             return to ? mayApplyHallOrientation(this._hallMountsDone, names, to, undefined, rebuilds) : this._hallMountsDone && isHallIdle(names);
         }));
+    }
+
+    /** 轉向重載與新版重整共用：成長小事查詢中、換季彈窗兩步之間畫面看似閒置，重載會丟掉記憶體裡的年報與典禮 */
+    private _isHallFlowBusy(): boolean {
+        return !this._eventModals.isIdle() || this._advancingSeason || this._seasonPopupQueue !== null
+            || this._seasonFlowPending || this._autoPopups !== null
+            // 頓悟小卡延遲出現中重載會把這次提議洗掉
+            || this._epiphanyCard?.asking === true;
+    }
+
+    /** 開賞畫面掛在大廳節點下不在畫布下，要另外算進來 */
+    private _hallHostNames(): string[] {
+        const names = this._activeCanvasHostNames();
+        if (this._rewardScreen?.isOpen) names.push('RewardScreen');
+        return names;
+    }
+
+    private _isHallSafeToReload(): boolean {
+        return this._ready && !this._isOpeningInProgress() && !this._isHallFlowBusy() && isHallIdle(this._hallHostNames())
+            // 與主公互動面板不是整頁，名單看不到
+            && !this._lordInteractionHost?.panelVisible
+            && !this._overlayChildren().some((child) => child.activeInHierarchy && redrawsOnResize(child));
     }
 
     private _activeCanvasHostNames(): string[] {
