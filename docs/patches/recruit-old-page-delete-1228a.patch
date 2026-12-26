@@ -1,0 +1,1831 @@
+From 62c56c98988ac9a4104bb7dfbecfd3ff43bcdb06 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:10:31 +0000
+Subject: [PATCH] =?UTF-8?q?chore(ui):=20=E5=88=AA=E9=99=A4=E8=88=8A?=
+ =?UTF-8?q?=E6=8B=9B=E8=B3=A2=E9=A4=A8=E9=A0=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+刪掉 ?recruitLegacy=1 舊頁與每次進大廳的背景掛載；名將池 id 改由 _loadHeroPoolIds 載入。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../data/screen-orientation-tiers.json        |   1 -
+ .../ui-spec/layouts/recruit-hall-main.json    | 990 ------------------
+ .../layouts/recruit-hall-main.json.meta       |  11 -
+ .../layouts/recruit-hall-ux.metrics.json      |   2 +-
+ .../ui-spec/screens/recruit-hall-screen.json  |  17 -
+ .../screens/recruit-hall-screen.json.meta     |  11 -
+ .../skins/recruit-hall-screen.skin.json       | 233 -----
+ .../skins/recruit-hall-screen.skin.json.meta  |  11 -
+ .../ui-spec/themes/theme-registry.json        |   3 +-
+ assets/scripts/ui/core/FullscreenPageGate.ts  |   2 +-
+ assets/scripts/ui/core/MaterialPlateLogic.ts  |   2 +-
+ assets/scripts/ui/coreux/RecruitLobbyWire.ts  |   9 -
+ assets/scripts/ui/scenes/LobbyScene.ts        | 108 +-
+ docs/cross-ref/code/ui-spec-json.md           |   1 -
+ tests/DungeonRescueFlow.test.ts               |   6 +-
+ tests/PortraitGallery.test.ts                 |   4 +-
+ tests/PrisonerNotRecruitable.test.ts          |   4 +-
+ tests/RecruitHall.test.ts                     |  30 +-
+ tests/ThemeSystem.test.ts                     |  17 +-
+ tools_node/.ui-spec-snapshot.json             |  12 -
+ 20 files changed, 35 insertions(+), 1439 deletions(-)
+ delete mode 100644 assets/resources/ui-spec/layouts/recruit-hall-main.json
+ delete mode 100644 assets/resources/ui-spec/layouts/recruit-hall-main.json.meta
+ delete mode 100644 assets/resources/ui-spec/screens/recruit-hall-screen.json
+ delete mode 100644 assets/resources/ui-spec/screens/recruit-hall-screen.json.meta
+ delete mode 100644 assets/resources/ui-spec/skins/recruit-hall-screen.skin.json
+ delete mode 100644 assets/resources/ui-spec/skins/recruit-hall-screen.skin.json.meta
+
+diff --git a/assets/resources/data/screen-orientation-tiers.json b/assets/resources/data/screen-orientation-tiers.json
+index 088a9145b..cfc5488d4 100644
+--- a/assets/resources/data/screen-orientation-tiers.json
++++ b/assets/resources/data/screen-orientation-tiers.json
+@@ -94,7 +94,6 @@
+     "SortieSetupHost": "portrait",
+     "QuickSortieHost": "portrait",
+     "RivalDiplomacyHost": "scalable",
+-    "RecruitHallHost": "scalable",
+     "GovernorHallHost": "scalable"
+   }
+ }
+diff --git a/assets/resources/ui-spec/layouts/recruit-hall-main.json b/assets/resources/ui-spec/layouts/recruit-hall-main.json
+deleted file mode 100644
+index 2e9aa7a22..000000000
+--- a/assets/resources/ui-spec/layouts/recruit-hall-main.json
++++ /dev/null
+@@ -1,990 +0,0 @@
+-{
+-  "id": "recruit-hall-main",
+-  "version": 1,
+-  "canvas": {
+-    "fitWidth": true,
+-    "fitHeight": true,
+-    "safeArea": true,
+-    "safeAreaConstrained": true,
+-    "designWidth": 1920,
+-    "designHeight": 1080
+-  },
+-  "root": {
+-    "type": "container",
+-    "name": "RecruitRoot",
+-    "id": "recruitRoot",
+-    "widget": {
+-      "top": 0,
+-      "bottom": 0,
+-      "left": 0,
+-      "right": 0
+-    },
+-    "children": [
+-      {
+-        "type": "image",
+-        "name": "RecruitBackdrop",
+-        "id": "recruitBackdrop",
+-        "widget": {
+-          "top": 0,
+-          "bottom": 0,
+-          "left": 0,
+-          "right": 0
+-        },
+-        "width": 1920,
+-        "height": 1080,
+-        "skinSlot": "recruit.backdrop"
+-      },
+-      {
+-        "type": "panel",
+-        "name": "RecruitCard",
+-        "id": "recruitCard",
+-        "widget": {
+-          "hCenter": true,
+-          "vCenter": true
+-        },
+-        "width": 1760,
+-        "height": 960,
+-        "skinSlot": "recruit.card.bg",
+-        "children": [
+-          {
+-            "type": "label",
+-            "name": "RecruitTitle",
+-            "id": "recruitTitle",
+-            "widget": {
+-              "top": 28,
+-              "left": 75
+-            },
+-            "height": 56,
+-            "text": "招賢館",
+-            "styleSlot": "recruit.label.title",
+-            "width": 300,
+-            "textKey": "ui.recruit.title"
+-          },
+-          {
+-            "type": "label",
+-            "name": "GoldLabel",
+-            "id": "goldLabel",
+-            "widget": {
+-              "top": 40,
+-              "left": 415
+-            },
+-            "height": 34,
+-            "text": "",
+-            "styleSlot": "recruit.label.meta",
+-            "width": 800
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnClose",
+-            "id": "btnClose",
+-            "widget": {
+-              "top": 24,
+-              "right": 75
+-            },
+-            "width": 150,
+-            "height": 56,
+-            "skinSlot": "recruit.button.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnCloseLabel",
+-                "id": "btnCloseLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 36,
+-                "text": "關閉",
+-                "styleSlot": "recruit.label.button",
+-                "textKey": "ui.close"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnRescue",
+-            "id": "btnRescue",
+-            "widget": {
+-              "top": 24,
+-              "right": 245
+-            },
+-            "width": 200,
+-            "height": 56,
+-            "skinSlot": "recruit.button.bg",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnRescueLabel",
+-                "id": "btnRescueLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 36,
+-                "text": "民間尋訪",
+-                "styleSlot": "recruit.label.button",
+-                "textKey": "ui.recruit.btn.rescue"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame0",
+-            "id": "btnFrame0",
+-            "widget": {
+-              "top": 120,
+-              "left": 75
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame0Mask",
+-                "id": "frame0Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame0Portrait",
+-                    "id": "frame0Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame0Plate",
+-                "id": "frame0Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame0Name",
+-                "id": "frame0Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame0Sub",
+-                "id": "frame0Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame0Tag",
+-                "id": "frame0Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame0TagLabel",
+-                    "id": "frame0TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame0Sel",
+-                "id": "frame0Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame1",
+-            "id": "btnFrame1",
+-            "widget": {
+-              "top": 120,
+-              "left": 347
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame1Mask",
+-                "id": "frame1Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame1Portrait",
+-                    "id": "frame1Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame1Plate",
+-                "id": "frame1Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame1Name",
+-                "id": "frame1Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame1Sub",
+-                "id": "frame1Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame1Tag",
+-                "id": "frame1Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame1TagLabel",
+-                    "id": "frame1TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame1Sel",
+-                "id": "frame1Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame2",
+-            "id": "btnFrame2",
+-            "widget": {
+-              "top": 120,
+-              "left": 619
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame2Mask",
+-                "id": "frame2Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame2Portrait",
+-                    "id": "frame2Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame2Plate",
+-                "id": "frame2Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame2Name",
+-                "id": "frame2Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame2Sub",
+-                "id": "frame2Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame2Tag",
+-                "id": "frame2Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame2TagLabel",
+-                    "id": "frame2TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame2Sel",
+-                "id": "frame2Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame3",
+-            "id": "btnFrame3",
+-            "widget": {
+-              "top": 120,
+-              "left": 891
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame3Mask",
+-                "id": "frame3Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame3Portrait",
+-                    "id": "frame3Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame3Plate",
+-                "id": "frame3Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame3Name",
+-                "id": "frame3Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame3Sub",
+-                "id": "frame3Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame3Tag",
+-                "id": "frame3Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame3TagLabel",
+-                    "id": "frame3TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame3Sel",
+-                "id": "frame3Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame4",
+-            "id": "btnFrame4",
+-            "widget": {
+-              "top": 120,
+-              "left": 1163
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame4Mask",
+-                "id": "frame4Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame4Portrait",
+-                    "id": "frame4Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame4Plate",
+-                "id": "frame4Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame4Name",
+-                "id": "frame4Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame4Sub",
+-                "id": "frame4Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame4Tag",
+-                "id": "frame4Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame4TagLabel",
+-                    "id": "frame4TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame4Sel",
+-                "id": "frame4Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnFrame5",
+-            "id": "btnFrame5",
+-            "widget": {
+-              "top": 120,
+-              "left": 1435
+-            },
+-            "width": 250,
+-            "height": 560,
+-            "skinSlot": "pg.frame.bg",
+-            "children": [
+-              {
+-                "type": "container",
+-                "name": "Frame5Mask",
+-                "id": "frame5Mask",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "children": [
+-                  {
+-                    "type": "image",
+-                    "name": "Frame5Portrait",
+-                    "id": "frame5Portrait",
+-                    "width": 250,
+-                    "height": 560,
+-                    "skinSlot": "pg.portrait"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame5Plate",
+-                "id": "frame5Plate",
+-                "widget": {
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "height": 130,
+-                "skinSlot": "pg.plate"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame5Name",
+-                "id": "frame5Name",
+-                "widget": {
+-                  "bottom": 46,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 52,
+-                "text": "",
+-                "styleSlot": "pg.label.name"
+-              },
+-              {
+-                "type": "label",
+-                "name": "Frame5Sub",
+-                "id": "frame5Sub",
+-                "widget": {
+-                  "bottom": 12,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 30,
+-                "text": "",
+-                "styleSlot": "pg.label.sub"
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame5Tag",
+-                "id": "frame5Tag",
+-                "widget": {
+-                  "top": 12,
+-                  "left": 12
+-                },
+-                "width": 74,
+-                "height": 36,
+-                "skinSlot": "pg.tag",
+-                "children": [
+-                  {
+-                    "type": "label",
+-                    "name": "Frame5TagLabel",
+-                    "id": "frame5TagLabel",
+-                    "widget": {
+-                      "vCenter": true,
+-                      "left": 0,
+-                      "right": 0
+-                    },
+-                    "height": 30,
+-                    "text": "",
+-                    "styleSlot": "pg.label.tag"
+-                  }
+-                ]
+-              },
+-              {
+-                "type": "panel",
+-                "name": "Frame5Sel",
+-                "id": "frame5Sel",
+-                "widget": {
+-                  "top": 0,
+-                  "bottom": 0,
+-                  "left": 0,
+-                  "right": 0
+-                },
+-                "width": 250,
+-                "height": 560,
+-                "skinSlot": "pg.sel"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnPrev",
+-            "id": "btnPrev",
+-            "widget": {
+-              "top": 704,
+-              "left": 690
+-            },
+-            "width": 96,
+-            "height": 56,
+-            "skinSlot": "pg.page.btn",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnPrevLabel",
+-                "id": "btnPrevLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 36,
+-                "text": "◀",
+-                "styleSlot": "pg.label.page"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "label",
+-            "name": "PageLabel",
+-            "id": "pageLabel",
+-            "widget": {
+-              "top": 712,
+-              "left": 800
+-            },
+-            "height": 40,
+-            "text": "",
+-            "styleSlot": "pg.label.page",
+-            "width": 160
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnNext",
+-            "id": "btnNext",
+-            "widget": {
+-              "top": 704,
+-              "left": 974
+-            },
+-            "width": 96,
+-            "height": 56,
+-            "skinSlot": "pg.page.btn",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnNextLabel",
+-                "id": "btnNextLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 36,
+-                "text": "▶",
+-                "styleSlot": "pg.label.page"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "panel",
+-            "name": "DetailDivider",
+-            "id": "detailDivider",
+-            "widget": {
+-              "top": 780,
+-              "left": 75,
+-              "right": 75
+-            },
+-            "height": 1,
+-            "skinSlot": "pg.divider"
+-          },
+-          {
+-            "type": "label",
+-            "name": "DetailName",
+-            "id": "detailName",
+-            "widget": {
+-              "top": 796,
+-              "left": 75
+-            },
+-            "height": 52,
+-            "text": "",
+-            "styleSlot": "pg.label.detailName",
+-            "width": 320
+-          },
+-          {
+-            "type": "label",
+-            "name": "DetailMeta",
+-            "id": "detailMeta",
+-            "widget": {
+-              "top": 806,
+-              "left": 405
+-            },
+-            "height": 36,
+-            "text": "",
+-            "styleSlot": "pg.label.meta",
+-            "width": 900
+-          },
+-          {
+-            "type": "label",
+-            "name": "DetailLine",
+-            "id": "detailLine",
+-            "widget": {
+-              "top": 854,
+-              "left": 75
+-            },
+-            "height": 40,
+-            "text": "",
+-            "styleSlot": "pg.label.body",
+-            "width": 1300
+-          },
+-          {
+-            "type": "button",
+-            "name": "BtnRecruit",
+-            "id": "btnRecruit",
+-            "widget": {
+-              "top": 796,
+-              "right": 75
+-            },
+-            "width": 300,
+-            "height": 64,
+-            "skinSlot": "recruit.button.accent",
+-            "children": [
+-              {
+-                "type": "label",
+-                "name": "BtnRecruitLabel",
+-                "id": "btnRecruitLabel",
+-                "widget": {
+-                  "vCenter": true,
+-                  "left": 8,
+-                  "right": 8
+-                },
+-                "height": 36,
+-                "text": "",
+-                "styleSlot": "recruit.label.button"
+-              }
+-            ]
+-          },
+-          {
+-            "type": "label",
+-            "name": "NoticeLabel",
+-            "id": "noticeLabel",
+-            "widget": {
+-              "top": 900,
+-              "left": 75
+-            },
+-            "height": 34,
+-            "text": "",
+-            "styleSlot": "recruit.label.meta",
+-            "width": 1300
+-          }
+-        ]
+-      }
+-    ]
+-  }
+-}
+diff --git a/assets/resources/ui-spec/layouts/recruit-hall-main.json.meta b/assets/resources/ui-spec/layouts/recruit-hall-main.json.meta
+deleted file mode 100644
+index 171f03eb1..000000000
+--- a/assets/resources/ui-spec/layouts/recruit-hall-main.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "0b106cf6-d50c-41b8-8ba4-208ff45b63d2",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/layouts/recruit-hall-ux.metrics.json b/assets/resources/ui-spec/layouts/recruit-hall-ux.metrics.json
+index d1556061b..660ad4116 100644
+--- a/assets/resources/ui-spec/layouts/recruit-hall-ux.metrics.json
++++ b/assets/resources/ui-spec/layouts/recruit-hall-ux.metrics.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "recruit-hall.metrics",
+   "version": 1,
+-  "$note": "招賢館版面固定值（邏輯尺寸，原點左上）。排版計算在 assets/scripts/ui/coreux/RecruitLayout.ts。不沿用 UCUF 節點樹：高度、字級、格子要依內容與安全區計算（舊頁的 recruit-hall-main.json 只有橫式）。headH 須等於共用標題列 uxHeader 的高度（測試會擋）。.meta 為雲端手寫，請本機用 Cocos 開啟確認。",
++  "$note": "招賢館版面固定值（邏輯尺寸，原點左上）。排版計算在 assets/scripts/ui/coreux/RecruitLayout.ts。不沿用 UCUF 節點樹：高度、字級、格子要依內容與安全區計算。headH 須等於共用標題列 uxHeader 的高度（測試會擋）。.meta 為雲端手寫，請本機用 Cocos 開啟確認。",
+   "shared": {
+     "heroBright": 0.75, "lockedBright": 0.4, "visitBright": 0.9, "textSlack": 4, "cellTextInset": 2, "cellBottomInset": 2, "statTextInset": 3,
+     "statValueTrim": 6, "visitTitleRoom": 24, "lockPanelPadFactor": 1.5, "lockTopFactor": 0.75, "lockPanelBias": 0.4, "lockBarTop": 0.22,
+diff --git a/assets/resources/ui-spec/screens/recruit-hall-screen.json b/assets/resources/ui-spec/screens/recruit-hall-screen.json
+deleted file mode 100644
+index 540f998bd..000000000
+--- a/assets/resources/ui-spec/screens/recruit-hall-screen.json
++++ /dev/null
+@@ -1,17 +0,0 @@
+-{
+-  "id": "recruit-hall-screen",
+-  "version": 1,
+-  "uiId": "RecruitHall",
+-  "layer": "Popup",
+-  "bundle": "lobby_ui",
+-  "layout": "recruit-hall-main",
+-  "skin": "recruit-hall-screen.skin",
+-  "validation": {
+-    "devices": [
+-      "phone-16-9",
+-      "phone-19_5-9",
+-      "tablet-4-3"
+-    ],
+-    "allowMissingSkin": false
+-  }
+-}
+diff --git a/assets/resources/ui-spec/screens/recruit-hall-screen.json.meta b/assets/resources/ui-spec/screens/recruit-hall-screen.json.meta
+deleted file mode 100644
+index a60a95208..000000000
+--- a/assets/resources/ui-spec/screens/recruit-hall-screen.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "cd9fef11-0aa1-4e7e-baf8-84ba09c652d7",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json b/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json
+deleted file mode 100644
+index a6fb7adbd..000000000
+--- a/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json
++++ /dev/null
+@@ -1,233 +0,0 @@
+-{
+-  "id": "recruit-hall-screen.skin",
+-  "version": 1,
+-  "bundle": "lobby_ui",
+-  "atlasPolicy": "lobby_ui",
+-  "slots": {
+-    "recruit.card.bg": {
+-      "kind": "color-rect",
+-      "color": "#140F0C",
+-      "alpha": 118,
+-      "cornerRadius": 4,
+-      "borderWidth": 1,
+-      "borderColor": "#E8C88CA0"
+-    },
+-    "recruit.button.bg": {
+-      "kind": "color-rect",
+-      "color": "#FFF0D7",
+-      "alpha": 20,
+-      "cornerRadius": 2,
+-      "borderWidth": 1,
+-      "borderColor": "#E8C88C70"
+-    },
+-    "recruit.label.title": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 40,
+-      "lineHeight": 52,
+-      "color": "#F6E7C3",
+-      "isBold": false,
+-      "overflow": "CLAMP",
+-      "letterSpacing": 10
+-    },
+-    "recruit.label.name": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 28,
+-      "lineHeight": 36,
+-      "color": "#D9C9A6",
+-      "isBold": false,
+-      "overflow": "SHRINK"
+-    },
+-    "recruit.label.meta": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 20,
+-      "lineHeight": 26,
+-      "color": "#A89470",
+-      "overflow": "SHRINK",
+-      "isBold": false,
+-      "letterSpacing": 2
+-    },
+-    "recruit.label.log": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "#D9C9A6",
+-      "overflow": "SHRINK",
+-      "isBold": false
+-    },
+-    "recruit.label.button": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "#F1E5CC",
+-      "isBold": false,
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER",
+-      "letterSpacing": 0
+-    },
+-    "recruit.backdrop": {
+-      "kind": "sprite-frame",
+-      "path": "sprites/ui_bg/recruit_bg",
+-      "expectedWidth": 1280,
+-      "expectedHeight": 720
+-    },
+-    "recruit.button.accent": {
+-      "kind": "color-rect",
+-      "color": "#A8322A",
+-      "alpha": 190,
+-      "cornerRadius": 2,
+-      "borderWidth": 1,
+-      "borderColor": "#F0B48C99"
+-    },
+-    "recruit.divider": {
+-      "kind": "color-rect",
+-      "color": "#E8C88C",
+-      "alpha": 110
+-    },
+-    "recruit.label.row": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "#F1E5CC",
+-      "isBold": false,
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER",
+-      "letterSpacing": 0
+-    },
+-    "recruit.avatar": {
+-      "kind": "sprite-frame",
+-      "path": "sprites/ui_avatars/unknown_avatar_m",
+-      "expectedWidth": 46,
+-      "expectedHeight": 46
+-    },
+-    "recruit.avatar.bg": {
+-      "kind": "color-rect",
+-      "color": "#2A2622",
+-      "alpha": 235
+-    },
+-    "pg.frame.bg": {
+-      "kind": "color-rect",
+-      "color": "#2E2422",
+-      "alpha": 255,
+-      "cornerRadius": 10,
+-      "borderWidth": 2,
+-      "borderColor": "#5A4C42"
+-    },
+-    "pg.portrait": {
+-      "kind": "sprite-frame",
+-      "path": "sprites/ui_avatars/unknown_avatar_f",
+-      "expectedWidth": 256,
+-      "expectedHeight": 256
+-    },
+-    "pg.plate": {
+-      "kind": "color-rect",
+-      "color": "#0A0808",
+-      "alpha": 200
+-    },
+-    "pg.tag": {
+-      "kind": "color-rect",
+-      "color": "#966A26",
+-      "alpha": 255,
+-      "cornerRadius": 6
+-    },
+-    "pg.sel": {
+-      "kind": "color-rect",
+-      "color": "#000000",
+-      "alpha": 0,
+-      "cornerRadius": 10,
+-      "borderWidth": 5,
+-      "borderColor": "#E8BE60"
+-    },
+-    "pg.page.btn": {
+-      "kind": "color-rect",
+-      "color": "#7A1E1A",
+-      "alpha": 230,
+-      "cornerRadius": 8
+-    },
+-    "pg.divider": {
+-      "kind": "color-rect",
+-      "color": "#5A4830",
+-      "alpha": 255
+-    },
+-    "pg.label.name": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 40,
+-      "lineHeight": 50,
+-      "color": "#F6E6C4",
+-      "isBold": true,
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.sub": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 22,
+-      "lineHeight": 28,
+-      "color": "#B4A08A",
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.tag": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 24,
+-      "lineHeight": 30,
+-      "color": "#FFF0D2",
+-      "isBold": true,
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.page": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 32,
+-      "lineHeight": 40,
+-      "color": "#ECD6AA",
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "CENTER",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.detailName": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 40,
+-      "lineHeight": 50,
+-      "color": "#F6E6C4",
+-      "isBold": true,
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.meta": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 26,
+-      "lineHeight": 34,
+-      "color": "#D6B478",
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER"
+-    },
+-    "pg.label.body": {
+-      "kind": "label-style",
+-      "font": "fonts/notoserif_tc/notoserif_tc",
+-      "fontSize": 28,
+-      "lineHeight": 36,
+-      "color": "#DCCEB8",
+-      "overflow": "SHRINK",
+-      "horizontalAlign": "LEFT",
+-      "verticalAlign": "CENTER"
+-    }
+-  }
+-}
+diff --git a/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json.meta b/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json.meta
+deleted file mode 100644
+index 0938155a9..000000000
+--- a/assets/resources/ui-spec/skins/recruit-hall-screen.skin.json.meta
++++ /dev/null
+@@ -1,11 +0,0 @@
+-{
+-  "ver": "2.0.1",
+-  "importer": "json",
+-  "imported": true,
+-  "uuid": "44c7930e-3689-40ec-a84a-a64844e98776",
+-  "files": [
+-    ".json"
+-  ],
+-  "subMetas": {},
+-  "userData": {}
+-}
+diff --git a/assets/resources/ui-spec/themes/theme-registry.json b/assets/resources/ui-spec/themes/theme-registry.json
+index 79041f55a..8bb71be04 100644
+--- a/assets/resources/ui-spec/themes/theme-registry.json
++++ b/assets/resources/ui-spec/themes/theme-registry.json
+@@ -12,8 +12,7 @@
+     "appliesToSkins": [
+       "lobby-hall-screen.skin",
+       "hall-board-screen.skin",
+-      "governor-hall-screen.skin",
+-      "recruit-hall-screen.skin"
++      "governor-hall-screen.skin"
+     ],
+     "slotRoles": {
+       ".panel.solid": "glassPanelSolid",
+diff --git a/assets/scripts/ui/core/FullscreenPageGate.ts b/assets/scripts/ui/core/FullscreenPageGate.ts
+index bc678e244..cab4b1ac4 100644
+--- a/assets/scripts/ui/core/FullscreenPageGate.ts
++++ b/assets/scripts/ui/core/FullscreenPageGate.ts
+@@ -58,7 +58,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
+     'MarriageProposalHost', 'MentorBorrowHost', 'MentorCardDetailHost', 'MentorHoldingsHost', 'MercenaryPanelHost',
+     'MissionBoardScreen', 'MissionDetailScreen', 'MissionRunningScreen', // 任務榜、詳情、進行中（掛在大廳節點下，全螢幕時首年目標條收起）
+     'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+-    'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
++    'RankUnlockPopupHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
+     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
+     'SeasonEventHost', 'SeasonStoryHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
+     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
+diff --git a/assets/scripts/ui/core/MaterialPlateLogic.ts b/assets/scripts/ui/core/MaterialPlateLogic.ts
+index 0e67019df..10db6f60d 100644
+--- a/assets/scripts/ui/core/MaterialPlateLogic.ts
++++ b/assets/scripts/ui/core/MaterialPlateLogic.ts
+@@ -132,7 +132,7 @@ export function topScreenMaterial(container: MaterialTreeNode | null, skip: obje
+ /** Lobby screen hosts that sell or show generals, or belong to battle, wear gold titanium; every other screen keeps the lobby material. */
+ const TITAN_HOSTS: ReadonlySet<string> = new Set([
+     'GachaHost', 'DestinyPoolHost', 'DestinyShopHost', 'ShopMainHost', 'DuplicatePullPopupHost', 'CharacterDs3Host',
+-    'GeneralVersionGalleryHost', 'RecruitHallHost', 'MercenaryPanelHost', 'InitialShowcaseHost',
++    'GeneralVersionGalleryHost', 'MercenaryPanelHost', 'InitialShowcaseHost',
+     // 戰鬥類彈窗：出征模式選擇、戰前偵查、戰後俘虜
+     'QuickSortieHost', 'ScoutPanelHost', 'PrisonerPopupHost',
+ ]);
+diff --git a/assets/scripts/ui/coreux/RecruitLobbyWire.ts b/assets/scripts/ui/coreux/RecruitLobbyWire.ts
+index 987021c17..374ef7fe6 100644
+--- a/assets/scripts/ui/coreux/RecruitLobbyWire.ts
++++ b/assets/scripts/ui/coreux/RecruitLobbyWire.ts
+@@ -34,15 +34,6 @@ export interface RecruitLobbyDeps {
+     toast: (message: string) => void;
+ }
+ 
+-/** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用 localStorage，api-bypass 棘輪；不用重新打包） */
+-export function recruitLegacyFlag(): boolean {
+-    try {
+-        return typeof location !== 'undefined' && new URLSearchParams(location.search).get('recruitLegacy') === '1';
+-    } catch {
+-        return false;
+-    }
+-}
+-
+ export function createRecruitHost(d: RecruitLobbyDeps): RecruitFlowHost {
+     return {
+         candidates: () => d.heroPoolIds().map((id) => d.generals().find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 4088d0b90..774f468af 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -199,7 +199,6 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
+ import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
+ import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
+ import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
+-import { RECRUIT_ROWS_PER_PAGE, RecruitHallController, recruitHallAccess } from '../core/RecruitHallController';
+ import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
+ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+@@ -247,7 +246,6 @@ import { discoveryPhaseUnlockLines } from '../../core/systems/DiscoveryProgress'
+ import { factorAwakeningLines, type FactorAwakenedEvent } from '../../core/systems/FactorAwakening';
+ import { GACHA_SHOWCASE_TOAST_KEY, showcaseBannerLines } from '../core/GachaShowcaseBanner';
+ import { femaleSourcePresentationOf } from '../../core/systems/FemaleSourcePresenter';
+-import { rescueRefreshLine, rescueResultLines } from '../../core/systems/DungeonRescue';
+ import { daughterComingOfAgeToast, type DaughterRoute } from '../../core/systems/DaughterComingOfAge';
+ import { DaughterRoutePopupController } from '../core/DaughterRoutePopupController';
+ import { MarriageProposalPopupController } from '../core/MarriageProposalPopupController';
+@@ -566,7 +564,7 @@ import { RecruitPage } from '../coreux/RecruitPage';
+ import { AlbumPage, instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../coreux/AlbumPage';
+ import { albumDemoSource, albumSourceFromSaves, type AlbumData, type AlbumItemRow } from '../../core/gacha/InstructorAlbumModel';
+ import { lifeAreaOf, lifeSnapshotNow } from '../coreux/RecruitAreas';
+-import { createRecruitHost, recruitLegacyFlag } from '../coreux/RecruitLobbyWire';
++import { createRecruitHost } from '../coreux/RecruitLobbyWire';
+ import { slotFromHour } from '../../core/life/LifeClock';
+ import { DEFAULT_LIFE_ENERGY } from '../../core/life/LifeEnergy';
+ import type { LifeData } from '../../core/life/types';
+@@ -747,9 +745,7 @@ export class LobbyScene extends Component {
+     private readonly _portraitSwap = new PortraitSwapGuard();
+     private _fastForwarding = false;
+     private _advancingSeason = false;
+-    private _recruitHost: UIScreenPreviewHost | null = null;
+-    private _recruit: RecruitHallController | null = null;
+-    /** 新招賢館頁（PROG-2-12452）；舊頁開關見 _recruitLegacy */
++    /** 招賢館頁（PROG-2-12452） */
+     private _recruitPage: RecruitPage | null = null;
+     private _lifeDataForRecruit: Promise<LifeData | null> | null = null;
+     private _journalHub: JournalHubController | null = null;
+@@ -1262,7 +1258,7 @@ export class LobbyScene extends Component {
+             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
+             { id: 'JobChange', run: () => this._mountJobChange() },
+             { id: 'Domestic', run: () => this._mountDomestic() },
+-            { id: 'RecruitHall', run: () => this._mountRecruitHall() },
++            { id: 'RecruitHall', run: () => this._loadHeroPoolIds() },
+             { id: 'RivalDiplomacy', run: () => this._mountRivalDiplomacy() },
+             { id: 'JournalHub', run: () => this._mountJournalHub() },
+             { id: 'GeneralJournal', run: () => this._mountGeneralJournal() },
+@@ -3890,7 +3886,7 @@ export class LobbyScene extends Component {
+         const host = this._domesticHost = await this._mountPreviewScreenHost('DomesticHost', 'domestic-screen', [
+             { buttonId: 'btnClose', handler: () => { this._closeDomestic(); } },
+             { buttonId: 'btnFastForward', handler: () => { void this._onClickFastForward(); } },
+-            { buttonId: 'btnOpenRecruit', handler: () => { if (this._guardRecruitHallAccess()) leave(() => this._openRecruitHall())(); } },
++            { buttonId: 'btnOpenRecruit', handler: leave(() => this._openRecruitHall()) },
+             { buttonId: 'btnOpenRival', handler: leave(() => this._openRivalDiplomacy()) },
+             { buttonId: 'btnOpenWarehouse', handler: leave(() => this._openWarehouse()) },
+             { buttonId: 'btnOpenJournalHub', handler: leave(() => this._openJournalHub()) },
+@@ -6538,64 +6534,11 @@ export class LobbyScene extends Component {
+         this._refreshJobChange();
+     }
+ 
+-    /**
+-     * 招賢館（PROG-2-1089）：以 UCUF JSON（recruit-hall-screen）執行期組裝。
+-     * 名將池 20 位直接挑選、黃金招募入冊；規則在 RecruitHallController。
+-     */
+-    private async _mountRecruitHall(): Promise<void> {
++    /** 名將池 id（招賢館與傭兵試用雇用共用） */
++    private async _loadHeroPoolIds(): Promise<void> {
+         const gachaConfig = await this._loadDataJson<GachaConfig[]>('data/gacha-config');
+         const heroPool = (Array.isArray(gachaConfig) ? gachaConfig : []).find(pool => pool.poolId === 'hero-pool');
+-        const ids = heroPool?.candidateIds ?? [];
+-        this._heroPoolIds = ids;
+-        const gacha = this._localGachaService;
+-        const recruit = new RecruitHallController({
+-            candidates: () => ids.map((id) => this._generals.find((g) => g.id === id)).filter((g): g is GeneralConfig => !!g),
+-            ownedIds: () => new Set(services().session.roster.map((g) => g.id)),
+-            heldIds: () => services().session.heldPrisonerIds(),
+-            gold: () => gacha.getCurrencyAmount('gold'),
+-            spendGold: (amount) => gacha.spendCurrency('gold', amount),
+-            recruit: async (general) => { await services().session.addGenerals([{ ...general }]); },
+-        });
+-        this._recruit = recruit;
+-        const rowButtons = Array.from({ length: RECRUIT_ROWS_PER_PAGE }, (_, i) => ({
+-            buttonId: `btnFrame${i}`,
+-            handler: () => { recruit.select(i); this._refreshRecruitHall(); },
+-        }));
+-        const recruitButton = {
+-            buttonId: 'btnRecruit',
+-            handler: () => {
+-                void recruit.recruitSelected().catch((error) => {
+-                    UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招募失敗', error);
+-                }).finally(() => { this._refreshRecruitHall(); });
+-            },
+-        };
+-        this._recruitHost = await this._mountPreviewScreenHost('RecruitHallHost', 'recruit-hall-screen', [
+-            { buttonId: 'btnClose', handler: () => { this.returnToLobbyHall(); } },
+-            { buttonId: 'btnRescue', handler: () => { void this._onClickDungeonRescue(); } },
+-            ...rowButtons,
+-            recruitButton,
+-            { buttonId: 'btnPrev', handler: () => { recruit.prev(); this._refreshRecruitHall(); } },
+-            { buttonId: 'btnNext', handler: () => { recruit.next(); this._refreshRecruitHall(); } },
+-        ]);
+-        this._recruitHost.node.active = false;
+-    }
+-
+-    /** 民間尋訪（可結緣女性來源系統 §E #4，PROG-2-1788）：入口放招賢館，每 8 小時一次 */
+-    private async _onClickDungeonRescue(): Promise<void> {
+-        try {
+-            const result = await services().session.performDungeonRescue(Date.now());
+-            const lines = result.ok
+-                ? rescueResultLines(result.outcome, result.general.name, femaleSourcePresentationOf(result.source)?.qualityTag ?? '')
+-                : [rescueRefreshLine(result.remainingMs)];
+-            // 成功時最後一句「歸入名冊」是獲得武將，升為重要提示（PROG-2-10311）
+-            lines.forEach((message, i) => {
+-                const gotGeneral = result.ok && i === lines.length - 1;
+-                services().event.emit('SHOW_TOAST', { message, duration: 3, level: gotGeneral ? 'important' : 'normal' });
+-            });
+-        } catch (error) {
+-            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 民間尋訪失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '民間尋訪失敗', duration: 2.5 });
+-        }
++        this._heroPoolIds = heroPool?.candidateIds ?? [];
+     }
+ 
+     private async _mountLobbyHall(): Promise<void> {
+@@ -7410,7 +7353,6 @@ export class LobbyScene extends Component {
+             this._tournamentHost,
+             this._extremeTaskHost,
+             this._codex.spiritCodexHost,
+-            this._recruitHost,
+             this._scoutPanelHost,
+             this._destinyShopHost,
+         ];
+@@ -7475,21 +7417,6 @@ export class LobbyScene extends Component {
+         this._codex.closeUltimateCodex();
+     }
+ 
+-    /** 招賢館官職門檻：大廳選單與內政畫面入口共用 recruitHallAccess；擋下時提示並回傳 false */
+-    private _guardRecruitHallAccess(): boolean {
+-        // 新頁自己有「還沒開放」那一頁（寫差多少經驗），不先用提示擋下
+-        if (!this._recruitLegacy()) return true;
+-        const officer = services().session.officerState;
+-        const access = recruitHallAccess(officer.currentTier, officer.officerExp);
+-        if (!access.allowed) this._showToast(access.message);
+-        return access.allowed;
+-    }
+-
+-    /** 舊招賢館頁開關：網址帶 ?recruitLegacy=1 就退回舊頁（不用重新打包） */
+-    private _recruitLegacy(): boolean {
+-        return recruitLegacyFlag();
+-    }
+-
+     /** 生活層資料（只為了招賢館傳聞的所在地）；載不齊就回 null，傳聞改說不帶地點的句子 */
+     private _loadLifeDataForRecruit(): Promise<LifeData | null> {
+         this._lifeDataForRecruit ??= Promise.all([
+@@ -7545,26 +7472,9 @@ export class LobbyScene extends Component {
+         this._recruitPage.open();
+     }
+ 
++    /** 官職不到時，招賢館頁自己顯示「還沒開放」 */
+     private _openRecruitHall(): void {
+-        if (!this._guardRecruitHallAccess()) return;
+-        if (!this._recruitLegacy()) { void this._openRecruitPage(); return; }
+-        const host = this._recruitHost;
+-        if (!host) {
+-            this._showNotOpenYet();
+-            return;
+-        }
+-        host.node.active = true;
+-        this._bringNodeToFront(host.node);
+-        this._refreshRecruitHall();
+-    }
+-
+-    private _refreshRecruitHall(): void {
+-        const binder = this._recruitHost?.binder;
+-        if (!binder || !this._recruit) {
+-            return;
+-        }
+-        applyFlowView(binder, this._recruit.getFlowView());
+-        this._applyFramePortraits(binder, 'recruit', this._recruit.framePortraitKeys());
++        void this._openRecruitPage();
+     }
+ 
+     /** 臉部標記（general-avatar-crops.json crops[id].face），六框立繪對齊用；只載一次 */
+diff --git a/docs/cross-ref/code/ui-spec-json.md b/docs/cross-ref/code/ui-spec-json.md
+index 111f1b4f5..d6e1c3a5a 100644
+--- a/docs/cross-ref/code/ui-spec-json.md
++++ b/docs/cross-ref/code/ui-spec-json.md
+@@ -69,7 +69,6 @@
+ | opening-letter-screen | opening-letter-main.json | opening-letter-screen.skin.json | opening-letter-screen.json | lobby_ui | ui/core/LobbyOpeningPanels.ts |
+ | prisoner-popup-screen | prisoner-popup-main.json | prisoner-popup-screen.skin.json | prisoner-popup-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+ | rank-progress-screen | rank-progress-main.json | rank-progress-default.json | rank-progress-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+-| recruit-hall-screen | recruit-hall-main.json | recruit-hall-screen.skin.json | recruit-hall-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+ | red-face-showcase-screen | red-face-showcase-main.json | red-face-showcase-screen.skin.json | red-face-showcase-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+ | result-popup-screen | result-popup-main.json | result-popup-default.json | result-popup-screen.json | ui_common | ui/components/ResultPopup.ts<br>ui/components/ResultPopupComposite.ts |
+ | retire-review-screen | retire-review-main.json | retire-review-screen.skin.json | retire-review-screen.json | lobby_ui | ui/scenes/LobbyScene.ts |
+diff --git a/tests/DungeonRescueFlow.test.ts b/tests/DungeonRescueFlow.test.ts
+index 336b16c62..63690484b 100644
+--- a/tests/DungeonRescueFlow.test.ts
++++ b/tests/DungeonRescueFlow.test.ts
+@@ -99,10 +99,10 @@ export function createDungeonRescueFlowSuite(): TestSuite {
+     });
+ 
+     suite.test('招賢館有民間尋訪按鈕，大廳接上', () => {
+-        const layout = fs.readFileSync(path.resolve(__dirname, '../assets/resources/ui-spec/layouts/recruit-hall-main.json'), 'utf8');
++        const layout = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/coreux/RecruitLayout.ts'), 'utf8');
+         const lobby = readLobbySceneSources();
+-        assert.isTrue(layout.includes('"btnRescue"'));
+-        assert.isTrue(lobby.includes("buttonId: 'btnRescue'"));
++        assert.isTrue(layout.includes("'BtnRecruitVisit'"));
++        assert.isTrue(lobby.includes('session.performDungeonRescue(nowMs)'));
+     });
+ 
+     return suite;
+diff --git a/tests/PortraitGallery.test.ts b/tests/PortraitGallery.test.ts
+index 64bea0fbf..d9ad92c4c 100644
+--- a/tests/PortraitGallery.test.ts
++++ b/tests/PortraitGallery.test.ts
+@@ -78,8 +78,8 @@ export function createPortraitGallerySuite(): TestSuite {
+         assert.equals(fresh.x, stale.x, '標記超出圖寬（舊圖量的）改用估算');
+     });
+ 
+-    suite.test('紅顏展示與招賢館 layout 都有共用六框節點', () => {
+-        for (const rel of ['assets/resources/ui-spec/layouts/red-face-showcase-main.json', 'assets/resources/ui-spec/layouts/recruit-hall-main.json']) {
++    suite.test('紅顏展示 layout 有共用六框節點', () => {
++        for (const rel of ['assets/resources/ui-spec/layouts/red-face-showcase-main.json']) {
+             const ids = layoutIds(rel);
+             for (const key of ['btnPrev', 'btnNext', 'pageLabel', 'detailName', 'detailMeta', 'btnClose']) assert.isTrue(ids.has(key), `${rel} 缺 ${key}`);
+             for (let i = 0; i < PORTRAIT_GALLERY_PAGE_SIZE; i++) {
+diff --git a/tests/PrisonerNotRecruitable.test.ts b/tests/PrisonerNotRecruitable.test.ts
+index 9ccbc89a1..a1934c1ab 100644
+--- a/tests/PrisonerNotRecruitable.test.ts
++++ b/tests/PrisonerNotRecruitable.test.ts
+@@ -58,9 +58,9 @@ export function createPrisonerNotRecruitableSuite(): TestSuite {
+             assert.equals(1, s.roster.length);
+         }
+     });
+-    suite.test('新舊招賢館頁都接上關押名單', () => {
++    suite.test('招賢館頁接上關押名單', () => {
+         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+-        assert.equals(2, src.split('services().session.heldPrisonerIds()').length - 1);
++        assert.equals(1, src.split('services().session.heldPrisonerIds()').length - 1);
+     });
+     return suite;
+ }
+diff --git a/tests/RecruitHall.test.ts b/tests/RecruitHall.test.ts
+index f67ce2e09..4bec12ad1 100644
+--- a/tests/RecruitHall.test.ts
++++ b/tests/RecruitHall.test.ts
+@@ -1,7 +1,7 @@
+ /**
+  * RecruitHall.test.ts — 招賢館（PROG-2-1089）headless 測試
+  *
+- * 驗證：名將池 20 位都對得到 generals.json、FlowView key 都在 layout、分頁、
++ * 驗證：名將池 20 位都對得到 generals.json、分頁、
+  * 黃金招募入冊、已在名冊與黃金不足擋下、內政畫面有入口。
+  */
+ import { TestSuite, assert } from './TestRunner';
+@@ -37,16 +37,6 @@ function harness(gold: number, owned: string[] = []) {
+     return { state, controller, candidates };
+ }
+ 
+-function layoutIds(rel: string): Set<string> {
+-    const ids = new Set<string>();
+-    const walk = (n: { id?: string; children?: unknown[] }): void => {
+-        if (n.id) ids.add(n.id);
+-        for (const c of n.children ?? []) walk(c as { id?: string; children?: unknown[] });
+-    };
+-    walk(readJson(rel).root);
+-    return ids;
+-}
+-
+ export function createRecruitHallSuite(): TestSuite {
+     const suite = new TestSuite('RecruitHall (招賢館 PROG-2-1089)');
+ 
+@@ -56,15 +46,8 @@ export function createRecruitHallSuite(): TestSuite {
+         assert.equals(4, controller.pageCount);
+     });
+ 
+-    suite.test('FlowView key 都在 layout；內政畫面有招賢館入口', () => {
+-        const ids = layoutIds('assets/resources/ui-spec/layouts/recruit-hall-main.json');
+-        const view = harness(0).controller.getFlowView();
+-        for (const key of [...Object.keys(view.texts), ...Object.keys(view.enabled), ...Object.keys(view.actives)]) {
+-            assert.equals(true, ids.has(key), `${key} 要在 layout 裡`);
+-        }
+-        for (let i = 0; i < RECRUIT_ROWS_PER_PAGE; i++) assert.equals(true, ids.has(`btnFrame${i}`) && ids.has(`frame${i}Portrait`));
+-        assert.equals(true, ids.has('btnRecruit'));
+-        assert.equals(true, layoutIds('assets/resources/ui-spec/layouts/domestic-main.json').has('btnOpenRecruit'));
++    suite.test('內政畫面有招賢館入口', () => {
++        assert.equals(true, JSON.stringify(readJson('assets/resources/ui-spec/layouts/domestic-main.json')).includes('"btnOpenRecruit"'));
+     });
+ 
+     suite.test('招募：扣黃金入冊；已在名冊與黃金不足擋下；翻頁後招第 2 頁', async () => {
+@@ -100,11 +83,10 @@ export function createRecruitHallSuite(): TestSuite {
+         assert.equals(true, recruitHallAccess(1).allowed, '資料沒載入視為全開，不把玩家鎖在功能外');
+     });
+ 
+-    suite.test('兩個入口都經過同一個判斷：LobbyScene 內政入口與選單入口都呼叫 _guardRecruitHallAccess', () => {
++    suite.test('內政入口與選單入口都開同一個招賢館頁（門檻由頁面判斷）', () => {
+         const src = readLobbySceneSources();
+-        assert.equals(1, (src.match(/recruitHallAccess\(/g) ?? []).length, '全專案只有一處呼叫判斷函式');
+-        assert.equals(true, /btnOpenRecruit.*_guardRecruitHallAccess\(\)/.test(src), '內政入口走判斷');
+-        assert.equals(true, /private _openRecruitHall\(\): void \{\s*if \(!this\._guardRecruitHallAccess\(\)\) return;/.test(src), '選單入口走判斷');
++        assert.equals(true, /btnOpenRecruit.*_openRecruitHall\(\)/.test(src), '內政入口');
++        assert.equals(true, /private _openRecruitHall\(\): void \{\s*void this\._openRecruitPage\(\);/.test(src), '共用入口開招賢館頁');
+     });
+ 
+     return suite;
+diff --git a/tests/ThemeSystem.test.ts b/tests/ThemeSystem.test.ts
+index 7e45478c7..9ed09c05b 100644
+--- a/tests/ThemeSystem.test.ts
++++ b/tests/ThemeSystem.test.ts
+@@ -115,19 +115,19 @@ export function createThemeSystemSuite(): TestSuite {
+         assert.equals(copy, JSON.stringify(hall));
+     });
+ 
+-    // ── 第二階段：任務牆／太守府／招賢館 ──
+-    const SUB_SKINS = ['hall-board', 'governor-hall', 'recruit-hall'];
++    // ── 第二階段：任務牆／太守府 ──
++    const SUB_SKINS = ['hall-board', 'governor-hall'];
+     const subSlots = (name: string): Record<string, any> =>
+         readJson<{ slots: Record<string, any> }>(`assets/resources/ui-spec/skins/${name}-screen.skin.json`).slots;
+ 
+-    suite.test('appliesToSkins 由資料決定：三個子畫面都在清單內', () => {
++    suite.test('appliesToSkins 由資料決定：兩個子畫面都在清單內', () => {
+         for (const name of SUB_SKINS) {
+             assert.isTrue(registry.styleBinding.appliesToSkins.includes(`${name}-screen.skin`), name);
+         }
+     });
+ 
+     suite.test('子畫面：主面板不透明深色玻璃、列底內嵌淡色、次要鈕淡金框、僅主按鈕深紅', () => {
+-        for (const name of ['hall-board', 'governor-hall']) {
++        for (const name of SUB_SKINS) {
+             const slots = subSlots(name);
+             const out = restyleSkinSlots(slots, tokens);
+             const prefix = name === 'hall-board' ? 'hall' : 'mp';
+@@ -157,12 +157,13 @@ export function createThemeSystemSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('招賢館：pg.* 肖像牆 slot 不套主題（選取框保持透明描邊）', () => {
+-        const slots = subSlots('recruit-hall');
++    suite.test('pg.* 肖像牆 slot 不套主題（選取框保持透明描邊）', () => {
++        const rect = { kind: 'color-rect', color: '#000000', alpha: 0, cornerRadius: 10, borderWidth: 5, borderColor: '#E8BE60' };
++        const slots = { 'pg.sel': { ...rect }, 'pg.card.bg': { ...rect }, 'x.card.bg': { ...rect } };
+         const out = restyleSkinSlots(slots, tokens);
+         assert.equals(JSON.stringify(slots['pg.sel']), JSON.stringify(out['pg.sel']));
+-        assert.equals(JSON.stringify(slots['pg.frame.bg']), JSON.stringify(out['pg.frame.bg']));
+-        assert.equals(tokens.roles.glassPanel.color, out['recruit.card.bg'].color);
++        assert.equals(JSON.stringify(slots['pg.card.bg']), JSON.stringify(out['pg.card.bg']));
++        assert.equals(tokens.roles.glassPanel.color, out['x.card.bg'].color);
+     });
+ 
+     suite.test('季節主題換色：分節標題色跟著主題走', () => {
+diff --git a/tools_node/.ui-spec-snapshot.json b/tools_node/.ui-spec-snapshot.json
+index 91284d3ce..1a5cfa1dc 100644
+--- a/tools_node/.ui-spec-snapshot.json
++++ b/tools_node/.ui-spec-snapshot.json
+@@ -339,10 +339,6 @@
+     "hash": "1421c40c7f151f13",
+     "nodeCount": 1
+   },
+-  "layouts/recruit-hall-main.json": {
+-    "hash": "246998ad65d1f2d9",
+-    "nodeCount": 1
+-  },
+   "layouts/red-face-showcase-main.json": {
+     "hash": "246998ad65d1f2d9",
+     "nodeCount": 1
+@@ -807,10 +803,6 @@
+     "hash": "db3709f315607ddf",
+     "nodeCount": 1
+   },
+-  "skins/recruit-hall-screen.skin.json": {
+-    "hash": "c489d3e5c725ce11",
+-    "nodeCount": 1
+-  },
+   "skins/red-face-showcase-screen.skin.json": {
+     "hash": "b94efd7de5d4826d",
+     "nodeCount": 1
+@@ -1387,10 +1379,6 @@
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+   },
+-  "screens/recruit-hall-screen.json": {
+-    "hash": "5c47879b91f26d8e",
+-    "nodeCount": 1
+-  },
+   "screens/red-face-showcase-screen.json": {
+     "hash": "5c47879b91f26d8e",
+     "nodeCount": 1
+-- 
+2.43.0
+
