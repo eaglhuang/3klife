@@ -284,7 +284,7 @@ export class BattleScene extends Component {
       // 虎符星級與模板 id 從玩家卡組的卡片實例讀取（PROG-2-0573、PROG-2-0574）；查不到卡時 1★、無模板
       this.ctrl.tallyInfoOf = (tallyId) => {
         const card = services().session.tallyCards[tallyId];
-        return card ? tallyBattleInfoOf(card) : null;
+        return card ? tallyBattleInfoOf(card, services().session.tallyInfusionLevelOf(card.templateId)) : null;
       };
       // 史實合攻（PROG-2-1065）：部隊來源武將的史實關係表；載入失敗時不觸發史實合攻
       await services().loadHistoricalPairs();
