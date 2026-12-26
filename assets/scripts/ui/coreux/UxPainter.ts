@@ -32,7 +32,7 @@ interface TextSlot extends Slot { label: Label }
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null; shared: boolean; art: GeneralArtView | null }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
 interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
-interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean }
+interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean; sink: string }
 
 export class UxPainter {
     public readonly node: Node;
@@ -51,6 +51,8 @@ export class UxPainter {
     /** 套材質的按鈕另放一池：材質會關掉節點原本的畫法，不能和一般按鈕混用節點 */
     private readonly _plates: ButtonSlot[] = [];
     private _frame: UxFrame | null = null;
+    /** 按壓群組 → 這次畫面上同組節點的原位置 */
+    private _sinks = new Map<string, { node: Node; x: number; y: number; hide: boolean }[]>();
 
     constructor(parent: Node, private readonly _onAction: (action: string) => void) {
         this.node = this._child('UxPainter', parent);
@@ -61,6 +63,7 @@ export class UxPainter {
         this._frame = frame;
         this.node.setScale(frame.scale, frame.scale, 1);
         this.node.getComponent(UITransform)!.setContentSize(frame.w, frame.h);
+        this._sinks.clear();
         const used = { box: 0, text: 0, head: 0, image: 0, framed: 0, button: 0, plate: 0, plateBox: 0, dot: 0, icon: 0, shape: 0 };
         items.forEach((item, order) => {
             let slot: Slot;
@@ -77,6 +80,11 @@ export class UxPainter {
             slot.node.active = true;
             this._place(slot.node, item.x, item.y, item.w, item.h);
             if (item.k === 'text') this._sharpen(slot.node, item.w, item.h);
+            if (item.sink) {
+                const group = this._sinks.get(item.sink) ?? [];
+                group.push({ node: slot.node, x: item.x + item.w / 2 - frame.w / 2, y: frame.h / 2 - item.y - item.h / 2, hide: !!item.sinkHide });
+                this._sinks.set(item.sink, group);
+            }
             slot.node.setSiblingIndex(order);
         });
         this._hide(this._boxes, used.box);
@@ -100,6 +108,14 @@ export class UxPainter {
         for (const slot of [...this._images, ...this._framed]) this._releaseImage(slot);
         for (const slot of this._heads) this._dropHead(slot);
         for (const slot of this._icons) { slot.key = ''; slot.loaded = false; slot.sprite.spriteFrame = null; }
+    }
+
+    /** 按住（on）時整組下沉 3、影子藏起；放開還原 */
+    private _sink(group: string, on: boolean): void {
+        for (const part of this._sinks.get(group) ?? []) {
+            part.node.setPosition(part.x, part.y - (on ? 3 : 0), 0);
+            if (part.hide) part.node.active = !on;
+        }
     }
 
     private _hide(pool: readonly Slot[], from: number): void {
@@ -716,8 +732,12 @@ export class UxPainter {
             const tune = button as Button & { zoomScale: number; duration: number };
             tune.zoomScale = 0.94;
             tune.duration = 0.1;
-            const created: ButtonSlot = { node, g, button, label, sub, action: '', disabled: false };
+            const created: ButtonSlot = { node, g, button, label, sub, action: '', disabled: false, sink: '' };
             node.on(Button.EventType.CLICK, () => { if (!created.disabled) this._onAction(created.action); });
+            const press = (on: boolean): void => { if (created.sink && !created.disabled) this._sink(created.sink, on); };
+            node.on(Node.EventType?.TOUCH_START ?? 'touch-start', () => press(true));
+            node.on(Node.EventType?.TOUCH_END ?? 'touch-end', () => press(false));
+            node.on(Node.EventType?.TOUCH_CANCEL ?? 'touch-cancel', () => press(false));
             slot = pool[i] = created;
         }
         const portrait = this._frame!.portrait;
@@ -728,6 +748,9 @@ export class UxPainter {
         slot.node.name = item.name;
         slot.action = item.action;
         slot.disabled = !!item.disabled;
+        slot.sink = item.sink ?? '';
+        // 整組下沉的卡不做單顆縮放（只縮底圖，內容會錯位）
+        slot.button.transition = item.sink ? Button.Transition.NONE : Button.Transition.SCALE;
         slot.button.interactable = !item.disabled;
         this._paint(slot.g, item.w, item.h, item.disabled ? off : look);
         const size = item.size ?? (portrait ? 15 : 34);
@@ -760,7 +783,9 @@ export class UxPainter {
         if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
         this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
-        if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: 'porcelain', disabled: !!item.disabled, tint: item.disabled ? undefined : item.materialTint });
+        // 九宮格（自訂材質表）的角寬要算進畫面單位的倍率
+        const nine = item.materialId ? { cssScale: currentScreenCssScale() * this._frame!.scale } : {};
+        if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: item.materialId ?? 'porcelain', disabled: !!item.disabled || !!item.dim, tint: item.disabled ? undefined : item.materialTint, ...nine });
         return slot;
     }
 

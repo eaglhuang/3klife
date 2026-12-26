@@ -86,6 +86,9 @@ interface MobileTrainPre {
     mood: { id: string; label: string } | null;
 }
 
+/** 連點保護時間（毫秒） */
+const TRAIN_REPEAT_MS = 1500;
+
 /** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
 function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
     const m = input.extra?.mobile;
@@ -121,6 +124,8 @@ export function openAcademySessionPage(
 
     /** 手機版狀態：選單展開、這一刻是否走手機版、按下訓練時的快照、上課演出 */
     let menuOpen = false;
+    /** 上一次送出 train 的時間（連點只送一次） */
+    let trainSentAt = 0;
     /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
     let buyFrom: number | null = null;
     let spend: AcademyShopSpend | undefined;
@@ -413,6 +418,18 @@ export function openAcademySessionPage(
             const view = academySessionPageView(host.load(), host.lookup);
             const enabledNow = action === 'rest' ? view.rest.enabled : view.train.enabled;
             if (!enabledNow) return;
+        }
+        // 不能選的課：只彈原因（引擎擋住的那一個），不動修業狀態
+        if (action.startsWith('blocked:')) {
+            const block = host.load().extra?.mobile?.courses.find((c) => c.stat === action.slice(8))?.blocked;
+            if (block) host.toast?.(block === 'GRADUATED' ? sessionText(host.lookup, 'ui.academy.mobile.lock_graduated', '已結業') : sessionText(host.lookup, 'ui.academy.flow.sess.blocked', '請先完成清談或事件，才能訓練或休息'));
+            return;
+        }
+        // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
+        if (action === 'train') {
+            const now = Date.now();
+            if (flow.pending && now - trainSentAt < TRAIN_REPEAT_MS) return;
+            trainSentAt = now;
         }
         // 任何會改狀態的動作都先取消進行中的結算動畫（連點、休息、換頁）
         cancelFx();
