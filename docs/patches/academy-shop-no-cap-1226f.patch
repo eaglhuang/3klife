@@ -1,0 +1,1500 @@
+From 366196645a1f0ee98935617f726cd4fd5acf4450 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 06:36:08 +0000
+Subject: [PATCH] =?UTF-8?q?feat(academy):=20=E5=8F=96=E6=B6=88=E4=BF=AE?=
+ =?UTF-8?q?=E6=A5=AD=E5=95=86=E5=BA=97=E6=AF=8F=E5=AD=A3=E5=85=8C=E6=8F=9B?=
+ =?UTF-8?q?=E4=B8=8A=E9=99=90=EF=BC=881226-f=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+使用者裁定：能換多少由可取得的總點數控制，不限制兌換量。
+合入時需將 RULE_VER 加 1 並更新規則指紋。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../resources/data/academy-skill-points.json  |  3 +-
+ .../layouts/academy-knowledge-shop-main.json  | 15 +----
+ .../ui-spec/layouts/academy-session-main.json | 15 +----
+ .../nurture/AcademyGraduationPurchase.ts      | 22 ++----
+ .../systems/nurture/AcademyKnowledgeLedger.ts |  9 +--
+ .../systems/nurture/AcademyKnowledgeShop.ts   | 19 ++----
+ .../nurture/AcademySeasonEndViewModel.ts      | 19 +-----
+ .../systems/nurture/AcademySkillBuyEntry.ts   | 10 +--
+ .../nurture/AcademySkillPointLedger.ts        |  9 ---
+ assets/scripts/ui/core/AcademyFlowView.ts     |  1 -
+ .../ui/core/AcademyGraduationController.ts    |  7 +-
+ .../ui/core/AcademyKnowledgeShopView.ts       | 15 ++---
+ assets/scripts/ui/core/AcademySessionExtra.ts |  2 +-
+ .../系統規格書/學府P2數值總表_1207.md         |  6 +-
+ .../系統規格書/學府培育機制拆解_賽馬娘對照.md |  4 +-
+ .../系統規格書/學府學識點裁決落地註記_1207.md |  4 +-
+ tests/AcademyBuyGuardCareerMark1210.test.ts   |  2 +-
+ tests/AcademyGraduationPurchase.test.ts       | 31 +++++----
+ tests/AcademyGraduationUi.test.ts             |  2 +-
+ tests/AcademyKnowledgeLedger.test.ts          | 12 ++--
+ tests/AcademyKnowledgeShop.test.ts            | 21 +++---
+ tests/AcademyKnowledgeShopView.test.ts        | 21 +++---
+ tests/AcademyLedgerSingleSource.test.ts       |  2 +-
+ tests/AcademyLedgerWire13b.test.ts            | 47 ++++++-------
+ tests/AcademyNewConfigContract.test.ts        |  4 +-
+ tests/AcademyPlaySim.ts                       |  2 +-
+ tests/AcademySeasonEndViewModel.test.ts       | 67 ++-----------------
+ tests/AcademySkillBuyEntry.test.ts            | 17 +----
+ tests/AcademySkillHintDiscount.test.ts        |  3 +-
+ tests/AcademySkillPointLedger.test.ts         | 11 +--
+ tests/AcademyTacticEntryGate1211.test.ts      |  2 +-
+ 31 files changed, 121 insertions(+), 283 deletions(-)
+
+diff --git a/assets/resources/data/academy-skill-points.json b/assets/resources/data/academy-skill-points.json
+index eb0ae373b..b87ac0a0d 100644
+--- a/assets/resources/data/academy-skill-points.json
++++ b/assets/resources/data/academy-skill-points.json
+@@ -37,8 +37,7 @@
+   },
+   "ceilingRatio": 0.7,
+   "cumulativeStepPct": 10,
+-  "perSeasonSpendCap": 40,
+-  "_cumulativeNote": "PM 裁定 12/07（暫定，傳承專家代裁，使用者可翻案）：累計計價。同一季每多買一次，下一次學費加 cumulativeStepPct%（相對單次 Lv1 學費）；每季花費上限 perSeasonSpendCap。不做一次直購到頂。",
++  "_cumulativeNote": "PM 裁定 12/07（暫定，傳承專家代裁，使用者可翻案）：累計計價。同一季每多買一次，下一次學費加 cumulativeStepPct%（相對單次 Lv1 學費）；使用者裁定 12/26：不設每季花費上限，能換多少由可取得的總點數控制。不做一次直購到頂。",
+   "maxSkillLevel": 3,
+   "_ceilingNote": "PM 裁定 2（暫定）：典型玩家三年可花的學識點約為預算總量的七成。典型玩家修業 36 回合（三學年）可花的學識點約為預算總量的七成。最終數字待 PM 確認。",
+   "_budgetBreakdown": "起始 20 + 訓練（非智力 15 回合×1 + 智力 7 回合×2 = 29）+ 期中考評（第 18 回合）8 + 弱冠禮（第 27 回合）8 = 16 + 季事件 4×3 = 12 + 結業 30 = 107"
+diff --git a/assets/resources/ui-spec/layouts/academy-knowledge-shop-main.json b/assets/resources/ui-spec/layouts/academy-knowledge-shop-main.json
+index f30e6d6a3..7cf2c372b 100644
+--- a/assets/resources/ui-spec/layouts/academy-knowledge-shop-main.json
++++ b/assets/resources/ui-spec/layouts/academy-knowledge-shop-main.json
+@@ -191,7 +191,7 @@
+         "name": "ShopSeasonDiscount",
+         "widget": {
+           "left": "3%",
+-          "right": "52%",
++          "right": "3%",
+           "top": "22%",
+           "bottom": "72%"
+         },
+@@ -199,19 +199,6 @@
+         "text": "",
+         "styleSlot": "academy.shop.label.info"
+       },
+-      {
+-        "type": "label",
+-        "name": "ShopSeasonSpent",
+-        "widget": {
+-          "left": "52%",
+-          "right": "3%",
+-          "top": "22%",
+-          "bottom": "72%"
+-        },
+-        "id": "shopSeasonSpent",
+-        "text": "",
+-        "styleSlot": "academy.shop.label.infoRight"
+-      },
+       {
+         "type": "panel",
+         "name": "ShopRow0",
+diff --git a/assets/resources/ui-spec/layouts/academy-session-main.json b/assets/resources/ui-spec/layouts/academy-session-main.json
+index 188823172..c37fe431c 100644
+--- a/assets/resources/ui-spec/layouts/academy-session-main.json
++++ b/assets/resources/ui-spec/layouts/academy-session-main.json
+@@ -3036,24 +3036,11 @@
+             "name": "ShopSeasonDiscount",
+             "widget": {
+               "left": "3%",
+-              "right": "52%",
+-              "top": "22%",
+-              "bottom": "72%"
+-            },
+-            "id": "shopSeasonDiscount",
+-            "text": "",
+-            "styleSlot": "academy.ux.label.small"
+-          },
+-          {
+-            "type": "label",
+-            "name": "ShopSeasonSpent",
+-            "widget": {
+-              "left": "52%",
+               "right": "3%",
+               "top": "22%",
+               "bottom": "72%"
+             },
+-            "id": "shopSeasonSpent",
++            "id": "shopSeasonDiscount",
+             "text": "",
+             "styleSlot": "academy.ux.label.small"
+           },
+diff --git a/assets/scripts/core/systems/nurture/AcademyGraduationPurchase.ts b/assets/scripts/core/systems/nurture/AcademyGraduationPurchase.ts
+index b6d8a5ea5..19cda95a1 100644
+--- a/assets/scripts/core/systems/nurture/AcademyGraduationPurchase.ts
++++ b/assets/scripts/core/systems/nurture/AcademyGraduationPurchase.ts
+@@ -6,7 +6,7 @@
+  * - 結業保留「自動學一個 tier1（small）戰法」，不花點。
+  * - 進階戰法與更高檔位，用學識點購買。
+  * - 奧義不在學府結業取得，也不能用點數買；教學來源只走傳承師／道場。
+- * - 購買用累計計價（越買越貴）加單季上限，不做一次直購到頂。
++ * - 購買用累計計價（越買越貴），不設每季花費上限，不做一次直購到頂。
+  * - 提示折扣依提示級數；未提示不給折扣。
+  *
+  * 本檔不寫存檔、不接 UI；只回傳規劃結果與扣點結果。檔位與奧義表在 academy-tactic-tiers.json。
+@@ -20,7 +20,6 @@ import {
+     cumulativeLearnPrice,
+     quoteTacticPrice,
+     spendPoints,
+-    withinSeasonCap,
+     type AcademySkillPointLedger,
+     type AcademySkillTier,
+ } from './AcademySkillPointLedger';
+@@ -99,23 +98,20 @@ export function planGraduationTactics(
+ 
+ export type AcademyTacticPurchaseResult =
+     | { ok: true; ledger: AcademySkillPointLedger; price: number }
+-    | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' };
++    | { ok: false; ledger: AcademySkillPointLedger; price: number; reason: 'insufficient' | 'invalid-amount' };
+ 
+ export { SEASON_DISCOUNT_MAX_PCT, applySeasonDiscount, tacticBlockReason };
+ 
+ /**
+- * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 單季上限 → 扣點。
++ * 以學識點購買一個戰法（Lv1）。價格順序：累計計價（同季已買次數）→ 提示折扣 → 季折扣（選填，預設 0）→ 扣點。
+  * 任一關卡不過時回 ok:false，帳本不變。hintLevel 0 表示未提示，不給折扣；不傳 seasonDiscountPct 時行為與舊版相同。
+  */
+ export function purchaseTactic(
+     ledger: AcademySkillPointLedger,
+     tier: AcademySkillTier,
+-    options: { purchasesThisSeason: number; spentThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
++    options: { purchasesThisSeason: number; hintLevel?: number; seasonDiscountPct?: number },
+ ): AcademyTacticPurchaseResult {
+     const price = quoteTacticPrice(tier, options);
+-    if (!withinSeasonCap(options.spentThisSeason, price)) {
+-        return { ok: false, ledger, price, reason: 'season-cap' };
+-    }
+     const paid = spendPoints(ledger, price);
+     if (!paid.ok) {
+         return { ok: false, ledger, price, reason: paid.reason };
+@@ -123,8 +119,8 @@ export function purchaseTactic(
+     return { ok: true, ledger: paid.ledger, price };
+ }
+ 
+-/** 買戰法失敗的原因鍵：insufficient 餘額不足、season-cap 單季上限、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
+-export type TacticPurchaseFailReason = 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned';
++/** 買戰法失敗的原因鍵：insufficient 餘額不足、invalid-amount 計價異常、secret 奧義不可買、learned 已學會不可重買。 */
++export type TacticPurchaseFailReason = 'insufficient' | 'invalid-amount' | 'secret' | 'learned';
+ 
+ export type TacticKnowledgePurchaseResult =
+     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
+@@ -132,7 +128,7 @@ export type TacticKnowledgePurchaseResult =
+ 
+ /**
+  * 以統一學識點帳本購買一個戰法（Lv1）：先擋奧義與已學會（不扣點、帳本原物件不變），
+- * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣 → 單季上限），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
++ * 再計價同 purchaseTactic（累計 → 提示折扣 → 季折扣），餘額檢查與扣點走 spendKnowledge（用途 tactic，明細記 tacticId）。
+  */
+ export function purchaseTacticFromKnowledge(
+     ledger: AcademyKnowledgeLedger,
+@@ -140,7 +136,6 @@ export function purchaseTacticFromKnowledge(
+     tier: AcademySkillTier,
+     options: {
+         purchasesThisSeason: number;
+-        spentThisSeason: number;
+         hintLevel?: number;
+         seasonDiscountPct?: number;
+         turn?: number;
+@@ -155,9 +150,6 @@ export function purchaseTacticFromKnowledge(
+         return { ok: false, ledger, price: 0, reason: blocked };
+     }
+     const price = quoteTacticPrice(tier, options);
+-    if (!withinSeasonCap(options.spentThisSeason, price)) {
+-        return { ok: false, ledger, price, reason: 'season-cap' };
+-    }
+     const paid = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
+     if (!paid.ok) {
+         return { ok: false, ledger, price, reason: paid.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
+diff --git a/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts b/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
+index 31ff2a31c..ec2c4f038 100644
+--- a/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
++++ b/assets/scripts/core/systems/nurture/AcademyKnowledgeLedger.ts
+@@ -19,7 +19,6 @@ import {
+     quoteTacticPrice,
+     readAcademyPoints,
+     tacticBlockReason,
+-    withinSeasonCap,
+     type AcademySkillPointLedger,
+     type AcademySkillTier,
+ } from './AcademySkillPointLedger';
+@@ -66,7 +65,7 @@ export type FacilityUpgradeResult =
+ /** 買戰法結果（沿用 purchaseTactic 的計價與上限判定，成功時同步記入統一明細）。 */
+ export type KnowledgeTacticPurchaseResult =
+     | { ok: true; ledger: AcademyKnowledgeLedger; price: number }
+-    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'season-cap' | 'invalid-amount' | 'secret' | 'learned' };
++    | { ok: false; ledger: AcademyKnowledgeLedger; price: number; reason: 'insufficient' | 'invalid-amount' | 'secret' | 'learned' };
+ 
+ /** 升學堂價格表（academy-knowledge-ledger.json）的型別。 */
+ export interface AcademyKnowledgeConfig {
+@@ -224,7 +223,6 @@ export function purchaseTacticWithKnowledge(
+     tier: AcademySkillTier,
+     options: {
+         purchasesThisSeason: number;
+-        spentThisSeason: number;
+         hintLevel?: number;
+         seasonDiscountPct?: number;
+         /** 敏學折扣百分比（選填）；由 quickLearnDiscountPct 取得 */
+@@ -239,11 +237,8 @@ export function purchaseTacticWithKnowledge(
+     // 身分檢查與結業版（purchaseTacticFromKnowledge）共用 tacticBlockReason：擋奧義與已學會。
+     const blocked = tacticBlockReason(tacticId, options);
+     if (blocked) return { ok: false, ledger, price: 0, reason: blocked };
+-    // 計價與上限判定同 purchaseTactic（共用 quoteTacticPrice／withinSeasonCap），扣點走 spendKnowledge。
++    // 計價同 purchaseTactic（共用 quoteTacticPrice），扣點走 spendKnowledge。
+     const price = quoteTacticPrice(tier, options);
+-    if (!withinSeasonCap(options.spentThisSeason, price)) {
+-        return { ok: false, ledger, price, reason: 'season-cap' };
+-    }
+     const spent = spendKnowledge(ledger, 'tactic', price, { refId: tacticId, turn: options.turn });
+     if (!spent.ok) {
+         return { ok: false, ledger, price, reason: spent.reason === 'insufficient' ? 'insufficient' : 'invalid-amount' };
+diff --git a/assets/scripts/core/systems/nurture/AcademyKnowledgeShop.ts b/assets/scripts/core/systems/nurture/AcademyKnowledgeShop.ts
+index 9800260bd..bf6d9d336 100644
+--- a/assets/scripts/core/systems/nurture/AcademyKnowledgeShop.ts
++++ b/assets/scripts/core/systems/nurture/AcademyKnowledgeShop.ts
+@@ -2,7 +2,7 @@
+ /**
+  * AcademyKnowledgeShop — 學識點花用（買戰法、升學堂）與花用明細（純邏輯，不依賴 cc，不接畫面）。
+  *
+- * - buyTactic：先擋奧義與已學會（tacticBlockReason），再核對點數與單季上限；戰法格滿時不寫入，
++ * - buyTactic：先擋奧義與已學會（tacticBlockReason），再核對點數（不設每季花費上限）；戰法格滿時不寫入，
+  *   回傳 pendingReplace（候選＋目前已學戰法）交給玩家決定替換或放棄（照 #3899）。
+  * - upgradeHall：學堂升一級，價格來自 assets/resources/data/academy-knowledge-shop.json。
+  * - spendingDetails：從統一帳本的明細取出花用紀錄（依發生順序）。
+@@ -21,7 +21,6 @@ import { FACILITY_MAX_LEVEL } from './AcademyFacilityLevel';
+ import {
+     quoteTacticPrice,
+     tacticBlockReason,
+-    withinSeasonCap,
+     type AcademySkillTier,
+ } from './AcademySkillPointLedger';
+ import { ACADEMY_TACTIC_SLOTS } from './AcademyTypes';
+@@ -36,13 +35,12 @@ export interface AcademyKnowledgeShopConfig {
+ 
+ export const ACADEMY_KNOWLEDGE_SHOP_CONFIG = shopJson as unknown as AcademyKnowledgeShopConfig;
+ 
+-/** 商店狀態：帳本、已學戰法、學堂等級，以及本季購買統計（計價與單季上限用）。 */
++/** 商店狀態：帳本、已學戰法、學堂等級，以及本季購買次數（計價用）。 */
+ export interface KnowledgeShopState {
+     readonly ledger: AcademyKnowledgeLedger;
+     readonly learnedTactics: readonly string[];
+     readonly facilityLevel: number;
+     readonly purchasesThisSeason: number;
+-    readonly spentThisSeason: number;
+     /** 速學／敏學特質（選填；缺值＝初始）：買戰法時依等級折學費，並以提示級數記點 */
+     readonly quickLearn?: AcademyQuickLearnTraitState;
+ }
+@@ -53,7 +51,7 @@ export interface KnowledgeShopPendingReplace {
+     readonly currentTactics: string[];
+ }
+ 
+-export type KnowledgeShopBuyReason = 'secret' | 'learned' | 'insufficient' | 'season-cap' | 'invalid-amount' | 'slot-full';
++export type KnowledgeShopBuyReason = 'secret' | 'learned' | 'insufficient' | 'invalid-amount' | 'slot-full';
+ 
+ /** 花用收據（買戰法或升學堂成功時回傳）。 */
+ export interface KnowledgeShopReceipt {
+@@ -85,7 +83,7 @@ export type KnowledgeShopUpgradeResult =
+ 
+ /** 建立商店初始狀態（學堂 0 級、無已學戰法、本季統計為 0）。 */
+ export function createKnowledgeShopState(ledger: AcademyKnowledgeLedger, facilityLevel = 0): KnowledgeShopState {
+-    return { ledger, learnedTactics: [], facilityLevel, purchasesThisSeason: 0, spentThisSeason: 0 };
++    return { ledger, learnedTactics: [], facilityLevel, purchasesThisSeason: 0 };
+ }
+ 
+ export interface BuyTacticOptions {
+@@ -100,7 +98,7 @@ export interface BuyTacticOptions {
+ }
+ 
+ /**
+- * 買戰法。順序：奧義／已學會（tacticBlockReason）→ 計價與點數、單季上限 → 戰法格滿則回 slot-full＋pendingReplace
++ * 買戰法。順序：奧義／已學會（tacticBlockReason）→ 計價與點數 → 戰法格滿則回 slot-full＋pendingReplace
+  * （不扣點、不寫入）→ 否則扣點並加入已學清單。
+  */
+ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions): KnowledgeShopBuyResult {
+@@ -121,9 +119,6 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
+     if (state.ledger.balance < price) {
+         return { ok: false, state, price, reason: 'insufficient', pendingReplace: null };
+     }
+-    if (!withinSeasonCap(state.spentThisSeason, price)) {
+-        return { ok: false, state, price, reason: 'season-cap', pendingReplace: null };
+-    }
+     const cap = options.slotCap ?? ACADEMY_TACTIC_SLOTS;
+     if (state.learnedTactics.length >= cap) {
+         return {
+@@ -136,7 +131,6 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
+     }
+     const bought = purchaseTacticWithKnowledge(state.ledger, options.tacticId, options.tier, {
+         purchasesThisSeason: state.purchasesThisSeason,
+-        spentThisSeason: state.spentThisSeason,
+         hintLevel: options.hintLevel,
+         seasonDiscountPct: options.seasonDiscountPct,
+         quickLearnPct,
+@@ -145,14 +139,13 @@ export function buyTactic(state: KnowledgeShopState, options: BuyTacticOptions):
+         secretIds: options.secretIds,
+     });
+     if (!bought.ok) {
+-        return { ok: false, state, price, reason: bought.reason === 'season-cap' ? 'season-cap' : bought.reason === 'insufficient' ? 'insufficient' : 'invalid-amount', pendingReplace: null };
++        return { ok: false, state, price, reason: bought.reason === 'insufficient' ? 'insufficient' : 'invalid-amount', pendingReplace: null };
+     }
+     const nextState: KnowledgeShopState = {
+         ...state,
+         ledger: bought.ledger,
+         learnedTactics: [...state.learnedTactics, options.tacticId],
+         purchasesThisSeason: state.purchasesThisSeason + 1,
+-        spentThisSeason: state.spentThisSeason + bought.price,
+         // 以提示折扣學會（提示級數達門檻）記一點速學點數；沒提示不計
+         quickLearn: recordSkillLearned(state.quickLearn ?? createQuickLearnTrait(), { hintLevel: options.hintLevel ?? 0 }),
+     };
+diff --git a/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts b/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
+index 6d906dbe0..cd0e92a18 100644
+--- a/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
++++ b/assets/scripts/core/systems/nurture/AcademySeasonEndViewModel.ts
+@@ -3,7 +3,7 @@
+  * AcademySeasonEndViewModel — 期末加點畫面的 view-model（純資料，不依賴 cc，不接 UI）。
+  *
+  * 每一列的價格與可買判斷都直接沿用 purchaseTacticFromKnowledge（AcademyGraduationPurchase.ts）的計價：
+- * 累計計價 → 提示折扣 → 季折扣 → 單季上限 → 扣點（餘額讀 readKnowledgeLedger）。本檔不自行重寫計價公式。
++ * 累計計價 → 提示折扣 → 季折扣 → 扣點（餘額讀 readKnowledgeLedger）。本檔不自行重寫計價公式。
+  * 奧義（secretIds）不可用學識點買，列為 blockedReason='secret'、價格 0。
+  * 已學會（learnedIds）列為 blockedReason='learned'、價格 0。
+  * 計價異常（invalid-amount）只標記該列為 blockedReason='invalid'，不丟錯、不影響其他列。
+@@ -32,8 +32,6 @@ export interface SeasonEndInput {
+     readonly ledger: AcademySkillPointLedger;
+     /** 本季已買的次數（同季所有戰法共用，驅動累計計價）。 */
+     readonly purchasesThisSeason: number;
+-    /** 本季已花費的學識點（驅動單季上限）。 */
+-    readonly spentThisSeason: number;
+     readonly candidates: readonly SeasonEndCandidate[];
+     /**
+      * 奧義戰法 id：不可用學識點購買。
+@@ -46,10 +44,10 @@ export interface SeasonEndInput {
+ 
+ /**
+  * 列不可買的原因。'none' 表示可買。
+- * 判定順序：secret（奧義）→ learned（已學會）→ purchaseTactic 的 season-cap → insufficient；
++ * 判定順序：secret（奧義）→ learned（已學會）→ insufficient；
+  * invalid 為計價異常，只影響該列。
+  */
+-export type SeasonEndBlockedReason = 'none' | 'insufficient' | 'season-cap' | 'secret' | 'learned' | 'invalid';
++export type SeasonEndBlockedReason = 'none' | 'insufficient' | 'secret' | 'learned' | 'invalid';
+ 
+ export interface SeasonEndRow {
+     readonly id: string;
+@@ -63,12 +61,6 @@ export interface SeasonEndRow {
+ export interface SeasonEndViewModel {
+     /** 目前可用學識點。 */
+     readonly balance: number;
+-    /** 單季花費上限（來自 academy-skill-points.json 的 perSeasonSpendCap）。 */
+-    readonly seasonCap: number;
+-    /** 本季已花費。 */
+-    readonly seasonSpent: number;
+-    /** 本季剩餘可花額度（不為負數）。 */
+-    readonly seasonRemaining: number;
+     readonly rows: readonly SeasonEndRow[];
+ }
+ 
+@@ -79,7 +71,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
+     // 奧義表由呼叫端傳入（見 SeasonEndInput.secretIds 註解），此處不讀 JSON。
+     const secret = new Set<string>(input.secretIds);
+     const learned = new Set<string>(input.learnedIds ?? []);
+-    const seasonCap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+     const ledger = readKnowledgeLedger(input.ledger);
+ 
+     const rows: SeasonEndRow[] = input.candidates.map((candidate): SeasonEndRow => {
+@@ -92,7 +83,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
+         // 只試算不入帳：以統一帳本跑一次購買判定，取得價格與可買原因，不採用回傳的新帳本。
+         const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
+             purchasesThisSeason: input.purchasesThisSeason,
+-            spentThisSeason: input.spentThisSeason,
+             hintLevel: candidate.hintLevel,
+             seasonDiscountPct: candidate.seasonDiscountPct,
+         });
+@@ -114,9 +104,6 @@ export function buildSeasonEndViewModel(input: SeasonEndInput): SeasonEndViewMod
+ 
+     return {
+         balance: ledger.balance,
+-        seasonCap,
+-        seasonSpent: input.spentThisSeason,
+-        seasonRemaining: Math.max(0, seasonCap - input.spentThisSeason),
+         rows,
+     };
+ }
+diff --git a/assets/scripts/core/systems/nurture/AcademySkillBuyEntry.ts b/assets/scripts/core/systems/nurture/AcademySkillBuyEntry.ts
+index 3d476dc85..e66ccd42e 100644
+--- a/assets/scripts/core/systems/nurture/AcademySkillBuyEntry.ts
++++ b/assets/scripts/core/systems/nurture/AcademySkillBuyEntry.ts
+@@ -4,7 +4,7 @@
+  *
+  * 價格與可買判斷仍由 AcademySeasonEndViewModel（→ purchaseTactic）負責；本檔只補：
+  * - 主修屬性相關戰法的本季折扣（預覽價，只到季末）。
+- * - 本季小結：本季獲得、本季已花、剩餘、戰法欄數。
++ * - 本季小結：本季獲得、餘額、戰法欄數。
+  * 實際扣點：走統一帳本（purchaseTacticFromKnowledge → spendKnowledge），季折扣與本檔共用 applySeasonDiscount，預覽價＝實扣價。
+  */
+ import seasonBuyJson from '../../../../resources/data/academy-season-buy.json';
+@@ -146,7 +146,7 @@ export function buySeasonTacticFromSnapshot(
+     candidate: { readonly id: string; readonly tier: AcademySkillTier; readonly hintLevel?: number },
+     _mainStat: AcademyStatKey | null,
+     _tacticStatOf: (id: string) => AcademyStatKey | null,
+-    options: { purchasesThisSeason: number; spentThisSeason: number; turn?: number },
++    options: { purchasesThisSeason: number; turn?: number },
+ ): SeasonBuyPurchaseResult {
+     const ledger = readSnapshotKnowledgeLedger(snapshot);
+     const result = purchaseTacticFromKnowledge(ledger, candidate.id, candidate.tier, {
+@@ -164,8 +164,6 @@ export function buySeasonTacticFromSnapshot(
+ export interface SeasonBuySummary {
+     /** 本季獲得的學識點（帳本累計獲得 − 季初累計獲得，不為負） */
+     readonly earnedThisSeason: number;
+-    readonly spentThisSeason: number;
+-    readonly remainingCap: number;
+     readonly balance: number;
+     readonly learnedCount: number;
+     readonly tacticSlotsMax: number;
+@@ -178,14 +176,10 @@ export function seasonBuySummary(input: {
+     /** 統一帳本或舊三欄帳本皆可（只讀 earned、balance）。 */
+     ledger: Pick<AcademySkillPointLedger, 'balance' | 'earned'>;
+     seasonStartEarned: number;
+-    spentThisSeason: number;
+-    seasonCap: number;
+     learnedCount: number;
+ }): SeasonBuySummary {
+     return {
+         earnedThisSeason: Math.max(0, input.ledger.earned - input.seasonStartEarned),
+-        spentThisSeason: Math.max(0, input.spentThisSeason),
+-        remainingCap: Math.max(0, input.seasonCap - input.spentThisSeason),
+         balance: input.ledger.balance,
+         learnedCount: Math.max(0, input.learnedCount),
+         tacticSlotsMax: ACADEMY_TACTIC_SLOTS,
+diff --git a/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts b/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
+index af4ee86c1..2248112b7 100644
+--- a/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
++++ b/assets/scripts/core/systems/nurture/AcademySkillPointLedger.ts
+@@ -35,7 +35,6 @@ export interface AcademySkillPointConfig {
+     /** 累計計價：同季每多買一次，下一次學費加此百分比（相對單次 Lv1 學費）。PM 裁定 12/07 暫定。 */
+     cumulativeStepPct: number;
+     /** 每季花費上限（學識點）。PM 裁定 12/07 暫定。 */
+-    perSeasonSpendCap: number;
+     maxSkillLevel: number;
+ }
+ 
+@@ -133,14 +132,6 @@ export function cumulativeLearnPrice(tier: AcademySkillTier, level: number, purc
+     return Math.round((base * (100 + step * purchasesThisSeason)) / 100);
+ }
+ 
+-/**
+- * PM 裁定 12/07 第 3 點：單季花費上限。已花 spentThisSeason、再買 price 之後仍不超過 perSeasonSpendCap 才回 true。
+- */
+-export function withinSeasonCap(spentThisSeason: number, price: number): boolean {
+-    if (!Number.isFinite(spentThisSeason) || !Number.isFinite(price) || spentThisSeason < 0 || price < 0) return false;
+-    return spentThisSeason + price <= ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-}
+-
+ /**
+  * §4 P0 第 1 列、§5 裁定 6：師承提示折扣（版本 C，Lv1–5 = 10／20／30／35／40%）。
+  * PM 裁定 12/07 第 5 點：未提示（hintLevel 小於 1、非有限數）不給折扣，回 0。
+diff --git a/assets/scripts/ui/core/AcademyFlowView.ts b/assets/scripts/ui/core/AcademyFlowView.ts
+index d0e3626bf..66451a5d0 100644
+--- a/assets/scripts/ui/core/AcademyFlowView.ts
++++ b/assets/scripts/ui/core/AcademyFlowView.ts
+@@ -970,7 +970,6 @@ export function academyShopViewModel(s: Readonly<AcademyStateSnapshot>, tab: Kno
+         ownedIds,
+         secretIds: ACADEMY_TACTIC_TIER_TABLE.secretTacticIds,
+         purchasesThisSeason: 0,
+-        spentThisSeason: 0,
+         turn: s.currentTurn,
+         // 速學／敏學：折學費（買完由控制器寫回，換季點數歸零）
+         quickLearn: s.quickLearn,
+diff --git a/assets/scripts/ui/core/AcademyGraduationController.ts b/assets/scripts/ui/core/AcademyGraduationController.ts
+index c98ab8342..29b3e2da0 100644
+--- a/assets/scripts/ui/core/AcademyGraduationController.ts
++++ b/assets/scripts/ui/core/AcademyGraduationController.ts
+@@ -70,7 +70,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
+     private _learned: string[] = [];
+     private _facilityLevel: number | undefined;
+     private _purchases = 0;
+-    private _spent = 0;
+     private _rowIds: string[] = [];
+     private _buying = false;
+     private _open = false;
+@@ -182,7 +181,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
+         this._learned = Array.from(new Set([...(source.learnedTactics ?? []), ...(result.general.learnedTactics ?? []), ...result.newTactics]));
+         this._facilityLevel = source.facilityLevel;
+         this._purchases = 0;
+-        this._spent = 0;
+         this._refreshShop();
+     }
+ 
+@@ -197,12 +195,11 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
+         const candidates = shop.candidates().filter((c) => tacticBlockReason(c.id, { learnedIds: learned }) === null);
+         const rows = previewSeasonBuyFromSnapshot(this._snapshotNow(), null, () => null, {
+             purchasesThisSeason: this._purchases,
+-            spentThisSeason: this._spent,
+             candidates,
+             secretIds: [],
+         });
+         const model = {
+-            balance: this._ledger.balance, seasonCap: 0, seasonSpent: this._spent, seasonRemaining: 0,
++            balance: this._ledger.balance,
+             rows: rows.slice(0, ACADEMY_GRADUATION_SHOP_ROWS),
+         };
+         this._rowIds = model.rows.map((r) => r.id);
+@@ -223,7 +220,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
+         const lookup = this._deps.view().lookup;
+         const quote = buySeasonTacticFromSnapshot(this._snapshotNow(), candidate, null, () => null, {
+             purchasesThisSeason: this._purchases,
+-            spentThisSeason: this._spent,
+         });
+         if (!quote.ok) {
+             this._deps.toast(academyShopBuyFailedText(lookup));
+@@ -244,7 +240,6 @@ export class AcademyGraduationController<H extends MentorHoldingsHostLike> {
+             this._ledger = quote.knowledgeLedger;
+             this._learned = [...this._learned, id];
+             this._purchases += 1;
+-            this._spent += quote.price;
+             await shop.saveLedger?.(this._generalId, this._ledger);
+             this._refreshShop();
+             return true;
+diff --git a/assets/scripts/ui/core/AcademyKnowledgeShopView.ts b/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
+index 1e23f365a..1a179cfcb 100644
+--- a/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
++++ b/assets/scripts/ui/core/AcademyKnowledgeShopView.ts
+@@ -49,7 +49,7 @@ export const KNOWLEDGE_SHOP_FACILITY_ID = 'academy-hall';
+ export type KnowledgeShopTab = 'tactic' | 'facility' | 'spend';
+ 
+ /** 買不了的原因；'none' 表示可點。 */
+-export type KnowledgeShopReason = 'none' | 'secret' | 'learned' | 'insufficient' | 'season-cap' | 'max-level' | 'invalid';
++export type KnowledgeShopReason = 'none' | 'secret' | 'learned' | 'insufficient' | 'max-level' | 'invalid';
+ 
+ export interface KnowledgeShopTacticItem {
+     readonly id: string;
+@@ -71,7 +71,6 @@ export interface KnowledgeShopViewModel {
+     /** 武將名冊上已會的戰法：不佔學府戰法格，只用來擋重複購買 */
+     readonly ownedIds?: readonly string[];
+     readonly purchasesThisSeason: number;
+-    readonly spentThisSeason: number;
+     readonly turn?: number;
+     /** 速學／敏學特質（選填）：折學費，買完由 onBuy 的 quickLearnAfter 帶回新狀態 */
+     readonly quickLearn?: AcademyQuickLearnTraitState;
+@@ -113,7 +112,6 @@ export interface KnowledgeShopModel {
+     readonly balance: number;
+     readonly facilityLevel: number;
+     readonly seasonDiscountPct: number;
+-    readonly spentThisSeason: number;
+ }
+ 
+ export interface KnowledgeShopBuyPayload {
+@@ -156,7 +154,9 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+     [`${K}tab_facility`]: '升學堂',
+     [`${K}tab_spend`]: '花用明細',
+     [`${K}season_discount`]: '本季折扣 {0}%（學堂 {1} 級）',
++    // 1226-f 取消每季兌換上限後畫面不再使用；四語系主表移除這兩鍵時一起刪
+     [`${K}season_spent`]: '本季已花 {0}／{1}',
++    [`${K}reason.season_cap`]: '本季花費已達上限',
+     [`${K}price`]: '{0} 點',
+     [`${K}orig`]: '原價 {0} 點',
+     [`${K}discount_tag`]: '折扣 {0}%',
+@@ -174,7 +174,6 @@ export const KNOWLEDGE_SHOP_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+     [`${K}reason.secret`]: '奧義只能透過事件取得',
+     [`${K}reason.learned`]: '已經學會了',
+     [`${K}reason.insufficient`]: '點數不足，還差 {0} 點',
+-    [`${K}reason.season_cap`]: '本季花費已達上限',
+     [`${K}reason.max_level`]: '學堂已是最高等級',
+     [`${K}reason.invalid`]: '現在還不能買',
+     [`${K}empty`]: '目前沒有可學的戰法',
+@@ -207,7 +206,6 @@ function shopStateOf(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopState {
+         ...createKnowledgeShopState(vm.ledger, safeLevel(vm.facilityLevel)),
+         learnedTactics: learnedListOf(vm),
+         purchasesThisSeason: vm.purchasesThisSeason,
+-        spentThisSeason: vm.spentThisSeason,
+         quickLearn: vm.quickLearn,
+     };
+ }
+@@ -229,7 +227,6 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
+     }
+     const options = {
+         purchasesThisSeason: vm.purchasesThisSeason,
+-        spentThisSeason: vm.spentThisSeason,
+         hintLevel,
+         turn: vm.turn,
+         learnedIds: vm.learnedIds,
+@@ -241,7 +238,7 @@ function tacticRow(item: KnowledgeShopTacticItem, vm: KnowledgeShopViewModel, di
+     // 原價不含提示折扣與季折扣，畫面才看得出提示省了多少。
+     const original = purchaseTacticWithKnowledge(vm.ledger, item.id, item.tier, { ...options, hintLevel: 0, seasonDiscountPct: 0 });
+     if (discounted.ok) {
+-        // 點數與單季上限都夠，但戰法格滿：仍可點，點下去走替換流程。
++        // 點數夠，但戰法格滿：仍可點，點下去走替換流程。
+         const needsReplace = learnedListOf(vm).length >= ACADEMY_TACTIC_SLOTS;
+         return { ...base, price: discounted.price, originalPrice: original.price, reason: 'none', canAct: true, needsReplace };
+     }
+@@ -279,7 +276,7 @@ function pageOf(raw: number, pageCount: number): number {
+ export function buildKnowledgeShopModel(vm: Readonly<KnowledgeShopViewModel>): KnowledgeShopModel {
+     const facilityLevel = safeLevel(vm.facilityLevel);
+     const seasonDiscountPct = seasonDiscountPctOf(facilityLevel);
+-    const common = { tab: vm.tab, balance: vm.ledger.balance, facilityLevel, seasonDiscountPct, spentThisSeason: vm.spentThisSeason };
++    const common = { tab: vm.tab, balance: vm.ledger.balance, facilityLevel, seasonDiscountPct };
+     if (vm.tab === 'facility') {
+         return { ...common, page: 0, pageCount: 1, totalRows: 1, rows: [facilityRow(vm, facilityLevel)], spending: [] };
+     }
+@@ -301,7 +298,6 @@ function reasonText(lookup: AcademyFlowTextLookup, row: KnowledgeShopRow): strin
+     switch (row.reason) {
+         case 'none': return '';
+         case 'insufficient': return textOf(lookup, `${K}reason.insufficient`, row.shortBy);
+-        case 'season-cap': return textOf(lookup, `${K}reason.season_cap`);
+         case 'max-level': return textOf(lookup, `${K}reason.max_level`);
+         default: return textOf(lookup, `${K}reason.${row.reason}`);
+     }
+@@ -323,7 +319,6 @@ export function academyKnowledgeShopView(
+         shopTabFacilityLabel: t('tab_facility'),
+         shopTabSpendLabel: t('tab_spend'),
+         shopSeasonDiscount: t('season_discount', model.seasonDiscountPct, model.facilityLevel),
+-        shopSeasonSpent: t('season_spent', model.spentThisSeason, ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap),
+         shopEmpty: t(spendTab ? 'spend_empty' : 'empty'),
+         shopPageInfo: t('page', model.page + 1, model.pageCount),
+         shopPagePrevLabel: t('prev'),
+diff --git a/assets/scripts/ui/core/AcademySessionExtra.ts b/assets/scripts/ui/core/AcademySessionExtra.ts
+index 134fedb88..5eea42757 100644
+--- a/assets/scripts/ui/core/AcademySessionExtra.ts
++++ b/assets/scripts/ui/core/AcademySessionExtra.ts
+@@ -142,7 +142,7 @@ function shopOf(view: AcademyFlowViewState): SessionShopInput | null {
+     return {
+         title: textOf(view, 'shopTitle'),
+         balance: textOf(view, 'shopBalance'),
+-        seasonLine: `${textOf(view, 'shopSeasonDiscount')}　${textOf(view, 'shopSeasonSpent')}`,
++        seasonLine: textOf(view, 'shopSeasonDiscount'),
+         tabs: [
+             tab('shopTabTactic', textOf(view, 'shopTabTacticLabel'), view.actives.shopTabTacticOn === true),
+             tab('shopTabFacility', textOf(view, 'shopTabFacilityLabel'), view.actives.shopTabFacilityOn === true),
+diff --git a/docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md b/docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md
+index da16c5ed8..85007ea83 100644
+--- a/docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md
++++ b/docs/遊戲規格文件/系統規格書/學府P2數值總表_1207.md
+@@ -25,15 +25,15 @@
+ | 14 | academy-skill-points.json | skillTiers.medium.basePrice | 30 | 中型技能 Lv1 基礎學費 30 學識點 | 提案數字 |
+ | 15 | academy-skill-points.json | skillTiers.large.basePrice | 55 | 大型技能 Lv1 基礎學費 55 學識點 | 提案數字 |
+ | 16 | academy-skill-points.json | cumulativeStepPct | 10 | 同一季每多買一次，下一次學費加 Lv1 原價的 10%（傳承專家代裁） | PM 暫定 12/07 |
+-| 17 | academy-skill-points.json | perSeasonSpendCap | 40 | 每季學識點花費上限 40 點（傳承專家代裁） | PM 暫定 12/07 |
++| 17 | academy-skill-points.json | perSeasonSpendCap | （已移除） | 12/26 使用者裁定：不設兌換上限，「能夠兌換的上限控制應該是用數值的調控去算玩家可以拿到的總點數，而不是去限制玩家可以換多少」 | 定案 12/26 |
+ | 18 | academy-fatigue.json | warnAfterTrainingTurns | 3 | 連續訓練 3 回合只出現提示，不加失敗率 | 待確認 |
+ | 19 | academy-fatigue.json | exhaustedAfterTrainingTurns | 5 | 連續訓練 5 回合進入疲勞 | 待確認 |
+ | 20 | academy-fatigue.json | exhaustedFailBonusPct | 10 | 疲勞狀態下失敗率加 10 個百分點 | 待確認 |
+ 
+ ## 需要 PM 特別看的 3 項
+ 
+-1. 每季花費上限 40 與大型技能學費 55 衝突（對應第 15 列與第 17 列）。大型技能 Lv1 的 55 已超過單季上限；中型技能 Lv2 也是 30 乘 1.6 等於 48，同樣超過。若上限是硬擋，同一季就買不到大型技能，需確認是否要調高上限或改成只擋累計花費。
+-2. 速學與敏學門檻和每季上限 40 幾乎不可能同時成立（對應第 1、2、17 列）。以小型技能、提示 1 級折扣 10% 推算，同一季買三次約 13.5 加 15 加 16.5 等於 45，已超過 40；買六次約 103。前提是「學會」指每次購買。這代表速學與敏學在同一季幾乎不會達成，需 PM 決定是降門檻還是加上限。
++1. （已解決，12/26）每季花費上限已取消；大型技能（55）與中型 Lv2（48）不再被擋。
++2. （已解決，12/26）同上，速學與敏學門檻不再受每季上限限制；門檻是否合理改由點數來源量校準。
+ 3. 天賦覺醒的機率偏高（對應第 4 至 7 列）。粗估假設每季約 2 回合訓練、12 季、每季獨立擲骰，單季機率約 7%，三年內至少覺醒一次的約六成。若覺醒應該是稀有事件，基礎機率或每回合加成需要再調低。
+ 
+ ## 備註
+diff --git a/docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md b/docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md
+index 93ee8b4be..fc939f21b 100644
+--- a/docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md
++++ b/docs/遊戲規格文件/系統規格書/學府培育機制拆解_賽馬娘對照.md
+@@ -247,7 +247,7 @@
+ 使用者裁定：**學識點只有一種，用來買戰法，也用來升學堂等級**（兩個用途共用同一種點數）。本節記錄實作的帳本規則，數值放在 `assets/resources/data/academy-knowledge-ledger.json`。
+ 
+ - **入帳來源**：課程（course）、外出（outing）、期中（midterm）、夏訓（summer）。
+-- **花費用途**：買戰法（tactic，學費與季上限沿用既有 purchaseTactic 計價）、升學堂等級（facility，升到第 N 級的價格見 `facilityUpgradeCost`）。
++- **花費用途**：買戰法（tactic，學費沿用既有 purchaseTactic 計價；不設季上限）、升學堂等級（facility，升到第 N 級的價格見 `facilityUpgradeCost`）。
+ - **不變式**：餘額 = 累計獲得 − 累計花費；三者皆為非負整數，餘額永不為負。餘額不足時拒絕花費，帳本不變。
+ - **明細**：每筆記錄來源或用途、金額、花費後餘額，可附戰法或學堂 id 與回合，供畫面顯示。
+ - **存檔**：快照新增選填欄位 `knowledgeLedger`，缺值或壞值讀為空帳本（0 點），不補發點數。舊的 `academyPoints` 欄位保留，轉接函式 `fromSkillPointLedger`／`toSkillPointLedger` 負責兩邊互換。
+@@ -261,7 +261,7 @@
+ ## 9. 季末買戰法折扣接扣點（12/10，PROG-2-11469）
+ 
+ - **折扣參數**：`purchaseTactic` 與 `purchaseTacticWithKnowledge` 新增選填 `seasonDiscountPct`（季折扣百分比）。不傳或傳 0 時，價格與舊版完全相同。
+-- **計價順序**：累計計價（同季已買次數）→ 提示折扣 → 季折扣 → 單季上限判定 → 扣點。
++- **計價順序**：累計計價（同季已買次數）→ 提示折扣 → 季折扣 → 扣點（12/26 使用者裁定：不設每季兌換上限）。
+ - **共用函式**：`applySeasonDiscount`（AcademyGraduationPurchase.ts）同時供季末預覽（`previewSeasonPrice`）與實扣使用，保證預覽價＝實扣價。
+ - **邊界**：折扣低於 0 視為 0；超過 100 視為 100，結果至少 1 點；價格 0 維持 0；NaN／Infinity 視為不打折；負價丟錯。
+ - **扣點路徑**：舊的學識點帳本路徑（`purchaseTactic`）保留不變；要把購買同步記入統一帳本明細，呼叫 `purchaseTacticWithKnowledge`（扣點走 `spendKnowledge`，用途 tactic）。兩者擇一呼叫，不開額外切換參數。
+diff --git a/docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md b/docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md
+index d24f94b4c..e04bd6996 100644
+--- a/docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md
++++ b/docs/遊戲規格文件/系統規格書/學府學識點裁決落地註記_1207.md
+@@ -10,7 +10,7 @@
+ |---|---|---|---|
+ | 1 | 學識點等模組採方案 A：新增存檔欄位；舊檔缺欄回預設；補遷移測試 | `AcademyTypes.ts` 新增選填 `academyPoints`、`academyFatigue`；`readAcademyPoints`、`readAcademyFatigue` | 欄位與讀取已完成，測試已補（`AcademySaveFieldMigration.test.ts`）；存檔寫入流程未接 |
+ | 2 | 結業保留「自動學一個 tier1 戰法」不花點；進階與更高 tier 用學識點購買；奧義只走傳承師／道場 | `AcademyGraduationPurchase.ts` `planGraduationTactics`；檔位與奧義表 `academy-tactic-tiers.json` | 規劃邏輯與測試已完成；檔位表已依規則補入暫定值（57 項：small 4、medium 51、large 2，奧義不入表），規則見下方「三、數值」，等 PM 翻案或改值 |
+-| 3 | 天花板採累計計價（越買越貴、單季有上限），不做一次直購到頂 | `cumulativeLearnPrice`、`withinSeasonCap`、`purchaseTactic`；`academy-skill-points.json` 的 `cumulativeStepPct` 10、`perSeasonSpendCap` 40 | 已完成，測試已補 |
++| 3 | 天花板採累計計價（越買越貴），不做一次直購到頂。**12/26 使用者裁定：不設每季兌換上限**，能換多少由可取得的總點數控制 | `cumulativeLearnPrice`、`purchaseTactic`；`academy-skill-points.json` 的 `cumulativeStepPct` 10（`perSeasonSpendCap` 已移除） | 已完成，測試已補 |
+ | 4 | 疲勞：warn 3、exhausted 5、加成 10%；判定時點定在季末結算 | `settleSeasonFatigue`、`seasonFatigueFailBonusPct`（`AcademyFatigue.ts`） | 已完成。**解讀（待 PM 確認）**：季末結算的等級，從下一季起才生效；既有的即時 `fatigueFailBonusPct` 保留，未接引擎 |
+ | 5 | 未提示技能不給折扣（提示本身是獎勵） | `hintLevelFor` 未提示回 0；`hintDiscountPct` 小於 1 回 0%；`discountedPrice(價, 0)` 為原價 | 已完成，舊測試已依新語意更新 |
+ | 6 | 同門特訓 `bondMin` 補下限檢查 | `parseSameSchoolConfig` 拒讀負數 `bondMin` | 已完成，0 為合法下限 |
+@@ -24,7 +24,7 @@
+ 
+ ## 三、數值（全部可調，皆在 JSON）
+ 
+-- `assets/resources/data/academy-skill-points.json`：`cumulativeStepPct`、`perSeasonSpendCap`（新增，暫定）。
++- `assets/resources/data/academy-skill-points.json`：`cumulativeStepPct`（暫定）。
+ - `assets/resources/data/academy-fatigue.json`：沿用 3／5／10。
+ - `assets/resources/data/academy-mentor-training-config.json`：`bondMin` 80 不變，下限 0。
+ - `assets/resources/data/academy-tactic-tiers.json`：新增，檔位與奧義表。檔位暫定規則（12/07，可翻案）：
+diff --git a/tests/AcademyBuyGuardCareerMark1210.test.ts b/tests/AcademyBuyGuardCareerMark1210.test.ts
+index 2e6105914..ef74aed34 100644
+--- a/tests/AcademyBuyGuardCareerMark1210.test.ts
++++ b/tests/AcademyBuyGuardCareerMark1210.test.ts
+@@ -27,7 +27,7 @@ function fundedLedger(points: number): AcademyKnowledgeLedger {
+     return r.ledger;
+ }
+ 
+-const CTX = { purchasesThisSeason: 0, spentThisSeason: 0 };
++const CTX = { purchasesThisSeason: 0};
+ 
+ export function createAcademyBuyGuardCareerMark1210Suite(): TestSuite {
+     const suite = new TestSuite('AcademyBuyGuardCareerMark1210 (買戰法身分檢查共用＋careerMark 去重)');
+diff --git a/tests/AcademyGraduationPurchase.test.ts b/tests/AcademyGraduationPurchase.test.ts
+index 42fc4aa19..f89028c3b 100644
+--- a/tests/AcademyGraduationPurchase.test.ts
++++ b/tests/AcademyGraduationPurchase.test.ts
+@@ -80,7 +80,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
+     });
+ 
+     suite.test('購買：扣點成功，帳本餘額與花費同步變動', () => {
+-        const r = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0});
+         assert.isTrue(r.ok, '餘額 50 買中檔 30 應成功');
+         assert.equals(30, r.price, '首次價格 30');
+         if (r.ok) {
+@@ -91,7 +91,7 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
+ 
+     suite.test('購買：餘額不足回 insufficient，帳本不變', () => {
+         const ledger = createLedger(20);
+-        const r = purchaseTactic(ledger, 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r = purchaseTactic(ledger, 'medium', { purchasesThisSeason: 0});
+         assert.isFalse(r.ok, '20 點買 30 應失敗');
+         if (!r.ok) {
+             assert.equals('insufficient', r.reason, '原因為餘額不足');
+@@ -100,31 +100,34 @@ export function createAcademyGraduationPurchaseSuite(): TestSuite {
+     });
+ 
+     suite.test('購買：提示折扣依級數（Lv2 = −20%），未提示不給折扣（PM 裁定 12/07）', () => {
+-        const hinted = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 2 });
++        const hinted = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, hintLevel: 2 });
+         assert.equals(24, hinted.price, '30 × 80% = 24');
+-        const plain = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 0 });
++        const plain = purchaseTactic(createLedger(50), 'medium', { purchasesThisSeason: 0, hintLevel: 0 });
+         assert.equals(30, plain.price, '未提示原價 30');
+     });
+ 
+     suite.test('購買：累計計價，同季第二次更貴（small 第 2 次 17）', () => {
+-        const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1, spentThisSeason: 15 });
++        const r = purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: 1});
+         assert.isTrue(r.ok, '單季花 15、上限 40，第 2 次 17 應可買');
+         assert.equals(17, r.price, '第 2 次價格 17');
+     });
+ 
+-    suite.test('購買：單季上限擋下，帳本不變（reason season-cap）', () => {
+-        const ledger = createLedger(500);
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        const r = purchaseTactic(ledger, 'small', { purchasesThisSeason: 2, spentThisSeason: cap - 10 });
+-        assert.isFalse(r.ok, '超過單季上限應失敗');
+-        if (!r.ok) {
+-            assert.equals('season-cap', r.reason, '原因為單季上限');
+-            assert.equals(500, r.ledger.balance, '餘額不被扣');
++    suite.test('購買：不設每季花費上限，有點數就買得到（大型 55 點也能買）', () => {
++        let ledger = createLedger(500);
++        let spent = 0;
++        for (let i = 0; i < 4; i++) {
++            const r = purchaseTactic(ledger, 'large', { purchasesThisSeason: i });
++            assert.isTrue(r.ok, `同一季第 ${i + 1} 次`);
++            if (!r.ok) return;
++            ledger = r.ledger;
++            spent += r.price;
+         }
++        assert.isTrue(spent > 40, '舊上限 40 已不存在');
++        assert.equals(500 - spent, ledger.balance);
+     });
+ 
+     suite.test('購買：累計次數為負數丟錯，不靜默扣點', () => {
+-        assert.throws(() => purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: -1, spentThisSeason: 0 }), '負數次數應丟錯');
++        assert.throws(() => purchaseTactic(createLedger(50), 'small', { purchasesThisSeason: -1}), '負數次數應丟錯');
+     });
+ 
+     return suite;
+diff --git a/tests/AcademyGraduationUi.test.ts b/tests/AcademyGraduationUi.test.ts
+index c8441b05f..5b7c8033d 100644
+--- a/tests/AcademyGraduationUi.test.ts
++++ b/tests/AcademyGraduationUi.test.ts
+@@ -70,7 +70,7 @@ function shopSnapshot(points: number): AcademyStateSnapshot {
+ }
+ 
+ function priceOf(snapshot: AcademyStateSnapshot, id: string): number {
+-    const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0, candidates: CANDIDATES, secretIds: [] });
++    const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, { purchasesThisSeason: 0, candidates: CANDIDATES, secretIds: [] });
+     return rows.find((r) => r.id === id)?.price ?? -1;
+ }
+ 
+diff --git a/tests/AcademyKnowledgeLedger.test.ts b/tests/AcademyKnowledgeLedger.test.ts
+index fcef055dd..125780cc4 100644
+--- a/tests/AcademyKnowledgeLedger.test.ts
++++ b/tests/AcademyKnowledgeLedger.test.ts
+@@ -134,7 +134,7 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
+ 
+     suite.test('買戰法：價格與 purchaseTactic 相同，成功時同步扣點並記入用途 tactic', () => {
+         const base = fundedLedger(40);
+-        const ctx = { purchasesThisSeason: 0, spentThisSeason: 0 };
++        const ctx = { purchasesThisSeason: 0};
+         const legacy = purchaseTactic(createLedger(40), 'small', ctx);
+         const r = purchaseTacticWithKnowledge(base, 'TAC_A', 'small', { ...ctx, turn: 7 });
+         assert.isTrue(r.ok, '買得起應成功');
+@@ -146,16 +146,14 @@ export function createAcademyKnowledgeLedgerSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('買戰法：點數不足或超過季上限時失敗，帳本不變', () => {
++    suite.test('買戰法：點數不足時失敗、帳本不變；不設季上限', () => {
+         const poor = fundedLedger(1);
+-        const r1 = purchaseTacticWithKnowledge(poor, 'TAC_B', 'small', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r1 = purchaseTacticWithKnowledge(poor, 'TAC_B', 'small', { purchasesThisSeason: 0 });
+         assert.isTrue(r1.ok === false && r1.reason === 'insufficient', '點數不足');
+         assert.equals(poor, r1.ledger, '不足時帳本不變');
+ 
+-        const rich = fundedLedger(500);
+-        const r2 = purchaseTacticWithKnowledge(rich, 'TAC_C', 'large', { purchasesThisSeason: 0, spentThisSeason: 999 });
+-        assert.isTrue(r2.ok === false && r2.reason === 'season-cap', '季上限優先');
+-        assert.equals(rich, r2.ledger, '超上限時帳本不變');
++        const r2 = purchaseTacticWithKnowledge(fundedLedger(500), 'TAC_C', 'large', { purchasesThisSeason: 9 });
++        assert.isTrue(r2.ok, '同季買很多次仍可買');
+     });
+ 
+     suite.test('轉接：toSkillPointLedger 只取 balance／earned／spent，既有 AcademySkillPointLedger 可直接使用', () => {
+diff --git a/tests/AcademyKnowledgeShop.test.ts b/tests/AcademyKnowledgeShop.test.ts
+index 4bfaf796b..d9c35e144 100644
+--- a/tests/AcademyKnowledgeShop.test.ts
++++ b/tests/AcademyKnowledgeShop.test.ts
+@@ -57,7 +57,6 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
+         assert.equals(price, spendSum(r.state.ledger), '明細花費加總等於扣點');
+         assert.isTrue(r.state.learnedTactics.includes('tactic-a'), '學會清單含新戰法');
+         assert.equals(1, r.state.purchasesThisSeason, '同季購買次數 +1');
+-        assert.equals(price, r.state.spentThisSeason, '同季花費 +學費');
+         assert.equals('tactic-a', r.receipt.id, '收據帶戰法 id');
+         assert.equals('tactic', r.receipt.kind, '收據用途為戰法');
+         assert.equals(3, r.receipt.turn as number, '收據帶回合');
+@@ -135,11 +134,15 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('同季單季花費上限：超過 perSeasonSpendCap 回 season-cap', () => {
+-        const s = stateWith(100000, { spentThisSeason: 1000000 });
+-        const r = buyTactic(s, { tacticId: 'tactic-a', tier: 'large' });
+-        assert.isFalse(r.ok, '超過上限不可買');
+-        if (!r.ok) assert.equals('season-cap', r.reason, '原因為單季上限');
++    suite.test('不設每季花費上限：同一季連買大型戰法，只受點數限制', () => {
++        let s = stateWith(100000);
++        for (let i = 0; i < 5; i++) {
++            const r = buyTactic(s, { tacticId: 'big' + i, tier: 'large', slotCap: 99 });
++            assert.isTrue(r.ok, `第 ${i + 1} 次`);
++            if (!r.ok) return;
++            s = r.state;
++        }
++        assert.isTrue(100000 - s.ledger.balance > 40, '花超過舊上限');
+     });
+ 
+     suite.test('升學堂：0 級升 1 級扣 JSON 價格，回傳新等級與收據', () => {
+@@ -224,7 +227,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
+         s = stateWith(5000);
+         let tier = 'NONE';
+         for (let i = 0; i < 8; i++) {
+-            const r = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'h' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
++            const r = buyTactic({ ...s, purchasesThisSeason: 0}, { tacticId: 'h' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+             assert.isTrue(r.ok, '有提示可買');
+             if (!r.ok) return;
+             s = { ...r.state, learnedTactics: [] };
+@@ -232,7 +235,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
+         }
+         assert.equals('SHARP', tier, '連買 8 次有提示戰法成敏學');
+         const pct = quickLearnDiscountPct('SHARP');
+-        const after = buyTactic({ ...s, purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'z', tier: 'small', hintLevel: 1, slotCap: 99 });
++        const after = buyTactic({ ...s, purchasesThisSeason: 0}, { tacticId: 'z', tier: 'small', hintLevel: 1, slotCap: 99 });
+         assert.isTrue(after.ok, '敏學後可買');
+         if (!after.ok) return;
+         assert.isTrue(after.price < base, '敏學後學費低於原價');
+@@ -282,7 +285,7 @@ export function createAcademyKnowledgeShopSuite(): TestSuite {
+     suite.test('敏學：沒提示買戰法只換季不記點；有提示累計跨過門檻升速學', () => {
+         let s = stateWith(5000);
+         for (let i = 0; i < 3; i++) {
+-            const r = buyTactic({ ...s, learnedTactics: [], purchasesThisSeason: 0, spentThisSeason: 0 }, { tacticId: 'q' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
++            const r = buyTactic({ ...s, learnedTactics: [], purchasesThisSeason: 0}, { tacticId: 'q' + i, tier: 'small', hintLevel: 1, slotCap: 99 });
+             assert.isTrue(r.ok, '可買');
+             if (!r.ok) return;
+             s = r.state;
+diff --git a/tests/AcademyKnowledgeShopView.test.ts b/tests/AcademyKnowledgeShopView.test.ts
+index 2ade97732..25b8a39dd 100644
+--- a/tests/AcademyKnowledgeShopView.test.ts
++++ b/tests/AcademyKnowledgeShopView.test.ts
+@@ -2,7 +2,7 @@
+  * AcademyKnowledgeShopView — 學識點商店（買戰法、升學堂）畫面元件
+  *
+  * 涵蓋：價格與折扣價走 purchaseTacticWithKnowledge／季折扣（學堂等級）、買不了的原因
+- * （奧義、已學會、點數不足、單季上限、學堂滿級）、點選只回呼 onBuy／onUpgrade 且不改帳本、
++ * （奧義、已學會、點數不足、學堂滿級）、點選只回呼 onBuy／onUpgrade 且不改帳本、
+  * 分頁、版面節點與 skin 槽齊全、四語系語系鍵齊全。
+  */
+ import * as fs from 'fs';
+@@ -68,7 +68,6 @@ const vm = (patch: Partial<KnowledgeShopViewModel> = {}): KnowledgeShopViewModel
+         { id: 'tactic-battle-roar', tier: 'large' },
+     ],
+     purchasesThisSeason: 0,
+-    spentThisSeason: 0,
+     ...patch,
+ });
+ 
+@@ -85,7 +84,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
+         assert.equals(30, medium.originalPrice, '中檔原價');
+         assert.equals(27, medium.price, '中檔折後');
+         const paid = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: 9,
++            purchasesThisSeason: 0, seasonDiscountPct: 9,
+         });
+         assert.isTrue(paid.ok, '實扣可成交');
+         assert.equals(paid.price, small.price, '預覽價＝實扣價');
+@@ -106,16 +105,16 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
+     suite.test('同季買得越多越貴：累計計價走 purchaseTacticWithKnowledge', () => {
+         const model = buildKnowledgeShopModel(vm({ purchasesThisSeason: 2 }));
+         const paid = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
+-            purchasesThisSeason: 2, spentThisSeason: 0, seasonDiscountPct: 9,
++            purchasesThisSeason: 2, seasonDiscountPct: 9,
+         });
+         assert.equals(paid.price, model.rows[0].price, '折後價');
+         const base = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
+-            purchasesThisSeason: 2, spentThisSeason: 0, seasonDiscountPct: 0,
++            purchasesThisSeason: 2, seasonDiscountPct: 0,
+         });
+         assert.equals(base.price, model.rows[0].originalPrice, '原價');
+     });
+ 
+-    suite.test('買不了的原因：奧義、已學會、點數不足、單季上限', () => {
++    suite.test('買不了的原因：奧義、已學會、點數不足', () => {
+         const model = buildKnowledgeShopModel(vm({
+             ledger: ledgerOf(20),
+             tactics: [
+@@ -131,7 +130,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
+         assert.equals('learned', reasons[1], '已學會');
+         assert.equals('insufficient', reasons[2], '點數不足');
+         assert.equals(27 - 20, model.rows[2].shortBy, '還差點數');
+-        assert.equals('season-cap', reasons[3], '單季上限');
++        assert.equals('insufficient', reasons[3], '大型戰法只看點數');
+         for (const row of model.rows) assert.isFalse(row.canAct, `${row.id} 不可點`);
+         const view = academyKnowledgeShopView(vm({ ledger: ledgerOf(20), tactics: [{ id: SECRET, tier: 'medium' }], learnedIds: [] }), identity);
+         assert.isTrue(view.texts.shopRowReason0.indexOf('奧義') >= 0, '奧義原因文字');
+@@ -247,11 +246,11 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
+         assert.isTrue(fac.actives.shopTabFacilityOn, '升學堂頁籤亮');
+     });
+ 
+-    suite.test('頂部資訊：餘額、季折扣、本季已花', () => {
+-        const view = academyKnowledgeShopView(vm({ spentThisSeason: 14 }), identity);
++    suite.test('頂部資訊：餘額、季折扣；不再顯示本季已花／上限', () => {
++        const view = academyKnowledgeShopView(vm(), identity);
+         assert.isTrue(view.texts.shopBalance.indexOf('100') >= 0, '餘額');
+         assert.isTrue(view.texts.shopSeasonDiscount.indexOf('9') >= 0, '季折扣');
+-        assert.isTrue(view.texts.shopSeasonSpent.indexOf('14') >= 0, '本季已花');
++        assert.equals(undefined, view.texts.shopSeasonSpent, '不再有本季已花欄');
+     });
+ 
+     suite.test('元件不 import 引擎與 GameSession，也不自己寫價格公式', () => {
+@@ -364,7 +363,7 @@ export function createAcademyKnowledgeShopViewSuite(): TestSuite {
+ 
+     suite.test('花用明細分頁：列出買戰法的花用紀錄，只讀、按鈕停用；沒有紀錄顯示空狀態', () => {
+         const spent = purchaseTacticWithKnowledge(ledgerOf(100), 'tactic-spear-phalanx', 'small', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: 9,
++            purchasesThisSeason: 0, seasonDiscountPct: 9,
+         });
+         assert.isTrue(spent.ok, '先買一筆');
+         const ledger = spent.ledger;
+diff --git a/tests/AcademyLedgerSingleSource.test.ts b/tests/AcademyLedgerSingleSource.test.ts
+index 9a3153fba..705a7bfe4 100644
+--- a/tests/AcademyLedgerSingleSource.test.ts
++++ b/tests/AcademyLedgerSingleSource.test.ts
+@@ -53,7 +53,7 @@ export function createAcademyLedgerSingleSourceSuite(): TestSuite {
+     suite.test('買戰法與升學堂：從畫面讀到的餘額與扣款後一致（單帳本）', () => {
+         const s = fresh();
+         const l0 = readSnapshotKnowledgeLedger(s);
+-        const bought = purchaseTacticWithKnowledge(l0, 'T1', 'small', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const bought = purchaseTacticWithKnowledge(l0, 'T1', 'small', { purchasesThisSeason: 0});
+         assert.isTrue(bought.ok);
+         if (!bought.ok) return;
+         const after = { ...s, knowledgeLedger: bought.ledger };
+diff --git a/tests/AcademyLedgerWire13b.test.ts b/tests/AcademyLedgerWire13b.test.ts
+index b80e0d19f..f17b640b3 100644
+--- a/tests/AcademyLedgerWire13b.test.ts
++++ b/tests/AcademyLedgerWire13b.test.ts
+@@ -40,7 +40,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+         const base = cumulativeLearnPrice('medium', 1, 0);
+         const price = applySeasonDiscount(base, pct);
+         const r = purchaseTacticFromKnowledge(ledgerWith(100), 'T-A', 'medium', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, seasonDiscountPct: pct, turn: 12,
++            purchasesThisSeason: 0, seasonDiscountPct: pct, turn: 12,
+         });
+         assert.isTrue(r.ok);
+         if (!r.ok) return;
+@@ -53,16 +53,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+         assert.equals(12, last.turn);
+     });
+ 
+-    suite.test('結業購買：餘額不足與單季上限時帳本原物件不變', () => {
++    suite.test('結業購買：只看餘額，不足時帳本原物件不變', () => {
+         const poor = ledgerWith(1);
+-        const r1 = purchaseTacticFromKnowledge(poor, 'T', 'medium', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r1 = purchaseTacticFromKnowledge(poor, 'T', 'medium', { purchasesThisSeason: 0 });
+         assert.isTrue(!r1.ok && r1.reason === 'insufficient');
+         assert.isTrue(r1.ledger === poor, '帳本不變');
+-        const rich = ledgerWith(500);
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        const r2 = purchaseTacticFromKnowledge(rich, 'T', 'small', { purchasesThisSeason: 0, spentThisSeason: cap });
+-        assert.isTrue(!r2.ok && r2.reason === 'season-cap');
+-        assert.isTrue(r2.ledger === rich);
++        const r2 = purchaseTacticFromKnowledge(ledgerWith(500), 'T', 'large', { purchasesThisSeason: 5 });
++        assert.isTrue(r2.ok, '同季買再多次，有點數就能買');
+     });
+ 
+     suite.test('季末預覽：價格已含主修折扣，預覽價＝實扣價', () => {
+@@ -70,13 +67,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+         const statOf = (id: string) => (id === 'M' ? 'int' as const : 'str' as const);
+         const pct = seasonDiscountPctOf(5);
+         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', statOf, {
+-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++            purchasesThisSeason: 0, secretIds: [],
+             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }, { id: 'N', tier: 'medium', hintLevel: 2 }],
+         });
+         assert.equals(pct, rows[0].seasonDiscountPct);
+         assert.equals(pct, rows[1].seasonDiscountPct, '季折扣依學堂等級，與戰法屬性無關');
+         for (const row of rows) {
+-            const bought = buySeasonTacticFromSnapshot(snapshot, row, 'int', statOf, { purchasesThisSeason: 0, spentThisSeason: 0 });
++            const bought = buySeasonTacticFromSnapshot(snapshot, row, 'int', statOf, { purchasesThisSeason: 0});
+             assert.isTrue(bought.ok);
+             if (!bought.ok) return;
+             assert.equals(row.price, bought.price, `${row.id} 預覽價＝實扣價`);
+@@ -94,11 +91,11 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+         assert.isTrue(price < base);
+         const snapshot = { knowledgeLedger: ledgerWith(price), academyPointsMigrated: true, facilityLevel: 5 };
+         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++            purchasesThisSeason: 0, secretIds: [],
+             candidates: [{ id: 'M', tier: 'medium', hintLevel: 0 }],
+         });
+         assert.isTrue(rows[0].affordable);
+-        const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0});
+         assert.isTrue(bought.ok);
+         if (bought.ok) assert.equals(0, bought.knowledgeLedger.balance);
+     });
+@@ -106,13 +103,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     suite.test('單一來源：已遷移存檔以 knowledgeLedger 為準，舊 academyPoints 不影響餘額；未遷移舊檔讀舊點數', () => {
+         const migrated = { knowledgeLedger: ledgerWith(5), academyPoints: { balance: 999, earned: 999, spent: 0 }, academyPointsMigrated: true };
+         const rows = previewSeasonBuyFromSnapshot(migrated, null, () => null, {
+-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++            purchasesThisSeason: 0, secretIds: [],
+             candidates: [{ id: 'L', tier: 'medium', hintLevel: 0 }],
+         });
+         assert.isTrue(!rows[0].affordable && rows[0].blockedReason === 'insufficient');
+         const legacy = { academyPoints: { balance: 80, earned: 80, spent: 0 } };
+         assert.equals(80, readSnapshotKnowledgeLedger(legacy).balance);
+-        const bought = buySeasonTacticFromSnapshot(legacy, { id: 'L', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const bought = buySeasonTacticFromSnapshot(legacy, { id: 'L', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
+         assert.isTrue(bought.ok);
+         if (bought.ok) {
+             assert.equals(80 - bought.price, bought.knowledgeLedger.balance);
+@@ -123,7 +120,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     suite.test('買不起時不改帳：回傳原因，帳本與快照欄位不動', () => {
+         const ledger = ledgerWith(1);
+         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true };
+-        const r = buySeasonTacticFromSnapshot(snapshot, { id: 'L', tier: 'medium', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r = buySeasonTacticFromSnapshot(snapshot, { id: 'L', tier: 'medium', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
+         assert.isTrue(!r.ok && r.reason === 'insufficient');
+         assert.equals(1, r.knowledgeLedger.balance);
+         assert.equals(0, r.knowledgeLedger.spent);
+@@ -131,7 +128,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     });
+ 
+     suite.test('本季小結可直接吃統一帳本', () => {
+-        const s = seasonBuySummary({ ledger: ledgerWith(30), seasonStartEarned: 10, spentThisSeason: 5, seasonCap: 60, learnedCount: 1 });
++        const s = seasonBuySummary({ ledger: ledgerWith(30), seasonStartEarned: 10, learnedCount: 1 });
+         assert.equals(20, s.earnedThisSeason);
+         assert.equals(30, s.balance);
+     });
+@@ -139,12 +136,12 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     suite.test('買戰法守門：奧義不可用學識點買，點數與帳本都不動', () => {
+         const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+         const ledger = ledgerWith(2000);
+-        const r = purchaseTacticFromKnowledge(ledger, secretId, 'large', { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const r = purchaseTacticFromKnowledge(ledger, secretId, 'large', { purchasesThisSeason: 0});
+         assert.isTrue(!r.ok && r.reason === 'secret', '奧義回傳 secret');
+         assert.isTrue(r.ledger === ledger, '帳本原物件不變');
+         assert.equals(0, r.price);
+         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true };
+-        const b = buySeasonTacticFromSnapshot(snapshot, { id: secretId, tier: 'large', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const b = buySeasonTacticFromSnapshot(snapshot, { id: secretId, tier: 'large', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
+         assert.isTrue(!b.ok && b.reason === 'secret', '快照購買同樣擋奧義');
+         assert.equals(2000, b.knowledgeLedger.balance);
+     });
+@@ -152,16 +149,16 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     suite.test('買戰法守門：已學會的不可重買，回傳 learned 且不扣點', () => {
+         const ledger = ledgerWith(500);
+         const r = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: new Set(['T-HAVE']),
++            purchasesThisSeason: 0, learnedIds: new Set(['T-HAVE']),
+         });
+         assert.isTrue(!r.ok && r.reason === 'learned', '已學會回傳 learned');
+         assert.isTrue(r.ledger === ledger, '帳本原物件不變');
+         const r2 = purchaseTacticFromKnowledge(ledger, 'T-HAVE', 'small', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, learnedIds: ['T-HAVE'],
++            purchasesThisSeason: 0, learnedIds: ['T-HAVE'],
+         });
+         assert.isTrue(!r2.ok && r2.reason === 'learned', '陣列形式同樣擋');
+         const snapshot = { knowledgeLedger: ledger, academyPointsMigrated: true, learnedTactics: ['T-HAVE'] };
+-        const b = buySeasonTacticFromSnapshot(snapshot, { id: 'T-HAVE', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0, spentThisSeason: 0 });
++        const b = buySeasonTacticFromSnapshot(snapshot, { id: 'T-HAVE', tier: 'small', hintLevel: 0 }, null, () => null, { purchasesThisSeason: 0});
+         assert.isTrue(!b.ok && b.reason === 'learned', '快照的 learnedTactics 也要擋');
+         assert.equals(500, b.knowledgeLedger.balance);
+     });
+@@ -170,7 +167,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+         const secretId = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+         const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, learnedTactics: ['L-OWNED'] };
+         const rows = previewSeasonBuyFromSnapshot(snapshot, null, () => null, {
+-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++            purchasesThisSeason: 0, secretIds: [],
+             candidates: [
+                 { id: secretId, tier: 'large', hintLevel: 0 },
+                 { id: 'L-OWNED', tier: 'small', hintLevel: 0 },
+@@ -189,13 +186,13 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+             const facilityPct = seasonDiscountPctOf(level);
+             const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true, facilityLevel: level };
+             const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
+-                purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++                purchasesThisSeason: 0, secretIds: [],
+                 candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
+             });
+             const base = cumulativeLearnPrice('medium', 1, 0);
+             assert.equals(facilityPct, rows[0].seasonDiscountPct, `${level} 級預覽折扣`);
+             assert.equals(applySeasonDiscount(base, facilityPct), rows[0].price, `${level} 級預覽價`);
+-            const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0, spentThisSeason: 0 });
++            const bought = buySeasonTacticFromSnapshot(snapshot, rows[0], 'int', () => 'int', { purchasesThisSeason: 0});
+             assert.isTrue(bought.ok);
+             if (!bought.ok) return;
+             assert.equals(rows[0].price, bought.price, `${level} 級預覽價＝實扣價`);
+@@ -206,7 +203,7 @@ export function createAcademyLedgerWire13bSuite(): TestSuite {
+     suite.test('學堂等級缺欄視為 0 級：無季折扣', () => {
+         const snapshot = { knowledgeLedger: ledgerWith(2000), academyPointsMigrated: true };
+         const rows = previewSeasonBuyFromSnapshot(snapshot, 'int', () => 'int', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, secretIds: [],
++            purchasesThisSeason: 0, secretIds: [],
+             candidates: [{ id: 'F', tier: 'medium', hintLevel: 0 }],
+         });
+         assert.equals(0, rows[0].seasonDiscountPct);
+diff --git a/tests/AcademyNewConfigContract.test.ts b/tests/AcademyNewConfigContract.test.ts
+index 66564a6e0..e247fa547 100644
+--- a/tests/AcademyNewConfigContract.test.ts
++++ b/tests/AcademyNewConfigContract.test.ts
+@@ -77,9 +77,9 @@ export function createAcademyNewConfigContractSuite(): TestSuite {
+         assert.isTrue(noteOf(opportunitySkill).includes(PM_NOTE_MARK), '_note 必須含「PM 暫定 12/07」');
+     });
+ 
+-    suite.test('academy-skill-points.json：cumulativeStepPct 與 perSeasonSpendCap 為正數', () => {
++    suite.test('academy-skill-points.json：cumulativeStepPct 為正數，且沒有每季花費上限', () => {
+         assert.isTrue(isPositiveNumber(skillPoints.cumulativeStepPct), 'cumulativeStepPct 必須為正數');
+-        assert.isTrue(isPositiveNumber(skillPoints.perSeasonSpendCap), 'perSeasonSpendCap 必須為正數');
++        assert.isFalse('perSeasonSpendCap' in skillPoints, '使用者裁定不設兌換上限');
+     });
+ 
+     suite.test('四個設定檔的 _note 都不是空字串', () => {
+diff --git a/tests/AcademyPlaySim.ts b/tests/AcademyPlaySim.ts
+index 0cba73453..b32282411 100644
+--- a/tests/AcademyPlaySim.ts
++++ b/tests/AcademyPlaySim.ts
+@@ -206,7 +206,7 @@ function aiTactic(s: AcademyStateSnapshot, ts: TacticTs): { s: AcademyStateSnaps
+         if (s.learnedTactics.includes(id)) continue;
+         const tier = table.tiers[id] as 'small' | 'medium' | 'large';
+         const res = purchaseTacticWithKnowledge(readSnapshotKnowledgeLedger(s), id, tier, {
+-            purchasesThisSeason: ts.purchases, spentThisSeason: ts.spent, learnedIds: s.learnedTactics, secretIds, turn: s.currentTurn,
++            purchasesThisSeason: ts.purchases, learnedIds: s.learnedTactics, secretIds, turn: s.currentTurn,
+         });
+         if (res.ok) {
+             ts.purchases++; ts.spent += res.price;
+diff --git a/tests/AcademySeasonEndViewModel.test.ts b/tests/AcademySeasonEndViewModel.test.ts
+index 31c5b17b8..1a01c8066 100644
+--- a/tests/AcademySeasonEndViewModel.test.ts
++++ b/tests/AcademySeasonEndViewModel.test.ts
+@@ -28,7 +28,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [small],
+             secretIds: [],
+         });
+@@ -44,7 +43,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(0),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [medium],
+             secretIds: [],
+         });
+@@ -54,39 +52,16 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         assert.isTrue(row.price > 0, '價格仍回報實際學費，供畫面顯示');
+     });
+ 
+-    suite.test('季上限：本季已花到上限附近，再買超過上限時 blockedReason 為 season-cap', () => {
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        const vm = buildSeasonEndViewModel({
+-            ledger: createLedger(1000),
+-            purchasesThisSeason: 0,
+-            spentThisSeason: cap - 1,
+-            candidates: [small],
+-            secretIds: [],
+-        });
+-        const row = vm.rows[0];
+-        assert.isFalse(row.affordable, '超過季上限不可買');
+-        assert.equals<string>('season-cap', row.blockedReason, '阻擋原因為季上限');
+-        assert.equals(cap, vm.seasonCap, 'seasonCap 來自設定表');
+-        assert.equals(cap - 1, vm.seasonSpent, 'seasonSpent 為傳入值');
+-        assert.equals(1, vm.seasonRemaining, '剩餘額度 = 上限 − 已花');
+-    });
+-
+-    suite.test('季上限優先於餘額不足：兩者同時不過時回報 season-cap（與 purchaseTactic 順序一致）', () => {
+-        const vm = buildSeasonEndViewModel({
+-            ledger: createLedger(0),
+-            purchasesThisSeason: 0,
+-            spentThisSeason: ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap,
+-            candidates: [small],
+-            secretIds: [],
+-        });
+-        assert.equals<string>('season-cap', vm.rows[0].blockedReason, '季上限先判');
++    suite.test('不設季上限：同季第 6 次，有點數照樣可買', () => {
++        const vm = buildSeasonEndViewModel({ ledger: createLedger(1000), purchasesThisSeason: 5, candidates: [large], secretIds: [] });
++        assert.isTrue(vm.rows[0].affordable, '可買');
++        assert.equals<string>('none', vm.rows[0].blockedReason);
+     });
+ 
+     suite.test('奧義：列為 secret，價格 0、不可買，即使餘額充足', () => {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(100000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [{ id: SECRET_ID, tier: 'large', hintLevel: 5 }],
+             secretIds: [SECRET_ID],
+         });
+@@ -102,7 +77,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [
+                 { ...medium, hintLevel: 0 },
+                 { ...medium, id: 'tactic-test-medium-h1', hintLevel: 1 },
+@@ -121,14 +95,12 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         const vm0 = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [small],
+             secretIds: [],
+         });
+         const vm2 = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 2,
+-            spentThisSeason: 0,
+             candidates: [small],
+             secretIds: [],
+         });
+@@ -143,7 +115,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         buildSeasonEndViewModel({
+             ledger,
+             purchasesThisSeason: 1,
+-            spentThisSeason: 0,
+             candidates: [small, medium, large],
+             secretIds: [SECRET_ID],
+         });
+@@ -152,27 +123,16 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         assert.equals(0, ledger.spent, '花費未增');
+     });
+ 
+-    suite.test('空候選：rows 為空，帳本與季額度欄位仍正確', () => {
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        const vm = buildSeasonEndViewModel({
+-            ledger: createLedger(42),
+-            purchasesThisSeason: 0,
+-            spentThisSeason: 5,
+-            candidates: [],
+-            secretIds: [SECRET_ID],
+-        });
++    suite.test('空候選：rows 為空，餘額欄位仍正確', () => {
++        const vm = buildSeasonEndViewModel({ ledger: createLedger(42), purchasesThisSeason: 0, candidates: [], secretIds: [SECRET_ID] });
+         assert.equals(0, vm.rows.length, '沒有候選列');
+         assert.equals(42, vm.balance, '餘額');
+-        assert.equals(cap, vm.seasonCap, '季上限');
+-        assert.equals(5, vm.seasonSpent, '已花');
+-        assert.equals(cap - 5, vm.seasonRemaining, '剩餘額度');
+     });
+ 
+     suite.test('rows 依傳入順序輸出，不排序', () => {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [large, small, medium],
+             secretIds: [],
+         });
+@@ -182,23 +142,10 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         assert.equals(medium.id, ids[2], '第三列為 medium');
+     });
+ 
+-    suite.test('季剩餘額度不為負：已花超過上限時 seasonRemaining 為 0', () => {
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        const vm = buildSeasonEndViewModel({
+-            ledger: createLedger(0),
+-            purchasesThisSeason: 0,
+-            spentThisSeason: cap + 10,
+-            candidates: [],
+-            secretIds: [],
+-        });
+-        assert.equals(0, vm.seasonRemaining, '剩餘額度夾在 0');
+-    });
+-
+     suite.test('已學會：learnedIds（Set）內的列為 learned、價格 0、不可買，其他列照常', () => {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [small, medium],
+             secretIds: [],
+             learnedIds: new Set([small.id]),
+@@ -215,7 +162,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+         const vm = buildSeasonEndViewModel({
+             ledger: createLedger(1000),
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [medium],
+             secretIds: [],
+             learnedIds: [medium.id],
+@@ -241,7 +187,6 @@ export function createAcademySeasonEndViewModelSuite(): TestSuite {
+             vm = buildSeasonEndViewModel({
+                 ledger: createLedger(1000000),
+                 purchasesThisSeason: 0,
+-                spentThisSeason: 0,
+                 candidates: [small, medium, large],
+                 secretIds: [],
+             });
+diff --git a/tests/AcademySkillBuyEntry.test.ts b/tests/AcademySkillBuyEntry.test.ts
+index 3f6776933..e2043840e 100644
+--- a/tests/AcademySkillBuyEntry.test.ts
++++ b/tests/AcademySkillBuyEntry.test.ts
+@@ -47,7 +47,6 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
+         const vm = buildSeasonEndViewModel({
+             ledger,
+             purchasesThisSeason: 0,
+-            spentThisSeason: 0,
+             candidates: [
+                 { id: 'T-A', tier: 'small', hintLevel: 0 },
+                 { id: 'T-B', tier: 'medium', hintLevel: 0 },
+@@ -63,22 +62,19 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
+         assert.equals(previewSeasonPrice(vm.rows[0].price, rows[0].seasonDiscountPct), rows[0].previewPrice, '預覽價');
+     });
+ 
+-    suite.test('本季小結：本季獲得、已花、剩餘不為負', () => {
++    suite.test('本季小結：本季獲得與戰法數（不再有季上限欄）', () => {
+         let ledger = createLedger(20);
+         const seasonStartEarned = ledger.earned;
+         ledger = earnPoints(ledger, 12).ledger;
+-        const s = seasonBuySummary({ ledger, seasonStartEarned, spentThisSeason: 15, seasonCap: 40, learnedCount: 2 });
++        const s = seasonBuySummary({ ledger, seasonStartEarned, learnedCount: 2 });
+         assert.equals(12, s.earnedThisSeason, '本季獲得');
+-        assert.equals(25, s.remainingCap, '剩餘 = 上限 − 已花');
+         assert.equals(2, s.learnedCount, '已學戰法數');
+-        const over = seasonBuySummary({ ledger, seasonStartEarned, spentThisSeason: 99, seasonCap: 40, learnedCount: 0 });
+-        assert.equals(0, over.remainingCap, '超額時剩餘為 0');
+     });
+ 
+     const BASE_ID = 'T-DISCOUNT';
+     const rich = () => createLedger(500);
+     const baseMedium = cumulativeLearnPrice('medium', 1, 0);
+-    const none = { purchasesThisSeason: 0, spentThisSeason: 0 };
++    const none = { purchasesThisSeason: 0};
+ 
+     suite.test('舊呼叫（不傳季折扣）價格與舊版一致', () => {
+         const r = purchaseTactic(rich(), 'medium', none);
+@@ -129,13 +125,6 @@ export function createAcademySkillBuyEntrySuite(): TestSuite {
+         assert.throws(() => applySeasonDiscount(NaN, 10), 'NaN 價丟錯');
+     });
+ 
+-    suite.test('折扣後仍受單季上限判定', () => {
+-        const r = purchaseTactic(rich(), 'medium', { purchasesThisSeason: 0, spentThisSeason: 1e9, seasonDiscountPct: 50 });
+-        assert.isFalse(r.ok, '超過單季上限不可買');
+-        if (!r.ok) assert.equals('season-cap', r.reason, '原因為單季上限');
+-        assert.equals(500, r.ledger.balance, '失敗時帳本不變');
+-    });
+-
+     suite.test('統一帳本購買：預覽價＝實扣價，明細記入 tactic 用途', () => {
+         const earned = earnKnowledge(createKnowledgeLedger(), 'course', 500);
+         assert.isTrue(earned.ok, '入帳成功');
+diff --git a/tests/AcademySkillHintDiscount.test.ts b/tests/AcademySkillHintDiscount.test.ts
+index 1875e859a..872719621 100644
+--- a/tests/AcademySkillHintDiscount.test.ts
++++ b/tests/AcademySkillHintDiscount.test.ts
+@@ -25,7 +25,6 @@ const vm = (hintLevel: number, facilityLevel = 0): KnowledgeShopViewModel => ({
+     facilityLevel,
+     tactics: [{ id: 'tactic-fire-scheme', tier: 'medium', hintLevel }],
+     purchasesThisSeason: 0,
+-    spentThisSeason: 0,
+ });
+ 
+ export function createAcademySkillHintDiscountSuite(): TestSuite {
+@@ -50,7 +49,7 @@ export function createAcademySkillHintDiscountSuite(): TestSuite {
+         assert.equals(21, row.price, 'Lv3 折 30% → 21');
+         assert.equals(3, row.hintLevel, '列帶提示等級');
+         const paid = purchaseTacticWithKnowledge(ledgerOf(200), 'tactic-fire-scheme', 'medium', {
+-            purchasesThisSeason: 0, spentThisSeason: 0, hintLevel: 3, seasonDiscountPct: 0,
++            purchasesThisSeason: 0, hintLevel: 3, seasonDiscountPct: 0,
+         });
+         assert.isTrue(paid.ok, '可成交');
+         assert.equals(row.price, paid.price, '預覽價＝實扣價');
+diff --git a/tests/AcademySkillPointLedger.test.ts b/tests/AcademySkillPointLedger.test.ts
+index e3ab3e970..b4fce7915 100644
+--- a/tests/AcademySkillPointLedger.test.ts
++++ b/tests/AcademySkillPointLedger.test.ts
+@@ -16,8 +16,7 @@ import {
+     skillLearnPrice,
+     spendPoints,
+     withinCeiling,
+-    withinSeasonCap,
+-} from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
++    } from '../assets/scripts/core/systems/nurture/AcademySkillPointLedger';
+ 
+ export function createAcademySkillPointLedgerSuite(): TestSuite {
+     const suite = new TestSuite('AcademySkillPointLedger');
+@@ -229,14 +228,6 @@ export function createAcademySkillPointLedgerSuite(): TestSuite {
+         assert.throws(() => cumulativeLearnPrice('small', 1, 1.5), '小數次數應丟錯');
+     });
+ 
+-    suite.test('單季上限：已花 + 本次價格 ≤ perSeasonSpendCap 才合格；剛好等於上限合格，多 1 不合格', () => {
+-        const cap = ACADEMY_SKILL_POINT_CONFIG.perSeasonSpendCap;
+-        assert.isTrue(withinSeasonCap(cap - 15, 15), '剛好到上限合格');
+-        assert.isFalse(withinSeasonCap(cap - 15, 16), '超過上限一點不合格');
+-        assert.isFalse(withinSeasonCap(-1, 10), '負數已花應不合格');
+-        assert.isFalse(withinSeasonCap(0, Number.NaN), 'NaN 價格應不合格');
+-    });
+-
+     suite.test('折扣後學費：Lv2（−20%）與 Lv4（−40%）換算正確，55 × 60% = 33', () => {
+         assert.equals(24, discountedPrice(30, 2), '30 × 80% = 24');
+         assert.equals(33, discountedPrice(55, 4), '55 × 60% = 33');
+diff --git a/tests/AcademyTacticEntryGate1211.test.ts b/tests/AcademyTacticEntryGate1211.test.ts
+index 45175e0a7..819af7b5e 100644
+--- a/tests/AcademyTacticEntryGate1211.test.ts
++++ b/tests/AcademyTacticEntryGate1211.test.ts
+@@ -33,7 +33,7 @@ import opportunityJson from '../assets/resources/data/academy-opportunity-skill-
+ 
+ const SECRET_ID = ACADEMY_TACTIC_TIER_TABLE.secretTacticIds[0];
+ const FREE_ID = 'tactic-spear-phalanx';
+-const CTX = { purchasesThisSeason: 0, spentThisSeason: 0 };
++const CTX = { purchasesThisSeason: 0};
+ 
+ function fundedLedger(points: number): AcademyKnowledgeLedger {
+     const r = earnKnowledge(createKnowledgeLedger(), 'course', points);
+-- 
+2.43.0
+
