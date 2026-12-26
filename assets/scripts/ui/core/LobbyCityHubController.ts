@@ -61,6 +61,11 @@ export function categoryButtonId(id: LobbyCategoryId): string {
     return `btnCat${id[0].toUpperCase()}${id.slice(1)}`;
 }
 
+/** 從沒入過學、手上有入學令時，點開「培育」順便開學府（子選單照開，關掉學府畫面就看得到） */
+export function categoryShortcut(opened: LobbyCategoryId | null, firstAdmission: boolean, tokens: number): LobbyActionId | null {
+    return opened === 'nurture' && firstAdmission && tokens > 0 ? 'academy' : null;
+}
+
 /** 再點同一類別收起，點別的類別就切換 */
 export function toggleCategory(open: LobbyCategoryId | null, clicked: LobbyCategoryId): LobbyCategoryId | null {
     return open === clicked ? null : clicked;

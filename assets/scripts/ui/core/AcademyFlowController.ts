@@ -103,6 +103,7 @@ import {
     type AcademySettleSummary,
     type EnrollViewModel,
     type PrepUpcomingStudent, restEnergyOnly,
+    guideTextOf,
 } from './AcademyFlowView';
 
 import { fastForwardAcademy, type AcademyFastForwardResult } from './AcademyQaFastForward';
@@ -261,6 +262,8 @@ export interface AcademyStagePort<H> {
 export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 有舞台時課程鈕是「點一下看預估、再點一次開始」 */
     stage?: AcademyStagePort<H>;
+    /** 第一次送人上學：入學不開支援編組、第一堂課點一下就練（沒接視為否） */
+    firstAdmission?(): boolean;
     /** 修業畫面被關掉（closeAll）時通知宿主收起 coreux 修業頁（PROG-2-12520） */
     onSessionClosed?(): void;
     mountEnrollHost(bindings: AcademyButtonBinding[]): Promise<H>;
@@ -748,7 +751,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 
     /** 課程鈕：有舞台時第一下選取看預估、第二下才訓練；沒有舞台時直接訓練 */
     public async tapCourse(stat: AcademyStatKey): Promise<void> {
-        if (this._deps.stage && this._selected !== stat) {
+        const firstLesson = this._deps.firstAdmission?.() === true && this._snapshot()?.currentTurn === 1;
+        if (this._deps.stage && !firstLesson && this._selected !== stat) {
             if (this._busy || this._mode !== 'idle') return;
             this._selected = stat;
             this._refreshSession();
@@ -1016,7 +1020,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             return false;
         }
         // 入學前先過支援編組（#3921）：有接編組才攔，確定後由 confirmSupportFormation 再呼叫一次入學
-        if (!opts.qa && !this._formationConfirmed && this.openSupportFormation()) return false;
+        // 第一次入學沒得挑（沒借過、沒編過）：直接用目前教官入學
+        if (!opts.qa && !this._formationConfirmed && !this._deps.firstAdmission?.() && this.openSupportFormation()) return false;
         // 先佔住 busy 再等扣令（扣令是非同步命令），避免連點重複入學
         this._busy = true;
         let tokenTaken = false;
@@ -1032,7 +1037,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._manager.begin(snapshot);
             // 新入學：新手引導從頭開始（舊存檔缺值視為全部完成，不會被這裡影響）
             const fresh = this._store.read();
-            if (fresh) this._store.write({ ...fresh, onboardingDone: createNewOnboardingDone() });
+            // 第一次入學：阿米的歡迎放台詞列，不另開要按掉的框
+            const welcome = this._deps.firstAdmission?.() ? ACADEMY_GUIDE_STEPS.find((step) => step.id === 'welcome') : undefined;
+            if (fresh) {
+                const committed = welcome ? { ...fresh.committed, academyGuide: markAcademyGuideStepSeen(readAcademyGuideProgress(fresh.committed.academyGuide), welcome.id) } : fresh.committed;
+                this._store.write({ ...fresh, committed, onboardingDone: createNewOnboardingDone() });
+            }
             try {
                 await this._deps.api.saveRecord(this._store.read());
                 this._qid = qid;
@@ -1051,6 +1061,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
+            if (welcome) this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body);
             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);

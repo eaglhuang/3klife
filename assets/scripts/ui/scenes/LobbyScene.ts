@@ -40,6 +40,7 @@ import { dressOnboardingCard, moveOnboardingCardClear } from '../core/Onboarding
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
 import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
+import { ONBOARDING_SEGMENTS } from '../../core/systems/OnboardingTutorial';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
@@ -254,7 +255,7 @@ import { HallBoardPanelController, HALL_BOARD_MAX_ROWS } from '../core/HallBoard
 import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
 import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
-import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, switchCityHubCity, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
@@ -2566,6 +2567,7 @@ export class LobbyScene extends Component {
             // 存檔（save.write）、36 回合任務推進（task.advance）、世界種子（rng.issueSeed）一律走共通 API（PROG-2-9215）
             api: new AcademyApiClient(services().api),
             isActive: () => session.isAcademyActive,
+            firstAdmission: () => this._neverGraduated(),
             isGovernor: (childId) => session.governanceAssignments.some((a) => a.generalUid === childId),
             onChanged: () => { this._refreshCityHub(); },
             onSessionClosed: () => { this._academyRivalPage.close(); this._academyFestivalPage.close(); this._academyFestivalReward.close(); this._academyResonance.close(); this._academyEventPage.hide(); this._closeAcademySessionPage(); },
@@ -2847,6 +2849,26 @@ export class LobbyScene extends Component {
         return true;
     }
 
+    /** 第一次送人上學：底列「培育」一下就到入學畫面 */
+    private _openCategoryShortcut(): void {
+        const { session } = services();
+        const tokens = session.itemCount(ADMISSION_TOKEN_ID);
+        if (categoryShortcut(this._cityHubCategory, this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+            this._openAcademyFlow();
+        }
+    }
+
+    private _isFirstAdmission(): boolean {
+        const { session } = services();
+        return this._neverGraduated() && !session.isAcademyActive;
+    }
+
+    /** 沒結業過任何人（舊存檔沒有 lastAcademyGraduate，改看名冊上的結業評等） */
+    private _neverGraduated(): boolean {
+        const { session } = services();
+        return !session.lastAcademyGraduate && !session.roster.some((g) => !!g.graduationRating);
+    }
+
     private _openAcademyFlow(): void {
         const flow = this._academyFlow;
         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
@@ -3071,6 +3093,7 @@ export class LobbyScene extends Component {
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
+                this._openCategoryShortcut();
             } })),
             ...Array.from({ length: LOBBY_SUB_SLOTS }, (_, i) => ({ buttonId: `btnSub${i}`, handler: () => {
                 const action = actionAt(this._cityHubCategory, i, this._prisonHiddenActions());
@@ -4357,7 +4380,8 @@ export class LobbyScene extends Component {
     private _focusTutorialTarget(): void {
         const host = this._openingPanels?.onboardingHost;
         if (!host?.node.isValid || !host.node.active) return;
-        const actionId = onboardingActionIdAt(services().session.onboarding.nextIndex);
+        // 教學只出一張卡（最後一段的文字），框也指最後一段的入口
+        const actionId = onboardingActionIdAt(ONBOARDING_SEGMENTS.length - 1);
         const hall = this._lobbyHallHost?.node ?? null;
         const targets = actionId ? resolveTutorialTargets(actionId, {
             hallRoot: hall?.isValid && hall.activeInHierarchy ? hall : null,
@@ -6588,6 +6612,7 @@ export class LobbyScene extends Component {
             if (id === 'domestic' && peekOrientation() === 'portrait') { this._cityHubCategory = null; this._refreshCityHub(); this._openHallBoard(); return; }
             this._cityHubCategory = toggleCategory(this._cityHubCategory, dockCategory[id]);
             this._refreshCityHub();
+            this._openCategoryShortcut();
         };
         // 場景面板（UI-2-0152）：左牆軍務／外交、右牆內政／人脈、許願祭壇、世家總覽
         const panels: Record<LobbyHallPanelId, () => void> = {
