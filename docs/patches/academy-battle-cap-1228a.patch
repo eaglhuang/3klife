@@ -1,0 +1,111 @@
+From ab52273b0ba57b44048f1727679ac54e62592ed3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:55:22 +0000
+Subject: [PATCH] =?UTF-8?q?feat(academy):=20=E7=B5=90=E6=A5=AD=E9=A0=81?=
+ =?UTF-8?q?=E6=A8=99=E5=87=BA=E8=B6=85=E9=81=8E=E6=88=B0=E5=A0=B4=E4=B8=8A?=
+ =?UTF-8?q?=E9=99=90=E7=9A=84=E8=83=BD=E5=8A=9B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/systems/StatLayers.ts      | 13 +++++++++++++
+ .../ui/coreux/AcademyGradResultModel.ts        |  9 +++++----
+ tests/AcademyCapLine.test.ts                   | 18 ++++++++++++++++++
+ 3 files changed, 36 insertions(+), 4 deletions(-)
+ create mode 100644 tests/AcademyCapLine.test.ts
+
+diff --git a/assets/scripts/core/systems/StatLayers.ts b/assets/scripts/core/systems/StatLayers.ts
+index b1bef6752..d6a3c014f 100644
+--- a/assets/scripts/core/systems/StatLayers.ts
++++ b/assets/scripts/core/systems/StatLayers.ts
+@@ -218,6 +218,19 @@ export function powerStatDisplay(general: object, key: LayeredStatKey, lookup?:
+ 
+ /** 戰場上限的數字（畫面標註用，等於戰場能顯示的最大實力值） */
+ export const BATTLE_CAP_DISPLAY = POWER_DISPLAY_CAP;
++/**
++ * 學府尺度（實力值）的五維哪幾項超過戰場上限，回一行「武力、智力：戰場上限 362」；都沒超過回 undefined。
++ * 結業頁與上課頁共用；stats 傳畫面上顯示的那組實力值。
++ */
++export function academyCapLine(
++    stats: Readonly<Record<string, number>>,
++    nameOf: (key: string) => string,
++    lookup?: CappedLookup,
++): string | undefined {
++    const over = Object.keys(stats).filter((key) => stats[key] > BATTLE_CAP_DISPLAY);
++    return over.length > 0 ? `${over.map(nameOf).join('、')}：${battleCapText(lookup)}` : undefined;
++}
++
+ /** 超過戰場上限時旁邊標的小字（「戰場上限 362」）；沒超過回 undefined。翻譯鍵未落地用中文備援 */
+ export const BATTLE_CAP_KEY = 'ui.general.stat.battle_cap';
+ export function battleCapNote(general: object, key: LayeredStatKey, lookup?: CappedLookup): string | undefined {
+diff --git a/assets/scripts/ui/coreux/AcademyGradResultModel.ts b/assets/scripts/ui/coreux/AcademyGradResultModel.ts
+index d52258ebe..c4c3d1c20 100644
+--- a/assets/scripts/ui/coreux/AcademyGradResultModel.ts
++++ b/assets/scripts/ui/coreux/AcademyGradResultModel.ts
+@@ -3,6 +3,7 @@
+  * AcademyGradResultModel — 把結業控制器寫進彈窗的同一份文字，整理成手機版結業頁的 AcademyGradView（純 TS）。
+  */
+ import { generalStatsOf } from '../../core/systems/nurture/AcademyFinalAllocApply';
++import { academyCapLine } from '../../core/systems/StatLayers';
+ import type { AcademyGraduationResult } from '../../core/systems/nurture/AcademyGraduation';
+ import type { AcademyGradView } from './AcademyGradLayout';
+ 
+@@ -26,6 +27,8 @@ export function buildAcademyGradResultView(
+     for (let i = 0; i < SHOP_ROWS; i++) {
+         if (actives[`btnAcademyGradBuy${i}`]) rows.push(texts[`academyGradShopRow${i}`] ?? '');
+     }
++    const statName = (key: string): string => t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key);
++    const stats = generalStatsOf(result.general);
+     return {
+         title: texts.academyGradTitle ?? '',
+         subtitle: texts.academyGradGrade ?? '',
+@@ -33,9 +36,7 @@ export function buildAcademyGradResultView(
+         heroId: result.general.id,
+         grade: result.grade,
+         scoreLabel: texts.academyGradStatTotal ?? '',
+-        stats: Object.entries(generalStatsOf(result.general)).map(([key, value]) => ({
+-            label: t(`ui.academy.ceremony.stat.${key}`, STAT_FALLBACK[key] ?? key), value, pct: value, key,
+-        })),
++        stats: Object.entries(stats).map(([key, value]) => ({ label: statName(key), value, pct: value, key })),
+         tactics: [],
+         tacticsLimit: '',
+         factors: [],
+@@ -43,7 +44,7 @@ export function buildAcademyGradResultView(
+         closeLabel: t('ui.common.confirm', '收下'),
+         backLabel: t('academy.grad.back', '返回'),
+         result: {
+-            lines: present([texts.academyGradTactics, texts.academyGradTraits, texts.academyGradCareerMark]),
++            lines: present([academyCapLine(stats, statName, lookup), texts.academyGradTactics, texts.academyGradTraits, texts.academyGradCareerMark]),
+             recapLabel: t('academy.grad.recap_btn', '回顧與典禮'),
+             gainsLabel: t('academy.grad.gains', '本年收穫'),
+             moreLabel: t('academy.grad.more', '看全部'),
+diff --git a/tests/AcademyCapLine.test.ts b/tests/AcademyCapLine.test.ts
+new file mode 100644
+index 000000000..f74be7d08
+--- /dev/null
++++ b/tests/AcademyCapLine.test.ts
+@@ -0,0 +1,18 @@
++/** 結業頁／上課頁的戰場上限標示 */
++import { TestSuite, assert } from './TestRunner';
++import { BATTLE_CAP_DISPLAY, academyCapLine } from '../assets/scripts/core/systems/StatLayers';
++
++export function createAcademyCapLineSuite(): TestSuite {
++    const suite = new TestSuite('AcademyCapLine (戰場上限標示)');
++    const name = (key: string) => ({ str: '武力', int: '智力' } as Record<string, string>)[key] ?? key;
++
++    suite.test('超過上限的項目列出名稱與讀自設定的上限；剛好等於上限不算', () => {
++        assert.equals(`武力、智力：戰場上限 ${BATTLE_CAP_DISPLAY}`, academyCapLine({ str: BATTLE_CAP_DISPLAY + 1, lea: BATTLE_CAP_DISPLAY, int: 999 }, name));
++    });
++
++    suite.test('沒有超過就不顯示', () => {
++        assert.equals(undefined, academyCapLine({ str: 100, int: BATTLE_CAP_DISPLAY }, name));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
