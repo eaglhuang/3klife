@@ -722,6 +722,7 @@ export class LobbyScene extends Component {
     private _dailyReportDeferred = false;
     /** 自動開的窗排隊：有別的窗開著就等 _tickOverlayRules 補開 */
     private readonly _windows = new LobbyWindowQueue(() => this._openWindowIds());
+    private _lordVisitOwed = false;
     /** Daily supply is settled once per scene load, when the lobby is entered (not at load: a new game resets it) */
     private _subsidySettled = false;
     /** 全畫面頁開著時被收起的大廳浮層名（關閉時只還原這些） */
@@ -3994,6 +3995,21 @@ export class LobbyScene extends Component {
         });
     }
 
+    /** 諸侯來訪被別的窗擋下：這一步先記著，之後由 _retryLordVisit 補開 */
+    private _showLordVisit(): Promise<void> {
+        const host = this._lordInteractionHost;
+        if (!host) return Promise.resolve();
+        const shown = this._windows.blocked('lord') ? Promise.resolve() : host.showPending();
+        // 面板自己也會讓位（季節事件、季報）：報告還在就是沒開成
+        this._lordVisitOwed = host.hasPending();
+        return shown;
+    }
+
+    private _retryLordVisit(): void {
+        if (!this._lordVisitOwed || this._advancingSeason || this._seasonPopupQueue !== null) return;
+        if (isHallIdle(this._activeCanvasHostNames())) void this._showLordVisit();
+    }
+
     /** 開場商品：有別的窗開著就排隊 */
     private _openOpeningOffer(): void {
         const popup = this._wishOffer?.openingOfferPopup;
@@ -6952,6 +6968,7 @@ export class LobbyScene extends Component {
         this._pumpAutoPopups();
         this._yearReport?.flush();
         this._windows.flush();
+        this._retryLordVisit();
         const children = this._overlayChildren();
         const panelOpen = isLobbyPanelOpen(children);
         const panel = this._year1Panel;
@@ -8963,7 +8980,7 @@ export class LobbyScene extends Component {
             const queue = new SeasonPopupQueue();
             for (const kind of planSeasonFrontPopups({ showLordVisit: this._lordInteractionHost?.hasPending() === true })) queue.enqueue(kind);
             this._seasonPopupQueue = queue;
-            const runStep = (_kind: SeasonPopupKind): Promise<void> => this._lordInteractionHost?.showPending() ?? Promise.resolve();
+            const runStep = (_kind: SeasonPopupKind): Promise<void> => this._showLordVisit();
             const drain = async (): Promise<void> => {
                 for (let entry = queue.next(); entry; entry = queue.next()) {
                     // A scene change resolves the open popup; the rest has no lobby left to show on
