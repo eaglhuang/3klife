@@ -27,7 +27,7 @@ WorldWar = {
 }
 WorldPact = { a, b, relation /* -100～100 */, alliedUntil, truceUntil,
   grudgeA, grudgeB /* 0～100 */,
-  envoySeason /* 上次派密使的季，沒派過 -1 */, envoyCount /* 累計次數，≤99 */ }   // a < b，不含玩家
+  envoySeason? /* 上次派密使的季 */, envoyCount? /* 累計次數，≤99 */ }   // a < b，不含玩家
 WorldLordPlan = { policy: 'rest'|'prepare'|'expand'|'hold'|'ally'|'revenge',
   lastOrders: { kind, targetLordId?, targetCityId?, outcome: 'done'|'failed'|'rejected' }[],  // ≤3
   restUntil, lastWarSeason /* 沒打過 -1 */, fatigue /* 0～100 */ }
@@ -35,14 +35,14 @@ WorldOfficer = { status: 'envoy'|'marching'|'captive'|'wounded'|'dead', withLord
 ```
 
 勢力 id 同 `rivals`；玩家是 `player`，無主是空字串。
-`envoySeason`／`envoyCount` 是這次新增的：密使要做到「同一對象每 4 季最多一次、加好感遞減」，得記在兩家關係上。型別檔 `WorldTruth.ts` 會隨下一支規則補丁補上這兩項。
+`envoySeason`／`envoyCount` 是這次新增的（選填，沒派過就沒有）：密使要做到「同一對象每 4 季最多一次、加好感遞減」，得記在兩家關係上。型別在諸侯調校補丁。
 
 ## 二、讀檔整理規則（新檔 `WorldTruthSave.ts`，每欄一支 normalize）
 
 - 整欄型別不對：當作沒有這欄，記警告，**不讓整份存檔讀取失敗**。
 - 單筆壞掉（id 不是非空字串、超過 40 字、列舉值不認得、數字不是有限整數）：丟那一筆。
 - 數字超界夾回範圍；兵、季不得為負（`lastWarSeason`、`envoySeason` 允許 -1）。
-- 超過上限：`worldWars` 保留全部進行中的，再放最晚結束的；其他照鍵排序截掉。
+- 超過上限：`worldWars` 保留全部進行中的，再放最晚結束的；其他照原順序截掉（不重排）。
 - 鍵名 `__proto__`、`constructor`、`prototype` 一律丟。
 - 空物件、空陣列不寫進存檔。
 - `pendingAcademyYearSeasons`：非整數、≤0、缺欄＝0（不寫）；>4 夾成 4。細節見 B 線 `save-field-academy-year.md`。
@@ -58,6 +58,13 @@ WorldOfficer = { status: 'envoy'|'marching'|'captive'|'wounded'|'dead', withLord
 
 順序：**伺服器先部署**（白名單與 `server-cf` 的分片程式是同一份原始碼），再出新客戶端。
 舊伺服器收到不認得的差異路徑會拒收；舊版 `mergeBSave` 遇到不認得的分片鍵會略過。
+
+接線補丁另外動到（寫補丁時查到的）：
+
+| 檔案 | 做什麼 |
+|---|---|
+| `SyncDeltaDefer.ts` | 七欄列入 `NEW_SAVE_ROOTS`，天下六欄同一組：舊伺服器拒收時整組延後，其他進度照送 |
+| `GameSession.ts` | 天下大亂重排勢力時清掉天下六欄 |
 
 ## 四、體積實測（假資料 `JSON.stringify` 位元組）
 
@@ -88,7 +95,8 @@ WorldOfficer = { status: 'envoy'|'marching'|'captive'|'wounded'|'dead', withLord
 
 | 資料 | 只放在 |
 |---|---|
-| 城的主人、守軍 | `worldCities`（`hallMapOwners`、他國 `territories` 改由它推算，舊欄位保留） |
+| 城的主人、守軍 | `worldCities` |
+| 他國領地數 | 仍用 `rivals.territories`，換季只加減諸侯之間的得失（玩家征伐還不會改 `worldCities`，全部改由它推算會蓋掉玩家打下的結果） |
 | 他國總兵、金、糧、名冊、對玩家邦交 | 既有 `rivals`，不複製 |
 | 諸侯彼此關係 | `worldPacts` |
 
