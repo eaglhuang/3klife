@@ -8,6 +8,7 @@
  *
  * Unity 對照：像副本結束時把暫存角色資料 Commit 回存檔角色。
  */
+import { knowsTactic } from '../InspiredTacticMap';
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
 import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
@@ -180,7 +181,7 @@ export function applyAcademyGraduation(
     }
     syncGrownStatsToDetailSources(next, snapshot.stats);
     const known = next.learnedTactics ?? [];
-    const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && known.indexOf(t) < 0);
+    const newTactics = snapshot.learnedTactics.filter((t, i, arr) => arr.indexOf(t) === i && !knowsTactic(known, t));
     if (!options.tacticsGrantedBySkillApi) next.learnedTactics = [...known, ...newTactics];
     const knownTraits = next.learnedTraits ?? [];
     const traits = snapshot.learnedTraits.filter((t, i, arr) => arr.indexOf(t) === i && knownTraits.indexOf(t) < 0);
