@@ -1,0 +1,136 @@
+From 1fc17195720b59b54db9f4d16c91603d02ee4321 Mon Sep 17 00:00:00 2001
+From: x <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 04:22:17 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E6=89=8B=E6=A9=9F=E8=A1=80?=
+ =?UTF-8?q?=E6=A2=9D=E6=A0=BC=E7=9A=84=E5=85=B5=E6=B4=BE=E5=AE=8C=E6=99=82?=
+ =?UTF-8?q?=E5=AF=AB=E3=80=8C=E6=8F=B4=E8=BB=8D=E5=B7=B2=E6=B4=BE=E5=AE=8C?=
+ =?UTF-8?q?=E3=80=8D=EF=BC=8C=E4=B8=8D=E5=86=8D=E5=8F=AA=E5=AF=AB=E5=85=B5?=
+ =?UTF-8?q?=200?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
+---
+ .../scripts/ui/components/BattlePhoneHud.ts   | 11 +++-
+ i18n-requests/battle-reserve-spent-1226e.json | 12 +++++
+ tests/BattlePhoneTroopsText.test.ts           | 52 +++++++++++++++++++
+ 3 files changed, 73 insertions(+), 2 deletions(-)
+ create mode 100644 i18n-requests/battle-reserve-spent-1226e.json
+ create mode 100644 tests/BattlePhoneTroopsText.test.ts
+
+diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
+index 9ceb5ffc2..bc69b8d0d 100644
+--- a/assets/scripts/ui/components/BattlePhoneHud.ts
++++ b/assets/scripts/ui/components/BattlePhoneHud.ts
+@@ -73,6 +73,13 @@ const ENEMY_BAR = new Color(178, 48, 78, 255);
+ const SP_BAR = new Color(214, 174, 82, 255);
+ const BAR_TRACK = new Color(16, 32, 66, 220);
+ 
++/** 血條格的兵：帶出來的兵派完時寫明白，免得「兵 0」被當成壞掉；本來就沒兵（總量 0）照舊顯示 0 */
++export function phoneTroopsText(troops: { cur: number; max: number } | undefined): string {
++    if (!troops) return '';
++    if (troops.max > 0 && troops.cur <= 0) return battleTr('battle.hud.reserve_spent', '援軍已派完');
++    return battleTr('battle.deploy.cost.troops', '兵 {0}', troops.cur);
++}
++
+ @ccclass('BattlePhoneHud')
+ export class BattlePhoneHud extends Component {
+     private _host: BattlePhoneHudHost | null = null;
+@@ -322,7 +329,7 @@ export class BattlePhoneHud extends Component {
+         this._text(bars, 'Vs', frame, { x: 8 + half, y: 5, w: vsW, h: 17 }, r, 11, GOLD).string = 'VS';
+         const troopW = res?.troops ? Math.min(72, r.w * 0.2) : 1;
+         const foodW = Math.min(66, r.w * 0.18);
+-        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
++        this._text(bars, 'Troops', frame, { x: 8, y: 26, w: troopW, h: 18 }, r, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
+         this._text(bars, 'Food', frame, { x: 12 + troopW, y: 26, w: foodW, h: 18 }, r, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
+         const intentX = 16 + troopW + foodW;
+         this._text(bars, 'Intent', frame, { x: intentX, y: 26, w: r.w - 8 - intentX, h: 18 }, r, 12, ORANGE, 'right').string = intent;
+@@ -345,7 +352,7 @@ export class BattlePhoneHud extends Component {
+         const rowW = ob.w - 70;
+         const troopW = Math.round(rowW * 0.55);
+         const troopRow: PhoneRect = { x: 62, y: 32, w: troopW, h: 22 };
+-        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = res?.troops ? battleTr('battle.deploy.cost.troops', '兵 {0}', res.troops.cur) : '';
++        this._text(bars, 'Troops', frame, troopRow, ob, 14, GREEN, 'left').string = phoneTroopsText(res?.troops);
+         this._text(bars, 'Food', frame, { x: 62 + troopW, y: 32, w: rowW - troopW, h: 22 }, ob, 14, GRAIN, 'left').string = res ? battleTr('battle.deploy.cost.food', '糧 {0}', res.food.cur) : '';
+ 
+         const fb = { x: 0, y: 0, w: top.foe.w, h: top.foe.h };
+diff --git a/i18n-requests/battle-reserve-spent-1226e.json b/i18n-requests/battle-reserve-spent-1226e.json
+new file mode 100644
+index 000000000..57d4c7706
+--- /dev/null
++++ b/i18n-requests/battle-reserve-spent-1226e.json
+@@ -0,0 +1,12 @@
++{
++  "task": "battle-reserve-spent-1226e",
++  "requests": [
++    {
++      "key": "battle.hud.reserve_spent",
++      "zhTW": "援軍已派完",
++      "screen": "battle",
++      "maxWidth": 5,
++      "note": "手機戰場血條格：帶出來的兵全派出後取代「兵 0」"
++    }
++  ]
++}
+diff --git a/tests/BattlePhoneTroopsText.test.ts b/tests/BattlePhoneTroopsText.test.ts
+new file mode 100644
+index 000000000..124ba44c5
+--- /dev/null
++++ b/tests/BattlePhoneTroopsText.test.ts
+@@ -0,0 +1,52 @@
++/** 手機戰場血條格的兵：派完寫「援軍已派完」，其他照舊寫數字；窄螢幕放得下。 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { battlePhoneLayout } from '../assets/scripts/core/systems/BattlePhoneLayout';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const Module = require('module');
++const originalLoad = Module._load;
++Module._load = function (request: string, parent: unknown, isMain: boolean) {
++    if (request === 'cc/env') return { EDITOR: false, PREVIEW: false };
++    return originalLoad.call(this, request, parent, isMain);
++};
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { phoneTroopsText } = require('../assets/scripts/ui/components/BattlePhoneHud');
++
++export function createBattlePhoneTroopsTextSuite(): TestSuite {
++    const suite = new TestSuite('BattlePhoneTroopsText');
++    const none = { top: 0, right: 0, bottom: 0, left: 0 };
++
++    suite.test('還有兵：照舊顯示數字', () => {
++        assert.isTrue(phoneTroopsText({ cur: 300, max: 1500 }).includes('300'));
++        assert.isTrue(phoneTroopsText({ cur: 1, max: 1500 }).includes('1'));
++    });
++
++    suite.test('帶出來的兵派完：援軍已派完', () => {
++        assert.equals('援軍已派完', phoneTroopsText({ cur: 0, max: 1500 }));
++    });
++
++    suite.test('一開始就 0 兵：仍顯示 0；沒有兵力資料：不顯示', () => {
++        const zero = phoneTroopsText({ cur: 0, max: 0 });
++        assert.isTrue(zero.includes('0') && zero !== '援軍已派完');
++        assert.equals('', phoneTroopsText(undefined));
++    });
++
++    suite.test('直拿 390 與橫拿 844×390 的格子放得下五個中文字（14px）', () => {
++        const need = 5 * 14;
++        const port = battlePhoneLayout(390, 844, none)!;
++        const land = battlePhoneLayout(844, 390, none)!;
++        assert.isTrue(Math.min(72, port.bars.w * 0.2) >= need, `直拿 ${port.bars.w}`);
++        assert.isTrue(Math.round((land.topBlocks!.own.w - 70) * 0.55) >= need, `橫拿 ${land.topBlocks!.own.w}`);
++    });
++
++    suite.test('直拿與橫拿兩處都用同一個文字函式，翻譯鍵有申請檔', () => {
++        const hud = readFileSync(join(process.cwd(), 'assets/scripts/ui/components/BattlePhoneHud.ts'), 'utf8');
++        assert.equals(2, hud.split('.string = phoneTroopsText(res?.troops);').length - 1);
++        const request = readFileSync(join(process.cwd(), 'i18n-requests/battle-reserve-spent-1226e.json'), 'utf8');
++        assert.isTrue(request.includes('battle.hud.reserve_spent'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
