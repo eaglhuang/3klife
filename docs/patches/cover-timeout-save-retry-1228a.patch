@@ -1,0 +1,43 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 47b1c2546..7cc1b9747 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3,6 +3,7 @@ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+ import { installOrientationAuto, installOrientationDebugHook, peekOrientation, peekOrientationManager, setOrientationReloadGate } from '../core/OrientationManager';
++import { coverDeadline } from '../../shared/CoverDeadline';
+ import { installBuildUpdatePrompt } from '../components/BuildUpdatePrompt';
+ import { consumeOrientationReload, flushPendingOrientationReload, markOrientationBuilt, rebuildOnRotate } from '../core/OrientationSceneReload';
+ import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+@@ -1671,7 +1672,8 @@ export class LobbyScene extends Component {
+                 key: 'lobby.save-load-timeout',
+                 title: this._saveLoadText('ui.save_load_timeout.title', '存檔讀取逾時'),
+                 body: this._saveLoadText('ui.save_load_timeout.body', '讀取存檔花太久，可能是瀏覽器的本機儲存被卡住。請按重試再試一次。'),
+-                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => resolve(true) }],
++                buttons: [{ label: this._saveLoadText('ui.save_load_timeout.retry', '重試'), primary: true, onClick: () => { if (!coverDeadline.retry()) resolve(true); } }, // 整頁重來：原本的讀檔請求可能永遠不回
++                    { label: this._saveLoadText('ui.save_paused.reload', '重新整理'), onClick: () => { if (!coverDeadline.retry()) resolve(true); } }],
+             });
+         });
+     }
+diff --git a/tests/SaveLoadRetryReload.test.ts b/tests/SaveLoadRetryReload.test.ts
+new file mode 100644
+index 000000000..852e25877
+--- /dev/null
++++ b/tests/SaveLoadRetryReload.test.ts
+@@ -0,0 +1,15 @@
++// 讀檔永不回應：重試與重新整理都要整頁重來，不再等同一個 promise
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++export function createSaveLoadRetryReloadSuite(): TestSuite {
++    const suite = new TestSuite('讀檔逾時重試');
++    suite.test('逾時視窗有兩顆鈕，都走整頁重載', () => {
++        const src = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8').replace(/\r\n/g, '\n');
++        const body = src.slice(src.indexOf('private _waitSaveLoadRetry()'), src.indexOf('private _destinyRollPrompt'));
++        assert.equals(2, body.split('if (!coverDeadline.retry()) resolve(true);').length - 1);
++        assert.contains(body, "'重新整理'");
++    });
++    return suite;
++}
