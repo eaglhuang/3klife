@@ -15201,5 +15201,7 @@
   "ui.general.ultimate.result.infuse.subtitle": "重复取得的名将，已用来强化英灵卡",
   "ui.general.ultimate.result.infuse.reach": "血脉、英灵、虎符的变化",
   "ui.marriage.voided": "{0}已不在议亲之列，这门提亲作罢。",
-  "ui.marriage.spouse_full": "配偶名额已满，只能婉拒。"
+  "ui.marriage.spouse_full": "配偶名额已满，只能婉拒。",
+  "ui.governor.ux.troops_cap_gain": "兵源上限 +{0}",
+  "ui.governor.ux.troops_cap": "兵源上限"
 }
