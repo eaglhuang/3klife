@@ -1,0 +1,137 @@
+From 385dcff8036399f5bca07daf00e1f8c3aa050ab3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 13:44:28 +0000
+Subject: [PATCH] =?UTF-8?q?test:=20=E5=B9=B4=E7=B5=82=E5=AE=88=E5=9F=8E?=
+ =?UTF-8?q?=E5=A4=A7=E6=95=97=E3=80=81=E6=8F=9B=E5=B9=B4=E6=8E=A5=E7=BA=8C?=
+ =?UTF-8?q?=E8=88=87=E7=84=A1=E4=BA=BA=E5=8F=AF=E5=87=BA=E6=88=B0=E5=BE=85?=
+ =?UTF-8?q?=E4=BF=AE=E6=A1=88=E4=BE=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/YearEndDefeatRollover.test.ts | 80 +++++++++++++++++++++++++++--
+ 1 file changed, 77 insertions(+), 3 deletions(-)
+
+diff --git a/tests/YearEndDefeatRollover.test.ts b/tests/YearEndDefeatRollover.test.ts
+index 4cad097c2..46bdc6ea9 100644
+--- a/tests/YearEndDefeatRollover.test.ts
++++ b/tests/YearEndDefeatRollover.test.ts
+@@ -6,13 +6,19 @@
+  * - 敗：民心 -3；大敗（主將倒下）另扣人口，第 1 年大敗只扣民心。出征折損的兵照一般出征結算。
+  * - 兵與糧歸零也開得了戰：戰場補 1 隊保底步兵（grantDefenseGuardInfantry），不會因為沒兵卡住。
+  * - 沒打完就離開（沒有結算）：守城仍是待打，可重打。
+- * 畫面（大廳自動換年、彈窗順序）不在這條測試範圍內。
++ * - 大敗（主將倒下）：第 1 年只扣民心，之後另扣人口；一樣能跨年。
++ * - 換年遇到俘虜頁或頓悟卡：先等，收掉後接著換（頓悟卡單獨的情形在 EpiphanyOverlap）。
++ * - 【待修】可出戰武將全部去出大廳任務時，出戰鈕停用、任務要換季才回來，而大廳要先守城才給換季：
++ *   跨不了年，除非花資源另外招到新武將（招募、轉蛋等；這條出路沒有測）。
++ * 畫面版面與實際點擊不在這條測試範圍內。
+  */
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { ServiceLoader, services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
+ import { isYearEndDefenseDue, isYearEndRolloverPending } from '../assets/scripts/core/systems/YearEndDefense';
+ import { resolveDefenseTurnLimit, siegeDefenderOf } from '../assets/scripts/core/systems/DefenseBattle';
++import { loadMissionDataBundle } from '../assets/scripts/core/mission/MissionLoader';
++import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { createGeneral } from '../assets/scripts/battle/views/BattleSceneLoader';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -51,7 +57,7 @@ async function toWinter(s: Services): Promise<void> {
+ }
+ 
+ /** 照戰場場景的接法開守城戰，玩家什麼都不做直到分出勝負，再照結算的接法記帳 */
+-async function fightAndDoNothing(s: Services): Promise<{ result: string; guard: boolean }> {
++async function fightAndDoNothing(s: Services, leadFalls?: boolean): Promise<{ result: string; guard: boolean }> {
+     const encounter = data('encounters.json').encounters.find((e: any) => e.id === 'defense-tier-1');
+     const lead = s.session.resolveLeadGeneralId('zhang-fei');
+     const hero = await createGeneral(lead, Faction.Player);
+@@ -77,7 +83,7 @@ async function fightAndDoNothing(s: Services): Promise<{ result: string; guard:
+     const sortie = ctrl.finishSortie(s.session.military.cityTroops, s.session.military.recruitRegen);
+     await s.session.recordBattle([lead], result as any, {
+         sortie,
+-        defense: { moraleOnVictory: ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: ctrl.state.playerGeneral?.isDead() ?? false,
++        defense: { moraleOnVictory: ctrl.defenseBattle.moraleOnVictory, playerGeneralsDown: leadFalls ?? ctrl.state.playerGeneral?.isDead() ?? false,
+             defeatMoraleDelta: ctrl.defenseBattle.defeatMoraleDelta, routPopulationLossRatio: ctrl.defenseBattle.routPopulationLossRatio },
+     });
+     return { result, guard };
+@@ -132,5 +138,73 @@ export function createYearEndDefeatRolloverSuite(): TestSuite {
+         await expectNextYear(s);
+     }));
+ 
++    suite.test('大敗（主將倒下）：首年只扣民心、之後另扣人口，都能跨年', () => withFreshGame(async (s) => {
++        for (let year = 1; year <= 2; year++) {
++            await toWinter(s);
++            const morale = s.session.cityMorale;
++            const population = s.session.cityPopulation;
++            await fightAndDoNothing(s, true);
++            assert.isTrue(s.session.cityMorale < morale, '大敗沒扣民心');
++            if (year === 1) assert.equals(population, s.session.cityPopulation, '首年大敗不該扣人口');
++            else assert.isTrue(s.session.cityPopulation < population, '第 2 年大敗沒扣人口');
++            await expectNextYear(s);
++        }
++    }));
++
++    suite.test('換年時俘虜頁開著、收掉後又有頓悟卡：兩個都收完才換年，只換一次', async () => {
++        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++        const original = ServiceLoader.getInstance;
++        ServiceLoader.getInstance = (() => ({ session: { gameTime: { currentYear: 1, currentSeason: 4 }, yearEndDefenseYear: 1 } })) as never;
++        try {
++            const state = { prisoner: true, epiphany: true };
++            let advanced = 0;
++            const scene = Object.create(LobbyScene.prototype);
++            Object.defineProperty(scene, 'node', { value: { isValid: true } });
++            Object.assign(scene, {
++                _epiphanyCard: { get asking() { return state.epiphany; } },
++                _windows: { isWaiting: () => false },
++                _rolloverWaitsForPrisoner: false, _rolloverWaitsForEpiphany: false,
++                _prisonerShowing: () => state.prisoner,
++                _openMarriageProposalPopupIfPending: () => {},
++                _onClickAdvanceSeason: async () => { advanced++; },
++                _openCeremonyIfMissed: () => {},
++            });
++            await scene._resumeYearEndRollover();
++            assert.equals(0, advanced, '俘虜頁還開著就換年了');
++            state.prisoner = false;
++            scene._afterPrisonerClosed();
++            await Promise.resolve();
++            assert.equals(0, advanced, '頓悟卡還開著就換年了');
++            state.epiphany = false;
++            scene._resumeRolloverAfterEpiphany();
++            scene._resumeRolloverAfterEpiphany();
++            await Promise.resolve();
++            assert.equals(1, advanced);
++        } finally { ServiceLoader.getInstance = original; }
++    });
++
++    // 待修：修好（任一條出路成立）後這條仍會通過，並可改成硬性斷言
++    suite.test('可出戰武將全在大廳任務中：冬天守城出不了戰（待修案例）', () => withFreshGame(async (s) => {
++        const loaded = await loadMissionDataBundle(async (p: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources', `${p}.json`), 'utf8')));
++        assert.isTrue(loaded.ok, '任務資料載不進來');
++        if (!loaded.ok) return;
++        s.session.bindMissionData(loaded.bundle, { gold: () => 100000, spend: () => true, grant: () => {} } as any);
++        await toWinter(s);
++        const service = s.session.missionService!;
++        const board = service.getBoard({});
++        assert.isTrue(board.ok, '任務牆打不開');
++        if (!board.ok) return;
++        for (const mission of board.value.missions) {
++            await service.dispatch({ missionId: mission.id, generalIds: 'delegate', requestId: s.session.nextMissionRequestId() } as any);
++        }
++        const view = new SortieSetupController({ session: s.session, lookup: (key: string) => key } as any).getView();
++        if (s.session.getDeployableGenerals().length > 0 || view.enabled.btnConfirmSortie) return;
++        console.log('      ⚠ 待修：可出戰武將全在任務中，年終守城的出戰鈕停用，任務又要換季才回來');
++        const spring = s.session.gameTime.totalSeasonsElapsed + 1;
++        const back = Object.values((s.session.missionService as unknown as { returnSeasons(): Record<string, number> }).returnSeasons());
++        assert.isTrue(back.length > 0 && back.every((season) => season >= spring), '有人不用換季就回得來：現況變了，請更新這條');
++        assert.isTrue(due(s), '守城不再是待打：現況變了，請更新這條');
++    }));
++
+     return suite;
+ }
+-- 
+2.43.0
+
