@@ -247,6 +247,9 @@ for (const [env, table] of [['TC', BASIC_UNIT_TROOP_COST], ['FC', BASIC_DEPLOY_F
     if (m !== 1) for (const k of Object.keys(table).filter((x) => !process.env.TCT || process.env.TCT.split(',').includes(x))) (table as any)[k] = Math.round((table as any)[k] * m);
 }
 
+// 虎符：SSR／UR 出場費改與 SR 同價（只在模擬，TSR=1）
+if (process.env.TSR === '1') { (Sortie.TALLY_TROOP_COST as any).SSR = Sortie.TALLY_TROOP_COST.SR; (Sortie.TALLY_TROOP_COST as any).UR = Sortie.TALLY_TROOP_COST.SR; }
+
 export async function runBattle(spec: BattleSpec): Promise<BattleOutcome> {
     applyRules(spec);
     const svc = services();
