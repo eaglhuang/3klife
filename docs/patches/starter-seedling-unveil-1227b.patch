@@ -1,0 +1,214 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 894f1dc15a..da827b2097 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -330,7 +330,7 @@ import {
+ import type { NurtureAwakeningHooks } from '../services/NurtureService';
+ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+ import { buildStarterYouth, getStarterYouthConfig } from '../services/StarterYouthService';
+-import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
++import { buildStarterSeedling, getStarterSeedlingConfig, backfillStarterSeedlingStatus } from '../services/StarterSeedlingService';
+ import { patInfant as patInfantRule, patsLeft as infantPatsLeft, isInfant } from '../systems/BloodlineInfantCare';
+ import { GIFT_STAT_KEYS, oathKinOfParents, rollOathGift, type GiftStage, type OathGift } from '../systems/BloodlineOathGift';
+ import { performPrenatalBlessing, emptyPrenatalBlessingState, PRENATAL_BLESSING_CONFIG } from '../systems/MarriagePrenatalBlessing';
+@@ -9330,7 +9330,8 @@ export class GameSession implements AcademyRecordPort {
+             season: advance.current.totalSeasonsElapsed,
+             dictionary: this._factorDictionary,
+         });
+-        if (unveil.events.length > 0) {
++        // 開局送的少主不算玩家的進度：他開獎不推進里程碑
++        if (unveil.events.some((e) => e.generalId !== getStarterSeedlingConfig().childId)) {
+             this._raiseMilestone(2);
+         }
+         const recovered = recoverVitalityOneSeason(unveil.roster, advance.current.totalSeasonsElapsed - 1,
+@@ -11798,7 +11799,7 @@ export class GameSession implements AcademyRecordPort {
+         this._setAcademyRecord(academyRecord);
+         if (this._academyRecord && !this._academyRecord.committed.graduated) this._clock.restore({ ...this._academyRecord.frozenGameTime });
+         this._seeded.restore(snapshot.randomState ?? { algorithm: 'mulberry32-v1', state: LEGACY_RANDOM_SEED });
+-        this._roster.replaceAll(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster)))));
++        this._roster.replaceAll(backfillStarterSeedlingStatus(clampRosterPregnancySeasons(backfillRosterChildAptitudes(normalizeRosterCaptivity(normalizeRosterRoles(snapshot.roster))))));
+         this._reconcileStarterAdoptees();
+         this._pendingLifespanEvents = (snapshot.pendingLifespanDeaths ?? []).map((death) => ({ type: 'died', generalId: death.generalId, age: death.age }));
+         // 讀檔後沒有記憶體中的季結前名冊；待季結死亡者還原為非陣亡，虎符結算才認得出「這次才死」（PROG-2-0223）
+diff --git a/assets/scripts/core/services/StarterSeedlingService.ts b/assets/scripts/core/services/StarterSeedlingService.ts
+index d444274301..476585235c 100644
+--- a/assets/scripts/core/services/StarterSeedlingService.ts
++++ b/assets/scripts/core/services/StarterSeedlingService.ts
+@@ -11,7 +11,7 @@
+  */
+ import type { GeneralConfig, GeneralGeneConfig, GeneralStatsConfig } from '../models/GeneralUnit';
+ import { Faction } from '../config/Constants';
+-import { childRoleOf, type BreedingGeneral } from '../systems/BreedingSystem';
++import { CHILD_STATUS_MYSTERY, childRoleOf, type BreedingGeneral } from '../systems/BreedingSystem';
+ import { inheritChildAptitudes } from '../systems/ChildAptitudeInheritance';
+ import { STARTER_CORE_GENERAL_ID } from './StarterRosterService';
+ 
+@@ -145,8 +145,21 @@ function pickGenes(father: GeneralConfig | undefined, fallback: readonly General
+ }
+ 
+ /**
+- * 產生幼苗：父＝核心主將，沒有母親（宗室撫育）。不設 Mystery 狀態（不走 5 歲自動開獎）；
+- * 加 'mystery-phase' 旗標讓五維在顯露前維持保密、不可出戰。
++ * 舊檔的開局少主沒有 status，永遠不開獎（不能培育也不能出戰）。讀檔時只補「開局送的那位、且從未開獎」的；
++ * 不加欄位，下一次過季照一般子嗣開獎。
++ */
++export function backfillStarterSeedlingStatus<T extends GeneralConfig>(roster: readonly T[], childId: string = activeConfig.childId): T[] {
++    return roster.map((general) => {
++        const g = general as T & { status?: string; fate?: unknown; unveiledSeason?: number; graduationRating?: string; hiddenFlags?: string[] };
++        const never = g.id === childId && g.status === undefined && !g.fate && g.unveiledSeason === undefined && !g.graduationRating
++            && !!g.hiddenFlags && g.hiddenFlags.indexOf('seedling') >= 0 && g.hiddenFlags.indexOf('mystery-phase') >= 0;
++        return never ? { ...general, status: CHILD_STATUS_MYSTERY } : general;
++    });
++}
++
++/**
++ * 產生幼苗：父＝核心主將，沒有母親（宗室撫育）。status＝Mystery：下一次過季照一般子嗣開獎（已滿 5 歲）；
++ * 開獎前 'mystery-phase' 旗標讓五維保密、不可出戰。
+  */
+ export function buildStarterSeedling(starters: readonly GeneralConfig[], options: BuildStarterSeedlingOptions = {}): BreedingGeneral {
+     const config = options.config ?? activeConfig;
+@@ -190,6 +203,7 @@ export function buildStarterSeedling(starters: readonly GeneralConfig[], options
+         parentsSummary: `父：${fatherName} / 宗室撫育`,
+         genes: pickGenes(father, config.fallbackGenes),
+         ancestor_chain: father ? [father.id] : [],
++        status: CHILD_STATUS_MYSTERY,
+         hiddenFlags: ['mystery-phase', 'seedling'],
+         fatherId: father?.id,
+         breedingCount: 0,
+diff --git a/tests/BloodlineChildLedger.test.ts b/tests/BloodlineChildLedger.test.ts
+index bb7fb31a25..0205ef7a5d 100644
+--- a/tests/BloodlineChildLedger.test.ts
++++ b/tests/BloodlineChildLedger.test.ts
+@@ -96,7 +96,7 @@ export function createBloodlineChildLedgerSuite(): TestSuite {
+         assert.equals(1, cleaned.v);
+     });
+ 
+-    suite.test('幼苗生成：7 歲、有名字與性別、父＝核心主將、出生年 -6、不是 Mystery、不可出戰旗標', () => {
++    suite.test('幼苗生成：7 歲、有名字與性別、父＝核心主將、出生年 -6、Mystery、不可出戰旗標', () => {
+         const starters = buildStarterRoster(generals);
+         const seedling = buildStarterSeedling(starters, { random: () => 0.1 });
+         assert.equals(SEEDLING_ID, seedling.id);
+@@ -105,7 +105,7 @@ export function createBloodlineChildLedgerSuite(): TestSuite {
+         assert.equals(`${starters.find((g) => g.id === STARTER_CORE_GENERAL_ID)!.name}之少主`, seedling.name);
+         assert.equals(STARTER_CORE_GENERAL_ID, seedling.fatherId);
+         assert.equals(undefined, seedling.motherId);
+-        assert.equals(undefined, seedling.status, '不走 5 歲自動開獎');
++        assert.equals('Mystery', seedling.status, '下一次過季照一般子嗣開獎，否則永遠不能培育與出戰');
+         assert.isTrue((seedling.hiddenFlags ?? []).includes('mystery-phase') && (seedling.hiddenFlags ?? []).includes('seedling'));
+         assert.equals(-6, childBirthYear(seedling));
+         assert.equals('女', buildStarterSeedling(starters, { random: () => 0.9 }).gender);
+diff --git a/tests/OneYearBondingLoop.test.ts b/tests/OneYearBondingLoop.test.ts
+index 35bd89958f..688b148ee5 100644
+--- a/tests/OneYearBondingLoop.test.ts
++++ b/tests/OneYearBondingLoop.test.ts
+@@ -107,7 +107,8 @@ export function createOneYearBondingLoopSuite(): TestSuite {
+         for (let step = 0; step < 4; step++) {
+             const adv = await session.advanceSeason();
+             breeding.advanceSeason();
+-            if (adv.unveilings.length > 0) unveiledInYear1 = true;
++            // 開局 7 歲少主第一次過季就開獎（他不是本測試要看的對象）
++            if (adv.unveilings.some((e) => e.generalId !== 'child_starter_seedling')) unveiledInYear1 = true;
+             if (session.gameTime.currentYear > 1) yearEndTriggered = true;
+ 
+             const currentChild = roster.getAll().find((g) => g.id === childId);
+diff --git a/tests/StarterSeedlingUnveil.test.ts b/tests/StarterSeedlingUnveil.test.ts
+new file mode 100644
+index 0000000000..b783cc7f14
+--- /dev/null
++++ b/tests/StarterSeedlingUnveil.test.ts
+@@ -0,0 +1,95 @@
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { UnveilingService } from '../assets/scripts/core/services/UnveilingService';
++import { NurtureService } from '../assets/scripts/core/services/NurtureService';
++import { backfillStarterSeedlingStatus } from '../assets/scripts/core/services/StarterSeedlingService';
++import { checkDeployable } from '../assets/scripts/core/systems/BattleRoster';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const data = (): GeneralConfig[] => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
++const ID = 'child_starter_seedling';
++
++type Young = GeneralConfig & { status?: string; fate?: { choice?: string }; graduationRating?: string; hiddenFlags?: string[] };
++
++function rig(storage = new MemoryStorageAdapter()) {
++    const store = new InMemoryRosterStore([]);
++    const session = new GameSession(1);
++    session.setRosterStore(store);
++    session.setSaveService(new PlayerSaveService(storage));
++    session.setRandomSource(() => 0.99);
++    const me = (): Young => store.getAll().find((g) => g.id === ID) as Young;
++    return { store, session, storage, me };
++}
++
++/** 過季開獎 → 選宿命 → 培育 36 回合 → 畢業 → 可出戰 */
++async function walk({ store, session, me }: ReturnType<typeof rig>): Promise<void> {
++    if (!me().fate) await session.advanceSeason();
++    assert.isTrue(!!me().fate, '過一季就開獎');
++    new UnveilingService(store, () => 0.99).choose(ID, 'accept');
++    const nurture = new NurtureService(store, {
++        random: () => 0.5,
++        currentSeason: () => session.gameTime.totalSeasonsElapsed,
++        currentMode: () => session.gameTime.currentMode,
++    });
++    for (let i = 0; i < 4 && !nurture.checkStart(ID).eligible; i++) await session.advanceSeason();
++    nurture.start(ID, []);
++    for (let i = 0; i < 36; i++) nurture.train(ID, i % 3 === 0 ? 'rest' : 'str');
++    nurture.graduate(ID);
++    assert.equals('', checkDeployable(me()).reasons.join());
++}
++
++/** 做出舊版存檔：少主沒有 status，可指定年齡 */
++async function oldSave(age?: number): Promise<MemoryStorageAdapter> {
++    const first = rig();
++    await first.session.startNewGameWithStarters(2, data());
++    first.store.replaceAll(first.store.getAll().map((g) => {
++        if (g.id !== ID) return g;
++        const { status: _status, ...old } = g as Young;
++        return { ...old, ...(age === undefined ? {} : { age }) };
++    }));
++    assert.equals(undefined, first.me().status);
++    await first.session.save();
++    return first.storage;
++}
++
++export function createStarterSeedlingUnveilSuite(): TestSuite {
++    const suite = new TestSuite('StarterSeedlingUnveil (開局少主能開獎、培育、出戰)');
++    suite.test('新檔：建立時就是 Mystery，走到出戰', async () => {
++        const game = rig();
++        await game.session.startNewGameWithStarters(2, data());
++        assert.equals('Mystery', game.me().status);
++        const stage = game.session.milestoneStage;
++        await game.session.advanceSeason();
++        assert.equals(stage, game.session.milestoneStage, '送的少主開獎不推進里程碑');
++        await walk(game);
++    });
++    for (const age of [undefined, 17]) {
++        suite.test(`舊檔（${age === undefined ? '7 歲' : '已 17 歲'}）：讀檔補狀態，走到出戰`, async () => {
++            const game = rig(await oldSave(age));
++            assert.isTrue(await game.session.load());
++            assert.equals('Mystery', game.me().status);
++            await walk(game);
++        });
++    }
++    suite.test('只修開局那位且從未開獎的，其他人原物件不動', () => {
++        const base = { id: ID, hiddenFlags: ['mystery-phase', 'seedling'] } as unknown as Young;
++        const untouched = [
++            { ...base, id: 'child_other' },
++            { ...base, status: 'Unveiled' },
++            { ...base, status: 'dead' },
++            { ...base, fate: {} },
++            { ...base, unveiledSeason: 3 },
++            { ...base, graduationRating: 'C' },
++            { ...base, hiddenFlags: ['mystery-phase'] },
++            { ...base, hiddenFlags: ['seedling'] },
++            { ...base, hiddenFlags: undefined },
++        ] as Young[];
++        backfillStarterSeedlingStatus(untouched, ID).forEach((g, i) => assert.isTrue(g === untouched[i], `第 ${i} 筆不該改`));
++        assert.equals('Mystery', (backfillStarterSeedlingStatus([base], ID)[0] as Young).status);
++    });
++    return suite;
++}
