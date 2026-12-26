@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R29 阿米名帖 版面示意</title><style>
+body{margin:0;overflow:hidden;font:18px/1.4 "Noto Sans CJK TC","Microsoft JhengHei",sans-serif;color:#1d4457;background:#cfe2ea}
+div,button{position:absolute;box-sizing:border-box}
+.pop{inset:8px;background:#fffffff5;border:3px solid #d9b45a;border-radius:20px}
+button{font:inherit;font-weight:700;color:#1d4457;background:#fff;border:2px solid #d9b45a;border-radius:14px;cursor:pointer}
+.primary{background:#1f6f8e;color:#fffaf0}.card{background:#f4fafc;border:2px solid #b9cdd6;border-radius:14px}
+.c{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
+.face{border-radius:50%;background:#9fbccb}</style></head><body><div class="pop" id="p"></div><script>
+// 版面算法照 assets/scripts/ui/coreux/AmiLetterBag.ts；外框是近似，名字與稀有度是占位字，頭像用圓形代替。
+var open = [], p = document.getElementById('p');
+function add(tag, cls, x, y, w, h, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text || ''; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px'; p.appendChild(e); return e; }
+function shape(x, y, s) { var h = add('div', 'face', x - s * .22, y + s * .1, s * .44, s * .44); h.style.background = '#7896aa'; var b = add('div', '', x - s * .34, y + s * .54, s * .68, s * .44); b.style.cssText += ';border-radius:50%;background:#7896aa'; }
+function draw() {
+  p.innerHTML = '';
+  var W = innerWidth - 16 - 6, H = innerHeight - 16 - 6, wide = W > H, done = open.length === 10;
+  add('div', 'c', 0, 4, W, 40, '名帖灑了一地'); add('button', '', W - 48, 4, 44, 44, '✕').onclick = reset;
+  var x0 = 10, y0 = 52, w = W - 20, h = H - 52 - 62;
+  var side = wide ? 150 : 0, head = wide ? 0 : 64, s = 56;
+  var hint = done ? '都看完了' : '阿米跌了一跤，名帖灑滿地。一封一封點開看看。';
+  if (wide) { shape(x0 + side / 2, y0, s); add('div', 'c', x0 + 4, y0 + s, side - 8, h - s, hint); }
+  else { shape(x0 + s / 2, y0 + 4, s); add('div', 'c', x0 + s + 8, y0, w - s - 8, head, hint); }
+  var cols = wide ? 5 : 2, rows = 10 / cols, gap = 8;
+  var cw = Math.min((w - side - gap * (cols - 1)) / cols, 220), ch = Math.min((h - head - gap * rows) / rows, 160);
+  var left = x0 + side + (w - side - cw * cols - gap * (cols - 1)) / 2;
+  for (var i = 0; i < 10; i++) (function (i) {
+    var x = left + (i % cols) * (cw + gap), y = y0 + head + gap + Math.floor(i / cols) * (ch + gap);
+    if (open.indexOf(i) < 0) { add('button', '', x, y, cw, ch, '名帖（封）').onclick = function () { open.push(i); draw(); }; return; }
+    add('div', 'card', x, y, cw, ch);
+    var line = 25, face = Math.max(0, Math.min(cw, ch - line * 2) - 6);
+    add('div', 'face', x + (cw - face) / 2, y + (ch - face) / 2 - line, face, face);
+    add('div', 'c', x, y + ch - line * 2, cw, line, '示意名' + (i + 1)); add('div', 'c', x, y + ch - line, cw, line, '稀有度').style.fontWeight = 400;
+  })(i);
+  var bw = Math.min(220, (W - 30) / 2), by = H - 56;
+  if (!done) add('button', '', W / 2 - bw - 5, by, bw, 48, '先放著').onclick = reset;
+  add('button', 'primary', done ? (W - bw) / 2 : W / 2 + 5, by, bw, 48, done ? '看結果' : '略過').onclick = reset;
+}
+function reset() { open = []; draw(); }
+onresize = draw; if (location.hash === '#half') open = [0, 3, 4, 7]; draw();
+</script></body></html>
