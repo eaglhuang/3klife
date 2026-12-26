@@ -2,6 +2,7 @@
  "schema": "life-week.v1",
  "id": "opening_roommates_02",
  "titleKey": "life.week.opening_roommates_02.title",
+ "clueId": "",
  "cast": {
   "a": {
    "generalId": "@youth"
@@ -14,24 +15,31 @@
   "minAge": 14,
   "maxAge": 17,
   "seasons": [
-   1,
-   2,
-   3,
-   4
+   1
   ],
   "when": {
-   "any": [
+   "all": [
     {
-     "kind": "flag",
-     "key": "life.week.opening_roommates_01.end.chaotic_buddies"
+     "kind": "compare",
+     "fact": "seasons",
+     "op": "==",
+     "value": 0
     },
     {
-     "kind": "flag",
-     "key": "life.week.opening_roommates_01.end.friendly_rivals"
-    },
-    {
-     "kind": "flag",
-     "key": "life.week.opening_roommates_01.end.balanced_roommates"
+     "any": [
+      {
+       "kind": "flag",
+       "key": "life.week.opening_roommates_01.end.chaotic_buddies"
+      },
+      {
+       "kind": "flag",
+       "key": "life.week.opening_roommates_01.end.friendly_rivals"
+      },
+      {
+       "kind": "flag",
+       "key": "life.week.opening_roommates_01.end.balanced_roommates"
+      }
+     ]
     }
    ]
   }

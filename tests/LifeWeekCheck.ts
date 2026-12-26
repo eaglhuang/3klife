@@ -143,7 +143,7 @@ export function checkLifeWeek(raw: unknown, ctx: LifeWeekCheckContext): LifeWeek
         else for (const leaf of leaves(week.requires.when)) {
             const wrong = fieldError(leaf);
             if (wrong) bad('條件', `requires.when ${wrong}`);
-            if (leaf.kind !== 'flag' && !(leaf.kind === 'compare' && leaf.fact === 'season') && leaf.kind !== 'const') bad('條件', 'requires.when 只能查 season、flag');
+            if (leaf.kind !== 'flag' && !(leaf.kind === 'compare' && (leaf.fact === 'season' || leaf.fact === 'seasons')) && leaf.kind !== 'const') bad('條件', 'requires.when 只能查 season、seasons、flag');
         }
     }
 

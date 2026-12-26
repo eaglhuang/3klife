@@ -5,21 +5,24 @@
  */
 import { Node } from 'cc';
 import {
-    isLifeWeekDynamic, lifeWeekSayFile, lifeWeekSays, lifeWeekYouthPair, resolveLifeWeekCast, lifeWeekSayText, normalizeLifeWeek,
+    isLifeWeekDynamic, lifeWeekSayFile, lifeWeekSays, lifeWeekBestPair, resolveLifeWeekCast, lifeWeekSayText, normalizeLifeWeek,
     type LifeWeek, type LifeWeekRoster, type LifeWeekSay,
 } from '../../../core/life/LifeWeek';
 import {
     lifeWeekAct, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek, type LifeWeekPlay,
 } from '../../../core/life/LifeWeekPlay';
 import { isCaptive } from '../../../core/systems/GeneralCaptivity';
+import { FriendshipService } from '../../../core/services/FriendshipService';
 import { services } from '../../../core/managers/ServiceLoader';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
-import { GENERAL_ART_MANIFEST_JSON, manifestHasArt, type GeneralArtManifest } from '../../../core/systems/GeneralArtPaths';
 import { LIFE_WEEK_LEAVE, lifeWeekScreen } from '../../coreux/LifeWeekLayout';
 import { UxPage } from '../../coreux/UxPage';
 import { lifeWeekPageView, type LifeWeekArt } from '../../coreux/LifeWeekView';
 
 export const LIFE_WEEK_PAGE = 'LifeWeekStory';
+
+/** 少年故事裡兩位學員的年齡 */
+const LIFE_WEEK_YOUTH_AGE = 15;
 
 export class LifeWeekEntry {
     private _weeks: LifeWeek[] = [];
@@ -29,12 +32,10 @@ export class LifeWeekEntry {
     private _page: UxPage | null = null;
     /** 武將表：訪客的年齡、性別、名字從這裡查 */
     private _catalog = new Map<string, { age?: number; gender?: string; name?: string }>();
-    /** 開局少年候選（starter-youth-config） */
+    /** 六位學員（life-weeks/index.json 的 youths） */
     private _youths: string[] = [];
-    /** 已經有少年圖的候選（美術 id＝<武將id>-young） */
-    private _young = new Set<string>();
-    /** 目前代入的同齡夥伴與年齡（只影響劇情） */
-    private _peer: { id: string; age: number } | null = null;
+    /** 目前代入的兩位學員（只影響劇情） */
+    private _pair: string[] = [];
     /** 台詞庫檔（目前語系，缺檔退 zh-TW），鍵＝dir/name */
     private _lines = new Map<string, unknown>();
 
@@ -42,18 +43,14 @@ export class LifeWeekEntry {
     public load(): Promise<void> {
         return (this._loading ??= (async () => {
             const res = services().resource;
-            const index = await res.loadJson('data/life-weeks/index') as { weeks?: string[] };
+            const index = await res.loadJson('data/life-weeks/index') as { weeks?: string[]; youths?: string[] };
+            this._youths = index.youths ?? [];
             const raws = await Promise.all((index.weeks ?? []).map((id) => res.loadJson(`data/life-weeks/${id}`)));
             this._weeks = raws.map((raw) => normalizeLifeWeek(raw)).filter((w): w is LifeWeek => w !== null);
             this._art = await res.loadJson('data/life-weeks/art') as LifeWeekArt;
             await services().loadBloodlineRuleTables();
             const all = await res.loadJson('data/generals') as Array<{ id: string; age?: number; gender?: string; name?: string }>;
             this._catalog = new Map(all.map((g) => [g.id, g]));
-            const youth = await res.loadJson('data/starter-youth-config') as { candidates?: Array<{ id: string }> };
-            this._youths = (youth.candidates ?? []).map((c) => c.id);
-            // 清單裡有少年頭像才換（沒放圖或清單讀不到就用原本的像）
-            const manifest = await res.loadJson(GENERAL_ART_MANIFEST_JSON).catch(() => null) as GeneralArtManifest | null;
-            this._young = new Set(manifest ? this._youths.filter((id) => manifestHasArt(manifest, `${id}-young`, 'avatar')) : []);
             const locale = services().i18n.currentLocale;
             for (const week of this._weeks) {
                 for (const { say } of lifeWeekSays(week)) {
@@ -70,34 +67,38 @@ export class LifeWeekEntry {
         }));
     }
 
-    /** 只在劇情裡出現的同齡夥伴：徽章不掛在他身上（街上那位是大人版） */
-    public get storyPeerId(): string | null { return this._peer?.id ?? null; }
-
     /** 現在可以看的那一則；沒有回 null。onStreet＝目前街上的人（訪客可以當配角） */
     public available(onStreet: readonly string[]): LifeWeek | null {
         if (!this._ready) return null;
-        this._peer = null;
-        const roster = services().session.roster;
-        const pair = lifeWeekYouthPair(this._youths, (id) => roster.find((g) => g.id === id)?.age, 17, (id) => {
-            const g = roster.find((x) => x.id === id);
-            if (!g) return !services().session.heldPrisonerIds().has(id);
-            return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
-        });
+        const session = services().session;
+        const pair = lifeWeekBestPair(this._youths, (id) => FriendshipService.getInstance().get(id),
+            (id) => this._genderOf(id), (id) => this._usable(id), (id) => onStreet.indexOf(id) >= 0);
+        this._pair = pair ? [pair.youthId, pair.peerId] : [];
         const weeks: LifeWeek[] = [];
         for (const week of this._weeks) {
             if (!isLifeWeekDynamic(week)) weeks.push(week);
             else if (pair) weeks.push(resolveLifeWeekCast(week, pair.youthId, pair.peerId));
         }
-        if (pair) this._peer = { id: pair.peerId, age: pair.age };
-        const flags = services().session.storyAuthority().meta().flags;
+        const flags = session.storyAuthority().meta().flags;
         // 只挑現場掛得上徽章的故事，免得看不到的那則擋住看得到的
-        const here = (w: LifeWeek): boolean => Object.keys(w.cast).some((k) => {
-            const id = w.cast[k].generalId;
-            return id !== this._peer?.id && onStreet.indexOf(id) >= 0;
-        });
-        const next = nextLifeWeek(weeks.filter((w) => w.requires.maxAge === undefined && here(w)), this._roster(onStreet), flags);
-        // 少年故事優先；夥伴在劇情裡視為同齡
-        return nextLifeWeek(weeks.filter((w) => w.requires.maxAge !== undefined && here(w)), this._roster(onStreet, this._peer), flags) ?? next;
+        const here = (w: LifeWeek): boolean => Object.keys(w.cast).some((k) => onStreet.indexOf(w.cast[k].generalId) >= 0);
+        const youth = weeks.filter((w) => w.requires.maxAge !== undefined && here(w));
+        const adult = weeks.filter((w) => w.requires.maxAge === undefined && here(w));
+        // 少年故事優先
+        return nextLifeWeek(youth, this._roster(onStreet, this._pair), flags) ?? nextLifeWeek(adult, this._roster(onStreet), flags);
+    }
+
+    private _genderOf(id: string): 'male' | 'female' {
+        const g = services().session.roster.find((x) => x.id === id) ?? this._catalog.get(id);
+        // 武將資料的性別寫「男／女」
+        return ['女', 'female'].indexOf(g?.gender ?? '') >= 0 ? 'female' : 'male';
+    }
+
+    /** 沒死、沒被俘（不在名冊也算可出場） */
+    private _usable(id: string): boolean {
+        const g = services().session.roster.find((x) => x.id === id);
+        if (!g) return !services().session.heldPrisonerIds().has(id);
+        return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
     }
 
     public get isOpen(): boolean { return !!this._page; }
@@ -112,7 +113,6 @@ export class LifeWeekEntry {
             genderOf: (id: string) => this._roster([]).genderOf(id),
             nameOf: (id: string) => services().session.roster.find((g) => g.id === id)?.name ?? this._catalog.get(id)?.name ?? id,
             sayText: (id: string, say: LifeWeekSay) => this._sayText(id, say),
-            youngArtOf: (id: string) => (this._young.has(id) ? `${id}-young` : null),
         };
         const page = new UxPage(parent, LIFE_WEEK_PAGE, ({ width, height, insets }) => {
             const scene = lifeWeekScene(week, play)!;
@@ -153,23 +153,24 @@ export class LifeWeekEntry {
         return lifeWeekSayText(this._lines.get(`${dir}/${name}`), generalId, say);
     }
 
-    private _roster(onStreet: readonly string[], peer: { id: string; age: number } | null = null): LifeWeekRoster {
+    /** story＝少年故事代入的兩位：劇情裡一律視為同齡，不要求在名冊 */
+    private _roster(onStreet: readonly string[], story: readonly string[] = []): LifeWeekRoster {
         const { session, i18n } = services();
         const find = (id: string) => session.roster.find((g) => g.id === id);
         return {
             season: session.gameTime.currentSeason,
-            owned: (id) => !!find(id),
+            seasonsElapsed: session.gameTime.totalSeasonsElapsed,
+            owned: story.length ? undefined : (id) => !!find(id),
             available: (id) => {
+                if (story.indexOf(id) >= 0) return this._usable(id);
                 const g = find(id);
-                if (!g && id === peer?.id) return !session.heldPrisonerIds().has(id);
                 // 牢裡的俘虜不能當街上的友人
                 if (!g) return onStreet.indexOf(id) >= 0 && !session.heldPrisonerIds().has(id);
                 return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
             },
             hasSay: (id, say) => this._sayText(id, say) !== '',
-            ageOf: (id) => (id === peer?.id ? peer.age : find(id)?.age ?? this._catalog.get(id)?.age),
-            // 武將資料的性別寫「男／女」
-            genderOf: (id) => (['女', 'female'].indexOf((find(id) ?? this._catalog.get(id))?.gender ?? '') >= 0 ? 'female' : 'male'),
+            ageOf: (id) => (story.indexOf(id) >= 0 ? LIFE_WEEK_YOUTH_AGE : find(id)?.age ?? this._catalog.get(id)?.age),
+            genderOf: (id) => this._genderOf(id),
             flag: (key) => !!session.storyAuthority().meta().flags[key],
             hasText: (key) => i18n.t(key) !== key,
         };

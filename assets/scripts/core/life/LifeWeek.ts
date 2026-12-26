@@ -83,6 +83,8 @@ export interface LifeWeek {
     readonly schema: typeof LIFE_WEEK_SCHEMA;
     readonly id: string;
     readonly titleKey: string;
+    /** 線索編號（之後照線索總表填）；只在內容資料，不進存檔，沒填不影響 */
+    readonly clueId?: string;
     readonly cast: Readonly<Record<string, { readonly generalId: string }>>;
     readonly requires: { readonly minAge: number; readonly maxAge?: number; readonly seasons: readonly number[]; readonly when?: Condition };
     readonly tags?: readonly string[];
@@ -297,7 +299,7 @@ export function lifeWeekSays(week: LifeWeek): Array<{ say: LifeWeekSay; generalI
         (all, v) => all.concat((v.says ?? []).map((say) => ({ say, generalId: week.cast[say.who].generalId }))), []);
 }
 
-/** 角色代號「開局少年」與「同齡夥伴」：故事不綁定武將時用 */
+/** 角色代號：少年故事不綁定武將，代入玩家交情最深的兩位學員 */
 export const LIFE_WEEK_YOUTH = '@youth';
 export const LIFE_WEEK_PEER = '@peer';
 
@@ -315,19 +317,18 @@ export function resolveLifeWeekCast(week: LifeWeek, youthId: string, peerId: str
 }
 
 /**
- * 開局少年＝名冊裡屬於少年候選、年齡仍在範圍內的那位；同齡夥伴＝候選清單的下一位（只在劇情裡出現，不改名冊）。
- * 沒有少年（已長大或舊檔沒選過）回 null。
+ * 六位學員裡交情最深的兩位；同分時街上看得到的優先、再照名單順序。
+ * 室友同住，第二位從與第一位同性別的人裡挑。湊不出回 null。
  */
-export function lifeWeekYouthPair(candidates: readonly string[], ageOf: (id: string) => number | undefined,
-    maxAge: number, usable: (id: string) => boolean = () => true): { youthId: string; peerId: string; age: number } | null {
-    for (let i = 0; i < candidates.length; i++) {
-        const age = ageOf(candidates[i]);
-        if (age === undefined || age > maxAge) continue;
-        // 夥伴依序往下找還能出場的那位
-        for (let j = 1; j < candidates.length; j++) {
-            const peerId = candidates[(i + j) % candidates.length];
-            if (usable(peerId)) return { youthId: candidates[i], peerId, age };
-        }
+export function lifeWeekBestPair(youths: readonly string[], friendshipOf: (id: string) => number,
+    genderOf: (id: string) => 'male' | 'female', usable: (id: string) => boolean,
+    onStreet: (id: string) => boolean): { youthId: string; peerId: string } | null {
+    const ranked = youths.filter(usable).map((id, order) => ({ id, order }))
+        .sort((a, b) => friendshipOf(b.id) - friendshipOf(a.id)
+            || Number(onStreet(b.id)) - Number(onStreet(a.id)) || a.order - b.order);
+    for (const first of ranked) {
+        const second = ranked.find((x) => x.id !== first.id && genderOf(x.id) === genderOf(first.id));
+        if (second) return { youthId: first.id, peerId: second.id };
     }
     return null;
 }
@@ -338,6 +339,8 @@ export interface LifeWeekRoster {
     /** 引用的台詞查得到；有給時缺一句整則不出現 */
     hasSay?(generalId: string, say: LifeWeekSay): boolean;
     season: number;
+    /** 開局起累計季數（第一年春＝0） */
+    seasonsElapsed?: number;
     /** 在隊且可出場（被俘、已故回 false） */
     available(generalId: string): boolean;
     /** 目前年齡（不是資料檔的靜態值） */
@@ -360,7 +363,7 @@ export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean 
     if (owned && !ids.some((id) => owned(id))) return false;
     const hasSay = roster.hasSay;
     if (hasSay && !lifeWeekSays(week).every((x) => hasSay(x.generalId, x.say))) return false;
-    const facts: ConditionFacts = { getFlag: (k) => roster.flag(k), getNumber: (f) => (f === 'season' ? roster.season : undefined) };
+    const facts: ConditionFacts = { getFlag: (k) => roster.flag(k), getNumber: (f) => (f === 'season' ? roster.season : f === 'seasons' ? roster.seasonsElapsed ?? 0 : undefined) };
     if (!lifeWeekWhen(week.requires.when, facts)) return false;
     return lifeWeekTextKeys(week, (who) => roster.genderOf(week.cast[who].generalId)).every((k) => roster.hasText(k));
 }

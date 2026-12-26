@@ -7,7 +7,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
-import { isLifeWeekOpen, lifeWeekYouthPair, resolveLifeWeekCast, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
+import { isLifeWeekOpen, lifeWeekBestPair, resolveLifeWeekCast, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
 import {
     isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
     LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
@@ -111,17 +111,21 @@ export function createLifeWeekPlaySuite(): TestSuite {
         assert.equals(null, normalizeLifeWeek(raw));
     });
 
-    suite.test('室友兩則：代入開局少年與同齡夥伴；第二則要看過第一則；台詞三位少年都查得到', () => {
-        const youths = (read('assets/resources/data/starter-youth-config.json') as { candidates: Array<{ id: string }> }).candidates.map((c) => c.id);
-        assert.equals(null, lifeWeekYouthPair(youths, () => 30, 17));
-        assert.equals(youths[2], lifeWeekYouthPair(youths, (id) => (id === youths[0] ? 15 : undefined), 17, (id) => id !== youths[1])!.peerId);
-        for (const chosen of youths) {
-            const pair = lifeWeekYouthPair(youths, (id) => (id === chosen ? 15 : undefined), 17)!;
-            assert.equals(chosen, pair.youthId);
-            assert.isTrue(pair.peerId !== chosen);
-            for (const id of ['opening_roommates_01', 'opening_roommates_02']) {
-                const raw = normalizeLifeWeek(read(`assets/resources/data/life-weeks/${id}.json`))!;
-                const story = resolveLifeWeekCast(raw, pair.youthId, pair.peerId);
+    suite.test('室友兩則：代入六人裡交情最深的兩位（同性別）；只在第一年春天；台詞六位都查得到', () => {
+        const youths = (read('assets/resources/data/life-weeks/index.json') as { youths: string[] }).youths;
+        assert.equals(6, youths.length);
+        const female = ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang'];
+        const genderOf = (id: string) => (female.indexOf(id) >= 0 ? 'female' as const : 'male' as const);
+        const best = (friend: Record<string, number>, street: string[] = [], out: string[] = []) =>
+            lifeWeekBestPair(youths, (id) => friend[id] ?? 0, genderOf, (id) => out.indexOf(id) < 0, (id) => street.indexOf(id) >= 0)!;
+        assert.equals('lu-su,zhao-yun', Object.values(best({ 'lu-su': 9, 'cai-yan': 5 })).join(), '第二位要同性別');
+        assert.equals('cai-yan,huang-yue-ying', Object.values(best({}, ['cai-yan'])).join(), '同分時街上的優先');
+        assert.equals('guo-jia,lu-su', Object.values(best({}, [], ['zhao-yun', 'huang-yue-ying', 'cai-yan', 'sun-shang-xiang'])).join());
+        const spring = { ...roster(15), owned: undefined, season: 1, seasonsElapsed: 0 };
+        for (const id of ['opening_roommates_01', 'opening_roommates_02']) {
+            const raw = normalizeLifeWeek(read(`assets/resources/data/life-weeks/${id}.json`))!;
+            for (const chosen of youths) {
+                const story = resolveLifeWeekCast(raw, chosen, youths.find((x) => x !== chosen && genderOf(x) === genderOf(chosen))!);
                 for (const { say, generalId } of lifeWeekSays(story)) {
                     const { dir, name } = lifeWeekSayFile(say);
                     for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
@@ -129,20 +133,20 @@ export function createLifeWeekPlaySuite(): TestSuite {
                         assert.isTrue(text.length > 0 && text.indexOf('酒') < 0, `${lang} ${generalId} ${name}`);
                     }
                 }
-                const seen = id === 'opening_roommates_02';
-                assert.equals(!seen, isLifeWeekOpen(story, roster(15)));
-                assert.isTrue(isLifeWeekOpen(story, { ...roster(15), flag: () => true }));
-                assert.isFalse(isLifeWeekOpen(story, { ...roster(18), flag: () => true }));
             }
+            const story = resolveLifeWeekCast(raw, 'zhao-yun', 'guo-jia');
+            assert.equals(id === 'opening_roommates_01', isLifeWeekOpen(story, spring), '第二則要看過第一則');
+            assert.isTrue(isLifeWeekOpen(story, { ...spring, flag: () => true }));
+            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 4 }), '第二年春天不再出現');
+            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, season: 2, seasonsElapsed: 1 }));
         }
         const story = resolveLifeWeekCast(normalizeLifeWeek(read('assets/resources/data/life-weeks/opening_roommates_01.json'))!, 'zhao-yun', 'guan-yu');
         let play = lifeWeekAct(story, startLifeWeek(), 'pick:together');
         const second = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
         assert.equals('life.week.opening_roommates_01.d1.together.note', second.lines[0]);
-        const young = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, { ...ports, youngArtOf: (id) => (id === 'zhao-yun' ? `${id}-young` : null) });
-        assert.equals('zhao-yun-young,guan-yu', young.actors.map((a) => a.headId).join(), '有少年圖才換，沒圖用原本的像');
-        const adult = lifeWeekPageView(week, lifeWeekScene(week, startLifeWeek())!, art, { ...ports, youngArtOf: () => 'x-young' });
-        assert.isTrue(adult.actors.every((a) => a.headId !== 'x-young'));
+        assert.equals('zhao-yun-young,guan-yu-young', second.actors.map((a) => a.headId).join(), '少年故事用少年圖');
+        const adult = lifeWeekPageView(week, lifeWeekScene(week, startLifeWeek())!, art, ports);
+        assert.isTrue(adult.actors.every((a) => !a.shared && a.headId.indexOf('young') < 0));
         for (const action of ['next', 'pick:together', 'next', 'pick:together', 'next']) play = lifeWeekAct(story, play, action);
         play = lifeWeekAct(story, play, 'next');
         const end = lifeWeekPageView(story, lifeWeekScene(story, play)!, art, ports);
