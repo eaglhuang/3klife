@@ -1000,7 +1000,7 @@ export class LifeProtoScene extends Component {
             this.backfillPasserby();
         }
         this.refreshAvatarColumn();
-        this.lighting.enter(this.quarter, slotOfSeq(this.slotSeq));
+        this.lighting.enter(this.viewQuarter(), slotOfSeq(this.slotSeq));
         this.refreshTimeTint();
         this.applyGround();
         this.refreshStreetFill();
@@ -1987,6 +1987,14 @@ export class LifeProtoScene extends Component {
     // ───────────────────────────── 首訪任務（大廳「出去逛逛」入口） ─────────────────────────────
 
     /** 絕對季序（遊戲時鐘的 totalSeasonsElapsed ＋ debug 換季偏移）；奇遇、市集、稱讚、消費次數的「季」都用它，不用場景內只在 init 設 1 的 quarter */
+    /**
+     * 畫面上的季（副標、燈光、地面、天氣）跟著主遊戲；quarter 只是生活層自己的鐘（開場固定春），排程與亂數照舊用它。
+     * 場景內除錯換季的差額照樣疊加。
+     */
+    private viewQuarter(): number {
+        try { return services().session.gameTime.currentSeason + (this.quarter - this.startQuarter); } catch { return this.quarter; /* 開發原型沒有存檔服務 */ }
+    }
+
     private absSeason(): number {
         return absoluteLifeSeason(services().session.gameTime.totalSeasonsElapsed, this.quarter - this.startQuarter);
     }
@@ -2543,7 +2551,7 @@ export class LifeProtoScene extends Component {
 
     private weatherState(): MapWeatherState {
         return {
-            seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1,
+            seasonIndex: ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.viewQuarter())) + 1,
             seatId: services().session.playerHallMapSeat,
             gameYear: services().session.gameTime.currentYear,
             slotSeq: this.slotSeq,
@@ -2618,7 +2626,7 @@ export class LifeProtoScene extends Component {
         const show = this.isPlayerStreet() && !this.anyOverlayOpen();
         const now = new Date();
         if (!show) this.streetWeatherFx = [];
-        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.quarter)}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
+        const key = show ? `${this.festivalNow()}|${seasonOfQuarter(this.viewQuarter())}|${hallWeatherDateKey(now)}|${this.w}|${this.h}` : '';
         const node = this.streetWeather.sync(show, key, () => {
             // 粒子與街上行為用同一份結果
             this.streetWeatherFx = mapWeatherEffects(this.weatherState(), now, typeof location === 'undefined' ? null : location.search);
@@ -3928,7 +3936,7 @@ export class LifeProtoScene extends Component {
     private advanceSeason(): void {
         this.quarter++;
         this.slotSeq = slotOfSeq(this.slotSeq) - 1; // 換季時段序號歸零，但保留目前時段讓畫面不跳
-        this.lighting.setQuarter(this.quarter);
+        this.lighting.setQuarter(this.viewQuarter());
         this.refreshTimeTint();
         this.backfillPasserby();
         this.applyGround();
@@ -3960,7 +3968,7 @@ export class LifeProtoScene extends Component {
     }
 
     private syncClockUi(): void {
-        const season = (seasonOfQuarter(this.quarter) as LightingSeason);
+        const season = (seasonOfQuarter(this.viewQuarter()) as LightingSeason);
         const seasonNo = ['spring', 'summer', 'autumn', 'winter'].indexOf(season) + 1;
         this.panelCtrl.setClock(seasonNo, slotOfSeq(this.slotSeq) - 1);
         this.panel.refresh();
@@ -3969,7 +3977,7 @@ export class LifeProtoScene extends Component {
     }
 
     private applyGround(): void {
-        const season = seasonOfQuarter(this.quarter);
+        const season = seasonOfQuarter(this.viewQuarter());
         this.tint.setBase(this.groundBox, hexToColor(this.cfg.ground[season]));
     }
 
@@ -4318,7 +4326,7 @@ export class LifeProtoScene extends Component {
             openFile: (id) => this.openProfile(id),
             venueId: () => this.practiceSceneId,
             slot: () => slotOfSeq(this.slotSeq),
-            season: () => String(seasonOfQuarter(this.quarter)),
+            season: () => String(seasonOfQuarter(this.viewQuarter())),
             doingOf: (id) => this.venueFigures?.doingOf(id),
             obstacles: () => this.venueCardObstacles(),
             cardX: () => this.venueCardLeftX(),
@@ -4336,7 +4344,7 @@ export class LifeProtoScene extends Component {
 
     /** 依目前季度與時段更新時段光線（大街與店內共用；轉向後 relayout 會再呼叫） */
     private refreshTimeTint(): void {
-        this.timeTint?.apply(seasonOfQuarter(this.quarter) as LightingSeason, slotOfSeq(this.slotSeq));
+        this.timeTint?.apply(seasonOfQuarter(this.viewQuarter()) as LightingSeason, slotOfSeq(this.slotSeq));
     }
 
     /** 店內小人劇情頁的練習熱區：該店第一個可開練習的熱區（不含豆腐、烹飪類入口——煮菜入口刻意關閉）；沒有回 null */
@@ -4714,7 +4722,7 @@ export class LifeProtoScene extends Component {
         const port = this.groceryWalletPort();
         const gold = shop ? port.balance('gold') : (session.treasuryGold ?? session.gachaWalletSave?.gold ?? 0);
         const silver = shop ? port.balance('silver') : session.silverLedger.silverBalance();
-        const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.quarter)) + 1;
+        const season = ['spring', 'summer', 'autumn', 'winter'].indexOf(seasonOfQuarter(this.viewQuarter())) + 1;
         const place = this.t(street ? 'life.sign.mkt_street' : `life.scene.${sceneId}`);
         this.topBar.refresh({
             back: `‹ ${this.t(street ? 'life.street_entry.back' : 'life.practice.backToStreet')}`,
@@ -6535,7 +6543,7 @@ export class LifeProtoScene extends Component {
             rowNodes: this.panel.rowNodeCount,
             shownRows: this.panel.shownRowCount,
             overlaysHeld: this.overlays.held(),
-            season: seasonOfQuarter(this.quarter),
+            season: seasonOfQuarter(this.viewQuarter()),
             slot: slotOfSeq(this.slotSeq),
             quarter: this.quarter,
             scenes,
@@ -6547,7 +6555,7 @@ export class LifeProtoScene extends Component {
     public debugSet(slot: number, quarter: number): void {
         if (quarter !== this.quarter) {
             this.quarter = quarter;
-            this.lighting.setQuarter(quarter);
+            this.lighting.setQuarter(this.viewQuarter());
             this.applyGround();
         }
         this.slotSeq = slot - 1;
