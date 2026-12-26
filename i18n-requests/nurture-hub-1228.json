@@ -142,27 +142,6 @@
       "note": "培育院據點頁；{0}{1} 是數字或名稱。"
     },
     {
-      "key": "ui.hub.nurture.gold",
-      "zhTW": "金 {0}",
-      "screen": "nurture-hub",
-      "maxWidth": 7,
-      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
-    },
-    {
-      "key": "ui.hub.nurture.gems",
-      "zhTW": "玉 {0}",
-      "screen": "nurture-hub",
-      "maxWidth": 7,
-      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
-    },
-    {
-      "key": "ui.hub.nurture.food",
-      "zhTW": "糧 {0}",
-      "screen": "nurture-hub",
-      "maxWidth": 7,
-      "note": "培育院據點頁；{0}{1} 是數字或名稱。"
-    },
-    {
       "key": "ui.hub.nurture.dock_sortie",
       "zhTW": "出征",
       "screen": "nurture-hub",
@@ -210,6 +189,20 @@
       "screen": "nurture-hub",
       "maxWidth": 4,
       "note": "快速前往清單鈕。"
+    },
+    {
+      "key": "ui.hub.fold",
+      "zhTW": "收起",
+      "screen": "nurture-hub",
+      "maxWidth": 4,
+      "note": "速往清單。"
+    },
+    {
+      "key": "ui.hub.quick_locked",
+      "zhTW": "{0}・未開",
+      "screen": "nurture-hub",
+      "maxWidth": 12,
+      "note": "速往清單。"
     }
   ]
 }

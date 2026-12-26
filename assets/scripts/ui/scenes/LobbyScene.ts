@@ -257,7 +257,8 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
 import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
 import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
 import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
-import { countPendingFate } from '../core/NurtureHubModel';
+import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+import { watchHubReturn } from '../core/NurtureHubReturn';
 import { nurtureGraduationRows } from '../core/NurtureGraduationView';
 import { pageSliceOf } from '../core/FixedSlotPager';
 import { MentorHoldingsController } from '../core/MentorHoldingsController';
@@ -598,6 +599,9 @@ function lobbyBlockingScreens(orientation: string): string[] {
         'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
     ];
 }
+
+/** 多久看一次培育院開出去的功能頁關了沒（秒） */
+const NURTURE_RETURN_TICK = 0.2;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -2875,7 +2879,32 @@ export class LobbyScene extends Component {
         this._openNurtureHub();
     }
 
-    private _openNurtureHub(): void {
+    /** 從培育院開功能：記住開之前畫面上有什麼，新開的頁面全關掉後回培育院同一段 */
+    private _enterFromNurtureHub(action: NurtureHubAction): void {
+        this._closeNurtureHub();
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const shown = (): Node[] => [...canvas.children, ...(canvas === this.node ? [] : this.node.children)]
+            .filter((node) => node.isValid && node.activeInHierarchy && node.name !== 'ToastContainer');
+        const before = new Set(shown());
+        const watch = watchHubReturn();
+        const tick = (): void => {
+            const open = services().ui.isOpen(UIID.GeneralList) || shown().some((node) => !before.has(node));
+            const next = watch.step(open, NURTURE_RETURN_TICK);
+            if (next === 'wait') return;
+            this._stopNurtureReturn();
+            if (next === 'reopen') this._openNurtureHub(action);
+        };
+        this._nurtureReturn = tick;
+        this.schedule(tick, NURTURE_RETURN_TICK);
+        this._runCityHubAction(action);
+    }
+
+    private _stopNurtureReturn(): void {
+        if (this._nurtureReturn) this.unschedule(this._nurtureReturn);
+        this._nurtureReturn = null;
+    }
+
+    private _openNurtureHub(openAt?: string): void {
         const parent = this._lobbyHallHost?.node.parent ?? this.node;
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
@@ -2897,11 +2926,11 @@ export class LobbyScene extends Component {
                     menuDot: this._coreUxWire().hasDot(),
                 };
             },
-            enter: (action) => { this._closeNurtureHub(); this._runCityHubAction(action); },
+            enter: (action) => this._enterFromNurtureHub(action),
             dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
             back: () => this._closeNurtureHub(),
-        });
+        }, openAt);
         this._holdBanners('nurture-hub', true);
         this._bringNodeToFront(this._nurtureHub.node);
     }
@@ -3147,6 +3176,7 @@ export class LobbyScene extends Component {
         this._cityHubHost = await this._mountPreviewScreenHost('CityHubHost', 'lobby-city-hub-screen', [
             { buttonId: 'btnCitySwitch', handler: () => this._onCitySwitchTap() },
             ...LOBBY_CATEGORIES.map((c) => ({ buttonId: categoryButtonId(c.id), handler: () => {
+                this._stopNurtureReturn();
                 if (c.id === 'nurture') { this._openNurtureEntry(); return; }
                 this._cityHubCategory = toggleCategory(this._cityHubCategory, c.id);
                 this._refreshCityHub();
@@ -6612,6 +6642,7 @@ export class LobbyScene extends Component {
             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
         };
         const dock = (id: LobbyHallDockId): void => {
+            this._stopNurtureReturn();
             if (id === 'sortie') void this._sortieHint?.complete();
             this._lobbyHall?.hideBubble();
             // 直屏底欄第三格是「任務」（內政收進 ☰）：直接開任務榜，不展開城池子選單
@@ -7132,6 +7163,7 @@ export class LobbyScene extends Component {
     /** 培育院整頁（蓋在大廳上）與大廳底欄的接線 */
     private _nurtureHub: NurtureHubHandle | null = null;
     private _lobbyDock: ((id: LobbyHallDockId) => void) | null = null;
+    private _nurtureReturn: (() => void) | null = null;
 
     /** 直屏底欄「任務」的件數：軍務、內政未接取的任務 */
     private _portraitMissionSections(): PortraitMissionSection[] {

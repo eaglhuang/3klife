@@ -54,6 +54,9 @@ export interface HubPerson {
     bubble?: UiText;
 }
 
+/** 段首接縫上的建築過渡（直拿）；橫拿一律廊柱 */
+export type HubSeam = 'eave' | 'moongate' | 'steps' | 'mist';
+
 export interface HubSection {
     /** 全遊戲穩定代號 */
     id: string;
@@ -62,6 +65,7 @@ export interface HubSection {
     /** 一段一功能；同功能有多個入口才放多個，第一個是主入口 */
     entrances: HubEntrance[];
     people?: HubPerson[];
+    seam?: HubSeam;
     /** 整段鎖住；入口自己的鎖仍各自有效 */
     gate?: HubGate;
 }

@@ -5,6 +5,7 @@ import { assert, TestSuite } from './TestRunner';
 import {
     buildNurtureHubView, countPendingFate, nurtureHubActionOf, nurtureHubNews, type NurtureHubInput,
 } from '../assets/scripts/ui/core/NurtureHubModel';
+import { watchHubReturn } from '../assets/scripts/ui/core/NurtureHubReturn';
 
 const input = (extra: Partial<NurtureHubInput> = {}): NurtureHubInput => ({
     unveilCount: 0, academyTurn: null, shrineReady: false, lockTitle: () => '', ...extra,
@@ -52,6 +53,27 @@ export function createNurtureHubModelSuite(): TestSuite {
 
     suite.test('待選宿命人數：已選、沒命格、已故都不算', () => {
         assert.equals(1, countPendingFate([{ fate: {} }, { fate: { choice: 'accept' } }, {}, { fate: {}, status: 'Dead' }]));
+    });
+
+    suite.test('每段都有人物與一句話；接縫依序是簷、月門、石階、月門、雲霧', () => {
+        const view = buildNurtureHubView(input(), 0);
+        for (const s of view.sections) assert.isTrue((s.people ?? []).some((p) => !!p.bubble), s.id);
+        assert.equals('eave,moongate,steps,moongate,mist', view.sections.slice(1).map((s) => s.seam).join());
+        assert.equals(undefined, view.sections[0].seam);
+    });
+
+    suite.test('直拿首尾段加高、掛牌跟著下推', () => {
+        const view = buildNurtureHubView(input(), 0);
+        const height = (i: number): number => Math.round(375 / view.sections[i].art.portrait.aspect);
+        assert.equals('408,312,408', [height(0), height(1), height(5)].join());
+        assert.equals(176, Math.round((view.sections[0].entrances[0].sign?.portrait.y ?? 0) * 408));
+    });
+
+    suite.test('功能頁關掉才回培育院；中間空一下不算；什麼都沒開就放棄', () => {
+        const watch = watchHubReturn();
+        assert.equals('wait,wait,wait,wait,reopen', [watch.step(true, 0.2), watch.step(false, 0.2), watch.step(true, 0.2), watch.step(false, 0.4), watch.step(false, 0.2)].join());
+        const none = watchHubReturn();
+        assert.equals('wait,drop', [none.step(false, 4), none.step(false, 4)].join());
     });
 
     return suite;

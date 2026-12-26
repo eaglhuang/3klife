@@ -14,14 +14,19 @@ const MIN_ASPECT = 0.3;
 
 /** 培育院據點頁的版面固定值（比例以場景圖左上角為原點；尺寸是 css px） */
 export const NURTURE_HUB_LAYOUT = {
-    portraitAspect: 375 / 340,
+    portraitWidth: 375,
+    /** 直拿一段的高；第一段上面、最後一段下面再多留一塊給標題列與底列 */
+    sectionHeight: 312,
+    pad: 96,
     landscapeAspect: 1.05,
-    sign: { x: 0.5, y: 0.34 },
-    hit: { x: 0.1, y: 0.2, width: 0.8, height: 0.6 },
-    personHeight: 0.3,
-    /** 一人站左邊；兩人一左一右（腳底位置） */
-    solo: [{ x: 0.3, y: 0.96 }],
-    duo: [{ x: 0.24, y: 0.96 }, { x: 0.74, y: 0.96 }],
+    /** 段內位置（312 高裡的 px） */
+    signY: 80,
+    feetY: 276,
+    personHeight: 104,
+    hit: { x: 0.1, y: 0.15, width: 0.8, height: 0.75 },
+    /** 一人站左邊；兩人一左一右 */
+    solo: [0.3],
+    duo: [0.24, 0.74],
     top: { height: 36, gap: 4, edge: 12, title: 76, resource: 72, menu: 44 },
     dock: { height: 48, gap: 6, edge: 8, maxWidth: 440 },
 } as const;

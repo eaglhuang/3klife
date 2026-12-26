@@ -1,12 +1,13 @@
 // @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
 /**
  * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
- * 左下返回、右下「速往」開清單；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
+ * 左下返回、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
 import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../components/MaterialPlate';
-import { mountUiButton, type UiButtonHandle } from './UiButton';
+import { mountUiButton } from './UiButton';
+import { drawHubSeam } from './UiHubSeam';
 import {
     hubAnchorOf, hubArtPlan, hubCurrent, hubHasBadge, hubHitBox, hubJump, hubLength, hubLock, hubPoint, hubRestore, hubSlots,
     type HubAnchor, type HubOrientation, type HubSlot,
@@ -24,6 +25,7 @@ import { coverCrop } from './UiTallyLogic';
 const T = {
     back: { key: 'ui.kit.back', zhTW: '返回' },
     quick: { key: 'ui.hub.quick', zhTW: '速往' },
+    fold: { key: 'ui.hub.fold', zhTW: '收起' },
     loading: { key: 'ui.hub.loading', zhTW: '場景載入中' },
 } as const;
 const JUMP_SECONDS = 0.35;
@@ -38,6 +40,8 @@ const ALERT = new Color(179, 38, 30, 255);
 const PIP_ON = new Color(70, 160, 190, 255);
 const PIP_OFF = new Color(200, 208, 206, 255);
 const SIGN_FONT = 22;
+/** 返回、速往方鈕的邊長（css px） */
+const SQUARE = 56;
 
 interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() => void) | null }
 
@@ -59,8 +63,9 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let current = -1;
     let announced: string | null = null;
     let viewLengthDrawn = 0;
-    let back: UiButtonHandle | null = null;
-    let quick: UiButtonHandle | null = null;
+    let back: SquareButton | null = null;
+    let quick: SquareButton | null = null;
+    let seams: Node[] = [];
     let sheet: { node: Node; close: () => void } | null = null;
     /** 場景圖代號 → 圖；undefined＝載入中，null＝載不到 */
     const frames = new Map<string, SpriteFrame | null | undefined>();
@@ -126,7 +131,6 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     const follow = (): void => {
         if (!alive || slots.length === 0 || jumping) return;
         const now = hubCurrent(slots, offsetNow(), viewLength());
-        const changed = now !== current;
         current = now;
         const held = new Set(view.sections.flatMap((_, i) => (frames.has(artIdOf(i)) ? [i] : [])));
         const plan = hubArtPlan(now, slots.length, held);
@@ -135,7 +139,6 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         releaseUnused(keep);
         for (const i of plan.load) void loadArt(i);
         for (const i of held) if (!dropped.has(i)) showArt(i);
-        if (changed) turnBubbles();
         const id = ids[now];
         const before = announced;
         announced = id;
@@ -143,19 +146,16 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         if (before !== null && before !== id) emit({ type: 'sectionChange', section: id });
     };
 
-    /** 只有目前這段的氣泡會輪流出現 */
+    /** 每段都有一個氣泡；同一段有多句才輪流 */
     const turnBubbles = (): void => {
         Tween.stopAllByTarget(bubbleClock);
-        sections.forEach((nodes) => nodes.bubbles.forEach((bubble) => { bubble.active = false; }));
-        const bubbles = sections[current]?.bubbles ?? [];
-        if (paused || bubbles.length === 0) return;
         let turn = 0;
         const next = (): void => {
-            bubbles.forEach((bubble, i) => { if (bubble.isValid) bubble.active = i === turn % bubbles.length; });
+            sections.forEach((nodes) => nodes.bubbles.forEach((bubble, i) => { if (bubble.isValid) bubble.active = !paused && i === turn % nodes.bubbles.length; }));
             turn++;
         };
         next();
-        if (bubbles.length > 1) tween(bubbleClock).by(BUBBLE_SECONDS, { t: 1 }).call(next).union().repeatForever().start();
+        if (!paused && sections.some((nodes) => nodes.bubbles.length > 1)) tween(bubbleClock).by(BUBBLE_SECONDS, { t: 1 }).call(next).union().repeatForever().start();
     };
 
     const finishJump = (ok: boolean): void => {
@@ -176,10 +176,11 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
 
     const openQuick = (): void => {
         if (sheet) { sheet.close(); return; }
+        quick?.set(T.fold);
         sheet = mountQuickSheet(root, view, current, (index) => {
             sheet?.close();
             void jumpTo(hubJump(slots, index, viewLength(), lead()));
-        }, () => { sheet = null; });
+        }, () => { sheet = null; quick?.set(T.quick); });
     };
 
     const draw = (): void => {
@@ -205,14 +206,18 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
 
         const insets = uiHostInsets(parent);
         const px = uiPx;
-        const low = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.gap + UI_KIT.touch / 2);
-        const buttonW = px(88);
+        seams.forEach((node) => node.destroy());
+        seams = view.sections.flatMap((section, i) => (i > 0 && section.seam
+            ? [drawHubSeam(list.content, section.seam, slots[i].top, across ? host.height : host.width, across)] : []));
+
+        const low = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.gap + SQUARE / 2);
         const edge = px(12);
-        back ??= mountUiButton(root, { id: 'hub.back', role: 'secondary', text: T.back }, () => emit({ type: 'back' }));
-        back.place(-host.width / 2 + insets.left + edge + buttonW / 2, low, buttonW);
-        quick ??= mountUiButton(root, { id: 'hub.quick', role: 'secondary', text: T.quick }, openQuick);
-        quick.update({ id: 'hub.quick', role: 'secondary', text: T.quick, badge: view.sections.some(hubHasBadge) ? { kind: 'dot' } : undefined });
-        quick.place(host.width / 2 - insets.right - edge - buttonW / 2, low, buttonW);
+        back?.node.destroy();
+        quick?.node.destroy();
+        back = mountSquare(root, 'hub.back', 'back', T.back, false, () => emit({ type: 'back' }));
+        back.node.setPosition(-host.width / 2 + insets.left + edge + px(SQUARE) / 2, low, 0);
+        quick = mountSquare(root, 'hub.quick', 'quick', T.quick, view.sections.some(hubHasBadge), openQuick);
+        quick.node.setPosition(host.width / 2 - insets.right - edge - px(SQUARE) / 2, low, 0);
         quick.node.active = view.sections.length > 1;
 
         if (slots.length === 0) { releaseUnused(new Set()); return; }
@@ -234,8 +239,6 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         sections.forEach((nodes) => nodes.loading?.());
         for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
         frames.clear();
-        back?.destroy();
-        quick?.destroy();
     });
     draw();
 
@@ -410,6 +413,44 @@ function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
     label.color = UI_WHITE;
 }
 
+interface SquareButton { node: Node; set(text: UiText): void }
+
+/** 方鈕：上面畫圖示、下面文字（返回是左箭頭，速往是上下箭頭） */
+function mountSquare(root: Node, id: string, icon: 'back' | 'quick', text: UiText, dot: boolean, tap: () => void): SquareButton {
+    const px = uiPx;
+    const size = px(SQUARE);
+    // 節點名與共用按鈕同一套，引導紅框找得到
+    const node = uiNode(root, `UiButton:${id}`);
+    uiPlace(node, { x: 0, y: 0, w: size, h: size });
+    uiPress(node, { tap, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
+    const material = uiMaterial(root);
+    const art = uiNode(node, 'Icon').addComponent(Graphics);
+    art.fillColor = art.strokeColor = new Color(23, 68, 90, 255);
+    if (icon === 'back') {
+        art.lineWidth = px(4);
+        art.moveTo(px(5), px(21));
+        art.lineTo(-px(5), px(12));
+        art.lineTo(px(5), px(3));
+        art.stroke();
+    } else {
+        for (const [from, tip] of [[14, 22], [10, 2]]) {
+            art.moveTo(-px(7), px(from));
+            art.lineTo(0, px(tip));
+            art.lineTo(px(7), px(from));
+            art.fill();
+        }
+    }
+    const label = uiLabel(node, 'Text');
+    const set = (next: UiText): void => {
+        if (label.isValid) uiWrite(label, uiString(next), { x: 0, y: -px(13), w: size - px(6), h: px(20) }, UI_KIT.buttonFont);
+    };
+    set(text);
+    MaterialPlate.attach(node, { kind: 'plate', material, keep: ['Icon', 'Badge'] });
+    uiInk(label, material);
+    if (dot) drawBadge(node, { kind: 'dot' }, size / 2 - px(5), size / 2 - px(5));
+    return { node, set };
+}
+
 /** 右下「速往」按開的清單；點旁邊收起 */
 function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (index: number) => void, onClosed: () => void): { node: Node; close: () => void } {
     const px = uiPx;
@@ -421,7 +462,7 @@ function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (in
     const rowH = px(UI_KIT.touch + 6);
     const w = px(200);
     const pad = px(UI_KIT.corner);
-    const bottom = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.touch + UI_KIT.gap * 2);
+    const bottom = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(SQUARE + UI_KIT.gap * 2);
     const room = host.height / 2 - insets.top - px(12) - bottom;
     const h = Math.min(room, view.sections.length * rowH + pad * 2);
     const panel = uiNode(layer, 'Panel');
@@ -431,8 +472,11 @@ function mountQuickSheet(root: Node, view: HubView, current: number, onPick: (in
     uiScrollSize(list, { x: 0, y: 0, w: w - pad, h: h - pad * 2 }, view.sections.length * rowH);
     MaterialPlate.attach(panel, { kind: 'panel', material: uiMaterial(root), keep: ['List'] });
     const rows = view.sections.map((section, i) => {
+        const lock = hubLock(section);
         const button = mountUiButton(list.content, {
-            id: `hub.quick.${section.id}`, role: 'tertiary', text: section.title, selected: i === current,
+            id: `hub.quick.${section.id}`, role: 'tertiary', selected: i === current,
+            text: lock ? { key: 'ui.hub.quick_locked', zhTW: '{0}・未開', args: [uiString(section.title)] } : section.title,
+            state: lock ? { kind: 'locked', reason: lock.condition } : undefined,
             badge: hubHasBadge(section) ? { kind: 'dot' } : undefined,
         }, () => onPick(i));
         button.place(0, -(i + 0.5) * rowH, w - pad - px(12));

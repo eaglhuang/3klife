@@ -5,17 +5,18 @@
  *
  * Unity 對照：一個蓋在大廳上的全螢幕 Prefab，按鈕只回報動作。
  */
-import { Node } from 'cc';
+import { Node, Sprite } from 'cc';
 import { LOBBY_HALL_DOCK_IDS, type LobbyHallDockId } from '../core/LobbyHallScreenBinder';
 import { buildNurtureHubView, nurtureHubActionOf, nurtureHubNews, type NurtureHubAction, type NurtureHubInput } from '../core/NurtureHubModel';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 import { NURTURE_HUB_LAYOUT as L } from '../kit/UiHubLogic';
 import {
-    uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPx, uiString, uiWrite,
+    uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiPx, uiShowIcon, uiString, uiWrite,
 } from '../kit/UiKitNodes';
-import type { UiText } from '../kit/UiKitTypes';
+import type { UiIconId, UiText } from '../kit/UiKitTypes';
 import { mountSceneHub, resourceHubArt } from '../kit/UiSceneHub';
 import { showUiToast } from '../kit/UiStatus';
+import { AmbientWeatherLayer } from './AmbientWeatherLayer';
 import { GeneralArtView } from './GeneralArtView';
 import { MaterialPlate } from './MaterialPlate';
 
@@ -43,12 +44,13 @@ const DOCK_TEXT: Readonly<Record<LobbyHallDockId, [string, string]>> = {
     training: ['dock_nurture', '培育'], shop: ['dock_shop', '商城'],
 };
 
-export function mountNurtureHub(parent: Node, ports: NurtureHubPorts): NurtureHubHandle {
+export function mountNurtureHub(parent: Node, ports: NurtureHubPorts, openAt?: string): NurtureHubHandle {
     const root = uiNode(parent, 'NurtureHubPage');
     const body = uiNode(root, 'Scenes');
+    const petals = uiNode(root, 'Petals').addComponent(AmbientWeatherLayer);
     let chrome: Node | null = null;
     let buttons: UiButtonHandle[] = [];
-    let current = 0;
+    let current = -1;
     let hint: UiButtonHandle | null = null;
     let hintTarget = '';
 
@@ -60,7 +62,8 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts): NurtureHu
     };
     fit();
     const bottomBar = (): number => uiHostInsets(parent).bottom / uiPx(1) + L.dock.height + L.dock.edge * 2;
-    let view = buildNurtureHubView(ports.read(), bottomBar());
+    let view = { ...buildNurtureHubView(ports.read(), bottomBar()), openAt };
+    current = view.sections.findIndex((s) => s.id === openAt);
     const hub = mountSceneHub(body, view, {
         art: resourceHubArt((id) => `life/scenes/${id}`),
         showPerson: (host, generalId) => { void host.addComponent(GeneralArtView).show(generalId, 'chibi'); },
@@ -94,8 +97,10 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts): NurtureHu
     const drawChrome = (): void => {
         clearChrome();
         const host = fit();
+        uiPlace(petals.node, { x: 0, y: 0, w: host.width, h: host.height });
+        petals.show(['sakura'], host.width, host.height);
         const state = ports.read();
-        view = buildNurtureHubView(state, bottomBar());
+        view = { ...buildNurtureHubView(state, bottomBar()), openAt };
         hub.update(view);
         const layer = uiNode(root, 'Chrome');
         chrome = layer;
@@ -106,19 +111,27 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts): NurtureHu
 
         const y = host.height / 2 - insets.top - px(8 + top.height / 2);
         let x = -host.width / 2 + insets.left + px(top.edge);
-        const chip = (name: string, value: UiText, width: number): void => {
+        const chip = (name: string, value: UiText, width: number, icon?: UiIconId): void => {
             const node = uiNode(layer, name);
             uiPlace(node, { x: x + px(width) / 2, y, w: px(width), h: px(top.height) });
             const label = uiLabel(node, 'Text');
-            uiWrite(label, uiString(value), { x: 0, y: 0, w: px(width - 8), h: px(24) }, 15);
-            MaterialPlate.attach(node, { kind: 'info', material: uiMaterial(root) });
+            const lead = icon ? 20 : 0;
+            uiWrite(label, uiString(value), { x: px(lead / 2), y: 0, w: px(width - 8 - lead), h: px(24) }, 15);
+            if (icon) {
+                const art = uiNode(node, 'Icon');
+                uiPlace(art, { x: px(-width / 2 + 14), y: 0, w: px(20), h: px(20) });
+                art.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+                void uiShowIcon(art, icon);
+            }
+            MaterialPlate.attach(node, { kind: 'info', material: uiMaterial(root), keep: ['Icon'] });
             uiInk(label, uiMaterial(root));
             x += px(width + top.gap);
         };
         chip('Title', view.title, top.title);
-        chip('Gold', text('gold', '金 {0}', state.gold.toLocaleString('en-US')), top.resource);
-        chip('Gems', text('gems', '玉 {0}', state.gems.toLocaleString('en-US')), top.resource);
-        chip('Food', text('food', '糧 {0}', state.food.toLocaleString('en-US')), top.resource);
+        const amount = (value: number): UiText => ({ literal: value.toLocaleString('en-US') });
+        chip('Gold', amount(state.gold), top.resource, 'gold');
+        chip('Gems', amount(state.gems), top.resource, 'gems');
+        chip('Food', amount(state.food), top.resource, 'grain');
 
         const menu = mountUiButton(layer, { id: 'hub.nurture.menu', role: 'secondary', text: { literal: '☰' }, badge: state.menuDot ? { kind: 'dot' } : undefined }, () => ports.menu());
         menu.place(host.width / 2 - insets.right - px(top.edge + top.menu / 2), y, px(top.menu), px(top.menu));
@@ -140,7 +153,7 @@ export function mountNurtureHub(parent: Node, ports: NurtureHubPorts): NurtureHu
 
         // 夾在返回與速往中間，同一排
         hint = mountUiButton(layer, { id: 'hub.nurture.news', role: 'secondary', text: { literal: '' } }, () => { void hub.scrollTo({ section: hintTarget }); });
-        const side = portrait ? host.width - px(108) * 2 : px(240);
+        const side = portrait ? host.width - px(76) * 2 : px(240);
         hint.place(0, -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(30), side, px(44));
         buttons.push(hint);
         drawHint();
