@@ -1,0 +1,39 @@
+{
+  "task": "ami-letter-bag-1228a",
+  "note": "Translator-ready zh-CN/en/ja texts for the request in ami-letter-bag-1228a.json.",
+  "translations": {
+    "en": {
+      "ui.ami_bag.title_first": "Letters everywhere",
+      "ui.ami_bag.title": "Ami's mail bag",
+      "ui.ami_bag.hint_first": "Ami tripped and the letters scattered. Open them one by one.",
+      "ui.ami_bag.hint": "Tap a letter to open it.",
+      "ui.ami_bag.done": "All opened",
+      "ui.ami_bag.sealed": "Sealed",
+      "ui.ami_bag.later": "Later",
+      "ui.ami_bag.skip": "Skip",
+      "ui.ami_bag.see": "See results"
+    },
+    "zh-CN": {
+      "ui.ami_bag.title_first": "名帖洒了一地",
+      "ui.ami_bag.title": "阿米的信袋",
+      "ui.ami_bag.hint_first": "阿米摔了一跤，名帖洒满地。一封一封点开看看。",
+      "ui.ami_bag.hint": "点一下名帖打开。",
+      "ui.ami_bag.done": "都看完了",
+      "ui.ami_bag.sealed": "名帖（封）",
+      "ui.ami_bag.later": "先放着",
+      "ui.ami_bag.skip": "略过",
+      "ui.ami_bag.see": "看结果"
+    },
+    "ja": {
+      "ui.ami_bag.title_first": "名刺が散らばった",
+      "ui.ami_bag.title": "阿米の郵便袋",
+      "ui.ami_bag.hint_first": "阿米が転んで名刺が散らばった。一通ずつ開いてみよう。",
+      "ui.ami_bag.hint": "名刺をタップして開こう。",
+      "ui.ami_bag.done": "すべて開いた",
+      "ui.ami_bag.sealed": "封のまま",
+      "ui.ami_bag.later": "あとで",
+      "ui.ami_bag.skip": "スキップ",
+      "ui.ami_bag.see": "結果を見る"
+    }
+  }
+}

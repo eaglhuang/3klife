@@ -1,0 +1,68 @@
+{
+  "task": "ami-letter-bag-1228a",
+  "requests": [
+    {
+      "key": "ui.ami_bag.title_first",
+      "zhTW": "名帖灑了一地",
+      "screen": "ami-letter-bag",
+      "maxWidth": 24,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.title",
+      "zhTW": "阿米的信袋",
+      "screen": "ami-letter-bag",
+      "maxWidth": 20,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.hint_first",
+      "zhTW": "阿米跌了一跤，名帖灑滿地。一封一封點開看看。",
+      "screen": "ami-letter-bag",
+      "maxWidth": 60,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.hint",
+      "zhTW": "點一下名帖打開。",
+      "screen": "ami-letter-bag",
+      "maxWidth": 40,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.done",
+      "zhTW": "都看完了",
+      "screen": "ami-letter-bag",
+      "maxWidth": 20,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.sealed",
+      "zhTW": "名帖（封）",
+      "screen": "ami-letter-bag",
+      "maxWidth": 12,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.later",
+      "zhTW": "先放著",
+      "screen": "ami-letter-bag",
+      "maxWidth": 8,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.skip",
+      "zhTW": "略過",
+      "screen": "ami-letter-bag",
+      "maxWidth": 8,
+      "note": "阿米名帖演出。"
+    },
+    {
+      "key": "ui.ami_bag.see",
+      "zhTW": "看結果",
+      "screen": "ami-letter-bag",
+      "maxWidth": 10,
+      "note": "阿米名帖演出。"
+    }
+  ]
+}

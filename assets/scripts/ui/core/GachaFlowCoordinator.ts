@@ -25,6 +25,9 @@ import {
     commercialDisplayTier, countPullResultRarities, coverCropRect, fitContain, heroRarityText, pickTopGachaResult, pullResultRarityLabel,
     raritySummaryCellActives, raritySummarySlots, renderedBoxAspect, heroBustCropRect,
 } from './GachaResultRanking';
+import { amiBagLaterFor, amiBagModeFor, type AmiBagContext } from './AmiLetterBagGate';
+import { runAmiBag } from './AmiLetterBagModel';
+import { showAmiLetterBag } from '../coreux/AmiLetterBag';
 import { gachaTenSubtitle, isPlainBatch, leaveConfirm, rerollConfirm } from '../../core/systems/GachaTenPortraitModel';
 import { dressLayoutButton, drawHeroRays, drawRoyalBackdrop, openTenConfirm, playReveal } from './GachaTenPortraitFx';
 import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayoutNodeSlotId, toGachaCardTier } from './GachaResultCardTheme';
@@ -206,7 +209,8 @@ export class GachaFlowCoordinator {
             const newIds = this._options.newIdsOf?.(outcome.results) ?? null;
             try {
                 this._notifyPullSuccess(outcome.results, shown);
-                await this._presentOutcome(outcome, retry, newIds);
+                await this._behindAmiBag({ poolId: outcome.poolId, isDestiny: false, drawCount: outcome.drawCount }, outcome.results,
+                    markShown, () => this._presentOutcome(outcome, retry, newIds));
             } finally {
                 markShown();
             }
@@ -389,7 +393,7 @@ export class GachaFlowCoordinator {
         await this._ensurePools();
         const p = this._system.presentation(DESTINY_POOL_ID);
         const labels = p.labels;
-        await this._renderPullResult(host, results.length, results, gachaPoolTitle(p, results.length), {
+        const render = (): Promise<void> => this._renderPullResult(host, results.length, results, gachaPoolTitle(p, results.length), {
             hero, onBack: pool.onConfirm, repull: p.repull === 'none' ? null : pool.onReroll,
             hideHeroAfterReveal: p.heroReveal === 'hide',
             labels: labels ? {
@@ -401,6 +405,29 @@ export class GachaFlowCoordinator {
                 back: labels.back,
                 repull: labels.repull,
             } : undefined,
+        });
+        // 第一次的跌倒只演一次；之後重轉直接看結果
+        if (pool.resets > 0 || this._amiFirstShown) { await render(); return; }
+        await this._behindAmiBag({ poolId: DESTINY_POOL_ID, isDestiny: true, drawCount: results.length }, results, () => undefined, render, host);
+    }
+
+    private _amiFirstShown = false;
+
+    /** 阿米名帖：開關沒開就直接 present。只蓋在結果前面，不碰抽到誰與順序 */
+    private async _behindAmiBag(
+        ctx: AmiBagContext, results: readonly LocalGachaResultEntry[], settle: () => void, present: () => Promise<void>, shownOn?: UIScreenPreviewHost,
+    ): Promise<void> {
+        const mode = amiBagModeFor(ctx);
+        const host = shownOn ?? this._options.getHost();
+        if (!mode || !host) { await present(); return; }
+        if (mode === 'first') this._amiFirstShown = true;
+        const later = amiBagLaterFor(mode, this._options.onBackToGacha ? () => { void this._options.onBackToGacha?.(); } : null);
+        const letters = results.map((entry) => ({ id: entry.general.id, name: entry.general.name, rarity: this._toPullResultRarityLabel(commercialDisplayTier(entry)) }));
+        await runAmiBag({
+            settle, present,
+            show: () => { host.node.active = true; return showAmiLetterBag(host.node, mode, letters, later !== null); },
+            later: () => later?.(),
+            failed: (error) => UCUFLogger.warn(LogCategory.DATA, '[GachaFlowCoordinator] ami letter bag failed', error),
         });
     }
 
