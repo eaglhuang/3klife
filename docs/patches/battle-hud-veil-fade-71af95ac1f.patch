@@ -1,0 +1,143 @@
+diff --git a/assets/scripts/battle/views/BattleHudVeil.ts b/assets/scripts/battle/views/BattleHudVeil.ts
+index 979832692..77a9392cf 100644
+--- a/assets/scripts/battle/views/BattleHudVeil.ts
++++ b/assets/scripts/battle/views/BattleHudVeil.ts
+@@ -25,10 +25,9 @@ export class BattleHudVeil {
+     for (const child of canvas.children) {
+       if (KEEP.test(child.name)) continue;
+       const op = child.getComponent(UIOpacity) ?? child.addComponent(UIOpacity);
+-      if (!this.saved.has(op)) {
+-        Tween.stopAllByTarget(op);
+-        this.saved.set(op, op.opacity);
+-      }
++      // 淡回途中又要藏：先停動畫；原值沿用舊紀錄，不能把半透明值當原值
++      Tween.stopAllByTarget(op);
++      if (!this.saved.has(op)) this.saved.set(op, op.opacity);
+       op.opacity = 0;
+     }
+     this.showShade(canvas);
+@@ -55,12 +54,13 @@ export class BattleHudVeil {
+   }
+ 
+   public show(seconds: number = HUD_FADE_BACK_SECONDS): void {
++    // 原值留到淡回做完才刪（節點已銷毀的直接刪）
+     this.saved.forEach((value, op) => {
+-      if (!op.isValid) return;
+-      if (seconds > 0) tween(op).to(seconds, { opacity: value }).start();
+-      else op.opacity = value;
++      if (!op.isValid) { this.saved.delete(op); return; }
++      Tween.stopAllByTarget(op);
++      if (seconds > 0) tween(op).to(seconds, { opacity: value }).call(() => { this.saved.delete(op); }).start();
++      else { op.opacity = value; this.saved.delete(op); }
+     });
+-    this.saved.clear();
+     const shade = this.shade?.opacity;
+     if (!shade?.isValid) return;
+     if (seconds > 0) tween(shade).to(seconds, { opacity: 0 }).start();
+diff --git a/tests/BattleHudVeil.test.ts b/tests/BattleHudVeil.test.ts
+new file mode 100644
+index 000000000..c82d99d70
+--- /dev/null
++++ b/tests/BattleHudVeil.test.ts
+@@ -0,0 +1,101 @@
++/**
++ * BattleHudVeil：淡回途中又被藏起來，介面不可停在半透明。
++ * 走真的 BattleHudVeil；只有 cc 是本檔的替身，時間手動推進。
++ */
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-explicit-any */
++interface Run { target: any; from: number; to: number; dur: number; at: number; done?: () => void }
++
++function load(): { veil: any; op: any; canvas: any; step: (s: number) => void } {
++    let now = 0;
++    let runs: Run[] = [];
++    class UIOpacity { opacity = 255; isValid = true; }
++    const cc = {
++        UIOpacity,
++        Tween: { stopAllByTarget: (t: unknown) => { runs = runs.filter((r) => r.target !== t); } },
++        tween: (target: any) => {
++            const run: Run = { target, from: 0, to: 0, dur: 0, at: 0 };
++            const chain = {
++                to: (dur: number, props: { opacity: number }) => { run.dur = dur; run.to = props.opacity; return chain; },
++                call: (done: () => void) => { run.done = done; return chain; },
++                start: () => { run.from = target.opacity; run.at = now; runs.push(run); return chain; },
++            };
++            return chain;
++        },
++    };
++    const step = (s: number): void => {
++        now += s;
++        for (const r of [...runs]) {
++            const u = Math.min(1, (now - r.at) / r.dur);
++            r.target.opacity = Math.round(r.from + (r.to - r.from) * u);
++            if (u >= 1) { runs.splice(runs.indexOf(r), 1); r.done?.(); }
++        }
++    };
++    const Module = require('module');
++    const orig = Module._load;
++    const ours = (k: string) => /[\\/]assets[\\/]scripts[\\/]/.test(k);
++    const cached: Record<string, unknown> = {};
++    for (const k of Object.keys(require.cache)) if (ours(k)) { cached[k] = require.cache[k]; delete require.cache[k]; }
++    Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
++        return request === 'cc' ? cc : orig.apply(this, [request, ...rest]);
++    };
++    let BattleHudVeil: any;
++    try {
++        BattleHudVeil = require('../assets/scripts/battle/views/BattleHudVeil').BattleHudVeil;
++    } finally {
++        Module._load = orig;
++        for (const k of Object.keys(require.cache)) if (ours(k)) delete require.cache[k];
++        Object.assign(require.cache, cached);
++    }
++    const op = new UIOpacity();
++    const canvas = { isValid: true, children: [{ name: 'HUD', getComponent: () => op, addComponent: () => op }] };
++    return { veil: new BattleHudVeil(), op, canvas, step };
++}
++
++export function createBattleHudVeilSuite(): TestSuite {
++    const suite = new TestSuite('BattleHudVeil（演出藏介面後要回到原值）');
++
++    for (const gap of [0, 0.1, 0.2]) {
++        suite.test(`連續藏／顯示三次，間隔 ${gap} 秒，最後是原值`, () => {
++            const { veil, op, canvas, step } = load();
++            op.opacity = 200;
++            for (let i = 0; i < 3; i++) {
++                veil.hide(canvas);
++                step(1);
++                assert.equals(0, op.opacity, '藏著的時候要是 0（淡回動畫要停掉）');
++                veil.show();
++                step(gap);
++            }
++            step(1);
++            assert.equals(200, op.opacity);
++        });
++    }
++
++    suite.test('show(0) 立即還原；之後再藏記新的原值', () => {
++        const { veil, op, canvas, step } = load();
++        veil.hide(canvas);
++        veil.show(0);
++        assert.equals(255, op.opacity);
++        op.opacity = 120;
++        veil.hide(canvas);
++        veil.show();
++        step(1);
++        assert.equals(120, op.opacity);
++    });
++
++    suite.test('淡回途中節點被銷毀：再藏、再顯示都不出錯，也不去改它', () => {
++        const { veil, op, canvas, step } = load();
++        veil.hide(canvas);
++        veil.show();
++        step(0.05);
++        op.isValid = false;
++        const left = op.opacity;
++        canvas.children.length = 0;
++        veil.hide(canvas);
++        veil.show(0);
++        assert.equals(left, op.opacity);
++    });
++
++    return suite;
++}
