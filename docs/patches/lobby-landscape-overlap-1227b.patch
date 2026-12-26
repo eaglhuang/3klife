@@ -1,0 +1,269 @@
+diff --git a/assets/scripts/core/systems/HallLandscapeChrome.ts b/assets/scripts/core/systems/HallLandscapeChrome.ts
+index 4f5b6c891..26f2a72e8 100644
+--- a/assets/scripts/core/systems/HallLandscapeChrome.ts
++++ b/assets/scripts/core/systems/HallLandscapeChrome.ts
+@@ -67,9 +67,19 @@ export function landscapeSideMargin(layoutValue: number, chrome: Readonly<HallLa
+ /** 目前橫屏的「出去逛逛」放大倍率與右側安全區（設計單位）；binder 寫、LifeStreetEntryButton 讀（直屏恆為 1／0） */
+ let streetScaleNow = 1;
+ let streetInsetNow = 0;
++/** 逛逛鈕位置的值變了要跟著重排的元件（季報信箱入口） */
++const streetListeners = new Set<() => void>();
++export function onHallStreetChromeChange(handler: () => void): () => void {
++    streetListeners.add(handler);
++    return () => { streetListeners.delete(handler); };
++}
++function streetChanged(): void {
++    for (const handler of Array.from(streetListeners)) handler();
++}
+ export function setHallStreetChrome(scale: number, sideInset: number): void {
+     streetScaleNow = scale >= 1 && Number.isFinite(scale) ? scale : 1;
+     streetInsetNow = sideInset > 0 && Number.isFinite(sideInset) ? sideInset : 0;
++    streetChanged();
+ }
+ export function getHallStreetScale(): number {
+     return streetScaleNow;
+@@ -85,6 +95,7 @@ export function getHallStreetInset(): number {
+ let streetBottomNow = 0;
+ export function setHallStreetBottom(bottom: number): void {
+     streetBottomNow = bottom > 0 && Number.isFinite(bottom) ? bottom : 0;
++    streetChanged();
+ }
+ export function getHallStreetBottom(): number {
+     return streetBottomNow;
+diff --git a/assets/scripts/shared/LandscapeTalkPlace.ts b/assets/scripts/shared/LandscapeTalkPlace.ts
+new file mode 100644
+index 000000000..2973a9c41
+--- /dev/null
++++ b/assets/scripts/shared/LandscapeTalkPlace.ts
+@@ -0,0 +1,36 @@
++/**
++ * LandscapeTalkPlace — 橫拿大廳對白框的位置（設計單位；x 以畫面中心為 0、向右為正，top 是離畫面頂的距離）。
++ * 規則：放畫面上半；不蓋說話的人（放不到他頭上就靠他左側或右側，寬度跟著收）；不壓底欄。
++ */
++import { talkDialogLayout } from './TalkDialogLayout';
++
++/** 說話小人左右各佔的寬 */
++export const TALK_SPEAKER_HALF = 130;
++/** 對白框上緣：讓開頂列 */
++export const TALK_TOP = 130;
++const GAP = 16;
++const MARGIN = 12;
++
++export interface LandscapeTalkPlace {
++    /** 傳給對白框版面的可用寬 */
++    maxWidth: number;
++    hCenter: number;
++    top: number;
++    w: number;
++    h: number;
++}
++
++export function landscapeTalkPlace(canvasW: number, canvasH: number, px: number, headX: number, headTop: number, text: string, hasChoices: boolean): LandscapeTalkPlace {
++    const full = talkDialogLayout(canvasW, px, text, hasChoices);
++    const half = canvasW / 2;
++    const clampX = (x: number, w: number): number => Math.max(-half + w / 2 + MARGIN, Math.min(half - w / 2 - MARGIN, x));
++    if (TALK_TOP + full.h + GAP <= headTop) return { maxWidth: canvasW, hCenter: clampX(headX, full.w), top: TALK_TOP, w: full.w, h: full.h };
++    const left = half + headX - TALK_SPEAKER_HALF - GAP - MARGIN;
++    const right = half - headX - TALK_SPEAKER_HALF - GAP - MARGIN;
++    const side = right >= left ? 1 : -1;
++    // 版面函式的寬＝maxWidth 減左右各 12 css
++    const maxWidth = Math.min(canvasW, Math.max(left, right) + 24 * px);
++    const box = talkDialogLayout(maxWidth, px, text, hasChoices);
++    const hCenter = clampX(headX + side * (TALK_SPEAKER_HALF + GAP + box.w / 2), box.w);
++    return { maxWidth, hCenter, top: TALK_TOP, w: box.w, h: box.h };
++}
+diff --git a/assets/scripts/ui/components/mind/MindRequestPanel.ts b/assets/scripts/ui/components/mind/MindRequestPanel.ts
+index 8a9d21224..f683cb4c4 100644
+--- a/assets/scripts/ui/components/mind/MindRequestPanel.ts
++++ b/assets/scripts/ui/components/mind/MindRequestPanel.ts
+@@ -10,7 +10,7 @@ import { uiPx } from '../../kit/UiKitNodes';
+ import { Color, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
+ import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
+ import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
+-import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
++import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, onHallStreetChromeChange } from '../../../core/systems/HallLandscapeChrome';
+ import { peekOrientation } from '../../core/OrientationManager';
+ import { mindBadgeText, mindMailState, mindWaitingCounts } from './MindRequestView';
+ import type { SeasonDigestNote } from '../../../core/systems/SeasonDigest';
+@@ -107,6 +107,9 @@ export class MindRequestPanel {
+         // 換手機寬度或轉向時跟著重排，不會又疊回逛逛鈕上
+         parent.on(Node.EventType.SIZE_CHANGED, () => { if (this.entry.isValid) this._applyEntryAnchor(); }, this.entry);
+ 
++        // 大廳算出橫拿放大倍率、抬高量比本鈕建立晚：值一變就重排，否則停在舊位置蓋住逛逛鈕
++        const off = onHallStreetChromeChange(() => { if (this.entry.isValid) this._applyEntryAnchor(); else off(); });
++
+         this._t = mailboxText(this._host.lookup);
+         this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
+         this.panel = this._page.node;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index a871a3b5b..94de231bc 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -40,6 +40,10 @@ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+ import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { uiPx } from '../kit/UiKitNodes';
++import { landscapeTalkPlace, type LandscapeTalkPlace } from '../../shared/LandscapeTalkPlace';
++import { talkDialogLayout } from '../../shared/TalkDialogLayout';
+ import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
+ import { talkSeconds } from '../../shared/TalkDialogLayout';
+ import { UiRunningBar } from '../kit/UiRunningBar';
+@@ -220,6 +224,7 @@ export class LobbyHallScreenBinder {
+     /** 「交給你」要做什麼；泡泡收起時清空 */
+     private _bubbleAccept: (() => void) | null = null;
+     private _bubbleDecline: (() => void) | null = null;
++    private _talkButtons: UiButtonHandle[] = [];
+     private _map: HallMapTurnPlayer | null = null;
+     /** 勢力圖州色圖層（PROG-2-10479）：掛在地圖 content 節點上 */
+     private _mapOwners: HallMapOwnerLayer | null = null;
+@@ -820,7 +825,7 @@ export class LobbyHallScreenBinder {
+         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
+         if (!bubble) return;
+         // 選項列＝有兩個以上子節點的那一列（執行期另插的陰影等節點沒有子節點）
+-        const choiceRow = bubble.children.filter(child => child.children.length >= 2).pop();
++        const choiceRow = bubble.children.filter(child => child.children.length >= 2 && child.name !== UI_TALK_BACK && !child.name.startsWith('UiButton:')).pop();
+         // 設計稿的示範對話不該一直掛在畫面上
+         bubble.active = false;
+         this._syncBubbleShadow(bubble, false);
+@@ -886,7 +891,7 @@ export class LobbyHallScreenBinder {
+         const content = input.onActorTap?.(generalId) ?? null;
+         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
+         if (!content || !bubble) return undefined;
+-        const parts = bubble.children.filter(child => child.name !== UI_TALK_BACK);
++        const parts = bubble.children.filter(child => child.name !== UI_TALK_BACK && !child.name.startsWith('UiButton:'));
+         const [nameLabel, textLabel] = parts;
+         const choiceRow = parts.filter(child => child.children.length >= 2).pop();
+         setText(nameLabel, content.name);
+@@ -911,14 +916,63 @@ export class LobbyHallScreenBinder {
+         bubble.setSiblingIndex(bubble.parent ? bubble.parent.children.length - 1 : 0);
+         // 原設計稿的影子是舊尺寸的，穿了新版面就不顯示
+         this._syncBubbleShadow(bubble, false);
+-        dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, bubble.parent?.getComponent(UITransform)?.width ?? 0,
++        const place = this._landscapeTalk(bubble, generalId, content.text, !!content.volunteer);
++        dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, place?.maxWidth ?? bubble.parent?.getComponent(UITransform)?.width ?? 0,
+             content.text, generalId, () => loadGeneralAvatar(generalId));
+-        this._placeBubbleAbove(bubble, generalId);
++        this._porcelainChoices(bubble, choiceRow ?? null, place, content.text);
++        if (place) this._pinBubble(bubble, place.hCenter, place.top);
++        else this._placeBubbleAbove(bubble, generalId);
+         if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
+         this._bubbleTimer = setTimeout(() => this._expireBubble(opened.token), seconds * 1000);
+         return seconds;
+     }
+ 
++    /** 橫拿的對白框位置；直拿或找不到人回 null（走原本的定位） */
++    private _landscapeTalk(bubble: Node, generalId: string, text: string, hasChoices: boolean): LandscapeTalkPlace | null {
++        if (peekOrientation() === 'portrait') return null;
++        const head = this._crowd?.headPositionOf(generalId);
++        const parent = bubble.parent?.getComponent(UITransform);
++        if (!head || !parent) return null;
++        return landscapeTalkPlace(parent.width, parent.height, uiPx(1), head.x, parent.height / 2 - head.y, text, hasChoices);
++    }
++
++    /** 橫拿的兩顆選項改用共用白瓷鈕（原本的字放大顯示會糊、看起來像不能按）；直拿收起、沿用原本的 */
++    private _porcelainChoices(bubble: Node, choiceRow: Node | null, place: LandscapeTalkPlace | null, text: string): void {
++        const show = !!place && !!choiceRow?.active;
++        for (const b of this._talkButtons) b.node.active = show;
++        if (!show || !place || !choiceRow) return;
++        const box = talkDialogLayout(place.maxWidth, uiPx(1), text, true);
++        const labels = choiceRow.children.slice(0, 2).map((c) => (c.getComponent(Label) ?? c.children[0]?.getComponent(Label))?.string ?? '');
++        const gap = uiPx(10);
++        const w = (box.choices!.w - gap) / 2;
++        labels.forEach((label, i) => {
++            const view = { id: (i === 0 ? 'hall.talk_accept' : 'hall.talk_decline') as `${string}.${string}`, role: i === 0 ? 'primary' as const : 'secondary' as const, text: { literal: label } };
++            let button = this._talkButtons[i];
++            if (!button || !button.node.isValid) {
++                button = this._talkButtons[i] = mountUiButton(bubble, view, () => this._choose(i === 0));
++            } else button.update(view);
++            button.node.active = true;
++            button.place((i === 0 ? -1 : 1) * (w + gap) / 2, box.choices!.y, w, box.choices!.h - uiPx(4));
++        });
++        choiceRow.active = false;
++    }
++
++    private _choose(accept: boolean): void {
++        const action = accept ? this._bubbleAccept : this._bubbleDecline;
++        this._closeBubble();
++        action?.();
++    }
++
++    private _pinBubble(bubble: Node, hCenter: number, top: number): void {
++        const widget = bubble.getComponent(Widget);
++        if (!widget) return;
++        widget.isAbsoluteHorizontalCenter = true;
++        widget.isAbsoluteTop = true;
++        widget.horizontalCenter = hCenter;
++        widget.top = top;
++        widget.updateAlignment();
++    }
++
+     /** 泡泡跟著武將頭頂：改 Widget 的水平置中與上緣距離（設計稿是固定位置），夾在畫面內並避開啟用中的天下勢力圖 */
+     private _placeBubbleAbove(bubble: Node, generalId: string): void {
+         const widget = bubble.getComponent(Widget);
+diff --git a/tests/LobbyLandscapeOverlap1228.test.ts b/tests/LobbyLandscapeOverlap1228.test.ts
+new file mode 100644
+index 000000000..02b307cd2
+--- /dev/null
++++ b/tests/LobbyLandscapeOverlap1228.test.ts
+@@ -0,0 +1,59 @@
++// 橫拿大廳：季報信箱不蓋出去逛逛；對白框不蓋說話的人與底欄（1280x720、844x390）
++import { TestSuite, assert } from './TestRunner';
++import { landscapeTalkPlace, TALK_SPEAKER_HALF } from '../assets/scripts/shared/LandscapeTalkPlace';
++import { landscapeRightRects } from '../assets/scripts/ui/core/LobbyOverlayRules';
++import {
++    onHallStreetChromeChange, resolveHallLandscapeChrome, resolveHallStreetBottom, setHallStreetBottom, setHallStreetChrome,
++} from '../assets/scripts/core/systems/HallLandscapeChrome';
++import hallThemeJson from '../assets/resources/data/hall-map/hall-theme.json';
++
++const VIEWS = [[1280, 720], [844, 390]] as const;
++const LONG = '主公，前線糧草只夠撐三季，若不早作打算，恐怕軍心動搖，末將願親自押運，請主公定奪。';
++type R = { x: number; y: number; w: number; h: number };
++const overlap = (a: R, b: R): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++export function createLobbyLandscapeOverlap1228Suite(): TestSuite {
++    const suite = new TestSuite('LobbyLandscapeOverlap1228');
++    const cfg = (hallThemeJson as unknown as { landscape: { chrome: Parameters<typeof resolveHallLandscapeChrome>[0] } }).landscape.chrome;
++
++    suite.test('信箱鈕與出去逛逛不重疊', () => {
++        for (const [w, h] of VIEWS) {
++            const css = h / 1080;
++            const c = resolveHallLandscapeChrome(cfg, css);
++            const lift = resolveHallStreetBottom(cfg, css, c.streetScale, 0.115 * 1080);
++            const r = landscapeRightRects(w / css, 1080, c.streetScale, c.sideInset, cfg.honorWallGap, lift);
++            assert.isFalse(overlap(r.street, r.mailbox), `${w}x${h}`);
++        }
++    });
++
++    suite.test('大廳改放大倍率或抬高量時會通知，信箱才能跟著重排', () => {
++        let count = 0;
++        const off = onHallStreetChromeChange(() => { count++; });
++        setHallStreetChrome(1.5, 20);
++        setHallStreetBottom(200);
++        off();
++        setHallStreetChrome(1, 0);
++        setHallStreetBottom(0);
++        assert.equals(2, count);
++    });
++
++    suite.test('對白框在畫面內、不蓋說話的人、不壓底欄', () => {
++        for (const [w, h] of VIEWS) {
++            const px = 1080 / h;
++            const cw = w * px;
++            const dockTop = 1080 - Math.max(resolveHallLandscapeChrome(cfg, h / 1080).dockHeight, 76) - 8;
++            for (const headX of [-700, -300, 0, 300, 700]) for (const headTop of [380, 520, 700]) for (const choices of [true, false]) {
++                if (Math.abs(headX) > cw / 2 - TALK_SPEAKER_HALF) continue;
++                const p = landscapeTalkPlace(cw, 1080, px, headX, headTop, LONG, choices);
++                const box = { x: cw / 2 + p.hCenter - p.w / 2, y: p.top, w: p.w, h: p.h };
++                const speaker = { x: cw / 2 + headX - TALK_SPEAKER_HALF, y: headTop, w: TALK_SPEAKER_HALF * 2, h: dockTop - headTop };
++                const at = `${w}x${h} head ${headX},${headTop} box ${Math.round(box.x)},${box.y},${Math.round(box.w)}x${Math.round(box.h)}`;
++                assert.isTrue(box.x >= 0 && box.x + box.w <= cw, at);
++                assert.isFalse(overlap(box, speaker), `蓋到人 ${at}`);
++                assert.isTrue(box.y + box.h <= dockTop, `壓到底欄 ${at}`);
++            }
++        }
++    });
++
++    return suite;
++}
