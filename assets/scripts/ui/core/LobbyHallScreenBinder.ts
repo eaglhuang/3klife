@@ -42,6 +42,7 @@ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../.
 import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
 import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
 import { talkSeconds } from '../../shared/TalkDialogLayout';
+import { UiRunningBar } from '../kit/UiRunningBar';
 import { HallStageCrowd } from '../components/HallStageCrowd';
 import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
 import type { HallPairPoint } from '../../core/systems/HallPairTalk';
@@ -598,9 +599,22 @@ export class LobbyHallScreenBinder {
     }
 
     private readonly _strips = new Map<LobbyHallWallId, HallActiveMissionStrip>();
+    /** 直拿牆面藏著，兩面牆的進行中任務合成一條可點開的小條（使用者實機回報 1226） */
+    private _runningBar: UiRunningBar | null = null;
+    private readonly _pinned = new Map<LobbyHallWallId, PinnedMissionView>();
 
     /** 牆下緣置頂進行中任務（小頭像＋剩餘季數，最多 3 個，其餘「+N」；PROG-2-9966） */
     setActiveMissions(id: LobbyHallWallId, view: PinnedMissionView): void {
+        this._pinned.set(id, view);
+        if (peekOrientation() === 'portrait') {
+            for (const strip of this._strips.values()) strip.node.active = false;
+            this._runningBar ??= new UiRunningBar(this._screenRoot, (missionId) => this._deps.onWallActive?.(missionId));
+            const all = Array.from(this._pinned.values()).flatMap((v) => v.items);
+            const more = Array.from(this._pinned.values()).reduce((n, v) => n + v.more, 0);
+            this._runningBar.set(all.map((item) => ({ id: item.missionId, name: item.generalName, seasonsLeft: item.seasonsLeft })), more);
+            return;
+        }
+        this._runningBar?.set([]);
         let strip = this._strips.get(id);
         if (!strip) {
             const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
@@ -613,6 +627,8 @@ export class LobbyHallScreenBinder {
 
     /** 某任務在牆上置頂的晶片節點（派出泡泡定位用）；沒有回 null */
     activeChipOf(missionId: string): Node | null {
+        const inBar = this._runningBar?.nodeOf(missionId);
+        if (inBar) return inBar;
         for (const strip of this._strips.values()) {
             const node = strip.chipNodeOf(missionId);
             if (node) return node;
@@ -861,6 +877,7 @@ export class LobbyHallScreenBinder {
 
     /** 外面要開其他面板（或子選單蓋上來）時呼叫：收起泡泡並放行武將 */
     hideBubble(): void {
+        this._runningBar?.close();
         this._closeBubble();
     }
 
