@@ -442,6 +442,8 @@
     "life.where.place.mercenary",
     "life.wish.claimed",
     "life.find.name.zhaofan",
-    "life.find.name.zhenjiang"
+    "life.find.name.zhenjiang",
+    "ui.governor.ux.troops_cap",
+    "ui.governor.ux.troops_cap_gain"
   ]
 }
