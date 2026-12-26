@@ -105,6 +105,13 @@
       "screen": "大街點人環形選單",
       "maxWidth": 14,
       "note": "旁白"
+    },
+    {
+      "key": "life.ring.propose",
+      "zhTW": "提親",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
     }
   ]
 }

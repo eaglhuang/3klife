@@ -2,7 +2,7 @@
  * LifeRingMenuModel — 點人環形選單的純邏輯（不依賴 cc、無中文）：依交情出動作、按鈕排位、旁人讓位。
  * 座標：任一平面，y 往上；unit＝1 CSS px 等於多少設計單位。
  */
-export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare';
+export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare' | 'propose';
 
 export interface RingBondFacts { bond: number; family?: boolean; ownChild?: boolean }
 

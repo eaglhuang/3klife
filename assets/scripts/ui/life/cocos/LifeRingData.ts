@@ -41,6 +41,7 @@ export const RING_ZH: Readonly<Record<string, string>> = {
     'life.ring.pat': '摸頭',
     'life.ring.apologize': '賠禮',
     'life.ring.glare': '冷眼',
+    'life.ring.propose': '提親',
     'life.ring.reply_agree': '附和',
     'life.ring.reply_tease': '打趣',
     'life.ring.end': '結束',
