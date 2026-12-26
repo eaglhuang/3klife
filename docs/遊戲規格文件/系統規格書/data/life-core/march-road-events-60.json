@@ -1,8 +1,8 @@
 {
   "meta": {
     "pack": "征伐路上-60",
-    "title": "征伐路上 60 則（首批 12 則試稿：六地形 × 2）",
-    "batch": "1/5 (12/60)",
+    "title": "征伐路上 60 則（全滿：六地形 × 10）",
+    "batch": "5/5 (60/60)",
     "rules": "地形各10（本批各2）：官道/山路/渡口/林地/荒村/城下；情境<=25字、選項<=8字、結果<=25字；無武將台詞、不點名真實人物、無數值、不保證勝負；無虐俘屠民；約三分之一輕鬆搞笑"
   },
   "events": [
@@ -47,8 +47,8 @@
       "situation": "前方隘口岩石後方突然滾下兩塊拳頭大碎石。",
       "optionA": "令盾兵護住頭頂",
       "outcomeA": "盾面咚咚連響擋開零星落石，隊伍趁勢搶過險段。",
-      "optionB": "鳴角示意警戒探",
-      "outcomeB": "崖頂受驚竄出幾隻野山羊，滿軍鬆口氣啞然失笑。"
+      "optionB": "鳴角警告並查探",
+      "outcomeB": "崖頂受驚竄出幾隻野羊，全軍鬆口氣啞然失笑。"
     },
     {
       "id": "mr_05",
@@ -80,8 +80,8 @@
       "situation": "密林鳥群突然驚飛散開，遠處樹影傳來不明枯枝響。",
       "optionA": "收攏陣型亮長槍",
       "outcomeA": "林間安靜片刻後腳步遠去，隊伍緊守戒備紮好營。",
-      "optionB": "令弓手朝高處哨",
-      "outcomeB": "哨箭破空驚出一窩野豬狂奔，前哨差點忙中閃腰。"
+      "optionB": "射響箭驚探林影",
+      "outcomeB": "箭聲驚出一窩野豬狂奔，前哨差點忙中閃腰。"
     },
     {
       "id": "mr_08",
@@ -90,9 +90,9 @@
       "personality": "節儉",
       "situation": "林間廢棄獵戶草棚裡，還殘留幾捆乾燥松柴與粗陶。",
       "optionA": "收起乾柴備宿營",
-      "outcomeA": "當晚炊煙升得又快又穩，熱粥很快端到每名兵卒手。",
+      "outcomeA": "當晚炊煙升得又快又穩，熱粥端到兵卒手中。",
       "optionB": "原樣留下不驚動",
-      "outcomeB": "留條粗麻繩與紙條致意，隊伍沿著松針小徑續行。"
+      "outcomeB": "留下粗麻繩與木牘致意，隊伍沿松徑續行。"
     },
     {
       "id": "mr_09",
@@ -137,6 +137,534 @@
       "outcomeA": "將士們讀完相視冷笑，整營士氣反倒比先前更加昂揚。",
       "optionB": "摺疊收好不張揚",
       "outcomeB": "原布打包留作記號，靜待明日列陣時當面見個真章。"
+    },
+    {
+      "id": "mr_13",
+      "terrain": "官道",
+      "seasonWeather": "春晴微風",
+      "personality": "謹慎",
+      "situation": "道旁茶亭空無一人，桌上卻擺著一壺還溫著的粗茶。",
+      "optionA": "派人繞亭查周遭",
+      "outcomeA": "後坡發現亭主正追逃雞，並無異常埋伏。",
+      "optionB": "不碰溫茶快步過",
+      "outcomeB": "全軍安然拉開距離，前哨回頭還見雞剛捉回。"
+    },
+    {
+      "id": "mr_14",
+      "terrain": "官道",
+      "seasonWeather": "夏暮悶熱",
+      "personality": "豪爽",
+      "situation": "迎面來了支運鹽商隊，窄道上兩輛板車差點刮到。",
+      "optionA": "令軍士側身讓行",
+      "outcomeA": "商隊感恩拱手致謝，順口提醒前面路段積水。",
+      "optionB": "幫對方扶正車輪",
+      "outcomeB": "兩隊順暢錯車而過，領頭商販笑著揮帽致意。"
+    },
+    {
+      "id": "mr_15",
+      "terrain": "官道",
+      "seasonWeather": "秋雨泥濘",
+      "personality": "穩重",
+      "situation": "連日陰雨把官道踩成軟泥，前隊草鞋都沾成厚泥磚。",
+      "optionA": "就地歇腳綁緊繩",
+      "outcomeA": "重綁草鞋後步伐穩多，不再頻頻滑腳拖慢行程。",
+      "optionB": "改沿路邊草帶走",
+      "outcomeB": "草根扎實少陷泥坑，就是靴邊多了幾串蒼耳子。"
+    },
+    {
+      "id": "mr_16",
+      "terrain": "官道",
+      "seasonWeather": "冬晨霜白",
+      "personality": "細心",
+      "situation": "路邊里程石碑倒在草裡，字跡朝下看不清前方距離。",
+      "optionA": "合力扶正擦乾淨",
+      "outcomeA": "看清距下座驛站不遠，全軍頓時精神一振。",
+      "optionB": "依舊記號繼續走",
+      "outcomeB": "走過半個時辰才見驛旗，眾人笑說果然沒走偏。"
+    },
+    {
+      "id": "mr_17",
+      "terrain": "官道",
+      "seasonWeather": "春風陣陣",
+      "personality": "機警",
+      "situation": "路旁柳樹上綁著一條嶄新紅布條，風吹得啪啪作響。",
+      "optionA": "派騎卒遠繞觀察",
+      "outcomeA": "確認只是迎親隊伍留下的路標，隊伍放鬆續行。",
+      "optionB": "拆下收好作記號",
+      "outcomeB": "後方斥候跟上見布不見，連忙追問是不是改道。"
+    },
+    {
+      "id": "mr_18",
+      "terrain": "官道",
+      "seasonWeather": "夏晨晴朗",
+      "personality": "仁厚",
+      "situation": "道旁溝渠邊有個挑柴老漢扭了腳，正坐著揉膝嘆氣。",
+      "optionA": "派兩名軍士扶回",
+      "outcomeA": "老人平安回到岔路屋舍，連聲指路報恩。",
+      "optionB": "替對方把柴捆牢",
+      "outcomeB": "留下一小把乾糧墊肚，隊伍整齊再踏上官道。"
+    },
+    {
+      "id": "mr_19",
+      "terrain": "官道",
+      "seasonWeather": "秋晴天高",
+      "personality": "大膽",
+      "situation": "後方塵頭大起，疑似一騎快馬正沿官道飛速逼近。",
+      "optionA": "橫槍攔道問來意",
+      "outcomeA": "原來是己方傳令兵追送家書，虛驚一場惹笑。",
+      "optionB": "讓出中央開道看",
+      "outcomeB": "快騎高呼軍情急遞疾馳而過，全軍齊聲讓路。"
+    },
+    {
+      "id": "mr_20",
+      "terrain": "官道",
+      "seasonWeather": "冬午寒晴",
+      "personality": "愛面子",
+      "situation": "路過一處小市鎮，鎮民紛紛站到門口仰望軍隊經過。",
+      "optionA": "整肅旗幟昂首過",
+      "outcomeA": "步伐整齊威風凜凜，連鎮口小童都跟著齊步走。",
+      "optionB": "放慢腳步揮手意",
+      "outcomeB": "鎮民氣氛頓時鬆弛不少，有人熱心指明好紮營處。"
+    },
+    {
+      "id": "mr_21",
+      "terrain": "山路",
+      "seasonWeather": "秋霧濛濛",
+      "personality": "謹慎",
+      "situation": "山徑分出上下兩條岔路，老木牌上的箭頭已模糊。",
+      "optionA": "循馬蹄印走下道",
+      "outcomeA": "順勢繞出霧谷，視野開闊一眼望見遠處炊煙。",
+      "optionB": "登高坡看清山勢",
+      "outcomeB": "確認上道才是捷徑，省下大半繞山腳的工夫。"
+    },
+    {
+      "id": "mr_22",
+      "terrain": "山路",
+      "seasonWeather": "春午微晴",
+      "personality": "貪吃",
+      "situation": "山坡石縫邊長出大片野草莓，紅豔豔掛在綠葉間。",
+      "optionA": "嚴令不許脫隊摘",
+      "outcomeA": "全軍規矩趕路未曾散亂，很快順利走出險谷。",
+      "optionB": "原地歇息分摘吃",
+      "outcomeB": "酸甜滋味提振精神，幾個兵卒嘴角都染成淡紅。"
+    },
+    {
+      "id": "mr_23",
+      "terrain": "山路",
+      "seasonWeather": "夏晚驟雨",
+      "personality": "穩重",
+      "situation": "前方小溪原本淺可涉水，暴雨後已渾濁漫過踏石。",
+      "optionA": "拴上麻繩扶隊過",
+      "outcomeA": "兵卒手挽手穩穩渡溪，無一人滑倒失落輜重。",
+      "optionB": "退回石坪待水落",
+      "outcomeB": "避開急流養足體力，雨停月出時水勢果然退緩。"
+    },
+    {
+      "id": "mr_24",
+      "terrain": "山路",
+      "seasonWeather": "冬晨結霜",
+      "personality": "細心",
+      "situation": "背陰石階結著薄霜，戰馬踏上去打了個響亮噴嚏。",
+      "optionA": "鋪上乾土防馬滑",
+      "outcomeA": "戰馬穩健邁過結霜段，後面輜重車也跟著安穩。",
+      "optionB": "下馬牽韁慢慢走",
+      "outcomeB": "人人步步謹慎順利下坡，隊列始終整齊未散。"
+    },
+    {
+      "id": "mr_25",
+      "terrain": "山路",
+      "seasonWeather": "秋晴風爽",
+      "personality": "好奇",
+      "situation": "崖壁洞口似乎堆著幾捆舊竹簡，隱約被枯葉蓋住。",
+      "optionA": "遠看不動免生變",
+      "outcomeA": "不貪意外之物快速通過，保持行軍節奏不誤期。",
+      "optionB": "探頭挑起查虛實",
+      "outcomeB": "裡頭竟只是山民藏下的乾菇籃，眾人啞然失笑。"
+    },
+    {
+      "id": "mr_26",
+      "terrain": "山路",
+      "seasonWeather": "春晚微涼",
+      "personality": "大膽",
+      "situation": "山道窄處橫著一棵被雷劈倒的粗松，擋住整條路。",
+      "optionA": "揮斧斬枝開小道",
+      "outcomeA": "木屑紛飛片刻闢通，輜重車順利側身滑過。",
+      "optionB": "喊號子合力抬開",
+      "outcomeB": "整隊齊力把樹幹滾下邊坡，發出轟隆巨響迴盪。"
+    },
+    {
+      "id": "mr_27",
+      "terrain": "山路",
+      "seasonWeather": "夏晴炎熱",
+      "personality": "節儉",
+      "situation": "山腰處有道清澈泉眼，但水溝被幾塊落石堵住大半。",
+      "optionA": "搬開石塊疏通水",
+      "outcomeA": "甘甜泉水立刻湧出，全軍痛快補滿隨身水囊。",
+      "optionB": "僅掬淺水潤喉走",
+      "outcomeB": "不耽誤行軍時辰，趕在日落前順利抵達山腳坪。"
+    },
+    {
+      "id": "mr_28",
+      "terrain": "山路",
+      "seasonWeather": "冬雪初霽",
+      "personality": "機警",
+      "situation": "厚雪覆蓋山道，前方突然出現一串新鮮但歪斜腳印。",
+      "optionA": "伏低身形循跡看",
+      "outcomeA": "發現是隻大棕熊剛下坡覓食，立刻鳴角避開。",
+      "optionB": "另選脊線高處走",
+      "outcomeB": "遠離林陰險段，高處日光正好融出乾爽雪徑。"
+    },
+    {
+      "id": "mr_29",
+      "terrain": "渡口",
+      "seasonWeather": "夏午悶風",
+      "personality": "穩重",
+      "situation": "船夫只有兩艘小木舟，全軍人馬一時難以一次載完。",
+      "optionA": "先送先鋒立營寨",
+      "outcomeA": "對岸旗幟立穩後，後續部隊分批渡河井然有序。",
+      "optionB": "先運輜重護糧袋",
+      "outcomeB": "乾糧器材優先過岸，全軍心底頓時踏實不少。"
+    },
+    {
+      "id": "mr_30",
+      "terrain": "渡口",
+      "seasonWeather": "冬晨薄冰",
+      "personality": "謹慎",
+      "situation": "岸邊淺水結起層層薄冰，木船一撐發出清脆喀啦聲。",
+      "optionA": "令兵卒拿桿碎冰",
+      "outcomeA": "開出一條順暢水道，船身緩緩穩定離岸啟航。",
+      "optionB": "改尋上游緩流處",
+      "outcomeB": "上游向陽無冰面，人馬順利跨過省下不少氣力。"
+    },
+    {
+      "id": "mr_31",
+      "terrain": "渡口",
+      "seasonWeather": "春雨細飄",
+      "personality": "豪爽",
+      "situation": "渡口老船夫抱怨手痠，今日水流又比往常急了幾分。",
+      "optionA": "派壯士幫划木槳",
+      "outcomeA": "船身如箭破浪搶上對岸，老船夫豎指連聲稱讚。",
+      "optionB": "先讓老船夫喘氣",
+      "outcomeB": "趁這空檔檢查纜繩，意外發現一處磨斷快鬆開。"
+    },
+    {
+      "id": "mr_32",
+      "terrain": "渡口",
+      "seasonWeather": "秋暮微涼",
+      "personality": "大膽",
+      "situation": "對岸蘆葦叢裡閃過兩點微光，隨即又迅速隱入黑暗。",
+      "optionA": "亮起火把高聲喝",
+      "outcomeA": "蘆葦裡飛出一群受驚水鳥，眾人笑聲迴盪河面。",
+      "optionB": "熄滅燈火靜觀動",
+      "outcomeB": "等了片刻並無船影，確認無敵情才低聲陸續登船。"
+    },
+    {
+      "id": "mr_33",
+      "terrain": "渡口",
+      "seasonWeather": "夏晚風清",
+      "personality": "細心",
+      "situation": "一匹戰馬踏上搖晃跳板受驚後退，蹄子直跺泥岸邊。",
+      "optionA": "解披風遮住馬眼",
+      "outcomeA": "戰馬立刻平靜下來，順順利利牽上船板站穩。",
+      "optionB": "改牽牠涉淺灘過",
+      "outcomeB": "涼水讓戰馬精神一振，自己反倒把褲腳全打濕。"
+    },
+    {
+      "id": "mr_34",
+      "terrain": "渡口",
+      "seasonWeather": "春晨暖陽",
+      "personality": "好奇",
+      "situation": "淺水灘裡擱著一隻無主竹編魚籠，裡頭活魚撲騰跳。",
+      "optionA": "不去碰觸保持靜",
+      "outcomeA": "保持行軍紀律不惹麻煩，魚籠原樣留在原處。",
+      "optionB": "放回河裡續趕路",
+      "outcomeB": "魚兒擺尾潛入清波，岸邊孩童正好趕來看得愣住。"
+    },
+    {
+      "id": "mr_35",
+      "terrain": "渡口",
+      "seasonWeather": "秋晨晴朗",
+      "personality": "果決",
+      "situation": "浮橋中段的鐵鏈卡進一截漂來的大木，橋身斜傾。",
+      "optionA": "派人撐篙推離木",
+      "outcomeA": "浮木順流飄遠，浮橋緩緩回正重現平穩通道。",
+      "optionB": "令軍士魚貫快跑",
+      "outcomeB": "隊列趁橋身尚穩迅速過畢，腳步整齊像踏戰鼓。"
+    },
+    {
+      "id": "mr_36",
+      "terrain": "渡口",
+      "seasonWeather": "冬夜霜寒",
+      "personality": "機警",
+      "situation": "渡口繫著三艘空船，其中一艘船底還濕漉漉帶著泥。",
+      "optionA": "查問船緣新痕跡",
+      "outcomeA": "確認不久前剛有漁民收網靠岸，並無敵軍蹤跡。",
+      "optionB": "派哨兵先登對岸",
+      "outcomeB": "對岸靜謐安穩無事，燃起三短火光召大軍渡河。"
+    },
+    {
+      "id": "mr_37",
+      "terrain": "林地",
+      "seasonWeather": "春晴微暖",
+      "personality": "謹慎",
+      "situation": "林間小道被厚重藤蔓遮蔽，隱約傳來奇怪低沉嗚聲。",
+      "optionA": "停步張弓戒備看",
+      "outcomeA": "風穿過空心老樹幹發出笛音，全軍鬆口氣笑出聲。",
+      "optionB": "派斧手先開通道",
+      "outcomeB": "藤蔓清開眼前頓亮，原來是片開滿白花的山谷。"
+    },
+    {
+      "id": "mr_38",
+      "terrain": "林地",
+      "seasonWeather": "夏午濃陰",
+      "personality": "細心",
+      "situation": "林下草叢冒出一大片鮮紅圓傘野菇，色彩非常奪目。",
+      "optionA": "嚴令兵卒別誤採",
+      "outcomeA": "避開毒菇風險，全軍井然有序沿乾燥樹根推進。",
+      "optionB": "記下位置繞道走",
+      "outcomeB": "順著較高乾坡行軍，意外發現一條少有人知的捷徑。"
+    },
+    {
+      "id": "mr_39",
+      "terrain": "林地",
+      "seasonWeather": "秋風掃葉",
+      "personality": "穩重",
+      "situation": "厚厚落葉蓋住原本小徑，走在上面軟綿綿容易迷失。",
+      "optionA": "依樹幹苔蘚辨北",
+      "outcomeA": "方向準確無誤，不出半個時辰便順利走出密林。",
+      "optionB": "在樹皮削小記號",
+      "outcomeB": "後隊循記號緊密跟上，隊伍整條拉得又直又穩。"
+    },
+    {
+      "id": "mr_40",
+      "terrain": "林地",
+      "seasonWeather": "冬暮雪冷",
+      "personality": "果決",
+      "situation": "天色暗得比預想快，林間寒風漸起需要立刻找處紮營。",
+      "optionA": "選背風石凹生火",
+      "outcomeA": "暖黃火光擋住寒意，眾人倚著樹幹安穩度過夜。",
+      "optionB": "點起火把趕出林",
+      "outcomeB": "一路急行走出樹影，抬頭驚見滿天繁星格外亮。"
+    },
+    {
+      "id": "mr_41",
+      "terrain": "林地",
+      "seasonWeather": "春雨停歇",
+      "personality": "好奇",
+      "situation": "樹洞裡露出兩隻毛茸茸的小松鼠眼睛，好奇打量軍隊。",
+      "optionA": "放輕腳步別驚擾",
+      "outcomeA": "松鼠捧著橡實繼續嚼，兵卒們忍笑默默走過去。",
+      "optionB": "拋兩粒炒豆在腳邊",
+      "outcomeB": "松鼠靈巧溜下抱走，引得隊伍氣氛頓時輕鬆許多。"
+    },
+    {
+      "id": "mr_42",
+      "terrain": "林地",
+      "seasonWeather": "夏晚無風",
+      "personality": "大膽",
+      "situation": "遠處樹梢突然垂下幾隻粗藤繩結，看似有人早先設過。",
+      "optionA": "挑根長矛試撥動",
+      "outcomeA": "藤繩晃開並無機關，原來是當地山民吊藥籃所用。",
+      "optionB": "舉盾側身繞過走",
+      "outcomeB": "安穩避開頭頂雜物，全軍速度絲毫沒有因此放慢。"
+    },
+    {
+      "id": "mr_43",
+      "terrain": "林地",
+      "seasonWeather": "秋晨晴朗",
+      "personality": "豪爽",
+      "situation": "林間空地遺落一具舊獵弓，弦雖斷了但木質依舊結實。",
+      "optionA": "收進輜重車備用",
+      "outcomeA": "軍中巧匠順手補好弦，多了一件防身好物可備用。",
+      "optionB": "原樣掛回顯眼樹枝",
+      "outcomeB": "方便原主日後尋回，隊伍踏著輕快步伐續行。"
+    },
+    {
+      "id": "mr_44",
+      "terrain": "林地",
+      "seasonWeather": "冬晨霜冷",
+      "personality": "機警",
+      "situation": "林邊地面發現一處剛熄滅不久的餘燼，炭塊還溫熱。",
+      "optionA": "令全軍戒備搜林",
+      "outcomeA": "樹叢後驚出兩名採藥翁，雙方拱手致意虛驚一場。",
+      "optionB": "用沙蓋實防復燃",
+      "outcomeB": "順手熄滅林火隱患，才安心整隊朝前方山谷進發。"
+    },
+    {
+      "id": "mr_45",
+      "terrain": "荒村",
+      "seasonWeather": "秋晚風蕭",
+      "personality": "仁厚",
+      "situation": "村口土屋灶房冒著一縷極弱青煙，門板虛掩半條縫。",
+      "optionA": "留在門外不硬闖",
+      "outcomeA": "隔門確認是避風老戶，全軍靜悄悄繞道村外過。",
+      "optionB": "放下一袋乾糧退",
+      "outcomeB": "退開十步時門內傳來輕輕咳聲，隨後悄然將糧收。"
+    },
+    {
+      "id": "mr_46",
+      "terrain": "荒村",
+      "seasonWeather": "春陰微寒",
+      "personality": "謹慎",
+      "situation": "荒村巷口掛著一隻破舊稻草人，被風吹得微微點頭。",
+      "optionA": "派人繞屋後查探",
+      "outcomeA": "村內空蕩無伏兵，隊伍安然借道通過這片荒院。",
+      "optionB": "整隊快步穿中道",
+      "outcomeB": "幾個新兵偷瞄草人發毛，走起路來反而特別筆直。"
+    },
+    {
+      "id": "mr_47",
+      "terrain": "荒村",
+      "seasonWeather": "夏晴乾燥",
+      "personality": "節儉",
+      "situation": "廢棄院子裡還有一口石井，拉起木桶試探水色清亮。",
+      "optionA": "先煮沸確認無異",
+      "outcomeA": "清水甘涼解暑，全軍趁勢補滿水囊再安心出發。",
+      "optionB": "只取少量洗臉降溫",
+      "outcomeB": "不耽誤趕路工夫，眾人拍乾臉頰重新提起精神。"
+    },
+    {
+      "id": "mr_48",
+      "terrain": "荒村",
+      "seasonWeather": "冬午薄晴",
+      "personality": "細心",
+      "situation": "村邊破廟屋瓦缺了幾片，風一吹裡頭供桌晃出響聲。",
+      "optionA": "搬塊木板壓穩瓦",
+      "outcomeA": "暫時擋住寒風侵襲，廟裡幾隻避寒雀兒也安靜下。",
+      "optionB": "只在廊下避風歇",
+      "outcomeB": "喝兩口溫水養足精神，日落前順順當當拔營離開。"
+    },
+    {
+      "id": "mr_49",
+      "terrain": "荒村",
+      "seasonWeather": "秋晴微風",
+      "personality": "好奇",
+      "situation": "矮牆上曬著一排編好的舊草鞋，似乎不久前還有人住。",
+      "optionA": "不去動屋主舊物",
+      "outcomeA": "軍紀嚴明秋毫無犯，悄悄離開讓村莊恢復寧靜。",
+      "optionB": "留幾文銅錢換兩",
+      "outcomeB": "破鞋兵卒換上新草鞋，走起路來腳步輕快了許多。"
+    },
+    {
+      "id": "mr_50",
+      "terrain": "荒村",
+      "seasonWeather": "春晚細雨",
+      "personality": "穩重",
+      "situation": "雨勢轉大，荒村東頭有座半塌穀倉勉強還能遮風避雨。",
+      "optionA": "先檢查樑柱穩固",
+      "outcomeA": "確認木樑牢靠無險，全軍乾爽歇完這一陣急雨。",
+      "optionB": "撐起行軍布帳紮",
+      "outcomeB": "寧可多花工夫搭帳，免得夜半塌瓦誤傷熟睡兵卒。"
+    },
+    {
+      "id": "mr_51",
+      "terrain": "荒村",
+      "seasonWeather": "夏晨晴暖",
+      "personality": "豪爽",
+      "situation": "村尾空院拴著頭瘦弱老黃牛，對著經過的隊列哞叫。",
+      "optionA": "倒把草料餵幾口",
+      "outcomeA": "黃牛溫順甩尾巴道謝，隊列氣氛頓時溫和了許多。",
+      "optionB": "派人尋附近問主",
+      "outcomeB": "原來牧童就在坡後睡著，叫醒後連連鞠躬道謝。"
+    },
+    {
+      "id": "mr_52",
+      "terrain": "荒村",
+      "seasonWeather": "冬夜無星",
+      "personality": "機警",
+      "situation": "空屋窗櫺後方忽閃一下反光，不知是野貓眼還是冷刃。",
+      "optionA": "舉槍喝令照亮看",
+      "outcomeA": "原來是隻圓眼灰貓蹲在窗台，炸毛翻牆溜得飛快。",
+      "optionB": "不動聲色拉開距",
+      "outcomeB": "隊列平穩繞開荒屋，夜間巡哨因此變得格外謹慎。"
+    },
+    {
+      "id": "mr_53",
+      "terrain": "城下",
+      "seasonWeather": "春晨薄霧",
+      "personality": "謹慎",
+      "situation": "城門緊閉吊橋高懸，城頭卻飄著一面破舊褪色舊旗。",
+      "optionA": "先在箭程外列陣",
+      "outcomeA": "沉住氣觀察旗號變化，免得貿然靠近落入圈套。",
+      "optionB": "派騎卒遠喊探話",
+      "outcomeB": "城頭探出數名守兵點頭回應，確認雙方各守本位。"
+    },
+    {
+      "id": "mr_54",
+      "terrain": "城下",
+      "seasonWeather": "秋晴風強",
+      "personality": "大膽",
+      "situation": "護城河邊橫倒著兩根粗木樁，阻住靠近觀察的平地。",
+      "optionA": "令斥候貼地偵察",
+      "outcomeA": "看清城牆東南一角正在修補，靜記於心悄悄回報。",
+      "optionB": "整隊鳴鼓揚軍威",
+      "outcomeB": "城頭守軍頓時緊張忙碌，軍陣氣勢瞬間拉滿半空。"
+    },
+    {
+      "id": "mr_55",
+      "terrain": "城下",
+      "seasonWeather": "夏午烈日",
+      "personality": "穩重",
+      "situation": "離城外一里地無處遮陰，烈日曬得鐵甲燙手難耐。",
+      "optionA": "輪班退入樹陰歇",
+      "outcomeA": "兵卒輪流飲水避暑，前排警戒依然整齊不曾鬆懈。",
+      "optionB": "架起布篷遮陽光",
+      "outcomeB": "簡易涼棚撐出一片清爽，整軍士氣顯得平穩從容。"
+    },
+    {
+      "id": "mr_56",
+      "terrain": "城下",
+      "seasonWeather": "冬晨霜霧",
+      "personality": "機警",
+      "situation": "護城河水面上浮著幾片剛折斷的蘆葦，似乎有人涉過。",
+      "optionA": "順水邊搜查腳印",
+      "outcomeA": "找出昨夜城內漁夫偷溜出來撈魚的痕跡，虛驚而已。",
+      "optionB": "加派兩倍暗哨守",
+      "outcomeB": "營外防備滴水不漏，守夜兵卒個個精神緊繃不怠。"
+    },
+    {
+      "id": "mr_57",
+      "terrain": "城下",
+      "seasonWeather": "秋晚暮色",
+      "personality": "豪爽",
+      "situation": "城頭忽然傳來悠長羌笛聲，曲調滄桑飄蕩整片曠野。",
+      "optionA": "靜聽完曲不打斷",
+      "outcomeA": "連燥動的馬群都安靜下來，夜色裡竟多了分肅穆。",
+      "optionB": "軍中號手吹角回",
+      "outcomeB": "一柔一剛隔空應和，兩軍帳下聽者都不禁動容。"
+    },
+    {
+      "id": "mr_58",
+      "terrain": "城下",
+      "seasonWeather": "春午晴朗",
+      "personality": "節儉",
+      "situation": "城郊田邊還散落著幾束割下沒來得及搬走的乾稻草。",
+      "optionA": "派人收作馬匹草",
+      "outcomeA": "戰馬吃得格外滿足，節省了隊裡隨身帶的備用料。",
+      "optionB": "留在原處免爭執",
+      "outcomeB": "不取民田一草一穗，城牆上不少雙眼睛默默看著。"
+    },
+    {
+      "id": "mr_59",
+      "terrain": "城下",
+      "seasonWeather": "夏夜雷光",
+      "personality": "果決",
+      "situation": "烏雲壓低電光閃爍，眼看一場滂沱夏雨馬上就要傾下。",
+      "optionA": "加挖營地排水溝",
+      "outcomeA": "大雨傾盆而下時帳內乾爽，兵卒們安然避過濕冷。",
+      "optionB": "將軍械抬上高坡",
+      "outcomeB": "所有弓弦與盾牌護得妥妥當當，雨停即可整軍續戰。"
+    },
+    {
+      "id": "mr_60",
+      "terrain": "城下",
+      "seasonWeather": "冬雪紛飛",
+      "personality": "愛面子",
+      "situation": "城門上幾個守卒正指著營帳方向竊笑，不知在議論什麼。",
+      "optionA": "立刻檢視旗幟整",
+      "outcomeA": "發現大旗被雪壓歪半截，連忙扶正重展軍威氣勢。",
+      "optionB": "沉住氣裝作未見",
+      "outcomeB": "兵卒們默默挺直胸膛巡營，反倒把對方氣勢壓低。"
     }
   ]
 }
