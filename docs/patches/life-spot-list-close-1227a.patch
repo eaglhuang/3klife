@@ -1,0 +1,104 @@
+From 54ff077528987b0780f4ac3649db44a27f0c5d86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:33:42 +0000
+Subject: [PATCH] =?UTF-8?q?fix(life):=20=E7=86=B1=E9=BB=9E=E6=B8=85?=
+ =?UTF-8?q?=E5=96=AE=E5=9C=A8=E5=B0=BA=E5=AF=B8=E6=94=B9=E8=AE=8A=E6=99=82?=
+ =?UTF-8?q?=E6=94=B6=E6=8E=89=E3=80=81=E8=BF=94=E5=9B=9E=E9=8D=B5=E5=8F=AF?=
+ =?UTF-8?q?=E9=97=9C?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   | 14 ++++++++++-
+ tests/LifeSpotListClose.test.ts               | 23 +++++++++++++++++++
+ 2 files changed, 36 insertions(+), 1 deletion(-)
+ create mode 100644 tests/LifeSpotListClose.test.ts
+
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 506b13cfa..7ecb92b01 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -11,6 +11,7 @@
+  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+  */
++import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
+ import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+ import { LifeFirstGuideView } from './LifeFirstGuideView';
+@@ -776,6 +777,8 @@ export class LifeProtoScene extends Component {
+     private spotListBtn: Node | null = null;
+     private spotListLabel: Label | null = null;
+     private spotListRest: PracticeSpot[] = [];
++    /** 開著的「這裡能做什麼」清單的收合；沒開是 null */
++    private closeSpotList: (() => void) | null = null;
+     private walletHud: WalletHud | null = null;
+     private topBar: LifeStreetTopBar | null = null;
+     private talk: LifeStreetStory | null = null;
+@@ -4172,7 +4175,14 @@ export class LifeProtoScene extends Component {
+         const L = venueListSheet(w, h, this.spotListRest.length);
+         const font = Math.round(18 * unitOf(w, h));
+         const panel = newUiNode(SHOP_PANEL, this.node);
+-        const close = (): void => { if (panel.isValid) panel.destroy(); };
++        const close = (): void => {
++            offBack();
++            if (this.closeSpotList === close) this.closeSpotList = null;
++            if (panel.isValid) panel.destroy();
++        };
++        // 返回鍵只收清單
++        const offBack = bindUiBackRequested(services().event, () => { close(); return true; });
++        this.closeSpotList = close;
+         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 120));
+         placeBox(scrim, -w / 2, -h / 2, w, h);
+         onTapButton(scrim, close);
+@@ -5761,6 +5771,7 @@ export class LifeProtoScene extends Component {
+             this.w = cs.width;
+             this.h = cs.height;
+             this.streetActs.stopAll();
++            this.closeSpotList?.();
+             this.relayout();
+             this.reseatActors();
+             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖
+@@ -6740,6 +6751,7 @@ export class LifeProtoScene extends Component {
+      * 節點已銷毀（isValid 為 false）的頭像不還池、不再碰節點；貼圖 decRef 每張只做一次。
+      */
+     public onDestroy(): void {
++        this.closeSpotList?.();
+         const step = (name: string, fn: () => void): void => {
+             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
+         };
+diff --git a/tests/LifeSpotListClose.test.ts b/tests/LifeSpotListClose.test.ts
+new file mode 100644
+index 000000000..c3beeaae0
+--- /dev/null
++++ b/tests/LifeSpotListClose.test.ts
+@@ -0,0 +1,23 @@
++/** 「這裡能做什麼」清單：畫面尺寸一變就收掉、返回鍵關清單 */
++import { TestSuite, assert } from './TestRunner';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++
++export function createLifeSpotListCloseSuite(): TestSuite {
++  const suite = new TestSuite('熱點清單收合');
++  const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8').replace(/\r\n/g, '\n');
++  const between = (from: string, to: string): string => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from)));
++
++  suite.test('尺寸改變時在重排前收掉舊清單', () => {
++    const resize = between('Math.abs(cs.width - this.w) > 0.5', 'this.relayout();');
++    assert.isTrue(resize.includes('this.closeSpotList?.();'));
++  });
++  suite.test('清單開著時接返回鍵，收掉就解除；離場也收', () => {
++    const open = between('private openSpotList(): void {', 'private hideSpotList(): void {');
++    assert.isTrue(open.includes('bindUiBackRequested(services().event'));
++    assert.isTrue(open.includes('offBack();'));
++    assert.isTrue(between('public onDestroy(): void {', 'console.error').includes('this.closeSpotList?.()'));
++  });
++  return suite;
++}
+-- 
+2.43.0
+

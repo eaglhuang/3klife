@@ -1,0 +1,73 @@
+From 3460b76d600ddf1ad00829e8fbb841afe2608cdc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:33:42 +0000
+Subject: [PATCH] =?UTF-8?q?fix(battle):=20=E6=BC=94=E5=87=BA=2045=20?=
+ =?UTF-8?q?=E7=A7=92=E4=B8=8A=E9=99=90=E6=94=B9=E7=AE=97=E5=AF=A6=E9=9A=9B?=
+ =?UTF-8?q?=E7=A7=92=E6=95=B8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/battle/views/TurnFlowManager.ts |  4 +++-
+ tests/TurnAdvanceNeverStuck.test.ts            | 15 +++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index 02790580d..0414d9c1e 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -1,4 +1,5 @@
+ import { appendLogTr } from './BattleLogAppend';
++import { effectiveBattleScale, isBattlePaused } from '../../core/systems/BattleTimeScale';
+ import { SkillSourceType } from '../../shared/SkillRuntimeContract';
+ import { shouldAutoAcceptDuel } from '../../core/systems/DuelOddsEstimate';
+ import { battleCellLabel } from '../shared/BattleDamageSourceLabel';
+@@ -158,7 +159,8 @@ export class TurnFlowManager {
+       if (c.isAdvancingTurn && this._advanceTurnGeneration === gen) {
+         // 奧義 cut-in 與單挑同理：演出不算在安全時限內，演出結束後重新給一段完整時限（PROG-2-9352）
+         if (c.isDuelPanelActive || c.isUltCutinActive) {
+-          if (!this._duelDecisionPending) presentationWaitedSec += 1;
++          // 這裡的 1 秒是遊戲秒；加速時換回實際秒數，上限才不會跟著變短
++          if (!this._duelDecisionPending) presentationWaitedSec += 1 / (isBattlePaused() ? 1 : effectiveBattleScale());
+           // 演出旗標自己卡死（演出的 Promise 永不回來）時不能無限等：超過上限就強制放掉旗標並解鎖（PROG-2-9404）
+           if (presentationWaitedSec >= BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec) {
+             UCUFLogger.warn(LogCategory.BATTLE, `[TurnFlowManager] 單挑／奧義演出超過 ${BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec}s 仍未結束，強制放掉演出旗標並解鎖`);
+diff --git a/tests/TurnAdvanceNeverStuck.test.ts b/tests/TurnAdvanceNeverStuck.test.ts
+index 91f5682b2..5f17c0c87 100644
+--- a/tests/TurnAdvanceNeverStuck.test.ts
++++ b/tests/TurnAdvanceNeverStuck.test.ts
+@@ -17,6 +17,7 @@ import { BattleUIBridge, createBattleSceneContext } from '../assets/scripts/batt
+ import { BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from '../assets/scripts/battle/views/BattlePresentationTiming';
+ import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+ // Cocos view 模組使用 CLI register-cc-test-stub；不將整個 Editor UI 型別樹引入 headless tsconfig。
++const { setBattleTimeScale } = require('../assets/scripts/core/systems/BattleTimeScale');
+ const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
+ 
+ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+@@ -134,6 +135,20 @@ export function createTurnAdvanceNeverStuckSuite(): TestSuite {
+         assert.isFalse(ctx.isDuelPanelActive);
+     });
+ 
++    suite.test('演出上限算實際秒數：×2 速時不會只剩一半時間', () => {
++        const { ctx, clock, flow } = setupFlow();
++        setBattleTimeScale(2);
++        try {
++            flow.onEndTurn();
++            ctx.isUltCutinActive = true;
++            // FakeClock 走的是遊戲秒：×2 時實際 40 秒＝遊戲 80 秒
++            clock.advance((BATTLE_TURN_FLOW_TIMING.presentationMaxWaitSec - 5) * 2);
++            assert.isTrue(ctx.isAdvancingTurn, '實際時間還沒到上限');
++            clock.advance(60);
++            assert.isFalse(ctx.isAdvancingTurn);
++        } finally { setBattleTimeScale(1); }
++    });
++
+     suite.test('回合階段執行丟錯：略過該階段，狀態機不卡在結算中', () => {
+         const orchestrator = new BattleRuntimeOrchestrator({ resolveTurnPlan: (plan: readonly any[]) => plan } as any);
+         const ran: string[] = [];
+-- 
+2.43.0
+

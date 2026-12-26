@@ -1,0 +1,112 @@
+From 4aa9913a7ecf7c671ef8c49b6e917f7b48504637 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:45:44 +0000
+Subject: [PATCH] =?UTF-8?q?test(ui):=20=E8=87=AA=E7=95=AB=E5=AE=88?=
+ =?UTF-8?q?=E9=96=80=E6=94=B9=E6=88=90=E7=9C=9F=E7=9A=84=E6=8E=83=E5=85=A8?=
+ =?UTF-8?q?=E5=B0=88=E6=A1=88=EF=BC=88=E8=88=87=E5=91=BD=E4=BB=A4=E5=88=97?=
+ =?UTF-8?q?=E5=90=8C=E4=B8=80=E5=A5=97=E5=9F=BA=E6=BA=96=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/UiSelfDrawGuard.test.ts   | 13 +++++++++++++
+ tools_node/check-ui-selfdraw.js | 20 ++++++++++++++------
+ 2 files changed, 27 insertions(+), 6 deletions(-)
+
+diff --git a/tests/UiSelfDrawGuard.test.ts b/tests/UiSelfDrawGuard.test.ts
+index cbe37c2b5..1d25de033 100644
+--- a/tests/UiSelfDrawGuard.test.ts
++++ b/tests/UiSelfDrawGuard.test.ts
+@@ -1,11 +1,16 @@
+ /**
+  * UiSelfDrawGuard.test.ts — 自畫底、自建按鈕的偵測規則（PROG-2-12785）。
+  */
++import * as fs from 'fs';
++import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ interface Change { file: string; id: string; was: number; now: number }
+ interface Guard {
+     scanSource(source: string): Record<string, number>;
++    checkProject(baseline: { allow?: Array<{ file: string; reason?: string }>; perFile: Record<string, Record<string, number>> }): { blocked: Change[] };
++    formatChange(change: Change): string;
++    FIX_HINT: string;
+     compare(current: Record<string, Record<string, number>>, base: Record<string, Record<string, number>>): { added: Change[]; reduced: Change[] };
+ }
+ 
+@@ -40,5 +45,13 @@ export function createUiSelfDrawGuardSuite(): TestSuite {
+         assert.equals('a K2', reduced.map((x) => `${x.file} ${x.id}`).join());
+     });
+ 
++    suite.test('全專案沒有新增自畫底或自建按鈕（和命令列同一套基準；B2 只警告不擋）', () => {
++        const baseline = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools_node/ui-selfdraw-baseline.json'), 'utf8'));
++        const noReason = (baseline.allow ?? []).filter((a: { reason?: string }) => !a.reason || !a.reason.trim()).map((a: { file: string }) => a.file);
++        assert.equals('', noReason.join(), '允許名單缺理由');
++        const lines = guard.checkProject(baseline).blocked.map(guard.formatChange);
++        assert.equals(0, lines.length, `新增了自畫底或自建按鈕（代號　原數 -> 現數）：\n${lines.join('\n')}\n${guard.FIX_HINT}`);
++    });
++
+     return suite;
+ }
+diff --git a/tools_node/check-ui-selfdraw.js b/tools_node/check-ui-selfdraw.js
+index a0cd0ffab..669c0c3a7 100644
+--- a/tools_node/check-ui-selfdraw.js
++++ b/tools_node/check-ui-selfdraw.js
+@@ -81,6 +81,16 @@ function compare(current, base) {
+   return { added, reduced };
+ }
+ 
++const FIX_HINT = '改用 assets/scripts/ui/kit/ 的共用元件，用法見 docs/ui-ux/ui-kit-interface.md；血條、地圖這類合理用法請 UIUX專家加入 allow。';
++const formatChange = (x) => `  ${x.file}  [${x.id} ${RULE_BY_ID.get(x.id).desc}]  ${x.was} -> ${x.now}`;
++
++/** 掃全專案並和基準比對；命令列與守門測試共用同一套（blocked 不含只警告的代號） */
++function checkProject(baseline) {
++  const current = scanProject(baseline && baseline.allow ? baseline.allow : []);
++  const { added, reduced } = compare(current, baseline ? baseline.perFile : {});
++  return { current, added, reduced, blocked: added.filter((x) => !RULE_BY_ID.get(x.id).warn) };
++}
++
+ function main(argv) {
+   const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : null;
+   const allow = (baseline && baseline.allow) || [];
+@@ -90,7 +100,7 @@ function main(argv) {
+     console.error(`[ui-selfdraw] 允許名單缺理由：${noReason.map((a) => a.file).join('、')}`);
+     return 1;
+   }
+-  const current = scanProject(allow);
++  const { current, added, reduced, blocked } = checkProject(baseline);
+   if (argv.includes('--list')) {
+     const both = Object.entries(current).filter(([, c]) => (c.B1 || c.B2 || c.B3) && (c.K1 || c.K2));
+     for (const [file, c] of both) console.log(`${file}  ${JSON.stringify(c)}`);
+@@ -99,9 +109,7 @@ function main(argv) {
+     if (migrate.length > 0) console.log(`[ui-selfdraw] 等換共用元件：\n${migrate.map((f) => `  ${f}  ${notes[f].reason}`).join('\n')}`);
+     return 0;
+   }
+-  const { added, reduced } = compare(current, baseline ? baseline.perFile : {});
+-  const blocked = added.filter((x) => !RULE_BY_ID.get(x.id).warn);
+-  const line = (x) => `  ${x.file}  [${x.id} ${RULE_BY_ID.get(x.id).desc}]  ${x.was} -> ${x.now}`;
++  const line = formatChange;
+ 
+   if (argv.includes('--update')) {
+     if (baseline && blocked.length > 0) {
+@@ -122,7 +130,7 @@ function main(argv) {
+   if (warned.length > 0) console.log(`[ui-selfdraw] 警告（不擋）：\n${warned.map(line).join('\n')}`);
+   if (blocked.length > 0) {
+     console.error(`[ui-selfdraw] 失敗，新增了自畫底或自建按鈕：\n${blocked.map(line).join('\n')}`);
+-    console.error('改用 assets/scripts/ui/kit/ 的共用元件，用法見 docs/ui-ux/ui-kit-interface.md；血條、地圖這類合理用法請 UIUX專家加入 allow。');
++    console.error(FIX_HINT);
+     return 1;
+   }
+   console.log(`[ui-selfdraw] 通過，沒有新增${reduced.length > 0 ? `；減少 ${reduced.length} 處，可執行 --update 下調基準` : ''}`);
+@@ -131,4 +139,4 @@ function main(argv) {
+ 
+ if (require.main === module) process.exit(main(process.argv.slice(2)));
+ 
+-module.exports = { scanSource, compare, RULES };
++module.exports = { scanSource, compare, checkProject, formatChange, FIX_HINT, RULES };
+-- 
+2.43.0
+
