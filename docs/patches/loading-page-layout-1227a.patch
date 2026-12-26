@@ -133,7 +133,7 @@ index 000000000..724e41b40
 \ No newline at end of file
 diff --git a/assets/scripts/ui/loading/LoadingHeroPage.ts b/assets/scripts/ui/loading/LoadingHeroPage.ts
 new file mode 100644
-index 000000000..5ba3bf6e1
+index 000000000..5bb5809d1
 --- /dev/null
 +++ b/assets/scripts/ui/loading/LoadingHeroPage.ts
 @@ -0,0 +1,172 @@
@@ -270,7 +270,7 @@ index 000000000..5ba3bf6e1
 +        this._bar.fill();
 +        // 有真百分比時用現有四語鍵；總數未知時照呼叫端的字
 +        const label = this._progress.label.includes('%')
-+            ? uiString({ key: 'ui.mingjing.loading.progress', zhTW: '載入中 {0}%', args: [Math.floor(this._progress.ratio * 100)] })
++            ? uiString({ key: 'ui.mingjing.loading.progress', zhTW: '載入中 {0}%', args: [String(Math.floor(this._progress.ratio * 100))] })
 +            : this._progress.label;
 +        uiWrite(this._percent, label, at(css.percent), LOADING_HERO.text);
 +        uiInk(this._percent, uiMaterial(this._percent.node), true);
