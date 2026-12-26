@@ -57,6 +57,60 @@ export function createHallOneOnly1227cSuite(): TestSuite {
         assert.isFalse(reloader.hasPending);
     });
 
+    suite.test('開著確認窗轉手機：尺寸照換但不蓋遮罩；關掉後才蓋、才重載', () => {
+        const manager = require('../assets/scripts/ui/core/OrientationManager');
+        const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
+        const { confirmModalNodeName } = require('../assets/scripts/ui/components/ConfirmModalLogic');
+        let gate: (to?: 'portrait' | 'landscape') => boolean = () => false;
+        const original = manager.setOrientationReloadGate;
+        manager.setOrientationReloadGate = (g: typeof gate) => { gate = g; };
+        const covers: string[] = [];
+        let open = [confirmModalNodeName('x')];
+        const scene = Object.create(LobbyScene.prototype);
+        Object.assign(scene, {
+            _ready: true, _hallMountsDone: true, _advancingSeason: false, _seasonPopupQueue: null, _seasonFlowPending: false, _autoPopups: null,
+            _rewardScreen: null, _eventModals: { isIdle: () => true }, _isOpeningInProgress: () => false, _builtOrientation: 'landscape',
+            _activeCanvasHostNames: () => ['LobbyHallHost', ...open], _overlayChildren: () => [], _hostRebuildsOnRotate: () => false,
+            _coverForRotation: (to: string) => covers.push(to),
+        });
+        try { scene._installReloadGate(); } finally { manager.setOrientationReloadGate = original; }
+        assert.isTrue(gate('portrait'), '確認窗自己會重排，尺寸照換');
+        assert.isFalse(gate(), '開著確認窗不重載');
+        assert.equals('landscape', covers.join(), '不重載就不蓋（傳原方向＝掀開）');
+        open = [];
+        assert.isTrue(gate(), '關掉後可以補重載');
+        covers.length = 0;
+        gate('portrait');
+        assert.equals('portrait', covers.join());
+    });
+
+    suite.test('教學中壓著的紅顏／子嗣通知，換一份大廳後照樣發一次', () => {
+        const { LobbyOpeningPanels } = require('../assets/scripts/ui/core/LobbyOpeningPanels');
+        const { heldOpeningNotices, clearHeldOpeningNotices } = require('../assets/scripts/ui/core/HeldOpeningNotices');
+        heldOpeningNotices.beauty = '貂蟬';
+        heldOpeningNotices.starterYouth = '阿斗';
+        const got: string[] = [];
+        const ports = (ready: boolean) => ({ canNotifyBeauty: () => ready, notifyBeauty: (n: string) => got.push(n), notifyStarterYouth: (n: string) => got.push(n) });
+        new LobbyOpeningPanels(ports(false)).flushPendingBeauty();
+        assert.equals('', got.join());
+        const next = new LobbyOpeningPanels(ports(true));
+        next.flushPendingBeauty();
+        next.flushPendingBeauty();
+        assert.equals('貂蟬,阿斗', got.join());
+        heldOpeningNotices.beauty = '舊局';
+        clearHeldOpeningNotices();
+        next.flushPendingBeauty();
+        assert.equals('貂蟬,阿斗', got.join(), '清掉後不帶到下一局');
+    });
+
+    suite.test('短橫屏進行中任務條讓開左側圖示鈕；直拿不動', () => {
+        const { clearOfSideIcons } = require('../assets/scripts/ui/kit/UiRunningBar');
+        const bar = { x: 20, y: 302, w: 1900, h: 122 };
+        const wide = clearOfSideIcons(bar, 2337, 1080);
+        assert.isTrue(wide.x >= 160 && wide.x + wide.w === bar.x + bar.w);
+        assert.equals(20, clearOfSideIcons(bar, 1080, 2337).x);
+    });
+
     suite.test('底圖：主題圖載好前藏著，載好（或載失敗）才亮', () => {
         const root = new Node('root');
         const bg = new Node('bg');

@@ -1,4 +1,5 @@
 // @spec-source → 新手開場規格書 OPEN-05 / PROG-2-9010
+import { heldOpeningNotices } from './HeldOpeningNotices';
 import type { Node } from 'cc';
 import type { GameSession } from '../../core/managers/GameSession';
 import type { GachaConfig } from '../../core/models/GachaConfig';
@@ -91,8 +92,6 @@ export class LobbyOpeningPanels {
     private _destiny: DestinyOpeningController | null = null;
     /** 宿命池畫面節點（轉蛋結果畫面的宿主） */
     private _destinyNode: Node | null = null;
-    private _pendingBeauty: string | null = null;
-    private _pendingStarterYouth: string | null = null;
     /** 宿命池開局後已推進開場；只推進一次 */
     private _destinyAdvanced = false;
 
@@ -135,14 +134,14 @@ export class LobbyOpeningPanels {
     /** 與季報共用宿主的開場守衛；出場介紹或教學未結束時保留通知。 */
     public flushPendingBeauty(): void {
         if (this._ports.canNotifyBeauty?.() === false) return;
-        if (this._pendingBeauty) {
-            const name = this._pendingBeauty;
-            this._pendingBeauty = null;
+        if (heldOpeningNotices.beauty) {
+            const name = heldOpeningNotices.beauty;
+            heldOpeningNotices.beauty = null;
             this._ports.notifyBeauty(name);
         }
-        if (this._pendingStarterYouth) {
-            const childName = this._pendingStarterYouth;
-            this._pendingStarterYouth = null;
+        if (heldOpeningNotices.starterYouth) {
+            const childName = heldOpeningNotices.starterYouth;
+            heldOpeningNotices.starterYouth = null;
             this._ports.notifyStarterYouth?.(childName);
         }
     }
@@ -269,11 +268,11 @@ export class LobbyOpeningPanels {
                 const beautyId = this._destiny?.beautyId;
                 const beautyName = beautyId ? this._ports.generals().find(g => g.id === beautyId)?.name : null;
                 if (beautyName) {
-                    this._pendingBeauty = beautyName;
+                    heldOpeningNotices.beauty = beautyName;
                 }
                 const starterChild = session.roster.find(g => isYouthGeneral(g));
                 if (starterChild) {
-                    this._pendingStarterYouth = starterChild.name;
+                    heldOpeningNotices.starterYouth = starterChild.name;
                 }
                 this.flushPendingBeauty();
                 this._ports.refreshSeasonHud();
