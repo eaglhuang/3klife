@@ -7832,13 +7832,21 @@ export class LobbyScene extends Component {
     private async _mountMarriageProposalPopup(): Promise<void> {
         const gacha = this._localGachaService;
         const controller = new MarriageProposalPopupController({
+            translate: (key, fallback) => { const v = services().i18n.t(key); return v && v !== key ? v : fallback; },
             session: services().session,
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
         });
         this._marriageProposal = controller;
         const respond = (accept: boolean): void => { void this._onClickMarriageProposal(accept); };
         this._marriageProposalHost = await this._mountPreviewScreenHost('MarriageProposalHost', 'marriage-proposal-screen', [
-            { buttonId: 'btnCloseMp', handler: () => { if (this._marriageProposalHost) this._marriageProposalHost.node.active = false; } },
+            { buttonId: 'btnCloseMp', handler: () => {
+                if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
+                // 沒回就關掉：信箱留一則「有人前來提親」亮紅點，點「去看看」再開
+                if (this._marriageProposal?.hasPending()) {
+                    this._dropMarriageWaitingNotes();
+                    this._fileWaitingNote(['marriage']);
+                }
+            } },
             { buttonId: 'btnAcceptMp', handler: () => { respond(true); } },
             { buttonId: 'btnDeclineMp', handler: () => { respond(false); } },
             { buttonId: 'btnCycleMpStat', handler: () => { controller.cycleProbeStat(); this._refreshMarriageProposalPopup(); } },
@@ -7847,13 +7855,18 @@ export class LobbyScene extends Component {
         this._marriageProposalHost.node.on(Node.EventType.SIZE_CHANGED, this._reflowMarriageProposal, this);
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.MarriageProposal, () => { this._openMarriageProposalPopupIfPending(); }),
+            services().event.on(GAME_SESSION_EVENTS.MarriageProposalVoided, (payload?: unknown) => {
+                if (this._marriageProposalHost) this._marriageProposalHost.node.active = false;
+                const text = services().i18n.t('ui.marriage.voided', String(payload ?? ''));
+                this._showToast(text && text !== 'ui.marriage.voided' ? text : `${String(payload ?? '')}已不在議親之列，這門提親作罷。`);
+            }),
         );
     }
 
     private _openMarriageProposalPopupIfPending(): void {
         if (this._marriageHeld()) return;
         const host = this._marriageProposalHost;
-        if (!host || !this._marriageProposal?.hasPending()) {
+        if (!host || !this._marriageProposal?.refreshPending()) {
             return;
         }
         if (this._windows.hold('marriage', () => this._openMarriageProposalPopupIfPending())) return;
@@ -7890,12 +7903,24 @@ export class LobbyScene extends Component {
         }
     }
 
+    /** 清掉舊的「有人前來提親」紀要：回覆後不留，稍後再關時重新亮紅點 */
+    private _dropMarriageWaitingNotes(): void {
+        const session = services().session;
+        for (const note of session.seasonDigest) {
+            if (note.id.startsWith('waiting-marriage-')) session.dismissSeasonDigest(note.id);
+        }
+        this._mindPanel?.refresh();
+    }
+
     private async _onClickMarriageProposal(accept: boolean): Promise<void> {
         if (!this._marriageProposal) {
             return;
         }
         try {
-            await this._marriageProposal.respond(accept);
+            if (await this._marriageProposal.respond(accept)) {
+                this._dropMarriageWaitingNotes();
+                void services().session.save().catch(() => undefined);
+            }
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 回覆提親失敗', error);
             services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '回覆提親失敗', duration: 2.5 });

@@ -112,10 +112,58 @@ export function createMarriageProposalSuite(): TestSuite {
         assert.equals('false,false,false,true', seasons.join());
     });
 
+    suite.test('舊的提親沒回覆，下個年末不擲新的也不清掉', async () => {
+        const roster = [person('a', '男', 30, 50)];
+        const { session } = build(roster, 2);
+        const old = proposalOf(roster) as MarriageProposal;
+        setProposal(session, old);
+        for (let i = 0; i < 4; i++) await session.advanceSeason();
+        assert.equals(old, session.marriageProposal);
+    });
+
     suite.test('門第不足時年末也不提親', async () => {
         const { session } = build([person('a', '男', 30, 50)], 1);
         for (let i = 0; i < 4; i++) await session.advanceSeason();
         assert.equals(null, session.marriageProposal);
+    });
+
+    suite.test('對象過世、離開名冊或已成家：作廢並通知；應允不收人不收錢；正常對象不動', async () => {
+        for (const spoil of ['dead', 'gone', 'married', 'bred'] as const) {
+            const roster = [person('a', '男', 20, 50), person('z', '男', 40, 10)];
+            const { session, store } = build(roster, 2);
+            setProposal(session, proposalOf([roster[0]]));
+            assert.equals(null, session.voidStaleMarriageProposal());
+            const swap = (list: GeneralConfig[]) => { (session as unknown as { _roster: unknown })._roster = new InMemoryRosterStore(list); };
+            if (spoil === 'dead') swap([{ ...roster[0], status: 'dead' } as GeneralConfig, roster[1]]);
+            else if (spoil === 'gone') swap([roster[1]]);
+            else if (spoil === 'married') (session as unknown as { _isMarried: (id: string) => boolean })._isMarried = () => true;
+            else swap([{ ...roster[0], breedingCount: 1 } as GeneralConfig, roster[1]]);
+            let gold = 0;
+            assert.isFalse((await session.respondMarriageProposal(true, (n) => { gold += n; })).ok, spoil);
+            assert.equals(0, gold);
+            assert.equals(null, session.marriageProposal);
+            assert.isFalse(store.getAll().some((g) => g.id === 'suitor-1'));
+        }
+    });
+
+    suite.test('配偶已滿：應允鈕不可按並寫原因，婉拒可按', () => {
+        const proposal = proposalOf([person('a', '男', 20, 50)]);
+        const view = new MarriageProposalPopupController({
+            session: {
+                marriageProposal: proposal, spouseSlotsFull: true, itemCount: () => 0, isStatProbed: () => false,
+                probeStat: async () => false, respondMarriageProposal: async () => ({ ok: false }),
+            },
+            grantGold: () => undefined,
+        }).getView();
+        assert.isFalse(view.enabled.btnAcceptMp);
+        assert.isTrue(view.enabled.btnDeclineMp);
+        assert.equals('配偶名額已滿，只能婉拒。', view.texts.mpNotice);
+    });
+
+    suite.test('沒回就關掉：信箱留一則等回覆；回覆通道接著同一個彈窗', () => {
+        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+        assert.isTrue(lobby.includes("this._fileWaitingNote(['marriage'])"));
+        assert.isTrue(lobby.includes("case 'marriage': this._openMarriageProposalPopupIfPending(); break;"));
     });
 
     suite.test('應允：對象進名冊、收聘禮、提親清掉', async () => {

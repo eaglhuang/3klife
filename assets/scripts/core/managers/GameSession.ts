@@ -79,6 +79,7 @@ import { backfillTallyTroopTypes, mainTroopTypeOf } from '../systems/TigerTally'
 import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, OPENING_TRAVEL_TARGET_ID, type CountdownState } from '../systems/CountdownManager';
 import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
 import { AGE_PER_SEASON, ageGeneralsOneSeason, AgingEvent, GENERAL_STATUS_DEAD, isGeneralDead, RandomSource, RETIREMENT_AGE } from '../systems/GeneralAging';
+import { isYuedanCandidate } from '../systems/YuedanReview';
 import { applyWarInjury } from '../systems/WarInjury';
 import { settleStageSalvage } from '../systems/StageSalvageSettlement';
 import type { SalvageTotals } from '../systems/StrategistHud';
@@ -622,6 +623,8 @@ export const GAME_SESSION_EVENTS = {
     /** payload: DaughterAwaitingRoute[]（年末剛滿 14 歲、還活著的女兒，PROG-2-1787） */
     DaughterComingOfAge: 'game-session-daughter-coming-of-age',
     MarriageProposal: 'game-session-marriage-proposal',
+    /** 提親對象已過世或已成家，提親作廢（payload：對象名） */
+    MarriageProposalVoided: 'game-session-marriage-proposal-voided',
     /** payload: AgingEvent（type = reached-retirement-age） */
     GeneralReachedRetirementAge: 'game-session-general-retirement-age',
     /** payload: AgingEvent（type = died） */
@@ -4924,6 +4927,10 @@ export class GameSession implements AcademyRecordPort {
 
     /** 回覆提親：應允時對象進名冊、聘禮走 grantGold；婉拒只清掉提親。成功時存檔（若有開啟） */
     public async respondMarriageProposal(accept: boolean, grantGold: (amount: number) => void): Promise<{ ok: boolean; general?: GeneralConfig }> {
+        if (this.voidStaleMarriageProposal() !== null) {
+            if (this._autoSave && this._save) await this.save();
+            return { ok: false };
+        }
         const proposal = this._marriageProposal;
         if (!proposal) return { ok: false };
         const general = accept ? buildSuitorGeneral(proposal) : undefined;
@@ -4941,6 +4948,27 @@ export class GameSession implements AcademyRecordPort {
         }
         if (this._autoSave && this._save) await this.save();
         return { ok: true, general };
+    }
+
+    /** 提親對象還能不能結親；已過世、離開名冊或已成家就作廢並回傳對象名，否則回 null（名冊還沒載入時不動） */
+    public voidStaleMarriageProposal(): string | null {
+        const proposal = this._marriageProposal;
+        const roster = this._roster.getAll();
+        if (!proposal || roster.length === 0) return null;
+        const target = roster.find((g) => g.id === proposal.targetId);
+        if (target && isYuedanCandidate(target) && !this._isMarried(target.id)) return null;
+        this._marriageProposal = null;
+        this._emit(GAME_SESSION_EVENTS.MarriageProposalVoided, proposal.targetName);
+        return proposal.targetName;
+    }
+
+    private _isMarried(generalId: string): boolean {
+        return this.isSpouse(generalId) || this._lifeKin(this._roster.getAll()).spouseOf(generalId).length > 0;
+    }
+
+    /** 配偶名額已滿：提親只能婉拒 */
+    public get spouseSlotsFull(): boolean {
+        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, 1);
     }
 
     public get clanTier(): ClanTier {
@@ -9325,10 +9353,11 @@ export class GameSession implements AcademyRecordPort {
         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
-        // 新提親取代去年沒回覆的；同樣不消耗主亂數
+        // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
         if (advance.yearEnded) {
             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
-            this._marriageProposal = rollMarriageProposal(this._roster.getAll(), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
+            this.voidStaleMarriageProposal();
+            this._marriageProposal ??= rollMarriageProposal(this._roster.getAll().filter((g) => !this._isMarried(g.id)), this._clanTier, `suitor-${governanceSeason}`, remarkRandomOf(`marriage|${governanceSeason}|${this._seeded.snapshot().state}`), this._familySynergy);
         }
         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;

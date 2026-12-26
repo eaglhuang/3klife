@@ -29,9 +29,16 @@ export interface MarriageProposalPopupDeps {
         itemCount(itemId: string): number;
         isStatProbed(generalId: string, stat: RumorStatKey): boolean;
         probeStat(generalId: string, stat: RumorStatKey): Promise<boolean>;
+        /** 配偶名額已滿 */
+        readonly spouseSlotsFull?: boolean;
+        /** 對象過世或已成家就作廢 */
+        voidStaleMarriageProposal?(): string | null;
     };
+    translate?: (key: string, fallback: string) => string;
     grantGold: (amount: number) => void;
 }
+
+const SPOUSE_FULL_TEXT = '配偶名額已滿，只能婉拒。';
 
 export class MarriageProposalPopupController {
     private _notice = '';
@@ -45,6 +52,12 @@ export class MarriageProposalPopupController {
 
     open(): void {
         this._notice = '';
+    }
+
+    /** 打開前先確認對象還在議親之列 */
+    refreshPending(): boolean {
+        this._deps.session.voidStaleMarriageProposal?.();
+        return this.hasPending();
     }
 
     async respond(accept: boolean): Promise<boolean> {
@@ -81,6 +94,9 @@ export class MarriageProposalPopupController {
         const showAlliance = kinshipScanVisible(displayStage);
         const proposal = session.marriageProposal;
         const stat = this._probeStat;
+        const full = proposal !== null && session.spouseSlotsFull === true;
+        const fullText = 'ui.marriage.spouse_full';
+        const fullNotice = full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
         return {
@@ -91,7 +107,7 @@ export class MarriageProposalPopupController {
                 mpLine: proposal ? marriageProposalLine(proposal, showAlliance) : '',
                 mpSuitor: proposal ? marriageSuitorLine(proposal) : '',
                 mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage)) : '',
-                mpNotice: this._notice,
+                mpNotice: this._notice || fullNotice,
                 acceptMpLabel: proposal ? marriageAcceptLabel(proposal) : '應允',
                 declineMpLabel: '婉拒',
                 cycleMpStatLabel: `細查維度：${rumorRouteName(stat)}`,
@@ -107,7 +123,7 @@ export class MarriageProposalPopupController {
             },
             enabled: {
                 btnCloseMp: true,
-                btnAcceptMp: proposal !== null,
+                btnAcceptMp: proposal !== null && !full,
                 btnDeclineMp: proposal !== null,
                 btnCycleMpStat: proposal !== null,
                 btnProbeMpStat: probeVisible && proposal !== null && !probed && tokens >= STAT_PROBE_COST,
