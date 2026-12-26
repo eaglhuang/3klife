@@ -1,0 +1,351 @@
+From 6b8678ce6dfb5c8d90a379d6e95a234c90bb0326 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 10:37:36 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E9=BB=9E=E5=A4=A7=E5=BB=B3?=
+ =?UTF-8?q?=E6=AD=A6=E5=B0=87=E7=9A=84=E5=B0=8D=E7=99=BD=E6=94=B9=E4=B8=8D?=
+ =?UTF-8?q?=E9=80=8F=E6=98=8E=E6=B7=BA=E5=BA=95=E6=B7=B1=E5=AD=97=E3=80=81?=
+ =?UTF-8?q?=E5=B7=A6=E9=82=8A=E9=A0=AD=E5=83=8F=E3=80=81=E5=90=8D=E4=B8=8A?=
+ =?UTF-8?q?=E8=A9=9E=E4=B8=8B=E3=80=81=E9=9A=A8=E5=AD=97=E6=95=B8=E5=81=9C?=
+ =?UTF-8?q?=E7=95=99?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/shared/TalkDialogLayout.ts     |  46 ++++++++
+ .../scripts/shared/TalkDialogLayout.ts.meta   |   9 ++
+ .../scripts/ui/components/HallStageCrowd.ts   |  11 ++
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  |  21 ++--
+ assets/scripts/ui/kit/UiTalkDialog.ts         | 100 ++++++++++++++++++
+ assets/scripts/ui/kit/UiTalkDialog.ts.meta    |   9 ++
+ tests/TalkDialogLayout.test.ts                |  46 ++++++++
+ 7 files changed, 235 insertions(+), 7 deletions(-)
+ create mode 100644 assets/scripts/shared/TalkDialogLayout.ts
+ create mode 100644 assets/scripts/shared/TalkDialogLayout.ts.meta
+ create mode 100644 assets/scripts/ui/kit/UiTalkDialog.ts
+ create mode 100644 assets/scripts/ui/kit/UiTalkDialog.ts.meta
+ create mode 100644 tests/TalkDialogLayout.test.ts
+
+diff --git a/assets/scripts/shared/TalkDialogLayout.ts b/assets/scripts/shared/TalkDialogLayout.ts
+new file mode 100644
+index 000000000..ed84c269d
+--- /dev/null
++++ b/assets/scripts/shared/TalkDialogLayout.ts
+@@ -0,0 +1,46 @@
++/**
++ * TalkDialogLayout — 點大廳武將的對白框版面（使用者 iPhone 實機回報 1226）。
++ * 左頭像、右邊名在上詞在下；字至少 18 css px。座標以框中心為原點，單位是設計單位。
++ */
++export const TALK_FONT_CSS = 18;
++const PAD_CSS = 12;
++const FACE_CSS = 56;
++const LINE_CSS = 25;
++const CHOICE_CSS = 48;
++const MAX_LINES = 6;
++
++export interface TalkBox { x: number; y: number; w: number; h: number }
++
++export interface TalkDialogLayout {
++    w: number; h: number; font: number; lineHeight: number;
++    face: TalkBox; name: TalkBox; text: TalkBox; choices: TalkBox | null;
++}
++
++/** 顯示秒數：隨字數加長，至少 3 秒、最多 12 秒 */
++export function talkSeconds(text: string): number {
++    return Math.min(12, Math.max(3, 1.5 + Array.from(text).length * 0.2));
++}
++
++/** px＝1 css px 是幾個設計單位 */
++export function talkDialogLayout(maxWidth: number, px: number, text: string, hasChoices: boolean): TalkDialogLayout {
++    const w = Math.min(maxWidth - 2 * PAD_CSS * px, 460 * px);
++    const textW = w - (PAD_CSS * 3 + FACE_CSS) * px;
++    const cells = Array.from(text).reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2e80 ? 0.55 : 1), 0);
++    const columns = Math.max(1, Math.floor(textW / (TALK_FONT_CSS * px)));
++    const lines = Math.max(1, Math.min(MAX_LINES, Math.ceil(cells / columns)));
++    // Label 的行高取整數；框再留 0.3 行，避免 SHRINK 把字縮到 18 css px 以下
++    const lineHeight = Math.ceil(LINE_CSS * px);
++    const nameH = Math.ceil(lineHeight * 1.3);
++    const textH = Math.ceil((lines + 0.3) * lineHeight);
++    const body = Math.max(FACE_CSS * px, nameH + textH);
++    const h = body + (PAD_CSS * 2 + (hasChoices ? CHOICE_CSS : 0)) * px;
++    const top = h / 2 - PAD_CSS * px;
++    const textX = -w / 2 + (PAD_CSS * 2 + FACE_CSS) * px + textW / 2;
++    return {
++        w, h, font: Math.ceil(TALK_FONT_CSS * px), lineHeight,
++        face: { x: -w / 2 + (PAD_CSS + FACE_CSS / 2) * px, y: top - FACE_CSS * px / 2, w: FACE_CSS * px, h: FACE_CSS * px },
++        name: { x: textX, y: top - nameH / 2, w: textW, h: nameH },
++        text: { x: textX, y: top - nameH - textH / 2, w: textW, h: textH },
++        choices: hasChoices ? { x: 0, y: -h / 2 + CHOICE_CSS * px / 2 + 4 * px, w: w - 2 * PAD_CSS * px, h: CHOICE_CSS * px } : null,
++    };
++}
+diff --git a/assets/scripts/shared/TalkDialogLayout.ts.meta b/assets/scripts/shared/TalkDialogLayout.ts.meta
+new file mode 100644
+index 000000000..837bf5a17
+--- /dev/null
++++ b/assets/scripts/shared/TalkDialogLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "2e395e66-30e6-4e1f-a6fe-025429902c07",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/HallStageCrowd.ts b/assets/scripts/ui/components/HallStageCrowd.ts
+index 0cca4d5b5..09824b0a4 100644
+--- a/assets/scripts/ui/components/HallStageCrowd.ts
++++ b/assets/scripts/ui/components/HallStageCrowd.ts
+@@ -173,6 +173,17 @@ export class HallStageCrowd extends Component {
+     }
+ 
+     /** 某位武將的頭頂位置（舞台座標）；不在場回傳 null，對話泡泡定位用 */
++    /** 全場看得到的小人裡最高的頭頂（對白框放在它上面）；沒人回 null */
++    public topHeadY(): number | null {
++        let top: number | null = null;
++        for (const [id, head] of this._headPositions) {
++            if (this._actors.get(id)?.node.active === false) continue;
++            const y = head.y;
++            if (top === null || y > top) top = y;
++        }
++        return top;
++    }
++
+     public headPositionOf(generalId: string): { x: number; y: number } | null {
+         const head = this._headPositions.get(generalId);
+         return head ? { x: head.x, y: head.y } : null;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index d91ba866e..ab91e6b6f 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -40,6 +40,8 @@ import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
+ import { parseForcedWeather, resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
+ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../core/systems/HallWeather';
+ import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
++import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
++import { talkSeconds } from '../../shared/TalkDialogLayout';
+ import { HallStageCrowd } from '../components/HallStageCrowd';
+ import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
+ import type { HallPairPoint } from '../../core/systems/HallPairTalk';
+@@ -867,9 +869,10 @@ export class LobbyHallScreenBinder {
+         const content = input.onActorTap?.(generalId) ?? null;
+         const bubble = findUcufNode(this._screenRoot, 'lobby-hall-screen.bubble');
+         if (!content || !bubble) return undefined;
+-        const [nameLabel, textLabel] = bubble.children;
+-        const choiceRow = bubble.children.filter(child => child.children.length >= 2).pop();
+-        setText(nameLabel, `${content.name}：`);
++        const parts = bubble.children.filter(child => child.name !== UI_TALK_BACK);
++        const [nameLabel, textLabel] = parts;
++        const choiceRow = parts.filter(child => child.children.length >= 2).pop();
++        setText(nameLabel, content.name);
+         setText(textLabel, content.text);
+         if (choiceRow) {
+             choiceRow.active = !!content.volunteer;
+@@ -885,11 +888,14 @@ export class LobbyHallScreenBinder {
+         if (opened.previous && opened.previous !== generalId) this._crowd?.releaseActor(opened.previous);
+         this._bubbleAccept = content.volunteer?.onAccept ?? null;
+         this._bubbleDecline = content.volunteer?.onDecline ?? null;
+-        const seconds = content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2);
++        const seconds = Math.max(content.volunteer ? VOLUNTEER_BUBBLE_SEC : (input.wander?.bubbleSeconds ?? 2), talkSeconds(content.text));
+         bubble.active = true;
+         // 設計稿的泡泡夾在勢力圖等元件之間，跟著頭頂移動後會被蓋住，開啟時拉到最上層並同步陰影
+         bubble.setSiblingIndex(bubble.parent ? bubble.parent.children.length - 1 : 0);
+-        this._syncBubbleShadow(bubble, true);
++        // 原設計稿的影子是舊尺寸的，穿了新版面就不顯示
++        this._syncBubbleShadow(bubble, false);
++        dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, bubble.parent?.getComponent(UITransform)?.width ?? 0,
++            content.text, generalId, () => loadGeneralAvatar(generalId));
+         this._placeBubbleAbove(bubble, generalId);
+         if (this._bubbleTimer) clearTimeout(this._bubbleTimer);
+         this._bubbleTimer = setTimeout(() => this._expireBubble(opened.token), seconds * 1000);
+@@ -907,8 +913,9 @@ export class LobbyHallScreenBinder {
+         const halfW = size.width / 2;
+         const maxH = parentSize.width / 2 - halfW - margin;
+         let hCenter = Math.max(-maxH, Math.min(maxH, head.x));
+-        // 泡泡下緣貼在頭頂標記上方；上緣離畫面頂至少留一個邊距
+-        let top = Math.max(margin, parentSize.height / 2 - (head.y + size.height));
++        // 泡泡下緣在全場最高那顆頭之上（不蓋到旁邊的人與名牌）；上緣離畫面頂至少留一個邊距
++        const clear = this._crowd?.topHeadY?.() ?? null;
++        let top = Math.max(margin, parentSize.height / 2 - ((clear ?? head.y) + size.height));
+ 
+         const sandbox = findUcufNode(this._screenRoot, 'lobby-hall-screen.sandbox');
+         const sandboxTrans = sandbox?.active ? sandbox.getComponent(UITransform) : null;
+diff --git a/assets/scripts/ui/kit/UiTalkDialog.ts b/assets/scripts/ui/kit/UiTalkDialog.ts
+new file mode 100644
+index 000000000..c7faaf369
+--- /dev/null
++++ b/assets/scripts/ui/kit/UiTalkDialog.ts
+@@ -0,0 +1,100 @@
++/** UiTalkDialog — 把設計稿的對話節點穿成「頭像＋名字＋台詞」的不透明淺底對白框；節點與選項鈕沿用原本的。 */
++import { Color, Graphics, Label, LabelOutline, LabelShadow, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
++import { talkDialogLayout, type TalkBox } from '../../shared/TalkDialogLayout';
++import { uiNode, uiPlace, uiPx } from './UiKitNodes';
++
++export const UI_TALK_BACK = 'UiTalkBack';
++const PAPER = new Color(253, 247, 232, 255);
++const RIM = new Color(166, 130, 48, 255);
++const NAME_INK = new Color(122, 30, 24, 255);
++const BODY_INK = new Color(36, 22, 8, 255);
++
++/** 穿好版面並回傳框的大小（設計單位） */
++export function dressTalkDialog(
++    bubble: Node, nameNode: Node, textNode: Node, choiceRow: Node | null, maxWidth: number,
++    text: string, faceKey: string, face: () => Promise<SpriteFrame | null>,
++): { width: number; height: number } {
++    const withChoices = !!choiceRow?.active;
++    const box = talkDialogLayout(maxWidth, uiPx(1), text, withChoices);
++    const layout = bubble.getComponent(Layout);
++    if (layout) layout.enabled = false;
++    bubble.getComponent(UITransform)?.setContentSize(box.w, box.h);
++
++    let back = bubble.getChildByName(UI_TALK_BACK);
++    if (!back) {
++        back = uiNode(bubble, UI_TALK_BACK);
++        back.addComponent(Graphics);
++    }
++    back.setSiblingIndex(0);
++    uiPlace(back, { x: 0, y: 0, w: box.w, h: box.h });
++    const g = back.getComponent(Graphics)!;
++    g.clear();
++    g.fillColor = PAPER;
++    g.strokeColor = RIM;
++    g.lineWidth = uiPx(2);
++    g.roundRect(-box.w / 2, -box.h / 2, box.w, box.h, uiPx(14));
++    g.fill();
++    g.stroke();
++
++    let clip = back.getChildByName('Face');
++    if (!clip) {
++        clip = uiNode(back, 'Face');
++        clip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
++        uiNode(clip, 'Art').addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
++    }
++    uiPlace(clip, box.face);
++    const art = clip.children[0];
++    const sprite = art.getComponent(Sprite)!;
++    sprite.spriteFrame = null;
++    // 晚到的圖不可蓋掉下一位
++    (clip as Node & { faceKey?: string }).faceKey = faceKey;
++    void face().then((frame) => {
++        if (!frame || !clip!.isValid || (clip as Node & { faceKey?: string }).faceKey !== faceKey) return;
++        sprite.spriteFrame = frame;
++        const size = frame.originalSize;
++        const k = Math.max(box.face.w / size.width, box.face.h / size.height);
++        // 頭像多半是半身：對齊上緣才看得到臉
++        uiPlace(art, { x: 0, y: box.face.h / 2 - size.height * k / 2, w: size.width * k, h: size.height * k });
++    }).catch(() => undefined);
++
++    write(nameNode, box.name, box.font, box.lineHeight, NAME_INK, true);
++    write(textNode, box.text, box.font, box.lineHeight, BODY_INK, false);
++    if (choiceRow && box.choices) {
++        const widget = choiceRow.getComponent(Widget);
++        if (widget) widget.enabled = false;
++        const height = choiceRow.getComponent(UITransform)?.height ?? box.choices.h;
++        const scale = box.choices.h / Math.max(1, height);
++        const width = (choiceRow.getComponent(UITransform)?.width ?? 0) * scale;
++        choiceRow.setScale(scale, scale, 1);
++        choiceRow.setPosition(Math.max(0, box.choices.w - width) / 2, box.choices.y, 0);
++        // 整列放大後鈕上的字不可比台詞大
++        for (const button of choiceRow.children) {
++            const label = button.getComponent(Label) ?? button.children[0]?.getComponent(Label);
++            if (!label) continue;
++            label.fontSize = Math.ceil(box.font / scale);
++            label.lineHeight = Math.ceil(box.lineHeight / scale);
++        }
++    }
++    return { width: box.w, height: box.h };
++}
++
++function write(node: Node, box: TalkBox, font: number, lineHeight: number, ink: Color, bold: boolean): void {
++    const widget = node.getComponent(Widget);
++    if (widget) widget.enabled = false;
++    const label = node.getComponent(Label) ?? node.children[0]?.getComponent(Label);
++    if (!label) return;
++    // 深字不描邊、不加影，才清楚
++    for (const effect of [label.node.getComponent(LabelOutline), label.node.getComponent(LabelShadow)]) if (effect) effect.enabled = false;
++    const styled = label as Label & { enableOutline?: boolean; enableShadow?: boolean };
++    styled.enableOutline = false;
++    styled.enableShadow = false;
++    label.fontSize = font;
++    label.lineHeight = lineHeight;
++    label.color = ink;
++    label.isBold = bold;
++    label.enableWrapText = true;
++    label.overflow = Label.Overflow.SHRINK;
++    label.horizontalAlign = Label.HorizontalAlign.LEFT;
++    label.verticalAlign = Label.VerticalAlign.CENTER;
++    uiPlace(node, box);
++}
+diff --git a/assets/scripts/ui/kit/UiTalkDialog.ts.meta b/assets/scripts/ui/kit/UiTalkDialog.ts.meta
+new file mode 100644
+index 000000000..413dd4a02
+--- /dev/null
++++ b/assets/scripts/ui/kit/UiTalkDialog.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "f1e6480f-b691-48ce-9978-e8677150c470",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/TalkDialogLayout.test.ts b/tests/TalkDialogLayout.test.ts
+new file mode 100644
+index 000000000..dad51e124
+--- /dev/null
++++ b/tests/TalkDialogLayout.test.ts
+@@ -0,0 +1,46 @@
++import { TestSuite, assert } from './TestRunner';
++import { TALK_FONT_CSS, talkDialogLayout, talkSeconds } from '../assets/scripts/shared/TalkDialogLayout';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts', p), 'utf8');
++/** 可見畫布寬與 1 css px 的設計單位：直拿寬固定 1080，橫拿高固定 1080 */
++const VIEWS = [[390, 844], [375, 812], [812, 375], [844, 390]].map(([w, h]) => {
++    const px = w < h ? 1080 / w : 1080 / h;
++    return { name: `${w}x${h}`, width: w * px, height: h * px, px };
++});
++const LONG = '主公，前線糧草只夠撐三季，若不早作打算，恐怕軍心動搖，末將願親自押運，請主公定奪。';
++
++export function createTalkDialogLayoutSuite(): TestSuite {
++    const suite = new TestSuite('TalkDialogLayout');
++
++    suite.test('字至少 18 css px；框在畫面內；頭像在左、名在上詞在下、彼此不重疊', () => {
++        for (const v of VIEWS) for (const choices of [false, true]) {
++            const b = talkDialogLayout(v.width, v.px, LONG, choices);
++            assert.isTrue(TALK_FONT_CSS >= 18 && b.font >= 18 * v.px, v.name);
++            assert.isTrue(b.w <= v.width && b.h < v.height * 0.6, `${v.name} ${b.w}x${b.h}`);
++            assert.isTrue(b.name.h >= b.lineHeight && b.text.h % 1 === 0 && b.text.h > b.lineHeight, `${v.name} 行高放得下`);
++            assert.isTrue(b.face.x + b.face.w / 2 <= b.text.x - b.text.w / 2, v.name);
++            assert.isTrue(b.name.y - b.name.h / 2 >= b.text.y + b.text.h / 2 - 0.01, v.name);
++            for (const r of [b.face, b.name, b.text, ...(b.choices ? [b.choices] : [])]) {
++                assert.isTrue(Math.abs(r.x) + r.w / 2 <= b.w / 2 + 0.01 && Math.abs(r.y) + r.h / 2 <= b.h / 2 + 0.01, v.name);
++            }
++            if (b.choices) assert.isTrue(b.choices.h >= 44 * v.px && b.choices.y + b.choices.h / 2 <= Math.min(b.text.y - b.text.h / 2, b.face.y - b.face.h / 2) + 0.01, v.name);
++        }
++    });
++
++    suite.test('顯示時間隨字數加長，至少 3 秒', () => {
++        assert.equals(3, talkSeconds('好'));
++        assert.isTrue(talkSeconds(LONG) > talkSeconds(LONG.slice(0, 20)));
++    });
++
++    suite.test('大廳接線：點武將穿新版面、帶頭像、放在全場頭頂之上', () => {
++        const binder = read('ui/core/LobbyHallScreenBinder.ts');
++        assert.isTrue(binder.includes('dressTalkDialog(bubble, nameLabel, textLabel'));
++        assert.isTrue(binder.includes('() => loadGeneralAvatar(generalId)'));
++        assert.isTrue(binder.includes('talkSeconds(content.text)'));
++        assert.isTrue(binder.includes('this._crowd?.topHeadY?.()'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+

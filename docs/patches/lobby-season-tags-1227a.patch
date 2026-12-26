@@ -1,0 +1,450 @@
+From 17d5589c3e486dc2c83e1b92204a7be7800ff090 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 11:06:44 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E7=9B=B4=E6=8B=BF=E9=80=B2?=
+ =?UTF-8?q?=E8=A1=8C=E4=B8=AD=E5=B0=8F=E7=89=8C=E6=94=B6=E6=88=90=E5=8F=AF?=
+ =?UTF-8?q?=E9=BB=9E=E9=96=8B=E7=9A=84=E5=B0=8F=E6=A2=9D=EF=BC=8C=E5=AD=A3?=
+ =?UTF-8?q?=E5=A0=B1=E4=BF=A1=E7=AE=B1=E5=85=A5=E5=8F=A3=E6=94=B9=E5=85=B1?=
+ =?UTF-8?q?=E7=94=A8=E6=8C=89=E9=88=95?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/shared/RunningBarLayout.ts     | 20 +++++
+ .../scripts/shared/RunningBarLayout.ts.meta   |  9 +++
+ .../ui/components/mind/MindRequestPanel.ts    | 53 ++++++-------
+ .../scripts/ui/core/LobbyHallScreenBinder.ts  | 17 +++++
+ assets/scripts/ui/core/LobbyOverlayRules.ts   |  4 +-
+ assets/scripts/ui/kit/UiRunningBar.ts         | 74 +++++++++++++++++++
+ assets/scripts/ui/kit/UiRunningBar.ts.meta    |  9 +++
+ i18n-requests/lobby-running-bar-1227a.json    | 12 +++
+ .../lobby-running-bar-1227a.translations.json | 14 ++++
+ tests/RunningBarLayout.test.ts                | 45 +++++++++++
+ tests/SeasonDigest.test.ts                    |  2 +-
+ 11 files changed, 224 insertions(+), 35 deletions(-)
+ create mode 100644 assets/scripts/shared/RunningBarLayout.ts
+ create mode 100644 assets/scripts/shared/RunningBarLayout.ts.meta
+ create mode 100644 assets/scripts/ui/kit/UiRunningBar.ts
+ create mode 100644 assets/scripts/ui/kit/UiRunningBar.ts.meta
+ create mode 100644 i18n-requests/lobby-running-bar-1227a.json
+ create mode 100644 i18n-requests/lobby-running-bar-1227a.translations.json
+ create mode 100644 tests/RunningBarLayout.test.ts
+
+diff --git a/assets/scripts/shared/RunningBarLayout.ts b/assets/scripts/shared/RunningBarLayout.ts
+new file mode 100644
+index 000000000..73ea8b87c
+--- /dev/null
++++ b/assets/scripts/shared/RunningBarLayout.ts
+@@ -0,0 +1,20 @@
++/**
++ * RunningBarLayout — 直拿大廳「進行中任務」小條與展開清單的版面（使用者 iPhone 實機回報 1226）。
++ * 左下原點、設計單位；小條與季報信箱同一列，在推進一季那排上面。
++ */
++export interface BarRect { x: number; y: number; w: number; h: number }
++
++/** 推進一季那排上緣再留 16（與信箱入口同一個下緣） */
++export const RUNNING_BAR_BOTTOM = 302;
++const SIDE = 20;
++const GAP = 16;
++const MAILBOX_WIDTH = 270;
++const TOUCH_CSS = 44;
++
++/** px＝1 css px 是幾個設計單位 */
++export function runningBarRects(canvasW: number, px: number, count: number): { bar: BarRect; items: BarRect[] } {
++    const h = Math.ceil(TOUCH_CSS * px);
++    const bar = { x: SIDE, y: RUNNING_BAR_BOTTOM, w: canvasW - SIDE * 2 - MAILBOX_WIDTH - GAP, h };
++    const items = Array.from({ length: count }, (_, i) => ({ x: SIDE, y: bar.y + (i + 1) * (h + Math.ceil(4 * px)), w: bar.w, h }));
++    return { bar, items };
++}
+diff --git a/assets/scripts/shared/RunningBarLayout.ts.meta b/assets/scripts/shared/RunningBarLayout.ts.meta
+new file mode 100644
+index 000000000..d194c0e0f
+--- /dev/null
++++ b/assets/scripts/shared/RunningBarLayout.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "777068de-dc73-41db-97a7-cd125fa6164b",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/mind/MindRequestPanel.ts b/assets/scripts/ui/components/mind/MindRequestPanel.ts
+index 264a9e5c7..8a9d21224 100644
+--- a/assets/scripts/ui/components/mind/MindRequestPanel.ts
++++ b/assets/scripts/ui/components/mind/MindRequestPanel.ts
+@@ -5,7 +5,9 @@
+  * 資料與動作全由 host 回呼提供，面板不碰 GameSession。
+  * Unity 對照：像一個 RuntimePanel（code-first UI），Presenter 是 LobbyScene 傳進來的 host 回呼。
+  */
+-import { Button, Color, Graphics, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
++import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
++import { uiPx } from '../../kit/UiKitNodes';
++import { Color, HorizontalTextAlignment, Label, Node, UITransform, VerticalTextAlignment, Widget } from 'cc';
+ import type { MindRequest, MindResolveResult } from '../../../core/mind/MindTypes';
+ import { mailboxEntryAnchor, mailboxEntrySize } from '../../core/LobbyOverlayRules';
+ import { getHallStreetBottom, getHallStreetInset, getHallStreetScale } from '../../../core/systems/HallLandscapeChrome';
+@@ -69,14 +71,6 @@ function makeLabel(parent: Node, name: string, text: string, size: number, color
+     return label;
+ }
+ 
+-function fillRect(node: Node, w: number, h: number, color: Color): void {
+-    const g = node.getComponent(Graphics) ?? node.addComponent(Graphics);
+-    g.clear();
+-    g.fillColor = color;
+-    g.rect(-w / 2, -h / 2, w, h);
+-    g.fill();
+-}
+-
+ /** 程式碼建的節點預設不在 UI 相機的圖層上，要整串跟著父節點的圖層才畫得出來 */
+ function applyLayer(node: Node, layer: number): void {
+     node.layer = layer;
+@@ -86,9 +80,10 @@ function applyLayer(node: Node, layer: number): void {
+ export class MindRequestPanel {
+     public readonly entry: Node;
+     public readonly panel: Node;
+-    private readonly _badge: Label;
+-    /** 未讀紅點（有待回應請求或未讀紀要時亮） */
+-    private readonly _dot: Node;
++    /** 入口是共用按鈕（白瓷）；紅點用它的徽記（有待回應請求或未讀紀要時亮） */
++    private readonly _button: UiButtonHandle;
++    private _entryText = '';
++    private _entryUnread = false;
+     private readonly _page: UxPage;
+     private readonly _t: MailboxT;
+     private _open = false;
+@@ -104,25 +99,13 @@ export class MindRequestPanel {
+         parent.addChild(this.entry);
+         if (this._host.hideEntry) this.entry.active = false;
+         this.entry.addComponent(UITransform).setContentSize(150, 56);
+-        fillRect(this.entry, 150, 56, new Color(120, 70, 30, 230));
+-        this._badge = makeLabel(this.entry, 'Text', digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry), 24, new Color(255, 240, 200, 255), 150, 56, 0, 0, HorizontalTextAlignment.CENTER);
+-        this._dot = new Node('UnreadDot');
+-        this.entry.addChild(this._dot);
+-        this._dot.setPosition(66, 22, 0);
+-        this._dot.addComponent(UITransform).setContentSize(22, 22);
+-        const dotGraphics = this._dot.addComponent(Graphics);
+-        dotGraphics.fillColor = new Color(235, 50, 40, 255);
+-        dotGraphics.circle(0, 0, 11);
+-        dotGraphics.fill();
+-        this._dot.active = false;
++        this._button = mountUiButton(this.entry, this._entryView(digestText(this._host.lookup, SEASON_DIGEST_TEXTS.mailboxEntry), false), () => { this.toggle(); });
+         const widget = this.entry.addComponent(Widget);
+         // 橫屏排在「出去逛逛」左邊同一列，直屏在推進一季那排上面；位置見 mailboxEntryAnchor
+         widget.isAlignBottom = true; widget.isAlignRight = true;
+         this._applyEntryAnchor(widget);
+         // 換手機寬度或轉向時跟著重排，不會又疊回逛逛鈕上
+         parent.on(Node.EventType.SIZE_CHANGED, () => { if (this.entry.isValid) this._applyEntryAnchor(); }, this.entry);
+-        this.entry.addComponent(Button);
+-        this.entry.on(Button.EventType.CLICK, () => { this.toggle(); });
+ 
+         this._t = mailboxText(this._host.lookup);
+         this._page = new UxPage(parent, 'MindMailboxPanel', (size) => this._draw(size), (action) => { this._act(action); });
+@@ -192,11 +175,16 @@ export class MindRequestPanel {
+ 
+     private _resizeEntry(size: { width: number; height: number }): void {
+         const box = this.entry.getComponent(UITransform)!;
+-        if (box.contentSize.width === size.width && box.contentSize.height === size.height) return;
+-        fillRect(this.entry, size.width, size.height, new Color(120, 70, 30, 230));
+-        box.setContentSize(size.width, size.height);
+-        this._badge.node.getComponent(UITransform)!.setContentSize(size.width, size.height);
+-        this._dot.setPosition(size.width / 2 - 9, size.height / 2 - 6, 0);
++        // 手機上至少 44 css px 高，往上長（下緣由 Widget 釘住）
++        const height = Math.max(size.height, Math.ceil(uiPx(44)));
++        box.setContentSize(size.width, height);
++        this._button?.place(0, 0, size.width, height);
++    }
++
++    private _entryView(text: string, unread: boolean) {
++        this._entryText = text;
++        this._entryUnread = unread;
++        return { id: 'mind.mailbox' as const, role: 'secondary' as const, text: { literal: text }, ...(unread ? { badge: { kind: 'dot' as const } } : {}) };
+     }
+ 
+     public refresh(): void {
+@@ -206,9 +194,10 @@ export class MindRequestPanel {
+         const life = this._host.lifeLetters?.() ?? [];
+         const counts = mindWaitingCounts(requests, notes);
+         const unreadLife = unreadLifeLetters(life);
+-        this._badge.string = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
+         const state = mindMailState(requests, notes, life);
+-        this._dot.active = state.unread > 0;
++        const text = mindBadgeText(counts.letters + unreadLife, this._entryLabel());
++        const unread = state.unread > 0;
++        if (text !== this._entryText || unread !== this._entryUnread) this._button.update(this._entryView(text, unread));
+         const show = state.hasMail && !this._host.hideEntry;
+         if (show && !this.entry.active) this._host.bringToFront?.(this.entry);
+         this.entry.active = show;
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index ab91e6b6f..a871a3b5b 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -42,6 +42,7 @@ import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../.
+ import { hallPortraitWander } from '../../core/systems/HallPortraitLayout';
+ import { dressTalkDialog, UI_TALK_BACK } from '../kit/UiTalkDialog';
+ import { talkSeconds } from '../../shared/TalkDialogLayout';
++import { UiRunningBar } from '../kit/UiRunningBar';
+ import { HallStageCrowd } from '../components/HallStageCrowd';
+ import { hallCrowdReactionOf } from '../../core/systems/HallCrowdReaction';
+ import type { HallPairPoint } from '../../core/systems/HallPairTalk';
+@@ -598,9 +599,22 @@ export class LobbyHallScreenBinder {
+     }
+ 
+     private readonly _strips = new Map<LobbyHallWallId, HallActiveMissionStrip>();
++    /** 直拿牆面藏著，兩面牆的進行中任務合成一條可點開的小條（使用者實機回報 1226） */
++    private _runningBar: UiRunningBar | null = null;
++    private readonly _pinned = new Map<LobbyHallWallId, PinnedMissionView>();
+ 
+     /** 牆下緣置頂進行中任務（小頭像＋剩餘季數，最多 3 個，其餘「+N」；PROG-2-9966） */
+     setActiveMissions(id: LobbyHallWallId, view: PinnedMissionView): void {
++        this._pinned.set(id, view);
++        if (peekOrientation() === 'portrait') {
++            for (const strip of this._strips.values()) strip.node.active = false;
++            this._runningBar ??= new UiRunningBar(this._screenRoot, (missionId) => this._deps.onWallActive?.(missionId));
++            const all = Array.from(this._pinned.values()).flatMap((v) => v.items);
++            const more = Array.from(this._pinned.values()).reduce((n, v) => n + v.more, 0);
++            this._runningBar.set(all.map((item) => ({ id: item.missionId, name: item.generalName, seasonsLeft: item.seasonsLeft })), more);
++            return;
++        }
++        this._runningBar?.set([]);
+         let strip = this._strips.get(id);
+         if (!strip) {
+             const wall = findUcufNode(this._screenRoot, `lobby-hall-screen.${id}`);
+@@ -613,6 +627,8 @@ export class LobbyHallScreenBinder {
+ 
+     /** 某任務在牆上置頂的晶片節點（派出泡泡定位用）；沒有回 null */
+     activeChipOf(missionId: string): Node | null {
++        const inBar = this._runningBar?.nodeOf(missionId);
++        if (inBar) return inBar;
+         for (const strip of this._strips.values()) {
+             const node = strip.chipNodeOf(missionId);
+             if (node) return node;
+@@ -861,6 +877,7 @@ export class LobbyHallScreenBinder {
+ 
+     /** 外面要開其他面板（或子選單蓋上來）時呼叫：收起泡泡並放行武將 */
+     hideBubble(): void {
++        this._runningBar?.close();
+         this._closeBubble();
+     }
+ 
+diff --git a/assets/scripts/ui/core/LobbyOverlayRules.ts b/assets/scripts/ui/core/LobbyOverlayRules.ts
+index e3d054634..3491174e2 100644
+--- a/assets/scripts/ui/core/LobbyOverlayRules.ts
++++ b/assets/scripts/ui/core/LobbyOverlayRules.ts
+@@ -60,9 +60,9 @@ export const PORTRAIT_ACTION_ROW_BOTTOM = 166;
+ export const PORTRAIT_ACTION_ROW_HEIGHT = 120;
+ const MAILBOX_GAP = 16;
+ 
+-/** 入口鈕大小：橫屏與「出去逛逛」同高，手機上好按；直屏維持原尺寸 */
++/** 入口鈕大小：橫屏與「出去逛逛」同高；寬度讓「季報信箱 9」在手機上排得成一行 */
+ export function mailboxEntrySize(portrait: boolean): { width: number; height: number } {
+-    return portrait ? { width: 150, height: 56 } : { width: 200, height: STREET_ENTRY_LAYOUT.height };
++    return portrait ? { width: 270, height: 56 } : { width: 230, height: STREET_ENTRY_LAYOUT.height };
+ }
+ 
+ /** 橫屏：排在「出去逛逛」左邊同一列，不疊在它上面，也不碰上方的榮譽牆鈕與下方的推進一季 */
+diff --git a/assets/scripts/ui/kit/UiRunningBar.ts b/assets/scripts/ui/kit/UiRunningBar.ts
+new file mode 100644
+index 000000000..72f530ba5
+--- /dev/null
++++ b/assets/scripts/ui/kit/UiRunningBar.ts
+@@ -0,0 +1,74 @@
++/** UiRunningBar — 一條「進行中 N 件」，點開往上列出每一件；全用共用按鈕。 */
++import { Node, UITransform, view } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { runningBarRects, type BarRect } from '../../shared/RunningBarLayout';
++import { mountUiButton, type UiButtonHandle } from './UiButton';
++import { uiNode, uiPx } from './UiKitNodes';
++
++export interface RunningItem { id: string; name: string; seasonsLeft: number }
++
++function t(key: string, fallback: string, ...args: (string | number)[]): string {
++    const got = services().i18n?.t(key, ...args);
++    return got && got !== key ? got : fallback.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
++}
++
++export class UiRunningBar {
++    public readonly node: Node;
++    private _items: RunningItem[] = [];
++    private _open = false;
++    private _more = 0;
++    private _bar: UiButtonHandle | null = null;
++    private _rows: UiButtonHandle[] = [];
++
++    constructor(private readonly _root: Node, private readonly _onTap: (id: string) => void) {
++        // 大廳畫面跨場景保留：舊場景留下的同名小條回呼已失效，先摘掉
++        for (const stale of _root.children.filter((child) => child.name === 'UiRunningBar')) {
++            stale.removeFromParent();
++            stale.destroy();
++        }
++        this.node = uiNode(_root, 'UiRunningBar');
++    }
++
++    /** more＝牆上沒置頂、只算件數的那些 */
++    set(items: readonly RunningItem[], more = 0): void {
++        this._items = [...items];
++        this._more = more;
++        if (this._items.length === 0) this._open = false;
++        this._draw();
++    }
++
++    close(): void {
++        if (!this._open) return;
++        this._open = false;
++        this._draw();
++    }
++
++    /** 某任務的那一列；清單收著時回小條本身，沒有這件回 null */
++    nodeOf(id: string): Node | null {
++        const i = this._items.findIndex((item) => item.id === id);
++        if (i < 0 || !this.node.active) return null;
++        return this._rows[i]?.node ?? this._bar?.node ?? null;
++    }
++
++    private _draw(): void {
++        for (const row of this._rows) row.destroy();
++        this._rows = [];
++        this.node.active = this._items.length > 0;
++        if (!this.node.active) return;
++        const size = this._root.getComponent(UITransform) ?? view.getVisibleSize();
++        const rects = runningBarRects(size.width, uiPx(1), this._open ? this._items.length : 0);
++        const put = (handle: UiButtonHandle, r: BarRect): void => handle.place(r.x + r.w / 2 - size.width / 2, r.y + r.h / 2 - size.height / 2, r.w, r.h);
++        const label = { literal: `${t('ui.hallMission.pinned.bar', '進行中的任務 {0} 件', this._items.length + this._more)} ${this._open ? '▼' : '▲'}` };
++        const barView = { id: 'hall.running' as const, role: 'secondary' as const, text: label };
++        if (!this._bar) this._bar = mountUiButton(this.node, barView, () => { this._open = !this._open; this._draw(); });
++        else this._bar.update(barView);
++        put(this._bar, rects.bar);
++        rects.items.forEach((r, i) => {
++            const item = this._items[i];
++            const text = `${item.name}　${t('ui.hallMission.pinned.label', '還有')}${t('ui.hallMission.pinned.seasons', ' {0} 季', item.seasonsLeft)}`;
++            const row = mountUiButton(this.node, { id: `hall.running${i}` as `${string}.${string}`, role: 'tertiary', text: { literal: text } }, () => { this.close(); this._onTap(item.id); });
++            put(row, r);
++            this._rows.push(row);
++        });
++    }
++}
+diff --git a/assets/scripts/ui/kit/UiRunningBar.ts.meta b/assets/scripts/ui/kit/UiRunningBar.ts.meta
+new file mode 100644
+index 000000000..63375d2e0
+--- /dev/null
++++ b/assets/scripts/ui/kit/UiRunningBar.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "c0d082fb-3010-492a-a175-16071be033d5",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/lobby-running-bar-1227a.json b/i18n-requests/lobby-running-bar-1227a.json
+new file mode 100644
+index 000000000..71fb1f186
+--- /dev/null
++++ b/i18n-requests/lobby-running-bar-1227a.json
+@@ -0,0 +1,12 @@
++{
++  "task": "lobby-running-bar-1227a",
++  "requests": [
++    {
++      "key": "ui.hallMission.pinned.bar",
++      "zhTW": "進行中的任務 {0} 件",
++      "screen": "lobby",
++      "maxWidth": 32,
++      "note": "直拿大廳小條，點開列出每件任務。{0}＝件數。"
++    }
++  ]
++}
+diff --git a/i18n-requests/lobby-running-bar-1227a.translations.json b/i18n-requests/lobby-running-bar-1227a.translations.json
+new file mode 100644
+index 000000000..f4a4547d4
+--- /dev/null
++++ b/i18n-requests/lobby-running-bar-1227a.translations.json
+@@ -0,0 +1,14 @@
++{
++  "task": "lobby-running-bar-1227a",
++  "translations": {
++    "zh-CN": {
++      "ui.hallMission.pinned.bar": "进行中的任务 {0} 件"
++    },
++    "en": {
++      "ui.hallMission.pinned.bar": "Ongoing missions: {0}"
++    },
++    "ja": {
++      "ui.hallMission.pinned.bar": "進行中の任務 {0} 件"
++    }
++  }
++}
+diff --git a/tests/RunningBarLayout.test.ts b/tests/RunningBarLayout.test.ts
+new file mode 100644
+index 000000000..5a5e5f371
+--- /dev/null
++++ b/tests/RunningBarLayout.test.ts
+@@ -0,0 +1,45 @@
++import { TestSuite, assert } from './TestRunner';
++import { runningBarRects, RUNNING_BAR_BOTTOM } from '../assets/scripts/shared/RunningBarLayout';
++import { mailboxEntryAnchor, mailboxEntrySize, PORTRAIT_ACTION_ROW_BOTTOM, PORTRAIT_ACTION_ROW_HEIGHT } from '../assets/scripts/ui/core/LobbyOverlayRules';
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets/scripts', p), 'utf8');
++type R = { x: number; y: number; w: number; h: number };
++const overlap = (a: R, b: R): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++export function createRunningBarLayoutSuite(): TestSuite {
++    const suite = new TestSuite('RunningBarLayout');
++
++    suite.test('直拿兩支手機：小條、信箱、推進一季那排、小人名牌最低處彼此不重疊，都夠好按', () => {
++        for (const [w, h] of [[390, 844], [375, 812]]) {
++            const px = 1080 / w;
++            const canvasH = h * px;
++            const { bar, items } = runningBarRects(1080, px, 6);
++            const row = { x: 0, y: PORTRAIT_ACTION_ROW_BOTTOM, w: 1080, h: PORTRAIT_ACTION_ROW_HEIGHT };
++            const size = mailboxEntrySize(true);
++            const anchor = mailboxEntryAnchor(true);
++            const mail = { x: 1080 - anchor.right - size.width, y: anchor.bottom, w: size.width, h: Math.max(size.height, Math.ceil(44 * px)) };
++            assert.isTrue(!overlap(bar, mail) && !overlap(bar, row) && !overlap(mail, row), `${w}x${h}`);
++            assert.isTrue(bar.h >= 44 * px && RUNNING_BAR_BOTTOM >= PORTRAIT_ACTION_ROW_BOTTOM + PORTRAIT_ACTION_ROW_HEIGHT);
++            // 名牌最低：走道下緣 933、人群下移 5%、名牌在腳下 20、字 48、最多錯開 3 列
++            const tagBottom = canvasH / 2 + (540 - 933) - canvasH * 0.05 - 20 - 27 - 3 * 54;
++            assert.isTrue(bar.y + bar.h <= tagBottom && mail.y + mail.h <= tagBottom, `${w}x${h} ${tagBottom}`);
++            items.forEach((r, i) => {
++                assert.isTrue(r.y >= bar.y + bar.h && r.y + r.h < canvasH, `item ${i}`);
++                if (i) assert.isFalse(overlap(r, items[i - 1]));
++            });
++        }
++    });
++
++    suite.test('接線：直拿合成一條、橫拿照舊；信箱入口改共用按鈕', () => {
++        const binder = read('ui/core/LobbyHallScreenBinder.ts');
++        assert.isTrue(binder.includes('new UiRunningBar(this._screenRoot'));
++        assert.isTrue(binder.includes('this._runningBar?.nodeOf(missionId)'));
++        const mail = read('ui/components/mind/MindRequestPanel.ts');
++        assert.isTrue(mail.includes('mountUiButton(this.entry'));
++        assert.isFalse(mail.includes('new Color(120, 70, 30, 230)'));
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonDigest.test.ts b/tests/SeasonDigest.test.ts
+index f74ae7dd5..b802b3dda 100644
+--- a/tests/SeasonDigest.test.ts
++++ b/tests/SeasonDigest.test.ts
+@@ -228,7 +228,7 @@ export function createSeasonDigestSuite(): TestSuite {
+ 
+     suite.test('信箱面板：有紀要就顯示入口、未讀紅點與去看看／知道了回呼（宿主可選接線，舊接線不受影響）', () => {
+         const panel = readSource('assets/scripts/ui/components/mind/MindRequestPanel.ts');
+-        assert.isTrue(panel.includes('UnreadDot') && panel.includes('this._dot.active'));
++        assert.isTrue(panel.includes("badge: { kind: 'dot' as const }") && panel.includes('const unread = state.unread > 0;') && panel.includes('this._button.update(this._entryView(text, unread))'), '未讀紅點改由共用按鈕的徽記畫');
+         assert.isTrue(panel.includes('digest?: () => SeasonDigestNote[]'), '紀要來源是可選的');
+         assert.isTrue(readSource('assets/scripts/ui/components/mind/MindRequestView.ts').includes('requests.length > 0 || notes.length > 0') && panel.includes('mindMailState('), '只有紀要時入口也要顯示（入口條件在 mindMailState，面板與紅點共用）');
+         const scene = readLobbySceneSources();
+-- 
+2.43.0
+
