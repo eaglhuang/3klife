@@ -8,16 +8,40 @@
       "name": "長安",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "adjacency": ["hongnong", "tongguan", "anding", "tianshui", "hanzhong"],
-      "specialties": ["good_silk_weaving", "good_jade_carving"],
-      "rareSpecialty": "good_scholar_scrolls",
-      "priceOffset": { "arms": 0.91, "food": 1.02 },
-      "facilityOwnerSeeds": ["changan:gov_stargazing", "changan:mkt_guild"],
-      "roamingNpcs": [
-        { "role": "patrol_guard", "titleKey": "npc.role.guard" },
-        { "role": "peddler", "titleKey": "npc.role.peddler" }
+      "adjacency": [
+        "hongnong",
+        "tongguan",
+        "anding",
+        "tianshui",
+        "hanzhong"
       ],
-      "governance": { "baseTaxRate": 0.11, "baseStability": 56 },
+      "specialties": [
+        "good_weaving",
+        "good_jade_carving"
+      ],
+      "rareSpecialty": "good_calligraphy",
+      "priceOffset": {
+        "arms": 0.91,
+        "food": 1.02
+      },
+      "facilityOwnerSeeds": [
+        "changan:gov_stargazing",
+        "changan:mkt_guild"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "patrol_guard",
+          "titleKey": "npc.role.guard"
+        },
+        {
+          "role": "peddler",
+          "titleKey": "npc.role.peddler"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.11,
+        "baseStability": 56
+      },
       "provisional": true
     },
     {
@@ -25,15 +49,34 @@
       "name": "弘農",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "adjacency": ["luoyang", "changan", "tongguan"],
-      "specialties": ["good_farming", "good_timber"],
-      "rareSpecialty": "good_herbalism",
-      "priceOffset": { "arms": 0.95, "food": 0.96 },
-      "facilityOwnerSeeds": ["hongnong:mkt_street", "hongnong:mkt_clinic"],
-      "roamingNpcs": [
-        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
+      "adjacency": [
+        "luoyang",
+        "changan",
+        "tongguan"
       ],
-      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
+      "specialties": [
+        "good_farming",
+        "good_woodcutting"
+      ],
+      "rareSpecialty": "good_herbal",
+      "priceOffset": {
+        "arms": 0.95,
+        "food": 0.96
+      },
+      "facilityOwnerSeeds": [
+        "hongnong:mkt_street",
+        "hongnong:mkt_clinic"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "bailiff",
+          "titleKey": "npc.role.bailiff"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.1,
+        "baseStability": 58
+      },
       "provisional": true
     },
     {
@@ -41,15 +84,34 @@
       "name": "潼關",
       "region": "central_plains",
       "terrainSkin": "mountain_valley",
-      "adjacency": ["changan", "hongnong", "henei"],
-      "specialties": ["good_smithing", "good_iron_ore"],
-      "rareSpecialty": "good_crossbow_parts",
-      "priceOffset": { "arms": 0.88, "food": 1.08 },
-      "facilityOwnerSeeds": ["tongguan:mil_range", "tongguan:mkt_smith"],
-      "roamingNpcs": [
-        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
+      "adjacency": [
+        "changan",
+        "hongnong",
+        "henei"
       ],
-      "governance": { "baseTaxRate": 0.08, "baseStability": 64 },
+      "specialties": [
+        "good_smithing",
+        "good_trading"
+      ],
+      "rareSpecialty": "good_archery",
+      "priceOffset": {
+        "arms": 0.88,
+        "food": 1.08
+      },
+      "facilityOwnerSeeds": [
+        "tongguan:mil_range",
+        "tongguan:mkt_smith"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "patrol_guard",
+          "titleKey": "npc.role.guard"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.08,
+        "baseStability": 64
+      },
       "provisional": true
     },
     {
@@ -57,15 +119,34 @@
       "name": "虎牢",
       "region": "central_plains",
       "terrainSkin": "mountain_valley",
-      "adjacency": ["luoyang", "chenliu", "henei"],
-      "specialties": ["good_smithing", "good_armor_smithing"],
-      "rareSpecialty": "good_crossbow_parts",
-      "priceOffset": { "arms": 0.87, "food": 1.06 },
-      "facilityOwnerSeeds": ["hulao:mil_range", "hulao:mkt_smith"],
-      "roamingNpcs": [
-        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
+      "adjacency": [
+        "luoyang",
+        "chenliu",
+        "henei"
       ],
-      "governance": { "baseTaxRate": 0.08, "baseStability": 62 },
+      "specialties": [
+        "good_smithing",
+        "good_spear_drill"
+      ],
+      "rareSpecialty": "good_archery",
+      "priceOffset": {
+        "arms": 0.87,
+        "food": 1.06
+      },
+      "facilityOwnerSeeds": [
+        "hulao:mil_range",
+        "hulao:mkt_smith"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "patrol_guard",
+          "titleKey": "npc.role.guard"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.08,
+        "baseStability": 62
+      },
       "provisional": true
     },
     {
@@ -73,15 +154,37 @@
       "name": "河內",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "adjacency": ["luoyang", "ye", "pingyang", "changzi", "hulao", "tongguan"],
-      "specialties": ["good_farming", "good_herbalism"],
-      "rareSpecialty": "good_silk_weaving",
-      "priceOffset": { "arms": 0.94, "food": 0.89 },
-      "facilityOwnerSeeds": ["henei:mkt_guild", "henei:mkt_clinic"],
-      "roamingNpcs": [
-        { "role": "peddler", "titleKey": "npc.role.peddler" }
+      "adjacency": [
+        "luoyang",
+        "ye",
+        "pingyang",
+        "changzi",
+        "hulao",
+        "tongguan"
       ],
-      "governance": { "baseTaxRate": 0.1, "baseStability": 59 },
+      "specialties": [
+        "good_farming",
+        "good_herbal"
+      ],
+      "rareSpecialty": "good_weaving",
+      "priceOffset": {
+        "arms": 0.94,
+        "food": 0.89
+      },
+      "facilityOwnerSeeds": [
+        "henei:mkt_guild",
+        "henei:mkt_clinic"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "peddler",
+          "titleKey": "npc.role.peddler"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.1,
+        "baseStability": 59
+      },
       "provisional": true
     },
     {
@@ -89,15 +192,35 @@
       "name": "汝南",
       "region": "central_plains",
       "terrainSkin": "river_plain",
-      "adjacency": ["xuchang", "chen", "wan", "shouchun"],
-      "specialties": ["good_farming", "good_paper_making"],
-      "rareSpecialty": "good_calligraphy",
-      "priceOffset": { "arms": 0.97, "food": 0.86 },
-      "facilityOwnerSeeds": ["runan:edu", "runan:mkt_guild"],
-      "roamingNpcs": [
-        { "role": "peddler", "titleKey": "npc.role.peddler" }
+      "adjacency": [
+        "xuchang",
+        "chen",
+        "wan",
+        "shouchun"
       ],
-      "governance": { "baseTaxRate": 0.1, "baseStability": 60 },
+      "specialties": [
+        "good_farming",
+        "good_paper_making"
+      ],
+      "rareSpecialty": "good_calligraphy",
+      "priceOffset": {
+        "arms": 0.97,
+        "food": 0.86
+      },
+      "facilityOwnerSeeds": [
+        "runan:edu",
+        "runan:mkt_guild"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "peddler",
+          "titleKey": "npc.role.peddler"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.1,
+        "baseStability": 60
+      },
       "provisional": true
     },
     {
@@ -105,15 +228,35 @@
       "name": "陳",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "adjacency": ["xuchang", "runan", "chenliu", "qiao"],
-      "specialties": ["good_farming", "good_pottery"],
-      "rareSpecialty": "good_brewing",
-      "priceOffset": { "arms": 0.98, "food": 0.88 },
-      "facilityOwnerSeeds": ["chen:mkt_street", "chen:mkt_carpenter"],
-      "roamingNpcs": [
-        { "role": "bailiff", "titleKey": "npc.role.bailiff" }
+      "adjacency": [
+        "xuchang",
+        "runan",
+        "chenliu",
+        "qiao"
       ],
-      "governance": { "baseTaxRate": 0.1, "baseStability": 57 },
+      "specialties": [
+        "good_farming",
+        "good_pottery"
+      ],
+      "rareSpecialty": "good_cooking_brew",
+      "priceOffset": {
+        "arms": 0.98,
+        "food": 0.88
+      },
+      "facilityOwnerSeeds": [
+        "chen:mkt_street",
+        "chen:mkt_carpenter"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "bailiff",
+          "titleKey": "npc.role.bailiff"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.1,
+        "baseStability": 57
+      },
       "provisional": true
     },
     {
@@ -121,15 +264,36 @@
       "name": "譙",
       "region": "central_plains",
       "terrainSkin": "loess_north",
-      "adjacency": ["chen", "rencheng", "pengcheng", "xiapi", "shouchun"],
-      "specialties": ["good_farming", "good_smithing"],
-      "rareSpecialty": "good_brewing",
-      "priceOffset": { "arms": 0.93, "food": 0.89 },
-      "facilityOwnerSeeds": ["qiao:mkt_smith", "qiao:mkt_guild"],
-      "roamingNpcs": [
-        { "role": "patrol_guard", "titleKey": "npc.role.guard" }
+      "adjacency": [
+        "chen",
+        "rencheng",
+        "pengcheng",
+        "xiapi",
+        "shouchun"
       ],
-      "governance": { "baseTaxRate": 0.1, "baseStability": 58 },
+      "specialties": [
+        "good_farming",
+        "good_smithing"
+      ],
+      "rareSpecialty": "good_cooking_brew",
+      "priceOffset": {
+        "arms": 0.93,
+        "food": 0.89
+      },
+      "facilityOwnerSeeds": [
+        "qiao:mkt_smith",
+        "qiao:mkt_guild"
+      ],
+      "roamingNpcs": [
+        {
+          "role": "patrol_guard",
+          "titleKey": "npc.role.guard"
+        }
+      ],
+      "governance": {
+        "baseTaxRate": 0.1,
+        "baseStability": 58
+      },
       "provisional": true
     }
   ]
