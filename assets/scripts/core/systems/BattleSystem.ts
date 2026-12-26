@@ -72,9 +72,9 @@ export class BattleSystem {
     return this.timeUpJudgement;
   }
 
-  /** HUD 要顯示的回合分母；沒有關卡自訂時限時回傳 null（只顯示「第 N 回合」） */
+  /** HUD 要顯示的回合分母：時間到會輸的關卡一律顯示（UIUX 12/26 定案）；教學戰這類沒自訂的回傳 null */
   public getDisplayTurnLimit(): number | null {
-    return this.customTurnLimit ? this.turnLimit : null;
+    return this.customTurnLimit || this.turnLimitOutcome === 'enemy-win' ? this.turnLimit : null;
   }
 
   public getTurnLimitOutcome(): TurnLimitOutcome {

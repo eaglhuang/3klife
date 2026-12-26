@@ -150,10 +150,10 @@ export function createTimeUpJudgementSuite(): TestSuite {
     suite.test('整合：開戰會清掉關卡時限；教學戰與不合法上限不套用', () => {
         const ctrl = wakouBattle();
         services().battle.beginBattle();
-        assert.equals(null, services().battle.getDisplayTurnLimit());
+        assert.equals(30, services().battle.getDisplayTurnLimit());
         assert.equals('enemy-win', services().battle.getTurnLimitOutcome());
         ctrl.configureEncounterTurnLimit(0, 'by-damage');
-        assert.equals(null, services().battle.getDisplayTurnLimit());
+        assert.equals(30, services().battle.getDisplayTurnLimit());
         ctrl.tutorialBattle = true;
         const tutorialLimit = services().battle.getTurnLimit();
         ctrl.configureEncounterTurnLimit(15, 'by-damage');
