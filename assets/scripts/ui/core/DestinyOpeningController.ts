@@ -21,6 +21,56 @@ import {
 import type { StarterGeneralId } from '../../core/services/StarterRosterService';
 import { getStarterYouthConfig, type YouthCareer } from '../../core/services/StarterYouthService';
 
+/** 開場按鈕等存檔／API 的上限與背景重試間隔（1227-c）：本機儲存卡住時按了要能往下走 */
+export const SAVE_TIMING = { waitMs: 1500, rollWaitMs: 3000, retryMs: [3000, 10000, 30000] };
+
+/** 最多等 waitMs：期限內照原樣（失敗會丟出）；逾時回 fallback 往下走，之後才失敗交給 onLate */
+export function within<T>(task: Promise<T>, waitMs: number, fallback: T, onLate: (error: unknown) => void): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        let late = false;
+        const timer = setTimeout(() => { late = true; resolve(fallback); }, waitMs);
+        task.then(
+            value => { clearTimeout(timer); resolve(value); },
+            error => { clearTimeout(timer); if (late) onLate(error); else reject(error); },
+        );
+    });
+}
+
+/**
+ * 存檔但不讓按鈕死住：最多等 waitMs。期限內成功就回來；期限內失敗照舊丟給呼叫端（retryFailure 時改走背景重試）。
+ * 逾時就回來，背景按 retryMs 重試；每次重新呼叫 save()（取當下進度），寫入端依序寫，舊快照蓋不掉新的。
+ * 任一次成功就停；次數用完呼叫 giveUp。
+ */
+export function saveOrMoveOn(save: () => Promise<unknown>, giveUp: (error: unknown) => void, retryFailure = false): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+        let saved = false;
+        let moved = false;
+        let tries = 0;
+        const moveOn = (): void => { if (!moved) { moved = true; resolve(); } };
+        const attempt = (): void => {
+            const delay = SAVE_TIMING.retryMs[tries++];
+            let handled = false;
+            const retry = (error: unknown): void => {
+                if (handled || saved) return;
+                handled = true;
+                if (delay === undefined) giveUp(error);
+                else setTimeout(() => { if (!saved) attempt(); }, delay);
+            };
+            const timer = setTimeout(() => { moveOn(); retry(new Error('存檔逾時')); }, SAVE_TIMING.waitMs);
+            new Promise<unknown>(done => done(save())).then(
+                () => { saved = true; clearTimeout(timer); moveOn(); },
+                error => {
+                    clearTimeout(timer);
+                    if (!moved && !retryFailure) { moved = true; reject(error); return; }
+                    moveOn();
+                    retry(error);
+                },
+            );
+        };
+        attempt();
+    });
+}
+
 /** 少年名將三選一的一個選項（PROG-2-9194） */
 export interface StarterYouthOption {
     id: string;
@@ -135,7 +185,10 @@ export class DestinyOpeningController {
     public async rollAsync(): Promise<boolean> {
         if (this._busy) return false;
         const rules = this._rules();
-        const ids = this._deps.rollRound ? await this._deps.rollRound().catch(() => null) : null;
+        // API 命令排隊執行：前面的存檔卡住時這裡也不會回，逾時改用本機抽法
+        const ids = this._deps.rollRound
+            ? await within(this._deps.rollRound(), SAVE_TIMING.rollWaitMs, null, () => undefined).catch(() => null)
+            : null;
         if (ids && ids.length === rules.pickCount && new Set(ids).size === ids.length
             && ids.filter(isDestinyStar).length === Math.min(rules.guaranteedCount, rules.guaranteedIds.length)) {
             return this._apply(rollDestinyGacha(this._state, ids, { ...rules, firstPickOnly: true }, this._deps.random));
@@ -182,7 +235,10 @@ export class DestinyOpeningController {
             this._startedId = coreId;
             this._beautyId = beautyId;
             if (this._deps.onNewGame) {
-                try { await this._deps.onNewGame(coreId); } catch (error) { this._reportError('開局禮物發放失敗', error); }
+                const giftFailed = (error: unknown): void => this._reportError('開局禮物發放失敗', error);
+                try {
+                    await within(Promise.resolve(this._deps.onNewGame(coreId)), SAVE_TIMING.waitMs, undefined, giftFailed);
+                } catch (error) { giftFailed(error); }
             }
             this._lastMessage = beautyId ? `紅顏 ${this._nameOf(beautyId)} 前來相會，已加入名冊，可到「武將 → 結緣」配對` : '';
         } catch (error) {
