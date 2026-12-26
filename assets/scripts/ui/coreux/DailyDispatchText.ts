@@ -18,6 +18,7 @@ export const DAILY_DISPATCH_TEXT = Object.freeze({
     'ui.hallMission.report.res.gold': '黃金',
     'mission.proj.res.fame': '名聲',
     'ui.mailbox.note.dailySub': '今天的消息',
+    'ui.kit.back': '返回',
     'ui.daily.news': '大家在忙什麼',
     'ui.daily.night': '昨夜的事',
     'ui.daily.none': '今天沒有新消息',

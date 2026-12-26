@@ -676,7 +676,7 @@ async function main() {
      */
     const BLOCKING_POPUP_RULES = [
         { kind: 'season-event', specs: [{ name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$' }] },
-        { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+        { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }, { name: '^SeasonNewsPopup$' }] },
         { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },
     ];
     const GENERIC_POPUP_NAME_RE = '^(?!(LobbyMissionDetailDialogComposite|GeneralSelectDropdownPanel|MindMailboxPanel)$).*(Popup|Dialog|Modal)';
@@ -1266,7 +1266,7 @@ async function main() {
             { kind: 'rank-unlock', specs: [{ name: '^BtnRankUnlockOk$' }] },
             { kind: 'season-report', specs: [{ name: '^BtnClose$', under: '^SeasonReportComposite$' }] },
             // 三國小報彈窗：季報之後出現、全螢幕透明接收層（SeasonNewsPopup 根節點 TOUCH_END，點一下收起），不收會擋住底欄與後面所有步驟
-            { kind: 'season-news', specs: [{ name: '^SeasonNewsPopup$' }] },
+            { kind: 'season-news', specs: [{ name: '^BtnClose$', under: '^SeasonNewsPopup$' }] },
             // 換季自動演（季末演出）開的天下大地圖（WorldMapPanel，全螢幕 1920x1080 吃點擊）：玩家按右上「關閉」（節點 close、TOUCH_END 非 cc.Button）；
             // 季報還蓋在上面時點不到，會被當成被擋住、等季報先關。只認這個已知節點，不強制移除任何節點
             { kind: 'world-map-close', specs: [{ name: '^close$', under: '^WorldMapPanel$' }] },

@@ -61,7 +61,7 @@ export function createPlaytestBootAbortSuite(): TestSuite {
         assert.contains(src, 'async function clearBlockingPopups(tag)');
         assert.contains(src, 'const clearedPopups = await clearBlockingPopups(name)');
         assert.contains(src, "name: '^SeasonEventOptionA$' }, { name: '^SeasonEventOptionB$'");
-        assert.contains(src, "name: '^SeasonNewsPopup$'");
+        assert.contains(src, "under: '^SeasonNewsPopup$'");
         assert.contains(src, '[playtest] 清除擋路彈窗');
         assert.contains(src, '^(BtnClose|CloseButton|BtnOk|BtnConfirm)$');
     });
