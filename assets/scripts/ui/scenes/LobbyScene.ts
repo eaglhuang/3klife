@@ -4691,7 +4691,7 @@ export class LobbyScene extends Component {
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
             get childGrowthPopup() { return scene._childGrowthPopup; },
             // 大廳還沒就緒（俘虜頁等決定窗尚未開出）或換季流程進行中，季報先等著
-            holdWindow: (id, open) => scene._windows.hold(id, open, id === 'chronicle' && (!scene._ready || scene._advancingSeason || scene._seasonPopupQueue !== null)),
+            holdWindow: (id, open) => scene._windows.hold(id, open, id === 'chronicle' && scene._entryPopupsBusy()),
             get skipEntryPopups() { return scene._fromRotate; },
             get mindPanel() { return scene._mindPanel; },
             get openingUiReady() { return scene._openingUiReady; },
@@ -5464,11 +5464,22 @@ export class LobbyScene extends Component {
         }
     }
 
-    /** 開場自動展示：排在俘虜頁等決定窗之後（手動按鈕不經這裡）；真的開出來才記為已展示 */
+    /** 進大廳自動開的季報與紅顏展示要先讓路：大廳未就緒、換季換年流程中、俘虜頁還在排隊 */
+    private _entryPopupsBusy(): boolean {
+        return !this._ready || this._advancingSeason || this._seasonPopupQueue !== null || this._autoPopups !== null
+            || this._rolloverWaitsForPrisoner || this._windows.isWaiting('prisoner');
+    }
+
+    /** 開場自動展示：排在其他窗之後、人在大廳本頁才開（手動按鈕不經這裡） */
     private _autoOpenRedFaceShowcase(): void {
-        if (this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), !this._ready)) return;
+        if (!services().session.shouldShowOpeningRedFace) return; // 排隊中已手動看過
+        const busy = this._entryPopupsBusy() || this._isOpeningInProgress() || isLobbyPanelOpen(this._overlayChildren())
+            || ['chronicle', 'daughter', 'marriage'].some((id) => this._windows.isWaiting(id));
+        if (this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), busy)) return;
         this.openRedFaceShowcase();
-        void services().session.markOpeningRedFaceShown();
+        // 新手引導與開場信件要壓在展示之上
+        this._openingPanels?.refreshOnboarding();
+        this._openingPanels?.refreshOpeningLetter();
     }
 
     public openRedFaceShowcase(): void {
@@ -5479,6 +5490,8 @@ export class LobbyScene extends Component {
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshRedFaceShowcase();
+        // 真的開出來才記「已展示」（手動開也算看過）
+        if (services().session.shouldShowOpeningRedFace) void services().session.markOpeningRedFaceShown();
     }
 
     private _closeRedFaceShowcase(): void {

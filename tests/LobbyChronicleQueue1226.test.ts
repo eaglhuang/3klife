@@ -6,6 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
 import type { SeasonChronicleState } from '../assets/scripts/core/systems/SeasonChronicle';
 import { SeasonChroniclePopupController } from '../assets/scripts/ui/core/SeasonChroniclePopupController';
+import { shouldOpenDailyChronicle } from '../assets/scripts/ui/scenes/lobby/LobbySeasonPopups';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
 
 /** 接法同 LobbySeasonPopups 的 canOpen 與 LobbyScene 的 holdWindow */
@@ -106,6 +107,23 @@ export function createLobbyChronicleQueue1226Suite(): TestSuite {
         assert.equals(1, f.open.size + (f.host.node.active ? 1 : 0));
     });
 
+    suite.test('轉手機重載：還沒打開的季報補開，已讀或沒排到的不重播', () => {
+        assert.isTrue(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: true, unread: true }));
+        assert.isFalse(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: false, unread: true }));
+        assert.isFalse(shouldOpenDailyChronicle({ newDay: true, rotated: true, carried: true, unread: false }));
+        assert.isTrue(shouldOpenDailyChronicle({ newDay: true, rotated: false, carried: false, unread: true }));
+        assert.isFalse(shouldOpenDailyChronicle({ newDay: false, rotated: false, carried: true, unread: true }));
+    });
+
+    suite.test('大廳接線：讓路條件與紅顏「真的開出來才記已展示」', () => {
+        const lobby = readLobbySceneSources().replace(/\r\n/g, '\n');
+        for (const part of ['this._rolloverWaitsForPrisoner || this._windows.isWaiting(\'prisoner\')', 'isLobbyPanelOpen(this._overlayChildren())\n', 'chronicleCarry.pending = true;']) {
+            assert.isTrue(lobby.includes(part), part);
+        }
+        const opener = lobby.slice(lobby.indexOf('public openRedFaceShowcase'), lobby.indexOf('private _closeRedFaceShowcase'));
+        assert.isTrue(opener.includes('markOpeningRedFaceShown'));
+    });
+
     suite.test('開場未完成仍不開，也不進佇列', async () => {
         const f = await fixture();
         f.flow.openingDone = false;
@@ -116,10 +134,10 @@ export function createLobbyChronicleQueue1226Suite(): TestSuite {
     suite.test('大廳接線：季報 canOpen 走排隊、頓悟小卡算開著的窗、紅顏自動展示排隊', () => {
         const lobby = readLobbySceneSources();
         assert.isTrue(lobby.includes(`(popup.isOpen || !ctx.holdWindow?.('chronicle', () => { popup.refreshAvailability(); }))`));
-        assert.isTrue(lobby.includes(`id === 'chronicle' && (!scene._ready || scene._advancingSeason || scene._seasonPopupQueue !== null)`));
+        assert.isTrue(lobby.includes(`id === 'chronicle' && scene._entryPopupsBusy()`));
         assert.isTrue(lobby.includes(`if (this._epiphanyCard?.asking === true) ids.push('epiphany');`));
         assert.isTrue(lobby.includes(`else this._autoOpenRedFaceShowcase();`));
-        assert.isTrue(lobby.includes(`this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), !this._ready)`));
+        assert.isTrue(lobby.includes(`this._windows.hold('redFace', () => this._autoOpenRedFaceShowcase(), busy)`));
         const card = fs.readFileSync('assets/scripts/ui/coreux/EpiphanyCardPage.ts', 'utf8');
         assert.isTrue(card.includes('get asking()'));
     });
