@@ -113,7 +113,7 @@ export class ResourceManager {
     return this.tagBorrows.get(tag)?.get(path) ?? 0;
   }
 
-  /** 只下載不持有（不加引用計數）；之後照常 loadJson */
+  /** 只下載，不持有 */
   public preloadJson(paths: string[], done: (error?: Error | null) => void): void {
     resources.preload(paths, JsonAsset, done);
   }
