@@ -1,0 +1,188 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 095705172..8a5986080 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10099,8 +10099,7 @@ export class GameSession implements AcademyRecordPort {
+     private _clearLeadIfGone(): boolean {
+         const leadId = this._leadGeneralId;
+         if (!leadId) return false;
+-        const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
+-        if (lead && !lead.isMentorCard && !isGeneralDead(lead) && !isCaptive(lead)) return false;
++        if (!this._isLeadGone(leadId)) return false;
+         const next = this._pickReplacementLead(leadId);
+         this._leadGeneralId = next?.id ?? null;
+         // 只在記憶體：跟其他戰報提示一起由戰後結算／換季提示顯示
+@@ -10109,6 +10108,31 @@ export class GameSession implements AcademyRecordPort {
+         return true;
+     }
+ 
++    /** 名冊找不到、已轉教官、亡故或被關押 */
++    private _isLeadGone(leadId: string): boolean {
++        const lead = this._roster.getAll().find((g) => g.id === leadId) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
++        return !lead || !!lead.isMentorCard || isGeneralDead(lead) || isCaptive(lead);
++    }
++
++    private _vacantLeadChecked = false;
++
++    /**
++     * 舊存檔主將空著（或指向已離場的人）：進大廳時補一次，回傳要顯示的提示。
++     * 每個工作階段只看一次（不另存欄位），之後玩家自己取消主將不會馬上被補回。
++     */
++    public async fillVacantLead(): Promise<TallyLine | null> {
++        if (this._vacantLeadChecked) return null;
++        this._vacantLeadChecked = true;
++        const current = this._leadGeneralId;
++        if (current && !this._isLeadGone(current)) return null;
++        const next = this._pickReplacementLead(current ?? '');
++        if (!next) return null;
++        this._leadGeneralId = next.id;
++        if (this._autoSave && this._save) await this.save();
++        this._emit(GAME_SESSION_EVENTS.LeadGeneralChanged, next.id);
++        return { key: 'ui.lobby.lead.replaced', args: [next.name ?? next.id] };
++    }
++
+     /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
+     private _pickReplacementLead(goneId: string): GeneralConfig | null {
+         const gone = ['dead', 'captive', 'retired-mentor', 'not-graduated'];
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index a7d1d4a62..483d10f97 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -497,7 +497,8 @@ export class LobbyHallScreenBinder {
+     /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
+     private _syncLeadAvatar(): void {
+         const leadId = services().session.leadGeneralId;
+-        if (!leadId || leadId === this._leadAvatarId) return;
++        if (!leadId) { this._clearLeadAvatar(); return; }
++        if (leadId === this._leadAvatarId) return;
+         const portrait = peekOrientation() === 'portrait';
+         const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
+         // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
+@@ -513,6 +514,17 @@ export class LobbyHallScreenBinder {
+         });
+     }
+ 
++    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
++    private _clearLeadAvatar(): void {
++        if (this._leadAvatarId === null) return;
++        this._leadAvatarId = null;
++        const portrait = peekOrientation() === 'portrait';
++        const sprite = portrait
++            ? ensurePortraitAvatarSprite(this._screenRoot)
++            : this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
++        if (sprite) sprite.spriteFrame = null;
++    }
++
+     /**
+      * 祭壇面板套字（UI-2-0154）。依設計稿節點順序：第 1 個子節點是面板頭（巡次、下一巡），
+      * 第 2 個是插槽列，每格依序為品名與狀態。
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c766be22a..a8525409c 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6,6 +6,7 @@ import { consumeOrientationReload, flushPendingOrientationReload, markOrientatio
+ import { LobbyMoreButton } from './lobby/LobbyMoreButton';
+ import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
+ import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
++import { formatTallyLine } from '../../core/systems/TallyLineSpec';
+ import { LobbyRivalWire } from './lobby/LobbyRivalWire';
+ import { buildingText } from './lobby/LobbyCoreUxModel';
+ import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
+@@ -1330,6 +1331,7 @@ export class LobbyScene extends Component {
+ 
+         this._ready = true;
+         this._startLobbyWire();
++        void this._fillVacantLead();
+         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
+         SceneLoadProgress.complete();
+         // 載入進度完全收起後再刷新開場信件，避免舊玩家在 loading 期間看到信件疊在進度條上
+@@ -1770,6 +1772,19 @@ export class LobbyScene extends Component {
+      * 三國日報（PROG-2-1173）與晨報（PROG-2-1174）：讀檔時擷取未讀內容，改由 UCUF 面板顯示（PROG-2-1192）；
+      * 擷取後兩者都標記已讀並存檔，面板在 _mountDailyReport 掛好後開啟
+      */
++    /** 舊存檔主將空著：進大廳補一次並告知；開場還沒走完（含新玩家）不動，主將由開場指定 */
++    private async _fillVacantLead(): Promise<void> {
++        if (this._isNewPlayer || this._isOpeningInProgress()) return;
++        try {
++            const line = await services().session.fillVacantLead();
++            if (!line || !this.isValid) return;
++            const message = formatTallyLine(line, (key, ...args) => services().i18n.t(key, ...args));
++            services().event.emit('SHOW_TOAST', { message, duration: 3 });
++        } catch (error) {
++            UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 補主將失敗', error);
++        }
++    }
++
+     private _showDailyNews(): void {
+         const session = services().session;
+         // 復仇取回（RET-05）：日報有帶百分比的復仇且有可取回的缺糧才顯示按鈕；需在標記已讀前擷取
+diff --git a/tests/LeadReplacement.test.ts b/tests/LeadReplacement.test.ts
+index a41c2626f..d7b08b6da 100644
+--- a/tests/LeadReplacement.test.ts
++++ b/tests/LeadReplacement.test.ts
+@@ -2,7 +2,8 @@
+  * 主將永久離場後自動換人：被擒／投敵／贖回／沒人可換／傭兵不接任。
+  */
+ import * as fs from 'fs';
+-import { Node } from 'cc';
++import { Node, Sprite } from 'cc';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
+ import { assert, TestSuite } from './TestRunner';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -73,6 +74,32 @@ export function createLeadReplacementSuite(): TestSuite {
+         assert.equals(0, notices(none).length);
+     });
+ 
++    suite.test('舊存檔主將空著：進大廳補一次；之後自己取消不再補', async () => {
++        const session = new GameSession(5);
++        session.setRosterStore(new InMemoryRosterStore([person('g-2', { lea: 60 }), person('g-3', { lea: 90 })]));
++        assert.isTrue(session.leadGeneralId === null);
++        const line = await session.fillVacantLead();
++        assert.equals('g-3', session.leadGeneralId);
++        assert.equals('g-3', String(line?.args?.[0]));
++        await session.setLeadGeneral(null);
++        assert.isTrue(await session.fillVacantLead() === null);
++        assert.isTrue(session.leadGeneralId === null);
++    });
++
++    suite.test('補主將：原本有主將不動；沒人可接不提示；大廳進場有接線', async () => {
++        const held = new GameSession(5);
++        held.setRosterStore(new InMemoryRosterStore([person('g-2'), person('g-3', { lea: 90 })]));
++        await held.setLeadGeneral('g-2');
++        assert.isTrue(await held.fillVacantLead() === null);
++        assert.equals('g-2', held.leadGeneralId);
++        const empty = new GameSession(5);
++        empty.setRosterStore(new InMemoryRosterStore([]));
++        assert.isTrue(await empty.fillVacantLead() === null);
++        const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.isTrue(lobby.includes('void this._fillVacantLead();'));
++        assert.isTrue(/_isNewPlayer \|\| this\._isOpeningInProgress\(\)\) return;\s+try \{\s+const line = await services\(\)\.session\.fillVacantLead/.test(lobby));
++    });
++
+     suite.test('點名牌：大廳畫面把點擊交給宿主', () => {
+         const root = new Node('LobbyHallScreen');
+         const box = new Node('LobbyHallScreen_div_5');
+@@ -89,6 +116,22 @@ export function createLeadReplacementSuite(): TestSuite {
+         assert.isTrue(/onNameplate: \(\) => \{[\s\S]{0,200}_openSortieSetupFromLobby\(\)/.test(lobby));
+     });
+ 
++    suite.test('沒有主將時，名牌旁不留上一位主將的頭像', () => {
++        const root = new Node('LobbyHallScreen');
++        const node = new Node('skinLayer_LobbyHallScreen_img_1');
++        const sprite = node.addComponent(Sprite);
++        sprite.spriteFrame = {} as never;
++        root.children.push(node);
++        const binder = new LobbyHallScreenBinder(root, {
++            themeConfig: null, fxConfig: null, onAdvanceSeason: () => undefined, onDock: () => undefined,
++        });
++        binder._leadAvatarId = 'g-1';
++        const original = ServiceLoader.getInstance;
++        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: null } })) as never;
++        try { binder._syncLeadAvatar(); } finally { ServiceLoader.getInstance = original; }
++        assert.isTrue(sprite.spriteFrame === null);
++    });
++
+     suite.test('接線：大廳沒主將顯示「請選主將」，申請檔有兩個新鍵', () => {
+         const lobby = fs.readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
+         assert.equals(2, lobby.split("tr('ui.lobby.lead.choose', '請選主將')").length - 1);
