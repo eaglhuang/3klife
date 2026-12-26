@@ -1,0 +1,400 @@
+diff --git a/assets/scripts/core/life/LifeWeek.ts b/assets/scripts/core/life/LifeWeek.ts
+index defadf1a95..ace756627e 100644
+--- a/assets/scripts/core/life/LifeWeek.ts
++++ b/assets/scripts/core/life/LifeWeek.ts
+@@ -30,6 +30,18 @@ export interface LifeWeekProp {
+     readonly when?: Condition;
+ }
+ 
++/** 武將開口：引用台詞庫裡那位本人的一句（不放文字） */
++export interface LifeWeekSay {
++    readonly who: string;
++    /** greet／request／thanks／mission_done／mission_fail＝affinity-lines；skill＝life-skill-lines */
++    readonly lib: 'greet' | 'request' | 'thanks' | 'mission_done' | 'mission_fail' | 'skill';
++    readonly stage?: 'stranger' | 'acquaint' | 'friend' | 'close';
++    readonly index?: number;
++    readonly skill?: string;
++    readonly part?: 'start' | 'good' | 'fail_or_idle';
++    readonly when?: Condition;
++}
++
+ export interface LifeWeekVariant {
+     readonly when?: Condition;
+     readonly sceneId: string;
+@@ -38,6 +50,7 @@ export interface LifeWeekVariant {
+     readonly props?: readonly LifeWeekProp[];
+     readonly fx?: string;
+     readonly captionKey?: string;
++    readonly says?: readonly LifeWeekSay[];
+ }
+ 
+ export interface LifeWeekOption {
+@@ -85,9 +98,21 @@ const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0
+ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+ const isList = (v: unknown): v is unknown[] => Array.isArray(v) && v.length > 0;
+ 
++const STAGED = ['greet', 'request', 'thanks'];
++/** 一個畫面最多幾句開口（橫式再多會擠掉舞台） */
++export const LIFE_WEEK_MAX_SAYS = 2;
++const isSay = (s: unknown): boolean => {
++    if (!isObj(s) || !isStr(s.who) || !isStr(s.lib)) return false;
++    if (s.lib === 'skill') return isStr(s.skill) && ['start', 'good', 'fail_or_idle'].indexOf(s.part as string) >= 0;
++    if (s.lib !== 'mission_done' && s.lib !== 'mission_fail' && STAGED.indexOf(s.lib) < 0) return false;
++    if (STAGED.indexOf(s.lib) >= 0 && ['stranger', 'acquaint', 'friend', 'close'].indexOf(s.stage as string) < 0) return false;
++    return isNum(s.index) && s.index >= 0;
++};
++
+ const isVariant = (v: unknown): boolean => isObj(v) && isStr(v.sceneId) && isStr(v.time)
+     && isList(v.actors) && v.actors.every((a) => isObj(a) && isStr(a.who) && isNum(a.x) && (a.pose === undefined || Array.isArray(a.pose)))
+-    && (v.props === undefined || (Array.isArray(v.props) && v.props.every((p) => isObj(p) && isStr(p.icon) && isNum(p.x) && isNum(p.h))));
++    && (v.props === undefined || (Array.isArray(v.props) && v.props.every((p) => isObj(p) && isStr(p.icon) && isNum(p.x) && isNum(p.h))))
++    && (v.says === undefined || (Array.isArray(v.says) && v.says.length <= LIFE_WEEK_MAX_SAYS && v.says.every(isSay)));
+ 
+ const isOption = (o: unknown): boolean => isObj(o) && isStr(o.id) && isStr(o.labelKey) && isStr(o.icon) && isNum(o.meter);
+ 
+@@ -108,6 +133,9 @@ export function normalizeLifeWeek(raw: unknown): LifeWeek | null {
+     if (!isList(days) || !days.every(isDay) || !isList(endings) || !endings.every(isEnding)) return null;
+     const known = (who: unknown): boolean => who === undefined || Object.keys(cast).indexOf(who as string) >= 0;
+     if (!(days as LifeWeekDay[]).every((d) => (d.choice?.options ?? []).every((o) => known(o.genderOf)))) return null;
++    const variants = (days as LifeWeekDay[]).reduce<LifeWeekVariant[]>((all, d) => all.concat(d.variants), [])
++        .concat((endings as LifeWeekEnding[]).reduce<LifeWeekVariant[]>((all, e) => all.concat(e.variants), []));
++    if (!variants.every((v) => (v.says ?? []).every((s) => known(s.who)))) return null;
+     return raw as unknown as LifeWeek;
+ }
+ 
+@@ -157,6 +185,7 @@ function screenOf(variants: readonly LifeWeekVariant[], facts: ConditionFacts):
+         ...v,
+         actors: v.actors.filter((a) => lifeWeekWhen(a.when, facts)),
+         props: (v.props ?? []).filter((p) => lifeWeekWhen(p.when, facts)),
++        says: (v.says ?? []).filter((s) => lifeWeekWhen(s.when, facts)),
+     };
+ }
+ 
+@@ -235,7 +264,36 @@ export function lifeWeekTextKeys(week: LifeWeek, genderOfWho: (who: string) => '
+     return keys.filter((k, i) => keys.indexOf(k) === i);
+ }
+ 
++/** 台詞庫檔（data/<dir>/<語系>/<name>） */
++export function lifeWeekSayFile(say: LifeWeekSay): { dir: string; name: string } {
++    return say.lib === 'skill' ? { dir: 'life-skill-lines', name: say.skill ?? '' } : { dir: 'affinity-lines', name: say.lib };
++}
++
++/** 從台詞庫檔取那一句；沒有回空字串 */
++export function lifeWeekSayText(file: unknown, generalId: string, say: LifeWeekSay): string {
++    const mine = isObj(file) ? file[generalId] : undefined;
++    let line: unknown;
++    if (say.lib === 'skill') line = isObj(mine) ? mine[say.part ?? ''] : undefined;
++    else {
++        const list = say.lib === 'mission_done' || say.lib === 'mission_fail' ? mine : isObj(mine) ? mine[say.stage ?? ''] : undefined;
++        line = Array.isArray(list) ? list[say.index ?? 0] : undefined;
++    }
++    return typeof line === 'string' ? line.trim() : '';
++}
++
++/** 故事裡引用到的全部台詞 */
++export function lifeWeekSays(week: LifeWeek): Array<{ say: LifeWeekSay; generalId: string }> {
++    const variants = week.days.reduce<LifeWeekVariant[]>((all, d) => all.concat(d.variants), [])
++        .concat(week.endings.reduce<LifeWeekVariant[]>((all, e) => all.concat(e.variants), []));
++    return variants.reduce<Array<{ say: LifeWeekSay; generalId: string }>>(
++        (all, v) => all.concat((v.says ?? []).map((say) => ({ say, generalId: week.cast[say.who].generalId }))), []);
++}
++
+ export interface LifeWeekRoster {
++    /** 是否在自己名冊；有給時，故事至少要有一位是自己的（其餘可以是街上訪客） */
++    owned?(generalId: string): boolean;
++    /** 引用的台詞查得到；有給時缺一句整則不出現 */
++    hasSay?(generalId: string, say: LifeWeekSay): boolean;
+     season: number;
+     /** 在隊且可出場（被俘、已故回 false） */
+     available(generalId: string): boolean;
+@@ -252,6 +310,10 @@ export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean
+     if (week.requires.seasons.indexOf(roster.season) < 0) return false;
+     const ids = Object.keys(week.cast).map((k) => week.cast[k].generalId);
+     if (!ids.every((id) => roster.available(id) && (roster.ageOf(id) ?? 0) >= week.requires.minAge)) return false;
++    const owned = roster.owned;
++    if (owned && !ids.some((id) => owned(id))) return false;
++    const hasSay = roster.hasSay;
++    if (hasSay && !lifeWeekSays(week).every((x) => hasSay(x.generalId, x.say))) return false;
+     const facts: ConditionFacts = { getFlag: (k) => roster.flag(k), getNumber: (f) => (f === 'season' ? roster.season : undefined) };
+     if (!lifeWeekWhen(week.requires.when, facts)) return false;
+     return lifeWeekTextKeys(week, (who) => roster.genderOf(week.cast[who].generalId)).every((k) => roster.hasText(k));
+diff --git a/assets/scripts/ui/coreux/LifeWeekLayout.ts b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+index ca3cbe776c..512462e181 100644
+--- a/assets/scripts/ui/coreux/LifeWeekLayout.ts
++++ b/assets/scripts/ui/coreux/LifeWeekLayout.ts
+@@ -19,6 +19,8 @@ export interface LifeWeekPageView {
+     readonly actors: readonly LifeWeekStageActor[];
+     readonly props: readonly LifeWeekStageProp[];
+     readonly caption: string;
++    /** 武將開口（含名字）；畫在旁白上面 */
++    readonly lines: readonly string[];
+     /** 下方的鈕（選項最多兩顆；沒有選項時一顆「下一天」／「看完了」） */
+     readonly buttons: ReadonlyArray<{ readonly action: string; readonly label: string }>;
+     readonly leave: string;
+@@ -39,8 +41,10 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
+     const backH = p ? 48 : 106;
+     const btnH = p ? 56 : 120;
+     const capSize = p ? 16 : 32;
+-    const captionH = view.caption ? uxFitText(view.caption, w - pad * 2, p ? 72 : 110, capSize, p ? 13 : 29).height : 0;
+-    const panelH = pad * 2 + btnH + (captionH ? captionH + pad / 2 : 0);
++    const texts = view.caption ? [...view.lines, view.caption] : [...view.lines];
++    const fitted = texts.map((t) => uxFitText(t, w - pad * 2, p ? 72 : 110, capSize, p ? 13 : 29));
++    const textH = fitted.reduce((sum, t) => sum + t.height + pad / 2, 0);
++    const panelH = pad * 2 + btnH + textH;
+     const panel: UxRect = { x, y: y + h - panelH, w, h: panelH };
+     const stage: UxRect = { x, y: y + headH, w, h: panel.y - y - headH };
+     const size = Math.min(p ? 96 : 220, stage.h * 0.42);
+@@ -73,7 +77,11 @@ export function lifeWeekScreen(width: number, height: number, view: LifeWeekPage
+         });
+     }
+     items.push({ k: 'box', style: 'panel', x: panel.x, y: panel.y, w: panel.w, h: panel.h });
+-    if (view.caption) items.push({ k: 'text', text: view.caption, size: capSize, color: 'cream', wrap: true, x: x + pad, y: panel.y + pad, w: w - pad * 2, h: captionH });
++    let textY = panel.y + pad;
++    texts.forEach((t, i) => {
++        items.push({ k: 'text', text: t, size: fitted[i].size, color: 'cream', wrap: true, x: x + pad, y: textY, w: w - pad * 2, h: fitted[i].height });
++        textY += fitted[i].height + pad / 2;
++    });
+     const n = view.buttons.length;
+     const bw = (w - pad * (n + 1)) / Math.max(1, n);
+     view.buttons.forEach((b, i) => {
+diff --git a/assets/scripts/ui/coreux/LifeWeekView.ts b/assets/scripts/ui/coreux/LifeWeekView.ts
+index f2fc98e8b7..3214962582 100644
+--- a/assets/scripts/ui/coreux/LifeWeekView.ts
++++ b/assets/scripts/ui/coreux/LifeWeekView.ts
+@@ -3,7 +3,7 @@
+  * LifeWeekView — 把目前這一幕翻成版面要的資料（純 TS，不 import cc）：查翻譯、道具圖、按鈕。
+  */
+ import { LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekScene } from '../../core/life/LifeWeekPlay';
+-import { lifeWeekLabelKey, type LifeWeek, type LifeWeekProp } from '../../core/life/LifeWeek';
++import { lifeWeekLabelKey, type LifeWeek, type LifeWeekProp, type LifeWeekSay } from '../../core/life/LifeWeek';
+ import { LIFE_WEEK_LEAVE, type LifeWeekPageView, type LifeWeekStageProp } from './LifeWeekLayout';
+ 
+ /** data/life-weeks/art.json */
+@@ -16,6 +16,9 @@ export interface LifeWeekViewPorts {
+     /** 查不到回原鍵 */
+     t(key: string, ...args: string[]): string;
+     genderOf(generalId: string): 'male' | 'female';
++    nameOf(generalId: string): string;
++    /** 台詞庫那一句 */
++    sayText(generalId: string, say: LifeWeekSay): string;
+ }
+ 
+ export const LIFE_WEEK_ZH_TEXT: Readonly<Record<string, string>> = {
+@@ -27,6 +30,7 @@ export const LIFE_WEEK_ZH_TEXT: Readonly<Record<string, string>> = {
+     'ui.life_week.badge': '有故事',
+     'ui.life_week.yesterday': '昨天：{0}',
+     'ui.life_week.earlier': '前幾天：{0}',
++    'ui.life_week.says': '{0}說：「{1}」',
+ };
+ 
+ export function lifeWeekText(ports: Pick<LifeWeekViewPorts, 't'>, key: string, ...args: string[]): string {
+@@ -62,6 +66,10 @@ export function lifeWeekPageView(week: LifeWeek, scene: LifeWeekScene, art: Life
+         actors: (screen?.actors ?? []).map((a) => ({ headId: week.cast[a.who]?.generalId ?? '', x: a.x })),
+         props: (screen?.props ?? []).map((p) => propOf(week, art, p)).filter((p): p is LifeWeekStageProp => p !== null),
+         caption: captionKey ? tr(captionKey) : '',
++        lines: (screen?.says ?? []).map((say) => {
++            const id = week.cast[say.who].generalId;
++            return tr('ui.life_week.says', ports.nameOf(id), ports.sayText(id, say));
++        }),
+         buttons,
+         leave: tr('ui.life_week.leave'),
+     };
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 7c601ddf52..d3afdfa00e 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1773,7 +1773,8 @@ export class LifeProtoScene extends Component {
+         if (this.lifeWeekWait > 0 || !this.built || !this.opts.visit) return;
+         this.lifeWeekWait = 0.5;
+         void this.lifeWeek.load();
+-        const week = this.lifeWeek.isOpen || this.showBadge ? null : this.lifeWeek.available();
++        const week = this.lifeWeek.isOpen || this.showBadge
++            ? null : this.lifeWeek.available(this.actors.map((x) => this.realIdOfActor(x.id)));
+         const cast = week ? Object.keys(week.cast).map((k) => week.cast[k].generalId) : [];
+         const a = canWatchStory(this.slotSkipState())
+             ? this.actors.find((x) => x.arrived && x.sceneId === this.practiceSceneId && cast.indexOf(this.realIdOfActor(x.id)) >= 0)
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+index de2528ccc0..e876cd41f6 100644
+--- a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+@@ -4,7 +4,10 @@
+  * 一次看完；中途離開從頭看。看到結局就記旗標（story.trigger → 既有 storyMeta），不加存檔欄位。
+  */
+ import { Node } from 'cc';
+-import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../../../core/life/LifeWeek';
++import {
++    lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek,
++    type LifeWeek, type LifeWeekRoster, type LifeWeekSay,
++} from '../../../core/life/LifeWeek';
+ import {
+     lifeWeekAct, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek, type LifeWeekPlay,
+ } from '../../../core/life/LifeWeekPlay';
+@@ -23,6 +26,10 @@ export class LifeWeekEntry {
+     private _loading: Promise<void> | null = null;
+     private _ready = false;
+     private _page: UxPage | null = null;
++    /** 武將表：訪客的年齡、性別、名字從這裡查 */
++    private _catalog = new Map<string, { age?: number; gender?: string; name?: string }>();
++    /** 台詞庫檔（目前語系，缺檔退 zh-TW），鍵＝dir/name */
++    private _lines = new Map<string, unknown>();
+ 
+     /** 讀故事檔與紀錄用的劇本表；讀不到就當沒有故事 */
+     public load(): Promise<void> {
+@@ -33,6 +40,17 @@ export class LifeWeekEntry {
+             this._weeks = raws.map((raw) => normalizeLifeWeek(raw)).filter((w): w is LifeWeek => w !== null);
+             this._art = await res.loadJson('data/life-weeks/art') as LifeWeekArt;
+             await services().loadBloodlineRuleTables();
++            const all = await res.loadJson('data/generals') as Array<{ id: string; age?: number; gender?: string; name?: string }>;
++            this._catalog = new Map(all.map((g) => [g.id, g]));
++            const locale = services().i18n.currentLocale;
++            for (const week of this._weeks) {
++                for (const { say } of lifeWeekSays(week)) {
++                    const { dir, name } = lifeWeekSayFile(say);
++                    if (this._lines.has(`${dir}/${name}`)) continue;
++                    const file = await res.loadJson(`data/${dir}/${locale}/${name}`).catch(() => res.loadJson(`data/${dir}/zh-TW/${name}`)).catch(() => null);
++                    this._lines.set(`${dir}/${name}`, file);
++                }
++            }
+             this._ready = true;
+         })().catch((error) => {
+             console.warn('[LifeWeek] load failed', error);
+@@ -40,10 +58,10 @@ export class LifeWeekEntry {
+         }));
+     }
+ 
+-    /** 現在可以看的那一則；沒有回 null */
+-    public available(): LifeWeek | null {
++    /** 現在可以看的那一則；沒有回 null。onStreet＝目前街上的人（訪客可以當配角） */
++    public available(onStreet: readonly string[]): LifeWeek | null {
+         if (!this._ready) return null;
+-        return nextLifeWeek(this._weeks, this._roster(), services().session.storyAuthority().meta().flags);
++        return nextLifeWeek(this._weeks, this._roster(onStreet), services().session.storyAuthority().meta().flags);
+     }
+ 
+     public get isOpen(): boolean { return !!this._page; }
+@@ -53,7 +71,12 @@ export class LifeWeekEntry {
+         let play: LifeWeekPlay = startLifeWeek();
+         let recorded = false;
+         const i18n = services().i18n;
+-        const ports = { t: (key: string, ...args: string[]) => i18n.t(key, ...args), genderOf: (id: string) => this._roster().genderOf(id) };
++        const ports = {
++            t: (key: string, ...args: string[]) => i18n.t(key, ...args),
++            genderOf: (id: string) => this._roster([]).genderOf(id),
++            nameOf: (id: string) => services().session.roster.find((g) => g.id === id)?.name ?? this._catalog.get(id)?.name ?? id,
++            sayText: (id: string, say: LifeWeekSay) => this._sayText(id, say),
++        };
+         const page = new UxPage(parent, LIFE_WEEK_PAGE, ({ width, height, insets }) => {
+             const scene = lifeWeekScene(week, play)!;
+             return lifeWeekScreen(width, height, lifeWeekPageView(week, scene, this._art, ports), insets);
+@@ -88,17 +111,27 @@ export class LifeWeekEntry {
+         if (session.hasSaveService) await session.save().catch((error) => console.warn('[LifeWeek] save failed', error));
+     }
+ 
+-    private _roster(): LifeWeekRoster {
++    private _sayText(generalId: string, say: LifeWeekSay): string {
++        const { dir, name } = lifeWeekSayFile(say);
++        return lifeWeekSayText(this._lines.get(`${dir}/${name}`), generalId, say);
++    }
++
++    private _roster(onStreet: readonly string[]): LifeWeekRoster {
+         const { session, i18n } = services();
+         const find = (id: string) => session.roster.find((g) => g.id === id);
+         return {
+             season: session.gameTime.currentSeason,
++            owned: (id) => !!find(id),
+             available: (id) => {
+                 const g = find(id);
+-                return !!g && g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
++                // 牢裡的俘虜不能當街上的友人
++                if (!g) return onStreet.indexOf(id) >= 0 && !session.heldPrisonerIds().has(id);
++                return g.status !== 'dead' && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard;
+             },
+-            ageOf: (id) => find(id)?.age,
+-            genderOf: (id) => (find(id)?.gender === 'female' ? 'female' : 'male'),
++            hasSay: (id, say) => this._sayText(id, say) !== '',
++            ageOf: (id) => find(id)?.age ?? this._catalog.get(id)?.age,
++            // 武將資料的性別寫「男／女」
++            genderOf: (id) => (['女', 'female'].indexOf((find(id) ?? this._catalog.get(id))?.gender ?? '') >= 0 ? 'female' : 'male'),
+             flag: (key) => !!session.storyAuthority().meta().flags[key],
+             hasText: (key) => i18n.t(key) !== key,
+         };
+diff --git a/i18n-requests/life-week-ui-1228a.json b/i18n-requests/life-week-ui-1228a.json
+index 8579578c92..36ea9ac268 100644
+--- a/i18n-requests/life-week-ui-1228a.json
++++ b/i18n-requests/life-week-ui-1228a.json
+@@ -56,6 +56,13 @@
+       "screen": "street",
+       "maxWidth": 16,
+       "note": "一週劇情整頁"
++    },
++    {
++      "key": "ui.life_week.says",
++      "zhTW": "{0}說：「{1}」",
++      "screen": "street",
++      "maxWidth": 40,
++      "note": "一週劇情武將開口：{0} 名字、{1} 台詞"
+     }
+   ]
+ }
+diff --git a/tests/LifeWeekPlay.test.ts b/tests/LifeWeekPlay.test.ts
+index 142e93f65f..9bee3b6360 100644
+--- a/tests/LifeWeekPlay.test.ts
++++ b/tests/LifeWeekPlay.test.ts
+@@ -7,7 +7,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
+-import { normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
++import { isLifeWeekOpen, lifeWeekSayFile, lifeWeekSays, lifeWeekSayText, normalizeLifeWeek, type LifeWeek, type LifeWeekRoster } from '../assets/scripts/core/life/LifeWeek';
+ import {
+     isLifeWeekSeen, lifeWeekAct, lifeWeekEndFlag, lifeWeekScene, lifeWeekStoryId, nextLifeWeek, startLifeWeek,
+     LIFE_WEEK_NEXT, LIFE_WEEK_PICK, type LifeWeekPlay,
+@@ -18,7 +18,7 @@ import { lifeWeekPageView, type LifeWeekArt } from '../assets/scripts/ui/coreux/
+ const read = (rel: string): unknown => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
+ const week = normalizeLifeWeek(read('assets/resources/data/life-weeks/zf_zy.json')) as LifeWeek;
+ const art = read('assets/resources/data/life-weeks/art.json') as LifeWeekArt;
+-const ports = { t: (key: string) => key, genderOf: () => 'male' as const };
++const ports = { t: (key: string) => key, genderOf: () => 'male' as const, nameOf: (id: string) => id, sayText: () => '一句台詞' };
+ 
+ const roster = (age: number): LifeWeekRoster => ({
+     season: 1, available: () => true, ageOf: () => age, genderOf: () => 'male', flag: () => false, hasText: () => true,
+@@ -83,6 +83,39 @@ export function createLifeWeekPlaySuite(): TestSuite {
+         assert.equals(null, nextLifeWeek([week], roster(18), { [lifeWeekEndFlag('zf_zy', 'drunk')]: true }));
+     });
+ 
++    suite.test('武將開口：引用台詞庫那一句；缺句整則不出現；形狀不對讀不進來', () => {
++        const raw = JSON.parse(JSON.stringify(read('assets/resources/data/life-weeks/zf_zy.json'))) as { days: Array<{ variants: Array<Record<string, unknown>> }> };
++        raw.days[0].variants[0].says = [{ who: 'a', lib: 'greet', stage: 'friend', index: 0 }, { who: 'b', lib: 'skill', skill: 'fishing', part: 'start' }];
++        const spoken = normalizeLifeWeek(raw) as LifeWeek;
++        const refs = lifeWeekSays(spoken);
++        assert.equals(2, refs.length);
++        for (const { say, generalId } of refs) {
++            const { dir, name } = lifeWeekSayFile(say);
++            for (const lang of ['zh-TW', 'zh-CN', 'en', 'ja']) {
++                assert.isTrue(lifeWeekSayText(read(`assets/resources/data/${dir}/${lang}/${name}.json`), generalId, say).length > 0, `${lang} ${generalId}`);
++            }
++        }
++        const view = lifeWeekPageView(spoken, lifeWeekScene(spoken, startLifeWeek())!, art, ports);
++        assert.equals(2, view.lines.length);
++        for (const [w, h] of [[375, 812], [812, 375]]) {
++            const { frame, items } = lifeWeekScreen(w, h, view);
++            assert.isTrue(items.every((i) => i.y >= 0 && i.y + i.h <= frame.h + 1e-6), `${w}x${h}`);
++        }
++        assert.isTrue(isLifeWeekOpen(spoken, { ...roster(18), hasSay: () => true }));
++        assert.isFalse(isLifeWeekOpen(spoken, { ...roster(18), hasSay: () => false }));
++        raw.days[0].variants[0].says = [0, 1, 2].map((index) => ({ who: 'a', lib: 'greet', stage: 'friend', index }));
++        assert.equals(null, normalizeLifeWeek(raw), '一個畫面最多兩句');
++        raw.days[0].variants[0].says = [{ who: 'nobody', lib: 'greet', stage: 'friend', index: 0 }];
++        assert.equals(null, normalizeLifeWeek(raw));
++        raw.days[0].variants[0].says = [{ who: 'a', lib: 'greet', index: 0 }];
++        assert.equals(null, normalizeLifeWeek(raw));
++    });
++
++    suite.test('訪客可當配角，但至少一位要在自己名冊', () => {
++        assert.isTrue(isLifeWeekOpen(week, { ...roster(18), owned: (id) => id === 'zhao-yun' }));
++        assert.isFalse(isLifeWeekOpen(week, { ...roster(18), owned: () => false }));
++    });
++
+     suite.test('看完用 story.trigger 記旗標，存檔讀回仍在；不加存檔欄位', async () => {
+         const storage = new MemoryStorageAdapter();
+         const config = normalizeStoryConfig(read('assets/resources/data/story-config.json'));
