@@ -11,13 +11,14 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
-import { _decorator, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity } from 'cc';
+import { _decorator, BlockInputEvents, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
 import { CompositePanel } from '../core/CompositePanel';
+import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
 import { createRotateRemount } from '../core/OrientationSceneReload';
 import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
@@ -140,6 +141,8 @@ const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
 const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
 const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
 const STAT_ICON_ROW_SIZE = 40;
+/** 橫版返回鈕字級（換算後約 15 css） */
+const BACK_FONT_LANDSCAPE = 44;
 /** 卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
 const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
 /** 還沒有任何一列時的列高（含列距） */
@@ -283,11 +286,46 @@ export class GeneralListComposite extends CompositePanel {
         this._headerBaseLabels = {};
         this._portrait = peekOrientation() === 'portrait';
         setMaterialScope(this.node, ROSTER_MATERIAL);
+        // 點到空隙不可按到後面的大廳
+        if (BlockInputEvents && !this.node.getComponent(BlockInputEvents)) this.node.addComponent(BlockInputEvents);
         // 沒登記的話，大廳會按住設計方向，名冊開著轉橫就不會換版
         markWidePage(this.node);
         await this.mount('general-list-screen');
+        this._fillScreen();
+        this.node.off(Node.EventType.SIZE_CHANGED, this._onScreenResized, this);
+        this.node.on(Node.EventType.SIZE_CHANGED, this._onScreenResized, this);
         this._isMounted = true;
         this._offRotate ??= peekOrientationManager()?.on('changed', () => { void this._remountOnRotate(); }) ?? null;
+    }
+
+    /** 轉向時畫布尺寸會晚一點才換好，先掛好的版面量到舊尺寸會整頁偏掉：尺寸定了再貼一次 */
+    private _onScreenResized(): void {
+        if (!this._isMounted || !this._fillScreen()) return;
+        this._syncContentWidth();
+        if (this._portrait) return;
+        this._arrangeCards();
+        this._fitSortChips();
+    }
+
+    /** 撐滿畫面（橫版預設只有 1920 寬，寬螢幕手機兩側會露出大廳），橫版讓開瀏海；畫布還沒轉到這個方向時不動，回傳 false */
+    private _fillScreen(): boolean {
+        const safe = this.node.getChildByName('__safeArea');
+        const ui = safe?.getComponent(UITransform);
+        const screen = this.node.parent?.getComponent(UITransform);
+        if (!safe || !ui || !screen || (screen.height > screen.width) !== this._portrait) return false;
+        const size = { width: screen.width, height: screen.height };
+        const insets = computeSafeInsets(size, sys?.getSafeAreaRect?.() ?? null);
+        const [left, right] = this._portrait ? [0, 0] : [insets.left, insets.right];
+        ui.setContentSize(size.width - left - right, size.height);
+        safe.setPosition((left - right) / 2, 0, 0);
+        const backdrop = safe.getChildByPath(`${LIST_ROOT_NAME}/Backdrop`)?.getComponent(Widget);
+        if (backdrop) { backdrop.left = -left; backdrop.right = -right; }
+        const align = (node: Node): void => {
+            node.getComponent(Widget)?.updateAlignment();
+            for (const child of node.children) align(child);
+        };
+        align(safe);
+        return true;
     }
 
     private _listScroll(): ScrollView | null {
@@ -412,7 +450,11 @@ export class GeneralListComposite extends CompositePanel {
 
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
-        binder.getButton('BtnBack')?.node.on(Button.EventType.CLICK, this.requestClose, this);
+        const back = binder.getButton('BtnBack')?.node;
+        back?.on(Button.EventType.CLICK, this.requestClose, this);
+        if (back) MaterialPlate.attach(back, { kind: 'sub' });
+        const backLabel = back?.getComponentInChildren(Label);
+        if (backLabel && !this._portrait) backLabel.fontSize = BACK_FONT_LANDSCAPE;
         this._bindSortHandlers();
         this._ensureDialogueModeToggle();
     }
@@ -442,14 +484,14 @@ export class GeneralListComposite extends CompositePanel {
             const set = (name: string, val: string | number) => {
                 const lbl = this._getRowLabel(row, name);
                 if (!lbl) return;
-                const statAt = this._portrait ? -1 : ROW_STATS.indexOf(name);
+                const statAt = ROW_STATS.indexOf(name);
                 if (statAt >= 0) this._placeStat(lbl.node, statAt, row.getComponent(UITransform)?.width ?? 0);
                 const statIcon = ROW_STAT_ICON_ID[name] ? STAT_ICONS.find((s) => s.id === ROW_STAT_ICON_ID[name]) : undefined;
                 if (statIcon) {
-                    // 數字不加字，五維改共用圖示貼在格子左側（橫屏圖示在數字框外，不互相蓋住）
+                    // 數字不加字，五維改共用圖示貼在數字框外的左側，不互相蓋住
                     lbl.string = String(val);
                     const w = lbl.node.getComponent(UITransform)?.width ?? 130;
-                    const x = -w / 2 + (this._portrait ? STAT_ICON_ROW_SIZE / 2 + 2 : -STAT_ICON_ROW_SIZE / 2 - 2);
+                    const x = -w / 2 - STAT_ICON_ROW_SIZE / 2 - 2;
                     this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, x);
                     return;
                 }
@@ -581,7 +623,8 @@ export class GeneralListComposite extends CompositePanel {
 
     /** 能力格依卡片寬度平均分 */
     private _placeStat(node: Node, index: number, cardW: number): void {
-        const cell = rosterStatCell(index, cardW);
+        // 沒有圖示的那格（運氣）連圖示的位置一起用
+        const cell = rosterStatCell(index, cardW, !ROW_STAT_ICON_ID[ROW_STATS[index]]);
         const ui = node.getComponent(UITransform);
         const widget = node.getComponent(Widget);
         if (!ui || !widget || cell.width <= 0) return;
@@ -1501,13 +1544,14 @@ export class GeneralListComposite extends CompositePanel {
         let iconNode = host.getChildByName(STAT_ICON_NODE_NAME);
         if (!iconNode) {
             iconNode = new Node(STAT_ICON_NODE_NAME);
+            iconNode.layer = host.layer; // 不設圖層的話畫面相機看不到
             iconNode.addComponent(UITransform).setContentSize(size, size);
             host.addChild(iconNode);
         }
         iconNode.setPosition(x, y, 0);
         const sprite = iconNode.getComponent(Sprite) ?? iconNode.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        void services().resource.loadSpriteFrame(iconPath, { preferTextureFallback: true }).then((frame) => {
+        void services().resource.loadSpriteFrame(iconPath.replace(/\/texture$/, ''), { preferTextureFallback: true }).then((frame) => {
             if (frame && sprite.isValid) sprite.spriteFrame = frame;
         }).catch(() => undefined);
     }
