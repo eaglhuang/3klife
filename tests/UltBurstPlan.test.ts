@@ -11,6 +11,14 @@ export function createUltBurstPlanSuite(): TestSuite {
     assert.equals(JSON.stringify([[0, 2], [1, 3], [4]]), JSON.stringify(plan.groups));
   });
 
+  suite.test('打向敵方的奧義只上狀態（當陽怒吼）也要爆發', () => {
+    const labels = ['status-apply:a:stun', 'status-apply:b:stun', 'status-apply:a:stun'];
+    const plan = planUltBurst(labels, true);
+    assert.equals(3, plan.count);
+    assert.equals(JSON.stringify(['a', 'b']), JSON.stringify(plan.units));
+    assert.equals(0, planUltBurst(labels, false).count);
+  });
+
   suite.test('遇到下一招或其他演出就停，不跨過去', () => {
     const plan = planUltBurst(['unit-damage:a', 'ult-cutin:zhang-fei', 'unit-damage:b']);
     assert.equals(1, plan.count);
