@@ -4,6 +4,7 @@
  * 用法：node tools_node/sim-conquest-siege.js [每個根據地跑幾局，預設 100]
  * 只讀 world-geo.v1.json、world-city-owner.v1.json、hall-map-events.json。
  * 戰鬥勝負是簡化機率，不是遊戲的戰鬥公式；沒算兵、糧、金錢、武將傷病。
+ * 守方開場士氣對勝率的影響是暫定換算（正式規格由戰場專家定），不是另一個戰力倍率功能。
  */
 const path = require('path');
 const DATA = path.join(__dirname, '..', 'assets', 'resources', 'data');
@@ -39,7 +40,7 @@ const AI = {
     liubiao: [0.02, 0.2], liuzhang: [0.02, 0.2],
 };
 const TIER_DEF = { famous: -0.15, pass: -0.15, mid: -0.05, port: 0, small: 0.05 }; // 攻方勝率修正
-/** 被圍守方的戰力倍率（敵我同一個）：士氣 100 → 1、55 → 0.89、20 → 0.80 */
+/** 模擬用：被圍守方開場士氣低，勝率換算成戰力比 0.75＋士氣÷400（敵我同一個；暫定） */
 const siegeMult = (morale) => 0.75 + morale / 400;
 /** 雙方戰力各乘 0.8～1.2 亂數（同現有自動迎戰）時，戰力比 r 的攻方勝率 */
 function ratioWin(r) { let w = 0; for (let i = 0; i < 200; i++) { const u = 0.8 + 0.4 * (i + 0.5) / 200; w += clamp((1.2 - u / r) / 0.4, 0, 1); } return w / 200; }
@@ -69,15 +70,23 @@ function groups(owners) {
     return out;
 }
 /**
- * 敵我共用的唯一判定：同勢力相連的城是一群；這群走不到主城，且群外鄰城沒有任何願意通商的勢力（結盟或邦交友好）＝被圍。
- * trades(a, b)＝b 願不願意跟 a 通商。
+ * 敵我共用的唯一判定。同勢力相連的城是一群；群外鄰城只要有願意通商的勢力（結盟或邦交友好）就不算圍。
+ * 一般城：這群走不到主城＝被圍。
+ * 主城（總PM 12/26 定案）：鄰城沒有一座是自己的、沒有通商對象，而且至少 2 座（只有 1 座鄰城時就是那 1 座）在交戰中的敵人手上＝被圍。
+ * trades(a, b)＝b 願不願意跟 a 通商；war(a, b)＝兩家是否交戰中。
  */
-function besiegedCities(owners, homeOf, trades) {
+function besiegedCities(owners, homeOf, trades, war) {
     const out = new Set();
     for (const g of groups(owners)) {
-        if (g.cities.includes(homeOf[g.owner])) continue;
+        const hasHome = g.cities.includes(homeOf[g.owner]);
+        if (hasHome && g.cities.length > 1) continue; // 主城身邊有自己的城
         const open = g.cities.some((c) => [...ADJ[c]].some((y) => owners[y] !== g.owner && trades(g.owner, owners[y])));
-        if (!open) out.add(g);
+        if (open) continue;
+        if (hasHome) {
+            const around = [...ADJ[g.cities[0]]];
+            if (around.filter((y) => war(g.owner, owners[y])).length < Math.min(2, around.length)) continue;
+        }
+        out.add(g);
     }
     return out;
 }
@@ -98,11 +107,15 @@ function run(seat, seed, o) {
     const { owners, homeOf } = setup(seat);
     const atWar = new Set();
     // 模擬裡沒有送禮、結盟，所以預設誰都不通商；neutralTrades＝改成「沒交戰就算通商」的對照組
-    const trades = (a, b) => o.neutralTrades && !((a === 'player' && atWar.has(b)) || (b === 'player' && atWar.has(a)));
+    const war = (a, b) => (a === 'player' && atWar.has(b)) || (b === 'player' && atWar.has(a)); // 他國之間第一期不互打
+    const trades = (a, b) => o.neutralTrades && !war(a, b);
+    const besiegedNow = () => besiegedCities(owners, homeOf, trades, war);
+    let pending = null; // 12 城後：上一季預警、本季開戰的那一家
+    let homeStreak = 0;
     const state = Object.fromEntries(IDS.map((i) => [i, { morale: 100, food: TIER_FOOD[city[i].tier] }]));
     const takenAt = {};
     let threats = [];
-    const stat = { lost: 0, taken: 0, everBesieged: false, besiegedSeasons: 0, aiBesiegedSeasons: 0, attacks: 0, homeLost: 0, byYear: [0, 0, 0, 0, 0] };
+    const stat = { lost: 0, taken: 0, everBesieged: false, besiegedSeasons: 0, homeSieged: 0, homeLongest: 0, aiHomeSieged: 0, aiBesiegedSeasons: 0, attacks: 0, homeLost: 0, byYear: [0, 0, 0, 0, 0] };
     const mine = () => IDS.filter((i) => owners[i] === 'player');
     const winP = (base, target) => withSiege(clamp(base + TIER_DEF[city[target].tier], 0.05, 0.95), state[target].morale);
     const capture = (target, by) => {
@@ -118,12 +131,13 @@ function run(seat, seed, o) {
             const held = mine();
             const targets = [...new Set(held.flatMap((c) => [...ADJ[c]]))].filter((c) => owners[c] !== 'player').sort();
             if (!targets.length) break;
-            const besieged = citiesOf(besiegedCities(owners, homeOf, trades));
+            const besieged = citiesOf(besiegedNow());
             const wars = new Set(targets.map((c) => owners[c]).filter((n) => atWar.has(n))).size;
             const score = (c) => {
                 let s = TIER_DEF[city[c].tier] * 4;
                 if (threats.some((t) => t.from === c)) s += 3; // 打掉敵軍出發城
                 if ([...ADJ[c]].some((y) => besieged.has(y) && owners[y] === 'player')) s += 4; // 解圍
+                if (besieged.has(homeOf.player) && ADJ[homeOf.player].has(c)) s += 6; // 先解主城
                 if (atWar.has(owners[c])) s += 1; else if (wars >= 2) s -= 5; // 不想同時開太多戰線
                 return s + r() * 0.5;
             };
@@ -145,16 +159,21 @@ function run(seat, seed, o) {
         if (season >= o.protect) {
             const held = mine();
             const adjacent = [...new Set(held.flatMap((c) => [...ADJ[c]]).map((c) => owners[c]))].filter((n) => n !== 'player').sort();
-            for (const n of adjacent) if (!atWar.has(n) && (big || r() < AI[n][0])) atWar.add(n);
+            // 坐大後：先預警一季，下一季才開戰，一次只多一家（相鄰城最多的那家，同數照 id）；這段期間不另外擲骰宣戰
+            if (pending) { atWar.add(pending); pending = null; }
+            if (big) {
+                const touching = (n) => IDS.filter((c) => owners[c] === n && [...ADJ[c]].some((y) => owners[y] === 'player')).length;
+                pending = adjacent.filter((n) => !atWar.has(n)).sort((a, b) => touching(b) - touching(a) || a.localeCompare(b))[0] || null;
+            } else for (const n of adjacent) if (!atWar.has(n) && r() < AI[n][0]) atWar.add(n);
             const willing = adjacent.filter((n) => atWar.has(n) && r() < AI[n][1]).map((n) => [r(), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-            const now = citiesOf(besiegedCities(owners, homeOf, trades));
+            const now = citiesOf(besiegedNow());
             for (const n of willing) {
                 if (threats.length >= o.cap) break;
                 const cand = held.filter((c) => c !== homeOf.player && [...ADJ[c]].some((y) => owners[y] === n) && !threats.some((t) => t.target === c));
                 if (!cand.length) continue;
                 const score = (c) => {
                     const after = { ...owners, [c]: n };
-                    const cuts = [...citiesOf(besiegedCities(after, homeOf, trades))].filter((x) => after[x] === 'player' && !now.has(x)).length;
+                    const cuts = [...citiesOf(besiegedCities(after, homeOf, trades, war))].filter((x) => after[x] === 'player' && !now.has(x)).length;
                     return cuts * 3 + (now.has(c) ? 2 : 0) + (takenAt[c] && season - takenAt[c] <= 4 ? 2 : 0) + TIER_DEF[city[c].tier] * 10;
                 };
                 const target = cand.map((c) => [score(c), c]).sort((a, b) => b[0] - a[0] || a[1].localeCompare(b[1]))[0][1];
@@ -162,8 +181,10 @@ function run(seat, seed, o) {
             }
         }
         // 4. 季末包圍結算（敵我同一支函式、同一套數字；同一受圍群存糧平均）
-        const sieges = besiegedCities(owners, homeOf, trades);
+        const sieges = besiegedNow();
         const hit = citiesOf(sieges);
+        if (hit.has(homeOf.player)) { stat.homeSieged++; homeStreak++; stat.homeLongest = Math.max(stat.homeLongest, homeStreak); } else homeStreak = 0;
+        stat.aiHomeSieged += Object.entries(homeOf).filter(([n, c]) => n !== 'player' && c && owners[c] === n && hit.has(c)).length;
         for (const g of sieges) {
             const share = Math.floor(g.cities.reduce((n, c) => n + state[c].food, 0) / g.cities.length);
             for (const c of g.cities) state[c].food = share;
@@ -189,15 +210,16 @@ function summarize(o, seatsList = Object.keys(START)) {
         n: all.length, p10: q(0.1), median: q(0.5), p90: q(0.9), min: q(0),
         '只剩主城%': Math.round(100 * all.filter((x) => x.cities === 1).length / all.length), '丟主城': all.reduce((n, x) => n + x.homeLost, 0),
         '曾被圍%': Math.round(100 * all.filter((x) => x.everBesieged).length / all.length),
-        '我方被圍城季': avg('besiegedSeasons'), '敵方被圍城季': avg('aiBesiegedSeasons'), '被攻次數': avg('attacks'), '丟城': avg('lost'), '拿城': avg('taken'),
+        '主城曾被圍%': Math.round(100 * all.filter((x) => x.homeSieged > 0).length / all.length), '主城被圍季': avg('homeSieged'), '主城最長連圍': Math.max(...all.map((x) => x.homeLongest)),
+        '敵主城被圍季': avg('aiHomeSieged'), '我方被圍城季': avg('besiegedSeasons'), '敵方被圍城季': avg('aiBesiegedSeasons'), '被攻次數': avg('attacks'), '丟城': avg('lost'), '拿城': avg('taken'),
     };
 }
 // 建議值
 const DEFAULT = { policy: 'normal', neutralTrades: false, cap: 2, protect: 5, playerWin: 0.6, aiWin: 0.45, sorties: 2, coalition: 12 };
 const show = (title, rows) => { console.log('\n## ' + title); console.table(Object.fromEntries(rows.map(([k, o]) => [k, summarize({ ...DEFAULT, ...o })]))); };
-show('建議值（敵全部合計每季最多 2 路、第 5 季起點名、玩家 12 城起鄰國一起開戰）', [['不出手', { policy: 'passive' }], ['正常玩', {}]]);
+show('建議值（敵全部合計每季最多 2 路、第 5 季起點名、玩家 12 城起每季多一家開戰、先預警一季）', [['不出手', { policy: 'passive' }], ['正常玩', {}]]);
 show('通商認定對照', [['不出手 沒交戰就算通商', { policy: 'passive', neutralTrades: true }], ['正常玩 沒交戰就算通商', { neutralTrades: true }]]);
-show('雪球煞車', [['不聯手', { coalition: 0 }], ['聯手 8 城起', { coalition: 8 }], ['玩家每季只出征 1 次', { sorties: 1 }]]);
+show('雪球煞車', [['沒有坐大開戰', { coalition: 0 }], ['8 城起就逐家開戰', { coalition: 8 }], ['玩家每季只出征 1 次', { sorties: 1 }]]);
 show('敵方每季路數與保護期', [
     ['正常玩 1路', { cap: 1 }], ['正常玩 3路', { cap: 3 }], ['正常玩 每家1路不設總上限', { cap: 99 }],
     ['不出手 無保護', { policy: 'passive', protect: 1 }], ['正常玩 無保護', { protect: 1 }],
@@ -206,7 +228,9 @@ show('勝率敏感度（正常玩）', [['我弱 0.45／敵強 0.55', { playerWi
 const years = [0, 0, 0, 0, 0]; let count = 0;
 Object.keys(START).forEach((seat, si) => { for (let i = 0; i < RUNS; i++) { run(seat, (si + 1) * 100003 + i, DEFAULT).byYear.forEach((v, y) => { years[y] += v; }); count++; } });
 console.log('\n## 正常玩：各年每季平均被打次數', years.map((v) => (v / count / 4).toFixed(2)).join(' / '));
-console.log('## 開局被圍的城', Object.keys(START).map((seat) => { const { owners, homeOf } = setup(seat); return seat + ':' + [...citiesOf(besiegedCities(owners, homeOf, () => false))].join(','); }).join(' '));
+console.log('## 開局被圍的城', Object.keys(START).map((seat) => { const { owners, homeOf } = setup(seat); return seat + ':' + [...citiesOf(besiegedCities(owners, homeOf, () => false, () => false))].join(','); }).join(' '));
+console.log('## 開局就假設全部交戰（最壞情況）被圍的城', Object.keys(START).map((seat) => { const { owners, homeOf } = setup(seat); return seat + ':' + [...citiesOf(besiegedCities(owners, homeOf, () => false, (a, b) => a !== b))].join(','); }).join(' '));
+console.log('## 只有 1 座鄰城的城', IDS.filter((c) => ADJ[c].size === 1).join(',') || '無');
 console.log('## 被圍守方士氣 → 原本 45% 的攻方勝率', [100, 85, 70, 55, 20].map((m) => m + '→' + Math.round(100 * withSiege(0.45, m)) + '%').join(' '));
 console.log('\n## 各根據地（建議值）');
 console.table(Object.fromEntries(Object.keys(START).flatMap((s) => [[s + ' 不出手', summarize({ ...DEFAULT, policy: 'passive' }, [s])], [s + ' 正常玩', summarize(DEFAULT, [s])]])));
