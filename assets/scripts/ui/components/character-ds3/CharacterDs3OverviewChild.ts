@@ -11,7 +11,7 @@ import { TALLY_SUMMARY_CARD_TITLE, tallySummaryCardLines } from '../../../core/s
 import { EVENT_NAMES } from '../../../core/config/Constants';
 import { services } from '../../../core/managers/ServiceLoader';
 import { Ds3LifeSkillCard } from './CharacterDs3LifeSkillCard';
-import { buildSkillRows } from '../../life/LifeSkillPresenter';
+import { brewlessRows, buildSkillRows } from '../../life/LifeSkillPresenter';
 import { starRankRowView } from '../../core/StarRankRowView';
 import {
     PERSONALITY_BADGE_RADIUS,
@@ -272,7 +272,7 @@ export class CharacterDs3OverviewChild extends ChildPanelBase {
         const book = services().session.lifeSkills;
         const exps: Record<string, number> = {};
         for (const s of DEFAULT_LIFE_SKILLS.skills) exps[s.id] = book.exp(src.generalId, s.id, src.stats);
-        const rows = buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id));
+        const rows = brewlessRows(src.generalId, buildSkillRows(exps, DEFAULT_LIFE_SKILLS.skills.filter((s) => book.isHobby(src.generalId, s.id, src.stats)).map((s) => s.id)));
         this._lifeSkillCard.render(stack, rows, (k, ...a) => this.t(k, ...a), LIFE_SKILL_BEFORE, src.generalId);
     }
 

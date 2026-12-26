@@ -351,7 +351,7 @@ export function buildLife(ctx: GeneralDetailContext): LifeView {
     return {
         rows: ctx.lifeRows.map((row) => ({
             skillId: row.skillId,
-            name: gameText(ctx, row.nameKey) || row.skillId,
+            name: row.nameText ?? (gameText(ctx, row.nameKey) || row.skillId),
             level: gameText(ctx, row.levelNameKey),
             hobby: row.hobby,
             ratio: row.progress,

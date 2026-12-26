@@ -99,9 +99,30 @@ export const MINOR_BLOCKED_LINES: ReadonlySet<string> = new Set([
     '酒を一杯くれ。今日のことは一旦置いておこう。',
     '酒の香りに誘われて、つい腰を下ろしたくなる。',
     'お前は兄弟同然だ。この酒、半分やるよ。',
+    // 烹飪場景句：講酒香的那句
+    '酒香飄出去，客人準會循味而來。',
+    '酒香飘出去，客人准会循味而来。',
+    'The aroma drifts out; the guests will follow their noses.',
+    '酒の香りが流れれば、客は自然と来るさ。',
 ]);
 
 /** 這句台詞能不能讓這位角色講；年齡不明一律當未成年 */
 export function isLineBlockedFor(generalId: string, text: string | null | undefined): boolean {
     return !!text && MINOR_BLOCKED_LINES.has(text.trim()) && !isAdultId(generalId);
+}
+
+/** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
+export const BREW_SKILL_ID = 'cooking_brew';
+const BREW_WORDS = /酒|釀|酿|醸|\bwines?\b|\bbrew/i;
+
+/** 這個字串（作品名或台詞）是不是在講酒、釀酒 */
+export function mentionsBrew(text: string): boolean {
+    return BREW_WORDS.test(text);
+}
+
+/** 未成年的烹飪技能顯示名（主翻譯檔未收，暫用中文） */
+export const BREWLESS_SKILL_NAME = '做菜';
+
+export function isBrewBarred(generalId: string, skillId: string): boolean {
+    return skillId === BREW_SKILL_ID && !isAdultId(generalId);
 }
