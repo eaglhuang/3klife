@@ -8,7 +8,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { NO_ZOOM, type ScreenZoom } from '../assets/scripts/battle/shared/DuelStaging';
 import {
-    PINCH_ZOOM_MAX, atPinchZoomMin, centeredZoom, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance,
+    PINCH_ZOOM_MAX, atPinchZoomMin, centeredZoom, clampZoomToBoard, clampPinchZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance,
 } from '../assets/scripts/battle/shared/BattlePinchZoom';
 
 const r6 = (n: number): number => Math.round(n * 1e6) / 1e6;
@@ -89,6 +89,33 @@ export function createBattlePinchZoomSuite(): TestSuite {
     suite.test('整盤下限：未到下限時不算到最小', () => {
         assert.isTrue(!atPinchZoomMin(1, 1.12));
         assert.isTrue(atPinchZoomMin(1, 0.5));
+    });
+
+    suite.test('375x812 直拿：中點換算為 UI 座標，正中間是 (0.5, 0.5)，y 不翻轉', () => {
+        const m = midpointFraction({ x: 187.5, y: 406 }, { x: 187.5, y: 406 }, 375, 812);
+        assert.equals(0.5, r6(m?.x ?? -1));
+        assert.equals(0.5, r6(m?.y ?? -1));
+        const low = midpointFraction({ x: 0, y: 0 }, { x: 0, y: 0 }, 375, 812);
+        assert.equals(0, low?.y ?? -1);
+    });
+
+    suite.test('375x812 直拿：放大到 1.6、錨點在左上，錨點下的棋盤點不動，棋盤中心仍在畫面內', () => {
+        const anchor = midpointFraction({ x: 75, y: 650 }, { x: 75, y: 650 }, 375, 812);
+        assert.isTrue(anchor !== null);
+        const a = anchor ?? { x: 0, y: 0 };
+        const z0: ScreenZoom = NO_ZOOM;
+        const z1 = clampZoomToBoard(pinchZoomAt(z0, a, PINCH_ZOOM_MAX), 0.5, 0.5);
+        assert.equals(r6(a.x), r6(screenX(pinchZoomAt(z0, a, PINCH_ZOOM_MAX), a.x)));
+        const cxOn = screenX(z1, 0.5);
+        const cyOn = screenY(z1, 0.5);
+        assert.isTrue(cxOn >= 0.2 && cxOn <= 0.8);
+        assert.isTrue(cyOn >= 0.2 && cyOn <= 0.8);
+    });
+
+    suite.test('夾限：平移被推到極端時，棋盤中心會被拉回畫面內', () => {
+        const z = clampZoomToBoard({ s: 1.6, tx: -2, ty: 2 }, 0.5, 0.5);
+        assert.equals(r6(screenX(z, 0.5)), 0.2);
+        assert.equals(r6(screenY(z, 0.5)), 0.8);
     });
 
     return suite;

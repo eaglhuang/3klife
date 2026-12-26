@@ -8,10 +8,10 @@
  *
  * Unity 對照：掛在 Canvas 的鏡頭控制器，改 Camera.rect 而不移動相機本體。
  */
-import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, Node, Rect, UITransform, Vec3 } from 'cc';
+import { _decorator, Camera, Component, EventMouse, EventTouch, input, Input, Node, Rect, UITransform, Vec3, view } from 'cc';
 import { battleTimeScale, isEnemyTurnPlaybackActive } from '../../core/systems/BattleTimeScale';
 import { NO_ZOOM, zoomNode, zoomRect, type ScreenZoom } from '../shared/DuelStaging';
-import { atPinchZoomMin, centeredZoom, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
+import { atPinchZoomMin, centeredZoom, clampZoomToBoard, isNoZoom, midpointFraction, pinchScaleFor, pinchZoomAt, pinchZoomMin, touchDistance } from '../shared/BattlePinchZoom';
 import { loadBattleControlPrefs, onWholeBoardChanged } from '../../core/systems/BattleSettingsView';
 import {
   clampPhonePan, PHONE_CAMERA_MOVE_SEC, PHONE_EDGE_DELAY_SEC, PhoneCameraFollow, phoneBoardGeometry, phoneBoardTransform,
@@ -239,6 +239,10 @@ export class PhonePortraitBoard extends Component {
       const cy = 1 - (geo.imageTop + this.midNy * geo.imageH) / geo.screenH;
       this.zoom = centeredZoom(this.zoom.s, cx, cy);
     }
+    if (!isNoZoom(this.zoom)) {
+      this.zoom = clampZoomToBoard(this.zoom, (this.pan + ((this.fullL + this.fullR) / 2) * geo.imageW) / geo.screenW,
+        1 - (geo.imageTop + this.midNy * geo.imageH) / geo.screenH);
+    }
     const z = this.zoom;
     const zoomed = !isNoZoom(z);
     // 雙指縮放套在直拿視口上：單位、特效、格子都在同一台主相機裡，視口一起縮就一起變大小
@@ -257,8 +261,8 @@ export class PhonePortraitBoard extends Component {
     if (!node?.isValid) return;
     if (!this.overlayBase) this.overlayBase = { x: node.position.x, y: node.position.y, scale: node.scale.x };
     const base = this.overlayBase;
-    const size = this.node.getComponent(UITransform)?.contentSize;
-    if (isNoZoom(this.zoom) || !size) {
+    const size = view.getVisibleSize();
+    if (isNoZoom(this.zoom) || !(size.width > 0)) {
       node.setPosition(base.x, base.y, 0);
       node.setScale(base.scale, base.scale, 1);
       return;
@@ -425,11 +429,12 @@ export class PhonePortraitBoard extends Component {
   }
 
   private stepPinch(): void {
-    const cam = this.host?.camera()?.camera;
     const p = this.pinch;
-    if (!p || !cam || !this.geo || this.touches.size < 2) return;
+    if (!p || !this.geo || this.touches.size < 2) return;
     const [a, b] = [...this.touches.values()];
-    const mid = midpointFraction(a, b, cam.window.width, cam.window.height);
+    // 錨點與觸點同用 UI 座標（可見尺寸），不混用實體像素
+    const vis = view.getVisibleSize();
+    const mid = midpointFraction(a, b, vis.width, vis.height);
     if (!mid) return;
     const next = pinchScaleFor(p.scale, p.dist, touchDistance(a, b), this.boardFrac());
     this.zoom = pinchZoomAt(this.zoom, mid, next);

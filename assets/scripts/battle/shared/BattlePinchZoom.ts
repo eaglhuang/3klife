@@ -56,17 +56,31 @@ export function pinchZoomAt(prev: ScreenZoom, anchor: { x: number; y: number }, 
     return { s: nextScale, tx: anchor.x - nextScale * xb, ty: anchor.y - nextScale * yb };
 }
 
-/** 兩指中點（螢幕座標，y 向下）換成螢幕比例座標（0～1，y 向上）；畫面寬高無效時回 null */
-export function midpointFraction(a: { x: number; y: number }, b: { x: number; y: number }, winW: number, winH: number): { x: number; y: number } | null {
-    if (!(winW > 0) || !(winH > 0)) return null;
-    const x = (a.x + b.x) / 2 / winW;
-    const y = 1 - (a.y + b.y) / 2 / winH;
+/**
+ * 兩指中點換成螢幕比例座標（0～1，y 向上）。輸入必須是 UI 座標（與 getUILocation 同一座標系：原點左下、y 向上），
+ * 寬高是同一座標系的可見尺寸（view.getVisibleSize），不可混用實體像素。
+ */
+export function midpointFraction(a: { x: number; y: number }, b: { x: number; y: number }, visW: number, visH: number): { x: number; y: number } | null {
+    if (!(visW > 0) || !(visH > 0)) return null;
+    const x = (a.x + b.x) / 2 / visW;
+    const y = (a.y + b.y) / 2 / visH;
     return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
 }
 
 /** 兩指距離（螢幕座標） */
 export function touchDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
     return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/**
+ * 把縮放夾在「棋盤中心仍在畫面內」：棋盤中心（未縮放的螢幕比例座標 cx、cy）縮放後落在 [0.2, 0.8]。
+ * 平移（tx、ty）只被夾，倍率不變。
+ */
+export function clampZoomToBoard(z: ScreenZoom, cx: number, cy: number): ScreenZoom {
+    const lo = 0.2;
+    const hi = 0.8;
+    const clampT = (t: number, c: number): number => Math.min(hi - z.s * c, Math.max(lo - z.s * c, t));
+    return { s: z.s, tx: clampT(z.tx, cx), ty: clampT(z.ty, cy) };
 }
 
 /** 是不是預設大小（沒有任何縮放） */
