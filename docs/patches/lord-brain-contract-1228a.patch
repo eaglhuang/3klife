@@ -1,0 +1,637 @@
+diff --git a/assets/resources/data/lord-brain-sample.v1.json b/assets/resources/data/lord-brain-sample.v1.json
+new file mode 100644
+index 000000000..0921b7ca4
+--- /dev/null
++++ b/assets/resources/data/lord-brain-sample.v1.json
+@@ -0,0 +1,51 @@
++{
++  "$note":"諸侯決策層假資料（給大地圖接畫面用，不是真實結算）。situation 是局勢單、orders 是它的命令單。",
++  "situation":{
++    "version":1,
++    "season":5,
++    "year":2,
++    "seasonOfYear":2,
++    "lordId":"wei",
++    "bucketKey":"sample-wei-s5",
++    "personality":{"aggression":{"value":70,"level":4},"ambition":{"value":90,"level":5},"greed":{"value":40,"level":3},"honor":{"value":35,"level":2},"cunning":{"value":95,"level":5},"charm":{"value":45,"level":3},"caution":{"value":40,"level":3},"benevolence":{"value":40,"level":3},"domestic":{"value":85,"level":5},"talent":{"value":95,"level":5},"grudge":{"value":70,"level":4}},
++    "strength":{"gold":{"value":5000,"level":3},"food":{"value":900,"level":3},"troops":{"value":9000,"level":4},"morale":{"value":null,"level":null},"order":{"value":null,"level":null},"cities":{"value":5,"level":3},"officers":{"value":8,"level":3},"fatigue":{"value":20,"level":2}},
++    "cities":[
++      {"cityId":"puyang","isHome":true,"besieged":false,"garrison":4000},
++      {"cityId":"chenliu","isHome":false,"besieged":false,"garrison":3000}
++    ],
++    "neighbors":[
++      {"lordId":"dongzhuo","relation":-60,"troopRatio":1.29,"allied":false,"atWarWithMe":true,"busyElsewhere":false,"grudge":80,"borderCityIds":["luoyang"]},
++      {"lordId":"yuan","relation":10,"troopRatio":1.13,"allied":false,"atWarWithMe":false,"busyElsewhere":false,"grudge":20,"borderCityIds":["ye"]}
++    ],
++    "wars":[
++      {"warId":"war-0004-01","role":"attacker","enemyLordId":"dongzhuo","cityId":"hulao","sinceSeason":4,"ownTroops":3000,"enemyTroops":2600}
++    ],
++    "envoys":[
++      {"officerId":"xun-yu","toLordId":"yuan","returnSeason":6}
++    ],
++    "lastOrders":[
++      {"kind":"reclaim","targetCityId":"puyang","outcome":"done"},
++      {"kind":"besiege","targetCityId":"hulao","targetLordId":"dongzhuo","outcome":"done"}
++    ],
++    "world":{"weather":null,"harvest":"normal","disasters":[],"events":[]},
++    "options":[
++      {"optionId":"reclaim:chenliu","kind":"reclaim","targetCityId":"chenliu","officerIds":["cheng-yu"],"cost":{"gold":500}},
++      {"optionId":"reinforce:war-0004-01","kind":"reinforce","targetCityId":"hulao","targetLordId":"dongzhuo","officerIds":["xiahou-dun"],"maxAmount":2000,"cost":{"food":200,"troops":2000},"warId":"war-0004-01"},
++      {"optionId":"retreat:war-0004-01","kind":"retreat","targetCityId":"hulao","officerIds":[],"cost":{},"warId":"war-0004-01"},
++      {"optionId":"gift:yuan","kind":"gift","targetLordId":"yuan","officerIds":[],"maxAmount":1000,"cost":{"gold":1000}},
++      {"optionId":"seekTalent:puyang","kind":"seekTalent","targetCityId":"puyang","officerIds":["cheng-yu"],"cost":{"gold":300}}
++    ]
++  },
++  "orders":{
++    "version":1,
++    "season":5,
++    "lordId":"wei",
++    "policy":"expand",
++    "orders":[
++      {"optionId":"reinforce:war-0004-01","kind":"reinforce","officerId":"xiahou-dun","targetLordId":"dongzhuo","targetCityId":"hulao","amount":1500,"reason":"opening","warId":"war-0004-01"},
++      {"optionId":"reclaim:chenliu","kind":"reclaim","officerId":"cheng-yu","targetCityId":"chenliu","reason":"winterSupply"},
++      {"optionId":"gift:yuan","kind":"gift","targetLordId":"yuan","amount":500,"reason":"seekFriend"}
++    ],
++    "source":{"brain":"local","version":"sample"}
++  }
++}
+diff --git a/assets/resources/data/lord-brain-sample.v1.json.meta b/assets/resources/data/lord-brain-sample.v1.json.meta
+new file mode 100644
+index 000000000..de2167512
+--- /dev/null
++++ b/assets/resources/data/lord-brain-sample.v1.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "7938627e-07ee-4e3b-8152-875e6ae6712b",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/data/lord-brain.v1.json b/assets/resources/data/lord-brain.v1.json
+new file mode 100644
+index 000000000..8b96ff713
+--- /dev/null
++++ b/assets/resources/data/lord-brain.v1.json
+@@ -0,0 +1,75 @@
++{
++  "$note": "諸侯決策層的門檻（暫定，跑 30 局模擬後調整）。gradeCuts：原值落在哪一級（小於第一個數＝1 級，大於等於最後一個＝5 級）。war：宣戰前要全部通過。pace：同一家平均幾季才主動打一次。",
++  "version": 1,
++  "seasonDeadlineMs": 200,
++  "maxOrders": 3,
++  "gradeCuts": {
++    "personality": [
++      20,
++      40,
++      60,
++      80
++    ],
++    "gold": [
++      1000,
++      3000,
++      6000,
++      10000
++    ],
++    "food": [
++      200,
++      500,
++      1000,
++      2000
++    ],
++    "troops": [
++      2000,
++      4000,
++      7000,
++      10000
++    ],
++    "morale": [
++      20,
++      40,
++      60,
++      80
++    ],
++    "order": [
++      20,
++      40,
++      60,
++      80
++    ],
++    "cities": [
++      2,
++      4,
++      7,
++      10
++    ],
++    "officers": [
++      3,
++      6,
++      10,
++      15
++    ],
++    "fatigue": [
++      20,
++      40,
++      60,
++      80
++    ]
++  },
++  "war": {
++    "minFoodSeasons": 3,
++    "minTroopRatio": 1.3,
++    "maxFatigue": 60,
++    "restSeasonsAfterWar": 3,
++    "needJustCause": true,
++    "maxSimultaneousWars": 3
++  },
++  "pace": {
++    "minSeasons": 4,
++    "maxSeasons": 8,
++    "quietSeasonShare": 0.3
++  }
++}
+diff --git a/assets/resources/data/lord-brain.v1.json.meta b/assets/resources/data/lord-brain.v1.json.meta
+new file mode 100644
+index 000000000..d608f19e2
+--- /dev/null
++++ b/assets/resources/data/lord-brain.v1.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "07219d3e-6c69-42fa-b3c1-76819faf3487",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/data/world-stage/lord-personality.json b/assets/resources/data/world-stage/lord-personality.json
+index a79960142..5d91cc9ea 100644
+--- a/assets/resources/data/world-stage/lord-personality.json
++++ b/assets/resources/data/world-stage/lord-personality.json
+@@ -2,4 +2,4 @@
+   "version": 1,
+-  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts）；董卓、孫堅、劉表、公孫瓚、陶謙、孔融已於 2026-12-09 由 extraLords 升格為正式勢力；extraLords 剩下勢力圖上出現、但不在 NATION_DEFS 的諸侯（袁術、張魯），只給演出與台詞用。7 軸 0～100。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
+-  "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution"],
++  "$note": "天下大勢諸侯個性。nations 以 NATION_DEFS 的 id 為鍵（RivalNations.ts）；董卓、孫堅、劉表、公孫瓚、陶謙、孔融已於 2026-12-09 由 extraLords 升格為正式勢力；extraLords 剩下勢力圖上出現、但不在 NATION_DEFS 的諸侯（袁術、張魯），只給演出與台詞用。軸值 0～100；前 7 軸給台詞與互動，後 4 軸（仁德、重內政、重人才、記仇）給諸侯決策層，數值暫定。archetype 依 archetypeMapping 規則由 7 軸推得，並以 doc_spec_0590 為上位。",
++  "axes": ["aggression", "ambition", "greed", "honor", "cunning", "charm", "caution", "benevolence", "domestic", "talent", "grudge"],
+   "axisNames": {
+@@ -11,3 +11,7 @@
+     "charm": "好排場／好美色",
+-    "caution": "謹慎"
++    "caution": "謹慎",
++    "benevolence": "仁德",
++    "domestic": "重內政",
++    "talent": "重人才",
++    "grudge": "記仇"
+   },
+@@ -34,3 +38,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 70, "ambition": 90, "greed": 40, "honor": 35, "cunning": 95, "charm": 45, "caution": 40 },
++      "personality": { "aggression": 70, "ambition": 90, "greed": 40, "honor": 35, "cunning": 95, "charm": 45, "caution": 40, "benevolence": 40, "domestic": 85, "talent": 95, "grudge": 70 },
+       "favoriteActions": ["scheme", "intel", "domestic"],
+@@ -44,3 +48,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 35, "ambition": 55, "greed": 25, "honor": 95, "cunning": 40, "charm": 75, "caution": 55 },
++      "personality": { "aggression": 35, "ambition": 55, "greed": 25, "honor": 95, "cunning": 40, "charm": 75, "caution": 55, "benevolence": 95, "domestic": 70, "talent": 85, "grudge": 50 },
+       "favoriteActions": ["summit", "diplomacy", "marriage"],
+@@ -54,3 +58,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 45, "ambition": 60, "greed": 65, "honor": 80, "cunning": 25, "charm": 70, "caution": 40 },
++      "personality": { "aggression": 45, "ambition": 60, "greed": 65, "honor": 80, "cunning": 25, "charm": 70, "caution": 40, "benevolence": 65, "domestic": 70, "talent": 75, "grudge": 60 },
+       "favoriteActions": ["trade", "diplomacy", "marriage"],
+@@ -64,3 +68,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 55, "ambition": 85, "greed": 50, "honor": 40, "cunning": 25, "charm": 90, "caution": 35 },
++      "personality": { "aggression": 55, "ambition": 85, "greed": 50, "honor": 40, "cunning": 25, "charm": 90, "caution": 35, "benevolence": 55, "domestic": 50, "talent": 45, "grudge": 60 },
+       "favoriteActions": ["beauty_show", "gift", "summit"],
+@@ -74,3 +78,3 @@
+       "archetype": "PASSIVE",
+-      "personality": { "aggression": 15, "ambition": 20, "greed": 45, "honor": 55, "cunning": 20, "charm": 35, "caution": 90 },
++      "personality": { "aggression": 15, "ambition": 20, "greed": 45, "honor": 55, "cunning": 20, "charm": 35, "caution": 90, "benevolence": 70, "domestic": 55, "talent": 30, "grudge": 30 },
+       "favoriteActions": ["domestic", "trade"],
+@@ -84,3 +88,3 @@
+       "archetype": "PASSIVE",
+-      "personality": { "aggression": 40, "ambition": 35, "greed": 30, "honor": 85, "cunning": 20, "charm": 50, "caution": 80 },
++      "personality": { "aggression": 40, "ambition": 35, "greed": 30, "honor": 85, "cunning": 20, "charm": 50, "caution": 80, "benevolence": 55, "domestic": 30, "talent": 45, "grudge": 65 },
+       "favoriteActions": ["barbarian", "diplomacy"],
+@@ -94,3 +98,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10 },
++      "personality": { "aggression": 95, "ambition": 80, "greed": 85, "honor": 10, "cunning": 20, "charm": 60, "caution": 10, "benevolence": 20, "domestic": 15, "talent": 25, "grudge": 55 },
+       "favoriteActions": ["war", "beauty_show", "trade"],
+@@ -104,3 +108,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 92, "ambition": 30, "greed": 55, "honor": 60, "cunning": 15, "charm": 25, "caution": 10 },
++      "personality": { "aggression": 92, "ambition": 30, "greed": 55, "honor": 60, "cunning": 15, "charm": 25, "caution": 10, "benevolence": 40, "domestic": 25, "talent": 35, "grudge": 70 },
+       "favoriteActions": ["barbarian", "unrest", "war"],
+@@ -114,3 +118,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15 },
++      "personality": { "aggression": 85, "ambition": 90, "greed": 80, "honor": 5, "cunning": 45, "charm": 85, "caution": 15, "benevolence": 5, "domestic": 20, "talent": 40, "grudge": 80 },
+       "favoriteActions": ["beauty_show", "war", "gift"],
+@@ -124,3 +128,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20 },
++      "personality": { "aggression": 90, "ambition": 70, "greed": 35, "honor": 75, "cunning": 30, "charm": 45, "caution": 20, "benevolence": 55, "domestic": 40, "talent": 60, "grudge": 65 },
+       "favoriteActions": ["war", "barbarian"],
+@@ -134,3 +138,3 @@
+       "archetype": "PASSIVE",
+-      "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85 },
++      "personality": { "aggression": 20, "ambition": 35, "greed": 40, "honor": 70, "cunning": 55, "charm": 60, "caution": 85, "benevolence": 65, "domestic": 75, "talent": 40, "grudge": 25 },
+       "favoriteActions": ["domestic", "summit"],
+@@ -144,3 +148,3 @@
+       "archetype": "MILITARIST",
+-      "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25 },
++      "personality": { "aggression": 88, "ambition": 65, "greed": 30, "honor": 50, "cunning": 30, "charm": 30, "caution": 25, "benevolence": 25, "domestic": 25, "talent": 30, "grudge": 90 },
+       "favoriteActions": ["war"],
+@@ -154,3 +158,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70 },
++      "personality": { "aggression": 25, "ambition": 30, "greed": 60, "honor": 80, "cunning": 40, "charm": 50, "caution": 70, "benevolence": 80, "domestic": 60, "talent": 35, "grudge": 20 },
+       "favoriteActions": ["gift", "summit", "domestic"],
+@@ -164,3 +168,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40 },
++      "personality": { "aggression": 20, "ambition": 25, "greed": 10, "honor": 95, "cunning": 30, "charm": 65, "caution": 40, "benevolence": 75, "domestic": 45, "talent": 55, "grudge": 40 },
+       "favoriteActions": ["summit", "gift", "diplomacy"],
+@@ -176,3 +180,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 50, "ambition": 85, "greed": 95, "honor": 15, "cunning": 45, "charm": 55, "caution": 20 },
++      "personality": { "aggression": 50, "ambition": 85, "greed": 95, "honor": 15, "cunning": 45, "charm": 55, "caution": 20, "benevolence": 20, "domestic": 30, "talent": 30, "grudge": 75 },
+       "favoriteActions": ["trade", "beauty_show"],
+@@ -186,3 +190,3 @@
+       "archetype": "DIPLOMAT",
+-      "personality": { "aggression": 15, "ambition": 30, "greed": 35, "honor": 80, "cunning": 40, "charm": 55, "caution": 60 },
++      "personality": { "aggression": 15, "ambition": 30, "greed": 35, "honor": 80, "cunning": 40, "charm": 55, "caution": 60, "benevolence": 75, "domestic": 65, "talent": 40, "grudge": 30 },
+       "favoriteActions": ["domestic", "gift", "summit"],
+diff --git a/assets/scripts/shared/lords.meta b/assets/scripts/shared/lords.meta
+new file mode 100644
+index 000000000..18c37a7fb
+--- /dev/null
++++ b/assets/scripts/shared/lords.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "9add2030-7215-4990-8f24-5be182ebd6ad",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/LordBrain.ts b/assets/scripts/shared/lords/LordBrain.ts
+new file mode 100644
+index 000000000..e2d3e615a
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordBrain.ts
+@@ -0,0 +1,20 @@
++// @spec-source → 諸侯決策層規格 §一、§五
++/**
++ * LordBrain — 可以換掉的「腦袋」接口。換腦不改規則：回來的命令單一律再過執行層檢查。
++ * 換季不可等待：呼叫端把全部諸侯一起送出（不可一家等完才送下一家），整季共用一個期限
++ * （lord-brain.v1.json 的 seasonDeadlineMs）；期限到還沒回、丟錯、格式不對的那幾家改用本機規則。
++ */
++import type { LordSituation } from './LordSituation';
++import type { LordBrainKind, LordOrderSheet } from './LordOrders';
++
++export interface LordBrain {
++    readonly kind: LordBrainKind;
++    readonly version: string;
++    decide(situation: LordSituation): Promise<LordOrderSheet>;
++}
++
++/** 本機規則腦：同步、不碰網路，任何情況都要回得出命令單 */
++export interface LocalLordBrain extends LordBrain {
++    readonly kind: 'local';
++    decideNow(situation: LordSituation): LordOrderSheet;
++}
+diff --git a/assets/scripts/shared/lords/LordBrain.ts.meta b/assets/scripts/shared/lords/LordBrain.ts.meta
+new file mode 100644
+index 000000000..9449f4f7e
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordBrain.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e3dee95f-0776-4e34-ab17-4fe735a1b070",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/LordOrders.ts b/assets/scripts/shared/lords/LordOrders.ts
+new file mode 100644
+index 000000000..ae00e7b0e
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordOrders.ts
+@@ -0,0 +1,75 @@
++// @spec-source → 諸侯決策層規格 §三
++/**
++ * LordOrders — 命令單：腦袋對一張局勢單的回覆（純型別與常數）。腦袋只能出主意，改數字的是執行層。
++ */
++import { LORD_SHEET_VERSION } from './LordSituation';
++
++/** 大方針：休養、備戰、擴張、固守、結盟、復仇 */
++export const LORD_POLICIES = ['rest', 'prepare', 'expand', 'hold', 'ally', 'revenge'] as const;
++export type LordPolicy = typeof LORD_POLICIES[number];
++
++/**
++ * 開墾、修城、安民、徵兵、練兵、囤糧、招賢、派人駐守、送禮、結盟、毀約、求援、宣戰、增援、圍城、退兵、議和、派密使、密訪
++ */
++export const LORD_ORDER_KINDS = [
++    'reclaim', 'fortify', 'pacify', 'recruit', 'drill', 'stockpile', 'seekTalent', 'garrison', 'gift', 'alliance',
++    'breakAlliance', 'askAid', 'declareWar', 'reinforce', 'besiege', 'retreat', 'peace', 'secretEnvoy', 'secretVisit',
++] as const;
++export type LordOrderKind = typeof LORD_ORDER_KINDS[number];
++
++/** 理由代碼：史官與傳聞拿來寫玩家看得懂的「為什麼」 */
++export const LORD_REASONS = [
++    'lowFood', 'lowTroops', 'lowMorale', 'recovering', 'buildUp', 'winterSupply', 'talentWanted',
++    'seekFriend', 'threatened', 'allyCalls', 'underAttack', 'justCause', 'grudge', 'stronger', 'opening',
++    'noFood', 'heavyLoss', 'exhausted',
++] as const;
++export type LordReason = typeof LORD_REASONS[number];
++
++/** 每張命令單最多幾條 */
++export const LORD_MAX_ORDERS = 3;
++
++export interface LordOrder {
++    /** 局勢單裡某個可選命令；執行層照它核對種類與目標 */
++    readonly optionId: string;
++    readonly kind: LordOrderKind;
++    readonly officerId?: string;
++    readonly targetLordId?: string;
++    readonly targetCityId?: string;
++    readonly warId?: string;
++    readonly amount?: number;
++    readonly reason: LordReason;
++}
++
++/** 本機規則、中台、裝置端模型、測試假腦；這些代號不顯示給玩家 */
++export type LordBrainKind = 'local' | 'server' | 'device' | 'test';
++
++export interface LordOrderSheet {
++    readonly version: typeof LORD_SHEET_VERSION;
++    readonly season: number;
++    readonly lordId: string;
++    readonly policy: LordPolicy;
++    readonly orders: readonly LordOrder[];
++    /** 寫進紀錄，之後可重播、可查 */
++    readonly source: { readonly brain: LordBrainKind; readonly version: string };
++}
++
++/**
++ * 快取用（中台、裝置端）：命令單綁這一局的季、人、城，不能跨存檔；快取存的是「想怎麼做」，
++ * 以局勢單的 bucketKey 為鍵，取出後由呼叫端對到這一局的可選命令上。
++ */
++export interface LordCachedPlan {
++    readonly bucketKey: string;
++    readonly policy: LordPolicy;
++    readonly intents: readonly { readonly kind: LordOrderKind; readonly reason: LordReason }[];
++}
++
++/**
++ * 蒐集玩法用的欄位（規格 §五）：只有局勢分級、選了什麼、後來結果，不含姓名、帳號、對話。
++ * 現在只留型別，不蒐集、不上傳；開始蒐集前要先有設定裡的說明與關閉選項。
++ */
++export interface LordPlayRecord {
++    readonly bucketKey: string;
++    readonly policy: LordPolicy;
++    readonly kinds: readonly LordOrderKind[];
++    readonly outcomes: readonly ('done' | 'failed' | 'rejected')[];
++}
+diff --git a/assets/scripts/shared/lords/LordOrders.ts.meta b/assets/scripts/shared/lords/LordOrders.ts.meta
+new file mode 100644
+index 000000000..fe0c06ad5
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordOrders.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "6b9084dd-197f-43f4-9d91-9d37e369897a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/shared/lords/LordSituation.ts b/assets/scripts/shared/lords/LordSituation.ts
+new file mode 100644
+index 000000000..3d7f8a1d0
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordSituation.ts
+@@ -0,0 +1,125 @@
++// @spec-source → 諸侯決策層規格（mailbox/specs/20261227-諸侯決策層規格.md）§二
++/**
++ * LordSituation — 局勢單：某位諸侯這一季「應該知道」的事（純型別與常數，不依賴引擎、不讀寫存檔）。
++ * 客戶端、中台、裝置端模型共用同一份；欄位名定了就少改，要改就加版本號。
++ * Unity 對照：一個可序列化的 DTO。
++ */
++export const LORD_SHEET_VERSION = 1;
++
++/** 0～100 分五級：1 很低 … 5 很高；切點放資料檔 lord-brain.v1.json */
++export type LordGrade = 1 | 2 | 3 | 4 | 5;
++
++export interface LordGraded {
++    /** 原值；這一家沒有這項資料時 null */
++    readonly value: number | null;
++    readonly level: LordGrade | null;
++}
++
++/** 前七項沿用 lord-personality.json 原有的軸，後四項補在同一個檔 */
++export const LORD_PERSONALITY_KEYS = [
++    'aggression', 'ambition', 'greed', 'honor', 'cunning', 'charm', 'caution',
++    'benevolence', 'domestic', 'talent', 'grudge',
++] as const;
++export type LordPersonalityKey = typeof LORD_PERSONALITY_KEYS[number];
++
++export const LORD_STRENGTH_KEYS = ['gold', 'food', 'troops', 'morale', 'order', 'cities', 'officers', 'fatigue'] as const;
++export type LordStrengthKey = typeof LORD_STRENGTH_KEYS[number];
++
++export interface LordCityView {
++    readonly cityId: string;
++    readonly isHome: boolean;
++    readonly besieged: boolean;
++    readonly garrison: number | null;
++}
++
++export interface LordNeighborView {
++    /** 勢力 id；玩家是 'player' */
++    readonly lordId: string;
++    /** 邦交 -100～100 */
++    readonly relation: number;
++    /** 自己兵力 ÷ 對方兵力；看不出來時 null（局勢單不偷看對方底牌） */
++    readonly troopRatio: number | null;
++    readonly allied: boolean;
++    readonly atWarWithMe: boolean;
++    /** 他正在跟別人打 */
++    readonly busyElsewhere: boolean;
++    /** 舊仇 0～100 */
++    readonly grudge: number;
++    readonly borderCityIds: readonly string[];
++}
++
++export type LordWarRole = 'attacker' | 'defender' | 'ally';
++
++export interface LordWarView {
++    /** 戰事紀錄編號；季末演出也用這個編號 */
++    readonly warId: string;
++    readonly role: LordWarRole;
++    readonly enemyLordId: string;
++    readonly cityId: string;
++    readonly sinceSeason: number;
++    readonly ownTroops: number;
++    readonly enemyTroops: number | null;
++}
++
++export interface LordEnvoyView {
++    readonly officerId: string;
++    readonly toLordId: string;
++    readonly returnSeason: number;
++}
++
++export interface LordPastOrder {
++    readonly kind: string;
++    readonly targetLordId?: string;
++    readonly targetCityId?: string;
++    readonly outcome: 'done' | 'failed' | 'rejected';
++}
++
++export interface LordWorldView {
++    readonly weather: string | null;
++    readonly harvest: 'bad' | 'normal' | 'good' | null;
++    readonly disasters: readonly string[];
++    readonly events: readonly string[];
++}
++
++export interface LordCost {
++    readonly gold?: number;
++    readonly food?: number;
++    readonly troops?: number;
++}
++
++/** 執行層先算好「這季做得到的事」；腦袋只能從這裡挑 */
++export interface LordOption {
++    readonly optionId: string;
++    /** LordOrderKind（定義在 LordOrders） */
++    readonly kind: string;
++    readonly targetLordId?: string;
++    readonly targetCityId?: string;
++    /** 增援、退兵、圍城、求援指的是哪一場仗 */
++    readonly warId?: string;
++    /** 可以派的人；不用派人的命令給空陣列 */
++    readonly officerIds: readonly string[];
++    /** 要填用量的命令（徵兵、囤糧、送禮…）最多能填多少 */
++    readonly maxAmount?: number;
++    /** 以 maxAmount 全額（或固定花費）計 */
++    readonly cost: LordCost;
++}
++
++export interface LordSituation {
++    readonly version: typeof LORD_SHEET_VERSION;
++    /** totalSeasonsElapsed */
++    readonly season: number;
++    readonly year: number;
++    readonly seasonOfYear: 1 | 2 | 3 | 4;
++    readonly lordId: string;
++    /** 局勢分級後的組合鍵：先查快取用；同樣的局勢得到同樣的鍵 */
++    readonly bucketKey: string;
++    readonly personality: Readonly<Record<LordPersonalityKey, LordGraded>>;
++    readonly strength: Readonly<Record<LordStrengthKey, LordGraded>>;
++    readonly cities: readonly LordCityView[];
++    readonly neighbors: readonly LordNeighborView[];
++    readonly wars: readonly LordWarView[];
++    readonly envoys: readonly LordEnvoyView[];
++    readonly lastOrders: readonly LordPastOrder[];
++    readonly world: LordWorldView;
++    readonly options: readonly LordOption[];
++}
+diff --git a/assets/scripts/shared/lords/LordSituation.ts.meta b/assets/scripts/shared/lords/LordSituation.ts.meta
+new file mode 100644
+index 000000000..8e9e8504b
+--- /dev/null
++++ b/assets/scripts/shared/lords/LordSituation.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "5099563c-c4a8-47f3-9b7d-a433c38a5b4f",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/LordContract.test.ts b/tests/LordContract.test.ts
+new file mode 100644
+index 000000000..15817c48f
+--- /dev/null
++++ b/tests/LordContract.test.ts
+@@ -0,0 +1,61 @@
++/**
++ * LordContract.test.ts — 諸侯決策層接口：假資料對得上型別欄位、命令只挑可選清單、個性檔十一軸齊全
++ */
++import { assert, TestSuite } from './TestRunner';
++import rules from '../assets/resources/data/lord-brain.v1.json';
++import sample from '../assets/resources/data/lord-brain-sample.v1.json';
++import personality from '../assets/resources/data/world-stage/lord-personality.json';
++import { LORD_PERSONALITY_KEYS, LORD_SHEET_VERSION, LORD_STRENGTH_KEYS } from '../assets/scripts/shared/lords/LordSituation';
++import { LORD_MAX_ORDERS, LORD_ORDER_KINDS, LORD_POLICIES, LORD_REASONS } from '../assets/scripts/shared/lords/LordOrders';
++
++const has = (list: readonly string[], v: string): boolean => list.indexOf(v) >= 0;
++
++export function createLordContractSuite(): TestSuite {
++    const suite = new TestSuite('LordContract（諸侯決策層接口）');
++
++    suite.test('假局勢單欄位齊全', () => {
++        const s = sample.situation;
++        assert.equals(LORD_SHEET_VERSION, s.version);
++        assert.equals([...LORD_PERSONALITY_KEYS].sort().join(), Object.keys(s.personality).sort().join());
++        assert.equals([...LORD_STRENGTH_KEYS].sort().join(), Object.keys(s.strength).sort().join());
++        for (const o of s.options) assert.isTrue(has(LORD_ORDER_KINDS, o.kind), o.kind);
++    });
++
++    suite.test('假命令單只挑可選清單：種類、目標、人、用量都對得上', () => {
++        const { situation, orders } = sample;
++        assert.equals(situation.lordId, orders.lordId);
++        assert.equals(situation.season, orders.season);
++        assert.isTrue(has(LORD_POLICIES, orders.policy));
++        assert.isTrue(orders.orders.length <= LORD_MAX_ORDERS);
++        assert.equals(LORD_MAX_ORDERS, rules.maxOrders);
++        for (const order of orders.orders) {
++            const option = situation.options.find((o) => o.optionId === order.optionId) as
++                { kind: string; officerIds: string[]; targetLordId?: string; targetCityId?: string; warId?: string; maxAmount?: number } | undefined;
++            assert.isTrue(!!option, order.optionId);
++            const o = order as { warId?: string; officerId?: string; targetLordId?: string; targetCityId?: string; amount?: number; kind: string; reason: string };
++            assert.equals(option!.kind, o.kind);
++            assert.isTrue(has(LORD_REASONS, o.reason), o.reason);
++            assert.isTrue(!o.officerId || has(option!.officerIds, o.officerId), order.optionId);
++            assert.isTrue(o.targetLordId === option!.targetLordId && o.targetCityId === option!.targetCityId, order.optionId);
++            assert.isTrue(o.warId === option!.warId, order.optionId);
++            assert.isTrue(o.amount === undefined || o.amount <= (option!.maxAmount ?? 0), order.optionId);
++        }
++    });
++
++    suite.test('個性檔：每一家十一軸都有、0～100；門檻分級切點遞增', () => {
++        const lords = { ...personality.nations, ...personality.extraLords } as unknown as Record<string, { personality: Record<string, number> }>;
++        assert.equals([...LORD_PERSONALITY_KEYS].join(), personality.axes.join());
++        for (const id of Object.keys(lords)) {
++            for (const key of LORD_PERSONALITY_KEYS) {
++                const v = lords[id].personality[key];
++                assert.isTrue(typeof v === 'number' && v >= 0 && v <= 100, `${id}.${key}`);
++            }
++        }
++        for (const [key, cuts] of Object.entries(rules.gradeCuts)) {
++            assert.equals(4, cuts.length);
++            assert.isTrue(cuts.every((c, i) => i === 0 || c > cuts[i - 1]), key);
++        }
++    });
++
++    return suite;
++}
