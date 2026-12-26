@@ -278,31 +278,31 @@ export function createAcademyWideSession1226Suite(): TestSuite {
         assert.isTrue(/toast: \(message\) => \{ services\(\)\.event\.emit\('SHOW_TOAST', \{ message,/.test(lobby), 'LobbyScene 沒接 toast');
     });
 
-    suite.test('上課演出橫拿：人物在左、成果卡與按鈕在右，課名卡下不重疊、不出界；直拿數值不變', () => {
+    suite.test('上課演出橫拿：人物在左、成果卡與按鈕在右，課名卡下不重疊、不出界；直拿單人身高不變', () => {
         each((tag, W, H, inset, css) => {
             for (const mentors of [0, 1, 3]) {
                 const barH = 176;
-                const lay = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH, btnW: 150, btnH: 68, mentors });
+                const lay = lessonStageLayout(W, H, inset, { barW: (v) => Math.min(v - 20, 370), barH, btnW: 150, btnH: 68, mentors, headroom: 170 });
                 const u = lay.u;
                 const titleBottom = H / 2 - inset.top - (8 + 72) * u;
                 assert.isTrue(68 * u * css >= 44 && 16 * u * css >= 12, `${tag} 鈕或字太小`);
                 assert.isTrue(lay.barY + (barH / 2) * u <= titleBottom, `${tag} 成果卡蓋到課名卡`);
-                assert.isTrue(lay.groundY + lay.studentH <= titleBottom, `${tag} 學員頭頂進到課名卡`);
+                assert.isTrue(lay.groundY + lay.actors[0].h <= titleBottom, `${tag} 學員頭頂進到課名卡`);
                 assert.isTrue(lay.groundY >= -H / 2 + inset.bottom, `${tag} 腳出界`);
                 assert.isTrue(lay.barX + 185 * u <= W / 2 - inset.right, `${tag} 成果卡出界`);
-                const rightmost = Math.max(lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)) * W - W / 2;
+                const rightmost = Math.max(...lay.actors.map((a) => a.x));
                 assert.isTrue(lay.barX - 185 * u >= rightmost + 30 * u, `${tag} 成果卡蓋到人物`);
                 assert.isTrue(lay.btnY + 34 * u <= lay.barY - (barH / 2) * u, `${tag} 按鈕疊到成果卡`);
                 assert.isTrue(lay.skipX - lay.speedX >= 150 * u && lay.speedX - 75 * u >= 0, `${tag} 兩顆鈕重疊`);
-                assert.isTrue([lay.studentFrac, ...lay.mentorFracs.slice(0, mentors)].every((x) => x < 0.5), `${tag} 人物應在左半`);
+                assert.isTrue(lay.actors.length === mentors + 1 && lay.actors.every((a) => a.x < 0), `${tag} 人物應在左半`);
                 assert.isTrue(lay.speedX - 75 * u >= -W / 2 + inset.left, `${tag} 加速鈕出界`);
             }
         });
-        const tall = lessonStageLayout(1080, 2337, NO_INSET, { barW: (v) => Math.min(v - 20, 370), barH: 144, btnW: 150, btnH: 68, mentors: 2 });
+        const tall = lessonStageLayout(1080, 2337, NO_INSET, { barW: (v) => Math.min(v - 20, 370), barH: 144, btnW: 150, btnH: 68, mentors: 0, headroom: 170 });
         const u = 1080 / 390;
         assert.equals(u, tall.u);
         assert.equals(0, tall.barX);
-        assert.equals(2337 * 0.42, tall.studentH);
+        assert.equals(2337 * 0.42, tall.actors[0].h);
         assert.equals(-540 + 87 * u, tall.speedX);
     });
 

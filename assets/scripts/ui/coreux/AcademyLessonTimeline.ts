@@ -209,59 +209,114 @@ export function placeLessonFloats(boxes: readonly LessonFloatBox[], opts: Lesson
     return out;
 }
 
-/** 上課演出的版面：直拿是上下排（人物在中、成果卡在下），橫拿是左右排（人物在左、成果卡與按鈕在右） */
+/** 直拿陪練最多畫幾位、橫拿最多幾位 */
+export const LESSON_PORTRAIT_MAX_MENTORS = 5;
+export const LESSON_WIDE_MAX_MENTORS = 3;
+/** 直拿每排幾個人 */
+export const LESSON_GRID_COLUMNS = 3;
+/** 格內身高對格寬的倍率上限 */
+const LESSON_CELL_ASPECT = 1.35;
+
+/** 一個人物的站位：腳底中心 (x, y)、身高 h、圖最寬 maxW */
+export interface LessonActorSpot { x: number; y: number; h: number; maxW: number }
+
+/**
+ * 直拿格狀排位（第 0 個是學員，之後依序是陪練）：每排最多 LESSON_GRID_COLUMNS 個、各佔一格互不重疊，
+ * 學員在上排最左（頭上泡泡不壓到別人）。腳底線盡量停在 preferY，上面放不下就往下挪到 lowestY，再放不下才縮身高。
+ */
+export function lessonPortraitGrid(o: {
+    left: number; right: number; count: number; lowestY: number; preferY: number; topY: number; maxH: number; gap: number;
+}): LessonActorSpot[] {
+    const count = Math.max(1, Math.min(LESSON_PORTRAIT_MAX_MENTORS + 1, Math.floor(o.count)));
+    const cols = Math.min(LESSON_GRID_COLUMNS, count);
+    const rows = Math.ceil(count / LESSON_GRID_COLUMNS);
+    const cellW = (o.right - o.left) / cols;
+    const maxW = cellW - o.gap;
+    const fit = (o.topY - o.lowestY - o.gap * (rows - 1)) / rows;
+    const h = Math.max(1, Math.min(o.maxH, count > 1 ? maxW * LESSON_CELL_ASPECT : o.maxH, fit));
+    const total = h * rows + o.gap * (rows - 1);
+    const baseY = Math.max(o.lowestY, Math.min(o.preferY, o.topY - total));
+    return Array.from({ length: count }, (_, i) => ({
+        x: o.left + cellW * ((i % LESSON_GRID_COLUMNS) + 0.5),
+        y: baseY + (rows - 1 - Math.floor(i / LESSON_GRID_COLUMNS)) * (h + o.gap),
+        h, maxW,
+    }));
+}
+
+/** 上課演出的版面：直拿是上下排（人物在中、結算條在下），橫拿是左右排（人物在左、結算條與按鈕在右） */
 export interface LessonStageLayout {
     /** 文字列與按鈕的放大倍率（手機邏輯尺寸 → 蓋層設計尺寸） */
     u: number;
-    /** 成果卡與兩顆按鈕的中心 x、按鈕與成果卡中心 y */
+    /** 結算條與兩顆按鈕的中心 x、按鈕與結算條中心 y */
     barX: number;
     btnY: number;
     barY: number;
     speedX: number;
     skipX: number;
-    /** 人物腳底線與身高 */
+    /** 最前排的腳底線 */
     groundY: number;
-    studentH: number;
-    mentorH: number;
-    /** 人物中心 x 占畫面寬的比例 */
-    studentFrac: number;
-    mentorFracs: number[];
+    /** 站位：第 0 個是學員，之後是陪練 */
+    actors: LessonActorSpot[];
     /** 失手字牌的中心 x */
     badgeX: number;
 }
 
 export function lessonStageLayout(
     W: number, H: number, inset: { left: number; right: number; top: number; bottom: number },
-    o: { barW: (viewW: number) => number; barH: number; btnW: number; btnH: number; mentors: number },
+    o: { barW: (viewW: number) => number; barH: number; btnW: number; btnH: number; mentors: number; headroom: number },
 ): LessonStageLayout {
     const wide = W > H;
     const u = wide ? Math.max(1, H / 375) : Math.max(1, Math.min(W / 390, H / 720));
     const centerX = (inset.left - inset.right) / 2;
     const btnY = -H / 2 + inset.bottom + (12 + o.btnH / 2) * u;
     const barY = btnY + (o.btnH / 2 + (wide ? 8 : 12) + o.barH / 2) * u;
-    const many = o.mentors;
+    const many = Math.max(0, Math.min(wide ? LESSON_WIDE_MAX_MENTORS : LESSON_PORTRAIT_MAX_MENTORS, o.mentors));
     if (!wide) {
+        const lowestY = barY + (o.barH / 2 + 12) * u;
+        const actors = lessonPortraitGrid({
+            left: -W / 2 + inset.left + 12 * u, right: W / 2 - inset.right - 12 * u, count: many + 1,
+            lowestY, preferY: Math.max(-H * 0.12, lowestY), topY: H / 2 - inset.top - o.headroom * u,
+            maxH: H * 0.42, gap: 8 * u,
+        });
         return {
             u, barX: centerX, btnY, barY,
             speedX: -W / 2 + inset.left + (12 + o.btnW / 2) * u,
             skipX: W / 2 - inset.right - (12 + o.btnW / 2) * u,
-            groundY: Math.max(-H * 0.12, barY + (o.barH / 2 + 12) * u),
-            studentH: H * 0.42, mentorH: H * (many <= 1 ? 0.37 : 0.32),
-            studentFrac: many > 0 ? 0.36 : 0.5,
-            mentorFracs: many === 1 ? [0.6] : many === 2 ? [0.6, 0.74] : [0.6, 0.72, 0.84],
-            badgeX: centerX,
+            groundY: Math.min(...actors.map((a) => a.y)), actors, badgeX: centerX,
         };
     }
     const barW = o.barW((W - inset.left - inset.right) / u);
     const barX = Math.min(centerX + W / 4, W / 2 - inset.right - (barW / 2 + 8) * u);
+    const groundY = -H / 2 + inset.bottom + 16 * u;
+    const studentH = H * 0.5;
+    const mentorH = H * (many <= 1 ? 0.43 : 0.36);
+    const fracs = many === 0 ? [0.25] : [0.17, ...(many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41])];
+    // 橫拿人多時略小並允許重疊，但 x 夾在畫面內不出界
+    const actors = fracs.map((frac, i) => {
+        const h = i === 0 ? studentH : mentorH;
+        return { x: Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, frac * W - W / 2)), y: groundY, h, maxW: Infinity };
+    });
     return {
         u, barX, btnY, barY,
         speedX: barX - (o.btnW / 2 + 6) * u,
         skipX: barX + (o.btnW / 2 + 6) * u,
-        groundY: -H / 2 + inset.bottom + 16 * u,
-        studentH: H * 0.5, mentorH: H * (many <= 1 ? 0.43 : 0.36),
-        studentFrac: many > 0 ? 0.17 : 0.25,
-        mentorFracs: many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41],
-        badgeX: -W / 4,
+        groundY, actors, badgeX: -W / 4,
     };
+}
+
+// ── 「+N 友情」獨立彈字 ──
+
+export const LESSON_FRIEND_START_MS = 1600;
+export const LESSON_FRIEND_LIFE_MS = 1100;
+
+/** 彈字的份量：陪練帶來的部分，不超過實際增量；失手沒有 */
+export function lessonFriendBonus(failed: boolean, gain: number, mentorSum: number): number {
+    return failed ? 0 : Math.max(0, Math.min(gain, mentorSum));
+}
+
+/** 彈字在演出時間 sceneMs 的透明度與上升進度（皆 0～1） */
+export function lessonFriendFloatAt(sceneMs: number): { alpha: number; rise: number } {
+    const t = (sceneMs - LESSON_FRIEND_START_MS) / LESSON_FRIEND_LIFE_MS;
+    if (!(t > 0) || t >= 1) return { alpha: 0, rise: t >= 1 ? 1 : 0 };
+    return { alpha: Math.min(1, t / 0.15, (1 - t) / 0.35), rise: 1 - (1 - t) * (1 - t) };
 }

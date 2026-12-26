@@ -3,7 +3,7 @@
  * AcademyMobileLessonScene — 學府手機版「上課演出」（全螢幕蓋層，引擎結算後才建立，不影響結果）。
  * 時間軸與分配在 AcademyLessonTimeline／AcademyLessonSplit（純函式）；這裡只負責畫面。
  * 外觀「生活模擬風」（使用者定案 2026-12-24，色票／圓角在 AcademyMobileSkin，與選課頁一致）：
- * 上方白色課名卡、學員頭上心情泡泡與想的課、下方人物狀態卡（結算成果）、左下加速右下跳過的亮面膠囊鈕。
+ * 上方白色課名卡、學員頭上心情泡泡與想的課、下方結算細條（一行字＋能力條）、左下加速右下跳過的亮面膠囊鈕。
  * 有教官彩圈時先播爆發三段演出（AcademyBurstScene），播完接本場景。
  * 單一 tween 推進時間，每幀只改節點的位置／縮放／角度／透明度，不重建節點、不換圖。
  * 各課動作、道具剪影、大成功與失手反應在 AcademyLessonActs（資料）與 LessonActRig（節點）。
@@ -22,7 +22,7 @@ import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import type { AcademyStatKey, LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
 import {
     STUDENT_RIM_OFFSETS, STUDENT_RIM_RGB, STUDENT_SHADOW_RGB,
-    chibiOf, headOf, sceneOf, studentChibiOf, studentHeadOf, studentHeroOf, studentShadowOf,
+    chibiOf, headOf, sceneOf, studentChibiOf, studentHeroOf, studentShadowOf,
 } from './AcademyMobileArt';
 import { statIconPath } from './AcademyMobileLayout';
 import { LESSON_BASE_SOURCE, fitChunksToGain, mergeMomentChunks, planNumberChunks } from './AcademyLessonSplit';
@@ -32,8 +32,9 @@ import { LESSON_BOTCH_MS } from './AcademyLessonActs';
 import {
     LESSON_CHUNK_LIFE_MS, LESSON_CHUNK_RISE_MS, LESSON_FLOAT_PEAK, LessonClock, clampFloatX, lessonArrivedSum, lessonChunkAt, lessonChunkStartMs,
     lessonFloatHalfWidth, lessonStageLayout, lessonPhaseAt, placeLessonFloats,
+    LESSON_PORTRAIT_MAX_MENTORS, LESSON_WIDE_MAX_MENTORS, lessonFriendBonus, lessonFriendFloatAt,
 } from './AcademyLessonTimeline';
-import type { LessonFloatBox } from './AcademyLessonTimeline';
+import type { LessonActorSpot, LessonFloatBox } from './AcademyLessonTimeline';
 import { BUTTON, CARD, CHIP, SKIN, PILL, flat, glyph, moodFace } from './AcademyMobileSkin';
 import type { GlyphName } from './AcademyMobileSkin';
 import { uxTextWidth } from './UxDraw';
@@ -49,15 +50,16 @@ const DEFAULT_H = 1280;
 /** 左下加速、右下跳過（手機邏輯尺寸，高至少 60） */
 const BTN_W = 150;
 const BTN_H = 68;
-/** 數字滾動時數值放大的持續時間（毫秒） */
-const ROLL_POP_MS = 260;
 /** 小字下限（手機邏輯尺寸）：360x640 換算約 14 螢幕像素 */
 const FONT = 16;
 /** 上方課名卡高 */
 const TITLE_H = 72;
-/** 成果狀態卡高：有附加增量多一列 */
-const CARD_H = 144;
-const CARD_H_EXTRA = 176;
+/** 結算細條高（一行字＋能力條） */
+const SETTLE_H = 64;
+/** 直拿人物上方要讓出的高（課名卡＋頭上泡泡與彈字） */
+const ACTOR_HEADROOM = 8 + TITLE_H + 120;
+/** 「+N 友情」彈字色（與選課頁陪練加成同色） */
+const FRIEND_TINT = '#1f6fc4';
 
 interface Actor {
     root: Node;
@@ -253,16 +255,16 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const actors: Actor[] = [];
     let studentNode: Node | null = null;
     let studentReady: Promise<unknown> = Promise.resolve();
-    const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, 3);
-    // 成果卡貼在按鈕列上方；腳底線放在成果卡上緣之上，避免卡蓋住人物腳
-    const hasExtra = input.split.mentors.some((m) => m.amount > 0) || input.extraGains.some((e) => e.amount > 0);
-    const barH = hasExtra ? CARD_H_EXTRA : CARD_H;
+    const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, W > H ? LESSON_WIDE_MAX_MENTORS : LESSON_PORTRAIT_MAX_MENTORS);
+    // 結算條貼在按鈕列上方；腳底線放在條上緣之上，避免蓋住人物腳
+    const barH = SETTLE_H;
     const barWidthOf = (view: number): number => Math.min(view - 20, 370);
-    const lay = lessonStageLayout(W, H, inset, { barW: barWidthOf, barH, btnW: BTN_W, btnH: BTN_H, mentors: mentors.length });
+    const lay = lessonStageLayout(W, H, inset, { barW: barWidthOf, barH, btnW: BTN_W, btnH: BTN_H, mentors: mentors.length, headroom: ACTOR_HEADROOM });
     const { u, btnY, barY, groundY } = lay;
 
-    const makeActor = (id: string, name: string, burst: boolean, x: number, h: number, student?: { gender?: string | null; age?: number | null }): Actor => {
-        const node = mk(stage, 'Actor_' + id, h * 0.7, h, x, groundY);
+    const makeActor = (id: string, burst: boolean, spot: LessonActorSpot, student?: { gender?: string | null; age?: number | null }): Actor => {
+        const { x, y: footY, h, maxW } = spot;
+        const node = mk(stage, 'Actor_' + id, Math.min(h * 0.7, maxW), h, x, footY);
         node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
         const op = node.addComponent(UIOpacity);
         op.opacity = 255;
@@ -282,7 +284,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         }
         sg.close();
         sg.fill();
-        const actor: Actor = { root: node, id, burst, homeX: x, homeY: groundY, h, op, star, starOp };
+        const actor: Actor = { root: node, id, burst, homeX: x, homeY: footY, h, op, star, starOp };
         const addSprite = (frame: SpriteFrame, w: number, ht: number, y: number, dx = 0, color?: Color): void => {
             const sp = mk(node, 'Art', w, ht, dx, y);
             sp.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
@@ -300,7 +302,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
             const shadow = studentShadowOf(student);
             const place = (f: SpriteFrame, dark: boolean): void => {
                 const ratio = ratioOf(f, 0.6);
-                const wd = Math.min(h * ratio, h * 1.2);
+                const wd = Math.min(h * ratio, h * 1.2, maxW);
                 const ht = wd / ratio;
                 if (dark) {
                     const px = Math.max(3, h * 0.006);
@@ -318,7 +320,12 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         } else {
             // 陪練載圖順序：Q 版全身 → Q 頭加身體底座；都沒有就不畫（不用「未知頭像」問號圖）
             void loadFrame(chibiOf(id)).then((f) => {
-                if (f) { addSprite(f, h * Math.min(1.2, ratioOf(f, 0.8)), h, 0); return null; }
+                if (f) {
+                    const ratio = Math.min(1.2, ratioOf(f, 0.8));
+                    const wd = Math.min(h * ratio, maxW);
+                    addSprite(f, wd, wd / ratio, 0);
+                    return null;
+                }
                 return loadFrame(headOf(id).filter((p) => p.indexOf('unknown_avatar') < 0)).then((hf) => {
                     if (!hf) return null;
                     // 只有頭像：不畫色塊身體，免得看起來像藍色方塊
@@ -331,15 +338,11 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         return actor;
     };
 
-    // 多個陪練時略小並允許重疊，但 x 夾在畫面內不出界
-    const { studentH, mentorH } = lay;
-    const clampX = (x: number, h: number): number => Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, x));
-    const student = makeActor(input.studentId, input.studentName, false, clampX(lay.studentFrac * W - W / 2, studentH), studentH, { gender: input.studentGender, age: input.studentAge });
-    // 陪練站在學員右側旁邊（緊鄰，多人時依序往右疊）
-    const fracs = lay.mentorFracs;
-    mentors.forEach((m, i) => { makeActor(m.id, m.name, m.burst, clampX(fracs[i] * W - W / 2, mentorH), mentorH); });
-    // 學員站最前面（陪練在旁邊、稍後面）
-    if (studentNode) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
+    // 站位由版面決定：直拿格狀並排不重疊，橫拿一排
+    const student = makeActor(input.studentId, false, lay.actors[0], { gender: input.studentGender, age: input.studentAge });
+    mentors.forEach((m, i) => { makeActor(m.id, m.burst, lay.actors[i + 1]); });
+    // 橫拿陪練與學員相鄰可能交疊：學員站最前面
+    if (studentNode && W > H) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
 
     // 道具與反應：疊在自己的角色正上方（後面的角色道具不蓋到前面的人）
     const rigs: LessonActRig[] = actors.map((a, idx) => {
@@ -372,7 +375,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const statHex = SKIN.stat[statKey];
     const viewW = (W - inset.left - inset.right) / u;
     const centerX = (inset.left - inset.right) / 2;
-    const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(input.title, 26)) + 112));
+    const plaque = input.plaque ?? input.title;
+    const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(plaque, 26)) + 112));
     const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, centerX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
     titleNode.setScale(u, u, 1);
     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
@@ -388,11 +392,11 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         });
     };
     flatIcon(titleNode, 52, -titleW / 2 + 40, -2);
-    shrink(mkLabel(titleNode, 'Text', input.title, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
+    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
 
     // ── 頭上的心情泡泡與想的課（心情沒資料就不畫心情；失敗不畫想課泡泡）──
     // 文字一律由 input.tr 取（鍵＋zh 預設值）；字串在 relabel() 統一設定，語系切換時重套
-    const headTop = groundY + studentH;
+    const headTop = student.homeY + student.h;
     const moodTextOf = (): string => {
         const m = input.mood;
         if (!m) return '';
@@ -477,78 +481,43 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const failOp = failed.op;
     failed.node.active = input.failed;
 
-    // ── 人物狀態卡（成果）──
+    // ── 結算細條（分鏡第 3 格）：「武力 +12（友情加成 +4）」一行字＋能力條 ──
     // 實際增量 = 訓練後 − 訓練前（上限截掉時會小於引擎 total）；數字加總一定等於它
     const gain = input.failed ? 0 : Math.max(0, input.after - input.before);
+    const friend = lessonFriendBonus(input.failed, gain, input.split.mentors.reduce((a, m) => a + m.amount, 0));
     const barW = barWidthOf(viewW);
-    // 由上而下：頭像名字／課與增量／能力條／數值／附加增量
-    const barTop = barH / 2;
-    const barRowNameY = barTop - 24;
-    const barRowStatY = barTop - 62;
-    const barRowTrackY = barTop - 93;
-    const barRowFootY = barTop - 119;
+    const rowY = 12;
+    const trackY = -16;
     const bar = panel(root, 'Settle', barW, barH, CARD, true, lay.barX, barY);
     bar.setScale(u, u, 1);
     const barOp = bar.addComponent(UIOpacity);
     barOp.opacity = 0;
-    const avX = -barW / 2 + 40;
-    const avY = barTop - 14;
-    disc(bar, 'AvatarRing', 32, avX, avY, SKIN.teal);
-    disc(bar, 'AvatarBg', 29, avX, avY, SKIN.mint);
-    const initial = mkLabel(bar, 'Initial', Array.from(input.studentName)[0] ?? '', 26, hex(SKIN.tealDeep), avX, avY, 56);
-    void loadFrame(studentHeadOf(input.studentArtId ?? input.studentId)).then((f) => {
-        if (!f || !alive) return;
-        initial.node.active = false;
-        const hd = mk(bar, 'Avatar', 42, 42, avX, avY);
-        const s = hd.addComponent(Sprite);
-        s.sizeMode = Sprite.SizeMode.CUSTOM;
-        s.spriteFrame = f;
-    });
-    shrink(mkLabel(bar, 'Name', input.studentName, 20, hex(SKIN.ink), avX + 42, barRowNameY, barW - 100, true), barW - 100);
-    const mentorSum = input.split.mentors.reduce((a, m) => a + m.amount, 0);
     // 沒有增量就不寫「+0」：失敗寫沒練成，已達上限只寫能力名（整句用帶參數的鍵，不做字串相加）
     const headTextOf = (): string => gain > 0
-        ? (mentorSum > 0
-            ? input.tr('ui.academy.mobile.lesson.gainMentor', '{0} +{1}  (+{2})', input.title, gain, mentorSum)
-            : input.tr('ui.academy.mobile.lesson.gain', '{0} +{1}', input.title, gain))
+        ? input.tr('ui.academy.mobile.lesson.gain', '{0} +{1}', input.title, gain)
         : input.failed ? input.tr('ui.academy.mobile.lesson.statFailed', '{0}  {1}', input.title, failedTextOf()) : input.title;
-    disc(bar, 'StatDisc', 16, -barW / 2 + 32, barRowStatY, statHex);
-    icon(bar, statKey, 20, -barW / 2 + 32, barRowStatY, SKIN.white, 0.13);
-    flatIcon(bar, 34, -barW / 2 + 32, barRowStatY);
-    const statLabel = mkLabel(bar, 'Stat', '', 24, hex(SKIN.ink), -barW / 2 + 56, barRowStatY, barW - 72, true);
-    shrink(statLabel, barW - 72);
-    const trackW = barW - 32;
-    fillRect(bar, 'Track', trackW, 16, 0, barRowTrackY, hex(SKIN.track), false, 8);
-    const fill = fillRect(bar, 'Fill', trackW, 16, -trackW / 2, barRowTrackY, hex(statHex), true, 8);
+    const lineW = barW - 32;
+    const statLabel = mkLabel(bar, 'Stat', '', 20, hex(SKIN.ink), -lineW / 2, rowY, lineW, true);
+    const bonusLabel = friend > 0 ? mkLabel(bar, 'Bonus', '', FONT, hex(FRIEND_TINT), 0, rowY, lineW, true) : null;
+    const trackW = lineW;
+    fillRect(bar, 'Track', trackW, 10, 0, trackY, hex(SKIN.track), false, 5);
+    const fill = fillRect(bar, 'Fill', trackW, 10, -trackW / 2, trackY, hex(statHex), true, 5);
     const capOf = Math.max(1, input.cap, input.after, input.before);
-    const valueLabel = mkLabel(bar, 'Value', String(input.before), 22, hex(statHex), -barW / 2 + 16, barRowFootY, 200, true);
-    let shownValue = NaN;
-    const fillTo = (v: number): void => {
-        fill.setScale(Math.max(0.001, Math.min(1, v / capOf)), 1, 1);
-        const r = Math.round(v);
-        if (r !== shownValue) {
-            shownValue = r;
-            valueLabel.string = r + ' / ' + capOf;
-        }
-    };
+    const fillTo = (v: number): void => { fill.setScale(Math.max(0.001, Math.min(1, v / capOf)), 1, 1); };
     fillTo(input.before);
-    const extraTextOf = (): string => input.split.mentors.filter((m) => m.amount > 0)
-        .map((m) => input.tr('ui.academy.mobile.lesson.extraGain', '{0} +{1}', m.name, m.amount))
-        .concat(input.extraGains.filter((e) => e.amount > 0)
-            .map((e) => input.tr('ui.academy.mobile.lesson.extraGain', '{0} +{1}', e.stat.toUpperCase(), e.amount)))
-        .join('   ');
-    let extraLabel: Label | null = null;
-    if (hasExtra) {
-        // 附加增量自成一列，最多兩行；再長才縮字
-        extraLabel = mkLabel(bar, 'Extra', '', FONT, hex(SKIN.dim), -barW / 2 + 16, barRowFootY - 33, barW - 32, true);
-        extraLabel.enableWrapText = true;
-        extraLabel.lineHeight = FONT + 4;
-        extraLabel.node.getComponent(UITransform)!.setContentSize(barW - 32, (FONT + 4) * 2 + 4);
-        extraLabel.overflow = Label.Overflow.SHRINK;
-    }
+    /** 一行字重排：增加量在前，友情加成接在後面，放不下就縮字 */
+    const layoutSettle = (): void => {
+        statLabel.string = headTextOf();
+        const headW = Math.min(bonusLabel ? lineW * 0.55 : lineW, Math.ceil(uxTextWidth(statLabel.string, 20)) + 8);
+        shrink(statLabel, headW);
+        if (!bonusLabel) return;
+        bonusLabel.string = input.tr('ui.academy.mobile.settle_bonus', '（友情加成 +{0}）', friend);
+        bonusLabel.node.setPosition(-lineW / 2 + headW + 4, rowY, 0);
+        shrink(bonusLabel, lineW - headW - 4);
+    };
     const barTargetX = lay.barX;
     // 數字飛進結算條時落在進度條上
-    const barTargetY = barY + barRowTrackY * u;
+    const barTargetY = barY + trackY * u;
 
     // 數字上升的天花板：課名卡下緣再往下 12 px（與課名卡同一座標系）
     const titleCeilingY = H / 2 - inset.top - (8 + TITLE_H) * u - 12 * u;
@@ -598,6 +567,19 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX: spot.x, fromY: spot.y, text, size };
     });
 
+    // ── 「+N 友情」：學員頭上獨立藍字，上升淡出 ──
+    let friendLabel: Label | null = null;
+    let friendOp: UIOpacity | null = null;
+    if (friend > 0) {
+        friendLabel = mkLabel(root, 'Friend', '', 44, hex(FRIEND_TINT), 0, 0, 320);
+        const out = friendLabel.node.addComponent(LabelOutline);
+        out.color = hex(SKIN.white);
+        out.width = 6;
+        friendOp = friendLabel.node.addComponent(UIOpacity);
+        friendOp.opacity = 0;
+        friendLabel.node.setScale(u * 0.8, u * 0.8, 1);
+    }
+
     // ── 按鈕：左下加速、右下跳過（避開安全區）；亮面膠囊鈕 ──
     const makeBtn = (name: string, text: string, x: number, paint: typeof BUTTON.white, onTap: () => void): Label => {
         const n = panel(root, name, BTN_W, BTN_H, { ...paint, radius: PILL }, false, x, btnY);
@@ -622,8 +604,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     function relabel(): void {
         if (!alive) return;
         failLabel.string = failedTextOf();
-        statLabel.string = headTextOf();
-        if (extraLabel) extraLabel.string = extraTextOf();
+        layoutSettle();
+        if (friendLabel) friendLabel.string = input.tr('ui.academy.mobile.lesson.friendFloat', '+{0} 友情', friend);
         if (moodLabel) moodLabel.string = moodTextOf();
         layoutBubbles();
         speedLabel.string = speedText();
@@ -634,8 +616,6 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
 
     // ── 每幀更新：只改屬性（位置、縮放、角度、透明度），不建節點 ──
     const setOp = (o: UIOpacity | null, v: number): void => { if (o) o.opacity = Math.max(0, Math.min(255, Math.round(v))); };
-    let lastArrived = 0;
-    let rollAt = -1e9;
     function render(): void {
         const ms = clock.sceneMs;
         const ph = lessonPhaseAt(ms);
@@ -702,10 +682,12 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         else if (ph.phase === 'settle' || ph.phase === 'done') v = lerp(input.before + arrived, input.after, ph.phase === 'done' ? 1 : easeOut(ph.t));
         else v = input.before + arrived;
         fillTo(Math.min(v, Math.max(input.after, input.before)));
-        // 數字滾動時數值放大一下，滾完回原大小
-        if (arrived !== lastArrived) { lastArrived = arrived; rollAt = ms; }
-        const pop = ms - rollAt < ROLL_POP_MS ? 1 - (ms - rollAt) / ROLL_POP_MS : 0;
-        valueLabel.node.setScale(1 + 0.25 * pop, 1 + 0.25 * pop, 1);
+        if (friendLabel) {
+            const st = lessonFriendFloatAt(ms);
+            setOp(friendOp, st.alpha * 255);
+            const x = clampFloatX(student.homeX, lessonFloatHalfWidth(friendLabel.string.length + 2, 44, u * 0.8, FLOAT_OUTLINE), floatHalfScreen, floatMargin);
+            friendLabel.node.setPosition(x, Math.min(titleCeilingY - 16 * u, headTop + (72 + 24 * st.rise) * u), 0);
+        }
     }
 
     // ── 單一 tween 推進（牆鐘 dt；倍速由時鐘處理；演完後以真實時間計停留）──
