@@ -5,6 +5,7 @@
  * 橫屏：左欄是標題與第 1 季四週格，右欄是教官對話與三顆按鈕（休息／修習／暫離）。
  * 直屏：由上而下同一順序排成一欄。所有文字由 AcademySessionPageModel 先備好，本檔只排版。
  */
+import { CONFIRM_RED } from './AcademyMobileSkin';
 import { uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect, type UxText } from './UxDraw';
 import type { AcademySessionExtra, AcademySessionPageView, SessionCourseInput, SessionMenuInput, SessionPanelButton, SessionShopInput, SessionWeekState } from './AcademySessionPageModel';
 import { trainingRingTier } from '../../core/systems/nurture/AcademyBondRingTraining';
@@ -470,7 +471,7 @@ function panelRegion(f: UxFrame, panel: NonNullable<AcademySessionExtra['panel']
     const btnTop = r.y + r.h - pad / 2 - (stacked ? nBtn * btnH + (nBtn - 1) * gap : btnH);
     if (stacked) {
         panel.buttons.forEach((b, i) => {
-            out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, s.fs, innerW - 12), size: s.fs, disabled: !b.enabled, x: r.x + pad, y: btnTop + i * (btnH + gap), w: innerW, h: btnH });
+            out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, s.fs, innerW - 12), size: s.fs, disabled: !b.enabled, ...(b.confirming ? { paint: CONFIRM_RED } : {}), x: r.x + pad, y: btnTop + i * (btnH + gap), w: innerW, h: btnH });
         });
     } else {
         panelButtons(out, panel.buttons, { x: r.x + pad, y: btnTop, w: innerW, h: btnH }, s.fs, gap);
@@ -481,7 +482,7 @@ function panelButtons(out: UxItem[], buttons: SessionPanelButton[], r: UxRect, s
     if (buttons.length === 0) return;
     const bw = (r.w - gap * (buttons.length - 1)) / buttons.length;
     buttons.forEach((b, i) => {
-        out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, size, bw - 12), size, disabled: !b.enabled, x: r.x + i * (bw + gap), y: r.y, w: bw, h: r.h });
+        out.push({ k: 'button', name: `SessionPanel${i}`, action: b.action, style: i === 0 ? 'gold' : 'row', label: sessionClip(b.label, size, bw - 12), size, disabled: !b.enabled, ...(b.confirming ? { paint: CONFIRM_RED } : {}), x: r.x + i * (bw + gap), y: r.y, w: bw, h: r.h });
     });
 }
 

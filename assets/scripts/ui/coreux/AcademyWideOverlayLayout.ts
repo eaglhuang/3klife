@@ -10,7 +10,7 @@ import { uxTextWidth, type UxButton, type UxInsets, type UxItem, type UxRect } f
 import { sessionText, type AcademySessionExtra, type SessionShopInput, type SessionTextLookup } from './AcademySessionPageModel';
 import { sessionClip } from './AcademySessionLayout';
 import { academyFitLine, academyWideFrame } from './AcademyWidePageLayout';
-import { BUTTON, MAIN_GLAZE, PILL, SKIN, flat, glyph, type GlyphName } from './AcademyMobileSkin';
+import { BUTTON, CONFIRM_RED, CONFIRM_TINT, MAIN_GLAZE, PILL, SKIN, flat, glyph, type GlyphName } from './AcademyMobileSkin';
 import { rectOf, type AcademyMobileScreen, type MobileArt, type MobileRegion } from './AcademyMobileLayout';
 import { WIDE_INFO, WIDE_WHITE, wideLine, wideParagraph } from './AcademyWideSessionLayout';
 import type { AcademyMobileData, AcademyStatKey } from './AcademyMobileTypes';
@@ -43,7 +43,7 @@ const CARD_PAINT: Paint = { ...WIDE_WHITE, radius: 32 };
 interface Canvas {
     out: UxItem[];
     regions: MobileRegion[];
-    button(name: string, action: string, label: string, r: UxRect, o?: { paint?: Paint; material?: UxButton['material']; disabled?: boolean; size?: number; sub?: string }): void;
+    button(name: string, action: string, label: string, r: UxRect, o?: { paint?: Paint; material?: UxButton['material']; materialTint?: UxButton['materialTint']; disabled?: boolean; size?: number; sub?: string }): void;
 }
 
 function canvas(): Canvas {
@@ -56,6 +56,7 @@ function canvas(): Canvas {
             out.push({
                 k: 'button', name, action, style: 'row', material: o.material ?? (r.w > 110 ? 'sub' : 'capsule'), paint: o.paint ?? WIDE_WHITE, offPaint: { ...BUTTON.off, radius: o.paint?.radius ?? PILL },
                 label: sessionClip(label, size, r.w - 12), size, disabled: o.disabled,
+                ...(o.materialTint ? { materialTint: o.materialTint } : {}),
                 ...(o.sub ? { sub: sessionClip(o.sub, SMALL, r.w - 12), subSize: SMALL } : {}), ...r,
             });
             regions.push({ name, rect: r });
@@ -173,7 +174,8 @@ function handItems(c: Canvas, panel: NonNullable<AcademySessionExtra['panel']>, 
         const bw = i === 0 ? 200 : 120;
         right -= bw;
         c.button(`WidePanel${i}`, b.action, b.label, rectOf(right, footY, bw, TAP), {
-            paint: i === 0 ? MAIN_GLAZE : undefined, material: i === 0 ? 'main' : undefined, disabled: !b.enabled, size: i === 0 ? 18 : FONT,
+            paint: b.confirming ? CONFIRM_RED : i === 0 ? MAIN_GLAZE : undefined, material: b.confirming ? 'sub' : i === 0 ? 'main' : undefined,
+            materialTint: b.confirming ? CONFIRM_TINT : undefined, disabled: !b.enabled, size: i === 0 ? 18 : FONT,
             sub: b.action === 'debate' ? T('hand_picked', '已選 {0}/{1}', picked, need) : undefined,
         });
         right -= GAP;

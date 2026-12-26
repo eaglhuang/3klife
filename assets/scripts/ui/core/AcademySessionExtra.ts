@@ -116,7 +116,7 @@ function panelOf(view: AcademyFlowViewState): SessionPanelInput | null {
             buttons.push(button(view, 'debate', textOf(view, 'acDebateLabel'), 'btnAcDebate'));
             buttons.push(button(view, 'skip', textOf(view, 'acSkipLabel'), 'btnAcSkip'));
         }
-        if (decline) buttons.push(button(view, 'decline', textOf(view, 'acDeclineLabel'), 'btnAcDecline'));
+        if (decline) buttons.push({ ...button(view, 'decline', textOf(view, 'acDeclineLabel'), 'btnAcDecline'), ...(a.btnAcDeclineConfirm ? { confirming: true } : {}) });
         return { title: textOf(view, 'acGimmickTitle'), body: '', buttons, cards };
     }
     return null;

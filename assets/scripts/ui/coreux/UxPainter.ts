@@ -704,7 +704,7 @@ export class UxPainter {
         if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
         this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
-        if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: 'porcelain', disabled: !!item.disabled });
+        if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: 'porcelain', disabled: !!item.disabled, tint: item.disabled ? undefined : item.materialTint });
         return slot;
     }
 
