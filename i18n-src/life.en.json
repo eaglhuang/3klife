@@ -2212,5 +2212,6 @@
   "life.routine.rt_fo_20.noon": "Sorting scripts and aiding the sick",
   "life.routine.rt_fo_20.evening": "Roaming the street before stalls close",
   "life.routine.rt_fo_20.lateNight": "Laying out tomorrow's things before bed",
-  "life.routine.place.home_general": "Gone home to rest"
+  "life.routine.place.home_general": "Gone home to rest",
+  "life.venue_hotspot.what_here": "Actions"
 }

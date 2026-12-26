@@ -2212,5 +2212,6 @@
   "life.routine.rt_fo_20.noon": "医館で処方を整理し、村人を世話する",
   "life.routine.rt_fo_20.evening": "夕方、店じまい前の大通りを見て回る",
   "life.routine.rt_fo_20.lateNight": "寝る前に明日の持ち物をきちんと揃える",
-  "life.routine.place.home_general": "帰って休んでいる"
+  "life.routine.place.home_general": "帰って休んでいる",
+  "life.venue_hotspot.what_here": "できること"
 }
