@@ -75,7 +75,7 @@ const REUSED = [['BtnSpeed', 'speed'], ['BtnAuto', 'auto'], ['TacticsBtn', 'tact
 const IVORY = new Color(244, 236, 218, 255);
 const GOLD = new Color(244, 206, 96, 255);
 /** 奧義鈕上的主將臉壓暗色（字寫在臉上） */
-const ULT_FACE_TINT = new Color(120, 120, 130, 255);
+const ULT_FACE_TINT = new Color(178, 178, 188, 255);
 const GREEN = new Color(150, 230, 150, 255);
 const GRAIN = new Color(250, 214, 104, 255);
 const ORANGE = new Color(255, 176, 120, 255);
@@ -502,8 +502,8 @@ export class BattlePhoneHud extends Component {
         const rect = frame.layout.buttons.ultimate;
         this._face(face, frame, rect ? Math.min(rect.w, rect.h) : 80, cmd.generalId, ready, true);
         const op = face.getComponent(UIOpacity) ?? face.addComponent(UIOpacity);
-        op.opacity = ready ? 255 : 110;
-        // 滿了也把臉壓暗一半：招名直接寫在臉上，太亮會看不清；外圈照常發光
+        op.opacity = ready ? 255 : 200;
+        // 滿了也把臉壓暗三成：招名直接寫在臉上，太亮會看不清；外圈照常發光
         const pic = findNodeDeep(face, 'Pic')?.getComponent(Sprite);
         if (pic) pic.color = ULT_FACE_TINT;
     }
