@@ -13,11 +13,16 @@ export interface OnboardingCardMetrics {
     buttonWidth: number;
     buttonTouchHeight: number;
     buttonArtHeight: number;
+    /** 上下內距與列距；橫拿較緊，框才不會蓋到站在大廳的武將 */
+    pad: number;
+    gap: number;
 }
 
 /** 邊角金框往內約 19 css px，字與鈕都要避開 */
 const PAD = 56;
 const GAP = 24;
+const LANDSCAPE_PAD = 40;
+const LANDSCAPE_GAP = 12;
 
 export function onboardingCardMetrics(hostWidth: number, hostHeight: number, cssScale: number): OnboardingCardMetrics {
     const scale = Math.max(0.01, cssScale);
@@ -32,16 +37,18 @@ export function onboardingCardMetrics(hostWidth: number, hostHeight: number, css
         buttonWidth: Math.min(width - PAD * 2, Math.max(360, Math.ceil(160 / scale))),
         buttonTouchHeight: Math.ceil(44 / scale),
         buttonArtHeight: Math.ceil(36 / scale),
+        pad: portrait ? PAD : LANDSCAPE_PAD,
+        gap: portrait ? GAP : LANDSCAPE_GAP,
     };
 }
 
 /** 由上往下排：步數、兩段內文、按鈕；回傳框高與各列中心 y */
-export function onboardingCardRows(heights: readonly number[]): { height: number; centers: number[] } {
-    const height = PAD * 2 + heights.reduce((sum, h) => sum + h, 0) + GAP * Math.max(0, heights.length - 1);
-    let top = height / 2 - PAD;
+export function onboardingCardRows(heights: readonly number[], pad: number = PAD, gap: number = GAP): { height: number; centers: number[] } {
+    const height = pad * 2 + heights.reduce((sum, h) => sum + h, 0) + gap * Math.max(0, heights.length - 1);
+    let top = height / 2 - pad;
     const centers = heights.map((h) => {
         const center = top - h / 2;
-        top -= h + GAP;
+        top -= h + gap;
         return center;
     });
     return { height, centers };
@@ -79,6 +86,21 @@ export function onboardingCardShift(
     ].map((o) => ({ ...o, left: covered(o.x, o.y), move: Math.abs(o.x) + Math.abs(o.y) }));
     options.sort((a, b) => a.left - b.left || a.move - b.move);
     return { x: options[0].x, y: options[0].y };
+}
+
+/**
+ * 引導卡擺哪裡。直拿：照舊置中、只避開紅框。
+ * 橫拿：貼畫面上緣——大廳武將站在下半部，置中會蓋住臉；紅框剛好在上緣時退回避讓算法。
+ */
+export function onboardingCardPosition(
+    host: { w: number; h: number }, card: { w: number; h: number }, target: CenterRect | null,
+): { x: number; y: number } {
+    if (host.h > host.w) return onboardingCardShift(host, card, target);
+    const y = Math.max(0, (host.h - card.h) / 2 - SCREEN_MARGIN);
+    const covers = !!target
+        && Math.abs(target.x) < target.w / 2 + CLEAR_X + card.w / 2
+        && Math.abs(y - target.y) < target.h / 2 + CLEAR_Y + card.h / 2;
+    return covers ? onboardingCardShift(host, card, target) : { x: 0, y };
 }
 
 /** Punctuation that never starts a line */
