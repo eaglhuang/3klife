@@ -1,0 +1,33 @@
+diff --git a/assets/scripts/core/systems/DuelChoice.ts b/assets/scripts/core/systems/DuelChoice.ts
+index e7aaee5b6..a2fc08beb 100644
+--- a/assets/scripts/core/systems/DuelChoice.ts
++++ b/assets/scripts/core/systems/DuelChoice.ts
+@@ -14,7 +14,7 @@ export const DUEL_CHOICE_RULES = {
+     /** 代打主動挑戰敵將的最低勝算（百分比） */
+     autoInitiateMinPercent: 40,
+     /** 代打接受敵將叫陣的最低勝算（百分比） */
+-    autoAcceptMinPercent: 40,
++    autoAcceptMinPercent: 60,
+     /** 敵將最早第幾回合叫陣；一場最多一次 */
+     enemyCallOutFromTurn: 3,
+     /** 敵將自己的勝算（百分比）低於此值不叫陣 */
+diff --git a/tests/DuelAcceptanceRules.test.ts b/tests/DuelAcceptanceRules.test.ts
+index a0f480894..11886cb00 100644
+--- a/tests/DuelAcceptanceRules.test.ts
++++ b/tests/DuelAcceptanceRules.test.ts
+@@ -95,12 +95,12 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         assert.isTrue(ctrl.isDuelChallengeResolved());
+     });
+ 
+-    suite.test('代打：主動挑與接叫陣各有門檻（預設都 40%）', () => {
++    suite.test('代打：主動挑 40% 起、接叫陣 60% 起', () => {
+         assert.equals('duel', autoDuelReply('player', duelPercent(0.395)));
+         assert.equals('decline', autoDuelReply('player', duelPercent(0.394)));
+         assert.equals('decline', autoDuelReply('player', duelPercent(Number.NaN)));
+-        assert.equals('duel', autoDuelReply('enemy', 40));
+-        assert.equals('decline', autoDuelReply('enemy', 39));
++        assert.equals('duel', autoDuelReply('enemy', 60));
++        assert.equals('decline', autoDuelReply('enemy', 59));
+     });
+ 
+     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {
