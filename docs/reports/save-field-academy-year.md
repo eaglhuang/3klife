@@ -20,7 +20,15 @@
 { "gameTime": { "...": "已是下一季" }, "pendingAcademyYearSeasons": 3 }
 ```
 
-實作時要一起登記：PlayerSaveService 的型別、KNOWN_SAVE_ROOTS、寫出與正規化；server/schema/sync06-patch-whitelist.ts（線上同步白名單）。
+## 落點（照 Duet：新資料不塞舊區塊）
+| 要登記的地方 | 做什麼 |
+|---|---|
+| 存檔最上層 | 自成一欄，不放進 `academy`／`nurture` |
+| 自己一個分片 | `BSaveSlicer.ts` 的 `B_FIXED_SLICES` 加 `academy_year: ['pendingAcademyYearSeasons']`，`B_SLICE_OWNERSHIP` 加 `academy_year: 'mirror'` |
+| 保留清單 | `PlayerSaveService.ts` 的 `KNOWN_SAVE_ROOTS`，並加型別、寫出、正規化 |
+| 差異上傳白名單 | `server/schema/sync06-patch-whitelist.ts`（清單與型別兩處） |
+
+分片程式伺服器也在用（server-cf），所以伺服器要跟著更新；舊伺服器收到不認得的分片會怎樣：未查。
 
 要 Duet 看的兩點：
 1. 舊版那一列：舊版玩過幾季後回新版，仍會補結算剩下的季數（多過幾季）。可接受嗎？若不可，需多存「寫入當下的季序」，欄位要改成物件。
