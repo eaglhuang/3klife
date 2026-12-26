@@ -1,0 +1,98 @@
+From 74b0ba2c4fb31edf5f81684a4b7ff570d633c6ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 05:22:13 +0000
+Subject: [PATCH] =?UTF-8?q?refactor(lobby):=20=E5=AD=A3=E5=A0=B1=E8=A3=9C?=
+ =?UTF-8?q?=E9=96=8B=E5=88=A4=E6=96=B7=E6=90=AC=E5=88=B0=E4=B8=8D=E4=BE=9D?=
+ =?UTF-8?q?=E8=B3=B4=20cc=20=E7=9A=84=20LobbyChronicleCarry=EF=BC=8C?=
+ =?UTF-8?q?=E5=9E=8B=E5=88=A5=E6=AA=A2=E6=9F=A5=E5=9B=9E=E5=88=B0=200=20?=
+ =?UTF-8?q?=E9=8C=AF?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts | 11 +++++++++++
+ .../ui/scenes/lobby/LobbyChronicleCarry.ts.meta       |  9 +++++++++
+ assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts   |  9 +--------
+ tests/LobbyChronicleQueue1226.test.ts                 |  2 +-
+ 4 files changed, 22 insertions(+), 9 deletions(-)
+ create mode 100644 assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts
+ create mode 100644 assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts.meta
+
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts b/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts
+new file mode 100644
+index 000000000..a9cd84cdd
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts
+@@ -0,0 +1,11 @@
++/**
++ * LobbyChronicleCarry — 季報轉向補開的記憶與判斷（不依賴 cc，測試可直接引用）。
++ */
++
++/** 轉向會重載場景：記住「季報還沒真的打開」，重載後補開（只在記憶體，不進存檔） */
++export const chronicleCarry = { pending: false };
++
++/** 進大廳要不要自動開季報：換日首登；轉向重載只補開上次沒打開且仍未讀的 */
++export function shouldOpenDailyChronicle(s: { newDay: boolean; rotated: boolean; carried: boolean; unread: boolean }): boolean {
++    return s.rotated ? s.carried && s.unread : s.newDay;
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts.meta b/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts.meta
+new file mode 100644
+index 000000000..d9631ba00
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbyChronicleCarry.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "34e7b13a-7e7a-4cf7-b1e1-3f1d2d972a29",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index 882953284..c4d68a6b4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -26,6 +26,7 @@ import { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { seasonClockOf, seasonText } from './LobbySceneHelpers';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ import type { LobbyEventModals } from './LobbyEventModals';
++import { chronicleCarry, shouldOpenDailyChronicle } from './LobbyChronicleCarry';
+ 
+ /** Narrow view of LobbyScene used by the season popups (host mounting, refresh hooks, state slots). */
+ export interface LobbySeasonPopupsContext {
+@@ -51,14 +52,6 @@ export interface LobbySeasonPopupsContext {
+     seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null;
+ }
+ 
+-/** 轉向會重載場景：記住「季報還沒真的打開」，重載後補開（只在記憶體，不進存檔） */
+-export const chronicleCarry = { pending: false };
+-
+-/** 進大廳要不要自動開季報：換日首登；轉向重載只補開上次沒打開且仍未讀的 */
+-export function shouldOpenDailyChronicle(s: { newDay: boolean; rotated: boolean; carried: boolean; unread: boolean }): boolean {
+-    return s.rotated ? s.carried && s.unread : s.newDay;
+-}
+-
+ /** 換季武將性格事件彈窗（LOOP-01，PROG-2-2201）：手動換季、快進結束與讀檔後對齊本季待回應事件 */
+ export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Promise<void> {
+     const wallet = ctx.goldWallet;
+diff --git a/tests/LobbyChronicleQueue1226.test.ts b/tests/LobbyChronicleQueue1226.test.ts
+index 90dae0ccb..71d9a6317 100644
+--- a/tests/LobbyChronicleQueue1226.test.ts
++++ b/tests/LobbyChronicleQueue1226.test.ts
+@@ -6,7 +6,7 @@ import { TestSuite, assert } from './TestRunner';
+ import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
+ import type { SeasonChronicleState } from '../assets/scripts/core/systems/SeasonChronicle';
+ import { SeasonChroniclePopupController } from '../assets/scripts/ui/core/SeasonChroniclePopupController';
+-import { shouldOpenDailyChronicle } from '../assets/scripts/ui/scenes/lobby/LobbySeasonPopups';
++import { shouldOpenDailyChronicle } from '../assets/scripts/ui/scenes/lobby/LobbyChronicleCarry';
+ import { readLobbySceneSources } from './helpers/readLobbySceneSources';
+ 
+ /** 接法同 LobbySeasonPopups 的 canOpen 與 LobbyScene 的 holdWindow */
+-- 
+2.43.0
+
