@@ -1,0 +1,1245 @@
+diff --git a/assets/resources/data/life-weeks.meta b/assets/resources/data/life-weeks.meta
+new file mode 100644
+index 0000000000..60144d1a7b
+--- /dev/null
++++ b/assets/resources/data/life-weeks.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "1.2.0",
++  "importer": "directory",
++  "imported": true,
++  "uuid": "b9443053-3595-46ca-bed6-640288fffa6a",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/data/life-weeks/art.json b/assets/resources/data/life-weeks/art.json
+new file mode 100644
+index 0000000000..529d0d92db
+--- /dev/null
++++ b/assets/resources/data/life-weeks/art.json
+@@ -0,0 +1,15 @@
++{
++ "icons": {
++  "wine": "sprites/items/item_dukang_wine",
++  "wood": "icons/academy/academy_training_strength",
++  "horse": "sprites/items/gear_dapple_horse",
++  "bowl": null
++ },
++ "generals": {
++  "zhang-fei": {
++   "weaponIcon": "sprites/items/gear_refined_steel_spear",
++   "hideWeaponClip": [[26, 0], [100, 0], [100, 100], [29, 100], [29, 64], [14, 62], [14, 59], [3, 58.8], [3, 49.8], [14, 49.8], [19, 46], [26, 42]]
++  },
++  "zhao-yun": {"weaponIcon": "sprites/items/gear_refined_steel_spear"}
++ }
++}
+diff --git a/assets/resources/data/life-weeks/art.json.meta b/assets/resources/data/life-weeks/art.json.meta
+new file mode 100644
+index 0000000000..48dc173d26
+--- /dev/null
++++ b/assets/resources/data/life-weeks/art.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "816f5137-53ac-4836-95a1-d7e18620891c",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/data/life-weeks/index.json b/assets/resources/data/life-weeks/index.json
+new file mode 100644
+index 0000000000..77ecb27629
+--- /dev/null
++++ b/assets/resources/data/life-weeks/index.json
+@@ -0,0 +1 @@
++{"weeks": ["zf_zy"]}
+diff --git a/assets/resources/data/life-weeks/index.json.meta b/assets/resources/data/life-weeks/index.json.meta
+new file mode 100644
+index 0000000000..f9b0c17547
+--- /dev/null
++++ b/assets/resources/data/life-weeks/index.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "64e758b8-3185-43eb-8e8c-1560ea7ab77e",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/resources/data/life-weeks/zf_zy.json b/assets/resources/data/life-weeks/zf_zy.json
+new file mode 100644
+index 0000000000..8da6466e49
+--- /dev/null
++++ b/assets/resources/data/life-weeks/zf_zy.json
+@@ -0,0 +1,249 @@
++{
++ "schema": "life-week.v1",
++ "id": "zf_zy",
++ "titleKey": "life.week.zf_zy.title",
++ "cast": {"a": {"generalId": "zhang-fei"}, "b": {"generalId": "zhao-yun"}},
++ "requires": {"minAge": 18, "seasons": [1, 2, 3, 4]},
++ "tags": ["alcohol"],
++ "meter": {"start": 2, "min": -1, "max": 5},
++ "fallbackSceneId": "mkt_street",
++ "days": [
++  {
++   "day": 1,
++   "choice": {
++    "options": [
++     {"id": "together", "labelKey": "life.week.common.drink_invite", "icon": "wine", "meter": 1, "genderOf": "b"},
++     {"id": "solo", "labelKey": "life.week.common.train_alone", "icon": "wood", "meter": -1}
++    ]
++   },
++   "variants": [
++    {
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 36, "pose": ["down", "noWeapon"], "mood": "angry"}, {"who": "b", "x": 76, "mood": "happy"}],
++     "props": [{"icon": "weapon:a", "x": 62, "h": 30, "rot": -48, "lift": 20}]
++    }
++   ]
++  },
++  {
++   "day": 2,
++   "variants": [
++    {
++     "when": {"kind": "flag", "key": "pick.1.together"},
++     "sceneId": "mil_barracks",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 22, "pose": ["slump", "noWeapon"], "mood": "drunk"}, {"who": "b", "x": 79, "pose": ["slump"], "mood": "drunk"}],
++     "props": [{"icon": "wine", "x": 50, "h": 19, "rot": -86, "lift": -7}]
++    },
++    {
++     "sceneId": "mil_barracks",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 32, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 86, "pose": ["far"]}],
++     "props": [{"icon": "wood", "x": 60, "h": 11}, {"icon": "wood", "x": 68, "h": 9, "lift": 4}]
++    }
++   ]
++  },
++  {
++   "day": 3,
++   "choice": {
++    "options": [
++     {"id": "together", "labelKey": "life.week.common.go_along", "icon": "horse", "meter": 1, "genderOf": "b"},
++     {"id": "solo", "labelKey": "life.week.common.stay_train", "icon": "wood", "meter": -1}
++    ]
++   },
++   "variants": [
++    {
++     "when": {"kind": "flag", "key": "pick.1.together"},
++     "sceneId": "mil_city",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 24, "mood": "tender"}, {"who": "b", "x": 66, "pose": ["in"], "mood": "happy"}],
++     "props": [{"icon": "horse", "x": 88, "h": 16}, {"icon": "wine", "x": 46, "h": 13, "lift": -5}]
++    },
++    {
++     "sceneId": "mil_city",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 26, "mood": "fire"}, {"who": "b", "x": 72, "pose": ["far", "turned"], "mood": "glum"}],
++     "props": [{"icon": "horse", "x": 88, "h": 16}, {"icon": "wood", "x": 48, "h": 11}, {"icon": "wood", "x": 56, "h": 9, "lift": 4}]
++    }
++   ]
++  },
++  {
++   "day": 4,
++   "variants": [
++    {
++     "when": {"all": [{"kind": "flag", "key": "pick.3.together"}, {"kind": "flag", "key": "pick.1.together"}]},
++     "sceneId": "mil_city",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 30, "pose": ["in", "lean"], "mood": "happy"}, {"who": "b", "x": 70, "pose": ["in", "lean"], "mood": "happy"}],
++     "props": [{"icon": "horse", "x": 88, "h": 13, "faded": true}]
++    },
++    {
++     "when": {"kind": "flag", "key": "pick.3.together"},
++     "sceneId": "mil_city",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 22, "pose": ["in"], "mood": "tender"}, {"who": "b", "x": 76, "pose": ["in"], "mood": "tender"}],
++     "props": [{"icon": "horse", "x": 50, "h": 13, "faded": true}]
++    },
++    {
++     "when": {"kind": "flag", "key": "pick.1.together"},
++     "sceneId": "mil_barracks",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 26, "pose": ["noWeapon"], "mood": "happy"}, {"who": "b", "x": 76, "pose": ["in"], "mood": "happy"}],
++     "props": [{"icon": "wood", "x": 50, "h": 11, "faded": true}, {"icon": "wood", "x": 58, "h": 9, "lift": 4, "faded": true}],
++     "fx": "toss_wine"
++    },
++    {
++     "sceneId": "mil_barracks",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 28, "mood": "glum"}, {"who": "b", "x": 68, "pose": ["walkOff"]}],
++     "props": [{"icon": "wood", "x": 50, "h": 11, "faded": true}, {"icon": "wood", "x": 58, "h": 9, "lift": 4, "faded": true}]
++    }
++   ]
++  },
++  {
++   "day": 5,
++   "choice": {
++    "options": [
++     {"id": "together", "labelKey": "life.week.common.drink_pull", "icon": "wine", "meter": 1, "genderOf": "b"},
++     {"id": "solo", "labelKey": "life.week.common.train_late", "icon": "wood", "meter": -1}
++    ]
++   },
++   "variants": [
++    {
++     "sceneId": "mil_barracks",
++     "time": "night",
++     "actors": [
++      {"who": "a", "x": 28},
++      {"who": "b", "x": 70, "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 2}},
++      {"who": "b", "x": 84, "pose": ["far"], "when": {"kind": "compare", "fact": "meter", "op": "<", "value": 2}}
++     ],
++     "props": [
++      {"icon": "wine", "x": 50, "h": 9, "faded": true, "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 3}},
++      {"icon": "wood", "x": 10, "h": 11, "faded": true, "when": {"kind": "compare", "fact": "count.solo", "op": ">=", "value": 1}},
++      {"icon": "wood", "x": 18, "h": 9, "lift": 4, "faded": true, "when": {"kind": "compare", "fact": "count.solo", "op": ">=", "value": 2}}
++     ]
++    }
++   ]
++  },
++  {
++   "day": 6,
++   "variants": [
++    {
++     "when": {"all": [{"kind": "flag", "key": "pick.5.together"}, {"kind": "compare", "fact": "meter", "op": ">=", "value": 2}]},
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 24, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 76, "pose": ["slump"], "mood": "sleepy"}],
++     "props": [
++      {"icon": "wine", "x": 40, "h": 8, "rot": -78},
++      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
++      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
++      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
++      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
++     ]
++    },
++    {
++     "when": {"kind": "flag", "key": "pick.5.together"},
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 21, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 80, "pose": ["slump", "far"], "mood": "sleepy"}],
++     "props": [
++      {"icon": "wine", "x": 40, "h": 8, "rot": -78},
++      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
++      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
++      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
++      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
++     ]
++    },
++    {
++     "when": {"kind": "compare", "fact": "meter", "op": ">=", "value": 2},
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 24, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 78, "pose": ["in"], "mood": "happy"}],
++     "props": [{"icon": "wood", "x": 45, "h": 13, "lift": -4}, {"icon": "wood", "x": 58, "h": 10, "lift": 4}]
++    },
++    {
++     "sceneId": "mil_arena",
++     "time": "morning",
++     "actors": [{"who": "a", "x": 24, "pose": ["hop"], "mood": "fire"}, {"who": "b", "x": 82, "pose": ["far", "turned"], "mood": "glum"}],
++     "props": [{"icon": "wood", "x": 45, "h": 13, "lift": -4}, {"icon": "wood", "x": 58, "h": 10, "lift": 4}]
++    }
++   ]
++  }
++ ],
++ "endings": [
++  {
++   "id": "drunk",
++   "when": {"kind": "compare", "fact": "count.together", "op": "==", "value": 3},
++   "shortKey": "life.week.zf_zy.end.drunk.short",
++   "meterShow": 5,
++   "variants": [
++    {
++     "sceneId": "mkt_inn",
++     "time": "night",
++     "actors": [
++      {"who": "b", "x": 62, "pose": ["down", "faceDown"], "mood": "sleepy", "moodX": 81},
++      {"who": "a", "x": 38, "pose": ["down", "noWeapon"], "mood": "sleepy", "moodX": 19}
++     ],
++     "props": [
++      {"icon": "wine", "x": 18, "h": 6, "rot": -80, "lift": -9},
++      {"icon": "wine", "x": 34, "h": 6, "rot": 10, "lift": -9},
++      {"icon": "wine", "x": 50, "h": 6, "rot": 86, "lift": -9},
++      {"icon": "wine", "x": 66, "h": 6, "rot": -15, "lift": -9},
++      {"icon": "wine", "x": 82, "h": 6, "rot": 72, "lift": -9}
++     ],
++     "fx": "snore",
++     "captionKey": "life.week.zf_zy.end.drunk"
++    }
++   ]
++  },
++  {
++   "id": "alone",
++   "when": {"kind": "compare", "fact": "count.together", "op": "==", "value": 0},
++   "shortKey": "life.week.zf_zy.end.alone.short",
++   "meterShow": "single",
++   "variants": [
++    {
++     "sceneId": "mil_arena",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 50, "mood": "glum"}],
++     "props": [{"icon": "weapon:a", "x": 82, "h": 7, "rot": 86, "lift": -2, "faded": true}],
++     "captionKey": "life.week.zf_zy.end.alone"
++    }
++   ]
++  },
++  {
++   "id": "drink",
++   "when": {"kind": "flag", "key": "pick.5.together"},
++   "shortKey": "life.week.zf_zy.end.drink.short",
++   "meterShow": 5,
++   "variants": [
++    {
++     "sceneId": "mkt_tavern",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 31, "pose": ["noWeapon"], "mood": "happy"}, {"who": "b", "x": 69, "mood": "happy"}],
++     "props": [
++      {"icon": "bowl", "x": 39, "h": 5, "lift": -6, "front": true},
++      {"icon": "wine", "x": 50, "h": 13, "lift": -6, "front": true},
++      {"icon": "bowl", "x": 61, "h": 5, "lift": -6, "front": true}
++     ],
++     "captionKey": "life.week.zf_zy.end.drink"
++    }
++   ]
++  },
++  {
++   "id": "again",
++   "shortKey": "life.week.zf_zy.end.again.short",
++   "meterShow": 4,
++   "variants": [
++    {
++     "sceneId": "mil_arena",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 40, "pose": ["lean", "noWeapon"], "mood": "tender"}, {"who": "b", "x": 60, "pose": ["lean"], "mood": "tender"}],
++     "props": [{"icon": "weapon:a", "x": 14, "h": 24, "rot": 74, "lift": -7}, {"icon": "weapon:b", "x": 26, "h": 24, "rot": 96, "lift": -7}],
++     "fx": "walk_off",
++     "captionKey": "life.week.zf_zy.end.again"
++    }
++   ]
++  }
++ ]
++}
+diff --git a/assets/resources/data/life-weeks/zf_zy.json.meta b/assets/resources/data/life-weeks/zf_zy.json.meta
+new file mode 100644
+index 0000000000..94ee924828
+--- /dev/null
++++ b/assets/resources/data/life-weeks/zf_zy.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "71a74394-9dc0-4a48-a7e4-e8e766ab3f23",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/life/LifeWeek.ts b/assets/scripts/core/life/LifeWeek.ts
+new file mode 100644
+index 0000000000..defadf1a95
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWeek.ts
+@@ -0,0 +1,258 @@
++/**
++ * LifeWeek — 「一週劇情」故事檔（life-week.v1）的讀取與推算（純 TS，不 import cc、不碰存檔、不放中文）。
++ *
++ * 讀一則故事＋已選清單 → 每天畫面、交情、結局。全部由已選清單即時算出，改任一天只要換清單重算。
++ * 條件沿用 shared/foundation/Condition：旗標 `pick.<天>.<選項id>`、數值 `meter`、`count.<選項id>`（只算當天之前）。
++ * 故事資料在 resources/data/life-weeks/；格式說明見 cloud/B-intel 分支的 docs/design/life-week-format-1226f.md。
++ */
++import { ConditionError, createConditionEvaluator, type Condition, type ConditionFacts } from '../../shared/foundation/Condition';
++
++export const LIFE_WEEK_SCHEMA = 'life-week.v1';
++export const LIFE_WEEK_GENDER_SUFFIX = { male: 'he', female: 'she' } as const;
++
++export interface LifeWeekActor {
++    readonly who: string;
++    readonly x: number;
++    readonly pose?: readonly string[];
++    readonly mood?: string;
++    readonly moodX?: number;
++    readonly when?: Condition;
++}
++
++export interface LifeWeekProp {
++    readonly icon: string;
++    readonly x: number;
++    readonly h: number;
++    readonly rot?: number;
++    readonly lift?: number;
++    readonly faded?: boolean;
++    readonly front?: boolean;
++    readonly when?: Condition;
++}
++
++export interface LifeWeekVariant {
++    readonly when?: Condition;
++    readonly sceneId: string;
++    readonly time: string;
++    readonly actors: readonly LifeWeekActor[];
++    readonly props?: readonly LifeWeekProp[];
++    readonly fx?: string;
++    readonly captionKey?: string;
++}
++
++export interface LifeWeekOption {
++    readonly id: string;
++    readonly labelKey: string;
++    readonly icon: string;
++    readonly meter: number;
++    /** 有寫＝依這個角色的性別在 labelKey 後接 .he／.she */
++    readonly genderOf?: string;
++}
++
++export interface LifeWeekDay {
++    readonly day: number;
++    readonly variants: readonly LifeWeekVariant[];
++    readonly choice?: { readonly options: readonly LifeWeekOption[] };
++}
++
++export interface LifeWeekEnding {
++    readonly id: string;
++    readonly when?: Condition;
++    readonly shortKey: string;
++    readonly meterShow: number | 'single';
++    readonly variants: readonly LifeWeekVariant[];
++}
++
++export interface LifeWeek {
++    readonly schema: typeof LIFE_WEEK_SCHEMA;
++    readonly id: string;
++    readonly titleKey: string;
++    readonly cast: Readonly<Record<string, { readonly generalId: string }>>;
++    readonly requires: { readonly minAge: number; readonly seasons: readonly number[]; readonly when?: Condition };
++    readonly tags?: readonly string[];
++    readonly meter: { readonly start: number; readonly min: number; readonly max: number };
++    readonly fallbackSceneId: string;
++    readonly days: readonly LifeWeekDay[];
++    readonly endings: readonly LifeWeekEnding[];
++}
++
++/** 已選清單：天 → 選項 id */
++export type LifeWeekPicks = Readonly<Record<number, string>>;
++
++type Obj = Record<string, unknown>;
++const isObj = (v: unknown): v is Obj => v !== null && typeof v === 'object' && !Array.isArray(v);
++const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
++const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
++const isList = (v: unknown): v is unknown[] => Array.isArray(v) && v.length > 0;
++
++const isVariant = (v: unknown): boolean => isObj(v) && isStr(v.sceneId) && isStr(v.time)
++    && isList(v.actors) && v.actors.every((a) => isObj(a) && isStr(a.who) && isNum(a.x) && (a.pose === undefined || Array.isArray(a.pose)))
++    && (v.props === undefined || (Array.isArray(v.props) && v.props.every((p) => isObj(p) && isStr(p.icon) && isNum(p.x) && isNum(p.h))));
++
++const isOption = (o: unknown): boolean => isObj(o) && isStr(o.id) && isStr(o.labelKey) && isStr(o.icon) && isNum(o.meter);
++
++const isDay = (d: unknown): boolean => isObj(d) && isNum(d.day) && isList(d.variants) && d.variants.every(isVariant)
++    && (d.choice === undefined || (isObj(d.choice) && isList(d.choice.options) && d.choice.options.every(isOption)));
++
++const isEnding = (e: unknown): boolean => isObj(e) && isStr(e.id) && isStr(e.shortKey)
++    && (isNum(e.meterShow) || e.meterShow === 'single') && isList(e.variants) && e.variants.every(isVariant);
++
++/** 讀一則故事；形狀不對回 null（呼叫端略過這一則、記 log）。內容正確性由檢查測試把關。 */
++export function normalizeLifeWeek(raw: unknown): LifeWeek | null {
++    if (!isObj(raw) || raw.schema !== LIFE_WEEK_SCHEMA || !isStr(raw.id) || !isStr(raw.titleKey) || !isStr(raw.fallbackSceneId)) return null;
++    const { cast, requires, meter, days, endings } = raw;
++    if (!isObj(cast) || !Object.keys(cast).length || !Object.keys(cast).every((k) => { const c = cast[k]; return isObj(c) && isStr(c.generalId); })) return null;
++    if (!isObj(requires) || !isNum(requires.minAge) || !isList(requires.seasons) || !requires.seasons.every((s) => s === 1 || s === 2 || s === 3 || s === 4)) return null;
++    if (raw.tags !== undefined && !(Array.isArray(raw.tags) && raw.tags.every(isStr))) return null;
++    if (!isObj(meter) || !isNum(meter.start) || !isNum(meter.min) || !isNum(meter.max)) return null;
++    if (!isList(days) || !days.every(isDay) || !isList(endings) || !endings.every(isEnding)) return null;
++    const known = (who: unknown): boolean => who === undefined || Object.keys(cast).indexOf(who as string) >= 0;
++    if (!(days as LifeWeekDay[]).every((d) => (d.choice?.options ?? []).every((o) => known(o.genderOf)))) return null;
++    return raw as unknown as LifeWeek;
++}
++
++export function choiceDays(week: LifeWeek): LifeWeekDay[] {
++    return week.days.filter((d) => d.choice !== undefined);
++}
++
++const optionOf = (day: LifeWeekDay, id: string | undefined): LifeWeekOption | null =>
++    day.choice?.options.find((o) => o.id === id) ?? null;
++
++/** 第 day 天看得到的事實（只算之前的選擇；結局傳 days.length + 1） */
++export function lifeWeekFacts(week: LifeWeek, picks: LifeWeekPicks, day: number): ConditionFacts & { meter: number } {
++    const past = choiceDays(week).filter((d) => d.day < day)
++        .map((d) => ({ day: d.day, option: optionOf(d, picks[d.day]) }))
++        .filter((p): p is { day: number; option: LifeWeekOption } => p.option !== null);
++    const sum = past.reduce((s, p) => s + p.option.meter, week.meter.start);
++    const meter = Math.max(week.meter.min, Math.min(week.meter.max, sum));
++    return {
++        meter,
++        getFlag: (key) => past.some((p) => key === `pick.${p.day}.${p.option.id}`),
++        getNumber: (fact) => {
++            if (fact === 'meter') return meter;
++            if (fact.indexOf('count.') === 0) return past.filter((p) => p.option.id === fact.slice(6)).length;
++            return undefined;
++        },
++    };
++}
++
++const evaluator = createConditionEvaluator();
++
++/** 沒寫條件＝成立；條件寫錯＝不成立（檢查測試會先擋下） */
++export function lifeWeekWhen(when: Condition | undefined, facts: ConditionFacts): boolean {
++    if (when === undefined) return true;
++    try {
++        return evaluator.evaluate(when, facts);
++    } catch (e) {
++        if (e instanceof ConditionError) return false;
++        throw e;
++    }
++}
++
++/** 由上往下挑第一個成立的版本，並濾掉條件不成立的人物與道具 */
++function screenOf(variants: readonly LifeWeekVariant[], facts: ConditionFacts): LifeWeekVariant | null {
++    const v = variants.find((x) => lifeWeekWhen(x.when, facts));
++    if (!v) return null;
++    return {
++        ...v,
++        actors: v.actors.filter((a) => lifeWeekWhen(a.when, facts)),
++        props: (v.props ?? []).filter((p) => lifeWeekWhen(p.when, facts)),
++    };
++}
++
++export interface LifeWeekPrevious { readonly day: number; readonly optionId: string; readonly icon: string; readonly daysAgo: number }
++
++function previousPick(week: LifeWeek, picks: LifeWeekPicks, day: number): LifeWeekPrevious | null {
++    let previous: LifeWeekPrevious | null = null;
++    for (const c of choiceDays(week)) {
++        const o = c.day < day ? optionOf(c, picks[c.day]) : null;
++        if (o) previous = { day: c.day, optionId: o.id, icon: o.icon, daysAgo: day - c.day };
++    }
++    return previous;
++}
++
++export interface LifeWeekDayView {
++    readonly day: number;
++    readonly screen: LifeWeekVariant | null;
++    readonly meter: number;
++    readonly options: readonly LifeWeekOption[];
++    readonly picked: string | null;
++    /** 「昨天／前天」小牌：上一次做的選擇；相隔超過 2 天時畫面只畫圖示 */
++    readonly previous: LifeWeekPrevious | null;
++}
++
++export function lifeWeekDayView(week: LifeWeek, picks: LifeWeekPicks, day: number): LifeWeekDayView | null {
++    const d = week.days.find((x) => x.day === day);
++    if (!d) return null;
++    const facts = lifeWeekFacts(week, picks, day);
++    return {
++        day,
++        screen: screenOf(d.variants, facts),
++        meter: facts.meter,
++        options: d.choice?.options ?? [],
++        picked: optionOf(d, picks[day])?.id ?? null,
++        previous: previousPick(week, picks, day),
++    };
++}
++
++export function isLifeWeekComplete(week: LifeWeek, picks: LifeWeekPicks): boolean {
++    return choiceDays(week).every((d) => optionOf(d, picks[d.day]) !== null);
++}
++
++export interface LifeWeekEndingView {
++    readonly id: string;
++    readonly shortKey: string;
++    readonly meterShow: number | 'single';
++    readonly screen: LifeWeekVariant | null;
++    /** 結局畫面（第 days.length＋1 天）的「昨天／前天」小牌 */
++    readonly previous: LifeWeekPrevious | null;
++}
++
++/** 選擇沒做完回 null */
++export function lifeWeekEnding(week: LifeWeek, picks: LifeWeekPicks): LifeWeekEndingView | null {
++    if (!isLifeWeekComplete(week, picks)) return null;
++    const day = week.days.length + 1;
++    const facts = lifeWeekFacts(week, picks, day);
++    const e = week.endings.find((x) => lifeWeekWhen(x.when, facts));
++    return e ? { id: e.id, shortKey: e.shortKey, meterShow: e.meterShow, screen: screenOf(e.variants, facts), previous: previousPick(week, picks, day) } : null;
++}
++
++export function lifeWeekLabelKey(option: LifeWeekOption, genderOfWho: (who: string) => 'male' | 'female'): string {
++    return option.genderOf === undefined ? option.labelKey : `${option.labelKey}.${LIFE_WEEK_GENDER_SUFFIX[genderOfWho(option.genderOf)]}`;
++}
++
++/** 這則故事會用到的全部翻譯鍵（性別鍵依目前 cast 的性別展開） */
++export function lifeWeekTextKeys(week: LifeWeek, genderOfWho: (who: string) => 'male' | 'female'): string[] {
++    const keys = [week.titleKey];
++    for (const d of week.days) {
++        for (const o of d.choice?.options ?? []) keys.push(lifeWeekLabelKey(o, genderOfWho));
++        for (const v of d.variants) if (v.captionKey) keys.push(v.captionKey);
++    }
++    for (const e of week.endings) {
++        keys.push(e.shortKey);
++        for (const v of e.variants) if (v.captionKey) keys.push(v.captionKey);
++    }
++    return keys.filter((k, i) => keys.indexOf(k) === i);
++}
++
++export interface LifeWeekRoster {
++    season: number;
++    /** 在隊且可出場（被俘、已故回 false） */
++    available(generalId: string): boolean;
++    /** 目前年齡（不是資料檔的靜態值） */
++    ageOf(generalId: string): number | undefined;
++    genderOf(generalId: string): 'male' | 'female';
++    flag(key: string): boolean;
++    /** 四語都有這個鍵 */
++    hasText(key: string): boolean;
++}
++
++/** 這則故事現在能不能出現 */
++export function isLifeWeekOpen(week: LifeWeek, roster: LifeWeekRoster): boolean {
++    if (week.requires.seasons.indexOf(roster.season) < 0) return false;
++    const ids = Object.keys(week.cast).map((k) => week.cast[k].generalId);
++    if (!ids.every((id) => roster.available(id) && (roster.ageOf(id) ?? 0) >= week.requires.minAge)) return false;
++    const facts: ConditionFacts = { getFlag: (k) => roster.flag(k), getNumber: (f) => (f === 'season' ? roster.season : undefined) };
++    if (!lifeWeekWhen(week.requires.when, facts)) return false;
++    return lifeWeekTextKeys(week, (who) => roster.genderOf(week.cast[who].generalId)).every((k) => roster.hasText(k));
++}
+diff --git a/assets/scripts/core/life/LifeWeek.ts.meta b/assets/scripts/core/life/LifeWeek.ts.meta
+new file mode 100644
+index 0000000000..020af91333
+--- /dev/null
++++ b/assets/scripts/core/life/LifeWeek.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "7cc760cc-c81e-48fa-997b-25042e4123e3",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/i18n-requests/life-week-1226f.json b/i18n-requests/life-week-1226f.json
+new file mode 100644
+index 0000000000..88f14041cf
+--- /dev/null
++++ b/i18n-requests/life-week-1226f.json
+@@ -0,0 +1,152 @@
++{
++  "task": "life-week-1226f",
++  "requests": [
++    {
++      "key": "life.week.zf_zy.title",
++      "zhTW": "張飛與趙雲的一週",
++      "screen": "life",
++      "maxWidth": 10,
++      "note": "照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.drink_invite.he",
++      "zhTW": "找他喝酒",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
++    },
++    {
++      "key": "life.week.common.train_alone",
++      "zhTW": "自己加練",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.go_along.he",
++      "zhTW": "陪他去",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
++    },
++    {
++      "key": "life.week.common.stay_train",
++      "zhTW": "留下練",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.drink_pull.he",
++      "zhTW": "拉他喝",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html；伙伴為女性時用的 .she 版待企劃，尚未申請"
++    },
++    {
++      "key": "life.week.common.train_late",
++      "zhTW": "熄燈前練",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "一週劇情選項鈕；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.drunk",
++      "zhTW": "兩個都睡過頭",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "結局大字；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.drunk.short",
++      "zhTW": "睡過頭",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "回顧頁結局短句；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.alone",
++      "zhTW": "贏了，一個人",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "結局大字；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.alone.short",
++      "zhTW": "一個人贏",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "回顧頁結局短句；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.drink",
++      "zhTW": "平手，喝一碗",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "結局大字；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.drink.short",
++      "zhTW": "平手喝一碗",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "回顧頁結局短句；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.again",
++      "zhTW": "扶著走，下次再比",
++      "screen": "life",
++      "maxWidth": 8,
++      "note": "結局大字；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.zf_zy.end.again.short",
++      "zhTW": "平手扶著走",
++      "screen": "life",
++      "maxWidth": 5,
++      "note": "回顧頁結局短句；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.next",
++      "zhTW": "下一天",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.see_week",
++      "zhTW": "看這週",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.again",
++      "zhTW": "再過一週",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.recap",
++      "zhTW": "這一週",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.yesterday",
++      "zhTW": "昨天",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    },
++    {
++      "key": "life.week.common.before",
++      "zhTW": "前天",
++      "screen": "life",
++      "maxWidth": 4,
++      "note": "一週劇情畫面字（畫面尚未做）；照抄原型 e11-week.html"
++    }
++  ]
++}
+diff --git a/tests/LifeWeek.test.ts b/tests/LifeWeek.test.ts
+new file mode 100644
+index 0000000000..67113d5e9d
+--- /dev/null
++++ b/tests/LifeWeek.test.ts
+@@ -0,0 +1,188 @@
++/**
++ * LifeWeek.test.ts — 一週劇情：推算邏輯，以及讀全部故事檔的檢查（1226-f）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { checkLifeWeek, lifeWeekCombos, type LifeWeekCheckContext } from './LifeWeekCheck';
++import {
++    isLifeWeekOpen, lifeWeekDayView, lifeWeekEnding, lifeWeekFacts, lifeWeekLabelKey, lifeWeekTextKeys, lifeWeekWhen, normalizeLifeWeek,
++    type LifeWeek, type LifeWeekRoster,
++} from '../assets/scripts/core/life/LifeWeek';
++
++const ROOT = path.join(__dirname, '..');
++const RES = path.join(ROOT, 'assets', 'resources');
++const DIR = path.join(RES, 'data', 'life-weeks');
++const read = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
++const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
++
++function context(): LifeWeekCheckContext {
++    const list = read(path.join(RES, 'data', 'generals.json'));
++    const generals: Record<string, { age?: number; gender?: string }> = {};
++    for (const g of Array.isArray(list) ? list : (list.generals ?? list.data)) generals[g.id] = g;
++    const textKeys = new Set<string>(Object.keys(read(path.join(RES, 'i18n', 'zh-TW.json'))));
++    const requests = path.join(ROOT, 'i18n-requests');
++    for (const f of fs.readdirSync(requests).filter((n) => n.endsWith('.json') && !n.endsWith('.schema.json'))) {
++        for (const r of read(path.join(requests, f)).requests ?? []) textKeys.add(r.key);
++    }
++    return {
++        generals,
++        sceneIds: (read(path.join(RES, 'data', 'life-scenes.json')).scenes as Array<{ id: string }>).map((s) => s.id),
++        hasImage: (p) => ['.png', '.jpg'].some((ext) => fs.existsSync(path.join(RES, p + ext))),
++        art: read(path.join(DIR, 'art.json')),
++        textKeys,
++    };
++}
++
++const zfzy = (): LifeWeek => normalizeLifeWeek(read(path.join(DIR, 'zf_zy.json')))!;
++const picks = (a: string, b: string, c: string): Record<number, string> => ({ 1: a, 3: b, 5: c });
++const T = 'together';
++const S = 'solo';
++
++export function createLifeWeekSuite(): TestSuite {
++    const suite = new TestSuite('LifeWeek (一週劇情 1226-f)');
++
++    suite.test('八種選法的結局與原型一致（1、1、3、3）', () => {
++        const week = zfzy();
++        const want: Array<[string, string, string, string]> = [
++            [T, T, T, 'drunk'], [T, T, S, 'again'], [T, S, T, 'drink'], [T, S, S, 'again'],
++            [S, T, T, 'drink'], [S, T, S, 'again'], [S, S, T, 'drink'], [S, S, S, 'alone'],
++        ];
++        assert.equals(8, lifeWeekCombos(week)!.length);
++        for (const [a, b, c, id] of want) assert.equals(id, lifeWeekEnding(week, picks(a, b, c))!.id, `${a},${b},${c}`);
++    });
++
++    suite.test('改任一天只換清單就重算：交情、第 2／4 天畫面、結局', () => {
++        const week = zfzy();
++        const before = picks(T, T, T);
++        const after = { ...before, 1: S };
++        assert.equals(3, lifeWeekDayView(week, before, 2)!.meter);
++        assert.equals(1, lifeWeekDayView(week, after, 2)!.meter);
++        assert.equals('toss_wine', lifeWeekDayView(week, picks(T, S, T), 4)!.screen!.fx);
++        assert.equals(undefined, lifeWeekDayView(week, picks(S, S, T), 4)!.screen!.fx);
++        assert.equals('drink', lifeWeekEnding(week, after)!.id);
++        assert.equals(JSON.stringify(lifeWeekDayView(week, before, 1)!.screen), JSON.stringify(lifeWeekDayView(week, after, 1)!.screen), '之前的天不受影響');
++    });
++
++    suite.test('事實只算當天之前的選擇，Condition 的 flag／compare 吃得到；交情夾在上下限', () => {
++        const week = zfzy();
++        const p = picks(T, T, T);
++        const day3 = lifeWeekFacts(week, p, 3);
++        assert.isTrue(lifeWeekWhen({ kind: 'flag', key: 'pick.1.together' }, day3));
++        assert.isFalse(lifeWeekWhen({ kind: 'flag', key: 'pick.3.together' }, day3), '當天的選擇還不算');
++        assert.isTrue(lifeWeekWhen({ kind: 'compare', fact: 'meter', op: '==', value: 3 }, day3));
++        assert.isTrue(lifeWeekWhen({ kind: 'compare', fact: 'count.together', op: '==', value: 3 }, lifeWeekFacts(week, p, 8)));
++        assert.equals(5, lifeWeekFacts(week, p, 8).meter);
++        assert.equals(-1, lifeWeekFacts(week, picks(S, S, S), 8).meter);
++        assert.isFalse(lifeWeekWhen({ kind: '沒這種' }, day3), '寫錯的條件不成立');
++    });
++
++    suite.test('沒選完沒有結局；昨天／前天小牌指向上一次選擇', () => {
++        const week = zfzy();
++        assert.equals(null, lifeWeekEnding(week, { 1: T }));
++        assert.equals(null, lifeWeekEnding(week, { 1: T, 3: T, 5: '不存在' }));
++        assert.equals(null, lifeWeekDayView(week, {}, 1)!.previous);
++        assert.equals(1, lifeWeekDayView(week, { 1: T }, 2)!.previous!.daysAgo);
++        assert.equals(2, lifeWeekDayView(week, { 1: T }, 3)!.previous!.daysAgo);
++        assert.equals(null, lifeWeekDayView(week, {}, 9));
++    });
++
++    suite.test('性別鍵依伙伴接 .he／.she', () => {
++        const option = zfzy().days[0].choice!.options[0];
++        assert.equals('life.week.common.drink_invite.he', lifeWeekLabelKey(option, () => 'male'));
++        assert.equals('life.week.common.drink_invite.she', lifeWeekLabelKey(option, () => 'female'));
++    });
++
++    suite.test('能不能出現：季節、在隊、當下年齡、翻譯鍵齊', () => {
++        const week = zfzy();
++        const base: LifeWeekRoster = {
++            season: 2, available: () => true, ageOf: () => 28, genderOf: () => 'male', flag: () => false, hasText: () => true,
++        };
++        assert.isTrue(isLifeWeekOpen(week, base));
++        assert.isFalse(isLifeWeekOpen(week, { ...base, available: (id) => id !== 'zhao-yun' }));
++        assert.isFalse(isLifeWeekOpen(week, { ...base, ageOf: () => 17 }));
++        assert.isFalse(isLifeWeekOpen(week, { ...base, ageOf: () => undefined }));
++        assert.isFalse(isLifeWeekOpen(week, { ...base, season: 5 }));
++        const missing = lifeWeekTextKeys(week, () => 'male')[3];
++        assert.isFalse(isLifeWeekOpen(week, { ...base, hasText: (k) => k !== missing }));
++    });
++
++    suite.test('requires.when 查 season／flag；第 6 天酒罈位置與結局小牌照原型', () => {
++        const raw = read(path.join(DIR, 'zf_zy.json'));
++        raw.requires.when = { all: [{ kind: 'compare', fact: 'season', op: '>=', value: 3 }, { kind: 'flag', key: 'x' }] };
++        const week = normalizeLifeWeek(raw)!;
++        const roster: LifeWeekRoster = { season: 3, available: () => true, ageOf: () => 28, genderOf: () => 'male', flag: () => true, hasText: () => true };
++        assert.isTrue(isLifeWeekOpen(week, roster));
++        assert.isFalse(isLifeWeekOpen(week, { ...roster, season: 2 }));
++        assert.isFalse(isLifeWeekOpen(week, { ...roster, flag: () => false }));
++        const jars = lifeWeekDayView(week, picks(T, T, T), 6)!.screen!.props!.map((p) => `${p.x}/${p.rot}`);
++        assert.equals('40/-78,50/12,60/84,45/-20,55/70', jars.join());
++        const end = lifeWeekEnding(week, picks(T, T, S))!;
++        assert.equals(2, end.previous!.daysAgo);
++        assert.equals('solo', end.previous!.optionId);
++    });
++
++    suite.test('壞檔回 null，不丟例外', () => {
++        const raw = read(path.join(DIR, 'zf_zy.json'));
++        assert.equals(null, normalizeLifeWeek(null));
++        assert.equals(null, normalizeLifeWeek({ ...raw, schema: 'x' }));
++        assert.equals(null, normalizeLifeWeek({ ...raw, endings: [] }));
++        assert.equals(null, normalizeLifeWeek({ ...raw, days: [{ day: 1, variants: [{}] }] }));
++        assert.equals(null, normalizeLifeWeek({ ...raw, tags: 'alcohol' }));
++        assert.equals(null, normalizeLifeWeek({ ...raw, requires: { minAge: 18, seasons: ['1'] } }));
++        const gender = clone(raw);
++        gender.days[0].choice.options[0].genderOf = 'c';
++        assert.equals(null, normalizeLifeWeek(gender));
++    });
++
++    suite.test('全部故事檔通過檢查，且都列在 index.json', () => {
++        const ctx = context();
++        const listed: string[] = read(path.join(DIR, 'index.json')).weeks;
++        const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json') && f !== 'index.json' && f !== 'art.json').map((f) => f.slice(0, -5));
++        assert.equals(files.sort().join(), [...listed].sort().join());
++        for (const id of listed) {
++            const raw = read(path.join(DIR, `${id}.json`));
++            assert.equals(id, raw.id, '檔名＝id');
++            assert.equals('', checkLifeWeek(raw, ctx).errors.join('\n'), id);
++        }
++    });
++
++    suite.test('換兩位武將的短例（只在測試資料）不改程式就通過', () => {
++        const raw = read(path.join(__dirname, 'fixtures', 'life-weeks', 'gy_hz.json'));
++        const result = checkLifeWeek(raw, context());
++        assert.equals('', result.errors.join('\n'));
++        assert.equals('drink', lifeWeekEnding(normalizeLifeWeek(raw)!, { 1: T })!.id);
++        assert.equals('alone', lifeWeekEnding(normalizeLifeWeek(raw)!, { 1: S })!.id);
++    });
++
++    suite.test('檢查器抓得到：斷鏈、到不了、缺鍵、年齡、條件、保底、空畫面', () => {
++        const ctx = context();
++        const broken = (rule: string, mutate: (w: any) => void, c: LifeWeekCheckContext = ctx): void => {
++            const raw = clone(read(path.join(DIR, 'zf_zy.json')));
++            mutate(raw);
++            const errors = checkLifeWeek(raw, c).errors;
++            assert.isTrue(errors.some((e) => e.indexOf(rule) === 0), `應出現「${rule}」，實際：${errors.join(' / ') || '無'}`);
++        };
++        broken('斷鏈', (w) => { w.cast.b.generalId = 'nobody'; });
++        broken('斷鏈', (w) => { w.days[0].variants[0].sceneId = 'nowhere'; });
++        broken('斷鏈', (w) => { w.days[0].variants[0].actors[0].pose = ['fly']; });
++        broken('斷鏈', (w) => { w.days[0].choice.options[0].icon = 'sword'; });
++        broken('到不了', (w) => { w.endings[1].when = { kind: 'compare', fact: 'count.together', op: '>', value: 9 }; });
++        broken('到不了', (w) => { w.days[1].variants.unshift({ ...w.days[1].variants[1] }); });
++        broken('缺鍵', (w) => { w.endings[0].shortKey = 'life.week.zf_zy.end.none'; });
++        broken('缺鍵', (w) => { w.note = '中文'; });
++        broken('年齡', (w) => { w.requires.minAge = 16; });
++        broken('年齡', () => undefined, { ...ctx, generals: { ...ctx.generals, 'zhang-fei': { age: 17 } } });
++        broken('條件', (w) => { w.days[0].variants.unshift({ ...w.days[0].variants[0], when: { kind: 'flag', key: 'pick.1.together' } }); });
++        broken('條件', (w) => { w.days[1].variants[0].when = { kind: 'compare', fact: 'gold', op: '>', value: 1 }; });
++        broken('條件', (w) => { w.requires.when = { kind: 'compare', fact: 'season' }; });
++        broken('條件', (w) => { w.days[1].variants[0].when = { any: [w.days[1].variants[0].when, { kind: 'compare', fact: 'meter' }] }; });
++        broken('條件', (w) => { w.days[1].variants[0].when = { kind: 'flag', key: 'pick.1.together', value: 'false' }; });
++        broken('結構', (w) => { w.days[1].day = 5; });
++        broken('到不了', (w) => { w.days[4].variants[0].props[0].when = { kind: 'const', value: false }; });
++        broken('保底', (w) => { w.endings[3].when = { kind: 'const', value: true }; });
++        broken('畫面', (w) => { w.days[0].variants[0].actors.forEach((a: any) => { a.when = { kind: 'const', value: false }; }); });
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeWeekCheck.ts b/tests/LifeWeekCheck.ts
+new file mode 100644
+index 0000000000..16b5ec390e
+--- /dev/null
++++ b/tests/LifeWeekCheck.ts
+@@ -0,0 +1,208 @@
++/**
++ * LifeWeekCheck — 一週劇情故事檔的檢查規則（docs/design/life-week-format-1226f.md 第 4 節）。
++ * 只有測試用；第 9 條（story-config 紀錄條目）要等存檔方案拍板，這裡沒做。
++ */
++import { createConditionEvaluator, type Condition } from '../assets/scripts/shared/foundation/Condition';
++import {
++    choiceDays, lifeWeekDayView, lifeWeekEnding, lifeWeekFacts, lifeWeekTextKeys, lifeWeekWhen, normalizeLifeWeek,
++    type LifeWeek, type LifeWeekPicks, type LifeWeekVariant,
++} from '../assets/scripts/core/life/LifeWeek';
++
++export const LIFE_WEEK_COMBO_MAX = 4096;
++const POSES = ['down', 'faceDown', 'slump', 'hop', 'in', 'out', 'walkOff', 'lean', 'far', 'turned', 'noWeapon'];
++const MOODS = ['sleepy', 'glum', 'angry', 'happy', 'drunk', 'fire', 'tender'];
++const FX = ['toss_wine', 'snore', 'walk_off'];
++const TIMES = ['morning', 'noon', 'dusk', 'night'];
++const ADULT_TAGS = ['alcohol', 'romance'];
++
++export interface LifeWeekCheckContext {
++    generals: Readonly<Record<string, { age?: number; gender?: string }>>;
++    sceneIds: readonly string[];
++    /** resources 底下的圖（不含副檔名）是否存在 */
++    hasImage(resourcePath: string): boolean;
++    art: { icons: Record<string, string | null>; generals: Record<string, { weaponIcon?: string }> };
++    /** 已申請（任一申請檔）或已翻好的翻譯鍵 */
++    textKeys: ReadonlySet<string>;
++}
++
++export interface LifeWeekCheckResult { errors: string[]; warnings: string[] }
++
++/** 列舉所有選法；超過上限回 null */
++export function lifeWeekCombos(week: LifeWeek): LifeWeekPicks[] | null {
++    let out: Array<Record<number, string>> = [{}];
++    for (const d of choiceDays(week)) {
++        if (out.length * d.choice!.options.length > LIFE_WEEK_COMBO_MAX) return null;
++        const next: Array<Record<number, string>> = [];
++        for (const p of out) for (const o of d.choice!.options) next.push({ ...p, [d.day]: o.id });
++        out = next;
++    }
++    return out;
++}
++
++function leaves(c: Condition): Array<Record<string, unknown>> {
++    const o = c as unknown as { all?: Condition[]; any?: Condition[]; not?: Condition };
++    if (o.all || o.any) return ([] as Array<Record<string, unknown>>).concat(...(o.all ?? o.any!).map(leaves));
++    if (o.not) return leaves(o.not);
++    return [c as unknown as Record<string, unknown>];
++}
++
++export function checkLifeWeek(raw: unknown, ctx: LifeWeekCheckContext): LifeWeekCheckResult {
++    const errors: string[] = [];
++    const warnings: string[] = [];
++    const week = normalizeLifeWeek(raw);
++    if (!week) return { errors: ['結構：形狀不對'], warnings };
++    const bad = (rule: string, msg: string): void => { errors.push(`${rule}：${week.id} ${msg}`); };
++
++    if (!/^[a-z0-9_]+$/.test(week.id)) bad('結構', 'id 只能用小寫英數與底線');
++    week.days.forEach((d, i) => { if (d.day !== i + 1) bad('結構', `天數要從 1 連號（第 ${i + 1} 筆寫 ${d.day}）`); });
++    for (const d of choiceDays(week)) {
++        const ids = d.choice!.options.map((o) => o.id);
++        if (ids.some((id, i) => ids.indexOf(id) !== i)) bad('結構', `第 ${d.day} 天選項 id 重複`);
++    }
++    const endingIds = week.endings.map((e) => e.id);
++    if (endingIds.some((id, i) => endingIds.indexOf(id) !== i)) bad('結構', '結局 id 重複');
++
++    // 斷鏈
++    const castKeys = Object.keys(week.cast);
++    for (const who of castKeys) if (!ctx.generals[week.cast[who].generalId]) bad('斷鏈', `cast.${who} 沒有這位武將`);
++    const scene = (id: string): void => {
++        if (ctx.sceneIds.indexOf(id) < 0) bad('斷鏈', `沒有場景 ${id}`);
++        else if (!ctx.hasImage(`life/scenes/${id}`)) warnings.push(`素材：場景 ${id} 沒圖（走 fallbackSceneId）`);
++    };
++    scene(week.fallbackSceneId);
++    const icon = (code: string): void => {
++        const weapon = /^weapon:(.+)$/.exec(code);
++        if (weapon) {
++            const cast = week.cast[weapon[1]];
++            if (!cast) { bad('斷鏈', `${code} 沒有這個角色`); return; }
++            const path = ctx.art.generals[cast.generalId]?.weaponIcon;
++            if (!path) warnings.push(`素材：${cast.generalId} 沒有兵器圖（不畫）`);
++            else if (!ctx.hasImage(path)) bad('斷鏈', `兵器圖不存在 ${path}`);
++            return;
++        }
++        if (!(code in ctx.art.icons)) { bad('斷鏈', `沒有圖示代號 ${code}`); return; }
++        const path = ctx.art.icons[code];
++        if (path === null) warnings.push(`素材：圖示 ${code} 還沒有圖`);
++        else if (!ctx.hasImage(path)) bad('斷鏈', `圖示圖不存在 ${path}`);
++    };
++    const variants: Array<{ at: string; day: number; v: LifeWeekVariant }> = [];
++    for (const d of week.days) d.variants.forEach((v, i) => variants.push({ at: `第 ${d.day} 天版本 ${i + 1}`, day: d.day, v }));
++    week.endings.forEach((e) => e.variants.forEach((v, i) => variants.push({ at: `結局 ${e.id} 版本 ${i + 1}`, day: week.days.length + 1, v })));
++    for (const { at, v } of variants) {
++        scene(v.sceneId);
++        if (TIMES.indexOf(v.time) < 0) bad('斷鏈', `${at} time ${v.time}`);
++        if (v.fx !== undefined && FX.indexOf(v.fx) < 0) bad('斷鏈', `${at} fx ${v.fx}`);
++        for (const a of v.actors) {
++            if (castKeys.indexOf(a.who) < 0) bad('斷鏈', `${at} 角色 ${a.who}`);
++            for (const p of a.pose ?? []) if (POSES.indexOf(p) < 0) bad('斷鏈', `${at} pose ${p}`);
++            if (a.mood !== undefined && MOODS.indexOf(a.mood) < 0) bad('斷鏈', `${at} mood ${a.mood}`);
++        }
++        for (const p of v.props ?? []) icon(p.icon);
++    }
++    for (const d of choiceDays(week)) for (const o of d.choice!.options) {
++        icon(o.icon);
++        if (o.genderOf !== undefined && castKeys.indexOf(o.genderOf) < 0) bad('斷鏈', `genderOf ${o.genderOf}`);
++    }
++
++    // 條件
++    const evaluator = createConditionEvaluator();
++    const optionIds = ([] as string[]).concat(...choiceDays(week).map((d) => d.choice!.options.map((o) => o.id)));
++    /** validate 只查 kind；欄位缺漏或型別錯要試算一次才抓得到 */
++    const fieldError = (leaf: Record<string, unknown>): string | null => {
++        if (leaf.kind === 'flag' && leaf.value !== undefined && typeof leaf.value !== 'boolean') return 'flag 的 value 要是布林';
++        try { evaluator.evaluate(leaf as unknown as Condition, {}); return null; } catch (e) { return String((e as Error).message); }
++    };
++    const cond = (at: string, c: Condition | undefined, day: number): void => {
++        if (c === undefined) return;
++        const invalid = evaluator.validate(c);
++        if (invalid.length) { bad('條件', `${at} ${invalid.join('；')}`); return; }
++        for (const leaf of leaves(c)) {
++            const wrong = fieldError(leaf);
++            if (wrong) bad('條件', `${at} ${wrong}`);
++            if (leaf.kind === 'flag') {
++                const m = /^pick\.(\d+)\.(.+)$/.exec(String(leaf.key));
++                const d = m ? choiceDays(week).find((x) => x.day === Number(m[1])) : undefined;
++                if (!m || !d || d.day >= day || !d.choice!.options.some((o) => o.id === m[2])) bad('條件', `${at} 旗標 ${String(leaf.key)} 要指向更早的選擇`);
++            } else if (leaf.kind === 'compare') {
++                const fact = String(leaf.fact);
++                if (fact !== 'meter' && !(fact.indexOf('count.') === 0 && optionIds.indexOf(fact.slice(6)) >= 0)) bad('條件', `${at} 沒有事實 ${fact}`);
++            } else if (leaf.kind !== 'const') {
++                bad('條件', `${at} 播放器不提供 ${String(leaf.kind)}`);
++            }
++        }
++    };
++    for (const { at, day, v } of variants) {
++        cond(at, v.when, day);
++        v.actors.forEach((a) => cond(at, a.when, day));
++        (v.props ?? []).forEach((p) => cond(at, p.when, day));
++    }
++    week.endings.forEach((e) => cond(`結局 ${e.id}`, e.when, week.days.length + 1));
++    if (week.requires.when !== undefined) {
++        const invalid = evaluator.validate(week.requires.when);
++        if (invalid.length) bad('條件', `requires.when ${invalid.join('；')}`);
++        else for (const leaf of leaves(week.requires.when)) {
++            const wrong = fieldError(leaf);
++            if (wrong) bad('條件', `requires.when ${wrong}`);
++            if (leaf.kind !== 'flag' && !(leaf.kind === 'compare' && leaf.fact === 'season') && leaf.kind !== 'const') bad('條件', 'requires.when 只能查 season、flag');
++        }
++    }
++
++    // 保底
++    const last = <T>(list: readonly T[]): T => list[list.length - 1];
++    for (const d of week.days) if (last(d.variants).when !== undefined) bad('保底', `第 ${d.day} 天最後一個版本不能有 when`);
++    if (last(week.endings).when !== undefined) bad('保底', '最後一個結局不能有 when');
++    for (const e of week.endings) if (last(e.variants).when !== undefined) bad('保底', `結局 ${e.id} 最後一個版本不能有 when`);
++
++    // 到不了＋每個畫面至少一人
++    const combos = lifeWeekCombos(week);
++    if (!combos) bad('到不了', `選法超過 ${LIFE_WEEK_COMBO_MAX} 種，請拆分`);
++    else {
++        const used = new Set<unknown>();
++        const pick = (list: readonly LifeWeekVariant[], day: number, picks: LifeWeekPicks): void => {
++            const facts = lifeWeekFacts(week, picks, day);
++            const v = list.find((x) => lifeWeekWhen(x.when, facts));
++            if (!v) return;
++            used.add(v);
++            v.actors.concat().forEach((a) => { if (lifeWeekWhen(a.when, facts)) used.add(a); });
++            (v.props ?? []).forEach((p) => { if (lifeWeekWhen(p.when, facts)) used.add(p); });
++        };
++        for (const picks of combos) {
++            for (const d of week.days) {
++                pick(d.variants, d.day, picks);
++                if (!lifeWeekDayView(week, picks, d.day)?.screen?.actors.length) bad('畫面', `第 ${d.day} 天有畫面沒有人`);
++            }
++            const end = lifeWeekEnding(week, picks);
++            if (!end) { bad('到不了', '有選法沒有結局'); continue; }
++            const e = week.endings.find((x) => x.id === end.id)!;
++            used.add(e);
++            pick(e.variants, week.days.length + 1, picks);
++            if (!end.screen?.actors.length) bad('畫面', `結局 ${end.id} 有畫面沒有人`);
++        }
++        for (const e of week.endings) if (!used.has(e)) bad('到不了', `結局 ${e.id}`);
++        for (const { at, v } of variants) {
++            if (!used.has(v)) { bad('到不了', at); continue; }
++            if (v.actors.some((a) => a.when !== undefined && !used.has(a)) || (v.props ?? []).some((p) => p.when !== undefined && !used.has(p))) bad('到不了', `${at} 有元素永遠不出現`);
++        }
++    }
++
++    // 缺鍵。.she 缺、但 .he 有＝待企劃：只提醒（執行時女性伙伴會因缺鍵不出現）。四語是否翻好由執行時 hasText 把關。
++    for (const gender of ['male', 'female'] as const) {
++        for (const key of lifeWeekTextKeys(week, () => gender)) {
++            if (ctx.textKeys.has(key)) continue;
++            if (/\.she$/.test(key) && ctx.textKeys.has(key.replace(/she$/, 'he'))) warnings.push(`待企劃：${key}`);
++            else bad('缺鍵', key);
++        }
++    }
++    if (/[\u3400-\u9fff]/.test(JSON.stringify(raw))) bad('缺鍵', '故事檔不可內嵌中文');
++
++    // 年齡
++    const minAge = week.requires.minAge;
++    if ((week.tags ?? []).some((t) => ADULT_TAGS.indexOf(t) >= 0) && minAge < 18) bad('年齡', '含酒或戀愛的故事 minAge 要 18 以上');
++    for (const who of castKeys) {
++        const g = ctx.generals[week.cast[who].generalId];
++        if (g && !((g.age ?? 0) >= minAge)) bad('年齡', `${week.cast[who].generalId} 未滿 ${minAge}`);
++    }
++
++    const unique = (list: string[]): string[] => list.filter((x, i) => list.indexOf(x) === i);
++    return { errors: unique(errors), warnings: unique(warnings) };
++}
+diff --git a/tests/fixtures/life-weeks/gy_hz.json b/tests/fixtures/life-weeks/gy_hz.json
+new file mode 100644
+index 0000000000..2ee0605c1e
+--- /dev/null
++++ b/tests/fixtures/life-weeks/gy_hz.json
+@@ -0,0 +1,45 @@
++{
++ "schema": "life-week.v1",
++ "id": "gy_hz",
++ "titleKey": "life.week.zf_zy.title",
++ "cast": {"a": {"generalId": "guan-yu"}, "b": {"generalId": "huang-zhong"}},
++ "requires": {"minAge": 18, "seasons": [1, 2, 3, 4]},
++ "tags": ["alcohol"],
++ "meter": {"start": 2, "min": -1, "max": 5},
++ "fallbackSceneId": "mkt_street",
++ "days": [
++  {
++   "day": 1,
++   "choice": {
++    "options": [
++     {"id": "together", "labelKey": "life.week.common.drink_invite", "icon": "wine", "meter": 1, "genderOf": "b"},
++     {"id": "solo", "labelKey": "life.week.common.train_alone", "icon": "wood", "meter": -1}
++    ]
++   },
++   "variants": [{"sceneId": "mil_arena", "time": "morning", "actors": [{"who": "a", "x": 36}, {"who": "b", "x": 76}]}]
++  }
++ ],
++ "endings": [
++  {
++   "id": "drink",
++   "when": {"kind": "flag", "key": "pick.1.together"},
++   "shortKey": "life.week.zf_zy.end.drink.short",
++   "meterShow": 5,
++   "variants": [
++    {
++     "sceneId": "mkt_tavern",
++     "time": "dusk",
++     "actors": [{"who": "a", "x": 31, "mood": "happy"}, {"who": "b", "x": 69, "mood": "happy"}],
++     "props": [{"icon": "wine", "x": 50, "h": 13, "lift": -6}],
++     "captionKey": "life.week.zf_zy.end.drink"
++    }
++   ]
++  },
++  {
++   "id": "alone",
++   "shortKey": "life.week.zf_zy.end.alone.short",
++   "meterShow": "single",
++   "variants": [{"sceneId": "mil_arena", "time": "dusk", "actors": [{"who": "a", "x": 50, "mood": "glum"}], "captionKey": "life.week.zf_zy.end.alone"}]
++  }
++ ]
++}

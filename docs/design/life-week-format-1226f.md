@@ -249,10 +249,10 @@ JSON 本身壞掉時比照現有做法：略過壞的那一則、記 log，不�
      "actors": [{"who": "a", "x": 24, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 76, "pose": ["slump"], "mood": "sleepy"}],
      "props": [
       {"icon": "wine", "x": 40, "h": 8, "rot": -78},
-      {"icon": "wine", "x": 45, "h": 8, "rot": 12},
-      {"icon": "wine", "x": 50, "h": 8, "rot": 84},
-      {"icon": "wine", "x": 55, "h": 8, "rot": -20, "lift": 3},
-      {"icon": "wine", "x": 60, "h": 8, "rot": 70, "lift": 3}
+      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
+      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
+      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
+      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
      ]
     },
     {
@@ -262,10 +262,10 @@ JSON 本身壞掉時比照現有做法：略過壞的那一則、記 log，不�
      "actors": [{"who": "a", "x": 21, "pose": ["slump"], "mood": "sleepy"}, {"who": "b", "x": 80, "pose": ["slump", "far"], "mood": "sleepy"}],
      "props": [
       {"icon": "wine", "x": 40, "h": 8, "rot": -78},
-      {"icon": "wine", "x": 45, "h": 8, "rot": 12},
-      {"icon": "wine", "x": 50, "h": 8, "rot": 84},
-      {"icon": "wine", "x": 55, "h": 8, "rot": -20, "lift": 3},
-      {"icon": "wine", "x": 60, "h": 8, "rot": 70, "lift": 3}
+      {"icon": "wine", "x": 50, "h": 8, "rot": 12},
+      {"icon": "wine", "x": 60, "h": 8, "rot": 84},
+      {"icon": "wine", "x": 45, "h": 8, "rot": -20, "lift": 3},
+      {"icon": "wine", "x": 55, "h": 8, "rot": 70, "lift": 3}
      ]
     },
     {
