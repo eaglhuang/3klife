@@ -22,6 +22,8 @@ export interface LifeRingMenuOptions {
     /** 可站立範圍（parent 座標，左下角＋寬高） */
     area: RingRect;
     keepOut?: readonly RingRect[];
+    /** 按鈕離頭中心最遠（parent 單位）；貼近本人 */
+    maxR?: number;
     /** 1 CSS px 的設計單位 */
     unit: number;
     actions: readonly RingActionId[];
@@ -45,7 +47,7 @@ export function openLifeRingMenu(o: LifeRingMenuOptions): LifeRingMenu {
     const head = headOf(o.person);
     // 名牌在頭下方
     const name = { x: head.x - head.r * 1.3, y: head.y - head.r - 30 * o.unit, w: head.r * 2.6, h: 30 * o.unit };
-    const layout = ringLayout({ head, area: o.area, keepOut: [name, ...(o.keepOut ?? [])], count: o.actions.length, unit: o.unit });
+    const layout = ringLayout({ head, area: o.area, keepOut: [name, ...(o.keepOut ?? [])], count: o.actions.length, unit: o.unit, maxR: o.maxR });
     const d = layout.d;
 
     layout.buttons.forEach((at, i) => {

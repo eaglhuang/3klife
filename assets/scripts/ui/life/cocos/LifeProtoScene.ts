@@ -438,6 +438,8 @@ const LIFE_NEW_WEDDING_GUEST = false;
 const STORY_ZOOM = 1.3;
 /** 點人時鏡頭推近的比例 */
 const RING_ZOOM = 0.06;
+/** 選單按鈕中心離頭中心的上限（CSS px）：貼近本人 */
+const RING_MAX_R_CSS = 100;
 
 interface StoryHold {
     x: number; y: number; dir: number; left: number;
@@ -613,6 +615,8 @@ export class LifeProtoScene extends Component {
     private readonly dailyActIcons = new LifeDailyActIcons();
     /** 點人的圓形選單（第一次點人時才建） */
     private ring: { menu: LifeRingMenu; id: string; size: string; pan: number; moved: Record<string, { x: number; y: number }> } | null = null;
+    /** 選單開著時暫時收起的泡泡，收起選單時恢復 */
+    private ringHidden: Node[] = [];
     private ringTalk: RingDialogue | null = null;
     private ringAct: RingActHandle | null = null;
     /** 選完到演完（含回話、送禮）被點的人停在原地 */
@@ -2816,26 +2820,34 @@ export class LifeProtoScene extends Component {
         return { id: a.id, node: a.view.root, headY: h * (big ? 0.5 : 0.8), headR: h * (big ? 0.56 : 0.28) };
     }
 
-    /** 選單不可蓋住的：街上的台詞泡泡、跳過鈕、角落按鈕與事件條（本節點座標，左下角＋寬高） */
-    private ringKeepOut(target: Actor): Rect[] {
+    /** 選單不可蓋住的：角落按鈕、事件條與跳過鈕（本節點座標，左下角＋寬高）；泡泡不算，選單開時收起 */
+    private ringKeepOut(): Rect[] {
         const out: Rect[] = [...this.cornerRects(), ...this.streetOverlayRects()];
         const skip = this.slotSkipRect; // 這個是左下原點
         if (skip) out.push({ x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h });
-        const space = this.node.getComponent(UITransform)!;
-        const pivot = this.headPointOf(target);
-        const k = 1 + RING_ZOOM; // 泡泡在世界層，會跟著鏡頭推近
+        return out;
+    }
+
+    /** 選單範圍內（頭周圍一圈）的泡泡先收起：被點的人一定收，旁人的泡泡只收落在範圍內的 */
+    private hideRingBubbles(target: Actor, unit: number): void {
+        const head = this.headPointOf(target);
+        const reach = (RING_MAX_R_CSS + 60) * unit;
         for (const a of this.actors) {
             if (!a.view.root.active) continue;
             for (const name of ['LifeHeadBubble', 'LifeStoryBubble']) {
                 const box = a.view.root.getChildByName?.(name);
-                const size = box?.getComponent(UITransform)?.contentSize;
-                if (!box || !size) continue;
+                if (!box?.isValid || !box.active) continue;
                 const at = bubbleLocalCenter(box, this.node);
-                const w = size.width * Math.abs(box.scale.x) * k, h = size.height * Math.abs(box.scale.y) * k;
-                out.push({ x: pivot.x + (at.x - pivot.x) * k - w / 2, y: pivot.y + (at.y - pivot.y) * k - h / 2, w, h });
+                if (a !== target && Math.hypot(at.x - head.x, at.y - head.y) > reach) continue;
+                box.active = false;
+                this.ringHidden.push(box);
             }
         }
-        return out;
+    }
+
+    private restoreRingBubbles(): void {
+        for (const box of this.ringHidden) if (box.isValid) box.active = true;
+        this.ringHidden = [];
     }
 
     private ringDialogue(): RingDialogue {
@@ -2860,6 +2872,7 @@ export class LifeProtoScene extends Component {
         const unit = cssUnit(this.w, this.h);
         const moved: Record<string, { x: number; y: number }> = Object.create(null);
         const others = this.actors.filter((x) => x !== a && x.view.root.active);
+        this.hideRingBubbles(a, unit);
         const menu = openLifeRingMenu({
             parent: this.node,
             person: this.ringFigure(a),
@@ -2868,7 +2881,8 @@ export class LifeProtoScene extends Component {
             area: { x: -this.w / 2, y: -this.h / 2 + this.h * 0.16, w: this.w, h: this.h * 0.7 },
             unit,
             actions,
-            keepOut: this.ringKeepOut(a),
+            keepOut: this.ringKeepOut(),
+            maxR: RING_MAX_R_CSS * unit,
             label: (id) => this.tr(`life.ring.${id}`, RING_ZH[`life.ring.${id}`]),
             onPick: (id) => this.pickRing(a.id, id),
             shift: (id, dx, dy) => {
@@ -2897,6 +2911,7 @@ export class LifeProtoScene extends Component {
         const ring = this.ring;
         if (!ring) return;
         this.ring = null;
+        this.restoreRingBubbles();
         ring.menu.close();
         // 收起：讓開的人直接歸位
         for (const a of this.actors) {

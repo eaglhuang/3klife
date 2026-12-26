@@ -87,5 +87,20 @@ export function createLifeRingMenuSuite(): TestSuite {
         }
     });
 
+    suite.test('maxR：按鈕中心離頭不超過上限（貼近本人），泡泡不再當避讓區', () => {
+        for (const [w, h] of [[390, 844], [844, 390]]) {
+            const area = { x: -w / 2, y: -h / 2 + h * 0.16, w, h: h * 0.7 };
+            for (const fx of [0.3, 0.5, 0.7]) for (const fy of [0.3, 0.5, 0.7]) {
+                const head = { x: area.x + area.w * fx, y: area.y + area.h * fy, r: 28 };
+                const name = { x: head.x - 36, y: head.y - 58, w: 72, h: 30 };
+                const { d, buttons } = ringLayout({ head, area, keepOut: [name], count: 6, unit: 1, maxR: 100 });
+                const at = `${w}x${h} ${fx},${fy}`;
+                assert.equals(6, buttons.length, at);
+                for (const b of buttons) assert.isTrue(Math.hypot(b.x - head.x, b.y - head.y) <= 100 + 1e-6, `離頭太遠 ${at}`);
+                buttons.forEach((b) => assert.isTrue(circleInside({ x: b.x, y: b.y, r: d / 2 }, area), `超框 ${at}`));
+            }
+        }
+    });
+
     return suite;
 }

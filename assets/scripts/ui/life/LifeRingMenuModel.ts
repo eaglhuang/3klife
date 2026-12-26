@@ -37,6 +37,8 @@ export interface RingInput {
     keepOut: readonly RingRect[];
     count: number;
     unit: number;
+    /** 按鈕中心離頭中心的最遠距離（同單位）；沒給就不限 */
+    maxR?: number;
 }
 
 export interface RingLayout { d: number; buttons: RingPoint[] }
@@ -65,19 +67,23 @@ export function ringLayout(i: RingInput): RingLayout {
             && !taken.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < d);
     };
     const min = i.head.r + d / 2 + gap;
-    for (let radius = min; radius <= min + d * 2.5; radius += 6 * i.unit) {
-        const step = 2 * Math.asin(Math.min(1, (d + gap) / (2 * radius)));
-        if (i.count * step > Math.PI * 2) continue;
-        for (let k = 0; k <= 36; k++) {
-            const turn = (k % 2 === 1 ? (k + 1) / 2 : -k / 2) * (Math.PI / 18);
-            const buttons: RingPoint[] = [];
-            for (let n = 0; n < i.count; n++) {
-                const a = Math.PI / 2 + turn + ((i.count - 1) / 2 - n) * step;
-                const p = { x: i.head.x + radius * Math.cos(a), y: i.head.y + radius * Math.sin(a) };
-                if (!free(p, buttons)) break;
-                buttons.push(p);
+    // 先在 maxR 內找；畫面邊緣擺不下時放寬到原本的半徑範圍（寧可遠一點，也不蓋到別的東西）
+    const reach = min + d * 2.5;
+    for (const far of [Math.min(reach, i.maxR ?? Infinity), reach]) {
+        for (let radius = min; radius <= far; radius += 6 * i.unit) {
+            const step = 2 * Math.asin(Math.min(1, (d + gap) / (2 * radius)));
+            if (i.count * step > Math.PI * 2) continue;
+            for (let k = 0; k <= 36; k++) {
+                const turn = (k % 2 === 1 ? (k + 1) / 2 : -k / 2) * (Math.PI / 18);
+                const buttons: RingPoint[] = [];
+                for (let n = 0; n < i.count; n++) {
+                    const a = Math.PI / 2 + turn + ((i.count - 1) / 2 - n) * step;
+                    const p = { x: i.head.x + radius * Math.cos(a), y: i.head.y + radius * Math.sin(a) };
+                    if (!free(p, buttons)) break;
+                    buttons.push(p);
+                }
+                if (buttons.length === i.count) return { d, buttons };
             }
-            if (buttons.length === i.count) return { d, buttons };
         }
     }
     // 保底：整個範圍掃格子，取離頭最近的空位
