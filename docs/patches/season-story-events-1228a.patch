@@ -1,0 +1,847 @@
+diff --git a/assets/resources/data/screen-orientation-tiers.json b/assets/resources/data/screen-orientation-tiers.json
+index 959a197c14..088a9145b7 100644
+--- a/assets/resources/data/screen-orientation-tiers.json
++++ b/assets/resources/data/screen-orientation-tiers.json
+@@ -33,6 +33,7 @@
+     "ScoutPanelHost": "portrait",
+     "YouthPickHost": "portrait",
+     "SeasonEventHost": "portrait",
++    "SeasonStoryHost": "portrait",
+     "DaughterRouteHost": "portrait",
+     "MarriageProposalHost": "portrait",
+     "PrisonerPopupHost": "portrait",
+diff --git a/assets/resources/data/season-story-events.json b/assets/resources/data/season-story-events.json
+new file mode 100644
+index 0000000000..bce1287c1e
+--- /dev/null
++++ b/assets/resources/data/season-story-events.json
+@@ -0,0 +1,9 @@
++{
++  "_note": "一次性季事件（線索劇情小卡）。enabled=false 為總開關預設關。一列一事件，直接加列即可。season：1 春、2 夏、3 秋、4 冬。generalIds 依序取第一位在名冊者，空陣列＝不需武將，全缺就跳過。optionAKey／optionBKey 要就兩個都給（本版選項不做任何效果）。文字由 Antigravity 寫，不寫在本檔。",
++  "schemaVersion": 1,
++  "enabled": false,
++  "events": [
++    { "id": "story_cl03", "clueId": "CL-03", "year": 6, "season": 4, "generalIds": ["zhang-fei"], "titleKey": "ui.season_story.cl03.title", "bodyKey": "ui.season_story.cl03.body" },
++    { "id": "story_cl63", "clueId": "CL-63", "year": 8, "season": 4, "generalIds": [], "titleKey": "ui.season_story.cl63.title", "bodyKey": "ui.season_story.cl63.body" }
++  ]
++}
+diff --git a/assets/resources/data/season-story-events.json.meta b/assets/resources/data/season-story-events.json.meta
+new file mode 100644
+index 0000000000..91df7a7531
+--- /dev/null
++++ b/assets/resources/data/season-story-events.json.meta
+@@ -0,0 +1,11 @@
++{
++  "ver": "2.0.1",
++  "importer": "json",
++  "imported": true,
++  "uuid": "92b03204-b055-4011-946a-913ca10f4462",
++  "files": [
++    ".json"
++  ],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index d87abe873e..ce7846bfa3 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -178,6 +178,8 @@ import {
+ import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScenarioPlayResult } from '../systems/MonthlyScenarioCup';
+ import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
+ import { registerBloodlineNames } from '../utils/PlayerFacingText';
++import seasonStoryData from '../../../resources/data/season-story-events.json';
++import { pickSeasonStoryEvents, type SeasonStoryCard, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+ import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
+ import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
+ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
+@@ -841,6 +843,8 @@ export interface SeasonAdvancedPayload {
+     clanStipendLine?: string;
+     /** 立春子嗣天象（doc_spec_0312 §2，PROG-2-2106）；只有跨年進入春季且有符合門檻的子嗣才有 */
+     omenLines?: string[];
++    /** 本季的一次性季事件小卡（線索）；沒有時省略。不存檔 */
++    storyEvents?: SeasonStoryCard[];
+     /** 歲末新排入的血統成長事件（PROG-2-10059）；沒有時省略。玩家用 family.resolveGrowthEvent 選擇 */
+     growthEventsQueued?: PendingBloodlineEvent[];
+     agingEvents: AgingEvent[];
+@@ -1304,6 +1308,12 @@ export class GameSession implements AcademyRecordPort {
+     private _rewardApi: IApiClient | null = null;
+     /** 結緣成功的本機端紀錄（BRD-12）；隨既有玩家存檔保存（PROG-2-1146） */
+     private _breedingBirthRecords: BreedingBirthRecord[] = [];
++    /** 一次性季事件資料表；總開關在資料檔，預設關 */
++    private _seasonStoryTable = seasonStoryData as SeasonStoryTable;
++    public setSeasonStoryEvents(table: SeasonStoryTable): void {
++        this._seasonStoryTable = table;
++    }
++
+     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
+     private _childLedger: BloodlineChildLedgerState = emptyChildLedger();
+     private _findInquiries: { season: number; ids: string[] } = { season: -1, ids: [] };
+@@ -9500,6 +9510,9 @@ export class GameSession implements AcademyRecordPort {
+         const omenLines = advance.yearEnded ? this._recordChildOmens() : [];
+         const growthEventsQueued = advance.yearEnded ? this._queueBloodlineGrowthEvents(advance.current.currentYear) : [];
+         this._recordDeathEpitaphs(rosterBeforeLifecycle, agingEvents);
++        // 一次性季事件：只在過季進到該年該季時挑；離世、退隱、被擒的武將不算在名冊
++        const storyEvents = pickSeasonStoryEvents(this._seasonStoryTable, advance.current.currentYear, advance.current.currentSeason,
++            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)));
+         // 去年的提親還沒回覆就保留、不擲新的；擲的話同樣不消耗主亂數
+         if (advance.yearEnded) {
+             this._familySynergy = finalizeAdultChildren(this._familySynergy, this._roster.getAll());
+@@ -9533,7 +9546,7 @@ export class GameSession implements AcademyRecordPort {
+         this._seasonEconomyBase = { ...this._cityEconomy };
+         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+         this._idleProposalHost().ensureSeason();
+-        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
++        const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(storyEvents.length > 0 ? { storyEvents } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+diff --git a/assets/scripts/core/systems/EventModalQueue.ts b/assets/scripts/core/systems/EventModalQueue.ts
+index 2954185eef..c650c238a3 100644
+--- a/assets/scripts/core/systems/EventModalQueue.ts
++++ b/assets/scripts/core/systems/EventModalQueue.ts
+@@ -12,13 +12,14 @@
+  */
+ 
+ /** 全遊戲事件彈窗種類；順序即出場優先序（季報類先於成果，成果先於領獎，需要選擇的決策事件最後） */
+-export type EventModalKind = 'season-popup' | 'domestic-outcome' | 'reward' | 'season-event';
++export type EventModalKind = 'season-popup' | 'domestic-outcome' | 'reward' | 'story-card' | 'season-event';
+ 
+ /** 出場優先序（數字越小越先出） */
+ export const EVENT_MODAL_KIND_ORDER: readonly EventModalKind[] = [
+     'season-popup',
+     'domestic-outcome',
+     'reward',
++    'story-card',
+     'season-event',
+ ];
+ 
+diff --git a/assets/scripts/core/systems/SeasonFastForward.ts b/assets/scripts/core/systems/SeasonFastForward.ts
+index 6164cc7809..3108f9bd56 100644
+--- a/assets/scripts/core/systems/SeasonFastForward.ts
++++ b/assets/scripts/core/systems/SeasonFastForward.ts
+@@ -2,7 +2,7 @@
+ /**
+  * SeasonFastForward — 連續推進季度，遇到要玩家處理的事件就停（純 TS，不依賴 cc）。
+  *
+- * 停下來的事件：子嗣開獎（要去培育）、武將離世、有武將剛成年可結緣（呼叫端判斷）、
++ * 停下來的事件：子嗣開獎（要去培育）、武將離世、一次性季事件小卡、有武將剛成年可結緣（呼叫端判斷）、
+  * 年終守城還沒打（PROG-2-9426，第 4 季不能直接跨年）。
+  * 一次最多推進 FAST_FORWARD_MAX_SEASONS 季，避免一路推到天下大亂。
+  *
+@@ -15,9 +15,10 @@ export const FAST_FORWARD_MAX_SEASONS = 20;
+ export interface FastForwardStep {
+     readonly unveilings: readonly unknown[];
+     readonly agingEvents: ReadonlyArray<{ readonly type: string }>;
++    readonly storyEvents?: readonly unknown[];
+ }
+ 
+-export type FastForwardStopReason = 'unveiling' | 'death' | 'came-of-age' | 'year-end-defense' | 'limit' | 'error';
++export type FastForwardStopReason = 'unveiling' | 'death' | 'story' | 'came-of-age' | 'year-end-defense' | 'limit' | 'error';
+ 
+ export interface FastForwardResult<P extends FastForwardStep> {
+     readonly seasons: number;
+@@ -28,6 +29,7 @@ export interface FastForwardResult<P extends FastForwardStep> {
+ export const FAST_FORWARD_REASON_TEXT: Readonly<Record<FastForwardStopReason, string>> = {
+     unveiling: '有子嗣開獎，去「開獎・培育」看看',
+     death: '有武將離世',
++    story: '有新的見聞',
+     'came-of-age': '有武將成年，可以去「結緣」',
+     'year-end-defense': '年終將至，敵軍來犯，按「結束本季」迎戰守城',
+     limit: `已推進 ${FAST_FORWARD_MAX_SEASONS / 4} 年`,
+@@ -37,6 +39,7 @@ export const FAST_FORWARD_REASON_TEXT: Readonly<Record<FastForwardStopReason, st
+ export function stopReasonOf(step: FastForwardStep): FastForwardStopReason | null {
+     if (step.unveilings.length > 0) return 'unveiling';
+     if (step.agingEvents.some((event) => event.type === 'died')) return 'death';
++    if (step.storyEvents?.length) return 'story';
+     return null;
+ }
+ 
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+new file mode 100644
+index 0000000000..54f628fcf4
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -0,0 +1,82 @@
++/**
++ * SeasonStoryEvents — 一次性季事件（指定遊戲年＋季出現一次的劇情小卡，純邏輯，不依賴 cc）
++ *
++ * 只在「過季進到該年該季」時挑出（GameSession.advanceSeason）。季數只往前走，所以天然一次，不存任何存檔欄位；
++ * 小卡還沒看就關掉遊戲，或舊存檔已經過了那一季，就不再出現。
++ * 只給翻譯鍵：文字不寫在資料與這裡。選項目前沒有任何數值效果。
++ */
++export const SEASON_STORY_SCHEMA_VERSION = 1;
++
++export interface SeasonStoryEvent {
++    readonly id: string;
++    readonly clueId: string;
++    readonly year: number;
++    /** 1 春、2 夏、3 秋、4 冬 */
++    readonly season: number;
++    /** 依序取第一位在名冊者；空陣列＝不需要武將 */
++    readonly generalIds: readonly string[];
++    readonly titleKey: string;
++    readonly bodyKey: string;
++    readonly optionAKey?: string;
++    readonly optionBKey?: string;
++}
++
++export interface SeasonStoryTable {
++    readonly schemaVersion: number;
++    /** 總開關 */
++    readonly enabled: boolean;
++    readonly events: readonly SeasonStoryEvent[];
++}
++
++/** 挑出的小卡；generalId 是實際出場的武將（不需要武將時為空字串） */
++export interface SeasonStoryCard extends SeasonStoryEvent {
++    readonly generalId: string;
++}
++
++/** 回傳錯誤清單，空陣列代表合格 */
++export function validateSeasonStoryEvents(raw: unknown): string[] {
++    const root = raw as Partial<SeasonStoryTable> | null;
++    if (!root || typeof root !== 'object' || !Array.isArray(root.events)) return ['缺 events 陣列'];
++    const errors: string[] = [];
++    if (root.schemaVersion !== SEASON_STORY_SCHEMA_VERSION) errors.push(`schemaVersion 必須是 ${SEASON_STORY_SCHEMA_VERSION}`);
++    if (typeof root.enabled !== 'boolean') errors.push('enabled 必須是布林');
++    const seen = new Set<string>();
++    root.events.forEach((event, index) => {
++        const errorsOfRow = rowErrors(event);
++        if (seen.has(event?.id)) errorsOfRow.push('id 重複');
++        seen.add(event?.id);
++        errors.push(...errorsOfRow.map((e) => `events[${index}] ${e}`));
++    });
++    return errors;
++}
++
++function rowErrors(event: SeasonStoryEvent | null | undefined): string[] {
++    if (!event || typeof event !== 'object') return ['必須是物件'];
++    const errors: string[] = [];
++    for (const key of ['id', 'clueId', 'titleKey', 'bodyKey'] as const) {
++        if (typeof event[key] !== 'string' || !event[key]) errors.push(`缺 ${key}`);
++    }
++    if (!Number.isInteger(event.year) || event.year < 1) errors.push('year 不合法');
++    if (![1, 2, 3, 4].includes(event.season)) errors.push('season 不合法');
++    if (!Array.isArray(event.generalIds)) errors.push('缺 generalIds 陣列');
++    if (!event.optionAKey !== !event.optionBKey) errors.push('選項要兩個都給');
++    return errors;
++}
++
++/** 進到 (year, season) 時要出的小卡。總開關關著、缺武將、資料列不合格都不出 */
++export function pickSeasonStoryEvents(
++    table: SeasonStoryTable,
++    year: number,
++    season: number,
++    presentGeneralIds: ReadonlySet<string>,
++): SeasonStoryCard[] {
++    if (table?.enabled !== true || !Array.isArray(table.events)) return [];
++    const cards: SeasonStoryCard[] = [];
++    for (const event of table.events as readonly SeasonStoryEvent[]) {
++        if (rowErrors(event).length > 0 || event.year !== year || event.season !== season) continue;
++        const generalId = event.generalIds.find((id) => presentGeneralIds.has(id));
++        if (event.generalIds.length > 0 && !generalId) continue;
++        cards.push({ ...event, generalId: generalId ?? '' });
++    }
++    return cards;
++}
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts.meta b/assets/scripts/core/systems/SeasonStoryEvents.ts.meta
+new file mode 100644
+index 0000000000..1ca96779bf
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9b636d8a-c74d-4977-98bf-70cb8e348107",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/EventModalView.ts b/assets/scripts/ui/components/EventModalView.ts
+index ad129462d4..3ef6fbd47b 100644
+--- a/assets/scripts/ui/components/EventModalView.ts
++++ b/assets/scripts/ui/components/EventModalView.ts
+@@ -20,6 +20,7 @@ const HEADING_PX = 20;
+ const LINE_PX = 18;
+ const TITLE_PX = 19;
+ const BODY_PX = 16;
++const TEXT_BUTTON_H = 72;
+ 
+ const PAPER = new Color(246, 236, 210, 255);
+ const PAPER_EDGE = new Color(120, 86, 44, 255);
+@@ -73,7 +74,7 @@ export class EventModalView {
+ 
+     /** New texts on an open modal (language switch or the next event) */
+     refresh(model: EventModalModel): void {
+-        const rebuild = this._model?.generalId !== model.generalId;
++        const rebuild = this._model?.generalId !== model.generalId || this._model?.textOnly !== model.textOnly;
+         this._model = model;
+         if (!this._resolve) return;
+         if (rebuild) this._queueBuild();
+@@ -145,13 +146,23 @@ export class EventModalView {
+         card.setScale(layout.scale, layout.scale, 1);
+         this._plate(card, layout.card.w, layout.card.h, 20, PAPER, PAPER_EDGE);
+ 
+-        this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
+-            loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
++        if (model.generalId) {
++            this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
++                loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
++        }
+         const heading = this._label(card, 'Heading', layout.heading, RED_INK, true);
+-        const line = this._label(card, 'Line', layout.line, INK, false);
++        const textOnly = model.textOnly;
++        // 劇情小卡：按鈕矮一截放在底部，省下的高度給內文
++        const bottom = layout.buttons[0].y - layout.buttons[0].h / 2;
++        const lineTop = layout.line.y + layout.line.h / 2;
++        const lineBox = textOnly
++            ? { ...layout.line, y: (lineTop + bottom + TEXT_BUTTON_H + 8) / 2, h: lineTop - bottom - TEXT_BUTTON_H - 8 }
++            : layout.line;
++        const line = this._label(card, 'Line', lineBox, INK, false);
+ 
+-        const options = ([0, 1] as const).map((index) => {
+-            const r = layout.buttons[index];
++        const options = (textOnly === 1 ? [0] as const : [0, 1] as const).map((index) => {
++            const base = layout.buttons[index];
++            const r = textOnly ? { x: textOnly === 1 ? 0 : base.x, y: bottom + TEXT_BUTTON_H / 2, w: base.w, h: TEXT_BUTTON_H } : base;
+             const node = this._node(card, this._options.optionNames[index], r);
+             const plate = this._node(node, 'Plate', { x: 0, y: 0, w: r.w, h: r.h });
+             this._plate(plate, r.w, r.h, 16, PLATE, PLATE_EDGE);
+@@ -161,9 +172,9 @@ export class EventModalView {
+             // A queued rebuild means the card still shows the previous event: a tap now would answer the new one
+             node.on(Node.EventType.TOUCH_END, () => { if (!this._buildQueued) this._close(index); });
+             void this._applySkin(node, plate, r);
+-            this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
++            if (!textOnly) this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
+             return {
+-                title: this._label(node, 'Title', layout.title, INK, true),
++                title: this._label(node, 'Title', textOnly ? { ...layout.title, y: 0 } : layout.title, INK, true),
+                 cost: this._label(node, 'Cost', layout.cost, RED_INK, true),
+                 benefit: this._label(node, 'Benefit', layout.benefit, INK, false),
+             };
+diff --git a/assets/scripts/ui/core/FullscreenPageGate.ts b/assets/scripts/ui/core/FullscreenPageGate.ts
+index b40b80b7ac..bc678e244d 100644
+--- a/assets/scripts/ui/core/FullscreenPageGate.ts
++++ b/assets/scripts/ui/core/FullscreenPageGate.ts
+@@ -60,7 +60,7 @@ export const LOBBY_PANEL_NODE_NAMES: ReadonlySet<string> = new Set([
+     'NurtureFlowHost', 'OathHallHost', 'OnboardingTutorialHost', 'OpeningIntroHost', 'OpeningOfferHost', 'PrisonerPopupHost', 'QuickSortieHost',
+     'RankUnlockPopupHost', 'RecruitHallHost', 'RedFaceShowcaseHost', 'RelationGraphHost', 'RetireReviewHost',
+     'RivalDiplomacyHost', 'SageOracleHost', 'SandtableTerritoryComposite', 'ScoutPanelHost', 'SeasonChronicleHost',
+-    'SeasonEventHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
++    'SeasonEventHost', 'SeasonStoryHost', 'SeasonPassHost', 'SeasonReportComposite', 'ShopMainHost', 'SpiritCardDetailHost',
+     'SpiritCodexHost', 'SpiritFamilyOverviewHost', 'TournamentHost', 'UltimateCodexHost', 'WarehouseHost',
+     'SettingsAboutModal', 'PortraitMenuHost', // 設定（含重新開始確認）與「更多」整頁：節點名不是 Page 結尾
+     'WishAltarHost', 'WorldMapPanel', 'YearEndCeremonyHost', 'YearReportHost', 'YouthPickHost',
+diff --git a/assets/scripts/ui/core/LordInteractionGate.ts b/assets/scripts/ui/core/LordInteractionGate.ts
+index 0db54ca3d9..ac880b29ad 100644
+--- a/assets/scripts/ui/core/LordInteractionGate.ts
++++ b/assets/scripts/ui/core/LordInteractionGate.ts
+@@ -7,6 +7,7 @@
+ /** 開著時來訪面板必須讓位的彈窗節點名稱（大廳 Canvas 底下）。 */
+ export const LORD_PANEL_YIELD_TO_POPUPS: readonly string[] = [
+     'SeasonEventHost',
++    'SeasonStoryHost',
+     'DomesticOutcomeView',
+     // PROG-2-11844：季末小報、季報、季報紀事與任務回報疊開著時也要讓位，否則面板蓋住它們的關閉鈕
+     'SeasonNewsPopup',
+diff --git a/assets/scripts/ui/core/SeasonEventModalModel.ts b/assets/scripts/ui/core/SeasonEventModalModel.ts
+index 28ab99e5a2..84a36c8663 100644
+--- a/assets/scripts/ui/core/SeasonEventModalModel.ts
++++ b/assets/scripts/ui/core/SeasonEventModalModel.ts
+@@ -21,6 +21,8 @@ export interface EventModalModel {
+     /** The one thing the general says */
+     readonly line: string;
+     readonly options: readonly [EventModalOption, EventModalOption];
++    /** 劇情小卡：只有文字按鈕（沒有圖示、花費、效果）；值是按鈕數，1 時只用第一個選項 */
++    readonly textOnly?: 1 | 2;
+ }
+ 
+ /** Translation with a zh-TW fallback (I18nSystem.tr) */
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+new file mode 100644
+index 0000000000..cef4d64585
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -0,0 +1,22 @@
++/**
++ * SeasonStoryCardModel — 一次性季事件小卡 → 共用事件彈窗的內容（純資料，不依賴 cc）。
++ * 翻譯表還沒收到的鍵顯示佔位字，不顯示鍵名。
++ */
++import type { SeasonStoryCard } from '../../core/systems/SeasonStoryEvents';
++import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
++
++export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel {
++    const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
++    const choices = card.optionAKey && card.optionBKey ? 2 : 1;
++    const a = choices === 2
++        ? tr(card.optionAKey!, `（線索 ${card.clueId} 選項甲待寫）`)
++        : tr('ui.season_digest.btn_ack', '知道了');
++    const b = choices === 2 ? tr(card.optionBKey!, `（線索 ${card.clueId} 選項乙待寫）`) : '';
++    return {
++        generalId: card.generalId,
++        heading: tr(card.titleKey, `（線索 ${card.clueId} 標題待寫）`),
++        line: tr(card.bodyKey, `（線索 ${card.clueId} 文字待寫）`),
++        options: [option(a), option(b)],
++        textOnly: choices,
++    };
++}
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts.meta b/assets/scripts/ui/core/SeasonStoryCardModel.ts.meta
+new file mode 100644
+index 0000000000..47f2c4afe6
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "14df614d-e73e-4140-9c42-a7c8daf20b2d",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyPopupLayer.ts b/assets/scripts/ui/scenes/LobbyPopupLayer.ts
+index 79f8f111dd..007f0d8ec7 100644
+--- a/assets/scripts/ui/scenes/LobbyPopupLayer.ts
++++ b/assets/scripts/ui/scenes/LobbyPopupLayer.ts
+@@ -22,6 +22,7 @@ export const LOBBY_POPUP_HOST_ORDER: readonly string[] = [
+     'PrisonerPopupHost',
+     // 換季事件窗：季報信箱入口比它晚掛時會畫在窗上面
+     'SeasonEventHost',
++    'SeasonStoryHost',
+     // 頓悟小卡：漏列時會被當成底層節點，俘虜窗被抬到它上面，第一下點擊落到俘虜窗（放最後＝最上）
+     'EpiphanyCardPage',
+ ];
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 437fb779af..bc9eb248ec 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7197,6 +7197,7 @@ export class LobbyScene extends Component {
+         if (name === 'TallyOverviewPortrait') return true;
+         // 季事件窗尺寸一變就保留內容重排（EventModalView）；按住舊版面的話，卡片會大過畫面被切掉
+         if (name === 'SeasonEventHost') return true;
++        if (name === 'SeasonStoryHost') return true;
+         const host = this.node.scene?.getComponentInChildren(Canvas)?.node.getChildByName(name)?.getComponent(UIScreenPreviewHost);
+         return !!host?.rebuildWhileVisible && host.hasPortraitVariant;
+     }
+@@ -8968,8 +8969,11 @@ export class LobbyScene extends Component {
+                 return grew;
+             }, FAST_FORWARD_MAX_SEASONS, () => this._isYearEndDefenseDue());
+             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
++            const reason = result.reason === 'story'
++                ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
++                : FAST_FORWARD_REASON_TEXT[result.reason];
+             services().event.emit('SHOW_TOAST', {
+-                message: `快進 ${result.seasons} 季，來到${where}：${FAST_FORWARD_REASON_TEXT[result.reason]}`,
++                message: `快進 ${result.seasons} 季，來到${where}：${reason}`,
+                 duration: 3,
+             });
+             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
+@@ -8986,6 +8990,9 @@ export class LobbyScene extends Component {
+             if (!wrapOn) void this._eventModals.reward(rewardNotice('season_income', income, [], 'yamen'), this._missionRewardNotice(hallCards));
+             this._refreshLobbyHallTopbar();
+             this._refreshHallBoard();
++            // 快轉停在一次性季事件：看完小卡再出合一頁或回報卡，免得疊在一起
++            this._eventModals.story(result.last?.storyEvents);
++            if (result.last?.storyEvents) await this._eventModals.whenIdle();
+             // 快轉期間累積的回報卡合成一疊，最後一次看（逐季不彈窗；PROG-2-9966）；合一頁開啟時回報列在頁面裡
+             if (wrapOn) this._seasonWrap.show(); else await this._showMissionReportStack(hallCards);
+         } finally {
+@@ -9437,7 +9444,7 @@ export class LobbyScene extends Component {
+         try {
+             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
+             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
+-            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome } = await this._advanceSeasonWithSalaries();
++            const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
+             const died = agingEvents.filter((event) => event.type === 'died').length;
+             const suffix = died > 0 ? `（${died} 位武將離世）` : '';
+             services().event.emit('SHOW_TOAST', {
+@@ -9450,6 +9457,8 @@ export class LobbyScene extends Component {
+             const missionNotice = this._missionRewardNotice(hallMissionReport?.cards ?? []);
+             const wrapOn = this._seasonWrap.enabled;
+             if (!wrapOn) void this._eventModals.reward(incomeNotice, missionNotice);
++            // 一次性季事件小卡：排在領獎後；下面的換季彈窗等佇列清空才出場
++            this._eventModals.story(storyEvents);
+             // 大廳任務結算已在換季時入帳：頂欄資源先更新，彈窗一出現數字就是最新的（doc_spec_1178 §9）
+             this._refreshLobbyHallTopbar();
+             this._refreshHallBoard();
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 17710db63d..23000533f2 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -11,6 +11,8 @@ import { services } from '../../../core/managers/ServiceLoader';
+ import { EventModalCoordinator, type EventModalJob } from '../../../core/systems/EventModalCoordinator';
+ import type { EventModalKind } from '../../../core/systems/EventModalQueue';
+ import type { RewardNotice } from '../../../core/reward/RewardScreenLogic';
++import type { SeasonStoryCard } from '../../../core/systems/SeasonStoryEvents';
++import { seasonStoryCardModel } from '../../core/SeasonStoryCardModel';
+ import { UCUFLogger, LogCategory } from '../../core/UCUFLogger';
+ import { UISkinResolver } from '../../core/UISkinResolver';
+ import type { OutcomeCue } from '../../core/DomesticOutcomePlayback';
+@@ -80,6 +82,26 @@ export class LobbyEventModals {
+         return this._enqueue('reward', null, { type: 'reward', notices: [notice] });
+     }
+ 
++    /** 一次性季事件小卡：一張一張排進同一條佇列；選項沒有任何效果，點了就收起 */
++    public story(cards: readonly SeasonStoryCard[] | undefined): void {
++        if (this._disposed) return;
++        for (const card of cards ?? []) {
++            const surface = new EventModalView(() => this._ctx.node(), {
++                rootName: 'SeasonStoryHost',
++                optionNames: ['btnStoryOptionA', 'btnStoryOptionB'],
++                skins: new UISkinResolver(),
++                raise: (root) => this._ctx.bringNodeToFront(root),
++            });
++            const tr = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
++            const job: EventModalJob = {
++                present: () => surface.show(seasonStoryCardModel(card, tr)).then(() => undefined),
++                isShowing: () => surface.active,
++                cancel: () => { surface.dismiss(); },
++            };
++            void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
++        }
++    }
++
+     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
+     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
+         const surface = new EventModalView(() => this._ctx.node(), {
+diff --git a/i18n-requests/season-story-events-1228a.json b/i18n-requests/season-story-events-1228a.json
+new file mode 100644
+index 0000000000..b85a3098e1
+--- /dev/null
++++ b/i18n-requests/season-story-events-1228a.json
+@@ -0,0 +1,40 @@
++{
++  "task": "season-story-events-1228a",
++  "requests": [
++    {
++      "key": "ui.season_story.cl03.title",
++      "zhTW": "（線索 CL-03 標題待寫）",
++      "screen": "season-story-card",
++      "maxWidth": 14,
++      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：大喝震敵時，四周揚塵隱約裂出一道霜白虎額「王」字紋。"
++    },
++    {
++      "key": "ui.season_story.cl03.body",
++      "zhTW": "（線索 CL-03 文字待寫）",
++      "screen": "season-story-card",
++      "maxWidth": 60,
++      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：大喝震敵時，四周揚塵隱約裂出一道霜白虎額「王」字紋。"
++    },
++    {
++      "key": "ui.season_story.cl63.title",
++      "zhTW": "（線索 CL-63 標題待寫）",
++      "screen": "season-story-card",
++      "maxWidth": 14,
++      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：烤餅攤主不自覺每次都在太陽正偏一寸時喊出完全相同節奏的叫賣聲。"
++    },
++    {
++      "key": "ui.season_story.cl63.body",
++      "zhTW": "（線索 CL-63 文字待寫）",
++      "screen": "season-story-card",
++      "maxWidth": 60,
++      "note": "佔位字，待 Antigravity 改寫。總表描述（不是顯示文字）：烤餅攤主不自覺每次都在太陽正偏一寸時喊出完全相同節奏的叫賣聲。"
++    },
++    {
++      "key": "ui.season_story.fast_forward_reason",
++      "zhTW": "有新的見聞",
++      "screen": "lobby-fast-forward",
++      "maxWidth": 10,
++      "note": "快進停下的原因，接在「快進 N 季，來到某年某季：」後面的提示。"
++    }
++  ]
++}
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+new file mode 100644
+index 0000000000..d29a8ff558
+--- /dev/null
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -0,0 +1,272 @@
++/**
++ * SeasonStoryEvents.test.ts — 一次性季事件（線索劇情小卡）
++ * 鎖住：年季正確才出、缺武將跳過、總開關預設關、佔位字、走 GameSession 實際過季只出一次、存讀檔不重演、快進停下、共用彈窗佇列不互卡。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { pickSeasonStoryEvents, validateSeasonStoryEvents, type SeasonStoryTable } from '../assets/scripts/core/systems/SeasonStoryEvents';
++import { fastForwardSeasons } from '../assets/scripts/core/systems/SeasonFastForward';
++import { EventModalCoordinator, type EventModalJob } from '../assets/scripts/core/systems/EventModalCoordinator';
++import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
++import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore, type SeasonAdvancedPayload } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++
++const ROOT = join(__dirname, '..');
++const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
++const readJson = (name: string): unknown => JSON.parse(read(`assets/resources/data/${name}.json`));
++const generals = readJson('generals') as GeneralConfig[];
++const shipped = readJson('season-story-events') as SeasonStoryTable;
++const enabled: SeasonStoryTable = { ...shipped, enabled: true };
++/** 第 1 年春起算，進到 6 年冬要過 23 季 */
++const TO_CL03 = 23;
++
++function makeSession(save: PlayerSaveService, table?: SeasonStoryTable): GameSession {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(save);
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.99);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('family-config'));
++    if (table) session.setSeasonStoryEvents(table);
++    return session;
++}
++
++async function newGame(table?: SeasonStoryTable): Promise<{ session: GameSession; save: PlayerSaveService }> {
++    const save = new PlayerSaveService(new MemoryStorageAdapter());
++    const session = makeSession(save, table);
++    await session.startNewGameWithStarters(5, generals, {});
++    return { session, save };
++}
++
++async function advance(session: GameSession, seasons: number): Promise<string[]> {
++    const fired: string[] = [];
++    for (let i = 0; i < seasons; i++) {
++        const payload = await session.advanceSeason();
++        for (const card of payload.storyEvents ?? []) fired.push(`${card.clueId}@${payload.advance.current.currentYear}-${payload.advance.current.currentSeason}`);
++    }
++    return fired;
++}
++
++const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
++
++/** 用真的 LobbyEventModals＋EventModalView 出小卡，只把畫圖換掉；回傳建出的節點名 */
++async function buildStoryCard(card: unknown): Promise<string[]> {
++    const cc = require('cc');
++    const { LobbyEventModals } = require('../assets/scripts/ui/scenes/lobby/LobbyEventModals');
++    const { EventModalView } = require('../assets/scripts/ui/components/EventModalView');
++    const patched = ['director', 'Director', 'view', 'screen', 'Button'];
++    const saved = patched.map((key) => cc[key]);
++    const proto = EventModalView.prototype;
++    const methods = ['_node', '_plate', '_picture', '_label', '_applySkin', '_write'];
++    const originals = methods.map((key) => proto[key]);
++    const originalServices = ServiceLoader.getInstance;
++    const names: string[] = [];
++    cc.Director = { EVENT_BEFORE_UPDATE: 'before_update' };
++    cc.director = { on: () => undefined, off: () => undefined, once: () => undefined };
++    cc.view = { getScaleX: () => 1 };
++    cc.screen = { devicePixelRatio: 1 };
++    cc.Button = { Transition: { SCALE: 1 } };
++    proto._node = (_parent: unknown, name: string) => {
++        names.push(name);
++        const paint = { rect: () => undefined, fill: () => undefined };
++        return { isValid: true, activeInHierarchy: true, addComponent: () => paint, setScale: () => undefined, on: () => undefined, destroy: () => undefined };
++    };
++    proto._plate = () => undefined;
++    proto._picture = () => undefined;
++    proto._label = () => ({});
++    proto._applySkin = async () => undefined;
++    proto._write = () => undefined;
++    ServiceLoader.getInstance = (() => ({ i18n: { tr: (_key: string, zhTW: string) => zhTW } })) as never;
++    const host = { isValid: true, getComponent: () => null, on: () => undefined, off: () => undefined };
++    const modals = new LobbyEventModals({ node: () => host, rewards: () => null, season: () => 1, bringNodeToFront: () => undefined });
++    try {
++        modals.story([card]);
++        assert.equals(false, modals.isIdle(), '小卡要進佇列');
++        await tick();
++        return names;
++    } finally {
++        modals.dispose();
++        patched.forEach((key, i) => { cc[key] = saved[i]; });
++        methods.forEach((key, i) => { proto[key] = originals[i]; });
++        ServiceLoader.getInstance = originalServices;
++    }
++}
++
++/** 呼叫大廳真的快進方法；佇列清空前合一頁不可出場 */
++async function fastForwardLobby(storyEvents: unknown[] | undefined) {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const log: string[] = [];
++    const toasts: string[] = [];
++    let idle: () => void = () => undefined;
++    const scene = Object.create(LobbyScene.prototype);
++    Object.assign(scene, {
++        _fastForwarding: false, _advancingSeason: false,
++        _epiphanyPending: () => false, _blockedByAcademy: () => false, _isYearEndDefenseDue: () => false,
++        _advanceSeasonWithSalaries: async () => ({ unveilings: [], agingEvents: storyEvents ? [] : [{ type: 'died' }], storyEvents, advance: { current: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 } } }),
++        _collectSeasonWrap: () => undefined,
++        _eventModals: {
++            story: (cards: unknown) => { log.push(cards ? 'story' : 'none'); },
++            reward: () => undefined,
++            whenIdle: () => new Promise<void>((resolve) => { idle = resolve; }),
++        },
++        _seasonWrap: { enabled: true, show: () => { log.push('wrap'); } },
++    });
++    for (const name of ['_refreshLobbyHallTopbar', '_refreshHallBoard', '_refreshDomestic', '_openSeasonChronicle', '_syncSeasonEventPopup', '_syncLineagePopup', '_openYearEndCeremony']) scene[name] = () => undefined;
++    const original = ServiceLoader.getInstance;
++    ServiceLoader.getInstance = (() => ({
++        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 } },
++        event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
++        i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
++    })) as never;
++    try {
++        const running = scene._onClickFastForward();
++        await tick();
++        const beforeIdle = log.join(',');
++        idle();
++        await running;
++        return { beforeIdle, after: log.join(','), toast: toasts[0] };
++    } finally {
++        ServiceLoader.getInstance = original;
++    }
++}
++
++export function createSeasonStoryEventsSuite(): TestSuite {
++    const suite = new TestSuite('SeasonStoryEvents (一次性季事件)');
++
++    suite.test('資料檔合格、總開關預設關；年季正確才出；缺武將跳過、候補遞補、不需武將照出', () => {
++        assert.equals(0, validateSeasonStoryEvents(shipped).length);
++        assert.equals(false, shipped.enabled);
++        const zhang = new Set(['zhang-fei']);
++        assert.equals(0, pickSeasonStoryEvents(shipped, 6, 4, zhang).length);
++        assert.equals('CL-03', pickSeasonStoryEvents(enabled, 6, 4, zhang)[0].clueId);
++        assert.equals(0, pickSeasonStoryEvents(enabled, 6, 3, zhang).length);
++        assert.equals(0, pickSeasonStoryEvents(enabled, 5, 4, zhang).length);
++        assert.equals(0, pickSeasonStoryEvents(enabled, 6, 4, new Set()).length);
++        assert.equals('', pickSeasonStoryEvents(enabled, 8, 4, new Set())[0].generalId);
++        const backup = { ...enabled, events: [{ ...enabled.events[0], generalIds: ['guan-yu', 'zhang-fei'] }] };
++        assert.equals('zhang-fei', pickSeasonStoryEvents(backup, 6, 4, zhang)[0].generalId);
++    });
++
++    suite.test('小卡內容：沒翻譯顯示佔位字、不露鍵名；選項要兩個都給', () => {
++        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
++        const model = seasonStoryCardModel(card, (_key, zhTW) => zhTW);
++        assert.equals('（線索 CL-63 文字待寫）', model.line);
++        assert.equals(1, model.textOnly);
++        assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key).textOnly);
++        assert.equals(1, validateSeasonStoryEvents({ ...enabled, events: [{ ...enabled.events[0], optionAKey: 'a.b' }] }).length);
++    });
++
++    suite.test('實際過季：總開關關著整段不出', async () => {
++        const { session } = await newGame();
++        assert.equals(0, (await advance(session, TO_CL03 + 9)).length);
++    });
++
++    suite.test('實際過季：到那一季觸發一次，之後換季不重複', async () => {
++        const { session } = await newGame(enabled);
++        assert.equals('CL-03@6-4,CL-63@8-4', (await advance(session, TO_CL03 + 12)).join(','));
++    });
++
++    suite.test('離隊（離世）的武將不算在名冊：該條跳過', async () => {
++        const { session } = await newGame(enabled);
++        await advance(session, TO_CL03 - 1);
++        const store = (session as unknown as { _roster: InMemoryRosterStore })._roster;
++        store.replaceAll(store.getAll().map((g) => (g.id === 'zhang-fei' ? { ...g, status: GENERAL_STATUS_DEAD } : g)));
++        assert.equals(0, (await advance(session, 1)).length);
++    });
++
++    suite.test('存讀檔不重演：讀檔不發事件、之後換季不再出、存檔沒有新欄位', async () => {
++        const { session, save } = await newGame(enabled);
++        assert.equals(1, (await advance(session, TO_CL03)).length);
++        await session.save();
++        const restored = makeSession(save, enabled);
++        const seen: SeasonAdvancedPayload[] = [];
++        restored.setEventEmitter({ emit: (name: string, payload: unknown) => { if (name === GAME_SESSION_EVENTS.SeasonAdvanced) seen.push(payload as SeasonAdvancedPayload); } });
++        assert.isTrue(await restored.load());
++        assert.equals(6, restored.gameTime.currentYear);
++        assert.equals(4, restored.gameTime.currentSeason);
++        assert.equals(0, seen.length);
++        assert.equals(0, (await advance(restored, 4)).length);
++        assert.isTrue(!/storyEvents|seasonStory|story_cl/.test(JSON.stringify(await save.load())));
++    });
++
++    suite.test('快進遇到季事件就停在那一季', async () => {
++        const { session } = await newGame(enabled);
++        await advance(session, TO_CL03 - 3);
++        const result = await fastForwardSeasons(() => session.advanceSeason());
++        assert.equals('story', result.reason);
++        assert.equals(3, result.seasons);
++        assert.equals('CL-03', result.last!.storyEvents![0].clueId);
++    });
++
++    suite.test('共用彈窗佇列：排在領獎後、季事件前，一次一個、全部清得完', async () => {
++        const order: string[] = [];
++        let showing = 0;
++        const closers: Array<() => void> = [];
++        const coordinator = new EventModalCoordinator<string>({
++            jobFor: (_kind, payloads): EventModalJob => ({
++                present: () => new Promise<void>((resolve) => { order.push(payloads[0]); showing++; closers.push(() => { showing--; resolve(); }); }),
++                isShowing: () => true,
++                cancel: () => undefined,
++            }),
++        });
++        void coordinator.enqueue('season-event', 1, 'event');
++        void coordinator.enqueue('story-card', 1, 'story');
++        void coordinator.enqueue('reward', null, 'reward');
++        for (let i = 0; i < 3; i++) {
++            await new Promise((resolve) => setTimeout(resolve, 0));
++            assert.equals(1, showing);
++            closers.shift()!();
++        }
++        await coordinator.whenIdle();
++        assert.equals('reward,story,event', order.join(','));
++    });
++
++    suite.test('story() 進佇列並畫出彈窗：單鈕卡只有一個鈕，二選一才兩個', async () => {
++        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
++        const single = await buildStoryCard(card);
++        assert.isTrue(single.includes('SeasonStoryHost'));
++        assert.equals('btnStoryOptionA', single.filter((n) => n.startsWith('btnStory')).join(','));
++        assert.isTrue(!single.includes('Portrait'), '不需武將的卡不放頭像');
++        const two = await buildStoryCard({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' });
++        assert.equals('btnStoryOptionA,btnStoryOptionB', two.filter((n) => n.startsWith('btnStory')).join(','));
++    });
++
++    suite.test('大廳快進：停在小卡時先等佇列清空才出合一頁，停因走翻譯鍵', async () => {
++        const stopped = await fastForwardLobby([{}]);
++        assert.equals('story', stopped.beforeIdle);
++        assert.equals('story,wrap', stopped.after);
++        assert.contains(stopped.toast, '[ui.season_story.fast_forward_reason]');
++        assert.equals('none,wrap', (await fastForwardLobby(undefined)).beforeIdle);
++    });
++
++    suite.test('大廳結束本季也把小卡排進佇列', () => {
++        assert.contains(read('assets/scripts/ui/scenes/LobbyScene.ts'), 'this._eventModals.story(storyEvents);');
++    });
++
++    suite.test('凡列 SeasonEventHost 的名單也要列 SeasonStoryHost', () => {
++        const files: string[] = [];
++        const walk = (dir: string): void => {
++            for (const entry of fs.readdirSync(join(ROOT, dir), { withFileTypes: true })) {
++                const path = `${dir}/${entry.name}`;
++                if (entry.isDirectory()) walk(path);
++                else if (/\.(ts|json)$/.test(entry.name) && /\bSeasonEventHost\b/.test(read(path))) files.push(path);
++            }
++        };
++        walk('assets/scripts');
++        walk('assets/resources/data');
++        files.push('tools_node/playtest-online.js');
++        assert.isTrue(files.length >= 6, files.join(','));
++        for (const path of files) assert.isTrue(/\bSeasonStoryHost\b/.test(read(path)), `${path} 漏列 SeasonStoryHost`);
++    });
++
++    return suite;
++}
+diff --git a/tools_node/playtest-online.js b/tools_node/playtest-online.js
+index 8e69b16674..2034a9a450 100644
+--- a/tools_node/playtest-online.js
++++ b/tools_node/playtest-online.js
+@@ -1655,7 +1655,7 @@ async function main() {
+             rec.detail.seasonAfter = after.text;
+             if (after.ordinal !== before.ordinal + 1) throw new Error(`頂欄季別沒有前進一季：點之前「${before.text}」，彈窗全關後「${after.text || '讀不到'}」`);
+             // 驗證 2：沒有顯示中的彈窗宿主、沒有 __ui-backdrop 壓在大廳之上
+-            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
++            const leftovers = await page.evaluate(() => window.__pt.activeNodeNames('^(SeasonReportComposite|SeasonEventHost|SeasonStoryHost|SeasonChronicleHost|YearReportHost|YearEndCeremonyHost)$'));
+             const backdrops = await rm.backdropsOver('lobby-hall-screen.back');
+             rec.detail.backdrops = backdrops;
+             await shot(rec, 'lobby-after-advance');
