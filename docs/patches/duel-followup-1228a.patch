@@ -1,0 +1,240 @@
+diff --git a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+index aba5c48ad..c18d9443b 100644
+--- a/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
++++ b/assets/scripts/battle/runtime/BattleGeneralDuelFlow.ts
+@@ -280,7 +280,7 @@ export class BattleGeneralDuelFlow {
+       enemyGeneralTemplateId: foe.templateId ?? null,
+       winPercent,
+       declineMoraleCost: declineCostOf(initiator),
+-      autoReply: autoDuelReply(winPercent),
++      autoReply: autoDuelReply(initiator, winPercent),
+     };
+     services().event.emit(EVENT_NAMES.DuelChoiceRequested, this.pendingChoice);
+     return this.pendingChoice;
+diff --git a/assets/scripts/battle/shared/Morale.ts b/assets/scripts/battle/shared/Morale.ts
+index dbd99feda..b39688eb6 100644
+--- a/assets/scripts/battle/shared/Morale.ts
++++ b/assets/scripts/battle/shared/Morale.ts
+@@ -15,8 +15,11 @@ export interface MoraleCarrier {
+   readonly faction: Faction;
+   morale: number;
+   moraleTurns: number;
+-  /** 目前的計時是拒戰扣分開的（不算鼓舞生效中，下一次鼓舞照樣套用） */
+-  moraleFromPenalty?: boolean;
++  /**
++   * 目前的計時若是拒戰扣分開的，這裡記扣完的值。別的招式一改士氣值就對不上、自動失效，
++   * 所以直接寫 morale 的地方不用配合清它。
++   */
++  moralePenaltyValue?: number;
+   /** 士氣下限（義兄弟同陣整場常駐，PROG-2-10204 後續）：計時結束時回到此值而非 0；未設視為 0 */
+   moraleFloor?: number;
+   /** 圍城扣減（≤0）：靜止值＝下限＋它，鼓舞也是加在它上面；未設視為 0 */
+@@ -32,29 +35,32 @@ function restingMorale(unit: MoraleCarrier): number {
+  * 士氣拉滿（白馬銀槍·不滅）：不看目前是否生效，直接設為士氣上限並重新計時。
+  */
+ export function maximizeMorale(unit: MoraleCarrier): void {
+-  unit.moraleFromPenalty = false;
+   unit.morale = MORALE_MAX;
+   unit.moraleTurns = MORALE_DURATION_TURNS;
+ }
+ 
++/** 有沒有「鼓舞／減益生效中」的計時；拒戰扣分開的計時不算 */
++export function hasMoraleBuffTimer(unit: MoraleCarrier): boolean {
++  return unit.moraleTurns > 0 && unit.morale !== unit.moralePenaltyValue;
++}
++
+ /**
+  * 施放鼓舞：未生效時套用 bonus 並開始計時；仍生效時不再加士氣，只刷新回合數（不疊加）。
+  */
+ export function castMorale(unit: MoraleCarrier, bonus: number): void {
+-  if (unit.moraleTurns > 0 && !unit.moraleFromPenalty) {
++  if (hasMoraleBuffTimer(unit)) {
+     unit.moraleTurns = MORALE_DURATION_TURNS;
+     return;
+   }
+   unit.morale = Math.max(bonus, unit.moraleFloor ?? 0) + (unit.moraleSiege ?? 0);
+   unit.moraleTurns = MORALE_DURATION_TURNS;
+-  unit.moraleFromPenalty = false;
++  unit.moralePenaltyValue = undefined;
+ }
+ 
+ /**
+  * 士氣增減（戰中升階「敵全體士氣 −15」，PROG-2-9394）：在目前士氣上加減，夾在正負士氣上限之間，並重新計時。
+  */
+ export function shiftMorale(unit: MoraleCarrier, delta: number): void {
+-  unit.moraleFromPenalty = false;
+   unit.morale = Math.max(-MORALE_MAX, Math.min(MORALE_MAX, unit.morale + delta));
+   unit.moraleTurns = MORALE_DURATION_TURNS;
+ }
+@@ -66,8 +72,12 @@ export function shiftMorale(unit: MoraleCarrier, delta: number): void {
+ export function penalizeMorale(unit: MoraleCarrier, cost: number): void {
+   if (unit.moraleTurns <= 0) {
+     shiftMorale(unit, -cost);
+-    unit.moraleFromPenalty = true;
+-  } else unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
++    unit.moralePenaltyValue = unit.morale;
++    return;
++  }
++  const onlyPenalty = unit.morale === unit.moralePenaltyValue;
++  unit.morale = Math.max(-MORALE_MAX, unit.morale - cost);
++  if (onlyPenalty) unit.moralePenaltyValue = unit.morale;
+ }
+ 
+ /** 單位回合頭遞減；歸零時士氣清為 0。回傳遞減後是否仍有效。 */
+@@ -77,8 +87,8 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
+   }
+   unit.moraleTurns -= 1;
+   if (unit.moraleTurns === 0) {
+-    unit.moraleFromPenalty = false;
+-    unit.morale = restingMorale(unit);
++    unit.moralePenaltyValue = undefined;
++      unit.morale = restingMorale(unit);
+     return false;
+   }
+   return true;
+@@ -86,7 +96,6 @@ export function advanceMorale(unit: MoraleCarrier): boolean {
+ 
+ /** 單位退場（陣亡或移出戰場）時清除士氣與計時（PROG-2-0770 PM 裁決 05:16） */
+ export function clearMorale(unit: MoraleCarrier): void {
+-  unit.moraleFromPenalty = false;
+   unit.morale = unit.moraleSiege ?? 0;
+   unit.moraleTurns = 0;
+ }
+diff --git a/assets/scripts/battle/shared/TallyPassive.ts b/assets/scripts/battle/shared/TallyPassive.ts
+index 30b6c1876..55da42e8f 100644
+--- a/assets/scripts/battle/shared/TallyPassive.ts
++++ b/assets/scripts/battle/shared/TallyPassive.ts
+@@ -12,7 +12,7 @@ import { Faction, GAME_CONFIG, TerrainType, TroopType } from '../../core/config/
+ import type { TroopUnit } from '../../core/models/TroopUnit';
+ import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
+ import { buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
+-import { castMorale, MORALE_DURATION_TURNS } from './Morale';
++import { castMorale, MORALE_DURATION_TURNS, hasMoraleBuffTimer } from './Morale';
+ 
+ /** 弓兵射程（BattleUnitSpawner 弓兵 attackRange = 2） */
+ const ARCHER_ATTACK_RANGE = 2;
+@@ -402,7 +402,7 @@ export function applyTallyTeamMoraleAura(units: Iterable<TroopUnit>, actingFacti
+   if (bonus <= 0) return 0;
+   let count = 0;
+   for (const u of own) {
+-    if (u.moraleTurns > 0) continue;
++    if (hasMoraleBuffTimer(u)) continue;
+     castMorale(u, bonus);
+     count += 1;
+   }
+diff --git a/assets/scripts/core/models/TroopUnit.ts b/assets/scripts/core/models/TroopUnit.ts
+index 20b87add3..b09cb3257 100644
+--- a/assets/scripts/core/models/TroopUnit.ts
++++ b/assets/scripts/core/models/TroopUnit.ts
+@@ -105,8 +105,8 @@ export class TroopUnit {
+ 
+   /** 士氣剩餘回合（PROG-2-0770，暫定 3 回合）；0 表示無鼓舞 */
+   public moraleTurns = 0;
+-  /** 見 MoraleCarrier.moraleFromPenalty */
+-  public moraleFromPenalty = false;
++  /** 見 MoraleCarrier.moralePenaltyValue */
++  public moralePenaltyValue?: number = undefined;
+   /** 士氣下限（義兄弟同陣整場常駐）；計時結束時士氣回到此值，預設 0 */
+   public moraleFloor = 0;
+   /** 圍城守軍的士氣扣減（≤0，整場有效）；沒圍城是 0 */
+diff --git a/assets/scripts/core/systems/DuelChoice.ts b/assets/scripts/core/systems/DuelChoice.ts
+index b9c710637..e7aaee5b6 100644
+--- a/assets/scripts/core/systems/DuelChoice.ts
++++ b/assets/scripts/core/systems/DuelChoice.ts
+@@ -11,8 +11,10 @@
+ export const DUEL_CHOICE_RULES = {
+     /** 拒絕單挑的一方（不分敵我），場上部隊士氣扣多少（士氣 1 點＝攻擊 1%，持續 3 回合） */
+     declineMoraleCost: 5,
+-    /** 代打時主動挑與接受叫陣的最低勝算（百分比） */
+-    autoFightMinPercent: 40,
++    /** 代打主動挑戰敵將的最低勝算（百分比） */
++    autoInitiateMinPercent: 40,
++    /** 代打接受敵將叫陣的最低勝算（百分比） */
++    autoAcceptMinPercent: 40,
+     /** 敵將最早第幾回合叫陣；一場最多一次 */
+     enemyCallOutFromTurn: 3,
+     /** 敵將自己的勝算（百分比）低於此值不叫陣 */
+@@ -58,8 +60,9 @@ export function duelPercent(odds: number): number {
+     return Number.isFinite(odds) ? Math.round(odds * 100) : 0;
+ }
+ 
+-export function autoDuelReply(winPercent: number): DuelChoiceReply {
+-    return winPercent >= DUEL_CHOICE_RULES.autoFightMinPercent ? 'duel' : 'decline';
++export function autoDuelReply(initiator: DuelInitiator, winPercent: number): DuelChoiceReply {
++    const min = initiator === 'player' ? DUEL_CHOICE_RULES.autoInitiateMinPercent : DUEL_CHOICE_RULES.autoAcceptMinPercent;
++    return winPercent >= min ? 'duel' : 'decline';
+ }
+ 
+ export function declineCostOf(initiator: DuelInitiator): number {
+diff --git a/assets/scripts/core/systems/DuelOddsEstimate.ts b/assets/scripts/core/systems/DuelOddsEstimate.ts
+index 8838bf39c..b99e8c6ac 100644
+--- a/assets/scripts/core/systems/DuelOddsEstimate.ts
++++ b/assets/scripts/core/systems/DuelOddsEstimate.ts
+@@ -73,7 +73,7 @@ export function estimateDuelOdds(side: DuelOddsSide, foe: DuelOddsSide, rules: D
+     const firstDown = first.hp <= firstLine;
+     const secondDown = second.hp <= secondLine;
+     if (firstDown || secondDown) {
+-        if (firstDown && secondDown) return 0.5;
++        if (firstDown && secondDown) return 0; // 結算沒有人贏
+         return (sideFirst ? secondDown : firstDown) ? 1 : 0;
+     }
+     const firstAt = finishAt(first, second, secondLine, rules);
+diff --git a/tests/DuelAcceptanceRules.test.ts b/tests/DuelAcceptanceRules.test.ts
+index 9f3902109..a0f480894 100644
+--- a/tests/DuelAcceptanceRules.test.ts
++++ b/tests/DuelAcceptanceRules.test.ts
+@@ -10,7 +10,7 @@ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import { autoDuelReply, duelPercent } from '../assets/scripts/core/systems/DuelChoice';
+-import { castMorale } from '../assets/scripts/battle/shared/Morale';
++import { castMorale, hasMoraleBuffTimer } from '../assets/scripts/battle/shared/Morale';
+ import { TestSuite, assert } from './TestRunner';
+ 
+ function general(id: string, faction: Faction): GeneralUnit {
+@@ -95,10 +95,12 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         assert.isTrue(ctrl.isDuelChallengeResolved());
+     });
+ 
+-    suite.test('代打：勝算 40% 起才打', () => {
+-        assert.equals('duel', autoDuelReply(duelPercent(0.395)));
+-        assert.equals('decline', autoDuelReply(duelPercent(0.394)));
+-        assert.equals('decline', autoDuelReply(duelPercent(Number.NaN)));
++    suite.test('代打：主動挑與接叫陣各有門檻（預設都 40%）', () => {
++        assert.equals('duel', autoDuelReply('player', duelPercent(0.395)));
++        assert.equals('decline', autoDuelReply('player', duelPercent(0.394)));
++        assert.equals('decline', autoDuelReply('player', duelPercent(Number.NaN)));
++        assert.equals('duel', autoDuelReply('enemy', 40));
++        assert.equals('decline', autoDuelReply('enemy', 39));
+     });
+ 
+     suite.test('接受後不套用懲罰：防守方攻擊與最大 HP 維持原值', () => {
+@@ -199,5 +201,15 @@ export function createDuelAcceptanceRulesSuite(): TestSuite {
+         assert.equals(20, mine.morale, '鼓舞生效中仍照舊只刷新回合');
+     });
+ 
++    suite.test('扣分後被別的招式改了士氣，就當成一般計時：鼓舞不再蓋掉它', () => {
++        const ctrl = duelBattle(1, 1, 1, 1);
++        ctrl.resolveDuelChallenge(Faction.Enemy, false);
++        const mine = [...ctrl.state.units.values()].find(unit => unit.faction === Faction.Player)!;
++        assert.isFalse(hasMoraleBuffTimer(mine));
++        mine.morale = 100;
++        castMorale(mine, 20);
++        assert.equals(100, mine.morale);
++    });
++
+     return suite;
+ }
+diff --git a/tests/DuelOddsEstimate.test.ts b/tests/DuelOddsEstimate.test.ts
+index 771743308..c502dd5e4 100644
+--- a/tests/DuelOddsEstimate.test.ts
++++ b/tests/DuelOddsEstimate.test.ts
+@@ -59,7 +59,7 @@ export function createDuelOddsEstimateSuite(): TestSuite {
+             const odds = estimateDuelOdds(side({ attack: bad, critChance: bad, dodgeChance: bad }), side(), rules, true);
+             assert.isTrue(Number.isFinite(odds) && odds >= 0 && odds <= 1);
+         }
+-        assert.equals(50, pct(side({ hp: 0 }), side({ hp: 0 })));
++        assert.equals(0, pct(side({ hp: 0 }), side({ hp: 0 })));
+     });
+ 
+     suite.test('教學戰血量下限：已在下限以下為 0%，對方在下限以下為 100%', () => {
