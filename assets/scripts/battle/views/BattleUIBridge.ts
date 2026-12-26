@@ -13,6 +13,7 @@
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
 import { SKILL_PUSH_REASON } from '../shared/HeldPush';
 import { batchedFrontInsertIndex, type CastBatchMark } from '../shared/CastBatchOrder';
+import { planUltBurst } from '../shared/UltBurstPlan';
 import type { GeneralCaptureRecord } from '../../shared/GeneralCaptureContract';
 import { tallyLegendDeploySpec } from '../../core/systems/TallyScripts';
 import { applyQaMixedShortfall, parseQaTallyMode } from '../../core/systems/QaTallyFixture';
@@ -1356,6 +1357,7 @@ export class BattleUIBridge {
       this.appendLog(hlTranslate('battle.log.unit_damage', '{0}{1} {2}受到 {3} 傷害{4}{5}，剩餘生命 {6}', side, battleUnitLabel(unit.type, unit.name, hlTranslate), critLabel, data.damage, shieldNote, suffix, Math.max(0, data.hp)));
       this._enqueueCombatVisual(`unit-damage:${data.unitId}`, async () => {
         UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] unit-damage start unit=${data.unitId}`);
+        const blast = this._ultBlast;
         const isRiverBoundaryDamage = typeof data.damageSource === 'string' && data.damageSource.startsWith('river-current:');
         const attackerUnit = data.attackerId ? c.ctrl?.state.units.get(data.attackerId) ?? null : null;
         // PROG-2-11072：這次出手只規劃一次（大戟士揮刺交替會推進狀態），動畫、特效、命中秒、出手音共用同一份
@@ -1383,7 +1385,7 @@ export class BattleUIBridge {
             : (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] defender-hit unit=${data.unitId}`), c.unitRenderer?.playHitAnimationAsync(data.unitId, data.attackerId, { heavy: heavy, lethal: data.hp <= 0, crit: data.isCrit === true, blocked: shieldFb.blocked && shieldFb.hpLoss <= 0 }) ?? Promise.resolve());
 
           const valuePromise = shieldFb.hpLoss > 0
-            ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] damage-float unit=${data.unitId} hp=${data.hp}`), c.unitRenderer?.playValueChangeAsync(unit, shieldFb.hpLoss, 'damage', data.isCrit ?? false, heavy, data.damageSource, attackerUnit?.name) ?? Promise.resolve())
+            ? (UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] damage-float unit=${data.unitId} hp=${data.hp}`), c.unitRenderer?.playValueChangeAsync(unit, shieldFb.hpLoss, 'damage', data.isCrit ?? false, heavy || blast, data.damageSource, attackerUnit?.name) ?? Promise.resolve())
             : Promise.resolve();
 
           const hitLane = data.defenderLane ?? unit.lane;
@@ -1402,7 +1404,10 @@ export class BattleUIBridge {
           const critAudioPromise = data.isCrit && shouldPlayCritBoom(lethal, battleAudioLayers)
             ? this._scheduleBattleAudio(BATTLE_AUDIO_CUE.critHit)
             : Promise.resolve();
-          await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise]);
+          const blastPromise = blast && shieldFb.hpLoss > 0 && !isRiverBoundaryDamage
+            ? c.unitRenderer?.playUltBlast?.(data.unitId) ?? Promise.resolve()
+            : Promise.resolve();
+          await Promise.all([hitPromise, valuePromise, hitFeedbackPromise, critAudioPromise, blastPromise]);
           // 暴擊微頓幀：命中後多停一小段，金色暴擊光與跳字看得清楚（只影響演出節奏）
           // 總 PM 12/15 手感：重擊或爆擊額外頓格 0.06 秒（數值在 data/battle-hit-feel.json）
           const stopSec = (data.isCrit ? BATTLE_VISUAL_TIMING.critHitStopSec : 0) + heavyCritHitStopExtraSec(heavy || data.isCrit === true);
@@ -1813,6 +1818,7 @@ export class BattleUIBridge {
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
           this._presentGeneralSkillUsed(data);
+          await this._playUltBurstHits();
         }, true, data.castBatchId);
         this._enqueueEnemyUltTelegraph(data);
         return;
@@ -1896,6 +1902,24 @@ export class BattleUIBridge {
     const beat = planUltReleaseBeat(getBattleJuice(), loadReduceMotionPref());
     this.ctx.unitRenderer?.playUltReleaseBeat(beat);
     if (beat.hitStopSec > 0) await new Promise<void>(resolve => this.scene.scheduleOnce(() => resolve(), beat.hitStopSec));
+  }
+
+  /**
+   * 奧義命中爆發：緊接著的命中任務一次取出、不同目標同時播（敵軍一起被震飛、傷害數字一起跳）。
+   * 只改演出順序；輔助類沒有傷害時不動佇列。
+   */
+  private async _playUltBurstHits(): Promise<void> {
+    const c = this.ctx;
+    const plan = planUltBurst(c.combatVisualQueue.map((t) => t.label));
+    if (!plan.count) return;
+    const tasks = c.combatVisualQueue.splice(0, plan.count);
+    this._ultBlast = true;
+    try {
+      c.unitRenderer?.playUltImpact?.();
+      await Promise.all(plan.groups.map(async (group) => { for (const i of group) await this._runCombatVisualTask(tasks[i]); }));
+    } finally {
+      this._ultBlast = false;
+    }
   }
 
   /** 放招時顯示的招名：奧義用奧義名（多個奧義會共用同一個戰法殼），戰法用戰法名 */
@@ -3362,6 +3386,8 @@ export class BattleUIBridge {
 
   /** 同一段同步流程連放多招（副將自動放招）時，上一招特寫的歸屬；見 CastBatchOrder */
   private _castBatchMark: CastBatchMark | null = null;
+  /** 奧義命中爆發進行中：受擊的小兵改為震飛、數字放大 */
+  private _ultBlast = false;
 
   /**
    * front=true：插到佇列前面（奧義 cut-in 要在同一次施放產生的傷害演出之前）。
@@ -3400,18 +3426,7 @@ export class BattleUIBridge {
       }
 
       UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-start id=${task.id} label=${task.label}`);
-      // PROG-2-9731：攻擊、受擊演出期間名牌淡出（不擋打擊畫面），演出結束由 UnitRenderer 等一小段再淡回
-      const fadesPlate = isPlateFadeTask(task.label);
-      if (fadesPlate) c.unitRenderer?.beginCombatPresentation?.();
-      try {
-        // new Promise 讓 task.run 同步執行（維持原本時序），同步丟錯也會被接住
-        await awaitWithTimeout(new Promise<void>((resolve) => resolve(task.run())), BATTLE_VISUAL_TIMING.combatVisualTaskMaxMs, undefined,
-          { label: `combat-visual:${task.label}` });
-      } catch (error) {
-        UCUFLogger.error(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-failed id=${task.id} label=${task.label}`, error);
-      } finally {
-        if (fadesPlate) c.unitRenderer?.endCombatPresentation?.();
-      }
+      await this._runCombatVisualTask(task);
       UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-end id=${task.id} label=${task.label} remaining=${c.combatVisualQueue.length}`);
     }
 
@@ -3423,6 +3438,22 @@ export class BattleUIBridge {
   }
 
   /** 戰報顯示用單位名（經 battleUnitLabel：通用兵種走 battle.troop.<type>，專名走 TALLY_UNIT_NAME_KEYS） */
+  private async _runCombatVisualTask(task: CombatVisualTask): Promise<void> {
+    const c = this.ctx;
+    // PROG-2-9731：攻擊、受擊演出期間名牌淡出（不擋打擊畫面），演出結束由 UnitRenderer 等一小段再淡回
+    const fadesPlate = isPlateFadeTask(task.label);
+    if (fadesPlate) c.unitRenderer?.beginCombatPresentation?.();
+    try {
+      // new Promise 讓 task.run 同步執行（維持原本時序），同步丟錯也會被接住
+      await awaitWithTimeout(new Promise<void>((resolve) => resolve(task.run())), BATTLE_VISUAL_TIMING.combatVisualTaskMaxMs, undefined,
+        { label: `combat-visual:${task.label}` });
+    } catch (error) {
+      UCUFLogger.error(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-failed id=${task.id} label=${task.label}`, error);
+    } finally {
+      if (fadesPlate) c.unitRenderer?.endCombatPresentation?.();
+    }
+  }
+
   private unitNameOf(unit: { type: TroopType; name: string }): string {
     return battleUnitLabel(unit.type, unit.name, hlTranslate);
   }
