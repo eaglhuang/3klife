@@ -15279,5 +15279,9 @@
   "ui.marriage.spouse_full": "配偶者枠が満杯。お断りのみです。",
   "ui.governor.ux.troops_cap_gain": "兵源上限 +{0}",
   "ui.governor.ux.troops_cap": "兵源上限",
-  "battle.log.defeat_tally": "敵将撃破、虎符「{0}」を獲得"
+  "battle.log.defeat_tally": "敵将撃破、虎符「{0}」を獲得",
+  "sceneGambit.held.title": "任務戦法は温存",
+  "sceneGambit.held.body": "この関は元の戦場で戦う。任務戦法【{0}】は未使用、次の関で。",
+  "sceneGambit.held.ok": "了解",
+  "sceneGambit.held.toggle": "任務戦法：今回は温存"
 }

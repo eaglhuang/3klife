@@ -15279,5 +15279,9 @@
   "ui.marriage.spouse_full": "No spouse slots. Decline only.",
   "ui.governor.ux.troops_cap_gain": "Troop cap +{0}",
   "ui.governor.ux.troops_cap": "Troop cap",
-  "battle.log.defeat_tally": "Foe beaten! Got tally \"{0}\""
+  "battle.log.defeat_tally": "Foe beaten! Got tally \"{0}\"",
+  "sceneGambit.held.title": "Tactic saved",
+  "sceneGambit.held.body": "This stage keeps its usual field. [{0}] is unused; save it for the next.",
+  "sceneGambit.held.ok": "Got it",
+  "sceneGambit.held.toggle": "Tactic: save for later"
 }
