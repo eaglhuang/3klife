@@ -35,6 +35,8 @@ export const SKIN = {
     barFill: kit('bar_fill', 10, 20),
     /** 五維：圖示與代表色在共用的 StatIconConfig */
     stats: STAT_ICONS.map((stat) => ({ icon: stat.icon, fill: stat.color })),
+    /** 運氣不在共用五維裡（沒有天生值與實力值），圖示同一套畫法 */
+    luck: { icon: 'ui/stat-icons/stat_luk/texture', fill: '#e0a526' },
     cardsTint: '#2fd0a8',
     /** 裝備分頁的格子：直拿、橫拿都換成寶藍琉璃底、金框、ic_gear 圖示（12/25 橫拿寶頁也套用） */
     equipCell: { top: '#2e60b8', bottom: '#17396f', edge: '#efca72', radius: 10, line: 2, icon: `${DIR}ic_gear/texture` },

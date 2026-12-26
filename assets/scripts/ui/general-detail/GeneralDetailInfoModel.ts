@@ -35,7 +35,14 @@ const FACTION_IDS: Readonly<Record<string, GeneralDetailTextId>> = {
     enemy: 'faction_wild',
 };
 
-/** 身分頁：只列查得到的項目；查不到的整列不顯示（不露內部代碼、不露「未知」）。順序同規格 ④ */
+/** 官職；多數武將的稱號欄只填了自己的名字（【陸遜】），等於沒有官職 */
+function officeText(general: GeneralConfig, t: InfoText): string {
+    const title = typeof general.title === 'string' ? general.title.trim() : '';
+    const bare = title.replace(/[【】]/g, '').trim();
+    return bare && bare !== general.name ? title : t('id_no_office');
+}
+
+/** 身分頁：官職固定列出，其他只列查得到的項目；查不到的整列不顯示（不露內部代碼、不露「未知」）。順序同規格 ④ */
 export function buildIdentityRows(general: GeneralConfig, t: InfoText): InfoRow[] {
     const age = general.age;
     const curve = peakCurveLabel(general as unknown as PeakCurveSubject);
@@ -43,7 +50,7 @@ export function buildIdentityRows(general: GeneralConfig, t: InfoText): InfoRow[
     const known = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
     const candidates: InfoRow[] = [
         { label: t('id_name'), value: known(general.name) },
-        { label: t('id_title'), value: known(general.title) },
+        { label: t('id_title'), value: officeText(general, t) },
         { label: t('id_faction'), value: factionId ? t(factionId) : '' },
         { label: t('id_gender'), value: known(general.gender) },
         { label: t('id_role'), value: general.role ? formatRole(general.role) : '' },
@@ -97,7 +104,8 @@ export function buildCareerView(record: BattleRecordLike | null | undefined, t: 
         ],
         seasonLine,
         milestonesLine: panel.milestones.length > 0 ? panel.milestones.join('、') : t('career_milestones_none'),
-        retireLine: panel.retireGrade ? panel.retireGrade : t('id_unknown'),
+        // 沒打過仗時分數是 0，會落到最低的 N；還沒有戰績就不評
+        retireLine: panel.hasRecord ? panel.retireGrade : t('id_unknown'),
     };
 }
 
