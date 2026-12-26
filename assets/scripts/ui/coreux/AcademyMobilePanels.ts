@@ -8,6 +8,7 @@
  */
 import { uxFitText, uxFrame, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 import { sessionClip } from './AcademySessionLayout';
+import { academyOutingMenuPage, academyOutingResultPage, type AcademyOutingNames, type AcademyOutingScreen } from './AcademyOutingPageLayout';
 import { academyShopMobileItems } from './AcademyShopMobileLayout';
 import type { AcademySessionExtra, AcademySessionPageView, SessionPanelButton, SessionTextLookup } from './AcademySessionPageModel';
 import { sessionText } from './AcademySessionPageModel';
@@ -84,43 +85,12 @@ export function academyMobilePanelScreen(
     const w = sw - PAD * 2;
 
     // 優先序：外出結果 > 說明 > 商店 > 選單 > 清談手牌
-    if (ex.outingResult) {
-        const o = ex.outingResult;
-        backdrop(out, fr.f, opts.art, mobile, ex);
-        const cardY = top + TAP + GAP;
-        const cardH = bottom - cardY;
-        out.push({ k: 'box', style: 'paper', x, y: cardY, w, h: cardH });
-        const cx = x + 12;
-        const cw = w - 24;
-        txt(out, o.heading, 16, 'brown', rectOf(cx, cardY + 10, cw, 22), { align: 'left' });
-        txt(out, o.title, 22, 'ink', rectOf(cx, cardY + 34, cw, 30), { bold: true, align: 'left' });
-        txt(out, o.line, FONT + 2, 'ink', rectOf(cx, cardY + 68, cw, 44), { wrap: true, align: 'left', valign: 'top' });
-        let cy = cardY + 116;
-        out.push({ k: 'icon', group: 'outing', key: o.placeIconKey, x: cx, y: cy, w: 40, h: 40 });
-        cy += 48;
-        const chipW = Math.floor((cw - 6 * 2) / 3);
-        o.chips.forEach((c, i) => {
-            const col = i % 3;
-            const row = Math.floor(i / 3);
-            const chx = cx + col * (chipW + 6);
-            const chy = cy + row * 40;
-            if (c.group === 'stat' || c.group === 'mood') out.push({ k: 'icon', group: c.group, key: c.key, x: chx, y: chy + 4, w: 24, h: 24 });
-            txt(out, c.text, FONT + 1, 'ink', rectOf(chx + (c.group === 'text' ? 0 : 28), chy, chipW - (c.group === 'text' ? 0 : 28), 32), { bold: true, align: 'left' });
-        });
-        const chipRows = Math.ceil(o.chips.length / 3);
-        cy += chipRows * 40 + 6;
-        if (o.encounter) txt(out, o.encounter, FONT, 'ink', rectOf(cx, cy, cw, 40), { wrap: true, align: 'left', valign: 'top' });
-        const btnY = bottom - TAP * 2 - GAP;
-        fullButton(out, regions, 'MobileOutingHelp', 'outinghelp', 'row', '？', false, x, btnY, w);
-        fullButton(out, regions, 'MobileOutingClose', 'outingresult', 'gold', o.closeLabel, false, x, bottom - TAP, w);
-        if (o.helpOpen) {
-            out.push({ k: 'box', style: 'paper', x: cx, y: cardY + 40, w: cw, h: cardH - 80 });
-            txt(out, o.helpBody, FONT + 1, 'ink', rectOf(cx + 8, cardY + 48, cw - 16, cardH - 96), { wrap: true, align: 'left', valign: 'top' });
-        }
-        backButton(out, regions, fr, 'outingresult', T('back', '返回'));
-        void titleW;
-        return { frame: fr.f, items: out, fx: [], regions };
-    }
+    const names: AcademyOutingNames = { row: 'MobileMenuRow', close: 'MobileMenuClose', help: 'MobileOutingHelp', back: 'MobileBack', backLabel: T('back', '返回') };
+    /** 外出結果與選單走整頁白瓷釉版面（與橫拿同一套） */
+    const page = (p: AcademyOutingScreen): AcademyMobileScreen => ({
+        ...p, fx: [], regions: p.items.flatMap((i) => (i.k === 'button' ? [{ name: i.name, rect: rectOf(i.x, i.y, i.w, i.h) }] : [])),
+    });
+    if (ex.outingResult) return page(academyOutingResultPage(width, height, insets, ex.outingResult, { ...names, close: 'MobileOutingClose' }));
 
     if (opts.helpOpen) {
         backdrop(out, fr.f, opts.art, mobile, ex);
@@ -144,28 +114,7 @@ export function academyMobilePanelScreen(
         return { frame: fr.f, items: out, fx: [], regions };
     }
 
-    if (ex.menu) {
-        const m = ex.menu;
-        backdrop(out, fr.f, opts.art, mobile, ex);
-        txt(out, m.title, 20, 'cream', rectOf(x, top, titleW, TAP), { bold: true, align: 'left' });
-        let y = top + TAP + GAP;
-        const linesH = Math.min(120, m.lines.length * 22 + 8);
-        if (m.lines.length > 0) {
-            out.push({ k: 'box', style: 'paper', x, y, w, h: linesH });
-            txt(out, m.lines.join('\n'), FONT + 1, 'ink', rectOf(x + 12, y + 6, w - 24, linesH - 12), { wrap: true, align: 'left', valign: 'top' });
-            y += linesH + GAP;
-        }
-        const footY = bottom - TAP;
-        const rowH = TAP + GAP;
-        const maxRows = Math.max(0, Math.floor((footY - GAP - y) / rowH));
-        m.rows.slice(0, maxRows).forEach((r, i) => {
-            const sub = r.enabled ? `${r.desc}${r.effect ? `　${r.effect}` : ''}` : r.reason;
-            fullButton(out, regions, `MobileMenuRow${i}`, r.action, 'row', sessionClip(r.title, 18, w - 24), !r.enabled, x, y + i * rowH, w, sessionClip(sub, FONT, w - 24));
-        });
-        fullButton(out, regions, 'MobileMenuClose', m.close.action, 'gold', m.close.label, false, x, footY, w);
-        backButton(out, regions, fr, m.close.action, T('back', '返回'));
-        return { frame: fr.f, items: out, fx: [], regions };
-    }
+    if (ex.menu) return page(academyOutingMenuPage(width, height, insets, ex.menu, names));
 
     const panel = ex.panel;
     if (panel && (panel.cards?.length ?? 0) > 0) {
