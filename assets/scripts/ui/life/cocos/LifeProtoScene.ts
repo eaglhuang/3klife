@@ -732,7 +732,6 @@ export class LifeProtoScene extends Component {
     private readonly buildBoxes: Node[] = [];
     private readonly roofBoxes: Node[] = [];
     private readonly glowBoxes: Node[] = [];
-    private readonly snowBoxes: Node[] = [];
     private readonly nameLabels: Label[] = [];
     private signs: BuildingSignsPanel | null = null;
     private readonly nameBgs: Node[] = [];
@@ -1105,7 +1104,6 @@ export class LifeProtoScene extends Component {
             this.tint.add(roof, roofColor);
             roof.on(Node.EventType.TOUCH_END, () => this.onBuildingTap(id));
             this.roofBoxes.push(roof);
-            this.snowBoxes.push(makeBox(this.snowLayer, `Snow_${id}`, new Color(250, 252, 255, 255)));
             if (GLOW_DOTS) this.glowBoxes.push(makeBox(this.glowLayer, `Glow_${id}`, new Color(255, 214, 110, 255), dotFrame));
         }
         // 建築名稱標籤放在所有建築與屋頂之後的獨立層，鄰棟色塊不會蓋住字；位置在 relayout 依版面算
@@ -4585,7 +4583,6 @@ export class LifeProtoScene extends Component {
             this.nameLabels[i].node.setPosition(tag.x, tag.y, 0);
             const roofH = b.h * 0.22;
             placeBox(this.roofBoxes[i], b.x - b.w * 0.04, b.y + b.h - roofH, b.w * 1.08, roofH);
-            placeBox(this.snowBoxes[i], b.x - b.w * 0.04, b.y + b.h - 2, b.w * 1.08, roofH * 0.45);
             const g = Math.min(b.w, b.h) * 0.28;
             if (this.glowBoxes[i]) placeBox(this.glowBoxes[i], b.x + b.w / 2 - g / 2, b.y + b.h * 0.1, g, g);
         });
