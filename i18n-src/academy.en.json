@@ -342,5 +342,13 @@
   "ui.academy.trait.righteousness.name": "Loyalty",
   "ui.academy.trait.governance.name": "Governance",
   "ui.academy.trait.military_commander.name": "Command",
-  "ui.academy.trait.naval_commander.name": "Naval War"
+  "ui.academy.trait.naval_commander.name": "Naval War",
+  "ui.academy.flow.pendingcard.title": "Sort the new card",
+  "ui.academy.flow.pendingcard.hint": "Tap a card to swap it out, or drop the new one. Then play resumes.",
+  "ui.academy.flow.pendingcard.new_label": "New",
+  "ui.academy.flow.pendingcard.current_label": "Swap which",
+  "ui.academy.flow.pendingcard.give_up": "Drop it",
+  "ui.academy.flow.pendingcard.give_up_confirm": "Tap again to drop",
+  "ui.academy.flow.pendingcard.cancel": "Decide later",
+  "ui.academy.flow.pendingcard.blocked": "New card pending: swap or drop it in your hand first."
 }
