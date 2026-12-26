@@ -24,10 +24,13 @@ export interface InfoRow { label: string; value: string; /** 要提醒時的字�
 /** 忠誠度的提醒色：低於 60 橙、低於 30 紅（同舊能力頁）；正常不上色 */
 const LOYALTY_TINT: Record<LoyaltyTier, string | undefined> = { normal: undefined, warn: '#ffb45a', danger: '#ff8a80' };
 
+/** 小籤的門檻：沒有紀錄的武將一律算 50，所以要低於 50 才提醒，免得人人掛籤 */
+const LOYALTY_TAG_BELOW = 50;
+
 /** 名字旁的小籤：忠誠度偏低才有，高的不佔位置 */
 export function loyaltyTagOf(loyalty: LoyaltyGaugeView | undefined, t: InfoText): { text: string; tint: string } | null {
     const tint = loyalty && LOYALTY_TINT[loyalty.tier];
-    return loyalty && tint ? { text: t('loyalty_low', loyalty.value), tint } : null;
+    return loyalty && tint && loyalty.value < LOYALTY_TAG_BELOW ? { text: t('loyalty_low', loyalty.value), tint } : null;
 }
 
 /** 翻譯查得到用翻譯，查不到用繁中備援；不論哪種都是字串 */

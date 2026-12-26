@@ -40,10 +40,11 @@ export function createGeneralDetailInfoSuite(): TestSuite {
         assert.isTrue(!buildIdentityRows(cfg(), t).some((r) => r.label === '忠誠'));
     });
 
-    suite.test('忠誠小籤：低於 60 才出現', () => {
+    suite.test('忠誠小籤：低於 50 才出現，沒有紀錄的（50）不掛', () => {
         const tag = (loyalty: number, isGachaHero = false) => loyaltyTagOf(loyaltyGaugeOf({ loyalty, isGachaHero }), t)?.text ?? null;
-        assert.equals('忠誠 59', tag(59));
-        assert.equals(null, tag(60));
+        assert.equals('忠誠 49', tag(49));
+        assert.equals(null, tag(50));
+        assert.equals(null, loyaltyTagOf(loyaltyGaugeOf(undefined), t));
         assert.equals(null, tag(10, true));
         assert.equals(null, loyaltyTagOf(undefined, t));
     });
