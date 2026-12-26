@@ -1,4 +1,4 @@
-From dc789d9c105b81daf4c409b95dfbcef60df3227a Mon Sep 17 00:00:00 2001
+From 4ce867953ce66120fb96ad7fbb23cdf1f295d3d0 Mon Sep 17 00:00:00 2001
 From: x <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 02:47:37 +0000
 Subject: [PATCH] =?UTF-8?q?fix(ui):=20=E7=A2=BA=E8=AA=8D=E7=AA=97=E8=88=87?=
@@ -16,9 +16,9 @@ Claude-Session: https://claude.ai/code/session_01BQsUKUvT8pAEb5d2fQGrsd
  assets/scripts/ui/core/NextFrameOnce.ts       |  27 +++++
  assets/scripts/ui/core/NextFrameOnce.ts.meta  |   9 ++
  assets/scripts/ui/life/cocos/LifeHowToCard.ts |   8 +-
- tests/ConfirmModalRotate.test.ts              | 114 ++++++++++++++++++
+ tests/ConfirmModalRotate.test.ts              | 112 ++++++++++++++++++
  tests/RebuildNextFrame.test.ts                |  56 +++++++++
- 6 files changed, 226 insertions(+), 10 deletions(-)
+ 6 files changed, 224 insertions(+), 10 deletions(-)
  create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts
  create mode 100644 assets/scripts/ui/core/NextFrameOnce.ts.meta
  create mode 100644 tests/ConfirmModalRotate.test.ts
@@ -180,10 +180,10 @@ index be2775661..1a66177c2 100644
      return cur;
 diff --git a/tests/ConfirmModalRotate.test.ts b/tests/ConfirmModalRotate.test.ts
 new file mode 100644
-index 000000000..0046c79a8
+index 000000000..2d90794e1
 --- /dev/null
 +++ b/tests/ConfirmModalRotate.test.ts
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,112 @@
 +/**
 + * ConfirmModalRotate.test.ts — 轉向後、重建前按了確認：回呼只算一次、窗不再冒出來（假節點，不等於真 Cocos）。
 + * 假引擎照真引擎：destroy() 只排定銷毀，幀末才生效；isValid(x, true) 會把排定銷毀的也算無效。
@@ -198,18 +198,18 @@ index 000000000..0046c79a8
 +    const resizers: Array<() => void> = [];
 +    const queue: Array<() => void> = [];
 +    const pending: any[] = [];
-+    const saved = {
-+        parent: Object.getOwnPropertyDescriptor(proto, 'parent'), setPosition: proto.setPosition, setSiblingIndex: proto.setSiblingIndex,
-+        setScale: proto.setScale, destroy: proto.destroy, removeFromParent: proto.removeFromParent,
-+        isValid: cc.isValid, director: cc.director, Director: cc.Director, view: cc.view, transition: cc.Button.Transition, eventType: cc.Button.EventType,
-+    };
++    // 原本沒有的屬性要刪掉、不是設成 undefined，否則後面的測試看到的假引擎會不一樣
++    const touched: Array<[any, string, PropertyDescriptor | undefined]> = [
++        ...['parent', 'isValid', 'setPosition', 'setSiblingIndex', 'setScale', 'destroy', 'removeFromParent'].map((k) => [proto, k] as const),
++        ...['isValid', 'director', 'Director', 'view'].map((k) => [cc, k] as const),
++        [cc.Button, 'Transition'] as const, [cc.Button, 'EventType'] as const,
++    ].map(([target, key]) => [target, key, Object.getOwnPropertyDescriptor(target, key)]);
 +    const detach = (node: any): void => { const p = node._p; if (p) p.children = p.children.filter((c: any) => c !== node); node._p = null; };
 +    Object.defineProperty(proto, 'parent', {
 +        configurable: true,
 +        get(this: any) { return this._p ?? null; },
 +        set(this: any, v: any) { detach(this); this._p = v; if (v) v.children.push(this); },
 +    });
-+    const savedValid = Object.getOwnPropertyDescriptor(proto, 'isValid');
 +    Object.defineProperty(proto, 'isValid', { configurable: true, get(this: any) { return !this._destroyed; }, set() { /* 由 _destroyed 決定 */ } });
 +    proto.setPosition = () => undefined;
 +    proto.setSiblingIndex = () => undefined;
@@ -243,12 +243,10 @@ index 000000000..0046c79a8
 +            },
 +        });
 +    } finally {
-+        if (savedValid) Object.defineProperty(proto, 'isValid', savedValid); else delete proto.isValid;
-+        if (saved.parent) Object.defineProperty(proto, 'parent', saved.parent); else delete proto.parent;
-+        Object.assign(proto, { setPosition: saved.setPosition, setSiblingIndex: saved.setSiblingIndex, setScale: saved.setScale, destroy: saved.destroy, removeFromParent: saved.removeFromParent });
-+        Object.assign(cc, { isValid: saved.isValid, director: saved.director, Director: saved.Director, view: saved.view });
-+        cc.Button.Transition = saved.transition;
-+        cc.Button.EventType = saved.eventType;
++        for (const [target, key, descriptor] of touched) {
++            if (descriptor) Object.defineProperty(target, key, descriptor);
++            else delete target[key];
++        }
 +    }
 +}
 +
