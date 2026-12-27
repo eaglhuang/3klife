@@ -6,7 +6,8 @@ import rulesJson from '../assets/resources/data/lord-brain.v1.json';
 import geo from '../assets/resources/data/world-geo.v1.json';
 import { lordOptions } from '../assets/scripts/shared/lords/LordOptions';
 import type { LordOrder, LordOrderSheet } from '../assets/scripts/shared/lords/LordOrders';
-import { playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf, trimWarRecords } from '../assets/scripts/shared/lords/PlayerWarPace';
+import { OPENING_HOSTILE_RELATION, playerWarCap, playerWarHistory, playerWarOpen, seasonYearOf, trimWarRecords } from '../assets/scripts/shared/lords/PlayerWarPace';
+import { NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
 import { planLordSeason, resolvePlayerDefense, runLordSeason } from '../assets/scripts/shared/lords/WorldRules';
 import { PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../assets/scripts/shared/lords/WorldState';
 import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
@@ -48,13 +49,35 @@ function playerDuel(relation: number, over: Partial<WorldState> = {}, allied = f
 const canDeclarePlayer = (s: WorldState): boolean =>
     lordOptions(s, 'a', LINE, RUN_RULES).some((o) => o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID);
 
+/** 只挑「打玩家」的開戰選項；有就下令，沒有就不動 */
+const decideOpeningPlayerWar = (now: WorldState, id: string): LordOrderSheet => {
+    const o = lordOptions(now, id, LINE, RUN_RULES).find((x) => x.kind === 'declareWar' && x.targetLordId === PLAYER_LORD_ID);
+    const orders: LordOrder[] = o
+        ? [{ optionId: o.optionId, kind: 'declareWar', officerId: o.officerIds[0], targetLordId: o.targetLordId, targetCityId: o.targetCityId, amount: o.maxAmount, reason: 'opening' }]
+        : [];
+    return { version: 1, season: now.season, lordId: id, policy: 'expand', orders, source: { brain: 'test', version: 't' } };
+};
+
 export function createPlayerWarPaceSuite(): TestSuite {
     const suite = new TestSuite('PlayerWarPace（諸侯打玩家的節奏）');
 
     suite.test('第一年不來：season 0～3 任何交情都不宣戰，第 4 季起才可以', () => {
         for (const season of [0, 1, 2, 3]) assert.isFalse(open(season, -40), `第 ${season} 季不該來`);
         assert.equals(1, seasonYearOf(4));
-        assert.isTrue(open(4, -10), '第二年第一季可來');
+        assert.isFalse(open(4, -10), '第二年春（season 4）不主動來');
+        assert.isFalse(open(5, -10), '第二年夏（season 5）不主動來');
+        assert.isTrue(open(6, -10), '第二年秋（season 6）起可來');
+    });
+
+    suite.test('新手緩衝例外：玩家先得罪（交情 ≤ −20）春夏可來；玩家先打過它也可來；否則春夏不來', () => {
+        assert.isTrue(open(4, -20), '交情 -20（玩家得罪）第二年春可來');
+        assert.isTrue(open(5, -20), '交情 -20（玩家得罪）第二年夏可來');
+        assert.isFalse(open(4, -19), '交情 -19 還沒到得罪門檻，春不來');
+        const playerStruck = [warAt(2, PLAYER_LORD_ID, 'a')];
+        assert.isTrue(open(4, 0, playerStruck), '玩家先打過它，第二年春可來');
+        assert.isTrue(open(5, 0, playerStruck), '玩家先打過它，第二年夏可來');
+        assert.isFalse(open(4, 0, [warAt(2, 'b', PLAYER_LORD_ID)]), '別家打玩家不算玩家先打，春不來');
+        assert.isFalse(open(4, 0), '無例外條件，春不來');
     });
 
     suite.test('交情邊界：-20 一年可 2 次、-19 只 1 次、0 只 1 次、1 不來', () => {
@@ -80,6 +103,19 @@ export function createPlayerWarPaceSuite(): TestSuite {
         assert.isFalse(open(7, -10, [warAt(6)]), '上一季宣過，這季不來');
         assert.isFalse(open(6, -10, [warAt(6)]), '同一季已宣過，不再來');
         assert.isTrue(open(8, -10, [warAt(6)]), '隔一季可來');
+    });
+
+    suite.test('開局就 −30 的魏、呂布、董卓：玩家沒碰它，第二年春夏不來；真的得罪（低於開局值）才照來', () => {
+        const openAt = (lordId: string, season: number, relation: number): boolean => playerWarOpen({ lordId, season, relation, allied: false, wars: [] });
+        for (const id of ['wei', 'lvbu', 'dongzhuo']) {
+            assert.isFalse(openAt(id, 4, -30), `${id} 開局 -30，玩家沒動，第二年春不來`);
+            assert.isFalse(openAt(id, 5, -30), `${id} 開局 -30，玩家沒動，第二年夏不來`);
+            assert.isTrue(openAt(id, 4, -31), `${id} 低於開局值（玩家得罪），第二年春可來`);
+            assert.isTrue(openAt(id, 6, -30), `${id} 第二年秋起照原規則可來`);
+        }
+        assert.isTrue(open(4, -20), '其他諸侯（開局 > −20）交情 −20 仍視為玩家得罪，春可來');
+        const hostile = NATION_DEFS.filter((n) => n.relation <= -20).map((n) => n.id).sort();
+        assert.equals(Object.keys(OPENING_HOSTILE_RELATION).sort().join(','), hostile.join(','), 'OPENING_HOSTILE_RELATION 須與 NATION_DEFS 開局 ≤ −20 的諸侯同步');
     });
 
     suite.test('次數只數打玩家的仗，別家打別家的不算；推算的上次季與今年次數正確', () => {
@@ -154,6 +190,37 @@ export function createPlayerWarPaceSuite(): TestSuite {
         assert.isTrue(canDeclarePlayer(playerDuel(-20)), '第二年、交情 -20 可來');
         const opts = lordOptions(playerDuel(-20), 'a', LINE, RUN_RULES).filter((o) => o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID);
         assert.equals(1, opts.length, '同一季只給一筆打玩家');
+    });
+
+    /** 跑 seasons 季，回傳這家打玩家的宣戰季（去重）；交情與結盟不變，玩家一律守贏 */
+    const declaredPlayerWars = (relation: number, seed: number, seasons: number): number[] => {
+        let s: WorldState = { ...playerDuel(relation), season: 0 };
+        const out: number[] = [];
+        const seen = new Set<string>();
+        for (let season = 0; season < seasons; season++) {
+            s = { ...s, season };
+            const sheets = planLordSeason(s, decideOpeningPlayerWar, LINE, RUN_RULES, seed + season);
+            s = runLordSeason(s, sheets, LINE, RUN_RULES, seed + season).state;
+            for (const w of s.worldWars) {
+                if (w.attackerId !== 'a' || w.defenderId !== PLAYER_LORD_ID || seen.has(w.warId)) continue;
+                seen.add(w.warId);
+                out.push(w.startSeason);
+            }
+            for (const w of s.worldWars) if (w.outcome === undefined && w.defenderId === PLAYER_LORD_ID) s = resolvePlayerDefense(s, w.warId, true, 0, RUN_RULES).state;
+            s = { ...s, season: season + 1 };
+        }
+        return out;
+    };
+
+    suite.test('新手緩衝：60 組（多種子、交情 -19～0、無例外）第二年春夏打玩家 0 次；秋起才可能', () => {
+        let late = 0;
+        for (let i = 0; i < 60; i++) {
+            const relation = -19 + (i % 20);
+            const starts = declaredPlayerWars(relation, 1000 + i * 37, 24);
+            assert.isFalse(starts.some((q) => q === 4 || q === 5), `第 ${i} 組（交情 ${relation}）第二年春夏不該來：${starts.join(',')}`);
+            late += starts.filter((q) => q >= 6).length;
+        }
+        assert.isTrue(late > 0, '60 組裡秋起之後至少有一次打玩家（確認不是整段都被擋）');
     });
 
     return suite;

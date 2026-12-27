@@ -6,6 +6,13 @@ import { goToWar, sortie } from '../assets/scripts/ui/coreux/CampaignModel';
 import { campaignHostOf, diplomacyHostOf, governorHostOf, governorStateOf, playerPowerOf, rivalLeaderOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
 import { territoryUpgradeOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade';
 import { readLobbySceneSources } from './helpers/readLobbySceneSources';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+/** 本測試的前提是大地圖關著（領地數照 setRivals 給的值走）；開著時城池歸屬會覆寫領地數。跑完一定還原。 */
+async function withWorldTableOff(fn: () => Promise<void>): Promise<void> {
+    setWorldTableOnForTest(false);
+    try { await fn(); } finally { setWorldTableOnForTest(null); }
+}
+
 
 const general = (id: string, name: string, v: number): GeneralConfig => ({ id, name, str: v, int: v, lea: v, pol: v, cha: v } as unknown as GeneralConfig);
 
@@ -25,7 +32,7 @@ function setup() {
 export function createLobbyRivalWireSuite(): TestSuite {
     const suite = new TestSuite('LobbyRivalWire（外交、征伐、太守府接大廳 PROG-2-12441）');
 
-    suite.test('征伐次數：一開始是上限，走到結算才記一次；取消、宣戰不記；用完就擋下', async () => {
+    suite.test('征伐次數：一開始是上限，走到結算才記一次；取消、宣戰不記；用完就擋下', () => withWorldTableOff(async () => {
         const { session, ctx } = setup();
         const host = campaignHostOf(ctx, () => undefined);
         const season = session.gameTime.totalSeasonsElapsed;
@@ -47,7 +54,7 @@ export function createLobbyRivalWireSuite(): TestSuite {
         assert.isTrue((await sortie(host, other)) === null);
         assert.equals(limit, campaignSortiesUsed(session.rivals, season));
         assert.equals(0, campaignSortiesLeft(session.rivals, season));
-    });
+    }));
 
     suite.test('換季後次數重算；每次出征只記一次（不與舊控制器重複）', async () => {
         const { session, ctx } = setup();

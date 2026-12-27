@@ -12,6 +12,13 @@ import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { person } from './MvpMainFlowE2E.test';
 import { sys } from 'cc';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+/** 本測試的前提是大地圖關著（領地數照 setRivals 給的值走）；開著時城池歸屬會覆寫領地數。跑完一定還原。 */
+async function withWorldTableOff(fn: () => Promise<void>): Promise<void> {
+    setWorldTableOnForTest(false);
+    try { await fn(); } finally { setWorldTableOnForTest(null); }
+}
+
 
 function build(adapter: MemoryStorageAdapter, withRoster: boolean): GameSession {
     const s = new GameSession(17);
@@ -40,7 +47,7 @@ function snapshot(s: GameSession): string {
 export function createRivalEraShiftSaveFlowE2ESuite(): TestSuite {
     const suite = new TestSuite('RivalEraShiftSaveFlowE2E (天下大亂多季存讀檔 PROG-2-1485)');
 
-    suite.test('第 4 季才重組；玩家資產不動；第 3 季存讀檔再推與不中斷連推一致', async () => {
+    suite.test('第 4 季才重組；玩家資產不動；第 3 季存讀檔再推與不中斷連推一致', () => withWorldTableOff(async () => {
         services().initialize();
         sys.localStorage.removeItem('CLIENT_DEVICE_ID');
 
@@ -75,7 +82,7 @@ export function createRivalEraShiftSaveFlowE2ESuite(): TestSuite {
         await b.advanceSeason();
         assert.isTrue(weiOf(b).territories <= 10, '重組後照常推進，不會再回到 400');
         assert.equals(snapshot(control), snapshot(b), '存讀檔後續推結果與不中斷連推一致');
-    });
+    }));
 
     suite.test('待命池與結緣：連推 10 季每國招募數＝待命池＋2×結緣對數，第 5 季存讀檔後續推與連推一致', async () => {
         services().initialize();

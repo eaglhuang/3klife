@@ -2,6 +2,7 @@
  * HallMapPlayerSeat.test.ts — 玩家勢力圖根據地依開局出身決定（PROG-2-11335，使用者 2026-12-09 裁定）
  * 驗收：未選出身預設荊州；各出身對到有效州；玩家根據地在州歸屬與事件落點都生效；存讀往返。
  */
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { assert, TestSuite } from './TestRunner';
 import { PLAYER_ORIGIN_SEATS, normalizePlayerOriginSeatTable, playerSeatForOrigin } from '../assets/scripts/core/systems/HallMapPlayerSeat';
 import { allocateHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry } from '../assets/scripts/core/systems/HallMapOwnership';
@@ -74,6 +75,9 @@ export function createHallMapPlayerSeatSuite(): TestSuite {
     });
 
     suite.test('GameSession：出身存讀往返，未選為預設荊州，hallMapOwners 跟著出身', async () => {
+        // 關著才成立：開著時荊州城主由天下表決定，不是玩家預設占位
+        setWorldTableOnForTest(false);
+        try {
         const make = (): GameSession => {
             services().initialize();
             const s = new GameSession(5);
@@ -102,6 +106,7 @@ export function createHallMapPlayerSeatSuite(): TestSuite {
         await t.applySnapshot(snap);
         assert.equals(null, t.playerOriginId);
         assert.equals('jing', t.playerHallMapSeat);
+        } finally { setWorldTableOnForTest(null); }
     });
 
     return suite;

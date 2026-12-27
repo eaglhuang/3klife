@@ -566,7 +566,7 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
-import { homeCityId, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -5348,6 +5348,7 @@ export class GameSession implements AcademyRecordPort {
         this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
+        publishWorldTable(null);
         this._clock = new GameClock();
         this._deck = [];
         this._leadGeneralId = null;
@@ -5543,6 +5544,11 @@ export class GameSession implements AcademyRecordPort {
         this._lineage = normalizeLineageSlice(undefined);
         this._rivals = this._withRivalOfficers(createRivalWorld());
         this._mercenaries = createEmptyMercenaryBundle();
+        // 天下大勢季度紀錄：上一局推進到的階段不可帶進新局（漏清會讓新局略過開局季）
+        this._worldStage = EMPTY_WORLD_STAGE_SAVE;
+        // 季事件佇列與諸侯答應暫存屬於上一局，不可帶進新局
+        this._worldEvents = createWorldEventQueue();
+        this._pendingAlly = null;
     }
 
     /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
@@ -12853,12 +12859,17 @@ export class GameSession implements AcademyRecordPort {
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._worldSave = normalizeWorldSaveFields(snapshot);
         this._lordWorldEvents = [];
+        // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
+        this._worldEvents = createWorldEventQueue();
+        this._pendingAlly = null;
         // 城主讀取順序：worldCities → 字串（worldCityOwners）→ 開局表
         const decodedOwners = decodeCityOwners(snapshot.worldCityOwners, startCityOwners(this.playerHallMapSeat));
         const loadedOwners = resolveCityOwnersOnLoad(this._worldSave, decodedOwners, (owners: CityOwnerMap) => materializeCityOwners(this.playerHallMapSeat, this._rivals.nations, owners), worldTableOn());
         if (loadedOwners.worldCities) this._worldSave = { ...this._worldSave, worldCities: loadedOwners.worldCities };
         this._cityOwnerCode = loadedOwners.ownerCode;
         setSavedWorldCities(this._worldSave.worldCities ?? null);
+        // 上一份存檔發布的城主表不可留到這一份（大地圖讀 currentWorldTable 會先拿到它）
+        publishWorldTable(null);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
             try {

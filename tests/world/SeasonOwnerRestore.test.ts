@@ -5,6 +5,7 @@ import * as path from 'path';
 import { assert, TestSuite } from '../TestRunner';
 import { getParadeAboutYou } from '../../assets/scripts/core/world/ParadeAboutYou';
 import { peekSeasonWorldNews } from '../../assets/scripts/core/world/SeasonWorldNews';
+import { setWorldTableOnForTest } from '../../assets/scripts/core/world/CityStartOwners';
 
 const RES = path.join(__dirname, '..', '..', 'assets', 'resources');
 const MOUNT = '../../assets/scripts/ui/world/SeasonCycleMount';
@@ -100,9 +101,12 @@ export function createSeasonOwnerRestoreSuite(): TestSuite {
             (readJson('data/world-city-owner.v1') as { overrides: Record<string, string> }).overrides,
         ).startOwners;
         holder.load = (p: string, _type: unknown, done: (err: unknown, asset: unknown) => void): void => done(null, { json: readJson(p) });
+        // 還原歸屬只在開局城主表關著時成立（restore = restoreOwners && !worldTableOn）；表開著時地圖以表為準，本檔固定關著
+        setWorldTableOnForTest(false);
         try {
             await run();
         } finally {
+            setWorldTableOnForTest(null);
             holder.load = original;
             restoreOwners = true;
             aboutYouFirst = false;
