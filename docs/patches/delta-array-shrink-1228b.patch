@@ -1,0 +1,85 @@
+From 90e3f0f8c11e125b843b11a397e1269dee6ba706 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 02:51:21 +0000
+Subject: [PATCH] =?UTF-8?q?fix(sync):=20=E9=99=A3=E5=88=97=E7=B8=AE?=
+ =?UTF-8?q?=E7=9F=AD=E6=99=82=20delta=20remove=20=E6=94=B9=E7=94=B1?=
+ =?UTF-8?q?=E5=A4=A7=E5=88=B0=E5=B0=8F=E9=80=81=E5=87=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+依序 splice 時由小到大的索引會位移：縮短 2 格伺服器靜默套錯，3 格以上回 400。
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../core/services/DeltaPatchBuilder.ts        |  9 ++---
+ tests/DeltaArrayShrink.test.ts                | 33 +++++++++++++++++++
+ 2 files changed, 38 insertions(+), 4 deletions(-)
+ create mode 100644 tests/DeltaArrayShrink.test.ts
+
+diff --git a/assets/scripts/core/services/DeltaPatchBuilder.ts b/assets/scripts/core/services/DeltaPatchBuilder.ts
+index 5eb07288b..ff4413b49 100644
+--- a/assets/scripts/core/services/DeltaPatchBuilder.ts
++++ b/assets/scripts/core/services/DeltaPatchBuilder.ts
+@@ -165,13 +165,14 @@ export class DeltaPatchBuilder {
+             const childPath = `${path}/${i}`;
+             if (i >= base.length) {
+                 patches.push({ op: 'add', path: childPath, value: current[i] });
+-            } else if (i >= current.length) {
+-                // 從尾端移除（倒序索引避免 off-by-one）
+-                patches.push({ op: 'remove', path: childPath });
+-            } else {
++            } else if (i < current.length) {
+                 DeltaPatchBuilder._diff(base[i], current[i], childPath, patches);
+             }
+         }
++        // 從尾端移除：patch 依序套用，索引必須由大到小，否則前一筆 splice 後其餘位移
++        for (let i = base.length - 1; i >= current.length; i--) {
++            patches.push({ op: 'remove', path: `${path}/${i}` });
++        }
+     }
+ 
+     private static _applyPatch(
+diff --git a/tests/DeltaArrayShrink.test.ts b/tests/DeltaArrayShrink.test.ts
+new file mode 100644
+index 000000000..e199d183a
+--- /dev/null
++++ b/tests/DeltaArrayShrink.test.ts
+@@ -0,0 +1,33 @@
++/**
++ * DeltaArrayShrink — 陣列縮短時，DeltaPatchBuilder 產生的 patch 必須能被伺服器與客戶端依序套用成原樣
++ * （remove 若由小到大送，前一筆 splice 後索引位移：縮短 2 格靜默套錯、3 格以上丟 Invalid array index）
++ */
++import { TestSuite, assert } from './TestRunner';
++import { DeltaPatchBuilder } from '../assets/scripts/core/services/DeltaPatchBuilder';
++import { applyJsonPatches } from '../server/src/sync';
++
++export function createDeltaArrayShrinkSuite(): TestSuite {
++    const suite = new TestSuite('DeltaArrayShrink (陣列縮短的 delta 套用)');
++    const appliers = {
++        server: applyJsonPatches,
++        apply: (b: unknown, p: any) => DeltaPatchBuilder.apply(b, p),
++        applyStrict: (b: unknown, p: any) => DeltaPatchBuilder.applyStrict(b, p),
++    };
++
++    for (const [name, run] of Object.entries(appliers)) {
++        suite.test(`${name}：任意長度縮短（含清空、巢狀、前段同時改值）結果等於目前存檔`, () => {
++            for (let from = 0; from <= 6; from++) {
++                for (let to = 0; to <= from; to++) {
++                    const list = Array.from({ length: from }, (_, i) => `v${i}`);
++                    const base = { list, nested: [{ items: list }] };
++                    const next = list.slice(from - to); // 從前面刪：前段 replace＋尾端 remove
++                    const current = { list: next, nested: [{ items: next }] };
++                    const result = run(base, DeltaPatchBuilder.build(base, current) as any);
++                    assert.equals(JSON.stringify(current), JSON.stringify(result), `${from} -> ${to}`);
++                }
++            }
++        });
++    }
++
++    return suite;
++}
+-- 
+2.43.0
+
