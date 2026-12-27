@@ -40,10 +40,10 @@ export interface DeputyAutoCastContext {
 
 /**
  * 副將的張飛怒吼改成「敵兵進到我方本陣前兩排才放」（docs/reports/zhang-fei-deputy-proposal.md）。
- * 預設關：等使用者點頭（它改到「副將依個性自動放一次」）。
+ * 使用者已選定（總PM 1250）：仍自動放一次、威力照舊，只改時機。
  */
 export const DEPUTY_ROAR_HOLD = {
-    enabled: false,
+    enabled: true,
     skillId: 'zhang-fei-roar',
     /** 我方本陣是第 0 排；敵兵走到這一排（含）以內才放 */
     enemyMaxDepth: 1,
