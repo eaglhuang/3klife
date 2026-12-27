@@ -12,6 +12,8 @@
  * 學員是未成年角色：只用逐張看過、衣著完整端莊的本人立繪（MODEST_STUDENT_PORTRAIT_IDS），不加任何其他風格的立繪路徑。
  */
 import { sceneArtPath } from '../../core/life/LifeSceneArt';
+import { isFemale } from '../../core/systems/BreedingSystem';
+import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import {
     avatarCandidates,
     avatarPlaceholderPath,
@@ -72,7 +74,7 @@ export type StudentGender = 'f' | 'm';
 export type StudentStage = 'child' | 'teen';
 
 export function studentGenderOf(gender?: string | null): StudentGender {
-    return gender === '女' || gender === 'f' || gender === 'female' ? 'f' : 'm';
+    return isFemale({ gender: gender ?? '' } as GeneralConfig) ? 'f' : 'm';
 }
 
 export function studentStageOf(age?: number | null): StudentStage {
