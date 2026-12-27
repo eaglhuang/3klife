@@ -1,0 +1,352 @@
+From 8f230d5cecd3bac694edb0a55f40be498db0c610 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 09:44:58 +0000
+Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E6=9C=AA=E6=88=90=E5=B9=B4?=
+ =?UTF-8?q?=E9=85=92=E9=A1=9E=E6=B8=85=E5=96=AE=E8=A3=9C=E6=BC=8F=EF=BC=88?=
+ =?UTF-8?q?=E5=BA=97=E4=B8=BB=E5=B0=8D=E6=AD=A6=E5=B0=87=E5=8B=B8=E9=85=92?=
+ =?UTF-8?q?=E3=80=81=E8=AA=A4=E5=96=9D=E7=83=88=E9=85=92=E5=8D=A1=E3=80=81?=
+ =?UTF-8?q?=E6=9C=83=E7=9B=9F=E6=96=9F=E9=85=92=E6=95=98=E4=BA=8B=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
+---
+ assets/resources/data/minor-tea-lines.json    |  13 ++
+ .../scripts/core/dialogue/DialogueSystem.ts   |   5 +-
+ .../core/dialogue/PasserbyLineService.ts      |   6 +-
+ .../scripts/core/dialogue/ShopkeeperLines.ts  |   5 +-
+ .../mission/service/OfflineMissionService.ts  |   4 +-
+ .../scripts/core/outing/OutingRegionEvents.ts |   6 +-
+ assets/scripts/core/systems/AdultGate.ts      |  15 ++-
+ .../scripts/ui/life/cocos/LifeProtoScene.ts   |   8 +-
+ tests/MinorDrinkGaps.test.ts                  | 114 ++++++++++++++++++
+ 9 files changed, 164 insertions(+), 12 deletions(-)
+ create mode 100644 tests/MinorDrinkGaps.test.ts
+
+diff --git a/assets/resources/data/minor-tea-lines.json b/assets/resources/data/minor-tea-lines.json
+index e166a6acb0..2b4adf84e3 100644
+--- a/assets/resources/data/minor-tea-lines.json
++++ b/assets/resources/data/minor-tea-lines.json
+@@ -108,6 +108,19 @@
+     "好走好走，下次来要是我家事情顺了，我请你喝一碗。": "好走好走，下次来要是我家事情顺了，我请你喝碗茶。"
+   },
+   "silent": [
++    "聽說您赤手跟猛虎玩過，來碗烈的壓壓驚！",
++    "您慢慢排，哪壺列上品，我都聽您的。",
++    "來，這壺我請，您別笑著盯我，怪不安的。",
++    "守著一座城不容易，這碗先敬你。",
++    "一路進京辛苦了，這壺算我請，不算人情債。",
++    "您先坐，這頭一碗我敬您，別皺眉嘛。",
++    "來來來，先上一壇，錘子放門口就好。",
++    "來一碗？你不搶話，我倒是想聽你說一句。",
++    "您要哪壇？別急，挑到打烊我也陪著您。",
++    "這碗溫過的，您先潤潤喉，別急著開口。",
++    "老規矩，先溫一壺，您看哪桌熱鬧就往哪坐。",
++    "打雜救火的人最辛苦，這壺我請你。",
++    "聽說你濡須口小隊硬碰大軍，先乾一碗壯膽。",
+     "多斟一點不妨事，少收了才虧心。",
+     "一碗才幾個錢，不貴不貴！",
+     "走這麼快？再坐一會兒嘛，我給你添碗！",
+diff --git a/assets/scripts/core/dialogue/DialogueSystem.ts b/assets/scripts/core/dialogue/DialogueSystem.ts
+index 80515b681c..ebe9c881a0 100644
+--- a/assets/scripts/core/dialogue/DialogueSystem.ts
++++ b/assets/scripts/core/dialogue/DialogueSystem.ts
+@@ -200,7 +200,10 @@ export class DialogueSystem {
+ 
+     /** 進店店主對武將說的句（12/17 店主檔）：每次呼叫都是新的一份。 */
+     public shopkeeperGeneralLineSource(): ShopkeeperGeneralLines {
+-        return new ShopkeeperGeneralLines({ loader: createResourcesLifeSkillLineLoader() });
++        return new ShopkeeperGeneralLines({
++            loader: createResourcesLifeSkillLineLoader(),
++            blocked: (text, generalId) => isNpcLineBlocked(text, undefined, generalId),
++        });
+     }
+ 
+     public prefetch(generalId: string, contextKey: string, scene?: string): void {
+diff --git a/assets/scripts/core/dialogue/PasserbyLineService.ts b/assets/scripts/core/dialogue/PasserbyLineService.ts
+index a9f71fea68..bec2ea8c8e 100644
+--- a/assets/scripts/core/dialogue/PasserbyLineService.ts
++++ b/assets/scripts/core/dialogue/PasserbyLineService.ts
+@@ -21,7 +21,7 @@ export interface PasserbyLineServiceDeps {
+     maxLoaded?: number;
+     recentLimit?: number;
+     /** 不能講的句子（年齡閘）；整組都被擋就不出聲 */
+-    blocked?: (text: string, occupation: string) => boolean;
++    blocked?: (text: string, occupation: string, listenerId?: string) => boolean;
+     /** 被擋的句子換成什麼（邀酒改請茶）；回 null 就拿掉 */
+     substitute?: (text: string) => string | null;
+ }
+@@ -32,6 +32,8 @@ export interface PasserbySpeaker {
+     occupation: string;
+     /** 任意整數，決定固定的性格 */
+     seed: number;
++    /** 這句是對哪位武將說的（年齡閘用）；沒指定＝只看當家 */
++    listenerId?: string;
+ }
+ 
+ export function passerbyLinePath(locale: string, occupation: string): string {
+@@ -83,7 +85,7 @@ export class PasserbyLineService {
+         if (personalities.length === 0) return null;
+         const byMood = slot.data[personalities[Math.abs(Math.floor(who.seed)) % personalities.length]];
+         const pool = ((byMood[mood] ?? byMood.normal)?.[kind] ?? [])
+-            .map((l) => (this._deps.blocked?.(l, who.occupation) ? this._deps.substitute?.(l) ?? '' : l))
++            .map((l) => (this._deps.blocked?.(l, who.occupation, who.listenerId) ? this._deps.substitute?.(l) ?? '' : l))
+             .filter((l) => l !== '');
+         if (pool.length === 0) return null;
+         const recent = this._recent.get(who.id) ?? [];
+diff --git a/assets/scripts/core/dialogue/ShopkeeperLines.ts b/assets/scripts/core/dialogue/ShopkeeperLines.ts
+index fa8cce0ff3..d11a1c00db 100644
+--- a/assets/scripts/core/dialogue/ShopkeeperLines.ts
++++ b/assets/scripts/core/dialogue/ShopkeeperLines.ts
+@@ -48,6 +48,8 @@ export function shopkeeperLinePath(generalId: string): string {
+ export interface ShopkeeperLineSourceDeps {
+     loader: { load(path: string): Promise<unknown | null>; release(path: string): void };
+     random?: () => number;
++    /** 不能對這位武將講的句子（年齡閘）；整組都被擋回 null */
++    blocked?: (text: string, generalId: string) => boolean;
+ }
+ 
+ /**
+@@ -73,7 +75,8 @@ export class ShopkeeperGeneralLines {
+         const pool = ((raw as { lines?: Record<string, unknown> }).lines?.[key] ?? []) as unknown[];
+         this._deps.loader.release(path);
+         if (!Array.isArray(pool)) return null;
+-        const all = pool.filter((l): l is string => typeof l === 'string' && l.trim().length > 0);
++        const all = pool.filter((l): l is string => typeof l === 'string' && l.trim().length > 0
++            && !this._deps.blocked?.(l, generalId));
+         if (all.length === 0) return null;
+         const last = this._last.get(generalId);
+         let fresh = all.filter((l) => l !== last);
+diff --git a/assets/scripts/core/mission/service/OfflineMissionService.ts b/assets/scripts/core/mission/service/OfflineMissionService.ts
+index be822551d3..090d16c130 100644
+--- a/assets/scripts/core/mission/service/OfflineMissionService.ts
++++ b/assets/scripts/core/mission/service/OfflineMissionService.ts
+@@ -17,6 +17,7 @@ import { findBranch } from '../MissionBranch';
+ import {
+     expireMissions, applyChainSpawn, refillBoards, releasePendingSpawns, wallOf, type MissionBoardsConfig,
+ } from '../MissionBoardRules';
++import { isServedDrinkLine } from '../../systems/AdultGate';
+ import { blocksOf, evaluateAllCandidates, pickDelegate, type CandidateEval } from '../MissionFitness';
+ import { chainTotalOf } from '../MissionChain';
+ import { applyRecon, applyWait, intelBandOf, scoutIntelBonus, clampIntel } from '../MissionIntel';
+@@ -443,7 +444,8 @@ export class OfflineMissionService implements IMissionService {
+             });
+             tier = out.tier;
+             entries = out.effects;
+-            narratives = out.narratives;
++            // 當家或本人未成年（年齡不明）：有人斟酒、舉杯的那句不出
++            narratives = facts.adult === true ? out.narratives : out.narratives.filter(n => !isServedDrinkLine(n));
+             trace = out.trace.map(t => `${t.path}:${t.kind}${t.u !== undefined ? ` u=${t.u.toFixed(3)}` : ''}${t.p !== undefined ? ` p=${t.p.toFixed(2)}` : ''}${t.tier ? ` →${t.tier}` : ''}${t.matched ? ` [${t.matched}]` : ''}${t.note ? ` ${t.note}` : ''}`);
+         }
+         let injuredSeasons = 0;
+diff --git a/assets/scripts/core/outing/OutingRegionEvents.ts b/assets/scripts/core/outing/OutingRegionEvents.ts
+index 6c644e7420..7730d2b7a0 100644
+--- a/assets/scripts/core/outing/OutingRegionEvents.ts
++++ b/assets/scripts/core/outing/OutingRegionEvents.ts
+@@ -44,6 +44,8 @@ export interface RegionEventSpec {
+     src: string;
+     family: OutingFamily;
+     role: OutingRole;
++    /** 整張卡只給成年人 */
++    adultOnly?: boolean;
+     /** 揭曉卡配對的伏筆事件代號（同地區） */
+     pairWith?: string;
+     title: string;
+@@ -95,7 +97,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
+                         success: { dir: '好', reason: '笑著讓給老農並幫扶起，贏得人心' },
+                         fail: { dir: '普通', reason: '謙讓過頭冷場片刻，大家繼續各玩各的' } },
+                 ] },
+-            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03',
++            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03', adultOnly: true,
+                 title: '豐收宴上誤喝烈酒', desc: '接續打穀場比試，村長熱心遞酒，幾人走路東倒西歪，頭暈目眩。',
+                 options: [
+                     { key: 'A', stat: '政治', label: '趁席間談減稅', reward: '中',
+@@ -468,7 +470,7 @@ export function regionIdOf(placeName: string): string | undefined {
+ export function regionCardsFor(placeName: string, adultSocial = true): OutingCard[] {
+     const region = OUTING_REGIONS.find(r => r.placeName === placeName);
+     if (!region) return [];
+-    return region.events.map((e): OutingCard => ({
++    return region.events.filter(e => adultSocial || !e.adultOnly).map((e): OutingCard => ({
+         id: `RG-${region.regionId}-${e.id}`,
+         family: e.family,
+         role: e.role,
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index 6758f9b671..03bc5bf29c 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -97,12 +97,21 @@ export function teaLineFor(text: string): string | null {
+     return TEA_LINES.get(text.trim()) ?? null;
+ }
+ 
+-/** 不是名冊武將的人（店主、路人）對著當家講話：當家未成年或年齡不明時，酒、曖昧、婚嫁句都不講 */
+-export function isNpcLineBlocked(text: string, occupation?: string): boolean {
+-    return householdAdultSource?.() !== true
++/**
++ * 不是名冊武將的人（店主、路人）講話：當家、或聽話的武將（listenerId）未成年／年齡不明時，
++ * 酒、曖昧、婚嫁句都不講
++ */
++export function isNpcLineBlocked(text: string, occupation?: string, listenerId?: string): boolean {
++    return (householdAdultSource?.() !== true || (listenerId !== undefined && !isAdultId(listenerId)))
+         && (occupation === DRUNK_OCCUPATION || NPC_SILENT.has(text.trim()) || isMarkedLine(text));
+ }
+ 
++/** 敘事裡有人向對方斟酒、敬酒、舉杯（地名「酒肆」這類不算） */
++const SERVED_DRINK = /(斟|敬|飲|喝)[^，。！？]{0,3}酒|舉(了舉)?杯/;
++export function isServedDrinkLine(text: string): boolean {
++    return SERVED_DRINK.test(text);
++}
++
+ /** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */
+ export const BREW_SKILL_ID = 'cooking_brew';
+ const BREW_WORDS = /酒|釀|酿|醸|\bwines?\b|\bbrew/i;
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9ddcd37f87..0cb4975868 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1415,7 +1415,11 @@ export class LifeProtoScene extends Component {
+             this.sceneLineBg.active = true;
+             this.sceneLineLeft = 4;
+         };
+-        const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
++        // 帶上聽話的人：未成年武將在場，店主不邀酒
++        const speak = (listener = this.actors.find((a) => a.sceneId === venueId)): void => {
++            const listenerId = listener ? this.realIdOfActor(listener.id) : undefined;
++            void lines.line({ ...who, listenerId }, 'greet', 'normal').then(show);
++        };
+         // 武將在店裡先說，店主隔 2.5 秒後對他說（12/17 店主檔有這家店的句就用，沒有退回路人池）
+         const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
+         const greetWith = (present: Actor): void => {
+@@ -1423,7 +1427,7 @@ export class LifeProtoScene extends Component {
+             const sayToGeneral = (): void => {
+                 if (epoch !== this.shopGreetEpoch) return;
+                 void generalLines.line(this.realIdOfActor(present.id), venueId)
+-                    .then((text) => (text ? show(text) : speak()));
++                    .then((text) => (text ? show(text) : speak(present)));
+             };
+             this.scheduleOnce(sayToGeneral, 2.5);
+         };
+diff --git a/tests/MinorDrinkGaps.test.ts b/tests/MinorDrinkGaps.test.ts
+new file mode 100644
+index 0000000000..d830518e43
+--- /dev/null
++++ b/tests/MinorDrinkGaps.test.ts
+@@ -0,0 +1,114 @@
++// @spec-source → docs/reports/first-year-text-gate-1228b.md（第 1、5、6 項漏掉的部分）
++import { TestSuite, assert } from './TestRunner';
++import { isNpcLineBlocked, setActualAgeSource, setHouseholdAdultSource, teaLineFor } from '../assets/scripts/core/systems/AdultGate';
++import { PasserbyLineService } from '../assets/scripts/core/dialogue/PasserbyLineService';
++import { ShopkeeperGeneralLines } from '../assets/scripts/core/dialogue/ShopkeeperLines';
++import { OutingCardPool } from '../assets/scripts/core/outing/OutingCardPool';
++import { withRegionCards } from '../assets/scripts/core/outing/OutingRegionEvents';
++import { OfflineMissionService } from '../assets/scripts/core/mission/service/OfflineMissionService';
++import { FakeMissionHost, mkGeneral, realBundle } from './mission/missionTestKit';
++import outingCards from '../assets/resources/data/outing-cards.json';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++
++const AGES: Record<string, number> = { adult: 18, teen: 17 };
++
++async function withAges<T>(household: boolean, run: () => Promise<T>): Promise<T> {
++    setHouseholdAdultSource(() => household);
++    setActualAgeSource((id) => AGES[id]);
++    try {
++        return await run();
++    } finally {
++        setHouseholdAdultSource(null);
++        setActualAgeSource(null);
++    }
++}
++
++const shopFile = (id: string): string[] => (JSON.parse(fs.readFileSync(`assets/resources/data/shopkeeper-1217/${id}.json`, 'utf8')) as { lines: { tavern: string[] } }).lines.tavern;
++
++/** 酒館店主對 listener 講 line；回傳實際講出口的句子 */
++function shopSays(line: string, listener: string): Promise<string | null> {
++    return new ShopkeeperGeneralLines({
++        loader: { load: async () => ({ lines: { tavern: [line] } }), release: () => undefined },
++        blocked: (text, id) => isNpcLineBlocked(text, undefined, id),
++    }).line(listener, 'mkt_tavern');
++}
++
++/** 跑很多種子，收齊「諸侯會盟」結算出的敘事 */
++async function summitNarratives(adult: boolean): Promise<string> {
++    const seen: string[] = [];
++    for (let seed = 1; seed <= 400; seed++) {
++        const host = new FakeMissionHost();
++        host.roster = [mkGeneral({ adult, stats: { str: 95, int: 95, lea: 95, pol: 95, cha: 95 } })];
++        const svc = new OfflineMissionService(realBundle(), host, null, seed);
++        svc.ensureBoards();
++        const board = svc.getBoard();
++        const card = board.ok ? board.value.missions.find((m) => m.defId === 'DIP_RIVAL_SUMMIT') : undefined;
++        if (!card) continue;
++        // 直接給高情報、密會版本，才走得到斟酒那個結果
++        const snap = svc.getSnapshot();
++        for (const m of snap.missions) if (m.id === card.id) Object.assign(m, { intel: 100, variant: 'SECRET' });
++        svc.loadSnapshot(snap);
++        const sent = await svc.dispatch({ requestId: `d${seed}`, missionId: card.id, generalIds: ['G1'] });
++        if (!sent.ok) continue;
++        for (let season = 2; season <= 8 && host.settled.length === 0; season++) {
++            host.seasonNow = season;
++            await svc.advanceSeason({ requestId: `s${seed}-${season}` });
++        }
++        for (const info of host.settled) seen.push(...(info.narratives ?? []));
++    }
++    return seen.join('\n');
++}
++
++export function createMinorDrinkGapsSuite(): TestSuite {
++    const suite = new TestSuite('MinorDrinkGaps（未成年酒類清單補漏）');
++
++    suite.test('酒館店主不對 17 歲或年齡不明的武將勸酒；18 歲照講', async () => {
++        const lines = [...shopFile('zhao-yun').filter((l) => l.includes('酒')), '這碗溫過的，您先潤潤喉，別急著開口。', '老規矩，先溫一壺，您看哪桌熱鬧就往哪坐。'];
++        assert.equals(3, lines.length);
++        await withAges(true, async () => {
++            for (const line of lines) {
++                assert.equals(null, await shopSays(line, 'teen'), line);
++                assert.equals(null, await shopSays(line, 'unknown'), line);
++                assert.equals(line, await shopSays(line, 'adult'), line);
++            }
++        });
++        await withAges(false, async () => assert.equals(null, await shopSays(lines[0], 'adult')));
++    });
++
++    suite.test('店主退回路人句時，聽的人未成年改請茶', async () => {
++        const [before, after] = ['這位客官面善，坐下喝一杯？', '這位客官面善，坐下喝杯茶？'];
++        const say = async (listenerId?: string): Promise<string | null> => {
++            const service = new PasserbyLineService({
++                loader: { load: async () => ({ p: { normal: { greet: [before] } } }), release: () => undefined },
++                locale: () => 'en', random: () => 0, blocked: isNpcLineBlocked, substitute: teaLineFor,
++            });
++            service.open();
++            return service.line({ id: 'x', occupation: 'tavern_owner', seed: 0, listenerId }, 'greet', 'normal');
++        };
++        await withAges(true, async () => {
++            assert.equals(after, await say('teen'));
++            assert.equals(after, await say('unknown'));
++            assert.equals(before, await say('adult'));
++            assert.equals(before, await say());
++        });
++    });
++
++    suite.test('冀州出巡：未成年不抽「豐收宴上誤喝烈酒」，前段比試照舊', () => {
++        const pool = OutingCardPool.fromJson(outingCards);
++        const minor = withRegionCards(pool, '冀州', false);
++        const adult = withRegionCards(pool, '冀州', true);
++        assert.isTrue(!!adult.get('RG-jz-e04'));
++        assert.isTrue(!minor.get('RG-jz-e04'));
++        assert.isTrue(!!minor.get('RG-jz-e03'));
++    });
++
++    suite.test('諸侯會盟：未成年的結算敘事沒有斟酒', async () => {
++        assert.isTrue((await summitNarratives(true)).includes('斟酒'), '樣本要抽到斟酒句');
++        const minor = await summitNarratives(false);
++        assert.isTrue(minor.length > 0 && !minor.includes('斟酒'));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
