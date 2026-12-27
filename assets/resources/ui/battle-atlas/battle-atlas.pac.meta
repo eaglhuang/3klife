@@ -23,7 +23,9 @@
     "removeTextureInBundle": false,
     "removeImageInBundle": false,
     "removeSpriteAtlasInBundle": false,
-    "compressSettings": {},
+    "compressSettings": {
+      "useCompressTexture": true
+    },
     "textureSetting": {
       "wrapModeS": "repeat",
       "wrapModeT": "repeat",
