@@ -1,9 +1,9 @@
 diff --git a/assets/scripts/battle/shared/BattleJournal.ts b/assets/scripts/battle/shared/BattleJournal.ts
 new file mode 100644
-index 000000000..f5696dfc7
+index 000000000..beba97094
 --- /dev/null
 +++ b/assets/scripts/battle/shared/BattleJournal.ts
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,147 @@
 +/**
 + * BattleJournal — 記下對 BattleController 的每一步操作，重開後原樣重播（戰鬥中途暫存）。
 + *
@@ -99,13 +99,20 @@ index 000000000..f5696dfc7
 +                    this.depth -= 1;
 +                    if (threw) op[3] = 1;
 +                    this.ops.push(op);
-+                    this.onStep?.();
++                    // 單挑「收下回覆」和結算是兩步：停在中間的狀態不寫，重開才會重問、不能靠重開避戰
++                    // 這一步裡面若已 detach（打完清暫存），flush 不會再寫回去
++                    if (name !== 'takeDuelChoice') this.flush();
 +                }
 +            };
 +            this.attached.push(name);
 +        }
 +        // 開戰當下就寫一份：第一步之前重開也要問，不能看完敵陣就無損離開
-+        this.onStep?.();
++        this.flush();
++    }
++
++    /** 掛著時把目前狀態交給 onStep（紀錄以外的旗標變了也用它重寫） */
++    public flush(): void {
++        if (this.attached.length > 0) this.onStep?.();
 +    }
 +
 +    public detach(): void {
@@ -188,10 +195,10 @@ index 721c6c57d..a1dd1e0a2 100644
          this._tallyFoodDiscountArmed = false;
 diff --git a/assets/scripts/core/systems/BattleResume.ts b/assets/scripts/core/systems/BattleResume.ts
 new file mode 100644
-index 000000000..d947b88db
+index 000000000..98744ac93
 --- /dev/null
 +++ b/assets/scripts/core/systems/BattleResume.ts
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,125 @@
 +/**
 + * BattleResume — 戰鬥中途暫存的資料格式與存讀驗證（純邏輯，不依賴 cc）。
 + *
@@ -251,9 +258,23 @@ index 000000000..d947b88db
 +
 +/** 同一份存檔的同一個進度：出征到結算之間這些值不會變，結算或換檔後會變 */
 +export function battleResumeSaveKey(parts: {
-+    season: number; leadId: string; leadProgress: string; rosterIds: readonly string[]; cityTroops: number;
++    saveId: string; season: number; leadId: string; leadProgress: string; rosterIds: readonly string[]; cityTroops: number;
 +}): string {
-+    return [parts.season, parts.leadId, parts.leadProgress, parts.cityTroops, [...parts.rosterIds].sort().join(',')].join('|');
++    return [parts.saveId, parts.season, parts.leadId, parts.leadProgress, parts.cityTroops, [...parts.rosterIds].sort().join(',')].join('|');
++}
++
++/**
++ * 從目前存檔算指紋（寫入與讀取兩邊都用這支）。saveId 用存檔裡固定的玩家擁有者 id（session.clanUuid），
++ * 不新增欄位。兵糧可能在大廳自己增減，不列入；兵力不同時重播摘要會擋。
++ */
++export function battleResumeSaveKeyOfSession(session: {
++    readonly clanUuid: string; readonly gameTime: { totalSeasonsElapsed: number };
++    readonly clearedStageIds: unknown; readonly tallyCards: object;
++}, leadId: string): string {
++    return battleResumeSaveKey({
++        saveId: session.clanUuid, season: session.gameTime.totalSeasonsElapsed, leadId,
++        leadProgress: JSON.stringify(session.clearedStageIds), rosterIds: Object.keys(session.tallyCards), cityTroops: 0,
++    });
 +}
 +
 +/** 寫入；超過上限或本機儲存不可用回 false（不影響戰鬥），超過上限時連舊的一起清掉，避免接回舊進度 */
@@ -320,10 +341,10 @@ index 000000000..674121d30
 +}
 diff --git a/tests/BattleResume.test.ts b/tests/BattleResume.test.ts
 new file mode 100644
-index 000000000..62171d025
+index 000000000..d42cdb428
 --- /dev/null
 +++ b/tests/BattleResume.test.ts
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,309 @@
 +/**
 + * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
 + */
@@ -331,7 +352,7 @@ index 000000000..62171d025
 +import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 +import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../assets/scripts/battle/shared/BattleJournal';
 +import {
-+    BATTLE_RESUME_KEY, BATTLE_RESUME_TTL_MS, BATTLE_RESUME_VERSION, battleResumeSaveKey, clearBattleResume, interruptedBattleStep, readBattleResume, writeBattleResume,
++    BATTLE_RESUME_KEY, BATTLE_RESUME_TTL_MS, BATTLE_RESUME_VERSION, battleResumeSaveKey, battleResumeSaveKeyOfSession, clearBattleResume, interruptedBattleStep, readBattleResume, writeBattleResume,
 +    type BattleResumeSnapshot, type BattleResumeStorage,
 +} from '../assets/scripts/core/systems/BattleResume';
 +import { SeededRandom } from '../assets/scripts/core/systems/SeededRandom';
@@ -530,6 +551,78 @@ index 000000000..62171d025
 +        assert.equals(before, game.random.read());
 +    });
 +
++    suite.test('單挑收下回覆、還沒結算時重開：單挑還在，不能靠重開避戰', () => {
++        const first = setup(5);
++        let saved: { setup: { digest: string }; ops: BattleJournal['ops']; digest: string } | null = null;
++        const setupDigest = battleStateDigest(first.ctrl, first.random);
++        const journal: BattleJournal = new BattleJournal(first.ctrl, first.random, () => {
++            saved = JSON.parse(JSON.stringify({ setup: { digest: setupDigest }, ops: journal.ops, digest: battleStateDigest(first.ctrl, first.random) }));
++        });
++        journal.attach();
++        first.ctrl.placeGeneralOnBoard(2, 2);
++        let request = first.ctrl.offerDuelChoice();
++        for (let turn = 1; turn <= 10 && !request; turn += 1) { playTurn(first, turn); request = first.ctrl.offerDuelChoice(); }
++        assert.isTrue(!!request, '腳本應該遇得到單挑');
++        first.ctrl.takeDuelChoice(request!.id, 'duel'); // 之後還沒呼叫 resolveDuelChallenge 就重載
++        const again = setup(5);
++        assert.isTrue(replayBattleJournal(again.ctrl, again.random, saved!).ok);
++        assert.equals(request!.id, again.ctrl.pendingDuelChoice()?.id);
++    });
++
++    suite.test('打完那一步裡清掉暫存：這一步結束時不會又寫回去', () => {
++        const game = setup(6);
++        const storage = memory();
++        const journal: BattleJournal = new BattleJournal(game.ctrl, game.random, () => { writeBattleResume(storage, { ops: journal.ops } as unknown as BattleResumeSnapshot); });
++        journal.attach();
++        const onEnd = (): void => { journal.detach(); clearBattleResume(storage); };
++        services().event.on(EVENT_NAMES.BattleEnded, onEnd);
++        try { game.ctrl.retreatBattle(); } finally { services().event.off(EVENT_NAMES.BattleEnded, onEnd); }
++        assert.equals('', storage.getItem(BATTLE_RESUME_KEY));
++    });
++
++    /** 第 5 回合中斷再接 對照 不中斷；happened 回傳這個情況真的發生的次數 */
++    const compare = (configure: (ctrl: BattleController) => void, act: (ctrl: BattleController, turn: number) => number): void => {
++        const play = (game: Game, turn: number): number => { const n = act(game.ctrl, turn); playTurn(game, turn); return n; };
++        const start = (): Game => { const g = setup(9); configure(g.ctrl); g.ctrl.placeGeneralOnBoard(2, 2); return g; };
++        const whole = start();
++        let happened = 0;
++        for (let turn = 1; turn <= 9; turn += 1) happened += play(whole, turn);
++        const expected = battleStateDigest(whole.ctrl, whole.random);
++        assert.isTrue(happened > 0, '這個情況沒有發生，對照無意義');
++        const first = start();
++        const setupDigest = battleStateDigest(first.ctrl, first.random);
++        const journal = new BattleJournal(first.ctrl, first.random);
++        journal.attach();
++        for (let turn = 1; turn <= 5; turn += 1) play(first, turn);
++        const saved = JSON.parse(JSON.stringify({ setup: { digest: setupDigest }, ops: journal.ops, digest: battleStateDigest(first.ctrl, first.random) }));
++        const again = start();
++        const replayed = replayBattleJournal(again.ctrl, again.random, saved);
++        assert.isTrue(replayed.ok, JSON.stringify(replayed));
++        for (let turn = 6; turn <= 9; turn += 1) play(again, turn);
++        assert.equals(expected, battleStateDigest(again.ctrl, again.random));
++    };
++
++    suite.test('手動放招：第 5 回合中斷再接相同', () => compare(
++        () => undefined,
++        (ctrl, turn) => (turn % 2 === 1 && ctrl.triggerGeneralSkill() ? 1 : 0),
++    ));
++
++    suite.test('天氣道具：第 5 回合中斷再接相同（中斷前後各用一個，用過不能再用）', () => compare(
++        () => undefined,
++        (ctrl, turn) => {
++            const item = turn === 4 ? 'rain-charm' : turn === 7 ? 'wind-prayer' : null;
++            if (!item) return 0;
++            const used = ctrl.useWeatherItem(item as never).ok ? 1 : 0;
++            assert.isFalse(ctrl.useWeatherItem(item as never).ok);
++            return used;
++        },
++    ));
++
++    suite.test('盟軍援軍：第 5 回合中斷再接相同', () => compare(
++        (ctrl) => ctrl.configureAllyAid({ generalName: '趙雲', troop: TroopType.Cavalry, ref: undefined as never }),
++        (ctrl, turn) => (turn === 4 && ctrl.getAllyAidReport().deployed ? 1 : 0),
++    ));
++
 +    suite.test('放棄：接回後照撤退結算判敗', () => {
 +        const { game } = run([5]);
 +        assert.equals('enemy-win', game.ctrl.retreatBattle());
@@ -546,10 +639,17 @@ index 000000000..62171d025
 +    });
 +
 +    suite.test('存檔指紋：進度不同就不同，名冊順序無關', () => {
-+        const parts = { season: 2, leadId: 'a', leadProgress: '10', rosterIds: ['a', 'b'], cityTroops: 900 };
++        const parts = { saveId: 'npc-a', season: 2, leadId: 'a', leadProgress: '10', rosterIds: ['a', 'b'], cityTroops: 900 };
 +        assert.equals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, rosterIds: ['b', 'a'] }));
 +        assert.notEquals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, cityTroops: 800 }));
 +        assert.notEquals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, season: 3 }));
++        assert.notEquals(battleResumeSaveKey(parts), battleResumeSaveKey({ ...parts, saveId: 'npc-b' }), '進度一樣的兩個新局不可撞號');
++        services().initialize();
++        const session = services().session;
++        session.startNewGame(11);
++        const first = battleResumeSaveKeyOfSession(session, 'a');
++        session.startNewGame(12);
++        assert.notEquals(first, battleResumeSaveKeyOfSession(session, 'a'));
 +    });
 +
 +    return suite;
