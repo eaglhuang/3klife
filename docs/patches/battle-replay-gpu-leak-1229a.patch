@@ -1,0 +1,420 @@
+diff --git a/assets/scripts/battle/views/ArrowShotView.ts b/assets/scripts/battle/views/ArrowShotView.ts
+index 2aa51b658..36a0452c5 100644
+--- a/assets/scripts/battle/views/ArrowShotView.ts
++++ b/assets/scripts/battle/views/ArrowShotView.ts
+@@ -12,6 +12,7 @@ export class ArrowShotView {
+   private readonly pool: ArrowSlot[] = [];
+   private readonly queue = new PendingArrowQueue();
+   private frame: SpriteFrame | null = null;
++  private disposed = false;
+   /** 載入失敗會重試到上限；超過上限才記一次警告並放棄（不再靜默） */
+   private loadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+   private loadAttempts = 0;
+@@ -75,13 +76,25 @@ export class ArrowShotView {
+     slot.node.active = true;
+   }
+ 
++  /** 戰場結束：自己 new 的貼圖要自己銷毀 */
++  public dispose(): void {
++    this.disposed = true;
++    this.queue.clear();
++    const texture = this.frame?.texture;
++    this.frame?.destroy();
++    texture?.destroy();
++    this.frame = null;
++    this.loadState = 'idle';
++  }
++
+   private ensureLoaded(): void {
+-    if (this.loadState !== 'idle') return;
++    if (this.disposed || this.loadState !== 'idle') return;
+     const bundle = assetManager.getBundle('vfx_core');
+     if (!bundle) return; // bundle 還沒載好：不算失敗，箭先排隊
+     this.loadState = 'loading';
+     this.loadAttempts++;
+     bundle.load(ATTACK_ARROW_TEXTURE_PATH, ImageAsset, (err, image) => {
++      if (this.disposed) return;
+       try {
+         if (err || !image) throw err ?? new Error('arrow texture missing');
+         const texture = new Texture2D();
+diff --git a/assets/scripts/battle/views/BoardRenderer.ts b/assets/scripts/battle/views/BoardRenderer.ts
+index 61b67dc57..4863f1b6c 100644
+--- a/assets/scripts/battle/views/BoardRenderer.ts
++++ b/assets/scripts/battle/views/BoardRenderer.ts
+@@ -158,6 +158,8 @@ export class BoardRenderer extends Component {
+     private lastRenderedState: BattleState | null = null;
+     private ownedCellMaterials: Set<Material> = new Set();
+     private staleCellMaterials: Material[] = [];
++    /** 場景特效材質（只建一次）與備援貼圖、自建網格：onDestroy 時釋放 */
++    private sceneAssets: Array<{ readonly isValid: boolean; destroy(): unknown }> = [];
+     private hasLoggedFloodRenderStateDebug: boolean = false;
+     /** 「減少動態」偏好變更的取消訂閱函式（onDestroy 時呼叫） */
+     private unsubReduceMotion: (() => void) | null = null;
+@@ -168,6 +170,7 @@ export class BoardRenderer extends Component {
+         // 確保此節點本身也在 DEFAULT layer，Camera 才照得到
+         this.node.layer = Layers.Enum.DEFAULT;
+         this.flashQuadMesh = utils.MeshUtils.createMesh(primitives.quad()); // 建立一次後重用
++        this.sceneAssets.push(this.flashQuadMesh);
+         this.loadBoardEffect();
+         this.initMaterials();
+         this.createBoard('initial-load');
+@@ -195,6 +198,8 @@ export class BoardRenderer extends Component {
+         this.ownedCellMaterials.forEach((material) => this.staleCellMaterials.push(material));
+         this.ownedCellMaterials.clear();
+         this.releaseStaleCellMaterials();
++        const sceneAssets = this.sceneAssets.splice(0);
++        setTimeout(() => { for (const asset of sceneAssets) if (asset.isValid) asset.destroy(); }, 0);
+         this.vfxRefs.close();
+     }
+ 
+@@ -411,6 +416,7 @@ export class BoardRenderer extends Component {
+         accentParams: Vec4,
+     ): Material {
+         const material = new Material();
++        this.sceneAssets.push(material);
+         material.initialize({ effectAsset, technique });
+         if (mainTexture) {
+             material.setProperty('mainTexture', mainTexture);
+@@ -497,6 +503,7 @@ export class BoardRenderer extends Component {
+ 
+         const resolvedNoise = noiseTex || lineTex;
+         const material = new Material();
++        this.sceneAssets.push(material);
+         material.initialize({ effectAsset, technique: 0 });
+         material.setProperty('mainTexture', lineTex);
+         material.setProperty('noiseTexture', resolvedNoise);
+@@ -559,6 +566,7 @@ export class BoardRenderer extends Component {
+ 
+         const resolvedNoise = noiseTex || smokeCloudTex || resolvedMain;
+         const material = new Material();
++        this.sceneAssets.push(material);
+         material.initialize({ effectAsset, technique: 0 });
+         material.setProperty('mainTexture', resolvedMain);
+         material.setProperty('noiseTexture', resolvedNoise);
+@@ -622,6 +630,7 @@ export class BoardRenderer extends Component {
+ 
+         const resolvedNoise = noiseTex || splitTex || resolvedMain;
+         const material = new Material();
++        this.sceneAssets.push(material);
+         material.initialize({ effectAsset, technique: 0 });
+         material.setProperty('mainTexture', resolvedMain);
+         material.setProperty('noiseTexture', resolvedNoise);
+@@ -685,6 +694,7 @@ export class BoardRenderer extends Component {
+ 
+         const resolvedNoise = noiseTex || circleTex || resolvedMain;
+         const material = new Material();
++        this.sceneAssets.push(material);
+         material.initialize({ effectAsset, technique: 0 });
+         material.setProperty('mainTexture', resolvedMain);
+         material.setProperty('noiseTexture', resolvedNoise);
+@@ -740,6 +750,7 @@ export class BoardRenderer extends Component {
+                     }
+                     const fallbackTexture = new Texture2D();
+                     fallbackTexture.image = imageAsset;
++                    this.sceneAssets.push(fallbackTexture);
+                     resolve(fallbackTexture);
+                 });
+             });
+@@ -760,6 +771,7 @@ export class BoardRenderer extends Component {
+                     }
+                     const fallbackTexture = new Texture2D();
+                     fallbackTexture.image = imageAsset;
++                    this.sceneAssets.push(fallbackTexture);
+                     resolve(fallbackTexture);
+                 });
+             });
+@@ -1096,6 +1108,7 @@ export class BoardRenderer extends Component {
+         const offsetZ = (this.rows - 1) * (this.cellSize + this.cellGap) / 2;
+ 
+         const quadMesh = utils.MeshUtils.createMesh(primitives.quad());
++        this.sceneAssets.push(quadMesh);
+         const fillScale = Math.max(0.01, this.cellSize * 0.98);
+ 
+         for (let x = 0; x < this.cols; x++) {
+diff --git a/assets/scripts/battle/views/SceneBackground.ts b/assets/scripts/battle/views/SceneBackground.ts
+index cc4e8bed2..b81654e55 100644
+--- a/assets/scripts/battle/views/SceneBackground.ts
++++ b/assets/scripts/battle/views/SceneBackground.ts
+@@ -6,7 +6,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
+ import {
+     _decorator, Component, Node, Camera, Color,
+-    MeshRenderer, Material, ImageAsset, Texture2D, gfx, Vec4
++    Mesh, MeshRenderer, Material, ImageAsset, Texture2D, gfx, Vec4
+ } from "cc";
+ import { utils, primitives, view } from "cc";
+ import {
+@@ -102,6 +102,8 @@ export class SceneBackground extends Component {
+         view.on("canvas-resize", this.applyBGMeshCover, this);
+     }
+ 
++    private readonly ownedMeshes: Mesh[] = [];
++
+     onDestroy(): void {
+         view.off("canvas-resize", this.applyBGMeshCover, this);
+         // 自己 new 出來的貼圖與材質：不銷毀會每場戰鬥多留約 4 MB
+@@ -115,7 +117,9 @@ export class SceneBackground extends Component {
+         this.shadeTexture = null;
+         this.shadeMaterial = null;
+         const scope = this.scope;
++        const meshes = this.ownedMeshes.splice(0);
+         setTimeout(() => {
++            for (const mesh of meshes) if (mesh.isValid) mesh.destroy();
+             if (tex?.isValid) tex.destroy();
+             if (mat?.isValid) mat.destroy();
+             if (shadeTex?.isValid) shadeTex.destroy();
+@@ -252,6 +256,7 @@ export class SceneBackground extends Component {
+         const mr = meshNode.getComponent(MeshRenderer) ?? meshNode.addComponent(MeshRenderer);
+         // primitives.quad()：以原點為中心的單位四邊形，UV (0,0)~(1,1)
+         mr.mesh = utils.MeshUtils.createMesh(primitives.quad());
++        this.ownedMeshes.push(mr.mesh);
+ 
+         // builtin-unlit：純貼圖渲染，不受場景光照影響
+         // 對照 Unity：Unlit/Texture shader
+@@ -313,6 +318,7 @@ export class SceneBackground extends Component {
+         mat.setProperty("mainTexture", tex);
+         const mr = node.addComponent(MeshRenderer);
+         mr.mesh = utils.MeshUtils.createMesh(primitives.quad());
++        this.ownedMeshes.push(mr.mesh);
+         mr.setSharedMaterial(mat, 0);
+         node.active = false;
+         this.shadeNode = node;
+diff --git a/assets/scripts/battle/views/SlashShotView.ts b/assets/scripts/battle/views/SlashShotView.ts
+index afc9f1366..5fe7d16c6 100644
+--- a/assets/scripts/battle/views/SlashShotView.ts
++++ b/assets/scripts/battle/views/SlashShotView.ts
+@@ -11,6 +11,7 @@ export class SlashShotView {
+   private static readonly MAX = 16;
+   private readonly shots: Shot[] = [];
+   private readonly frames = new Map<string, { state: LoadState; frame: SpriteFrame | null }>();
++  private disposed = false;
+   private readonly color = new Color(255, 255, 255, 255);
+ 
+   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {}
+@@ -84,6 +85,18 @@ export class SlashShotView {
+     s.sprite.color = this.color;
+   }
+ 
++  /** 戰場結束：自己 new 的貼圖要自己銷毀（ImageAsset 留在 bundle 快取，貼圖不會跟著走） */
++  public dispose(): void {
++    this.disposed = true;
++    this.frames.forEach(({ frame }) => {
++      if (!frame) return;
++      const texture = frame.texture;
++      frame.destroy();
++      texture?.destroy();
++    });
++    this.frames.clear();
++  }
++
+   /** 取貼圖；沒載入就開始載（每張只試一次，失敗永遠安靜略過）。就緒才回傳。 */
+   private frameFor(spec: AttackShotSpec): SpriteFrame | null {
+     const entry = this.frames.get(spec.key);
+@@ -93,6 +106,7 @@ export class SlashShotView {
+     const record: { state: LoadState; frame: SpriteFrame | null } = { state: 'loading', frame: null };
+     this.frames.set(spec.key, record);
+     bundle.load(spec.texturePath, ImageAsset, (err, image) => {
++      if (this.disposed) return;
+       if (err || !image) { record.state = 'failed'; return; }
+       try {
+         const texture = new Texture2D();
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 1aa1476c7..ce5204def 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -2569,15 +2569,16 @@ export class UnitRenderer extends Component {
+     this.spineUnits.abortDuel();
+   }
+ 
+-  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
++  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+ 
+-  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
++  /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
+   private releaseOwnedMaterials(): void {
+     this.blobShadowMaterials.disposeAll();
+     this.factionRingMaterials.forEach(mat => mat.destroy());
+     this.factionRingMaterials.clear();
+     this.raftMaterial?.destroy();
+     this.raftMaterial = null;
++    for (const mesh of [this.cubeMesh, this.discMesh, this.ringMesh]) mesh?.destroy();
+   }
+ 
+   /** 登記一組接地陰影：記下靜止尺寸，之後依 root 離地高度縮放（武將另外淡化）。同 key 重登會先釋放舊的。 */
+diff --git a/assets/scripts/battle/views/effects/BuffGainEffectPool.ts b/assets/scripts/battle/views/effects/BuffGainEffectPool.ts
+index 2eb5d2de8..091c37073 100644
+--- a/assets/scripts/battle/views/effects/BuffGainEffectPool.ts
++++ b/assets/scripts/battle/views/effects/BuffGainEffectPool.ts
+@@ -177,6 +177,23 @@ export class BuffGainEffectPool extends Component {
+         this.cameraNode = cameraNode;
+     }
+ 
++    /** 本池自己 new 的材質與備援貼圖（bundle 載到的貼圖不在此列） */
++    private readonly ownedMaterials: Material[] = [];
++    private readonly ownedTextures: Texture2D[] = [];
++    private disposed = false;
++
++    onDestroy(): void {
++        this.disposed = true;
++        this.releaseOwned();
++    }
++
++    /** 節點幀末才真的銷毀：延到下一個 tick 再放 */
++    private releaseOwned(): void {
++        const assets = [...this.ownedMaterials.splice(0), ...this.ownedTextures.splice(0), ...(this.quadMesh ? [this.quadMesh] : [])];
++        this.quadMesh = null;
++        setTimeout(() => { for (const asset of assets) if (asset.isValid) asset.destroy(); }, 0);
++    }
++
+     async initialize(config: BuffEffectConfig): Promise<void> {
+         this.config = config;
+         this.quadMesh = utils.MeshUtils.createMesh(primitives.quad());
+@@ -211,6 +228,7 @@ export class BuffGainEffectPool extends Component {
+         this.mainGlowMaterial = mainGlowMat;
+         this.arrowMaterial = arrowMat;
+         this.arrowGlowMaterial = arrowGlowMat;
++        if (this.disposed) { this.releaseOwned(); return; }
+         this.sparkMaterial = sparkMat ?? this.createSparkMaterial(config.arrowColor ?? config.mainColor ?? new Color(255, 255, 255, 220));
+         this.effectPrefab = prefab;
+         this.particleProfiles = particleProfiles;
+@@ -630,6 +648,7 @@ export class BuffGainEffectPool extends Component {
+ 
+     private createSparkMaterial(color: Color): Material {
+         const mat = new Material();
++        this.ownedMaterials.push(mat);
+         if (!this.vfxEffectAsset) {
+             return mat;
+         }
+@@ -851,6 +870,7 @@ export class BuffGainEffectPool extends Component {
+             }
+ 
+             const mat = new Material();
++            this.ownedMaterials.push(mat);
+             mat.initialize({
+                 effectAsset: this.vfxEffectAsset,
+                 technique,
+@@ -878,6 +898,7 @@ export class BuffGainEffectPool extends Component {
+                             }
+                             const fallbackTex = new Texture2D();
+                             fallbackTex.image = img;
++                            this.ownedTextures.push(fallbackTex);
+                             mat.setProperty('mainTexture', fallbackTex);
+                             resolve(mat);
+                         });
+diff --git a/assets/scripts/ui/components/ShadowBackground.ts b/assets/scripts/ui/components/ShadowBackground.ts
+index b93c24045..49ad508e8 100644
+--- a/assets/scripts/ui/components/ShadowBackground.ts
++++ b/assets/scripts/ui/components/ShadowBackground.ts
+@@ -41,8 +41,18 @@ export class ShadowBackground extends Component {
+ 
+     onDestroy(): void {
+         this.node.off(Node.EventType.SIZE_CHANGED, this._redraw, this);
++        this._releaseShadow();
+     }
+ 
++    /** 每次重畫都是新貼圖：舊的要自己銷毀 */
++    private _releaseShadow(): void {
++        this._owned?.frame.destroy();
++        this._owned?.texture.destroy();
++        this._owned = null;
++    }
++
++    private _owned: { frame: SpriteFrame; texture: Texture2D } | null = null;
++
+     public setShadows(shadows: ShadowLayerDef[], padding?: Partial<ShadowPaddingDef>, cornerRadius?: number): void {
+         this._shadows = (shadows || [])
+             .filter(shadow => shadow && !shadow.inset && shadow.color && shadow.color.a > 0)
+@@ -117,6 +127,8 @@ export class ShadowBackground extends Component {
+         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+         sprite.type = Sprite.Type.SIMPLE;
+         sprite.spriteFrame = frame;
++        this._releaseShadow();
++        this._owned = { frame, texture };
+         sprite.color = new Color(
+             this._tintColor.r,
+             this._tintColor.g,
+diff --git a/assets/scripts/ui/core/PremiumSortieSkin.ts b/assets/scripts/ui/core/PremiumSortieSkin.ts
+index a27a71f49..f885947a7 100644
+--- a/assets/scripts/ui/core/PremiumSortieSkin.ts
++++ b/assets/scripts/ui/core/PremiumSortieSkin.ts
+@@ -130,10 +130,11 @@ function dressPortraitSlot(slot: Node): void {
+ /** 戰場底圖鋪滿整頁，卡片本身改成透明；底圖載不到就保留淺色卡片 */
+ async function dressBackdrop(card: Node): Promise<void> {
+     // 出征卡銷毀（離開編制頁）時還掉底圖借用
++    unitFrameUsers.set(BACKDROP_ART, (unitFrameUsers.get(BACKDROP_ART) ?? 0) + 1);
+     card.once(Node.EventType.NODE_DESTROYED, () => releaseUnitFrame(BACKDROP_ART));
+     const host = card.parent?.getChildByName('SortieSetupBackdrop');
+     const frame = await unitFrame(BACKDROP_ART);
+-    if (!card.isValid) { releaseUnitFrame(BACKDROP_ART); return; }
++    if (!card.isValid) return;
+     if (!host || !frame || !host.isValid) return;
+     host.getComponent(Widget)?.updateAlignment();
+     const size = host.getComponent(UITransform)!;
+@@ -205,6 +206,8 @@ const unitFrames = new Map<string, Promise<SpriteFrame | null>>();
+ /** 卡圖 ImageAsset 的租約（走資源管理器 scope，歸還時 release） */
+ const heldUnitImages = new Map<string, Lease<ImageAsset>>();
+ let unitScope: ResourceScope | null = null;
++/** 有人數才需要歸還的底圖：最後一個用的節點銷毀才放 */
++const unitFrameUsers = new Map<string, number>();
+ 
+ interface CodexContent { states?: Record<string, { entries?: Array<{ troopName?: string; cardArtResource?: string; artReady?: boolean }> }> }
+ 
+@@ -245,6 +248,15 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
+ 
+ /** 還掉某張卡圖的借用，並忘掉快取（下次再開會重新載入） */
+ function releaseUnitFrame(path: string): void {
++    const users = (unitFrameUsers.get(path) ?? 1) - 1;
++    if (users > 0) { unitFrameUsers.set(path, users); return; }
++    unitFrameUsers.delete(path);
++    // 自己包的貼圖不會跟著租約走；等這幀收完再銷毀
++    void unitFrames.get(path)?.then((made) => {
++        if (!made) return;
++        const texture = made.texture;
++        setTimeout(() => { made.destroy(); texture?.destroy(); }, 0);
++    });
+     unitFrames.delete(path);
+     const lease = heldUnitImages.get(path);
+     if (!lease) return;
+diff --git a/tests/BattleAssetRelease.test.ts b/tests/BattleAssetRelease.test.ts
+new file mode 100644
+index 000000000..f918d3eb6
+--- /dev/null
++++ b/tests/BattleAssetRelease.test.ts
+@@ -0,0 +1,37 @@
++/**
++ * 戰場自己 new 的貼圖／材質／網格離場要銷毀（每打一場多約 3MB，12/27）。引擎資源無法在測試裡實跑，只釘住接線。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const read = (file: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts', file), 'utf8');
++
++export function createBattleAssetReleaseSuite(): TestSuite {
++    const suite = new TestSuite('BattleAssetRelease (戰場資源釋放)');
++
++    suite.test('斬擊與箭矢貼圖隨單位渲染器銷毀，之後載到的圖不再建貼圖', () => {
++        const renderer = read('battle/views/UnitRenderer.ts');
++        assert.isTrue(renderer.includes('this.arrowShots.dispose(); this.slashShots.dispose();'));
++        assert.isTrue(renderer.includes('for (const mesh of [this.cubeMesh, this.discMesh, this.ringMesh]) mesh?.destroy();'));
++        for (const file of ['battle/views/SlashShotView.ts', 'battle/views/ArrowShotView.ts']) {
++            assert.isTrue(read(file).includes('if (this.disposed) return;'), file);
++            assert.isTrue(read(file).includes('texture?.destroy();'), file);
++        }
++    });
++
++    suite.test('特效池、棋盤、背景、陰影底在 onDestroy 放掉自建資源', () => {
++        assert.isTrue(read('battle/views/effects/BuffGainEffectPool.ts').includes('this.releaseOwned();'));
++        assert.equals(5, read('battle/views/BoardRenderer.ts').split('this.sceneAssets.push(material);').length - 1);
++        assert.isTrue(read('battle/views/SceneBackground.ts').includes('const meshes = this.ownedMeshes.splice(0);'));
++        assert.isTrue(read('ui/components/ShadowBackground.ts').includes('this._releaseShadow();'));
++    });
++
++    suite.test('編制頁底圖有人數：最後一張卡銷毀才銷毀貼圖', () => {
++        const skin = read('ui/core/PremiumSortieSkin.ts');
++        assert.isTrue(skin.includes('if (users > 0) { unitFrameUsers.set(path, users); return; }'));
++        assert.isTrue(skin.includes('made.destroy(); texture?.destroy();'));
++    });
++
++    return suite;
++}
