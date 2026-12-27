@@ -144,6 +144,8 @@ export class SceneBackground extends Component {
     private zoom: ScreenZoom | null = null;
 
     /** 單挑推鏡：底圖跟棋盤套同一個畫面縮放；null＝還原 */
+    get currentZoom(): ScreenZoom | null { return this.zoom; }
+
     setZoom(zoom: ScreenZoom | null): void {
         this.zoom = zoom;
         this.syncBoardView();
