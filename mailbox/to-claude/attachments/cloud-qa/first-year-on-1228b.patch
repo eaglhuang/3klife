@@ -1,0 +1,11 @@
+diff --git a/assets/resources/data/first-year-flow.json b/assets/resources/data/first-year-flow.json
+index 35fb241c5..8a8765dc8 100644
+--- a/assets/resources/data/first-year-flow.json
++++ b/assets/resources/data/first-year-flow.json
+@@ -1,5 +1,5 @@
+ {
+-  "firstYearRework": false,
++  "firstYearRework": true,
+   "youthIds": ["zhao-yun", "huang-yue-ying", "guo-jia", "cai-yan", "lu-su", "sun-shang-xiang"],
+   "leadId": "zhao-yun",
+   "martialLeadIds": ["zhao-yun", "sun-shang-xiang"],

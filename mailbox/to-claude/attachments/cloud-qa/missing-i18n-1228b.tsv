@@ -1,0 +1,42 @@
+申請檔	鍵	繁中	限寬	缺哪些語言
+academy-start-class-1228.json	ui.academy.mobile.start_class	開始上課	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.tap_again	再點開始	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.fx.top_stat	最強能力	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.fx.mood	心情	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.fx.energy	體力	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.fx.sprain	可能扭傷	8	zh-TW/zh-CN/en/ja
+academy-start-class-1228.json	ui.academy.mobile.fx.none	沒有變化	8	zh-TW/zh-CN/en/ja
+academy-storyboard-1228.json	ui.academy.mobile.decide	決定	4	zh-TW/zh-CN/en/ja
+academy-storyboard-1228.json	ui.academy.mobile.tap_continue	點任意處繼續	10	zh-TW/zh-CN/en/ja
+academy-storyboard-1228.json	ui.academy.event_page.effect.bond_self	教官好感 {0}	10	zh-TW/zh-CN/en/ja
+academy-storyboard-1228.json	ui.academy.mobile.burstMentor	教官 +{0}	8	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.ask_title	未打完的戰鬥	9	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.ask_body	上一場還沒打完，要接著打嗎？（停在第 {0} 回合）	30	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.resume	接著打	6	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.abandon	放棄	6	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.abandon_title	放棄這一場？	9	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.abandon_body	放棄會照撤退結算，出征的損失照算，不能再接著打。	32	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.back	返回	6	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.waiting	正在回到戰場…	10	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_title	這一場接不回來	10	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_version	遊戲已更新，舊的戰鬥暫存不能用了。	24	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_corrupt	戰鬥暫存讀不出來。	16	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_expired	暫存已超過 24 小時。	16	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.ok	知道了	6	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.failed	剛才沒有成功，請再試一次。	18	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_save	存檔進度已經不同，這一場對不上了。	24	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.reject_mismatch	重播的戰況和中斷時不同，無法接續。	24	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.no_charge	出征的兵與糧沒有扣，不必退還。	22	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.siege_lifespan	若是攻城戰，主將出征時扣的壽命不會退回。	28	zh-TW/zh-CN/en/ja
+battle-resume-1228a.json	ui.battle_resume.taken_over	這一場已由另一個分頁接手，本頁不結算。	26	zh-TW/zh-CN/en/ja
+first-10min-fix-1228b.json	todayThree.hint.season_here	按亮起的按鈕，推進一季。	24	zh-TW/zh-CN/en/ja
+first-year-focus-done-1228b.json	year1.first.season_done	這一季的正事做完了。還可以打工、練手藝，或推進季節	26	zh-TW/zh-CN/en/ja
+first-year-focus-done-1228b.json	year1.first.season_done_title	這一季的正事　已完成	12	zh-TW/zh-CN/en/ja
+first-year-focus-done-1228b.json	year1.first.year_end.advance	推進季節	5	zh-TW/zh-CN/en/ja
+first-year-focus-done-1228b.json	ui.bag.where.admission_next_year	明年春天入學用。	10	zh-TW/zh-CN/en/ja
+first-year-guide-1228b.json	year1.goal.top3_sprint.line	{0}，推進到年底就會結算	14	zh-TW/zh-CN/en/ja
+first-year-popup-queue-1228b.json	story.first_year_meet.group_note	每人交情 +10	10	zh-TW/zh-CN/en/ja
+first-year-popup-queue-1228b.json	story.first_year_meet.group_ok	很高興認識各位	10	zh-TW/zh-CN/en/ja
+first-year-popup-queue-1228b.json	ui.opening.showcase.heading_first_year	六位少年，今年跟著你	14	zh-TW/zh-CN/en/ja
+first-year-popup-queue-1228b.json	ui.opening.showcase.btn_first_year	開始第一年	8	zh-TW/zh-CN/en/ja
+first-year-popup-queue-1228b.json	ui.first_year.reward_quiet	本次獎勵已入帳	10	zh-TW/zh-CN/en/ja
