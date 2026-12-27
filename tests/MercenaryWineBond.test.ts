@@ -14,6 +14,10 @@ async function setup(points: number, bottles: number, answer = true) {
     if (bottles > 0) await rig.api.cmd('item.grant', { itemId: WINE, qty: bottles, source: 'REWARD' });
     const merc: MercenaryState = { uid: 'merc-1', daysLeft: 0, bond: 6, affection: 60, status: 'Trial', generalId: template.id };
     const s = rig.session as any;
+    // 名酒結義要有成年當家、對方年齡明確
+    rig.session.setGeneralTemplates([{ ...template, age: 30 }]);
+    s._roster.replaceAll([{ ...template, id: 'head', age: 30 }]);
+    s._leadGeneralId = 'head';
     s._mercenaries = { ...s._mercenaries, mercenaries: [merc] };
     s._bondPoints = points;
     const prompts: string[] = [];
