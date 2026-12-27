@@ -1,0 +1,184 @@
+diff --git a/assets/scripts/ui/core/FirstYearAcademyGate.ts b/assets/scripts/ui/core/FirstYearAcademyGate.ts
+new file mode 100644
+index 000000000..26f304332
+--- /dev/null
++++ b/assets/scripts/ui/core/FirstYearAcademyGate.ts
+@@ -0,0 +1,7 @@
++// @spec-source → 總PM 12/27 裁定：第二年春天才入學，第一年學府入口寫「明年春天開放」
++import { getYear1GoalTable } from '../../core/systems/Year1Goals';
++
++/** 第一年新流程存檔的第一年：學府還不收人（一般存檔不受影響） */
++export function isAcademyClosedThisYear(session: { currentYear: number; isReworkSave?: () => boolean }): boolean {
++    return session.isReworkSave?.() === true && session.currentYear === getYear1GoalTable().year;
++}
+diff --git a/assets/scripts/ui/core/NurtureHubModel.ts b/assets/scripts/ui/core/NurtureHubModel.ts
+index 98b83c895..cabbb5ac6 100644
+--- a/assets/scripts/ui/core/NurtureHubModel.ts
++++ b/assets/scripts/ui/core/NurtureHubModel.ts
+@@ -20,6 +20,8 @@ export interface NurtureHubInput {
+     shrineReady: boolean;
+     /** 鎖著時需要的官職名稱；沒鎖回空字串 */
+     lockTitle: (action: NurtureHubAction) => string;
++    /** 第一年新流程：學府明年春天才開 */
++    academyNextYear?: boolean;
+ }
+ 
+ const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
+@@ -78,14 +80,15 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, index: number): Hu
+     const sign = y(L.signY);
+     const feet = y(L.feetY);
+     const rank = spec.action === 'coming' ? '' : input.lockTitle(spec.action);
+-    const locked = !!rank;
++    const later = spec.action === 'academy' && !!input.academyNextYear;
++    const locked = later || !!rank;
+     const spots = spec.people.length > 1 ? L.duo : L.solo;
+     return {
+         id: spec.action,
+         title: spec.title,
+         art: { portrait: { id: spec.portrait, aspect: wide.portrait }, landscape: { id: spec.landscape, aspect: wide.landscape } },
+         seam: spec.seam,
+-        gate: locked ? { kind: 'locked', condition: text('locked', '官至「{0}」開放', rank) } : undefined,
++        gate: locked ? { kind: 'locked', condition: later ? text('academy_next_year', '明年春天開放') : text('locked', '官至「{0}」開放', rank) } : undefined,
+         entrances: [{
+             id: `hub.nurture.${spec.action}`,
+             title: spec.title,
+@@ -100,7 +103,7 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, index: number): Hu
+             height: L.personHeight / tall,
+             at: { portrait: { x: spots[i], y: feet.portrait }, landscape: { x: spots[i], y: feet.landscape } },
+             facing: i > 0 ? 'left' : 'right',
+-            bubble: i > 0 ? undefined : locked ? text('locked_line', '升了官再來找我') : spec.line,
++            bubble: i > 0 ? undefined : later ? text('academy_next_year_line', '明年春天見！') : locked ? text('locked_line', '升了官再來找我') : spec.line,
+         })),
+     };
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b7ddf8ec4..6b01b7900 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -268,6 +268,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
+ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+ import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+ import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
++import { isAcademyClosedThisYear } from '../core/FirstYearAcademyGate';
+ import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+ import { watchHubReturn } from '../core/NurtureHubReturn';
+ import { nurtureGraduationRows } from '../core/NurtureGraduationView';
+@@ -2937,7 +2938,7 @@ export class LobbyScene extends Component {
+         const { session } = services();
+         this._collapseCityHubSubMenu();
+         const tokens = session.itemCount(ADMISSION_TOKEN_ID);
+-        if (categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
++        if (!isAcademyClosedThisYear(session) && categoryShortcut('nurture', this._isFirstAdmission(), tokens) === 'academy' && !lobbyActionLock('academy', session.officerState.currentTier).locked) {
+             this._openAcademyFlow();
+             return;
+         }
+@@ -2985,6 +2986,7 @@ export class LobbyScene extends Component {
+                     academyTurn: session.isAcademyActive && academy ? academy.committed.currentTurn : null,
+                     shrineReady: session.canClaimShrineOffering(Date.now()),
+                     lockTitle: (action) => lobbyActionLock(action, tier).requiredTitle,
++                    academyNextYear: isAcademyClosedThisYear(session),
+                     gold: wallet.gold,
+                     gems: wallet.gems,
+                     food: session.military.food,
+@@ -3020,6 +3022,11 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _openAcademyFlow(): void {
++        // 第一年新流程：明年春天才入學，講清楚時間，不開空畫面
++        if (isAcademyClosedThisYear(services().session)) {
++            this._showToast(services().i18n.tr('ui.hub.nurture.academy_next_year', '明年春天開放'));
++            return;
++        }
+         const flow = this._academyFlow;
+         if (!flow?.enrollHost) { this._showNotOpenYet(); return; }
+ 
+diff --git a/i18n-requests/first-year-academy-closed-1228b.json b/i18n-requests/first-year-academy-closed-1228b.json
+new file mode 100644
+index 000000000..d736de95c
+--- /dev/null
++++ b/i18n-requests/first-year-academy-closed-1228b.json
+@@ -0,0 +1,19 @@
++{
++  "task": "first-year-academy-closed-1228b",
++  "requests": [
++    {
++      "key": "ui.hub.nurture.academy_next_year",
++      "zhTW": "明年春天開放",
++      "screen": "培育院學府卡／點擊提示",
++      "maxWidth": 8,
++      "note": "第一年新流程"
++    },
++    {
++      "key": "ui.hub.nurture.academy_next_year_line",
++      "zhTW": "明年春天見！",
++      "screen": "培育院學府卡人物對話泡",
++      "maxWidth": 8,
++      "note": "第一年新流程"
++    }
++  ]
++}
+diff --git a/i18n-requests/first-year-academy-closed-1228b.translations.json b/i18n-requests/first-year-academy-closed-1228b.translations.json
+new file mode 100644
+index 000000000..a25628f62
+--- /dev/null
++++ b/i18n-requests/first-year-academy-closed-1228b.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "first-year-academy-closed-1228b",
++  "note": "Translator-ready zh-CN/en/ja texts for first-year-academy-closed-1228b.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.hub.nurture.academy_next_year": "明年春天开放",
++      "ui.hub.nurture.academy_next_year_line": "明年春天见！"
++    },
++    "en": {
++      "ui.hub.nurture.academy_next_year": "Opens next spring",
++      "ui.hub.nurture.academy_next_year_line": "See you next spring!"
++    },
++    "ja": {
++      "ui.hub.nurture.academy_next_year": "来年の春に開放",
++      "ui.hub.nurture.academy_next_year_line": "来年の春に会おう！"
++    }
++  }
++}
+diff --git a/tests/FirstYearAcademyClosed.test.ts b/tests/FirstYearAcademyClosed.test.ts
+new file mode 100644
+index 000000000..c3bc73383
+--- /dev/null
++++ b/tests/FirstYearAcademyClosed.test.ts
+@@ -0,0 +1,35 @@
++// @spec-source → 第一年學府入口寫「明年春天開放」
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { isAcademyClosedThisYear } from '../assets/scripts/ui/core/FirstYearAcademyGate';
++import { buildNurtureHubView, type NurtureHubInput } from '../assets/scripts/ui/core/NurtureHubModel';
++import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++
++const input: NurtureHubInput = { unveilCount: 0, academyTurn: null, shrineReady: false, lockTitle: () => '' } as NurtureHubInput;
++const academy = (extra: Partial<NurtureHubInput>) => buildNurtureHubView({ ...input, ...extra }, 0).sections.find((s) => s.id === 'academy')!;
++
++export function createFirstYearAcademyClosedSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearAcademyClosed（第一年學府明年春天開放）');
++
++    suite.test('只有新流程存檔的第一年不收人', () => {
++        const year = getYear1GoalTable().year;
++        assert.isTrue(isAcademyClosedThisYear({ currentYear: year, isReworkSave: () => true }));
++        assert.isTrue(!isAcademyClosedThisYear({ currentYear: year + 1, isReworkSave: () => true }));
++        assert.isTrue(!isAcademyClosedThisYear({ currentYear: year, isReworkSave: () => false }));
++    });
++
++    suite.test('培育院學府卡上鎖並寫明何時開；平常不受影響', () => {
++        const closed = academy({ academyNextYear: true });
++        assert.equals('明年春天開放', closed.gate?.kind === 'locked' ? (closed.gate.condition as { zhTW: string }).zhTW : '');
++        assert.isTrue(!academy({}).gate);
++    });
++
++    suite.test('直接開學府與有入學令的捷徑都擋住', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.contains(scene, 'if (isAcademyClosedThisYear(services().session)) {');
++        assert.contains(scene, "!isAcademyClosedThisYear(session) && categoryShortcut('nurture'");
++    });
++
++    return suite;
++}
