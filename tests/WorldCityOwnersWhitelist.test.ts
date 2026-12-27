@@ -8,6 +8,7 @@
  */
 import { TestSuite, assert } from './TestRunner';
 import { validateSyncFullSaveKeys, validateSyncPatchValues, SYNC_ROOT_KEY_KINDS } from '../server/schema/sync06-patch-whitelist';
+import { B_FIXED_SLICES, bSliceOwnership, splitBSave } from '../assets/scripts/shared/api/BSaveSlicer';
 
 const OK = 'W1:' + 'a'.repeat(61);
 const patch = (value: unknown) => [{ op: 'replace', path: '/worldCityOwners', value }];
@@ -32,6 +33,13 @@ export function createWorldCityOwnersWhitelistSuite(): TestSuite {
         assert.equals(null, validateSyncFullSaveKeys({ savedAt: 'x' }));
         assert.equals(null, validateSyncPatchValues([{ op: 'remove', path: '/worldCityOwners' }]));
         assert.equals(null, validateSyncPatchValues(patch(null)));
+    });
+
+    suite.test('伺服器分片：自己一片 world_city_owners，mirror（總PM 12/28 02:00）', () => {
+        assert.equals('worldCityOwners', (B_FIXED_SLICES.world_city_owners ?? []).join(','));
+        assert.equals('mirror', bSliceOwnership('world_city_owners'));
+        const s = splitBSave({ worldCityOwners: OK }).slices.find((x) => x.key === 'world_city_owners');
+        assert.equals(JSON.stringify({ worldCityOwners: OK }), JSON.stringify(s?.data));
     });
 
     return suite;
