@@ -221,6 +221,20 @@ export function createWorldSaveIsolationSuite(): TestSuite {
         });
     });
 
+    suite.test('情境5：玩到天下階段改變（worldStage 有季紀錄）→ 不重整就開新局：階段回開局值', async () => {
+        await withWorldOn(async () => {
+            const s = newSession();
+            s.startNewGame(SEED_A);
+            (s as any)._runWorldStage();
+            const before = (s.createSnapshot(new Date(0)) as unknown as Record<string, unknown>).worldStage as { lastSeason: number } | undefined;
+            assert.isTrue(!!before && before.lastSeason >= 0, '前置：跑完一季天下大勢後 worldStage.lastSeason 應 >= 0');
+            s.startNewGame(SEED_B + 2);
+            const after = (s.createSnapshot(new Date(0)) as unknown as Record<string, unknown>).worldStage;
+            assert.isTrue(after === undefined, '新遊戲不應帶著上一局的 worldStage');
+            assert.equals(-1, (s as any)._worldStage.lastSeason, '新遊戲天下大勢季紀錄應為開局值 -1');
+        });
+    });
+
     suite.test('publish 快取：讀乙後不得仍回傳甲發布的城主表', async () => {
         await withWorldOn(async () => {
             const s = newSession();

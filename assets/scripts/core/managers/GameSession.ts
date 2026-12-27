@@ -5544,6 +5544,8 @@ export class GameSession implements AcademyRecordPort {
         this._lineage = normalizeLineageSlice(undefined);
         this._rivals = this._withRivalOfficers(createRivalWorld());
         this._mercenaries = createEmptyMercenaryBundle();
+        // 天下大勢季度紀錄：上一局推進到的階段不可帶進新局（漏清會讓新局略過開局季）
+        this._worldStage = EMPTY_WORLD_STAGE_SAVE;
     }
 
     /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
