@@ -73,5 +73,21 @@ export function createBattleResumeOwnerSuite(): TestSuite {
         assert.isTrue(scene.indexOf("resume.resuming.mode !== 'abandon' && !resume.heldQuickResult") > resumed);
     });
 
+    suite.test('再戰載入中、載入失敗、載入丟例外：不可判成另一分頁接手；真的被接手仍判得出', () => withStorage(async (data) => {
+        for (const mode of ['ok', 'fail', 'throw']) {
+            data.clear();
+            const first = new BattleResumeRecorder(ENTRY, false);
+            const self: any = { _resume: first, battleUIBridge: { blockIfTakenOver: () => false, battleRewardSeed: 1 }, _battleParams: ENTRY, _isBattleCaptureMode: () => false, ctrl: controller() };
+            let during: boolean | null = null;
+            self.sceneFlow = { restartBattle: async () => { during = self._resume.takenOver; if (mode === 'throw') throw new Error('載入失敗'); return false; } };
+            if (mode === 'ok') self.sceneFlow = { restartBattle: async () => { during = self._resume.takenOver; return true; } };
+            await BattleScene.prototype.restartBattle.call(self).catch(() => undefined);
+            assert.equals(false, during, `${mode} 載入中`);
+            assert.isFalse(self._resume.takenOver, `${mode} 之後`);
+            data.set(`${BATTLE_RESUME_KEY}.owner`, 'other-tab');
+            assert.isTrue(self._resume.takenOver, `${mode} 真的被接手`);
+        }
+    }));
+
     return suite;
 }

@@ -530,6 +530,7 @@ import { materialForScreenHost, setMaterialScope } from '../core/MaterialPlateLo
 import { MaterialPlate } from '../components/MaterialPlate';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
+import { installCssTouchTarget } from '../core/TouchTargetHitArea';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
@@ -636,6 +637,9 @@ function lobbyBlockingScreens(orientation: string): string[] {
 
 /** 多久看一次培育院開出去的功能頁關了沒（秒） */
 const NURTURE_RETURN_TICK = 0.2;
+
+/** 教學後那句傳令停幾秒 */
+const FIRST_GUIDE_SEC = 6;
 
 @ccclass('LobbyScene')
 export class LobbyScene extends Component {
@@ -1675,6 +1679,8 @@ export class LobbyScene extends Component {
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        // 傳令播到一半就換場景：橫幅暫停要放掉
+        if (this._guideSpeaking) { this._guideSpeaking = false; this._holdBanners('sortieHint', false); }
         sendHallBleed(null);
         setLobbyFrame(false);
         this._lobbyBackdrop?.dispose();
@@ -1990,6 +1996,8 @@ export class LobbyScene extends Component {
     private _flushPendingSubsidy(): void {
         const notice = peekDailySubsidyNotice();
         if (!notice || !this.node?.isValid) return;
+        this._sortieHint?.refresh(); // 傳令排在前面
+        if (this._guideSpeaking) return;
         const session = services().session;
         const open = shouldPresentDailySubsidy({
             pending: true,
@@ -3450,6 +3458,9 @@ export class LobbyScene extends Component {
     private _refreshCityHub(): void {
         const binder = this._cityHubHost?.binder;
         if (!binder) return;
+        // 換城鈕畫面上只有約 58×32：點擊區補到 44×44，外觀不變
+        const citySwitch = binder.getNode('btnCitySwitch');
+        if (citySwitch) installCssTouchTarget(citySwitch, 44);
         const session = services().session;
         const wallet = this._localGachaService.getWalletSnapshot();
         const leadId = session.leadGeneralId;
@@ -5304,6 +5315,8 @@ export class LobbyScene extends Component {
     private _flushPendingDailyJade(): void {
         const notice = peekDailyJadeNotice();
         if (!notice || !this.node?.isValid) return;
+        this._sortieHint?.refresh();
+        if (this._guideSpeaking) return;
         const session = services().session;
         const open = shouldPresentDailyJade({
             pending: true,
@@ -7232,9 +7245,10 @@ export class LobbyScene extends Component {
             // 開場面板（信、宿命轉蛋、教學）還蓋著時不提示
             // 新流程按出征會被擋的季節也不提示
             hallVisible: () => hallRoot.active && (this._openingPanels?.activeHostNodes().length ?? 0) === 0
+                && this._eventModals?.isIdle() !== false // 補給畫面開著時不出聲，關了再說
                 && !this._reworkSortieBarredNow(),
             setPulse: on => pulse.setPulse(on),
-            say: () => { showLobbyGuideSpeech(hallRoot, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), 6); },
+            say: () => { this._sayFirstGuide(hallRoot); },
             markDone: async () => {
                 try {
                     await services().session.completeSortieHint();
@@ -7244,6 +7258,27 @@ export class LobbyScene extends Component {
             },
         });
     }
+
+    /** 第一次進大廳一次只出一個：傳令在播時，每日補給與橫幅（含它的暗底）都等它 */
+    private _guideSpeaking = false;
+
+    private _sayFirstGuide(hall: Node): void {
+        this._guideSpeaking = true;
+        this._holdBanners('sortieHint', true);
+        // 用時間收尾，不靠泡泡回呼：泡泡開不起來或提早點掉，都不會卡住後面
+        this.scheduleOnce(this._endFirstGuide, FIRST_GUIDE_SEC + 0.2);
+        showLobbyGuideSpeech(hall, [this._year1Panel?.progressLabel?.node.parent ?? null, this._todayThreeCard?.node ?? null], services().i18n.t('ui.onboarding.sortie_hint'), FIRST_GUIDE_SEC);
+    }
+
+    private _endFirstGuide = (): void => {
+        if (!this._guideSpeaking) return;
+        this._guideSpeaking = false;
+        try {
+            this._refreshPopupAvailability(); // 先開補給（它自己會壓住橫幅）
+        } finally {
+            this._holdBanners('sortieHint', false);
+        }
+    };
 
     /** 大廳上的任務資訊：底欄「任務」件數與進行中任務條；任務資料沒載到時不動 */
     private _refreshLobbyHallMissions(): void {
@@ -7272,7 +7307,7 @@ export class LobbyScene extends Component {
         rewards: () => this._rewards(),
         season: () => services().session.gameTime.totalSeasonsElapsed,
         bringNodeToFront: (node) => this._bringNodeToFront(node),
-        holdBanners: (on) => this._holdBanners('eventModals', on),
+        holdBanners: (on) => { if (!on) this._sortieHint?.refresh(); this._holdBanners('eventModals', on); },
         isBlocked: () => this._choiceWindowOpen(),
         toast: (message) => this._showToast(message),
     });
