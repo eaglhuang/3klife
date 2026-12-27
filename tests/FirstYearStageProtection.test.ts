@@ -194,7 +194,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
         assert.equals('enemy-win', resolveQuickSortie(weak, strong, true, () => 0.9).result);
     }));
 
-    suite.test('出征前面板：黃巾關軍糧顯示補到 20，其他關照帳本', () => withReplay(true, async () => {
+    suite.test('出征前面板：黃巾關軍糧顯示補到 40，其他關照帳本', () => withReplay(true, async () => {
         const session = services().session;
         const foodShown = async (encounterId: string): Promise<string> => {
             const stage = (await loadEncounter(encounterId))!;
@@ -207,7 +207,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
         };
         session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
         const bonus = session.getSortieInput('zhao-yun')!.foodBonus ?? 0;
-        assert.equals(String(20 + bonus), await foodShown(YELLOW_TURBAN));
+        assert.equals(String(40 + bonus), await foodShown(YELLOW_TURBAN));
         assert.equals(String(bonus), await foodShown('encounter-001'));
     }));
 

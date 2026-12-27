@@ -1,5 +1,5 @@
 /**
- * FirstYearSortieFood.test.ts — 黃巾關軍糧不足 20 時街坊送糧（真 GameSession＋BattleSceneLoader＋BattleSceneFlow）
+ * FirstYearSortieFood.test.ts — 黃巾關軍糧不足 40 時街坊送糧（真 GameSession＋BattleSceneLoader＋BattleSceneFlow）
  * 只進本場帳本、不入庫：重開、再戰、戰後結算都不會讓玩家軍糧增加。
  */
 import { readFileSync } from 'fs';
@@ -82,9 +82,9 @@ async function restart(): Promise<{ food: number; lines: string }> {
 export function createFirstYearSortieFoodSuite(): TestSuite {
     const suite = new TestSuite('FirstYearSortieFood');
 
-    suite.test('新流程黃巾關：軍糧 0 → 本場 20，府庫不動', () => withGame(true, 0, async () => {
+    suite.test('新流程黃巾關：軍糧 0 → 本場 40，府庫不動', () => withGame(true, 0, async () => {
         const sortie = await sortieOf(YELLOW_TURBAN);
-        assert.equals(20, sortie.input.food);
+        assert.equals(40, sortie.input.food);
         assert.isTrue(sortie.neighborFood === true);
         assert.equals(0, services().session.military.food);
     }));
@@ -110,10 +110,10 @@ export function createFirstYearSortieFoodSuite(): TestSuite {
         assert.isFalse(sortie.neighborFood === true);
     }));
 
-    suite.test('戰場再戰：開場帳本 20、戰報提示；重打多次府庫仍是 0', () => withGame(true, 0, async () => {
+    suite.test('戰場再戰：開場帳本 40、戰報提示；重打多次府庫仍是 0', () => withGame(true, 0, async () => {
         for (let i = 0; i < 3; i++) {
             const r = await restart();
-            assert.equals(20, r.food);
+            assert.equals(40, r.food);
             assert.isTrue(r.lines.includes(LINE), r.lines);
         }
         assert.equals(0, services().session.military.food);
