@@ -1,0 +1,337 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1de1a71980..6dde2d56be 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -43,7 +43,7 @@ import { addTemplateCard, templateCardStarUpProgress } from '../systems/Bloodlin
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+-import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
++import { archiveYearEndHonorRecord, CEREMONY_UNWATCHED_MARK, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
+ import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
+ import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
+ import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
+@@ -12346,6 +12346,14 @@ export class GameSession implements AcademyRecordPort {
+         return true;
+     }
+ 
++    /** 該年典禮看完：拿掉榮譽牆紀錄上的「未看」記號並存檔 */
++    public async markYearEndCeremonyWatched(year: number): Promise<void> {
++        const records = this._honorWall.honorWallRecords;
++        if (!records.some((item) => item.year === year && item.speechSummaryKey === CEREMONY_UNWATCHED_MARK)) return;
++        this._honorWall = { ...this._honorWall, honorWallRecords: records.map((item) => (item.year === year ? { ...item, speechSummaryKey: '' } : item)) };
++        if (this._autoSave && this._save) await this.save();
++    }
++
+     /** 天下唯一資料（選填存檔欄）：開關關著時只保留、不更新 */
+     private _worldSave: WorldSaveFields = {};
+ 
+diff --git a/assets/scripts/core/systems/HonorWallModel.ts b/assets/scripts/core/systems/HonorWallModel.ts
+index 5661d96530..d198a2f6ed 100644
+--- a/assets/scripts/core/systems/HonorWallModel.ts
++++ b/assets/scripts/core/systems/HonorWallModel.ts
+@@ -33,6 +33,9 @@ export interface HonorWallSaveSlice {
+ 
+ export const DEFAULT_MAX_STORED_YEARS = 50;
+ 
++/** 歲末結算已歸檔、典禮還沒看完：暫存在 speechSummaryKey（不另加存檔欄位），畫面當空白 */
++export const CEREMONY_UNWATCHED_MARK = 'ceremony.unwatched';
++
+ export function migrateHonorWallSaveSlice(raw?: Partial<HonorWallSaveSlice> | null): HonorWallSaveSlice {
+     return {
+         honorWallRecords: Array.isArray(raw?.honorWallRecords) ? [...raw.honorWallRecords] : [],
+diff --git a/assets/scripts/ui/core/HonorWallCollectionController.ts b/assets/scripts/ui/core/HonorWallCollectionController.ts
+index 9da3bb4710..865be977a7 100644
+--- a/assets/scripts/ui/core/HonorWallCollectionController.ts
++++ b/assets/scripts/ui/core/HonorWallCollectionController.ts
+@@ -8,6 +8,7 @@
+  *   - 輸出之 texts / actives 與 honor-wall-panel-main.json 節點 id 對齊
+  */
+ import {
++    CEREMONY_UNWATCHED_MARK,
+     getHonorWallDisplayList,
+     type HonorWallSaveSlice,
+     type HonorWallYearRecord,
+@@ -102,6 +103,8 @@ export class HonorWallCollectionController {
+         const selected: HonorWallYearRecord | undefined =
+             list.find((r) => r.year === this._selectedYear) ?? list[0];
+ 
++        const speechKey = selected?.speechSummaryKey === CEREMONY_UNWATCHED_MARK ? '' : selected?.speechSummaryKey;
++
+         const texts: Record<string, string> = {
+             titleLabel: t('ui.honor_wall.title'),
+             emptyNotice: this._slice.honorWallRecords.length === 0 ? t('ui.honor_wall.empty') : '',
+@@ -114,8 +117,8 @@ export class HonorWallCollectionController {
+             topThreeBody: selected && selected.topThree.length > 0
+                 ? selected.topThree.map((e) => `#${e.rank} ${e.familyName} (${e.score})`).join(' ｜ ')
+                 : '-',
+-            speechSummary: selected?.speechSummaryKey
+-                ? namedText(t, 'ui.honor_wall.speech_summary', { speech: t(selected.speechSummaryKey) })
++            speechSummary: speechKey
++                ? namedText(t, 'ui.honor_wall.speech_summary', { speech: t(speechKey) })
+                 : '',
+             badgeLabel: selected?.badgeUnlocked
+                 ? namedText(t, 'ui.honor_wall.badge_label', { badgeName: this._badgeNameResolver(selected.badgeUnlocked) })
+@@ -124,7 +127,7 @@ export class HonorWallCollectionController {
+ 
+         const actives: Record<string, boolean> = {
+             emptyNotice: this._slice.honorWallRecords.length === 0,
+-            speechSummary: Boolean(selected?.speechSummaryKey),
++            speechSummary: Boolean(speechKey),
+             badgeLabel: Boolean(selected?.badgeUnlocked),
+         };
+ 
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index f62d15bf16..ce8c7d51b3 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -33,8 +33,9 @@ import { isApiFail } from '../../../shared/api/ApiProtocol';
+ import { CEREMONY_PLAYER_ID } from '../../../core/systems/YearEndCeremonyRuntime';
+ import { YearEndRankingService } from '../../../core/systems/YearEndRankingService';
+ import { fameChampionIds } from '../../../core/systems/YearEndCeremonyPodium';
+-import { buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
++import { CEREMONY_UNWATCHED_MARK, buildYearEndHonorRecord } from '../../../core/systems/HonorWallModel';
+ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/AnnualRankingManager';
++import { AnnualGeneralLedger } from '../../../core/systems/annual_ranking/AnnualGeneralLedger';
+ import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+@@ -304,13 +305,42 @@ export function ensureCeremonyClip(name: string): void {
+ /** 歲末結算當下就算榜、入帳；之後開典禮拿同一份結果 */
+ export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number): YearEndSettlement {
+     const session = services().session;
+-    return settleYearEnd(session.clanUuid, year, () => {
++    const settlement = settleYearEnd(session.clanUuid, year, () => {
+         const { scoreInput, context } = session.yearEndScoreInputs();
+         const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
+         const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
+         void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
+         return result;
+     }, creditYearEndReward);
++    closeYearBooks(ctx, year, settlement.result);
++    return settlement;
++}
++
++/**
++ * 歲末該落盤的四件事（首年榜單目標、人生檔案、榮譽牆、年榜歸零），典禮只負責顯示。
++ * 榮譽牆已有該年紀錄代表前三件做過；歸零另以帳本年份守門，重複呼叫安全。
++ */
++function closeYearBooks(ctx: LobbySeasonPanelsContext, year: number, result: YearEndRankingResult): void {
++    const session = services().session;
++    if (!session.honorWallSlice().honorWallRecords.some((item) => item.year === year)) {
++        session.recordYear1Sprint(year, result.playerRank);
++        session.noteLifeAward(fameChampionIds(buildCeremonyFameBoards(ctx, year)));
++        void session.archiveYearEndHonor({ ...buildYearEndHonorRecord(year, result.standings), speechSummaryKey: CEREMONY_UNWATCHED_MARK }).catch(() => undefined);
++    }
++    void session.settleAnnualRankingYear(year).catch(() => undefined);
++}
++
++/** 典禮那一年的風雲榜：年榜已歸零就改讀帳本封存的當年快照 */
++function ceremonyRanking(year: number): AnnualRankingManager {
++    const live = AnnualRankingManager.getInstance();
++    if (live.ledger.currentYear <= year) return live;
++    // 舊存檔的帳本年份可能落後典禮年，所以往前找最近一份
++    let key = year;
++    while (key > 1 && !live.ledger.getSnapshot(key)) key -= 1;
++    const past = new AnnualGeneralLedger(key);
++    const snapshot = live.ledger.getSnapshot(key);
++    if (snapshot) past.deserialize({ year: key, ...snapshot, snapshots: {} });
++    return new AnnualRankingManager(live.getConfig() ?? undefined, past);
+ }
+ 
+ /**
+@@ -320,13 +350,15 @@ export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number)
+ export function restoreUnfinishedCeremony(ctx: LobbySeasonPanelsContext): number {
+     const session = services().session;
+     const record = session.lastCeremonyRecord;
+-    const year = unfinishedCeremonyYear(record, session.gameTime.currentYear, session.honorWallSlice().honorWallRecords.map((item) => item.year));
++    const year = unfinishedCeremonyYear(record, session.gameTime.currentYear, session.honorWallSlice().honorWallRecords.filter((item) => item.speechSummaryKey !== CEREMONY_UNWATCHED_MARK).map((item) => item.year));
+     if (!record || year <= 0 || yearEndSettlementOf(session.clanUuid)?.year === year) return 0;
+     const credit = session.canResendYearEndReward(year)
+         ? creditYearEndReward
+         : async () => ({ ok: true, alreadyClaimed: true, silver: 0, gems: 0, silverBalance: null });
+-    settleYearEnd(session.clanUuid, year, () => YearEndRankingService.evaluateYearEndRanking(year,
++    const settlement = settleYearEnd(session.clanUuid, year, () => YearEndRankingService.evaluateYearEndRanking(year,
+         [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit);
++    // 舊版存檔停在「結算了、典禮沒走完」：這裡補做
++    closeYearBooks(ctx, year, settlement.result);
+     return year;
+ }
+ 
+@@ -358,8 +390,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+     const held = yearEndSettlementOf(session.clanUuid);
+     const settlement = held?.year === year ? held : settleYearEndReward(ctx, year);
+     const result = settlement.result;
+-    // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
+-    session.recordYear1Sprint(year, result.playerRank);
++    // 首年目標（PROG-2-10062）：「金榜題名」已在歲末結算記下，這裡判新手滿貫；只多一行賀詞，不動榜單分數與名次
+     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
+     ctx.ceremonyResult = result;
+     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
+@@ -382,10 +413,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+     const pages = yearEndPagesSource(year);
+     panel.setOnFinished(() => {
+         settlement.watched = true;
+-        // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
+-        session.noteLifeAward(fameChampionIds(fameBoards));
+-        void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
+-        void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
++        void session.markYearEndCeremonyWatched(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+         // 回顧與怪怪獎蓋在典禮上面，看完或跳過就露出「收下賞賜」（PROG-2-12406）
+         openYearEndPages(ctx.node, { source: pages, roll: Math.random(), lookup: ctx.panelT, bringToFront: (node) => ctx.bringNodeToFront(node) });
+     });
+@@ -406,7 +434,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
+ /** 典禮三頁要的資料：典禮一收尾帳本就歸零，所以開場時先把數字抄下來 */
+ function yearEndPagesSource(year: number): YearEndSource {
+     const session = services().session;
+-    const ledger = AnnualRankingManager.getInstance().ledger;
++    const ledger = ceremonyRanking(year).ledger;
+     const people = session.roster.map((g) => {
+         const { graduationRating, graduatedSeason } = g as { graduationRating?: string; graduatedSeason?: number };
+         return { id: g.id, name: g.name, graduationRating, graduatedSeason };
+@@ -425,7 +453,7 @@ function yearEndPagesSource(year: number): YearEndSource {
+  */
+ export function buildCeremonyFameBoards(ctx: LobbySeasonPanelsContext, year: number): CeremonyBoard[] {
+     try {
+-        const manager = AnnualRankingManager.getInstance();
++        const manager = ceremonyRanking(year);
+         const roster = services().session.roster;
+         const generals: Record<string, { generalId: string; name: string; isPlayerFaction: boolean; gender: 'M' | 'F' }> = {};
+         for (const g of roster) generals[g.id] = { generalId: g.id, name: g.name, isPlayerFaction: true, gender: g.gender === '女' ? 'F' : 'M' };
+diff --git a/tests/YearEndSettleWithoutCeremony.test.ts b/tests/YearEndSettleWithoutCeremony.test.ts
+new file mode 100644
+index 0000000000..0248a55e04
+--- /dev/null
++++ b/tests/YearEndSettleWithoutCeremony.test.ts
+@@ -0,0 +1,131 @@
++// @spec-source → 年終典禮沒播完就關遊戲：年榜歸零、榮譽牆、人生檔案、首年目標要在歲末結算當下做完
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { AnnualRankingManager } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingManager';
++import { AnnualRankingHook } from '../assets/scripts/core/systems/annual_ranking/AnnualRankingHook';
++import { readJson } from './FirstYearSpringStreet.test';
++
++let opened = 0;
++
++export function createYearEndSettleWithoutCeremonySuite(): TestSuite {
++    const suite = new TestSuite('YearEndSettleWithoutCeremony 典禮沒看也要結清');
++
++    async function withWorld(run: (w: any) => Promise<void>): Promise<void> {
++        const panels = require('../assets/scripts/ui/scenes/lobby/LobbySeasonPanels');
++        services().initialize();
++        const registry = services() as any;
++        const shared = registry.session;
++        const adapter = new MemoryStorageAdapter();
++        const oldConfig = AnnualRankingManager.getInstance().getConfig();
++        AnnualRankingManager.getInstance().setConfig(require('../assets/resources/data/annual-ranking-config.json'));
++        const open = (): any => {
++            const s = new GameSession(5) as any;
++            s.setRosterStore(new InMemoryRosterStore());
++            s.setSaveService(new PlayerSaveService(adapter));
++            s.setGeneralTemplates(readJson('generals'));
++            s.configureFamily(readJson('family-config'));
++            // 每次開檔換一個家族識別：等同重開遊戲（結算暫存是模組層），也不跟別的套件相撞
++            opened += 1;
++            Object.defineProperty(s, 'clanUuid', { value: `cer-test-${opened}` });
++            registry.session = s;
++            return s;
++        };
++        const ctx: any = { panelT: (key: string) => key, generals: [{ id: 'npc-rival', name: 'rival', gender: '男' }], year1Goals: null };
++        try {
++            const session = open();
++            await session.startNewGameWithStarters(5, readJson('generals'));
++            await run({ panels, ctx, open, session, hero: session.roster[0].id });
++        } finally {
++            registry.session = shared;
++            AnnualRankingManager.getInstance().restoreSaveData(null);
++            AnnualRankingManager.getInstance().setConfig(oldConfig as any);
++        }
++    }
++
++    const kills = (id: string, n: number): void => AnnualRankingHook.recordBattle({ generalId: id, kills: n, enemyPower: 0 });
++    const year = async (s: any): Promise<void> => { for (let i = 0; i < 4; i += 1) await s.advanceSeason(); };
++
++    const mineOf = (panels: any, ctx: any, y: number, id: string): any =>
++        panels.buildCeremonyFameBoards(ctx, y).find((b: any) => b.id === 'kills')?.entries.find((e: any) => e.generalId === id);
++    const lifeCount = (s: any, id: string): number => s.lifeProfileOf(id)?.events.filter((e: any) => e.type === 'rewarded').length ?? 0;
++
++    suite.test('歸零後典禮仍讀得到當年風雲榜；重開後資料一樣；重複結算不重做', async () => {
++        await withWorld(async ({ panels, ctx, open, session, hero }) => {
++            kills(hero, 4000);
++            kills('npc-rival', 3000);
++            await year(session);
++            const before = mineOf(panels, ctx, 1, hero);
++            panels.settleYearEndReward(ctx, 1);
++            panels.settleYearEndReward(ctx, 1);
++            const ledger = () => AnnualRankingManager.getInstance().ledger;
++            assert.equals(2, ledger().currentYear);
++            assert.equals(before.score, mineOf(panels, ctx, 1, hero).score);
++            kills(hero, 700);
++            await session.save();
++            // 換家族識別，模擬關掉遊戲後模組層暫存不在
++            const next = open();
++            await next.load();
++            assert.equals(1, panels.restoreUnfinishedCeremony(ctx));
++            assert.equals(before.score, mineOf(panels, ctx, 1, hero).score);
++            assert.equals(700, ledger().getMetric(hero, 'kills.total'), '重開補典禮不清掉新年度戰功');
++            assert.equals(1, next.honorWallSlice().honorWallRecords.length);
++            assert.equals(1, lifeCount(next, hero));
++            await next.markYearEndCeremonyWatched(1);
++            const after = open();
++            await after.load();
++            assert.equals(0, panels.restoreUnfinishedCeremony(ctx), '看完就不再補播');
++        });
++    });
++
++    suite.test('舊版存檔停在「有典禮分數、榮譽牆沒歸檔」：重開時補做', async () => {
++        await withWorld(async ({ panels, ctx, open, session, hero }) => {
++            kills(hero, 4000);
++            await year(session);
++            await session.recordYearEndCeremonyScore(1, 1100);
++            await session.save();
++            const next = open();
++            await next.load();
++            assert.equals(1, panels.restoreUnfinishedCeremony(ctx));
++            assert.equals(2, AnnualRankingManager.getInstance().ledger.currentYear);
++            assert.equals(1, next.honorWallSlice().honorWallRecords.length);
++            assert.equals(1, lifeCount(next, hero));
++            assert.isTrue(mineOf(panels, ctx, 1, hero).score > 0);
++        });
++    });
++
++    suite.test('結算後不開典禮、存檔重開、再過一年：去年的戰功不帶進來，其餘三件不漏', async () => {
++        await withWorld(async ({ panels, ctx, open, session, hero }) => {
++            kills(hero, 4000);
++            await year(session);
++            panels.settleYearEndReward(ctx, 1);
++            await session.save();
++            const next = open();
++            await next.load();
++            kills(hero, 700);
++            kills('npc-rival', 3000);
++            await year(next);
++            const ledger = AnnualRankingManager.getInstance().ledger;
++            const board = panels.buildCeremonyFameBoards(ctx, 2).find((b: any) => b.id === 'kills');
++            const mine = board.entries.find((e: any) => e.generalId === hero);
++            const got = {
++                ledgerKills: ledger.getMetric(hero, 'kills.total'),
++                fameRank: mine.rank,
++                fameScore: mine.score,
++                honorYears: next.honorWallSlice().honorWallRecords.map((r: any) => r.year),
++                life: lifeCount(next, hero),
++                sprint: JSON.stringify(next.year1Goals),
++                silver: next.silverLedger.silverBalance(),
++            };
++            console.log('[cer-repro]', JSON.stringify(got));
++            assert.equals(700, got.ledgerKills);
++            assert.equals(2, got.fameRank);
++            assert.equals('1', got.honorYears.join());
++            assert.equals(1, got.life);
++        });
++    });
++
++    return suite;
++}
