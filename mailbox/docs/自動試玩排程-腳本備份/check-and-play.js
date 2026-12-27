@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const https = require('https');
 const { spawn, spawnSync } = require('child_process');
 
 const ARGS = process.argv.slice(2);
@@ -186,9 +187,20 @@ async function fetchVersion() {
     if (!v) throw new Error('測試用版本檔讀不到');
     return v;
   }
-  const r = await fetch(VERSION_URL, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
+  // 用 https 模組、不用 fetch：fetch 的 keep-alive 連線會讓程序結束不了（排程會卡住）
+  return new Promise((resolve, reject) => {
+    const req = https.get(VERSION_URL, { agent: false, headers: { 'Cache-Control': 'no-cache' } }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode}`)); }
+      let buf = '';
+      res.setEncoding('utf8');
+      res.on('data', (d) => { buf += d; });
+      res.on('end', () => {
+        try { resolve(JSON.parse(buf)); } catch (e) { reject(new Error('version.json 不是合法 JSON')); }
+      });
+    });
+    req.setTimeout(30000, () => req.destroy(new Error('逾時 30 秒')));
+    req.on('error', reject);
+  });
 }
 
 function versionIdOf(raw) {
