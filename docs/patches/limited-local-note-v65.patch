@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/core/gacha/LocalGachaApi.ts b/assets/scripts/core/gacha/LocalGachaApi.ts
+index 2c79e1a9a3..48e98fa53b 100644
+--- a/assets/scripts/core/gacha/LocalGachaApi.ts
++++ b/assets/scripts/core/gacha/LocalGachaApi.ts
+@@ -10,7 +10,7 @@ import type { GachaSystem } from '../systems/GachaSystem';
+ import type { LocalGachaResultEntry, LocalGachaService } from '../services/LocalGachaService';
+ import { GACHA_MENTOR_RARITY_RATES } from '../systems/GachaDraw';
+ import {
+-    gachaPityOf, gachaRatesOf, pickPullCurrency,
++    gachaPityOf, gachaRatesOf, pickPullCurrency, type GachaPityDto,
+     type GachaApi, type GachaApiErrorCode, type GachaCurrencyId, type GachaHistoryEntryDto, type GachaMainPoolConfig,
+     type GachaPoolDto, type GachaPullItemDto, type GachaPullRequestDto, type GachaPullResponseDto, type GachaRarityId, type GachaWalletDto,
+ } from './GachaApi';
+@@ -22,6 +22,17 @@ export const GACHA_DESTINY_MAX = 200;
+ /** 限定池 SSR 中焦點武將占比（規格：SSR 70% 從 Up 抽） */
+ export const GACHA_UP_SHARE_SSR = 0.7;
+ 
++/**
++ * 舊引擎（沒有獎池資料的池）只保證累計每第 50 抽至少 SR，沒有 SSR 保底（GachaDraw.drawGeneralOnce）。
++ * 畫面照實寫：名稱 SR 開頭（十連小字與保底行跟著寫「SR 以上」），進度是距下一個第 50 抽。
++ * 傳承卡池不走這個引擎（抽法未定），維持原顯示。
++ */
++function legacyEnginePity(pool: GachaMainPoolConfig, pullCount: number, lastSsrPull: number): GachaPityDto {
++    if (pool.poolId === 'lineage-card') return gachaPityOf(pool.pityLabel, pullCount, lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
++    const base = gachaPityOf('SR 以上保底進度', pullCount, lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
++    return { ...base, current: pullCount % GACHA_SMALL_PITY };
++}
++
+ export interface LocalGachaApiDeps {
+     system: GachaSystem;
+     service: LocalGachaService;
+@@ -59,7 +70,9 @@ export class LocalGachaApi implements GachaApi {
+             const rewardView = await this._rewardPort(pool.poolId)?.view(pool.poolId) ?? null;
+             const upShowcase = rewardView?.upEntryIds.map((id) => this._deps.showcaseOfUp?.(id) ?? null).find((id) => !!id) ?? null;
+             const pityNow = rewardView ? await this._pityOfNextPull(this._rewardPort(pool.poolId)!, pool, wallet) : null;
+-            const legacyPity = gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX);
++            const legacyPity = rewardView
++                ? gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX)
++                : legacyEnginePity(pool, pity.pullCount, pity.lastSsrPull);
+             result.push({
+                 key: pool.key, poolId: pool.poolId, theme: pool.theme, name: pool.name, sub: pool.sub, badge: pool.badge,
+                 series: pool.series, brief: pool.brief,
+@@ -164,7 +177,7 @@ export class LocalGachaApi implements GachaApi {
+             currency: spentEntry?.c ?? (results[0]?.currencyKey as GachaCurrencyId) ?? pick.currency,
+             spent: spentEntry?.d ?? 0,
+             items, wallet,
+-            pity: gachaPityOf(pool.pityLabel, pity.pullCount, pity.lastSsrPull, GACHA_SMALL_PITY, GACHA_DESTINY_MAX),
++            pity: legacyEnginePity(pool, pity.pullCount, pity.lastSsrPull),
+         };
+     }
+ 
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index 5277e66ef2..168efb0473 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -67,7 +67,7 @@ export function tenNoteOf(dto: Pick<GachaPoolDto, 'pities'> & { pity: Pick<Gacha
+     const nearest = (dto.pities ?? []).slice().sort((a, b) => a.hardAt - b.hardAt)[0];
+     if (!nearest) {
+         // 沒有獎池資料的舊池：保底進度條本身就是 SSR 小保底（pity.max 抽必出），照實寫，不再誤稱 SR 以上
+-        const tier = /^SR/.test(dto.pity.label ?? '') ? 'SR 以上' : 'SSR';
++        const tier = /^SR\b/.test(dto.pity.label ?? '') ? 'SR 以上' : 'SSR';
+         return `第 ${dto.pity.max} 抽必出 ${tier}`;
+     }
+     return `第 ${nearest.hardAt} 抽必出 ${nearest.tier === 'SSR' ? 'SSR' : `${nearest.tier} 以上`}`;
+diff --git a/tests/LimitedLocalPityNote.test.ts b/tests/LimitedLocalPityNote.test.ts
+new file mode 100644
+index 0000000000..a958a67e47
+--- /dev/null
++++ b/tests/LimitedLocalPityNote.test.ts
+@@ -0,0 +1,41 @@
++/**
++ * 沒接伺服器時走舊抽取引擎的池（限定池）：只保證第 50 抽至少 SR，畫面不可寫「必出 SSR」。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LocalGachaApi } from '../assets/scripts/core/gacha/LocalGachaApi';
++import { tenNoteOf } from '../assets/scripts/ui/core/GachaApiTexts';
++
++function apiAt(pullCount: number, poolId: string): LocalGachaApi {
++    const pool = { key: 'limited', poolId, pityLabel: 'SSR 保底進度', currencies: ['gems'], singleCost: 150, tenCost: 1500, name: '', sub: '', badge: '', series: '', brief: '', theme: '', showcaseGeneralId: null };
++    return new LocalGachaApi({
++        system: { pool: () => ({ poolType: 'standard' }) },
++        service: {
++            getPoolPityState: () => ({ pullCount, lastSsrPull: 0 }),
++            getOpenLimitedWindow: () => null,
++            ratesOf: () => ({ SSR: 0.03, SR: 0.1, R: 0.87 }),
++            getCurrencyAmount: () => 0,
++        },
++        pools: () => [pool],
++        candidates: () => [],
++        reward: () => null,
++    } as never);
++}
++
++export function createLimitedLocalPityNoteSuite(): TestSuite {
++    const suite = new TestSuite('LimitedLocalPityNote（舊引擎保底文字）');
++    suite.test('舊引擎池：十連小字寫 SR 以上，保底名稱不寫 SSR，進度是距第 50 抽', async () => {
++        const api = apiAt(53, 'limited-pool');
++        (api as unknown as { getWallet: () => Promise<unknown> }).getWallet = async () => ({ gems: 0 });
++        const [dto] = await api.listPools(0);
++        assert.equals('第 50 抽必出 SR 以上', tenNoteOf(dto));
++        assert.equals('SR 以上保底進度', dto.pity.label);
++        assert.equals(3, dto.pity.current);
++    });
++    suite.test('傳承卡池不走舊引擎，維持原顯示', async () => {
++        const api = apiAt(0, 'lineage-card');
++        (api as unknown as { getWallet: () => Promise<unknown> }).getWallet = async () => ({ gems: 0 });
++        const [dto] = await api.listPools(0);
++        assert.equals('SSR 保底進度', dto.pity.label);
++    });
++    return suite;
++}
