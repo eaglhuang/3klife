@@ -73,7 +73,7 @@ export function createWorldCityOwnerCodeSuite(): TestSuite {
     });
 
     suite.test('城數增加：舊字串（61 字）照舊讀，新加的城用開局表', () => {
-        const base = { ...startCityOwners('sili'), newcity: 'wei' };
+        const base: Record<string, string> = { ...startCityOwners('sili'), newcity: 'wei' };
         const grown = [...CITY_ORDER, 'newcity'];
         const decoded = decodeCityOwners(SILI_STRING, base, grown);
         assert.equals('wei', decoded!.newcity);
