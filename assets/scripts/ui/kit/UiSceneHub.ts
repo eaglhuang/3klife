@@ -415,7 +415,7 @@ function buildEntrance(root: Node, section: HubSection, entrance: HubEntrance, w
     }
     const material = uiMaterial(node);
     if (entrance.pips) drawPips(sign, entrance.pips, -h / 2 + px(14));
-    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips'] });
+    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips', 'Ropes'] });
     // 掛牌用兩條細繩吊著（畫在牌子上緣往上）
     const ropes = uiNode(sign, 'Ropes').addComponent(Graphics);
     ropes.strokeColor = ROPE;
