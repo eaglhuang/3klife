@@ -1,0 +1,12 @@
+{
+  "task": "1228-a 出征編制載入失敗提示",
+  "requests": [
+    {
+      "key": "ui.sortie.load_failed",
+      "zhTW": "載入失敗，再試一次",
+      "screen": "大廳提示",
+      "maxWidth": 12,
+      "note": "按出征時招式定義等載不到；再按一次會重載"
+    }
+  ]
+}

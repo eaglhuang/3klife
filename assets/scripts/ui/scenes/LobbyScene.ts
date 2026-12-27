@@ -138,7 +138,6 @@ import { GAME_SESSION_EVENTS, GameSession, type AddGeneralsResult, type ClanPres
 import { buildSageRemarks, remarkRandomOf } from '../../core/systems/SageRemarks';
 import { SAGES } from '../../core/systems/SageDivination';
 import { hallTimeLabelText, seasonDisplayText, seasonStartText } from '../core/SeasonTexts';
-import { SeasonHudController } from '../core/SeasonHudController';
 import { TreasuryStatusController } from '../core/TreasuryStatusController';
 import { buildSandtableStatusLabel } from '../../core/systems/SandtableStatus';
 import type { YearReport } from '../../core/systems/YearReport';
@@ -592,7 +591,7 @@ function lobbyBlockingScreens(orientation: string): string[] {
     return [
         orientation === 'portrait' ? 'shop-choose-screen' : 'shop-main-screen', GACHA_SCREEN_ID,
         'bloodline-mirror-loading-screen', 'bloodline-mirror-awakening-screen', 'bloodline-mirror-ascension-screen', 'bloodline-mirror-unowned-screen',
-        'lobby-season-hud-screen', 'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
+        'lobby-city-hub-screen', 'lobby-officer-page-screen', 'rank-progress-screen', 'lobby-officer-hud-screen',
         'nurture-flow-screen', 'lobby-hall-screen', 'year1-goals-screen',
         'daughter-route-screen', 'marriage-proposal-screen', 'prisoner-disposal-screen',
     ];
@@ -662,7 +661,6 @@ export class LobbyScene extends Component {
     /** UIID.LobbyMain 的空節點：只當城池層（季節 HUD、城池底欄）的開關，沒有自己的畫面 */
     private _cityLayerNode: Node | null = null;
     private _gachaHost: UIScreenPreviewHost | null = null;
-    private _seasonHud: SeasonHudController<UIScreenPreviewHost> | null = null;
     /** 府庫常駐小條（PROG-2-10838） */
     private _treasuryStatus: TreasuryStatusController | null = null;
     private _cityHubHost: UIScreenPreviewHost | null = null;
@@ -2125,7 +2123,13 @@ export class LobbyScene extends Component {
             nameOf: (id) => session.mindNameOf(id),
             markRead: (id) => session.markMindRequestRead(id),
             resolve: (id, accept) => session.resolveMindRequest(id, accept),
-            bringToFront: (node) => { if (mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) this._bringNodeToFront(node); },
+            bringToFront: (node) => {
+                if (!mayRaiseAboveCeremony(Boolean(this._ceremonyHost?.node.active))) return;
+                this._bringNodeToFront(node);
+                // 日報開著時入口不可浮在報紙上（會蓋住「派人出去」）
+                const daily = this._coreUx?.openDailyNode();
+                if (daily) this._bringNodeToFront(daily);
+            },
             // 季報紀要（首年前幾季的任務回報、市井奇遇併進信箱，PROG-2-10068）
             digest: () => session.seasonDigest,
             lookup: (key, ...args) => services().i18n.t(key, ...args),
@@ -2947,6 +2951,7 @@ export class LobbyScene extends Component {
 
     private _openNurtureHub(openAt?: string): void {
         const parent = this._lobbyHallHost?.node.parent ?? this.node;
+        this._stopNurtureReturn();
         this._closeNurtureHub();
         this._closeSecondaryOverlayHosts();
         this._nurtureHub = mountNurtureHub(parent, {
@@ -2963,7 +2968,7 @@ export class LobbyScene extends Component {
                     gold: wallet.gold,
                     gems: wallet.gems,
                     food: session.military.food,
-                    missionCount: peekOrientation() === 'portrait' ? portraitMissionBadgeCount(this._portraitMissionSections()) : 0,
+                    missionCount: portraitMissionBadgeCount(this._portraitMissionSections()),
                     menuDot: this._coreUxWire().hasDot(),
                 };
             },
@@ -3194,7 +3199,7 @@ export class LobbyScene extends Component {
         return { ok: true };
     }
 
-    /** 季度 HUD：以 UCUF JSON（lobby-season-hud-screen）執行期組裝，顯示「第 N 年 M 季」與推進入口 */
+    /** 常駐資源狀態與城池選單刷新（見 lobby/LobbySeasonHud） */
     private async _mountSeasonHud(): Promise<void> { return seasonHud.mountSeasonHud(this._seasonHudCtx); }
 
     /** 存檔從備份還原時提示玩家（PROG-2-1000）：文案走 i18n，事件由 GameSession.load() 發出 */
@@ -4881,6 +4886,7 @@ export class LobbyScene extends Component {
             bringNodeToFront: (node) => scene._bringNodeToFront(node),
             enterBattle: () => scene._enterBattle(),
             onClickEnterBattle: () => scene.onClickEnterBattle(),
+            demandSortieMount: () => scene._mountScheduler?.demand('SortieSetup') ?? Promise.resolve(),
             get sortieFromBattleEntry() { return scene._sortieFromBattleEntry; }, set sortieFromBattleEntry(v) { scene._sortieFromBattleEntry = v; },
             onSortieCancelled: () => { scene._yearEndPrep = null; },
             get sortieHost() { return scene._sortieHost; }, set sortieHost(v) { scene._sortieHost = v; },
@@ -4899,11 +4905,8 @@ export class LobbyScene extends Component {
         this._seasonHudCtxCache = {
             get node() { return scene.node; },
             get sessionEventUnsubscribers() { return scene._sessionEventUnsubscribers; },
-            mountPreviewScreenHost: (hostName, screenId, bindings, retain) => scene._mountPreviewScreenHost(hostName, screenId, bindings, retain),
-            onClickAdvanceSeason: () => scene._onClickAdvanceSeason(),
             refreshCityHub: () => scene._refreshCityHub(),
             ensureWidget: (node) => scene._ensureWidget(node),
-            get seasonHud() { return scene._seasonHud; }, set seasonHud(v) { scene._seasonHud = v; },
             get treasuryStatus() { return scene._treasuryStatus; }, set treasuryStatus(v) { scene._treasuryStatus = v; },
             get seasonReportPanel() { return scene._seasonReportPanel; }, set seasonReportPanel(v) { scene._seasonReportPanel = v; },
         };
@@ -7506,6 +7509,7 @@ export class LobbyScene extends Component {
         const targets = [
             ...hosts.flatMap((host) => (host?.node?.isValid ? [{ node: host.node, close: () => { host.node.active = false; } }] : [])),
             ...(this._missionScreensRef?.backTargets() ?? []),
+            ...(this._nurtureHub ? [{ node: this._nurtureHub.node, close: () => this._closeNurtureHub() }] : []),
         ];
         for (const target of targets) {
             const node = target.node;
@@ -9811,7 +9815,7 @@ export class LobbyScene extends Component {
         // 城池主視覺（CityHubHost）整頁透明，吃點擊會蓋住上方 HUD 與底欄推進鈕；只有它的按鈕要收點擊
         // 彈窗／全螢幕 host 必須吃掉點擊，避免點空白或按鈕邊緣穿透到底層大廳與武將
         // 選主將／選卡組是大廳底層的小卡，不是彈窗：整頁透明 host 若吃點擊，會蓋住左上主將頭像等底下可點的東西（頭像點擊說話 PROG-2-9885）
-        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'SeasonHudHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
+        const nonBlockingHosts = new Set(['LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'Year1GoalsHost', 'LeadSelectHost', 'DeckSelectHost', 'NetworkStatusHost']);
         if (BlockInputEvents && !nonBlockingHosts.has(hostName) && !hostNode.getComponent(BlockInputEvents)) {
             hostNode.addComponent(BlockInputEvents);
         }
@@ -11177,12 +11181,7 @@ export class LobbyScene extends Component {
                 layer.active = true;
                 this._bringNodeToFront(layer);
                 this._refreshWalletPreviewState();
-                const seasonHudHost = this._seasonHud?.host;
-                if (seasonHudHost) {
-                    seasonHudHost.node.active = true;
-                    this._bringNodeToFront(seasonHudHost.node);
                     this._refreshSeasonHud();
-                }
                 if (this._cityHubHost) {
                     this._cityHubHost.node.active = true;
                     this._bringNodeToFront(this._cityHubHost.node);
@@ -11218,10 +11217,6 @@ export class LobbyScene extends Component {
             },
             hide: () => {
                 layer.active = false;
-                const seasonHudHost = this._seasonHud?.host;
-                if (seasonHudHost) {
-                    seasonHudHost.node.active = false;
-                }
                 if (this._cityHubHost) {
                     this._cityHubCategory = null;
                     this._refreshCityHub(); // 子選單若暫放在大廳上層，收起並搬回
