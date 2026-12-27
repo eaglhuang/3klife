@@ -1,0 +1,71 @@
+diff --git a/assets/resources/data/stage-rematch.json b/assets/resources/data/stage-rematch.json
+index c038755d9..b83ac7340 100644
+--- a/assets/resources/data/stage-rematch.json
++++ b/assets/resources/data/stage-rematch.json
+@@ -2,2 +2,17 @@
+   "note": "舊地新戰：第 4 年冬起六關全破後，每季輪一關換敵將、兵種、天氣。era 是大約活躍年代（西元），未查證（憑一般史事印象）；只列成年武將。",
++  "overrides": {
++    "15": { "enemy": "guan-yu" },
++    "16": { "weather": "FOG" },
++    "20": { "enemy": "zhang-fei" },
++    "22": { "enemy": "zhang-liao" },
++    "24": { "enemy": "guan-yu" },
++    "25": { "enemy": "zhang-liao" },
++    "27": { "enemy": "xu-huang" },
++    "29": { "troops": ["cavalry"] },
++    "30": { "enemy": "zhang-fei" },
++    "35": { "weather": "WINDY" },
++    "36": { "weather": "FOG" },
++    "37": { "enemy": "guan-yu" },
++    "38": { "enemy": "zhang-fei" }
++  },
+   "stages": [
+diff --git a/assets/scripts/core/systems/StageRematch.ts b/assets/scripts/core/systems/StageRematch.ts
+index 1041e4a86..2ac990710 100644
+--- a/assets/scripts/core/systems/StageRematch.ts
++++ b/assets/scripts/core/systems/StageRematch.ts
+@@ -14,2 +14,4 @@ export interface RematchConfig {
+     stages: RematchStageConfig[];
++    /** 勝率調整：指定某一季（totalSeasons）的敵將、天氣、兵種；沒寫的照輪替 */
++    overrides?: Record<string, { enemy?: string; weather?: string; troops?: string[] }>;
+ }
+@@ -66,3 +68,4 @@ export function buildRematchEncounter<T extends RematchBase>(id: string, encount
+     if (!base || !stage) return null;
+-    const troops = TROOP_SETS[parsed.season % TROOP_SETS.length];
++    const override = config.overrides?.[parsed.season];
++    const troops = override?.troops ?? TROOP_SETS[parsed.season % TROOP_SETS.length];
+     const out: T = {
+@@ -73,3 +76,3 @@ export function buildRematchEncounter<T extends RematchBase>(id: string, encount
+         enemyInitialDeployment: (base.enemyInitialDeployment ?? []).map((d, i) => ({ ...d, type: troops[i % troops.length] })),
+-        weather: stage.weathers[Math.floor(parsed.season / 6) % stage.weathers.length],
++        weather: override?.weather ?? stage.weathers[Math.floor(parsed.season / 6) % stage.weathers.length],
+     };
+@@ -104,5 +107,7 @@ export function rematchIdFor(input: {
+     const pool = stage.enemies.filter((e) => !unavailable.has(e.generalId));
+-    if (!pool.length) return null;
+-    const enemy = pool[Math.floor(totalSeasons / config.stages.length) % pool.length];
+-    return `${won}${stage.stageId}~${enemy.generalId}`;
++    // 指定的敵將已入冊或在押時，退回輪替
++    const fixed = config.overrides?.[totalSeasons]?.enemy;
++    const enemy = fixed && !unavailable.has(fixed) ? fixed
++        : pool[Math.floor(totalSeasons / config.stages.length) % pool.length]?.generalId;
++    return enemy ? `${won}${stage.stageId}~${enemy}` : null;
+ }
+diff --git a/tests/StageRematch.test.ts b/tests/StageRematch.test.ts
+index b4e461a75..bf9114893 100644
+--- a/tests/StageRematch.test.ts
++++ b/tests/StageRematch.test.ts
+@@ -62,2 +62,13 @@ export function createStageRematchSuite(): TestSuite {
+ 
++    suite.test('指定季的覆寫生效；指定敵將已入冊時退回輪替；覆寫敵將都是成年武將', () => {
++        for (const o of Object.values(config.overrides ?? {})) if (o.enemy) assert.isTrue((byId.get(o.enemy)?.age ?? 0) >= 18, o.enemy);
++        const cleared = new Set(six);
++        const at15 = (un: string[] = []) => rematchIdFor({ config, year: 4, season: 4, totalSeasons: 15, cleared, unavailable: new Set(un) })!;
++        assert.equals('guan-yu', parseRematchId(at15())!.enemyGeneralId);
++        assert.equals('pang-de', parseRematchId(at15(['guan-yu']))!.enemyGeneralId);
++        assert.equals('FOG', buildRematchEncounter('rematch~16~theme-night-ruxu~li-dian', encounters, config)!.weather);
++        const cavalry = buildRematchEncounter('rematch~29~theme-ambush-bowang~wei-yan', encounters, config)!;
++        assert.isTrue(cavalry.enemyInitialDeployment!.every((d) => d.type === 'cavalry'));
++    });
++
+     return suite;
