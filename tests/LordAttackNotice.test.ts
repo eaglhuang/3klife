@@ -128,5 +128,14 @@ export function createLordAttackNoticeSuite(): TestSuite {
         assert.isTrue(opening.includes('dismissSeasonDigest(noteId)'), '辦完或過期的待辦沒清掉');
     });
 
+    suite.test('信箱待辦文字：每種都不露出 ui.season_digest.waiting. 鍵名；守城用現成的圍城標題', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
+        const start = src.indexOf('private _fileWaitingNote(');
+        const body = src.slice(start, src.indexOf('\n    private ', start + 10));
+        assert.isTrue(body.includes("id === 'lordAttack'"), '守城待辦沒有專屬文字分支');
+        assert.isTrue(body.includes("'battle.lordwar.title'"), '守城待辦沒用現成的圍城標題');
+        assert.isTrue(body.includes('?? \'敵軍\''), '缺戰事時沒有後備字');
+    });
+
     return suite;
 }

@@ -9921,7 +9921,12 @@ export class LobbyScene extends Component {
     private _fileWaitingNote(ids: readonly string[]): void {
         const session = services().session;
         const season = session.gameTime.totalSeasonsElapsed;
-        const notes = ids.map((id) => ({ ...buildSheetDigestNote('report', season, seasonText(session.gameTime), [services().i18n.t(`ui.season_digest.waiting.${id}`)]), id: `waiting-${id}-${season}` }));
+        const i18n = services().i18n;
+        // lordAttack 沒有待辦專屬字串，沿用守城窗標題「{0}圍城」（缺戰事時用後備字）
+        const textOf = (id: string): string => id === 'lordAttack'
+            ? i18n.tr('battle.lordwar.title', '{0}圍城', session.pendingLordDefense()?.nationName ?? '敵軍')
+            : i18n.t(`ui.season_digest.waiting.${id}`);
+        const notes = ids.map((id) => ({ ...buildSheetDigestNote('report', season, seasonText(session.gameTime), [textOf(id)]), id: `waiting-${id}-${season}` }));
         if (session.fileSeasonDigest(notes) === 0) return;
         void session.save().catch(() => undefined);
         this._mindPanel?.refresh();
