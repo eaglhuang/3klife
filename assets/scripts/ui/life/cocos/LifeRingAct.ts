@@ -95,8 +95,12 @@ export interface RingActOptions {
     onDone: () => void;
 }
 
+/** 正在播的那一段：一次只播一段 */
+let playing: (() => void) | null = null;
+
 /** 玩家對武將 */
 export function playRingAct(o: RingActOptions): RingActHandle {
+    playing?.(); // 上一段還在就直接收掉（不補它的收尾），免得兩段疊在一起、第一段收不掉
     const root = uiNode(o.parent, 'LifeRingAct');
     root.setPosition(o.x, o.y, 0);
     const s = 24 * o.unit;
@@ -140,6 +144,7 @@ export function playRingAct(o: RingActOptions): RingActHandle {
     const timer = { t: 0 };
     const close = (): void => {
         done = true;
+        if (playing === close) playing = null;
         Tween.stopAllByTarget(timer);
         if (root.isValid) root.destroy();
     };
@@ -149,6 +154,7 @@ export function playRingAct(o: RingActOptions): RingActHandle {
         o.onDone();
     };
     tween(timer).delay(MEET_SEC + HOLD_SEC).call(finish).start();
+    playing = close;
     return { root, skip: finish, close };
 }
 

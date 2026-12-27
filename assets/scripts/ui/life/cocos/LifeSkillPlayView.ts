@@ -15,6 +15,7 @@ import { PART_ART, partArtColor } from './SkillPlayPartArt';
 import type { PartArtSpec } from './SkillPlayPartArt';
 import type { ShapeStyle } from './SkillPlayShapes';
 import { fitLabel, makeLabel, newUiNode, placeBox, holdTexture, dropUnusedTexture } from './LifeUiKit';
+import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
 import type { Translate } from './LifePanelView';
 
 const C_TEXT = new Color(255, 255, 255, 255);
@@ -119,8 +120,13 @@ export class LifeSkillPlayView {
                 placeBox(ln, a.fx * aw + a.fw * aw / 2 - lw / 2, (a.fy + a.fh) * ah + 2, lw, 30);
                 const lb = makeLabel(ln, 'Text', 24, new Color(250, 240, 215, 255));
                 lb.string = t(a.labelKey);
+                // 英文長標籤（如潑墨「放手」提示）窄框單行太小：換行、框往上加高
+                if (uxNeedsLatinWrap(lb.string, 24, lw - 8)) {
+                    lb.enableWrapText = true;
+                    ln.getComponent(UITransform)!.height = 60;
+                }
                 const ol = lb.node.addComponent(LabelOutline); ol.color = new Color(30, 30, 40, 255); ol.width = 3;
-                fitLabel(lb, lw, 30, 4);
+                fitLabel(lb, lw, lb.enableWrapText ? 60 : 30, 4);
             }
         }
         for (const c of entry.def.controls) {

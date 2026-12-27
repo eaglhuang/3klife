@@ -91,6 +91,7 @@ import { StreetPairMenuView } from './StreetPairMenuView';
 import type { StreetLineBubblePayload } from '../StreetBubbleEvents';
 import type { Translate } from './LifePanelView';
 import { makeBox, makeLabel, placeBox, fitLabel } from './LifeUiKit';
+import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { venueCommands } from '../LifeVenueCommand';
 import { syncCommandMarker } from './LifeCommandMarker';
@@ -1153,6 +1154,7 @@ export class StreetQHeadProto extends Component {
         this.popupVenue!.string = this.venueName(a.venue);
         this.popupLastId = null;
         this.popupLine!.string = this.nextLine();
+        this.wrapPopupLine();
         this.refreshDoButton();
         this.popup.active = true;
     }
@@ -1175,11 +1177,14 @@ export class StreetQHeadProto extends Component {
         if (this.popupHandle !== INVALID_HANDLE) this.anim.play(this.popupHandle, 'nod');
         this.popupSeed++;
         this.popupLine!.string = this.nextLine();
+        this.wrapPopupLine();
     }
 
     private venueAction(): VenueAction | null {
         if (!this.popupActor) return null;
-        return venueActionFor(charPopupJson.venueActions as unknown as Record<string, VenueAction>, this.popupActor.venue);
+        const session = services().session;
+        return venueActionFor(charPopupJson.venueActions as unknown as Record<string, VenueAction>, this.popupActor.venue,
+            session.isAdultHousehold() && session.isAdultGeneral(this.popupActor.cast.id));
     }
 
     /** 依所在店面刷新第三顆按鈕的字（沒有可做的事就隱藏） */
@@ -1202,6 +1207,13 @@ export class StreetQHeadProto extends Component {
         this.popupLastId = r.id;
         const reply = this.tOr(r.key, r.zh);
         this.popupLine!.string = this.lineBlocked(this.popupActor, reply) ? this.nextLine() : reply;
+        this.wrapPopupLine();
+    }
+
+    /** 英文回話比框寬太多時換行（框高 120 夠三行）；中日文維持單行縮字 */
+    private wrapPopupLine(): void {
+        const line = this.popupLine!;
+        line.enableWrapText = uxNeedsLatinWrap(line.string, line.fontSize, 312);
     }
 
     /** 看看他在做什麼：顯示所在店面，並把名字泡泡拉出來 */

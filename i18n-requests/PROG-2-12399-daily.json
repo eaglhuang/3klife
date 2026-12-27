@@ -47,7 +47,7 @@
       "key": "ui.dispatch.sub",
       "zhTW": "挑一件事，再挑一個人",
       "screen": "daily-dispatch",
-      "maxWidth": 12,
+      "maxWidth": 13,
       "note": "派遣頁標題下的說明"
     },
     {
@@ -68,7 +68,7 @@
       "key": "ui.dispatch.reward",
       "zhTW": "帶回{0} {1} 上下",
       "screen": "daily-dispatch",
-      "maxWidth": 9,
+      "maxWidth": 12,
       "note": "{0}=資源名 {1}=大約數量；實際會依派誰去增減"
     },
     {
@@ -173,14 +173,14 @@
       "key": "ui.dispatch.noOne",
       "zhTW": "現在沒有人手，等他們回來或休息好再派。",
       "screen": "daily-dispatch",
-      "maxWidth": 24,
+      "maxWidth": 26,
       "note": "沒有人可派時的說明，可折兩行"
     },
     {
       "key": "ui.dispatch.hint",
       "zhTW": "派出去的人回來後，日報會告訴你。",
       "screen": "daily-dispatch",
-      "maxWidth": 20,
+      "maxWidth": 26,
       "note": "派遣頁下方一行小字"
     }
   ]

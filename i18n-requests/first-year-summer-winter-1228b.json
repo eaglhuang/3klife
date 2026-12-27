@@ -1,0 +1,33 @@
+{
+  "task": "first-year-summer-winter-1228b",
+  "requests": [
+    {
+      "key": "year1.first.summer_story",
+      "zhTW": "這一季的正事做完了。可帶一位少年到茶館聽說書",
+      "screen": "lobby-year1-card",
+      "maxWidth": 24,
+      "note": "第一年夏天本季做完時的指路（介面提示，非台詞）"
+    },
+    {
+      "key": "year1.first.summer_story_short",
+      "zhTW": "可帶少年到茶館聽說書",
+      "screen": "lobby-year1-card",
+      "maxWidth": 13,
+      "note": "同上，直版第二行短句"
+    },
+    {
+      "key": "year1.first.winter_gift",
+      "zhTW": "做件手藝送給認識的少年當年禮，再推進季節",
+      "screen": "lobby-year1-card",
+      "maxWidth": 24,
+      "note": "第一年冬天歲末結算前的提示（介面提示）"
+    },
+    {
+      "key": "year1.first.winter_gift_short",
+      "zhTW": "送份年禮，再推進季節",
+      "screen": "lobby-year1-card",
+      "maxWidth": 13,
+      "note": "同上，直版第二行短句"
+    }
+  ]
+}

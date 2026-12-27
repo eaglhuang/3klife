@@ -1,0 +1,29 @@
+{
+  "task": "PROG-first-year-age-1228b",
+  "translations": {
+    "en": {
+      "life.work.errand.pay": "{0} earned {1} silver for the house",
+      "life.work.errand.enter.left": "Work\n{0} silver · {1} left",
+      "life.work.errand.enter.nobody": "Work · {0} silver\nNeeds a retainer here",
+      "ui.mission.block.underage": "Not old enough yet",
+      "year1.first.learn.errand_guild": "Work at the guild, or learn a craft",
+      "year1.first.work.summer_guild": "Practice a craft, or work at the guild"
+    },
+    "ja": {
+      "life.work.errand.pay": "{0}が銀{1}を稼いで家に入れた",
+      "life.work.errand.enter.left": "働いて稼ぐ\n銀{0}・残り{1}回",
+      "life.work.errand.enter.nobody": "働いて稼ぐ 銀{0}\n家臣が店に必要",
+      "ui.mission.block.underage": "まだ受けられる年ではない",
+      "year1.first.learn.errand_guild": "組合で働くか、店で技を一度学ぶ",
+      "year1.first.work.summer_guild": "夏に技を磨くか、組合で働く"
+    },
+    "zh-CN": {
+      "life.work.errand.pay": "{0}领到工钱 {1} 银两，收进家里",
+      "life.work.errand.enter.left": "打工赚钱\n工钱{0}银两 剩{1}次",
+      "life.work.errand.enter.nobody": "打工赚钱 工钱{0}银两\n要有家臣在店里",
+      "ui.mission.block.underage": "还不到能接的年纪",
+      "year1.first.learn.errand_guild": "到公会打工，或到店里学一次手艺",
+      "year1.first.work.summer_guild": "夏天练成一次手艺，或到公会打工"
+    }
+  }
+}

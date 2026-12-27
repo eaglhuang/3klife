@@ -2,12 +2,13 @@
  * AvatarRelease.test.ts — 武將頭像一張一張載、離開就還。
  * 用真的 ResourceManager（只把 cc 的 resources.load 換成假資產），量它的持有數。
  */
-import { resources, ScrollView, Sprite, UITransform } from 'cc';
+import { Node, resources, ScrollView, Sprite, UITransform } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
 import { ResourceManager } from '../assets/scripts/core/systems/ResourceManager';
 // require：靜態 import 會把清單畫面拉進 tsc，既有的 cc 型別宣告缺項會跟著報錯
 const { GeneralListComposite } = require('../assets/scripts/ui/components/GeneralListComposite');
+const { WorldWarShowLayer } = require('../assets/scripts/ui/world/WorldWarShowLayer');
 import { GeneralQuickViewComposite } from '../assets/scripts/ui/components/GeneralQuickViewComposite';
 
 interface FakeAsset { path: string; refs: number; addRef(): void; decRef(): void }
@@ -133,6 +134,36 @@ const ids = (n: number): string[] => Array.from({ length: n }, (_, i) => `gen-${
 
 export function createAvatarReleaseSuite(): TestSuite {
     const suite = new TestSuite('AvatarRelease（武將頭像離開就還）');
+
+    suite.test('大地圖戰事演出：換下一隊就還上一位主將的頭像，整層銷毀歸零', () => withWorld(async (world) => {
+        // cc 替身的節點少了建圖用的幾支，這裡只補本測試走到的部分
+        const proto = Node.prototype as unknown as Record<string, unknown>;
+        const saved = ['addChild', 'removeAllChildren', 'setPosition', 'setScale', 'isValid'].map((key) => [key, Object.getOwnPropertyDescriptor(proto, key)] as const);
+        type Tree = { children: Tree[]; parent: Tree | null };
+        proto.addChild = function (this: Tree, child: Tree) { child.parent = this; this.children.push(child); };
+        // 和引擎一樣只摘下、不銷毀
+        proto.removeAllChildren = function (this: Tree) { this.children.splice(0).forEach((c) => { c.parent = null; }); };
+        proto.setPosition = proto.setPosition ?? (() => undefined);
+        proto.setScale = proto.setScale ?? (() => undefined);
+        proto.isValid = true;
+        const army = new Node('army');
+        const layer = Object.create(WorldWarShowLayer.prototype) as Record<string, unknown> & { _buildArmy(s: unknown): void };
+        layer._army = army;
+        layer._head = null;
+        layer._disposed = false;
+        layer._buildArmy({ attackerId: 'a', officerId: 'gen-1' });
+        await settle();
+        assert.equals(1, world.holders());
+        layer._buildArmy({ attackerId: 'a', officerId: 'gen-2' });
+        await settle();
+        assert.equals(1, world.holders());
+        layer._buildArmy({ attackerId: 'a', officerId: null });
+        await settle();
+        assert.equals(0, world.holders());
+        assert.equals(0, world.engineRefs());
+        // 原本沒有的要刪掉，留一個 undefined 會蓋掉別的測試自己補的方法
+        saved.forEach(([key, own]) => { if (own) Object.defineProperty(proto, key, own); else delete proto[key]; });
+    }));
 
     suite.test('清單捲到底再捲回頂：借用數回到起點，看得到的圖仍有效', () => withWorld(async (world) => {
         const list = makeList(ids(40));

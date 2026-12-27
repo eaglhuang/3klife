@@ -1,5 +1,5 @@
 {
-  "season_show.banner.entry": "{season} nears. World affairs—",
+  "season_show.banner.entry": "{season} nears. World news—",
   "season_show.demo.season": "Winter",
   "season_show.btn.skipSeg": "Skip Part",
   "season_show.btn.skipAll": "Skip All",
@@ -14,7 +14,7 @@
   "season_show.more": "{n} more",
   "season_show.headline.title": "Headlines",
   "season_show.reveal.confirmed": "This was later confirmed.",
-  "season_show.reveal.refuted": "Just a false rumor.",
+  "season_show.reveal.refuted": "A false rumor.",
   "season_show.closeup.detail": "Report",
   "season_show.rumor.truth": "Word is {kind} in {city}.",
   "season_show.rumor.flip": "Rumor: {kind} in {city}, outcome reversed.",

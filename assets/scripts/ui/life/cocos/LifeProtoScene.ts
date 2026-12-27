@@ -13,6 +13,7 @@
  */
 import { isRingBlocked } from '../LifeRingGate';
 import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
@@ -286,6 +287,7 @@ import { LifeTimeTint } from './LifeTimeTint';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
 import { fitLabel, hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor, onTapButton } from './LifeUiKit';
+import { uxNeedsLatinWrap } from '../../coreux/UxDraw';
 import { SwipeHintShapeCache, swipeHintRadius } from '../LifeSwipeHintShape';
 import { SpriteTintTargetBox } from './LifeTintTargets';
 import { StreetFirstVisitHud } from './StreetFirstVisitHud';
@@ -309,7 +311,7 @@ import { isMinorAge, passerbyFreeFromMinor, passerbyShownIn, passerbyZhOnly } fr
 import { shopkeeperSpeaker, type ShopkeeperGeneralLines } from '../../../core/dialogue/ShopkeeperLines';
 import { UxPage } from '../../coreux/UxPage';
 import { SHOP_ROSTER_FIGURE_MAX, shopRosterPlayIcon, shopRosterScreen, type ShopRosterDirect, type ShopRosterView } from '../../coreux/ShopRosterLayout';
-import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
+import { shopEntryFlags, shopEntryIconOf, shopEntryItems, shopEntryPages, shopRosterMode, shopRosterRoute, setStorytellerSeasonSource, storytellerRuleOf, type StorytellerRule, type ShopEntryItem, type ShopRosterRoute } from '../LifeShopEntryKinds';
 import { weddingGuestActions, weddingGuestWindow } from '../../coreux/WeddingGuestLayout';
 import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
@@ -319,7 +321,6 @@ import {
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
 import lifeShopConsumeJson from '../../../../resources/data/life-shop-consume.json';
-import lifeStorytellerJson from '../../../../resources/data/life-storyteller-listen.json';
 import lifeWorkshopJson from '../../../../resources/data/life-workshop-labor.json';
 import lifeMarketTradeJson from '../../../../resources/data/life-market-trade.json';
 import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.json';
@@ -346,17 +347,17 @@ function workshopRuleOf(venueId: string): WorkshopRule | null {
     return file.venues[venueId] ?? null;
 }
 
-/** 學堂說書規則（life-storyteller-listen.json）：聽書加指定技能經驗，每季次數上限 */
-type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number };
-function storytellerRuleOf(venueId: string): StorytellerRule | null {
-    return (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues[venueId] ?? null;
-}
+setStorytellerSeasonSource(() => {
+    const session = services().session;
+    return session.isReworkSave?.() === true && session.gameTime.currentYear === 1 ? session.gameTime.currentSeason : null;
+});
 
 /** 店面消費規則（life-shop-consume.json）；kind 決定選單動詞（food 吃東西、tea 品茶） */
 type ConsumeShopRule = ShopConsumeRule & { kind?: string };
 function consumeRuleOf(venueId: string): ConsumeShopRule | null {
     return (lifeShopConsumeJson as { shops: Record<string, ConsumeShopRule> }).shops[venueId] ?? null;
 }
+import { firstYearFlowConfig } from '../../../core/systems/FirstYearFlow';
 import { clampMood, consumeAtShop, type ShopConsumeRule } from '../../../core/life/ShopConsume';
 import cookingShopJson from '../../../../resources/data/life-cooking-shop.json';
 import { cookingRewardOf, cookingShopOf, type CookingShopCfg, type CookingShopFile } from '../../../core/life/cooking/CookingShopBridge';
@@ -1415,7 +1416,11 @@ export class LifeProtoScene extends Component {
             this.sceneLineBg.active = true;
             this.sceneLineLeft = 4;
         };
-        const speak = (): void => { void lines.line(who, 'greet', 'normal').then(show); };
+        // 帶上聽話的人：未成年武將在場，店主不邀酒
+        const speak = (listener = this.actors.find((a) => a.sceneId === venueId)): void => {
+            const listenerId = listener ? this.realIdOfActor(listener.id) : undefined;
+            void lines.line({ ...who, listenerId }, 'greet', 'normal').then(show);
+        };
         // 武將在店裡先說，店主隔 2.5 秒後對他說（12/17 店主檔有這家店的句就用，沒有退回路人池）
         const generalLines = this.shopGeneralLines ?? (this.shopGeneralLines = services().dialogue.shopkeeperGeneralLineSource());
         const greetWith = (present: Actor): void => {
@@ -1423,7 +1428,7 @@ export class LifeProtoScene extends Component {
             const sayToGeneral = (): void => {
                 if (epoch !== this.shopGreetEpoch) return;
                 void generalLines.line(this.realIdOfActor(present.id), venueId)
-                    .then((text) => (text ? show(text) : speak()));
+                    .then((text) => (text ? show(text) : speak(present)));
             };
             this.scheduleOnce(sayToGeneral, 2.5);
         };
@@ -3866,6 +3871,7 @@ export class LifeProtoScene extends Component {
     private onAvatarTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
         if (!a || this.streetGift || this.marriagePage || this.streetEncounter?.busy) return;
+        if (this.ringAct) { this.ringAct.skip(); return; } // 和點街景一樣：演出中點頭像先收尾
         if (this.isShopInterior()) this.onVenueFigureTap(id); else this.onPersonTapped(a);
     }
 
@@ -4234,6 +4240,8 @@ export class LifeProtoScene extends Component {
                 venueCommands.assign(a.id, o.venueId);
                 this.applySnapshot(false);
                 this.firstGuide?.notify('dropped_venue');
+                // 第一年夏天拖少年進茶館：裡面有人也要能開選單聽書
+                if (storytellerRuleOf(o.venueId)?.firstYearSeason !== undefined && this.isFirstYearYouth(a.id)) this.openVenueChoice(a, o.venueId);
                 return;
             }
             case 'item_look':
@@ -5068,12 +5076,15 @@ export class LifeProtoScene extends Component {
     /** 臨時提示：借用底部場景台詞條顯示一句話（約 4 秒後由既有計時收掉） */
     private showHintLine(text: string): void {
         this.sceneLineLabel.string = text;
+        const lineW = this.sceneLineLabel.node.getComponent(UITransform)?.width ?? 0;
+        this.sceneLineLabel.enableWrapText = lineW > 0 && uxNeedsLatinWrap(text, this.sceneLineLabel.fontSize, lineW);
         this.sceneLineLabel.node.active = true;
         this.sceneLineBg.active = true;
         this.sceneLineLeft = 4;
     }
 
     private hideSceneLine(): void {
+        this.sceneLineLabel.enableWrapText = false;
         this.sceneLineLabel.node.active = false;
         this.sceneLineBg.active = false;
     }
@@ -5440,10 +5451,17 @@ export class LifeProtoScene extends Component {
         else this.chatter.queue(generalId, this.practiceSceneId);
     }
 
+    private isFirstYearYouth(lifeId: string): boolean {
+        return firstYearFlowConfig().youthIds.includes(this.realIdOfActor(lifeId));
+    }
+
     /** 店家入口清單（舊對話框與店門頁共用，順序與內容同舊版）。kind：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉；不屬於這個分支回傳 null */
     private shopEntryButtons(venueId: string): ShopEntry[] | null {
         const hasArt = !!this.registry.getScene(venueId)?.hasArt;
-        const person = this.actors.find((x) => x.arrived && x.sceneId === venueId) ?? null;
+        const here = this.actors.filter((x) => x.arrived && x.sceneId === venueId);
+        // 茶館聽書開著時，店裡有少年就算在少年身上
+        const youth = storytellerRuleOf(venueId)?.firstYearSeason !== undefined ? here.find((x) => this.isFirstYearYouth(x.id)) : undefined;
+        const person = youth ?? here[0] ?? null;
         const spots = this.practiceSpots.filter(({ spot }) => spot.sceneId === venueId && spot.skillId !== 'tofu');
         // 入口種類與順序由純函式決定（同一份設定；店門頁路線也用它）；這裡只負責把每顆接上動作
         const items = shopEntryItems({ venueId, hasPerson: !!person, hasArt, practiceSpotIds: spots.map(({ spot }) => spot.skillId) });
@@ -5562,7 +5580,7 @@ export class LifeProtoScene extends Component {
                 const label = this.tOrZh('life.storyteller.listen', '聽書（說書說唱經驗 +{0}）').replace('{0}', String(story.exp));
                 out.push({ id: 'story_listen', label, onTap: () => this.listenStory(a, venueId, story) });
             }
-            out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
+            if (story.lecture !== false) out.push({ id: 'story_enter', label: this.tOrZh('life.storyteller.enter', '進去講書'), onTap: () => this.onStorytellerEnter() });
         }
         const work = workshopRuleOf(venueId);
         if (work) {
@@ -6225,7 +6243,9 @@ export class LifeProtoScene extends Component {
         void session.markGeneralFirstMet(generalId);
         void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
             .then((pick) => {
-                if (pick?.text && this.isValid) services().event.emit('SHOW_TOAST', { message: pick.text, duration: 3 });
+                // 第一年略過後本人沒有別句：改用通用招呼
+                const text = pick?.text ?? (isFirstYearLineSkipActive() ? services().i18n.t('story.first_year_meet.fallback') : '');
+                if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
             });
     }
 
@@ -6339,6 +6359,7 @@ export class LifeProtoScene extends Component {
             this.h = cs.height;
             this.streetActs.stopAll();
             this.closeSpotList?.();
+            if (this.streetGift) this.closeStreetGift(); // 送禮列按舊尺寸排的，轉向直接收起（沒開就別動停步狀態）
             this.relayout();
             this.reseatActors();
             if (this.practiceSceneId) this.applySceneArt(this.practiceSceneId); // 直橫切換要換底圖

@@ -1,0 +1,12 @@
+{
+  "task": "outing-roster-1228b",
+  "requests": [
+    {
+      "key": "ui.outing.board.none_free",
+      "zhTW": "現在沒有能派的武將",
+      "screen": "outing",
+      "maxWidth": 18,
+      "note": "出巡任務板：名冊有人但全部派不出去"
+    }
+  ]
+}

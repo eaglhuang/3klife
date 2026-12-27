@@ -1,4 +1,5 @@
 // @spec-source → cloud/D-quality battle-resume-gate-1228b
+import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { readFileSync } from 'fs';
 import { TestSuite, assert } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
@@ -109,11 +110,12 @@ export function createBattleResumeFixSuite(): TestSuite {
         const g = globalThis as { location?: unknown };
         const before = g.location;
         try {
+            setPreviewUrlSwitches(true);
             g.location = { search: '?battleResume=1' };
             assert.isTrue(battleResumeEnabled());
             g.location = { search: '?x=1' };
             assert.isFalse(battleResumeEnabled());
-        } finally { g.location = before; }
+        } finally { setPreviewUrlSwitches(false); g.location = before; }
     }, null));
 
     return suite;

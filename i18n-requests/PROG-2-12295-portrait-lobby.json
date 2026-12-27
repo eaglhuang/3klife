@@ -89,7 +89,7 @@
       "key": "ui.portrait.menu.item.settings",
       "zhTW": "設定",
       "screen": "lobby-hall-screen",
-      "maxWidth": 3,
+      "maxWidth": 4,
       "note": "☰ 面板列：重用標題畫面設定視窗"
     },
     {
@@ -187,7 +187,7 @@
       "key": "ui.portrait.rotate.hint",
       "zhTW": "轉不動？請先關掉手機的直向鎖定",
       "screen": "lobby-hall-screen",
-      "maxWidth": 18,
+      "maxWidth": 21,
       "note": "遮罩副句：提醒關掉直向鎖定"
     },
     {

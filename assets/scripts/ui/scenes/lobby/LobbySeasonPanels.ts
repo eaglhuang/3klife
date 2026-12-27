@@ -60,6 +60,8 @@ export interface LobbySeasonPanelsContext {
     openNurtureHub(): void;
     /** 和大廳的推進季節鈕同一條路 */
     advanceSeason(): void;
+    /** 打開還沒看的阿米名帖 */
+    showAmiLetters(): void;
     bringNodeToFront(node: Node): void;
     isOpeningInProgress(): boolean;
     showLockReason(action: string, lock: LobbyActionLock): void;
@@ -266,6 +268,10 @@ export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     }
     if ((action as string) === 'season') {
         ctx.advanceSeason();
+        return;
+    }
+    if ((action as string) === 'letters') {
+        ctx.showAmiLetters();
         return;
     }
     const session = services().session;

@@ -2,6 +2,9 @@
  * BattleResume.test.ts — 戰鬥中途暫存：中斷後在新的控制器上重播，結果與沒中斷相同
  */
 import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
+import { BATTLE_RESUME_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/BattleResumeHeldBack';
+import * as fs from 'fs';
+import * as path from 'path';
 import { EVENT_NAMES, Faction, TroopType } from '../assets/scripts/core/config/Constants';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { BattleJournal, battleStateDigest, replayBattleJournal, type BattleRandomPort } from '../assets/scripts/battle/shared/BattleJournal';
@@ -359,6 +362,12 @@ export function createBattleResumeSuite(): TestSuite {
         const first = battleResumeSaveKeyOfSession(session, 'a');
         session.startNewGame(12);
         assert.notEquals(first, battleResumeSaveKeyOfSession(session, 'a'));
+    });
+
+    suite.test('同步伺服器認得前，已結算編號不上傳', () => {
+        assert.isTrue(BATTLE_RESUME_HELD_BACK_ROOTS.includes('lastBattleClaimId'));
+        const loader = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'core', 'managers', 'ServiceLoader.ts'), 'utf8');
+        assert.isTrue(loader.includes('unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())'));
     });
 
     return suite;

@@ -40,7 +40,7 @@
       "key": "ui.gacha.result.tap_hint",
       "zhTW": "點「新」武將的頭像，聽他說話",
       "screen": "gacha-pull-result",
-      "maxWidth": 18,
+      "maxWidth": 24,
       "note": "卡片下方提示；「新」與小標同字"
     },
     {

@@ -792,7 +792,8 @@ export function createAcademyTrainingEngineSuite(): TestSuite {
         const golden: GoldenPin = {
             'world-alpha': { stats: { str: 63, lea: 132, int: 128, pol: 93, cha: 98 }, turn: 36, energy: 18, chronicles: 29 },
             'world-beta': { stats: { str: 99, lea: 135, int: 116, pol: 89, cha: 84 }, turn: 36, energy: 16, chronicles: 19 },
-            'world-gamma': { stats: { str: 76, lea: 147, int: 111, pol: 128, cha: 77 }, turn: 36, energy: 39, chronicles: 19 },
+            // world-gamma 原本抽到釀酒事件；年齡不明改抽別件（1228-b 年齡閘），所以這一列不再是 v13 原值
+            'world-gamma': { stats: { str: 79, lea: 129, int: 124, pol: 102, cha: 66 }, turn: 36, energy: 19, chronicles: 22 },
         };
         const prevMood = ACADEMY_MOOD_STAGES.enabled;
         const anecdote = ACADEMY_EXAM_ANECDOTE_DATA as unknown as { enabled?: boolean };

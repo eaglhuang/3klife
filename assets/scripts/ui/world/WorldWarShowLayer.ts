@@ -22,7 +22,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { MaterialPlate } from '../components/MaterialPlate';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { mountUiButton } from '../kit/UiButton';
 import { nationName } from './anim/WorldMapNationNames';
 import { cityName } from './anim/WorldMapCityNames';
@@ -381,6 +382,9 @@ export class WorldWarShowLayer {
     /** 步騎一隊＋攻方旗；有主將才放頭像 */
     private _buildArmy(s: WarScene): void {
         const army = this._army!;
+        // removeAllChildren 不會銷毀節點：上一位主將的頭像要在這裡還
+        const oldHead = this._head?.node;
+        if (oldHead?.isValid) { this._head!.spriteFrame = null; dropBorrow(oldHead); }
         army.removeAllChildren();
         army.active = true;
         (army.getComponent(UIOpacity) ?? army.addComponent(UIOpacity)).opacity = 255;
@@ -423,7 +427,8 @@ export class WorldWarShowLayer {
         head.setPosition(-13, 30, 0);
         const sp = head.addComponent(Sprite);
         this._head = sp;
-        void loadGeneralAvatar(s.officerId, false).then((frame) => {
+        const officerId = s.officerId;
+        void borrowInto(head, () => borrowGeneralAvatar(officerId, false)).then((frame) => {
             if (!frame || this._disposed || this._head !== sp || !sp.isValid) return;
             sp.spriteFrame = frame;
             fitSpriteToSize(sp, 22, 22);

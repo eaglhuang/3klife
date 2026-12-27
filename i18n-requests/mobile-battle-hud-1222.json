@@ -12,7 +12,7 @@
       "key": "battle.strategist.unassigned",
       "zhTW": "未派軍師",
       "screen": "battle",
-      "maxWidth": 6,
+      "maxWidth": 7,
       "note": "戰場軍師 HUD 的參謀位置沒派出征參謀官時顯示；執行行為「未派軍師\\n執行：守城戰」，不寫智力。"
     },
     {

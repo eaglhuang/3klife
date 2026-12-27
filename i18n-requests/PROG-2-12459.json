@@ -89,7 +89,7 @@
       "key": "ui.deployForm.unit.SHIELD",
       "zhTW": "盾兵",
       "screen": "deploy_formation",
-      "maxWidth": 2,
+      "maxWidth": 3,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {
@@ -110,14 +110,14 @@
       "key": "ui.deployForm.unit.SIEGE",
       "zhTW": "攻城",
       "screen": "deploy_formation",
-      "maxWidth": 2,
+      "maxWidth": 3,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     },
     {
       "key": "ui.deployForm.unit.MEDIC",
       "zhTW": "醫護",
       "screen": "deploy_formation",
-      "maxWidth": 2,
+      "maxWidth": 3,
       "note": "出征編制頁新版用字；{0} 為代入的名字或數字。"
     }
   ]
