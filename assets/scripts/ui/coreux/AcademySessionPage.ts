@@ -1,8 +1,8 @@
 // @spec-source → 學府修業主畫面（巡檢-2218）；派工 12/17 傳承組；PROG-2-12624 訓練結算動畫與說明鈕
 /**
- * AcademySessionPage — 學府修業主畫面的接線函式（開關預設關）。
+ * AcademySessionPage — 學府修業主畫面的接線函式。
  *
- * 開關 ACADEMY_SESSION_COREUX_ON 為 false 時回 null，舊修業畫面照走。
+ * enabled 為 false 時回 null，不開頁。訓練音效也由本頁播（AcademySessionSfx）。
  * 休息／修習交給宿主執行，完成後宿主可再呼叫 page.render() 重畫；暫離會關閉本頁並通知宿主。
  * 接點由 a0ad 統一插入（見 N\大廳接點-1217.md）。
  *
@@ -11,12 +11,15 @@
  * 舊的 tween 回呼看到代數不符就直接返回，飄字節點一併銷毀，不會殘留或重複觸發。
  * 右上「？」開說明面板，開著時其他按鈕不動作。
  */
+import { startTapTooSoon } from './AcademyTrainDock';
 import { Color, Label, Node, Tween, tween, UIOpacity, UITransform } from 'cc';
 import { ACADEMY_MOBILE_UI_ON, type AcademyMobileData, type AcademyStatKey, type LessonSceneInput } from './AcademyMobileTypes';
 import { academyMobileEligible, academyMobileScreen, academyMobileToastTopRatio, lessonPlaque, type MobileArt } from './AcademyMobileLayout';
 import { MobileRainbowFx } from './AcademyMobileFx';
 import { academyMobilePanelScreen } from './AcademyMobilePanels';
 import { headOf, courseIconOf, sceneOf, studentHeadOf, studentHeroOf, studentShadowOf } from './AcademyMobileArt';
+import { academyMentorGainOf } from '../../core/systems/nurture/AcademyTrainingEngine';
+import { services } from '../../core/managers/ServiceLoader';
 import { openAcademyLessonScene } from './AcademyMobileLessonScene';
 import { splitLessonGain, type LessonMentorInput } from './AcademyLessonSplit';
 import { academySessionScreen, type AcademySessionFxView, type SessionChipAnchor } from './AcademySessionLayout';
@@ -30,14 +33,13 @@ import { sessionHelpModel, sessionTextLookup } from './AcademySessionHelp';
 import { UxPage, type UxPageSize } from './UxPage';
 import type { UxFrame, UxItem } from './UxDraw';
 import { UX_TEXT } from './UxStyle';
+import { AcademySessionSfx, type AcademyAudioPort } from './AcademySessionSfx';
 import { toggleAcademyHelp } from '../core/AcademyHelpButton';
 import { markWidePage } from '../core/SelfRedrawingScreens';
 import { setAcademyMobileToastOn, setAcademyMobileToastTopRatio } from '../../core/systems/ToastPlacement';
 
-/** 總開關：預設關 */
+/** openAcademySessionPage 的 enabled 預設值；大廳固定傳 true */
 export const ACADEMY_SESSION_COREUX_ON = false;
-/** 學府上課直屏旗標：預設開（第40版無頭驗收通過）；關閉時 LobbyScene 走原 ui-spec 畫面，行為不變 */
-export const ACADEMY_SESSION_PORTRAIT_ON = true;
 
 export interface AcademySessionPageHost {
     /** 從現有修業狀態取要顯示的內容 */
@@ -52,6 +54,8 @@ export interface AcademySessionPageHost {
     onAct(action: string): void;
     /** 最近一次訓練的真實結果（宿主由 sessionReadout.lastTrainFx 讀）；沒有接就不顯示判語 */
     lastTrain?: () => IAcademyTrainFx | null;
+    /** 音效出口；沒給就靜音 */
+    audio?: AcademyAudioPort;
     /** 按「暫離（進度保留）」：關閉本頁 */
     onLeave(): void;
     onClosed?: () => void;
@@ -90,11 +94,11 @@ interface MobileTrainPre {
 const TRAIN_REPEAT_MS = 1500;
 
 /** 訓練前快照：從目前選中的課取預估；沒選課、沒手機版資料回 null */
-function captureTrainPre(input: AcademySessionInput): MobileTrainPre | null {
+function captureTrainPre(input: AcademySessionInput, stat?: string): MobileTrainPre | null {
     const m = input.extra?.mobile;
-    const sel = input.extra?.courses.find((c) => c.selected);
-    if (!m || !sel) return null;
-    const c = m.courses.find((x) => x.stat === sel.stat);
+    const picked = stat ?? input.extra?.courses.find((c) => c.selected)?.stat;
+    if (!m || !picked) return null;
+    const c = m.courses.find((x) => x.stat === picked);
     if (!c) return null;
     return {
         mobile: m, stat: c.stat, name: c.name,
@@ -114,6 +118,7 @@ export function openAcademySessionPage(
     if (!enabled) return null;
 
     const fx = new SessionTrainFx();
+    const sfx = host.audio ? new AcademySessionSfx(host.audio, host.lastTrain?.() ?? null) : null;
     let helpOpen = false;
     /** 按下修習時的宿主狀態快照；狀態一改變，表示這次訓練結果已到，才開始動畫 */
     let ghosts: TrainGhost[] = [];
@@ -126,6 +131,8 @@ export function openAcademySessionPage(
     let menuOpen = false;
     /** 上一次送出 train 的時間（連點只送一次） */
     let trainSentAt = 0;
+    /** 最近一次換課的時間（開始上課防連點） */
+    let pickedAt = 0;
     /** 橫拿商店的扣點跳動：按學習時記下點數，重畫時點數變少才開始跳 */
     let buyFrom: number | null = null;
     let spend: AcademyShopSpend | undefined;
@@ -177,8 +184,16 @@ export function openAcademySessionPage(
         clock = null;
     };
 
+    /** 上課與爆發演出期間快訊先扣著，演完依序補播 */
+    let quiet = false;
+    const quietToasts = (on: boolean): void => {
+        if (on === quiet) return;
+        quiet = on;
+        try { services().event.emit('TOAST_SUPPRESS', { on }); } catch { /* 服務未啟動 */ }
+    };
+
     /** 收掉上課演出（離頁、切橫式、返回、頁面銷毀）；不再觸發 onDone */
-    const disposeLesson = (): void => flow.dispose();
+    const disposeLesson = (): void => { flow.dispose(); quietToasts(false); };
     const disposeMobileFx = (): void => {
         const fxLayer = rainbowFx;
         rainbowFx = null;
@@ -192,6 +207,8 @@ export function openAcademySessionPage(
         const total = failed ? 0 : (deltas.find((d) => d.stat === pre.stat)?.amount ?? 0);
         const after = post.stats.find((x) => x.stat === pre.stat)?.value ?? pre.before + total;
         const split = splitLessonGain(pre.stat, total, pre.base, pre.mentors);
+        const fxNow = host.lastTrain?.() ?? null;
+        const mentorGain = fxNow && fxNow.stat === pre.stat && fxNow.gain === total ? academyMentorGainOf(fxNow) : null;
         settleBonus = Math.max(0, split.total - split.base);
         const lessonInput: LessonSceneInput = {
             studentId: post.studentId,
@@ -203,6 +220,7 @@ export function openAcademySessionPage(
             title: pre.name,
             plaque: lessonPlaque(host.lookup, pre.stat, pre.name, pre.mobile.facilityLevel ?? 0),
             failed,
+            ...(mentorGain !== null ? { mentorGain } : {}),
             split,
             extraGains: deltas.filter((d) => d.stat !== pre.stat && d.amount > 0).map((d) => ({ stat: d.stat as AcademyStatKey, amount: d.amount })),
             before: pre.before,
@@ -213,12 +231,14 @@ export function openAcademySessionPage(
             ...(pre.mood && input.extra?.mood ? { mood: { before: pre.mood, after: { id: input.extra.mood.id, label: input.extra.mood.label } } } : {}),
         };
         lessonPortrait = portraitNow;
-        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { if (!inDraw) page.render(); });
+        quietToasts(true);
+        flow.playLesson(lessonInput, pre.mobile, (i, done) => openAcademyLessonScene(page.node, i, done), () => { quietToasts(false); if (!inDraw) page.render(); });
     };
 
     /** 取消進行中的結算動畫：作廢代數、停 tween、清飄字；之後舊回呼都不再動畫面 */
     const cancelFx = (): void => {
         flow.cancel();
+        quietToasts(false);
         fx.cancel();
         verdict = null;
         stopClock();
@@ -375,6 +395,7 @@ export function openAcademySessionPage(
 
     const page: UxPage = createPage(parent, 'AcademySessionPage', ({ width, height, insets, portrait }: UxPageSize) => {
         const input = host.load();
+        sfx?.sync(host.lastTrain?.() ?? null);
         portraitNow = portrait;
         // 橫拿的說明面板畫在新版面裡；直拿的說明走覆蓋面板
         mobileNow = academyMobileEligible(true, input.extra, portrait && helpOpen, ACADEMY_MOBILE_UI_ON);
@@ -404,6 +425,8 @@ export function openAcademySessionPage(
         menuOpen = false;
         if (action === 'leave') {
             disposeMobileFx();
+            // 學府的提示不帶到大廳：先清掉（含演出中扣著的），宿主離頁後要出的快訊不受影響
+            try { services().event.emit('HIDE_TOAST', {}); } catch { /* 服務未啟動 */ }
             cancelFx();
             page.hide();
             page.node.destroy();
@@ -424,8 +447,13 @@ export function openAcademySessionPage(
             if (block) host.toast?.(block === 'GRADUATED' ? sessionText(host.lookup, 'ui.academy.mobile.lock_graduated', '已結業') : sessionText(host.lookup, 'ui.academy.flow.sess.blocked', '請先完成清談或事件，才能訓練或休息'));
             return;
         }
+        // 第一次入學的第一堂課點一下就練（tapCourse 直接送訓練）：這一下也要記快照，才有上課演出與爆發
+        const direct = action.startsWith('course:') && host.load().extra?.tapTrains ? action.slice(7) : undefined;
+        const trains = !!direct || trainPressOf(action) === 'train';
+        if (action.startsWith('course:') && !direct) pickedAt = Date.now();
+        else if (trains && !direct && startTapTooSoon(Date.now(), pickedAt)) return;
         // 「開始」與「修習」是同一件事：上一下還沒有結果時，連點不再送（也不打斷已排好的演出）
-        if (action === 'train') {
+        if (trains) {
             const now = Date.now();
             if (flow.pending && now - trainSentAt < TRAIN_REPEAT_MS) return;
             trainSentAt = now;
@@ -434,8 +462,8 @@ export function openAcademySessionPage(
         cancelFx();
         stopSpend();
         if (action.startsWith('shopbuy:')) buyFrom = host.load().extra?.mobile?.knowledge ?? null;
-        if (trainPressOf(action) === 'train') {
-            flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load()) : null);
+        if (trains) {
+            flow.arm(JSON.stringify(host.load()), readLast(), mobileNow ? captureTrainPre(host.load(), direct) : null);
         }
         host.onAct(action);
         page.render();

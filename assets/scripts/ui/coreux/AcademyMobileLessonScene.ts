@@ -12,6 +12,7 @@
  * 所以 onDone 被呼叫時全螢幕擋點擊的節點已經不在。呼叫端之後再呼叫 handle.dispose() 無作用，也安全。
  * 圖以專屬標籤向 ResourceManager 借用，離開時只還自己借的（不動別人共用的頭像）。
  */
+import { mentorRingLit } from './AcademyMobileTypes';
 import {
     BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, sys,
     LabelOutline, tween, Tween, UIOpacity, UITransform,
@@ -59,6 +60,9 @@ const TITLE_H = 72;
 const SETTLE_H = 64;
 /** 直拿人物上方要讓出的高（課名卡＋頭上泡泡與彈字） */
 const ACTOR_HEADROOM = 8 + TITLE_H + 120;
+/** 上課頂牌的紅帶（分鏡） */
+const PLAQUE_RED = '#b23a2e';
+
 /** 「+N 友情」彈字色（與選課頁陪練加成同色） */
 const FRIEND_TINT = '#1f6fc4';
 
@@ -245,7 +249,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     let holdMs = 0;
     const clock = new LessonClock(() => { reached = true; });
     clock.setSpeed(speed);
-    const hasBurst = !input.failed && input.split.mentors.some((m) => m.burst && m.amount > 0);
+    const hasBurst = !input.failed && input.split.mentors.some((m) => mentorRingLit(m) && m.amount > 0);
 
     const loadFrame = (paths: readonly string[]): Promise<SpriteFrame | null> => {
         if (paths.length === 0) return Promise.resolve(null);
@@ -279,7 +283,6 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     // ── 角色（腳底錨點，同一地面線；學員在左稍後、陪練在右前）──
     const stage = mk(root, 'Stage', W, H);
     const actors: Actor[] = [];
-    let studentNode: Node | null = null;
     let studentReady: Promise<unknown> = Promise.resolve();
     const mentors = input.split.mentors.filter((m) => m.amount > 0 || m.burst).slice(0, W > H ? LESSON_WIDE_MAX_MENTORS : LESSON_PORTRAIT_MAX_MENTORS);
     // 結算條貼在按鈕列上方；腳底線放在條上緣之上，避免蓋住人物腳
@@ -288,7 +291,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const lay = lessonStageLayout(W, H, inset, { barW: barWidthOf, barH, btnW: BTN_W, btnH: BTN_H, mentors: mentors.length, headroom: ACTOR_HEADROOM });
     const { u, btnY, barY, groundY } = lay;
 
-    const makeActor = (id: string, burst: boolean, spot: LessonActorSpot, student?: { gender?: string | null; age?: number | null }): Actor => {
+    const makeActor = (id: string, burst: boolean, spot: LessonActorSpot, student?: { gender?: string | null; age?: number | null }, name = ''): Actor => {
         const { x, y: footY, h, maxW } = spot;
         const node = mk(stage, 'Actor_' + id, Math.min(h * 0.7, maxW), h, x, footY);
         node.getComponent(UITransform)!.setAnchorPoint(0.5, 0);
@@ -296,7 +299,6 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         op.opacity = 255;
         // 陪練沒有替代畫面：圖都載不到就整個不畫（節點先停用，載到圖才啟用），不畫問號或色塊
         if (!student) node.active = false;
-        else studentNode = node;
         // 成果時的星光（畫一次，之後只改透明度與縮放）
         const star = mk(node, 'Star', h * 0.2, h * 0.2, 0, h * 0.95);
         const starOp = star.addComponent(UIOpacity);
@@ -348,14 +350,21 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
             void loadFrame(chibiOf(id)).then((f) => {
                 if (f) {
                     const ratio = Math.min(1.2, ratioOf(f, 0.8));
-                    const wd = Math.min(h * ratio, maxW);
+                    // 直拿 Q 版放大：圖四周留白多，寬度可吃到鄰格一些
+                    const wd = Math.min(h * ratio, maxW * (W > H ? 1 : 1.4));
                     addSprite(f, wd, wd / ratio, 0);
                     return null;
                 }
                 return loadFrame(headOf(id).filter((p) => p.indexOf('unknown_avatar') < 0)).then((hf) => {
-                    if (!hf) return null;
-                    // 只有頭像：不畫色塊身體，免得看起來像藍色方塊
-                    addSprite(hf, h * 0.55, h * 0.55, h * 0.4);
+                    if (!alive) return null;
+                    // 沒有 Q 版身體：用頭像圓框站在地面線上（不留浮空的頭）；連頭像都沒有就框裡寫名字
+                    const d = Math.min(h * 0.55, maxW);
+                    disc(node, 'FrameShadow', d / 2, 0, d / 2 - d * 0.05, SKIN.shadow);
+                    disc(node, 'Frame', d / 2, 0, d / 2, SKIN.gold);
+                    disc(node, 'FrameInner', d * 0.45, 0, d / 2, SKIN.white);
+                    node.active = true;
+                    if (hf) addSprite(hf, d * 0.82, d * 0.82, d * 0.09);
+                    else mkLabel(node, 'Name', Array.from(name).slice(0, 4).join(''), Math.round(d * 0.2), hex(SKIN.ink), 0, d / 2, d * 0.86);
                     return null;
                 });
             });
@@ -366,9 +375,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
 
     // 站位由版面決定：直拿格狀並排不重疊，橫拿一排
     const student = makeActor(input.studentId, false, lay.actors[0], { gender: input.studentGender, age: input.studentAge });
-    mentors.forEach((m, i) => { makeActor(m.id, m.burst, lay.actors[i + 1]); });
-    // 橫拿陪練與學員相鄰可能交疊：學員站最前面
-    if (studentNode && W > H) (studentNode as Node).setSiblingIndex(stage.children.length - 1);
+    mentors.forEach((m, i) => { makeActor(m.id, m.burst, lay.actors[i + 1], undefined, m.name); });
 
     // 道具與反應：疊在自己的角色正上方（後面的角色道具不蓋到前面的人）
     const rigs: LessonActRig[] = actors.map((a, idx) => {
@@ -404,8 +411,8 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
     const plaque = input.plaque ?? input.title;
     const titleW = Math.min(viewW - 16, Math.max(200, Math.ceil(uxTextWidth(plaque, 26)) + 112));
     // 橫拿的頂牌靠左上（分鏡格 2），直拿置中
-    const titleX = W > H ? -W / 2 + inset.left + (8 + titleW / 2) * u : centerX;
-    const titleNode = panel(root, 'Title', titleW, TITLE_H, CARD, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
+    const titleX = -W / 2 + inset.left + (8 + titleW / 2) * u;
+    const titleNode = panel(root, 'Title', titleW, TITLE_H, { ...CARD, fill: PLAQUE_RED }, true, titleX, H / 2 - inset.top - (8 + TITLE_H / 2) * u);
     titleNode.setScale(u, u, 1);
     disc(titleNode, 'IconRing', 28, -titleW / 2 + 40, -2, SKIN.white);
     disc(titleNode, 'IconDisc', 25, -titleW / 2 + 40, -2, statHex);
@@ -420,7 +427,7 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         });
     };
     flatIcon(titleNode, 52, -titleW / 2 + 40, -2);
-    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.ink), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
+    shrink(mkLabel(titleNode, 'Text', plaque, 26, hex(SKIN.white), -titleW / 2 + 80, -2, titleW - 94, true), titleW - 94);
 
     // ── 頭上的心情泡泡與想的課（心情沒資料就不畫心情；失敗不畫想課泡泡）──
     // 文字一律由 input.tr 取（鍵＋zh 預設值）；字串在 relabel() 統一設定，語系切換時重套
@@ -543,9 +550,10 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         bonusLabel.node.setPosition(-lineW / 2 + headW + 4, rowY, 0);
         shrink(bonusLabel, lineW - headW - 4);
     };
-    const barTargetX = lay.barX;
-    // 數字飛進結算條時落在進度條上
-    const barTargetY = barY + trackY * u;
+    // 數字飛向結算條但停在條外（橫拿停左緣、直拿停上緣），不壓到條上的字
+    const barLeft = lay.barX - (barW / 2) * u;
+    const barTargetX = W > H ? barLeft - 40 * u : lay.barX;
+    const barTargetY = W > H ? barY + trackY * u : barY + (barH / 2 + 30) * u;
 
     // 數字上升的天花板：課名卡下緣再往下 12 px（與課名卡同一座標系）
     const titleCeilingY = H / 2 - inset.top - (8 + TITLE_H) * u - 12 * u;
@@ -592,7 +600,9 @@ function openLessonStage(parent: Node, input: LessonSceneInput, onDone: () => vo
         op.opacity = 0;
         l.node.active = false;
         const spot = floatSpots[i];
-        return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX: spot.x, fromY: spot.y, text, size };
+        // 橫拿：冒出的位置也留在結算條左邊
+        const fromX = W > H ? Math.min(spot.x, barLeft - floatBoxes[i].halfW) : spot.x;
+        return { node: l.node, op, halo: halo.node, haloOp, label: l, source: c.source, value: c.value, fromX, fromY: spot.y, text, size };
     });
 
     // ── 「+N 友情」：學員頭上獨立藍字，上升淡出 ──

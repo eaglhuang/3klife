@@ -127,7 +127,7 @@ export function burstStage(W: number, H: number, count: number): BurstStage {
             homes,
             // 出發點＝選課畫面右上那一排教官大頭
             cards: homes.map((_, i) => pt(hw - 86 - (homes.length - 1 - i) % 5 * 56, -hh + 34)),
-            total: pt(0, 100), bannerY: -118,
+            total: pt(-165, -80), bannerY: -118,
             area: { x0: -200, y0: -140, x1: 200, y1: 130 },
         };
     }
@@ -211,7 +211,9 @@ export function burstHeadAt(cfg: BurstConfig, stage: BurstStage, i: number, t: n
         y = at.y;
         r = R * 1.2 * lerp(1, 0.55, u);
         rot = -u * 540;
-        for (let j = 0; j < 9; j++) trail.push(path(clamp01(u - 0.55 + (0.55 * j) / 8)));
+        // 橫拿的星星軌跡要從出發點一路連到大頭（分鏡格 3）
+        const [n, span] = stage.wide ? [14, 1] : [9, 0.55];
+        for (let j = 0; j < n; j++) trail.push(path(clamp01(u - span + (span * j) / (n - 1))));
     }
     return { visible: t < b + cfg.fly, x, y, r, rot, sx, sy, shaking, flying, k, trail };
 }
@@ -407,4 +409,37 @@ export function burstCameraAt(cfg: BurstConfig, t: number): BurstCamera {
         dy: amp * 0.8 * Math.sin(fi * 3.7),
         zoom: Math.max(zoom, 1 + (2.4 * amp) / 330),
     };
+}
+
+/** 「教官 +N」字牌：大字出現時從教官那邊飛到大字下方（橫拿停在左側），之後停住 */
+export function burstMentorTagAt(cfg: BurstConfig, stage: BurstStage, t: number): { visible: boolean; x: number; y: number; scale: number } {
+    const from = pt(
+        stage.homes.reduce((a, p) => a + p.x, 0) / stage.homes.length,
+        stage.homes.reduce((a, p) => a + p.y, 0) / stage.homes.length,
+    );
+    const to = stage.wide ? pt(-175, 45) : pt(stage.total.x, Math.min(stage.total.y + 125, stage.hh - 60));
+    const v = t - cfg.show;
+    const k = easeOut(clamp01(v / 0.45));
+    return { visible: v >= 0, x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k), scale: 1 + 0.35 * (1 - clamp01((v - 0.45) / 0.25)) };
+}
+
+export interface BurstStar { x: number; y: number; r: number; alpha: number }
+
+/** 橫拿分鏡格 3 的星星拖尾：大頭就位起就畫出它到學生的弧線，靠學生端大、靠大頭端小；飛完再留半秒 */
+export function burstStarTrail(cfg: BurstConfig, stage: BurstStage, i: number, t: number): BurstStar[] {
+    const born = 0.3 + i * 0.05;
+    const gone = cfg.booms[i] + cfg.fly + 0.5;
+    if (!stage.wide || t < born || t >= gone) return [];
+    const home = stage.homes[i];
+    const n = 12;
+    const alpha = clamp01((t - born) / 0.2) * clamp01((gone - t) / 0.35);
+    return Array.from({ length: n }, (_, j) => {
+        const u = (j + 0.5) / (n + 1.5);
+        return {
+            x: lerp(stage.target.x, home.x, u),
+            y: lerp(stage.target.y, home.y, u) - Math.sin(Math.PI * u) * 110,
+            r: lerp(19, 9, u),
+            alpha,
+        };
+    });
 }

@@ -3,7 +3,7 @@
  * AcademyCourseStation — 教官站到哪一課、給多少加成、訓練後好感（純邏輯，不依賴 cc、不依賴引擎）。
  *
  * - 站位只由「入學種子 + 回合 + 教官 id」決定，不消耗引擎亂數、不落盤：SL 重讀與存讀檔結果相同，舊存檔直接適用。
- * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 50%）×（1 + 好感比例 × bondScalePct）。
+ * - 單位教官加成 = 稀有度基值 ×（專長課 100% / 其他 offSpecialtyPct，現定 0：只剩人數協同與羈絆）×（1 + 好感比例 × bondScalePct）。
  * - 同格協同：每多一位 +synergyPctPerExtraMentor。
  * - 彩圈（友情訓練）：好感達同門特訓門檻且在自己專長課，另乘一個倍率區。
  * - 玩家帶入的教官不足 residentFillTo 位時，由書院駐院名師補位（只參與站位，好感另存 courseResidentBonds）。
@@ -328,6 +328,13 @@ export function rainbowGuaranteed(state: Readonly<AcademyStateSnapshot>): boolea
         && state.currentTurn > ACADEMY_TOTAL_TURNS - cfg.rainbowFloorLastTurns;
 }
 
+/** 一格的總加成百分點：訓練加成（封頂）加協同，再乘彩圈（封頂） */
+export function academyStationBonusPct(boost: number, rainbowSum: number, synergyPct: number): number {
+    const cfg = ACADEMY_COURSE_CONFIG;
+    const base = 100 + Math.min(cfg.trainBoostCapPct, boost) + synergyPct;
+    return Math.floor((base * (100 + Math.min(cfg.rainbowCapPct, rainbowSum))) / 100) - 100;
+}
+
 /** 五課的站位與加成。惡意中斷鎖定期間不亮彩圈 */
 export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Record<AcademyStatKey, AcademyCourseStation> {
     const cfg = ACADEMY_COURSE_CONFIG;
@@ -388,8 +395,7 @@ export function stationAcademyCourses(state: Readonly<AcademyStateSnapshot>): Re
     for (const key of ACADEMY_STAT_KEYS) {
         const station = out[key];
         station.synergyPct = Math.min(cfg.synergyCapPct, Math.max(0, station.mentors.length - 1) * cfg.synergyPctPerExtraMentor);
-        const base = 100 + Math.min(cfg.trainBoostCapPct, boost[key]) + station.synergyPct;
-        station.bonusPct = Math.floor((base * (100 + Math.min(cfg.rainbowCapPct, rainbowSum[key]))) / 100) - 100;
+        station.bonusPct = academyStationBonusPct(boost[key], rainbowSum[key], station.synergyPct);
     }
     return out;
 }

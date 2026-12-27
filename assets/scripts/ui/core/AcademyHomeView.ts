@@ -3,7 +3,7 @@
  * AcademyHomeView — 修業主畫面羊皮紙版新增的文字與進度條（純邏輯，不依賴 cc）
  *
  * 只產出主畫面設計稿多出來的欄位（學子面板、五維面板標題與偏向、引導官名、本季事件標籤、
- * 回合進度條、下一回合鈕字），由 sessionView 併入原本的 texts／fills。節點 id 見 academy-session-main.json。
+ * 回合進度條、下一回合鈕字），由 sessionView 併入原本的 texts／fills。欄位代號由 AcademySessionExtra 讀取。
  * 缺語系 key 時退回本檔的 zh-TW 預設。
  */
 import { ACADEMY_STAT_BIAS_PCT, ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, type AcademyId, type AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';

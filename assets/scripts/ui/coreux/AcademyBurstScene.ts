@@ -6,6 +6,7 @@
  * 特效用幾個 Graphics 圖層每幀重畫；大頭走全遊戲共用讀取器 GeneralArtView（缺圖寫名字）。
  * 結束、跳過、離頁都走 cleanup：停 tween、鏡頭復位、銷毀節點、歸還圖。
  */
+import { mentorRingLit } from './AcademyMobileTypes';
 import {
     Color, Graphics, Label, LabelOutline, Layers, Mask, Node, Sprite, SpriteFrame, sys,
     tween, Tween, UIOpacity, UITransform,
@@ -18,9 +19,9 @@ import { GeneralArtView } from '../components/GeneralArtView';
 import type { LessonSceneInput, LessonSceneHandle } from './AcademyMobileTypes';
 import { sceneOf, studentChibiOf } from './AcademyMobileArt';
 import { BUTTON, SKIN } from './AcademyMobileSkin';
-import { LessonClock } from './AcademyLessonTimeline';
+import { LessonClock, lessonFriendBonus } from './AcademyLessonTimeline';
 import {
-    burstCameraAt, burstConfig, burstDimAlpha, burstFlashAlpha, burstHeadAt, burstImpacts, burstNumberAt, burstNumbers,
+    burstCameraAt, burstConfig, burstDimAlpha, burstFlashAlpha, burstHeadAt, burstImpacts, burstNumberAt, burstNumbers, burstMentorTagAt, burstStarTrail,
     burstRandom, burstStage, burstTotalAt, burstVignetteAlpha, clamp01,
 } from './AcademyBurstTimeline';
 import type { BurstHead, BurstPoint } from './AcademyBurstTimeline';
@@ -47,7 +48,7 @@ export interface BurstPlan {
 /** 這次上課要不要播爆發：有教官彩圈、練成、而且真的有增益；大頭數量＝本課參與的教官數 */
 export function burstPlanOf(input: LessonSceneInput): BurstPlan | null {
     const gain = Math.max(0, Math.floor(input.after - input.before));
-    if (input.failed || gain <= 0 || !input.split.mentors.some((m) => m.burst)) return null;
+    if (input.failed || gain <= 0 || !input.split.mentors.some((m) => mentorRingLit(m))) return null;
     return { mentors: input.split.mentors.map((m) => ({ id: m.id, name: m.name })), gain };
 }
 
@@ -278,6 +279,8 @@ function setText(t: TextPair, value: string): void {
     t.back.string = value;
 }
 
+const STAT_ZH: Record<string, string> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力' };
+
 export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: BurstPlan, ui: BurstUi, onEnd: (end: BurstEnd) => void): LessonSceneHandle {
     const parentUi = parent.getComponent(UITransform);
     const W = parentUi && parentUi.width > 0 ? parentUi.width : 720;
@@ -399,6 +402,20 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     const bannerText = textPair(banner, 'BannerText', 46 * s, [255, 240, 130], [70, 0, 20], [70, 0, 20]);
     bannerText.root.active = true;
 
+    // ── 橫拿分鏡格 4：大字旁再標出加成名稱（數值一律取本次結算） ──
+    const friendSum = lessonFriendBonus(input.failed, plan.gain, input.split.mentors.reduce((a, m) => a + m.amount, 0));
+    const named: { view: TextPair; x: number; y: number; text: () => string }[] = [];
+    if (stage.wide) {
+        const spots: readonly (readonly [number, number])[] = [[175, 30], [175, -85], [60, -150], [-60, -150]];
+        const lines: (() => string)[] = [];
+        if (friendSum > 0) lines.push(() => input.tr('ui.academy.mobile.lesson.friendFloat', '+{0} 友情', friendSum));
+        for (const g of input.extraGains) if (g.amount > 0) lines.push(() => `+${g.amount} ${input.tr('ui.stat.' + g.stat, STAT_ZH[g.stat] ?? g.stat)}`);
+        lines.slice(0, spots.length).forEach((text, i) => {
+            const [fill, dark] = NUM_COLORS[(i + 3) % NUM_COLORS.length];
+            named.push({ view: textPair(root, 'Named' + i, 30 * s, fill, dark), x: spots[i][0], y: spots[i][1], text });
+        });
+    }
+
     // ── 按鈕：左下加速、右下跳過 ──
     const u = stage.wide ? Math.max(1, H / 375) : Math.max(1, Math.min(W / 390, H / 720));
     const makeBtn = (name: string, x: number, paint: typeof BUTTON.white, onTap: () => void): Label =>
@@ -410,17 +427,33 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     });
     const skipLabel = makeBtn('SkipBtn', W / 2 - inset.right - 72 * u, BUTTON.green, () => end(true));
 
-    const STAT_ZH: Record<string, string> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力' };
     let offLocale: (() => void) | null = null;
     function relabel(): void {
         if (!alive) return;
         setText(caption, input.tr('ui.academy.mobile.burstTotal', '{0}總增益', input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? '')));
+        if (mentorText) setText(mentorText, input.tr('ui.academy.mobile.burstMentor', '教官 +{0}', mentorGain));
         setText(bannerText, input.tr('ui.academy.mobile.burstBanner', '大爆發'));
+        for (const n of named) setText(n.view, n.text());
         speedLabel.string = speedText();
         skipLabel.string = input.tr('ui.academy.mobile.skip', '跳過');
     }
     relabel();
     try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
+
+    // ── 教官帶來幾點：有自己的底，蓋在所有東西上面，從教官飛向學生 ──
+    const mentorGain = input.mentorGain ?? 0;
+    let mentorTag: Node | null = null;
+    let mentorText: TextPair | null = null;
+    if (mentorGain > 0) {
+        mentorTag = mk(root, 'MentorGain');
+        const plate = new Pen(mentorTag.addComponent(Graphics), s);
+        const half = (w: number, h: number): [number, number][] => [[-w + h, -h], [w - h, -h], [w, 0], [w - h, h], [-w + h, h], [-w, 0]];
+        plate.poly(half(88, 25), col([255, 214, 60], 1));
+        plate.poly(half(83, 21), col([28, 52, 112], 1));
+        mentorText = textPair(mentorTag, 'MentorGainText', 31 * s, [255, 255, 255], [10, 24, 70], [10, 24, 70]);
+        mentorText.root.active = true;
+        mentorTag.active = false;
+    }
 
     // ── 一幀 ──
     /** 橫拿：大頭飛到之後，學生移到中間接數字 */
@@ -428,6 +461,14 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
     function drawBackground(t: number): void {
         // 背景變暗：學生身上留亮（粗圓環，中間空著）
         dimPen.g.clear();
+        // 直拿：底下選課介面（能力列以下）與頂排壓暗，演出的字才讀得清楚
+        if (!stage.wide) {
+            const k = clamp01(t / 0.25);
+            const { hw, hh } = stage;
+            const band = (y0: number, y1: number, a: number): void => dimPen.poly([[-hw, y0], [hw, y0], [hw, y1], [-hw, y1]], col([12, 4, 34], a * k));
+            band(hh * 0.2, hh, 0.93);
+            band(-hh, -hh * 0.62, 0.4);
+        }
         const dim = burstDimAlpha(cfg, t);
         const lit = stage.wide ? { x: studentX(t), y: stage.target.y } : { x: stage.face.x, y: stage.face.y + 60 };
         const far = stage.hw + stage.hh;
@@ -447,7 +488,16 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                     col(RAINBOW[i % RAINBOW.length], a));
             }
         }
-        // 彩虹光暈
+        // 彩虹光暈：橫拿照分鏡格 4，三段都是套住整個學生的大彩虹圈
+        if (stage.wide && t > impacts[0]) {
+            const v = t - impacts[0];
+            const grown = 1 - (1 - clamp01(v / 0.5)) ** 3;
+            const x = studentX(t);
+            halo(p, x, stage.target.y, 128 + 24 * grown + 2.5 * Math.sin(t * 7), 34 + 6 * (cfg.tier - 1), clamp01(v / 0.2), t * 0.35);
+            if (cfg.tier === 3) halo(p, x, stage.target.y, ((v * 330) % 260) + 60, 12, 0.6, t * 0.5);
+            return;
+        }
+        if (stage.wide) return;
         if (cfg.tier === 1 && t > impacts[0]) {
             const v = t - impacts[0];
             halo(p, stage.face.x, stage.face.y, 66 + 16 * (1 - (1 - clamp01(v / 0.5)) ** 3) + 2.5 * Math.sin(t * 7), 17, clamp01(v / 0.2), t * 0.35);
@@ -601,8 +651,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                     const pts = h.trail.map((q, idx) => ({ x: q.x, y: q.y + (j - 3) * width * ((idx + 1) / h.trail.length) }));
                     backPen.line(pts, width, col(c, 0.9));
                 });
-                // 橫拿：軌跡上撒金星，越靠近大頭越大
-                if (stage.wide) h.trail.forEach((q, idx) => star(frontPen, q.x, q.y, 3 + idx, col([255, 214, 60], 0.95)));
             }
             // 橫拿：震動中的大頭外圈放射金線（分鏡格 3）
             if (stage.wide && h.shaking) {
@@ -610,7 +658,7 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                 for (let j = 0; j < 16; j++) {
                     const an = ((j + turn * 0.5) / 16) * Math.PI * 2;
                     const from = h.r + 22;
-                    const to = from + (j % 2 === 0 ? 24 : 15);
+                    const to = from + h.r * (j % 2 === 0 ? 0.75 : 0.45);
                     backPen.seg(h.x + Math.cos(an) * from, h.y + Math.sin(an) * from, h.x + Math.cos(an) * to, h.y + Math.sin(an) * to, 4, col([255, 214, 60], 0.9));
                 }
             }
@@ -635,6 +683,12 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                 }
             }
         });
+        heads.forEach((_, i) => {
+            for (const q of burstStarTrail(cfg, stage, i, t)) {
+                star(frontPen, q.x, q.y, q.r * 1.25, col([150, 90, 0], 0.7 * q.alpha));
+                star(frontPen, q.x, q.y, q.r, col([255, 220, 70], q.alpha));
+            }
+        });
         drawEffects(t);
         drawMood(t);
 
@@ -648,6 +702,14 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
         });
 
         totalPen.g.clear();
+        for (const n of named) {
+            const v = t - cfg.show;
+            n.view.root.active = v >= 0;
+            if (v < 0) continue;
+            const k = 1 + 0.5 * (1 - clamp01(v / 0.22));
+            n.view.root.setPosition(n.x * s, -n.y * s, 0);
+            n.view.root.setScale(k, k, 1);
+        }
         const total = burstTotalAt(cfg, numbers, plan.gain, t);
         totalText.root.active = total.visible;
         caption.root.active = total.visible;
@@ -662,10 +724,17 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
                 }
             }
             for (let q = 3; q >= 1; q--) totalPen.circle(x, y, (totalSize * 1.35 * q) / 3, col(cfg.tier === 3 ? [120, 30, 120] : [255, 255, 225], 0.2));
-            setText(totalText, '+' + total.value);
+            setText(totalText, stage.wide ? `+${total.value} ${input.tr('ui.stat.' + input.stat, STAT_ZH[input.stat] ?? '')}` : '+' + total.value);
             totalText.root.setPosition(x * s, -y * s, 0);
             totalText.root.setScale(total.scale, total.scale, 1);
             caption.root.setPosition(x * s, -(y + totalSize * 0.63) * s, 0);
+            if (stage.wide) caption.root.active = false;
+        }
+        if (mentorTag) {
+            const tag = burstMentorTagAt(cfg, stage, t);
+            mentorTag.active = tag.visible && total.visible;
+            mentorTag.setPosition(tag.x * s, -tag.y * s, 0);
+            mentorTag.setScale(tag.scale, tag.scale, 1);
         }
         if (total.banner > 0) {
             banner.setPosition(0, -stage.bannerY * s, 0);

@@ -215,7 +215,7 @@ export const LESSON_WIDE_MAX_MENTORS = 3;
 /** 直拿每排幾個人 */
 export const LESSON_GRID_COLUMNS = 3;
 /** 格內身高對格寬的倍率上限 */
-const LESSON_CELL_ASPECT = 1.35;
+const LESSON_CELL_ASPECT = 1.9;
 
 /** 一個人物的站位：腳底中心 (x, y)、身高 h、圖最寬 maxW */
 export interface LessonActorSpot { x: number; y: number; h: number; maxW: number }
@@ -242,6 +242,9 @@ export function lessonPortraitGrid(o: {
         h, maxW,
     }));
 }
+
+/** 橫拿一格的高寬比上限 */
+const WIDE_ACTOR_ASPECT = 1.6;
 
 /** 上課演出的版面：直拿是上下排（人物在中、結算條在下），橫拿是左右排（人物在左、友情彈字與結算條在右）；兩種都是左下加速、右下跳過 */
 export interface LessonStageLayout {
@@ -287,20 +290,21 @@ export function lessonStageLayout(
         return {
             u, barX: centerX, btnY, barY, speedX, skipX,
             groundY: Math.min(...actors.map((a) => a.y)), actors, badgeX: centerX,
+            // 友情彈字固定在結算條上緣，不跟能力飄字疊在一起
+            friend: { x: centerX, y: barY + (o.barH / 2 + 34) * u },
         };
     }
     const barW = o.barW((W - inset.left - inset.right) / u);
     const barX = Math.min(centerX + W / 4, W / 2 - inset.right - (barW / 2 + 8) * u);
     // 腳底線在左下加速鈕之上，頭頂留在課名卡之下
     const groundY = btnY + (o.btnH / 2 + 6) * u;
-    const studentH = Math.min(H * 0.5, H / 2 - inset.top - 84 * u - groundY);
-    const mentorH = Math.min(studentH, H * (many <= 1 ? 0.43 : 0.36));
-    const fracs = many === 0 ? [0.25] : [0.17, ...(many === 1 ? [0.32] : many === 2 ? [0.29, 0.38] : [0.27, 0.34, 0.41])];
-    // 橫拿人多時略小並允許重疊，但 x 夾在畫面內不出界
-    const actors = fracs.map((frac, i) => {
-        const h = i === 0 ? studentH : mentorH;
-        return { x: Math.max(-W / 2 + h * 0.35, Math.min(W / 2 - h * 0.35, frac * W - W / 2)), y: groundY, h, maxW: Infinity };
-    });
+    const tallest = Math.min(H * 0.62, H / 2 - inset.top - 84 * u - groundY);
+    // 左半（結算條左緣以左）平分給每個人：分鏡格 2 的大 Q 版，各占一格不互疊
+    const left = -W / 2 + inset.left + 8 * u;
+    const cell = (barX - (barW / 2) * u - 8 * u - left) / (many + 1);
+    const maxW = Math.max(1, cell - 6 * u);
+    const h = Math.max(1, Math.min(tallest, maxW * WIDE_ACTOR_ASPECT));
+    const actors = Array.from({ length: many + 1 }, (_, i) => ({ x: left + cell * (i + 0.5), y: groundY, h, maxW }));
     return {
         u, barX, btnY, barY, speedX, skipX,
         groundY, actors, badgeX: -W / 4,

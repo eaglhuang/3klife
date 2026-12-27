@@ -44,6 +44,8 @@ export interface LessonSceneInput {
     /** 頂牌文字「課名 Lv・場地」（已查語系）；沒給就用 title */
     plaque?: string;
     failed: boolean;
+    /** 本次增益裡教官帶來的點數（引擎實算）；算不出就不給，畫面不寫 */
+    mentorGain?: number;
     split: LessonGainSplit;
     /** 本課以外也有增加的能力 */
     extraGains: { stat: AcademyStatKey; amount: number }[];
@@ -134,4 +136,22 @@ export interface AcademyMobileData {
     facilityLevel?: number;
     courses: MobileCourse[];
     mentors: MobileMentor[];
+}
+
+/** 教官彩圈只有這一個判斷（右側名單、課程圓鈕小頭、爆發演出共用）：引擎的蓄勢爆發，成立條件含「擅長本課」；不擅長一律普通框 */
+export function mentorRingLit(m: { readonly burst: boolean }): boolean {
+    return m.burst;
+}
+
+/** 選中那堂課本回合參與的教官（與圓鈕小頭同一份課程資料、同一排序）；沒選課或沒人＝空 */
+export function courseRoster(mobile: AcademyMobileData, stat: AcademyStatKey | null | undefined): MobileMentor[] {
+    const course = mobile.courses.find((c) => c.stat === stat);
+    if (!course) return [];
+    return [...course.mentors]
+        .sort((a, b) => Number(mentorRingLit(b)) - Number(mentorRingLit(a)))
+        .filter((m) => !m.noHead)
+        .map((m) => {
+            const known = mobile.mentors.find((x) => x.id === m.id);
+            return { id: m.id, name: m.name, bond: known?.bond ?? 0, specialty: known?.specialty ?? null, burst: m.burst, stat: course.stat };
+        });
 }

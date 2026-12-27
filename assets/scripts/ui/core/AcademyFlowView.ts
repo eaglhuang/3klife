@@ -3,7 +3,7 @@
  * AcademyFlowView — 學府入學／修業兩個畫面的文字與顯示狀態（純邏輯，不依賴 cc）
  *
  * 輸入是控制器整理好的 ViewModel，輸出是 FlowView（texts / actives / enabled / fills），
- * key 對應 academy-enroll-main.json 與 academy-session-main.json 的節點 id，
+ * key 對應 academy-enroll-main.json 的節點 id（修業畫面沒有版面檔，id 是新修業頁轉接用的欄位代號），
  * 由 NurtureFlowViewApplier 的 applyFlowView 套到節點上。文案缺語系 key 時退回 zh-TW 預設。
  */
 import { hideUnmetAmi } from '../../core/systems/AmiPresence';
@@ -20,6 +20,7 @@ import { academyHomeView } from './AcademyHomeView';
 import type { AcademyGuideStep } from '../../core/systems/nurture/AcademyGuideSteps';
 import { chronicleLineText } from './AcademyChronicleText';
 import { listGambleEvents } from '../../core/systems/nurture/AcademyGambleOption';
+import type { GambleEffects } from '../../core/systems/nurture/AcademyGambleOption';
 import { ACADEMY_SCHOOL_EVENTS } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { academySessionPointsFields, type AcademyHintRow } from '../../core/systems/nurture/AcademyPointsViewModel';
 import { buildAcademyYear2HomeViewModel } from '../../core/systems/nurture/AcademyYear2HomeView';
@@ -671,6 +672,19 @@ export function restEnergyOnly(mood: number | undefined): boolean {
     return ACADEMY_MOOD_STAGES.enabled && r.p1.restNormalRisePct === 0 && moodStageOf(mood) === r.normalStage;
 }
 
+/** 賭一把選項的效果字（跟引擎實際套用的同一份資料） */
+export function gambleEffectText(lookup: (key: string) => string | undefined, fx: GambleEffects): string {
+    const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
+    const word = (key: string, zh: string): string => { const v = lookup(key); return v && v !== key ? v : zh; };
+    const parts = [
+        fx.growth > 0 ? `${word('ui.academy.mobile.fx.top_stat', '最強能力')}${signed(fx.growth)}` : '',
+        fx.mood !== 0 ? `${word('ui.academy.mobile.fx.mood', '心情')}${signed(fx.mood)}` : '',
+        fx.energy !== 0 ? `${word('ui.academy.mobile.fx.energy', '體力')}${signed(fx.energy)}` : '',
+        fx.injured ? word('ui.academy.mobile.fx.sprain', '可能扭傷') : '',
+    ].filter(Boolean);
+    return parts.join('、') || word('ui.academy.mobile.fx.none', '沒有變化');
+}
+
 export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowTextLookup = IDENTITY_LOOKUP): AcademyFlowViewState {
     const t = (key: string, ...args: (string | number)[]): string => academyTextOf(lookup, K + key, ...args);
     const s = vm.snapshot;
@@ -808,8 +822,10 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         : undefined;
     if (gambleDef) {
         texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
-        texts.acEventALabel = academyTextOf(lookup, gambleDef.safe.labelKey);
-        texts.acEventBLabel = `${academyTextOf(lookup, gambleDef.gamble.labelKey)}（${gambleDef.gamble.bigSuccessPercent}%）`;
+        const fxOf = (e: GambleEffects): string => gambleEffectText(lookup, e);
+        const g = gambleDef.gamble;
+        texts.acEventALabel = `${academyTextOf(lookup, gambleDef.safe.labelKey)}（${fxOf(gambleDef.safe.effects)}）`;
+        texts.acEventBLabel = `${academyTextOf(lookup, g.labelKey)}（${g.bigSuccessPercent}% ${fxOf(g.bigSuccess.effects)}／否則 ${fxOf(g.failure.effects)}）`;
         texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
     } else if (schoolDef) {
         texts.acGimmickTitle = zhTwText(schoolDef.title);

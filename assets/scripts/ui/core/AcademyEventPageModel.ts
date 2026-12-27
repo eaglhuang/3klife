@@ -32,6 +32,8 @@ export interface AcademyEventPageSnapshot {
     readonly interruptOptions: readonly string[];
     /** 以下用來算選項的實際效果；缺值照引擎預設 */
     readonly stats?: Readonly<AcademyStats>;
+    /** 本局學生；事件表裡的教官剛好是他本人時，好感那行不寫名字 */
+    readonly childId?: string;
     readonly mood?: number;
     readonly currentTurn?: number;
     readonly knowledgeLedger?: unknown;
@@ -113,7 +115,10 @@ export function schoolOptionEffect(event: SchoolRandomEvent, option: SchoolEvent
         parts.push(effectText(lookup, 'knowledge', '學識點 {0}', signed(earned)));
     }
     for (const [mentorId, amount] of Object.entries(option.mentorBondDelta)) {
-        if (amount) parts.push(effectText(lookup, 'bond', '{0}好感 {1}', mentorNameOf(mentorId), signed(amount)));
+        if (!amount) continue;
+        parts.push(mentorId.replace(/_/g, '-') === snap.childId
+            ? effectText(lookup, 'bond_self', '教官好感 {0}', signed(amount))
+            : effectText(lookup, 'bond', '{0}好感 {1}', mentorNameOf(mentorId), signed(amount)));
     }
     return parts.join('\n') || effectText(lookup, 'none', '無變化');
 }
