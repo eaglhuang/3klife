@@ -140,6 +140,26 @@ export class LobbyEventModals {
         void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
     }
 
+    private _seasonCardOpen = false;
+
+    /** 點大廳季節牌：本季效果與趕路倒數；排進同一條佇列，已經開著就不再疊一張 */
+    public seasonCard(model: EventModalModel): void {
+        if (this._disposed || this._seasonCardOpen) return;
+        this._seasonCardOpen = true;
+        const surface = new EventModalView(() => this._ctx.node(), {
+            rootName: 'SeasonPlateHost',
+            optionNames: ['btnSeasonCardClose', 'btnSeasonCardOther'],
+            skins: new UISkinResolver(),
+            raise: (root) => this._ctx.bringNodeToFront(root),
+        });
+        const job: EventModalJob = {
+            present: () => surface.show(model).then(() => { this._seasonCardOpen = false; }),
+            isShowing: () => surface.active,
+            cancel: () => { this._seasonCardOpen = false; surface.dismiss(); },
+        };
+        void this._enqueue('story-card', this._ctx.season(), { type: 'custom', job });
+    }
+
     /** Host for SeasonEventPopupController; `respond` is wired to the controller by the caller */
     public seasonEventHost(respond: (optionIndex: 0 | 1) => Promise<void>): SeasonEventModalHost {
         const surface = new EventModalView(() => this._ctx.node(), {
