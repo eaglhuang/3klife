@@ -1,0 +1,147 @@
+diff --git a/assets/scripts/core/utils/BuildOrDiscard.ts b/assets/scripts/core/utils/BuildOrDiscard.ts
+new file mode 100644
+index 000000000..2704d1d71
+--- /dev/null
++++ b/assets/scripts/core/utils/BuildOrDiscard.ts
+@@ -0,0 +1,22 @@
++/**
++ * BuildOrDiscard — 建頁中途丟例外時，把這次新掛上的節點清掉再把例外丟出去。
++ * 否則呼叫端拿不到參照、關不掉那一頁，大廳會一直被當成「子頁開著」而透明。
++ */
++export interface DiscardableNode {
++    active: boolean;
++    destroy(): unknown;
++}
++
++export function buildOrDiscard<T>(parent: { readonly children: readonly DiscardableNode[] }, build: () => T): T {
++    const before = new Set(parent.children);
++    try {
++        return build();
++    } catch (error) {
++        for (const child of parent.children.slice()) {
++            if (before.has(child)) continue;
++            child.active = false;
++            child.destroy();
++        }
++        throw error;
++    }
++}
+diff --git a/assets/scripts/core/utils/GraphicsSmallBuffer.ts b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+index 0f46aaae0..c1a529552 100644
+--- a/assets/scripts/core/utils/GraphicsSmallBuffer.ts
++++ b/assets/scripts/core/utils/GraphicsSmallBuffer.ts
+@@ -55,7 +55,9 @@ export function installSmallGraphicsBuffers(
+     proto.activeSubModel = function (this: any, idx: number): void {
+         const device = gfx.deviceManager?.gfxDevice ?? engine.director?.root?.device;
+         // 環境和預期不同（沒 model、拿不到裝置）就交回引擎
+-        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)) {
++        // getRenderDataList 被改名（引擎屬性混淆）時放不大緩衝，大圖會整段消失：也走引擎原版
++        if (!this.model || !device || !Array.isArray(this._graphicsUseSubMeshes)
++            || typeof this.impl?.getRenderDataList !== 'function') {
+             originalActivate.call(this, idx);
+             return;
+         }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 11affa089..fbca0e55e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -261,6 +261,7 @@ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt
+ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+ import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+ import { mountNurtureHub, type NurtureHubHandle } from '../components/NurtureHubPage';
++import { buildOrDiscard } from '../../core/utils/BuildOrDiscard';
+ import { countPendingFate, type NurtureHubAction } from '../core/NurtureHubModel';
+ import { watchHubReturn } from '../core/NurtureHubReturn';
+ import { nurtureGraduationRows } from '../core/NurtureGraduationView';
+@@ -2961,7 +2962,7 @@ export class LobbyScene extends Component {
+         this._stopNurtureReturn();
+         this._closeNurtureHub();
+         this._closeSecondaryOverlayHosts();
+-        this._nurtureHub = mountNurtureHub(parent, {
++        this._nurtureHub = buildOrDiscard(parent, () => mountNurtureHub(parent, {
+             read: () => {
+                 const { session } = services();
+                 const wallet = this._localGachaService.getWalletSnapshot();
+@@ -2983,7 +2984,7 @@ export class LobbyScene extends Component {
+             dock: (id) => { this._closeNurtureHub(); this._lobbyDock?.(id); },
+             menu: () => { this._closeNurtureHub(); this._coreUxWire().openMore(); this._moreButton?.refresh(); },
+             back: () => this._closeNurtureHub(),
+-        }, openAt);
++        }, openAt));
+         this._bringNodeToFront(this._nurtureHub.node);
+     }
+ 
+@@ -9819,7 +9820,7 @@ export class LobbyScene extends Component {
+             return;
+         }
+         if (this._academySessionPage) { this._academySessionPage.render(); return; }
+-        this._academySessionPage = openAcademySessionPage(this.node, {
++        this._academySessionPage = buildOrDiscard(this.node, () => openAcademySessionPage(this.node, {
+             load: () => academySessionInputOf(flow.sessionReadout),
+             lastTrain: () => flow.sessionReadout?.lastTrainFx ?? null,
+             audio: services().audio,
+@@ -9829,7 +9830,7 @@ export class LobbyScene extends Component {
+             onClosed: () => { this._academySessionPage = null; },
+             toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); },
+             bringToFront: (node) => this._bringNodeToFront(node),
+-        }, true);
++        }, true));
+     }
+ 
+     private async _mountPreviewScreenHost(
+diff --git a/tests/BuildOrDiscard.test.ts b/tests/BuildOrDiscard.test.ts
+new file mode 100644
+index 000000000..d7718e58f
+--- /dev/null
++++ b/tests/BuildOrDiscard.test.ts
+@@ -0,0 +1,31 @@
++import { assert, TestSuite } from './TestRunner';
++import { buildOrDiscard } from '../assets/scripts/core/utils/BuildOrDiscard';
++
++export function createBuildOrDiscardSuite(): TestSuite {
++    const suite = new TestSuite('BuildOrDiscard 建頁失敗清掉半成品');
++    const node = () => ({ active: true, destroyed: false, destroy() { this.destroyed = true; } });
++
++    suite.test('丟例外時只清掉這次新掛的節點，例外照丟', () => {
++        const old = node();
++        const half = node();
++        const children = [old];
++        let message = '';
++        try {
++            buildOrDiscard({ children }, () => { children.push(half); throw new Error('boom'); });
++        } catch (error) {
++            message = (error as Error).message;
++        }
++        assert.equals(message, 'boom');
++        assert.isTrue(half.destroyed && !half.active);
++        assert.isTrue(!old.destroyed && old.active);
++    });
++
++    suite.test('成功時不動任何節點，回傳建好的值', () => {
++        const page = node();
++        const children: ReturnType<typeof node>[] = [];
++        assert.equals(buildOrDiscard({ children }, () => { children.push(page); return 7; }), 7);
++        assert.isTrue(!page.destroyed && page.active);
++    });
++
++    return suite;
++}
+diff --git a/tests/GraphicsSmallBuffer.test.ts b/tests/GraphicsSmallBuffer.test.ts
+index 9c95f9319..503ddade4 100644
+--- a/tests/GraphicsSmallBuffer.test.ts
++++ b/tests/GraphicsSmallBuffer.test.ts
+@@ -97,6 +97,14 @@ export function createGraphicsSmallBufferSuite(): TestSuite {
+         return engine;
+     };
+ 
++    suite.test('拿不到 getRenderDataList（引擎屬性被改名）就走引擎原版，不開小緩衝', () => {
++        const g = new (installed().Graphics)();
++        (g as any).impl = {};
++        g.activeSubModel(0);
++        assert.equals(1, g.originalActivations);
++        assert.equals(0, g.model.subModels.length);
++    });
++
+     suite.test('小圖形只開 1024 點／1536 索引；剛好滿不放大', () => {
+         const g = new (installed().Graphics)();
+         g.list = [renderData(4, 6)];
