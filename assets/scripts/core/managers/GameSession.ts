@@ -22,6 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { coalesceSave } from '../systems/CoalesceSave';
 import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
@@ -2323,8 +2324,13 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+    private readonly _queueSilverSave = coalesceSave(() => {
+        if (this._save) void this.save().catch((error) => console.warn('[GameSession] 銀兩異動後存檔失敗', error));
+    });
+
     private _savedSilver(changed: boolean): boolean {
-        if (changed && this._autoSave && this._save) void this.save();
+        // 扣款常先於效果：延到這個動作做完再寫（微任務，切背景／關頁事件之前就會執行）
+        if (changed && this._autoSave && this._save) this._queueSilverSave();
         return changed;
     }
 
