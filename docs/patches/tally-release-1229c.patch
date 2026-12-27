@@ -1,0 +1,95 @@
+# 等本機虎符卡（TigerTallyComposite.ts）改完再套；衝突就以本機版為準重做
+diff --git a/assets/scripts/ui/components/TigerTallyComposite.ts b/assets/scripts/ui/components/TigerTallyComposite.ts
+index 76218ec36..d7f92f08f 100644
+--- a/assets/scripts/ui/components/TigerTallyComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyComposite.ts
+@@ -198,6 +198,8 @@ export class TigerTallyComposite extends CompositePanel {
+     private readonly _rainbowSlots = new Map<number, number>();
+     private _rainbowElapsed = 0;
+     private _rainbowTicking = false;
++    /** 卡圖借用：面板銷毀時一次歸還 */
++    private readonly _borrowedArt: Array<{ path: string; frame: SpriteFrame }> = [];
+ 
+     async onLoad(): Promise<void> {
+         services().initialize(this.node);
+@@ -216,6 +218,7 @@ export class TigerTallyComposite extends CompositePanel {
+         this._flashTween = null;
+         this._rainbowSlots.clear();
+         this._syncRainbowTimer();
++        for (const art of this._borrowedArt.splice(0)) services().resource.releaseSpriteFrame(art.path, art.frame);
+         // 與 mount 成對解除視窗尺寸監聽
+         view.off('canvas-resize', this._onCanvasResize, this);
+         this._unwatchPhone?.();
+@@ -1199,6 +1202,19 @@ export class TigerTallyComposite extends CompositePanel {
+         artSprite.node.active = true;
+     }
+ 
++    /** 借到才記帳；面板已銷毀就當場還 */
++    private async _borrowArt(path: string, opts?: { preferTextureFallback?: boolean }): Promise<SpriteFrame | null> {
++        const resource = services().resource;
++        const frame = await resource.loadSpriteFrame(path, opts).catch(() => null);
++        if (!frame) return null;
++        if (!this.isValid) {
++            resource.releaseSpriteFrame(path, frame);
++            return null;
++        }
++        this._borrowedArt.push({ path, frame });
++        return frame;
++    }
++
+     private _buildArtCandidates(data: TallyCardData): string[] {
+         return this._uniquePaths([data.artResource]);
+     }
+@@ -1210,13 +1226,13 @@ export class TigerTallyComposite extends CompositePanel {
+         preferredLoadOptions?: { preferTextureFallback?: boolean },
+     ): Promise<SpriteFrame | null> {
+         for (const path of preferredPaths) {
+-            const spriteFrame = await services().resource.loadSpriteFrame(path, preferredLoadOptions).catch(() => null);
++            const spriteFrame = await this._borrowArt(path, preferredLoadOptions);
+             if (spriteFrame) {
+                 return spriteFrame;
+             }
+         }
+ 
+-        const fallbackFrame = await services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
++        const fallbackFrame = await this._borrowArt(fallbackPath);
+         if (!this.isValid) return null;
+         if (fallbackFrame) {
+             if (preferredPaths.length > 0) {
+diff --git a/tests/TallyArtRelease.test.ts b/tests/TallyArtRelease.test.ts
+new file mode 100644
+index 000000000..2981099ee
+--- /dev/null
++++ b/tests/TallyArtRelease.test.ts
+@@ -0,0 +1,31 @@
++// @spec-source → 虎符卡面：離開後歸還貼圖
++import { assert, TestSuite } from './TestRunner';
++
++export function createTallyArtReleaseSuite(): TestSuite {
++    const suite = new TestSuite('虎符卡圖歸還');
++
++    const withResource = async (resource: unknown, run: () => Promise<void> | void) => {
++        const svc = require('../assets/scripts/core/managers/ServiceLoader').services();
++        const keep = Object.getOwnPropertyDescriptor(svc, 'resource');
++        Object.defineProperty(svc, 'resource', { configurable: true, value: resource });
++        try { await run(); } finally { if (keep) Object.defineProperty(svc, 'resource', keep); else delete (svc as any).resource; }
++    };
++
++    suite.test('虎符面板：借到的卡圖記帳；銷毀後才回來的當場還', async () => {
++        const { TigerTallyComposite } = require('../assets/scripts/ui/components/TigerTallyComposite');
++        const released: string[] = [];
++        await withResource({ loadSpriteFrame: async (p: string) => ({ p }), releaseSpriteFrame: (p: string) => released.push(p) }, async () => {
++            const panel = Object.create(TigerTallyComposite.prototype) as any;
++            let valid = true;
++            Object.defineProperty(panel, 'isValid', { get: () => valid });
++            panel._borrowedArt = [];
++            assert.isTrue(!!(await panel._borrowArt('card/1')));
++            assert.equals(1, panel._borrowedArt.length);
++            valid = false;
++            assert.equals(null, await panel._borrowArt('card/2'));
++            assert.equals('card/2', released.join());
++        });
++    });
++
++    return suite;
++}
