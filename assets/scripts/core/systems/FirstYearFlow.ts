@@ -70,6 +70,13 @@ export function firstYearSortieFood(
     return reworkSave && isFirstYearStoryStage(stage) ? Math.max(food, stage?.sortieFoodFloor ?? 0) : food;
 }
 
+/** 本場要套的關卡保護：只給新流程存檔的劇情關；其餘回 null。出戰盟軍、戰場規則、極速決戰共用這個判定 */
+export function firstYearStageProtection<P>(
+    stage: { firstYearStory?: boolean; protection?: P } | null | undefined, reworkSave: boolean,
+): P | null {
+    return reworkSave && isFirstYearStoryStage(stage) ? stage?.protection ?? null : null;
+}
+
 /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
 export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));

@@ -12,12 +12,26 @@ export interface WeatherScheduleEntry {
 }
 
 /** encounters.json 中單一遭遇戰的設定結構 */
+/**
+ * 關卡保護（只調數值，不帶任何教學文字、箭頭、鎖操作或結算副作用）。
+ * 敵方數值寫在關卡資料；我方開場 SP／計謀、出兵數等其餘數值沿用 GAME_CONFIG.tutorial*。
+ */
+export interface StageProtection {
+  enemyGeneralHpRatio: number;
+  /** 回合用盡算我方獲勝 */
+  turnLimit: number;
+  /** 敵方各回合出兵隊數，表外回合不出兵 */
+  enemyDeployByTurn: readonly number[];
+}
+
 export interface EncounterConfig {
   id: string;
   /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
   firstYearStory?: boolean;
   /** 劇情關開打時出征帳本的軍糧下限（街坊送糧；只進本場帳本、不入庫） */
   sortieFoodFloor?: number;
+  /** 劇情關保護：新流程存檔打這關（含重打）套用 */
+  protection?: StageProtection;
   /** 關卡名翻譯鍵（可選）；沒填用 battle.encounter.name.<id>（id 含連字號的鍵過不了 i18n-requests 檢查） */
   nameKey?: string;
   /** AI 難度（可選，PROG-2-0921）：easy / normal / hard / nightmare / hell；缺省為 normal */

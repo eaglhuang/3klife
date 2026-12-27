@@ -816,11 +816,11 @@ export class TurnFlowManager {
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Player) {
         // 教學戰單挑不打死：贏了重創敵主將、戰鬥繼續（PROG-2-9335）
         // 一般戰鬥：敵主將落荒而逃、敵軍兵力減半；教學戰只給我方獎勵（PROG-2-9369）
-        const fled = !c.ctrl?.tutorialBattle;
+        const fled = !c.ctrl?.protectedRules;
         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.win_fled', '單挑獲勝！敵主將落荒而逃，敵軍兵力折半！我軍士氣大振！') : battleTr('battle.duel.toast.win_hurt', '單挑獲勝！敵主將身負重傷，我軍士氣大振！'), 3, { color: new Color(90, 190, 255, 255) });
         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.win_fled', '單挑獲勝！敵主將負傷逃走（生命剩 1），敵全軍兵力減半；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.win_hurt', '單挑獲勝！敵主將身負重傷；我方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else if (c.ctrl?.getLastDuelWinner?.() === Faction.Enemy) {
-        const fled = !c.ctrl?.tutorialBattle;
+        const fled = !c.ctrl?.protectedRules;
         c.deployRuntime?.showToast(fled ? battleTr('battle.duel.toast.lose_fled', '單挑落敗！我方主將負傷逃回，我軍兵力折半！') : battleTr('battle.duel.toast.lose_hurt', '單挑落敗！我方主將負傷退回，戰鬥繼續！'), 3, { color: new Color(255, 110, 110, 255) });
         c.battleLogPanel?.append(fled ? battleTr('battle.duel.log.lose_fled', '單挑落敗！我方主將負傷逃回（生命剩 1），我方全軍兵力減半；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。') : battleTr('battle.duel.log.lose_hurt', '單挑落敗！我方主將負傷；敵方全軍士氣拉滿、暴擊率 +15% 持續 2 回合。'));
       } else {

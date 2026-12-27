@@ -223,7 +223,7 @@ export class DeployLaneHintView extends Component {
             lanes: this.chips.length,
             enemies,
             terrainAt: (lane, depth) => state.getCell(lane, depth)?.terrain ?? TerrainType.Plain,
-            tacticsEnabled: GAME_CONFIG.troopCounterTacticsEnabled && !ctrl.tutorialBattle,
+            tacticsEnabled: GAME_CONFIG.troopCounterTacticsEnabled && !ctrl.protectedRules,
             deployDepth: DEPLOY_DEPTH,
         });
         const cellWidth = this.cellUiWidth();
