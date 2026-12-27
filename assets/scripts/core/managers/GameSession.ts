@@ -566,7 +566,7 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
-import { homeCityId, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -5348,6 +5348,7 @@ export class GameSession implements AcademyRecordPort {
         this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
+        publishWorldTable(null);
         this._clock = new GameClock();
         this._deck = [];
         this._leadGeneralId = null;
@@ -12857,6 +12858,8 @@ export class GameSession implements AcademyRecordPort {
         if (loadedOwners.worldCities) this._worldSave = { ...this._worldSave, worldCities: loadedOwners.worldCities };
         this._cityOwnerCode = loadedOwners.ownerCode;
         setSavedWorldCities(this._worldSave.worldCities ?? null);
+        // 上一份存檔發布的城主表不可留到這一份（大地圖讀 currentWorldTable 會先拿到它）
+        publishWorldTable(null);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
         if (this._postLoadHook) {
             try {

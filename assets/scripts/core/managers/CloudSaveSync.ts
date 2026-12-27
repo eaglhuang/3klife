@@ -23,7 +23,12 @@ export interface CloudSaveSyncSessionPort {
 /** 衝突套用失敗時發出的事件；畫面端收到後顯示重試 */
 export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
 
-const SUCCESS_STATUSES = new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+/** 伺服器不認得、只存本機的天下欄位（與 WORLD_SAVE_KEYS 同步）＋城主字串；只能從同一份存檔補回 */
+const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+    'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+]);
+
+const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
 
 function cloneSave<T extends object>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
@@ -83,8 +88,11 @@ export class CloudSaveSync {
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
         // 伺服器（v64）不認得的欄位（例如 worldCityOwners）送不上去，伺服器版本必然沒有：本機有就補回，不蓋掉本機城主
+        // 天下欄位（城主、戰事、盟約…）只屬於同一份存檔：伺服器版不是同一份（npcPlayerId 不同）就不補，免得甲的天下串進乙
+        const sameSave = !!snapshot.npcPlayerId && snapshot.npcPlayerId === this.lastLocal?.npcPlayerId;
         for (const root of unknownServerRoots(this.lastLocal ?? {})) {
-            if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+            if (root === 'firstYearRework' && !sameSave) continue;
+            if (WORLD_OWNED_ROOTS.has(root) && !sameSave) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
         await this._apply(snapshot);
