@@ -1,0 +1,128 @@
+diff --git a/assets/scripts/ui/core/HallBleed.ts b/assets/scripts/ui/core/HallBleed.ts
+index 333e5c773..9ce6b432b 100644
+--- a/assets/scripts/ui/core/HallBleed.ts
++++ b/assets/scripts/ui/core/HallBleed.ts
+@@ -40,7 +40,7 @@ export function coversHallBleed(name: string): boolean {
+     return COVERING_NODES.has(name) || name.startsWith('UiPopup:') || name.startsWith('UiConfirm');
+ }
+ 
+-type Frame = { __uiFrame?: { setHallBleed(state: HallBleedState | null): void } };
++type Frame = { __uiFrame?: { setHallBleed(state: HallBleedState | null): void; setLobbyFrame?(on: boolean): void } };
+ let sent = 'null';
+ 
+ /** 有變才送；外框還沒裝好時不記，下一輪再送 */
+@@ -52,3 +52,8 @@ export function sendHallBleed(state: HallBleedState | null): void {
+     sent = next;
+     hook.setHallBleed(state);
+ }
++
++/** 大廳場景進出：直拿 iPhone 只有大廳用較小的上緣留白 */
++export function setLobbyFrame(on: boolean): void {
++    (globalThis as unknown as { window?: Frame }).window?.__uiFrame?.setLobbyFrame?.(on);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 40499fd0b..27d73fff9 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -101,7 +101,7 @@ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+ import { rivalProposalCard } from '../core/RivalProposalCardModel';
+-import { coversHallBleed, sendHallBleed } from '../core/HallBleed';
++import { coversHallBleed, sendHallBleed, setLobbyFrame } from '../core/HallBleed';
+ import { syncHallBleed } from './lobby/HallBleedSync';
+ import { LifeStreetEntryButton, openStreetFindPerson, LAYER_NODE as STREET_LAYER_NODE } from '../life/cocos/LifeStreetEntry';
+ import { LifeFindButton, type LifeFindButtonHandle } from '../life/cocos/LifeFindButton';
+@@ -1140,6 +1140,7 @@ export class LobbyScene extends Component {
+         // 從這裡起算到大廳亮出：任何一步（讀檔、開場面板、預載、掛面板）不回來，到時都有重試與重新整理
+         lobbyCoverDeadline.arm();
+         try {
++        setLobbyFrame(true); // 在任何版面計算之前
+         installAdaptiveResolution();
+         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
+         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
+@@ -1616,6 +1617,7 @@ export class LobbyScene extends Component {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
+         sendHallBleed(null);
++        setLobbyFrame(false);
+         lobbyCoverDeadline.done();
+         cancelLobbyGuideSpeech();
+         clearTimeout(this._hiddenWatchdog);
+diff --git a/build-templates/web-desktop/responsive-frame.js b/build-templates/web-desktop/responsive-frame.js
+index c51ee5cf2..0b0f53168 100644
+--- a/build-templates/web-desktop/responsive-frame.js
++++ b/build-templates/web-desktop/responsive-frame.js
+@@ -5,6 +5,11 @@
+         return { width: width, height: height };
+     }
+ 
++    // iOS 26 blurs the strip right below the status bar when no address bar is shown. Its height is not measured: 50 is an estimate.
++    const IPHONE_TOP_BLUR = 50;
++    // 大廳本頁用的值（背景照樣鋪到頂）：資訊列頂約 47＋18＋版面 6＝71 點。
++    // 實機看過後改這一行：50＝退回與其他頁相同；0＝畫布貼安全區（資訊列約 53 點）。
++    const LOBBY_TOP_BLUR = 18;
+     // Taller than this means Safari is not showing its address bar (home-screen launch or collapsed bar).
+     const IPHONE_BAR_ALLOWANCE = 140;
+ 
+@@ -19,15 +24,14 @@
+     }
+ 
+     // Insets actually used for the game. On a portrait iPhone without an address bar:
+-    // the top stays at the safe area (12/27 approved lobby design: info bar right under the status bar),
+-    // and height the viewport already lost is not subtracted again at the bottom.
++    // the blurred strip is added to the top (less for the lobby), and height the viewport already lost is not subtracted again at the bottom.
+     function adjustInsets(insets, env) {
+         if (!env.isIPhone || env.width >= env.height) return insets;
+         const screenHeight = Math.max(env.screenWidth, env.screenHeight);
+         if (!env.standalone && env.height <= screenHeight - IPHONE_BAR_ALLOWANCE) return insets;
+         const missing = Math.max(0, screenHeight - env.height);
+         return {
+-            top: insets.top,
++            top: insets.top + (env.lobby ? LOBBY_TOP_BLUR : IPHONE_TOP_BLUR),
+             right: insets.right,
+             bottom: Math.max(0, insets.bottom - missing),
+             left: insets.left,
+@@ -52,6 +56,7 @@
+             height: size.height,
+             screenWidth: screen.width || 0,
+             screenHeight: screen.height || 0,
++            lobby: browserWindow.__hallLobby === true,
+         });
+     }
+ 
+@@ -127,6 +132,12 @@
+         let bleed = null;
+         browserWindow.__uiFrame = {
+             setHallBleed: function (state) { bleed = state; renderHallBleed(browserWindow, bleed); },
++            // 進出大廳場景時呼叫（蓋在載入畫面下）；開關面板不動畫布，避免跳動
++            setLobbyFrame: function (on) {
++                if ((browserWindow.__hallLobby === true) === !!on) return;
++                browserWindow.__hallLobby = !!on;
++                resize();
++            },
+         };
+         function resize() {
+             const size = readWindowSize(browserWindow);
+diff --git a/tests/WebSafeArea.test.ts b/tests/WebSafeArea.test.ts
+index cc982c61d..5cc3cbc40 100644
+--- a/tests/WebSafeArea.test.ts
++++ b/tests/WebSafeArea.test.ts
+@@ -37,14 +37,15 @@ export function createWebSafeAreaSuite(): TestSuite {
+         assert.isTrue(js.includes('source.height - insets.top - insets.bottom'), 'height not reduced');
+     });
+ 
+-    suite.test('portrait iPhone without an address bar stays at the safe area and keeps the bottom on screen', () => {
++    suite.test('portrait iPhone without an address bar clears the blurred strip (less in the lobby) and keeps the bottom on screen', () => {
+         // eslint-disable-next-line @typescript-eslint/no-var-requires
+         const { adjustInsets } = require('../build-templates/web-desktop/responsive-frame');
+         const insets = { top: 47, right: 0, bottom: 34, left: 0 };
+         const phone = { isIPhone: true, standalone: true, width: 390, height: 797, screenWidth: 390, screenHeight: 844 };
+         // 玩家 12/26 截圖：iPhone 13，視窗已少 47px，底部不可再扣一次
+         const fixed = adjustInsets(insets, phone);
+-        assert.equals(fixed.top, 47);
++        assert.equals(fixed.top, 97);
++        assert.equals(adjustInsets(insets, { ...phone, lobby: true }).top, 65);
+         assert.equals(fixed.bottom, 0);
+         assert.equals(adjustInsets(insets, { ...phone, height: 844 }).bottom, 34);
+         // 有網址列、橫拿、非 iPhone 都維持原樣
