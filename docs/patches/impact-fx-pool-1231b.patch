@@ -1,0 +1,202 @@
+diff --git a/assets/scripts/battle/views/BoardImpactFxMaterial.ts b/assets/scripts/battle/views/BoardImpactFxMaterial.ts
+index 70d6ad4277..0e7027f96c 100644
+--- a/assets/scripts/battle/views/BoardImpactFxMaterial.ts
++++ b/assets/scripts/battle/views/BoardImpactFxMaterial.ts
+@@ -11,7 +11,7 @@ export interface ReleasableMaterial {
+ }
+ 
+ /**
+- * 閃光每次 playCellImpact 都 new 一個材質，節點銷毀後同步釋放，避免材質累積。
++ * 閃光的節點與材質先還到 ImpactFxSpares 重用；放不下或棋盤重建時銷毀節點並釋放材質。
+  * 重複呼叫安全：釋放後 material 設為 null，之後不會再次銷毀。
+  */
+ export function releaseImpactFxMaterial(view: { material: ReleasableMaterial | null }): void {
+@@ -20,3 +20,49 @@ export function releaseImpactFxMaterial(view: { material: ReleasableMaterial | n
+     }
+     view.material = null;
+ }
++
++/** 閒置的閃光節點最多留幾組 */
++export const IMPACT_FX_SPARE_MAX = 8;
++
++export interface ImpactFxSpare<N, M> {
++    node: N;
++    material: M;
++}
++
++/** 棋盤閃光的節點＋材質重用池：節點停用保留，下一次閃光直接拿來用 */
++export class ImpactFxSpares<N extends { isValid?: boolean; active: boolean; destroy(): unknown }, M extends ReleasableMaterial> {
++    private readonly _items: Array<ImpactFxSpare<N, M>> = [];
++
++    get size(): number {
++        return this._items.length;
++    }
++
++    /** 收得下回 true（節點停用）；回 false 由呼叫端銷毀 */
++    keep(view: { node: N; material: M | null }): boolean {
++        if (this._items.length >= IMPACT_FX_SPARE_MAX || !view.node?.isValid || !view.material?.isValid) return false;
++        view.node.active = false;
++        this._items.push({ node: view.node, material: view.material });
++        view.material = null;
++        return true;
++    }
++
++    take(): ImpactFxSpare<N, M> | null {
++        for (let spare = this._items.pop(); spare; spare = this._items.pop()) {
++            if (spare.node.isValid && spare.material.isValid) {
++                spare.node.active = true;
++                return spare;
++            }
++            this._drop(spare);
++        }
++        return null;
++    }
++
++    drain(): void {
++        for (const spare of this._items.splice(0)) this._drop(spare);
++    }
++
++    private _drop(spare: ImpactFxSpare<N, M>): void {
++        if (spare.node.isValid) spare.node.destroy();
++        releaseImpactFxMaterial(spare);
++    }
++}
+diff --git a/assets/scripts/battle/views/BoardRenderer.ts b/assets/scripts/battle/views/BoardRenderer.ts
+index 948c6df68c..007251d040 100644
+--- a/assets/scripts/battle/views/BoardRenderer.ts
++++ b/assets/scripts/battle/views/BoardRenderer.ts
+@@ -2,7 +2,7 @@
+ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+ import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset, director, Director } from 'cc';
+ import { loadReduceMotionPref, onReduceMotionChanged } from '../../core/systems/BattleSettingsView';
+-import { releaseImpactFxMaterial } from './BoardImpactFxMaterial';
++import { ImpactFxSpares, releaseImpactFxMaterial } from './BoardImpactFxMaterial';
+ import { decorativeFxEnabled, reduceMotionPulseAmp, reduceMotionPulseParams } from '../shared/ReduceMotionGate';
+ import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
+ import { BattleState } from '../models/BattleState';
+@@ -155,6 +155,7 @@ export class BoardRenderer extends Component {
+     private readonly deployPulseKeys: string[] = [];
+     private readonly tileBuffFxViews: Map<string, TileBuffFxView> = new Map();
+     private readonly activeImpactFxViews: Map<string, ImpactFxView> = new Map();
++    private readonly impactSpares = new ImpactFxSpares<Node, Material>();
+     private boardRevision: number = 0;
+     private impactFxSerial: number = 0;
+     private lastRenderedState: BattleState | null = null;
+@@ -1227,6 +1228,7 @@ export class BoardRenderer extends Component {
+             releaseImpactFxMaterial(view);
+         });
+         this.activeImpactFxViews.clear();
++        this.impactSpares.drain();
+     }
+ 
+     private finishImpactFx(id: string): void {
+@@ -1236,6 +1238,7 @@ export class BoardRenderer extends Component {
+         }
+ 
+         this.activeImpactFxViews.delete(id);
++        if (this.impactSpares.keep(view)) return;
+         if (view.node?.isValid) {
+             view.node.destroy();
+         }
+@@ -1356,25 +1359,28 @@ export class BoardRenderer extends Component {
+             return;
+         }
+ 
+-        const flashNode = new Node(`Impact_${lane}_${depth}`);
++        const spare = this.impactSpares.take();
++        const flashNode = spare?.node ?? new Node('Impact');
+         flashNode.layer = Layers.Enum.DEFAULT;
+         flashNode.setPosition(new Vec3(cellNode.root.position.x, 0.035, cellNode.root.position.z));
+         flashNode.setRotationFromEuler(new Vec3(-90, 0, 0));
+-        this.boardRoot.addChild(flashNode);
++        if (!spare) this.boardRoot.addChild(flashNode);
+ 
+-        const flashMaterial = new Material();
+-        flashMaterial.initialize({
+-            effectName: 'builtin-unlit',
+-            states: {
+-                blendState: { targets: [{ blend: true }] },
+-                depthStencilState: { depthTest: true, depthWrite: false },
+-                rasterizerState: { cullMode: gfx.CullMode.NONE }
+-            }
+-        });
++        const flashMaterial = spare?.material ?? new Material();
++        if (!spare) {
++            flashMaterial.initialize({
++                effectName: 'builtin-unlit',
++                states: {
++                    blendState: { targets: [{ blend: true }] },
++                    depthStencilState: { depthTest: true, depthWrite: false },
++                    rasterizerState: { cullMode: gfx.CullMode.NONE }
++                }
++            });
+ 
+-        const mr = flashNode.addComponent(MeshRenderer);
+-        mr.mesh = this.flashQuadMesh;  // 重用已建立的 quad mesh
+-        mr.setSharedMaterial(flashMaterial, 0);
++            const mr = flashNode.addComponent(MeshRenderer);
++            mr.mesh = this.flashQuadMesh;  // 重用已建立的 quad mesh
++            mr.setSharedMaterial(flashMaterial, 0);
++        }
+         const impactId = `${lane},${depth}#${++this.impactFxSerial}`;
+         const anim = { alpha: tint.a, scale: 0.72 };
+         flashNode.setScale(new Vec3(this.cellSize * anim.scale, this.cellSize * anim.scale, 1));
+diff --git a/tests/ImpactFxSpares.test.ts b/tests/ImpactFxSpares.test.ts
+new file mode 100644
+index 0000000000..9866553e09
+--- /dev/null
++++ b/tests/ImpactFxSpares.test.ts
+@@ -0,0 +1,53 @@
++import { TestSuite, assert } from './TestRunner';
++import { IMPACT_FX_SPARE_MAX, ImpactFxSpares } from '../assets/scripts/battle/views/BoardImpactFxMaterial';
++
++/** 棋盤閃光重用池（假物件；真 Cocos 的材質重用沒在這裡驗） */
++export function createImpactFxSparesSuite(): TestSuite {
++    const suite = new TestSuite('ImpactFxSpares');
++
++    let made = 0, dead = 0;
++    const make = () => {
++        made += 1;
++        return {
++            node: { isValid: true, active: true, destroy() { this.isValid = false; dead += 1; } },
++            material: { isValid: true, destroy() { this.isValid = false; } },
++        };
++    };
++
++    suite.test('連續 40 次、同時最多 3 個：只建 3 組', () => {
++        made = 0;
++        const spares = new ImpactFxSpares<any, any>();
++        for (let i = 0; i < 40; i++) {
++            const live = [0, 1, 2].map(() => spares.take() ?? make());
++            assert.isTrue(live.every((v) => v.node.active));
++            for (const v of live) assert.isTrue(spares.keep(v));
++        }
++        assert.equals(made, 3);
++        assert.equals(spares.size, 3);
++    });
++
++    suite.test('超過上限不收；drain 銷毀節點並釋放材質', () => {
++        dead = 0;
++        const spares = new ImpactFxSpares<any, any>();
++        const views = Array.from({ length: IMPACT_FX_SPARE_MAX + 2 }, make);
++        const materials = views.map((v) => v.material);
++        const kept = views.filter((v) => spares.keep(v)).length;
++        assert.equals(kept, IMPACT_FX_SPARE_MAX);
++        spares.drain();
++        assert.equals(dead, IMPACT_FX_SPARE_MAX);
++        assert.equals(materials.filter((m) => !m.isValid).length, IMPACT_FX_SPARE_MAX);
++        assert.equals(spares.size, 0);
++    });
++
++    suite.test('已被外部銷毀的節點不會再拿出來用', () => {
++        const spares = new ImpactFxSpares<any, any>();
++        const view = make();
++        const material = view.material;
++        spares.keep(view);
++        (spares as any)._items[0].node.isValid = false;
++        assert.equals(spares.take(), null);
++        assert.equals(material.isValid, false);
++    });
++
++    return suite;
++}
