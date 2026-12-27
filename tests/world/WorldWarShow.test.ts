@@ -3,6 +3,8 @@
  * 假資料只放在這支測試裡，正式碼不得引用。
  */
 import { assert, TestSuite } from '../TestRunner';
+import { createRivalWorld } from '../../assets/scripts/core/systems/RivalNations';
+import { backfillWorldCities, defendForPlayer } from '../../assets/scripts/core/world/WorldLordSeason';
 import type { LordWorldEvent } from '../../assets/scripts/shared/lords/WorldRules';
 import type { WorldWar } from '../../assets/scripts/shared/lords/WorldTruth';
 import {
@@ -74,8 +76,8 @@ export function createWorldWarShowSuite(): TestSuite {
         const events = [ev('warDeclared', 'c1'), ev('battle', 'c1'), ev('warEnded', 'c1', { outcome: 'repelled' })];
         assert.equals('camera,clash,stamp', phases(events, false));
         assert.isTrue(plan(events)!.main!.fromCityId === null);
-        const war = { 'w-c1': { fromCityId: 'c3', officerIds: [], rounds: [] } as Partial<WorldWar> };
-        assert.equals('c3', plan(events, war)!.main!.fromCityId);
+        const dated = events.map((e) => (e.kind === 'warDeclared' ? { ...e, fromCityId: 'c3' } : e));
+        assert.equals('c3', plan(dated)!.main!.fromCityId);
     });
 
     suite.test('快轉多季：先前各季只算進總結、顏色不倒推，只演最近一季', () => {
@@ -92,6 +94,26 @@ export function createWorldWarShowSuite(): TestSuite {
         assert.isTrue(plan(s4)!.summary === null);
         assert.equals(s4.length, mergeWarEvents(s4, s4, 4).length);
         assert.equals(0, mergeWarEvents(s4, [], 1).length);
+    });
+
+    suite.test('玩家守城戰果在同一佇列：和換季戰事一起挑，玩家有關的當主場；出兵城只認事件', () => {
+        const world = createRivalWorld();
+        const cities = backfillWorldCities('jing', world.nations);
+        const war: WorldWar = { warId: 'd1', attackerId: 'liubiao', defenderId: 'player', cityId: 'wan', startSeason: 1, attackerTroops: 500, officerIds: [], allies: [], rounds: [] };
+        const saved = { worldCities: cities, worldWars: [war] };
+        const source = (events: LordWorldEvent[]): WarSource => ({ peekLordWorldEvents: () => events, peekLordWorldWar: () => undefined });
+        const names = { lordName: (id: string) => id, cityName: (id: string) => id };
+        const other: LordWorldEvent[] = [
+            { season: 2, kind: 'warDeclared', lordId: 'wei', targetLordId: 'shu', cityId: 'xiapi', warId: 'o1', fromCityId: 'chenliu' },
+            { season: 2, kind: 'cityCaptured', lordId: 'wei', targetLordId: 'shu', cityId: 'xiapi', warId: 'o1' },
+        ];
+        for (const [won, result] of [[true, 'failed'], [false, 'captured']] as const) {
+            const out = defendForPlayer(world, saved, 'jing', 2, 'd1', won, 100, 50);
+            const p = buildWarPlan(source([...other, ...out.events]), names, [], 2)!;
+            assert.equals(`wan|player|${result}`, `${p.main!.cityId}|${p.main!.defenderId}|${p.main!.result}`);
+            assert.equals(null, p.main!.fromCityId);
+            assert.equals('chenliu', p.others[0].fromCityId);
+        }
     });
 
     suite.test('地盤底色約三到四成', () => {

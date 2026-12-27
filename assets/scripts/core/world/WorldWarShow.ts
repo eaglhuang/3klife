@@ -4,7 +4,8 @@
  * - 資料只透過 WarSource 讀（GameSession.peekLordWorldEvents／peekLordWorldWar，換季完成後讀）。
  *   物件上沒有這兩個方法、或回空（大地圖開關關著）就完全不演。戰報不存檔。
  * - 沒發生的事不演：缺回合、城名、勢力名的那一場整場略過。
- * - 出兵城只認事件或戰事資料上的 fromCityId（雲端之後補），沒有就不演行軍，不猜。
+ * - 出兵城只認事件上的 fromCityId（宣戰當下定的），沒有就不演行軍，不猜。
+ * - 玩家守城的戰果和換季事件在同一個佇列（GameSession.recordLordWorldDefense），玩家有關的優先演。
  * - 快轉累積了好幾季：先前各季不逐場演（顏色直接是新的），出一行總結，再演最近一季最重要那一場。
  * - 宣戰那一季才演行軍；下一季接著打只演交戰，不重演行軍。
  * - 玩家打下的城（不在諸侯事件佇列）：用戰事紀錄 `p{季}-{城}` 查得到，只演換色換旗換名。
@@ -25,9 +26,6 @@ export function asWarSource(obj: unknown): WarSource | null {
 
 export type WarResult = 'captured' | 'failed' | 'siege' | 'march';
 
-/** 出兵城欄位（資料端之後補；現在的型別還沒有） */
-interface HasOrigin { readonly fromCityId?: string }
-
 export interface WarScene {
     readonly key: string;
     readonly season: number;
@@ -46,7 +44,7 @@ export interface WarScene {
     readonly attackerName: string;
     readonly defenderName: string;
     readonly cityName: string;
-    /** 資料上寫明的出兵城；沒有就是 null */
+    /** 事件上寫明的出兵城；沒有就是 null */
     readonly fromCityId: string | null;
 }
 
@@ -89,7 +87,7 @@ export function mergeWarEvents(held: readonly LordWorldEvent[], current: readonl
 
 const RANK: Record<WarResult, number> = { captured: 3, failed: 2, siege: 1, march: 0 };
 
-/** 挑本次要演的戰事；沒有可演的回 null。seen＝這次開遊戲已經演過的 key。 */
+/** 挑本次要演的戰事；沒有可演的回 null。seen＝已經演過的 key（WarShowSeen）。 */
 export function buildWarPlan(
     source: WarSource | null, names: WarNames, cityIds: readonly string[], season: number, seen: ReadonlySet<string> = new Set(),
 ): WarPlan | null {
@@ -132,8 +130,7 @@ export function buildWarPlan(
         const loss = (war?.rounds ?? []).filter((r) => r.season === first.season).reduce((n, r) => n + r.attackerLoss + r.defenderLoss, 0);
         const made = scene(warId, s, first.lordId, first.targetLordId, evs.find((e) => e.cityId)?.cityId,
             { officerId: war?.officerIds[0] ?? null, result, march, clash, colorOnly: false, loss },
-            (evs as readonly (LordWorldEvent & HasOrigin)[]).find((e) => e.fromCityId)?.fromCityId
-                ?? (war as (WorldWar & HasOrigin) | undefined)?.fromCityId);
+            evs.find((e) => e.fromCityId)?.fromCityId);
         if (made) scenes.push(made);
     };
     // 只演最近一季；那一季沒得演（只有議和之類）才往前找

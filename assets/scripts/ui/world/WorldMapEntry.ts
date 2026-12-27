@@ -28,7 +28,7 @@ import { currentWorldTable, type WorldTableView } from '../../core/world/CitySta
 import { freshCaptures } from '../../core/world/WorldTerritory';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
 import cityTable from '../../../resources/data/world-city-start-owner.v1.json';
-import { playedWarKeys } from './WorldWarShowLayer';
+import { seenWarKeys } from './WorldWarShowLayer';
 import { isSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { makeSampleJob } from './anim/WorldMapQaHook';
 import { isQaWorldMapOpenRequested } from './WorldMapQaOpen';
@@ -43,7 +43,7 @@ import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 function hasNews(source: WarSource, season: number): boolean {
     const names = { lordName: (id: string): string => id, cityName: (id: string): string => id };
     const cityIds = Object.values(cityTable.cities).reduce<string[]>((all, c) => all.concat(Object.keys(c)), []);
-    return !!buildWarPlan(source, names, cityIds, season, playedWarKeys);
+    return !!buildWarPlan(source, names, cityIds, season, seenWarKeys(season));
 }
 
 /** 城池易主插旗動畫秒數（暫定 provisional） */

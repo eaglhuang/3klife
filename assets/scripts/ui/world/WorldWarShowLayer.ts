@@ -16,6 +16,9 @@ import {
     NO_CITY, TERR_H, TERR_W, goldCities, inkPixels, paintTerritory, spreadInk, type CityCaptureRecord, type InkPixels, type Pt, type Rgb,
 } from '../../core/world/WorldTerritory';
 import { createWorldGeo } from '../../core/world/WorldGeo';
+import { loadWarShowSeen, markWarShowSeen, type SeenStorage } from '../../core/world/WarShowSeen';
+import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
+import { services } from '../../core/managers/ServiceLoader';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
@@ -53,8 +56,16 @@ const SLASH_PATH = 'textures/trails/tex_trail_slash_curved/texture';
 const PUFFS = 14;
 const FOCUS_ZOOM = 2;
 
-/** 這次開遊戲演過的（戰報不存檔） */
-export const playedWarKeys = new Set<string>();
+const memorySeen = new Map<string, string>();
+/** 演過的記在本機（不是存檔欄位）；取不到本機儲存就只記這次開遊戲 */
+const seenStore = (): SeenStorage => defaultKeyValueStore()
+    ?? { getItem: (k) => memorySeen.get(k) ?? null, setItem: (k, v) => { memorySeen.set(k, v); } };
+const clanId = (): string => { try { return services().session.clanUuid; } catch { return ''; } };
+const seasonOf = (season: number): number => (Number.isFinite(season) ? season : 0);
+
+export function seenWarKeys(season: number): Set<string> {
+    return loadWarShowSeen(seenStore(), clanId(), seasonOf(season));
+}
 
 const rgb = (hex: string): Rgb => {
     const n = parseInt(hex.slice(1), 16);
@@ -204,10 +215,10 @@ export class WorldWarShowLayer {
         const plan = buildWarPlan(this._source, {
             lordName: (id) => (id === 'player' ? nationName(id) : isKnownLord(id) ? seasonLordName(id, false) : undefined),
             cityName: (id) => geo.name(id),
-        }, geo.ids, this._season, playedWarKeys);
+        }, geo.ids, this._season, seenWarKeys(this._season));
         if (!plan) { this._onClose(); return; }
         this._plan = plan;
-        planScenes(plan).forEach((s) => playedWarKeys.add(s.key));
+        markWarShowSeen(seenStore(), clanId(), seasonOf(this._season), planScenes(plan).map((s) => s.key));
         this._owners = ownersBefore(current, plan);
         this._cells = terr.cells;
         this._cellIds = terr.ids;
