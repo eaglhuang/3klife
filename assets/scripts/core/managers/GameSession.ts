@@ -930,6 +930,13 @@ export interface BattleRecordResult extends BattleSettlement {
 
 /** 心智台詞引用任務牆用的短名（PROG-2-9146） */
 /** 占用矩陣在指派入口實際套用的占用種類：登記表三種＋待產；其餘舊系統各自管忙碌（PROG-2-9482） */
+/**
+ * 天下戰事（諸侯向玩家宣戰）期間配偶的出征限制；心情與忠誠照扣一次，不受此值影響。大地圖關著的舊路不看。
+ * season＝只擋宣戰當季與守城戰當場（預設）、war＝整場戰事都擋、none＝不擋。
+ */
+export type HomeWarSortieBlock = 'season' | 'war' | 'none';
+export const HOME_WAR_SORTIE_BLOCK: HomeWarSortieBlock = 'season';
+
 const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar'];
 
 const MIND_BOARD_LABEL: Readonly<Record<HallBoardKey, string>> = Object.freeze({ Military: '軍務', Domestic: '內政', Expedition: '遠征' });
@@ -2568,7 +2575,7 @@ export class GameSession implements AcademyRecordPort {
 
     /**
      * 與配偶母國開戰（裁決 Q-SP2）：該國籍的配偶心情 homeWarMoodDelta、忠誠 homeWarLoyaltyDelta，
-     * 並以 OCC 占用 homeWar 擋出征（該場戰役結束 endHomeWar 解除）。同一場戰役重複呼叫冪等：不重複扣、不重複占。
+     * 並以 OCC 占用 homeWar 擋出征（該場戰役結束 endHomeWar 解除；天下戰事擋多久另看 HOME_WAR_SORTIE_BLOCK）。同一場戰役重複呼叫冪等：不重複扣、不重複占。
      * 忠誠只調有忠誠狀態且未鎖定者（鎖定＝不受影響）。回傳受影響的配偶 id。
      */
     public beginHomeWar(nationId: string): string[] {
@@ -2594,6 +2601,37 @@ export class GameSession implements AcademyRecordPort {
             affected.push(member.personId);
         }
         return affected;
+    }
+
+    /** 正在編制或進行中的天下戰事守城戰；只在記憶體，回大廳就清掉 */
+    private _lordDefenseSortie: string | null = null;
+    /** 換季來襲迎戰中的勢力；只在 _tickRivals 內有值 */
+    private _raidingNationId: string | null = null;
+    /** 出征限制開關；不存檔，測試可改 */
+    public homeWarSortieBlock: HomeWarSortieBlock = HOME_WAR_SORTIE_BLOCK;
+
+    /** 守城戰編制開始時帶戰事代號，取消或回大廳帶 null */
+    public setLordDefenseSortie(warId: string | null): void {
+        this._lordDefenseSortie = warId;
+    }
+
+    /**
+     * 天下戰事造成的母國占用，此刻是否放行出征（占用紀錄保留，避免重扣）。
+     * 宣戰季取自戰事的 startSeason（本來就存檔）；和天下戰事無關的舊路占用一律不放行。
+     */
+    private _homeWarSortieAllowed(personId: string): boolean {
+        const mode = this.homeWarSortieBlock;
+        if (mode === 'war') return false;
+        const record = this._occupancy.query(personId).find((r) => r.kind === 'homeWar' && r.refId.startsWith('war:'));
+        if (!record) return false;
+        const nationId = record.refId.slice(4);
+        const wars = this.peekLordWorldWars().filter((w) => w.attackerId === nationId && w.defenderId === PLAYER_LORD_ID);
+        // 打完的戰事只認「這筆占用就是那次宣戰開的」：之後仍 atWar 而留下的占用也照樣恢復出征
+        if (!wars.some((w) => w.outcome === undefined || w.startSeason === record.since)) return false;
+        if (mode === 'none') return true;
+        if (this._raidingNationId === nationId) return false;
+        const season = this._clock.state.totalSeasonsElapsed;
+        return !wars.some((w) => w.outcome === undefined && (w.startSeason === season || w.warId === this._lordDefenseSortie));
     }
 
     /** 母國戰事結束：解除該國配偶的出征占用（心情與忠誠的下降不回復） */
@@ -2709,7 +2747,10 @@ export class GameSession implements AcademyRecordPort {
      * 只套登記表（學府、教官指派、哺乳）與待產；太守、大廳任務、派遣、傭兵各自管自己的忙碌，不在這裡重複擋。
      */
     private _assignBlocked(personId: string, activity: string): boolean {
-        return !this._occupancy.checkAssign(personId, activity, MATRIX_GATED_KINDS).allowed;
+        const kinds = activity === 'sortie' && this._homeWarSortieAllowed(personId)
+            ? MATRIX_GATED_KINDS.filter((k) => k !== 'homeWar')
+            : MATRIX_GATED_KINDS;
+        return !this._occupancy.checkAssign(personId, activity, kinds).allowed;
     }
 
     // ───────────── 閒置武將季初提案（QLIFE-04，PROG-2-10347）─────────────
@@ -6447,7 +6488,9 @@ export class GameSession implements AcademyRecordPort {
         for (const event of tick.events) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，先處置配偶（不出戰、心情與忠誠下降），迎戰後即解除
             this.beginHomeWar(event.nationId);
+            this._raidingNationId = event.nationId;
             const squad = this.rivalBattleSquad();
+            this._raidingNationId = null;
             const battle = autoResolveBattle(world, event.nationId, squad, this._random);
             this.endHomeWar(event.nationId);
             worldInputs.push(...battleWorldEvents({ season, source: 'ai', nationId: event.nationId, nationName: nationDef(event.nationId)?.name ?? event.nationId, battle, targetTerritories: 0 }));

@@ -9,7 +9,7 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
-import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { GameSession, HOME_WAR_SORTIE_BLOCK, InMemoryRosterStore, type HomeWarSortieBlock } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
@@ -53,7 +53,7 @@ async function newBundle() {
 async function withLordWar(run: (ctx: {
     session: GameSession; storage: MemoryStorageAdapter; spouse: string; nationId: string; warId: string;
     loyalty: () => number | undefined; blocked: () => boolean; tick: () => void;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>, mode?: HomeWarSortieBlock): Promise<void> {
     const flag = startOwners as unknown as { worldTableOn: boolean };
     const war = lordRules.war as { needJustCause: boolean };
     const before = [flag.worldTableOn, war.needJustCause] as const;
@@ -70,6 +70,7 @@ async function withLordWar(run: (ctx: {
         const attack = () => session.peekLordWorldWars().find((w) => w.defenderId === 'player' && w.outcome === undefined);
         const cap = 99;
         session.configureFamily({ ...readJson('family-config'), spouseCapByHallLevel: { '1': cap, '2': cap, '3': cap, '4': cap, '5': cap } });
+        if (mode) session.homeWarSortieBlock = mode;
         // 每家各配一位聯姻配偶：不管決策層是誰先打過來都驗得到
         for (const n of holder._rivals.nations) { holder._rivals = { nations: holder._rivals.nations.map((x) => (x.id === n.id ? { ...x, relation: 50 } : x)) }; session.enrollDiplomaticSpouse(n.id); }
         inner._roster.replaceAll(session.roster.map((g) => (session.isSpouse(g.id) ? { ...g, loyaltyState: { value: 80, isLocked: false, sourceType: 'Mercenary' as const } } : g)));
@@ -194,15 +195,55 @@ export function createSpouseWarSuite(): TestSuite {
         assert.isTrue(deployable(), '該國覆滅也解除');
     });
 
-    suite.test('天下戰事：宣戰當下配偶不出戰、扣一次；別條路徑收尾不解除；守城戰結算後解除、重複結算不再扣', async () => {
-        await withLordWar(async ({ session, spouse, nationId, warId, loyalty, blocked }) => {
-            assert.isTrue(blocked(), '宣戰當下不出戰');
-            assert.equals(60, loyalty());
-            assert.equals('LOW', session.mind.moodOf(spouse, { season: session.gameTime.totalSeasonsElapsed }));
-            assert.equals(0, session.beginHomeWar(nationId).length, '玩家再對該國宣戰不重扣');
-            session.endHomeWar(nationId);
-            await session.setRivals(session.rivals);
-            assert.isTrue(blocked(), '戰事還在，舊路徑收尾與外交改寫都不解除');
+    for (const mode of [undefined, 'war', 'none'] as const) {
+        const label = mode ?? 'season（預設常數）';
+        suite.test(`天下戰事 ${label}：扣一次；宣戰季、之後各季、守城戰當場的出征限制；重開與收兵`, async () => {
+            await withLordWar(async ({ session, storage, spouse, nationId, warId, loyalty, blocked, tick }) => {
+                const atDeclare = mode !== 'none';
+                const later = mode === 'war';
+                const inDefense = mode !== 'none';
+                assert.equals(atDeclare, blocked(), '宣戰當季');
+                assert.equals(60, loyalty());
+                assert.equals('LOW', session.mind.moodOf(spouse, { season: session.gameTime.totalSeasonsElapsed }));
+                assert.equals(0, session.beginHomeWar(nationId).length, '同一戰事不重扣');
+                session.endHomeWar(nationId);
+                await session.setRivals(session.rivals);
+                assert.equals(atDeclare, blocked(), '舊路徑收尾與外交改寫不影響');
+                const reload = async (): Promise<boolean> => {
+                    await session.save();
+                    const { session: again } = await newBundle();
+                    if (mode) again.homeWarSortieBlock = mode;
+                    again.setSaveService(new PlayerSaveService(storage));
+                    await again.load();
+                    assert.equals(60, again.roster.find((g) => g.id === spouse)?.loyaltyState?.value, '重開不重扣');
+                    return !again.getSortieGenerals().some((g) => g.id === spouse);
+                };
+                assert.equals(atDeclare, await reload(), '宣戰當季重開');
+                tick();
+                assert.isTrue(session.peekLordWorldWar(warId)?.outcome === undefined, '前提：戰事延續到下一季');
+                assert.equals(later, blocked(), '下一季');
+                assert.equals(later, await reload(), '下一季重開');
+                session.setLordDefenseSortie(warId);
+                assert.equals(inDefense, blocked(), '守城戰當場');
+                session.setLordDefenseSortie(null);
+                assert.equals(later, blocked(), '取消編制後');
+                // 之後因別的事仍 atWar：占用留著也照開關放行，不重扣
+                await session.setRivals({ nations: session.rivals.nations.map((n) => (n.id === nationId ? { ...n, atWar: true } : n)) });
+                for (let i = 0; i < 8 && session.peekLordWorldWar(warId)?.outcome === undefined; i++) tick();
+                assert.equals('withdrawn', session.peekLordWorldWar(warId)?.outcome);
+                const another = session.peekLordWorldWars().some((w) => w.outcome === undefined && w.defenderId === 'player' && w.attackerId === nationId);
+                if (!another) assert.equals(later, blocked(), '收兵後（仍 atWar）');
+                await session.setRivals({ nations: session.rivals.nations.map((n) => (n.id === nationId ? { ...n, atWar: false } : n)) });
+                if (!another) assert.isFalse(blocked(), '收兵且議和後解除');
+                assert.equals(60, loyalty(), '跨季不重扣');
+            }, mode);
+        });
+    }
+
+    suite.test('天下戰事：守城戰結算後解除、重複結算不再扣', async () => {
+        await withLordWar(async ({ session, warId, loyalty, blocked }) => {
+            session.setLordDefenseSortie(warId);
+            assert.isTrue(blocked());
             session.recordLordWorldDefense(warId, true, 0, 0, true);
             assert.isFalse(blocked(), '戰事解決後解除');
             assert.equals(0, session.recordLordWorldDefense(warId, false, 0, 0, true).length);
@@ -210,25 +251,19 @@ export function createSpouseWarSuite(): TestSuite {
         });
     });
 
-    suite.test('天下戰事：中斷重開仍擋出征、不重扣；逾時收兵後解除', async () => {
-        await withLordWar(async ({ session, storage, spouse, warId, loyalty, blocked, tick }) => {
-            await session.save();
-            await session.setRivals(session.rivals);
-            const { session: again } = await newBundle();
-            again.setSaveService(new PlayerSaveService(storage));
-            await again.load();
-            assert.isFalse(again.getSortieGenerals().some((g) => g.id === spouse), '重開後仍不出戰');
-            assert.equals(60, again.roster.find((g) => g.id === spouse)?.loyaltyState?.value);
-            for (let i = 0; i < 8 && session.peekLordWorldWar(warId)?.outcome === undefined; i++) {
-                assert.isTrue(blocked());
-                tick();
-            }
-            assert.equals('withdrawn', session.peekLordWorldWar(warId)?.outcome);
-            assert.equals(60, loyalty(), '同一戰事跨季不重扣');
-            (session as unknown as { _releaseStaleHomeWars(): void })._releaseStaleHomeWars();
-            const another = session.peekLordWorldWars().some((w) => w.outcome === undefined && w.defenderId === 'player' && w.attackerId === session.spouseHomeNation(spouse));
-            assert.equals(another, blocked(), '沒有下一場就解除');
-        });
+    suite.test('開關：預設 season；舊路（沒有天下戰事）三個值都照舊擋到戰後', async () => {
+        assert.equals('season', HOME_WAR_SORTIE_BLOCK);
+        for (const mode of ['season', 'war', 'none'] as const) {
+            const { session, cmd, setRelation } = await newBundle();
+            session.homeWarSortieBlock = mode;
+            setRelation('shu', 50);
+            const ok = await cmd<{ generalId: string }>({ source: 'diplomatic', nationId: 'shu' });
+            const id = (ok as { result: { generalId: string } }).result.generalId;
+            session.beginHomeWar('shu');
+            assert.isFalse(session.getDeployableGenerals().some((g) => g.id === id), mode);
+            session.endHomeWar('shu');
+            assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id), mode);
+        }
     });
 
     return suite;

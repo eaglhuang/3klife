@@ -1206,6 +1206,7 @@ export class LobbyScene extends Component {
         lobbyCoverDeadline.arm();
         try {
         setLobbyFrame(true); // 在任何版面計算之前
+        services().session.setLordDefenseSortie(null); // 戰場回來或中途離開：守城戰的出征限制到此為止
         installAdaptiveResolution();
         installOrientationDebugHook(); // 僅 ?orient= 測試參數才生效，預設關閉
         installOrientationAuto(); // 僅 ?orient=auto 才啟用自動偵測（直屏總開關，預設關閉）
@@ -9741,6 +9742,7 @@ export class LobbyScene extends Component {
         const invader = strongestInvader(session.rivals, session.rivalRulerIds);
         const knownInvader = invader && this._generals.some((g) => g.id === invader.generalId) ? invader : null;
         this._lordWarPrep = null;
+        session.setLordDefenseSortie(null);
         // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
         this._yearEndPrep = knownInvader ? { ...encounter, enemyGeneralId: knownInvader.generalId } : encounter;
         this._sortieFromBattleEntry = true;
@@ -9776,6 +9778,7 @@ export class LobbyScene extends Component {
         const known = this._generals.some((g) => g.id === war.generalId);
         this._yearEndPrep = known ? { ...encounter, enemyGeneralId: war.generalId } : encounter;
         this._lordWarPrep = war.warId;
+        services().session.setLordDefenseSortie(war.warId);
         this._sortieFromBattleEntry = true;
         await this._openFirstBattleLoadout();
     }
@@ -11794,6 +11797,7 @@ export class LobbyScene extends Component {
                 this._closeSortieSetup();
                 this._yearEndPrep = null;
                 this._lordWarPrep = null;
+                services().session.setLordDefenseSortie(null);
                 const deckSelectHost = this._deckSelect?.host;
                 if (deckSelectHost) {
                     deckSelectHost.node.active = false;

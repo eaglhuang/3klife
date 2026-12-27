@@ -236,6 +236,7 @@ async function loadPreBattleWeights(): Promise<PreBattleWeights | null> {
 /** 大廳「出征編組」與選主將入口：開同一個視窗但不帶旗標，確認只關窗不進戰場（PROG-2-11953） */
 export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
     ctx.onSortieCancelled();
+    services().session.setLordDefenseSortie?.(null);
     ctx.sortieFromBattleEntry = false;
     if (sortieReady(ctx)) { openSortieSetup(ctx); return; }
     // 連點：上一次還在載就不再排一次（免得跳兩次提示）
@@ -329,6 +330,7 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
     ctx.sortieFromBattleEntry = false;
     ctx.loadoutGate.reset();
     ctx.onSortieCancelled();
+    services().session.setLordDefenseSortie?.(null);
 }
 
 /** 編制頁的虎符總覽（橫直版）：開在編制頁之上，✕ 回到編制頁；關窗時一併收掉 */
