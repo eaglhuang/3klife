@@ -203,7 +203,41 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
         assert.equals(0, session.pendingSeasonStories().length);
     }));
 
-    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍比秋季少', () => withFlag(true, async () => {
+    suite.test('夜襲每輸一次寨血 +30、最多 150；不加存檔欄位，讀檔後照算', () => withFlag(true, async () => {
+        const session = await newGame();
+        await at(session, 1, 4);
+        const raid = stages().find((s) => s.id === RAID)! as any;
+        const yellow = stages().find((s) => s.id === YELLOW)! as any;
+        const hp = (): number => session.stageProtectionFor<any>(raid)!.playerFortressHp;
+        assert.equals(90, hp());
+        for (const want of [120, 150, 150]) {
+            await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: RAID });
+            assert.equals(want, hp());
+        }
+        const snapshot = JSON.parse(JSON.stringify(session.createSnapshot()));
+        await session.applySnapshot(snapshot);
+        assert.equals(150, hp());
+    }));
+
+    suite.test('黃巾每輸一次寨血 +60、最多 150；秋天的敗場不帶到冬天', () => withFlag(true, async () => {
+        const session = await newGame();
+        await at(session, 1, 3);
+        const yellow = stages().find((s) => s.id === YELLOW)! as any;
+        const raid = stages().find((s) => s.id === RAID)! as any;
+        const hp = (stage: any): number => session.stageProtectionFor<any>(stage)!.playerFortressHp;
+        assert.equals(90, hp(yellow));
+        for (const want of [150, 150]) {
+            await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: YELLOW });
+            assert.equals(want, hp(yellow));
+        }
+        const snapshot = JSON.parse(JSON.stringify(session.createSnapshot()));
+        await session.applySnapshot(snapshot);
+        assert.equals(150, hp(yellow));
+        await at(session, 1, 4, { clearedStageIds: [YELLOW] });
+        assert.equals(90, hp(raid));
+    }));
+
+    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；工兵站中段', () => withFlag(true, async () => {
         for (const tutorial of [true, false]) {
             for (let seed = 1; seed <= 5; seed++) {
                 const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions: ['cai-yan'], tutorial, food: 0, stageId: RAID });
@@ -211,11 +245,9 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
                 assert.isTrue(r.turns <= 5, `${r.turns} 回合`);
             }
         }
-        const count = (id: string): number => {
-            const e = stages().find((s) => s.id === id)! as any;
-            return e.enemyInitialDeployment.length + e.protection.enemyDeployByTurn.reduce((a: number, b: number) => a + b, 0);
-        };
-        assert.isTrue(count(RAID) < count(YELLOW));
+        const raid = stages().find((s) => s.id === RAID)! as any;
+        assert.equals(90, raid.protection.playerFortressHp);
+        assert.equals(4, raid.protection.initialDeployDepth);
     }));
 
     return suite;

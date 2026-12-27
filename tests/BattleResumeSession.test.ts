@@ -171,7 +171,7 @@ export function createBattleResumeSessionSuite(): TestSuite {
         const bridge = readFileSync('assets/scripts/battle/views/BattleUIBridge.ts', 'utf8');
         assert.isTrue(bridge.indexOf('this.onQuickResolved?.(') < bridge.indexOf('this.applyQuickResult(outcome);'));
         const scene = readFileSync('assets/scripts/battle/views/BattleScene.ts', 'utf8');
-        assert.isTrue(scene.includes('if (held) this.battleUIBridge?.applyQuickResult(held);'));
+        assert.isTrue(scene.includes('continueResumedBattle(resume,'));
     });
 
     return suite;

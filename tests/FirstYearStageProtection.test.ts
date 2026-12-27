@@ -85,7 +85,11 @@ function assertProtected(ctrl: BattleController): void {
     assert.equals(player.maxSp, player.currentSp);
     assert.equals(tactic.max, tactic.current);
     assert.equals(10, services().battle.getTurnLimit());
-    assert.equals(0, [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning').length, '敵方不開場布陣');
+    const foes = [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning');
+    assert.equals('engineer,engineer', foes.map((u) => u.type).join(), '開場是保護指定的兩隊工兵');
+    assert.equals(90, ctrl.state.playerFortressHp);
+    assert.equals(90, ctrl.state.playerFortressMaxHp);
+    assert.isTrue(ctrl.playerFortressAtRisk && ctrl.openingEngineerThreat);
 }
 
 export function createFirstYearStageProtectionSuite(): TestSuite {
@@ -176,6 +180,8 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
         await withReplay(true, async () => {
             const { ctrl } = await start('encounter-001');
             assert.isFalse(ctrl.protectedRules);
+            assert.equals(500, ctrl.state.playerFortressHp);
+            assert.isFalse(ctrl.playerFortressAtRisk || ctrl.openingEngineerThreat);
         });
         await withReplay(false, async () => {
             const { ctrl } = await start(YELLOW_TURBAN);
@@ -212,7 +218,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
     }));
 
     suite.test('接線：戰場首戰、編制畫面、極速決戰都走同一判定', () => {
-        assert.isTrue(read('assets/scripts/battle/views/BattleScene.ts').includes('configureStageProtection(firstYearStageProtection(encounter, services().session.isReworkSave()))'));
+        for (const file of ['BattleScene', 'BattleSceneFlow']) assert.isTrue(read(`assets/scripts/battle/views/${file}.ts`).includes('configureStageProtection(services().session.stageProtectionFor(encounter))'), file);
         assert.isTrue(read('assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts').includes('stageSortieFood: (food) => firstYearSortieFood(food, ctx.currentEncounter()'));
         assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('firstYearStageProtection(encounter, session.isReworkSave()) !== null);'));
     });

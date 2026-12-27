@@ -663,5 +663,13 @@ export function createNurtureFlowSuite(): TestSuite {
         }
     });
 
+    suite.test('開蒙禮典禮句後面補出戰條件；加冠禮不補', () => {
+        const toasts: string[] = [];
+        const flow = new NurtureFlowController({ showToast: (m: string) => toasts.push(m) } as unknown as NurtureFlowDeps);
+        (flow as unknown as { _announceRites(n: string, r: unknown[]): void })._announceRites('子', [{ kind: 'enrollment' }, { kind: 'capping' }]);
+        assert.isTrue(toasts[0].endsWith('啟發宿慧！（培育、學府結業後才能出戰）'));
+        assert.isTrue(!toasts[1].includes('出戰'));
+    });
+
     return suite;
 }

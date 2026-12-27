@@ -15,6 +15,7 @@ import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore, type SeasonAdvan
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { normalizeStoryConfig } from '../assets/scripts/shared/story/StoryConfig';
@@ -59,6 +60,7 @@ async function advance(session: GameSession, seasons: number): Promise<string[]>
     return fired;
 }
 
+const cl63 = () => pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'guan-yu', name: '關羽', female: false }))[0];
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** 用真的 LobbyEventModals＋EventModalView 出小卡，只把畫圖換掉；回傳建出的節點名 */
@@ -188,19 +190,44 @@ export function createSeasonStoryEventsSuite(): TestSuite {
         assert.equals(0, pickSeasonStoryEvents(enabled, 6, 3, zhang).length);
         assert.equals(0, pickSeasonStoryEvents(enabled, 5, 4, zhang).length);
         assert.equals(0, pickSeasonStoryEvents(enabled, 6, 4, new Set()).length);
-        assert.equals('', pickSeasonStoryEvents(enabled, 8, 4, new Set())[0].generalId);
+        assert.equals(0, pickSeasonStoryEvents(enabled, 8, 4, new Set()).length, 'CL-63 找不到人就不出');
+        const him = pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'guan-yu', name: '關羽', female: false }))[0];
+        const her = pickSeasonStoryEvents(enabled, 8, 4, new Set(), () => ({ id: 'cai-yan', name: '蔡琰', female: true }))[0];
+        const zh = (_key: string, fallback: string) => fallback;
+        assert.equals('guan-yu', him.generalId);
+        assert.equals('好像請過很多次', seasonStoryCardModel(him, zh)!.heading);
+        assert.isTrue(/^關羽說昨晚夢見你：.*他搓搓頭/.test(seasonStoryCardModel(him, zh)!.line));
+        assert.equals('ui.season_story.cl63.body_f', her.bodyKey);
+        assert.isTrue(/^蔡琰說昨晚夢見你：.*她搓搓頭/.test(seasonStoryCardModel(her, zh)!.line));
         const backup = { ...enabled, events: [{ ...enabled.events[0], generalIds: ['guan-yu', 'zhang-fei'] }] };
         assert.equals('zhang-fei', pickSeasonStoryEvents(backup, 6, 4, zhang)[0].generalId);
     });
 
     suite.test('小卡內容：沒有文字整張不出、不露鍵名；選項要兩個都給', () => {
-        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
+        // 換成沒有內建中文的鍵
+        const card = { ...cl63(), titleKey: 'x.title', bodyKey: 'x.body' };
         assert.equals(null, seasonStoryCardModel(card, (_key, zhTW) => zhTW));
         const model = seasonStoryCardModel(card, (key, zhTW) => zhTW || `譯:${key}`)!;
         assert.equals(`譯:${card.bodyKey}`, model.line);
         assert.equals(1, model.textOnly);
         assert.equals(2, seasonStoryCardModel({ ...card, optionAKey: 'a.b', optionBKey: 'a.c' }, (key) => key)!.textOnly);
         assert.equals(1, validateSeasonStoryEvents({ ...enabled, events: [{ ...enabled.events[0], optionAKey: 'a.b' }] }).length);
+    });
+
+    suite.test('CL-63 出場人：成年、交情最高、不是帶隊主將；只剩未成年就不出', async () => {
+        const { session } = await newGame(enabled);
+        await advance(session, TO_CL03 + 7);
+        const friendship = FriendshipService.getInstance();
+        const inner = session as unknown as { _leadGeneralId: string | null; isAdultGeneral: (id: string) => boolean };
+        const roster = session.roster as unknown as GeneralConfig[];
+        const others = roster.filter((g) => g.id !== inner._leadGeneralId && inner.isAdultGeneral.call(session, g.id));
+        const pal = others[others.length - 1];
+        friendship.add(pal.id, 50, 'test');
+        const fired = (await session.advanceSeason()).storyEvents!;
+        assert.equals(pal.id, fired[0].generalId);
+        inner.isAdultGeneral = () => false;
+        assert.equals(0, session.pendingSeasonStories().length);
+        friendship.add(pal.id, -50, 'test');
     });
 
     suite.test('實際過季：總開關關著整段不出', async () => {
@@ -269,7 +296,7 @@ export function createSeasonStoryEventsSuite(): TestSuite {
     });
 
     suite.test('story() 進佇列並畫出彈窗：單鈕卡只有一個鈕，二選一才兩個', async () => {
-        const card = pickSeasonStoryEvents(enabled, 8, 4, new Set())[0];
+        const card = { ...cl63(), generalId: '' };
         const single = await buildStoryCard(card);
         assert.isTrue(single.includes('SeasonStoryHost'));
         assert.equals('btnStoryOptionA', single.filter((n) => n.startsWith('btnStory')).join(','));

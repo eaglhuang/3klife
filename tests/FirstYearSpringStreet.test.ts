@@ -100,6 +100,11 @@ export function claimer(session: any): Year1GoalsController {
     local.setItemAuthority(session.itemAuthority());
     local.setRewardAuthority(session.rewardAuthority());
     local.setRewardConfig(rewardConfig as any);
+    // 糧草效果由 ServiceLoader 掛上；這裡照樣掛
+    local.registerRewardEffect('grain', (effect: any) => {
+        const { applied } = session.creditMilitaryFood(effect.amount);
+        return { applied: { ...effect, amount: applied }, trace: [], undo: async () => undefined };
+    });
     return new Year1GoalsController({
         session: {
             get year1Goals() { return session.year1Goals; },
@@ -129,7 +134,7 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
     suite.test('新流程：第一步學手藝、第二步打工，走實際結算完成並領到原額銀兩', () => withFlag(true, async () => {
         const session = await newGame();
         const panel = await mountPanel();
-        assert.equals('到行會接雜差，或到店裡學一次手藝', panel.view().nextActionText);
+        assert.equals('到公會打工，或到店裡學一次手藝', panel.view().nextActionText);
         assert.equals('street', panel.view().nextAction);
         practice(session);
         assert.equals('y1_first_talk', done(session));
@@ -157,14 +162,20 @@ export function createFirstYearSpringStreetSuite(): TestSuite {
             assert.equals(40, await claimer(session).settle());
         } finally { friendship.loadSnapshot(before); }
 
-        // 夏天輪到守城：不給前往鈕、不提出征
-        assert.equals(null, panel.view().nextAction);
+        // 夏天本季做完：前往大街（茶館聽說書），不提出征
+        assert.equals('street', panel.view().nextAction);
         assert.isFalse(/出征/.test(panel.view().hintText));
         await nextSeason(session);
         assert.equals('battle', panel.view().nextAction);
         assert.isTrue(/出征/.test(panel.view().hintText), '秋季指向大廳「出征」');
         await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
         assert.isTrue(done(session).includes('y1_first_battle'));
+        const goal = session.year1GoalTable.goals.find((g: any) => g.id === 'y1_first_battle')!;
+        assert.equals('BUNDLE_Y1_GOAL_FIRST_DEFEND', goal.reward.bundleId);
+        const food = session.military.food;
+        await claimer(session).settle();
+        assert.equals(Math.min(session.military.foodCap, food + 200), session.military.food);
+        assert.isTrue(!session.inventory['item-weather-wind'], '第一年不發祈風令');
     }));
 
     suite.test('新流程：春夏沒有一步叫人按出征，銀兩總額與 bundle 同原表', () => withFlag(true, async () => {
