@@ -44,6 +44,7 @@ import { onboardingCardStep } from '../core/OnboardingFlowController';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
+import { seasonPlateCard } from '../core/SeasonPlateCardModel';
 import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
 import { nationDef } from '../../core/systems/RivalNations';
 import type { SkinSlot } from '../core/UISpecTypes';
@@ -116,7 +117,7 @@ import type { IUIManagedController } from '../../shared/interfaces/IUIInterfaces
 import { SceneName, TROOP_COUNTER_MAP } from '../../core/config/Constants';
 import { IBattleEntryParams, DEFAULT_BATTLE_ENTRY_PARAMS, EncounterConfig, firstBattleOpensLoadout, isTutorialBattle, SortieLoadoutGate, shouldAskScoutBeforeSortie } from '../../shared/BattleEntryParams';
 import { Weather } from '../../shared/CommonEnums';
-import { ackAttackAlert, attackNoticeLines, attackToastText, dismissAttackNotice, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
+import { attackNoticeLines, attackToastText, noteSeasonAttacks, unseenAttackCount } from '../../core/systems/LobbyAttackAlert';
 import { createSeededRng, rollBattleWeather, seasonWeatherSeed, validateBattleWeatherSeasonTable, type BattleWeatherSeasonTable } from '../../core/systems/BattleWeatherRoll';
 import { battleSharedWeather } from '../../core/systems/BattleSharedWeather';
 import type { WorldWeatherTable } from '../../core/systems/WorldWeather';
@@ -6742,6 +6743,7 @@ export class LobbyScene extends Component {
         });
         host.node.active = false;
         this._mountMoreMenu(host.node);
+        this._bindSeasonPlate(host.node);
         this._mountPortraitIcons();
         this._mountRotateGate();
         this._sortieHint = this._createSortieHint(host.node);
@@ -7143,6 +7145,19 @@ export class LobbyScene extends Component {
         );
         if (!this.node?.isValid) return;
         await this._missionScreens.showReport(lines);
+    }
+
+    /** 季節牌（大廳左上「幕府大廳」牌）點開本季效果與趕路倒數 */
+    private _bindSeasonPlate(hall: Node): void {
+        const plate = findUcufNode(hall, 'lobby-hall-screen.hall-title') as Node | null;
+        if (!plate) return;
+        plate.on(Node.EventType.TOUCH_END, () => {
+            const session = services().session;
+            this._eventModals.seasonCard(seasonPlateCard({
+                time: session.gameTime, countdown: session.countdown, travel: session.travel,
+                now: Date.now(), leadGeneralId: session.leadGeneralId,
+            }, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)));
+        });
     }
 
     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
@@ -9003,10 +9018,6 @@ export class LobbyScene extends Component {
             return;
         }
         this._fastForwarding = true;
-        // 紅點數字＝這次快轉期間的總來犯場數
-        ackAttackAlert();
-        dismissAttackNotice();
-        this._lobbyHall?.refreshMapAlert();
         try {
             const session = services().session;
             const adultIds = (): Set<string> => new Set(session.roster
