@@ -1,0 +1,354 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 599d486496..aaac2b2577 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -29,6 +29,9 @@ import { resolveMentorResonanceGlow } from './AcademyMentorResonanceGlow';
+ import { legacyHintTacticIds } from '../../core/systems/nurture/AcademyLegacyHint';
+ import type { MentorCard } from '../../core/models/MentorCard';
+ import { domesticMainText, type DomesticLookup } from './DomesticText';
++import { BLOCK_REASON_TEXT } from './NurtureFlowController';
++import type { NurtureBlockReason } from '../../core/services/NurtureService';
++import { playerErrorText } from './PlayerErrorText';
+ import { AcademyRecordCache, completedTurnsOf, type AcademyApi } from './AcademyApi';
+ import { HIDDEN_EVENT_CONFIG } from '../../core/systems/nurture/AcademyHiddenEvent';
+ import { applyLastGraduateToSnapshot } from '../../core/systems/nurture/AcademyCohortCarryover';
+@@ -891,14 +894,22 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         return mentorDeckCards(deck, this._candidates);
+     }
+ 
+-    /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
+-    public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
+-        const age = checkEnrollAge(child.age ?? 0);
++    /** 擋住入學的原因（培育畫面同一套白話），不把原因代碼給玩家看 */
++    private _blockReasonText(child: AcademyChildLike): string {
++        return this._blockReasons(child).map((r) => BLOCK_REASON_TEXT[r as NurtureBlockReason] ?? r).join('、');
++    }
++
++    private _blockReasons(child: AcademyChildLike): string[] {
+         // 培育畢業、還沒念學府的：「已畢業」不擋入學
+         const waiting = awaitsAcademy(child as unknown as GeneralConfig);
+-        const reasons = this._deps.nurtureBlockReasons(child.id)
++        return this._deps.nurtureBlockReasons(child.id)
+             .filter((r) => ENROLL_BLOCKING_REASONS.indexOf(r) >= 0 && !(waiting && r === 'already-graduated'));
+-        return { yearsShort: age.yearsShort, blocked: reasons.length > 0 };
++    }
++
++    /** 入學資格（不含入學令與教官數量）：回傳還差幾年與其他擋因 */
++    public eligibility(child: AcademyChildLike): { yearsShort: number; blocked: boolean } {
++        const age = checkEnrollAge(child.age ?? 0);
++        return { yearsShort: age.yearsShort, blocked: this._blockReasons(child).length > 0 };
+     }
+ 
+     private _enrollModel(): EnrollViewModel {
+@@ -985,7 +996,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         const elig = this.eligibility(child);
+         if (elig.yearsShort > 0 && !opts.qa) { this._failEnroll(this._t('enroll.err.too_young', elig.yearsShort)); return false; }
+         if (this._deps.isGovernor?.(child.id)) { this._failEnroll(this._t('enroll.err.governor')); return false; }
+-        if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._deps.nurtureBlockReasons(child.id).join(','))); return false; }
++        if (elig.blocked) { this._failEnroll(this._t('enroll.err.failed', this._blockReasonText(child))); return false; }
+         const cards = this._chosenMentors();
+         if (cards.length === 0) { this._failEnroll(this._t('enroll.err.no_mentor')); return false; }
+         // 同一武將兩張（舊存檔或預設編組）：不自動刪，有編組就開編組讓玩家換掉一張；沒有編組就擋下並提示
+@@ -1076,10 +1087,16 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+     private _failText(err: unknown, key: 'sess.err.action' | 'enroll.err.failed'): string {
+         // 被清談／事件擋住：講白話「請先完成清談或事件」，不顯示「操作失敗」
+         if (err instanceof AcademyActionError && err.message.startsWith('須先完成學府專屬互動')) return this._t('sess.blocked');
+-        if (err instanceof AcademyActionError) return this._t(key, err.message);
++        // 打斷點未處理：訊息帶英文列舉，改用現成的「請先完成清談或事件」
++        if (err instanceof AcademyActionError && err.message.startsWith('尚有待處理的打斷點')) return this._t('sess.blocked');
++        // 帶內部代號的規則訊息不照抄給玩家
++        if (err instanceof AcademyActionError) {
++            const reason = playerErrorText(err, '');
++            if (reason) return this._t(key, reason);
++        }
+         console.warn('[AcademyFlow] 操作失敗', err);
+         // 人正被別的事占用（大廳任務、傭兵、待產等）：講原因，不顯示籠統錯誤
+-        if (key === 'enroll.err.failed' && err instanceof Error && err.message.startsWith('E330 ')) {
++        if (err instanceof Error && err.message.startsWith('E330 ')) {
+             return this._t(key, domesticMainText(this._lookup as DomesticLookup, 'ui.domestic.pick.status.occupied'));
+         }
+         return this._t('sess.err.generic');
+diff --git a/assets/scripts/ui/core/GachaFlowCoordinator.ts b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+index d46929ef57..6f0a58e6ee 100644
+--- a/assets/scripts/ui/core/GachaFlowCoordinator.ts
++++ b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
++import { playerErrorText } from './PlayerErrorText';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { Button, Color, Graphics, Label, Node, Rect, Sprite, SpriteFrame, UIOpacity, UITransform, Widget, tween } from 'cc';
+ import { fullScreenPanelScale } from './GachaFullScreenPanel';
+@@ -1116,7 +1117,7 @@ export class GachaFlowCoordinator {
+     private _emitError(error: unknown, fallbackMessage: string): void {
+         const message = this._options.formatError
+             ? this._options.formatError(error, fallbackMessage)
+-            : (error instanceof Error ? error.message : fallbackMessage);
++            : playerErrorText(error, fallbackMessage);
+         this._options.onShowError(message);
+     }
+ }
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 578df85d9c..38d2b20130 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -154,7 +154,7 @@ const AUTO_BLOCK_TEXT: Record<string, string> = {
+ /** GameSession.runAutoNurture 的結果形狀（結構型別，UI 不直接依賴 core/managers） */
+ export type AutoNurtureResult = { ok: true; logs: unknown[]; rites?: readonly NurtureRiteResult[] } | { ok: false; blocked: string };
+ 
+-const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
++export const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
+     'child-not-found': '名冊找不到這位子嗣',
+     'child-dead': '已經離世',
+     'child-captive': '被敵國關押中',
+diff --git a/assets/scripts/ui/core/PlayerErrorText.ts b/assets/scripts/ui/core/PlayerErrorText.ts
+new file mode 100644
+index 0000000000..d8823053d3
+--- /dev/null
++++ b/assets/scripts/ui/core/PlayerErrorText.ts
+@@ -0,0 +1,13 @@
++/**
++ * PlayerErrorText — 例外訊息能不能直接給玩家看（不依賴 cc）。
++ * 規則：去掉開頭的 [模組名] 標籤後，有中文、且不含內部代碼／英文鍵名才照原句顯示，否則用呼叫端的現成說法。
++ */
++const MODULE_TAG = /^\s*\[[A-Za-z0-9_.\- ]+\]\s*/;
++const HAS_CJK = /[\u4e00-\u9fff]/;
++const INTERNAL_TOKEN = /[a-z]{3,}|[A-Za-z0-9]_[A-Za-z0-9]|[A-Z]{3,}_|E\d{3}|NaN/;
++
++export function playerErrorText(error: unknown, fallback: string): string {
++    const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
++    const text = raw.replace(MODULE_TAG, '').trim();
++    return HAS_CJK.test(text) && !INTERNAL_TOKEN.test(text) ? text : fallback;
++}
+diff --git a/assets/scripts/ui/core/PlayerErrorText.ts.meta b/assets/scripts/ui/core/PlayerErrorText.ts.meta
+new file mode 100644
+index 0000000000..eeb16cbea1
+--- /dev/null
++++ b/assets/scripts/ui/core/PlayerErrorText.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "821dd476-2201-4eba-83e4-b66143f16f57",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/core/RetirementFlowController.ts b/assets/scripts/ui/core/RetirementFlowController.ts
+index b60d797eb9..6200d44ebb 100644
+--- a/assets/scripts/ui/core/RetirementFlowController.ts
++++ b/assets/scripts/ui/core/RetirementFlowController.ts
+@@ -1,4 +1,5 @@
+ // @spec-source → 武將壽命系統.md (doc_spec_0018)；PROG-2-1429 依建檔紀錄補標出處；武將系統.md (doc_spec_0016) §G 職能分流對話與退役語錄（PROG-2-1738）；血統傳承G2 §G、§H 榮退太傅文案（PROG-2-1798）
++import { playerErrorText } from './PlayerErrorText';
+ import { gearInheritLine, retireGearReturnLine } from '../../core/systems/BackpackScripts';
+ import { ConfirmGate } from '../../core/systems/ConfirmGate';
+ import { isFemale } from '../../core/systems/BreedingSystem';
+@@ -153,7 +154,7 @@ export class RetirementFlowController {
+             this._notice = `${target.name} 已退役，教官卡已保存。${retireFarewellLine(target.ep)}${gearLine}`;
+             return 'retired';
+         } catch (error) {
+-            this._notice = error instanceof Error ? error.message : '退役失敗，請稍後重試';
++            this._notice = playerErrorText(error, '退役失敗，請稍後重試');
+             return 'failed';
+         } finally {
+             this._busy = false;
+diff --git a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+index f2c203e4c6..cc07bb4bfd 100644
+--- a/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeListingBoardPanel.ts
+@@ -48,6 +48,9 @@ const BUY_REASON_ZH: Record<string, string> = {
+     'no-api': '目前無法交易',
+ };
+ 
++/** 下架與買進同義、可沿用同一句的原因（grant-failed 那句講「買進」，不沿用） */
++const DELIST_REASONS = ['not-found', 'already-settled', 'no-api'];
++
+ /** 點擊按鈕：TOUCH_START 先吃掉，避免點擊穿到遮罩而關閉面板；TOUCH_END 才執行。 */
+ export function tapButton(node: Node, onTap: () => void): void {
+     node.on(Node.EventType.TOUCH_START, () => undefined);
+@@ -236,7 +239,9 @@ export class LifeListingBoardPanel extends Component {
+             const res = await services().session.delistPlayerGoods(listingId);
+             this.statusMsg = res.ok === true
+                 ? this.text('life.listing_board.delisted', `已下架，退回 ${res.count} 件`, String(res.count))
+-                : this.text('life.listing_board.delist_fail', '下架失敗');
++                : DELIST_REASONS.indexOf((res as { reason: string }).reason) >= 0
++                    ? BUY_REASON_ZH[(res as { reason: string }).reason]
++                    : this.text('life.listing_board.delist_fail', '下架失敗');
+         }
+         await this.refresh();
+     }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ca671d51b5..e0944fd55f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2,6 +2,7 @@ import { watchBattleSettlement } from '../components/BattleStuckNotice';
+ import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
+ import { outingCandidates } from '../../core/outing/OutingCandidates';
+ import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
++import { playerErrorText } from '../core/PlayerErrorText';
+ import { prefetchScreenSpecs } from '../core/LobbyScreenPrefetch';
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { resolveHeirOrigin } from '../../core/systems/nurture/AcademyHeirOrigin';
+@@ -3606,7 +3607,7 @@ export class LobbyScene extends Component {
+             void task()
+                 .catch((error) => {
+                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 開獎 / 培育動作失敗', error);
+-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
++                    services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '操作失敗'), duration: 2.5 });
+                 })
+                 .finally(() => { this._refreshNurtureFlow(); });
+         };
+@@ -4155,7 +4156,7 @@ export class LobbyScene extends Component {
+             },
+             onError: (error) => {
+                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 內政任務失敗', error);
+-                toast(error instanceof Error ? error.message : '內政任務失敗');
++                toast(playerErrorText(error, '內政任務失敗'));
+             },
+             eventLine: () => deps.eventLine?.() ?? null,
+             journalPending: () => (deps.journalPending?.() ?? 0) > 0,
+@@ -7921,7 +7922,7 @@ export class LobbyScene extends Component {
+             bringToFront: (node) => this._bringNodeToFront(node),
+             onError: (error) => {
+                 UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 招賢館操作失敗', error);
+-                services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '操作失敗', duration: 2.5 });
++                services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '操作失敗'), duration: 2.5 });
+             },
+         });
+         this._recruitPage.open();
+@@ -8234,7 +8235,7 @@ export class LobbyScene extends Component {
+             await this._jobChange.confirm();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 轉職失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '轉職失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '轉職失敗'), duration: 2.5 });
+         } finally {
+             this._refreshJobChange();
+             this._refreshCharacterDs3JobChange();
+@@ -8370,7 +8371,7 @@ export class LobbyScene extends Component {
+             }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 結緣失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '結緣失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '結緣失敗'), duration: 2.5 });
+         } finally {
+             this._refreshBondingSetup();
+         }
+@@ -8466,7 +8467,7 @@ export class LobbyScene extends Component {
+             await this._daughterRoute.choose(route);
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 女兒擇路失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '女兒擇路失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '女兒擇路失敗'), duration: 2.5 });
+         } finally {
+             this._refreshDaughterRoutePopup();
+         }
+@@ -8568,7 +8569,7 @@ export class LobbyScene extends Component {
+             }
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 回覆提親失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '回覆提親失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '回覆提親失敗'), duration: 2.5 });
+         } finally {
+             this._refreshMarriageProposalPopup();
+         }
+@@ -8665,7 +8666,7 @@ export class LobbyScene extends Component {
+                 if (this._prisoner?.getView().enabled[id] === false) return;
+                 void Promise.resolve(fn()).catch((error) => {
+                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 俘虜處置失敗', error);
+-                    services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '俘虜處置失敗', duration: 2.5 });
++                    services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '俘虜處置失敗'), duration: 2.5 });
+                 }).finally(() => {
+                     this._refreshPrisonerPopup();
+                     // 頓悟要等玩家回答才扣款：回答完再重畫一次黃金
+@@ -9116,7 +9117,7 @@ export class LobbyScene extends Component {
+             if (giftResult?.ok && giftTargetId) this._thankForGift(giftTargetId);
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 送禮失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '送禮失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '送禮失敗'), duration: 2.5 });
+         } finally {
+             this._refreshPrisonerPopup();
+         }
+@@ -9214,7 +9215,7 @@ export class LobbyScene extends Component {
+             await this._oracle.divine();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 名士占卜失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '名士占卜失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '名士占卜失敗'), duration: 2.5 });
+         } finally {
+             this._refreshSageOracle();
+         }
+@@ -9228,7 +9229,7 @@ export class LobbyScene extends Component {
+             await this._oracle.predict();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 預言子嗣失敗', error);
+-            services().event.emit('SHOW_TOAST', { message: error instanceof Error ? error.message : '預言子嗣失敗', duration: 2.5 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '預言子嗣失敗'), duration: 2.5 });
+         } finally {
+             this._refreshSageOracle();
+         }
+@@ -10032,7 +10033,7 @@ export class LobbyScene extends Component {
+             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
+             if (this._pendingYearReport) { this._yearReport?.open(this._pendingYearReport); this._pendingYearReport = null; }
+             this._seasonFlowPending = false;
+-            services().event.emit('SHOW_TOAST', { message: '推進季度失敗', duration: 2 });
++            services().event.emit('SHOW_TOAST', { message: playerErrorText(error, '推進季度失敗'), duration: 2 });
+         } finally {
+             this._advancingSeason = false;
+         }
+diff --git a/tests/PlayerErrorText.test.ts b/tests/PlayerErrorText.test.ts
+new file mode 100644
+index 0000000000..7b915c1d7a
+--- /dev/null
++++ b/tests/PlayerErrorText.test.ts
+@@ -0,0 +1,48 @@
++/** 籠統錯誤與內部代碼：能用現成文字講原因的就講原因，不把例外字串／代碼丟給玩家 */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { academyFlowBugRig } from './AcademyFlowBugRig';
++import { AcademyActionError } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { playerErrorText } from '../assets/scripts/ui/core/PlayerErrorText';
++
++type FailText = (err: unknown, key: 'sess.err.action' | 'enroll.err.failed') => string;
++
++export function createPlayerErrorTextSuite(): TestSuite {
++    const suite = new TestSuite('PlayerErrorText（錯誤訊息給玩家看的部分）');
++    suite.test('白話原因照原句；代碼、英文鍵名、標籤不露出', () => {
++        assert.equals('張飛 已故，不能退役', playerErrorText(new Error('張飛 已故，不能退役'), 'X'));
++        assert.equals('限定池目前未開放。', playerErrorText(new Error('[LocalGachaService] 限定池目前未開放。'), 'X'));
++        assert.equals('黃金不足，還差 500', playerErrorText(new Error('黃金不足，還差 500'), 'X'));
++        for (const raw of ['child-3 不能進入培育：child-dead', '名冊中找不到 gen_001', 'E330 x 已被 dispatch 占用', "Cannot read properties of undefined", '[A] limited 召喚紀錄寫入失敗。']) {
++            assert.equals('X', playerErrorText(new Error(raw), 'X'), raw);
++        }
++    });
++    const failTextOf = async (): Promise<FailText> => {
++        const h = await academyFlowBugRig();
++        const c = h.ctrl as unknown as { _failText: FailText };
++        return (err, key) => c._failText.call(h.ctrl, err, key);
++    };
++    suite.test('學府：打斷點未處理、內部代號、占用（修業中）', async () => {
++        const fail = await failTextOf();
++        const blocked = fail(new AcademyActionError('須先完成學府專屬互動 EVENT'), 'sess.err.action');
++        assert.equals(blocked, fail(new AcademyActionError('尚有待處理的打斷點 TERM_EXAM'), 'sess.err.action'));
++        const coded = fail(new AcademyActionError('校內事件 school_evt_01 不存在'), 'sess.err.action');
++        assert.equals(-1, coded.indexOf('school_evt'), coded);
++        const busy = fail(new Error('E330 x 已被 dispatch（j1）占用'), 'sess.err.action');
++        assert.isTrue(busy.indexOf('忙別的事') >= 0 || busy.indexOf('occupied') >= 0, busy);
++    });
++    suite.test('學府入學被擋：講培育畫面同一句原因，不顯示 child-captive', async () => {
++        const h = await academyFlowBugRig();
++        const c = h.ctrl as unknown as { _deps: { nurtureBlockReasons(id: string): string[] }; _notice: string };
++        c._deps.nurtureBlockReasons = () => ['child-captive'];
++        assert.isFalse(await h.ctrl.enroll());
++        assert.isTrue(c._notice.indexOf('被敵國關押中') >= 0, c._notice);
++        assert.equals(-1, c._notice.indexOf('child-captive'), c._notice);
++    });
++    suite.test('大廳各入口的提示不直接吐 error.message', () => {
++        const src = readFileSync(join(__dirname, '../assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.equals(0, (src.match(/error instanceof Error \? error\.message : '/g) ?? []).length);
++    });
++    return suite;
++}

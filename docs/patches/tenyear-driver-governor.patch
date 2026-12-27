@@ -1,0 +1,13 @@
+diff --git a/tests/TenYearPlayDriver.ts b/tests/TenYearPlayDriver.ts
+index a60968001e..a990e088b0 100644
+--- a/tests/TenYearPlayDriver.ts
++++ b/tests/TenYearPlayDriver.ts
+@@ -232,7 +232,7 @@ export async function playTenYears(): Promise<any> {
+             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' } as any)),
+             refundToken: async () => undefined, clanUuid: () => session.clanUuid, clanPrestigeTier: () => session.clanPrestigeTier,
+             admissionTurn: () => session.gameTime.totalSeasonsElapsed, api: new AcademyApiClient(services().api), isActive: () => session.isAcademyActive,
+-            firstAdmission: () => true, isGovernor: () => false,
++            firstAdmission: () => true, isGovernor: (childId: string) => session.governanceAssignments.some((a: any) => a.generalUid === childId),
+             renderSession: () => undefined, mountEventHost: async () => ({ node: { active: true } }), mountInterruptHost: async () => ({ node: { active: true } }),
+             onGraduated: (snap: any) => { graduated = snap; },
+         };
