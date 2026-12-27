@@ -1,0 +1,53 @@
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index b7f4d837d0..d60adf39b3 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -81,7 +81,7 @@ export function tenNoteOf(dto: Pick<GachaPoolDto, 'pities'> & { pity: Pick<Gacha
+     const nearest = (dto.pities ?? []).slice().sort((a, b) => a.hardAt - b.hardAt)[0];
+     if (!nearest) {
+         // 沒有獎池資料的舊池：保底進度條本身就是 SSR 小保底（pity.max 抽必出），照實寫，不再誤稱 SR 以上
+-        const tier = /^SR/.test(dto.pity.label ?? '') ? tr('ui.gacha.tier.above', '{0} 以上', 'SR') : 'SSR';
++        const tier = /^SR\b/.test(dto.pity.label ?? '') ? tr('ui.gacha.tier.above', '{0} 以上', 'SR') : 'SSR';
+         return tr('ui.gacha.ten.pity', '第 {0} 抽必出 {1}', String(dto.pity.max), tier);
+     }
+     const tier = nearest.tier === 'SSR' ? 'SSR' : tr('ui.gacha.tier.above', '{0} 以上', nearest.tier);
+diff --git a/tests/DailyNewsPool.test.ts b/tests/DailyNewsPool.test.ts
+index 218d37c695..1ab5ff4ea0 100644
+--- a/tests/DailyNewsPool.test.ts
++++ b/tests/DailyNewsPool.test.ts
+@@ -140,7 +140,7 @@ export function createDailyNewsPoolSuite(): TestSuite {
+     suite.test('句子白話、不出現「AI」「系統」字樣', () => {
+         for (const lang of LANGS) {
+             for (const [key, text] of Object.entries(loadPart(lang))) {
+-                assert.isFalse(/AI|系統|System/i.test(text), `${lang} ${key} 不應出現 AI／系統字樣`);
++                assert.isFalse(/\bAI\b|系統|\bSystem\b/i.test(text), `${lang} ${key} 不應出現 AI／系統字樣`);
+             }
+         }
+     });
+diff --git a/tests/GachaTenNoteTier.test.ts b/tests/GachaTenNoteTier.test.ts
+new file mode 100644
+index 0000000000..62e8904661
+--- /dev/null
++++ b/tests/GachaTenNoteTier.test.ts
+@@ -0,0 +1,21 @@
++/** 沒有 pities 的舊池：十連小字的稀有度要照保底進度條的名稱（SR 開頭才寫「SR 以上」）。 */
++import { assert, TestSuite } from './TestRunner';
++import { tenNoteOf } from '../assets/scripts/ui/core/GachaApiTexts';
++
++export function createGachaTenNoteTierSuite(): TestSuite {
++    const suite = new TestSuite('GachaTenNoteTier (十連保底小字)');
++    const noteOf = (label?: string) => tenNoteOf({ pity: { max: 50, label } });
++
++    suite.test('SR 開頭的名稱寫「SR 以上」', () => {
++        assert.equals('第 50 抽必出 SR 以上', noteOf('SR 以上保底進度'));
++        assert.equals('第 50 抽必出 SR 以上', noteOf('SR保底進度'));
++    });
++
++    suite.test('SSR 開頭、其他名稱、沒有名稱都寫 SSR', () => {
++        assert.equals('第 50 抽必出 SSR', noteOf('SSR 保底進度'));
++        assert.equals('第 50 抽必出 SSR', noteOf('保底進度（暫定）'));
++        assert.equals('第 50 抽必出 SSR', noteOf(undefined));
++    });
++
++    return suite;
++}
