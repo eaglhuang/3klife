@@ -16,6 +16,7 @@ import { BlockInputEvents, Color, Graphics, js, Label, Node, Tween, tween, UIOpa
 import type { IDuelChallengeLike } from '../../shared/interfaces/IBattleUIComponents';
 import { battleTr } from '../../core/managers/BattleTr';
 import { services } from '../../core/managers/ServiceLoader';
+import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { AvatarFrame } from '../../ui/components/AvatarFrame';
 import { GeneralArtView } from '../../ui/components/GeneralArtView';
 import { MaterialPlate } from '../../ui/components/MaterialPlate';
@@ -61,7 +62,7 @@ interface SceneCfg {
   enemy: { x: number; y: number; h: number };
   ally: { x: number; y: number; h: number };
   banner: { x: number; y: number };
-  bubble: { x: number; y: number; w: number; h: number; av: number; fs: number };
+  bubble: { x: number; y: number; w: number; h: number; av: number; fs: number; tail: [Pt, Pt, Pt] };
 }
 const SCENE_LAND: SceneCfg = {
   refW: 1624, refH: 750,
@@ -69,7 +70,7 @@ const SCENE_LAND: SceneCfg = {
   enemy: { x: 1200, y: 745, h: 640 },
   ally: { x: 230, y: 745, h: 300 },
   banner: { x: 560, y: 320 },
-  bubble: { x: 480, y: 60, w: 520, h: 150, av: 100, fs: 40 },
+  bubble: { x: 480, y: 60, w: 520, h: 150, av: 100, fs: 40, tail: [{ x: 1000, y: 120 }, { x: 1000, y: 175 }, { x: 1130, y: 190 }] },
 };
 const SCENE_PORT: SceneCfg = {
   refW: 750, refH: 1624,
@@ -77,7 +78,7 @@ const SCENE_PORT: SceneCfg = {
   enemy: { x: 460, y: 1420, h: 780 },
   ally: { x: 120, y: 1600, h: 360 },
   banner: { x: 375, y: 250 },
-  bubble: { x: 40, y: 400, w: 670, h: 170, av: 110, fs: 52 },
+  bubble: { x: 40, y: 400, w: 670, h: 170, av: 110, fs: 52, tail: [{ x: 410, y: 568 }, { x: 470, y: 568 }, { x: 455, y: 668 }] },
 };
 
 /** 玩家與敵將的武將樣板 id（頭像用；null 表示不畫頭像） */
@@ -155,6 +156,8 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   public readonly node: Node;
   private _stage: Node | null = null;
   private _avatars: AvatarFrame[] = [];
+  /** 本次 show 是否已決定；每次 show 歸零，同幀連點只發一次 */
+  private _decided = false;
 
   constructor(host: Node) {
     this.node = new Node('DuelChallengeFallback');
@@ -183,6 +186,7 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
     const layout = duelCallLayout(hostW, hostH, inset);
 
     this._teardown();
+    this._decided = false;
     if (this.node.parent) this.node.setSiblingIndex(this.node.parent.children.length - 1);
 
     const stage = uiNode(this.node, 'Stage');
@@ -195,7 +199,14 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
     if (initiator === 'enemy') {
       this._buildCall(ctx);
       tween(stage).delay(CALL_SECONDS).call(() => {
-        if (this._stage === stage) this._openPanel(ctx);
+        if (this._stage !== stage) return;
+        try {
+          this._openPanel(ctx);
+        } catch (error) {
+          // 面板建不起來也不能卡住回合；絕不替玩家接受，走避戰
+          UCUFLogger.warn(LogCategory.BATTLE, '[DuelChallengeFallback] 叫陣面板建立失敗，當作避戰', error);
+          this._decide(false);
+        }
       }).start();
     } else {
       this._openPanel(ctx);
@@ -232,6 +243,9 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
   }
 
   private _decide(accepted: boolean): void {
+    // 同一次 show 只決定一次（同幀連點、演出失敗改避戰都走這裡）
+    if (this._decided) return;
+    this._decided = true;
     // 先收起再發事件，避免連點重複觸發
     this.hide();
     this.node.emit(accepted ? 'duelAccepted' : 'duelRejected');
@@ -317,7 +331,22 @@ export class DuelChallengeFallback implements IDuelChallengeLike {
     bubble.getComponent(UITransform)?.setContentSize(b.w * L.s, b.h * L.s);
     bubble.setPosition(center.x, center.y, 0);
     // 框由 MaterialPlate 畫（瓷白）；頭像與文字保留，不被 skin 清掉
-    MaterialPlate.attach(bubble, { kind: 'bubble', material: 'porcelain', keep: ['AvatarFrame', 'BubbleName', 'BubbleLine'] });
+    MaterialPlate.attach(bubble, { kind: 'bubble', material: 'porcelain', keep: ['AvatarFrame', 'BubbleName', 'BubbleLine', 'BubbleTail'] });
+
+    // 尾巴：與泡底同色的三角形，座標換成泡中心為原點，跟泡一起顯示與收起
+    const tail = uiNode(bubble, 'BubbleTail');
+    const tg = tail.addComponent(Graphics);
+    tg.fillColor = new Color(250, 247, 240, 255);
+    const toBubble = (p: Pt): Pt => ({
+      x: (p.x - cfg.refW / 2) * L.s - center.x,
+      y: (cfg.refH / 2 - p.y) * L.s - center.y,
+    });
+    const [t0, t1, t2] = b.tail.map(toBubble);
+    tg.moveTo(t0.x, t0.y);
+    tg.lineTo(t1.x, t1.y);
+    tg.lineTo(t2.x, t2.y);
+    tg.close();
+    tg.fill();
 
     const avd = b.av * L.s;
     const avatar = new AvatarFrame(bubble, avd);
