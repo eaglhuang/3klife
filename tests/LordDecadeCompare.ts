@@ -63,6 +63,8 @@ function runSeed(seed: number): Record<string, number> {
     const allWars = new Set<string>();
     let alliances = 0;
     let maxShare = 0;
+    // 宣戰結算核對：每筆戰事（以 warId 記）最後是否有結果；最後一季才宣戰的仍進行中屬正常
+    const seen = new Map<string, { start: number; closed: boolean; byPlayer: boolean }>();
     let firstDominant = -1;
     for (let season = 0; season < SEASONS; season++) {
         s = { ...s, season };
@@ -76,6 +78,11 @@ function runSeed(seed: number): Record<string, number> {
         for (const w of s.worldWars.filter((q: any) => q.outcome === undefined && q.defenderId === PLAYER)) {
             s = resolvePlayerDefense(s, w.warId, true, 0, rules).state;
         }
+        for (const w of s.worldWars as any[]) {
+            const rec = seen.get(w.warId) ?? { start: w.startSeason ?? season, closed: false, byPlayer: false };
+            if (w.outcome !== undefined && !rec.closed) { rec.closed = true; rec.byPlayer = w.defenderId === PLAYER; }
+            seen.set(w.warId, rec);
+        }
         const count: Record<string, number> = {};
         for (const c of Object.values(s.worldCities as Record<string, any>)) if (c.ownerId) count[c.ownerId] = (count[c.ownerId] ?? 0) + 1;
         const total = Object.values(count).reduce((n, v) => n + v, 0);
@@ -85,7 +92,12 @@ function runSeed(seed: number): Record<string, number> {
         if (share > 0.4 && firstDominant < 0) firstDominant = season;
     }
     const fallen = Object.values(s.lords).filter((l: any) => l.fallen).length - fallenAtStart;
-    return { fallen, playerWars: playerWars.size, allWars: allWars.size, alliances, maxShare: Math.round(maxShare * 1000) / 1000, firstDominant };
+    const open = [...seen.values()].filter((r) => !r.closed);
+    const violations = open.filter((r) => r.start < SEASONS - 1).length;
+    return {
+        fallen, playerWars: playerWars.size, allWars: allWars.size, alliances, maxShare: Math.round(maxShare * 1000) / 1000, firstDominant,
+        warsSeen: seen.size, warsClosed: seen.size - open.length, warsByPlayerSettle: [...seen.values()].filter((r) => r.byPlayer).length, warsOpenLastSeason: open.length - violations, warsOpenEarlyViolations: violations,
+    };
 }
 
 const perSeed: Record<string, Record<string, number>> = {};
@@ -95,6 +107,6 @@ console.log(JSON.stringify({
     root,
     seasons: SEASONS,
     perSeed,
-    total: { fallen: sum('fallen'), playerWars: sum('playerWars'), allWars: sum('allWars'), alliances: sum('alliances') },
+    total: { fallen: sum('fallen'), playerWars: sum('playerWars'), allWars: sum('allWars'), alliances: sum('alliances'), warsSeen: sum('warsSeen'), warsClosed: sum('warsClosed'), warsByPlayerSettle: sum('warsByPlayerSettle'), warsOpenLastSeason: sum('warsOpenLastSeason'), warsOpenEarlyViolations: sum('warsOpenEarlyViolations') },
     maxShareWorst: Math.max(...SEEDS.map((seed) => perSeed[`seed${seed}`].maxShare)),
 }));
