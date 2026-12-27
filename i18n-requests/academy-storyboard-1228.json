@@ -1,0 +1,33 @@
+{
+  "task": "academy-storyboard-1228",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.decide",
+      "zhTW": "決定",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "修業選課頁左下的確認鈕（分鏡 1226 格 1）。"
+    },
+    {
+      "key": "ui.academy.mobile.tap_continue",
+      "zhTW": "點任意處繼續",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "上課結算細條下方的小字。"
+    },
+    {
+      "key": "ui.academy.event_page.effect.bond_self",
+      "zhTW": "教官好感 {0}",
+      "screen": "academy",
+      "maxWidth": 10,
+      "note": "校內事件選項效果；該教官就是學生本人時用。"
+    },
+    {
+      "key": "ui.academy.mobile.burstMentor",
+      "zhTW": "教官 +{0}",
+      "screen": "academy",
+      "maxWidth": 8,
+      "note": "爆發總增益下方小字：教官帶來的點數。"
+    }
+  ]
+}

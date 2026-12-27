@@ -182,11 +182,17 @@ export function createAcademyLessonSceneSuite(): TestSuite {
         }
     });
 
-    suite.test('站位：橫拿照舊一排、最多三位陪練', () => {
-        const lay = lessonStageLayout(1920, 1080, { left: 0, right: 0, top: 0, bottom: 0 }, { ...BAR, mentors: 5 });
+    suite.test('站位：橫拿一排、最多三位陪練，左半各占一格不互疊，人少時更大', () => {
+        const W = 1920;
+        const size = (n: number) => lessonStageLayout(W, 1080, { left: 0, right: 0, top: 0, bottom: 0 }, { ...BAR, mentors: n });
+        const lay = size(5);
         assert.equals(4, lay.actors.length);
         assert.isTrue(lay.actors.every((a) => a.y === lay.groundY));
-        assert.equals(540, lay.actors[0].h);
+        lay.actors.forEach((a, i) => {
+            assert.isTrue(a.x - a.maxW / 2 >= -W / 2 && a.x + a.maxW / 2 <= lay.barX - (BAR.barW(W / lay.u) / 2) * lay.u, `第 ${i} 個不壓結算條`);
+            if (i) assert.isTrue(a.x - a.maxW / 2 >= lay.actors[i - 1].x + lay.actors[i - 1].maxW / 2, `第 ${i} 個不互疊`);
+        });
+        assert.isTrue(size(1).actors[0].h >= 540, `兩人時高 ${size(1).actors[0].h}`);
     });
 
     suite.test('友情彈字：份量不超過實際增量、失手沒有；出現後上升再淡出', () => {

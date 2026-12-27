@@ -1,0 +1,117 @@
+{
+  "task": "life-ring-menu-1226",
+  "requests": [
+    {
+      "key": "life.ring.talk",
+      "zhTW": "說話",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.gift",
+      "zhTW": "送禮",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.greet",
+      "zhTW": "招呼",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.smile",
+      "zhTW": "微笑",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.handshake",
+      "zhTW": "握手",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.ask",
+      "zhTW": "請教",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.highfive",
+      "zhTW": "擊掌",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.hug",
+      "zhTW": "擁抱",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.pat",
+      "zhTW": "摸頭",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.apologize",
+      "zhTW": "賠禮",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.glare",
+      "zhTW": "冷眼",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.reply_agree",
+      "zhTW": "附和",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.reply_tease",
+      "zhTW": "打趣",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.end",
+      "zhTW": "結束",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    },
+    {
+      "key": "life.ring.done",
+      "zhTW": "對方點了點頭",
+      "screen": "大街點人環形選單",
+      "maxWidth": 14,
+      "note": "旁白"
+    },
+    {
+      "key": "life.ring.propose",
+      "zhTW": "提親",
+      "screen": "大街點人環形選單",
+      "maxWidth": 4,
+      "note": "按鈕兩字"
+    }
+  ]
+}

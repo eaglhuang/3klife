@@ -269,7 +269,7 @@ export function createAcademyWideSession1226Suite(): TestSuite {
             const s = confirm.screen(w, h, insets);
             check(`${tag} 結算`, s, css);
             assert.equals('confirm', actions(s).filter((a) => a !== 'noop').join(','), `${tag} 結算時只剩下一回合`);
-            assert.equals(MAIN_GLAZE.fill, buttons(s)[0].paint?.fill);
+            assert.equals(0, buttons(s).length, `${tag} 結算沒有按鈕，點畫面繼續`);
             const e = event.screen(w, h, insets);
             check(`${tag} 事件`, e, css);
             const got = actions(e);

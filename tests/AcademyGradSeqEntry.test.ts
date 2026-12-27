@@ -71,17 +71,19 @@ const PHONE = { width: 1080, height: 1920 };
 export function createAcademyGradSeqEntrySuite(): TestSuite {
     const suite = new TestSuite('AcademyGradSeqEntry (結業典禮與成績單入口)');
 
-    suite.test('轉橫屏仍在原段落（排在中間一欄）、轉回直式不重播', () => {
+    suite.test('轉橫屏仍在原段落（改用橫拿版面）、轉回直式不重播', () => {
         const size = { ...PHONE };
         const { page, state } = start(size);
         state.press('next');
-        const before = JSON.stringify(texts(state.items));
+        // 橫拿分兩欄排、順序與分行不同：比內容
+        const content = (): string => JSON.stringify(texts(state.items).flatMap((s) => s.split('\n')).sort());
+        const before = content();
         for (const next of [{ width: 1920, height: 1080 }, PHONE]) {
             Object.assign(size, next);
             // 真機由 UxPage 在尺寸改變時重畫；這裡用換語言回呼觸發同一個 render
             state.resize();
             state.locale();
-            assert.equals(before, JSON.stringify(texts(state.items)));
+            assert.equals(before, content());
             const f = state.frame!;
             for (const b of buttons(state.items)) assert.isTrue(b.x >= 0 && b.x + b.w <= f.w + 0.01 && b.y + b.h <= f.h + 0.01, b.name);
         }

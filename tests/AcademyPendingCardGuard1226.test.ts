@@ -58,6 +58,12 @@ async function rigWith(setup: Setup = {}, opts: Parameters<typeof academyFlowBug
 const gim = (h: Rig): YingchuanGimmickState => yingchuanStateOf(h.port.record!.committed as AcademyStateSnapshot);
 const handIds = (h: Rig): string => gim(h).handCards.map((c) => c.id).join(',');
 
+/** 課程卡修習：沒選到這門課先點一下選取，再點一下開始 */
+async function train(h: Rig, stat: Parameters<Rig['ctrl']['tapCourse']>[0]): Promise<void> {
+    if (h.ctrl.sessionReadout!.selected !== stat) await h.ctrl.tapCourse(stat);
+    await h.ctrl.tapCourse(stat);
+}
+
 /** 攔下了：引擎沒收到、回合與牌都沒變、視窗開著且列出新牌與 5 張手牌 */
 function assertHeld(h: Rig, turn: number): void {
     assert.equals('', h.steps.join('|'), '引擎不該被呼叫');
@@ -76,14 +82,13 @@ export function createSuite(): TestSuite {
         suite.test(`修習 ${stat}（課程鈕）：先攔下`, async () => {
             const h = await rigWith();
             const turn = h.port.record!.committed.currentTurn;
-            await h.ctrl.tapCourse(stat);
+            await train(h, stat);
             assertHeld(h, turn);
         });
     }
 
     suite.test('課程點兩次再按修習（新修業頁 course:／train）：第二步才攔下', async () => {
-        const stage = { render: () => undefined, playTrain: () => undefined, stop: () => undefined };
-        const h = await rigWith({}, { stage });
+        const h = await rigWith({});
         const turn = h.port.record!.committed.currentTurn;
         await h.ctrl.sessionAction('course:int');
         assert.equals(null, h.page.press, '第一下只選課');
@@ -97,13 +102,14 @@ export function createSuite(): TestSuite {
     suite.test('不抽牌的動作不攔：統軍以外的課、休息；手牌未滿也不攔', async () => {
         for (const act of ['course:str', 'course:cha', 'rest']) {
             const h = await rigWith();
-            await h.ctrl.sessionAction(act);
+            if (act === 'rest') await h.ctrl.sessionAction(act);
+            else await train(h, act === 'course:str' ? 'str' : 'cha');
             assert.equals(null, h.page.press, act);
             assert.equals(1, h.steps.length, act);
             assert.equals('NEW', gim(h).pendingCard?.id, act);
         }
         const h = await rigWith({ hand: 4 });
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         assert.equals(1, h.steps.length);
         assert.equals('NEW', gim(h).pendingCard?.id, '手牌未滿：新抽的進手牌，待收牌不受影響');
         assert.equals(5, gim(h).handCards.length);
@@ -133,7 +139,7 @@ export function createSuite(): TestSuite {
     suite.test('收下：換掉第 3 張後，原本的修習自動照做', async () => {
         const h = await rigWith();
         const turn = h.port.record!.committed.currentTurn;
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         h.page.press!('item2');
         await tick();
         assert.equals('GIMMICK_INTERACT:DISCARD:2|TRAIN:int', h.steps.join('|'));
@@ -147,7 +153,7 @@ export function createSuite(): TestSuite {
     suite.test('放棄要按兩次：第一次只改鈕字，第二次放棄並照做原動作', async () => {
         const h = await rigWith();
         const turn = h.port.record!.committed.currentTurn;
-        await h.ctrl.tapCourse('pol');
+        await train(h, 'pol');
         const first = h.page.texts.tacticReplaceGiveUpLabel;
         h.page.press!('giveUp');
         await tick();
@@ -162,13 +168,13 @@ export function createSuite(): TestSuite {
     suite.test('取消、暫離：原動作取消、牌保留；放棄的二次確認不留到下一次', async () => {
         const h = await rigWith();
         const turn = h.port.record!.committed.currentTurn;
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         const first = h.page.texts.tacticReplaceGiveUpLabel;
         h.page.press!('giveUp');
         h.page.press!('cancel');
         await tick();
         assert.equals(null, h.page.press);
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         assert.equals(first, h.page.texts.tacticReplaceGiveUpLabel);
         assertHeld(h, turn);
         const stale = h.page.press!;
@@ -186,7 +192,7 @@ export function createSuite(): TestSuite {
 
     suite.test('沒有全螢幕頁可用：仍不蓋牌，提示先到手牌面板處理', async () => {
         const h = await rigWith({}, { noReplacePage: true });
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         assert.equals('', h.steps.join('|'));
         assert.equals('NEW', gim(h).pendingCard?.id);
         assert.isTrue(h.toasts.some((t) => t.includes('新得的策論牌')));
@@ -194,7 +200,7 @@ export function createSuite(): TestSuite {
 
     suite.test('直拿橫拿版面：牌列、放棄、先不決定都 ≥44、字 ≥12、不出安全區', async () => {
         const h = await rigWith();
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         const view = { texts: h.page.texts, actives: h.page.actives, enabled: {} };
         for (const [w, ht] of [[360, 640], [390, 844], [812, 375], [718, 354]]) {
             const seen = new Set<string>();
@@ -216,7 +222,7 @@ export function createSuite(): TestSuite {
 
     suite.test('橫拿：手牌兩欄、5 張＋放棄一次看完、沒有箭頭、有操作說明，白瓷次要樣式', async () => {
         const h = await rigWith();
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         const view = { texts: h.page.texts, actives: h.page.actives, enabled: {} };
         for (const [fw, fh] of [[812, 375], [892, 412], [718, 354], [667, 375]]) {
             const tag = `${fw}x${fh}`;
@@ -240,7 +246,7 @@ export function createSuite(): TestSuite {
 
     suite.test('放棄按過一次：紅底白字；先不決定維持白底（直拿橫拿）', async () => {
         const h = await rigWith();
-        await h.ctrl.tapCourse('int');
+        await train(h, 'int');
         h.page.press!('giveUp');
         const view = { texts: h.page.texts, actives: h.page.actives, enabled: {} };
         for (const [fw, fh] of [[375, 812], [812, 375]]) {
