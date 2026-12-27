@@ -4181,7 +4181,7 @@ export class LifeProtoScene extends Component {
             cfg: PASSERBY_TALK,
             host: {
                 view: () => screenToWorldRect({ x: -this.w / 2 + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }, this.panX, this.camY, this.camK()),
-                avoid: () => this.passerbyAvoidRects(),
+                avoid: () => this.passerbyAvoidRects().concat(this.streetFaces()),
                 portrait: () => this.isStreetPortrait(),
                 paused: () => true,
                 clock: () => ({ slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq) }),
@@ -4194,12 +4194,12 @@ export class LifeProtoScene extends Component {
     private buildPasserbyTalk(): void {
         if (!this.opts.visit || !this.civilians) return;
         const bubbles = newUiNode('PasserbyTalk', this.worldNode);
-        bubbles.setSiblingIndex(this.actorLayer.getSiblingIndex());
+        bubbles.setSiblingIndex(this.actorLayer.getSiblingIndex() + 1);
         const lines = services().dialogue.passerbyLineSource(() => services().i18n.currentLocale,
             { maxLoaded: PASSERBY_TALK.maxLoadedFiles, recentLimit: PASSERBY_TALK.recentLimit });
         this.passerbyTalk = new PasserbyTalkLayer(bubbles, this.civilians, lines, PASSERBY_TALK, {
             view: () => screenToWorldRect({ x: -this.w / 2 + 12, y: -this.h * 0.35, w: this.w - 24, h: this.h * 0.65 }, this.panX, this.camY, this.camK()),
-            avoid: () => this.passerbyAvoidRects(),
+            avoid: () => this.passerbyAvoidRects().concat(this.streetFaces()),
             portrait: () => this.isStreetPortrait(),
             paused: () => !!(this.streetGift || this.marriagePage || this.streetEncounter?.busy) || this.festivalGame.busy,
             clock: () => ({ slotSeq: this.slotSeq, slot: slotOfSeq(this.slotSeq) }),
@@ -6359,15 +6359,25 @@ export class LifeProtoScene extends Component {
         const py = z ? this.camY - z.y * (k - camK) : this.camY;
         // 和劇情泡泡同一套字級（跟畫面大小走，不跟人物遠近）
         const font = Math.round(layoutFindButton(this.w, this.h).h * 0.36);
-        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.residentBlocks() };
+        return { l: (-this.w / 2 - px) / k, r: (this.w / 2 - px) / k, b: (-this.h / 2 - py) / k, t: (this.h * 0.36 - py) / k, zoom: k, font, crowd: this.streetFaces() };
     }
 
-    /** 街坊（含腳下名字牌）與大黃犬佔的框；不在大街上是空的 */
-    private residentBlocks(): TalkRect[] {
-        if (!this.residents || this.practiceSceneId !== STREET_SCENE_ID) return [];
-        const out = this.residents.rects().map((r) => ({ x: r.x, y: r.y - r.h * 0.2, w: r.w, h: r.h * 1.2 }));
-        const dog = this.residents.dogRect();
-        return dog ? out.concat(dog) : out;
+    /** 大街上所有的臉（武將、路人、街坊含名字牌、大黃犬）：泡泡不蓋；不在大街上是空的 */
+    private streetFaces(): (TalkRect & { owner?: Node })[] {
+        if (this.practiceSceneId !== STREET_SCENE_ID) return [];
+        const out: (TalkRect & { owner?: Node })[] = [];
+        for (const a of this.actors) {
+            if (!a.view.root.active) continue;
+            const f = this.ringFigure(a);
+            out.push({ x: a.walker.x - f.headR, y: a.walker.y - f.headR * 0.5, w: f.headR * 2, h: f.headY + f.headR * 1.5, owner: a.view.root });
+        }
+        const civ = this.civilians;
+        const rects: TalkRect[] = civ ? civ.shownIndexes().map((i) => civ.rectOf(i)) : [];
+        rects.push(...(this.residents?.rects() ?? []));
+        for (const r of rects) out.push({ x: r.x, y: r.y - r.h * 0.2, w: r.w, h: r.h * 1.2 });
+        const dog = this.residents?.dogRect();
+        if (dog) out.push(dog);
+        return out;
     }
 
     private stepStreetMotion(dt: number): { directed: Record<string, boolean>; speeds: Record<string, number> } {
@@ -7194,8 +7204,9 @@ export class LifeProtoScene extends Component {
     }
 
     private sortActors(): void {
-        // 小劇場的主角永遠畫在最前
-        const lead = (a: Actor): number => (this.storyHold[a.id] ? 1 : 0);
+        // 小劇場的主角永遠畫在最前；其次是頭上有泡泡的人（泡泡要蓋在別人的頭像與名字之上）
+        const talks = (a: Actor): boolean => hasLifeBubble(a.view.root) || !!a.view.root.getChildByName?.('LifeSocialBubble')?.isValid;
+        const lead = (a: Actor): number => (this.storyHold[a.id] ? 2 : talks(a) ? 1 : 0);
         const sorted = this.actors.slice().sort((x, y) => lead(x) - lead(y) || y.walker.y - x.walker.y);
         sorted.forEach((a, i) => { if (a.view.root.getSiblingIndex() !== i) a.view.root.setSiblingIndex(i); });
     }

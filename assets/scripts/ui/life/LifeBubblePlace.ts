@@ -49,11 +49,13 @@ const CLEAR_SCALES = [1, 0.85, 0.72] as const;
 
 /**
  * 不蓋住 crowd（街坊、狗）的落點：往旁邊或往上挪，再不行就縮小；都擺不下回 null（那一則先不顯示）。
- * 不往說話者頭頂以下擺（會蓋到自己的臉）。沒有 crowd 時同 placeBubble。
+ * 上方擺不下換到腳下（給了 below 時）；不蓋到自己的臉。沒有 crowd 時同 placeBubble。
  */
 export function placeBubbleClear(
     speakerX: number, headY: number, w: number, h: number, view: BubbleView,
     others: readonly BubbleRect[], crowd: readonly BubbleRect[],
+    /** 說話者下方可放的上緣：上方擺不下時換到腳下 */
+    below?: number,
 ): (BubblePlacement & { scale: number }) | null {
     if (!crowd.length) return { ...placeBubble(speakerX, headY, w, h, view, others), scale: 1 };
     for (const scale of CLEAR_SCALES) {
@@ -71,19 +73,21 @@ export function placeBubbleClear(
             const x = clampX(rawX);
             // 離說話者太遠，尾巴指不到
             if (speakerX < x - bw * 0.25 || speakerX > x + bw * 1.25) continue;
-            for (const rawY of ys) {
+            for (const rawY of below === undefined ? ys : ys.concat(below - bh)) {
                 const y = clampY(rawY);
-                if (y < floor) continue;
+                if (y < floor && !(below !== undefined && y <= below - bh)) continue;
                 const box = { x, y, w: bw, h: bh };
                 if (crowd.some((c) => box.x < c.x + c.w && c.x < box.x + box.w && box.y < c.y + c.h && c.y < box.y + box.h)) continue;
                 if (others.some((o) => bubbleConflict(box, o))) continue;
-                const cost = Math.abs(x + bw / 2 - speakerX) + Math.abs(y - headY);
+                // 腳下是最後手段
+                const cost = Math.abs(x + bw / 2 - speakerX) + Math.abs(y - headY) + (y < floor ? 1e6 : 0);
                 if (!best || cost < best.cost) best = { x, y, cost };
             }
         }
         if (best) {
             const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
-            return { x: best.x, y: best.y, tipX, tipY: headY - 8, scale };
+            const under = below !== undefined && best.y <= below - bh && best.y < floor;
+            return { x: best.x, y: best.y, tipX, tipY: under ? below + STACK_GAP : headY - 8, scale };
         }
     }
     return null;

@@ -183,8 +183,14 @@ export class PasserbyTalkLayer {
         this.show(b, rect);
     }
 
-    private blockers(self: Bubble): TalkRect[] {
+    private blockers(self: Bubble, speaker = self.speaker): TalkRect[] {
         const out = this.host.avoid();
+        // 同層其他人的臉（含腳下名字）也不蓋
+        for (const i of this.people.shownIndexes()) {
+            if (i === speaker) continue;
+            const r = this.people.rectOf(i);
+            out.push({ x: r.x, y: r.y - r.h * 0.2, w: r.w, h: r.h * 1.2 });
+        }
         for (const b of this.bubbles) {
             if (b.speaker < 0 || b === self) continue;
             if (b.rect) out.push(b.rect);
@@ -194,7 +200,12 @@ export class PasserbyTalkLayer {
     }
 
     private findSpot(self: Bubble, index: number, size: BubbleSize): TalkRect | null {
-        return placeBubble(this.people.rectOf(index), size, this.host.view(), this.blockers(self));
+        const blockers = this.blockers(self, index);
+        for (const k of [1, 0.85, 0.72]) {
+            const rect = placeBubble(this.people.rectOf(index), { w: size.w * k, h: size.h * k }, this.host.view(), blockers);
+            if (rect) return rect;
+        }
+        return null;
     }
 
     /** 武將走過來或玩家滑街：換位置。自己冒的話沒位置就收掉；點出來的先藏著，有空位再出現 */
@@ -219,21 +230,28 @@ export class PasserbyTalkLayer {
         const who = this.people.rectOf(b.speaker);
         const cx = rect.x + rect.w / 2;
         b.node.setPosition(cx, rect.y + rect.h / 2, 0);
+        const scale = rect.w / b.size.w;
+        b.node.setScale(scale, scale, 1);
+        const w = b.size.w;
+        const h = b.size.h;
         const g = b.gfx;
         g.clear();
         g.fillColor = new Color(255, 250, 236, 245);
         g.strokeColor = new Color(150, 112, 62, 255);
         g.lineWidth = 2;
-        g.roundRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h, b.size.pad);
+        g.roundRect(-w / 2, -h / 2, w, h, b.size.pad);
         g.fill();
         g.stroke();
-        // 尾巴：指到說話的人頭上（整層在武將底下，不會蓋到武將）
+        // 尾巴：指到說話的人（在頭上往下指，換到腳下往上指）
         const t = b.size.pad;
-        const edge = rect.w / 2 - t * 2;
-        const tx = Math.max(-edge, Math.min(edge, who.x + who.w / 2 - cx));
-        g.moveTo(tx - t * 0.6, -rect.h / 2 + 2);
-        g.lineTo(who.x + who.w / 2 - cx, who.y + who.h - (rect.y + rect.h / 2));
-        g.lineTo(tx + t * 0.6, -rect.h / 2 + 2);
+        const edge = w / 2 - t * 2;
+        const under = rect.y < who.y;
+        const dx = (who.x + who.w / 2 - cx) / scale;
+        const tx = Math.max(-edge, Math.min(edge, dx));
+        const base = under ? h / 2 - 2 : -h / 2 + 2;
+        g.moveTo(tx - t * 0.6, base);
+        g.lineTo(dx, ((under ? who.y : who.y + who.h) - (rect.y + rect.h / 2)) / scale);
+        g.lineTo(tx + t * 0.6, base);
         g.close();
         g.fill();
     }

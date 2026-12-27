@@ -45,7 +45,7 @@ export function bubbleCap(): number {
 
 /** zoom＝世界層目前的放大倍率（泡泡反向補償，字不跟著放大）；font＝依畫面大小定的固定字級 */
 /** crowd＝街坊與狗佔的框（街的座標），泡泡不蓋住它們 */
-export type ScaledView = BubbleView & { zoom?: number; font?: number; crowd?: readonly BubbleRect[] };
+export type ScaledView = BubbleView & { zoom?: number; font?: number; crowd?: readonly (BubbleRect & { owner?: Node })[] };
 
 const NO_LIMIT: ScaledView = { l: -1e6, r: 1e6, b: -1e6, t: 1e6 };
 let viewProvider: (() => ScaledView) | null = null;
@@ -96,7 +96,8 @@ export function paintBubble(anchor: Node, name: string, w: number, h: number, to
     const self = anchor.scale?.x || 1;
     const k = (view.zoom ?? 1) * self;
     const others = painted.map((p) => p.rect);
-    const clear = placeBubbleClear(ax, ay + topY, w / k, h / k, view, others, view.crowd ?? []);
+    const clear = placeBubbleClear(ax, ay + topY, w / k, h / k, view, others,
+        (view.crowd ?? []).filter((c) => c.owner !== anchor), ay - topY * 0.35);
     // 擺不下：可點的泡泡照原位置出，其餘這一則不顯示
     const at = clear ?? { ...placeBubble(ax, ay + topY, w / k, h / k, view, others), scale: 1 };
     const s = at.scale;

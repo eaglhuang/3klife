@@ -48,12 +48,12 @@ export class StreetResidentCrowd {
         this.layer.addWalkers(this.count);
         this.layer.setCrowd(this.count);
         if (talk) {
-            // 泡泡排在武將層底下
+            // 泡泡排在武將層之上
             const bubbles = new Node('ResidentTalk');
             bubbles.layer = Layers.Enum.UI_2D;
             bubbles.addComponent(UITransform);
             parent.addChild(bubbles);
-            bubbles.setSiblingIndex(below.getSiblingIndex());
+            bubbles.setSiblingIndex(below.getSiblingIndex() + 1);
             this.bubbles = bubbles;
             this.talk = new PasserbyTalkLayer(bubbles, this.layer, talk.lines, talk.cfg, talk.host, (i) => residentOccupation(list[i].id));
             this.talk.setOnStreet(talk.onStreet);
