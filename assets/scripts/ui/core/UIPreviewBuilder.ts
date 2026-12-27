@@ -941,7 +941,7 @@ export class UIPreviewBuilder extends Component {
         if (stale) { host.off?.(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, stale); this._pendingBackdrops.delete(host); }
         if (!backdrop) return;
         const load = async (): Promise<void> => this._loadScreenBackdrop(backdrop, host, root, width, height);
-        // 大廳預先掛好但沒打開的畫面先不載背景大圖，第一次看得到時才載
+        // 沒顯示先不載 (lazy backdrop: load on first show)
         if (host.activeInHierarchy === false) {
             const onShown = (): void => {
                 if (!host.activeInHierarchy) return;
@@ -962,7 +962,7 @@ export class UIPreviewBuilder extends Component {
     private _deferredArt: Array<() => void> = [];
     private _artShownListener: (() => void) | null = null;
 
-    /** 畫面沒顯示時記下「怎麼套圖」，第一次看得到才套 */
+    /** 顯示時才套圖 (queue sprite apply until host is shown) */
     private _deferArtUntilShown(node: Node, apply: () => Promise<unknown>): boolean {
         const host = this._artHost;
         if (!host || host.activeInHierarchy !== false) return false;
@@ -989,7 +989,7 @@ export class UIPreviewBuilder extends Component {
             UCUFLogger.warn(LogCategory.UI, `[UIPreviewBuilder] backdrop sprite missing: ${backdrop.sprite}`);
             return;
         }
-        // 延後載入的畫面：圖到了才遮掉底下畫面，避免開頁先露黑
+        // lazy load: occlude underlay only after the image arrives, avoids a black flash
         if (backdrop.occludeUnderlay) enableUnderlayOcclusion(host);
         const node = new Node('__screenBackdrop');
         node.layer = host.layer;
