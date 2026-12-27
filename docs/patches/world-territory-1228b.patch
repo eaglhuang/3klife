@@ -1,0 +1,106 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index a8c42c9d8..dff5a72ca 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -561,3 +561,3 @@ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBatt
+ import { setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
+-import { captureForPlayer, markFallenByCities, runWorldLordSeason } from '../world/WorldLordSeason';
++import { captureForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+@@ -5942,3 +5942,3 @@ export class GameSession implements AcademyRecordPort {
+         const holders = [
+-            ...this._rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
++            ...this.rivals.nations.map((n) => ({ id: n.id, territories: n.territories })),
+             { id: PLAYER_OWNER_ID, territories: this._territories.length },
+@@ -5950,2 +5950,4 @@ export class GameSession implements AcademyRecordPort {
+     public get rivals(): RivalWorld {
++        // 大地圖開著時領地數以城表為準；沒有變動時回同一個物件
++        if (worldTableOn()) this._rivals = syncWorldTerritories(this._rivals, this._worldSave, this.playerHallMapSeat);
+         return this._rivals;
+@@ -6138,3 +6140,3 @@ export class GameSession implements AcademyRecordPort {
+     private _tickRivals(): AutoBattleResult[] {
+-        this._rivals = dropOwnedRivalOfficers(this._rivals, this._permanentlyOwnedGeneralIds());
++        this._rivals = dropOwnedRivalOfficers(this.rivals, this._permanentlyOwnedGeneralIds());
+         // 玩家黃金不在 GameSession 內（錢包由呼叫端持有），RAI-05 暫傳 0（暫定）
+@@ -6177,3 +6179,3 @@ export class GameSession implements AcademyRecordPort {
+         this._runWorldStage();
+-        const risen = newAiHegemonOf(beforeHolders, holdersOf(this._rivals), 'player');
++        const risen = newAiHegemonOf(beforeHolders, holdersOf(this.rivals), 'player');
+         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
+@@ -6362,3 +6364,3 @@ export class GameSession implements AcademyRecordPort {
+         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
+-        const targetTerritories = this._rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
++        const targetTerritories = this.rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+         const cityId = this._captureCity(nationId, battle);
+@@ -6520,3 +6522,3 @@ export class GameSession implements AcademyRecordPort {
+         const random = this._chronicleRandom ?? remarkRandomOf(`chronicle|${season}|${this._seeded.snapshot().state}`);
+-        return synthesizeSeasonChronicle({ season, nations: this._rivals.nations, generals: this._roster.getAll() }, random, this._streetEncounterOn());
++        return synthesizeSeasonChronicle({ season, nations: this.rivals.nations, generals: this._roster.getAll() }, random, this._streetEncounterOn());
+     }
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index ce87fed69..426af07b7 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -137,2 +137,11 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
+ 
++/** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
++export function syncWorldTerritories(world: RivalWorld, saved: WorldSaveFields, seat: string): RivalWorld {
++    const count = new Map<string, number>();
++    for (const c of Object.values(citiesOrBackfill(saved, seat, world.nations))) count.set(c.ownerId, (count.get(c.ownerId) ?? 0) + 1);
++    const want = (n: NationState): number => (n.fallen ? 0 : count.get(n.id) ?? 0);
++    if (world.nations.every((n) => n.territories === want(n))) return world;
++    return { ...world, nations: world.nations.map((n): NationState => (n.territories === want(n) ? n : { ...n, territories: want(n) })) };
++}
++
+ /** 命令單亂數的存檔種子：由家族代號算，不另存 */
+@@ -150,6 +159,4 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+         if (!l || n.fallen) return n;
+-        // 領地數只加上這一季諸侯之間的得失：玩家征伐、天下事件改過的數字不蓋掉
+-        const gained = citiesOf(state, n.id).length - citiesOf(before, n.id).length;
+         return {
+-            ...n, troops: l.troops, territories: l.fallen ? 0 : Math.max(0, n.territories + gained),
++            ...n, troops: l.troops, territories: l.fallen ? 0 : citiesOf(state, n.id).length,
+             ...(n.resources ? { resources: { ...n.resources, gold: clampResource('gold', l.gold), food: clampResource('food', l.food) } } : {}),
+diff --git a/tests/WorldCapture.test.ts b/tests/WorldCapture.test.ts
+index f49372c10..8193d4598 100644
+--- a/tests/WorldCapture.test.ts
++++ b/tests/WorldCapture.test.ts
+@@ -5,3 +5,3 @@ import { assert, TestSuite } from './TestRunner';
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+-import { backfillWorldCities, captureForPlayer, captureTargetCity, markFallenByCities, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
++import { backfillWorldCities, captureForPlayer, captureTargetCity, markFallenByCities, syncWorldTerritories, worldSeed } from '../assets/scripts/core/world/WorldLordSeason';
+ import { lordBucketKey, lordSheetSeed } from '../assets/scripts/shared/lords/LordStamp';
+@@ -40,2 +40,17 @@ export function createWorldCaptureSuite(): TestSuite {
+ 
++    suite.test('領地數以城表為準：呂布六城打得完，打完判滅亡', () => {
++        let world = createRivalWorld();
++        let saved = {} as ReturnType<typeof captureForPlayer>['saved'];
++        const lvbu = () => world.nations.find((n) => n.id === 'lvbu')!;
++        world = syncWorldTerritories(world, saved, 'sili');
++        assert.equals(6, lvbu().territories);
++        assert.isTrue(syncWorldTerritories(world, saved, 'sili') === world);
++        for (let i = 1; i <= 6; i++) {
++            assert.isTrue(lvbu().territories > 0);
++            saved = captureForPlayer(world, saved, 'sili', i, 'lvbu').saved;
++            world = syncWorldTerritories(markFallenByCities(world, saved), saved, 'sili');
++        }
++        assert.isTrue(lvbu().fallen === true && lvbu().territories === 0);
++    });
++
+     suite.test('挑城：相鄰玩家的優先', () => {
+diff --git a/tests/WorldWiring.test.ts b/tests/WorldWiring.test.ts
+index fd7057cef..295e9be46 100644
+--- a/tests/WorldWiring.test.ts
++++ b/tests/WorldWiring.test.ts
+@@ -136,3 +136,3 @@ export function createWorldWiringSuite(): TestSuite {
+ 
+-    suite.test('領地數只加減諸侯間的得失；玩家滅掉的勢力仗作罷；糧金不超過上限', () => {
++    suite.test('領地數照城表；玩家滅掉的勢力仗作罷；糧金不超過上限', () => {
+         const world = createRivalWorld();
+@@ -140,4 +140,4 @@ export function createWorldWiringSuite(): TestSuite {
+         for (const n of first.world.nations) {
+-            const before = world.nations.find((x) => x.id === n.id)!.territories;
+-            assert.isTrue(Math.abs(n.territories - before) <= 2, `${n.id} ${before}→${n.territories}`);
++            const held = Object.values(first.saved.worldCities!).filter((c) => c.ownerId === n.id).length;
++            assert.equals(held, n.territories);
+         }

@@ -1,0 +1,181 @@
+diff --git a/assets/scripts/core/api/localserver/AcademyHostCommands.ts b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
+index 8f70c4542..f13ea094e 100644
+--- a/assets/scripts/core/api/localserver/AcademyHostCommands.ts
++++ b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
+@@ -52,3 +52,3 @@ const SAVE_WRITE_ARGS = ['domain', 'record'];
+ const RNG_ARGS = ['scope'];
+-const STEP_ARGS = ['action', 'supportBondMentors'];
++const STEP_ARGS = ['action', 'supportBondMentors', 'generalId'];
+ const GRADUATE_ARGS = ['generalId'];
+diff --git a/assets/scripts/core/api/localserver/QuestCommands.ts b/assets/scripts/core/api/localserver/QuestCommands.ts
+index 7ed0e1d9c..61ad82d39 100644
+--- a/assets/scripts/core/api/localserver/QuestCommands.ts
++++ b/assets/scripts/core/api/localserver/QuestCommands.ts
+@@ -46,6 +46,6 @@ const QUERY_ARGS = ['qid', 'actor', 'state', 'taskKind'];
+ const ACCEPT_ARGS = ['defId', 'actors', 'acceptKey'];
+-const ADVANCE_ARGS = ['qid', 'fromStep', 'steps'];
++const ADVANCE_ARGS = ['qid', 'fromStep', 'steps', 'generalId'];
+ const CLEAR_ARGS = ['qid', 'gateId'];
+-const PAUSE_ARGS = ['qid', 'reason'];
+-const QID_ARGS = ['qid'];
++const PAUSE_ARGS = ['qid', 'reason', 'generalId'];
++const QID_ARGS = ['qid', 'generalId'];
+ const TICK_ARGS = ['nowIndex'];
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index dff5a72ca..5db33f15f 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10460,3 +10460,3 @@ export class GameSession implements AcademyRecordPort {
+             if (good && this._itemApi && dishLuck(line.generalId, season)) {
+-                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}` });
++                const res = await this._itemApi.cmd('item.grant', { itemId: productItemIdOf(good.id, DEFAULT_PRODUCT_STOCK_CONFIG), qty: 1, source: 'REWARD', sourceRef: `life-work-dish:${season}:${line.generalId}`, generalId: line.generalId });
+                 granted = res.ok === true;
+diff --git a/assets/scripts/shared/api/ApiCommands.ts b/assets/scripts/shared/api/ApiCommands.ts
+index 8d3081532..19fb52d14 100644
+--- a/assets/scripts/shared/api/ApiCommands.ts
++++ b/assets/scripts/shared/api/ApiCommands.ts
+@@ -205,2 +205,4 @@ export interface ItemHolderArgs {
+ export interface ItemGrantArgs extends ItemHolderArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     itemId: string;
+@@ -250,2 +252,4 @@ export interface ItemGrantResult {
+ export interface ItemConsumeArgs extends ItemHolderArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     itemId: string;
+@@ -1009,2 +1013,4 @@ export interface TaskAcceptResult {
+ export interface TaskAdvanceArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     qid: string;
+@@ -1027,2 +1033,4 @@ export interface TaskClearGateArgs {
+ export interface TaskPauseArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     qid: string;
+@@ -1032,2 +1040,4 @@ export interface TaskPauseArgs {
+ export interface TaskQidArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     qid: string;
+@@ -1090,2 +1100,4 @@ export interface SaveWriteResult {
+ export interface AcademyStepCmdArgs {
++    /** 這道命令是哪位武將的（只供紀錄；舊命令不帶也能重播） */
++    generalId?: string;
+     action: unknown;
+diff --git a/assets/scripts/ui/core/AcademyApi.ts b/assets/scripts/ui/core/AcademyApi.ts
+index cbfecad00..5f14f4471 100644
+--- a/assets/scripts/ui/core/AcademyApi.ts
++++ b/assets/scripts/ui/core/AcademyApi.ts
+@@ -52,3 +52,3 @@ export interface AcademyApi {
+     /** academy.step：權威端走一步並落盤，回走完後的紀錄（未確認）；失敗必拋，權威端維持原狀（PROG-2-12700） */
+-    step(args: AcademyStepArgs): Promise<AcademyCachedRecord>;
++    step(args: AcademyStepArgs & { generalId?: string }): Promise<AcademyCachedRecord>;
+     /** academy.graduate：權威端用修業紀錄結業並落盤，回結業結果；失敗必拋（PROG-2-12701） */
+@@ -60,3 +60,3 @@ export interface AcademyApi {
+     /** task.abandon：入學落盤失敗時撤回剛開的任務 */
+-    abandonTask(qid: string): Promise<void>;
++    abandonTask(qid: string, generalId?: string): Promise<void>;
+     /**
+@@ -67,5 +67,5 @@ export interface AcademyApi {
+     /** task.advance：打完一個回合；先清掉學期閘門。冪等（fromStep 已過回原狀） */
+-    advanceTurn(qid: string, fromStep: number): Promise<void>;
++    advanceTurn(qid: string, fromStep: number, generalId?: string): Promise<void>;
+     /** task.pause：暫離 */
+-    pauseTask(qid: string): Promise<void>;
++    pauseTask(qid: string, generalId?: string): Promise<void>;
+ }
+@@ -125,3 +125,3 @@ export class AcademyApiClient implements AcademyApi {
+ 
+-    public async step(args: AcademyStepArgs): Promise<AcademyCachedRecord> {
++    public async step(args: AcademyStepArgs & { generalId?: string }): Promise<AcademyCachedRecord> {
+         return unwrap(await this._api.cmd<AcademyStepCmdResult>('academy.step', args as unknown as Record<string, unknown>)).record as AcademyCachedRecord;
+@@ -142,4 +142,4 @@ export class AcademyApiClient implements AcademyApi {
+ 
+-    public async abandonTask(qid: string): Promise<void> {
+-        unwrap(await this._api.cmd<TaskChangeResult>('task.abandon', { qid }));
++    public async abandonTask(qid: string, generalId?: string): Promise<void> {
++        unwrap(await this._api.cmd<TaskChangeResult>('task.abandon', { qid, generalId }));
+     }
+@@ -163,3 +163,3 @@ export class AcademyApiClient implements AcademyApi {
+         }
+-        if (task.state === 'PAUSED') task = unwrap(await this._api.cmd<TaskChangeResult>('task.resume', { qid: task.qid })).task;
++        if (task.state === 'PAUSED') task = unwrap(await this._api.cmd<TaskChangeResult>('task.resume', { qid: task.qid, generalId: childId })).task;
+         // 落後就補推；補推途中遇到學期閘門代表那一期已過，清掉繼續
+@@ -168,3 +168,3 @@ export class AcademyApiClient implements AcademyApi {
+             task = unwrap(await this._api.cmd<TaskAdvanceResult>('task.advance', {
+-                qid: task.qid, fromStep: task.step, steps: completedTurns - task.step,
++                qid: task.qid, fromStep: task.step, steps: completedTurns - task.step, generalId: childId,
+             })).task;
+@@ -180,3 +180,3 @@ export class AcademyApiClient implements AcademyApi {
+ 
+-    public async advanceTurn(qid: string, fromStep: number): Promise<void> {
++    public async advanceTurn(qid: string, fromStep: number, generalId?: string): Promise<void> {
+         const now = unwrap(await this._api.query<TaskQueryResult>('task.query', { qid })).tasks[0];
+@@ -184,7 +184,7 @@ export class AcademyApiClient implements AcademyApi {
+         await this._clearTermGate(now);
+-        unwrap(await this._api.cmd<TaskAdvanceResult>('task.advance', { qid, fromStep }));
++        unwrap(await this._api.cmd<TaskAdvanceResult>('task.advance', { qid, fromStep, generalId }));
+     }
+ 
+-    public async pauseTask(qid: string): Promise<void> {
+-        unwrap(await this._api.cmd<TaskChangeResult>('task.pause', { qid }));
++    public async pauseTask(qid: string, generalId?: string): Promise<void> {
++        unwrap(await this._api.cmd<TaskChangeResult>('task.pause', { qid, generalId }));
+     }
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 2f426b2d5..b7b72664f 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -290,5 +290,5 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
+     /** 扣 1 張入學令（走物品庫存 item.consume，PROG-2-9203）；不足回 false 且不扣 */
+-    consumeToken(): boolean | Promise<boolean>;
++    consumeToken(generalId?: string): boolean | Promise<boolean>;
+     /** 退回剛扣的 1 張（落盤失敗時用） */
+-    refundToken(): void | Promise<void>;
++    refundToken(generalId?: string): void | Promise<void>;
+     clanUuid(): string;
+@@ -1036,3 +1036,3 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             if (!opts.qa) {
+-                if (!(await this._deps.consumeToken())) { this._failEnroll(this._t('enroll.err.no_token')); return false; }
++                if (!(await this._deps.consumeToken(child.id))) { this._failEnroll(this._t('enroll.err.no_token')); return false; }
+                 tokenTaken = true;
+@@ -1057,4 +1057,4 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+                 this._store.replace(null);
+-                try { await this._deps.api.abandonTask(qid); } catch { /* 任務殘留由下次入學前的 syncTask 對齊 */ }
+-                await this._deps.refundToken();
++                try { await this._deps.api.abandonTask(qid, child.id); } catch { /* 任務殘留由下次入學前的 syncTask 對齊 */ }
++                await this._deps.refundToken(child.id);
+                 tokenTaken = false;
+@@ -1077,3 +1077,3 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+             this._store.replace(null);
+-            if (tokenTaken) await this._deps.refundToken();
++            if (tokenTaken) await this._deps.refundToken(child.id);
+             this._failEnroll(this._failText(err, 'enroll.err.failed'));
+@@ -1090,3 +1090,3 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         if (!this._qid) this._qid = (await this._deps.api.syncTask(before.childId, completedTurnsOf(before))).qid;
+-        await this._deps.api.advanceTurn(this._qid, completedTurnsOf(before));
++        await this._deps.api.advanceTurn(this._qid, completedTurnsOf(before), before.childId);
+     }
+@@ -1784,3 +1784,3 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+                 const marks = this._store.read()?.onboardingDone;
+-                const record = await this._deps.api.step({ action, supportBondMentors });
++                const record = await this._deps.api.step({ action, supportBondMentors, generalId: before.committed.childId });
+                 // 導覽進度是畫面端狀態、不在命令參數裡：這一步之前剛標的完成步驟補回紀錄，隨後一起落盤
+@@ -2841,3 +2841,3 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         if (this._mode === 'settling') await this.confirm();
+-        if (this._qid) { try { await this._deps.api.pauseTask(this._qid); } catch { /* 暫離標記失敗不擋離開，回來時 syncTask 會恢復 */ } }
++        if (this._qid) { try { await this._deps.api.pauseTask(this._qid, this._store.read()?.committed.childId); } catch { /* 暫離標記失敗不擋離開，回來時 syncTask 會恢復 */ } }
+         this.closeAll();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b7ddf8ec4..d3d20e808 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -2645,4 +2645,4 @@ export class LobbyScene extends Component {
+             openShop: () => { this._academyShopPending = true; this._openUIOnNextTick(UIID.ShopMain); },
+-            consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' })),
+-            refundToken: async () => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND' }); },
++            consumeToken: async (generalId) => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL', generalId })),
++            refundToken: async (generalId) => { await services().api.cmd('item.grant', { itemId: ADMISSION_TOKEN_ID, qty: 1, source: 'REFUND', generalId }); },
+             clanUuid: () => session.clanUuid,
