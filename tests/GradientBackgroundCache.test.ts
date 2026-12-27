@@ -96,11 +96,13 @@ export function createGradientBackgroundCacheSuite(): TestSuite {
         const GREEN = new Color(0, 255, 0, 255);
         gradient.setLinearGradient(180, [{ color: RED, offset: 0 }, { color: RED, offset: 1 }], { borderWidth: 4, borderColor: GREEN });
         const data = uploads[uploads.length - 1];
-        const side = Math.sqrt(data.length / 4);
-        const edge = (side * Math.floor(side / 2)) * 4;
+        // 直向圓角／邊框走窄貼圖（寬度不等於高度），用實際貼圖寬度換算像素位置
+        const height = 80;
+        const width = data.length / 4 / height;
+        const edge = (40 * width) * 4;
         assert.equals(data[edge + 1], 255, '左緣取邊框綠');
         assert.equals(data[edge], 0, '左緣沒有紅');
-        const center = (Math.floor(side / 2) * side + Math.floor(side / 2)) * 4;
+        const center = (40 * width + Math.floor(width / 2)) * 4;
         assert.equals(data[center], 255, '中心取填色紅');
     });
 

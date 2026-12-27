@@ -31,6 +31,20 @@ type GradientBackgroundType = 'linear' | 'radial';
 
 const EDGE_TEXTURE_MAX_SIDE = 1024;
 
+/** 窄版漸層底板總開關：false 時整段走舊畫法（逐張依元件尺寸算圖） */
+const SLIM_GRADIENT_ENABLED = true;
+/** 窄版左右保留區的額外像素：1 像素抗鋸齒 + 1 像素餘裕 */
+const SLIM_EDGE_PAD_PX = 2;
+/** 窄版中間拉伸區的寬度（貼圖像素） */
+const SLIM_CENTER_PX = 2;
+
+interface SlimLayout {
+    left: number;
+    right: number;
+    /** 算圖用的參考寬度；元件寬度 ≥ 此值時，窄版貼圖內容與元件寬度無關 */
+    refWidth: number;
+}
+
 /**
  * 漸層貼圖共用快取（PROG-2-9800）：同參數同尺寸的底板只算一次、多個節點共用同一張 SpriteFrame。
  * 引用計數：節點銷毀或參數改變時放掉使用數；沒有任何節點使用時立刻銷毀 SpriteFrame 與底層 Texture2D。
@@ -248,12 +262,12 @@ export class GradientBackground extends Component {
         });
     }
 
-    private _buildCacheKey(width: number, height: number): string {
+    private _buildCacheKey(widthToken: number | string, height: number): string {
         const stops = this._stops.map(stop => `${stop.color.r},${stop.color.g},${stop.color.b},${stop.color.a}@${stop.offset}`).join(';');
         const border = this._borderColor;
         const sides = this._borderSides;
         return [
-            this._gradientType, width, height, this._angle, this._repeating ? 1 : 0, this._repeatSpanPx, this._repeatSpanRatio,
+            this._gradientType, widthToken, height, this._angle, this._repeating ? 1 : 0, this._repeatSpanPx, this._repeatSpanRatio,
             this._radialCenterX, this._radialCenterY, this._radialRadiusX, this._radialRadiusY,
             stops, this._cornerRadius, this._borderWidth, `${border.r},${border.g},${border.b},${border.a}`,
             this._cornerRadii ? this._cornerRadii.join(',') : '-',
@@ -279,7 +293,8 @@ export class GradientBackground extends Component {
         const transform = this.getComponent(UITransform);
         const width = Math.max(1, transform?.width || 1);
         const height = Math.max(1, transform?.height || 1);
-        const key = this._buildCacheKey(width, height);
+        const slim = this._slimLayout(width, height);
+        const key = slim ? this._buildCacheKey('slim', height) : this._buildCacheKey(width, height);
         // 參數與尺寸都沒變，且 sprite 還掛著上次的圖：不必重算（onLoad／onEnable／SIZE_CHANGED／setter 常連續觸發）
         if (key === this._cacheKey && sprite.spriteFrame && gradientCache.get(key)?.frame === sprite.spriteFrame) {
             sprite.enabled = true;
@@ -289,7 +304,7 @@ export class GradientBackground extends Component {
 
         let entry = gradientCache.get(key);
         if (!entry) {
-            const frame = this._rasterize(width, height);
+            const frame = slim ? this._rasterizeSlim(height, slim) : this._rasterize(width, height);
             entry = { frame, users: 0 };
             gradientCache.set(key, entry);
         }
@@ -300,9 +315,98 @@ export class GradientBackground extends Component {
 
         sprite.enabled = true;
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        sprite.type = Sprite.Type.SIMPLE;
+        sprite.type = slim ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
         sprite.spriteFrame = entry.frame;
         sprite.color = new Color(this._tintColor.r, this._tintColor.g, this._tintColor.b, 255);
+    }
+
+    /**
+     * 窄版條件：直向線性、有圓角或邊框、不重複、高度不超過 1024（不會被縮放）、寬度足以容納兩側保留區。
+     * 不合條件回傳 null，走舊畫法。
+     */
+    private _slimLayout(width: number, height: number): SlimLayout | null {
+        if (!SLIM_GRADIENT_ENABLED || this._gradientType !== 'linear' || this._repeating) return null;
+        const hasEdge = this._cornerRadius > 0 || this._borderWidth > 0 || !!this._cornerRadii || !!this._borderSides;
+        if (!hasEdge) return null;
+        if (Math.abs(Math.sin((this._angle * Math.PI) / 180)) > 1e-9) return null;
+        if (Math.ceil(height) > EDGE_TEXTURE_MAX_SIDE) return null;
+        const halfHeight = height * 0.5;
+        const radii = (this._cornerRadii || [this._cornerRadius, this._cornerRadius, this._cornerRadius, this._cornerRadius])
+            .map(value => Math.min(value, halfHeight));
+        const fallbackBorder = Math.min(this._borderWidth, halfHeight);
+        const sides = this._borderSides || { top: fallbackBorder, right: fallbackBorder, bottom: fallbackBorder, left: fallbackBorder };
+        // 左側保留區涵蓋左上、左下圓角與左邊框；右側同理。保留區外的像素只依 y 變化
+        const left = Math.ceil(Math.max(radii[0], radii[3], sides.left)) + SLIM_EDGE_PAD_PX;
+        const right = Math.ceil(Math.max(radii[1], radii[2], sides.right)) + SLIM_EDGE_PAD_PX;
+        // 參考寬度至少 2 倍最大圓角與邊框，讓寬度夾限（min(r, 半寬)）不生效，窄版內容才與寬度無關
+        const refWidth = Math.ceil(Math.max(left + right + SLIM_CENTER_PX, 2 * Math.max(...radii, sides.left, sides.right)));
+        if (width < refWidth) return null;
+        return { left, right, refWidth };
+    }
+
+    /** 窄版算圖：貼圖只含左右保留區與中間 2 像素，寬度由 sprite 的九宮格橫向拉伸補足（高度 1:1） */
+    private _rasterizeSlim(height: number, slim: SlimLayout): SpriteFrame {
+        const { left, right, refWidth } = slim;
+        const textureWidth = left + SLIM_CENTER_PX + right;
+        const textureHeight = Math.max(2, Math.ceil(height));
+        const data = new Uint8Array(textureWidth * textureHeight * 4);
+        const tintAlpha = this._tintColor.a / 255;
+        const angleRad = (this._angle * Math.PI) / 180;
+        const dirX = Math.sin(angleRad);
+        const dirY = -Math.cos(angleRad);
+        const halfRef = refWidth * 0.5;
+        const halfHeight = height * 0.5;
+        const projections = [
+            -halfRef * dirX - halfHeight * dirY,
+            halfRef * dirX - halfHeight * dirY,
+            -halfRef * dirX + halfHeight * dirY,
+            halfRef * dirX + halfHeight * dirY,
+        ];
+        const minProjection = Math.min(...projections);
+        const maxProjection = Math.max(...projections);
+        const raster = this._buildRaster(refWidth, height);
+        const px = this._px;
+        // 每欄對應的 ui 座標：左保留區依左緣、右保留區依右緣，中間取一個安全位置（內容與寬度無關）
+        const centerX = (left - right) * 0.5;
+        const columnX: number[] = [];
+        for (let column = 0; column < textureWidth; column++) {
+            if (column < left) columnX.push(column + 0.5 - halfRef);
+            else if (column >= left + SLIM_CENTER_PX) columnX.push(halfRef - (textureWidth - column - 0.5));
+            else columnX.push(centerX);
+        }
+        for (let pixelY = 0; pixelY < textureHeight; pixelY++) {
+            const uiY = ((pixelY + 0.5) / textureHeight) * height - halfHeight;
+            for (let pixelX = 0; pixelX < textureWidth; pixelX++) {
+                const uiX = columnX[pixelX];
+                const t = this._sampleLinearT(uiX * dirX + uiY * dirY, minProjection, maxProjection);
+                this._shadePixel(t, uiX, uiY, raster, px, null, 0);
+                const index = (pixelY * textureWidth + pixelX) * 4;
+                data[index] = px[0];
+                data[index + 1] = px[1];
+                data[index + 2] = px[2];
+                data[index + 3] = Math.round(px[3] * tintAlpha);
+            }
+        }
+
+        const texture = new Texture2D();
+        texture.reset({ width: textureWidth, height: textureHeight, format: Texture2D.PixelFormat.RGBA8888 });
+        texture.uploadData(data);
+        // 九宮格邊緣取樣：最近鄰（1:1 像素，不混色）＋夾緊邊緣（不混到對邊）
+        const nearest = Texture2D.Filter?.NEAREST;
+        if (nearest !== undefined) texture.setFilters(nearest, nearest);
+        const clamp = Texture2D.WrapMode?.CLAMP_TO_EDGE;
+        if (clamp !== undefined) texture.setWrapMode(clamp, clamp);
+        Object.assign(texture, { loaded: true });
+
+        const frame = new SpriteFrame();
+        frame.packable = false;
+        frame.rect = new Rect(0, 0, textureWidth, textureHeight);
+        frame.texture = texture;
+        frame.insetLeft = left;
+        frame.insetRight = right;
+        frame.insetTop = 0;
+        frame.insetBottom = 0;
+        return frame;
     }
 
     private _rasterize(width: number, height: number): SpriteFrame {
