@@ -107,6 +107,7 @@ import { actualPastScenes, whereaboutsOf } from '../../../core/life/LifeWhereabo
 import { LifePurse } from '../../../core/life/work/LifePurse';
 import { LifeWorkDesk, workHappening } from '../../../core/life/work/LifeWorkDesk';
 import { GUILD_VENUE_ID, guildErrandSilver } from '../../../core/life/work/GuildErrand';
+import { FirstYearPancakeEntry } from '../FirstYearPancakeEntry';
 import type { LifeWorkOutcome, LifeWorkRequest } from '../../../core/life/work/LifeWorkDesk';
 import { workActSteps } from '../../../core/life/work/LifeWork';
 import type { LifeWorkResult, LifeWorker } from '../../../core/life/work/LifeWork';
@@ -761,6 +762,7 @@ export class LifeProtoScene extends Component {
     /** 左側頭像欄：在場但沒有全身圖（或站位滿了）的武將 */
     private avatarColumn: LifeVenueRosterRailView | null = null;
     private passerbyTalk: PasserbyTalkLayer | null = null;
+    private pancake: FirstYearPancakeEntry | null = null;
     private glowLayer!: Node;
     private starsLayer!: Node;
     private snowLayer!: Node;
@@ -5233,6 +5235,10 @@ export class LifeProtoScene extends Component {
 
     /** 每次狀態可能變時重算：有家臣在店裡顯示打工（被擋就顯示原因，否則本季剩幾次）；沒人就顯示「派人來打工」 */
     private refreshWorkButton(): void {
+        if (this.opts.visit && this.built) {
+            this.pancake ??= new FirstYearPancakeEntry(this.node, (panel) => this.openInfoPanel(SHOP_PANEL, panel));
+            this.pancake.sync(this.practiceSceneId === STREET_SCENE_ID, this.w, this.h);
+        }
         const btn = this.workBtn;
         const label = this.workLabel;
         if (!btn || !label || !btn.isValid || !this.built) return;
