@@ -1,0 +1,151 @@
+diff --git a/assets/scripts/core/systems/I18nPartsMerge.ts b/assets/scripts/core/systems/I18nPartsMerge.ts
+index a3feb9c8b..babe4ff77 100644
+--- a/assets/scripts/core/systems/I18nPartsMerge.ts
++++ b/assets/scripts/core/systems/I18nPartsMerge.ts
+@@ -29,6 +29,27 @@ export function parsePartName(name: string): { group: string; locale: string } |
+     return m ? { group: m[1], locale: m[2] } : null;
+ }
+ 
++/**
++ * 從分檔路徑清單挑出這次要載的檔：每群取目標語系，缺檔才取 zh-TW。
++ * 結果依各群在原清單首次出現的順序排列，併檔時重複鍵的勝負和全部載入一樣。
++ */
++export function pickPartPaths(paths: readonly string[], locale: string): string[] {
++    const byGroup = new Map<string, Map<string, string>>();
++    for (const path of paths) {
++        const parsed = parsePartName(path.slice(path.lastIndexOf('/') + 1));
++        if (!parsed) continue;
++        const group = byGroup.get(parsed.group) ?? new Map<string, string>();
++        group.set(parsed.locale, path);
++        byGroup.set(parsed.group, group);
++    }
++    const picked: string[] = [];
++    for (const byLocale of byGroup.values()) {
++        const path = byLocale.get(locale) ?? byLocale.get(PART_FALLBACK_LOCALE);
++        if (path) picked.push(path);
++    }
++    return picked;
++}
++
+ /**
+  * 把分檔併入主檔，回傳目標語系最終字串表與警告清單。
+  * @param locale 目標語系
+@@ -84,7 +105,7 @@ export function mergeLocalePartStrings(
+ }
+ 
+ // ── 以下為 parts/index.json 清單式合併（PROG-2-11149，供 tools_node/i18n-parts-util 與測試檢查分檔清單用）；
+-// ── 執行期載入走上面的 mergeLocalePartStrings（loadDir 全載入）。
++// ── 執行期只載 pickPartPaths 挑出的檔，再走上面的 mergeLocalePartStrings。
+ 
+ /** i18n/parts/index.json 的格式：{ "parts": ["T03", "T04"] }，每個名稱對應 parts/<名稱>.<語系>.json */
+ export interface I18nPartsIndex {
+diff --git a/assets/scripts/core/systems/I18nSystem.ts b/assets/scripts/core/systems/I18nSystem.ts
+index 0ba84f19d..6c72ae07e 100644
+--- a/assets/scripts/core/systems/I18nSystem.ts
++++ b/assets/scripts/core/systems/I18nSystem.ts
+@@ -1,6 +1,6 @@
+ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+ import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString, isPendingText } from './LocaleFallback';
+-import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
++import { mergeLocalePartStrings, pickPartPaths, PartFile } from './I18nPartsMerge';
+ import { loadLocalePref } from './LocalePref';
+ import { hideUnmetAmi } from './AmiPresence';
+ import { firstYearAlias } from './FirstYearText';
+@@ -224,7 +224,7 @@ export class I18nSystem {
+         }
+ 
+         // 語系分檔（resources/i18n/parts/*.{locale}.json）併入主檔；主檔優先
+-        const parts = await this.loadPartFiles();
++        const parts = await this.loadPartFiles(locale);
+         const merged = mergeLocalePartStrings(locale, parts, mainStrings);
+         merged.warnings.forEach(w => UCUFLogger.warn(LogCategory.DATA, w));
+         assets.strings = merged.strings;
+@@ -253,10 +253,11 @@ export class I18nSystem {
+         assets.fonts = {};
+     }
+ 
+-    /** 載入 resources/i18n/parts/ 下所有語系分檔；目錄不存在時回傳空陣列 */
+-    private loadPartFiles(): Promise<PartFile[]> {
++    /** 只載目標語系（缺檔的群補 zh-TW）的語系分檔；目錄不存在時回傳空陣列 */
++    private loadPartFiles(locale: LocaleCode): Promise<PartFile[]> {
+         return new Promise((resolve) => {
+-            resources.loadDir(PART_DIR, JsonAsset, (err, assets) => {
++            const paths = pickPartPaths(resources.getDirWithPath(PART_DIR, JsonAsset).map(info => info.path), locale);
++            resources.load(paths, JsonAsset, (err: Error | null, assets: JsonAsset[]) => {
+                 if (err || !assets) {
+                     UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 無法載入語系分檔 resources/${PART_DIR}：${err ?? 'empty'}`);
+                     resolve([]);
+diff --git a/tests/I18nPartsPick.test.ts b/tests/I18nPartsPick.test.ts
+new file mode 100644
+index 000000000..f882312b4
+--- /dev/null
++++ b/tests/I18nPartsPick.test.ts
+@@ -0,0 +1,30 @@
++import { TestSuite, assert } from './TestRunner';
++import { mergeLocalePartStrings, pickPartPaths, PartFile } from '../assets/scripts/core/systems/I18nPartsMerge';
++
++/** 啟動只載目標語系的分檔：併出來的結果必須和「四語全載」逐鍵相同 */
++export function createI18nPartsPickSuite(): TestSuite {
++    const suite = new TestSuite('I18nPartsPick');
++    const fs = require('fs'), path = require('path');
++    const dir = path.resolve(__dirname, '..', 'assets', 'resources', 'i18n');
++    const names: string[] = fs.readdirSync(path.join(dir, 'parts')).filter((f: string) => f.endsWith('.json')).sort().map((f: string) => f.slice(0, -5));
++    const read = (name: string): PartFile => ({ name, strings: JSON.parse(fs.readFileSync(path.join(dir, 'parts', `${name}.json`), 'utf8')) });
++    const all = names.map(read);
++
++    suite.test('四語併出來的字串表和全部載入逐鍵相同', () => {
++        for (const locale of ['zh-TW', 'zh-CN', 'en', 'ja']) {
++            const main = JSON.parse(fs.readFileSync(path.join(dir, `${locale}.json`), 'utf8'));
++            const picked = pickPartPaths(names.map((n) => `i18n/parts/${n}`), locale).map((p) => read(p.slice('i18n/parts/'.length)));
++            assert.isTrue(picked.length > 0 && picked.length < all.length / 3, `${locale} 挑了 ${picked.length} 檔`);
++            const a = mergeLocalePartStrings(locale, all, main).strings;
++            const b = mergeLocalePartStrings(locale, picked, main).strings;
++            assert.equals(JSON.stringify(b), JSON.stringify(a), locale);
++        }
++    });
++
++    suite.test('缺目標語系的群補 zh-TW，群的先後不變', () => {
++        const paths = ['p/B.zh-TW', 'p/A.en', 'p/A.zh-TW', 'p/B.ja', 'p/C.zh-TW', 'p/index'];
++        assert.equals(pickPartPaths(paths, 'en').join(), 'p/B.zh-TW,p/A.en,p/C.zh-TW');
++    });
++
++    return suite;
++}
+diff --git a/tests/cc.mock.ts b/tests/cc.mock.ts
+index 40987a8c7..84f296b29 100644
+--- a/tests/cc.mock.ts
++++ b/tests/cc.mock.ts
+@@ -441,6 +441,8 @@ export declare const director: { getScene(): Node | null; [key: string]: any };
+ export declare const Director: any;
+ export declare const Game: any;
+ export declare const resources: {
++    load(paths: string[], type: any, onComplete: (err: any, assets: any[]) => void): void;
++    getDirWithPath(path: string, type?: any): { path: string }[];
+     load(path: string, type: any, onComplete: (err: any, asset: any) => void): void;
+     load(path: string, onComplete: (err: any, asset: any) => void): void;
+     loadDir(path: string, type: any, onComplete: (err: any, assets: any[]) => void): void;
+diff --git a/tests/register-cc-test-stub.js b/tests/register-cc-test-stub.js
+index 97b666cb8..5268dc0d8 100644
+--- a/tests/register-cc-test-stub.js
++++ b/tests/register-cc-test-stub.js
+@@ -227,9 +227,20 @@ const baseCcStub = {
+   resources: {
+     // 若 assets/resources/<path>.json 存在，就以 JsonAsset 回傳真實資料（例如戰法表），
+     // 讓依賴 resources.load 的邏輯在測試中拿到與 runtime 相同的資料；其餘資產仍回傳 null。
++    getDirWithPath(dirPath) {
++      const fs = require('fs');
++      const dir = require('path').join(RESOURCES_ROOT, String(dirPath));
++      if (!dir.startsWith(RESOURCES_ROOT) || !fs.existsSync(dir)) return [];
++      return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => ({ path: `${dirPath}/${f.slice(0, -5)}` }));
++    },
+     load(_path, _typeOrCb, cb) {
+       // 支援 load(path, cb) 與 load(path, Type, cb) 兩種簽章；Type 本身也是 function，不能當成 callback
+       const callback = typeof cb === 'function' ? cb : (typeof _typeOrCb === 'function' ? _typeOrCb : undefined);
++      // 陣列路徑（同引擎）：依序回傳陣列，名稱為檔名
++      if (Array.isArray(_path)) {
++        callback?.(null, _path.map((p) => Object.assign(loadTestResourceJson(p), { name: p.slice(p.lastIndexOf('/') + 1) })));
++        return;
++      }
+       callback?.(null, loadTestResourceJson(_path));
+     },
+     // 目錄載入：讀 assets/resources/<dir> 下所有 .json，名稱為去副檔名的檔名（同 runtime JsonAsset.name，例如 T13.en）
