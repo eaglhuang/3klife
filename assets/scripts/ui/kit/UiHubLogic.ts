@@ -19,6 +19,8 @@ export const NURTURE_HUB_LAYOUT = {
     sectionHeight: 312,
     /** 直拿：第一段上面留白、最後一段下面留地面 */
     pad: 96,
+    /** 直拿跳段時段上緣離安全區的距離（css px）：頂列 44 ＋暗幕到 104 的範圍，掛牌（段內 y 80、半高 26）落在暗幕之下 */
+    topClear: 56,
     /** 橫拿：段寬 340、整條高＝螢幕高（設計值 375），段寬 ÷ 375 */
     landscapeWidth: 340,
     landscapeCross: 375,

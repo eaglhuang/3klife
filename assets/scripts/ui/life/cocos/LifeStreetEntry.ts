@@ -282,7 +282,7 @@ export class LifeStreetEntryButton extends Component {
         setBoxColor(this.frame, open ? GOLD : GOLD_DIM);
         // Locked wears the disabled plate; the tap still explains when it opens.
         // Portrait keeps its own dark caption; the disabled ink would wash it out.
-        dressLobbyNode(this.node, { kind: 'sub', ink: ['GateIcon', 'LockIcon'], keep: isPortrait() ? ['Caption'] : [], disabled: !open });
+        dressLobbyNode(this.node, { kind: 'sub', ink: ['LockIcon'], keep: isPortrait() ? ['Caption'] : [], disabled: !open });
     }
 
     /** 上鎖時：主字上移、下方顯示開放時機小字；開放時還原置中 */

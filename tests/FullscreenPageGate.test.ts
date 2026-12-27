@@ -127,7 +127,7 @@ export function createLobbySubpageSuite(): TestSuite {
 
     suite.test('大廳接線：藏大廳、排隊、離開場景時放回提示', () => {
         const lobby = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
-        for (const piece of ["ids.push('subpage')", 'this._syncSubpage(children);', "this._holdBanners('subpage', false);"]) assert.isTrue(lobby.includes(piece), piece);
+        for (const piece of ["ids.push('subpage')", 'this._syncSubpage(children);', "this._holdBanners('subpage', false);", "streetEntryGate.set('lobby-subpage', open);", "getChildByName('CityHubHost')", "const bleedPanelOpen = isLobbyPanelOpen(children.filter((c) => c.name !== 'NurtureHubPage'));"]) assert.isTrue(lobby.includes(piece), piece);
     });
 
     return suite;

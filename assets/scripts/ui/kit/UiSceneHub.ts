@@ -98,6 +98,8 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     };
     const offsetVec = (offset: number): Vec2 => (side === 'landscape' ? new Vec2(offset, 0) : new Vec2(0, offset));
     const lead = (): number => (side === 'landscape' ? uiHostInsets(parent).left : uiHostInsets(parent).top);
+    // 跳段時的上緣要避開頂列與暗幕（掛牌不壓到頂列）；直拿才加，橫拿沿用安全區
+    const jumpLead = (): number => lead() + (side === 'landscape' ? 0 : uiPx(view.topClear ?? 0));
     const sizeOf = (index: number): { width: number; height: number } => (side === 'landscape'
         ? { width: slots[index].height, height: uiHostSize(parent).height }
         : { width: uiHostSize(parent).width, height: slots[index].height });
@@ -196,7 +198,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         quick?.set(T.fold);
         sheet = mountQuickSheet(root, view, current, (index) => {
             sheet?.close();
-            void jumpTo(hubJump(slots, index, viewLength(), lead(), undefined, edgeTail));
+            void jumpTo(hubJump(slots, index, viewLength(), jumpLead(), undefined, edgeTail));
         }, () => { sheet = null; quick?.set(T.quick); });
     };
 
@@ -279,7 +281,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
             if (!alive || index < 0) return Promise.resolve(false);
             const hit = 'entrance' in target ? view.sections[index].entrances.find((entrance) => entrance.id === target.entrance)?.hit[side] : undefined;
             const focus = hit ? (side === 'landscape' ? hit.x + hit.width / 2 : hit.y + hit.height / 2) : undefined;
-            return jumpTo(hubJump(slots, index, viewLength(), lead(), focus, edgeTail));
+            return jumpTo(hubJump(slots, index, viewLength(), jumpLead(), focus, edgeTail));
         },
         setPaused: (next) => { paused = next; turnBubbles(); },
         destroy,
