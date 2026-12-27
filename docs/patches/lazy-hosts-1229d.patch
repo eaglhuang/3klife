@@ -1,0 +1,424 @@
+diff --git a/assets/resources/ui-spec/skins/bloodline-mirror-default.json b/assets/resources/ui-spec/skins/bloodline-mirror-default.json
+index 8c0f2e726..2c8a96559 100644
+--- a/assets/resources/ui-spec/skins/bloodline-mirror-default.json
++++ b/assets/resources/ui-spec/skins/bloodline-mirror-default.json
+@@ -6,7 +6,7 @@
+   "slots": {
+     "mirror.bg.full": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 360, 96, 420],
+       "allowAutoAtlas": false
+diff --git a/assets/resources/ui-spec/skins/domestic-screen.skin.json b/assets/resources/ui-spec/skins/domestic-screen.skin.json
+index 01904740a..8ad8bbb68 100644
+--- a/assets/resources/ui-spec/skins/domestic-screen.skin.json
++++ b/assets/resources/ui-spec/skins/domestic-screen.skin.json
+@@ -44,7 +44,7 @@
+     },
+     "domestic.backdrop": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_bg/domestic_bg",
++      "path": "sprites/ui_bg/domestic_bg", "loadOnShow": true,
+       "expectedWidth": 1280,
+       "expectedHeight": 720
+     },
+diff --git a/assets/resources/ui-spec/skins/elite-troop-codex-default.json b/assets/resources/ui-spec/skins/elite-troop-codex-default.json
+index aa35c312f..ed77e24b6 100644
+--- a/assets/resources/ui-spec/skins/elite-troop-codex-default.json
++++ b/assets/resources/ui-spec/skins/elite-troop-codex-default.json
+@@ -7,7 +7,7 @@
+   "slots": {
+     "etc.bg.full": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 360, 96, 420],
+       "allowAutoAtlas": false
+diff --git a/assets/resources/ui-spec/skins/elite-troop-codex-rail-default.json b/assets/resources/ui-spec/skins/elite-troop-codex-rail-default.json
+index b7667f8a9..5dd40c723 100644
+--- a/assets/resources/ui-spec/skins/elite-troop-codex-rail-default.json
++++ b/assets/resources/ui-spec/skins/elite-troop-codex-rail-default.json
+@@ -6,7 +6,7 @@
+   "slots": {
+     "elite.troop.codex.rail.bg.full": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [
+         96,
+diff --git a/assets/resources/ui-spec/skins/gacha-ds3.skin.json b/assets/resources/ui-spec/skins/gacha-ds3.skin.json
+index 20479f0bf..3c776247b 100644
+--- a/assets/resources/ui-spec/skins/gacha-ds3.skin.json
++++ b/assets/resources/ui-spec/skins/gacha-ds3.skin.json
+@@ -12,7 +12,7 @@
+     },
+     "auto.gacha-ds3.gachads3_body_background": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_bg/recruit_bg",
++      "path": "sprites/ui_bg/recruit_bg", "loadOnShow": true,
+       "expectedWidth": 1920,
+       "expectedHeight": 1080
+     },
+diff --git a/assets/resources/ui-spec/skins/general-detail-default.json b/assets/resources/ui-spec/skins/general-detail-default.json
+index bbbb0bea9..1e5b6f5c5 100644
+--- a/assets/resources/ui-spec/skins/general-detail-default.json
++++ b/assets/resources/ui-spec/skins/general-detail-default.json
+@@ -39,7 +39,7 @@
+     },
+     "detail.bg.fullscreen": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 360, 96, 420],
+       "allowAutoAtlas": false
+@@ -430,7 +430,7 @@
+     },
+     "detail.content.bg": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 96, 96, 96],
+       "allowAutoAtlas": false
+diff --git a/assets/resources/ui-spec/skins/general-detail-unified-base.json b/assets/resources/ui-spec/skins/general-detail-unified-base.json
+index ec12ed2c6..88a45cb7d 100644
+--- a/assets/resources/ui-spec/skins/general-detail-unified-base.json
++++ b/assets/resources/ui-spec/skins/general-detail-unified-base.json
+@@ -39,7 +39,7 @@
+     },
+     "detail.bg.fullscreen": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 360, 96, 420],
+       "allowAutoAtlas": false
+@@ -420,7 +420,7 @@
+     },
+     "detail.content.bg": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [96, 96, 96, 96],
+       "allowAutoAtlas": false
+diff --git a/assets/resources/ui-spec/skins/general-detail-unified-default.json b/assets/resources/ui-spec/skins/general-detail-unified-default.json
+index 7c1f182b8..4d82efb23 100644
+--- a/assets/resources/ui-spec/skins/general-detail-unified-default.json
++++ b/assets/resources/ui-spec/skins/general-detail-unified-default.json
+@@ -223,7 +223,7 @@
+ 
+     "detail.content.bg": {
+       "kind": "sprite-frame",
+-      "path": "sprites/ui_families/general_detail/detail_content_bg",
++      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
+       "spriteType": "sliced",
+       "border": [20, 20, 20, 20],
+       "allowAutoAtlas": true,
+diff --git a/assets/resources/ui-spec/skins/spirit-tally-detail-default.json b/assets/resources/ui-spec/skins/spirit-tally-detail-default.json
+index 2cda488cb..105d7b9c2 100644
+--- a/assets/resources/ui-spec/skins/spirit-tally-detail-default.json
++++ b/assets/resources/ui-spec/skins/spirit-tally-detail-default.json
+@@ -13,7 +13,7 @@
+     "widget.header.plaque.badge.underlay": { "kind": "sprite-frame", "path": "sprites/ui_families/common/parchment/fill", "spriteType": "sliced", "border": [16, 16, 16, 16], "allowAutoAtlas": true, "opacity": 0.9 },
+     "widget.header.plaque.badge.fill": { "kind": "sprite-frame", "path": "sprites/ui_families/common/parchment/fill", "spriteType": "sliced", "border": [16, 16, 16, 16], "allowAutoAtlas": true, "opacity": 0.96 },
+     "widget.header.plaque.badge.label": { "kind": "label-style", "fontSize": 22, "lineHeight": 24, "color": "colorWhite", "outlineWidth": 1, "outlineColor": "outlineHeavy", "horizontalAlign": "CENTER" },
+-    "std.bg.full": { "kind": "sprite-frame", "path": "sprites/ui_families/general_detail/detail_content_bg", "spriteType": "sliced", "border": [96, 360, 96, 420], "allowAutoAtlas": false },
++    "std.bg.full": { "kind": "sprite-frame", "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true, "spriteType": "sliced", "border": [96, 360, 96, 420], "allowAutoAtlas": false },
+     "std.card.main": { "kind": "sprite-frame", "path": "ui-spec/placeholders/bg_ink_detail", "spriteType": "sliced", "border": [96, 96, 96, 96], "allowAutoAtlas": false },
+     "std.panel.spirit-card": { "kind": "color-rect", "color": "stdPanelSpiritCard", "alpha": 234 },
+     "std.panel.summary": { "kind": "color-rect", "color": "stdPanelSummary", "alpha": 230 },
+diff --git a/assets/scripts/ui/core/LobbyMountScheduler.ts b/assets/scripts/ui/core/LobbyMountScheduler.ts
+index c2b147e07..6fce4d3e6 100644
+--- a/assets/scripts/ui/core/LobbyMountScheduler.ts
++++ b/assets/scripts/ui/core/LobbyMountScheduler.ts
+@@ -16,6 +16,8 @@ export interface LobbyMountEntry {
+     id: string;
+     /** 此項建好後會註冊的 UIID；玩家 open 該 UIID 時若尚未建好，由 UIManager 呼叫 demand 補建 */
+     uiId?: string;
++    /** 只在玩家點到時才建：背景排程跳過，也不算進度與「全部建完」 */
++    demandOnly?: boolean;
+     run: () => Promise<void>;
+ }
+ 
+@@ -95,8 +97,8 @@ export class LobbyMountScheduler {
+         this._settled = new Promise<void>((resolve) => { this._settledResolve = resolve; });
+     }
+ 
+-    get total(): number { return this._entries.length; }
+-    get completed(): number { return this._done.size; }
++    get total(): number { return this._entries.filter((e) => !e.demandOnly).length; }
++    get completed(): number { return this._entries.filter((e) => !e.demandOnly && this._done.has(e.id)).length; }
+     get cancelled(): boolean { return this._cancelled; }
+     /** 依 UIID 找排程項目 id；沒有對應回傳 null */
+     idForUi(uiId: string): string | null { return this._entries.find((e) => e.uiId === uiId)?.id ?? null; }
+@@ -126,8 +128,10 @@ export class LobbyMountScheduler {
+                 await entry.run();
+             } finally {
+                 this._done.add(entry.id);
+-                this._onProgress?.(this._done.size, this._entries.length);
+-                if (this._done.size >= this._entries.length) this._settledResolve?.();
++                if (!entry.demandOnly) {
++                    this._onProgress?.(this.completed, this.total);
++                    if (this.completed >= this.total) this._settledResolve?.();
++                }
+             }
+         })();
+         this._runs.set(entry.id, p);
+@@ -143,7 +147,7 @@ export class LobbyMountScheduler {
+         let first = true;
+         for (const entry of this._entries) {
+             if (this._cancelled) return;
+-            if (this._runs.has(entry.id)) continue; // 玩家已點開、補建中或已完成
++            if (entry.demandOnly || this._runs.has(entry.id)) continue; // 玩家已點開、補建中或已完成
+             if (!first) {
+                 if (!hot.has(entry.id)) {
+                     await this._waitForQuiet();
+diff --git a/assets/scripts/ui/core/UIPreviewBuilder.ts b/assets/scripts/ui/core/UIPreviewBuilder.ts
+index 964ab7069..7843d10c1 100644
+--- a/assets/scripts/ui/core/UIPreviewBuilder.ts
++++ b/assets/scripts/ui/core/UIPreviewBuilder.ts
+@@ -143,7 +143,12 @@ export class UIPreviewBuilder extends Component {
+             await this._preloadFonts(skin);
+             // G3: 並行預載所有 sprite slot，避免 buildScreen 內逐一等待（160ms → 30ms）
+             // Unity 對照：Resources.LoadAll<Sprite>() 批載
+-            await this.skinResolver.preloadSlots(Object.keys(skin.slots));
++            const hidden = host.activeInHierarchy === false;
++            this._artHost = host;
++            this._deferredArt = [];
++            this.styleBuilder.deferArt = (node, _slot, apply) => this._deferArtUntilShown(node, apply);
++            await this.skinResolver.preloadSlots(Object.keys(skin.slots)
++                .filter((id) => !(hidden && (skin.slots[id] as { loadOnShow?: boolean }).loadOnShow)));
+             if (!isBuildHostAlive(host)) return this._abortedBuild(layout);
+         }
+         if (i18n)   { this.i18nStrings = i18n; }
+@@ -953,6 +958,28 @@ export class UIPreviewBuilder extends Component {
+         await load();
+     }
+ 
++    private _artHost: Node | null = null;
++    private _deferredArt: Array<() => void> = [];
++    private _artShownListener: (() => void) | null = null;
++
++    /** 畫面沒顯示時記下「怎麼套圖」，第一次看得到才套 */
++    private _deferArtUntilShown(node: Node, apply: () => Promise<unknown>): boolean {
++        const host = this._artHost;
++        if (!host || host.activeInHierarchy !== false) return false;
++        this._deferredArt.push(() => { if (node.isValid !== false) void apply(); });
++        if (!this._artShownListener) {
++            const onShown = (): void => {
++                if (!host.activeInHierarchy) return;
++                host.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
++                this._artShownListener = null;
++                this._deferredArt.splice(0).forEach((run) => run());
++            };
++            this._artShownListener = onShown;
++            host.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, onShown);
++        }
++        return true;
++    }
++
+     private readonly _pendingBackdrops = new Map<Node, () => void>();
+ 
+     private async _loadScreenBackdrop(backdrop: NonNullable<ReturnType<typeof resolveScreenBackdrop>>, host: Node,
+diff --git a/assets/scripts/ui/core/UIPreviewNodeFactory.ts b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+index 10b9d6150..35b5f3953 100644
+--- a/assets/scripts/ui/core/UIPreviewNodeFactory.ts
++++ b/assets/scripts/ui/core/UIPreviewNodeFactory.ts
+@@ -388,6 +388,9 @@ export class UIPreviewNodeFactory {
+             return;
+         }
+ 
++        if ((slot as any)?.loadOnShow
++            && this.styleBuilder.deferArt?.(node, spec.skinSlot, () => this.buildImage(node, spec))) return;
++
+         const frame = await this.skinResolver.getSpriteFrame(spec.skinSlot);
+ 
+         if (!frame) {
+diff --git a/assets/scripts/ui/core/UIPreviewStyleBuilder.ts b/assets/scripts/ui/core/UIPreviewStyleBuilder.ts
+index 49c5baeb8..57d9061de 100644
+--- a/assets/scripts/ui/core/UIPreviewStyleBuilder.ts
++++ b/assets/scripts/ui/core/UIPreviewStyleBuilder.ts
+@@ -43,8 +43,13 @@ export class UIPreviewStyleBuilder {
+      * 回傳 true 代表套用成功；false 代表找不到資源（呼叫端可做 fallback）。
+      * Unity 對照：Image.color + Image.sprite 的分支邏輯
+      */
++    /** 由建版器指定：畫面沒顯示時把大圖留到顯示再套；回 true 表示已接手 */
++    deferArt: ((node: Node, skinSlot: string, apply: () => Promise<unknown>) => boolean) | null = null;
++
+     async applyBackgroundSkin(node: Node, skinSlot: string): Promise<boolean> {
+         const slot = this.skinResolver.getSlot(skinSlot);
++        if ((slot as { loadOnShow?: boolean } | null)?.loadOnShow
++            && this.deferArt?.(node, skinSlot, () => this.applyBackgroundSkin(node, skinSlot))) return true;
+         const resolveOpacity = (rawOpacity: unknown): number | null => {
+             if (typeof rawOpacity !== 'number' || Number.isNaN(rawOpacity)) {
+                 return null;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ca671d51b..8203a9d43 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -579,6 +579,7 @@ import { delegateSchedule } from '../../core/systems/AutoNurture';
+ import { AnnualRankingManager } from '../../core/systems/annual_ranking/AnnualRankingManager';
+ import type { AnnualRankingConfig } from '../../core/systems/annual_ranking/AnnualRankingTypes';
+ 
++import { mountUiLoading } from '../kit/UiStatus';
+ import { LIMITED_POOL_ID, LOBBY_LOADING_HINT_TEXT, LOBBY_BACKGROUND_LOAD_PHASE, LOBBY_OPENER_MOUNT_IDS, LOBBY_LOADING_HINT_FONT_SIZE, LOBBY_LOADING_HINT_SIZE, FACTOR_HEX_NODE_NAME, FACTOR_HEX_RADIUS, FACTOR_HEX_POSITION, GALLERY_ENTRY_NODE_NAME, CHARACTER_DS3_SIDE_ACTION_INDEX, GIFT_ENTRY_NODE_NAME, JOB_CHANGE_ENTRY_NODE_NAME, VOLUNTEER_TASK_NODE_NAME, PROMOTION_MARK_STYLE, JOURNAL_PEEK_NODE_NAME, TOTAL_TP_NODE_NAME, GeneralDetailRuntimeTab, GeneralDetailEntrySmokeSource, CHARACTER_DS3_PREVIEW_TAB_BUTTONS, CHARACTER_DS3_PREVIEW_TAB_FRAGMENTS, CHARACTER_DS3_PREVIEW_TAB_ORDER, CHARACTER_DS3_PREVIEW_SLOT_CANDIDATES, GeneralListOpenPayload, ScreenButtonBinding, GachaPoolConfigLike } from './lobby/LobbyConstants';
+ import { LobbyCodexPanels } from './lobby/LobbyCodexPanels';
+ import { LobbyShopPanels } from './lobby/LobbyShopPanels';
+@@ -1316,6 +1317,8 @@ export class LobbyScene extends Component {
+             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
+             { id: 'JobChange', run: () => this._mountJobChange() },
+             { id: 'Domestic', run: () => this._mountDomestic() },
++            { id: 'SpiritFamilyOverview', uiId: UIID.SpiritFamilyOverview, demandOnly: true, run: () => this._mountMirrorOnDemand(() => this._mountSpiritFamilyOverviewOnDemand()) },
++            { id: 'BloodlineMirrorLoading', uiId: UIID.BloodlineMirrorLoading, demandOnly: true, run: () => this._mountMirrorOnDemand(() => this._mountBloodlineMirrorLoadingOnDemand()) },
+             { id: 'RecruitHall', run: () => this._loadHeroPoolIds() },
+             { id: 'RivalDiplomacy', run: () => this._mountRivalDiplomacy() },
+             { id: 'JournalHub', run: () => this._mountJournalHub() },
+@@ -10133,14 +10136,6 @@ export class LobbyScene extends Component {
+         });
+         this._refreshWalletPreviewState();
+ 
+-        this._spiritFamilyOverviewHost = await this._mountPreviewScreenHost('SpiritFamilyOverviewHost', 'bloodline-mirror-loading-screen', [
+-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+-        ]);
+-
+-        this._bloodlineMirrorLoadingHost = await this._mountPreviewScreenHost('BloodlineMirrorLoadingHost', 'bloodline-mirror-loading-screen', [
+-            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+-        ]);
+-
+         this._bloodlineMirrorAwakeningHost = await this._mountPreviewScreenHost('BloodlineMirrorAwakeningHost', 'bloodline-mirror-awakening-screen', [
+             { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
+         ]);
+@@ -10154,18 +10149,53 @@ export class LobbyScene extends Component {
+         ]);
+ 
+         // Rotation while a mirror page is open (or before it is shown): rebuild in place and restore its runtime texts
+-        for (const host of [this._spiritFamilyOverviewHost, this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
++        for (const host of [this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
+             if (!host) continue;
+-            host.rebuildWhileHidden = true;
+-            rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
++            this._watchMirrorRotation(host);
++            // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
++            startMirrorAmbientMotion(host);
+         }
++    }
+ 
+-        // 命鏡低頻動效（BMV3-04）：霧化、呼吸光、英靈淡閃
+-        for (const host of [this._bloodlineMirrorLoadingHost, this._bloodlineMirrorAwakeningHost, this._bloodlineMirrorAscensionHost, this._bloodlineMirrorUnownedHost]) {
+-            if (host) startMirrorAmbientMotion(host);
++    private _watchMirrorRotation(host: UIScreenPreviewHost): void {
++        host.rebuildWhileHidden = true;
++        rebuildOnRotate(host, () => { this._mirrorRedraw.get(host)?.(); });
++    }
++
++    /** 兩個命鏡版面帶整張秋景底圖，點開才掛；掛的期間擋住點擊並顯示載入 */
++    private async _mountMirrorOnDemand(mount: () => Promise<void>): Promise<void> {
++        const cover = mountUiLoading(this.node, {
++            scope: 'screen', delayMs: 0,
++            state: { kind: 'loading', text: { key: 'ui.loading', zhTW: '載入中...' } },
++        }, () => undefined);
++        try {
++            await mount();
++        } finally {
++            cover.destroy();
+         }
+     }
+ 
++    private async _mountSpiritFamilyOverviewOnDemand(): Promise<void> {
++        const host = await this._mountPreviewScreenHost('SpiritFamilyOverviewHost', 'bloodline-mirror-loading-screen', [
++            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
++        ]);
++        if (!this.node?.isValid) return;
++        this._spiritFamilyOverviewHost = host;
++        this._watchMirrorRotation(host);
++        this._registerOwnedUi(UIID.SpiritFamilyOverview, this._createSpiritFamilyOverviewController());
++    }
++
++    private async _mountBloodlineMirrorLoadingOnDemand(): Promise<void> {
++        const host = await this._mountPreviewScreenHost('BloodlineMirrorLoadingHost', 'bloodline-mirror-loading-screen', [
++            { buttonId: 'PrimaryActionButton', handler: () => { this.returnToLobbyHall(); } },
++        ]);
++        if (!this.node?.isValid) return;
++        this._bloodlineMirrorLoadingHost = host;
++        this._watchMirrorRotation(host);
++        startMirrorAmbientMotion(host);
++        this._registerOwnedUi(UIID.BloodlineMirrorLoading, this._createPreviewScreenController(host, 'bloodline-mirror-loading-screen'));
++    }
++
+     private async _mountEliteTroopCodexPanel(): Promise<void> {
+         const panelNode = this.node.getChildByName('EliteTroopCodexComposite') ?? new Node('EliteTroopCodexComposite');
+         panelNode.layer = this.node.layer;
+@@ -10833,8 +10863,6 @@ export class LobbyScene extends Component {
+             this._applyGachaFlowPresentation(this._gachaHost, true);
+             this._refreshWalletPreviewState();
+         });
+-        const spiritFamilyOverviewController = this._createSpiritFamilyOverviewController();
+-        const bloodlineMirrorLoadingController = this._createPreviewScreenController(this._bloodlineMirrorLoadingHost, 'bloodline-mirror-loading-screen');
+         const bloodlineMirrorAwakeningController = this._createPreviewScreenController(this._bloodlineMirrorAwakeningHost, 'bloodline-mirror-awakening-screen');
+         const bloodlineMirrorAscensionController = this._createPreviewScreenController(this._bloodlineMirrorAscensionHost, 'bloodline-mirror-ascension-screen');
+         const bloodlineMirrorUnownedController = this._createPreviewScreenController(this._bloodlineMirrorUnownedHost, 'bloodline-mirror-unowned-screen');
+@@ -10845,8 +10873,6 @@ export class LobbyScene extends Component {
+         this._registerOwnedUi(UIID.ShopMain, shopMainController);
+         this._registerOwnedUi(UIID.GachaMain, gachaController);
+         this._registerOwnedUi(UIID.Gacha, gachaController);
+-        this._registerOwnedUi(UIID.SpiritFamilyOverview, spiritFamilyOverviewController);
+-        this._registerOwnedUi(UIID.BloodlineMirrorLoading, bloodlineMirrorLoadingController);
+         this._registerOwnedUi(UIID.BloodlineMirrorAwakening, bloodlineMirrorAwakeningController);
+         this._registerOwnedUi(UIID.BloodlineMirrorAscension, bloodlineMirrorAscensionController);
+         this._registerOwnedUi(UIID.BloodlineMirrorUnowned, bloodlineMirrorUnownedController);
+diff --git a/tests/LazyPageArt2.test.ts b/tests/LazyPageArt2.test.ts
+new file mode 100644
+index 000000000..3b68ee65f
+--- /dev/null
++++ b/tests/LazyPageArt2.test.ts
+@@ -0,0 +1,44 @@
++/** 只在點到時才建的大廳畫面；版面大圖延到畫面顯示才套。假引擎。 */
++import { TestSuite, assert } from './TestRunner';
++import { LobbyMountScheduler, normalizeLobbyMountConfig } from '../assets/scripts/ui/core/LobbyMountScheduler';
++import { UIPreviewBuilder } from '../assets/scripts/ui/core/UIPreviewBuilder';
++
++export function createLazyPageArt2Suite(): TestSuite {
++    const suite = new TestSuite('點開才掛、顯示才套圖');
++    const env = { now: () => 0, nextFrame: async () => {}, wait: async () => {}, lastFrameMs: () => 0, lastInputAt: () => -1e9 };
++
++    suite.test('demandOnly：背景不建、不擋「全部建完」；點到才建、連點只建一次', async () => {
++        let normal = 0, lazy = 0;
++        const s = new LobbyMountScheduler([
++            { id: 'a', run: async () => { normal++; } },
++            { id: 'b', uiId: 'B', demandOnly: true, run: async () => { lazy++; } },
++        ], normalizeLobbyMountConfig(null), env);
++        await s.runAll();
++        await s.whenSettled();
++        assert.equals(`${normal},${lazy},${s.total},${s.completed}`, '1,0,1,1');
++        assert.equals(s.idForUi('B'), 'b');
++        await Promise.all([s.demand('b'), s.demand('b')]);
++        assert.equals(lazy, 1);
++        assert.isTrue(s.isMounted('b'));
++    });
++
++    suite.test('隱藏畫面的大圖先記下，顯示時套一次；節點沒了就不套', () => {
++        const listeners = new Set<() => void>();
++        const host: any = { activeInHierarchy: false, on: (_e: string, f: () => void) => listeners.add(f), off: (_e: string, f: () => void) => listeners.delete(f) };
++        const builder = Object.create(UIPreviewBuilder.prototype) as any;
++        builder._artHost = host;
++        builder._deferredArt = [];
++        builder._artShownListener = null;
++        let applied = 0;
++        assert.isTrue(builder._deferArtUntilShown({ isValid: true }, async () => { applied++; }));
++        assert.isTrue(builder._deferArtUntilShown({ isValid: false }, async () => { applied++; }));
++        assert.equals(listeners.size, 1);
++        host.activeInHierarchy = true;
++        for (const f of Array.from(listeners)) f();
++        assert.equals(applied, 1);
++        assert.equals(listeners.size, 0);
++        assert.isFalse(builder._deferArtUntilShown({ isValid: true }, async () => {}), '看得到的畫面照常直接套');
++    });
++
++    return suite;
++}
