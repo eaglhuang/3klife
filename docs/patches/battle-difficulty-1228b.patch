@@ -1,5 +1,5 @@
 diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
-index 3622c6feb..ea39b54ee 100644
+index 3622c6feb..0cd555ba6 100644
 --- a/assets/resources/data/encounters.json
 +++ b/assets/resources/data/encounters.json
 @@ -366,7 +366,16 @@
@@ -20,6 +20,23 @@ index 3622c6feb..ea39b54ee 100644
        "recommendedSlotCount": 1,
        "name": "黃巾夜襲",
        "nameKey": "battle.encounter.name.first_year_winter_raid",
+@@ -396,7 +405,15 @@
+       "firstYearStory": true,
+       "sortieFoodFloor": 40,
+       "storyMustFight": true,
+-      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1] },
++      "protection": {
++        "enemyGeneralHpRatio": 0.3,
++        "turnLimit": 10,
++        "enemyDeployByTurn": [3, 3, 3],
++        "playerFortressHp": 90,
++        "playerFortressHpPerLoss": 60,
++        "playerFortressHpCap": 150,
++        "initialDeployment": [{ "type": "engineer", "lane": 2 }, { "type": "engineer", "lane": 0 }]
++      },
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+       "nameKey": "battle.encounter.name.yellow_turban_outskirts",
 diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
 index f758627c5..c27d1256b 100644
 --- a/assets/scripts/battle/controllers/BattleController.ts
@@ -66,10 +83,10 @@ index f758627c5..c27d1256b 100644
    private allyAid: { readonly generalName: string; readonly troop: TroopType; readonly persona?: AllyPersona; readonly ref?: AllyAidRef } | null = null;
    private allyAidArrived = false;
 diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
-index 9fd1997da..9ddd0ecdc 100644
+index f15f640d5..da97e75e6 100644
 --- a/assets/scripts/battle/views/BattleScene.ts
 +++ b/assets/scripts/battle/views/BattleScene.ts
-@@ -394,7 +394,7 @@ export class BattleScene extends Component {
+@@ -395,7 +395,7 @@ export class BattleScene extends Component {
        this.ctrl.state.visionRadius = stageThemeVisionRadius(encounter?.stageThemeId);
        this.ctrl.tutorialBattle = battleParams.tutorial === true;
        // 第一年黃巾關（含重打）的穩贏數值；不動 tutorial，教學提示不會跟著出現
@@ -78,7 +95,7 @@ index 9fd1997da..9ddd0ecdc 100644
        // 試用傭兵當主將：戰敗必定安全撤退，不可被擒（PROG-2-9393）
        this.ctrl.captureExemptFactions.clear();
        const pgConfig = await loadGeneralConfig(pgId);
-@@ -653,8 +653,8 @@ export class BattleScene extends Component {
+@@ -654,8 +654,8 @@ export class BattleScene extends Component {
        this.hud?.setEnemyStrategist?.(enemyStrategist ? { id: enemyStrategist.id, name: enemyStrategist.name } : null);
        // 第一年兩個劇情關（只有它們帶保護）：畫面寫明守到第幾回合，數字跟著 turnLimit
        this.hud?.setHoldTurns?.(firstYearStageProtection(encounter, services().session.isReworkSave())?.turnLimit ?? null, encounter?.id === FIRST_YEAR_WINTER_RAID_ID);
@@ -89,7 +106,7 @@ index 9fd1997da..9ddd0ecdc 100644
        this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
        this.hud?.refresh(
          snap.turn,
-@@ -770,6 +770,11 @@ export class BattleScene extends Component {
+@@ -773,6 +773,11 @@ export class BattleScene extends Component {
            hint => services().event.emit('first-battle-guide', hint),
            () => ({ current: this.ctrl!.state.playerGeneral?.currentSp ?? 0, max: this.ctrl!.state.playerGeneral?.maxSp ?? 0 }));
        }
@@ -144,10 +161,10 @@ index 3343d33a1..7960cc3f5 100644
      this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);
      // 敵方下一手預告（PROG-2-11205）：再戰的第一回合同樣推估一次
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index f8e3821a0..14ab48a78 100644
+index 73c0ec72e..13ea065e5 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -338,7 +338,7 @@ import {
+@@ -339,7 +339,7 @@ import {
  import type { NurtureAwakeningHooks } from '../services/NurtureService';
  import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
  import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
@@ -156,7 +173,7 @@ index f8e3821a0..14ab48a78 100644
  import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
  export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
  import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
-@@ -11217,6 +11217,18 @@ export class GameSession implements AcademyRecordPort {
+@@ -11238,6 +11238,18 @@ export class GameSession implements AcademyRecordPort {
              && !this._clearedStageIds.includes(stageId);
      }
  
@@ -281,10 +298,23 @@ index 000000000..bd0f3d7ec
 +  ]
 +}
 diff --git a/tests/FirstYearStageProtection.test.ts b/tests/FirstYearStageProtection.test.ts
-index 40ba66715..b1e7bf546 100644
+index 40ba66715..ad49da2c5 100644
 --- a/tests/FirstYearStageProtection.test.ts
 +++ b/tests/FirstYearStageProtection.test.ts
-@@ -176,6 +176,8 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+@@ -85,7 +85,11 @@ function assertProtected(ctrl: BattleController): void {
+     assert.equals(player.maxSp, player.currentSp);
+     assert.equals(tactic.max, tactic.current);
+     assert.equals(10, services().battle.getTurnLimit());
+-    assert.equals(0, [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning').length, '敵方不開場布陣');
++    const foes = [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning');
++    assert.equals('engineer,engineer', foes.map((u) => u.type).join(), '開場是保護指定的兩隊工兵');
++    assert.equals(90, ctrl.state.playerFortressHp);
++    assert.equals(90, ctrl.state.playerFortressMaxHp);
++    assert.isTrue(ctrl.playerFortressAtRisk && ctrl.openingEngineerThreat);
+ }
+ 
+ export function createFirstYearStageProtectionSuite(): TestSuite {
+@@ -176,6 +180,8 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
          await withReplay(true, async () => {
              const { ctrl } = await start('encounter-001');
              assert.isFalse(ctrl.protectedRules);
@@ -293,7 +323,7 @@ index 40ba66715..b1e7bf546 100644
          });
          await withReplay(false, async () => {
              const { ctrl } = await start(YELLOW_TURBAN);
-@@ -212,7 +214,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+@@ -212,7 +218,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
      }));
  
      suite.test('接線：戰場首戰、編制畫面、極速決戰都走同一判定', () => {
@@ -303,10 +333,10 @@ index 40ba66715..b1e7bf546 100644
          assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes('firstYearStageProtection(encounter, session.isReworkSave()) !== null);'));
      });
 diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
-index b147ea574..04b71fa36 100644
+index b147ea574..c660cfca7 100644
 --- a/tests/FirstYearWinterRaid.test.ts
 +++ b/tests/FirstYearWinterRaid.test.ts
-@@ -203,7 +203,24 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+@@ -203,7 +203,41 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
          assert.equals(0, session.pendingSeasonStories().length);
      }));
  
@@ -322,17 +352,34 @@ index b147ea574..04b71fa36 100644
 +            await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: RAID });
 +            assert.equals(want, hp());
 +        }
-+        assert.equals(undefined, session.stageProtectionFor<any>(yellow)!.playerFortressHp);
 +        const snapshot = JSON.parse(JSON.stringify(session.createSnapshot()));
 +        await session.applySnapshot(snapshot);
 +        assert.equals(150, hp());
++    }));
++
++    suite.test('黃巾每輸一次寨血 +60、最多 150；秋天的敗場不帶到冬天', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 3);
++        const yellow = stages().find((s) => s.id === YELLOW)! as any;
++        const raid = stages().find((s) => s.id === RAID)! as any;
++        const hp = (stage: any): number => session.stageProtectionFor<any>(stage)!.playerFortressHp;
++        assert.equals(90, hp(yellow));
++        for (const want of [150, 150]) {
++            await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: YELLOW });
++            assert.equals(want, hp(yellow));
++        }
++        const snapshot = JSON.parse(JSON.stringify(session.createSnapshot()));
++        await session.applySnapshot(snapshot);
++        assert.equals(150, hp(yellow));
++        await at(session, 1, 4, { clearedStageIds: [YELLOW] });
++        assert.equals(90, hp(raid));
 +    }));
 +
 +    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；工兵站中段', () => withFlag(true, async () => {
          for (const tutorial of [true, false]) {
              for (let seed = 1; seed <= 5; seed++) {
                  const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions: ['cai-yan'], tutorial, food: 0, stageId: RAID });
-@@ -211,11 +228,9 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+@@ -211,11 +245,9 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
                  assert.isTrue(r.turns <= 5, `${r.turns} 回合`);
              }
          }
