@@ -107,18 +107,26 @@ export function drawBattleIcon(pen: IconPen, id: BattleIconId, size: number): vo
     }
 }
 
-/**
- * 打包圖集裡有的圖示尺寸（design px，與 battle-atlas/icon_<id>_<size>.png 一一對應）。
- * PNG 以 4 倍解析度畫出（邊長 size+4），線寬照 Graphics 原本的 2.2，所以只能在這些尺寸上換成 Sprite。
- */
-export const BATTLE_ICON_PNG_SIZES: readonly number[] = [12, 16, 22, 24, 30, 34];
+/** 預畫參考尺寸：顯示尺寸 ≤40 用 BATTLE_ICON_REFS 其中最接近的一張（線寬固定 2.2，等比縮放後偏差 <0.5px）；>40 用 BATTLE_ICON_REF_LARGE（線寬＝尺寸/12，等比） */
+export const BATTLE_ICON_REFS: readonly number[] = [14, 20, 28, 38];
+export const BATTLE_ICON_REF_LARGE = 64;
+export const BATTLE_ICON_REF_ALL: readonly number[] = [...BATTLE_ICON_REFS, BATTLE_ICON_REF_LARGE];
+/** Graphics 版線寬規則（BattleButtonStyle 同一套）：≤40 固定 2.2，>40 為尺寸/12 */
+export function battleIconStrokeWidth(size: number): number { return size > 40 ? size / 12 : 2.2; }
 
-/** 指定尺寸有預先畫好的圖就回傳該尺寸，否則 null（呼叫端退回 Graphics） */
-export function battleIconPngSize(size: number): number | null {
-    return BATTLE_ICON_PNG_SIZES.includes(size) ? size : null;
+/**
+ * 顯示尺寸 size 對應的預畫圖：參考尺寸 ref（圖檔 icon_<id>_<ref>）與 Sprite 內容邊長。
+ * 整數且 ≥12 才有；否則 null（呼叫端退回 Graphics）。內容邊長 = (ref+4)·size/ref（線頭留 2 px 邊，等比縮放）。
+ */
+export function battleIconSprite(size: number): { ref: number; contentSize: number } | null {
+    if (!Number.isInteger(size) || size < 12) return null;
+    if (size > 40) return { ref: BATTLE_ICON_REF_LARGE, contentSize: ((BATTLE_ICON_REF_LARGE + 4) * size) / BATTLE_ICON_REF_LARGE };
+    let ref = BATTLE_ICON_REFS[0];
+    for (const r of BATTLE_ICON_REFS) if (Math.abs(size - r) < Math.abs(size - ref)) ref = r;
+    return { ref, contentSize: ((ref + 4) * size) / ref };
 }
 
 /** 圖示 PNG 的資源路徑（不含 /spriteFrame） */
-export function battleIconFramePath(id: BattleIconId, size: number): string {
-    return `ui/battle-atlas/icon_${id}_${size}`;
+export function battleIconFramePath(id: BattleIconId, ref: number): string {
+    return `ui/battle-atlas/icon_${id}_${ref}`;
 }

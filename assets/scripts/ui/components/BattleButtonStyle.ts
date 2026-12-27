@@ -16,7 +16,7 @@
  */
 import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { BattleIconId, battleIconFramePath, battleIconPngSize, drawBattleIcon } from './BattleButtonIcons';
+import { battleIconFramePath, battleIconSprite, BattleIconId, drawBattleIcon } from './BattleButtonIcons';
 import {
     BattleButtonState,
     BattleButtonTheme,
@@ -484,22 +484,22 @@ export class BattleButtonStyle extends Component {
         const id = this._opts.icon;
         if (!g || !id) return;
         // 有對應尺寸的預畫圖就用 Sprite（同圖集、可合批）；還沒載到或沒有該尺寸就留 Graphics
-        const pngSize = battleIconPngSize(this._iconSizeResolved);
-        if (pngSize !== null) {
-            const frame = iconFrames.get(battleIconFramePath(id, pngSize));
+        const sprite = battleIconSprite(this._iconSizeResolved);
+        if (sprite) {
+            const frame = iconFrames.get(battleIconFramePath(id, sprite.ref));
             if (frame) {
-                this._showIconSprite(g, frame, pngSize, v);
+                this._showIconSprite(g, frame, sprite.contentSize, v);
                 return;
             }
             if (frame === undefined) {
-                void ensureIconFrame(id, pngSize).then(() => { if (this.isValid) this._refresh(true); });
+                void ensureIconFrame(id, sprite.ref).then(() => { if (this.isValid) this._refresh(true); });
             }
         }
         this._showIconGraphics(g, id, v);
     }
 
-    /** 圖示改用預畫好的 Sprite（邊長比設計尺寸多 4，留給線頭；與 Graphics 版同一個中心） */
-    private _showIconSprite(g: Graphics, frame: SpriteFrame, size: number, v: BattleButtonVisual): void {
+    /** 圖示改用預畫好的 Sprite（內容邊長依參考尺寸等比換算；與 Graphics 版同一個中心） */
+    private _showIconSprite(g: Graphics, frame: SpriteFrame, contentSize: number, v: BattleButtonVisual): void {
         g.enabled = false;
         const sprite = g.node.getComponent(Sprite) ?? g.node.addComponent(Sprite);
         sprite.enabled = true;
@@ -507,7 +507,7 @@ export class BattleButtonStyle extends Component {
         sprite.type = Sprite.Type.SIMPLE;
         sprite.spriteFrame = frame;
         sprite.color = rgba(v.icon, 255);
-        g.node.getComponent(UITransform)!.setContentSize(size + 4, size + 4);
+        g.node.getComponent(UITransform)!.setContentSize(contentSize, contentSize);
     }
 
     private _showIconGraphics(g: Graphics, id: BattleIconId, v: BattleButtonVisual): void {
