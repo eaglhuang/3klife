@@ -68,6 +68,7 @@ import {
     sanitizeMentorDeck,
 } from '../../core/systems/MentorDeck';
 import { ancestorIdsOf, ancestorMentorsFirst, guestScholarMentorCard, isAncestorMentor, isGuestMentorCard, type LineageGeneral } from '../../core/systems/LineageMilestones';
+import { tr } from '../world/anim/WorldMapI18n';
 import { describeLifecycle } from './GeneralLifecyclePresenter';
 import {
     buildNurtureSessionContentState,
@@ -484,7 +485,9 @@ export class NurtureFlowController {
     /** 開蒙禮、加冠禮：§G 典禮句走 toast，§H 覺醒句接在提示列（PROG-2-1821） */
     private _announceRites(childName: string, rites: readonly NurtureRiteResult[] | undefined): void {
         for (const rite of rites ?? []) {
-            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind]);
+            // 開蒙不等於能上場：典禮句旁補出戰年齡
+            const note = rite.kind === 'enrollment' ? tr('ui.nurture.rite.enrollment_age_note', '（培育、學府結業後才能出戰）') : '';
+            this._deps.showToast?.(RITE_CEREMONY_LINE[rite.kind] + note);
             for (const line of riteNoticeLines(childName, rite)) this._notice += `　${line}`;
         }
     }

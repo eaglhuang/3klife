@@ -22,6 +22,16 @@ export interface StageProtection {
   turnLimit: number;
   /** 敵方各回合出兵隊數，表外回合不出兵 */
   enemyDeployByTurn: readonly number[];
+  /** 我方城寨血量（上限一起改）；有給就在野戰顯示城寨血條 */
+  playerFortressHp?: number;
+  /** 本季這一關每輸一次，下次城寨多幾點（要和 playerFortressHpCap 一起給） */
+  playerFortressHpPerLoss?: number;
+  /** 加到這裡為止 */
+  playerFortressHpCap?: number;
+  /** 開場就在場上的敵軍；只在本保護生效時取代關卡的 enemyInitialDeployment */
+  initialDeployment?: readonly { type: string; lane: number }[];
+  /** 上面那批敵軍站的深度（0＝我方底線）；沒給＝敵方後排 */
+  initialDeployDepth?: number;
 }
 
 export interface EncounterConfig {

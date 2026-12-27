@@ -26,6 +26,7 @@ import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -181,7 +182,7 @@ import { playMonthlyScenario, type MonthlyScenarioHistoryEntry, type MonthlyScen
 import { DISPATCH_JOB_CATALOG, dispatchBoardRows, dispatchGainText, findDispatchJob, type DispatchCatalogRow, type DispatchPreview } from '../systems/DispatchCatalog';
 import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import seasonStoryData from '../../../resources/data/season-story-events.json';
-import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
+import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
@@ -339,7 +340,7 @@ import {
 import type { NurtureAwakeningHooks } from '../services/NurtureService';
 import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
 import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
-import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+import { firstYearStageProtection, protectionAfterLosses, FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
 import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
 export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
 import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
@@ -1166,6 +1167,7 @@ export class GameSession implements AcademyRecordPort {
     /** 掛上 AdultGate 的實際年齡來源（欄位初始化即執行） */
     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
     private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
+    private readonly _firstYearSkipHook = setFirstYearLineSkipSource(() => this.isCivilianYear());
 
     private _clock = new GameClock();
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
@@ -1360,7 +1362,17 @@ export class GameSession implements AcademyRecordPort {
 
     private _seasonStoriesAt(year: number, season: number): SeasonStoryCard[] {
         return pickSeasonStoryEvents(this._seasonStoryTable, year, season,
-            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)));
+            new Set(this._roster.getAll().filter((g) => !this._isLeadGone(g.id)).map((g) => g.id)),
+            () => this._closestAdultFriend());
+    }
+
+    /** 季事件的「交情最高的那位」：在名冊、在世、成年；帶隊主將是「你」本人不算。未成年一律不挑 */
+    private _closestAdultFriend(): SeasonStoryFriend | null {
+        const friendship = FriendshipService.getInstance();
+        const best = this._roster.getAll()
+            .filter((g) => g.id !== this._leadGeneralId && !this._isLeadGone(g.id) && this.isAdultGeneral(g.id))
+            .sort((a, b) => friendship.get(b.id) - friendship.get(a.id))[0];
+        return best ? { id: best.id, name: best.name ?? best.id, female: best.gender === '女' || best.gender === 'female' } : null;
     }
 
     /** 親子好感、天賦小名碎片、同窗好友旗標（PROG-2-10058）；存於 bloodlineChildLedger，舊存檔缺欄位視為空帳本 */
@@ -8454,6 +8466,7 @@ export class GameSession implements AcademyRecordPort {
                 stats: { str: stat('str'), lea: stat('lea'), int: stat('int'), pol: stat('pol'), cha: stat('cha') },
                 tags: [raw.careerClass, raw.role].filter((t): t is string => typeof t === 'string' && t.length > 0),
                 block,
+                adult: this.isAdultHousehold() && this.isAdultGeneral(g.id),
                 ...(job ? { blockNote: this.backHoursText(Math.max(1, Math.ceil((job.dueAtMs - Date.now()) / 3600000))) } : {}),
             };
         });
@@ -11238,6 +11251,18 @@ export class GameSession implements AcademyRecordPort {
             && !this._clearedStageIds.includes(stageId);
     }
 
+    /**
+     * 本場開戰要套的關卡保護（含「輸過加厚城寨」）。敗場不另存：數本季的戰敗日誌；
+     * 擋換季的劇情關沒打贏過不了季，所以本季敗場就是這一關的重打次數。
+     */
+    public stageProtectionFor<P extends { playerFortressHp?: number; playerFortressHpPerLoss?: number; playerFortressHpCap?: number }>(
+        stage: { firstYearStory?: boolean; protection?: P } | null | undefined,
+    ): P | null {
+        const now = seasonJournalTimestamp(this._clock.state);
+        const losses = this._journal.entries.filter((e) => e.entryId.startsWith('BATTLE_LOSE-') && e.timestamp === now).length;
+        return protectionAfterLosses(firstYearStageProtection(stage, this.isReworkSave()), losses);
+    }
+
     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
     private _deployOptions(): DeployOptions {
         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
@@ -11269,6 +11294,77 @@ export class GameSession implements AcademyRecordPort {
         result: BattleResult,
         options: RecordBattleOptions = {},
     ): Promise<BattleRecordResult> {
+        // 總開關關著：不壓存檔、不等別的呼叫
+        if (!battleResumeEnabled()) return this._recordBattle(deployedIds, result, options);
+        // 同一場正在結算中：等它存完再走「已結算」的早退，免得呼叫端提早清掉暫存
+        const id = options.battleClaimId;
+        if (id && this._settling?.id === id) await this._waitAtMost(this._settling.done);
+        const before = this._saveHoldSeq;
+        const running = this._recordBattle(deployedIds, result, options);
+        // _recordBattle 在第一個 await 前就決定要不要壓存檔；序號有變＝這次呼叫真的開始結算
+        const hold = this._saveHoldSeq;
+        if (id && hold !== before) this._settling = { id, done: running };
+        try {
+            return await running;
+        } catch (error) {
+            // 結算中途丟例外也要放行，期間別人要存的照存
+            await this._releaseSaves(false, hold).catch((saveError) => console.warn('[GameSession] 放行後存檔失敗', saveError));
+            throw error;
+        }
+    }
+
+    /** 結算期間壓住的存檔：已結算編號和全部獎懲只能同一次落盤（中途關頁不能只留一半） */
+    private _savesHeld = false;
+    private _saveWanted = false;
+    private _saveHoldTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 第幾次壓存檔；放行只認自己那一次，逾時後才回來的舊結算不能解掉下一場的 */
+    private _saveHoldSeq = 0;
+    private _settling: { id: string; done: Promise<unknown> } | null = null;
+    /** 最多壓這麼久（毫秒）：結算卡住時寧可存半套，也不能讓之後的進度全部寫不進去 */
+    public battleSaveHoldMs = 5000;
+
+    private _holdSaves(): number {
+        if (!battleResumeEnabled()) return this._saveHoldSeq;
+        this._dropSaveHold();
+        this._savesHeld = true;
+        const hold = ++this._saveHoldSeq;
+        this._saveHoldTimer = setTimeout(() => {
+            console.warn('[GameSession] 戰鬥結算超過時限，放行存檔');
+            void this._releaseSaves(!!(this._autoSave && this._save), hold)
+                .catch((error) => console.warn('[GameSession] 放行後存檔失敗', error));
+        }, this.battleSaveHoldMs);
+        return hold;
+    }
+
+    private _dropSaveHold(): void {
+        if (this._saveHoldTimer !== null) clearTimeout(this._saveHoldTimer);
+        this._saveHoldTimer = null;
+        this._savesHeld = false;
+    }
+
+    /** 放行自己那次壓住的存檔；needed 或期間有人要存過就存一次（別場正壓著時 save() 會自己記下） */
+    private async _releaseSaves(needed: boolean, hold: number): Promise<void> {
+        if (hold === this._saveHoldSeq) this._dropSaveHold();
+        const wanted = !this._savesHeld && this._saveWanted;
+        if (wanted) this._saveWanted = false;
+        if (needed || wanted) await this.save();
+    }
+
+    /** 等到 done 結束（成敗不論），最多 battleSaveHoldMs */
+    private async _waitAtMost(done: Promise<unknown>): Promise<void> {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+            done.then(() => undefined, () => undefined),
+            new Promise<void>((resolve) => { timer = setTimeout(resolve, this.battleSaveHoldMs); }),
+        ]);
+        clearTimeout(timer);
+    }
+
+    private async _recordBattle(
+        deployedIds: readonly string[],
+        result: BattleResult,
+        options: RecordBattleOptions,
+    ): Promise<BattleRecordResult> {
         // 同一場只結算一次：連點、撤退、離場重複進來時不再動任何狀態
         if (options.battleClaimId && aftermathOutcomeOf(result)) {
             if (this._lastBattleClaimId === options.battleClaimId) {
@@ -11276,6 +11372,7 @@ export class GameSession implements AcademyRecordPort {
             }
             this._lastBattleClaimId = options.battleClaimId;
         }
+        const hold = this._holdSaves();
         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
@@ -11363,7 +11460,7 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options, freeRetry);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
-            if ((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save) await this.save();
+            await this._releaseSaves(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
@@ -11463,9 +11560,7 @@ export class GameSession implements AcademyRecordPort {
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
-        if (this._autoSave && this._save) {
-            await this.save();
-        }
+        await this._releaseSaves(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
         if (discovery) this._emitDiscoveryGain(discovery);
@@ -12336,6 +12431,7 @@ export class GameSession implements AcademyRecordPort {
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
         const service = via ?? this._requireSave();
         const snapshot = stampSnapshot(this.createSnapshot());
+        if (this._savesHeld) { this._saveWanted = true; return snapshot; }
         await service.save(snapshot);
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
         return snapshot;
@@ -12373,6 +12469,11 @@ export class GameSession implements AcademyRecordPort {
      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
      */
     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
+        // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
+        this._dropSaveHold();
+        this._saveHoldSeq += 1;
+        this._saveWanted = false;
+        this._settling = null;
         this._unknownSaveFields = unknownSaveFields(snapshot);
         const savedAtMs = Date.parse(snapshot.savedAt);
         this._loadedSavedAtMs = Number.isFinite(savedAtMs) ? savedAtMs : null;

@@ -7,6 +7,8 @@
  */
 import { ADULT_ONLY_AGE, isAdultAge } from '../../shared/rules/AgeGate';
 import marksData from '../../../resources/data/minor-line-marks.json';
+import teaJson from '../../../resources/data/minor-tea-lines.json';
+import { isFirstYearSkippedLine } from './FirstYearLineSkip';
 
 export { ADULT_ONLY_AGE, isAdultAge };
 /** 含酒的生活作品送禮標籤 */
@@ -57,6 +59,11 @@ const PATTERNS = MARKS.patterns.map((p) => ({
     only: p.only ? new RegExp(p.only) : null,
 }));
 const MARKED: ReadonlySet<string> = new Set(([] as string[]).concat(...Object.keys(MARKS.lines).map((k) => MARKS.lines[k])));
+const TEA_LINES = new Map(Object.entries(teaJson.lines as Record<string, string>));
+/** 沒寫「酒」字的酒話（溫好一壺、欠我兩壺…） */
+const NPC_SILENT: ReadonlySet<string> = new Set(teaJson.silent);
+/** 整個職業都是醉話，對未成年不出聲 */
+const DRUNK_OCCUPATION = 'drunkard';
 
 /** 對著當家開口邀酒／請酒的句子：當家未成年時，成年人也不講 */
 export const HOUSEHOLD_INVITE_LINES: ReadonlySet<string> = new Set(MARKS.householdInvite);
@@ -81,9 +88,31 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
  */
 export function isLineBlockedFor(generalId: string, text: string | null | undefined, source?: string): boolean {
     if (!text) return false;
+    // 第一年新流程略過的句子（不看年齡、不看來源）
+    if (isFirstYearSkippedLine(text)) return true;
     if (HOUSEHOLD_INVITE_LINES.has(text.trim()) && householdAdultSource?.() === false) return true;
     if (source && MARKS.exemptSources.indexOf(source) >= 0) return false;
     return !isAdultId(generalId) && isMarkedLine(text);
+}
+
+/** 邀酒句改請茶的版本；沒有改寫的句子回 null（照舊不講） */
+export function teaLineFor(text: string): string | null {
+    return TEA_LINES.get(text.trim()) ?? null;
+}
+
+/**
+ * 不是名冊武將的人（店主、路人）講話：當家、或聽話的武將（listenerId）未成年／年齡不明時，
+ * 酒、曖昧、婚嫁句都不講
+ */
+export function isNpcLineBlocked(text: string, occupation?: string, listenerId?: string): boolean {
+    return (householdAdultSource?.() !== true || (listenerId !== undefined && !isAdultId(listenerId)))
+        && (occupation === DRUNK_OCCUPATION || NPC_SILENT.has(text.trim()) || isMarkedLine(text));
+}
+
+/** 敘事裡有人向對方斟酒、敬酒、舉杯（地名「酒肆」這類不算） */
+const SERVED_DRINK = /(斟|敬|飲|喝)[^，。！？]{0,3}酒|舉(了舉)?杯/;
+export function isServedDrinkLine(text: string): boolean {
+    return SERVED_DRINK.test(text);
 }
 
 /** 未滿 18 不能釀酒：烹飪技能對他就是「做菜」，不出酒類作品、不講釀酒句 */

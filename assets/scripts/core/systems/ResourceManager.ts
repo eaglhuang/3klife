@@ -6,6 +6,11 @@ import { createResourceHub } from "./ResourceHubCore";
 import { createLegacyBackend } from "./ResourceLegacyBackend";
 import type { BorrowFilter, BorrowInfo, ResKind, ResLoadOpts, ResourceHub, ResourceHubStats, ResourceScope } from "./ResourceScope";
 
+export interface ReleaseOpts {
+  /** Caller registered every user of the texture: free the wrapped Texture2D with the last holder. */
+  autoReleaseTexture?: boolean;
+}
+
 export interface LoadOptions {
     tags?: string[];
   preferTextureFallback?: boolean;
@@ -38,6 +43,19 @@ export class ResourceManager {
    */
   public bindMemoryManager(mm: MemoryManager): void {
     this.memoryManager = mm;
+  }
+
+  /** QA 用：管理器借著的貼圖 → 借用者（持有數與標籤） */
+  public textureHolders(): Map<unknown, string> {
+    const out = new Map<unknown, string>();
+    this.singleSpriteFrameCache.forEach((frame, path) => {
+      const tags = Array.from(this.pathTags.get(path.replace(/\/spriteFrame$/, '')) ?? this.pathTags.get(path) ?? []);
+      out.set(frame.texture, `持有 ${this.singleSpriteFrameHolders.get(path) ?? 0}${tags.length ? `、標籤 ${tags.join('/')}` : ''}`);
+    });
+    this.spriteFrameCache.forEach((frames, path) => {
+      frames.forEach((frame) => out.set(frame.texture, `整夾 ${path}`));
+    });
+    return out;
   }
 
   private normalizeResourcePath(path: string): string {
@@ -370,13 +388,13 @@ export class ResourceManager {
     this.wrappedTextures.set(key, texture);
   }
 
-  // Count only, no auto destroy: unregistered users may still draw it
-  private dropWrappedTexture(key: string): void {
-    this.wrappedTextures.get(key)?.decRef(false);
+  // Count only by default: unregistered users may still draw it. Callers that pass autoReleaseTexture free it too.
+  private dropWrappedTexture(key: string, autoRelease = false): void {
+    this.wrappedTextures.get(key)?.decRef(autoRelease);
     this.wrappedTextures.delete(key);
   }
 
-  public releaseAsset(path: string): void {
+  public releaseAsset(path: string, opts?: ReleaseOpts): void {
     let released = false;
     const spriteFrameCandidates = this.buildSpriteFrameCandidates(path);
     if (this.jsonCache.has(path)) {
@@ -401,7 +419,7 @@ export class ResourceManager {
     }
     spriteFrameCandidates.forEach(candidate => {
       const asset = this.singleSpriteFrameCache.get(candidate);
-      if (asset && this.dropSpriteHolder(candidate, asset)) released = true;
+      if (asset && this.dropSpriteHolder(candidate, asset, !!opts?.autoReleaseTexture)) released = true;
     });
     
     if (released) {
@@ -411,7 +429,7 @@ export class ResourceManager {
   }
 
   /** -1 holder; true when the cache entry was destroyed */
-  private dropSpriteHolder(candidate: string, asset: SpriteFrame): boolean {
+  private dropSpriteHolder(candidate: string, asset: SpriteFrame, autoReleaseTexture = false): boolean {
     // Other holders remain: decrement only (PROG-2-12481)
     const holders = (this.singleSpriteFrameHolders.get(candidate) ?? 1) - 1;
     if (holders > 0) {
@@ -420,18 +438,18 @@ export class ResourceManager {
     }
     this.singleSpriteFrameHolders.delete(candidate);
     asset.decRef();
-    this.dropWrappedTexture(candidate);
+    this.dropWrappedTexture(candidate, autoReleaseTexture);
     this.singleSpriteFrameCache.delete(candidate);
     this.memoryManager?.notifyReleased(candidate);
     return true;
   }
 
   // Release only the frame the caller loaded; never whatever now sits at that path
-  public releaseSpriteFrame(path: string, frame: unknown): void {
+  public releaseSpriteFrame(path: string, frame: unknown, opts?: ReleaseOpts): void {
     for (const candidate of this.buildSpriteFrameCandidates(path)) {
       const asset = this.singleSpriteFrameCache.get(candidate);
       if (asset && asset === frame) {
-        this.dropSpriteHolder(candidate, asset);
+        this.dropSpriteHolder(candidate, asset, !!opts?.autoReleaseTexture);
         return;
       }
     }
@@ -440,7 +458,7 @@ export class ResourceManager {
   /**
    * 根據單一標籤，全域釋放符合該標籤的所有資源
    */
-  public releaseByTag(tag: string): void {
+  public releaseByTag(tag: string, opts?: ReleaseOpts): void {
     const pathsToRelease: string[] = [];
     this.pathTags.forEach((tags, path) => {
       if (tags.has(tag)) {
@@ -452,7 +470,7 @@ export class ResourceManager {
     const borrows = this.tagBorrows.get(tag);
     pathsToRelease.forEach(path => {
       const times = Math.max(1, borrows?.get(path) ?? 1);
-      for (let i = 0; i < times; i++) this.releaseAsset(path);
+      for (let i = 0; i < times; i++) this.releaseAsset(path, opts);
       const tags = this.pathTags.get(path);
       if (tags) {
         tags.delete(tag);

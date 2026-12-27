@@ -109,6 +109,7 @@ import {
     pickSchoolRandomEvent,
     settleSchoolEvent,
 } from './AcademySchoolEventEngine';
+import { isAdultAge, mentionsBrew } from '../AdultGate';
 import lifeSchoolEventsJson from '../../../../resources/data/life-school-random-events.json';
 import campusEventsJson from '../../../../resources/data/academy-campus-events.json';
 import {
@@ -387,7 +388,7 @@ function drawSchoolEvent(state: AcademyStateSnapshot, slot: number, rng: IDeterm
     }
     state.schoolEventPending = event.id;
     state.pendingInterrupt = 'SCHOOL_EVENT';
-    state.interruptOptions = event.options.map((o) => o.id);
+    state.interruptOptions = event.options.filter((o) => !o.adultOnly || isAdultAge(state.childAge)).map((o) => o.id);
     return true;
 }
 
@@ -1452,7 +1453,13 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
         state.interruptOptions = [];
         return false;
     }
-    const event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
+    let event = pool[rng.pickWeighted(pool.map((e) => e.weight), `season-event-${season}`)];
+    // 未滿 18（或年齡不明）抽到講酒、釀酒的事件就改抽別件；沒抽到時亂數序列與原本相同
+    if (!isAdultAge(state.childAge) && mentionsBrew(JSON.stringify(event))) {
+        const dry = pool.filter((e) => !mentionsBrew(JSON.stringify(e)));
+        if (dry.length === 0) return false;
+        event = dry[rng.pickWeighted(dry.map((e) => e.weight), `season-event-${season}-dry`)];
+    }
     state.seasonEventPending = event.id;
     state.pendingInterrupt = 'SEASON_EVENT';
     state.interruptOptions = event.options.map((o) => o.id);

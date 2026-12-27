@@ -14,6 +14,8 @@ export type OutingLaneKind = 'steady' | 'wild';
 export const LANE_POOL_ROLE: Record<OutingLaneKind, OutingRole> = { steady: 'single', wild: 'foreshadow' };
 
 export interface OutingOption {
+    /** 喝酒、邀舞這類只給成年人 */
+    adultOnly?: boolean;
     key: string;
     label: string;
     /** 地區事件的選項翻譯鍵（有才走翻譯，沒有用 label） */
@@ -25,6 +27,8 @@ export interface OutingOption {
 }
 
 export interface OutingCard {
+    /** 整張卡只給成年人（含它的揭曉配對） */
+    adultOnly?: boolean;
     id: string;
     family: OutingFamily | 'T';
     role: OutingRole;

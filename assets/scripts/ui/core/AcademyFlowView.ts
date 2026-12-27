@@ -820,6 +820,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
     const schoolDef = eventQueueOpen && !vm.eventPageHosted && s.pendingInterrupt === 'SCHOOL_EVENT'
         ? ACADEMY_SCHOOL_EVENTS.find((e) => e.id === s.schoolEventPending)
         : undefined;
+    const schoolOptions = schoolDef?.options.filter((o) => s.interruptOptions.indexOf(o.id) >= 0) ?? [];
     if (gambleDef) {
         texts.acGimmickTitle = academyTextOf(lookup, gambleDef.titleKey);
         const fxOf = (e: GambleEffects): string => gambleEffectText(lookup, e);
@@ -829,9 +830,9 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         texts.acSessLog = academyTextOf(lookup, gambleDef.lineKey);
     } else if (schoolDef) {
         texts.acGimmickTitle = zhTwText(schoolDef.title);
-        texts.acEventALabel = zhTwText(schoolDef.options[0]?.label ?? {});
-        texts.acEventBLabel = zhTwText(schoolDef.options[1]?.label ?? {});
-        texts.acEventCLabel = zhTwText(schoolDef.options[2]?.label ?? {});
+        texts.acEventALabel = zhTwText(schoolOptions[0]?.label ?? {});
+        texts.acEventBLabel = zhTwText(schoolOptions[1]?.label ?? {});
+        texts.acEventCLabel = zhTwText(schoolOptions[2]?.label ?? {});
         texts.acSessLog = `${academyTextOf(lookup, SCHOOL_EVENT_HINT_KEY)}\n${zhTwText(schoolDef.description)}`;
     } else if (seasonDef) {
         texts.acGimmickTitle = seasonEventText(lookup, seasonDef.id, 'title');
@@ -851,7 +852,7 @@ export function sessionView(vm: Readonly<SessionViewModel>, lookup: AcademyFlowT
         actives.btnAcDecline = false;
     }
     // 校內事件三選項：舊鈕多一顆 C（第 3 個選項）；兩選項與其他事件不出現
-    const eventC = schoolDef !== undefined && schoolDef.options.length >= 3;
+    const eventC = schoolOptions.length >= 3;
     actives.btnAcEventC = eventC;
     enabled.btnAcEventC = eventC;
     // 期中進度條（flowwire 接 #3891）：目標回合（讀 academy-growth-rules.json）之前常駐；過了期中再留兩回合顯示結果才收起（code review 8 L7、9 #6）

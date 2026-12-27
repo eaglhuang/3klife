@@ -367,7 +367,11 @@ export class BattleSupportRowComposite extends Component {
                 name.node.active = !!sl.name;
                 summary.node.active = !!sl.summary && filled;
                 if (sl.title) this._setText(title, v.title, sl.title, sl.titleFont, hex(this._cfg.titleTint));
-                if (sl.name) this._setText(name, v.name, sl.name, sl.nameFont, hex(filled ? this._cfg.nameTint : this._cfg.emptyTint));
+                if (sl.name) {
+                    // 長名字（英文）先縮字，到最小字級仍放不下才截字
+                    const nameFont = fitSupportFontSize([v.name], sl.nameFont, sl.name.width, cfg.minFontPx * this._unitsPerPx);
+                    this._setText(name, v.name, sl.name, nameFont, hex(filled ? this._cfg.nameTint : this._cfg.emptyTint));
+                }
                 if (sl.summary && filled) {
                     // 摘要（環境、缺口）不截字：先縮字到放得下（不低於最小字級），規格 §2.6.2
                     const font = fitSupportFontSize(v.summary.split('\n'), sl.summaryFont, sl.summary.width, cfg.minFontPx * this._unitsPerPx);
@@ -652,8 +656,9 @@ export class BattleSupportRowComposite extends Component {
     }
 
     private _cardText(label: Label, text: string, x: number, yCenter: number, w: number, font: number, color: Color): void {
-        label.fontSize = font; label.lineHeight = Math.ceil(font * 1.15); label.color = color;
-        label.string = clipTextToWidth(text, font, w);
+        const fit = fitSupportFontSize([text], font, w, this._cfg.minFontPx * this._unitsPerPx);
+        label.fontSize = fit; label.lineHeight = Math.ceil(fit * 1.15); label.color = color;
+        label.string = clipTextToWidth(text, fit, w);
         label.node.getComponent(UITransform)!.setContentSize(w, font * 1.3);
         label.node.setPosition(x, yCenter, 0);
     }

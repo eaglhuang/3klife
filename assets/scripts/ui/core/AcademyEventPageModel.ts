@@ -155,17 +155,19 @@ export function academyEventPageViewOf(
     }
     if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
         const ev = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === snap.schoolEventPending);
-        if (!ev || ev.options.length < 2 || ev.options.length > 3 || snap.interruptOptions.length !== ev.options.length) return null;
+        // 引擎依年齡拿掉的選項不畫
+        const options = ev?.options.filter((o) => snap.interruptOptions.indexOf(o.id) >= 0) ?? [];
+        if (!ev || options.length < 2 || options.length > 3 || snap.interruptOptions.length !== options.length) return null;
         return {
             mode: 'direct',
             kicker: textOf(lookup, ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY, ACADEMY_EVENT_PAGE_FALLBACK_ZH_TW[ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY]),
             title: textOf(lookup, ev.titleKey, zhTwOf(ev.title)),
             scene: textOf(lookup, ev.descriptionKey, zhTwOf(ev.description)),
             hint: '',
-            labels: ev.options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
+            labels: options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
             picked: null,
             confirmLabel: '',
-            effects: ev.options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
+            effects: options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
             studentPaths,
             studentShadow,
         };

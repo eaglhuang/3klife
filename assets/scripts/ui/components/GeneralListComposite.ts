@@ -47,6 +47,7 @@ import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
 import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
+import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
 
 /** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
 function rankLevelLabel(rank: number, t: (key: string) => string): string {
@@ -154,8 +155,6 @@ const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
 const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
 const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
 const STAT_ICON_ROW_SIZE = 40;
-/** 橫版返回鈕字級（換算後約 15 css） */
-const BACK_FONT_LANDSCAPE = 44;
 /** 卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
 const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
 /** 還沒有任何一列時的列高（含列距） */
@@ -476,13 +475,12 @@ export class GeneralListComposite extends CompositePanel {
 
     // ── CompositePanel 鉤子 ───────────────────────────────────
 
+    private _backHandle: UiBackButtonHandle | null = null;
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
-        const back = binder.getButton('BtnBack')?.node;
-        back?.on(Button.EventType.CLICK, this.requestClose, this);
-        if (back) MaterialPlate.attach(back, { kind: 'sub' });
-        const backLabel = back?.getComponentInChildren(Label);
-        if (backLabel && !this._portrait) backLabel.fontSize = BACK_FONT_LANDSCAPE;
+        this._backHandle?.destroy();
+        this._backHandle = mountBackButton(this.node, () => this.requestClose(), 'list.back');
         this._bindSortHandlers();
         this._ensureDialogueModeToggle();
     }

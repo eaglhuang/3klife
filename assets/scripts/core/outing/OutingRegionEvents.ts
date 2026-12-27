@@ -44,6 +44,8 @@ export interface RegionEventSpec {
     src: string;
     family: OutingFamily;
     role: OutingRole;
+    /** 整張卡只給成年人 */
+    adultOnly?: boolean;
     /** 揭曉卡配對的伏筆事件代號（同地區） */
     pairWith?: string;
     title: string;
@@ -95,7 +97,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         success: { dir: '好', reason: '笑著讓給老農並幫扶起，贏得人心' },
                         fail: { dir: '普通', reason: '謙讓過頭冷場片刻，大家繼續各玩各的' } },
                 ] },
-            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03',
+            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03', adultOnly: true,
                 title: '豐收宴上誤喝烈酒', desc: '接續打穀場比試，村長熱心遞酒，幾人走路東倒西歪，頭暈目眩。',
                 options: [
                     { key: 'A', stat: '政治', label: '趁席間談減稅', reward: '中',
@@ -468,7 +470,7 @@ export function regionIdOf(placeName: string): string | undefined {
 export function regionCardsFor(placeName: string, adultSocial = true): OutingCard[] {
     const region = OUTING_REGIONS.find(r => r.placeName === placeName);
     if (!region) return [];
-    return region.events.map((e): OutingCard => ({
+    return region.events.filter(e => adultSocial || !e.adultOnly).map((e): OutingCard => ({
         id: `RG-${region.regionId}-${e.id}`,
         family: e.family,
         role: e.role,
@@ -533,9 +535,17 @@ export function regionOutcomeOf(cardId: string, optionKey: string, success: bool
     return undefined;
 }
 
+/** 未成年隊伍：整張 adultOnly 的卡（和它的揭曉配對）拿掉，單一 adultOnly 選項也拿掉 */
+function withoutAdultOnly(cards: readonly OutingCard[]): OutingCard[] {
+    const barred = new Set(cards.filter(c => c.adultOnly).map(c => c.id));
+    return cards
+        .filter(c => !c.adultOnly && !(c.pairWith && barred.has(c.pairWith)))
+        .map(c => ({ ...c, options: c.options.filter(o => !o.adultOnly) }));
+}
+
 /** 出巡卡池併入目的地的地區事件；沒有地區事件時原樣回傳 */
 export function withRegionCards(pool: OutingCardPool, placeName: string, adultSocial = true): OutingCardPool {
     const extra = regionCardsFor(placeName, adultSocial);
-    if (extra.length === 0) return pool;
-    return new OutingCardPool([...pool.cards, ...extra]);
+    if (extra.length === 0 && adultSocial) return pool;
+    return new OutingCardPool([...(adultSocial ? pool.cards : withoutAdultOnly(pool.cards)), ...extra]);
 }

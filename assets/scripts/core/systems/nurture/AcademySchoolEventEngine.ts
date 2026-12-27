@@ -50,6 +50,8 @@ export interface SchoolEventOption {
     moodDelta?: number;
     /** 學識點變化（整數，選填；缺值視為 0）。結算時餘額不低於 0 */
     knowledgeDelta?: number;
+    /** 只給成年學員的選項（戀愛話題等） */
+    adultOnly?: boolean;
     /** 語系鍵（選填）；label 為 zh-TW 退回字 */
     labelKey?: string;
     /** 成敗判定（選填）：有此欄位時，屬性變化依結果再疊加上去 */
@@ -274,6 +276,7 @@ function parseOption(raw: unknown): SchoolEventOption | null {
     };
     if (raw.moodDelta !== undefined) option.moodDelta = raw.moodDelta as number;
     if (raw.knowledgeDelta !== undefined) option.knowledgeDelta = raw.knowledgeDelta as number;
+    if (raw.adultOnly === true) option.adultOnly = true;
     if (typeof raw.labelKey === 'string') option.labelKey = raw.labelKey;
     if (raw.check !== undefined) {
         const check = parseCheck(raw.check);

@@ -54,6 +54,8 @@ export interface LobbyOpeningPanelPorts {
     rollDestinyRound?: () => Promise<readonly string[] | null>;
     /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
     askDestinyRollRetry?: (retried: boolean) => Promise<void>;
+    /** 第一年新流程開局失敗（畫面上沒有別的可按）：出重試鈕，玩家按下才 resolve */
+    askOpeningRetry?: () => Promise<void>;
     /** 確定開局後收掉宿命池畫面 */
     closeDestinyPool?: () => void;
     /**
@@ -305,7 +307,7 @@ export class LobbyOpeningPanels {
         const destiny = this._destiny;
         if (this._ports.session().isReworkSave?.() === true) {
             // 第一年新流程：不抽、不出宿命池畫面，開好局就離開這一幕
-            if (!this._destinyAdvanced) void destiny.startWithoutDraw().then(ok => { if (ok) this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); });
+            void this._startFirstYear(destiny);
             return true;
         }
         if (destiny.state.phase === 'idle' && this._ports.rollDestinyRound) {
@@ -315,6 +317,23 @@ export class LobbyOpeningPanels {
         if (destiny.state.phase === 'idle') destiny.roll();
         void this._presentDestiny();
         return true;
+    }
+
+    /** 開局中或等玩家按重試：這段期間再叫開場不重複開局 */
+    private _startingFirstYear = false;
+
+    private async _startFirstYear(destiny: DestinyOpeningController): Promise<void> {
+        if (this._startingFirstYear) return;
+        this._startingFirstYear = true;
+        try {
+            while (!this._destinyAdvanced) {
+                if (await destiny.startWithoutDraw()) { this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); return; }
+                if (!this._ports.askOpeningRetry) return;
+                await this._ports.askOpeningRetry();
+            }
+        } finally {
+            this._startingFirstYear = false;
+        }
     }
 
     /** Redraw the current destiny round after the result screen was rebuilt; no-op before the first roll or once closed. */

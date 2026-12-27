@@ -29,10 +29,13 @@ export interface VenueAction {
     key: string;
     zh: string;
     replies: SoloLine[];
+    /** 只給成年人（當家與對方都成年） */
+    adultOnly?: boolean;
 }
 
 /** 依所在店面取可做的事；沒列到的店面用 default；資料沒有 default 時回 null（按鈕不顯示） */
-export function venueActionFor(actions: Record<string, VenueAction> | undefined, venue: string): VenueAction | null {
+export function venueActionFor(actions: Record<string, VenueAction> | undefined, venue: string, adults = false): VenueAction | null {
     if (!actions) return null;
-    return actions[venue] ?? actions['default'] ?? null;
+    const own = actions[venue];
+    return (own && (adults || !own.adultOnly) ? own : actions['default']) ?? null;
 }

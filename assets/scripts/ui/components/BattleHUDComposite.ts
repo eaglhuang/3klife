@@ -340,7 +340,7 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerGeneralMaxHp = playerMaxHp;
         this._enemyGeneralMaxHp  = enemyMaxHp;
         // refresh 只在開場與重新開始時呼叫，此時城寨血量一律回滿（與 BattleState 重設同步）
-        this.setFortressHp(Faction.Player, FORTRESS_MAX_HP);
+        this.setFortressHp(Faction.Player, this._playerFortressMax());
         this.setFortressHp(Faction.Enemy,  FORTRESS_MAX_HP);
         this._setTurn(turn);
         this._setFood(food, maxFood);
@@ -930,7 +930,7 @@ export class BattleHUDComposite extends CompositePanel {
             env: envChipText((key, ...args) => i18n.t(key, ...args), this._envWeather, this._envSeason),
             stage: this._stageTitleLabel?.string ?? '',
             hold: this._holdText(),
-            player: { hp: this._playerFortressHp, max: this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP, general: this._playerFortressLabel?.string ?? '' },
+            player: { hp: this._playerFortressHp, max: this._playerFortressMax(), general: this._playerFortressLabel?.string ?? '' },
             enemy: { hp: this._enemyFortressHp, max: FORTRESS_MAX_HP, general: this._enemyFortressLabel?.string ?? '' },
         };
     }
@@ -1013,6 +1013,10 @@ export class BattleHUDComposite extends CompositePanel {
         if (frame) frame.active = shown;
     }
 
+    private _playerFortressMax(): number {
+        return this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP;
+    }
+
     /** 畫守城血條；掉血時血條輕震一下提醒玩家城寨被打 */
     private _renderDefenseFortressBar(dropped: boolean): void {
         if (!this._buildCompleted && !this._rootNode) return;
@@ -1041,10 +1045,10 @@ export class BattleHUDComposite extends CompositePanel {
     private _renderFortress(faction: Faction): void {
         const isPlayer = faction === Faction.Player;
         const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
-        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
+        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp, isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP));
         const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
         if (label) {
-            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
+            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP}`;
         }
     }
 

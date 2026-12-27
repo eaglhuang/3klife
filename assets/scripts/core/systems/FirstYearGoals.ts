@@ -44,22 +44,25 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
             // 這時還沒有孩子：原本的親子好感不給
             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
-            ...keys('learn'), actionKey: 'year1.first.learn.errand',
+            ...keys('learn'), actionKey: 'year1.first.learn.errand_guild',
         },
         {
             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
         },
-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer' },
+        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer_guild' },
         {
             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
         },
         {
             ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+            // 第一年沒有子嗣、用不到補元散，祈風令改給軍糧
+            reward: { ...battle.reward, bundleId: 'BUNDLE_Y1_GOAL_FIRST_DEFEND' },
             ...keys('defend'), actionKey: autumn ? 'year1.first.defend.sortie' : 'year1.first.defend.wait',
         },
-        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
+        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
+            nextAction: autumn ? 'letters' : undefined, ...keys('letters') },
         {
             ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },
             nextAction: season >= 4 ? 'battle' : undefined,
@@ -83,13 +86,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
 
 export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.learn.name': '學一門手藝',
-    'year1.first.learn.errand': '到行會接雜差，或到店裡學一次手藝',
+    'year1.first.learn.errand_guild': '到公會打工，或到店裡學一次手藝',
     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
     'year1.first.meet.name': '認識六少年',
     'year1.first.meet.action': '上大街走走，認識六位少年',
     'year1.first.meet.toast': '六位少年都認識了',
     'year1.first.work.name': '打工練手藝',
-    'year1.first.work.summer': '夏天練成一次手藝，或接行會雜差',
+    'year1.first.work.summer_guild': '夏天練成一次手藝，或到公會打工',
     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
     'year1.first.friend.name': '交個熟人',
     'year1.first.friend.action': '和一位少年混到熟人',
@@ -112,6 +115,10 @@ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.season_done': '這一季的正事做完了。還可以打工、練手藝，或推進季節',
     'year1.first.season_done_short': '可打工、練手藝，或推進季節',
     'year1.first.season_done_title': '這一季的正事　已完成',
+    'year1.first.summer_story': '這一季的正事做完了。可帶一位少年到茶館聽說書',
+    'year1.first.summer_story_short': '可帶少年到茶館聽說書',
+    'year1.first.winter_gift': '做件手藝送給認識的少年當年禮，再推進季節',
+    'year1.first.winter_gift_short': '送份年禮，再推進季節',
     'year1.first.enroll.name': '六選一入學',
     'year1.first.enroll.action': '選一位少年送進學府',
     'year1.first.enroll.toast': '入學了',

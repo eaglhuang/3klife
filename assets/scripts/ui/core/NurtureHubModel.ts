@@ -72,13 +72,14 @@ function stateOf(action: SectionSpec['action'], input: NurtureHubInput): Section
     return {};
 }
 
-function sectionOf(spec: SectionSpec, input: NurtureHubInput): HubSection {
+function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number): HubSection {
     // 每段一律 312；頂部留白與尾端地面由整條長度（edge）處理
     const tall = L.sectionHeight;
     const wide = { portrait: L.portraitWidth / tall, landscape: L.landscapeAspect };
     const y = (at: number): { portrait: number; landscape: number } => ({ portrait: at / tall, landscape: at / tall });
     const sign = y(L.signY);
-    const feet = y(L.feetY);
+    // 橫拿整條高＝螢幕高，腳位要放在底欄上緣之上（底欄高＋留白，css px，自下往上算）
+    const feet = { portrait: L.feetY / tall, landscape: (L.landscapeCross - bottomBar - L.landscapeFeetGap) / L.landscapeCross };
     const rank = spec.action === 'coming' ? '' : input.lockTitle(spec.action);
     const later = spec.action === 'academy' && !!input.academyNextYear;
     const locked = later || !!rank;
@@ -117,7 +118,7 @@ export function buildNurtureHubView(input: NurtureHubInput, bottomBar: number): 
     return {
         key: 'hub.nurture', title: text('title', '培育院'), bottomBar,
         edge: { lead: L.pad, tail: L.pad },
-        sections: SECTIONS.map((spec) => sectionOf(spec, input)),
+        sections: SECTIONS.map((spec) => sectionOf(spec, input, bottomBar)),
     };
 }
 

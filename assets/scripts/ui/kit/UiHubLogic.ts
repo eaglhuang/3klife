@@ -26,6 +26,8 @@ export const NURTURE_HUB_LAYOUT = {
     /** 段內位置（312 高裡的 px） */
     signY: 80,
     feetY: 276,
+    /** 橫拿腳位離底欄上緣的距離（css px，腳落在底欄之上） */
+    landscapeFeetGap: 12,
     personHeight: 104,
     /** 籤筒等道具高度（312 高裡的 px） */
     propHeight: 56,
@@ -33,7 +35,7 @@ export const NURTURE_HUB_LAYOUT = {
     /** 一人站中間；兩人左右對稱 */
     solo: [0.5],
     duo: [0.34, 0.66],
-    top: { height: 36, gap: 4, edge: 12, title: 76, resource: 72, menu: 44 },
+    top: { height: 36, gap: 4, edge: 12, title: 56, resource: 62, menu: 44 },
     dock: { height: 48, gap: 6, edge: 8, maxWidth: 440 },
 } as const;
 

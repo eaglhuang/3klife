@@ -134,6 +134,15 @@ export function firstYearStageProtection<P>(
     return reworkSave && isFirstYearStoryStage(stage) ? stage?.protection ?? null : null;
 }
 
+/** 輸過就把城寨加厚：base＋每敗加值×敗場，不超過上限；沒設這兩欄的保護原樣回傳 */
+export function protectionAfterLosses<P extends { playerFortressHp?: number; playerFortressHpPerLoss?: number; playerFortressHpCap?: number }>(
+    protection: P | null, losses: number,
+): P | null {
+    const { playerFortressHp: base, playerFortressHpPerLoss: step, playerFortressHpCap: cap } = protection ?? {};
+    if (!protection || base === undefined || !step || cap === undefined || losses <= 0) return protection;
+    return { ...protection, playerFortressHp: Math.min(cap, base + step * Math.floor(losses)) };
+}
+
 /** 這個存檔看得到的關卡：劇情關只給新流程存檔；讀 data/encounters 做清單的地方都要過這一層 */
 export function visibleStages<T extends { firstYearStory?: boolean }>(stages: readonly T[], reworkSave: boolean): T[] {
     return stages.filter((stage) => reworkSave || !isFirstYearStoryStage(stage));

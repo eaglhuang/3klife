@@ -5,6 +5,15 @@
 import type { SeasonStoryCard } from '../../core/systems/SeasonStoryEvents';
 import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
 
+/** 定稿原文，一字不改；翻譯表沒收到時顯示 */
+export const SEASON_STORY_ZH: Readonly<Record<string, string>> = {
+    'ui.season_story.cl03.title': '虎吼霜塵',
+    'ui.season_story.cl03.body': '張飛在校場大喝一聲，塵土四散。塵霧裡竟裂出一道霜白的紋路，像老虎額上的「王」字，一眨眼就散了。',
+    'ui.season_story.cl63.title': '好像請過很多次',
+    'ui.season_story.cl63.body': '{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。他搓搓頭：『怪了，這碗麵我好像請過很多人。』',
+    'ui.season_story.cl63.body_f': '{0}說昨晚夢見你：同一張桌、同一碗麵，對面坐的人卻不是你的臉。她搓搓頭：『怪了，這碗麵我好像請過很多人。』',
+};
+
 export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): EventModalModel | null {
     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
     if (card.standInName) {
@@ -24,8 +33,8 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
     const a = choices === 2 ? tr(card.optionAKey!, '') : tr('ui.season_digest.btn_ack', '知道了');
     const b = choices === 2 ? tr(card.optionBKey!, '') : '';
-    const heading = tr(card.titleKey, '');
-    const line = tr(card.bodyKey, '');
+    const heading = tr(card.titleKey, SEASON_STORY_ZH[card.titleKey] ?? '');
+    const line = tr(card.bodyKey, SEASON_STORY_ZH[card.bodyKey] ?? '').split('{0}').join(card.generalName ?? '');
     if (!heading || !line || !a || (choices === 2 && !b)) return null;
     return { generalId: card.generalId, heading, line, options: [option(a), option(b)], textOnly: choices };
 }
