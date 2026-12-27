@@ -26,7 +26,7 @@ export function createBattleLabelCacheModesSuite(): TestSuite {
         const ring = src.slice(src.indexOf('private buildVitalityRing('), src.indexOf('private drawVitalityRing('));
         assert.isTrue(ring.includes('setCacheModeDeferred(label, Label.CacheMode.BITMAP);'), '生命環字要點陣快取');
         assert.isTrue(ring.includes('label.outlineWidth = 2;'), '生命環描邊寬不可變');
-        const sp = src.slice(src.indexOf('const floatNode = new Node(`SP_GAIN`)'), src.indexOf('floatNode.setPosition(startPos);'));
+        const sp = src.slice(src.indexOf('public playSpGainAnimation('), src.indexOf('floatNode.setPosition(startPos);'));
         assert.isTrue(sp.includes('setCacheModeDeferred(label, Label.CacheMode.BITMAP);'), 'SP 飄字要點陣快取');
         assert.isTrue(sp.includes('label.fontSize = spStyle.fontSize;'), 'SP 飄字字級仍讀樣式表');
     });
