@@ -1,10 +1,11 @@
 {
   "task": "1227-life-throw-rewrite",
   "requests": [
-    { "key": "life.throw.hos.stomp.l1", "zhTW": "自己拍拍土站起來，兩個人都笑了", "screen": "丟擲氣泡", "maxWidth": 240, "note": "原『噗——哈哈哈。』；hos.stomp 改滑稽收場，不嘲笑人" },
+    { "key": "life.throw.hos.stomp.name", "zhTW": "摔得四腳朝天", "screen": "丟擲事件名", "maxWidth": 220, "note": "原『摔個狗吃屎』；hos.stomp 定稿名稱" },
+    { "key": "life.throw.hos.stomp.l1", "zhTW": "他拍拍屁股爬起來，兩個人對看一眼，笑成一團。", "screen": "丟擲氣泡", "maxWidth": 240, "note": "原『噗——哈哈哈。』；hos.stomp 定稿台詞，不嘲笑人" },
     { "key": "life.throw.tav.drink.name", "zhTW": "請喝一杯茶", "screen": "丟擲事件名", "maxWidth": 220, "note": "原『被灌一杯』；tav.drink 改請喝茶" },
     { "key": "life.throw.tav.drink.l1", "zhTW": "來，請你喝杯茶。", "screen": "丟擲氣泡", "maxWidth": 240, "note": "原『來來來，乾了！』" },
-    { "key": "life.throw.mns.dog.l1", "zhTW": "汪汪！牠以為你在陪牠玩，追得更起勁了。", "screen": "丟擲氣泡", "maxWidth": 280, "note": "原『旺旺旺！』；被狗追改滑稽" },
-    { "key": "life.throw.nat.boar.l1", "zhTW": "哼哧哼哧！野豬以為你是來搶果子的，追得你滿場跑。", "screen": "丟擲氣泡", "maxWidth": 280, "note": "原『哼哧哼哧！』；野豬追改滑稽" }
+    { "key": "life.throw.mns.dog.l1", "zhTW": "汪汪！牠以為你在陪牠玩，越追越起勁。", "screen": "丟擲氣泡", "maxWidth": 280, "note": "原『旺旺旺！』；被狗追定稿台詞，滑稽" },
+    { "key": "life.throw.nat.boar.l1", "zhTW": "哼哧哼哧！野豬以為你要搶牠的果子，追得你滿場跑。", "screen": "丟擲氣泡", "maxWidth": 280, "note": "原『哼哧哼哧！』；野豬追定稿台詞，滑稽" }
   ]
 }
