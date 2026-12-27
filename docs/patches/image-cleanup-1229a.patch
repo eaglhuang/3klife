@@ -1,0 +1,39 @@
+diff --git a/assets/bundles/vfx_core/prefabs/bossAnger/angerLight01.mtl b/assets/bundles/vfx_core/prefabs/bossAnger/angerLight01.mtl
+index fb35f439f..9d1ac493c 100644
+--- a/assets/bundles/vfx_core/prefabs/bossAnger/angerLight01.mtl
++++ b/assets/bundles/vfx_core/prefabs/bossAnger/angerLight01.mtl
+@@ -24,7 +24,7 @@
+   "_props": [
+     {
+       "mainTexture": {
+-        "__uuid__": "d42313a9-2dba-4f1e-bacd-4f7fbee8cd8e@6c48a"
++        "__uuid__": "31c7dae1-9297-4870-8e53-e1399a2ad338@6c48a"
+       },
+       "tintColor": {
+         "__type__": "cc.Color",
+diff --git a/assets/bundles/vfx_core/prefabs/bossAnger/angerLight02.mtl b/assets/bundles/vfx_core/prefabs/bossAnger/angerLight02.mtl
+index 99903ae60..955f78a1e 100644
+--- a/assets/bundles/vfx_core/prefabs/bossAnger/angerLight02.mtl
++++ b/assets/bundles/vfx_core/prefabs/bossAnger/angerLight02.mtl
+@@ -24,7 +24,7 @@
+   "_props": [
+     {
+       "mainTexture": {
+-        "__uuid__": "d42313a9-2dba-4f1e-bacd-4f7fbee8cd8e@6c48a"
++        "__uuid__": "31c7dae1-9297-4870-8e53-e1399a2ad338@6c48a"
+       },
+       "tintColor": {
+         "__type__": "cc.Color",
+diff --git a/assets/bundles/vfx_core/prefabs/bossAnger/bossAnger.prefab b/assets/bundles/vfx_core/prefabs/bossAnger/bossAnger.prefab
+index 5256a9a0d..21b540e75 100644
+--- a/assets/bundles/vfx_core/prefabs/bossAnger/bossAnger.prefab
++++ b/assets/bundles/vfx_core/prefabs/bossAnger/bossAnger.prefab
+@@ -1436,7 +1436,7 @@
+     "_lengthScale": 0,
+     "_mesh": null,
+     "_mainTexture": {
+-      "__uuid__": "d42313a9-2dba-4f1e-bacd-4f7fbee8cd8e@6c48a"
++      "__uuid__": "31c7dae1-9297-4870-8e53-e1399a2ad338@6c48a"
+     },
+     "_useGPU": false
+   },

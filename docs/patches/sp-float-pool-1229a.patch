@@ -1,0 +1,120 @@
+diff --git a/assets/scripts/battle/views/UnitRenderer.ts b/assets/scripts/battle/views/UnitRenderer.ts
+index 1aa1476c7..c2b3a3d7c 100644
+--- a/assets/scripts/battle/views/UnitRenderer.ts
++++ b/assets/scripts/battle/views/UnitRenderer.ts
+@@ -159,6 +159,7 @@ import { focusBoardCell } from '../shared/BattleBoardFocus';
+ import { UnitChibiPlaceholder } from "./UnitChibiPlaceholder";
+ import { SkillPreviewBadges } from './SkillPreviewBadges';
+ import type { SkillPreviewEntry } from '../runtime/BattleSkillPreview';
++import { PageNodePool } from '../../ui/core/PageNodePool';
+ 
+ const { ccclass, property } = _decorator;
+ interface UnitView {
+@@ -1602,6 +1603,13 @@ export class UnitRenderer extends Component {
+ 
+   /** 還在飛的 SP 飄字（我方／敵方各一）：同時擊倒多名時併成一個總數，避免數字疊成一團。 */
+   private flyingSp = new Map<boolean, { label: Label; amount: number }>();
++  /** +SP 飄字重用（敵我各一條在飛），不每次新建銷毀 */
++  private readonly spFloats = new PageNodePool(() => {
++    const node = new Node('SP_GAIN');
++    node.addComponent(UITransform).setContentSize(140, 36);
++    node.addComponent(Label);
++    return node;
++  }, 2);
+ 
+   public playSpGainAnimation(
+     fromLane: number,
+@@ -1643,15 +1651,9 @@ export class UnitRenderer extends Component {
+     }
+     const finalScale = targetUiNode ? 3 : SP_GAIN_ON_GENERAL_SCALE;
+ 
+-    const floatNode = new Node(`SP_GAIN`);
++    const floatNode = this.spFloats.acquire(this.uiRoot);
+     floatNode.layer = this.canvasNode?.layer ?? Layers.Enum.UI_2D;
+-    this.uiRoot.addChild(floatNode);
+-
+-    const tf = floatNode.addComponent(UITransform);
+-    tf.setContentSize(140, 36);
+-    const opacity = floatNode.addComponent(UIOpacity);
+-    opacity.opacity = 255;
+-    const label = floatNode.addComponent(Label);
++    const label = floatNode.getComponent(Label)!;
+     // 字級／顏色／描邊改讀 FLOAT_TEXT_STYLES.sp_gain，與其他飄字一致（PROG-2-11066 #4）
+     const spStyle = FLOAT_TEXT_STYLES.sp_gain;
+     label.fontSize = spStyle.fontSize;
+@@ -1687,7 +1689,7 @@ export class UnitRenderer extends Component {
+         tween(floatNode)
+           .to(0.1, { scale: new Vec3(1.5, 1.5, 1.5) })
+           .to(0.1, { scale: new Vec3(0.1, 0.1, 0.1) })
+-          .call(() => floatNode.destroy())
++          .call(() => this.spFloats.release(floatNode))
+           .start();
+       })
+       .start();
+@@ -2569,7 +2571,7 @@ export class UnitRenderer extends Component {
+     this.spineUnits.abortDuel();
+   }
+ 
+-  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
++  onDestroy(): void { this.scheduler.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.spFloats.clear(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+ 
+   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）。 */
+   private releaseOwnedMaterials(): void {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 7e5b55126..243db111e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6371,6 +6371,8 @@ export class LobbyScene extends Component {
+             seasonIndex: services().session.gameTime.currentSeason,
+             hour: new Date().getHours(),
+             festivalId: hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
++            // 直拿用直式圖（和殿內同一張）：橫圖被蓋住看不到，卻多佔約 11MB
++            portrait: peekOrientation() === 'portrait',
+         }, config);
+         this._lobbyBackdrop.apply(mainLobbyBackdropOf(theme, config));
+     }
+diff --git a/tests/LobbyBackdrop.test.ts b/tests/LobbyBackdrop.test.ts
+index bd1d075e0..c1a1e12b7 100644
+--- a/tests/LobbyBackdrop.test.ts
++++ b/tests/LobbyBackdrop.test.ts
+@@ -123,5 +123,18 @@ export function createLobbyBackdropSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('直拿主背景跟殿內同一張直式圖，橫拿照舊（資料檔實查）', () => {
++        const real = JSON.parse(require('fs').readFileSync('assets/resources/data/hall-map/hall-theme.json', 'utf8')) as HallThemeConfig;
++        for (const seasonIndex of [1, 2, 3, 4]) {
++            const tall = resolveHallTheme({ seasonIndex, hour: 10, portrait: true }, real);
++            const wide = resolveHallTheme({ seasonIndex, hour: 10 }, real);
++            assert.equals(tall.backgroundPath, mainLobbyBackdropOf(tall, real).backgroundPath);
++            assert.isTrue(tall.backgroundPath !== wide.backgroundPath && tall.backgroundPath.includes('portrait'), tall.backgroundPath);
++        }
++        const src = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
++        const at = src.indexOf('private _refreshLobbyBackdrop(): void {');
++        assert.isTrue(src.slice(at, at + 900).includes("portrait: peekOrientation() === 'portrait',"), '主背景沒帶直拿旗標');
++    });
++
+     return suite;
+ }
+diff --git a/tests/SpGainFloatPool.test.ts b/tests/SpGainFloatPool.test.ts
+new file mode 100644
+index 000000000..83c3fb469
+--- /dev/null
++++ b/tests/SpGainFloatPool.test.ts
+@@ -0,0 +1,16 @@
++// @spec-source → 物件池盤點：+SP 飄字每次新建再銷毀
++import { assert, TestSuite } from './TestRunner';
++
++export function createSpGainFloatPoolSuite(): TestSuite {
++    const suite = new TestSuite('SP 飄字重用');
++
++    suite.test('飄字走共用池：歸還後重用、離場清掉', () => {
++        const src = require('fs').readFileSync('assets/scripts/battle/views/UnitRenderer.ts', 'utf8') as string;
++        assert.isTrue(src.includes('const floatNode = this.spFloats.acquire(this.uiRoot);'));
++        assert.isTrue(src.includes('.call(() => this.spFloats.release(floatNode))'));
++        assert.isFalse(src.includes('floatNode.destroy()'));
++        assert.isTrue(/onDestroy\(\): void \{[^\n]*this\.spFloats\.clear\(\);/.test(src));
++    });
++
++    return suite;
++}
