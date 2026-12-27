@@ -9,7 +9,13 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
 import type { MarriageProposal } from '../assets/scripts/core/systems/MarriageProposal';
-import { HOUSEHOLD_MINOR_TEXT } from '../assets/scripts/core/systems/AdultGate';
+import { HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_TEXT, isLineBlockedFor, setHouseholdAdultSource } from '../assets/scripts/core/systems/AdultGate';
+import { pickStartingLead } from '../assets/scripts/core/services/StarterRosterService';
+import { regionCardsFor, OUTING_REGIONS } from '../assets/scripts/core/outing/OutingRegionEvents';
+import { weddingGuestActions } from '../assets/scripts/ui/coreux/WeddingGuestLayout';
+import { OathHallController } from '../assets/scripts/ui/core/OathHallController';
+import { DEFAULT_OATH_CONFIG } from '../assets/scripts/core/systems/OathConfig';
+import { setLifeBondsEnabled } from '../assets/scripts/core/life/LifeBonds';
 import { MarriageProposalPopupController } from '../assets/scripts/ui/core/MarriageProposalPopupController';
 import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
 
@@ -153,6 +159,61 @@ export function createAdultHouseholdSuite(): TestSuite {
         await loaded.advanceSeason();
         assert.isTrue(loaded.isSpouse(GIRL), '換季也不解除');
     }));
+
+    suite.test('沒有帶隊主將：說中性句，不說未滿 18；有少年當家才說', () => restoring(async () => {
+        const session = await newSession();
+        setLead(session, null);
+        assert.equals(HOUSEHOLD_UNSET_TEXT, session.householdMarriageNotice().text);
+        assert.equals(HOUSEHOLD_UNSET_TEXT, session.matchmakerOffer().notice);
+        (session as any)._marriageProposal = proposal();
+        const popup = new MarriageProposalPopupController({ session, grantGold: () => undefined } as never);
+        assert.equals(HOUSEHOLD_UNSET_TEXT, popup.getView().texts.mpNotice);
+        const young = await newSession();
+        setLead(young, 15);
+        assert.equals(HOUSEHOLD_MINOR_TEXT, young.householdMarriageNotice().text);
+    }));
+
+    suite.test('知己結親：當家未成年擋下', () => restoring(async () => {
+        const session = await newSession();
+        setLead(session, 15);
+        setLifeBondsEnabled(true);
+        // 其他條件都過（知己、好感足、成年男女），只剩當家這一關
+        const inner = session as unknown as { _lifeBonds: unknown[]; pairAffinity(a: string, b: string): number };
+        const a = { ...generals.find((g) => g.id === 'zhang-fei')!, id: 'bond-a', gender: '男', age: 25 } as unknown as GeneralConfig;
+        const b = { ...generals.find((g) => g.id === GIRL)!, id: 'bond-b', gender: '女', age: 25 } as unknown as GeneralConfig;
+        session.enrollGenerals([a, b]);
+        inner._lifeBonds = [{ a: 'bond-a', b: 'bond-b', kind: 'confidant', seasonIndex: 0 }];
+        inner.pairAffinity = () => 100;
+        try { assert.equals('underage', session.marryLifeConfidants('bond-a', 'bond-b').reason as string); } finally { setLifeBondsEnabled(null); }
+    }));
+
+    suite.test('敬酒、邀舞、邀酒：當家未成年連鈕和選項都不出現', () => {
+        const buttons = [{ action: 'bless' }, { action: 'toast' }, { action: 'chat' }];
+        assert.equals('bless,chat', weddingGuestActions(buttons, false).map((a) => a.action).join());
+        assert.equals(3, weddingGuestActions(buttons, true).length);
+        const region = OUTING_REGIONS.find((r) => r.events.some((e) => e.options.some((o) => o.adultOnly)))!;
+        const options = (adult: boolean): number => regionCardsFor(region.placeName, adult).reduce((n, c) => n + c.options.length, 0);
+        assert.equals(options(true) - 1, options(false));
+        const invite = '難得高興，要不要陪我喝一杯？';
+        setHouseholdAdultSource(() => false);
+        try { assert.isTrue(isLineBlockedFor('guan-yu', invite)); } finally { setHouseholdAdultSource(null); }
+        for (const adult of [false, true]) {
+            const view = new OathHallController({
+                lead: () => 'a', nameOf: (id: string) => id, candidates: () => [], affinity: () => 0, itemCount: () => 1,
+                sworn: () => ({ pacts: [], severedPairs: [] }), isAdult: () => true, householdAdult: () => adult,
+                config: () => DEFAULT_OATH_CONFIG,
+            } as never).getView();
+            assert.equals(adult, view.actives.btnOathBanquet);
+            assert.equals(adult, view.actives.btnOathWine);
+        }
+    });
+
+    suite.test('接任與挑主將：先成年人，沒有成年人才是少年', () => {
+        const g = (id: string, age: number, lea: number): GeneralConfig => ({ id, age, lea } as unknown as GeneralConfig);
+        assert.equals('old', pickStartingLead([g('zhang-fei', 15, 99), g('old', 30, 10)])?.id);
+        assert.equals('zhang-fei', pickStartingLead([g('zhang-fei', 15, 1), g('kid', 15, 90)])?.id);
+        assert.equals('kid', pickStartingLead([g('kid', 15, 90), g('old', 30, 10)], 'kid')?.id);
+    });
 
     return suite;
 }

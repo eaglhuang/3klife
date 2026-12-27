@@ -47,9 +47,13 @@ async function press(entry: '_onClickAdvanceSeason' | '_onClickFastForward', und
         // 走到結算＝守城關卡已放行；結算本身另用真 advanceSeason 驗，這裡丟錯讓入口收工
         _advanceSeasonWithSalaries: async () => { where = 'passed'; throw new Error('stop-after-gate'); },
     });
+    // 歲末盤點卡要真節點，另由 FirstYearMoments 測；這裡只驗守城關卡
+    const moments = require('../assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow');
+    const cardDue = moments.firstYearYearEndCardDue;
+    moments.firstYearYearEndCardDue = () => false;
     try { await scene[entry](); } catch (error) {
         if ((error as Error).message !== 'stop-after-gate') throw error;
-    }
+    } finally { moments.firstYearYearEndCardDue = cardDue; }
     return where;
 }
 
