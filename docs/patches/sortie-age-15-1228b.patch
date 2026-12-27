@@ -1,8 +1,8 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 06132ac14a..e758b3085c 100644
+index b2ca1d2200..ad86425466 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -10718,7 +10718,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -10719,7 +10719,7 @@ export class GameSession implements AcademyRecordPort {
  
      /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
      private _pickReplacementLead(goneId: string): GeneralConfig | null {
@@ -139,10 +139,10 @@ index 08ff4335ed..6132166830 100644
  
      private _t(key: string, ...args: string[]): string {
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index 0025e8c3ec..6690e4ece4 100644
+index 2b5d437450..46f13d015c 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -429,7 +429,7 @@ import { dressPortraitPopup } from '../core/PortraitPopupSkin';
+@@ -430,7 +430,7 @@ import { dressPortraitPopup } from '../core/PortraitPopupSkin';
  import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
  import { buildLobbyScout, ScoutPanelController, type LobbyScout, scoutTroopsOf } from '../core/ScoutPanelController';
  import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
@@ -151,7 +151,7 @@ index 0025e8c3ec..6690e4ece4 100644
  import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
  import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
  import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
-@@ -12747,9 +12747,12 @@ export class LobbyScene extends Component {
+@@ -12751,9 +12751,12 @@ export class LobbyScene extends Component {
          const session = services().session;
          const leadId = this._reworkBarredLead(encounter);
          if (leadId === null) return false;

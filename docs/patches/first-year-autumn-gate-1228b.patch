@@ -1,0 +1,711 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 2e322779d4..3622c6febc 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -395,6 +395,7 @@
+       "_note": "第一年新流程劇情關（firstYearStory）：開關關或舊存檔看不到，不進 stageOrder。敵將、難度、敵方布陣與關卡名皆暫定（代打驗收：張寧＋一隊槍兵，見 tests/FirstYearYellowTurban）。",
+       "firstYearStory": true,
+       "sortieFoodFloor": 40,
++      "storyMustFight": true,
+       "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1] },
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 99ec3349fd..7db8727458 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -2842,7 +2842,10 @@ export class BattleUIBridge {
+     const sortie = previewSortie ? null : fieldSortie;
+     // 主戰場UI規格書 §4.2：結算一律顯示本場擊殺數與回合數（PROG-2-1871）
+     const recap = formatPerformance(performance, services().battle.getSnapshot().turn, this._lineTranslate);
+-    const details = fieldSortie ? [...formatSortieSummary(fieldSortie, this._lineTranslate), recap] : [recap];
++    // 第一年擋換季的劇情關輸了不扣兵源糧草（GameSession.recordBattle），不列消耗明細
++    const freeRetry = services().session.isFreeRetryStoryLoss(this.ctx.encounterId ?? undefined, result);
++    const details = freeRetry ? [this._lineTranslate('battle.log.season_gate_free_retry', '這一仗輸了不扣任何東西，可以馬上再打'), recap]
++      : fieldSortie ? [...formatSortieSummary(fieldSortie, this._lineTranslate), recap] : [recap];
+     // 戰後結算視窗的關卡回收摘要（關卡設計 §I-2，PROG-2-1857）；平手照常入帳
+     details.push(...salvageSummaryLines(this.ctx.ctrl?.state.stageSalvage, result !== 'enemy-win'));
+     for (const line of details) this.appendLog(line);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ad86425466..2453ef69ee 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -337,7 +337,7 @@ import {
+ import type { NurtureAwakeningHooks } from '../services/NurtureService';
+ import { buildStarterRoster, pickStartingLead, STARTER_CORE_GENERAL_ID, StarterRosterOptions } from '../services/StarterRosterService';
+ import { buildStarterYouth, getStarterYouthConfig, isYouthGeneral, promoteYouthToAdult } from '../services/StarterYouthService';
+-import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearWinterRaidDue, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
++import { FIRST_YEAR_WINTER_RAID_ID, FIRST_YEAR_ZUMAO_CARD, firstYearAbsentLeadId, firstYearFlowConfig, firstYearStoryExemptIds, firstYearStoryMustFightIds, firstYearSeasonGateStageId, firstYearStoryLeadId, isFirstYearReworkOn, isSixYouthRoster } from '../systems/FirstYearFlow';
+ import { amiLetterRarity, amiTenGrant, isAmiLettersEarned, readAmiTenRecord, rollAmiLetterGenerals, type AmiTenLetter } from '../systems/FirstYearAmiLetters';
+ export type { AmiTenLetter } from '../systems/FirstYearAmiLetters';
+ import { buildStarterSeedling, getStarterSeedlingConfig } from '../services/StarterSeedlingService';
+@@ -1137,6 +1137,24 @@ export class AcademyFrozenError extends Error {
+     }
+ }
+ 
++/** 第一年劇情關沒打贏就換季：任何路徑呼叫 advanceSeason 都會丟這個錯；UI 先用 seasonGateStageId 擋下 */
++export class SeasonGateError extends Error {
++    constructor(public readonly stageId: string) {
++        super('劇情關還沒打贏，不能換季');
++        this.name = 'SeasonGateError';
++    }
++}
++
++/** 劇情關免扣重打：出戰者（含副將）的精力還原成戰前，結算明細一起改 */
++function withVitalityRestored<R extends ReturnType<typeof settleBattle>>(settlement: R, before: readonly GeneralConfig[]): R {
++    const vitalityOf = new Map(before.map((g) => [g.id, (g as { vitality?: number }).vitality]));
++    return {
++        ...settlement,
++        roster: settlement.roster.map((g) => (vitalityOf.has(g.id) ? { ...g, vitality: vitalityOf.get(g.id) } : g)),
++        entries: settlement.entries.map((e) => ({ ...e, vitalityAfter: e.vitalityBefore })),
++    };
++}
++
+ /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
+ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
+ 
+@@ -9710,6 +9728,9 @@ export class GameSession implements AcademyRecordPort {
+     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
+         // 學府修業期間外界時間凍結（PROG-2-9189）：結業流程要先清掉學府紀錄才會推進 1 季
+         if (this.isAcademyActive) throw new AcademyFrozenError();
++        // 第一年新流程：秋天沒打贏黃巾、冬天沒打贏夜襲都不能往下走
++        const gate = this.seasonGateStageId();
++        if (gate) throw new SeasonGateError(gate);
+         // 第一年新流程：跨季前對一次帳，冬天最後才交到的熟人不會因為跨年而算不到
+         if (this.isReworkSave()) this.syncYear1Goals();
+         // 自動治理：這季還沒做內政就照建議做一次（時間推進前，算在剛結束的這一季）
+@@ -11132,15 +11153,28 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /**
+-     * 第一年冬夜襲還沒打贏，而且有人能上陣：這時不能跨年。
+-     * 六少年全陣亡或被擒、又沒有別人能出戰時回 false，換季照常，免得卡死。
++     * 目前擋住換季的劇情關 id（第一年秋＝黃巾、冬＝夜襲），不擋回 null。
++     * 六少年全陣亡或被擒、又沒有別人能出戰時也回 null，換季照常，免得卡死。
+      */
+-    public isWinterRaidDue(): boolean {
++    public seasonGateStageId(): string | null {
+         const { currentYear, currentSeason } = this.gameTime;
+-        if (!firstYearWinterRaidDue(this.isReworkSave(), currentYear, currentSeason, this._clearedStageIds)) return false;
++        const stageId = firstYearSeasonGateStageId(this.isReworkSave(), currentYear, currentSeason, this._clearedStageIds);
++        if (!stageId) return null;
+         const { youthIds } = firstYearFlowConfig();
+         const options = { ...this._deployOptions(), storyExemptIds: youthIds, mustFightIds: youthIds };
+-        return this._roster.getAll().some((g) => checkDeployable(g, options).eligible);
++        return this._roster.getAll().some((g) => checkDeployable(g, options).eligible) ? stageId : null;
++    }
++
++    /** 第一年冬夜襲還沒打贏（季節牌指引用） */
++    public isWinterRaidDue(): boolean {
++        return this.seasonGateStageId() === FIRST_YEAR_WINTER_RAID_ID;
++    }
++
++    /** 這一場是擋換季的劇情關而且沒打贏：結算不扣任何東西，可以馬上重打 */
++    public isFreeRetryStoryLoss(stageId: string | undefined, result: BattleResult): boolean {
++        return this.isReworkSave() && (result === 'enemy-win' || result === 'draw')
++            && (stageId === FIRST_YEAR_STORY_STAGE_ID || stageId === FIRST_YEAR_WINTER_RAID_ID)
++            && !this._clearedStageIds.includes(stageId);
+     }
+ 
+     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
+@@ -11185,8 +11219,10 @@ export class GameSession implements AcademyRecordPort {
+         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
+             this._aiAdaptiveStreak = nextAiAdaptiveStreak(this._aiAdaptiveStreak, result);
+         }
+-        // 第一年冬夜襲輸了要能重打：不扣民心，自家人不被擒、不陣亡、不受戰傷
+-        const winterRaid = options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave();
++        // 擋換季的劇情關（秋黃巾、冬夜襲）輸了要能馬上重打：兵源糧草、民心、精力都不扣，自家人不被擒、不陣亡、不受戰傷
++        const freeRetry = this.isFreeRetryStoryLoss(options.stageId, result);
++        // 夜襲不論勝敗，自家人都不被擒、不陣亡
++        const spareRaid = freeRetry || (options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave());
+         // 勝利才記通關；同一關重複通關不會重複記入
+         const clearedBefore = this._clearedStageIds.length;
+         const beforeRoster = this._roster.getAll();
+@@ -11221,14 +11257,14 @@ export class GameSession implements AcademyRecordPort {
+             this.recordPlayerLog(result === 'player-win' ? 'BATTLE_WIN' : 'BATTLE_LOSE');
+             if (result === 'player-win') this._seasonActivity.battlesWon += 1; else this._seasonActivity.battlesLost += 1;
+             this._recordEventJournal(result === 'player-win' ? 'BATTLE_WIN' : 'BATTLE_LOSE', this._journalSubjects(deployedIds));
+-            this._recordMindBattle(deployedIds, result === 'player-win', options);
+-            if (result === 'enemy-win') this._noteLifeEvent(this._journalSubjects(deployedIds).map((x) => x.uid), 'defeat');
++            if (!freeRetry) this._recordMindBattle(deployedIds, result === 'player-win', options);
++            if (result === 'enemy-win' && !freeRetry) this._noteLifeEvent(this._journalSubjects(deployedIds).map((x) => x.uid), 'defeat');
+             if (result === 'player-win' && !options.defense) this._queueVictoryChat(deployedIds, options);
+             if (isFirstBigWinDue(this._lordDeeds, this._leadGeneralId, deployedIds, result)) this._noteLifeEvent([this._leadGeneralId as string], 'bigWin');
+         }
+         const comradeChanged = this._recordBattleComrades(result, Boolean(options.sortie));
+         const mercenaryChanged = this._recordTrialMercenaryBattles(deployedIds, result);
+-        const settlement = settleBattle(this._roster.getAll(), {
++        let settlement = settleBattle(this._roster.getAll(), {
+             deployedIds,
+             result,
+             season: this._clock.state.totalSeasonsElapsed,
+@@ -11236,6 +11272,7 @@ export class GameSession implements AcademyRecordPort {
+             performance: options.performance,
+             vitalityAfterBattle: options.vitalityAfterBattle,
+         });
++        if (freeRetry) settlement = withVitalityRestored(settlement, beforeRoster);
+         // 新達成的里程碑發獎勵（千人斬等戰法筆記，GEN-13 / PROG-2-0817）；每個里程碑只在首次達成時發
+                 if (settlement.entries.length > 0) {
+             const battleId = `B${++this._battleSerial}`;
+@@ -11265,13 +11302,13 @@ export class GameSession implements AcademyRecordPort {
+             }
+             if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
+-            const early = this._applySortieCost(result, options);
+-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, winterRaid) : undefined;
++            const early = this._applySortieCost(result, options, freeRetry);
++            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+             if ((earlyAftermath || early.sortieCost) && this._autoSave && this._save) await this.save();
+             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+         }
+         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
+-        const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options);
++        const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options, freeRetry);
+ 
+         // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
+         if (options.stageSalvage) {
+@@ -11284,7 +11321,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+ 
+         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
+-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, winterRaid) : undefined;
++        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid) : undefined;
+ 
+         const source = battleExpSource(result);
+         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
+@@ -11299,7 +11336,7 @@ export class GameSession implements AcademyRecordPort {
+             return entry ? awakenHiddenFactors(g, entry.newMilestones) : g;
+         });
+         // 首年年終守城沒打贏（使用者 12/26 裁決）：主將不扣押、不斬首、不被招降，壽命上限與城中人口也不扣；民心等其餘懲罰照舊
+-        const spareOwnLead = winterRaid || (!!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1);
++        const spareOwnLead = spareRaid || (!!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1);
+         // 戰傷減損（武將壽命系統 §E-1，PROG-2-1570）：重傷的出陣武將壽命上限扣 1 年
+         const hpRatios = spareOwnLead ? undefined : options.hpRatioAfterBattle;
+         if (hpRatios) {
+@@ -11345,7 +11382,7 @@ export class GameSession implements AcademyRecordPort {
+         const captureHandledIds = new Set((options.generalCaptures ?? [])
+             .filter((c) => c.capturedFaction === Faction.Player && c.cause === 'duel-slain')
+             .map((c) => c.capturedGeneralId));
+-        const duelEvents = (options.duelOutcomes ?? []).map((e) => (winterRaid && e.loser === Faction.Player ? { ...e, killed: false } : e));
++        const duelEvents = (options.duelOutcomes ?? []).map((e) => (spareRaid && e.loser === Faction.Player ? { ...e, killed: false } : e));
+         const duelPlan = planDuelAftermath(duelEvents, new Set(roster.map((g) => g.id)), captureHandledIds);
+         const duelFame = Object.fromEntries(duelPlan.fame.map(({ generalId, gain }) => [generalId, gain]));
+         const duel = applyDuelAftermath(roster, duelPlan);
+@@ -11384,9 +11421,9 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 戰損回扣城市兵源（極速決戰用常數表推估）；地窖保護只在戰敗時生效。回傳本次實際扣掉的兵數 */
+-    private _applySortieCost(result: BattleResult, options: RecordBattleOptions): { outcomeKind: ReturnType<typeof aftermathOutcomeOf>; sortieCost: Pick<SortieSummary, 'lostTroops' | 'foodSpent'> | null; lostTroopsApplied: number; sortieLoss: { reduced: number; woundedSent: number } | null; sortieLossApplied?: { wounded: number; killed: number } } {
++    private _applySortieCost(result: BattleResult, options: RecordBattleOptions, free = false): { outcomeKind: ReturnType<typeof aftermathOutcomeOf>; sortieCost: Pick<SortieSummary, 'lostTroops' | 'foodSpent'> | null; lostTroopsApplied: number; sortieLoss: { reduced: number; woundedSent: number } | null; sortieLossApplied?: { wounded: number; killed: number } } {
+         const outcomeKind = aftermathOutcomeOf(result);
+-        const rawCost = options.sortie ?? (options.offBoard && outcomeKind ? quickSortieCost(outcomeKind, this._military.cityTroops) : null);
++        const rawCost = free ? null : options.sortie ?? (options.offBoard && outcomeKind ? quickSortieCost(outcomeKind, this._military.cityTroops) : null);
+         // 新手保護（PROG-2-9717）：第 1 年敗戰才套損兵上限（陣亡＋傷兵）＝戰前城市兵源 30%；傷兵送營 60% 全年度適用
+         const protection = rawCost && outcomeKind
+             ? applyNoviceLossProtection(Math.min(this._military.cityTroops, Math.max(0, Math.floor(rawCost.lostTroops))), this._military.cityTroops, this._clock.state.currentYear, outcomeKind)
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index ef96803728..65b4eb0b4c 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -69,6 +69,19 @@ export const FIRST_YEAR_WINTER_RAID_ID = 'first-year-winter-raid';
+ /** 四季 1～4 的冬 */
+ const WINTER = 4;
+ 
++/** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關） */
++export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
++
++/**
++ * 這一季要先打贏哪一關才能往下走（新流程存檔、第一年）：秋＝黃巾城郊、冬＝夜襲；不用擋回 null。
++ * 只看通關紀錄，不加存檔欄位；「有沒有人能上陣」由 GameSession.seasonGateStageId 再判。
++ */
++export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): string | null {
++    if (!reworkSave || year !== 1) return null;
++    const id = season === AUTUMN ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
++    return id && !new Set(cleared).has(id) ? id : null;
++}
++
+ /** 夜襲還沒打贏：新流程存檔、第一年冬。打贏前不能跨年 */
+ export function firstYearWinterRaidDue(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): boolean {
+     return reworkSave && year === 1 && season === WINTER && !new Set(cleared).has(FIRST_YEAR_WINTER_RAID_ID);
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index 5d27f0c70c..b98348b509 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -5,11 +5,11 @@
+  * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
+  * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
+  */
+-import { firstYearFlowConfig } from './FirstYearFlow';
++import { FIRST_YEAR_STORY_STAGE_ID, firstYearFlowConfig } from './FirstYearFlow';
+ import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
+ 
+-/** 秋季黃巾劇情關（encounters.json 帶 firstYearStory 的那一關）；「守住城外」只認它 */
+-export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
++/** 「守住城外」只認秋季黃巾劇情關（定義在 FirstYearFlow） */
++export { FIRST_YEAR_STORY_STAGE_ID };
+ 
+ /** 冬季黃巾殘部小夜襲劇情關（關卡本身另一支做）；打完由祖茂託付孩子，這裡只認通關紀錄 */
+ export const FIRST_YEAR_RAID_STAGE_ID = 'first-year-winter-raid';
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 46f13d015c..0de680378f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -165,7 +165,7 @@ import { uiString } from '../kit/UiKitNodes';
+ import { unwatchedCeremonyYear } from '../../core/systems/YearEndSettlement';
+ import { renderYearReportPage } from '../components/YearReportPage';
+ import { isStageUnlocked } from '../../core/systems/StageChainProgress';
+-import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection } from '../../core/systems/FirstYearFlow';
++import { firstYearCurrentStages, firstYearFlowConfig, visibleStages, firstYearStageProtection, FIRST_YEAR_WINTER_RAID_ID } from '../../core/systems/FirstYearFlow';
+ import { saveBattleControlPrefs } from '../../core/systems/BattleSettingsView';
+ import { DEFAULT_YEAR_END_DEFENSE, isYearEndRolloverPending, parseYearEndDefenseConfig, YEAR_END_RESUME_MOUNT_IDS, strongestInvader, yearEndDefenseTierFor, type YearEndDefenseConfig } from '../../core/systems/YearEndDefense';
+ import { isStageSeasonOpen, parseStageSeasonSchedule, seasonLockedHint, stageOpenSeason, type StageSeasonSchedule } from '../../core/systems/StageSeasonSchedule';
+@@ -9091,8 +9091,8 @@ export class LobbyScene extends Component {
+         if (this._fastForwarding || this._advancingSeason) return;
+         if (this._epiphanyPending()) return;
+         if (this._blockedByAcademy()) return;
+-        // 第一年冬夜襲沒打贏不能跨年
+-        if (this._askWinterRaid()) return;
++        // 第一年秋天沒打贏黃巾、冬天沒打贏夜襲：不能往下走
++        if (this._askSeasonGate()) return;
+         // 年終守城還沒打時不能跨年（PROG-2-9426）：一季都還沒推就被擋，直接開打守城
+         if (this._isYearEndDefenseDue()) {
+             if (this._askUndefendedYearEnd()) return;
+@@ -9133,10 +9133,13 @@ export class LobbyScene extends Component {
+                 const grew = Array.from(now).some((id) => !adults.has(id));
+                 adults = now;
+                 return grew;
+-            }, FAST_FORWARD_MAX_SEASONS, () => services().session.isWinterRaidDue() || this._isYearEndDefenseDue());
++            }, FAST_FORWARD_MAX_SEASONS, () => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());
+             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
+-            const reason = result.reason === 'year-end-defense' && session.isWinterRaidDue()
+-                ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
++            const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
++            const reason = gate
++                ? gate === FIRST_YEAR_WINTER_RAID_ID
++                    ? services().i18n.tr('story.first_year.winter_raid.fast_forward', '黃巾殘部夜襲還沒打，打贏才能跨年')
++                    : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
+                 : result.reason === 'story'
+                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+                 : FAST_FORWARD_REASON_TEXT[result.reason];
+@@ -9382,16 +9385,22 @@ export class LobbyScene extends Component {
+         return this._defenseEncounters.length > 0 && session.isYearEndDefenseDue();
+     }
+ 
+-    /** 第一年冬夜襲還沒打贏：換季前提示並可直接迎戰；回 true 表示這次不換季 */
+-    private _askWinterRaid(): boolean {
+-        if (!services().session.isWinterRaidDue()) return false;
++    /** 第一年秋／冬的劇情關沒打贏：換季前說明原因並可直接前往開打；回 true 表示這次不換季 */
++    private _askSeasonGate(): boolean {
++        const stageId = services().session.seasonGateStageId();
++        if (!stageId) return false;
+         const i18n = services().i18n;
++        const raid = stageId === FIRST_YEAR_WINTER_RAID_ID;
+         showConfirmModal(this.node, {
+-            key: 'story.winter-raid',
+-            title: i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜'),
+-            body: i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部趁夜摸到城外。打贏這一仗，才能進入第二年。'),
++            key: 'story.season-gate',
++            title: raid
++                ? i18n.tr('story.first_year.winter_raid.due.title', '今年最後一夜')
++                : i18n.tr('story.first_year.autumn_gate.title', '黃巾還在城外'),
++            body: raid
++                ? i18n.tr('story.first_year.winter_raid.due.body', '黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
++                : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
+             buttons: [
+-                { label: i18n.tr('story.first_year.winter_raid.due.fight', '迎戰'), primary: true, onClick: () => { this._chooseSortieMode(); } },
++                { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },
+                 { label: i18n.tr('story.first_year.winter_raid.due.later', '先回大廳') },
+             ],
+         });
+@@ -9647,8 +9656,8 @@ export class LobbyScene extends Component {
+         // 頓悟小卡排隊中或延遲露出中：先換季的話小卡會蓋在換季畫面上
+         if (this._epiphanyPending()) return;
+         if (this._blockedByAcademy()) return;
+-        // 第一年冬夜襲沒打贏不能跨年
+-        if (this._askWinterRaid()) return;
++        // 第一年秋天沒打贏黃巾、冬天沒打贏夜襲：不能往下走
++        if (this._askSeasonGate()) return;
+         // 第一年改造流程的冬天：換季前先看歲末盤點
+         if (firstYearYearEndCardDue()) {
+             this._advancingSeason = true;
+diff --git a/i18n-requests/PROG-first-year-autumn-gate-1228b.json b/i18n-requests/PROG-first-year-autumn-gate-1228b.json
+new file mode 100644
+index 0000000000..1eeb4da378
+--- /dev/null
++++ b/i18n-requests/PROG-first-year-autumn-gate-1228b.json
+@@ -0,0 +1,40 @@
++{
++  "task": "PROG-first-year-autumn-gate-1228b",
++  "requests": [
++    {
++      "key": "story.first_year.autumn_gate.title",
++      "zhTW": "黃巾還在城外",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "秋天換季被擋的提示標題"
++    },
++    {
++      "key": "story.first_year.autumn_gate.body",
++      "zhTW": "打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "秋天換季被擋的說明"
++    },
++    {
++      "key": "story.first_year.autumn_gate.fast_forward",
++      "zhTW": "城郊黃巾還沒打贏，打贏才能進入冬天",
++      "screen": "toast",
++      "maxWidth": 40,
++      "note": "快轉停下原因"
++    },
++    {
++      "key": "story.first_year.season_gate.go",
++      "zhTW": "前往",
++      "screen": "lobby-confirm",
++      "maxWidth": 40,
++      "note": "換季被擋時直接開打（秋、冬共用）"
++    },
++    {
++      "key": "battle.log.season_gate_free_retry",
++      "zhTW": "這一仗輸了不扣任何東西，可以馬上再打",
++      "screen": "battle-result",
++      "maxWidth": 40,
++      "note": "劇情關敗北明細"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-winter-raid-1228b.json b/i18n-requests/PROG-winter-raid-1228b.json
+index 92615f647b..fe098e7c42 100644
+--- a/i18n-requests/PROG-winter-raid-1228b.json
++++ b/i18n-requests/PROG-winter-raid-1228b.json
+@@ -17,18 +17,11 @@
+     },
+     {
+       "key": "story.first_year.winter_raid.due.body",
+-      "zhTW": "黃巾殘部趁夜摸到城外。打贏這一仗，才能進入第二年。",
++      "zhTW": "黃巾殘部摸到城外。打贏才能進第二年。輸了不扣任何東西，可馬上再打。",
+       "screen": "lobby-confirm",
+       "maxWidth": 40,
+       "note": "換季被擋的說明"
+     },
+-    {
+-      "key": "story.first_year.winter_raid.due.fight",
+-      "zhTW": "迎戰",
+-      "screen": "lobby-confirm",
+-      "maxWidth": 40,
+-      "note": "按鈕"
+-    },
+     {
+       "key": "story.first_year.winter_raid.due.later",
+       "zhTW": "先回大廳",
+diff --git a/tests/AdultHousehold.test.ts b/tests/AdultHousehold.test.ts
+index fdd1197991..48731010aa 100644
+--- a/tests/AdultHousehold.test.ts
++++ b/tests/AdultHousehold.test.ts
+@@ -125,6 +125,8 @@ export function createAdultHouseholdSuite(): TestSuite {
+         assert.equals(before, snapshot(session));
+         (session as any)._leadGeneralId = GIRL;
+         assert.equals(false, session.isAdultHousehold(), '百姓年不因換人帶隊放行');
++        // 劇情關當作已打贏（沒打贏換不了季，另由 FirstYearAutumnGate 測）
++        (session as any)._clearedStageIds.push('yellow-turban-outskirts', 'first-year-winter-raid');
+         for (let i = 0; i < 4; i++) await session.advanceSeason();
+         assert.equals(2, session.gameTime.currentYear);
+         (session as any)._leadGeneralId = GIRL;
+diff --git a/tests/FirstYearAutumnGate.test.ts b/tests/FirstYearAutumnGate.test.ts
+new file mode 100644
+index 0000000000..6a20d4b3d7
+--- /dev/null
++++ b/tests/FirstYearAutumnGate.test.ts
+@@ -0,0 +1,187 @@
++/**
++ * FirstYearAutumnGate.test.ts — 第一年秋天要打贏黃巾才能進冬天
++ * 鎖住：沒打贏每個換季入口都擋（大廳鈕、快轉、advanceSeason／advanceYear）、打贏放行、打輸不扣任何東西可重打、
++ * 六少年累垮也出得了戰、舊存檔與開關關不擋。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore, SeasonGateError } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow, firstYearFlowConfig, firstYearSortieFood, FIRST_YEAR_STORY_STAGE_ID as YELLOW, FIRST_YEAR_WINTER_RAID_ID as RAID } from '../assets/scripts/core/systems/FirstYearFlow';
++import { fastForwardSeasons } from '../assets/scripts/core/systems/SeasonFastForward';
++import { createSortieState } from '../assets/scripts/core/systems/SortieDeploy';
++import type { EncounterConfig } from '../assets/scripts/shared/BattleEntryParams';
++
++// 用 require：靜態匯入會把整個大廳拉進測試的型別檢查
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene') as { LobbyScene: new () => unknown };
++
++const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
++const stages = (): EncounterConfig[] => (readJson('encounters').encounters as EncounterConfig[]).filter((e) => !e.extreme && e.battleKind !== 'defense');
++
++async function withFlag<T>(on: boolean, run: () => Promise<T>): Promise<T> {
++    configureFirstYearFlow({ firstYearRework: on });
++    try { return await run(); } finally { configureFirstYearFlow(null); }
++}
++
++async function newGame(storage = new MemoryStorageAdapter()) {
++    services().initialize();
++    const session = services().session;
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(storage));
++    session.setAutoSave(false);
++    session.setStoryStage(null);
++    session.setGeneralTemplates(readJson('generals'));
++    session.configureFamily(readJson('family-config'));
++    await session.startNewGameWithStarters(5, readJson('generals'));
++    return session;
++}
++
++type Session = Awaited<ReturnType<typeof newGame>>;
++
++async function at(session: Session, year: number, season: number, patch: Record<string, unknown> = {}): Promise<void> {
++    const base = session.createSnapshot();
++    await session.applySnapshot({ ...base, ...patch, gameTime: { ...base.gameTime, currentYear: year, currentSeason: season } } as typeof base);
++}
++
++/** 真大廳方法；彈窗以「節點上已有同名窗」攔下，只記窗名 */
++function lobbyScene(): { scene: any; modals: string[] } {
++    const modals: string[] = [];
++    const scene = Object.create(LobbyScene.prototype);
++    Object.defineProperty(scene, 'node', { value: { isValid: true, getChildByName: (name: string) => { modals.push(name); return { isValid: true }; } } });
++    Object.assign(scene, {
++        _lobbyEncounters: stages(), _stageSeasonSchedule: null, _yearEndPrep: null, _defenseEncounters: [],
++        _advancingSeason: false, _fastForwarding: false,
++        _epiphanyPending: () => false,
++    });
++    return { scene, modals };
++}
++
++const stage = (id: string): EncounterConfig => stages().find((e) => e.id === id)!;
++
++async function rejectsGate(run: () => Promise<unknown>): Promise<string> {
++    try { await run(); } catch (error) {
++        assert.isTrue(error instanceof SeasonGateError, String(error));
++        return (error as SeasonGateError).stageId;
++    }
++    throw new Error('應該被擋下');
++}
++
++export function createFirstYearAutumnGateSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearAutumnGate');
++
++    suite.test('秋天沒打贏：換季鈕、快轉只跳提示，advanceSeason／advanceYear 丟錯，狀態不動', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 3);
++        const before = JSON.stringify(session.createSnapshot().gameTime);
++        const { scene, modals } = lobbyScene();
++        scene._blockedByAcademy = () => false;
++        await scene._onClickAdvanceSeason();
++        await scene._onClickFastForward();
++        assert.equals('ConfirmModal:story.season-gate,ConfirmModal:story.season-gate', modals.join());
++        assert.equals(YELLOW, await rejectsGate(() => session.advanceSeason()));
++        assert.equals(YELLOW, await rejectsGate(() => session.advanceYear()));
++        assert.equals(before, JSON.stringify(session.createSnapshot().gameTime));
++        // 「前往」開打的就是這一關
++        assert.equals(YELLOW, scene._currentEncounter().id);
++    }));
++
++    suite.test('春夏不擋；快轉從夏天走到秋天停住', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 2);
++        assert.isTrue(session.seasonGateStageId() === null);
++        const result = await fastForwardSeasons(async () => {
++            await session.advanceSeason();
++            return { unveilings: [], agingEvents: [] };
++        }, () => false, 8, () => session.seasonGateStageId() !== null);
++        assert.equals(1, result.seasons);
++        assert.equals(3, session.gameTime.currentSeason);
++    }));
++
++    suite.test('打輸不扣兵源、糧草、民心、精力，可馬上重打；打贏放行進冬天，冬天改擋夜襲', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 3);
++        session.setStoryStage(stage(YELLOW));
++        const state = (): string => JSON.stringify([
++            session.military, session.cityMorale,
++            session.roster.map((g) => [g.id, g.status, (g as any).vitality, (g as any).captivity ?? null, (g as any).maxLifespan ?? null]),
++        ]);
++        const before = state();
++        for (const result of ['enemy-win', 'draw'] as const) {
++            assert.isTrue(session.isFreeRetryStoryLoss(YELLOW, result));
++            const lost = await session.recordBattle(['zhao-yun'], result, {
++                stageId: YELLOW,
++                sortie: { lostTroops: 120, foodSpent: 30 },
++                vitalityAfterBattle: { 'zhao-yun': 10, 'zhang-fei': 5 },
++                hpRatioAfterBattle: { 'zhao-yun': 0 },
++                duelOutcomes: [{ winner: 'enemy', loser: 'player', loserGeneralId: 'zhao-yun', killed: true } as any],
++            });
++            // 平手照舊有少量戰利糧（進帳不算扣）
++            const food = session.military.food;
++            assert.isTrue(food >= JSON.parse(before)[0].food);
++            (session as any)._military = { ...session.military, food: JSON.parse(before)[0].food };
++            assert.equals(before, state());
++            assert.equals(0, lost.aftermath?.morale ?? 0);
++            assert.equals(0, lost.aftermath?.lostTroops ?? 0);
++            assert.equals(YELLOW, session.seasonGateStageId());
++        }
++        await session.recordBattle(['zhao-yun'], 'player-win', { stageId: YELLOW });
++        assert.isTrue(session.seasonGateStageId() === null);
++        await session.advanceSeason();
++        assert.equals(4, session.gameTime.currentSeason);
++        assert.equals(RAID, await rejectsGate(() => session.advanceSeason()));
++    }));
++
++    suite.test('六少年精力歸零仍出得了戰；糧草與兵源歸零也有保底；讀檔後照樣擋', () => withFlag(true, async () => {
++        const storage = new MemoryStorageAdapter();
++        let session = await newGame(storage);
++        await at(session, 1, 3);
++        (session as any)._roster.replaceAll(session.roster.map((g) => ({ ...g, vitality: 0 })));
++        (session as any)._military = { ...session.military, food: 0, cityTroops: 0 };
++        await session.save();
++        session = await newGame(storage);
++        await session.load();
++        assert.equals(YELLOW, session.seasonGateStageId());
++        session.setStoryStage(stage(YELLOW));
++        const { youthIds } = firstYearFlowConfig();
++        assert.isTrue(youthIds.every((id) => session.checkSortieDeployable(id).eligible));
++        const lead = session.resolveLeadGeneralId('');
++        const input = session.getSortieInput(lead)!;
++        assert.isTrue(!!input, '出征帳本開得出來');
++        assert.equals(40, firstYearSortieFood(input.food, stage(YELLOW) as any, true));
++        assert.isTrue(createSortieState(input).poolMax > 0);
++    }));
++
++    suite.test('沒有任何人能上陣（全陣亡）：不擋換季，免得卡死', () => withFlag(true, async () => {
++        const session = await newGame();
++        await at(session, 1, 3);
++        (session as any)._roster.replaceAll(session.roster.map((g) => ({ ...g, status: 'dead' })));
++        assert.isTrue(session.seasonGateStageId() === null);
++    }));
++
++    suite.test('開關關與舊存檔：秋天照常換季、敗北照扣', async () => {
++        await withFlag(false, async () => {
++            const session = await newGame();
++            await at(session, 1, 3);
++            assert.isTrue(session.seasonGateStageId() === null);
++            assert.isFalse(session.isFreeRetryStoryLoss(YELLOW, 'enemy-win'));
++            const lost = await session.recordBattle([session.roster[0].id], 'enemy-win', { stageId: YELLOW });
++            assert.isTrue(lost.aftermath!.morale < 0);
++            await session.advanceSeason();
++            assert.equals(4, session.gameTime.currentSeason);
++        });
++        const old = await withFlag(false, () => newGame());
++        await withFlag(true, async () => {
++            await at(old, 1, 3);
++            assert.isFalse(old.isReworkSave());
++            assert.isTrue(old.seasonGateStageId() === null);
++            await old.advanceSeason();
++            assert.equals(4, old.gameTime.currentSeason);
++        });
++    });
++
++    return suite;
++}
+diff --git a/tests/FirstYearNoDefense.test.ts b/tests/FirstYearNoDefense.test.ts
+index c5292e8671..6b7e70c395 100644
+--- a/tests/FirstYearNoDefense.test.ts
++++ b/tests/FirstYearNoDefense.test.ts
+@@ -75,7 +75,8 @@ export function createFirstYearNoDefenseSuite(): TestSuite {
+         for (let season = 1; season <= 4; season++) {
+             assert.equals(season, session.gameTime.currentSeason);
+             assert.isFalse(session.isYearEndDefenseDue());
+-            // 冬夜襲打贏才跨年（另有 FirstYearWinterRaid 測擋下的情形）
++            // 秋天黃巾、冬夜襲打贏才往下走（擋下的情形見 FirstYearAutumnGate／FirstYearWinterRaid）
++            if (season === 3) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'yellow-turban-outskirts' });
+             if (season === 4) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: 'first-year-winter-raid' });
+             for (const entry of ENTRIES) assert.equals('passed', await press(entry, true), `${entry} 第 ${season} 季`);
+             if (season === 4) {
+diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
+index 6671d00099..943b2cd876 100644
+--- a/tests/FirstYearWinterRaid.test.ts
++++ b/tests/FirstYearWinterRaid.test.ts
+@@ -92,14 +92,15 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         await scene._onClickAdvanceSeason();
+         await scene._onClickFastForward();
+         assert.equals(2, modals.length);
+-        assert.isTrue(modals.every((name) => name.includes('story.winter-raid')), modals.join());
++        assert.isTrue(modals.every((name) => name.includes('story.season-gate')), modals.join());
+         assert.equals(1, session.gameTime.currentYear);
+         assert.equals(4, session.gameTime.currentSeason);
+     }));
+ 
+     suite.test('快轉中途：從秋天推進到冬天就停住', () => withFlag(true, async () => {
+         const session = await newGame();
+-        await at(session, 1, 3);
++        // 秋天要先打贏黃巾才能進冬天（FirstYearAutumnGate）
++        await at(session, 1, 3, { clearedStageIds: [YELLOW] });
+         const result = await fastForwardSeasons(async () => {
+             await session.advanceSeason();
+             return { unveilings: [], agingEvents: [] };
+@@ -109,7 +110,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         assert.equals(1, session.gameTime.currentYear);
+     }));
+ 
+-    suite.test('敗後重打：不扣民心、不記通關、趙雲不陣亡；對照秋季敗北照扣', () => withFlag(true, async () => {
++    suite.test('敗後重打：不扣民心、不記通關、趙雲不陣亡；對照其他關敗北照扣', () => withFlag(true, async () => {
+         const session = await newGame();
+         await at(session, 1, 4);
+         const readMorale = (): number => (session as any)._cityEconomy.morale;
+@@ -123,8 +124,8 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         assert.isFalse(session.clearedStageIds.includes(RAID));
+         assert.isTrue(session.isWinterRaidDue());
+         assert.isTrue(session.roster.find((g) => g.id === 'zhao-yun')!.status !== 'dead');
+-        const autumn = await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: YELLOW });
+-        assert.isTrue(autumn.aftermath!.morale < 0, '其他關敗北仍扣民心');
++        const other = await session.recordBattle(['zhao-yun'], 'enemy-win', { stageId: 'encounter-001' });
++        assert.isTrue(other.aftermath!.morale < 0, '其他關敗北仍扣民心');
+     }));
+ 
+     suite.test('六少年都累垮：趙雲仍能帶隊迎戰；全員陣亡則不擋換季', () => withFlag(true, async () => {
+@@ -133,7 +134,7 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         const roster = session.roster;
+         roster.forEach((g) => { (g as any).vitality = 0; });
+         (session as any)._roster.replaceAll(roster);
+-        session.setStoryStage(stages().find((e) => e.id === YELLOW));
++        session.setStoryStage(stages().find((e) => e.id === 'encounter-001'));
+         assert.isFalse(session.checkSortieDeployable('zhao-yun').eligible);
+         session.setStoryStage(stages().find((e) => e.id === RAID));
+         assert.isTrue(session.checkSortieDeployable('zhao-yun').eligible);
+diff --git a/tests/FirstYearYouthAcademy.test.ts b/tests/FirstYearYouthAcademy.test.ts
+index dfcd7b5761..3781b09892 100644
+--- a/tests/FirstYearYouthAcademy.test.ts
++++ b/tests/FirstYearYouthAcademy.test.ts
+@@ -106,6 +106,9 @@ function ageLine(general: any): string {
+ /** 走真的換季（入學令由季結發放）到第二年春天；冬末沒人守城就照遊戲規則認輸 */
+ async function toSecondSpring(session: any): Promise<void> {
+     for (let i = 0; i < 4; i++) {
++        // 新流程秋天黃巾、冬天夜襲打贏才能往下走
++        const gate = session.seasonGateStageId();
++        if (gate) await session.recordBattle(['zhao-yun'], 'player-win', { stageId: gate });
+         if (i === 3) session.forfeitUndefendedYearEnd();
+         await session.advanceSeason();
+         await settle();
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+index 8e32b5960f..1330743bc1 100644
+--- a/tests/SeasonStoryEvents.test.ts
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -160,7 +160,7 @@ async function fastForwardLobby(storyEvents: unknown[] | undefined) {
+     for (const name of ['_refreshLobbyHallTopbar', '_refreshHallBoard', '_refreshDomestic', '_openSeasonChronicle', '_syncSeasonEventPopup', '_syncLineagePopup', '_openYearEndCeremony']) scene[name] = () => undefined;
+     const original = ServiceLoader.getInstance;
+     ServiceLoader.getInstance = (() => ({
+-        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, isWinterRaidDue: () => false },
++        session: { roster: [], gameTime: { currentYear: 6, currentSeason: 4, totalSeasonsElapsed: 23 }, seasonGateStageId: () => null },
+         event: { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } },
+         i18n: { t: (key: string) => key, tr: (key: string) => `[${key}]` },
+     })) as never;
+diff --git a/tests/YearEndDefense.test.ts b/tests/YearEndDefense.test.ts
+index fda2a3fe8a..2dc11f6775 100644
+--- a/tests/YearEndDefense.test.ts
++++ b/tests/YearEndDefense.test.ts
+@@ -205,7 +205,7 @@ export function createYearEndDefenseSuite(): TestSuite {
+         const lobby = readLobbySceneSources();
+         assert.isTrue(lobby.includes('if (this._isYearEndDefenseDue()) {'));
+         assert.isTrue(lobby.includes('void this._resumeYearEndRollover();'));
+-        assert.isTrue(lobby.includes('() => services().session.isWinterRaidDue() || this._isYearEndDefenseDue());'));
++        assert.isTrue(lobby.includes('() => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());'));
+         const bridge = readFileSync(join(__dirname, '..', 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
+         assert.isTrue(bridge.includes('setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player)'));
+     });
