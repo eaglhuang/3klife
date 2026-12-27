@@ -14,9 +14,9 @@
  *
  * Unity 對照：自訂 Selectable 的 ColorTint＋Animator 狀態機；主題＝ScriptableObject。
  */
-import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, Sprite, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
+import { _decorator, Color, Component, Graphics, JsonAsset, Label, Node, resources, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, v3, Widget } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
-import { BattleIconId, drawBattleIcon } from './BattleButtonIcons';
+import { BattleIconId, battleIconFramePath, battleIconPngSize, drawBattleIcon } from './BattleButtonIcons';
 import {
     BattleButtonState,
     BattleButtonTheme,
@@ -89,6 +89,24 @@ function rgba(c: readonly [number, number, number], a: number): Color {
 }
 
 const plateState = (state: BattleButtonState): MaterialState => (state === 'active' ? 'normal' : state);
+
+/**
+ * 圖示圖框快取（打包圖集 ui/battle-atlas/icon_<id>_<size>）。undefined＝還沒載；null＝載入失敗，之後一律走 Graphics。
+ * 與 PremiumKit 的素材快取一樣留到整個場次，不另外釋放。
+ */
+const iconFrames = new Map<string, SpriteFrame | null>();
+const iconFrameLoads = new Map<string, Promise<void>>();
+
+function ensureIconFrame(id: BattleIconId, size: number): Promise<void> {
+    const key = battleIconFramePath(id, size);
+    const pending = iconFrameLoads.get(key);
+    if (pending) return pending;
+    const load = services().resource.loadSpriteFrame(key)
+        .then((frame) => { iconFrames.set(key, frame ?? null); })
+        .catch(() => { iconFrames.set(key, null); });
+    iconFrameLoads.set(key, load);
+    return load;
+}
 
 @ccclass('BattleButtonStyle')
 export class BattleButtonStyle extends Component {
@@ -325,7 +343,7 @@ export class BattleButtonStyle extends Component {
         const look = battleButtonLook(this._opts.variant, this._skin, this._flags.active, this._opts.material);
         if (look && this._titanSpec) visual = this._inked(visual, this._titanSpec, look, state);
         else if (this._skin && this._art) this._plate.clear();
-        else this._drawPlate(visual);
+        else { if (this._plate) this._plate.enabled = true; this._drawPlate(visual); }
         this._dressTitan(look, state, gold, visual);
         this._paint(visual);
         if (this._bodyOpacity) this._bodyOpacity.opacity = Math.round(visual.opacity * 255);
@@ -376,7 +394,7 @@ export class BattleButtonStyle extends Component {
             sprite.node.setScale(scale, scale, 1);
             sprite.node.setPosition(px + pw / 2, py - sharedTheme.thickness + height / 2, 0);
             if (this._art) this._art.active = false;
-            this._plate?.clear();
+            if (this._plate) { this._plate.clear(); this._plate.enabled = false; }
             this._paint(this._inked(visual, spec, look, state));
         });
     }
@@ -465,6 +483,37 @@ export class BattleButtonStyle extends Component {
         const g = this._iconGfx;
         const id = this._opts.icon;
         if (!g || !id) return;
+        // 有對應尺寸的預畫圖就用 Sprite（同圖集、可合批）；還沒載到或沒有該尺寸就留 Graphics
+        const pngSize = battleIconPngSize(this._iconSizeResolved);
+        if (pngSize !== null) {
+            const frame = iconFrames.get(battleIconFramePath(id, pngSize));
+            if (frame) {
+                this._showIconSprite(g, frame, pngSize, v);
+                return;
+            }
+            if (frame === undefined) {
+                void ensureIconFrame(id, pngSize).then(() => { if (this.isValid) this._refresh(true); });
+            }
+        }
+        this._showIconGraphics(g, id, v);
+    }
+
+    /** 圖示改用預畫好的 Sprite（邊長比設計尺寸多 4，留給線頭；與 Graphics 版同一個中心） */
+    private _showIconSprite(g: Graphics, frame: SpriteFrame, size: number, v: BattleButtonVisual): void {
+        g.enabled = false;
+        const sprite = g.node.getComponent(Sprite) ?? g.node.addComponent(Sprite);
+        sprite.enabled = true;
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.type = Sprite.Type.SIMPLE;
+        sprite.spriteFrame = frame;
+        sprite.color = rgba(v.icon, 255);
+        g.node.getComponent(UITransform)!.setContentSize(size + 4, size + 4);
+    }
+
+    private _showIconGraphics(g: Graphics, id: BattleIconId, v: BattleButtonVisual): void {
+        const sprite = g.node.getComponent(Sprite);
+        if (sprite) sprite.enabled = false;
+        g.enabled = true;
         g.clear();
         // 手機版面把圖示放大兩三倍，線寬要跟著加粗，不然只剩髮絲線
         g.lineWidth = this._iconSizeResolved > 40 ? this._iconSizeResolved / 12 : 2.2;
