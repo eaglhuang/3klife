@@ -71,7 +71,7 @@ interface Capsule {
 export interface PodiumViewDeps {
     readonly font: Font | null;
     readonly t: CeremonyTranslate;
-    readonly loadAvatar: (portraitId: string) => Promise<SpriteFrame | null>;
+    readonly loadAvatar: (portraitId: string, gender?: 'M' | 'F') => Promise<SpriteFrame | null>;
     /** 點前三名頭像：回傳這次要說的感言文字（由宿主依榜名、名次與點擊次數挑句） */
     readonly onTapWinner: (rank: 1 | 2 | 3) => string;
     /** 點舞台空白處：跳到下一榜 */
@@ -422,7 +422,7 @@ export class CeremonyPodiumView {
         column.loadSeq += 1;
         const seq = column.loadSeq;
         column.avatar.spriteFrame = null;
-        void this._deps.loadAvatar(entry.portraitId ?? '').then((frame) => {
+        void this._deps.loadAvatar(entry.portraitId ?? '', entry.gender).then((frame) => {
             if (!frame || seq !== column.loadSeq || !column.avatar.node.isValid) return;
             column.avatar.sizeMode = Sprite.SizeMode.CUSTOM;
             column.avatar.spriteFrame = frame;
@@ -473,7 +473,7 @@ export class CeremonyPodiumView {
             capsule.label.node.setPosition(-26, 0, 0);
             capsule.scoreLabel.string = this._deps.t('ui.ceremony.podium.score', String(entry.score));
             capsule.avatar.spriteFrame = null;
-            void this._deps.loadAvatar(entry.portraitId ?? '').then((frame) => {
+            void this._deps.loadAvatar(entry.portraitId ?? '', entry.gender).then((frame) => {
                 if (!frame || !capsule.avatar.node.isValid || !capsule.node.active) return;
                 capsule.avatar.spriteFrame = frame;
                 capsule.avatar.node.getComponent(UITransform)?.setContentSize(28, 28);

@@ -155,7 +155,7 @@ export class AvatarFrame {
         this._mask.active = !!id && id === this._shownId;
         if (!id || id === this._shownId) return;
         this._shownId = null;
-        void loadGeneralAvatar(id).then((frame) => {
+        void loadGeneralAvatar(id, true, view.gender).then((frame) => {
             if (!frame || !this.node.isValid || seq !== this._seq) return;
             this._face.spriteFrame = frame;
             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);

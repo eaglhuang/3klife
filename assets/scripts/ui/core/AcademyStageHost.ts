@@ -6,6 +6,7 @@
  *
  * Unity 對照：像 composition root，把 Presenter 的介面接到實際的 MonoBehaviour。
  */
+import { generalGenderOf } from './GeneralAvatarLoader';
 import { assetManager, AudioClip, Node, SpriteFrame, UITransform } from 'cc';
 import { avatarCandidates, avatarPlaceholderPath, bustCandidates, loadFirstAvailableArtCandidate, resolveGeneralPortraitResources, type PortraitResourceTarget } from '../../core/systems/GeneralArtPaths';
 import type { AcademyStagePort } from './AcademyFlowController';
@@ -66,7 +67,8 @@ export function createAcademyStagePort<H extends AcademyStageSceneHost>(deps: Ac
             const own = target.portraitKey || (target.id.startsWith('child_') ? '' : target.id);
             return load([...(own ? bustCandidates(own) : []), resolved.primary, ...resolved.fallbacks]);
         },
-        avatar: (mentorId) => load([...avatarCandidates(mentorId), avatarPlaceholderPath()]),
+        avatar: async (mentorId) => load([...avatarCandidates(mentorId),
+            avatarPlaceholderPath(await generalGenderOf(mentorId).catch((): undefined => undefined))]),
         // 學府圖示：缺圖回 null（不退到人物佔位），由面板保留文字
         // 能力（stat）群組改讀五屬性共用圖示；其餘群組維持學府自己的對照表
         icon: (group, key) => loadAcademyIcon(group === 'stat' ? [statIconStem(key) ?? ''].filter(Boolean) : academyIconCandidates(group, key), deps.loadSpriteFrame),

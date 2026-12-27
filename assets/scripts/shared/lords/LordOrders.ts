@@ -51,6 +51,8 @@ export interface LordOrderSheet {
     readonly orders: readonly LordOrder[];
     /** 寫進紀錄，之後可重播、可查 */
     readonly source: { readonly brain: LordBrainKind; readonly version: string };
+    /** 出手時蓋上：局勢單雜湊與格式版本、規則版號、亂數種子 */
+    readonly stamp?: { readonly situationHash: number; readonly situationVersion: number; readonly rulesVersion: number; readonly seed: number };
 }
 
 /**

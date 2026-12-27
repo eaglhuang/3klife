@@ -18,7 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
  */
 import { _decorator, Button, Color, Label, Node, Sprite, UITransform, Vec3 } from 'cc';
 import { BATTLE_ART_TAG, portraitPathOf } from '../../core/systems/GeneralArtPaths';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { loadFemaleStandIn, loadGeneralAvatar } from '../core/GeneralAvatarLoader';
 import { EVENT_NAMES, Faction } from '../../core/config/Constants';
 import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
 import { services } from '../../core/managers/ServiceLoader';
@@ -408,7 +408,8 @@ export class BattleHUD extends UIPreviewBuilder {
             if (portraitPath !== fallbackPath) {
                 UCUFLogger.warn(LogCategory.UI, `[BattleHUD] ${side} portrait 載入失敗，退回 placeholder: ${portraitPath}`, error);
             }
-            return services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+            const female = generalId ? await loadFemaleStandIn(generalId).catch(() => null) : null;
+            return female ?? services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
         });
 
         const latestSeq = side === 'player' ? this._playerPortraitLoadSeq : this._enemyPortraitLoadSeq;

@@ -337,7 +337,7 @@ export class YearEndCeremonyPanel extends Component {
             this._view = new CeremonyPodiumView(this.stageNode, {
                 font: this.dialogueLabel?.font instanceof Font ? this.dialogueLabel.font : null,
                 t: (key, ...args) => this._t(key, ...args),
-                loadAvatar: (id) => loadGeneralAvatar(id || 'ceremony-guest', true),
+                loadAvatar: (id, gender) => loadGeneralAvatar(id || 'ceremony-guest', true, gender),
                 onTapWinner: (rank) => this.winnerSpeech(rank),
                 onTapStage: () => this.tapStage(),
             });
@@ -499,7 +499,7 @@ export class YearEndCeremonyPanel extends Component {
             slot.node.setPosition(slot.baseX, 0, 0);
             const sprite = slot.node.getComponent(Sprite);
             if (sprite) sprite.spriteFrame = null;
-            void loadGeneralAvatar(members[i].generalId, true).then((frame) => {
+            void loadGeneralAvatar(members[i].generalId, true, members[i].gender).then((frame) => {
                 if (!frame || !slot.node.isValid || seq !== this._crowdLoadSeq || !sprite) return;
                 // 先鎖 CUSTOM 再換圖，免得節點被撐成原圖大小
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;

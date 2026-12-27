@@ -19,6 +19,8 @@ export interface WorldLord {
     readonly playerRelation: number;
     /** 個性各軸 0～100 */
     readonly personality: Readonly<Record<string, number>>;
+    /** 不看交情也會動手（個性資料檔的 warAnyway） */
+    readonly warAnyway?: boolean;
 }
 
 export interface WorldState extends WorldTruth {
@@ -35,9 +37,9 @@ export interface LordRules {
     readonly maxOrders: number;
     readonly war: {
         readonly minFoodSeasons: number; readonly minTroopRatio: number; readonly maxFatigue: number;
-        readonly restSeasonsAfterWar: number; readonly needJustCause: boolean; readonly maxSimultaneousWars: number;
+        readonly restSeasonsAfterWar: number; readonly loserRestSeasons: number; readonly needJustCause: boolean; readonly maxSimultaneousWars: number;
     };
-    readonly pace: { readonly minSeasons: number };
+    readonly pace: { readonly minSeasons: number; readonly boldMinSeasons: number; readonly boldAggression: number; readonly boldCities: number };
     readonly exec: {
         readonly defenseBonus: number; readonly roundWinRatio: number; readonly loserLoss: number; readonly winnerLoss: number;
         readonly captureShare: number; readonly minWarTroops: number; readonly maxWarSeasons: number; readonly besiegeBonus: number;
@@ -45,8 +47,8 @@ export interface LordRules {
         readonly reclaimFood: number; readonly aidShare: number; readonly allyRelation: number; readonly allySeasons: number;
         readonly truceSeasons: number; readonly borderFriction: number; readonly fatiguePerWar: number; readonly fatigueRecover: number;
         readonly captiveChance: number; readonly deathChance: number;
-        readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number;
-        readonly upkeepFood: number; readonly desertShare: number;
+        readonly envoyRelation: number; readonly envoyMinRelation: number; readonly envoyMaxGrudge: number; readonly envoyCooldown: number;
+        readonly upkeepFood: number; readonly desertShare: number; readonly desertCap: number; readonly surrenderShare: number; readonly dominoRatio: number; readonly garrisonShare: number; readonly cityTroops: number; readonly cityFood: number; readonly cityGold: number;
     };
 }
 
