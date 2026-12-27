@@ -46,6 +46,15 @@ export function createChildMagistrateSuite(): TestSuite {
         assert.equals(120, domesticOutputFor('farming', null, 0.3).amount);
     });
 
+    suite.test('未滿 15 歲子嗣不可任縣令；舊存檔已任命的下季自動卸任', async () => {
+        const session = setup([general('founder', { pol: 90 }), child('kid', 50), { ...child('baby', 50), age: 0 }]);
+        session.startNewGame(3);
+        assert.isFalse(session.setMagistrate('baby'));
+        (session as unknown as { _magistrateUid: string | null })._magistrateUid = 'baby';
+        await session.advanceSeason();
+        assert.equals(null, session.magistrateUid);
+    });
+
     suite.test('只有存活子嗣可任縣令；任命後商業入帳含加成', async () => {
         const session = setup([general('founder', { pol: 90 }), child('kid', 50)]);
         session.startNewGame(3);

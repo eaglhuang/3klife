@@ -137,7 +137,7 @@ export class ServiceLoader {
     public readonly effect = new EffectSystem();
     public readonly buff = new BuffSystem();
     public readonly battle = new BattleSystem();
-    public readonly scene = new SceneManager();
+    public readonly scene: SceneManager = Object.assign(new SceneManager(), { canLeave: (): boolean => !this.session.battleSettling });
     public readonly game = new GameManager();
     /** 長局主迴圈：季度推進、武將增齡、玩家存檔（PROG-2-0021） */
     public readonly session = new GameSession();

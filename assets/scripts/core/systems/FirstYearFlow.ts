@@ -105,8 +105,8 @@ export const FIRST_YEAR_ZUMAO_CARD = {
  */
 /** 祖念／祖晴平常叫玩家「當家的」（定案 12/27）：原本叫爹的親子談話換成這組鍵 */
 export const ENTRUSTED_PENDING_TEXT: Readonly<Record<string, string>> = {
-    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借當家的的錢買糖。」',
-    'child.talk.line2.dangjia': '孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的的零食有多重。」你默默把糖罐抱緊。',
+    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想跟當家的借錢買糖。」',
+    'child.talk.line2.dangjia': '孩子說：「老師說曹沖稱象很聰明，那我來稱稱當家的零食有多重。」你默默把糖罐抱緊。',
     'child.talk.line3.dangjia': '孩子認真地問：「劉備三顧茅廬才請到人，當家的要不要也三顧我的房間，請我出來吃飯？」',
 };
 

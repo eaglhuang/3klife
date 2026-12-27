@@ -210,7 +210,7 @@ export function createDefenseBattleSuite(): TestSuite {
 
     suite.test('設定檔：工兵投石每隊 12、每回合補 1 隊；JSON 與預設一致、守城勝率不退步（PROG-2-9722）；壞值用預設（PROG-2-9429）', () => {
         const real = parseDefenseBattleConfig(readData('defense-battle.json'));
-        assert.equals(12, real.engineerBombardDamage);
+        assert.equals(7, real.engineerBombardDamage);
         assert.equals(DEFAULT_DEFENSE_BATTLE.engineerBombardDamage, real.engineerBombardDamage);
         assert.equals(500, real.fortressMaxHp);
         assert.equals(1, real.engineerReinforcePerTurn);

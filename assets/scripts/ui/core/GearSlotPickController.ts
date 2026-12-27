@@ -75,6 +75,13 @@ export class GearSlotPickController {
     }
 
     /** 開啟某一格，重新列出可放入的裝備。 */
+    /** 這格有沒有東西可看：身上穿著，或倉庫裡有放得進來的裝備（舊存檔） */
+    public hasGearFor(slot: EquipSlot): boolean {
+        const records = this._deps.records();
+        const uid = this._deps.generalUid();
+        return hasEquippedInSlot(records, uid, slot) || buildGearPickerRows(records, uid, slot).length > 0;
+    }
+
     public open(slot: EquipSlot): void {
         this._slot = slot;
         this._message = '';

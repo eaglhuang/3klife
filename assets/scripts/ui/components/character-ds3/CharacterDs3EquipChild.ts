@@ -9,6 +9,7 @@
 import { Button, Node, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
+import { services } from '../../../core/managers/ServiceLoader';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
 import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
@@ -62,6 +63,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
 
     private _openGearPick(slot: EquipSlot): void {
         if (!this._gearPick) return;
+        // 一般裝備還沒有取得來源：沒東西可選就只提示，不開選取面板
+        if (!this._gearPick.hasGearFor(slot)) {
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.mount.notOpen', '此功能尚未開放'), duration: 2 });
+            return;
+        }
         this._gearPick.open(slot);
         this._renderGearPick();
     }
@@ -107,7 +113,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
             this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
-            this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, card?.name ?? '');
+            const soon = slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
+            this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, soon ? services().i18n.tr('ui.academy.ux.deck_locked_slot', '尚未開放') : card?.name ?? '');
             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
             this._setLabelText(`EquipRarity_${slot}`, '');
             this._setLabelText(`EquipPlus_${slot}`, '');

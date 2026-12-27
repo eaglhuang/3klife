@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { TestSuite, assert } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
-import { battleResumeEnabled, setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
+import { BATTLE_RESUME_DEFAULT_ON, battleResumeEnabled, setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
@@ -102,7 +102,7 @@ export function createBattleResumeFix2Suite(): TestSuite {
         try {
             g.location = { search: '?battleResume=1' };
             setPreviewUrlSwitches(false);
-            assert.isFalse(battleResumeEnabled());
+            assert.equals(BATTLE_RESUME_DEFAULT_ON, battleResumeEnabled());
             setPreviewUrlSwitches(true);
             assert.isTrue(battleResumeEnabled());
         } finally { setPreviewUrlSwitches(false); g.location = before; }

@@ -4,6 +4,7 @@
  *
  * Unity 對照：把 Service 注入 Presenter 的 Installer。
  */
+import { isUnderOfficeAge } from '../../core/systems/BattleRoster';
 import type { GameSession } from '../../core/managers/GameSession';
 import { isDescendant } from '../../core/systems/ChildMagistrate';
 import type { DomesticUxTuning } from '../../core/systems/DomesticGovernorView';
@@ -47,7 +48,7 @@ export function domesticSessionDeps(session: GameSession, hooks: DomesticSession
             return result.ok ? result.efficiency : 0;
         },
         magistrateCandidates: () => alive()
-            .filter((general) => isDescendant(general as { fatherId?: string; motherId?: string }))
+            .filter((general) => isDescendant(general as { fatherId?: string; motherId?: string }) && !isUnderOfficeAge(general.age))
             .map((general) => ({ id: general.id, name: general.name, pol: session.domesticStatsOf(general).pol })),
         magistrateUid: () => session.magistrateUid,
         setMagistrate: (uid) => {
