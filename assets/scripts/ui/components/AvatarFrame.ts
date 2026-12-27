@@ -90,7 +90,6 @@ export class AvatarFrame {
     private readonly _level: Label;
     private readonly _name: Label;
     private _size = 0;
-    private _seq = 0;
     private _shownId: string | null = null;
     private _dim = false;
     private _tap: AvatarFrameTap | null = null;
@@ -130,7 +129,6 @@ export class AvatarFrame {
     }
 
     public render(view: Readonly<AvatarFrameView>): void {
-        const seq = ++this._seq;
         const dim = !!view.dim;
         this._dim = dim;
         const nameOn = !!view.name && (view.nameOverlay ?? T.name.defaultOverlay);
@@ -153,16 +151,18 @@ export class AvatarFrame {
         // 頭像
         this._face.color = shade('#ffffff', dim);
         const id = view.generalId;
-        this._mask.active = !!id && id === this._shownId;
         if (!id) {
-            this._shownId = null;
-            this._face.spriteFrame = null;
-            dropBorrow(this._face.node);
+            this._releaseFace();
+            return;
         }
-        if (!id || id === this._shownId) return;
-        this._shownId = null;
+        if (id === this._shownId) {
+            this._mask.active = true;
+            return;
+        }
+        // 換人：舊圖先還；晚到的結果由 borrowInto 作廢並當場還
+        this._releaseFace();
         void borrowInto(this._face.node, () => borrowGeneralAvatar(id, true, view.gender)).then((frame) => {
-            if (!frame || !this.node.isValid || seq !== this._seq) return;
+            if (!frame || !this.node.isValid) return;
             this._face.spriteFrame = frame;
             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);
             this._shownId = id;
@@ -188,12 +188,16 @@ export class AvatarFrame {
 
     /** 收起時呼叫：放開頭像與點擊，不影響共用資源 */
     public clear(): void {
-        this._seq += 1;
+        this._releaseFace();
+        this.setTap(null);
+    }
+
+    /** 歸還目前頭像並作廢尚未完成的載入（換人、清空、收起共用） */
+    private _releaseFace(): void {
         this._shownId = null;
         this._face.spriteFrame = null;
         dropBorrow(this._face.node);
         this._mask.active = false;
-        this.setTap(null);
     }
 
     private _onPressStart(): void {

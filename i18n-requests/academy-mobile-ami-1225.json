@@ -1,0 +1,19 @@
+{
+  "task": "academy-mobile-ami-1225",
+  "requests": [
+    {
+      "key": "ui.academy.mobile.ami_name",
+      "zhTW": "阿米",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "學府修業頁：阿米引導泡泡上的名字（實拍 1228a 分鏡）"
+    },
+    {
+      "key": "life.find.name.ami",
+      "zhTW": "阿米",
+      "screen": "academy",
+      "maxWidth": 4,
+      "note": "共用武將圖讀取器缺圖時寫的名字（阿米沒有立繪）"
+    }
+  ]
+}

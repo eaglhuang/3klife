@@ -169,6 +169,8 @@ export interface AcademySessionInput {
     mentorName: string | null;
     /** 教官（或武將）這一句台詞，已由呼叫端取好文字 */
     dialogue: string;
+    /** 這一句是誰說的；'ami'＝阿米（泡泡上畫阿米的頭像與名字），沒給＝學生台詞維持原樣 */
+    dialogueSpeaker?: 'ami';
     /** 能否訓練（修習）；本週已做過或不能操作時為 false */
     canTrain: boolean;
     /** 能否休息 */
@@ -180,9 +182,9 @@ export interface AcademySessionInput {
 }
 
 /** 由流程控制器的唯讀快照（AcademySessionReadout 的結構）換成畫面輸入；快照為 null 時給安全預設 */
-export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; canTrain: boolean; canRest: boolean; restEnergyOnly?: boolean; extra?: AcademySessionExtra } | null): AcademySessionInput {
+export function academySessionInputOf(r: { seasonNo: number; currentWeek: number; mentorName: string | null; lineText: string; lineSpeaker?: 'ami'; canTrain: boolean; canRest: boolean; restEnergyOnly?: boolean; extra?: AcademySessionExtra } | null): AcademySessionInput {
     if (!r) return { seasonNo: 1, currentWeek: 1, mentorName: null, dialogue: '', canTrain: false, canRest: false };
-    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, canTrain: r.canTrain, canRest: r.canRest, ...(r.restEnergyOnly ? { restEnergyOnly: true } : {}), ...(r.extra ? { extra: r.extra } : {}) };
+    return { seasonNo: r.seasonNo, currentWeek: r.currentWeek, mentorName: r.mentorName, dialogue: r.lineText, ...(r.lineSpeaker ? { dialogueSpeaker: r.lineSpeaker } : {}), canTrain: r.canTrain, canRest: r.canRest, ...(r.restEnergyOnly ? { restEnergyOnly: true } : {}), ...(r.extra ? { extra: r.extra } : {}) };
 }
 
 export interface SessionWeekView { label: string; stateLabel: string; state: SessionWeekState }
@@ -194,6 +196,8 @@ export interface AcademySessionPageView {
     weeks: SessionWeekView[];
     speakerLabel: string;
     dialogue: string;
+    /** 泡泡的說話者（'ami'＝阿米）；原樣帶入輸入 */
+    dialogueSpeaker?: 'ami';
     rest: SessionButtonView;
     train: SessionButtonView;
     leave: SessionButtonView;
@@ -232,6 +236,7 @@ export function academySessionPageView(input: AcademySessionInput, lookup: Sessi
             ? t('ui.academy.session.mentor', '教官：{0}', input.mentorName)
             : t('ui.academy.session.mentor_none', '無教官'),
         dialogue: input.dialogue,
+        ...(input.dialogueSpeaker ? { dialogueSpeaker: input.dialogueSpeaker } : {}),
         rest: {
             label: t('ui.academy.session.btn_rest', '休息')
                 + (input.restEnergyOnly ? `\n${t('ui.academy.flow.sess.rest_energy_only', '心情普通時只回體力')}` : ''),

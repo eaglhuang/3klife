@@ -1,6 +1,6 @@
 // @spec-source → 見 docs/cross-reference-index.md
 import { _decorator, Button, Color, input, Input, Label, Node, Tween, tween, UITransform, UIOpacity, Vec3, Widget } from "cc";
-import { TOAST_FADE_SEC, TOAST_RISE_PX, keepBracketsTogether, toastHoldSec, toastUnitsPerLine } from '../../core/systems/ToastMotion';
+import { TOAST_FADE_SEC, TOAST_RISE_PX, toastHoldSec } from '../../core/systems/ToastMotion';
 import { TOAST_PLACEMENT, ToastLevel, canDismissImportant, importantHoldSec, isAcademyMobileToastOn, TOAST_KEEP_CLEAR, ToastObstacle, toastBelowBoard, toastBelowHeader, toastClauseBreak, fitToastLines, TOAST_MAX_LINES, toastLevelOf, toastOffsetFromCenter } from '../../core/systems/ToastPlacement';
 import { services } from "../../core/managers/ServiceLoader";
 import { UIPreviewBuilder } from "../core/UIPreviewBuilder";
@@ -40,6 +40,10 @@ const TOAST_FONT_MIN_CSS = 14;
 /** 窄版提示條離兩側任務列各留多少（含底板外框） */
 const TOAST_WIDTH_CSS = 340;
 const TOAST_PAD = 40;
+/** 學府手機版快訊：字級下限 22（CSS px，等同 720 寬設計下的 22）、最多兩行、內距 16 CSS px */
+const ACADEMY_TOAST_FONT_CSS = 22;
+const ACADEMY_TOAST_MAX_LINES = 2;
+const ACADEMY_TOAST_PAD_CSS = 16;
 const TOAST_BOARD_GAP = 20;
 
 function findShown(node: Node, name: string): Node | null {
@@ -218,6 +222,8 @@ export class ToastMessage extends UIPreviewBuilder {
   }
 
   public async show(message: string, duration?: number, options?: ToastOptions): Promise<void> {
+    // 學府手機版：沒有內容就整條不畫
+    if (!options?.blocking && isAcademyMobileToastOn() && !message.trim()) return;
     // blocking 模式：顯示全螢幕擋板 + 置中文字，跳過一般 toast 流程
     if (options?.blocking) {
       this._activeToastKey = options.key ?? null;
@@ -276,7 +282,6 @@ export class ToastMessage extends UIPreviewBuilder {
     if (lblNode) {
         const lbl = lblNode.getComponent(Label);
         if (lbl) {
-            if (isAcademyMobileToastOn()) lbl.string = keepBracketsTogether(message, this._unitsPerLine(lblNode, lbl));
             if (options?.color) lbl.color = options.color;
         }
     }
@@ -415,11 +420,19 @@ export class ToastMessage extends UIPreviewBuilder {
     if (!label || !text || !bar || !host) return;
     this._specSize ??= { width: bar.width, height: bar.height, textWidth: text.width, textHeight: text.height, font: label.fontSize, lineHeight: label.lineHeight };
     if (isAcademyMobileToastOn()) {
+      // 學府手機版：字級至少 22 CSS px、最多兩行（超過截斷加…），條高跟著行數變
       const spec = this._specSize;
-      bar.setContentSize(spec.width, spec.height);
-      text.setContentSize(spec.textWidth, spec.textHeight);
-      label.fontSize = spec.font;
-      label.lineHeight = spec.lineHeight;
+      const css = Math.max(0.01, currentScreenCssScale());
+      const font = Math.max(1, Math.ceil(ACADEMY_TOAST_FONT_CSS / css));
+      const inner = spec.textWidth;
+      const { lines } = fitToastLines([font], ACADEMY_TOAST_MAX_LINES, (size) => toastClauseBreak(message, Math.floor(inner / size) - 1) ?? balancedLines(message, inner, size));
+      const lineHeight = Math.ceil(font * 1.4);
+      const count = lines.split('\n').length;
+      bar.setContentSize(spec.width, count * lineHeight + Math.ceil(ACADEMY_TOAST_PAD_CSS / css));
+      text.setContentSize(inner, count * lineHeight);
+      label.fontSize = font;
+      label.lineHeight = lineHeight;
+      label.string = lines;
       return;
     }
     const css = Math.max(0.01, currentScreenCssScale());
@@ -529,12 +542,6 @@ export class ToastMessage extends UIPreviewBuilder {
       .to(TOAST_FADE_SEC / 2, { opacity: 0 })
       .call(() => this._advance())
       .start();
-  }
-
-  /** 一行大約放得下幾個全形字：Label 寬度 ÷（字級＋字距） */
-  private _unitsPerLine(node: Node, lbl: Label): number {
-    const width = node.getComponent(UITransform)?.width ?? 0;
-    return toastUnitsPerLine(width, lbl.fontSize, lbl.spacingX);
   }
 
   private _stopRise(): void {

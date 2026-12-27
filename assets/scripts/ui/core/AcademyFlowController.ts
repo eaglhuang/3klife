@@ -204,6 +204,8 @@ export interface AcademySessionReadout {
     mentorName: string | null;
     /** 目前修業台詞泡泡的句子（空字串＝沒有） */
     lineText: string;
+    /** 泡泡的說話者；'ami'＝阿米（入學歡迎句），沒有就不給 */
+    lineSpeaker?: 'ami';
     /** 已選中的課程（修習要用的 targetStat）；沒選為 null */
     selected: AcademyStatKey | null;
     canRest: boolean;
@@ -268,6 +270,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     lookup(): AcademyFlowTextLookup;
     /** seconds 沒給＝照接線端預設 */
     toast(message: string, seconds?: number): void;
+    /** 收掉目前的快訊（讀取中的提示讀完要收，不留在畫面上） */
+    hideToast?(): void;
     // 資料來源
     /** 第一年改造：還沒開放入學的人（不列入可選名單） */
     enrollNotYet?(childId: string): boolean;
@@ -525,6 +529,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     private _courseBias: AcademyStatKey | null = null;
     /** 修業畫面台詞泡泡目前的句子；空字串＝不顯示 */
     private _line = '';
+    /** 目前泡泡台詞的說話者（'ami'＝入學歡迎句；每次 _sayLine 重設） */
+    private _lineSpeaker: 'ami' | undefined = undefined;
     /** 最近講過的台詞（舊到新） */
     private _spoken: string[] = [];
     private _lineKind: AcademyLineEvent['kind'] | null = null;
@@ -676,9 +682,12 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         } catch (err) {
             // 讀取失敗（網路、存檔）：給玩家一句白話，不讓入口無聲卡住
             console.warn('[AcademyFlow] 讀取學府資料失敗', err);
+            this._deps.hideToast?.();
             this._deps.toast(this._t('sess.err.generic'));
             return;
         }
+        // 讀完就收掉「讀取中」，不讓它停在畫面上
+        this._deps.hideToast?.();
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
     }
@@ -912,7 +921,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const governing = !!child && this._deps.isGovernor?.(child.id) === true;
         const blockNotice = governing ? this._t('enroll.err.governor')
             : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
-            : blockReason === 'no_token' ? this._t('enroll.need_token_season')
+            : blockReason === 'no_token' ? this._t('enroll.need_token_next_season')
             : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
@@ -1035,7 +1044,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             this._picked = [];
             this._line = '';
             await this._sayLine({ kind: 'enroll' });
-            if (welcome) this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body);
+            if (welcome) { this._line = guideTextOf(this._lookup, welcome.bodyKey, welcome.zhTW.body); this._lineSpeaker = 'ami'; }
             this._deps.toast(this._t('enroll.done', child.name, academyNameOf(this._lookup, AcademyId.YINGCHUAN)), 1.5);
             const enrolled = this._snapshot();
             if (enrolled) this._reportTermTheme({ ...enrolled, termThemeId: undefined }, enrolled);
@@ -1916,6 +1925,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
      */
     private async _sayLine(event: AcademyLineEvent): Promise<boolean> {
         this._line = '';
+        this._lineSpeaker = undefined;
         const bank = this._deps.lineBank;
         const record = this._store.read();
         if (!bank || !record) return false;
@@ -2958,6 +2968,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             currentWeek: cal.currentWeek,
             mentorName: yingchuanStateOf(snap as AcademyStateSnapshot).mentors[0]?.name ?? null,
             lineText: this._line,
+            ...(this._line && this._lineSpeaker ? { lineSpeaker: this._lineSpeaker } : {}),
             selected: this._selected,
             canRest: idle,
             restEnergyOnly: restEnergyOnly(snap.mood),

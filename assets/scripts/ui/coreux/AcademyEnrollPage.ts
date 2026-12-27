@@ -8,7 +8,7 @@
 import { Node } from 'cc';
 import { AvatarFrame } from '../components/AvatarFrame';
 import { resolveGachaArtId, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
-import { borrowInto } from '../core/AvatarBorrows';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { academyEnrollWideScreen } from './AcademyEnrollWideLayout';
 import { academyEnrollMobileScreen, type AcademyEnrollPageData, type EnrollAvatar } from './AcademyEnrollMobileLayout';
 import type { UxFrame, UxItem } from './UxDraw';
@@ -100,7 +100,10 @@ export class AcademyEnrollPage {
             frame.node.setPosition((a.x + a.size / 2 - frameInfo.w / 2) * k, (frameInfo.h / 2 - a.y - a.size / 2) * k, 0);
             void resolveGachaArtId(a.info.generalId).then(async (artId) => {
                 // 借著探一下有沒有圖；綁在框節點上，換人或銷毀時還
-                if (!await borrowInto(frame.node, () => borrowGeneralAvatar(artId, false), 'probe') || seq !== this._seq || !frame.node.isValid) return;
+                const found = await borrowInto(frame.node, () => borrowGeneralAvatar(artId, false), 'probe');
+                if (seq !== this._seq || !frame.node.isValid) return;
+                // 這一格換成沒有圖的人：上一位的圖也要還
+                if (!found) { dropBorrow(frame.node, 'probe'); frame.clear(); return; }
                 frame.node.active = true;
                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false });
             }).catch(() => undefined);
