@@ -36,8 +36,10 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly standInName?: string;
     /** 旁白的中文後備（只有帶 standInName 的卡用） */
     readonly bodyZh?: string;
-    /** 台詞鍵：翻譯表沒收到就整句不顯示 */
+    /** 台詞鍵：翻譯表沒收到就用同位置的 lineZh，兩者都沒有就整句不顯示 */
     readonly lineKeys?: readonly string[];
+    /** 台詞的中文後備，順序同 lineKeys */
+    readonly lineZh?: readonly string[];
 }
 
 /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
