@@ -1,0 +1,146 @@
+diff --git a/tests/SceneEnableSmoke.test.ts b/tests/SceneEnableSmoke.test.ts
+new file mode 100644
+index 000000000..8a87a9c1e
+--- /dev/null
++++ b/tests/SceneEnableSmoke.test.ts
+@@ -0,0 +1,38 @@
++/**
++ * 場景打得開：大廳、戰場、讀取頁、大街在假引擎裡跑生命週期，不可有「用了沒 import 的名字」這類錯。
++ * 守得到：各場景 onLoad／onEnable／start 直接拋出的錯、執行到的段落裡任何 ReferenceError。
++ * 守不到（假引擎缺件，跑到一半停）：大廳 start 停在 _createGeneralListController、戰場 start 停在 ensureDeployPanelRuntime。
++ */
++import { execFileSync } from 'child_process';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++let cached: string | null = null;
++function run(): string {
++    if (cached !== null) return cached;
++    const root = path.resolve(__dirname, '..');
++    cached = execFileSync(process.execPath, [require.resolve('ts-node/dist/bin.js'), '--transpile-only',
++        '-r', './tests/register-cc-test-stub.js', '-r', './tests/register-tsconfig-test-paths.js',
++        '--project', 'tsconfig.test.json', 'tests/scene-smoke/run.ts'], { cwd: root, encoding: 'utf8', timeout: 180000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
++    return cached;
++}
++
++export function createSceneEnableSmokeSuite(): TestSuite {
++    const suite = new TestSuite('SceneEnableSmoke (場景打得開)');
++    const lines = (): string[] => run().split('\n');
++
++    suite.test('各場景生命週期不直接拋錯', () => {
++        const bad = lines().filter((l) => /^(ERR|LOAD ERR) /.test(l));
++        assert.equals('', bad.join('\n').slice(0, 600), '拋錯的場景');
++        for (const need of ['ok LobbyScene onEnable', 'ok LobbyScene start', 'ok BattleScene start', 'ok openStreet', 'ok lineBlocked']) {
++            assert.equals(true, lines().some((l) => l.startsWith(need)), need);
++        }
++    });
++
++    suite.test('跑到的段落沒有 ReferenceError（indexedDB 除外：假引擎本來就沒有）', () => {
++        const bad = lines().filter((l) => /ReferenceError|is not defined/.test(l) && !l.includes('indexedDB'));
++        assert.equals('', bad.join('\n').slice(0, 600), 'ReferenceError');
++    });
++
++    return suite;
++}
+diff --git a/tests/scene-smoke/run.ts b/tests/scene-smoke/run.ts
+new file mode 100644
+index 000000000..060be76f1
+--- /dev/null
++++ b/tests/scene-smoke/run.ts
+@@ -0,0 +1,96 @@
++// 場景開啟煙霧腳本：在假引擎裡真的跑各場景的生命週期。由 SceneEnableSmoke.test.ts 另開行程執行（會改全域假件）。
++// @ts-nocheck
++const errs: string[] = [];
++process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name + ': ' + e?.message + ' @ ' + String(e?.stack).split('\n').find((l) => l.includes('assets'))?.trim()));
++(async () => {
++    const cc: any = require('cc');
++    cc.Enum = (o: any) => o;
++    cc.Button.EventType = { CLICK: 'click' };
++    cc.Button.Transition = { NONE: 0, COLOR: 1, SPRITE: 2, SCALE: 3 };
++    Object.defineProperty(cc.Node.prototype, 'parent', { configurable: true, get() { return this._parent ?? null; }, set(p: any) { const o = this._parent; if (o === p) return; if (o) o.children = o.children.filter((c: any) => c !== this); this._parent = p; if (p && !p.children.includes(this)) p.children.push(this); } });
++    cc.Color.prototype.fromHEX = function (this: any) { return this; };
++    cc.Color.prototype.toHEX = () => 'ffffff';
++    cc.primitives = { box: () => ({}), quad: () => ({}) };
++    cc.Color.prototype.clone = function (this: any) { return new cc.Color(this.r, this.g, this.b, this.a); };
++    cc.Color.prototype.set = function (this: any, v: any) { Object.assign(this, v); return this; };
++    Object.assign(cc.Color, { WHITE: new cc.Color(), BLACK: new cc.Color(0, 0, 0), GRAY: new cc.Color(128, 128, 128), TRANSPARENT: new cc.Color(0, 0, 0, 0) });
++    cc.Texture2D = class { static PixelFormat = { RGBA8888: 35 }; static Filter = {}; static WrapMode = {}; width = 1; height = 1; reset() {} uploadData() {} setFilters() {} setWrapMode() {} addRef() {} decRef() {} destroy() {} };
++    cc.SpriteFrame = class { texture: any = null; rect = { width: 1, height: 1 }; originalSize = { width: 1, height: 1 }; addRef() { return this; } decRef() {} destroy() {} clone() { return new cc.SpriteFrame(); } };
++    cc.ImageAsset = class { addRef() {} decRef() {} };
++    cc.utils = { MeshUtils: { createMesh: () => ({ destroy() {} }) }, createMesh: () => ({ destroy() {} }) };
++    const U = cc.UITransform.prototype;
++    Object.assign(U, { setAnchorPoint() {}, convertToNodeSpaceAR(v: any) { return new cc.Vec3(v?.x, v?.y); }, convertToWorldSpaceAR(v: any) { return new cc.Vec3(v?.x, v?.y); }, getBoundingBox() { return new cc.Rect(); }, getBoundingBoxToWorld() { return new cc.Rect(); }, isHit: () => false });
++    Object.defineProperty(U, 'contentSize', { get() { return { width: this.width ?? 0, height: this.height ?? 0 }; }, set(v: any) { this.width = v.width; this.height = v.height; }, configurable: true });
++    Object.defineProperty(U, 'anchorPoint', { value: { x: 0.5, y: 0.5 }, writable: true, configurable: true });
++    Object.assign(cc.Widget.prototype, { updateAlignment() {} });
++    cc.Material = class { initialize() {} setProperty() {} getProperty() { return null; } recompileShaders() {} destroy() {} addRef() {} decRef() {} passes = []; };
++    cc.EffectAsset = class { static get() { return {}; } };
++    Object.assign(cc.Label, { CacheMode: { NONE: 0, BITMAP: 1, CHAR: 2 } });
++    const asset = () => ({ addRef() { return this; }, decRef() { return this; }, width: 64, height: 64, rect: { x: 0, y: 0, width: 64, height: 64 }, originalSize: { width: 64, height: 64 }, texture: {}, getRect() { return this.rect; }, getOriginalSize() { return this.originalSize; }, clone() { return asset(); } });
++    const realLoad = cc.resources.load;
++    cc.resources.load = (path: string, a?: any, b?: any) => realLoad(path, a, (err: any, v: any) => { const cb = typeof b === 'function' ? b : a; if (typeof cb === 'function') cb(err, v ?? asset()); });
++    cc.resources.getInfoWithPath = () => ({});
++    cc.Layout = class extends cc.Component { static Type = { NONE: 0, HORIZONTAL: 1, VERTICAL: 2, GRID: 3 }; static ResizeMode = { NONE: 0, CONTAINER: 1, CHILDREN: 2 }; static AxisDirection = { HORIZONTAL: 0, VERTICAL: 1 }; static VerticalDirection = { BOTTOM_TO_TOP: 0, TOP_TO_BOTTOM: 1 }; static HorizontalDirection = { LEFT_TO_RIGHT: 0, RIGHT_TO_LEFT: 1 }; static Constraint = { NONE: 0, FIXED_ROW: 1, FIXED_COL: 2 }; };
++    cc.ScrollView = class extends cc.Component { static EventType = { SCROLLING: 'scrolling' }; scrollToTop() {} scrollToBottom() {} scrollToLeft() {} stopAutoScroll() {} };
++    cc.Mask = class extends cc.Component { static Type = { RECT: 0, ELLIPSE: 1, GRAPHICS_RECT: 0, GRAPHICS_STENCIL: 1, SPRITE_STENCIL: 3 }; };
++    cc.EditBox = class extends cc.Component { static InputMode = {}; static InputFlag = {}; static KeyboardReturnType = {}; static EventType = {}; };
++    cc.ProgressBar = class extends cc.Component { static Mode = { HORIZONTAL: 0, VERTICAL: 1, FILLED: 2 }; };
++    const N = cc.Node.prototype;
++    const def = (o: any, k: string, v: any) => { if (!(k in o)) o[k] = v; };
++    def(N, 'addChild', function (this: any, c: any) { c.parent = this; });
++    def(N, 'insertChild', function (this: any, c: any) { c.parent = this; });
++    def(N, 'setParent', function (this: any, p: any) { p?.addChild(this); });
++    for (const k of ['setPosition', 'setScale', 'setSiblingIndex', 'setRotationFromEuler', 'setContentSize', 'destroy', 'destroyAllChildren', 'removeFromParent', 'removeAllChildren', 'removeChild', 'once', 'walk']) def(N, k, () => {});
++    def(N, 'getSiblingIndex', () => 0); def(N, 'getComponents', () => []); def(N, 'getComponentInChildren', () => null); def(N, 'getComponentsInChildren', () => []); def(N, 'getPosition', () => new cc.Vec3()); def(N, 'hasEventListener', () => false);
++    Object.defineProperty(N, 'isValid', { value: true, writable: true });
++    N.position = new cc.Vec3(); N.scale = new cc.Vec3(1, 1, 1); N.worldPosition = new cc.Vec3();
++    const root = new cc.Node('SceneRoot');
++    cc.director = { getScene: () => root, on() {}, off() {}, once() {}, loadScene() { return true; }, preloadScene() {}, addPersistRootNode() {}, isPersistRootNode: () => false, getTotalFrames: () => 1, getDeltaTime: () => 0.016, getScheduler: () => ({ schedule() {}, unschedule() {} }), root: null };
++    cc.view.getCanvasSize = () => ({ width: 1920, height: 1080 }); cc.view.getDevicePixelRatio = () => 1;
++    for (const k of ['setResolutionPolicy', 'setDesignResolutionSize', 'resizeWithBrowserSize', 'setResizeCallback']) def(cc.view, k, () => {});
++    def(cc.view, 'getViewportRect', () => ({ x: 0, y: 0, width: 1920, height: 1080 })); def(cc.view, 'getScaleX', () => 1); def(cc.view, 'getScaleY', () => 1);
++    def(cc.resources, 'getInfoWithPath', () => null); def(cc.resources, 'get', () => null); def(cc.resources, 'preload', () => {}); def(cc.resources, 'preloadDir', () => {});
++    cc.game = { on() {}, off() {}, once() {}, restart() {}, frameRate: 60, canvas: null, addPersistRootNode() {} };
++    cc.screen = { windowSize: { width: 1920, height: 1080 }, on() {}, off() {}, devicePixelRatio: 1 };
++    const C0 = cc.Component.prototype;
++    for (const k of ['schedule', 'scheduleOnce', 'unschedule', 'unscheduleAllCallbacks']) def(C0, k, () => {});
++    def(C0, 'getComponent', function (this: any, t: any) { return this.node?.getComponent(t); }); def(C0, 'addComponent', function (this: any, t: any) { return this.node.addComponent(t); });
++    Object.defineProperty(C0, 'isValid', { value: true, writable: true });
++    for (const k of ['error', 'warn']) { const o = console[k]; console[k] = (...a: any[]) => { const e = a.find((x) => x instanceof Error); errs.push('log ' + String(a[0]).slice(0, 90) + (e ? ' ' + e.name + ': ' + e.message + ' @ ' + String(e.stack).split('\n').find((l) => l.includes('assets'))?.trim() : ' ' + a.slice(1).join(' ').slice(0, 100))); }; }
++    const { services } = require('../../assets/scripts/core/managers/ServiceLoader');
++    try { services().initialize(); services().resource.loadJson = async (p: string) => { const f = require('path').join('assets/resources', p + '.json'); return require('fs').existsSync(f) ? JSON.parse(require('fs').readFileSync(f, 'utf8')) : null; }; } catch (e: any) { console.log('ERR services', e.message); }
++    for (const [name, path] of [['LobbyScene', 'ui/scenes/LobbyScene'], ['BattleScene', 'battle/views/BattleScene'], ['LoadingScene', 'ui/scenes/LoadingScene'], ['LifeProtoScene', 'ui/life/cocos/LifeProtoScene']] as const) {
++        try {
++            const C = require('../../assets/scripts/' + path)[name];
++            const scene = new cc.Node('Scene'); const node = new cc.Node('Canvas'); node.parent = scene;
++            const c = node.addComponent(C);
++            for (const m of ['onLoad', 'onEnable', 'start']) {
++                if (typeof c[m] !== 'function') continue;
++                try { await Promise.race([c[m](), new Promise((r) => setTimeout(r, 8000).unref())]); console.log('ok', name, m); }
++                catch (e: any) { console.log('ERR', name, m, e.name, e.message, String(e.stack).split('\n').filter((l) => l.includes('assets')).slice(0, 3).join(' | ')); }
++            }
++        } catch (e: any) { console.log('LOAD ERR', name, e.message, String(e.stack).split('\n').slice(1, 4).join(' | ')); }
++    }
++    try {
++        const { LifeStreetEntryButton } = require('../../assets/scripts/ui/life/cocos/LifeStreetEntry');
++        const canvas = new cc.Node('Canvas'); const n = new cc.Node('btn'); canvas.addChild(n);
++        const b = n.addComponent(LifeStreetEntryButton); b.canvas = canvas;
++        const all = JSON.parse(require('fs').readFileSync('assets/resources/data/generals.json', 'utf8'));
++        const list = (Array.isArray(all) ? all : all.generals ?? Object.values(all)).slice(0, 40);
++        Object.defineProperty(services().session, 'roster', { configurable: true, get: () => list });
++        await b.openStreet(); console.log('ok openStreet, children=' + canvas.children.map((c: any) => c.name).join(','));
++    } catch (e: any) { console.log('ERR openStreet', e.name, e.message, String(e.stack).split('\n').filter((l) => l.includes('assets')).slice(0, 3).join(' | ')); }
++    try {
++        const { StreetQHeadProto } = require('../../assets/scripts/ui/life/cocos/StreetQHeadProto');
++        const host = new cc.Node('canvas'); const n = new cc.Node('proto'); host.addChild(n);
++        const p: any = n.addComponent(StreetQHeadProto);
++        p.init((k: string) => k, () => {});
++        console.log('ok StreetQHeadProto init actors=' + (p.actors?.length ?? '?'));
++        p.startTalk(p.actors[0], p.actors[1]);
++        console.log('ok startTalk bubbles=' + p.bubbles?.length);
++        p.lineBlocked(p.actors[0], '好天氣'); console.log('ok lineBlocked');
++    } catch (e: any) { console.log('ERR StreetQHeadProto', e.name, e.message, String(e.stack).split('\n').filter((l) => l.includes('assets')).slice(0, 2).join(' | ')); }
++    await new Promise((r) => setTimeout(r, 3000));
++    console.log([...new Set(errs)].slice(0, 25).join('\n'));
++    process.exit(0);
++})();
