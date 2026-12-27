@@ -905,7 +905,7 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const governing = !!child && this._deps.isGovernor?.(child.id) === true;
         const blockNotice = governing ? this._t('enroll.err.governor')
             : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
-            : blockReason === 'no_token' ? this._t('enroll.need_token_season')
+            : blockReason === 'no_token' ? this._t('enroll.need_token_next_season')
             : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
         const mentors = Array.from({ length: slots }, (_, i) => {
             const card = chosen[i];
