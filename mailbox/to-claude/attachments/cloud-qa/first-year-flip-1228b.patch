@@ -1,0 +1,18 @@
+diff --git a/assets/resources/data/first-year-flow.json b/assets/resources/data/first-year-flow.json
+index 35fb241c5..8a8765dc8 100644
+--- a/assets/resources/data/first-year-flow.json
++++ b/assets/resources/data/first-year-flow.json
+@@ -1,3 +1,3 @@
+ {
+-  "firstYearRework": false,
++  "firstYearRework": true,
+   "youthIds": ["zhao-yun", "huang-yue-ying", "guo-jia", "cai-yan", "lu-su", "sun-shang-xiang"],
+diff --git a/tests/FirstYearSixYouths.test.ts b/tests/FirstYearSixYouths.test.ts
+index daf56f838..0f03e855c 100644
+--- a/tests/FirstYearSixYouths.test.ts
++++ b/tests/FirstYearSixYouths.test.ts
+@@ -62,3 +62,3 @@ export function createFirstYearSixYouthsSuite(): TestSuite {
+         const shipped = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/first-year-flow.json'), 'utf8')) as { firstYearRework: boolean };
+-        assert.equals(false, shipped.firstYearRework);
++        assert.equals(true, shipped.firstYearRework);
+         assert.isFalse(isFirstYearReworkOn());
