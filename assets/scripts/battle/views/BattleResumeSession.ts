@@ -16,7 +16,7 @@ import { RULE_VER } from '../../shared/api/RuleVersion';
 import type { BattleResumeCore, BattleResumeRejectReason } from '../../ui/core/BattleResumePort';
 
 /** rematch：這一場是「再戰」開的，接回時要在一般開戰後再走一次再戰流程 */
-interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean; quick?: HeldQuickResult }
+interface Extra { delegate: boolean; tallyDiscount: boolean; rematch?: boolean; freeRetry?: boolean; quick?: HeldQuickResult; support?: { strategistUid: string | null; deputyUid: string | null } }
 export interface PendingBattleResume { snapshot: BattleResumeSnapshot; mode: 'resume' | 'abandon' }
 
 /** 這一場由哪個分頁接手：後開的分頁接走後，舊分頁不寫暫存也不結算 */
@@ -38,28 +38,31 @@ export function battleRandomPort(): BattleRandomPort {
     return { read: () => services().session.omenSeed(), write: (state) => services().session.restoreRandomState(state) };
 }
 
-export function currentBattleSaveKey(leadId: string): string {
-    return battleResumeSaveKeyOfSession(services().session, leadId);
+export function currentBattleSaveKey(leadId: string, support?: Extra['support']): string {
+    return battleResumeSaveKeyOfSession(services().session, leadId, [support?.strategistUid, support?.deputyUid].filter((id): id is string => !!id));
 }
 
 function leadIdOf(entry: unknown): string {
     return (entry as { playerGeneralId?: string } | null)?.playerGeneralId ?? '';
 }
 
-function storedLeadId(): string {
-    try { return leadIdOf(JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null')?.entry); } catch { return ''; }
+/** 照暫存裡那一隊算目前存檔的指紋 */
+function storedSaveKey(): string {
+    let held: { entry?: unknown; setup?: { extra?: Extra } } | null = null;
+    try { held = JSON.parse(firstSightStorage()?.getItem(BATTLE_RESUME_KEY) || 'null'); } catch { /* 壞資料由 readBattleResume 判 */ }
+    return currentBattleSaveKey(leadIdOf(held?.entry), held?.setup?.extra?.support);
 }
 
 /** 本機有沒有一場還沒打完、可以接的暫存（和大廳詢問同一套判斷） */
 function hasUnfinishedBattle(): boolean {
-    return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, currentBattleSaveKey(storedLeadId()), services().session.lastBattleClaimId).status === 'ok';
+    return readBattleResume(firstSightStorage(), Date.now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId).status === 'ok';
 }
 
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
         if (!battleResumeEnabled()) return null;
-        const read = readBattleResume(storage, now(), RULE_VER, currentBattleSaveKey(storedLeadId()), services().session.lastBattleClaimId);
+        const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;
         clearBattleResume(storage);
@@ -76,6 +79,8 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
     return {
         check: async () => {
             pending = null;
+            // 上一場結好沒寫成功：先補寫，寫成了暫存自然當已結清掉
+            await services().session.flushBattleClaim?.().catch(() => undefined);
             if (replayFailed) { replayFailed = false; return { kind: 'rejected', reason: 'mismatch' }; }
             const found = load();
             if (!found) return { kind: 'none' };
@@ -96,6 +101,7 @@ export class BattleResumeRecorder {
     private claimed = false;
     private seed = 0;
     private tallyDiscount = false;
+    private support: Extra['support'];
     /** 接著打之前的亂數狀態：重播對不上要寫回去 */
     private original = 0;
     private extra: Extra | null = null;
@@ -126,17 +132,20 @@ export class BattleResumeRecorder {
             this.original = session.omenSeed();
             session.restoreRandomState(this.resuming.snapshot.setup.rng);
             session.restoreTallyFoodDiscount((this.resuming.snapshot.setup.extra as Extra).tallyDiscount);
+            const support = (this.resuming.snapshot.setup.extra as Extra).support;
+            if (support) session.restoreBattleSupport(support);
         } else {
             clearBattleResume(firstSightStorage());
         }
         this.seed = session.omenSeed();
         this.tallyDiscount = session.tallyFoodDiscountArmed;
+        this.support = session.sortieSupport;
     }
 
     /** 掛上分頁鎖後重讀本機暫存：大廳問過之後別的分頁可能又寫了（含極速決戰結果） */
     private reread(): void {
         const held = this.resuming!;
-        const read = readBattleResume(firstSightStorage(), Date.now(), RULE_VER, held.snapshot.saveKey, services().session.lastBattleClaimId);
+        const read = readBattleResume(firstSightStorage(), Date.now(), RULE_VER, held.snapshot.saveKey, services().session.savedBattleClaimId);
         if (read.status === 'ok') this.resuming = { ...held, snapshot: read.snapshot };
         else this.gone = true;
     }
@@ -183,7 +192,7 @@ export class BattleResumeRecorder {
         const random = battleRandomPort();
         const resumed = this.resuming?.snapshot ?? null;
         if (resumed) ctrl.setDelegateEnabled((resumed.setup.extra as Extra).delegate);
-        const extra: Extra = { delegate: ctrl.isDelegateEnabled(), tallyDiscount: this.tallyDiscount, ...(this.rematch ? { rematch: true } : {}) };
+        const extra: Extra = { delegate: ctrl.isDelegateEnabled(), tallyDiscount: this.tallyDiscount, support: this.support, ...(this.rematch ? { rematch: true } : {}) };
         const setup = resumed ? resumed.setup : { rng: this.seed, rewardSeed, digest: battleStateDigest(ctrl, random), extra };
         this.extra = setup.extra as Extra;
         if (resumed && (this.gone || !replayBattleJournal(ctrl, random, resumed).ok)) {
@@ -199,7 +208,7 @@ export class BattleResumeRecorder {
             if (!this.eligible || this.takenOver) return;
             writeBattleResume(firstSightStorage(), {
                 v: BATTLE_RESUME_VERSION, battleId: `battle-${setup.rewardSeed}`, ruleVer: RULE_VER, savedAt: Date.now(),
-                saveKey: currentBattleSaveKey(leadIdOf(this.entry)), entry: this.entry, setup,
+                saveKey: currentBattleSaveKey(leadIdOf(this.entry), this.extra?.support), entry: this.entry, setup,
                 ops: journal.ops, digest: battleStateDigest(ctrl, random), turn: services().battle.getSnapshot().turn,
             });
         }, resumed?.ops);

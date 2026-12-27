@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { TestSuite, assert } from './TestRunner';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
-import { battleResumeEnabled, setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
+import { BATTLE_RESUME_DEFAULT_ON, battleResumeEnabled, setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
 import { BattleResumeRecorder, lobbyBattleResumeCore } from '../assets/scripts/battle/views/BattleResumeSession';
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 const { BattleFeatsDirector } = require('../assets/scripts/battle/views/BattleFeatsDirector');
@@ -94,7 +94,7 @@ export function createBattleResumeFixSuite(): TestSuite {
         assert.isTrue(scene.indexOf('await this.battleUIBridge!.featsReady()') < scene.indexOf('resume.ready('));
     });
 
-    suite.test('總開關預設關：不寫、不讀、不鎖', () => withStorage(async (data) => {
+    suite.test('總開關關著：不寫、不讀、不鎖', () => withStorage(async (data) => {
         assert.isFalse(battleResumeEnabled());
         services().initialize();
         data.set(BATTLE_RESUME_KEY, '舊資料');
@@ -104,7 +104,7 @@ export function createBattleResumeFixSuite(): TestSuite {
         assert.isTrue(!data.has(OWNER));
         assert.equals('none', (await lobbyBattleResumeCore(() => undefined).check()).kind);
         assert.equals('舊資料', data.get(BATTLE_RESUME_KEY));
-    }, null));
+    }, false));
 
     suite.test('網址參數 battleResume=1 開預覽', () => withStorage(() => {
         const g = globalThis as { location?: unknown };
@@ -114,7 +114,7 @@ export function createBattleResumeFixSuite(): TestSuite {
             g.location = { search: '?battleResume=1' };
             assert.isTrue(battleResumeEnabled());
             g.location = { search: '?x=1' };
-            assert.isFalse(battleResumeEnabled());
+            assert.equals(BATTLE_RESUME_DEFAULT_ON, battleResumeEnabled());
         } finally { setPreviewUrlSwitches(false); g.location = before; }
     }, null));
 

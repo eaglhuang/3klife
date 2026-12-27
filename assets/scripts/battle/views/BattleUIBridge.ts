@@ -2894,7 +2894,8 @@ export class BattleUIBridge {
    */
   public replayGate(): Promise<boolean> | null {
     const landing = this._landing;
-    if (!landing || !battleResumeEnabled()) return null;
+    const session = services().session;
+    if (!battleResumeEnabled() || (!landing && !session.battleClaimUnsaved)) return null;
     const close = this._openReplayNotice('waiting');
     return new Promise<boolean>((resolve) => {
       let done = false;
@@ -2907,7 +2908,8 @@ export class BattleUIBridge {
         resolve(landed);
       };
       const timer = setTimeout(() => finish(false), this.replayWaitMs);
-      void landing.then(() => finish(true));
+      // 等結算跑完還不算：要確定寫進存檔，寫不進去就不可清暫存重開
+      void (landing ?? Promise.resolve()).then(() => session.flushBattleClaim?.()).then(() => finish(true), () => finish(false));
     });
   }
 
@@ -3028,7 +3030,7 @@ export class BattleUIBridge {
     if (holdAlly) settleAlly();
     void recording.then((settlement) => {
       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
-      settled?.();
+      if (!services().session.battleClaimUnsaved) settled?.();
       this._refreshVictoryView(victoryRewards, settlement);
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));

@@ -108,20 +108,20 @@ export function createFirstBattleTicketsSuite(): TestSuite {
         } finally { setBattleResumeOverride(null); }
     });
 
-    suite.test('戰鬥暫存：結算卡住時，超過時限放行，之後的存檔仍寫得進去', async () => {
+    suite.test('戰鬥暫存：結算卡住超過時限也不放行，半套不落盤；讀檔後解除', async () => {
         setBattleResumeOverride(true);
         try {
             const { session, saves } = stubbed(() => new Promise(() => undefined));
             session.battleSaveHoldMs = 20;
-            const settle = () => session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
-            void settle();
+            void session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
+            await new Promise((resolve) => setTimeout(resolve, 60));
             await session.save();
-            assert.equals(0, saves.length, '時限內壓住');
-            await settle();
-            assert.isTrue(saves.length >= 1, '時限到放行並存一次；重複呼叫不會跟著卡住');
-            const before = saves.length;
+            assert.equals(0, saves.length, '關掉重開仍是打完前，整場重結');
+            assert.equals(null, session.savedBattleClaimId, '暫存不可當已結');
+            await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
+            const afterLoad = saves.length;
             await session.save();
-            assert.equals(before + 1, saves.length);
+            assert.equals(afterLoad + 1, saves.length, '讀檔後解除');
         } finally { setBattleResumeOverride(null); }
     });
 
@@ -140,33 +140,6 @@ export function createFirstBattleTicketsSuite(): TestSuite {
         } finally { setBattleResumeOverride(null); }
     });
 
-    suite.test('戰鬥暫存：逾時後才回來的舊結算，不解掉下一場的壓制', async () => {
-        setBattleResumeOverride(true);
-        try {
-            // stuck 開著時領獎命令不回來；醒來後的同一場其他命令照常回
-            let stuck = true;
-            let wake: () => void = () => undefined;
-            const failed = { ok: false, errorCode: 'x', message: 'x' };
-            const { session, saves } = stubbed(() => (stuck ? new Promise((resolve) => { wake = () => resolve(failed); }) : Promise.resolve(failed)));
-            session.battleSaveHoldMs = 20;
-            const first = session.recordBattle([], 'player-win', { battleClaimId: 'c1' });
-            await new Promise((resolve) => setTimeout(resolve, 40));
-            session.battleSaveHoldMs = 60000;
-            const resumeFirst = wake;
-            void session.recordBattle([], 'player-win', { battleClaimId: 'c2' });
-            await new Promise((resolve) => setTimeout(resolve, 10)); // 讓下一場也走到領獎命令卡住
-            const before = saves.length;
-            stuck = false;
-            resumeFirst();
-            await first;
-            await session.save();
-            assert.equals(before, saves.length, '下一場仍壓著');
-            await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
-            const afterLoad = saves.length;
-            await session.save();
-            assert.equals(afterLoad + 1, saves.length, '讀檔後解除');
-        } finally { setBattleResumeOverride(null); }
-    });
 
     suite.test('第一場打贏：發 5 張並回報張數；第二場不再發', async () => {
         const { session, wallet } = await rig();

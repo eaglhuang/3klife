@@ -1125,23 +1125,29 @@ export class ResultPopupComposite extends CompositePanel {
         if (overlay && !overlay.getComponent(BlockInputEvents)) overlay.addComponent(BlockInputEvents);
     }
 
+    /** 上一次按返回時戰果寫不進去：再按一次照樣放行（暫存留著，大廳會補寫），不把玩家困在結算窗 */
+    private _backRefused = false;
+
     private _onClickBack(): void {
-        this.hide();
-        this.node.emit('back');
+        const go = (): void => { this._backRefused = false; this.hide(); this.node.emit('back'); };
+        if (this._backRefused) { go(); return; }
+        // 和再戰一樣等戰果落盤
+        this._afterReplayGate(go, () => { this._backRefused = true; });
     }
 
     /** 戰場接的：回 null＝不用等；回 Promise＝上一場還在寫存檔，true 才往下走 */
     public replayGate: (() => Promise<boolean> | null) | null = null;
     private _replayWaiting = false;
 
-    private _afterReplayGate(go: () => void): void {
+    private _afterReplayGate(go: () => void, refused?: () => void): void {
         if (this._replayWaiting) return;
         const wait = this.replayGate?.() ?? null;
         if (!wait) { go(); return; }
         this._replayWaiting = true;
         void wait.then((ok) => {
             this._replayWaiting = false;
-            if (ok && this.node?.isValid) go();
+            if (!ok) refused?.();
+            else if (this.node?.isValid) go();
         });
     }
 
