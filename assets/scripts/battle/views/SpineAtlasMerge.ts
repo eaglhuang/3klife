@@ -94,9 +94,22 @@ const unmergeable = new WeakSet<sp.SkeletonData>();
 
 type PageImage = TexImageSource | ArrayBufferView;
 
+/**
+ * 讀取一頁的像素來源；讀不到有效像素就回 null（整個骨架退回不合併）。
+ * 原圖已被釋放時，HTMLImageElement 只是 src 被清空、物件還在，直接拷會得到黑色合併圖，所以先驗 complete／naturalWidth。
+ */
 function imageOf(texture: Texture2D): PageImage | null {
-  const data = (texture.image as { data?: unknown } | null)?.data;
-  return data ? data as PageImage : null;
+  const image = texture.image as { data?: unknown; isValid?: boolean } | null | undefined;
+  if (!image || image.isValid === false) return null;
+  const data = image.data;
+  if (!data) return null;
+  if (typeof HTMLImageElement !== 'undefined' && data instanceof HTMLImageElement) {
+    if (!(data.complete && data.naturalWidth > 0)) return null;
+  }
+  if (typeof ImageBitmap !== 'undefined' && data instanceof ImageBitmap) {
+    if (data.width === 0 || data.height === 0) return null;
+  }
+  return data as PageImage;
 }
 
 function buildMerged(source: sp.SkeletonData): MergedEntry | null {
