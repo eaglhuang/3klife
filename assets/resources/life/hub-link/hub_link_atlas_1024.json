@@ -1,0 +1,27 @@
+{
+  "atlas": "hub_link_atlas_1024.png",
+  "size": {
+    "w": 1024,
+    "h": 1024
+  },
+  "sprites": {
+    "hub_link_moongate": {
+      "x": 16,
+      "y": 16,
+      "w": 992,
+      "h": 331
+    },
+    "hub_link_stairs": {
+      "x": 16,
+      "y": 380,
+      "w": 720,
+      "h": 337
+    },
+    "hub_link_pillar": {
+      "x": 768,
+      "y": 380,
+      "w": 240,
+      "h": 612
+    }
+  }
+}
