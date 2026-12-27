@@ -136,6 +136,7 @@ export class BattleLogComposite extends CompositePanel {
             if (!this._unsubLocale) this._unsubLocale = services().i18n?.onLocaleChanged(() => this._retranslate()) ?? null;
         } catch (e) {
             UCUFLogger.warn(LogCategory.UI, '[BattleLogComposite] mount 失敗', e);
+            if (!this.isValid) return;
             this._isMounted = true;
             this._flushReadyWaiters(false);
         }

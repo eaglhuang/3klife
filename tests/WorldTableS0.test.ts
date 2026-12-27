@@ -1,12 +1,12 @@
 /** 天下征戰 S0：開局城主表接顯示。開關關著時各畫面和沒有這個功能一樣；開著時大地圖、大廳小圖、諸侯榜對得起來 */
+import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { campaignBoard, campaignResultScreen } from '../assets/scripts/ui/coreux/CampaignLayout';
 import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import { buildCityHubCityTexts, buildLobbyCityHubView } from '../assets/scripts/ui/core/LobbyCityHubController';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
-import { resolveCityOwners } from '../assets/scripts/ui/world/anim/WorldMapCityOwners';
+import { buildWorldTableView, publishWorldTable, withoutSimulatedCaptures, worldTableCityCounts, worldTableOn, worldTableView, currentWorldTable, playerCityIds, setSavedWorldCities } from '../assets/scripts/core/world/CityStartOwners';
 import { lordsBoardView, type LordsBoardSource } from '../assets/scripts/ui/coreux/LordsBoardModel';
 import { lordsSourceOf } from '../assets/scripts/ui/scenes/lobby/LobbyCoreUxModel';
 import { provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels';
@@ -14,8 +14,7 @@ import { provinceOwner } from '../assets/scripts/ui/world/WorldMapProvinceLabels
 const read = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
 const geo = read('assets/resources/data/world-geo.v1.json') as { cities: { id: string; province: string }[] };
 const table = read('assets/resources/data/world-city-start-owner.v1.json');
-const hall = read('assets/resources/data/hall-map/hall-map-events.json') as { nationColors: Record<string, string>; nationSeats: Record<string, string> };
-const overrides = read('assets/resources/data/world-city-owner.v1.json').overrides as Record<string, string>;
+const hall = read('assets/resources/data/hall-map/hall-map-events.json') as { worldMapColors: Record<string, string>; nationSeats: Record<string, string> };
 
 const source = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets/scripts', rel), 'utf8');
 const session = () => ({
@@ -27,10 +26,11 @@ function withFlag(run: () => void): void {
     const g = globalThis as { location?: { search?: string } };
     const before = g.location;
     g.location = { search: '?worldTableOn=1' };
-    try { run(); } finally { g.location = before; }
+    setPreviewUrlSwitches(true);
+    try { run(); } finally { setPreviewUrlSwitches(false); g.location = before; }
 }
 
-interface Shot { ownership: unknown; exiled: unknown }
+interface Shot { ownership: unknown; exiled: unknown; territory?: Record<string, string> }
 /** 不載入 Cocos 畫面，跑大地圖真正的上色流程，抓它交給面板的內容 */
 function mapShot(): { shot: Shot; entry: { applyCityOwnerChange(city: string, nation: string): boolean } } {
     // 執行時才載入：直接 import 會把不完整的 cc 替身拉進型別檢查
@@ -39,12 +39,11 @@ function mapShot(): { shot: Shot; entry: { applyCityOwnerChange(city: string, na
     const shot: Shot = { ownership: null, exiled: null };
     const entry = new WorldMapEntry(null as never);
     const inner = entry as Record<string, unknown> & { _nationByColor: Map<string, string>; _applyMarks(): void };
-    inner._panel = { setOwnership: (o: unknown) => { shot.ownership = o; }, setExiledLords: (e: unknown) => { shot.exiled = e; }, setCityEvents: () => undefined, play: () => undefined };
+    inner._panel = { setOwnership: (o: unknown) => { shot.ownership = o; }, setTerritoryBase: (o: Record<string, string>) => { shot.territory = o; }, setExiledLords: (e: unknown) => { shot.exiled = e; }, setCityEvents: () => undefined, play: () => undefined, noteProvinceFlip: () => undefined, setCityOwnerHistory: () => undefined, setCityRecentEvents: () => undefined };
     inner._geo = { cities: geo.cities, capitalOf: () => undefined, cityPoint: () => null };
-    inner._cityOverrides = overrides;
     inner._nationSeats = hall.nationSeats;
-    for (const [id, hex] of Object.entries(hall.nationColors)) inner._nationByColor.set(hex.toUpperCase(), id);
-    inner._marks = Object.entries(hall.nationSeats).map(([nation, provinceId]) => ({ provinceId, x: 0, y: 0, color: hall.nationColors[nation] }));
+    for (const [id, hex] of Object.entries(hall.worldMapColors)) inner._nationByColor.set(hex.toUpperCase(), id);
+    inner._seat = 'jing';
     inner._applyMarks();
     return { shot, entry };
 }
@@ -65,14 +64,26 @@ export function createWorldTableS0Suite(): TestSuite {
         assert.isTrue(withoutSimulatedCaptures(events) === events);
     });
 
-    suite.test('開關關著：大地圖交給面板的內容和原本的算法相同', () => {
+    suite.test('開關關著：旗、資訊卡、地盤同一份開局城主表，含實際易主', () => {
         publishWorldTable(worldTableView('jing'));
-        const { shot } = mapShot();
-        const provinceNation = Object.fromEntries(Object.entries(hall.nationSeats).map(([n, p]) => [p, n]));
-        const old = resolveCityOwners(geo.cities, provinceNation, hall.nationColors, overrides, {});
-        const got = shot.ownership as { provinceColors: Record<string, string>; cityOwners: Record<string, { nationId?: string }> };
-        assert.equals(JSON.stringify(old.cityNation), JSON.stringify(Object.fromEntries(Object.entries(got.cityOwners).map(([c, o]) => [c, o.nationId]))));
-        for (const [p, color] of Object.entries(old.provinceColors)) assert.equals(color, got.provinceColors[p]);
+        const { shot, entry } = mapShot();
+        const base = buildWorldTableView('jing');
+        const check = (captured: Record<string, string>): void => {
+            const got = shot.ownership as { provinceColors: Record<string, string>; cityOwners: Record<string, { nationId?: string }> };
+            const land = shot.territory!;
+            assert.equals(61, Object.keys(got.cityOwners).length);
+            for (const c of geo.cities) {
+                assert.equals(captured[c.id] ?? base.cityOwner[c.id], got.cityOwners[c.id].nationId, c.id);
+                assert.equals(land[c.id], got.cityOwners[c.id].nationId, c.id);
+            }
+        };
+        check({});
+        const got = shot.ownership as { provinceColors: Record<string, string> };
+        for (const [p, n] of Object.entries(base.provinceOwner)) assert.equals(hall.worldMapColors[n], got.provinceColors[p], p);
+        assert.equals('[]', JSON.stringify(shot.exiled));
+        assert.isFalse(entry.applyCityOwnerChange('xuchang', base.cityOwner.xuchang));
+        assert.isTrue(entry.applyCityOwnerChange('xuchang', 'wei'));
+        check({ xuchang: 'wei' });
     });
 
     suite.test('開關關著：諸侯榜城池欄仍是領地數', () => {
@@ -84,7 +95,7 @@ export function createWorldTableS0Suite(): TestSuite {
         const listed = Object.entries(table.cities as Record<string, Record<string, string>>).flatMap(([p, cs]) => Object.keys(cs).map((c) => `${p}/${c}`));
         assert.equals(geo.cities.map((c) => `${c.province}/${c.id}`).sort().join(), listed.sort().join());
         const count: Record<string, number> = {};
-        for (const cs of Object.values(table.cities as Record<string, Record<string, string>>)) for (const n of Object.values(cs)) { count[n] = (count[n] ?? 0) + 1; assert.isTrue(!!hall.nationColors[n], n); }
+        for (const cs of Object.values(table.cities as Record<string, Record<string, string>>)) for (const n of Object.values(cs)) { count[n] = (count[n] ?? 0) + 1; assert.isTrue(!!hall.worldMapColors[n], n); }
         assert.equals('dongzhuo6,gongsunzan5,kongrong3,liubiao5,liuzhang6,lvbu6,mateng5,nanman4,shu1,sunjian5,taoqian2,wei4,wu5,yuan4',
             Object.entries(count).sort().map(([n, k]) => n + k).join());
     });
@@ -95,7 +106,12 @@ export function createWorldTableS0Suite(): TestSuite {
             assert.equals(mine.length, v.cityCount.player, seat);
             for (const c of mine) assert.equals('player', v.cityOwner[c], c);
             assert.equals(61, Object.keys(v.cityOwner).length, seat);
-            assert.equals('player', v.provinceOwner[seat], seat);
+            // 州只照多數：城數不比別家多的根據地不整州算玩家
+            const inSeat = Object.keys((table.cities as Record<string, Record<string, string>>)[seat]);
+            const held = inSeat.filter((c) => v.cityOwner[c] === 'player').length;
+            const others = inSeat.map((c) => v.cityOwner[c]).filter((n) => n !== 'player');
+            const rival = Math.max(0, ...others.map((n) => others.filter((m) => m === n).length));
+            assert.equals(held > rival, v.provinceOwner[seat] === 'player', seat);
             for (const nation of Object.keys(hall.nationSeats)) assert.isTrue((v.cityCount[nation] ?? 0) >= 1, `${seat}:${nation}`);
         }
         assert.equals('shu', buildWorldTableView('xu').cityOwner.guangling);
@@ -124,6 +140,21 @@ export function createWorldTableS0Suite(): TestSuite {
         assert.equals(2, source('ui/world/WorldMapCityLayer.ts').split('publishedWorldTable()?.provinceOwner[').length - 1);
     });
 
+    suite.test('城主優先序：存檔玩家城 → 戰事結果 → 開局表', () => {
+        const captured = { xiangyang: 'wei', changsha: 'wu' };
+        const start = buildWorldTableView('jing', new Set(), null, captured);
+        assert.equals('wei,wu,player', [start.cityOwner.xiangyang, start.cityOwner.changsha, start.cityOwner.wan].join());
+        setSavedWorldCities({ xiangyang: { ownerId: 'player' }, wan: { ownerId: 'wei' } });
+        try {
+            const view = currentWorldTable('jing', captured);
+            assert.equals('player,wei,wu', [view.cityOwner.xiangyang, view.cityOwner.wan, view.cityOwner.changsha].join());
+            assert.equals('xiangyang', playerCityIds('jing').join());
+        } finally {
+            setSavedWorldCities(null);
+        }
+        assert.equals('xiangyang,wan', playerCityIds('jing').join());
+    });
+
     suite.test('滅亡勢力的城畫成無主', () => {
         const v = buildWorldTableView('jing', new Set(['lvbu']));
         assert.equals(undefined, v.cityOwner.jinyang);
@@ -139,11 +170,12 @@ export function createWorldTableS0Suite(): TestSuite {
                 for (const [c, n] of Object.entries(view.cityOwner)) assert.equals(n, got.cityOwners[c].nationId, c);
                 assert.equals(61, Object.keys(got.cityOwners).length);
                 const colors = (shot.ownership as { provinceColors: Record<string, string> }).provinceColors;
-                for (const [p, n] of Object.entries(view.provinceOwner)) assert.equals(hall.nationColors[n], colors[p], p);
+                for (const [p, n] of Object.entries(view.provinceOwner)) assert.equals(hall.worldMapColors[n], colors[p], p);
                 assert.equals(13, Object.keys(colors).length);
                 // 表上每家都有城，沒有流亡君主
                 assert.equals('[]', JSON.stringify(shot.exiled));
-                // 州名牌和州色同一家（荊州：劉表城較多，但根據地算玩家）
+                // 州名牌和州色同一家（荊州：劉表城較多，算劉表）
+                assert.equals('liubiao', view.provinceOwner.jing);
                 const marks = new Map(Object.entries(got.cityOwners).map(([c, o]) => [c, { colorHex: "", ...o }] as const));
                 for (const [p, n] of Object.entries(view.provinceOwner)) {
                     const ids = geo.cities.filter((c) => c.province === p).map((c) => c.id);

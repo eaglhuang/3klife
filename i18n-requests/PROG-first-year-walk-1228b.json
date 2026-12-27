@@ -1,0 +1,160 @@
+{
+  "task": "PROG-first-year-walk-1228b",
+  "requests": [
+    {
+      "key": "year1.first.meet.name",
+      "zhTW": "認識六少年",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.meet.action",
+      "zhTW": "上大街走走，認識六位少年",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.meet.toast",
+      "zhTW": "六位少年都認識了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.friend.name",
+      "zhTW": "交個熟人",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.friend.action",
+      "zhTW": "和一位少年混到熟人",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.friend.toast",
+      "zhTW": "交到熟人了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.letters.name",
+      "zhTW": "阿米的名帖",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.letters.action",
+      "zhTW": "打完黃巾，看看阿米的名帖",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.letters.toast",
+      "zhTW": "名帖收下了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.raid.name",
+      "zhTW": "夜襲",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.raid.wait",
+      "zhTW": "冬天再說",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.raid.action",
+      "zhTW": "打退黃巾殘部的夜襲",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.raid.toast",
+      "zhTW": "打退了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.year_end.name",
+      "zhTW": "歲末結算",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.year_end.action",
+      "zhTW": "過完冬天，看這一年的結算",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.year_end.toast",
+      "zhTW": "第一年過完了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.enroll.name",
+      "zhTW": "六選一入學",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 8,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.enroll.action",
+      "zhTW": "選一位少年送進學府",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔出現"
+    },
+    {
+      "key": "year1.first.enroll.toast",
+      "zhTW": "入學了",
+      "screen": "目標完成提示條",
+      "maxWidth": 30,
+      "note": "只在第一年新流程存檔出現"
+    }
+  ],
+  "reservedStoryKeys": [
+    {
+      "key": "story.firstYear.lodging",
+      "note": "春：住處的劇情；現在沒有事件，先不寫台詞"
+    },
+    {
+      "key": "story.firstYear.amiLetters",
+      "note": "秋：阿米十封名帖（十連由另一支做）"
+    },
+    {
+      "key": "story.firstYear.winterRaid",
+      "note": "冬：黃巾殘部夜襲關前後的劇情（關卡由另一支做）"
+    },
+    {
+      "key": "story.firstYear.zuMaoEntrust",
+      "note": "冬：打完後祖茂託付 7 歲孩子；現在沒有事件與欄位"
+    },
+    {
+      "key": "story.firstYear.enroll",
+      "note": "第二年春：六選一入學"
+    }
+  ]
+}

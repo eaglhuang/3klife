@@ -2,7 +2,7 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
-import { bigHeadSize, bigHeadTagPx, cssUnit, STREET_DOOR_H, lifeStreetStyle, LONG_STREET_ROAD, longStreetFeetBand, longStreetFit, longStreetWorldWidth } from '../assets/scripts/ui/life/LifeStreetStyle';
+import { bigHeadSize, bigHeadTagPx, cssUnit, STREET_DOOR_H, lifeStreetStyle, LONG_STREET_ROAD, longStreetFeetBand, longStreetFit, longStreetWorldWidth, loadLongStreetArt, longStreetArtPaths } from '../assets/scripts/ui/life/LifeStreetStyle';
 import { landscapeHeadBand, landscapeSpreadBounds, spreadPortraitHeads } from '../assets/scripts/ui/life/LifeStreetSpread';
 import { spreadLandscapeFigures } from '../assets/scripts/ui/life/LifeStreetSpread';
 
@@ -71,11 +71,26 @@ export function createLifeStreetStyleSuite(): TestSuite {
         }
     });
 
-    suite.test('說話頁底圖：新版用長街底圖或店內圖，舊版開關維持原樣', () => {
-        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
-        assert.isTrue(src.indexOf('return (inShop ?? LONG_STREET_BG).replace') >= 0);
-        assert.isTrue(src.indexOf('LONG_STREET_BG = ') >= 0);
-        assert.isTrue(src.indexOf('const inShop = this.isShopInterior() ? sceneArtPath(this.practiceSceneId) : null;') >= 0);
+    suite.test('長街底圖各季路徑', () => {
+        const art: string[] = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/life-market-street.json'), 'utf8')).art;
+        assert.equals(art.join(), longStreetArtPaths(art, 'spring').join());
+        for (const s of ['summer', 'autumn', 'winter']) {
+            assert.equals(`life/mkt/mkt_L1_left_${s},life/mkt/mkt_L1_right_${s}`, longStreetArtPaths(art, s).join());
+        }
+    });
+
+    suite.test('長街底圖缺圖整組退回春天', () => {
+        const spring = ['a_seamfix', 'b_seamfix'];
+        const released: string[] = [];
+        const run = (season: string, missing: string[]): string => {
+            let out = '';
+            loadLongStreetArt<string>(spring, season, (p, done) => done(missing.indexOf(p) >= 0 ? null : p), (a) => released.push(a), (r) => { out = r.join(); });
+            return out;
+        };
+        assert.equals('a_autumn,b_autumn', run('autumn', []));
+        assert.equals('a_seamfix,b_seamfix', run('winter', ['b_winter']));
+        assert.equals('a_winter', released.join());
+        assert.equals('a_seamfix,b_seamfix', run('summer', ['a_summer', 'b_summer']));
     });
 
     return suite;

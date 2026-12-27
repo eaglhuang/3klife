@@ -20,6 +20,16 @@ export interface SeasonStoryEvent {
     readonly bodyKey: string;
     readonly optionAKey?: string;
     readonly optionBKey?: string;
+    /** 出場人在過季時才決定：交情最高、在世、在名冊的成年武將（不看 generalIds）；找不到就不出 */
+    readonly pick?: 'closest-friend';
+    /** 出場的是女將時改用的內文鍵 */
+    readonly femaleBodyKey?: string;
+}
+
+export interface SeasonStoryFriend {
+    readonly id: string;
+    readonly name: string;
+    readonly female: boolean;
 }
 
 export interface SeasonStoryTable {
@@ -32,6 +42,16 @@ export interface SeasonStoryTable {
 /** 挑出的小卡；generalId 是實際出場的武將（不需要武將時為空字串） */
 export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly generalId: string;
+    /** 沒有武將資料的劇情人物：立繪位置畫寫著這個名字的暫代像 */
+    readonly standInName?: string;
+    /** 內文的 {0}（pick 卡才有） */
+    readonly generalName?: string;
+    /** 旁白的中文後備（只有帶 standInName 的卡用） */
+    readonly bodyZh?: string;
+    /** 台詞鍵：翻譯表沒收到就用同位置的 lineZh，兩者都沒有就整句不顯示 */
+    readonly lineKeys?: readonly string[];
+    /** 台詞的中文後備，順序同 lineKeys */
+    readonly lineZh?: readonly string[];
 }
 
 /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
@@ -73,11 +93,17 @@ export function pickSeasonStoryEvents(
     year: number,
     season: number,
     presentGeneralIds: ReadonlySet<string>,
+    closestFriend: () => SeasonStoryFriend | null = () => null,
 ): SeasonStoryCard[] {
     if (table?.enabled !== true || !Array.isArray(table.events)) return [];
     const cards: SeasonStoryCard[] = [];
     for (const event of table.events as readonly SeasonStoryEvent[]) {
         if (rowErrors(event).length > 0 || event.year !== year || event.season !== season) continue;
+        if (event.pick === 'closest-friend') {
+            const who = closestFriend();
+            if (who) cards.push({ ...event, generalId: who.id, generalName: who.name, bodyKey: (who.female && event.femaleBodyKey) || event.bodyKey });
+            continue;
+        }
         const generalId = event.generalIds.find((id) => presentGeneralIds.has(id));
         if (event.generalIds.length > 0 && !generalId) continue;
         cards.push({ ...event, generalId: generalId ?? '' });

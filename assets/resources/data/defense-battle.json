@@ -7,5 +7,7 @@
   "engineerReinforceMax": 5,
   "fortressMaxHp": 500,
   "defeatMoraleDelta": -3,
-  "routPopulationLossRatio": 0.03
+  "routPopulationLossRatio": 0.03,
+  "lordWarFoodLossRatio": 0.15,
+  "lordWarFoodLossMax": 200
 }

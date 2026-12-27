@@ -1,0 +1,13 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+<<<<<<<< HEAD:assets/scripts/battle/views/BattleResumeSession.ts.meta
+  "uuid": "99278eda-4a72-4944-9082-665ea9fbc28c",
+========
+  "uuid": "e4b144c5-6e0d-4617-9db2-c4a8226539ec",
+>>>>>>>> 81d44f17a8:assets/scripts/battle/views/PinchGestureMath.ts.meta
+  "files": [],
+  "subMetas": {},
+  "userData": {}
+}

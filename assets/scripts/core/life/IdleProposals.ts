@@ -7,6 +7,7 @@
  * 不負責：占用登記（GameSession 走人員占用框架）、友誼寫入（回呼給友誼框架）、泡泡節點（大廳）。
  * Unity 對照：一個帶 ScriptableObject 設定的 ProposalGenerator，加上可序列化的回覆帳本。
  */
+import { isLineBlockedFor } from '../systems/AdultGate';
 import configData from '../../../resources/data/idle-proposals.json';
 import { createLifeRngFor, type LifeRng } from './LifeClock';
 import type { EnergyLevel, LifeEnergyBook } from './LifeEnergy';
@@ -257,7 +258,13 @@ function fill(tpl: string, n: IdleNames): string {
 /** 提案泡泡上的白話台詞（依個性、提案類型）。 */
 export function proposalLine(cfg: IdleProposalsConfig, p: IdleProposal, personality: IdlePersonality, n: IdleNames): string {
     const ls = cfg.lines[p.type][personality] ?? cfg.lines[p.type].Loyal;
-    return fill(ls[p.lineIdx % ls.length], n);
+    // 邀酒這類句子：開口的人與被邀的對象都要滿 18；擋下就往後挑同一池的下一句
+    const people = p.type === 'pair' || p.type === 'visit' ? [p.generalId, p.partnerId ?? ''] : [p.generalId];
+    for (let i = 0; i < ls.length; i++) {
+        const line = fill(ls[(p.lineIdx + i) % ls.length], n);
+        if (!people.some((id) => isLineBlockedFor(id, line))) return line;
+    }
+    return '';
 }
 
 /** 回覆後武將的一句反應；idx 由呼叫端給（例如 lineIdx），避免每次同一句。 */

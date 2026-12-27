@@ -25,6 +25,12 @@ export interface FestivalGameHost {
 }
 
 const ICON: Readonly<Record<LifeFestivalId, FestivalArt>> = { fest_sp_1: 'lantern', fest_sp_2: 'flag', fest_sp_3: 'stall' };
+/** 入口鈕下方的兩字名稱 */
+const ENTRY_NAME: Readonly<Record<LifeFestivalId, RiddleText>> = {
+    fest_sp_1: { key: 'life.fest.entry.fest_sp_1', zh: '燈謎' },
+    fest_sp_2: { key: 'life.fest.entry.fest_sp_2', zh: '踏青' },
+    fest_sp_3: { key: 'life.fest.entry.fest_sp_3', zh: '春耕' },
+};
 const FILL = hexToColor('FFF8E7');
 const EDGE = hexToColor('C8B48A');
 const PETAL = hexToColor('F4A9C0');
@@ -115,11 +121,12 @@ export class LifeFestivalGame {
         const btn = this.button(h!.parent, 'LifeFestivalEntry', rect,
             () => this.open(id!, gameYear, host()));
         const icon = newUiNode('Icon', btn);
-        icon.setPosition(size / 2, size * 0.1, 0);
-        this.art.paint(icon, ICON[id!], size * 0.8, size * 0.8);
+        icon.setPosition(size / 2, size * 0.34, 0);
+        this.art.paint(icon, ICON[id!], size * 0.56, size * 0.56);
+        makeButtonLabel(btn, INK, riddleText(ENTRY_NAME[id!]), size, size * 0.38, 16, size * 0.06);
         this.entry = btn;
         this.entryBox = rect;
-        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'square', keep: ['Icon'] });
+        MaterialPlate.attach(btn, { material: 'porcelain', kind: 'square', keep: ['Icon', 'Text'] });
     }
 
     private entryBox: { x: number; y: number; w: number; h: number } | null = null;

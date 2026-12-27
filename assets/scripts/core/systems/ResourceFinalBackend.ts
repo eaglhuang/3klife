@@ -9,8 +9,9 @@
  */
 import { assetManager, director, Director, game, Game, isValid, SpriteFrame, Rect, sys, Texture2D } from 'cc';
 import { registerResourceHub, useResourceHub } from './ResourceHubCore';
-import { createFinalHub, FinalResourceHub, formatLeakReport, LeakBaseline } from './ResourceHubFinal';
-import { measureAsset, MeasureAsset, MEMORY_BUDGETS, MemoryTier } from './ResourceIdleCache';
+import { createFinalHub, FinalResourceHub, formatLeakReport, formatUsage, LeakBaseline } from './ResourceHubFinal';
+import { measureAsset, MeasureAsset, MEMORY_BUDGETS, MemoryTier, setPixelFormats } from './ResourceIdleCache';
+import { getBigImageCache } from '../bigimage/BigImageLoaderCc';
 import type { AssetRequest, DirItem, LoadedAsset, ResourceBackend, ResourceHubStats } from './ResourceScope';
 
 const isResidentPrefab = (req: AssetRequest): boolean => req.kind === 'prefab' && !req.dir;
@@ -99,8 +100,15 @@ export function installFinalResourceHub(tier: MemoryTier = sys.isMobile ? 'mobil
             budget: MEMORY_BUDGETS[tier], measure: measureWithDeps, skipIdle: isResidentPrefab,
             isAlive: (x) => isValid(x, true),
         });
+        // BigImage 有自己的帳，算進貼圖總量；切畫面時把沒人用的放掉
+        current.external({
+            name: 'bigimage', category: 'texture',
+            bytes: () => getBigImageCache().stats().bytes,
+            trim: () => getBigImageCache().purgeUnreferenced(),
+        });
         return current;
     });
+    setPixelFormats((Texture2D as unknown as { PixelFormat?: Record<string, unknown> }).PixelFormat ?? null);
     return useResourceHub('final');
 }
 
@@ -148,6 +156,7 @@ export function createResourceQa(source: ResourceQaSource, log: (line: string) =
         if (!hub) { log(`[資源QA] 過渡版 stats=${JSON.stringify(stats)}`); return; }
         log(`[資源QA] 正式版 cacheStats=${JSON.stringify(cache)}`);
         log(formatLeakReport(hub.leakReport({ baseline: base })));
+        log(formatUsage(hub.usage(), hub.totals()));
     };
     return {
         print,
@@ -184,8 +193,8 @@ export function wireResourceHub(source: ResourceQaSource, env: ResourceHubEnv = 
     wired = true;
     if (wantsFinalResourceHub(env.search)) installFinalResourceHub();
     const qa = urlFlag(env.search, 'resourceStats') ? createResourceQa(source) : null;
-    env.onSceneLaunch(() => { finalResourceHub()?.sweep(); qa?.print(); });
-    env.onLowMemory(() => { finalResourceHub()?.trimIdle(); qa?.print(); });
+    env.onSceneLaunch(() => { finalResourceHub()?.screenChanged(); qa?.print(); });
+    env.onLowMemory(() => { finalResourceHub()?.screenChanged(); finalResourceHub()?.trimIdle(); qa?.print(); });
     if (qa) {
         (globalThis as any).__resourceQA = qa;
         env.every(2000, () => qa.print(true));

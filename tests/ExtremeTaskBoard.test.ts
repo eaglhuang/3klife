@@ -76,7 +76,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
             const encounter = encounters.find((e) => e.id === id);
             assert.isTrue(encounter !== undefined, `${id} 缺關卡`);
             assert.equals(true, encounter!.extreme);
-            assert.equals('hell', encounter!.aiDifficulty);
+            assert.equals('hell', encounter!.difficulty);
             assert.equals(undefined, encounter!.chainId);
             assert.isTrue(generals.some((g) => g.id === encounter!.enemyGeneralId), `${id} 敵將不存在`);
         }
@@ -89,13 +89,13 @@ export function createExtremeTaskBoardSuite(): TestSuite {
         const stageId = started.ok ? started.stageId : '';
         await session.recordBattle(['a'], 'player-win', { stageId });
         assert.equals(false, session.clearedStageIds.includes(stageId));
-        assert.equals(1, session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length);
+        assert.isTrue(session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length >= 2);
         let gold = 0;
+        session.adjustFood(-session.military.food);
         const drops = await session.claimExtremeTaskRewards((amount) => { gold += amount; });
-        assert.equals(1, drops.length);
-        const drop = drops[0];
-        if (drop.kind === 'gold') assert.equals(drop.amount, gold);
-        else assert.equals(1, session.itemCount(drop.itemId));
+        assert.equals('gold,grain', drops.slice(0, 2).map((drop) => drop.kind).join(','));
+        assert.equals(225, gold);
+        assert.equals(Math.min(180, session.military.foodCap), session.military.food);
         assert.equals(0, session.extremeTaskStatus(MONDAY_NOON).pendingRewards.length);
         assert.equals(0, (await session.claimExtremeTaskRewards(() => undefined)).length);
     });
@@ -137,7 +137,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
         await restored.load();
         const status = restored.extremeTaskStatus(MONDAY_NOON);
         assert.equals(2, status.freeLeft);
-        assert.equals(1, status.pendingRewards.length);
+        assert.equals('gold,grain', status.pendingRewards.slice(0, 2).map((drop) => drop.kind).join(','));
     });
 
     suite.test('彈窗 FlowView：沒次數時停用挑戰鍵；掉落文字正確', () => {
@@ -147,6 +147,7 @@ export function createExtremeTaskBoardSuite(): TestSuite {
         assert.equals(false, extremeTaskFlowView({ freeLeft: 0, orders: 0, bossName: '呂布' }, '').enabled.btnChallenge);
         assert.equals(true, extremeTaskFlowView({ freeLeft: 0, orders: 1, bossName: '呂布' }, '').enabled.btnChallenge);
         assert.equals('黃金 300', extremeDropText({ kind: 'gold', amount: 300 }));
+        assert.equals('糧草 180', extremeDropText({ kind: 'grain', amount: 180 }));
         assert.isTrue(isExtremeStage('extreme-lu-bu'));
         assert.equals(false, isExtremeStage('encounter-001'));
     });

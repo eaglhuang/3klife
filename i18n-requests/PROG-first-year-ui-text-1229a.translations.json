@@ -1,0 +1,15 @@
+{
+  "task": "PROG-first-year-ui-text-1229a",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-first-year-ui-text-1229a.json.",
+  "translations": {
+    "en": {
+      "ui.onboarding.first_year.action_street": "Tap Go Out: find work and meet six youths; next season, train on the job. Turbans come in autumn."
+    },
+    "zh-CN": {
+      "ui.onboarding.first_year.action_street": "点“出去逛逛”进大街：先找门活路、认识六位少年；换季后打工练手艺。秋天黄巾才会来。"
+    },
+    "ja": {
+      "ui.onboarding.first_year.action_street": "「街へ出る」で大通りへ。仕事を探して6人の少年と出会い、次の季節は働いて技を磨こう。黄巾は秋に来る。"
+    }
+  }
+}

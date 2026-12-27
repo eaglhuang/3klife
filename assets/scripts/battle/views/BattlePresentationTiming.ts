@@ -126,8 +126,6 @@ export const BATTLE_VISUAL_TIMING = {
   modelLoadMaxMs: 15000,
   /** 等待移動動畫排空時，輪詢間隔（毫秒）。 */
   movementIdlePollMs: 50,
-  /** 受擊 Rim Flash 持續時間（毫秒）。PROG-2-9401：改為白閃，時間與 hitFlashSec 一致。 */
-  hitRimFlashMs: 80,
   /** 受擊閃白持續秒數（全身一次，線性衰減）。PROG-2-9401。 */
   hitFlashSec: 0.08,
   /** 受擊左右抖動總秒數（約兩個來回，結束必回原位）。 */

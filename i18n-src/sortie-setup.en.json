@@ -22,5 +22,8 @@
   "sortie.pick.clear": "Clear",
   "sortie.pick.done": "Done",
   "sortie.pick.sort.recommend": "Sort: Top pick",
-  "sortie.pick.sort.rank": "Sort: Rank"
+  "sortie.pick.sort.rank": "Sort: Rank",
+  "sortie.castHint.ultimate": "Ultimate: {0}",
+  "sortie.castHint.tactic": "Tactic: {0}",
+  "sortie.castHint.none": "No usable skill"
 }

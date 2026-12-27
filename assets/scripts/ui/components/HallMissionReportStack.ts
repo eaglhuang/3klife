@@ -13,7 +13,8 @@ import { services } from '../../core/managers/ServiceLoader';
 import { chainTagText } from '../../core/mission/MissionChain';
 import { friendshipText, rewardParts, type HallMissionReportCardWithLine } from '../../core/mission/MissionReactionCards';
 import type { MissionTier } from '../../core/mission/MissionTypes';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 
 const CARD_W = 560;
 const CARD_H = 380;
@@ -214,7 +215,7 @@ export class HallMissionReportStack {
         if (this._backs[2]) this._backs[2].active = remain >= 2;
         this._avatar.spriteFrame = null;
         const idx = this._index;
-        void loadGeneralAvatar(card.generalId).then((frame: SpriteFrame | null) => {
+        void borrowInto(this._avatar.node, () => borrowGeneralAvatar(card.generalId)).then((frame: SpriteFrame | null) => {
             if (frame && this.active && this._index === idx && this._avatar.isValid) this._avatar.spriteFrame = frame;
         }).catch(() => undefined);
         // 換卡彈一下；大成功再撒星星

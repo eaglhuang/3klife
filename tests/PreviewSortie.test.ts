@@ -38,9 +38,9 @@ export function createPreviewSortieSuite(): TestSuite {
     suite.test('接線：戰場開局與再戰都走 resolveBattleSortieInput，帶 preview 旗標', () => {
         const scene = read('assets/scripts/battle/views/BattleScene.ts');
         const flow = read('assets/scripts/battle/views/BattleSceneFlow.ts');
-        assert.isTrue(scene.includes('resolveBattleSortieInput(pg, battleParams.entrySource)'));
+        assert.isTrue(scene.includes('resolveBattleSortieInput(pg, battleParams.entrySource'));
         assert.isTrue(scene.includes('{ preview: sortie.preview }'));
-        assert.isTrue(flow.includes('resolveBattleSortieInput(pg, battleParams?.entrySource)'));
+        assert.isTrue(flow.includes('resolveBattleSortieInput(pg, battleParams?.entrySource'));
         assert.isTrue(flow.includes('{ preview: sortie.preview }'));
     });
 

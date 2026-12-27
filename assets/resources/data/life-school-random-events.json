@@ -318,7 +318,7 @@
       "options": [
         { "id": "tell_funny", "label": { "zh-TW": "講自己最糗的一次" }, "mentorBondDelta": { "zhu_rong": 7 }, "statDelta": { "charm": 3 }, "moodDelta": 5 },
         { "id": "tell_battle", "label": { "zh-TW": "講聽來的戰場故事" }, "mentorBondDelta": { "zhao_yun": 6 }, "statDelta": { "command": 2, "charm": 1 } },
-        { "id": "ask_back", "label": { "zh-TW": "反過來問教官的初戀" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 2, "politics": -1 } }
+        { "id": "ask_back", "adultOnly": true, "label": { "zh-TW": "反過來問教官的初戀" }, "mentorBondDelta": { "zhu_rong": 5 }, "statDelta": { "charm": 2, "politics": -1 } }
       ]
     },
     {

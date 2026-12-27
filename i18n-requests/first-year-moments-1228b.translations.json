@@ -1,0 +1,33 @@
+{
+  "task": "first-year-moments-1228b",
+  "note": "Translator-ready zh-CN/en/ja texts for first-year-moments-1228b.json. zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "year1.moment.spring.title": "春天过去了",
+      "year1.moment.spring.body": "街坊认得你这张脸了。\n获得称号「街坊熟面孔」\n银两 +20",
+      "year1.moment.turban.title": "城外守住了",
+      "year1.moment.turban.body": "街坊们围上来道谢。\n获得称号「护城邻里」\n名声 +20　银两 +25",
+      "year1.moment.year_end.title": "岁末盘点",
+      "year1.moment.year_end.body": "这一年辛苦了。\n岁末银 +20\n红包 +50",
+      "year1.moment.ok": "收下"
+    },
+    "en": {
+      "year1.moment.spring.title": "Spring has passed",
+      "year1.moment.spring.body": "The neighbors know your face now.\nTitle earned: Familiar Face\nSilver +20",
+      "year1.moment.turban.title": "The outskirts held",
+      "year1.moment.turban.body": "Neighbors gather to thank you.\nTitle earned: Town Guardian\nFame +20  Silver +25",
+      "year1.moment.year_end.title": "Year-end tally",
+      "year1.moment.year_end.body": "A hard year, well done.\nYear-end silver +20\nRed envelope +50",
+      "year1.moment.ok": "Accept"
+    },
+    "ja": {
+      "year1.moment.spring.title": "春が過ぎた",
+      "year1.moment.spring.body": "ご近所さんに顔を覚えられた。\n称号「町の顔なじみ」を獲得\n銀 +20",
+      "year1.moment.turban.title": "城外を守り抜いた",
+      "year1.moment.turban.body": "町の人々がお礼に集まった。\n称号「町の守り手」を獲得\n名声 +20　銀 +25",
+      "year1.moment.year_end.title": "年の瀬の締め",
+      "year1.moment.year_end.body": "一年お疲れさま。\n年末の銀 +20\nお年玉 +50",
+      "year1.moment.ok": "受け取る"
+    }
+  }
+}

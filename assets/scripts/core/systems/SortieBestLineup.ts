@@ -30,6 +30,7 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
     occupied: 'sortie.block.occupied',
     'on-hall-mission': 'sortie.block.onHallMission',
     'in-nurture': 'sortie.block.inNurture',
+    underage: 'sortie.block.underage',
     'not-graduated': 'sortie.block.notGraduated',
     captive: 'sortie.block.captive',
     'retired-mentor': 'sortie.block.retiredMentor',
@@ -38,6 +39,8 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
 
 /** 多個原因同時成立時，格上顯示「最容易解決」的一項（陣列順序即優先序，§10.2）。 */
 export const SORTIE_BLOCK_EASE_ORDER: readonly DeployBlockReason[] = [
+    // 年齡不到時，補精力、等任務都沒用，先講年齡
+    'underage',
     'low-vitality',
     'occupied',
     'on-hall-mission',

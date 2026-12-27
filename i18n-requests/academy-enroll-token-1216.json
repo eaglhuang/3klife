@@ -12,7 +12,7 @@
       "key": "ui.academy.flow.enroll.need_token_season",
       "zhTW": "缺入學令：下一季會再發一張，也可以到商城買",
       "screen": "academy-enroll",
-      "maxWidth": 26,
+      "maxWidth": 31,
       "note": "學府入學畫面：0 令時的提示，說明下一季會再發一張、也可以去商城買（取代 need_token 的「每季發放」寫法）"
     },
     {

@@ -12,6 +12,8 @@
  * Unity 對照：像 ScriptableObject 當離線底稿＋一個 PlayerPrefs 快取，連線時用 JSON 覆蓋更新。
  */
 
+import { isLineBlockedFor } from './AdultGate';
+
 /** 每位擁有的武將至少要有幾句自己的台詞（友誼 0 就能說到的那些） */
 export const HALL_CHAT_MIN_LINES = 3;
 /** 本機快取的鍵；由呼叫端的儲存轉接器決定實際放哪（localStorage 等） */
@@ -105,7 +107,7 @@ export function mergeChatBooks(base: Readonly<ChatBook>, extra: Readonly<ChatBoo
 /** 友誼夠了就能說到的句子（只看專屬台詞） */
 export function unlockedLines(book: Readonly<ChatBook>, generalId: string, friendship: number): ChatLine[] {
     const f = Number.isFinite(friendship) ? friendship : 0;
-    return (book.generals[generalId] ?? []).filter(l => (l.minFriendship ?? 0) <= f);
+    return (book.generals[generalId] ?? []).filter(l => (l.minFriendship ?? 0) <= f && !isLineBlockedFor(generalId, l.text));
 }
 
 /**
@@ -120,7 +122,7 @@ export function pickChatLine(
     random: () => number,
 ): ChatPick | null {
     const own = unlockedLines(book, generalId, friendship);
-    const pool = own.length > 0 ? own : book.generic.filter(l => (l.minFriendship ?? 0) <= (Number.isFinite(friendship) ? friendship : 0));
+    const pool = own.length > 0 ? own : book.generic.filter(l => (l.minFriendship ?? 0) <= (Number.isFinite(friendship) ? friendship : 0) && !isLineBlockedFor(generalId, l.text));
     if (pool.length === 0) return null;
     const options = pool.length > 1 && lastLineId ? pool.filter(l => l.id !== lastLineId) : pool;
     const index = Math.min(options.length - 1, Math.floor(random() * options.length));

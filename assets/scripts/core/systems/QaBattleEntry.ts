@@ -38,6 +38,7 @@ import {
 import type { GeneralUltimateSlotConfig } from '../models/GeneralUnit';
 import { AI_TROOP_CODE_TO_TYPE } from './AiDeployTroopPick';
 import { isStageUnlocked } from './StageChainProgress';
+import { isFirstYearReworkOn, visibleStages } from './FirstYearFlow';
 import { QA_TIME_QUERY } from './QaTimeScale';
 import { QA_SAVE_PARAM } from '../storage/QaSaveSlot';
 import { provisionalTeachingSpirit } from './TeachingSpiritProvisional';
@@ -142,15 +143,17 @@ export function resolveQaBattle(
         errors.push('qaBattle 不可與 previewMode 併用（previewMode 會讓戰場進入 capture 模式）。請拿掉 previewMode 參數');
     }
 
-    const lobbyList = catalog.lobbyEncounters ?? catalog.encounters.filter((e) => !e.extreme && e.battleKind !== 'defense');
+    // 驗收入口沒有存檔身分：第一年劇情關只跟開關走（?firstYear=1）
+    const stages = visibleStages(catalog.encounters, isFirstYearReworkOn());
+    const lobbyList = visibleStages(catalog.lobbyEncounters ?? stages.filter((e) => !e.extreme && e.battleKind !== 'defense'), isFirstYearReworkOn());
     const defaultEncounter = pickDefaultEncounter(lobbyList);
 
     // 遭遇
     const encounterRaw = optional(query, QA_BATTLE_QUERY.encounter);
     let encounter: EncounterConfig | undefined = defaultEncounter;
     if (encounterRaw !== null) {
-        encounter = catalog.encounters.find((e) => e.id === encounterRaw);
-        if (!encounter) errors.push(`${QA_BATTLE_QUERY.encounter}=${encounterRaw} 不存在於 encounters.json。可用：${previewList(catalog.encounters.map((e) => e.id))}`);
+        encounter = stages.find((e) => e.id === encounterRaw);
+        if (!encounter) errors.push(`${QA_BATTLE_QUERY.encounter}=${encounterRaw} 不存在於 encounters.json。可用：${previewList(stages.map((e) => e.id))}`);
     } else if (!encounter) {
         errors.push('encounters.json 沒有任何可用遭遇，無法決定預設關卡；請用 qaEncounter 指定');
     }

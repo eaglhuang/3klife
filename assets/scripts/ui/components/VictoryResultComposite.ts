@@ -12,7 +12,8 @@ import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Size, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
-import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
 import { planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
@@ -678,12 +679,13 @@ export class VictoryResultComposite extends CompositePanel {
         const hero = imageId === 'heroAvatar';
         if (!generalId) {
             sprite.spriteFrame = null;
+            dropBorrow(sprite.node);
             if (hero) this._heroFrame = null;
             return;
         }
         // 直式的主將欄夠高，用全身立繪；沒有立繪的退回頭像
         const full = hero && !!this._binder?.getNode('heroInfo');
-        (full ? loadGeneralPortrait(generalId).then((art) => art ?? loadGeneralAvatar(generalId)) : loadGeneralAvatar(generalId))
+        borrowInto(sprite.node, async () => (full ? await borrowGeneralPortrait(generalId) : null) ?? borrowGeneralAvatar(generalId))
             .then((frame: SpriteFrame | null) => {
                 if (seq !== this._avatarSeq || !sprite.isValid) return;
                 if (!hero) { this._fillExpAvatar(sprite, frame, name); return; }

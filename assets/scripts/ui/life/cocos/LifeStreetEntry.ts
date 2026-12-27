@@ -9,7 +9,7 @@
  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
  */
 import { outsiderIds } from './LifeCityAbsent';
-import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Color, Component, director, Layers, Node, UITransform, Vec3, Widget, Sprite } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { withTapSfx } from '../../core/UiTapSfx';
 import { FriendshipService } from '../../../core/services/FriendshipService';
@@ -27,6 +27,7 @@ import type { RealGeneral } from '../StreetEntry';
 import { chibiPathOf } from '../LifeVenueFigureArt';
 import { pickStreetVisitorIds, streetActorCap } from '../StreetVisitorPool';
 import { LifeProtoScene } from './LifeProtoScene';
+import { playStreetYouthMeet } from '../../coreux/FirstYearMeetPage';
 import { openBondCeremonyQaOnce } from './BondCeremonyView';
 import { getHallStreetBottom, getHallStreetInset, getHallStreetScale, streetEntryPlacement } from '../../../core/systems/HallLandscapeChrome';
 import { peekOrientation } from '../../core/OrientationManager';
@@ -37,7 +38,7 @@ import { hexToColor, makeBox, makeLabel, newUiNode, placeBox, setBoxColor } from
 const { ccclass } = _decorator;
 
 const ENTRY_NODE = 'StreetEntryButton';
-const LAYER_NODE = 'StreetLayer';
+export const LAYER_NODE = 'StreetLayer';
 const HALL_NODE = 'LobbyHallHost';
 /** 按鈕大小（設計解析度 px；整個 Canvas 會隨螢幕縮放） */
 /** 直屏：與「推進一季」同一排、同高（總 PM 12/16 稿），橫屏維持原尺寸 */
@@ -51,6 +52,7 @@ const PORTRAIT_CAPTION_FONT = 36;
 const PORTRAIT_CAPTION_H = 46;
 /** 文字區起點（圖示在左側 0~LABEL_X，文字不可進入這一帶） */
 const LABEL_X = 84;
+const ICON = 76;
 
 const GOLD = hexToColor('E8C879');
 const GOLD_DIM = hexToColor('8A7B58');
@@ -67,11 +69,16 @@ function qaStreetOpen(): boolean {
 
 /** 大街目前是否開放（「出去逛逛」鈕與「生活」鈕共用同一判斷） */
 export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
+    return streetEntryState(streetOpenFacts());
+}
+
+/** 開放判斷的輸入。第一年新流程存檔一開始就開放（春夏沒有仗可打）；?streetQa=1 只放寬判斷、不動存檔 */
+function streetOpenFacts(): { firstBattleDone: boolean; seasonIndex: number } {
     const session = services().session;
-    return streetEntryState({
-        firstBattleDone: session.firstBattleCleared || qaStreetOpen(),
+    return {
+        firstBattleDone: session.firstBattleCleared || session.isReworkSave() || qaStreetOpen(),
         seasonIndex: session.gameTime.totalSeasonsElapsed + 1,
-    });
+    };
 }
 
 /**
@@ -142,13 +149,16 @@ export class LifeStreetEntryButton extends Component {
         root.getComponent(UITransform)!.setContentSize(btnW(), btnH());
         // 右下角、推進一季鈕正上方：右緣 2%、下緣 11%（百分比，隨畫面伸縮）
         const w = root.addComponent(Widget);
-        w.isAlignRight = true;
+        // 直屏在左下（右下留給推進一季）；橫屏仍在右下、推進一季上方
+        w.isAlignLeft = isPortrait();
+        w.isAlignRight = !isPortrait();
         w.isAlignBottom = true;
+        w.isAbsoluteLeft = isPortrait();
         w.isAbsoluteRight = isPortrait();
         w.isAbsoluteBottom = isPortrait();
-        // 橫屏：右緣 2%、下緣 11.5%；直屏：右緣 20px、與推進一季（下緣 166px、高 120）同一排
+        // 橫屏：右緣 2%、下緣 11.5%；直屏：左緣 20px、與推進一季（下緣 166px、高 120）同一排
         // 直屏可視高度隨手機長寬比變動（不是固定 1920），要用與版面「推進一季」相同的絕對距離才會同高同底線
-        w.right = isPortrait() ? 20 : 0.02;
+        if (isPortrait()) w.left = 20; else w.right = 0.02;
         w.bottom = isPortrait() ? 166 : 0.115;
         w.alignMode = Widget.AlignMode.ALWAYS;
         w.updateAlignment();
@@ -211,29 +221,27 @@ export class LifeStreetEntryButton extends Component {
     private restorePortraitPlacement(): void {
         if (this.node.scale.x !== 1) this.node.setScale(1, 1, 1);
         const w = this.node.getComponent(Widget);
-        if (!w || (w.isAbsoluteRight && w.right === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
-        w.isAbsoluteRight = true;
+        if (!w || (w.isAlignLeft && !w.isAlignRight && w.left === 20 && w.isAbsoluteBottom && w.bottom === 166)) return;
+        w.isAlignRight = false;
+        w.isAlignLeft = true;
+        w.isAbsoluteLeft = true;
         w.isAbsoluteBottom = true;
-        w.right = 20;
+        w.left = 20;
         w.bottom = 166;
         w.updateAlignment();
     }
 
     /** 街門：兩根柱子＋橫梁＋屋簷＋門洞 */
+    /** 街上的客棧門面（現成素材）：字的左邊、上下置中 */
     private buildGateIcon(parent: Node): Node {
         const icon = newUiNode('GateIcon', parent);
-        const c = GOLD;
-        const dark = BODY;
-        const part = (name: string, x: number, y: number, w: number, h: number, color: Color): void => {
-            placeBox(makeBox(icon, name, color), x, y, w, h);
-        };
-        part('RoofL', 12, 54, 52, 8, c);
-        part('RoofTop', 22, 62, 32, 7, c);
-        part('PillarL', 18, 14, 9, 40, c);
-        part('PillarR', 49, 14, 9, 40, c);
-        part('Lintel', 18, 44, 40, 7, c);
-        part('Door', 27, 14, 22, 30, dark);
-        part('Step', 14, 10, 48, 5, c);
+        const art = newUiNode('Art', icon);
+        const sprite = art.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        placeBox(art, 6, (btnH() - ICON) / 2, ICON, ICON);
+        void services().resource.loadSpriteFrame('life/market_map/inn', { preferTextureFallback: true })
+            .then((frame) => { if (frame && sprite.isValid) sprite.spriteFrame = frame; })
+            .catch(() => undefined);
         return icon;
     }
 
@@ -242,7 +250,8 @@ export class LifeStreetEntryButton extends Component {
         const icon = newUiNode('LockIcon', parent);
         const c = GOLD_DIM;
         const part = (name: string, x: number, y: number, w: number, h: number, color: Color): void => {
-            placeBox(makeBox(icon, name, color), x, y, w, h);
+            // 座標以 84 高畫的，較高的鈕整組往上置中
+            placeBox(makeBox(icon, name, color), x, y + (btnH() - 84) / 2, w, h);
         };
         part('ShackleL', 25, 38, 7, 24, c);
         part('ShackleR', 44, 38, 7, 24, c);
@@ -251,12 +260,6 @@ export class LifeStreetEntryButton extends Component {
         part('Keyhole', 35, 24, 6, 12, BODY_DIM);
         icon.active = false;
         return icon;
-    }
-
-    private facts(): { firstBattleDone: boolean; seasonIndex: number } {
-        const session = services().session;
-        // 驗收旗標：網址帶 ?streetQa=1 時視為已打完第一場戰鬥（只放寬開放判斷，不動存檔；正式玩家看不到）
-        return { firstBattleDone: session.firstBattleCleared || qaStreetOpen(), seasonIndex: session.gameTime.totalSeasonsElapsed + 1 };
     }
 
     public refresh(force = false): void {
@@ -391,7 +394,7 @@ export class LifeStreetEntryButton extends Component {
                 {
                     roster,
                     visit,
-                    facts: this.facts(),
+                    facts: streetOpenFacts(),
                     find: {
                         intel: () => s.session.intel,
                         friendship: (id) => friendship.get(roster.realIdOf[id] ?? id),
@@ -416,6 +419,7 @@ export class LifeStreetEntryButton extends Component {
                     },
                 },
             );
+            void playStreetYouthMeet(layer);
         } catch (err) {
             this.opened = false;
             console.warn('[LifeStreetEntry] 進入大街失敗', err);

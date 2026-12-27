@@ -48,6 +48,7 @@ import { femaleSourceConceptionMod, type FemaleSource } from '../systems/FemaleS
 import { affinityResolverOf, conceptionModBetween, type HistoricalPairTable } from '../systems/HistoricalPairs';
 import { generateVirtualAncestry, toRegistryEntries } from '../systems/VirtualAncestorGenerator';
 import type { RandomSource } from '../systems/GeneralAging';
+import { FIRST_YEAR_ENTRUSTED_CHILD } from '../systems/FirstYearFlow';
 import { relationEventsForBreeding, RelationEventLedger } from '../systems/RelationEvents';
 import { applyChildBirthBenefit, clanPrestigeBenefitOf, ensurePurpleFactor } from '../systems/MvpLoopController';
 import type { ClanTradition } from '../systems/ClanTradition';
@@ -57,6 +58,8 @@ const PROBE_ANCESTOR_GENERATIONS = 3;
 const COUSIN_MIN_DISTANCE = 2;
 
 export interface BreedingServiceOptions {
+    /** 當家是否成年（GameSession.isAdultHousehold）；回 false 時不能結緣生子 */
+    isAdultHousehold?: () => boolean;
     random?: RandomSource;
     dictionary?: FactorDictionary;
     /** 執行期才載入的因子字典（優先於 dictionary） */
@@ -128,6 +131,7 @@ export class BreedingService {
         for (const general of this._roster.getAll() as BreedingGeneral[]) {
             if (wanted && !wanted.has(general.id)) continue;
             if (general.fatherId || general.motherId) continue;
+            if (general.id === FIRST_YEAR_ENTRUSTED_CHILD.id) continue; // 身世只寫祖茂，不補虛擬父祖
             const parents = this._graph.getParents(general.id);
             if (parents.father || parents.mother) continue;
             const ancestry = generateVirtualAncestry(general, {
@@ -222,7 +226,9 @@ export class BreedingService {
 
     checkEligibility(fatherId: string, motherId: string): BreedingEligibility {
         const { father, mother } = this._findPair(fatherId, motherId);
-        return checkBreedingEligibility(father, mother, this._graph);
+        const eligibility = checkBreedingEligibility(father, mother, this._graph);
+        if (this._options.isAdultHousehold?.() !== false) return eligibility;
+        return { ...eligibility, ok: false, reasons: ['household-underage', ...eligibility.reasons] };
     }
 
     /** 結緣介面的 EP 預估（不改資料、不擲骰） */
@@ -273,6 +279,11 @@ export class BreedingService {
         const childId = (this._options.childIdFactory ?? defaultChildId)(father, mother, ids);
         // 要在 onBreedPerformed 清掉道具標記之前讀
         const itemConceptionMod = this._options.itemConceptionMod?.();
+
+        // 當家未成年：不擲骰、不扣精力、不清道具
+        if (this._options.isAdultHousehold?.() === false) {
+            return { outcome: 'blocked', reasons: ['household-underage'], conceptionRate: 0, breedingMode: mode ?? 'Standard', father, mother };
+        }
 
         const result = breed({
             father,

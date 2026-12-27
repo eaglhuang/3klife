@@ -1,0 +1,90 @@
+{
+  "_說明": "astc-presets.js 與 astc-build-guard.js 共用。每筆要有 reason（至少 4 字）。path＝單張（相對專案根，用 /）；prefix＝整個資料夾；uuid＝打包成品裡沒有對應原圖的圖（例如自動圖集輸出）。preset 可填 astc4x4、astc5x5、none（不壓縮，守衛放行）；省略表示維持預設 6x6 但容許成品缺 .astc。",
+  "entries": [
+    {
+      "uuid": "20835ba4-6145-4fbc-a58a-051ce700aa3e",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "544e49d6-3f05-4fa8-9a9e-091f98fc2ce8",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@40c10",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@74afd",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@7d38f",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@8fd34",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@bb97f",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "6f01cf7f-81bf-4a7e-bd5d-0afc19696480@b47c0@e9a6d",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "951249e0-9f16-456d-8b85-a6ca954da16b",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@40c10",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@74afd",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@7d38f",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@8fd34",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@bb97f",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d032ac98-05e1-4090-88bb-eb640dcb5fc1@b47c0@e9a6d",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "b5b27ab1-e740-4398-b407-848fc2b2c897",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    },
+    {
+      "uuid": "d63371be-66b9-439d-9be9-f2f13b07ab02",
+      "preset": "none",
+      "reason": "引擎內建貼圖（db://internal：預設按鈕、粒子、天空盒），不在專案 assets，不能設壓縮預設；17 張共約 2MB"
+    }
+  ]
+}

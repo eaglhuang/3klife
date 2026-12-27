@@ -11,6 +11,7 @@ export class SlashShotView {
   private static readonly MAX = 16;
   private readonly shots: Shot[] = [];
   private readonly frames = new Map<string, { state: LoadState; frame: SpriteFrame | null }>();
+  private disposed = false;
   private readonly color = new Color(255, 255, 255, 255);
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {}
@@ -84,6 +85,18 @@ export class SlashShotView {
     s.sprite.color = this.color;
   }
 
+  /** 戰場結束：自己 new 的貼圖要自己銷毀（ImageAsset 留在 bundle 快取，貼圖不會跟著走） */
+  public dispose(): void {
+    this.disposed = true;
+    this.frames.forEach(({ frame }) => {
+      if (!frame) return;
+      const texture = frame.texture;
+      frame.destroy();
+      texture?.destroy();
+    });
+    this.frames.clear();
+  }
+
   /** 取貼圖；沒載入就開始載（每張只試一次，失敗永遠安靜略過）。就緒才回傳。 */
   private frameFor(spec: AttackShotSpec): SpriteFrame | null {
     const entry = this.frames.get(spec.key);
@@ -93,11 +106,13 @@ export class SlashShotView {
     const record: { state: LoadState; frame: SpriteFrame | null } = { state: 'loading', frame: null };
     this.frames.set(spec.key, record);
     bundle.load(spec.texturePath, ImageAsset, (err, image) => {
+      if (this.disposed) return;
       if (err || !image) { record.state = 'failed'; return; }
       try {
         const texture = new Texture2D();
         texture.image = image;
         const frame = new SpriteFrame();
+        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
         // 先設 texture 再設 rect，否則 rect 會被重設
         frame.texture = texture;
         const r = spec.rect;

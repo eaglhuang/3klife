@@ -16,12 +16,20 @@ interface FakeFrame { isValid: boolean; texture: object | null; name: string }
 
 function fakeServices(): { instance: unknown; cache: Map<string, FakeFrame> } {
     const cache = new Map<string, FakeFrame>();
+    const holders = new Map<string, number>();
     const resource = {
         loadJson: async (): Promise<null> => null,
         loadSpriteFrame: async (path: string): Promise<FakeFrame> => {
             let frame = cache.get(path);
             if (!frame) { frame = { isValid: true, texture: {}, name: path }; cache.set(path, frame); }
+            holders.set(path, (holders.get(path) ?? 0) + 1);
             return frame;
+        },
+        releaseSpriteFrame: (path: string): void => {
+            // 逐持有者計數：最後一位還掉才銷毀
+            const left = (holders.get(path) ?? 1) - 1;
+            holders.set(path, left);
+            if (left <= 0) resource.releaseAsset(path);
         },
         releaseAsset: (path: string): void => {
             const frame = cache.get(path);

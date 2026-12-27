@@ -12,7 +12,6 @@
  * Unity 對照：像把玩家的 SaveData 裡的 HeroInstance，轉成戰鬥場景用的 BattleUnitData，
  * 戰鬥結束再用 BattleReport 把結果寫回 HeroInstance（等同 ScriptableObject → Runtime Instance 的來回）。
  */
-import { academyEnrollRules } from './nurture/AcademyEnrollRules';
 import { Faction } from '../../shared/CommonEnums';
 import { toLibraryTacticId } from './InspiredTacticMap';
 import { tacticLoadoutCapacity } from './TacticLoadout';
@@ -103,6 +102,7 @@ export type BattleRosterGeneral = GeneralConfig & {
 export type DeployBlockReason =
     | 'dead'
     | 'retired-mentor'
+    | 'underage'
     | 'not-graduated'
     | 'low-vitality'
     | 'in-nurture'
@@ -119,10 +119,12 @@ export interface DeployCheck {
 }
 
 export interface DeployOptions {
-    /** 不看學府結業（大廳任務不是出戰） */
+    /** 大廳任務不是出戰：不看出戰年齡與學府結業 */
     academyNotRequired?: boolean;
-    /** 劇情場特許不必學府結業的 id（六位少年第一年守城；接口，尚未接線） */
+    /** 劇情場特許不看出戰年齡與學府結業的 id（第一年新流程劇情關的六位少年，GameSession.setStoryStage） */
     storyExemptIds?: readonly string[];
+    /** 這幾位不看精力、培育、任務與占用（陣亡、退役、被擒照擋）：第一年冬夜襲 */
+    mustFightIds?: readonly string[];
     /** 正在培育中的子嗣 id（培育期間不能出戰） */
     nurturingIds?: readonly string[];
     /** 正在出大廳任務的武將 id（PROG-2-9130） */
@@ -141,14 +143,25 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
     return general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
 }
 
-/** 掛在 hiddenFlags 上：這位子嗣要滿入學年齡且念完學府才能出戰。舊存檔沒有這個旗標，原本能出戰的照舊能出戰 */
+/** 出戰年齡（定案）：滿 15 歲。只在 isUnderSortieAge 判斷 */
+export const SORTIE_MIN_AGE = 15;
+
+/** 不滿出戰年齡。舊存檔裡已經出戰過的（有出戰季或戰績）不收回；年齡不明的不擋 */
+function isUnderSortieAge(general: BattleRosterGeneral): boolean {
+    if (typeof general.age !== 'number' || general.age >= SORTIE_MIN_AGE) return false;
+    const record = general.battleRecord;
+    const fought = (record?.wins ?? 0) + (record?.losses ?? 0) + (record?.draws ?? 0) > 0;
+    return !fought && general.lastDeployedSeason === undefined;
+}
+
+/** 掛在 hiddenFlags 上：這位子嗣要念完學府才能出戰。舊存檔沒有這個旗標，不另外補學府門檻 */
 export const NEEDS_ACADEMY_FLAG = 'needs-academy';
 
 /** 還在等學府結業（學府結業時寫 academyGradSettled） */
 export function awaitsAcademy(general: GeneralConfig): boolean {
     const g = general as BattleRosterGeneral & { academyGradSettled?: boolean };
     if (!(g.hiddenFlags ?? []).includes(NEEDS_ACADEMY_FLAG)) return false;
-    return !(g.academyGradSettled === true && (g.age ?? 0) >= academyEnrollRules().minEnrollAge);
+    return g.academyGradSettled !== true;
 }
 
 /** 子嗣（有開獎 / 宿命痕跡）必須畢業才能出戰；抽卡來的成年武將沒有這些痕跡，直接可用 */
@@ -163,12 +176,18 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
     if (g.status === GENERAL_STATUS_DEAD) reasons.push('dead');
     if (g.captivity) reasons.push('captive');
     if (g.isMentorCard) reasons.push('retired-mentor');
-    const academyBlocks = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id) && awaitsAcademy(g);
+    const sortieRules = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id);
+    if (sortieRules && isUnderSortieAge(g)) reasons.push('underage');
+    const academyBlocks = sortieRules && awaitsAcademy(g);
     if (isUngraduatedOffspring(g) || academyBlocks) reasons.push('not-graduated');
     if (vitalityOf(g) < BATTLE_MIN_VITALITY) reasons.push('low-vitality');
     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
     if (options.occupiedIds?.includes(g.id)) reasons.push('occupied');
+    if (options.mustFightIds?.includes(general.id)) {
+        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive');
+        return { eligible: hard.length === 0, reasons: hard };
+    }
     return { eligible: reasons.length === 0, reasons };
 }
 

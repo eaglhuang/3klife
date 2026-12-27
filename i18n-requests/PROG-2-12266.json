@@ -12,7 +12,7 @@
       "key": "ui.academy.school_event.school_rnd_13.desc",
       "zhTW": "春風一吹，你放的風箏纏在操場那棵老槐樹上，線拉不下來，大家都在看。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 54,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -75,7 +75,7 @@
       "key": "ui.academy.school_event.school_rnd_15.desc",
       "zhTW": "清明假期大家都回家了，只有你留在學府。祝融教官端來一盤青糰，說多做了一份。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 59,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -145,7 +145,7 @@
       "key": "ui.academy.school_event.school_rnd_17.desc",
       "zhTW": "你隨手拿起木槍，姿勢居然像個老兵，趙雲教官看了兩眼，問你哪學的。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 60,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -250,7 +250,7 @@
       "key": "ui.academy.school_event.school_rnd_20.desc",
       "zhTW": "太熱了，幾個同學約你翻牆去河邊泡水，結果被趙雲教官在牆頭逮個正著。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 51,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -418,14 +418,14 @@
       "key": "ui.academy.school_event.school_rnd_25.title",
       "zhTW": "落葉堆裡的舊兵符",
       "screen": "academy-event",
-      "maxWidth": 8,
+      "maxWidth": 12,
       "note": "學府隨機事件標題，輕鬆口語。"
     },
     {
       "key": "ui.academy.school_event.school_rnd_25.desc",
       "zhTW": "掃落葉時，你在掃把底下掃出一枚生鏽的小兵符，不知道是哪一屆學長留下的。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 47,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -460,7 +460,7 @@
       "key": "ui.academy.school_event.school_rnd_26.desc",
       "zhTW": "三位教官為了誰的課最重要吵了起來，大家全都在看你，等你說句話。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 49,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -495,7 +495,7 @@
       "key": "ui.academy.school_event.school_rnd_27.desc",
       "zhTW": "重陽節學府全員爬後山。山頂風大，大家都在聊家裡的事，你一時不知道說什麼。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 56,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -530,7 +530,7 @@
       "key": "ui.academy.school_event.school_rnd_28.desc",
       "zhTW": "年關前學府辦包餃子比賽，祝融教官宣布：包得最醜的人負責洗全部的鍋。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 43,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -600,7 +600,7 @@
       "key": "ui.academy.school_event.school_rnd_30.desc",
       "zhTW": "寒夜圍著火爐，教官們輪流講年輕時的糗事，輪到你被點名要講一個。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 57,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -635,7 +635,7 @@
       "key": "ui.academy.school_event.school_rnd_31.desc",
       "zhTW": "大雪封了後山小路，兩個低年級學弟被困在半山腰的亭子裡，天快黑了。",
       "screen": "academy-event",
-      "maxWidth": 40,
+      "maxWidth": 49,
       "note": "學府隨機事件情境描述，白話搞笑，不要文言。"
     },
     {
@@ -663,7 +663,7 @@
       "key": "ui.academy.school_event.school_rnd_32.title",
       "zhTW": "畢業前的留言牆",
       "screen": "academy-event",
-      "maxWidth": 8,
+      "maxWidth": 11,
       "note": "學府隨機事件標題，輕鬆口語。"
     },
     {

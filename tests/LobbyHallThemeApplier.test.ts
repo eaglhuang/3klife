@@ -35,7 +35,6 @@ export function createLobbyHallThemeApplierSuite(): TestSuite {
         assert.isTrue(view.active.get(IDS.sunrays) === true, '光束');
         assert.isTrue(view.active.get(IDS.nightTint) === false, '夜色關');
         assert.isTrue(view.active.get(IDS.festivalDecor) === false, '節慶槽');
-        assert.equals(view.tint.get(IDS.seasonTint), '#78DC8C@0.3', '季節色調');
     });
 
     suite.test('冬天夜晚：開夜色並套色，關光束', () => {

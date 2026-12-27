@@ -5,6 +5,7 @@
  * 官職區塊（HUD）→ 官職詳情頁 → 階位總覽，三個 UCUF 畫面共用同一份官職狀態。
  * 掛載與資料來源由宿主注入；晉升獎勵與事件訂閱留在宿主。
  */
+import { zhTrOf } from '../../shared/ZhTr';
 import type { OfficerState } from '../../core/systems/OfficerState';
 import type { OfficerTierRow } from '../../core/systems/OfficerTierTable';
 import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
@@ -50,7 +51,7 @@ export class OfficerPanelsController<H extends MentorHoldingsHostLike> {
     /** HUD 與詳情頁文字依最新官職狀態重算 */
     public refresh(): void {
         const state = this._deps.officerState();
-        const display = officerDisplayOf(state);
+        const display = officerDisplayOf(state, null, zhTrOf(this._deps.lookup));
         this._hudHost?.binder?.setTexts({
             officerTitle: display.sectionTitle,
             officerRank: display.rankName,

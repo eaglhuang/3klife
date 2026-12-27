@@ -258,10 +258,13 @@ export function rewardNotice(
  * 金額由呼叫端入帳（這裡只顯示）；金額不是正數回 null。
  */
 export function workWageNotice(
-    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string } = {},
+    generalId: string, name: string, wage: number, extra: { grade?: RewardGrade; subtitle?: string; familySilver?: boolean } = {},
 ): RewardNotice | null {
-    const notice = rewardNotice('work', {}, [generalId], 'town', [], undefined,
-        [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
+    // 行會雜差付的是家族銀兩，列成銀兩收入，不寫「歸本人」
+    const notice = extra.familySilver
+        ? rewardNotice('work', { silver: wage }, [generalId], 'town')
+        : rewardNotice('work', {}, [generalId], 'town', [], undefined,
+            [{ kind: 'product', nameKey: 'ui.reward.item.work_label', nameZh: '打工工錢', who: name, count: wage }]);
     if (!notice) return null;
     return {
         ...notice,

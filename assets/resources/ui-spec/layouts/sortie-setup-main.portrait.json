@@ -126,6 +126,20 @@
             "fontSize": 36
           },
           {
+            "type": "label",
+            "name": "SortieWeather",
+            "id": "sortieWeather",
+            "widget": {
+              "left": 34,
+              "top": 262
+            },
+            "width": 1012,
+            "height": 46,
+            "text": "",
+            "styleSlot": "sortie.label.meta",
+            "fontSize": 34
+          },
+          {
             "type": "container",
             "name": "SortieStatusBox",
             "id": "sortieStatusBox",

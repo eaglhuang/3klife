@@ -5,6 +5,7 @@
  * 用 NpcUtilityAI 五因子打分，再用同一季 seed 決定是否提出，最後套全隊上限與每將上限。
  * 所有隨機來自 mindHash(seed, 武將|種類)，與走訪順序無關，同存檔同季必得同結果。
  */
+import { isLineBlockedFor } from '../systems/AdultGate';
 import { personalityTypeOf, personalityVector, type PersonalityVector } from './MindRules';
 import { scoreInitiative, type NpcInitiativeKind } from '../systems/NpcUtilityAI';
 import { mindHash } from './MindBarks';
@@ -146,13 +147,15 @@ export function planRequests(input: Readonly<RequestPlanInput>): MindRequest[] {
             const duelLoss = grudge ? lastWithLabel(events, e => e.kind === 'DUEL' && e.outcome === 'FAIL' && e.partnerId === grudge) : undefined;
             const refEvent = duelLoss ?? won;
             const urgency = 1 + Math.max(0, fame.fame / fame.nextFame - MIND_CONFIG.request.fameAskRatio) * 3;
+            const ask = (voice: typeof type): string => requestText(kind, voice, slotsFor(name, {
+                cite: citeOf(refEvent?.label ?? '歷來功績', refEvent?.season, seasonLabel),
+                fame: String(fame.fame), next: String(fame.nextFame),
+                title: generalRankTitle(fame.rank + 1),
+                opponent: grudge ? (ctx.nameOf?.(grudge) ?? grudge) : '',
+            }), input.seed, { grudge: Boolean(grudge && duelLoss) });
             add(kind, urgency, () => ({
-                text: requestText(kind, type, slotsFor(name, {
-                    cite: citeOf(refEvent?.label ?? '歷來功績', refEvent?.season, seasonLabel),
-                    fame: String(fame.fame), next: String(fame.nextFame),
-                    title: generalRankTitle(fame.rank + 1),
-                    opponent: grudge ? (ctx.nameOf?.(grudge) ?? grudge) : '',
-                }), input.seed, { grudge: Boolean(grudge && duelLoss) }),
+                // 年齡閘：請喝酒這類句子未滿 18 不講，改用忠厚型的同類請求
+                text: isLineBlockedFor(generalId, ask(type)) ? ask('Loyal') : ask(type),
                 reasonCodes: [kind === 'ASK_BATTLE' ? 'FAME_NEAR_NEED_BATTLE' : 'FAME_NEAR_NEED_BESTOW', ...(grudge && duelLoss ? ['GRUDGE'] : [])],
                 ref: { ...(refEvent?.label ? { label: refEvent.label, season: refEvent.season, eventId: refEvent.id } : {}), ...(grudge && duelLoss ? { partnerId: grudge } : {}) },
             }));

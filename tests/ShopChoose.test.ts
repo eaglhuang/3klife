@@ -4,7 +4,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
-import { ShopChooseController } from '../assets/scripts/ui/core/ShopChooseController';
+import { ShopChooseController, shopChooseTranslator } from '../assets/scripts/ui/core/ShopChooseController';
 import { ITEM_SHOP_OFFERS } from '../assets/scripts/core/systems/ItemShopPricing';
 
 const SPEC = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec');
@@ -33,7 +33,7 @@ export function createShopChooseSuite(): TestSuite {
     suite.test('一頁列出全部商品，價格取自定價表；預設選第一格', () => {
         const v = rig().c.getView();
         ITEM_SHOP_OFFERS.forEach((o, i) => {
-            assert.equals(`精元 ${o.price}`, v.texts[`shopTilePrice${i}`]);
+            assert.equals(`靈玉 ${o.price}`, v.texts[`shopTilePrice${i}`]);
             assert.isTrue(v.actives[`btnShopTile${i}`]);
         });
         assert.isTrue(v.actives.shopTileSel0 && !v.actives.shopTileSel1);
@@ -48,7 +48,7 @@ export function createShopChooseSuite(): TestSuite {
         let v = c.getView();
         assert.isTrue(v.actives.shopConfirm);
         assert.equals('買 1 個高級補元散？', v.texts.shopConfirmTitle);
-        assert.equals('花掉精元 25，買完剩 1475。', v.texts.shopConfirmText);
+        assert.equals('花掉靈玉 25，買完剩 1475。', v.texts.shopConfirmText);
         assert.isTrue(!c.select(2), '確認中不能換格');
         c.cancel();
         assert.equals(1500, st.gems);
@@ -60,13 +60,13 @@ export function createShopChooseSuite(): TestSuite {
         assert.isTrue(!c.getView().actives.shopConfirm);
     });
 
-    suite.test('精元不夠：金鈕灰、寫還差多少、按買沒反應', async () => {
+    suite.test('靈玉不夠：金鈕灰、寫還差多少、按買沒反應', async () => {
         const { c, st } = rig(60);
         c.select(5);
         const v = c.getView();
         assert.isTrue(!v.enabled.btnShopBuy);
-        assert.equals('精元不夠', v.texts.shopBuyLabel);
-        assert.equals('還差精元 40', v.texts.shopShortage);
+        assert.equals('靈玉不夠', v.texts.shopBuyLabel);
+        assert.equals('還差靈玉 40', v.texts.shopShortage);
         assert.isTrue(!c.askBuy());
         assert.equals(60, st.gems);
     });
@@ -126,6 +126,14 @@ export function createShopChooseSuite(): TestSuite {
         }
         assert.isTrue(byId('shopTabs').widget.top >= byId('shopHeader').height, '分頁列在標題列下面');
         assert.isTrue(byId('btnShopBuy').height >= 88);
+    });
+    suite.test('貨幣改名鍵還沒譯時：繁中顯示靈玉，其他語系沿用舊譯文', () => {
+        const old: Record<string, string> = { 'shopChoose.price': 'Essence {0}' };
+        const tr = (locale: string, table = old) => shopChooseTranslator({ t: (k) => table[k] ?? k, currentLocale: locale });
+        assert.equals('靈玉 {0}', tr('zh-TW', { 'shopChoose.price': '精元 {0}' })('shopChoose.jade.price', '靈玉 {0}'));
+        assert.equals('Essence {0}', tr('en')('shopChoose.jade.price', '靈玉 {0}'));
+        assert.equals('Jade {0}', tr('en', { ...old, 'shopChoose.jade.price': 'Jade {0}' })('shopChoose.jade.price', '靈玉 {0}'));
+        assert.equals('商城', tr('en')('ui.lobby.shop', '商城'));
     });
     return suite;
 }

@@ -99,6 +99,7 @@ export function createBattleEarlySettleSuite(): TestSuite {
         const shownViews: any[] = [];
         session.recordBattle = async (_ids: string[], _r: string, options: any) => {
             calls.push(options);
+            (session as any)._lastBattleClaimId = options.battleClaimId; // 照真的入帳：結算後下一場換新種子
             const g = options.victoryGrant;
             return { entries: [], awakenings: [], captureNotices: [], aftermathLines: [], aftermath: { outcome: 'win', food: 7, foodTruncated: g.food - 7, gold: g.gold, goldTruncated: 0, generalExp: 0, epPerGeneral: 0, morale: 0, loot: [], lostTroops: 0 } };
         };

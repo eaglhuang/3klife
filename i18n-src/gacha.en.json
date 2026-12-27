@@ -23,5 +23,6 @@
   "ui.reward.title.exchange": "Redeemed",
   "ui.reward.source.exchange": "From Instructor Trade",
   "gacha.support.rates.exchange.open": "Every 200 pulls: pick 1 SSR, repeatable",
-  "ui.support_exchange.unavailable": "Can’t trade now. Try again later."
+  "ui.support_exchange.unavailable": "Can’t trade now. Try again later.",
+  "gacha.support.rates.exchange.every": "Every {0} pulls: pick 1 SSR, repeatable"
 }

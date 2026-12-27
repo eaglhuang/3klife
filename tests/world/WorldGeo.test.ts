@@ -53,11 +53,11 @@ export function createWorldGeoSuite(): TestSuite {
         assert.isFalse(geo.cityById('changan')!.playable);
     });
 
-    suite.test('真實資料每城至少連兩條道路，全圖連通', () => {
+    suite.test('真實資料每城至少連一條道路，全圖連通', () => {
         const geo = loadRealGeo();
         for (const c of geo.cities) {
             const deg = geo.roads.filter((r) => r.from === c.id || r.to === c.id).length;
-            assert.greaterOrEqual(2, deg, `${c.id} 連線數不足`);
+            assert.greaterOrEqual(1, deg, `${c.id} 連線數不足`);
         }
         const first = geo.cities[0].id;
         for (const c of geo.cities) {

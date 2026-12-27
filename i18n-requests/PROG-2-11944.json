@@ -33,14 +33,14 @@
       "key": "life.horse.no_clue",
       "zhTW": "馬販說：名駒不賣，要憑本事。先打聽哪裡有名駒的消息吧。",
       "screen": "life-horse-stable",
-      "maxWidth": 27,
+      "maxWidth": 45,
       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
     },
     {
       "key": "life.horse.tier_low",
       "zhTW": "你的騎術還不夠，名駒不會讓你靠近。先練騎術吧。",
       "screen": "life-horse-stable",
-      "maxWidth": 23,
+      "maxWidth": 47,
       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
     },
     {
@@ -68,14 +68,14 @@
       "key": "life.horse.captured",
       "zhTW": "收服了{0}！牠願意跟你走。",
       "screen": "life-horse-stable",
-      "maxWidth": 14,
+      "maxWidth": 21,
       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
     },
     {
       "key": "life.horse.failed",
       "zhTW": "{0}掙脫跑遠了，下次再來。",
       "screen": "life-horse-stable",
-      "maxWidth": 14,
+      "maxWidth": 24,
       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
     },
     {
@@ -96,7 +96,7 @@
       "key": "life.stable.empty",
       "zhTW": "馬廄還空著。到馬市打聽名駒的消息，收服了牠就會養在這裡。",
       "screen": "life-horse-stable",
-      "maxWidth": 28,
+      "maxWidth": 52,
       "note": "馬市名駒事件／馬廄面板文字；{0} 為馬名或數量。"
     },
     {

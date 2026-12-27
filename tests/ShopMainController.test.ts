@@ -1,5 +1,5 @@
 /**
- * ShopMainController.test.ts — 百寶閣精元購買流程（經濟系統 §道具定價，PROG-2-2120）
+ * ShopMainController.test.ts — 百寶閣靈玉購買流程（經濟系統 §道具定價，PROG-2-2120）
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -42,22 +42,22 @@ function rig(startGems: number, grantError?: Error) {
 }
 
 export function createShopMainControllerSuite(): TestSuite {
-    const suite = new TestSuite('ShopMainController (百寶閣精元購買 PROG-2-2120)');
+    const suite = new TestSuite('ShopMainController (百寶閣靈玉購買 PROG-2-2120)');
     const first = ITEM_SHOP_OFFERS[0];
 
     suite.test('每個報價都有一列，顯示名稱、持有數與規格價格', () => {
         const { controller } = rig(999);
         const view = controller.getView();
-        assert.equals('精元 999', view.texts.shopGemCount);
+        assert.equals('靈玉 999', view.texts.shopGemCount);
         ITEM_SHOP_OFFERS.forEach((offer, i) => {
             assert.isTrue(view.texts[`shopRow${i}Name`].includes(ITEM_DISPLAY_NAMES[offer.itemId]));
             assert.isTrue(view.texts[`shopRow${i}Name`].includes('持有 0'));
             assert.isTrue(view.texts[`shopRow${i}Name`].includes('（'), '缺功能說明');
-            assert.equals(`精元 ${offer.price}`, view.texts[`shopRow${i}Price`]);
+            assert.equals(`靈玉 ${offer.price}`, view.texts[`shopRow${i}Price`]);
         });
     });
 
-    suite.test('第一次按只進確認，不扣精元也不發貨', async () => {
+    suite.test('第一次按只進確認，不扣靈玉也不發貨', async () => {
         const { state, controller } = rig(999);
         assert.isFalse(await controller.tapOffer(0));
         assert.equals(0, state.spent);
@@ -73,7 +73,7 @@ export function createShopMainControllerSuite(): TestSuite {
         assert.equals(1, state.items[first.itemId]);
         const view = controller.getView();
         assert.isTrue(view.texts.shopRow0Name.includes('持有 1'));
-        assert.equals(`精元 ${first.price}`, view.texts.shopRow0Price);
+        assert.equals(`靈玉 ${first.price}`, view.texts.shopRow0Price);
         assert.isTrue(view.texts.shopNotice.includes('購得'));
     });
 
@@ -82,7 +82,7 @@ export function createShopMainControllerSuite(): TestSuite {
         await controller.tapOffer(0);
         assert.isFalse(await controller.tapOffer(1));
         assert.equals(0, state.spent);
-        assert.equals(`精元 ${first.price}`, controller.getView().texts.shopRow0Price);
+        assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
         assert.equals('確認購買', controller.getView().texts.shopRow1Price);
     });
 
@@ -95,14 +95,14 @@ export function createShopMainControllerSuite(): TestSuite {
         assert.equals('', rig(1).controller.getView().texts.shopNotice);
     });
 
-    suite.test('精元不足：提示差額資訊，不進確認也不扣', async () => {
+    suite.test('靈玉不足：提示差額資訊，不進確認也不扣', async () => {
         const { state, controller } = rig(first.price - 1);
         assert.isFalse(await controller.tapOffer(0));
         assert.isFalse(await controller.tapOffer(0));
         assert.equals(0, state.spent);
         assert.equals(0, state.grants);
-        assert.isTrue(controller.getView().texts.shopNotice.includes('精元不足'));
-        assert.equals(`精元 ${first.price}`, controller.getView().texts.shopRow0Price);
+        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不足'));
+        assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
     });
 
     suite.test('連點只成交一次', async () => {

@@ -1,59 +1,17 @@
 // @spec-source -> lobby weather and sunbeams (2026-12-24)
 /**
- * HallWeather - on-screen lobby weather and sunbeam geometry (pure logic, no cc).
+ * HallWeather - lobby sky kinds and sunbeam geometry (pure logic, no cc).
  *
- * Weather is a fixed hash of province + season + date, nothing is saved.
- * It is for visuals only: battle weather keeps its own table and roll (BattleWeatherRoll).
+ * The weather itself comes from the shared table (ui/life/LifeSkyWeather).
  */
-import weatherData from '../../../resources/data/hall-map/hall-weather.json';
-import { createSeededRng, hashWeatherSeed } from './BattleWeatherRoll';
-import type { TintProvince, TintWeather } from './SceneTint';
+import type { TintWeather } from './SceneTint';
 
 export type HallWeather = TintWeather;
-
-export interface HallWeatherConfig {
-    readonly defaultProvince: string;
-    /** Provinces where the snow weight is added to cloudy instead. */
-    readonly noSnowProvinces: readonly string[];
-    readonly seasons: Readonly<Record<string, Readonly<Partial<Record<HallWeather, number>>>>>;
-}
-
-export const HALL_WEATHER_CONFIG: HallWeatherConfig = weatherData;
-
-const PROVINCES: readonly TintProvince[] = ['sili', 'yu', 'yan', 'xu', 'qing', 'ji', 'you', 'bing', 'liang', 'jing', 'yang', 'yi', 'jiao'];
-const WEATHERS: readonly HallWeather[] = ['clear', 'cloudy', 'rain', 'snow', 'fog'];
-
-/** Province of the player's home city (GameSession.playerHallMapSeat); unknown ids fall back. */
-export function hallWeatherProvince(seatId: string | null | undefined, config: HallWeatherConfig = HALL_WEATHER_CONFIG): TintProvince {
-    return PROVINCES.find((p) => p === seatId) ?? PROVINCES.find((p) => p === config.defaultProvince) ?? 'jing';
-}
 
 /** Local calendar day, for example 2026-12-24. */
 export function hallWeatherDateKey(date: Date): string {
     const two = (n: number): string => (n < 10 ? `0${n}` : String(n));
     return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
-}
-
-export function deriveHallWeather(
-    input: { province: TintProvince; seasonIndex: number; dateKey: string },
-    config: HallWeatherConfig = HALL_WEATHER_CONFIG,
-): HallWeather {
-    const weights = config.seasons[String(input.seasonIndex)];
-    if (!weights) return 'clear';
-    const noSnow = config.noSnowProvinces.indexOf(input.province) >= 0;
-    const weightOf = (w: HallWeather): number => {
-        if (noSnow && w === 'snow') return 0;
-        const own = weights[w] ?? 0;
-        return noSnow && w === 'cloudy' ? own + (weights.snow ?? 0) : own;
-    };
-    const total = WEATHERS.reduce((sum, w) => sum + weightOf(w), 0);
-    if (total <= 0) return 'clear';
-    let pick = createSeededRng(hashWeatherSeed(`hall|${input.province}|${input.seasonIndex}|${input.dateKey}`))() * total;
-    for (const w of WEATHERS) {
-        pick -= weightOf(w);
-        if (pick < 0) return w;
-    }
-    return 'clear';
 }
 
 export type SunBeamTier = 'full' | 'lite' | 'off';

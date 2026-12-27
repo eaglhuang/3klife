@@ -1,12 +1,10 @@
 /**
- * HallWeather.test.ts - screen-only lobby weather and sunbeam tiers.
+ * HallWeather.test.ts - lobby sunbeam tiers and date key.
  */
 import { assert, TestSuite } from './TestRunner';
 import {
     buildSunBeams,
-    deriveHallWeather,
     hallWeatherDateKey,
-    hallWeatherProvince,
     NEW_FRAME_GUARD,
     stepFrameGuard,
     sunBeamBreath,
@@ -14,33 +12,11 @@ import {
     sunBeamTier,
 } from '../assets/scripts/core/systems/HallWeather';
 
-function dayKeys(count: number): string[] {
-    return Array.from({ length: count }, (_, i) => hallWeatherDateKey(new Date(2026, 0, 1 + i)));
-}
-
 export function createHallWeatherSuite(): TestSuite {
     const suite = new TestSuite('HallWeather');
 
-    suite.test('province comes from the home-city seat with a fallback', () => {
-        assert.equals('you', hallWeatherProvince('you'));
-        assert.equals('jing', hallWeatherProvince('nowhere'));
-        assert.equals('jing', hallWeatherProvince(null));
+    suite.test('date key is the local calendar day', () => {
         assert.equals('2026-01-05', hallWeatherDateKey(new Date(2026, 0, 5)));
-    });
-
-    suite.test('same province, season and date give the same weather', () => {
-        const input = { province: 'yu', seasonIndex: 3, dateKey: '2026-12-24' } as const;
-        assert.equals(deriveHallWeather(input), deriveHallWeather(input));
-        assert.equals('clear', deriveHallWeather({ ...input, seasonIndex: 9 }));
-    });
-
-    suite.test('cloudy exists; snow only in winter and never in jiao', () => {
-        const all = (province: 'you' | 'jiao', seasonIndex: number) =>
-            dayKeys(400).map((dateKey) => deriveHallWeather({ province, seasonIndex, dateKey }));
-        assert.isTrue(all('you', 4).includes('snow'), 'winter snow');
-        assert.isTrue(all('you', 4).includes('cloudy'), 'cloudy');
-        for (const season of [1, 2, 3]) assert.isFalse(all('you', season).includes('snow'), `season ${season}`);
-        assert.isFalse(all('jiao', 4).includes('snow'), 'jiao');
     });
 
     suite.test('beams only on clear days, reduced on mobile, off on weak phones', () => {

@@ -17,6 +17,8 @@ export interface EventModalOption {
 
 export interface EventModalModel {
     readonly generalId: string;
+    /** 沒有武將圖的劇情人物：立繪位置畫寫名字的暫代像（generalId 留空） */
+    readonly standInName?: string;
     readonly heading: string;
     /** The one thing the general says */
     readonly line: string;

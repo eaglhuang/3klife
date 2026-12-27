@@ -103,7 +103,7 @@
       "key": "ui.settings.autoPause",
       "zhTW": "遇到大事先暫停",
       "screen": "settings",
-      "maxWidth": 8,
+      "maxWidth": 10,
       "note": "設定頁的標題、開關名或一行小字，短詞"
     },
     {
@@ -117,14 +117,14 @@
       "key": "ui.settings.backup.sub",
       "zhTW": "匯出一份自己留著",
       "screen": "settings",
-      "maxWidth": 10,
+      "maxWidth": 11,
       "note": "設定頁的標題、開關名或一行小字，短詞"
     },
     {
       "key": "ui.settings.restart.sub",
       "zhTW": "先備份，再開新的一局",
       "screen": "settings",
-      "maxWidth": 10,
+      "maxWidth": 18,
       "note": "設定頁的標題、開關名或一行小字，短詞"
     },
     {
@@ -166,7 +166,7 @@
       "key": "ui.settings.import.where",
       "zhTW": "要讀回匯出的檔案，請到標題畫面。",
       "screen": "settings",
-      "maxWidth": 20,
+      "maxWidth": 25,
       "note": "存檔備份頁下方一行"
     },
     {
@@ -208,14 +208,14 @@
       "key": "ui.settings.restore.swap",
       "zhTW": "兩局對調，都不會消失。",
       "screen": "settings",
-      "maxWidth": 14,
+      "maxWidth": 18,
       "note": "還原確認頁的一行說明"
     },
     {
       "key": "ui.settings.restore.load",
       "zhTW": "會直接讀回備份的那局。",
       "screen": "settings",
-      "maxWidth": 14,
+      "maxWidth": 17,
       "note": "還原確認頁的一行說明"
     }
   ]

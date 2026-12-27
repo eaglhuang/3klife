@@ -6,7 +6,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import {
     _decorator, Component, Node, Camera, Color,
-    MeshRenderer, Material, ImageAsset, Texture2D, gfx, Vec4
+    Mesh, MeshRenderer, Material, ImageAsset, Texture2D, gfx, Vec4
 } from "cc";
 import { utils, primitives, view } from "cc";
 import {
@@ -102,6 +102,8 @@ export class SceneBackground extends Component {
         view.on("canvas-resize", this.applyBGMeshCover, this);
     }
 
+    private readonly ownedMeshes: Mesh[] = [];
+
     onDestroy(): void {
         view.off("canvas-resize", this.applyBGMeshCover, this);
         // 自己 new 出來的貼圖與材質：不銷毀會每場戰鬥多留約 4 MB
@@ -115,7 +117,9 @@ export class SceneBackground extends Component {
         this.shadeTexture = null;
         this.shadeMaterial = null;
         const scope = this.scope;
+        const meshes = this.ownedMeshes.splice(0);
         setTimeout(() => {
+            for (const mesh of meshes) if (mesh.isValid) mesh.destroy();
             if (tex?.isValid) tex.destroy();
             if (mat?.isValid) mat.destroy();
             if (shadeTex?.isValid) shadeTex.destroy();
@@ -252,6 +256,7 @@ export class SceneBackground extends Component {
         const mr = meshNode.getComponent(MeshRenderer) ?? meshNode.addComponent(MeshRenderer);
         // primitives.quad()：以原點為中心的單位四邊形，UV (0,0)~(1,1)
         mr.mesh = utils.MeshUtils.createMesh(primitives.quad());
+        this.ownedMeshes.push(mr.mesh);
 
         // builtin-unlit：純貼圖渲染，不受場景光照影響
         // 對照 Unity：Unlit/Texture shader
@@ -313,6 +318,7 @@ export class SceneBackground extends Component {
         mat.setProperty("mainTexture", tex);
         const mr = node.addComponent(MeshRenderer);
         mr.mesh = utils.MeshUtils.createMesh(primitives.quad());
+        this.ownedMeshes.push(mr.mesh);
         mr.setSharedMaterial(mat, 0);
         node.active = false;
         this.shadeNode = node;

@@ -10,6 +10,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { loadTallyThemeFrame } from './TallyCardPainter';
+import { BATTLE_BOX_FRAME, paintBoxSprite, peekBattleBoxFrame } from './BattleBoxSprite';
 
 export interface TallyPhoneFaceData {
     unitType: string;
@@ -107,14 +108,22 @@ export function applyTallyPhoneFace(card: Node, u: number, data: TallyPhoneFaceD
     // 夠寬夠高的卡（直拿）露出卡圖，字收在下方兩列；其餘維持整面壓暗
     const banded = w >= 76 && h >= 58;
     const inner = size.height - 6 * u;
-    if (!banded || data.blocked) {
+    // 圖集九宮格優先；圖還沒載到就照舊用 Graphics 畫（幾何相同）
+    const box = peekBattleBoxFrame(BATTLE_BOX_FRAME);
+    const dimOn = !banded || data.blocked;
+    const bandH = Math.min(inner, 38 * u);
+    const dimDrawn = paintBoxSprite(face, 'PhoneDim', box, new Color(10, 22, 44, data.blocked ? 190 : 140),
+        size.width - 6 * u, inner, 0, 0, dimOn, 0);
+    const bandDrawn = paintBoxSprite(face, 'PhoneBand', box, new Color(11, 45, 99, 200),
+        size.width - 6 * u, bandH, 0, -size.height / 2 + 3 * u + bandH / 2, banded, 1);
+    if (!dimDrawn && dimOn) {
         g.fillColor = new Color(10, 22, 44, data.blocked ? 190 : 140);
         g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, inner, 5 * u);
         g.fill();
     }
-    if (banded) {
+    if (!bandDrawn && banded) {
         g.fillColor = new Color(11, 45, 99, 200);
-        g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, Math.min(inner, 38 * u), 5 * u);
+        g.roundRect(-size.width / 2 + 3 * u, -size.height / 2 + 3 * u, size.width - 6 * u, bandH, 5 * u);
         g.fill();
     }
 
@@ -155,9 +164,12 @@ export function applyTallyPhoneFace(card: Node, u: number, data: TallyPhoneFaceD
     badge.setPosition((w / 2 + 2 - 24) * u, (h / 2 + 6 - 8) * u, 0);
     const bg = badge.getComponent(Graphics) ?? badge.addComponent(Graphics);
     bg.clear();
-    bg.fillColor = new Color(196, 36, 32, 255);
-    bg.roundRect(-24 * u, -8 * u, 48 * u, 16 * u, 4 * u);
-    bg.fill();
+    const badgeBox = peekBattleBoxFrame(BATTLE_BOX_FRAME);
+    if (!paintBoxSprite(badge, 'Box', badgeBox, new Color(196, 36, 32, 255), 48 * u, 16 * u, 0, 0, true, 0)) {
+        bg.fillColor = new Color(196, 36, 32, 255);
+        bg.roundRect(-24 * u, -8 * u, 48 * u, 16 * u, 4 * u);
+        bg.fill();
+    }
     badge.setSiblingIndex(face.children.length - 1);
     put(labelOf(badge, 'Text'), data.badge, 11, u, 0, 0, 46, IVORY);
 }

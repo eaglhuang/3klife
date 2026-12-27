@@ -23,6 +23,22 @@ export function createNurtureHubModelSuite(): TestSuite {
         assert.equals(60, view.bottomBar);
     });
 
+    suite.test('橫拿腳位在底欄上緣之上（底欄 64 css）', () => {
+        const view = buildNurtureHubView(input(), 64);
+        const limit = (375 - 64 - 12) / 375 + 1e-9;
+        for (const section of view.sections) {
+            for (const person of section.people ?? []) assert.isTrue(person.at.landscape.y <= limit, `${section.id}:${person.id}`);
+        }
+    });
+
+    suite.test('有待開獎、修業、祭祖時狀態與紅點都有', () => {
+        const view = buildNurtureHubView(input({ unveilCount: 1, academyTurn: 2, shrineReady: true }), 0);
+        assert.isTrue(!!view.sections[0].entrances[0].status && !!view.sections[0].entrances[0].badge, 'nurture');
+        assert.isTrue(!!view.sections[1].entrances[0].pips, 'academy pips');
+        assert.isTrue(!!view.sections[2].entrances[0].badge, 'shrine');
+        assert.equals('dot', nurtureHubNews(view, 0) ? 'dot' : 'none', 'news');
+    });
+
     suite.test('缺資料不顯示狀態與紅點', () => {
         const view = buildNurtureHubView(input(), 0);
         for (const section of view.sections.slice(0, 5)) {
@@ -55,18 +71,20 @@ export function createNurtureHubModelSuite(): TestSuite {
         assert.equals(1, countPendingFate([{ fate: {} }, { fate: { choice: 'accept' } }, {}, { fate: {}, status: 'Dead' }]));
     });
 
-    suite.test('每段都有人物與一句話；接縫依序是簷、月門、石階、月門、雲霧', () => {
+    suite.test('每段都有人物與一句話；段高一律 312，頂尾留白走 edge', () => {
         const view = buildNurtureHubView(input(), 0);
         for (const s of view.sections) assert.isTrue((s.people ?? []).some((p) => !!p.bubble), s.id);
-        assert.equals('eave,moongate,steps,moongate,mist', view.sections.slice(1).map((s) => s.seam).join());
-        assert.equals(undefined, view.sections[0].seam);
+        const height = (i: number): number => Math.round(375 / view.sections[i].art.portrait.aspect);
+        assert.equals('312,312,312', [height(0), height(1), height(5)].join());
+        assert.equals(96, view.edge?.lead);
+        assert.equals(96, view.edge?.tail);
+        assert.equals(80, Math.round((view.sections[0].entrances[0].sign?.portrait.y ?? 0) * 312));
     });
 
-    suite.test('直拿首尾段加高、掛牌跟著下推', () => {
+    suite.test('開獎段道具是籤筒，背景是 mkt_match', () => {
         const view = buildNurtureHubView(input(), 0);
-        const height = (i: number): number => Math.round(375 / view.sections[i].art.portrait.aspect);
-        assert.equals('408,312,408', [height(0), height(1), height(5)].join());
-        assert.equals(176, Math.round((view.sections[0].entrances[0].sign?.portrait.y ?? 0) * 408));
+        assert.equals('mkt_match', view.sections[0].art.portrait.id);
+        assert.equals('life/hub-link/hub_prop_lottery', view.sections[0].props?.[0]?.path);
     });
 
     suite.test('功能頁關掉才回培育院；中間空一下不算；什麼都沒開就放棄', () => {

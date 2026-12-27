@@ -18,6 +18,7 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
 import { closeGeneralDetailPortraitScreen, openGeneralDetailPortraitScreen } from '../general-detail/GeneralDetailPortraitWire';
+import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
 
 const { ccclass } = _decorator;
 
@@ -41,6 +42,7 @@ export class GeneralDetailComposite extends CompositePanel {
     }
 
     private _isMounted = false;
+    private _backHandle: UiBackButtonHandle | null = null;
     private _activeTab: TabKey = 'Overview';
     private _currentConfig: GeneralConfig | null = null;
     private readonly _chrome = new GeneralDetailChromePresenter({
@@ -158,6 +160,7 @@ export class GeneralDetailComposite extends CompositePanel {
             const overview = this._overviewOf(config);
             const entryTab = this._chrome.resolveEntryTab(config);
             await this._switchToDs3Tab(entryTab, overview);
+            if (!this.isValid) return;
             this._applyDs3PortraitChrome(overview);
             (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] DS3 show complete', {
@@ -173,6 +176,7 @@ export class GeneralDetailComposite extends CompositePanel {
         this._chrome.resetBackground();
         const overview = this._overviewOf(config);
         await this._chrome.loadBackground(overview.backgroundResource);
+        if (!this.isValid) return;
         const entryTab = this._chrome.resolveEntryTab(config);
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] resolved entry tab', {
             generalId: config.id,
@@ -243,6 +247,8 @@ export class GeneralDetailComposite extends CompositePanel {
 
     protected onDestroy(): void {
         closeGeneralDetailPortraitScreen();
+        this._backHandle?.destroy();
+        this._backHandle = null;
         if ((this.node as Node & { isValid?: boolean }).isValid) {
             this.unmount();
         }
@@ -257,9 +263,8 @@ export class GeneralDetailComposite extends CompositePanel {
             return;
         }
 
-        this._bindOptionalClick('TopCloseBtn', () => {
-            this.requestClose();
-        });
+        this._backHandle?.destroy();
+        this._backHandle = mountBackButton(this.node, () => this.requestClose(), 'detail.back');
 
         for (const tab of TAB_ORDER) {
             const bind = OPTIONAL_TABS.has(tab) ? this._bindOptionalClick.bind(this) : this._bindClick.bind(this);
@@ -305,6 +310,7 @@ export class GeneralDetailComposite extends CompositePanel {
             return null;
         }
         await this._switchToDs3Tab('Equip', null);
+        if (!this.isValid) return null;
         return this._resolveDs3ContentSlotHost();
     }
 
@@ -332,6 +338,7 @@ export class GeneralDetailComposite extends CompositePanel {
                 message: error instanceof Error ? error.message : String(error),
             });
         }
+        if (!this.isValid) return;
         this._syncDs3TabVisualState();
         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
         syncGearPageSkin(this.node, tab);

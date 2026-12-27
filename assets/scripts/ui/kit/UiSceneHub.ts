@@ -1,13 +1,13 @@
 // @spec-source → docs/ui-ux/ui-scene-hub-interface.md (doc_other_4294) v0.2
 /**
  * UiSceneHub — 可捲動據點：一段場景一個功能；直拿往下接段，橫拿往右接段。
- * 左下返回、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
+ * 右上返回（共用返回鈕，UiBackButton）、右下「速往」開清單（方鈕，上圖示下文字）；最多同時留 5 張場景圖。底列由畫面自己畫，這裡只避開。
  */
-import { BlockInputEvents, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
+import { BlockInputEvents, Color, Graphics, Label, Node, Rect, Size, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec2 } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { mountUiButton } from './UiButton';
-import { drawHubSeam } from './UiHubSeam';
+import { mountBackButton, type UiBackButtonHandle } from './UiBackButton';
 import {
     hubAnchorOf, hubArtPlan, hubCurrent, hubHasBadge, hubHitBox, hubJump, hubLength, hubLock, hubPoint, hubRestore, hubSlots,
     type HubAnchor, type HubOrientation, type HubSlot,
@@ -23,31 +23,42 @@ import { mountUiLoading } from './UiStatus';
 import { coverCrop } from './UiTallyLogic';
 
 const T = {
-    back: { key: 'ui.kit.back', zhTW: '返回' },
     quick: { key: 'ui.hub.quick', zhTW: '速往' },
     fold: { key: 'ui.hub.fold', zhTW: '收起' },
     loading: { key: 'ui.hub.loading', zhTW: '場景載入中' },
 } as const;
 const JUMP_SECONDS = 0.35;
 const BUBBLE_SECONDS = 4;
-/** 段與段之間的淡出高度與層數 */
-const FADE_CSS = 24;
-const FADE_STEPS = 8;
+/** 段與段接縫的月門圖集（與 life/hub-link 同一張 1024 圖）；月門在圖內的矩形 */
+const GATE_ATLAS = 'life/hub-link/hub_link_atlas_1024';
+const GATE_RECT = { x: 16, y: 16, w: 992, h: 331 };
+/** 橫拿交界用的直立廊柱（同一張圖集），寬度窄、照原比例 */
+const PILLAR_RECT = { x: 768, y: 380, w: 240, h: 612 };
+const PILLAR_CSS = 56;
+/** 段落銜接的雲霧（柔邊半透明，整張使用） */
+const MIST_PATH = 'life/hub-link/hub_prop_mist';
 /** 圖沒載到時的淡底 */
 const BASE = new Color(214, 224, 222, 255);
 const DIM = new Color(12, 20, 28, 120);
 const ALERT = new Color(179, 38, 30, 255);
+const BUBBLE = new Color(250, 248, 242, 240);
+const ROPE = new Color(150, 118, 70, 255);
+/** 掛牌標題用專案內明體（走 ResourceManager） */
+const SIGN_FONT = 'fonts/notoserif_tc/notoserif_tc';
 const PIP_ON = new Color(70, 160, 190, 255);
 const PIP_OFF = new Color(200, 208, 206, 255);
-const SIGN_FONT = 22;
-/** 返回、速往方鈕的邊長（css px） */
+const SIGN_SIZE = 22;
+/** 速往方鈕的邊長（css px）；返回鈕見 UiBackButton */
 const SQUARE = 56;
+/** 左右各讓出方鈕寬＋邊距 */
+const SIDE_KEEP = SQUARE + 20;
 
 interface SectionNodes { root: Node; art: Sprite; bubbles: Node[]; loading: (() => void) | null }
 
 let ownerSeq = 0;
 
-export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onEvent: (event: HubEvent) => void): HubHandle {
+/** backHost：返回鈕掛的節點（預設＝據點自己）；要蓋在上層暗幕之上時由畫面指定 */
+export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onEvent: (event: HubEvent) => void, backHost?: Node): HubHandle {
     const owner = `uikit.hub.${++ownerSeq}`;
     const root = uiNode(parent, 'UiSceneHub');
     root.addComponent(BlockInputEvents);
@@ -63,15 +74,16 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
     let current = -1;
     let announced: string | null = null;
     let viewLengthDrawn = 0;
-    let back: SquareButton | null = null;
+    let back: UiBackButtonHandle | null = null;
     let quick: SquareButton | null = null;
-    let seams: Node[] = [];
     let sheet: { node: Node; close: () => void } | null = null;
     /** 場景圖代號 → 圖；undefined＝載入中，null＝載不到 */
     const frames = new Map<string, SpriteFrame | null | undefined>();
     const bubbleClock = { t: 0 };
     const jumpClock = { t: 0 };
     let jumpDone: ((ok: boolean) => void) | null = null;
+    /** 直拿尾端地面的高（換算後），算捲動長度用 */
+    let edgeTail = 0;
 
     const emit = (event: HubEvent): void => { if (alive) onEvent(event); };
     const viewLength = (): number => (side === 'landscape' ? uiHostSize(parent).width : uiHostSize(parent).height);
@@ -179,7 +191,7 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         quick?.set(T.fold);
         sheet = mountQuickSheet(root, view, current, (index) => {
             sheet?.close();
-            void jumpTo(hubJump(slots, index, viewLength(), lead()));
+            void jumpTo(hubJump(slots, index, viewLength(), lead(), undefined, edgeTail));
         }, () => { sheet = null; quick?.set(T.quick); });
     };
 
@@ -197,32 +209,32 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         list.scroll.vertical = !across;
         list.content.getComponent(UITransform)?.setAnchorPoint(across ? 0 : 0.5, across ? 0.5 : 1);
         const oldIds = ids;
-        slots = hubSlots(view.sections, across ? host.height : host.width, side);
+        const px = uiPx;
+        // 直拿頂部留白（edge.lead）與尾端地面（edge.tail）；橫拿沒有
+        const edgeLead = across ? 0 : px(view.edge?.lead ?? 0);
+        edgeTail = across ? 0 : px(view.edge?.tail ?? 0);
+        slots = hubSlots(view.sections, across ? host.height : host.width, side, edgeLead);
         ids = slots.map((slot) => slot.id);
 
         sections.forEach((nodes) => { nodes.loading?.(); nodes.root.destroy(); });
-        uiScrollSize(list, { x: 0, y: 0, w: host.width, h: host.height }, hubLength(slots));
-        sections = view.sections.map((section, i) => buildSection(list, section, slots[i], sizeOf(i), side, ports, emit));
+        uiScrollSize(list, { x: 0, y: 0, w: host.width, h: host.height }, hubLength(slots, edgeTail));
+        sections = view.sections.map((section, i) => buildSection(list, section, slots[i], sizeOf(i), side, ports, emit, owner));
 
         const insets = uiHostInsets(parent);
-        const px = uiPx;
-        seams.forEach((node) => node.destroy());
-        seams = view.sections.flatMap((section, i) => (i > 0 && section.seam
-            ? [drawHubSeam(list.content, section.seam, slots[i].top, across ? host.height : host.width, across)] : []));
 
         const low = -host.height / 2 + Math.max(insets.bottom, px(view.bottomBar)) + px(UI_KIT.gap + SQUARE / 2);
         const edge = px(12);
-        back?.node.destroy();
+        back?.destroy();
         quick?.node.destroy();
-        back = mountSquare(root, 'hub.back', 'back', T.back, false, () => emit({ type: 'back' }));
-        back.node.setPosition(-host.width / 2 + insets.left + edge + px(SQUARE) / 2, low, 0);
-        quick = mountSquare(root, 'hub.quick', 'quick', T.quick, view.sections.some(hubHasBadge), openQuick);
+        // 返回固定右上角；速往開著先只關速往，否則回上一頁
+        back = mountBackButton(backHost ?? root, () => { if (sheet) sheet.close(); else emit({ type: 'back' }); });
+        quick = mountSquare(root, 'hub.quick', T.quick, view.sections.some(hubHasBadge), openQuick);
         quick.node.setPosition(host.width / 2 - insets.right - edge - px(SQUARE) / 2, low, 0);
         quick.node.active = view.sections.length > 1;
 
         if (slots.length === 0) { releaseUnused(new Set()); return; }
         const opening = Math.max(0, ids.indexOf(view.openAt ?? ids[0]));
-        const offset = anchor ? hubRestore(slots, viewLength(), anchor, oldIds) : hubJump(slots, opening, viewLength(), lead());
+        const offset = anchor ? hubRestore(slots, viewLength(), anchor, oldIds, edgeTail) : hubJump(slots, opening, viewLength(), lead(), undefined, edgeTail);
         list.scroll.scrollToOffset?.(offsetVec(offset), 0);
         const before = anchor?.section;
         current = ids.indexOf(before ?? '');
@@ -239,6 +251,9 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
         sections.forEach((nodes) => nodes.loading?.());
         for (const [id, frame] of frames) if (frame !== undefined) ports.art.release(id, owner);
         frames.clear();
+        services().resource.releaseByTag(`${owner}|prop`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|gate`, { autoReleaseTexture: true });
+        services().resource.releaseByTag(`${owner}|mist`, { autoReleaseTexture: true });
     });
     draw();
 
@@ -255,14 +270,14 @@ export function mountSceneHub(parent: Node, first: HubView, ports: HubPorts, onE
             if (!alive || index < 0) return Promise.resolve(false);
             const hit = 'entrance' in target ? view.sections[index].entrances.find((entrance) => entrance.id === target.entrance)?.hit[side] : undefined;
             const focus = hit ? (side === 'landscape' ? hit.x + hit.width / 2 : hit.y + hit.height / 2) : undefined;
-            return jumpTo(hubJump(slots, index, viewLength(), lead(), focus));
+            return jumpTo(hubJump(slots, index, viewLength(), lead(), focus, edgeTail));
         },
         setPaused: (next) => { paused = next; turnBubbles(); },
         destroy,
     };
 }
 
-function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: { width: number; height: number }, side: HubOrientation, ports: HubPorts, emit: (event: HubEvent) => void): SectionNodes {
+function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: { width: number; height: number }, side: HubOrientation, ports: HubPorts, emit: (event: HubEvent) => void, owner: string): SectionNodes {
     const px = uiPx;
     const { width, height } = size;
     const root = uiNode(list.content, `HubSection:${section.id}`);
@@ -281,29 +296,73 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     art.sizeMode = Sprite.SizeMode.CUSTOM;
     art.node.active = false;
 
-    const over = uiNode(root, 'Over').addComponent(Graphics);
-    const step = px(FADE_CSS) / FADE_STEPS;
-    for (let i = 0; i < FADE_STEPS; i++) {
-        over.fillColor = new Color(BASE.r, BASE.g, BASE.b, Math.round(255 * (1 - (i + 0.5) / FADE_STEPS)));
+    // 段與段之間的月門：貼在這段的底（直拿）或右（橫拿）邊，框在段內，不蓋到下一段
+    const gate = uiNode(root, 'Gate').addComponent(Sprite);
+    gate.sizeMode = Sprite.SizeMode.CUSTOM;
+    gate.node.active = false;
+    const gateRect = side === 'landscape' ? PILLAR_RECT : GATE_RECT;
+    void gateFrameOf(owner, gateRect).then((frame) => {
+        if (!gate.node.isValid || !frame) return;
+        gate.spriteFrame = frame;
         if (side === 'landscape') {
-            over.rect(width / 2 - step * (i + 1), -height / 2, step, height);
-            over.rect(-width / 2 + step * i, -height / 2, step, height);
+            // 直立廊柱：窄帶貼在段的右緣，照原比例
+            const w = px(PILLAR_CSS);
+            const h = w * gateRect.h / gateRect.w;
+            uiPlace(gate.node, { x: width / 2 - w / 2, y: -height / 2 + h / 2, w, h });
         } else {
-            over.rect(-width / 2, height / 2 - step * (i + 1), width, step);
-            over.rect(-width / 2, -height / 2 + step * i, width, step);
+            const band = width * GATE_RECT.h / GATE_RECT.w;
+            uiPlace(gate.node, { x: 0, y: -height / 2 + band / 2, w: width, h: band });
         }
-        over.fill();
-    }
+        gate.node.active = true;
+    }).catch(() => undefined);
+    const mist = uiNode(root, 'Mist').addComponent(Sprite);
+    mist.sizeMode = Sprite.SizeMode.CUSTOM;
+    mist.node.active = false;
+    void mistFrameOf(owner).then((frame) => {
+        if (!mist.node.isValid || !frame) return;
+        mist.spriteFrame = frame;
+        const ratio = frame.originalSize.height / frame.originalSize.width;
+        if (side === 'landscape') {
+            const thick = height * ratio;
+            uiPlace(mist.node, { x: width / 2 - thick / 2, y: 0, w: height, h: thick });
+            mist.node.angle = 90;
+        } else {
+            uiPlace(mist.node, { x: 0, y: -height / 2 + (width * ratio) / 2, w: width, h: width * ratio });
+        }
+        mist.node.active = true;
+    }).catch(() => undefined);
+    const over = uiNode(root, 'Over').addComponent(Graphics);
     if (section.gate?.kind === 'locked') {
         over.fillColor = DIM;
         over.rect(-width / 2, -height / 2, width, height);
         over.fill();
     }
 
+    for (const prop of section.props ?? []) {
+        const at = hubPoint(prop.at[side], width, height);
+        const tall = prop.height * height;
+        const node = uiNode(root, `Prop:${prop.id}`);
+        node.active = false;
+        const sprite = node.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        // 圖載到才定大小（依圖比例），載不到就不畫
+        void services().resource.loadSpriteFrame(prop.path, { tags: [`${owner}|prop`] }).then((frame) => {
+            // Destroyed while loading: releaseByTag already ran, so give back this borrow here (PROG-2-12785)
+            if (!node.isValid) { services().resource.releaseSpriteFrame(prop.path, frame, { autoReleaseTexture: true }); return; }
+            sprite.spriteFrame = frame;
+            const ratio = frame.originalSize.width / Math.max(1, frame.originalSize.height);
+            uiPlace(node, { x: at.x, y: at.y + tall / 2, w: tall * ratio, h: tall });
+            node.active = true;
+        }).catch(() => undefined);
+    }
+
     const bubbles: Node[] = [];
     for (const person of section.people ?? []) {
         const at = hubPoint(person.at[side], width, height);
         const tall = Math.max(px(UI_KIT.touch), person.height * height);
+        // 左右兩欄留給浮在上面的方鈕（返回在右上、速往在右下）
+        const aside = Math.max(0, width / 2 - px(SIDE_KEEP) - tall * 0.3);
+        at.x = Math.max(-aside, Math.min(aside, at.x));
         const spot = uiNode(root, `Person:${person.id}`);
         uiPlace(spot, { x: at.x, y: at.y + tall / 2, w: tall * 0.6, h: tall });
         const body = uiNode(spot, 'Body');
@@ -320,18 +379,29 @@ function buildSection(list: UiScroll, section: HubSection, slot: HubSlot, size: 
     return { root, art, bubbles, loading: null };
 }
 
+/** 氣泡帶尖角，尖角貼在小人頭頂（x 是小人中心、y 是頭頂） */
 function buildBubble(root: Node, text: string, x: number, y: number, width: number): Node {
     const px = uiPx;
     const node = uiNode(root, 'Bubble');
     const w = Math.min(px(200), px(24 + Array.from(text).length * 14));
     const lines = Math.ceil((Array.from(text).length * 14) / 176);
     const h = px(12 + Math.max(1, Math.min(3, lines)) * 19);
-    const limit = (width - w) / 2 - px(8);
-    uiPlace(node, { x: Math.max(-limit, Math.min(limit, x)), y: y + h / 2 + px(4), w, h });
+    const limit = Math.max(0, (width - w) / 2 - px(SIDE_KEEP));
+    const cx = Math.max(-limit, Math.min(limit, x));
+    uiPlace(node, { x: cx, y: y + h / 2 + px(4), w, h });
     const label = uiLabel(node, 'Text');
     uiWrite(label, text, { x: 0, y: 0, w: w - px(16), h: h - px(6) }, UI_KIT.buttonFont, true);
     MaterialPlate.attach(node, { kind: 'bubble', material: uiMaterial(root) });
     uiInk(label, uiMaterial(root), false);
+    // 尖角：底邊往下伸到頭頂
+    const tip = uiNode(node, 'Tail').addComponent(Graphics);
+    const apex = Math.max(-w / 2 + px(10), Math.min(w / 2 - px(10), x - cx));
+    tip.fillColor = BUBBLE;
+    tip.moveTo(apex - px(7), -h / 2 + 1);
+    tip.lineTo(apex, -h / 2 - px(4));
+    tip.lineTo(apex + px(7), -h / 2 + 1);
+    tip.close();
+    tip.fill();
     node.active = false;
     return node;
 }
@@ -367,14 +437,25 @@ function buildEntrance(root: Node, section: HubSection, entrance: HubEntrance, w
     const title = uiLabel(sign, 'Title');
     const mark = uiNode(sign, 'Lock').addComponent(Graphics);
     const lead = lock && !entrance.inert ? px(18) : 0;
-    uiWrite(title, titleText, { x: lead / 2, y: entrance.pips ? px(5) : 0, w: w - px(24) - lead, h: px(30) }, SIGN_FONT);
+    uiWrite(title, titleText, { x: lead / 2, y: entrance.pips ? px(5) : 0, w: w - px(24) - lead, h: px(30) }, SIGN_SIZE);
+    void services().resource.loadFont(SIGN_FONT).then((font) => { if (title.isValid) title.font = font; }).catch(() => undefined);
     if (lead) {
         mark.node.setPosition(-w / 2 + px(20), 0, 0);
         uiDrawLock(mark, px(14));
     }
     const material = uiMaterial(node);
     if (entrance.pips) drawPips(sign, entrance.pips, -h / 2 + px(14));
-    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips'] });
+    MaterialPlate.attach(sign, { kind: 'plate', material, disabled: !!lock, keep: ['Lock', 'Badge', 'Pips', 'Ropes'] });
+    // 掛牌用兩條細繩吊著（畫在牌子上緣往上）
+    const ropes = uiNode(sign, 'Ropes').addComponent(Graphics);
+    ropes.strokeColor = ROPE;
+    ropes.lineWidth = px(1.5);
+    for (const dx of [-w / 2 + px(20), w / 2 - px(20)]) {
+        ropes.moveTo(dx, h / 2);
+        ropes.lineTo(dx, h / 2 + px(28));
+        ropes.stroke();
+    }
+    ropes.node.setSiblingIndex(0);
     if (entrance.badge) drawBadge(sign, entrance.badge, w / 2 - px(4), h / 2 - px(4));
     if (!second) return;
     // 狀態只給看：半透明小條，掛在掛牌下面
@@ -415,8 +496,8 @@ function drawBadge(parent: Node, badge: HubBadge, x: number, y: number): void {
 
 interface SquareButton { node: Node; set(text: UiText): void }
 
-/** 方鈕：上面畫圖示、下面文字（返回是左箭頭，速往是上下箭頭） */
-function mountSquare(root: Node, id: string, icon: 'back' | 'quick', text: UiText, dot: boolean, tap: () => void): SquareButton {
+/** 方鈕：上面畫上下箭頭、下面文字（速往） */
+function mountSquare(root: Node, id: string, text: UiText, dot: boolean, tap: () => void): SquareButton {
     const px = uiPx;
     const size = px(SQUARE);
     // 節點名與共用按鈕同一套，引導紅框找得到
@@ -426,19 +507,11 @@ function mountSquare(root: Node, id: string, icon: 'back' | 'quick', text: UiTex
     const material = uiMaterial(root);
     const art = uiNode(node, 'Icon').addComponent(Graphics);
     art.fillColor = art.strokeColor = new Color(23, 68, 90, 255);
-    if (icon === 'back') {
-        art.lineWidth = px(4);
-        art.moveTo(px(5), px(21));
-        art.lineTo(-px(5), px(12));
-        art.lineTo(px(5), px(3));
-        art.stroke();
-    } else {
-        for (const [from, tip] of [[14, 22], [10, 2]]) {
-            art.moveTo(-px(7), px(from));
-            art.lineTo(0, px(tip));
-            art.lineTo(px(7), px(from));
-            art.fill();
-        }
+    for (const [from, tip] of [[14, 22], [10, 2]]) {
+        art.moveTo(-px(7), px(from));
+        art.lineTo(0, px(tip));
+        art.lineTo(px(7), px(from));
+        art.fill();
     }
     const label = uiLabel(node, 'Text');
     const set = (next: UiText): void => {
@@ -501,12 +574,30 @@ function clearArt(art: Sprite): void {
     art.spriteFrame = null;
 }
 
+/** 月門：共用一張圖集，用子矩形切出；歸還走本段標籤（畫面銷毀時一起還） */
+function mistFrameOf(owner: string): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(MIST_PATH, { tags: [`${owner}|mist`], preferTextureFallback: true }).catch(() => null);
+}
+
+function gateFrameOf(owner: string, rect: { x: number; y: number; w: number; h: number }): Promise<SpriteFrame | null> {
+    return services().resource.loadSpriteFrame(GATE_ATLAS, { tags: [`${owner}|gate`], preferTextureFallback: true })
+        .then((base) => {
+            const frame = new SpriteFrame();
+            frame.texture = base.texture;
+            frame.rect = new Rect(rect.x, rect.y, rect.w, rect.h);
+            frame.originalSize = new Size(rect.w, rect.h);
+            return frame;
+        })
+        .catch(() => null);
+}
+
 /** 資源管理器定案前的轉接：代號轉路徑由畫面給，用標籤歸還 */
 export function resourceHubArt(pathOf: (artId: string) => string): HubArtPort {
     const tagOf = (artId: string, owner: string): string => `${owner}|${artId}`;
     return {
         acquire: (artId, owner) => services().resource
             .loadSpriteFrame(pathOf(artId), { tags: [tagOf(artId, owner)], preferTextureFallback: true }).catch(() => null),
-        release: (artId, owner) => services().resource.releaseByTag(tagOf(artId, owner)),
+        // 最後一個持有者放掉時才連貼圖一起釋放（其他持有者仍在時 SpriteFrame 不銷毀，貼圖也不動）
+        release: (artId, owner) => services().resource.releaseByTag(tagOf(artId, owner), { autoReleaseTexture: true }),
     };
 }

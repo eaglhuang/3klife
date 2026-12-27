@@ -2,6 +2,7 @@
  * LifeWorkButtonPlan — 玩家大街「來打工」鈕與打工結果台詞的純邏輯（不依賴 cc）。
  * 場景只負責節點與演出；文字與按鈕寬度規則在這裡，方便測試。
  */
+import { GUILD_VENUE_ID } from '../../core/life/work/GuildErrand';
 import type { LifeWorkBlock } from '../../core/life/work/LifeWorkDesk';
 import type { LifeWorkResult } from '../../core/life/work/LifeWork';
 import { LIFE_WORK, workJobOf } from '../../core/life/work/LifeWork';
@@ -53,11 +54,13 @@ export function workWageText(venueId: string): string {
 }
 
 /** 店門頁「進店打工賺錢」鈕：整句翻譯鍵帶工錢與本季剩餘次數；left＝null 表示店裡沒有家臣 */
-export function workEnterText(venueId: string, left: number | null, text: WorkTextOf): string {
-    const wage = workWageText(venueId);
+export function workEnterText(venueId: string, left: number | null, text: WorkTextOf, fixedWage?: number): string {
+    const wage = fixedWage === undefined ? workWageText(venueId) : String(fixedWage);
+    // 固定工錢＝行會雜差，付的是家族銀兩
+    const head = fixedWage === undefined ? 'life.work.enter' : 'life.work.errand.enter';
     return left === null
-        ? text('life.work.enter.nobody').replace('{0}', wage)
-        : text('life.work.enter.left').replace('{0}', wage).replace('{1}', String(left));
+        ? text(`${head}.nobody`).replace('{0}', wage)
+        : text(`${head}.left`).replace('{0}', wage).replace('{1}', String(left));
 }
 
 /** 結算結果：標題為成績，內文為台詞（有故事再接一段），狀態列為工錢 */
@@ -65,11 +68,14 @@ export function workResultText(r: LifeWorkResult, workerName: string, text: Work
     const title = text(`life.work.grade.${r.grade}`);
     const line = text(r.lineKey);
     const body = r.storyKey ? `${line}\n${text(r.storyKey)}` : line;
-    const status = text('life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
+    const status = text(r.venueId === GUILD_VENUE_ID ? 'life.work.errand.pay' : 'life.work.pay').replace('{0}', workerName).replace('{1}', String(r.gold));
     return { title, body, status };
 }
 
 /** 領獎畫面的評級與副標：打工的 flop 對領獎的 fail；副標優先用打工小事件，沒有就用結算台詞／小故事（已翻好） */
-export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string } {
-    return { grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workEventSubtitle(r, text) ?? workResultText(r, workerName, text).body };
+export function workRewardExtra(r: LifeWorkResult, workerName: string, text: WorkTextOf): { grade: 'great' | 'ok' | 'fail'; subtitle: string; familySilver?: boolean } {
+    return {
+        grade: r.grade === 'flop' ? 'fail' : r.grade, subtitle: workEventSubtitle(r, text) ?? workResultText(r, workerName, text).body,
+        ...(r.venueId === GUILD_VENUE_ID ? { familySilver: true } : {}),
+    };
 }

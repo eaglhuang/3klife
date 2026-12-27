@@ -5,7 +5,7 @@
       "key": "sortie.block.needsAcademy",
       "zhTW": "學府未結業",
       "screen": "sortie",
-      "maxWidth": 8,
+      "maxWidth": 14,
       "note": "出戰不可原因（少年與子嗣共用）"
     },
     {

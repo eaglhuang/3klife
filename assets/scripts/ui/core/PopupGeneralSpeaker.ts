@@ -11,7 +11,8 @@
  * Unity 對照：像一個掛在 Canvas 面板上的 PortraitBadge prefab，RectTransform 全用 anchor 比例。
  */
 import { Color, Graphics, Label, Mask, Node, Sprite, UITransform, type SpriteFrame } from 'cc';
-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
+import { borrowGeneralAvatar, borrowGeneralPortrait, type BorrowedPortrait } from './GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from './AvatarBorrows';
 
 /** 全部是「父節點尺寸的比例」；x、y 取 0~1（0,0 為左下角），為元件中心點 */
 export interface PopupSpeakerPlacement {
@@ -53,10 +54,10 @@ const _states = new WeakMap<Node, SpeakerState>();
 const _watched = new WeakSet<Node>();
 
 /** 頭像 → 立繪 → 預設剪影；全部失敗回 null（節點留空白，不報錯） */
-export async function loadPopupSpeakerFrame(generalId: string): Promise<SpriteFrame | null> {
-    return (await loadGeneralAvatar(generalId, false))
-        ?? (await loadGeneralPortrait(generalId))
-        ?? (await loadGeneralAvatar(generalId, true));
+export async function borrowPopupSpeakerFrame(generalId: string): Promise<BorrowedPortrait | null> {
+    return (await borrowGeneralAvatar(generalId, false))
+        ?? (await borrowGeneralPortrait(generalId))
+        ?? (await borrowGeneralAvatar(generalId, true));
 }
 
 function child(parent: Node, name: string): Node | null {
@@ -165,7 +166,7 @@ export function showPopupSpeaker(parent: Node, slot: string, content: PopupSpeak
     const sprite = child(child(root, AVATAR_HOLDER)!, AVATAR_SPRITE)!.getComponent(Sprite)!;
     if (prev?.generalId !== content.generalId || !sprite.spriteFrame) {
         sprite.spriteFrame = null;
-        void loadPopupSpeakerFrame(content.generalId).then((frame) => {
+        void borrowInto(sprite.node, () => borrowPopupSpeakerFrame(content.generalId)).then((frame) => {
             if (_states.get(root)?.ticket !== ticket || !root.isValid) return;
             sprite.spriteFrame = frame;
         });
@@ -184,7 +185,12 @@ function relayout(parent: Node): void {
 /** 收起某個 slot（彈窗關閉或該列沒人時） */
 export function hidePopupSpeaker(parent: Node, slot: string): void {
     const root = child(parent, NODE_PREFIX + slot);
-    if (root) root.active = false;
+    if (!root) return;
+    root.active = false;
+    const state = _states.get(root);
+    if (state) state.ticket++;
+    const sprite = root.getChildByName(AVATAR_HOLDER)?.getChildByName(AVATAR_SPRITE)?.getComponent(Sprite);
+    if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
 }
 
 /** 在節點底下依名稱找第一個符合的後代（版面檔裡沒有 id 的容器用） */

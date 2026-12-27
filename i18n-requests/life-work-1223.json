@@ -637,6 +637,9 @@
       "screen": "life",
       "maxWidth": 30,
       "note": "打工台詞（採藥）；口語、短句。"
-    }
+    },
+    {"key": "life.work.mkt_guild.great.1", "zhTW": "雜差辦得漂亮，管事點頭。", "screen": "life", "maxWidth": 12, "note": "行會雜差做完的旁白（非角色台詞）。"},
+    {"key": "life.work.mkt_guild.ok.1", "zhTW": "雜差做完，領了工錢。", "screen": "life", "maxWidth": 12, "note": "行會雜差做完的旁白（非角色台詞）。"},
+    {"key": "life.work.mkt_guild.flop.1", "zhTW": "出了點小岔子，總算交差。", "screen": "life", "maxWidth": 12, "note": "行會雜差做完的旁白（非角色台詞）。"}
   ]
 }

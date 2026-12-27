@@ -1,0 +1,6 @@
+{
+  "task": "ally-hint-1228b",
+  "requests": [
+    { "key": "ui.rival.ux.ally_hint", "zhTW": "可以求盟、交情最好的是{0}。", "screen": "rival", "maxWidth": 20, "note": "第二年起打開外交頁的提示；{0}＝君主名" }
+  ]
+}

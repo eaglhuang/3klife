@@ -1,0 +1,21 @@
+{
+  "task": "first-year-dangjia-1228c",
+  "note": "當家的：日文暫用「当主さま」請總PM 確認；英文原句本來就沒叫爹，照抄",
+  "translations": {
+    "zh-CN": {
+      "child.talk.line1.dangjia": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想借当家的的钱买糖。”",
+      "child.talk.line2.dangjia": "孩子说：“老师说曹冲称象很聪明，那我来称称当家的的零食有多重。”你默默把糖罐抱紧。",
+      "child.talk.line3.dangjia": "孩子认真地问：“刘备三顾茅庐才请到人，当家的要不要也三顾我的房间，请我出来吃饭？”"
+    },
+    "en": {
+      "child.talk.line1.dangjia": "You ask who your child admires most. \"Zhuge Liang! He borrowed arrows with straw boats, so I'm borrowing your coins for candy.\"",
+      "child.talk.line2.dangjia": "\"My teacher says Cao Chong was a genius for weighing an elephant, so let me weigh your snack stash.\" You hug the candy jar tighter.",
+      "child.talk.line3.dangjia": "Your child asks, dead serious: \"Liu Bei visited the thatched hut three times. Will you knock on my door three times to invite me to dinner?\""
+    },
+    "ja": {
+      "child.talk.line1.dangjia": "一番尊敬する人を聞くと「諸葛亮！藁船で矢を借りたから、ぼくも当主さまのお金を借りてお菓子を買う」と言う。",
+      "child.talk.line2.dangjia": "「曹沖は象の重さを量って天才だって。じゃあぼくは当主さまのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。",
+      "child.talk.line3.dangjia": "子どもが真顔で聞く。「劉備は三度も訪ねて軍師を迎えたよ。当主さまもぼくの部屋に三度来て、ごはんに誘ってくれる？」"
+    }
+  }
+}

@@ -15,6 +15,7 @@ import { LOBBY_HALL_THEME_NODE_IDS, type LobbyHallThemeView } from './LobbyHallT
 import { BigImageCache } from '../../core/bigimage/BigImageCache';
 import { SpriteFrameBigImageLoader } from '../../core/bigimage/BigImageLoaderCc';
 import { HallBackgroundHolder } from './HallBackgroundHolder';
+import { registerExternalPool } from '../../core/systems/ResourceHubFinal';
 import { findUcufNode } from './UcufNodeLookup';
 
 export type SpriteFrameLoader = (path: string, done: (frame: SpriteFrame | null) => void) => void;
@@ -23,13 +24,50 @@ export const loadSpriteFrameFromResources: SpriteFrameLoader = (path, done) => {
     resources.load(`${path}/spriteFrame`, SpriteFrame, (err, frame) => done(err ? null : frame));
 };
 
+/** 大廳底圖（全螢幕大圖）：殿內與主背景共用同一個引用計數快取，離開大廳全放。 */
+const backgroundCache = new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 });
+registerExternalPool({
+    name: 'lobby-background', category: 'texture',
+    bytes: () => backgroundCache.stats().bytes,
+    trim: () => backgroundCache.purgeUnreferenced(),
+});
+const holders = new Set<HallBackgroundHolder<SpriteFrame>>();
+/** 正掛著底圖的節點 → 版面原本的圖：放圖前換回去（大廳去戰場時節點會停放，不能留著已釋放的圖） */
+const backgroundNodes = new Map<Node, SpriteFrame | null>();
+
+export function createBackgroundHolder(): HallBackgroundHolder<SpriteFrame> {
+    const holder = new HallBackgroundHolder(backgroundCache);
+    holders.add(holder);
+    return holder;
+}
+
 let hallBackground: HallBackgroundHolder<SpriteFrame> | null = null;
 
-/** 大廳底圖（全螢幕大圖）：跨大廳重載共用一個持有者，記憶體裡只留當下那張。 */
 export const loadHallBackground: SpriteFrameLoader = (path, done) => {
-    hallBackground ??= new HallBackgroundHolder(new BigImageCache<SpriteFrame>(new SpriteFrameBigImageLoader(), { maxEntries: 1 }));
+    hallBackground ??= createBackgroundHolder();
     hallBackground.show(path, done);
 };
+
+/** 底圖都載好（或超過 timeoutMs，不卡住進大廳）時完成 */
+export function whenLobbyBackgroundsReady(timeoutMs = 3000): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); });
+    const all = Promise.all(Array.from(holders, (holder) => holder.ready())).then(() => undefined);
+    return Promise.race([all, limit]).then(() => clearTimeout(timer));
+}
+
+/** 離開大廳：摘掉節點上的底圖、歸還全部借用、卸載 */
+export function releaseLobbyBackgrounds(): void {
+    backgroundNodes.forEach((original, node) => {
+        const sprite = node.isValid ? node.getComponent(Sprite) : null;
+        if (sprite) sprite.spriteFrame = original?.isValid === false ? null : original;
+    });
+    backgroundNodes.clear();
+    holders.forEach((holder) => holder.clear());
+    holders.clear();
+    hallBackground = null;
+    backgroundCache.purge(''); // 還在載的也一併：載完就放
+}
 
 /** '#RRGGBB' → [r, g, b]；格式不對回傳 null。 */
 export function parseHexRgb(hex: string): [number, number, number] | null {
@@ -67,7 +105,11 @@ export class LobbyHallThemeNodeView implements LobbyHallThemeView {
             if (this._pendingSprite.get(nodeId) !== path) return;
             this._pendingSprite.delete(nodeId);
             if (!node.isValid) return;
-            if (frame) (node.getComponent(Sprite) ?? node.addComponent(Sprite)).spriteFrame = frame;
+            if (frame) {
+                const sprite = node.getComponent(Sprite) ?? node.addComponent(Sprite);
+                if (background && !backgroundNodes.has(node)) backgroundNodes.set(node, sprite.spriteFrame);
+                sprite.spriteFrame = frame;
+            }
             // 載入失敗也要亮回版面預設圖，不能留一片黑
             if (background) { this._backgroundShown = true; this._setOpacity(node, 255); }
         });

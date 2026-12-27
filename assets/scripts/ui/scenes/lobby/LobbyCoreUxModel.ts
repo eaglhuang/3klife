@@ -26,7 +26,7 @@ export function buildingText(lookup?: UxLookup): string { return uxText(BUILDING
 
 /** 按方向算 ☰ 鈕的錨點：直屏與原本相同（頂列第二排），橫屏在右下、換季鈕上方 */
 export function moreButtonAnchor(portrait: boolean): { top?: number; bottom?: number; right: number } {
-    return portrait ? { top: 152, right: 20 } : { bottom: 140, right: 24 };
+    return portrait ? { top: 33, right: 20 } : { bottom: 140, right: 24 };
 }
 
 export type MoreMenuOwnItem = 'prison' | 'honorWall' | 'rankingBoard' | 'clan' | 'battleReview' | 'settings' | 'tournament';

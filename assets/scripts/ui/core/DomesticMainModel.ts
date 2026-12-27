@@ -8,6 +8,7 @@
  *
  * Unity 對照：MVP 的 Presenter。畫面層呼叫方法後重拿 main() 與 picker() 重畫。
  */
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 import { DOMESTIC_TASK_IDS, DOMESTIC_TASK_OUTPUT, domesticOutputFor, DomesticCaps, DomesticResource, DomesticStock, DomesticTaskId, DomesticTaskResult } from '../../core/systems/DomesticTasks';
 import { DomesticAdvicePick, isDomesticTaskFull } from '../../core/systems/DomesticAdvice';
 import {
@@ -333,7 +334,11 @@ export class DomesticMainModel {
         const rank = this._t(`ring.t${row.tier}`);
         const type = this._deps.profile(row.id).personality;
         const level = domesticLineLevel(row);
-        if (level !== 'weak') return { rank, line: this._line(`${task}.${level}.${type}.1`) };
+        if (level !== 'weak') {
+            // 年齡閘：敬酒這類句子未滿 18 不講，改用同任務同級的其他性格句
+            const line = [type, 'Loyal', 'Wise'].map((p) => this._line(`${task}.${level}.${p}.1`)).find((text) => !isLineBlockedFor(row.id, text)) ?? '';
+            return { rank, line };
+        }
         const better = recommendDomesticGovernor(rows, row.id);
         if (!better) return { rank, line: this._line(`alone.${type}.1`) };
         const reason = better.skillId ? this._t('reason.skill', this._deps.skillName(better.skillId)) : this._t(`reason.${task}`);

@@ -1,0 +1,33 @@
+{
+  "task": "PROG-first-year-goals2-1228b",
+  "requests": [
+    {
+      "key": "year1.first.learn.errand",
+      "zhTW": "到行會接雜差，或到店裡學一次手藝",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔；取代 year1.first.learn.action"
+    },
+    {
+      "key": "year1.first.work.summer",
+      "zhTW": "夏天練成一次手藝，或接行會雜差",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "只在第一年新流程存檔；取代 year1.first.work.action"
+    },
+    {
+      "key": "year1.first.defend.sortie",
+      "zhTW": "黃巾來了，回大廳按「出征」打城外一仗",
+      "screen": "大廳首年目標牌（直橫式）",
+      "maxWidth": 20,
+      "note": "秋季起才顯示；「出征」同 ui.hall.btn.expedition；取代 year1.first.defend.action"
+    },
+    {
+      "key": "battle.hud.hold_until",
+      "zhTW": "守到第 {0} 回合",
+      "screen": "戰鬥頂列小牌／手機回合牌第二行",
+      "maxWidth": 14,
+      "note": "第一年冬夜襲；{0}＝關卡 turnLimit"
+    }
+  ]
+}

@@ -158,6 +158,7 @@
   },
   {
    "id": "H05",
+   "adultOnly": true,
    "family": "H",
    "desc": "渡口酒肆偶遇水軍士卒，邀你共飲。",
    "role": "foreshadow",
@@ -1622,6 +1623,7 @@
   },
   {
    "id": "T10",
+   "adultOnly": true,
    "family": "T",
    "desc": "異國胡商原本緊抓價格不放，被張飛拉著拚酒拚到結拜。",
    "role": "contrast",
@@ -1784,6 +1786,7 @@
    "options": [
     {
      "key": "A",
+     "adultOnly": true,
      "label": "現場即興唸一首打油詩",
      "effectsText": "滿座大笑說「接地氣」，意外贏得一壺桂花釀。",
      "grants": [],

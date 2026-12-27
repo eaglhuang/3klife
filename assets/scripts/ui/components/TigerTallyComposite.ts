@@ -32,6 +32,7 @@ import { logBattleUIPosition } from './BattleUIDiag';
 import { TroopTypeBadge } from '../shared/TroopTypeBadge';
 import { TallyOverviewPortraitView, type TallyOverviewEntry } from './TallyOverviewPortraitView';
 import { redrawIfDrawKeyChanged } from './ShortBandRedraw';
+import { BATTLE_CAPSULE_FRAME, paintBoxSprite, peekBattleBoxFrame } from './BattleBoxSprite';
 import {
     buildTallyCardFaceB,
     resolveTallyStarLevel,
@@ -94,6 +95,8 @@ const DEPLOY_SHORT_COLOR = new Color(255, 104, 90, 255);
 const GRAIN_COST_COLOR = new Color(TALLY_GRAIN_COST_RGBA[0], TALLY_GRAIN_COST_RGBA[1], TALLY_GRAIN_COST_RGBA[2], TALLY_GRAIN_COST_RGBA[3]);
 /** Graphics 上次重畫時的幾何鍵。兵糧每次變動都會整批重刷，幾何沒變就不 clear 重畫（PROG-2-10697；缺口徽章與快覽底板共用） */
 const _drawKeys = new WeakMap<Graphics, string>();
+/** 兵字 Label 上次量寬時的字串；字沒變就不再 updateRenderData（新節點是新 Label，自動重量） */
+const _troopMeasuredText = new WeakMap<Label, string>();
 /** 缺口徽章：直徑（設計單位）、底色（紅）與描邊；半個徽章探出卡片右上角 */
 const SHORT_BADGE_SIZE = 26;
 const SHORT_BADGE_FILL = new Color(214, 48, 40, 255);
@@ -591,8 +594,11 @@ export class TigerTallyComposite extends CompositePanel {
             cardNode.addChild(troopNode);
         }
         const troopsLabel = troopNode.getComponent(Label)!;
-        troopsLabel.string = t(status.plain ? 'battle.deploy.cost.plain_troops' : 'battle.deploy.cost.troops', String(status.troops.need));
-        troopsLabel.color = tone(status.troops.gap);
+        const troopsText = t(status.plain ? 'battle.deploy.cost.plain_troops' : 'battle.deploy.cost.troops', String(status.troops.need));
+        // 只有字串真的改變才寫入；顏色同理（避免每次刷新都重畫文字）
+        if (troopsLabel.string !== troopsText) troopsLabel.string = troopsText;
+        const troopsTone = tone(status.troops.gap);
+        if (!troopsLabel.color.equals(troopsTone)) troopsLabel.color = troopsTone;
         troopNode.active = true;
         const cardUi = cardNode.getComponent(UITransform);
         const cw = cardUi?.width ?? 224;
@@ -606,7 +612,11 @@ export class TigerTallyComposite extends CompositePanel {
             foodLabel.fontSize = 18;
             foodLabel.overflow = Label.Overflow.NONE;
             // 費用章並排：糧章貼在兵章右邊（兵章寬度依字數而變）
-            troopsLabel.updateRenderData(true);
+            // 量寬只在兵字實際改變時做一次（節點重建時 Label 是新物件，自然重新量）
+            if (_troopMeasuredText.get(troopsLabel) !== troopsText) {
+                troopsLabel.updateRenderData(true);
+                _troopMeasuredText.set(troopsLabel, troopsText);
+            }
             const widget = foodLabel.node.getComponent(Widget);
             if (widget) {
                 widget.left = 14 + troopNode.getComponent(UITransform)!.width + 8;
@@ -666,14 +676,20 @@ export class TigerTallyComposite extends CompositePanel {
         badge.getComponent(UITransform)!.setContentSize(badgeW, SHORT_BADGE_SIZE);
         const textNode = badge.getChildByName('Text');
         textNode?.getComponent(UITransform)?.setContentSize(badgeW, SHORT_BADGE_SIZE);
-        redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, `capsule${badgeW}`, (g) => {
-            g.fillColor = SHORT_BADGE_FILL;
-            g.strokeColor = SHORT_BADGE_STROKE;
-            g.lineWidth = 2;
-            g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2);
-            g.fill();
-            g.stroke();
-        });
+        // 圖集膠囊（邊色、描邊已烘進圖內，外擴 1px 描邊）；圖沒載到就退回 Graphics
+        const capsule = peekBattleBoxFrame(BATTLE_CAPSULE_FRAME);
+        if (paintBoxSprite(badge, 'Capsule', capsule, new Color(255, 255, 255, 255), badgeW + 2, SHORT_BADGE_SIZE + 2, 0, 0, true, 0)) {
+            badge.getComponent(Graphics)!.clear();
+        } else {
+            redrawIfDrawKeyChanged(_drawKeys, badge.getComponent(Graphics)!, `capsule${badgeW}`, (g) => {
+                g.fillColor = SHORT_BADGE_FILL;
+                g.strokeColor = SHORT_BADGE_STROKE;
+                g.lineWidth = 2;
+                g.roundRect(-badgeW / 2, -SHORT_BADGE_SIZE / 2, badgeW, SHORT_BADGE_SIZE, SHORT_BADGE_SIZE / 2);
+                g.fill();
+                g.stroke();
+            });
+        }
         badge.getComponent(Widget)?.updateAlignment();
         const label = textNode?.getComponent(Label);
         if (label) label.string = info.text;
@@ -1208,6 +1224,7 @@ export class TigerTallyComposite extends CompositePanel {
         }
 
         const fallbackFrame = await services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+        if (!this.isValid) return null;
         if (fallbackFrame) {
             if (preferredPaths.length > 0) {
                 this._warnFallback(slotKey, preferredPaths, fallbackPath);
@@ -1258,6 +1275,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     private _isLoadSeqCurrent(slot: number, loadSeq: number): boolean {
-        return this._cardLoadSeq[slot - 1] === loadSeq;
+        // 每個 await 之後都經過這裡：元件銷毀後欄位已清空
+        return this.isValid && this._cardLoadSeq[slot - 1] === loadSeq;
     }
 }

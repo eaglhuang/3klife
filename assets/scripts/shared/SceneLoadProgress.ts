@@ -59,6 +59,7 @@ export const SCENE_LOAD_PROGRESS_CSS = `
 /* 角落小條（PROG-2-9196）：只剩 3px 細線貼在左下角，不放文字；右下角留給信箱，且整條不接收點擊 */
 #scene-load-progress[data-compact="1"]{left:8px;right:auto;bottom:4px;transform:none;width:160px;
   padding:0;gap:0;background:none;border:0;box-shadow:none;opacity:.7;pointer-events:none}
+html.full-bleed #scene-load-progress[data-compact="1"]{left:calc(8px + var(--sai-left,0px))}
 #scene-load-progress[data-compact="1"] .slp-label{display:none}
 #scene-load-progress[data-compact="1"] .slp-track{height:3px}
 @keyframes slp-sweep{to{left:100%}}

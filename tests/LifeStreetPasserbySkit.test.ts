@@ -71,24 +71,27 @@ export function createLifeStreetPasserbySkitSuite(): TestSuite {
         const worldW = longStreetWorldWidth(portraitStreetWidth(w, h), h);
         assert.ok(worldW > h, '真實長街：世界寬大於高');
         type Band = { x: number; y: number; w: number; h: number };
-        let placed: { band: Band; inside?: boolean } | null = null;
+        let placed: { x: number; y: number }[] = [];
         // 只填場景算站位要用的欄位；版面故意給 portrait=false（世界寬大於高時版面就是這樣）
         const self = Object.create(LifeProtoScene.prototype);
         Object.assign(self, {
-            w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true,
+            w, h, opts: { visit: {} }, practiceSceneId: 'mkt_street', streetBandOn: true, actors: [],
+            syncResidents: () => false,
             layout: { portrait: false, ground: { x: -worldW / 2, y: -h / 2, w: worldW, h: h * 0.2 } },
-            civilians: { place: (band: Band, inside?: boolean) => { placed = { band, inside }; } },
+            civilians: { setMaxVisible: () => {}, placeAt: (list: { x: number; y: number }[]) => { placed = list; } },
+            findAvoid: [], swipeHintRect: null, streetEncounter: null, generalSpots: [], panX: 0,
         });
         const spots = self.streetSpots([{ id: 'a', sceneId: 'mkt_street', shown: true }, { id: 'b', sceneId: 'mkt_street', shown: true }]);
         self.placePasserby();
-        const got = placed as unknown as { band: Band; inside?: boolean };
-        assert.strictEqual(got.inside, true);
+        const band = self.feetBand(worldW) as Band & { bottom: number; top: number };
         // 中段空地：整條帶在畫面下緣三成以上、中線以下
-        assert.ok(got.band.y > -h / 2 + h * 0.3 && got.band.y + got.band.h < 0, `路人帶 ${got.band.y}`);
+        assert.ok(band.bottom > -h / 2 + h * 0.3 && band.top < 0, `腳站帶 ${band.bottom}`);
         for (const id of ['a', 'b']) {
             const y = spots[id].y;
-            assert.ok(y >= got.band.y - 1 && y <= got.band.y + got.band.h + 1, `武將 ${id} y=${y}`);
+            assert.ok(y >= band.bottom - 1 && y <= band.top + 1, `武將 ${id} y=${y}`);
         }
+        // 路人排在中段附近（不是橫式下緣）
+        assert.ok(placed.length >= 4 && placed.every((p) => p.y > -h * 0.3 - 1), `路人落點 ${placed.length}`);
     });
 
     return suite;

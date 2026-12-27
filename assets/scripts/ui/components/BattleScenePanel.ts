@@ -139,7 +139,7 @@ export class BattleScenePanel extends Component {
         }
         try { await Promise.all([this._guideMount, this._loadCoachConfig()]); }
         catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); return; }
-        if (!this.node.isValid || !this._guideHost.node.isValid) return;
+        if (!this.isValid || !this._guideHost.node?.isValid) return;
         const current = this._guideHint;
         this._guideHost.node.active = !!current;
         if (!current) return;

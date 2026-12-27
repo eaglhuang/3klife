@@ -8,7 +8,8 @@ import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './Premiu
 import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import { UITemplateBinder } from '../core/UITemplateBinder';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar, type BorrowedPortrait } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { AwakeningFreezeTiming } from '../../shared/interfaces/IBattleUIComponents';
@@ -200,7 +201,7 @@ export class ResultPopupComposite extends CompositePanel {
     /** 本次逐列淡入的列透明度節點；點擊結算卡可跳過到全部顯示 */
     private _revealRows: UIOpacity[] = [];
     /** 預載中的主將頭像（PROG-2-9427） */
-    private _avatarPreload: { id: string; frame: Promise<SpriteFrame | null> } | null = null;
+    private _avatarPreload: { id: string; art: Promise<BorrowedPortrait | null> } | null = null;
     /** 這次結算窗等著換上的主將頭像；null 表示沒有要等的 */
     private _avatarPendingId: string | null = null;
     /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前設定；只有勝利分支會用，hide 後清掉 */
@@ -236,7 +237,7 @@ export class ResultPopupComposite extends CompositePanel {
         void this._fillVictoryPanel(next, data, false)
             .then(() => {
                 this._victoryRebuilding = false;
-                if (!this.node.isValid) return;
+                if (!this.node?.isValid) return;
                 old.unmount();
                 old.node.destroy();
                 if (!this._visible) { next.node.active = false; return; }
@@ -249,7 +250,7 @@ export class ResultPopupComposite extends CompositePanel {
                 this._victoryRebuilding = false;
                 UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 轉向後重建勝利版面失敗，沿用原版面', error);
                 this._victoryPanel = old;
-                if (next.node.isValid) next.node.destroy();
+                if (next.node?.isValid) next.node.destroy();
             });
     };
 
@@ -361,6 +362,7 @@ export class ResultPopupComposite extends CompositePanel {
 
     protected onDestroy(): void {
         view.off('canvas-resize', this._onCanvasResize, this);
+        this._releasePreload();
         this.unmount();
         this._isMounted = false;
         this._mounting = null;
@@ -398,6 +400,7 @@ export class ResultPopupComposite extends CompositePanel {
         this._description = result.description;
         this._reduceMotion = loadReduceMotionPref();
         this._theme = await services().specLoader.getThemeService().catch(() => null);
+        if (!this.isValid) return;
         if (!this._isMounted) { this._showEmergencyCard(result); return; }
         // 第一行是勝負說明，放頭像旁大字；其餘明細分區排進捲動區（PROG-2-9424）
         const [verdict, ...detailLines] = result.description.split('\n');
@@ -531,6 +534,7 @@ export class ResultPopupComposite extends CompositePanel {
         panel.node.active = true;
         this._fillVictoryPanel(panel, view, true).catch((error) => {
             UCUFLogger.warn(LogCategory.BATTLE, '[ResultPopupComposite] 勝利結算版面掛載失敗，改回舊版', error);
+            if (!this.isValid) return;
             this._setClassicVisible(true);
         });
     }
@@ -578,9 +582,12 @@ export class ResultPopupComposite extends CompositePanel {
         if (opacity) {
             tween(opacity).to(0.2, { opacity: 0 }).call(() => {
                 this.node.active = false;
+                // 淡出途中又開了新的結算窗就不還
+                if (!this._visible) this._releaseAvatar();
             }).start();
         } else {
             this.node.active = false;
+            this._releaseAvatar();
         }
     }
 
@@ -967,7 +974,7 @@ export class ResultPopupComposite extends CompositePanel {
     /** 戰場覺醒定格演出（PROG-2-1702）：暗幕＋大字逐一彈出、停留後淡出；結算窗未開時略過 */
     public async playAwakeningFreeze(titles: readonly string[], timing: AwakeningFreezeTiming): Promise<void> {
         for (const title of titles) {
-            if (!this._visible || !this.node.isValid) return;
+            if (!this._visible || !this.node?.isValid) return;
             await playTitleFreeze(this.node, title, timing, 'AwakeningFreeze');
         }
     }
@@ -1021,7 +1028,20 @@ export class ResultPopupComposite extends CompositePanel {
      */
     public preloadAvatar(generalId?: string): void {
         if (!generalId || this._avatarPreload?.id === generalId) return;
-        this._avatarPreload = { id: generalId, frame: loadGeneralAvatar(generalId).catch(() => null) };
+        this._releasePreload();
+        this._avatarPreload = { id: generalId, art: borrowGeneralAvatar(generalId).catch(() => null) };
+    }
+
+    private _releasePreload(): void {
+        const preload = this._avatarPreload;
+        this._avatarPreload = null;
+        void preload?.art.then((art) => art?.release());
+    }
+
+    private _releaseAvatar(): void {
+        this._releasePreload();
+        const sprite = this._binder?.getNode('Avatar')?.getComponent(Sprite);
+        if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
     }
 
     /** 結算窗開出來時頭像還沒載好就先藏著，載好再現身，不先閃一下問號剪影 */
@@ -1037,7 +1057,7 @@ export class ResultPopupComposite extends CompositePanel {
         if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
         this.preloadAvatar(generalId);
         bindAvatarTalk(sprite.node, generalId);
-        const frame = generalId && this._avatarPreload?.id === generalId ? await this._avatarPreload.frame : null;
+        const frame = generalId ? await borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).catch(() => null) : null;
         // 等頭像期間又開了下一場的結算窗：交給新的那次處理
         if (this._avatarPendingId !== (generalId ?? null) || !sprite.isValid) return;
         this._avatarPendingId = null;
@@ -1110,14 +1130,31 @@ export class ResultPopupComposite extends CompositePanel {
         this.node.emit('back');
     }
 
+    /** 戰場接的：回 null＝不用等；回 Promise＝上一場還在寫存檔，true 才往下走 */
+    public replayGate: (() => Promise<boolean> | null) | null = null;
+    private _replayWaiting = false;
+
+    private _afterReplayGate(go: () => void): void {
+        if (this._replayWaiting) return;
+        const wait = this.replayGate?.() ?? null;
+        if (!wait) { go(); return; }
+        this._replayWaiting = true;
+        void wait.then((ok) => {
+            this._replayWaiting = false;
+            if (ok && this.node?.isValid) go();
+        });
+    }
+
     private _onClickReplay(): void {
-        this.hide();
-        this.node.emit('replay');
+        this._afterReplayGate(() => {
+            this.hide();
+            this.node.emit('replay');
+        });
     }
 
     /** 阿米免費重打（PROG-2-10322）：由戰場橋接層消耗免費重打券後再戰 */
     private _onClickAmiRetry(): void {
         // 不先關窗：橋接層確認券可用且戰場載入成功後才呼叫 done(true)；失敗就留著窗讓玩家再按
-        this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); });
+        this._afterReplayGate(() => { this.node.emit('amiRetry', (started: boolean) => { if (started) this.hide(); }); });
     }
 }

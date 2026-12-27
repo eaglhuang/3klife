@@ -9,6 +9,7 @@
  */
 import { Button, Color, Node, UITransform, view, Widget } from 'cc';
 import type { DomesticTaskResult } from '../../core/systems/DomesticTasks';
+import { uxNeedsLatinWrap } from '../coreux/UxDraw';
 import { DomesticActOutcome, DomesticMainModel, DomesticSeat } from '../core/DomesticMainModel';
 import { DOMESTIC_SEAT_NODE, domesticScreenNodes, domesticTileScale } from '../core/DomesticScreenView';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
@@ -35,6 +36,8 @@ export class DomesticScreenBinder {
     private readonly _faces = new Map<string, GeneralRingAvatar>();
     /** 舉手條出現時格子區要往下讓的距離，取自版面 */
     private _gridTop = 0;
+    /** 長句換行前的框高與上緣，換回短句時還原 */
+    private readonly _oneLine = new WeakMap<UITransform, { height: number; top: number }>();
     private _journalLabel = '';
     private _busy = false;
 
@@ -89,12 +92,29 @@ export class DomesticScreenBinder {
             const label = binder.getLabel(id);
             if (label) label.color = new Color().fromHEX(hex);
         }
+        this._wrapLongLatin('autoDesc', 60);
+        this._wrapLongLatin('titleMagistrate', 112, 12);
         for (const tile of main.tiles) this._faces.get(tile.seat)?.render(tile.face);
         // 舉手的一定是某格主事，直接用那一格的圈與數字
         const raiser = main.raise && main.tiles.find((tile) => tile.face.raising);
         if (raiser) this._faces.get(RAISE_FACE)?.render({ ...raiser.face, raising: false });
         this._layout(!!main.raise);
         this._refreshSheet();
+    }
+
+    /** 英文長句單行會縮得太小：框加高成兩行（仍是 SHRINK）；中日文不動 */
+    private _wrapLongLatin(id: string, tallHeight: number, tallTop?: number): void {
+        const label = this._binder?.getLabel(id);
+        const box = label?.node.getComponent(UITransform);
+        if (!label || !box) return;
+        const widget = label.node.getComponent(Widget);
+        const base = this._oneLine.get(box) ?? { height: box.height, top: widget?.top ?? 0 };
+        this._oneLine.set(box, base);
+        const long = uxNeedsLatinWrap(label.string, label.fontSize, box.width);
+        label.enableWrapText = long;
+        box.height = long ? tallHeight : base.height;
+        if (widget && tallTop !== undefined) widget.top = long ? tallTop : base.top;
+        widget?.updateAlignment();
     }
 
     private _layout(raising: boolean): void {

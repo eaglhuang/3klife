@@ -124,7 +124,7 @@
       "key": "prisonerDisposal.sub.imprison",
       "zhTW": "每季情報 {0}、資源 {1}",
       "screen": "prisoner-disposal-screen",
-      "maxWidth": 13,
+      "maxWidth": 17,
       "note": "戰後俘虜處置畫面；{0} 為武將名或數字；語氣輕鬆白話。"
     },
     {

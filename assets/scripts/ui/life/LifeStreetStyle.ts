@@ -12,6 +12,31 @@ export const lifeStreetStyle: { bigHead: boolean } = { bigHead: true };
 /** 長街底圖尺寸（life-market-street.json 的地圖單位） */
 export const LONG_STREET = { w: 2048, h: 768 } as const;
 
+/** 長街底圖各季路徑：春＝原圖（_seamfix），其他季把字尾換成季名 */
+export function longStreetArtPaths(spring: readonly string[], season: string): string[] {
+    return spring.map((p) => (season === 'spring' ? p : p.replace(/_seamfix$/, `_${season}`)));
+}
+
+/** 整組載入該季底圖；任一張缺圖就整組退回春天（左右不混季）。春天也缺的那格回 null */
+export function loadLongStreetArt<T>(
+    spring: readonly string[],
+    season: string,
+    load: (path: string, done: (asset: T | null) => void) => void,
+    release: (asset: T) => void,
+    done: (assets: (T | null)[]) => void,
+): void {
+    const paths = longStreetArtPaths(spring, season);
+    const out: (T | null)[] = paths.map(() => null);
+    let left = paths.length;
+    paths.forEach((path, i) => load(path, (asset) => {
+        out[i] = asset;
+        if (--left > 0) return;
+        if (season === 'spring' || out.every((a) => a !== null)) { done(out); return; }
+        out.forEach((a) => { if (a !== null) release(a); });
+        loadLongStreetArt(spring, 'spring', load, release, done);
+    }));
+}
+
 /** 世界層寬度：至少看得到整條長街（高度填滿畫面） */
 export function longStreetWorldWidth(baseW: number, viewH: number): number {
     return Math.max(baseW, (viewH * LONG_STREET.w) / LONG_STREET.h);

@@ -22,7 +22,7 @@ export const SEASON_WRAP_TEXT: Readonly<Record<string, string>> = {
     'ui.season_wrap.res.silver': '銀兩 +{0}',
     'ui.season_wrap.res.grain': '糧草 +{0}',
     'ui.season_wrap.res.troops': '兵力 +{0}',
-    'ui.season_wrap.res.gems': '寶玉 +{0}',
+    'ui.season_wrap.res.gems': '靈玉 +{0}',
     'ui.season_wrap.income': '季收入',
     'ui.season_wrap.mission': '大廳任務：成 {0}、敗 {1}',
     'ui.season_wrap.domestic': '內政成果',

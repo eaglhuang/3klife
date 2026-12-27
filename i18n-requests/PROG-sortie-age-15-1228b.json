@@ -1,0 +1,19 @@
+{
+  "task": "PROG-sortie-age-15-1228b",
+  "requests": [
+    {
+      "key": "sortie.block.underage",
+      "zhTW": "未滿 {0} 歲",
+      "screen": "sortie",
+      "maxWidth": 9,
+      "note": "出戰不可原因；{0}=出戰年齡"
+    },
+    {
+      "key": "sortie.block.underage.fix",
+      "zhTW": "滿 {0} 歲才能出戰",
+      "screen": "sortie",
+      "maxWidth": 13,
+      "note": "出戰不可原因的解法；{0}=出戰年齡"
+    }
+  ]
+}

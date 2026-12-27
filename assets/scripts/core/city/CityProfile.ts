@@ -10,6 +10,8 @@
  * 所有數值皆為 provisional，待 PM 裁決後定稿。
  */
 
+import worldGeo from '../../../resources/data/world-geo.v1.json';
+
 /** 物價偏移允許區間（包23 拆卡 P23-C01）。 */
 export const PRICE_OFFSET_MIN = 0.85;
 export const PRICE_OFFSET_MAX = 1.25;
@@ -85,10 +87,13 @@ function isStringArray(v: unknown): v is string[] {
 }
 
 /**
- * 驗證城市資料檔。缺欄位、型別錯誤、物價越界、相鄰未知或非雙向，皆回傳 errors。
+ * 驗證城市資料檔。缺欄位、型別錯誤、物價越界皆回傳 errors；adjacency 由道路表帶入。
  * 純函式，raw 由呼叫端讀檔後傳入。
  */
-export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
+export function parseCityProfileFile(
+    raw: unknown,
+    roads: readonly { from: string; to: string }[] = worldGeo.roads,
+): CityProfileParseResult {
     const errors: string[] = [];
     if (!isRecord(raw)) return { ok: false, errors: ['root: 必須是物件'] };
     if (raw.schema !== CITY_PROFILE_SCHEMA) errors.push(`schema: 必須為 ${CITY_PROFILE_SCHEMA}`);
@@ -109,7 +114,7 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
         if (typeof c.name !== 'string' || c.name.length === 0) errors.push(`${p}.name: 缺少或非字串`);
         if (typeof c.region !== 'string' || c.region.length === 0) errors.push(`${p}.region: 缺少或非字串`);
         if (typeof c.terrainSkin !== 'string' || c.terrainSkin.length === 0) errors.push(`${p}.terrainSkin: 缺少或非字串`);
-        if (!isStringArray(c.adjacency)) errors.push(`${p}.adjacency: 必須為字串陣列`);
+        if (c.adjacency !== undefined) errors.push(`${p}.adjacency: 相鄰只寫在 world-geo.v1.json 的 roads`);
         if (!isStringArray(c.specialties)) errors.push(`${p}.specialties: 必須為字串陣列`);
         if (c.rareSpecialty !== undefined) {
             if (typeof c.rareSpecialty !== 'string' || c.rareSpecialty.length === 0) errors.push(`${p}.rareSpecialty: 必須為非空字串`);
@@ -147,20 +152,16 @@ export function parseCityProfileFile(raw: unknown): CityProfileParseResult {
         }
     });
 
-    // 相鄰關係：必須指向存在的城市，且雙向對稱
-    const ids = new Set(cities.map((c) => c.cityId));
-    for (const c of cities) {
-        for (const adj of c.adjacency) {
-            if (adj === c.cityId) errors.push(`${c.cityId}.adjacency: 不可指向自己`);
-            else if (!ids.has(adj)) errors.push(`${c.cityId}.adjacency: 未知城市 ${adj}`);
-            else {
-                const other = cities.find((x) => x.cityId === adj);
-                if (other && !other.adjacency.includes(c.cityId)) errors.push(`${c.cityId}.adjacency: ${adj} 未回指（需雙向）`);
-            }
-        }
+    // 相鄰只有一份來源：道路表。一條路兩端互為相鄰，天生雙向
+    const neighbors = new Map<string, string[]>(cities.map((c) => [c.cityId, []]));
+    for (const r of roads) {
+        const a = neighbors.get(r.from);
+        const b = neighbors.get(r.to);
+        if (a && b) { a.push(r.to); b.push(r.from); }
     }
+    const linked = cities.map((c) => ({ ...c, adjacency: neighbors.get(c.cityId) ?? [] }));
 
-    return errors.length > 0 ? { ok: false, errors } : { ok: true, cities };
+    return errors.length > 0 ? { ok: false, errors } : { ok: true, cities: linked };
 }
 
 /** 依城市 id 取城市資料；未給或找不到時退回第一座（呼叫端應傳入玩家目前所在的城市）。 */

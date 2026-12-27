@@ -1,0 +1,138 @@
+{
+  "task": "hardcoded-zh-1228b",
+  "requests": [
+    {
+      "key": "ui.officer.tier_1.title",
+      "zhTW": "鄉里義士",
+      "screen": "lobby_topbar",
+      "maxWidth": 12,
+      "note": "官職名 1 階"
+    },
+    {
+      "key": "ui.officer.tier_2.title",
+      "zhTW": "縣府佐官",
+      "screen": "lobby_topbar",
+      "maxWidth": 12,
+      "note": "官職名 2 階"
+    },
+    {
+      "key": "ui.officer.tier_3.title",
+      "zhTW": "郡守",
+      "screen": "lobby_topbar",
+      "maxWidth": 12,
+      "note": "官職名 3 階"
+    },
+    {
+      "key": "ui.officer.tier_4.title",
+      "zhTW": "州牧",
+      "screen": "lobby_topbar",
+      "maxWidth": 12,
+      "note": "官職名 4 階"
+    },
+    {
+      "key": "ui.officer.tier_5.title",
+      "zhTW": "霸府重臣",
+      "screen": "lobby_topbar",
+      "maxWidth": 12,
+      "note": "官職名 5 階"
+    },
+    {
+      "key": "ui.officer.exp_line",
+      "zhTW": "官職經驗：{0}/{1}",
+      "screen": "officer",
+      "maxWidth": 28,
+      "note": "{1} 最高階是 MAX"
+    },
+    {
+      "key": "ui.lobby.officer.lead_line",
+      "zhTW": "官職 {0} · 主將 {1}",
+      "screen": "lobby_topbar",
+      "maxWidth": 32,
+      "note": "{0} 官職名 {1} 主將名"
+    },
+    {
+      "key": "ui.lobby.officer.faction_line",
+      "zhTW": "官職 {0} · {1}",
+      "screen": "lobby_topbar_portrait",
+      "maxWidth": 28,
+      "note": "{1} 勢力名"
+    },
+    {
+      "key": "ui.season.day",
+      "zhTW": "晝",
+      "screen": "lobby_topbar",
+      "maxWidth": 4,
+      "note": "年季後的晝夜"
+    },
+    {
+      "key": "ui.season.night",
+      "zhTW": "夜",
+      "screen": "lobby_topbar",
+      "maxWidth": 5,
+      "note": "年季後的晝夜"
+    },
+    {
+      "key": "ui.journal.season_stamp",
+      "zhTW": "{0}年{1}",
+      "screen": "journal",
+      "maxWidth": 14,
+      "note": "{0} 年 {1} 季名"
+    },
+    {
+      "key": "ui.general.radar.type",
+      "zhTW": "{0}型",
+      "screen": "general_detail",
+      "maxWidth": 14,
+      "note": "{0} 五維名"
+    },
+    {
+      "key": "ui.rival.proposal.trade",
+      "zhTW": "{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。",
+      "screen": "rival",
+      "maxWidth": 60,
+      "note": "{0} 勢力"
+    },
+    {
+      "key": "ui.rival.proposal.trade_ask",
+      "zhTW": "同意 / 拒絕？",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "接在商隊句後"
+    },
+    {
+      "key": "ui.rival.proposal.envoy",
+      "zhTW": "{0} 派遣使者求盟。",
+      "screen": "rival",
+      "maxWidth": 32,
+      "note": "{0} 勢力"
+    },
+    {
+      "key": "ui.rival.proposal.envoy_line",
+      "zhTW": "{0} 派遣使者求盟：『{1}』",
+      "screen": "rival",
+      "maxWidth": 60,
+      "note": "{1} 君主台詞，目前只有繁中"
+    },
+    {
+      "key": "ui.rival.proposal.envoy_ask",
+      "zhTW": "接受 / 拒絕？",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "接在求盟句後"
+    },
+    {
+      "key": "ui.rival.proposal.accept_trade",
+      "zhTW": "同意",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "按鈕"
+    },
+    {
+      "key": "ui.rival.proposal.accept_envoy",
+      "zhTW": "接受",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "按鈕"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { asAdults } from './AdultFixture';
 import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -193,5 +194,5 @@ export function createLifeWeekPlaySuite(): TestSuite {
         assert.equals(0, back.session.storyAuthority().meta().queue.length, '紀錄劇本不留在打斷佇列');
     });
 
-    return suite;
+    return asAdults(suite); // 這組測台詞內容，年齡另見 MinorLineGate.test
 }

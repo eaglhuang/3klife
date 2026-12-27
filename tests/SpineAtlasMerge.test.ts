@@ -3,7 +3,7 @@
  * 重點：region 的 bounds 要依所在頁平移、其他屬性原樣保留、不支援的格式回傳 null（呼叫端退回原資料）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { isSpineAtlasMergeEnabled, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
+import { acquireMergedSkeleton, imageOf, isSpineAtlasMergeEnabled, mergedSkeletonCount, mergeAtlasText, setSpineAtlasMergeEnabled } from '../assets/scripts/battle/views/SpineAtlasMerge';
 
 const ATLAS = [
   'a.png', 'size: 512,512', 'filter: Linear,Linear', 'pma: false',
@@ -45,12 +45,44 @@ export function createSpineAtlasMergeSuite(): TestSuite {
     assert.isTrue(mergeAtlasText(ATLAS, [PAGES[0]]) === null, '單頁不合併');
   });
 
+  suite.test('來源圖被釋放（src 清空、未 complete）時不合併：回傳原資料、不建新貼圖', () => {
+    class FakeImageElement { complete = false; naturalWidth = 0; }
+    const g = globalThis as unknown as { HTMLImageElement?: unknown };
+    const prev = g.HTMLImageElement;
+    g.HTMLImageElement = FakeImageElement;
+    setSpineAtlasMergeEnabled(true);
+    try {
+      const page = (w: number, h: number) => ({ width: w, height: h, image: { isValid: true, data: new FakeImageElement() } });
+      const source = {
+        name: 'fake-cavalry', skeletonJson: {}, atlasText: ATLAS, scale: 1, _uuid: 'fake-cavalry-uuid',
+        textureNames: ['a.png', 'b.png', 'c.png'],
+        textures: [page(512, 512), page(512, 512), page(256, 512)],
+      } as unknown as Parameters<typeof acquireMergedSkeleton>[0];
+      const before = mergedSkeletonCount();
+      const got = acquireMergedSkeleton(source);
+      assert.isTrue(got === source, '讀不到像素就回原資料');
+      assert.equals(before, mergedSkeletonCount(), '不該建立合併版');
+    } finally {
+      g.HTMLImageElement = prev;
+      setSpineAtlasMergeEnabled(null);
+    }
+  });
+
   suite.test('開關：手動設定優先，null 回到預設（測試環境非瀏覽器＝關）', () => {
     setSpineAtlasMergeEnabled(null);
     assert.isTrue(!isSpineAtlasMergeEnabled(), '非桌機瀏覽器預設關閉');
     setSpineAtlasMergeEnabled(true);
     assert.isTrue(isSpineAtlasMergeEnabled(), '手動開');
     setSpineAtlasMergeEnabled(null);
+  });
+
+  suite.test('imageOf：壓縮貼圖（ASTC）回傳 null，一般貼圖回傳像素、沒圖回傳 null', () => {
+    const pixels = new Uint8Array(4);
+    const tex = (image: unknown) => ({ image }) as never;
+    assert.isTrue(imageOf(tex({ data: pixels, isCompressed: false })) === pixels, '一般貼圖要回像素');
+    assert.isTrue(imageOf(tex({ data: pixels, isCompressed: true })) === null, '壓縮貼圖不能當 RGBA 拷貝');
+    assert.isTrue(imageOf(tex(null)) === null, '沒有 image 回傳 null');
+    assert.isTrue(imageOf(tex({ data: null })) === null, '沒有 data 回傳 null');
   });
 
   return suite;

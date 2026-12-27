@@ -17,9 +17,9 @@
  * 注意：本檔未替換任何既有畫面；GeneralRingAvatar／GeneralNameTag 維持原樣。
  * 金與金發光在小尺寸的分辨度尚未目視確認。
  */
-import { Color, Graphics, Label, Mask, Node, Sprite, SpriteFrame, UITransform } from 'cc';
-import { loadGeneralAvatarRef, releaseGeneralAvatarRef } from '../core/GeneralAvatarLoader';
-import { AvatarFaceHold } from '../core/AvatarFaceHold';
+import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
 import {
     AVATAR_FRAME_TABLE,
@@ -90,11 +90,7 @@ export class AvatarFrame {
     private readonly _level: Label;
     private readonly _name: Label;
     private _size = 0;
-    /** 頭像持有記帳：換人、收起時歸還，與載入成對 */
-    private readonly _hold = new AvatarFaceHold<SpriteFrame>({
-        load: (id) => loadGeneralAvatarRef(id),
-        release: (ref) => releaseGeneralAvatarRef(ref),
-    });
+    private _shownId: string | null = null;
     private _dim = false;
     private _tap: AvatarFrameTap | null = null;
 
@@ -159,17 +155,19 @@ export class AvatarFrame {
             this._releaseFace();
             return;
         }
-        if (id === this._hold.shownId) {
+        if (id === this._shownId) {
             this._mask.active = true;
             return;
         }
+        // 換人：舊圖先還；晚到的結果由 borrowInto 作廢並當場還
         this._releaseFace();
-        this._hold.show(id, (frame) => {
-            if (!this.node.isValid) return;
+        void borrowInto(this._face.node, () => borrowGeneralAvatar(id, true, view.gender)).then((frame) => {
+            if (!frame || !this.node.isValid) return;
             this._face.spriteFrame = frame;
             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);
+            this._shownId = id;
             this._mask.active = true;
-        });
+        }).catch(() => undefined);
     }
 
     /**
@@ -188,16 +186,17 @@ export class AvatarFrame {
         this.node.on(Node.EventType.TOUCH_CANCEL, this._onPressCancel, this);
     }
 
-    /** 收起時呼叫：歸還頭像持有、放開點擊；作廢尚未完成的載入（載完即還） */
+    /** 收起時呼叫：放開頭像與點擊，不影響共用資源 */
     public clear(): void {
         this._releaseFace();
         this.setTap(null);
     }
 
-    /** 歸還目前頭像（換人、清空、收起共用）。 */
+    /** 歸還目前頭像並作廢尚未完成的載入（換人、清空、收起共用） */
     private _releaseFace(): void {
-        this._hold.drop();
+        this._shownId = null;
         this._face.spriteFrame = null;
+        dropBorrow(this._face.node);
         this._mask.active = false;
     }
 

@@ -8,7 +8,7 @@
 import { ORIGIN_REGION_COPY, type OriginPickT } from './OriginPickText';
 import { uxConfirm } from './UxConfirm';
 import {
-    UX_MIN, uxBackdrop, uxFitText, uxFrame, uxSay, uxTextWidth,
+    UX_LINE, UX_MIN, uxBackdrop, uxFitText, uxFrame, uxLineCount, uxSay, uxTextWidth,
     type UxFrame, type UxInsets, type UxItem, type UxRect,
 } from './UxDraw';
 import { ORIGIN_REGIONS, originsForRegion, regionById, type OriginPickStage, type OriginRegionDef } from '../../core/systems/OriginRegionPick';
@@ -94,6 +94,21 @@ function regionStep(f: UxFrame, out: UxItem[], v: OriginPickView, t: OriginPickT
     const area = p
         ? { x: safe.x + pad, y: top, w: safe.w - pad * 2, h: Math.min(300, (bottom - top) * 0.46) }
         : { x: safe.x + pad, y: top, w: (safe.w - pad * 2) * 0.58, h: bottom - top };
+    // 橫屏：出生城三行放地圖下方（右邊卡片與場景圖維持原樣），地圖讓出高度。沒有可顯示的文字就不開這一格
+    const birth = p ? '' : (['special', 'trouble', 'play'] as const)
+        .map((k) => t(`ui.origin.region.${v.regionId}.${k}`)).filter((line) => line).join('\n');
+    if (birth) {
+        const bp = 16;
+        const gap = 10;
+        const min = UX_MIN.landscape.font;
+        const tw = area.w - bp * 2;
+        const fit = uxFitText(birth, tw, Math.ceil(uxLineCount(birth, min, tw) * min * UX_LINE), 32, min);
+        const h = fit.height + bp * 2;
+        area.h -= h + gap;
+        const note = { x: area.x, y: area.y + area.h + gap, w: area.w, h };
+        out.push({ k: 'box', style: 'panel', ...note });
+        out.push({ k: 'text', text: birth, size: fit.size, color: 'cream', wrap: true, valign: 'top', x: note.x + bp, y: note.y + bp, w: tw, h: fit.height });
+    }
     out.push({ k: 'box', style: 'panel', ...area });
     const btn = p ? { w: 54, h: UX_MIN.portrait.tap } : { w: 130, h: UX_MIN.landscape.tap };
     const inner = { x: area.x + 8, y: area.y + 8, w: area.w - 16, h: area.h - 16 };

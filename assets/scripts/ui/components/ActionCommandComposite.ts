@@ -181,6 +181,7 @@ export class ActionCommandComposite extends CompositePanel {
             }
         } catch (e) {
             UCUFLogger.warn(LogCategory.UI, '[ActionCommandComposite] mount 失敗', e);
+            if (!this.isValid) return;
             this._isMounted = true;
             this._flushReadyWaiters(false);
         }

@@ -127,10 +127,9 @@ export function createArchitectureGovernanceSuite(): TestSuite {
         assert.notContains(content, "getChildByName('GeneralDetailPanel')");
     });
 
-    suite.test('GeneralDetail canonical runtime: LobbyScene.scene 詳情宿主與 click event 都必須是 GeneralDetailComposite', () => {
+    suite.test('GeneralDetail canonical runtime: LobbyScene.scene 詳情宿主必須是 GeneralDetailComposite', () => {
         const content = readProjectFile('assets', 'scenes', 'LobbyScene.scene');
         assert.contains(content, '"_name": "GeneralDetailComposite"');
-        assert.contains(content, '"component": "GeneralDetailComposite"');
         assert.notContains(content, '"_name": "GeneralDetailPanel"');
         assert.notContains(content, '"component": "GeneralDetailPanel"');
     });

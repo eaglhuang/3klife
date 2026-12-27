@@ -49,9 +49,19 @@ export function fitText(text: string, w: number, h: number, maxFont: number, max
 
 export interface BubbleLayout { w: number; h: number; padX: number; lineH: number; lines: string[] }
 
-/** 頭上泡泡：長句換行，框跟著最寬那行與行數長大 */
-export function layoutBubble(text: string, font: number, padX: number, minW: number, maxW: number): BubbleLayout {
-    const lines = wrapText(text, font, maxW - padX * 2);
+/** 行數超過 maxLines 就截掉後面的，最後一行尾端加「…」並縮到寬度內 */
+export function capLines(lines: string[], font: number, maxW: number, maxLines: number): string[] {
+    if (lines.length <= maxLines) return lines;
+    const kept = lines.slice(0, Math.max(1, maxLines));
+    let last = kept[kept.length - 1];
+    while (last.length > 0 && textWidth(last + '…', font) > maxW) last = Array.from(last).slice(0, -1).join('');
+    kept[kept.length - 1] = last.trimEnd() + '…';
+    return kept;
+}
+
+/** 頭上泡泡：長句換行，框跟著最寬那行與行數長大；maxLines 限制行數（超出加…） */
+export function layoutBubble(text: string, font: number, padX: number, minW: number, maxW: number, maxLines = Infinity): BubbleLayout {
+    const lines = capLines(wrapText(text, font, maxW - padX * 2), font, maxW - padX * 2, maxLines);
     const widest = lines.reduce((m, l) => Math.max(m, textWidth(l, font)), 0);
     const lineH = Math.round(font * LINE_RATIO);
     return {

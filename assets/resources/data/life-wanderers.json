@@ -1,0 +1,6 @@
+{
+  "schema": "life-wanderers.v1",
+  "note": "遊歷型人物：不屬於任何勢力，可在各城出現；同一人同一季只在一座城（由季數＋人物代號算出，不存檔）。名單只列確定的；管輅等沒有武將資料的不列。cities 對齊 life-city-map.<cityId>.json。",
+  "ids": ["zuo-ci", "hua-tuo", "yu-ji"],
+  "cities": ["luoyang", "xuchang", "jianye"]
+}

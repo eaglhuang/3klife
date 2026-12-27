@@ -220,7 +220,7 @@ export function createCoreUxBagSuite(): TestSuite {
     });
 
     suite.test('翻譯申請檔與備援表同值；沿用的舊字與正式語系檔同值', () => {
-        const asked = new Map<string, string>(read('i18n-requests/PROG-2-12430.json').requests.map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW]));
+        const asked = new Map<string, string>([...read('i18n-requests/PROG-2-12430.json').requests, ...read('i18n-requests/first-year-focus-done-1228b.json').requests].map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW]));
         const parts = fs.readdirSync(path.join(__dirname, '../assets/resources/i18n/parts')).filter((f) => f.endsWith('.zh-TW.json'));
         const zh: Record<string, string> = Object.assign({}, ...parts.map((f) => read(`assets/resources/i18n/parts/${f}`)), read('assets/resources/i18n/zh-TW.json'));
         for (const [key, text] of Object.entries(BAG_TEXT)) assert.equals(text, asked.get(key) ?? zh[key], key);

@@ -11,6 +11,7 @@
  *
  * Unity 對照：像 Command 路由表，按鈕只丟 action，這裡回傳計畫，場景照計畫呼叫對應系統。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import type { HallTask, HallTaskAction } from '../../core/systems/LobbyHubSchema';
 import { canRevealFullHallTask, getHallTaskIntelRevealPercent } from '../../core/systems/HallTaskIntel';
 import { effectiveHallIntelPercent, hallCostBarStateOf, type HallCostBarState } from '../../core/systems/HallMissionActions';
@@ -40,7 +41,7 @@ export function planHallMissionAction(action: DetailActionKey, ctx: Readonly<Hal
         case 'execute':
             if (ctx.alreadyAccepted) return { kind: 'notice', text: HALL_ACTION_ALREADY_ACCEPTED_TEXT };
             if (ctx.selectedGeneralId) return { kind: 'dispatch', generalId: ctx.selectedGeneralId };
-            return { kind: 'notice', text: HALL_ACTION_NEED_GENERAL_TEXT };
+            return { kind: 'notice', text: hideUnmetAmi(HALL_ACTION_NEED_GENERAL_TEXT) };
         case 're-scout':
             return { kind: 'recon' };
         case 'wait':

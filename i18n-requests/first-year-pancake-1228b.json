@@ -1,0 +1,47 @@
+{
+  "task": "first-year-pancake-1228b",
+  "requests": [
+    {
+      "key": "life.pancake.stall",
+      "zhTW": "陳伯餅攤",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "大街上的鈕與面板標題"
+    },
+    {
+      "key": "life.pancake.offer",
+      "zhTW": "剛出爐的胡麻餅，香氣撲鼻。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "旁白"
+    },
+    {
+      "key": "life.pancake.after",
+      "zhTW": "吃飽了，該回自己的小院歇歇。",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "旁白"
+    },
+    {
+      "key": "life.pancake.eat",
+      "zhTW": "吃胡麻餅",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "面板鈕"
+    },
+    {
+      "key": "life.pancake.home",
+      "zhTW": "回小院歇歇",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "面板鈕"
+    },
+    {
+      "key": "life.pancake.rested",
+      "zhTW": "回小院歇了一會兒，安頓下來了。",
+      "screen": "life",
+      "maxWidth": 32,
+      "note": "提示"
+    }
+  ]
+}

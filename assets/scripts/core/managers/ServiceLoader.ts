@@ -1,4 +1,8 @@
+import "./ImageMemoryPolicy";
 // @spec-source → 見 docs/cross-reference-index.md
+import { connectAmiPresence } from '../systems/AmiPresence';
+import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
+import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV } from 'cc/env';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
@@ -23,6 +27,8 @@ import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManage
 import type { SaveSyncOutcome } from "../systems/SyncManager";
 import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
 import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
 import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
 import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
@@ -196,6 +202,7 @@ export class ServiceLoader {
     private historicalPairs: HistoricalPairTable | undefined;
     /** 結緣（PROG-2-0045）：名冊與血統圖接線，亂數與季度取自 session */
     public readonly breeding = new BreedingService(this.rosterStore, BloodlineGraph.getInstance(), {
+        isAdultHousehold: () => this.session.isAdultHousehold(),
         random: this.session.randomSource,
         currentSeason: () => this.session.gameTime.totalSeasonsElapsed,
         seasonConceptionMod: () => seasonModifiersOf(this.session.gameTime.currentSeason).conceptionMultiplier,
@@ -272,6 +279,8 @@ export class ServiceLoader {
      *                 若不傳入則 AudioSystem 無法初始化（音效功能停用）。
      */
     public initialize(hostNode?: Node): void {
+        // 要在任何 Graphics 第一次繪製前裝上
+        installSmallGraphicsBuffers();
         this.session.backHoursText = (hours) => {
             const text = this.i18n.t('life.where.back_hours', String(hours));
             return text === 'life.where.back_hours' ? `約 ${hours} 小時後回來` : text;
@@ -313,6 +322,9 @@ export class ServiceLoader {
         });
 
         // 長局主迴圈：名冊沿用 PlayerRosterService，存檔後端依平台選擇
+        connectAmiPresence(() => this.session.hasMetAmi(), () => this.i18n.tr('ui.guide.unmet_name', '幫手'));
+        // 學府的阿米提示只接給第一年新流程開出來的存檔；舊存檔維持原狀
+        setAmiArrivalQuery(() => this.session.isReworkSave() && this.session.hasMetAmi());
         this.session.setEventEmitter(this.event);
         this.session.setRosterStore(this.rosterStore);
         this.session.setNurtureStatePort(this.nurture);
@@ -443,7 +455,7 @@ export class ServiceLoader {
      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
      */
     private wireCloudSave(): void {
-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), this.session.unknownSaveRoots());
+        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
         const cloud = new CloudSaveSync(this.sync, this.session, () => {
             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });

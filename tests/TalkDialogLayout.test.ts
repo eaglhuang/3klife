@@ -46,7 +46,7 @@ export function createTalkDialogLayoutSuite(): TestSuite {
     suite.test('大廳接線：點武將穿新版面、帶頭像、放在全場頭頂之上', () => {
         const binder = read('ui/core/LobbyHallScreenBinder.ts');
         assert.isTrue(binder.includes('dressTalkDialog(bubble, nameLabel, textLabel'));
-        assert.isTrue(binder.includes('() => loadGeneralAvatar(generalId)'));
+        assert.isTrue(binder.includes('() => borrowGeneralAvatar(generalId)'));
         assert.isTrue(binder.includes('talkSeconds(content.text)'));
         assert.isTrue(binder.includes('this._crowd?.topHeadY?.()'));
     });

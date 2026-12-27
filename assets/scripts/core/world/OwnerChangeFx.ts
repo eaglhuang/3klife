@@ -1,9 +1,10 @@
 /**
  * OwnerChangeFx — 季末演出「易主動態」的純邏輯（PROG-2-12620，不依賴 cc）。
  *
- * 旗標 season-show-tuning 的 ownerChangeFx（預設 false）；驗收可用網址 ?ownerChangeFx=1。
+ * 旗標 season-show-tuning 的 ownerChangeFx（預設 false）；驗收可用網址 ?ownerChangeFx=1（只有預覽模式有效）。
  * 只管說明文字、通知與換色節奏，不改歸屬規則、勢力模擬與存檔。
  */
+import { previewSearch } from '../systems/PreviewUrl';
 
 /** 州色漸變、整州易主通知的秒數（暫定） */
 export const PROVINCE_FADE_SEC = 0.9;
@@ -11,7 +12,7 @@ export const PROVINCE_NOTICE_SEC = 1.8;
 
 export function ownerChangeFxOn(tuning: unknown, search?: string): boolean {
     if ((tuning as { ownerChangeFx?: boolean } | null | undefined)?.ownerChangeFx === true) return true;
-    const s = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    const s = search ?? previewSearch();
     return /[?&]ownerChangeFx=1(&|$)/.test(s);
 }
 

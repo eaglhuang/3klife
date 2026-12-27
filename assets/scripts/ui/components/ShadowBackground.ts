@@ -41,7 +41,17 @@ export class ShadowBackground extends Component {
 
     onDestroy(): void {
         this.node.off(Node.EventType.SIZE_CHANGED, this._redraw, this);
+        this._releaseShadow();
     }
+
+    /** 每次重畫都是新貼圖：舊的要自己銷毀 */
+    private _releaseShadow(): void {
+        this._owned?.frame.destroy();
+        this._owned?.texture.destroy();
+        this._owned = null;
+    }
+
+    private _owned: { frame: SpriteFrame; texture: Texture2D } | null = null;
 
     public setShadows(shadows: ShadowLayerDef[], padding?: Partial<ShadowPaddingDef>, cornerRadius?: number): void {
         this._shadows = (shadows || [])
@@ -117,6 +127,8 @@ export class ShadowBackground extends Component {
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.type = Sprite.Type.SIMPLE;
         sprite.spriteFrame = frame;
+        this._releaseShadow();
+        this._owned = { frame, texture };
         sprite.color = new Color(
             this._tintColor.r,
             this._tintColor.g,

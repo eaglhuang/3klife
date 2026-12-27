@@ -54,7 +54,7 @@ export interface StreetRelationFacts {
     /** 玩家與此人的交情（−100～100） */
     friendship: number;
     kinship: StreetKinship;
-    /** AdultGate：未滿 18 或年齡不明＝false */
+    /** AdultGate：對方與當家（玩家）都滿 18 才是 true；年齡不明＝false */
     adult: boolean;
 }
 
@@ -138,7 +138,8 @@ export function streetActionsOf(facts: Readonly<StreetRelationFacts>): StreetAct
     if (facts.kinship === 'child') out.push('patHead');
     // 夫妻的專屬動作屬情愛類：未滿 18 不出
     if (facts.kinship === 'sworn' || (facts.kinship === 'spouse' && facts.adult)) out.push('special');
-    if (family || friend) out.push('hug');
+    // 擁抱：雙方成年才出；和自己孩子是家人間的安撫，照舊
+    if ((family || friend) && (facts.adult || facts.kinship === 'child')) out.push('hug');
     if (friend) out.push('highfive');
     if (relation !== 'stranger') out.push('ask', 'handshake');
     out.push('smile');

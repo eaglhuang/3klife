@@ -84,8 +84,8 @@ export function createLifeStreetFigureSuite(): TestSuite {
         assert.equals('b_b', r.candidates.map((c) => c.id).join(','));
     });
 
-    suite.test('路人沒有全身圖就不上街；每張全身圖都有 meta 且高度不超過 512、代號不重複', () => {
-        assert.equals(false, STREET_PASSERBY_READY);
+    suite.test('路人已開放（大頭 npc_qheads）；每張全身圖都有 meta 且高度不超過 512、代號不重複', () => {
+        assert.equals(true, STREET_PASSERBY_READY);
         const pngs = fs.readdirSync(CHIBI).filter((f) => f.endsWith('_chibi.png'));
         assert.isTrue(pngs.length >= 35);
         const uuids = new Set<string>();

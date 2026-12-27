@@ -19,5 +19,6 @@
   "lineage.trait.unrefined.name": "要研鑽",
   "lineage.trait.unrefined.desc": "素質は未熟。学府か道場で鍛えれば補える。",
   "lineage.dojo.candidates.title": "候補名簿",
-  "lineage.dojo.candidates.row": "{a}と{b}の子　{n}季"
+  "lineage.dojo.candidates.row": "{a}と{b}の子　{n}季",
+  "ui.lineage.academy_note": "入学後、先祖の教官を選べます。"
 }

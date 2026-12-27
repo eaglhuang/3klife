@@ -17,6 +17,14 @@ export function needsOriginPick(playerOriginId: string | null | undefined): bool
     return !playerOriginId;
 }
 
+/** 出生城三行介紹可不可以顯示：繁中一律可以；其他語系要自己的字串表有這個鍵（t() 會退回繁中，不能用它判斷） */
+export function birthIntroReady(key: string): boolean {
+    try {
+        const i18n = services().i18n;
+        return i18n.locale === 'zh-TW' || i18n.hasOwn(key);
+    } catch { return true; }
+}
+
 export function openOriginRegionPick(parent: Node, done: () => void, notify: (message: string) => void): OriginPickPage {
     const session = services().session;
     const page = new OriginPickPage(parent, (result) => {
@@ -28,7 +36,7 @@ export function openOriginRegionPick(parent: Node, done: () => void, notify: (me
             console.warn('[OriginRegionOpening] 出身存檔重試仍失敗', error);
             notify(saveRetryFailedText());
         }, true).then(done);
-    }, (key, ...args) => { try { return services().i18n.t(key, ...args); } catch { return key; } });
+    }, (key, ...args) => { try { return services().i18n.t(key, ...args); } catch { return key; } }, undefined, undefined, birthIntroReady);
     page.open();
     page.node.setSiblingIndex(parent.children.length - 1);
     return page;

@@ -7,6 +7,7 @@
  * 年末結算（產出 reward.claim 用的 grantKey 與套件 id）、取台詞（依性別）。
  * 不負責：銀兩入帳（走獎勵框架 reward.claim）與畫面（接年末典禮與季報另外處理）。
  */
+import { hideUnmetAmi } from './AmiPresence';
 import wishData from '../../../resources/data/master/hero-wishes.json';
 
 export const HERO_WISH_SCHEMA_VERSION = 1;
@@ -83,7 +84,7 @@ const FORBIDDEN_PLAYER_WORDS = ['AI', '系統', '血統', '遺傳'] as const;
 
 /** 引導官名字（玩家可見文字一律經此取得，不寫死在畫面） */
 export function guideText(): string {
-    return HERO_WISH_GUIDE_NAME;
+    return hideUnmetAmi(HERO_WISH_GUIDE_NAME);
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -229,5 +230,5 @@ export function settleHeroWish(wish: HeroWishDef, snapshot: HeroWishSnapshot, ye
 
 /** 取台詞（依性別參數；male／female 兩版都在資料內，缺一驗證即失敗） */
 export function heroWishCopy(wish: HeroWishDef, kind: HeroWishCopyKind, gender: HeroWishGender): string {
-    return wish.copy[kind][gender];
+    return hideUnmetAmi(wish.copy[kind][gender]);
 }

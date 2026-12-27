@@ -54,6 +54,9 @@ export interface WorldPact {
     /** 舊仇 0～100：a 對 b、b 對 a */
     readonly grudgeA: number;
     readonly grudgeB: number;
+    /** 上次派密使的季、累計次數；沒派過沒有這兩項 */
+    readonly envoySeason?: number;
+    readonly envoyCount?: number;
 }
 
 export interface WorldLordPlan {

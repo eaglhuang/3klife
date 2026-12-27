@@ -9,7 +9,11 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'assets/scripts/core/systems/FactorInheritance.ts'), 'utf8');
 const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2015 } }).outputText;
 const sourceModule = { exports: {} };
-new Function('module', 'exports', output)(sourceModule, sourceModule.exports);
+// 因子繼承現在依賴同目錄的真實模組（學府結業轉接、傳承成功率），照原檔位置載入，不用替身。
+process.env.TS_NODE_PROJECT = path.join(root, 'tsconfig.test.json');
+require('ts-node/register/transpile-only');
+const sourceRequire = require('node:module').createRequire(path.join(root, 'assets/scripts/core/systems/FactorInheritance.ts'));
+new Function('require', 'module', 'exports', output)(sourceRequire, sourceModule, sourceModule.exports);
 
 // Read the actual Cocos build: TypeScript alone preserves iterator spread and cannot reproduce this bug.
 function loadBuiltModule(bundlePath) {

@@ -3,7 +3,7 @@
  * GeneralAvatarLoader — 依 GeneralArtPaths 的候選順序載入武將頭像／立繪 SpriteFrame。
  * 第一次使用時載入 data/general-art-paths.json；載不到就用預設規則。
  */
-import type { SpriteFrame } from 'cc';
+import { Rect, Size, SpriteFrame } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { BloodlineGraph } from '../../core/services/BloodlineGraph';
 import {
@@ -14,9 +14,10 @@ import {
     configureGeneralArtPaths,
     firstKnownGender,
     generalIdFromKey,
+    isFemaleGender,
     portraitCandidates,
 } from '../../core/systems/GeneralArtPaths';
-import { actorHeadPaths } from '../life/LifeActorHead';
+import { actorHeadPaths, faceCropOf } from '../life/LifeActorHead';
 import { qheadCandidates } from '../../core/systems/AvatarTalkHead';
 import {
     INSTRUCTOR_CARD_ART_MAP_JSON,
@@ -85,45 +86,107 @@ export function ensureGeneralArtConfig(): Promise<void> {
     return _configReady;
 }
 
-async function firstLoadableRef(paths: readonly string[]): Promise<GeneralAvatarRef | null> {
+async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | null> {
     const res = services().resource;
     for (const p of paths) {
         const frame = await res.loadSpriteFrame(p).catch(() => null);
-        if (frame) return { path: p, frame };
+        if (frame) return frame;
     }
     return null;
 }
 
-async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | null> {
-    return (await firstLoadableRef(paths))?.frame ?? null;
-}
-
-/** 已載入的頭像與其路徑；每次取得即持有一次，歸還時用 releaseGeneralAvatarRef。 */
-export interface GeneralAvatarRef {
-    path: string;
-    frame: SpriteFrame;
-}
-
-/** 頭像（帶持有記錄）：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
-export async function loadGeneralAvatarRef(idOrPortraitKey: string, withPlaceholder = true): Promise<GeneralAvatarRef | null> {
-    await ensureGeneralArtConfig();
-    const ref = await firstLoadableRef(avatarCandidates(idOrPortraitKey));
-    if (ref || !withPlaceholder) return ref;
-    return firstLoadableRef([avatarPlaceholderPath(await genderOf(generalIdFromKey(idOrPortraitKey)))]);
-}
-
-/** 歸還 loadGeneralAvatarRef／loadGeneralPortraitRef 取得的圖（與載入成對，只還一次）。 */
-export function releaseGeneralAvatarRef(ref: GeneralAvatarRef): void {
-    try {
-        services().resource.releaseSpriteFrame(ref.path, ref.frame);
-    } catch {
-        /* 服務已拆除 */
+async function firstBorrowable(paths: readonly string[]): Promise<BorrowedPortrait | null> {
+    const res = services().resource;
+    for (const path of paths) {
+        const frame = await res.loadSpriteFrame(path).catch(() => null);
+        if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
     }
+    return null;
 }
 
-/** 頭像：正式頭像 → 自動裁切 →（withPlaceholder 時）剪影。 */
-export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true): Promise<SpriteFrame | null> {
-    return (await loadGeneralAvatarRef(idOrPortraitKey, withPlaceholder))?.frame ?? null;
+const _chibiFaces = new WeakMap<SpriteFrame, SpriteFrame>();
+
+/** 本人 Q 版裁臉（另做一張 SpriteFrame，不動共用快取那張）；沒有 Q 版回 null。 */
+async function ownChibiFace(id: string): Promise<SpriteFrame | null> {
+    const chibi = await loadGeneralChibi(id);
+    return chibi ? chibiFaceOf(chibi) : null;
+}
+
+/** 裁臉與原圖共用貼圖：借用者要借著原圖那一份，臉才不會被銷毀 */
+function chibiFaceOf(chibi: { path: string; frame: SpriteFrame }): SpriteFrame {
+    const cached = _chibiFaces.get(chibi.frame);
+    if (cached) return cached;
+    const whole = chibi.frame.rect;
+    const crop = whole ? faceCropOf(chibi.path, whole.width, whole.height) : null;
+    if (!crop) return chibi.frame;
+    const face = new SpriteFrame();
+    face.packable = false;
+    face.texture = chibi.frame.texture;
+    face.rect = new Rect(whole.x + crop.x, whole.y + crop.y, crop.size, crop.size);
+    face.originalSize = new Size(crop.size, crop.size);
+    _chibiFaces.set(chibi.frame, face);
+    return face;
+}
+
+/**
+ * 頭像：正式頭像 → 自動裁切 →（女性）本人 Q 版裁臉 →（withPlaceholder 時）剪影。
+ * genderHint：呼叫端手上已有性別時傳入（名門 NPC 等不在索引裡的人）。
+ */
+export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true, genderHint?: string | null): Promise<SpriteFrame | null> {
+    await ensureGeneralArtConfig();
+    const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
+    if (frame) return frame;
+    const id = generalIdFromKey(idOrPortraitKey);
+    const gender = genderHint || await genderOf(id);
+    const face = isFemaleGender(gender) ? await ownChibiFace(id) : null;
+    if (face || !withPlaceholder) return face;
+    return firstLoadable([avatarPlaceholderPath(gender)]);
+}
+
+/** 同 loadGeneralAvatar，但附上歸還；畫面上顯示的圖用這支（配 AvatarBorrows.borrowInto） */
+export async function borrowGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true, genderHint?: string | null): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    const art = await firstBorrowable(avatarCandidates(idOrPortraitKey));
+    if (art) return art;
+    const id = generalIdFromKey(idOrPortraitKey);
+    const gender = genderHint || await genderOf(id);
+    const chibi = isFemaleGender(gender) ? await borrowGeneralChibi(id) : null;
+    if (chibi) return { frame: chibiFaceOf(chibi), release: chibi.release };
+    return withPlaceholder ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
+}
+
+export async function borrowFemaleStandIn(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
+    return isFemaleGender(gender) ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
+}
+
+export async function borrowGeneralChibi(id: string): Promise<(BorrowedPortrait & { path: string }) | null> {
+    const path = actorHeadPaths(id)[2];
+    const art = await firstBorrowable([path.replace(/\/texture$/, '')]);
+    return art ? { ...art, path } : null;
+}
+
+export async function borrowAvatarTalkHead(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return (await firstBorrowable(qheadCandidates(id))) ?? (await borrowGeneralAvatar(id, false));
+}
+
+export async function borrowSharedAncestorIcon(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return firstBorrowable([avatarPlaceholderPath(await genderOf(generalIdFromKey(id)))]);
+}
+
+export async function borrowGeneralBust(id: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    return firstBorrowable(bustCandidates(id));
+}
+
+/** 給自備最後一層佔位圖的呼叫端：女性回女版未知頭像，其餘回 null（照舊用自己的佔位圖）。 */
+export async function loadFemaleStandIn(idOrPortraitKey: string): Promise<SpriteFrame | null> {
+    await ensureGeneralArtConfig();
+    const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
+    return isFemaleGender(gender) ? firstLoadable([avatarPlaceholderPath(gender)]) : null;
 }
 
 /** 自己的 Q 版全身圖（沒有頭像圖時給呼叫端裁臉）；沒有回 null。path 供 faceCropOf 判斷。 */
@@ -181,10 +244,17 @@ export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<Spri
     return firstLoadable(portraitCandidates(idOrPortraitKey));
 }
 
-/** 立繪（帶持有記錄）：每次取得即持有一次，歸還用 releaseGeneralAvatarRef。 */
-export async function loadGeneralPortraitRef(idOrPortraitKey: string): Promise<GeneralAvatarRef | null> {
+export interface BorrowedPortrait { frame: SpriteFrame; release: () => void }
+
+/** 同 loadGeneralPortrait，但附上「還掉這一份」；會離開的大圖畫面用這支 */
+export async function borrowGeneralPortrait(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
     await ensureGeneralArtConfig();
-    return firstLoadableRef(portraitCandidates(idOrPortraitKey));
+    const res = services().resource;
+    for (const path of portraitCandidates(idOrPortraitKey)) {
+        const frame = await res.loadSpriteFrame(path).catch(() => null);
+        if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
+    }
+    return null;
 }
 
 /** 劇情大頭的候選圖路徑（不載圖）：半身像優先，沒有才用立繪（同一套裁頭肩）；呼叫端依序交給 BigImageCache，全部失敗才退回頭像。 */

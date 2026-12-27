@@ -64,6 +64,13 @@ export function allianceBlock(world: RivalWorld, id: string, season: number): Ri
     }
 }
 
+/** 第二年起開外交頁時提一句：現在就能求盟的國家裡邦交最高的那一個；沒有回 null */
+export function allyHintNation(world: RivalWorld, season: number): string | null {
+    if (season < 4) return null;
+    const open = world.nations.filter((n) => !allianceBlock(world, n.id, season));
+    return open.sort((a, b) => b.relation - a.relation)[0]?.id ?? null;
+}
+
 export type DiplomacyPick = 'gift' | 'alliance';
 
 /** 畫面上亮起來的那一張：先尊重玩家選的；不能選就換能做的，兩樣都不行回 null */

@@ -5,6 +5,7 @@
  * 文字順序：語系鍵有值就用；查不到才退回事件表的 zh-TW（校內事件）或既有季事件的語系鍵（季事件）。
  * 校內事件接兩或三個選項、季事件只接兩個；其他回 null，呼叫端照舊走原打斷彈窗。
  */
+import { hideUnmetAmi } from '../../core/systems/AmiPresence';
 import { findSummerGradEvent } from '../../core/systems/nurture/AcademySummerGradEvents';
 import { ACADEMY_SCHOOL_EVENTS, clampAcademyStats } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { settleSchoolEvent, type SchoolEventOption, type SchoolRandomEvent } from '../../core/systems/nurture/AcademySchoolEventEngine';
@@ -42,9 +43,9 @@ export interface AcademyEventPageSnapshot {
 
 /** 語系鍵有值用語系；查不到用 fallback（zh-TW） */
 function textOf(lookup: AcademyFlowTextLookup, key: string | undefined, fallback: string): string {
-    if (!key) return fallback;
+    if (!key) return hideUnmetAmi(fallback);
     const localized = lookup(key);
-    return localized === key || localized === '' ? fallback : localized;
+    return localized === key || localized === '' ? hideUnmetAmi(fallback) : localized;
 }
 
 function zhTwOf(map: Readonly<Record<string, string>> | undefined): string {
@@ -154,17 +155,19 @@ export function academyEventPageViewOf(
     }
     if (snap.pendingInterrupt === 'SCHOOL_EVENT') {
         const ev = ACADEMY_SCHOOL_EVENTS.find((e) => e.id === snap.schoolEventPending);
-        if (!ev || ev.options.length < 2 || ev.options.length > 3 || snap.interruptOptions.length !== ev.options.length) return null;
+        // 引擎依年齡拿掉的選項不畫
+        const options = ev?.options.filter((o) => snap.interruptOptions.indexOf(o.id) >= 0) ?? [];
+        if (!ev || options.length < 2 || options.length > 3 || snap.interruptOptions.length !== options.length) return null;
         return {
             mode: 'direct',
             kicker: textOf(lookup, ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY, ACADEMY_EVENT_PAGE_FALLBACK_ZH_TW[ACADEMY_EVENT_PAGE_KICKER_SCHOOL_KEY]),
             title: textOf(lookup, ev.titleKey, zhTwOf(ev.title)),
             scene: textOf(lookup, ev.descriptionKey, zhTwOf(ev.description)),
             hint: '',
-            labels: ev.options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
+            labels: options.map((o) => textOf(lookup, o.labelKey, zhTwOf(o.label))),
             picked: null,
             confirmLabel: '',
-            effects: ev.options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
+            effects: options.map((o) => schoolOptionEffect(ev, o, snap, lookup)),
             studentPaths,
             studentShadow,
         };

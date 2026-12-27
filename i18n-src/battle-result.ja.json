@@ -3,5 +3,6 @@
   "battle.result.firstBattleTickets": "教官チケット ×{0}。教官ガチャで十連できます。",
   "ui.battle.shield_granted.float": "シールド +{0}",
   "ui.result.victory.exp.career": "功績 {n}",
-  "ui.result.victory.exp.career_gain": "功績 +{n}"
+  "ui.result.victory.exp.career_gain": "功績 +{n}",
+  "battle.log.season_gate_free_retry": "この戦は負けても何も失わず、すぐ再戦可"
 }

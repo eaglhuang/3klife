@@ -16,7 +16,7 @@ import {
 } from './FunCommon';
 import { voiceGenderOf } from '../mind/SpeakerVoice';
 import { popupTypeOfId } from '../systems/PopupSpeakerLine';
-import { ADULT_ONLY_AGE } from '../systems/AdultGate';
+import { ADULT_ONLY_AGE, isLineBlockedFor } from '../systems/AdultGate';
 
 export const FUN_STAGE_LINES_JSON = 'data/fun-stage-lines';
 /** 成年門檻：未滿此歲數的不當賓客、不搭話、不自我介紹 */
@@ -188,11 +188,27 @@ function renderLine(key: string, g: StageGeneral, env: StageRenderEnv, extra: Re
         extra: { he: env.translate(`fun.pron.he.${voiceGenderOf(g.gender)}`), ...extra },
     };
     const filled = funFill(raw, ctx);
-    return usableLine(filled, key) ? filled : null;
+    // 年齡閘：16～17 歲可以出場，但酒、婚戀句不講
+    return usableLine(filled, key) && !isLineBlockedFor(g.id, filled) ? filled : null;
 }
 
 function usableLineCandidate(raw: string | null | undefined, key: string): raw is string {
     return typeof raw === 'string' && raw.length > 0 && raw !== key;
+}
+
+/** 具名組在前，其後是同性格的通用組（從雜湊位置輪起）；具名句被年齡閘擋掉時才會用到後面的 */
+function setsOf<T>(named: T | undefined, fallbacks: readonly T[], id: string): T[] {
+    const at = fallbacks.length > 0 ? funHash(id) % fallbacks.length : 0;
+    const rotated = fallbacks.slice(at).concat(fallbacks.slice(0, at));
+    return named ? [named, ...rotated] : rotated;
+}
+
+function firstSpeakable<T>(sets: readonly T[], render: (set: T) => string | null): { set: T; text: string } | null {
+    for (const set of sets) {
+        const text = render(set);
+        if (text !== null) return { set, text };
+    }
+    return null;
 }
 
 /** 這位武將可說話：成年、有 id */
@@ -229,13 +245,13 @@ export function recruitIntroFor(
     const trait = stageTraitOf(g);
     const named = lines.recruit.entries[g.id];
     const fallbacks = lines.recruit.fallbackByTrait[trait] ?? [];
-    const set = named ?? (fallbacks.length > 0 ? fallbacks[funHash(g.id) % fallbacks.length] : null);
-    if (!set) return null;
-    const introText = renderLine(set.intro, g, env);
-    if (introText === null) return null;
+    const picked = firstSpeakable(setsOf(named, fallbacks, g.id), (s) => renderLine(s.intro, g, env));
+    if (!picked) return null;
+    const { set, text: introText } = picked;
     const announceKey = lines.recruit.announceByTrait[trait];
-    const announced = !state.dualToneAnnounced && !!announceKey;
-    const osText = renderLine(announced ? announceKey : set.os, g, env) ?? '';
+    const announceText = !state.dualToneAnnounced && !!announceKey ? renderLine(announceKey, g, env) : null;
+    const announced = announceText !== null;
+    const osText = announceText ?? renderLine(set.os, g, env) ?? '';
     return { generalId: g.id, introText, osText, announced };
 }
 
@@ -325,12 +341,11 @@ export function moonGuestBeat(
     const trait = stageTraitOf(guest);
     const named = lines.moon.entries[guest.id];
     const fallbacks = lines.moon.fallbackByTrait[trait] ?? [];
-    const set = named ?? (fallbacks.length > 0 ? fallbacks[funHash(guest.id) % fallbacks.length] : null);
-    if (!set) return null;
     const son = env.translate(voiceGenderOf(child.gender) === 'F' ? 'fun.child.daughter' : 'fun.child.son');
     const extra = { son, child: child.name ?? child.id };
-    const toastText = renderLine(set.toast, guest, env, extra);
-    if (toastText === null) return null;
+    const picked = firstSpeakable(setsOf(named, fallbacks, guest.id), (s) => renderLine(s.toast, guest, env, extra));
+    if (!picked) return null;
+    const { set, text: toastText } = picked;
     const osText = renderLine(set.os, guest, env, extra) ?? '';
     const giftKey = ('gift' in set && set.gift) ? set.gift : lines.moon.giftByTrait[trait];
     const giftRaw = giftKey ? env.translate(giftKey) : '';
@@ -338,7 +353,7 @@ export function moonGuestBeat(
         guestId: guest.id,
         toastText,
         osText,
-        giftName: usableLineCandidate(giftRaw, giftKey ?? '') ? giftRaw : '',
+        giftName: usableLineCandidate(giftRaw, giftKey ?? '') && !isLineBlockedFor(guest.id, giftRaw) ? giftRaw : '',
         bundleId: lines.moon.giftBundles[trait],
         grantKey: moonGrantKey(child.id, guest.id),
     };

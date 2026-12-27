@@ -31,6 +31,7 @@ import { DEFENSE_FORTRESS_WARN_RATIO, FORTRESS_BAR_ROW, FORTRESS_MAX_HP, defense
 import { foodLabelText } from '../../core/systems/FoodLabelText';
 import { BattleButtonStyle } from './BattleButtonStyle';
 import { nudgeExitX, type ExitNudgeState } from './BattleOperationGate';
+import { battleTr } from '../../core/managers/BattleTr';
 import { BattleEnemyStrategistChip, type EnemyStrategistInfo } from './BattleEnemyStrategistChip';
 import { BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, parseBattleSupportRowConfig, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
 import { BATTLE_ENV_CHIP_PATH, DEFAULT_BATTLE_ENV_CHIP, envChipText, envChipTint, parseBattleEnvChipConfig, type BattleEnvChipConfig } from '../../core/systems/BattleEnvChip';
@@ -69,6 +70,8 @@ export interface BattlePhoneSummary {
     turn: string;
     env: string;
     stage: string;
+    /** 「撐過 N 回合也算守住」；沒有這條件時空字串 */
+    hold: string;
     player: { hp: number; max: number; general: string };
     enemy: { hp: number; max: number; general: string };
 }
@@ -101,6 +104,9 @@ export class BattleHUDComposite extends CompositePanel {
     private _envChipGfx: Graphics | null = null;
     private _envChipConfigRequested = false;
     private _enemyStrategist: EnemyStrategistInfo | null = null;
+    private _holdTurns: number | null = null;
+    private _holdOnly = false;
+    private _holdChip: Node | null = null;
     private _enemyChip: BattleEnemyStrategistChip | null = null;
     private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
     private _supportRowCfgRequested = false;
@@ -334,7 +340,7 @@ export class BattleHUDComposite extends CompositePanel {
         this._playerGeneralMaxHp = playerMaxHp;
         this._enemyGeneralMaxHp  = enemyMaxHp;
         // refresh 只在開場與重新開始時呼叫，此時城寨血量一律回滿（與 BattleState 重設同步）
-        this.setFortressHp(Faction.Player, FORTRESS_MAX_HP);
+        this.setFortressHp(Faction.Player, this._playerFortressMax());
         this.setFortressHp(Faction.Enemy,  FORTRESS_MAX_HP);
         this._setTurn(turn);
         this._setFood(food, maxFood);
@@ -394,7 +400,7 @@ export class BattleHUDComposite extends CompositePanel {
     public async playTacticFlash(view: TacticFlashView, timing: TacticFlashTiming): Promise<void> {
         const generalId = this._battleArt.getGeneralId(view.side);
         const portrait = generalId ? await this._battleArt.loadTacticFlash(generalId) : null;
-        if (!this.node.isValid) return;
+        if (!this.node?.isValid) return;
         const host = this.node.parent?.isValid ? this.node.parent : this.node;
         host.getChildByName(TACTIC_FLASH_NODE)?.destroy();
         await playTacticFlash(host, portrait, view, timing);
@@ -650,7 +656,7 @@ export class BattleHUDComposite extends CompositePanel {
             ev.on(EVENT_NAMES.FortressDamaged,   (d) => this._onFortressDamaged(d as { faction: Faction; hp: number })),
             ev.on(EVENT_NAMES.WeatherChanged, (d) => this.setBattleEnvironment((d as { current: string }).current, this._envSeason)),
             // 語系字串晚到或切換語系時重繪 SP 文字；隨 _unsubs 在 onDestroy 取消（PROG-2-10124）
-            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); }),
+            services().i18n.onLocaleChanged(() => { this._renderSp(this._spState.sp, this._spState.maxSp); this._renderEnvChip(); this._renderHoldChip(); }),
         );
     }
 
@@ -684,6 +690,7 @@ export class BattleHUDComposite extends CompositePanel {
         this._renderSp(this._spState.sp, this._spState.maxSp);
         this._renderEnvChip();
         this._renderEnemyStrategist();
+        this._renderHoldChip();
     }
 
     public showSceneGambitBadge(text: string): void {
@@ -730,6 +737,62 @@ export class BattleHUDComposite extends CompositePanel {
     public setEnemyStrategist(info: EnemyStrategistInfo | null): void {
         this._enemyStrategist = info;
         this._renderEnemyStrategist();
+    }
+
+    /**
+     * 「撐過 N 回合也算守住」小牌（第一年黃巾關）：放在頂列中央牌與敵方牌之間的空隙，不壓棋盤。
+     * mount 前呼叫會先存著，建好後補畫；null＝不顯示。手機版頂欄不顯示，字由 phoneSummary().hold 帶給回合牌。
+     */
+    public setHoldTurns(turns: number | null, holdOnly = false): void {
+        this._holdTurns = turns;
+        this._holdOnly = holdOnly;
+        this._renderHoldChip();
+    }
+
+    private _holdText(): string {
+        if (!this._holdTurns) return '';
+        return this._holdOnly ? battleTr('battle.hud.hold_until', '守到第 {0} 回合', this._holdTurns)
+            : battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns);
+    }
+
+    private _renderHoldChip(): void {
+        const root = this._rootNode;
+        if (!root?.isValid) return;
+        const text = this._holdText();
+        if (!text) { if (this._holdChip?.isValid) this._holdChip.active = false; return; }
+        if (!this._holdChip?.isValid) {
+            const w = 240; const h = 36;
+            const node = new Node('BattleHoldChip');
+            node.layer = root.layer;
+            root.addChild(node);
+            node.addComponent(UITransform).setContentSize(w, h);
+            const widget = node.addComponent(Widget);
+            widget.isAlignTop = true;
+            widget.top = 70;
+            widget.isAlignRight = true;
+            widget.right = 540;
+            widget.updateAlignment();
+            const textNode = new Node('Label');
+            textNode.layer = root.layer;
+            node.addChild(textNode);
+            textNode.addComponent(UITransform).setContentSize(w - 16, h);
+            const label = textNode.addComponent(Label);
+            label.fontSize = 20;
+            label.lineHeight = h;
+            label.isBold = true;
+            label.overflow = Label.Overflow.SHRINK;
+            label.horizontalAlign = Label.HorizontalAlign.CENTER;
+            label.verticalAlign = Label.VerticalAlign.CENTER;
+            label.color = new Color(150, 230, 150, 255);
+            // 只用字＋深色描邊，不自畫底板
+            label.enableOutline = true;
+            label.outlineColor = new Color(20, 12, 6, 255);
+            label.outlineWidth = 3;
+            this._holdChip = node;
+        }
+        this._holdChip.active = true;
+        const label = this._holdChip.children[0]?.getComponent(Label);
+        if (label) label.string = text;
     }
 
     private _renderEnemyStrategist(): void {
@@ -866,7 +929,8 @@ export class BattleHUDComposite extends CompositePanel {
             turn: this._turnLabel?.string ?? '',
             env: envChipText((key, ...args) => i18n.t(key, ...args), this._envWeather, this._envSeason),
             stage: this._stageTitleLabel?.string ?? '',
-            player: { hp: this._playerFortressHp, max: this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP, general: this._playerFortressLabel?.string ?? '' },
+            hold: this._holdText(),
+            player: { hp: this._playerFortressHp, max: this._playerFortressMax(), general: this._playerFortressLabel?.string ?? '' },
             enemy: { hp: this._enemyFortressHp, max: FORTRESS_MAX_HP, general: this._enemyFortressLabel?.string ?? '' },
         };
     }
@@ -949,6 +1013,10 @@ export class BattleHUDComposite extends CompositePanel {
         if (frame) frame.active = shown;
     }
 
+    private _playerFortressMax(): number {
+        return this._defenseBarVisible ? this._defenseBarMaxHp : FORTRESS_MAX_HP;
+    }
+
     /** 畫守城血條；掉血時血條輕震一下提醒玩家城寨被打 */
     private _renderDefenseFortressBar(dropped: boolean): void {
         if (!this._buildCompleted && !this._rootNode) return;
@@ -977,10 +1045,10 @@ export class BattleHUDComposite extends CompositePanel {
     private _renderFortress(faction: Faction): void {
         const isPlayer = faction === Faction.Player;
         const hp = isPlayer ? this._playerFortressHp : this._enemyFortressHp;
-        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp));
+        this._setBarFillRatio(isPlayer ? this._playerFortressFill : this._enemyFortressFill, isPlayer ? this._playerFortressTotalW : this._enemyFortressTotalW, fortressBarRatio(hp, isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP));
         const label = isPlayer ? this._playerFortressBarLabel : this._enemyFortressBarLabel;
         if (label) {
-            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${FORTRESS_MAX_HP}`;
+            label.string = `${services().i18n.t(isPlayer ? 'ui.battle.fortress.ours' : 'ui.battle.fortress.enemy')}  ${hp} / ${isPlayer ? this._playerFortressMax() : FORTRESS_MAX_HP}`;
         }
     }
 

@@ -1,5 +1,6 @@
 // @spec-source → 新手開場規格書.md §6、§7.2、§8
 import type { GeneralConfig } from '../models/GeneralUnit';
+import { isAdultAge } from '../systems/AdultGate';
 import type { StarterYouthConfig } from './StarterYouthService';
 import type { StarterSeedlingConfig } from './StarterSeedlingService';
 
@@ -9,17 +10,19 @@ export type StarterGeneralId = typeof STARTER_GENERAL_IDS[number];
 export const STARTER_CORE_GENERAL_ID: StarterGeneralId = 'zhang-fei';
 
 /**
- * 起始主將挑選（PROG-2-10008／10009）：優先 preferredId（目前主將，須在清單內），其次預設核心（張飛），
- * 最後統率最高者；清單為空回傳 null。清單請傳「可出戰」的武將，主將被派去任務時用來改選替補。
+ * 起始主將挑選（PROG-2-10008／10009）：優先 preferredId（目前主將，須在清單內）；否則只在成年人裡挑
+ * （沒有成年人才輪到少年），其中預設核心（張飛）優先，最後統率最高者；清單為空回傳 null。清單請傳「可出戰」的武將，主將被派去任務時用來改選替補。
  */
 export function pickStartingLead(candidates: readonly GeneralConfig[], preferredId: string | null = null): GeneralConfig | null {
     const preferred = preferredId ? candidates.find((g) => g.id === preferredId) : undefined;
     if (preferred) return preferred;
-    const core = candidates.find((g) => g.id === STARTER_CORE_GENERAL_ID);
+    const adults = candidates.filter((g) => isAdultAge(g.age));
+    const pool = adults.length > 0 ? adults : candidates;
+    const core = pool.find((g) => g.id === STARTER_CORE_GENERAL_ID);
     if (core) return core;
     const leaOf = (g: GeneralConfig): number => g.lea ?? g.stats?.lea ?? 0;
     let best: GeneralConfig | null = null;
-    for (const g of candidates) if (!best || leaOf(g) > leaOf(best)) best = g;
+    for (const g of pool) if (!best || leaOf(g) > leaOf(best)) best = g;
     return best;
 }
 

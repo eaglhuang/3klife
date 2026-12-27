@@ -8,6 +8,7 @@
  *
  * Unity 對照：Presenter。結果畫面的按鈕只呼叫這裡的方法，畫面層拿 view 重畫。
  */
+import { firstYearFlowConfig, isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import type { GachaConfig } from '../../core/models/GachaConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import {
@@ -152,6 +153,8 @@ export class DestinyOpeningController {
     private _saveFailed = false;
     /** 進行中的 API 抽取：同時多次呼叫共用，不重送命令 */
     private _round: Promise<readonly string[] | null> | null = null;
+    /** 第一年新流程：沒抽十連就開好局了 */
+    private _skipped = false;
 
     constructor(private readonly _deps: DestinyOpeningDeps) {}
 
@@ -159,7 +162,7 @@ export class DestinyOpeningController {
     /** API 抽取還沒回來：畫面上的重轉／確定要回應「載入中」 */
     public get waitingRoll(): boolean { return this._round !== null; }
     /** 已鎖定並開完新局。 */
-    public get started(): boolean { return this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
+    public get started(): boolean { return this._skipped || this._state.phase === 'locked' && !this._busy && this._startedId !== null && !this._saveFailed; }
     /** 開局抽到的紅顏武將 id（未開局或沒有時為 null）。 */
     public get beautyId(): string | null { return this._beautyId; }
 
@@ -247,10 +250,40 @@ export class DestinyOpeningController {
         return this._startGame();
     }
 
+    /**
+     * 第一年新流程：開場不抽十連（打贏黃巾後由阿米送名帖），直接開局、發出身禮物、存檔。
+     * 沒有宿命池畫面可按重試，所以存檔卡住或失敗只提示、不擋開場。開局本身失敗回 false。
+     */
+    public async startWithoutDraw(): Promise<boolean> {
+        if (this._busy || this._skipped) return false;
+        this._busy = true;
+        try {
+            const opened = this._deps.session.startNewGameWithStarters(this._deps.seed(), this._deps.generals());
+            await within(opened, SAVE_TIMING.waitMs, undefined, error => this._reportError('開局失敗', error));
+            const coreId = firstYearFlowConfig().leadId as StarterGeneralId;
+            try {
+                const gift = Promise.resolve(this._deps.onNewGame?.(coreId));
+                if (!await within(gift.then(() => true), SAVE_TIMING.waitMs, false, error => this._reportError('開局禮物發放失敗', error))) {
+                    const settled = (): void => this._deps.onGiftLate?.();
+                    void gift.then(settled, settled);
+                }
+            } catch (error) { this._reportError('開局禮物發放失敗', error); }
+            this._skipped = true;
+            try { await this._deps.onStarted(coreId); } catch (error) { this._reportError('存檔失敗', error); }
+            return true;
+        } catch (error) {
+            this._reportError('開局失敗', error);
+            return false;
+        } finally {
+            this._busy = false;
+        }
+    }
+
     private async _startGame(): Promise<boolean> {
         this._busy = true;
         try {
-            const beautyId = this._deps.beauty?.() ?? null;
+            // 第一年新流程沒有開局紅顏（不抽，也就不顯示「已加入名冊」、不排通知）
+            const beautyId = isFirstYearReworkOn() ? null : this._deps.beauty?.() ?? null;
             const options = this.youthOptions();
             if (this._youthId === null && this._deps.pickYouth && options.length > 0) {
                 this._youthId = await this._deps.pickYouth(options);

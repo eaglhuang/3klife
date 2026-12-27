@@ -81,7 +81,7 @@
     },
     "premium.frame.gold": {
       "kind": "sprite-frame",
-      "path": "ui/premium/frame_titan",
+      "path": "ui/battle-atlas/frame_titan",
       "spriteType": "sliced",
       "border": [
         24,

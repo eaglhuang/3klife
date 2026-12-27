@@ -111,7 +111,6 @@ export function gachaApiView(
     const [briefFirst] = dto.brief.split('\n');
 
     const texts: Record<string, string> = {
-        [GACHA_NODES.poolNameStrip]: dto.name,
         [GACHA_NODES.briefTag]: briefTagOf(dto.name, pool.key === 'support' ? '點此兌換教官卡' : pool.key !== 'legendary' ? '點此開天命商店' : ''),
         [GACHA_NODES.briefLine]: limited && heroName ? `${briefFirst}\n本期 UP：${heroName}　機率提升` : dto.brief,
         [GACHA_NODES.rpPoolName]: dto.name,
@@ -197,7 +196,7 @@ export function gachaApiTexts(
 export function gachaAutoSizeNodes(pool: GachaPoolDef): string[] {
     return [
         GACHA_NODES.pullSingleCost, GACHA_NODES.pullTenCost, GACHA_NODES.pullTenOriginalCost,
-        GACHA_NODES.poolNameStrip, GACHA_NODES.briefTag, GACHA_NODES.briefLine,
+        GACHA_NODES.briefTag, GACHA_NODES.briefLine,
         GACHA_NODES.rpPoolName, GACHA_NODES.rpPoolSub, GACHA_NODES.rpPoolBadge,
         GACHA_NODES.pityTitle, GACHA_NODES.pityRemain, GACHA_NODES.pityFillLabel,
         GACHA_NODES.goldSummonLabel, GACHA_NODES.ticketSummonLabel,

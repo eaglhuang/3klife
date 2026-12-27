@@ -3,5 +3,6 @@
   "battle.result.firstBattleTickets": "Instructor Tickets x{0}. Use them on the Instructor pool for a ten-pull.",
   "ui.battle.shield_granted.float": "Shield +{0}",
   "ui.result.victory.exp.career": "Deeds {n}",
-  "ui.result.victory.exp.career_gain": "Deeds +{n}"
+  "ui.result.victory.exp.career_gain": "Deeds +{n}",
+  "battle.log.season_gate_free_retry": "Losing this costs nothing. Retry right away."
 }

@@ -25,6 +25,8 @@ export interface BagFlowHost {
     wishReady?: () => number;
     openWish: () => void;
     openShop: () => void;
+    /** 第一年學府還沒開：入學令說明多一句 */
+    academyNextYear?: () => boolean;
     lookup?: UxLookup;
 }
 
@@ -75,7 +77,7 @@ export class BagFlow {
         const page = Math.min(pages - 1, Math.floor(index / perPage));
         const row = this._row();
         const ready = Math.max(0, this._host.wishReady?.() ?? 0);
-        const detail = row ? bagDetail(row, this._notice, t) : null;
+        const detail = row ? bagDetail(row, this._notice, t, this._host.academyNextYear?.() === true) : null;
         const empty = rows.length === 0 ? { title: t('ui.bag.empty.title'), sub: t('ui.bag.empty.sub'), go: t('ui.bag.toShop') } : null;
         const view: BagView = {
             title: t('ui.bag.title'), sub: t('ui.bag.sub', String(this._all().length)),

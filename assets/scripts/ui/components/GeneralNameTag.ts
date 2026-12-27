@@ -13,7 +13,8 @@ import { Color, Graphics, HorizontalTextAlignment, Label, Node, Sprite, UITransf
 import { services } from '../../core/managers/ServiceLoader';
 import { ThemeService } from '../core/ThemeService';
 import type { ThemeRegistry } from '../core/UIThemeResolver';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import {
     NAME_TAG_AVATAR_SIZE,
@@ -74,7 +75,7 @@ export function applyGeneralNameTag(labelNode: Node, generalId: string, name: st
 
     const seq = (_requestSeq.get(tag) ?? 0) + 1;
     _requestSeq.set(tag, seq);
-    void loadGeneralAvatar(generalId, false).then((frame) => {
+    void borrowInto(tag, () => borrowGeneralAvatar(generalId, false)).then((frame) => {
         if (!frame || !tag.isValid || _requestSeq.get(tag) !== seq) return;
         const sprite = tag.getChildByName(AVATAR_NODE)?.getComponent(Sprite);
         if (!sprite) return;
@@ -108,6 +109,9 @@ export function hideGeneralNameTag(labelNode: Node): void {
     if (tag) {
         _requestSeq.set(tag, (_requestSeq.get(tag) ?? 0) + 1);
         tag.active = false;
+        const sprite = tag.getChildByName(AVATAR_NODE)?.getComponent(Sprite);
+        if (sprite) sprite.spriteFrame = null;
+        dropBorrow(tag);
     }
     const baseLeft = _baseLeft.get(labelNode);
     const widget = labelNode.getComponent(Widget);

@@ -9,7 +9,8 @@ import { Color, Graphics, Label, Node, Sprite, UITransform, type SpriteFrame } f
 import { battleTr } from '../../core/managers/BattleTr';
 import { services } from '../../core/managers/ServiceLoader';
 import type { ExplainText, RangeCell, RangeDiagram, RangeRole, RangeUnit, SkillExplain } from '../../core/systems/SkillExplain';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto } from '../core/AvatarBorrows';
 import { dressMarblePanel } from '../core/MarblePanelSkin';
 import { MaterialPlate } from './MaterialPlate';
 import { explainCardLayout, projectBoard, type BoardProjection, type ExplainCardLayout, type ExplainRect } from '../core/SkillExplainLayout';
@@ -188,7 +189,7 @@ export class SkillExplainCard {
         sprite.color = new Color(255, 255, 255, unit.fallen ? 150 : 255);
         const stamp = this._paint;
         const load: Promise<SpriteFrame | null> = mine
-            ? loadGeneralAvatar(generalId)
+            ? borrowInto(node, () => borrowGeneralAvatar(generalId))
             : services().resource.loadSpriteFrame(HEAD_ART[unit.side]).catch(() => null);
         void load.then((frame) => { if (frame && node.isValid && stamp === this._paint) sprite.spriteFrame = frame; });
     }

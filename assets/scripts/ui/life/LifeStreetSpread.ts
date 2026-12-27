@@ -135,6 +135,12 @@ export function spreadLandscapeHeads(ids: readonly string[], w: number, h: numbe
     return out;
 }
 
+/** 直拿武將走動時兩顆頭中心的最小距離（占大頭直徑）：2＝中間隔一個頭寬 */
+export const PORTRAIT_HEAD_GAP_REL = 2;
+
+/** 直拿武將左右走動量上限（占大頭直徑）：走動框＝保留框，太寬會把街坊擠出中段空地 */
+export const PORTRAIT_HEAD_ROAM_REL = 0.05;
+
 /**
  * 直拿大街（大頭版面）：開場鏡位停在街的最左邊，人一律排在這一屏的中段空地，
  * 左右等距、一低一高錯開；超過上限的不排（呼叫端改列頭像欄）。
@@ -149,7 +155,7 @@ export function spreadPortraitHeads(ids: readonly string[], w: number, h: number
     const lo = viewLeft + PORTRAIT_EDGE_FRAC * w + head / 2;
     const hi = viewLeft + w - PORTRAIT_EDGE_FRAC * w - head / 2;
     const step = n > 1 ? (hi - lo) / (n - 1) : 0;
-    const half = Math.max(0, step - head) / 2;
+    const half = Math.min(Math.max(0, step - head) / 2, head * PORTRAIT_HEAD_ROAM_REL);
     sorted.forEach((id, i) => {
         const x = n === 1 ? (lo + hi) / 2 : lo + step * i;
         const y = i % 2 === 0 ? band.bottom : band.top;

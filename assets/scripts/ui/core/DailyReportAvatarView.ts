@@ -11,7 +11,8 @@
 import { Color, Graphics, Layers, Node, Sprite, UITransform, type SpriteFrame } from 'cc';
 import type { DailyNewsRowView } from './DailyReportController';
 import type { NewsFaceSpec } from '../../core/systems/NewsEmotionFace';
-import { loadAvatarTalkHead } from './GeneralAvatarLoader';
+import { borrowAvatarTalkHead } from './GeneralAvatarLoader';
+import { borrowInto } from './AvatarBorrows';
 
 const SLOT_SIZE = 52;
 const HEAD_SIZE = 44;
@@ -123,7 +124,8 @@ export function paintNewsAvatar(slot: Node, row: DailyNewsRowView | undefined): 
     if (row.speaker.kind === 'general') {
         // 先畫剪影，Q 頭載好再換上（沒有任何頭像就保留剪影）
         drawTownsfolk(headNode.addComponent(Graphics));
-        void loadAvatarTalkHead(row.speaker.id).then((spriteFrame: SpriteFrame | null) => {
+        const speakerId = row.speaker.id;
+        void borrowInto(headNode, () => borrowAvatarTalkHead(speakerId)).then((spriteFrame: SpriteFrame | null) => {
             if (!spriteFrame || _seq.get(slot) !== seq || !headNode.isValid) return;
             headNode.getComponent(Graphics)?.clear();
             const sprite = headNode.getComponent(Sprite) ?? headNode.addComponent(Sprite);

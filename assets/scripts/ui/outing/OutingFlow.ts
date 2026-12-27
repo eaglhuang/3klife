@@ -7,7 +7,7 @@
  * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
  */
 import { JsonAsset, Node, UITransform, resources } from 'cc';
-import { OutingCardPool, hashSeed, seededRandom } from '../../core/outing/OutingCardPool';
+import { OutingCardPool } from '../../core/outing/OutingCardPool';
 import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
 import { OUTING_BOX_ALREADY_CLAIMED, OutingBoxGate, PendingBoxStore, PendingOutingBox, clearPendingBox, savePendingBox } from '../../core/outing/OutingBoxGate';
 import { startRun } from '../../core/outing/OutingStageFlow';
@@ -26,8 +26,9 @@ import { OutingPanel, outingColorsOf, type OutingPanelButton } from './OutingPan
 import { parsePaletteFile } from '../core/UIPalette';
 import type { MissionIcon } from '../mission/MissionIconModel';
 import { AmbientWeatherLayer } from '../components/AmbientWeatherLayer';
-import { resolveAmbientPlan } from '../../core/systems/AmbientWeatherFx';
-import type { HallWeather } from '../../core/systems/HallWeather';
+import { skyStateOfSession, skyWeather, type SkyWeather } from '../life/LifeSkyWeather';
+import { WEATHER_LABEL } from '../../shared/BattleEntryParams';
+import { Weather } from '../../shared/CommonEnums';
 
 /** 進行中快照（強制關遊戲＝自動撤退）：每過一段存、結束清；呼叫端決定存到哪 */
 export interface OutingInflightIo {
@@ -46,17 +47,6 @@ export interface OutingRosterEntry {
 
 /** 出巡可得獎勵的圖示（統一領獎同款圖集）：民心、糧草、滿分盲盒；對應 RewardScreen 的 morale→fame、blindbox→chestMedium */
 const OUTING_REWARD_ICONS: readonly MissionIcon[] = ['fame', 'grain', 'chestMedium'];
-
-/** 天氣只換氣氛文字，不影響成功率與獎勵 */
-const WEATHERS = ['clear', 'breeze', 'drizzle', 'fog', 'snow'] as const;
-type Weather = typeof WEATHERS[number];
-const WEATHER_FALLBACK: Record<Weather, string> = { clear: '晴', breeze: '微風', drizzle: '細雨', fog: '薄霧', snow: '小雪' };
-
-/** 天氣由種子抽：同一季、同一存檔永遠同一種 */
-export function weatherOf(seed: string): Weather {
-    const r = seededRandom(hashSeed(`${seed}#weather`))();
-    return WEATHERS[Math.min(WEATHERS.length - 1, Math.floor(r * WEATHERS.length))];
-}
 
 /** 取翻譯並填入 {0}、{1}…（只做佔位替換，不拼句子） */
 function t(key: string, fallback: string, ...args: Array<string | number>): string {
@@ -127,7 +117,6 @@ export class OutingFlow {
     private _unsubLocale: (() => void) | null = null;
     /** 天氣視覺（只畫氣氛，螢幕層；不影響判定與獎勵）：季節序號由呼叫端給 */
     private _ambient: Node | null = null;
-    private _seasonIndex = 1;
     /** 總結頁按下「看獎勵」時呼叫：大廳顯示統一領獎畫面（如有），回傳這趟實得的領獎呈現 */
     private _onStoryDone: (() => OutingRewardPlan | null | Promise<OutingRewardPlan | null>) | null = null;
     /** 結算完成的訊號（成功或失敗都會 resolve）；按看獎勵前要等它 */
@@ -152,6 +141,10 @@ export class OutingFlow {
 
     private _boxClaimed: (seed: string) => boolean = () => false;
 
+    private _hasOwnGenerals = false;
+    /** 名冊有人但這趟一個都派不出去時，換一句說法 */
+    public setHasOwnGenerals(value: boolean): void { this._hasOwnGenerals = value; }
+
     /** 這趟任務的盲盒本季是否已領（大廳查主存檔的發放紀錄）；沒給就不標示 */
     public setBoxClaimed(check: (seed: string) => boolean): void { this._boxClaimed = check; }
 
@@ -159,11 +152,8 @@ export class OutingFlow {
         return this._boxClaimed(startRun(task.id, this._saveSeed, task.family, task.distance).seed);
     }
 
-    /** 季節序號（1 春 .. 4 冬，與 GameClock.currentSeason 同義） */
-    public setSeasonIndex(index: number): void { this._seasonIndex = index; }
-
     /** 依出巡天氣切換螢幕天氣視覺；沒有層就建一個（放在面板下面） */
-    private _syncAmbient(kind: Weather): void {
+    private _syncAmbient(): void {
         if (!this._ambient) {
             this._ambient = new Node('outingAmbient');
             this._ambient.layer = this._host.layer;
@@ -172,15 +162,14 @@ export class OutingFlow {
             this._ambient.addComponent(UITransform).setContentSize(size?.width ?? 640, size?.height ?? 900);
             this._ambient.addComponent(AmbientWeatherLayer);
         }
-        const sky: HallWeather = kind === 'clear' || kind === 'breeze' ? (kind === 'clear' ? 'clear' : 'cloudy')
-            : kind === 'drizzle' ? 'rain' : kind;
-        const plan = resolveAmbientPlan({ weather: sky, seasonIndex: this._seasonIndex, dateKey: this._seasonSeed + '#' + this._saveSeed });
+        const plan = this._sky();
         const size = this._ambient.getComponent(UITransform)?.contentSize;
         this._ambient.getComponent(AmbientWeatherLayer)?.show(plan.effects, size?.width ?? 640, size?.height ?? 900);
     }
 
-    private _weatherKind(): Weather {
-        return weatherOf(this._seasonSeed + '#' + this._saveSeed);
+    /** 與大廳、大街同一份天氣；只影響氣氛文字與畫面，不影響成功率與獎勵 */
+    private _sky(): SkyWeather {
+        return skyWeather(skyStateOfSession(services().session), new Date(), typeof location === 'undefined' ? null : location.search);
     }
 
     public async open(): Promise<void> {
@@ -239,9 +228,11 @@ export class OutingFlow {
 
     private _showBoard(): void {
         this._last = () => this._showBoard();
-        this._syncAmbient(this._weatherKind());
+        this._syncAmbient();
         if (this._roster.length === 0) {
-            this._panel.show(t('ui.outing.title', '出巡'), t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+            this._panel.show(t('ui.outing.title', '出巡'), this._hasOwnGenerals
+                    ? t('ui.outing.board.none_free', '現在沒有能派的武將')
+                    : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
                 [{ label: t('ui.outing.close', '關閉'), corner: true, onClick: () => this.close() }]);
             return;
         }
@@ -264,8 +255,9 @@ export class OutingFlow {
     }
 
     private _weatherName(): string {
-        const k = weatherOf(this._seasonSeed + '#' + this._saveSeed);
-        return tr(`ui.outing.weather.${k}`, WEATHER_FALLBACK[k]);
+        const { weather } = this._sky();
+        const key = weather === Weather.Clear ? 'clear' : weather === Weather.Rain ? 'rain' : weather.toLowerCase();
+        return tr(`battle.weather.${key}`, WEATHER_LABEL[weather]);
     }
 
     private _showPick(task: BoardTask, place: string): void {
@@ -300,14 +292,15 @@ export class OutingFlow {
         this._finishedReported = false;
         this._task = task;
         this._who = who;
-        const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed);
+        const session = new OutingSession(this._pool!, this._box!, task, actorFromGeneral(who), place, this._saveSeed, 'NORMAL',
+            services().session.isAdultHousehold() && services().session.isAdultGeneral(who.id ?? ''));
         this._outcome = null;
         this._showCard(session, place);
     }
 
     private _showCard(session: OutingSession, place: string): void {
         this._last = () => this._showCard(session, place);
-        this._syncAmbient(this._weatherKind());
+        this._syncAmbient();
         if (session.finished) { this._showResult(session.result()); return; }
         const prog = session.progress();
         if (prog) this._inflight?.save(prog);

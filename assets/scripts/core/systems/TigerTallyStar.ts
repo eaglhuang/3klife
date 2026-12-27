@@ -4,7 +4,7 @@
  *
  * 虎符初始 1★，上場戰鬥累積經驗，達門檻自動升星（2★ 100、3★ 350）。
  * 戰鬥經驗只負責 1~3★；4★ 以上需要突破材料，另案處理。
- * 星級倍率：攻防 = 1 + 星 × 0.08。
+ * 星級倍率：1～3★ 攻防 = 1 + 星 × 0.08；4★＝1.40、5★＝1.56（使用者 2026-12-23 選定）。
  *
  * Unity 對照：像 Equipment 的 Auto-Upgrade，累積經驗到門檻就自動升一級，不需要玩家按按鈕。
  */
@@ -29,8 +29,10 @@ export interface TallyStarState {
     exp: number;
 }
 
+const HIGH_STAR_MULTIPLIER: Readonly<Record<number, number>> = { 4: 1.4, 5: 1.56 };
+
 export function starStatMultiplier(star: number): number {
-    return 1 + star * 0.08;
+    return HIGH_STAR_MULTIPLIER[star] ?? 1 + star * 0.08;
 }
 
 export function battleExpGain(outcome: TallyBattleOutcome): number {

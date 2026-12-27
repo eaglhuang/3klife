@@ -31,6 +31,8 @@ export interface RegionOptionSpec {
     /** 選項文字保底（具體動作短句） */
     label: string;
     reward: RegionReward;
+    /** 喝酒、邀舞：只給成年人 */
+    adultOnly?: boolean;
     success: RegionOutcome;
     fail: RegionOutcome;
 }
@@ -42,6 +44,8 @@ export interface RegionEventSpec {
     src: string;
     family: OutingFamily;
     role: OutingRole;
+    /** 整張卡只給成年人 */
+    adultOnly?: boolean;
     /** 揭曉卡配對的伏筆事件代號（同地區） */
     pairWith?: string;
     title: string;
@@ -93,7 +97,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                         success: { dir: '好', reason: '笑著讓給老農並幫扶起，贏得人心' },
                         fail: { dir: '普通', reason: '謙讓過頭冷場片刻，大家繼續各玩各的' } },
                 ] },
-            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03',
+            { id: 'e04', src: 'patrol_jz_04', family: 'H', role: 'reveal', pairWith: 'e03', adultOnly: true,
                 title: '豐收宴上誤喝烈酒', desc: '接續打穀場比試，村長熱心遞酒，幾人走路東倒西歪，頭暈目眩。',
                 options: [
                     { key: 'A', stat: '政治', label: '趁席間談減稅', reward: '中',
@@ -314,7 +318,7 @@ export const OUTING_REGIONS: readonly RegionSpec[] = [
                     { key: 'A', stat: '武力', label: '下場與壯漢角力', reward: '大',
                         success: { dir: '好', reason: '穩穩贏下比試，全場敬服' },
                         fail: { dir: '壞', reason: '咬牙撐太久最後當場癱倒認輸' } },
-                    { key: 'B', stat: '魅力', label: '敬酒笑著邀共舞', reward: '中',
+                    { key: 'B', stat: '魅力', label: '敬酒笑著邀共舞', reward: '中', adultOnly: true,
                         success: { dir: '好', reason: '輸得乾脆又大方敬酒，反而最受歡迎' },
                         fail: { dir: '普通', reason: '握手言和各自回去吃肉' } },
                 ] },
@@ -463,10 +467,10 @@ export function regionIdOf(placeName: string): string | undefined {
 }
 
 /** 目的地的地區事件卡（沒有對應地區回空陣列）。 */
-export function regionCardsFor(placeName: string): OutingCard[] {
+export function regionCardsFor(placeName: string, adultSocial = true): OutingCard[] {
     const region = OUTING_REGIONS.find(r => r.placeName === placeName);
     if (!region) return [];
-    return region.events.map((e): OutingCard => ({
+    return region.events.filter(e => adultSocial || !e.adultOnly).map((e): OutingCard => ({
         id: `RG-${region.regionId}-${e.id}`,
         family: e.family,
         role: e.role,
@@ -476,7 +480,7 @@ export function regionCardsFor(placeName: string): OutingCard[] {
         desc: e.desc,
         titleKey: regionTextKey(region.regionId, e.id, 'title'),
         descKey: regionTextKey(region.regionId, e.id, 'desc'),
-        options: e.options.map(o => ({
+        options: e.options.filter(o => adultSocial || !o.adultOnly).map(o => ({
             key: o.key,
             label: o.label,
             labelKey: regionTextKey(region.regionId, e.id, `opt_${o.key}`),
@@ -531,9 +535,17 @@ export function regionOutcomeOf(cardId: string, optionKey: string, success: bool
     return undefined;
 }
 
+/** 未成年隊伍：整張 adultOnly 的卡（和它的揭曉配對）拿掉，單一 adultOnly 選項也拿掉 */
+function withoutAdultOnly(cards: readonly OutingCard[]): OutingCard[] {
+    const barred = new Set(cards.filter(c => c.adultOnly).map(c => c.id));
+    return cards
+        .filter(c => !c.adultOnly && !(c.pairWith && barred.has(c.pairWith)))
+        .map(c => ({ ...c, options: c.options.filter(o => !o.adultOnly) }));
+}
+
 /** 出巡卡池併入目的地的地區事件；沒有地區事件時原樣回傳 */
-export function withRegionCards(pool: OutingCardPool, placeName: string): OutingCardPool {
-    const extra = regionCardsFor(placeName);
-    if (extra.length === 0) return pool;
-    return new OutingCardPool([...pool.cards, ...extra]);
+export function withRegionCards(pool: OutingCardPool, placeName: string, adultSocial = true): OutingCardPool {
+    const extra = regionCardsFor(placeName, adultSocial);
+    if (extra.length === 0 && adultSocial) return pool;
+    return new OutingCardPool([...(adultSocial ? pool.cards : withoutAdultOnly(pool.cards)), ...extra]);
 }

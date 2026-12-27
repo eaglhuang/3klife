@@ -314,3 +314,10 @@ Module._load = function patchedLoad(request, parent, isMain) {
   }
   return originalLoad.call(this, request, parent, isMain);
 };
+// 第一年新流程開關：測試一律從「關」開始（隨包設定改成開也一樣），要測新流程的套件自己用 configureFirstYearFlow 打開
+const loadBeforeFirstYearDefault = Module._load;
+Module._load = function loadWithFirstYearDefault(request, parent, isMain) {
+  const loaded = loadBeforeFirstYearDefault.call(this, request, parent, isMain);
+  if (!/first-year-flow\.json$/.test(request)) return loaded;
+  return { ...(loaded.default ?? loaded), firstYearRework: false };
+};

@@ -33,7 +33,7 @@
       "key": "world.map.card.province",
       "zhTW": "州",
       "screen": "world_map",
-      "maxWidth": 2,
+      "maxWidth": 4,
       "note": "城市資訊卡欄位名，後接「：」與州名。"
     },
     {

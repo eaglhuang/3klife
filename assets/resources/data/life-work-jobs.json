@@ -93,6 +93,20 @@
       },
       "act": "sell"
     },
+    "mkt_guild": {
+      "skillIds": [
+        "trading"
+      ],
+      "personalityFit": {
+        "Loyal": 0,
+        "Brave": 0,
+        "Wise": 0,
+        "Playful": 0
+      },
+      "act": "sell",
+      "exp": 2,
+      "note": "第一年行會雜差；工錢見 GuildErrand.ts"
+    },
     "out_ferry": {
       "skillIds": [
         "fishing"
@@ -444,6 +458,9 @@
     ]
   },
   "lines": {
+    "life.work.mkt_guild.great.1": "雜差辦得漂亮，管事點頭。",
+    "life.work.mkt_guild.ok.1": "雜差做完，領了工錢。",
+    "life.work.mkt_guild.flop.1": "出了點小岔子，總算交差。",
     "life.work.mkt_smithy.great.1": "這刀，切豆腐不沾！",
     "life.work.mkt_smithy.great.2": "師傅說要把鋪子傳我！",
     "life.work.mkt_smithy.ok.1": "叮叮噹噹，一天過了。",

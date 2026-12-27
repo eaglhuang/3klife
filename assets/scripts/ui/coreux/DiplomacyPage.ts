@@ -9,7 +9,7 @@ import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreat
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
 import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
-import { answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
+import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
 import { scrollTo, signed, type RivalLeader } from './RivalBoard';
 import { RivalListDrag } from './RivalListDrag';
 import { rivalText, type RivalT } from './RivalText';
@@ -55,7 +55,8 @@ export class DiplomacyPage {
         this._selected = nationId ?? (this._selected || this._host.world().nations[0].id);
         this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._wanted = null;
-        this._note = '';
+        const hint = allyHintNation(this._host.world(), this._host.season());
+        this._note = hint ? this._t('ui.rival.ux.ally_hint', this._host.leader(hint).name) : '';
         this._allied = null;
         this._envoyLater = false;
         this._page.show();

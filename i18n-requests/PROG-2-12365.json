@@ -26,7 +26,7 @@
       "key": "life.practice.casual.note",
       "zhTW": "本季練習次數已用完，這局只是玩玩；下一季再來累積熟練度。",
       "screen": "life-skill-practice-panel",
-      "maxWidth": 30,
+      "maxWidth": 49,
       "note": "純玩玩結算頁底部說明。"
     }
   ]

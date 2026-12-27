@@ -23,6 +23,7 @@ import { resolveMaxLifespan } from './GeneralAging';
 import type { GeneralPersonalityType } from '../models/GeneralUnit';
 import chronicleConfigData from '../../../resources/data/season-chronicle-config.json';
 import { addPercentBonus } from './StatLayers';
+import { isAdultAge, isMarkedLine } from './AdultGate';
 
 export interface SeasonChronicleConfig {
     /** 季報是否出市井奇遇二選一；false 時不產生，舊紀錄原樣留在存檔、只是不顯示也不能作答 */
@@ -197,11 +198,43 @@ export function worldTrendOf(nations: readonly ChronicleNation[], random: () => 
     return WORLD_TRENDS[alive[pickIndex(alive.length, random)].id];
 }
 
+/**
+ * 未滿 18 或年齡不明：AdultGate 標記的軼事（飲酒、行令、婚戀）不抽，專屬軼事被標記就改抽性格模板。
+ * 標記看原文模板，不看代入名字後的句子。
+ */
 export function gossipLineOf(general: ChronicleGeneral, random: () => number): string {
+    const adult = isAdultAge(general.age);
     const named = Object.prototype.hasOwnProperty.call(NAMED_GOSSIP, general.id) ? NAMED_GOSSIP[general.id] : undefined;
-    if (named) return named;
-    const templates = PERSONALITY_GOSSIP[offlinePersonalityOf(general)];
+    if (named && (adult || !isMarkedLine(named))) return named;
+    const all = PERSONALITY_GOSSIP[offlinePersonalityOf(general)];
+    const templates = adult ? all : all.filter((line) => !isMarkedLine(line));
     return templates[pickIndex(templates.length, random)].split('{Name}').join(general.name ?? general.id);
+}
+
+export interface ChronicleGossipSubject {
+    readonly id: string;
+    readonly name?: string;
+    readonly age?: number;
+}
+
+/**
+ * 舊存檔裡已寫下的軼事：被標記的句子只在主角目前滿 18 時顯示；認不出主角＝年齡不明＝不顯示。
+ * 只濾顯示，存檔原文不動。
+ */
+export function showableGossip(lines: readonly string[], roster: readonly ChronicleGossipSubject[]): string[] {
+    const templates = ([] as string[]).concat(...Object.values(PERSONALITY_GOSSIP));
+    return lines.filter((line) => {
+        const namedId = Object.keys(NAMED_GOSSIP).find((id) => NAMED_GOSSIP[id] === line);
+        let source: string = line;
+        let subjects = roster.filter((g) => g.id === namedId);
+        if (!namedId) {
+            for (const template of templates) {
+                const hits = roster.filter((g) => template.split('{Name}').join(g.name ?? g.id) === line);
+                if (hits.length > 0) { source = template; subjects = hits; break; }
+            }
+        }
+        return !isMarkedLine(source) || (subjects.length > 0 && subjects.every((g) => isAdultAge(g.age)));
+    });
 }
 
 /** 合成季報；同一季不重複的兩位武將，不足時一位，名冊空時沒有世家風雲 */
@@ -308,11 +341,13 @@ export function applyEncounterToRoster<T extends EncounterRosterGeneral>(
 }
 
 /**
- * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」。
- * 只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
+ * 給畫面與作答用的季報：市井奇遇關閉時把奇遇藏起來（含沒選的），不扣東西、不留「請先抉擇」；
+ * 軼事另過年齡閘（showableGossip）。只用在讀取端；存檔與歷史卷軸一律留原始資料，開關重新打開後紀錄仍在。
  */
-export function visibleSeasonChronicle(state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean): SeasonChronicleState {
-    const copy = copySeasonChronicle(state);
+export function visibleSeasonChronicle(
+    state: Readonly<SeasonChronicleState>, streetEncounterEnabled: boolean, roster: readonly ChronicleGossipSubject[],
+): SeasonChronicleState {
+    const copy = { ...copySeasonChronicle(state), gossip: showableGossip(state.gossip, roster) };
     return streetEncounterEnabled ? copy : { ...copy, encounterId: null, encounterChoice: null };
 }
 

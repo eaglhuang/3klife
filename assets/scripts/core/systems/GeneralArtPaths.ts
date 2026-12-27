@@ -177,9 +177,29 @@ export function firstKnownGender(sources: ReadonlyArray<() => string | null | un
     return undefined;
 }
 
+/** 性別欄位是不是女性（名冊用「女」，部分資料用 f／F／female） */
+export function isFemaleGender(gender?: string | null): boolean {
+    const g = (gender ?? '').toLowerCase();
+    return g === '女' || g === 'f' || g === 'female';
+}
+
+/**
+ * 女將缺圖時的全身替身候選：本人 Q 版 → 戰鬥立繪 → 立繪 → 頭像 → 女版未知頭像。
+ * 沒有女版戰場人偶，絕不用 generic_chibi（蓄鬚男將）。
+ */
+export function femaleStandInCandidates(idOrPortraitKey: string): string[] {
+    return [
+        ...generalArtCandidates(idOrPortraitKey, 'chibi'),
+        ...battleCandidates(idOrPortraitKey),
+        ...portraitCandidates(idOrPortraitKey),
+        ...avatarCandidates(idOrPortraitKey),
+        avatarPlaceholderPath('女'),
+    ];
+}
+
 /** 未知頭像：依性別挑男女版；沒有性別資料一律用男版。 */
 export function avatarPlaceholderPath(gender?: string | null): string {
-    const g = gender === '女' || gender === 'f' || gender === 'female' ? 'f' : 'm';
+    const g = isFemaleGender(gender) ? 'f' : 'm';
     return _config.avatarPlaceholder.replace(/\{gender\}/g, g);
 }
 
@@ -200,7 +220,7 @@ export function resolveGeneralPortraitResources(target: PortraitResourceTarget):
     primary: string;
     fallbacks: string[];
 } {
-    const isFemale = target.gender === '女' || target.gender === 'f' || target.gender === 'female';
+    const isFemale = isFemaleGender(target.gender);
     const defaultId = isFemale ? 'da-qiao' : 'zhang-fei';
     const candidateIds: string[] = [];
 
@@ -218,9 +238,10 @@ export function resolveGeneralPortraitResources(target: PortraitResourceTarget):
         pushCandidateId(target.id);
     }
 
+    // 女性：本人 Q 版排在借別人的圖之前；只借母親，不借父親的臉
+    const ownCount = candidateIds.length;
     if (isFemale) {
         if (target.motherId && !target.motherId.startsWith('child_')) pushCandidateId(target.motherId);
-        if (target.fatherId && !target.fatherId.startsWith('child_')) pushCandidateId(target.fatherId);
     } else {
         if (target.fatherId && !target.fatherId.startsWith('child_')) pushCandidateId(target.fatherId);
         if (target.motherId && !target.motherId.startsWith('child_')) pushCandidateId(target.motherId);
@@ -228,6 +249,7 @@ export function resolveGeneralPortraitResources(target: PortraitResourceTarget):
     pushCandidateId(defaultId);
 
     const paths = candidateIds.map((id) => portraitPathOf(id));
+    if (isFemale && ownCount > 0) paths.splice(ownCount, 0, ...generalArtCandidates(candidateIds[0], 'chibi'));
     return {
         primary: paths[0],
         fallbacks: paths.slice(1),

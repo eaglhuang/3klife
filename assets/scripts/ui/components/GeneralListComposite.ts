@@ -26,7 +26,8 @@ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResul
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { sortGenerals } from '../core/GeneralListSort';
 import {
     battleCapNoteLayout, generalListTops, rosterAnchorIndex, rosterCardSpot, rosterChipWidth, rosterColumns, rosterGridHeight, rosterStatCell,
@@ -40,11 +41,13 @@ import { MaterialPlate } from './MaterialPlate';
 import { SolidBackground } from './SolidBackground';
 import { FieldGlossaryPopup } from './FieldGlossaryPopup';
 import { rosterColumnToGlossaryId } from '../core/FieldGlossary';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 import { sharedNpcDialogueCache } from '../../core/dialogue/NpcDialogueCache';
 import { applyInsightFromDialogue } from '../../core/dialogue/InsightFlow';
 import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
 import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
+import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
 
 /** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
 function rankLevelLabel(rank: number, t: (key: string) => string): string {
@@ -88,6 +91,8 @@ const COL_SORT_MAP: Record<string, SortKey> = {
     ColTroop:   'troop',
     ColFaction: 'faction',
 };
+
+const STAT_HEADER_KEYS: ReadonlySet<string> = new Set(['str', 'int', 'lea', 'pol', 'cha', 'luk']);
 
 // 欄頭顯示文字
 const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
@@ -150,8 +155,6 @@ const BATTLE_CAP_NOTE_NODE_NAME = 'BattleCapNote';
 const BATTLE_CAP_NOTE_KEY = 'ui.general.stat.battle_cap_note';
 const BATTLE_CAP_NOTE_FALLBACK = '* 超過戰場上限 {0}';
 const STAT_ICON_ROW_SIZE = 40;
-/** 橫版返回鈕字級（換算後約 15 css） */
-const BACK_FONT_LANDSCAPE = 44;
 /** 卡片：列名 → 五維 id（武力/統率/智力/政治/魅力）；運氣沒有共用圖示，維持文字 */
 const ROW_STAT_ICON_ID: Record<string, string> = { Str: 'str', Lea: 'lea', Int: 'int', Pol: 'pol', Cha: 'cha' };
 /** 還沒有任何一列時的列高（含列距） */
@@ -288,6 +291,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
+        if (!this.isValid) return;
         this.playEnterTransition(this.node);
         UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] show complete', {
             rowCount: this._allGenerals.length,
@@ -390,6 +394,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncNpcDialogueDevToolbarVisibility();
         this._ensureRetirementToolbar();
         await this._repopulate();
+        if (!this.isValid) return;
         this.scrollToRow(rosterAnchorIndex(top, rosterColumns(this._portrait)));
         this._loadVisibleAvatars();
     }
@@ -401,6 +406,7 @@ export class GeneralListComposite extends CompositePanel {
         this._retirementFlow.cancel();
         this.playExitTransition(this.node, undefined, () => {
             this.node.active = false;
+            this._avatarRows.forEach((entry) => this._dropRowAvatar(entry));
         });
     }
 
@@ -457,6 +463,7 @@ export class GeneralListComposite extends CompositePanel {
         }
 
         await this._selectNpcDialogueGeneral(targetGeneral);
+        if (!this.isValid) return;
         if (this._npcDialogueKeywords.length === 0 || !this._npcDialogueSelectedKeyword) {
             throw new Error(`[GeneralListComposite] NPC dialogue smoke target has no keywords: ${normalizedId}`);
         }
@@ -468,13 +475,12 @@ export class GeneralListComposite extends CompositePanel {
 
     // ── CompositePanel 鉤子 ───────────────────────────────────
 
+    private _backHandle: UiBackButtonHandle | null = null;
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
-        const back = binder.getButton('BtnBack')?.node;
-        back?.on(Button.EventType.CLICK, this.requestClose, this);
-        if (back) MaterialPlate.attach(back, { kind: 'sub' });
-        const backLabel = back?.getComponentInChildren(Label);
-        if (backLabel && !this._portrait) backLabel.fontSize = BACK_FONT_LANDSCAPE;
+        this._backHandle?.destroy();
+        this._backHandle = mountBackButton(this.node, () => this.requestClose(), 'list.back');
         this._bindSortHandlers();
         this._ensureDialogueModeToggle();
     }
@@ -552,6 +558,7 @@ export class GeneralListComposite extends CompositePanel {
                 this.onSelectGeneral?.(g);
             }, this);
         });
+        if (!this.isValid) return;
         this._syncContentWidth();
         if (!this._portrait) this._arrangeCards();
         this._syncBattleCapNote();
@@ -588,19 +595,30 @@ export class GeneralListComposite extends CompositePanel {
         const columns = rosterColumns(this._portrait);
         const first = Math.max(0, Math.floor(offset / pitch) - AVATAR_PRELOAD_ROWS) * columns;
         const last = (Math.ceil((offset + height) / pitch) + AVATAR_PRELOAD_ROWS) * columns;
+        // 捲出視窗的列還掉頭像，捲回來再載
+        this._avatarRows.forEach((entry, i) => { if (i < first || i >= last) this._dropRowAvatar(entry); });
         for (const entry of this._avatarRows.slice(first, last)) {
             if (entry.requested) continue;
             entry.requested = true;
             const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
             if (!sprite) continue;
             bindAvatarTalk(sprite.node, entry.generalId);
-            void loadGeneralAvatar(entry.generalId).then((frame) => {
+            void borrowInto(sprite.node, () => borrowGeneralAvatar(entry.generalId)).then((frame) => {
                 if (!frame || !sprite.isValid) return;
                 sprite.trim = false;
                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
                 sprite.spriteFrame = frame;
             });
         }
+    }
+
+    private _dropRowAvatar(entry: { row: Node; requested: boolean }): void {
+        if (!entry.requested) return;
+        entry.requested = false;
+        const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
+        if (!sprite) return;
+        sprite.spriteFrame = null;
+        dropBorrow(sprite.node);
     }
 
     /** 一列佔的高度（含列距），用實際尺寸算 */
@@ -767,7 +785,9 @@ export class GeneralListComposite extends CompositePanel {
             if (!sortKey) continue;
             const lbl  = colNode.getComponent(Label);
             if (!lbl)  continue;
-            const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
+            const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
+            // 五維欄頭走鍵（版面檔寫的是繁中）
+            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
             } else {
@@ -1094,6 +1114,7 @@ export class GeneralListComposite extends CompositePanel {
         const pending = this._retirementFlow.retire();
         this._refreshRetirementToolbar();
         const outcome = await pending;
+        if (!this.isValid) return;
         if (outcome === 'retired') {
             const owned = new Map(services().session.roster.map(g => [g.id, g]));
             this._allGenerals = this._allGenerals.map(g => owned.get(g.id) ?? g);
@@ -1104,6 +1125,7 @@ export class GeneralListComposite extends CompositePanel {
                 services().event.emit(RETIRE_REVIEW_OPEN_EVENT, payload);
             }
         }
+        if (!this.isValid) return;
         this._refreshRetirementToolbar();
     }
 
@@ -1358,7 +1380,9 @@ export class GeneralListComposite extends CompositePanel {
             const response = await services().npcDialogue.requestDialogue(dialogueRequest);
             // 非降級的 AI 台詞存進本機快取：之後點該武將頭像會優先說這句（PROG-2-9885）
             if (!response.fallbackUsed) sharedNpcDialogueCache.put(dialogueRequest, response, Date.now());
-            this._setNpcDialogueHint(response.text);
+            // 生成句同一道年齡閘
+            const spoken = isLineBlockedFor(response.generalId, response.text) ? '' : response.text;
+            this._setNpcDialogueHint(spoken);
             this._setNpcDialogueProvider(this._npcDialogueProviderButtonText(response, requestedModelPreset));
             const presetMismatch = response.llmModelPreset !== requestedModelPreset;
             const presetWarning = presetMismatch ? [`preset-mismatch:${requestedModelPreset}->${response.llmModelPreset ?? 'missing'}`] : [];
@@ -1380,7 +1404,7 @@ export class GeneralListComposite extends CompositePanel {
                     fallbackUsed: response.fallbackUsed,
                 });
             }
-            services().event.emit('SHOW_TOAST', { message: response.text, duration: 4 });
+            if (spoken) services().event.emit('SHOW_TOAST', { message: spoken, duration: 4 });
             if (!response.fallbackUsed) {
                 void applyInsightFromDialogue(response.generalId, response.text, this._npcDialogueSelectedGeneral.name ?? response.generalId);
             }

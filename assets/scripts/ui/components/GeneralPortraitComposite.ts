@@ -31,6 +31,7 @@ export class GeneralPortraitComposite extends CompositePanel {
         }
 
         await this._loadAndDisplayPortrait(portraitPath, generalName);
+        if (!this.isValid) return;
 
         this.node.active = true;
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);

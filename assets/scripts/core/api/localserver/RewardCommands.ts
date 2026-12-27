@@ -23,7 +23,7 @@ import {
     findBundle, findPool, type RewardBundleDef, type RewardConfigV1, type RewardEffectDef, type RewardPoolDef, type RewardPresentationDef,
 } from '../../../shared/reward/RewardConfig';
 import {
-    capLoss, emptyRewardMeta, planBundle, REWARD_GRANT_LIMIT, REWARD_SEED_PURPOSE, rewardRollOutput, rewardRollSeedHex, rollPool, scaleEffect,
+    capLoss, emptyRewardMeta, planBundle, REWARD_SEED_PURPOSE, rewardRollOutput, rewardRollSeedHex, rollPool, scaleEffect, trimGrants,
     type RewardMeta, type RewardPlanItem,
 } from '../../../shared/reward/RewardRules';
 import type { HandlerContext, HandlerOutcome, LocalApiAdapter } from './LocalApiAdapter';
@@ -298,7 +298,8 @@ export function registerRewardCommands(adapter: LocalApiAdapter, getPorts: () =>
         meta: RewardMeta, key: string, kind: 'pool' | 'bundle', refId: string, result: RewardGrantResult,
         extra: Partial<RewardMeta>,
     ): void => {
-        const grants = [...meta.grants, { key, kind, refId, result: result as unknown as Record<string, unknown> }].slice(-REWARD_GRANT_LIMIT);
+        // 紀錄接在「現在」的帳本後面：指令執行中遊戲端同步寫的紀錄（阿米名帖）不可被舊快照蓋掉
+        const grants = trimGrants([...authorityOf().meta().grants, { key, kind, refId, result: result as unknown as Record<string, unknown> }]);
         authorityOf().setMeta({ ...meta, ...extra, v: 1, seq: meta.seq + 1, grants });
     };
 

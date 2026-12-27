@@ -892,7 +892,7 @@ export class LoadingScene extends Component {
     private _formatGachaError(err: unknown): string {
         const raw = err instanceof Error ? err.message : String(err);
         return raw
-            .replace(/^gems\b/, '🔹 鑽石')
+            .replace(/^gems\b/, '🔹 靈玉')
             .replace(/^gold\b/, '🪙 黃金')
             .replace(/^tickets\b/, '🎫 召喚券');
     }

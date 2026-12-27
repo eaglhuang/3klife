@@ -1,0 +1,137 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "91cf0486-6cfa-4323-8d07-773a5153ba4f",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "57b2b": {
+      "importer": "texture",
+      "uuid": "91cf0486-6cfa-4323-8d07-773a5153ba4f@57b2b",
+      "displayName": "yellow_dog_chibi",
+      "id": "57b2b",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "linear",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "91cf0486-6cfa-4323-8d07-773a5153ba4f",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "1d730": {
+      "importer": "sprite-frame",
+      "uuid": "91cf0486-6cfa-4323-8d07-773a5153ba4f@1d730",
+      "displayName": "yellow_dog_chibi",
+      "id": "1d730",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 0,
+        "trimY": 0,
+        "width": 384,
+        "height": 512,
+        "rawWidth": 384,
+        "rawHeight": 512,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -192.0,
+            -256.0,
+            0,
+            192.0,
+            -256.0,
+            0,
+            -192.0,
+            256.0,
+            0,
+            192.0,
+            256.0,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            0,
+            512,
+            384,
+            512,
+            0,
+            0,
+            384,
+            0
+          ],
+          "nuv": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "minPos": [
+            -192.0,
+            -256.0,
+            0
+          ],
+          "maxPos": [
+            192.0,
+            256.0,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "91cf0486-6cfa-4323-8d07-773a5153ba4f@57b2b",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "91cf0486-6cfa-4323-8d07-773a5153ba4f@57b2b",
+    "compressSettings": {
+      "useCompressTexture": true
+    }
+  }
+}

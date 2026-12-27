@@ -62,7 +62,18 @@ export interface ShopEntryInput {
 type GameRow = { game: string } | undefined;
 const SHOP_GAMES = (shopGamesJson as unknown as { shops: Record<string, GameRow> }).shops;
 const CONSUME = (lifeShopConsumeJson as { shops: Record<string, unknown> }).shops;
-const STORY = (lifeStorytellerJson as { venues: Record<string, unknown> }).venues;
+/** 聽書規則：lecture=false 不掛「進去講書」；firstYearSeason 有填＝只在第一年新流程的那一季開 */
+export type StorytellerRule = { skillId: string; exp: number; perSeasonLimit: number; lecture?: boolean; firstYearSeason?: number };
+const STORY = (lifeStorytellerJson as { venues: Record<string, StorytellerRule> }).venues;
+let firstYearSeason: () => number | null = () => null;
+/** 大街啟動時掛上：回第一年新流程目前季節（1～4），其他回 null */
+export function setStorytellerSeasonSource(source: () => number | null): void {
+    firstYearSeason = source;
+}
+export function storytellerRuleOf(venueId: string): StorytellerRule | null {
+    const rule = STORY[venueId];
+    return rule && (rule.firstYearSeason === undefined || rule.firstYearSeason === firstYearSeason()) ? rule : null;
+}
 const WORK = lifeWorkshopJson as { enabled: boolean; venues: Record<string, unknown> };
 const TRADE = lifeMarketTradeJson as { enabled: boolean; venues: Record<string, unknown> };
 const BANK = lifeBankExchangeJson as { enabled: boolean; venues: Record<string, unknown> };
@@ -78,7 +89,7 @@ export function shopEntryFlags(venueId: string): {
         stableHere: venueId === 'mkt_horse',
         consume: !!CONSUME[venueId],
         cooking: !!cookingShopOf(cookingShopJson as unknown as CookingShopFile, venueId),
-        story: !!STORY[venueId],
+        story: !!storytellerRuleOf(venueId),
         work: WORK.enabled && !!WORK.venues[venueId],
         trade: TRADE.enabled && !!TRADE.venues[venueId],
         bank: BANK.enabled && !!BANK.venues[venueId],
@@ -103,7 +114,7 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
         if (f.cooking) out.push({ id: 'cooking', kind: 'extra' });
         if (f.story) {
             if (input.hasPerson) out.push({ id: 'story_listen', kind: 'extra' });
-            out.push({ id: 'story_enter', kind: 'extra' });
+            if (storytellerRuleOf(input.venueId)?.lecture !== false) out.push({ id: 'story_enter', kind: 'extra' });
         }
         if (f.work) {
             out.push({ id: 'work_play', kind: 'extra' });

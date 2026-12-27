@@ -1,3 +1,4 @@
+import { guildErrandDone, guildErrandSilver } from '../assets/scripts/core/life/work/GuildErrand';
 import { TestSuite, assert } from './TestRunner';
 import { LIFE_WORK, rollLifeWork, workActSteps, workChances, workPerSeasonOf } from '../assets/scripts/core/life/work/LifeWork';
 import type { LifeWorker } from '../assets/scripts/core/life/work/LifeWork';
@@ -17,7 +18,7 @@ import enterRequestJson from '../i18n-requests/life-workbtn-1224.json';
 import { LIFE_WORK_ENTER_ZH } from '../assets/scripts/ui/life/cocos/LifeWorkZh';
 import { playButtonKey, workEnterText, workWageText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
 
-const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery', 'out_ferry', 'mkt_pharmacy'];
+const VENUES = ['mkt_smithy', 'mkt_tavern', 'mkt_teahouse', 'mkt_grocery', 'out_ferry', 'mkt_pharmacy', 'mkt_guild'];
 const who = (generalId: string, personality: LifeWorker['personality'], level = 0): LifeWorker => ({ generalId, personality, levelOf: () => level });
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
 const slice = (personalGold: Record<string, number> = {}): EconomySaveSlice => ({ treasury: { gold: 500, grain: 7 }, personalGold });
@@ -41,7 +42,7 @@ function shop(purse: LifePurse) {
 export function createLifeWorkSuite(): TestSuite {
     const suite = new TestSuite('LifeWork');
 
-    suite.test('資料：六家店（含採藥）、三種結果都有台詞與動作，動作片段與技能都存在', () => {
+    suite.test('資料：七處（含採藥、行會）、三種結果都有台詞與動作，動作片段與技能都存在', () => {
         assert.equals(Object.keys(LIFE_WORK.jobs).sort().join(), VENUES.slice().sort().join());
         const clips = (clipsJson as { clips: Record<string, unknown> }).clips;
         const catalog = JSON.stringify(catalogJson);
@@ -58,6 +59,34 @@ export function createLifeWorkSuite(): TestSuite {
             assert.equals(steps.reduce((n, st) => n + st.sec, 0) <= 3, true, `${act} 超過 3 秒`);
         }
         for (const q of LIFE_WORK.quirks) assert.equals(!!LIFE_WORK.lines[`life.work.quirk.${q.id}`], true, `${q.id} 缺台詞`);
+    });
+
+    suite.test('行會雜差：第一年春夏開放、發薪前也能做、付家族銀兩；其他店照舊要等發薪', () => {
+        assert.equals(guildErrandSilver(true, 1), 15);
+        assert.equals(guildErrandSilver(true, 2), 20);
+        assert.equals(guildErrandSilver(true, 3), null);
+        assert.equals(guildErrandSilver(false, 1), null);
+        let family = 0;
+        let quota = emptyPracticeQuota();
+        let silver: number | null = 15;
+        const desk = new LifeWorkDesk({
+            purse: economy(null).purse, rng: () => 0.99, isBusy: () => false, quota: () => quota,
+            commit: (_g, _s, _e, q) => { quota = q; },
+            errand: { silver: () => silver, pay: (n) => { family += n; return true; } },
+        });
+        const req = { venueId: 'mkt_guild', worker: who('zhao-yun', 'Loyal'), seasonKey: '1-1' };
+        const out = desk.work(req);
+        assert.equals(out.ok && out.result.gold, 15);
+        assert.equals(family, 15);
+        assert.equals(quota.counts['zhao-yun'], 1);
+        assert.isTrue(guildErrandDone(quota, '1-1'));
+        assert.equals(desk.work(req).ok, false);
+        assert.equals(desk.blockOf({ ...req, worker: who('ma-chao', 'Brave') }), 'quota');
+        assert.equals(family, 15);
+        assert.equals(desk.blockOf({ ...req, seasonKey: '1-2' }), null);
+        assert.equals(desk.blockOf({ ...req, venueId: 'mkt_smithy' }), 'closed');
+        silver = null;
+        assert.equals(desk.blockOf(req), 'no_job');
     });
 
     suite.test('店門打工鈕：全域工錢範圍與剩餘次數寫在整句裡', () => {

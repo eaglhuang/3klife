@@ -3,7 +3,7 @@
  * 量測：舊版每次 _redraw 逐像素 JS 算圖（每像素配置物件）且貼圖不釋放，開畫面時主執行緒卡 2~4 秒。
  */
 import { Color, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
-import { GradientBackground } from '../assets/scripts/ui/components/GradientBackground';
+import { GradientBackground, clearGradientCacheForTest, gradientCacheSizeForTest } from '../assets/scripts/ui/components/GradientBackground';
 import { TestSuite, assert } from './TestRunner';
 
 function prepare(): { uploads: Uint8Array[] } {
@@ -58,15 +58,17 @@ export function createGradientBackgroundCacheSuite(): TestSuite {
         assert.equals(sprite.spriteFrame, frame, '同一張圖');
     });
 
-    suite.test('參數或尺寸改變會換圖；舊圖沒人用也不會被誤銷毀', () => {
+    suite.test('參數或尺寸改變會換圖；舊圖沒人用就銷毀，改回原參數重新算一張', () => {
         prepare();
+        clearGradientCacheForTest();
         const { gradient, sprite } = make(160, 160);
         gradient.setLinearGradient(180, [{ color: RED, offset: 0 }, { color: BLUE, offset: 1 }]);
         const first = sprite.spriteFrame;
         gradient.setLinearGradient(90, [{ color: RED, offset: 0 }, { color: BLUE, offset: 1 }]);
         assert.notEquals(sprite.spriteFrame, first, '角度不同換圖');
         gradient.setLinearGradient(180, [{ color: RED, offset: 0 }, { color: BLUE, offset: 1 }]);
-        assert.equals(sprite.spriteFrame, first, '改回原參數取回快取的同一張');
+        assert.isTrue(sprite.spriteFrame instanceof SpriteFrame, '改回原參數有新圖');
+        assert.equals(gradientCacheSizeForTest(), 1, '舊圖已銷毀離開快取，只剩目前這張');
     });
 
     suite.test('像素結果：線性 90 度漸層左紅右藍，圓角外側透明、內側不透明', () => {

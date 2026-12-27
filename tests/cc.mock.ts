@@ -12,6 +12,9 @@ export class Vec3 {
     clone(): Vec3 {
         return new Vec3(this.x, this.y, this.z);
     }
+    multiplyScalar(k: number): this { this.x *= k; this.y *= k; this.z *= k; return this; }
+    add(o: Vec3): this { this.x += o.x; this.y += o.y; this.z += o.z; return this; }
+    lerp(to: Vec3, t: number): this { this.x += (to.x - this.x) * t; this.y += (to.y - this.y) * t; this.z += (to.z - this.z) * t; return this; }
 }
 export class Color {
     constructor(public r = 255, public g = 255, public b = 255, public a = 255) {}
@@ -320,6 +323,8 @@ export const game = { totalTime: 0, frameTime: 16 };
 /** 螢幕替身（OutingPanel 讀 devicePixelRatio） */
 export const screen = { devicePixelRatio: 1, windowSize: { width: 412, height: 892 } };
 
+export const macro = { CLEANUP_IMAGE_CACHE: false };
+export const dynamicAtlasManager = { enabled: true, maxAtlasCount: 5 };
 export const sys = {
     isBrowser: false,
     isMobile: false,
@@ -478,6 +483,7 @@ export class EventTouch {
     getUILocation(): Vec2 {
         return new Vec2(0, 0);
     }
+    getUIDelta(): Vec2 { return new Vec2(0, 0); }
 }
 export class EventMouse {
     getUILocation(): Vec2 { return new Vec2(0, 0); }

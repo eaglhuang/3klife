@@ -19,40 +19,6 @@
     "height": 48,
     "children": [
       {
-        "type": "panel",
-        "name": "InfoRow",
-        "active": false,
-        "widget": {
-          "left": 0,
-          "right": 0
-        },
-        "height": 36,
-        "layout": {
-          "type": "horizontal",
-          "spacing": 12,
-          "paddingLeft": 24,
-          "paddingRight": 24
-        },
-        "children": [
-          {
-            "type": "label",
-            "name": "CostLabel",
-            "id": "costLabel",
-            "width": 180,
-            "height": 28,
-            "styleSlot": "deploy.label.cost"
-          },
-          {
-            "type": "label",
-            "name": "HintLabel",
-            "id": "hintLabel",
-            "width": 300,
-            "height": 28,
-            "styleSlot": "deploy.label.hint"
-          }
-        ]
-      },
-      {
         "type": "container",
         "name": "Toast",
         "id": "toastContainer",

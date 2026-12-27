@@ -12,6 +12,7 @@ export class ArrowShotView {
   private readonly pool: ArrowSlot[] = [];
   private readonly queue = new PendingArrowQueue();
   private frame: SpriteFrame | null = null;
+  private disposed = false;
   /** 載入失敗會重試到上限；超過上限才記一次警告並放棄（不再靜默） */
   private loadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
   private loadAttempts = 0;
@@ -75,18 +76,31 @@ export class ArrowShotView {
     slot.node.active = true;
   }
 
+  /** 戰場結束：自己 new 的貼圖要自己銷毀 */
+  public dispose(): void {
+    this.disposed = true;
+    this.queue.clear();
+    const texture = this.frame?.texture;
+    this.frame?.destroy();
+    texture?.destroy();
+    this.frame = null;
+    this.loadState = 'idle';
+  }
+
   private ensureLoaded(): void {
-    if (this.loadState !== 'idle') return;
+    if (this.disposed || this.loadState !== 'idle') return;
     const bundle = assetManager.getBundle('vfx_core');
     if (!bundle) return; // bundle 還沒載好：不算失敗，箭先排隊
     this.loadState = 'loading';
     this.loadAttempts++;
     bundle.load(ATTACK_ARROW_TEXTURE_PATH, ImageAsset, (err, image) => {
+      if (this.disposed) return;
       try {
         if (err || !image) throw err ?? new Error('arrow texture missing');
         const texture = new Texture2D();
         texture.image = image;
         const frame = new SpriteFrame();
+        frame.packable = false; // 不進動態合圖：銷毀時才不會連共用合圖一起毀
         // 先設 texture 再設 rect，否則 rect 會被重設
         frame.texture = texture;
         frame.rect = new Rect(0, 0, image.width, image.height);

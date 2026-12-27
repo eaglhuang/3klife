@@ -25,6 +25,7 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
     'life.work.send.mood.drunk': '心情：喝醉了',
     'life.work.left': '本季還能打工 {0} 次',
     'life.work.pay': '{0}領到工錢 {1} 金，收進私房錢',
+    'life.work.errand.pay': '{0}領到工錢 {1} 銀兩，收進家裡',
     'life.work.grade.great': '做得漂亮',
     'life.work.grade.ok': '中規中矩',
     'life.work.grade.flop': '搞砸了',
@@ -40,6 +41,8 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
 export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
     'life.work.enter.left': '打工賺錢\n工錢{0}金 剩{1}次',
     'life.work.enter.nobody': '打工賺錢 工錢{0}金\n要有家臣在店裡',
+    'life.work.errand.enter.left': '打工賺錢\n工錢{0}銀兩 剩{1}次',
+    'life.work.errand.enter.nobody': '打工賺錢 工錢{0}銀兩\n要有家臣在店裡',
 };
 
 /** 打工小事件資料用的工作中文名（鍵＝life-general-work.json 的工作代號） */

@@ -9,7 +9,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { localizeTallyCardLabels } from '../shared/TallyCardLabels';
 import type { BattleController } from '../controllers/BattleController';
-import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
+import { buildBattleHandLoadout, configureBondMorale, buildOrderLoyalty, buildTacticSummary, buildUltimateSkills, resolveBattleSortieInput, neighborFoodLine, createGeneral, loadEncounter, loadEnemyScale, playerPowerOfGeneral } from './BattleSceneLoader';
 import { buildSceneGambitSummary } from './BattleSceneGambitSummary';
 import { BATTLE_TURN_FLOW_TIMING } from './BattlePresentationTiming';
 import type { IBattleEntryParams } from '../../shared/BattleEntryParams';
@@ -104,6 +104,8 @@ export class BattleSceneFlow {
     );
     // 基本兵種出兵成本＋統率士氣（1227-b）：正式對局開始時決定
     ctrl.applyBasicTroopRules();
+    // 第一年黃巾關保護：敵方布陣與出征帳本之前套用
+    ctrl.configureStageProtection(services().session.stageProtectionFor(encounter));
     // 盟軍援軍（PROG-2-12169）：initBattle 會清掉，再戰要補回
     if (battleParams?.allyAid && !battleParams.tutorial) ctrl.configureAllyAid({ generalName: battleParams.allyAid.generalName, troop: battleParams.allyAid.troop as TroopType, ref: battleParams.allyAid.ref });
     // 夜襲視野（PROG-2-2132）：initBattle 會清掉，再戰要依關卡主題補回
@@ -121,7 +123,7 @@ export class BattleSceneFlow {
     const weatherSchedule = battleParams?.weatherSchedule ?? encounter?.weatherSchedule;
     if (weatherSchedule) ctrl.setWeatherSchedule(weatherSchedule);
     // 名冊武將出戰：部署改扣出征軍勢與糧草（PROG-2-0070）
-    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource);
+    const sortie = resolveBattleSortieInput(pg, battleParams?.entrySource, encounter);
     if (sortie) ctrl.configureSortie({ ...sortie.input, scenePresetId: scenePresetIdOf(encounter?.battleKind) }, { preview: sortie.preview });
     ctrl.configureOrderLoyalty(buildOrderLoyalty(pg));
     // 手牌虎符與出戰名單：與首次開戰共用 buildBattleHandLoadout（PROG-2-10490），不再沿用開戰前的狀態
@@ -148,7 +150,7 @@ export class BattleSceneFlow {
     hud?.setEnemyName(eg.name);
     hud?.setBattleEnvironment?.(ctrl.state.weather, services().session.gameTime.currentSeason);
     // 守城戰我方城寨血條（PROG-2-9430）：再戰一次也照守方顯示
-    hud?.setDefenseFortressBarVisible?.(ctrl.state.siegeDefender === Faction.Player, ctrl.state.playerFortressMaxHp);
+    hud?.setDefenseFortressBarVisible?.(ctrl.playerFortressAtRisk, ctrl.state.playerFortressMaxHp);
     hud?.setFortressHp(Faction.Player, ctrl.state.playerFortressHp);
     hud?.refresh(
       snap.turn,
@@ -163,12 +165,21 @@ export class BattleSceneFlow {
     const battleLogPanel = this.ctx.getBattleLogPanel();
     battleLogPanel?.clear();
     appendLogTr(battleLogPanel, 'battle.log.restart', '重新開始：第 {0} 回合，糧草 {1}', snap.turn, snap.playerFood);
+    if (sortie?.neighborFood) {
+      battleLogPanel?.append(neighborFoodLine());
+      deployRuntime?.showToast(neighborFoodLine());
+    }
     for (const line of openingAiLogLinesOf(egId, eg.name, difficulty)) battleLogPanel?.append(line);
     // 照軍師建議再戰（PROG-2-9712）：開場把提醒寫進戰報並跳提示
     const tip = consumeBattleTip();
     if (tip) {
       battleLogPanel?.append(tip);
       deployRuntime?.showToast(tip);
+    }
+    if (ctrl.openingEngineerThreat) {
+      const hint = battleTr('battle.stage.engineer_hint', '工兵在拆寨，先攔住他們！');
+      battleLogPanel?.append(hint);
+      deployRuntime?.showToast(hint, 5);
     }
     this.presentSceneGambitFeedback();
     this.ctx.getBoardRenderer()?.setDeployHintFaction(Faction.Player);

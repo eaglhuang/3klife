@@ -13,6 +13,7 @@
  *
  * Unity 對照：像 AI 的 Loadout Picker，從背包清單挑一張最適合自己的卡。
  */
+import { ratingTallyMods } from './TallyRarityBonus';
 import type { TigerTallyCard } from '../models/TigerTallyCard';
 import { BATTLE_POWER_CONSTANTS, type AptitudeGrade } from './BattlePowerRating';
 import { readCardStarState } from './TigerTallyStar';
@@ -39,8 +40,9 @@ function aptitudeEfficiency(general: AiTallyGeneral, troopType: string | undefin
 export function scoreTallyForAi(general: AiTallyGeneral, tally: TigerTallyCard): number {
     const star = readCardStarState(tally).star;
     return aptitudeEfficiency(general, tally.troopType)
-        * BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality]
-        * (1 + star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR);
+        * ratingTallyMods(tally.quality, star,
+            BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality],
+            1 + star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR);
 }
 
 /** 挑一張虎符；共鳴優先，否則取最高分；沒有可選時回 null */

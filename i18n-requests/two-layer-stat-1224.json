@@ -5,7 +5,7 @@
       "key": "ui.general.stat.capped",
       "zhTW": "滿",
       "screen": "general",
-      "maxWidth": 1,
+      "maxWidth": 2,
       "note": "能力值超過上限被截住時，數字旁的小字。"
     }
   ]

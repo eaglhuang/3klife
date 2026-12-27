@@ -1,5 +1,5 @@
 {
- "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。判斷不出來的見 docs/reports/unknown-faction-list.md。",
+ "_note": "名冊（rival-rosters.json）沒列到、但依親屬或主從屬於某勢力的人；勢力滅亡前不在玩家的城。已在玩家麾下的照常出現（名單不濾自己人）。nation 為 none／名冊沒有的勢力＝一直不上街。",
  "members": {
   "cao-hua": {
    "nation": "wei",
@@ -108,6 +108,26 @@
   "dong-bai": {
    "nation": "dongzhuo",
    "why": "祖父：董卓"
+  },
+  "zou-shi": {
+   "nation": "zhangxiu",
+   "why": "張濟遺孀，歸張繡"
+  },
+  "xiahou-shi": {
+   "nation": "wei",
+   "why": "曹操陣營（總PM 12/27 裁定歸曹）"
+  },
+  "tang-ji": {
+   "nation": "none",
+   "why": "總PM 裁定暫不上街"
+  },
+  "zhang-ning": {
+   "nation": "none",
+   "why": "總PM 裁定暫不上街"
+  },
+  "cai-yan": {
+   "nation": "none",
+   "why": "總PM 裁定暫不上街"
   }
  }
 }

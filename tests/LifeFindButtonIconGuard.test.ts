@@ -21,7 +21,7 @@ export function createLifeFindButtonIconGuardSuite(): TestSuite {
 
     suite.test('白瓷套上找人鈕時保留 Icon（keep），不會被隱藏', () => {
         const line = SCENE_SRC.split('\n').find((l) => l.indexOf('MaterialPlate.attach(this.findBtn.node') >= 0) ?? '';
-        assert.isTrue(line.indexOf("keep: ['Icon']") >= 0, '找人鈕 attach 帶 keep Icon');
+        assert.isTrue(/keep: \[[^\]]*'Icon'/.test(line), '找人鈕 attach 帶 keep Icon');
     });
 
     return suite;

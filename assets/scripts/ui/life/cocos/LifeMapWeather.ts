@@ -1,37 +1,20 @@
 /**
  * LifeMapWeather — 天氣粒子掛到全城圖、市井街與戶外大街（畫面用 AmbientWeatherLayer，不收觸控）
  *
- * 天氣選用規則與大廳同一套：出身地州別＋遊戲季節＋當天日期；網址 ?weather= 可指定。
+ * 天氣取自 ui/life/LifeSkyWeather（大廳、大街、分區、出巡同一份）。
  * 節點掛在呼叫端的內容層底下，換頁重畫時跟著整層拆掉。
  */
 import { Node } from 'cc';
-import { parseForcedWeather, resolveAmbientPlan } from '../../../core/systems/AmbientWeatherFx';
 import type { AmbientKind } from '../../../core/systems/AmbientWeatherFx';
-import { deriveHallWeather, hallWeatherDateKey, hallWeatherProvince } from '../../../core/systems/HallWeather';
 import { AmbientWeatherLayer } from '../../components/AmbientWeatherLayer';
-import { FESTIVAL_WEATHER, lifeFestivalOf } from '../LifeFestival';
+import { skyWeather } from '../LifeSkyWeather';
+import type { MapWeatherState } from '../LifeSkyWeather';
 import { newUiNode } from './LifeUiKit';
 
-export interface MapWeatherState {
-    /** 遊戲季節 1~4 */
-    readonly seasonIndex: number;
-    /** 出身地（GameSession.playerHallMapSeat） */
-    readonly seatId: string | null;
-    /** 遊戲年份；有給才算節慶 */
-    readonly gameYear?: number;
-    /** 本季內時段序號；不給當作季初 */
-    readonly slotSeq?: number;
-}
+export type { MapWeatherState };
 
 export function mapWeatherEffects(state: MapWeatherState, now: Date, search: string | null): readonly AmbientKind[] {
-    const dateKey = hallWeatherDateKey(now);
-    const { seasonIndex, seatId } = state;
-    const forced = parseForcedWeather(search);
-    // 節慶天氣最高優先（網址 ?weather= 是測試用，仍可蓋過）
-    const festival = forced === null && state.gameYear !== undefined ? lifeFestivalOf(state.gameYear, seasonIndex, now, state.slotSeq ?? 0) : null;
-    if (festival) return FESTIVAL_WEATHER[festival];
-    const weather = deriveHallWeather({ province: hallWeatherProvince(seatId), seasonIndex, dateKey });
-    return resolveAmbientPlan({ weather, seasonIndex, dateKey, forced }).effects;
+    return skyWeather(state, now, search).effects;
 }
 
 /** 大街此刻畫面上有沒有下雨；作息躲雨與畫面粒子同一份結果 */
@@ -51,22 +34,26 @@ export function mountMapWeather(parent: Node, effects: readonly AmbientKind[], w
 /** 大街上帶字的層：天氣要疊在它們下面 */
 const STREET_TEXT_LAYERS: readonly string[] = ['Names', 'BuildingSigns', 'LongStreetPlates', 'PasserbyTalk', 'Actors'];
 
-/** 戶外大街的天氣層：同一時間最多一個；不顯示時整個拆掉 */
+/** 戶外大街的天氣層（天氣與節慶布置共用）：同一時間最多一個；不顯示只關 active，不拆節點 */
 export class StreetWeather {
     private node: Node | null = null;
-    private key = '';
+    private key: string | null = null;
 
-    /** key 沒變就沿用；show 為 false 時拆掉 */
+    /** 不顯示＝節點 active=false 保留；key（季節、天氣、節日、尺寸）變了才重建；顯示時回傳節點 */
     public sync(show: boolean, key: string, build: () => Node | null): Node | null {
-        const want = show ? key : '';
-        if (want !== this.key) {
+        if (!show) {
+            if (this.node?.isValid) this.node.active = false;
+            return null;
+        }
+        if (key !== this.key) {
             if (this.node?.isValid) {
                 this.node.removeFromParent();
                 this.node.destroy();
             }
-            this.key = want;
-            this.node = want ? build() : null;
+            this.key = key;
+            this.node = build();
         }
+        if (this.node?.isValid) this.node.active = true;
         return this.node;
     }
 }

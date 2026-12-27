@@ -1,0 +1,8 @@
+{
+  "task": "guide-age-note-1228b",
+  "translations": {
+    "en": { "ui.nurture.rite.enrollment_age_note": " (Can fight after nurture and academy graduation)" },
+    "ja": { "ui.nurture.rite.enrollment_age_note": "（育成と学府卒業の後に出陣可能）" },
+    "zh-CN": { "ui.nurture.rite.enrollment_age_note": "（培育、学府结业后才能出战）" }
+  }
+}

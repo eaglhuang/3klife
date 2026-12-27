@@ -22,11 +22,11 @@ const all = (n: LayoutNode, out: LayoutNode[] = []): LayoutNode[] => {
     return out;
 };
 
-/** 設計稿 body[data-title="legacy"] 時要隱藏的 .t-survival 文字（三國志・生存 版本）。 */
+/** 設計稿的 .t-survival 文字（三國志・生存 版本）：版面已刪除，不得再出現。 */
 const SURVIVAL_TEXTS = ['三國志・生存', '生', 'THREE KINGDOMS · SURVIVAL'];
 
 export function createTitleScreenLayoutSuite(): TestSuite {
-    const suite = new TestSuite('標題畫面開始按鈕置中、隱藏另一版名稱 PROG-2-2229');
+    const suite = new TestSuite('標題畫面開始按鈕置中、不帶另一版名稱 PROG-2-2229');
 
     for (const file of ['title-screen.json', 'title-screen.layout.json']) {
         suite.test(`${file}：開始遊戲按鈕水平置中，不再把左邊緣放在畫面中央`, () => {
@@ -46,12 +46,10 @@ export function createTitleScreenLayoutSuite(): TestSuite {
             assert.equals('', bad.join(','));
         });
 
-        suite.test(`${file}：三國志・生存 版本的文字預設隱藏，三國傳承 版本保留顯示`, () => {
+        suite.test(`${file}：三國志・生存 版本的文字不在版面，三國傳承 版本保留顯示`, () => {
             const nodes = all(load(file).root);
             for (const text of SURVIVAL_TEXTS) {
-                const hit = nodes.find(n => n.text === text);
-                assert.isTrue(!!hit, `找不到「${text}」`);
-                assert.equals(false, hit!.active, `「${text}」應隱藏`);
+                assert.isFalse(nodes.some(n => n.text === text), `「${text}」不該在版面`);
             }
             for (const text of ['三國傳承', '傳', 'THREE KINGDOMS · LEGACY', '開始遊戲']) {
                 const hit = nodes.find(n => n.text === text);

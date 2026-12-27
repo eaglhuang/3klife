@@ -33,50 +33,39 @@ const EDGE_TEXTURE_MAX_SIDE = 1024;
 
 /**
  * 漸層貼圖共用快取（PROG-2-9800）：同參數同尺寸的底板只算一次、多個節點共用同一張 SpriteFrame。
- * 量測：每次 _redraw 都在 JS 逐像素算圖（1:1 圓角貼圖最大 1024 邊），開一個畫面連畫十幾次，主執行緒卡 2~4 秒，
- * 且每次新建的 Texture2D 從不釋放。現在：參數沒變不重畫、相同參數共用貼圖、無人使用的貼圖超過預算才依最久未用淘汰。
+ * 引用計數：節點銷毀或參數改變時放掉使用數；沒有任何節點使用時立刻銷毀 SpriteFrame 與底層 Texture2D。
  */
 interface GradientCacheEntry {
     frame: SpriteFrame;
-    bytes: number;
     users: number;
-    lastUsed: number;
 }
-const GRADIENT_CACHE_IDLE_BYTES = 48 * 1024 * 1024;
 const gradientCache = new Map<string, GradientCacheEntry>();
-let gradientCacheClock = 0;
 
 /** 單元測試用：清空共用貼圖快取，讓同參數能重新算圖 */
 export function clearGradientCacheForTest(): void {
     gradientCache.clear();
 }
 
-function releaseGradientEntry(key: string | null): void {
-    if (!key) return;
-    const entry = gradientCache.get(key);
-    if (!entry) return;
-    entry.users = Math.max(0, entry.users - 1);
-    entry.lastUsed = ++gradientCacheClock;
-    trimGradientCache();
+/** 單元測試用：目前快取中仍存活的貼圖數（一鍵一張） */
+export function gradientCacheSizeForTest(): number {
+    return gradientCache.size;
 }
 
-/** 只淘汰「沒有任何節點使用」的貼圖，使用中的永遠保留；超過閒置預算才動手 */
-function trimGradientCache(): void {
-    let idleBytes = 0;
-    for (const entry of gradientCache.values()) {
-        if (entry.users === 0) idleBytes += entry.bytes;
-    }
-    if (idleBytes <= GRADIENT_CACHE_IDLE_BYTES) return;
-    const idle = Array.from(gradientCache.entries())
-        .filter(([, entry]) => entry.users === 0)
-        .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
-    for (const [key, entry] of idle) {
-        if (idleBytes <= GRADIENT_CACHE_IDLE_BYTES) break;
-        gradientCache.delete(key);
-        idleBytes -= entry.bytes;
-        const texture = entry.frame.texture as { destroy?: () => unknown } | null;
-        try { entry.frame.destroy?.(); texture?.destroy?.(); } catch { /* 引擎已清掉就算了 */ }
-    }
+function destroyGradientFrame(frame: SpriteFrame): void {
+    const texture = frame.texture as { destroy?: () => unknown } | null;
+    try { frame.destroy?.(); texture?.destroy?.(); } catch { /* 引擎已清掉就算了 */ }
+}
+
+/** 放掉一個使用者；使用數歸零就從快取移除並銷毀貼圖。回傳這次是否銷毀了貼圖 */
+function releaseGradientEntry(key: string | null): boolean {
+    if (!key) return false;
+    const entry = gradientCache.get(key);
+    if (!entry) return false;
+    entry.users = Math.max(0, entry.users - 1);
+    if (entry.users > 0) return false;
+    gradientCache.delete(key);
+    destroyGradientFrame(entry.frame);
+    return true;
 }
 
 /** 本次算圖用的暫存：避免逐像素配置 Color／陣列 */
@@ -142,8 +131,10 @@ export class GradientBackground extends Component {
 
     onDestroy(): void {
         this.node.off(Node.EventType.SIZE_CHANGED, this._redraw, this);
-        releaseGradientEntry(this._cacheKey);
+        const destroyed = releaseGradientEntry(this._cacheKey);
         this._cacheKey = null;
+        // 貼圖已銷毀：不讓 Sprite 留著失效的 SpriteFrame
+        if (destroyed && this._sprite) this._sprite.spriteFrame = null;
     }
 
     public setLinearGradient(angle: number, stops: GradientColorStop[], shape?: GradientBackgroundShapeOptions): void {
@@ -299,12 +290,11 @@ export class GradientBackground extends Component {
         let entry = gradientCache.get(key);
         if (!entry) {
             const frame = this._rasterize(width, height);
-            entry = { frame, bytes: (frame.rect?.width ?? 0) * (frame.rect?.height ?? 0) * 4, users: 0, lastUsed: 0 };
+            entry = { frame, users: 0 };
             gradientCache.set(key, entry);
         }
         // 先佔新的、再放掉舊的：新舊同鍵時使用數不會短暫歸零被淘汰
         entry.users += 1;
-        entry.lastUsed = ++gradientCacheClock;
         releaseGradientEntry(this._cacheKey);
         this._cacheKey = key;
 

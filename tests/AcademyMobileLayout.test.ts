@@ -151,10 +151,10 @@ export function createAcademyMobileLayoutSuite(): TestSuite {
         const four = ['MobileMenu', 'MobileRecord', 'MobileShop', 'MobileRest'].map((n) => bs.find((b) => b.name === n)!);
         for (const b of four) {
             assert.isTrue(b.w >= 56, `${b.name} 寬 ${b.w}`);
-            assert.isTrue(b.size >= 14, `${b.name} 字 ${b.size}`);
+            assert.isTrue((b.size ?? 0) >= 14, `${b.name} 字 ${b.size}`);
         }
         const start = bs.find((b) => b.name === 'MobileDecide')!;
-        assert.isTrue(start.size > Math.max(...four.map((b) => b.size)), '開始上課字要最大');
+        assert.isTrue((start.size ?? 0) > Math.max(...four.map((b) => b.size ?? 0)), '開始上課字要最大');
         assert.isTrue(start.x > Math.max(...four.map((b) => b.x)), '開始上課要最右');
     });
 

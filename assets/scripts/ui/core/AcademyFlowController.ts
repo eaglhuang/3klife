@@ -181,6 +181,7 @@ import { rollKidQuoteTrigger, type AcademyKidQuoteTriggerConfig, type KidQuoteCa
 import type { CollectionDefV1, CollectionStateV1 } from '../../shared/collection/CollectionRules';
 import type { WhimsyUnlockWrite } from '../../shared/collection/AcademyWhimsyCollection';
 import type { GeneralPersonalityType } from '../../core/models/GeneralUnit';
+import { isLineBlockedFor } from '../../core/systems/AdultGate';
 
 const K = 'ui.academy.flow.';
 /** 換法視窗的戰法名稱鍵前綴：套用時由 tacticName 依戰法 id 轉成顯示名（換法元件的名稱走語系鍵） */
@@ -273,6 +274,10 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     /** 收掉目前的快訊（讀取中的提示讀完要收，不留在畫面上） */
     hideToast?(): void;
     // 資料來源
+    /** 第一年改造：還沒開放入學的人（不列入可選名單） */
+    enrollNotYet?(childId: string): boolean;
+    /** 入學名單排序：數字大的排前面，同分維持名冊順序 */
+    enrollPriority?(childId: string): number;
     roster(): readonly AcademyChildLike[];
     /** 舊培育系統對此子嗣的擋因（NurtureService.checkStart(...).reasons） */
     nurtureBlockReasons(childId: string): readonly string[];
@@ -744,7 +749,9 @@ export class AcademyFlowController<H extends AcademyHostLike> {
     public enrollChildren(): AcademyChildLike[] {
         return this._deps.roster().filter((g) => (g.status ?? '').toLowerCase() !== 'dead'
             && (!!g.fate?.choice || !!g.youth || g.adoptSource === 'starter' || !!g.hiddenFlags?.includes('seedling'))
-            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity);
+            && (!g.graduationRating || awaitsAcademy(g as unknown as GeneralConfig)) && !g.captivity
+            && !this._deps.enrollNotYet?.(g.id))
+            .sort((a, b) => (this._deps.enrollPriority?.(b.id) ?? 0) - (this._deps.enrollPriority?.(a.id) ?? 0));
     }
 
     /** 學府籌備名單：找出尚未及冠（未滿 15 歲）且活著、未結業之門生，計算距及冠年數（升冪排序）（PROG-2-9609） */
@@ -1939,7 +1946,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             next = selectAcademyLine(bank, event, personality, { locale, lastLineId: next.lineId });
             if (next.text && rank(next) < rank(pick)) pick = next;
         }
-        if (!pick.text) return false;
+        // 學員未滿 18（或年齡不明）不講標記句
+        if (!pick.text || isLineBlockedFor(snap.childId, pick.text)) return false;
         this._line = pick.text;
         this._lineKind = event.kind;
         this._spoken = [...this._spoken.filter((s) => s !== pick.text), pick.text].slice(-SPOKEN_TEXT_LIMIT);

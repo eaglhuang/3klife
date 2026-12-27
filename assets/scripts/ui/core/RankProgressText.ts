@@ -12,7 +12,8 @@
  */
 import type { OfficerState } from '../../core/systems/OfficerState';
 import type { OfficerTierRow } from '../../core/systems/OfficerTierTable';
-import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
+import { officerDisplayOf, officerRankName } from '../../core/systems/OfficerDisplay';
+import { zhTrOf } from '../../shared/ZhTr';
 import { fillBreedText, type BreedTextLookup } from './BreedingTexts';
 
 /** 開窗固定列數，對應 layout 的 rankRow0~rankRow4 */
@@ -103,14 +104,14 @@ export function rankProgressViewOf(
         return {
             tier: row.tier,
             status,
-            headline: rankText(lookup, 'ui.officer.rank.row', STATUS_MARK[status], row.title, need, currentTag),
+            headline: rankText(lookup, 'ui.officer.rank.row', STATUS_MARK[status], officerRankName(row.tier, row.title, zhTrOf(lookup)), need, currentTag),
             unlockLine: rankText(lookup, 'ui.officer.rank.unlock', unlocks),
         };
     });
     return {
         title: rankText(lookup, 'ui.officer.rank.title'),
         closeLabel: rankText(lookup, 'ui.officer.rank.close'),
-        expLine: officerDisplayOf(state as OfficerState, source.map((row) => ({ tier: row.tier, title: row.title }))).expLabel,
+        expLine: officerDisplayOf(state as OfficerState, source.map((row) => ({ tier: row.tier, title: row.title })), zhTrOf(lookup)).expLabel,
         rows,
     };
 }

@@ -1,0 +1,199 @@
+// @spec-source → 諸侯決策層規格＋存檔格式定稿 §五（舊存檔怎麼補）
+/**
+ * WorldLordSeason — 把存檔裡的勢力和天下資料接上諸侯決策層，走一季（純函式）。
+ * 只在大地圖總開關打開時由 GameSession 呼叫。基本經營收入照舊由 RivalNations 算，這裡不重算。
+ * 還沒接：諸侯打玩家（沒有玩家守城的戰場流程，所以對玩家邦交一律當中立）、事件演出。
+ * Unity 對照：一個無狀態的 SeasonSystem。
+ */
+import rulesJson from '../../../resources/data/lord-brain.v1.json';
+import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
+import rostersJson from '../../../resources/data/rival-rosters.json';
+import geo from '../../../resources/data/world-geo.v1.json';
+import { buildLordSituation } from '../../shared/lords/LordOptions';
+import { lordHash } from '../../shared/lords/LordStamp';
+import { decideLordOrders } from '../../shared/lords/RuleBrain';
+import { planLordSeason, resolvePlayerAttack, resolvePlayerDefense, runLordSeason, type LordWorldEvent } from '../../shared/lords/WorldRules';
+import { citiesOf, PLAYER_LORD_ID, type LordRules, type WorldLord, type WorldState } from '../../shared/lords/WorldState';
+import type { WorldCity, WorldRuler, WorldWar } from '../../shared/lords/WorldTruth';
+import type { NationState, RivalWorld } from '../systems/RivalNations';
+import { allCityIds, buildWorldTableView } from './CityStartOwners';
+import { normalizeWorldSaveFields, type WorldSaveFields } from './WorldTruthSave';
+import { clampResource } from '../systems/ResourceCap';
+
+const RULES = rulesJson as unknown as LordRules;
+const MAP = { roads: geo.roads };
+const PROFILES = personalityJson.nations as unknown as Record<string, { personality?: Record<string, number>; warAnyway?: boolean }>;
+const ROSTERS = rostersJson.nations as unknown as Record<string, { generals: readonly string[] }>;
+/** 舊存檔第一次補守軍：總兵的十分之六平均分到各城（平衡數值，待企劃或使用者定） */
+const BACKFILL_GARRISON_TENTHS = 6;
+
+const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
+
+/** 沒有 worldCities 的存檔：照開局表發城，守軍從各家總兵分出（總兵不變） */
+export function backfillWorldCities(seat: string, nations: readonly NationState[]): Record<string, WorldCity> {
+    const fallen = new Set(nations.filter((n) => n.fallen).map((n) => n.id));
+    const view = buildWorldTableView(seat, fallen);
+    const troops = new Map(nations.map((n) => [n.id as string, n.troops]));
+    const out: Record<string, WorldCity> = {};
+    const given = new Map<string, number>();
+    // 照城 id 排序：除不盡的餘數從第一座起每座補 1，伺服器算得出同一個結果
+    for (const cityId of allCityIds().sort()) {
+        const ownerId = view.cityOwner[cityId] ?? '';
+        const total = troops.get(ownerId);
+        let garrison = 0;
+        if (total !== undefined) {
+            const share = Math.floor((total * BACKFILL_GARRISON_TENTHS) / 10);
+            const count = view.cityCount[ownerId];
+            const index = given.get(ownerId) ?? 0;
+            garrison = Math.floor(share / count) + (index < share % count ? 1 : 0);
+            given.set(ownerId, index + 1);
+        }
+        out[cityId] = { ownerId, garrison };
+    }
+    return out;
+}
+
+/** 空物件也算還沒發過歸屬（開關開著但還沒換季的存檔會寫 {}） */
+export function citiesOrBackfill(saved: WorldSaveFields, seat: string, nations: readonly NationState[]): Readonly<Record<string, WorldCity>> {
+    return saved.worldCities && Object.keys(saved.worldCities).length > 0 ? saved.worldCities : backfillWorldCities(seat, nations);
+}
+
+function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: string, season: number): WorldState {
+    const cities: Record<string, WorldCity> = { ...citiesOrBackfill(saved, seat, nations) };
+    const gone = new Set<string>(nations.filter((n) => n.fallen).map((n) => n.id));
+    for (const [id, c] of Object.entries(cities)) if (gone.has(c.ownerId)) cities[id] = { ownerId: '', garrison: 0 };
+    // 這一季之外被滅的勢力（玩家打掉的）：牠的仗作罷、牠派的援兵撤走；城主表上沒有那座城的仗（壞資料）也作罷
+    const broken = (w: WorldWar): boolean => gone.has(w.attackerId) || gone.has(w.defenderId) || !cities[w.cityId];
+    const worldWars = (saved.worldWars ?? []).map((w): WorldWar => {
+        if (w.outcome !== undefined) return w;
+        if (broken(w)) return { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: gone.has(w.attackerId) || gone.has(w.defenderId) ? 'lordFell' : 'withdrawn' };
+        return { ...w, allies: w.allies.filter((a) => !gone.has(a.lordId)) };
+    });
+    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
+    for (const w of saved.worldWars ?? []) {
+        if (w.outcome === undefined && broken(w)) {
+            for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
+        }
+    }
+    const lords: Record<string, WorldLord> = {};
+    const rulers: Record<string, WorldRuler> = { ...(saved.worldRulers ?? {}) };
+    for (const n of nations) {
+        const officerIds = officerIdsOf(n);
+        lords[n.id] = {
+            id: n.id, troops: Math.max(0, Math.floor(n.troops)), gold: Math.max(0, Math.floor(n.resources?.gold ?? 0)), food: Math.max(0, Math.floor(n.resources?.food ?? 0)),
+            officerIds, fallen: n.fallen === true, playerRelation: 0,
+            personality: PROFILES[n.id]?.personality ?? {}, warAnyway: PROFILES[n.id]?.warAnyway === true,
+        };
+        const first = officerIds.find((o) => saved.worldOfficers?.[o]?.status !== 'dead');
+        if (!rulers[n.id] && first) rulers[n.id] = { rulerId: first, successions: 0 };
+    }
+    return {
+        season, lords, worldCities: cities, worldRulers: rulers,
+        worldWars, worldPacts: saved.worldPacts ?? [],
+        worldLordPlans: saved.worldLordPlans ?? {}, worldOfficers,
+    };
+}
+
+export interface WorldLordSeasonResult {
+    readonly world: RivalWorld;
+    readonly saved: WorldSaveFields;
+    readonly events: readonly LordWorldEvent[];
+}
+
+/** 玩家打下一塊領地時改哪一座城：和玩家的城相鄰者優先，其次照城 id；那家沒有城回 undefined */
+export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string): string | undefined {
+    const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
+    const theirs = Object.keys(cities).filter((id) => cities[id].ownerId === nationId).sort();
+    return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
+}
+
+/** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */
+export function captureForPlayer(
+    world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, nationId: string, officerIds: readonly string[] = [],
+): { saved: WorldSaveFields; cityId?: string } {
+    const before = stateOf(world.nations, saved, seat, season);
+    const cityId = captureTargetCity(before.worldCities, nationId);
+    if (cityId === undefined) return { saved };
+    const { state } = resolvePlayerAttack(before, cityId, true, 0, RULES);
+    const war: WorldWar = {
+        warId: `p${season}-${cityId}`, attackerId: PLAYER_LORD_ID, defenderId: nationId, cityId, startSeason: season, attackerTroops: 0,
+        officerIds: officerIds.slice(0, 3), allies: [], rounds: [], endSeason: season, outcome: 'captured',
+    };
+    return {
+        cityId,
+        saved: normalizeWorldSaveFields({ ...saved, worldCities: state.worldCities, worldOfficers: state.worldOfficers, worldPacts: state.worldPacts, worldWars: [...state.worldWars, war] }),
+    };
+}
+
+/** 被玩家打到一座城都不剩的勢力，勢力表也判滅亡（和天下資料一致）；沒有要改的就原樣回傳 */
+export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): RivalWorld {
+    const beaten = new Set((saved.worldWars ?? []).filter((w) => w.attackerId === PLAYER_LORD_ID && w.outcome === 'captured').map((w) => w.defenderId));
+    const cities = Object.values(saved.worldCities ?? {});
+    if (cities.length === 0) return world; // 城主表缺了或壞了：查不出誰沒有城，不判
+    for (const c of cities) beaten.delete(c.ownerId);
+    if (!world.nations.some((n) => !n.fallen && beaten.has(n.id))) return world;
+    return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
+}
+
+/** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
+export function syncWorldTerritories(world: RivalWorld, saved: WorldSaveFields, seat: string): RivalWorld {
+    const count = new Map<string, number>();
+    for (const c of Object.values(citiesOrBackfill(saved, seat, world.nations))) count.set(c.ownerId, (count.get(c.ownerId) ?? 0) + 1);
+    const want = (n: NationState): number => (n.fallen ? 0 : count.get(n.id) ?? 0);
+    if (world.nations.every((n) => n.territories === want(n))) return world;
+    return { ...world, nations: world.nations.map((n): NationState => (n.territories === want(n) ? n : { ...n, territories: want(n) })) };
+}
+
+/** 命令單亂數的存檔種子：由家族代號算，不另存 */
+export function worldSeed(saveKey: string, season: number): number {
+    return (season + 1) * 7919 + (lordHash(saveKey) % 65536);
+}
+
+/** 把決策層算完的兵、糧、金、滅亡寫回勢力表 */
+function withLords(world: RivalWorld, state: WorldState): RivalWorld {
+    const nations = world.nations.map((n): NationState => {
+        const l = state.lords[n.id];
+        if (!l || n.fallen) return n;
+        return {
+            ...n, troops: l.troops, territories: l.fallen ? 0 : citiesOf(state, n.id).length,
+            ...(n.resources ? { resources: { ...n.resources, gold: clampResource('gold', l.gold), food: clampResource('food', l.food) } } : {}),
+            ...(l.fallen ? { fallen: true, atWar: false, allied: false } : {}),
+        };
+    });
+    return { ...world, nations };
+}
+
+export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
+    const before = stateOf(world.nations, saved, seat, season);
+    const seed = worldSeed(saveKey, season);
+    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
+    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+    return {
+        world: withLords(world, state),
+        // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致
+        saved: normalizeWorldSaveFields({
+            ...saved,
+            worldCities: state.worldCities, worldWars: state.worldWars, worldPacts: state.worldPacts,
+            worldLordPlans: state.worldLordPlans, worldOfficers: state.worldOfficers, worldRulers: state.worldRulers,
+        }),
+        events,
+    };
+}
+
+
+/** 諸侯打玩家城的結果：改天下資料與勢力表；事件（warId、cityId、outcome、season）和換季那份同一種 */
+export function defendForPlayer(
+    world: RivalWorld, saved: WorldSaveFields, seat: string, season: number,
+    warId: string, playerWon: boolean, attackerLoss: number, defenderLoss = 0, keepCity = false,
+): WorldLordSeasonResult {
+    const { state, events } = resolvePlayerDefense(stateOf(world.nations, saved, seat, season), warId, playerWon, attackerLoss, RULES, defenderLoss, keepCity);
+    if (events.length === 0) return { world, saved, events };
+    return {
+        world: withLords(world, state),
+        saved: normalizeWorldSaveFields({
+            ...saved, worldCities: state.worldCities, worldWars: state.worldWars, worldPacts: state.worldPacts,
+            worldLordPlans: state.worldLordPlans, worldOfficers: state.worldOfficers,
+        }),
+        events,
+    };
+}

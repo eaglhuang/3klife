@@ -8,6 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
+import { asAdults } from './AdultFixture';
 import { emptyFunState } from '../assets/scripts/core/fun/FunState';
 import { funLineViolations } from '../assets/scripts/core/fun/FunCommon';
 import {
@@ -132,5 +133,5 @@ export function createFunStageLinesSuite(): TestSuite {
         }
     });
 
-    return suite;
+    return asAdults(suite);
 }

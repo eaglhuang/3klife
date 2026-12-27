@@ -9,6 +9,7 @@
  *
  * Unity 對照：像一個掛在面板上的 TabGroup prefab，兩個 content 用 SetActive 切換。
  */
+import { fullBleedSide } from '../../core/FullBleedInsets';
 import { Button, Graphics, Label, Node, UITransform } from 'cc';
 import { DOJO_BROWSE_ENABLED, DOJO_VISIT_ENABLED, dojoCard, listDojoRows, type DojoBrowseRow, type DojoCard } from '../../../core/api/dojo/DojoBrowseModel';
 import { GeneralArtView } from '../GeneralArtView';
@@ -297,7 +298,7 @@ function paintDojoBrowse(root: Node, body: Node, state: PagesState, width: numbe
         }
     };
     // 內容避開左側功能鈕欄
-    const metrics = lineagePageMetrics(root.getComponent(UITransform)?.width ?? 0, root.getComponent(UITransform)?.height ?? 0);
+    const metrics = lineagePageMetrics(width, root.getComponent(UITransform)?.height ?? 0);
     const titan = resolveMaterialScope(body) === 'titan';
     const ink = titan ? LINEAGE_TITAN_TEXT : lifeColor('lifeInk');
     const left = (metrics.reserve - 0.5) * width;
@@ -492,14 +493,16 @@ function visitCurrentDojo(root: Node): void {
 function render(root: Node): void {
     const state = STATES.get(root);
     if (!state) return;
-    const width = root.getComponent(UITransform)?.width ?? 0;
+    const fullWidth = root.getComponent(UITransform)?.width ?? 0;
+    // 背景鋪滿時底板仍是整寬，其餘照讓出左右安全區後的寬排
+    const width = fullWidth - fullBleedSide() * 2;
     const height = root.getComponent(UITransform)?.height ?? 0;
     const { translate, treeVm, clanName } = state.content;
 
     // 整頁底板（墊在最底層）
-    const sheet = addLineageNode(root, 'LifeSheet', 0, 0, width, height);
+    const sheet = addLineageNode(root, 'LifeSheet', 0, 0, fullWidth, height);
     sheet.setSiblingIndex(0);
-    drawLineageFrame(sheet, width, height, lifeColor('lifeWhite'), lifeColor('lifeMist'));
+    drawLineageFrame(sheet, fullWidth, height, lifeColor('lifeWhite'), lifeColor('lifeMist'));
     dressLineageTitan(sheet, 'panel');
     const textInk = resolveMaterialScope(root) === 'titan' ? LINEAGE_TITAN_TEXT : TEXT_OFF;
 

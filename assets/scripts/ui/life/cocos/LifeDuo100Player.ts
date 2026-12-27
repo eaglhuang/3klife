@@ -2,13 +2,15 @@
  * LifeDuo100Player — 小互動 100 的演出：情境旁白＋兩人手勢與頭上圖示 → 兩顆大按鈕二選一（點旁邊略過）→ 結果泡泡。
  * 走 LifeMiniPlayer 同一個演員介面，街上與店內通用；不改好感、不存檔。
  */
-import { EventTouch, Graphics, Node } from 'cc';
+import { EventTouch, Graphics, Node, Sprite } from 'cc';
 import type { Duo100Item } from '../../../core/life/LifeDuo100';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { setMaterialScope } from '../../core/MaterialPlateLogic';
 import { mountUiButton } from '../../kit/UiButton';
+import { borrowGeneralBust, borrowGeneralPortrait, borrowSharedAncestorIcon } from '../../core/GeneralAvatarLoader';
+import { borrowInto } from '../../core/AvatarBorrows';
 import type { CityEmote } from '../LifeCityQHeadModel';
-import { duo100PoseAt, layoutDuo100Choice } from '../LifeDuo100Stage';
+import { duo100FigureRect, duo100PoseAt, layoutDuo100Choice } from '../LifeDuo100Stage';
 import { REST_POSE } from '../LifeMiniModel';
 import type { ActScript, ActSide } from '../LifeStreetAct';
 import { paintCityEmote } from './LifeCityEmoteArt';
@@ -24,6 +26,8 @@ export interface Duo100PlayerOpts {
     facingA: 1 | -1;
     script: ActScript;
     item: Duo100Item;
+    /** 橫拿選項頁左半放的那位（武將 id） */
+    figureId: string;
     reduceMotion: boolean;
     panel: () => MiniPanelHost;
 }
@@ -152,6 +156,8 @@ export class LifeDuo100Player {
         placeBox(blank, -host.w / 2, -host.h / 2, host.w, host.h);
         blank.on(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
         blank.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; this.stop(); });
+        const figure = duo100FigureRect(host.w, host.h, lay.caption);
+        if (figure) void this.showFigure(root, figure).catch(() => undefined);
         for (let i = 0; i < lay.buttons.length && i < this.o.item.choices.length; i++) {
             const r = lay.buttons[i];
             const c = this.o.item.choices[i];
@@ -161,6 +167,22 @@ export class LifeDuo100Player {
             // kit 的 place 以中心為原點，這裡的 r 是左下角
             btn.place(r.x + r.w / 2, r.y + r.h / 2, r.w, r.h);
         }
+    }
+
+    /** 半身像 → 立繪 → 共用剪影；不接點擊，點它等同點旁邊略過 */
+    private async showFigure(root: Node, r: { x: number; y: number; w: number; h: number }): Promise<void> {
+        const id = this.o.figureId;
+        // 借在面板根節點上：收面板（銷毀）就還
+        const frame = await borrowInto(root, async () => (await borrowGeneralBust(id)) ?? (await borrowGeneralPortrait(id)) ?? (await borrowSharedAncestorIcon(id)));
+        if (!frame || !root.isValid) return;
+        const node = newUiNode('LifeDuoFigure', root);
+        const sprite = node.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.spriteFrame = frame;
+        const size = frame.originalSize;
+        const scale = Math.min(r.w / size.width, r.h / size.height);
+        const w = size.width * scale;
+        placeBox(node, r.x + (r.w - w) / 2, r.y, w, size.height * scale);
     }
 
     private choose(index: number): void {

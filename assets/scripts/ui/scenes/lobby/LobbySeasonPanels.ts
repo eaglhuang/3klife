@@ -3,7 +3,8 @@
  * Moved from LobbyScene.ts; behavior-neutral. State fields and @property stay on LobbyScene and are
  * reached through LobbySeasonPanelsContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
  */
-import { assetManager, AudioClip, Label, Node, tween } from 'cc';
+import { assetManager, AudioClip, Label, Node, Tween, tween, Vec3 } from 'cc';
+import { findUcufNode } from '../../core/UcufNodeLookup';
 import { services } from '../../../core/managers/ServiceLoader';
 import { GAME_SESSION_EVENTS } from '../../../core/managers/GameSession';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
@@ -37,6 +38,8 @@ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/Annua
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+import { withFirstYearZh } from '../../../core/systems/FirstYearGoals';
+import { openStreetEntry } from '../../life/cocos/LifeStreetEntry';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 import { dressYear1Card } from '../../core/LobbyMaterialSkin';
 import { isConfirmModalName, LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
@@ -55,6 +58,10 @@ export interface LobbySeasonPanelsContext {
     showToast(message: string): void;
     runCityHubAction(action: LobbyActionId): void;
     openNurtureHub(): void;
+    /** 和大廳的推進季節鈕同一條路 */
+    advanceSeason(): void;
+    /** 打開還沒看的阿米名帖 */
+    showAmiLetters(): void;
     bringNodeToFront(node: Node): void;
     isOpeningInProgress(): boolean;
     showLockReason(action: string, lock: LobbyActionLock): void;
@@ -157,10 +164,35 @@ export function keepTodayThreeOnTop(ctx: LobbySeasonPanelsContext): void {
     if (card?.isValid && card.node.active && !isTodayThreeCovered(ctx.node.children)) ctx.bringNodeToFront(card.node);
 }
 
-/** 小卡項目點擊：推進一季只提示位置（下一季按鈕在大廳右下角，不替玩家代按）；其餘跳到對應大廳功能 */
+/** 直拿、橫拿的推進鈕位置不同：不寫方位，讓那顆鈕亮幾秒 */
+const SEASON_HINT_SEC = 4;
+const SEASON_PULSE_HALF_SEC = 0.4;
+const seasonHintTimer = {};
+let pulsing: Node | null = null;
+
+/** 按鈕本身放大縮小：它帶橫向 Layout，多掛一層光暈子節點會把字擠開 */
+function pointAtAdvanceButton(ctx: LobbySeasonPanelsContext): void {
+    const stop = (): void => {
+        Tween.stopAllByTarget(seasonHintTimer);
+        if (!pulsing?.isValid) return;
+        Tween.stopAllByTarget(pulsing);
+        pulsing.setScale(1, 1, 1);
+    };
+    stop();
+    pulsing = findUcufNode(ctx.node, 'lobby-hall-screen.back') as Node | null;
+    if (!pulsing) return;
+    const grow = tween<Node>().to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1.1, 1.1, 1) }).to(SEASON_PULSE_HALF_SEC, { scale: new Vec3(1, 1, 1) });
+    tween(pulsing).repeatForever(grow).start();
+    tween(seasonHintTimer).delay(SEASON_HINT_SEC).call(stop).start();
+}
+
+/** 小卡項目點擊：推進一季只指出按鈕（不替玩家代按）；其餘跳到對應大廳功能 */
 export function onTodayThreeItem(ctx: LobbySeasonPanelsContext, target: string): void {
     if (target === 'season') {
-        ctx.showToast(ctx.panelT('todayThree.hint.season'));
+        const key = 'todayThree.hint.season_here';
+        const text = ctx.panelT(key);
+        ctx.showToast(text === key ? '按亮起的按鈕，推進一季。' : text);
+        pointAtAdvanceButton(ctx);
         return;
     }
     const action = target as LobbyActionId;
@@ -186,7 +218,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     panel.nextButton = nodeOf('btnY1Next');
     const theme = await services().specLoader.getThemeService().catch(() => null);
     // 重新整理回大廳時語系字串可能還沒載完：t 回傳鍵名就用中文預設，載完（onLocaleChanged）後重畫（PROG-2-12334）
-    const year1T = withYear1ZhFallback(ctx.panelT);
+    const year1T = withFirstYearZh(withYear1ZhFallback(ctx.panelT));
     panel.setServices(year1T, theme);
     const applyGoLabel = (): void => { host.binder.setTexts({ btnY1NextLabel: year1T('year1.panel.go') }); };
     applyGoLabel();
@@ -202,6 +234,9 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         session: sessionPort,
         claim: (goal, kind) => claimYear1GoalReward(services().api, goal, kind),
         t: year1T,
+        get table() { return services().session.year1GoalTable; },
+        focusSeason: () => (services().session.isReworkSave() ? services().session.gameTime.currentSeason : null),
+        errandDone: () => services().session.isGuildErrandDone(),
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
@@ -227,6 +262,19 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
 export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     const action = ctx.year1Goals?.getView().nextAction as LobbyActionId | null | undefined;
     if (!action) return;
+    // 第一年新流程的「前往」：進大街（不是大廳功能列表裡的項目）
+    if ((action as string) === 'street') {
+        openStreetEntry(ctx.node);
+        return;
+    }
+    if ((action as string) === 'season') {
+        ctx.advanceSeason();
+        return;
+    }
+    if ((action as string) === 'letters') {
+        ctx.showAmiLetters();
+        return;
+    }
     const session = services().session;
     const lock = lobbyActionLock(action, session.officerState.currentTier);
     if (lock.locked) {

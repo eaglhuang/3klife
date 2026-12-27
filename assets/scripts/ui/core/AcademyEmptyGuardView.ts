@@ -11,6 +11,8 @@
  */
 
 import { AGE_PER_SEASON } from '../../core/systems/GeneralAging';
+import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
+import { isAcademyClosedThisYear } from './FirstYearAcademyGate';
 
 export interface AcademyEmptyGuardQuery {
     /** 家族中所有子嗣/候選人之年齡清單（可為小數，單位為歲） */
@@ -98,18 +100,41 @@ export interface AcademyEnrollCandidateInput {
     familyMembers: readonly { personId: string; kind: string }[];
     /** 結緣出生紀錄的子嗣 id（BreedingBirthRecord.child.UID），親生子嗣尚未登記家族表時以此補上 */
     birthChildIds: readonly string[];
+    /** 第一年改造存檔的六少年 id：他們不登記家族表，另以名單放行；一般流程不傳 */
+    youthIds?: readonly string[];
 }
 
 /**
  * 學府入學候選年齡（裁決 11/21：只收子嗣，含親生、義子、家臣子；成年家臣武將與配偶不算）。
+ * 例外：第一年改造存檔另收 youthIds 裡的六少年。
  * 子嗣＝家族登記表中 kind 非 spouse 的成員，或結緣出生紀錄中的子嗣；再排除已歿與被俘者。
  */
 export function academyEnrollCandidateAges(input: AcademyEnrollCandidateInput): number[] {
-    const offspringIds = new Set<string>(input.birthChildIds);
+    const offspringIds = new Set<string>([...input.birthChildIds, ...(input.youthIds ?? [])]);
     for (const member of input.familyMembers) {
         if (member.kind !== 'spouse') offspringIds.add(member.personId);
     }
     return input.roster
         .filter((g) => offspringIds.has(g.id) && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity)
         .map((g) => g.age ?? 0);
+}
+
+/** 取候選名單需要的 session 能力 */
+export interface AcademyDoorSessionPort {
+    readonly roster: readonly AcademyRosterEntry[];
+    readonly familyHost: { service: { members(): readonly { personId: string; kind: string }[] } };
+    breedingBirthRecords(): readonly { child: { UID: string } }[];
+    readonly currentYear: number;
+    isReworkSave(): boolean;
+}
+
+/** 大廳學府入口的候選年齡；其他要判斷「入口開不開」的地方請共用這個，避免兩邊不一致 */
+export function sessionAcademyCandidateAges(session: AcademyDoorSessionPort): number[] {
+    return academyEnrollCandidateAges({
+        roster: session.roster,
+        familyMembers: session.familyHost.service.members(),
+        birthChildIds: session.breedingBirthRecords().map((r) => r.child.UID),
+        // 六少年第二年起才開放入學
+        youthIds: session.isReworkSave() && !isAcademyClosedThisYear(session) ? firstYearFlowConfig().youthIds : [],
+    });
 }
