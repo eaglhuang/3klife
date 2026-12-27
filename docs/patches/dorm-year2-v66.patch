@@ -1,0 +1,35 @@
+diff --git a/assets/resources/data/life-weeks/opening_roommates_01.json b/assets/resources/data/life-weeks/opening_roommates_01.json
+index 9492e1c5c..fde625ba3 100644
+--- a/assets/resources/data/life-weeks/opening_roommates_01.json
++++ b/assets/resources/data/life-weeks/opening_roommates_01.json
+@@ -23,3 +23,3 @@
+    "op": "==",
+-   "value": 0
++   "value": 4
+   }
+diff --git a/assets/resources/data/life-weeks/opening_roommates_02.json b/assets/resources/data/life-weeks/opening_roommates_02.json
+index c582c12cf..96d7511f5 100644
+--- a/assets/resources/data/life-weeks/opening_roommates_02.json
++++ b/assets/resources/data/life-weeks/opening_roommates_02.json
+@@ -25,3 +25,3 @@
+      "op": "==",
+-     "value": 0
++     "value": 4
+     },
+diff --git a/tests/LifeWeekPlay.test.ts b/tests/LifeWeekPlay.test.ts
+index e3fe64117..d80cdd0b0 100644
+--- a/tests/LifeWeekPlay.test.ts
++++ b/tests/LifeWeekPlay.test.ts
+@@ -124,3 +124,3 @@ export function createLifeWeekPlaySuite(): TestSuite {
+         assert.equals('guo-jia,lu-su', Object.values(best({}, [], ['zhao-yun', 'huang-yue-ying', 'cai-yan', 'sun-shang-xiang'])).join());
+-        const spring = { ...roster(15), owned: undefined, season: 1, seasonsElapsed: 0 };
++        const spring = { ...roster(15), owned: undefined, season: 1, seasonsElapsed: 4 };
+         for (const id of ['opening_roommates_01', 'opening_roommates_02']) {
+@@ -140,4 +140,5 @@ export function createLifeWeekPlaySuite(): TestSuite {
+             assert.isTrue(isLifeWeekOpen(story, { ...spring, flag: () => true }));
+-            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 4 }), '第二年春天不再出現');
+-            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, season: 2, seasonsElapsed: 1 }));
++            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 0 }), '第一年春天還不出現');
++            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, seasonsElapsed: 8 }), '第三年春天不再出現');
++            assert.isFalse(isLifeWeekOpen(story, { ...spring, flag: () => true, season: 2, seasonsElapsed: 5 }));
+         }
