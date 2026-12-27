@@ -1,0 +1,461 @@
+diff --git a/assets/resources/data/reward-config.json b/assets/resources/data/reward-config.json
+index 9bae79469..27b0525a4 100644
+--- a/assets/resources/data/reward-config.json
++++ b/assets/resources/data/reward-config.json
+@@ -422,6 +422,27 @@
+       "sources": ["year1Goal"],
+       "presentation": { "type": "instant", "args": {}, "skippable": true }
+     },
++    {
++      "id": "BUNDLE_Y1_MOMENT_SPRING",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 20 }],
++      "sources": ["firstYearMoment"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
++    {
++      "id": "BUNDLE_Y1_MOMENT_TURBAN",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 25 }],
++      "sources": ["firstYearMoment"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
++    {
++      "id": "BUNDLE_Y1_MOMENT_YEAR_END",
++      "kind": "reward",
++      "effects": [{ "kind": "currency", "id": "silver", "amount": 70 }],
++      "sources": ["firstYearMoment"],
++      "presentation": { "type": "instant", "args": {}, "skippable": true }
++    },
+     {
+       "id": "BUNDLE_TODDLER_BOND",
+       "kind": "reward",
+diff --git a/assets/scripts/ui/core/FirstYearMoments.ts b/assets/scripts/ui/core/FirstYearMoments.ts
+new file mode 100644
+index 000000000..4aa0f24e4
+--- /dev/null
++++ b/assets/scripts/ui/core/FirstYearMoments.ts
+@@ -0,0 +1,95 @@
++// @spec-source → D 的第一年 16 步表：春-4、秋-2、冬-1；只在第一年改造流程生效
++/**
++ * FirstYearMoments — 第一年的三個當下：換季稱號、守城獎勵、歲末盤點（純邏輯，不依賴 cc）。
++ *
++ * 銀兩走 reward.claim（grantKey 防重領，不加存檔欄位）；名聲只在首次領到時入帳；
++ * 稱號只在當下演出，不寫進存檔。
++ */
++import type { IApiClient } from '../../shared/api/IApiClient';
++import { isApiFail } from '../../shared/api/ApiProtocol';
++import type { RewardGrantResult } from '../../shared/api/ApiCommands';
++import { getYear1GoalTable } from '../../core/systems/Year1Goals';
++
++export type FirstYearMomentId = 'spring' | 'turban' | 'yearEnd';
++
++export interface FirstYearMoment {
++    bundleId: string;
++    silver: number;
++    fame: number;
++    title: readonly [key: string, zhTW: string];
++    body: readonly [key: string, zhTW: string];
++}
++
++export const FIRST_YEAR_MOMENTS: Readonly<Record<FirstYearMomentId, FirstYearMoment>> = {
++    spring: {
++        bundleId: 'BUNDLE_Y1_MOMENT_SPRING', silver: 20, fame: 0,
++        title: ['year1.moment.spring.title', '春天過去了'],
++        body: ['year1.moment.spring.body', '街坊認得你這張臉了。\n獲得稱號「街坊熟臉孔」\n銀兩 +20'],
++    },
++    turban: {
++        bundleId: 'BUNDLE_Y1_MOMENT_TURBAN', silver: 25, fame: 20,
++        title: ['year1.moment.turban.title', '城外守住了'],
++        body: ['year1.moment.turban.body', '街坊們圍上來道謝。\n獲得稱號「護城鄰里」\n名聲 +20　銀兩 +25'],
++    },
++    yearEnd: {
++        bundleId: 'BUNDLE_Y1_MOMENT_YEAR_END', silver: 70, fame: 0,
++        title: ['year1.moment.year_end.title', '歲末盤點'],
++        body: ['year1.moment.year_end.body', '這一年辛苦了。\n歲末銀 +20\n紅封 +50'],
++    },
++};
++
++export interface FirstYearFacts {
++    rework: boolean;
++    year: number;
++    season: number;
++    completedGoals: readonly string[];
++}
++
++const inFirstYear = (f: FirstYearFacts): boolean => f.rework && f.year === getYear1GoalTable().year;
++
++/** 回大廳時該補演的：春天過完、黃巾打贏了（改造流程的「打贏」目標只認黃巾關） */
++export function dueFirstYearMoments(f: FirstYearFacts): FirstYearMomentId[] {
++    if (!inFirstYear(f)) return [];
++    const due: FirstYearMomentId[] = [];
++    // 只在夏、秋補演：發放紀錄有筆數上限，不讓條件整年都成立
++    if (f.season === 2 || f.season === 3) due.push('spring');
++    if (f.completedGoals.includes('y1_first_battle')) due.push('turban');
++    return due;
++}
++
++/** 歲末盤點卡：第一年冬天、按推進一季（換季前） */
++export function isFirstYearYearEndCardDue(f: FirstYearFacts): boolean {
++    return inFirstYear(f) && f.season === 4;
++}
++
++export interface FirstYearMomentPorts {
++    api: Pick<IApiClient, 'cmd'>;
++    /** 回實際入帳量（名聲有上限） */
++    creditFame(amount: number): number;
++    excludeFromYearSilverIncome(amount: number): void;
++    save(): Promise<void>;
++}
++
++/** 領這一刻的獎勵；回 true＝第一次領到，要演出。已領過或失敗回 false（失敗下次再試） */
++export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: FirstYearMomentId): Promise<boolean> {
++    const moment = FIRST_YEAR_MOMENTS[id];
++    // 名聲先入帳：獎勵指令存發放紀錄時一起落盤，不會有「紀錄存了、名聲沒存」；沒領成就退回
++    const fame = moment.fame > 0 ? ports.creditFame(moment.fame) : 0;
++    let first = false;
++    try {
++        const res = await ports.api.cmd<RewardGrantResult>('reward.claim', {
++            bundleId: moment.bundleId,
++            grantKey: `firstYearMoment:${id}`,
++            source: { kind: 'firstYearMoment', ref: id },
++        });
++        first = !isApiFail(res) && !res.result.replayed;
++    } catch { /* 下次再試 */ }
++    if (!first) {
++        if (fame > 0) ports.creditFame(-fame);
++        return false;
++    }
++    ports.excludeFromYearSilverIncome(moment.silver);
++    // 錢已入帳：存檔失敗也照演，之後的自動存檔會再寫
++    try { await ports.save(); } catch { /* 略 */ }
++    return true;
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 6ce6ebc74..a77d9a0d6 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -481,6 +481,7 @@ import type { LobbySeasonPopupsContext } from './lobby/LobbySeasonPopups';
+ import type { LobbySeasonHudContext } from './lobby/LobbySeasonHud';
+ import type { LobbySortieSetupContext } from './lobby/LobbySortieSetup';
+ import type { LobbySeasonPanelsContext } from './lobby/LobbySeasonPanels';
++import { firstYearYearEndCardDue, playDueFirstYearMoments, playFirstYearYearEndCard } from './lobby/FirstYearMomentsFlow';
+ import { claimYear1GoalReward } from '../../core/systems/Year1GoalsReward';
+ import { domesticRewardAmounts, bindLoginMakeupReward, rewardNotice, type RewardNotice, type RewardResource } from '../../core/reward/RewardScreenLogic';
+ import { shouldShowDailyJadeNotice } from '../../core/reward/DailyJadeNoticePolicy';
+@@ -5285,6 +5286,7 @@ export class LobbyScene extends Component {
+         // 領獎途中可能已打開面板：不把卡片叫回來，關掉後同步流程會再刷新
+         if (this.node?.isValid && !isLobbyPanelOpen(this.node.children)) {
+             panel.refresh(goals.getView());
++            void playDueFirstYearMoments(this.node);
+         }
+     }
+ 
+@@ -9055,6 +9057,11 @@ export class LobbyScene extends Component {
+         }
+         this._fastForwarding = true;
+         try {
++            // 冬天按快轉也會跨過歲末
++            if (firstYearYearEndCardDue()) {
++                await playFirstYearYearEndCard(this.node);
++                if (!this.node?.isValid) return;
++            }
+             const session = services().session;
+             const adultIds = (): Set<string> => new Set(session.roster
+                 .filter((g) => g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
+@@ -9577,6 +9584,13 @@ export class LobbyScene extends Component {
+         // 頓悟小卡排隊中或延遲露出中：先換季的話小卡會蓋在換季畫面上
+         if (this._epiphanyPending()) return;
+         if (this._blockedByAcademy()) return;
++        // 第一年改造流程的冬天：換季前先看歲末盤點
++        if (firstYearYearEndCardDue()) {
++            this._advancingSeason = true;
++            try { await playFirstYearYearEndCard(this.node); } finally { this._advancingSeason = false; }
++            // 卡開著時大廳被收掉（切場景）就不接著換季
++            if (!this.node?.isValid) return;
++        }
+         // 第 4 季結束時今年還沒守城：先打年終守城，打完回大廳再換年（PROG-2-9426）
+         if (this._isYearEndDefenseDue()) {
+             if (this._askUndefendedYearEnd()) return;
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+new file mode 100644
+index 000000000..dc2860784
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -0,0 +1,64 @@
++// @spec-source → D 的第一年 16 步表：春-4、秋-2、冬-1
++import type { Node } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import { uiConfirm } from '../../kit/UiPopup';
++import {
++    claimFirstYearMoment, dueFirstYearMoments, FIRST_YEAR_MOMENTS, isFirstYearYearEndCardDue,
++    type FirstYearFacts, type FirstYearMomentId,
++} from '../../core/FirstYearMoments';
++
++/** 不是改造流程存檔回 null：其他欄位一律不讀 */
++function facts(): FirstYearFacts | null {
++    const { session } = services();
++    if (session.isReworkSave?.() !== true) return null;
++    return {
++        rework: true,
++        year: session.gameTime.currentYear,
++        season: session.gameTime.currentSeason,
++        completedGoals: session.year1Goals.completed,
++    };
++}
++
++async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
++    const { session, api } = services();
++    const first = await claimFirstYearMoment({
++        api,
++        creditFame: (amount) => session.creditFame(amount),
++        excludeFromYearSilverIncome: (amount) => session.excludeFromYearSilverIncome(amount),
++        save: async () => { if (session.hasSaveService) await session.save(); },
++    }, id);
++    if (!first || !parent.isValid) return;
++    const moment = FIRST_YEAR_MOMENTS[id];
++    await uiConfirm(parent, {
++        key: `firstYearMoment:${id}`,
++        title: { key: moment.title[0], zhTW: moment.title[1] },
++        body: { key: moment.body[0], zhTW: moment.body[1] },
++        confirm: { key: 'year1.moment.ok', zhTW: '收下' },
++    });
++}
++
++let playing = false;
++
++/** 回大廳時補演春天稱號與守城獎勵；演出中不重入 */
++export async function playDueFirstYearMoments(parent: Node): Promise<void> {
++    if (playing) return;
++    playing = true;
++    try {
++        const now = facts();
++        for (const id of now ? dueFirstYearMoments(now) : []) await play(parent, id);
++    } finally {
++        playing = false;
++    }
++}
++
++/** 不用演就不要 await：換季與快轉的時序維持原樣 */
++export function firstYearYearEndCardDue(): boolean {
++    const now = facts();
++    return !!now && isFirstYearYearEndCardDue(now);
++}
++
++/** 第一年冬天按推進一季：先看歲末盤點卡，收下後才換季 */
++export async function playFirstYearYearEndCard(parent: Node): Promise<void> {
++    const now = facts();
++    if (now && isFirstYearYearEndCardDue(now)) await play(parent, 'yearEnd');
++}
+diff --git a/i18n-requests/first-year-moments-1228b.json b/i18n-requests/first-year-moments-1228b.json
+new file mode 100644
+index 000000000..026d86a47
+--- /dev/null
++++ b/i18n-requests/first-year-moments-1228b.json
+@@ -0,0 +1,54 @@
++{
++  "task": "first-year-moments-1228b",
++  "requests": [
++    {
++      "key": "year1.moment.spring.title",
++      "zhTW": "春天過去了",
++      "screen": "第一年當下卡",
++      "maxWidth": 10,
++      "note": "只在第一年改造流程"
++    },
++    {
++      "key": "year1.moment.spring.body",
++      "zhTW": "街坊認得你這張臉了。\n獲得稱號「街坊熟臉孔」\n銀兩 +20",
++      "screen": "第一年當下卡",
++      "maxWidth": 32,
++      "note": "只在第一年改造流程；三行，每行不超過 16"
++    },
++    {
++      "key": "year1.moment.turban.title",
++      "zhTW": "城外守住了",
++      "screen": "第一年當下卡",
++      "maxWidth": 10,
++      "note": "只在第一年改造流程"
++    },
++    {
++      "key": "year1.moment.turban.body",
++      "zhTW": "街坊們圍上來道謝。\n獲得稱號「護城鄰里」\n名聲 +20　銀兩 +25",
++      "screen": "第一年當下卡",
++      "maxWidth": 32,
++      "note": "只在第一年改造流程；三行，每行不超過 16"
++    },
++    {
++      "key": "year1.moment.year_end.title",
++      "zhTW": "歲末盤點",
++      "screen": "第一年當下卡",
++      "maxWidth": 10,
++      "note": "只在第一年改造流程"
++    },
++    {
++      "key": "year1.moment.year_end.body",
++      "zhTW": "這一年辛苦了。\n歲末銀 +20\n紅封 +50",
++      "screen": "第一年當下卡",
++      "maxWidth": 32,
++      "note": "只在第一年改造流程；三行，每行不超過 16"
++    },
++    {
++      "key": "year1.moment.ok",
++      "zhTW": "收下",
++      "screen": "第一年當下卡",
++      "maxWidth": 4,
++      "note": "只在第一年改造流程"
++    }
++  ]
++}
+diff --git a/i18n-requests/first-year-moments-1228b.translations.json b/i18n-requests/first-year-moments-1228b.translations.json
+new file mode 100644
+index 000000000..f7d90a047
+--- /dev/null
++++ b/i18n-requests/first-year-moments-1228b.translations.json
+@@ -0,0 +1,33 @@
++{
++  "task": "first-year-moments-1228b",
++  "note": "Translator-ready zh-CN/en/ja texts for first-year-moments-1228b.json. zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "year1.moment.spring.title": "春天过去了",
++      "year1.moment.spring.body": "街坊认得你这张脸了。\n获得称号「街坊熟面孔」\n银两 +20",
++      "year1.moment.turban.title": "城外守住了",
++      "year1.moment.turban.body": "街坊们围上来道谢。\n获得称号「护城邻里」\n名声 +20　银两 +25",
++      "year1.moment.year_end.title": "岁末盘点",
++      "year1.moment.year_end.body": "这一年辛苦了。\n岁末银 +20\n红包 +50",
++      "year1.moment.ok": "收下"
++    },
++    "en": {
++      "year1.moment.spring.title": "Spring has passed",
++      "year1.moment.spring.body": "The neighbors know your face now.\nTitle earned: Familiar Face\nSilver +20",
++      "year1.moment.turban.title": "The outskirts held",
++      "year1.moment.turban.body": "Neighbors gather to thank you.\nTitle earned: Town Guardian\nFame +20  Silver +25",
++      "year1.moment.year_end.title": "Year-end tally",
++      "year1.moment.year_end.body": "A hard year, well done.\nYear-end silver +20\nRed envelope +50",
++      "year1.moment.ok": "Accept"
++    },
++    "ja": {
++      "year1.moment.spring.title": "春が過ぎた",
++      "year1.moment.spring.body": "ご近所さんに顔を覚えられた。\n称号「町の顔なじみ」を獲得\n銀 +20",
++      "year1.moment.turban.title": "城外を守り抜いた",
++      "year1.moment.turban.body": "町の人々がお礼に集まった。\n称号「町の守り手」を獲得\n名声 +20　銀 +25",
++      "year1.moment.year_end.title": "年の瀬の締め",
++      "year1.moment.year_end.body": "一年お疲れさま。\n年末の銀 +20\nお年玉 +50",
++      "year1.moment.ok": "受け取る"
++    }
++  }
++}
+diff --git a/tests/FirstYearMoments.test.ts b/tests/FirstYearMoments.test.ts
+new file mode 100644
+index 000000000..c60b44558
+--- /dev/null
++++ b/tests/FirstYearMoments.test.ts
+@@ -0,0 +1,107 @@
++// @spec-source → D 的第一年 16 步表：春-4、秋-2、冬-1
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import {
++    claimFirstYearMoment, dueFirstYearMoments, FIRST_YEAR_MOMENTS, isFirstYearYearEndCardDue, type FirstYearMomentPorts,
++} from '../assets/scripts/ui/core/FirstYearMoments';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { getYear1GoalTable } from '../assets/scripts/core/systems/Year1Goals';
++
++const year = getYear1GoalTable().year;
++const facts = (season: number, done: string[] = [], rework = true, y = year) => ({ rework, year: y, season, completedGoals: done });
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
++
++/** 假的 reward.claim：同一 grantKey 第二次回 replayed */
++const ports = (log: string[], fail = false): FirstYearMomentPorts => {
++    const granted = new Set<string>();
++    return {
++        api: {
++            cmd: (async (_name: string, args: { grantKey: string; bundleId: string }) => {
++                if (fail) throw new Error('offline');
++                const replayed = granted.has(args.grantKey);
++                granted.add(args.grantKey);
++                return { ok: true, result: { replayed, plan: [] } };
++            }) as never,
++        },
++        creditFame: (n) => { log.push(`fame${n}`); return n; },
++        excludeFromYearSilverIncome: (n) => log.push(`silver${n}`),
++        save: async () => { log.push('save'); },
++    };
++};
++
++export function createFirstYearMomentsSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearMoments（第一年稱號、守城獎勵、歲末盤點）');
++
++    suite.test('時機：春天過完、打贏黃巾、冬天換季前；一般流程與第二年都沒有', () => {
++        assert.equals('', dueFirstYearMoments(facts(1)).join());
++        assert.equals('spring', dueFirstYearMoments(facts(2)).join());
++        assert.equals('spring,turban', dueFirstYearMoments(facts(3, ['y1_first_battle'])).join());
++        assert.equals('turban', dueFirstYearMoments(facts(4, ['y1_first_battle'])).join());
++        assert.isTrue(isFirstYearYearEndCardDue(facts(4)) && !isFirstYearYearEndCardDue(facts(3)));
++        assert.equals('', dueFirstYearMoments(facts(3, ['y1_first_battle'], false)).join());
++        assert.equals('', dueFirstYearMoments(facts(2, [], true, year + 1)).join());
++        assert.isTrue(!isFirstYearYearEndCardDue(facts(4, [], false)));
++    });
++
++    suite.test('只領一次：名聲、不計年收入、存檔都只做一次；失敗下次再試', async () => {
++        const log: string[] = [];
++        const p = ports(log);
++        assert.isTrue(await claimFirstYearMoment(p, 'turban'));
++        assert.isFalse(await claimFirstYearMoment(p, 'turban'));
++        // 第二次先加後退，淨值不變
++        assert.equals('fame20,silver25,save,fame20,fame-20', log.join());
++        const failed: string[] = [];
++        assert.isFalse(await claimFirstYearMoment(ports(failed, true), 'turban'));
++        assert.equals('fame20,fame-20', failed.join());
++    });
++
++    suite.test('套件金額與程式一致，只收這個來源', () => {
++        const config = JSON.parse(read('assets/resources/data/reward-config.json')) as { bundles: { id: string; effects: { amount: number }[]; sources: string[] }[] };
++        for (const moment of Object.values(FIRST_YEAR_MOMENTS)) {
++            const bundle = config.bundles.find((b) => b.id === moment.bundleId)!;
++            assert.equals(moment.silver, bundle.effects[0].amount);
++            assert.equals('firstYearMoment', bundle.sources.join());
++        }
++    });
++
++    suite.test('走真的 reward.claim：銀兩入帳一次，重領不加', async () => {
++        const data = (name: string) => JSON.parse(read(`assets/resources/data/${name}.json`));
++        services().initialize();
++        const session = services().session;
++        session.setRosterStore(new InMemoryRosterStore());
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(data('generals'));
++        session.configureFamily(data('family-config'));
++        await session.startNewGameWithStarters(5, data('generals'));
++        const local = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
++        local.setWallet(new SilverRoutedWallet({ spend: async () => false, grant: async () => undefined, getBalance: () => 0 } as never, session.silverLedger));
++        local.setItemAuthority(session.itemAuthority());
++        local.setRewardAuthority(session.rewardAuthority());
++        local.setRewardConfig(normalizeRewardConfig(data('reward-config')) as never);
++        const real: FirstYearMomentPorts = { api: local.api, creditFame: (n) => session.creditFame(n), excludeFromYearSilverIncome: () => undefined, save: async () => undefined };
++        const before = session.silverLedger.silverBalance();
++        const fame = session.fame;
++        for (const id of ['spring', 'turban', 'yearEnd'] as const) assert.isTrue(await claimFirstYearMoment(real, id), id);
++        for (const id of ['spring', 'turban', 'yearEnd'] as const) assert.isFalse(await claimFirstYearMoment(real, id), id);
++        assert.equals(before + 20 + 25 + 70, session.silverLedger.silverBalance());
++        assert.equals(fame + 20, session.fame);
++    });
++
++    suite.test('大廳接線：回大廳補演、冬天換季前先演', () => {
++        const scene = read('assets/scripts/ui/scenes/LobbyScene.ts');
++        assert.contains(scene, 'void playDueFirstYearMoments(this.node);');
++        const advance = scene.slice(scene.indexOf('第一年改造流程的冬天'));
++        const card = advance.indexOf('await playFirstYearYearEndCard(this.node)');
++        assert.isTrue(card >= 0 && card < advance.indexOf('if (this._isYearEndDefenseDue()) {'));
++    });
++
++    return suite;
++}
