@@ -151,7 +151,7 @@ export class CivilianStreetLayer {
     /** 落點要避開的框（武將、店名等；與 band 同一座標） */
     private avoid: TalkRect[] = [];
     /** 目前方向的人數上限，與最近一次設定的目標人數 */
-    private cap = CIVILIAN_STREET.maxVisibleLandscape;
+    private cap: number = CIVILIAN_STREET.maxVisibleLandscape;
     private lastTarget = 0;
     /** 指定落點與左右走動量；null＝沒指定 */
     private spots: readonly { x: number; y: number }[] | null = null;

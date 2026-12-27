@@ -42,12 +42,12 @@ export function createStreetResidentHeadArtSuite(): TestSuite {
 
     suite.test('其他街坊仍用職業大頭，不受影響', () => {
         assert.isTrue(residentHeadPath('npc_05')?.indexOf('life/street/npc_qheads/') === 0);
-        assert.isTrue(residentHeadPath('npc_20')?.indexOf('npc_qheads/scholar') >= 0);
+        assert.isTrue((residentHeadPath('npc_20') ?? '').indexOf('npc_qheads/scholar') >= 0);
     });
 
     suite.test('女性街坊用女性大頭，台詞職業不變', () => {
         for (const id of ['npc_21', 'npc_28', 'npc_32', 'npc_38']) {
-            assert.isTrue(residentHeadPath(id)?.indexOf('npc_qheads/teahouse_owner') >= 0, id);
+            assert.isTrue((residentHeadPath(id) ?? '').indexOf('npc_qheads/teahouse_owner') >= 0, id);
             assert.equals('street_vendor', residentOccupation(id));
         }
     });
