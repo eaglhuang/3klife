@@ -10,6 +10,7 @@
 import { Color, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { troopTypeGlyph } from '../../shared/TallyCardContract';
+import { reportBattleAtlasMiss } from '../components/BattleAtlasMiss';
 
 /** 兵種剪影資源前綴；交件路徑固定為 sprites/battle/battle_unit_type_icon_<key> */
 export const TROOP_TYPE_ICON_PREFIX = 'sprites/battle/battle_unit_type_icon_';
@@ -84,7 +85,15 @@ let atlasLoad: Promise<BadgeAtlasFrames | null> | null = null;
 
 /** 單張圖走既有資源讀取（失敗回 null，不影響其他張） */
 function loadOne(path: string): Promise<SpriteFrame | null> {
-    return services().resource.loadSpriteFrame(path, { tags: ['battle'] }).catch(() => null);
+    return services().resource.loadSpriteFrame(path, { tags: ['battle'] })
+        .then((frame) => {
+            if (!frame) reportBattleAtlasMiss(path);
+            return frame ?? null;
+        })
+        .catch(() => {
+            reportBattleAtlasMiss(path);
+            return null;
+        });
 }
 
 /** 徽章各張圖（底框、圓章、剪影、白色方塊）；底框／圓章／方塊缺一就整組回 null，剪影缺一只少那一種 */
