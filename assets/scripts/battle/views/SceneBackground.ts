@@ -79,6 +79,9 @@ export class SceneBackground extends Component {
     /** 棋盤上移讓位的相似變換（PROG-2-10567）；恆等或尚未設定時為 null */
     private boardView: BoardViewTransform | null = null;
 
+    /** 目前握著的底圖 ImageAsset（resources.load 不會自己 addRef，這裡配對 addRef／decRef） */
+    private heldImage: ImageAsset | null = null;
+
     /** 鏡射補邊的暗漸層（與底圖同一個 Quad 大小，疊在底圖前） */
     private shadeNode: Node | null = null;
     private shadeTexture: Texture2D | null = null;
@@ -106,6 +109,9 @@ export class SceneBackground extends Component {
         const mat = this.bgMaterial;
         const shadeTex = this.shadeTexture;
         const shadeMat = this.shadeMaterial;
+        // 離開戰場：還掉底圖的借用，之後回大廳可再載
+        this.heldImage?.decRef();
+        this.heldImage = null;
         this.bgTexture = null;
         this.bgMaterial = null;
         this.shadeTexture = null;
@@ -371,6 +377,13 @@ export class SceneBackground extends Component {
                     UCUFLogger.warn(LogCategory.BATTLE, `[SceneBackground] 底圖載入失敗 (${path}):`, err?.message);
                     resolve();
                     return;
+                }
+                // 有借有還：同一張不重複加；換圖時還掉舊的
+                if (this.heldImage !== imageAsset) {
+                    imageAsset.addRef();
+                    const prevImage = this.heldImage;
+                    this.heldImage = imageAsset;
+                    prevImage?.decRef();
                 }
                 const tex = new Texture2D();
                 tex.image = imageAsset;

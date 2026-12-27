@@ -128,9 +128,12 @@ function dressPortraitSlot(slot: Node): void {
 
 /** 戰場底圖鋪滿整頁，卡片本身改成透明；底圖載不到就保留淺色卡片 */
 async function dressBackdrop(card: Node): Promise<void> {
+    // 出征卡銷毀（離開編制頁）時還掉底圖借用
+    card.once(Node.EventType.NODE_DESTROYED, () => releaseUnitFrame(BACKDROP_ART));
     const host = card.parent?.getChildByName('SortieSetupBackdrop');
     const frame = await unitFrame(BACKDROP_ART);
-    if (!host || !frame || !host.isValid || !card.isValid) return;
+    if (!card.isValid) { releaseUnitFrame(BACKDROP_ART); return; }
+    if (!host || !frame || !host.isValid) return;
     host.getComponent(Widget)?.updateAlignment();
     const size = host.getComponent(UITransform)!;
     const node = childOf(host, 'BattlefieldArt');
@@ -198,6 +201,8 @@ async function dressLeadStats(row: Node | null | undefined, lead: SortieLeadStat
 
 let codexArt: Promise<ReadonlyMap<string, string>> | null = null;
 const unitFrames = new Map<string, Promise<SpriteFrame | null>>();
+/** 卡圖 ImageAsset 的借用（loadImageAsset 不會 addRef，這裡配對 addRef／decRef） */
+const heldUnitImages = new Map<string, ImageAsset>();
 
 interface CodexContent { states?: Record<string, { entries?: Array<{ troopName?: string; cardArtResource?: string; artReady?: boolean }> }> }
 
@@ -219,6 +224,10 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
     let frame = unitFrames.get(path);
     if (!frame) {
         frame = services().resource.loadImageAsset(path).then((image: ImageAsset) => {
+            if (!heldUnitImages.has(path)) {
+                image.addRef();
+                heldUnitImages.set(path, image);
+            }
             const texture = new Texture2D();
             texture.image = image;
             const made = new SpriteFrame();
@@ -229,6 +238,15 @@ function unitFrame(path: string): Promise<SpriteFrame | null> {
         unitFrames.set(path, frame);
     }
     return frame;
+}
+
+/** 還掉某張卡圖的借用，並忘掉快取（下次再開會重新載入） */
+function releaseUnitFrame(path: string): void {
+    unitFrames.delete(path);
+    const image = heldUnitImages.get(path);
+    if (!image) return;
+    heldUnitImages.delete(path);
+    image.decRef();
 }
 
 /** 編制頁用的卡圖：兵種自己的卡圖優先，沒有就借同類圖 */
