@@ -226,7 +226,13 @@ export class TigerTallyComposite extends CompositePanel {
         if (!layer || !card.isValid) return;
         let text = this._cardText.get(card);
         if (!text) { text = new CardTextLayer(); this._cardText.set(card, text); }
-        text.attach(card, layer);
+        text.attach(card, layer, this._maskOf(card));
+    }
+
+    /** 卡的停用遮罩（DisabledMask{slot}）；遮罩蓋住的文字要跟著暗化 */
+    private _maskOf(card: Node): Node | null {
+        const slot = this._cardNodes.indexOf(card) + 1;
+        return slot > 0 ? this._slotNode(`DisabledMask${slot}`) : null;
     }
 
     private _detachAllCardText(): void {
@@ -234,9 +240,16 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     /** 重排版、換版面、卡片內容重建等會動到文字的操作：先搬回卡上，做完再搬到文字層 */
+    private _cardTextDepth = 0;
     private _withCardText(fn: () => void): void {
-        this._detachAllCardText();
-        try { fn(); } finally { this._attachAllCardText(); }
+        // 巢狀呼叫（例如 populate 內又觸發 enforce）只由最外層搬移，避免中途搬回又搬去
+        const outer = this._cardTextDepth === 0;
+        this._cardTextDepth++;
+        if (outer) this._detachAllCardText();
+        try { fn(); } finally {
+            this._cardTextDepth--;
+            if (outer) this._attachAllCardText();
+        }
     }
 
     protected lateUpdate(): void {
@@ -325,6 +338,10 @@ export class TigerTallyComposite extends CompositePanel {
     private _onPhoneSlots = false;
 
     private _onPhoneFrame(changed: boolean): void {
+        this._withCardText(() => this._onPhoneFrameInner(changed));
+    }
+
+    private _onPhoneFrameInner(changed: boolean): void {
         if (!this.isValid || !this._isMounted) return;
         if (changed) { this._populateCards(); return; }
         // 欄位的 Widget 重新對齊時會把整列帶走，發現位置跑掉就擺回去
@@ -1213,6 +1230,10 @@ export class TigerTallyComposite extends CompositePanel {
 
     /** 觸控下限（PROG-2-10474）：窄視窗縮小時把虎符卡撐到邏輯 44px 以上；寬視窗不動，保留直式彈性 */
     private _enforceCardTouchMin(cardNode: Node): void {
+        this._withCardText(() => this._enforceCardTouchMinInner(cardNode));
+    }
+
+    private _enforceCardTouchMinInner(cardNode: Node): void {
         const ui = cardNode.getComponent(UITransform);
         if (!ui) return;
         const phone = activeBattlePhoneFrame();

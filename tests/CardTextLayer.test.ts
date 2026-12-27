@@ -4,7 +4,7 @@
  * 所以這裡用一個最小的 FakeNode（只實作 CardTextLayer 會用到的介面）。
  */
 import { TestSuite, assert } from './TestRunner';
-import { Label, UIOpacity, Vec3, Widget } from 'cc';
+import { Label, Sprite, UIOpacity, Vec3, Widget } from 'cc';
 import type { Node } from 'cc';
 import { CardTextLayer } from '../assets/scripts/ui/components/CardTextLayer';
 
@@ -185,6 +185,34 @@ export function createCardTextLayerSuite(): TestSuite {
         b.card.isValid = false;
         text2.detach();
         for (const l of b.labels) assert.isTrue(l.parent === null, `detach 時 ${l.name} 也要銷毀`);
+    });
+
+    suite.test('遮罩蓋住的文字依遮罩透明度調暗（只動 UIOpacity）；遮罩之後的字維持原亮度', () => {
+        const host = new FakeNode('host');
+        const card = new FakeNode('C');
+        card.parent = host;
+        new FakeNode('C-bg').parent = card;
+        const under = makeLabel('C-under', 10, 5);
+        under.parent = card;
+        const mask = new FakeNode('C-mask');
+        mask.parent = card;
+        (mask.addComponent(Sprite) as any).color = { a: 128 };
+        const over = makeLabel('C-over', 20, 8);
+        over.parent = card;
+        const layer = new FakeNode('layer');
+        layer.parent = host;
+        const text = new CardTextLayer();
+        text.attach(asNode(card), asNode(layer), asNode(mask));
+        text.sync();
+        assert.equals(127, under.getComponent(UIOpacity).opacity, '遮罩 50% 不透明，遮罩下的字要變暗');
+        assert.equals(255, over.getComponent(UIOpacity).opacity, '遮罩之後的字維持原亮度');
+        mask.activeInHierarchy = false;
+        text.sync();
+        assert.equals(255, under.getComponent(UIOpacity).opacity, '遮罩隱藏時不暗化');
+        mask.activeInHierarchy = true;
+        text.sync();
+        text.detach();
+        assert.equals(255, under.getComponent(UIOpacity).opacity, 'detach 後還原原值');
     });
 
     return suite;
