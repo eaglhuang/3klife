@@ -20,6 +20,8 @@ export interface NurtureHubInput {
     shrineReady: boolean;
     /** 鎖著時需要的官職名稱；沒鎖回空字串 */
     lockTitle: (action: NurtureHubAction) => string;
+    /** 第一年新流程：學府明年春天才開 */
+    academyNextYear?: boolean;
 }
 
 const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.hub.nurture.${key}`, zhTW, args });
@@ -78,14 +80,15 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, index: number): Hu
     const sign = y(L.signY);
     const feet = y(L.feetY);
     const rank = spec.action === 'coming' ? '' : input.lockTitle(spec.action);
-    const locked = !!rank;
+    const later = spec.action === 'academy' && !!input.academyNextYear;
+    const locked = later || !!rank;
     const spots = spec.people.length > 1 ? L.duo : L.solo;
     return {
         id: spec.action,
         title: spec.title,
         art: { portrait: { id: spec.portrait, aspect: wide.portrait }, landscape: { id: spec.landscape, aspect: wide.landscape } },
         seam: spec.seam,
-        gate: locked ? { kind: 'locked', condition: text('locked', '官至「{0}」開放', rank) } : undefined,
+        gate: locked ? { kind: 'locked', condition: later ? text('academy_next_year', '明年春天開放') : text('locked', '官至「{0}」開放', rank) } : undefined,
         entrances: [{
             id: `hub.nurture.${spec.action}`,
             title: spec.title,
@@ -100,7 +103,7 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, index: number): Hu
             height: L.personHeight / tall,
             at: { portrait: { x: spots[i], y: feet.portrait }, landscape: { x: spots[i], y: feet.landscape } },
             facing: i > 0 ? 'left' : 'right',
-            bubble: i > 0 ? undefined : locked ? text('locked_line', '升了官再來找我') : spec.line,
+            bubble: i > 0 ? undefined : later ? text('academy_next_year_line', '明年春天見！') : locked ? text('locked_line', '升了官再來找我') : spec.line,
         })),
     };
 }
