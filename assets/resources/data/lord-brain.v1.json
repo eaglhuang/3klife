@@ -69,8 +69,8 @@
     "maxSimultaneousWars": 4
   },
   "pace": {
-    "minSeasons": 3,
-    "boldMinSeasons": 3,
+    "minSeasons": 4,
+    "boldMinSeasons": 4,
     "boldAggression": 90,
     "boldCities": 7,
     "maxSeasons": 8,
