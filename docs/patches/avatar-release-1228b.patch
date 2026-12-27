@@ -1,0 +1,1971 @@
+diff --git a/assets/scripts/battle/views/EnemyLastWordsStage.ts b/assets/scripts/battle/views/EnemyLastWordsStage.ts
+index bd6236a49..4a3f52c98 100644
+--- a/assets/scripts/battle/views/EnemyLastWordsStage.ts
++++ b/assets/scripts/battle/views/EnemyLastWordsStage.ts
+@@ -13,7 +13,8 @@
+  */
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { BlockInputEvents, Color, Graphics, Label, Layers, Mask, Node, Sprite, UITransform, view, type SpriteFrame } from 'cc';
+-import { loadGeneralBust, loadGeneralPortrait, generalGenderOf, loadGeneralChibi } from '../../ui/core/GeneralAvatarLoader';
++import { generalGenderOf, borrowGeneralBust, borrowGeneralPortrait, borrowGeneralChibi } from '../../ui/core/GeneralAvatarLoader';
++import { borrowInto } from '../../ui/core/AvatarBorrows';
+ import { isFemaleGender } from '../../core/systems/GeneralArtPaths';
+ 
+ export interface EnemyLastWordsStagePresent {
+@@ -271,17 +272,19 @@ export class EnemyLastWordsStage {
+ 
+     /** 先載半身像；沒有就退回全身立繪（只露上半身）；兩者都沒有就不畫立繪，照樣說話 */
+     private async loadPortrait(generalId: string): Promise<void> {
+-        const bust: SpriteFrame | null = await loadGeneralBust(generalId).catch(() => null);
++        const node = this.portraitNode;
++        if (!node) return;
++        const bust: SpriteFrame | null = await borrowInto(node, () => borrowGeneralBust(generalId)).catch(() => null);
+         if (bust) {
+             this.applyPortrait(bust, false);
+             return;
+         }
+-        const full: SpriteFrame | null = await loadGeneralPortrait(generalId).catch(() => null);
++        const full: SpriteFrame | null = await borrowInto(node, () => borrowGeneralPortrait(generalId)).catch(() => null);
+         if (full) { this.applyPortrait(full, true); return; }
+         // 女將沒有半身也沒有立繪：用本人 Q 版
+         const female = isFemaleGender(await generalGenderOf(generalId).catch((): undefined => undefined));
+-        const chibi = female ? await loadGeneralChibi(generalId).catch(() => null) : null;
+-        if (chibi) this.applyPortrait(chibi.frame, false);
++        const chibi = female ? await borrowInto(node, () => borrowGeneralChibi(generalId)).catch(() => null) : null;
++        if (chibi) this.applyPortrait(chibi, false);
+     }
+ 
+     private applyPortrait(frame: SpriteFrame, upperOnly: boolean): void {
+diff --git a/assets/scripts/core/systems/ResourceManager.ts b/assets/scripts/core/systems/ResourceManager.ts
+index f6a3fa701..f961c625d 100644
+--- a/assets/scripts/core/systems/ResourceManager.ts
++++ b/assets/scripts/core/systems/ResourceManager.ts
+@@ -266,6 +266,14 @@ export class ResourceManager {
+             return;
+           }
+ 
++          // Another caller finished first: share that frame so its release still matches
++          const shared = this.singleSpriteFrameCache.get(cacheKey);
++          if (shared) {
++            this.retainSingleSpriteFrame(cacheKey);
++            resolve(shared);
++            return;
++          }
++
+           const frame = new SpriteFrame();
+           frame.packable = false;
+           const width = Math.max(1, (textureAsset as any).width ?? 0);
+@@ -299,7 +307,8 @@ export class ResourceManager {
+             return;
+           }
+ 
+-          asset.addRef();
++          // The cache holds one engine ref no matter how many loads were in flight
++          if (this.singleSpriteFrameCache.get(cacheKey) !== asset) asset.addRef();
+           this.singleSpriteFrameCache.set(cacheKey, asset);
+           this.retainSingleSpriteFrame(cacheKey);
+           this.memoryManager?.notifyLoaded(cacheKey, 'resources', 'SpriteFrame');
+diff --git a/assets/scripts/ui/components/AvatarFrame.ts b/assets/scripts/ui/components/AvatarFrame.ts
+index e943d5719..e9d99c6e0 100644
+--- a/assets/scripts/ui/components/AvatarFrame.ts
++++ b/assets/scripts/ui/components/AvatarFrame.ts
+@@ -18,7 +18,8 @@
+  * 金與金發光在小尺寸的分辨度尚未目視確認。
+  */
+ import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { avatarTalkFrameColor } from '../../core/systems/AvatarTalkHead';
+ import {
+     AVATAR_FRAME_TABLE,
+@@ -153,9 +154,14 @@ export class AvatarFrame {
+         this._face.color = shade('#ffffff', dim);
+         const id = view.generalId;
+         this._mask.active = !!id && id === this._shownId;
++        if (!id) {
++            this._shownId = null;
++            this._face.spriteFrame = null;
++            dropBorrow(this._face.node);
++        }
+         if (!id || id === this._shownId) return;
+         this._shownId = null;
+-        void loadGeneralAvatar(id, true, view.gender).then((frame) => {
++        void borrowInto(this._face.node, () => borrowGeneralAvatar(id, true, view.gender)).then((frame) => {
+             if (!frame || !this.node.isValid || seq !== this._seq) return;
+             this._face.spriteFrame = frame;
+             this._face.node.getComponent(UITransform)!.setContentSize(this._size * T.faceRatio, this._size * T.faceRatio);
+@@ -185,6 +191,7 @@ export class AvatarFrame {
+         this._seq += 1;
+         this._shownId = null;
+         this._face.spriteFrame = null;
++        dropBorrow(this._face.node);
+         this._mask.active = false;
+         this.setTap(null);
+     }
+diff --git a/assets/scripts/ui/components/BattleEnemyStrategistChip.ts b/assets/scripts/ui/components/BattleEnemyStrategistChip.ts
+index e0fccd063..242d3c435 100644
+--- a/assets/scripts/ui/components/BattleEnemyStrategistChip.ts
++++ b/assets/scripts/ui/components/BattleEnemyStrategistChip.ts
+@@ -13,7 +13,8 @@ import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Sprite
+ import { services } from '../../core/managers/ServiceLoader';
+ import { EVENT_NAMES } from '../../core/config/Constants';
+ import { DEFAULT_BATTLE_SUPPORT_ROW, clipTextToWidth, type BattleSupportRowConfig } from '../../core/systems/BattleSupportRow';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { designToScreenScale, enemyChipExtraHit } from '../core/TouchTargetMin';
+ 
+ const { ccclass } = _decorator;
+@@ -114,7 +115,7 @@ export class BattleEnemyStrategistChip extends Component {
+         if (this._avatarId === id && this._avatar!.spriteFrame) return;
+         this._avatarId = id;
+         const seq = ++this._seq;
+-        void loadGeneralAvatar(id).then((frame) => {
++        void borrowInto(this._avatar!.node, () => borrowGeneralAvatar(id)).then((frame) => {
+             if (seq !== this._seq || !frame || !this._avatar?.isValid) return;
+             this._avatar.spriteFrame = frame;
+         }).catch(() => undefined);
+diff --git a/assets/scripts/ui/components/BattleHUD.ts b/assets/scripts/ui/components/BattleHUD.ts
+index 9211a3cf3..49da49eb3 100644
+--- a/assets/scripts/ui/components/BattleHUD.ts
++++ b/assets/scripts/ui/components/BattleHUD.ts
+@@ -18,7 +18,8 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+  */
+ import { _decorator, Button, Color, Label, Node, Sprite, UITransform, Vec3 } from 'cc';
+ import { BATTLE_ART_TAG, portraitPathOf } from '../../core/systems/GeneralArtPaths';
+-import { loadFemaleStandIn, loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowFemaleStandIn, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { EVENT_NAMES, Faction } from '../../core/config/Constants';
+ import { buildBattleSkillEffectMessage, buildBattleSkillUsedMessage } from '../../shared/BattleSkillPresentation';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -406,12 +407,16 @@ export class BattleHUD extends UIPreviewBuilder {
+ 
+         const portraitPath = generalId ? this._buildPortraitPath(generalId) : fallbackPath;
+         // 小頭像先用 256 頭像（約 0.25 MB），不再為了一個小圓框載 1024x1536 整張立繪（6.3 MB）
+-        const avatarFrame = generalId ? await loadGeneralAvatar(generalId, false).catch(() => null) : null;
++        const avatarFrame = generalId ? await borrowInto(portraitNode, () => borrowGeneralAvatar(generalId, false)).catch(() => null) : null;
++        let borrowed = !!avatarFrame;
+         const spriteFrame = avatarFrame ?? await services().resource.loadSpriteFrame(portraitPath, { tags: [BATTLE_ART_TAG] }).catch(async (error) => {
+             if (portraitPath !== fallbackPath) {
+                 UCUFLogger.warn(LogCategory.UI, `[BattleHUD] ${side} portrait 載入失敗，退回 placeholder: ${portraitPath}`, error);
+             }
+-            const female = generalId ? await loadFemaleStandIn(generalId).catch(() => null) : null;
++            // 已換人就不再借：過期的呼叫會把新的那次作廢
++            if (loadSeq !== (side === 'player' ? this._playerPortraitLoadSeq : this._enemyPortraitLoadSeq)) return null;
++            const female = generalId ? await borrowInto(portraitNode, () => borrowFemaleStandIn(generalId)).catch(() => null) : null;
++            borrowed = !!female;
+             return female ?? services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+         });
+ 
+@@ -423,6 +428,7 @@ export class BattleHUD extends UIPreviewBuilder {
+         const sprite = portraitNode.getComponent(Sprite) ?? portraitNode.addComponent(Sprite);
+         sprite.spriteFrame = spriteFrame;
+         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        if (!borrowed) dropBorrow(portraitNode);
+     }
+ 
+     private _buildPortraitPath(generalId: string): string {
+diff --git a/assets/scripts/ui/components/BattleSupportRowComposite.ts b/assets/scripts/ui/components/BattleSupportRowComposite.ts
+index 16f76fb18..059908e30 100644
+--- a/assets/scripts/ui/components/BattleSupportRowComposite.ts
++++ b/assets/scripts/ui/components/BattleSupportRowComposite.ts
+@@ -14,7 +14,8 @@
+  */
+ import { _decorator, Color, Component, Graphics, Input, input, JsonAsset, Label, Node, resources, Sprite, Tween, tween, UIOpacity, UITransform, view, Widget } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import {
+     BATTLE_SUPPORT_ROW_PATH, DEFAULT_BATTLE_SUPPORT_ROW, SUPPORT_ROLES, buildSupportRowViews, clipTextToWidth, fitSupportFontSize, parseBattleSupportRowConfig,
+     supportCardLines, supportCardRect, supportCardShowsActivate, supportCardShowsCooling, supportRowLayout, supportSlotOpensCard,
+@@ -153,7 +154,12 @@ export class BattleSupportRowComposite extends Component {
+ 
+     public closeCard(): void {
+         this._openRole = null;
+-        if (this._card?.root.isValid) this._card.root.active = false;
++        if (this._card?.root.isValid) {
++            this._card.root.active = false;
++            this._card.seq++;
++            this._card.portrait.spriteFrame = null;
++            dropBorrow(this._card.portrait.node);
++        }
+         this._stopOutsideListen();
+     }
+ 
+@@ -463,7 +469,7 @@ export class BattleSupportRowComposite extends Component {
+         if (slot.avatarId === generalId && slot.avatar.spriteFrame) return;
+         slot.avatarId = generalId;
+         const seq = ++slot.avatarSeq;
+-        void loadGeneralAvatar(generalId).then((frame) => {
++        void borrowInto(slot.avatar.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
+             if (seq !== slot.avatarSeq || !frame || !slot.avatar.isValid) return;
+             slot.avatar.spriteFrame = frame;
+         }).catch(() => undefined);
+@@ -588,7 +594,8 @@ export class BattleSupportRowComposite extends Component {
+         card.portrait.node.getComponent(UITransform)!.setContentSize(pSize, pSize);
+         card.portrait.grayscale = v.state === 'disabled';
+         const seq = ++card.seq;
+-        void loadGeneralAvatar(v.general.id).then((frame) => {
++        const generalId = v.general.id;
++        void borrowInto(card.portrait.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
+             if (seq !== card.seq || !frame || !card.portrait.isValid) return;
+             card.portrait.spriteFrame = frame;
+         }).catch(() => undefined);
+diff --git a/assets/scripts/ui/components/CeremonyPodiumView.ts b/assets/scripts/ui/components/CeremonyPodiumView.ts
+index 8bbe69762..e1d33ae9a 100644
+--- a/assets/scripts/ui/components/CeremonyPodiumView.ts
++++ b/assets/scripts/ui/components/CeremonyPodiumView.ts
+@@ -1,5 +1,7 @@
+ // @spec-source → PROG-2-10153 年末頒獎典禮 A 版領獎台（設計稿 artifacts/ui-review/ceremony-redesign-1127/）
+ import { Color, EventTouch, Font, Graphics, HorizontalTextAlignment, Label, Node, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, VerticalTextAlignment } from 'cc';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
++import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
+ import {
+     CEREMONY_BOARD_BADGE,
+     type CeremonyBoard,
+@@ -71,7 +73,7 @@ interface Capsule {
+ export interface PodiumViewDeps {
+     readonly font: Font | null;
+     readonly t: CeremonyTranslate;
+-    readonly loadAvatar: (portraitId: string, gender?: 'M' | 'F') => Promise<SpriteFrame | null>;
++    readonly borrowAvatar: (portraitId: string, gender?: 'M' | 'F') => Promise<BorrowedPortrait | null>;
+     /** 點前三名頭像：回傳這次要說的感言文字（由宿主依榜名、名次與點擊次數挑句） */
+     readonly onTapWinner: (rank: 1 | 2 | 3) => string;
+     /** 點舞台空白處：跳到下一榜 */
+@@ -416,13 +418,13 @@ export class CeremonyPodiumView {
+ 
+     private fillColumn(column: Column, entry: CeremonyEntry | null): void {
+         column.root.active = entry !== null;
+-        if (!entry) return;
++        if (!entry) { column.avatar.spriteFrame = null; dropBorrow(column.avatar.node); return; }
+         column.nameLabel.string = entry.name;
+         column.scoreLabel.string = this._deps.t('ui.ceremony.podium.score', String(entry.score));
+         column.loadSeq += 1;
+         const seq = column.loadSeq;
+         column.avatar.spriteFrame = null;
+-        void this._deps.loadAvatar(entry.portraitId ?? '', entry.gender).then((frame) => {
++        void borrowInto(column.avatar.node, () => this._deps.borrowAvatar(entry.portraitId ?? '', entry.gender)).then((frame) => {
+             if (!frame || seq !== column.loadSeq || !column.avatar.node.isValid) return;
+             column.avatar.sizeMode = Sprite.SizeMode.CUSTOM;
+             column.avatar.spriteFrame = frame;
+@@ -454,7 +456,7 @@ export class CeremonyPodiumView {
+         this._capsules.forEach((capsule, i) => {
+             const entry = shown[i];
+             capsule.node.active = !!entry;
+-            if (!entry) return;
++            if (!entry) { capsule.avatar.spriteFrame = null; dropBorrow(capsule.avatar.node); return; }
+             const row = Math.floor(i / perRow);
+             const col = i % perRow;
+             const inThisRow = row === 0 ? Math.min(perRow, shown.length) : shown.length - perRow;
+@@ -473,7 +475,7 @@ export class CeremonyPodiumView {
+             capsule.label.node.setPosition(-26, 0, 0);
+             capsule.scoreLabel.string = this._deps.t('ui.ceremony.podium.score', String(entry.score));
+             capsule.avatar.spriteFrame = null;
+-            void this._deps.loadAvatar(entry.portraitId ?? '', entry.gender).then((frame) => {
++            void borrowInto(capsule.avatar.node, () => this._deps.borrowAvatar(entry.portraitId ?? '', entry.gender)).then((frame) => {
+                 if (!frame || !capsule.avatar.node.isValid || !capsule.node.active) return;
+                 capsule.avatar.spriteFrame = frame;
+                 capsule.avatar.node.getComponent(UITransform)?.setContentSize(28, 28);
+diff --git a/assets/scripts/ui/components/EventModalView.ts b/assets/scripts/ui/components/EventModalView.ts
+index 8a85e908f..41278f6e2 100644
+--- a/assets/scripts/ui/components/EventModalView.ts
++++ b/assets/scripts/ui/components/EventModalView.ts
+@@ -7,7 +7,8 @@
+  */
+ import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, Node, screen, Sprite, SpriteFrame, UITransform, view } from 'cc';
+ import { fitTextToBox } from '../../core/systems/EventModalQueue';
+-import { loadGeneralAvatar, loadGeneralBust } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowGeneralBust } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
+ import type { EventModalModel, EventModalOption } from '../core/SeasonEventModalModel';
+ import type { UISkinResolver } from '../core/UISkinResolver';
+@@ -147,8 +148,10 @@ export class EventModalView {
+         this._plate(card, layout.card.w, layout.card.h, 20, PAPER, PAPER_EDGE);
+ 
+         if (model.generalId) {
+-            this._picture(this._node(card, 'Portrait', layout.portrait), layout.portrait,
+-                loadGeneralBust(model.generalId).then((bust) => bust ?? loadGeneralAvatar(model.generalId)));
++            const portrait = this._node(card, 'Portrait', layout.portrait);
++            const generalId = model.generalId;
++            this._picture(portrait, layout.portrait,
++                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)));
+         } else if (model.standInName) {
+             const stand = this._node(card, 'PortraitStandIn', layout.portrait);
+             this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 6d128feaa..664d1bbb0 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -26,7 +26,8 @@ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResul
+ import { inferRarityTier } from '../../core/gacha/GachaRarity';
+ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
+ import { rosterFactionDisplayName } from '../core/FactionDisplay';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { sortGenerals } from '../core/GeneralListSort';
+ import {
+     battleCapNoteLayout, generalListTops, rosterAnchorIndex, rosterCardSpot, rosterChipWidth, rosterColumns, rosterGridHeight, rosterStatCell,
+@@ -406,6 +407,7 @@ export class GeneralListComposite extends CompositePanel {
+         this._retirementFlow.cancel();
+         this.playExitTransition(this.node, undefined, () => {
+             this.node.active = false;
++            this._avatarRows.forEach((entry) => this._dropRowAvatar(entry));
+         });
+     }
+ 
+@@ -595,13 +597,15 @@ export class GeneralListComposite extends CompositePanel {
+         const columns = rosterColumns(this._portrait);
+         const first = Math.max(0, Math.floor(offset / pitch) - AVATAR_PRELOAD_ROWS) * columns;
+         const last = (Math.ceil((offset + height) / pitch) + AVATAR_PRELOAD_ROWS) * columns;
++        // 捲出視窗的列還掉頭像，捲回來再載
++        this._avatarRows.forEach((entry, i) => { if (i < first || i >= last) this._dropRowAvatar(entry); });
+         for (const entry of this._avatarRows.slice(first, last)) {
+             if (entry.requested) continue;
+             entry.requested = true;
+             const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
+             if (!sprite) continue;
+             bindAvatarTalk(sprite.node, entry.generalId);
+-            void loadGeneralAvatar(entry.generalId).then((frame) => {
++            void borrowInto(sprite.node, () => borrowGeneralAvatar(entry.generalId)).then((frame) => {
+                 if (!frame || !sprite.isValid) return;
+                 sprite.trim = false;
+                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+@@ -610,6 +614,15 @@ export class GeneralListComposite extends CompositePanel {
+         }
+     }
+ 
++    private _dropRowAvatar(entry: { row: Node; requested: boolean }): void {
++        if (!entry.requested) return;
++        entry.requested = false;
++        const sprite = entry.row.getChildByPath('AvatarBox/Avatar')?.getComponent(Sprite);
++        if (!sprite) return;
++        sprite.spriteFrame = null;
++        dropBorrow(sprite.node);
++    }
++
+     /** 一列佔的高度（含列距），用實際尺寸算 */
+     private _rowPitch(): number {
+         const row = this._avatarRows[0]?.row;
+diff --git a/assets/scripts/ui/components/GeneralNameTag.ts b/assets/scripts/ui/components/GeneralNameTag.ts
+index 6d7c205be..80a404a22 100644
+--- a/assets/scripts/ui/components/GeneralNameTag.ts
++++ b/assets/scripts/ui/components/GeneralNameTag.ts
+@@ -13,7 +13,8 @@ import { Color, Graphics, HorizontalTextAlignment, Label, Node, Sprite, UITransf
+ import { services } from '../../core/managers/ServiceLoader';
+ import { ThemeService } from '../core/ThemeService';
+ import type { ThemeRegistry } from '../core/UIThemeResolver';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
+ import {
+     NAME_TAG_AVATAR_SIZE,
+@@ -74,7 +75,7 @@ export function applyGeneralNameTag(labelNode: Node, generalId: string, name: st
+ 
+     const seq = (_requestSeq.get(tag) ?? 0) + 1;
+     _requestSeq.set(tag, seq);
+-    void loadGeneralAvatar(generalId, false).then((frame) => {
++    void borrowInto(tag, () => borrowGeneralAvatar(generalId, false)).then((frame) => {
+         if (!frame || !tag.isValid || _requestSeq.get(tag) !== seq) return;
+         const sprite = tag.getChildByName(AVATAR_NODE)?.getComponent(Sprite);
+         if (!sprite) return;
+@@ -108,6 +109,9 @@ export function hideGeneralNameTag(labelNode: Node): void {
+     if (tag) {
+         _requestSeq.set(tag, (_requestSeq.get(tag) ?? 0) + 1);
+         tag.active = false;
++        const sprite = tag.getChildByName(AVATAR_NODE)?.getComponent(Sprite);
++        if (sprite) sprite.spriteFrame = null;
++        dropBorrow(tag);
+     }
+     const baseLeft = _baseLeft.get(labelNode);
+     const widget = labelNode.getComponent(Widget);
+diff --git a/assets/scripts/ui/components/GeneralQuickViewComposite.ts b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+index 298cf85d3..7809c0f67 100644
+--- a/assets/scripts/ui/components/GeneralQuickViewComposite.ts
++++ b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+@@ -16,7 +16,8 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { EVENT_NAMES } from '../../core/config/Constants';
+ import type { GeneralQuickViewData } from './GeneralQuickViewTexts';
+ import { generalQuickViewTexts } from './GeneralQuickViewTexts';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
+ 
+ const { ccclass } = _decorator;
+@@ -50,6 +51,9 @@ export class GeneralQuickViewComposite extends CompositePanel {
+     public hide(): void {
+         this._data = null;
+         this._apply();
++        this._portraitSeq++;
++        const sprite = this._templateBinder?.getSprite(PORTRAIT_ID);
++        if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
+     }
+ 
+     public get isVisible(): boolean { return this._data !== null && this._templateBinder !== null; }
+@@ -88,7 +92,7 @@ export class GeneralQuickViewComposite extends CompositePanel {
+         if (!sprite || !generalId) return;
+         const seq = ++this._portraitSeq;
+         bindAvatarTalk(sprite.node, generalId);
+-        const frame = await loadGeneralAvatar(generalId).catch(() => null);
++        const frame = await borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).catch(() => null);
+         if (seq !== this._portraitSeq || !frame || !sprite.isValid) return;
+         sprite.spriteFrame = frame;
+     }
+diff --git a/assets/scripts/ui/components/GeneralRingAvatar.ts b/assets/scripts/ui/components/GeneralRingAvatar.ts
+index d873279d1..05b875f4a 100644
+--- a/assets/scripts/ui/components/GeneralRingAvatar.ts
++++ b/assets/scripts/ui/components/GeneralRingAvatar.ts
+@@ -10,7 +10,8 @@
+  */
+ import { Color, Label, Mask, Node, Rect, Size, Sprite, SpriteFrame, Texture2D, Tween, tween, UITransform } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import {
+     GeneralRingTier, RING_CELL_SCALE, RING_COLORS, RING_FACE_SCALE, RING_FRAME, RING_GAIN_OFFSET, RING_SHEET_PATH, ringFrameRect, ringGainText,
+ } from '../core/GeneralRingAvatarModel';
+@@ -132,9 +133,14 @@ export class GeneralRingAvatar {
+             this._hand.spriteFrame = frames[RING_FRAME.hand];
+             this._pill.spriteFrame = frames[RING_FRAME.pill];
+         }).catch(() => undefined);
++        if (!id) {
++            this._shownId = null;
++            this._face.spriteFrame = null;
++            dropBorrow(this._face.node);
++        }
+         if (!id || id === this._shownId) return;
+         this._shownId = null;
+-        void loadGeneralAvatar(id).then((frame) => {
++        void borrowInto(this._face.node, () => borrowGeneralAvatar(id)).then((frame) => {
+             // 列表格子會重複使用：已經換成別人就丟掉舊結果
+             if (!frame || !this.node.isValid || seq !== this._seq) return;
+             this._face.spriteFrame = frame;
+@@ -162,6 +168,7 @@ export class GeneralRingAvatar {
+         this._spin(false);
+         this._shownId = null;
+         this._face.spriteFrame = null;
++        dropBorrow(this._face.node);
+         this._mask.active = false;
+     }
+ 
+diff --git a/assets/scripts/ui/components/HallMissionReportStack.ts b/assets/scripts/ui/components/HallMissionReportStack.ts
+index d13a1314e..831b0603e 100644
+--- a/assets/scripts/ui/components/HallMissionReportStack.ts
++++ b/assets/scripts/ui/components/HallMissionReportStack.ts
+@@ -13,7 +13,8 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { chainTagText } from '../../core/mission/MissionChain';
+ import { friendshipText, rewardParts, type HallMissionReportCardWithLine } from '../../core/mission/MissionReactionCards';
+ import type { MissionTier } from '../../core/mission/MissionTypes';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ 
+ const CARD_W = 560;
+ const CARD_H = 380;
+@@ -214,7 +215,7 @@ export class HallMissionReportStack {
+         if (this._backs[2]) this._backs[2].active = remain >= 2;
+         this._avatar.spriteFrame = null;
+         const idx = this._index;
+-        void loadGeneralAvatar(card.generalId).then((frame: SpriteFrame | null) => {
++        void borrowInto(this._avatar.node, () => borrowGeneralAvatar(card.generalId)).then((frame: SpriteFrame | null) => {
+             if (frame && this.active && this._index === idx && this._avatar.isValid) this._avatar.spriteFrame = frame;
+         }).catch(() => undefined);
+         // 換卡彈一下；大成功再撒星星
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 62f59029e..7e612c404 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -8,7 +8,8 @@ import { dressResultButton, dressResultPanel, RESULT_POPUP_FILL } from './Premiu
+ import { _decorator, BlockInputEvents, Button, Color, Graphics, Label, Layout, Mask, Node, ScrollView, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget, view } from 'cc';
+ import { CompositePanel } from '../core/CompositePanel';
+ import { UITemplateBinder } from '../core/UITemplateBinder';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, type BorrowedPortrait } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
+ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
+ import type { AwakeningFreezeTiming } from '../../shared/interfaces/IBattleUIComponents';
+@@ -200,7 +201,7 @@ export class ResultPopupComposite extends CompositePanel {
+     /** 本次逐列淡入的列透明度節點；點擊結算卡可跳過到全部顯示 */
+     private _revealRows: UIOpacity[] = [];
+     /** 預載中的主將頭像（PROG-2-9427） */
+-    private _avatarPreload: { id: string; frame: Promise<SpriteFrame | null> } | null = null;
++    private _avatarPreload: { id: string; art: Promise<BorrowedPortrait | null> } | null = null;
+     /** 這次結算窗等著換上的主將頭像；null 表示沒有要等的 */
+     private _avatarPendingId: string | null = null;
+     /** 勝利結算資料（PROG-2-11494）：戰場橋接層在 showResult 前設定；只有勝利分支會用，hide 後清掉 */
+@@ -361,6 +362,7 @@ export class ResultPopupComposite extends CompositePanel {
+ 
+     protected onDestroy(): void {
+         view.off('canvas-resize', this._onCanvasResize, this);
++        this._releasePreload();
+         this.unmount();
+         this._isMounted = false;
+         this._mounting = null;
+@@ -580,9 +582,12 @@ export class ResultPopupComposite extends CompositePanel {
+         if (opacity) {
+             tween(opacity).to(0.2, { opacity: 0 }).call(() => {
+                 this.node.active = false;
++                // 淡出途中又開了新的結算窗就不還
++                if (!this._visible) this._releaseAvatar();
+             }).start();
+         } else {
+             this.node.active = false;
++            this._releaseAvatar();
+         }
+     }
+ 
+@@ -1023,7 +1028,20 @@ export class ResultPopupComposite extends CompositePanel {
+      */
+     public preloadAvatar(generalId?: string): void {
+         if (!generalId || this._avatarPreload?.id === generalId) return;
+-        this._avatarPreload = { id: generalId, frame: loadGeneralAvatar(generalId).catch(() => null) };
++        this._releasePreload();
++        this._avatarPreload = { id: generalId, art: borrowGeneralAvatar(generalId).catch(() => null) };
++    }
++
++    private _releasePreload(): void {
++        const preload = this._avatarPreload;
++        this._avatarPreload = null;
++        void preload?.art.then((art) => art?.release());
++    }
++
++    private _releaseAvatar(): void {
++        this._releasePreload();
++        const sprite = this._binder?.getNode('Avatar')?.getComponent(Sprite);
++        if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
+     }
+ 
+     /** 結算窗開出來時頭像還沒載好就先藏著，載好再現身，不先閃一下問號剪影 */
+@@ -1039,7 +1057,7 @@ export class ResultPopupComposite extends CompositePanel {
+         if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+         this.preloadAvatar(generalId);
+         bindAvatarTalk(sprite.node, generalId);
+-        const frame = generalId && this._avatarPreload?.id === generalId ? await this._avatarPreload.frame : null;
++        const frame = generalId ? await borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).catch(() => null) : null;
+         // 等頭像期間又開了下一場的結算窗：交給新的那次處理
+         if (this._avatarPendingId !== (generalId ?? null) || !sprite.isValid) return;
+         this._avatarPendingId = null;
+diff --git a/assets/scripts/ui/components/SkillExplainCard.ts b/assets/scripts/ui/components/SkillExplainCard.ts
+index b75466567..b6eb6e777 100644
+--- a/assets/scripts/ui/components/SkillExplainCard.ts
++++ b/assets/scripts/ui/components/SkillExplainCard.ts
+@@ -9,7 +9,8 @@ import { Color, Graphics, Label, Node, Sprite, UITransform, type SpriteFrame } f
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { services } from '../../core/managers/ServiceLoader';
+ import type { ExplainText, RangeCell, RangeDiagram, RangeRole, RangeUnit, SkillExplain } from '../../core/systems/SkillExplain';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { dressMarblePanel } from '../core/MarblePanelSkin';
+ import { MaterialPlate } from './MaterialPlate';
+ import { explainCardLayout, projectBoard, type BoardProjection, type ExplainCardLayout, type ExplainRect } from '../core/SkillExplainLayout';
+@@ -188,7 +189,7 @@ export class SkillExplainCard {
+         sprite.color = new Color(255, 255, 255, unit.fallen ? 150 : 255);
+         const stamp = this._paint;
+         const load: Promise<SpriteFrame | null> = mine
+-            ? loadGeneralAvatar(generalId)
++            ? borrowInto(node, () => borrowGeneralAvatar(generalId))
+             : services().resource.loadSpriteFrame(HEAD_ART[unit.side]).catch(() => null);
+         void load.then((frame) => { if (frame && node.isValid && stamp === this._paint) sprite.spriteFrame = frame; });
+     }
+diff --git a/assets/scripts/ui/components/VictoryResultComposite.ts b/assets/scripts/ui/components/VictoryResultComposite.ts
+index 4e53b0ee7..505505066 100644
+--- a/assets/scripts/ui/components/VictoryResultComposite.ts
++++ b/assets/scripts/ui/components/VictoryResultComposite.ts
+@@ -12,7 +12,8 @@ import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
+ import { _decorator, Button, Color, Graphics, Label, Layout, Mask, Node, Size, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
+ import { CompositePanel } from '../core/CompositePanel';
+ import type { UITemplateBinder } from '../core/UITemplateBinder';
+-import { loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import type { VictoryResultPresentation } from './VictoryResultPresenter';
+ import { planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+ import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
+@@ -678,12 +679,13 @@ export class VictoryResultComposite extends CompositePanel {
+         const hero = imageId === 'heroAvatar';
+         if (!generalId) {
+             sprite.spriteFrame = null;
++            dropBorrow(sprite.node);
+             if (hero) this._heroFrame = null;
+             return;
+         }
+         // 直式的主將欄夠高，用全身立繪；沒有立繪的退回頭像
+         const full = hero && !!this._binder?.getNode('heroInfo');
+-        (full ? loadGeneralPortrait(generalId).then((art) => art ?? loadGeneralAvatar(generalId)) : loadGeneralAvatar(generalId))
++        borrowInto(sprite.node, async () => (full ? await borrowGeneralPortrait(generalId) : null) ?? borrowGeneralAvatar(generalId))
+             .then((frame: SpriteFrame | null) => {
+                 if (seq !== this._avatarSeq || !sprite.isValid) return;
+                 if (!hero) { this._fillExpAvatar(sprite, frame, name); return; }
+diff --git a/assets/scripts/ui/components/YearEndCeremonyPanel.ts b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+index 4bcc208b9..7b50d6165 100644
+--- a/assets/scripts/ui/components/YearEndCeremonyPanel.ts
++++ b/assets/scripts/ui/components/YearEndCeremonyPanel.ts
+@@ -28,7 +28,8 @@ import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntr
+ import { CEREMONY_RIBBON_COUNT, planRelay, planRibbons, relayTriggerRank, type RelayKind, type RelayStep } from '../../core/systems/CeremonyHype';
+ import { CeremonyRibbonPool } from './CeremonyRibbonPool';
+ import type { ThemeService } from '../core/ThemeService';
+-import { loadGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import type { NameTagStyle } from '../core/GeneralNameTagModel';
+ import { applyGeneralNameTag, hideGeneralNameTag } from './GeneralNameTag';
+ import type { PanelTranslate } from './BondingAndEpithetPanel';
+@@ -337,7 +338,7 @@ export class YearEndCeremonyPanel extends Component {
+             this._view = new CeremonyPodiumView(this.stageNode, {
+                 font: this.dialogueLabel?.font instanceof Font ? this.dialogueLabel.font : null,
+                 t: (key, ...args) => this._t(key, ...args),
+-                loadAvatar: (id, gender) => loadGeneralAvatar(id || 'ceremony-guest', true, gender),
++                borrowAvatar: (id, gender) => borrowGeneralAvatar(id || 'ceremony-guest', true, gender),
+                 onTapWinner: (rank) => this.winnerSpeech(rank),
+                 onTapStage: () => this.tapStage(),
+             });
+@@ -499,7 +500,7 @@ export class YearEndCeremonyPanel extends Component {
+             slot.node.setPosition(slot.baseX, 0, 0);
+             const sprite = slot.node.getComponent(Sprite);
+             if (sprite) sprite.spriteFrame = null;
+-            void loadGeneralAvatar(members[i].generalId, true, members[i].gender).then((frame) => {
++            void borrowInto(slot.node, () => borrowGeneralAvatar(members[i].generalId, true, members[i].gender)).then((frame) => {
+                 if (!frame || !slot.node.isValid || seq !== this._crowdLoadSeq || !sprite) return;
+                 // 先鎖 CUSTOM 再換圖，免得節點被撐成原圖大小
+                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+diff --git a/assets/scripts/ui/core/AvatarBorrows.ts b/assets/scripts/ui/core/AvatarBorrows.ts
+new file mode 100644
+index 000000000..88c6f2db5
+--- /dev/null
++++ b/assets/scripts/ui/core/AvatarBorrows.ts
+@@ -0,0 +1,63 @@
++/**
++ * AvatarBorrows — 把借到的頭像綁在顯示它的節點上。
++ * 換圖時還舊的、節點銷毀時全還、晚到的回應當場還。停放中的畫面節點沒銷毀，所以不會被還。
++ * Unity 對照：掛在 GameObject 上的元件，OnDestroy 時 Release 自己的 Addressables handle。
++ */
++import { Node, SpriteFrame } from 'cc';
++import type { BorrowedPortrait } from './GeneralAvatarLoader';
++
++interface Slot { seq: number; release: (() => void) | null }
++
++const _slots = new WeakMap<Node, Map<string, Slot>>();
++const STALE = new Promise<never>(() => undefined);
++
++function dropSlot(slot: Slot): void {
++    slot.seq++;
++    const release = slot.release;
++    slot.release = null;
++    release?.();
++}
++
++function slotOf(node: Node, key: string): Slot {
++    let slots = _slots.get(node);
++    if (!slots) {
++        const created = new Map<string, Slot>();
++        slots = created;
++        _slots.set(node, created);
++        // 不帶 target：大廳停放時 purgeForeignListeners 會保留
++        node.on?.(Node?.EventType?.NODE_DESTROYED ?? 'node-destroyed', () => {
++            created.forEach(dropSlot);
++            _slots.delete(node);
++        });
++    }
++    let slot = slots.get(key);
++    if (!slot) slots.set(key, slot = { seq: 0, release: null });
++    return slot;
++}
++
++/**
++ * 替 node 借一張圖。回傳的 promise 只在這次仍有效時完成（被新的一次、dropBorrow 或銷毀蓋掉就永不完成）。
++ * 沒有圖回 null，原本借著的那張留著（畫面上可能還掛著它）。
++ */
++export function borrowInto(node: Node, borrow: () => Promise<BorrowedPortrait | null>, key = 'art'): Promise<SpriteFrame | null> {
++    if (node.isValid === false) return STALE;
++    const slot = slotOf(node, key);
++    const seq = ++slot.seq;
++    return borrow().then((art) => {
++        if (seq !== slot.seq || node.isValid === false) {
++            art?.release();
++            return STALE;
++        }
++        if (!art) return null;
++        const old = slot.release;
++        slot.release = art.release;
++        old?.();
++        return art.frame;
++    });
++}
++
++/** 還掉 node 借著的圖；呼叫端同時要把畫面上的 spriteFrame 拿掉 */
++export function dropBorrow(node: Node | null | undefined, key = 'art'): void {
++    const slot = node ? _slots.get(node)?.get(key) : undefined;
++    if (slot) dropSlot(slot);
++}
+diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
+index 037d896ce..7ec6d28f0 100644
+--- a/assets/scripts/ui/core/AvatarTalkBubble.ts
++++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
+@@ -31,7 +31,7 @@ import type { PairDialoguePick } from '../../core/dialogue/PairDialogueService';
+ import { LocalLobbyDialogueProvider, type LobbyDialogueProvider } from '../../core/systems/LobbyDialogueProvider';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
+-import { loadAvatarTalkHead, generalGenderOf } from './GeneralAvatarLoader';
++import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
+ import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
+ 
+ const BUBBLE_NODE_NAME = 'AvatarTalkBubble';
+@@ -68,9 +68,25 @@ let _holdUntil = 0;
+ /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
+ let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
+ /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
+-interface HeadEntry { frame: SpriteFrame | null; color: Color }
++interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void }
+ const _headCache = new Map<string, HeadEntry>();
+ const _headPending = new Set<string>();
++let _headEpoch = 0;
++
++/** 只留 keep 那一位的小 Q 頭，其餘歸還 */
++function dropHeads(keep?: string): void {
++    if (!keep || _headPending.size > (_headPending.has(keep) ? 1 : 0)) {
++        _headEpoch++;
++        _headPending.clear();
++    }
++    const sprite = _bubble?.isValid ? _bubble.getChildByName(HEAD_NODE)?.getChildByName(HEAD_SPRITE_NODE)?.getComponent(Sprite) : null;
++    if (sprite) sprite.spriteFrame = null;
++    for (const [id, entry] of _headCache) {
++        if (id === keep) continue;
++        entry.release?.();
++        _headCache.delete(id);
++    }
++}
+ let _watchTimer: ReturnType<typeof setTimeout> | null = null;
+ 
+ const _picker = new AvatarTalkPicker({
+@@ -207,6 +223,7 @@ function closeBubble(reason: AvatarBubbleCloseReason): void {
+         _hideTimer = null;
+     }
+     if (_bubble?.isValid) _bubble.active = false;
++    dropHeads();
+ }
+ 
+ /**
+@@ -373,12 +390,16 @@ function frameColorOf(gender?: string | null): Color {
+ function loadHeadFor(generalId: string): void {
+     if (_headCache.has(generalId) || _headPending.has(generalId)) return;
+     _headPending.add(generalId);
+-    Promise.all([loadAvatarTalkHead(generalId), generalGenderOf(generalId)])
+-        .then(([frame, gender]) => {
+-            _headCache.set(generalId, { frame: frame ?? null, color: frameColorOf(gender) });
++    const epoch = _headEpoch;
++    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
++        .then(([art, gender]) => {
++            // 泡泡已收掉：晚到的圖當場還
++            if (epoch !== _headEpoch) { art?.release(); return; }
++            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
+         })
+-        .catch(() => { _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
++        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
+         .finally(() => {
++            if (epoch !== _headEpoch) return;
+             _headPending.delete(generalId);
+             if (_current?.generalId === generalId) refreshBubble(true);
+         });
+@@ -433,6 +454,7 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
+     const info = canvasInfo(root);
+     const anchorRect = centeredRect(root, anchor, info)!;
+     _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
++    dropHeads(generalId);
+     if (generalId) loadHeadFor(generalId);
+     layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
+ 
+diff --git a/assets/scripts/ui/core/BattleArtController.ts b/assets/scripts/ui/core/BattleArtController.ts
+index 2d29c4862..23bb74ed2 100644
+--- a/assets/scripts/ui/core/BattleArtController.ts
++++ b/assets/scripts/ui/core/BattleArtController.ts
+@@ -1,7 +1,8 @@
+ import { Button, Node, Sprite, Vec3 } from 'cc';
+ import type { SpriteFrame } from 'cc';
+ import { battleCandidates, loadFirstAvailableArtCandidate, portraitPathOf } from '../../core/systems/GeneralArtPaths';
+-import { loadFemaleStandIn, loadGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowFemaleStandIn, borrowGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { EVENT_NAMES } from '../../core/config/Constants';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -57,14 +58,21 @@ export class BattleArtController {
+         const loadSeq = ++this._loadSeq[side];
+         const resource = services().resource;
+         let spriteFrame: SpriteFrame | null = null;
++        let borrowed = false;
+         if (generalId) {
+-            spriteFrame = await loadGeneralAvatar(generalId, false);
++            spriteFrame = await borrowInto(portraitNode, () => borrowGeneralAvatar(generalId, false));
++            borrowed = !!spriteFrame;
+             if (!spriteFrame) {
+                 spriteFrame = await resource.loadSpriteFrame(portraitPathOf(generalId), { tags: [BATTLE_ART_TAG] }).catch(() => null);
+                 if (!spriteFrame) UCUFLogger.warn(LogCategory.UI, `[BattleHUDComposite] ${side} 立繪載入失敗：${generalId}`);
+             }
+         }
+-        if (!spriteFrame && generalId) spriteFrame = await loadFemaleStandIn(generalId).catch(() => null);
++        // 已換人就停手：過期的呼叫再借一次，會把新的那次作廢
++        if (loadSeq !== this._loadSeq[side]) return;
++        if (!spriteFrame && generalId) {
++            spriteFrame = await borrowInto(portraitNode, () => borrowFemaleStandIn(generalId)).catch(() => null);
++            borrowed = !!spriteFrame;
++        }
+         if (!spriteFrame) {
+             const placeholder = side === 'player'
+                 ? 'sprites/battle/portrait_player_placeholder'
+@@ -75,5 +83,6 @@ export class BattleArtController {
+         const sprite = portraitNode.getComponent(Sprite) ?? portraitNode.addComponent(Sprite);
+         sprite.spriteFrame = spriteFrame;
+         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++        if (!borrowed) dropBorrow(portraitNode);
+     }
+ }
+diff --git a/assets/scripts/ui/core/ChildGrowthPopupArt.ts b/assets/scripts/ui/core/ChildGrowthPopupArt.ts
+index 8ced3731e..ad82d8847 100644
+--- a/assets/scripts/ui/core/ChildGrowthPopupArt.ts
++++ b/assets/scripts/ui/core/ChildGrowthPopupArt.ts
+@@ -9,7 +9,8 @@ import { Color, Graphics, Mask, Node, Sprite, SpriteFrame, UITransform } from 'c
+ import { services } from '../../core/managers/ServiceLoader';
+ import type { ChildGrowthPopupView } from './ChildGrowthPopupController';
+ import type { GrowthIcon } from './ChildGrowthPopupIcons';
+-import { loadGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowInto } from './AvatarBorrows';
+ import type { UITemplateBinder } from './UITemplateBinder';
+ 
+ const STAT_ICON: Partial<Record<GrowthIcon, string>> = {
+@@ -152,7 +153,7 @@ function paintAvatar(holder: Node | null | undefined, generalId: string): void {
+     disc(child(holder, 'Ring', size), size / 2);
+     const clip = child(holder, 'Clip', size - 12);
+     if (!clip.getComponent(Mask)) clip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+-    setSprite(clip, generalId, size - 12, () => loadGeneralAvatar(generalId), true);
++    setSprite(clip, generalId, size - 12, () => borrowInto(clip, () => borrowGeneralAvatar(generalId)), true);
+ }
+ 
+ export function paintChildGrowthArt(binder: UITemplateBinder, art: ChildGrowthPopupView['art']): void {
+diff --git a/assets/scripts/ui/core/DailyReportAvatarView.ts b/assets/scripts/ui/core/DailyReportAvatarView.ts
+index 4a61f3f3d..96a78d471 100644
+--- a/assets/scripts/ui/core/DailyReportAvatarView.ts
++++ b/assets/scripts/ui/core/DailyReportAvatarView.ts
+@@ -11,7 +11,8 @@
+ import { Color, Graphics, Layers, Node, Sprite, UITransform, type SpriteFrame } from 'cc';
+ import type { DailyNewsRowView } from './DailyReportController';
+ import type { NewsFaceSpec } from '../../core/systems/NewsEmotionFace';
+-import { loadAvatarTalkHead } from './GeneralAvatarLoader';
++import { borrowAvatarTalkHead } from './GeneralAvatarLoader';
++import { borrowInto } from './AvatarBorrows';
+ 
+ const SLOT_SIZE = 52;
+ const HEAD_SIZE = 44;
+@@ -123,7 +124,8 @@ export function paintNewsAvatar(slot: Node, row: DailyNewsRowView | undefined):
+     if (row.speaker.kind === 'general') {
+         // 先畫剪影，Q 頭載好再換上（沒有任何頭像就保留剪影）
+         drawTownsfolk(headNode.addComponent(Graphics));
+-        void loadAvatarTalkHead(row.speaker.id).then((spriteFrame: SpriteFrame | null) => {
++        const speakerId = row.speaker.id;
++        void borrowInto(headNode, () => borrowAvatarTalkHead(speakerId)).then((spriteFrame: SpriteFrame | null) => {
+             if (!spriteFrame || _seq.get(slot) !== seq || !headNode.isValid) return;
+             headNode.getComponent(Graphics)?.clear();
+             const sprite = headNode.getComponent(Sprite) ?? headNode.addComponent(Sprite);
+diff --git a/assets/scripts/ui/core/DestinyShopPortrait.ts b/assets/scripts/ui/core/DestinyShopPortrait.ts
+index 8011d1f4c..e34c51135 100644
+--- a/assets/scripts/ui/core/DestinyShopPortrait.ts
++++ b/assets/scripts/ui/core/DestinyShopPortrait.ts
+@@ -6,7 +6,8 @@
+ import { Button, Label, Node, Widget } from 'cc';
+ import { PremiumProgressBar } from '../components/PremiumProgressBar';
+ import type { DestinyShopController } from './DestinyShopController';
+-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowGeneralPortrait } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ import { paintPortraitBackdrop, paintPortraitBox, portraitSafeInsets, showContainedArt } from './PortraitPageKit';
+ import { dressPremiumPlate } from './PremiumPageSkin';
+ import type { PremiumButtonKind } from './PremiumKitLogic';
+@@ -38,10 +39,11 @@ async function plate(node: Node | null | undefined, kind: PremiumButtonKind, fon
+     }
+ }
+ 
+-async function art(node: Node | null | undefined, id: string | null, load: typeof loadGeneralPortrait): Promise<void> {
++async function art(node: Node | null | undefined, id: string | null, borrow: typeof borrowGeneralPortrait): Promise<void> {
+     if (!node) return;
+     artRequests.set(node, id ?? '');
+-    const frame = id ? await load(id) : null;
++    if (!id) dropBorrow(node);
++    const frame = id ? await borrowInto(node, () => borrow(id)) : null;
+     if (node.isValid && artRequests.get(node) === (id ?? '')) showContainedArt(node, frame);
+ }
+ 
+@@ -75,8 +77,8 @@ export async function dressDestinyShopPortrait(binder: UITemplateBinder, shop: D
+ 
+     const id = shop.targetId;
+     await Promise.all([
+-        art(portrait, id, loadGeneralPortrait),
+-        art(get('DshopAvatar'), id, loadGeneralAvatar),
++        art(portrait, id, borrowGeneralPortrait),
++        art(get('DshopAvatar'), id, borrowGeneralAvatar),
+         plate(get('BtnCloseDestiny'), 'secondary', 64),
+         plate(get('BtnPrevDestiny'), 'secondary', 90),
+         plate(get('BtnNextDestiny'), 'secondary', 90),
+diff --git a/assets/scripts/ui/core/GachaFlowCoordinator.ts b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+index d8921649c..d46929ef5 100644
+--- a/assets/scripts/ui/core/GachaFlowCoordinator.ts
++++ b/assets/scripts/ui/core/GachaFlowCoordinator.ts
+@@ -31,7 +31,8 @@ import { buildHeroSlotAliases, buildResultSlotAliases, gachaCardStars, gachaLayo
+ import { gachaResultBadges, gachaResultText, gachaResultTitle, type GachaResultBadge, type GachaResultTextKey } from '../../core/systems/GachaResultTexts';
+ import { centeredTop } from './GachaFitRules';
+ import { GACHA_GOLD_SUMMON_COST, repullSpend, syncMainPoolCosts } from '../../core/gacha/GachaButtonRules';
+-import { loadGeneralAvatar, loadGeneralPortrait, resolveGachaArtId } from './GeneralAvatarLoader';
++import { resolveGachaArtId, borrowGeneralAvatar, borrowGeneralPortrait } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ import { bindAvatarTalk } from './AvatarTalkBubble';
+ import { MissionSceneArt } from '../mission/MissionScreenBase';
+ import { DRAW_RESULT_SWITCH } from '../coreux/DrawResultModel';
+@@ -965,7 +966,7 @@ export class GachaFlowCoordinator {
+         const id = this._portraitBatch.topId;
+         this._confirmDialog = openTenConfirm(stage.parent, {
+             model, onYes,
+-            face: resolveGachaArtId(id).then((artId) => loadGeneralAvatar(artId)),
++            face: resolveGachaArtId(id).then((artId) => borrowGeneralAvatar(artId)),
+         });
+     }
+ 
+@@ -1058,13 +1059,13 @@ export class GachaFlowCoordinator {
+             const sprite = portraitNode.getComponent(Sprite)!;
+             sprite.enabled = false;
+             const entry = results[index];
+-            if (!entry) return;
++            if (!entry) { sprite.spriteFrame = null; dropBorrow(portraitNode); return; }
+             // 頭像填滿名牌以上的卡面（名牌高度直式橫式不同，讀節點）：寬度扣掉外框，高度到名牌上緣；圖是方的，載入後置中裁成同比例，不拉伸
+             const width = cardBox.width - 12;
+             const height = cardBox.height - (frameHost.getChildByName(`${id}_plate`)?.getComponent(UITransform)?.height ?? 64) - 6;
+             portraitNode.getComponent(UITransform)!.setContentSize(width, height);
+             portraitNode.setPosition(0, cardBox.height * 0.5 - height * 0.5 - 6, 0);
+-            void resolveGachaArtId(entry.general.id).then((artId) => (artId === entry.general.id ? loadGeneralAvatar(entry.general.id) : loadGeneralAvatar(artId))).then((frame) => {
++            void borrowInto(portraitNode, async () => borrowGeneralAvatar(await resolveGachaArtId(entry.general.id))).then((frame) => {
+                 if (seq !== this._cardPortraitSeq || !sprite.isValid || !frame) return;
+                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+                 sprite.trim = false;
+@@ -1089,7 +1090,10 @@ export class GachaFlowCoordinator {
+         // 新立繪載完前先藏起來：不讓版面預設圖或上一位冒充這次的主角
+         const seq = ++this._heroPortraitSeq;
+         sprite.enabled = false;
+-        void resolveGachaArtId(generalId).then((artId) => loadGeneralPortrait(artId).then((frame) => frame ?? loadGeneralAvatar(artId))).then((frame) => {
++        void borrowInto(sprite.node, async () => {
++            const artId = await resolveGachaArtId(generalId);
++            return (await borrowGeneralPortrait(artId)) ?? borrowGeneralAvatar(artId);
++        }).then((frame) => {
+             if (seq !== this._heroPortraitSeq || !sprite.isValid || !frame) return;
+             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+             sprite.trim = false;
+diff --git a/assets/scripts/ui/core/GachaTenPortraitFx.ts b/assets/scripts/ui/core/GachaTenPortraitFx.ts
+index 50e664e55..b049edde0 100644
+--- a/assets/scripts/ui/core/GachaTenPortraitFx.ts
++++ b/assets/scripts/ui/core/GachaTenPortraitFx.ts
+@@ -4,6 +4,8 @@
+  * Texts and rules come from core/systems/GachaTenPortraitModel.
+  */
+ import { BlockInputEvents, Button, Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, tween, UIOpacity, UITransform, Vec3, Widget } from 'cc';
++import { borrowInto } from './AvatarBorrows';
++import type { BorrowedPortrait } from './GeneralAvatarLoader';
+ import type { GachaTenConfirm, GachaTenConfirmSide } from '../../core/systems/GachaTenPortraitModel';
+ import { PremiumButton } from '../components/PremiumButton';
+ 
+@@ -187,7 +189,7 @@ function mark(parent: Node, yes: boolean, x: number, y: number): void {
+ export interface GachaTenDialogOptions {
+     readonly model: GachaTenConfirm;
+     /** Face shown on the left side; the right side shows a question mark */
+-    readonly face: Promise<SpriteFrame | null>;
++    readonly face: Promise<BorrowedPortrait | null>;
+     readonly onYes: () => void;
+ }
+ 
+@@ -240,7 +242,7 @@ export function openTenConfirm(screen: Node, options: GachaTenDialogOptions): No
+     const other = side(model.yes, true, 240);
+     text(other, '?', 150, soft, 0, 200);
+     const face = child(keep, 'Face', 250, 250);
+-    void options.face.then((frame) => {
++    void borrowInto(face, () => options.face).then((frame) => {
+         if (!frame || !face.isValid) return;
+         const sprite = face.addComponent(Sprite);
+         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+diff --git a/assets/scripts/ui/core/GeneralAvatarLoader.ts b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+index 48efffe4b..a2fe1f0dc 100644
+--- a/assets/scripts/ui/core/GeneralAvatarLoader.ts
++++ b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+@@ -95,12 +95,25 @@ async function firstLoadable(paths: readonly string[]): Promise<SpriteFrame | nu
+     return null;
+ }
+ 
++async function firstBorrowable(paths: readonly string[]): Promise<BorrowedPortrait | null> {
++    const res = services().resource;
++    for (const path of paths) {
++        const frame = await res.loadSpriteFrame(path).catch(() => null);
++        if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
++    }
++    return null;
++}
++
+ const _chibiFaces = new WeakMap<SpriteFrame, SpriteFrame>();
+ 
+ /** 本人 Q 版裁臉（另做一張 SpriteFrame，不動共用快取那張）；沒有 Q 版回 null。 */
+ async function ownChibiFace(id: string): Promise<SpriteFrame | null> {
+     const chibi = await loadGeneralChibi(id);
+-    if (!chibi) return null;
++    return chibi ? chibiFaceOf(chibi) : null;
++}
++
++/** 裁臉與原圖共用貼圖：借用者要借著原圖那一份，臉才不會被銷毀 */
++function chibiFaceOf(chibi: { path: string; frame: SpriteFrame }): SpriteFrame {
+     const cached = _chibiFaces.get(chibi.frame);
+     if (cached) return cached;
+     const whole = chibi.frame.rect;
+@@ -130,6 +143,45 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
+     return firstLoadable([avatarPlaceholderPath(gender)]);
+ }
+ 
++/** 同 loadGeneralAvatar，但附上歸還；畫面上顯示的圖用這支（配 AvatarBorrows.borrowInto） */
++export async function borrowGeneralAvatar(idOrPortraitKey: string, withPlaceholder = true, genderHint?: string | null): Promise<BorrowedPortrait | null> {
++    await ensureGeneralArtConfig();
++    const art = await firstBorrowable(avatarCandidates(idOrPortraitKey));
++    if (art) return art;
++    const id = generalIdFromKey(idOrPortraitKey);
++    const gender = genderHint || await genderOf(id);
++    const chibi = isFemaleGender(gender) ? await borrowGeneralChibi(id) : null;
++    if (chibi) return { frame: chibiFaceOf(chibi), release: chibi.release };
++    return withPlaceholder ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
++}
++
++export async function borrowFemaleStandIn(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
++    await ensureGeneralArtConfig();
++    const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
++    return isFemaleGender(gender) ? firstBorrowable([avatarPlaceholderPath(gender)]) : null;
++}
++
++export async function borrowGeneralChibi(id: string): Promise<(BorrowedPortrait & { path: string }) | null> {
++    const path = actorHeadPaths(id)[2];
++    const art = await firstBorrowable([path.replace(/\/texture$/, '')]);
++    return art ? { ...art, path } : null;
++}
++
++export async function borrowAvatarTalkHead(id: string): Promise<BorrowedPortrait | null> {
++    await ensureGeneralArtConfig();
++    return (await firstBorrowable(qheadCandidates(id))) ?? (await borrowGeneralAvatar(id, false));
++}
++
++export async function borrowSharedAncestorIcon(id: string): Promise<BorrowedPortrait | null> {
++    await ensureGeneralArtConfig();
++    return firstBorrowable([avatarPlaceholderPath(await genderOf(generalIdFromKey(id)))]);
++}
++
++export async function borrowGeneralBust(id: string): Promise<BorrowedPortrait | null> {
++    await ensureGeneralArtConfig();
++    return firstBorrowable(bustCandidates(id));
++}
++
+ /** 給自備最後一層佔位圖的呼叫端：女性回女版未知頭像，其餘回 null（照舊用自己的佔位圖）。 */
+ export async function loadFemaleStandIn(idOrPortraitKey: string): Promise<SpriteFrame | null> {
+     await ensureGeneralArtConfig();
+diff --git a/assets/scripts/ui/core/LeadSelectController.ts b/assets/scripts/ui/core/LeadSelectController.ts
+index 34e4384bf..c32c43bb3 100644
+--- a/assets/scripts/ui/core/LeadSelectController.ts
++++ b/assets/scripts/ui/core/LeadSelectController.ts
+@@ -83,10 +83,11 @@ export class LeadSelectController<H extends MentorHoldingsHostLike> {
+             const id = row?.id ?? null;
+             void import('./GeneralAvatarLoader').then(async (m) => {
+                 const { Sprite } = await import('cc');
++                const { borrowInto, dropBorrow } = await import('./AvatarBorrows');
+                 const sprite = node.getComponent(Sprite) as { spriteFrame: unknown } | null;
+                 if (!sprite) return;
+-                if (!id) { sprite.spriteFrame = null; return; }
+-                const frame = await m.loadGeneralAvatar(id);
++                if (!id) { sprite.spriteFrame = null; dropBorrow(node as never); return; }
++                const frame = await borrowInto(node as never, () => m.borrowGeneralAvatar(id));
+                 // 換頁後格子已換人就不貼，避免貼錯頭像
+                 if (frame && this._view().rows[slot]?.id === id) sprite.spriteFrame = frame;
+             }).catch(() => undefined);
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index d8fed3150..f6977ebaa 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -16,7 +16,8 @@ import { relayoutIgnoringPlates } from './PlateSafeLayout';
+ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { withTapSfx } from './UiTapSfx';
+-import { loadGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
+ import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
+ import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
+@@ -502,7 +503,7 @@ export class LobbyHallScreenBinder {
+         if (!sprite) return;
+         this._leadAvatarId = leadId;
+         bindAvatarTalk(sprite.node, leadId);
+-        void loadGeneralAvatar(leadId).then((frame) => {
++        void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
+             if (frame && leadId === this._leadAvatarId && sprite.isValid) {
+                 if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
+             }
+@@ -517,6 +518,7 @@ export class LobbyHallScreenBinder {
+         const sprite = ensurePortraitAvatarSprite(this._screenRoot)
+             ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+         if (sprite) sprite.spriteFrame = null;
++        dropBorrow(sprite?.node);
+         unbindAvatarTalk(sprite?.node);
+     }
+ 
+@@ -810,7 +812,7 @@ export class LobbyHallScreenBinder {
+         this._syncBubbleShadow(bubble, false);
+         const place = this._landscapeTalk(bubble, generalId, content.text, !!content.volunteer);
+         dressTalkDialog(bubble, nameLabel, textLabel, choiceRow ?? null, place?.maxWidth ?? bubble.parent?.getComponent(UITransform)?.width ?? 0,
+-            content.text, generalId, () => loadGeneralAvatar(generalId));
++            content.text, generalId, () => borrowGeneralAvatar(generalId));
+         this._porcelainChoices(bubble, choiceRow ?? null, place, content.text);
+         if (place) this._pinBubble(bubble, place.hCenter, place.top);
+         else this._placeBubbleAbove(bubble, generalId);
+diff --git a/assets/scripts/ui/core/PopupGeneralSpeaker.ts b/assets/scripts/ui/core/PopupGeneralSpeaker.ts
+index 7cb2952ea..2f415cd2a 100644
+--- a/assets/scripts/ui/core/PopupGeneralSpeaker.ts
++++ b/assets/scripts/ui/core/PopupGeneralSpeaker.ts
+@@ -11,7 +11,8 @@
+  * Unity 對照：像一個掛在 Canvas 面板上的 PortraitBadge prefab，RectTransform 全用 anchor 比例。
+  */
+ import { Color, Graphics, Label, Mask, Node, Sprite, UITransform, type SpriteFrame } from 'cc';
+-import { loadGeneralAvatar, loadGeneralPortrait } from './GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowGeneralPortrait, type BorrowedPortrait } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ 
+ /** 全部是「父節點尺寸的比例」；x、y 取 0~1（0,0 為左下角），為元件中心點 */
+ export interface PopupSpeakerPlacement {
+@@ -53,10 +54,10 @@ const _states = new WeakMap<Node, SpeakerState>();
+ const _watched = new WeakSet<Node>();
+ 
+ /** 頭像 → 立繪 → 預設剪影；全部失敗回 null（節點留空白，不報錯） */
+-export async function loadPopupSpeakerFrame(generalId: string): Promise<SpriteFrame | null> {
+-    return (await loadGeneralAvatar(generalId, false))
+-        ?? (await loadGeneralPortrait(generalId))
+-        ?? (await loadGeneralAvatar(generalId, true));
++export async function borrowPopupSpeakerFrame(generalId: string): Promise<BorrowedPortrait | null> {
++    return (await borrowGeneralAvatar(generalId, false))
++        ?? (await borrowGeneralPortrait(generalId))
++        ?? (await borrowGeneralAvatar(generalId, true));
+ }
+ 
+ function child(parent: Node, name: string): Node | null {
+@@ -165,7 +166,7 @@ export function showPopupSpeaker(parent: Node, slot: string, content: PopupSpeak
+     const sprite = child(child(root, AVATAR_HOLDER)!, AVATAR_SPRITE)!.getComponent(Sprite)!;
+     if (prev?.generalId !== content.generalId || !sprite.spriteFrame) {
+         sprite.spriteFrame = null;
+-        void loadPopupSpeakerFrame(content.generalId).then((frame) => {
++        void borrowInto(sprite.node, () => borrowPopupSpeakerFrame(content.generalId)).then((frame) => {
+             if (_states.get(root)?.ticket !== ticket || !root.isValid) return;
+             sprite.spriteFrame = frame;
+         });
+@@ -184,7 +185,12 @@ function relayout(parent: Node): void {
+ /** 收起某個 slot（彈窗關閉或該列沒人時） */
+ export function hidePopupSpeaker(parent: Node, slot: string): void {
+     const root = child(parent, NODE_PREFIX + slot);
+-    if (root) root.active = false;
++    if (!root) return;
++    root.active = false;
++    const state = _states.get(root);
++    if (state) state.ticket++;
++    const sprite = root.getChildByName(AVATAR_HOLDER)?.getChildByName(AVATAR_SPRITE)?.getComponent(Sprite);
++    if (sprite) { sprite.spriteFrame = null; dropBorrow(sprite.node); }
+ }
+ 
+ /** 在節點底下依名稱找第一個符合的後代（版面檔裡沒有 id 的容器用） */
+diff --git a/assets/scripts/ui/core/RelationGraphRenderer.ts b/assets/scripts/ui/core/RelationGraphRenderer.ts
+index b26b6199b..cada986e5 100644
+--- a/assets/scripts/ui/core/RelationGraphRenderer.ts
++++ b/assets/scripts/ui/core/RelationGraphRenderer.ts
+@@ -10,7 +10,8 @@
+ import { Color, Graphics, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
+ import { RECENTER_TWEEN_SEC } from '../../core/systems/RelationGraphStyle';
+ import { offsetRelationEdge, relationEdgeOffset, relationEdgeSegments, type RelationPoint } from '../../core/systems/RelationGraphView';
+-import { loadGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from './AvatarBorrows';
+ import { bindAvatarTalk } from './AvatarTalkBubble';
+ import { peekOrientation } from './OrientationManager';
+ import type { UITemplateBinder } from './UITemplateBinder';
+@@ -110,8 +111,9 @@ export class RelationGraphRenderer {
+             const sprite = this._binder.getSprite(spriteId);
+             if (!sprite) return;
+             sprite.spriteFrame = null;
++            dropBorrow(sprite.node);
+             bindAvatarTalk(sprite.node, generalId);
+-            void loadGeneralAvatar(generalId).then((frame) => {
++            void borrowInto(sprite.node, () => borrowGeneralAvatar(generalId)).then((frame) => {
+                 if (!frame || seq !== this._avatarSeq || !sprite.isValid) return;
+                 sprite.trim = false;
+                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+diff --git a/assets/scripts/ui/coreux/AcademyEnrollPage.ts b/assets/scripts/ui/coreux/AcademyEnrollPage.ts
+index ff64434ea..86906ccda 100644
+--- a/assets/scripts/ui/coreux/AcademyEnrollPage.ts
++++ b/assets/scripts/ui/coreux/AcademyEnrollPage.ts
+@@ -7,7 +7,8 @@
+  */
+ import { Node } from 'cc';
+ import { AvatarFrame } from '../components/AvatarFrame';
+-import { loadGeneralAvatar, resolveGachaArtId } from '../core/GeneralAvatarLoader';
++import { resolveGachaArtId, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { academyEnrollWideScreen } from './AcademyEnrollWideLayout';
+ import { academyEnrollMobileScreen, type AcademyEnrollPageData, type EnrollAvatar } from './AcademyEnrollMobileLayout';
+ import type { UxFrame, UxItem } from './UxDraw';
+@@ -98,7 +99,8 @@ export class AcademyEnrollPage {
+             frame.node.setScale(k, k, 1);
+             frame.node.setPosition((a.x + a.size / 2 - frameInfo.w / 2) * k, (frameInfo.h / 2 - a.y - a.size / 2) * k, 0);
+             void resolveGachaArtId(a.info.generalId).then(async (artId) => {
+-                if (!await loadGeneralAvatar(artId, false) || seq !== this._seq || !frame.node.isValid) return;
++                // 借著探一下有沒有圖；綁在框節點上，換人或銷毀時還
++                if (!await borrowInto(frame.node, () => borrowGeneralAvatar(artId, false), 'probe') || seq !== this._seq || !frame.node.isValid) return;
+                 frame.node.active = true;
+                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false });
+             }).catch(() => undefined);
+diff --git a/assets/scripts/ui/coreux/AcademyFormationPage.ts b/assets/scripts/ui/coreux/AcademyFormationPage.ts
+index 01e20a7a0..1d742a76a 100644
+--- a/assets/scripts/ui/coreux/AcademyFormationPage.ts
++++ b/assets/scripts/ui/coreux/AcademyFormationPage.ts
+@@ -8,7 +8,8 @@
+ import { Node, view } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { AvatarFrame } from '../components/AvatarFrame';
+-import { loadGeneralAvatar, resolveGachaArtId } from '../core/GeneralAvatarLoader';
++import { resolveGachaArtId, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { academyFormationMobileScreen, type FormationAvatar, type FormationPageData } from './AcademyFormationMobileLayout';
+ import type { UxFrame, UxItem } from './UxDraw';
+ import { UxPage } from './UxPage';
+@@ -101,7 +102,8 @@ export class AcademyFormationPage {
+             frame.node.setScale(k, k, 1);
+             frame.node.setPosition((a.x + a.size / 2 - this._frameW / 2) * k, (this._frameH / 2 - a.y - a.size / 2) * k, 0);
+             void artIdOf(a.info.generalId).then(async (artId) => {
+-                if (!await loadGeneralAvatar(artId, false) || seq !== this._seq || !frame.node.isValid) return;
++                // 借著探一下有沒有圖；綁在框節點上，換人或銷毀時還
++                if (!await borrowInto(frame.node, () => borrowGeneralAvatar(artId, false), 'probe') || seq !== this._seq || !frame.node.isValid) return;
+                 frame.node.active = true;
+                 frame.render({ generalId: artId, rarityTier: a.info.rarityTier, level: a.info.stars, gender: a.info.gender, name: null, nameOverlay: false, dim: a.dim });
+             }).catch(() => undefined);
+diff --git a/assets/scripts/ui/coreux/UxPainter.ts b/assets/scripts/ui/coreux/UxPainter.ts
+index fde4d084d..2072aeeb4 100644
+--- a/assets/scripts/ui/coreux/UxPainter.ts
++++ b/assets/scripts/ui/coreux/UxPainter.ts
+@@ -17,7 +17,8 @@ import { currentScreenCssScale } from '../core/ReadableText';
+ import { paintBondRing } from '../core/AcademyStageNodes';
+ import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
+ import { faceCropOf } from '../life/LifeActorHead';
+-import { generalGenderOf, generalHeadArtPaths, loadAvatarTalkHead, loadGeneralAvatar, loadGeneralChibi, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
+ import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
+ import { GeneralArtView } from '../components/GeneralArtView';
+@@ -338,6 +339,7 @@ export class UxPainter {
+         this._clearArt(slot);
+         const r = item.w / 2;
+         slot.face.spriteFrame = null;
++        dropBorrow(slot.face.node);
+         slot.face.node.getComponent(UITransform)!.setContentSize(item.w * 0.9, item.w * 0.9);
+         if (hide) { slot.g.clear(); slot.ring.clear(); }
+         else { this._drawDisc(slot.g, r, true); this._drawRing(slot.ring, r, undefined); }
+@@ -363,7 +365,7 @@ export class UxPainter {
+         const same = (): boolean => slot.node.isValid && slot.gen === gen;
+         const ring = (): void => { void generalGenderOf(id).then((gender) => { if (same() && !slot.square) this._drawRing(slot.ring, slot.size / 2, gender); }).catch(() => undefined); };
+         const showAvatar = (): void => {
+-            void (slot.square ? loadGeneralAvatar(id, false) : loadAvatarTalkHead(id)).then((frame) => {
++            void borrowInto(slot.face.node, () => (slot.square ? borrowGeneralAvatar(id, false) : borrowAvatarTalkHead(id))).then((frame) => {
+                 if (!same()) return;
+                 if (!frame) { if (!slot.hide) this._loadChibiFace(slot, id, same); return; }
+                 if (!slot.square) this._drawDisc(slot.g, slot.size / 2, false);
+@@ -379,11 +381,15 @@ export class UxPainter {
+ 
+     /** 沒有頭像圖的人：裁自己全身圖的臉（不借別人的圖）；另做一張 SpriteFrame，不動共用快取那張 */
+     private _loadChibiFace(slot: HeadSlot, id: string, same: () => boolean): void {
+-        void loadGeneralChibi(id).then((chibi) => {
+-            if (!chibi || !same()) return;
+-            const full = chibi.frame;
++        let path = '';
++        void borrowInto(slot.face.node, async () => {
++            const chibi = await borrowGeneralChibi(id);
++            path = chibi?.path ?? '';
++            return chibi;
++        }).then((full) => {
++            if (!full || !same()) return;
+             const whole = full.rect;
+-            const c = faceCropOf(chibi.path, whole.width, whole.height);
++            const c = faceCropOf(path, whole.width, whole.height);
+             if (!c) return;
+             const face = new SpriteFrame();
+             face.packable = false;
+@@ -473,6 +479,7 @@ export class UxPainter {
+         this._clearArt(slot);
+         slot.id = null;
+         slot.face.spriteFrame = null;
++        dropBorrow(slot.face.node);
+     }
+ 
+     /** 學府圖示：圖載入成功才顯示圖；缺圖或還沒載入時顯示 miss 文字（沒給 miss 就留空） */
+@@ -670,7 +677,7 @@ export class UxPainter {
+         this._releaseHero(slot);
+         slot.heroId = id;
+         if (!id) return;
+-        void loadGeneralPortrait(id).then((frame) => {
++        void borrowInto(slot.hero.node, () => borrowGeneralPortrait(id)).then((frame) => {
+             if (!slot.node.isValid || slot.heroId !== id || !frame) return;
+             slot.hero.spriteFrame = frame;
+             if (slot.rect) this._placeHero(slot, slot.rect);
+@@ -696,15 +703,11 @@ export class UxPainter {
+         slot.hero.node.setPosition(x + w / 2 - item.x - item.w / 2, item.y + item.h / 2 - y - h / 2, 0);
+     }
+ 
+-    /**
+-     * 只把自己的 Sprite 指向空，不對立繪快取呼叫 releaseAsset：
+-     * loadGeneralPortrait 與大廳主將、立繪展示等共用同一個快取 key，沒有逐使用者的引用計數，
+-     * 這裡若釋放，會把別處仍掛著的 SpriteFrame 銷毀（PROG-2-12481，大廳主將貼圖變 null、主迴圈凍結）。
+-     * 快取交給 ResourceManager 既有的 LRU 管理。
+-     */
++    /** 只還自己借的那一份；別處借著同一張（大廳主將等）不受影響（PROG-2-12481 逐持有者計數） */
+     private _releaseHero(slot: ImageSlot): void {
+         slot.heroId = '';
+         slot.hero.spriteFrame = null;
++        dropBorrow(slot.hero.node);
+     }
+ 
+     private _releaseImage(slot: ImageSlot): void {
+diff --git a/assets/scripts/ui/fun/FunLobbyDirector.ts b/assets/scripts/ui/fun/FunLobbyDirector.ts
+index de87e72f8..cac139069 100644
+--- a/assets/scripts/ui/fun/FunLobbyDirector.ts
++++ b/assets/scripts/ui/fun/FunLobbyDirector.ts
+@@ -21,7 +21,7 @@ import {
+ } from '../../core/fun/FunStageLines';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { tryToddlerBarkTap } from './FunToddlerBarkView';
+-import { loadGeneralAvatar, loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import { countFunStageShown, funStageShownCount, playFunStage, stopFunStage, type FunStageBeat, type FunStagePlan, type FunStageSpeakerArt } from './FunStageView';
+ import { rewordFateLore } from '../../core/config/FateLoreVisibility';
+ 
+@@ -59,13 +59,13 @@ function stageGeneral(id: string): StageGeneral | null {
+ }
+ 
+ /** 說話者大圖：半身像 → 立繪裁上半身 → 大頭照 */
+-async function loadSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
+-    const bust = await loadGeneralBust(id);
+-    if (bust) return { frame: bust, kind: 'bust' };
+-    const portrait = await loadGeneralPortrait(id);
+-    if (portrait) return { frame: portrait, kind: 'portrait' };
+-    const avatar = await loadGeneralAvatar(id, true);
+-    return avatar ? { frame: avatar, kind: 'avatar' } : null;
++async function borrowSpeakerArt(id: string): Promise<FunStageSpeakerArt | null> {
++    const bust = await borrowGeneralBust(id);
++    if (bust) return { ...bust, kind: 'bust' };
++    const portrait = await borrowGeneralPortrait(id);
++    if (portrait) return { ...portrait, kind: 'portrait' };
++    const avatar = await borrowGeneralAvatar(id, true);
++    return avatar ? { ...avatar, kind: 'avatar' } : null;
+ }
+ 
+ function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beats: FunStageBeat[], onBeat?: (i: number) => void): FunStagePlan {
+@@ -73,8 +73,8 @@ function basePlan(mode: FunStagePlan['mode'], slots: FunStagePlan['slots'], beat
+     return {
+         mode, slots, beats, onBeat,
+         osPrefix: t.t('fun.os.prefix'), skipLabel: t.t('fun.stage.skip'), tapLabel: t.t('fun.stage.tap'),
+-        loadAvatar: (id) => loadGeneralAvatar(id, true),
+-        loadSpeaker: loadSpeakerArt,
++        borrowAvatar: (id) => borrowGeneralAvatar(id, true),
++        borrowSpeaker: borrowSpeakerArt,
+     };
+ }
+ 
+diff --git a/assets/scripts/ui/fun/FunStageView.ts b/assets/scripts/ui/fun/FunStageView.ts
+index 5c32f8683..c6f98d246 100644
+--- a/assets/scripts/ui/fun/FunStageView.ts
++++ b/assets/scripts/ui/fun/FunStageView.ts
+@@ -14,6 +14,8 @@
+  */
+ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Rect, UITransform, Vec3, Canvas, director, tween, Tween, input, Input } from 'cc';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
++import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
+ import { fitBottom, funStageLayout, portraitUpperRect, type FunStageLayout } from './FunStageLayout';
+ 
+ const STAGE_NAME = 'FunStage';
+@@ -54,6 +56,8 @@ export interface FunStageBeat {
+ 
+ export interface FunStageSpeakerArt {
+     frame: SpriteFrame;
++    /** 歸還這一份（舞台綁在顯示節點上） */
++    release: () => void;
+     kind: 'bust' | 'portrait' | 'avatar';
+ }
+ 
+@@ -66,9 +70,9 @@ export interface FunStagePlan {
+     skipLabel: string;
+     tapLabel: string;
+     /** 小頭像（兩人以上時，其他賓客用） */
+-    loadAvatar: (generalId: string) => Promise<SpriteFrame | null>;
++    borrowAvatar: (generalId: string) => Promise<BorrowedPortrait | null>;
+     /** 說話者的大圖：半身像 → 立繪（舞台自行裁上半身）→ 大頭照 */
+-    loadSpeaker: (generalId: string) => Promise<FunStageSpeakerArt | null>;
++    borrowSpeaker: (generalId: string) => Promise<FunStageSpeakerArt | null>;
+     /** 每句開始時通知（記次數、播音效） */
+     onBeat?: (index: number) => void;
+ }
+@@ -356,7 +360,7 @@ function showBeat(n: StageNodes, L: FunStageLayout, plan: FunStagePlan, index: n
+ async function loadSlots(n: StageNodes, plan: FunStagePlan): Promise<void> {
+     await Promise.all(plan.slots.map(async (slot, i) => {
+         if (!n.slots[i]?.node.active) return;
+-        const frame = await plan.loadAvatar(slot.generalId).catch(() => null);
++        const frame = await borrowInto(n.slots[i].node, () => plan.borrowAvatar(slot.generalId)).catch(() => null);
+         if (frame && n.slots[i].node.isValid) n.slots[i].sprite.spriteFrame = frame;
+     }));
+ }
+@@ -409,7 +413,8 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
+                 n.root.active = false;
+                 Tween.stopAllByTarget(n.bust);
+                 setBust(n, L, null);
+-                n.slots.forEach((s) => { s.node.active = false; });
++                dropBorrow(n.bust);
++                n.slots.forEach((s) => { s.node.active = false; s.sprite.spriteFrame = null; dropBorrow(s.node); });
+             }
+             if (_run === state) _run = null;
+             resolve({ completed, beatsShown: shown });
+@@ -426,7 +431,8 @@ export function playFunStage(canvasAnchor: Node | null, plan: FunStagePlan): Pro
+             if (bustSlot === slot) return; // 同一人接著說，圖不重載
+             setBust(n, L, null); // 先收掉上一位，避免新台詞配舊人
+             bustSlot = slot;
+-            const art = await plan.loadSpeaker(plan.slots[slot].generalId).catch(() => null);
++            let art: FunStageSpeakerArt | null = null;
++            await borrowInto(n.bust, async () => (art = await plan.borrowSpeaker(plan.slots[slot].generalId))).catch(() => null);
+             if (done || bustSlot !== slot || !n.bust.isValid) return;
+             setBust(n, L, art);
+             if (art && plan.mode === 'modal') {
+diff --git a/assets/scripts/ui/kit/UiTalkDialog.ts b/assets/scripts/ui/kit/UiTalkDialog.ts
+index c7faaf369..688a6ec8c 100644
+--- a/assets/scripts/ui/kit/UiTalkDialog.ts
++++ b/assets/scripts/ui/kit/UiTalkDialog.ts
+@@ -1,7 +1,9 @@
+ /** UiTalkDialog — 把設計稿的對話節點穿成「頭像＋名字＋台詞」的不透明淺底對白框；節點與選項鈕沿用原本的。 */
+-import { Color, Graphics, Label, LabelOutline, LabelShadow, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
++import { Color, Graphics, Label, LabelOutline, LabelShadow, Layout, Mask, Node, Sprite, UITransform, Widget } from 'cc';
+ import { talkDialogLayout, type TalkBox } from '../../shared/TalkDialogLayout';
+ import { uiNode, uiPlace, uiPx } from './UiKitNodes';
++import { borrowInto } from '../core/AvatarBorrows';
++import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
+ 
+ export const UI_TALK_BACK = 'UiTalkBack';
+ const PAPER = new Color(253, 247, 232, 255);
+@@ -12,7 +14,7 @@ const BODY_INK = new Color(36, 22, 8, 255);
+ /** 穿好版面並回傳框的大小（設計單位） */
+ export function dressTalkDialog(
+     bubble: Node, nameNode: Node, textNode: Node, choiceRow: Node | null, maxWidth: number,
+-    text: string, faceKey: string, face: () => Promise<SpriteFrame | null>,
++    text: string, faceKey: string, face: () => Promise<BorrowedPortrait | null>,
+ ): { width: number; height: number } {
+     const withChoices = !!choiceRow?.active;
+     const box = talkDialogLayout(maxWidth, uiPx(1), text, withChoices);
+@@ -48,7 +50,7 @@ export function dressTalkDialog(
+     sprite.spriteFrame = null;
+     // 晚到的圖不可蓋掉下一位
+     (clip as Node & { faceKey?: string }).faceKey = faceKey;
+-    void face().then((frame) => {
++    void borrowInto(clip, face).then((frame) => {
+         if (!frame || !clip!.isValid || (clip as Node & { faceKey?: string }).faceKey !== faceKey) return;
+         sprite.spriteFrame = frame;
+         const size = frame.originalSize;
+diff --git a/assets/scripts/ui/panels/BloodlineTreePanel.ts b/assets/scripts/ui/panels/BloodlineTreePanel.ts
+index 1f28dac32..ea0457b51 100644
+--- a/assets/scripts/ui/panels/BloodlineTreePanel.ts
++++ b/assets/scripts/ui/panels/BloodlineTreePanel.ts
+@@ -4,7 +4,8 @@ import { BloodlineGraph, PEDIGREE_SLOTS, type Pedigree, type PedigreeSlot } from
+ import { resolveFactorColor, type FactorColor } from '../../core/systems/FactorInheritance';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { ancestorAvatarId, ancestorCardText, buildBloodlineTreeSlots, BloodlineTreeSlot, TREE_CARD_AVATAR, UNKNOWN_ANCESTOR_CARD_TEXT, sharedAncestorUids, TREE_CARD_KIN_FRAME } from '../../core/systems/BloodlineTreeSlots';
+-import { loadGeneralAvatar, loadSharedAncestorIcon } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowSharedAncestorIcon } from '../core/GeneralAvatarLoader';
++import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
+ import { treeAvatarSource } from '../../core/systems/BloodlineTreeAvatarBudget';
+ import { treeCardNodeName } from '../../core/systems/BloodlineTreeBinding';
+@@ -206,11 +207,13 @@ export class BloodlineTreePanel extends Component {
+         holder.active = !!id;
+         cardNode.getChildByName('Txt')?.setPosition(0, id ? TREE_CARD_AVATAR.textOffsetY : 0, 0);
+         const sprite = holder.getComponentInChildren(Sprite);
+-        if (!id || !sprite) return;
++        if (!sprite) return;
++        if (!id) { sprite.spriteFrame = null; dropBorrow(sprite.node); return; }
+         sprite.spriteFrame = null;
++        dropBorrow(sprite.node);
+         bindAvatarTalk(holder, id);
+         const seq = this._avatarSeq;
+-        const load = treeAvatarSource(row, person) === 'REAL' ? loadGeneralAvatar(id) : loadSharedAncestorIcon(id);
++        const load = borrowInto(sprite.node, () => (treeAvatarSource(row, person) === 'REAL' ? borrowGeneralAvatar(id) : borrowSharedAncestorIcon(id)));
+         void load.then((frame) => {
+             if (frame && seq === this._avatarSeq && sprite.isValid) sprite.spriteFrame = frame;
+         });
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index cf864a095..a78274202 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -214,8 +214,9 @@ import { domesticSessionDeps } from '../core/DomesticSessionDeps';
+ import { DomesticScreenBinder } from '../components/DomesticScreenBinder';
+ import { FAST_FORWARD_MAX_SEASONS, FAST_FORWARD_REASON_TEXT, fastForwardSeasons } from '../../core/systems/SeasonFastForward';
+ import { BREEDING_MIN_AGE } from '../../core/systems/BreedingSystem';
+-import { borrowGeneralPortrait, loadGeneralAvatar, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowGeneralPortrait, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+ import { PortraitBorrows } from '../core/PortraitBorrows';
++import { borrowInto } from '../core/AvatarBorrows';
+ import { bindAvatarTalk, setAvatarTalkProvider, showAvatarBubbleText, showAvatarTalk } from '../core/AvatarTalkBubble';
+ import { LobbyAvatarTalkController } from '../core/LobbyAvatarTalkController';
+ import { tryHallPairTalk } from '../core/HallPairTalkRunner';
+@@ -3464,7 +3465,7 @@ export class LobbyScene extends Component {
+             if (holder && sprite) {
+                 if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+                 bindAvatarTalk(holder, leadId);
+-                void loadGeneralAvatar(leadId).then((frame) => {
++                void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
+                     if (frame && leadId === this._cityHubAvatarId && sprite.isValid) {
+                         sprite.spriteFrame = frame;
+                         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+@@ -7827,7 +7828,7 @@ export class LobbyScene extends Component {
+         spec: PortraitFrameSpec = PORTRAIT_FRAME_SPEC,
+         fillSilhouette = false,
+         alignBody = false,
+-        loadPortrait: (key: string) => Promise<SpriteFrame | null> = loadGeneralPortrait,
++        loadPortrait?: (key: string) => Promise<SpriteFrame | null>,
+     ): void {
+         const seq = (this._avatarSeq.get(prefix) ?? 0) + 1;
+         this._avatarSeq.set(prefix, seq);
+@@ -7846,9 +7847,11 @@ export class LobbyScene extends Component {
+             }
+             void (async () => {
+                 const id = key.replace(/_portrait$/, '').replace(/_/g, '-');
+-                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadPortrait(key), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
++                const [portrait, marks, headBounds, bodyCenters] = await Promise.all([loadPortrait ? loadPortrait(key) : borrowInto(sprite.node, () => borrowGeneralPortrait(key)), this._loadFaceMarks(), this._loadPortraitBounds(), alignBody ? this._loadBodyCenters() : Promise.resolve(null)]);
+                 const bounds = alignBody ? mergeBodyCenters(headBounds, bodyCenters) : headBounds;
+-                const frame = portrait ?? await loadGeneralAvatar(key);
++                // 這一格已換人就停手：過期的呼叫再借一次，會把新的那次作廢
++                if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
++                const frame = portrait ?? await borrowInto(sprite.node, () => borrowGeneralAvatar(key));
+                 if (seq !== this._avatarSeq.get(prefix) || !sprite.isValid) return;
+                 // 真的沒有任何圖：才露出版面預設的剪影
+                 if (!frame) { sprite.enabled = true; return; }
+@@ -7883,7 +7886,7 @@ export class LobbyScene extends Component {
+             if (!holder || !sprite) return;
+             if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+             bindAvatarTalk(holder, id);
+-            void loadGeneralAvatar(id).then((frame) => {
++            void borrowInto(sprite.node, () => borrowGeneralAvatar(id)).then((frame) => {
+                 if (frame && seq === this._avatarSeq.get(prefix) && sprite.isValid) {
+                     sprite.spriteFrame = frame;
+                     sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+@@ -8180,7 +8183,7 @@ export class LobbyScene extends Component {
+             if (!holder || !sprite || !id) continue;
+             if (!holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+             bindAvatarTalk(holder, id);
+-            void loadGeneralAvatar(id).then((frame) => {
++            void borrowInto(sprite.node, () => borrowGeneralAvatar(id)).then((frame) => {
+                 if (!frame || seq !== this._avatarSeq.get('bonding') || !sprite.isValid) return;
+                 sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+                 sprite.spriteFrame = frame;
+@@ -12423,7 +12426,7 @@ export class LobbyScene extends Component {
+             return;
+         }
+         sprite.enabled = false;
+-        void Promise.all([loadGeneralPortrait(generalId), this._loadPortraitBounds()]).then(([frame, bounds]) => {
++        void Promise.all([borrowInto(portrait, () => borrowGeneralPortrait(generalId)), this._loadPortraitBounds()]).then(([frame, bounds]) => {
+             if (seq !== this._gachaBannerPortraitSeq || !sprite.isValid) return;
+             // 有立繪才收掉原稿佔位框；載入不到就留著框
+             setPlaceholderBackdropVisible(artNode, !frame);
+diff --git a/assets/scripts/ui/world/SeasonParadeEventShow.ts b/assets/scripts/ui/world/SeasonParadeEventShow.ts
+index d9153151d..c86d87d01 100644
+--- a/assets/scripts/ui/world/SeasonParadeEventShow.ts
++++ b/assets/scripts/ui/world/SeasonParadeEventShow.ts
+@@ -6,6 +6,8 @@
+  * 螢幕元素掛在 ui（以「點」為單位），路線、城旗、印章、壓暗掛在 world（地圖內容座標，每幀反向抵銷地圖縮放）。
+  */
+ import { Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
++import { borrowInto } from '../core/AvatarBorrows';
++import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
+ import { destroyAlive, isAlive } from '../../core/world/SafeTeardown';
+ import type { EventShowStepId } from '../../core/world/EventShowSteps';
+ import { eventPanelLayout } from '../../core/world/EventShowPanelLayout';
+@@ -51,7 +53,7 @@ export interface EventShowViewHost {
+     mapScale(): number;
+     /** 地圖內容的長寬總和，壓暗要蓋滿 */
+     mapSpan: number;
+-    portrait?(generalId: string): Promise<SpriteFrame | null>;
++    portrait?(generalId: string): Promise<BorrowedPortrait | null>;
+     /** 既有貼圖；inset 為九宮格邊距（像素） */
+     texture?(path: string, inset: number): Promise<SpriteFrame | null>;
+ }
+@@ -331,7 +333,8 @@ export class SeasonParadeEventShow {
+             const sp = face.addComponent(Sprite);
+             sp.sizeMode = Sprite.SizeMode.CUSTOM;
+             face.getComponent(UITransform)!.setContentSize(0, 0);
+-            load(cast.generalId).then((frame) => {
++            const generalId = cast.generalId;
++            borrowInto(face, () => load(generalId)).then((frame) => {
+                 if (!frame || !isAlive(face)) return;
+                 const o = frame.originalSize;
+                 const ratio = o && o.height > 0 ? o.width / o.height : 1;
+diff --git a/assets/scripts/ui/world/SeasonParadeLayer.ts b/assets/scripts/ui/world/SeasonParadeLayer.ts
+index c10196007..1001c36e2 100644
+--- a/assets/scripts/ui/world/SeasonParadeLayer.ts
++++ b/assets/scripts/ui/world/SeasonParadeLayer.ts
+@@ -8,6 +8,7 @@
+  * 只做顯示：不改勢力模擬與勝負，季節結算不等演出。畫面尺寸用「螢幕點」設計，再乘每點的設計單位。
+  */
+ import { BlockInputEvents, Color, Graphics, Label, Layers, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
++import type { BorrowedPortrait } from '../core/GeneralAvatarLoader';
+ import { buildParade, PARADE_TEXTS, type Parade, type ParadeInput, type ParadeItem } from '../../core/world/SeasonParade';
+ import { createCaptureTracker, type CaptureTracker } from '../../core/world/SeasonShowCityCapture';
+ import { getParadeAboutYou } from '../../core/world/ParadeAboutYou';
+@@ -59,7 +60,7 @@ export interface SeasonParadeHost {
+     /** 事件特寫推鏡：相對全圖的倍率（1＝原樣）；沒接就只平移 */
+     zoomTo?(factor: number): void;
+     /** 事件特寫的武將立繪；沒接或缺圖就只顯示名字 */
+-    portrait?(generalId: string): Promise<SpriteFrame | null>;
++    portrait?(generalId: string): Promise<BorrowedPortrait | null>;
+     /** 特寫說明面板用的既有貼圖；沒接就只顯示字 */
+     texture?(path: string, inset: number): Promise<SpriteFrame | null>;
+     /** 玩家在清單按「完成」 */
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index 4d002ce39..b3c787f7e 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -60,7 +60,7 @@ import { exileNotesOf } from '../../core/world/ExiledMarks';
+ import { decodeLabelsData, growLabels, paintOverlay, type LabelsData } from './anim/WorldMapProvinceRaster';
+ import { NEUTRAL_OWNER_HEX } from './WorldMapCityLayer';
+ import { SeasonParadeLayer } from './SeasonParadeLayer';
+-import { loadGeneralBust, loadGeneralPortrait } from '../core/GeneralAvatarLoader';
++import { borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import type { SeasonShowStartOptions } from './SeasonShowLayer';
+ import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+ import { worldTableOn } from '../../core/world/CityStartOwners';
+@@ -1446,7 +1446,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+                 setShowing: (on) => this._setShowing(on),
+                 chromeFade: (a) => this._setChromeAlpha(a),
+                 zoomTo: (z) => this._showZoom(z),
+-                portrait: async (id) => (await loadGeneralBust(id)) ?? loadGeneralPortrait(id),
++                portrait: async (id) => (await borrowGeneralBust(id)) ?? borrowGeneralPortrait(id),
+                 texture: (path, inset) => this._showTexture(path, inset),
+                 done: () => { if (this._closeAfterShow) this.hide(); },
+             });
+diff --git a/tests/AvatarRelease.test.ts b/tests/AvatarRelease.test.ts
+new file mode 100644
+index 000000000..5f7d014ee
+--- /dev/null
++++ b/tests/AvatarRelease.test.ts
+@@ -0,0 +1,218 @@
++/**
++ * AvatarRelease.test.ts — 武將頭像一張一張載、離開就還。
++ * 用真的 ResourceManager（只把 cc 的 resources.load 換成假資產），量它的持有數。
++ */
++import { resources, ScrollView, Sprite, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { ResourceManager } from '../assets/scripts/core/systems/ResourceManager';
++// require：靜態 import 會把清單畫面拉進 tsc，既有的 cc 型別宣告缺項會跟著報錯
++const { GeneralListComposite } = require('../assets/scripts/ui/components/GeneralListComposite');
++import { GeneralQuickViewComposite } from '../assets/scripts/ui/components/GeneralQuickViewComposite';
++
++interface FakeAsset { path: string; refs: number; addRef(): void; decRef(): void }
++
++class World {
++    readonly rm = new ResourceManager();
++    readonly assets = new Map<string, FakeAsset>();
++    /** 開著時載圖回呼先扣住，flushLoads 才回 */
++    hold = false;
++    private _held: Array<() => void> = [];
++
++    load = (path: string, _type: unknown, done?: (error: Error | null, asset: unknown) => void): void => {
++        const cb = (done ?? _type) as (error: Error | null, asset: unknown) => void;
++        if (!path.endsWith('/spriteFrame') || path.includes('.png')) { cb(new Error(path), null); return; }
++        let asset = this.assets.get(path);
++        if (!asset) {
++            asset = { path, refs: 0, addRef() { this.refs++; }, decRef() { this.refs--; } };
++            this.assets.set(path, asset);
++        }
++        const found = asset;
++        if (this.hold) this._held.push(() => cb(null, found));
++        else cb(null, found);
++    };
++
++    flushLoads(): void {
++        this.hold = false;
++        this._held.splice(0).forEach((run) => run());
++    }
++
++    /** ResourceManager 目前被借著幾份 */
++    holders(): number {
++        const map = (this.rm as unknown as { singleSpriteFrameHolders: Map<string, number> }).singleSpriteFrameHolders;
++        return Array.from(map.values()).reduce((a, b) => a + b, 0);
++    }
++
++    engineRefs(): number {
++        return Array.from(this.assets.values()).reduce((a, b) => a + b.refs, 0);
++    }
++}
++
++async function settle(): Promise<void> {
++    for (let i = 0; i < 6; i++) await new Promise<void>((resolve) => setImmediate(resolve));
++}
++
++async function withWorld(run: (world: World) => Promise<void>): Promise<void> {
++    const world = new World();
++    world.rm.loadJson = async <T>(): Promise<T> => { throw new Error('no json'); };
++    const holder = ServiceLoader as unknown as { instance: unknown };
++    const res = resources as unknown as { load: unknown };
++    const oldInstance = holder.instance;
++    const oldLoad = res.load;
++    holder.instance = { resource: world.rm, session: { roster: [] } };
++    res.load = world.load;
++    try {
++        await run(world);
++    } finally {
++        holder.instance = oldInstance;
++        res.load = oldLoad;
++    }
++}
++
++class FakeNode {
++    isValid = true;
++    active = true;
++    name = 'n';
++    parent: FakeNode | null = null;
++    children: FakeNode[] = [];
++    readonly components = new Map<unknown, unknown>();
++    readonly paths = new Map<string, FakeNode>();
++    private _handlers: Array<[string, () => void]> = [];
++    on(event: string, handler: () => void): void { this._handlers.push([event, handler]); }
++    off(): void { /* 測試不需要 */ }
++    getComponent(type: unknown): unknown { return this.components.get(type) ?? null; }
++    addComponent(type: unknown): unknown { const c = { node: this }; this.components.set(type, c); return c; }
++    getChildByPath(path: string): FakeNode | null { return this.paths.get(path) ?? this.paths.get('*') ?? null; }
++    getChildByName(): FakeNode | null { return null; }
++    destroy(): void {
++        this.isValid = false;
++        this._handlers.filter(([event]) => event === 'node-destroyed').forEach(([, handler]) => handler());
++    }
++}
++
++interface FakeSprite { node: FakeNode; isValid: boolean; spriteFrame: unknown }
++
++function spriteNode(): { node: FakeNode; sprite: FakeSprite } {
++    const node = new FakeNode();
++    const sprite: FakeSprite = { node, isValid: true, spriteFrame: null };
++    node.components.set(Sprite, sprite);
++    return { node, sprite };
++}
++
++const PITCH = 100;
++const VIEW_HEIGHT = 500;
++
++function makeList(ids: readonly string[]) {
++    const listNode = new FakeNode();
++    let offset = 0;
++    listNode.components.set(ScrollView, { getScrollOffset: () => ({ x: 0, y: offset }) });
++    listNode.components.set(UITransform, { height: VIEW_HEIGHT });
++    const root = new FakeNode();
++    root.paths.set('*', listNode);
++    const sprites: FakeSprite[] = [];
++    const rows = ids.map((generalId) => {
++        const { node: avatar, sprite } = spriteNode();
++        sprites.push(sprite);
++        const row = new FakeNode();
++        row.paths.set('AvatarBox/Avatar', avatar);
++        row.components.set(UITransform, { height: PITCH });
++        return { row, generalId, requested: false };
++    });
++    const list = Object.create(GeneralListComposite.prototype) as Record<string, unknown>;
++    Object.defineProperty(list, 'node', { value: root, configurable: true });
++    list._avatarRows = rows;
++    list._portrait = true;
++    return {
++        sprites,
++        scrollTo(y: number): void { offset = y; (list as unknown as { _loadVisibleAvatars(): void })._loadVisibleAvatars(); },
++        destroy(): void { rows.forEach(({ row }) => (row.paths.get('AvatarBox/Avatar') as FakeNode).destroy()); },
++    };
++}
++
++const ids = (n: number): string[] => Array.from({ length: n }, (_, i) => `gen-${i}`);
++
++export function createAvatarReleaseSuite(): TestSuite {
++    const suite = new TestSuite('AvatarRelease（武將頭像離開就還）');
++
++    suite.test('清單捲到底再捲回頂：借用數回到起點，看得到的圖仍有效', () => withWorld(async (world) => {
++        const list = makeList(ids(40));
++        list.scrollTo(0);
++        await settle();
++        const before = world.holders();
++        assert.isTrue(before > 0 && before < 40, `起點 ${before}`);
++        let peak = before;
++        const bottom = 40 * PITCH - VIEW_HEIGHT;
++        for (const y of [...Array.from({ length: bottom / PITCH }, (_, i) => (i + 1) * PITCH), ...Array.from({ length: bottom / PITCH }, (_, i) => bottom - (i + 1) * PITCH)]) {
++            list.scrollTo(y);
++            await settle();
++            peak = Math.max(peak, world.holders());
++        }
++        const after = world.holders();
++        console.log(`[AvatarRelease] 40 列捲一輪 借用數：前 ${before}／後 ${after}／最高 ${peak}`);
++        assert.equals(before, after);
++        assert.isTrue(peak < 40, `最高 ${peak}`);
++        assert.equals(after, list.sprites.filter((s) => s.spriteFrame).length);
++        assert.isTrue(list.sprites.every((s) => !s.spriteFrame || (s.spriteFrame as FakeAsset).refs === 1));
++    }));
++
++    suite.test('同一張兩處借：一處關閉，另一處仍有效；都關才放掉', () => withWorld(async (world) => {
++        const a = makeList(ids(3));
++        const b = makeList(ids(3));
++        a.scrollTo(0);
++        b.scrollTo(0);
++        await settle();
++        assert.equals(6, world.holders());
++        a.destroy();
++        assert.equals(3, world.holders());
++        assert.isTrue(b.sprites.every((s) => (s.spriteFrame as FakeAsset).refs === 1), '另一處的圖不可被放掉');
++        b.destroy();
++        assert.equals(0, world.holders());
++        assert.equals(0, world.engineRefs());
++    }));
++
++    suite.test('晚到的回應：節點已銷毀，載好當場還', () => withWorld(async (world) => {
++        world.hold = true;
++        const list = makeList(ids(3));
++        list.scrollTo(0);
++        await settle();
++        list.destroy();
++        for (let i = 0; i < 5; i++) { world.flushLoads(); await settle(); }
++        assert.equals(0, world.holders());
++        assert.equals(0, world.engineRefs());
++        assert.isTrue(list.sprites.every((s) => !s.spriteFrame));
++    }));
++
++    suite.test('快速換人與關閉：只借最後一位，hide 後歸零', () => withWorld(async (world) => {
++        const { sprite } = spriteNode();
++        const view = Object.create(GeneralQuickViewComposite.prototype) as Record<string, unknown> & {
++            _loadPortrait(id: string): Promise<void>; hide(): void;
++        };
++        view._templateBinder = { getSprite: () => sprite, setActives: () => undefined };
++        view._portraitSeq = 0;
++        view._data = null;
++        void view._loadPortrait('gen-1');
++        void view._loadPortrait('gen-2');
++        await settle();
++        assert.equals(1, world.holders());
++        void view._loadPortrait('gen-3');
++        await settle();
++        assert.equals(1, world.holders());
++        view.hide();
++        assert.equals(0, world.holders());
++        assert.equals(null, sprite.spriteFrame);
++    }));
++
++    suite.test('同一路徑同時載兩次：全還後引擎引用歸零', () => withWorld(async (world) => {
++        world.hold = true;
++        const one = world.rm.loadSpriteFrame('sprites/x');
++        const two = world.rm.loadSpriteFrame('sprites/x');
++        world.flushLoads();
++        const [a, b] = await Promise.all([one, two]);
++        world.rm.releaseSpriteFrame('sprites/x', a);
++        world.rm.releaseSpriteFrame('sprites/x', b);
++        assert.equals(0, world.holders());
++        assert.equals(0, world.engineRefs());
++    }));
++
++    return suite;
++}
+diff --git a/tests/BloodlineTreeAvatarBudget.test.ts b/tests/BloodlineTreeAvatarBudget.test.ts
+index 39b75e5ce..5fb2dbf42 100644
+--- a/tests/BloodlineTreeAvatarBudget.test.ts
++++ b/tests/BloodlineTreeAvatarBudget.test.ts
+@@ -35,9 +35,9 @@ export function createBloodlineTreeAvatarBudgetSuite(): TestSuite {
+     suite.test('面板接線：依排決定頭像來源，共用圖示走載入器', () => {
+         const panel = readFileSync(join(__dirname, '../assets/scripts/ui/panels/BloodlineTreePanel.ts'), 'utf8');
+         assert.isTrue(panel.includes('treeAvatarSource(row, person)'));
+-        assert.isTrue(panel.includes('loadSharedAncestorIcon('));
++        assert.isTrue(panel.includes('borrowSharedAncestorIcon('));
+         const loader = readFileSync(join(__dirname, '../assets/scripts/ui/core/GeneralAvatarLoader.ts'), 'utf8');
+-        assert.isTrue(loader.includes('export async function loadSharedAncestorIcon('));
++        assert.isTrue(loader.includes('export async function borrowSharedAncestorIcon('));
+     });
+ 
+     return suite;
+diff --git a/tests/CoreUxPortraitShare.test.ts b/tests/CoreUxPortraitShare.test.ts
+index b18ab5893..eb30d1085 100644
+--- a/tests/CoreUxPortraitShare.test.ts
++++ b/tests/CoreUxPortraitShare.test.ts
+@@ -16,13 +16,21 @@ interface FakeFrame { isValid: boolean; texture: object | null; name: string }
+ 
+ function fakeServices(): { instance: unknown; cache: Map<string, FakeFrame> } {
+     const cache = new Map<string, FakeFrame>();
++    const holders = new Map<string, number>();
+     const resource = {
+         loadJson: async (): Promise<null> => null,
+         loadSpriteFrame: async (path: string): Promise<FakeFrame> => {
+             let frame = cache.get(path);
+             if (!frame) { frame = { isValid: true, texture: {}, name: path }; cache.set(path, frame); }
++            holders.set(path, (holders.get(path) ?? 0) + 1);
+             return frame;
+         },
++        releaseSpriteFrame: (path: string): void => {
++            // 逐持有者計數：最後一位還掉才銷毀
++            const left = (holders.get(path) ?? 1) - 1;
++            holders.set(path, left);
++            if (left <= 0) resource.releaseAsset(path);
++        },
+         releaseAsset: (path: string): void => {
+             const frame = cache.get(path);
+             if (!frame) return;
+diff --git a/tests/GachaPullCurrency.test.ts b/tests/GachaPullCurrency.test.ts
+index 18f2cbc14..dbc2bd852 100644
+--- a/tests/GachaPullCurrency.test.ts
++++ b/tests/GachaPullCurrency.test.ts
+@@ -90,7 +90,7 @@ export function createGachaPullCurrencySuite(): TestSuite {
+         assert.equals(1, bitmap.cacheMode);
+         const flow = read('assets/scripts/ui/core/GachaFlowCoordinator.ts');
+         assert.isTrue(flow.includes('this._updateCardPortraits(binder, cards, results)'));
+-        assert.isTrue(flow.includes('loadGeneralAvatar(entry.general.id)'));
++        assert.isTrue(flow.includes('borrowGeneralAvatar(await resolveGachaArtId(entry.general.id))'));
+         // #2107-8：先全螢幕展示武將，點擊後才亮出結果面板
+         assert.isTrue(flow.includes('this._stageHeroReveal(binder, topResult !== null, hideHero)'));
+         assert.isTrue(flow.includes('panel.active = true'));
+diff --git a/tests/PopupSpeakerLine.test.ts b/tests/PopupSpeakerLine.test.ts
+index 7eb9f6dec..a3b70bfb6 100644
+--- a/tests/PopupSpeakerLine.test.ts
++++ b/tests/PopupSpeakerLine.test.ts
+@@ -110,8 +110,8 @@ export function createPopupSpeakerLineSuite(): TestSuite {
+         }
+         assert.isTrue((lobby.match(/showPopupSpeaker\(/g) ?? []).length >= 3, '三個彈窗都應呼叫 showPopupSpeaker');
+         const view = fs.readFileSync(path.join(root, 'assets/scripts/ui/core/PopupGeneralSpeaker.ts'), 'utf8');
+-        assert.isTrue(view.indexOf('loadGeneralAvatar(generalId, false)') < view.indexOf('loadGeneralPortrait(generalId)'), '頭像先於立繪');
+-        assert.isTrue(view.includes('loadGeneralAvatar(generalId, true)'), '最後退預設剪影');
++        assert.isTrue(view.indexOf('borrowGeneralAvatar(generalId, false)') < view.indexOf('borrowGeneralPortrait(generalId)'), '頭像先於立繪');
++        assert.isTrue(view.includes('borrowGeneralAvatar(generalId, true)'), '最後退預設剪影');
+         assert.isTrue(view.includes('SIZE_CHANGED'), '父節點尺寸變動要重排（比例座標）');
+     });
+ 
+diff --git a/tests/TalkDialogLayout.test.ts b/tests/TalkDialogLayout.test.ts
+index 24957300d..cdffff5a9 100644
+--- a/tests/TalkDialogLayout.test.ts
++++ b/tests/TalkDialogLayout.test.ts
+@@ -46,7 +46,7 @@ export function createTalkDialogLayoutSuite(): TestSuite {
+     suite.test('大廳接線：點武將穿新版面、帶頭像、放在全場頭頂之上', () => {
+         const binder = read('ui/core/LobbyHallScreenBinder.ts');
+         assert.isTrue(binder.includes('dressTalkDialog(bubble, nameLabel, textLabel'));
+-        assert.isTrue(binder.includes('() => loadGeneralAvatar(generalId)'));
++        assert.isTrue(binder.includes('() => borrowGeneralAvatar(generalId)'));
+         assert.isTrue(binder.includes('talkSeconds(content.text)'));
+         assert.isTrue(binder.includes('this._crowd?.topHeadY?.()'));
+     });
