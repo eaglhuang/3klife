@@ -1,0 +1,282 @@
+diff --git a/assets/scripts/core/systems/LeftoverCheck.ts b/assets/scripts/core/systems/LeftoverCheck.ts
+new file mode 100644
+index 000000000..5b03e7c8a
+--- /dev/null
++++ b/assets/scripts/core/systems/LeftoverCheck.ts
+@@ -0,0 +1,112 @@
++// @spec-source → 回大廳後貼圖殘留檢查（資源管理器正式版）
++/**
++ * LeftoverCheck — 比對「離開大廳前」與「回到大廳後」留著的貼圖（純邏輯，不依賴 cc）。
++ * 超過離開前 1.1 倍算不過，列出多出來的貼圖與借用者。
++ */
++export const LEFTOVER_LIMIT = 1.1;
++/** 在大廳時多久重拍一次基準、回大廳後等多久才比（讓歸還與淡出跑完） */
++export const LEFTOVER_IDLE_MS = 2000;
++export const LEFTOVER_SETTLE_MS = 2000;
++/** 回大廳後貼圖總量要連兩次一樣才比；最久等這麼多 */
++export const LEFTOVER_MAX_WAIT_MS = 30000;
++/** 按下畫面時拍的基準保留多久（讀取慢也不能把新頁的貼圖拍進基準） */
++export const LEFTOVER_HOLD_MS = 15000;
++/** 過場用的畫面，不算目的地 */
++export const LEFTOVER_LOADING = '載入中';
++
++export interface TextureRow {
++    readonly key: string;
++    readonly label: string;
++    readonly bytes: number;
++    /** 誰借著；不知道就寫引用數 */
++    readonly holders: string;
++}
++
++export interface LeftoverReport {
++    readonly pass: boolean;
++    readonly beforeBytes: number;
++    readonly afterBytes: number;
++    /** 回來後多出來的，大的在前 */
++    readonly leftovers: readonly TextureRow[];
++}
++
++const total = (rows: readonly TextureRow[]): number => rows.reduce((sum, row) => sum + row.bytes, 0);
++const bySize = (a: TextureRow, b: TextureRow): number => b.bytes - a.bytes;
++
++export function compareTextures(before: readonly TextureRow[], after: readonly TextureRow[]): LeftoverReport {
++    const had = new Set(before.map((row) => row.key));
++    const beforeBytes = total(before), afterBytes = total(after);
++    return {
++        pass: afterBytes <= beforeBytes * LEFTOVER_LIMIT,
++        beforeBytes,
++        afterBytes,
++        leftovers: after.filter((row) => !had.has(row.key)).sort(bySize),
++    };
++}
++
++export function topTextures(rows: readonly TextureRow[], count = 20): TextureRow[] {
++    return rows.slice().sort(bySize).slice(0, count);
++}
++
++const mb = (bytes: number): string => `${(bytes / 1048576).toFixed(1)}MB`;
++export const formatRows = (rows: readonly TextureRow[]): string =>
++    rows.map((row, i) => `  ${i + 1}. ${mb(row.bytes)}  ${row.label}  [${row.holders}]`).join('\n');
++
++export function formatLeftover(from: string, report: LeftoverReport): string {
++    const head = `[殘留檢查] ${report.pass ? '過' : '不過'}：${from} 回大廳 ${mb(report.beforeBytes)} → ${mb(report.afterBytes)}（上限 ${LEFTOVER_LIMIT} 倍），多出 ${report.leftovers.length} 張`;
++    return report.leftovers.length ? `${head}\n${formatRows(report.leftovers.slice(0, 30))}` : head;
++}
++
++/** 定時呼叫 tick；away＝現在不在大廳（回傳去哪了），在大廳回 null */
++export class LeftoverWatch {
++    private _baseline: TextureRow[] | null = null;
++    private _shotAt = 0;
++    private _from = '';
++    private _backAt: number | null = null;
++    private _lastShot: { at: number; bytes: number } | null = null;
++    private _holdUntil = 0;
++
++    constructor(private readonly _snapshot: () => TextureRow[]) {}
++
++    /** 在大廳按下畫面時呼叫：按鈕動作之前拍基準，之後一段時間不重拍 */
++    mark(away: string | null, nowMs: number): void {
++        if (away || this._from) return;
++        this._baseline = this._snapshot();
++        this._shotAt = nowMs;
++        this._holdUntil = nowMs + LEFTOVER_HOLD_MS;
++    }
++
++    tick(away: string | null, nowMs: number): string | null {
++        if (away) {
++            if (this._baseline && (!this._from || this._from === LEFTOVER_LOADING)) this._from = away;
++            this._backAt = null;
++            this._lastShot = null;
++            return null;
++        }
++        if (this._from) {
++            this._backAt ??= nowMs;
++            if (nowMs - this._backAt < LEFTOVER_SETTLE_MS) return null;
++            if (this._lastShot && nowMs - this._lastShot.at < LEFTOVER_SETTLE_MS) return null;
++            const after = this._snapshot();
++            const bytes = total(after);
++            const stable = this._lastShot?.bytes === bytes;
++            if (!stable && nowMs - this._backAt < LEFTOVER_MAX_WAIT_MS) {
++                this._lastShot = { at: nowMs, bytes };
++                return null;
++            }
++            this._lastShot = null;
++            this._holdUntil = 0;
++            const text = formatLeftover(this._from, compareTextures(this._baseline!, after));
++            this._from = '';
++            this._backAt = null;
++            this._baseline = after;
++            this._shotAt = nowMs;
++            return text;
++        }
++        if (!this._baseline || (nowMs >= this._holdUntil && nowMs - this._shotAt >= LEFTOVER_IDLE_MS)) {
++            this._baseline = this._snapshot();
++            this._shotAt = nowMs;
++        }
++        return null;
++    }
++}
+diff --git a/assets/scripts/core/systems/ResourceManager.ts b/assets/scripts/core/systems/ResourceManager.ts
+index f6a3fa701..72836d6ae 100644
+--- a/assets/scripts/core/systems/ResourceManager.ts
++++ b/assets/scripts/core/systems/ResourceManager.ts
+@@ -40,6 +40,19 @@ export class ResourceManager {
+     this.memoryManager = mm;
+   }
+ 
++  /** QA 用：管理器借著的貼圖 → 借用者（持有數與標籤） */
++  public textureHolders(): Map<unknown, string> {
++    const out = new Map<unknown, string>();
++    this.singleSpriteFrameCache.forEach((frame, path) => {
++      const tags = Array.from(this.pathTags.get(path.replace(/\/spriteFrame$/, '')) ?? this.pathTags.get(path) ?? []);
++      out.set(frame.texture, `持有 ${this.singleSpriteFrameHolders.get(path) ?? 0}${tags.length ? `、標籤 ${tags.join('/')}` : ''}`);
++    });
++    this.spriteFrameCache.forEach((frames, path) => {
++      frames.forEach((frame) => out.set(frame.texture, `整夾 ${path}`));
++    });
++    return out;
++  }
++
+   private normalizeResourcePath(path: string): string {
+     return path
+       .trim()
+diff --git a/assets/scripts/ui/core/LeftoverCheckCc.ts b/assets/scripts/ui/core/LeftoverCheckCc.ts
+new file mode 100644
+index 000000000..2400b6073
+--- /dev/null
++++ b/assets/scripts/ui/core/LeftoverCheckCc.ts
+@@ -0,0 +1,55 @@
++// @spec-source → 回大廳後貼圖殘留檢查（資源管理器正式版）
++/**
++ * ?leftoverQa=1：在瀏覽器或模擬器上，進戰鬥／大街／學府／培育／出征各走一趟，
++ * 回大廳時主控台印「過／不過」與多出來的貼圖；__textureTop() 印現在最大的 20 張。預設什麼都不做。
++ */
++import { assetManager, Canvas, director, input, Input, resources, Texture2D } from 'cc';
++import { formatRows, LEFTOVER_LOADING, LeftoverWatch, topTextures, type TextureRow } from '../../core/systems/LeftoverCheck';
++import { textureBytes } from '../../core/systems/ResourceIdleCache';
++import { services } from '../../core/managers/ServiceLoader';
++import { FULLSCREEN_PAGE_NODE_NAMES, isUxPageNodeName } from './FullscreenPageGate';
++
++const EXTRA_PAGES: ReadonlySet<string> = new Set(['StreetLayer', 'NurtureFlowHost']);
++
++function snapshot(): TextureRow[] {
++    const paths = new Map<string, string>();
++    for (const info of (resources as any).getDirWithPath('', Texture2D) ?? []) paths.set(info.uuid, info.path);
++    const holders = services().resource.textureHolders();
++    const formats = (Texture2D as any).PixelFormat ?? null;
++    const rows: TextureRow[] = [];
++    (assetManager as any).assets.forEach((asset: any) => {
++        if (!(asset instanceof Texture2D)) return;
++        const uuid = (asset as any)._uuid ?? (asset as any).uuid;
++        rows.push({
++            key: uuid,
++            label: paths.get(uuid) ?? (asset.name || uuid),
++            bytes: textureBytes(asset, formats),
++            holders: holders.get(asset) ?? `管理器外，引用 ${(asset as any).refCount}`,
++        });
++    });
++    return rows;
++}
++
++function awayFrom(): string | null {
++    const scene = director.getScene();
++    if (!scene || scene.name === 'LoadingScene') return LEFTOVER_LOADING;
++    if (scene.name !== 'LobbyScene') return scene.name;
++    const canvas = scene.getComponentInChildren(Canvas)?.node;
++    const page = canvas?.children.find((c) => c.activeInHierarchy
++        && (EXTRA_PAGES.has(c.name) || FULLSCREEN_PAGE_NODE_NAMES.has(c.name) || isUxPageNodeName(c.name)));
++    return page?.name ?? null;
++}
++
++let installed = false;
++
++export function installLeftoverCheck(): void {
++    if (installed || typeof location === 'undefined' || new URLSearchParams(location.search).get('leftoverQa') !== '1') return;
++    installed = true;
++    const watch = new LeftoverWatch(snapshot);
++    (globalThis as any).__textureTop = () => console.log(formatRows(topTextures(snapshot())));
++    input.on(Input.EventType.TOUCH_START, () => watch.mark(awayFrom(), Date.now()));
++    setInterval(() => {
++        const text = watch.tick(awayFrom(), Date.now());
++        if (text) console.log(text);
++    }, 500);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index cf864a095..84e5b9e69 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -189,6 +189,7 @@ import { MentorCardDetailController } from '../core/MentorCardDetailController';
+ import { GeneralVersionGalleryController } from '../core/GeneralVersionGalleryController';
+ import { HonorWallCollectionController } from '../core/HonorWallCollectionController';
+ import { isFullscreenPageOpen, isLobbyPanelNode, isLobbyPanelOpen, LOBBY_OVERLAY_NODE_NAMES } from '../core/FullscreenPageGate';
++import { installLeftoverCheck } from '../core/LeftoverCheckCc';
+ import { missionScreenOpen, offerMayOpen, streetEntryGate, year1BarStep } from '../core/LobbyOverlayRules';
+ import { buildYearEndHonorRecord, migrateHonorWallSaveSlice } from '../../core/systems/HonorWallModel';
+ import type { GeneralVersionRecord } from '../../core/models/GeneralVersion';
+@@ -1653,6 +1654,10 @@ export class LobbyScene extends Component {
+         }
+     }
+ 
++    protected onEnable(): void {
++        installLeftoverCheck();
++    }
++
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
+diff --git a/tests/LeftoverCheck.test.ts b/tests/LeftoverCheck.test.ts
+new file mode 100644
+index 000000000..24b414066
+--- /dev/null
++++ b/tests/LeftoverCheck.test.ts
+@@ -0,0 +1,50 @@
++// @spec-source → 回大廳後貼圖殘留檢查
++import { assert, TestSuite } from './TestRunner';
++import { compareTextures, LeftoverWatch, topTextures, LEFTOVER_LOADING, LEFTOVER_SETTLE_MS, type TextureRow } from '../assets/scripts/core/systems/LeftoverCheck';
++
++const row = (key: string, bytes: number): TextureRow => ({ key, label: key, bytes, holders: '持有 1' });
++
++export function createLeftoverCheckSuite(): TestSuite {
++    const suite = new TestSuite('回大廳貼圖殘留檢查');
++
++    suite.test('1.1 倍內過、超過不過；多出來的大的在前', () => {
++        const before = [row('a', 100)];
++        assert.isTrue(compareTextures(before, [row('a', 100), row('b', 10)]).pass);
++        const over = compareTextures(before, [row('a', 100), row('b', 3), row('c', 8)]);
++        assert.isFalse(over.pass);
++        assert.equals('c,b', over.leftovers.map((r) => r.key).join());
++        assert.equals('b', topTextures([row('a', 1), row('b', 5)], 1)[0].key);
++    });
++
++    suite.test('離開一趟回來，等歸還跑完才比一次，之後不重複報', () => {
++        let rows = [row('lobby', 100)];
++        const watch = new LeftoverWatch(() => rows.slice());
++        assert.equals(null, watch.tick(null, 0));
++        rows = [row('lobby', 100), row('battle', 50)];
++        assert.equals(null, watch.tick('BattleScene', 500));
++        assert.equals(null, watch.tick(null, 1000));
++        assert.equals(null, watch.tick(null, 1000 + LEFTOVER_SETTLE_MS), '第一次拍只記下總量');
++        const text = watch.tick(null, 1000 + LEFTOVER_SETTLE_MS * 2) ?? '';
++        assert.isTrue(text.includes('不過') && text.includes('BattleScene') && text.includes('battle'), text);
++        assert.equals(null, watch.tick(null, 1500 + LEFTOVER_SETTLE_MS * 2));
++    });
++
++    suite.test('按下時拍的基準不被讀取中的重拍蓋掉；讀取頁不算目的地；還在長就再等', () => {
++        let rows = [row('lobby', 100)];
++        const watch = new LeftoverWatch(() => rows.slice());
++        watch.mark(null, 0);
++        rows = [row('lobby', 100), row('page', 80)];
++        assert.equals(null, watch.tick(null, 5000), '新頁還沒亮起來');
++        watch.tick(LEFTOVER_LOADING, 5500);
++        watch.tick('BattleScene', 6000);
++        watch.tick(LEFTOVER_LOADING, 7000);
++        assert.equals(null, watch.tick(null, 8000));
++        assert.equals(null, watch.tick(null, 10000));
++        rows = [row('lobby', 100), row('page', 80), row('late', 5)];
++        assert.equals(null, watch.tick(null, 12000), '還在長');
++        const text = watch.tick(null, 14000) ?? '';
++        assert.isTrue(text.includes('BattleScene 回大廳') && text.includes('page') && text.includes('late'), text);
++    });
++
++    return suite;
++}
