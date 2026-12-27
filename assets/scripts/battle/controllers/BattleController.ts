@@ -605,7 +605,7 @@ export class BattleController {
     unit.tallyStarMultiplier = starStatMultiplier(info?.star ?? 1) * tallyInfusionStatMultiplier(info?.infusionLevel);
     unit.tallyTemplateId = info?.templateId ?? null;
     applyTallyPassive(unit, unit.tallyTemplateId);
-    applyTallyRarityBonus(unit, ref.quality);
+    if (info) applyTallyRarityBonus(unit, ref.quality); // 只給玩家實際持有的虎符，預設卡組不吃
     if (unit.tallyTemplateId) services().event.emit(EVENT_NAMES.TallyDeployed, unit.tallyTemplateId);
     this._deployedTallyIds.add(ref.cardUid);
     unit.commanderUid = commander?.uid ?? null;
