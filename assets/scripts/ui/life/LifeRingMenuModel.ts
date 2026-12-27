@@ -2,6 +2,8 @@
  * LifeRingMenuModel — 點人環形選單的純邏輯（不依賴 cc、無中文）：依交情出動作、按鈕排位、旁人讓位。
  * 座標：任一平面，y 往上；unit＝1 CSS px 等於多少設計單位。
  */
+import { streetTopBarH, uiUnitH } from './LifePortraitLayout';
+
 export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare' | 'propose';
 
 export interface RingBondFacts { bond: number; family?: boolean; ownChild?: boolean }
@@ -29,6 +31,15 @@ export interface RingPoint { x: number; y: number }
 
 export const RING_D_CSS = 60;
 const RING_GAP_CSS = 6;
+
+/** 固定介面（畫面中心為原點）：頂列（返回）、底欄整條，加上呼叫端給的固定鈕與名冊欄 */
+export function ringFixedRects(w: number, h: number, buttons: readonly (RingRect | null)[]): RingRect[] {
+    const top = streetTopBarH(w, h) + 4;
+    const dock = h * 0.03 + uiUnitH(w, h) * 0.11 + 4;
+    const out: RingRect[] = [{ x: -w / 2, y: h / 2 - top, w, h: top }, { x: -w / 2, y: -h / 2, w, h: dock }];
+    for (const r of buttons) if (r) out.push(r);
+    return out;
+}
 
 export interface RingInput {
     head: RingCircle;
