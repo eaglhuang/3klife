@@ -56,6 +56,9 @@ export function guardPlateLayout(layout: Layout | null | undefined): boolean {
 /** 排一次版面。包不了引擎方法時：有底板就排的當下先藏起來，排完還原並讓版面停用 */
 export function relayoutIgnoringPlates(layout: Layout | null | undefined, force?: boolean): void {
     if (!layout) return;
+    // 凍結容器（space-between 等由版面建構器自己分配，尺寸變了它會重分）：一交給引擎排就全部靠左擠
+    const frozen = (layout as Layout & { node?: { __ucufLayoutFrozen?: boolean } }).node?.__ucufLayoutFrozen === true;
+    if (frozen && !force) return;
     const decor: Node[] = ((layout as Layout & { node?: Node }).node?.children ?? []).filter((child: Node) => isPlateDecor(child.name));
     const guarded = guardPlateLayout(layout);
     if (!decor.length) {
