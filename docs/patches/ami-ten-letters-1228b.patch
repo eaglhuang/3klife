@@ -268,19 +268,19 @@ index 2e46e8473..961f82aaf 100644
 +    };
 +}
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
-index b9696c48f..804569c65 100644
+index b7ddf8ec4..5ca8f6d08 100644
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
 +++ b/assets/scripts/ui/scenes/LobbyScene.ts
-@@ -46,6 +46,8 @@ import { SortieHintController } from '../core/SortieHintController';
- import { SortieHintPulseView } from '../core/SortieHintPulseView';
+@@ -47,6 +47,8 @@ import { SortieHintPulseView } from '../core/SortieHintPulseView';
  import { findUcufNode } from '../core/UcufNodeLookup';
  import { seasonPlateCard } from '../core/SeasonPlateCardModel';
+ import { mountSeasonPlateHit } from '../core/SeasonPlateHit';
 +import { amiTenLettersPending, type AmiLetterSource } from '../core/AmiLetterBagGate';
 +import { amiTenLettersJob } from '../coreux/AmiLetterBag';
  import { ERA_SHIFT_TEXT, formatHegemonRise } from '../../core/systems/RivalRulerLines';
  import { nationDef } from '../../core/systems/RivalNations';
  import type { SkinSlot } from '../core/UISpecTypes';
-@@ -1237,6 +1239,7 @@ export class LobbyScene extends Component {
+@@ -1239,6 +1241,7 @@ export class LobbyScene extends Component {
              () => this._mountDaughterRoutePopup(),
              () => this._mountMarriageProposalPopup(),
              () => this._mountPrisonerPopup(),
@@ -288,7 +288,7 @@ index b9696c48f..804569c65 100644
          ];
          // 只在玩家點開時才用得到的彈窗／子畫面：大廳出現後再於背景掛載（PROG-2-9040）。
          // 大廳預先掛載數從 10 月的 6 個長到 60 多個，全部擋在載入遮罩前會讓進大廳越來越慢。
-@@ -7160,6 +7163,18 @@ export class LobbyScene extends Component {
+@@ -7162,6 +7165,18 @@ export class LobbyScene extends Component {
          await this._missionScreens.showReport(lines);
      }
  
