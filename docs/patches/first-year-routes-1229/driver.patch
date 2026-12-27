@@ -1,0 +1,78 @@
+diff --git a/tests/TenYearPlayDriver.ts b/tests/TenYearPlayDriver.ts
+index a60968001..9d50d9e3b 100644
+--- a/tests/TenYearPlayDriver.ts
++++ b/tests/TenYearPlayDriver.ts
+@@ -40,3 +40,10 @@ function seeded(seed: number): () => number {
+ // 固定亂數與時鐘（要在任何遊戲模組載入前）
+-const rand = seeded(20261227);
++// 第一年三路驗收用：種子、路線、強制打輸、圍城選「先不理」
++const SEED = Number(process.env.TEN_SEED || 0);
++const ROUTE = process.env.TEN_ROUTE || 'school';
++const LOSE_DEF = process.env.TEN_LOSE_DEF === '1';
++const LOSE_RAID = process.env.TEN_LOSE_RAID === '1';
++const LATER = process.env.TEN_LATER === '1';
++const MAX_SEASONS = Number(process.env.TEN_SEASONS || 999);
++const rand = seeded(20261227 + SEED * 7919);
+ Math.random = rand;
+@@ -103,3 +110,3 @@ export async function playTenYears(): Promise<any> {
+     const f = fixture(true, true, session);
+-    session.setRandomSource(seeded(7));
++    session.setRandomSource(seeded(7 + SEED * 101));
+     await f.panels.mountOnboarding(); await f.panels.mountDestiny();
+@@ -134,3 +141,3 @@ export async function playTenYears(): Promise<any> {
+     // ── 戰鬥 ──
+-    let battleSeed = 1000;
++    let battleSeed = 1000 + SEED * 97;
+     const fight = async (p: any): Promise<any> => {
+@@ -142,3 +149,3 @@ export async function playTenYears(): Promise<any> {
+         const V = require('../assets/scripts/core/systems/VictoryRewardGrant');
+-        const seed = battleSeed++;
++        const seed = battleSeed++; const foodBefore = session.military.food;
+         session.setRandomSource(seeded(seed));
+@@ -187,2 +194,3 @@ export async function playTenYears(): Promise<any> {
+         let result = 'ongoing'; let turns = 0;
++        if ((LOSE_DEF && encounter.battleKind === 'defense') || (LOSE_RAID && encounter.id === 'first-year-winter-raid')) result = ctrl.retreatBattle();
+         while (result === 'ongoing' && turns < 60) {
+@@ -216,4 +224,6 @@ export async function playTenYears(): Promise<any> {
+             stageSalvage: ctrl.state.stageSalvage, encounterEnemyGeneralId: eg.id,
++            ...(p.lordWarId ? { defense: null, lordWar: { warId: p.lordWarId, enemyLossRatio: 0.2, foodLossRatio: ctrl.defenseBattle.lordWarFoodLossRatio, foodLossMax: ctrl.defenseBattle.lordWarFoodLossMax } } : {}),
+         } as any);
+         session.setRandomSource(rand);
++        if (encounter.battleKind === 'defense' || encounter.id === 'first-year-winter-raid') { await flush(20); events.push(`守城:${p.lordWarId ? '圍城' : encounter.id}:${result}:糧${foodBefore}->${session.military.food}`); }
+         log('  戰', encounter.id, pg.id, result, turns);
+@@ -406,3 +416,3 @@ export async function playTenYears(): Promise<any> {
+                 can('結緣');
+-                if (born.length < 4) {
++                if (born.length < 4 && ROUTE !== 'none') {
+                     const [m, w] = pairs[0];
+@@ -435,3 +445,3 @@ export async function playTenYears(): Promise<any> {
+                 can('送學府');
+-                if (enrolledYear !== Y) { enrolledYear = Y; await playAcademy(rec); }
++                if (ROUTE === 'school' && enrolledYear !== Y) { enrolledYear = Y; await playAcademy(rec); }
+             }
+@@ -478,3 +488,10 @@ export async function playTenYears(): Promise<any> {
+             scene._chooseSortieMode();
+-            const p = await waitLaunch();
++            let p = await waitLaunch();
++            const siege = !p ? modals.find((m: any) => String(m.title).includes('圍城')) : null;
++            if (siege) {
++                rec.events.push('圍城窗:' + siege.title);
++                siege.buttons[LATER ? 1 : 0].onClick();
++                p = await waitLaunch();
++                if (LATER) rec.events.push('先不理後出征:' + (p ? p.encounterId : '沒開打'));
++            }
+             await seeStories();
+@@ -522,2 +539,8 @@ export async function playTenYears(): Promise<any> {
+         rec.end = res();
++        {
++            const snap: any = session.createSnapshot(new Date(0));
++            rec.total = session.gameTime.totalSeasonsElapsed;
++            rec.pwars = (snap.worldWars ?? []).filter((w: any) => w.defenderId === 'player').map((w: any) => ({ id: w.warId, by: w.attackerId, start: w.startSeason, end: w.endSeason ?? null, out: w.outcome ?? null, troops: w.attackerTroops, rounds: (w.rounds ?? []).length }));
++            rec.mine = Object.entries(snap.worldCities ?? {}).filter(([, c]: any) => c.ownerId === 'player').map(([id]) => id);
++        }
+         rec.roster = session.roster.length;
+@@ -533,3 +556,3 @@ export async function playTenYears(): Promise<any> {
+     try {
+-        while (session.gameTime.currentYear <= YEARS && !stuck && guard++ < YEARS * 4 + 8) {
++        while (session.gameTime.currentYear <= YEARS && !stuck && guard++ < YEARS * 4 + 8 && seasons.length < MAX_SEASONS) {
+             const year = session.gameTime.currentYear;
