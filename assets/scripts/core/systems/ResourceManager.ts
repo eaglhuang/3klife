@@ -137,7 +137,7 @@ export class ResourceManager {
     resources.preload(paths, JsonAsset, done);
   }
 
-  /** loadJson retry delays: 400ms before retry 1, 1200ms before retry 2 */
+  /** loadJson retry delays: 400ms before retry 1, 1200ms before retry 2 (worst extra wait 1.6s on top of engine retries) */
   private static readonly JSON_RETRY_DELAYS_MS: readonly number[] = [400, 1200];
 
   /**
@@ -161,9 +161,11 @@ export class ResourceManager {
     if (inflight) return inflight as Promise<T>;
 
     // Retry on failure; the retry loop lives inside jsonInflight so concurrent callers share one round.
+    // The first attempt is the normal engine load (engine already retries downloads by itself on web builds).
+    // Our own retries disable the engine's download retry (maxRetryCount: 0) so the counts do not multiply.
     const job = new Promise<T>((resolve, reject) => {
       const attempt = (retryIndex: number): void => {
-        resources.load(path, JsonAsset, (error, asset) => {
+        const onLoaded = (error: Error | null, asset: JsonAsset | null): void => {
           if (error || !asset) {
             const delay = ResourceManager.JSON_RETRY_DELAYS_MS[retryIndex];
             if (delay !== undefined && this.isJsonInTable(path)) {
@@ -180,7 +182,15 @@ export class ResourceManager {
           this.jsonCache.set(path, asset);
           this.memoryManager?.notifyLoaded(path, 'resources', 'JsonAsset');
           resolve(asset.json as T);
-        });
+        };
+        if (retryIndex === 0) {
+          resources.load(path, JsonAsset, onLoaded);
+        } else {
+          // Same request as resources.load (bundle.load), plus maxRetryCount: 0 for this attempt only
+          (assetManager as any).loadAny(path, {
+            __requestType__: 'path', type: JsonAsset, bundle: resources.name, __outputAsArray__: false, maxRetryCount: 0,
+          }, null, onLoaded);
+        }
       };
       attempt(0);
     });

@@ -21,6 +21,8 @@ export interface MissionDataBundle {
     boards: MissionBoardsConfig;
     /** 舊模板代號 → 新定義 id（舊存檔遷移用） */
     legacyIndex: Map<string, string>;
+    /** 任務板讀不到（重試後仍失敗）：boards 是空值，GameSession 不建任務服務、不產生、不遷移，存檔原樣保留 */
+    boardsDegraded?: boolean;
 }
 
 export interface MissionRawData {
@@ -168,7 +170,7 @@ export function buildMissionDataBundle(raw: MissionRawData): { ok: true; bundle:
  * Cocos 端傳入 resource.loadJson；測試端傳入 fs 讀檔。
  */
 export async function loadMissionDataBundle(loadJson: (path: string) => Promise<unknown>) {
-    // 任務板規則讀不到（重試後仍失敗）：給空板（牆上沒有任何規則），其餘任務資料照常；呼叫端看 boardsDegraded 決定不存檔
+    // 任務板規則讀不到（重試後仍失敗）：給空板（牆上沒有任何規則），其餘任務資料照常；bundle.boardsDegraded 讓 GameSession 不建服務
     const [balance, themes, boardsRaw, index, cards] = await Promise.all([
         loadJson('data/mission-balance'), loadJson('data/mission-themes'),
         loadJson('data/mission-boards').then((v) => ({ v, ok: true }), () => ({ v: EMPTY_MISSION_BOARDS_RAW, ok: false })),
@@ -186,7 +188,8 @@ export async function loadMissionDataBundle(loadJson: (path: string) => Promise<
     const defsByPath: Record<string, unknown> = {};
     paths.forEach((p, i) => { defsByPath[p] = loaded[i]; });
     const built = buildMissionDataBundle({ balance, themes, boards, index, cards, defsByPath });
-    return { ...built, boardsDegraded };
+    if (!built.ok) return { ...built, boardsDegraded };
+    return { ...built, bundle: { ...built.bundle, boardsDegraded }, boardsDegraded };
 }
 
 /** 任務板規則讀不到時的安全空值：沒有牆、沒有覆寫、權重全 0（與 mission-boards.json 結構相同） */

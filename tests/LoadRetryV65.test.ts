@@ -5,7 +5,7 @@
 import { assert, TestSuite } from './TestRunner';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { resources } from 'cc';
+import { assetManager, resources } from 'cc';
 import { ResourceManager } from '../assets/scripts/core/systems/ResourceManager';
 import { loadMissionDataBundle } from '../assets/scripts/core/mission/MissionLoader';
 import { GameSession, InMemoryRosterStore, type HallMissionWallet } from '../assets/scripts/core/managers/GameSession';
@@ -26,11 +26,15 @@ function withStubbedResources(
     body: () => Promise<void>,
 ): Promise<void> {
     const r = resources as any;
+    const am = assetManager as any;
     const origLoad = r.load;
     const origInfo = r.getInfoWithPath;
+    const origLoadAny = am.loadAny;
     r.load = (path: string, _type: unknown, cb: LoadCb) => loadImpl(path, cb);
+    // 重試那一輪走 assetManager.loadAny（帶 maxRetryCount: 0），這裡接到同一個假實作
+    am.loadAny = (path: string, _opts: unknown, _progress: unknown, cb: LoadCb) => loadImpl(path, cb);
     r.getInfoWithPath = (path: string) => (inTable(path) ? { path } : null);
-    return body().finally(() => { r.load = origLoad; r.getInfoWithPath = origInfo; });
+    return body().finally(() => { r.load = origLoad; r.getInfoWithPath = origInfo; am.loadAny = origLoadAny; });
 }
 
 function failing(error: Error, calls: string[], succeedOn?: number): (path: string, cb: LoadCb) => void {
@@ -39,6 +43,29 @@ function failing(error: Error, calls: string[], succeedOn?: number): (path: stri
         if (succeedOn !== undefined && calls.length === succeedOn) cb(null, { json: { ok: true }, addRef() { return this; } });
         else cb(error, null);
     };
+}
+
+async function degradedBundle() {
+    const loaded = await loadMissionDataBundle(async (p) => {
+        if (p === 'data/mission-boards') throw new Error('503');
+        return readRes(p);
+    });
+    if (!loaded.ok || !loaded.boardsDegraded) throw new Error('expected degraded bundle');
+    return loaded.bundle;
+}
+
+function openCards(session: GameSession) {
+    const b = session.missionService!.getBoard();
+    if (!b.ok) throw new Error('board');
+    return b.value.missions.filter((m) => m.status === 'OPEN');
+}
+
+async function reload(adapter: MemoryStorageAdapter): Promise<GameSession> {
+    const restored = new GameSession();
+    restored.setRosterStore(new InMemoryRosterStore([]));
+    restored.setSaveService(new PlayerSaveService(adapter));
+    await restored.load();
+    return restored;
 }
 
 function fakeWallet(): HallMissionWallet {
@@ -120,28 +147,36 @@ export function createLoadRetryV65Suite(): TestSuite {
         if (loaded.ok) assert.isFalse(loaded.boardsDegraded);
     });
 
-    suite.test('任務板失敗時進度不變：有存檔的任務狀態綁定空板後逐字相同，且不產生新任務', async () => {
+    suite.test('任務板失敗（降級）→ 新玩家：不建服務、存檔不寫空板；之後載入成功照常產生 12 張、不重複', async () => {
         const adapter = new MemoryStorageAdapter();
-        const bundle = realBundle();
+        const degraded = await degradedBundle();
         const session = await newSession(adapter);
-        session.bindMissionData(bundle, fakeWallet());
+        assert.isFalse(session.bindMissionData(degraded, fakeWallet()), '降級時不產生');
+        assert.isFalse(session.hallMissionsReady);
+        await session.save();
+        const restored = await reload(adapter);
+        assert.isFalse(restored.hallMissionsReady, '存檔裡沒有任務空板');
+        assert.isTrue(restored.bindMissionData(realBundle(), fakeWallet()), '正常載入才第一次產生');
+        const cards = openCards(restored);
+        assert.equals(12, cards.length);
+        assert.equals(cards.length, new Set(cards.map((c) => c.id)).size, '沒有重複');
+    });
+
+    suite.test('任務板失敗（降級）→ 舊玩家：有存檔的任務經一般存檔後原樣保留，載入成功後不少領不重複', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const session = await newSession(adapter);
+        session.bindMissionData(realBundle(), fakeWallet());
         await session.save();
         const before = JSON.stringify(session.missionService!.getSnapshot());
 
-        const degraded = await loadMissionDataBundle(async (p) => {
-            if (p === 'data/mission-boards') throw new Error('503');
-            return readRes(p);
-        });
-        assert.isTrue(degraded.ok && degraded.boardsDegraded);
-        if (!degraded.ok) return;
+        const restored = await reload(adapter);
+        assert.isFalse(restored.bindMissionData(await degradedBundle(), fakeWallet()), '降級時不補板、不遷移');
+        await restored.save();
 
-        const restored = new GameSession();
-        restored.setRosterStore(new InMemoryRosterStore([]));
-        restored.setSaveService(new PlayerSaveService(adapter));
-        await restored.load();
-        const generated = restored.bindMissionData(degraded.bundle, fakeWallet());
-        assert.isFalse(generated, '有存檔且不需補板，不產生也不應觸發存檔');
-        assert.equals(before, JSON.stringify(restored.missionService!.getSnapshot()));
+        const again = await reload(adapter);
+        assert.isFalse(again.bindMissionData(realBundle(), fakeWallet()), '有存檔就不重新產生');
+        assert.equals(before, JSON.stringify(again.missionService!.getSnapshot()));
+        assert.equals(12, openCards(again).length);
     });
     return suite;
 }
