@@ -105,6 +105,7 @@ export class BattleHUDComposite extends CompositePanel {
     private _envChipConfigRequested = false;
     private _enemyStrategist: EnemyStrategistInfo | null = null;
     private _holdTurns: number | null = null;
+    private _holdOnly = false;
     private _holdChip: Node | null = null;
     private _enemyChip: BattleEnemyStrategistChip | null = null;
     private _supportRowCfg: BattleSupportRowConfig = DEFAULT_BATTLE_SUPPORT_ROW;
@@ -742,13 +743,16 @@ export class BattleHUDComposite extends CompositePanel {
      * 「撐過 N 回合也算守住」小牌（第一年黃巾關）：放在頂列中央牌與敵方牌之間的空隙，不壓棋盤。
      * mount 前呼叫會先存著，建好後補畫；null＝不顯示。手機版頂欄不顯示，字由 phoneSummary().hold 帶給回合牌。
      */
-    public setHoldTurns(turns: number | null): void {
+    public setHoldTurns(turns: number | null, holdOnly = false): void {
         this._holdTurns = turns;
+        this._holdOnly = holdOnly;
         this._renderHoldChip();
     }
 
     private _holdText(): string {
-        return this._holdTurns ? battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns) : '';
+        if (!this._holdTurns) return '';
+        return this._holdOnly ? battleTr('battle.hud.hold_until', '守到第 {0} 回合', this._holdTurns)
+            : battleTr('battle.hud.hold_win', '撐過 {0} 回合也算守住', this._holdTurns);
     }
 
     private _renderHoldChip(): void {
