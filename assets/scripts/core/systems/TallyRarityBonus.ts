@@ -7,7 +7,12 @@ import { starStatMultiplier } from './TigerTallyStar';
 
 export const TALLY_RARITY_BONUS = {
     enabled: false,
-    multiplier: { R: 1.75, SR: 1.72, SSR: 2.4, UR: 2.4 } as Record<string, number>,
+    /** R 這一格是攻防倍率（另有下限與固定血量倍率，見下兩項） */
+    multiplier: { R: 1.45, SR: 1.78, SSR: 2.4, UR: 2.4 } as Record<string, number>,
+    /** R 的攻防總倍率（星級×灌注×稀有度）下限，讓 1★ 不輸普通兵 */
+    rStatFloor: 1.89,
+    /** R 的血量倍率固定：跟著下限反推的話，升級會讓血變少 */
+    rHpMultiplier: 1.45,
     /** 有戰鬥被動的 SSR */
     passiveSsrMultiplier: 1.38,
     cavalryCharge: { perCell: 0.25, maxCells: 4 },
@@ -23,7 +28,20 @@ export function tallyRarityMultiplier(quality: string | undefined, hasPassive: b
     return TALLY_RARITY_BONUS.multiplier[quality ?? 'R'] ?? TALLY_RARITY_BONUS.multiplier.R;
 }
 
+/**
+ * 部署時實際乘上去的攻防與血量倍率。starTotal＝已套上的星級×灌注。
+ * R（含品質缺漏）：攻防總倍率＝max(starTotal×1.45, 下限)，血量固定；其他品質攻防與血同一個倍率。
+ */
+export function tallyRarityStats(quality: string | undefined, hasPassive: boolean, starTotal: number): { stat: number; hp: number } {
+    if (!TALLY_RARITY_BONUS.enabled) return { stat: 1, hp: 1 };
+    const k = tallyRarityMultiplier(quality, hasPassive);
+    if (quality === 'SR' || quality === 'SSR' || quality === 'UR') return { stat: k, hp: k };
+    return { stat: Math.max(k, TALLY_RARITY_BONUS.rStatFloor / starTotal), hp: TALLY_RARITY_BONUS.rHpMultiplier };
+}
+
 /** 戰力評分用的品質與星級乘數：開關關著時回傳呼叫端原本的值；打開時與戰場同一來源 */
 export function ratingTallyMods(quality: string, star: number, qualityMod: number, starMod: number): number {
-    return TALLY_RARITY_BONUS.enabled ? tallyRarityMultiplier(quality, false) * starStatMultiplier(star) : qualityMod * starMod;
+    if (!TALLY_RARITY_BONUS.enabled) return qualityMod * starMod;
+    const starTotal = starStatMultiplier(star);
+    return tallyRarityStats(quality, false, starTotal).stat * starTotal;
 }

@@ -27,6 +27,8 @@ export interface IBattleHUDLike {
     setBattleEnvironment?(weather: string | null, season: number): void;
     /** 頂部右側敵方軍師小 chip（規格 §2.1 3a）；null＝沒有軍師、不顯示 */
     setEnemyStrategist?(info: { id: string; name: string } | null): void;
+    /** 「撐過 N 回合也算守住」提示（第一年黃巾關）；null＝不顯示；舊 HUD 不實作 */
+    setHoldTurns?(turns: number | null): void;
     refresh(turn: number, food: number, maxFood: number, playerHp: number, playerMaxHp: number, enemyHp: number, enemyMaxHp: number): void;
     waitUntilReady(timeoutMs?: number): Promise<boolean>;
     playerSpBarNode: Node | null;

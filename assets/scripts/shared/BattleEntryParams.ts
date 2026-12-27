@@ -68,8 +68,6 @@ export interface EncounterConfig {
   weatherSchedule?: WeatherScheduleEntry[];
   /** 場景戰法（可選，預設 Normal） */
   battleTactic?: BattleTactic;
-  /** AI 難度（可選，PROG-2-0921）；有值時優先於遭遇資料 */
-  aiDifficulty?: string;
   /** 我軍裝備 ID 列表（預留） */
   playerEquipment?: string[];
   /** 敵軍裝備 ID 列表（預留） */

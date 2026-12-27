@@ -1,22 +1,24 @@
 /**
- * AmiLetterBagGate — 阿米名帖演出「什麼時候出現」（純函式）。
- * 目前一律關閉。開關、存檔與第一年時點、哪些池算武將池，都改這個檔；呼叫點與畫面不用動。
- * Unity 對照：像一個 static 的 feature flag 判斷。
+ * AmiLetterBagGate — 阿米十封名帖「什麼時候出現」與資料接口（純函式）。
+ * 抽到誰、入冊、只發一次都在 GameSession；這裡只問「有沒有還沒看完的十封」。接口還沒接上時一律沒有。
+ * Unity 對照：像畫面層拿到的一個唯讀介面。
  */
-export type AmiBagMode = 'first' | 'bag';
-
-export interface AmiBagContext {
-    readonly poolId: string;
-    readonly isDestiny: boolean;
-    readonly drawCount: number;
+export interface AmiTenLetter {
+    readonly id: string;
+    readonly name: string;
+    readonly rarity: string;
+    readonly stars: number;
+    readonly isNew: boolean;
 }
 
-/** 'first'＝阿米跌倒、名帖灑地（打贏黃巾當天傍晚）；'bag'＝之後從信袋抽一封或倒出十封；null＝照原樣 */
-export function amiBagModeFor(_ctx: AmiBagContext): AmiBagMode | null {
-    return null;
+export interface AmiLetterSource {
+    /** 打贏黃巾後、還沒看完演出時回十封；否則 null。可重複呼叫、內容固定 */
+    pendingAmiLetters?(): readonly AmiTenLetter[] | null;
+    /** 看完或略過後呼叫；之後 pending 回 null */
+    finishAmiLetters?(): Promise<void>;
 }
 
-/** 按「先放著」之後要做的事；回 null 就不出現這顆鈕。第一次十連要等流程端接上才有地方可回 */
-export function amiBagLaterFor(mode: AmiBagMode, back: (() => void) | null): (() => void) | null {
-    return mode === 'bag' ? back : null;
+export function amiTenLettersPending(source: AmiLetterSource): readonly AmiTenLetter[] | null {
+    const letters = source.pendingAmiLetters?.() ?? null;
+    return letters && letters.length > 0 ? letters : null;
 }
