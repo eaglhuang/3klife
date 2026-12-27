@@ -40,10 +40,10 @@ export function decideRuleVer(cmdRuleVer: number, serverRuleVer: number, support
 
 /**
  * 真正公開發布過的規則版本（遞增）。版本號會跳（各分支先占號），所以保留範圍照這張清單往回取，
- * 不靠數字往回算（PROG-2-12709；總PM 12/25 10:20：線上 22、接著 28、v59 是 30，29 沒公開過；12/26 v61 是 34、v62 是 35；12/27 v63 是 37；v64 是 38、1228-a 40；現在打的是 46；39、41～45 不公開，使用者 12/27 說拿掉 44、45）。
+ * 不靠數字往回算（PROG-2-12709；總PM 12/25 10:20：線上 22、接著 28、v59 是 30，29 沒公開過；12/26 v61 是 34、v62 是 35；12/27 v63 是 37；v64 是 38、1228-a 40；39、41～48 不單獨公開，下一個公開版預計 49，公開前再加（總PM 12/28 01:10）。
  * 每次公開版發布新的 RULE_VER 時，把它加到最後面。
  */
-export const RELEASED_RULE_VERS: readonly number[] = Object.freeze([22, 28, 30, 34, 35, 37, 38, 40, 46]);
+export const RELEASED_RULE_VERS: readonly number[] = Object.freeze([22, 28, 30, 34, 35, 37, 38, 40]);
 
 /**
  * 伺服器應保留的版本清單：目前版本，加上清單裡比它舊的最近幾個發布版，共 keep 個；
