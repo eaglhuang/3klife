@@ -1,37 +1,3 @@
-From 0b4d2abc94da928c9295089b129678f29325eb16 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 04:36:16 +0000
-Subject: [PATCH] =?UTF-8?q?1228-b=EF=BC=9A=E5=A4=9C=E8=A5=B2=E8=BB=8D?=
- =?UTF-8?q?=E7=B3=A7=2040=20=E8=88=87=E3=80=8C=E5=AE=88=E5=88=B0=E7=AC=AC?=
- =?UTF-8?q?=205=20=E5=9B=9E=E5=90=88=E3=80=8D=E3=80=81=E9=A6=96=E5=B9=B4?=
- =?UTF-8?q?=E7=9B=AE=E6=A8=99=E5=A4=8F=E7=A7=8B=E6=AD=A5=E9=A9=9F=E6=8E=A5?=
- =?UTF-8?q?=E8=A1=8C=E6=9C=83=E9=9B=9C=E5=B7=AE=E8=88=87=E5=87=BA=E5=BE=81?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
-- 冬夜襲 sortieFoodFloor 20→40；戰鬥小牌改寫「守到第 N 回合」（N＝turnLimit），黃巾關照舊
-- 打工練手藝步：夏天起打工或練成一次（失手不算、不看等級）；春天一般打工不再提早勾掉
-- 行會雜差只認當季：春天算找活路步、夏天算打工步
-- 秋季守城外的指引指向大廳「出征」
-
-Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01BQsUKWu2sCuxtZeGMKCh6x
----
- assets/resources/data/encounters.json         |  2 +-
- assets/scripts/battle/views/BattleScene.ts    |  6 +--
- assets/scripts/core/managers/GameSession.ts   | 15 +++++++-
- assets/scripts/core/systems/FirstYearGoals.ts | 12 +++---
- .../shared/interfaces/IBattleUIComponents.ts  |  4 +-
- .../ui/components/BattleHUDComposite.ts       |  8 +++-
- .../PROG-first-year-goals2-1228b.json         | 33 ++++++++++++++++
- tests/FirstYearSeasonTask.test.ts             |  6 +--
- tests/FirstYearSpringStreet.test.ts           | 11 +++---
- tests/FirstYearWalk.test.ts                   | 38 +++++++++++++++++++
- tests/TurbanHoldLabel.test.ts                 | 19 ++++++++++
- 11 files changed, 131 insertions(+), 23 deletions(-)
- create mode 100644 i18n-requests/PROG-first-year-goals2-1228b.json
-
 diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
 index 2653525d79..2e322779d4 100644
 --- a/assets/resources/data/encounters.json
@@ -68,7 +34,7 @@ index ecc1e7f2e8..0149165b58 100644
        this.hud?.setDefenseFortressBarVisible?.(this.ctrl.state.siegeDefender === Faction.Player, this.ctrl.state.playerFortressMaxHp);
        this.hud?.setFortressHp(Faction.Player, this.ctrl.state.playerFortressHp);
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index f66fd63b46..c36596a4f6 100644
+index cb9b8c4b9c..06132ac14a 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -187,6 +187,7 @@ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, nor
@@ -79,7 +45,7 @@ index f66fd63b46..c36596a4f6 100644
  import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
  import { remarkRandomOf } from '../systems/SageRemarks';
  import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
-@@ -1689,6 +1690,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -1690,6 +1691,8 @@ export class GameSession implements AcademyRecordPort {
          if (!this.isReworkSave()) return done;
          const { youthIds } = firstYearFlowConfig();
          done.push(...this._reportYouthsMet());
@@ -88,7 +54,7 @@ index f66fd63b46..c36596a4f6 100644
          if (this._clearedStageIds.includes(FIRST_YEAR_RAID_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'winter-raid' }));
          if (readAmiTenRecord(this._rewardMeta.grants)?.seen) done.push(...this.reportYear1Goal({ type: 'ami-letters' }));
          const best = Math.max(0, ...youthIds.map((id) => FriendshipService.getInstance().get(id)));
-@@ -2726,6 +2729,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -2735,6 +2738,7 @@ export class GameSession implements AcademyRecordPort {
          this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
          this._practiceQuota = quota.state;
          this.reportYear1Goal({ type: 'learn-skill' });
@@ -96,7 +62,7 @@ index f66fd63b46..c36596a4f6 100644
          this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
          // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
          // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
-@@ -2779,6 +2783,15 @@ export class GameSession implements AcademyRecordPort {
+@@ -2788,6 +2792,15 @@ export class GameSession implements AcademyRecordPort {
          return seasonKeyOf(t.currentYear, t.currentSeason);
      }
  
@@ -112,7 +78,7 @@ index f66fd63b46..c36596a4f6 100644
      /** 打工次數計數（存在 lifeSkills 保留鍵 __workQuota 下，見 LifeWorkQuota） */
      private _workQuota: PracticeQuotaState = emptyPracticeQuota();
  
-@@ -2794,7 +2807,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -2803,7 +2816,7 @@ export class GameSession implements AcademyRecordPort {
          const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
          const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
          if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
@@ -174,7 +140,7 @@ index 06b7d730d7..5d27f0c70c 100644
      'year1.first.letters.name': '阿米的名帖',
      'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
 diff --git a/assets/scripts/shared/interfaces/IBattleUIComponents.ts b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
-index 7abe97bb65..d5d0123107 100644
+index da0c5cf4f6..dc52435e28 100644
 --- a/assets/scripts/shared/interfaces/IBattleUIComponents.ts
 +++ b/assets/scripts/shared/interfaces/IBattleUIComponents.ts
 @@ -27,8 +27,8 @@ export interface IBattleHUDLike {
@@ -426,6 +392,3 @@ index df01f83bbd..323e2bf407 100644
      suite.test('戰場設定 HUD、手機回合牌第二行帶這句', () => {
          assert.contains(read('assets/scripts/battle/views/BattleScene.ts'), 'this.hud?.setHoldTurns?.(firstYearStageProtection(encounter');
          assert.contains(read('assets/scripts/ui/components/BattlePhoneHud.ts'), ': s.hold || s.env;');
--- 
-2.43.0
-

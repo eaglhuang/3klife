@@ -1,0 +1,300 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 06132ac14a..e758b3085c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10718,7 +10718,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 接任人選：先挑現在就能出戰的；都不行才挑只是暫時走不開的。永久離場、未結業、傭兵不算 */
+     private _pickReplacementLead(goneId: string): GeneralConfig | null {
+-        const gone = ['dead', 'captive', 'retired-mentor', 'not-graduated'];
++        const gone = ['dead', 'captive', 'retired-mentor', 'underage', 'not-graduated'];
+         const mercenaries = new Set(this._mercenaries.mercenaries.map((m) => m.uid));
+         const around = this._roster.getAll().filter((g) => g.id !== goneId && !mercenaries.has(g.id)
+             && !(g as GeneralConfig & { isMercenary?: boolean }).isMercenary
+diff --git a/assets/scripts/core/systems/BattleRoster.ts b/assets/scripts/core/systems/BattleRoster.ts
+index d9696b198f..da0b01d7af 100644
+--- a/assets/scripts/core/systems/BattleRoster.ts
++++ b/assets/scripts/core/systems/BattleRoster.ts
+@@ -12,7 +12,6 @@
+  * Unity 對照：像把玩家的 SaveData 裡的 HeroInstance，轉成戰鬥場景用的 BattleUnitData，
+  * 戰鬥結束再用 BattleReport 把結果寫回 HeroInstance（等同 ScriptableObject → Runtime Instance 的來回）。
+  */
+-import { academyEnrollRules } from './nurture/AcademyEnrollRules';
+ import { Faction } from '../../shared/CommonEnums';
+ import { toLibraryTacticId } from './InspiredTacticMap';
+ import { tacticLoadoutCapacity } from './TacticLoadout';
+@@ -103,6 +102,7 @@ export type BattleRosterGeneral = GeneralConfig & {
+ export type DeployBlockReason =
+     | 'dead'
+     | 'retired-mentor'
++    | 'underage'
+     | 'not-graduated'
+     | 'low-vitality'
+     | 'in-nurture'
+@@ -119,9 +119,9 @@ export interface DeployCheck {
+ }
+ 
+ export interface DeployOptions {
+-    /** 不看學府結業（大廳任務不是出戰） */
++    /** 大廳任務不是出戰：不看出戰年齡與學府結業 */
+     academyNotRequired?: boolean;
+-    /** 劇情場特許不必學府結業的 id（第一年新流程劇情關的六位少年，GameSession.setStoryStage） */
++    /** 劇情場特許不看出戰年齡與學府結業的 id（第一年新流程劇情關的六位少年，GameSession.setStoryStage） */
+     storyExemptIds?: readonly string[];
+     /** 這幾位不看精力、培育、任務與占用（陣亡、退役、被擒照擋）：第一年冬夜襲 */
+     mustFightIds?: readonly string[];
+@@ -143,14 +143,25 @@ function maxVitalityOf(general: BattleRosterGeneral): number {
+     return general.maxVitality ?? general.vitality ?? baseVitalityMaxOf(general.gender);
+ }
+ 
+-/** 掛在 hiddenFlags 上：這位子嗣要滿入學年齡且念完學府才能出戰。舊存檔沒有這個旗標，原本能出戰的照舊能出戰 */
++/** 出戰年齡（定案）：滿 15 歲。只在 isUnderSortieAge 判斷 */
++export const SORTIE_MIN_AGE = 15;
++
++/** 不滿出戰年齡。舊存檔裡已經出戰過的（有出戰季或戰績）不收回；年齡不明的不擋 */
++function isUnderSortieAge(general: BattleRosterGeneral): boolean {
++    if (typeof general.age !== 'number' || general.age >= SORTIE_MIN_AGE) return false;
++    const record = general.battleRecord;
++    const fought = (record?.wins ?? 0) + (record?.losses ?? 0) + (record?.draws ?? 0) > 0;
++    return !fought && general.lastDeployedSeason === undefined;
++}
++
++/** 掛在 hiddenFlags 上：這位子嗣要念完學府才能出戰。舊存檔沒有這個旗標，不另外補學府門檻 */
+ export const NEEDS_ACADEMY_FLAG = 'needs-academy';
+ 
+ /** 還在等學府結業（學府結業時寫 academyGradSettled） */
+ export function awaitsAcademy(general: GeneralConfig): boolean {
+     const g = general as BattleRosterGeneral & { academyGradSettled?: boolean };
+     if (!(g.hiddenFlags ?? []).includes(NEEDS_ACADEMY_FLAG)) return false;
+-    return !(g.academyGradSettled === true && (g.age ?? 0) >= academyEnrollRules().minEnrollAge);
++    return g.academyGradSettled !== true;
+ }
+ 
+ /** 子嗣（有開獎 / 宿命痕跡）必須畢業才能出戰；抽卡來的成年武將沒有這些痕跡，直接可用 */
+@@ -165,7 +176,9 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
+     if (g.status === GENERAL_STATUS_DEAD) reasons.push('dead');
+     if (g.captivity) reasons.push('captive');
+     if (g.isMentorCard) reasons.push('retired-mentor');
+-    const academyBlocks = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id) && awaitsAcademy(g);
++    const sortieRules = !options.academyNotRequired && !options.storyExemptIds?.includes(g.id);
++    if (sortieRules && isUnderSortieAge(g)) reasons.push('underage');
++    const academyBlocks = sortieRules && awaitsAcademy(g);
+     if (isUngraduatedOffspring(g) || academyBlocks) reasons.push('not-graduated');
+     if (vitalityOf(g) < BATTLE_MIN_VITALITY) reasons.push('low-vitality');
+     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
+diff --git a/assets/scripts/core/systems/SortieBestLineup.ts b/assets/scripts/core/systems/SortieBestLineup.ts
+index 4c01779512..96f2d1e0c7 100644
+--- a/assets/scripts/core/systems/SortieBestLineup.ts
++++ b/assets/scripts/core/systems/SortieBestLineup.ts
+@@ -30,6 +30,7 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
+     occupied: 'sortie.block.occupied',
+     'on-hall-mission': 'sortie.block.onHallMission',
+     'in-nurture': 'sortie.block.inNurture',
++    underage: 'sortie.block.underage',
+     'not-graduated': 'sortie.block.notGraduated',
+     captive: 'sortie.block.captive',
+     'retired-mentor': 'sortie.block.retiredMentor',
+@@ -38,6 +39,8 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
+ 
+ /** 多個原因同時成立時，格上顯示「最容易解決」的一項（陣列順序即優先序，§10.2）。 */
+ export const SORTIE_BLOCK_EASE_ORDER: readonly DeployBlockReason[] = [
++    // 年齡不到時，補精力、等任務都沒用，先講年齡
++    'underage',
+     'low-vitality',
+     'occupied',
+     'on-hall-mission',
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 08ff4335ed..6132166830 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -46,7 +46,7 @@ import { PLAYER_DECK_MAX_SIZE, toggleDeckCard } from '../../core/services/Player
+ import { judgeTallies, type TallyMatch, type TallyMatchField } from '../../core/systems/TallyMatchup';
+ import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
+ import { pickStartingLead } from '../../core/services/StarterRosterService';
+-import type { DeployCheck } from '../../core/systems/BattleRoster';
++import { SORTIE_MIN_AGE, type DeployCheck } from '../../core/systems/BattleRoster';
+ import { sortieSkillHintOf } from './SortieSkillHint';
+ import { deputyCastLineOf, deputyCastNamesOf, type DeputyCastSources } from './SortieDeputyCast';
+ import { BOND_HINT_INEFFECTIVE_KEY, BOND_HINT_INEFFECTIVE_ZH, BOND_HINT_PAIR_KEY, BOND_MORALE_HINT_ENABLED, sortieBondHintOf, type SortieBondHint } from './SortieBondHint';
+@@ -264,14 +264,17 @@ export class SortieSetupController {
+ 
+     /** 「未畢業」改用學府版文案（少年與子嗣共用）；新 key 併入主表前顯示 zhTW 原文 */
+     private _reasonText(key: string): string {
+-        const academy: Record<string, [string, string]> = {
++        const local: Record<string, [string, string]> = {
++            'sortie.block.underage': ['sortie.block.underage', '未滿 {0} 歲'],
++            'sortie.block.underage.fix': ['sortie.block.underage.fix', '滿 {0} 歲才能出戰'],
+             'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
+             'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
+         };
+-        const next = academy[key];
++        const next = local[key];
+         if (!next) return this._t(key);
+-        const text = this._t(next[0]);
+-        return text === next[0] ? next[1] : text;
++        const age = String(SORTIE_MIN_AGE);
++        const text = this._t(next[0], age);
++        return text === next[0] ? next[1].replace('{0}', age) : text;
+     }
+ 
+     private _t(key: string, ...args: string[]): string {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0025e8c3ec..6690e4ece4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -429,7 +429,7 @@ import { dressPortraitPopup } from '../core/PortraitPopupSkin';
+ import { DUPLICATE_INFUSION_VALUE, infusionTargetsOf, rebirthTargetsOf, splitOwnedDuplicates, starUpTargetsOf, type DuplicatePullChoice, type DuplicatePullEntry } from '../core/DuplicatePullPopupController';
+ import { buildLobbyScout, ScoutPanelController, type LobbyScout, scoutTroopsOf } from '../core/ScoutPanelController';
+ import type { TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
+-import { battleIntelligenceOf, COMMON_TACTIC_ID } from '../../core/systems/BattleRoster';
++import { battleIntelligenceOf, COMMON_TACTIC_ID, SORTIE_MIN_AGE } from '../../core/systems/BattleRoster';
+ import { DEFAULT_AUTOFILL_RULES, parseAutofillRules, type TacticAutofillRules } from '../../core/systems/TacticAutofill';
+ import { buildScoutAutofillHooks, effectiveTacticSlots } from '../core/ScoutAutofillBinding';
+ import { spiritSlotViewOf } from '../../core/systems/SpiritSlotState';
+@@ -12747,9 +12747,12 @@ export class LobbyScene extends Component {
+         const session = services().session;
+         const leadId = this._reworkBarredLead(encounter);
+         if (leadId === null) return false;
+-        const message = session.checkSortieDeployable(leadId).reasons.includes('not-graduated')
+-            ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
+-            : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
++        const reasons = session.checkSortieDeployable(leadId).reasons;
++        const message = reasons.includes('underage')
++            ? services().i18n.tr('sortie.block.underage', '未滿 {0} 歲', String(SORTIE_MIN_AGE))
++            : reasons.includes('not-graduated')
++                ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
++                : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
+         services().event.emit('SHOW_TOAST', { message, duration: 3 });
+         return true;
+     }
+diff --git a/i18n-requests/PROG-sortie-age-15-1228b.json b/i18n-requests/PROG-sortie-age-15-1228b.json
+new file mode 100644
+index 0000000000..b6867d5881
+--- /dev/null
++++ b/i18n-requests/PROG-sortie-age-15-1228b.json
+@@ -0,0 +1,19 @@
++{
++  "task": "PROG-sortie-age-15-1228b",
++  "requests": [
++    {
++      "key": "sortie.block.underage",
++      "zhTW": "未滿 {0} 歲",
++      "screen": "sortie",
++      "maxWidth": 9,
++      "note": "出戰不可原因；{0}=出戰年齡"
++    },
++    {
++      "key": "sortie.block.underage.fix",
++      "zhTW": "滿 {0} 歲才能出戰",
++      "screen": "sortie",
++      "maxWidth": 13,
++      "note": "出戰不可原因的解法；{0}=出戰年齡"
++    }
++  ]
++}
+diff --git a/tests/BattleRoster.test.ts b/tests/BattleRoster.test.ts
+index 60db7aeea3..15ea80962c 100644
+--- a/tests/BattleRoster.test.ts
++++ b/tests/BattleRoster.test.ts
+@@ -64,7 +64,7 @@ function adult(id: string, extra: Partial<BattleRosterGeneral> = {}): BattleRost
+ /** 培育畢業的武將：有宿命、評級、實力層 */
+ function graduate(id: string, extra: Partial<BattleRosterGeneral> = {}): BattleRosterGeneral {
+     return adult(id, {
+-        age: 14,
++        age: 15,
+         status: 'Unveiled',
+         fate: { recommended: 'Warrior', choice: 'accept' },
+         graduationRating: 'A',
+diff --git a/tests/DeployAgeRule.test.ts b/tests/DeployAgeRule.test.ts
+index bc0e6ae8bf..58ec24dde6 100644
+--- a/tests/DeployAgeRule.test.ts
++++ b/tests/DeployAgeRule.test.ts
+@@ -2,10 +2,16 @@
+  * DeployAgeRule — 出戰規則：滿 15 歲且學府結業；15 歲以下不能培育、不能出戰；舊存檔原本能出戰的不收回。
+  * 不加存檔欄位：新規則之後的子嗣／投靠少年在 hiddenFlags 掛 needs-academy，舊資料沒有就照舊。
+  */
++import { readFileSync } from 'fs';
++import { join } from 'path';
+ import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { NurtureService } from '../assets/scripts/core/services/NurtureService';
+ import { buildStarterYouth } from '../assets/scripts/core/services/StarterYouthService';
+-import { checkDeployable, NEEDS_ACADEMY_FLAG } from '../assets/scripts/core/systems/BattleRoster';
++import { checkDeployable, NEEDS_ACADEMY_FLAG, SORTIE_MIN_AGE } from '../assets/scripts/core/systems/BattleRoster';
++import { buildStarterSeedling } from '../assets/scripts/core/services/StarterSeedlingService';
++import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
++import { buildSortieRosterView } from '../assets/scripts/core/systems/SortieBestLineup';
++import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
+ import { guestScholarMentorCard } from '../assets/scripts/core/systems/LineageMilestones';
+ import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
+ import { AcademyFlowController } from '../assets/scripts/ui/core/AcademyFlowController';
+@@ -33,8 +39,9 @@ function nurtureToGraduate(child: GeneralConfig, keep = false): GeneralConfig {
+ export function createDeployAgeRuleSuite(): TestSuite {
+     const suite = new TestSuite('DeployAgeRule (滿 15 且學府結業才能出戰)');
+ 
+-    suite.test('舊存檔原本能出戰的不收回：培育畢業的 5 歲子嗣、投靠少年、抽卡武將', () => {
+-        assert.isTrue(eligible(born({ age: 5, graduationRating: 'B' })));
++    suite.test('舊存檔已出戰過的不收回；投靠少年、抽卡武將照舊', () => {
++        assert.isTrue(eligible(born({ age: 5, graduationRating: 'B', lastDeployedSeason: 3 })));
++        assert.isTrue(eligible(born({ age: 14, graduationRating: 'B', battleRecord: { wins: 0, losses: 1, draws: 0, merit: 3 } })));
+         assert.isTrue(eligible(person({ youth: { enrollAge: 15, adultAge: 28 } })));
+         assert.isTrue(eligible(person({ age: 28 })));
+     });
+@@ -42,7 +49,8 @@ export function createDeployAgeRuleSuite(): TestSuite {
+     suite.test('新規則的子嗣：沒念學府、或未滿 15 一律擋', () => {
+         const flagged = (patch: Record<string, unknown>) => born({ graduationRating: 'B', hiddenFlags: [NEEDS_ACADEMY_FLAG], ...patch });
+         assert.equals('not-graduated', checkDeployable(flagged({ age: 20 })).reasons.join(','), '只有培育畢業');
+-        assert.equals('not-graduated', checkDeployable(flagged({ age: 14, academyGradSettled: true })).reasons.join(','), '14 歲');
++        assert.equals('underage', checkDeployable(flagged({ age: 14, academyGradSettled: true })).reasons.join(','), '14 歲');
++        assert.isTrue(eligible(flagged({ age: 16, academyGradSettled: true })));
+         assert.isTrue(eligible(flagged({ age: 15, academyGradSettled: true })));
+         assert.equals('not-graduated', checkDeployable(born({ age: 20 })).reasons.join(','), '沒畢業的子嗣照舊擋');
+     });
+@@ -54,6 +62,48 @@ export function createDeployAgeRuleSuite(): TestSuite {
+         assert.isFalse(checkDeployable(waiting, { storyExemptIds: ['other'] }).eligible);
+     });
+ 
++    suite.test('出戰年齡：14 擋、15 與 16 放行；沒有旗標的也一樣，年齡不明不擋', () => {
++        assert.equals(15, SORTIE_MIN_AGE);
++        for (const g of [person({ age: 14 }), person({ age: 14.75 }), born({ age: 14, graduationRating: 'B' })]) {
++            assert.equals('underage', checkDeployable(g).reasons.join(','));
++        }
++        for (const age of [15, 16, undefined]) assert.isTrue(eligible(person({ age })), String(age));
++        // 只有戰績欄、沒打過（決鬥、治理次數也會建出這欄）不算出戰過
++        assert.isFalse(eligible(person({ age: 14, battleRecord: { wins: 0, losses: 0, duelsWon: 2 } })));
++    });
++
++    suite.test('例外：劇情場特許不看年齡；大廳任務不是出戰；必戰名單不會放行未滿 15', () => {
++        const kid = person({ age: 14 });
++        assert.isTrue(checkDeployable(kid, { storyExemptIds: ['kid'] }).eligible);
++        assert.isFalse(checkDeployable(kid, { storyExemptIds: ['other'] }).eligible);
++        assert.isTrue(checkDeployable(kid, { academyNotRequired: true }).eligible);
++        // 出戰過只免年齡，不免學府
++        assert.equals('not-graduated', checkDeployable(born({ age: 20, hiddenFlags: [NEEDS_ACADEMY_FLAG], lastDeployedSeason: 1 })).reasons.join(','));
++    });
++
++    suite.test('真資料：generals.json 全員與六少年都不受影響；開局少主（7 歲）本來就不能出戰、現在多講年齡', () => {
++        const generals = JSON.parse(readFileSync(join(__dirname, '../assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
++        assert.equals(0, generals.filter((g) => checkDeployable(g).reasons.includes('underage')).length);
++        for (const id of firstYearFlowConfig().youthIds) {
++            const youth = buildStarterYouth(generals.find((g) => g.id === id)!);
++            assert.equals(15, youth.age, id);
++            assert.equals('not-graduated', checkDeployable(youth).reasons.join(','), id);
++            assert.isTrue(checkDeployable(youth, { storyExemptIds: firstYearFlowConfig().youthIds }).eligible, id);
++        }
++        const seedling = buildStarterSeedling(generals, { coreGeneralId: 'zhao-yun', random: () => 0.5 });
++        assert.equals(7, seedling.age);
++        assert.equals('underage,not-graduated', checkDeployable(seedling).reasons.join(','));
++    });
++
++    suite.test('不能出戰要說明原因：編制格先講年齡，文案帶出戰年齡', () => {
++        const check = checkDeployable(born({ age: 14 }));
++        const [entry] = buildSortieRosterView([{ id: 'kid', deployCheck: check, isNew: false } as never]);
++        assert.equals('sortie.block.underage', entry.primaryReasonKey);
++        const controller = new SortieSetupController({ lookup: (key: string) => key } as never) as unknown as { _reasonText(key: string): string };
++        assert.equals('未滿 15 歲', controller._reasonText('sortie.block.underage'));
++        assert.equals('滿 15 歲才能出戰', controller._reasonText('sortie.block.underage.fix'));
++    });
++
+     suite.test('培育：14 歲不行、15 歲可以', () => {
+         const check = (age: number) => new NurtureService(new InMemoryRosterStore([born({ age })]), { currentSeason: () => 3 }).checkStart('kid');
+         assert.isTrue(check(14).reasons.includes('child-underage'));
