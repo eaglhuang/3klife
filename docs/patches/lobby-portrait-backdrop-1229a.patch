@@ -1,0 +1,36 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 7e5b55126..243db111e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -6371,6 +6371,8 @@ export class LobbyScene extends Component {
+             seasonIndex: services().session.gameTime.currentSeason,
+             hour: new Date().getHours(),
+             festivalId: hallFestivalIdOf(this._lobbyHub?.Current_Theme.Festival_Theme_ID),
++            // 直拿用直式圖（和殿內同一張）：橫圖被蓋住看不到，卻多佔約 11MB
++            portrait: peekOrientation() === 'portrait',
+         }, config);
+         this._lobbyBackdrop.apply(mainLobbyBackdropOf(theme, config));
+     }
+diff --git a/tests/LobbyBackdrop.test.ts b/tests/LobbyBackdrop.test.ts
+index bd1d075e0..c1a1e12b7 100644
+--- a/tests/LobbyBackdrop.test.ts
++++ b/tests/LobbyBackdrop.test.ts
+@@ -123,5 +123,18 @@ export function createLobbyBackdropSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('直拿主背景跟殿內同一張直式圖，橫拿照舊（資料檔實查）', () => {
++        const real = JSON.parse(require('fs').readFileSync('assets/resources/data/hall-map/hall-theme.json', 'utf8')) as HallThemeConfig;
++        for (const seasonIndex of [1, 2, 3, 4]) {
++            const tall = resolveHallTheme({ seasonIndex, hour: 10, portrait: true }, real);
++            const wide = resolveHallTheme({ seasonIndex, hour: 10 }, real);
++            assert.equals(tall.backgroundPath, mainLobbyBackdropOf(tall, real).backgroundPath);
++            assert.isTrue(tall.backgroundPath !== wide.backgroundPath && tall.backgroundPath.includes('portrait'), tall.backgroundPath);
++        }
++        const src = require('fs').readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8') as string;
++        const at = src.indexOf('private _refreshLobbyBackdrop(): void {');
++        assert.isTrue(src.slice(at, at + 900).includes("portrait: peekOrientation() === 'portrait',"), '主背景沒帶直拿旗標');
++    });
++
+     return suite;
+ }
