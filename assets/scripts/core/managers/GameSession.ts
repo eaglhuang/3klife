@@ -187,6 +187,7 @@ import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, nor
 import { applyTodayThreeEvent, copyTodayThreeState, createEmptyTodayThreeState, normalizeTodayThreeState, type TodayThreeEvent, type TodayThreeState } from '../systems/TodayThreeTasks';
 import { applyYear1GoalEvent, type Year1GoalTable, copyYear1GoalsState, createEmptyYear1GoalsState, getYear1GoalTable, markYear1GoalClaimed, normalizeYear1GoalsState, type Year1GoalDef, type Year1GoalEvent, type Year1GoalsState } from '../systems/Year1Goals';
 import { FIRST_YEAR_RAID_STAGE_ID, FIRST_YEAR_STORY_STAGE_ID, firstYearGoalTable } from '../systems/FirstYearGoals';
+import { guildErrandDone } from '../life/work/GuildErrand';
 import { carryOpeningLetterOnNewGame, FRESH_OPENING_LETTER, markOpeningLetterSeen, normalizeOpeningLetterState, OpeningLetterState } from '../systems/OpeningLetter';
 import { remarkRandomOf } from '../systems/SageRemarks';
 import { OfflineGeneralMindService } from '../mind/OfflineGeneralMindService';
@@ -1690,6 +1691,8 @@ export class GameSession implements AcademyRecordPort {
         if (!this.isReworkSave()) return done;
         const { youthIds } = firstYearFlowConfig();
         done.push(...this._reportYouthsMet());
+        // 行會雜差只記當季：換季前（advanceSeason 會先對帳）與回大廳時補判
+        if (guildErrandDone(this._workQuota, this._practiceSeasonKey())) done.push(...this._reportFirstYearCraft());
         if (this._clearedStageIds.includes(FIRST_YEAR_RAID_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'winter-raid' }));
         if (readAmiTenRecord(this._rewardMeta.grants)?.seen) done.push(...this.reportYear1Goal({ type: 'ami-letters' }));
         const best = Math.max(0, ...youthIds.map((id) => FriendshipService.getInstance().get(id)));
@@ -2735,6 +2738,7 @@ export class GameSession implements AcademyRecordPort {
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
         this.reportYear1Goal({ type: 'learn-skill' });
+        if (result.outcome !== 'fail') this._reportFirstYearCraft();
         this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
@@ -2788,6 +2792,15 @@ export class GameSession implements AcademyRecordPort {
         return seasonKeyOf(t.currentYear, t.currentSeason);
     }
 
+    /**
+     * 首年目標的手藝步（只有新流程的目標表有對應步驟）：夏天起打工或練成一次算「打工練手藝」（不看等級）；
+     * 春天只有行會雜差另算「找到活路」，一般打工不提早勾掉夏天那步。
+     */
+    private _reportFirstYearCraft(): Year1GoalDef[] {
+        if (this._clock.state.currentSeason >= 2) return this.reportYear1Goal({ type: 'help-neighbor' });
+        return guildErrandDone(this._workQuota, this._practiceSeasonKey()) ? this.reportYear1Goal({ type: 'learn-skill' }) : [];
+    }
+
     /** 打工次數計數（存在 lifeSkills 保留鍵 __workQuota 下，見 LifeWorkQuota） */
     private _workQuota: PracticeQuotaState = emptyPracticeQuota();
 
@@ -2803,7 +2816,7 @@ export class GameSession implements AcademyRecordPort {
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
         const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
         if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
-        this.reportYear1Goal({ type: 'help-neighbor' });
+        this._reportFirstYearCraft();
         if (this._autoSave && this._save) void this.save();
     }
 
@@ -7034,7 +7047,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 已初見武將 id 清單（唯讀副本）。 */
     public get firstMeetGeneralIds(): readonly string[] {
-        return [...this._firstMeetGeneralIds];
+        // 第一年的六少年改由大街相遇對話（FirstYearMeet）講同一句初見台詞，一般初見提示跳過他們
+        return this.isCivilianYear() ? [...this._firstMeetGeneralIds, ...firstYearFlowConfig().youthIds] : [...this._firstMeetGeneralIds];
     }
 
     /** 記下武將已與主角初見；回傳是否為本次新增（同一武將只會成功一次）並存檔。 */

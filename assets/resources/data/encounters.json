@@ -363,7 +363,7 @@
       "id": "first-year-winter-raid",
       "_note": "第一年冬天最後一夜的黃巾殘部小夜襲（劇情關）：只在第一年冬、打贏前出現，打贏才能跨年。敵將與布陣暫定。",
       "firstYearStory": true,
-      "sortieFoodFloor": 20,
+      "sortieFoodFloor": 40,
       "storyLeadId": "zhao-yun",
       "storyMustFight": true,
       "protection": { "enemyGeneralHpRatio": 0.2, "turnLimit": 5, "enemyDeployByTurn": [0, 1] },

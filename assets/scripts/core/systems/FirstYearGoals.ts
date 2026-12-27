@@ -44,20 +44,20 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
             // 這時還沒有孩子：原本的親子好感不給
             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
-            ...keys('learn'),
+            ...keys('learn'), actionKey: 'year1.first.learn.errand',
         },
         {
             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
         },
-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work') },
+        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), actionKey: 'year1.first.work.summer' },
         {
             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'),
         },
         {
             ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
-            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.action' : 'year1.first.defend.wait',
+            ...keys('defend'), actionKey: autumn ? 'year1.first.defend.sortie' : 'year1.first.defend.wait',
         },
         { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, nextAction: autumn ? 'gacha' : undefined, ...keys('letters') },
         {
@@ -81,20 +81,20 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
 
 export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.learn.name': '學一門手藝',
-    'year1.first.learn.action': '出去逛逛，到店裡學一次手藝',
+    'year1.first.learn.errand': '到行會接雜差，或到店裡學一次手藝',
     'year1.first.learn.toast': '學到手了！街坊看你的眼神不一樣了。',
     'year1.first.meet.name': '認識六少年',
     'year1.first.meet.action': '上大街走走，認識六位少年',
     'year1.first.meet.toast': '六位少年都認識了',
     'year1.first.work.name': '打工練手藝',
-    'year1.first.work.action': '換季後到店裡打工，練一項手藝',
+    'year1.first.work.summer': '夏天練成一次手藝，或接行會雜差',
     'year1.first.work.toast': '幫上忙了！街坊記住你這張臉了。',
     'year1.first.friend.name': '交個熟人',
     'year1.first.friend.action': '和一位少年混到熟人',
     'year1.first.friend.toast': '交到熟人了',
     'year1.first.defend.name': '守住城外',
     'year1.first.defend.wait': '秋天黃巾會來，先在街坊站穩腳步',
-    'year1.first.defend.action': '黃巾來了，打贏城外這一仗',
+    'year1.first.defend.sortie': '黃巾來了，回大廳按「出征」打城外一仗',
     'year1.first.defend.toast': '守住了！街坊大娘的菜籃保住了。',
     'year1.first.letters.name': '阿米的名帖',
     'year1.first.letters.action': '打完黃巾，看看阿米的名帖',
