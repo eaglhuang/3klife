@@ -119,6 +119,7 @@ export class LobbyOpeningPanels {
             ready: () => (this._ports.lobbyReady?.() ?? true) && this._letterPage === null
                 && (!this._ports.isNewPlayer() || this._destiny?.started === true),
             state: () => this._ports.session().onboarding,
+            firstYear: () => this._ports.session().isReworkSave?.() === true,
             acknowledge: segmentId => this._ports.session().acknowledgeOnboarding(segmentId),
             // 缺鍵回傳原鍵，OnboardingFlowController 會改用繁中後備
             t: key => {

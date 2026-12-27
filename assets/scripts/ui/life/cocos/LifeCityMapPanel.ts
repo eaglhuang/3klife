@@ -27,6 +27,7 @@ import hallThemeJson from '../../../../resources/data/hall-map/hall-theme.json';
 import { DISTRICT_PEOPLE_MAX } from '../DistrictAssembly';
 import type { DistrictScene, DistrictSeason } from '../DistrictAssembly';
 import { mapWeatherEffects, mountMapWeather } from './LifeMapWeather';
+import { fullBleedSide } from '../../core/FullBleedInsets';
 import type { MapWeatherState } from './LifeMapWeather';
 import type { MapCam } from '../LifeMarketMapModel';
 import type { LifeSlot } from '../../../core/life/types';
@@ -569,24 +570,25 @@ export class LifeCityMapPanel extends Component {
             n.on(Node.EventType.TOUCH_START, () => undefined);
         };
         const gap = w * 0.02;
+        const side = Math.max(gap, fullBleedSide()); // 背景鋪滿時兩端讓出瀏海；開關沒開就是 gap
         const cw = Math.min(w * 0.34, barH * 2.6);
-        chip('PlaceChip', title, gap, y, cw);
+        chip('PlaceChip', title, side, y, cw);
         const slot = this.host.layer?.slot();
-        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), gap * 2 + cw, y, cw * 0.72);
+        if (slot !== undefined) chip('TimeChip', this.text(`life.panel.slot.${slot - 1}`, ''), side + gap + cw, y, cw * 0.72);
         const money = this.host.money?.() ?? '';
         if (money) {
             // 放得下就和地名、時辰同一排，放不下才換第二排
             const mw = Math.min(w * 0.62, barH * 4);
-            const left = gap * 3 + cw * 1.72;
-            const oneRow = left + mw <= w - d - gap * 2;
-            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : gap, oneRow ? y : y - ch * 1.15, mw);
+            const left = side + gap * 2 + cw * 1.72;
+            const oneRow = left + mw <= w - d - side - gap;
+            chip('MoneyChip', money.replace('\n', '　'), oneRow ? left : side, oneRow ? y : y - ch * 1.15, mw);
         }
 
         const back = newUiNode('Close', this.content);
         const ui = back.getComponent(UITransform)!;
         ui.setAnchorPoint(0.5, 0.5);
         ui.setContentSize(d, d);
-        back.setPosition(w - d / 2 - gap, y, 0);
+        back.setPosition(w - d / 2 - side, y, 0);
         const g = back.addComponent(Graphics);
         g.fillColor = lifeColor('lifeBlue');
         g.strokeColor = lifeColor('lifeWhite');
