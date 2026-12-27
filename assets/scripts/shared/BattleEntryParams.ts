@@ -16,6 +16,8 @@ export interface EncounterConfig {
   id: string;
   /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
   firstYearStory?: boolean;
+  /** 劇情關開打時出征帳本的軍糧下限（街坊送糧；只進本場帳本、不入庫） */
+  sortieFoodFloor?: number;
   /** 關卡名翻譯鍵（可選）；沒填用 battle.encounter.name.<id>（id 含連字號的鍵過不了 i18n-requests 檢查） */
   nameKey?: string;
   /** AI 難度（可選，PROG-2-0921）：easy / normal / hard / nightmare / hell；缺省為 normal */

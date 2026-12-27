@@ -11,6 +11,7 @@
  *
  * Unity 對照：GeneralRosterPanel，排序可重複點擊欄頭切換升降冪
  */
+import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
 import { _decorator, BlockInputEvents, Node, Label, Button, UITransform, Layout, Widget, HorizontalTextAlignment, VerticalTextAlignment, Color, ScrollView, Sprite, Vec2, Tween, UIOpacity, sys } from 'cc';
 import { STAT_ICONS } from '../../shared/StatIconConfig';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
@@ -361,7 +362,7 @@ export class GeneralListComposite extends CompositePanel {
         const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
         // 剛建好的清單高度要到下一幀才更新，先算好，否則會被夾回最上面
         const layout = content?.getComponent(Layout);
-        if (layout?.enabled) layout.updateLayout(true);
+        if (layout?.enabled) relayoutIgnoringPlates(layout, true);
         this._listScroll()?.scrollToOffset(new Vec2(0, index / rosterColumns(this._portrait) * this._rowPitch()));
         this._loadVisibleAvatars();
     }
@@ -681,7 +682,7 @@ export class GeneralListComposite extends CompositePanel {
                 const ui = chip.getComponent(UITransform);
                 ui?.setContentSize(chipW, ui.height);
             }
-            bar.getComponent(Layout)?.updateLayout(true);
+            relayoutIgnoringPlates(bar.getComponent(Layout), true);
         }
     }
 
@@ -753,7 +754,7 @@ export class GeneralListComposite extends CompositePanel {
             return;
         }
         contentTransform.setContentSize(listTransform.width, contentTransform.height);
-        contentNode.getComponent(Layout)?.updateLayout(true);
+        relayoutIgnoringPlates(contentNode.getComponent(Layout), true);
     }
 
     /** 更新欄頭文字顯示當前排序方向 */

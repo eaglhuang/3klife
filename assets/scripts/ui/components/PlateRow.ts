@@ -4,7 +4,7 @@
  * dividers between neighbours. The plate is a sibling behind the row, so the row's Layout ignores it.
  * Usage: PlateRow.attach(row, { kind: 'plate', solid: ['Sortie'] }).
  */
-import { _decorator, Color, Component, Graphics, Node, UITransform } from 'cc';
+import { _decorator, Color, Component, Graphics, Layout, Node, UITransform } from 'cc';
 import { plateRowLayout, type PlateRowItem } from '../core/MaterialPlateLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { MATERIAL_BOARD_NODE, MATERIAL_PLATE_NODE, MaterialPlate, type PlateKind } from './MaterialPlate';
@@ -117,6 +117,12 @@ export class PlateRow extends Component {
 
     private _ensurePlate(parent: Node): Node {
         if (this._plate?.isValid) return this._plate;
+        // 底板掛在父節點上：父節點若有版面，先照沒有底板的樣子排好再停用
+        const host = parent.getComponent(Layout);
+        if (host?.enabled) {
+            host.updateLayout();
+            host.enabled = false;
+        }
         const plate = new Node(`${this.node.name}_PlateRow`);
         plate.layer = this.node.layer;
         plate.addComponent(UITransform);
