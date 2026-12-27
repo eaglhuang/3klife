@@ -1,0 +1,751 @@
+diff --git a/assets/scripts/core/systems/OfficerDisplay.ts b/assets/scripts/core/systems/OfficerDisplay.ts
+index 60105bb09..4dd4bd6e7 100644
+--- a/assets/scripts/core/systems/OfficerDisplay.ts
++++ b/assets/scripts/core/systems/OfficerDisplay.ts
+@@ -10,12 +10,18 @@
+  * Unity 對照：像 ViewModel 把 PlayerRank 算成 UI 要的字串與 fillAmount，
+  * View 只負責顯示。
+  */
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ import type { OfficerState } from './OfficerState';
+ import { OFFICER_TIER_MAX, OFFICER_TIER_EXP_THRESHOLDS } from './OfficerState';
+ 
+ /** 顯示用階位名稱（F-2）；資料檔未載入時的備援，與 officer-tiers.json 的 title 一致 */
+ export const OFFICER_TIER_TITLES: readonly string[] = ['鄉里義士', '縣府佐官', '郡守', '州牧', '霸府重臣'];
+ 
++/** 階位名稱走鍵 ui.officer.tier_N.title；zhName 是資料檔（或備援）的繁中名 */
++export function officerRankName(tier: number, zhName: string, tr: ZhTr): string {
++    return tr(`ui.officer.tier_${tier}.title`, zhName);
++}
++
+ export interface OfficerDisplayRow {
+     tier: number;
+     title: string;
+@@ -33,15 +39,17 @@ export interface OfficerDisplay {
+ }
+ 
+ /** 組大廳官職區塊的顯示資料；rows 為資料檔列，未載入時用備援名稱。 */
+-export function officerDisplayOf(state: OfficerState, rows: readonly OfficerDisplayRow[] | null = null): OfficerDisplay {
++export function officerDisplayOf(state: OfficerState, rows: readonly OfficerDisplayRow[] | null = null, tr: ZhTr = zhOnly): OfficerDisplay {
+     const tier = state.currentTier;
+-    const rankName = rows?.find((row) => row.tier === tier)?.title ?? OFFICER_TIER_TITLES[tier - 1] ?? '';
++    const zhName = rows?.find((row) => row.tier === tier)?.title ?? OFFICER_TIER_TITLES[tier - 1] ?? '';
++    const rankName = zhName ? officerRankName(tier, zhName, tr) : '';
++    const sectionTitle = tr('ui.general.ux.id_title', '官職');
+     const exp = state.officerExp;
+     if (tier >= OFFICER_TIER_MAX) {
+-        return { sectionTitle: '官職', rankName, expLabel: `官職經驗：${exp}/MAX`, progress: 1 };
++        return { sectionTitle, rankName, expLabel: tr('ui.officer.exp_line', '官職經驗：{0}/{1}', String(exp), 'MAX'), progress: 1 };
+     }
+     const floor = OFFICER_TIER_EXP_THRESHOLDS[tier] ?? 0;
+     const next = OFFICER_TIER_EXP_THRESHOLDS[tier + 1];
+     const progress = Math.min(1, Math.max(0, (exp - floor) / (next - floor)));
+-    return { sectionTitle: '官職', rankName, expLabel: `官職經驗：${exp}/${next}`, progress };
++    return { sectionTitle, rankName, expLabel: tr('ui.officer.exp_line', '官職經驗：{0}/{1}', String(exp), String(next)), progress };
+ }
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 95fadeea7..dc1a049d6 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -10,6 +10,7 @@
+  *
+  * Unity 對照：像存在世界狀態裡的待處理對話事件，UI 只負責顯示與回傳選擇。
+  */
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ import { applyRelationEvent } from './RivalAiDiplomacy';
+ import { nationDef, type NationState, type RivalProposal, type RivalWorld } from './RivalNations';
+ import { RULER_LINES } from './RivalRulerLines';
+@@ -41,14 +42,22 @@ export function pendingRivalProposal(world: RivalWorld): PendingProposal | null
+     return null;
+ }
+ 
+-/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
+-export function formatRivalProposal(nationId: string, proposal: RivalProposal): string {
++/** 提議的敘述句（不含「同意 / 拒絕」）。君主台詞原樣帶入，不翻譯 */
++export function formatRivalProposalBody(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
+     const name = nationDef(nationId)?.name ?? nationId;
+     if (proposal.kind === 'TRADE') {
+-        return `${name} 商隊抵達：願以 ${proposal.giveGold} 黃金 換取 ${proposal.askFood} 糧草。同意 / 拒絕？`;
++        return tr('ui.rival.proposal.trade', '{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。', name, String(proposal.giveGold), String(proposal.askFood));
+     }
+     const line = RULER_LINES[nationId]?.alliance;
+-    return line ? `${name} 派遣使者求盟：『${line}』接受 / 拒絕？` : `${name} 派遣使者求盟。接受 / 拒絕？`;
++    return line ? tr('ui.rival.proposal.envoy_line', '{0} 派遣使者求盟：『{1}』', name, line) : tr('ui.rival.proposal.envoy', '{0} 派遣使者求盟。', name);
++}
++
++/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
++export function formatRivalProposal(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
++    const ask = proposal.kind === 'TRADE'
++        ? tr('ui.rival.proposal.trade_ask', '同意 / 拒絕？')
++        : tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
++    return `${formatRivalProposalBody(nationId, proposal, tr)}${ask}`;
+ }
+ 
+ function settle(nation: NationState, season: number): NationState {
+diff --git a/assets/scripts/shared/ZhTr.ts b/assets/scripts/shared/ZhTr.ts
+new file mode 100644
+index 000000000..733a1881f
+--- /dev/null
++++ b/assets/scripts/shared/ZhTr.ts
+@@ -0,0 +1,14 @@
++// @spec-source → UI 多語：程式改讀鍵，鍵還沒進主檔時逐字退回繁中原文
++/** 純函式版的 I18nSystem.tr：給不依賴 cc 的顯示邏輯用。 */
++export type ZhTr = (key: string, zhTW: string, ...args: string[]) => string;
++
++export const zhOnly: ZhTr = (_key, zhTW, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zhTW);
++
++/** 把「查不到就回傳鍵名」的查表函式包成 ZhTr */
++export function zhTrOf(lookup: ((key: string, ...args: string[]) => string) | undefined): ZhTr {
++    if (!lookup) return zhOnly;
++    return (key, zhTW, ...args) => {
++        const value = lookup(key, ...args);
++        return value && value !== key ? value : zhOnly(key, zhTW, ...args);
++    };
++}
+diff --git a/assets/scripts/shared/ZhTr.ts.meta b/assets/scripts/shared/ZhTr.ts.meta
+new file mode 100644
+index 000000000..eadd915ab
+--- /dev/null
++++ b/assets/scripts/shared/ZhTr.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e6e9b93c-4951-401e-ab80-46713cbead0e",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 78c38a862..fb446f1cb 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -89,6 +89,8 @@ const COL_SORT_MAP: Record<string, SortKey> = {
+     ColFaction: 'faction',
+ };
+ 
++const STAT_HEADER_KEYS: ReadonlySet<string> = new Set(['str', 'int', 'lea', 'pol', 'cha', 'luk']);
++
+ // 欄頭顯示文字
+ const DEFAULT_HEADER_LABELS: Record<SortKey, string> = {
+     name:    '武將姓名',
+@@ -767,7 +769,9 @@ export class GeneralListComposite extends CompositePanel {
+             if (!sortKey) continue;
+             const lbl  = colNode.getComponent(Label);
+             if (!lbl)  continue;
+-            const base = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
++            const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
++            // 五維欄頭走鍵（版面檔寫的是繁中）
++            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
+             if (this._sortKey === sortKey) {
+                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
+             } else {
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
+index 236d86299..07040d9db 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3StatsChild.ts
+@@ -80,6 +80,8 @@ const RADAR_AXIS_LABELS: Record<StatKey, string> = {
+     luk: '運氣',
+ };
+ 
++const radarAxisName = (key: StatKey): string => services().i18n.tr(`ui.nurture.stat.${key}`, RADAR_AXIS_LABELS[key]);
++
+ /** 依揭露階段決定顯示內容（v3 §6.2.1）：未揭露時不露數值，條長歸零 */
+ export function buildDs3StatRow(level: GeneralTalentRevealLevel | undefined, talent: number, prowess: number): Ds3StatRowView {
+     const clampedRatio = Math.max(0, Math.min(1, prowess / PROWESS_MAX));
+@@ -284,7 +286,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
+         const sourceSvg = this._readRadarSourceSvg();
+ 
+         const chartConfig: RadarChartConfig = {
+-            axes: STAT_DEFS.map((def) => RADAR_AXIS_LABELS[def.key]),
++            axes: STAT_DEFS.map((def) => radarAxisName(def.key)),
+             layers: [
+                 {
+                     values: STAT_DEFS.map((def) => {
+@@ -474,7 +476,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
+         const topKey = STAT_DEFS[stats.indexOf(Math.max(...stats))].key;
+         const title = cfg.title?.replace(/[【】]/g, '').trim();
+         if (this._roleComment) {
+-            this._roleComment.string = `${RADAR_AXIS_LABELS[topKey]}型${title ? ` · ${title}` : ''}`;
++            this._roleComment.string = `${services().i18n.tr('ui.general.radar.type', '{0}型', radarAxisName(topKey))}${title ? ` · ${title}` : ''}`;
+         }
+ 
+         const tags = (cfg as { graduationTags?: string[] }).graduationTags ?? [];
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+index 0a661aebc..1808fc6a3 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+@@ -53,6 +53,8 @@ const STAT_DEFS: StatRowDefinition[] = [
+     { key: 'luk', rowName: 'LukRow', chineseLabel: '運氣', englishLabel: 'LUK', colorToken: 'gdv3StatLuk' },
+ ];
+ 
++const statName = (def: StatRowDefinition): string => services().i18n.tr(`ui.nurture.stat.${def.key}`, def.chineseLabel);
++
+ export class GeneralDetailStatsChild extends ChildPanelBase {
+     override dataSource = 'config';
+     private static readonly ROOT_PATH = 'TabStatsContent';
+@@ -177,7 +179,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+             return;
+         }
+ 
+-        const axes = STAT_DEFS.map((def) => def.chineseLabel);
++        const axes = STAT_DEFS.map(statName);
+         const values = STAT_DEFS.map((def) => {
+             const stat = cfg.dualLayerStats?.[def.key];
+             const talentCurrent = stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0;
+@@ -296,7 +298,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+                 : innateStatOf(cfg, layeredKey);
+             const prowess = isLuk ? talentCurrent ?? 0 : powerStatOf(cfg, layeredKey) ?? 0;
+ 
+-            this._setLabel(row.label, def.chineseLabel, this._tokenColor(def.colorToken));
++            this._setLabel(row.label, statName(def), this._tokenColor(def.colorToken));
+             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
+             // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
+             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });
+diff --git a/assets/scripts/ui/core/BattleReviewController.ts b/assets/scripts/ui/core/BattleReviewController.ts
+index 802b62175..0a37c80cf 100644
+--- a/assets/scripts/ui/core/BattleReviewController.ts
++++ b/assets/scripts/ui/core/BattleReviewController.ts
+@@ -10,6 +10,7 @@
+  * 暫定：每頁筆數、結果中文名稱、空狀態字串待企劃定版。
+  * Unity 對照：Presenter。
+  */
++import { zhTrOf } from '../../shared/ZhTr';
+ import type { JournalEntry } from '../../core/systems/JournalLog';
+ import {
+     verifyRetainedOfflineBattleChain, type OfflineBattleResultDigest, type OfflineBattleSnapshot,
+@@ -70,7 +71,7 @@ export class BattleReviewController {
+             .slice(page * BATTLE_REVIEW_PAGE_SIZE, (page + 1) * BATTLE_REVIEW_PAGE_SIZE)
+             .map((s) => {
+                 const entry = entries.get(s.snapshotId);
+-                const head = entry ? `${formatJournalSeason(entry.timestamp)}　${journalSummaryText(this._deps.lookup, entry)}` : s.snapshotId;
++                const head = entry ? `${formatJournalSeason(entry.timestamp, zhTrOf(this._deps.lookup))}　${journalSummaryText(this._deps.lookup, entry)}` : s.snapshotId;
+                 return `${head}｜${BATTLE_RESULT_LABEL[s.resultDigest]}`;
+             });
+     }
+diff --git a/assets/scripts/ui/core/GeneralJournalController.ts b/assets/scripts/ui/core/GeneralJournalController.ts
+index 966565d1c..0ab53a15f 100644
+--- a/assets/scripts/ui/core/GeneralJournalController.ts
++++ b/assets/scripts/ui/core/GeneralJournalController.ts
+@@ -11,6 +11,7 @@
+  * Unity 對照：Presenter，日誌資料由呼叫端注入。
+  */
+ 
++import { zhOnly, zhTrOf, type ZhTr } from '../../shared/ZhTr';
+ import { journalSummaryText, journalText, type JournalTextLookup } from './JournalTexts';
+ 
+ export const GENERAL_JOURNAL_MAX_LINES = 6;
+@@ -45,11 +46,11 @@ export interface GeneralJournalFlowView {
+ }
+ 
+ /** 季節時間戳（YYYY-SS-01T00:00:00）轉「N年春」；格式不符時原樣回傳日期部分 */
+-export function formatJournalSeason(timestamp: string): string {
++export function formatJournalSeason(timestamp: string, tr: ZhTr = zhOnly): string {
+     const match = /^(\d{1,4})-(\d{2})-/.exec(timestamp);
+     const season = match ? Number(match[2]) : 0;
+     if (!match || season < 1 || season > SEASON_NAMES.length) return timestamp.slice(0, 10);
+-    return `${Number(match[1])}年${SEASON_NAMES[season - 1]}`;
++    return tr('ui.journal.season_stamp', '{0}年{1}', String(Number(match[1])), tr(`battle.env.season.${season}`, SEASON_NAMES[season - 1]));
+ }
+ 
+ export class GeneralJournalController {
+@@ -86,7 +87,7 @@ export class GeneralJournalController {
+         return this._deps.entries(general.id)
+             .filter((e) => e.visibility !== 'HIDDEN')
+             .slice(0, GENERAL_JOURNAL_MAX_LINES)
+-            .map((e) => `${formatJournalSeason(e.timestamp)}　${journalSummaryText(this._deps.lookup, e)}`);
++            .map((e) => `${formatJournalSeason(e.timestamp, zhTrOf(this._deps.lookup))}　${journalSummaryText(this._deps.lookup, e)}`);
+     }
+ 
+     public getFlowView(): GeneralJournalFlowView {
+diff --git a/assets/scripts/ui/core/OfficerPanelsController.ts b/assets/scripts/ui/core/OfficerPanelsController.ts
+index 16004d637..b22c390b3 100644
+--- a/assets/scripts/ui/core/OfficerPanelsController.ts
++++ b/assets/scripts/ui/core/OfficerPanelsController.ts
+@@ -5,6 +5,7 @@
+  * 官職區塊（HUD）→ 官職詳情頁 → 階位總覽，三個 UCUF 畫面共用同一份官職狀態。
+  * 掛載與資料來源由宿主注入；晉升獎勵與事件訂閱留在宿主。
+  */
++import { zhTrOf } from '../../shared/ZhTr';
+ import type { OfficerState } from '../../core/systems/OfficerState';
+ import type { OfficerTierRow } from '../../core/systems/OfficerTierTable';
+ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
+@@ -50,7 +51,7 @@ export class OfficerPanelsController<H extends MentorHoldingsHostLike> {
+     /** HUD 與詳情頁文字依最新官職狀態重算 */
+     public refresh(): void {
+         const state = this._deps.officerState();
+-        const display = officerDisplayOf(state);
++        const display = officerDisplayOf(state, null, zhTrOf(this._deps.lookup));
+         this._hudHost?.binder?.setTexts({
+             officerTitle: display.sectionTitle,
+             officerRank: display.rankName,
+diff --git a/assets/scripts/ui/core/RankProgressText.ts b/assets/scripts/ui/core/RankProgressText.ts
+index a90ec4a23..c787d844a 100644
+--- a/assets/scripts/ui/core/RankProgressText.ts
++++ b/assets/scripts/ui/core/RankProgressText.ts
+@@ -12,7 +12,8 @@
+  */
+ import type { OfficerState } from '../../core/systems/OfficerState';
+ import type { OfficerTierRow } from '../../core/systems/OfficerTierTable';
+-import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
++import { officerDisplayOf, officerRankName } from '../../core/systems/OfficerDisplay';
++import { zhTrOf } from '../../shared/ZhTr';
+ import { fillBreedText, type BreedTextLookup } from './BreedingTexts';
+ 
+ /** 開窗固定列數，對應 layout 的 rankRow0~rankRow4 */
+@@ -103,14 +104,14 @@ export function rankProgressViewOf(
+         return {
+             tier: row.tier,
+             status,
+-            headline: rankText(lookup, 'ui.officer.rank.row', STATUS_MARK[status], row.title, need, currentTag),
++            headline: rankText(lookup, 'ui.officer.rank.row', STATUS_MARK[status], officerRankName(row.tier, row.title, zhTrOf(lookup)), need, currentTag),
+             unlockLine: rankText(lookup, 'ui.officer.rank.unlock', unlocks),
+         };
+     });
+     return {
+         title: rankText(lookup, 'ui.officer.rank.title'),
+         closeLabel: rankText(lookup, 'ui.officer.rank.close'),
+-        expLine: officerDisplayOf(state as OfficerState, source.map((row) => ({ tier: row.tier, title: row.title }))).expLabel,
++        expLine: officerDisplayOf(state as OfficerState, source.map((row) => ({ tier: row.tier, title: row.title })), zhTrOf(lookup)).expLabel,
+         rows,
+     };
+ }
+diff --git a/assets/scripts/ui/core/RivalDiplomacyController.ts b/assets/scripts/ui/core/RivalDiplomacyController.ts
+index b96510308..91c6f0e5e 100644
+--- a/assets/scripts/ui/core/RivalDiplomacyController.ts
++++ b/assets/scripts/ui/core/RivalDiplomacyController.ts
+@@ -9,6 +9,7 @@
+  *
+  * 規則（邦交門檻、勝負公式）全在 RivalNations，這裡不重算。
+  */
++import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+ import {
+     GIFT_GOLD_COST, NATION_DEFS, RELATION_TIER_LABEL,
+     autoResolveBattle, declareWar, fromTreatyWorld, nationDef, relationTier, sendGift, toTreatyWorld,
+@@ -82,6 +83,8 @@ export class RivalDiplomacyController {
+ 
+     public constructor(private readonly _deps: RivalDiplomacyDeps) {}
+ 
++    private readonly _tr: ZhTr = (key, zhTW, ...args) => this._deps.text ? this._deps.text(key, zhTW, ...args) : zhOnly(key, zhTW, ...args);
++
+     public get selectedId(): string {
+         return UI_NATION_DEFS[this._index].id;
+     }
+@@ -198,8 +201,10 @@ export class RivalDiplomacyController {
+         enabled.btnCampaign = squad.length > 0 && left !== 0;
+         if (left === 0) texts.campaignLimitLabel = campaignLimitText(campaignSortiesPerSeason(), this._deps.text);
+         const pending = pendingRivalProposal(world);
+-        texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal) : '';
+-        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE' ? '同意' : '接受';
++        texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal, this._tr) : '';
++        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE'
++            ? this._tr('ui.rival.proposal.accept_trade', '同意')
++            : this._tr('ui.rival.proposal.accept_envoy', '接受');
+         const actives = { proposalGroup: !!pending };
+         return { texts, actives, enabled };
+     }
+diff --git a/assets/scripts/ui/core/RivalProposalCardModel.ts b/assets/scripts/ui/core/RivalProposalCardModel.ts
+index f3abb8ccb..ce9301967 100644
+--- a/assets/scripts/ui/core/RivalProposalCardModel.ts
++++ b/assets/scripts/ui/core/RivalProposalCardModel.ts
+@@ -3,17 +3,16 @@
+  * 純資料，不依賴 cc。
+  */
+ import { nationDef } from '../../core/systems/RivalNations';
+-import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+-import type { PendingProposal } from '../../core/systems/RivalProposals';
++import { formatRivalProposalBody, type PendingProposal } from '../../core/systems/RivalProposals';
+ import type { EventModalModel, EventModalOption, EventModalTr } from './SeasonEventModalModel';
+ 
+-export function rivalProposalCard(notice: string, pending: PendingProposal, tr: EventModalTr): EventModalModel {
++export function rivalProposalCard(pending: PendingProposal, tr: EventModalTr): EventModalModel {
+     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
+     const trade = pending.proposal.kind === 'TRADE';
+     return {
+         generalId: nationDef(pending.nationId)?.leaderId ?? '',
+         heading: trade ? tr('ui.rival.notice.trade_title', '商隊抵達') : tr('ui.rival.notice.envoy_title', '使者求盟'),
+-        line: notice.replace(PROPOSAL_REPLY_HINT, '').replace(/\s*(同意|接受) \/ 拒絕？$/, ''),
++        line: formatRivalProposalBody(pending.nationId, pending.proposal, tr),
+         options: [option(tr('ui.rival.notice.go', '前往')), option(tr('ui.rival.notice.later', '稍後再說'))],
+         textOnly: 2,
+     };
+diff --git a/assets/scripts/ui/core/SeasonTexts.ts b/assets/scripts/ui/core/SeasonTexts.ts
+index 4428a422e..19bc88f1b 100644
+--- a/assets/scripts/ui/core/SeasonTexts.ts
++++ b/assets/scripts/ui/core/SeasonTexts.ts
+@@ -6,6 +6,7 @@
+  * 與 GameClock.formatSeasonLabel 的 zh-TW 輸出一致；語系表沒有該 key 時退回同一句中文。
+  */
+ import { BreedTextLookup, fillBreedText } from './BreedingTexts';
++import { zhTrOf } from '../../shared/ZhTr';
+ import type { GameTimeState, SeasonIndex } from '../../core/systems/GameClock';
+ import { seasonModifiersOf } from '../../core/systems/SeasonModifiers';
+ 
+@@ -23,7 +24,8 @@ export function seasonDisplayText(lookup: BreedTextLookup, state: Pick<GameTimeS
+ 
+ /** 大廳頂欄時間：「第 N 年 M 季 · 晝／夜」，季別沿用規格 UI_SEASON_DISPLAY，晝夜接在後面（PROG-2-9126） */
+ export function hallTimeLabelText(lookup: BreedTextLookup, state: Pick<GameTimeState, 'currentYear' | 'currentSeason'>, isNight: boolean): string {
+-    return `${seasonDisplayText(lookup, state)} · ${isNight ? '夜' : '晝'}`;
++    const part = isNight ? zhTrOf(lookup)('ui.season.night', '夜') : zhTrOf(lookup)('ui.season.day', '晝');
++    return `${seasonDisplayText(lookup, state)} · ${part}`;
+ }
+ 
+ /** 季節主題（§H UI_SEASON_SPRING～WINTER）的 i18n key 與 zh-TW 預設，依季序 1 春～4 冬（PROG-2-1718） */
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 171dfea42..5ef228925 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -261,6 +261,7 @@ import { HallBoardPanelController } from '../core/HallBoardPanelController';
+ import { hallPlayerOf, officerPromotionScriptLines, OFFICER_ERA_KEPT_LINE } from '../../core/systems/OfficerSnapshot';
+ import { loadLobbyHub } from '../../core/systems/HallMissionBoardPresenter';
+ import { officerDisplayOf } from '../../core/systems/OfficerDisplay';
++import type { ZhTr } from '../../shared/ZhTr';
+ import { LOBBY_ACTION_NOT_OPEN_TEXT, LOBBY_CATEGORIES, LOBBY_SUB_SLOTS, actionAt, lobbyActionName, buildLobbyCityHubView, categoryButtonId, computeSubMenuLayout, SUB_MENU_BTN_W, SUB_MENU_BTN_W_PORTRAIT, SUB_MENU_MAX_W, cityHubCityInput, nextCityHubView, toggleCategory, categoryShortcut, type LobbyActionId, type SubMenuLayout, type LobbyCategoryId } from '../core/LobbyCityHubController';
+ import { parseCityProfileFile, type CityProfile } from '../../core/city/CityProfile';
+ import cityProfilesJson from '../../../resources/data/city-profiles.provisional.json';
+@@ -3353,7 +3354,7 @@ export class LobbyScene extends Component {
+         const view = buildLobbyCityHubView({
+             ...cityHubCityInput(this._cityHubCityProfiles(), session.playerHallMapSeat, this._cityHubCityId),
+             leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
+-            officerRank: officerDisplayOf(session.officerState).rankName,
++            officerRank: officerDisplayOf(session.officerState, null, this._zhTr).rankName,
+             gold: wallet.gold,
+             gems: wallet.gems,
+             silver: session.silverLedger.silverBalance(),
+@@ -7161,6 +7162,8 @@ export class LobbyScene extends Component {
+         });
+     }
+ 
++    private readonly _zhTr: ZhTr = (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args);
++
+     /** 同步幕府大廳頂列的資源數、官職主將與年季晝夜 */
+     private _refreshLobbyHallTopbar(): void {
+         if (!this._lobbyHall) return;
+@@ -7168,7 +7171,7 @@ export class LobbyScene extends Component {
+         const session = services().session;
+         const wallet = this._localGachaService.getWalletSnapshot();
+         const leadName = session.roster.find((g) => g.id === session.leadGeneralId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將');
+-        const rankName = officerDisplayOf(session.officerState).rankName || '鄉里義士';
++        const rankName = officerDisplayOf(session.officerState, null, this._zhTr).rankName || this._zhTr('ui.officer.tier_1.title', '鄉里義士');
+         const hour = new Date().getHours();
+         const isNight = this._hallThemeConfig
+             ? resolveHallSceneTheme({ seasonIndex: session.gameTime.currentSeason, hour }, this._hallThemeConfig).daypart === 'night'
+@@ -7182,9 +7185,9 @@ export class LobbyScene extends Component {
+             gems: shown('gems', wallet.gems),
+             food: shown('grain', session.military.food),
+             troops: shown('troops', session.military.cityTroops),
+-            officerSubtitle: `官職 ${rankName} · 主將 ${leadName}`,
++            officerSubtitle: this._zhTr('ui.lobby.officer.lead_line', '官職 {0} · 主將 {1}', rankName, leadName),
+             portraitLeadName: leadName,
+-            portraitOfficerLine: `官職 ${rankName} · ${this._academyText('world.nation.player', '我軍')}`,
++            portraitOfficerLine: this._zhTr('ui.lobby.officer.faction_line', '官職 {0} · {1}', rankName, this._academyText('world.nation.player', '我軍')),
+             factionName: this._academyText('world.nation.player', '我軍'),
+             timeLabel: hallTimeLabelText((key, ...args) => services().i18n.t(key, ...args), session.gameTime, isNight),
+         });
+@@ -7860,7 +7863,7 @@ export class LobbyScene extends Component {
+         const pending = pendingRivalProposal(services().session.rivals);
+         if (!pending) return false;
+         this._eventModals.proposal(
+-            rivalProposalCard(notice, pending, (key, zhTW) => services().i18n.tr(key, zhTW)),
++            rivalProposalCard(pending, this._zhTr),
+             () => pendingRivalProposal(services().session.rivals)?.nationId === pending.nationId,
+             () => { this._openRivalDiplomacy(); },
+         );
+@@ -9111,7 +9114,7 @@ export class LobbyScene extends Component {
+                 sinceTimestamp: seasonJournalStamp(advance.previous.currentYear, advance.previous.currentSeason),
+                 mind,
+                 mindSinceSeason: advance.previous.totalSeasonsElapsed,
+-                promotion: nowTier > before.tier ? { rankName: officerDisplayOf(session.officerState).rankName || '', generalId: session.leadGeneralId ?? undefined } : null,
++                promotion: nowTier > before.tier ? { rankName: officerDisplayOf(session.officerState, null, this._zhTr).rankName || '', generalId: session.leadGeneralId ?? undefined } : null,
+                 recruits: after.filter((g) => !beforeIds.has(g.id) && isAdult(g)).map((g) => ({ id: g.id, name: g.name })),
+                 nameOf: (id) => names.get(id),
+             }, this._seasonNewsRules);
+@@ -9201,7 +9204,7 @@ export class LobbyScene extends Component {
+         const recruits = session.roster
+             .filter((g) => !had.has(g.id) && g.status !== 'dead' && (g.age ?? 0) >= BREEDING_MIN_AGE)
+             .map((g) => ({ kind: 'recruit' as const, generalId: g.id, name: g.name }));
+-        const rank = session.officerState.currentTier > before.tier ? officerDisplayOf(session.officerState).rankName : '';
++        const rank = session.officerState.currentTier > before.tier ? officerDisplayOf(session.officerState, null, this._zhTr).rankName : '';
+         return rank ? [{ kind: 'promotion', generalId: session.leadGeneralId ?? undefined, name: rank }, ...recruits] : recruits;
+     }
+ 
+diff --git a/i18n-requests/hardcoded-zh-1228b.json b/i18n-requests/hardcoded-zh-1228b.json
+new file mode 100644
+index 000000000..975807d89
+--- /dev/null
++++ b/i18n-requests/hardcoded-zh-1228b.json
+@@ -0,0 +1,138 @@
++{
++  "task": "hardcoded-zh-1228b",
++  "requests": [
++    {
++      "key": "ui.officer.tier_1.title",
++      "zhTW": "鄉里義士",
++      "screen": "lobby_topbar",
++      "maxWidth": 12,
++      "note": "官職名 1 階"
++    },
++    {
++      "key": "ui.officer.tier_2.title",
++      "zhTW": "縣府佐官",
++      "screen": "lobby_topbar",
++      "maxWidth": 12,
++      "note": "官職名 2 階"
++    },
++    {
++      "key": "ui.officer.tier_3.title",
++      "zhTW": "郡守",
++      "screen": "lobby_topbar",
++      "maxWidth": 12,
++      "note": "官職名 3 階"
++    },
++    {
++      "key": "ui.officer.tier_4.title",
++      "zhTW": "州牧",
++      "screen": "lobby_topbar",
++      "maxWidth": 12,
++      "note": "官職名 4 階"
++    },
++    {
++      "key": "ui.officer.tier_5.title",
++      "zhTW": "霸府重臣",
++      "screen": "lobby_topbar",
++      "maxWidth": 12,
++      "note": "官職名 5 階"
++    },
++    {
++      "key": "ui.officer.exp_line",
++      "zhTW": "官職經驗：{0}/{1}",
++      "screen": "officer",
++      "maxWidth": 28,
++      "note": "{1} 最高階是 MAX"
++    },
++    {
++      "key": "ui.lobby.officer.lead_line",
++      "zhTW": "官職 {0} · 主將 {1}",
++      "screen": "lobby_topbar",
++      "maxWidth": 32,
++      "note": "{0} 官職名 {1} 主將名"
++    },
++    {
++      "key": "ui.lobby.officer.faction_line",
++      "zhTW": "官職 {0} · {1}",
++      "screen": "lobby_topbar_portrait",
++      "maxWidth": 28,
++      "note": "{1} 勢力名"
++    },
++    {
++      "key": "ui.season.day",
++      "zhTW": "晝",
++      "screen": "lobby_topbar",
++      "maxWidth": 4,
++      "note": "年季後的晝夜"
++    },
++    {
++      "key": "ui.season.night",
++      "zhTW": "夜",
++      "screen": "lobby_topbar",
++      "maxWidth": 5,
++      "note": "年季後的晝夜"
++    },
++    {
++      "key": "ui.journal.season_stamp",
++      "zhTW": "{0}年{1}",
++      "screen": "journal",
++      "maxWidth": 14,
++      "note": "{0} 年 {1} 季名"
++    },
++    {
++      "key": "ui.general.radar.type",
++      "zhTW": "{0}型",
++      "screen": "general_detail",
++      "maxWidth": 14,
++      "note": "{0} 五維名"
++    },
++    {
++      "key": "ui.rival.proposal.trade",
++      "zhTW": "{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。",
++      "screen": "rival",
++      "maxWidth": 60,
++      "note": "{0} 勢力"
++    },
++    {
++      "key": "ui.rival.proposal.trade_ask",
++      "zhTW": "同意 / 拒絕？",
++      "screen": "rival",
++      "maxWidth": 16,
++      "note": "接在商隊句後"
++    },
++    {
++      "key": "ui.rival.proposal.envoy",
++      "zhTW": "{0} 派遣使者求盟。",
++      "screen": "rival",
++      "maxWidth": 32,
++      "note": "{0} 勢力"
++    },
++    {
++      "key": "ui.rival.proposal.envoy_line",
++      "zhTW": "{0} 派遣使者求盟：『{1}』",
++      "screen": "rival",
++      "maxWidth": 60,
++      "note": "{1} 君主台詞，目前只有繁中"
++    },
++    {
++      "key": "ui.rival.proposal.envoy_ask",
++      "zhTW": "接受 / 拒絕？",
++      "screen": "rival",
++      "maxWidth": 16,
++      "note": "接在求盟句後"
++    },
++    {
++      "key": "ui.rival.proposal.accept_trade",
++      "zhTW": "同意",
++      "screen": "rival",
++      "maxWidth": 8,
++      "note": "按鈕"
++    },
++    {
++      "key": "ui.rival.proposal.accept_envoy",
++      "zhTW": "接受",
++      "screen": "rival",
++      "maxWidth": 8,
++      "note": "按鈕"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/hardcoded-zh-1228b.translations.json b/i18n-requests/hardcoded-zh-1228b.translations.json
+new file mode 100644
+index 000000000..1e5361fba
+--- /dev/null
++++ b/i18n-requests/hardcoded-zh-1228b.translations.json
+@@ -0,0 +1,69 @@
++{
++  "task": "hardcoded-zh-1228b",
++  "note": "Translator-ready zh-CN/en/ja texts for hardcoded-zh-1228b.json. zhTW stays in the request file.",
++  "translations": {
++    "en": {
++      "ui.officer.tier_1.title": "Village Hero",
++      "ui.officer.tier_2.title": "County Aide",
++      "ui.officer.tier_3.title": "Prefect",
++      "ui.officer.tier_4.title": "Governor",
++      "ui.officer.tier_5.title": "Grand Minister",
++      "ui.officer.exp_line": "Office XP: {0}/{1}",
++      "ui.lobby.officer.lead_line": "{0} · Lead {1}",
++      "ui.lobby.officer.faction_line": "{0} · {1}",
++      "ui.season.day": "Day",
++      "ui.season.night": "Night",
++      "ui.journal.season_stamp": "{1} {0}",
++      "ui.general.radar.type": "{0} type",
++      "ui.rival.proposal.trade": "{0} caravan: {1} gold for {2} food. ",
++      "ui.rival.proposal.trade_ask": "Accept / Decline?",
++      "ui.rival.proposal.envoy": "{0} sends an envoy seeking alliance. ",
++      "ui.rival.proposal.envoy_line": "{0} seeks alliance: \"{1}\" ",
++      "ui.rival.proposal.envoy_ask": "Accept / Decline?",
++      "ui.rival.proposal.accept_trade": "Agree",
++      "ui.rival.proposal.accept_envoy": "Accept"
++    },
++    "zh-CN": {
++      "ui.officer.tier_1.title": "乡里义士",
++      "ui.officer.tier_2.title": "县府佐官",
++      "ui.officer.tier_3.title": "郡守",
++      "ui.officer.tier_4.title": "州牧",
++      "ui.officer.tier_5.title": "霸府重臣",
++      "ui.officer.exp_line": "官职经验：{0}/{1}",
++      "ui.lobby.officer.lead_line": "官职 {0} · 主将 {1}",
++      "ui.lobby.officer.faction_line": "官职 {0} · {1}",
++      "ui.season.day": "昼",
++      "ui.season.night": "夜",
++      "ui.journal.season_stamp": "{0}年{1}",
++      "ui.general.radar.type": "{0}型",
++      "ui.rival.proposal.trade": "{0} 商队抵达：愿以 {1} 黄金 换取 {2} 粮草。",
++      "ui.rival.proposal.trade_ask": "同意 / 拒绝？",
++      "ui.rival.proposal.envoy": "{0} 派遣使者求盟。",
++      "ui.rival.proposal.envoy_line": "{0} 派遣使者求盟：『{1}』",
++      "ui.rival.proposal.envoy_ask": "接受 / 拒绝？",
++      "ui.rival.proposal.accept_trade": "同意",
++      "ui.rival.proposal.accept_envoy": "接受"
++    },
++    "ja": {
++      "ui.officer.tier_1.title": "郷里の義士",
++      "ui.officer.tier_2.title": "県府の佐官",
++      "ui.officer.tier_3.title": "太守",
++      "ui.officer.tier_4.title": "州牧",
++      "ui.officer.tier_5.title": "覇府の重臣",
++      "ui.officer.exp_line": "官職経験：{0}/{1}",
++      "ui.lobby.officer.lead_line": "官職 {0} · 主将 {1}",
++      "ui.lobby.officer.faction_line": "官職 {0} · {1}",
++      "ui.season.day": "昼",
++      "ui.season.night": "夜",
++      "ui.journal.season_stamp": "{0}年{1}",
++      "ui.general.radar.type": "{0}型",
++      "ui.rival.proposal.trade": "{0} の隊商が到着：黄金 {1} と兵糧 {2} を交換。",
++      "ui.rival.proposal.trade_ask": "同意 / 拒否？",
++      "ui.rival.proposal.envoy": "{0} が同盟を求める使者を送ってきた。",
++      "ui.rival.proposal.envoy_line": "{0} が同盟を求める使者を送ってきた：『{1}』",
++      "ui.rival.proposal.envoy_ask": "受諾 / 拒否？",
++      "ui.rival.proposal.accept_trade": "同意",
++      "ui.rival.proposal.accept_envoy": "受諾"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/HardcodedZhKeys.test.ts b/tests/HardcodedZhKeys.test.ts
+new file mode 100644
+index 000000000..01fa38260
+--- /dev/null
++++ b/tests/HardcodedZhKeys.test.ts
+@@ -0,0 +1,39 @@
++import { TestSuite } from './TestRunner';
++import { officerDisplayOf } from '../assets/scripts/core/systems/OfficerDisplay';
++import type { OfficerState } from '../assets/scripts/core/systems/OfficerState';
++import { formatRivalProposal, formatRivalProposalBody } from '../assets/scripts/core/systems/RivalProposals';
++import { formatJournalSeason } from '../assets/scripts/ui/core/GeneralJournalController';
++import { hallTimeLabelText } from '../assets/scripts/ui/core/SeasonTexts';
++import { zhTrOf, type ZhTr } from '../assets/scripts/shared/ZhTr';
++
++/** 主檔沒收鍵時的查表：回傳鍵名本身 */
++const missing = (key: string): string => key;
++/** 假裝每個鍵都翻好了：回傳「鍵(參數)」，用來確認畫面真的走鍵 */
++const keyed: ZhTr = (key, _zh, ...args) => `${key}(${args.join('|')})`;
++
++export function createHardcodedZhKeysSuite(): TestSuite {
++    const suite = new TestSuite('寫死中文改走鍵');
++    const state = { currentTier: 3, officerExp: 312 } as unknown as OfficerState;
++    const trade = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
++    const alliance = { kind: 'ALLIANCE' } as const;
++
++    suite.test('鍵還沒進主檔時，繁中逐字不變且不露鍵名', () => {
++        const tr = zhTrOf(missing);
++        const officer = officerDisplayOf(state, null, tr);
++        const got = [officer.sectionTitle, officer.rankName, officer.expLabel,
++            hallTimeLabelText(missing, { currentYear: 1, currentSeason: 1 }, false), formatJournalSeason('0184-01-01T00:00:00', tr),
++            formatRivalProposal('shu', trade, tr), formatRivalProposal('lvbu', alliance, tr)];
++        const plain = officerDisplayOf(state);
++        const want = ['官職', '郡守', plain.expLabel, '第 1 年 1 季 · 晝', '184年春',
++            '蜀 商隊抵達：願以 300 黃金 換取 600 糧草。同意 / 拒絕？', '呂布軍 派遣使者求盟。接受 / 拒絕？'];
++        got.forEach((line, i) => { if (line !== want[i]) throw new Error(`第 ${i} 句：「${line}」≠「${want[i]}」`); });
++        if (!/^官職經驗：312\/\d+$/.test(plain.expLabel)) throw new Error(plain.expLabel);
++    });
++    suite.test('鍵有翻譯時各句改用譯文', () => {
++        const officer = officerDisplayOf(state, null, keyed);
++        if (officer.rankName !== 'ui.officer.tier_3.title()' || !officer.expLabel.startsWith('ui.officer.exp_line(312|')) throw new Error(officer.rankName + officer.expLabel);
++        if (formatRivalProposalBody('shu', trade, keyed) !== 'ui.rival.proposal.trade(蜀|300|600)') throw new Error('商隊沒走鍵');
++        if (formatJournalSeason('0184-01-01T00:00:00', keyed) !== 'ui.journal.season_stamp(184|battle.env.season.1())') throw new Error('年季沒走鍵');
++    });
++    return suite;
++}
+diff --git a/tests/LanguageAndCaravan.test.ts b/tests/LanguageAndCaravan.test.ts
+index 0f46a1937..db8665379 100644
+--- a/tests/LanguageAndCaravan.test.ts
++++ b/tests/LanguageAndCaravan.test.ts
+@@ -50,7 +50,7 @@ export function createLanguageAndCaravanSuite(): TestSuite {
+     suite.test('商隊提議小卡：前往／稍後兩顆鈕，內文不再叫玩家自己找外交畫面', () => {
+         const proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
+         const notice = `${formatRivalProposal('shu', proposal)}${PROPOSAL_REPLY_HINT}`;
+-        const card = rivalProposalCard(notice, { nationId: 'shu', proposal }, (_k, zh) => zh);
++        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh));
+         assert.equals('蜀 商隊抵達：願以 300 黃金 換取 600 糧草。', card.line);
+         assert.equals('liu-bei', card.generalId);
+         assert.equals('前往,稍後再說', card.options.map((o) => o.title).join());
