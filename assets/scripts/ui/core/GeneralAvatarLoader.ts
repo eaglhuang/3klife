@@ -157,6 +157,19 @@ export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<Spri
     return firstLoadable(portraitCandidates(idOrPortraitKey));
 }
 
+export interface BorrowedPortrait { frame: SpriteFrame; release: () => void }
+
+/** 同 loadGeneralPortrait，但附上「還掉這一份」；會離開的大圖畫面用這支 */
+export async function borrowGeneralPortrait(idOrPortraitKey: string): Promise<BorrowedPortrait | null> {
+    await ensureGeneralArtConfig();
+    const res = services().resource;
+    for (const path of portraitCandidates(idOrPortraitKey)) {
+        const frame = await res.loadSpriteFrame(path).catch(() => null);
+        if (frame) return { frame, release: () => res.releaseSpriteFrame(path, frame) };
+    }
+    return null;
+}
+
 /** 劇情大頭的候選圖路徑（不載圖）：半身像優先，沒有才用立繪（同一套裁頭肩）；呼叫端依序交給 BigImageCache，全部失敗才退回頭像。 */
 export async function generalHeadArtPaths(id: string): Promise<Array<{ path: string; kind: 'bust' | 'portrait' }>> {
     await ensureGeneralArtConfig();
