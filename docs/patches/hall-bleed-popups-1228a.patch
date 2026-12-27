@@ -1,0 +1,74 @@
+From e2adb59e610355fc8ff807fd7a67b2963fa1e128 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 05:49:50 +0000
+Subject: [PATCH] =?UTF-8?q?fix(lobby):=20=E6=8F=9B=E5=AD=A3=E5=BD=88?=
+ =?UTF-8?q?=E7=AA=97=E9=96=8B=E8=91=97=E6=99=82=E6=94=B6=E6=8E=89=E4=B8=8A?=
+ =?UTF-8?q?=E4=B8=8B=E8=83=8C=E6=99=AF=E6=A2=9D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/ui/core/HallBleed.ts    |  2 +-
+ assets/scripts/ui/scenes/LobbyScene.ts |  2 +-
+ tests/HallBleedPopups.test.ts          | 20 ++++++++++++++++++++
+ 3 files changed, 22 insertions(+), 2 deletions(-)
+ create mode 100644 tests/HallBleedPopups.test.ts
+
+diff --git a/assets/scripts/ui/core/HallBleed.ts b/assets/scripts/ui/core/HallBleed.ts
+index 9ce6b432b..24d576569 100644
+--- a/assets/scripts/ui/core/HallBleed.ts
++++ b/assets/scripts/ui/core/HallBleed.ts
+@@ -34,7 +34,7 @@ export function hallBleedState(
+ }
+ 
+ /** 不在大廳節點下、或不算整頁，但會蓋住大廳的畫面：開著時背景層要收掉 */
+-const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen']);
++const COVERING_NODES: ReadonlySet<string> = new Set(['RewardScreen', 'MissionResultScreen', 'SeasonNewsPopup', 'DomesticOutcomeView']);
+ 
+ export function coversHallBleed(name: string): boolean {
+     return COVERING_NODES.has(name) || name.startsWith('UiPopup:') || name.startsWith('UiConfirm');
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 38fcaebc0..86eaa7988 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7376,7 +7376,7 @@ export class LobbyScene extends Component {
+         this._retryLordVisit();
+         const children = this._overlayChildren();
+         const panelOpen = isLobbyPanelOpen(children);
+-        syncHallBleed(this._lobbyHallHost?.node, panelOpen || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
++        syncHallBleed(this._lobbyHallHost?.node, panelOpen || this._lordInteractionHost?.panelVisible === true || children.some((c) => c.activeInHierarchy && (c.name === STREET_LAYER_NODE || coversHallBleed(c.name))));
+         streetEntryGate.set('mission-screen', missionScreenOpen(children));
+         const panel = this._year1Panel;
+         if (panel?.node?.isValid) {
+diff --git a/tests/HallBleedPopups.test.ts b/tests/HallBleedPopups.test.ts
+new file mode 100644
+index 000000000..e9ab2204f
+--- /dev/null
++++ b/tests/HallBleedPopups.test.ts
+@@ -0,0 +1,20 @@
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { coversHallBleed } from '../assets/scripts/ui/core/HallBleed';
++
++export function createHallBleedPopupsSuite(): TestSuite {
++    const suite = new TestSuite('HallBleedPopups');
++
++    suite.test('換季彈窗蓋住大廳時收掉上下背景條', () => {
++        assert.isTrue(coversHallBleed('SeasonNewsPopup'));
++        assert.isTrue(coversHallBleed('DomesticOutcomeView'));
++    });
++
++    suite.test('諸侯來訪面板開著時也收', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/scenes/LobbyScene.ts'), 'utf8');
++        assert.contains(scene, 'panelOpen || this._lordInteractionHost?.panelVisible === true ||');
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
