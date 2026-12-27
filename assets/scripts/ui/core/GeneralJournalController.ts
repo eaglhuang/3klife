@@ -11,6 +11,7 @@
  * Unity 對照：Presenter，日誌資料由呼叫端注入。
  */
 
+import { zhOnly, zhTrOf, type ZhTr } from '../../shared/ZhTr';
 import { journalSummaryText, journalText, type JournalTextLookup } from './JournalTexts';
 
 export const GENERAL_JOURNAL_MAX_LINES = 6;
@@ -45,11 +46,11 @@ export interface GeneralJournalFlowView {
 }
 
 /** 季節時間戳（YYYY-SS-01T00:00:00）轉「N年春」；格式不符時原樣回傳日期部分 */
-export function formatJournalSeason(timestamp: string): string {
+export function formatJournalSeason(timestamp: string, tr: ZhTr = zhOnly): string {
     const match = /^(\d{1,4})-(\d{2})-/.exec(timestamp);
     const season = match ? Number(match[2]) : 0;
     if (!match || season < 1 || season > SEASON_NAMES.length) return timestamp.slice(0, 10);
-    return `${Number(match[1])}年${SEASON_NAMES[season - 1]}`;
+    return tr('ui.journal.season_stamp', '{0}年{1}', String(Number(match[1])), tr(`battle.env.season.${season}`, SEASON_NAMES[season - 1]));
 }
 
 export class GeneralJournalController {
@@ -86,7 +87,7 @@ export class GeneralJournalController {
         return this._deps.entries(general.id)
             .filter((e) => e.visibility !== 'HIDDEN')
             .slice(0, GENERAL_JOURNAL_MAX_LINES)
-            .map((e) => `${formatJournalSeason(e.timestamp)}　${journalSummaryText(this._deps.lookup, e)}`);
+            .map((e) => `${formatJournalSeason(e.timestamp, zhTrOf(this._deps.lookup))}　${journalSummaryText(this._deps.lookup, e)}`);
     }
 
     public getFlowView(): GeneralJournalFlowView {
