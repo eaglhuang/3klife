@@ -19,6 +19,7 @@ import {
     buildWorldTableView, currentWorldTable, publishWorldTable, publishedWorldTable, setWorldTableOnForTest, worldTableView,
 } from '../assets/scripts/core/world/CityStartOwners';
 import { LORD_POLICIES } from '../assets/scripts/shared/lords/LordOrders';
+import { createWorldEventQueue, enqueueWorldEvents } from '../assets/scripts/core/systems/RivalWorldEvents';
 
 const SEED_A = 11;
 const SEED_B = 22;
@@ -232,6 +233,24 @@ export function createWorldSaveIsolationSuite(): TestSuite {
             const after = (s.createSnapshot(new Date(0)) as unknown as Record<string, unknown>).worldStage;
             assert.isTrue(after === undefined, '新遊戲不應帶著上一局的 worldStage');
             assert.equals(-1, (s as any)._worldStage.lastSeason, '新遊戲天下大勢季紀錄應為開局值 -1');
+        });
+    });
+
+    suite.test('情境6：上一局的季事件佇列與諸侯答應暫存，開新局與讀檔後都清空', async () => {
+        await withWorldOn(async () => {
+            const s = newSession();
+            s.startNewGame(SEED_A);
+            (s as any)._worldEvents = enqueueWorldEvents(createWorldEventQueue(), [{ kind: 'probe' } as never]);
+            (s as any)._pendingAlly = { nationId: 'wei', generalId: 'g-probe', generalName: '探測', troop: 'x', nationTroops: 1 };
+            assert.isTrue(s.peekWorldEvents().length > 0, '前置：季事件佇列應有一筆');
+            s.startNewGame(SEED_B + 2);
+            assert.equals(0, s.peekWorldEvents().length, '新遊戲不應帶著上一局的季事件');
+            assert.isTrue(s.pendingAlly === null, '新遊戲不應帶著上一局的諸侯答應暫存');
+            (s as any)._worldEvents = enqueueWorldEvents(createWorldEventQueue(), [{ kind: 'probe' } as never]);
+            (s as any)._pendingAlly = { nationId: 'wei', generalId: 'g-probe', generalName: '探測', troop: 'x', nationTroops: 1 };
+            await loadWith(s, SEED_B, worldB());
+            assert.equals(0, s.peekWorldEvents().length, '讀檔後不應殘留上一份的季事件');
+            assert.isTrue(s.pendingAlly === null, '讀檔後不應殘留上一份的諸侯答應暫存');
         });
     });
 

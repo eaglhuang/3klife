@@ -5546,6 +5546,9 @@ export class GameSession implements AcademyRecordPort {
         this._mercenaries = createEmptyMercenaryBundle();
         // 天下大勢季度紀錄：上一局推進到的階段不可帶進新局（漏清會讓新局略過開局季）
         this._worldStage = EMPTY_WORLD_STAGE_SAVE;
+        // 季事件佇列與諸侯答應暫存屬於上一局，不可帶進新局
+        this._worldEvents = createWorldEventQueue();
+        this._pendingAlly = null;
     }
 
     /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
@@ -12854,6 +12857,9 @@ export class GameSession implements AcademyRecordPort {
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._worldSave = normalizeWorldSaveFields(snapshot);
         this._lordWorldEvents = [];
+        // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
+        this._worldEvents = createWorldEventQueue();
+        this._pendingAlly = null;
         // 城主讀取順序：worldCities → 字串（worldCityOwners）→ 開局表
         const decodedOwners = decodeCityOwners(snapshot.worldCityOwners, startCityOwners(this.playerHallMapSeat));
         const loadedOwners = resolveCityOwnersOnLoad(this._worldSave, decodedOwners, (owners: CityOwnerMap) => materializeCityOwners(this.playerHallMapSeat, this._rivals.nations, owners), worldTableOn());
