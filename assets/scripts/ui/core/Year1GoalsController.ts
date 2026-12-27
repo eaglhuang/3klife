@@ -57,10 +57,11 @@ export interface Year1GoalsPanelView {
 export class Year1GoalsController {
     private _settling = false;
     private _again = false;
-    private readonly _table: Year1GoalTable;
+    public constructor(private readonly _ports: Year1GoalsPorts) {}
 
-    public constructor(private readonly _ports: Year1GoalsPorts) {
-        this._table = _ports.table ?? getYear1GoalTable();
+    /** 每次現取：第一年新流程的表跟著存檔與季節變 */
+    private get _table(): Year1GoalTable {
+        return this._ports.table ?? getYear1GoalTable();
     }
 
     public getView(): Year1GoalsPanelView {

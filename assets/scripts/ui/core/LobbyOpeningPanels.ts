@@ -7,6 +7,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { OpeningFlowEvent } from '../../core/config/OpeningFlowConfig';
 import { DestinyOpeningController, saveOrMoveOn, type DestinyPoolView, type StarterYouthOption } from './DestinyOpeningController';
 import { OnboardingFlowController } from './OnboardingFlowController';
+import { firstYearOnboardingView } from './FirstYearOnboardingCard';
 import { destinyLockedEvent } from '../../core/systems/DestinyOpening';
 import { DESTINY_POOL_ID } from '../../core/systems/DestinyPool';
 import { shouldShowOpeningLetter } from '../../core/systems/OpeningLetter';
@@ -157,7 +158,9 @@ export class LobbyOpeningPanels {
         this._ports.onOnboardingRefreshed?.();
         if (!host.node.active) return;
         this._ports.bringToFront(host.node);
-        if (host.binder) applyFlowView(host.binder, onboarding.getFlowView());
+        const view = onboarding.getFlowView();
+        const firstYear = this._ports.session().isReworkSave?.() === true;
+        if (host.binder) applyFlowView(host.binder, firstYear ? firstYearOnboardingView(view, (k, f) => services().i18n.tr(k, f)) : view);
         this._ports.focusTutorial?.(host, this._ports.session().onboarding.nextIndex);
     }
 

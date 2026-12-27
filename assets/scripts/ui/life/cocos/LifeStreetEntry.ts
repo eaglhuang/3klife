@@ -67,11 +67,16 @@ function qaStreetOpen(): boolean {
 
 /** 大街目前是否開放（「出去逛逛」鈕與「生活」鈕共用同一判斷） */
 export function currentStreetEntryState(): ReturnType<typeof streetEntryState> {
+    return streetEntryState(streetOpenFacts());
+}
+
+/** 開放判斷的輸入。第一年新流程存檔一開始就開放（春夏沒有仗可打）；?streetQa=1 只放寬判斷、不動存檔 */
+function streetOpenFacts(): { firstBattleDone: boolean; seasonIndex: number } {
     const session = services().session;
-    return streetEntryState({
-        firstBattleDone: session.firstBattleCleared || qaStreetOpen(),
+    return {
+        firstBattleDone: session.firstBattleCleared || session.isReworkSave() || qaStreetOpen(),
         seasonIndex: session.gameTime.totalSeasonsElapsed + 1,
-    });
+    };
 }
 
 /**
@@ -253,12 +258,6 @@ export class LifeStreetEntryButton extends Component {
         return icon;
     }
 
-    private facts(): { firstBattleDone: boolean; seasonIndex: number } {
-        const session = services().session;
-        // 驗收旗標：網址帶 ?streetQa=1 時視為已打完第一場戰鬥（只放寬開放判斷，不動存檔；正式玩家看不到）
-        return { firstBattleDone: session.firstBattleCleared || qaStreetOpen(), seasonIndex: session.gameTime.totalSeasonsElapsed + 1 };
-    }
-
     public refresh(force = false): void {
         const hall = this.canvas.getChildByName(HALL_NODE);
         // 商城子選單展開時鈕要讓開（第 12 版修錯 1：鈕疊在子選單上，點倉庫、背包正中央會進大街）
@@ -391,7 +390,7 @@ export class LifeStreetEntryButton extends Component {
                 {
                     roster,
                     visit,
-                    facts: this.facts(),
+                    facts: streetOpenFacts(),
                     find: {
                         intel: () => s.session.intel,
                         friendship: (id) => friendship.get(roster.realIdOf[id] ?? id),

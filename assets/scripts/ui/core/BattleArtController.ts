@@ -1,7 +1,7 @@
 import { Button, Node, Sprite, Vec3 } from 'cc';
 import type { SpriteFrame } from 'cc';
 import { battleCandidates, loadFirstAvailableArtCandidate, portraitPathOf } from '../../core/systems/GeneralArtPaths';
-import { loadGeneralAvatar } from './GeneralAvatarLoader';
+import { loadFemaleStandIn, loadGeneralAvatar } from './GeneralAvatarLoader';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { EVENT_NAMES } from '../../core/config/Constants';
 import { services } from '../../core/managers/ServiceLoader';
@@ -64,6 +64,7 @@ export class BattleArtController {
                 if (!spriteFrame) UCUFLogger.warn(LogCategory.UI, `[BattleHUDComposite] ${side} 立繪載入失敗：${generalId}`);
             }
         }
+        if (!spriteFrame && generalId) spriteFrame = await loadFemaleStandIn(generalId).catch(() => null);
         if (!spriteFrame) {
             const placeholder = side === 'player'
                 ? 'sprites/battle/portrait_player_placeholder'

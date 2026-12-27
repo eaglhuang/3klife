@@ -41,6 +41,7 @@ import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/Batt
 import { dressBattlePopup } from '../core/BattlePopupMaterialSkin';
 import { onboardingActionIdAt, resolveTutorialTargets } from '../core/OnboardingTargetResolver';
 import { onboardingCardStep } from '../core/OnboardingFlowController';
+import { STREET_ENTRY_NODE } from '../core/FirstYearOnboardingCard';
 import { SortieHintController } from '../core/SortieHintController';
 import { SortieHintPulseView } from '../core/SortieHintPulseView';
 import { findUcufNode } from '../core/UcufNodeLookup';
@@ -4514,6 +4515,14 @@ export class LobbyScene extends Component {
     private _focusTutorialTarget(): void {
         const host = this._openingPanels?.onboardingHost;
         if (!host?.node.isValid || !host.node.active) return;
+        // 第一年新流程的卡指向「出去逛逛」
+        if (services().session.isReworkSave()) {
+            const street = this.node.getChildByName(STREET_ENTRY_NODE);
+            const binder = host.node.getComponent(UIScreenPreviewHost)?.binder ?? null;
+            placeTutorialTarget(binder, street ? [street] : []);
+            moveOnboardingCardClear(binder);
+            return;
+        }
         // 教學只出一張卡，框指同一段的入口（一般模式＝出征）
         const actionId = onboardingActionIdAt(onboardingCardStep(services().session.isReworkSave()));
         const hall = this._lobbyHallHost?.node ?? null;
@@ -7023,6 +7032,9 @@ export class LobbyScene extends Component {
     /** 教學結束後出征鈕脈動＋史小境一句提示；脈動節點掛在大廳底欄出征鈕下，重用不重建（PROG-2-10067） */
     /** 第一年新流程：目前這一關沒有人能出戰 */
     private _reworkSortieBarredNow(): boolean {
+        // 第一年秋季前不叫人按出征：就算招到成年武將、打得了一般關卡也一樣
+        const { session } = services();
+        if (session.isCivilianYear() && session.gameTime.currentSeason < 3) return true;
         return services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null;
     }
 

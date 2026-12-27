@@ -49,12 +49,12 @@ export interface HeadPick { readonly path: string | null; readonly borrowed: boo
 
 /**
  * 頭像候選順序：本人頭像 → 孩子的父 → 孩子的母 → 本人全身圖裁臉 → null（通用頭像）。
- * 只有傳入父母資料（孩子）才會借；借來時名字仍是孩子自己的。
+ * 只有傳入父母資料（孩子）才會借；借來時名字仍是孩子自己的。女兒只借母親。
  */
-export function pickHeadWithParents(realId: string, parents: ActorParents | null, exists: (path: string) => boolean): HeadPick {
+export function pickHeadWithParents(realId: string, parents: ActorParents | null, exists: (path: string) => boolean, female = false): HeadPick {
     const own = pickPortraitPath(realId, exists);
     if (own && !isChibi(own)) return { path: own, borrowed: false, sourceId: null };
-    for (const pid of [parents?.father ?? null, parents?.mother ?? null]) {
+    for (const pid of [female ? null : parents?.father ?? null, parents?.mother ?? null]) {
         if (!pid) continue;
         const p = pickPortraitPath(pid, exists);
         if (p && !isChibi(p)) return { path: p, borrowed: true, sourceId: pid };

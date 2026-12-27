@@ -129,6 +129,7 @@ import { loadRecruitLine } from '../../../core/dialogue/RecruitLineSpeech';
 import { absoluteLifeSeason, dayOfSeq, seasonOfQuarter, slotOfSeq, SLOTS_PER_DAY } from '../../../core/life/LifeClock';
 import type { LifeData, LifeGeneralState, LifeSnapshot } from '../../../core/life/types';
 import { actorChatKey, pickHeadWithParents, type HeadPick } from '../LifeActorHead';
+import { isFemaleGender } from '../../../core/systems/GeneralArtPaths';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { loadReduceMotionPref } from '../../../core/systems/BattleSettingsView';
 import miniJson from '../../../../resources/data/life-mini-interactions.json';
@@ -5754,7 +5755,9 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(lifeId);
         let parents: { father: string | null; mother: string | null } | null = null;
         try { parents = BloodlineGraph.getInstance().getParents(realId); } catch { parents = null; }
-        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        let female = this.candidateOf(lifeId)?.gender === 'f';
+        try { female = female || isFemaleGender(BloodlineGraph.getInstance().getPerson(realId)?.gender); } catch { /* 血脈圖未就緒 */ }
+        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null, female);
     }
 
     /** 劇情大頭照的 headId：自己有圖用自己；缺圖又借到父母的臉，就用同一位父母的 id */

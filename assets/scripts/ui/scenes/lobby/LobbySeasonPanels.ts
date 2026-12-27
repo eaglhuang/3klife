@@ -38,6 +38,8 @@ import { AnnualRankingManager } from '../../../core/systems/annual_ranking/Annua
 import { loadGeneralNameTagStyle } from '../../components/GeneralNameTag';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { withYear1ZhFallback } from '../../../core/systems/Year1I18nFallback';
+import { withFirstYearZh } from '../../../core/systems/FirstYearGoals';
+import { openStreetEntry } from '../../life/cocos/LifeStreetEntry';
 import { isLobbyPanelOpen } from '../../core/FullscreenPageGate';
 import { dressYear1Card } from '../../core/LobbyMaterialSkin';
 import { isConfirmModalName, LOBBY_POPUP_HOST_ORDER } from '../LobbyPopupLayer';
@@ -212,7 +214,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
     panel.nextButton = nodeOf('btnY1Next');
     const theme = await services().specLoader.getThemeService().catch(() => null);
     // 重新整理回大廳時語系字串可能還沒載完：t 回傳鍵名就用中文預設，載完（onLocaleChanged）後重畫（PROG-2-12334）
-    const year1T = withYear1ZhFallback(ctx.panelT);
+    const year1T = withFirstYearZh(withYear1ZhFallback(ctx.panelT));
     panel.setServices(year1T, theme);
     const applyGoLabel = (): void => { host.binder.setTexts({ btnY1NextLabel: year1T('year1.panel.go') }); };
     applyGoLabel();
@@ -228,6 +230,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         session: sessionPort,
         claim: (goal, kind) => claimYear1GoalReward(services().api, goal, kind),
         t: year1T,
+        get table() { return services().session.year1GoalTable; },
         toast: (message) => ctx.queueYear1Toast(message),
     });
     ctx.year1Panel = panel;
@@ -253,6 +256,11 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
 export function runYear1GoalsNext(ctx: LobbySeasonPanelsContext): void {
     const action = ctx.year1Goals?.getView().nextAction as LobbyActionId | null | undefined;
     if (!action) return;
+    // 第一年新流程的「前往」：進大街（不是大廳功能列表裡的項目）
+    if ((action as string) === 'street') {
+        openStreetEntry(ctx.node);
+        return;
+    }
     const session = services().session;
     const lock = lobbyActionLock(action, session.officerState.currentTier);
     if (lock.locked) {
