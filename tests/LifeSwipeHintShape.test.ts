@@ -50,9 +50,10 @@ export function createLifeSwipeHintShapeSuite(): TestSuite {
         assert.isTrue(block.indexOf('TOUCH') < 0, '不掛觸控');
     });
 
-    suite.test('右滑提示位置：在下方（離開招牌與打烊牌所在的上半部），直橫皆然', () => {
-        assert.isTrue(SCENE.indexOf('const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;') >= 0, '底板置於畫布下方 10%');
-        assert.isTrue(SCENE.indexOf('const bgY = this.h / 2 - this.h * 0.3 - bgH / 2;') < 0, '不再置於上半部');
+    suite.test('右滑提示位置：移到底欄上緣單獨一行（緊貼底欄上緣、不蓋底欄），不再置於畫布下方 10%', () => {
+        assert.isTrue(SCENE.indexOf('const lineY = Math.max(find.y + find.h, bar ? bar.y + bar.h : -this.h / 2) + 8 * unitOf(this.w, this.h);') >= 0, '單行 y 取底欄上緣（或找家鈕上緣）加 8 單位');
+        assert.isTrue(SCENE.indexOf('const bgY = lineY;') >= 0, '底板 y 直接用底欄上緣那一行');
+        assert.isTrue(SCENE.indexOf('const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;') < 0, '不再置於畫布下方 10%');
     });
 
     return suite;
