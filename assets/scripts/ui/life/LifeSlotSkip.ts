@@ -145,6 +145,8 @@ export interface SkipPlaceInput {
     blocked: readonly Rect[];
     /** 街上用：右下角的常用鈕（原點左下）；有給就把跳過鈕疊在它上方，不蓋上面的店招牌 */
     above?: Rect | null;
+    /** 疊在 above 上方的固定間距（同右側直排其他鈕）；不給用預設 */
+    aboveGap?: number;
 }
 
 const hit = (a: Rect, b: Rect): boolean => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
@@ -168,7 +170,7 @@ export function placeSlotSkipButton(input: SkipPlaceInput): Rect | null {
     const cands: Rect[] = [];
     const above = input.above;
     if (above) {
-        for (let y = above.y + above.h + gap; y < viewH / 2; y += h * 0.25) cands.push({ x: above.x + above.w - w, y, w, h });
+        for (let y = above.y + above.h + (input.aboveGap ?? gap); y < viewH / 2; y += h * 0.25) cands.push({ x: above.x + above.w - w, y, w, h });
     }
     cands.push({ x: right - w, y: bar.y - gap - h, w, h });
     cands.push({ x: (arrears ? arrears.x : bar.x) - gap - w, y: bar.y + bar.h / 2 - h / 2, w, h });

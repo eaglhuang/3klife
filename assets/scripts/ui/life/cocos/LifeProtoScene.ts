@@ -4272,8 +4272,11 @@ export class LifeProtoScene extends Component {
         let rect = null;
         if (rects && this.slotSkipAllowed()) {
             const find = layoutFindButton(this.w, this.h, this.findAvoid);
+            // 右側直排：疊在最上面那顆（節慶入口、信封、找人）的正上方
+            const top = [this.festivalGame.entryRect(), this.mailRect, find].reduce<FindRect>((a, r) => (r && r.y + r.h > a.y + a.h ? r : a), find);
             rect = placeSlotSkipButton({
-                above: this.isShopInterior() ? null : { x: find.x + this.w / 2, y: find.y + this.h / 2, w: find.w, h: find.h },
+                above: this.isShopInterior() ? null : { x: find.x + this.w / 2, y: top.y + this.h / 2, w: find.w, h: top.h },
+                aboveGap: 8 * unitOf(this.w, this.h),
                 viewW: this.w, viewH: this.h, badge: resolveLifeUiLayout(this.w, this.h).slotBadge,
                 bar: rects.bar, arrears: rects.arrears,
                 blocked: [...slotSkipBlockedRects(this.w, this.h), ...this.cornerSkipBlocked(), ...(this.firstGuide?.visible ? [this.firstGuide.bubbleRect] : []), ...this.storySkipBlocked()],
@@ -5136,7 +5139,11 @@ export class LifeProtoScene extends Component {
         }
         // 每幀都會進來：家數、尺寸、文字沒變就只把它顯示出來
         const text = this.tOrZh('life.street.swipe_more', '往右滑還有 {0} 家 ›').replace('{0}', String(n));
-        const key = `${text}|${this.w}|${this.h}`;
+        // 底欄（有路上事件橫條就在橫條）上緣單獨一行；置中，寬時往左讓開右側直排鈕
+        const find = layoutFindButton(this.w, this.h, this.findAvoid);
+        const bar = this.streetEncounter?.barRect() ?? null;
+        const lineY = Math.max(find.y + find.h, bar ? bar.y + bar.h : -this.h / 2) + 8 * unitOf(this.w, this.h);
+        const key = `${text}|${this.w}|${this.h}|${lineY}`;
         if (key === this.swipeHintKey && this.swipeHint && this.swipeHintBg) {
             this.swipeHintBg.active = true;
             this.swipeHint.node.active = true;
@@ -5162,9 +5169,10 @@ export class LifeProtoScene extends Component {
         const pad = fontPx * 0.6;
         const bgW = Math.min(this.w * 0.9, fontPx * Array.from(text).length + pad * 2);
         const bgH = fontPx * 2;
-        // 右緣、下方（離開招牌與打烊牌所在的上半部），不攔觸控
-        const bgX = this.w / 2 - bgW - this.w * 0.02;
-        const bgY = -this.h / 2 + this.h * 0.1 + bgH / 2;
+        // 不攔觸控
+        const columnLeft = find.x + find.w - 80 * css - 8 * unitOf(this.w, this.h);
+        const bgX = Math.max(-this.w / 2 + this.w * 0.02, Math.min(-bgW / 2, columnLeft - bgW));
+        const bgY = lineY;
         placeBox(this.swipeHintBg, bgX, bgY, bgW, bgH);
         this.swipeHintRect = { x: bgX, y: bgY, w: bgW, h: bgH };
         // 圓角只在尺寸或半徑改變時重畫（文字變化不重畫）

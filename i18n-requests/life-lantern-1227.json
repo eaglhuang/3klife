@@ -1,0 +1,26 @@
+{
+  "task": "life-lantern-1227",
+  "requests": [
+    {
+      "key": "life.fest.entry.fest_sp_1",
+      "zhTW": "燈謎",
+      "screen": "大街節慶入口鈕",
+      "maxWidth": 60,
+      "note": "元宵"
+    },
+    {
+      "key": "life.fest.entry.fest_sp_2",
+      "zhTW": "踏青",
+      "screen": "大街節慶入口鈕",
+      "maxWidth": 60,
+      "note": "上巳"
+    },
+    {
+      "key": "life.fest.entry.fest_sp_3",
+      "zhTW": "春耕",
+      "screen": "大街節慶入口鈕",
+      "maxWidth": 60,
+      "note": "春耕擺攤"
+    }
+  ]
+}

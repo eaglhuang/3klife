@@ -34,7 +34,7 @@ export function createLifeStreetCornerLayout1225Suite(): TestSuite {
             const bar = encounterBarRect(w, h, unitOf(w, h) * 390, h >= w);
             const mail = layoutMailEnvelope(w, h, find, [bar]);
             const entry = festivalEntryRect(w, h, find.y + find.h + 12, mail);
-            if (w > h) assert.equals(Math.round(mail.x + mail.w), Math.round(entry.x + entry.w), `${w}x${h} 同一欄`);
+            assert.equals(Math.round(mail.x + mail.w), Math.round(entry.x + entry.w), `${w}x${h} 同一欄`);
             const column = [find, mail, entry];
             const all = [...column, bar];
             for (let i = 0; i < column.length; i++) for (let j = i + 1; j < column.length; j++) assert.isTrue(!rectsOverlap(column[i], column[j]), `${w}x${h} 欄內 ${i}-${j}`);
