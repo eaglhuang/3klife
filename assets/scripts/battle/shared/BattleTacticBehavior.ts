@@ -206,6 +206,8 @@ function advanceFloodAttackTurn(state: BattleState, context?: BattleTurnAdvanceC
     .sort((left, right) => left.lane - right.lane || left.depth - right.depth);
 
   for (const unit of enemyUnits) {
+    // 快照建立後，前面一隻兵撞場邊的傷害可能經連鎖分攤把後面的兵打死（已自 state.units 移除）；死兵不可再推進，否則格子留下殘影 id
+    if (!state.units.has(unit.id) || unit.isDead()) continue;
     const effect = state.getTileEffect(unit.lane, unit.depth);
     if (!tileStateRuleOf(effect).pushesOnTurnEnd) {
       continue;

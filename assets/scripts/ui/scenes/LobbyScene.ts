@@ -1,3 +1,4 @@
+import { coalesceSave } from '../../core/systems/CoalesceSave';
 import { watchBattleSettlement } from '../components/BattleStuckNotice';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { outingCandidates } from '../../core/outing/OutingCandidates';
@@ -1142,9 +1143,12 @@ export class LobbyScene extends Component {
         }
     }
 
+    /** 扣款常先於效果：延到這個動作做完再寫，關頁時不會只剩扣款 */
+    private readonly _queueGachaSave = coalesceSave(() => { void services().session.save().catch(() => undefined); });
+
     private _saveGachaState(): void {
         if (this._gachaSaveBatching) return;
-        void services().session.save().catch(() => undefined);
+        this._queueGachaSave();
     }
     private _gachaFlowCoordinator: GachaFlowCoordinator | null = null;
     private _gachaApi: GachaApi | null = null;
