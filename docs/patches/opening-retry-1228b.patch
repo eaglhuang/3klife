@@ -1,0 +1,179 @@
+diff --git a/assets/scripts/ui/core/LobbyOpeningPanels.ts b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+index 8ae7473e0..fd4fe4291 100644
+--- a/assets/scripts/ui/core/LobbyOpeningPanels.ts
++++ b/assets/scripts/ui/core/LobbyOpeningPanels.ts
+@@ -54,6 +54,8 @@ export interface LobbyOpeningPanelPorts {
+     rollDestinyRound?: () => Promise<readonly string[] | null>;
+     /** 抽宿命池太久：跳重試提示，玩家按下才 resolve */
+     askDestinyRollRetry?: (retried: boolean) => Promise<void>;
++    /** 第一年新流程開局失敗（畫面上沒有別的可按）：出重試鈕，玩家按下才 resolve */
++    askOpeningRetry?: () => Promise<void>;
+     /** 確定開局後收掉宿命池畫面 */
+     closeDestinyPool?: () => void;
+     /**
+@@ -305,7 +307,7 @@ export class LobbyOpeningPanels {
+         const destiny = this._destiny;
+         if (this._ports.session().isReworkSave?.() === true) {
+             // 第一年新流程：不抽、不出宿命池畫面，開好局就離開這一幕
+-            if (!this._destinyAdvanced) void destiny.startWithoutDraw().then(ok => { if (ok) this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); });
++            void this._startFirstYear(destiny);
+             return true;
+         }
+         if (destiny.state.phase === 'idle' && this._ports.rollDestinyRound) {
+@@ -317,6 +319,23 @@ export class LobbyOpeningPanels {
+         return true;
+     }
+ 
++    /** 開局中或等玩家按重試：這段期間再叫開場不重複開局 */
++    private _startingFirstYear = false;
++
++    private async _startFirstYear(destiny: DestinyOpeningController): Promise<void> {
++        if (this._startingFirstYear) return;
++        this._startingFirstYear = true;
++        try {
++            while (!this._destinyAdvanced) {
++                if (await destiny.startWithoutDraw()) { this._leaveDestiny({ type: DESTINY_LOCKED_EVENT_TYPE }); return; }
++                if (!this._ports.askOpeningRetry) return;
++                await this._ports.askOpeningRetry();
++            }
++        } finally {
++            this._startingFirstYear = false;
++        }
++    }
++
+     /** Redraw the current destiny round after the result screen was rebuilt; no-op before the first roll or once closed. */
+     public async redrawDestiny(): Promise<void> {
+         if (!this._destiny || this._destinyAdvanced || this._destiny.state.phase === 'idle') return;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 0198a8cd1..5f770242f 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1783,6 +1783,23 @@ export class LobbyScene extends Component {
+         });
+     }
+ 
++    private _openingRetryPrompts = 0;
++
++    /** 開局失敗：只有一顆重試鈕 */
++    private _askOpeningRetry(): Promise<void> {
++        // key 帶次數，避免拿到上一個正在銷毀的視窗
++        const key = `lobby.opening-retry.${++this._openingRetryPrompts}`;
++        return new Promise<void>((resolve) => {
++            showConfirmModal(this.node, {
++                touch: true,
++                key,
++                title: this._saveLoadText('ui.retry', '重試'),
++                body: this._saveLoadText('ui.battle_resume.failed', '剛才沒有成功，請再試一次。'),
++                buttons: [{ label: this._saveLoadText('ui.retry', '重試'), primary: true, onClick: () => resolve() }],
++            });
++        });
++    }
++
+     private _saveLoadFailures = 0;
+ 
+     /** 常駐提示的字；換場景後仍會被呼叫，只用全域服務 */
+@@ -4577,6 +4594,7 @@ export class LobbyScene extends Component {
+                 rollDestinyRound: () => this._rollDestinyRound(),
+                 presentDestinyPool: (view, actions) => this._presentDestinyPool(view, actions),
+                 askDestinyRollRetry: retried => this._askDestinyRollRetry(retried),
++                askOpeningRetry: () => this._askOpeningRetry(),
+                 closeDestinyPool: () => { this._hideDestinyPrelude(); if (this._destinyPoolHost) this._destinyPoolHost.node.active = false; },
+                 onOverlayChanged: () => { this._refreshPopupAvailability(); },
+                 onOnboardingRefreshed: () => { this._sortieHint?.refresh(); },
+diff --git a/tests/OpeningRetry.test.ts b/tests/OpeningRetry.test.ts
+new file mode 100644
+index 000000000..b7354fe42
+--- /dev/null
++++ b/tests/OpeningRetry.test.ts
+@@ -0,0 +1,91 @@
++// @spec-source → 第一年開局失敗要能重試（F 讀程式發現）
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { fixture } from './LobbyOpeningPanels.test';
++
++const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
++
++async function setup(failTimes: number) {
++    const f = fixture();
++    const session = f.session as any;
++    session.isReworkSave = () => true;
++    const real = session.startNewGameWithStarters.bind(session);
++    const count = { starts: 0, saves: 0, prompts: 0 };
++    session.startNewGameWithStarters = async (...args: unknown[]) => {
++        count.starts += 1;
++        if (count.starts <= failTimes) throw new Error('讀不到資料');
++        return real(...args);
++    };
++    session.save = async () => { count.saves += 1; };
++    let press: () => void = () => undefined;
++    f.ports.askOpeningRetry = () => { count.prompts += 1; return new Promise<void>((resolve) => { press = resolve; }); };
++    f.ports.showToast = () => undefined;
++    await f.panels.mountDestiny();
++    const advanced = () => f.events.filter((e) => e === 'destiny-locked').length;
++    return { f, count, press: () => press(), advanced };
++}
++
++/** 一次就成功的開局存幾次檔；重試過的也只能是這個數 */
++async function savesOfCleanStart(): Promise<number> {
++    const t = await setup(0);
++    t.f.panels.openDestiny();
++    await settle();
++    return t.count.saves;
++}
++
++export function createOpeningRetrySuite(): TestSuite {
++    const suite = new TestSuite('OpeningRetry');
++
++    suite.test('開局失敗：出重試鈕，按下重新開局，成功後往下走一次', async () => {
++        const t = await setup(1);
++        t.f.panels.openDestiny();
++        await settle();
++        assert.equals(1, t.count.prompts);
++        assert.equals(0, t.advanced());
++        t.press();
++        await settle();
++        assert.equals(2, t.count.starts);
++        assert.equals(1, t.advanced());
++        assert.equals(await savesOfCleanStart(), t.count.saves);
++    });
++
++    suite.test('等重試時又被叫開場、重試鈕連按：不重複開局、不重複出窗', async () => {
++        const t = await setup(1);
++        t.f.panels.openDestiny();
++        t.f.panels.openDestiny();
++        await settle();
++        t.f.panels.openDestiny();
++        await settle();
++        assert.equals(1, t.count.starts);
++        assert.equals(1, t.count.prompts);
++        t.press();
++        t.press();
++        t.f.panels.openDestiny();
++        await settle();
++        t.f.panels.openDestiny();
++        await settle();
++        assert.equals(2, t.count.starts);
++        assert.equals(await savesOfCleanStart(), t.count.saves);
++        assert.equals(1, t.advanced());
++    });
++
++    suite.test('一直失敗：每按一次重試才再試一次', async () => {
++        const t = await setup(99);
++        t.f.panels.openDestiny();
++        await settle();
++        t.press();
++        await settle();
++        assert.equals(2, t.count.starts);
++        assert.equals(2, t.count.prompts);
++        assert.equals(0, t.count.saves);
++    });
++
++    suite.test('大廳接上共用確認窗與既有翻譯鍵', () => {
++        const lobby = readFileSync('assets/scripts/ui/scenes/LobbyScene.ts', 'utf8');
++        assert.isTrue(lobby.includes('askOpeningRetry: () => this._askOpeningRetry()'));
++        const body = lobby.slice(lobby.indexOf('private _askOpeningRetry()'));
++        assert.isTrue(body.slice(0, 900).includes("'ui.retry'"));
++    });
++
++    return suite;
++}
