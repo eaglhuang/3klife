@@ -8,6 +8,7 @@ import type { LordOrder, LordOrderSheet } from './LordOrders';
 import type { LordOption, LordPastOrder } from './LordSituation';
 import { buildLordSituation, lordOptions } from './LordOptions';
 import { lordHash, lordSheetSeed } from './LordStamp';
+import { playerWarOpen, trimWarRecords } from './PlayerWarPace';
 import { RULE_VER } from '../api/RuleVersion';
 import {
     PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, isActiveWar, neighborCities, pactOf, seededRandom,
@@ -236,6 +237,8 @@ function apply(d: Draft, lordId: string, order: LordOrder, option: LordOption, a
         case 'declareWar': {
             const food = Math.ceil(amount * x.foodPerTroop);
             if (amount < x.minWarTroops || lord.food < food || !city || !target) return 'failed';
+            // 打玩家的節奏（第一年、交情次數、不連兩季）：執行時再核一次，同季兩筆也擋得住
+            if (target === PLAYER_LORD_ID && !playerWarOpen({ lordId, season: d.season, relation: lord.playerRelation, allied: lord.playerAllied === true, wars: d.worldWars })) return 'failed';
             lord.food -= food;
             const warId = `war-${d.season}-${lordId}-${order.targetCityId}`;
             d.worldWars.push({
@@ -394,8 +397,7 @@ export function runLordSeason(input: WorldState, sheets: readonly LordOrderSheet
         if (!d.worldWars.some((w) => isActiveWar(w) && w.attackerId === a.id)) plan.fatigue = clamp(plan.fatigue - rules.exec.fatigueRecover, 0, 100);
     }
 
-    const ended = d.worldWars.filter((w) => !isActiveWar(w)).sort((p, q) => (q.endSeason ?? 0) - (p.endSeason ?? 0));
-    d.worldWars = [...d.worldWars.filter(isActiveWar), ...ended].slice(0, WORLD_LIMITS.wars);
+    d.worldWars = trimWarRecords(d.worldWars, WORLD_LIMITS.wars, d.season);
     collectCities(d, rules);
     payUpkeep(d, events, rules);
     recallGarrisons(d, rules);

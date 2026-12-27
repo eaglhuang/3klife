@@ -8,6 +8,7 @@ import {
     type LordGrade, type LordGraded, type LordNeighborView, type LordOption, type LordSituation,
 } from './LordSituation';
 import { lordBucketKey } from './LordStamp';
+import { playerWarOpen } from './PlayerWarPace';
 import {
     PLAYER_LORD_ID, citiesOf, freeTroops, roundHalfUp, grudgeOf, isActiveWar, neighborCities, officerFree, pactOf,
     type LordRules, type WorldMapDef, type WorldState,
@@ -92,7 +93,9 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
         && (w.outcome === 'captured' ? w.defenderId === lordId : (w.outcome === 'repelled' || w.outcome === 'withdrawn') && w.attackerId === lordId));
     if (rested && !licking && fatigue <= war.maxFatigue && active.length < war.maxSimultaneousWars && officers.length > 0
         && free >= x.minWarTroops && lord.food >= foodNeed * war.minFoodSeasons) {
-        for (const cityId of border) {
+        // 打玩家：一季最多一筆（節奏規則見 PlayerWarPace）
+    let playerPushed = false;
+    for (const cityId of border) {
             const city = s.worldCities[cityId];
             if (!city || city.ownerId === '' || city.ownerId === lordId || active.some((w) => w.cityId === cityId)) continue;
             const foe = city.ownerId;
@@ -100,12 +103,13 @@ export function lordOptions(s: WorldState, lordId: string, map: WorldMapDef, rul
             if (!isPlayer) {
                 const pact = pactOf(s, lordId, foe);
                 if (pact.alliedUntil > s.season || pact.truceUntil > s.season) continue;
-            }
-            // warAnyway 只對諸侯：和玩家的盟約、停戰這層看不到
-            const cause = isPlayer ? lord.playerRelation <= -30 : lord.warAnyway === true || pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
+            } else if (playerPushed || !playerWarOpen({ lordId, season: s.season, relation: lord.playerRelation, allied: lord.playerAllied === true, wars: s.worldWars })) continue;
+            // warAnyway 只對諸侯：和玩家的盟約、停戰這層看不到；打玩家的交情門檻已在 playerWarOpen
+            const cause = isPlayer ? true : lord.warAnyway === true || pactOf(s, lordId, foe).relation <= -30 || grudgeOf(s, lordId, foe) >= 40;
             if (war.needJustCause && !cause) continue;
             if (free < city.garrison * war.minTroopRatio) continue;
             push({ kind: 'declareWar', targetCityId: cityId, targetLordId: foe, officerIds: officers, maxAmount: free, cost: { food: foodNeed, troops: free } });
+            if (isPlayer) playerPushed = true;
         }
     }
     return out;

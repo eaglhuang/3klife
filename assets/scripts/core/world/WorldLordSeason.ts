@@ -2,7 +2,7 @@
 /**
  * WorldLordSeason — 把存檔裡的勢力和天下資料接上諸侯決策層，走一季（純函式）。
  * 只在大地圖總開關打開時由 GameSession 呼叫。基本經營收入照舊由 RivalNations 算，這裡不重算。
- * 還沒接：諸侯打玩家（沒有玩家守城的戰場流程，所以對玩家邦交一律當中立）、事件演出。
+ * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
  * Unity 對照：一個無狀態的 SeasonSystem。
  */
 import rulesJson from '../../../resources/data/lord-brain.v1.json';
@@ -81,7 +81,7 @@ function stateOf(nations: readonly NationState[], saved: WorldSaveFields, seat: 
         const officerIds = officerIdsOf(n);
         lords[n.id] = {
             id: n.id, troops: Math.max(0, Math.floor(n.troops)), gold: Math.max(0, Math.floor(n.resources?.gold ?? 0)), food: Math.max(0, Math.floor(n.resources?.food ?? 0)),
-            officerIds, fallen: n.fallen === true, playerRelation: 0,
+            officerIds, fallen: n.fallen === true, playerRelation: n.relation, playerAllied: n.allied === true,
             personality: PROFILES[n.id]?.personality ?? {}, warAnyway: PROFILES[n.id]?.warAnyway === true,
         };
         const first = officerIds.find((o) => saved.worldOfficers?.[o]?.status !== 'dead');
